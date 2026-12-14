@@ -173,6 +173,18 @@ spheres), `last_sphere = list; if (last_sphere) {...} else {...}`, `inherit_name
 `(float)(fabs(a) + fabs(b)) * 0.5f`. `calculate_body_dimensions_from_collision_spheres` differs only in the
 slots of `value`'s split pieces; `get_closest_database_body` not looked at yet.
 
+Length: ours is 12 bytes short (ends 0x51e64e, original 0x51e65a), so every later function sits 0x10 early. The 12 bytes
+are the area block (+8) and the sphere append storing EDI instead of `mov [esi+0x14],0` (+4). Fix those two and
+the other 13 line up (with `// FLAGS: ... -fpd` or `-otbilreanh` the length comes out right by accident: sqrt
+becomes a call, and 11 functions match. Both flags break 40-180 functions project-wide, so this is not the build).
+Area block, ruled out (Dec 14): `(float)sqrt`, `width*width` split into statements, no casts (0.5 turns into a qword),
+width/depth at function scope or reusing x/y/z, `#pragma aux` fsqrt (float/double, any `modify`), `-fpr`, `-fp3`,
+`-fpi87`. Closest so far: width/depth as `float size[2]` or VECTOR members. That reproduces the early
+`fstp [width]`, but depth is still CSE'd (`fst [d]; fmul [d]`) where the original flushes rh, then d, and
+reloads both (`fld [w]; fmul st,st; fld [d]; fmul st,st`). In OW i87sched.c `CacheTemps`, a user variable stays
+in memory only if it is USE_ADDRESS, killed by a non-x87 access in the block, used in another block while defined
+here, or fails `StackBetween`. One of those must apply to width, depth and rh in the original.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
