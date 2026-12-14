@@ -31,9 +31,8 @@ void func_49a490(int *p)
 // FUNCTION: 0x49a4a0
 void func_49a4a0(int *p)
 {
-	int v;
+	int v = (func_49a4e0(p) + 1) % 7;
 
-	v = (func_49a4e0(p) + 1) % 7;
 	if (v == 0)
 		v = 1;
 	func_49a4d0(p, v);

@@ -93,13 +93,11 @@ void get_transition_rectangle(float *x1, float *y1, float *x2, float *y2, RGB_CO
 // FUNCTION: 0x40dd60
 void get_transition_screen_rectangle(int *x1, int *y1, int *x2, int *y2, RGB_COLOUR *colour)
 {
-	int sx1;
-	int sy1;
+	int sx1 = get_screen_width(main_screen) * transition.x1;
+	int sy1 = get_screen_height(main_screen) * transition.y1;
 	int sx2;
 	int sy2;
 
-	sx1 = get_screen_width(main_screen) * transition.x1;
-	sy1 = get_screen_height(main_screen) * transition.y1;
 	*x1 = sx1;
 	*y1 = sy1;
 	sx2 = get_screen_width(main_screen) * transition.x2;

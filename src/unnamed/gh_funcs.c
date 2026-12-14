@@ -3,7 +3,6 @@
 
 #include <entity.h>
 
-extern void overload_mobile_functions(int a);
 extern void overload_ghost_create_functions(void);
 extern void func_4e2160(void);
 extern void func_4e23d0(void);

@@ -55,7 +55,6 @@ struct inflate_codes_state {
 
 };
 
-
 // FUNCTION: 0x407b40
 inflate_codes_statef *inflate_codes_new(bl, bd, tl, td, z)
 uInt bl, bd;
@@ -77,7 +76,6 @@ z_streamp z;
   }
   return c;
 }
-
 
 // FUNCTION: 0x407bc0
 int inflate_codes(s, z, r)
@@ -248,7 +246,6 @@ int r;
   return Z_STREAM_ERROR;  /* Some dumb compilers complain without this */
 #endif
 }
-
 
 // FUNCTION: 0x408320
 void inflate_codes_free(c, z)

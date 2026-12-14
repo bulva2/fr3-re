@@ -3,6 +3,8 @@
 #define _MMSYSTEM_H
 #include <windows.h>
 
+DWORD WINAPI timeGetTime(void);
+
 /* mmsystem (winmm): MCI */
 typedef UINT MCIDEVICEID;
 typedef DWORD MCIERROR;

@@ -47,10 +47,6 @@ void initialise_material_database(void)
 	TAG_MEMORY_FILE *file_ptr;
 	DATABASE_MATERIAL *current_material;
 	int index;
-	LINKED_LIST_ELEMENT *new_element;
-	int red;
-	int green;
-	int blue;
 
 	new_material_database = create_linked_list("Material Database", sizeof(DATABASE_MATERIAL), destroy_material_database_element,
 		0, 0, 0, 0);
@@ -65,6 +61,11 @@ void initialise_material_database(void)
 			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
+				int red;
+				int green;
+				int blue;
+				LINKED_LIST_ELEMENT *new_element;
+
 				case FILE_TAG_TYPE:
 					new_element = create_linked_list_element(new_material_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_material_database, NULL);

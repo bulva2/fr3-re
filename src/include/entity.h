@@ -44,6 +44,29 @@ extern DESTROY_ENTITY_FUNCTION destroy_entity_family_functions[];
 extern DESTROY_ENTITY_FUNCTION destroy_table_8dba58[];
 extern UPDATE_ENTITY_FUNCTION update_table_8e07f0[];
 
+/* the entity system (0x4ed5d0-0x4ee610); names by address except create_entity and notify_entity */
 extern ENTITY *create_entity(int type, ...);
+extern void notify_entity(int message, ...);
+extern ENTITY *func_4eb3c0(void);
+extern void func_4ed5d0(ENTITY *en, void *data);
+extern void func_4ed9e0(ENTITY *en);
+extern void func_4ed9f0(ENTITY *en, int n);
+extern void func_4edd50(ENTITY *en, int k, void *v, int x);
+extern void func_4edf10(ENTITY *en, int n);
+extern void func_4ee100(ENTITY *en, int n);
+extern void func_4ee3c0(int flag);
+extern ENTITY *func_4ee5d0(int type);
+extern void func_4ee610(ENTITY *en);
+
+/* shared by the types' own files */
+extern ENTITY *get_gameplay_entity(void);
+extern ENTITY *get_timer_entity(void);
+extern ENTITY *get_world_entity(void);
+extern void overload_mobile_functions(int type);
+extern void func_4d2180(int i, ENTITY *en);
+extern void func_4d2660(int type);
+extern void func_4d2800(int type);
+extern void *data_8db79c;
+extern int data_592174;
 
 #endif

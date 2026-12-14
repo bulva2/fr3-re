@@ -5,8 +5,8 @@
 
 #include <string.h>
 #include <wchar.h>
-#include "../system/memalloc.h"
-#include "../system/pc/safemem.h"
+#include <memalloc.h>
+#include <safemem.h>
 #include <debug.h>
 
 typedef wchar_t wchar;
@@ -233,10 +233,9 @@ font_character *get_font_character(int unicode_value)
 // FUNCTION: 0x40e130
 int get_kerning_offset(wchar *ptr)
 {
-	font_character *character;
+	font_character *character = get_font_character(ptr[0]);
 	int i;
 
-	character = get_font_character(ptr[0]);
 	if (!character || !character->kerning_pairs)
 		return 0;
 	for (i = 0; character->kerning_pairs[i].first == ptr[0]; i++)
@@ -252,17 +251,16 @@ float draw_word_wrapped_text(wchar *string, float x1, float y1, float x2, float 
 {
 	static wchar sub_string[1024];
 	int line_count;
-	int ok;
 	wchar *next_string;
 	float x;
 	float y;
 	float length;
 	float height;
-	float centre_x;
 
 	if (wcslen(string))
 	{
-		ok = get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string);
+		int ok = get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string);
+
 		line_count = 0;
 		while (ok)
 		{
@@ -276,7 +274,8 @@ float draw_word_wrapped_text(wchar *string, float x1, float y1, float x2, float 
 			ok = get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string);
 			while (ok)
 			{
-				centre_x = x1 + (x2 - x1) * 0.5f;
+				float centre_x = x1 + (x2 - x1) * 0.5f;
+
 				length = get_font_string_length(sub_string);
 				if (centre)
 					x = centre_x - length * 0.5f;
@@ -335,7 +334,6 @@ float get_font_sub_string_from_max_width(wchar *string, float max_width, wchar *
 {
 	float length;
 	wchar *current_char;
-	font_character *character;
 	int count;
 
 	if (!string)
@@ -347,6 +345,8 @@ float get_font_sub_string_from_max_width(wchar *string, float max_width, wchar *
 	*valid_count = 0;
 	while (*current_char)
 	{
+		font_character *character;
+
 		if (*current_char == '\t' || *current_char == '\n' || *current_char == '|')
 		{
 			current_char++;

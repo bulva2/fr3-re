@@ -62,9 +62,8 @@ void add_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn, void *data)
 void remove_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn)
 {
 	int i;
-	int removed;
+	int removed = 0;
 
-	removed = 0;
 	for (i = 0; i < MAX_ASYNCHRONOUS_FILE_UPDATES; i++)
 	{
 		if (asynchronous_file_updates[i].fn == fn)

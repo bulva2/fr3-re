@@ -1,12 +1,9 @@
 /* Object 329: original names and file unknown (names are addresses). */
 
 #include <string.h>
+#include <entity.h>
 
-typedef struct { int type; void *data; } ENTITY;
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
-extern void func_4ee3c0(int flag);
-extern void func_4edd50(ENTITY *en, int k, void *v, int x);
-extern void *get_world_entity(void);
 
 // FUNCTION: 0x4d1ea0
 void initialise_update_entity(ENTITY *en)

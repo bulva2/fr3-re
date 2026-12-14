@@ -2,11 +2,8 @@
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
 #include <string.h>
+#include <entity.h>
 
-typedef struct { int type; void *data; } ENTITY;
-extern void func_4ee3c0(int flag);
-extern void func_4edd50(ENTITY *en, int k, void *v, int x);
-extern void *get_timer_entity(void);
 extern void *data_8db784;
 
 // FUNCTION: 0x4ed290

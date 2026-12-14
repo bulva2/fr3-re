@@ -9,9 +9,8 @@ void func_42ac70(int seed);
 // FUNCTION: 0x42ac50
 void func_42ac50(void)
 {
-	int seed;
+	int seed = get_time_in_milliseconds();
 
-	seed = get_time_in_milliseconds();
 	if (!seed)
 		seed = 1;
 	func_42ac70(seed);

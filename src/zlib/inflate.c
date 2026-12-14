@@ -49,7 +49,6 @@ struct internal_state {
 
 };
 
-
 // FUNCTION: 0x405c40
 int ZEXPORT inflateReset(z)
 z_streamp z;
@@ -64,7 +63,6 @@ z_streamp z;
   return Z_OK;
 }
 
-
 // FUNCTION: 0x405ca0
 int ZEXPORT inflateEnd(z)
 z_streamp z;
@@ -78,7 +76,6 @@ z_streamp z;
   Tracev((stderr, "inflate: end\n"));
   return Z_OK;
 }
-
 
 // FUNCTION: 0x405cf0
 int ZEXPORT inflateInit2_(z, w, version, stream_size)
@@ -132,7 +129,6 @@ int stream_size;
   return Z_OK;
 }
 
-
 // FUNCTION: 0x405df0
 int ZEXPORT inflateInit_(z, version, stream_size)
 z_streamp z;
@@ -141,7 +137,6 @@ int stream_size;
 {
   return inflateInit2_(z, DEF_WBITS, version, stream_size);
 }
-
 
 #define NEEDBYTE {if(z->avail_in==0)return r;r=f;}
 #define NEXTBYTE (z->avail_in--,z->total_in++,*z->next_in++)
@@ -274,7 +269,6 @@ int f;
 #endif
 }
 
-
 // FUNCTION: 0x406270
 int ZEXPORT inflateSetDictionary(z, dictionary, dictLength)
 z_streamp z;
@@ -298,7 +292,6 @@ uInt  dictLength;
   z->state->mode = BLOCKS;
   return Z_OK;
 }
-
 
 // FUNCTION: 0x406310
 int ZEXPORT inflateSync(z)
@@ -350,7 +343,6 @@ z_streamp z;
   z->state->mode = BLOCKS;
   return Z_OK;
 }
-
 
 /* Returns true if inflate is currently at the end of a block generated
  * by Z_SYNC_FLUSH or Z_FULL_FLUSH. This function is used by one PPP

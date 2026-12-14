@@ -4,18 +4,13 @@
 #include <winsock2.h>
 #include <debug.h>
 #include <network.h>
-
-extern void *safe_malloc_aligned_memory(int pool, int size, int align);
-extern void safe_free(int pool, void *ptr);
-extern int safe_sprintf(char *dst, int size, const char *format, ...);
-extern char *safe_strcpy(char *dst, int size, const char *src);
-
-#define READ_INT(p) ((p) += 4, *(int *)((p) - 4))
+#include <safemem.h>
+#include <safestr.h>
 
 LIST data_751300;
 
 // FUNCTION: 0x433d60
-NETWORK_SESSION_SEARCH *func_433d60(int pool)
+NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool)
 {
 	NETWORK_SESSION_SEARCH *search;
 	int i;
@@ -40,13 +35,13 @@ NETWORK_SESSION_SEARCH *func_433d60(int pool)
 }
 
 // FUNCTION: 0x433e10
-void func_433e10(int pool, NETWORK_SESSION_SEARCH *search)
+void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search)
 {
 	safe_free(pool, search);
 }
 
 // FUNCTION: 0x433e20
-void func_433e20(int pool, NETWORK_SESSION_SEARCH *search)
+void func_433e20(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search)
 {
 	LIST *sessions = &search->sessions;
 	LIST_NODE *node;
@@ -87,13 +82,14 @@ void func_433e80(NETWORK_SESSION_SEARCH *search)
 			NETWORK_PACKET_HEADER header;
 
 			header.system = 1;
-			header.slot = 0xfff;
+			header.slot = NO_SLOT;
 			header.sequence = 0;
 			header.length = 0;
-			header.type = 8;
+			header.type = MESSAGE_SEARCH_REQUEST;
 			header.sub_sequence = 0;
 			header.count = 1;
-			sendto(search->send_socket, (char *)&header, sizeof(header), 0, &search->broadcast_address, 16);
+			sendto(search->send_socket, (char *)&header, sizeof(header), 0, &search->broadcast_address,
+				sizeof(search->broadcast_address));
 		}
 	}
 	search->time = 0.0f;
@@ -134,10 +130,9 @@ NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search)
 // FUNCTION: 0x433fa0
 NETWORK_SESSION *func_433fa0(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session)
 {
-	LIST_NODE *node;
 	NETWORK_SESSION *next = 0;
+	LIST_NODE *node = func_42f130(&session->node);
 
-	node = func_42f130(&session->node);
 	if (node)
 		next = func_42f060(node);
 	return next;
@@ -179,25 +174,27 @@ void func_434050(float time)
 {
 	LIST_NODE *node;
 	LIST_NODE *next;
-	NETWORK_SESSION_SEARCH *search;
-	NETWORK_SESSION *session;
 
 	for (node = func_42f120(&data_751300); node; node = next)
 	{
+		NETWORK_SESSION_SEARCH *search;
+
 		next = func_42f130(node);
 		search = func_42f060(node);
 		switch (search->state)
 		{
+			NETWORK_SESSION *session;
+
 			case 2:
 				if (search->use_address_name)
 				{
 					search->state = 5;
 					session = func_431c70();
-					session->x64 = 2;
-					session->x6c = 0;
-					session->x68 = 0;
+					session->role = NETWORK_ROLE_CLIENT;
+					session->local_machine = 0;
+					session->server = 0;
 					session->x70 = 0;
-					session->x74 = 1;
+					session->use_address_name = 1;
 					safe_strcpy(session->address_name, sizeof(session->address_name), search->address_name);
 					func_434020(search, session);
 					func_434000(search);
@@ -210,27 +207,27 @@ void func_434050(float time)
 					search->time += time;
 					while (func_433860(search->receive_socket, &packet, &address))
 					{
-						if (packet.header.type == 9)
+						if (packet.header.type == MESSAGE_SEARCH_REPLY)
 						{
 							char *data = packet.data;
 
 							session = func_431c70();
 							session->in_use = 2;
-							session->x64 = 2;
-							session->x6c = 0;
-							session->x68 = 0;
+							session->role = NETWORK_ROLE_CLIENT;
+							session->local_machine = 0;
+							session->server = 0;
 							session->x70 = 0;
-							session->x74 = 0;
+							session->use_address_name = 0;
 							session->address = address;
-							session->x78 = READ_INT(data);
+							session->port = READ_INT(data);
 							memcpy(session->name, data, sizeof(session->name));
 							data += sizeof(session->name);
 							memcpy(session->criteria, data, sizeof(session->criteria));
 							data += sizeof(session->criteria);
-							session->x54 = READ_INT(data);
-							session->x58 = READ_INT(data);
-							session->x5c = READ_INT(data);
-							session->x60 = READ_INT(data);
+							session->open_slots = READ_INT(data);
+							session->used_slots = READ_INT(data);
+							session->open_private_slots = READ_INT(data);
+							session->used_private_slots = READ_INT(data);
 							func_434020(search, session);
 						}
 					}

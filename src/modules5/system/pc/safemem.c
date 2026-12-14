@@ -5,7 +5,7 @@
 
 #include <string.h>
 #include <windows.h>
-#include "../memalloc.h"
+#include <memalloc.h>
 #include <debug.h>
 
 typedef struct
@@ -54,12 +54,12 @@ void debug_mallinfo(void)
 void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align)
 {
 	void *ptr;
-	MEMORYSTATUS status;
 
 	add_memory_pool_allocation(pool, size);
 	ptr = aligned_malloc(size, align);
 	if (!ptr)
 	{
+		MEMORYSTATUS status;
 		int used;
 		status.dwLength = sizeof(status);
 		GlobalMemoryStatus(&status);
@@ -79,9 +79,8 @@ void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align)
 // FUNCTION: 0x40b7a0
 void safe_free(MEMORY_POOL pool, void *ptr)
 {
-	int size;
+	int size = aligned_size(ptr);
 
-	size = aligned_size(ptr);
 	total_memory_allocated -= size;
 	remove_memory_pool_allocation(pool, size);
 	aligned_free(ptr);

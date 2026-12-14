@@ -5,6 +5,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <safestr.h>
+#include <files.h>
+#include <fpu.h>
 
 #define MAX_HANDLERS 256
 #define NUM_LANGUAGES 5
@@ -20,27 +23,6 @@ typedef struct { int id; USER_MESSAGE_HANDLER handler; } USER_MESSAGE_HANDLER_EN
 typedef struct { int done; SHUTDOWN_FUNCTION function; } SHUTDOWN_ENTRY;
 typedef struct { DWORD code; char *name; } EXCEPTION_NAME;
 
-extern int safe_sprintf(char *dst, int size, const char *fmt, ...);
-extern void safe_strcpy(char *dst, int size, const char *src);
-extern void safe_strcat(char *dst, int size, const char *src);
-extern FILE *safe_fopen(const char *filename, const char *mode);
-extern int safe_fclose(FILE *fp);
-extern void initialise_memory_pools(void);
-extern void initialise_zlib_memory_pool(void);
-extern int initialise_language(void);
-extern void initialise_memory_status(void);
-extern int GetDXVersion(DWORD *version, char *version_string, int size);
-extern void initialise_cd_audio(void);
-extern void initialise_thread_messages(void);
-extern int allocate_user_message(void);
-extern void set_fpu_control_word(void);
-extern void initialise_floating_point(void);
-extern int initialise_system_ticks(void);
-extern int initialise_file_system(void);
-extern void initialise_memory_card(void);
-extern void game_main(int argc, char **argv);
-extern int current_language;
-
 SHUTDOWN_ENTRY exit_functions[MAX_HANDLERS];
 MESSAGE_HANDLER_ENTRY message_handler_table[MAX_HANDLERS];
 USER_MESSAGE_HANDLER_ENTRY user_message_handlers[MAX_HANDLERS];
@@ -55,6 +37,21 @@ char *game_command_line;
 int error_message_pending;
 HWND main_window;
 HINSTANCE application_instance;
+
+extern void initialise_memory_pools(void);
+extern void initialise_zlib_memory_pool(void);
+extern int initialise_language(void);
+extern void initialise_memory_status(void);
+extern int GetDXVersion(DWORD *version, char *version_string, int size);
+extern void initialise_cd_audio(void);
+extern void initialise_thread_messages(void);
+extern int allocate_user_message(void);
+extern void initialise_floating_point(void);
+extern int initialise_system_ticks(void);
+extern int initialise_file_system(void);
+extern void initialise_memory_card(void);
+extern void game_main(int argc, char **argv);
+extern int current_language;
 
 void install_crash_handler(void);
 void set_current_directory_to_executable(void);
@@ -259,10 +256,10 @@ void set_current_directory_to_executable(void)
 // FUNCTION: 0x409170
 LRESULT CALLBACK window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
-	int i;
-
 	if (!application_quitting)
 	{
+		int i;
+
 		for (i = 0; i < num_message_handlers; i++)
 		{
 			if (msg == message_handler_table[i].msg)
@@ -514,10 +511,9 @@ LRESULT handle_syscommand(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 // FUNCTION: 0x409730
 LRESULT handle_activate(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
-	int active;
+	int active = LOWORD(wparam) != WA_INACTIVE;
 	int i;
 
-	active = LOWORD(wparam) != WA_INACTIVE;
 	for (i = 0; i < num_activate_callbacks; i++)
 	{
 		if (activate_callbacks[i])
@@ -532,10 +528,9 @@ LRESULT handle_activate(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 // FUNCTION: 0x409790
 LRESULT handle_activateapp(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
-	int active;
+	int active = LOWORD(wparam) != 0;
 	int i;
 
-	active = LOWORD(wparam) != 0;
 	for (i = 0; i < num_activateapp_callbacks; i++)
 	{
 		if (activateapp_callbacks[i])
@@ -583,15 +578,15 @@ void install_crash_handler(void)
 // FUNCTION: 0x4098c0
 LONG WINAPI crash_handler(EXCEPTION_POINTERS *info)
 {
-	FILE *fp;
-	EXCEPTION_RECORD *record;
-	CONTEXT *context;
-	DWORD *stack;
-	int i;
+	FILE *fp = safe_fopen("crash.log", "w");
 
-	fp = safe_fopen("crash.log", "w");
 	if (fp)
 	{
+		int i;
+		DWORD *stack;
+		CONTEXT *context;
+		EXCEPTION_RECORD *record;
+
 		/* __DATE__ and __TIME__ of the original build */
 		fprintf(fp, "Executable build date: %s\n", "Dec 20 2004");
 		fprintf(fp, "Executable build time: %s\n\n", "15:50:31");

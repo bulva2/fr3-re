@@ -295,6 +295,12 @@ Worked:
   gives the intrinsic `sin`/`cos`, `<debug.h>` has the error functions, `zlib.h`/`mfile.h`/`entity.h` the shared types.
   Macros take no symbol handles, so Win32 constants belong in `windows.h`; declarations (typedefs, prototypes,
   externs) are what can move BSS.
+- **No `extern` of another file's function in a .c file**: put it in (or include) a header in `src/include/`. Existing ones:
+  `memalloc.h`, `safemem.h`, `gamepool.h`, `safestr.h`, `files.h`, `fpu.h`, `debug.h` (errors and logs), `winmain.h` (window,
+  message handlers, shutdown functions), `entity.h`, `file_tag.h`, `network.h`. An extern stays in a .c file only while one
+  file uses it and its owner isn't decompiled. If a new include moves BSS, put the externs below the globals (winmain.c).
+- **Before committing a new file**: `python tools/tidylocals.py <file>` moves locals into their blocks and merges
+  initialisers wherever the object stays identical, then reread it for casts, duplicated statements and magic numbers.
 - Unknown names follow one pattern: `func_<address>` for functions, `data_<address>` for data, `x_table_<address>`
   for per-type tables.
 - **An empty case shapes the switch's compare tree.** db_track.c's surface reader compared `-13` first (unsigned)

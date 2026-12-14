@@ -6,6 +6,7 @@
 #define FILE_TAG_H
 
 #include <stddef.h>
+#include <memalloc.h>
 
 #define FILE_TAG_SYSTEM_DATABASE 1
 #define FILE_TAG_APPLICATION_DATABASE 2
@@ -414,6 +415,10 @@ extern float get_next_file_float(TAG_MEMORY_FILE *file_ptr);
 extern int get_next_file_string(TAG_MEMORY_FILE *file_ptr, char *buffer, int size);
 extern int get_next_file_enum(TAG_MEMORY_FILE *file_ptr, char **enum_strings, int last_enum);
 extern int get_enum_from_unicode_string(wchar_t *string, wchar_t **enum_strings, int number_of_enums);
+
+extern TAG_MEMORY_FILE *load_tag_memory_file(MEMORY_POOL pool, const char *filename, int file_type, char **application_enums,
+	int number_of_application_enums);
+extern void close_tag_memory_file(MEMORY_POOL pool, TAG_MEMORY_FILE *file_ptr);
 
 /* 0x4f79d0/0x4f79f0: FR2's load_tag_memory_file/close_tag_memory_file on a game memory pool; names ours */
 extern TAG_MEMORY_FILE *load_game_tag_memory_file(int pool, const char *filename, int file_type, char **application_enums,

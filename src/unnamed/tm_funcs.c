@@ -1,12 +1,13 @@
 /* Entity system, tm_funcs.c (our name, after FR2's file layout). Names from FR2's pattern; type 11 is FR3-only (unknown).
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
-#include <stddef.h>
+#include <entity.h>
 
-typedef struct { int type; void *data; } ENTITY;
+#include <stddef.h>
+#include <safemem.h>
+#include <gamepool.h>
+
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
-extern int get_game_memory_pool(int pool);
-extern void safe_free(int pool, void *ptr);
 extern char (*data_8e10a0)[64];
 extern void overload_team_create_functions(void);
 extern void overload_team_destroy_functions(void);

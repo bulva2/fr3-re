@@ -5,7 +5,7 @@
 // FUNCTION: 0x433be0
 int func_433be0(NETWORK_SESSION *session)
 {
-	session->x4c = 0;
-	session->x78 = func_432fa0(session);
+	session->criteria_changed = 0;
+	session->port = func_432fa0(session);
 	return 1;
 }

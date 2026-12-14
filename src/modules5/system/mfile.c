@@ -3,13 +3,13 @@
 
 #include <string.h>
 #include "../../zlib/zlib.h"
-#include "pc/safemem.h"
+#include <safemem.h>
 #include "mfile.h"
 #include <debug.h>
+#include <files.h>
 
 #define ERROR1(msg, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg, a); }
 
-extern int file_exists(const char *name);
 extern int load_file_to_memory(MEMORY_POOL pool, const char *name, MEMORY_FILE *file, int align, int flags);
 extern int free_file_memory(MEMORY_POOL pool, void *data);
 
@@ -101,11 +101,9 @@ int safe_memory_file_tell(MEMORY_FILE *file)
 // FUNCTION: 0x4019b0
 int sgets(char *buf, int size, MEMORY_FILE *file)
 {
-	int i;
-	char *p;
+	int i = 0;
+	char *p = (char *)file->file_current;
 
-	i = 0;
-	p = (char *)file->file_current;
 	while ((int)p - file->file_start < file->length && i < size - 1 && *p != '\n' && *p != '\r')
 		buf[i++] = *p++;
 	if ((int)p - file->file_start < file->length && i < size - 1 && (*p == '\n' || *p == '\r'))
@@ -129,11 +127,9 @@ int sgets(char *buf, int size, MEMORY_FILE *file)
 void *uncompress_preloaded_filedata(MEMORY_POOL pool, int *src, int srcSize, int align, int unused)
 {
 	z_stream strm;
-	void *dst;
-	int size;
+	int size = *src;
+	void *dst = safe_malloc_aligned_memory(pool, size, align);
 
-	size = *src;
-	dst = safe_malloc_aligned_memory(pool, size, align);
 	src++;
 	srcSize -= 4;
 	inflateInit(&strm);

@@ -7,17 +7,12 @@
 #include <string.h>
 #include <ctype.h>
 #include <io.h>
-#include <windows.h>
+#include <files.h>
+#include <winmain.h>
 
-typedef void (*SHUTDOWN_FUNCTION)(void);
-
-extern int application_quitting;
 extern char last_error_message[];
 extern int error_message_pending;
 extern volatile int system_ticks;
-extern void exit_application(void);
-extern void add_shutdown_function(SHUTDOWN_FUNCTION function);
-extern int file_exists(const char *filename);
 
 int debug_unused = 0;
 int debug_box_mode = 0;
@@ -110,7 +105,6 @@ void deinitialise_debug_system(void)
 static void format_debug_line(char *message, char *line)
 {
 	char time[128];
-	int tabs;
 	int time_tabs;
 	int i;
 
@@ -118,6 +112,8 @@ static void format_debug_line(char *message, char *line)
 		*line = '\0';
 	else
 	{
+		int tabs;
+
 		sprintf(line, "%s%d: ", error_file, error_line);
 		tabs = 6 - strlen(line) / 3;
 		for (i = 0; i < tabs; i++)
@@ -158,9 +154,8 @@ void debug_printf(const char *format, ...)
 // FUNCTION: 0x40a580
 void set_error_location(char *file, int line, int extra)
 {
-	char *p;
+	char *p = file + strlen(file);
 
-	p = file + strlen(file);
 	while (p > file && *p != '\\')
 		p--;
 	if (*p == '\\')
@@ -186,7 +181,6 @@ void error_printf(const char *format, ...)
 	char line[1024];
 	char message[1024];
 	va_list args;
-	FILE *fp;
 
 	if (!errors_enabled)
 		return;
@@ -196,7 +190,8 @@ void error_printf(const char *format, ...)
 	format_debug_line(message, line);
 	if (debug_log_enabled)
 	{
-		fp = fopen(debug_log_filename, "a");
+		FILE *fp = fopen(debug_log_filename, "a");
+
 		if (fp)
 		{
 			fputs("************************************ FATAL ***********************************\n", fp);
@@ -224,13 +219,12 @@ void flush_debug_log(void)
 // FUNCTION: 0x40a760
 void set_debug_log_filename(char *filename)
 {
-	FILE *fp;
-
 	if (file_exists(filename))
 		unlink(filename);
 	if (!file_exists(debug_log_filename))
 	{
-		fp = fopen(debug_log_filename, "w");
+		FILE *fp = fopen(debug_log_filename, "w");
+
 		if (fp)
 			fclose(fp);
 	}
@@ -242,9 +236,8 @@ void set_debug_log_filename(char *filename)
 void reset_log_file(char *filename)
 {
 	char header[128];
-	FILE *fp;
+	FILE *fp = fopen(filename, "w");
 
-	fp = fopen(filename, "w");
 	if (fp)
 	{
 		sprintf(header, "// ************* Logfile %s Created *************", filename);

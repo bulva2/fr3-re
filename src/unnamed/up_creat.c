@@ -2,13 +2,9 @@
 
 #include <string.h>
 #include <entity.h>
+#include <safemem.h>
+#include <gamepool.h>
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
-extern int get_game_memory_pool(int pool);
-extern void *safe_malloc_aligned_memory(int pool, int size, int align);
-extern ENTITY *func_4ee5d0(int type);
-extern void func_4ed5d0(ENTITY *en, void *data);
-extern void func_4d2180(int i, ENTITY *en);
-extern int data_592174;
 extern void initialise_update_entity(ENTITY *en);
 
 // FUNCTION: 0x4d1d30
@@ -29,9 +25,8 @@ void func_4d1d30(void)
 // FUNCTION: 0x4d1d70
 ENTITY *create_update_entity_fn(int type, void *data)
 {
-	ENTITY *en;
+	ENTITY *en = func_4ee5d0(type);
 
-	en = func_4ee5d0(type);
 	if (en)
 	{
 		en->type = type;

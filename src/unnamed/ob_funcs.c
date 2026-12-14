@@ -3,7 +3,6 @@
 
 #include <entity.h>
 
-extern void func_4d2660(int a);
 extern void func_4d9930(void);
 extern void overload_obstacle_destroy_functions(void);
 extern void func_4d99a0(void);

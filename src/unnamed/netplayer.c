@@ -3,8 +3,7 @@
 
 #include <string.h>
 #include <network.h>
-
-extern wchar_t *safe_wcscpy(wchar_t *dst, int size, const wchar_t *src);
+#include <safestr.h>
 
 NETWORK_PLAYER data_750010[16];
 
@@ -33,11 +32,10 @@ NETWORK_PLAYER *func_432d50(void)
 }
 
 // FUNCTION: 0x432d80
-NETWORK_PLAYER *func_432d80(int unused_pool)
+NETWORK_PLAYER *func_432d80(MEMORY_POOL pool)
 {
-	NETWORK_PLAYER *player;
+	NETWORK_PLAYER *player = func_432d50();
 
-	player = func_432d50();
 	player->in_use = 1;
 	return player;
 }
@@ -70,9 +68,8 @@ NETWORK_MACHINE *func_432dd0(NETWORK_PLAYER *player)
 int func_432de0(void)
 {
 	int i;
-	int count;
+	int count = 0;
 
-	count = 0;
 	for (i = 0; i < 16; i++)
 		if (!data_750010[i].in_use)
 			count++;

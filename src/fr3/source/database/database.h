@@ -6,6 +6,7 @@
 #include <linklist.h>
 #include <file_tag.h>
 #include <debug.h>
+#include <safestr.h>
 
 #define DATABASE_NAME_LENGTH 20
 #define NUMBER_OF_TEXT_ENUMS 0x671
@@ -19,8 +20,6 @@ extern char *speech_sample_names[];
 extern wchar_t *text_enum_names[];
 
 extern wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string);
-extern int safe_sprintf(char *dst, int size, const char *fmt, ...);
-extern char *safe_strcpy(char *dst, int size, const char *src);
 
 /* lookups in db_track.c and db_car.c; names unknown yet */
 extern struct DATABASE_TRACK_STRUCT *get_database_track_data(char *name);

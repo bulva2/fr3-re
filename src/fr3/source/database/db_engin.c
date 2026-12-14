@@ -4,7 +4,6 @@
 #include <math.h>
 #include "database.h"
 
-
 #define ENGINE_MEMORY_POOL 13
 #define NUMBER_OF_TORQUE_VALUES 18
 
@@ -65,7 +64,6 @@ void initialise_engine_database(void)
 {
 	TAG_MEMORY_FILE *file_ptr;
 	DATABASE_ENGINE *current_engine;
-	DATABASE_ENGINE *inherit_engine;
 	float rpm;
 	int index;
 	float power;
@@ -89,6 +87,8 @@ void initialise_engine_database(void)
 			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
+				DATABASE_ENGINE *inherit_engine;
+
 				case FILE_TAG_ACCELERATOR_SPEED:
 					current_engine->accelerator_speed = get_next_file_float(file_ptr);
 					break;

@@ -2,7 +2,6 @@
 
 #include <entity.h>
 
-extern void overload_mobile_functions(int a);
 extern void func_4e3770(void);
 extern void func_4e3940(void);
 extern void func_4e4700(void);

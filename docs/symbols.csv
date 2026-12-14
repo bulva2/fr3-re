@@ -1231,7 +1231,7 @@ address,name,kind,first seen
 0x0058f3a8,_data_58f3a8,data,src\unnamed\obj080.c
 0x0058f400,_system_linked_lists,data,src\modules5\misc\linklist.c
 0x0058f404,_allowed_to_traverse_linked_lists_flag,data,src\modules5\misc\linklist.c
-0x0058f654,_data_58f654,data,src\modules5\network\net.c
+0x0058f654,_network_memory_pool,data,src\modules5\network\net.c
 0x0058f658,_data_58f658,data,src\modules5\network\net.c
 0x0058f65c,_data_58f65c,data,src\modules5\network\net.c
 0x0058f660,_data_58f660,data,src\modules5\network\net.c

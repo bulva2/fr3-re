@@ -4,69 +4,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <mmsystem.h>
 #include <debug.h>
 #include <network.h>
 
-#define PACKET_DATA_SIZE 0x300
 #define BUFFER_SIZE 0x8000
-#define PLAYERS_SIZE 0x568
-#define WRITE_INT(p, value) ((p) += 4, *(int *)((p) - 4) = (value))
-#define NO_SLOT 0xfff
-#define MAXIMUM_SEQUENCE 256
-
-extern int create_memory_pool(const char *name);
-extern unsigned long __stdcall timeGetTime(void);
-
-/* netses.c */
-extern void func_431b90(void);
-extern int func_431d30(NETWORK_SESSION *session);
-extern NETWORK_MACHINE *func_431e10(NETWORK_SESSION *session);
-extern NETWORK_MACHINE *func_431e30(NETWORK_SESSION *session, int id);
-extern void func_431e60(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_431e90(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_431eb0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int private_slot);
-extern void func_431f40(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_432130(NETWORK_SESSION *session);
-extern void func_4321b0(NETWORK_SESSION *session);
-extern int func_432250(NETWORK_SESSION *session, void *data);
-extern int func_432280(NETWORK_SESSION *session, const void *data);
-
-/* netmac.c */
-extern void func_4324a0(NETWORK_MACHINE *machine, float time);
-extern int func_4326a0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
-extern NETWORK_PACKET *func_4326e0(NETWORK_MACHINE *machine, int sequence, int sub_sequence);
-extern int func_432840(NETWORK_MACHINE *machine);
-extern void func_432a20(NETWORK_MACHINE *machine, int sequence, int sub_sequence);
-
-/* netplayer.c, netpac.c */
-extern void func_432cf0(void);
-extern void func_432e00(void);
-extern void func_432e90(void);
-
-/* pc\netsys.c, pc\netmat.c */
-extern int func_432fb0(void);
-extern void func_433180(void);
-extern NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused);
-extern NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_address, int port);
-extern NETWORK_MACHINE *func_433720(NETWORK_MACHINE *server, NETWORK_PACKET *packet);
-extern int func_433820(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
-extern void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_434050(float time);
-
-/* object 104 */
-extern void *func_4342b0(NETWORK_MACHINE *machine);
-extern void *func_434330(NETWORK_SESSION *session, int id);
-extern void func_4343c0(NETWORK_MACHINE *machine, void *data);
-extern void func_434450(NETWORK_SESSION *session, void *data);
-extern void func_434500(NETWORK_MACHINE *machine, void *data);
 
 void func_4300c0(void);
 void func_430970(int state);
-int func_430980(void);
 int func_430990(NETWORK_MACHINE *machine, NETWORK_PACKET *packet, int store);
 void func_430a50(float time);
 int func_430fb0(NETWORK_MACHINE *machine, int *number_of_packets, int *number_of_bytes);
-int func_431090(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
 void func_4310f0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int type, void *data, int size);
 void func_4311b0(NETWORK_MACHINE *machine);
 int func_4311d0(int *sent, int *received, int *slot);
@@ -80,12 +28,12 @@ int func_4317f0(NETWORK_MACHINE *machine, void *data, int size);
 void func_4319e0(NETWORK_MACHINE *machine, unsigned char *data, int size);
 void func_431b10(NETWORK_MACHINE *machine);
 
-int data_58f654 = 0xfffcffff;
+MEMORY_POOL network_memory_pool = NO_MEMORY_POOL;
 int data_58f658 = 0;
 int data_58f65c = 0;
 int data_58f660 = 0;
 int data_58f664 = 0;
-unsigned long data_58f668 = 0;
+DWORD data_58f668 = 0;
 char send_buffer[BUFFER_SIZE];
 char receive_buffer[BUFFER_SIZE];
 NETWORK_SESSION *current_session;
@@ -96,7 +44,7 @@ int func_430050(int unused, float unused_time)
 {
 	if (data_58f658)
 		func_4300c0();
-	data_58f654 = create_memory_pool("Network system");
+	network_memory_pool = create_memory_pool("Network system");
 	if (!func_432fb0())
 		return 0;
 	data_58f658 = 1;
@@ -104,7 +52,7 @@ int func_430050(int unused, float unused_time)
 	func_432e00();
 	func_431b90();
 	func_432cf0();
-	func_430970(1);
+	func_430970(NETWORK_STATE_IDLE);
 	return 1;
 }
 
@@ -125,11 +73,11 @@ void func_4300e0(void)
 	{
 		func_432130(current_session);
 		func_4321b0(current_session);
-		current_session->x68 = 0;
-		current_session->x6c = 0;
+		current_session->server = 0;
+		current_session->local_machine = 0;
 		func_431bf0(current_session);
 		current_session = 0;
-		func_430970(1);
+		func_430970(NETWORK_STATE_IDLE);
 	}
 }
 
@@ -143,15 +91,13 @@ void func_430130(float time)
 // FUNCTION: 0x430150
 int func_430150(void)
 {
-	if (current_session)
-		return current_session->x64;
-	return 0;
+	return current_session ? current_session->role : 0;
 }
 
 // FUNCTION: 0x430170
 int func_430170(void)
 {
-	return current_session->x6c->id;
+	return current_session->local_machine->id;
 }
 
 // FUNCTION: 0x430180
@@ -192,10 +138,9 @@ NETWORK_SESSION *func_430210(void)
 void func_430220(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system, int type, const char *data, int size,
 	int guaranteed)
 {
-	int number_of_packets;
+	int number_of_packets = (float)ceil((float)size / PACKET_DATA_SIZE);
 	int sub_sequence;
 
-	number_of_packets = (float)ceil(size / 768.0f);
 	if (!number_of_packets)
 		number_of_packets++;
 	sub_sequence = 0;
@@ -206,7 +151,7 @@ void func_430220(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system,
 		packet->header.system = system;
 		packet->header.length = size < PACKET_DATA_SIZE ? size : PACKET_DATA_SIZE;
 		packet->header.type = type;
-		packet->header.sequence = machine->x108;
+		packet->header.sequence = machine->next_sequence;
 		packet->header.sub_sequence = sub_sequence;
 		packet->header.count = number_of_packets;
 		if (guaranteed)
@@ -221,13 +166,13 @@ void func_430220(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system,
 		data += packet->header.length;
 		size -= packet->header.length;
 		sub_sequence++;
-		func_42f090(&machine->x288, &packet->machine_node, func_42f150(&machine->x288));
+		func_42f090(&machine->unsent_packets, &packet->machine_node, func_42f150(&machine->unsent_packets));
 	}
 	if (guaranteed)
 	{
-		machine->x108++;
-		while (machine->x108 >= MAXIMUM_SEQUENCE)
-			machine->x108 -= MAXIMUM_SEQUENCE;
+		machine->next_sequence++;
+		while (machine->next_sequence >= MAXIMUM_SEQUENCE)
+			machine->next_sequence -= MAXIMUM_SEQUENCE;
 	}
 }
 
@@ -255,8 +200,8 @@ int func_430440(NETWORK_SESSION *session, NETWORK_MACHINE **from, int system_onl
 
 	if (!system_only)
 	{
-		NETWORK_MACHINE *local_machine = current_session->x6c;
-		LIST_NODE *first_node = func_42f120(&local_machine->x2ac);
+		NETWORK_MACHINE *local_machine = current_session->local_machine;
+		LIST_NODE *first_node = func_42f120(&local_machine->local_packets);
 
 		if (first_node)
 		{
@@ -268,24 +213,23 @@ int func_430440(NETWORK_SESSION *session, NETWORK_MACHINE **from, int system_onl
 			memcpy(buffer, &packet->header, packet->header.length + sizeof(NETWORK_PACKET_HEADER));
 			*size = packet->header.length + sizeof(NETWORK_PACKET_HEADER);
 			func_42f130(node);
-			func_42f0d0(&local_machine->x2ac, node);
+			func_42f0d0(&local_machine->local_packets, node);
 			func_432f20(packet);
-			return 3;
+			return RECEIVED_LOCAL_MESSAGE;
 		}
 	}
-	if (current_session->x64 == 1)
+	if (current_session->role == NETWORK_ROLE_SERVER)
 		machine = func_431ff0(session);
 	else
 		machine = func_431e10(session);
 	while (machine)
 	{
-		LIST_NODE *node;
+		LIST_NODE *node = func_42f120(&machine->ordered_packets);
 		LIST_NODE *first_node;
 		NETWORK_PACKET *packet;
 		NETWORK_PACKET *next_packet;
 		int count;
 
-		node = func_42f120(&machine->x294);
 		if (node)
 		{
 			first_node = node;
@@ -318,21 +262,21 @@ int func_430440(NETWORK_SESSION *session, NETWORK_MACHINE **from, int system_onl
 			data = buffer + (packet->header.length + sizeof(NETWORK_PACKET_HEADER));
 			total = packet->header.length + sizeof(NETWORK_PACKET_HEADER);
 			node = func_42f130(first_node);
-			func_42f0d0(&machine->x294, first_node);
+			func_42f0d0(&machine->ordered_packets, first_node);
 			if (!func_4326a0(machine, packet))
 				func_432f20(packet);
 			while (node)
 			{
 				LIST_NODE *next = func_42f130(node);
+				NETWORK_PACKET *next_packet = func_42f060(node);
 
-				next_packet = func_42f060(node);
 				if (next_packet->header.sequence == packet->header.sequence &&
 					next_packet->header.sub_sequence < next_packet->header.count)
 				{
 					memcpy(data, next_packet->data, next_packet->header.length);
 					data += next_packet->header.length;
 					total += next_packet->header.length;
-					func_42f0d0(&machine->x294, node);
+					func_42f0d0(&machine->ordered_packets, node);
 					if (!func_4326a0(machine, next_packet))
 						func_432f20(next_packet);
 				}
@@ -340,57 +284,52 @@ int func_430440(NETWORK_SESSION *session, NETWORK_MACHINE **from, int system_onl
 			}
 			*size = total;
 			if (!packet->header.system)
-				return 2;
+				return RECEIVED_MESSAGE;
 			func_4315c0(machine, buffer, total);
-			return 1;
+			return RECEIVED_SYSTEM_MESSAGE;
 		}
-		node = func_42f120(&machine->x2a0);
+		node = func_42f120(&machine->unordered_packets);
+		if (node)
 		{
-			NETWORK_PACKET *packet;
-
-			if (node)
-			{
-				packet = func_42f060(node);
-				if (system_only && !packet->header.system)
-					packet = 0;
-			}
-			else
+			packet = func_42f060(node);
+			if (system_only && !packet->header.system)
 				packet = 0;
-			if (packet)
-			{
-				int total;
-
-				if (from)
-					*from = machine;
-				memcpy(buffer, &packet->header, packet->header.length + sizeof(NETWORK_PACKET_HEADER));
-				total = packet->header.length + sizeof(NETWORK_PACKET_HEADER);
-				func_42f0d0(&machine->x2a0, node);
-				func_432f20(packet);
-				*size = total;
-				if (!packet->header.system)
-					return 2;
-				func_4315c0(machine, buffer, total);
-				return 1;
-			}
 		}
-		if (current_session->x64 == 1)
+		else
+			packet = 0;
+		if (packet)
+		{
+			int total;
+
+			if (from)
+				*from = machine;
+			memcpy(buffer, &packet->header, packet->header.length + sizeof(NETWORK_PACKET_HEADER));
+			total = packet->header.length + sizeof(NETWORK_PACKET_HEADER);
+			func_42f0d0(&machine->unordered_packets, node);
+			func_432f20(packet);
+			*size = total;
+			if (!packet->header.system)
+				return RECEIVED_MESSAGE;
+			func_4315c0(machine, buffer, total);
+			return RECEIVED_SYSTEM_MESSAGE;
+		}
+		if (current_session->role == NETWORK_ROLE_SERVER)
 			machine = func_432010(session, machine);
 		else
 			machine = 0;
 	}
-	return 4;
+	return RECEIVED_NOTHING;
 }
 
 // FUNCTION: 0x4307c0
 int func_4307c0(NETWORK_SESSION *session)
 {
-	NETWORK_MACHINE *machine;
+	NETWORK_MACHINE *machine = func_4331e0(session->server, session->port, 16);
 
-	machine = func_4331e0(session->x68, session->x78, 16);
 	current_session = session;
-	session->x68 = machine;
-	session->x64 = 1;
-	func_430970(5);
+	session->server = machine;
+	session->role = NETWORK_ROLE_SERVER;
+	func_430970(NETWORK_STATE_CONNECTED);
 	return 1;
 }
 
@@ -401,43 +340,43 @@ int func_430800(NETWORK_SESSION *session, int id)
 	void *data;
 
 	current_session = session;
-	session->x64 = 2;
-	while (!session->x68)
+	session->role = NETWORK_ROLE_CLIENT;
+	while (!session->server)
 	{
-		if (session->x74)
-			session->x68 = func_433340(session->address_name, 0, session->x78);
+		if (session->use_address_name)
+			session->server = func_433340(session->address_name, 0, session->port);
 		else
-			session->x68 = func_433340(0, &session->address, session->x78);
+			session->server = func_433340(0, &session->address, session->port);
 	}
-	session->x6c->id = id;
-	for (player = func_432610(session->x6c); player; player = func_432630(player))
+	session->local_machine->id = id;
+	for (player = func_432610(session->local_machine); player; player = func_432630(player))
 		player->x38 = id;
-	data = func_4342b0(session->x6c);
-	func_430220(current_session, session->x68, 1, 2, data, 0xac, 1);
+	data = func_4342b0(session->local_machine);
+	func_430220(current_session, session->server, 1, MESSAGE_JOIN_REQUEST, data, sizeof(MACHINE_DATA), 1);
 	return 1;
 }
 
 // FUNCTION: 0x4308b0
 void func_4308b0(int tell_others)
 {
-	func_430970(7);
+	func_430970(NETWORK_STATE_LEAVING);
 	if (tell_others)
 	{
 		disconnect_timer = 0.0f;
-		if (func_430150() == 2)
+		if (func_430150() == NETWORK_ROLE_CLIENT)
 		{
-			NETWORK_MACHINE *server = current_session->x68;
-			NETWORK_MACHINE *machine = current_session->x6c;
+			NETWORK_MACHINE *server = current_session->server;
+			NETWORK_MACHINE *machine = current_session->local_machine;
 
-			func_430220(current_session, server, 1, 1, (char *)&machine->id, sizeof(machine->id), 1);
+			func_430220(current_session, server, 1, MESSAGE_MACHINE_LEFT, (char *)&machine->id, sizeof(machine->id), 1);
 		}
-		if (func_430150() == 1)
+		if (func_430150() == NETWORK_ROLE_SERVER)
 		{
 			NETWORK_MACHINE *machine;
 
 			for (machine = func_431ff0(current_session); machine; machine = func_432010(current_session, machine))
-				if (machine->state == 2)
-					func_430220(current_session, machine, 1, 5, 0, 0, 1);
+				if (machine->state == MACHINE_STATE_CONNECTED)
+					func_430220(current_session, machine, 1, MESSAGE_SESSION_CLOSED, 0, 0, 1);
 		}
 	}
 	else
@@ -462,10 +401,9 @@ int func_430990(NETWORK_MACHINE *machine, NETWORK_PACKET *packet, int store)
 {
 	int slot = NO_SLOT;
 
-	if (store)
-		if (!func_4311d0(&machine->packet_id.x00[2], &machine->packet_id.x00[3], &slot))
-			return 0;
-	packet->header.x00 = machine->packet_id;
+	if (store && !func_4311d0(&machine->packet_id.sent, &machine->packet_id.acknowledged, &slot))
+		return 0;
+	packet->header.id = machine->packet_id;
 	packet->header.slot = slot;
 	func_4338c0(machine, packet);
 	if (store)
@@ -478,24 +416,13 @@ int func_430990(NETWORK_MACHINE *machine, NETWORK_PACKET *packet, int store)
 	return 1;
 }
 
-#define UPDATE_STATISTICS(machine) \
-	{ \
-		int i; \
-\
-		for (i = 3; i >= 0; i--) \
-			memcpy(&(machine)->statistics_history[i + 1], &(machine)->statistics_history[i], sizeof(NETWORK_STATISTICS)); \
-		memcpy(&(machine)->statistics_history[0], &(machine)->statistics, sizeof(NETWORK_STATISTICS)); \
-		memset(&(machine)->statistics, 0, sizeof(NETWORK_STATISTICS)); \
-	}
-
 // FUNCTION: 0x430a50
 void func_430a50(float time)
 {
 	NETWORK_MACHINE *machine;
 	NETWORK_MACHINE *next;
-	unsigned long now;
+	DWORD now;
 	int size;
-	int result;
 
 	if (!current_session)
 		return;
@@ -503,52 +430,65 @@ void func_430a50(float time)
 	now = timeGetTime();
 	if (now / 1000 != data_58f668 / 1000)
 	{
-		NETWORK_MACHINE *server = current_session->x68;
+		NETWORK_MACHINE *server = current_session->server;
+		int i;
 
-		UPDATE_STATISTICS(server)
-		if (current_session->x64 == 1)
+		for (i = 3; i >= 0; i--)
+			memcpy(&server->statistics_history[i + 1], &server->statistics_history[i], sizeof(NETWORK_STATISTICS));
+		memcpy(&server->statistics_history[0], &server->statistics, sizeof(NETWORK_STATISTICS));
+		memset(&server->statistics, 0, sizeof(NETWORK_STATISTICS));
+		if (current_session->role == NETWORK_ROLE_SERVER)
 			for (machine = func_431ff0(current_session); machine; machine = func_432010(current_session, machine))
-				UPDATE_STATISTICS(machine)
+			{
+				for (i = 3; i >= 0; i--)
+					memcpy(&machine->statistics_history[i + 1], &machine->statistics_history[i],
+						sizeof(NETWORK_STATISTICS));
+				memcpy(&machine->statistics_history[0], &machine->statistics, sizeof(NETWORK_STATISTICS));
+				memset(&machine->statistics, 0, sizeof(NETWORK_STATISTICS));
+			}
 	}
 	data_58f668 = now;
-	switch (current_session->x64)
+	switch (current_session->role)
 	{
-		case 1:
-			func_4312b0(current_session->x68);
+		int result;
+
+		case NETWORK_ROLE_SERVER:
+			func_4312b0(current_session->server);
 			for (machine = func_431ff0(current_session); machine; machine = next)
 			{
 				int number_of_bytes;
 				int number_of_packets;
 				int packets_left;
 
-				if (current_session->x4c)
+				if (current_session->criteria_changed)
 				{
 					size = func_432250(current_session, receive_buffer);
-					func_430220(current_session, machine, 1, 7, receive_buffer, size, 1);
+					func_430220(current_session, machine, 1, MESSAGE_CRITERIA, receive_buffer, size, 1);
 				}
 				next = func_432010(current_session, machine);
 				func_4324a0(machine, time);
 				packets_left = func_430fb0(machine, &number_of_packets, &number_of_bytes);
 				func_4314c0(machine);
-				if (machine->x0c > 0.2f)
+				if (machine->time_since_sent > 0.2f)
 				{
-					func_4303c0(machine, 1, 15, 0, 0);
+					func_4303c0(machine, 1, MESSAGE_KEEP_ALIVE, 0, 0);
 					machine->statistics.x00[8]++;
 				}
-				machine->x0c += time;
-				machine->x10 += time;
-				if (machine->x10 >= 20.0f || packets_left > 64)
+				machine->time_since_sent += time;
+				machine->time_since_received += time;
+				if (machine->time_since_received >= 20.0f || packets_left > 64)
 				{
-					func_432850(machine, 3);
+					func_432850(machine, MACHINE_STATE_LEAVING);
 					func_431b10(machine);
-					func_4310f0(current_session, current_session->x6c, 20, &machine->id, sizeof(machine->id));
+					func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_MACHINE_LEFT,
+						&machine->id, sizeof(machine->id));
 				}
-				if (func_432840(machine) == 3)
+				if (func_432840(machine) == MACHINE_STATE_LEAVING)
 				{
 					func_431e90(current_session, machine);
-					func_432850(machine, 4);
+					func_432850(machine, MACHINE_STATE_LEFT);
 				}
-				if (func_432840(machine) == 4)
+				if (func_432840(machine) == MACHINE_STATE_LEFT)
 				{
 					NETWORK_PLAYER *player;
 					NETWORK_PLAYER *next_player;
@@ -562,67 +502,59 @@ void func_430a50(float time)
 					func_432460(machine);
 				}
 			}
-			current_session->x4c = 0;
-			result = 0;
-			while (result != 4)
-			{
-				while (func_430440(current_session, 0, 1, receive_buffer, &size) != 4);
-				result = 4;
-			}
-			if (func_430980() == 7)
-				func_430970(8);
-			func_4311b0(current_session->x68);
+			current_session->criteria_changed = 0;
+			for (result = 0; result != RECEIVED_NOTHING; result = RECEIVED_NOTHING)
+				while (func_430440(current_session, 0, 1, receive_buffer, &size) != RECEIVED_NOTHING);
+			if (func_430980() == NETWORK_STATE_LEAVING)
+				func_430970(NETWORK_STATE_LEFT);
+			func_4311b0(current_session->server);
 			break;
-		case 2:
-			func_431210(current_session->x68);
-			result = 0;
-			while (result != 4)
-			{
-				while (func_430440(current_session, 0, 1, receive_buffer, &size) != 4);
-				result = 4;
-			}
-			func_4324a0(current_session->x68, time);
+		case NETWORK_ROLE_CLIENT:
+			func_431210(current_session->server);
+			for (result = 0; result != RECEIVED_NOTHING; result = RECEIVED_NOTHING)
+				while (func_430440(current_session, 0, 1, receive_buffer, &size) != RECEIVED_NOTHING);
+			func_4324a0(current_session->server, time);
 			{
 				int number_of_bytes;
 				int number_of_packets;
 
-				func_430fb0(current_session->x68, &number_of_packets, &number_of_bytes);
+				func_430fb0(current_session->server, &number_of_packets, &number_of_bytes);
 			}
-			func_4314c0(current_session->x68);
-			if (current_session->x68->x0c > 0.2f)
+			func_4314c0(current_session->server);
+			if (current_session->server->time_since_sent > 0.2f)
 			{
-				func_4303c0(current_session->x68, 1, 15, 0, 0);
-				current_session->x68->statistics.x00[8]++;
+				func_4303c0(current_session->server, 1, MESSAGE_KEEP_ALIVE, 0, 0);
+				current_session->server->statistics.x00[8]++;
 			}
-			current_session->x68->x0c += time;
-			if (func_430980() == 7)
+			current_session->server->time_since_sent += time;
+			if (func_430980() == NETWORK_STATE_LEAVING)
 			{
 				disconnect_timer += time;
 				if (disconnect_timer >= 1.0f)
-					func_430970(8);
+					func_430970(NETWORK_STATE_LEFT);
 			}
 			else
 			{
-				current_session->x68->x10 += time;
-				if (current_session->x68->x10 >= 20.0f)
+				current_session->server->time_since_received += time;
+				if (current_session->server->time_since_received >= 20.0f)
 				{
-					func_431f40(current_session, current_session->x68);
-					if (current_session->x68->node.list)
-						func_431e90(current_session, current_session->x68);
-					func_432850(current_session->x68, 4);
-					func_430970(8);
-					func_4310f0(current_session, current_session->x6c, 21, 0, 0);
+					func_431f40(current_session, current_session->server);
+					if (current_session->server->node.list)
+						func_431e90(current_session, current_session->server);
+					func_432850(current_session->server, MACHINE_STATE_LEFT);
+					func_430970(NETWORK_STATE_LEFT);
+					func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_SESSION_LOST, 0, 0);
 				}
 			}
 			for (machine = func_431ff0(current_session); machine; machine = next)
 			{
 				next = func_432010(current_session, machine);
-				if (func_432840(machine) == 3)
+				if (func_432840(machine) == MACHINE_STATE_LEAVING)
 				{
 					func_431e90(current_session, machine);
-					func_432850(machine, 4);
+					func_432850(machine, MACHINE_STATE_LEFT);
 				}
-				if (func_432840(machine) == 4)
+				if (func_432840(machine) == MACHINE_STATE_LEFT)
 					func_432460(machine);
 			}
 			break;
@@ -643,7 +575,7 @@ int func_430fb0(NETWORK_MACHINE *machine, int *number_of_packets, int *number_of
 	int bytes = 0;
 	int count;
 
-	for (node = func_42f120(&machine->x288); node; node = next)
+	for (node = func_42f120(&machine->unsent_packets); node; node = next)
 	{
 		NETWORK_PACKET *packet;
 		int store;
@@ -655,7 +587,7 @@ int func_430fb0(NETWORK_MACHINE *machine, int *number_of_packets, int *number_of
 		{
 			bytes += packet->header.length + sizeof(NETWORK_PACKET_HEADER);
 			packets++;
-			func_42f0d0(&machine->x288, node);
+			func_42f0d0(&machine->unsent_packets, node);
 			if (!store)
 				func_432f20(packet);
 		}
@@ -667,7 +599,7 @@ int func_430fb0(NETWORK_MACHINE *machine, int *number_of_packets, int *number_of
 	if (number_of_bytes)
 		*number_of_bytes = bytes;
 	count = 0;
-	for (node = func_42f120(&machine->x288); node; node = func_42f130(node))
+	for (node = func_42f120(&machine->unsent_packets); node; node = func_42f130(node))
 		count++;
 	return count;
 }
@@ -675,13 +607,12 @@ int func_430fb0(NETWORK_MACHINE *machine, int *number_of_packets, int *number_of
 // FUNCTION: 0x431090
 int func_431090(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 {
-	int next_sequence = machine->x10c;
-	int next_sub_sequence = machine->x110;
+	int next_sequence = machine->expected_sequence;
+	int next_sub_sequence = machine->expected_sub_sequence;
 	int sequence = packet->header.sequence;
 	int sub_sequence = packet->header.sub_sequence;
-	int difference;
+	int difference = abs(next_sequence - sequence);
 
-	difference = abs(next_sequence - sequence);
 	if (difference > 96)
 	{
 		if (sequence < next_sequence)
@@ -690,9 +621,7 @@ int func_431090(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 			next_sequence += MAXIMUM_SEQUENCE;
 		difference = abs(next_sequence - sequence);
 	}
-	if (sequence < next_sequence)
-		return 1;
-	if (sequence == next_sequence && sub_sequence < next_sub_sequence)
+	if (sequence < next_sequence || (sequence == next_sequence && sub_sequence < next_sub_sequence))
 		return 1;
 	return 0;
 }
@@ -700,10 +629,9 @@ int func_431090(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 // FUNCTION: 0x4310f0
 void func_4310f0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int type, void *data, int size)
 {
-	int number_of_packets;
+	int number_of_packets = ceil((float)size / PACKET_DATA_SIZE);
 	NETWORK_PACKET *packet;
 
-	number_of_packets = (float)ceil(size / 768.0f);
 	if (!number_of_packets)
 		number_of_packets++;
 	packet = func_432ec0();
@@ -717,7 +645,7 @@ void func_4310f0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int type, v
 	packet->header.slot = 0;
 	if (data)
 		memcpy(packet->data, data, packet->header.length);
-	func_42f090(&machine->x2ac, &packet->machine_node, func_42f150(&machine->x2ac));
+	func_42f090(&machine->local_packets, &packet->machine_node, func_42f150(&machine->local_packets));
 }
 
 // FUNCTION: 0x4311b0
@@ -737,7 +665,10 @@ int func_4311d0(int *sent, int *received, int *slot)
 		if ((*sent & mask) || (*received & mask))
 			(*slot)++;
 		else
-		{ *sent |= mask; return 1; }
+		{
+			*sent |= mask;
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -752,9 +683,9 @@ void func_431210(NETWORK_MACHINE *machine)
 		packet = func_432ec0();
 		if (func_433820(machine, packet) <= 0)
 			break;
-		func_431340(machine, &machine->packet_id, &packet->header.x00);
+		func_431340(machine, &machine->packet_id, &packet->header.id);
 		if (packet->header.slot == NO_SLOT)
-			func_42f090(&machine->x2a0, &packet->machine_node, func_42f150(&machine->x2a0));
+			func_42f090(&machine->unordered_packets, &packet->machine_node, func_42f150(&machine->unordered_packets));
 		else if (machine->received_packets[packet->header.slot])
 			func_432f20(packet);
 		else
@@ -766,18 +697,18 @@ void func_431210(NETWORK_MACHINE *machine)
 // FUNCTION: 0x4312b0
 void func_4312b0(NETWORK_MACHINE *server)
 {
-	NETWORK_MACHINE *machine;
 	NETWORK_PACKET *packet;
 
 	while (1)
 	{
+		NETWORK_MACHINE *machine;
+
 		packet = func_432ec0();
-		machine = func_433720(server, packet);
-		if (!machine)
+		if ((machine = func_433720(server, packet)) == 0)
 			break;
-		func_431340(machine, &machine->packet_id, &packet->header.x00);
+		func_431340(machine, &machine->packet_id, &packet->header.id);
 		if (packet->header.slot == NO_SLOT)
-			func_42f090(&machine->x2a0, &packet->machine_node, func_42f150(&machine->x2a0));
+			func_42f090(&machine->unordered_packets, &packet->machine_node, func_42f150(&machine->unordered_packets));
 		else if (machine->received_packets[packet->header.slot])
 			func_432f20(packet);
 		else
@@ -796,41 +727,41 @@ int func_431340(NETWORK_MACHINE *machine, NETWORK_PACKET_ID *id, NETWORK_PACKET_
 	{
 		int mask = 1 << i;
 
-		if ((packet_id->x00[2] & mask) && !(id->x00[0] & mask))
+		if ((packet_id->sent & mask) && !(id->received & mask))
 		{
 			if (machine->received_packets[i])
 			{
-				id->x00[0] |= mask;
-				id->x00[1] &= ~mask;
+				id->received |= mask;
+				id->released &= ~mask;
 				result = 1;
 			}
 		}
-		else if ((packet_id->x00[3] & mask) && (id->x00[0] & mask))
+		else if ((packet_id->acknowledged & mask) && (id->received & mask))
 		{
 			NETWORK_PACKET *packet = machine->received_packets[i];
 
 			if (func_431090(machine, packet))
 			{
-				id->x00[0] &= ~mask;
-				id->x00[1] |= mask;
+				id->received &= ~mask;
+				id->released |= mask;
 				func_4327b0(machine, packet);
 				if (!func_4314a0(machine, packet))
 					func_432f20(packet);
 			}
 		}
-		if ((packet_id->x00[0] & mask) && (id->x00[2] & mask))
+		if ((packet_id->received & mask) && (id->sent & mask))
 		{
 			NETWORK_PACKET *packet;
 
-			id->x00[2] &= ~mask;
-			id->x00[3] |= mask;
+			id->sent &= ~mask;
+			id->acknowledged |= mask;
 			packet = machine->sent_packets[i];
 			func_432a20(machine, packet->header.sequence, packet->header.sub_sequence);
 			func_432720(machine, packet);
 			func_432f20(packet);
 		}
-		else if ((packet_id->x00[1] & mask) && (id->x00[3] & mask))
-			id->x00[3] &= ~mask;
+		else if ((packet_id->released & mask) && (id->acknowledged & mask))
+			id->acknowledged &= ~mask;
 	}
 	return result;
 }
@@ -838,7 +769,7 @@ int func_431340(NETWORK_MACHINE *machine, NETWORK_PACKET_ID *id, NETWORK_PACKET_
 // FUNCTION: 0x4314a0
 int func_4314a0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 {
-	return func_42f080(&packet->machine_node) == &machine->x294;
+	return func_42f080(&packet->machine_node) == &machine->ordered_packets;
 }
 
 // FUNCTION: 0x4314c0
@@ -846,18 +777,18 @@ void func_4314c0(NETWORK_MACHINE *machine)
 {
 	NETWORK_PACKET *packet;
 
-	while ((packet = func_4326e0(machine, machine->x10c, machine->x110)) != 0)
+	while ((packet = func_4326e0(machine, machine->expected_sequence, machine->expected_sub_sequence)) != 0)
 	{
-		func_42f090(&machine->x294, &packet->machine_node, func_42f150(&machine->x294));
+		func_42f090(&machine->ordered_packets, &packet->machine_node, func_42f150(&machine->ordered_packets));
 		if (packet->header.sub_sequence == packet->header.count - 1)
 		{
-			machine->x10c++;
-			machine->x110 = 0;
-			while (machine->x10c >= MAXIMUM_SEQUENCE)
-				machine->x10c -= MAXIMUM_SEQUENCE;
+			machine->expected_sequence++;
+			machine->expected_sub_sequence = 0;
+			while (machine->expected_sequence >= MAXIMUM_SEQUENCE)
+				machine->expected_sequence -= MAXIMUM_SEQUENCE;
 		}
 		else if (packet->header.sub_sequence < packet->header.count - 1)
-			machine->x110++;
+			machine->expected_sub_sequence++;
 		else
 		{
 #line 2467 "\modules5\network\net.c"
@@ -875,56 +806,58 @@ void func_4315c0(NETWORK_MACHINE *machine, void *message, int size)
 
 	switch (header->type)
 	{
-		case 1:
+		case MESSAGE_MACHINE_LEFT:
 			func_4319e0(machine, (unsigned char *)data, size);
 			break;
-		case 3:
-			func_432850(machine, 2);
-			func_430970(5);
+		case MESSAGE_JOIN_ACCEPTED:
+			func_432850(machine, MACHINE_STATE_CONNECTED);
+			func_430970(NETWORK_STATE_CONNECTED);
 			func_434450(current_session, data);
-			func_432280(current_session, data + PLAYERS_SIZE);
-			func_4310f0(current_session, current_session->x6c, 17, &current_session->x6c->id, sizeof(current_session->x6c->id));
-			func_4310f0(current_session, current_session->x6c, 16, 0, 0);
+			func_432280(current_session, data + sizeof(SESSION_DATA));
+			func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_JOINED,
+				&current_session->local_machine->id, sizeof(current_session->local_machine->id));
+			func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_CRITERIA_CHANGED, 0, 0);
 			break;
-		case 5:
+		case MESSAGE_SESSION_CLOSED:
 			func_431f40(current_session, machine);
-			func_4310f0(current_session, current_session->x6c, 21, 0, 0);
+			func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_SESSION_LOST, 0, 0);
 			break;
-		case 2:
-			if (current_session->x64 == 1)
-				if (func_4317f0(machine, data, size))
-					func_4310f0(current_session, current_session->x6c, 18, &machine->id, sizeof(machine->id));
+		case MESSAGE_JOIN_REQUEST:
+			if (current_session->role == NETWORK_ROLE_SERVER && func_4317f0(machine, data, size))
+				func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_MACHINE_JOINED,
+					&machine->id, sizeof(machine->id));
 			break;
-		case 6:
+		case MESSAGE_MACHINE_JOINED:
 			machine = func_432330();
 			func_4343c0(machine, data);
 			func_431e60(current_session, machine);
 			func_431eb0(current_session, machine, 0);
-			func_4310f0(current_session, current_session->x6c, 18, &machine->id, sizeof(machine->id));
+			func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_MACHINE_JOINED, &machine->id,
+				sizeof(machine->id));
 			break;
-		case 4:
-			func_431f40(current_session, current_session->x68);
-			if (current_session->x68->node.list)
-				func_431e90(current_session, current_session->x68);
-			func_432850(current_session->x68, 4);
-			func_430970(8);
-			func_4310f0(current_session, current_session->x6c, 21, 0, 0);
+		case MESSAGE_JOIN_REFUSED:
+			func_431f40(current_session, current_session->server);
+			if (current_session->server->node.list)
+				func_431e90(current_session, current_session->server);
+			func_432850(current_session->server, MACHINE_STATE_LEFT);
+			func_430970(NETWORK_STATE_LEFT);
+			func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_SESSION_LOST, 0, 0);
 			break;
-		case 7:
-			if (current_session->x64 == 2)
+		case MESSAGE_CRITERIA:
+			if (current_session->role == NETWORK_ROLE_CLIENT)
 			{
 				func_432280(current_session, data);
-				func_4310f0(current_session, current_session->x6c, 16, 0, 0);
+				func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_CRITERIA_CHANGED, 0, 0);
 			}
 			break;
-		case 14:
-			current_session->x54 = ((int *)data)[0];
-			current_session->x58 = ((int *)data)[1];
-			current_session->x5c = ((int *)data)[2];
-			current_session->x60 = ((int *)data)[3];
-			func_4310f0(current_session, current_session->x6c, 22, 0, 0);
+		case MESSAGE_SLOTS:
+			current_session->open_slots = ((int *)data)[0];
+			current_session->used_slots = ((int *)data)[1];
+			current_session->open_private_slots = ((int *)data)[2];
+			current_session->used_private_slots = ((int *)data)[3];
+			func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_SLOTS_CHANGED, 0, 0);
 			break;
-		case 15:
+		case MESSAGE_KEEP_ALIVE:
 			machine->statistics.x00[9]++;
 			break;
 		default:
@@ -938,44 +871,44 @@ void func_4315c0(NETWORK_MACHINE *machine, void *message, int size)
 // FUNCTION: 0x4317f0
 int func_4317f0(NETWORK_MACHINE *machine, void *data, int size)
 {
-	NETWORK_MACHINE *other;
 	int private_slot;
-	int id;
-	int buffer_size;
-	char *buffer;
-	NETWORK_SESSION *session;
 
-	if (func_430980() != 5)
+	if (func_430980() != NETWORK_STATE_CONNECTED)
 		return 0;
 	private_slot = 0;
 	if (func_431d30(current_session) >= 1)
 	{
-		id = func_430180();
+		int id = func_430180();
+		NETWORK_MACHINE *other;
+		int buffer_size;
+		char *buffer;
+		NETWORK_SESSION *session;
+
 		machine->id = id;
 		func_434500(machine, data);
 		for (other = func_431ff0(current_session); other; other = func_432010(current_session, other))
-			if (other->state == 2)
-				func_430220(current_session, other, 1, 6, data, size, 1);
+			if (other->state == MACHINE_STATE_CONNECTED)
+				func_430220(current_session, other, 1, MESSAGE_MACHINE_JOINED, data, size, 1);
 		buffer = send_buffer;
-		memcpy(buffer, func_434330(current_session, id), PLAYERS_SIZE);
-		buffer_size = func_432250(current_session, buffer + PLAYERS_SIZE) + PLAYERS_SIZE;
-		func_430220(current_session, machine, 1, 3, buffer, buffer_size, 1);
+		memcpy(buffer, func_434330(current_session, id), sizeof(SESSION_DATA));
+		buffer_size = func_432250(current_session, buffer + sizeof(SESSION_DATA)) + sizeof(SESSION_DATA);
+		func_430220(current_session, machine, 1, MESSAGE_JOIN_ACCEPTED, buffer, buffer_size, 1);
 		func_4343c0(machine, data);
 		func_431eb0(current_session, machine, private_slot);
-		func_432850(machine, 2);
+		func_432850(machine, MACHINE_STATE_CONNECTED);
 		session = current_session;
-		WRITE_INT(buffer, session->x54);
-		WRITE_INT(buffer, session->x58);
-		WRITE_INT(buffer, session->x5c);
-		WRITE_INT(buffer, session->x60);
+		WRITE_INT(buffer, session->open_slots);
+		WRITE_INT(buffer, session->used_slots);
+		WRITE_INT(buffer, session->open_private_slots);
+		WRITE_INT(buffer, session->used_private_slots);
 		for (other = func_431ff0(current_session); other; other = func_432010(current_session, other))
-			if (other->state == 2)
-				func_430220(current_session, other, 1, 14, send_buffer, 16, 1);
-		func_4310f0(current_session, current_session->x6c, 22, 0, 0);
+			if (other->state == MACHINE_STATE_CONNECTED)
+				func_430220(current_session, other, 1, MESSAGE_SLOTS, send_buffer, 16, 1);
+		func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_SLOTS_CHANGED, 0, 0);
 		return 1;
 	}
-	func_430220(current_session, machine, 1, 4, 0, 0, 0);
-	func_432850(machine, 3);
+	func_430220(current_session, machine, 1, MESSAGE_JOIN_REFUSED, 0, 0, 0);
+	func_432850(machine, MACHINE_STATE_LEAVING);
 	return 0;
 }
 
@@ -987,33 +920,34 @@ void func_4319d0(void)
 // FUNCTION: 0x4319e0
 void func_4319e0(NETWORK_MACHINE *machine, unsigned char *data, int size)
 {
-	NETWORK_MACHINE *other;
-
-	if (current_session->x64 == 1)
+	if (current_session->role == NETWORK_ROLE_SERVER)
 	{
+		NETWORK_MACHINE *other;
+
 		if (!func_431e30(current_session, *data))
 			return;
 		for (other = func_431ff0(current_session); other; other = func_432010(current_session, other))
-			if (other->state == 2)
-				func_430220(current_session, other, 1, 1, (char *)data, size, 1);
+			if (other->state == MACHINE_STATE_CONNECTED)
+				func_430220(current_session, other, 1, MESSAGE_MACHINE_LEFT, data, size, 1);
 		func_431f40(current_session, machine);
-		func_4310f0(current_session, current_session->x6c, 20, data, 4);
+		func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_MACHINE_LEFT, data, 4);
 	}
-	if (current_session->x64 == 2)
+	if (current_session->role == NETWORK_ROLE_CLIENT)
 	{
-		if (*data == current_session->x6c->id)
-			func_430970(8);
+		if (*data == current_session->local_machine->id)
+			func_430970(NETWORK_STATE_LEFT);
 		else
 		{
-			other = func_431e30(current_session, *data);
-			if (other == current_session->x6c)
+			NETWORK_MACHINE *other = func_431e30(current_session, *data);
+
+			if (other == current_session->local_machine)
 			{
 #line 3065 "\modules5\network\net.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("IOSDBODV");
 			}
 			func_431f40(current_session, other);
-			func_4310f0(current_session, current_session->x6c, 20, data, 4);
+			func_4310f0(current_session, current_session->local_machine, LOCAL_MESSAGE_MACHINE_LEFT, data, 4);
 		}
 	}
 }
@@ -1024,8 +958,8 @@ void func_431b10(NETWORK_MACHINE *machine)
 	NETWORK_MACHINE *other;
 
 	for (other = func_431ff0(current_session); other; other = func_432010(current_session, other))
-		if (other->state == 2)
-			func_430220(current_session, other, 1, 1, (char *)&machine->id, sizeof(machine->id), 1);
+		if (other->state == MACHINE_STATE_CONNECTED)
+			func_430220(current_session, other, 1, MESSAGE_MACHINE_LEFT, (char *)&machine->id, sizeof(machine->id), 1);
 	func_431f40(current_session, machine);
 }
 

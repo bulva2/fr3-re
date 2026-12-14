@@ -65,13 +65,10 @@ void initialise_tuning_databases(void)
 void load_tuning_database(char *filename, LINKED_LIST *database)
 {
 	TAG_MEMORY_FILE *file_ptr;
-	DATABASE_TUNING *current_tuning;
-	int index;
-	LINKED_LIST_ELEMENT *last_element;
+	int index = 0;
+	LINKED_LIST_ELEMENT *last_element = NULL;
+	DATABASE_TUNING *current_tuning = NULL;
 
-	index = 0;
-	last_element = NULL;
-	current_tuning = NULL;
 	file_ptr = load_game_tag_memory_file(TUNING_MEMORY_POOL, filename, 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
 	if (file_ptr->size)

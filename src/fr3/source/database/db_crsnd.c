@@ -1,6 +1,9 @@
 /* \fr3\source\database\db_crsnd.c - car (engine) sound database, read from engsnd and saved back to
    data\ascii\engsnd.dat. Original range 0x5200b0-0x520925. Not in FR2; names ours. */
 
+#include <safemem.h>
+#include <gamepool.h>
+#include <files.h>
 #include "database.h"
 
 #define CAR_SOUND_MEMORY_POOL 10
@@ -39,14 +42,6 @@ extern double cos(double x);
 
 extern char *volume_balance_mode_names[];
 extern char *engine_sample_type_names[];
-extern void *get_game_memory_pool(int pool);
-extern void *safe_malloc_aligned_memory(void *pool, int size, int align);
-extern void safe_free(void *pool, void *memory);
-extern TAG_MEMORY_FILE *load_tag_memory_file(void *pool, const char *filename, int file_type, char **application_enums,
-	int number_of_application_enums);
-extern void close_tag_memory_file(void *pool, TAG_MEMORY_FILE *file_ptr);
-extern void *safe_fopen(const char *filename, const char *mode);
-extern int safe_fclose(void *fp);
 extern void write_file_separator(void *fp);
 extern void write_file_tabs(void *fp, int count);
 extern void write_file_tag(void *fp, char **tags, int tag);
@@ -314,10 +309,9 @@ void set_car_sound_sample_max_volume(DATABASE_CAR_SOUND *car_sound_data, int typ
 // FUNCTION: 0x520650
 void save_car_sound_database(void)
 {
-	void *fp;
+	void *fp = safe_fopen("data\\ascii\\engsnd.dat", "w+");
 	LINKED_LIST_ELEMENT *list_element;
 
-	fp = safe_fopen("data\\ascii\\engsnd.dat", "w+");
 	for (list_element = new_car_sound_database->first_element; list_element; list_element = list_element->next)
 	{
 		DATABASE_CAR_SOUND *car_sound_data = (DATABASE_CAR_SOUND *)(list_element + 1);

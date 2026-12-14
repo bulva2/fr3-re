@@ -4,8 +4,9 @@
 #include <ctype.h>
 #include <string.h>
 #include <windows.h>
-#include "../modules5/system/memalloc.h"
-#include "../modules5/system/pc/safemem.h"
+#include <memalloc.h>
+#include <safemem.h>
+#include <safestr.h>
 
 typedef struct
 {
@@ -13,8 +14,6 @@ typedef struct
 	char pattern[256];
 	WIN32_FIND_DATAA data;
 } FIND_FILE;
-
-extern void safe_strcpy(char *dst, int size, const char *src);
 
 MEMORY_POOL find_file_pool = NO_MEMORY_POOL;
 
@@ -27,9 +26,8 @@ void initialise_find_files(void)
 // FUNCTION: 0x409f00
 FIND_FILE *find_first_file(const char *pattern)
 {
-	FIND_FILE *find;
+	FIND_FILE *find = safe_malloc_aligned_memory(find_file_pool, sizeof(FIND_FILE), 0);
 
-	find = safe_malloc_aligned_memory(find_file_pool, sizeof(FIND_FILE), 0);
 	if (find)
 	{
 		safe_strcpy(find->pattern, sizeof(find->pattern), pattern);
@@ -89,10 +87,9 @@ int find_file_hidden(FIND_FILE *find)
 // FUNCTION: 0x40a000
 int file_extension_is(char *name, char *extension)
 {
-	char *p;
+	char *p = name;
 	char *c;
 
-	p = name;
 	while (*p && *p != '.')
 		p++;
 	if (*p == '.')

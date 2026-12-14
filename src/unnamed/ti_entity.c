@@ -12,9 +12,8 @@ extern void func_4eae80(void);
 // FUNCTION: 0x4eef90
 ENTITY *create_timer_entity(void)
 {
-	ENTITY *en;
+	ENTITY *en = create_entity(ENTITY_TYPE_TIMER, 2);
 
-	en = create_entity(ENTITY_TYPE_TIMER, 2);
 	set_timer_entity(en);
 	func_4eadb0();
 	return en;

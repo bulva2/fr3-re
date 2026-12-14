@@ -1,8 +1,7 @@
 /* Object 102: PC part of the network machines (next to \modules5\network\pc\netsys.c); original names and file unknown. */
 
 #include <network.h>
-
-extern void safe_free(int pool, void *ptr);
+#include <safemem.h>
 
 // FUNCTION: 0x433c00
 int func_433c00(NETWORK_MACHINE *machine)
@@ -19,7 +18,7 @@ void func_433c10(NETWORK_MACHINE *machine)
 	NETWORK_PACKET *packet;
 	int i;
 
-	safe_free(data_58f654, machine->buffer);
+	safe_free(network_memory_pool, machine->buffer);
 	machine->buffer = 0;
 	func_433190(machine);
 	for (i = 0; i < 32; i++)
@@ -37,28 +36,28 @@ void func_433c10(NETWORK_MACHINE *machine)
 			func_432f20(packet);
 		}
 	}
-	for (node = func_42f120(&machine->x288); node; node = next)
+	for (node = func_42f120(&machine->unsent_packets); node; node = next)
 	{
 		next = func_42f130(node);
 		packet = func_42f060(node);
-		func_42f0d0(&machine->x288, node);
+		func_42f0d0(&machine->unsent_packets, node);
 		func_432f20(packet);
 	}
-	for (node = func_42f120(&machine->x294); node; node = next)
+	for (node = func_42f120(&machine->ordered_packets); node; node = next)
 	{
 		next = func_42f130(node);
 		packet = func_42f060(node);
-		func_42f0d0(&machine->x294, node);
+		func_42f0d0(&machine->ordered_packets, node);
 		func_432f20(packet);
 	}
-	for (node = func_42f120(&machine->x2ac); node; node = next)
+	for (node = func_42f120(&machine->local_packets); node; node = next)
 	{
 		next = func_42f130(node);
 		packet = func_42f060(node);
-		func_42f0d0(&machine->x2ac, node);
+		func_42f0d0(&machine->local_packets, node);
 		func_432f20(packet);
 	}
-	safe_free(data_58f654, machine);
+	safe_free(network_memory_pool, machine);
 }
 
 // FUNCTION: 0x433d50

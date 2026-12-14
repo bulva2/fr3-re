@@ -2,10 +2,10 @@
    main (window) thread. Original range 0x409e50-0x409eee; file name unknown. All names are ours. */
 
 #include <windows.h>
+#include <winmain.h>
 
 typedef int (*THREAD_FUNCTION)(LPARAM arg);
 
-extern HWND main_window;
 extern DWORD main_thread_id;
 extern int add_user_message_handler(int id, int (*handler)(LPARAM lparam));
 

@@ -2,7 +2,6 @@
 
 #include <entity.h>
 
-extern void func_4d2660(int a);
 extern void overload_sound_effect_create_functions(void);
 extern void overload_sound_effect_destroy_functions(void);
 extern void func_4db7f0(void);

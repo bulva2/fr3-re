@@ -1,20 +1,14 @@
 /* world entity destruction (wo_dstry.c in FR2's layout; our file name).  */
 
 #include <entity.h>
-
-extern int get_game_memory_pool(int pool);
-extern void safe_free(int pool, void *ptr);
-extern void func_4ee100(ENTITY *en, int n);
-extern void func_4ee610(ENTITY *en);
-extern void func_4ed9e0(ENTITY *en);
-extern void func_4ed9f0(ENTITY *en, int n);
+#include <safemem.h>
+#include <gamepool.h>
 
 // FUNCTION: 0x4d2290
 void destroy_world_entity_fn(ENTITY *en)
 {
-	void *data;
+	void *data = en->data;
 
-	data = en->data;
 	func_4ee100(en, 0xd);
 	func_4ee100(en, 0x19);
 	func_4ee100(en, 0x12);

@@ -4,6 +4,8 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <gamepool.h>
+#include <safestr.h>
 
 #define MAX_BODY_MODELS 20
 #define BODY_MODEL_NAME_LENGTH 32
@@ -31,10 +33,8 @@ typedef struct
 	int state;
 } BODY_MODEL_LIST;
 
-extern char *safe_strcpy(char *dst, int size, const char *src);
-extern void *get_game_memory_pool(int pool);
-extern int func_438740(void *pool, char *filename);
-extern void func_43aaa0(void *pool, int object, int flags);
+extern int func_438740(MEMORY_POOL pool, char *filename);
+extern void func_43aaa0(MEMORY_POOL pool, int object, int flags);
 extern int func_43d500(int object, char *name);
 extern char *get_database_body_data_from_database_name(char *name);
 extern void set_body_database_dimensions(char *body, int data);
@@ -51,12 +51,10 @@ void attach_body_models(BODY_MODEL_LIST *list);
 // FUNCTION: 0x523980
 int find_body_model(BODY_MODEL_LIST *list, char *filename)
 {
-	int number;
+	int number = get_number_of_body_models(list);
 	int i;
-	int found;
+	int found = -1;
 
-	number = get_number_of_body_models(list);
-	found = -1;
 	for (i = 0; i < number; i++)
 	{
 		if (!strcmp(get_body_model_filename(list, i), filename))
@@ -97,10 +95,9 @@ void remove_body_model(BODY_MODEL_LIST *list, char *filename)
 // FUNCTION: 0x523a70
 int count_body_models(BODY_MODEL_LIST *list)
 {
-	int number;
+	int number = 0;
 	int i;
 
-	number = 0;
 	for (i = 0; i < MAX_BODY_MODELS; i++)
 	{
 		if (strlen(list->models[i].filename) > 0)
@@ -168,10 +165,9 @@ void clear_body_model_list(BODY_MODEL_LIST *list)
 // FUNCTION: 0x523c00
 void load_body_models(BODY_MODEL_LIST *list)
 {
-	int number;
+	int number = get_number_of_body_models(list);
 	int i;
 
-	number = get_number_of_body_models(list);
 	sort_body_models(list);
 	for (i = 0; i < number; i++)
 		set_body_model_object(list, i, func_438740(get_game_memory_pool(BODY_MODEL_MEMORY_POOL), get_body_model_filename(list, i)));
@@ -210,10 +206,9 @@ void set_body_model_list_state(BODY_MODEL_LIST *list, int state)
 // FUNCTION: 0x523cd0
 void attach_body_models(BODY_MODEL_LIST *list)
 {
-	int number;
+	int number = get_number_of_body_models(list);
 	int i;
 
-	number = get_number_of_body_models(list);
 	for (i = 0; i < number; i++)
 	{
 		char *name = get_body_model_name(list, i);

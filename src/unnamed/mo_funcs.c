@@ -2,7 +2,6 @@
 
 #include <entity.h>
 
-extern void overload_mobile_functions(int a);
 extern void overload_mounting_create_functions(void);
 extern void overload_mounting_destroy_functions(void);
 extern void func_4d7020(void);

@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <windows.h>
 #include <debug.h>
+#include <safestr.h>
+#include <files.h>
 
 typedef struct
 {
@@ -26,14 +28,6 @@ BOOL WINAPI GetFileTime(HANDLE hFile, FILETIME *lpCreationTime, FILETIME *lpLast
 BOOL WINAPI CloseHandle(HANDLE hObject);
 BOOL WINAPI FileTimeToLocalFileTime(const FILETIME *lpFileTime, FILETIME *lpLocalFileTime);
 BOOL WINAPI FileTimeToSystemTime(const FILETIME *lpFileTime, SYSTEMTIME *lpSystemTime);
-
-extern int safe_sprintf(char *dst, int size, const char *fmt, ...);
-extern int file_exists(const char *filename);
-extern int file_size(const char *filename);
-extern FILE *safe_fopen(const char *filename, const char *mode);
-extern int safe_fclose(FILE *fp);
-extern int safe_fread(void *data, int element_size, int number_of_elements, FILE *fp);
-extern int safe_fwrite(void *data, int element_size, int number_of_elements, FILE *fp);
 
 #define MEMORY_CARD_BUSY -60
 #define MEMORY_CARD_NO_FILE -110
@@ -102,9 +96,8 @@ int memory_card_get_free_blocks(int port)
 int memory_card_calculate_blocks_required(int number_of_files, int *file_size_array)
 {
 	int loop;
-	int total_size;
+	int total_size = 0;
 
-	total_size = 0;
 	if (number_of_files > 0) /* this guard and the size temporary are both needed for the original code */
 	{
 		for (loop = 0; loop < number_of_files; loop++)

@@ -5,6 +5,7 @@
    deinitialisation ends a timer period of 10 where initialisation began one of 1: original bugs, kept. */
 
 #include <windows.h>
+#include <winmain.h>
 
 typedef struct
 {
@@ -35,11 +36,7 @@ typedef struct SYSTEM_TIMER
 	UINT id;
 } SYSTEM_TIMER;
 
-extern HWND main_window;
 extern int application_active;
-extern int application_quitting;
-extern void add_shutdown_function(void (*function)(void));
-extern int add_message_handler(UINT msg, MESSAGE_HANDLER handler);
 
 SYSTEM_TIMER system_timers[MAX_SYSTEM_TIMERS];
 int number_of_system_timers;

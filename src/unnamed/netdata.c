@@ -2,45 +2,7 @@
    original range 0x434250-0x43450a. Names are ours. */
 
 #include <network.h>
-
-#define MAXIMUM_PLAYERS 4
-#define MAXIMUM_MACHINES 8
-
-/* 0x28 bytes */
-typedef struct
-{
-	int id;
-	int x34;
-	wchar_t name[16];
-} PLAYER_DATA;
-
-/* 0xac bytes */
-typedef struct
-{
-	int x00;
-	int id;
-	int number_of_players;
-	PLAYER_DATA players[MAXIMUM_PLAYERS];
-} MACHINE_DATA;
-
-/* 0x568 bytes */
-typedef struct
-{
-	MACHINE_DATA machines[MAXIMUM_MACHINES];
-	int number_of_machines;
-	int id;
-} SESSION_DATA;
-
-extern wchar_t *safe_wcscpy(wchar_t *dst, int size, const wchar_t *src);
-
-/* netses.c */
-extern NETWORK_MACHINE *func_431e10(NETWORK_SESSION *session);
-extern void func_431e60(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_431eb0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int private_slot);
-
-/* netmac.c, netplayer.c */
-extern void func_432650(NETWORK_MACHINE *machine, NETWORK_PLAYER *player);
-extern NETWORK_PLAYER *func_432d80(int pool);
+#include <safestr.h>
 
 SESSION_DATA data_751310;
 
@@ -91,16 +53,13 @@ SESSION_DATA *func_434330(NETWORK_SESSION *session, int id)
 	machine = func_431ff0(session);
 	data++;
 	data_751310.number_of_machines++;
-	while (machine)
-	{
-		if (machine->state == 2)
+	for (; machine; machine = func_432010(session, machine))
+		if (machine->state == MACHINE_STATE_CONNECTED)
 		{
 			func_434250(machine, data);
 			data++;
 			data_751310.number_of_machines++;
 		}
-		machine = func_432010(session, machine);
-	}
 	return &data_751310;
 }
 
@@ -113,7 +72,7 @@ void func_4343c0(NETWORK_MACHINE *machine, void *void_data)
 	machine->id = data->id;
 	for (i = 0; i < data->number_of_players; i++)
 	{
-		NETWORK_PLAYER *player = func_432d80(data_58f654);
+		NETWORK_PLAYER *player = func_432d80(network_memory_pool);
 
 		player->id = data->players[i].id;
 		player->x34 = data->players[i].x34;
@@ -130,7 +89,7 @@ void func_434450(NETWORK_SESSION *session, void *void_data)
 	NETWORK_MACHINE *machine;
 	int i;
 
-	session->x6c->id = data->id;
+	session->local_machine->id = data->id;
 	machine = func_431e10(session);
 	func_4343c0(machine, machine_data);
 	func_431e60(session, machine);

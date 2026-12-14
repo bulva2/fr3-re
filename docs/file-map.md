@@ -56,7 +56,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 45 | `40f3a0-40f506` | 2 |  | ? |  |
 | 46 | `40f510-40fe63` | 13 |  | ? |  |
 | 47 | `40fe70-4120a9` | 6 |  | ? |  |
-| 48 | `4120b0-414576` | 52 |  | \modules5\graphics\pc\dirdraw.c |  |
+| 48 | `4120b0-414576` | 50 |  | \modules5\graphics\pc\dirdraw.c |  |
 | 49 | `414580-414bb2` | 13 |  | \modules5\graphics\pc\d3d.c |  |
 | 50 | `414bc0-414e8f` | 7 |  | ? |  |
 | 51 | `414e90-4154a1` | 14 |  | ? |  |
@@ -84,7 +84,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 73 | `428e10-428ebb` | 2 |  | ? |  |
 | 74 | `428ec0-428fbf` | 2 |  | ? |  |
 | 75 | `428fc0-4290a1` | 3 |  | ? |  |
-| 76 | `4290b0-4298cd` | 20 |  | ? |  |
+| 76 | `4290b0-4298cd` | 12 |  | ? |  |
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
 | 78 | `4298e0-42aaf2` | 19 |  | ? |  |
 | 79 | `42ab00-42ac47` | 7 |  | ? |  |
@@ -124,7 +124,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 113 | `437260-438304` | 21 |  | ? |  |
 | 114 | `438310-43b77c` | 31 |  | ? |  |
 | 115 | `43b780-43cc01` | 15 |  | \modules5\3d\3dsubobj.c |  |
-| 116 | `43cc10-43ebbd` | 51 |  | \modules5\3d\3dobjid.c |  |
+| 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
 | 117 | `43ebc0-43f40f` | 11 |  | ? |  |
 | 118 | `43f410-43f4d1` | 3 |  | ? |  |
 | 119 | `43f4e0-43f826` | 11 |  | ? |  |
@@ -161,10 +161,10 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 150 | `46ec90-46ed8c` | 5 |  | ? |  |
 | 151 | `46ed90-46efac` | 7 |  | ? |  |
 | 152 | `46efb0-46f952` | 16 |  | ? |  |
-| 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
+| 153 | `46f960-4717d2` | 15 |  | \modules5\effects\pc\3dpartr.c |  |
 | 154 | `4717e0-471f19` | 5 |  | ? |  |
 | 155 | `471f20-472174` | 9 |  | ? |  |
-| 156 | `472180-4726c4` | 30 |  | ? |  |
+| 156 | `472190-4726c4` | 29 |  | ? |  |
 | 157 | `4726d0-474421` | 47 |  | \modules5\sound\pc\soundsys.c |  |
 | 158 | `474430-474aff` | 18 |  | ? |  |
 | 159 | `474b00-474c22` | 3 |  | ? |  |
@@ -178,7 +178,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 167 | `477e10-478036` | 9 |  | \modules5\input\pc\inputsys.c |  |
 | 168 | `478040-4784ca` | 8 |  | \modules5\input\pc\keyboard.c |  |
 | 169 | `4784d0-479b47` | 24 |  | \modules5\input\pc\joystick.c |  |
-| 170 | `479b50-47a232` | 14 |  | \modules5\input\pc\control.c |  |
+| 170 | `479b50-47a232` | 12 |  | \modules5\input\pc\control.c |  |
 | 171 | `47a240-47bc66` | 18 |  | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c |  |
 | 172 | `47bc70-47c5f4` | 11 |  | \modules5\input\pc\ctrl_db.c |  |
 | 173 | `47c600-47c856` | 9 |  | ? |  |
@@ -206,7 +206,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 195 | `483c20-483c5b` | 1 | 1 | ? | unnamed/obj194.c |
 | 196 | `483c60-484033` | 19 |  | ? |  |
 | 197 | `484040-484d57` | 58 |  | ? |  |
-| 198 | `484d60-485df8` | 16 |  | \modules5\ui\ui_obj\basic\basic.c |  |
+| 198 | `484d60-485df8` | 14 |  | \modules5\ui\ui_obj\basic\basic.c |  |
 | 199 | `485e00-485fbd` | 3 |  | ? |  |
 | 200 | `485fc0-48612c` | 2 |  | ? |  |
 | 201 | `486130-486b4b` | 69 |  | ? |  |
@@ -253,10 +253,10 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 242 | `48e510-48e755` | 5 |  | ? |  |
 | 243 | `48e760-48f755` | 6 |  | ? |  |
 | 244 | `48f760-48f784` | 1 |  | ? |  |
-| 245 | `48f790-490b86` | 37 |  | ? |  |
+| 245 | `48f790-490b86` | 31 |  | ? |  |
 | 246 | `490b90-490bb9` | 1 |  | ? |  |
 | 247 | `490bc0-490e92` | 8 |  | ? |  |
-| 248 | `490ea0-493239` | 58 |  | \fr3\source\project.c + \fr3\source\appnet\appnet.c |  |
+| 248 | `490ea0-493239` | 57 |  | \fr3\source\project.c + \fr3\source\appnet\appnet.c |  |
 | 249 | `493240-49375f` | 28 |  | \fr3\source\appnet\netmem.c |  |
 | 250 | `493760-493c36` | 12 |  | ? |  |
 | 251 | `493c40-4941b3` | 9 |  | ? |  |
@@ -269,7 +269,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 258 | `499ef0-49a436` | 7 |  | \fr3\source\game\gf_atr.c |  |
 | 259 | `49a440-49a4fd` | 7 | 7 | ? | unnamed/at49a440.c |
 | 260 | `49a500-49c4e2` | 26 |  | \fr3\source\game\gameloop.c + \fr3\source\game\gf_manag.c |  |
-| 261 | `49c4f0-49ed91` | 106 |  | \fr3\source\game\gf_intrp.c |  |
+| 261 | `49c4f0-49ed91` | 105 |  | \fr3\source\game\gf_intrp.c |  |
 | 262 | `49eda0-49f5b6` | 22 |  | \fr3\source\game\gf_extrn.c |  |
 | 263 | `49f5c0-49ff39` | 31 |  | ? |  |
 | 264 | `49ff40-4a0351` | 7 |  | \fr3\source\game\ga_cheat.c |  |
@@ -286,16 +286,16 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 275 | `4a7780-4a7b18` | 6 |  | ? |  |
 | 276 | `4a7b20-4a8c28` | 18 |  | ? |  |
 | 277 | `4a8c30-4a9688` | 22 |  | ? |  |
-| 278 | `4a9690-4ad8ef` | 68 |  | ? |  |
+| 278 | `4a9690-4ad8ef` | 67 |  | ? |  |
 | 279 | `4ad8f0-4adf1b` | 6 |  | ? |  |
-| 280 | `4adf20-4afcbd` | 47 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
+| 280 | `4adf20-4afcbd` | 39 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
 | 281 | `4afcc0-4b0931` | 4 |  | ? |  |
-| 282 | `4b0940-4b1a16` | 11 |  | ? |  |
-| 283 | `4b1a20-4b288a` | 17 |  | ? |  |
+| 282 | `4b0940-4b1a16` | 10 |  | ? |  |
+| 283 | `4b1a20-4b288a` | 15 |  | ? |  |
 | 284 | `4b2890-4b2c07` | 5 |  | \fr3\source\ui\ui_scrns\ui_drivr.c |  |
 | 285 | `4b2c10-4b3261` | 12 |  | ? |  |
 | 286 | `4b3270-4b34fd` | 8 |  | ? |  |
-| 287 | `4b3500-4b3c51` | 15 |  | \fr3\source\ui\ui_scrns\ui_file.c |  |
+| 287 | `4b3500-4b3c51` | 16 |  | \fr3\source\ui\ui_scrns\ui_file.c |  |
 | 288 | `4b3c60-4b3f19` | 5 |  | ? |  |
 | 289 | `4b3f20-4b4321` | 8 |  | ? |  |
 | 290 | `4b4330-4b4775` | 9 |  | ? |  |
@@ -306,30 +306,30 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 295 | `4b7390-4b779f` | 7 |  | ? |  |
 | 296 | `4b77a0-4b8b01` | 25 |  | ? |  |
 | 297 | `4b8b10-4b8e11` | 6 |  | ? |  |
-| 298 | `4b8e20-4ba1fd` | 16 |  | \fr3\source\ui\ui_scrns\ui_ntcre.c |  |
+| 298 | `4b8e20-4ba1fd` | 13 |  | \fr3\source\ui\ui_scrns\ui_ntcre.c |  |
 | 299 | `4ba200-4ba78e` | 8 |  | ? |  |
 | 300 | `4ba790-4bb8ab` | 30 |  | \fr3\source\ui\ui_scrns\ui_ntlob.c + \fr3\source\ui\ui_scrns\ui_ntmen.c |  |
-| 301 | `4bb8b0-4bd456` | 38 |  | \fr3\source\ui\ui_scrns\ui_ntsea.c + \fr3\source\ui\ui_scrns\ui_opts.c + \fr3\source\ui\ui_scrns\ui_pause.c |  |
+| 301 | `4bb8b0-4bd456` | 32 |  | \fr3\source\ui\ui_scrns\ui_ntsea.c + \fr3\source\ui\ui_scrns\ui_opts.c + \fr3\source\ui\ui_scrns\ui_pause.c |  |
 | 302 | `4bd460-4bd681` | 6 |  | ? |  |
 | 303 | `4bd690-4bdb81` | 9 |  | \fr3\source\ui\ui_scrns\ui_rcend.c |  |
-| 304 | `4bdb90-4c2861` | 57 |  | \fr3\source\ui\ui_scrns\ui_rcres.c + \fr3\source\ui\ui_scrns\ui_rewrd.c |  |
+| 304 | `4bdb90-4c2861` | 51 |  | \fr3\source\ui\ui_scrns\ui_rcres.c + \fr3\source\ui\ui_scrns\ui_rewrd.c |  |
 | 305 | `4c2870-4c3362` | 6 |  | \fr3\source\ui\ui_scrns\ui_ropt.c |  |
 | 306 | `4c3370-4c368c` | 3 |  | \fr3\source\ui\ui_scrns\ui_scrns.c |  |
 | 307 | `4c3690-4c3871` | 7 |  | ? |  |
 | 308 | `4c3880-4c3c91` | 5 |  | ? |  |
-| 309 | `4c3ca0-4c41d6` | 13 |  | ? |  |
-| 310 | `4c41e0-4c7f4c` | 61 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
-| 311 | `4c7f50-4c9bb3` | 29 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |
+| 309 | `4c3ca0-4c41d6` | 12 |  | ? |  |
+| 310 | `4c41e0-4c7f4c` | 59 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
+| 311 | `4c7f50-4c9bb3` | 28 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |
 | 312 | `4c9bc0-4cb385` | 12 |  | \fr3\source\ui\ui_scrns\ui_pccon.c |  |
 | 313 | `4cb390-4cbaa1` | 14 |  | \fr3\source\ui\ui_scrns\ui_cmpr.c |  |
 | 314 | `4cbab0-4cbe61` | 6 |  | ? |  |
 | 315 | `4cbe70-4cc441` | 6 |  | ? |  |
 | 316 | `4cc450-4cc821` | 8 |  | ? |  |
 | 317 | `4cc830-4cd151` | 15 |  | \fr3\source\ui\ui_scrns\ui_endc.c |  |
-| 318 | `4cd160-4cd261` | 4 |  | ? |  |
-| 319 | `4cd270-4cd86d` | 14 |  | \fr3\source\ui\ui_scrns\ui_ntser.c |  |
+| 318 | `4cd160-4cd261` | 6 |  | ? |  |
+| 319 | `4cd270-4cd86d` | 13 |  | \fr3\source\ui\ui_scrns\ui_ntser.c |  |
 | 320 | `4cd870-4cdef6` | 9 |  | ? |  |
-| 321 | `4cdf00-4ce5d1` | 14 |  | \fr3\source\ui\ui_scrns\ui_ntgse.c |  |
+| 321 | `4cdf00-4ce5d1` | 15 |  | \fr3\source\ui\ui_scrns\ui_ntgse.c |  |
 | 322 | `4ce5e0-4cff5a` | 38 |  | \fr3\source\ui\ui_scrns\ui_dhsc.c |  |
 | 323 | `4cff60-4d0116` | 6 |  | ? |  |
 | 324 | `4d0120-4d138f` | 22 |  | \fr3\source\ui\ui_scrns\ui_drrat.c |  |
@@ -527,7 +527,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 516 | `508680-508c83` | 10 |  | ? |  |
 | 517 | `508c90-50b1b5` | 5 |  | ? |  |
 | 518 | `50b1c0-50b3e1` | 4 |  | ? |  |
-| 519 | `50b3f0-51378d` | 84 |  | ? |  |
+| 519 | `50b3f0-51378d` | 81 |  | ? |  |
 | 520 | `513790-5144d9` | 5 |  | ? |  |
 | 521 | `5144e0-514767` | 3 |  | ? |  |
 | 522 | `514770-5165fe` | 33 |  | ? |  |
@@ -563,12 +563,12 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 552 | `523980-523d29` | 19 | 19 | ? | unnamed/bodylist.c |
 | 553 | `523d30-52427f` | 16 | 16 | \fr3\source\database\db_tun.c | fr3/source/database/db_tun.c |
 | 554 | `524280-525ca1` | 37 |  | \fr3\source\backrend\backrend.c |  |
-| 555 | `525cb0-52742f` | 37 |  | \fr3\source\race\race.c |  |
+| 555 | `525cb0-52742f` | 38 |  | \fr3\source\race\race.c |  |
 | 556 | `527430-527c0f` | 32 |  | ? |  |
 | 557 | `527c10-52a648` | 32 |  | \fr3\source\ai_track\ai_track.c |  |
 | 558 | `52a650-52ae85` | 4 |  | ? |  |
-| 559 | `52ae90-52f5a1` | 93 |  | \fr3\source\overlay\hud.c |  |
-| 560 | `52f5b0-5325ba` | 36 |  | ? |  |
+| 559 | `52ae90-52f5a1` | 92 |  | \fr3\source\overlay\hud.c |  |
+| 560 | `52f5b0-5325ba` | 35 |  | ? |  |
 | 561 | `5325c0-532bf5` | 15 |  | ? |  |
 | 562 | `532c00-532ced` | 1 |  | ? |  |
 | 563 | `532cf0-532d08` | 1 |  | ? |  |

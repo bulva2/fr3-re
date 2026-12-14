@@ -2,8 +2,6 @@
 
 #include <entity.h>
 
-extern void func_4d2800(int type);
-
 // FUNCTION: 0x4d7490
 void overload_mounting_message_responses(void)
 {

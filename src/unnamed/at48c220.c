@@ -1,6 +1,7 @@
 /* Original names and file unknown (names are addresses). */
 
-typedef struct { int type; void *data; } ENTITY;
+#include <entity.h>
+
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
 extern void (*data_8c9620[])(ENTITY *en, float v);
 extern float (*data_8c94a0[])(ENTITY *en);

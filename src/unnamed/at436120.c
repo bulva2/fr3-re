@@ -1,7 +1,8 @@
 /* Original names and file unknown (names are addresses). */
 
+#include <winmain.h>
+
 extern int data_58f688;
-extern void add_shutdown_function(void (*fn)(void));
 extern void func_40f510(void);
 extern void func_44dde0(void);
 extern void func_436f60(void);

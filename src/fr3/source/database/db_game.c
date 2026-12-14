@@ -36,9 +36,7 @@ void initialise_gameplay_database(void)
 {
 	TAG_MEMORY_FILE *file_ptr;
 	DATABASE_GAMEPLAY *current_gameplay;
-	LINKED_LIST_ELEMENT *new_element;
 	LINKED_LIST_ELEMENT *last_element;
-	int game_type;
 	char buffer[64];
 	wchar_t wbuffer[64];
 
@@ -55,6 +53,9 @@ void initialise_gameplay_database(void)
 			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
+				int game_type;
+				LINKED_LIST_ELEMENT *new_element;
+
 				case FILE_TAG_TYPE:
 					game_type = get_next_file_enum(file_ptr, game_type_names, NUMBER_OF_GAME_TYPES);
 					new_element = create_linked_list_element(new_gameplay_database, game_type, 0, 0);

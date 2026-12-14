@@ -64,7 +64,6 @@ local const uInt border[] = { /* Order of the bit length code lengths */
       the two sets of lengths.
  */
 
-
 // FUNCTION: 0x406410
 void inflate_blocks_reset(s, z, c)
 inflate_blocks_statef *s;
@@ -85,7 +84,6 @@ uLongf *c;
     z->adler = s->check = (*s->checkfn)(0L, (const Bytef *)Z_NULL, 0);
   Tracev((stderr, "inflate:   blocks reset\n"));
 }
-
 
 // FUNCTION: 0x406490
 inflate_blocks_statef *inflate_blocks_new(z, c, w)
@@ -117,7 +115,6 @@ uInt w;
   inflate_blocks_reset(s, z, Z_NULL);
   return s;
 }
-
 
 // FUNCTION: 0x406570
 int inflate_blocks(s, z, r)
@@ -366,7 +363,6 @@ int r;
   }
 }
 
-
 // FUNCTION: 0x407370
 int inflate_blocks_free(s, z)
 inflate_blocks_statef *s;
@@ -380,7 +376,6 @@ z_streamp z;
   return Z_OK;
 }
 
-
 // FUNCTION: 0x4073b0
 void inflate_set_dictionary(s, d, n)
 inflate_blocks_statef *s;
@@ -390,7 +385,6 @@ uInt  n;
   zmemcpy(s->window, d, n);
   s->read = s->write = s->window + n;
 }
-
 
 /* Returns true if inflate is currently at the end of a block generated
  * by Z_SYNC_FLUSH or Z_FULL_FLUSH. 

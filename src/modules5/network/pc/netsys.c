@@ -5,12 +5,10 @@
 #include <winsock2.h>
 #include <debug.h>
 #include <network.h>
+#include <safestr.h>
+#include <fpu.h>
 
 #define SEARCH_PORT 0x1001
-
-extern char *safe_strcpy(char *dst, int size, const char *src);
-extern void set_fpu_control_word(void);
-void __stdcall Sleep(unsigned long milliseconds);
 
 unsigned short func_433940(int value);
 SOCKET func_433b50(void);
@@ -82,9 +80,8 @@ int func_432fb0(void)
 		if (!(flags & IFF_LOOPBACK))
 			if (preferred_address == INADDR_NONE || (preferred_address != INADDR_NONE && local_address != preferred_address))
 			{
-				SOCKADDR_IN *address;
+				SOCKADDR_IN *address = (SOCKADDR_IN *)&interfaces[i].iiAddress;
 
-				address = (SOCKADDR_IN *)&interfaces[i].iiAddress;
 				safe_strcpy(local_address_name, sizeof(local_address_name), inet_ntoa(address->sin_addr));
 				address = (SOCKADDR_IN *)&interfaces[i].iiNetmask;
 				safe_strcpy(network_mask_name, sizeof(network_mask_name), inet_ntoa(address->sin_addr));
@@ -334,26 +331,26 @@ NETWORK_MACHINE *func_433720(NETWORK_MACHINE *server, NETWORK_PACKET *packet)
 	int address_size = sizeof(address);
 	NETWORK_SESSION *session;
 	NETWORK_MACHINE *machine;
-	int size;
+	int size = recvfrom(server->socket, (char *)&packet->header, sizeof(packet->header) + sizeof(packet->data), 0,
+		&address, &address_size);
 
-	size = recvfrom(server->socket, (char *)&packet->header, 0x318, 0, &address, &address_size);
 	if (size == SOCKET_ERROR || size == 0)
 		return 0;
 	session = func_430210();
 	for (machine = func_431ff0(session); machine; machine = func_432010(session, machine))
 		if (!memcmp(&machine->address, &address, sizeof(address)))
 		{
-			machine->x10 = 0.0f;
+			machine->time_since_received = 0.0f;
 			return machine;
 		}
 	machine = func_432330();
-	machine->state = 1;
+	machine->state = MACHINE_STATE_NEW;
 	machine->is_server = 0;
 	machine->socket = INVALID_SOCKET;
 	machine->address = address;
 	machine->server = server;
 	func_42f090(&session->machines, &machine->node, 0);
-	func_42f020(&machine->x288);
+	func_42f020(&machine->unsent_packets);
 	return machine;
 }
 
@@ -364,13 +361,13 @@ int func_433820(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 
 	if (machine->socket == INVALID_SOCKET)
 		return 0;
-	size = recv(machine->socket, (char *)&packet->header, 0x318, 0);
+	size = recv(machine->socket, (char *)&packet->header, sizeof(packet->header) + sizeof(packet->data), 0);
 	if (size == SOCKET_ERROR)
 	{
 		WSAGetLastError();
 		return 0;
 	}
-	machine->x10 = 0.0f;
+	machine->time_since_received = 0.0f;
 	return size;
 }
 
@@ -379,9 +376,9 @@ int func_433860(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address)
 {
 	NETWORK_ADDRESS from;
 	int from_size = sizeof(from);
-	int size;
+	int size = recvfrom(socket, (char *)&packet->header, sizeof(packet->header) + sizeof(packet->data), 0,
+		&from, &from_size);
 
-	size = recvfrom(socket, (char *)&packet->header, 0x318, 0, &from, &from_size);
 	if (size == SOCKET_ERROR || size < sizeof(NETWORK_PACKET_HEADER))
 		return 0;
 	*address = from;
@@ -402,24 +399,20 @@ void func_4338c0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 		else
 			size = length;
 	}
+	else if (machine->socket != INVALID_SOCKET)
+		size = send(machine->socket, data, length, 0);
 	else
-	{
-		if (machine->socket == INVALID_SOCKET)
-			size = length;
-		else
-			size = send(machine->socket, data, length, 0);
-	}
+		size = length;
 	if (size != SOCKET_ERROR && size == length)
-		machine->x0c = 0.0f;
+		machine->time_since_sent = 0.0f;
 }
 
 // FUNCTION: 0x433940
 unsigned short func_433940(int value)
 {
 	unsigned short v = value;
-	int result;
+	int result = (unsigned short)(((v & 0xff) << 8) | ((v & 0xff00) >> 8));
 
-	result = (unsigned short)(((v & 0xff) << 8) | ((v & 0xff00) >> 8));
 	return result;
 }
 
@@ -429,7 +422,6 @@ int *func_433970(void)
 	return &data_7512f4;
 }
 
-#define WRITE_INT(p, value) ((p) += 4, *(int *)((p) - 4) = (value))
 #define ADD_TO_LENGTH(header, n) { int new_length = (header).length + (n); (header).length = new_length; }
 
 // FUNCTION: 0x433980
@@ -439,18 +431,18 @@ void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 	NETWORK_ADDRESS address;
 
 	while (func_433860(machine->search_socket, &packet, &address))
-		if (packet.header.type == 8)
+		if (packet.header.type == MESSAGE_SEARCH_REQUEST)
 		{
 			char *data = packet.data;
 
 			packet.header.system = 1;
-			packet.header.slot = 0xfff;
+			packet.header.slot = NO_SLOT;
 			packet.header.sequence = 0;
-			packet.header.type = 9;
+			packet.header.type = MESSAGE_SEARCH_REPLY;
 			packet.header.sub_sequence = 0;
 			packet.header.length = 0;
 			packet.header.count = 1;
-			WRITE_INT(data, session->x78);
+			WRITE_INT(data, session->port);
 			ADD_TO_LENGTH(packet.header, 4);
 			memcpy(data, session->name, sizeof(session->name));
 			data += sizeof(session->name);
@@ -458,13 +450,13 @@ void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 			memcpy(data, session->criteria, sizeof(session->criteria));
 			data += sizeof(session->criteria);
 			packet.header.length += sizeof(session->criteria);
-			WRITE_INT(data, session->x54);
+			WRITE_INT(data, session->open_slots);
 			ADD_TO_LENGTH(packet.header, 4);
-			WRITE_INT(data, session->x58);
+			WRITE_INT(data, session->used_slots);
 			ADD_TO_LENGTH(packet.header, 4);
-			WRITE_INT(data, session->x5c);
+			WRITE_INT(data, session->open_private_slots);
 			ADD_TO_LENGTH(packet.header, 4);
-			WRITE_INT(data, session->x60);
+			WRITE_INT(data, session->used_private_slots);
 			ADD_TO_LENGTH(packet.header, 4);
 			address.port = func_433940(SEARCH_PORT);
 			sendto(machine->reply_socket, (char *)&packet.header, packet.header.length + sizeof(NETWORK_PACKET_HEADER), 0,
@@ -475,10 +467,9 @@ void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 // FUNCTION: 0x433b50
 SOCKET func_433b50(void)
 {
-	SOCKET s;
+	SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 	unsigned long nonblocking;
 
-	s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 	if (s == INVALID_SOCKET)
 	{
 #line 1080 "\modules5\network\pc\netsys.c"

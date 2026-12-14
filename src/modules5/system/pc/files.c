@@ -8,11 +8,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <mmsystem.h>
 #include "../../../zlib/zlib.h"
-#include "../memalloc.h"
-#include "safemem.h"
+#include <memalloc.h>
+#include <safemem.h>
 #include "../mfile.h"
 #include <debug.h>
+#include <winmain.h>
 
 HANDLE WINAPI CreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, void *lpSecurityAttributes,
 	DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile);
@@ -23,9 +25,7 @@ void *WINAPI MapViewOfFile(HANDLE hFileMappingObject, DWORD dwDesiredAccess, DWO
 BOOL WINAPI UnmapViewOfFile(void *lpBaseAddress);
 BOOL WINAPI CloseHandle(HANDLE hObject);
 DWORD WINAPI GetFileAttributesA(LPCSTR lpFileName);
-DWORD WINAPI timeGetTime(void);
 
-extern void add_shutdown_function(void (*function)(void));
 extern void initialise_find_files(void);
 extern int get_movie_streaming_in_progress(void);
 
@@ -98,9 +98,8 @@ void deinitialise_file_system(void)
 // FUNCTION: 0x40b8b0
 int file_exists(const char *filename)
 {
-	FILE *fp;
+	FILE *fp = fopen(filename, "r");
 
-	fp = fopen(filename, "r");
 	if (!fp)
 		return 0;
 	fclose(fp);
@@ -110,10 +109,9 @@ int file_exists(const char *filename)
 // FUNCTION: 0x40b8d0
 int file_size(const char *filename)
 {
-	FILE *fp;
+	FILE *fp = fopen(filename, "r");
 	int size = 0;
 
-	fp = fopen(filename, "r");
 	if (fp)
 	{
 		fseek(fp, 0, SEEK_END);
@@ -126,9 +124,8 @@ int file_size(const char *filename)
 // FUNCTION: 0x40b910
 int file_is_writable(const char *filename)
 {
-	DWORD attributes;
+	DWORD attributes = GetFileAttributesA(filename);
 
-	attributes = GetFileAttributesA(filename);
 	if (attributes == (DWORD)-1 || attributes & FILE_ATTRIBUTE_READONLY || attributes & FILE_ATTRIBUTE_DIRECTORY ||
 		attributes & FILE_ATTRIBUTE_OFFLINE)
 		return 0;
@@ -157,13 +154,10 @@ void *load_file_to_memory(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 	}
 	if (file_exists(filename))
 	{
-		void *data;
-		int size;
-		FILE *fp;
+		int size = file_size(filename);
+		void *data = safe_malloc_aligned_memory(pool, size, 0);
+		FILE *fp = safe_fopen(filename, "rb");
 
-		size = file_size(filename);
-		data = safe_malloc_aligned_memory(pool, size, 0);
-		fp = safe_fopen(filename, "rb");
 		fread(data, 1, size, fp);
 		if (mfp)
 		{
@@ -183,7 +177,6 @@ void *load_file_to_memory(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 // FUNCTION: 0x40ba30
 void *safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int alignment, int use_static)
 {
-	z_stream stream;
 	unsigned char *data;
 	int size, total, length, uncompressed;
 	FILE *fp;
@@ -196,6 +189,8 @@ void *safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 	}
 	if (file_exists(filename))
 	{
+		z_stream stream;
+
 		inflateInit(&stream);
 		total = 0;
 		uncompressed = 0;
@@ -430,9 +425,8 @@ int safe_fread(void *data, int element_size, int number_of_elements, FILE *fp)
 // FUNCTION: 0x40c110
 int safe_fwrite(void *data, int element_size, int number_of_elements, FILE *fp)
 {
-	int count;
+	int count = fwrite(data, element_size, number_of_elements, fp);
 
-	count = fwrite(data, element_size, number_of_elements, fp);
 	if (feof(fp))
 	{
 #line 715

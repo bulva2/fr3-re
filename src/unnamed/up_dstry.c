@@ -2,23 +2,15 @@
 
 #include <stddef.h>
 #include <entity.h>
+#include <safemem.h>
+#include <gamepool.h>
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
-extern int get_game_memory_pool(int pool);
-extern void safe_free(int pool, void *ptr);
-extern void func_4ee100(ENTITY *en, int n);
-extern void func_4edf10(ENTITY *en, int n);
-extern void func_4ee610(ENTITY *en);
-extern void func_4ed9e0(ENTITY *en);
-extern void func_4ed9f0(ENTITY *en, int n);
-extern void func_4d2180(int i, ENTITY *en);
-extern int data_592174;
 
 // FUNCTION: 0x4d1de0
 void destroy_update_entity_fn(ENTITY *en)
 {
-	void *data;
+	void *data = en->data;
 
-	data = en->data;
 	func_4ee100(en, 0x19);
 	func_4edf10(en, 0x19);
 	func_4d2180(FIELD(en->data, 0x14, int), NULL);

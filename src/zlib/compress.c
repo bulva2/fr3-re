@@ -39,7 +39,6 @@ int ZEXPORT compress2 (dest, destLen, source, sourceLen, level)
     stream.avail_out = (uInt)*destLen;
     if ((uLong)stream.avail_out != *destLen) return Z_BUF_ERROR;
 
-
     err = deflateInit(&stream, level);
     if (err != Z_OK) return err;
 

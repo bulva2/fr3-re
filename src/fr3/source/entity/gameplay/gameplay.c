@@ -61,9 +61,7 @@ typedef struct GAMEPLAY
 
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
-extern void notify_entity(int message, ...);
 extern int func_49c660(void);
-extern ENTITY *func_4eb3c0(void);
 extern void func_49c7e0(void);
 extern void func_49f150(void);
 extern void func_4e6c20(int game_type);
@@ -181,9 +179,8 @@ void initialise_gameplay_system(int game_type)
 // FUNCTION: 0x4f0090
 void deinitialise_gameplay_system(void)
 {
-	ENTITY *gameplay_en;
+	ENTITY *gameplay_en = get_gameplay_entity();
 
-	gameplay_en = get_gameplay_entity();
 	set_gameplay_function_ptr_360(NULL);
 	set_gameplay_per_lap_function_ptr(NULL);
 	set_gameplay_per_checkpoint_function_ptr(NULL);
@@ -198,13 +195,10 @@ void deinitialise_gameplay_system(void)
 // FUNCTION: 0x4f00e0
 void add_to_gameplay_message_list(message_types message_type, ENTITY *sender, ENTITY *target, float force)
 {
-	ENTITY *gameplay_en;
-	GAMEPLAY *raw;
-	int gameplay_message_list_counter;
+	ENTITY *gameplay_en = get_gameplay_entity();
+	GAMEPLAY *raw = gameplay_en->data;
+	int gameplay_message_list_counter = raw->gameplay_message_list_counter;
 
-	gameplay_en = get_gameplay_entity();
-	raw = gameplay_en->data;
-	gameplay_message_list_counter = raw->gameplay_message_list_counter;
 	raw->gameplay_message_list[gameplay_message_list_counter].message = message_type;
 	raw->gameplay_message_list[gameplay_message_list_counter].sender = sender;
 	raw->gameplay_message_list[gameplay_message_list_counter].target = target;
@@ -222,16 +216,13 @@ void add_to_gameplay_message_list(message_types message_type, ENTITY *sender, EN
 void sort_gameplay_message_list(void)
 {
 	int source_index;
-	int gameplay_message_list_counter;
-	GAMEPLAY *raw;
-	GAMEPLAY_MESSAGE *messages;
-	GAMEPLAY_MESSAGE message;
+	GAMEPLAY *raw = get_gameplay_entity()->data;
+	int gameplay_message_list_counter = raw->gameplay_message_list_counter;
+	GAMEPLAY_MESSAGE *messages = raw->gameplay_message_list;
 
-	raw = get_gameplay_entity()->data;
-	gameplay_message_list_counter = raw->gameplay_message_list_counter;
-	messages = raw->gameplay_message_list;
 	for (source_index = 1; source_index < gameplay_message_list_counter; source_index++)
 	{
+		GAMEPLAY_MESSAGE message;
 		int compare_index;
 		memcpy(&message, &messages[source_index], sizeof(GAMEPLAY_MESSAGE));
 		compare_index = source_index;
@@ -247,9 +238,8 @@ void sort_gameplay_message_list(void)
 // FUNCTION: 0x4f0240
 void call_gameplay_end_race_function(void)
 {
-	GAMEPLAY_FUNCTION function;
+	GAMEPLAY_FUNCTION function = ((GAMEPLAY *)get_gameplay_entity()->data)->gameplay_end_race_function_ptr;
 
-	function = ((GAMEPLAY *)get_gameplay_entity()->data)->gameplay_end_race_function_ptr;
 	if (function)
 		function();
 }
@@ -258,13 +248,9 @@ void call_gameplay_end_race_function(void)
 void process_gameplay_message_list(void)
 {
 	int process_loop;
-	GAMEPLAY *raw;
+	GAMEPLAY *raw = get_gameplay_entity()->data;
 	GAMEPLAY_FUNCTION function;
-	GAMEPLAY_FUNCTION_WITH_SENDER function_with_sender;
-	GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET function_with_sender_and_target;
-	GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET_AND_FORCE function_with_sender_and_target_and_force;
 
-	raw = get_gameplay_entity()->data;
 	if (func_49c660() == GAMEFLOW_STATE_6)
 	{
 		for (process_loop = 0; process_loop < MAX_GAMEPLAY_MESSAGES; process_loop++)
@@ -281,6 +267,10 @@ void process_gameplay_message_list(void)
 	{
 		switch (raw->gameplay_message_list[process_loop].message)
 		{
+			GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET_AND_FORCE function_with_sender_and_target_and_force;
+			GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET function_with_sender_and_target;
+			GAMEPLAY_FUNCTION_WITH_SENDER function_with_sender;
+
 			case 0:
 			case 1:
 			case 2:
@@ -345,9 +335,8 @@ void process_gameplay_message_list(void)
 // FUNCTION: 0x4f03e0
 void reset_gameplay_message_list(void)
 {
-	GAMEPLAY *raw;
+	GAMEPLAY *raw = get_gameplay_entity()->data;
 
-	raw = get_gameplay_entity()->data;
 	raw->gameplay_message_list_counter = 0;
 	memset(raw->gameplay_message_list, 0, MAX_GAMEPLAY_MESSAGES * sizeof(int));
 }

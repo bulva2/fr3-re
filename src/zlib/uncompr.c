@@ -41,7 +41,6 @@ int ZEXPORT uncompress (dest, destLen, source, sourceLen)
     stream.avail_out = (uInt)*destLen;
     if ((uLong)stream.avail_out != *destLen) return Z_BUF_ERROR;
 
-
     err = inflateInit(&stream);
     if (err != Z_OK) return err;
 

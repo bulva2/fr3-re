@@ -3,6 +3,8 @@
    PHYSICS_AEROFOIL, COLLISION_SPHERE_STRUCT); FR3 packs the struct differently and adds object 3d ids. */
 
 #include <math.h>
+#include <safemem.h>
+#include <gamepool.h>
 #include "database.h"
 
 #pragma intrinsic(sqrt, fabs)
@@ -84,9 +86,6 @@ typedef DATABASE_BODY_STRUCT DATABASE_BODY;
 
 extern char *mass_type_names[];
 extern char *mounting_type_names[];
-extern void *get_game_memory_pool(int pool);
-extern void *safe_malloc_aligned_memory(void *pool, int size, int align);
-extern void safe_free(void *pool, void *memory);
 extern void func_4f8020(const char *format, ...);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern float vector_xyz_magnitude(VECTOR *vector);
@@ -118,7 +117,6 @@ void initialise_body_database(void)
 	int index;
 	char inherit_name[DATABASE_NAME_LENGTH];
 	LINKED_LIST_ELEMENT *new_element;
-	DATABASE_BODY *inherit_body;
 	char name[DATABASE_NAME_LENGTH];
 	PHYSICS_AEROFOIL *new_aerofoil;
 	PHYSICS_POINT_MASS *new_mass;
@@ -146,6 +144,8 @@ void initialise_body_database(void)
 			tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
+				DATABASE_BODY *inherit_body;
+
 				case FILE_TAG_AEROFOIL:
 				{
 					VECTOR across;
@@ -344,9 +344,8 @@ void deinitialise_body_database(void)
 void destroy_body_database_element(void *body_data_ptr)
 {
 	DATABASE_BODY *body_data = body_data_ptr;
-	PHYSICS_AEROFOIL *aerofoil;
+	PHYSICS_AEROFOIL *aerofoil = body_data->aerofoil_list;
 
-	aerofoil = body_data->aerofoil_list;
 	while (aerofoil)
 	{
 		body_data->aerofoil_list = body_data->aerofoil_list->next;
@@ -358,14 +357,14 @@ void destroy_body_database_element(void *body_data_ptr)
 // FUNCTION: 0x51e6c0
 void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body)
 {
-	PHYSICS_AEROFOIL *inherit_aerofoil;
-	PHYSICS_AEROFOIL *new_aerofoil;
-
 	if (!current_body->aerofoil_list)
 	{
+		PHYSICS_AEROFOIL *inherit_aerofoil;
+
 		for (inherit_aerofoil = inherit_body->aerofoil_list; inherit_aerofoil; inherit_aerofoil = inherit_aerofoil->next)
 		{
-			new_aerofoil = safe_malloc_aligned_memory(get_game_memory_pool(BODY_MEMORY_POOL), sizeof(PHYSICS_AEROFOIL), 0);
+			PHYSICS_AEROFOIL *new_aerofoil = safe_malloc_aligned_memory(get_game_memory_pool(BODY_MEMORY_POOL), sizeof(PHYSICS_AEROFOIL), 0);
+
 			memset(new_aerofoil, 0, sizeof(PHYSICS_AEROFOIL));
 			new_aerofoil->type = inherit_aerofoil->type;
 			new_aerofoil->tl_position.x = inherit_aerofoil->tl_position.x;
@@ -469,15 +468,11 @@ DATABASE_BODY *get_database_body_data_from_sub_object_id(OBJECT_3D_ID sub_object
 // FUNCTION: 0x51e9e0
 void set_body_database_dimensions(DATABASE_BODY *body_data, int object_number)
 {
-	float *bounding_box;
-	float x;
-	float y;
-	float z;
+	float *bounding_box = func_43e200(object_number);
+	float x = bounding_box[1] - bounding_box[0];
+	float y = bounding_box[3] - bounding_box[2];
+	float z = bounding_box[5] - bounding_box[4];
 
-	bounding_box = func_43e200(object_number);
-	x = bounding_box[1] - bounding_box[0];
-	y = bounding_box[3] - bounding_box[2];
-	z = bounding_box[5] - bounding_box[4];
 	body_data->dimensions.x = x;
 	body_data->dimensions.y = y;
 	body_data->dimensions.z = z;
@@ -504,10 +499,10 @@ COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body_da
 void initialise_body_database_sub_object_ids(int database_id)
 {
 	LINKED_LIST_ELEMENT *list_element;
-	float unused;
 
 	for (list_element = new_body_database->first_element; list_element; list_element = list_element->next)
 	{
+		float unused;
 		DATABASE_BODY *body_data = (DATABASE_BODY *)(list_element + 1);
 		body_data->sub_object_id = get_object_3d_sub_object_id_from_name(database_id, body_data->name);
 		if (body_data->sub_object_id.database != 0xff && body_data->sub_object_id.type != 0xf
@@ -531,13 +526,13 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 {
 	LINKED_LIST_ELEMENT *list_element;
 	DATABASE_BODY *closest_body;
-	float width;
-	float length;
-	float height;
-	float scale;
-	float width_to_length;
-	float width_to_height;
-	float length_to_height;
+	float width = bounding_box[1] - bounding_box[0];
+	float length = bounding_box[5] - bounding_box[4];
+	float height = bounding_box[3] - bounding_box[2];
+	float scale = 1.0f / height;
+	float width_to_length = width / length;
+	float width_to_height = width * scale;
+	float length_to_height = length * scale;
 	float best_error;
 	float best_x_scale;
 	float best_y_scale;
@@ -556,13 +551,6 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	float ratio3;
 	double error;
 
-	width = bounding_box[1] - bounding_box[0];
-	length = bounding_box[5] - bounding_box[4];
-	width_to_length = width / length;
-	height = bounding_box[3] - bounding_box[2];
-	scale = 1.0f / height;
-	width_to_height = width * scale;
-	length_to_height = length * scale;
 	closest_body = NULL;
 	best_error = 3.4028235e38f;
 	best_x_scale = 0.0f;
@@ -620,10 +608,10 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 void calculate_body_dimensions_from_collision_spheres(DATABASE_BODY *body_data)
 {
 	COLLISION_SPHERE *sphere;
-	float min_x;
-	float max_x;
+	float min_x = 0.0f;
+	float max_x = 0.0f;
 	float max_y;
-	float min_y;
+	float min_y = 0.0f;
 	float min_z;
 	float max_z;
 	int symmetric;
@@ -631,18 +619,14 @@ void calculate_body_dimensions_from_collision_spheres(DATABASE_BODY *body_data)
 	float y;
 	float z;
 
-	min_x = 0.0f;
-	max_x = 0.0f;
-	min_y = 0.0f;
 	max_y = 0.0f;
 	min_z = 0.0f;
 	max_z = 0.0f;
 	symmetric = 1;
 	for (sphere = body_data->collision_sphere_list; sphere; sphere = sphere->next)
 	{
-		float value;
+		float value = sphere->position.x;
 
-		value = sphere->position.x;
 		if (value < 0.0f)
 			symmetric = 0;
 		value -= sphere->radius;

@@ -1,6 +1,8 @@
 /* \fr3\source\database\db_track.c - track database (tracks) and track surface types (surface). Original range
    0x523150-0x523978. Names from FR2 (db_track.c); FR3 adds fields to both structs (names ours where FR2 has none). */
 
+#include <safemem.h>
+#include <gamepool.h>
 #include "database.h"
 
 #define TRACK_MEMORY_POOL 20
@@ -80,10 +82,6 @@ extern int func_45e5f0(void);
 extern TRACK_OBJECT_DATABASE *func_438680(int id);
 extern char *func_49c790(void);
 extern int strnicmp(const char *s1, const char *s2, size_t len);
-extern void *safe_malloc_aligned_memory(void *pool, int size, int align);
-extern void safe_free(void *pool, void *memory);
-extern void *get_game_memory_pool(int pool);
-extern void log_printf(const char *file, const char *fmt, ...);
 
 void destroy_track_database_element(void *track_data_ptr);
 int get_track_surface_texture_type(char *texture_name);
@@ -300,9 +298,8 @@ void destroy_track_database_element(void *track_data_ptr)
 int check_valid_track_name(char *track_name)
 {
 	LINKED_LIST_ELEMENT *element;
-	int return_value;
+	int return_value = 0;
 
-	return_value = 0;
 	for (element = new_track_database->first_element; element; element = element->next)
 	{
 		DATABASE_TRACK *current_track = (DATABASE_TRACK *)(element + 1);
@@ -329,12 +326,10 @@ DATABASE_TRACK *get_database_track_data(char *name)
 // FUNCTION: 0x523510
 void initialise_track_surface_database(void)
 {
-	int type;
 	int count;
 	int total;
-	TRACK_OBJECT_DATABASE *db;
+	TRACK_OBJECT_DATABASE *db = func_438680(func_45e5f0());
 
-	db = func_438680(func_45e5f0());
 	if (!db)
 	{
 		if (track_surface_database.texture_surface)
@@ -358,7 +353,8 @@ void initialise_track_surface_database(void)
 	total = 0;
 	for (count = 0; count < db->number_of_textures; count++)
 	{
-		type = get_track_surface_texture_type(db->texture_names[count]);
+		int type = get_track_surface_texture_type(db->texture_names[count]);
+
 		if (type != TRACK_SURFACE_UNKNOWN)
 		{
 			track_surface_database.texture_surface[total].id = count;
@@ -371,12 +367,10 @@ void initialise_track_surface_database(void)
 // FUNCTION: 0x523630
 int get_track_surface_texture_type(char *texture_name)
 {
-	int count_match;
-	unsigned int longest_match;
+	int count_match = TRACK_SURFACE_UNKNOWN;
+	unsigned int longest_match = 0;
 	int count;
 
-	count_match = TRACK_SURFACE_UNKNOWN;
-	longest_match = 0;
 	for (count = 0; count < NUMBER_OF_TRACK_SURFACE_TYPES; count++)
 	{
 		if (!strnicmp(track_surface_texture_prefixes[count], texture_name, strlen(track_surface_texture_prefixes[count])))

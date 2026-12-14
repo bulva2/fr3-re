@@ -3,19 +3,16 @@
 
 #include <string.h>
 #include <entity.h>
+#include <safemem.h>
+#include <gamepool.h>
 
-extern int get_game_memory_pool(int pool);
-extern void *safe_malloc_aligned_memory(int pool, int size, int align);
-extern ENTITY *func_4ee5d0(int type);
-extern void func_4ed5d0(ENTITY *en, void *data);
 extern void initialise_team_entity(ENTITY *en);
 
 // FUNCTION: 0x4ee9f0
 ENTITY *create_team_entity_fn(int type, void *data)
 {
-	ENTITY *en;
+	ENTITY *en = func_4ee5d0(type);
 
-	en = func_4ee5d0(type);
 	if (en)
 	{
 		en->type = type;

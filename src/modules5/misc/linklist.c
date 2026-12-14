@@ -5,12 +5,8 @@
 #include <string.h>
 #include <linklist.h>
 #include <debug.h>
+#include <safemem.h>
 
-typedef int MEMORY_POOL;
-
-extern MEMORY_POOL create_memory_pool(const char *name);
-extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
-extern void safe_free(MEMORY_POOL pool, void *ptr);
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
 static LINKED_LIST *system_linked_lists = NULL;
@@ -26,9 +22,8 @@ void initialise_linked_list_system(void)
 // FUNCTION: 0x42ebc0
 void deinitialise_linked_list_system(void)
 {
-	LINKED_LIST *linked_list;
+	LINKED_LIST *linked_list = system_linked_lists;
 
-	linked_list = system_linked_lists;
 	while (linked_list)
 	{
 		LINKED_LIST *destroy_list = linked_list;
@@ -41,14 +36,13 @@ void deinitialise_linked_list_system(void)
 LINKED_LIST *create_linked_list(const char *name, int element_size, ELEMENT_DESTROY_FUNCTION element_destroy_function,
 	int allowed_to_traverse, int number_of_premalloced_elements, int unused1, int unused2) /* two unused stack parameters: ret 0xc */
 {
-	LINKED_LIST *new_list;
-	int element_block_size;
+	LINKED_LIST *new_list = safe_malloc_aligned_memory(linked_list_memory_pool, sizeof(LINKED_LIST), 0);
 
-	new_list = safe_malloc_aligned_memory(linked_list_memory_pool, sizeof(LINKED_LIST), 0);
 	memset(new_list, 0, sizeof(LINKED_LIST));
 	if ((new_list->number_of_premalloced_elements = number_of_premalloced_elements) > 0)
 	{
-		element_block_size = (element_size + sizeof(LINKED_LIST_ELEMENT)) * new_list->number_of_premalloced_elements;
+		int element_block_size = (element_size + sizeof(LINKED_LIST_ELEMENT)) * new_list->number_of_premalloced_elements;
+
 		new_list->premalloced_elements = safe_malloc_aligned_memory(linked_list_memory_pool, element_block_size, 0);
 		memset(new_list->premalloced_elements, 0, element_block_size);
 	}
@@ -70,13 +64,13 @@ void destroy_linked_list(LINKED_LIST *linked_list)
 	LINKED_LIST *prev_linked_list;
 	LINKED_LIST *next_linked_list;
 	LINKED_LIST_ELEMENT *list_element;
-	int loop;
 
 	set_linked_list_allowed_to_edit_flag(linked_list, 1);
 	for (list_element = linked_list->first_element; list_element; list_element = linked_list->first_element)
 		destroy_linked_list_element(list_element);
 	if (linked_list->number_of_premalloced_elements > 0)
 	{
+		int loop;
 		int element_size = linked_list->element_size + sizeof(LINKED_LIST_ELEMENT);
 		for (loop = 0; loop < linked_list->number_of_premalloced_elements; loop++)
 		{
@@ -105,14 +99,13 @@ void destroy_linked_list(LINKED_LIST *linked_list)
 // FUNCTION: 0x42ed60
 LINKED_LIST_ELEMENT *create_linked_list_element(LINKED_LIST *linked_list, int element_id, int unused1, int unused2) /* EBX, ECX not saved */
 {
-	LINKED_LIST_ELEMENT *new_element;
-	int element_size;
-	int loop;
+	LINKED_LIST_ELEMENT *new_element = NULL;
+	int element_size = linked_list->element_size + sizeof(LINKED_LIST_ELEMENT);
 
-	new_element = NULL;
-	element_size = linked_list->element_size + sizeof(LINKED_LIST_ELEMENT);
 	if (linked_list->number_of_premalloced_elements > 0)
 	{
+		int loop;
+
 		for (loop = 0; loop < linked_list->number_of_premalloced_elements; loop++)
 		{
 			LINKED_LIST_ELEMENT *list_element = (LINKED_LIST_ELEMENT *)(linked_list->premalloced_elements + loop * element_size);
@@ -137,9 +130,8 @@ LINKED_LIST_ELEMENT *create_linked_list_element(LINKED_LIST *linked_list, int el
 // FUNCTION: 0x42ee00
 void destroy_linked_list_element(LINKED_LIST_ELEMENT *list_element)
 {
-	LINKED_LIST *linked_list;
+	LINKED_LIST *linked_list = list_element->linked_list;
 
-	linked_list = list_element->linked_list;
 	if (linked_list && linked_list->element_destroy_function)
 		linked_list->element_destroy_function(list_element + 1);
 	remove_linked_list_element_from_linked_list(list_element);
@@ -162,13 +154,11 @@ void destroy_all_linked_list_elements(LINKED_LIST *linked_list) /* ours */
 void insert_linked_list_element_into_linked_list(LINKED_LIST_ELEMENT *list_element, LINKED_LIST *linked_list,
 	LINKED_LIST_ELEMENT *prev_element)
 {
-	LINKED_LIST_ELEMENT *prev_next_element;
-	LINKED_LIST_ELEMENT *next_element;
-
 	list_element->linked_list = linked_list;
 	if (!prev_element)
 	{
-		next_element = linked_list->first_element;
+		LINKED_LIST_ELEMENT *next_element = linked_list->first_element;
+
 		if (next_element)
 			next_element->prev = list_element;
 		list_element->next = next_element;
@@ -176,7 +166,8 @@ void insert_linked_list_element_into_linked_list(LINKED_LIST_ELEMENT *list_eleme
 	}
 	else
 	{
-		prev_next_element = prev_element->next;
+		LINKED_LIST_ELEMENT *prev_next_element = prev_element->next;
+
 		prev_element->next = list_element;
 		list_element->prev = prev_element;
 		if (prev_next_element)
@@ -191,9 +182,8 @@ void insert_linked_list_element_into_linked_list(LINKED_LIST_ELEMENT *list_eleme
 // FUNCTION: 0x42eea0
 void remove_linked_list_element_from_linked_list(LINKED_LIST_ELEMENT *list_element)
 {
-	LINKED_LIST *linked_list;
+	LINKED_LIST *linked_list = list_element->linked_list;
 
-	linked_list = list_element->linked_list;
 	if (linked_list)
 	{
 		LINKED_LIST_ELEMENT *prev_element = list_element->prev;
@@ -301,11 +291,9 @@ LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list,
 // FUNCTION: 0x42efd0
 LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list)
 {
-	LINKED_LIST_ELEMENT *list_element;
-	LINKED_LIST_ELEMENT *last_element;
+	LINKED_LIST_ELEMENT *list_element = linked_list->first_element;
+	LINKED_LIST_ELEMENT *last_element = NULL;
 
-	list_element = linked_list->first_element;
-	last_element = NULL;
 	while (list_element)
 	{
 		last_element = list_element;

@@ -21,10 +21,9 @@ char *get_string_start_position(char *str)
 // FUNCTION: 0x40c950
 int get_wstring_length(wchar_t *wstring)
 {
-	int len;
+	int len = 0;
 	wchar_t *p;
 
-	len = 0;
 	for (p = wstring; *p; p++)
 		len++;
 	return len;

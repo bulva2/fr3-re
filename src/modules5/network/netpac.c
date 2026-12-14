@@ -3,11 +3,9 @@
 #include <string.h>
 #include <debug.h>
 #include <network.h>
+#include <safemem.h>
 
 #define NUMBER_OF_PACKETS 1536
-
-extern void *safe_malloc_aligned_memory(int pool, int size, int align);
-extern void safe_free(int pool, void *ptr);
 
 NETWORK_PACKET *data_58f66c = 0;
 LIST unused_network_packets;
@@ -18,7 +16,7 @@ void func_432e00(void)
 {
 	int i;
 
-	data_58f66c = safe_malloc_aligned_memory(data_58f654, NUMBER_OF_PACKETS * sizeof(NETWORK_PACKET), 0);
+	data_58f66c = safe_malloc_aligned_memory(network_memory_pool, NUMBER_OF_PACKETS * sizeof(NETWORK_PACKET), 0);
 	memset(data_58f66c, 0, NUMBER_OF_PACKETS * sizeof(NETWORK_PACKET));
 	func_42f020(&unused_network_packets);
 	func_42f020(&used_network_packets);
@@ -33,7 +31,7 @@ void func_432e00(void)
 // FUNCTION: 0x432e90
 void func_432e90(void)
 {
-	safe_free(data_58f654, data_58f66c);
+	safe_free(network_memory_pool, data_58f66c);
 }
 
 // FUNCTION: 0x432eb0
@@ -45,9 +43,8 @@ int func_432eb0(void)
 // FUNCTION: 0x432ec0
 NETWORK_PACKET *func_432ec0(void)
 {
-	LIST_NODE *node;
+	LIST_NODE *node = func_42f120(&unused_network_packets);
 
-	node = func_42f120(&unused_network_packets);
 	if (!node)
 	{
 #line 85 "\modules5\network\netpac.c"

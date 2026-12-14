@@ -213,7 +213,7 @@ voidpf zcalloc OF((voidpf opaque, unsigned items, unsigned size));
 void   zcfree  OF((voidpf opaque, voidpf ptr));
 
 /* Razorworks: zlib's allocator callbacks are gone; everything comes from the ZLIB memory pool (zutil.c). */
-#include "../modules5/system/pc/safemem.h"
+#include <safemem.h>
 extern MEMORY_POOL zlib_memory_pool;
 #define ZALLOC(strm, items, size) safe_malloc_aligned_memory(zlib_memory_pool, (items) * (size), 0)
 #define ZFREE(strm, addr)  safe_free(zlib_memory_pool, (voidpf)(addr))

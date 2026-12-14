@@ -49,15 +49,14 @@ void update_memory_status(void)
 // FUNCTION: 0x40c820
 void dump_heap_to_log(void)
 {
-	FILE *fp;
-	struct _heapinfo h_info;
-	int heap_status;
-	int total;
+	FILE *fp = fopen("heap.log", "w");
+	int total = 0;
 
-	fp = fopen("heap.log", "w");
-	total = 0;
 	if (fp)
 	{
+		int heap_status;
+		struct _heapinfo h_info;
+
 		h_info._pentry = NULL;
 		for (;;)
 		{

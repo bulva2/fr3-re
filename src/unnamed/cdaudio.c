@@ -5,14 +5,12 @@
 #include <string.h>
 #include <windows.h>
 #include <mmsystem.h>
+#include <safestr.h>
+#include <files.h>
+#include <winmain.h>
 
 typedef LRESULT (*MESSAGE_HANDLER)(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 
-extern HWND main_window;
-extern int safe_sprintf(char *dst, int size, const char *format, ...);
-extern int file_exists(const char *filename);
-extern int add_message_handler(UINT msg, MESSAGE_HANDLER handler);
-extern void add_shutdown_function(void (*function)(void));
 extern int call_in_main_thread(int (*function)(LPARAM arg), LPARAM arg);
 
 int cd_drives_scanned = 0;
@@ -137,23 +135,21 @@ void play_cd_track(int track)
 // FUNCTION: 0x40abc0
 int play_cd_track_function(LPARAM arg)
 {
-	MCI_STATUS_PARMS status;
-	MCI_PLAY_PARMS play;
-	int track;
-	int minutes;
-	int seconds;
-	int frames;
+	int track = *(int *)arg;
 
-	track = *(int *)arg;
 	if (cd_open)
 	{
+		MCI_STATUS_PARMS status;
+
 		status.dwItem = MCI_STATUS_LENGTH;
 		status.dwTrack = track;
 		if (mciSendCommandA(cd_device, MCI_STATUS, MCI_STATUS_ITEM | MCI_TRACK, (DWORD)&status) == 0)
 		{
-			minutes = MCI_MSF_MINUTE(status.dwReturn);
-			seconds = MCI_MSF_SECOND(status.dwReturn);
-			frames = MCI_MSF_FRAME(status.dwReturn);
+			int minutes = MCI_MSF_MINUTE(status.dwReturn);
+			MCI_PLAY_PARMS play;
+			int seconds = MCI_MSF_SECOND(status.dwReturn);
+			int frames = MCI_MSF_FRAME(status.dwReturn);
+
 			play.dwFrom = MCI_MAKE_TMSF(track, 0, 0, 0);
 			play.dwTo = MCI_MAKE_TMSF(track, minutes, seconds, frames);
 			play.dwCallback = (DWORD)main_window;
@@ -212,21 +208,19 @@ int get_cd_playing(void)
 // FUNCTION: 0x40adb0
 LRESULT cd_notify_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
-	MCI_STATUS_PARMS status;
-	MCI_PLAY_PARMS play;
-	int minutes;
-	int seconds;
-	int frames;
-
 	if (cd_loop)
 	{
+		MCI_STATUS_PARMS status;
+
 		status.dwItem = MCI_STATUS_LENGTH;
 		status.dwTrack = cd_track;
 		if (mciSendCommandA(cd_device, MCI_STATUS, MCI_STATUS_ITEM | MCI_TRACK, (DWORD)&status) == 0)
 		{
-			minutes = MCI_MSF_MINUTE(status.dwReturn);
-			seconds = MCI_MSF_SECOND(status.dwReturn);
-			frames = MCI_MSF_FRAME(status.dwReturn);
+			int seconds = MCI_MSF_SECOND(status.dwReturn);
+			int minutes = MCI_MSF_MINUTE(status.dwReturn);
+			MCI_PLAY_PARMS play;
+			int frames = MCI_MSF_FRAME(status.dwReturn);
+
 			play.dwFrom = 0;
 			play.dwFrom = MCI_MAKE_TMSF(cd_track, 0, 0, 0);
 			play.dwTo = 0;

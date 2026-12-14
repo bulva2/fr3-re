@@ -2,6 +2,8 @@
 #ifndef _WINSOCK2_H
 #define _WINSOCK2_H
 
+#include <windows.h>
+
 typedef unsigned int SOCKET;
 
 #define INVALID_SOCKET (SOCKET)(~0)

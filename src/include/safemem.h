@@ -2,9 +2,9 @@
 #ifndef SAFEMEM_H
 #define SAFEMEM_H
 
-#include "../memalloc.h"
+#include <memalloc.h>
 
-extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int alignment);
-extern void safe_free(MEMORY_POOL pool, void *p);
+extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
+extern void safe_free(MEMORY_POOL pool, void *ptr);
 
 #endif

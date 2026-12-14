@@ -6,7 +6,9 @@
 #define POOL_MAGIC 9
 #define POOL_TAG 2
 
-#include "memalloc.h"
+#include <memalloc.h>
+#include <safestr.h>
+#include <debug.h>
 
 typedef struct
 {
@@ -15,10 +17,6 @@ typedef struct
 	unsigned int bytes;
 	char name[60];
 } MEMORY_POOL_DETAILS;
-
-extern void safe_strcpy(char *dst, int size, const char *src);
-extern void reset_log_file(const char *path);
-extern void log_printf(const char *file, const char *fmt, ...);
 
 /* Initialised, so in _DATA (0x582ab4-0x582abc); memory_pools and memory_pools_total are in _BSS (0x59c090, 0x5a0890). */
 MEMORY_POOL temporary_memory_pool = NO_MEMORY_POOL; /* 0xfffcffff */

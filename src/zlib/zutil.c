@@ -6,7 +6,7 @@
 /* @(#) $Id$ */
 
 #include "zutil.h"
-#include "../modules5/system/memalloc.h"
+#include <memalloc.h>
 
 struct internal_state      {int dummy;}; /* for buggy compilers */
 
@@ -29,7 +29,6 @@ const char *z_errmsg[10] = {
 "buffer error",        /* Z_BUF_ERROR     (-5) */
 "incompatible version",/* Z_VERSION_ERROR (-6) */
 ""};
-
 
 // FUNCTION: 0x405bd0
 const char * ZEXPORT zlibVersion()
@@ -68,7 +67,6 @@ const char * ZEXPORT zError(err)
 {
     return ERR_MSG(err);
 }
-
 
 #ifndef HAVE_MEMCPY
 
@@ -186,7 +184,6 @@ void  zcfree (voidpf opaque, voidpf ptr)
 #endif
 #endif /* __TURBOC__ */
 
-
 #if defined(M_I86) && !defined(__32BIT__)
 /* Microsoft C in 16-bit mode */
 
@@ -210,7 +207,6 @@ void  zcfree (voidpf opaque, voidpf ptr)
 }
 
 #endif /* MSC */
-
 
 #ifndef MY_ZCALLOC /* Any system without a special alloc function */
 

@@ -5,9 +5,7 @@
 #include <string.h>
 #include <debug.h>
 #include <network.h>
-
-extern void *safe_malloc_aligned_memory(int pool, int size, int align);
-extern void safe_free(int pool, void *ptr);
+#include <safemem.h>
 
 LIST *func_4325b0(NETWORK_SESSION *session);
 void func_432870(NETWORK_MACHINE *machine, int value);
@@ -41,33 +39,32 @@ NETWORK_MACHINE *func_432300(void)
 // FUNCTION: 0x432330
 NETWORK_MACHINE *func_432330(void)
 {
-	NETWORK_MACHINE *machine;
+	NETWORK_MACHINE *machine = func_432300();
 
-	machine = func_432300();
 	machine->in_use = 1;
 	func_433c00(machine);
 	machine->id = 0;
 	machine->number_of_players = 0;
 	machine->buffer_size = 0x4000;
 	machine->buffer_used = 0;
-	machine->buffer = safe_malloc_aligned_memory(data_58f654, machine->buffer_size, 0);
-	func_42f020(&machine->x288);
-	func_42f020(&machine->x294);
-	func_42f020(&machine->x2a0);
-	func_42f020(&machine->x2ac);
+	machine->buffer = safe_malloc_aligned_memory(network_memory_pool, machine->buffer_size, 0);
+	func_42f020(&machine->unsent_packets);
+	func_42f020(&machine->ordered_packets);
+	func_42f020(&machine->unordered_packets);
+	func_42f020(&machine->local_packets);
 	func_42f020(&machine->players);
-	machine->x108 = 0;
-	machine->x10c = 0;
-	machine->x0c = 0.0f;
-	machine->x10 = 0.0f;
-	machine->packet_id.x00[0] = 0;
-	machine->packet_id.x00[1] = 0xffff;
-	machine->packet_id.x00[2] = 0;
-	machine->packet_id.x00[3] = 0;
+	machine->next_sequence = 0;
+	machine->expected_sequence = 0;
+	machine->time_since_sent = 0.0f;
+	machine->time_since_received = 0.0f;
+	machine->packet_id.received = 0;
+	machine->packet_id.released = 0xffff;
+	machine->packet_id.sent = 0;
+	machine->packet_id.acknowledged = 0;
 	memset(machine->sent_packets, 0, sizeof(machine->sent_packets));
 	memset(machine->received_packets, 0, sizeof(machine->received_packets));
 	func_42f040(&machine->node, machine);
-	func_432850(machine, 1);
+	func_432850(machine, MACHINE_STATE_NEW);
 	func_432870(machine, 0);
 	return machine;
 }
@@ -77,7 +74,7 @@ void func_432460(NETWORK_MACHINE *machine)
 {
 	func_4328b0(machine);
 	func_433190(machine);
-	safe_free(data_58f654, machine->buffer);
+	safe_free(network_memory_pool, machine->buffer);
 	machine->buffer = 0;
 	machine->buffer_used = 0;
 	machine->in_use = 0;
@@ -111,7 +108,7 @@ void func_4324a0(NETWORK_MACHINE *machine, float time)
 			}
 			if (send)
 			{
-				machine->sent_packets[i]->header.x00 = machine->packet_id;
+				machine->sent_packets[i]->header.id = machine->packet_id;
 				func_4338c0(machine, machine->sent_packets[i]);
 			}
 		}
@@ -156,10 +153,9 @@ int func_4325c0(void)
 // FUNCTION: 0x4325d0
 NETWORK_MACHINE *func_4325d0(NETWORK_SESSION *session)
 {
-	LIST_NODE *node;
+	LIST_NODE *node = func_42f120(&session->machines);
 	NETWORK_MACHINE *machine = 0;
 
-	node = func_42f120(&session->machines);
 	if (node)
 		machine = func_42f060(node);
 	return machine;
@@ -168,10 +164,9 @@ NETWORK_MACHINE *func_4325d0(NETWORK_SESSION *session)
 // FUNCTION: 0x4325f0
 NETWORK_MACHINE *func_4325f0(NETWORK_MACHINE *machine)
 {
-	LIST_NODE *node;
+	LIST_NODE *node = func_42f130(&machine->node);
 	NETWORK_MACHINE *next = 0;
 
-	node = func_42f130(&machine->node);
 	if (node)
 		next = func_42f060(node);
 	return next;
@@ -180,10 +175,9 @@ NETWORK_MACHINE *func_4325f0(NETWORK_MACHINE *machine)
 // FUNCTION: 0x432610
 NETWORK_PLAYER *func_432610(NETWORK_MACHINE *machine)
 {
-	LIST_NODE *node;
+	LIST_NODE *node = func_42f120(&machine->players);
 	NETWORK_PLAYER *player = 0;
 
-	node = func_42f120(&machine->players);
 	if (node)
 		player = func_42f060(node);
 	return player;
@@ -192,10 +186,9 @@ NETWORK_PLAYER *func_432610(NETWORK_MACHINE *machine)
 // FUNCTION: 0x432630
 NETWORK_PLAYER *func_432630(NETWORK_PLAYER *player)
 {
-	LIST_NODE *node;
+	LIST_NODE *node = func_42f130(&player->machine_node);
 	NETWORK_PLAYER *next = 0;
 
-	node = func_42f130(&player->machine_node);
 	if (node)
 		next = func_42f060(node);
 	return next;
@@ -344,14 +337,14 @@ void func_4328b0(NETWORK_MACHINE *machine)
 	LIST_NODE *node;
 	int i;
 
-	for (node = func_42f120(&machine->x288); node; node = func_42f120(&machine->x288))
+	for (node = func_42f120(&machine->unsent_packets); node; node = func_42f120(&machine->unsent_packets))
 	{
 		NETWORK_PACKET *packet = func_42f060(node);
 
 		for (i = 0; i < 32; i++)
 			;
 		func_432f20(packet);
-		func_42f0d0(&machine->x288, node);
+		func_42f0d0(&machine->unsent_packets, node);
 	}
 	for (i = 0; i < 32; i++)
 	{
@@ -363,14 +356,14 @@ void func_4328b0(NETWORK_MACHINE *machine)
 			func_432f20(packet);
 		}
 	}
-	for (node = func_42f120(&machine->x294); node; node = func_42f120(&machine->x294))
+	for (node = func_42f120(&machine->ordered_packets); node; node = func_42f120(&machine->ordered_packets))
 	{
 		NETWORK_PACKET *packet = func_42f060(node);
 
 		if (func_4326a0(machine, packet))
 			func_4327b0(machine, packet);
 		func_432f20(packet);
-		func_42f0d0(&machine->x294, node);
+		func_42f0d0(&machine->ordered_packets, node);
 	}
 	for (i = 0; i < 32; i++)
 	{
@@ -382,15 +375,15 @@ void func_4328b0(NETWORK_MACHINE *machine)
 			func_432f20(packet);
 		}
 	}
-	for (node = func_42f120(&machine->x2a0); node; node = func_42f120(&machine->x2a0))
+	for (node = func_42f120(&machine->unordered_packets); node; node = func_42f120(&machine->unordered_packets))
 	{
 		func_432f20(func_42f060(node));
-		func_42f0d0(&machine->x2a0, node);
+		func_42f0d0(&machine->unordered_packets, node);
 	}
-	for (node = func_42f120(&machine->x2ac); node; node = func_42f120(&machine->x2ac))
+	for (node = func_42f120(&machine->local_packets); node; node = func_42f120(&machine->local_packets))
 	{
 		func_432f20(func_42f060(node));
-		func_42f0d0(&machine->x2ac, node);
+		func_42f0d0(&machine->local_packets, node);
 	}
 }
 
@@ -413,9 +406,9 @@ void func_432a20(NETWORK_MACHINE *machine, int sequence, int sub_sequence)
 			if (abs(packet_sequence - last_sequence) > 96)
 			{
 				if (packet_sequence < last_sequence)
-					packet_sequence += 256;
+					packet_sequence += MAXIMUM_SEQUENCE;
 				else
-					last_sequence += 256;
+					last_sequence += MAXIMUM_SEQUENCE;
 			}
 			if (packet_sequence < last_sequence)
 				packet->resend = 1;
@@ -443,7 +436,7 @@ int func_432af0(NETWORK_MACHINE *machine)
 	LIST_NODE *node;
 	int count = 0;
 
-	for (node = func_42f120(&machine->x288); node; node = func_42f130(node))
+	for (node = func_42f120(&machine->unsent_packets); node; node = func_42f130(node))
 		count++;
 	return count;
 }

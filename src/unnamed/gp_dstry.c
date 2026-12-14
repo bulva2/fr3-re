@@ -1,19 +1,14 @@
 /* gameplay entity destruction (gp_dstry.c in FR2's layout; our file name).  */
 
 #include <entity.h>
-
-extern int get_game_memory_pool(int pool);
-extern void safe_free(int pool, void *ptr);
-extern void func_4edf10(ENTITY *en, int n);
-extern void func_4ee610(ENTITY *en);
-extern void func_4ed9e0(ENTITY *en);
+#include <safemem.h>
+#include <gamepool.h>
 
 // FUNCTION: 0x4f0650
 void destroy_gameplay_entity_fn(ENTITY *en)
 {
-	void *data;
+	void *data = en->data;
 
-	data = en->data;
 	func_4edf10(en, 0xd);
 	func_4edf10(en, 0x19);
 	safe_free(get_game_memory_pool(0x24), data);

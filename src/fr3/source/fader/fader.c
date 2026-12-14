@@ -4,11 +4,11 @@
 #include <string.h>
 #include <math.h>
 #include <debug.h>
+#include <safemem.h>
+#include <gamepool.h>
 
 #define NUM_OBJECT_FADERS 15
 #define FADER_MEMORY_POOL 0x33
-
-typedef int MEMORY_POOL;
 
 typedef enum
 {
@@ -55,9 +55,6 @@ typedef OBJECT_FADER_STRUCT OBJECT_FADER;
 
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
-extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
-extern void safe_free(MEMORY_POOL pool, void *ptr);
-extern MEMORY_POOL get_game_memory_pool(int pool);
 extern float game_delta_time;
 
 OBJECT_FADER *create_object_fader(void);
@@ -94,9 +91,8 @@ void deinitialise_object_fader_system(void)
 // FUNCTION: 0x4f7510
 OBJECT_FADER *create_object_fader(void)
 {
-	OBJECT_FADER *object_fader;
+	OBJECT_FADER *object_fader = safe_malloc_aligned_memory(get_game_memory_pool(FADER_MEMORY_POOL), sizeof(OBJECT_FADER), 0);
 
-	object_fader = safe_malloc_aligned_memory(get_game_memory_pool(FADER_MEMORY_POOL), sizeof(OBJECT_FADER), 0);
 	memset(object_fader, 0, sizeof(OBJECT_FADER));
 	return object_fader;
 }
@@ -111,9 +107,8 @@ void destroy_object_fader(OBJECT_FADER *object_fader)
 OBJECT_FADER *assign_object_fader(ENTITY *en, FADE_TYPE type, float fader_duration, float fader_cycles,
 	float fader_min, float fader_max, FADER_FUNCTION function_ptr, void *user_variable)
 {
-	OBJECT_FADER *object_fader;
+	OBJECT_FADER *object_fader = get_next_free_fader();
 
-	object_fader = get_next_free_fader();
 	set_object_fader_in_use(object_fader, 1);
 	object_fader->en = en;
 	object_fader->type = type;

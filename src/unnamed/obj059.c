@@ -1,8 +1,9 @@
 /* Object 59: original names and file unknown (names are addresses). */
 
+#include <fpu.h>
+
 extern void func_414580(void);
 extern void func_423fe0(void);
-extern void set_fpu_control_word(void);
 extern void func_412890(void);
 
 // FUNCTION: 0x41bd40

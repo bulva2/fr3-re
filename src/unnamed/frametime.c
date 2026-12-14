@@ -4,6 +4,7 @@
 
 #include <stdlib.h>
 #include <windows.h>
+#include <mmsystem.h>
 
 typedef union
 {
@@ -17,7 +18,6 @@ typedef union
 
 BOOL WINAPI QueryPerformanceCounter(LARGE_INTEGER *lpPerformanceCount);
 BOOL WINAPI QueryPerformanceFrequency(LARGE_INTEGER *lpFrequency);
-DWORD WINAPI timeGetTime(void);
 
 #pragma pack(4)
 typedef struct TIMER_BASE
@@ -69,7 +69,6 @@ void reset_timer_base(void)
 // FUNCTION: 0x40b0b0
 void update_frame_time(void)
 {
-	double ms;
 	LARGE_INTEGER count;
 	DWORD now, elapsed;
 
@@ -78,7 +77,8 @@ void update_frame_time(void)
 	last_frame_time = now;
 	if (QueryPerformanceCounter(&count))
 	{
-		ms = (count.QuadPart - previous_frame_count.QuadPart) * counter_tick_period;
+		double ms = (count.QuadPart - previous_frame_count.QuadPart) * counter_tick_period;
+
 		ms *= 1000.0;
 		previous_frame_count.QuadPart = count.QuadPart;
 		if (abs(elapsed - (int)ms) > 2)
@@ -104,7 +104,6 @@ DWORD get_time_in_milliseconds(void)
 {
 	LARGE_INTEGER count;
 	DWORD now, elapsed;
-	double ms;
 	int check; /* never set: an original bug, the compiler keeps it in EDI (callers leave anything there) */
 
 	if (!timer_base_set)
@@ -113,7 +112,8 @@ DWORD get_time_in_milliseconds(void)
 	elapsed = time_difference(now, timer_base.time);
 	if (QueryPerformanceCounter(&count))
 	{
-		ms = (count.QuadPart - timer_base.count.QuadPart) * counter_tick_period * 1000.0;
+		double ms = (count.QuadPart - timer_base.count.QuadPart) * counter_tick_period * 1000.0;
+
 		if (check && abs(elapsed - (int)ms) > 2)
 			check = 0;
 		if (check)
@@ -128,8 +128,6 @@ DWORD get_time_in_tenths_of_milliseconds(void)
 {
 	LARGE_INTEGER count;
 	DWORD now, elapsed;
-	double ms;
-	int check;
 
 	if (!timer_base_set)
 		reset_timer_base();
@@ -137,7 +135,9 @@ DWORD get_time_in_tenths_of_milliseconds(void)
 	elapsed = time_difference(now, timer_base.time);
 	if (QueryPerformanceCounter(&count))
 	{
-		ms = (count.QuadPart - timer_base.count.QuadPart) * counter_tick_period * 1000.0;
+		double ms = (count.QuadPart - timer_base.count.QuadPart) * counter_tick_period * 1000.0;
+		int check;
+
 		if (check && abs(elapsed - (int)ms) > 2)
 			check = 0;
 		if (check)

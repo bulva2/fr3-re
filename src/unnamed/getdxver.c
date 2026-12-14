@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
+#include <safestr.h>
 
 typedef long HRESULT;
 typedef unsigned long ULONG;
@@ -120,8 +121,6 @@ DWORD WINAPI GetFileVersionInfoSizeA(LPSTR lptstrFilename, LPDWORD lpdwHandle);
 BOOL WINAPI GetFileVersionInfoA(LPSTR lptstrFilename, DWORD dwHandle, DWORD dwLen, LPVOID lpData);
 BOOL WINAPI VerQueryValueA(const LPVOID pBlock, LPSTR lpSubBlock, LPVOID *lplpBuffer, UINT *puLen);
 
-extern int safe_sprintf(char *dst, int size, const char *fmt, ...);
-
 HRESULT GetDirectXVersionViaDxDiag(DWORD *pdwDirectXVersionMajor, DWORD *pdwDirectXVersionMinor,
 	char *pcDirectXVersionLetter);
 HRESULT GetDirectXVerionViaFileVersions(DWORD *pdwDirectXVersionMajor, DWORD *pdwDirectXVersionMinor,
@@ -187,15 +186,14 @@ HRESULT GetDXVersion(DWORD *pdwDirectXVersion, char *strDirectXVersion, int cchD
 HRESULT GetDirectXVersionViaDxDiag(DWORD *pdwDirectXVersionMajor, DWORD *pdwDirectXVersionMinor,
 	char *pcDirectXVersionLetter)
 {
-	HRESULT hr;
 	BOOL bCleanupCOM = FALSE;
 	BOOL bSuccessGettingMajor = FALSE;
 	BOOL bSuccessGettingMinor = FALSE;
 	BOOL bSuccessGettingLetter = FALSE;
 	BOOL bGotDirectXVersion = FALSE;
 	IDxDiagProvider *pDxDiagProvider = NULL;
+	HRESULT hr = CoInitialize(NULL);
 
-	hr = CoInitialize(NULL);
 	bCleanupCOM = SUCCEEDED(hr);
 
 	hr = CoCreateInstance(&CLSID_DxDiagProvider, NULL, CLSCTX_INPROC_SERVER, &IID_IDxDiagProvider,

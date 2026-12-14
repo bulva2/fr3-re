@@ -260,7 +260,6 @@ void destroy_setup_database_element(void *setup_data_ptr)
 void copy_setup_data(DATABASE_SETUP *current_setup, DATABASE_SETUP *inherit_setup)
 {
 	DATABASE_BODY *body;
-	float angle;
 
 	current_setup->relaxation_length = inherit_setup->relaxation_length;
 	current_setup->number_of_gears = inherit_setup->number_of_gears;
@@ -288,6 +287,8 @@ void copy_setup_data(DATABASE_SETUP *current_setup, DATABASE_SETUP *inherit_setu
 	body = get_database_body_data(current_setup->name);
 	if (body)
 	{
+		float angle;
+
 		get_body_mounting_angle(body, MOUNTING_FRONT_SPOILER, &angle);
 		angle *= RAD_TO_DEG;
 		if (fabs(angle - current_setup->aerofoil_angles.front) > 1.0)

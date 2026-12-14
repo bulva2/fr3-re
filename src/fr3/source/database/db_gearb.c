@@ -70,7 +70,6 @@ void initialise_gearbox_database(void)
 	TAG_MEMORY_FILE *file_ptr;
 	DATABASE_GEARBOX *current_gearbox;
 	int index;
-	LINKED_LIST_ELEMENT *new_element;
 	char inherit_name[DATABASE_NAME_LENGTH];
 
 	new_gearbox_database = create_linked_list("Gearbox Database", sizeof(DATABASE_GEARBOX), destroy_gearbox_database_element,
@@ -86,6 +85,8 @@ void initialise_gearbox_database(void)
 			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
+				LINKED_LIST_ELEMENT *new_element;
+
 				case FILE_TAG_TYPE:
 					new_element = create_linked_list_element(new_gearbox_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_gearbox_database, NULL);

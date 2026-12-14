@@ -2,6 +2,8 @@
    Original range 0x521e50-0x522757. Not in FR2; names ours (fields named after their file tags). */
 
 #include <math.h>
+#include <safemem.h>
+#include <gamepool.h>
 #include "database.h"
 
 #define TYRE_MEMORY_POOL 22
@@ -50,12 +52,6 @@ typedef struct DATABASE_TYRE_STRUCT
 typedef DATABASE_TYRE_STRUCT DATABASE_TYRE;
 
 extern char *tyre_sample_type_names[];
-extern void *get_game_memory_pool(int pool);
-extern void *safe_malloc_aligned_memory(void *pool, int size, int align);
-extern void safe_free(void *pool, void *memory);
-extern TAG_MEMORY_FILE *load_tag_memory_file(void *pool, const char *filename, int file_type, char **application_enums,
-	int number_of_application_enums);
-extern void close_tag_memory_file(void *pool, TAG_MEMORY_FILE *file_ptr);
 
 void destroy_tyre_database_element(void *tyre_data_ptr);
 DATABASE_TYRE *get_database_tyre_data(char *name);
@@ -72,7 +68,6 @@ void initialise_tyre_database(void)
 	TAG_MEMORY_FILE *file_ptr;
 	DATABASE_TYRE *current_tyre;
 	int index;
-	LINKED_LIST_ELEMENT *new_element;
 	char inherit_name[DATABASE_NAME_LENGTH];
 
 	new_tyre_database = create_linked_list("Tyre Database", sizeof(DATABASE_TYRE), destroy_tyre_database_element,
@@ -88,6 +83,8 @@ void initialise_tyre_database(void)
 			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
+				LINKED_LIST_ELEMENT *new_element;
+
 				case FILE_TAG_TYPE:
 					new_element = create_linked_list_element(new_tyre_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_tyre_database, NULL);

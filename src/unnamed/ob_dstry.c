@@ -2,19 +2,14 @@
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
 #include <entity.h>
-
-extern int get_game_memory_pool(int pool);
-extern void safe_free(int pool, void *ptr);
-extern void func_4ee100(ENTITY *en, int n);
-extern void func_4edf10(ENTITY *en, int n);
-extern void func_4ee610(ENTITY *en);
+#include <safemem.h>
+#include <gamepool.h>
 
 // FUNCTION: 0x4d99c0
 void destroy_obstacle_entity_fn(ENTITY *en)
 {
-	void *data;
+	void *data = en->data;
 
-	data = en->data;
 	func_4ee100(en, 0xc);
 	func_4edf10(en, 0x10);
 	func_4edf10(en, 0xc);

@@ -2,9 +2,7 @@
 
 #include <stdio.h>
 #include <stdarg.h>
-
-extern void reset_log_file(char *filename);
-extern void log_printf(char *filename, const char *format, ...);
+#include <debug.h>
 
 char problem_log_buffer[1024];
 

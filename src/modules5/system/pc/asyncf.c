@@ -4,9 +4,12 @@
    a few functions of ours. On the PC the "asynchronous" load is a plain read once the file reaches the queue head. */
 
 #include <string.h>
-#include "../memalloc.h"
+#include <memalloc.h>
 #include "../mfile.h"
 #include <debug.h>
+#include <safemem.h>
+#include <safestr.h>
+#include <files.h>
 
 #define MAX_ASYNCHRONOUS_FILES 32
 #define ASYNCHRONOUS_FILE_DELAY 0
@@ -27,12 +30,6 @@ typedef struct ASYNC_FILE
 	struct ASYNC_FILE *pred;
 } async_file;
 
-extern void safe_strcpy(char *dst, int size, const char *src);
-extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int alignment);
-extern int file_size(const char *filename);
-extern void *safe_fopen(const char *filename, const char *mode);
-extern int safe_fread(void *data, int element_size, int number_of_elements, void *fp);
-extern int safe_fclose(void *fp);
 extern int safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int compressed, int alignment);
 extern int get_movie_streaming_in_progress(void);
 extern void initialise_asynchronous_file_updates(void);
@@ -67,11 +64,10 @@ void set_asynchronous_file_mode(int mode)
 // FUNCTION: 0x408960
 async_file *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, int memory_file, void *location)
 {
-	int file_index;
+	int file_index = -1;
 	int count;
 	async_file *file;
 
-	file_index = -1;
 	for (count = 0; count < MAX_ASYNCHRONOUS_FILES; count++)
 	{
 		if (queued_files_array[count].in_use && !queued_files_array[count].cancelled &&
@@ -182,9 +178,6 @@ void cancel_asynchronous_file_load(void *void_file)
 // FUNCTION: 0x408bd0
 void update_asynchronous_file_system(int allow_new_file_load)
 {
-	int size;
-	void *fp;
-
 	if (queued_files_head)
 	{
 		async_file *file = queued_files_head;
@@ -203,8 +196,9 @@ void update_asynchronous_file_system(int allow_new_file_load)
 							safe_mopen_function(file->pool, file->filename, &file->mfile, 0, 0);
 						else
 						{
-							size = file_size(file->filename);
-							fp = safe_fopen(file->filename, "rb");
+							int size = file_size(file->filename);
+							void *fp = safe_fopen(file->filename, "rb");
+
 							if (!file->data)
 								file->data = safe_malloc_aligned_memory(file->pool, size, 0);
 							safe_fread(file->data, 1, size, fp);
