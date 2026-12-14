@@ -213,8 +213,10 @@ STDCALL = re.compile(r'_(\w+)@\d+')
 IMPORTS = {int(r['address'], 16): r['name'] for r in csv.DictReader(open(ROOT / 'docs' / 'imports.csv'))}
 
 
-def check_relocs(src, code, relocs, publics, first, img, base, syms):
-    """Verify every relocation; returns {offset: message} for the ones that point somewhere else than the original's."""
+def check_relocs(src, code, relocs, publics, first, img, base, syms, trusted=lambda off: True):
+    """Verify every relocation; returns {offset: message} for the ones that point somewhere else than the original's.
+    A relocation outside a byte-identical function (`trusted`) only checks names already known: misplaced code would
+    otherwise teach wrong addresses to every later file."""
     rel = str(src.relative_to(ROOT))
     seg_base = {'_TEXT': first}
     errors = {}
@@ -253,6 +255,9 @@ def check_relocs(src, code, relocs, publics, first, img, base, syms):
             if IMPORTS.get(implied) != api.group(1):
                 errors[off] = (f'{name} is a call to {api.group(1)}, but the original calls '
                                f'{IMPORTS.get(implied, "something that is not an import thunk")} (0x{implied:x})')
+            continue
+        if name not in syms.addr and not trusted(off):
+            errors[off] = f'{name} not checked: this function\'s bytes differ'
             continue
         e = syms.claim(name, implied, rel, 'code' if name.endswith('_') else 'data')
         if e:
@@ -353,7 +358,15 @@ def main():
         code, relocs, publics = parse_obj(compile_c(src))
         fix = {o + k for o, size, *_ in relocs for k in range(size)}
         segments = parse_obj.segments
-        reloc_errors = check_relocs(src, code, relocs, publics, addrs[0], img, base, syms)
+        spans = []  # functions whose bytes (relocations aside) equal the original's: their relocations can teach names
+        for a in addrs:
+            if a in by_addr:
+                size, off = int(by_addr[a]['size']), a - addrs[0]
+                orig, mine = img[a - base:a - base + size], code[off:off + size]
+                if len(mine) == size and all(off + k in fix or mine[k] == orig[k] for k in range(size)):
+                    spans.append((off, off + size))
+        reloc_errors = check_relocs(src, code, relocs, publics, addrs[0], img, base, syms,
+                                    lambda o: any(s <= o < e for s, e in spans))
         data_errors = check_data(segments, check_relocs.seg_base, img, base, len(img), publics, init_end)
         for a in addrs:
             row = by_addr.get(a)
