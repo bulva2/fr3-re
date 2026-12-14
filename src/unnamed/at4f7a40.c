@@ -1,7 +1,5 @@
 /* Original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern int func_42ac80(void);
 extern int data_5925e8;
 extern int data_5925ec;

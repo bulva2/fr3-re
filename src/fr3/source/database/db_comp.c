@@ -105,7 +105,7 @@ void initialise_competition_database(void)
 				get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 				current_competition->track_laps[number_of_tracks] = get_next_file_int(file_ptr);
 				get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-				current_competition->track_game_types[number_of_tracks] = get_next_file_enum(file_ptr, game_type_names, 12);
+				current_competition->track_game_types[number_of_tracks] = get_next_file_enum(file_ptr, game_type_names, NUMBER_OF_GAME_TYPES);
 				number_of_tracks++;
 				current_competition->number_of_tracks = number_of_tracks;
 				break;

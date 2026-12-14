@@ -18,14 +18,11 @@ typedef WCHAR *BSTR;
 #define E_OUTOFMEMORY ((HRESULT)0x8007000EL)
 #define SUCCEEDED(hr) ((HRESULT)(hr) >= 0)
 #define FAILED(hr) ((HRESULT)(hr) < 0)
-#define MAX_PATH 260
 #define CP_ACP 0
 #define CLSCTX_INPROC_SERVER 1
 #define VT_BSTR 8
 #define VT_UI4 19
 #define DXDIAG_DX9_SDK_VERSION 111
-#define HIWORD(l) ((WORD)(((DWORD)(l) >> 16) & 0xFFFF))
-#define MAKELONG(a, b) ((LONG)(((WORD)(a)) | ((DWORD)((WORD)(b))) << 16))
 
 typedef struct
 {

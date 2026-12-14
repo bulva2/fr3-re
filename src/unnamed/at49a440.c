@@ -1,8 +1,7 @@
 /* Original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
+#include <string.h>
 
-extern void *memset(void *s, int c, unsigned n);
 extern void func_49c720(int a, int b);
 extern int data_591764[];
 void func_49a4a0(int *p);

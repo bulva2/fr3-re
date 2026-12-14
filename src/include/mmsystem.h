@@ -36,7 +36,7 @@ typedef DWORD MCIERROR;
 #define MCI_MAKE_TMSF(t, m, s, f) ((DWORD)(((BYTE)(t) | ((WORD)(m) << 8)) | (((DWORD)(BYTE)(s) | ((WORD)(f) << 8)) << 16)))
 typedef struct { DWORD dwCallback; } MCI_GENERIC_PARMS;
 typedef struct { DWORD dwCallback; MCIDEVICEID wDeviceID; LPCSTR lpstrDeviceType; LPCSTR lpstrElementName;
-                 LPCSTR lpstrAlias; } MCI_OPEN_PARMSA;
+	LPCSTR lpstrAlias; } MCI_OPEN_PARMSA;
 typedef struct { DWORD dwCallback; DWORD dwFrom; DWORD dwTo; } MCI_PLAY_PARMS;
 typedef struct { DWORD dwCallback; DWORD dwTimeFormat; DWORD dwAudio; } MCI_SET_PARMS;
 typedef struct { DWORD dwCallback; DWORD dwReturn; DWORD dwItem; DWORD dwTrack; } MCI_STATUS_PARMS;

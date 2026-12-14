@@ -1,8 +1,5 @@
 /* Original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
-extern int data_58f684;
 extern int data_58f688;
 extern void add_shutdown_function(void (*fn)(void));
 extern void func_40f510(void);

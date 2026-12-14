@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 #include <windows.h>
+#include <debug.h>
 
 typedef struct
 {
@@ -19,9 +20,6 @@ typedef struct
 	WORD wMilliseconds;
 } SYSTEMTIME;
 
-#define OPEN_EXISTING 3
-#define FILE_ATTRIBUTE_NORMAL 0x00000080
-
 HANDLE WINAPI CreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, void *lpSecurityAttributes,
 	DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile);
 BOOL WINAPI GetFileTime(HANDLE hFile, FILETIME *lpCreationTime, FILETIME *lpLastAccessTime, FILETIME *lpLastWriteTime);
@@ -29,8 +27,6 @@ BOOL WINAPI CloseHandle(HANDLE hObject);
 BOOL WINAPI FileTimeToLocalFileTime(const FILETIME *lpFileTime, FILETIME *lpLocalFileTime);
 BOOL WINAPI FileTimeToSystemTime(const FILETIME *lpFileTime, SYSTEMTIME *lpSystemTime);
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 extern int safe_sprintf(char *dst, int size, const char *fmt, ...);
 extern int file_exists(const char *filename);
 extern int file_size(const char *filename);
@@ -109,7 +105,7 @@ int memory_card_calculate_blocks_required(int number_of_files, int *file_size_ar
 	int total_size;
 
 	total_size = 0;
-	if (number_of_files > 0)
+	if (number_of_files > 0) /* this guard and the size temporary are both needed for the original code */
 	{
 		for (loop = 0; loop < number_of_files; loop++)
 		{

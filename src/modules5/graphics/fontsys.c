@@ -7,6 +7,7 @@
 #include <wchar.h>
 #include "../system/memalloc.h"
 #include "../system/pc/safemem.h"
+#include <debug.h>
 
 typedef wchar_t wchar;
 
@@ -65,8 +66,6 @@ typedef struct
 	KERNING_PAIR *kerning_pairs;
 } font_type;
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 extern int get_screen_width(int screen);
 extern int get_screen_height(int screen);
 extern int main_screen;
@@ -252,39 +251,40 @@ int get_kerning_offset(wchar *ptr)
 float draw_word_wrapped_text(wchar *string, float x1, float y1, float x2, float y2, int render_mode, int centre)
 {
 	static wchar sub_string[1024];
-	wchar *next_string;
 	int line_count;
+	int ok;
+	wchar *next_string;
 	float x;
 	float y;
 	float length;
 	float height;
+	float centre_x;
 
 	if (wcslen(string))
 	{
+		ok = get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string);
 		line_count = 0;
-		if (get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string))
+		while (ok)
 		{
-			do
-				line_count++;
-			while (get_text_width_limited_sub_string(sub_string, next_string, x2 - x1, &next_string));
+			line_count++;
+			ok = get_text_width_limited_sub_string(sub_string, next_string, x2 - x1, &next_string);
 		}
 		if (line_count)
 		{
 			height = get_font_height();
 			y = y1;
-			if (get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string))
+			ok = get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string);
+			while (ok)
 			{
-				do
-				{
-					x = x1 + (x2 - x1) * 0.5f;
-					length = get_font_string_length(sub_string);
-					if (centre)
-						x -= length * 0.5f;
-					else
-						x = x1;
-					draw_text_function(sub_string, x, y, render_mode, 0, 0, 0, 0, 0, 0, 0, 0);
-					y += height;
-				} while (get_text_width_limited_sub_string(sub_string, next_string, x2 - x1, &next_string));
+				centre_x = x1 + (x2 - x1) * 0.5f;
+				length = get_font_string_length(sub_string);
+				if (centre)
+					x = centre_x - length * 0.5f;
+				else
+					x = x1;
+				draw_text_function(sub_string, x, y, render_mode, 0, 0, 0, 0, 0, 0, 0, 0);
+				y += height;
+				ok = get_text_width_limited_sub_string(sub_string, next_string, x2 - x1, &next_string);
 			}
 			return y;
 		}
@@ -296,10 +296,11 @@ float draw_word_wrapped_text(wchar *string, float x1, float y1, float x2, float 
 int get_text_width_limited_sub_string(wchar *sub_string, wchar *string, float max_width, wchar **next_ptr)
 {
 	int valid_count;
+	float width;
 
 	if (!string || !*string)
 		return 0;
-	get_font_sub_string_from_max_width(string, max_width, next_ptr, &valid_count);
+	width = get_font_sub_string_from_max_width(string, max_width, next_ptr, &valid_count);
 	if (valid_count > 0)
 		wcsncpy(sub_string, string, valid_count);
 	sub_string[valid_count] = 0;
@@ -314,17 +315,18 @@ int get_text_tab_limited_sub_string(wchar *sub_string, wchar *string, wchar **ne
 
 	if (!string || !*string)
 		return 0;
-	*next_ptr = 0;
 	s = string;
 	d = sub_string;
+	*next_ptr = 0;
 	while (*s != '\t')
 	{
 		if (!*s)
-			return 1;
+			goto done;
 		*d++ = *s++;
 	}
 	*next_ptr = s + 1;
 	*d = 0;
+done:
 	return 1;
 }
 
@@ -336,49 +338,48 @@ float get_font_sub_string_from_max_width(wchar *string, float max_width, wchar *
 	font_character *character;
 	int count;
 
+	if (!string)
+		return 0;
+	*next_string = string;
 	length = 0;
-	if (string)
+	count = 0;
+	current_char = string;
+	*valid_count = 0;
+	while (*current_char)
 	{
-		*next_string = string;
-		length = 0;
-		count = 0;
-		*valid_count = 0;
-		current_char = string;
-		while (*current_char)
+		if (*current_char == '\t' || *current_char == '\n' || *current_char == '|')
 		{
-			if (*current_char == '\t' || *current_char == '\n' || *current_char == '|')
-			{
-				current_char++;
-				*next_string = current_char;
-				*valid_count = count;
-				return length;
-			}
-			if (*current_char == ' ')
-			{
-				*next_string = current_char + 1;
-				*valid_count = count;
-			}
-			character = get_font_character(*current_char);
-			if (!character || !character->valid)
-			{
-				current_char++;
-				*next_string = current_char;
-				*valid_count = count;
-				break;
-			}
-			length += scale_x_to_screen(character->abcA + character->abcB + character->abcC +
-				get_kerning_offset(current_char));
-			count++;
-			if (length > max_width && string != *next_string)
-				return length;
 			current_char++;
+			*next_string = current_char;
+			*valid_count = count;
+			return length;
 		}
-		*next_string = 0;
-		*valid_count = count;
+		if (*current_char == ' ')
+		{
+			*next_string = current_char + 1;
+			*valid_count = count;
+			character = get_font_character(*current_char);
+		}
+		else
+			character = get_font_character(*current_char);
+		if (!character || !character->valid)
+		{
+			current_char++;
+			*next_string = current_char;
+			*valid_count = count;
+			break;
+		}
+		length += scale_x_to_screen(character->abcA + character->abcB + character->abcC +
+			get_kerning_offset(current_char));
+		count++;
+		if (length > max_width && string != *next_string)
+			return length;
+		current_char++;
 	}
+	*next_string = 0;
+	*valid_count = count;
 	return length;
 }
-
 // FUNCTION: 0x40e470
 float get_font_string_length(wchar *string)
 {
@@ -388,33 +389,33 @@ float get_font_string_length(wchar *string)
 	int last_valid;
 	font_character *character;
 
+	if (!string)
+		return 0;
 	length = 0;
-	if (string)
+	last_valid = -1;
+	index = 0;
+	current_char = string[0];
+	while (current_char)
 	{
-		last_valid = -1;
-		index = 0;
-		current_char = string[0];
-		length = 0;
-		while (current_char && current_char != '\n' && current_char != '\t')
+		if (current_char == '\n' || current_char == '\t')
+			break;
+		character = get_font_character(current_char);
+		if (character)
 		{
-			character = get_font_character(current_char);
-			if (character)
-			{
-				if (!character->valid)
-					break;
-				length += scale_x_to_screen(character->abcA + character->abcB + character->abcC +
-					get_kerning_offset(&current_char));
-				last_valid = index;
-			}
-			index++;
-			current_char = string[index];
+			if (!character->valid)
+				break;
+			last_valid = index;
+			length += scale_x_to_screen(character->abcA + character->abcB + character->abcC +
+				get_kerning_offset(&current_char));
 		}
-		if (last_valid != -1)
-		{
-			current_char = string[last_valid];
-			character = get_font_character(current_char);
-			length += scale_x_to_screen((float)character->width - character->abcB);
-		}
+		index++;
+		current_char = string[index];
+	}
+	if (last_valid != -1)
+	{
+		current_char = string[last_valid];
+		character = get_font_character(current_char);
+		length += scale_x_to_screen((float)character->width - character->abcB);
 	}
 	return length;
 }

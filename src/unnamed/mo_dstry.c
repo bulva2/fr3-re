@@ -1,21 +1,12 @@
 /* mounting entity destruction (mo_dstry.c in FR2's layout; our file name).  */
 
-#define NULL ((void *)0)
+#include <entity.h>
 
-typedef struct { int type; void *data; } ENTITY;
-#define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
 extern int get_game_memory_pool(int pool);
-extern void *safe_malloc_aligned_memory(int pool, int size, int align);
 extern void safe_free(int pool, void *ptr);
-extern void *memset(void *s, int c, unsigned n);
-extern void func_4ee100(ENTITY *en, int n);
 extern void func_4edf10(ENTITY *en, int n);
 extern void func_4ee610(ENTITY *en);
 extern void func_4ed9e0(ENTITY *en);
-extern void func_4ed9f0(ENTITY *en, int n);
-extern void (*destroy_table_8db9c0[])(ENTITY *en);
-extern void (*destroy_entity_family_functions[])(ENTITY *en);
-extern void (*destroy_table_8dba58[])(ENTITY *en);
 extern void func_4d6850(ENTITY *en);
 
 // FUNCTION: 0x4d6390
@@ -46,7 +37,7 @@ void kill_mounting_entity_fn(ENTITY *en)
 // FUNCTION: 0x4d6400
 void overload_mounting_destroy_functions(void)
 {
-	destroy_table_8db9c0[9] = destroy_mounting_entity_fn;
-	destroy_entity_family_functions[9] = destroy_mounting_entity_family_fn;
-	destroy_table_8dba58[9] = kill_mounting_entity_fn;
+	destroy_table_8db9c0[ENTITY_TYPE_MOUNTING] = destroy_mounting_entity_fn;
+	destroy_entity_family_functions[ENTITY_TYPE_MOUNTING] = destroy_mounting_entity_family_fn;
+	destroy_table_8dba58[ENTITY_TYPE_MOUNTING] = kill_mounting_entity_fn;
 }

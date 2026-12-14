@@ -195,7 +195,7 @@ int r;
         LEAVE
       }
       s->sub.left = (uInt)b & 0xffff;
-      b = 0; k = 0;                      /* dump bits */
+      b = 0; k = 0;                      /* dump bits (Razorworks: two statements; zlib: b = k = 0) */
       Tracev((stderr, "inflate:       stored length %u\n", s->sub.left));
       s->mode = s->sub.left ? STORED : (s->last ? DRY : TYPE);
       break;

@@ -3,48 +3,15 @@
    (create_linked_list's fifth parameter) and a few functions whose names are ours (marked). */
 
 #include <string.h>
+#include <linklist.h>
+#include <debug.h>
 
 typedef int MEMORY_POOL;
-
-typedef struct LINKED_LIST_STRUCT LINKED_LIST;
-
-typedef struct LINKED_LIST_ELEMENT_STRUCT
-{
-	char in_use;
-	int element_id;
-	LINKED_LIST *linked_list;
-	struct LINKED_LIST_ELEMENT_STRUCT *prev;
-	struct LINKED_LIST_ELEMENT_STRUCT *next;
-	int pad[3];
-} LINKED_LIST_ELEMENT;
-
-typedef void (*ELEMENT_DESTROY_FUNCTION)(void *data);
-
-struct LINKED_LIST_STRUCT
-{
-	int element_size;
-	int number_of_elements;
-	int number_of_premalloced_elements;
-	char *premalloced_elements;
-	LINKED_LIST_ELEMENT *first_element;
-	ELEMENT_DESTROY_FUNCTION element_destroy_function;
-	char allowed_to_edit;
-	char allowed_to_traverse;
-	LINKED_LIST *prev;
-	LINKED_LIST *next;
-};
 
 extern MEMORY_POOL create_memory_pool(const char *name);
 extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
 extern void safe_free(MEMORY_POOL pool, void *ptr);
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
-
-void destroy_linked_list(LINKED_LIST *linked_list);
-void destroy_linked_list_element(LINKED_LIST_ELEMENT *list_element);
-void remove_linked_list_element_from_linked_list(LINKED_LIST_ELEMENT *list_element);
-void set_linked_list_allowed_to_edit_flag(LINKED_LIST *linked_list, int flag);
 
 static LINKED_LIST *system_linked_lists = NULL;
 static int allowed_to_traverse_linked_lists_flag = 1;

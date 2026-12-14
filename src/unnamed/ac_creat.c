@@ -1,17 +1,13 @@
 /* Entity system, ac_creat.c (our name, after FR2's file layout). Names from FR2's pattern; type 11 is FR3-only (unknown).
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
-#define NULL ((void *)0)
+#include <string.h>
+#include <entity.h>
 
-typedef struct { int type; void *data; } ENTITY;
-#define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
 extern int get_game_memory_pool(int pool);
 extern void *safe_malloc_aligned_memory(int pool, int size, int align);
-extern void safe_free(int pool, void *ptr);
-extern void *memset(void *s, int c, unsigned n);
 extern ENTITY *func_4ee5d0(int type);
 extern void initialise_action_entity(ENTITY *en);
-extern ENTITY *(*data_8db8d8)(int type, void *data);
 
 // FUNCTION: 0x4ed150
 ENTITY *create_action_entity_fn(int type, void *data)
@@ -32,5 +28,5 @@ ENTITY *create_action_entity_fn(int type, void *data)
 // FUNCTION: 0x4ed1a0
 void overload_action_create_functions(void)
 {
-	data_8db8d8 = create_action_entity_fn;
+	create_table_8db8d0[ENTITY_TYPE_ACTION] = create_action_entity_fn;
 }

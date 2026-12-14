@@ -12,6 +12,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - Sources in `src/` must have **CRLF** line endings (`.gitattributes` enforces it; `match.py` refuses LF).
   Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked into the code.
 - Don't edit `src/` with Git Bash `sed -i`: it silently turns CRLF into LF. Use Python (bytes) or the Edit tool.
+- Style (zlib excepted, it stays stock): tabs, braces on their own lines, `case` labels one level inside the
+  `switch` braces, no braces around a single statement, continuation lines one tab deeper than the statement.
 - Per-file flags: a `// FLAGS: ...` line in a source file replaces the default flags (everything between `-zq` and
   `-i=`). Use it only with evidence. No file needs one at the moment.
 - Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`.
@@ -115,7 +117,8 @@ Worked:
   matched where `return pools[numPools++].handle;` didn't. Try both directions.
 - **Statement placement around calls decides spills.** `size = *src; dst = SafeAlloc(...); src++; srcSize -= 4;`
   matched; `*src++` before the call, or the adjustments elsewhere, spilled a different value.
-- **Razorworks edited zlib 1.1.3.** Start from the stock source in `3rdparty/zlib-1.1.3`, but expect changes:
+- **Razorworks edited zlib 1.1.3.** Start from the stock source (`zlib-1.1.3.tar.gz` from zlib.net/fossils), but
+  expect changes (each one in src/zlib carries a `Razorworks:`/`zlib:` comment; keep it that way):
   `adler32` has `if (len < NMAX) k = len; else k = NMAX;` instead of the `?:` (the ternary spills through the
   stack), the stream struct is reordered, and allocation goes through the engine. zlib uses the default flags.
 - zlib map: objects 7-18 are adler32, compress (only compress2), crc32, uncompr, deflate, trees, zutil, inflate,
@@ -201,7 +204,8 @@ Worked:
   different order; `if (bad) goto fallback; ...; } else { fallback: ... }` gave the original's order where
   `{ ...; goto done; } fallback; done:` didn't. Check the `data:` line after a function's bytes match.
 - `a -= b; return a;` matched where `return a - b;` reordered the FPU stack (double locals in FPU registers).
-- A 64-bit store split as `x.LowPart = ...; <float statement>; x.HighPart = ...;` reproduced interleaved stores.
+- A 64-bit copy interleaved with float code: `ms *= 1000.0; prev.QuadPart = count.QuadPart;` (the copy written after
+  the float statement) matched; so did an uglier split `prev.u.LowPart = ...; ms *= 1000.0; prev.u.HighPart = ...;`.
 - **Win32 structs are 4-packed** (SDK `pshpack4.h`): a struct holding a `LARGE_INTEGER` needs `#pragma pack(4)`
   or its `__int64` member moves to +8 and the size changes (BSS size class too).
 
@@ -233,7 +237,10 @@ Worked:
   DIRECTOR 5, DRIVER 6, GAMEPLAY 7, GHOST 8, MOUNTING 9, OBSTACLE 10, ? 11, SESSION 12, SOUND_EFFECT 13, TEAM 14,
   TIMER 15, TRACK 16, UPDATE 17, WORLD 18 (from the per-type function tables at 0x8db8d0 create, 0x8db9c0/0x8dba0c/
   0x8dba58 destroy). `match.py` keys symbols by name across files, so FR2's per-file `static create_entity_fn` must
-  get unique names (`create_world_entity_fn`).
+  get unique names (`create_world_entity_fn`). `src/include/entity.h` has the enum, `ENTITY` and the tables: write
+  `destroy_table_8db9c0[ENTITY_TYPE_ACTION] = ...`, not a scalar per entry. One function stored into three table
+  entries comes out first-written-last, but scalar stand-ins (`data_8db9c8`) came out in source order: converting
+  them meant reordering the stores (ac_dstry.c).
 
 - **Oversized functions.csv entries merge objects.** An entry whose size runs over zero padding makes
   filemap_ranges.py join two objects (object 456 showed 2/9). Dec 2026 check: no entry spans zero padding any more.
@@ -270,12 +277,30 @@ Worked:
 - **Locals that aren't address-taken can be written anywhere** (db_comp.c reset its counters after a call in the
   source, the compiler moved the stores before it). Include such statements in store-order permutations.
 
+- **A float function's NULL early-out is `if (!p) return 0;`** when the NULL path jumps straight into the return
+  conversion (`mov [tmp],eax; fld [tmp]`) with EAX known to be 0; `length = 0; if (p) {...} return length;` stores
+  the 0 before the test instead (fontsys.c, twice).
+- **A hoisted loop invariant in the wrong slot:** write it as a named local inside the loop (`centre_x = x1 +
+  (x2 - x1) * 0.5f;`); the compiler's own hoisted temp is created at another point and lands elsewhere.
+- A float call result stored to a slot nothing reads (`fstp [ebp-x]`, not `fstp st(0)`) is an assignment to an
+  unused local.
+- `ok = f(); n = 0; while (ok) { n++; ok = f(); }` and `if (f()) do n++; while (f());` place CSE copies of a
+  repeated argument differently (the first keeps the copy on both paths, so a later `f(..., x2 - x1, ...)` reuses it).
+- When our function's length differs, byte scores are noise: `trysrc.py` also prints differing instructions
+  (difflib over the instruction lists, our extent from the object's symbols). Rank variants by that.
+
+- **Prefer real headers to hand-written prototypes.** `<string.h>` doesn't inline `memset` (only `memcpy`), `<math.h>`
+  gives the intrinsic `sin`/`cos`, `<debug.h>` has the error functions, `zlib.h`/`mfile.h`/`entity.h` the shared types.
+  Macros take no symbol handles, so Win32 constants belong in `windows.h`; declarations (typedefs, prototypes,
+  externs) are what can move BSS.
+- Unknown names follow one pattern: `func_<address>` for functions, `data_<address>` for data, `x_table_<address>`
+  for per-type tables.
 - **An empty case shapes the switch's compare tree.** db_track.c's surface reader compared `-13` first (unsigned)
   and looped back on it: an extra `case FILE_TAG_START: break;` reproduced it, with no other code change.
 - **Where a NULL init is written moves registers for the whole function** (db_track.c `current_track = NULL;` before
   the file load swapped ECX/EDI back everywhere). Sweep its position before declaration orders.
-- After adding source files, run `python tools/filemap_ranges.py`: it fills file-map.md's Source column (the
-  pre-commit progress run only updates the counts).
+- After adding source files, the pre-commit progress run fills file-map.md's Source column from the `// FUNCTION:`
+  markers (`python tools/progress.py` by hand; `tools/filemap_ranges.py` does it too).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

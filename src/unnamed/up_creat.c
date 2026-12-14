@@ -1,20 +1,15 @@
 /* update entity creation. */
 
-#define NULL ((void *)0)
-
-typedef struct { int type; void *data; } ENTITY;
+#include <string.h>
+#include <entity.h>
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
 extern int get_game_memory_pool(int pool);
 extern void *safe_malloc_aligned_memory(int pool, int size, int align);
-extern void safe_free(int pool, void *ptr);
-extern void *memset(void *s, int c, unsigned n);
 extern ENTITY *func_4ee5d0(int type);
 extern void func_4ed5d0(ENTITY *en, void *data);
-extern ENTITY *create_entity(int type, ...);
 extern void func_4d2180(int i, ENTITY *en);
 extern int data_592174;
 extern void initialise_update_entity(ENTITY *en);
-extern ENTITY *(*create_table_8db8d0[])(int type, void *data);
 
 // FUNCTION: 0x4d1d30
 void func_4d1d30(void)
@@ -24,7 +19,7 @@ void func_4d1d30(void)
 	func_4d2180(0, NULL);
 	for (i = 1; i < 14; i++)
 	{
-		ENTITY *en = create_entity(0x11, 2);
+		ENTITY *en = create_entity(ENTITY_TYPE_UPDATE, 2);
 		FIELD(en->data, 0x14, int) = i;
 		func_4d2180(i, en);
 	}
@@ -51,5 +46,5 @@ ENTITY *create_update_entity_fn(int type, void *data)
 // FUNCTION: 0x4d1dd0
 void overload_update_create_functions(void)
 {
-	create_table_8db8d0[17] = create_update_entity_fn;
+	create_table_8db8d0[ENTITY_TYPE_UPDATE] = create_update_entity_fn;
 }

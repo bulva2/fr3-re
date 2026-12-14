@@ -71,21 +71,21 @@ void dump_heap_to_log(void)
 		}
 		switch (heap_status)
 		{
-		case _HEAPEND:
-			fprintf(fp, "OK - end of heap\n");
-			break;
-		case _HEAPEMPTY:
-			fprintf(fp, "OK - heap is empty\n");
-			break;
-		case _HEAPBADBEGIN:
-			fprintf(fp, "ERROR - heap is damaged\n");
-			break;
-		case _HEAPBADPTR:
-			fprintf(fp, "ERROR - bad pointer to heap\n");
-			break;
-		case _HEAPBADNODE:
-			fprintf(fp, "ERROR - bad node in heap\n");
-			break;
+			case _HEAPEND:
+				fprintf(fp, "OK - end of heap\n");
+				break;
+			case _HEAPEMPTY:
+				fprintf(fp, "OK - heap is empty\n");
+				break;
+			case _HEAPBADBEGIN:
+				fprintf(fp, "ERROR - heap is damaged\n");
+				break;
+			case _HEAPBADPTR:
+				fprintf(fp, "ERROR - bad pointer to heap\n");
+				break;
+			case _HEAPBADNODE:
+				fprintf(fp, "ERROR - bad node in heap\n");
+				break;
 		}
 		fprintf(fp, "Total memory_allocated = %d", total);
 		fclose(fp);

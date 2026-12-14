@@ -1099,6 +1099,7 @@ local void compress_block(s, ltree, dtree)
         dist = s->d_buf[lx];
         lc = s->l_buf[lx++];
         if (dist == 0) {
+            /* zlib: send_code(s, lc, ltree); this spelling is 1258 bytes closer to FR3 */
             { ct_data *t = &ltree[lc]; send_bits(s, t->Code, t->Len); }
             Tracecv(isgraph(lc), (stderr," '%c' ", lc));
         } else {

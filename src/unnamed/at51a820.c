@@ -1,7 +1,5 @@
 /* Original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 typedef struct { unsigned char b, g, r, a; } COLOUR;
 extern float data_594b50;
 extern int data_594b54, data_594b58, data_594b5c, data_594b60;

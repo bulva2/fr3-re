@@ -1,8 +1,6 @@
 /* Entity system start-up and shut-down, en_main.c (our names; FR3-only file name unknown).
    Each one ends in the matching en_msgs.c function (FR2 names). */
 
-#define NULL ((void *)0)
-
 extern void func_4ee550(void);
 extern void func_4ee420(void);
 extern void initialise_entity_functions(void);

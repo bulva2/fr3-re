@@ -1,12 +1,10 @@
 /* Object 505: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
+#include <stdio.h>
 #include <stdarg.h>
 
 extern void reset_log_file(char *filename);
 extern void log_printf(char *filename, const char *format, ...);
-extern int vsprintf(char *buf, const char *fmt, va_list args);
 
 char problem_log_buffer[1024];
 

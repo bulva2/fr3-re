@@ -2,13 +2,14 @@
 #ifndef MEMALLOC_H
 #define MEMALLOC_H
 
-typedef struct {
-    unsigned int magic : 4;
-    unsigned int index : 12;
-    unsigned int child : 1;
-    unsigned int hasChildren : 1;
-    unsigned int parent : 12;
-    unsigned int tag : 2;
+typedef struct
+{
+	unsigned int magic : 4;
+	unsigned int index : 12;
+	unsigned int child : 1;
+	unsigned int has_children : 1;
+	unsigned int parent : 12;
+	unsigned int tag : 2;
 } MEMORY_POOL;
 
 /* The value a pool handle has before its pool is created. */

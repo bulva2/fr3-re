@@ -215,7 +215,7 @@ uIntf *v;               /* working area: values in order of bit length */
 
         /* compute minimum size table less than or equal to l bits */
         z = g - w;
-        z = (int)z > l ? l : z;        /* table size upper limit */
+        z = (int)z > l ? l : z;        /* table size upper limit (FR3 compares signed; zlib: z > (uInt)l) */
         if ((f = 1 << (j = k - w)) > a + 1)     /* try a k-w bit table */
         {                       /* too few codes for k-w bit table */
           f -= a + 1;           /* deduct codes from patterns left */

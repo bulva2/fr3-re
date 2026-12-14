@@ -36,29 +36,35 @@ typedef LRESULT (CALLBACK *WNDPROC)(HWND, UINT, WPARAM, LPARAM);
 typedef DWORD (WINAPI *LPTHREAD_START_ROUTINE)(LPVOID);
 
 #define LOWORD(l) ((WORD)(l))
+#define HIWORD(l) ((WORD)(((DWORD)(l) >> 16) & 0xFFFF))
+#define MAKELONG(a, b) ((LONG)(((WORD)(a)) | ((DWORD)((WORD)(b))) << 16))
 #define MAKEINTRESOURCE(i) ((LPSTR)((DWORD)((WORD)(i))))
 
 typedef struct { LONG left, top, right, bottom; } RECT;
 typedef struct { LONG x, y; } POINT;
 typedef struct { HWND hwnd; UINT message; WPARAM wParam; LPARAM lParam; DWORD time; POINT pt; } MSG;
-typedef struct {
-    UINT style; WNDPROC lpfnWndProc; int cbClsExtra; int cbWndExtra; HINSTANCE hInstance; HICON hIcon;
-    HCURSOR hCursor; HBRUSH hbrBackground; LPCSTR lpszMenuName; LPCSTR lpszClassName;
+typedef struct
+{
+	UINT style; WNDPROC lpfnWndProc; int cbClsExtra; int cbWndExtra; HINSTANCE hInstance; HICON hIcon;
+	HCURSOR hCursor; HBRUSH hbrBackground; LPCSTR lpszMenuName; LPCSTR lpszClassName;
 } WNDCLASSA;
 typedef struct { HDC hdc; BOOL fErase; RECT rcPaint; BOOL fRestore; BOOL fIncUpdate; BYTE rgbReserved[32]; } PAINTSTRUCT;
 
 #define EXCEPTION_MAXIMUM_PARAMETERS 15
-typedef struct _EXCEPTION_RECORD {
-    DWORD ExceptionCode; DWORD ExceptionFlags; struct _EXCEPTION_RECORD *ExceptionRecord; void *ExceptionAddress;
-    DWORD NumberParameters; DWORD ExceptionInformation[EXCEPTION_MAXIMUM_PARAMETERS];
+typedef struct _EXCEPTION_RECORD
+{
+	DWORD ExceptionCode; DWORD ExceptionFlags; struct _EXCEPTION_RECORD *ExceptionRecord; void *ExceptionAddress;
+	DWORD NumberParameters; DWORD ExceptionInformation[EXCEPTION_MAXIMUM_PARAMETERS];
 } EXCEPTION_RECORD;
-typedef struct {
-    DWORD ControlWord; DWORD StatusWord; DWORD TagWord; DWORD ErrorOffset; DWORD ErrorSelector; DWORD DataOffset;
-    DWORD DataSelector; BYTE RegisterArea[80]; DWORD Cr0NpxState;
+typedef struct
+{
+	DWORD ControlWord; DWORD StatusWord; DWORD TagWord; DWORD ErrorOffset; DWORD ErrorSelector; DWORD DataOffset;
+	DWORD DataSelector; BYTE RegisterArea[80]; DWORD Cr0NpxState;
 } FLOATING_SAVE_AREA;
-typedef struct {
-    DWORD ContextFlags; DWORD Dr0, Dr1, Dr2, Dr3, Dr6, Dr7; FLOATING_SAVE_AREA FloatSave;
-    DWORD SegGs, SegFs, SegEs, SegDs; DWORD Edi, Esi, Ebx, Edx, Ecx, Eax; DWORD Ebp, Eip, SegCs, EFlags, Esp, SegSs;
+typedef struct
+{
+	DWORD ContextFlags; DWORD Dr0, Dr1, Dr2, Dr3, Dr6, Dr7; FLOATING_SAVE_AREA FloatSave;
+	DWORD SegGs, SegFs, SegEs, SegDs; DWORD Edi, Esi, Ebx, Edx, Ecx, Eax; DWORD Ebp, Eip, SegCs, EFlags, Esp, SegSs;
 } CONTEXT;
 typedef struct { EXCEPTION_RECORD *ExceptionRecord; CONTEXT *ContextRecord; } EXCEPTION_POINTERS;
 typedef LONG (WINAPI *LPTOP_LEVEL_EXCEPTION_FILTER)(EXCEPTION_POINTERS *);
@@ -91,6 +97,7 @@ typedef LONG (WINAPI *LPTOP_LEVEL_EXCEPTION_FILTER)(EXCEPTION_POINTERS *);
 #define WM_QUIT 0x0012
 #define WM_ACTIVATEAPP 0x001C
 #define WM_SETCURSOR 0x0020
+#define WM_TIMER 0x0113
 #define WM_SYSCOMMAND 0x0112
 #define WM_USER 0x0400
 #define MM_MCINOTIFY 0x03B9
@@ -124,11 +131,19 @@ typedef LONG (WINAPI *LPTOP_LEVEL_EXCEPTION_FILTER)(EXCEPTION_POINTERS *);
 #define FILE_ATTRIBUTE_HIDDEN    0x02
 #define FILE_ATTRIBUTE_SYSTEM    0x04
 #define FILE_ATTRIBUTE_DIRECTORY 0x10
+#define FILE_ATTRIBUTE_NORMAL    0x80
+#define FILE_ATTRIBUTE_OFFLINE   0x1000
+#define GENERIC_READ 0x80000000
+#define FILE_SHARE_READ 1
+#define OPEN_EXISTING 3
+#define PAGE_READONLY 2
+#define FILE_MAP_READ 4
 typedef struct { DWORD dwLowDateTime; DWORD dwHighDateTime; } FILETIME;
-typedef struct {
-    DWORD dwFileAttributes; FILETIME ftCreationTime; FILETIME ftLastAccessTime; FILETIME ftLastWriteTime;
-    DWORD nFileSizeHigh; DWORD nFileSizeLow; DWORD dwReserved0; DWORD dwReserved1;
-    char cFileName[MAX_PATH]; char cAlternateFileName[14];
+typedef struct
+{
+	DWORD dwFileAttributes; FILETIME ftCreationTime; FILETIME ftLastAccessTime; FILETIME ftLastWriteTime;
+	DWORD nFileSizeHigh; DWORD nFileSizeLow; DWORD dwReserved0; DWORD dwReserved1;
+	char cFileName[MAX_PATH]; char cAlternateFileName[14];
 } WIN32_FIND_DATAA;
 
 /* kernel32 */
@@ -141,7 +156,7 @@ DWORD WINAPI GetCurrentThreadId(void);
 HANDLE WINAPI GetCurrentThread(void);
 BOOL WINAPI SetThreadPriority(HANDLE hThread, int nPriority);
 HANDLE WINAPI CreateThread(void *lpThreadAttributes, DWORD dwStackSize, LPTHREAD_START_ROUTINE lpStartAddress,
-                           LPVOID lpParameter, DWORD dwCreationFlags, LPDWORD lpThreadId);
+	LPVOID lpParameter, DWORD dwCreationFlags, LPDWORD lpThreadId);
 DWORD WINAPI GetModuleFileNameA(HMODULE hModule, LPSTR lpFilename, DWORD nSize);
 BOOL WINAPI SetCurrentDirectoryA(LPCSTR lpPathName);
 void WINAPI Sleep(DWORD dwMilliseconds);
@@ -161,7 +176,7 @@ HICON WINAPI LoadIconA(HINSTANCE hInstance, LPCSTR lpIconName);
 HCURSOR WINAPI LoadCursorA(HINSTANCE hInstance, LPCSTR lpCursorName);
 WORD WINAPI RegisterClassA(const WNDCLASSA *lpWndClass);
 HWND WINAPI CreateWindowExA(DWORD dwExStyle, LPCSTR lpClassName, LPCSTR lpWindowName, DWORD dwStyle, int X, int Y,
-                            int nWidth, int nHeight, HWND hWndParent, HMENU hMenu, HINSTANCE hInstance, LPVOID lpParam);
+	int nWidth, int nHeight, HWND hWndParent, HMENU hMenu, HINSTANCE hInstance, LPVOID lpParam);
 BOOL WINAPI ShowWindow(HWND hWnd, int nCmdShow);
 BOOL WINAPI SetForegroundWindow(HWND hWnd);
 BOOL WINAPI UpdateWindow(HWND hWnd);

@@ -5,8 +5,8 @@ Bar = matching bytes / all bytes. Implemented = functions with source.
 Exact = byte-exact share of implemented bytes: a function counts only when it matches completely, weighted by size.
 Average = mean per-function score over implemented functions (score column, written by match.py: 100 for a match,
 reccmp-style instruction similarity otherwise), like mafia-re's Accuracy: partial credit, every function equal.
-Also rewrites the Functions/Matching columns of docs/file-map.md (nobody edits those by hand) and draws the
-per-object chart docs/progress/files.svg."""
+Also rewrites the Functions/Matching/Source columns of docs/file-map.md (nobody edits those by hand; Source is found
+by `// FUNCTION:` markers, as tools/filemap_ranges.py does) and draws the per-object chart docs/progress/files.svg."""
 import collections, csv, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -33,20 +33,25 @@ print(f'exact {acc:.2f}% of implemented bytes, average {avg:.2f}% per function')
 fmap = ROOT / 'docs' / 'file-map.md'
 fm = fmap.read_bytes().decode()
 by_addr = sorted((int(r['address'], 16), r['status'], int(r['size'])) for r in allrows)
+source = {}
+for p in sorted((ROOT / 'src').rglob('*.c')):
+    for a in re.findall(r'// FUNCTION: 0x([0-9a-fA-F]+)', p.read_text(errors='replace')):
+        source[int(a, 16)] = p.relative_to(ROOT / 'src').as_posix()
 # (number, functions, matching, library, source, nonmatching, bytes, matching bytes, nonmatching bytes);
 # functions and the byte columns leave out library functions (two CRT-tail objects mix both).
 objects = []
 def object_row(m):
     lo, hi = int(m[2], 16), int(m[3], 16)
     fns = [(s, b) for a, s, b in by_addr if lo <= a <= hi]
+    src = ', '.join(sorted({source[a] for a, _, _ in by_addr if lo <= a <= hi and a in source}))
     st = [s for s, _ in fns]
     ok = st.count('matching')
     code = [(s, b) for s, b in fns if s != 'library']
-    objects.append((int(m[1]), len(code), ok, not code, m[4].strip(), st.count('nonmatching'),
+    objects.append((int(m[1]), len(code), ok, not code, src, st.count('nonmatching'),
                     sum(b for _, b in code), sum(b for s, b in code if s == 'matching'),
                     sum(b for s, b in code if s == 'nonmatching')))
-    return f'| {m[1]} | `{m[2]}-{m[3]}` | {len(st)} | {ok or ''} |'
-fm = re.sub(r'^\| (\d+) \| `([0-9a-f]+)-([0-9a-f]+)` \| \d+ \| \d* \|(?=.*\| ([^|]*) \|\r?$)', object_row, fm, flags=re.M)
+    return f'| {m[1]} | `{m[2]}-{m[3]}` | {len(st)} | {ok or ''} |{m[4]}| {src} |'
+fm = re.sub(r'^\| (\d+) \| `([0-9a-f]+)-([0-9a-f]+)` \| \d+ \| \d* \|(.*)\| [^|]* \|(?=\r?$)', object_row, fm, flags=re.M)
 fmap.write_bytes(fm.encode())
 code_objects = [o for o in objects if not o[3]]
 complete = sum(1 for o in code_objects if o[2] == o[1])
