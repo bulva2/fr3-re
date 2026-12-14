@@ -9,7 +9,8 @@ typedef struct NETWORK_MACHINE_STRUCT NETWORK_MACHINE;
 
 typedef struct
 {
-	int family_and_port;
+	short family;
+	unsigned short port;
 	int address;
 	int zero[2];
 } NETWORK_ADDRESS;
@@ -149,6 +150,8 @@ typedef struct
 extern int data_58f654;
 extern int func_430200(void);
 
+extern NETWORK_SESSION *func_430210(void);
+
 /* netses.c */
 extern void func_431bf0(NETWORK_SESSION *session);
 extern NETWORK_MACHINE *func_431ff0(NETWORK_SESSION *session);
@@ -174,7 +177,7 @@ extern int func_432fa0(NETWORK_SESSION *session);
 extern void func_433190(NETWORK_MACHINE *machine);
 extern int func_433550(NETWORK_SESSION_SEARCH *search);
 extern void func_4336c0(NETWORK_SESSION_SEARCH *search);
-extern int func_4338c0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
+extern void func_4338c0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
 extern int func_433860(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address);
 
 /* object 102 */

@@ -334,5 +334,13 @@ Worked:
 - `switch` with cases 1 and 2 compares with `jb`/`ja`; `cmp 1; je; cmp 2; jne` is `if / else if / else`.
 - `and r, 0xffff0000; or r, 0x1fff` stored as words: a `unsigned short` bitfield pair (13 + 3 bits), the 3 cleared first.
 
+- **A loop flag's test that is always true in our build is folded; the original may keep it.** func_433340's
+  `while (!connected) { ...; if (ready) connected = yes; }` with a local `int yes = 1;` keeps `test ebx; je` and still jumps
+  straight out when ready; `connected = 1` folds both. (The local becomes a constant only after the loop was analysed.)
+- `x.len = x.len + 4` on a short is done in 16 bits; `{ int n = x.len + 4; x.len = n; }` keeps the `sar 16` sign extension.
+- `return` with a useless `and eax, 0xffff`: the result went through an `int` local cast from `unsigned short`.
+- A parameter register that is clobbered but not saved also shows up as EBX missing from the pushes (func_4331e0's third
+  parameter).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -1,0 +1,498 @@
+/* \modules5\network\pc\netsys.c - the network system on Winsock: sockets, addresses, sending and receiving.
+   Original range 0x432f50-0x433bda. Names are ours. */
+
+#include <string.h>
+#include <winsock2.h>
+#include <debug.h>
+#include <network.h>
+
+#define SEARCH_PORT 0x1001
+
+extern char *safe_strcpy(char *dst, int size, const char *src);
+extern void set_fpu_control_word(void);
+void __stdcall Sleep(unsigned long milliseconds);
+
+unsigned short func_433940(int value);
+SOCKET func_433b50(void);
+
+int data_58f670 = 2;
+int data_58f674 = 0;
+unsigned long local_address = INADDR_NONE;
+unsigned long preferred_address = INADDR_NONE;
+int data_58f680 = 2300;
+char local_address_name[0x400];
+char network_mask_name[0x400];
+char computer_name[0x400];
+unsigned long broadcast_address;
+int data_7512f4;
+unsigned long network_mask;
+
+// FUNCTION: 0x432f50
+void func_432f50(const char *address)
+{
+	preferred_address = INADDR_NONE;
+	preferred_address = inet_addr(address);
+	if (preferred_address == INADDR_NONE)
+	{
+		HOSTENT *host = gethostbyname(address);
+
+		if (host)
+			preferred_address = *(unsigned long *)host->h_addr_list[0];
+	}
+}
+
+// FUNCTION: 0x432f90
+void func_432f90(void)
+{
+	data_58f680 = 2300;
+}
+
+// FUNCTION: 0x432fa0
+int func_432fa0(NETWORK_SESSION *session)
+{
+	return data_58f680;
+}
+
+// FUNCTION: 0x432fb0
+int func_432fb0(void)
+{
+	WSADATA data;
+	SOCKET s;
+	INTERFACE_INFO interfaces[64];
+	unsigned long size;
+	int number_of_interfaces;
+	int found;
+	int i;
+
+	if (WSAStartup(MAKEWORD(data_58f670, data_58f674), &data))
+		return 0;
+	if (LOBYTE(data.wVersion) != data_58f670 || HIBYTE(data.wVersion) != data_58f674)
+		return 0;
+	s = WSASocketA(AF_INET, SOCK_DGRAM, 0, 0, 0, 0);
+	if (s == SOCKET_ERROR)
+		return 0;
+	if (WSAIoctl(s, SIO_GET_INTERFACE_LIST, 0, 0, interfaces, sizeof(interfaces), &size, 0, 0) == SOCKET_ERROR)
+		return 0;
+	number_of_interfaces = size / sizeof(INTERFACE_INFO);
+	found = 0;
+	for (i = 0; i < number_of_interfaces; i++)
+	{
+		unsigned long flags = interfaces[i].iiFlags;
+
+		if (!(flags & IFF_LOOPBACK))
+			if (preferred_address == INADDR_NONE || (preferred_address != INADDR_NONE && local_address != preferred_address))
+			{
+				SOCKADDR_IN *address;
+
+				address = (SOCKADDR_IN *)&interfaces[i].iiAddress;
+				safe_strcpy(local_address_name, sizeof(local_address_name), inet_ntoa(address->sin_addr));
+				address = (SOCKADDR_IN *)&interfaces[i].iiNetmask;
+				safe_strcpy(network_mask_name, sizeof(network_mask_name), inet_ntoa(address->sin_addr));
+				local_address = inet_addr(local_address_name);
+				network_mask = inet_addr(network_mask_name);
+				broadcast_address = (local_address & network_mask) | ~network_mask;
+				found = 1;
+			}
+	}
+	if (!found)
+		return 0;
+	if (gethostname(computer_name, sizeof(computer_name)) == SOCKET_ERROR)
+		return 0;
+	set_fpu_control_word();
+	return 1;
+}
+
+// FUNCTION: 0x433180
+void func_433180(void)
+{
+	WSACleanup();
+}
+
+// FUNCTION: 0x433190
+void func_433190(NETWORK_MACHINE *machine)
+{
+	shutdown(machine->socket, SD_BOTH);
+	closesocket(machine->socket);
+	if (machine->is_server)
+	{
+		shutdown(machine->search_socket, SD_BOTH);
+		closesocket(machine->search_socket);
+	}
+}
+
+// FUNCTION: 0x4331e0
+NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused)
+{
+	NETWORK_MACHINE *server;
+	SOCKET s;
+	SOCKET search_socket;
+	NETWORK_ADDRESS address;
+
+	if (!func_430200())
+	{
+#line 332 "\modules5\network\pc\netsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Trying to setup a server listening socket, but network system is not initialised");
+		return 0;
+	}
+	if (port < 0x400 || port > 0xffff)
+		return 0;
+	s = func_433b50();
+	memset(&address, 0, sizeof(address));
+	address.family = AF_INET;
+	address.address = local_address;
+	address.port = func_433940(port);
+	if (bind(s, &address, sizeof(address)) == SOCKET_ERROR)
+	{
+		WSAGetLastError();
+		return 0;
+	}
+	server = machine;
+	if (!server)
+		server = func_432330();
+	server->socket = s;
+	server->address = address;
+	server->is_server = 1;
+	search_socket = func_433b50();
+	memset(&address, 0, sizeof(address));
+	address.family = AF_INET;
+	address.address = local_address;
+	address.port = func_433940(SEARCH_PORT);
+	if (bind(search_socket, &address, sizeof(address)) == SOCKET_ERROR)
+	{
+		WSAGetLastError();
+		return 0;
+	}
+	server->search_socket = search_socket;
+	server->search_address = address;
+	server->reply_socket = func_433b50();
+	return server;
+}
+
+// FUNCTION: 0x433340
+NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_address, int port)
+{
+	NETWORK_MACHINE *machine;
+	SOCKET s;
+	NETWORK_ADDRESS address;
+	int connected;
+	int ok = 1;
+
+	if (!func_430200())
+	{
+#line 447 "\modules5\network\pc\netsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Trying to connect to a server socket, but network system is not initialised");
+		ok = 0;
+	}
+	if (port < 0x400 || port > 0xffff)
+		ok = 0;
+	if (address_name)
+	{
+		unsigned long ip;
+
+		memset(&address, 0, sizeof(address));
+		ip = inet_addr(address_name);
+		if (ip == INADDR_NONE)
+		{
+			HOSTENT *host = gethostbyname(address_name);
+
+			if (host)
+				ip = *(unsigned long *)host->h_addr_list[0];
+		}
+		if (ip == INADDR_NONE)
+			ok = 0;
+		address.address = ip;
+	}
+	else if (server_address)
+		address = *server_address;
+	else
+	{
+#line 498 "\modules5\network\pc\netsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Server and remote server have both not been specified");
+	}
+	address.family = AF_INET;
+	address.port = func_433940(port);
+	if (ok)
+	{
+		s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+		if (s == INVALID_SOCKET)
+			;
+		else
+		{
+			unsigned long nonblocking = 1;
+
+			if (!ioctlsocket(s, FIONBIO, &nonblocking))
+			{
+				connected = 0;
+				if (connect(s, &address, sizeof(address)) == SOCKET_ERROR)
+					if (WSAGetLastError() == WSAEWOULDBLOCK)
+					{
+						FD_SET set;
+						TIMEVAL timeout;
+						int yes = 1;	/* a plain connected = 1 lets the compiler fold the loop test away */
+
+						set.fd_array[0] = s;
+						set.fd_count = 1;
+						timeout.tv_sec = 0;
+						timeout.tv_usec = 0;
+						while (!connected)
+						{
+							Sleep(100);
+							select(0, 0, &set, 0, &timeout);
+							if (__WSAFDIsSet(s, &set))
+								connected = yes;
+						}
+					}
+			}
+		}
+	}
+	machine = func_432330();
+	machine->is_server = 0;
+	if (ok)
+	{
+		machine->socket = s;
+		machine->address = address;
+	}
+	else
+		machine->socket = INVALID_SOCKET;
+	return machine;
+}
+
+// FUNCTION: 0x433550
+int func_433550(NETWORK_SESSION_SEARCH *search)
+{
+	SOCKET s;
+	unsigned long nonblocking;
+	NETWORK_ADDRESS address;
+
+	if (!func_430200())
+	{
+#line 614 "\modules5\network\pc\netsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Trying to setup a search listening socket, but network system is not initialised");
+		return 0;
+	}
+	s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+	if (s == INVALID_SOCKET)
+	{
+		WSAGetLastError();
+		return 0;
+	}
+	nonblocking = 1;
+	if (ioctlsocket(s, FIONBIO, &nonblocking))
+		return 0;
+	memset(&address, 0, sizeof(address));
+	address.family = AF_INET;
+	address.address = local_address;
+	address.port = func_433940(SEARCH_PORT);
+	if (bind(s, &address, sizeof(address)) == SOCKET_ERROR)
+	{
+		nonblocking = WSAGetLastError();
+		return 0;
+	}
+	search->receive_socket = s;
+	search->receive_address = address;
+	s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+	if (s == INVALID_SOCKET)
+		return 0;
+	nonblocking = 1;
+	if (ioctlsocket(s, FIONBIO, &nonblocking))
+		return 0;
+	memset(&address, 0, sizeof(address));
+	address.family = AF_INET;
+	address.address = broadcast_address;
+	address.port = func_433940(SEARCH_PORT);
+	search->send_socket = s;
+	search->broadcast_address = address;
+	return 1;
+}
+
+// FUNCTION: 0x4336c0
+void func_4336c0(NETWORK_SESSION_SEARCH *search)
+{
+	if (!func_430200())
+	{
+#line 739 "\modules5\network\pc\netsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Trying to destroy a search listening socket, but network system is not initialised");
+	}
+	else
+	{
+		closesocket(search->receive_socket);
+		search->receive_socket = INVALID_SOCKET;
+		closesocket(search->send_socket);
+		search->send_socket = INVALID_SOCKET;
+	}
+}
+
+// FUNCTION: 0x433720
+NETWORK_MACHINE *func_433720(NETWORK_MACHINE *server, NETWORK_PACKET *packet)
+{
+	NETWORK_ADDRESS address;
+	int address_size = sizeof(address);
+	NETWORK_SESSION *session;
+	NETWORK_MACHINE *machine;
+	int size;
+
+	size = recvfrom(server->socket, (char *)&packet->header, 0x318, 0, &address, &address_size);
+	if (size == SOCKET_ERROR || size == 0)
+		return 0;
+	session = func_430210();
+	for (machine = func_431ff0(session); machine; machine = func_432010(session, machine))
+		if (!memcmp(&machine->address, &address, sizeof(address)))
+		{
+			machine->x10 = 0.0f;
+			return machine;
+		}
+	machine = func_432330();
+	machine->state = 1;
+	machine->is_server = 0;
+	machine->socket = INVALID_SOCKET;
+	machine->address = address;
+	machine->server = server;
+	func_42f090(&session->machines, &machine->node, 0);
+	func_42f020(&machine->x288);
+	return machine;
+}
+
+// FUNCTION: 0x433820
+int func_433820(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
+{
+	int size;
+
+	if (machine->socket == INVALID_SOCKET)
+		return 0;
+	size = recv(machine->socket, (char *)&packet->header, 0x318, 0);
+	if (size == SOCKET_ERROR)
+	{
+		WSAGetLastError();
+		return 0;
+	}
+	machine->x10 = 0.0f;
+	return size;
+}
+
+// FUNCTION: 0x433860
+int func_433860(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address)
+{
+	NETWORK_ADDRESS from;
+	int from_size = sizeof(from);
+	int size;
+
+	size = recvfrom(socket, (char *)&packet->header, 0x318, 0, &from, &from_size);
+	if (size == SOCKET_ERROR || size < sizeof(NETWORK_PACKET_HEADER))
+		return 0;
+	*address = from;
+	return 1;
+}
+
+// FUNCTION: 0x4338c0
+void func_4338c0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
+{
+	int length = packet->header.length + sizeof(NETWORK_PACKET_HEADER);
+	char *data = (char *)&packet->header;
+	int size;
+
+	if (machine->server)
+	{
+		if (machine->server->socket != INVALID_SOCKET)
+			size = sendto(machine->server->socket, data, length, 0, &machine->address, sizeof(machine->address));
+		else
+			size = length;
+	}
+	else
+	{
+		if (machine->socket == INVALID_SOCKET)
+			size = length;
+		else
+			size = send(machine->socket, data, length, 0);
+	}
+	if (size != SOCKET_ERROR && size == length)
+		machine->x0c = 0.0f;
+}
+
+// FUNCTION: 0x433940
+unsigned short func_433940(int value)
+{
+	unsigned short v = value;
+	int result;
+
+	result = (unsigned short)(((v & 0xff) << 8) | ((v & 0xff00) >> 8));
+	return result;
+}
+
+// FUNCTION: 0x433970
+int *func_433970(void)
+{
+	return &data_7512f4;
+}
+
+#define WRITE_INT(p, value) ((p) += 4, *(int *)((p) - 4) = (value))
+#define ADD_TO_LENGTH(header, n) { int new_length = (header).length + (n); (header).length = new_length; }
+
+// FUNCTION: 0x433980
+void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+{
+	NETWORK_PACKET packet;
+	NETWORK_ADDRESS address;
+
+	while (func_433860(machine->search_socket, &packet, &address))
+		if (packet.header.type == 8)
+		{
+			char *data = packet.data;
+
+			packet.header.flags = 0;
+			packet.header.id = 0x1fff;
+			packet.header.sequence = 0;
+			packet.header.type = 9;
+			packet.header.sub_sequence = 0;
+			packet.header.length = 0;
+			packet.header.count = 1;
+			WRITE_INT(data, session->x78);
+			ADD_TO_LENGTH(packet.header, 4);
+			memcpy(data, session->name, sizeof(session->name));
+			data += sizeof(session->name);
+			packet.header.length += sizeof(session->name);
+			memcpy(data, session->criteria, sizeof(session->criteria));
+			data += sizeof(session->criteria);
+			packet.header.length += sizeof(session->criteria);
+			WRITE_INT(data, session->x54);
+			ADD_TO_LENGTH(packet.header, 4);
+			WRITE_INT(data, session->x58);
+			ADD_TO_LENGTH(packet.header, 4);
+			WRITE_INT(data, session->x5c);
+			ADD_TO_LENGTH(packet.header, 4);
+			WRITE_INT(data, session->x60);
+			ADD_TO_LENGTH(packet.header, 4);
+			address.port = func_433940(SEARCH_PORT);
+			sendto(machine->reply_socket, (char *)&packet.header, packet.header.length + sizeof(NETWORK_PACKET_HEADER), 0,
+				&address, sizeof(address));
+		}
+}
+
+// FUNCTION: 0x433b50
+SOCKET func_433b50(void)
+{
+	SOCKET s;
+	unsigned long nonblocking;
+
+	s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+	if (s == INVALID_SOCKET)
+	{
+#line 1080 "\modules5\network\pc\netsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Socket returned an invalid socket");
+		return 0;
+	}
+	nonblocking = 1;
+	if (ioctlsocket(s, FIONBIO, &nonblocking))
+	{
+#line 1089 "\modules5\network\pc\netsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf(" Unable to set receive socket into non-blocking mode");
+		return 0;
+	}
+	return s;
+}

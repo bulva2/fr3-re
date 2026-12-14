@@ -108,7 +108,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 97 | `4322b0-432ce9` | 38 | 38 | \modules5\network\netmac.c | modules5/network/netmac.c |
 | 98 | `432cf0-432dfd` | 8 | 8 | ? | unnamed/netplayer.c |
 | 99 | `432e00-432f44` | 5 | 4 | \modules5\network\netpac.c | modules5/network/netpac.c |
-| 100 | `432f50-433bda` | 18 |  | \modules5\network\pc\netsys.c |  |
+| 100 | `432f50-433bda` | 18 | 16 | \modules5\network\pc\netsys.c | modules5/network/pc/netsys.c |
 | 101 | `433be0-433bf9` | 1 | 1 | ? | unnamed/obj101.c |
 | 102 | `433c00-433d51` | 3 | 3 | ? | unnamed/obj102.c |
 | 103 | `433d60-434246` | 16 | 16 | \modules5\network\pc\netmat.c | modules5/network/pc/netmat.c |
