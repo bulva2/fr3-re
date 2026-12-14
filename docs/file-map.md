@@ -174,15 +174,15 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 163 | `475a20-475e86` | 16 |  | \modules5\sound\pc\speech.c |  |
 | 164 | `475e90-476cf1` | 20 |  | \modules5\sound\pc\a_stream.c |  |
 | 165 | `476d00-4778d3` | 29 |  | ? |  |
-| 166 | `4778e0-477e0c` | 12 |  | \modules5\input\ev_stack.c |  |
-| 167 | `477e10-478036` | 9 |  | \modules5\input\pc\inputsys.c |  |
+| 166 | `4778e0-477e0c` | 12 | 12 | \modules5\input\ev_stack.c | modules5/input/ev_stack.c |
+| 167 | `477e10-478036` | 9 | 9 | \modules5\input\pc\inputsys.c | modules5/input/pc/inputsys.c |
 | 168 | `478040-4784ca` | 8 |  | \modules5\input\pc\keyboard.c |  |
 | 169 | `4784d0-479b47` | 24 |  | \modules5\input\pc\joystick.c |  |
 | 170 | `479b50-47a232` | 12 |  | \modules5\input\pc\control.c |  |
 | 171 | `47a240-47bc66` | 19 |  | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c |  |
 | 172 | `47bc70-47c5f4` | 12 |  | \modules5\input\pc\ctrl_db.c |  |
-| 173 | `47c600-47c856` | 9 |  | ? |  |
-| 174 | `47c860-47c993` | 1 |  | ? |  |
+| 173 | `47c600-47c856` | 9 | 9 | ? | unnamed/obj173.c |
+| 174 | `47c860-47c993` | 1 | 1 | ? | unnamed/obj174.c |
 | 175 | `47c9a0-47d9f7` | 27 |  | \modules5\ui\ui_sys\ui_sys.c |  |
 | 176 | `47da00-480e72` | 18 |  | \modules5\ui\ui_sys\uiscript.c + \modules5\ui\ui_sys\uigfx.c + \modules5\ui\ui_sys\ui_attrs\ui_attrs.c |  |
 | 177 | `480e80-480f35` | 5 |  | ? |  |

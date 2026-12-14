@@ -365,5 +365,9 @@ Worked:
   are plain C casts: the scheduler runs several `__CHP` calls first and the `fistp`s after. `fyl2x` is `log()`, `f2xm1` is `exp()`.
   Asm made only of ordinary instructions can't be detected.
 
+- **List heads:** `e = head; while (e) { e = head->next; free(head); head = e; }` matched where `while (head)` didn't: a global
+  tested before a loop and reread inside it was first copied to a local. Swapping two local declarations swaps EAX/EDX.
+- `CLAMP` is `x < 0 ? 0 : x > max ? max : x` (obj174.c); with a nested `MIN(x, max)` the branches come out the other way round.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
