@@ -557,7 +557,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 546 | `5213e0-521847` | 6 | 6 | \fr3\source\database\db_game.c | fr3/source/database/db_game.c |
 | 547 | `521850-521b17` | 5 | 5 | \fr3\source\database\db_gearb.c | fr3/source/database/db_gearb.c |
 | 548 | `521b20-521e46` | 8 | 8 | \fr3\source\database\db_mat.c | fr3/source/database/db_mat.c |
-| 549 | `521e50-522757` | 14 |  | \fr3\source\database\db_tyre.c |  |
+| 549 | `521e50-522757` | 14 | 9 | \fr3\source\database\db_tyre.c | fr3/source/database/db_tyre.c |
 | 550 | `522760-523147` | 5 | 5 | \fr3\source\database\db_setup.c | fr3/source/database/db_setup.c |
 | 551 | `523150-523979` | 18 | 17 | \fr3\source\database\db_track.c | fr3/source/database/db_track.c |
 | 552 | `523980-523d29` | 19 | 19 | ? | unnamed/bodylist.c |

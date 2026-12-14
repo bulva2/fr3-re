@@ -137,6 +137,21 @@ unsigned/long/short, block/case/function scope at every declaration position (48
 separate `float[4]` arrays, a `float *data` pointer, `do { } while (tag != FILE_TAG_END)`, function-scope tag,
 element derived from current_track (168 TRACK-case variants swept).
 
+## db_tyre.c (object 549, 0x521e50, src/fr3/source/database/db_tyre.c), work in progress
+
+- `get_tyre_sound_curve` (0x522500): loop shape matches with the nested `while (!tyre->sound_info) { while (...)
+  tyre = tyre->parent; }` that also matches `get_tyre_sound_info`, but the original moves `type` to ECX at entry and
+  builds `&sound_info->curve[type]` as `ebx+0x78` + `type*40` in EDX; ours keeps EDX and computes into EAX. It's
+  3 bytes short, which moves every later function down 16 bytes (sound_info and patch_grip then fail on position
+  only). Ruled out: a call to `get_tyre_sound_info` (not inlined, even as an earlier `static`), local copies of
+  `tyre`/`type`/`sound_info`, flat-index and byte-offset spellings, `unsigned type`. Looks like an inlined
+  helper's register pattern.
+- `initialise_tyre_database`: TYPE/END cases first in the switch put the sound VALUE branch after the return, as in
+  the original. Left: TYPE case keeps `index` in ESI across the create call, the lateral/longitudinal loops are
+  strength-reduced differently (original: row start/end offsets plus the counter in `[ebp-0x20]`), one stack slot
+  fewer (0x24 vs 0x28), register choices in the load loops. The loops reuse `index` as the counter (original bug).
+- `get_tyre_sound_value` (0x5225d0) 97%: CLAMP ternary temps in different stack slots.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
