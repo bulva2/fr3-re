@@ -160,6 +160,19 @@ t = scale * (x - points[1]);` gives the original's `fld1; fld x; fsub; fxch; fdi
 assigned in the condition / CSE'd per branch (all 16 combinations), variables reused across roles (range, t, c, scale
 holding the difference or the clamp, 4^4 combinations).
 
+## db_body.c (object 539, 0x51df00-0x51ee45): work in progress
+
+All 14 functions written (names and structs from FR2's db_body.c; FR3-only ones ours). `initialise_body_database`
+comes out 10 bytes short, so every later function is misplaced and nothing matches yet; compared at their own
+addresses, the small functions and `copy_body_data` are instruction-identical. What's left in the init: `tag` gets
+ECX where the original has ESI (the original also keeps `new_aerofoil` in ESI and a copy in ECX), the aerofoil area
+block keeps width/depth on the FPU where the original stores them to [ebp-0x38]/[ebp-0x30] first (10 bytes), the
+sphere-list append stores `next = NULL` as EDI (known zero) instead of a constant, and stack slots. Found so far:
+`new_mass = &database_point_mass[next_free_point_mass]; next_free_point_mass++;` (two statements; the same for
+spheres), `last_sphere = list; if (last_sphere) {...} else {...}`, `inherit_name` declared before `name`,
+`(float)(fabs(a) + fabs(b)) * 0.5f`. `calculate_body_dimensions_from_collision_spheres` differs only in the
+slots of `value`'s split pieces; `get_closest_database_body` not looked at yet.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

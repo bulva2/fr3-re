@@ -36,8 +36,8 @@ extern void *get_game_memory_pool(int pool);
 extern int func_438740(void *pool, char *filename);
 extern void func_43aaa0(void *pool, int object, int flags);
 extern int func_43d500(int object, char *name);
-extern char *func_51e920(char *name);
-extern void func_51e9e0(char *body, int data);
+extern char *get_database_body_data_from_database_name(char *name);
+extern void set_body_database_dimensions(char *body, int data);
 
 int get_number_of_body_models(BODY_MODEL_LIST *list);
 void set_number_of_body_models(BODY_MODEL_LIST *list, int number);
@@ -217,9 +217,9 @@ void attach_body_models(BODY_MODEL_LIST *list)
 	for (i = 0; i < number; i++)
 	{
 		char *name = get_body_model_name(list, i);
-		char *body = func_51e920(name);
+		char *body = get_database_body_data_from_database_name(name);
 
 		*(int *)(body + 0x70) = get_body_model_object(list, i);
-		func_51e9e0(body, func_43d500(*(int *)(body + 0x70), name));
+		set_body_database_dimensions(body, func_43d500(*(int *)(body + 0x70), name));
 	}
 }

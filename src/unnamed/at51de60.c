@@ -1,7 +1,7 @@
 /* calls one function in each database object (db_*.c) in turn. */
 
-extern void func_51df00(void);
-extern void func_51e660(void);
+extern void initialise_body_database(void);
+extern void deinitialise_body_database(void);
 extern void initialise_brake_database(void);
 extern void deinitialise_brake_database(void);
 extern void func_51f090(void);
@@ -33,7 +33,7 @@ extern void deinitialise_tuning_databases(void);
 // FUNCTION: 0x51de60
 void func_51de60(void)
 {
-	func_51df00();
+	initialise_body_database();
 	initialise_brake_database();
 	initialise_car_sound_database();
 	initialise_control_database();
@@ -65,6 +65,6 @@ void func_51deb0(void)
 	deinitialise_engine_database();
 	deinitialise_control_database();
 	deinitialise_car_sound_database();
-	func_51e660();
+	deinitialise_body_database();
 	deinitialise_brake_database();
 }
