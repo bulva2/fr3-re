@@ -190,6 +190,13 @@ reloads both (`fld [w]; fmul st,st; fld [d]; fmul st,st`). In OW i87sched.c `Cac
 in memory only if it is USE_ADDRESS, killed by a non-x87 access in the block, used in another block while defined
 here, or fails `StackBetween`. One of those must apply to width, depth and rh in the original.
 
+## func_432e00 (0x432e00, src/modules5/network/netpac.c): 1 byte
+
+The packet pool's init loop. The original has `lea edx, [ecx+eax]` (offset + base) for the second call's
+`&data_58f66c[i]`, ours `lea edx, [eax+ecx]`; everything else is identical. Ruled out: every mix of `&a[i]`, `a + i`,
+`i + a` and integer arithmetic (int/unsigned) over the three calls, `packet`/`node`/`packets`/`list` locals for each call,
+while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra headers, file name length.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

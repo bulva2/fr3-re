@@ -320,5 +320,19 @@ Worked:
   Scaled indexes (`[base+r*4]`) are folded after allocation (`BuildIndex`), so a stray `lea r,[x*4]` is a register
   choice, not a source shape. OW source: `3rdparty/ow-src` (sparse clone of open-watcom-v2, `bld/cg`).
 
+- **The source file's base name length can change the code.** With src/unnamed/netplayer.c, 5-8 letter names gave
+  shift/add for `i * 0x6c`, 1-4 and 9-12 letters the original's `imul` (the directory, include and output paths make no
+  difference). trysrc.py compiles `_try_<name>`, so if it says 0 and match.py doesn't, try another file name. Swept
+  over every open case in Dec 2026: no other function reacts.
+- **Network code** (`\modules5\network`, objects 90-104; types in src/include/network.h, list.h): getters through the
+  intrusive lists are `T *x = 0; node = func_42f120(list); if (node) x = func_42f060(node); return x;` with the 0 in the
+  declaration. Reading a packet is `#define READ_INT(p) ((p) += 4, *(int *)((p) - 4))` (the original loads `[p-4]`).
+- `add eax, imm; add edx, imm` in the wrong order before a call: give the first argument a local (`LIST *l = &x->list;`).
+  `LIST *l` used across a loop also fixes a pointer computed before the stores (func_433e20).
+- `x = time + x;` loads `time` first (`fld [time]; fadd [x]`); `x += time;` loads x first.
+- A sum whose partial result stays in EAX: `total = a + b; total += c; total += d; return total;`, not one expression.
+- `switch` with cases 1 and 2 compares with `jb`/`ja`; `cmp 1; je; cmp 2; jne` is `if / else if / else`.
+- `and r, 0xffff0000; or r, 0x1fff` stored as words: a `unsigned short` bitfield pair (13 + 3 bits), the 3 cleared first.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

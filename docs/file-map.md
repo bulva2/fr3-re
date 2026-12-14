@@ -98,20 +98,20 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 87 | `42ce50-42e8ea` | 50 |  | \modules5\misc\file_asc.c + \modules5\misc\file_tag.c + \modules5\misc\file_man.c |  |
 | 88 | `42e8f0-42ebaa` | 5 |  | \modules5\misc\file_uni.c |  |
 | 89 | `42ebb0-42f016` | 24 | 23 | \modules5\misc\linklist.c | modules5/misc/linklist.c |
-| 90 | `42f020-42f154` | 10 |  | ? |  |
+| 90 | `42f020-42f154` | 11 | 11 | ? | unnamed/obj090.c |
 | 91 | `42f160-42f325` | 3 |  | ? |  |
 | 92 | `42f330-42f8ae` | 20 |  | ? |  |
 | 93 | `42f8b0-42fc05` | 8 |  | ? |  |
 | 94 | `42fc10-430046` | 11 |  | ? |  |
 | 95 | `430050-431b86` | 35 |  | \modules5\network\net.c |  |
-| 96 | `431b90-4322a6` | 36 |  | ? |  |
-| 97 | `4322b0-432ce9` | 37 |  | \modules5\network\netmac.c |  |
-| 98 | `432cf0-432dfd` | 7 |  | ? |  |
-| 99 | `432e00-432f44` | 5 |  | \modules5\network\netpac.c |  |
+| 96 | `431b90-4322a6` | 38 | 38 | ? | modules5/network/netses.c |
+| 97 | `4322b0-432ce9` | 38 | 38 | \modules5\network\netmac.c | modules5/network/netmac.c |
+| 98 | `432cf0-432dfd` | 8 | 8 | ? | unnamed/netplayer.c |
+| 99 | `432e00-432f44` | 5 | 4 | \modules5\network\netpac.c | modules5/network/netpac.c |
 | 100 | `432f50-433bda` | 18 |  | \modules5\network\pc\netsys.c |  |
 | 101 | `433be0-433bf9` | 1 | 1 | ? | unnamed/obj101.c |
-| 102 | `433c00-433d51` | 3 |  | ? |  |
-| 103 | `433d60-434246` | 15 |  | \modules5\network\pc\netmat.c |  |
+| 102 | `433c00-433d51` | 3 | 3 | ? | unnamed/obj102.c |
+| 103 | `433d60-434246` | 16 | 16 | \modules5\network\pc\netmat.c | modules5/network/pc/netmat.c |
 | 104 | `434250-43450a` | 6 |  | ? |  |
 | 105 | `434510-435795` | 15 |  | \modules5\3d\3djoint.c |  |
 | 106 | `4357a0-435e67` | 18 |  | ? |  |
