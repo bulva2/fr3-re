@@ -311,5 +311,12 @@ Worked:
 - **Strength-reduced 2D loops (row start/end offsets as induction variables) come from flat indexing**:
   `a[0][row * N + column]`, not `a[row][column]` (db_tyre.c's tyre curve tables).
 
+- **Global register ties.** Watcom's allocator hands out registers in savings order sorted by an unstable
+  `ShellSort` (OW `bld/cg/c/cgsrtlst.c`, `regalloc.c` `AssignConflicts`): equal-savings temps are ordered by the
+  whole function's conflict list. A loop that differs from an identical twin elsewhere in the function (db_tyre.c
+  vertical vs camber) may be such a tie; local spellings don't move it. Check this before a long variant hunt.
+  Scaled indexes (`[base+r*4]`) are folded after allocation (`BuildIndex`), so a stray `lea r,[x*4]` is a register
+  choice, not a source shape. OW source: `3rdparty/ow-src` (sparse clone of open-watcom-v2, `bld/cg`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

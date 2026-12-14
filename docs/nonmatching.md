@@ -136,6 +136,18 @@ too long, which pushes every later function past a 16-byte boundary (0/14 instea
    with identical source, matches. Ruled out: moving VERTICAL_LOAD to every case position, function-scope `point`
    (for one, two or all three loops), `unsigned point`, a pointer local (right length but loads too early), an
    index expression in the subscript, a float temp, `do`/`while` loops, `!=`/`<=`/`++index`, a separate counter.
+4. Why (Open Watcom cg source, `bld/cg`): the subscript is an explicit `SHL point,2 => T` until after register
+   allocation; `BuildIndex` (sib.c, in `PostOptimize`) folds it into `[base+edx*4]` only if EDX survives to the
+   store. In the camber loop `point` is allocated before `T` (T takes EDX too, the base gets EAX, fold works). In the
+   vertical loop `T` comes first and takes EAX, so the base gets EDX and the fold fails. The order comes from
+   `AssignConflicts` sorting conflicts by savings with `ShellSort` (cgsrtlst.c), which is unstable: tied conflicts
+   are ordered by the size and order of the whole list, not by anything local to the loop. Also limited global bits
+   (`AssignGlobalBits`) put conflicts ON_HOLD by a savings-sorted temp list. Removing any one of a dozen unrelated
+   cases flips it; no code-neutral rewrite found does. Ruled out as well (Dec 2026): 12,779 case and
+   declaration orders (annealing), merging loop locals into shared function-scope ones (63 combinations), every
+   spelling of the TYPE case and of the malloc/memset sizes, `register`, casts on `point`, int locals in other
+   cases, adding extra cases, 8 single-flag changes, Open Watcom 1.0/1.1 (same output). Next step if resumed: build
+   a cg that prints the sorted conflict list (savings, names) and see what the original's list must have been.
 
 ## Solved, and how (to recognise the pattern next time)
 
