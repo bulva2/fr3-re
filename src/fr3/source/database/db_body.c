@@ -543,6 +543,18 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	float best_y_scale;
 	float best_z_scale;
 	float unused;
+	DATABASE_BODY *body_data;
+	float body_width;
+	float body_height;
+	float body_length;
+	float body_width_to_length;
+	float body_scale;
+	float body_width_to_height;
+	float body_length_to_height;
+	float ratio1;
+	float ratio2;
+	float ratio3;
+	double error;
 
 	width = bounding_box[1] - bounding_box[0];
 	length = bounding_box[5] - bounding_box[4];
@@ -558,20 +570,16 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	best_z_scale = 0.0f;
 	for (list_element = new_body_database->first_element; list_element; list_element = list_element->next)
 	{
-		DATABASE_BODY *body_data = (DATABASE_BODY *)(list_element + 1);
+		body_data = (DATABASE_BODY *)(list_element + 1);
 		if (body_data->generic_body_flag)
 		{
-			float body_width = body_data->dimensions.x;
-			float body_height = body_data->dimensions.y;
-			float body_length = body_data->dimensions.z;
-			float body_width_to_length = body_width / body_length;
-			float body_scale = 1.0f / body_height;
-			float body_width_to_height = body_width * body_scale;
-			float body_length_to_height = body_length * body_scale;
-			float ratio1;
-			float ratio2;
-			float ratio3;
-			double error;
+			body_width = body_data->dimensions.x;
+			body_height = body_data->dimensions.y;
+			body_length = body_data->dimensions.z;
+			body_width_to_length = body_width / body_length;
+			body_scale = 1.0f / body_height;
+			body_width_to_height = body_width * body_scale;
+			body_length_to_height = body_length * body_scale;
 
 			if (width_to_length < body_width_to_length)
 				ratio1 = width_to_length / body_width_to_length;
@@ -585,7 +593,8 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 				ratio3 = length_to_height / body_length_to_height;
 			else
 				ratio3 = body_length_to_height / length_to_height;
-			error = fabs(1.0f - (float)fabs(ratio1 * ratio2 * ratio3));
+			ratio1 = fabs(ratio1 * ratio2 * ratio3);
+			error = fabs(1.0f - ratio1);
 			if (error < best_error)
 			{
 				best_x_scale = width / body_width;

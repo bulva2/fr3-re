@@ -163,13 +163,21 @@ holding the difference or the clamp, 4^4 combinations).
 ## db_body.c (object 539, 0x51df00-0x51ee45): 11/14
 
 Names and structs from FR2's db_body.c; FR3-only functions have our names. Left: `initialise_body_database`,
-`get_closest_database_body` (not looked at), and `calculate_body_dimensions_from_collision_spheres` (only the
+`get_closest_database_body` (slots only, see below), and `calculate_body_dimensions_from_collision_spheres` (only the
 slots of `value`'s split pieces differ). The init is 7 bytes short (ends 0x51e653, original 0x51e65a). Alignment
 padding hides that, so the later functions sit at the right addresses. Sphere append solved: one
 `new_sphere->next = NULL;` after the if/else (the compiler duplicates it into both branches as a constant store;
 written in each branch, it reused EDI, known to be zero). Still open in the init: the area block (8 bytes, below),
 `tag` in ECX where the original has ESI, and stack slots. Found earlier: `new_mass = &database_point_mass[n]; n++;`
 as two statements, `inherit_name` declared before `name`, `(float)(fabs(a) + fabs(b)) * 0.5f`.
+
+`get_closest_database_body`: code identical except stack slots (21 of 25 wrong) and the frame (0x68 vs 0x64).
+Found: `ratio1 = fabs(ratio1 * ratio2 * ratio3); error = fabs(1.0f - ratio1);` (the float product goes through
+memory; a fresh `float product` or a reused dead float stays in an FPU register). All locals at function scope
+fixed the parameter registers (x_scale in EDI). The original gives the product its own slot (ebp-0x48, ratio1 at
+-0x34); ours shares ratio1's. Ours is one 4-byte slot short, so the `double` compare temp gets padded to -0x70
+(original -0x6c). Any other variable for the product (scale, unused, body_*_to_*, ratio2) is cached in the FPU.
+Orders of the four `best_*` assignments: all 24 tried, none moves the slots.
 
 Area block, ruled out (Dec 14): `(float)sqrt`, `width*width` split into statements, no casts (0.5 turns into a qword),
 width/depth at function scope or reusing x/y/z, `#pragma aux` fsqrt (float/double, any `modify`), `-fpr`, `-fp3`,

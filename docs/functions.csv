@@ -6393,7 +6393,7 @@ address,size,name,status,score
 0x0051ea60,19,get_database_body_collision_sphere_list,matching,100.00
 0x0051ea80,122,initialise_body_database_sub_object_ids,matching,100.00
 0x0051eb00,20,walk_body_database,matching,100.00
-0x0051eb20,510,get_closest_database_body,nonmatching,60.72
+0x0051eb20,510,get_closest_database_body,nonmatching,60.56
 0x0051ed20,293,calculate_body_dimensions_from_collision_spheres,nonmatching,93.04
 0x0051ee50,398,initialise_brake_database,nonmatching,91.80
 0x0051efe0,10,deinitialise_brake_database,matching,100.00
