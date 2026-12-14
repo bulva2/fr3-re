@@ -16,7 +16,7 @@ owner = {int(r['address'], 16): r['file'] for r in csv.DictReader(open(ROOT / 'd
 
 # Exceptions that keep the object numbers stable (src comments, docs and progress.py's GROUPS use them).
 STARTS = {0x43cc20, 0x472190}  # first function of an object that begins with constants, after the linker's zeros
-UNSPLIT = {0x413ef0, 0x470910}  # real boundaries found later; splitting them renumbers every object after them
+UNSPLIT = {0x413ef0, 0x470910, 0x470f60, 0x472660, 0x4eadb0}  # real boundaries found later; splitting them renumbers every object after them
 
 objects = [[funcs[0]]]
 for a, b in zip(funcs, funcs[1:]):

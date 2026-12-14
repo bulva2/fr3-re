@@ -114,14 +114,14 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 103 | `433d60-434246` | 16 | 16 | \modules5\network\pc\netmat.c | modules5/network/pc/netmat.c |
 | 104 | `434250-43450a` | 6 | 6 | ? | unnamed/netdata.c |
 | 105 | `434510-435795` | 15 |  | \modules5\3d\3djoint.c |  |
-| 106 | `4357a0-435e67` | 18 |  | ? |  |
+| 106 | `4357a0-435e67` | 21 |  | ? |  |
 | 107 | `435e70-4360d6` | 8 |  | ? |  |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
 | 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
 | 110 | `4361a0-436f5f` | 21 |  | ? |  |
 | 111 | `436f60-437193` | 11 |  | \modules5\3d\3drelist.c |  |
 | 112 | `4371a0-437258` | 1 |  | ? |  |
-| 113 | `437260-438304` | 21 |  | ? |  |
+| 113 | `437260-438304` | 22 |  | ? |  |
 | 114 | `438310-43b77c` | 31 |  | ? |  |
 | 115 | `43b780-43cc01` | 15 |  | \modules5\3d\3dsubobj.c |  |
 | 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
@@ -131,7 +131,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 120 | `43f830-4400ba` | 11 |  | \modules5\3d\pc\3dobjbuf.c |  |
 | 121 | `4400c0-440ebd` | 5 |  | ? |  |
 | 122 | `440ec0-443549` | 43 |  | ? |  |
-| 123 | `443550-445125` | 33 |  | ? |  |
+| 123 | `443550-445125` | 34 |  | ? |  |
 | 124 | `445130-4455f1` | 11 |  | ? |  |
 | 125 | `445600-447c5e` | 31 |  | ? |  |
 | 126 | `447c60-4493a9` | 20 |  | \modules5\3d\pc\3dgeobuf.c |  |
@@ -161,11 +161,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 150 | `46ec90-46ed8c` | 5 |  | ? |  |
 | 151 | `46ed90-46efac` | 7 |  | ? |  |
 | 152 | `46efb0-46f952` | 16 |  | ? |  |
-| 153 | `46f960-4717d2` | 15 |  | \modules5\effects\pc\3dpartr.c |  |
+| 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
 | 154 | `4717e0-471f19` | 5 |  | ? |  |
 | 155 | `471f20-472174` | 9 |  | ? |  |
-| 156 | `472190-4726c4` | 29 |  | ? |  |
-| 157 | `4726d0-474421` | 47 |  | \modules5\sound\pc\soundsys.c |  |
+| 156 | `472190-4726c4` | 30 |  | ? |  |
+| 157 | `4726d0-474421` | 48 |  | \modules5\sound\pc\soundsys.c |  |
 | 158 | `474430-474aff` | 18 |  | ? |  |
 | 159 | `474b00-474c22` | 3 |  | ? |  |
 | 160 | `474c30-47536f` | 5 |  | ? |  |
@@ -173,14 +173,14 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 162 | `475620-475a17` | 15 |  | \modules5\sound\pc\mus.c |  |
 | 163 | `475a20-475e86` | 16 |  | \modules5\sound\pc\speech.c |  |
 | 164 | `475e90-476cf1` | 20 |  | \modules5\sound\pc\a_stream.c |  |
-| 165 | `476d00-4778d3` | 27 |  | ? |  |
+| 165 | `476d00-4778d3` | 29 |  | ? |  |
 | 166 | `4778e0-477e0c` | 12 |  | \modules5\input\ev_stack.c |  |
 | 167 | `477e10-478036` | 9 |  | \modules5\input\pc\inputsys.c |  |
 | 168 | `478040-4784ca` | 8 |  | \modules5\input\pc\keyboard.c |  |
 | 169 | `4784d0-479b47` | 24 |  | \modules5\input\pc\joystick.c |  |
 | 170 | `479b50-47a232` | 12 |  | \modules5\input\pc\control.c |  |
-| 171 | `47a240-47bc66` | 18 |  | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c |  |
-| 172 | `47bc70-47c5f4` | 11 |  | \modules5\input\pc\ctrl_db.c |  |
+| 171 | `47a240-47bc66` | 19 |  | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c |  |
+| 172 | `47bc70-47c5f4` | 12 |  | \modules5\input\pc\ctrl_db.c |  |
 | 173 | `47c600-47c856` | 9 |  | ? |  |
 | 174 | `47c860-47c993` | 1 |  | ? |  |
 | 175 | `47c9a0-47d9f7` | 27 |  | \modules5\ui\ui_sys\ui_sys.c |  |
@@ -274,7 +274,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 263 | `49f5c0-49ff39` | 31 |  | ? |  |
 | 264 | `49ff40-4a0351` | 7 |  | \fr3\source\game\ga_cheat.c |  |
 | 265 | `4a0360-4a297d` | 130 |  | \fr3\source\gamedata\gd_funcs.c |  |
-| 266 | `4a2980-4a4ecd` | 49 |  | ? |  |
+| 266 | `4a2980-4a4ecd` | 50 |  | ? |  |
 | 267 | `4a4ed0-4a5285` | 9 |  | ? |  |
 | 268 | `4a5290-4a5c63` | 29 |  | ? |  |
 | 269 | `4a5c70-4a6101` | 7 |  | \fr3\source\ui\ui_inter.c |  |
@@ -431,7 +431,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 420 | `4e6e50-4e86f1` | 17 |  | ? |  |
 | 421 | `4e8700-4e9e84` | 22 |  | ? |  |
 | 422 | `4e9e90-4ea114` | 3 |  | ? |  |
-| 423 | `4ea120-4eb1b1` | 17 |  | ? |  |
+| 423 | `4ea120-4eb1b1` | 18 |  | ? |  |
 | 424 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/t11_creat.c |
 | 425 | `4eb230-4eb27a` | 2 | 2 | ? | unnamed/t11_dstry.c |
 | 426 | `4eb280-4eb28f` | 1 | 1 | ? | unnamed/t11_funcs.c |
@@ -527,7 +527,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 516 | `508680-508c83` | 10 |  | ? |  |
 | 517 | `508c90-50b1b5` | 5 |  | ? |  |
 | 518 | `50b1c0-50b3e1` | 4 |  | ? |  |
-| 519 | `50b3f0-51378d` | 81 |  | ? |  |
+| 519 | `50b3f0-51378d` | 82 |  | ? |  |
 | 520 | `513790-5144d9` | 5 |  | ? |  |
 | 521 | `5144e0-514767` | 3 |  | ? |  |
 | 522 | `514770-5165fe` | 33 |  | ? |  |
@@ -567,7 +567,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 556 | `527430-527c0f` | 32 |  | ? |  |
 | 557 | `527c10-52a648` | 32 |  | \fr3\source\ai_track\ai_track.c |  |
 | 558 | `52a650-52ae85` | 4 |  | ? |  |
-| 559 | `52ae90-52f5a1` | 92 |  | \fr3\source\overlay\hud.c |  |
+| 559 | `52ae90-52f5a1` | 93 |  | \fr3\source\overlay\hud.c |  |
 | 560 | `52f5b0-5325ba` | 35 |  | ? |  |
 | 561 | `5325c0-532bf5` | 15 |  | ? |  |
 | 562 | `532c00-532ced` | 1 |  | ? |  |

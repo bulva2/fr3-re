@@ -129,14 +129,14 @@
 <rect class="done" x="386" y="160" width="11" height="11" rx="2"><title>#104 unnamed/netdata.c: 6 / 6 (649 B)</title></rect>
 <text class="muted" x="24" y="190" font-size="12">3D Engine (modules5)</text>
 <rect class="track" x="260" y="180" width="11" height="11" rx="2"><title>#105 no source: 0 / 15 (4,585 B)</title></rect>
-<rect class="track" x="274" y="180" width="11" height="11" rx="2"><title>#106 no source: 0 / 18 (1,548 B)</title></rect>
+<rect class="track" x="274" y="180" width="11" height="11" rx="2"><title>#106 no source: 0 / 21 (1,560 B)</title></rect>
 <rect class="track" x="288" y="180" width="11" height="11" rx="2"><title>#107 no source: 0 / 8 (537 B)</title></rect>
 <rect class="done" x="302" y="180" width="11" height="11" rx="2"><title>#108 unnamed/at4360e0.c: 4 / 4 (24 B)</title></rect>
 <rect class="done" x="316" y="180" width="11" height="11" rx="2"><title>#109 unnamed/at436120.c, unnamed/obj109.c: 3 / 3 (95 B)</title></rect>
 <rect class="track" x="330" y="180" width="11" height="11" rx="2"><title>#110 no source: 0 / 21 (3,369 B)</title></rect>
 <rect class="track" x="344" y="180" width="11" height="11" rx="2"><title>#111 no source: 0 / 11 (502 B)</title></rect>
 <rect class="track" x="358" y="180" width="11" height="11" rx="2"><title>#112 no source: 0 / 1 (184 B)</title></rect>
-<rect class="track" x="372" y="180" width="11" height="11" rx="2"><title>#113 no source: 0 / 21 (4,024 B)</title></rect>
+<rect class="track" x="372" y="180" width="11" height="11" rx="2"><title>#113 no source: 0 / 22 (4,028 B)</title></rect>
 <rect class="track" x="386" y="180" width="11" height="11" rx="2"><title>#114 no source: 0 / 31 (13,137 B)</title></rect>
 <rect class="track" x="400" y="180" width="11" height="11" rx="2"><title>#115 no source: 0 / 15 (5,126 B)</title></rect>
 <rect class="track" x="414" y="180" width="11" height="11" rx="2"><title>#116 no source: 0 / 50 (7,631 B)</title></rect>
@@ -146,7 +146,7 @@
 <rect class="track" x="470" y="180" width="11" height="11" rx="2"><title>#120 no source: 0 / 11 (2,103 B)</title></rect>
 <rect class="track" x="484" y="180" width="11" height="11" rx="2"><title>#121 no source: 0 / 5 (3,545 B)</title></rect>
 <rect class="track" x="498" y="180" width="11" height="11" rx="2"><title>#122 no source: 0 / 43 (9,369 B)</title></rect>
-<rect class="track" x="512" y="180" width="11" height="11" rx="2"><title>#123 no source: 0 / 33 (6,619 B)</title></rect>
+<rect class="track" x="512" y="180" width="11" height="11" rx="2"><title>#123 no source: 0 / 34 (6,627 B)</title></rect>
 <rect class="track" x="526" y="180" width="11" height="11" rx="2"><title>#124 no source: 0 / 11 (1,123 B)</title></rect>
 <rect class="track" x="540" y="180" width="11" height="11" rx="2"><title>#125 no source: 0 / 31 (9,628 B)</title></rect>
 <rect class="track" x="554" y="180" width="11" height="11" rx="2"><title>#126 no source: 0 / 20 (5,696 B)</title></rect>
@@ -177,12 +177,12 @@
 <rect class="track" x="456" y="200" width="11" height="11" rx="2"><title>#150 no source: 0 / 5 (221 B)</title></rect>
 <rect class="track" x="470" y="200" width="11" height="11" rx="2"><title>#151 no source: 0 / 7 (493 B)</title></rect>
 <rect class="track" x="484" y="200" width="11" height="11" rx="2"><title>#152 no source: 0 / 16 (2,391 B)</title></rect>
-<rect class="track" x="498" y="200" width="11" height="11" rx="2"><title>#153 no source: 0 / 15 (6,192 B)</title></rect>
+<rect class="track" x="498" y="200" width="11" height="11" rx="2"><title>#153 no source: 0 / 17 (7,641 B)</title></rect>
 <rect class="track" x="512" y="200" width="11" height="11" rx="2"><title>#154 no source: 0 / 5 (1,810 B)</title></rect>
 <rect class="track" x="526" y="200" width="11" height="11" rx="2"><title>#155 no source: 0 / 9 (528 B)</title></rect>
-<rect class="track" x="540" y="200" width="11" height="11" rx="2"><title>#156 no source: 0 / 29 (1,090 B)</title></rect>
+<rect class="track" x="540" y="200" width="11" height="11" rx="2"><title>#156 no source: 0 / 30 (1,098 B)</title></rect>
 <text class="muted" x="24" y="230" font-size="12">Sound (modules5)</text>
-<rect class="track" x="260" y="220" width="11" height="11" rx="2"><title>#157 no source: 0 / 47 (7,124 B)</title></rect>
+<rect class="track" x="260" y="220" width="11" height="11" rx="2"><title>#157 no source: 0 / 48 (7,128 B)</title></rect>
 <rect class="track" x="274" y="220" width="11" height="11" rx="2"><title>#158 no source: 0 / 18 (1,633 B)</title></rect>
 <rect class="track" x="288" y="220" width="11" height="11" rx="2"><title>#159 no source: 0 / 3 (278 B)</title></rect>
 <rect class="track" x="302" y="220" width="11" height="11" rx="2"><title>#160 no source: 0 / 5 (1,814 B)</title></rect>
@@ -190,15 +190,15 @@
 <rect class="track" x="330" y="220" width="11" height="11" rx="2"><title>#162 no source: 0 / 15 (909 B)</title></rect>
 <rect class="track" x="344" y="220" width="11" height="11" rx="2"><title>#163 no source: 0 / 16 (1,001 B)</title></rect>
 <rect class="track" x="358" y="220" width="11" height="11" rx="2"><title>#164 no source: 0 / 20 (3,547 B)</title></rect>
-<rect class="track" x="372" y="220" width="11" height="11" rx="2"><title>#165 no source: 0 / 27 (2,749 B)</title></rect>
+<rect class="track" x="372" y="220" width="11" height="11" rx="2"><title>#165 no source: 0 / 29 (2,818 B)</title></rect>
 <text class="muted" x="24" y="250" font-size="12">Input (modules5)</text>
 <rect class="track" x="260" y="240" width="11" height="11" rx="2"><title>#166 no source: 0 / 12 (1,237 B)</title></rect>
 <rect class="track" x="274" y="240" width="11" height="11" rx="2"><title>#167 no source: 0 / 9 (489 B)</title></rect>
 <rect class="track" x="288" y="240" width="11" height="11" rx="2"><title>#168 no source: 0 / 8 (1,088 B)</title></rect>
 <rect class="track" x="302" y="240" width="11" height="11" rx="2"><title>#169 no source: 0 / 24 (5,598 B)</title></rect>
 <rect class="track" x="316" y="240" width="11" height="11" rx="2"><title>#170 no source: 0 / 12 (1,656 B)</title></rect>
-<rect class="track" x="330" y="240" width="11" height="11" rx="2"><title>#171 no source: 0 / 18 (6,127 B)</title></rect>
-<rect class="track" x="344" y="240" width="11" height="11" rx="2"><title>#172 no source: 0 / 11 (2,340 B)</title></rect>
+<rect class="track" x="330" y="240" width="11" height="11" rx="2"><title>#171 no source: 0 / 19 (6,278 B)</title></rect>
+<rect class="track" x="344" y="240" width="11" height="11" rx="2"><title>#172 no source: 0 / 12 (2,345 B)</title></rect>
 <rect class="track" x="358" y="240" width="11" height="11" rx="2"><title>#173 no source: 0 / 9 (515 B)</title></rect>
 <rect class="track" x="372" y="240" width="11" height="11" rx="2"><title>#174 no source: 0 / 1 (307 B)</title></rect>
 <text class="muted" x="24" y="270" font-size="12">UI Engine (modules5)</text>
@@ -295,7 +295,7 @@
 <rect class="track" x="484" y="308" width="11" height="11" rx="2"><title>#264 no source: 0 / 7 (1,000 B)</title></rect>
 <rect class="track" x="498" y="308" width="11" height="11" rx="2"><title>#265 no source: 0 / 130 (8,719 B)</title></rect>
 <text class="muted" x="24" y="338" font-size="12">Game UI &amp; Screens (fr3)</text>
-<rect class="track" x="260" y="328" width="11" height="11" rx="2"><title>#266 no source: 0 / 49 (9,145 B)</title></rect>
+<rect class="track" x="260" y="328" width="11" height="11" rx="2"><title>#266 no source: 0 / 50 (9,150 B)</title></rect>
 <rect class="track" x="274" y="328" width="11" height="11" rx="2"><title>#267 no source: 0 / 9 (888 B)</title></rect>
 <rect class="track" x="288" y="328" width="11" height="11" rx="2"><title>#268 no source: 0 / 29 (2,299 B)</title></rect>
 <rect class="track" x="302" y="328" width="11" height="11" rx="2"><title>#269 no source: 0 / 7 (818 B)</title></rect>
@@ -453,7 +453,7 @@
 <rect class="track" x="554" y="390" width="11" height="11" rx="2"><title>#420 no source: 0 / 17 (6,165 B)</title></rect>
 <rect class="track" x="568" y="390" width="11" height="11" rx="2"><title>#421 no source: 0 / 22 (5,849 B)</title></rect>
 <rect class="track" x="582" y="390" width="11" height="11" rx="2"><title>#422 no source: 0 / 3 (627 B)</title></rect>
-<rect class="track" x="596" y="390" width="11" height="11" rx="2"><title>#423 no source: 0 / 17 (4,072 B)</title></rect>
+<rect class="track" x="596" y="390" width="11" height="11" rx="2"><title>#423 no source: 0 / 18 (4,077 B)</title></rect>
 <rect class="done" x="610" y="390" width="11" height="11" rx="2"><title>#424 unnamed/t11_creat.c: 2 / 2 (101 B)</title></rect>
 <rect class="done" x="624" y="390" width="11" height="11" rx="2"><title>#425 unnamed/t11_dstry.c: 2 / 2 (72 B)</title></rect>
 <rect class="done" x="638" y="390" width="11" height="11" rx="2"><title>#426 unnamed/t11_funcs.c: 1 / 1 (15 B)</title></rect>
@@ -551,7 +551,7 @@
 <rect class="track" x="288" y="458" width="11" height="11" rx="2"><title>#516 no source: 0 / 10 (1,460 B)</title></rect>
 <rect class="track" x="302" y="458" width="11" height="11" rx="2"><title>#517 no source: 0 / 5 (9,484 B)</title></rect>
 <rect class="track" x="316" y="458" width="11" height="11" rx="2"><title>#518 no source: 0 / 4 (514 B)</title></rect>
-<rect class="track" x="330" y="458" width="11" height="11" rx="2"><title>#519 no source: 0 / 81 (32,923 B)</title></rect>
+<rect class="track" x="330" y="458" width="11" height="11" rx="2"><title>#519 no source: 0 / 82 (32,927 B)</title></rect>
 <rect class="track" x="344" y="458" width="11" height="11" rx="2"><title>#520 no source: 0 / 5 (3,393 B)</title></rect>
 <rect class="track" x="358" y="458" width="11" height="11" rx="2"><title>#521 no source: 0 / 3 (631 B)</title></rect>
 <rect class="track" x="372" y="458" width="11" height="11" rx="2"><title>#522 no source: 0 / 33 (7,577 B)</title></rect>
@@ -594,7 +594,7 @@
 <rect class="track" x="288" y="518" width="11" height="11" rx="2"><title>#556 no source: 0 / 32 (1,719 B)</title></rect>
 <rect class="track" x="302" y="518" width="11" height="11" rx="2"><title>#557 no source: 0 / 32 (10,551 B)</title></rect>
 <rect class="track" x="316" y="518" width="11" height="11" rx="2"><title>#558 no source: 0 / 4 (2,083 B)</title></rect>
-<rect class="track" x="330" y="518" width="11" height="11" rx="2"><title>#559 no source: 0 / 92 (17,154 B)</title></rect>
+<rect class="track" x="330" y="518" width="11" height="11" rx="2"><title>#559 no source: 0 / 93 (17,161 B)</title></rect>
 <rect class="track" x="344" y="518" width="11" height="11" rx="2"><title>#560 no source: 0 / 35 (12,022 B)</title></rect>
 <rect class="track" x="358" y="518" width="11" height="11" rx="2"><title>#561 no source: 0 / 15 (1,470 B)</title></rect>
 <text class="muted" x="24" y="548" font-size="12">CRT Tail / Thunks</text>
@@ -647,21 +647,21 @@
 <rect class="done" x="420" y="678" width="254.6" height="10" rx="5"/>
 <text x="776" y="687" font-size="13" text-anchor="end">94.3%</text>
 <text x="24" y="709" font-size="13">3D Engine (modules5)</text>
-<text class="muted" x="408" y="709" font-size="12" text-anchor="end">31 obj · 7 / 591 fn</text>
+<text class="muted" x="408" y="709" font-size="12" text-anchor="end">31 obj · 7 / 596 fn</text>
 <rect class="track" x="420" y="700" width="270" height="10" rx="5"/>
 <rect class="part" x="420" y="700" width="10.0" height="10" rx="5"/>
 <rect class="done" x="420" y="700" width="10.0" height="10" rx="5"/>
 <text x="776" y="709" font-size="13" text-anchor="end">0.1%</text>
 <text x="24" y="731" font-size="13">Track &amp; Effects (modules5)</text>
-<text class="muted" x="408" y="731" font-size="12" text-anchor="end">21 obj · 0 / 289 fn</text>
+<text class="muted" x="408" y="731" font-size="12" text-anchor="end">21 obj · 0 / 292 fn</text>
 <rect class="track" x="420" y="722" width="270" height="10" rx="5"/>
 <text x="776" y="731" font-size="13" text-anchor="end">0.0%</text>
 <text x="24" y="753" font-size="13">Sound (modules5)</text>
-<text class="muted" x="408" y="753" font-size="12" text-anchor="end">9 obj · 0 / 157 fn</text>
+<text class="muted" x="408" y="753" font-size="12" text-anchor="end">9 obj · 0 / 160 fn</text>
 <rect class="track" x="420" y="744" width="270" height="10" rx="5"/>
 <text x="776" y="753" font-size="13" text-anchor="end">0.0%</text>
 <text x="24" y="775" font-size="13">Input (modules5)</text>
-<text class="muted" x="408" y="775" font-size="12" text-anchor="end">9 obj · 0 / 104 fn</text>
+<text class="muted" x="408" y="775" font-size="12" text-anchor="end">9 obj · 0 / 106 fn</text>
 <rect class="track" x="420" y="766" width="270" height="10" rx="5"/>
 <text x="776" y="775" font-size="13" text-anchor="end">0.0%</text>
 <text x="24" y="797" font-size="13">UI Engine (modules5)</text>
@@ -677,11 +677,11 @@
 <rect class="done" x="420" y="810" width="10.0" height="10" rx="5"/>
 <text x="776" y="819" font-size="13" text-anchor="end">0.2%</text>
 <text x="24" y="841" font-size="13">Game UI &amp; Screens (fr3)</text>
-<text class="muted" x="408" y="841" font-size="12" text-anchor="end">61 obj · 0 / 937 fn</text>
+<text class="muted" x="408" y="841" font-size="12" text-anchor="end">61 obj · 0 / 938 fn</text>
 <rect class="track" x="420" y="832" width="270" height="10" rx="5"/>
 <text x="776" y="841" font-size="13" text-anchor="end">0.0%</text>
 <text x="24" y="863" font-size="13">Entities (fr3)</text>
-<text class="muted" x="408" y="863" font-size="12" text-anchor="end">175 obj · 152 / 1,151 fn</text>
+<text class="muted" x="408" y="863" font-size="12" text-anchor="end">175 obj · 152 / 1,152 fn</text>
 <rect class="track" x="420" y="854" width="270" height="10" rx="5"/>
 <rect class="part" x="420" y="854" width="10.1" height="10" rx="5"/>
 <rect class="done" x="420" y="854" width="10.1" height="10" rx="5"/>
@@ -693,7 +693,7 @@
 <rect class="done" x="420" y="876" width="30.5" height="10" rx="5"/>
 <text x="776" y="885" font-size="13" text-anchor="end">11.3%</text>
 <text x="24" y="907" font-size="13">Physics (fr3)</text>
-<text class="muted" x="408" y="907" font-size="12" text-anchor="end">9 obj · 0 / 224 fn</text>
+<text class="muted" x="408" y="907" font-size="12" text-anchor="end">9 obj · 0 / 225 fn</text>
 <rect class="track" x="420" y="898" width="270" height="10" rx="5"/>
 <text x="776" y="907" font-size="13" text-anchor="end">0.0%</text>
 <text x="24" y="929" font-size="13">App3D &amp; AppSound (fr3)</text>
@@ -709,7 +709,7 @@
 <rect class="done" x="420" y="942" width="176.5" height="10" rx="5"/>
 <text x="776" y="951" font-size="13" text-anchor="end">65.4%</text>
 <text x="24" y="973" font-size="13">Renderer, Race, AI Track, HUD</text>
-<text class="muted" x="408" y="973" font-size="12" text-anchor="end">8 obj · 0 / 285 fn</text>
+<text class="muted" x="408" y="973" font-size="12" text-anchor="end">8 obj · 0 / 286 fn</text>
 <rect class="track" x="420" y="964" width="270" height="10" rx="5"/>
 <text x="776" y="973" font-size="13" text-anchor="end">0.0%</text>
 <text x="24" y="995" font-size="13">CRT Tail / Thunks</text>
