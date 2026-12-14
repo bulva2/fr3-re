@@ -342,5 +342,18 @@ Worked:
 - A parameter register that is clobbered but not saved also shows up as EBX missing from the pushes (func_4331e0's third
   parameter).
 
+- **A NULL test on a pointer that was just dereferenced** (`test byte [ebx+0x3c],1; je next; test ebx,ebx; je next`) is a
+  cleared variable: `if (node) { packet = ...; if (unwanted) packet = 0; } else packet = 0; if (packet && ...)`. The compiler
+  threads the jumps, so the `packet = 0` stores are gone, but they decide the block order (net.c func_430440).
+- **Block order is branch prediction** (`Predictor` in OW `bld/cg/c/object.c`): between two equal successors, the one that
+  calls a function is taken to be unlikely. An out-of-line body that contains calls points to an `else` with a plain store.
+- `(float)ceil(x)` / `(float)fabs(x)` assigned to an int: the cast emits no code but moves stack slots (func_430220).
+- **A loop's hoisted constant landing one instruction too early** means the original has a block boundary before the loop, e.g.
+  a folded outer loop: `result = 0; while (result != 4) { while (f() != 4); result = 4; }` (net.c func_430a50).
+- `[reg], [reg+4], ...` stores through a register holding a global's address: `WRITE_INT(p, x)` (`(p) += 4, *(int *)((p) - 4)`).
+- A second packet/machine variable for each section (block-scoped) instead of one shared one fixed three functions in net.c.
+- **Inline asm leads:** besides fpu.c, 33 unmatched functions hold a `fistp` without the `__CHP` call a C cast makes (0x429480,
+  0x4295f0, 0x42b980, 0x451670, ...): probably fpu.c's `#pragma aux` store, from a shared header. No other asm is evident.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

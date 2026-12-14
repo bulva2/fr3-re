@@ -211,6 +211,9 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| net.c `func_430440` | a block that should be out of line comes out in line, register roles follow | `if (node) { ...; if (unwanted) packet = 0; } else packet = 0; if (packet ...)`, a block-scoped `packet` per section |
+| net.c `func_430220` | only stack slots differ | `(float)ceil(...)` |
+| net.c `func_430a50` | hoisted buffer address one instruction too early, EDI/ESI swapped | a folded outer loop around the receive loop |
 | `inflate_blocks`, `lm_init` | two stores swapped (looked like swapped stack slots) | `b = 0; k = 0;` instead of `b = k = 0;` |
 | `AsyncRemoveUpdate` | two `xor` zeroings in the wrong order (~60 source variants failed) | flag `-zu` |
 | `AsyncAddUpdate` | two stores swapped once `-zu` was on | natural order `fn` then `data` |

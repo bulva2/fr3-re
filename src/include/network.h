@@ -24,13 +24,13 @@ typedef struct
 typedef struct
 {
 	NETWORK_PACKET_ID x00;
-	unsigned short id : 13;
-	unsigned short flags : 3;
+	unsigned short system : 1;
+	unsigned short slot : 15;
 	short length;
 	unsigned char type;
 	unsigned char sequence;
 	signed char sub_sequence;
-	unsigned char count;
+	signed char count;
 } NETWORK_PACKET_HEADER;
 
 typedef struct

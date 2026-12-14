@@ -86,8 +86,8 @@ void func_433e80(NETWORK_SESSION_SEARCH *search)
 		{
 			NETWORK_PACKET_HEADER header;
 
-			header.flags = 0;
-			header.id = 0x1fff;
+			header.system = 1;
+			header.slot = 0xfff;
 			header.sequence = 0;
 			header.length = 0;
 			header.type = 8;

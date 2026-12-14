@@ -443,8 +443,8 @@ void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 		{
 			char *data = packet.data;
 
-			packet.header.flags = 0;
-			packet.header.id = 0x1fff;
+			packet.header.system = 1;
+			packet.header.slot = 0xfff;
 			packet.header.sequence = 0;
 			packet.header.type = 9;
 			packet.header.sub_sequence = 0;
