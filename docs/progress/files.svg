@@ -583,7 +583,7 @@
 <rect class="done" x="358" y="498" width="11" height="11" rx="2"><title>#546 fr3/source/database/db_game.c: 6 / 6 (1,085 B)</title></rect>
 <rect class="done" x="372" y="498" width="11" height="11" rx="2"><title>#547 fr3/source/database/db_gearb.c: 5 / 5 (678 B)</title></rect>
 <rect class="done" x="386" y="498" width="11" height="11" rx="2"><title>#548 fr3/source/database/db_mat.c: 8 / 8 (737 B)</title></rect>
-<rect class="part" x="400" y="498" width="11" height="11" rx="2"><title>#549 fr3/source/database/db_tyre.c: 9 / 14 (2,244 B)</title></rect>
+<rect class="part" x="400" y="498" width="11" height="11" rx="2"><title>#549 fr3/source/database/db_tyre.c: 13 / 14 (2,244 B)</title></rect>
 <rect class="done" x="414" y="498" width="11" height="11" rx="2"><title>#550 fr3/source/database/db_setup.c: 5 / 5 (2,499 B)</title></rect>
 <rect class="part" x="428" y="498" width="11" height="11" rx="2"><title>#551 fr3/source/database/db_track.c: 17 / 18 (1,965 B)</title></rect>
 <rect class="done" x="442" y="498" width="11" height="11" rx="2"><title>#552 unnamed/bodylist.c: 19 / 19 (803 B)</title></rect>
@@ -703,11 +703,11 @@
 <rect class="done" x="420" y="920" width="10.0" height="10" rx="5"/>
 <text x="776" y="929" font-size="13" text-anchor="end">1.0%</text>
 <text x="24" y="951" font-size="13">Database (fr3)</text>
-<text class="muted" x="408" y="951" font-size="12" text-anchor="end">15 obj · 113 / 156 fn</text>
+<text class="muted" x="408" y="951" font-size="12" text-anchor="end">15 obj · 117 / 156 fn</text>
 <rect class="track" x="420" y="942" width="270" height="10" rx="5"/>
 <rect class="part" x="420" y="942" width="192.5" height="10" rx="5"/>
-<rect class="done" x="420" y="942" width="141.0" height="10" rx="5"/>
-<text x="776" y="951" font-size="13" text-anchor="end">52.2%</text>
+<rect class="done" x="420" y="942" width="145.6" height="10" rx="5"/>
+<text x="776" y="951" font-size="13" text-anchor="end">53.9%</text>
 <text x="24" y="973" font-size="13">Renderer, Race, AI Track, HUD</text>
 <text class="muted" x="408" y="973" font-size="12" text-anchor="end">8 obj · 0 / 286 fn</text>
 <rect class="track" x="420" y="964" width="270" height="10" rx="5"/>
@@ -750,8 +750,8 @@
 <text class="muted" x="56" y="1185" font-size="13" text-anchor="end">549</text>
 <text x="68" y="1185" font-size="13">fr3/source/database/db_tyre.c</text>
 <rect class="track" x="420" y="1176" width="270" height="10" rx="5"/>
-<rect class="part" x="420" y="1176" width="173.6" height="10" rx="5"/>
-<text x="776" y="1185" font-size="13" text-anchor="end">9 / 14</text>
+<rect class="part" x="420" y="1176" width="250.7" height="10" rx="5"/>
+<text x="776" y="1185" font-size="13" text-anchor="end">13 / 14</text>
 <text class="muted" x="56" y="1207" font-size="13" text-anchor="end">551</text>
 <text x="68" y="1207" font-size="13">fr3/source/database/db_track.c</text>
 <rect class="track" x="420" y="1198" width="270" height="10" rx="5"/>

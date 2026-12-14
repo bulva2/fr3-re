@@ -312,23 +312,21 @@ LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre)
 // FUNCTION: 0x522500
 float *get_tyre_sound_curve(DATABASE_TYRE *tyre, int type)
 {
+	if (tyre->sound_info)
+		return tyre->sound_info->curve[type];
 	while (!tyre->sound_info)
-	{
-		while (!tyre->sound_info)
-			tyre = tyre->parent;
-	}
-	return tyre->sound_info->curve[type];
+		tyre = tyre->parent;
+	return get_tyre_sound_curve(tyre, type);
 }
 
 // FUNCTION: 0x522540
 TYRE_SOUND_INFO *get_tyre_sound_info(DATABASE_TYRE *tyre)
 {
+	if (tyre->sound_info)
+		return tyre->sound_info;
 	while (!tyre->sound_info)
-	{
-		while (!tyre->sound_info)
-			tyre = tyre->parent;
-	}
-	return tyre->sound_info;
+		tyre = tyre->parent;
+	return get_tyre_sound_info(tyre);
 }
 
 // FUNCTION: 0x522560
@@ -338,11 +336,13 @@ float calculate_tyre_patch_grip(DATABASE_TYRE *tyre, float x)
 
 	if (x != 0.0f)
 	{
-		x = x * x;
-		x = x * x * x;
-		x = x * x * x;
-		x = x * x * x;
-		grip = fabs(x * x) * grip;
+		float p = x * x;
+
+		p = p * p * p;
+		p = p * p * p;
+		p = p * p * p;
+		p *= p;
+		grip = (float)fabs(p) * grip;
 	}
 	if (grip > 0.0f)
 		return grip;
@@ -354,8 +354,8 @@ float get_tyre_sound_value(DATABASE_TYRE *tyre, int type, float x)
 {
 	float *curve = get_tyre_sound_curve(tyre, type);
 	float position;
-	float fraction;
 	int point;
+	float fraction;
 
 	x *= (float)(NUMBER_OF_SOUND_CURVE_POINTS - 1);
 	position = fabs(x);

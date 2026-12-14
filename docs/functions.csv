@@ -6472,10 +6472,10 @@ address,size,name,status,score
 0x005224a0,31,get_tyre_camber_thrust,matching,100.00
 0x005224c0,31,get_tyre_longitudinal_combined_values,matching,100.00
 0x005224e0,31,get_tyre_lateral_combined_values,matching,100.00
-0x00522500,50,get_tyre_sound_curve,nonmatching,63.16
-0x00522540,27,get_tyre_sound_info,nonmatching,34.78
-0x00522560,112,calculate_tyre_patch_grip,nonmatching,51.11
-0x005225d0,229,get_tyre_sound_value,nonmatching,90.12
+0x00522500,50,get_tyre_sound_curve,matching,100.00
+0x00522540,27,get_tyre_sound_info,matching,100.00
+0x00522560,112,calculate_tyre_patch_grip,matching,100.00
+0x005225d0,229,get_tyre_sound_value,matching,100.00
 0x005226c0,69,copy_tyre_data,matching,100.00
 0x00522710,55,get_database_tyre_data,matching,100.00
 0x00522750,7,get_tyre_database_constant,matching,100.00
