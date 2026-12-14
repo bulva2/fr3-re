@@ -354,8 +354,9 @@ Worked:
 - A second packet/machine variable for each section (block-scoped) instead of one shared one fixed three functions in net.c.
 - Two stack copies of one parameter (`[ebp-0x18]` and `[ebp-0x1c]`, read in turn) are FR2's `void *void_data` with a typed
   local `T *data = void_data;` (netdata.c, twice). A caller loading a register the callee ignores means an unused parameter.
-- **Inline asm leads:** besides fpu.c, 33 unmatched functions hold a `fistp` without the `__CHP` call a C cast makes (0x429480,
-  0x4295f0, 0x42b980, 0x451670, ...): probably fpu.c's `#pragma aux` store, from a shared header. No other asm is evident.
+- **No inline asm is known besides fpu.c** (docs/inline-asm.md, `tools/asmscan.py`). `fistp`s with no `__CHP` right before them
+  are plain C casts: the scheduler runs several `__CHP` calls first and the `fistp`s after. `fyl2x` is `log()`, `f2xm1` is `exp()`.
+  Asm made only of ordinary instructions can't be detected. docs/inline-asm.md also lists 76 bad functions.csv entries.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -1,3 +1,4 @@
 .githooks/* text eol=lf
 *.sh text eol=lf
 src/** text eol=crlf
+tools/*.c text eol=crlf
