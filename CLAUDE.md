@@ -246,8 +246,9 @@ Worked:
 
 - **Oversized functions.csv entries merge objects.** An entry whose size runs over zero padding makes
   filemap_ranges.py join two objects (object 456 showed 2/9). Dec 2026 check: no entry spans zero padding any more.
-  Four overlaps are left on purpose: 0x413ec2, 0x4b2300, 0x4b4700 and 0x4ba0c0 are bogus Ghidra entries that start
-  mid-instruction inside 0x413ec0/0x4b2290/0x4b4620/0x4ba0b0; delete them when those functions are worked on.
+  76 Ghidra entries that weren't functions (blocks of a function, mid-instruction starts, tables) were removed and their
+  owners' sizes corrected. `tools/ghidra_fixup.py` would bring them back: delete the rows in asmscan.py's `BAD_ENTRIES`
+  and restore the sizes from git afterwards.
 
 - **Switch tails** (gameplay.c `initialise_gameplay_system`): when some cases jump back to one shared tail and later
   ones carry copies, look where each block sits. An `if` body placed after a later case was a `goto` to a label
@@ -362,7 +363,7 @@ Worked:
   local `T *data = void_data;` (netdata.c, twice). A caller loading a register the callee ignores means an unused parameter.
 - **No inline asm is known besides fpu.c** (docs/inline-asm.md, `tools/asmscan.py`). `fistp`s with no `__CHP` right before them
   are plain C casts: the scheduler runs several `__CHP` calls first and the `fistp`s after. `fyl2x` is `log()`, `f2xm1` is `exp()`.
-  Asm made only of ordinary instructions can't be detected. docs/inline-asm.md also lists 76 bad functions.csv entries.
+  Asm made only of ordinary instructions can't be detected.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

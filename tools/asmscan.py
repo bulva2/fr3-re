@@ -26,8 +26,9 @@ CHP = 0x53395a
 PROBES = ROOT / 'tools' / 'asmscan_tests.c'
 ASM_SOURCES = {'fpu.c'}  # sources with a pragma aux: their matching functions prove nothing about the compiler
 
-# Entries of functions.csv that are not functions. They are left out of the scan; the code around them is covered by
-# the function they sit in. 'data' = a constant or jump table, 'mid' = starts inside an instruction of the function
+# Entries Ghidra makes that are not functions. They were removed from functions.csv; the list stays because
+# ghidra_fixup.py would bring them back, and so the scan skips them if they are there. Their code is covered by the
+# function they sit in. 'data' = a constant or jump table, 'mid' = starts inside an instruction of the function
 # before it, 'tail' = a later block of the code before it (an instruction boundary, but not a function). Where
 # functions.csv lacks that code's real start, it shows up in the scan of the gaps.
 BAD_ENTRIES = {
@@ -442,7 +443,7 @@ def main():
         for x, c, what in found:
             print(f'  {c}  0x{a:x} {funcs[a]["name"]} +0x{x - a:x}  {what}')
             show(seen, x)
-    print(f'{total} unfinished functions scanned, {flagged} with hits; {len(BAD_ENTRIES)} bad entries left out')
+    print(f'{total} unfinished functions scanned, {flagged} with hits; {len(BAD_ENTRIES.keys() & funcs.keys())} bad entries left out')
     for a, p in problems:
         print(f'  flow of 0x{a:x}: {p}')
 

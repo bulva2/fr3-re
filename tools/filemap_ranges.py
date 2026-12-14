@@ -14,11 +14,15 @@ img, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
 funcs = sorted(csv.DictReader(open(ROOT / 'docs' / 'functions.csv')), key=lambda r: int(r['address'], 16))
 owner = {int(r['address'], 16): r['file'] for r in csv.DictReader(open(ROOT / 'docs' / 'file-map.csv')) if r['file']}
 
+# Exceptions that keep the object numbers stable (src comments, docs and progress.py's GROUPS use them).
+STARTS = {0x43cc20, 0x472190}  # first function of an object that begins with constants, after the linker's zeros
+UNSPLIT = {0x413ef0, 0x470910}  # real boundaries found later; splitting them renumbers every object after them
+
 objects = [[funcs[0]]]
 for a, b in zip(funcs, funcs[1:]):
     end, nxt = int(a['address'], 16) + int(a['size']), int(b['address'], 16)
     gap = img[end - base:nxt - base]
-    if gap and not any(gap):
+    if nxt in STARTS or gap and not any(gap) and nxt not in UNSPLIT:
         objects.append([])
     objects[-1].append(b)
 

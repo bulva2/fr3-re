@@ -1,7 +1,7 @@
 # Inline assembly in fr3.exe
 
 **Result: the only inline assembly the scan can prove is fpu.c's `fistp dword ptr [edi]` (0x40a070, 0x40a090), which
-is already matched. None of the 5824 unfinished functions contains an instruction or sequence that needs asm.**
+is already matched. None of the 5842 unfinished functions contains an instruction or sequence that needs asm.**
 Asm made only of ordinary instructions can't be excluded (see "What the scan can't see").
 
 | Confidence | Unfinished functions |
@@ -28,7 +28,7 @@ compiles the probes in `tools/asmscan_tests.c` with the project's flags, validat
 | 0x504aa0 (`fldl2e`, `fprem`, `f2xm1`, `fscale`) | `exp()` inlined twice (0x504ee3, 0x505054): same 18 bytes as probe `b_exp`. |
 | 0x4703f0, 0x4c0050, 0x512590, 0x525d10 | Bad entries: start inside an instruction. |
 | 0x4be2b0, 0x4c04f0, 0x4c0520 | Bad entries: a jump table and float constants. |
-| 0x4b3770 | A real function whose size in functions.csv is cut short by a jump table in its middle. No asm. |
+| 0x4b3770 | A real function whose size in functions.csv is too short. No asm. |
 
 ## The helper
 
@@ -65,7 +65,7 @@ Evidence is the first matching function with the form (its source has no pragma 
 | `add m32,imm` | 5 | 6 | 0x404930 |
 | `add m32,r32` | 14 | 61 | 0x401940 |
 | `add r16,m16` | 1 | 0 | 0x403cd0 |
-| `add r32,imm` | 556 | 4804 | 0x401010, probe a_int_mem |
+| `add r32,imm` | 556 | 4807 | 0x401010, probe a_int_mem |
 | `add r32,m32` | 17 | 208 | 0x401660, probe d_and16 |
 | `add r32,r32` | 341 | 2518 | 0x401190, probe a_int |
 | `add r8,imm` | 0 | 4 | probe a_char |
@@ -76,13 +76,13 @@ Evidence is the first matching function with the form (its source has no pragma 
 | `and m8,imm` | 2 | 92 | 0x430220, probe a_bits |
 | `and m8,r8` | 0 | 2 | probe a_char2 |
 | `and r16,imm` | 0 | 16 | probe e_handle2 |
-| `and r32,imm` | 148 | 1188 | 0x4012e0, probe a_int_mem |
+| `and r32,imm` | 148 | 1192 | 0x4012e0, probe a_int_mem |
 | `and r32,m32` | 5 | 21 | 0x403430 |
 | `and r32,r32` | 35 | 138 | 0x401190, probe a_int |
 | `and r8,imm` | 71 | 377 | 0x4012e0, probe a_short |
 | `and r8,r8` | 0 | 3 | probe a_char |
-| `call imm` | 2296 | 25239 | 0x401030, probe a_i64 |
-| `call m32` | 25 | 4716 | 0x401140 |
+| `call imm` | 2296 | 25281 | 0x401030, probe a_i64 |
+| `call m32` | 25 | 4722 | 0x401140 |
 | `call r32` | 14 | 23 | 0x409e90, probe a_shortret |
 | `cdq` | 4 | 6 | 0x40b0b0, probe b_abs |
 | `cmp m16,imm` | 8 | 47 | 0x4048c0, probe a_shortcmp |
@@ -91,8 +91,8 @@ Evidence is the first matching function with the form (its source has no pragma 
 | `cmp r16,imm` | 23 | 72 | 0x403100, probe a_shortcmp |
 | `cmp r16,m16` | 6 | 5 | 0x403930 |
 | `cmp r16,r16` | 0 | 4 | probe a_ushort |
-| `cmp r32,imm` | 386 | 4342 | 0x401010, probe a_i64cmp |
-| `cmp r32,m32` | 88 | 743 | 0x401030, probe c_idivm |
+| `cmp r32,imm` | 386 | 4351 | 0x401010, probe a_i64cmp |
+| `cmp r32,m32` | 88 | 746 | 0x401030, probe c_idivm |
 | `cmp r32,r32` | 225 | 1637 | 0x401660, probe a_shortcmp |
 | `cmp r8,imm` | 88 | 111 | 0x4019b0, probe a_bits |
 | `cmp r8,m8` | 13 | 31 | 0x401f60 |
@@ -161,33 +161,33 @@ Evidence is the first matching function with the form (its source has no pragma 
 | `imul r32,m32` | 1 | 18 | 0x403a60 |
 | `imul r32,m32,imm` | 0 | 271 | probe e_rand |
 | `imul r32,r32` | 3 | 220 | 0x4018c0, probe a_int |
-| `imul r32,r32,imm` | 17 | 412 | 0x401500 |
+| `imul r32,r32,imm` | 17 | 415 | 0x401500 |
 | `inc m16` | 12 | 3 | 0x403100 |
 | `inc m32` | 19 | 128 | 0x403100, probe b_enable |
 | `inc m8` | 0 | 4 | probe c_incm8 |
-| `inc r32` | 225 | 1858 | 0x4010c0, probe a_int_mem |
+| `inc r32` | 225 | 1859 | 0x4010c0, probe a_int_mem |
 | `inc r8` | 0 | 5 | probe a_char |
-| `jcc imm` | 2027 | 17727 | 0x401010, probe a_shortcmp |
-| `jmp imm` | 535 | 5553 | 0x401030, probe a_char2 |
+| `jcc imm` | 2027 | 17748 | 0x401010, probe a_shortcmp |
+| `jmp imm` | 535 | 5560 | 0x401030, probe a_char2 |
 | `jmp m32` | 11 | 240 | 0x405e40, probe a_switch_dense |
-| `lea r32,m32` | 1036 | 10672 | 0x401190, probe a_int |
+| `lea r32,m32` | 1036 | 10674 | 0x401190, probe a_int |
 | `mov m16,imm` | 21 | 66 | 0x402510 |
 | `mov m16,r16` | 114 | 317 | 0x4012e0, probe a_int_mem |
 | `mov m32,imm` | 368 | 3418 | 0x401890, probe a_i64mem |
-| `mov m32,r32` | 1985 | 22405 | 0x401010, probe a_int_mem |
+| `mov m32,r32` | 1985 | 22406 | 0x401010, probe a_int_mem |
 | `mov m8,imm` | 36 | 281 | 0x4019b0, probe a_char2 |
-| `mov m8,r8` | 227 | 2349 | 0x401390, probe a_int_mem |
+| `mov m8,r8` | 227 | 2355 | 0x401390, probe a_int_mem |
 | `mov r16,m16` | 183 | 604 | 0x4012e0, probe a_int_mem |
 | `mov r16,r16` | 15 | 33 | 0x403a60, probe a_ushort |
-| `mov r32,imm` | 1430 | 18695 | 0x401030, probe a_uns |
-| `mov r32,m32` | 3505 | 44067 | 0x401030, probe a_int_mem |
-| `mov r32,r32` | 2515 | 20110 | 0x401030, probe a_int |
-| `mov r8,imm` | 19 | 369 | 0x401b50, probe a_char2 |
-| `mov r8,m8` | 407 | 2871 | 0x401390, probe a_int_mem |
+| `mov r32,imm` | 1430 | 18733 | 0x401030, probe a_uns |
+| `mov r32,m32` | 3505 | 44090 | 0x401030, probe a_int_mem |
+| `mov r32,r32` | 2515 | 20130 | 0x401030, probe a_int |
+| `mov r8,imm` | 19 | 370 | 0x401b50, probe a_char2 |
+| `mov r8,m8` | 407 | 2875 | 0x401390, probe a_int_mem |
 | `mov r8,r8` | 93 | 410 | 0x4018c0, probe a_shift |
 | `movsd m32,m32` | 40 | 1472 | 0x40b080, probe a_copy |
 | `movsx r16,m8` | 0 | 16 | probe a_scharload |
-| `movsx r32,m8` | 0 | 77 | probe a_scharload |
+| `movsx r32,m8` | 0 | 80 | probe a_scharload |
 | `movsx r32,r16` | 1 | 4 | 0x523510, probe a_short |
 | `movsx r32,r8` | 0 | 2 | probe a_scharload |
 | `movzx r32,m8` | 2 | 27 | 0x4084e0, probe a_char2 |
@@ -208,12 +208,12 @@ Evidence is the first matching function with the form (its source has no pragma 
 | `or r32,r32` | 73 | 234 | 0x4012e0, probe a_int |
 | `or r8,imm` | 2 | 146 | 0x401390, probe a_int_mem |
 | `or r8,r8` | 0 | 19 | probe a_char |
-| `pop r32` | 2803 | 24722 | 0x401010, probe a_int |
-| `push imm` | 524 | 7663 | 0x401030 |
+| `pop r32` | 2803 | 24741 | 0x401010, probe a_int |
+| `push imm` | 524 | 7671 | 0x401030 |
 | `push m32` | 62 | 2409 | 0x40e180 |
-| `push r32` | 2326 | 21406 | 0x401010, probe a_int |
+| `push r32` | 2326 | 21421 | 0x401010, probe a_int |
 | `rep movsd m32,m32` | 2 | 30 | 0x4028b0, probe a_copy |
-| `ret` | 1054 | 7795 | 0x401010, probe a_int |
+| `ret` | 1054 | 7812 | 0x401010, probe a_int |
 | `ret imm` | 107 | 1100 | 0x401a70, probe a_shortcmp |
 | `sahf` | 22 | 1712 | 0x40e380, probe a_fltcmp |
 | `sar m32,imm` | 0 | 4 | probe a_shift_mem |
@@ -236,7 +236,7 @@ Evidence is the first matching function with the form (its source has no pragma 
 | `sub m32,imm` | 5 | 6 | 0x403a60 |
 | `sub m32,r32` | 4 | 6 | 0x402490 |
 | `sub r16,m16` | 1 | 0 | 0x403100 |
-| `sub r32,imm` | 247 | 2783 | 0x4011f0, probe a_int_mem |
+| `sub r32,imm` | 247 | 2784 | 0x4011f0, probe a_int_mem |
 | `sub r32,m32` | 22 | 69 | 0x403a60 |
 | `sub r32,r32` | 220 | 1457 | 0x401590, probe a_int |
 | `sub r8,imm` | 2 | 2 | 0x403100, probe a_char2 |
@@ -249,14 +249,14 @@ Evidence is the first matching function with the form (its source has no pragma 
 | `test r16,imm` | 0 | 3 | probe a_shortcmp |
 | `test r16,r16` | 10 | 17 | 0x403a60 |
 | `test r32,imm` | 5 | 54 | 0x401500, probe c_testm16 |
-| `test r32,r32` | 794 | 5684 | 0x401030, probe a_char2 |
+| `test r32,r32` | 794 | 5691 | 0x401030, probe a_char2 |
 | `test r8,imm` | 14 | 283 | 0x401740, probe a_bits |
 | `test r8,r8` | 12 | 72 | 0x406310, probe a_copyloop |
 | `xor m8,imm` | 0 | 4 | probe a_char2 |
 | `xor r16,r16` | 1 | 81 | 0x51ea80 |
-| `xor r32,r32` | 1039 | 11824 | 0x401010, probe a_int |
+| `xor r32,r32` | 1039 | 11854 | 0x401010, probe a_int |
 | `xor r8,imm` | 0 | 26 | probe a_int_mem |
-| `xor r8,r8` | 14 | 212 | 0x4012e0, probe a_ushort |
+| `xor r8,r8` | 14 | 213 | 0x4012e0, probe a_ushort |
 
 ## Class B: intrinsics
 
@@ -319,13 +319,14 @@ Forms that occur in the game's code without evidence: None.
 - **Asm that repeats an intrinsic**, e.g. a `fsqrt` helper instead of `sqrt()`.
 - If a function resists matching and has a value in a fixed register for no visible reason, asm is still possible there.
 
-## Bad entries in functions.csv
+## Entries removed from functions.csv
 
-76 entries aren't functions. The scan skips them and covers their bytes through the code they belong to.
+The scan found 76 Ghidra entries that weren't functions. No call or jump from outside the owning function and no pointer
+leads to them, apart from jump table slots and the code reading the tables. They were removed, 16 owners got their real
+size, and 18 functions whose real start was missing were added.
 
 - Later blocks of a function (43): `413ec0`, `4291c0`, `429200`, `429210`, `429260`, `429280`, `4292a0`, `4292c0`, `429300`, `470500`, `47a060`, `47a070`, `485ab0`, `490070`, `4900f0`, `490100`, `490130`, `4a0020`, `4b1160`, `4b2290`, `4b3be0`, `4b4700`, `4b4740`, `4ba0b0`, `4ba160`, `4bbd40`, `4bbd60`, `4bbd80`, `4bbdb0`, `4bbe00`, `4bbe10`, `4c0060`, `4c3e20`, `4c8440`, `4cd1e0`, `4cd300`, `4cd320`, `512580`, `5125b0`, `5125d0`, `512620`, `512640`, `530130`
 - Start inside an instruction (13): `4131d0`, `413ec2`, `4703f0`, `485ae0`, `490060`, `490120`, `4b2300`, `4ba0c0`, `4bbff0`, `4c0050`, `4cdf80`, `512590`, `525d10`
 - Jump tables and constants (20): `43cc10`, `472180`, `491aa0`, `49d460`, `4abf70`, `4aea40`, `4aeff0`, `4af010`, `4af020`, `4af030`, `4af040`, `4af050`, `4af060`, `4be2b0`, `4c04f0`, `4c0520`, `4c0540`, `4c5bd0`, `4c5c00`, `52ea50`
 
-32 pieces of code belong to no entry (mostly unreferenced or reached through a pointer). They were scanned too, without
-hits: `4131c0-4131d5`, `435ab0-435ab4`, `435b00-435b04`, `435b10-435b14`, `4382c0-4382c4`, `444dc0-444dc8`, `4701a0-4701aa`, `4709c0-470f5f`, `472650-472658`, `473640-473644`, `476fa0-476fdf`, `4771b0-4771b6`, `47a440-47a4d7`, `47bed0-47bed5`, `4a0010-4a012b`, `4a4c80-4a4c85`, `4b3bd0-4b3bfd`, `4b3c00-4b3c0a`, `4b4730-4b4754`, `4b4760-4b4761`, `4bbfd0-4bbffd`, `4cd1c0-4cd25b`, `4cd2e0-4cd32a`, `4cdf90-4cdffa`, `4eada0-4eada5`, `512570-512597`, `5125a0-5125d1`, `512610-512641`, `512940-512944`, `525d00-525d14`, `525d20-525d55`, `52d400-52d407`
+17 pieces of code still belong to no entry. They were scanned too, without hits: `435ab0-435ab4`, `435b00-435b04`, `435b10-435b14`, `4382c0-4382c4`, `444dc0-444dc8`, `4701a0-4701aa`, `4709c0-470f5f`, `472650-472658`, `473640-473644`, `476fa0-476fdf`, `4771b0-4771b6`, `47a440-47a4d7`, `47bed0-47bed5`, `4a4c80-4a4c85`, `4eada0-4eada5`, `512940-512944`, `52d400-52d407`
