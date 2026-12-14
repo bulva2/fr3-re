@@ -1237,7 +1237,7 @@ address,name,kind,first seen
 0x005878b8,_Direct3DCreate9_function,data,src\unnamed\winmain.c
 0x005878bc,_DirectDrawCreateEx_function,data,src\unnamed\winmain.c
 0x005878c0,_DirectDrawEnumerateExA_function,data,src\unnamed\winmain.c
-0x005878c4,_data_5878c4,data,src\modules5\input\pc\inputsys.c
+0x005878c4,_DirectInput8Create_function,data,src\modules5\input\pc\inputsys.c
 0x005878c8,_DirectSoundCreate8_function,data,src\unnamed\winmain.c
 0x005878cc,_exception_names,data,src\unnamed\winmain.c
 0x0058796c,_last_user_message,data,src\unnamed\threadmsg.c

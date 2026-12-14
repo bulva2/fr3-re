@@ -29,7 +29,7 @@ struct IDirectInput8
 
 extern HANDLE application_instance;
 extern float frame_time;
-extern HRESULT (__stdcall *data_5878c4)(HANDLE instance, DWORD version, const void *iid, void **object, void *outer);
+extern HRESULT (__stdcall *DirectInput8Create_function)(HANDLE instance, DWORD version, const void *iid, void **object, void *outer);
 extern const char data_597024[];
 
 extern void func_47a970(void);
@@ -70,7 +70,7 @@ void initialise_input_system(int devices)
 		error_printf("Input System already initialised");
 	}
 	input_devices = devices;
-	result = data_5878c4(application_instance, DIRECTINPUT_VERSION, data_597024, (void **)&direct_input, 0);
+	result = DirectInput8Create_function(application_instance, DIRECTINPUT_VERSION, data_597024, (void **)&direct_input, 0);
 	if (result < 0)
 	{
 #line 69 "\modules5\input\pc\inputsys.c"
