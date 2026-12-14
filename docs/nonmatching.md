@@ -149,6 +149,17 @@ too long, which pushes every later function past a 16-byte boundary (0/14 instea
    cases, adding extra cases, 8 single-flag changes, Open Watcom 1.0/1.1 (same output). Next step if resumed: build
    a cg that prints the sorted conflict list (savings, names) and see what the original's list must have been.
 
+## calculate_crossfade_volume (0x520400, src/fr3/source/database/db_crsnd.c)
+
+Instructions match; only stack slots differ (10 lines). The original's slots, highest first (= created first):
+range of branch 2 (0x24), branch 2's inner ternary temp (0x20), t1 (0x1c), t2 (0x18), branch 1's inner temp (0x14),
+range of branch 1 (0x10), clamp results c1 (0xc) and c2 (8), an unused slot (4), volume (0). Ours has range1 at 0x24
+and range2 at 0x14. What got the instructions right: the reciprocal as a variable (`scale = 1.0f / range;
+t = scale * (x - points[1]);` gives the original's `fld1; fld x; fsub; fxch; fdiv`), function-scope `scale` (frame
+0x28), clamp into a separate `c`. Ruled out: all orders of the function-scope declarations, range block-scoped /
+assigned in the condition / CSE'd per branch (all 16 combinations), variables reused across roles (range, t, c, scale
+holding the difference or the clamp, 4^4 combinations).
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

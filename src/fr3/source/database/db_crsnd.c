@@ -107,6 +107,10 @@ void initialise_car_sound_database(void)
 					index++;
 					break;
 				}
+				case FILE_TAG_END:
+					close_tag_memory_file(get_game_memory_pool(CAR_SOUND_MEMORY_POOL), file_ptr);
+					set_linked_list_allowed_to_edit_flag(new_car_sound_database, 0);
+					return;
 				case FILE_TAG_SOUND_INFO:
 				{
 					int i;
@@ -141,10 +145,6 @@ void initialise_car_sound_database(void)
 					sample->max_volume = get_next_file_float(file_ptr);
 					break;
 				}
-				case FILE_TAG_END:
-					close_tag_memory_file(get_game_memory_pool(CAR_SOUND_MEMORY_POOL), file_ptr);
-					set_linked_list_allowed_to_edit_flag(new_car_sound_database, 0);
-					return;
 				default:
 #line 249 "\fr3\source\database\db_crsnd.c"
 					set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown data file tag %d", tag);
@@ -168,9 +168,10 @@ void destroy_car_sound_database_element(void *car_sound_data_ptr)
 
 	while (sample)
 	{
-		CAR_SOUND_SAMPLE *next = sample->next;
-		safe_free(get_game_memory_pool(CAR_SOUND_MEMORY_POOL), sample);
-		sample = next;
+		CAR_SOUND_SAMPLE *current = sample;
+
+		sample = sample->next;
+		safe_free(get_game_memory_pool(CAR_SOUND_MEMORY_POOL), current);
 	}
 }
 
@@ -191,25 +192,33 @@ DATABASE_CAR_SOUND *get_database_car_sound_data(char *name)
 // FUNCTION: 0x5203d0
 float get_car_sound_sample_volume(CAR_SOUND_SAMPLE *sample, float rpm)
 {
-	return calculate_crossfade_volume(rpm, sample->edit_points, 0) * sample->max_volume;
+	float volume = calculate_crossfade_volume(rpm, sample->edit_points, 0);
+
+	volume *= sample->max_volume;
+	return volume;
 }
 
 // FUNCTION: 0x520400
 float calculate_crossfade_volume(float x, float *points, int squared)
 {
-	float volume;
+	float scale;
 	float range;
+	float volume;
 	float t;
+	float c;	/* clamped t */
 
 	if (x < points[2])
 	{
 		range = points[2] - points[1];
 		if (range > 0.0f)
-			t = (1.0f / range) * (x - points[1]);
+		{
+			scale = 1.0f / range;
+			t = scale * (x - points[1]);
+		}
 		else
 			t = 0.0f;
-		t = (t < 0.0f) ? 0.0f : ((t > 1.0f) ? 1.0f : t);
-		volume = sin(t * HALF_PI);
+		c = (t < 0.0f) ? 0.0f : ((t > 1.0f) ? 1.0f : t);
+		volume = sin(c * HALF_PI);
 	}
 	else if (x < points[3])
 		volume = 1.0f;
@@ -217,11 +226,14 @@ float calculate_crossfade_volume(float x, float *points, int squared)
 	{
 		range = points[4] - points[3];
 		if (range > 0.0f)
-			t = (1.0f / range) * (x - points[3]);
+		{
+			scale = 1.0f / range;
+			t = scale * (x - points[3]);
+		}
 		else
 			t = 0.0f;
-		t = (t < 0.0f) ? 0.0f : ((t > 1.0f) ? 1.0f : t);
-		volume = cos(t * HALF_PI);
+		c = (t < 0.0f) ? 0.0f : ((t > 1.0f) ? 1.0f : t);
+		volume = cos(c * HALF_PI);
 	}
 	else
 		volume = 0.0f;
