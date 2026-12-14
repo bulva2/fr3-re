@@ -180,7 +180,7 @@ fixed the parameter registers (x_scale in EDI). The original gives the product i
 Orders of the four `best_*` assignments: all 24 tried, none moves the slots.
 
 `calculate_body_dimensions_from_collision_spheres`: only the four y/z pieces of `value` sit in rotated slots
-(original y- -0x1c, y+ -0x18, z- -0x14, z+ -0x24). `value` at function scope (any declaration position) is no better.
+(original y- -0x1c, y+ -0x18, z- -0x14, z+ -0x24). `value` at function scope (any declaration position) is no better; nor are the unused `x`/`y`/`z` locals for the per-axis pieces (any subset).
 
 Area block, ruled out (Dec 14): `(float)sqrt`, `width*width` split into statements, no casts (0.5 turns into a qword),
 width/depth at function scope or reusing x/y/z, `#pragma aux` fsqrt (float/double, any `modify`), `-fpr`, `-fp3`,
