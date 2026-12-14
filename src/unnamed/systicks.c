@@ -24,7 +24,6 @@ BOOL WINAPI KillTimer(HWND hWnd, UINT uIDEvent);
 
 #define TIMERR_NOCANDO 97
 #define TIME_PERIODIC 1
-#define WM_TIMER 0x0113
 #define MAX_SYSTEM_TIMERS 16
 
 typedef LRESULT (*MESSAGE_HANDLER)(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);

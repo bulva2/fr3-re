@@ -1,5 +1,7 @@
 /* Object 347: small function(s) at 0x4d2cc0; original names and file unknown (names are addresses). */
 
+#include <entity.h>
+
 extern void overload_mobile_functions(int a);
 extern void func_4d2be0(void);
 extern void overload_camera_destroy_functions(void);
@@ -9,7 +11,7 @@ extern void func_4d4d00(void);
 // FUNCTION: 0x4d2cc0
 void overload_camera_functions(void)
 {
-	overload_mobile_functions(3);
+	overload_mobile_functions(ENTITY_TYPE_CAMERA);
 	func_4d2be0();
 	overload_camera_destroy_functions();
 	func_4d3de0();

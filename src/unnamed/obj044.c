@@ -1,7 +1,5 @@
 /* Object 44: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern int data_58c7bc;
 extern void func_412890(void);
 

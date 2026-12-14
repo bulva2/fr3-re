@@ -1,7 +1,5 @@
 /* Object 59: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern void func_414580(void);
 extern void func_423fe0(void);
 extern void set_fpu_control_word(void);

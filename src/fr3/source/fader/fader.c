@@ -1,7 +1,10 @@
 /* \fr3\source\fader\fader.c - object faders: drive an entity's translucency in, out or in cycles.
    Original range 0x4f74c0-0x4f7904. Names from FR2 (fader.c), except find_object_fader (FR3-only, ours). */
 
-#define NULL ((void *)0)
+#include <string.h>
+#include <math.h>
+#include <debug.h>
+
 #define NUM_OBJECT_FADERS 15
 #define FADER_MEMORY_POOL 0x33
 
@@ -50,15 +53,10 @@ typedef struct OBJECT_FADER_STRUCT
 
 typedef OBJECT_FADER_STRUCT OBJECT_FADER;
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
 extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
 extern void safe_free(MEMORY_POOL pool, void *ptr);
-extern void *memset(void *s, int c, unsigned n);
-extern double cos(double x);
-#pragma intrinsic(cos)
 extern MEMORY_POOL get_game_memory_pool(int pool);
 extern float game_delta_time;
 
@@ -205,7 +203,7 @@ void set_object_fader_value(OBJECT_FADER *object_fader, float value)
 	switch (object_fader->type)
 	{
 		case FADE_TYPE_CYCLE:
-			translucency = ((float)cos((object_fader->fader_value + -1.0f) * 3.1415927f) + 1.0f) * 0.5f;
+			translucency = ((float)cos((object_fader->fader_value - 1.0f) * 3.1415927f) + 1.0f) * 0.5f;
 			break;
 		case FADE_TYPE_IN:
 		case FADE_TYPE_MANUAL:

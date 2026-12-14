@@ -88,23 +88,6 @@ the expression written twice instead of `ms`, a named `__int64 difference` (comp
 (what fixed update_frame_time), `abs` operand spellings (`(int)elapsed`, `(long)`, swapped), and fallback spellings
 (`(double)` casts, `(__int64)` on the product, `-=` on a copied count, factors reordered).
 
-## fontsys.c (object 40, 0x40de90, src/modules5/graphics/fontsys.c.wip)
-
-Parked as `.wip` so match.py skips it: 14/28 match, but `draw_word_wrapped_text` (0x40e180) comes out 29 bytes
-short, so every later function is misaligned and its relocations record bogus addresses for shared externs
-(`main_screen`, `get_screen_width/height`), which broke transit.c in the full run. Rename back to `.c` once
-0x40e180 has the right length. Known so far:
-- The 12 functions before it, and the 8 draw_text functions after the string code, matched (all 8 draw functions
-  have identical bytes once aligned). BSS order needed `extern` declarations of `current_font_colour` and
-  `current_font_shadow_colour` right after the `rgb_colour` typedef (earlier symbol-handle block).
-- `get_font_character`: `while (ptr) { if (match) return ptr; ptr = ptr->succ; } if (ptr) return ptr;` then the
-  tail call matched. `get_kerning_offset`: early `return 0` for no character / no pairs.
-- 0x40e180: the original keeps `x2 - x1` in one slot ([ebp-0x28]) from the first call through phase 2's first
-  call, zeroes `line_count` after the first call, recomputes `x1 + (x2 - x1) * 0.5` every iteration into its own
-  slot, and returns `y1` from an inline block right after the wcslen test. Tried: nested ifs + do-while (closest,
-  83 differing lines), a `width` variable in each place, a single `while` over `next_string` (116).
-- 0x40e2c0-0x40e470 not compared yet (misaligned behind 0x40e180).
-
 ## create_linked_list (0x42ebe0, src/modules5/misc/linklist.c)
 
 3 bytes differ, one register: the original keeps system_linked_lists in ESI (`mov esi,[0x58f400]; test esi,esi`,
@@ -154,6 +137,13 @@ element derived from current_track (168 TRACK-case variants swept).
 | `AlignedAlloc` | ebx/ecx swap, block placement | two statements for the rounding; `if (!(align > 16))` |
 | `MFileOpenAligned`, `MemIsValidPool` | branch layout | failure branch written first: `if (fail) return 0; ... return x;` |
 | `add_to_gameplay_message_list` | wrong parameter spilled (message_type instead of target); `double force` fixed the registers | copy the float as an int: `*(int *)&p->force = *(int *)&force;` |
+| `draw_word_wrapped_text` (fontsys.c) | `x2 - x1` recomputed for the second pass instead of reusing the first pass's copy; `line_count = 0` before the first call | `ok = f(...); line_count = 0; while (ok) { ...; ok = f(...); }` for both passes (not `if (f()) do ... while (f())`) |
+| same | registers of two stack params swapped, then a loop-invariant temp in the wrong slot | declaration order (brute force: 336 of 5040 orders), then the invariant as a named local: `centre_x = x1 + (x2 - x1) * 0.5f;` in the loop |
+| `get_text_width_limited_sub_string` | `fstp st(0)` where the original stores the float result to a slot nobody reads | assign it to an unused local (`width = get_font_sub_string_from_max_width(...)`) |
+| `get_text_tab_limited_sub_string` | an early `return 1` in a loop got its own `mov eax,1` block | `goto done;` to the label before the final `return 1;` |
+| `get_font_sub_string_from_max_width`, `get_font_string_length` | NULL path jumps into the float return conversion (`mov [tmp],eax; fld`) with EAX known 0 | `if (!string) return 0;` up front, not `length = 0; if (string) {...} return length;` |
+| `get_font_sub_string_from_max_width` | call argument reloaded on both paths after an `if` that stores through pointers | the call written in both branches: `if (c == ' ') { ...; ch = f(*c); } else ch = f(*c);` |
+| `get_font_string_length` | loop body placed after the epilogue | `while (c) { if (c == '\n' \|\| c == '\t') break; ...}`; and `last_valid = index;` before the `length +=` (fixed an extra register load) |
 
 ## display_message (0x409d00, src/unnamed/winmain.c)
 

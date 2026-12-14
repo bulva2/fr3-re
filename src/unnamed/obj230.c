@@ -1,7 +1,5 @@
 /* Object 230: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern void func_486f10(void *p);
 extern void func_48c0f0(void *p);
 extern void func_48c280(void *p);

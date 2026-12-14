@@ -1,7 +1,5 @@
 /* Original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern int (*data_8ca200[])(void);
 extern int (*data_8ca220[])(void);
 extern int (*data_8ca160[])(void);

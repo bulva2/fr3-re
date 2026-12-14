@@ -1,7 +1,5 @@
 /* Object 179: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern int (*data_8c87a0[])(void);
 extern int (*data_8c87c0[])(void);
 extern int (*data_8c87e0[])(void);

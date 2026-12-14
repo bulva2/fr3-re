@@ -1,7 +1,5 @@
 /* Object 184: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern void (*data_8caca0[])(void);
 
 // FUNCTION: 0x481f40

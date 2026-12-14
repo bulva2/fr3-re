@@ -36,9 +36,7 @@ wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string)
 	int count;
 	int len;
 
-	count = 0;
-	len = strlen((char *)string);
-	for (; count < len; count++)
+	for (count = 0, len = strlen((char *)string); count < len; count++)
 		wstring[count] = string[count];
 	wstring[count] = 0;
 	return wstring;
@@ -50,9 +48,7 @@ char *wchar_to_char(char *string, wchar_t *wstring)
 	int count;
 	int len;
 
-	count = 0;
-	len = get_wstring_length(wstring);
-	for (; count < len; count++)
+	for (count = 0, len = get_wstring_length(wstring); count < len; count++)
 		string[count] = wstring[count];
 	string[count] = 0;
 	return string;

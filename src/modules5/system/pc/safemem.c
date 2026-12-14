@@ -6,6 +6,7 @@
 #include <string.h>
 #include <windows.h>
 #include "../memalloc.h"
+#include <debug.h>
 
 typedef struct
 {
@@ -26,8 +27,6 @@ extern void remove_memory_pool_allocation(MEMORY_POOL handle, int size);
 extern void *aligned_malloc(int size, unsigned int align);
 extern void aligned_free(void *p);
 extern int aligned_size(void *p);
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 
 int total_memory_count = 0;
 int memory_track_active = 1;

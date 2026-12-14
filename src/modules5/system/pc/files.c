@@ -8,45 +8,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include "../../../zlib/zlib.h"
 #include "../memalloc.h"
 #include "safemem.h"
-
-typedef struct
-{
-	unsigned char *next_in;
-	unsigned char *next_out;
-	unsigned int avail_in;
-	unsigned int total_in;
-	unsigned int avail_out;
-	unsigned int total_out;
-	char *msg;
-	struct internal_state *state;
-	int data_type;
-	unsigned int adler;
-	unsigned int reserved;
-} z_stream;
-
-typedef struct MEMORY_FILE
-{
-	int file_start;
-	int file_current;
-	int length;
-} MEMORY_FILE;
-
-#define Z_NO_FLUSH 0
-#define Z_FINISH 4
-extern int inflateInit_(z_stream *strm, const char *version, int stream_size);
-extern int inflate(z_stream *strm, int flush);
-extern int inflateEnd(z_stream *strm);
-#define inflateInit(strm) inflateInit_((strm), "1.1.3", sizeof(z_stream))
-
-#define GENERIC_READ 0x80000000
-#define FILE_SHARE_READ 1
-#define OPEN_EXISTING 3
-#define FILE_ATTRIBUTE_NORMAL 0x00000080
-#define FILE_ATTRIBUTE_OFFLINE 0x00001000
-#define PAGE_READONLY 2
-#define FILE_MAP_READ 4
+#include "../mfile.h"
+#include <debug.h>
 
 HANDLE WINAPI CreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, void *lpSecurityAttributes,
 	DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile);
@@ -59,8 +25,6 @@ BOOL WINAPI CloseHandle(HANDLE hObject);
 DWORD WINAPI GetFileAttributesA(LPCSTR lpFileName);
 DWORD WINAPI timeGetTime(void);
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 extern void add_shutdown_function(void (*function)(void));
 extern void initialise_find_files(void);
 extern int get_movie_streaming_in_progress(void);
@@ -185,8 +149,6 @@ void file_system_cd_error_check(void)
 // FUNCTION: 0x40b960
 void *load_file_to_memory(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int alignment, int use_static)
 {
-	void *data;
-
 	if (get_movie_streaming_in_progress())
 	{
 #line 252 "\modules5\system\pc\files.c"
@@ -195,12 +157,12 @@ void *load_file_to_memory(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 	}
 	if (file_exists(filename))
 	{
-		void *result;
+		void *data;
 		int size;
 		FILE *fp;
 
 		size = file_size(filename);
-		result = data = safe_malloc_aligned_memory(pool, size, 0);
+		data = safe_malloc_aligned_memory(pool, size, 0);
 		fp = safe_fopen(filename, "rb");
 		fread(data, 1, size, fp);
 		if (mfp)
@@ -210,7 +172,7 @@ void *load_file_to_memory(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 			mfp->file_start = (int)data;
 		}
 		safe_fclose(fp);
-		return result;
+		return data;
 	}
 #line 292
 	set_error_location(__FILE__, __LINE__, 0);
@@ -310,7 +272,6 @@ void *memory_map_file(const char *filename)
 	char mapping_name[256];
 	HANDLE file, mapping;
 	void *view;
-	FILE_ENTRY *entry;
 	int i;
 
 	for (i = 0; i < MAX_FILES && file_mappings[i].used; i++)
@@ -350,11 +311,10 @@ void *memory_map_file(const char *filename)
 		error_printf("Unable to create file mapping for memory mapped file %s", filename);
 		return 0;
 	}
-	entry = &file_mappings[i];
-	entry->file = file;
-	entry->mapping = mapping;
-	entry->view = view;
-	strcpy(entry->name, filename);
+	file_mappings[i].file = file;
+	file_mappings[i].mapping = mapping;
+	file_mappings[i].view = view;
+	strcpy(file_mappings[i].name, filename);
 	file_mappings[i].used = 1;
 	return view;
 }

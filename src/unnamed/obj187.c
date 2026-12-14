@@ -1,7 +1,5 @@
 /* Object 187: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern int data_590918;
 
 // FUNCTION: 0x482310

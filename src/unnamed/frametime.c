@@ -79,9 +79,8 @@ void update_frame_time(void)
 	if (QueryPerformanceCounter(&count))
 	{
 		ms = (count.QuadPart - previous_frame_count.QuadPart) * counter_tick_period;
-		previous_frame_count.u.LowPart = count.u.LowPart;
 		ms *= 1000.0;
-		previous_frame_count.u.HighPart = count.u.HighPart;
+		previous_frame_count.QuadPart = count.QuadPart;
 		if (abs(elapsed - (int)ms) > 2)
 			goto use_time;
 		frame_time = ms * 0.001;

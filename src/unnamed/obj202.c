@@ -1,7 +1,5 @@
 /* Object 202: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 extern void func_485fa0(void *p);
 extern void func_486120(void *p);
 extern void func_486800(void *p);

@@ -4,16 +4,11 @@
    below are named after the callback they call. */
 
 #include <string.h>
+#include <debug.h>
+#include <entity.h>
 
-#define ENTITY_TYPE_GAMEPLAY 7
 #define MAX_GAMEPLAY_MESSAGES 50
 #define GAMEFLOW_STATE_6 6
-
-typedef struct ENTITY
-{
-	int type;
-	void *data;
-} ENTITY;
 
 typedef void (*GAMEPLAY_FUNCTION)(void);
 typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER)(ENTITY *sender);
@@ -64,13 +59,9 @@ typedef struct GAMEPLAY
 	GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET_AND_FORCE gameplay_function_ptr_364;
 } GAMEPLAY;
 
-extern void set_error_location(const char *file, int line, int flags);
-extern void error_printf(const char *fmt, ...);
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
-extern ENTITY *create_entity(int type, ...);
 extern void notify_entity(int message, ...);
-extern void (*destroy_entity_family_functions[])(ENTITY *en);
 extern int func_49c660(void);
 extern ENTITY *func_4eb3c0(void);
 extern void func_49c7e0(void);

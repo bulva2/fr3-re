@@ -1,7 +1,5 @@
 /* Object 236: original names and file unknown (names are addresses). */
 
-#define NULL ((void *)0)
-
 typedef struct { int type; void *data; } ENTITY;
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
 extern void (*data_8c9ba0[])(ENTITY *en, float v);

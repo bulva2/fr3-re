@@ -710,7 +710,7 @@ local void lm_init (s)
     s->strstart = 0;
     s->block_start = 0L;
     s->lookahead = 0;
-    s->match_length = MIN_MATCH-1;
+    s->match_length = MIN_MATCH-1; /* Razorworks: two statements (zlib: match_length = prev_length = MIN_MATCH-1) */
     s->prev_length = MIN_MATCH-1;
     s->match_available = 0;
     s->ins_h = 0;
@@ -1063,6 +1063,7 @@ local void fill_window(s)
 /* ===========================================================================
  * Flush the current block, with given end-of-file flag.
  * IN assertion: strstart is set to the end of the current match.
+ * Razorworks: a function here; zlib 1.1.3 has the FLUSH_BLOCK_ONLY macro.
  */
 // FUNCTION: 0x402fd0
 local void flush_block_only(s, eof)

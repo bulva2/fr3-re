@@ -1,11 +1,9 @@
 /* Entity system, gp_init.c (our name, after FR2's file layout). Names from FR2's pattern; type 11 is FR3-only (unknown).
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
-#define NULL ((void *)0)
+#include <string.h>
 
 typedef struct { int type; void *data; } ENTITY;
-#define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
-extern void *memset(void *s, int c, unsigned n);
 extern void func_4ee3c0(int flag);
 extern void func_4edd50(ENTITY *en, int k, void *v, int x);
 extern void *get_world_entity(void);
