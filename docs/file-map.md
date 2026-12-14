@@ -547,18 +547,18 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 536 | `51cf20-51d6ea` | 31 |  | \fr3\source\appsound\snd_init.c |  |
 | 537 | `51d6f0-51de5e` | 21 |  | \fr3\source\appsound\as_spch.c |  |
 | 538 | `51de60-51def6` | 2 | 2 | ? | unnamed/at51de60.c |
-| 539 | `51df00-51ee45` | 14 |  | \fr3\source\database\db_body.c | fr3/source/database/db_body.c |
+| 539 | `51df00-51ee45` | 14 | 11 | \fr3\source\database\db_body.c | fr3/source/database/db_body.c |
 | 540 | `51ee50-51f087` | 5 | 4 | \fr3\source\database\db_brake.c | fr3/source/database/db_brake.c |
 | 541 | `51f090-51fd49` | 13 |  | \fr3\source\database\db_car.c |  |
 | 542 | `51fd50-5200a8` | 5 | 4 | \fr3\source\database\db_comp.c | fr3/source/database/db_comp.c |
-| 543 | `5200b0-520925` | 12 | 11 | \fr3\source\database\db_crsnd.c | fr3/source/database/db_crsnd.c |
+| 543 | `5200b0-520925` | 12 | 10 | \fr3\source\database\db_crsnd.c | fr3/source/database/db_crsnd.c |
 | 544 | `520930-520e17` | 11 | 10 | \fr3\source\database\db_ctrl.c | fr3/source/database/db_ctrl.c |
 | 545 | `520e20-5213d7` | 5 | 4 | \fr3\source\database\db_engin.c | fr3/source/database/db_engin.c |
 | 546 | `5213e0-521847` | 6 | 5 | \fr3\source\database\db_game.c | fr3/source/database/db_game.c |
 | 547 | `521850-521b17` | 5 | 4 | \fr3\source\database\db_gearb.c | fr3/source/database/db_gearb.c |
-| 548 | `521b20-521e46` | 8 | 6 | \fr3\source\database\db_mat.c | fr3/source/database/db_mat.c |
+| 548 | `521b20-521e46` | 8 | 7 | \fr3\source\database\db_mat.c | fr3/source/database/db_mat.c |
 | 549 | `521e50-522757` | 14 | 13 | \fr3\source\database\db_tyre.c | fr3/source/database/db_tyre.c |
-| 550 | `522760-523147` | 5 | 4 | \fr3\source\database\db_setup.c | fr3/source/database/db_setup.c |
+| 550 | `522760-523147` | 5 | 3 | \fr3\source\database\db_setup.c | fr3/source/database/db_setup.c |
 | 551 | `523150-523979` | 18 | 16 | \fr3\source\database\db_track.c | fr3/source/database/db_track.c |
 | 552 | `523980-523d29` | 19 | 19 | ? | unnamed/bodylist.c |
 | 553 | `523d30-52427f` | 16 | 15 | \fr3\source\database\db_tun.c | fr3/source/database/db_tun.c |

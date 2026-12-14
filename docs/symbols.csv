@@ -369,9 +369,6 @@ address,name,kind,first seen
 0x0042ac50,func_42ac50_,code,src\unnamed\obj080.c
 0x0042ac70,func_42ac70_,code,src\unnamed\obj080.c
 0x0042ac80,func_42ac80_,code,src\unnamed\obj080.c
-0x0042b520,vector_xyz_normalise_function_,code,src\fr3\source\database\db_body.c
-0x0042b6c0,vector_xyz_magnitude_,code,src\fr3\source\database\db_body.c
-0x0042b7e0,vector_xyz_cross_product_function_,code,src\fr3\source\database\db_body.c
 0x0042ce20,func_42ce20_,code,src\unnamed\obj086.c
 0x0042d1e0,check_next_file_tag_,code,src\fr3\source\database\db_track.c
 0x0042e1d0,func_42e1d0_,code,src\unnamed\obj508.c
@@ -386,7 +383,6 @@ address,name,kind,first seen
 0x0042e4a0,get_next_file_int_,code,src\fr3\source\database\db_body.c
 0x0042e510,get_next_file_float_,code,src\fr3\source\database\db_body.c
 0x0042e650,get_next_file_string_,code,src\fr3\source\database\db_body.c
-0x0042e6b0,get_next_file_enum_,code,src\fr3\source\database\db_body.c
 0x0042e7b0,load_tag_memory_file_,code,src\fr3\source\database\db_crsnd.c
 0x0042e8d0,close_tag_memory_file_,code,src\fr3\source\database\db_crsnd.c
 0x0042eb40,get_enum_from_unicode_string_,code,src\fr3\source\database\db_comp.c
@@ -430,6 +426,9 @@ address,name,kind,first seen
 0x00438740,func_438740_,code,src\unnamed\bodylist.c
 0x0043aaa0,func_43aaa0_,code,src\unnamed\bodylist.c
 0x0043d500,func_43d500_,code,src\unnamed\bodylist.c
+0x0043db10,get_object_3d_sub_object_id_from_name_,code,src\fr3\source\database\db_body.c
+0x0043e200,func_43e200_,code,src\fr3\source\database\db_body.c
+0x0043f150,func_43f150_,code,src\fr3\source\database\db_body.c
 0x0043f410,func_43f410_,code,src\unnamed\at436120.c
 0x0044ad50,func_44ad50_,code,src\unnamed\at436120.c
 0x0044add0,func_44add0_,code,src\unnamed\at436120.c
@@ -1056,8 +1055,6 @@ address,name,kind,first seen
 0x0058f684,_data_58f684,data,src\unnamed\at4360e0.c
 0x0058f688,_data_58f688,data,src\unnamed\at436120.c
 0x00590918,_data_590918,data,src\unnamed\obj187.c
-0x005909f8,_mass_type_names,data,src\fr3\source\database\db_body.c
-0x00590a18,_mounting_type_names,data,src\fr3\source\database\db_body.c
 0x00590a6c,_car_group_type_names,data,src\fr3\source\database\db_tun.c
 0x00590df4,_difficulty_level_names,data,src\fr3\source\database\db_comp.c
 0x00590e04,_game_type_names,data,src\fr3\source\database\db_comp.c
@@ -1134,6 +1131,7 @@ address,name,kind,first seen
 0x005a8f28,_queued_files_activity,data,src\modules5\system\pc\asyncf.c
 0x005a8f30,_exit_functions,data,src\unnamed\winmain.c
 0x005a9730,_message_handler_table,data,src\unnamed\winmain.c
+0x005a9f04,close_game_tag_memory_file_,code,src\fr3\source\database\db_body.c
 0x005a9f30,_user_message_handlers,data,src\unnamed\winmain.c
 0x005aa730,_activateapp_callbacks,data,src\unnamed\winmain.c
 0x005aab30,_activate_callbacks,data,src\unnamed\winmain.c
@@ -1232,7 +1230,9 @@ address,name,kind,first seen
 0x008e3590,_game_delta_time,data,src\fr3\source\fader\fader.c
 0x008f70d0,_data_8f70d0,data,src\unnamed\at51a820.c
 0x008f95b0,_track_surface_database,data,src\fr3\source\database\db_track.c
-0x090ace70,close_game_tag_memory_file_,code,src\fr3\source\database\db_body.c
-0x31b85f18,func_43f150_,code,src\fr3\source\database\db_body.c
-0x85624320,get_object_3d_sub_object_id_from_name_,code,src\fr3\source\database\db_body.c
-0x91154539,func_43e200_,code,src\fr3\source\database\db_body.c
+0x8a51d233,get_next_file_enum_,code,src\fr3\source\database\db_body.c
+0x8b005909,_mass_type_names,data,src\fr3\source\database\db_body.c
+0x8b00590a,_mounting_type_names,data,src\fr3\source\database\db_body.c
+0xda51d40f,vector_xyz_normalise_function_,code,src\fr3\source\database\db_body.c
+0xda51d44f,vector_xyz_cross_product_function_,code,src\fr3\source\database\db_body.c
+0xda51d47f,vector_xyz_magnitude_,code,src\fr3\source\database\db_body.c

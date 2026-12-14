@@ -175,6 +175,8 @@ Worked:
 
 - **Duplicate the shared failure block.** `if (x) { ...; if (ok) return x; free(x); return 0; } free(x); return 0;`
   matched (the compiler merges the two copies); one shared `free` after the `if` spilled `x` to the stack.
+- **A constant store the compiler copies into both branches** (`mov [x],0` twice) can be one statement after the
+  if/else. Written in each branch, Watcom reused a register known to be zero after a loop test (db_body.c sphere list).
 - `while (*p && *p != '.') p++;` and `for (...; *p && *p != '.'; p++);` give the same loop; a `break` inside differs.
 
 - **Inline asm is `#pragma aux`, not `_asm`.** `_asm` saves EBX/ESI/EDI; a function that saves only the registers

@@ -249,13 +249,12 @@ void initialise_body_database(void)
 						while (last_sphere->next)
 							last_sphere = last_sphere->next;
 						last_sphere->next = new_sphere;
-						new_sphere->next = NULL;
 					}
 					else
 					{
 						current_body->collision_sphere_list = new_sphere;
-						new_sphere->next = NULL;
 					}
+					new_sphere->next = NULL;
 					break;
 				case FILE_TAG_DIMENSIONS:
 					x = get_next_file_float(file_ptr);
