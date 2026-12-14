@@ -120,20 +120,22 @@ unsigned/long/short, block/case/function scope at every declaration position (48
 separate `float[4]` arrays, a `float *data` pointer, `do { } while (tag != FILE_TAG_END)`, function-scope tag,
 element derived from current_track (168 TRACK-case variants swept).
 
-## db_tyre.c (object 549, 0x521e50, src/fr3/source/database/db_tyre.c), work in progress
+## initialise_tyre_database (0x521e50, src/fr3/source/database/db_tyre.c)
 
-- `get_tyre_sound_curve` (0x522500): loop shape matches with the nested `while (!tyre->sound_info) { while (...)
-  tyre = tyre->parent; }` that also matches `get_tyre_sound_info`, but the original moves `type` to ECX at entry and
-  builds `&sound_info->curve[type]` as `ebx+0x78` + `type*40` in EDX; ours keeps EDX and computes into EAX. It's
-  3 bytes short, which moves every later function down 16 bytes (sound_info and patch_grip then fail on position
-  only). Ruled out: a call to `get_tyre_sound_info` (not inlined, even as an earlier `static`), local copies of
-  `tyre`/`type`/`sound_info`, flat-index and byte-offset spellings, `unsigned type`. Looks like an inlined
-  helper's register pattern.
-- `initialise_tyre_database`: TYPE/END cases first in the switch put the sound VALUE branch after the return, as in
-  the original. Left: TYPE case keeps `index` in ESI across the create call, the lateral/longitudinal loops are
-  strength-reduced differently (original: row start/end offsets plus the counter in `[ebp-0x20]`), one stack slot
-  fewer (0x24 vs 0x28), register choices in the load loops. The loops reuse `index` as the counter (original bug).
-- `get_tyre_sound_value` (0x5225d0) 97%: CLAMP ternary temps in different stack slots.
+The rest of db_tyre.c matches. Three changes bring the init to one differing loop, but that loop makes it 7 bytes
+too long, which pushes every later function past a 16-byte boundary (0/14 instead of 13/14), so they're not applied:
+
+1. Both row loops with flat indexing: `lateral_combined_values[0][index * NUMBER_OF_LATERAL_COLUMNS + column]`,
+   and the same for longitudinal (`[0][index * N]` for column 0, `[0][index * N + column]` in the inner loop).
+   That gives the original's strength reduction (row start/end offsets, counter in `[ebp-0x20]`) exactly.
+2. The SOUND_INFO case moved to the end of the switch, after WIDTH, keeping TYPE/END first and the rest
+   alphabetical. That fixes the TYPE case (`index` in ESI), the sound registers (type in EDI and
+   `[ebp-0x24]`, count in `[ebp-0x28]`), the frame size and the camber loop.
+3. Then only VERTICAL_LOAD's loop is left: ours computes `lea eax,[edx*4]` after the float call and loads the
+   counter late; the original loads `[ebp-0x20]` into EDI before the call and stores `fstp [eax+edx*4]`. CAMBER_THRUST,
+   with identical source, matches. Ruled out: moving VERTICAL_LOAD to every case position, function-scope `point`
+   (for one, two or all three loops), `unsigned point`, a pointer local (right length but loads too early), an
+   index expression in the subscript, a float temp, `do`/`while` loops, `!=`/`<=`/`++index`, a separate counter.
 
 ## Solved, and how (to recognise the pattern next time)
 

@@ -302,5 +302,14 @@ Worked:
 - After adding source files, the pre-commit progress run fills file-map.md's Source column from the `// FUNCTION:`
   markers (`python tools/progress.py` by hand; `tools/filemap_ranges.py` does it too).
 
+- **A parameter moved to another register at entry (`mov ecx, edx`) with a loop after it can be a tail call.**
+  db_tyre.c's `get_tyre_sound_curve`: `if (t->x) return ...; while (!t->x) t = t->parent; return f(t, type);`
+  matched; Watcom turns the self-call into a jump back past the parameter moves (the doubled test in the loop).
+  Plain `-oe` inlines nothing here, not even a two-line `static` or `__inline` helper defined earlier.
+- **`(float)fabs(x) * f`** where a `double` fabs result took a stack slot the original doesn't have (float slots
+  shifted by one); the same goes for any double-returning intrinsic in float code.
+- **Strength-reduced 2D loops (row start/end offsets as induction variables) come from flat indexing**:
+  `a[0][row * N + column]`, not `a[row][column]` (db_tyre.c's tyre curve tables).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
