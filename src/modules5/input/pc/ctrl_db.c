@@ -50,6 +50,7 @@ void load_controller_database(const char *filename)
 	int data6;
 	int data7;
 	CONTROLLER *controller;
+	CONTROLLER_ACTION *action;
 	int line_number = 0;
 	int in_controller = 0;
 	FILE *fp;
