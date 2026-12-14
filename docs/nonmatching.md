@@ -263,3 +263,9 @@ only that expression unsigned arithmetic (casts on `i` itself are folded).
 
     h = s[0]; if s[1]: h = (h<<4)+s[1]; loop { h &= 0xfff; next c or stop; h = ((h<<4)+c) ^ (h>>12) & 0xfff;
                                                 next c or stop; h = (h<<4)+c; h ^= h>>12 }
+
+## load_controller_database (0x47bc70, src/modules5/input/pc/ctrl_db.c)
+
+Only stack slots differ (12 bytes); the instructions are the same. Original: fp -18, in_controller -1c, data7 -20,
+data6 -24, line_number -28, data5 -2c, controller -30, data4 -34. Ruled out: 150 random declaration orders, and the two
+counters set before or after create_memory_pool. Not tried: block-scoped locals.

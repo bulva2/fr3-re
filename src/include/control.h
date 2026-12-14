@@ -52,6 +52,9 @@ typedef struct CONTROL_OBJECT_STRUCT
 	struct CONTROL_OBJECT_STRUCT *prev;
 } CONTROL_OBJECT;
 
+extern CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_type, int index, int key,
+	int player);
+extern void set_control_event(CONTROL_OBJECT *control, EVENT_TYPE event_type, void (*function)(), int custom_data);
 extern void clear_input_events(void);
 extern void func_479b50(void);
 extern void func_47a230(void);
