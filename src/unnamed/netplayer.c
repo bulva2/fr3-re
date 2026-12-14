@@ -33,7 +33,7 @@ NETWORK_PLAYER *func_432d50(void)
 }
 
 // FUNCTION: 0x432d80
-NETWORK_PLAYER *func_432d80(void)
+NETWORK_PLAYER *func_432d80(int unused_pool)
 {
 	NETWORK_PLAYER *player;
 

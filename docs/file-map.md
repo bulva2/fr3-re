@@ -112,7 +112,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 101 | `433be0-433bf9` | 1 | 1 | ? | unnamed/obj101.c |
 | 102 | `433c00-433d51` | 3 | 3 | ? | unnamed/obj102.c |
 | 103 | `433d60-434246` | 16 | 16 | \modules5\network\pc\netmat.c | modules5/network/pc/netmat.c |
-| 104 | `434250-43450a` | 6 |  | ? |  |
+| 104 | `434250-43450a` | 6 | 6 | ? | unnamed/netdata.c |
 | 105 | `434510-435795` | 15 |  | \modules5\3d\3djoint.c |  |
 | 106 | `4357a0-435e67` | 18 |  | ? |  |
 | 107 | `435e70-4360d6` | 8 |  | ? |  |

@@ -352,6 +352,8 @@ Worked:
   a folded outer loop: `result = 0; while (result != 4) { while (f() != 4); result = 4; }` (net.c func_430a50).
 - `[reg], [reg+4], ...` stores through a register holding a global's address: `WRITE_INT(p, x)` (`(p) += 4, *(int *)((p) - 4)`).
 - A second packet/machine variable for each section (block-scoped) instead of one shared one fixed three functions in net.c.
+- Two stack copies of one parameter (`[ebp-0x18]` and `[ebp-0x1c]`, read in turn) are FR2's `void *void_data` with a typed
+  local `T *data = void_data;` (netdata.c, twice). A caller loading a register the callee ignores means an unused parameter.
 - **Inline asm leads:** besides fpu.c, 33 unmatched functions hold a `fistp` without the `__CHP` call a C cast makes (0x429480,
   0x4295f0, 0x42b980, 0x451670, ...): probably fpu.c's `#pragma aux` store, from a shared header. No other asm is evident.
 
