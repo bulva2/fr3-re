@@ -4,6 +4,7 @@
 #include <safemem.h>
 #include <safestr.h>
 #include <debug.h>
+#include <control.h>
 
 #define UNNAMED_EVENT "Unnamed"
 
@@ -17,8 +18,6 @@ typedef struct EVENT_STACK_STRUCT
 	struct EVENT_STACK_STRUCT *prev;
 	struct EVENT_STACK_STRUCT *next;
 } EVENT_STACK;
-
-extern void clear_input_events(void);
 
 void push_event_lowlevel(void (*function)(void), char *name, int overlay);
 void display_event_stack(void);

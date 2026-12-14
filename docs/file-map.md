@@ -176,9 +176,9 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 165 | `476d00-4778d3` | 29 |  | ? |  |
 | 166 | `4778e0-477e0c` | 12 | 12 | \modules5\input\ev_stack.c | modules5/input/ev_stack.c |
 | 167 | `477e10-478036` | 9 | 9 | \modules5\input\pc\inputsys.c | modules5/input/pc/inputsys.c |
-| 168 | `478040-4784ca` | 8 |  | \modules5\input\pc\keyboard.c |  |
+| 168 | `478040-4784ca` | 8 | 8 | \modules5\input\pc\keyboard.c | modules5/input/pc/keyboard.c |
 | 169 | `4784d0-479b47` | 24 |  | \modules5\input\pc\joystick.c |  |
-| 170 | `479b50-47a232` | 12 |  | \modules5\input\pc\control.c |  |
+| 170 | `479b50-47a232` | 12 | 12 | \modules5\input\pc\control.c | modules5/input/pc/control.c |
 | 171 | `47a240-47bc66` | 19 |  | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c |  |
 | 172 | `47bc70-47c5f4` | 12 |  | \modules5\input\pc\ctrl_db.c |  |
 | 173 | `47c600-47c856` | 9 | 9 | ? | unnamed/obj173.c |

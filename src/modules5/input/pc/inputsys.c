@@ -1,31 +1,13 @@
 /* \modules5\input\pc\inputsys.c: starts DirectInput and the keyboard, mouse and joystick devices. */
 
+#include <dinput.h>
 #include <winmain.h>
 #include <debug.h>
-
-typedef long HRESULT;
-typedef unsigned long ULONG;
-
-#define DIRECTINPUT_VERSION 0x800
+#include <control.h>
 
 #define INPUT_JOYSTICK 1
 #define INPUT_KEYBOARD 2
 #define INPUT_MOUSE 4
-
-/* The start of the IDirectInput8 interface, as much as is used here. */
-typedef struct IDirectInput8 IDirectInput8;
-
-typedef struct
-{
-	HRESULT (__stdcall *QueryInterface)(IDirectInput8 *self, const void *iid, void **object);
-	ULONG (__stdcall *AddRef)(IDirectInput8 *self);
-	ULONG (__stdcall *Release)(IDirectInput8 *self);
-} IDirectInput8Vtbl;
-
-struct IDirectInput8
-{
-	const IDirectInput8Vtbl *lpVtbl;
-};
 
 extern HANDLE application_instance;
 extern float frame_time;
@@ -33,7 +15,6 @@ extern HRESULT (__stdcall *DirectInput8Create_function)(HANDLE instance, DWORD v
 extern const char data_597024[];
 
 extern void func_47a970(void);
-extern void func_479b50(void);
 extern void func_478040(void);
 extern void func_47a240(void);
 extern void func_4784d0(void);
@@ -43,7 +24,6 @@ extern void func_478230(void);
 extern void func_478840(void);
 extern void func_47a750(void);
 extern void func_478e30(void);
-extern void func_47a230(void);
 extern void func_4781e0(void);
 extern void func_478780(void);
 extern void func_47a440(void);
