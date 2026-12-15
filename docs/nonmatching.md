@@ -282,4 +282,5 @@ but ours uses one more register (EBX) for the two zero returns, so pushes and ev
 for the first 0 and ESI for the second. Tried: `<=`/`!(>)`/`>`-block tests, five clamp spellings (ternaries in both orders,
 if/return, if/assign), declaration orders, length and t as one variable, `return 0` vs `0.0f`, zero-initialised t.
 Solved in the same file: the recursive resets and recursively_autosize_object are tail self-calls (`if (obj) f(obj);`),
-internal_reset_X calls the setter in both branches with a `start_time` variable, func_489060/489140/47d750 take one parameter.
+internal_reset_X calls the setter in both branches with a `start_time` variable, func_489060/489140 take one parameter (func_47d750 is
+  declared with one in area.c but needs (obj, enum) in ar_graph.c to match there: EDX holds the enum at that call).
