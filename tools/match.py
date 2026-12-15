@@ -268,7 +268,7 @@ def compile_variants(src, text, addr, functions):
         fix = {o + k for o, n, *_ in relocs for k in range(n)}
         starts = sorted(o for s, o in publics.values() if s == '_TEXT') + [len(code)]
         for n in numbered:
-            start = publics[f'{name}_{n}_'][1]
+            start = next(o for p, (_, o) in publics.items() if re.fullmatch(rf'{name}_{n}_|_{name}_{n}@\d+', p))  # __stdcall: _name@16
             end = next((o for o in starts if o > start), len(code))
             # The next function's jump table sits between the two, with up to 15 bytes of filler after it: a run of relocated
             # dwords (one alone is a `jmp`). Counting it as code drowned the score of everything but the last variant.

@@ -7,6 +7,7 @@
 extern IDirectInput8 *direct_input;
 
 extern void update_input_system(void);
+extern void set_input_window(HWND window);
 extern HWND get_input_window(void);
 extern void reset_input_system_idle_time(void);
 

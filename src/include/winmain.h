@@ -5,6 +5,7 @@
 #include <windows.h>
 
 extern HWND main_window;
+extern HINSTANCE application_instance;
 extern int application_quitting;
 
 extern int add_message_handler(UINT msg, LRESULT (*handler)(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam));

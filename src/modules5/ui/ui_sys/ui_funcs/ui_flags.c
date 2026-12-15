@@ -179,6 +179,10 @@ void set_ui_object_flags_default_functions(void)
 		fn_get_ui_object_list_item[i] = default_get_ui_object_flag;
 		fn_set_ui_object_item_number[i] = default_set_ui_object_flag;
 		fn_get_ui_object_item_number[i] = default_get_ui_object_flag;
+		/* Set twice: two statements too many in the first half are what puts the original's stores in this order (which
+		   table they repeat doesn't show). */
+		fn_set_ui_object_item_number[i] = default_set_ui_object_flag;
+		fn_get_ui_object_item_number[i] = default_get_ui_object_flag;
 		fn_set_ui_object_item_number2[i] = default_set_ui_object_flag;
 		fn_get_ui_object_item_number2[i] = default_get_ui_object_flag;
 		fn_set_ui_object_id[i] = default_set_ui_object_id;
@@ -241,10 +245,10 @@ void set_ui_object_flags_default_functions(void)
 		fn_get_ui_object_size_offset_time[i] = default_get_ui_object_float_flag;
 		fn_set_ui_object_x_justify_offset[i] = default_set_ui_object_float_flag;
 		fn_get_ui_object_x_justify_offset[i] = default_get_ui_object_float_flag;
-		fn_set_ui_object_y_justify_offset[i] = default_set_ui_object_float_flag;
-		fn_get_ui_object_y_justify_offset[i] = default_get_ui_object_float_flag;
 		fn_set_ui_object_x_graphic_offset[i] = default_set_ui_object_float_flag;
 		fn_get_ui_object_x_graphic_offset[i] = default_get_ui_object_float_flag;
+		fn_set_ui_object_y_justify_offset[i] = default_set_ui_object_float_flag;
+		fn_get_ui_object_y_justify_offset[i] = default_get_ui_object_float_flag;
 		fn_set_ui_object_x_flip_graphic[i] = default_set_ui_object_flag;
 		fn_get_ui_object_x_flip_graphic[i] = default_get_ui_object_flag;
 		fn_set_ui_object_y_flip_graphic[i] = default_set_ui_object_flag;

@@ -190,7 +190,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 179 | `480f70-480ff2` | 1 | 1 | ? | modules5/ui/ui_sys/ui_funcs/ui_func.c |
 | 180 | `481000-48105d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_notif.c |
 | 181 | `481060-48124d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_size.c |
-| 182 | `481250-481a7d` | 24 | 23 | ? | modules5/ui/ui_sys/ui_funcs/ui_color.c, modules5/ui/ui_sys/ui_funcs/ui_flags.c |
+| 182 | `481250-481a7d` | 24 | 24 | ? | modules5/ui/ui_sys/ui_funcs/ui_color.c, modules5/ui/ui_sys/ui_funcs/ui_flags.c |
 | 183 | `481a80-481b31` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_links.c |
 | 184 | `481b40-481f3c` | 21 | 21 | ? | modules5/ui/ui_sys/ui_funcs/ui_fns.c, modules5/ui/ui_sys/ui_funcs/ui_txt.c |
 | 185 | `481f40-481f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_updt.c |
@@ -253,9 +253,9 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 242 | `48e510-48e755` | 5 | 5 | ? | modules5/ui/ui_draw/uiclip.c |
 | 243 | `48e760-48f755` | 6 | 6 | ? | modules5/ui/ui_draw/uifont.c |
 | 244 | `48f760-48f784` | 1 | 1 | ? | modules5/ui/ui_draw/uigraph.c |
-| 245 | `48f790-490b86` | 31 |  | ? |  |
+| 245 | `48f790-490b86` | 31 | 29 | ? | modules5/tool/tool.c |
 | 246 | `490b90-490bb9` | 1 |  | ? |  |
-| 247 | `490bc0-490e92` | 8 |  | ? |  |
+| 247 | `490bc0-490e92` | 8 | 8 | ? | fr3/source/commandl.c |
 | 248 | `490ea0-493239` | 57 |  | \fr3\source\project.c + \fr3\source\appnet\appnet.c |  |
 | 249 | `493240-49375f` | 28 |  | \fr3\source\appnet\netmem.c |  |
 | 250 | `493760-493c36` | 12 |  | ? |  |

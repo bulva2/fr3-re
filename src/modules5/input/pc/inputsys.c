@@ -11,7 +11,6 @@
 #define INPUT_KEYBOARD 2
 #define INPUT_MOUSE 4
 
-extern HANDLE application_instance;
 extern HRESULT (__stdcall *DirectInput8Create_function)(HANDLE instance, DWORD version, const void *iid, void **object, void *outer);
 extern const char data_597024[];
 
