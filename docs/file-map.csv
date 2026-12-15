@@ -641,7 +641,7 @@ address,size,file
 0x0042faf0,109,
 0x0042fb60,165,
 0x0042fcd0,27,
-0x0042fcf0,74,
+0x0042fcf0,74,\modules5\mpeg\pc\mpegsimp.c
 0x0042fe10,6,
 0x0042fe40,348,
 0x00430040,6,

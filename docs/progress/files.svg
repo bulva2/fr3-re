@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1260" viewBox="0 0 800 1260" role="img" aria-label="fr3.exe object files: 174 of 577 complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1260" viewBox="0 0 800 1260" role="img" aria-label="fr3.exe object files: 175 of 577 complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -17,7 +17,7 @@
 </style>
 <rect class="card" x="4.5" y="4.5" width="791" height="1251" rx="6"/>
 <text x="24" y="38" font-size="18" font-weight="600">Object files</text>
-<text x="776" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 174   <tspan class="part">■</tspan> in progress 9   <tspan class="track">■</tspan> not started 394</text>
+<text x="776" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 175   <tspan class="part">■</tspan> in progress 9   <tspan class="track">■</tspan> not started 393</text>
 <text class="muted" x="24" y="76" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="66" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="66" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -115,7 +115,7 @@
 <rect class="done" x="316" y="140" width="11" height="11" rx="2"><title>#91 unnamed/obj091.c: 3 / 3 (435 B)</title></rect>
 <rect class="track" x="330" y="140" width="11" height="11" rx="2"><title>#92 no source: 0 / 20 (1,297 B)</title></rect>
 <rect class="done" x="344" y="140" width="11" height="11" rx="2"><title>#93 unnamed/obj093.c: 8 / 8 (826 B)</title></rect>
-<rect class="track" x="358" y="140" width="11" height="11" rx="2"><title>#94 no source: 0 / 11 (1,006 B)</title></rect>
+<rect class="done" x="358" y="140" width="11" height="11" rx="2"><title>#94 modules5/mpeg/pc/mpegsimp.c: 11 / 11 (1,006 B)</title></rect>
 <text class="muted" x="24" y="170" font-size="12">Network (modules5)</text>
 <rect class="done" x="260" y="160" width="11" height="11" rx="2"><title>#95 modules5/network/net.c: 35 / 35 (6,646 B)</title></rect>
 <rect class="done" x="274" y="160" width="11" height="11" rx="2"><title>#96 modules5/network/netses.c: 38 / 38 (1,529 B)</title></rect>
@@ -635,11 +635,11 @@
 <rect class="done" x="420" y="634" width="10.0" height="10" rx="5"/>
 <text x="776" y="643" font-size="13" text-anchor="end">2.2%</text>
 <text x="24" y="665" font-size="13">Misc (modules5)</text>
-<text class="muted" x="408" y="665" font-size="12" text-anchor="end">8 obj · 101 / 132 fn</text>
+<text class="muted" x="408" y="665" font-size="12" text-anchor="end">8 obj · 112 / 132 fn</text>
 <rect class="track" x="420" y="656" width="270" height="10" rx="5"/>
-<rect class="part" x="420" y="656" width="214.9" height="10" rx="5"/>
-<rect class="done" x="420" y="656" width="214.9" height="10" rx="5"/>
-<text x="776" y="665" font-size="13" text-anchor="end">79.6%</text>
+<rect class="part" x="420" y="656" width="239.0" height="10" rx="5"/>
+<rect class="done" x="420" y="656" width="239.0" height="10" rx="5"/>
+<text x="776" y="665" font-size="13" text-anchor="end">88.5%</text>
 <text x="24" y="687" font-size="13">Network (modules5)</text>
 <text class="muted" x="408" y="687" font-size="12" text-anchor="end">10 obj · 165 / 168 fn</text>
 <rect class="track" x="420" y="678" width="270" height="10" rx="5"/>

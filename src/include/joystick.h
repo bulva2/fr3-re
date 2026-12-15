@@ -145,4 +145,7 @@ struct IDirectInputEffect
 	const IDirectInputEffectVtbl *lpVtbl;
 };
 
+extern void get_joystick_name(int i, GUID *guid, char *name, int size);
+extern int assign_joystick(int i, const GUID *guid);
+
 #endif

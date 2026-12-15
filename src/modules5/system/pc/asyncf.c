@@ -10,6 +10,7 @@
 #include <safemem.h>
 #include <safestr.h>
 #include <files.h>
+#include <mpegsimp.h>
 
 #define MAX_ASYNCHRONOUS_FILES 32
 #define ASYNCHRONOUS_FILE_DELAY 0
@@ -31,7 +32,6 @@ typedef struct ASYNC_FILE
 } async_file;
 
 extern int safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int compressed, int alignment);
-extern int get_movie_streaming_in_progress(void);
 extern void initialise_asynchronous_file_updates(void);
 extern void call_asynchronous_file_updates(void);
 
@@ -42,7 +42,7 @@ static void abort_file_loading(async_file *file);
 static async_file queued_files_array[MAX_ASYNCHRONOUS_FILES];
 static async_file *queued_files_tail;
 static async_file *queued_files_head;
-static int queued_files_activity;
+int queued_files_activity;
 static int asynchronous_file_mode = 0;
 
 // FUNCTION: 0x408920

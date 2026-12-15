@@ -15,6 +15,7 @@
 #include <mfile.h>
 #include <debug.h>
 #include <winmain.h>
+#include <mpegsimp.h>
 
 HANDLE WINAPI CreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, void *lpSecurityAttributes,
 	DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile);
@@ -27,7 +28,6 @@ BOOL WINAPI CloseHandle(HANDLE hObject);
 DWORD WINAPI GetFileAttributesA(LPCSTR lpFileName);
 
 extern void initialise_find_files(void);
-extern int get_movie_streaming_in_progress(void);
 
 #define MAX_FILES 1024
 #define COMPRESSED_BUFFER_SIZE 0x4000

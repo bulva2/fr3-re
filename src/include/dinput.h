@@ -27,6 +27,8 @@ typedef unsigned long ULONG;
 #define DIMOFS_BUTTON0 12
 #define DIMOFS_BUTTON1 13
 
+#define DIK_ESCAPE 0x01
+#define DIK_RETURN 0x1c
 #define DIK_LCONTROL 0x1d
 #define DIK_LSHIFT 0x2a
 #define DIK_LMENU 0x38

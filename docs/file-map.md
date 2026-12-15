@@ -102,7 +102,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 91 | `42f160-42f325` | 3 | 3 | ? | unnamed/obj091.c |
 | 92 | `42f330-42f8ae` | 20 |  | ? |  |
 | 93 | `42f8b0-42fc05` | 8 | 8 | ? | unnamed/obj093.c |
-| 94 | `42fc10-430046` | 11 |  | ? |  |
+| 94 | `42fc10-430046` | 11 | 11 | \modules5\mpeg\pc\mpegsimp.c | modules5/mpeg/pc/mpegsimp.c |
 | 95 | `430050-431b86` | 35 | 35 | \modules5\network\net.c | modules5/network/net.c |
 | 96 | `431b90-4322a6` | 38 | 38 | ? | modules5/network/netses.c |
 | 97 | `4322b0-432ce9` | 38 | 38 | \modules5\network\netmac.c | modules5/network/netmac.c |
