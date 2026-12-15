@@ -1,5 +1,6 @@
 """Random search over source variants of one function: applies 1..max spellings from a list of alternatives at a time,
-compiles each combination and ranks by differing instructions (relocated bytes and branch targets ignored). Finds fixes
+compiles each combination, climbs from the best ones, and ranks by differing instructions (relocated bytes and branch
+targets ignored). Finds fixes
 that need two changes at once, which trying alternatives one by one (trysrc.py) misses; 100+ variants a second.
 The list is a Python file that sets `toggles = [(old, [alternative, ...]), (old, [...], k), ...]`: every occurrence of
 `old` inside the function is replaced, or only the k-th (from 0). Stops at the first variant with no difference;
@@ -80,22 +81,34 @@ for old, *_ in toggles:
     if old not in body:
         sys.exit(f'not in the function: {old!r}')
 single = [(old, alt, *k) for old, alts, *k in toggles for alt in alts]
+
+
+def pick():
+    """A fresh random combination, or (two times in three) one of the best so far with a change dropped or added."""
+    if best and rng.random() < 0.67:
+        changes = list(rng.choice(best)[1])
+        if changes and rng.random() < 0.4:
+            changes.pop(rng.randrange(len(changes)))
+        return (changes + rng.sample(single, rng.randint(1, min(2, len(single)))))[-max(2, most):]
+    return rng.sample(single, min(len(single), rng.randint(2, max(2, most))))
+
+
 queue, seen, best, idle = [[]] + [[c] for c in single], set(), [], 0
 rng = random.Random(1)
 with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
     while len(seen) < limit and idle < 200 and not (best and best[0][0] == 0):
         jobs = []
         for _ in range(96):
-            changes = queue.pop(0) if queue else rng.sample(single, min(len(single), rng.randint(2, max(2, most))))
+            changes = queue.pop(0) if queue else pick()
             variant = apply(changes)
             if variant is not None and variant not in seen:
                 seen.add(variant)
                 jobs.append((changes, variant))
         idle = 0 if jobs else idle + 1
         scores = pool.map(score, [(len(seen) + i, v) for i, (_, v) in enumerate(jobs)])
-        best = sorted(best + [(s, c) for s, (c, _) in zip(scores, jobs)], key=lambda b: (b[0], len(b[1])))[:10]
+        best = sorted(best + [(s, c) for s, (c, _) in zip(scores, jobs)], key=lambda b: (b[0], len(b[1])))[:20]
 print(f'{len(seen)} variants')
-for s, changes in best:
+for s, changes in best[:5]:
     print(f'{s:4} instr')
     for old, new, *k in changes:
         print(f'       {old!r}{f" #{k[0]}" if k else ""}\n    -> {new!r}')
