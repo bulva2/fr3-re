@@ -181,29 +181,29 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 170 | `479b50-47a232` | 12 | 12 | \modules5\input\pc\control.c | modules5/input/pc/control.c |
 | 171 | `47a240-47bc66` | 19 | 18 | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c | modules5/input/pc/event.c, modules5/input/pc/mouse.c |
 | 172 | `47bc70-47c5f4` | 12 | 12 | \modules5\input\pc\ctrl_db.c | modules5/input/pc/ctrl_db.c |
-| 173 | `47c600-47c856` | 9 | 9 | ? | unnamed/obj173.c |
-| 174 | `47c860-47c993` | 1 | 1 | ? | unnamed/obj174.c |
+| 173 | `47c600-47c856` | 9 | 9 | ? | modules5/ui/ui_man.c |
+| 174 | `47c860-47c993` | 1 | 1 | ? | modules5/ui/ui_paint.c |
 | 175 | `47c9a0-47d9f7` | 27 |  | \modules5\ui\ui_sys\ui_sys.c |  |
 | 176 | `47da00-480e72` | 18 |  | \modules5\ui\ui_sys\uiscript.c + \modules5\ui\ui_sys\uigfx.c + \modules5\ui\ui_sys\ui_attrs\ui_attrs.c |  |
 | 177 | `480e80-480f35` | 5 |  | ? |  |
-| 178 | `480f40-480f68` | 2 | 2 | ? | unnamed/obj177.c |
+| 178 | `480f40-480f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_draw.c |
 | 179 | `480f70-480ff2` | 1 |  | ? |  |
-| 180 | `481000-48105d` | 3 | 3 | ? | unnamed/obj179.c |
+| 180 | `481000-48105d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_notif.c |
 | 181 | `481060-48124d` | 3 |  | ? |  |
 | 182 | `481250-481a7d` | 24 |  | ? |  |
-| 183 | `481a80-481b31` | 3 | 3 | ? | unnamed/at481a80.c |
+| 183 | `481a80-481b31` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_links.c |
 | 184 | `481b40-481f3c` | 21 |  | ? |  |
-| 185 | `481f40-481f68` | 2 | 2 | ? | unnamed/obj184.c |
+| 185 | `481f40-481f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_updt.c |
 | 186 | `481f70-4820ce` | 11 |  | ? |  |
 | 187 | `4820d0-482305` | 3 |  | ? |  |
-| 188 | `482310-482347` | 4 | 4 | ? | unnamed/obj187.c |
+| 188 | `482310-482347` | 4 | 4 | ? | modules5/ui/ui_obj/ui_obj.c |
 | 189 | `482350-482c76` | 23 |  | ? |  |
 | 190 | `482c80-482e8d` | 3 |  | ? |  |
 | 191 | `482e90-483573` | 19 |  | ? |  |
 | 192 | `483580-48399c` | 2 |  | ? |  |
 | 193 | `4839a0-483c0b` | 17 |  | ? |  |
-| 194 | `483c10-483c11` | 1 | 1 | ? | unnamed/obj193.c |
-| 195 | `483c20-483c5b` | 1 | 1 | ? | unnamed/obj194.c |
+| 194 | `483c10-483c11` | 1 | 1 | ? | modules5/ui/ui_obj/area/ar_fns.c |
+| 195 | `483c20-483c5b` | 1 | 1 | ? | modules5/ui/ui_obj/area/ar_funcs.c |
 | 196 | `483c60-484033` | 19 |  | ? |  |
 | 197 | `484040-484d57` | 58 |  | ? |  |
 | 198 | `484d60-485df8` | 14 |  | \modules5\ui\ui_obj\basic\basic.c |  |
@@ -211,7 +211,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 200 | `485fc0-48612c` | 2 |  | ? |  |
 | 201 | `486130-486b4b` | 69 |  | ? |  |
 | 202 | `486b50-486f07` | 22 |  | ? |  |
-| 203 | `486f10-486f52` | 1 | 1 | ? | unnamed/obj202.c |
+| 203 | `486f10-486f52` | 1 | 1 | ? | modules5/ui/ui_obj/basic/ba_funcs.c |
 | 204 | `486f60-487203` | 11 |  | ? |  |
 | 205 | `487210-487323` | 7 |  | ? |  |
 | 206 | `487330-48901b` | 81 |  | ? |  |
@@ -222,31 +222,31 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 211 | `48a370-48aa53` | 19 |  | ? |  |
 | 212 | `48aa60-48ae6c` | 2 |  | ? |  |
 | 213 | `48ae70-48b003` | 11 |  | ? |  |
-| 214 | `48b010-48b03d` | 1 | 1 | ? | unnamed/obj213.c |
+| 214 | `48b010-48b03d` | 1 | 1 | ? | modules5/ui/ui_obj/graphic/gr_funcs.c |
 | 215 | `48b040-48b2bb` | 13 |  | ? |  |
 | 216 | `48b2c0-48b695` | 6 |  | ? |  |
 | 217 | `48b6a0-48b70c` | 2 |  | ? |  |
-| 218 | `48b710-48b72c` | 2 | 2 | ? | unnamed/obj217.c |
+| 218 | `48b710-48b72c` | 2 | 2 | ? | modules5/ui/ui_obj/screen/sc_draw.c |
 | 219 | `48b730-48b828` | 1 |  | ? |  |
-| 220 | `48b830-48b841` | 1 | 1 | ? | unnamed/obj219.c |
+| 220 | `48b830-48b841` | 1 | 1 | ? | modules5/ui/ui_obj/screen/sc_funcs.c |
 | 221 | `48b850-48b8fc` | 2 |  | ? |  |
 | 222 | `48b900-48bd4c` | 2 |  | ? |  |
-| 223 | `48bd50-48bd6f` | 1 | 1 | ? | unnamed/obj222.c |
+| 223 | `48bd50-48bd6f` | 1 | 1 | ? | modules5/ui/ui_obj/button/bu_funcs.c |
 | 224 | `48bd70-48bef3` | 13 |  | ? |  |
-| 225 | `48bf00-48bf05` | 1 | 1 | ? | unnamed/obj224.c |
+| 225 | `48bf00-48bf05` | 1 | 1 | ? | modules5/ui/ui_obj/button/button.c |
 | 226 | `48bf10-48c046` | 2 |  | ? |  |
 | 227 | `48c050-48c0fc` | 2 |  | ? |  |
 | 228 | `48c100-48c21c` | 2 |  | ? |  |
-| 229 | `48c220-48c2b9` | 5 | 5 | ? | unnamed/at48c220.c |
+| 229 | `48c220-48c2b9` | 5 | 5 | ? | modules5/ui/ui_obj/text/tx_flags.c |
 | 230 | `48c2c0-48c39b` | 4 |  | ? |  |
-| 231 | `48c3a0-48c3cd` | 1 | 1 | ? | unnamed/obj230.c |
+| 231 | `48c3a0-48c3cd` | 1 | 1 | ? | modules5/ui/ui_obj/text/tx_funcs.c |
 | 232 | `48c3d0-48d0d7` | 58 |  | ? |  |
 | 233 | `48d0e0-48d747` | 10 |  | ? |  |
 | 234 | `48d750-48d7fc` | 2 |  | ? |  |
 | 235 | `48d800-48db6c` | 2 |  | ? |  |
 | 236 | `48db70-48dcec` | 2 |  | ? |  |
-| 237 | `48dcf0-48dd3d` | 3 | 3 | ? | unnamed/obj236.c |
-| 238 | `48dd40-48dd66` | 1 | 1 | ? | unnamed/obj237.c |
+| 237 | `48dcf0-48dd3d` | 3 | 3 | ? | modules5/ui/ui_obj/list/li_flags.c |
+| 238 | `48dd40-48dd66` | 1 | 1 | ? | modules5/ui/ui_obj/list/li_funcs.c |
 | 239 | `48dd70-48e2ef` | 1 |  | ? |  |
 | 240 | `48e2f0-48e44d` | 1 |  | ? |  |
 | 241 | `48e450-48e505` | 1 |  | ? |  |

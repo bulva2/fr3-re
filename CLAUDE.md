@@ -378,7 +378,7 @@ Worked:
 
 - **List heads:** `e = head; while (e) { e = head->next; free(head); head = e; }` matched where `while (head)` didn't: a global
   tested before a loop and reread inside it was first copied to a local. Swapping two local declarations swaps EAX/EDX.
-- `CLAMP` is `x < 0 ? 0 : x > max ? max : x` (obj174.c); with a nested `MIN(x, max)` the branches come out the other way round.
+- `CLAMP` is `x < 0 ? 0 : x > max ? max : x` (ui_paint.c); with a nested `MIN(x, max)` the branches come out the other way round.
 
 - **A case whose out-of-line blocks all sit after the last case was written last** (event.c's EVENT_TYPE_ALWAYS, although its
   in-line part comes first). Moving it took notify_mouse_event from 631 to 37 differing bytes.
@@ -436,6 +436,18 @@ Worked:
 - A `/` by a constant becomes `*` by its reciprocal; an original `fdiv [0.1]` came from a product of two constant locals.
 - `if`/`switch` on a field compares in memory; `mov eax,[x]; cmp eax,1` is a local (`int drive_type = ...;`).
 - The structs of the car part databases are in src/fr3/source/database/car_parts.h, surface types in surface.h.
+
+- **UI files** (`\modules5\ui`, objects 173-238; src/include/ui_object.h): FR3 links them in TIR's order, so object number
+  gives the file. 173 ui_man, 174 ui_paint, 175 ui_sys, 176 uiscript/uigfx/ui_attrs; ui_sys/ui_funcs: 177 creat, 178 draw,
+  179 funcs, 180 notif, 181 size, 182 flags, 183 links, 184 txt, 185 updt, 186 graph, 187 pos; 188 ui_obj; 189 area, 190-197 ar_
+  creat col draw flags fns funcs graph txt; 198 basic, 199-208 ba_ creat draw flags fns funcs links notif pos size updt;
+  209 graphic, 210-215 gr_ creat col draw flags funcs graph; 216 screen, 217-220 sc_ creat draw updt funcs; 221-224 bu_ creat
+  draw funcs links, 225 button; 226 text, 227-232 tx_ creat draw flags fns funcs txt; 233 list, 234-238 li_ creat draw updt
+  flags funcs. Functions per file mostly equal FR2's, in FR2's names; each type's `X.c` adds FR3's copy function. Files not
+  decompiled yet are placed by order and function count only: check the content.
+- **BSS order proves names.** Define a table in the file that owns it (not `extern`): if the original names are right, the
+  hash order puts every one on its address (ui_notif.c's 6 tables, ui_links.c's 18, ui_paint.c's 4 statics, first try).
+  If only the blocks of 25 split wrongly, move the group of externs within the header (ui_object.h's link tables).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

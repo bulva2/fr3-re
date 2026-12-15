@@ -201,6 +201,7 @@ def compile_text(src, text):
     """Compile `text` (latin-1, \\n line ends) as if it were in src. Returns the object, or None if it doesn't compile.
     Each call has its own scratch folder next to src, so calls can run side by side, and the file keeps its name: the
     length of the name can change the code."""
+    src = pathlib.Path(src).resolve()
     folder = src.parent / f'_tmp{os.getpid()}_{next(_folders)}'
     folder.mkdir()
     try:
