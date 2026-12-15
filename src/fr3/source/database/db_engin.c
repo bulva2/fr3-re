@@ -111,7 +111,7 @@ void initialise_engine_database(void)
 					current_engine->fuel_cutoff = get_next_file_float(file_ptr);
 					break;
 				case FILE_TAG_INHERIT_TYPE:
-					get_next_file_string(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					inherit_engine = get_database_engine_data(inherit_name);
 					copy_engine_data(current_engine, inherit_engine);
 					current_engine->inherit_engine = inherit_engine;
@@ -183,7 +183,7 @@ void initialise_engine_database(void)
 					new_element = create_linked_list_element(new_engine_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_engine_database, NULL);
 					current_engine = (DATABASE_ENGINE *)(new_element + 1);
-					get_next_file_string(file_ptr, current_engine->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_engine->name, DATABASE_NAME_LENGTH);
 					index++;
 					break;
 				case FILE_TAG_END:

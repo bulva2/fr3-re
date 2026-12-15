@@ -2,8 +2,8 @@
 
 Each function in a source file is preceded by a marker comment with its original address:
     // FUNCTION: 0x401030
-The linker keeps an object's code together, so function k sits at our offset (addr_k - addr_first) in the object's
-_TEXT. A function is `matching` when
+The linker keeps an object's code together, so function k sits at our offset (addr_k - start) in the object's _TEXT,
+where start is the first function's address less any jump table or array contents before it. A function is `matching` when
   1. every byte equals the original, except bytes the linker fills in (relocations), and its size is the same, and
   2. every relocation in it points where the original's bytes point: the target address implied by the original is
      computed for each relocation and must agree with the symbol's address. Symbol addresses come from function
@@ -136,6 +136,13 @@ def parse_obj(obj):
     parse_obj.segments = {name: (bytes(segdata[name]) + b'\0' * (n - len(segdata[name])), segfix[name])
                           for name, n in seglen.items()}
     return bytes(code), relocs, publics
+
+
+def text_start(text, publics):
+    """Original address of our _TEXT: the first marked function's, less what precedes it in the segment (a switch's
+    jump table or an initialised local array's contents)."""
+    a, name = MARK.search(text).groups()
+    return int(a, 16) - publics.get(name + '_', ('_TEXT', 0))[1]
 
 
 def text_segment(obj):
@@ -358,22 +365,26 @@ def main():
         code, relocs, publics = parse_obj(compile_c(src))
         fix = {o + k for o, size, *_ in relocs for k in range(size)}
         segments = parse_obj.segments
+        start = text_start(src.read_text(errors='replace'), publics)
         spans = []  # functions whose bytes (relocations aside) equal the original's: their relocations can teach names
         for a in addrs:
             if a in by_addr:
-                size, off = int(by_addr[a]['size']), a - addrs[0]
+                size, off = int(by_addr[a]['size']), a - start
                 orig, mine = img[a - base:a - base + size], code[off:off + size]
                 if len(mine) == size and all(off + k in fix or mine[k] == orig[k] for k in range(size)):
                     spans.append((off, off + size))
-        reloc_errors = check_relocs(src, code, relocs, publics, addrs[0], img, base, syms,
+        reloc_errors = check_relocs(src, code, relocs, publics, start, img, base, syms,
                                     lambda o: any(s <= o < e for s, e in spans))
         data_errors = check_data(segments, check_relocs.seg_base, img, base, len(img), publics, init_end)
+        bad = [k for k in range(addrs[0] - start) if k not in fix and code[k] != img[start - base + k]]
+        if bad:
+            data_errors.append(f'_TEXT before the first function: {len(bad)}/{addrs[0] - start} bytes differ')
         for a in addrs:
             row = by_addr.get(a)
             if not row:
                 print(f'  {src.name}: 0x{a:x} is not a function start in docs/functions.csv')
                 continue
-            size, off = int(row['size']), a - addrs[0]
+            size, off = int(row['size']), a - start
             orig = img[a - base:a - base + size]
             mine = code[off:off + size]
             same = sum(1 for k in range(size) if off + k in fix or (k < len(mine) and mine[k] == orig[k]))
@@ -396,7 +407,7 @@ def main():
         for m in data_errors:
             print(f'  data: {m}')
         data_bad += bool(data_errors)
-        print(f'{src.relative_to(ROOT)}: {len(addrs)} functions, _TEXT 0x{addrs[0]:x}-0x{addrs[0] + len(code):x}, '
+        print(f'{src.relative_to(ROOT)}: {len(addrs)} functions, _TEXT 0x{start:x}-0x{start + len(code):x}, '
               f'{len(relocs)} relocations, {len(reloc_errors)} wrong')
 
     # A function whose source was deleted is todo again; otherwise its old status skews progress.

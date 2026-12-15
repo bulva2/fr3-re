@@ -8,8 +8,9 @@ import match
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 src, addr = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2], 16)
-first = int(match.MARK.search(src.read_text()).group(1), 16)
-code, fix = match.text_segment(match.compile_c(src))
+obj = match.compile_c(src)
+code, fix = match.text_segment(obj)
+first = match.text_start(src.read_text(errors='replace'), match.parse_obj(obj)[2])
 img = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe')).get_memory_mapped_image()
 size = next(int(r['size']) for r in csv.DictReader(open(ROOT / 'docs' / 'functions.csv')) if int(r['address'], 16) == addr)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)

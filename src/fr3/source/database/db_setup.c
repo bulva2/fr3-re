@@ -94,7 +94,7 @@ void initialise_setup_database(void)
 	current_setup = NULL;
 	file_ptr = load_game_tag_memory_file(SETUP_MEMORY_POOL, "cars\\carsetup", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -105,7 +105,7 @@ void initialise_setup_database(void)
 					new_element = create_linked_list_element(new_setup_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_setup_database, NULL);
 					current_setup = (DATABASE_SETUP *)(new_element + 1);
-					get_next_file_string(file_ptr, current_setup->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_setup->name, DATABASE_NAME_LENGTH);
 					index++;
 					current_body = get_database_body_data(current_setup->name);
 					if (!current_body)
@@ -119,7 +119,7 @@ void initialise_setup_database(void)
 					set_linked_list_allowed_to_edit_flag(new_setup_database, 0);
 					return;
 				case FILE_TAG_INHERIT_TYPE:
-					get_next_file_string(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					copy_setup_data(current_setup, get_database_setup_data(inherit_name));
 					break;
 				case FILE_TAG_AEROFOIL_ANGLES:

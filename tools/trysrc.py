@@ -49,8 +49,8 @@ try:
     for alt in [old] + alts:
         t = text.replace(old, alt)
         match.write_temp(tmp, t.replace('\n', '\r\n').encode('latin-1'))
-        first = int(match.MARK.search(t).group(1), 16)
         code, relocs, publics = match.parse_obj(match.compile_c(tmp))
+        first = match.text_start(t, publics)
         fix = {o + k for o, n, *_ in relocs for k in range(n)}
         off = addr - first
         bad = sum(1 for k in range(size) if off + k not in fix and (off + k >= len(code) or code[off + k] != img[addr - base + k]))

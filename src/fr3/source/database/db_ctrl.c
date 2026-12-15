@@ -45,7 +45,7 @@ void initialise_control_database(void)
 	current_control = NULL;
 	file_ptr = load_game_tag_memory_file(CONTROL_MEMORY_POOL, "cars\\ctrldata", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -64,7 +64,7 @@ void initialise_control_database(void)
 					char inherit_name[DATABASE_NAME_LENGTH];
 					DATABASE_CONTROL *inherit_control;
 
-					get_next_file_string(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					inherit_control = get_database_control_data(inherit_name);
 					copy_control_data(current_control, inherit_control);
 					current_control->inherit_data = inherit_control;
@@ -127,7 +127,7 @@ void initialise_control_database(void)
 					LINKED_LIST_ELEMENT *new_element = create_linked_list_element(new_control_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_control_database, NULL);
 					current_control = (DATABASE_CONTROL *)(new_element + 1);
-					get_next_file_string(file_ptr, current_control->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_control->name, DATABASE_NAME_LENGTH);
 					current_control->scale_a = 1.0f;
 					current_control->scale_b = 1.0f;
 					index++;

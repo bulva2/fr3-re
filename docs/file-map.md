@@ -95,9 +95,9 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 84 | `42b520-42c197` | 32 |  | ? |  |
 | 85 | `42c1a0-42ce1a` | 20 |  | ? |  |
 | 86 | `42ce20-42ce43` | 1 | 1 | ? | unnamed/obj086.c |
-| 87 | `42ce50-42e8ea` | 50 |  | \modules5\misc\file_asc.c + \modules5\misc\file_tag.c + \modules5\misc\file_man.c |  |
-| 88 | `42e8f0-42ebaa` | 5 |  | \modules5\misc\file_uni.c |  |
-| 89 | `42ebb0-42f016` | 24 | 23 | \modules5\misc\linklist.c | modules5/misc/linklist.c |
+| 87 | `42ce50-42e8ea` | 50 | 50 | \modules5\misc\file_asc.c + \modules5\misc\file_tag.c + \modules5\misc\file_man.c | modules5/misc/file_asc.c, modules5/misc/file_bin.c, modules5/misc/file_man.c, modules5/misc/file_tag.c |
+| 88 | `42e8f0-42ebaa` | 5 | 5 | \modules5\misc\file_uni.c | modules5/misc/file_uni.c |
+| 89 | `42ebb0-42f016` | 24 | 24 | \modules5\misc\linklist.c | modules5/misc/linklist.c |
 | 90 | `42f020-42f154` | 11 | 11 | ? | unnamed/obj090.c |
 | 91 | `42f160-42f325` | 3 |  | ? |  |
 | 92 | `42f330-42f8ae` | 20 |  | ? |  |
@@ -518,7 +518,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 507 | `4f8000-4f805c` | 3 | 3 | ? | unnamed/obj505.c |
 | 508 | `4f8060-4f8b86` | 30 |  | \fr3\source\misc\save.c |  |
 | 509 | `4f8b90-4f8e8f` | 5 |  | \fr3\source\misc\savelist.c |  |
-| 510 | `4f8e90-4f8ead` | 1 | 1 | ? | unnamed/obj508.c |
+| 510 | `4f8e90-4f8ead` | 1 | 1 | ? | fr3/source/misc/tags.c |
 | 511 | `4f8eb0-4f9656` | 25 |  | ? |  |
 | 512 | `4f9660-4f9b66` | 12 |  | \fr3\source\misc\translat.c |  |
 | 513 | `4f9b70-4f9e2e` | 7 |  | ? |  |

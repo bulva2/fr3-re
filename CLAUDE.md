@@ -47,6 +47,7 @@ has our names.
 5. `python tools/objdis.py <file> <addr>` shows original vs ours side by side (`!` marks differing lines).
 6. `python tools/trysrc.py <file> <addr> "<snippet>" "<alt1>" "<alt2>" ...` compiles each source variant and prints how
    many bytes differ. Use it instead of editing by hand repeatedly.
+   `python tools/searchsrc.py <file> <addr> <toggles.py>` tries random combinations of listed alternatives.
 7. Still stuck? Write what was ruled out in `docs/nonmatching.md`, leave the function `nonmatching`, move on.
 8. `python tools/progress.py`, commit.
 
@@ -272,7 +273,7 @@ Worked:
   Tag numbers are indices into application_file_tags (0x592628). Case order doesn't change the code but does
   change stack slots (temp creation order): db_engin.c matched with cases alphabetical by tag, TYPE/END last.
   Names of the file-tag reader (object 87) are FR2's: get_next_file_tag 0x42e3c0, _int 0x42e4a0, _float 0x42e510,
-  _string 0x42e650, _enum 0x42e6b0. RGB colours are byte fields {b,g,r,a}, not bitfields.
+  _word 0x42e650, _enum 0x42e6b0. RGB colours are byte fields {b,g,r,a}, not bitfields.
 
 - **Hoisted argument registers tell parameter counts.** Watcom loads a later call's EDX/EBX before an earlier call
   when the earlier callee leaves them alone; a callee that takes EDX as a parameter clobbers it. db_comp.c's
@@ -389,6 +390,21 @@ Worked:
   declaration, keep ties). Scoping two pointers to the loop took load_controller_database from 12 bytes to 2; swapping two
   constant stores did the rest.
   Let twin branches differ too (own locals, inverted test): that solved calculate_crossfade_volume.
+
+- **Search combinations, not single changes** (`tools/searchsrc.py <file> <addr> <toggles.py>`, 100+ variants a second):
+  create_linked_list, get_next_text_file_word and read_raw_bin_file_tag_value each needed two or three spellings changed
+  together, every one of which alone scored no better. Use it before writing a function off as a register tie.
+- **`while (1) { if (done) break; ...` puts the code after the loop before the body**; `while (!done)` doesn't (file_uni.c).
+- `return 1;` and `break;` to a shared final `return 1;` give the same instructions but other slots and registers.
+- `if (!(x < 0))` and `if (x >= 0)` differ: the first keeps `test; jl` where the second becomes `setl` or swaps the branches
+  (file_tag.c, twice).
+- A `char` whose address is passed (`&c`), `char c[2]` and `char c[4]` get different stack slots: take FR2's type.
+- An initialised local array (`char line[256] = "///..."`) is kept in `_TEXT` before the file's first function, like a
+  jump table; the tools count back from the first marker to find where the object starts.
+- `strcmpi` (0x534720, a jump to `stricmp`) is what the tag readers call for enum names; `stricmp` is called directly elsewhere.
+- **Tag files** (`\modules5\misc`, src/include/file_tag.h): file_tag.c picks file_asc.c (text) or file_bin.c by file type.
+  `get_next_file_string` (0x42e5f0) reads a whole line, `get_next_file_word` (0x42e650) one word or a quoted string; the
+  database readers use the word one (it had the string name here until Dec 2026).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

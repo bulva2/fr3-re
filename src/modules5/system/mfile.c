@@ -4,7 +4,7 @@
 #include <string.h>
 #include "../../zlib/zlib.h"
 #include <safemem.h>
-#include "mfile.h"
+#include <mfile.h>
 #include <debug.h>
 #include <files.h>
 

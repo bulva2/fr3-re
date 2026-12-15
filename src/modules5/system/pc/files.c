@@ -12,7 +12,7 @@
 #include "../../../zlib/zlib.h"
 #include <memalloc.h>
 #include <safemem.h>
-#include "../mfile.h"
+#include <mfile.h>
 #include <debug.h>
 #include <winmain.h>
 

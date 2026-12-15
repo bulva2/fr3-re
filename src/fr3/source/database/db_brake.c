@@ -37,7 +37,7 @@ void initialise_brake_database(void)
 	current_brake = NULL;
 	file_ptr = load_game_tag_memory_file(BRAKE_MEMORY_POOL, "cars\\brakdata", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -50,7 +50,7 @@ void initialise_brake_database(void)
 					new_element = create_linked_list_element(new_brake_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_brake_database, NULL);
 					current_brake = (DATABASE_BRAKE *)(new_element + 1);
-					get_next_file_string(file_ptr, current_brake->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_brake->name, DATABASE_NAME_LENGTH);
 					index++;
 					break;
 				case FILE_TAG_END:
@@ -58,7 +58,7 @@ void initialise_brake_database(void)
 					set_linked_list_allowed_to_edit_flag(new_brake_database, 0);
 					return;
 				case FILE_TAG_INHERIT_TYPE:
-					get_next_file_string(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					copy_brake_data(current_brake, get_database_brake_data(inherit_name));
 					break;
 				case FILE_TAG_BRAKE_SPEED:

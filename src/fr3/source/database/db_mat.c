@@ -54,7 +54,7 @@ void initialise_material_database(void)
 	current_material = NULL;
 	file_ptr = load_game_tag_memory_file(MATERIAL_MEMORY_POOL, "cars\\matdata", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -70,7 +70,7 @@ void initialise_material_database(void)
 					new_element = create_linked_list_element(new_material_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_material_database, NULL);
 					current_material = (DATABASE_MATERIAL *)(new_element + 1);
-					get_next_file_string(file_ptr, current_material->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_material->name, DATABASE_NAME_LENGTH);
 					current_material->mass_scaling_factor = 1.0f;
 					index++;
 					break;

@@ -5,7 +5,7 @@
 
 #include <string.h>
 #include <memalloc.h>
-#include "../mfile.h"
+#include <mfile.h>
 #include <debug.h>
 #include <safemem.h>
 #include <safestr.h>

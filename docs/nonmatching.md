@@ -88,22 +88,10 @@ the expression written twice instead of `ms`, a named `__int64 difference` (comp
 (what fixed update_frame_time), `abs` operand spellings (`(int)elapsed`, `(long)`, swapped), and fallback spellings
 (`(double)` casts, `(__int64)` on the product, `-=` on a copied count, factors reordered).
 
-## create_linked_list (0x42ebe0, src/modules5/misc/linklist.c)
-
-3 bytes differ, one register: the original keeps system_linked_lists in ESI (`mov esi,[0x58f400]; test esi,esi`,
-`mov [esi+0x1c],ecx`), ours uses EDX. Assignment in the condition `if ((new_list->n = n) > 0)` took it from 31 to 3
-(the original multiplies with the value still in EAX). Ruled out for the last register: all 24 orders of the four
-field stores, every order of the head-linking statements, a block-scoped head temporary, `!= NULL`/`{} else`
-forms, block-scoped or unsigned size temp, extra/register/volatile locals, parameter types (char traverse,
-unsigned/short count, void* unused), 1-3 unused stack params, cast/`sizeof(*p)` on the allocation, operand order
-of the size, and extra -o flags (r l l+ c i b m p e u k).
-Also no effect (Dec 14): the gameplay.c trick of type-punned copies (`*(int *)&` / `*(char *)&`) on every field store,
-casts on the byte stores, `*(int *)&system_linked_lists` in the test, `return system_linked_lists`.
-
 ## initialise_track_database (0x523150, src/fr3/source/database/db_track.c)
 
 12 bytes off, all in the FILE_TAG_TRACK case. The original stores `prev_list_element = new_element` after the
-`get_next_file_string` call (`mov [ebp-0x20],ecx` between loading `index` for track_id and the in_use store),
+`get_next_file_word` call (`mov [ebp-0x20],ecx` between loading `index` for track_id and the in_use store),
 with new_element in ECX and current_track in EDI. Writing the assignment after the call flips those two registers
 for the whole function (136 bytes); writing it before the call (current source) gets every register right but
 leaves the store before the call. Fixed on the way: `current_track = NULL;` must come before the file load (after
@@ -219,6 +207,11 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | `draw_word_wrapped_text` (fontsys.c) | `x2 - x1` recomputed for the second pass instead of reusing the first pass's copy; `line_count = 0` before the first call | `ok = f(...); line_count = 0; while (ok) { ...; ok = f(...); }` for both passes (not `if (f()) do ... while (f())`) |
 | same | registers of two stack params swapped, then a loop-invariant temp in the wrong slot | declaration order (brute force: 336 of 5040 orders), then the invariant as a named local: `centre_x = x1 + (x2 - x1) * 0.5f;` in the loop |
 | `get_text_width_limited_sub_string` | `fstp st(0)` where the original stores the float result to a slot nobody reads | assign it to an unused local (`width = get_font_sub_string_from_max_width(...)`) |
+| linklist.c `create_linked_list` | one register (`system_linked_lists` in EDX, not ESI); every single change ruled out | two changes at once: the count stored and tested in two statements, and `size = a + b; size *= n;` instead of one expression |
+| file_asc.c `get_next_text_file_word` | two stack slots rotated and one register; types, scopes and declaration orders don't help | both `return 1;` inside the loops were `break;` (changing only one does nothing) |
+| file_bin.c `read_raw_bin_file_tag_value` | ECX/ESI swapped between two locals | `last_c == '/'` (not `== current_char[0]`), `text[n] = c; n++;` instead of `*text++`, and `last_c = 0; in_comment = 0;` in that order |
+| file_bin.c tag readers | only stack slots differ | FR2's types: `char current_char;` passed as `&current_char` in two functions, `char current_char[2]` in another |
+| file_uni.c `get_next_unicode_file_string` | the code after the loop belongs before the loop body | `while (1) { if (done) break; ...` instead of `while (!done)` |
 | ctrl_db.c `load_controller_database` | only stack slots differ (12 bytes), 150 random declaration orders fail | hill climb over order **and** scope: `action` and `end` scoped to the loop (12 -> 2), then `in_controller = 0; controller = 0;` swapped (2 -> 0) |
 | db_crsnd.c `calculate_crossfade_volume` | only stack slots differ (10 lines); orders, scopes and shared variables each ruled out alone | search scope, order and spelling together, each branch on its own: `if`/`else` around the clamp, own `t2`/`c2`/`range2` in the second branch, `if (!(range > 0.0f))` in the first only |
 | `get_text_tab_limited_sub_string` | an early `return 1` in a loop got its own `mov eax,1` block | `goto done;` to the label before the final `return 1;` |

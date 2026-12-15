@@ -71,6 +71,7 @@ python tools/disasm.py 0x40b010 7                          # original disassembl
 python tools/match.py src/unnamed/frametime.c -v           # compile and compare one file
 python tools/objdis.py src/unnamed/frametime.c 0x40b1b0    # side-by-side diff of one function
 python tools/trysrc.py <file> <addr> "<old>" "<new>"       # score source variants quickly
+python tools/searchsrc.py <file> <addr> <toggles.py>       # search random combinations of variants
 python tools/match.py                                      # check everything, update docs/functions.csv
 ```
 

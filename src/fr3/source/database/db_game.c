@@ -46,7 +46,7 @@ void initialise_gameplay_database(void)
 	last_element = NULL;
 	file_ptr = load_game_tag_memory_file(GAMEPLAY_MEMORY_POOL, "gameplay\\rules", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -66,7 +66,7 @@ void initialise_gameplay_database(void)
 					current_gameplay->game_type = game_type;
 					break;
 				case FILE_TAG_CUP_TEXT:
-					get_next_file_string(file_ptr, buffer, 64);
+					get_next_file_word(file_ptr, buffer, 64);
 					char_to_wchar(wbuffer, (unsigned char *)buffer);
 					current_gameplay->cup_text = get_enum_from_unicode_string(wbuffer, text_enum_names, NUMBER_OF_TEXT_ENUMS);
 					if (!current_gameplay->cup_text)
@@ -76,7 +76,7 @@ void initialise_gameplay_database(void)
 					}
 					break;
 				case FILE_TAG_HELP:
-					get_next_file_string(file_ptr, buffer, 64);
+					get_next_file_word(file_ptr, buffer, 64);
 					char_to_wchar(wbuffer, (unsigned char *)buffer);
 					current_gameplay->help_text = get_enum_from_unicode_string(wbuffer, text_enum_names, NUMBER_OF_TEXT_ENUMS);
 					if (!current_gameplay->help_text)
@@ -86,7 +86,7 @@ void initialise_gameplay_database(void)
 					}
 					break;
 				case FILE_TAG_HOWTO:
-					get_next_file_string(file_ptr, buffer, 64);
+					get_next_file_word(file_ptr, buffer, 64);
 					char_to_wchar(wbuffer, (unsigned char *)buffer);
 					current_gameplay->howto_text = get_enum_from_unicode_string(wbuffer, text_enum_names, NUMBER_OF_TEXT_ENUMS);
 					if (!current_gameplay->howto_text)
@@ -96,7 +96,7 @@ void initialise_gameplay_database(void)
 					}
 					break;
 				case FILE_TAG_DESCRIPTION_TEXT:
-					get_next_file_string(file_ptr, buffer, 64);
+					get_next_file_word(file_ptr, buffer, 64);
 					char_to_wchar(wbuffer, (unsigned char *)buffer);
 					current_gameplay->description_text = get_enum_from_unicode_string(wbuffer, text_enum_names, NUMBER_OF_TEXT_ENUMS);
 					if (!current_gameplay->description_text)
@@ -106,10 +106,10 @@ void initialise_gameplay_database(void)
 					}
 					break;
 				case FILE_TAG_ICON_FILENAME:
-					get_next_file_string(file_ptr, current_gameplay->icon_filename, GAMEPLAY_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_gameplay->icon_filename, GAMEPLAY_NAME_LENGTH);
 					break;
 				case FILE_TAG_INGAME_TEXT_ENUM:
-					get_next_file_string(file_ptr, buffer, 64);
+					get_next_file_word(file_ptr, buffer, 64);
 					char_to_wchar(wbuffer, (unsigned char *)buffer);
 					current_gameplay->ingame_text = get_enum_from_unicode_string(wbuffer, text_enum_names, NUMBER_OF_TEXT_ENUMS);
 					if (!current_gameplay->ingame_text)

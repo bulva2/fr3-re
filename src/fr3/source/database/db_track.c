@@ -76,8 +76,6 @@ typedef struct
 extern char *track_group_type_names[];
 extern char *track_terrain_type_names[];
 extern char *rumble_type_names[];
-extern int get_next_file_int(TAG_MEMORY_FILE *file_ptr);
-extern int check_next_file_tag(TAG_MEMORY_FILE *file_ptr, int type);
 extern int func_45e5f0(void);
 extern TRACK_OBJECT_DATABASE *func_438680(int id);
 extern char *func_49c790(void);
@@ -187,7 +185,7 @@ void initialise_track_database(void)
 	file_ptr = load_game_tag_memory_file(TRACK_MEMORY_POOL, "tracks", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
 	memset(unused, 0, sizeof(unused));
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -221,14 +219,14 @@ void initialise_track_database(void)
 					break;
 				}
 				case FILE_TAG_ICON_FILENAME:
-					get_next_file_string(file_ptr, current_track->icon_filename, ICON_FILENAME_LENGTH);
+					get_next_file_word(file_ptr, current_track->icon_filename, ICON_FILENAME_LENGTH);
 					break;
 				case FILE_TAG_INGAME_TEXT_ENUM:
 				{
 					char name[TEXT_ENUM_NAME_LENGTH];
 					wchar_t wname[TEXT_ENUM_NAME_LENGTH];
 
-					get_next_file_string(file_ptr, name, TEXT_ENUM_NAME_LENGTH);
+					get_next_file_word(file_ptr, name, TEXT_ENUM_NAME_LENGTH);
 					char_to_wchar(wname, (unsigned char *)name);
 					current_track->text_enum = get_enum_from_unicode_string(wname, text_enum_names, NUMBER_OF_TEXT_ENUMS);
 					if (!current_track->text_enum)
@@ -250,7 +248,7 @@ void initialise_track_database(void)
 					insert_linked_list_element_into_linked_list(new_element, new_track_database, prev_list_element);
 					current_track = (DATABASE_TRACK *)(new_element + 1);
 					prev_list_element = new_element;
-					get_next_file_string(file_ptr, current_track->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_track->name, DATABASE_NAME_LENGTH);
 					current_track->in_use = 0;
 					current_track->track_id = index;
 					index++;
@@ -392,7 +390,7 @@ void initialise_track_surface_types(void)
 
 	file_ptr = load_game_tag_memory_file(TRACK_MEMORY_POOL, "surface", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{

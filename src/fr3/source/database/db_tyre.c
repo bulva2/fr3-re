@@ -76,7 +76,7 @@ void initialise_tyre_database(void)
 	current_tyre = NULL;
 	file_ptr = load_tag_memory_file(get_game_memory_pool(TYRE_MEMORY_POOL), "cars\\tyredata", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -90,7 +90,7 @@ void initialise_tyre_database(void)
 					insert_linked_list_element_into_linked_list(new_element, new_tyre_database, NULL);
 					index++;
 					current_tyre = (DATABASE_TYRE *)(new_element + 1);
-					get_next_file_string(file_ptr, current_tyre->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_tyre->name, DATABASE_NAME_LENGTH);
 					break;
 				case FILE_TAG_END:
 					close_tag_memory_file(get_game_memory_pool(TYRE_MEMORY_POOL), file_ptr);
@@ -110,7 +110,7 @@ void initialise_tyre_database(void)
 				{
 					DATABASE_TYRE *inherit_tyre;
 
-					get_next_file_string(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					inherit_tyre = get_database_tyre_data(inherit_name);
 					copy_tyre_data(current_tyre, inherit_tyre);
 					current_tyre->parent = inherit_tyre;

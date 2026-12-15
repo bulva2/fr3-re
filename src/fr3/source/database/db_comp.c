@@ -66,7 +66,7 @@ void initialise_competition_database(void)
 				last_element = new_element;
 				current_competition->id = next_competition_id;
 				next_competition_id++;
-				get_next_file_string(file_ptr, current_competition->name, COMPETITION_NAME_LENGTH);
+				get_next_file_word(file_ptr, current_competition->name, COMPETITION_NAME_LENGTH);
 				number_of_cars = 0;
 				number_of_tracks = 0;
 				break;
@@ -75,7 +75,7 @@ void initialise_competition_database(void)
 				set_linked_list_allowed_to_edit_flag(new_competition_database, 0);
 				return;
 			case FILE_TAG_TYPE:
-				get_next_file_string(file_ptr, buffer, 256);
+				get_next_file_word(file_ptr, buffer, 256);
 				char_to_wchar(wbuffer, (unsigned char *)buffer);
 				current_competition->text = get_enum_from_unicode_string(wbuffer, text_enum_names, NUMBER_OF_TEXT_ENUMS);
 				if (!current_competition->text)
@@ -85,23 +85,23 @@ void initialise_competition_database(void)
 				}
 				break;
 			case FILE_TAG_ICON_FILENAME:
-				get_next_file_string(file_ptr, current_competition->icon_filename, COMPETITION_FILENAME_LENGTH);
+				get_next_file_word(file_ptr, current_competition->icon_filename, COMPETITION_FILENAME_LENGTH);
 				break;
 			case FILE_TAG_CUP_FILENAME:
-				get_next_file_string(file_ptr, current_competition->cup_filename, COMPETITION_FILENAME_LENGTH);
+				get_next_file_word(file_ptr, current_competition->cup_filename, COMPETITION_FILENAME_LENGTH);
 				break;
 			case FILE_TAG_CAR_TYPE:
-				get_next_file_string(file_ptr, buffer, 256);
+				get_next_file_word(file_ptr, buffer, 256);
 				current_competition->car_type = func_51f8a0(buffer);
 				break;
 			case FILE_TAG_CAR:
-				get_next_file_string(file_ptr, buffer, 256);
+				get_next_file_word(file_ptr, buffer, 256);
 				current_competition->cars[number_of_cars] = func_51f8a0(buffer);
 				number_of_cars++;
 				current_competition->number_of_cars = number_of_cars;
 				break;
 			case FILE_TAG_TRACK:
-				get_next_file_string(file_ptr, buffer, 256);
+				get_next_file_word(file_ptr, buffer, 256);
 				current_competition->tracks[number_of_tracks] = (int)get_database_track_data(buffer);
 				get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 				current_competition->track_laps[number_of_tracks] = get_next_file_int(file_ptr);

@@ -137,7 +137,7 @@ void initialise_body_database(void)
 	current_body = NULL;
 	file_ptr = load_game_tag_memory_file(BODY_MEMORY_POOL, "cars\\bodydata", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -271,7 +271,7 @@ void initialise_body_database(void)
 					current_body->generic_body_flag = get_next_file_int(file_ptr);
 					break;
 				case FILE_TAG_INHERIT_TYPE:
-					get_next_file_string(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					inherit_body = get_database_body_data(inherit_name);
 					copy_body_data(current_body, inherit_body);
 					current_body->inherit_data = inherit_body;
@@ -300,7 +300,7 @@ void initialise_body_database(void)
 					current_body->model_downforce_factor = get_next_file_float(file_ptr);
 					break;
 				case FILE_TAG_OBJECT_3D_SHAPE:
-					get_next_file_string(file_ptr, name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, name, DATABASE_NAME_LENGTH);
 					safe_strcpy(current_body->object_3d_shape_name, DATABASE_NAME_LENGTH, name);
 					break;
 				case FILE_TAG_OPEN_TOP:
@@ -310,7 +310,7 @@ void initialise_body_database(void)
 					new_element = create_linked_list_element(new_body_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_body_database, NULL);
 					current_body = (DATABASE_BODY *)(new_element + 1);
-					get_next_file_string(file_ptr, current_body->name, DATABASE_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_body->name, DATABASE_NAME_LENGTH);
 					current_body->overall_mass = 0.0f;
 					current_body->mass_scaling_factor = 1.0f;
 					current_body->database_id.database = 0xff;

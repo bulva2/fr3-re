@@ -39,10 +39,12 @@ LINKED_LIST *create_linked_list(const char *name, int element_size, ELEMENT_DEST
 	LINKED_LIST *new_list = safe_malloc_aligned_memory(linked_list_memory_pool, sizeof(LINKED_LIST), 0);
 
 	memset(new_list, 0, sizeof(LINKED_LIST));
-	if ((new_list->number_of_premalloced_elements = number_of_premalloced_elements) > 0)
+	new_list->number_of_premalloced_elements = number_of_premalloced_elements;
+	if (new_list->number_of_premalloced_elements > 0)
 	{
-		int element_block_size = (element_size + sizeof(LINKED_LIST_ELEMENT)) * new_list->number_of_premalloced_elements;
+		int element_block_size = element_size + sizeof(LINKED_LIST_ELEMENT);
 
+		element_block_size *= new_list->number_of_premalloced_elements;
 		new_list->premalloced_elements = safe_malloc_aligned_memory(linked_list_memory_pool, element_block_size, 0);
 		memset(new_list->premalloced_elements, 0, element_block_size);
 	}

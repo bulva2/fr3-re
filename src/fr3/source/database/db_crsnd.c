@@ -42,13 +42,6 @@ extern double cos(double x);
 
 extern char *volume_balance_mode_names[];
 extern char *engine_sample_type_names[];
-extern void write_file_separator(void *fp);
-extern void write_file_tabs(void *fp, int count);
-extern void write_file_tag(void *fp, char **tags, int tag);
-extern void write_file_float(void *fp, float value);
-extern void write_file_string(void *fp, char *string);
-extern void write_file_enum(void *fp, char **names, int value);
-extern void write_file_comment(void *fp, char *string);
 
 void destroy_car_sound_database_element(void *car_sound_data_ptr);
 float calculate_crossfade_volume(float x, float *points, int squared);
@@ -77,7 +70,7 @@ void initialise_car_sound_database(void)
 			switch (tag)
 			{
 				case FILE_TAG_BANK:
-					get_next_file_string(file_ptr, current_sound->bank, CAR_SOUND_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_sound->bank, CAR_SOUND_NAME_LENGTH);
 					break;
 				case FILE_TAG_CROSSFADE_INFO:
 				{
@@ -98,7 +91,7 @@ void initialise_car_sound_database(void)
 					LINKED_LIST_ELEMENT *new_element = create_linked_list_element(new_car_sound_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_car_sound_database, NULL);
 					current_sound = (DATABASE_CAR_SOUND *)(new_element + 1);
-					get_next_file_string(file_ptr, current_sound->name, CAR_SOUND_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_sound->name, CAR_SOUND_NAME_LENGTH);
 					index++;
 					break;
 				}
@@ -318,7 +311,7 @@ void set_car_sound_sample_max_volume(DATABASE_CAR_SOUND *car_sound_data, int typ
 // FUNCTION: 0x520650
 void save_car_sound_database(void)
 {
-	void *fp = safe_fopen("data\\ascii\\engsnd.dat", "w+");
+	FILE *fp = safe_fopen("data\\ascii\\engsnd.dat", "w+");
 	LINKED_LIST_ELEMENT *list_element;
 
 	for (list_element = new_car_sound_database->first_element; list_element; list_element = list_element->next)
@@ -328,42 +321,42 @@ void save_car_sound_database(void)
 		int mode;
 
 		write_file_separator(fp);
-		write_file_tabs(fp, 1);
+		write_file_newlines(fp, 1);
 		write_file_tag(fp, application_file_tags, FILE_TAG_NAME);
 		write_file_string(fp, car_sound_data->name);
 		write_file_comment(fp, "menu_title");
-		write_file_tabs(fp, 1);
+		write_file_newlines(fp, 1);
 		write_file_tag(fp, application_file_tags, FILE_TAG_BANK);
 		write_file_string(fp, car_sound_data->bank);
-		write_file_tabs(fp, 2);
+		write_file_newlines(fp, 2);
 		write_file_tag(fp, application_file_tags, FILE_TAG_ENGINE_PITCH_MODIFIER);
 		write_file_float(fp, car_sound_data->engine_pitch_modifier);
 		for (sample = car_sound_data->samples; sample; sample = sample->next)
 		{
-			write_file_tabs(fp, 2);
+			write_file_newlines(fp, 2);
 			write_file_tag(fp, application_file_tags, FILE_TAG_SOUND_INFO);
-			write_file_tabs(fp, 1);
+			write_file_newlines(fp, 1);
 			write_file_tag(fp, application_file_tags, FILE_TAG_TYPE);
 			write_file_enum(fp, engine_sample_type_names, sample->type);
 			if (sample->type < FIRST_NON_LOOPED_SAMPLE_TYPE)
 			{
 				int i;
 
-				write_file_tabs(fp, 1);
+				write_file_newlines(fp, 1);
 				write_file_tag(fp, application_file_tags, FILE_TAG_SOUND_SAMPLE_EDIT_POINTS);
 				for (i = 1; i < NUMBER_OF_EDIT_POINTS; i++)
 				{
-					write_file_tabs(fp, 1);
+					write_file_newlines(fp, 1);
 					write_file_float(fp, sample->edit_points[i]);
 				}
 			}
-			write_file_tabs(fp, 1);
+			write_file_newlines(fp, 1);
 			write_file_tag(fp, application_file_tags, FILE_TAG_START_RPM);
 			write_file_float(fp, sample->start_rpm);
-			write_file_tabs(fp, 1);
+			write_file_newlines(fp, 1);
 			write_file_tag(fp, application_file_tags, FILE_TAG_RPM_TO_HZ);
 			write_file_float(fp, sample->rpm_to_hz);
-			write_file_tabs(fp, 1);
+			write_file_newlines(fp, 1);
 			write_file_tag(fp, application_file_tags, FILE_TAG_SOUND_SAMPLE_MAX_VOLUME);
 			write_file_float(fp, sample->max_volume);
 		}
@@ -371,22 +364,22 @@ void save_car_sound_database(void)
 		{
 			int i;
 
-			write_file_tabs(fp, 2);
+			write_file_newlines(fp, 2);
 			write_file_tag(fp, application_file_tags, FILE_TAG_CROSSFADE_INFO);
-			write_file_tabs(fp, 1);
+			write_file_newlines(fp, 1);
 			write_file_tag(fp, application_file_tags, FILE_TAG_TYPE);
 			write_file_enum(fp, volume_balance_mode_names, mode);
 			for (i = 1; i < NUMBER_OF_VOLUME_BALANCE_MODES; i++)
 			{
-				write_file_tabs(fp, 1);
+				write_file_newlines(fp, 1);
 				write_file_float(fp, car_sound_data->crossfade[mode][i]);
 			}
 		}
-		write_file_tabs(fp, 2);
+		write_file_newlines(fp, 2);
 	}
 	write_file_separator(fp);
 	write_file_tag(fp, application_file_tags, FILE_TAG_END);
-	write_file_tabs(fp, 1);
+	write_file_newlines(fp, 1);
 	write_file_separator(fp);
 	safe_fclose(fp);
 }

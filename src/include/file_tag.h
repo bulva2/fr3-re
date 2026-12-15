@@ -6,16 +6,26 @@
 #define FILE_TAG_H
 
 #include <stddef.h>
+#include <stdio.h>
 #include <memalloc.h>
+#include <mfile.h>
 
+#define FILE_TAG_INVALID_DATABASE 0
 #define FILE_TAG_SYSTEM_DATABASE 1
 #define FILE_TAG_APPLICATION_DATABASE 2
+#define NUM_FILE_TAG_DATABASE_TYPES 6
 #define NUMBER_OF_APPLICATION_FILE_TAGS 0x16b
+
+/* FR2's TAG_FILE_TYPE (ASCII, BIN, SOURCE) with a type for data\scripts; that name is ours */
+#define TAG_FILE_ASCII 0
+#define TAG_FILE_BIN 1
+#define TAG_FILE_SCRIPT 2
+#define TAG_FILE_SOURCE 3
 
 typedef struct
 {
-	int handle;
-	int size;
+	unsigned int type;
+	MEMORY_FILE *file;
 } TAG_MEMORY_FILE;
 
 enum
@@ -38,6 +48,7 @@ enum
 	FILE_TAG_UNKNOWN_ALPHA = -15,
 	FILE_TAG_UNKNOWN_NUMBER = -16,
 	FILE_TAG_VALUE = -17,
+	FILE_TAG_UNKNOWN = -18,
 };
 
 enum
@@ -409,13 +420,59 @@ enum
 
 extern char *application_file_tags[];
 
+/* file_tag.c; write_file_* are our names, the rest FR2's */
+extern void initialise_file_tag_system(void);
+extern void deinitialise_file_tag_system(void);
+extern void initialise_file_tag_database(int database_enum, int first_valid_index, int last_valid_index, char **tag_strings);
+extern void write_file_tag(FILE *fp, char **tags, int tag);
+extern void write_file_int(FILE *fp, int value);
+extern void write_file_float(FILE *fp, float value);
+extern void write_file_string(FILE *fp, char *string);
+extern void write_file_enum(FILE *fp, char **names, int value);
+extern void write_file_newlines(FILE *fp, int count);
+extern void write_file_comment(FILE *fp, char *string);
+extern void write_file_separator(FILE *fp);
+extern void write_file_separators(FILE *fp, int count);
+extern int skip_to_next_file_tag(TAG_MEMORY_FILE *file_ptr, int search_tag_enum, int file_tag_database);
+extern int search_file_tag_database(int database, char *string);
 extern int get_next_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database);
 extern int get_next_file_int(TAG_MEMORY_FILE *file_ptr);
 extern float get_next_file_float(TAG_MEMORY_FILE *file_ptr);
+extern int get_next_file_paragraph(TAG_MEMORY_FILE *file_ptr, char *buffer, int size);
 extern int get_next_file_string(TAG_MEMORY_FILE *file_ptr, char *buffer, int size);
+extern int get_next_file_word(TAG_MEMORY_FILE *file_ptr, char *buffer, int size);
 extern int get_next_file_enum(TAG_MEMORY_FILE *file_ptr, char **enum_strings, int last_enum);
+
+/* file_asc.c */
+extern int get_next_text_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database);
+extern int skip_to_next_text_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database);
+extern int check_for_valid_tag(char *line, int file_tag_database);
+extern int check_next_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database);
+extern int get_next_text_file_int(TAG_MEMORY_FILE *file_ptr);
+extern float get_next_text_file_float(TAG_MEMORY_FILE *file_ptr);
+extern int get_next_text_file_paragraph(TAG_MEMORY_FILE *file_ptr, char *buffer, int size);
+extern int get_next_text_file_string(TAG_MEMORY_FILE *file_ptr, char *buffer, int size);
+extern int get_next_text_file_word(TAG_MEMORY_FILE *file_ptr, char *buffer, int size);
+extern int get_next_text_file_enum(TAG_MEMORY_FILE *file_ptr, char **enum_strings, int last_enum);
+
+/* file_bin.c */
+extern int get_next_bin_file_tag(TAG_MEMORY_FILE *bin_file_ptr);
+extern int skip_to_next_bin_file_tag(TAG_MEMORY_FILE *bin_file_ptr, int search_tag_enum);
+extern int get_next_bin_file_int(TAG_MEMORY_FILE *bin_file_ptr);
+extern float get_next_bin_file_float(TAG_MEMORY_FILE *bin_file_ptr);
+extern int get_next_bin_file_paragraph(TAG_MEMORY_FILE *bin_file_ptr, char *buffer, int size);
+extern int get_next_bin_file_string(TAG_MEMORY_FILE *bin_file_ptr, char *buffer, int size);
+extern int get_next_bin_file_word(TAG_MEMORY_FILE *bin_file_ptr, char *buffer, int size);
+extern int get_next_bin_file_enum(TAG_MEMORY_FILE *bin_file_ptr, char **enum_strings, int last_enum);
+
+/* file_uni.c */
+extern int get_next_unicode_file_string(wchar_t *buffer, int buffer_size, TAG_MEMORY_FILE *fp, int is_space_a_delimeter);
+extern int get_next_unicode_file_tag(TAG_MEMORY_FILE *file_ptr, wchar_t **enum_strings, int max_enum);
+extern int get_next_unicode_file_enum(TAG_MEMORY_FILE *file_ptr, wchar_t **enum_strings, int max_enum);
+extern int check_next_unicode_file_tag(TAG_MEMORY_FILE *file_ptr, wchar_t **enum_strings, int max_enum);
 extern int get_enum_from_unicode_string(wchar_t *string, wchar_t **enum_strings, int number_of_enums);
 
+/* file_man.c */
 extern TAG_MEMORY_FILE *load_tag_memory_file(MEMORY_POOL pool, const char *filename, int file_type, char **application_enums,
 	int number_of_application_enums);
 extern void close_tag_memory_file(MEMORY_POOL pool, TAG_MEMORY_FILE *file_ptr);

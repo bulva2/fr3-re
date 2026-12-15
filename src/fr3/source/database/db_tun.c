@@ -71,7 +71,7 @@ void load_tuning_database(char *filename, LINKED_LIST *database)
 
 	file_ptr = load_game_tag_memory_file(TUNING_MEMORY_POOL, filename, 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
-	if (file_ptr->size)
+	if (file_ptr->file)
 	{
 		while (1)
 		{
@@ -93,7 +93,7 @@ void load_tuning_database(char *filename, LINKED_LIST *database)
 					insert_linked_list_element_into_linked_list(new_element, database, last_element);
 					last_element = new_element;
 					current_tuning = (DATABASE_TUNING *)(new_element + 1);
-					get_next_file_string(file_ptr, current_tuning->name, TUNING_NAME_LENGTH);
+					get_next_file_word(file_ptr, current_tuning->name, TUNING_NAME_LENGTH);
 					index++;
 					break;
 				}
