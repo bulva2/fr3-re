@@ -5,9 +5,7 @@
 #include <safemem.h>
 #include <safestr.h>
 #include <ui_object.h>
-
-extern MEMORY_POOL ui_memory_pool;
-extern float get_ui_object_bounded_colour_t_value(UI_OBJECT *obj);
+#include <ui_sys.h>
 
 // FUNCTION: 0x484040
 void set_area_ui_object_text(UI_OBJECT *obj, wchar_t *text)

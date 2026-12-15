@@ -4,10 +4,7 @@
 #include <string.h>
 #include <safemem.h>
 #include <ui_object.h>
-
-extern MEMORY_POOL ui_memory_pool;
-extern void copy_ui_defaults(int type, UI_OBJECT *obj);
-extern void set_ui_object_attributes(UI_OBJECT *obj, void *pargs);
+#include <ui_sys.h>
 
 // FUNCTION: 0x482c80
 void create_area_ui_object(UI_OBJECT *obj, int type, void *pargs)

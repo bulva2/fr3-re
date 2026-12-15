@@ -4,22 +4,7 @@
 
 #include <math.h>
 #include <ui_object.h>
-
-extern float data_73a470;
-extern float data_73a474;
-extern float data_73a478;
-extern float data_73a47c;
-extern void get_ui_object_position_and_size(UI_OBJECT *obj, float *x, float *y, float *x_size, float *y_size);
-extern void func_48e670(float *x1, float *y1, float *x2, float *y2);
-extern void func_425770(float x1, float y1, float x2, float y2);
-extern void *func_47d750(UI_OBJECT *obj);
-extern int func_4235d0(void *graphic);
-extern void func_423470(void *graphic, int *width, int *height);
-extern void func_48f760(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void func_48e450(float x1, float y1, float x2, float y2, UI_OBJECT *obj);
-extern int func_48e880(UI_OBJECT *obj, float x1, float y1, float x2, float y2);
-extern void set_ui_repaint_area(int x_min, int y_min, int x_max, int y_max);
-extern void func_484ec0(UI_OBJECT *obj, int state);
+#include <ui_sys.h>
 
 // FUNCTION: 0x483580
 void draw_area_ui_object(UI_OBJECT *obj)
@@ -59,7 +44,7 @@ void draw_area_ui_object(UI_OBJECT *obj)
 	y1 = floor(y1);
 	x2 = (float)floor(x_size) + x1;
 	y2 = (float)floor(y_size) + y1;
-	func_48e670(&clip_x1, &clip_y1, &clip_x2, &clip_y2);
+	ui_get_clip_area(&clip_x1, &clip_y1, &clip_x2, &clip_y2);
 	func_425770(clip_x1, clip_y1, clip_x2, clip_y2);
 	switch (fn_get_ui_object_graphic_type[obj->type](obj))
 	{
@@ -71,7 +56,7 @@ void draw_area_ui_object(UI_OBJECT *obj)
 			else
 				graphic = fn_get_ui_object_texture_graphic[obj->type](obj);
 			if (!graphic)
-				graphic = func_47d750(obj);
+				graphic = get_texture_graphic_from_enum(obj);
 			if (graphic && func_4235d0(graphic))
 			{
 				colour = fn_get_ui_object_colour[obj->type](obj);
@@ -118,7 +103,7 @@ void draw_area_ui_object(UI_OBJECT *obj)
 						temp_x2 = x1;
 					}
 				}
-				func_48f760(temp_x1, temp_y1, temp_x2, temp_y2, graphic, colour);
+				ui_draw_texture_graphic(temp_x1, temp_y1, temp_x2, temp_y2, graphic, colour);
 			}
 			break;
 		case 0:
@@ -128,17 +113,17 @@ void draw_area_ui_object(UI_OBJECT *obj)
 				old_state = fn_get_ui_object_state[obj->type](obj);
 				if (!old_state && fn_get_ui_object_highlighted[obj->type](obj))
 					fn_set_ui_object_state[obj->type](obj, 2);
-				func_48e450(x1, y1, x2, y2, obj);
+				ui_draw_area(x1, y1, x2, y2, obj);
 				fn_set_ui_object_state[obj->type](obj, old_state);
 			}
 			break;
 	}
 	if ((fn_get_ui_object_text[obj->type](obj) || fn_get_ui_object_text_enum[obj->type](obj) > 0)
-			&& func_48e880(obj, x1, y1, x2, y2))
+			&& ui_draw_text(obj, x1, y1, x2, y2))
 		set_ui_repaint_area((int)x1, (int)y1, (int)(x2 + 1.0f), (int)(y2 + 1.0f));
 	fn_call_ui_object_draw_function[obj->type](obj, 0);
 	func_425770(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);
-	func_484ec0(obj, 4);
+	update_ui_object_sound_effect(obj, 4);
 }
 
 // FUNCTION: 0x483990

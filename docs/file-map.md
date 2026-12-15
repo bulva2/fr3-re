@@ -185,7 +185,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 174 | `47c860-47c993` | 1 | 1 | ? | modules5/ui/ui_paint.c |
 | 175 | `47c9a0-47d9f7` | 27 |  | \modules5\ui\ui_sys\ui_sys.c |  |
 | 176 | `47da00-480e72` | 18 |  | \modules5\ui\ui_sys\uiscript.c + \modules5\ui\ui_sys\uigfx.c + \modules5\ui\ui_sys\ui_attrs\ui_attrs.c |  |
-| 177 | `480e80-480f35` | 5 |  | ? |  |
+| 177 | `480e80-480f35` | 5 | 5 | ? | modules5/ui/ui_sys/ui_funcs/ui_creat.c |
 | 178 | `480f40-480f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_draw.c |
 | 179 | `480f70-480ff2` | 1 |  | ? |  |
 | 180 | `481000-48105d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_notif.c |
@@ -207,7 +207,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 196 | `483c60-484033` | 19 | 19 | ? | modules5/ui/ui_obj/area/ar_graph.c |
 | 197 | `484040-484d57` | 58 | 58 | ? | modules5/ui/ui_obj/area/ar_txt.c |
 | 198 | `484d60-485df8` | 14 |  | \modules5\ui\ui_obj\basic\basic.c |  |
-| 199 | `485e00-485fbd` | 3 |  | ? |  |
+| 199 | `485e00-485fbd` | 3 | 3 | ? | modules5/ui/ui_obj/basic/ba_creat.c |
 | 200 | `485fc0-48612c` | 2 |  | ? |  |
 | 201 | `486130-486b4b` | 69 |  | ? |  |
 | 202 | `486b50-486f07` | 22 |  | ? |  |
@@ -217,32 +217,32 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 206 | `487330-48901b` | 81 |  | ? |  |
 | 207 | `489020-489feb` | 57 |  | ? |  |
 | 208 | `489ff0-48a1ac` | 2 |  | ? |  |
-| 209 | `48a1b0-48a1df` | 1 |  | ? |  |
-| 210 | `48a1e0-48a36d` | 3 |  | ? |  |
+| 209 | `48a1b0-48a1df` | 1 | 1 | ? | modules5/ui/ui_obj/graphic/graphic.c |
+| 210 | `48a1e0-48a36d` | 3 | 3 | ? | modules5/ui/ui_obj/graphic/gr_creat.c |
 | 211 | `48a370-48aa53` | 19 | 19 | ? | modules5/ui/ui_obj/graphic/gr_col.c |
 | 212 | `48aa60-48ae6c` | 2 |  | ? |  |
 | 213 | `48ae70-48b003` | 11 | 11 | ? | modules5/ui/ui_obj/graphic/gr_flags.c |
 | 214 | `48b010-48b03d` | 1 | 1 | ? | modules5/ui/ui_obj/graphic/gr_funcs.c |
 | 215 | `48b040-48b2bb` | 13 | 13 | ? | modules5/ui/ui_obj/graphic/gr_graph.c |
 | 216 | `48b2c0-48b695` | 6 |  | ? |  |
-| 217 | `48b6a0-48b70c` | 2 |  | ? |  |
+| 217 | `48b6a0-48b70c` | 2 | 2 | ? | modules5/ui/ui_obj/screen/sc_creat.c |
 | 218 | `48b710-48b72c` | 2 | 2 | ? | modules5/ui/ui_obj/screen/sc_draw.c |
 | 219 | `48b730-48b828` | 1 |  | ? |  |
 | 220 | `48b830-48b841` | 1 | 1 | ? | modules5/ui/ui_obj/screen/sc_funcs.c |
-| 221 | `48b850-48b8fc` | 2 |  | ? |  |
+| 221 | `48b850-48b8fc` | 2 | 2 | ? | modules5/ui/ui_obj/button/bu_creat.c |
 | 222 | `48b900-48bd4c` | 2 |  | ? |  |
 | 223 | `48bd50-48bd6f` | 1 | 1 | ? | modules5/ui/ui_obj/button/bu_funcs.c |
-| 224 | `48bd70-48bef3` | 13 |  | ? |  |
+| 224 | `48bd70-48bef3` | 13 | 13 | ? | modules5/ui/ui_obj/button/bu_links.c |
 | 225 | `48bf00-48bf05` | 1 | 1 | ? | modules5/ui/ui_obj/button/button.c |
-| 226 | `48bf10-48c046` | 2 |  | ? |  |
-| 227 | `48c050-48c0fc` | 2 |  | ? |  |
+| 226 | `48bf10-48c046` | 2 | 2 | ? | modules5/ui/ui_obj/text/text.c |
+| 227 | `48c050-48c0fc` | 2 | 2 | ? | modules5/ui/ui_obj/text/tx_creat.c |
 | 228 | `48c100-48c21c` | 2 |  | ? |  |
 | 229 | `48c220-48c2b9` | 5 | 5 | ? | modules5/ui/ui_obj/text/tx_flags.c |
-| 230 | `48c2c0-48c39b` | 4 |  | ? |  |
+| 230 | `48c2c0-48c39b` | 4 | 4 | ? | modules5/ui/ui_obj/text/tx_fns.c |
 | 231 | `48c3a0-48c3cd` | 1 | 1 | ? | modules5/ui/ui_obj/text/tx_funcs.c |
 | 232 | `48c3d0-48d0d7` | 58 | 58 | ? | modules5/ui/ui_obj/text/tx_txt.c |
 | 233 | `48d0e0-48d747` | 10 |  | ? |  |
-| 234 | `48d750-48d7fc` | 2 |  | ? |  |
+| 234 | `48d750-48d7fc` | 2 | 2 | ? | modules5/ui/ui_obj/list/li_creat.c |
 | 235 | `48d800-48db6c` | 2 |  | ? |  |
 | 236 | `48db70-48dcec` | 2 |  | ? |  |
 | 237 | `48dcf0-48dd3d` | 3 | 3 | ? | modules5/ui/ui_obj/list/li_flags.c |

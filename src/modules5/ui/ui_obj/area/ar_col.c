@@ -3,8 +3,6 @@
 
 #include <ui_object.h>
 
-extern float func_485b90(UI_OBJECT *obj, int time_type);
-
 // FUNCTION: 0x482e90
 void set_area_ui_object_colour(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
 {

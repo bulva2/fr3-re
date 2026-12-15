@@ -5,8 +5,7 @@
 #include <safemem.h>
 #include <safestr.h>
 #include <ui_object.h>
-
-extern MEMORY_POOL ui_memory_pool;
+#include <ui_sys.h>
 
 // FUNCTION: 0x48c3d0
 void set_text_ui_object_text(UI_OBJECT *obj, wchar_t *text)

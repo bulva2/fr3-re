@@ -2,10 +2,7 @@
    \modules5\ui\ui_obj\graphic\gr_graph.c: file name from Total Immersion Racing by link order; names are FR2's. */
 
 #include <ui_object.h>
-
-extern int func_4235d0(void *graphic);
-extern void autosize_object(UI_OBJECT *obj);
-extern void *func_47d750(UI_OBJECT *obj);
+#include <ui_sys.h>
 
 // FUNCTION: 0x48b040
 void set_graphic_ui_object_texture_graphic(UI_OBJECT *obj, void *text_graphic)
@@ -34,7 +31,7 @@ void set_graphic_ui_object_texture_graphic_enum(UI_OBJECT *obj, int graphic_enum
 	void *text_graphic;
 
 	graphic->texture_graphic_enum = graphic_enum;
-	text_graphic = func_47d750(obj);
+	text_graphic = get_texture_graphic_from_enum(obj);
 	if (text_graphic)
 		fn_set_ui_object_graphic_type[obj->type](obj, 1);
 	else

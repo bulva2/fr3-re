@@ -4,15 +4,11 @@
 
 #include <string.h>
 #include <ui_object.h>
+#include <ui_sys.h>
 
 extern int main_screen;
 extern int get_screen_width(int screen);
 extern int get_screen_height(int screen);
-extern int func_4235d0(void *graphic);
-extern void func_423470(void *graphic, int *width, int *height);
-extern void *func_47d750(UI_OBJECT *obj);
-extern float func_489060(UI_OBJECT *obj);
-extern float func_489140(UI_OBJECT *obj);
 
 void autosize_object(UI_OBJECT *obj);
 void internal_reset_blur_time_values(UI_OBJECT *obj);
@@ -334,23 +330,23 @@ void autosize_object(UI_OBJECT *obj)
 		return;
 	graphic = fn_get_ui_object_texture_graphic[obj->type](obj);
 	if (!graphic)
-		graphic = func_47d750(obj);
+		graphic = get_texture_graphic_from_enum(obj);
 	if (!graphic || !func_4235d0(graphic))
 		return;
 	func_423470(graphic, &width, &height);
 	if (fn_get_ui_object_x_size[parent->type](parent))
 	{
 		if (fn_get_ui_object_virtual_coords[obj->type](obj))
-			fn_set_ui_object_x_size[obj->type](obj, width / func_489060(parent));
+			fn_set_ui_object_x_size[obj->type](obj, width / raw_get_basic_ui_object_x_size(parent));
 		else
-			fn_set_ui_object_x_size[obj->type](obj, width / func_489060(parent) * get_screen_width(main_screen));
+			fn_set_ui_object_x_size[obj->type](obj, width / raw_get_basic_ui_object_x_size(parent) * get_screen_width(main_screen));
 	}
 	if (fn_get_ui_object_y_size[parent->type](parent))
 	{
 		if (fn_get_ui_object_virtual_coords[obj->type](obj))
-			fn_set_ui_object_y_size[obj->type](obj, height / func_489140(parent));
+			fn_set_ui_object_y_size[obj->type](obj, height / raw_get_basic_ui_object_y_size(parent));
 		else
-			fn_set_ui_object_y_size[obj->type](obj, height / func_489140(parent) * get_screen_height(main_screen));
+			fn_set_ui_object_y_size[obj->type](obj, height / raw_get_basic_ui_object_y_size(parent) * get_screen_height(main_screen));
 	}
 }
 

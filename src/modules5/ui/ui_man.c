@@ -3,21 +3,14 @@
    0x47c850 are not in FR2. */
 
 #include <ui_object.h>
-
-extern float data_73a470;
-extern float data_73a474;
-extern float data_73a478;
-extern float data_73a47c;
+#include <ui_sys.h>
 
 extern void func_435ec0(int x);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void func_4259e0(void);
-extern void func_48e730(float *x1, float *y1, float *x2, float *y2);
-extern void func_425770(float x1, float y1, float x2, float y2);
 extern void func_415b30(int a, int b, int c, int d);
 extern void func_48b730(void);
-extern void func_48e6d0(float x1, float y1, float x2, float y2);
 
 void (*ui_user_function)(void) = 0;
 int exit_ui = 0;
@@ -41,7 +34,7 @@ void ui_repaint(void)
 		float d;
 
 		func_4259e0();
-		func_48e730(&a, &b, &c, &d);
+		ui_get_master_viewport(&a, &b, &c, &d);
 		func_425770(a, b, c, d);
 		func_428fa0();
 	}
@@ -56,7 +49,7 @@ void ui_repaint(void)
 		func_48b730();
 		func_428fa0();
 	}
-	func_48e6d0(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);
+	ui_set_viewport(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);
 	func_435ec0(0);
 	if (ui_user_function)
 		ui_user_function();
