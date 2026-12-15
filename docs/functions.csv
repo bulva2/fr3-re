@@ -2497,7 +2497,7 @@ address,size,name,status,score
 0x00482330,7,increase_ui_object_counter,matching,100.00
 0x00482340,7,decrease_ui_object_counter,matching,100.00
 0x00482350,165,FUN_00482350,todo,
-0x00482400,165,FUN_00482400,todo,
+0x00482400,165,get_ui_object_bounded_colour_t_value,todo,
 0x004824b0,165,FUN_004824b0,todo,
 0x00482560,165,FUN_00482560,todo,
 0x00482610,31,FUN_00482610,todo,
@@ -2621,7 +2621,7 @@ address,size,name,status,score
 0x004846f0,61,set_area_ui_object_highlighted_font_colour,matching,100.00
 0x00484730,37,set_area_ui_object_highlighted_font_colour_end,matching,100.00
 0x00484760,37,set_area_ui_object_highlighted_font_colour_start,matching,100.00
-0x00484790,276,get_area_ui_object_highlighted_font_colour,nonmatching,77.27
+0x00484790,276,get_area_ui_object_highlighted_font_colour,matching,100.00
 0x004848b0,10,get_area_ui_object_highlighted_font_colour_end,matching,100.00
 0x004848c0,10,get_area_ui_object_highlighted_font_colour_start,matching,100.00
 0x004848d0,10,set_area_ui_object_selected_font_type,matching,100.00

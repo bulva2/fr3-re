@@ -7,6 +7,7 @@
 #include <ui_object.h>
 
 extern MEMORY_POOL ui_memory_pool;
+extern float get_ui_object_bounded_colour_t_value(UI_OBJECT *obj);
 
 // FUNCTION: 0x484040
 void set_area_ui_object_text(UI_OBJECT *obj, wchar_t *text)
@@ -396,7 +397,7 @@ RGB_COLOUR get_area_ui_object_highlighted_font_colour(UI_OBJECT *obj)
 	float t;
 
 	if (area->basic.animating_flag)	/* sic: always true */
-		t = fn_get_ui_object_colour_t_value[obj->type](obj);
+		t = get_ui_object_bounded_colour_t_value(obj);
 	else
 		t = 1.0f;
 	red = area->highlighted_font_colour_end.r - area->highlighted_font_colour_start.r;

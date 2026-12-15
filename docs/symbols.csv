@@ -1046,6 +1046,7 @@ address,name,kind,first seen
 0x00482320,deinitialise_ui_objects_,code,src\modules5\ui\ui_obj\ui_obj.c
 0x00482330,increase_ui_object_counter_,code,src\modules5\ui\ui_obj\ui_obj.c
 0x00482340,decrease_ui_object_counter_,code,src\modules5\ui\ui_obj\ui_obj.c
+0x00482400,get_ui_object_bounded_colour_t_value_,code,src\modules5\ui\ui_obj\area\ar_txt.c
 0x00482c80,create_area_ui_object_,code,src\modules5\ui\ui_obj\area\ar_creat.c
 0x00482d20,destroy_area_ui_object_,code,src\modules5\ui\ui_obj\area\ar_creat.c
 0x00482e70,overload_area_ui_object_create_functions_,code,src\modules5\ui\ui_obj\area\ar_creat.c
