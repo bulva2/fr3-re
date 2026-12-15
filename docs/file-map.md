@@ -197,14 +197,14 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 186 | `481f70-4820ce` | 11 | 11 | ? | modules5/ui/ui_sys/ui_funcs/ui_graph.c |
 | 187 | `4820d0-482305` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_pos.c |
 | 188 | `482310-482347` | 4 | 4 | ? | modules5/ui/ui_obj/ui_obj.c |
-| 189 | `482350-482c76` | 23 |  | ? |  |
+| 189 | `482350-482c76` | 23 | 19 | ? | modules5/ui/ui_obj/area/area.c |
 | 190 | `482c80-482e8d` | 3 | 3 | ? | modules5/ui/ui_obj/area/ar_creat.c |
 | 191 | `482e90-483573` | 19 | 19 | ? | modules5/ui/ui_obj/area/ar_col.c |
 | 192 | `483580-48399c` | 2 |  | ? |  |
 | 193 | `4839a0-483c0b` | 17 | 17 | ? | modules5/ui/ui_obj/area/ar_flags.c |
 | 194 | `483c10-483c11` | 1 | 1 | ? | modules5/ui/ui_obj/area/ar_fns.c |
 | 195 | `483c20-483c5b` | 1 | 1 | ? | modules5/ui/ui_obj/area/ar_funcs.c |
-| 196 | `483c60-484033` | 19 | 19 | ? | modules5/ui/ui_obj/area/ar_graph.c |
+| 196 | `483c60-484033` | 19 | 17 | ? | modules5/ui/ui_obj/area/ar_graph.c |
 | 197 | `484040-484d57` | 58 | 56 | ? | modules5/ui/ui_obj/area/ar_txt.c |
 | 198 | `484d60-485df8` | 14 |  | \modules5\ui\ui_obj\basic\basic.c |  |
 | 199 | `485e00-485fbd` | 3 |  | ? |  |
