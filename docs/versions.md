@@ -20,13 +20,26 @@ Build date/time comes from the `__DATE__`/`__TIME__` string inside the exe (UK l
 | Build | Platform / compiler | Build date | Symbols |
 | --- | --- | --- | --- |
 | `SLES_527.20` (PAL, VER 1.00) | PS2, MIPS ELF (EE GCC), same `../modules5/...` sources | Aug 19 2004 | none |
+| `SLES_527.20` (PAL, VER 1.01, review code) | PS2, as above but a release-style build: the `__FILE__` paths and most error texts are gone | Sep 30 2004 (disc) | none |
 | `default.xbe` | Xbox, MSVC 7.1 / XDK 5849, linked as `G:\fr3\fr3.exe` | Oct 27 2004 16:39:41 | none |
 | `default.xbe` (review code) | Xbox, MSVC / XDK 5849, LIBCMT, linked as `F:\fr3\fr3.exe` | Oct 1 2004 11:03:51 | none |
 | FR2 `fr2.exe` (PC preview) | PC, WLINK 2.18 (`AUTO`/`DGROUP`), so Watcom like FR3 | Jul 22 2003 | none; code and data **encrypted** (`stxt774`/`stxt371` sections, entropy 8.0, 60-day trial via `getkey.dll`): useless statically, never run it |
 
 The Oct 1 Xbox build adds ~160 strings retail lacks (Xbox Live, shaders, a few `func (): ...` error texts); it has no
-symbols and MSVC code shape, so it only helps naming. No PC exe carries debug info either. Names come from `__FILE__` paths, strings, and the Ford Racing 2 PS2 preview's
+symbols and MSVC code shape, so it only helps naming. The Sep 30 PS2 build helps even less: it has nothing the
+Aug 19 one lacks except a few `anims\` paths and a newer Logitech library. No PC exe carries debug info either. Names come from `__FILE__` paths, strings, and the Ford Racing 2 PS2 preview's
 debug symbols (see CLAUDE.md).
+
+### Other games on the same engine
+
+| Build | Engine | Symbols |
+| --- | --- | --- |
+| **Total Immersion Racing**, PS2 E3 demo, `SLES_000.00`, May 19 2002 | `modules3`, game code in `wsc/source` | **full `.mdebug` stabs** (705 files, 4704 function names, 2066 of them not in FR2) and a linker map, `MAIN.MAP` |
+| Ford Racing 2, PS2 preview, `SLUS_207.88`, July 2003 | `modules4`, game code in `fr2/source` | full `.mdebug` stabs (5442 function names) |
+
+FR2 is closer to FR3, so its names and types come first. TIR adds two things: real file names (distcc hid FR2's behind
+`/tmp/distcc_*/server_N.i`; `tools/fr2names.py` maps them back) and names for code FR2 dropped or renamed.
+`Ford Racing 2 Preview July.rar` is the same archive as the one inside `fr-2-preview-jul282003.zip`.
 
 ## Differences
 

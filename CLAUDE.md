@@ -30,7 +30,14 @@ compiled by PS2 GCC, so **never copy code shape from it**: use it for names, typ
 (`safe_sprintf`/`safe_strcpy`/`safe_strcat`/`safe_wcscpy`/`safe_wcscat`, `safe_sprintf_internal_buffer[8192]`),
 zlib (`Z_STREAM_STRUCT` reordered, no allocator fields; same file order as FR3 plus `compress.c`).
 
-Naming: original names where FR2 has them; otherwise ours in the engine's style (snake_case functions,
+**Total Immersion Racing** (PS2 E3 demo, May 2002, `modules3`, game code `wsc/source`) has the same kind of symbols:
+`python tools/mdebug.py Versions/TIR_E3_2002-05-19/iso/SLES_000.00 dump ref/tir`. It's two engine generations older than
+FR3, so look in FR2 first and in TIR when FR2 has nothing. It does keep **every file's real path**, which FR2 mostly lost
+(`/tmp/distcc_*/server_N.i`): `python tools/fr2names.py` writes `ref/fr2/NAMES.txt`, naming 150 of FR2's 389 such files
+(108 of 109 right on files with a known name). Treat matches with a low function share as hints, and several FR2 files
+mapping to one TIR file as a later split (`file_tag.c`).
+
+Naming: original names where FR2 has them, then TIR's; otherwise ours in the engine's style (snake_case functions,
 `UPPER_CASE` struct tags/typedefs, `initialise_`/British spelling). FR3-only code (asyncfc.c updates, memory pools)
 has our names.
 
