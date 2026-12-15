@@ -863,7 +863,7 @@ address,size,name,status,score
 0x0042b2e0,226,FUN_0042b2e0,todo,
 0x0042b3d0,323,FUN_0042b3d0,todo,
 0x0042b520,63,vector_xyz_normalise_function,todo,
-0x0042b560,108,FUN_0042b560,todo,
+0x0042b560,108,func_42b560,todo,
 0x0042b5d0,41,FUN_0042b5d0,todo,
 0x0042b600,82,FUN_0042b600,todo,
 0x0042b660,23,FUN_0042b660,todo,
@@ -873,7 +873,7 @@ address,size,name,status,score
 0x0042b6f0,21,FUN_0042b6f0,todo,
 0x0042b710,21,FUN_0042b710,todo,
 0x0042b730,22,FUN_0042b730,todo,
-0x0042b750,33,FUN_0042b750,todo,
+0x0042b750,33,func_42b750,todo,
 0x0042b780,21,FUN_0042b780,todo,
 0x0042b7a0,13,FUN_0042b7a0,todo,
 0x0042b7b0,16,FUN_0042b7b0,todo,
@@ -909,7 +909,7 @@ address,size,name,status,score
 0x0042c8d0,74,FUN_0042c8d0,todo,
 0x0042c920,99,FUN_0042c920,todo,
 0x0042c990,77,FUN_0042c990,todo,
-0x0042c9e0,83,FUN_0042c9e0,todo,
+0x0042c9e0,83,func_42c9e0,todo,
 0x0042ca40,138,FUN_0042ca40,todo,
 0x0042cad0,397,FUN_0042cad0,todo,
 0x0042cc60,214,FUN_0042cc60,todo,
@@ -1028,14 +1028,14 @@ address,size,name,status,score
 0x0042f810,39,FUN_0042f810,todo,
 0x0042f840,59,FUN_0042f840,todo,
 0x0042f880,46,FUN_0042f880,todo,
-0x0042f8b0,16,FUN_0042f8b0,todo,
-0x0042f8c0,105,FUN_0042f8c0,todo,
-0x0042f930,121,FUN_0042f930,todo,
-0x0042f9b0,109,FUN_0042f9b0,todo,
-0x0042fa20,156,FUN_0042fa20,todo,
-0x0042fac0,45,FUN_0042fac0,todo,
-0x0042faf0,109,FUN_0042faf0,todo,
-0x0042fb60,165,FUN_0042fb60,todo,
+0x0042f8b0,16,func_42f8b0,matching,100.00
+0x0042f8c0,105,func_42f8c0,matching,100.00
+0x0042f930,121,func_42f930,matching,100.00
+0x0042f9b0,109,func_42f9b0,matching,100.00
+0x0042fa20,156,func_42fa20,matching,100.00
+0x0042fac0,45,func_42fac0,matching,100.00
+0x0042faf0,109,func_42faf0,matching,100.00
+0x0042fb60,165,func_42fb60,matching,100.00
 0x0042fc10,187,FUN_0042fc10,todo,
 0x0042fcd0,27,FUN_0042fcd0,todo,
 0x0042fcf0,74,FUN_0042fcf0,todo,
@@ -1430,7 +1430,7 @@ address,size,name,status,score
 0x0043f380,143,FUN_0043f380,todo,
 0x0043f410,11,func_43f410,todo,
 0x0043f420,11,FUN_0043f420,todo,
-0x0043f430,161,FUN_0043f430,todo,
+0x0043f430,161,func_43f430,todo,
 0x0043f4e0,485,FUN_0043f4e0,todo,
 0x0043f6d0,128,FUN_0043f6d0,todo,
 0x0043f750,47,FUN_0043f750,todo,
@@ -1442,7 +1442,7 @@ address,size,name,status,score
 0x0043f7e0,42,FUN_0043f7e0,todo,
 0x0043f810,6,FUN_0043f810,todo,
 0x0043f820,6,FUN_0043f820,todo,
-0x0043f830,305,FUN_0043f830,todo,
+0x0043f830,305,func_43f830,todo,
 0x0043f970,50,FUN_0043f970,todo,
 0x0043f9b0,47,FUN_0043f9b0,todo,
 0x0043f9e0,260,FUN_0043f9e0,todo,
@@ -1648,7 +1648,7 @@ address,size,name,status,score
 0x0044de20,54,func_44de20,todo,
 0x0044de60,11,FUN_0044de60,todo,
 0x0044de70,16,FUN_0044de70,todo,
-0x0044de80,106,FUN_0044de80,todo,
+0x0044de80,106,func_44de80,todo,
 0x0044def0,438,FUN_0044def0,todo,
 0x0044e0b0,37,func_44e0b0,todo,
 0x0044e0e0,148,FUN_0044e0e0,todo,
@@ -6430,7 +6430,7 @@ address,size,name,status,score
 0x00521d40,6,get_material_database,matching,100.00
 0x00521d50,55,get_database_material_data,matching,100.00
 0x00521d90,182,get_database_material_data_from_sub_object_id,matching,100.00
-0x00521e50,1422,initialise_tyre_database,nonmatching,80.92
+0x00521e50,1422,initialise_tyre_database,nonmatching,81.36
 0x005223e0,10,deinitialise_tyre_database,matching,100.00
 0x005223f0,139,destroy_tyre_database_element,matching,100.00
 0x00522480,31,get_tyre_vertical_load,matching,100.00
