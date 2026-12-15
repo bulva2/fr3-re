@@ -461,6 +461,10 @@ Worked:
 - `random_number_seed = random_number_seed * 1103515245 + 12345` written on the global is kept in a register by the compiler;
   a local copy of the seed doesn't match (playlist.c).
 - DirectSound is imported by ordinal (tools/imports.py `ORDINALS`). COM objects are `x->lpVtbl->Method(x, ...)`.
+- **Wrong stack slots: invert the permutation.** Slots come out as a fixed permutation of the declaration order (for a
+  given set of other locals). Read our order and the original's from `MAP=1 tools/slotscore.py`, compute the permutation
+  P (ours[k] = decl[P[k]]) and set decl[P[k]] = original[k]: ar_draw.c went from 9 wrong slots (hill-climb stuck) to 0 in
+  two steps (address-taken locals first, then the plain ones). The resulting declaration order looks random; keep it.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
