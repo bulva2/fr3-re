@@ -348,12 +348,12 @@ void autosize_object(UI_OBJECT *obj)
 }
 
 // FUNCTION: 0x482c00
-void copy_area_ui_object(UI_OBJECT *obj, AREA_UI_OBJECT *new_area, int unused, AREA_UI_OBJECT *area)
+void copy_area_ui_object(UI_OBJECT *obj, AREA_UI_OBJECT *new_area, UI_OBJECT *source, AREA_UI_OBJECT *area)
 {
 	void *dst;
 	void *src;
 
-	copy_basic_ui_object(obj, &new_area->basic, unused, &area->basic);
+	copy_basic_ui_object(obj, &new_area->basic, source, &area->basic);
 	dst = &new_area->blur_end;
 	src = &area->blur_end;
 	memcpy(dst, src, sizeof(AREA_UI_OBJECT) - sizeof(BASIC_UI_OBJECT));

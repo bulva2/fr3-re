@@ -806,7 +806,7 @@ extern UI_OBJECT *search_ui_object_for_last_child(UI_OBJECT *parent);
 extern UI_OBJECT *get_nth_child_from_parent(UI_OBJECT *obj, int count);
 extern void recursively_autosize_object(UI_OBJECT *obj);
 extern void autosize_object(UI_OBJECT *obj);
-extern void copy_area_ui_object(UI_OBJECT *obj, AREA_UI_OBJECT *new_area, int unused, AREA_UI_OBJECT *area);
+extern void copy_area_ui_object(UI_OBJECT *obj, AREA_UI_OBJECT *new_area, UI_OBJECT *source, AREA_UI_OBJECT *area);
 extern void overload_area_ui_object_create_functions(int type);
 extern void overload_area_ui_object_colour_functions(int type);
 extern void overload_area_ui_object_draw_functions(int type);
@@ -829,7 +829,7 @@ extern void update_basic_size_time_value(UI_OBJECT *obj);
 extern void get_ui_object_position_and_size(UI_OBJECT *obj, float *x, float *y, float *x_size, float *y_size);
 extern float func_485b10(UI_OBJECT *obj, int time_type);
 extern float func_485b90(UI_OBJECT *obj, int time_type);
-extern void copy_basic_ui_object(UI_OBJECT *obj, BASIC_UI_OBJECT *new_basic, int unused, BASIC_UI_OBJECT *basic);
+extern void copy_basic_ui_object(UI_OBJECT *obj, BASIC_UI_OBJECT *new_basic, UI_OBJECT *source, BASIC_UI_OBJECT *basic);
 extern void func_485ca0(UI_OBJECT *obj, UI_OBJECT *next);
 extern void overload_basic_ui_object_create_functions(int type);
 extern void overload_basic_ui_object_draw_functions(int type);
@@ -849,6 +849,7 @@ extern void overload_graphic_ui_object_draw_functions(int type);
 extern void overload_graphic_ui_object_flag_functions(int type);
 extern void overload_graphic_ui_object_graphic_functions(int type);
 extern void initialise_graphic_ui_object_functions(int type);
+extern void copy_graphic_ui_object(UI_OBJECT *obj, GRAPHIC_UI_OBJECT *new_graphic, UI_OBJECT *source, GRAPHIC_UI_OBJECT *graphic);
 
 /* ui_obj/screen */
 extern int ui_object_counter;
@@ -858,7 +859,7 @@ extern void pop_ui_screen(int type);
 extern UI_OBJECT *get_ui_screen_stack_head(void);
 extern UI_OBJECT *get_ui_screen_stack_tail(void);
 extern void func_48b610(UI_OBJECT *screen);
-extern void copy_screen_ui_object(UI_OBJECT *obj, SCREEN_UI_OBJECT *new_screen, int unused, SCREEN_UI_OBJECT *screen);
+extern void copy_screen_ui_object(UI_OBJECT *obj, SCREEN_UI_OBJECT *new_screen, UI_OBJECT *source, SCREEN_UI_OBJECT *screen);
 extern void update_ui_screen_stack(void);
 extern void overload_screen_ui_object_create_functions(int type);
 extern void overload_screen_ui_object_draw_functions(int type);
@@ -869,6 +870,7 @@ extern void overload_button_ui_object_create_functions(int type);
 extern void overload_button_ui_object_draw_functions(int type);
 extern void overload_button_ui_object_link_functions(int type);
 extern void initialise_button_ui_object_functions(int type);
+extern void copy_button_ui_object(UI_OBJECT *obj, AREA_UI_OBJECT *new_area, UI_OBJECT *source, AREA_UI_OBJECT *area);
 
 /* ui_obj/text */
 extern void overload_text_ui_object_create_functions(int type);
@@ -877,6 +879,7 @@ extern void overload_text_ui_object_flag_functions(int type);
 extern void overload_text_ui_object_function_functions(int type);
 extern void overload_text_ui_object_text_functions(int type);
 extern void initialise_text_ui_object_functions(int type);
+extern void copy_text_ui_object(UI_OBJECT *obj, TEXT_UI_OBJECT *new_text, UI_OBJECT *source, TEXT_UI_OBJECT *text);
 
 /* ui_obj/list */
 extern void ui_object_list_item_function(UI_OBJECT *obj, int arg);
@@ -887,7 +890,7 @@ extern void simple_add_to_pop_up_list(wchar_t *text, UI_OBJECT *obj);
 extern UI_OBJECT *add_to_pop_up_list(wchar_t *text, UI_OBJECT *obj, UI_OBJECT *next_item, int list_id, int font_type, RGB_COLOUR font_colour);
 extern int count_number_of_list_items(UI_OBJECT *list);
 extern void func_48d5b0(UI_OBJECT *list);
-extern void copy_list_ui_object(UI_OBJECT *obj, LIST_UI_OBJECT *new_list, int unused, LIST_UI_OBJECT *list);
+extern void copy_list_ui_object(UI_OBJECT *obj, LIST_UI_OBJECT *new_list, UI_OBJECT *source, LIST_UI_OBJECT *list);
 extern UI_OBJECT *func_48d710(UI_OBJECT *list, int item);
 extern void overload_list_ui_object_create_functions(int type);
 extern void overload_list_ui_object_draw_functions(int type);

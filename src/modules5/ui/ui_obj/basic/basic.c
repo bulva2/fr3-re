@@ -462,7 +462,7 @@ float func_485b90(UI_OBJECT *obj, int time_type)
 }
 
 // FUNCTION: 0x485c00
-void copy_basic_ui_object(UI_OBJECT *obj, BASIC_UI_OBJECT *new_basic, int unused, BASIC_UI_OBJECT *basic)
+void copy_basic_ui_object(UI_OBJECT *obj, BASIC_UI_OBJECT *new_basic, UI_OBJECT *source, BASIC_UI_OBJECT *basic)
 {
 	wchar_t *object_id = new_basic->object_id;
 

@@ -4,7 +4,7 @@
 #include <ui_object.h>
 
 // FUNCTION: 0x48bf00
-void copy_button_ui_object(UI_OBJECT *obj, AREA_UI_OBJECT *new_area, int unused, AREA_UI_OBJECT *area)
+void copy_button_ui_object(UI_OBJECT *obj, AREA_UI_OBJECT *new_area, UI_OBJECT *source, AREA_UI_OBJECT *area)
 {
-	copy_area_ui_object(obj, new_area, unused, area);
+	copy_area_ui_object(obj, new_area, source, area);
 }

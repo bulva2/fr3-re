@@ -6,6 +6,7 @@
 #include <windows.h>
 
 extern void remove_message_handler(UINT msg);
+extern int add_activateapp_callback(void (*callback)(int active));
 extern int add_activate_callback(void (*callback)(int active));
 
 #endif

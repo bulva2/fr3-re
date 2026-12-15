@@ -44,12 +44,12 @@ void perform_word_wrap(wchar_t *text, int font_type, float max_x_size)
 }
 
 // FUNCTION: 0x48bfd0
-void copy_text_ui_object(UI_OBJECT *obj, TEXT_UI_OBJECT *new_text, int unused, TEXT_UI_OBJECT *text)
+void copy_text_ui_object(UI_OBJECT *obj, TEXT_UI_OBJECT *new_text, UI_OBJECT *source, TEXT_UI_OBJECT *text)
 {
 	void *dst;
 	void *src;
 
-	copy_basic_ui_object(obj, &new_text->basic, unused, &text->basic);
+	copy_basic_ui_object(obj, &new_text->basic, source, &text->basic);
 	dst = &new_text->x_justify_offset;
 	src = &text->x_justify_offset;
 	memcpy(dst, src, sizeof(TEXT_UI_OBJECT) - sizeof(BASIC_UI_OBJECT));

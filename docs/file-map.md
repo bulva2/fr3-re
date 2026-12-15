@@ -183,11 +183,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 172 | `47bc70-47c5f4` | 12 | 12 | \modules5\input\pc\ctrl_db.c | modules5/input/pc/ctrl_db.c |
 | 173 | `47c600-47c856` | 9 | 9 | ? | modules5/ui/ui_man.c |
 | 174 | `47c860-47c993` | 1 | 1 | ? | modules5/ui/ui_paint.c |
-| 175 | `47c9a0-47d9f7` | 27 |  | \modules5\ui\ui_sys\ui_sys.c |  |
+| 175 | `47c9a0-47d9f7` | 27 | 27 | \modules5\ui\ui_sys\ui_sys.c | modules5/ui/ui_sys/ui_sys.c |
 | 176 | `47da00-480e72` | 18 |  | \modules5\ui\ui_sys\uiscript.c + \modules5\ui\ui_sys\uigfx.c + \modules5\ui\ui_sys\ui_attrs\ui_attrs.c |  |
 | 177 | `480e80-480f35` | 5 | 5 | ? | modules5/ui/ui_sys/ui_funcs/ui_creat.c |
 | 178 | `480f40-480f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_draw.c |
-| 179 | `480f70-480ff2` | 1 |  | ? |  |
+| 179 | `480f70-480ff2` | 1 | 1 | ? | modules5/ui/ui_sys/ui_funcs/ui_func.c |
 | 180 | `481000-48105d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_notif.c |
 | 181 | `481060-48124d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_size.c |
 | 182 | `481250-481a7d` | 24 | 23 | ? | modules5/ui/ui_sys/ui_funcs/ui_color.c, modules5/ui/ui_sys/ui_funcs/ui_flags.c |

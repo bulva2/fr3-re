@@ -9,10 +9,34 @@
 /* ui_sys/ui_sys.c */
 extern MEMORY_POOL ui_memory_pool;
 extern void copy_ui_defaults(int type, UI_OBJECT *obj);
+extern UI_OBJECT *default_ui_text_object;
+extern UI_OBJECT *default_ui_area_object;
+extern UI_OBJECT *default_ui_graphic_object;
+extern UI_OBJECT *default_ui_button_object;
+extern UI_OBJECT *default_ui_screen_object;
+extern UI_OBJECT *default_ui_listbox_object;
+extern void set_ui_system_text_array(wchar_t **text_array, wchar_t **text_tags_array, int size);
 extern wchar_t **get_ui_system_text_array(void);
+extern wchar_t **get_ui_system_text_array_tags(void);
+extern int get_ui_system_text_array_size(void);
+extern void set_ui_system_texture_graphic_array(void **texture_graphic_array, wchar_t **texture_graphic_filenames_array, int size);
+extern void **get_ui_system_texture_graphic_array(void);
+extern int get_ui_system_texture_graphic_array_size(void);
+extern UI_OBJECT *get_ui_object(UI_OBJECT *obj, wchar_t *id);
 extern UI_OBJECT *get_free_ui_object(void);
 extern void set_free_ui_object(UI_OBJECT *obj);
 extern void *get_texture_graphic_from_enum(UI_OBJECT *obj);
+
+/* ui_sys/uiscript.c */
+extern char *ui_file_tag_strings[];
+extern UI_OBJECT *read_ui_script_file(char *filename);
+
+/* ui_sys/uigfx.c */
+extern void initialise_ui_graphics(void);
+extern void deinitialise_ui_graphics(void);
+
+/* ui_sys/ui_funcs/ui_funcs.c */
+extern void initialise_ui_global_functions(void);
 
 /* ui_sys/ui_attrs */
 extern void set_ui_object_attributes(UI_OBJECT *obj, void *pargs);
@@ -41,6 +65,7 @@ extern float data_73a47c;
 extern void func_425770(float x1, float y1, float x2, float y2);
 extern void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
 extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void func_420bc0(void (*callback)(void *texture_graphic));
 extern int func_4235d0(void *graphic);
 extern void func_423470(void *graphic, int *width, int *height);
 

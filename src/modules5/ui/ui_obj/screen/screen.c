@@ -158,7 +158,7 @@ UI_OBJECT *get_ui_screen_stack_tail(void)
 }
 
 // FUNCTION: 0x48b690
-void copy_screen_ui_object(UI_OBJECT *obj, SCREEN_UI_OBJECT *new_screen, int unused, SCREEN_UI_OBJECT *screen)
+void copy_screen_ui_object(UI_OBJECT *obj, SCREEN_UI_OBJECT *new_screen, UI_OBJECT *source, SCREEN_UI_OBJECT *screen)
 {
-	copy_area_ui_object(obj, &new_screen->area, unused, &screen->area);
+	copy_area_ui_object(obj, &new_screen->area, source, &screen->area);
 }

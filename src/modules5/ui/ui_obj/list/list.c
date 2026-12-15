@@ -244,9 +244,9 @@ void func_48d5b0(UI_OBJECT *list)
 }
 
 // FUNCTION: 0x48d6f0
-void copy_list_ui_object(UI_OBJECT *obj, LIST_UI_OBJECT *new_list, int unused, LIST_UI_OBJECT *list)
+void copy_list_ui_object(UI_OBJECT *obj, LIST_UI_OBJECT *new_list, UI_OBJECT *source, LIST_UI_OBJECT *list)
 {
-	copy_area_ui_object(obj, &new_list->area, unused, &list->area);
+	copy_area_ui_object(obj, &new_list->area, source, &list->area);
 	new_list->y_space = list->y_space;
 }
 
