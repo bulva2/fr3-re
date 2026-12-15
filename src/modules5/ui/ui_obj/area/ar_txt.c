@@ -14,23 +14,18 @@ void set_area_ui_object_text(UI_OBJECT *obj, wchar_t *text)
 {
 	AREA_UI_OBJECT *area = obj->data.area;
 	int length;
-	wchar_t *old_text;
 	int size;
 
 	if (text)
 	{
 		length = wcslen(text);
 		size = length * 2 + 2;
-		old_text = area->text;
-		if (old_text)
+		if (area->text && wcslen(area->text) < length)
 		{
-			if (wcslen(old_text) < length)
-			{
-				safe_free(ui_memory_pool, area->text);
-				area->text = safe_malloc_aligned_memory(ui_memory_pool, size, 0);
-			}
+			safe_free(ui_memory_pool, area->text);
+			area->text = 0;
 		}
-		else
+		if (!area->text)
 			area->text = safe_malloc_aligned_memory(ui_memory_pool, size, 0);
 		safe_wcscpy(area->text, length + 1, text);
 	}

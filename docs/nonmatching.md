@@ -268,8 +268,8 @@ real-colour group (7,900 variants), loop counter types.
 
 ## ar_txt.c (src/modules5/ui/ui_obj/area/ar_txt.c): 56/58
 
-- `set_area_ui_object_text` (0x484040): one instruction. With a `size` local and `old_text = area->text` for the test the body
-  matches; only the NULL-text path lacks the original's redundant `je` over its `jne` to the memset. Tried there: `else if`
+- `set_area_ui_object_text` (0x484040): kept at the right length (10 instructions off). With `size` and `old_text = area->text`
+  locals the body matches but the function is 2 bytes short, which shifts the whole file: the NULL-text path lacks the original's redundant `je` over its `jne` to the memset. Tried there: `else if`
   with `!= 0`, inverted with `return`, nested `if` with `return`, `old_text`, `2 * sizeof(wchar_t)`, two stores instead of
   memset, and early-return shapes at the top (worse: 17 instructions).
 - `set_area_ui_object_add_text` (0x484170): the text parameter is kept in EDI in the original, on the stack in ours (and `length` the other way round). Tried: four spellings of the sum,
