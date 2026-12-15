@@ -1,0 +1,170 @@
+/* Object 181: the default functions for sizes.
+   \modules5\ui\ui_sys\ui_funcs\ui_size.c: file name from Total Immersion Racing by link order; names are FR2's. */
+
+#include <ui_object.h>
+
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_x_size_end[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_x_size_end[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_y_size_end[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_y_size_end[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_x_size_start[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_x_size_start[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_y_size_start[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_y_size_start[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_end_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_end_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_end_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_end_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_start_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_start_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_start_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_start_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_highlighted_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_highlighted_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_highlighted_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_highlighted_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_highlighted_x_size_end[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_highlighted_x_size_end[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_highlighted_y_size_end[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_highlighted_y_size_end[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_highlighted_x_size_start[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_highlighted_x_size_start[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_highlighted_y_size_start[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_highlighted_y_size_start[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_highlighted_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_highlighted_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_highlighted_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_highlighted_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_end_highlighted_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_end_highlighted_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_end_highlighted_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_end_highlighted_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_start_highlighted_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_start_highlighted_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_start_highlighted_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_start_highlighted_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_selected_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_selected_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_selected_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_selected_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_selected_x_size_end[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_selected_x_size_end[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_selected_y_size_end[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_selected_y_size_end[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_selected_x_size_start[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_selected_x_size_start[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_selected_y_size_start[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_selected_y_size_start[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_selected_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_selected_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_selected_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_selected_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_end_selected_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_end_selected_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_end_selected_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_end_selected_y_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_start_selected_x_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_start_selected_x_size[NUM_UI_TYPES];
+SET_UI_OBJECT_FLOAT_FUNCTION fn_set_ui_object_virtual_start_selected_y_size[NUM_UI_TYPES];
+GET_UI_OBJECT_FLOAT_FUNCTION fn_get_ui_object_virtual_start_selected_y_size[NUM_UI_TYPES];
+
+// FUNCTION: 0x481060
+void default_set_ui_object_size(UI_OBJECT *obj, float size)
+{
+}
+
+// FUNCTION: 0x481070
+float default_get_ui_object_size(UI_OBJECT *obj)
+{
+	return 0.0f;
+}
+
+// FUNCTION: 0x481080
+void set_ui_object_size_default_functions(void)
+{
+	int i;
+
+	for (i = 0; i < NUM_UI_TYPES; i++)
+	{
+		fn_set_ui_object_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_x_size_end[i] = default_set_ui_object_size;
+		fn_get_ui_object_x_size_end[i] = default_get_ui_object_size;
+		fn_set_ui_object_y_size_end[i] = default_set_ui_object_size;
+		fn_get_ui_object_y_size_end[i] = default_get_ui_object_size;
+		fn_set_ui_object_x_size_start[i] = default_set_ui_object_size;
+		fn_get_ui_object_x_size_start[i] = default_get_ui_object_size;
+		fn_set_ui_object_y_size_start[i] = default_set_ui_object_size;
+		fn_get_ui_object_y_size_start[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_end_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_end_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_end_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_end_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_start_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_start_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_start_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_start_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_highlighted_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_highlighted_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_highlighted_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_highlighted_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_highlighted_x_size_end[i] = default_set_ui_object_size;
+		fn_get_ui_object_highlighted_x_size_end[i] = default_get_ui_object_size;
+		fn_set_ui_object_highlighted_y_size_end[i] = default_set_ui_object_size;
+		fn_get_ui_object_highlighted_y_size_end[i] = default_get_ui_object_size;
+		fn_set_ui_object_highlighted_x_size_start[i] = default_set_ui_object_size;
+		fn_get_ui_object_highlighted_x_size_start[i] = default_get_ui_object_size;
+		fn_set_ui_object_highlighted_y_size_start[i] = default_set_ui_object_size;
+		fn_get_ui_object_highlighted_y_size_start[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_highlighted_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_highlighted_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_highlighted_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_highlighted_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_end_highlighted_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_end_highlighted_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_end_highlighted_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_end_highlighted_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_start_highlighted_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_start_highlighted_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_start_highlighted_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_start_highlighted_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_selected_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_selected_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_selected_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_selected_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_selected_x_size_end[i] = default_set_ui_object_size;
+		fn_get_ui_object_selected_x_size_end[i] = default_get_ui_object_size;
+		fn_set_ui_object_selected_y_size_end[i] = default_set_ui_object_size;
+		fn_get_ui_object_selected_y_size_end[i] = default_get_ui_object_size;
+		fn_set_ui_object_selected_x_size_start[i] = default_set_ui_object_size;
+		fn_get_ui_object_selected_x_size_start[i] = default_get_ui_object_size;
+		fn_set_ui_object_selected_y_size_start[i] = default_set_ui_object_size;
+		fn_get_ui_object_selected_y_size_start[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_selected_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_selected_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_selected_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_selected_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_end_selected_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_end_selected_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_end_selected_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_end_selected_y_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_start_selected_x_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_start_selected_x_size[i] = default_get_ui_object_size;
+		fn_set_ui_object_virtual_start_selected_y_size[i] = default_set_ui_object_size;
+		fn_get_ui_object_virtual_start_selected_y_size[i] = default_get_ui_object_size;
+	}
+}

@@ -189,13 +189,13 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 178 | `480f40-480f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_draw.c |
 | 179 | `480f70-480ff2` | 1 |  | ? |  |
 | 180 | `481000-48105d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_notif.c |
-| 181 | `481060-48124d` | 3 |  | ? |  |
-| 182 | `481250-481a7d` | 24 |  | ? |  |
+| 181 | `481060-48124d` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_size.c |
+| 182 | `481250-481a7d` | 24 | 23 | ? | modules5/ui/ui_sys/ui_funcs/ui_color.c, modules5/ui/ui_sys/ui_funcs/ui_flags.c |
 | 183 | `481a80-481b31` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_links.c |
-| 184 | `481b40-481f3c` | 21 |  | ? |  |
+| 184 | `481b40-481f3c` | 21 | 21 | ? | modules5/ui/ui_sys/ui_funcs/ui_fns.c, modules5/ui/ui_sys/ui_funcs/ui_txt.c |
 | 185 | `481f40-481f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_updt.c |
-| 186 | `481f70-4820ce` | 11 |  | ? |  |
-| 187 | `4820d0-482305` | 3 |  | ? |  |
+| 186 | `481f70-4820ce` | 11 | 11 | ? | modules5/ui/ui_sys/ui_funcs/ui_graph.c |
+| 187 | `4820d0-482305` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_pos.c |
 | 188 | `482310-482347` | 4 | 4 | ? | modules5/ui/ui_obj/ui_obj.c |
 | 189 | `482350-482c76` | 23 |  | ? |  |
 | 190 | `482c80-482e8d` | 3 |  | ? |  |
@@ -247,7 +247,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 236 | `48db70-48dcec` | 2 |  | ? |  |
 | 237 | `48dcf0-48dd3d` | 3 | 3 | ? | modules5/ui/ui_obj/list/li_flags.c |
 | 238 | `48dd40-48dd66` | 1 | 1 | ? | modules5/ui/ui_obj/list/li_funcs.c |
-| 239 | `48dd70-48e2ef` | 1 |  | ? |  |
+| 239 | `48dd70-48e2ef` | 1 | 1 | ? | modules5/ui/ui_draw/uicolour.c |
 | 240 | `48e2f0-48e44d` | 1 |  | ? |  |
 | 241 | `48e450-48e505` | 1 |  | ? |  |
 | 242 | `48e510-48e755` | 5 |  | ? |  |

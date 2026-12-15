@@ -254,3 +254,14 @@ clamp in EDX. Ruled out, 100,000 random combinations and 44,800 listed ones: a l
 spellings and order, the clamp as if/ternary/CLAMP, the distance as a local, every grouping of the final product, the volumes
 as two locals, one or an array, declaration orders. Closest: `(listener = group->listener) != 0` in the test (5 instructions).
 Lead: soundsys.c's other such cases were globals that belonged in a struct.
+
+## set_ui_object_flags_default_functions (0x4812f0, src/modules5/ui/ui_sys/ui_funcs/ui_flags.c): store scheduling
+
+Bytes and length match; 58 relocations point at other tables because the stores come out in another order. Known: the original
+stores 92 of the 96 tables (not y_graphic_offset set/get, get_animating_position_flag, set_animating_size_flag; written as
+copy-paste duplicates or left out, same code), and the BSS layout is right (debug.h included after ui_object.h). The stores
+form two rotated runs (first-written last in each) split by `add eax, 4`: the original splits before x_justify_offset
+(74 statements first), ours after 38 statements, and the id/real-colour reload chain (EDI) goes at the end of the first run.
+Our split doesn't follow the statement count (82 statements: still 38; 62: no split, `add` first). Suspects: cg
+`INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
+real-colour group (7,900 variants), loop counter types.

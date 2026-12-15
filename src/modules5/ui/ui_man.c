@@ -93,15 +93,15 @@ void delete_ui_object_from_parents_list(UI_OBJECT *obj)
 	UI_OBJECT *prev = fn_get_ui_object_prev[obj->type](obj);
 	UI_OBJECT *next = fn_get_ui_object_next[obj->type](obj);
 
-	((BASIC_UI_OBJECT *)obj->data)->parent = 0;
-	((BASIC_UI_OBJECT *)obj->data)->prev = 0;
-	((BASIC_UI_OBJECT *)obj->data)->next = 0;
+	obj->data.basic->parent = 0;
+	obj->data.basic->prev = 0;
+	obj->data.basic->next = 0;
 	if (prev)
-		((BASIC_UI_OBJECT *)prev->data)->next = next;
+		prev->data.basic->next = next;
 	else
-		((BASIC_UI_OBJECT *)parent->data)->child = next;
+		parent->data.basic->child = next;
 	if (next)
-		((BASIC_UI_OBJECT *)next->data)->prev = prev;
+		next->data.basic->prev = prev;
 }
 
 // FUNCTION: 0x47c7c0
@@ -109,23 +109,23 @@ void insert_ui_object_into_parents_list(UI_OBJECT *obj, UI_OBJECT *parent, UI_OB
 {
 	UI_OBJECT *next;
 
-	((BASIC_UI_OBJECT *)obj->data)->parent = parent;
+	obj->data.basic->parent = parent;
 	if (!prev)
 	{
 		next = fn_get_ui_object_child[parent->type](parent);
-		((BASIC_UI_OBJECT *)parent->data)->child = obj;
-		((BASIC_UI_OBJECT *)obj->data)->next = next;
+		parent->data.basic->child = obj;
+		obj->data.basic->next = next;
 		if (next)
-			((BASIC_UI_OBJECT *)next->data)->prev = obj;
+			next->data.basic->prev = obj;
 	}
 	else
 	{
 		next = fn_get_ui_object_next[prev->type](prev);
-		((BASIC_UI_OBJECT *)obj->data)->prev = prev;
-		((BASIC_UI_OBJECT *)obj->data)->next = next;
+		obj->data.basic->prev = prev;
+		obj->data.basic->next = next;
 		if (next)
-			((BASIC_UI_OBJECT *)next->data)->prev = obj;
-		((BASIC_UI_OBJECT *)prev->data)->next = obj;
+			next->data.basic->prev = obj;
+		prev->data.basic->next = obj;
 	}
 }
 
