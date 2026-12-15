@@ -10,7 +10,6 @@ extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void func_4259e0(void);
 extern void func_415b30(int a, int b, int c, int d);
-extern void func_48b730(void);
 
 void (*ui_user_function)(void) = 0;
 int exit_ui = 0;
@@ -46,7 +45,7 @@ void ui_repaint(void)
 	if (func_428ec0())
 	{
 		func_415b30(0, 0, 0, 0);
-		func_48b730();
+		update_ui_screen_stack();
 		func_428fa0();
 	}
 	ui_set_viewport(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);

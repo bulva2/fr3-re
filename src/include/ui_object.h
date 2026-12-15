@@ -829,6 +829,11 @@ extern void overload_graphic_ui_object_graphic_functions(int type);
 extern void initialise_graphic_ui_object_functions(int type);
 
 /* ui_obj/screen */
+extern void push_ui_screen(UI_OBJECT *this_screen);
+extern void pop_ui_screen(int type);
+extern UI_OBJECT *get_ui_screen_stack_head(void);
+extern UI_OBJECT *get_ui_screen_stack_tail(void);
+extern void update_ui_screen_stack(void);
 extern void overload_screen_ui_object_create_functions(int type);
 extern void overload_screen_ui_object_draw_functions(int type);
 extern void initialise_screen_ui_object_functions(int type);
