@@ -17,3 +17,6 @@ ref/
 
 # Local Claude Code / GhidraMCP setup
 .mcp.json
+
+# Scratch folders of a running variant search (match.compile_variants)
+_tmp*/

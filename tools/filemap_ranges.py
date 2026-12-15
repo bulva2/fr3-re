@@ -34,7 +34,7 @@ out = ['# fr3.exe object files in link order', '',
        'Source is our file for the object (found by its `// FUNCTION:` markers); under `src/unnamed/` the name is ours.', '',
        '| # | Range | Functions | Matching | File | Source |', '| --- | --- | --- | --- | --- | --- |']
 source = {}
-for p in sorted((ROOT / 'src').rglob('*.c')):
+for p in sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp')):
     for a in re.findall(r'// FUNCTION: 0x([0-9a-fA-F]+)', p.read_text(errors='replace')):
         source[int(a, 16)] = p.relative_to(ROOT / 'src').as_posix()
 named = 0

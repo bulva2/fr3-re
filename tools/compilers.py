@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 dirs = [pathlib.Path(d) for d in sys.argv[1:]] or sorted(p.parent.parent for p in (ROOT / '3rdparty').glob('*/binnt/wcc386.exe'))
 img = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe')).get_memory_mapped_image()
 rows = {int(r['address'], 16): int(r['size']) for r in csv.DictReader(open(ROOT / 'docs' / 'functions.csv'))}
-files = sorted((ROOT / 'src').rglob('*.c'))
+files = sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp'))
 results = {}
 for d in dirs:
     match.W = d.resolve()

@@ -278,3 +278,10 @@ the number of locals, not their declaration order (12,000 orders and scopes: sam
 in the original's frame) and OFFSET_TIME/TIME_LENGTH have none. An `index` local in CLOSE_BRACKET gives its shape but breaks the
 others. Ruled out: 60 spellings of TEXT, FR2's `eof` flag as while/do-while/break (the `goto end` gives the original's loop exit),
 int/char/struct colour locals. No variant ever had TEXT or INHERIT right.
+
+## set_ui_object_attributes (0x47ec70, src/modules5/ui/ui_sys/ui_attrs/ui_attrs.c): stack slots
+
+8,649 bytes; every instruction matches, only stack slots are in another order (37 of about 130 misplaced in the committed source).
+The order reacts to the locals' declaration order and scope: a climb over both got to 26 misplaced and was still improving.
+Unused locals, initialised declarations, casts and enum/unsigned types change nothing. Reading a float straight into the call
+instead of through a local breaks the code. A simulation of the cg's ShellSort (temps.c) didn't reproduce our own build's order.
