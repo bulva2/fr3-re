@@ -13,24 +13,28 @@ extern float get_ui_object_bounded_colour_t_value(UI_OBJECT *obj);
 void set_area_ui_object_text(UI_OBJECT *obj, wchar_t *text)
 {
 	AREA_UI_OBJECT *area = obj->data.area;
-	int length;
-	int size;
 
 	if (text)
 	{
-		length = wcslen(text);
-		size = length * 2 + 2;
-		if (area->text && wcslen(area->text) < length)
+		int length = wcslen(text);
+
+		if (area->text)
 		{
-			safe_free(ui_memory_pool, area->text);
-			area->text = 0;
+			if (wcslen(area->text) < length)
+			{
+				safe_free(ui_memory_pool, area->text);
+				area->text = safe_malloc_aligned_memory(ui_memory_pool, length * 2 + 2, 0);
+			}
 		}
-		if (!area->text)
-			area->text = safe_malloc_aligned_memory(ui_memory_pool, size, 0);
+		else
+			area->text = safe_malloc_aligned_memory(ui_memory_pool, length * 2 + 2, 0);
 		safe_wcscpy(area->text, length + 1, text);
 	}
 	else if (area->text)
-		memset(area->text, 0, 4);
+	{
+		if (area->text)	/* sic: tested twice */
+			memset(area->text, 0, 4);
+	}
 }
 
 // FUNCTION: 0x484100
@@ -66,22 +70,23 @@ int get_area_ui_object_text_render_mode(UI_OBJECT *obj)
 // FUNCTION: 0x484170
 void set_area_ui_object_add_text(UI_OBJECT *obj, wchar_t *text)
 {
-	AREA_UI_OBJECT *area = obj->data.area;
-	wchar_t *new_text;
+	wchar_t *temp_text;
+	int text_length;
 	int length;
+	AREA_UI_OBJECT *area = obj->data.area;
 
 	if (!area->text || !wcslen(area->text))
 	{
 		fn_set_ui_object_text[obj->type](obj, text);
 		return;
 	}
-	length = wcslen(text) + wcslen(area->text);
-	new_text = safe_malloc_aligned_memory(ui_memory_pool, length * 2 + 2, 0);
-	length++;
-	safe_wcscpy(new_text, length, area->text);
-	safe_wcscat(new_text, length, text);
-	fn_set_ui_object_text[obj->type](obj, new_text);
-	safe_free(ui_memory_pool, new_text);
+	length = wcslen(text);
+	text_length = wcslen(area->text);
+	temp_text = safe_malloc_aligned_memory(ui_memory_pool, (text_length + length) * 2 + 2, 0);
+	safe_wcscpy(temp_text, text_length + length + 1, area->text);
+	safe_wcscat(temp_text, text_length + length + 1, text);
+	fn_set_ui_object_text[obj->type](obj, temp_text);
+	safe_free(ui_memory_pool, temp_text);
 }
 
 // FUNCTION: 0x484230
@@ -126,13 +131,11 @@ void set_area_ui_object_font_type(UI_OBJECT *obj, int font_type)
 	obj->data.area->font_type = font_type;
 }
 
-
 // FUNCTION: 0x4842f0
 int get_area_ui_object_font_type(UI_OBJECT *obj)
 {
 	return obj->data.area->font_type;
 }
-
 
 // FUNCTION: 0x484300
 void set_area_ui_object_tab_width(UI_OBJECT *obj, float tab_width)
@@ -140,13 +143,11 @@ void set_area_ui_object_tab_width(UI_OBJECT *obj, float tab_width)
 	obj->data.area->tab_width = tab_width;
 }
 
-
 // FUNCTION: 0x484320
 float get_area_ui_object_tab_width(UI_OBJECT *obj)
 {
 	return obj->data.area->tab_width;
 }
-
 
 // FUNCTION: 0x484330
 void set_area_ui_object_font_size(UI_OBJECT *obj, float size)
@@ -156,7 +157,6 @@ void set_area_ui_object_font_size(UI_OBJECT *obj, float size)
 	area->font_size_end = size;
 	area->font_size_start = size;
 }
-
 
 // FUNCTION: 0x484350
 float get_area_ui_object_font_size(UI_OBJECT *obj)
@@ -168,13 +168,11 @@ float get_area_ui_object_font_size(UI_OBJECT *obj)
 	return fn_get_ui_object_position_t_value[obj->type](obj) * (area->font_size_end - area->font_size_start) + area->font_size_start;
 }
 
-
 // FUNCTION: 0x4843b0
 void set_area_ui_object_font_size_end(UI_OBJECT *obj, float size)
 {
 	obj->data.area->font_size_end = size;
 }
-
 
 // FUNCTION: 0x4843d0
 float get_area_ui_object_font_size_end(UI_OBJECT *obj)
@@ -182,20 +180,17 @@ float get_area_ui_object_font_size_end(UI_OBJECT *obj)
 	return obj->data.area->font_size_end;
 }
 
-
 // FUNCTION: 0x4843e0
 void set_area_ui_object_font_size_start(UI_OBJECT *obj, float size)
 {
 	obj->data.area->font_size_start = size;
 }
 
-
 // FUNCTION: 0x484400
 float get_area_ui_object_font_size_start(UI_OBJECT *obj)
 {
 	return obj->data.area->font_size_start;
 }
-
 
 // FUNCTION: 0x484410
 void set_area_ui_object_font_colour(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
@@ -212,7 +207,6 @@ void set_area_ui_object_font_colour(UI_OBJECT *obj, unsigned char red, unsigned 
 	area->font_colour_start.a = alpha;
 }
 
-
 // FUNCTION: 0x484450
 void set_area_ui_object_font_colour_end(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
 {
@@ -224,7 +218,6 @@ void set_area_ui_object_font_colour_end(UI_OBJECT *obj, unsigned char red, unsig
 	area->font_colour_end.a = alpha;
 }
 
-
 // FUNCTION: 0x484480
 void set_area_ui_object_font_colour_start(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
 {
@@ -235,7 +228,6 @@ void set_area_ui_object_font_colour_start(UI_OBJECT *obj, unsigned char red, uns
 	area->font_colour_start.b = blue;
 	area->font_colour_start.a = alpha;
 }
-
 
 // FUNCTION: 0x4844b0
 RGB_COLOUR get_area_ui_object_font_colour(UI_OBJECT *obj)
@@ -267,13 +259,11 @@ RGB_COLOUR get_area_ui_object_font_colour(UI_OBJECT *obj)
 	return colour;
 }
 
-
 // FUNCTION: 0x4845d0
 RGB_COLOUR get_area_ui_object_font_colour_end(UI_OBJECT *obj)
 {
 	return obj->data.area->font_colour_end;
 }
-
 
 // FUNCTION: 0x4845e0
 RGB_COLOUR get_area_ui_object_font_colour_start(UI_OBJECT *obj)
@@ -281,20 +271,17 @@ RGB_COLOUR get_area_ui_object_font_colour_start(UI_OBJECT *obj)
 	return obj->data.area->font_colour_start;
 }
 
-
 // FUNCTION: 0x4845f0
 void set_area_ui_object_highlighted_font_type(UI_OBJECT *obj, int font_type)
 {
 	obj->data.area->highlighted_font_type = font_type;
 }
 
-
 // FUNCTION: 0x484600
 int get_area_ui_object_highlighted_font_type(UI_OBJECT *obj)
 {
 	return obj->data.area->highlighted_font_type;
 }
-
 
 // FUNCTION: 0x484610
 void set_area_ui_object_highlighted_font_size(UI_OBJECT *obj, float size)
@@ -304,7 +291,6 @@ void set_area_ui_object_highlighted_font_size(UI_OBJECT *obj, float size)
 	area->highlighted_font_size_end = size;
 	area->highlighted_font_size_start = size;
 }
-
 
 // FUNCTION: 0x484630
 float get_area_ui_object_highlighted_font_size(UI_OBJECT *obj)
@@ -316,13 +302,11 @@ float get_area_ui_object_highlighted_font_size(UI_OBJECT *obj)
 	return fn_get_ui_object_position_t_value[obj->type](obj) * (area->highlighted_font_size_end - area->highlighted_font_size_start) + area->highlighted_font_size_start;
 }
 
-
 // FUNCTION: 0x484690
 void set_area_ui_object_highlighted_font_size_end(UI_OBJECT *obj, float size)
 {
 	obj->data.area->highlighted_font_size_end = size;
 }
-
 
 // FUNCTION: 0x4846b0
 float get_area_ui_object_highlighted_font_size_end(UI_OBJECT *obj)
@@ -330,20 +314,17 @@ float get_area_ui_object_highlighted_font_size_end(UI_OBJECT *obj)
 	return obj->data.area->highlighted_font_size_end;
 }
 
-
 // FUNCTION: 0x4846c0
 void set_area_ui_object_highlighted_font_size_start(UI_OBJECT *obj, float size)
 {
 	obj->data.area->highlighted_font_size_start = size;
 }
 
-
 // FUNCTION: 0x4846e0
 float get_area_ui_object_highlighted_font_size_start(UI_OBJECT *obj)
 {
 	return obj->data.area->highlighted_font_size_start;
 }
-
 
 // FUNCTION: 0x4846f0
 void set_area_ui_object_highlighted_font_colour(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
@@ -360,7 +341,6 @@ void set_area_ui_object_highlighted_font_colour(UI_OBJECT *obj, unsigned char re
 	area->highlighted_font_colour_start.a = alpha;
 }
 
-
 // FUNCTION: 0x484730
 void set_area_ui_object_highlighted_font_colour_end(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
 {
@@ -372,7 +352,6 @@ void set_area_ui_object_highlighted_font_colour_end(UI_OBJECT *obj, unsigned cha
 	area->highlighted_font_colour_end.a = alpha;
 }
 
-
 // FUNCTION: 0x484760
 void set_area_ui_object_highlighted_font_colour_start(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
 {
@@ -383,7 +362,6 @@ void set_area_ui_object_highlighted_font_colour_start(UI_OBJECT *obj, unsigned c
 	area->highlighted_font_colour_start.b = blue;
 	area->highlighted_font_colour_start.a = alpha;
 }
-
 
 // FUNCTION: 0x484790
 RGB_COLOUR get_area_ui_object_highlighted_font_colour(UI_OBJECT *obj)
@@ -415,13 +393,11 @@ RGB_COLOUR get_area_ui_object_highlighted_font_colour(UI_OBJECT *obj)
 	return colour;
 }
 
-
 // FUNCTION: 0x4848b0
 RGB_COLOUR get_area_ui_object_highlighted_font_colour_end(UI_OBJECT *obj)
 {
 	return obj->data.area->highlighted_font_colour_end;
 }
-
 
 // FUNCTION: 0x4848c0
 RGB_COLOUR get_area_ui_object_highlighted_font_colour_start(UI_OBJECT *obj)
@@ -429,20 +405,17 @@ RGB_COLOUR get_area_ui_object_highlighted_font_colour_start(UI_OBJECT *obj)
 	return obj->data.area->highlighted_font_colour_start;
 }
 
-
 // FUNCTION: 0x4848d0
 void set_area_ui_object_selected_font_type(UI_OBJECT *obj, int font_type)
 {
 	obj->data.area->selected_font_type = font_type;
 }
 
-
 // FUNCTION: 0x4848e0
 int get_area_ui_object_selected_font_type(UI_OBJECT *obj)
 {
 	return obj->data.area->selected_font_type;
 }
-
 
 // FUNCTION: 0x4848f0
 void set_area_ui_object_selected_font_size(UI_OBJECT *obj, float size)
@@ -452,7 +425,6 @@ void set_area_ui_object_selected_font_size(UI_OBJECT *obj, float size)
 	area->selected_font_size_end = size;
 	area->selected_font_size_start = size;
 }
-
 
 // FUNCTION: 0x484910
 float get_area_ui_object_selected_font_size(UI_OBJECT *obj)
@@ -464,13 +436,11 @@ float get_area_ui_object_selected_font_size(UI_OBJECT *obj)
 	return fn_get_ui_object_position_t_value[obj->type](obj) * (area->selected_font_size_end - area->selected_font_size_start) + area->selected_font_size_start;
 }
 
-
 // FUNCTION: 0x484970
 void set_area_ui_object_selected_font_size_end(UI_OBJECT *obj, float size)
 {
 	obj->data.area->selected_font_size_end = size;
 }
-
 
 // FUNCTION: 0x484990
 float get_area_ui_object_selected_font_size_end(UI_OBJECT *obj)
@@ -478,20 +448,17 @@ float get_area_ui_object_selected_font_size_end(UI_OBJECT *obj)
 	return obj->data.area->selected_font_size_end;
 }
 
-
 // FUNCTION: 0x4849a0
 void set_area_ui_object_selected_font_size_start(UI_OBJECT *obj, float size)
 {
 	obj->data.area->selected_font_size_start = size;
 }
 
-
 // FUNCTION: 0x4849c0
 float get_area_ui_object_selected_font_size_start(UI_OBJECT *obj)
 {
 	return obj->data.area->selected_font_size_start;
 }
-
 
 // FUNCTION: 0x4849d0
 void set_area_ui_object_selected_font_colour(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
@@ -508,7 +475,6 @@ void set_area_ui_object_selected_font_colour(UI_OBJECT *obj, unsigned char red, 
 	area->selected_font_colour_start.a = alpha;
 }
 
-
 // FUNCTION: 0x484a10
 void set_area_ui_object_selected_font_colour_end(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
 {
@@ -519,7 +485,6 @@ void set_area_ui_object_selected_font_colour_end(UI_OBJECT *obj, unsigned char r
 	area->selected_font_colour_end.b = blue;
 	area->selected_font_colour_end.a = alpha;
 }
-
 
 // FUNCTION: 0x484a40
 void set_area_ui_object_selected_font_colour_start(UI_OBJECT *obj, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
@@ -532,13 +497,11 @@ void set_area_ui_object_selected_font_colour_start(UI_OBJECT *obj, unsigned char
 	area->selected_font_colour_start.a = alpha;
 }
 
-
 // FUNCTION: 0x484a70
 RGB_COLOUR get_area_ui_object_selected_font_colour(UI_OBJECT *obj)
 {
 	return obj->data.area->selected_font_colour_start;
 }
-
 
 // FUNCTION: 0x484a80
 RGB_COLOUR get_area_ui_object_selected_font_colour_end(UI_OBJECT *obj)
@@ -546,13 +509,11 @@ RGB_COLOUR get_area_ui_object_selected_font_colour_end(UI_OBJECT *obj)
 	return obj->data.area->selected_font_colour_end;
 }
 
-
 // FUNCTION: 0x484a90
 RGB_COLOUR get_area_ui_object_selected_font_colour_start(UI_OBJECT *obj)
 {
 	return obj->data.area->selected_font_colour_start;
 }
-
 
 // FUNCTION: 0x484aa0
 void overload_area_ui_object_text_functions(int type)
@@ -615,4 +576,3 @@ void overload_area_ui_object_text_functions(int type)
 	fn_get_ui_object_selected_font_colour_end[type] = get_area_ui_object_selected_font_colour_end;
 	fn_get_ui_object_selected_font_colour_start[type] = get_area_ui_object_selected_font_colour_start;
 }
-

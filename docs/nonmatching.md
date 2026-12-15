@@ -212,6 +212,8 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | `get_font_sub_string_from_max_width` | call argument reloaded on both paths after an `if` that stores through pointers | the call written in both branches: `if (c == ' ') { ...; ch = f(*c); } else ch = f(*c);` |
 | `get_font_string_length` | loop body placed after the epilogue | `while (c) { if (c == '\n' \|\| c == '\t') break; ...}`; and `last_valid = index;` before the `length +=` (fixed an extra register load) |
 | area.c `get_ui_object_bounded_X_t_value` | one register too many (EBX) and rotated ternary temps; no clamp spelling helped | FR2's third local `start_time` (`start_time = f(); t = (start_time - g()) / length;`), `if (length > 0) {...; t = clamp;} else t = 0.0f; return t;`, FR2's declaration order per function |
+| ar_txt.c/tx_txt.c `set_X_ui_object_text` | 2 bytes short: the NULL-text path lacks a `je` right over a `jne` on the same value | the test is nested twice (`if (x->text) { if (x->text) memset(...); }`), and the allocation is written in both branches of `if (x->text) { if (too short) { free; alloc; } } else alloc;` |
+| ar_txt.c/tx_txt.c `set_X_ui_object_add_text` | the text parameter on the stack instead of EDI, the length the other way round | two length locals and their sum written out at every use (`text_length + length + 1`) instead of one total |
 
 ## display_message (0x409d00, src/unnamed/winmain.c)
 
@@ -266,12 +268,3 @@ form two rotated runs (first-written last in each) split by `add eax, 4`: the or
 Our split doesn't follow the statement count (82 statements: still 38; 62: no split, `add` first). Suspects: cg
 `INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
 real-colour group (7,900 variants), loop counter types.
-
-## ar_txt.c (src/modules5/ui/ui_obj/area/ar_txt.c): 56/58
-
-- `set_area_ui_object_text` (0x484040): kept at the right length (10 instructions off). With `size` and `old_text = area->text`
-  locals the body matches but the function is 2 bytes short, which shifts the whole file: the NULL-text path lacks the original's redundant `je` over its `jne` to the memset. Tried there: `else if`
-  with `!= 0`, inverted with `return`, nested `if` with `return`, `old_text`, `2 * sizeof(wchar_t)`, two stores instead of
-  memset, and early-return shapes at the top (worse: 17 instructions).
-- `set_area_ui_object_add_text` (0x484170): the text parameter is kept in EDI in the original, on the stack in ours (and `length` the other way round). Tried: four spellings of the sum,
-  four of the allocation size and increment, declaration orders, `area` assigned later, int/unsigned/size_t length.

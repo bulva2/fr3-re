@@ -205,7 +205,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 194 | `483c10-483c11` | 1 | 1 | ? | modules5/ui/ui_obj/area/ar_fns.c |
 | 195 | `483c20-483c5b` | 1 | 1 | ? | modules5/ui/ui_obj/area/ar_funcs.c |
 | 196 | `483c60-484033` | 19 | 19 | ? | modules5/ui/ui_obj/area/ar_graph.c |
-| 197 | `484040-484d57` | 58 | 56 | ? | modules5/ui/ui_obj/area/ar_txt.c |
+| 197 | `484040-484d57` | 58 | 58 | ? | modules5/ui/ui_obj/area/ar_txt.c |
 | 198 | `484d60-485df8` | 14 |  | \modules5\ui\ui_obj\basic\basic.c |  |
 | 199 | `485e00-485fbd` | 3 |  | ? |  |
 | 200 | `485fc0-48612c` | 2 |  | ? |  |
@@ -219,11 +219,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 208 | `489ff0-48a1ac` | 2 |  | ? |  |
 | 209 | `48a1b0-48a1df` | 1 |  | ? |  |
 | 210 | `48a1e0-48a36d` | 3 |  | ? |  |
-| 211 | `48a370-48aa53` | 19 |  | ? |  |
+| 211 | `48a370-48aa53` | 19 | 19 | ? | modules5/ui/ui_obj/graphic/gr_col.c |
 | 212 | `48aa60-48ae6c` | 2 |  | ? |  |
-| 213 | `48ae70-48b003` | 11 |  | ? |  |
+| 213 | `48ae70-48b003` | 11 | 11 | ? | modules5/ui/ui_obj/graphic/gr_flags.c |
 | 214 | `48b010-48b03d` | 1 | 1 | ? | modules5/ui/ui_obj/graphic/gr_funcs.c |
-| 215 | `48b040-48b2bb` | 13 |  | ? |  |
+| 215 | `48b040-48b2bb` | 13 | 13 | ? | modules5/ui/ui_obj/graphic/gr_graph.c |
 | 216 | `48b2c0-48b695` | 6 |  | ? |  |
 | 217 | `48b6a0-48b70c` | 2 |  | ? |  |
 | 218 | `48b710-48b72c` | 2 | 2 | ? | modules5/ui/ui_obj/screen/sc_draw.c |
@@ -240,7 +240,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 229 | `48c220-48c2b9` | 5 | 5 | ? | modules5/ui/ui_obj/text/tx_flags.c |
 | 230 | `48c2c0-48c39b` | 4 |  | ? |  |
 | 231 | `48c3a0-48c3cd` | 1 | 1 | ? | modules5/ui/ui_obj/text/tx_funcs.c |
-| 232 | `48c3d0-48d0d7` | 58 |  | ? |  |
+| 232 | `48c3d0-48d0d7` | 58 | 58 | ? | modules5/ui/ui_obj/text/tx_txt.c |
 | 233 | `48d0e0-48d747` | 10 |  | ? |  |
 | 234 | `48d750-48d7fc` | 2 |  | ? |  |
 | 235 | `48d800-48db6c` | 2 |  | ? |  |
