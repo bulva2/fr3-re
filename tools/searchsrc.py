@@ -6,7 +6,7 @@ The list is a Python file that sets `toggles = [(old, [alternative, ...]), (old,
 `old` inside the function is replaced, or only the k-th (from 0). Stops at the first variant with no difference;
 confirm it with match.py (relocation targets aren't checked here). The source file is left untouched.
 Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py> [variants, default 5000] [max, default 5]"""
-import concurrent.futures, csv, difflib, os, pathlib, random, runpy, shutil, sys
+import concurrent.futures, csv, difflib, itertools, os, pathlib, random, re, runpy, shutil, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
 import match
@@ -40,17 +40,20 @@ end = text.find('// FUNCTION:', start + 5)
 end = len(text) if end < 0 else end
 body = text[start:end]
 name = match.MARK.search(body).group(2) + '_'
+ids = itertools.count()
 
 
-def score(job):
-    n, variant = job
-    folder = src.parent / f'_search{os.getpid()}_{n}'  # same file name: its length can change the code
+def score(variant, check=False):
+    folder = src.parent / f'_search{os.getpid()}_{next(ids)}'  # same file name: its length can change the code
     folder.mkdir()
     try:
         tmp = folder / src.name
-        match.write_temp(tmp, (text[:start] + variant + text[end:]).replace('\n', '\r\n').encode('latin-1'))
+        source = re.sub(r'(?m)^#include "', '#include "../', text[:start] + variant + text[end:])  # one folder deeper
+        match.write_temp(tmp, source.replace('\n', '\r\n').encode('latin-1'))
         code, relocs, publics = match.parse_obj(match.compile_c(tmp))
     except SystemExit:  # doesn't compile
+        if check:
+            raise
         return 9999
     finally:
         shutil.rmtree(folder, ignore_errors=True)
@@ -93,6 +96,7 @@ def pick():
     return rng.sample(single, min(len(single), rng.randint(2, max(2, most))))
 
 
+print(f'{score(body, check=True)} instr unchanged')  # stops here with the compiler's message if the file itself fails
 queue, seen, best, idle = [[]] + [[c] for c in single], set(), [], 0
 rng = random.Random(1)
 with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -105,7 +109,7 @@ with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
                 seen.add(variant)
                 jobs.append((changes, variant))
         idle = 0 if jobs else idle + 1
-        scores = pool.map(score, [(len(seen) + i, v) for i, (_, v) in enumerate(jobs)])
+        scores = pool.map(score, [v for _, v in jobs])
         best = sorted(best + [(s, c) for s, (c, _) in zip(scores, jobs)], key=lambda b: (b[0], len(b[1])))[:20]
 print(f'{len(seen)} variants')
 for s, changes in best[:5]:

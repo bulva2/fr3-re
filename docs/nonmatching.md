@@ -88,26 +88,6 @@ the expression written twice instead of `ms`, a named `__int64 difference` (comp
 (what fixed update_frame_time), `abs` operand spellings (`(int)elapsed`, `(long)`, swapped), and fallback spellings
 (`(double)` casts, `(__int64)` on the product, `-=` on a copied count, factors reordered).
 
-## initialise_track_database (0x523150, src/fr3/source/database/db_track.c)
-
-12 bytes off, all in the FILE_TAG_TRACK case. The original stores `prev_list_element = new_element` after the
-`get_next_file_word` call (`mov [ebp-0x20],ecx` between loading `index` for track_id and the in_use store),
-with new_element in ECX and current_track in EDI. Writing the assignment after the call flips those two registers
-for the whole function (136 bytes); writing it before the call (current source) gets every register right but
-leaves the store before the call. Fixed on the way: `current_track = NULL;` must come before the file load (after
-`prev_list_element = NULL;`), and the three difficulty zeros go [2], [0], [1]. Ruled out: declaration order (all
-24), FR2's function-scope `tag`/`name`/`wname`/`new_element`, function-scope `i`/`difficulty`, case order (TRACK
-first/last), `for (;;)`, memset/NULL order, `track_id = index++`, every order of the four statements after the
-string read, current_track assigned after the read or via `((DATABASE_TRACK *)(new_element + 1))->name`.
-Second round: with the store after the call *and* `current_track = NULL` before the load, everything up to the
-difficulty loop matches; only that loop differs (ours puts `difficulty` in ECX and stores `[edi+ecx*4+0x7c]`, the
-original keeps it in EDX and builds `ecx = edi + difficulty*4` once). Declaring `unsigned char difficulty` (or
-`char`) gives the original's pointer form and is 7 bytes off (only the zero-extension `xor eax,eax; mov al,dl`
-remains): so the original index is a full int that the allocator handles like that. No int spelling found yet:
-unsigned/long/short, block/case/function scope at every declaration position (48), every zero-store order,
-separate `float[4]` arrays, a `float *data` pointer, `do { } while (tag != FILE_TAG_END)`, function-scope tag,
-element derived from current_track (168 TRACK-case variants swept).
-
 ## initialise_tyre_database (0x521e50, src/fr3/source/database/db_tyre.c)
 
 The rest of db_tyre.c matches. Three changes bring the init to one differing loop, but that loop makes it 7 bytes
@@ -207,6 +187,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | `draw_word_wrapped_text` (fontsys.c) | `x2 - x1` recomputed for the second pass instead of reusing the first pass's copy; `line_count = 0` before the first call | `ok = f(...); line_count = 0; while (ok) { ...; ok = f(...); }` for both passes (not `if (f()) do ... while (f())`) |
 | same | registers of two stack params swapped, then a loop-invariant temp in the wrong slot | declaration order (brute force: 336 of 5040 orders), then the invariant as a named local: `centre_x = x1 + (x2 - x1) * 0.5f;` in the loop |
 | `get_text_width_limited_sub_string` | `fstp st(0)` where the original stores the float result to a slot nobody reads | assign it to an unused local (`width = get_font_sub_string_from_max_width(...)`) |
+| db_track.c `initialise_track_database` | a store that belongs after a call; moving it flips two registers for the whole function | three changes at once: the store after the call, the inner loop's unused result kept (`tag = get_next_file_tag(...)`), and `prev_list_element` declared before `current_track` |
 | linklist.c `create_linked_list` | one register (`system_linked_lists` in EDX, not ESI); every single change ruled out | two changes at once: the count stored and tested in two statements, and `size = a + b; size *= n;` instead of one expression |
 | file_asc.c `get_next_text_file_word` | two stack slots rotated and one register; types, scopes and declaration orders don't help | both `return 1;` inside the loops were `break;` (changing only one does nothing) |
 | file_bin.c `read_raw_bin_file_tag_value` | ECX/ESI swapped between two locals | `last_c == '/'` (not `== current_char[0]`), `text[n] = c; n++;` instead of `*text++`, and `last_c = 0; in_comment = 0;` in that order |

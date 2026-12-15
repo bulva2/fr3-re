@@ -1444,6 +1444,8 @@ address,name,kind,first seen
 0x00590df4,_difficulty_level_names,data,src\fr3\source\database\db_comp.c
 0x00590e04,_game_type_names,data,src\fr3\source\database\db_comp.c
 0x00590e34,_volume_balance_mode_names,data,src\fr3\source\database\db_crsnd.c
+0x00590e58,_track_group_type_names,data,src\fr3\source\database\db_track.c
+0x00590e74,_track_terrain_type_names,data,src\fr3\source\database\db_track.c
 0x00590ea0,_rumble_type_names,data,src\fr3\source\database\db_track.c
 0x00590ecc,_speech_sample_names,data,src\fr3\source\database\db_comp.c
 0x0059138c,_engine_sample_type_names,data,src\fr3\source\database\db_crsnd.c

@@ -394,6 +394,8 @@ Worked:
 - **Search combinations, not single changes** (`tools/searchsrc.py <file> <addr> <toggles.py>`, 100+ variants a second):
   create_linked_list, get_next_text_file_word and read_raw_bin_file_tag_value each needed two or three spellings changed
   together, every one of which alone scored no better. Use it before writing a function off as a register tie.
+- **An ignored call result may have been assigned** (`tag = get_next_file_tag(...)` with `tag` never read again): no code of
+  its own, but it moves registers (db_track.c, together with two other changes).
 - **`while (1) { if (done) break; ...` puts the code after the loop before the body**; `while (!done)` doesn't (file_uni.c).
 - `return 1;` and `break;` to a shared final `return 1;` give the same instructions but other slots and registers.
 - `if (!(x < 0))` and `if (x >= 0)` differ: the first keeps `test; jl` where the second becomes `setl` or swaps the branches

@@ -6449,7 +6449,7 @@ address,size,name,status,score
 0x00522d20,1,destroy_setup_database_element,matching,100.00
 0x00522d30,988,copy_setup_data,matching,100.00
 0x00523110,55,get_database_setup_data,matching,100.00
-0x00523150,789,initialise_track_database,nonmatching,90.48
+0x00523150,789,initialise_track_database,matching,100.00
 0x00523470,10,deinitialise_track_database,matching,100.00
 0x00523480,8,destroy_track_database_element,matching,100.00
 0x00523490,53,check_valid_track_name,matching,100.00

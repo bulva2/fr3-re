@@ -171,8 +171,8 @@ static TRACK_SURFACE_STRUCT track_surface_database;
 void initialise_track_database(void)
 {
 	TAG_MEMORY_FILE *file_ptr;
-	DATABASE_TRACK *current_track;
 	LINKED_LIST_ELEMENT *prev_list_element;
+	DATABASE_TRACK *current_track;
 	int index;
 	char unused[16];
 
@@ -207,7 +207,7 @@ void initialise_track_database(void)
 					{
 						int difficulty;
 
-						get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+						tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 						difficulty = get_next_file_enum(file_ptr, difficulty_level_names, NUMBER_OF_DIFFICULTY_LEVELS);
 						current_track->difficulty_data[2][difficulty] = get_next_file_float(file_ptr);
 						current_track->difficulty_data[0][difficulty] = get_next_file_float(file_ptr);
@@ -247,8 +247,8 @@ void initialise_track_database(void)
 					LINKED_LIST_ELEMENT *new_element = create_linked_list_element(new_track_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_track_database, prev_list_element);
 					current_track = (DATABASE_TRACK *)(new_element + 1);
-					prev_list_element = new_element;
 					get_next_file_word(file_ptr, current_track->name, DATABASE_NAME_LENGTH);
+					prev_list_element = new_element;
 					current_track->in_use = 0;
 					current_track->track_id = index;
 					index++;
