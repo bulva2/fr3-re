@@ -2496,10 +2496,10 @@ address,size,name,status,score
 0x00482320,1,deinitialise_ui_objects,matching,100.00
 0x00482330,7,increase_ui_object_counter,matching,100.00
 0x00482340,7,decrease_ui_object_counter,matching,100.00
-0x00482350,165,get_ui_object_bounded_blur_t_value,nonmatching,65.71
-0x00482400,165,get_ui_object_bounded_colour_t_value,nonmatching,65.71
-0x004824b0,165,get_ui_object_bounded_position_t_value,nonmatching,65.71
-0x00482560,165,get_ui_object_bounded_size_t_value,nonmatching,57.14
+0x00482350,165,get_ui_object_bounded_blur_t_value,matching,100.00
+0x00482400,165,get_ui_object_bounded_colour_t_value,matching,100.00
+0x004824b0,165,get_ui_object_bounded_position_t_value,matching,100.00
+0x00482560,165,get_ui_object_bounded_size_t_value,matching,100.00
 0x00482610,31,internal_reset_time_values,matching,100.00
 0x00482630,31,reset_time_values,matching,100.00
 0x00482650,35,reset_blur_time_values,matching,100.00

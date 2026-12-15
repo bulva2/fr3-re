@@ -211,6 +211,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | `get_font_sub_string_from_max_width`, `get_font_string_length` | NULL path jumps into the float return conversion (`mov [tmp],eax; fld`) with EAX known 0 | `if (!string) return 0;` up front, not `length = 0; if (string) {...} return length;` |
 | `get_font_sub_string_from_max_width` | call argument reloaded on both paths after an `if` that stores through pointers | the call written in both branches: `if (c == ' ') { ...; ch = f(*c); } else ch = f(*c);` |
 | `get_font_string_length` | loop body placed after the epilogue | `while (c) { if (c == '\n' \|\| c == '\t') break; ...}`; and `last_valid = index;` before the `length +=` (fixed an extra register load) |
+| area.c `get_ui_object_bounded_X_t_value` | one register too many (EBX) and rotated ternary temps; no clamp spelling helped | FR2's third local `start_time` (`start_time = f(); t = (start_time - g()) / length;`), `if (length > 0) {...; t = clamp;} else t = 0.0f; return t;`, FR2's declaration order per function |
 
 ## display_message (0x409d00, src/unnamed/winmain.c)
 
@@ -274,13 +275,3 @@ real-colour group (7,900 variants), loop counter types.
   memset, and early-return shapes at the top (worse: 17 instructions).
 - `set_area_ui_object_add_text` (0x484170): the text parameter is kept in EDI in the original, on the stack in ours (and `length` the other way round). Tried: four spellings of the sum,
   four of the allocation size and increment, declaration orders, `area` assigned later, int/unsigned/size_t length.
-
-## area.c (src/modules5/ui/ui_obj/area/area.c): 19/23, the four get_ui_object_bounded_X_t_value
-
-Same code shape as the original (length test, (start - offset) / length, nested ternary clamp with the original's temps),
-but ours uses one more register (EBX) for the two zero returns, so pushes and every slot shift by 4; the original uses EDX
-for the first 0 and ESI for the second. Tried: `<=`/`!(>)`/`>`-block tests, five clamp spellings (ternaries in both orders,
-if/return, if/assign), declaration orders, length and t as one variable, `return 0` vs `0.0f`, zero-initialised t.
-Solved in the same file: the recursive resets and recursively_autosize_object are tail self-calls (`if (obj) f(obj);`),
-internal_reset_X calls the setter in both branches with a `start_time` variable, func_489060/489140/47d750 take one parameter. ar_graph.c calls 0x482a90 by its
-  new name (match.py keys symbols by name, so a stale func_ name there breaks the relocation check).

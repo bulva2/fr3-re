@@ -465,6 +465,8 @@ Worked:
   given set of other locals). Read our order and the original's from `MAP=1 tools/slotscore.py`, compute the permutation
   P (ours[k] = decl[P[k]]) and set decl[P[k]] = original[k]: ar_draw.c went from 9 wrong slots (hill-climb stuck) to 0 in
   two steps (address-taken locals first, then the plain ones). The resulting declaration order looks random; keep it.
+- **Count FR2's locals before searching spellings.** area.c's bounded t values used a register too many until FR2's third
+  local (`start_time`) was added; its declaration order (which differs per twin function) then fixed the slots.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

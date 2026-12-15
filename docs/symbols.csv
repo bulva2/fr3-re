@@ -1590,12 +1590,16 @@ address,name,kind,first seen
 0x008c9460,_fn_get_ui_object_position_time_length,data,src\modules5\ui\ui_obj\area\area.c
 0x008c94e0,_fn_set_ui_object_position_start_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9520,_fn_get_ui_object_size_t_value_increment_type,data,src\modules5\ui\ui_obj\area\area.c
+0x008c95a0,_fn_get_ui_object_position_start_time,data,src\modules5\ui\ui_obj\area\area.c
+0x008c95c0,_fn_get_ui_object_size_start_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c95e0,_fn_get_ui_object_position_offset_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c96a0,_fn_get_ui_object_colour_time_length,data,src\modules5\ui\ui_obj\area\area.c
+0x008c96e0,_fn_get_ui_object_colour_start_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9740,_fn_get_ui_object_blur_offset_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9760,_fn_set_ui_object_blur_start_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9780,_fn_get_ui_object_blur_time_length,data,src\modules5\ui\ui_obj\area\area.c
 0x008c97e0,_fn_get_ui_object_blur_t_value_increment_type,data,src\modules5\ui\ui_obj\area\area.c
+0x008c9800,_fn_get_ui_object_blur_start_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9820,_fn_get_ui_object_colour_t_value_increment_type,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9840,_fn_get_ui_object_colour_offset_time,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9880,_fn_set_ui_object_colour_start_time,data,src\modules5\ui\ui_obj\area\area.c

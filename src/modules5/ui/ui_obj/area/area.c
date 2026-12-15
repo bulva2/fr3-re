@@ -31,49 +31,77 @@ void recursively_reset_size_time_values(UI_OBJECT *obj);
 // FUNCTION: 0x482350
 float get_ui_object_bounded_blur_t_value(UI_OBJECT *obj)
 {
-	float time_length = fn_get_ui_object_blur_time_length[obj->type](obj);
 	float t;
+	float time_length;
+	float start_time;
 
-	if (time_length <= 0.0f)
-		return 0.0f;
-	t = (fn_get_ui_object_blur_start_time[obj->type](obj) - fn_get_ui_object_blur_offset_time[obj->type](obj)) / time_length;
-	return t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	time_length = fn_get_ui_object_blur_time_length[obj->type](obj);
+	if (time_length > 0.0f)
+	{
+		start_time = fn_get_ui_object_blur_start_time[obj->type](obj);
+		t = (start_time - fn_get_ui_object_blur_offset_time[obj->type](obj)) / time_length;
+		t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	}
+	else
+		t = 0.0f;
+	return t;
 }
 
 // FUNCTION: 0x482400
 float get_ui_object_bounded_colour_t_value(UI_OBJECT *obj)
 {
-	float time_length = fn_get_ui_object_colour_time_length[obj->type](obj);
 	float t;
+	float time_length;
+	float start_time;
 
-	if (time_length <= 0.0f)
-		return 0.0f;
-	t = (fn_get_ui_object_colour_start_time[obj->type](obj) - fn_get_ui_object_colour_offset_time[obj->type](obj)) / time_length;
-	return t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	time_length = fn_get_ui_object_colour_time_length[obj->type](obj);
+	if (time_length > 0.0f)
+	{
+		start_time = fn_get_ui_object_colour_start_time[obj->type](obj);
+		t = (start_time - fn_get_ui_object_colour_offset_time[obj->type](obj)) / time_length;
+		t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	}
+	else
+		t = 0.0f;
+	return t;
 }
 
 // FUNCTION: 0x4824b0
 float get_ui_object_bounded_position_t_value(UI_OBJECT *obj)
 {
-	float time_length = fn_get_ui_object_position_time_length[obj->type](obj);
 	float t;
+	float time_length;
+	float start_time;
 
-	if (time_length <= 0.0f)
-		return 0.0f;
-	t = (fn_get_ui_object_position_start_time[obj->type](obj) - fn_get_ui_object_position_offset_time[obj->type](obj)) / time_length;
-	return t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	time_length = fn_get_ui_object_position_time_length[obj->type](obj);
+	if (time_length > 0.0f)
+	{
+		start_time = fn_get_ui_object_position_start_time[obj->type](obj);
+		t = (start_time - fn_get_ui_object_position_offset_time[obj->type](obj)) / time_length;
+		t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	}
+	else
+		t = 0.0f;
+	return t;
 }
 
 // FUNCTION: 0x482560
 float get_ui_object_bounded_size_t_value(UI_OBJECT *obj)
 {
-	float time_length = fn_get_ui_object_size_time_length[obj->type](obj);
 	float t;
+	float start_time;
+	float time_length;
 
-	if (time_length <= 0.0f)
-		return 0.0f;
-	t = (fn_get_ui_object_size_start_time[obj->type](obj) - fn_get_ui_object_size_offset_time[obj->type](obj)) / time_length;
-	return t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	time_length = fn_get_ui_object_size_time_length[obj->type](obj);
+	if (time_length > 0.0f)
+	{
+		start_time = fn_get_ui_object_size_start_time[obj->type](obj);
+		t = (start_time - fn_get_ui_object_size_offset_time[obj->type](obj)) / time_length;
+		t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+	}
+	else
+		t = 0.0f;
+	return t;
 }
 
 // FUNCTION: 0x482610

@@ -197,7 +197,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 186 | `481f70-4820ce` | 11 | 11 | ? | modules5/ui/ui_sys/ui_funcs/ui_graph.c |
 | 187 | `4820d0-482305` | 3 | 3 | ? | modules5/ui/ui_sys/ui_funcs/ui_pos.c |
 | 188 | `482310-482347` | 4 | 4 | ? | modules5/ui/ui_obj/ui_obj.c |
-| 189 | `482350-482c76` | 23 | 19 | ? | modules5/ui/ui_obj/area/area.c |
+| 189 | `482350-482c76` | 23 | 23 | ? | modules5/ui/ui_obj/area/area.c |
 | 190 | `482c80-482e8d` | 3 | 3 | ? | modules5/ui/ui_obj/area/ar_creat.c |
 | 191 | `482e90-483573` | 19 | 19 | ? | modules5/ui/ui_obj/area/ar_col.c |
 | 192 | `483580-48399c` | 2 | 2 | ? | modules5/ui/ui_obj/area/ar_draw.c |
