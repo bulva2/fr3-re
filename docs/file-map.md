@@ -251,7 +251,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 240 | `48e2f0-48e44d` | 1 | 1 | ? | modules5/ui/ui_draw/uibutton.c |
 | 241 | `48e450-48e505` | 1 | 1 | ? | modules5/ui/ui_draw/uiarea.c |
 | 242 | `48e510-48e755` | 5 | 5 | ? | modules5/ui/ui_draw/uiclip.c |
-| 243 | `48e760-48f755` | 6 |  | ? |  |
+| 243 | `48e760-48f755` | 6 | 6 | ? | modules5/ui/ui_draw/uifont.c |
 | 244 | `48f760-48f784` | 1 | 1 | ? | modules5/ui/ui_draw/uigraph.c |
 | 245 | `48f790-490b86` | 31 |  | ? |  |
 | 246 | `490b90-490bb9` | 1 |  | ? |  |

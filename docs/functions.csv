@@ -2380,7 +2380,7 @@ address,size,name,status,score
 0x0047d400,586,copy_ui_defaults,todo,
 0x0047d650,83,FUN_0047d650,todo,
 0x0047d6b0,18,FUN_0047d6b0,todo,
-0x0047d6d0,6,FUN_0047d6d0,todo,
+0x0047d6d0,6,get_ui_system_text_array,todo,
 0x0047d6e0,6,FUN_0047d6e0,todo,
 0x0047d6f0,6,FUN_0047d6f0,todo,
 0x0047d700,18,FUN_0047d700,todo,
@@ -3091,12 +3091,12 @@ address,size,name,status,score
 0x0048e6d0,39,ui_set_viewport,matching,100.00
 0x0048e700,39,ui_set_master_viewport,matching,100.00
 0x0048e730,37,ui_get_master_viewport,matching,100.00
-0x0048e760,143,FUN_0048e760,todo,
-0x0048e7f0,100,FUN_0048e7f0,todo,
-0x0048e880,785,ui_draw_text,todo,
-0x0048ebc0,2842,FUN_0048ebc0,todo,
-0x0048f6e0,41,FUN_0048f6e0,todo,
-0x0048f710,69,func_48f710,todo,
+0x0048e760,143,ui_set_object_font,matching,100.00
+0x0048e7f0,100,func_48e7f0,matching,100.00
+0x0048e880,785,ui_draw_text,matching,100.00
+0x0048ebc0,2842,get_text_position,matching,100.00
+0x0048f6e0,41,calculate_tab_position,matching,100.00
+0x0048f710,69,func_48f710,matching,100.00
 0x0048f760,36,ui_draw_texture_graphic,matching,100.00
 0x0048f790,568,FUN_0048f790,todo,
 0x0048f9d0,69,FUN_0048f9d0,todo,

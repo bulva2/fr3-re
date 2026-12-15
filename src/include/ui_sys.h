@@ -9,6 +9,7 @@
 /* ui_sys/ui_sys.c */
 extern MEMORY_POOL ui_memory_pool;
 extern void copy_ui_defaults(int type, UI_OBJECT *obj);
+extern wchar_t **get_ui_system_text_array(void);
 extern UI_OBJECT *get_free_ui_object(void);
 extern void set_free_ui_object(UI_OBJECT *obj);
 extern void *get_texture_graphic_from_enum(UI_OBJECT *obj);
@@ -27,6 +28,7 @@ extern void ui_get_clip_area(float *x_min, float *y_min, float *x_max, float *y_
 extern void ui_set_viewport(float x1, float y1, float x2, float y2);
 extern void ui_set_master_viewport(float x1, float y1, float x2, float y2);
 extern void ui_get_master_viewport(float *x1, float *y1, float *x2, float *y2);
+extern void ui_set_object_font(UI_OBJECT *obj);
 extern int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2);
 extern int func_48f710(wchar_t *text, float x_size);
 extern void ui_draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
