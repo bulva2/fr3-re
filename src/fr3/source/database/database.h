@@ -21,8 +21,8 @@ extern wchar_t *text_enum_names[];
 
 extern wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string);
 
-/* lookups in db_track.c and db_car.c; names unknown yet */
+/* lookups in db_track.c and db_car.c */
 extern struct DATABASE_TRACK_STRUCT *get_database_track_data(char *name);
-extern int func_51f8a0(char *name);
+extern struct DATABASE_CAR_STRUCT *get_database_car_data(char *name);
 
 #endif

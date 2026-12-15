@@ -3,67 +3,15 @@
 
 #include <math.h>
 #include "database.h"
+#include "car_parts.h"
 
 #define SETUP_MEMORY_POOL 18
-#define NUMBER_OF_GEARS 10
 #define NUMBER_OF_MASS_TYPES 8
 #define MOUNTING_FRONT_SPOILER 1
 #define MOUNTING_REAR_SPOILER 8
 #define RAD_TO_DEG 57.29578f
 #define DEG_TO_RAD 0.017453292f
 
-typedef struct SETUP_PAIR_STRUCT
-{
-	float unknown;
-	float front;
-	float rear;
-} SETUP_PAIR;
-
-typedef struct SETUP_MASS_STRUCT
-{
-	int type;
-	float position[4];
-	float mass;
-	float unknown;
-} SETUP_MASS;
-
-typedef struct DATABASE_SETUP_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	char number_of_gears;
-	float relaxation_length;
-	float gearing[NUMBER_OF_GEARS];
-	SETUP_PAIR brake_pad_friction;
-	float brake_distribution;
-	SETUP_PAIR aerofoil_angles;
-	SETUP_PAIR car_ground_clearance;
-	SETUP_PAIR anti_rollbar_stiffness;
-	SETUP_PAIR anti_dive_stiffness;
-	SETUP_PAIR suspension_moe;
-	SETUP_PAIR suspension_damping;
-	SETUP_PAIR suspension_natural_length;
-	SETUP_PAIR suspension_natural_length_reciprocal;
-	SETUP_PAIR suspension_min_extension;
-	SETUP_PAIR suspension_max_extension;
-	SETUP_PAIR suspension_upper_tie_length;
-	SETUP_PAIR suspension_lower_tie_length;
-	SETUP_PAIR suspension_inner_tie_spacing;
-	SETUP_PAIR suspension_outer_tie_spacing;
-	SETUP_PAIR wheel_spacing;
-	SETUP_PAIR wheel_toe_in;
-	SETUP_MASS mass;
-} DATABASE_SETUP_STRUCT;
-
-typedef DATABASE_SETUP_STRUCT DATABASE_SETUP;
-
-/* in db_body.c; names ours */
-typedef struct DATABASE_BODY_STRUCT
-{
-	char unknown;
-	char name[DATABASE_NAME_LENGTH];
-} DATABASE_BODY;
-
-extern DATABASE_BODY *get_database_body_data(char *name);
 extern int get_body_mounting_angle(DATABASE_BODY *body, int type, float *angle);
 extern int set_body_mounting_angle(DATABASE_BODY *body, int type, float angle);
 extern char *mass_type_names[];
@@ -71,7 +19,6 @@ extern char *mounting_type_names[];
 extern void func_4f8020(const char *format, ...);
 
 void destroy_setup_database_element(void *setup_data_ptr);
-DATABASE_SETUP *get_database_setup_data(char *name);
 void copy_setup_data(DATABASE_SETUP *current_setup, DATABASE_SETUP *inherit_setup);
 
 LINKED_LIST *new_setup_database = NULL;

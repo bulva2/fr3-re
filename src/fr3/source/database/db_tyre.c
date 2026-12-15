@@ -5,56 +5,18 @@
 #include <safemem.h>
 #include <gamepool.h>
 #include "database.h"
+#include "car_parts.h"
 
 #define TYRE_MEMORY_POOL 22
-#define NUMBER_OF_TYRE_SAMPLE_TYPES 15
-#define NUMBER_OF_SOUND_CURVE_POINTS 10
 #define NUMBER_OF_LOAD_POINTS 10
 #define NUMBER_OF_LATERAL_ROWS 10
-#define NUMBER_OF_LATERAL_COLUMNS 21
 #define NUMBER_OF_LONGITUDINAL_ROWS 9
-#define NUMBER_OF_LONGITUDINAL_COLUMNS 11
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
-
-typedef float LONGITUDINAL_ROW[NUMBER_OF_LONGITUDINAL_COLUMNS];
-typedef float LATERAL_ROW[NUMBER_OF_LATERAL_COLUMNS];
-
-typedef struct TYRE_SOUND_INFO_STRUCT
-{
-	float unknown[NUMBER_OF_TYRE_SAMPLE_TYPES];
-	float volume[NUMBER_OF_TYRE_SAMPLE_TYPES];
-	float curve[NUMBER_OF_TYRE_SAMPLE_TYPES][NUMBER_OF_SOUND_CURVE_POINTS];
-} TYRE_SOUND_INFO;
-
-typedef struct DATABASE_TYRE_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	struct DATABASE_TYRE_STRUCT *parent;
-	float road_magic_grip_number;
-	float offroad_magic_grip_number;
-	float wet_magic_grip_percentage;
-	float tyre_grip_depth;
-	float radius;
-	float tyre_patch_length;
-	float width;
-	float mass;
-	float one_over_mass;
-	float one_over_radius;
-	float rolling_resistance;
-	LONGITUDINAL_ROW *longitudinal_combined_values;
-	LATERAL_ROW *lateral_combined_values;
-	float *vertical_load;
-	float *camber_thrust;
-	TYRE_SOUND_INFO *sound_info;
-} DATABASE_TYRE_STRUCT;
-
-typedef DATABASE_TYRE_STRUCT DATABASE_TYRE;
 
 extern char *tyre_sample_type_names[];
 
 void destroy_tyre_database_element(void *tyre_data_ptr);
-DATABASE_TYRE *get_database_tyre_data(char *name);
 void copy_tyre_data(DATABASE_TYRE *current_tyre, DATABASE_TYRE *inherit_tyre);
 
 LINKED_LIST *new_tyre_database = NULL;

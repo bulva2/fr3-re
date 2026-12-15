@@ -2,27 +2,11 @@
    Original range 0x521850-0x521b37. Names from FR2 (db_gearb.c); FR3 adds torque_shift to the struct. */
 
 #include "database.h"
+#include "car_parts.h"
 
 #define GEARBOX_MEMORY_POOL 15
 
-typedef struct DATABASE_GEARBOX_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	float clutch_speed;
-	float clutch_max_power;
-	float torque_shift;
-	float drive_split;
-	int transmission_type;
-	int diff_type;
-	int drive_type;
-	char anti_wheelspin;
-	char anti_wheelskid;
-} DATABASE_GEARBOX_STRUCT;
-
-typedef DATABASE_GEARBOX_STRUCT DATABASE_GEARBOX;
-
 void destroy_gearbox_database_element(void *gearbox_data_ptr);
-DATABASE_GEARBOX *get_database_gearbox_data(char *name);
 void copy_gearbox_data(DATABASE_GEARBOX *current_gearbox, DATABASE_GEARBOX *inherit_gearbox);
 
 char *gearbox_type_names[] =

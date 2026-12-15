@@ -147,6 +147,17 @@ reloads both (`fld [w]; fmul st,st; fld [d]; fmul st,st`). In OW i87sched.c `Cac
 in memory only if it is USE_ADDRESS, killed by a non-x87 access in the block, used in another block while defined
 here, or fails `StackBetween`. One of those must apply to width, depth and rh in the original.
 
+## calculate_power_for_given_top_speed (0x51f9f0, src/fr3/source/database/db_car.c): stack slots
+
+All 268 instructions are the same; only stack slots differ. `vertical_load` and `wheel_power` swap `[ebp-0x30]` and
+`[ebp-0x34]`, and the frame is 0x64 bytes or less where the original has 0x68, which moves the wind vector. So the
+original has one or two more locals that live in FPU registers (or are set and never read). An unused `float x = 1.0f;`
+does take a slot and gives the right frame, but then other slots rotate. Declaration order does move slots here.
+Found: `mass_index = CLAMP((int)(...), 0, 8)` in one expression, `vertical_force *= 100.0f;` and `slip_value /= ...;`
+as updates of the same local, `delta = area * 5.4f + 0.8f; fmax *= delta;`, and 0.1 as the product of two locals
+(a plain `/ 0.1f` becomes `* 10`). Tried: about 40,000 combinations of declaration order, split and merged locals.
+FR2's stabs list the locals (ref/fr2, `calculate_power_for_given_top_speed`); about ten of them have no use here yet.
+
 ## func_432e00 (0x432e00, src/modules5/network/netpac.c): 1 byte
 
 The packet pool's init loop. The original has `lea edx, [ecx+eax]` (offset + base) for the second call's
@@ -193,6 +204,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | file_bin.c `read_raw_bin_file_tag_value` | ECX/ESI swapped between two locals | `last_c == '/'` (not `== current_char[0]`), `text[n] = c; n++;` instead of `*text++`, and `last_c = 0; in_comment = 0;` in that order |
 | file_bin.c tag readers | only stack slots differ | FR2's types: `char current_char;` passed as `&current_char` in two functions, `char current_char[2]` in another |
 | file_uni.c `get_next_unicode_file_string` | the code after the loop belongs before the loop body | `while (1) { if (done) break; ...` instead of `while (!done)` |
+| db_car.c `initialise_car_database` | two stack slots swapped (`index`, `prev_list_element`); 12,000 declaration orders, scopes and spellings fail | shuffle the `case` order, scored by slot order: found in 144 compiles (`AI_LATERAL_GRIP_MODIFIER` near the end) |
 | ctrl_db.c `load_controller_database` | only stack slots differ (12 bytes), 150 random declaration orders fail | hill climb over order **and** scope: `action` and `end` scoped to the loop (12 -> 2), then `in_controller = 0; controller = 0;` swapped (2 -> 0) |
 | db_crsnd.c `calculate_crossfade_volume` | only stack slots differ (10 lines); orders, scopes and shared variables each ruled out alone | search scope, order and spelling together, each branch on its own: `if`/`else` around the clamp, own `t2`/`c2`/`range2` in the second branch, `if (!(range > 0.0f))` in the first only |
 | `get_text_tab_limited_sub_string` | an early `return 1` in a loop got its own `mov eax,1` block | `goto done;` to the label before the final `return 1;` |

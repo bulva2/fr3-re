@@ -17,8 +17,8 @@ typedef struct DATABASE_COMPETITION_STRUCT
 	char icon_filename[COMPETITION_FILENAME_LENGTH];
 	char cup_filename[COMPETITION_FILENAME_LENGTH];
 	int text;
-	int car_type;
-	int cars[MAX_COMPETITION_CARS];
+	struct DATABASE_CAR_STRUCT *car_type;
+	struct DATABASE_CAR_STRUCT *cars[MAX_COMPETITION_CARS];
 	int tracks[MAX_COMPETITION_TRACKS];
 	int number_of_cars;
 	int number_of_tracks;
@@ -92,11 +92,11 @@ void initialise_competition_database(void)
 				break;
 			case FILE_TAG_CAR_TYPE:
 				get_next_file_word(file_ptr, buffer, 256);
-				current_competition->car_type = func_51f8a0(buffer);
+				current_competition->car_type = get_database_car_data(buffer);
 				break;
 			case FILE_TAG_CAR:
 				get_next_file_word(file_ptr, buffer, 256);
-				current_competition->cars[number_of_cars] = func_51f8a0(buffer);
+				current_competition->cars[number_of_cars] = get_database_car_data(buffer);
 				number_of_cars++;
 				current_competition->number_of_cars = number_of_cars;
 				break;

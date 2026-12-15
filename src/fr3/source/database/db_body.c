@@ -6,6 +6,7 @@
 #include <safemem.h>
 #include <gamepool.h>
 #include "database.h"
+#include "car_parts.h"
 
 #pragma intrinsic(sqrt, fabs)
 
@@ -14,75 +15,6 @@
 #define MAX_DATABASE_SPHERES 660
 #define NUMBER_OF_MASS_TYPES 8
 #define NUMBER_OF_AEROFOIL_TYPES 14
-
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-	float w;
-} VECTOR;
-
-/* FR3's object ids are packed bitfields (as in db_mat.c); field names ours */
-typedef struct
-{
-	unsigned int database : 8;
-	unsigned int type : 4;
-	unsigned int scene : 4;
-	unsigned int number : 16;
-} OBJECT_3D_ID;
-
-typedef struct PHYSICS_POINT_MASS_STRUCT
-{
-	int type;
-	VECTOR position;
-	float mass;
-	struct PHYSICS_POINT_MASS_STRUCT *next;
-} PHYSICS_POINT_MASS;
-
-typedef struct PHYSICS_AEROFOIL_STRUCT
-{
-	int type;
-	float area;
-	VECTOR normal;
-	VECTOR original_tl_position;
-	VECTOR original_tr_position;
-	VECTOR tl_position;
-	VECTOR tr_position;
-	VECTOR br_position;
-	VECTOR bl_position;
-	struct PHYSICS_AEROFOIL_STRUCT *next;
-} PHYSICS_AEROFOIL;
-
-typedef struct COLLISION_SPHERE_STRUCT
-{
-	VECTOR position;
-	float radius;
-	struct COLLISION_SPHERE_STRUCT *next;
-} COLLISION_SPHERE;
-
-typedef struct DATABASE_BODY_STRUCT
-{
-	char generic_body_flag;
-	char name[DATABASE_NAME_LENGTH];
-	struct DATABASE_BODY_STRUCT *inherit_data;
-	char open_top;
-	PHYSICS_POINT_MASS *point_mass_list;
-	PHYSICS_AEROFOIL *aerofoil_list;
-	COLLISION_SPHERE *collision_sphere_list;
-	float bumper_height[3];
-	float fuel_tank_capacity;
-	float model_cd_factor;
-	float model_downforce_factor;
-	float overall_mass;
-	float mass_scaling_factor;
-	VECTOR dimensions;
-	char object_3d_shape_name[DATABASE_NAME_LENGTH];
-	OBJECT_3D_ID database_id;
-	OBJECT_3D_ID sub_object_id;
-} DATABASE_BODY_STRUCT;
-
-typedef DATABASE_BODY_STRUCT DATABASE_BODY;
 
 extern char *mass_type_names[];
 extern char *mounting_type_names[];
@@ -96,7 +28,6 @@ extern float func_43f150(OBJECT_3D_ID id);
 
 void destroy_body_database_element(void *body_data_ptr);
 void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body);
-DATABASE_BODY *get_database_body_data(char *name);
 void calculate_body_dimensions_from_collision_spheres(DATABASE_BODY *body_data);
 
 LINKED_LIST *new_body_database = NULL;

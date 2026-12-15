@@ -391,7 +391,7 @@ Worked:
   constant stores did the rest.
   Let twin branches differ too (own locals, inverted test): that solved calculate_crossfade_volume.
 
-- **Search combinations, not single changes** (`tools/searchsrc.py <file> <addr> <toggles.py>`, 100+ variants a second):
+- **Search combinations, not single changes** (`tools/searchsrc.py <file> <addr> <toggles.py>`, it uses all CPU cores):
   create_linked_list, get_next_text_file_word and read_raw_bin_file_tag_value each needed two or three spellings changed
   together, every one of which alone scored no better. Use it before writing a function off as a register tie.
 - **An ignored call result may have been assigned** (`tag = get_next_file_tag(...)` with `tag` never read again): no code of
@@ -419,6 +419,13 @@ Worked:
 - A global another file reads can't be `static`, whatever our file says: dropping `static` doesn't move it.
 - event.c's BSS sits on a symbol block edge: one declaration more or less in a header it includes moves its globals, so
   the rest of ev_stack.c is in ev_push.h.
+
+- **Slots swapped in a big `switch`: shuffle the `case` order first** (db_car.c, solved in 144 compiles after 12,000 variants of
+  everything else). Cases whose error macros carry `__LINE__` give the original order away; keep those fixed. Score slot
+  searches by the number of slot pairs in the wrong order, not by differing instructions: one misplaced slot shifts many.
+- A `/` by a constant becomes `*` by its reciprocal; an original `fdiv [0.1]` came from a product of two constant locals.
+- `if`/`switch` on a field compares in memory; `mov eax,[x]; cmp eax,1` is a local (`int drive_type = ...;`).
+- The structs of the car part databases are in src/fr3/source/database/car_parts.h, surface types in surface.h.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

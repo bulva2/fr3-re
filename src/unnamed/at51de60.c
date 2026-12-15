@@ -4,8 +4,8 @@ extern void initialise_body_database(void);
 extern void deinitialise_body_database(void);
 extern void initialise_brake_database(void);
 extern void deinitialise_brake_database(void);
-extern void func_51f090(void);
-extern void func_51f830(void);
+extern void initialise_car_database(void);
+extern void deinitialise_car_database(void);
 extern void initialise_competition_database(void);
 extern void deinitialise_competition_database(void);
 extern void initialise_car_sound_database(void);
@@ -45,7 +45,7 @@ void func_51de60(void)
 	initialise_track_database();
 	initialise_track_surface_types();
 	initialise_gameplay_database();
-	func_51f090();
+	initialise_car_database();
 	initialise_competition_database();
 	initialise_tuning_databases();
 }
@@ -54,7 +54,7 @@ void func_51de60(void)
 void func_51deb0(void)
 {
 	deinitialise_tuning_databases();
-	func_51f830();
+	deinitialise_car_database();
 	deinitialise_gameplay_database();
 	deinitialise_track_database();
 	deinitialise_material_database();

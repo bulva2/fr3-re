@@ -549,7 +549,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 538 | `51de60-51def6` | 2 | 2 | ? | unnamed/at51de60.c |
 | 539 | `51df00-51ee45` | 14 | 11 | \fr3\source\database\db_body.c | fr3/source/database/db_body.c |
 | 540 | `51ee50-51f087` | 5 | 5 | \fr3\source\database\db_brake.c | fr3/source/database/db_brake.c |
-| 541 | `51f090-51fd49` | 13 |  | \fr3\source\database\db_car.c |  |
+| 541 | `51f090-51fd49` | 13 | 12 | \fr3\source\database\db_car.c | fr3/source/database/db_car.c |
 | 542 | `51fd50-5200a8` | 5 | 5 | \fr3\source\database\db_comp.c | fr3/source/database/db_comp.c |
 | 543 | `5200b0-520925` | 12 | 12 | \fr3\source\database\db_crsnd.c | fr3/source/database/db_crsnd.c |
 | 544 | `520930-520e17` | 11 | 11 | \fr3\source\database\db_ctrl.c | fr3/source/database/db_ctrl.c |

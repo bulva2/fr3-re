@@ -4,6 +4,7 @@
 #include <safemem.h>
 #include <gamepool.h>
 #include "database.h"
+#include "surface.h"
 
 #define TRACK_MEMORY_POOL 20
 #define ICON_FILENAME_LENGTH 32
@@ -35,21 +36,6 @@ typedef struct DATABASE_TRACK_STRUCT
 } DATABASE_TRACK_STRUCT;
 
 typedef DATABASE_TRACK_STRUCT DATABASE_TRACK;
-
-typedef struct SURFACE_STRUCT
-{
-	int rumble_type;
-	int type;
-	char material;
-	char surface_scale_bumps;
-	char valid_racing_surface;
-	float friction;
-	float drag;
-	float bump_amplitude;
-	float bump_frequency;
-	float wetness;
-	float surface_ai_grip_modifier;
-} SURFACE_STRUCT;
 
 typedef struct TEXTURE_SURFACE_STRUCT
 {
@@ -83,7 +69,6 @@ extern int strnicmp(const char *s1, const char *s2, size_t len);
 
 void destroy_track_database_element(void *track_data_ptr);
 int get_track_surface_texture_type(char *texture_name);
-SURFACE_STRUCT *get_database_track_surface_info_data(int index);
 
 char *track_surface_texture_prefixes[] =
 {

@@ -96,23 +96,31 @@ def pick():
     return rng.sample(single, min(len(single), rng.randint(2, max(2, most))))
 
 
-print(f'{score(body, check=True)} instr unchanged')  # stops here with the compiler's message if the file itself fails
-queue, seen, best, idle = [[]] + [[c] for c in single], set(), [], 0
-rng = random.Random(1)
-with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
-    while len(seen) < limit and idle < 200 and not (best and best[0][0] == 0):
-        jobs = []
-        for _ in range(96):
-            changes = queue.pop(0) if queue else pick()
-            variant = apply(changes)
-            if variant is not None and variant not in seen:
-                seen.add(variant)
-                jobs.append((changes, variant))
-        idle = 0 if jobs else idle + 1
-        scores = pool.map(score, [v for _, v in jobs])
-        best = sorted(best + [(s, c) for s, (c, _) in zip(scores, jobs)], key=lambda b: (b[0], len(b[1])))[:20]
-print(f'{len(seen)} variants')
-for s, changes in best[:5]:
-    print(f'{s:4} instr')
-    for old, new, *k in changes:
-        print(f'       {old!r}{f" #{k[0]}" if k else ""}\n    -> {new!r}')
+def main():
+    global best
+    print(f'{score(body, check=True)} instr unchanged', flush=True)  # stops here with the compiler's message if the file itself fails
+    queue, seen, idle = [[]] + [[c] for c in single], set(), 0
+    # Processes, not threads: disassembling and comparing is Python code, which threads run one at a time.
+    workers = min(os.cpu_count() or 1, 61)  # 61: Windows' limit for a process pool
+    with concurrent.futures.ProcessPoolExecutor(workers) as pool:
+        while len(seen) < limit and idle < 200 and not (best and best[0][0] == 0):
+            jobs = []
+            for _ in range(min(workers * 8, limit)):
+                changes = queue.pop(0) if queue else pick()
+                variant = apply(changes)
+                if variant is not None and variant not in seen:
+                    seen.add(variant)
+                    jobs.append((changes, variant))
+            idle = 0 if jobs else idle + 1
+            scores = pool.map(score, [v for _, v in jobs])
+            best = sorted(best + [(s, c) for s, (c, _) in zip(scores, jobs)], key=lambda b: (b[0], len(b[1])))[:20]
+    print(f'{len(seen)} variants')
+    for s, changes in best[:5]:
+        print(f'{s:4} instr')
+        for old, new, *k in changes:
+            print(f'       {old!r}{f" #{k[0]}" if k else ""}\n    -> {new!r}')
+
+
+best, rng = [], random.Random(1)
+if __name__ == '__main__':  # the worker processes import this file too
+    main()

@@ -3,43 +3,12 @@
 
 #include <math.h>
 #include "database.h"
+#include "car_parts.h"
 
 #define ENGINE_MEMORY_POOL 13
-#define NUMBER_OF_TORQUE_VALUES 18
-
-typedef struct DATABASE_ENGINE_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	char location_type;
-	struct DATABASE_ENGINE_STRUCT *inherit_engine;
-	float fuel_cutoff;
-	float engine_braking;
-	float torque_modifier;
-	float roughness;
-	float peak_power_rpm;
-	float max_rpm;
-	float capacity;
-	float tickover_rpm;
-	float torque_array[NUMBER_OF_TORQUE_VALUES];
-	float max_turbo_pressure;
-	float flywheel_mass;
-	float flywheel_radius;
-	float accelerator_speed;
-	char number_of_turbos;
-	char number_of_cylinders;
-	int aspiration_type;
-	float max_airflow;
-	float turbo_mass;
-	float one_over_turbo_mass;
-	float max_fuelflow;
-	float max_delta_fuelflow;
-} DATABASE_ENGINE_STRUCT;
-
-typedef DATABASE_ENGINE_STRUCT DATABASE_ENGINE;
 
 void destroy_engine_database_element(void *engine_data_ptr);
 void copy_engine_data(DATABASE_ENGINE *current_engine, DATABASE_ENGINE *inherit_engine);
-DATABASE_ENGINE *get_database_engine_data(char *name);
 
 char *aspiration_type_names[] =
 {
