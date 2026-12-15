@@ -2347,7 +2347,7 @@ address,size,name,status,score
 0x0047b550,1790,notify_joystick_event,matching,100.00
 0x0047bc50,11,disable_events,matching,100.00
 0x0047bc60,6,func_47bc60,matching,100.00
-0x0047bc70,606,load_controller_database,nonmatching,82.81
+0x0047bc70,606,load_controller_database,matching,100.00
 0x0047bed0,5,unload_controller_database,matching,100.00
 0x0047bee0,85,clear_controller_controls,matching,100.00
 0x0047bf40,533,set_controller_action_event,matching,100.00

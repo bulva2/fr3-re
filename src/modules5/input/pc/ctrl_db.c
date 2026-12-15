@@ -25,22 +25,20 @@ void destroy_controller_actions(CONTROLLER *controller);
 // FUNCTION: 0x47bc70
 void load_controller_database(const char *filename)
 {
-	char line[LINE_LENGTH];
+	int line_number = 0;
 	char tag[LINE_LENGTH];
+	char line[LINE_LENGTH];
+	int in_controller = 0;
 	int data0;
+	FILE *fp;
 	int data1;
 	int data2;
 	int data3;
 	int data4;
 	int data5;
 	int data6;
-	int data7;
 	CONTROLLER *controller;
-	CONTROLLER_ACTION *action;
-	int line_number = 0;
-	int in_controller = 0;
-	FILE *fp;
-	char *end;
+	int data7;
 
 	controller_database_pool = create_memory_pool("Controller Database");
 	fp = safe_fopen(filename, "r");
@@ -52,6 +50,9 @@ void load_controller_database(const char *filename)
 	}
 	while (safe_fgets(line, LINE_LENGTH, fp))
 	{
+		CONTROLLER_ACTION *action;
+		char *end;
+
 		line_number++;
 		end = strrchr(line, '\n');
 		if (end)
@@ -81,8 +82,8 @@ void load_controller_database(const char *filename)
 		safe_strcpy(tag, LINE_LENGTH, "END");
 		if (strncmp(line, tag, strlen(tag)) == 0)
 		{
-			controller = 0;
 			in_controller = 0;
+			controller = 0;
 			continue;
 		}
 		if (line[0] != '\t')

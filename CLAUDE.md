@@ -385,5 +385,9 @@ Worked:
 - Ternary temps in the wrong slots: make the outer ternary an `if`/`else` into a `result` declared first (joystick.c).
 - A parameter clamped at entry and used after a call: a new local (`int length = MIN(size, N);`), not an assignment to it.
 
+- **Only stack slots wrong and random declaration orders fail:** hill-climb order and scope together (swap/move one
+  declaration, keep ties). Scoping two pointers to the loop took load_controller_database from 12 bytes to 2; swapping two
+  constant stores did the rest.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
