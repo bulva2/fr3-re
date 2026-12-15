@@ -265,3 +265,13 @@ form two rotated runs (first-written last in each) split by `add eax, 4`: the or
 Our split doesn't follow the statement count (82 statements: still 38; 62: no split, `add` first). Suspects: cg
 `INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
 real-colour group (7,900 variants), loop counter types.
+
+## ar_txt.c (src/modules5/ui/ui_obj/area/ar_txt.c): 55/58
+
+- `set_area_ui_object_text` (0x484040): right length; ours keeps `area->text` in EBX where the original reloads it into EAX,
+  and the NULL-text path lacks the original's redundant `je` over its `jne`. Tried: five shapes of the reallocation (nested if,
+  `||`, goto, free-and-clear, if/else-if), early return vs `else`, a `size` local (closest), int/unsigned/size_t length.
+- `set_area_ui_object_add_text` (0x484170): the text parameter is kept in EDI in the original, on the stack in ours.
+- `get_area_ui_object_highlighted_font_colour` (0x484790): EAX/ECX swapped in the differences and `t` one slot off, although
+  the plain font colour getter, written the same way, matches. Tried: all declaration orders, three spellings of the `t`
+  assignment, all orders of the four differences.
