@@ -179,7 +179,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 168 | `478040-4784ca` | 8 | 8 | \modules5\input\pc\keyboard.c | modules5/input/pc/keyboard.c |
 | 169 | `4784d0-479b47` | 24 |  | \modules5\input\pc\joystick.c |  |
 | 170 | `479b50-47a232` | 12 | 12 | \modules5\input\pc\control.c | modules5/input/pc/control.c |
-| 171 | `47a240-47bc66` | 19 |  | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c |  |
+| 171 | `47a240-47bc66` | 19 | 18 | \modules5\input\pc\mouse.c + \modules5\input\pc\event.c | modules5/input/pc/event.c, modules5/input/pc/mouse.c |
 | 172 | `47bc70-47c5f4` | 12 | 11 | \modules5\input\pc\ctrl_db.c | modules5/input/pc/ctrl_db.c |
 | 173 | `47c600-47c856` | 9 | 9 | ? | unnamed/obj173.c |
 | 174 | `47c860-47c993` | 1 | 1 | ? | unnamed/obj174.c |

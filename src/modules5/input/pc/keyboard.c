@@ -17,7 +17,6 @@ extern int data_582ab0;
 extern HWND get_input_window(void);
 extern void reset_input_system_idle_time(void);
 extern char *get_dx_error_name(long code);
-extern void func_47ab70(int player, EVENT_TYPE event_type, int key, int modifiers, int down);
 
 void keyboard_activate_callback(int active);
 
@@ -133,12 +132,12 @@ void func_478230(void)
 			if (keyboard_state[key])
 			{
 				for (player = 0; player < data_582ab0; player++)
-					func_47ab70(player, EVENT_TYPE_PRESSED, key, modifiers, 1);
+					notify_keyboard_event(player, EVENT_TYPE_PRESSED, key, modifiers, 1);
 			}
 			else
 			{
 				for (player = 0; player < data_582ab0; player++)
-					func_47ab70(player, EVENT_TYPE_RELEASED, key, modifiers, 0);
+					notify_keyboard_event(player, EVENT_TYPE_RELEASED, key, modifiers, 0);
 			}
 		}
 		else
@@ -146,13 +145,13 @@ void func_478230(void)
 			for (player = 0; player < data_582ab0; player++)
 			{
 				if (keyboard_state[key] && previous_keyboard_state[key])
-					func_47ab70(player, EVENT_TYPE_DOWN, key, modifiers, 1);
+					notify_keyboard_event(player, EVENT_TYPE_DOWN, key, modifiers, 1);
 				if (!keyboard_state[key] && !previous_keyboard_state[key])
-					func_47ab70(player, EVENT_TYPE_UP, key, modifiers, 0);
+					notify_keyboard_event(player, EVENT_TYPE_UP, key, modifiers, 0);
 			}
 		}
 		for (player = 0; player < data_582ab0; player++)
-			func_47ab70(player, EVENT_TYPE_ALWAYS, key, modifiers, keyboard_state[key] != 0);
+			notify_keyboard_event(player, EVENT_TYPE_ALWAYS, key, modifiers, keyboard_state[key] != 0);
 	}
 	memcpy(previous_keyboard_state, keyboard_state, sizeof(previous_keyboard_state));
 }

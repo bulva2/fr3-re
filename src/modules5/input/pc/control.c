@@ -5,21 +5,10 @@
 #include <debug.h>
 #include <control.h>
 
-#define NUM_KEY_SLOTS 256
-#define NUM_JOYSTICK_SLOTS 150
-#define NUM_MOUSE_SLOTS 16
-
-/* The joystick control whose slot also depends on the key (button number). */
-#define JOYSTICK_BUTTONS 9
-
 MEMORY_POOL control_object_pool = NO_MEMORY_POOL;
 CONTROL_OBJECT *last_control_object = 0;
 int control_objects_initialised = 0;
 int control_objects_changed = 0;
-
-CONTROL_OBJECT *mouse_control_objects[NUM_MOUSE_SLOTS];
-CONTROL_OBJECT *key_control_objects[MAX_INPUT_PLAYERS][NUM_KEY_SLOTS];
-CONTROL_OBJECT *joystick_control_objects[MAX_INPUT_PLAYERS][NUM_JOYSTICK_SLOTS];
 
 void destroy_control_object(CONTROL_OBJECT *control);
 void clear_control_events(CONTROL_OBJECT *control);
@@ -60,7 +49,7 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 		case CONTROL_TYPE_KEYBOARD:
 			modifiers = (key >> KEY_CODE_BITS) << KEY_CODE_BITS;
 			key ^= modifiers;
-			control = key_control_objects[player][key];
+			control = keys_control_object[player][key];
 			while (control)
 			{
 				if (control->key_modifiers == modifiers)
@@ -68,7 +57,7 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 					if (control->next)
 						control->next->prev = control->prev;
 					else
-						key_control_objects[player][key] = control->prev;
+						keys_control_object[player][key] = control->prev;
 					if (control->prev)
 						control->prev->next = control->next;
 					safe_free(control_object_pool, control);
@@ -76,7 +65,7 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 				}
 				control = control->prev;
 			}
-			control = key_control_objects[player][key];
+			control = keys_control_object[player][key];
 			if (control)
 			{
 				control->next = safe_malloc_aligned_memory(control_object_pool, sizeof(CONTROL_OBJECT), 0);
@@ -93,18 +82,18 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 				control->prev = 0;
 			}
 			control->key_modifiers = modifiers;
-			key_control_objects[player][key] = control;
+			keys_control_object[player][key] = control;
 			return control;
 		case CONTROL_TYPE_MOUSE:
-			if (mouse_control_objects[index])
-				destroy_control_object(mouse_control_objects[index]);
-			mouse_control_objects[index] = add_control_object(&new_control);
-			return mouse_control_objects[index];
+			if (mouse_control_object[index])
+				destroy_control_object(mouse_control_object[index]);
+			mouse_control_object[index] = add_control_object(&new_control);
+			return mouse_control_object[index];
 		case CONTROL_TYPE_JOYSTICK:
 			if (index == JOYSTICK_BUTTONS)
-				control = joystick_control_objects[player][index + key];
+				control = joystick_control_object[player][index + key];
 			else
-				control = joystick_control_objects[player][index];
+				control = joystick_control_object[player][index];
 			if (control)
 			{
 				new_control.next = control->next;
@@ -115,9 +104,9 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 			{
 				control = add_control_object(&new_control);
 				if (index == JOYSTICK_BUTTONS)
-					joystick_control_objects[player][index + key] = control;
+					joystick_control_object[player][index + key] = control;
 				else
-					joystick_control_objects[player][index] = control;
+					joystick_control_object[player][index] = control;
 			}
 			return control;
 	}
@@ -135,7 +124,7 @@ CONTROL_OBJECT *get_control_object(CONTROL_TYPE control_type, int index, int key
 		case CONTROL_TYPE_KEYBOARD:
 			modifiers = (key >> KEY_CODE_BITS) << KEY_CODE_BITS;
 			key ^= modifiers;
-			control = key_control_objects[player][key];
+			control = keys_control_object[player][key];
 			while (control)
 			{
 				if (modifiers == control->key_modifiers)
@@ -144,9 +133,9 @@ CONTROL_OBJECT *get_control_object(CONTROL_TYPE control_type, int index, int key
 			}
 			return control;
 		case CONTROL_TYPE_MOUSE:
-			return mouse_control_objects[index];
+			return mouse_control_object[index];
 		case CONTROL_TYPE_JOYSTICK:
-			return joystick_control_objects[player][index + key];
+			return joystick_control_object[player][index + key];
 	}
 	return 0;
 }
@@ -174,14 +163,14 @@ void clear_input_events(void)
 	destroy_all_control_objects();
 	for (player = 0; player < MAX_INPUT_PLAYERS; player++)
 	{
-		memset(key_control_objects[player], 0, sizeof(key_control_objects[player]));
-		memset(joystick_control_objects[player], 0, sizeof(joystick_control_objects[player]));
+		memset(keys_control_object[player], 0, sizeof(keys_control_object[player]));
+		memset(joystick_control_object[player], 0, sizeof(joystick_control_object[player]));
 	}
-	memset(mouse_control_objects, 0, sizeof(mouse_control_objects));
+	memset(mouse_control_object, 0, sizeof(mouse_control_object));
 }
 
 // FUNCTION: 0x479f70
-void set_control_event(CONTROL_OBJECT *control, EVENT_TYPE event_type, void (*function)(), int custom_data)
+void set_control_event(CONTROL_OBJECT *control, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function, int custom_data)
 {
 	CONTROL_EVENTS *events;
 

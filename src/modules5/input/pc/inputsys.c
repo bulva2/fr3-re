@@ -14,11 +14,9 @@ extern float frame_time;
 extern HRESULT (__stdcall *DirectInput8Create_function)(HANDLE instance, DWORD version, const void *iid, void **object, void *outer);
 extern const char data_597024[];
 
-extern void func_47a970(void);
 extern void func_478040(void);
 extern void func_47a240(void);
 extern void func_4784d0(void);
-extern void func_47bc60(int x);
 extern void func_47a4e0(void);
 extern void func_478230(void);
 extern void func_478840(void);

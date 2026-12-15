@@ -269,3 +269,9 @@ only that expression unsigned arithmetic (casts on `i` itself are folded).
 Only stack slots differ (12 bytes); the instructions are the same. Original: fp -18, in_controller -1c, data7 -20,
 data6 -24, line_number -28, data5 -2c, controller -30, data4 -34. Ruled out: 150 random declaration orders, and the two
 counters set before or after create_memory_pool. Not tried: block-scoped locals.
+
+## notify_mouse_event (0x47b030, src/modules5/input/pc/event.c)
+
+4 bytes: the EVENT_TYPE_UP loop keeps &current_event in EDX and the 0 it compares with in EBX; ours swaps them (the other
+four loops match). Looks like a global register tie. Ruled out: every order of the assignments in each block, case orders,
+loop and condition spellings, scopes of x/y/width/height, the function's opening tests.

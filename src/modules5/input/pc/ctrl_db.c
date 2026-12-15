@@ -145,7 +145,7 @@ void clear_controller_controls(GUID *guid)
 }
 
 // FUNCTION: 0x47bf40
-int set_controller_action_event(GUID *guid, const char *name, void (*function)(), EVENT_TYPE event_type, int player)
+int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTION function, EVENT_TYPE event_type, int player)
 {
 	CONTROLLER *controller = controller_database;
 

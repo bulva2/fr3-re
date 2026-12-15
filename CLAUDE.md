@@ -369,5 +369,14 @@ Worked:
   tested before a loop and reread inside it was first copied to a local. Swapping two local declarations swaps EAX/EDX.
 - `CLAMP` is `x < 0 ? 0 : x > max ? max : x` (obj174.c); with a nested `MIN(x, max)` the branches come out the other way round.
 
+- **A case whose out-of-line blocks all sit after the last case was written last** (event.c's EVENT_TYPE_ALWAYS, although its
+  in-line part comes first). Moving it took notify_mouse_event from 631 to 37 differing bytes.
+- **A masked field tested twice** (`(x >> 9) << 9 == m || x & 0x1000`) that reuses the masked value is a named local; the
+  inline expression moved every register of notify_keyboard_event (779 -> 6).
+- Blocks of struct assignments: the source uses one order for all copies, the compiler's output differs per copy. Once one
+  block's order is found, apply it everywhere (event.c: player, type, input_data, key, control_type, index).
+- `if (!p) { if (!q) return; e = 0; } else e = p->e;` puts the `p->e` load out of line; `if (p) ... else if (q) ... else return;`
+  doesn't.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -3,6 +3,12 @@
 #define CONTROL_H
 
 #define MAX_INPUT_PLAYERS 4
+#define NUM_KEY_SLOTS 256
+#define NUM_JOYSTICK_SLOTS 150
+#define NUM_MOUSE_SLOTS 16
+
+/* The joystick control whose slot also depends on the key (button number). */
+#define JOYSTICK_BUTTONS 9
 
 typedef enum
 {
@@ -26,11 +32,36 @@ typedef enum
 #define KEY_ALT 0x200
 #define KEY_CONTROL 0x400
 #define KEY_SHIFT 0x800
+#define KEY_ANY_MODIFIERS 0x1000
+
+/* The index of a mouse control. */
+typedef enum
+{
+	MOUSE_LEFT_BUTTON,
+	MOUSE_RIGHT_BUTTON,
+	MOUSE_X_AXIS,
+	MOUSE_Y_AXIS,
+	MOUSE_WHEEL
+} MOUSE_CONTROL;
+
+/* What an event function is told (FR2's EVENT plus control_type and key). */
+typedef struct
+{
+	int player_index;
+	EVENT_TYPE event_type;
+	CONTROL_TYPE control_type;
+	int control_item_index;
+	int key;
+	float input_data;
+	int custom_data;
+} EVENT;
+
+typedef void (*INPUT_EVENT_FUNCTION)(EVENT *event);
 
 /* The event functions set on a control by one event stack entry. */
 typedef struct CONTROL_EVENTS_STRUCT
 {
-	void (*function[NUM_EVENT_TYPES])();
+	INPUT_EVENT_FUNCTION function[NUM_EVENT_TYPES];
 	int custom_data[NUM_EVENT_TYPES];
 	struct CONTROL_EVENTS_STRUCT *next;
 	struct CONTROL_EVENTS_STRUCT *prev;
@@ -52,9 +83,23 @@ typedef struct CONTROL_OBJECT_STRUCT
 	struct CONTROL_OBJECT_STRUCT *prev;
 } CONTROL_OBJECT;
 
+/* event.c */
+extern CONTROL_OBJECT *mouse_control_object[NUM_MOUSE_SLOTS];
+extern CONTROL_OBJECT *keys_control_object[MAX_INPUT_PLAYERS][NUM_KEY_SLOTS];
+extern CONTROL_OBJECT *joystick_control_object[MAX_INPUT_PLAYERS][NUM_JOYSTICK_SLOTS];
+
+extern void func_47a970(void);
+extern void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modifiers, int down);
+extern void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type);
+extern void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float value);
+extern void func_47bc60(int enabled);
+
+/* control.c */
+extern int control_objects_changed;
+
 extern CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_type, int index, int key,
 	int player);
-extern void set_control_event(CONTROL_OBJECT *control, EVENT_TYPE event_type, void (*function)(), int custom_data);
+extern void set_control_event(CONTROL_OBJECT *control, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function, int custom_data);
 extern void clear_input_events(void);
 extern void func_479b50(void);
 extern void func_47a230(void);
