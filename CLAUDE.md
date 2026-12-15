@@ -468,5 +468,30 @@ Worked:
 - **Count FR2's locals before searching spellings.** area.c's bounded t values used a register too many until FR2's third
   local (`start_time`) was added; its declaration order (which differs per twin function) then fixed the slots.
 
+- **Batch scores were wrong next to a big `switch` until Dec 16 2026**: `match.compile_variants` counted the next function's
+  jump table as code, so every variant but the last in a file got hundreds of false differences. Anything searchsrc.py gave up on
+  before that, in a file with a jump table, is worth one more run.
+- **A value read from a file or an argument list goes through a local** (`value = va_arg(*args, int); fn[obj->type](obj, value);`):
+  nested in the call, Watcom loads the table index before the read. This alone took set_ui_object_attributes (8,649 bytes) to
+  "only stack slots differ", and most of uiscript.c.
+- **Registers depend on the number of locals, not on their declaration order; slots on the order.** In a huge function one local
+  more or less (ANIMATION_TYPE's `value`) moved registers in cases far away (89 -> 27 instructions). Change the count first.
+- **Unused slots count locals**: a float that only goes through the FPU still has its 4 bytes, so gaps in the original's frame say
+  how many such locals there are.
+- Initial zeros in a second register (`xor edx,edx` for one store, `xor ebx,ebx` for three): the `x.type = 0; x.file = open();`
+  pair is written before the other zeros.
+- A value loaded into EDX before a call that is for the *next* call means the callee keeps EDX: `#pragma aux f parm [];` (stack
+  parameters, callee pops; fpu.h's `float_to_int`), not `__stdcall`. A parameter too many in a guessed prototype shows the same way
+  (func_423410: one parameter, not two).
+- `if (p->x) { if (p->x) memset(...); }`: a doubled NULL test (`je` over `jne`) is in the source.
+- A sum or product used several times: write it out each time; `x = y + x` loads y first; `x = a + f()` and `f() + a` differ.
+- Equal `case` bodies written twice and merged cases differ in registers (uibutton.c). Full jump tables with three labels on the
+  default: `case UNKNOWN: case INVALID: default:`.
+- One variable reused for a second value (basic.c's `prev`) and block-scoped locals per branch (screen.c) each fixed slots.
+- `head = screen; screen->next = 0; screen->prev = 0;` with the global stored first keeps immediate zeros.
+- FR2's ELF keeps enums as strings: `strings Versions/fr2-special/iso/SLUS_207.88 | grep "NAME:T"`.
+- Objects 240-244 are ui_draw's uibutton, uiarea, uiclip, uifont, uigraph; 176 is three files (uiscript, uigfx, ui_attrs). New
+  externs in ui_object.h go below the function tables, at the type they belong to.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

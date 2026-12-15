@@ -268,3 +268,13 @@ form two rotated runs (first-written last in each) split by `add eax, 4`: the or
 Our split doesn't follow the statement count (82 statements: still 38; 62: no split, `add` first). Suspects: cg
 `INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
 real-colour group (7,900 variants), loop counter types.
+
+## read_ui_designer_script_file (0x47db00, src/modules5/ui/ui_sys/uiscript.c): registers
+
+27 of about 750 instructions, registers and stack slots only; the frame size is right. Left: OPEN/CLOSE_BRACKET's index (original
+`xor ebx; lea edi,[eax-1]`), the byte registers of COLOUR_END, CREATE_TEXTURE_GRAPHIC's `tag` (EAX, ours ECX), TEXT (text_enum in
+EDI and text_array_size spilled, ours the other way round) and INHERIT's error (filename in EDX, ours EBX). Known: registers follow
+the number of locals, not their declaration order (12,000 orders and scopes: same registers); the five y floats must be locals (gaps
+in the original's frame) and OFFSET_TIME/TIME_LENGTH have none. An `index` local in CLOSE_BRACKET gives its shape but breaks the
+others. Ruled out: 60 spellings of TEXT, FR2's `eof` flag as while/do-while/break (the `goto end` gives the original's loop exit),
+int/char/struct colour locals. No variant ever had TEXT or INHERIT right.

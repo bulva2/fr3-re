@@ -852,6 +852,7 @@ extern void initialise_graphic_ui_object_functions(int type);
 extern void copy_graphic_ui_object(UI_OBJECT *obj, GRAPHIC_UI_OBJECT *new_graphic, UI_OBJECT *source, GRAPHIC_UI_OBJECT *graphic);
 
 /* ui_obj/screen */
+extern char *ui_object_type_strings[];
 extern int ui_object_counter;
 extern UI_OBJECT *current_screen;
 extern void push_ui_screen(UI_OBJECT *this_screen);

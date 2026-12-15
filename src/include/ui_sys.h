@@ -23,23 +23,31 @@ extern void set_ui_system_texture_graphic_array(void **texture_graphic_array, wc
 extern void **get_ui_system_texture_graphic_array(void);
 extern int get_ui_system_texture_graphic_array_size(void);
 extern UI_OBJECT *get_ui_object(UI_OBJECT *obj, wchar_t *id);
+extern UI_OBJECT *copy_ui_object(UI_OBJECT *source);
 extern UI_OBJECT *get_free_ui_object(void);
 extern void set_free_ui_object(UI_OBJECT *obj);
 extern void *get_texture_graphic_from_enum(UI_OBJECT *obj);
 
 /* ui_sys/uiscript.c */
 extern char *ui_file_tag_strings[];
+extern void read_common_ui_script_file(void);
+extern UI_OBJECT *get_common_ui_object(void);
 extern UI_OBJECT *read_ui_script_file(char *filename);
 
 /* ui_sys/uigfx.c */
 extern void initialise_ui_graphics(void);
 extern void deinitialise_ui_graphics(void);
+extern void *create_ui_texture_graphic_collection(char *filename, int load_type, int usage_flags);
+extern void *create_ui_texture_graphic(char *filename, int load_type, int usage_flags);
+extern int get_texture_graphic_enum_from_filename(char *filename);
+extern void *get_texture_graphic_from_filename(char *filename);
 
 /* ui_sys/ui_funcs/ui_funcs.c */
 extern void initialise_ui_global_functions(void);
 
 /* ui_sys/ui_attrs */
 extern void set_ui_object_attributes(UI_OBJECT *obj, void *pargs);
+extern void set_object_attributes(UI_OBJECT *obj, ...);
 
 /* ui_paint.c */
 extern void set_ui_repaint_area(int x_min, int y_min, int x_max, int y_max);
@@ -66,6 +74,10 @@ extern void func_425770(float x1, float y1, float x2, float y2);
 extern void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
 extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_420bc0(void (*callback)(void *texture_graphic));
+extern void func_423410(void *graphic);
+extern void *func_4238c0(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
+extern void func_423b90(void *collection);
+extern void *func_423c40(MEMORY_POOL pool, void *collection, char *name);
 extern int func_4235d0(void *graphic);
 extern void func_423470(void *graphic, int *width, int *height);
 

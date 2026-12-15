@@ -270,6 +270,15 @@ def compile_variants(src, text, addr, functions):
         for n in numbered:
             start = publics[f'{name}_{n}_'][1]
             end = next((o for o in starts if o > start), len(code))
+            # The next function's jump table sits between the two, with up to 15 bytes of filler after it: a run of relocated
+            # dwords (one alone is a `jmp`). Counting it as code drowned the score of everything but the last variant.
+            for table in range(end, end - 16, -1):
+                first = table
+                while first - 4 > start and all(first - k in fix for k in (1, 2, 3, 4)):
+                    first -= 4
+                if table - first > 4:
+                    end = first
+                    break
             out[n] = code[start:end], frozenset(o - start for o in fix if start <= o < end)
         break
     return out
@@ -425,7 +434,8 @@ def main():
     by_addr = {int(r['address'], 16): r for r in rows}
     verbose = '-v' in sys.argv
     args = [a for a in sys.argv[1:] if a != '-v']
-    all_files = sorted((ROOT / 'src').rglob('*.c'))
+    # `_tmp*`: scratch folders of a search that is running
+    all_files = sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp'))
     files = [pathlib.Path(a).resolve() for a in args] or all_files
 
     syms = Symbols()
