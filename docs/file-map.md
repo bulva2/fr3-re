@@ -88,7 +88,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
 | 78 | `4298e0-42aaf2` | 19 |  | ? |  |
 | 79 | `42ab00-42ac47` | 7 |  | ? |  |
-| 80 | `42ac50-42ac86` | 3 | 3 | ? | unnamed/obj080.c |
+| 80 | `42ac50-42ac86` | 3 | 3 | ? | modules5/maths/random.c |
 | 81 | `42ac90-42aefa` | 7 |  | ? |  |
 | 82 | `42af00-42b3c2` | 8 |  | ? |  |
 | 83 | `42b3d0-42b513` | 1 |  | ? |  |
@@ -163,17 +163,17 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 152 | `46efb0-46f952` | 16 |  | ? |  |
 | 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
 | 154 | `4717e0-471f19` | 5 |  | ? |  |
-| 155 | `471f20-472174` | 9 |  | ? |  |
-| 156 | `472190-4726c4` | 30 |  | ? |  |
-| 157 | `4726d0-474421` | 48 |  | \modules5\sound\pc\soundsys.c |  |
-| 158 | `474430-474aff` | 18 |  | ? |  |
-| 159 | `474b00-474c22` | 3 |  | ? |  |
-| 160 | `474c30-47536f` | 5 |  | ? |  |
-| 161 | `475370-47561e` | 6 |  | ? |  |
-| 162 | `475620-475a17` | 15 |  | \modules5\sound\pc\mus.c |  |
-| 163 | `475a20-475e86` | 16 |  | \modules5\sound\pc\speech.c |  |
-| 164 | `475e90-476cf1` | 20 |  | \modules5\sound\pc\a_stream.c |  |
-| 165 | `476d00-4778d3` | 29 |  | ? |  |
+| 155 | `471f20-472174` | 9 | 9 | ? | unnamed/playlist.c |
+| 156 | `472190-4726c4` | 30 | 30 | ? | modules5/sound/soundtag.c, unnamed/soundgrp.c |
+| 157 | `4726d0-474421` | 48 | 47 | \modules5\sound\pc\soundsys.c | modules5/sound/pc/soundsys.c |
+| 158 | `474430-474aff` | 18 | 18 | ? | unnamed/sndbank.c |
+| 159 | `474b00-474c22` | 3 | 3 | ? | unnamed/wavefile.c |
+| 160 | `474c30-47536f` | 5 | 5 | ? | modules5/sound/pc/seffects.c |
+| 161 | `475370-47561e` | 6 | 6 | ? | modules5/sound/pc/snd_conf.c |
+| 162 | `475620-475a17` | 15 | 15 | \modules5\sound\pc\mus.c | modules5/sound/pc/mus.c |
+| 163 | `475a20-475e86` | 16 | 16 | \modules5\sound\pc\speech.c | modules5/sound/pc/speech.c |
+| 164 | `475e90-476cf1` | 20 | 20 | \modules5\sound\pc\a_stream.c | modules5/sound/pc/a_stream.c |
+| 165 | `476d00-4778d3` | 29 | 29 | ? | modules5/sound/pc/wma.c |
 | 166 | `4778e0-477e0c` | 12 | 12 | \modules5\input\ev_stack.c | modules5/input/ev_stack.c |
 | 167 | `477e10-478036` | 9 | 9 | \modules5\input\pc\inputsys.c | modules5/input/pc/inputsys.c |
 | 168 | `478040-4784ca` | 8 | 8 | \modules5\input\pc\keyboard.c | modules5/input/pc/keyboard.c |

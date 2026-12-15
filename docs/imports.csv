@@ -69,8 +69,8 @@ address,dll,name
 0x005414f2,KERNEL32.dll,CreateEventA
 0x005414f8,USER32.dll,SendDlgItemMessageA
 0x005414fe,USER32.dll,DialogBoxParamA
-0x00541504,DSOUND.dll,#11
-0x0054150a,DSOUND.dll,#2
+0x00541504,DSOUND.dll,DirectSoundCreate8
+0x0054150a,DSOUND.dll,DirectSoundEnumerateA
 0x00541510,WS2_32.dll,send
 0x00541516,WS2_32.dll,sendto
 0x0054151c,WS2_32.dll,recv

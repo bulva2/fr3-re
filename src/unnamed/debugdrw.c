@@ -3,14 +3,7 @@
 
 #include <safemem.h>
 #include <frametime.h>
-
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-	float w;
-} VECTOR;
+#include <vector.h>
 
 typedef struct
 {
@@ -59,7 +52,6 @@ typedef struct
 } OBJECT_3D_INSTANCE;
 
 extern void func_42b560(VECTOR *result, VECTOR *v);
-extern float func_42b750(VECTOR *v);
 extern void func_42c9e0(float orientation[3][4], VECTOR *direction, float roll);
 extern int func_43d500(int object, char *name);
 extern OBJECT_3D_INSTANCE *func_43f430(int object);
@@ -149,7 +141,7 @@ void add_debug_object(int object, char *name, VECTOR *position, VECTOR *directio
 {
 	DEBUG_OBJECT *debug_object;
 
-	if (func_42b750(direction) == 0.0f)
+	if (vector_xyz_sqr_magnitude(direction) == 0.0f)
 		return;
 	debug_object = safe_malloc_aligned_memory(debug_drawing_memory_pool, sizeof(DEBUG_OBJECT), 0);
 	debug_object->object = func_43d500(object, name);

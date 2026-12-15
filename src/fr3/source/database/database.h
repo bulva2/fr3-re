@@ -19,7 +19,7 @@ extern char *game_type_names[];
 extern char *speech_sample_names[];
 extern wchar_t *text_enum_names[];
 
-extern wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string);
+#include <wstring.h>
 
 /* lookups in db_track.c and db_car.c */
 extern struct DATABASE_TRACK_STRUCT *get_database_track_data(char *name);

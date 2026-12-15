@@ -14,6 +14,8 @@ relocations place it; a difference there is reported per file.
 Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
 Usage: python tools/match.py [src/file.c ...] [-v]"""
 import collections, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jobs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
@@ -176,7 +178,7 @@ def compile_c(src, home=None):
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
         r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *([f'-i={home}'] if home else []), *flags_for(src),
-                            f'-fo={obj}', str(src)],
+                            '-e=1000', f'-fo={obj}', str(src)],  # -e: don't stop at 20 errors (compile_variants)
                            env=ENV, capture_output=True, text=True, cwd=src.parent)
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')
@@ -190,8 +192,19 @@ WORKERS = os.cpu_count() or 1
 
 def parallel(f, items):
     """[f(x) for x in items] on all cores, in order. An exception, SystemExit too, is raised here like in a plain loop."""
+    items = list(items)
+    jobs.start(len(items))
+
+    def run(x):
+        try:
+            return f(x)
+        finally:
+            jobs.step()
+
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-        return list(pool.map(f, items))
+        results = list(pool.map(run, items))
+    jobs.finish()
+    return results
 
 
 _folders = itertools.count()
@@ -213,6 +226,53 @@ def compile_text(src, text):
         return None
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+BODY = re.compile(r'^\{\n.*?^\}\n', re.M | re.S)
+
+
+def split_function(text, addr):
+    """text as (before, function, after), where the functions before and after have lost their bodies."""
+    parts = re.split(r'(?=^// FUNCTION: )', text, flags=re.M)
+    at = next(n for n, part in enumerate(parts) if part.startswith(f'// FUNCTION: 0x{addr:x}\n'))
+    prototypes = lambda some: ''.join(BODY.sub(lambda m: ';\n', part, count=1) for part in some)
+    return parts[0] + prototypes(parts[1:at]), parts[at], prototypes(parts[at + 1:])
+
+
+def compile_variants(src, text, addr, functions):
+    """Compile many spellings of the function at addr (a list of the text between its marker and the next one). They go
+    into one file, each under its own name, so the compiler starts once for all of them: 100 in a file is some 50 times
+    faster than a file each. Returns [(code, relocated offsets in it), or None where it doesn't compile]."""
+    before, old, after = split_function(text, addr)
+    name = MARK.search(old).group(2)
+    numbered = {}
+    for n, function in enumerate(functions):
+        if function.count('{') != function.count('}'):
+            continue  # would take the next ones with it
+        # Errors name the variant: its number is the file name in every #line. __FILE__ is relocated, so that's harmless.
+        function = re.sub(r'(?m)^(#line \d+) ".*"', rf'\1 "v{n}"', re.sub(rf'\b{name}\b', f'{name}_{n}', function))
+        numbered[n] = f'#line 1 "v{n}"\n{function}\n'
+    out = [None] * len(functions)
+    while numbered:
+        obj = compile_text(src, before + ''.join(numbered.values()) + '#line 1 "rest"\n' + after)
+        if obj is None:
+            bad = {int(n) for n in re.findall(r'(?m)^v(\d+)\(\d+\): Error', compile_text.error)}
+            if not bad and len(functions) > 1:  # one variant's error showed up in what follows it: find it
+                half = len(functions) // 2
+                return [x for some in (functions[:half], functions[half:]) for x in compile_variants(src, text, addr, some)]
+            if not bad:
+                break
+            numbered = {n: function for n, function in numbered.items() if n not in bad}
+            continue
+        code, relocs, publics = parse_obj(obj)
+        fix = {o + k for o, n, *_ in relocs for k in range(n)}
+        starts = sorted(o for s, o in publics.values() if s == '_TEXT') + [len(code)]
+        for n in numbered:
+            start = publics[f'{name}_{n}_'][1]
+            end = next((o for o in starts if o > start), len(code))
+            out[n] = code[start:end], frozenset(o - start for o in fix if start <= o < end)
+        break
+    return out
 
 
 class Symbols:

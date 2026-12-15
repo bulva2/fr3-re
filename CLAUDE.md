@@ -19,6 +19,10 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`.
 - Tools that compile more than once go through `match.parallel` (threads, all cores) and `match.compile_text` (a source
   variant in its own scratch folder, safe to run side by side); Python-heavy loops use a process pool (searchsrc.py).
+- **Use `tools/searchsrc.py` for anything over a few variants**: it puts many spellings of the function into one file
+  (`match.compile_variants`), about 1000 variants a second against 50 one by one. Besides `toggles` its Python file can set
+  `variants = {label: text}` (generate them with itertools from `OLD`).
+- `pythonw tools/monitor.py` is a window with a progress bar for every running tool (they report through `tools/jobs.py`).
 - Commit with the attribution line from the session instructions. The pre-commit hook redraws the progress card.
 
 ## FR2 debug symbols (names and types)
@@ -448,6 +452,15 @@ Worked:
 - **BSS order proves names.** Define a table in the file that owns it (not `extern`): if the original names are right, the
   hash order puts every one on its address (ui_notif.c's 6 tables, ui_links.c's 18, ui_paint.c's 4 statics, first try).
   If only the blocks of 25 split wrongly, move the group of externs within the header (ui_object.h's link tables).
+
+- **Consecutive globals in one class of size that the hash order can't explain are one struct** (sizes group a 16-byte struct
+  with the arrays). soundsys.c's minimum/maximum frequency, channels and 3D flag, and playlist.c's list/count/size/index, only
+  matched as structs, and that fixed the registers of three functions that 100,000 spellings hadn't. Signs: the variables
+  sit together in front of or between arrays; loops store a global at once instead of keeping it in a register; zeroing them
+  comes out in source order rotated like struct fields. Check the BSS layout *before* searching spellings.
+- `random_number_seed = random_number_seed * 1103515245 + 12345` written on the global is kept in a register by the compiler;
+  a local copy of the seed doesn't match (playlist.c).
+- DirectSound is imported by ordinal (tools/imports.py `ORDINALS`). COM objects are `x->lpVtbl->Method(x, ...)`.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

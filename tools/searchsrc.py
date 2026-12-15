@@ -1,20 +1,21 @@
 """Random search over source variants of one function: applies 1..max spellings from a list of alternatives at a time,
 compiles each combination, climbs from the best ones, and ranks by differing instructions (relocated bytes and branch
 targets ignored). Finds fixes
-that need two changes at once, which trying alternatives one by one (trysrc.py) misses; 100+ variants a second.
+that need two changes at once, which trying alternatives one by one (trysrc.py) misses; a few thousand variants a second.
 The list is a Python file that sets `toggles = [(old, [alternative, ...]), (old, [...], k), ...]`: every occurrence of
 `old` inside the function is replaced, or only the k-th (from 0). Stops at the first variant with no difference;
 confirm it with match.py (relocation targets aren't checked here). The source file is left untouched.
-Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py> [variants, default 5000] [max, default 5]"""
-import concurrent.futures, csv, difflib, os, pathlib, random, runpy, sys
+Instead of toggles the Python file can set `variants = {label: function text, ...}` (`OLD` is the current text, from the
+line after the marker): all of them are tried, once each.
+Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py> [variants, default 100000] [max, default 5]"""
+import concurrent.futures, csv, difflib, functools, os, pathlib, random, runpy, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
-import match
+import jobs as progress, match
 
 ROOT = match.ROOT
 src, addr = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2], 16)
-toggles = runpy.run_path(sys.argv[3])['toggles']
-limit = int(sys.argv[4]) if len(sys.argv) > 4 else 5000
+limit = int(sys.argv[4]) if len(sys.argv) > 4 else 100000
 most = int(sys.argv[5]) if len(sys.argv) > 5 else 5
 pe = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'), fast_load=True)
 pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_BASERELOC']])
@@ -39,22 +40,19 @@ start = text.index(f'// FUNCTION: 0x{addr:x}\n')
 end = text.find('// FUNCTION:', start + 5)
 end = len(text) if end < 0 else end
 body = text[start:end]
-name = match.MARK.search(body).group(2) + '_'
+marker, OLD = body.split('\n', 1)
+listed = runpy.run_path(sys.argv[3], {'OLD': OLD})
+toggles, variants = listed.get('toggles', []), listed.get('variants')
 
 
-def score(variant, check=False):
-    obj = match.compile_text(src, text[:start] + variant + text[end:])
-    if obj is None:
-        if check:
-            sys.exit(match.compile_text.error)
-        return 9999
-    code, relocs, publics = match.parse_obj(obj)
-    fix = {o + k for o, n, *_ in relocs for k in range(n)}
-    first = publics[name][1]
-    last = min((o for s, o in publics.values() if s == '_TEXT' and o > first), default=len(code))
-    mine = instructions(code[first:last], first, fix.__contains__)
-    ops = difflib.SequenceMatcher(None, orig, mine, autojunk=False).get_opcodes()
+@functools.lru_cache(None)  # most spellings give code already seen
+def difference(code, relocated):
+    ops = difflib.SequenceMatcher(None, orig, instructions(code, 0, relocated.__contains__), autojunk=False).get_opcodes()
     return sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in ops if op != 'equal')
+
+
+def score(functions):
+    return [9999 if made is None else difference(*made) for made in match.compile_variants(src, text, addr, functions)]
 
 
 def apply(changes):
@@ -88,26 +86,43 @@ def pick():
     return rng.sample(single, min(len(single), rng.randint(2, max(2, most))))
 
 
+def scores(pool, functions):
+    out = []
+    for part in pool.map(score, [functions[n:n + 25] for n in range(0, len(functions), 25)]):
+        out += part
+        progress.step(len(part))
+    return out
+
+
 def main():
     global best
-    print(f'{score(body, check=True)} instr unchanged', flush=True)  # stops here with the compiler's message if the file itself fails
-    queue, seen, idle = [[]] + [[c] for c in single], set(), 0
+    print(f'{score([body])[0]} instr unchanged', flush=True)
     # Processes, not threads: disassembling and comparing is Python code, which threads run one at a time.
     workers = min(match.WORKERS, 61)  # 61: Windows' limit for a process pool
+    progress.start(len(variants) if variants else limit)
     with concurrent.futures.ProcessPoolExecutor(workers) as pool:
+        if variants:
+            found = scores(pool, [f'{marker}\n{v}' for v in variants.values()])
+            progress.finish()
+            for s, label in sorted(zip(found, variants), key=lambda x: x[0])[:20]:
+                print(f'{s:4} instr  {label}')
+            return
+        queue, seen, idle = [[]] + [[c] for c in single], set(), 0
         while len(seen) < limit and idle < 200 and not (best and best[0][0] == 0):
             jobs = []
-            for _ in range(min(workers * 8, limit)):
+            for _ in range(min(workers * 50, limit)):
                 changes = queue.pop(0) if queue else pick()
                 variant = apply(changes)
                 if variant is not None and variant not in seen:
                     seen.add(variant)
                     jobs.append((changes, variant))
             idle = 0 if jobs else idle + 1
-            scores = pool.map(score, [v for _, v in jobs])
-            best = sorted(best + [(s, c) for s, (c, _) in zip(scores, jobs)], key=lambda b: (b[0], len(b[1])))[:20]
+            best += [(s, c) for s, (c, _) in zip(scores(pool, [v for _, v in jobs]), jobs)]
+            rng.shuffle(best)  # equally good ones take turns, so the climb can drift sideways
+            best = sorted(best, key=lambda b: b[0])[:60]
+    progress.finish()
     print(f'{len(seen)} variants')
-    for s, changes in best[:5]:
+    for s, changes in sorted(best, key=lambda b: (b[0], len(b[1])))[:5]:
         print(f'{s:4} instr')
         for old, new, *k in changes:
             print(f'       {old!r}{f" #{k[0]}" if k else ""}\n    -> {new!r}')

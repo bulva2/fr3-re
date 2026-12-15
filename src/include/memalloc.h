@@ -17,5 +17,6 @@ typedef struct
 
 extern MEMORY_POOL create_memory_pool(const char *name);
 extern MEMORY_POOL create_memory_sub_pool(MEMORY_POOL parent, const char *name);
+extern MEMORY_POOL get_temporary_memory_pool(void);
 
 #endif

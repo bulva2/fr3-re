@@ -6,7 +6,9 @@ import pefile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 pe = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'))
 img, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
-slots = {imp.address: (e.dll.decode(), imp.name.decode() if imp.name else f'#{imp.ordinal}')
+ORDINALS = {('DSOUND.dll', 2): 'DirectSoundEnumerateA', ('DSOUND.dll', 11): 'DirectSoundCreate8'}  # imported by ordinal only
+slots = {imp.address: (e.dll.decode(), imp.name.decode() if imp.name
+                       else ORDINALS.get((e.dll.decode(), imp.ordinal), f'#{imp.ordinal}'))
          for e in pe.DIRECTORY_ENTRY_IMPORT for imp in e.imports}
 rows = [(base + o, *slots[t]) for o in range(len(img) - 6)
         if img[o] == 0xff and img[o + 1] == 0x25 and (t := struct.unpack_from('<I', img, o + 2)[0]) in slots]

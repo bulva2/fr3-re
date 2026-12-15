@@ -1,6 +1,7 @@
 /* Original names and file unknown (names are addresses). */
 
-extern int func_42ac80(void);
+#include <random.h>
+
 extern int data_5925e8;
 extern int data_5925ec;
 void func_4f7a50(int v);
@@ -9,7 +10,7 @@ void func_4f7a80(int v);
 // FUNCTION: 0x4f7a40
 void func_4f7a40(void)
 {
-	func_4f7a50(func_42ac80());
+	func_4f7a50(get_random_number_seed());
 }
 
 // FUNCTION: 0x4f7a50

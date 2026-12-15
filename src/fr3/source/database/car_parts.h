@@ -3,20 +3,14 @@
 #ifndef CAR_PARTS_H
 #define CAR_PARTS_H
 
+#include <vector.h>
+
 #define NUMBER_OF_TORQUE_VALUES 18
 #define NUMBER_OF_GEARS 10
 #define NUMBER_OF_TYRE_SAMPLE_TYPES 15
 #define NUMBER_OF_SOUND_CURVE_POINTS 10
 #define NUMBER_OF_LATERAL_COLUMNS 21
 #define NUMBER_OF_LONGITUDINAL_COLUMNS 11
-
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-	float w;
-} VECTOR;
 
 /* FR3's object ids are packed bitfields (as in db_mat.c); field names ours */
 typedef struct

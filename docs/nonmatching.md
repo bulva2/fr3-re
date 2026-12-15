@@ -246,3 +246,11 @@ only that expression unsigned arithmetic (casts on `i` itself are folded).
 4 bytes: the EVENT_TYPE_UP loop keeps &current_event in EDX and the 0 it compares with in EBX; ours swaps them (the other
 four loops match). Looks like a global register tie. Ruled out: every order of the assignments in each block, case orders,
 loop and condition spellings, scopes of x/y/width/height, the function's opening tests.
+
+## calculate_sound_instance_sort_order (0x474270, src/modules5/sound/pc/soundsys.c)
+
+7 bytes, registers only: the listener that is tested and used for the x difference is in EDI (ours: another register) and the 0.0f of the
+clamp in EDX. Ruled out, 100,000 random combinations and 44,800 listed ones: a listener local in every scope, the test's
+spellings and order, the clamp as if/ternary/CLAMP, the distance as a local, every grouping of the final product, the volumes
+as two locals, one or an array, declaration orders. Closest: `(listener = group->listener) != 0` in the test (5 instructions).
+Lead: soundsys.c's other such cases were globals that belonged in a struct.
