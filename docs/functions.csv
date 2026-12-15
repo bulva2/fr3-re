@@ -2562,9 +2562,9 @@ address,size,name,status,score
 0x00483b40,203,overload_area_ui_object_flag_functions,matching,100.00
 0x00483c10,1,overload_area_ui_object_function_functions,matching,100.00
 0x00483c20,59,initialise_area_ui_object_functions,matching,100.00
-0x00483c60,94,set_area_ui_object_texture_graphic,nonmatching,95.24
+0x00483c60,94,set_area_ui_object_texture_graphic,matching,100.00
 0x00483cc0,10,get_area_ui_object_texture_graphic,matching,100.00
-0x00483cd0,105,set_area_ui_object_texture_graphic_enum,nonmatching,95.65
+0x00483cd0,105,set_area_ui_object_texture_graphic_enum,matching,100.00
 0x00483d40,10,get_area_ui_object_texture_graphic_enum,matching,100.00
 0x00483d50,41,set_area_ui_object_highlighted_texture_graphic,matching,100.00
 0x00483d80,10,get_area_ui_object_highlighted_texture_graphic,matching,100.00

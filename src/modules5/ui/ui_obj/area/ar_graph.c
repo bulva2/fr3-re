@@ -4,8 +4,8 @@
 #include <ui_object.h>
 
 extern int func_4235d0(void *graphic);
-extern void func_482a90(UI_OBJECT *obj);
-extern void *func_47d750(UI_OBJECT *obj, int graphic_enum);
+extern void autosize_object(UI_OBJECT *obj);
+extern void *func_47d750(UI_OBJECT *obj);
 
 // FUNCTION: 0x483c60
 void set_area_ui_object_texture_graphic(UI_OBJECT *obj, void *graphic)
@@ -18,7 +18,7 @@ void set_area_ui_object_texture_graphic(UI_OBJECT *obj, void *graphic)
 	else
 		fn_set_ui_object_graphic_type[obj->type](obj, 0);
 	if (graphic && func_4235d0(graphic) && area->autosize)
-		func_482a90(obj);
+		autosize_object(obj);
 }
 
 // FUNCTION: 0x483cc0
@@ -34,13 +34,13 @@ void set_area_ui_object_texture_graphic_enum(UI_OBJECT *obj, int graphic_enum)
 	void *graphic;
 
 	area->texture_graphic_enum = graphic_enum;
-	graphic = func_47d750(obj, graphic_enum);
+	graphic = func_47d750(obj);
 	if (graphic)
 		fn_set_ui_object_graphic_type[obj->type](obj, 1);
 	else
 		fn_set_ui_object_graphic_type[obj->type](obj, 0);
 	if (graphic && func_4235d0(graphic) && area->autosize)
-		func_482a90(obj);
+		autosize_object(obj);
 }
 
 // FUNCTION: 0x483d40
