@@ -196,39 +196,48 @@ float get_car_sound_sample_volume(CAR_SOUND_SAMPLE *sample, float rpm)
 // FUNCTION: 0x520400
 float calculate_crossfade_volume(float x, float *points, int squared)
 {
-	float scale;
-	float range;
 	float volume;
-	float t;
 	float c;	/* clamped t */
+	float t;
+	float range;
+	float scale;
 
 	if (x < points[2])
 	{
 		range = points[2] - points[1];
-		if (range > 0.0f)
+		if (!(range > 0.0f))
+			t = 0.0f;
+		else
 		{
 			scale = 1.0f / range;
 			t = scale * (x - points[1]);
 		}
+		if (t < 0.0f)
+			c = 0.0f;
 		else
-			t = 0.0f;
-		c = (t < 0.0f) ? 0.0f : ((t > 1.0f) ? 1.0f : t);
+			c = t > 1.0f ? 1.0f : t;
 		volume = sin(c * HALF_PI);
 	}
 	else if (x < points[3])
 		volume = 1.0f;
 	else if (x <= points[4])
 	{
-		range = points[4] - points[3];
-		if (range > 0.0f)
+		float t2;
+		float c2;
+		float range2 = points[4] - points[3];
+
+		if (range2 > 0.0f)
 		{
-			scale = 1.0f / range;
-			t = scale * (x - points[3]);
+			scale = 1.0f / range2;
+			t2 = scale * (x - points[3]);
 		}
 		else
-			t = 0.0f;
-		c = (t < 0.0f) ? 0.0f : ((t > 1.0f) ? 1.0f : t);
-		volume = cos(c * HALF_PI);
+			t2 = 0.0f;
+		if (t2 < 0.0f)
+			c2 = 0.0f;
+		else
+			c2 = t2 > 1.0f ? 1.0f : t2;
+		volume = cos(c2 * HALF_PI);
 	}
 	else
 		volume = 0.0f;

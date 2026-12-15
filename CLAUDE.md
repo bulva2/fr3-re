@@ -388,6 +388,7 @@ Worked:
 - **Only stack slots wrong and random declaration orders fail:** hill-climb order and scope together (swap/move one
   declaration, keep ties). Scoping two pointers to the loop took load_controller_database from 12 bytes to 2; swapping two
   constant stores did the rest.
+  Let twin branches differ too (own locals, inverted test): that solved calculate_crossfade_volume.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

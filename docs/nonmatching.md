@@ -149,17 +149,6 @@ too long, which pushes every later function past a 16-byte boundary (0/14 instea
    cases, adding extra cases, 8 single-flag changes, Open Watcom 1.0/1.1 (same output). Next step if resumed: build
    a cg that prints the sorted conflict list (savings, names) and see what the original's list must have been.
 
-## calculate_crossfade_volume (0x520400, src/fr3/source/database/db_crsnd.c)
-
-Instructions match; only stack slots differ (10 lines). The original's slots, highest first (= created first):
-range of branch 2 (0x24), branch 2's inner ternary temp (0x20), t1 (0x1c), t2 (0x18), branch 1's inner temp (0x14),
-range of branch 1 (0x10), clamp results c1 (0xc) and c2 (8), an unused slot (4), volume (0). Ours has range1 at 0x24
-and range2 at 0x14. What got the instructions right: the reciprocal as a variable (`scale = 1.0f / range;
-t = scale * (x - points[1]);` gives the original's `fld1; fld x; fsub; fxch; fdiv`), function-scope `scale` (frame
-0x28), clamp into a separate `c`. Ruled out: all orders of the function-scope declarations, range block-scoped /
-assigned in the condition / CSE'd per branch (all 16 combinations), variables reused across roles (range, t, c, scale
-holding the difference or the clamp, 4^4 combinations).
-
 ## db_body.c (object 539, 0x51df00-0x51ee45): 11/14
 
 Names and structs from FR2's db_body.c; FR3-only functions have our names. Left: `initialise_body_database`,
@@ -230,6 +219,8 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | `draw_word_wrapped_text` (fontsys.c) | `x2 - x1` recomputed for the second pass instead of reusing the first pass's copy; `line_count = 0` before the first call | `ok = f(...); line_count = 0; while (ok) { ...; ok = f(...); }` for both passes (not `if (f()) do ... while (f())`) |
 | same | registers of two stack params swapped, then a loop-invariant temp in the wrong slot | declaration order (brute force: 336 of 5040 orders), then the invariant as a named local: `centre_x = x1 + (x2 - x1) * 0.5f;` in the loop |
 | `get_text_width_limited_sub_string` | `fstp st(0)` where the original stores the float result to a slot nobody reads | assign it to an unused local (`width = get_font_sub_string_from_max_width(...)`) |
+| ctrl_db.c `load_controller_database` | only stack slots differ (12 bytes), 150 random declaration orders fail | hill climb over order **and** scope: `action` and `end` scoped to the loop (12 -> 2), then `in_controller = 0; controller = 0;` swapped (2 -> 0) |
+| db_crsnd.c `calculate_crossfade_volume` | only stack slots differ (10 lines); orders, scopes and shared variables each ruled out alone | search scope, order and spelling together, each branch on its own: `if`/`else` around the clamp, own `t2`/`c2`/`range2` in the second branch, `if (!(range > 0.0f))` in the first only |
 | `get_text_tab_limited_sub_string` | an early `return 1` in a loop got its own `mov eax,1` block | `goto done;` to the label before the final `return 1;` |
 | `get_font_sub_string_from_max_width`, `get_font_string_length` | NULL path jumps into the float return conversion (`mov [tmp],eax; fld`) with EAX known 0 | `if (!string) return 0;` up front, not `length = 0; if (string) {...} return length;` |
 | `get_font_sub_string_from_max_width` | call argument reloaded on both paths after an `if` that stores through pointers | the call written in both branches: `if (c == ' ') { ...; ch = f(*c); } else ch = f(*c);` |

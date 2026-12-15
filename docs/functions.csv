@@ -6388,7 +6388,7 @@ address,size,name,status,score
 0x00520360,39,destroy_car_sound_database_element,matching,100.00
 0x00520390,56,get_database_car_sound_data,matching,100.00
 0x005203d0,38,get_car_sound_sample_volume,matching,100.00
-0x00520400,365,calculate_crossfade_volume,nonmatching,90.48
+0x00520400,365,calculate_crossfade_volume,matching,100.00
 0x00520570,39,set_car_sound_sample_edit_point,matching,100.00
 0x005205a0,24,get_car_sound_sample,matching,100.00
 0x005205c0,28,get_car_sound_sample_edit_points,matching,100.00
