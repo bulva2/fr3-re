@@ -25,6 +25,7 @@ extern void ui_draw_area(float x1, float y1, float x2, float y2, UI_OBJECT *obj)
 extern int ui_clip_area(float *x_min, float *y_min, float *x_max, float *y_max);
 extern void ui_get_clip_area(float *x_min, float *y_min, float *x_max, float *y_max);
 extern void ui_set_viewport(float x1, float y1, float x2, float y2);
+extern void ui_set_master_viewport(float x1, float y1, float x2, float y2);
 extern void ui_get_master_viewport(float *x1, float *y1, float *x2, float *y2);
 extern int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2);
 extern int func_48f710(wchar_t *text, float x_size);
@@ -36,6 +37,8 @@ extern float data_73a474;
 extern float data_73a478;
 extern float data_73a47c;
 extern void func_425770(float x1, float y1, float x2, float y2);
+extern void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
+extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern int func_4235d0(void *graphic);
 extern void func_423470(void *graphic, int *width, int *height);
 

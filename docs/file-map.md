@@ -248,11 +248,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 237 | `48dcf0-48dd3d` | 3 | 3 | ? | modules5/ui/ui_obj/list/li_flags.c |
 | 238 | `48dd40-48dd66` | 1 | 1 | ? | modules5/ui/ui_obj/list/li_funcs.c |
 | 239 | `48dd70-48e2ef` | 1 | 1 | ? | modules5/ui/ui_draw/uicolour.c |
-| 240 | `48e2f0-48e44d` | 1 |  | ? |  |
-| 241 | `48e450-48e505` | 1 |  | ? |  |
-| 242 | `48e510-48e755` | 5 |  | ? |  |
+| 240 | `48e2f0-48e44d` | 1 | 1 | ? | modules5/ui/ui_draw/uibutton.c |
+| 241 | `48e450-48e505` | 1 | 1 | ? | modules5/ui/ui_draw/uiarea.c |
+| 242 | `48e510-48e755` | 5 | 5 | ? | modules5/ui/ui_draw/uiclip.c |
 | 243 | `48e760-48f755` | 6 |  | ? |  |
-| 244 | `48f760-48f784` | 1 |  | ? |  |
+| 244 | `48f760-48f784` | 1 | 1 | ? | modules5/ui/ui_draw/uigraph.c |
 | 245 | `48f790-490b86` | 31 |  | ? |  |
 | 246 | `490b90-490bb9` | 1 |  | ? |  |
 | 247 | `490bc0-490e92` | 8 |  | ? |  |

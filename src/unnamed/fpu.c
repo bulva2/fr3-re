@@ -2,6 +2,7 @@
    0x40a070-0x40a16f; file name unknown. All names are ours. */
 
 #include <float.h>
+#include <fpu.h>
 
 void fpu_store_int(double value, int *result);
 #pragma aux fpu_store_int = "fistp dword ptr [edi]" parm [8087] [edi] modify exact [8087];
@@ -10,13 +11,13 @@ unsigned short _8087cw = 0x1e7f;      /* read by the runtime at start-up: chop, 
 char *enabled_names[2] = { "disabled", "enabled" };
 
 // FUNCTION: 0x40a070
-void __stdcall float_to_int(float value, int *result)
+void float_to_int(float value, int *result)
 {
 	fpu_store_int(value, result);
 }
 
 // FUNCTION: 0x40a090
-void __stdcall double_to_int(double value, int *result)
+void double_to_int(double value, int *result)
 {
 	fpu_store_int(value, result);
 }
