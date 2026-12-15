@@ -408,5 +408,17 @@ Worked:
   `get_next_file_string` (0x42e5f0) reads a whole line, `get_next_file_word` (0x42e650) one word or a quoted string; the
   database readers use the word one (it had the string name here until Dec 2026).
 
+- **`and esp, 0xfffffff8` with `[esp]` locals in a float leaf function** comes from a float kept in memory across blocks or
+  written through a pointer variable (`unsigned char *bytes = (unsigned char *)&value; bytes[0] = ...`); the cast written
+  at each access (`((unsigned char *)&value)[0]`) gives plain `[ebp-4]` (iff.c `read_memory_big_endian_float`).
+- **A loop whose condition calls a function and is tested before and after the body** keeps the result in a variable:
+  `result = compare(x, p); while (result > 0 && i < right) { ...; result = compare(x, p); }` (sort.c, FR2's quicksort shape
+  with `i, j, x, y`). The call written in the `while` condition gives an unrotated loop.
+- `while (1) { c = f(); if (!c) break; s[n++] = c; } s[n++] = c;` puts the body after the `ret` (iff.c strings);
+  `do { ... } while (c);` doesn't. `fistp qword` for a small value means the cast is to an unsigned type.
+- A global another file reads can't be `static`, whatever our file says: dropping `static` doesn't move it.
+- event.c's BSS sits on a symbol block edge: one declaration more or less in a header it includes moves its globals, so
+  the rest of ev_stack.c is in ev_push.h.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

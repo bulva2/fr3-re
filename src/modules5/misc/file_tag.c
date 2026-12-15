@@ -362,7 +362,7 @@ int search_file_tag_database(int database, char *string)
 		invert = 1;
 	first = abs(first) + 1;
 	last = abs(last) - 1;
-	current_tag = func_42f2d0(&string, file_tag_database_array[database].tag_strings, first, last, sizeof(char *),
+	current_tag = binary_search_array(&string, file_tag_database_array[database].tag_strings, first, last, sizeof(char *),
 		compare_file_tag_strings);
 	if (current_tag < 0)
 		return FILE_TAG_UNKNOWN;

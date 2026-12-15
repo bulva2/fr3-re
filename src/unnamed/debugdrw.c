@@ -1,4 +1,4 @@
-/* Object 93: the "Debug drawing system". Lines and 3D objects drawn in the world until their time runs out, kept in two
+/* The "Debug drawing system". Lines and 3D objects drawn in the world until their time runs out, kept in two
    singly linked lists. Original range 0x42f8b0-0x42fc05; file name unknown, names are ours. */
 
 #include <safemem.h>
@@ -66,20 +66,20 @@ extern OBJECT_3D_INSTANCE *func_43f430(int object);
 extern void func_43f830(OBJECT_3D_INSTANCE *instance);
 extern int func_44de80(RGB_COLOUR colour, VECTOR *start, VECTOR *end);
 
-void func_42fb60(VECTOR *position, VECTOR *direction, int object, float scale, float alpha);
+void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha);
 
 MEMORY_POOL debug_drawing_memory_pool = NO_MEMORY_POOL;
 DEBUG_LINE *debug_lines = 0;
 DEBUG_OBJECT *debug_objects = 0;
 
 // FUNCTION: 0x42f8b0
-void func_42f8b0(void)
+void initialise_debug_drawing_system(void)
 {
 	debug_drawing_memory_pool = create_memory_pool("Debug drawing system");
 }
 
 // FUNCTION: 0x42f8c0
-void func_42f8c0(VECTOR *start, VECTOR *end, RGB_COLOUR *colour)
+void add_debug_line(VECTOR *start, VECTOR *end, RGB_COLOUR *colour)
 {
 	DEBUG_LINE *line = safe_malloc_aligned_memory(debug_drawing_memory_pool, sizeof(DEBUG_LINE), 0);
 
@@ -92,7 +92,7 @@ void func_42f8c0(VECTOR *start, VECTOR *end, RGB_COLOUR *colour)
 }
 
 // FUNCTION: 0x42f930
-void func_42f930(void)
+void draw_debug_lines(void)
 {
 	DEBUG_LINE *next = debug_lines;
 
@@ -121,7 +121,7 @@ void func_42f930(void)
 }
 
 // FUNCTION: 0x42f9b0
-void func_42f9b0(void)
+void remove_expired_debug_lines(void)
 {
 	DEBUG_LINE *next = debug_lines;
 	DEBUG_LINE *prev = 0;
@@ -145,7 +145,7 @@ void func_42f9b0(void)
 }
 
 // FUNCTION: 0x42fa20
-void func_42fa20(int object, char *name, VECTOR *position, VECTOR *direction, float scale, float seconds, float alpha)
+void add_debug_object(int object, char *name, VECTOR *position, VECTOR *direction, float scale, float seconds, float alpha)
 {
 	DEBUG_OBJECT *debug_object;
 
@@ -163,7 +163,7 @@ void func_42fa20(int object, char *name, VECTOR *position, VECTOR *direction, fl
 }
 
 // FUNCTION: 0x42fac0
-void func_42fac0(void)
+void draw_debug_objects(void)
 {
 	DEBUG_OBJECT *next = debug_objects;
 
@@ -172,13 +172,13 @@ void func_42fac0(void)
 		DEBUG_OBJECT *debug_object = next;
 
 		next = debug_object->next;
-		func_42fb60(&debug_object->position, &debug_object->direction, debug_object->object, debug_object->scale,
+		draw_debug_object(&debug_object->position, &debug_object->direction, debug_object->object, debug_object->scale,
 			debug_object->alpha);
 	}
 }
 
 // FUNCTION: 0x42faf0
-void func_42faf0(void)
+void remove_expired_debug_objects(void)
 {
 	DEBUG_OBJECT *next = debug_objects;
 	DEBUG_OBJECT *prev = 0;
@@ -202,7 +202,7 @@ void func_42faf0(void)
 }
 
 // FUNCTION: 0x42fb60
-void func_42fb60(VECTOR *position, VECTOR *direction, int object, float scale, float alpha)
+void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha)
 {
 	OBJECT_3D_INSTANCE *instance = func_43f430(object);
 

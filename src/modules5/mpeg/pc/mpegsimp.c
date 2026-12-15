@@ -1,5 +1,6 @@
-/* \modules5\mpeg\pc\mpegsimp.c: movie streams, played by \modules5\graphics\pc\playmov.c (0x4262a0
-   on). Original range 0x42fc10-0x430046. Names from FR2's PS2 movie stream file; func_430040 and the movie_stream_callback are FR3's. */
+/* \modules5\mpeg\pc\mpegsimp.c: movie streams, played by \modules5\graphics\pc\playmov.c (0x4262a0 on). Original
+   range 0x42fc10-0x430046. Names from FR2's PS2 movie stream file; the movie_stream_callback is FR3's, its names are
+   ours. */
 
 #include <string.h>
 #include <windows.h>
@@ -207,7 +208,7 @@ void full_movie_events(void)
 }
 
 // FUNCTION: 0x430040
-void func_430040(void (*callback)(void))
+void set_movie_stream_callback(void (*callback)(void))
 {
 	movie_stream_callback = callback;
 }
