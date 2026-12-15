@@ -93,7 +93,7 @@ void update_basic_blur_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_blur_t_value(obj);
 				fn_call_ui_object_time_blur_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_animating_blur_flag[obj->type](obj, 0);
 			}
 			break;
@@ -103,7 +103,7 @@ void update_basic_blur_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_blur_t_value(obj);
 				fn_call_ui_object_time_blur_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_animating_blur_flag[obj->type](obj, 0);
 			}
 			break;
@@ -113,7 +113,7 @@ void update_basic_blur_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_blur_t_value(obj);
 				fn_call_ui_object_time_blur_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_blur_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_blur_flag[obj->type](obj, 1);
 			}
@@ -124,7 +124,7 @@ void update_basic_blur_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_blur_t_value(obj);
 				fn_call_ui_object_time_blur_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 4;
 				fn_set_ui_object_animating_blur_flag[obj->type](obj, 1);
 			}
@@ -135,7 +135,7 @@ void update_basic_blur_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_blur_t_value(obj);
 				fn_call_ui_object_time_blur_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 3;
 				fn_set_ui_object_blur_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_blur_flag[obj->type](obj, 1);
@@ -168,7 +168,7 @@ void update_basic_colour_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_colour_t_value(obj);
 				fn_call_ui_object_time_colour_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_animating_colour_flag[obj->type](obj, 0);
 			}
 			break;
@@ -178,7 +178,7 @@ void update_basic_colour_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_colour_t_value(obj);
 				fn_call_ui_object_time_colour_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_animating_colour_flag[obj->type](obj, 0);
 			}
 			break;
@@ -188,7 +188,7 @@ void update_basic_colour_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_colour_t_value(obj);
 				fn_call_ui_object_time_colour_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_colour_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_colour_flag[obj->type](obj, 1);
 			}
@@ -199,7 +199,7 @@ void update_basic_colour_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_colour_t_value(obj);
 				fn_call_ui_object_time_colour_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 4;
 				fn_set_ui_object_animating_colour_flag[obj->type](obj, 1);
 			}
@@ -210,7 +210,7 @@ void update_basic_colour_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_colour_t_value(obj);
 				fn_call_ui_object_time_colour_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 3;
 				fn_set_ui_object_colour_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_colour_flag[obj->type](obj, 1);
@@ -243,7 +243,7 @@ void update_basic_position_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_position_t_value(obj);
 				fn_call_ui_object_time_position_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 			}
 			break;
 		case 1:
@@ -253,7 +253,7 @@ void update_basic_position_time_value(UI_OBJECT *obj)
 				basic->t[time_type] = get_ui_object_bounded_position_t_value(obj);
 				fn_set_ui_object_animating_position_flag[obj->type](obj, 0);
 				fn_call_ui_object_time_position_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 			}
 			break;
 		case 2:
@@ -262,7 +262,7 @@ void update_basic_position_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_position_t_value(obj);
 				fn_call_ui_object_time_position_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_position_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_position_flag[obj->type](obj, 1);
 			}
@@ -273,7 +273,7 @@ void update_basic_position_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_position_t_value(obj);
 				fn_call_ui_object_time_position_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 4;
 				fn_set_ui_object_animating_position_flag[obj->type](obj, 1);
 			}
@@ -284,7 +284,7 @@ void update_basic_position_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_position_t_value(obj);
 				fn_call_ui_object_time_position_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 3;
 				fn_set_ui_object_position_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_position_flag[obj->type](obj, 1);
@@ -317,7 +317,7 @@ void update_basic_size_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_size_t_value(obj);
 				fn_call_ui_object_time_size_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 			}
 			break;
 		case 1:
@@ -326,7 +326,7 @@ void update_basic_size_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_size_t_value(obj);
 				fn_call_ui_object_time_size_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_animating_size_flag[obj->type](obj, 0);
 			}
 			break;
@@ -336,7 +336,7 @@ void update_basic_size_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_size_t_value(obj);
 				fn_call_ui_object_time_size_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				fn_set_ui_object_size_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_size_flag[obj->type](obj, 1);
 			}
@@ -347,7 +347,7 @@ void update_basic_size_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_size_t_value(obj);
 				fn_call_ui_object_time_size_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 4;
 				fn_set_ui_object_animating_size_flag[obj->type](obj, 1);
 			}
@@ -358,7 +358,7 @@ void update_basic_size_time_value(UI_OBJECT *obj)
 			{
 				basic->t[time_type] = get_ui_object_bounded_size_t_value(obj);
 				fn_call_ui_object_time_size_function[obj->type](obj, UI_OBJECT_STATE_OFF);
-				update_ui_object_sound_effect(obj, 7);
+				update_ui_object_sound_effect(obj, NOTIFY_TYPE_ANIMATION_FINISHED);
 				basic->t_value_increment_type[time_type] = 3;
 				fn_set_ui_object_size_start_time[obj->type](obj, 0.0f);
 				fn_set_ui_object_animating_size_flag[obj->type](obj, 1);

@@ -6,8 +6,6 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 
-int data_590918 = 0;
-
 // FUNCTION: 0x48b6a0
 void create_screen_ui_object(UI_OBJECT *obj, int type, void *pargs)
 {
@@ -19,7 +17,7 @@ void create_screen_ui_object(UI_OBJECT *obj, int type, void *pargs)
 	obj->data.screen = new_screen;
 	memset(new_screen, 0, sizeof(SCREEN_UI_OBJECT));
 	copy_ui_defaults(type, obj);
-	new_screen->screen_id = data_590918;
+	new_screen->screen_id = ui_object_counter;
 	set_ui_object_attributes(obj, pargs);
 }
 

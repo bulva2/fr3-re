@@ -3,6 +3,7 @@
    coordinates). Names and types from FR2's fontsys.c (same 28 functions, in another order); the memory pool,
    get_screen_width/height, scale_x_to_screen and get_font_height are ours. Original range 0x40de90-0x40e8f6. */
 
+#include <screen.h>
 #include <string.h>
 #include <wchar.h>
 #include <memalloc.h>
@@ -66,9 +67,6 @@ typedef struct
 	KERNING_PAIR *kerning_pairs;
 } font_type;
 
-extern int get_screen_width(int screen);
-extern int get_screen_height(int screen);
-extern int main_screen;
 extern rgb_colour default_font_colour;
 extern rgb_colour default_font_shadow_colour;
 extern void initialise_font_system_platform(void);

@@ -3,9 +3,7 @@
    seven uninitialised values are kept in one struct to get the original BSS order. FR3-only; file and all names are ours.
    Original range 0x40dc60-0x40de85. */
 
-extern int get_screen_width(int screen);
-extern int get_screen_height(int screen);
-extern int main_screen;
+#include <screen.h>
 
 typedef struct
 {

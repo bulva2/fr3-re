@@ -70,7 +70,6 @@ typedef struct
 } SOUND_BUFFER_CAPABILITIES;
 
 extern char sound_device_name[];
-extern float frame_time;
 
 BOOL CALLBACK find_sound_device(GUID *device, LPCSTR description, LPCSTR module, LPVOID context);
 void initialise_sound_system_caps(void);

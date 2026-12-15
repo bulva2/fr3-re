@@ -27,7 +27,6 @@ typedef struct
 } RGB_COLOUR;
 
 extern int queued_files_activity;
-extern float frame_time;
 extern float input_system_idle_time;
 extern RGB_COLOUR default_font_colour;
 extern RGB_COLOUR default_font_shadow_colour;

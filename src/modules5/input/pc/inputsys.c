@@ -1,6 +1,7 @@
 /* \modules5\input\pc\inputsys.c: starts DirectInput and the keyboard, mouse and joystick devices. */
 
 #include <dinput.h>
+#include <frametime.h>
 #include <winmain.h>
 #include <debug.h>
 #include <control.h>
@@ -11,7 +12,6 @@
 #define INPUT_MOUSE 4
 
 extern HANDLE application_instance;
-extern float frame_time;
 extern HRESULT (__stdcall *DirectInput8Create_function)(HANDLE instance, DWORD version, const void *iid, void **object, void *outer);
 extern const char data_597024[];
 

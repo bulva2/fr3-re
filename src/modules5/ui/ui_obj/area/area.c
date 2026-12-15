@@ -2,13 +2,10 @@
    \modules5\ui\ui_obj\area\area.c: file name from Total Immersion Racing; names are FR2's, except the blur ones,
    internal_reset_time_values and the recursively_reset_ ones (ours). */
 
+#include <screen.h>
 #include <string.h>
 #include <ui_object.h>
 #include <ui_sys.h>
-
-extern int main_screen;
-extern int get_screen_width(int screen);
-extern int get_screen_height(int screen);
 
 void autosize_object(UI_OBJECT *obj);
 void internal_reset_blur_time_values(UI_OBJECT *obj);

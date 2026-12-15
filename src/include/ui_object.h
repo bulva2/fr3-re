@@ -30,6 +30,27 @@ enum UI_OBJECT_STATES
 	UI_OBJECT_STATE_INVALID
 };
 
+/* Values of an object's notify_on: when its function is called. */
+enum NOTIFY_TYPES
+{
+	NOTIFY_TYPE_NONE,
+	NOTIFY_TYPE_BUTTON_DOWN,
+	NOTIFY_TYPE_BUTTON_UP,
+	NOTIFY_TYPE_BUTTON_EITHER,
+	NOTIFY_TYPE_DISPLAYED,
+	NOTIFY_TYPE_REMOVED,
+	NOTIFY_TYPE_CONTINUAL,
+	NOTIFY_TYPE_ANIMATION_FINISHED,
+	NOTIFY_TYPE_FUNCTION_CALLED,
+	NOTIFY_TYPE_END
+};
+
+enum SCREEN_POP_TYPES
+{
+	SCREEN_POP_ACTUAL,
+	SCREEN_POP_STACK_MAINTANANCE
+};
+
 /* What an object animates; indexes the time arrays of BASIC_UI_OBJECT. The names are ours. */
 enum UI_TIME_TYPES
 {
@@ -61,6 +82,7 @@ typedef struct UI_OBJECT
 	struct UI_OBJECT *stack_head;
 	struct UI_OBJECT *stack_next;
 	struct UI_OBJECT *stack_prev;
+	short stack_id;
 } UI_OBJECT;
 
 /* state is one of UI_OBJECT_STATES. */
@@ -829,10 +851,14 @@ extern void overload_graphic_ui_object_graphic_functions(int type);
 extern void initialise_graphic_ui_object_functions(int type);
 
 /* ui_obj/screen */
+extern int ui_object_counter;
+extern UI_OBJECT *current_screen;
 extern void push_ui_screen(UI_OBJECT *this_screen);
 extern void pop_ui_screen(int type);
 extern UI_OBJECT *get_ui_screen_stack_head(void);
 extern UI_OBJECT *get_ui_screen_stack_tail(void);
+extern void func_48b610(UI_OBJECT *screen);
+extern void copy_screen_ui_object(UI_OBJECT *obj, SCREEN_UI_OBJECT *new_screen, int unused, SCREEN_UI_OBJECT *screen);
 extern void update_ui_screen_stack(void);
 extern void overload_screen_ui_object_create_functions(int type);
 extern void overload_screen_ui_object_draw_functions(int type);

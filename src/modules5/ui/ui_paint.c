@@ -12,9 +12,7 @@ static int repaint_y_min;
 static int repaint_x_max;
 static int repaint_y_max;
 
-extern int main_screen;
-extern int get_screen_width(int screen);
-extern int get_screen_height(int screen);
+#include <screen.h>
 
 // FUNCTION: 0x47c860
 void set_ui_repaint_area(int x_min, int y_min, int x_max, int y_max)
