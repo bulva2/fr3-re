@@ -6,6 +6,7 @@
 #include <string.h>
 #include <debug.h>
 #include <file_tag.h>
+#include <sort.h>
 
 #define ERROR1(msg, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg, a); }
 
@@ -16,8 +17,6 @@ typedef struct
 	int last_valid_index;
 	char **tag_strings;
 } FILE_TAG_DATABASE_STRUCT;
-
-extern int func_42f2d0(void *key, void *array, int first, int last, int element_size, int (*compare)(void *a, void *b));
 
 static int file_tag_system_initialised = 0;
 MEMORY_POOL file_tag_memory_pool = NO_MEMORY_POOL;

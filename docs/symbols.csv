@@ -466,7 +466,9 @@ address,name,kind,first seen
 0x0042f130,func_42f130_,code,src\unnamed\obj090.c
 0x0042f140,func_42f140_,code,src\unnamed\obj090.c
 0x0042f150,func_42f150_,code,src\unnamed\obj090.c
-0x0042f2d0,func_42f2d0_,code,src\modules5\misc\file_tag.c
+0x0042f160,func_42f160_,code,src\unnamed\obj091.c
+0x0042f180,func_42f180_,code,src\unnamed\obj091.c
+0x0042f2d0,func_42f2d0_,code,src\unnamed\obj091.c
 0x0042fe10,get_movie_streaming_in_progress_,code,src\modules5\system\pc\asyncf.c
 0x00430050,func_430050_,code,src\modules5\network\net.c
 0x004300c0,func_4300c0_,code,src\modules5\network\net.c

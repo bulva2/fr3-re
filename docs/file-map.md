@@ -99,7 +99,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 88 | `42e8f0-42ebaa` | 5 | 5 | \modules5\misc\file_uni.c | modules5/misc/file_uni.c |
 | 89 | `42ebb0-42f016` | 24 | 24 | \modules5\misc\linklist.c | modules5/misc/linklist.c |
 | 90 | `42f020-42f154` | 11 | 11 | ? | unnamed/obj090.c |
-| 91 | `42f160-42f325` | 3 |  | ? |  |
+| 91 | `42f160-42f325` | 3 | 3 | ? | unnamed/obj091.c |
 | 92 | `42f330-42f8ae` | 20 |  | ? |  |
 | 93 | `42f8b0-42fc05` | 8 |  | ? |  |
 | 94 | `42fc10-430046` | 11 |  | ? |  |

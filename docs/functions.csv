@@ -1005,9 +1005,9 @@ address,size,name,status,score
 0x0042f130,3,func_42f130,matching,100.00
 0x0042f140,4,func_42f140,matching,100.00
 0x0042f150,4,func_42f150,matching,100.00
-0x0042f160,21,FUN_0042f160,todo,
-0x0042f180,329,FUN_0042f180,todo,
-0x0042f2d0,85,func_42f2d0,todo,
+0x0042f160,21,func_42f160,matching,100.00
+0x0042f180,329,func_42f180,matching,100.00
+0x0042f2d0,85,func_42f2d0,matching,100.00
 0x0042f330,62,FUN_0042f330,todo,
 0x0042f370,62,FUN_0042f370,todo,
 0x0042f3b0,73,FUN_0042f3b0,todo,
