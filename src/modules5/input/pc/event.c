@@ -10,9 +10,6 @@
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-/* The joystick's point of view hat: its events carry the direction. */
-#define JOYSTICK_POV 8
-
 extern float mouse_x;
 extern float mouse_y;
 extern float mouse_wheel;

@@ -2,15 +2,8 @@
 #ifndef CTRL_DB_H
 #define CTRL_DB_H
 
+#include <guid.h>
 #include <control.h>
-
-typedef struct
-{
-	unsigned long Data1;
-	unsigned short Data2;
-	unsigned short Data3;
-	unsigned char Data4[8];
-} GUID;
 
 /* One "name:tag" line: the game's action and the controller's button or axis. */
 typedef struct CONTROLLER_ACTION_STRUCT

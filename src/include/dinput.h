@@ -63,6 +63,7 @@ typedef struct
 	ULONG (__stdcall *AddRef)(IDirectInput8 *self);
 	ULONG (__stdcall *Release)(IDirectInput8 *self);
 	HRESULT (__stdcall *CreateDevice)(IDirectInput8 *self, const void *guid, IDirectInputDevice8 **device, void *outer);
+	HRESULT (__stdcall *EnumDevices)(IDirectInput8 *self, DWORD type, void *callback, void *ref, DWORD flags);
 } IDirectInput8Vtbl;
 
 struct IDirectInput8
@@ -86,6 +87,19 @@ typedef struct
 	HRESULT (__stdcall *SetDataFormat)(IDirectInputDevice8 *self, const void *format);
 	HRESULT (__stdcall *SetEventNotification)(IDirectInputDevice8 *self, HANDLE event);
 	HRESULT (__stdcall *SetCooperativeLevel)(IDirectInputDevice8 *self, HWND window, DWORD flags);
+	HRESULT (__stdcall *GetObjectInfo)(IDirectInputDevice8 *self, void *object, DWORD id, DWORD how);
+	HRESULT (__stdcall *GetDeviceInfo)(IDirectInputDevice8 *self, void *instance);
+	HRESULT (__stdcall *RunControlPanel)(IDirectInputDevice8 *self, HWND owner, DWORD flags);
+	HRESULT (__stdcall *Initialize)(IDirectInputDevice8 *self, HINSTANCE instance, DWORD version, const void *guid);
+	HRESULT (__stdcall *CreateEffect)(IDirectInputDevice8 *self, const void *guid, const void *effect, void **object,
+		void *outer);
+	HRESULT (__stdcall *EnumEffects)(IDirectInputDevice8 *self, void *callback, void *ref, DWORD type);
+	HRESULT (__stdcall *GetEffectInfo)(IDirectInputDevice8 *self, void *info, const void *guid);
+	HRESULT (__stdcall *GetForceFeedbackState)(IDirectInputDevice8 *self, DWORD *state);
+	HRESULT (__stdcall *SendForceFeedbackCommand)(IDirectInputDevice8 *self, DWORD flags);
+	HRESULT (__stdcall *EnumCreatedEffectObjects)(IDirectInputDevice8 *self, void *callback, void *ref, DWORD flags);
+	HRESULT (__stdcall *Escape)(IDirectInputDevice8 *self, void *escape);
+	HRESULT (__stdcall *Poll)(IDirectInputDevice8 *self);
 } IDirectInputDevice8Vtbl;
 
 struct IDirectInputDevice8

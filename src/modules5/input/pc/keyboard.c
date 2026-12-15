@@ -6,17 +6,14 @@
 #include <callback.h>
 #include <debug.h>
 #include <control.h>
+#include <inputsys.h>
+#include <dxerror.h>
+#include <flag582ab0.h>
 
 #define NUM_KEYS 256
 
-extern IDirectInput8 *direct_input;
 extern const char data_596eb4[];
 extern const char data_59b2f4[];
-extern int data_582ab0;
-
-extern HWND get_input_window(void);
-extern void reset_input_system_idle_time(void);
-extern char *get_dx_error_name(long code);
 
 void keyboard_activate_callback(int active);
 

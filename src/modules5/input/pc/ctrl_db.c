@@ -13,20 +13,6 @@
 #define LINE_LENGTH 256
 #define TAG_LENGTH 64
 
-/* The joystick control numbers of create_control_object. */
-enum
-{
-	JOYSTICK_X_AXIS,
-	JOYSTICK_Y_AXIS,
-	JOYSTICK_Z_AXIS,
-	JOYSTICK_X_ROTATION_AXIS,
-	JOYSTICK_Y_ROTATION_AXIS,
-	JOYSTICK_Z_ROTATION_AXIS,
-	JOYSTICK_SLIDER_1,
-	JOYSTICK_SLIDER_2,
-	JOYSTICK_BUTTON = 9
-};
-
 MEMORY_POOL controller_database_pool = NO_MEMORY_POOL;
 CONTROLLER *controller_database = 0;
 int controller_database_loaded = 0;
@@ -166,7 +152,7 @@ int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTI
 					safe_strcpy(tag, TAG_LENGTH, "BUTTON");
 					if (strncmp(action->tag, tag, strlen(tag)) == 0)
 					{
-						index = JOYSTICK_BUTTON;
+						index = JOYSTICK_BUTTONS;
 						sscanf(action->tag + strlen(tag), "%d", &button);
 					}
 					if (strcmp(action->tag, "XAXIS") == 0)
@@ -225,7 +211,7 @@ int get_controller_action(GUID *guid, const char *name, int *index, int *button)
 					safe_strcpy(tag, TAG_LENGTH, "BUTTON");
 					if (strncmp(action->tag, tag, strlen(tag)) == 0)
 					{
-						*index = JOYSTICK_BUTTON;
+						*index = JOYSTICK_BUTTONS;
 						sscanf(action->tag + strlen(tag), "%d", button);
 						return 0;
 					}

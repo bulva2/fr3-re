@@ -7,8 +7,21 @@
 #define NUM_JOYSTICK_SLOTS 150
 #define NUM_MOUSE_SLOTS 16
 
-/* The joystick control whose slot also depends on the key (button number). */
-#define JOYSTICK_BUTTONS 9
+/* The control_item_index of a joystick control. The buttons' slot also depends on the key (button number), and the
+   events of the point of view hat carry its direction. */
+enum
+{
+	JOYSTICK_X_AXIS,
+	JOYSTICK_Y_AXIS,
+	JOYSTICK_Z_AXIS,
+	JOYSTICK_X_ROTATION_AXIS,
+	JOYSTICK_Y_ROTATION_AXIS,
+	JOYSTICK_Z_ROTATION_AXIS,
+	JOYSTICK_SLIDER_1,
+	JOYSTICK_SLIDER_2,
+	JOYSTICK_POV,
+	JOYSTICK_BUTTONS
+};
 
 typedef enum
 {

@@ -378,5 +378,12 @@ Worked:
 - `if (!p) { if (!q) return; e = 0; } else e = p->e;` puts the `p->e` load out of line; `if (p) ... else if (q) ... else return;`
   doesn't.
 
+- **`fild a; fild b; fild x; fsub st(2)`** (a range loaded before the value) is named float locals: `minimum = r.minimum;
+  maximum = r.maximum; value = (x - minimum) / (maximum - minimum);` (joystick.c). Frame 8 bytes larger: those two floats.
+- `x / range` used twice gives `1/range` once, then `x * (1.0f * inverse)`; writing `* (1.0f / range)` doesn't.
+- A loop body placed after the `ret`, with both skip tests jumping to the increment, is `if (!a || !b) continue;`.
+- Ternary temps in the wrong slots: make the outer ternary an `if`/`else` into a `result` declared first (joystick.c).
+- A parameter clamped at entry and used after a call: a new local (`int length = MIN(size, N);`), not an assignment to it.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

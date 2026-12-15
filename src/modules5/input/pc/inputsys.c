@@ -4,6 +4,7 @@
 #include <winmain.h>
 #include <debug.h>
 #include <control.h>
+#include <inputsys.h>
 
 #define INPUT_JOYSTICK 1
 #define INPUT_KEYBOARD 2
@@ -13,19 +14,6 @@ extern HANDLE application_instance;
 extern float frame_time;
 extern HRESULT (__stdcall *DirectInput8Create_function)(HANDLE instance, DWORD version, const void *iid, void **object, void *outer);
 extern const char data_597024[];
-
-extern void func_478040(void);
-extern void func_47a240(void);
-extern void func_4784d0(void);
-extern void func_47a4e0(void);
-extern void func_478230(void);
-extern void func_478840(void);
-extern void func_47a750(void);
-extern void func_478e30(void);
-extern void func_4781e0(void);
-extern void func_478780(void);
-extern void func_47a440(void);
-extern void func_478140(void);
 
 void deinitialise_input_system(void);
 

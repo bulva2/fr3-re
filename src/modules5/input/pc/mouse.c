@@ -7,16 +7,15 @@
 #include <debug.h>
 #include <winsize.h>
 #include <control.h>
+#include <inputsys.h>
+#include <dxerror.h>
 
 #define MOUSE_BUFFER_SIZE 16
 
-extern IDirectInput8 *direct_input;
 extern int data_59075c;
 extern const char data_596ec4[];
 extern const char data_59b324[];
 
-extern HWND get_input_window(void);
-extern char *get_dx_error_name(long code);
 extern void func_428fe0(float x, float y);
 
 void mouse_activate_callback(int active);

@@ -1,8 +1,8 @@
 /* Object 80: original names and file unknown (names are addresses). */
 
 #include <stdlib.h>
+#include <frametime.h>
 
-extern unsigned long get_time_in_milliseconds(void);
 extern int data_58f3a8;
 void func_42ac70(int seed);
 
