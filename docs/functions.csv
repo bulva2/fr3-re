@@ -2638,7 +2638,7 @@ address,size,name,status,score
 0x00484a70,10,get_area_ui_object_selected_font_colour,matching,100.00
 0x00484a80,10,get_area_ui_object_selected_font_colour_end,matching,100.00
 0x00484a90,10,get_area_ui_object_selected_font_colour_start,matching,100.00
-0x00484aa0,695,overload_area_ui_object_text_functions,nonmatching,8.80
+0x00484aa0,695,overload_area_ui_object_text_functions,matching,100.00
 0x00484d60,6,FUN_00484d60,todo,
 0x00484d70,51,FUN_00484d70,todo,
 0x00484db0,179,FUN_00484db0,todo,
