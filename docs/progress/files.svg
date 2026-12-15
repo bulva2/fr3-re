@@ -224,7 +224,7 @@
 <rect class="done" x="526" y="260" width="11" height="11" rx="2"><title>#194 modules5/ui/ui_obj/area/ar_fns.c: 1 / 1 (1 B)</title></rect>
 <rect class="done" x="540" y="260" width="11" height="11" rx="2"><title>#195 modules5/ui/ui_obj/area/ar_funcs.c: 1 / 1 (59 B)</title></rect>
 <rect class="done" x="554" y="260" width="11" height="11" rx="2"><title>#196 modules5/ui/ui_obj/area/ar_graph.c: 19 / 19 (848 B)</title></rect>
-<rect class="part" x="568" y="260" width="11" height="11" rx="2"><title>#197 modules5/ui/ui_obj/area/ar_txt.c: 56 / 58 (2,903 B)</title></rect>
+<rect class="part" x="568" y="260" width="11" height="11" rx="2"><title>#197 modules5/ui/ui_obj/area/ar_txt.c: 0 / 58 (2,903 B)</title></rect>
 <rect class="track" x="582" y="260" width="11" height="11" rx="2"><title>#198 no source: 0 / 14 (3,981 B)</title></rect>
 <rect class="track" x="596" y="260" width="11" height="11" rx="2"><title>#199 no source: 0 / 3 (434 B)</title></rect>
 <rect class="track" x="610" y="260" width="11" height="11" rx="2"><title>#200 no source: 0 / 2 (349 B)</title></rect>
@@ -671,11 +671,11 @@
 <rect class="done" x="420" y="766" width="252.4" height="10" rx="5"/>
 <text x="776" y="775" font-size="13" text-anchor="end">93.5%</text>
 <text x="24" y="797" font-size="13">UI Engine (modules5)</text>
-<text class="muted" x="408" y="797" font-size="12" text-anchor="end">73 obj · 209 / 769 fn</text>
+<text class="muted" x="408" y="797" font-size="12" text-anchor="end">73 obj · 153 / 769 fn</text>
 <rect class="track" x="420" y="788" width="270" height="10" rx="5"/>
 <rect class="part" x="420" y="788" width="44.4" height="10" rx="5"/>
-<rect class="done" x="420" y="788" width="40.8" height="10" rx="5"/>
-<text x="776" y="797" font-size="13" text-anchor="end">15.1%</text>
+<rect class="done" x="420" y="788" width="31.8" height="10" rx="5"/>
+<text x="776" y="797" font-size="13" text-anchor="end">11.8%</text>
 <text x="24" y="819" font-size="13">Game Core &amp; Flow (fr3)</text>
 <text class="muted" x="408" y="819" font-size="12" text-anchor="end">18 obj · 7 / 584 fn</text>
 <rect class="track" x="420" y="810" width="270" height="10" rx="5"/>
@@ -771,8 +771,7 @@
 <text class="muted" x="56" y="1251" font-size="13" text-anchor="end">197</text>
 <text x="68" y="1251" font-size="13">modules5/ui/ui_obj/area/ar_txt.c</text>
 <rect class="track" x="420" y="1242" width="270" height="10" rx="5"/>
-<rect class="part" x="420" y="1242" width="260.7" height="10" rx="5"/>
-<text x="776" y="1251" font-size="13" text-anchor="end">56 / 58</text>
+<text x="776" y="1251" font-size="13" text-anchor="end">0 / 58</text>
 <text class="muted" x="56" y="1273" font-size="13" text-anchor="end">539</text>
 <text x="68" y="1273" font-size="13">fr3/source/database/db_body.c</text>
 <rect class="track" x="420" y="1264" width="270" height="10" rx="5"/>
