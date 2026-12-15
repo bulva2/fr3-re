@@ -2377,7 +2377,7 @@ address,size,name,status,score
 0x0047d300,100,FUN_0047d300,todo,
 0x0047d370,1,FUN_0047d370,todo,
 0x0047d390,52,FUN_0047d390,todo,
-0x0047d400,586,FUN_0047d400,todo,
+0x0047d400,586,copy_ui_defaults,todo,
 0x0047d650,83,FUN_0047d650,todo,
 0x0047d6b0,18,FUN_0047d6b0,todo,
 0x0047d6d0,6,FUN_0047d6d0,todo,
@@ -2412,12 +2412,12 @@ address,size,name,status,score
 0x0047e990,46,FUN_0047e990,todo,
 0x0047e9c0,6,FUN_0047e9c0,todo,
 0x0047e9d0,91,FUN_0047e9d0,todo,
-0x0047ec70,8649,FUN_0047ec70,todo,
+0x0047ec70,8649,set_ui_object_attributes,todo,
 0x00480e40,50,FUN_00480e40,todo,
 0x00480e80,3,FUN_00480e80,todo,
 0x00480e90,69,FUN_00480e90,todo,
 0x00480ee0,1,FUN_00480ee0,todo,
-0x00480ef0,23,FUN_00480ef0,todo,
+0x00480ef0,23,destroy_ui_object,todo,
 0x00480f10,37,FUN_00480f10,todo,
 0x00480f40,1,default_draw_ui_object,matching,100.00
 0x00480f50,24,set_ui_object_draw_default_functions,matching,100.00
@@ -2519,9 +2519,9 @@ address,size,name,status,score
 0x00482a40,68,FUN_00482a40,todo,
 0x00482a90,360,FUN_00482a90,todo,
 0x00482c00,118,copy_area_ui_object,todo,
-0x00482c80,160,FUN_00482c80,todo,
-0x00482d20,327,FUN_00482d20,todo,
-0x00482e70,29,overload_area_ui_object_create_functions,todo,
+0x00482c80,160,create_area_ui_object,matching,100.00
+0x00482d20,327,destroy_area_ui_object,matching,100.00
+0x00482e70,29,overload_area_ui_object_create_functions,matching,100.00
 0x00482e90,61,FUN_00482e90,todo,
 0x00482ed0,62,FUN_00482ed0,todo,
 0x00482f10,62,FUN_00482f10,todo,
