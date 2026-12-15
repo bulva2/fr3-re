@@ -13,7 +13,7 @@ Code is followed from each entry point (jump tables through base relocations), s
 Usage: python tools/asmscan.py            validate, then scan the unfinished functions and the gaps between functions
        python tools/asmscan.py --table    print every form with its class and evidence
        python tools/asmscan.py 0x40a070   disassemble one function's flow with the class of each instruction"""
-import bisect, collections, csv, re, sys
+import bisect, collections, concurrent.futures, csv, re, sys
 
 import capstone, pefile
 from capstone import x86
@@ -368,11 +368,23 @@ def gaps(covered):
     return out
 
 
-def show(seen, a, n=3):
+def excerpt(seen, a, n=3):
     k = sorted(seen)
     j = k.index(a)
-    for x in k[max(0, j - n):j + n + 1]:
-        print(f'      {"->" if x == a else "  "} {x:06x}  {seen[x].bytes.hex():18} {seen[x].mnemonic} {seen[x].op_str}')
+    return '\n'.join(f'      {"->" if x == a else "  "} {x:06x}  {seen[x].bytes.hex():18} {seen[x].mnemonic} {seen[x].op_str}'
+                     for x in k[max(0, j - n):j + n + 1])
+
+
+def scan(a):
+    """One function, in a worker process: (addresses it covers, flow problems, hits, code around each hit)."""
+    seen, tables, problems = scan_flow(a)
+    found = hits(scan.table, seen, [a])
+    covered = set(tables).union(*(range(x, x + i.size) for x, i in seen.items()))
+    return covered, problems, found, [excerpt(seen, x) for x, _, _ in found]
+
+
+def set_table(table):
+    scan.table = table
 
 
 def main():
@@ -400,12 +412,16 @@ def main():
         print(*problems, sep='\n')
         return
 
+    todo = [a for a in starts if a < LIBRARY_START]
+    with concurrent.futures.ProcessPoolExecutor(min(match.WORKERS, 61), initializer=set_table, initargs=(table,)) as pool:
+        scans = dict(zip(todo, pool.map(scan, todo, chunksize=20)))  # 61: Windows' limit for a process pool
+
     # Validation: fpu.c's fistp is found, nothing else in the matching functions or the probes is.
     wrong = []
     asm_found = set()
     for a in starts:
         if funcs[a]['status'] == 'matching' and a < LIBRARY_START:
-            found = hits(table, scan_flow(a)[0], [a])
+            found = scans[a][2]
             if a in ASM_FUNCTIONS:
                 asm_found |= {a for _ in found}
             else:
@@ -427,22 +443,16 @@ def main():
         sys.exit('validation failed: fix the classification before trusting the scan')
 
     covered, total, flagged, problems = set(), 0, 0, []
-    for a in starts:
-        if a >= LIBRARY_START:
-            break
-        seen, tables, p = scan_flow(a)
-        covered |= tables
-        for x, i in seen.items():
-            covered.update(range(x, x + i.size))
+    for a, (addresses, p, found, excerpts) in scans.items():
+        covered |= addresses
         if funcs[a]['status'] in ('matching', 'library'):
             continue
         total += 1
         problems += [(a, q) for q in p]
-        found = hits(table, seen, [a])
         flagged += bool(found)
-        for x, c, what in found:
+        for (x, c, what), lines in zip(found, excerpts):
             print(f'  {c}  0x{a:x} {funcs[a]["name"]} +0x{x - a:x}  {what}')
-            show(seen, x)
+            print(lines)
     print(f'{total} unfinished functions scanned, {flagged} with hits; {len(BAD_ENTRIES.keys() & funcs.keys())} bad entries left out')
     for a, p in problems:
         print(f'  flow of 0x{a:x}: {p}')

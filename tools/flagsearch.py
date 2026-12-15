@@ -2,6 +2,7 @@
 Usage: python tools/flagsearch.py <file.c> <exe> <hex address> [extra flag sets...]"""
 import itertools, os, pathlib, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
+from match import parallel  # noqa: E402
 from omfmatch import modules  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -30,8 +31,7 @@ if __name__ == '__main__':
     opt = ['-ox', '-otexan', '-oneatx', '-otexanr', '-otexanl', '-otexanl+', '-ot', '-os', '-oaxt', '-olinars']
     sets = [[c, '-s', o] for c, o in itertools.product(cpu, opt)] + [s.split() for s in sys.argv[4:]]
     res = []
-    for f in sets:
-        c = code(src, f)
+    for f, c in zip(sets, parallel(lambda f: code(src, f), sets)):
         if c:
             o = img[addr - pe.OPTIONAL_HEADER.ImageBase:][:len(c)]
             res.append((score(c, o), len(c), ' '.join(f)))

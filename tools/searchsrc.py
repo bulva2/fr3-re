@@ -6,7 +6,7 @@ The list is a Python file that sets `toggles = [(old, [alternative, ...]), (old,
 `old` inside the function is replaced, or only the k-th (from 0). Stops at the first variant with no difference;
 confirm it with match.py (relocation targets aren't checked here). The source file is left untouched.
 Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py> [variants, default 5000] [max, default 5]"""
-import concurrent.futures, csv, difflib, itertools, os, pathlib, random, re, runpy, shutil, sys
+import concurrent.futures, csv, difflib, os, pathlib, random, runpy, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
 import match
@@ -40,23 +40,15 @@ end = text.find('// FUNCTION:', start + 5)
 end = len(text) if end < 0 else end
 body = text[start:end]
 name = match.MARK.search(body).group(2) + '_'
-ids = itertools.count()
 
 
 def score(variant, check=False):
-    folder = src.parent / f'_search{os.getpid()}_{next(ids)}'  # same file name: its length can change the code
-    folder.mkdir()
-    try:
-        tmp = folder / src.name
-        source = re.sub(r'(?m)^#include "', '#include "../', text[:start] + variant + text[end:])  # one folder deeper
-        match.write_temp(tmp, source.replace('\n', '\r\n').encode('latin-1'))
-        code, relocs, publics = match.parse_obj(match.compile_c(tmp))
-    except SystemExit:  # doesn't compile
+    obj = match.compile_text(src, text[:start] + variant + text[end:])
+    if obj is None:
         if check:
-            raise
+            sys.exit(match.compile_text.error)
         return 9999
-    finally:
-        shutil.rmtree(folder, ignore_errors=True)
+    code, relocs, publics = match.parse_obj(obj)
     fix = {o + k for o, n, *_ in relocs for k in range(n)}
     first = publics[name][1]
     last = min((o for s, o in publics.values() if s == '_TEXT' and o > first), default=len(code))
@@ -101,7 +93,7 @@ def main():
     print(f'{score(body, check=True)} instr unchanged', flush=True)  # stops here with the compiler's message if the file itself fails
     queue, seen, idle = [[]] + [[c] for c in single], set(), 0
     # Processes, not threads: disassembling and comparing is Python code, which threads run one at a time.
-    workers = min(os.cpu_count() or 1, 61)  # 61: Windows' limit for a process pool
+    workers = min(match.WORKERS, 61)  # 61: Windows' limit for a process pool
     with concurrent.futures.ProcessPoolExecutor(workers) as pool:
         while len(seen) < limit and idle < 200 and not (best and best[0][0] == 0):
             jobs = []

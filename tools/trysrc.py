@@ -44,21 +44,19 @@ def instructions(data, start, relocated):
 
 
 orig = instructions(img[addr - base:addr - base + size], addr, based.__contains__)
-tmp = src.with_name('_try_' + src.name)
-try:
-    for alt in [old] + alts:
-        t = text.replace(old, alt)
-        match.write_temp(tmp, t.replace('\n', '\r\n').encode('latin-1'))
-        code, relocs, publics = match.parse_obj(match.compile_c(tmp))
-        first = match.text_start(t, publics)
-        fix = {o + k for o, n, *_ in relocs for k in range(n)}
-        off = addr - first
-        bad = sum(1 for k in range(size) if off + k not in fix and (off + k >= len(code) or code[off + k] != img[addr - base + k]))
-        start = publics.get(name + '_', ('_TEXT', off))[1]
-        end = min((o for s, o in publics.values() if s == '_TEXT' and o > start), default=len(code))
-        mine = instructions(code[start:end], start, fix.__contains__)
-        ops = difflib.SequenceMatcher(None, orig, mine, autojunk=False).get_opcodes()
-        instr = sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in ops if op != 'equal')
-        print(f'{bad:4} differ {instr:4} instr | {alt[:100]!r}')
-finally:
-    match.remove_temp(tmp, tmp.with_suffix('.err'))
+variants = [(alt, text.replace(old, alt)) for alt in [old] + alts]
+for (alt, t), obj in zip(variants, match.parallel(lambda v: match.compile_text(src, v[1]), variants)):
+    if obj is None:
+        print(f'  does not compile     | {alt[:100]!r}')
+        continue
+    code, relocs, publics = match.parse_obj(obj)
+    first = match.text_start(t, publics)
+    fix = {o + k for o, n, *_ in relocs for k in range(n)}
+    off = addr - first
+    bad = sum(1 for k in range(size) if off + k not in fix and (off + k >= len(code) or code[off + k] != img[addr - base + k]))
+    start = publics.get(name + '_', ('_TEXT', off))[1]
+    end = min((o for s, o in publics.values() if s == '_TEXT' and o > start), default=len(code))
+    mine = instructions(code[start:end], start, fix.__contains__)
+    ops = difflib.SequenceMatcher(None, orig, mine, autojunk=False).get_opcodes()
+    instr = sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in ops if op != 'equal')
+    print(f'{bad:4} differ {instr:4} instr | {alt[:100]!r}')

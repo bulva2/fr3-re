@@ -14,15 +14,11 @@ DECL = re.compile(r'\t+(const |unsigned )*[A-Za-z_]\w* \**\w+(\[\w*\])? = .*;$')
 
 
 def compiled(path, text):
-    """The object for text under a scratch name, or None if it doesn't compile."""
-    tmp = path.with_name('_v' + path.stem[:6] + '.c')
-    match.write_temp(tmp, text.replace('\n', '\r\n').encode('latin-1'))
-    try:
-        code, rel, pub = match.parse_obj(match.compile_c(tmp))
-    except SystemExit:
+    """What the compiled text has to keep identical, or None if it doesn't compile."""
+    obj = match.compile_text(path, text)
+    if obj is None:
         return None
-    finally:
-        match.remove_temp(tmp, tmp.with_suffix('.err'))
+    code, rel, pub = match.parse_obj(obj)
     return bytes(code), sorted(map(str, rel)), pub
 
 
@@ -73,6 +69,7 @@ def candidates(func):
 
 
 def improve(path, text, base, tried):
+    todo = []
     starts = [m.start() for m in re.finditer(r'^// FUNCTION:', text, flags=re.M)] + [len(text)]
     for a, b in zip(starts, starts[1:]):
         try:
@@ -82,10 +79,13 @@ def improve(path, text, base, tried):
         for what, func in found:
             if (text[a:b], what) in tried:
                 continue
-            tried.add((text[a:b], what))
-            new = text[:a] + func + text[b:]
-            if compiled(path, new) == base:
-                print(path.name, text[a + 13:a + 21], what)
+            todo.append(((text[a:b], what), text[a + 13:a + 21], text[:a] + func + text[b:]))
+    for k in range(0, len(todo), match.WORKERS):  # a batch at a time; the first that works wins, as if tried in order
+        batch = todo[k:k + match.WORKERS]
+        for (key, address, new), result in zip(batch, match.parallel(lambda t: compiled(path, t[2]), batch)):
+            tried.add(key)
+            if result == base:
+                print(path.name, address, key[1])
                 return new
 
 

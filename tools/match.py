@@ -13,7 +13,7 @@ The file's initialised data (strings, constants, initialised globals) is compare
 relocations place it; a difference there is reported per file.
 Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
 Usage: python tools/match.py [src/file.c ...] [-v]"""
-import collections, csv, os, pathlib, re, subprocess, sys, tempfile
+import collections, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
@@ -169,24 +169,49 @@ def write_temp(path, data):
     path.write_bytes(data)
 
 
-def remove_temp(*paths):
-    for p in paths:
-        try:
-            p.unlink(missing_ok=True)
-        except PermissionError:
-            pass
-
-
-def compile_c(src):
+def compile_c(src, home=None):
+    """The object for src. `home` is where its #include "..." headers live, if not next to it."""
     if b'\n' in src.read_bytes().replace(b'\r\n', b''):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *flags_for(src), f'-fo={obj}', str(src)],
+        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *([f'-i={home}'] if home else []), *flags_for(src),
+                            f'-fo={obj}', str(src)],
                            env=ENV, capture_output=True, text=True, cwd=src.parent)
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')
         return obj.read_bytes()
+
+
+# Every logical core, the slow ones of a hybrid CPU too: jobs are short and handed out one at a time, so a slow core only
+# ever adds work done. Threads do for compiling (the work is in wcc386.exe); Python-heavy work needs processes.
+WORKERS = os.cpu_count() or 1
+
+
+def parallel(f, items):
+    """[f(x) for x in items] on all cores, in order. An exception, SystemExit too, is raised here like in a plain loop."""
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        return list(pool.map(f, items))
+
+
+_folders = itertools.count()
+
+
+def compile_text(src, text):
+    """Compile `text` (latin-1, \\n line ends) as if it were in src. Returns the object, or None if it doesn't compile.
+    Each call has its own scratch folder next to src, so calls can run side by side, and the file keeps its name: the
+    length of the name can change the code."""
+    folder = src.parent / f'_tmp{os.getpid()}_{next(_folders)}'
+    folder.mkdir()
+    try:
+        tmp = folder / src.name
+        write_temp(tmp, text.replace('\n', '\r\n').encode('latin-1'))
+        return compile_c(tmp, src.parent)
+    except SystemExit as e:
+        compile_text.error = str(e)
+        return None
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 class Symbols:
@@ -356,13 +381,13 @@ def main():
                 print(f'  marker conflict: {e}')
 
     total = good = data_bad = 0
-    for src in files:
+    for src, obj in zip(files, parallel(compile_c, files)):
         marks = marks_by_file.get(src) or MARK.findall(src.read_text(errors='replace'))
         addrs = [int(a, 16) for a, _ in marks]
         fname = {int(a, 16): n for a, n in marks}
         if not addrs:
             continue
-        code, relocs, publics = parse_obj(compile_c(src))
+        code, relocs, publics = parse_obj(obj)
         fix = {o + k for o, size, *_ in relocs for k in range(size)}
         segments = parse_obj.segments
         start = text_start(src.read_text(errors='replace'), publics)

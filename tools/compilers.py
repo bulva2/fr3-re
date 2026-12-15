@@ -17,10 +17,10 @@ for d in dirs:
     match.ENV['WATCOM'] = str(match.W)
     match.ENV['PATH'] = f'{match.W / "binnt"};{match.W / "binw"};' + os.environ['PATH']
     per = {}
-    for src in files:
+    for src, obj in zip(files, match.parallel(match.compile_c, files)):
         text = src.read_text()
         addrs = [int(a, 16) for a, _ in match.MARK.findall(text)]
-        code, fix = match.text_segment(match.compile_c(src))
+        code, fix = match.text_segment(obj)
         for a in addrs:
             off = a - addrs[0]
             per[a] = sum(1 for k in range(rows[a]) if off + k not in fix

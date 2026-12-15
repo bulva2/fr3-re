@@ -17,6 +17,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - Per-file flags: a `// FLAGS: ...` line in a source file replaces the default flags (everything between `-zq` and
   `-i=`). Use it only with evidence. No file needs one at the moment.
 - Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`.
+- Tools that compile more than once go through `match.parallel` (threads, all cores) and `match.compile_text` (a source
+  variant in its own scratch folder, safe to run side by side); Python-heavy loops use a process pool (searchsrc.py).
 - Commit with the attribution line from the session instructions. The pre-commit hook redraws the progress card.
 
 ## FR2 debug symbols (names and types)
@@ -337,7 +339,7 @@ Worked:
 
 - **The source file's base name length can change the code.** With src/unnamed/netplayer.c, 5-8 letter names gave
   shift/add for `i * 0x6c`, 1-4 and 9-12 letters the original's `imul` (the directory, include and output paths make no
-  difference). trysrc.py compiles `_try_<name>`, so if it says 0 and match.py doesn't, try another file name. Swept
+  difference). The tools that try variants keep the real file name (`match.compile_text`), so they agree with match.py. Swept
   over every open case in Dec 2026: no other function reacts.
 - **Network code** (`\modules5\network`, objects 90-104; types in src/include/network.h, list.h): getters through the
   intrusive lists are `T *x = 0; node = func_42f120(list); if (node) x = func_42f060(node); return x;` with the 0 in the
@@ -369,7 +371,8 @@ Worked:
 - A second packet/machine variable for each section (block-scoped) instead of one shared one fixed three functions in net.c.
 - Two stack copies of one parameter (`[ebp-0x18]` and `[ebp-0x1c]`, read in turn) are FR2's `void *void_data` with a typed
   local `T *data = void_data;` (netdata.c, twice). A caller loading a register the callee ignores means an unused parameter.
-- **No inline asm is known besides fpu.c** (docs/inline-asm.md, `tools/asmscan.py`). `fistp`s with no `__CHP` right before them
+- **No inline asm is known besides fpu.c** (docs/inline-asm.md, `tools/asmscan.py`; the full scan is done, don't rerun it:
+  `asmscan.py 0x<address>` checks one function that won't match). `fistp`s with no `__CHP` right before them
   are plain C casts: the scheduler runs several `__CHP` calls first and the `fistp`s after. `fyl2x` is `log()`, `f2xm1` is `exp()`.
   Asm made only of ordinary instructions can't be detected.
 
