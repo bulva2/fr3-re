@@ -879,6 +879,16 @@ extern void overload_text_ui_object_text_functions(int type);
 extern void initialise_text_ui_object_functions(int type);
 
 /* ui_obj/list */
+extern void ui_object_list_item_function(UI_OBJECT *obj, int arg);
+extern float get_next_list_position(UI_OBJECT *list_object);
+extern float get_next_list_virtual_position(UI_OBJECT *list_object);
+extern void ui_object_destroy_list_items(UI_OBJECT *list);
+extern void simple_add_to_pop_up_list(wchar_t *text, UI_OBJECT *obj);
+extern UI_OBJECT *add_to_pop_up_list(wchar_t *text, UI_OBJECT *obj, UI_OBJECT *next_item, int list_id, int font_type, RGB_COLOUR font_colour);
+extern int count_number_of_list_items(UI_OBJECT *list);
+extern void func_48d5b0(UI_OBJECT *list);
+extern void copy_list_ui_object(UI_OBJECT *obj, LIST_UI_OBJECT *new_list, int unused, LIST_UI_OBJECT *list);
+extern UI_OBJECT *func_48d710(UI_OBJECT *list, int item);
 extern void overload_list_ui_object_create_functions(int type);
 extern void overload_list_ui_object_draw_functions(int type);
 extern void overload_list_ui_object_update_functions(int type);

@@ -241,7 +241,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 230 | `48c2c0-48c39b` | 4 | 4 | ? | modules5/ui/ui_obj/text/tx_fns.c |
 | 231 | `48c3a0-48c3cd` | 1 | 1 | ? | modules5/ui/ui_obj/text/tx_funcs.c |
 | 232 | `48c3d0-48d0d7` | 58 | 58 | ? | modules5/ui/ui_obj/text/tx_txt.c |
-| 233 | `48d0e0-48d747` | 10 |  | ? |  |
+| 233 | `48d0e0-48d747` | 10 | 10 | ? | modules5/ui/ui_obj/list/list.c |
 | 234 | `48d750-48d7fc` | 2 | 2 | ? | modules5/ui/ui_obj/list/li_creat.c |
 | 235 | `48d800-48db6c` | 2 | 2 | ? | modules5/ui/ui_obj/list/li_draw.c |
 | 236 | `48db70-48dcec` | 2 | 2 | ? | modules5/ui/ui_obj/list/li_updt.c |

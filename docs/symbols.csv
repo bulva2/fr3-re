@@ -1682,6 +1682,16 @@ address,name,kind,first seen
 0x0048ce00,get_text_ui_object_selected_font_colour_end_,code,src\modules5\ui\ui_obj\text\tx_txt.c
 0x0048ce10,get_text_ui_object_selected_font_colour_start_,code,src\modules5\ui\ui_obj\text\tx_txt.c
 0x0048ce20,overload_text_ui_object_text_functions_,code,src\modules5\ui\ui_obj\text\tx_txt.c
+0x0048d0e0,ui_object_list_item_function_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d130,get_next_list_position_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d1d0,get_next_list_virtual_position_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d2a0,ui_object_destroy_list_items_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d2f0,simple_add_to_pop_up_list_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d320,add_to_pop_up_list_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d580,count_number_of_list_items_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d5b0,func_48d5b0_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d6f0,copy_list_ui_object_,code,src\modules5\ui\ui_obj\list\list.c
+0x0048d710,func_48d710_,code,src\modules5\ui\ui_obj\list\list.c
 0x0048d750,create_list_ui_object_,code,src\modules5\ui\ui_obj\list\li_creat.c
 0x0048d7f0,overload_list_ui_object_create_functions_,code,src\modules5\ui\ui_obj\list\li_creat.c
 0x0048d800,draw_list_ui_object_,code,src\modules5\ui\ui_obj\list\li_draw.c
@@ -1700,6 +1710,7 @@ address,name,kind,first seen
 0x0048e6d0,ui_set_viewport_,code,src\modules5\ui\ui_man.c
 0x0048e730,ui_get_master_viewport_,code,src\modules5\ui\ui_man.c
 0x0048e880,ui_draw_text_,code,src\modules5\ui\ui_obj\area\ar_draw.c
+0x0048f710,func_48f710_,code,src\modules5\ui\ui_obj\list\list.c
 0x0048f760,ui_draw_texture_graphic_,code,src\modules5\ui\ui_obj\area\ar_draw.c
 0x004912c0,game_main_,code,src\unnamed\winmain.c
 0x00492a30,func_492a30_,code,src\fr3\source\entity\gameplay\gameplay.c
