@@ -206,7 +206,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 195 | `483c20-483c5b` | 1 | 1 | ? | modules5/ui/ui_obj/area/ar_funcs.c |
 | 196 | `483c60-484033` | 19 | 19 | ? | modules5/ui/ui_obj/area/ar_graph.c |
 | 197 | `484040-484d57` | 58 | 58 | ? | modules5/ui/ui_obj/area/ar_txt.c |
-| 198 | `484d60-485df8` | 14 |  | \modules5\ui\ui_obj\basic\basic.c |  |
+| 198 | `484d60-485df8` | 14 | 14 | \modules5\ui\ui_obj\basic\basic.c | modules5/ui/ui_obj/basic/basic.c |
 | 199 | `485e00-485fbd` | 3 | 3 | ? | modules5/ui/ui_obj/basic/ba_creat.c |
 | 200 | `485fc0-48612c` | 2 | 2 | ? | modules5/ui/ui_obj/basic/ba_draw.c |
 | 201 | `486130-486b4b` | 69 | 69 | ? | modules5/ui/ui_obj/basic/ba_flags.c |
@@ -214,8 +214,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 203 | `486f10-486f52` | 1 | 1 | ? | modules5/ui/ui_obj/basic/ba_funcs.c |
 | 204 | `486f60-487203` | 11 | 11 | ? | modules5/ui/ui_obj/basic/ba_links.c |
 | 205 | `487210-487323` | 7 | 7 | ? | modules5/ui/ui_obj/basic/ba_notif.c |
-| 206 | `487330-48901b` | 81 |  | ? |  |
-| 207 | `489020-489feb` | 57 |  | ? |  |
+| 206 | `487330-48901b` | 81 | 81 | ? | modules5/ui/ui_obj/basic/ba_pos.c |
+| 207 | `489020-489feb` | 57 | 57 | ? | modules5/ui/ui_obj/basic/ba_size.c |
 | 208 | `489ff0-48a1ac` | 2 | 2 | ? | modules5/ui/ui_obj/basic/ba_updt.c |
 | 209 | `48a1b0-48a1df` | 1 | 1 | ? | modules5/ui/ui_obj/graphic/graphic.c |
 | 210 | `48a1e0-48a36d` | 3 | 3 | ? | modules5/ui/ui_obj/graphic/gr_creat.c |
