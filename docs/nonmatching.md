@@ -31,6 +31,13 @@ orders of the five local declarations, renaming `lx`/`dtree`, ANSI vs K&R header
 separate variables for the two `code`/`extra` uses, the same temp pattern on the other send_code calls, `register`,
 `lx` assigned instead of initialised. Moving the temp `t` to function scope does move slots (but breaks other code).
 
+Dec 2026, from cgtemps.py (the ShellSort model is exact for this function, 276 temps): the six 4-byte slots are
+cross-block temps that each get a new location in sorted-list order. Ours: a temp (id167) -8, named `code` -0xc (length
+code), compiler temp id177 -0x10 (distance code), `ltree` -0x14, `lx` -0x18, `dtree` -0x1c; the original needs id177 before
+`code` and `dtree` before `lx`. No list with one temp removed, two removed, one inserted or two inserted (sizes 1/2/4,
+every position) sorts that way, so the original's temp list differs by more than a small edit here. Not tried yet:
+the length code as a compiler temp and the distance code as the named one (inlining `_length_code[lc]` changes code).
+
 ## `huft_build` (0x407400): what the slot map shows
 
 Mapping original to our offsets instruction by instruction: the two 64-byte arrays `c` and `x` are swapped (original
