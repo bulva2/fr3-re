@@ -48,20 +48,44 @@ typedef struct
 	LIST_LINK director_camera_link;
 	int data_a8;
 	int data_ac;
-	char data_b0[0x8];
+	int data_b0;
+	int data_b4;
 	CAMERA_SHAKE *shake;
 	int data_bc;
 	int data_c0;
 	int data_c4;
 	char data_c8[0x8];
 	float data_d0;
-	char data_d4[0x38];
+	char data_d4[0x14];
+	int *data_e8;
+	float *data_ec;
+	char data_f0[0x1c];
 	float field_of_view;
 	struct CAMERA_DATA_STRUCT *camera_data;
 	char data_114[0x20];
 	char name[0x20];
 	char data_154[0x20];
 } CAMERA_ENTITY;
+
+typedef struct CAR_CONTROL_STRUCT
+{
+	char data_0[0x4];
+	unsigned char data_4_0 : 7;
+	unsigned char data_4_7 : 1;
+	char data_5[0xc];
+	unsigned char data_11;
+	unsigned char data_12;
+	char data_13[0x25];
+	float data_38;
+} CAR_CONTROL;
+
+typedef struct CAR_DATA_208_STRUCT
+{
+	char data_0[0x44];
+	int data_44;
+	char data_48[0x10c];
+	int data_154;
+} CAR_DATA_208;
 
 typedef struct
 {
@@ -80,13 +104,39 @@ typedef struct
 	LIST_LINK director_subject_history_link;
 	LIST_LINK session_car_link;
 	LIST_LINK car_link;
-	int data_c0;
+	struct CAR_CONTROL_STRUCT *data_c0;
 	char data_c4[0x58];
 	int control_type;
 	char data_120[0xba];
 	unsigned char number_of_laps;
-	char data_1db[0x171];
+	char data_1db[0xd];
+	float data_1e8;
+	char data_1ec[0x8];
+	int data_1f4;
+	char data_1f8[0x10];
+	struct CAR_DATA_208_STRUCT *data_208;
+	char data_20c[0x140];
 } CAR_ENTITY;
+
+/* A director's part of the screen: the size, as a share of the area given by the two corners. */
+typedef struct
+{
+	float height;
+	float width;
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+} DIRECTOR_VIEWPORT;
+
+typedef struct
+{
+	float time;
+	float time_length;
+} DIRECTOR_TIMER;
+
+/* Called once by a director's next update. */
+typedef void (*DIRECTOR_FUNCTION)(ENTITY *director);
 
 typedef struct
 {
@@ -97,13 +147,35 @@ typedef struct
 	LIST_ROOT director_subject_history_root;
 	LIST_LINK director_link;
 	LIST_LINK update_link;
-	char data_40[0x34];
+	char data_40[0x4];
+	int data_44;
+	int data_48;
+	int data_4c;
+	float data_50;
+	DIRECTOR_TIMER *data_54;
+	char data_58[0x4];
+	int data_5c;
+	int data_60;
+	char data_64[0x8];
+	int camera_sequence_active;
+	char data_70[0x4];
 	struct SOUND_LISTENER_STRUCT *listener;
 	unsigned char reverb_active : 1;
-	char data_79[0x8b];
+	char data_79[0x3];
+	float slow_motion_time;
+	float slow_motion_time_length;
+	int slow_motion_active;
+	float data_88;
+	char data_8c[0x60];
+	int data_ec;
+	int data_f0;
+	int data_f4;
+	DIRECTOR_VIEWPORT (*viewports[3])[2][2];
 	int player_index;
-	int data_108;
-	char data_10c[0xc];
+	int active;
+	char data_10c[0x4];
+	int data_110;
+	DIRECTOR_FUNCTION function;
 } DIRECTOR_ENTITY;
 
 typedef struct
@@ -113,7 +185,8 @@ typedef struct
 	LIST_LINK update_link;
 	char data_20[0x8];
 	int player_index;
-	char data_2c[0x8];
+	int data_2c;
+	int data_30;
 	int data_34;
 	int data_38;
 	int data_3c;
@@ -173,7 +246,8 @@ typedef struct
 	LIST_LINK mounting_link;
 	char data_a0[0x1c];
 	CAMERA_SHAKE *shake;
-	char data_c0[0x1c];
+	float *data_c0;
+	char data_c4[0x18];
 } MOUNTING_ENTITY;
 
 typedef struct
@@ -210,6 +284,8 @@ typedef struct
 	char data_8[0xc];
 } SECTOR_ENTITY;
 
+#define NUMBER_OF_SESSION_PLAYER_CARS 2
+
 typedef struct
 {
 	LIST_ROOT director_root;
@@ -219,9 +295,19 @@ typedef struct
 	LIST_ROOT track_root;
 	LIST_LINK session_link;
 	LIST_LINK update_link;
-	char data_40[0xc];
+	char data_40[0x8];
+	int data_48;
 	int number_of_players;
-	char data_50[0x16c];
+	char data_50[0x8];
+	int data_58;
+	char data_5c[0x4];
+	unsigned char race_started : 1;
+	char data_61[0x3];
+	float data_64;
+	char data_68[0x10];
+	float race_timer;
+	char data_7c[0x138];
+	ENTITY *player_cars[NUMBER_OF_SESSION_PLAYER_CARS];
 } SESSION_ENTITY;
 
 typedef struct

@@ -1,0 +1,196 @@
+/* \fr3\source\entity\session\ss_updt.c. update_session_entity_fn and overload_session_update_functions are FR2's names
+   (FR2's update_session_race_intro_outro_timer became update_session_race_timer, after the error message); the others
+   are ours. */
+
+#include <float.h>
+#include <debug.h>
+#include <entity.h>
+#include <ent_data.h>
+#include <ev_push.h>
+#include <speech.h>
+#include <gameflow.h>
+#include <director.h>
+
+extern int func_492a30(void);
+extern int func_493660(int *data);
+extern void func_492fd0(void);
+extern void func_4a5430(void);
+extern void func_4b3440(void);
+extern int func_4b3490(void);
+extern void func_5019d0(int a);
+extern void func_501a00(int a);
+extern void func_524820(void);
+extern int func_524920(void);
+extern void func_5245c0(void);
+extern void func_5318f0(void);
+
+void update_session_race_timer(ENTITY *session);
+void start_race_from_ui(ENTITY *session);
+void start_race(ENTITY *session);
+void give_session_cars_to_computer(ENTITY *session);
+void release_cars(ENTITY *session);
+
+// FUNCTION: 0x4ec950
+void update_session_entity_fn(ENTITY *en)
+{
+	update_session_race_timer(en);
+}
+
+// FUNCTION: 0x4ec960
+void overload_session_update_functions(void)
+{
+	fn_update_entity[ENTITY_TYPE_SESSION] = update_session_entity_fn;
+}
+
+// FUNCTION: 0x4ec970
+void set_session_data_64(ENTITY *session, float value)
+{
+	((SESSION_ENTITY *)session->data)->data_64 = value;
+}
+
+// FUNCTION: 0x4ec9a0
+void update_session_race_timer(ENTITY *session)
+{
+	float timer = ((SESSION_ENTITY *)session->data)->race_timer;
+	int state = func_49c660();
+
+	switch (state)
+	{
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+			break;
+		case 6:
+			if (!get_speech_playing() && !get_camera_sequence_active(session))
+			{
+				if (!(int)((SESSION_ENTITY *)session->data)->race_started)
+				{
+					if (func_49c610() == 6)
+					{
+						int data;
+
+						if (func_492a30() == 1 && func_493660(&data))
+						{
+							func_492fd0();
+							start_race_from_ui(session);
+						}
+					}
+					else
+					{
+						start_race(session);
+						if (func_524920() != 1)
+							func_5245c0();
+						else
+							func_524820();
+					}
+				}
+				timer -= game_delta_time;
+				timer = timer < 0.0f ? 0.0f : timer > 100000.0f ? 100000.0f : timer;
+				((SESSION_ENTITY *)session->data)->race_timer = timer;
+			}
+			break;
+		case 5:
+			if (timer > 0.0f && timer - game_delta_time < 0.0f)
+				func_49ef10();
+			timer -= game_delta_time;
+			timer = timer < 0.0f ? 0.0f : timer > FLT_MAX ? FLT_MAX : timer;
+			((SESSION_ENTITY *)session->data)->race_timer = timer;
+			break;
+		default:
+#line 180 "\fr3\source\entity\session\ss_updt.c"
+			set_error_location(__FILE__, __LINE__, 0);
+			error_printf("update_session_race_timer, Illegal race state type: %d", state);
+			break;
+	}
+}
+
+/* Hands the cars to the computer before the start. */
+// FUNCTION: 0x4ecb50
+void give_session_cars_to_computer(ENTITY *session)
+{
+	ENTITY *car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+
+	while (car)
+	{
+		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->data_c0;
+		ENTITY *driver;
+		int player_index;
+
+		control->data_12 = 1;
+		func_497110(control, 0);
+		control->data_38 = 1.0f;
+		func_501a00(0);
+		driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
+		player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
+		if (player_index != -1)
+			func_4984f0(player_index, 1);
+		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
+	}
+}
+
+// FUNCTION: 0x4ecbf0
+void release_session_cars(void)
+{
+	release_cars(get_session_entity());
+}
+
+// FUNCTION: 0x4ecc00
+void release_cars(ENTITY *session)
+{
+	ENTITY *car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+
+	while (car)
+	{
+		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->data_c0;
+
+		control->data_12 = 0;
+		func_497120(control, 0);
+		if (func_512950(control) && !control->data_11)
+			control->data_4_7 = 1;
+		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
+	}
+	func_49c670(3);
+}
+
+// FUNCTION: 0x4ecc80
+void func_4ecc80(void)
+{
+	ENTITY *session = get_session_entity();
+
+	if (func_49c660() == 6)
+	{
+		release_cars(session);
+		((SESSION_ENTITY *)session->data)->race_timer = 0.0f;
+	}
+}
+
+// FUNCTION: 0x4eccb0
+void start_race_from_ui(ENTITY *session)
+{
+	give_session_cars_to_computer(session);
+	func_5019d0(0);
+	if (func_4b3490())
+	{
+		pop_to_stop_events();
+		func_49f9f0();
+		push_stop_events();
+		push_events(func_4a5430, "UI Events");
+		push_events(func_4b3440, "ui_error events");
+	}
+	else
+		func_49f9f0();
+	func_5318f0();
+	((SESSION_ENTITY *)session->data)->race_started = 1;
+}
+
+// FUNCTION: 0x4ecd20
+void start_race(ENTITY *session)
+{
+	give_session_cars_to_computer(session);
+	func_5019d0(0);
+	pop_session_sequence_events();
+	func_49f9f0();
+	func_5318f0();
+	((SESSION_ENTITY *)session->data)->race_started = 1;
+}

@@ -132,7 +132,7 @@ void create_sound_effect_sample_groups(ENTITY *en, SOUND_EFFECT_SAMPLE *sample)
 	{
 		if (loop < number_of_listeners)
 		{
-			ENTITY *director = func_4ebc50(session, loop);
+			ENTITY *director = get_director_entity(session, loop);
 
 			sample->groups[loop] = create_sound_effect_sample_group(en, director, sample, loop);
 			sample->instances[loop] = create_sound_effect_sample_instance(en, sample, loop);

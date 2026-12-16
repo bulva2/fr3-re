@@ -2,12 +2,12 @@
 
 #include <entity.h>
 #include <ent_data.h>
+#include <gameflow.h>
 
-extern int func_49c660(void);
 extern void overload_session_create_functions(void);
 extern void overload_session_destroy_functions(void);
 extern void overload_session_list_functions(void);
-extern void func_4ec960(void);
+extern void overload_session_update_functions(void);
 
 // FUNCTION: 0x4ebed0
 void overload_session_functions(void)
@@ -15,7 +15,7 @@ void overload_session_functions(void)
 	overload_session_create_functions();
 	overload_session_destroy_functions();
 	overload_session_list_functions();
-	func_4ec960();
+	overload_session_update_functions();
 }
 
 // FUNCTION: 0x4ebef0

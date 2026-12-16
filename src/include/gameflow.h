@@ -1,0 +1,25 @@
+/* The state of the game as a whole (0x49c580-0x49ca50, not decompiled yet). Header name is ours. */
+#ifndef GAMEFLOW_H
+#define GAMEFLOW_H
+
+#include <control.h>
+
+extern int func_49c5a0(void);
+extern int func_49c610(void);
+extern int func_49c660(void);
+extern void func_49c670(int state);
+extern char *func_49c790(void);
+extern void func_49eea0(EVENT *event);
+extern void func_49ef10(void);
+extern void func_49f9f0(void);
+extern int func_4a1020(void);
+extern int func_4a1e70(void);
+extern int func_4a1fe0(int player_index);
+
+/* the time of the last frame, and the functions that slow it down */
+extern float game_delta_time;
+
+extern void func_4f8ff0(int a);
+extern void func_4f9000(void);
+
+#endif

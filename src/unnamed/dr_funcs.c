@@ -4,9 +4,8 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <ev_push.h>
+#include <director.h>
 
-extern void func_50c9d0(int data);
-extern void func_4984f0(int player_index, int computer);
 extern void overload_driver_create_functions(void);
 extern void overload_driver_destroy_functions(void);
 extern void overload_driver_list_functions(void);

@@ -1,0 +1,34 @@
+/* Object 438: one function at 0x4ec8b0; original name and file unknown (names are addresses). */
+
+#include <entity.h>
+#include <ent_data.h>
+#include <gameflow.h>
+
+extern int func_524900(void);
+extern int func_524920(void);
+extern void func_532a50(int a, int b, int c, int d, int e);
+
+// FUNCTION: 0x4ec8b0
+void func_4ec8b0(ENTITY *session)
+{
+	char *data;
+	int loop;
+
+	if (func_524920() == 1 || func_524900() == 3)
+		return;
+	data = func_49c790() + 0x20;
+	for (loop = 0; loop < NUMBER_OF_SESSION_PLAYER_CARS; loop++)
+	{
+		ENTITY *car = ((SESSION_ENTITY *)session->data)->player_cars[loop];
+
+		if (car)
+		{
+			CAR_DATA_208 *data_208 = ((CAR_ENTITY *)car->data)->data_208;
+			int value = (int)(((CAR_ENTITY *)car->data)->data_1e8 * 1000.0f);
+			int b = func_4a1020();
+			int a = *(int *)(data + 0x50);
+
+			func_532a50(a, b, data_208->data_44, data_208->data_154, value);
+		}
+	}
+}

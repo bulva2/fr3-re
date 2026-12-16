@@ -194,6 +194,7 @@ extern void initialise_entity_list_default_functions(void);
 extern void insert_entity_into_parents_child_list(ENTITY *en, LIST_TYPES type, ENTITY *parent, ENTITY *pred);
 extern void delete_entity_from_parents_child_list(ENTITY *en, LIST_TYPES type);
 extern void unlink_entity_children(ENTITY *en, LIST_TYPES list);
+extern ENTITY *get_entity_child_succ_circular(ENTITY *en, LIST_TYPES type);
 extern void debug_fatal_invalid_list_type_function(ENTITY *en, LIST_TYPES list_type, char *file, int line);
 extern void set_entity_list_no_parent_on_insert_flag(int flag);
 extern void initialise_entity_update_default_functions(void);

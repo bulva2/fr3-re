@@ -142,7 +142,7 @@ extern void update_reverb_ranges(ENTITY *en);
 extern int func_45e6a0(void);
 extern TRACK_ANIMATING_OBJECT *func_45e6b0(void);
 extern char *func_49c580(void);
-extern ENTITY *func_4ebc50(ENTITY *session, int player_index);
+extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void func_4e4cd0(ENTITY *director, int active);
 extern void func_51d430(SOUND_GROUP *group, float volume);
 

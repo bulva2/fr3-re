@@ -1,0 +1,195 @@
+/* \fr3\source\entity\people\director\director.c. get_director_player_mode and set_active_camera_for_director are FR2's
+   names, the others ours. */
+
+#include <debug.h>
+#include <entity.h>
+#include <ent_data.h>
+#include <gameflow.h>
+#include <director.h>
+
+// FUNCTION: 0x4e5c90
+void activate_director(ENTITY *director)
+{
+	((DIRECTOR_ENTITY *)director->data)->active = 1;
+	func_4e43f0(director);
+}
+
+// FUNCTION: 0x4e5cb0
+void deactivate_director(ENTITY *director)
+{
+	DIRECTOR_ENTITY *data = director->data;
+	int player_index = data->player_index;
+
+	func_516dd0(player_index, 0, 0);
+	func_516dd0(player_index, 1, 0);
+	data->active = 0;
+	((DIRECTOR_ENTITY *)director->data)->camera_sequence_active = 0;
+	unlink_entity_children(director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
+}
+
+// FUNCTION: 0x4e5d00
+void start_director_slow_motion(ENTITY *director, float time_length)
+{
+	((DIRECTOR_ENTITY *)director->data)->slow_motion_active = 1;
+	((DIRECTOR_ENTITY *)director->data)->slow_motion_time = 0.0f;
+	((DIRECTOR_ENTITY *)director->data)->slow_motion_time_length = time_length;
+	func_4f8ff0(0);
+}
+
+// FUNCTION: 0x4e5d40
+DIRECTOR_FUNCTION get_director_function(ENTITY *director)
+{
+	return ((DIRECTOR_ENTITY *)director->data)->function;
+}
+
+// FUNCTION: 0x4e5d50
+void set_director_function(ENTITY *director, DIRECTOR_FUNCTION function)
+{
+	((DIRECTOR_ENTITY *)director->data)->function = function;
+}
+
+// FUNCTION: 0x4e5d60
+int get_director_default_camera_group(ENTITY *director)
+{
+	int type = func_4a1fe0(((DIRECTOR_ENTITY *)director->data)->player_index);
+	int group;
+
+	switch (type)
+	{
+		case 1:
+			group = 1;
+			break;
+		case 2:
+			if (func_49c610() == 3)
+				group = 3;
+			else
+				group = 2;
+			break;
+		case 3:
+			group = 3;
+			break;
+		default:
+			group = 0;
+#line 225 "\fr3\source\entity\people\director\director.c"
+			set_error_location(__FILE__, __LINE__, 0);
+			error_printf("Invalid Default Camera Group Type %d", type);
+			break;
+	}
+	return group;
+}
+
+// FUNCTION: 0x4e5dd0
+DIRECTOR_VIEWPORT *get_director_viewport(ENTITY *director)
+{
+	DIRECTOR_VIEWPORT (**viewports)[2][2] = ((DIRECTOR_ENTITY *)director->data)->viewports;
+	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
+	int number = ((SESSION_ENTITY *)session->data)->number_of_players - 1;
+	int player_index = ((DIRECTOR_ENTITY *)director->data)->player_index;
+	DIRECTOR_VIEWPORT (*viewport)[2][2];
+
+	if (number < 0)
+		number = 0;
+	viewport = viewports[get_director_player_mode(director)];
+	if (func_4a1e70() == 2)
+		return &viewport[2][number][player_index];
+	return &viewport[1][number][player_index];
+}
+
+// FUNCTION: 0x4e5e70
+int get_director_player_mode(ENTITY *director)
+{
+	int mode = 2;
+	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
+
+	if (get_number_of_active_directors(session) == 1)
+		mode = 1;
+	return mode;
+}
+
+// FUNCTION: 0x4e5eb0
+void set_director_viewport_size(DIRECTOR_VIEWPORT *viewport, int aspect_ratio)
+{
+	switch (aspect_ratio)
+	{
+		case 1:
+			viewport->width = 4.0f;
+			viewport->height = 3.0f;
+			break;
+		case 2:
+			viewport->width = 16.0f;
+			viewport->height = 9.0f;
+			break;
+		default:
+			viewport->width = 0.0f;
+			viewport->height = 0.0f;
+#line 369 "\fr3\source\entity\people\director\director.c"
+			set_error_location(__FILE__, __LINE__, 0);
+			error_printf("Invalid Director Viewport Aspect Ratio Type %d", aspect_ratio);
+			break;
+	}
+	viewport->width = (viewport->x2 - viewport->x1) * viewport->width;
+	viewport->height = (viewport->y2 - viewport->y1) * viewport->height;
+}
+
+// FUNCTION: 0x4e5f30
+void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int instant, int data)
+{
+	int data_110;
+
+	get_session_entity();
+	data_110 = ((DIRECTOR_ENTITY *)director->data)->data_110;
+	if (!data_110)
+	{
+		ENTITY *active = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
+			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
+
+		if (active != camera)
+		{
+			if (active)
+			{
+				unlink_entity_children(director, LIST_TYPE_DIRECTOR_CAMERA_HISTORY);
+				insert_entity_into_parents_child_list(active, LIST_TYPE_DIRECTOR_CAMERA_HISTORY, director, 0);
+			}
+			func_4e4310(director, camera, data);
+			if (instant == 1)
+			{
+				((DIRECTOR_ENTITY *)director->data)->data_50 = 1.0f;
+				((DIRECTOR_ENTITY *)director->data)->data_4c = 1;
+			}
+			else
+			{
+				func_4e3ce0(director);
+				((DIRECTOR_ENTITY *)director->data)->data_4c = 0;
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x4e5ff0
+void func_4e5ff0(ENTITY *director, ENTITY *camera)
+{
+	int id = ((CAMERA_ENTITY *)camera->data)->data_b0;
+	ENTITY *new_camera = func_4e2ed0(director, 0, &id, 1);
+
+	if (new_camera)
+	{
+		func_4d3390(new_camera, 0);
+		insert_entity_into_parents_child_list(new_camera, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE, director, 0);
+	}
+}
+
+// FUNCTION: 0x4e6050
+void update_director_shake(ENTITY *director, float time)
+{
+	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
+		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
+	ENTITY *mounting;
+	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)camera->data)->shake;
+
+	if (shake)
+		func_4d6290(camera, time);
+	mounting = fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
+	shake = ((MOUNTING_ENTITY *)mounting->data)->shake;
+	if (shake)
+		func_4d96e0(mounting, time);
+}

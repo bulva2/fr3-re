@@ -217,7 +217,7 @@ ENTITY *get_sound_effect_entity(int sub_type)
 int get_sound_effect_listener_active(int listener)
 {
 	int active = 0;
-	ENTITY *director = func_4ebc50(get_session_entity(), listener);
+	ENTITY *director = get_director_entity(get_session_entity(), listener);
 
 	if (director)
 	{

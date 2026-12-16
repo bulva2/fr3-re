@@ -72,7 +72,7 @@ void update_static_sound(ENTITY *en, SOUND_EFFECT_SAMPLE *sample)
 
 	while (director)
 	{
-		if (((DIRECTOR_ENTITY *)director->data)->data_108)
+		if (((DIRECTOR_ENTITY *)director->data)->active)
 		{
 			ENTITY *car = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 				LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
