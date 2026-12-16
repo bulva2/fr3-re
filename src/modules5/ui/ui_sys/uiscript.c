@@ -131,15 +131,13 @@ UI_OBJECT *get_common_ui_object(void)
 // FUNCTION: 0x47db00
 UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_object, int add_to_separate_script_file_objects)
 {
-	TAG_MEMORY_FILE tag_file;
+	int object_count;
 	int tag;
-	int current_parent_index;
-	UI_OBJECT *parent_object[20];
-	UI_OBJECT *current_object;
 	UI_OBJECT *first_object;
 	UI_OBJECT *screen;
-	int object_count;
+	TAG_MEMORY_FILE tag_file;
 	int i;
+	int eof;
 
 	tag_file.type = TAG_FILE_ASCII;
 	tag_file.file = safe_memory_file_open(ui_memory_pool, filename);
@@ -148,6 +146,10 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 	screen = 0;
 	if (tag_file.file)
 	{
+		UI_OBJECT *parent_object[20];
+		int current_parent_index;
+		UI_OBJECT *current_object;
+
 		for (i = 0; i < 20; i++)
 		{
 			if (!i)
@@ -157,14 +159,15 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 		}
 		current_parent_index = 0;
 		current_object = 0;
-		while (1)
+		eof = 0;
+		while (!eof)
 		{
 			tag = get_next_file_tag(&tag_file, 5);
 			switch (tag)
 			{
 				case FILE_TAG_END:
-					safe_memory_file_close(ui_memory_pool, tag_file.file);
-					goto end;
+					eof = 1;
+					break;
 				case UI_FILE_TAG_TYPE:
 				{
 					int ui_type;
@@ -254,20 +257,20 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				case UI_FILE_TAG_CONNECTION:
 				{
 					char this_id[128];
-					char connect_up_id[128];
-					char connect_down_id[128];
 					char connect_left_id[128];
 					char connect_right_id[128];
+					char connect_down_id[128];
+					char connect_up_id[128];
 					wchar_t wthis_id[128];
-					wchar_t wconnect_up_id[128];
-					wchar_t wconnect_down_id[128];
 					wchar_t wconnect_left_id[128];
 					wchar_t wconnect_right_id[128];
+					wchar_t wconnect_down_id[128];
+					wchar_t wconnect_up_id[128];
 					UI_OBJECT *this_obj;
-					UI_OBJECT *connect_up_obj;
-					UI_OBJECT *connect_down_obj;
 					UI_OBJECT *connect_left_obj;
+					UI_OBJECT *connect_down_obj;
 					UI_OBJECT *connect_right_obj;
+					UI_OBJECT *connect_up_obj;
 
 					get_next_file_string(&tag_file, this_id, 128);
 					get_next_file_string(&tag_file, connect_up_id, 128);
@@ -302,13 +305,13 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				case UI_FILE_TAG_CREATE_TEXTURE_GRAPHIC:
 				case UI_FILE_TAG_CREATE_TEXTURE_GRAPHIC_COLLECTION:
 				{
+					int usage_flags;
 					char texture_filename[128];
 					int load_type;
-					int usage_flags;
 
 					get_next_file_string(&tag_file, texture_filename, 128);
 					load_type = get_next_file_int(&tag_file);
-					usage_flags = (get_next_file_int(&tag_file) != 0) + 1;
+					usage_flags = get_next_file_int(&tag_file) ? 2 : 1;
 					if (tag == UI_FILE_TAG_CREATE_TEXTURE_GRAPHIC_COLLECTION)
 						create_ui_texture_graphic_collection(texture_filename, load_type, usage_flags);
 					else
@@ -357,10 +360,10 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 				case UI_FILE_TAG_FONT_COLOUR_START:
 				{
-					unsigned char red;
+					unsigned char alpha;
 					unsigned char green;
 					unsigned char blue;
-					unsigned char alpha;
+					unsigned char red;
 
 					red = get_next_file_int(&tag_file);
 					green = get_next_file_int(&tag_file);
@@ -371,10 +374,10 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 				case UI_FILE_TAG_HIGHLIGHTED_COLOUR:
 				{
-					unsigned char red;
+					unsigned char alpha;
 					unsigned char green;
 					unsigned char blue;
-					unsigned char alpha;
+					unsigned char red;
 
 					red = get_next_file_int(&tag_file);
 					green = get_next_file_int(&tag_file);
@@ -453,7 +456,7 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 					break;
 				}
 				case UI_FILE_TAG_OFFSET_TIME:
-					set_ui_object_offset_time(current_object, get_next_file_float_quantized(&tag_file));
+					{ float value; value = get_next_file_float_quantized(&tag_file); set_ui_object_offset_time(current_object, value); }
 					break;
 				case UI_FILE_TAG_OPEN_BRACKET:
 					current_parent_index++;
@@ -532,15 +535,15 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				case UI_FILE_TAG_TEXT:
 				{
 					char enum_string[128];
-					wchar_t wenum_string[128];
+					int text_array_size;
 					int text_enum;
 					wchar_t **text_array_tags;
-					int text_array_size;
+					wchar_t wenum_string[128];
 
+					text_enum = 0;
 					text_array_tags = get_ui_system_text_array_tags();
 					text_array_size = get_ui_system_text_array_size();
 					get_next_file_string(&tag_file, enum_string, 128);
-					text_enum = 0;
 					if (strcmp(enum_string, "0") && text_array_tags)
 					{
 						char_to_wchar(wenum_string, enum_string);
@@ -575,7 +578,7 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 					break;
 				}
 				case UI_FILE_TAG_TIME_LENGTH:
-					set_ui_object_time_length(current_object, get_next_file_float_quantized(&tag_file));
+					{ float value; value = get_next_file_float_quantized(&tag_file); set_ui_object_time_length(current_object, value); }
 					break;
 				case UI_FILE_TAG_WORD_WRAP:
 				{
@@ -598,7 +601,13 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 						prototype = get_ui_object(common_ui_object, wid);
 					if (screen && !prototype)
 						prototype = get_ui_object(screen, wid);
-					if (!prototype)
+					if (prototype)
+					{
+						current_object = copy_ui_object(prototype);
+						if (parent_object[current_parent_index])
+							fn_set_ui_object_parent[current_object->type](current_object, parent_object[current_parent_index]);
+					}
+					else
 					{
 						int line;
 
@@ -607,18 +616,12 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 						set_error_location(__FILE__, __LINE__, 0);
 						error_printf("\n\n......INHERIT FAILED....... \n.....Prototype object not found.....\n\n\nFILE : %s\nLINE : %d\nGIVEN PROTOTYPE ID : %s", filename, line, id);
 					}
-					else
-					{
-						current_object = copy_ui_object(prototype);
-						if (parent_object[current_parent_index])
-							fn_set_ui_object_parent[current_object->type](current_object, parent_object[current_parent_index]);
-					}
 					break;
 				}
 				default:
 				{
-					char word[256];
 					int line;
+					char word[256];
 
 					get_next_file_word(&tag_file, word, 256);
 					line = get_file_line_number(&tag_file) + 1;
@@ -629,6 +632,7 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 			}
 		}
+		safe_memory_file_close(ui_memory_pool, tag_file.file);
 	}
 	else
 	{
@@ -636,7 +640,6 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("unable to open ui file  %s", filename);
 	}
-end:
 	return first_object;
 }
 

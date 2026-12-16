@@ -2398,7 +2398,7 @@ address,size,name,status,score
 0x0047d9a0,87,copy_ui_object,matching,100.00
 0x0047da00,24,read_common_ui_script_file,matching,100.00
 0x0047da20,6,get_common_ui_object,matching,100.00
-0x0047db00,2734,read_ui_designer_script_file,nonmatching,56.31
+0x0047db00,2734,read_ui_designer_script_file,nonmatching,91.40
 0x0047e5b0,14,read_ui_script_file,matching,100.00
 0x0047e5c0,34,get_next_file_float_quantized,matching,100.00
 0x0047e5f0,32,get_file_line_number,matching,100.00

@@ -25,5 +25,5 @@
 <text class="muted" x="24" y="106" font-size="13">Accuracy, exact (by bytes)</text>
 <text x="376" y="106" font-size="13" text-anchor="end">94.24%</text>
 <text class="muted" x="24" y="126" font-size="13">Accuracy, average (per function)</text>
-<text x="376" y="126" font-size="13" text-anchor="end">99.83%</text>
+<text x="376" y="126" font-size="13" text-anchor="end">99.84%</text>
 </svg>

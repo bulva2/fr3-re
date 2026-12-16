@@ -270,15 +270,24 @@ Our split doesn't follow the statement count (82 statements: still 38; 62: no sp
 `INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
 real-colour group (7,900 variants), loop counter types.
 
-## read_ui_designer_script_file (0x47db00, src/modules5/ui/ui_sys/uiscript.c): registers
+## read_ui_designer_script_file (0x47db00, src/modules5/ui/ui_sys/uiscript.c): 7 stack slots
 
-27 of about 750 instructions, registers and stack slots only; the frame size is right. Left: OPEN/CLOSE_BRACKET's index (original
-`xor ebx; lea edi,[eax-1]`), the byte registers of COLOUR_END, CREATE_TEXTURE_GRAPHIC's `tag` (EAX, ours ECX), TEXT (text_enum in
-EDI and text_array_size spilled, ours the other way round) and INHERIT's error (filename in EDX, ours EBX). Known: registers follow
-the number of locals, not their declaration order (12,000 orders and scopes: same registers); the five y floats must be locals (gaps
-in the original's frame) and OFFSET_TIME/TIME_LENGTH have none. An `index` local in CLOSE_BRACKET gives its shape but breaks the
-others. Ruled out: 60 spellings of TEXT, FR2's `eof` flag as while/do-while/break (the `goto end` gives the original's loop exit),
-int/char/struct colour locals. No variant ever had TEXT or INHERIT right.
+All registers and instructions match; 7 four-byte stack slots are wrong (filename, tag, object_count, screen/first_object,
+one connection object, text_array_size, one float of SIZE_END). What fixed the registers (do not undo):
+- FR2's `eof` local: `while (!eof)`, `case FILE_TAG_END: eof = 1; break;` and the file closed after the loop. Found by dumping
+  the register allocator's conflict list (breakpoint at 0x694720ea in wccd386.dll, the SortList call of SortConflicts; node:
+  next@0, name@8, start_block@0xc, savings@0x14) and searching offline for the list edit that gives the original's order.
+- INHERIT as `if (prototype) ... else error`; `text_enum = 0;` before the text array calls; `parent_object`,
+  `current_parent_index` and `current_object` scoped to the `if (tag_file.file)` block; OFFSET_TIME and TIME_LENGTH through
+  a `float value` local; `usage_flags = get_next_file_int(&tag_file) ? 2 : 1`. Together these also put every array of the
+  other cases on its slot.
+
+The slots left cross scopes (`filename` is a parameter), so declaration order alone can't fix them: 48,000 orders stop at 7.
+The compiler's list of temps must still differ by an entry or two. A climb over spellings and orders got to 4 slots, with
+some of: colour locals as `char` with an `(unsigned char)` cast, `x`/`y` instead of `w`/`h` in SIZE_END, `!= 0` tests, the
+two `if`s of TEXT nested, `int text_enum = 0;`, an unused `usage_index`, each HIGHLIGHTED_* case with its own `break`. Not
+worked out which of them matter. Next: isolate those, then search list edits offline with tools/cgtemps.py's `shell_sort`.
+The slot score can't see the order of `first_object = 0; object_count = 0; screen = 0;`: check it with match.py.
 
 ## initialise_list_type_names (0x4edb10, src/fr3/source/entity/system/en_funcs/en_list.c): operand order
 
