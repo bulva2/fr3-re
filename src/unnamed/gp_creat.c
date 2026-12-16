@@ -1,4 +1,4 @@
-/* Entity system, gp_creat.c (our name, after FR2's file layout). Names from FR2's pattern; type 11 is FR3-only (unknown).
+/* Entity system, gp_creat.c (our name, after FR2's file layout). Names from FR2's pattern;
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
 #include <string.h>
@@ -11,7 +11,7 @@ extern void initialise_gameplay_entity(ENTITY *en);
 // FUNCTION: 0x4f05f0
 ENTITY *create_gameplay_entity_fn(int type, void *data)
 {
-	ENTITY *en = func_4ee5d0(type);
+	ENTITY *en = get_free_entity(type);
 
 	if (en)
 	{
@@ -26,5 +26,5 @@ ENTITY *create_gameplay_entity_fn(int type, void *data)
 // FUNCTION: 0x4f0640
 void overload_gameplay_create_functions(void)
 {
-	create_table_8db8d0[ENTITY_TYPE_GAMEPLAY] = create_gameplay_entity_fn;
+	fn_create_entity[ENTITY_TYPE_GAMEPLAY] = create_gameplay_entity_fn;
 }

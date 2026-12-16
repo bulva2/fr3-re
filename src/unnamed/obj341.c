@@ -1,9 +1,9 @@
 /* Object 341: small function(s) at 0x4d2660; original names and file unknown (names are addresses). */
 
-extern void func_4d2790(int a);
+extern void overload_mobile_list_functions(int a);
 
 // FUNCTION: 0x4d2660
 void func_4d2660(int a)
 {
-	func_4d2790(a);
+	overload_mobile_list_functions(a);
 }

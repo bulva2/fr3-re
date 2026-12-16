@@ -285,3 +285,15 @@ int/char/struct colour locals. No variant ever had TEXT or INHERIT right.
 The order reacts to the locals' declaration order and scope: a climb over both got to 26 misplaced and was still improving.
 Unused locals, initialised declarations, casts and enum/unsigned types change nothing. Reading a float straight into the call
 instead of through a local breaks the code. A simulation of the cg's ShellSort (temps.c) didn't reproduce our own build's order.
+
+## initialise_list_type_names (0x4edb10, src/fr3/source/entity/system/en_funcs/en_list.c): operand order
+
+One instruction: the original's loop has `lea ecx, [eax+esi]` (offset + pointer), ours `[esi+eax]`. initialise_entity_type_names
+(en_type.c), the same function for the entity types, matches. Ruled out: about 2,500 spellings of the loop, index, table access and
+allocation, the globals' definition order, a static or plain `char *` table.
+
+## create_session_entity_fn (0x4eb430, src/unnamed/ss_creat.c): registers
+
+Two registers swapped: the original keeps `type` in EDI and the returned entity in ESI, ours the other way round. Known: the data is
+stored before the type, and memset takes the pointer from a local. Ruled out: about 1,700 spellings (a second entity variable, early
+return, parameter types, declaration and statement order).

@@ -18,5 +18,5 @@ void update_gameplay_entity_fn(void)
 // FUNCTION: 0x4f1a00
 void overload_gameplay_update_functions(void)
 {
-	update_table_8e07f0[ENTITY_TYPE_GAMEPLAY] = update_gameplay_entity_fn;
+	fn_update_entity[ENTITY_TYPE_GAMEPLAY] = update_gameplay_entity_fn;
 }

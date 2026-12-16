@@ -1,7 +1,6 @@
 /* \fr3\source\entity\gameplay\gameplay.c - the gameplay entity: a message list that the game rules (one set per
    game mode) consume through callbacks. Original range 0x4efef0-0x4f05e7. Names from FR2's gameplay.c stabs.
-   FR3 has two callbacks FR2 doesn't (offsets 0x360, 0x364) and numbers its message types differently; the cases
-   below are named after the callback they call. */
+   FR3 has two callbacks FR2 doesn't (offsets 0x360, 0x364) and numbers its message types differently. */
 
 #include <string.h>
 #include <debug.h>
@@ -14,24 +13,6 @@ typedef void (*GAMEPLAY_FUNCTION)(void);
 typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER)(ENTITY *sender);
 typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET)(ENTITY *sender, ENTITY *target);
 typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET_AND_FORCE)(ENTITY *sender, ENTITY *target, float force);
-
-typedef enum MESSAGE_TYPES
-{
-	MESSAGE_TYPE_ALL,
-	MESSAGE_TYPE_LINK_CHILD,
-	MESSAGE_TYPE_LINK_PARENT,
-	MESSAGE_TYPE_UNLINK_CHILD,
-	MESSAGE_TYPE_UNLINK_PARENT,
-	MESSAGE_TYPE_GAMEPLAY_END_RACE,
-	MESSAGE_TYPE_GAMEPLAY_PAUSE_RACE,
-	MESSAGE_TYPE_GAMEPLAY_PER_LAP,
-	MESSAGE_TYPE_GAMEPLAY_PER_CHECKPOINT,
-	MESSAGE_TYPE_GAMEPLAY_PER_CAR_COLLISION,
-	MESSAGE_TYPE_GAMEPLAY_PER_OBSTACLE_COLLISION,
-	MESSAGE_TYPE_GAMEPLAY_DRAFTING,
-	MESSAGE_TYPE_GAMEPLAY_PER_FRAME,
-	NUM_MESSAGE_TYPES
-} message_types;
 
 typedef struct GAMEPLAY_MESSAGE
 {
@@ -107,7 +88,7 @@ void create_gameplay_entity(void)
 // FUNCTION: 0x4eff10
 void destroy_gameplay_entity(void)
 {
-	destroy_entity_family_functions[gameplay_entity->type](gameplay_entity);
+	fn_destroy_entity_family[gameplay_entity->type](gameplay_entity);
 	set_gameplay_entity(NULL);
 }
 
@@ -129,42 +110,42 @@ void initialise_gameplay_system(int game_type)
 	set_all_gameplay_function_ptrs_to_null();
 	switch (game_type)
 	{
-		case 1:
+		case MESSAGE_TYPE_LINK_CHILD:
 			func_4f3e90(0);
 			if (func_492a30())
 				goto online; /* the block sits after case 7 in the original */
 			break;
-		case 6:
+		case MESSAGE_TYPE_GAMEPLAY_PAUSE_RACE:
 			func_4f1a10();
 			break;
-		case 9:
+		case MESSAGE_TYPE_GAMEPLAY_PER_CAR_COLLISION:
 			func_4f5bb0(0.0f, 0.0f);
 			break;
-		case 5:
+		case MESSAGE_TYPE_GAMEPLAY_END_RACE:
 			func_4f2310();
 			break;
-		case 3:
+		case MESSAGE_TYPE_UNLINK_CHILD:
 			func_4f27b0();
 			break;
-		case 4:
+		case MESSAGE_TYPE_UNLINK_PARENT:
 			func_4f2db0();
 			break;
-		case 7:
+		case MESSAGE_TYPE_GAMEPLAY_PER_FRAME:
 			func_4f36d0();
 			break;
 		online:
 			func_4f69c0();
 			break;
-		case 2:
+		case MESSAGE_TYPE_LINK_PARENT:
 			func_4f3e90(1);
 			break;
-		case 8:
+		case MESSAGE_TYPE_GAMEPLAY_PER_LAP:
 			func_4f44d0();
 			break;
-		case 10:
+		case MESSAGE_TYPE_GAMEPLAY_AI:
 			func_4f53f0();
 			break;
-		case 11:
+		case MESSAGE_TYPE_GAMEPLAY_364:
 			func_4f6590();
 			break;
 		default:
@@ -271,51 +252,51 @@ void process_gameplay_message_list(void)
 			GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET function_with_sender_and_target;
 			GAMEPLAY_FUNCTION_WITH_SENDER function_with_sender;
 
-			case 0:
-			case 1:
-			case 2:
-			case 3:
-			case 4:
-			case 6:
+			case MESSAGE_TYPE_ALL:
+			case MESSAGE_TYPE_LINK_CHILD:
+			case MESSAGE_TYPE_LINK_PARENT:
+			case MESSAGE_TYPE_UNLINK_CHILD:
+			case MESSAGE_TYPE_UNLINK_PARENT:
+			case MESSAGE_TYPE_GAMEPLAY_PAUSE_RACE:
 				break;
-			case 7:
+			case MESSAGE_TYPE_GAMEPLAY_PER_FRAME:
 				function = raw->gameplay_per_frame_function_ptr;
 				if (function)
 					function();
 				break;
-			case 11:
+			case MESSAGE_TYPE_GAMEPLAY_364:
 				function_with_sender_and_target_and_force = raw->gameplay_function_ptr_364;
 				if (function_with_sender_and_target_and_force)
 					function_with_sender_and_target_and_force(raw->gameplay_message_list[process_loop].sender, raw->gameplay_message_list[process_loop].target, raw->gameplay_message_list[process_loop].force);
 				break;
-			case 12:
+			case MESSAGE_TYPE_GAMEPLAY_PER_OBSTACLE_COLLISION:
 				function_with_sender_and_target_and_force = raw->gameplay_per_obstacle_collision_function_ptr;
 				if (function_with_sender_and_target_and_force)
 					function_with_sender_and_target_and_force(raw->gameplay_message_list[process_loop].sender, raw->gameplay_message_list[process_loop].target, raw->gameplay_message_list[process_loop].force);
 				break;
-			case 9:
+			case MESSAGE_TYPE_GAMEPLAY_PER_CAR_COLLISION:
 				function_with_sender_and_target = raw->gameplay_per_car_collision_function_ptr;
 				if (function_with_sender_and_target)
 					function_with_sender_and_target(raw->gameplay_message_list[process_loop].sender, raw->gameplay_message_list[process_loop].target);
 				break;
-			case 10:
+			case MESSAGE_TYPE_GAMEPLAY_AI:
 				function_with_sender_and_target = raw->gameplay_ai_function_ptr;
 				if (function_with_sender_and_target)
 					function_with_sender_and_target(raw->gameplay_message_list[process_loop].sender, raw->gameplay_message_list[process_loop].target);
 				break;
-			case 8:
+			case MESSAGE_TYPE_GAMEPLAY_PER_LAP:
 				function_with_sender = raw->gameplay_per_lap_function_ptr;
 				if (function_with_sender)
 					function_with_sender(raw->gameplay_message_list[process_loop].sender);
 				break;
-			case 13:
+			case MESSAGE_TYPE_GAMEPLAY_DRAFTING:
 				function_with_sender_and_target = raw->gameplay_drafting_function_ptr;
 				if (function_with_sender_and_target)
 					function_with_sender_and_target(raw->gameplay_message_list[process_loop].sender, raw->gameplay_message_list[process_loop].target);
 				break;
 			case MESSAGE_TYPE_GAMEPLAY_END_RACE:
 				function = raw->gameplay_end_race_function_ptr;
-				func_4eb3c0();
+				get_session_entity();
 				if (function)
 				{
 					func_49c7e0();

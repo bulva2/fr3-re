@@ -2,3 +2,4 @@ address,name,module,module_start,module_end
 0x005331f0,sprintf_,clib3r.lib:sprintf,0x005331f0,0x00533211
 0x00587978,__8087cw,game data read by clib3r.lib:chk8087,0x00587978,0x0058797a
 0x00534720,strcmpi_,clib3r.lib:strcmpi,0x00534720,0x00534725
+0x00592248,_entity_attribute_database,game data nothing references (en_attrs.c),0x00592248,0x0059225c

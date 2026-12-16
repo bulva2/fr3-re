@@ -10,5 +10,5 @@ void update_team_entity_fn(void)
 // FUNCTION: 0x4eef80
 void overload_team_update_functions(void)
 {
-	update_table_8e07f0[ENTITY_TYPE_TEAM] = update_team_entity_fn;
+	fn_update_entity[ENTITY_TYPE_TEAM] = update_team_entity_fn;
 }

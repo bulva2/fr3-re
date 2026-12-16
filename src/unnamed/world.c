@@ -1,4 +1,4 @@
-/* Entity system, world.c (our name, after FR2's file layout). Names from FR2's pattern; type 11 is FR3-only (unknown).
+/* Entity system, world.c (our name, after FR2's file layout). Names from FR2's pattern;
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
 #include <stddef.h>
@@ -16,7 +16,7 @@ void create_world_entity(void)
 // FUNCTION: 0x4d2620
 void destroy_world_entity(void)
 {
-	destroy_entity_family_functions[world_entity->type](world_entity);
+	fn_destroy_entity_family[world_entity->type](world_entity);
 	set_world_entity(NULL);
 }
 

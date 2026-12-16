@@ -4,7 +4,7 @@
 
 extern void func_4e3770(void);
 extern void func_4e3940(void);
-extern void func_4e4700(void);
+extern void overload_director_list_functions(void);
 extern void func_4e5c80(void);
 
 // FUNCTION: 0x4e3d30
@@ -13,6 +13,6 @@ void overload_director_functions(void)
 	overload_mobile_functions(ENTITY_TYPE_DIRECTOR);
 	func_4e3770();
 	func_4e3940();
-	func_4e4700();
+	overload_director_list_functions();
 	func_4e5c80();
 }

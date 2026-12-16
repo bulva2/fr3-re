@@ -3,15 +3,15 @@
 #include <entity.h>
 
 // FUNCTION: 0x4ee3e0
-void func_4ee3e0(void)
+void default_update_entity(void)
 {
 }
 
 // FUNCTION: 0x4ee3f0
-void func_4ee3f0(void)
+void initialise_entity_update_default_functions(void)
 {
 	int i;
 
 	for (i = 0; i < 19; i++)
-		update_table_8e07f0[i] = func_4ee3e0;
+		fn_update_entity[i] = default_update_entity;
 }

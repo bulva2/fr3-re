@@ -493,5 +493,16 @@ Worked:
 - Objects 240-244 are ui_draw's uibutton, uiarea, uiclip, uifont, uigraph; 176 is three files (uiscript, uigfx, ui_attrs). New
   externs in ui_object.h go below the function tables, at the type they belong to.
 
+- **Entity types and list types have their original names in the exe** (0x5923f8, 0x592260): BONUS 2 (FR2's ACTION), SECTOR 11, TRACK 15
+  (FR2's TIMER), TRIGS 16 (FR2's TRACK). This replaces the older names in the notes above. entity.h has both enums, the messages and
+  the function tables; ent_data.h has each type's data struct (known members only, original sizes).
+- **The list functions of every entity type are ten shared bodies** (src/fr3/source/entity/system/en_funcs/en_list/*.h, the original's own
+  headers); an xx_list.c only defines its LINK_X/ROOT_X members. The whole set (163 functions) was generated from the overload functions.
+- **A pointer used through a global array each time** (`update_entity[loop]` four times, not a local) shows as `mov edx,[..]; mov eax,edx`.
+- **Globals kept in registers where the original stores at once**: go through a local (`succ = en->succ; first_free_entity = succ; if
+  (succ) ...`, en_heap.c). `while (global) f(global)` was again `en = global; while (en) { ...; en = global; }`.
+- `while ((succ = next(pred)) != 0) pred = succ;` is the loop that ends in `je out; jmp top`.
+- A float written to its slot and pushed from there: two statements (`force = (float)va_arg(...); force = (float)fabs(force);`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

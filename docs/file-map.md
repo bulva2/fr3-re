@@ -184,7 +184,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 173 | `47c600-47c856` | 9 | 9 | ? | modules5/ui/ui_man.c |
 | 174 | `47c860-47c993` | 1 | 1 | ? | modules5/ui/ui_paint.c |
 | 175 | `47c9a0-47d9f7` | 27 | 27 | \modules5\ui\ui_sys\ui_sys.c | modules5/ui/ui_sys/ui_sys.c |
-| 176 | `47da00-480e72` | 18 | 16 | \modules5\ui\ui_sys\uiscript.c + \modules5\ui\ui_sys\uigfx.c + \modules5\ui\ui_sys\ui_attrs\ui_attrs.c | modules5/ui/ui_sys/ui_attrs/ui_attrs.c, modules5/ui/ui_sys/uigfx.c, modules5/ui/ui_sys/uiscript.c |
+| 176 | `47da00-480e72` | 18 | 17 | \modules5\ui\ui_sys\uiscript.c + \modules5\ui\ui_sys\uigfx.c + \modules5\ui\ui_sys\ui_attrs\ui_attrs.c | modules5/ui/ui_sys/ui_attrs/ui_attrs.c, modules5/ui/ui_sys/uigfx.c, modules5/ui/ui_sys/uiscript.c |
 | 177 | `480e80-480f35` | 5 | 5 | ? | modules5/ui/ui_sys/ui_funcs/ui_creat.c |
 | 178 | `480f40-480f68` | 2 | 2 | ? | modules5/ui/ui_sys/ui_funcs/ui_draw.c |
 | 179 | `480f70-480ff2` | 1 | 1 | ? | modules5/ui/ui_sys/ui_funcs/ui_func.c |
@@ -339,19 +339,19 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 328 | `4d1de0-4d1e71` | 3 | 3 | ? | unnamed/up_dstry.c |
 | 329 | `4d1e80-4d1e9a` | 1 | 1 | ? | unnamed/up_funcs.c |
 | 330 | `4d1ea0-4d1eed` | 1 | 1 | ? | unnamed/up_init.c |
-| 331 | `4d1ef0-4d2108` | 11 |  | ? |  |
-| 332 | `4d2110-4d2179` | 2 |  | ? |  |
-| 333 | `4d2180-4d21f6` | 2 |  | ? |  |
+| 331 | `4d1ef0-4d2108` | 11 | 11 | ? | unnamed/up_list.c |
+| 332 | `4d2110-4d2179` | 2 | 2 | ? | unnamed/up_msgs.c |
+| 333 | `4d2180-4d21f6` | 2 | 2 | ? | unnamed/up_updt.c |
 | 334 | `4d2200-4d2213` | 2 | 2 | ? | unnamed/obj333.c |
 | 335 | `4d2220-4d228b` | 2 | 2 | ? | unnamed/wo_creat.c |
 | 336 | `4d2290-4d2351` | 3 | 3 | ? | unnamed/wo_dstry.c |
 | 337 | `4d2360-4d236f` | 1 | 1 | ? | unnamed/wo_funcs.c |
-| 338 | `4d2370-4d24aa` | 2 |  | \fr3\source\entity\general\world\wo_init.c |  |
-| 339 | `4d24b0-4d25ee` | 4 |  | ? |  |
+| 338 | `4d2370-4d24aa` | 2 | 2 | \fr3\source\entity\general\world\wo_init.c | fr3/source/entity/general/world/wo_init.c |
+| 339 | `4d24b0-4d25ee` | 4 | 4 | ? | unnamed/wo_list.c |
 | 340 | `4d25f0-4d25f1` | 1 | 1 | ? | unnamed/obj339.c |
 | 341 | `4d2600-4d2656` | 4 | 4 | ? | unnamed/world.c |
 | 342 | `4d2660-4d2665` | 1 | 1 | ? | unnamed/obj341.c |
-| 343 | `4d2670-4d27fb` | 8 |  | ? |  |
+| 343 | `4d2670-4d27fb` | 8 | 8 | ? | unnamed/mb_list.c |
 | 344 | `4d2800-4d2801` | 1 | 1 | ? | unnamed/obj343.c |
 | 345 | `4d2810-4d29ff` | 1 |  | ? |  |
 | 346 | `4d2a00-4d2beb` | 6 |  | ? |  |
@@ -360,7 +360,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 349 | `4d2ce0-4d2ce3` | 1 | 1 | ? | unnamed/obj348.c |
 | 350 | `4d2cf0-4d3777` | 29 |  | ? |  |
 | 351 | `4d3780-4d3b52` | 12 |  | \fr3\source\entity\mobile\camera\ca_load.c |  |
-| 352 | `4d3b60-4d3eef` | 11 |  | ? |  |
+| 352 | `4d3b60-4d3eef` | 11 | 11 | ? | unnamed/ca_list.c |
 | 353 | `4d3ef0-4d3efa` | 1 | 1 | ? | unnamed/ca_msgs.c |
 | 354 | `4d3f00-4d4044` | 4 |  | ? |  |
 | 355 | `4d4050-4d4d0b` | 18 |  | ? |  |
@@ -369,7 +369,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 358 | `4d6390-4d6428` | 4 | 4 | ? | unnamed/mo_dstry.c |
 | 359 | `4d6430-4d644e` | 1 | 1 | ? | unnamed/mo_funcs.c |
 | 360 | `4d6450-4d6e5c` | 24 |  | ? |  |
-| 361 | `4d6e60-4d7481` | 19 |  | \fr3\source\entity\mobile\mounting\mo_load.c |  |
+| 361 | `4d6e60-4d7481` | 19 | 8 | \fr3\source\entity\mobile\mounting\mo_load.c | unnamed/mo_list.c |
 | 362 | `4d7490-4d749a` | 1 | 1 | ? | unnamed/mo_msgs.c |
 | 363 | `4d74a0-4d82fb` | 20 |  | ? |  |
 | 364 | `4d8300-4d9701` | 16 |  | ? |  |
@@ -377,7 +377,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 366 | `4d9940-4d99bb` | 3 |  | ? |  |
 | 367 | `4d99c0-4d9a3a` | 2 | 2 | ? | unnamed/ob_dstry.c |
 | 368 | `4d9a40-4d9a63` | 1 | 1 | ? | unnamed/ob_funcs.c |
-| 369 | `4d9a70-4d9e6f` | 13 |  | ? |  |
+| 369 | `4d9a70-4d9e6f` | 13 | 11 | ? | unnamed/ob_list.c |
 | 370 | `4d9e70-4d9e7a` | 1 | 1 | ? | unnamed/ob_msgs.c |
 | 371 | `4d9e80-4da43b` | 3 |  | ? |  |
 | 372 | `4da440-4da9f6` | 5 |  | ? |  |
@@ -385,7 +385,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 374 | `4db2d0-4db548` | 8 |  | \fr3\source\entity\mobile\soundeff\se_dstry.c |  |
 | 375 | `4db550-4db56e` | 1 | 1 | ? | unnamed/se_funcs.c |
 | 376 | `4db570-4db6a7` | 3 |  | \fr3\source\entity\mobile\soundeff\se_init.c |  |
-| 377 | `4db6b0-4db847` | 8 |  | ? |  |
+| 377 | `4db6b0-4db847` | 8 | 8 | ? | unnamed/se_list.c |
 | 378 | `4db850-4dbee2` | 17 |  | \fr3\source\entity\mobile\soundeff\se_load.c |  |
 | 379 | `4dbef0-4dc23a` | 7 |  | ? |  |
 | 380 | `4dc240-4dc251` | 1 | 1 | ? | unnamed/mb_funcs.c |
@@ -397,14 +397,14 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 386 | `4df200-4df5f7` | 7 |  | ? |  |
 | 387 | `4df600-4df756` | 4 |  | ? |  |
 | 388 | `4df760-4dfa54` | 4 |  | ? |  |
-| 389 | `4dfa60-4dfebb` | 11 |  | ? |  |
+| 389 | `4dfa60-4dfebb` | 11 | 11 | ? | unnamed/cr_list.c |
 | 390 | `4dfec0-4e2093` | 24 |  | \fr3\source\entity\mobile\vehicle\car\cr_updt.c |  |
 | 391 | `4e20a0-4e210b` | 2 | 2 | ? | unnamed/gh_creat.c |
 | 392 | `4e2110-4e217b` | 3 |  | ? |  |
 | 393 | `4e2180-4e23f8` | 5 |  | ? |  |
 | 394 | `4e2400-4e2423` | 1 | 1 | ? | unnamed/gh_funcs.c |
 | 395 | `4e2430-4e24ec` | 2 |  | ? |  |
-| 396 | `4e24f0-4e2753` | 8 |  | ? |  |
+| 396 | `4e24f0-4e2753` | 8 | 8 | ? | unnamed/gh_list.c |
 | 397 | `4e2760-4e276a` | 1 | 1 | ? | unnamed/gh_msgs.c |
 | 398 | `4e2770-4e2ecb` | 6 |  | ? |  |
 | 399 | `4e2ed0-4e3604` | 10 |  | ? |  |
@@ -412,7 +412,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 401 | `4e3780-4e3968` | 6 |  | ? |  |
 | 402 | `4e3970-4e3d27` | 7 |  | ? |  |
 | 403 | `4e3d30-4e3d4e` | 1 | 1 | ? | unnamed/dt_funcs.c |
-| 404 | `4e3d50-4e480c` | 26 |  | ? |  |
+| 404 | `4e3d50-4e480c` | 26 | 11 | ? | unnamed/dt_list.c |
 | 405 | `4e4810-4e4a37` | 3 |  | \fr3\source\entity\people\director\dt_load.c |  |
 | 406 | `4e4a40-4e4a41` | 1 | 1 | ? | unnamed/obj405.c |
 | 407 | `4e4a50-4e4c3f` | 3 |  | ? |  |
@@ -425,80 +425,80 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 414 | `4e6200-4e6288` | 4 | 4 | ? | unnamed/dr_dstry.c |
 | 415 | `4e6290-4e6409` | 4 |  | ? |  |
 | 416 | `4e6410-4e647a` | 1 |  | ? |  |
-| 417 | `4e6480-4e6754` | 11 |  | ? |  |
+| 417 | `4e6480-4e6754` | 11 | 11 | ? | unnamed/dr_list.c |
 | 418 | `4e6760-4e681b` | 3 |  | ? |  |
 | 419 | `4e6820-4e6e4f` | 10 |  | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c |  |
 | 420 | `4e6e50-4e86f1` | 17 |  | ? |  |
 | 421 | `4e8700-4e9e84` | 22 |  | ? |  |
 | 422 | `4e9e90-4ea114` | 3 |  | ? |  |
 | 423 | `4ea120-4eb1b1` | 18 |  | ? |  |
-| 424 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/t11_creat.c |
-| 425 | `4eb230-4eb27a` | 2 | 2 | ? | unnamed/t11_dstry.c |
-| 426 | `4eb280-4eb28f` | 1 | 1 | ? | unnamed/t11_funcs.c |
-| 427 | `4eb290-4eb2ba` | 1 | 1 | ? | unnamed/t11_init.c |
-| 428 | `4eb2c0-4eb368` | 4 |  | ? |  |
-| 429 | `4eb370-4eb424` | 5 |  | ? |  |
-| 430 | `4eb430-4eb48b` | 2 |  | ? |  |
+| 424 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |
+| 425 | `4eb230-4eb27a` | 2 | 2 | ? | unnamed/sc_dstry.c |
+| 426 | `4eb280-4eb28f` | 1 | 1 | ? | unnamed/sc_funcs.c |
+| 427 | `4eb290-4eb2ba` | 1 | 1 | ? | unnamed/sc_init.c |
+| 428 | `4eb2c0-4eb368` | 4 | 4 | ? | unnamed/sc_list.c |
+| 429 | `4eb370-4eb424` | 5 | 5 | ? | unnamed/session.c |
+| 430 | `4eb430-4eb48b` | 2 | 1 | ? | unnamed/ss_creat.c |
 | 431 | `4eb490-4eb598` | 4 |  | ? |  |
 | 432 | `4eb5a0-4ebecb` | 26 |  | ? |  |
 | 433 | `4ebed0-4ebf2c` | 2 |  | ? |  |
 | 434 | `4ebf30-4ec4c8` | 4 |  | \fr3\source\entity\session\ss_init.c |  |
-| 435 | `4ec4d0-4ec897` | 11 |  | ? |  |
+| 435 | `4ec4d0-4ec897` | 11 | 11 | ? | unnamed/ss_list.c |
 | 436 | `4ec8a0-4ec8a1` | 1 | 1 | ? | unnamed/obj435.c |
 | 437 | `4ec8b0-4ec942` | 1 |  | ? |  |
 | 438 | `4ec950-4ecd47` | 10 |  | ? |  |
 | 439 | `4ecd50-4ed145` | 5 |  | ? |  |
-| 440 | `4ed150-4ed1ab` | 2 | 2 | ? | unnamed/ac_creat.c |
-| 441 | `4ed1b0-4ed20b` | 3 |  | ? |  |
-| 442 | `4ed210-4ed26a` | 2 | 2 | ? | unnamed/ac_dstry.c |
-| 443 | `4ed270-4ed289` | 1 | 1 | ? | unnamed/ac_funcs.c |
-| 444 | `4ed290-4ed2f9` | 2 | 2 | ? | unnamed/ac_init.c |
-| 445 | `4ed300-4ed513` | 8 |  | ? |  |
+| 440 | `4ed150-4ed1ab` | 2 | 2 | ? | unnamed/bo_creat.c |
+| 441 | `4ed1b0-4ed20b` | 3 | 3 | ? | unnamed/bo_draw.c |
+| 442 | `4ed210-4ed26a` | 2 | 2 | ? | unnamed/bo_dstry.c |
+| 443 | `4ed270-4ed289` | 1 | 1 | ? | unnamed/bo_funcs.c |
+| 444 | `4ed290-4ed2f9` | 2 | 2 | ? | unnamed/bo_init.c |
+| 445 | `4ed300-4ed513` | 8 | 8 | ? | unnamed/bo_list.c |
 | 446 | `4ed520-4ed521` | 1 | 1 | ? | unnamed/obj445.c |
-| 447 | `4ed530-4ed6b2` | 4 |  | \fr3\source\entity\system\en_attrs\en_attrs.c |  |
-| 448 | `4ed6c0-4ed779` | 3 |  | \fr3\source\entity\system\en_funcs\en_creat.c |  |
-| 449 | `4ed780-4ed8d6` | 6 |  | ? |  |
-| 450 | `4ed8e0-4eda6e` | 7 |  | ? |  |
+| 447 | `4ed530-4ed6b2` | 4 | 4 | \fr3\source\entity\system\en_attrs\en_attrs.c | fr3/source/entity/system/en_attrs/en_attrs.c, unnamed/bo_updt.c |
+| 448 | `4ed6c0-4ed779` | 3 | 3 | \fr3\source\entity\system\en_funcs\en_creat.c | fr3/source/entity/system/en_funcs/en_creat.c |
+| 449 | `4ed780-4ed8d6` | 6 | 6 | ? | unnamed/en_draw.c |
+| 450 | `4ed8e0-4eda6e` | 7 | 7 | ? | fr3/source/entity/system/en_funcs/en_dstry.c |
 | 451 | `4eda70-4edb01` | 3 | 3 | ? | unnamed/en_funcs.c |
-| 452 | `4edb10-4ee3d6` | 24 |  | \fr3\source\entity\system\en_funcs\en_list.c |  |
+| 452 | `4edb10-4ee3d6` | 24 | 23 | \fr3\source\entity\system\en_funcs\en_list.c | fr3/source/entity/system/en_funcs/en_list.c |
 | 453 | `4ee3e0-4ee408` | 2 | 2 | ? | unnamed/obj452.c |
 | 454 | `4ee410-4ee41c` | 1 | 1 | ? | unnamed/obj453.c |
 | 455 | `4ee420-4ee441` | 3 | 3 | ? | unnamed/obj454.c |
-| 456 | `4ee450-4ee674` | 8 |  | \fr3\source\entity\system\en_main\en_heap.c |  |
+| 456 | `4ee450-4ee674` | 8 | 8 | \fr3\source\entity\system\en_main\en_heap.c | fr3/source/entity/system/en_main/en_heap.c |
 | 457 | `4ee680-4ee6de` | 3 | 3 | ? | unnamed/en_main.c |
-| 458 | `4ee6e0-4ee91e` | 7 |  | ? |  |
-| 459 | `4ee920-4ee988` | 2 |  | ? |  |
-| 460 | `4ee990-4ee9e3` | 1 |  | ? |  |
+| 458 | `4ee6e0-4ee91e` | 7 | 7 | ? | fr3/source/entity/system/en_msgs/en_msgs.c |
+| 459 | `4ee920-4ee988` | 2 | 2 | ? | unnamed/en_type.c |
+| 460 | `4ee990-4ee9e3` | 1 | 1 | ? | unnamed/tm_team.c |
 | 461 | `4ee9f0-4eea5b` | 2 | 2 | ? | unnamed/tm_creat.c |
 | 462 | `4eea60-4eeb18` | 4 | 4 | ? | unnamed/tm_dstry.c |
 | 463 | `4eeb20-4eeb72` | 4 | 4 | ? | unnamed/tm_funcs.c |
 | 464 | `4eeb80-4eeb94` | 1 | 1 | ? | unnamed/tm_funcs.c |
 | 465 | `4eeba0-4eec0c` | 1 | 1 | ? | unnamed/tm_init.c |
-| 466 | `4eec10-4eef5f` | 11 |  | ? |  |
+| 466 | `4eec10-4eef5f` | 11 | 11 | ? | unnamed/tm_list.c |
 | 467 | `4eef60-4eef61` | 1 | 1 | ? | unnamed/obj465.c |
 | 468 | `4eef70-4eef8b` | 2 | 2 | ? | unnamed/tm_updt.c |
-| 469 | `4eef90-4eefe6` | 4 | 4 | ? | unnamed/ti_entity.c |
-| 470 | `4eeff0-4ef05b` | 2 | 2 | ? | unnamed/ti_creat.c |
-| 471 | `4ef060-4ef0da` | 2 | 2 | ? | unnamed/ti_dstry.c |
-| 472 | `4ef0e0-4ef0f4` | 1 | 1 | ? | unnamed/ti_funcs.c |
-| 473 | `4ef100-4ef157` | 1 | 1 | ? | unnamed/ti_init.c |
-| 474 | `4ef160-4ef4d8` | 11 |  | ? |  |
+| 469 | `4eef90-4eefe6` | 4 | 4 | ? | unnamed/track.c |
+| 470 | `4eeff0-4ef05b` | 2 | 2 | ? | unnamed/tk_creat.c |
+| 471 | `4ef060-4ef0da` | 2 | 2 | ? | unnamed/tk_dstry.c |
+| 472 | `4ef0e0-4ef0f4` | 1 | 1 | ? | unnamed/tk_funcs.c |
+| 473 | `4ef100-4ef157` | 1 | 1 | ? | unnamed/tk_init.c |
+| 474 | `4ef160-4ef4d8` | 11 | 11 | ? | unnamed/tk_list.c |
 | 475 | `4ef4e0-4ef4e1` | 1 | 1 | ? | unnamed/obj473.c |
 | 476 | `4ef4f0-4efb56` | 9 |  | \fr3\source\entity\trigs\trigs.c |  |
-| 477 | `4efb60-4efbbb` | 2 | 2 | ? | unnamed/tk_creat.c |
-| 478 | `4efbc0-4efc1a` | 2 | 2 | ? | unnamed/tk_dstry.c |
-| 479 | `4efc20-4efc34` | 1 | 1 | ? | unnamed/tk_funcs.c |
-| 480 | `4efc40-4efeb3` | 10 |  | ? |  |
+| 477 | `4efb60-4efbbb` | 2 | 2 | ? | unnamed/tr_creat.c |
+| 478 | `4efbc0-4efc1a` | 2 | 2 | ? | unnamed/tr_dstry.c |
+| 479 | `4efc20-4efc34` | 1 | 1 | ? | unnamed/tr_funcs.c |
+| 480 | `4efc40-4efeb3` | 10 | 8 | ? | unnamed/tr_list.c |
 | 481 | `4efec0-4efec1` | 1 | 1 | ? | unnamed/obj479.c |
-| 482 | `4efed0-4efeeb` | 2 | 2 | ? | unnamed/tk_updt.c |
+| 482 | `4efed0-4efeeb` | 2 | 2 | ? | unnamed/tr_updt.c |
 | 483 | `4efef0-4f05e7` | 25 | 25 | \fr3\source\entity\gameplay\gameplay.c | fr3/source/entity/gameplay/gameplay.c |
 | 484 | `4f05f0-4f064b` | 2 | 2 | ? | unnamed/gp_creat.c |
 | 485 | `4f0650-4f06d8` | 4 | 4 | ? | unnamed/gp_dstry.c |
 | 486 | `4f06e0-4f06f4` | 1 | 1 | ? | unnamed/gp_funcs.c |
 | 487 | `4f0700-4f0757` | 1 | 1 | ? | unnamed/gp_init.c |
-| 488 | `4f0760-4f0973` | 8 |  | ? |  |
+| 488 | `4f0760-4f0973` | 8 | 8 | ? | unnamed/gp_list.c |
 | 489 | `4f0980-4f17bf` | 24 |  | \fr3\source\entity\gameplay\gp_misc.c |  |
-| 490 | `4f17c0-4f19d6` | 10 |  | ? |  |
+| 490 | `4f17c0-4f19d6` | 10 | 10 | ? | unnamed/gp_msgs.c |
 | 491 | `4f19e0-4f1a0b` | 2 | 2 | ? | unnamed/gp_updt.c |
 | 492 | `4f1a10-4f230c` | 11 |  | ? |  |
 | 493 | `4f2310-4f27ab` | 7 |  | ? |  |

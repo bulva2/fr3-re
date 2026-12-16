@@ -1,17 +1,17 @@
 /* Object 454: small function(s) at 0x4ee420; original names and file unknown (names are addresses). */
 
 // FUNCTION: 0x4ee420
-void func_4ee420(void)
+void initialise_entity_databases(void)
 {
 }
 
 // FUNCTION: 0x4ee430
-void func_4ee430(void)
+void reinitialise_entity_databases(void)
 {
-	func_4ee420();
+	initialise_entity_databases();
 }
 
 // FUNCTION: 0x4ee440
-void func_4ee440(void)
+void deinitialise_entity_databases(void)
 {
 }

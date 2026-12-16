@@ -3,7 +3,7 @@
 
 /* Not used here, but FR2's uicolour.c included much of the engine, and the colours' symbol handles (so their BSS
    order) depend on how many declarations come first: these two give the original layout. */
-#include <entity.h>
+#include <safemem.h>
 #include <vector.h>
 #include <uicolour.h>
 

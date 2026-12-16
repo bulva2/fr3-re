@@ -1,26 +1,28 @@
-/* Entity system, tk_dstry.c (our name, after FR2's file layout). Names from FR2's pattern; type 11 is FR3-only (unknown).
+/* Entity system, tk_dstry.c (our name, after FR2's file layout). Names from FR2's pattern;
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
 
-// FUNCTION: 0x4efbc0
+// FUNCTION: 0x4ef060
 void destroy_track_entity_fn(ENTITY *en)
 {
 	void *data = en->data;
 
-	func_4edf10(en, 0x18);
-	func_4edf10(en, 0x19);
-	safe_free(get_game_memory_pool(0x30), data);
-	func_4ee610(en);
+	unlink_entity_children(en, 0x18);
+	unlink_entity_children(en, 0x2);
+	unlink_entity_children(en, 0xf);
+	delete_entity_from_parents_child_list(en, 0x17);
+	delete_entity_from_parents_child_list(en, 0x19);
+	safe_free(get_game_memory_pool(0x2f), data);
+	set_free_entity(en);
 }
 
-// FUNCTION: 0x4efc00
+// FUNCTION: 0x4ef0c0
 void overload_track_destroy_functions(void)
 {
-	/* this order gives the original's (destroy, family, kill): Watcom emits the first store of a run last */
-	destroy_table_8dba58[ENTITY_TYPE_TRACK] = destroy_track_entity_fn;
-	destroy_table_8db9c0[ENTITY_TYPE_TRACK] = destroy_track_entity_fn;
-	destroy_entity_family_functions[ENTITY_TYPE_TRACK] = destroy_track_entity_fn;
+	fn_destroy_entity[ENTITY_TYPE_TRACK] = destroy_track_entity_fn;
+	fn_destroy_entity_family[ENTITY_TYPE_TRACK] = destroy_track_entity_fn;
+	fn_kill_entity[ENTITY_TYPE_TRACK] = destroy_track_entity_fn;
 }

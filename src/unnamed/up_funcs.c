@@ -4,13 +4,13 @@
 
 extern void overload_update_create_functions(void);
 extern void overload_update_destroy_functions(void);
-extern void func_4d2090(void);
+extern void overload_update_list_functions(void);
 
 // FUNCTION: 0x4d1e80
 void overload_update_functions(void)
 {
 	overload_update_create_functions();
 	overload_update_destroy_functions();
-	func_4d2090();
-	data_592174 = 0;
+	overload_update_list_functions();
+	update_succ = 0;
 }

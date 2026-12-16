@@ -2,12 +2,12 @@
 
 extern void overload_world_create_functions(void);
 extern void overload_world_destroy_functions(void);
-extern void func_4d2590(void);
+extern void overload_world_list_functions(void);
 
 // FUNCTION: 0x4d2360
 void overload_world_functions(void)
 {
 	overload_world_create_functions();
 	overload_world_destroy_functions();
-	func_4d2590();
+	overload_world_list_functions();
 }
