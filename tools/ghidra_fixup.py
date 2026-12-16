@@ -117,13 +117,17 @@ with pyghidra.open_program('ghidra/fr3.exe', project_location='ghidra', project_
             if fn and fn.getName().startswith('FUN_'):
                 fn.setName(r['name'].rstrip('_'), SourceType.IMPORTED)
         lib_ranges = {(int(r['module_start'], 16), int(r['module_end'], 16)) for r in lib}
+        # The runtime is one block (wcstombs is its last function): what Ghidra finds in it is library code, and what
+        # follows it (a table of 16-byte records, then the import stubs) is not code at all.
+        END_OF_CODE = 0x53f8b0
+        lib_ranges.add((0x532c00, END_OF_CODE))
 
         old = {r['address']: r for r in csv.DictReader(open('docs/functions.csv'))} if os.path.exists('docs/functions.csv') else {}
         with open('docs/functions.csv', 'w', newline='') as f:
             w = csv.writer(f)
             w.writerow(['address', 'size', 'name', 'status', 'score'])
             for fn in fm.getFunctions(True):
-                if fn.isThunk() or fn.isExternal():
+                if fn.isThunk() or fn.isExternal() or fn.getEntryPoint().getOffset() >= END_OF_CODE:
                     continue
                 a = f'0x{fn.getEntryPoint().getOffset():08x}'
                 o = old.get(a, {})
