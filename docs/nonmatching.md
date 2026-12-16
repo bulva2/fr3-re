@@ -331,3 +331,10 @@ a `{ 0 }` local first) either loads the constant from a `_TEXT` copy or sinks th
 The original keeps the search loop's `buffer + size` limit with `size` in EBX and the read id in EBX for the `id || size`
 test. searchsrc.py over declaration orders (all 24 of the four counters), the limit's spelling (5), the skip/break/rewind
 `if` chains (6), `wrapped` scope and the id comparison's operand order: 40,000 variants, best 16 instructions.
+
+## save.c (src/fr3/source/misc/save.c): 11 of 30 open
+First pass. internal_save_game_data (0x4f8880) is still 54 instructions off and changes length, so everything after it
+(the save-size calculators and the getters, most byte-identical on their own) is shifted. save_game_data and
+internal_save_game_header differ by one register pair / two parameter spill slots (all declaration orders tried); the
+two loaders keep both a `void *buffer` and an `int *save_data` copy of the allocation (the original spills one), best
+9 and 4 instructions after declaration-order searches.
