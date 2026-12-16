@@ -15,6 +15,12 @@ C source that, built with the original Watcom C/C++ 11.0c compiler, produces a `
 Each square is one object file of the original link, in link order. The chart is redrawn by
 `tools/progress.py` on every commit.
 
+## Motivation 💗
+Ford Racing 3 was the first PC game that I have ever played. I loved it very much and spent more time on it than I should have during my childhood.
+I truly believe that everyone involved in the development process did an amazing job, and I encourage you to read the names in the credits of the amazing people who were involved.
+I understand that some people might view LLM-assisted decompilation of games negatively to some degree; however, I believe that more people like me should be able to enjoy this gem from their childhood and continue playing this game for years to come on whatever future hardware there's gonna be.
+This also makes the modding of the game way easier and helps people understand how the code actually works without having to guess or reverse engineer the game again.
+
 ## What "matching" means
 
 A function counts as done only when **all** of these hold:
@@ -50,7 +56,7 @@ How the compiler and each flag were identified: [docs/toolchain.md](docs/toolcha
 | [`docs/nonmatching.md`](docs/nonmatching.md) | Open differences and everything already ruled out. |
 | [`tools/`](tools) | Matching, disassembly and Ghidra scripts (see below). |
 
-Not committed: the compiler (`3rdparty/`), Ghidra and its project (`tools/ghidra_*`, `ghidra/`) and **any game files**
+Not committed: the compiler (`3rdparty/`), Ghidra and its project (`tools/ghidra_*`, `ghidra/`), and **any game files**
 (`Versions/`). Bring your own copy of the game.
 
 ## Setup
