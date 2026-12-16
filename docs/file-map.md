@@ -510,15 +510,15 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 499 | `4f53f0-4f5bac` | 12 |  | ? |  |
 | 500 | `4f5bb0-4f658e` | 13 |  | ? |  |
 | 501 | `4f6590-4f69b9` | 7 |  | ? |  |
-| 502 | `4f69c0-4f74b1` | 32 |  | ? |  |
+| 502 | `4f69c0-4f74b1` | 32 | 32 | ? | fr3/source/entity/gameplay/gamemode/netrac.c |
 | 503 | `4f74c0-4f7904` | 15 | 15 | \fr3\source\fader\fader.c | fr3/source/fader/fader.c |
-| 504 | `4f7910-4f7a3a` | 11 | 10 | ? | fr3/source/game/gamepool.c |
+| 504 | `4f7910-4f7a3a` | 11 | 11 | ? | fr3/source/game/gamepool.c |
 | 505 | `4f7a40-4f7a96` | 6 | 6 | ? | unnamed/at4f7a40.c |
 | 506 | `4f7aa0-4f7c8e` | 4 | 4 | ? | fr3/source/misc/miscell.c |
 | 507 | `4f7c90-4f7ff8` | 11 | 11 | ? | fr3/source/misc/pack.c |
 | 508 | `4f8000-4f805c` | 3 | 3 | ? | unnamed/obj505.c |
 | 509 | `4f8060-4f8b86` | 30 | 30 | \fr3\source\misc\save.c | fr3/source/misc/save.c |
-| 510 | `4f8b90-4f8e8f` | 5 | 4 | \fr3\source\misc\savelist.c | fr3/source/misc/savelist.c |
+| 510 | `4f8b90-4f8e8f` | 5 | 5 | \fr3\source\misc\savelist.c | fr3/source/misc/savelist.c |
 | 511 | `4f8e90-4f8ead` | 1 | 1 | ? | fr3/source/misc/tags.c |
 | 512 | `4f8eb0-4f9656` | 25 | 25 | ? | fr3/source/misc/timeaccl.c |
 | 513 | `4f9660-4f9b66` | 12 | 12 | \fr3\source\misc\translat.c | fr3/source/misc/translat.c |

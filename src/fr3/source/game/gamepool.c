@@ -112,8 +112,15 @@ void deinitialise_game_memory_pools(void)
 
 	memset(game_memory_pools, 0, sizeof(MEMORY_POOL));
 	for (i = 1; i < NUMBER_OF_GAME_MEMORY_POOLS; i++)
-		*(int *)&game_memory_pools[i] = 0;
-		*(int *)&game_memory_pools[i] = 0xfffcffff; /* NO_MEMORY_POOL */
+	{
+		/* NO_MEMORY_POOL */
+		game_memory_pools[i].magic = 0xf;
+		game_memory_pools[i].index = 0xfff;
+		game_memory_pools[i].child = 0;
+		game_memory_pools[i].has_children = 0;
+		game_memory_pools[i].parent = 0xfff;
+		game_memory_pools[i].tag = 3;
+	}
 	game_memory_pools_initialised = 0;
 }
 

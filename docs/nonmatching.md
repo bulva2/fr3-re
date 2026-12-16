@@ -174,6 +174,9 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | net.c `func_430440` | a block that should be out of line comes out in line, register roles follow | `if (node) { ...; if (unwanted) packet = 0; } else packet = 0; if (packet ...)`, a block-scoped `packet` per section |
 | net.c `func_430220` | only stack slots differ | `(float)ceil(...)` |
 | net.c `func_430a50` | hoisted buffer address one instruction too early, EDI/ESI swapped | a folded outer loop around the receive loop |
+| netrac.c `network_race_lap` | `lap` and `finished` in each other's registers (59 instructions) | four changes together: `lap = x; lap++;`, the global's store before the field's, `finished = 1;` after the call, the packet's id read into a local first |
+| `deinitialise_game_memory_pools` | a loop stores 0, then a constant, to the same element | the six bitfields assigned one by one (and the loop's braces, which our source had lost) |
+| savelist.c `unpack_save_list` | slots of `i` and the hoisted `i * 12` swapped, two registers (40,000 variants with a `for` loop failed) | `if (n > 0) { do { ... } while (i < n); }` together with `save_list[i].id == id` |
 | `inflate_blocks`, `lm_init` | two stores swapped (looked like swapped stack slots) | `b = 0; k = 0;` instead of `b = k = 0;` |
 | `AsyncRemoveUpdate` | two `xor` zeroings in the wrong order (~60 source variants failed) | flag `-zu` |
 | `AsyncAddUpdate` | two stores swapped once `-zu` was on | natural order `fn` then `data` |
@@ -319,13 +322,3 @@ out of line (`jl` to `xor edx,edx; jmp back`), with the count in EAX until the t
 `--n`, `MAX`, `<= -1`, separate statements for count and player index, an `aspect` local; searchsrc.py over these (1,500
 variants) got to 10 instructions at best.
 
-## deinitialise_game_memory_pools (0x4f7960, src/fr3/source/game/gamepool.c): loop stores
-The loop stores 0 and then 0xfffcffff (NO_MEMORY_POOL) to every pool handle, with the constant in ECX before the `memset`.
-Every spelling we tried (a NO_MEMORY_POOL local, int casts, `volatile` on the array or the casts, bitfield-by-bitfield stores,
-a `{ 0 }` local first) either loads the constant from a `_TEXT` copy or sinks the second store out of the loop (one store to
-`[0x12c]` after it). Best: two `*(int *)` stores, 4 instructions.
-
-## unpack_save_list (0x4f8cf0, src/fr3/source/misc/savelist.c): slots and registers, 16 instructions
-The original keeps the search loop's `buffer + size` limit with `size` in EBX and the read id in EBX for the `id || size`
-test. searchsrc.py over declaration orders (all 24 of the four counters), the limit's spelling (5), the skip/break/rewind
-`if` chains (6), `wrapped` scope and the id comparison's operand order: 40,000 variants, best 16 instructions.

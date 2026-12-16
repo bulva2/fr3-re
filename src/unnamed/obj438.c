@@ -24,7 +24,7 @@ void func_4ec8b0(ENTITY *session)
 		if (car)
 		{
 			CAR_DATA_208 *data_208 = ((CAR_ENTITY *)car->data)->data_208;
-			int value = (int)(((CAR_ENTITY *)car->data)->data_1e8 * 1000.0f);
+			int value = (int)(((CAR_ENTITY *)car->data)->best_lap_time * 1000.0f);
 			int b = func_4a1020();
 			int a = *(int *)(data + 0x50);
 

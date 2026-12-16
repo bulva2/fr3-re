@@ -565,5 +565,12 @@ Worked:
   before dt_list.c, mo_load.c after mo_list.c). A jump table in front of the first function marks such a file boundary.
 - Run the full match.py after naming a function or global: other files may still use its `func_`/`data_` name (timeaccl.c broke six).
 
+- **EDX (or EBX, ECX) clobbered but missing from the pushes is an unused parameter**, also in callbacks: check this before any
+  search (netrac.c `draw_network_race`, 35 differing instructions to 0).
+- A loop's slots or hoisted index wrong with every `for`/`while` spelling: try `if (n > 0) { do { ... } while (i < n); }`
+  (savelist.c `unpack_save_list`; 40,000 variants of the `for` loop had failed).
+- Two stores to the same element in a loop (0, then a constant) are bitfields assigned one by one (gamepool.c).
+- The bound of a loop that fills a message is the global count, not the message's copy (netrac.c `send_*`, kept out of a register).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

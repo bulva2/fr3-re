@@ -49,7 +49,7 @@ extern void func_4e6c20(int game_type);
 extern void func_52dac0(void *function);
 extern void func_4f3e90(int a);
 extern int func_492a30(void);
-extern void func_4f69c0(void);
+extern void initialise_network_race(void);
 extern void func_4f1a10(void);
 extern void func_4f5bb0(float a, float b);
 extern void func_4f2310(void);
@@ -134,7 +134,7 @@ void initialise_gameplay_system(int game_type)
 			func_4f36d0();
 			break;
 		online:
-			func_4f69c0();
+			initialise_network_race();
 			break;
 		case MESSAGE_TYPE_LINK_PARENT:
 			func_4f3e90(1);

@@ -70,31 +70,33 @@ int unpack_save_list(PACK_DATA *pack_data)
 	int wrapped;
 	unsigned char *start = pack_data->ptr;
 
-	for (i = 0; i < number_of_save_list_entries; i++)
+	if (number_of_save_list_entries > 0)
 	{
-		wrapped = 0;
-		while (pack_data->ptr < pack_data->buffer + pack_data->size)
+		do
 		{
-			unpack_data_from_pack_buffer(pack_data, &id, 4);
-			unpack_data_from_pack_buffer(pack_data, &size, 4);
-			if (id == save_list[i].id)
+			wrapped = 0;
+			while (pack_data->ptr < pack_data->buffer + pack_data->size)
 			{
-				total += 8;
-				total += unpack_data_from_pack_buffer(pack_data, save_list[i].data, save_list[i].size);
-				break;
-			}
-			if (!wrapped)
-			{
-				wrapped = 1;
-				pack_data->ptr = start;
-			}
-			else
-			{
+				unpack_data_from_pack_buffer(pack_data, &id, 4);
+				unpack_data_from_pack_buffer(pack_data, &size, 4);
+				if (save_list[i].id == id)
+				{
+					total += 8;
+					total += unpack_data_from_pack_buffer(pack_data, save_list[i].data, save_list[i].size);
+					break;
+				}
+				if (!wrapped)
+				{
+					wrapped = 1;
+					pack_data->ptr = start;
+					continue;
+				}
 				if (!id && !size)
 					break;
 				pack_data->ptr = size + pack_data->ptr;
 			}
-		}
+			i++;
+		} while (i < number_of_save_list_entries);
 	}
 	return total;
 }
