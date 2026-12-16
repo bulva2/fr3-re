@@ -57,7 +57,7 @@ void initialise_gameplay_database(void)
 				LINKED_LIST_ELEMENT *new_element;
 
 				case FILE_TAG_TYPE:
-					game_type = get_next_file_enum(file_ptr, game_type_names, NUMBER_OF_GAME_TYPES);
+					game_type = get_next_file_enum(file_ptr, game_type_names, NUM_GAME_TYPES);
 					new_element = create_linked_list_element(new_gameplay_database, game_type, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_gameplay_database, last_element);
 					current_gameplay = (DATABASE_GAMEPLAY *)(new_element + 1);
@@ -134,7 +134,7 @@ void initialise_gameplay_database(void)
 					current_gameplay->multiplayer = get_next_file_int(file_ptr);
 					break;
 				case FILE_TAG_SPEECH_TYPE:
-					current_gameplay->speech_type = get_next_file_enum(file_ptr, speech_sample_names, NUMBER_OF_SPEECH_SAMPLES);
+					current_gameplay->speech_type = get_next_file_enum(file_ptr, speech_event_type_names, NUM_SPEECH_EVENT_TYPES);
 					break;
 				case FILE_TAG_END:
 					close_game_tag_memory_file(GAMEPLAY_MEMORY_POOL, file_ptr);

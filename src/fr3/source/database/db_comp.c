@@ -106,15 +106,15 @@ void initialise_competition_database(void)
 				get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 				current_competition->track_laps[number_of_tracks] = get_next_file_int(file_ptr);
 				get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-				current_competition->track_game_types[number_of_tracks] = get_next_file_enum(file_ptr, game_type_names, NUMBER_OF_GAME_TYPES);
+				current_competition->track_game_types[number_of_tracks] = get_next_file_enum(file_ptr, game_type_names, NUM_GAME_TYPES);
 				number_of_tracks++;
 				current_competition->number_of_tracks = number_of_tracks;
 				break;
 			case FILE_TAG_DIFFICULTY_LEVEL:
-				current_competition->difficulty_level = get_next_file_enum(file_ptr, difficulty_level_names, 4);
+				current_competition->difficulty_level = get_next_file_enum(file_ptr, difficulty_level_type_names, 4);
 				break;
 			case FILE_TAG_SPEECH_TYPE:
-				current_competition->speech_type = get_next_file_enum(file_ptr, speech_sample_names, NUMBER_OF_SPEECH_SAMPLES);
+				current_competition->speech_type = get_next_file_enum(file_ptr, speech_event_type_names, NUM_SPEECH_EVENT_TYPES);
 				break;
 			default:
 #line 259 "\fr3\source\database\db_comp.c"

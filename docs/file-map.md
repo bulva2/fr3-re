@@ -254,8 +254,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 243 | `48e510-48e755` | 5 | 5 | ? | modules5/ui/ui_draw/uiclip.c |
 | 244 | `48e760-48f755` | 6 | 6 | ? | modules5/ui/ui_draw/uifont.c |
 | 245 | `48f760-48f784` | 1 | 1 | ? | modules5/ui/ui_draw/uigraph.c |
-| 246 | `48f790-490b86` | 31 | 29 | ? | modules5/tool/tool.c |
-| 247 | `490b90-490bb9` | 1 |  | ? |  |
+| 246 | `48f790-490b86` | 31 | 30 | ? | modules5/tool/tool.c |
+| 247 | `490b90-490bb9` | 1 | 1 | ? | unnamed/gametype.c |
 | 248 | `490bc0-490e92` | 8 | 8 | ? | fr3/source/commandl.c |
 | 249 | `490ea0-493239` | 57 |  | \fr3\source\project.c + \fr3\source\appnet\appnet.c |  |
 | 250 | `493240-49375f` | 28 |  | \fr3\source\appnet\netmem.c |  |

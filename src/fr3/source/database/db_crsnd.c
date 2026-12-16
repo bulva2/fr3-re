@@ -8,7 +8,6 @@
 
 #define CAR_SOUND_MEMORY_POOL 10
 #define CAR_SOUND_NAME_LENGTH 64
-#define NUMBER_OF_VOLUME_BALANCE_MODES 5
 #define NUMBER_OF_EDIT_POINTS 5
 #define NUMBER_OF_ENGINE_SAMPLE_TYPES 10
 #define FIRST_NON_LOOPED_SAMPLE_TYPE 6
@@ -30,7 +29,7 @@ typedef struct DATABASE_CAR_SOUND_STRUCT
 	char bank[CAR_SOUND_NAME_LENGTH];
 	char name[CAR_SOUND_NAME_LENGTH];
 	float engine_pitch_modifier;
-	float crossfade[NUMBER_OF_VOLUME_BALANCE_MODES][NUMBER_OF_VOLUME_BALANCE_MODES];
+	float crossfade[NUM_CAR_CROSSFADE_TYPES][NUM_CAR_CROSSFADE_TYPES];
 	CAR_SOUND_SAMPLE *samples;
 } DATABASE_CAR_SOUND_STRUCT;
 
@@ -40,7 +39,6 @@ extern double sin(double x);
 extern double cos(double x);
 #pragma intrinsic(sin, cos)
 
-extern char *volume_balance_mode_names[];
 extern char *engine_sample_type_names[];
 
 void destroy_car_sound_database_element(void *car_sound_data_ptr);
@@ -78,8 +76,8 @@ void initialise_car_sound_database(void)
 					int i;
 
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-					mode = get_next_file_enum(file_ptr, volume_balance_mode_names, NUMBER_OF_VOLUME_BALANCE_MODES);
-					for (i = 1; i < NUMBER_OF_VOLUME_BALANCE_MODES; i++)
+					mode = get_next_file_enum(file_ptr, car_crossfade_type_names, NUM_CAR_CROSSFADE_TYPES);
+					for (i = 1; i < NUM_CAR_CROSSFADE_TYPES; i++)
 						current_sound->crossfade[mode][i] = get_next_file_float(file_ptr);
 					break;
 				}
@@ -360,7 +358,7 @@ void save_car_sound_database(void)
 			write_file_tag(fp, application_file_tags, FILE_TAG_SOUND_SAMPLE_MAX_VOLUME);
 			write_file_float(fp, sample->max_volume);
 		}
-		for (mode = 1; mode < NUMBER_OF_VOLUME_BALANCE_MODES; mode++)
+		for (mode = 1; mode < NUM_CAR_CROSSFADE_TYPES; mode++)
 		{
 			int i;
 
@@ -368,8 +366,8 @@ void save_car_sound_database(void)
 			write_file_tag(fp, application_file_tags, FILE_TAG_CROSSFADE_INFO);
 			write_file_newlines(fp, 1);
 			write_file_tag(fp, application_file_tags, FILE_TAG_TYPE);
-			write_file_enum(fp, volume_balance_mode_names, mode);
-			for (i = 1; i < NUMBER_OF_VOLUME_BALANCE_MODES; i++)
+			write_file_enum(fp, car_crossfade_type_names, mode);
+			for (i = 1; i < NUM_CAR_CROSSFADE_TYPES; i++)
 			{
 				write_file_newlines(fp, 1);
 				write_file_float(fp, car_sound_data->crossfade[mode][i]);

@@ -3125,11 +3125,11 @@ address,size,name,status,score
 0x00490800,168,get_tool_filename,matching,100.00
 0x004908b0,90,get_tool_game_window_width,matching,100.00
 0x00490910,90,get_tool_game_window_height,matching,100.00
-0x00490970,202,select_tool_tab,nonmatching,75.19
+0x00490970,202,select_tool_tab,matching,100.00
 0x00490a40,180,set_tool_window_font,matching,100.00
 0x00490b00,6,get_tool_window,matching,100.00
 0x00490b10,118,set_tool_scroll_bar_position,matching,100.00
-0x00490b90,41,FUN_00490b90,todo,
+0x00490b90,41,check_car_group_valid_track,matching,100.00
 0x00490bc0,22,initialise_commandline_parameters,matching,100.00
 0x00490be0,504,parse_application_commandline,matching,100.00
 0x00490de0,21,get_commandline_parameter_track_name,matching,100.00
@@ -6430,7 +6430,7 @@ address,size,name,status,score
 0x00521d40,6,get_material_database,matching,100.00
 0x00521d50,55,get_database_material_data,matching,100.00
 0x00521d90,182,get_database_material_data_from_sub_object_id,matching,100.00
-0x00521e50,1422,initialise_tyre_database,nonmatching,81.36
+0x00521e50,1422,initialise_tyre_database,nonmatching,80.92
 0x005223e0,10,deinitialise_tyre_database,matching,100.00
 0x005223f0,139,destroy_tyre_database_element,matching,100.00
 0x00522480,31,get_tyre_vertical_load,matching,100.00

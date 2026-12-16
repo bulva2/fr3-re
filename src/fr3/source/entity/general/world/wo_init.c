@@ -6,10 +6,9 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <file_tag.h>
+#include <gametype.h>
 
 extern char *application_file_tags[];
-extern char *difficulty_level_names[];
-extern char *driver_rating_names[];
 
 void read_world_entity_data(ENTITY *en);
 
@@ -40,7 +39,7 @@ void read_world_entity_data(ENTITY *en)
 				for (loop = 1; loop < 4; loop++)
 				{
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-					index = get_next_file_enum(file_ptr, difficulty_level_names, 4);
+					index = get_next_file_enum(file_ptr, difficulty_level_type_names, 4);
 					((WORLD_ENTITY *)en->data)->difficulty_level_points[index] = get_next_file_int(file_ptr);
 				}
 				break;
@@ -48,7 +47,7 @@ void read_world_entity_data(ENTITY *en)
 				for (loop = 1; loop < 7; loop++)
 				{
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-					index = get_next_file_enum(file_ptr, driver_rating_names, 7);
+					index = get_next_file_enum(file_ptr, driver_rating_type_names, 7);
 					((WORLD_ENTITY *)en->data)->driver_rating_score[index] = get_next_file_int(file_ptr);
 				}
 				break;

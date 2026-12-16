@@ -735,7 +735,10 @@ void select_tool_tab(int tab)
 	message.scroll_position = 0;
 	message.unknown_18 = 0;
 	if (tool_tabs[current_tool_tab].function)
+	{
+		message.type = TOOL_MESSAGE_CHANGED;
 		tool_tabs[current_tool_tab].function(&message);
+	}
 	ShowWindow(tool_tabs[current_tool_tab].window, SW_HIDE);
 	current_tool_tab = tab;
 	SendMessageA(tool_tab_window, TCM_SETCURSEL, tab, 0);

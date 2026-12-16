@@ -572,5 +572,12 @@ Worked:
 - Two stores to the same element in a loop (0, then a constant) are bitfields assigned one by one (gamepool.c).
 - The bound of a loop that fills a message is the global count, not the message's copy (netrac.c `send_*`, kept out of a register).
 
+- **Scratch registers for `push [mem]`, `cmp [mem], 0` and constant stores come from a rover** (OW `bld/cg/intel/c/x86ldstr.c`
+  `FindRegister`): it starts at EAX in each function and goes EAX, EDX, ECX, EBX, ESI, EDI, skipping live ones, one step for every
+  memory operand or constant store in block order, also for those optimised away later. When only such registers are rotated,
+  count the steps: the original has one memory operation more or less before the first difference, often a redundant store
+  (tool.c `select_tool_tab`).
+- The type name tables (0x5909bc-0x591254) and `car_group_info` are in src/unnamed/gametype.c (gametype.h), names from FR2.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

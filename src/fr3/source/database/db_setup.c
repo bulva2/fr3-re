@@ -6,16 +6,13 @@
 #include "car_parts.h"
 
 #define SETUP_MEMORY_POOL 18
-#define NUMBER_OF_MASS_TYPES 8
-#define MOUNTING_FRONT_SPOILER 1
-#define MOUNTING_REAR_SPOILER 8
+#define AEROFOIL_TYPE_FRONT_SPOILER 1
+#define AEROFOIL_TYPE_REAR_SPOILER 8
 #define RAD_TO_DEG 57.29578f
 #define DEG_TO_RAD 0.017453292f
 
 extern int get_body_mounting_angle(DATABASE_BODY *body, int type, float *angle);
 extern int set_body_mounting_angle(DATABASE_BODY *body, int type, float angle);
-extern char *mass_type_names[];
-extern char *mounting_type_names[];
 extern void func_4f8020(const char *format, ...);
 
 void destroy_setup_database_element(void *setup_data_ptr);
@@ -73,20 +70,20 @@ void initialise_setup_database(void)
 				{
 					current_setup->aerofoil_angles.front = get_next_file_float(file_ptr);
 					current_setup->aerofoil_angles.rear = get_next_file_float(file_ptr);
-					get_body_mounting_angle(current_body, MOUNTING_FRONT_SPOILER, &angle);
+					get_body_mounting_angle(current_body, AEROFOIL_TYPE_FRONT_SPOILER, &angle);
 					angle *= RAD_TO_DEG;
 					if (fabs(angle - current_setup->aerofoil_angles.front) > 1.0)
 						func_4f8020("%s. Altering the Front spoiler by more than 1 deg. Perhaps a problem?", current_body->name);
-					if (!set_body_mounting_angle(current_body, MOUNTING_FRONT_SPOILER,
+					if (!set_body_mounting_angle(current_body, AEROFOIL_TYPE_FRONT_SPOILER,
 						current_setup->aerofoil_angles.front * DEG_TO_RAD))
-						func_4f8020("DB_SETUP: doesnt have %s aerofoil", mounting_type_names[MOUNTING_FRONT_SPOILER]);
-					get_body_mounting_angle(current_body, MOUNTING_REAR_SPOILER, &angle);
+						func_4f8020("DB_SETUP: doesnt have %s aerofoil", aerofoil_type_names[AEROFOIL_TYPE_FRONT_SPOILER]);
+					get_body_mounting_angle(current_body, AEROFOIL_TYPE_REAR_SPOILER, &angle);
 					angle *= RAD_TO_DEG;
 					if (fabs(angle - current_setup->aerofoil_angles.rear) > 1.0)
 						func_4f8020("%s. Altering the Back spoiler by more than 1 deg. Perhaps a problem?", current_body->name);
-					if (!set_body_mounting_angle(current_body, MOUNTING_REAR_SPOILER,
+					if (!set_body_mounting_angle(current_body, AEROFOIL_TYPE_REAR_SPOILER,
 						current_setup->aerofoil_angles.rear * DEG_TO_RAD))
-						func_4f8020("DB_SETUP: doesnt have %s aerofoil", mounting_type_names[MOUNTING_REAR_SPOILER]);
+						func_4f8020("DB_SETUP: doesnt have %s aerofoil", aerofoil_type_names[AEROFOIL_TYPE_REAR_SPOILER]);
 					break;
 				}
 				case FILE_TAG_ANTI_DIVE_STIFFNESS:
@@ -123,7 +120,7 @@ void initialise_setup_database(void)
 				}
 				case FILE_TAG_MASS:
 				{
-					current_setup->mass.type = get_next_file_enum(file_ptr, mass_type_names, NUMBER_OF_MASS_TYPES);
+					current_setup->mass.type = get_next_file_enum(file_ptr, mass_type_names, NUM_MASS_TYPES);
 					current_setup->mass.mass = get_next_file_float(file_ptr);
 					x = get_next_file_float(file_ptr);
 					y = get_next_file_float(file_ptr);
@@ -236,18 +233,18 @@ void copy_setup_data(DATABASE_SETUP *current_setup, DATABASE_SETUP *inherit_setu
 	{
 		float angle;
 
-		get_body_mounting_angle(body, MOUNTING_FRONT_SPOILER, &angle);
+		get_body_mounting_angle(body, AEROFOIL_TYPE_FRONT_SPOILER, &angle);
 		angle *= RAD_TO_DEG;
 		if (fabs(angle - current_setup->aerofoil_angles.front) > 1.0)
 			func_4f8020("%s. Altering the Front spoiler by more than 1 deg. Perhaps a problem?", body->name);
-		if (!set_body_mounting_angle(body, MOUNTING_FRONT_SPOILER, current_setup->aerofoil_angles.front * DEG_TO_RAD))
-			func_4f8020("DB_SETUP: doesnt have %s aerofoil", mounting_type_names[MOUNTING_FRONT_SPOILER]);
-		get_body_mounting_angle(body, MOUNTING_REAR_SPOILER, &angle);
+		if (!set_body_mounting_angle(body, AEROFOIL_TYPE_FRONT_SPOILER, current_setup->aerofoil_angles.front * DEG_TO_RAD))
+			func_4f8020("DB_SETUP: doesnt have %s aerofoil", aerofoil_type_names[AEROFOIL_TYPE_FRONT_SPOILER]);
+		get_body_mounting_angle(body, AEROFOIL_TYPE_REAR_SPOILER, &angle);
 		angle *= RAD_TO_DEG;
 		if (fabs(angle - current_setup->aerofoil_angles.rear) > 1.0)
 			func_4f8020("%s. Altering the Back spoiler by more than 1 deg. Perhaps a problem?", body->name);
-		if (!set_body_mounting_angle(body, MOUNTING_REAR_SPOILER, current_setup->aerofoil_angles.rear * DEG_TO_RAD))
-			func_4f8020("DB_SETUP: doesnt have %s aerofoil", mounting_type_names[MOUNTING_REAR_SPOILER]);
+		if (!set_body_mounting_angle(body, AEROFOIL_TYPE_REAR_SPOILER, current_setup->aerofoil_angles.rear * DEG_TO_RAD))
+			func_4f8020("DB_SETUP: doesnt have %s aerofoil", aerofoil_type_names[AEROFOIL_TYPE_REAR_SPOILER]);
 	}
 	else
 	{

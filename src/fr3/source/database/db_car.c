@@ -13,9 +13,6 @@
 #define LIVERY_NAME_LENGTH 16
 #define TEXT_ENUM_NAME_LENGTH 64
 #define MAX_CAR_LIVERIES 13
-#define NUMBER_OF_LIVERY_TYPES 13
-#define NUMBER_OF_CAR_GROUP_TYPES 6
-#define NUMBER_OF_CHALLENGE_THEME_TYPES 8
 #define NUMBER_OF_CAR_PERFORMANCE_TYPES 7
 #define DRIVE_TYPE_FRONT_WHEELS 1
 #define DRIVE_TYPE_REAR_WHEELS 2
@@ -68,9 +65,6 @@ typedef struct DATABASE_CAR_STRUCT
 
 typedef DATABASE_CAR_STRUCT DATABASE_CAR;
 
-extern char *car_group_type_names[];
-extern char *challenge_theme_type_names[];
-extern char *livery_type_names[];
 extern int data_594888;
 extern float data_5948c0;
 extern struct DATABASE_BRAKE_STRUCT *get_database_brake_data(char *name);
@@ -143,7 +137,7 @@ void initialise_car_database(void)
 					break;
 				case FILE_TAG_CAR_GROUP_TYPE:
 					current_car->car_group_type = get_next_file_enum(file_ptr, car_group_type_names,
-						NUMBER_OF_CAR_GROUP_TYPES);
+						NUM_CAR_GROUP_TYPES);
 					break;
 				case FILE_TAG_CAR_MODEL_YEAR:
 					current_car->model_year = get_next_file_int(file_ptr);
@@ -173,7 +167,7 @@ void initialise_car_database(void)
 					break;
 				case FILE_TAG_CHALLENGE_THEME_TYPE:
 					current_car->challenge_theme_type = get_next_file_enum(file_ptr, challenge_theme_type_names,
-						NUMBER_OF_CHALLENGE_THEME_TYPES);
+						NUM_CHALLENGE_THEME_TYPES);
 					break;
 				case FILE_TAG_INGAME_TEXT_ENUM:
 					get_next_file_word(file_ptr, name, TEXT_ENUM_NAME_LENGTH);
@@ -287,11 +281,11 @@ void initialise_car_database(void)
 					}
 					break;
 				case FILE_TAG_SPEECH_TYPE:
-					current_car->speech_type = get_next_file_enum(file_ptr, speech_sample_names, NUMBER_OF_SPEECH_SAMPLES);
+					current_car->speech_type = get_next_file_enum(file_ptr, speech_event_type_names, NUM_SPEECH_EVENT_TYPES);
 					break;
 				case FILE_TAG_TIME_CAR_GROUP_TYPE:
 					current_car->time_car_group_type = get_next_file_enum(file_ptr, car_group_type_names,
-						NUMBER_OF_CAR_GROUP_TYPES);
+						NUM_CAR_GROUP_TYPES);
 					break;
 				case FILE_TAG_AI_LATERAL_GRIP_MODIFIER:
 					current_car->ai_lateral_grip_modifier = get_next_file_float(file_ptr);
@@ -301,7 +295,7 @@ void initialise_car_database(void)
 					break;
 				case FILE_TAG_VALID_LIVERY:
 					current_car->liveries[current_car->number_of_liveries].type = get_next_file_enum(file_ptr,
-						livery_type_names, NUMBER_OF_LIVERY_TYPES);
+						car_livery_type_names, NUM_CAR_LIVERY_TYPES);
 					get_next_file_string(file_ptr, current_car->liveries[current_car->number_of_liveries].name,
 						LIVERY_NAME_LENGTH);
 					current_car->number_of_liveries++;

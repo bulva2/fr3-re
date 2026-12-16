@@ -2,8 +2,9 @@
 #ifndef DB_TRACK_H
 #define DB_TRACK_H
 
+#include <gametype.h>
+
 #define ICON_FILENAME_LENGTH 32
-#define NUMBER_OF_DIFFICULTY_LEVELS 4
 
 typedef struct DATABASE_TRACK_STRUCT
 {
@@ -19,13 +20,12 @@ typedef struct DATABASE_TRACK_STRUCT
 	int in_use;
 	int terrain_type;
 	int speech_type;
-	float difficulty_data[3][NUMBER_OF_DIFFICULTY_LEVELS];
+	float difficulty_data[3][NUM_DIFFICULTY_LEVEL_TYPES];
 	float unknown[24];
 } DATABASE_TRACK_STRUCT;
 
 typedef DATABASE_TRACK_STRUCT DATABASE_TRACK;
 
-extern char *track_group_type_names[];
 extern DATABASE_TRACK *get_database_track_data(char *name);
 
 #endif

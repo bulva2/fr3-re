@@ -13,11 +13,7 @@
 #define BODY_MEMORY_POOL 8
 #define MAX_DATABASE_POINT_MASSES 1650
 #define MAX_DATABASE_SPHERES 660
-#define NUMBER_OF_MASS_TYPES 8
-#define NUMBER_OF_AEROFOIL_TYPES 14
 
-extern char *mass_type_names[];
-extern char *mounting_type_names[];
 extern void func_4f8020(const char *format, ...);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern float vector_xyz_magnitude(VECTOR *vector);
@@ -90,7 +86,7 @@ void initialise_body_database(void)
 						sizeof(PHYSICS_AEROFOIL), 0);
 					memset(new_aerofoil, 0, sizeof(PHYSICS_AEROFOIL));
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-					new_aerofoil->type = get_next_file_enum(file_ptr, mounting_type_names, NUMBER_OF_AEROFOIL_TYPES);
+					new_aerofoil->type = get_next_file_enum(file_ptr, aerofoil_type_names, NUM_AEROFOIL_TYPES);
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					x = get_next_file_float(file_ptr);
 					y = get_next_file_float(file_ptr);
@@ -211,7 +207,7 @@ void initialise_body_database(void)
 					new_mass = &database_point_mass[next_free_point_mass];
 					next_free_point_mass++;
 					memset(new_mass, 0, sizeof(PHYSICS_POINT_MASS));
-					new_mass->type = get_next_file_enum(file_ptr, mass_type_names, NUMBER_OF_MASS_TYPES);
+					new_mass->type = get_next_file_enum(file_ptr, mass_type_names, NUM_MASS_TYPES);
 					new_mass->mass = get_next_file_float(file_ptr);
 					x = get_next_file_float(file_ptr);
 					y = get_next_file_float(file_ptr);

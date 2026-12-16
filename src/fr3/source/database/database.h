@@ -7,16 +7,12 @@
 #include <file_tag.h>
 #include <debug.h>
 #include <safestr.h>
+#include <gametype.h>
 
 #define DATABASE_NAME_LENGTH 20
 #define NUMBER_OF_TEXT_ENUMS 0x671
-#define NUMBER_OF_SPEECH_SAMPLES 0xe2
-#define NUMBER_OF_GAME_TYPES 12
 
 /* enum name tables defined elsewhere; names ours */
-extern char *difficulty_level_names[];
-extern char *game_type_names[];
-extern char *speech_sample_names[];
 extern wchar_t *text_enum_names[];
 
 #include <wstring.h>

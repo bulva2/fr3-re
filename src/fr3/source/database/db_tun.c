@@ -16,7 +16,6 @@ typedef struct DATABASE_TUNING_STRUCT
 
 typedef DATABASE_TUNING_STRUCT DATABASE_TUNING;
 
-extern char *car_group_type_names[];
 
 void load_tuning_database(char *filename, LINKED_LIST *database);
 float get_tuning_value(LINKED_LIST *database, char *name, int car_group, int index);

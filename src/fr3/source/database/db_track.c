@@ -12,9 +12,6 @@
 #define NUMBER_OF_TRACK_SURFACE_TYPES 45
 #define TRACK_SURFACE_UNKNOWN 44
 #define NUMBER_OF_SURFACE_MATERIALS 23
-#define NUMBER_OF_TRACK_GROUP_TYPES 7
-#define NUMBER_OF_TRACK_TERRAIN_TYPES 4
-#define NUMBER_OF_RUMBLE_TYPES 11
 
 typedef struct TEXTURE_SURFACE_STRUCT
 {
@@ -38,8 +35,6 @@ typedef struct
 	char **texture_names;
 } TRACK_OBJECT_DATABASE;
 
-extern char *track_terrain_type_names[];
-extern char *rumble_type_names[];
 extern int func_45e5f0(void);
 extern TRACK_OBJECT_DATABASE *func_438680(int id);
 extern char *func_49c790(void);
@@ -166,12 +161,12 @@ void initialise_track_database(void)
 				{
 					int i;
 
-					for (i = 1; i < NUMBER_OF_DIFFICULTY_LEVELS; i++)
+					for (i = 1; i < NUM_DIFFICULTY_LEVEL_TYPES; i++)
 					{
 						int difficulty;
 
 						tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-						difficulty = get_next_file_enum(file_ptr, difficulty_level_names, NUMBER_OF_DIFFICULTY_LEVELS);
+						difficulty = get_next_file_enum(file_ptr, difficulty_level_type_names, NUM_DIFFICULTY_LEVEL_TYPES);
 						current_track->difficulty_data[2][difficulty] = get_next_file_float(file_ptr);
 						current_track->difficulty_data[0][difficulty] = get_next_file_float(file_ptr);
 						current_track->difficulty_data[1][difficulty] = get_next_file_float(file_ptr);
@@ -203,7 +198,7 @@ void initialise_track_database(void)
 					current_track->reverse = get_next_file_int(file_ptr);
 					break;
 				case FILE_TAG_SPEECH_TYPE:
-					current_track->speech_type = get_next_file_enum(file_ptr, speech_sample_names, NUMBER_OF_SPEECH_SAMPLES);
+					current_track->speech_type = get_next_file_enum(file_ptr, speech_event_type_names, NUM_SPEECH_EVENT_TYPES);
 					break;
 				case FILE_TAG_TRACK:
 				{
@@ -219,11 +214,11 @@ void initialise_track_database(void)
 				}
 				case FILE_TAG_TRACK_GROUP_TYPE:
 					current_track->track_group_type = get_next_file_enum(file_ptr, track_group_type_names,
-						NUMBER_OF_TRACK_GROUP_TYPES);
+						NUM_TRACK_GROUP_TYPES);
 					break;
 				case FILE_TAG_TRACK_TERRAIN_TYPE:
 					current_track->terrain_type = get_next_file_enum(file_ptr, track_terrain_type_names,
-						NUMBER_OF_TRACK_TERRAIN_TYPES);
+						NUM_TRACK_TERRAIN_TYPES);
 					break;
 				case FILE_TAG_UNLOCKED:
 					current_track->unlocked = get_next_file_int(file_ptr);
@@ -372,7 +367,7 @@ void initialise_track_surface_types(void)
 					{
 						get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 						track_surface_database.surface_info[surface_type].rumble_type = get_next_file_enum(file_ptr,
-							rumble_type_names, NUMBER_OF_RUMBLE_TYPES);
+							rumble_type_names, NUM_RUMBLE_TYPES);
 					}
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					surface->drag = get_next_file_float(file_ptr);

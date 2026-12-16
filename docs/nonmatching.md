@@ -177,6 +177,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | netrac.c `network_race_lap` | `lap` and `finished` in each other's registers (59 instructions) | four changes together: `lap = x; lap++;`, the global's store before the field's, `finished = 1;` after the call, the packet's id read into a local first |
 | `deinitialise_game_memory_pools` | a loop stores 0, then a constant, to the same element | the six bitfields assigned one by one (and the loop's braces, which our source had lost) |
 | savelist.c `unpack_save_list` | slots of `i` and the hoisted `i * 12` swapped, two registers (40,000 variants with a `for` loop failed) | `if (n > 0) { do { ... } while (i < n); }` together with `save_list[i].id == id` |
+| tool.c `select_tool_tab` | every register loaded for a `push [mem]` rotated (8 instructions; 95,000 variants failed) | a repeated `message.type = ...` before the first call: the store goes away but takes a step of the scratch register rover |
 | `inflate_blocks`, `lm_init` | two stores swapped (looked like swapped stack slots) | `b = 0; k = 0;` instead of `b = k = 0;` |
 | `AsyncRemoveUpdate` | two `xor` zeroings in the wrong order (~60 source variants failed) | flag `-zu` |
 | `AsyncAddUpdate` | two stores swapped once `-zu` was on | natural order `fn` then `data` |
@@ -322,3 +323,11 @@ out of line (`jl` to `xor edx,edx; jmp back`), with the count in EAX until the t
 `--n`, `MAX`, `<= -1`, separate statements for count and player index, an `aspect` local; searchsrc.py over these (1,500
 variants) got to 10 instructions at best.
 
+## tool_game_window_procedure (0x48fce0, src/modules5/tool/tool.c): registers, 14 instructions (8 at best)
+Left at 8: `hwnd` is in EBX in the original (ours ESI), and the button-down case widens `left` with `xor ebx,ebx; mov bl,cl` (ours
+`mov ebx,ecx; and ebx,0xff`). That is with WM_MOUSEMOVE written before the buttons and `left = 0; right = 0;`
+before the button-down comparisons; the source keeps the 14-instruction version, whose length is right (the other one shifts
+the next function). Each half was seen alone: the
+`xor`/`mov bl` pair with `left = (unsigned char)(msg == ...)` and the locals at function scope, `hwnd` in EBX with `char` locals.
+Tried (about 200,000 variants): case order, local types, scopes and order, `?:`, zero first, casts, early outs, `return 0;`
+against `break;`, the calls' parameter types.
