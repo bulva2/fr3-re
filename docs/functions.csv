@@ -213,8 +213,8 @@ address,size,name,status,score
 0x0040b010,109,initialise_timer,matching,100.00
 0x0040b080,40,reset_timer_base,matching,100.00
 0x0040b0b0,254,update_frame_time,matching,100.00
-0x0040b1b0,224,get_time_in_milliseconds,nonmatching,62.50
-0x0040b290,239,get_time_in_tenths_of_milliseconds,nonmatching,73.49
+0x0040b1b0,224,get_time_in_milliseconds,matching,100.00
+0x0040b290,239,get_time_in_tenths_of_milliseconds,matching,100.00
 0x0040b380,1,deinitialise_timer,matching,100.00
 0x0040b390,81,time_difference,matching,100.00
 0x0040b3f0,146,initialise_system_ticks,matching,100.00

@@ -73,21 +73,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## get_time_in_milliseconds / get_time_in_tenths_of_milliseconds (0x40b1b0, 0x40b290, src/unnamed/frametime.c)
-
-Same control flow and instructions as the original (including the never-set local `check` in EDI); left:
-- 0x40b1b0: the 64-bit difference `count - timer_base.count` goes through its own 8-byte slot (ebp-0x1c) in the
-  original, with the low half in EDX; ours shares the slot used for `elapsed`/`count`/the return conversion and
-  puts the low half in EAX. The frame is 8 bytes larger in the original.
-- 0x40b290: the original also has an 8-byte slot (ebp-0x1c) that nothing references; EBX/ESI roles for the two
-  copies of `elapsed` are swapped; `ms` sits farther from EBP than the shared temp.
-- Both: in the fallback the original does `fild elapsed; fmul 0.001` before loading `count`; ours loads `count` first.
-Ruled out: all 24 orders of the four local declarations, `ms` block-scoped, `(DWORD)` casts on the return,
-the expression written twice instead of `ms`, a named `__int64 difference` (compiles identically), a
-`LARGE_INTEGER difference` (fixes some slots but copies through memory), `ms *= 1000.0` as a separate statement
-(what fixed update_frame_time), `abs` operand spellings (`(int)elapsed`, `(long)`, swapped), and fallback spellings
-(`(double)` casts, `(__int64)` on the product, `-=` on a copied count, factors reordered).
-
 ## initialise_tyre_database (0x521e50, src/fr3/source/database/db_tyre.c)
 
 The rest of db_tyre.c matches. Three changes bring the init to one differing loop, but that loop makes it 7 bytes
@@ -216,6 +201,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | ar_txt.c/tx_txt.c `set_X_ui_object_add_text` | the text parameter on the stack instead of EDI, the length the other way round | two length locals and their sum written out at every use (`text_length + length + 1`) instead of one total |
 | set_ui_object_attributes (0x47ec70): only stack slots wrong | declaration order and scope of the locals; `tools/cgtemps.py` reads the compiler's own list of temps, which the slots follow exactly |
 | uiscript.c `read_ui_designer_script_file` | every register differs, each case alone looks right | FR2's `eof` loop flag (`while (!eof)`, `eof = 1` on FILE_TAG_END), found by dumping the register allocator's conflict list and searching list edits offline; then 7 slots -> 2 by declaration order alone |
+| frametime.c `get_time_in_milliseconds`, `get_time_in_tenths_of_milliseconds` | 64-bit difference in the wrong 8-byte slot (or sharing one), EBX/ESI swapped, fallback loads `count` before `fild elapsed`; 24 declaration orders and many spellings ruled out | one function-scope `double` reused for the fallback (`time = elapsed * 0.001; ... - time * freq`), and the counter value built in three statements: `time = count - base; time *= counter_tick_period; time *= 1000.0;`. Mechanism (cg temps.c `AllocNewLocal`/`ReUsableStack`): block-local temps reuse the first stack entry whose live range they don't overlap, in sorted-list order, so the difference temp only takes the fallback double's slot when it is sorted before the fallback's own 64-bit temps |
 
 ## display_message (0x409d00, src/unnamed/winmain.c)
 

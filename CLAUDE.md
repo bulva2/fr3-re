@@ -540,5 +540,11 @@ Worked:
 - Another session's tools can leave `_tmp*` files in a source folder and make a full match.py run report flaky failures;
   confirm a "regression" with a single-file run before chasing it.
 
+- **Temps used within one block share stack slots** (cg temps.c `AllocNewLocal`/`ReUsableStack`): in sorted-list order each
+  takes the first existing slot whose users' live ranges it doesn't overlap; temps used in two blocks and named locals get
+  their own. An 8-byte slot nothing references is such a slot whose first owner vanished. frametime.c matched with one
+  `double` reused across both paths and the value built as `t = a - b; t *= period; t *= 1000.0;` (fewer temps change
+  the sort, so a 64-bit temp reused the right slot). `cgtemps.py` on a scratch copy shows each 8-byte temp's location.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

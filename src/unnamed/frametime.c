@@ -104,7 +104,7 @@ DWORD get_time_in_milliseconds(void)
 {
 	LARGE_INTEGER count;
 	DWORD now, elapsed;
-	int check; /* never set: an original bug, the compiler keeps it in EDI (callers leave anything there) */
+	double time; /* milliseconds from the counter, then seconds from timeGetTime */
 
 	if (!timer_base_set)
 		reset_timer_base();
@@ -112,14 +112,18 @@ DWORD get_time_in_milliseconds(void)
 	elapsed = time_difference(now, timer_base.time);
 	if (QueryPerformanceCounter(&count))
 	{
-		double ms = (count.QuadPart - timer_base.count.QuadPart) * counter_tick_period * 1000.0;
+		int check; /* never set: an original bug, the compiler keeps it in EDI (callers leave anything there) */
 
-		if (check && abs(elapsed - (int)ms) > 2)
+		time = count.QuadPart - timer_base.count.QuadPart;
+		time *= counter_tick_period;
+		time *= 1000.0;
+		if (check && abs(elapsed - (int)time) > 2)
 			check = 0;
 		if (check)
-			return ms;
+			return time;
 	}
-	timer_base.count.QuadPart = count.QuadPart - elapsed * 0.001 * counter_frequency.QuadPart;
+	time = elapsed * 0.001;
+	timer_base.count.QuadPart = count.QuadPart - time * counter_frequency.QuadPart;
 	return elapsed;
 }
 
@@ -128,6 +132,7 @@ DWORD get_time_in_tenths_of_milliseconds(void)
 {
 	LARGE_INTEGER count;
 	DWORD now, elapsed;
+	double time; /* milliseconds from the counter, then seconds from timeGetTime */
 
 	if (!timer_base_set)
 		reset_timer_base();
@@ -135,15 +140,18 @@ DWORD get_time_in_tenths_of_milliseconds(void)
 	elapsed = time_difference(now, timer_base.time);
 	if (QueryPerformanceCounter(&count))
 	{
-		double ms = (count.QuadPart - timer_base.count.QuadPart) * counter_tick_period * 1000.0;
-		int check;
+		int check; /* never set: an original bug, the compiler keeps it in EDI (callers leave anything there) */
 
-		if (check && abs(elapsed - (int)ms) > 2)
+		time = count.QuadPart - timer_base.count.QuadPart;
+		time *= counter_tick_period;
+		time *= 1000.0;
+		if (check && abs(elapsed - (int)time) > 2)
 			check = 0;
 		if (check)
-			return ms * 10.0;
+			return time * 10.0;
 	}
-	timer_base.count.QuadPart = count.QuadPart - elapsed * 0.001 * counter_frequency.QuadPart;
+	time = elapsed * 0.001;
+	timer_base.count.QuadPart = count.QuadPart - time * counter_frequency.QuadPart;
 	return elapsed * 10;
 }
 
