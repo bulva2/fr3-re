@@ -44,11 +44,11 @@ cheat_data_struct cheat_code[NUM_CHEAT_CODE_TYPES] =
 {
 	{
 		{ DIK_UP, DIK_UP, DIK_UP, DIK_UP, DIK_UP, DIK_UP, DIK_UP, DIK_UP, DIK_UP, DIK_UP },
-		0
+		0 // This one seems to be a dead stub, perhaps they just had it as an example
 	},
 	{
 		{ DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LEFT, DIK_DOWN, DIK_UP, DIK_RIGHT, DIK_DOWN, DIK_UP },
-		cheat_unlock_everything
+		cheat_unlock_everything // ↑ ↓ ← → ← ↓ ↑ → ↓ ↑ (Here is the Unlock Everything cheat code)
 	}
 };
 
