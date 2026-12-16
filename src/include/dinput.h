@@ -31,7 +31,12 @@ typedef unsigned long ULONG;
 #define DIK_RETURN 0x1c
 #define DIK_LCONTROL 0x1d
 #define DIK_LSHIFT 0x2a
+#define DIK_C 0x2e
 #define DIK_LMENU 0x38
+#define DIK_UP 0xc8
+#define DIK_LEFT 0xcb
+#define DIK_RIGHT 0xcd
+#define DIK_DOWN 0xd0
 
 typedef struct
 {

@@ -272,7 +272,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 261 | `49c4f0-49ed91` | 105 |  | \fr3\source\game\gf_intrp.c |  |
 | 262 | `49eda0-49f5b6` | 22 |  | \fr3\source\game\gf_extrn.c |  |
 | 263 | `49f5c0-49ff39` | 31 |  | ? |  |
-| 264 | `49ff40-4a0351` | 7 |  | \fr3\source\game\ga_cheat.c |  |
+| 264 | `49ff40-4a0351` | 7 | 7 | \fr3\source\game\ga_cheat.c | fr3/source/game/ga_cheat.c |
 | 265 | `4a0360-4a297d` | 130 |  | \fr3\source\gamedata\gd_funcs.c |  |
 | 266 | `4a2980-4a4ecd` | 50 |  | ? |  |
 | 267 | `4a4ed0-4a5285` | 9 |  | ? |  |
