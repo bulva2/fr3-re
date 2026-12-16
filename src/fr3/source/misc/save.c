@@ -34,12 +34,6 @@ typedef struct SAVE_STRUCT
 	PACK_DATA pack_data;
 } SAVE_STRUCT;
 
-typedef struct MEMORY_CARD_ID
-{
-	unsigned int slot : 16;
-	unsigned int port : 16;
-} MEMORY_CARD_ID;
-
 extern int pack_save_list(PACK_DATA *pack_data, int pack);
 extern int unpack_save_list(PACK_DATA *pack_data);
 extern int get_save_list_checksum(void);
@@ -118,10 +112,9 @@ int unpack_save_header(PACK_DATA *pack_data)
 // FUNCTION: 0x4f8150
 int pack_version_number(PACK_DATA *pack_data, int pack_flag)
 {
-	int version_number;
+	int version_number = get_save_list_checksum();
 	int size = 0;
 
-	version_number = get_save_list_checksum();
 	if (pack_flag)
 		pack_data_to_pack_buffer(pack_data, &version_number, 4);
 	size += 4;
@@ -196,10 +189,10 @@ int get_save_game_modification_date(int port, int file_type, int number, int *ho
 	return memory_card_get_file_modification_date(port, path, file, hours, minutes, seconds, day, month, year);
 }
 
-static int internal_load_game_header(int port, char *path, char *file, int save_type);
-static int internal_load_game_data(int port, char *path, char *file, int save_type);
-static int internal_save_game_header(int port, char *path, char *file, int save_type);
-static int internal_save_game_data(int port, char *path, char *file, int save_type, int save_index);
+int internal_load_game_header(int port, char *path, char *file, int save_type);
+int internal_load_game_data(int port, char *path, char *file, int save_type);
+int internal_save_game_header(int port, char *path, char *file, int save_type);
+int internal_save_game_data(int port, char *path, char *file, int save_type, int save_index);
 
 // FUNCTION: 0x4f83f0
 int load_game_header(int port, int save_type, int save_index)
@@ -239,21 +232,16 @@ int save_game_data(int port, int save_type, int save_index, int check_only)
 	char path[128];
 	char file[128];
 	int result;
-	int exists;
 
 	construct_save_game_pathname(save_type, 0, path, 128);
 	construct_save_game_primary_filename(save_type, save_index, file, 128);
 	result = memory_card_check_formatted(port);
 	if (result >= 1)
 	{
-		exists = memory_card_file_exist(port, path, file);
-		if (!(save_get_free_blocks(port) >= calculate_save_game_memory_card_blocks_required(save_type))
-			&& exists != 1 && exists != -103)
-		{
-			result = -106;
-			set_save_game_error(1);
-		}
-		else
+		int exists = memory_card_file_exist(port, path, file);
+
+		if (save_get_free_blocks(port) >= calculate_save_game_memory_card_blocks_required(save_type)
+			|| exists == 1 || exists == -103)
 		{
 			if (!check_only)
 			{
@@ -263,62 +251,60 @@ int save_game_data(int port, int save_type, int save_index, int check_only)
 			}
 			set_save_game_error(0);
 		}
+		else
+		{
+			result = -106;
+			set_save_game_error(1);
+		}
 	}
 	return result;
 }
 
 // FUNCTION: 0x4f8610
-static int internal_load_game_header(int port, char *path, char *file, int save_type)
+int internal_load_game_header(int port, char *path, char *file, int save_type)
 {
-	void *buffer;
-	int size;
-	PACK_DATA *pack_data;
-	int *save_data;
-	int version_number;
 	int actual_size;
+	int data_size;
+	int correct_version_number;
+	SAVE_STRUCT *save_data = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
+	int version_number;
 
-	buffer = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
-	save_data = buffer;
-	memset((char *)save_data + 0x18, 0, PACK_BUFFER_SIZE);
-	actual_size = memory_card_load_data(port, path, file, buffer, SAVE_BUFFER_SIZE);
-	size = *save_data;
-	if (!actual_size || size > actual_size)
+	memset(save_data->pack_data.buffer, 0, PACK_BUFFER_SIZE);
+	data_size = 0;
+	actual_size = memory_card_load_data(port, path, file, save_data, SAVE_BUFFER_SIZE);
+	data_size = save_data->file_size;
+	if (!actual_size || data_size > actual_size)
 	{
-		if (buffer)
-			safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), buffer);
+		if (save_data)
+			safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), save_data);
 		return 0;
 	}
-	pack_data = (PACK_DATA *)(save_data + 1);
-	open_pack_buffer(pack_data);
-	unpack_version_number(pack_data, &version_number);
-	if (get_save_list_checksum() != version_number)
+	open_pack_buffer(&save_data->pack_data);
+	unpack_version_number(&save_data->pack_data, &version_number);
+	correct_version_number = get_save_list_checksum();
+	if (correct_version_number != version_number)
 	{
 		safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), save_data);
 		return 0;
 	}
-	unpack_save_header(pack_data);
+	unpack_save_header(&save_data->pack_data);
 	safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), save_data);
 	return 1;
 }
 
 // FUNCTION: 0x4f86f0
-static int internal_load_game_data(int port, char *path, char *file, int save_type)
+int internal_load_game_data(int port, char *path, char *file, int save_type)
 {
 	int result;
 	int version_number;
-	void *buffer;
-	int *save_data;
-	PACK_DATA *pack_data;
+	SAVE_STRUCT *save_data = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
 
-	buffer = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
-	save_data = buffer;
-	memset((char *)save_data + 0x18, 0, PACK_BUFFER_SIZE);
+	memset(save_data->pack_data.buffer, 0, PACK_BUFFER_SIZE);
 	result = memory_card_load_data(port, path, file, save_data, SAVE_BUFFER_SIZE);
 	if (result >= 1)
 	{
-		pack_data = (PACK_DATA *)(save_data + 1);
-		open_pack_buffer(pack_data);
-		unpack_version_number(pack_data, &version_number);
+		open_pack_buffer(&save_data->pack_data);
+		unpack_version_number(&save_data->pack_data, &version_number);
 		if (get_save_list_checksum() != version_number)
 		{
 			safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), save_data);
@@ -326,7 +312,7 @@ static int internal_load_game_data(int port, char *path, char *file, int save_ty
 		}
 		if (save_type == SAVE_TYPE_GAME)
 		{
-			if (unpack_save_game(pack_data) <= 0)
+			if (unpack_save_game(&save_data->pack_data) <= 0)
 				result = 0;
 		}
 		else
@@ -335,25 +321,22 @@ static int internal_load_game_data(int port, char *path, char *file, int save_ty
 			set_error_location(__FILE__, __LINE__, 0); error_printf("SAVE: Internal Load - Invalid Save Type %d", save_type);
 		}
 	}
-	safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), buffer);
+	safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), save_data);
 	return result;
 }
 
 // FUNCTION: 0x4f87d0
-static int internal_save_game_header(int port, char *path, char *file, int save_type)
+int internal_save_game_header(int port, char *path, char *file, int save_type)
 {
-	int *save_data;
-	PACK_DATA *pack_data;
+	SAVE_STRUCT *save_data = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
 	int size;
 
-	save_data = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
-	memset((char *)save_data + 0x18, 0, PACK_BUFFER_SIZE);
-	pack_data = (PACK_DATA *)(save_data + 1);
-	open_pack_buffer(pack_data);
-	size = pack_version_number(pack_data, 1);
-	size += pack_save_header(pack_data, 1);
+	memset(save_data->pack_data.buffer, 0, PACK_BUFFER_SIZE);
+	open_pack_buffer(&save_data->pack_data);
+	size = pack_version_number(&save_data->pack_data, 1);
+	size += pack_save_header(&save_data->pack_data, 1);
 	size += 0x18;
-	*save_data = size;
+	save_data->file_size = size;
 	if (!memory_card_save_data(port, path, file, save_data, size))
 	{
 		safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), save_data);
@@ -364,16 +347,15 @@ static int internal_save_game_header(int port, char *path, char *file, int save_
 }
 
 // FUNCTION: 0x4f8880
-static int internal_save_game_data(int port, char *path, char *file, int save_type, int save_index)
+int internal_save_game_data(int port, char *path, char *file, int save_type, int save_index)
 {
 	SAVE_STRUCT *buffer;
 	char title[36];
 	SAVE_STRUCT *save_data;
-	int result;
+	int result = memory_card_format(port);
 	int size;
 	int line_break;
 
-	result = memory_card_format(port);
 	if (result >= 1)
 	{
 		save_data = 0;
@@ -424,9 +406,8 @@ int calculate_header_save_size(void)
 // FUNCTION: 0x4f8a40
 int calculate_game_save_size(int save_type)
 {
-	int size;
+	int size = pack_version_number(0, 0);
 
-	size = pack_version_number(0, 0);
 	if (save_type == SAVE_TYPE_GAME)
 		size += pack_save_game(0, 0);
 	else
@@ -468,21 +449,22 @@ int func_4f8b10(void)
 // FUNCTION: 0x4f8b20
 int save_get_free_blocks(int port)
 {
-	int blocks;
+	int blocks = memory_card_get_free_blocks(port);
 
-	blocks = memory_card_get_free_blocks(port);
 	if (blocks > 0)
 		return blocks;
 	return 0;
 }
 
 // FUNCTION: 0x4f8b30
-wchar_t *get_memory_card_system_name(MEMORY_CARD_ID id)
+wchar_t *get_memory_card_system_name(int port)
 {
+	int slot = port & 0xffff;
 	int index;
 
-	index = id.slot + id.port;
-	return get_text_with_number(memory_card_system_names[index], id.slot + 1);
+	port = (port & 0xffff0000) >> 16;
+	index = port + slot;
+	return get_text_with_number(memory_card_system_names[index], slot + 1);
 }
 
 // FUNCTION: 0x4f8b50

@@ -1,13 +1,13 @@
 /* Language selection. The PC build always reports language 7; the second function's 4 is unused by the game.
    Original range 0x40c1c0-0x40c1d6; file name unknown, names are ours. */
 
-int current_language;
+int system_language;
 
 // FUNCTION: 0x40c1c0
 int initialise_language(void)
 {
-	current_language = 7;
-	return current_language;
+	system_language = 7;
+	return system_language;
 }
 
 // FUNCTION: 0x40c1d0

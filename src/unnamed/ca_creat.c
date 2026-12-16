@@ -6,6 +6,7 @@
 #include <safemem.h>
 #include <safestr.h>
 #include <gamepool.h>
+#include <mounting.h>
 
 #define DEGREES_PER_RADIAN 57.29578f
 
@@ -15,7 +16,6 @@ extern int func_4d4d10(ENTITY *en);
 extern float func_437f60(struct CAMERA_DATA_STRUCT *camera_data);
 extern float func_4382f0(struct CAMERA_DATA_STRUCT *camera_data);
 extern char *func_438300(struct CAMERA_DATA_STRUCT *camera_data);
-extern ENTITY *create_mounting_entity(ENTITY *camera, int sub_type);
 
 void enable_camera_shake(ENTITY *en);
 CAMERA_SHAKE *create_camera_shake(ENTITY *en);

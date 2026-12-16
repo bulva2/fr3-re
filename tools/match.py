@@ -239,6 +239,18 @@ def split_function(text, addr):
     return parts[0] + prototypes(parts[1:at]), parts[at], prototypes(parts[at + 1:])
 
 
+def before_table(start, end, fix):
+    """End of the function at start, whose code and a jump table for the next one reach to end: the table is a run of
+    relocated dwords (one alone is a `jmp`) with up to 15 bytes of filler after it. Counted as code, it drowns the score."""
+    for table in range(end, end - 16, -1):
+        first = table
+        while first - 4 > start and all(first - k in fix for k in (1, 2, 3, 4)):
+            first -= 4
+        if table - first > 4 and first % 4 == 0:  # not `mov [address], address`
+            return first
+    return end
+
+
 def compile_variants(src, text, addr, functions):
     """Compile many spellings of the function at addr (a list of the text between its marker and the next one). They go
     into one file, each under its own name, so the compiler starts once for all of them: 100 in a file is some 50 times
@@ -270,15 +282,7 @@ def compile_variants(src, text, addr, functions):
         for n in numbered:
             start = next(o for p, (_, o) in publics.items() if re.fullmatch(rf'{name}_{n}_|_{name}_{n}@\d+', p))  # __stdcall: _name@16
             end = next((o for o in starts if o > start), len(code))
-            # The next function's jump table sits between the two, with up to 15 bytes of filler after it: a run of relocated
-            # dwords (one alone is a `jmp`). Counting it as code drowned the score of everything but the last variant.
-            for table in range(end, end - 16, -1):
-                first = table
-                while first - 4 > start and all(first - k in fix for k in (1, 2, 3, 4)):
-                    first -= 4
-                if table - first > 4:
-                    end = first
-                    break
+            end = before_table(start, end, fix)
             out[n] = code[start:end], frozenset(o - start for o in fix if start <= o < end)
         break
     return out

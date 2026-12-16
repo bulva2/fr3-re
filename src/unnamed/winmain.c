@@ -51,7 +51,7 @@ extern int initialise_system_ticks(void);
 extern int initialise_file_system(void);
 extern void initialise_memory_card(void);
 extern void game_main(int argc, char **argv);
-extern int current_language;
+extern int system_language;
 
 void install_crash_handler(void);
 void set_current_directory_to_executable(void);
@@ -709,7 +709,7 @@ void display_message(char *text, char *extra, UINT type, int separate)
 	int offset;
 	int i;
 
-	switch (current_language)
+	switch (system_language)
 	{
 		case 0:
 		case 1:

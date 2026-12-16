@@ -72,7 +72,7 @@ void update_director_slow_motion(ENTITY *director, float time)
 			if (slow_motion_time > slow_motion_time_length)
 			{
 				((DIRECTOR_ENTITY *)director->data)->slow_motion_active = 0;
-				func_4f9000();
+				unzero_time_acceleration();
 			}
 			break;
 	}

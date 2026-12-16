@@ -189,6 +189,12 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | `add_to_gameplay_message_list` | wrong parameter spilled (message_type instead of target); `double force` fixed the registers | copy the float as an int: `*(int *)&p->force = *(int *)&force;` |
 | `draw_word_wrapped_text` (fontsys.c) | `x2 - x1` recomputed for the second pass instead of reusing the first pass's copy; `line_count = 0` before the first call | `ok = f(...); line_count = 0; while (ok) { ...; ok = f(...); }` for both passes (not `if (f()) do ... while (f())`) |
 | same | registers of two stack params swapped, then a loop-invariant temp in the wrong slot | declaration order (brute force: 336 of 5040 orders), then the invariant as a named local: `centre_x = x1 + (x2 - x1) * 0.5f;` in the loop |
+| `give_session_cars_to_computer` | a value loaded into EDI although EAX, EBX and ESI are free, then moved to EAX for the call | no local at all: the field written out in both the test and the call (the compiler's own shared temporary lands there) |
+| `give_car_to_player`, `give_car_to_computer` | a value loaded into EDX, then copied to EBX | the test reads the field, a local declared inside the `if` reads it again: `if (d->player_index != -1) { int player_index = d->player_index; ...` |
+| `func_4ebaa0` (ss_dt.c) | the same, plus an index temporary in ESI instead of EBX | the same local inside the `if`, a pointer to the array (`cars = raw->player_cars`), and `director = 0;` before the first-child call |
+| `save_game_data` | two registers swapped | `if (enough \|\| exists == 1 \|\| exists == -103) { ... } else { failure }`, not the failure condition first |
+| `internal_load_game_header`, `internal_load_game_data`, `internal_save_game_header` | parameter spill slots swapped, a second copy of the buffer pointer | one typed pointer (`SAVE_STRUCT *save_data`, `&save_data->pack_data` written out each time) with FR2's `data_size`/`actual_size` instead of `void *buffer`, `int *save_data` and `pack_data` |
+| `get_memory_card_system_name` | `xor ax,ax` before `shr eax,16` missing | `port = (port & 0xffff0000) >> 16;` assigned back to the parameter, after `slot = port & 0xffff;`; in an initialiser or a bitfield the mask is folded away |
 | `get_text_width_limited_sub_string` | `fstp st(0)` where the original stores the float result to a slot nobody reads | assign it to an unused local (`width = get_font_sub_string_from_max_width(...)`) |
 | db_track.c `initialise_track_database` | a store that belongs after a call; moving it flips two registers for the whole function | three changes at once: the store after the call, the inner loop's unused result kept (`tag = get_next_file_tag(...)`), and `prev_list_element` declared before `current_track` |
 | linklist.c `create_linked_list` | one register (`system_linked_lists` in EDX, not ESI); every single change ruled out | two changes at once: the count stored and tested in two statements, and `size = a + b; size *= n;` instead of one expression |
@@ -307,26 +313,11 @@ The index into the function table: the original computes it in EBX and has `acti
 EBX is taken. Leaving `active` uninitialised gives the original's code without that `xor ebx, ebx`. Ruled out: about 4,000 spellings
 (early returns, switch order, one variable for session/director/camera, inner result variable).
 
-## give_car_to_player, give_car_to_computer (0x4e6310, 0x4e6390, src/unnamed/dr_funcs.c): registers
-
-The original loads player_index into EDX and copies it to EBX before the calls, ours loads EBX directly. Ruled out: about 1,700
-spellings (a second variable, reading it again, types, declaration order). func_50c9d0 has one parameter, func_4984f0 two.
-
 ## get_director_viewport (0x4e5dd0, src/fr3/source/entity/people/director/director.c): registers, 16 instructions
 The original keeps `&data->viewports` in ESI from the start (a local `viewports` fixed that part) and clamps the player count
 out of line (`jl` to `xor edx,edx; jmp back`), with the count in EAX until the test. Tried: `if (!(n >= 0))`, `if/else`, `?:`,
 `--n`, `MAX`, `<= -1`, separate statements for count and player index, an `aspect` local; searchsrc.py over these (1,500
 variants) got to 10 instructions at best.
-
-## func_4ebaa0 (0x4ebaa0, src/unnamed/ss_dt.c): registers, 11 instructions
-Input event: checks the player's car and falls back to the only active director. `!(a && b && ...)` for the car test and
-locals for the active-director count and `data_48` got it from 14 to 11; a `player_index` local and a `control_type` local
-(searchsrc.py) didn't go further. The original pushes ESI (the loop's table index) and keeps the player index in ECX.
-
-## give_session_cars_to_computer (0x4ecb50, src/fr3/source/entity/session/ss_updt.c): one register
-The driver's player index lives in EDI (pushed) and is moved to EAX for `func_4984f0(player_index, 1)`; ours uses EAX directly
-(3 bytes shorter, so the rest of the file is shifted but matches on its own). Declaration orders, scope, folding the driver
-lookup into one expression: no change.
 
 ## deinitialise_game_memory_pools (0x4f7960, src/fr3/source/game/gamepool.c): loop stores
 The loop stores 0 and then 0xfffcffff (NO_MEMORY_POOL) to every pool handle, with the constant in ECX before the `memset`.
@@ -338,11 +329,3 @@ a `{ 0 }` local first) either loads the constant from a `_TEXT` copy or sinks th
 The original keeps the search loop's `buffer + size` limit with `size` in EBX and the read id in EBX for the `id || size`
 test. searchsrc.py over declaration orders (all 24 of the four counters), the limit's spelling (5), the skip/break/rewind
 `if` chains (6), `wrapped` scope and the id comparison's operand order: 40,000 variants, best 16 instructions.
-
-## save.c (src/fr3/source/misc/save.c): 5 of 30 open
-Second pass: FR2's `SAVE_STRUCT` {file_size, pack_data}; internal_save_game_data matched with a single return, the debug print
-inside the icon branch, `save_data = 0` before and `size = 0` after the allocation, and pack flag `1` (not `save_type`) to the
-pack calls. save_game_data and internal_save_game_header differ by one register pair / two parameter spill slots (all
-declaration orders tried); the two loaders keep both a `void *buffer` and a save_data copy (the original spills one).
-get_memory_card_system_name: one 4-byte bitfield id {slot:16, port:16} in EAX; all that is missing is the original's `xor ax,ax`
-before `shr eax,16` (int masks, shorts, signed fields, index locals tried).

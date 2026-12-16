@@ -370,7 +370,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 359 | `4d6390-4d6428` | 4 | 4 | ? | unnamed/mo_dstry.c |
 | 360 | `4d6430-4d644e` | 1 | 1 | ? | unnamed/mo_funcs.c |
 | 361 | `4d6450-4d6e5c` | 24 |  | ? |  |
-| 362 | `4d6e60-4d7481` | 19 | 8 | \fr3\source\entity\mobile\mounting\mo_load.c | unnamed/mo_list.c |
+| 362 | `4d6e60-4d7481` | 19 | 19 | \fr3\source\entity\mobile\mounting\mo_load.c | fr3/source/entity/mobile/mounting/mo_load.c, unnamed/mo_list.c |
 | 363 | `4d7490-4d749a` | 1 | 1 | ? | unnamed/mo_msgs.c |
 | 364 | `4d74a0-4d82fb` | 20 |  | ? |  |
 | 365 | `4d8300-4d9701` | 16 |  | ? |  |
@@ -413,7 +413,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 402 | `4e3780-4e3968` | 6 |  | ? |  |
 | 403 | `4e3970-4e3d27` | 7 |  | ? |  |
 | 404 | `4e3d30-4e3d4e` | 1 | 1 | ? | unnamed/dt_funcs.c |
-| 405 | `4e3d50-4e480c` | 26 | 11 | ? | unnamed/dt_list.c |
+| 405 | `4e3d50-4e480c` | 26 | 26 | ? | unnamed/dt_init.c, unnamed/dt_list.c |
 | 406 | `4e4810-4e4a37` | 3 |  | \fr3\source\entity\people\director\dt_load.c |  |
 | 407 | `4e4a40-4e4a41` | 1 | 1 | ? | unnamed/obj405.c |
 | 408 | `4e4a50-4e4c3f` | 3 |  | ? |  |
@@ -424,7 +424,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 413 | `4e5c90-4e6181` | 14 | 13 | \fr3\source\entity\people\director\director.c | fr3/source/entity/people/director/director.c, fr3/source/entity/people/driver/driver.c |
 | 414 | `4e6190-4e61fb` | 2 | 2 | ? | unnamed/dr_creat.c |
 | 415 | `4e6200-4e6288` | 4 | 4 | ? | unnamed/dr_dstry.c |
-| 416 | `4e6290-4e6409` | 4 | 2 | ? | unnamed/dr_funcs.c |
+| 416 | `4e6290-4e6409` | 4 | 4 | ? | unnamed/dr_funcs.c |
 | 417 | `4e6410-4e647a` | 1 | 1 | ? | unnamed/dr_init.c |
 | 418 | `4e6480-4e6754` | 11 | 11 | ? | unnamed/dr_list.c |
 | 419 | `4e6760-4e681b` | 3 | 3 | ? | fr3/source/entity/people/driver/dr_updt.c, unnamed/dr_msgs.c |
@@ -441,13 +441,13 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 430 | `4eb370-4eb424` | 5 | 5 | ? | unnamed/session.c |
 | 431 | `4eb430-4eb48b` | 2 | 1 | ? | unnamed/ss_creat.c |
 | 432 | `4eb490-4eb598` | 4 | 4 | ? | unnamed/ss_dstry.c |
-| 433 | `4eb5a0-4ebecb` | 26 | 25 | ? | unnamed/ss_dt.c |
+| 433 | `4eb5a0-4ebecb` | 26 | 26 | ? | unnamed/ss_dt.c |
 | 434 | `4ebed0-4ebf2c` | 2 | 2 | ? | unnamed/ss_funcs.c |
 | 435 | `4ebf30-4ec4c8` | 4 |  | \fr3\source\entity\session\ss_init.c |  |
 | 436 | `4ec4d0-4ec897` | 11 | 11 | ? | unnamed/ss_list.c |
 | 437 | `4ec8a0-4ec8a1` | 1 | 1 | ? | unnamed/obj435.c |
 | 438 | `4ec8b0-4ec942` | 1 | 1 | ? | unnamed/obj438.c |
-| 439 | `4ec950-4ecd47` | 10 | 3 | ? | fr3/source/entity/session/ss_updt.c |
+| 439 | `4ec950-4ecd47` | 10 | 10 | ? | fr3/source/entity/session/ss_updt.c |
 | 440 | `4ecd50-4ed145` | 5 |  | ? |  |
 | 441 | `4ed150-4ed1ab` | 2 | 2 | ? | unnamed/bo_creat.c |
 | 442 | `4ed1b0-4ed20b` | 3 | 3 | ? | unnamed/bo_draw.c |
@@ -517,7 +517,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 506 | `4f7aa0-4f7c8e` | 4 | 4 | ? | fr3/source/misc/miscell.c |
 | 507 | `4f7c90-4f7ff8` | 11 | 11 | ? | fr3/source/misc/pack.c |
 | 508 | `4f8000-4f805c` | 3 | 3 | ? | unnamed/obj505.c |
-| 509 | `4f8060-4f8b86` | 30 | 25 | \fr3\source\misc\save.c | fr3/source/misc/save.c |
+| 509 | `4f8060-4f8b86` | 30 | 30 | \fr3\source\misc\save.c | fr3/source/misc/save.c |
 | 510 | `4f8b90-4f8e8f` | 5 | 4 | \fr3\source\misc\savelist.c | fr3/source/misc/savelist.c |
 | 511 | `4f8e90-4f8ead` | 1 | 1 | ? | fr3/source/misc/tags.c |
 | 512 | `4f8eb0-4f9656` | 25 | 25 | ? | fr3/source/misc/timeaccl.c |

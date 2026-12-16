@@ -30,7 +30,7 @@ typedef struct REPLAY_STATE
 } REPLAY_STATE;
 
 extern int data_594888;
-extern float data_5879c8;
+extern float frame_time;
 extern REPLAY_STATE *data_59524c;
 extern int func_413a30(void);
 extern int func_49c5c0(void);
@@ -235,7 +235,7 @@ void set_time_acceleration(float time_accel)
 	else
 	{
 		one_over_time_acceleration = 1.0f / t;
-		set_game_delta_time(data_5879c8);
+		set_game_delta_time(frame_time);
 		func_501930(1.0f / data_594888);
 		time_acceleration_events();
 	}
@@ -342,7 +342,7 @@ void wait_for_fixed_frame_rate(int index)
 // FUNCTION: 0x4f9470
 void reset_fixed_frame_rate_index(void)
 {
-	fixed_frame_rate_index = calculate_fixed_frame_rate_index(data_5879c8);
+	fixed_frame_rate_index = calculate_fixed_frame_rate_index(frame_time);
 	data_592be0 = 0;
 }
 

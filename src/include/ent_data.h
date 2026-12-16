@@ -31,8 +31,8 @@ typedef struct
 	float data_8;
 	float data_c;
 	float data_10;
-	unsigned char enabled : 1;
-	char data_15[0x23];
+	unsigned int enabled : 1;
+	char data_18[0x20];
 } CAMERA_SHAKE;
 
 typedef struct
@@ -133,6 +133,7 @@ typedef struct
 {
 	float time;
 	float time_length;
+	int active;
 } DIRECTOR_TIMER;
 
 /* Called once by a director's next update. */
@@ -153,10 +154,11 @@ typedef struct
 	int data_4c;
 	float data_50;
 	DIRECTOR_TIMER *data_54;
-	char data_58[0x4];
+	int data_58;
 	int data_5c;
 	int data_60;
-	char data_64[0x8];
+	int data_64;
+	int data_68;
 	int camera_sequence_active;
 	char data_70[0x4];
 	struct SOUND_LISTENER_STRUCT *listener;
@@ -166,14 +168,20 @@ typedef struct
 	float slow_motion_time_length;
 	int slow_motion_active;
 	float data_88;
-	char data_8c[0x60];
+	char data_8c[0x8];
+	float data_94;
+	char data_98[0xc];
+	float data_a4;
+	float data_a8;
+	int data_ac[15];
+	int data_e8;
 	int data_ec;
 	int data_f0;
 	int data_f4;
 	DIRECTOR_VIEWPORT (*viewports[3])[2][2];
 	int player_index;
 	int active;
-	char data_10c[0x4];
+	int data_10c;
 	int data_110;
 	DIRECTOR_FUNCTION function;
 } DIRECTOR_ENTITY;
@@ -241,13 +249,38 @@ typedef struct
 
 typedef struct
 {
-	char data_0[0x88];
+	int type;
+	int data_4;
+	int data_8;
+	int data_c;
+} MOUNTING_SUBJECT_BINDING;
+
+/* How much a mounting's offset is scaled for one subject (a car, by its name). */
+typedef struct
+{
+	char name[0x20];
+	float scale;
+} MOUNTING_SUBJECT_SCALE;
+
+typedef struct
+{
+	char data_0[0xc];
+	int sub_type;
+	char data_10[0x78];
 	LIST_LINK camera_mounting_link;
 	LIST_LINK mounting_link;
-	char data_a0[0x1c];
+	char data_a0[0x4];
+	int number_of_subject_scales;
+	MOUNTING_SUBJECT_BINDING *subject_binding;
+	float *data_ac;
+	float *data_b0;
+	float *data_b4;
+	char data_b8[0x4];
 	CAMERA_SHAKE *shake;
 	float *data_c0;
-	char data_c4[0x18];
+	float *data_c4;
+	MOUNTING_SUBJECT_SCALE *subject_scales;
+	VECTOR offset;
 } MOUNTING_ENTITY;
 
 typedef struct

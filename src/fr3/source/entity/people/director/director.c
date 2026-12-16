@@ -33,7 +33,7 @@ void start_director_slow_motion(ENTITY *director, float time_length)
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_active = 1;
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_time = 0.0f;
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_time_length = time_length;
-	func_4f8ff0(0);
+	zero_time_acceleration(0);
 }
 
 // FUNCTION: 0x4e5d40

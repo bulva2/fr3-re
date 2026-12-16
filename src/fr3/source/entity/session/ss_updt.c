@@ -115,16 +115,14 @@ void give_session_cars_to_computer(ENTITY *session)
 	{
 		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->data_c0;
 		ENTITY *driver;
-		int player_index;
 
 		control->data_12 = 1;
 		func_497110(control, 0);
 		control->data_38 = 1.0f;
 		func_501a00(0);
 		driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
-		player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
-		if (player_index != -1)
-			func_4984f0(player_index, 1);
+		if (((DRIVER_ENTITY *)driver->data)->player_index != -1)
+			func_4984f0(((DRIVER_ENTITY *)driver->data)->player_index, 1);
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
 }

@@ -19,6 +19,10 @@ extern void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int
 extern void func_4e5ff0(ENTITY *director, ENTITY *camera);
 extern void update_director_shake(ENTITY *director, float time);
 
+/* dt_init.c */
+extern void func_4e4310(ENTITY *director, ENTITY *camera, int data);
+extern void func_4e43f0(ENTITY *director);
+
 /* dt_updt.c */
 extern void update_director(ENTITY *director, float time);
 
@@ -42,8 +46,6 @@ extern void func_4e32b0(ENTITY *director);
 extern void func_4e3610(int player_index);
 extern void func_4e3970(ENTITY *director);
 extern void func_4e3ce0(ENTITY *director);
-extern void func_4e4310(ENTITY *director, ENTITY *camera, int data);
-extern void func_4e43f0(ENTITY *director);
 extern void start_camera_sequence(ENTITY *director, int camera_group, int data, ENTITY *subject, int data2);
 extern void end_camera_sequence(ENTITY *director);
 extern void func_4e4bb0(ENTITY *director);

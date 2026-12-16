@@ -46,10 +46,11 @@ void give_car_to_player(ENTITY *car)
 	if (control_type == 5 || control_type == 6)
 	{
 		ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
-		int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
 
-		if (player_index != -1)
+		if (((DRIVER_ENTITY *)driver->data)->player_index != -1)
 		{
+			int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
+
 			((CAR_ENTITY *)car->data)->control_type = 1;
 			func_50c9d0(((CAR_ENTITY *)car->data)->data_c0);
 			func_4984f0(player_index, 0);
@@ -67,10 +68,11 @@ void give_car_to_computer(ENTITY *car)
 	if (control_type == 1 || control_type == 2)
 	{
 		ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
-		int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
 
-		if (player_index != -1)
+		if (((DRIVER_ENTITY *)driver->data)->player_index != -1)
 		{
+			int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
+
 			((CAR_ENTITY *)car->data)->control_type = 5;
 			func_50c9d0(((CAR_ENTITY *)car->data)->data_c0);
 			func_4984f0(player_index, 1);

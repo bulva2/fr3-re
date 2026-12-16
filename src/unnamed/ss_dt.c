@@ -1,6 +1,7 @@
 /* Object 433: the session's directors and the camera sequences. File name is ours (FR2's session files keep no such
    functions); get_director_entity is FR2's name, the others are ours. */
 
+#include <stddef.h>
 #include <entity.h>
 #include <ent_data.h>
 #include <control.h>
@@ -238,36 +239,44 @@ void func_4eba10(EVENT *event)
 void func_4ebaa0(EVENT *event)
 {
 	ENTITY *session = get_session_entity();
-	ENTITY *car;
+	ENTITY *director;
+	int number_active;
+	int data_48;
 
-	if (!(session && event->player_index >= 0 && event->player_index < data_582ab0
-		&& (car = ((SESSION_ENTITY *)session->data)->player_cars[event->player_index]) != 0
-		&& ((CAR_ENTITY *)car->data)->control_type != 5))
+	if (session && event->player_index >= 0 && event->player_index < data_582ab0)
 	{
-		ENTITY *director;
-		int number_active;
-		int data_48;
+		int player_index = event->player_index;
+		ENTITY **cars = ((SESSION_ENTITY *)session->data)->player_cars;
+		ENTITY *car = cars[player_index];
 
-		session = get_session_entity();
-		director = get_director_entity(session, event->player_index);
-		number_active = get_number_of_active_directors(session);
-		data_48 = ((SESSION_ENTITY *)session->data)->data_48;
-		if (number_active == 1 && data_48 > 1)
+		if (car)
 		{
-			ENTITY *other = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
+			int control_type = ((CAR_ENTITY *)car->data)->control_type;
 
-			director = 0;
-			while (other)
-			{
-				int active = ((DIRECTOR_ENTITY *)other->data)->active;
-
-				if (active == 1)
-					director = other;
-				other = fn_get_entity_child_succ[other->type][LIST_TYPE_DIRECTOR](other, LIST_TYPE_DIRECTOR);
-			}
+			if (control_type != 5)
+				return;
 		}
-		set_director_function(director, func_4e31e0);
 	}
+	session = get_session_entity();
+	director = get_director_entity(session, event->player_index);
+	number_active = get_number_of_active_directors(session);
+	data_48 = ((SESSION_ENTITY *)session->data)->data_48;
+	if (number_active == 1 && data_48 > 1)
+	{
+		ENTITY *other;
+
+		director = NULL;
+		other = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
+		while (other)
+		{
+			int active = ((DIRECTOR_ENTITY *)other->data)->active;
+
+			if (active == 1)
+				director = other;
+			other = fn_get_entity_child_succ[other->type][LIST_TYPE_DIRECTOR](other, LIST_TYPE_DIRECTOR);
+		}
+	}
+	set_director_function(director, func_4e31e0);
 }
 
 // FUNCTION: 0x4ebb60

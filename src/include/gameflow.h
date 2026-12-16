@@ -19,7 +19,7 @@ extern int func_4a1fe0(int player_index);
 /* the time of the last frame, and the functions that slow it down */
 extern float game_delta_time;
 
-extern void func_4f8ff0(int a);
-extern void func_4f9000(void);
+extern void zero_time_acceleration(void *ev);
+extern void unzero_time_acceleration(void);
 
 #endif

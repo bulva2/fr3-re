@@ -57,7 +57,8 @@ has our names.
    `// FUNCTION: 0x<addr>` on the line right before each function definition, **all functions of the object in
    original order** (the tool lays our `_TEXT` over the original starting at the first marker).
 4. `python tools/match.py <file> -v` → statuses into `docs/functions.csv`.
-5. `python tools/objdis.py <file> <addr>` shows original vs ours side by side (`!` marks differing lines).
+5. `python tools/objdis.py <file>` counts the differing instructions of every function (lengths may differ, later functions
+   aren't affected, unlike match.py's scores); with addresses it shows original and ours aligned (`!` marks differences).
 6. `python tools/trysrc.py <file> <addr> "<snippet>" "<alt1>" "<alt2>" ...` compiles each source variant and prints how
    many bytes differ. Use it instead of editing by hand repeatedly.
    `python tools/searchsrc.py <file> <addr> <toggles.py>` tries random combinations of listed alternatives.
@@ -537,6 +538,8 @@ Worked:
 - **dt_updt.c and se_updt.c are on the imul/shift edge (header size)**: adding prototypes to director.h flipped them. Keep
   driver.c's prototypes in driver.h, and soundeff.h declares `get_director_entity` itself instead of including director.h.
   Run the soundeff and director files after touching director.h, entity.h or ent_data.h.
+- **ss_dt.c is on the imul/shift edge too**: rewriting func_4ebaa0 broke get_number_of_active_directors, three functions later. After a
+  function matches in searchsrc.py, run match.py on the whole file *before* committing (scratch compiles can differ from it here). `#include <stddef.h>` for NULL fixed it, as an include did in se_updt.c.
 - Another session's tools can leave `_tmp*` files in a source folder and make a full match.py run report flaky failures;
   confirm a "regression" with a single-file run before chasing it.
 
@@ -545,6 +548,22 @@ Worked:
   their own. An 8-byte slot nothing references is such a slot whose first owner vanished. frametime.c matched with one
   `double` reused across both paths and the value built as `t = a - b; t *= period; t *= 1000.0;` (fewer temps change
   the sort, so a 64-bit temp reused the right slot). `cgtemps.py` on a scratch copy shows each 8-byte temp's location.
+
+- **A value in an unexpected register (EDI while EAX, EBX, ESI are free) that is then moved to EAX for a call is no local**: the
+  expression is written twice (`if (d->player_index != -1) f(d->player_index, 1);`) and the compiler shares it
+  (give_session_cars_to_computer; 20,000 spellings with a local had failed). Try "no local" next to every "one more local".
+  Loaded into one register and copied to another (`mov edx,[x]; cmp edx,-1; ...; mov ebx,edx`): the test uses the expression, a
+  local declared *inside* the `if` reads it again (give_car_to_player, func_4ebaa0).
+- **One typed struct pointer instead of several aliases** (`void *buffer`, `int *data`, `pack = data + 1`): fixed three functions of
+  save.c that differed only in spill slots. FR2's locals (`data_size`, `actual_size`) count even when they are set twice.
+- **`xor ax,ax` (mask 0xffff0000) before `shr 16`**: `port = (port & 0xffff0000) >> 16;` assigned back to the parameter.
+- A negated failure condition as the success test (`if (a >= b || c || d) { work } else { fail }`) swapped two registers.
+- FR2's stabs tell static from global (`func x:f` static, `func x:F` global). searchsrc.py can't compile a function whose callees
+  are forward-declared `static` later in the file.
+- `and byte [x],0xfe; and eax,1; or ebx,eax; mov dword [x],ebx` is a 1-bit field of `unsigned int`; of `unsigned char` it stays in bytes.
+- **An object's score counts every function in its address range**; a low one can just mean neighbouring files aren't written yet (dt_init.c
+  before dt_list.c, mo_load.c after mo_list.c). A jump table in front of the first function marks such a file boundary.
+- Run the full match.py after naming a function or global: other files may still use its `func_`/`data_` name (timeaccl.c broke six).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
