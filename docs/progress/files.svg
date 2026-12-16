@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1476" viewBox="0 0 900 1476" role="img" aria-label="fr3.exe object files: 289 of 562 complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1520" viewBox="0 0 900 1520" role="img" aria-label="fr3.exe object files: 291 of 562 complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -15,9 +15,9 @@
     .muted { fill: #9198a1; }
   }
 </style>
-<rect class="card" x="4.5" y="4.5" width="891" height="1467" rx="6"/>
+<rect class="card" x="4.5" y="4.5" width="891" height="1511" rx="6"/>
 <text x="24" y="38" font-size="18" font-weight="600">Object files</text>
-<text x="876" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 289   <tspan class="part">■</tspan> in progress 22   <tspan class="track">■</tspan> not started 251</text>
+<text x="876" y="38" font-size="13" text-anchor="end"><tspan class="done">■</tspan> complete 291   <tspan class="part">■</tspan> in progress 24   <tspan class="track">■</tspan> not started 247</text>
 <text class="muted" x="24" y="76" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="66" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="66" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -535,16 +535,16 @@
 <text class="muted" x="24" y="420" font-size="12">Fader, Saves &amp; Misc (fr3)</text>
 <rect class="track" x="260" y="410" width="11" height="11" rx="2"><title>#502 no source: 0 / 32 (2,540 B)</title></rect>
 <rect class="done" x="274" y="410" width="11" height="11" rx="2"><title>#503 fr3/source/fader/fader.c: 15 / 15 (924 B)</title></rect>
-<rect class="track" x="288" y="410" width="11" height="11" rx="2"><title>#504 no source: 0 / 11 (230 B)</title></rect>
+<rect class="part" x="288" y="410" width="11" height="11" rx="2"><title>#504 fr3/source/game/gamepool.c: 10 / 11 (230 B)</title></rect>
 <rect class="done" x="302" y="410" width="11" height="11" rx="2"><title>#505 unnamed/at4f7a40.c: 6 / 6 (56 B)</title></rect>
 <rect class="track" x="316" y="410" width="11" height="11" rx="2"><title>#506 no source: 0 / 4 (487 B)</title></rect>
-<rect class="track" x="330" y="410" width="11" height="11" rx="2"><title>#507 no source: 0 / 11 (777 B)</title></rect>
+<rect class="done" x="330" y="410" width="11" height="11" rx="2"><title>#507 fr3/source/misc/pack.c: 11 / 11 (777 B)</title></rect>
 <rect class="done" x="344" y="410" width="11" height="11" rx="2"><title>#508 unnamed/obj505.c: 3 / 3 (71 B)</title></rect>
 <rect class="track" x="358" y="410" width="11" height="11" rx="2"><title>#509 no source: 0 / 30 (2,623 B)</title></rect>
-<rect class="track" x="372" y="410" width="11" height="11" rx="2"><title>#510 no source: 0 / 5 (748 B)</title></rect>
+<rect class="part" x="372" y="410" width="11" height="11" rx="2"><title>#510 fr3/source/misc/savelist.c: 4 / 5 (748 B)</title></rect>
 <rect class="done" x="386" y="410" width="11" height="11" rx="2"><title>#511 fr3/source/misc/tags.c: 1 / 1 (29 B)</title></rect>
 <rect class="track" x="400" y="410" width="11" height="11" rx="2"><title>#512 no source: 0 / 25 (1,741 B)</title></rect>
-<rect class="track" x="414" y="410" width="11" height="11" rx="2"><title>#513 no source: 0 / 12 (1,199 B)</title></rect>
+<rect class="done" x="414" y="410" width="11" height="11" rx="2"><title>#513 fr3/source/misc/translat.c: 12 / 12 (1,199 B)</title></rect>
 <text class="muted" x="24" y="440" font-size="12">Physics (fr3)</text>
 <rect class="track" x="260" y="430" width="11" height="11" rx="2"><title>#514 no source: 0 / 7 (664 B)</title></rect>
 <rect class="track" x="274" y="430" width="11" height="11" rx="2"><title>#515 no source: 0 / 48 (28,679 B)</title></rect>
@@ -677,11 +677,11 @@
 <rect class="done" x="520" y="806" width="65.4" height="10" rx="5"/>
 <text x="876" y="815" font-size="13" text-anchor="end">24.2%</text>
 <text x="24" y="837" font-size="13">Fader, Saves &amp; Misc (fr3)</text>
-<text class="muted" x="508" y="837" font-size="12" text-anchor="end">12 obj · 25 / 155 fn · 10 KB left</text>
+<text class="muted" x="508" y="837" font-size="12" text-anchor="end">12 obj · 62 / 155 fn · 8 KB left</text>
 <rect class="track" x="520" y="828" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="828" width="25.5" height="10" rx="5"/>
-<rect class="done" x="520" y="828" width="25.5" height="10" rx="5"/>
-<text x="876" y="837" font-size="13" text-anchor="end">9.5%</text>
+<rect class="part" x="520" y="828" width="95.3" height="10" rx="5"/>
+<rect class="done" x="520" y="828" width="88.2" height="10" rx="5"/>
+<text x="876" y="837" font-size="13" text-anchor="end">32.7%</text>
 <text x="24" y="859" font-size="13">Physics (fr3)</text>
 <text class="muted" x="508" y="859" font-size="12" text-anchor="end">9 obj · 0 / 199 fn · 103 KB left</text>
 <rect class="track" x="520" y="850" width="270" height="10" rx="5"/>
@@ -800,19 +800,29 @@
 <rect class="track" x="520" y="1370" width="270" height="10" rx="5"/>
 <rect class="part" x="520" y="1370" width="258.8" height="10" rx="5"/>
 <text x="876" y="1379" font-size="13" text-anchor="end">23 / 24</text>
-<text class="muted" x="56" y="1401" font-size="13" text-anchor="end">540</text>
-<text x="68" y="1401" font-size="13"><title>fr3/source/database/db_body.c</title>db_body.c</text>
+<text class="muted" x="56" y="1401" font-size="13" text-anchor="end">504</text>
+<text x="68" y="1401" font-size="13"><title>fr3/source/game/gamepool.c</title>gamepool.c</text>
 <rect class="track" x="520" y="1392" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1392" width="212.1" height="10" rx="5"/>
-<text x="876" y="1401" font-size="13" text-anchor="end">11 / 14</text>
-<text class="muted" x="56" y="1423" font-size="13" text-anchor="end">542</text>
-<text x="68" y="1423" font-size="13"><title>fr3/source/database/db_car.c</title>db_car.c</text>
+<rect class="part" x="520" y="1392" width="245.5" height="10" rx="5"/>
+<text x="876" y="1401" font-size="13" text-anchor="end">10 / 11</text>
+<text class="muted" x="56" y="1423" font-size="13" text-anchor="end">510</text>
+<text x="68" y="1423" font-size="13"><title>fr3/source/misc/savelist.c</title>savelist.c</text>
 <rect class="track" x="520" y="1414" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1414" width="249.2" height="10" rx="5"/>
-<text x="876" y="1423" font-size="13" text-anchor="end">12 / 13</text>
-<text class="muted" x="56" y="1445" font-size="13" text-anchor="end">550</text>
-<text x="68" y="1445" font-size="13"><title>fr3/source/database/db_tyre.c</title>db_tyre.c</text>
+<rect class="part" x="520" y="1414" width="216.0" height="10" rx="5"/>
+<text x="876" y="1423" font-size="13" text-anchor="end">4 / 5</text>
+<text class="muted" x="56" y="1445" font-size="13" text-anchor="end">540</text>
+<text x="68" y="1445" font-size="13"><title>fr3/source/database/db_body.c</title>db_body.c</text>
 <rect class="track" x="520" y="1436" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1436" width="250.7" height="10" rx="5"/>
-<text x="876" y="1445" font-size="13" text-anchor="end">13 / 14</text>
+<rect class="part" x="520" y="1436" width="212.1" height="10" rx="5"/>
+<text x="876" y="1445" font-size="13" text-anchor="end">11 / 14</text>
+<text class="muted" x="56" y="1467" font-size="13" text-anchor="end">542</text>
+<text x="68" y="1467" font-size="13"><title>fr3/source/database/db_car.c</title>db_car.c</text>
+<rect class="track" x="520" y="1458" width="270" height="10" rx="5"/>
+<rect class="part" x="520" y="1458" width="249.2" height="10" rx="5"/>
+<text x="876" y="1467" font-size="13" text-anchor="end">12 / 13</text>
+<text class="muted" x="56" y="1489" font-size="13" text-anchor="end">550</text>
+<text x="68" y="1489" font-size="13"><title>fr3/source/database/db_tyre.c</title>db_tyre.c</text>
+<rect class="track" x="520" y="1480" width="270" height="10" rx="5"/>
+<rect class="part" x="520" y="1480" width="250.7" height="10" rx="5"/>
+<text x="876" y="1489" font-size="13" text-anchor="end">13 / 14</text>
 </svg>

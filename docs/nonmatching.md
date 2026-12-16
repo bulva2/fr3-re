@@ -334,3 +334,14 @@ locals for the active-director count and `data_48` got it from 14 to 11; a `play
 The driver's player index lives in EDI (pushed) and is moved to EAX for `func_4984f0(player_index, 1)`; ours uses EAX directly
 (3 bytes shorter, so the rest of the file is shifted but matches on its own). Declaration orders, scope, folding the driver
 lookup into one expression: no change.
+
+## deinitialise_game_memory_pools (0x4f7960, src/fr3/source/game/gamepool.c): loop stores
+The loop stores 0 and then 0xfffcffff (NO_MEMORY_POOL) to every pool handle, with the constant in ECX before the `memset`.
+Every spelling we tried (a NO_MEMORY_POOL local, int casts, `volatile` on the array or the casts, bitfield-by-bitfield stores,
+a `{ 0 }` local first) either loads the constant from a `_TEXT` copy or sinks the second store out of the loop (one store to
+`[0x12c]` after it). Best: two `*(int *)` stores, 4 instructions.
+
+## unpack_save_list (0x4f8cf0, src/fr3/source/misc/savelist.c): slots and registers, 16 instructions
+The original keeps the search loop's `buffer + size` limit with `size` in EBX and the read id in EBX for the `id || size`
+test. searchsrc.py over declaration orders (all 24 of the four counters), the limit's spelling (5), the skip/break/rewind
+`if` chains (6), `wrapped` scope and the id comparison's operand order: 40,000 variants, best 16 instructions.
