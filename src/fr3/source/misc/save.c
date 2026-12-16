@@ -14,7 +14,7 @@
 #define SAVE_MEMORY_POOL 65
 #define NUMBER_OF_SAVE_TYPES 2
 #define SAVE_TYPE_GAME 1
-#define SAVE_BUFFER_SIZE (sizeof(PACK_DATA) + 4)
+#define SAVE_BUFFER_SIZE sizeof(SAVE_STRUCT)
 
 typedef struct SAVE_TYPE_INFO
 {
@@ -28,10 +28,16 @@ typedef struct SAVE_TYPE_INFO
 	int unknown_1c;
 } SAVE_TYPE_INFO;
 
+typedef struct SAVE_STRUCT
+{
+	int file_size;
+	PACK_DATA pack_data;
+} SAVE_STRUCT;
+
 typedef struct MEMORY_CARD_ID
 {
-	unsigned short slot;
-	unsigned short port;
+	unsigned int slot : 16;
+	unsigned int port : 16;
 } MEMORY_CARD_ID;
 
 extern int pack_save_list(PACK_DATA *pack_data, int pack);
@@ -360,51 +366,52 @@ static int internal_save_game_header(int port, char *path, char *file, int save_
 // FUNCTION: 0x4f8880
 static int internal_save_game_data(int port, char *path, char *file, int save_type, int save_index)
 {
-	int result;
-	int *buffer;
-	int *save_data;
-	int size;
+	SAVE_STRUCT *buffer;
 	char title[36];
+	SAVE_STRUCT *save_data;
+	int result;
+	int size;
 	int line_break;
 
 	result = memory_card_format(port);
-	if (result < 1)
-		return result;
-	save_data = 0;
-	size = 0;
-	buffer = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
-	memset((char *)buffer + 0x18, 0, PACK_BUFFER_SIZE);
-	open_pack_buffer((PACK_DATA *)(buffer + 1));
-	if (save_type == SAVE_TYPE_GAME)
+	if (result >= 1)
 	{
-		size = pack_version_number((PACK_DATA *)(buffer + 1), save_type);
-		size += pack_save_game((PACK_DATA *)(buffer + 1), save_type);
-		save_data = buffer;
-		size += 0x18;
-	}
-	else
-	{
+		save_data = 0;
+		buffer = safe_malloc_aligned_memory(get_game_memory_pool(SAVE_MEMORY_POOL), SAVE_BUFFER_SIZE, 0);
+		size = 0;
+		memset(buffer->pack_data.buffer, 0, PACK_BUFFER_SIZE);
+		open_pack_buffer(&buffer->pack_data);
+		if (save_type == SAVE_TYPE_GAME)
+		{
+			size = pack_version_number(&buffer->pack_data, 1);
+			size += pack_save_game(&buffer->pack_data, 1);
+			save_data = buffer;
+			size += 0x18;
+		}
+		else
+		{
 #line 968 "\fr3\source\misc\save.c"
-		set_error_location(__FILE__, __LINE__, 0); error_printf("SAVE: Unknown Game Data Type %d", save_type);
-	}
-	*save_data = size;
-	construct_save_game_title_name(title, save_type, save_index, &line_break, 0);
-	if (save_type_info[save_type].has_icon)
-	{
-		set_memory_card_icon_file_title(title);
-		set_memory_card_icon_file_linebreak((unsigned short)line_break);
-		set_memory_card_icon_file_list_name(save_type_info[save_type].icon_file);
-		set_memory_card_icon_file_copying_name(save_type_info[save_type].icon_file);
-		set_memory_card_icon_file_deleting_name(save_type_info[save_type].icon_file);
-		result = memory_card_save_data(port, path, file, save_data, size);
-	}
-	else
-		result = memory_card_save_data(port, path, file, save_data, size);
+			set_error_location(__FILE__, __LINE__, 0); error_printf("SAVE: Unknown Game Data Type %d", save_type);
+		}
+		save_data->file_size = size;
+		construct_save_game_title_name(title, save_type, save_index, &line_break, 0);
+		if (save_type_info[save_type].has_icon)
+		{
+			set_memory_card_icon_file_title(title);
+			set_memory_card_icon_file_linebreak((unsigned short)line_break);
+			set_memory_card_icon_file_list_name(save_type_info[save_type].icon_file);
+			set_memory_card_icon_file_copying_name(save_type_info[save_type].icon_file);
+			set_memory_card_icon_file_deleting_name(save_type_info[save_type].icon_file);
+			result = memory_card_save_data(port, path, file, save_data, size);
 #line 1009 "\fr3\source\misc\save.c"
-	set_error_location(__FILE__, __LINE__, 0); debug_printf("Save Data Result = %d", result);
-	safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), buffer);
-	if (result == -102)
-		result = -105;
+			set_error_location(__FILE__, __LINE__, 0); debug_printf("Save Data Result = %d", result);
+		}
+		else
+			result = memory_card_save_data(port, path, file, save_data, size);
+		safe_free(get_game_memory_pool(SAVE_MEMORY_POOL), buffer);
+		if (result == -102)
+			result = -105;
+	}
 	return result;
 }
 
@@ -427,7 +434,8 @@ int calculate_game_save_size(int save_type)
 #line 1089 "\fr3\source\misc\save.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("unhandled case in calculate_game_save_size %d", save_type);
 	}
-	return size + 0x18;
+	size += 0x18;
+	return size;
 }
 
 // FUNCTION: 0x4f8aa0
@@ -447,8 +455,8 @@ int calculate_save_game_memory_card_blocks_required(int save_type)
 	number_of_files++;
 	if (save_type_info[save_type].has_header)
 		file_size_array[number_of_files++] = calculate_header_save_size();
-	file_size_array[number_of_files] = save_icon_file_sizes[save_type];
-	return memory_card_calculate_blocks_required(number_of_files + 1, file_size_array);
+	file_size_array[number_of_files++] = save_icon_file_sizes[save_type];
+	return memory_card_calculate_blocks_required(number_of_files, file_size_array);
 }
 
 // FUNCTION: 0x4f8b10
@@ -471,7 +479,10 @@ int save_get_free_blocks(int port)
 // FUNCTION: 0x4f8b30
 wchar_t *get_memory_card_system_name(MEMORY_CARD_ID id)
 {
-	return get_text_with_number(memory_card_system_names[id.port + id.slot], id.slot + 1);
+	int index;
+
+	index = id.slot + id.port;
+	return get_text_with_number(memory_card_system_names[index], id.slot + 1);
 }
 
 // FUNCTION: 0x4f8b50

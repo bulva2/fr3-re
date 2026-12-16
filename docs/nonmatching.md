@@ -339,9 +339,10 @@ The original keeps the search loop's `buffer + size` limit with `size` in EBX an
 test. searchsrc.py over declaration orders (all 24 of the four counters), the limit's spelling (5), the skip/break/rewind
 `if` chains (6), `wrapped` scope and the id comparison's operand order: 40,000 variants, best 16 instructions.
 
-## save.c (src/fr3/source/misc/save.c): 11 of 30 open
-First pass. internal_save_game_data (0x4f8880) is still 54 instructions off and changes length, so everything after it
-(the save-size calculators and the getters, most byte-identical on their own) is shifted. save_game_data and
-internal_save_game_header differ by one register pair / two parameter spill slots (all declaration orders tried); the
-two loaders keep both a `void *buffer` and an `int *save_data` copy of the allocation (the original spills one), best
-9 and 4 instructions after declaration-order searches.
+## save.c (src/fr3/source/misc/save.c): 5 of 30 open
+Second pass: FR2's `SAVE_STRUCT` {file_size, pack_data}; internal_save_game_data matched with a single return, the debug print
+inside the icon branch, `save_data = 0` before and `size = 0` after the allocation, and pack flag `1` (not `save_type`) to the
+pack calls. save_game_data and internal_save_game_header differ by one register pair / two parameter spill slots (all
+declaration orders tried); the two loaders keep both a `void *buffer` and a save_data copy (the original spills one).
+get_memory_card_system_name: one 4-byte bitfield id {slot:16, port:16} in EAX; all that is missing is the original's `xor ax,ax`
+before `shr eax,16` (int masks, shorts, signed fields, index locals tried).

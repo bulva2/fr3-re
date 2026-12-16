@@ -17,13 +17,13 @@
 <text x="24" y="38" font-size="18" font-weight="600">fr3.exe</text>
 <text x="376" y="38" font-size="18" font-weight="600" text-anchor="end">21.27%</text>
 <rect class="track" x="24" y="50" width="352" height="8" rx="4"/>
-<rect class="bar" x="24" y="50" width="74.87" height="8" rx="4"/>
+<rect class="bar" x="24" y="50" width="74.88" height="8" rx="4"/>
 <text class="muted" x="24" y="86" font-size="13">Implemented</text>
 <text x="376" y="86" font-size="13" text-anchor="end">38.64% (2,623 / 6,789)</text>
 <text class="muted" x="24" y="146" font-size="13">Object files complete</text>
 <text x="376" y="146" font-size="13" text-anchor="end">294 / 562</text>
 <text class="muted" x="24" y="106" font-size="13">Accuracy, exact (by bytes)</text>
-<text x="376" y="106" font-size="13" text-anchor="end">93.78%</text>
+<text x="376" y="106" font-size="13" text-anchor="end">93.79%</text>
 <text class="muted" x="24" y="126" font-size="13">Accuracy, average (per function)</text>
-<text x="376" y="126" font-size="13" text-anchor="end">99.58%</text>
+<text x="376" y="126" font-size="13" text-anchor="end">99.73%</text>
 </svg>
