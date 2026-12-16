@@ -6,15 +6,13 @@
 
 C source that, built with the original Watcom C/C++ 11.0c compiler, produces a `fr3.exe` identical to the retail game, byte for byte.
 
-<img src="docs/progress/fr3.svg" width="420" alt="Decompilation progress">
-
 </div>
 
 ## Progress
 
-<img src="docs/progress/files.svg" width="100%" alt="Progress per object file">
+<img src="docs/progress/files.svg" width="100%" alt="Decompilation progress per object file">
 
-Each square is one object file of the original link, in link order. Both images are redrawn by
+Each square is one object file of the original link, in link order. The chart is redrawn by
 `tools/progress.py` on every commit.
 
 ## What "matching" means

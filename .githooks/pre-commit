@@ -1,3 +1,3 @@
 #!/bin/sh
-# Keep the README progress card, the per-object chart and file-map.md in step with docs/functions.csv.
-python tools/progress.py >/dev/null && git add docs/progress/fr3.svg docs/progress/files.svg docs/file-map.md
+# Keep the README progress chart and file-map.md in step with docs/functions.csv.
+python tools/progress.py >/dev/null && git add docs/progress/files.svg docs/file-map.md
