@@ -131,7 +131,7 @@ def state(o):
 classes = collections.Counter(state(o) for o in code_objects)
 in_progress = [o for o in code_objects if (o[4] and o[2] < o[1]) or o[5]]
 
-W, CELL, GRID_X = 800, 14, 260
+W, CELL, GRID_X = 900, 14, 260
 COLS = (W - 24 - GRID_X) // CELL
 y = 66
 grid = []
@@ -173,7 +173,7 @@ def stacked(x, y, w, part_of):  # stacked: matching bytes, then nonmatching byte
             out.append(f'<rect class="{cls}" x="{x}" y="{y}" width="{max(w * frac, 10):.1f}" height="10" rx="5"/>')
     return out
 
-BAR_X, BAR_W = 420, 270
+BAR_X, BAR_W = 520, 270
 parts.append(f'<text x="24" y="{bars_top - 12}" font-size="14" font-weight="600">Subsystems</text>')
 parts.append(f'<text class="muted" x="{W - 24}" y="{bars_top - 12}" font-size="12" text-anchor="end">matching / implemented, by code bytes</text>')
 for i, (name, objs) in enumerate(groups):
@@ -181,7 +181,8 @@ for i, (name, objs) in enumerate(groups):
     b, mb, nb = (sum(o[k] for o in objs) for k in (6, 7, 8))
     ok, n = sum(o[2] for o in objs), sum(o[1] for o in objs)
     parts.append(f'<text x="24" y="{y + 11}" font-size="13">{escape(name)}</text>')
-    parts.append(f'<text class="muted" x="{BAR_X - 12}" y="{y + 11}" font-size="12" text-anchor="end">{len(objs)} obj · {ok:,} / {n:,} fn</text>')
+    left = '' if b == mb else f' · {b - mb} B left' if b - mb < 1024 else f' · {(b - mb) / 1024:,.0f} KB left'
+    parts.append(f'<text class="muted" x="{BAR_X - 12}" y="{y + 11}" font-size="12" text-anchor="end">{len(objs)} obj · {ok:,} / {n:,} fn{left}</text>')
     parts += stacked(BAR_X, y + 2, BAR_W, [('done', mb / b), ('part', (mb + nb) / b)])
     parts.append(f'<text x="{W - 24}" y="{y + 11}" font-size="13" text-anchor="end">{100 * mb / b:.1f}%</text>')
 
@@ -189,7 +190,12 @@ parts.append(f'<text x="24" y="{list_top - 12}" font-size="14" font-weight="600"
 for i, (num, n, ok, _, source, *_rest) in enumerate(in_progress):
     y = list_top + 22 * i
     parts.append(f'<text class="muted" x="56" y="{y + 11}" font-size="13" text-anchor="end">{num}</text>')
-    parts.append(f'<text x="68" y="{y + 11}" font-size="13">{escape(source or "no source")}</text>')
+    # Base names only (an object can be several files); the full paths are in the tooltip.
+    short = ', '.join(p.strip().rsplit('/', 1)[-1] for p in source.split(',')) if source else 'no source'
+    max_chars = (BAR_X - 12 - 68) // 7  # ~7 px a character at 13 px
+    if len(short) > max_chars:
+        short = short[:max_chars - 1] + '…'
+    parts.append(f'<text x="68" y="{y + 11}" font-size="13"><title>{escape(source or "no source")}</title>{escape(short)}</text>')
     parts += stacked(BAR_X, y + 2, BAR_W, [('part', ok / n)])
     parts.append(f'<text x="{W - 24}" y="{y + 11}" font-size="13" text-anchor="end">{ok} / {n}</text>')
 parts.append('</svg>')
