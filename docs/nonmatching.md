@@ -215,6 +215,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | ar_txt.c/tx_txt.c `set_X_ui_object_text` | 2 bytes short: the NULL-text path lacks a `je` right over a `jne` on the same value | the test is nested twice (`if (x->text) { if (x->text) memset(...); }`), and the allocation is written in both branches of `if (x->text) { if (too short) { free; alloc; } } else alloc;` |
 | ar_txt.c/tx_txt.c `set_X_ui_object_add_text` | the text parameter on the stack instead of EDI, the length the other way round | two length locals and their sum written out at every use (`text_length + length + 1`) instead of one total |
 | set_ui_object_attributes (0x47ec70): only stack slots wrong | declaration order and scope of the locals; `tools/cgtemps.py` reads the compiler's own list of temps, which the slots follow exactly |
+| uiscript.c `read_ui_designer_script_file` | every register differs, each case alone looks right | FR2's `eof` loop flag (`while (!eof)`, `eof = 1` on FILE_TAG_END), found by dumping the register allocator's conflict list and searching list edits offline; then 7 slots -> 2 by declaration order alone |
 
 ## display_message (0x409d00, src/unnamed/winmain.c)
 
@@ -270,10 +271,10 @@ Our split doesn't follow the statement count (82 statements: still 38; 62: no sp
 `INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
 real-colour group (7,900 variants), loop counter types.
 
-## read_ui_designer_script_file (0x47db00, src/modules5/ui/ui_sys/uiscript.c): 7 stack slots
+## read_ui_designer_script_file (0x47db00, src/modules5/ui/ui_sys/uiscript.c): 2 stack slots
 
-All registers and instructions match; 7 four-byte stack slots are wrong (filename, tag, object_count, screen/first_object,
-one connection object, text_array_size, one float of SIZE_END). What fixed the registers (do not undo):
+All registers and instructions match; 2 four-byte stack slots are wrong: `tag` (ours -0x3c, original -0x30) and the spill
+temp of TEXT's `text_array_size` (ours -0x30, original -0x44). What fixed the registers (do not undo):
 - FR2's `eof` local: `while (!eof)`, `case FILE_TAG_END: eof = 1; break;` and the file closed after the loop. Found by dumping
   the register allocator's conflict list (breakpoint at 0x694720ea in wccd386.dll, the SortList call of SortConflicts; node:
   next@0, name@8, start_block@0xc, savings@0x14) and searching offline for the list edit that gives the original's order.
@@ -282,12 +283,18 @@ one connection object, text_array_size, one float of SIZE_END). What fixed the r
   a `float value` local; `usage_flags = get_next_file_int(&tag_file) ? 2 : 1`. Together these also put every array of the
   other cases on its slot.
 
-The slots left cross scopes (`filename` is a parameter), so declaration order alone can't fix them: 48,000 orders stop at 7.
-The compiler's list of temps must still differ by an entry or two. A climb over spellings and orders got to 4 slots, with
-some of: colour locals as `char` with an `(unsigned char)` cast, `x`/`y` instead of `w`/`h` in SIZE_END, `!= 0` tests, the
-two `if`s of TEXT nested, `int text_enum = 0;`, an unused `usage_index`, each HIGHLIGHTED_* case with its own `break`. Not
-worked out which of them matter. Next: isolate those, then search list edits offline with tools/cgtemps.py's `shell_sort`.
-The slot score can't see the order of `first_object = 0; object_count = 0; screen = 0;`: check it with match.py.
+Slots 7 -> 2, by declaration order only: `current_object`, `current_parent_index`, `parent_object` in the `if` block, `i`
+last in the function's list, CONNECTION's pointers declared up, left, down, right, this (between the arrays, as in the
+source), and `load_type` before `usage_flags` in CREATE_TEXTURE_GRAPHIC. Of the earlier 4-slot
+climb (unused colour `char`s, casts, `!= 0` tests, `x`/`y`, separate `break`s, `usage_index`, `enum` tag) nothing else
+mattered. The zeros at the start are `object_count = 0; screen = 0; first_object = 0;` (the original's store order; the slot
+score can't see it, checked on the bytes).
+
+Why 4-byte slots move with declaration order: the symbol temps near the head of the temp list are in the order the register
+allocator gave up on them (the conflict list sorted by savings, ties broken by an unstable shell sort), so moving a declaration
+moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the text_array_size spill, an unused float of a
+SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
+30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
 
 ## initialise_list_type_names (0x4edb10, src/fr3/source/entity/system/en_funcs/en_list.c): operand order
 
@@ -311,3 +318,19 @@ EBX is taken. Leaving `active` uninitialised gives the original's code without t
 
 The original loads player_index into EDX and copies it to EBX before the calls, ours loads EBX directly. Ruled out: about 1,700
 spellings (a second variable, reading it again, types, declaration order). func_50c9d0 has one parameter, func_4984f0 two.
+
+## get_director_viewport (0x4e5dd0, src/fr3/source/entity/people/director/director.c): registers, 16 instructions
+The original keeps `&data->viewports` in ESI from the start (a local `viewports` fixed that part) and clamps the player count
+out of line (`jl` to `xor edx,edx; jmp back`), with the count in EAX until the test. Tried: `if (!(n >= 0))`, `if/else`, `?:`,
+`--n`, `MAX`, `<= -1`, separate statements for count and player index, an `aspect` local; searchsrc.py over these (1,500
+variants) got to 10 instructions at best.
+
+## func_4ebaa0 (0x4ebaa0, src/unnamed/ss_dt.c): registers, 11 instructions
+Input event: checks the player's car and falls back to the only active director. `!(a && b && ...)` for the car test and
+locals for the active-director count and `data_48` got it from 14 to 11; a `player_index` local and a `control_type` local
+(searchsrc.py) didn't go further. The original pushes ESI (the loop's table index) and keeps the player index in ECX.
+
+## give_session_cars_to_computer (0x4ecb50, src/fr3/source/entity/session/ss_updt.c): one register
+The driver's player index lives in EDI (pushed) and is moved to EAX for `func_4984f0(player_index, 1)`; ours uses EAX directly
+(3 bytes shorter, so the rest of the file is shifted but matches on its own). Declaration orders, scope, folding the driver
+lookup into one expression: no change.

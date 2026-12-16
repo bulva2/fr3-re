@@ -420,8 +420,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 409 | `4e4c40-4e4cd1` | 2 |  | ? |  |
 | 410 | `4e4ce0-4e531d` | 10 |  | ? |  |
 | 411 | `4e5320-4e5815` | 9 |  | ? |  |
-| 412 | `4e5820-4e5c8b` | 12 |  | ? |  |
-| 413 | `4e5c90-4e6181` | 14 |  | \fr3\source\entity\people\director\director.c |  |
+| 412 | `4e5820-4e5c8b` | 12 | 12 | ? | unnamed/dt_updt.c |
+| 413 | `4e5c90-4e6181` | 14 | 13 | \fr3\source\entity\people\director\director.c | fr3/source/entity/people/director/director.c, fr3/source/entity/people/driver/driver.c |
 | 414 | `4e6190-4e61fb` | 2 | 2 | ? | unnamed/dr_creat.c |
 | 415 | `4e6200-4e6288` | 4 | 4 | ? | unnamed/dr_dstry.c |
 | 416 | `4e6290-4e6409` | 4 | 2 | ? | unnamed/dr_funcs.c |
@@ -441,13 +441,13 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 430 | `4eb370-4eb424` | 5 | 5 | ? | unnamed/session.c |
 | 431 | `4eb430-4eb48b` | 2 | 1 | ? | unnamed/ss_creat.c |
 | 432 | `4eb490-4eb598` | 4 | 4 | ? | unnamed/ss_dstry.c |
-| 433 | `4eb5a0-4ebecb` | 26 |  | ? |  |
+| 433 | `4eb5a0-4ebecb` | 26 | 25 | ? | unnamed/ss_dt.c |
 | 434 | `4ebed0-4ebf2c` | 2 | 2 | ? | unnamed/ss_funcs.c |
 | 435 | `4ebf30-4ec4c8` | 4 |  | \fr3\source\entity\session\ss_init.c |  |
 | 436 | `4ec4d0-4ec897` | 11 | 11 | ? | unnamed/ss_list.c |
 | 437 | `4ec8a0-4ec8a1` | 1 | 1 | ? | unnamed/obj435.c |
-| 438 | `4ec8b0-4ec942` | 1 |  | ? |  |
-| 439 | `4ec950-4ecd47` | 10 |  | ? |  |
+| 438 | `4ec8b0-4ec942` | 1 | 1 | ? | unnamed/obj438.c |
+| 439 | `4ec950-4ecd47` | 10 | 3 | ? | fr3/source/entity/session/ss_updt.c |
 | 440 | `4ecd50-4ed145` | 5 |  | ? |  |
 | 441 | `4ed150-4ed1ab` | 2 | 2 | ? | unnamed/bo_creat.c |
 | 442 | `4ed1b0-4ed20b` | 3 | 3 | ? | unnamed/bo_draw.c |

@@ -341,6 +341,15 @@ Worked:
   Scaled indexes (`[base+r*4]`) are folded after allocation (`BuildIndex`), so a stray `lea r,[x*4]` is a register
   choice, not a source shape. OW source: `3rdparty/ow-src` (sparse clone of open-watcom-v2, `bld/cg`).
 
+- **Dump the register allocator's conflict list when every register is off.** uiscript.c's 2,700-byte reader had all
+  registers wrong while each case looked right; the cause was a missing FR2 local (`eof`: `while (!eof)`, `eof = 1` on
+  FILE_TAG_END, the file closed after the loop), found by breaking at the SortList call of SortConflicts (0x694720ea in
+  wccd386.dll; node: next@0, name@8, savings@0x14; ref/uiscript-search/conf.py) and searching list edits offline. Take FR2's
+  locals (stabs list them per function) before searching spellings.
+- **4-byte slots of spilled locals follow the conflict order, so declaration order moves them across scopes.** The symbol
+  temps near the head of cgtemps.py's list are in the order the allocator gave up on them; read it, find the list edit that
+  gives the original's slots offline (`shell_sort`), then try declaration orders in every block, not just one scope at a time
+  (uiscript.c: 7 -> 2 slots with four blocks reordered together; minimise a climb's result hunk by hunk, most changes are noise).
 - **The source file's base name length can change the code.** With src/unnamed/netplayer.c, 5-8 letter names gave
   shift/add for `i * 0x6c`, 1-4 and 9-12 letters the original's `imul` (the directory, include and output paths make no
   difference). The tools that try variants keep the real file name (`match.compile_text`), so they agree with match.py. Swept
@@ -515,6 +524,21 @@ Worked:
 - `float x = f(); raw->y = x;` goes through a stack slot, `raw->y = f();` doesn't (ca_creat.c). Each such value has its own local.
 - Entity data members common to mobile types: update_link 0x0, sub_type 0xc, viewpoint 0x14 (position 0x44), total_interpolant 0x64,
   interpolant 0x68, their previous values 0x6c/0x70. Attributes of create_entity() are in entity.h.
+
+- **Director and session files (dt_updt.c, director.c, ss_dt.c, ss_updt.c) read fields into locals before comparing.**
+  `mov reg,[x]; cmp reg,imm` was a `switch` (`case 1:`) or a block-scoped `int active = d->active; if (active == 1)` almost
+  every time; `if (d->x == 1)` compares in memory. `int result = 1; int x = ...; if (x != 1) result = 0; return result;` is
+  the original's `x == 1` getter (`mov eax,1; ... cmp edx,eax; je; xor eax,eax`).
+- **A float field updated through an integer register and a stack slot is a float local:** `float t = d->x; t += time;
+  d->x = t;` (two fields: two locals, both loaded first). A clamp stored through two ternary temps matched as
+  `t = t < 0 ? 0 : t > max ? max : t; d->x = t;`, not stored straight into the field (slot order).
+- **`push 0` scheduled before a register move means an int argument**: `start_camera_sequence`'s last parameter is an int,
+  not a float `0.0f` (the push moved one instruction).
+- **dt_updt.c and se_updt.c are on the imul/shift edge (header size)**: adding prototypes to director.h flipped them. Keep
+  driver.c's prototypes in driver.h, and soundeff.h declares `get_director_entity` itself instead of including director.h.
+  Run the soundeff and director files after touching director.h, entity.h or ent_data.h.
+- Another session's tools can leave `_tmp*` files in a source folder and make a full match.py run report flaky failures;
+  confirm a "regression" with a single-file run before chasing it.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

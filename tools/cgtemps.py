@@ -1,6 +1,6 @@
 """What the compiler's code generator knows when it lays out a function's stack: runs wcc386 under the Windows debug
 API, stops in `AssignOtherLocals` (OW bld/cg/c/temps.c) and reads the list of temps before the sort and their
-locations after it. The slots follow from it exactly (see simulate()).
+locations after it. The slots follow from it exactly (see shell_sort()).
 Usage: python tools/cgtemps.py <src/file.c> <number of the function in the file, from 0>"""
 import collections, ctypes as C, ctypes.wintypes as W, os, pathlib, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))

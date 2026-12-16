@@ -3,6 +3,7 @@
 #ifndef UI_SYS_H
 #define UI_SYS_H
 
+#include <stdarg.h>
 #include <memalloc.h>
 #include <ui_object.h>
 
@@ -46,7 +47,7 @@ extern void *get_texture_graphic_from_filename(char *filename);
 extern void initialise_ui_global_functions(void);
 
 /* ui_sys/ui_attrs */
-extern void set_ui_object_attributes(UI_OBJECT *obj, void *pargs);
+extern void set_ui_object_attributes(UI_OBJECT *obj, va_list *args);
 extern void set_object_attributes(UI_OBJECT *obj, ...);
 
 /* ui_paint.c */

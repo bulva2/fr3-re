@@ -133,22 +133,22 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 {
 	int object_count;
 	int tag;
-	UI_OBJECT *first_object;
-	UI_OBJECT *screen;
-	TAG_MEMORY_FILE tag_file;
-	int i;
 	int eof;
+	TAG_MEMORY_FILE tag_file;
+	UI_OBJECT *screen;
+	UI_OBJECT *first_object;
+	int i;
 
 	tag_file.type = TAG_FILE_ASCII;
 	tag_file.file = safe_memory_file_open(ui_memory_pool, filename);
-	first_object = 0;
 	object_count = 0;
 	screen = 0;
+	first_object = 0;
 	if (tag_file.file)
 	{
-		UI_OBJECT *parent_object[20];
-		int current_parent_index;
 		UI_OBJECT *current_object;
+		int current_parent_index;
+		UI_OBJECT *parent_object[20];
 
 		for (i = 0; i < 20; i++)
 		{
@@ -261,16 +261,16 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 					char connect_right_id[128];
 					char connect_down_id[128];
 					char connect_up_id[128];
+					UI_OBJECT *connect_up_obj;
 					wchar_t wthis_id[128];
 					wchar_t wconnect_left_id[128];
+					UI_OBJECT *connect_left_obj;
 					wchar_t wconnect_right_id[128];
 					wchar_t wconnect_down_id[128];
-					wchar_t wconnect_up_id[128];
-					UI_OBJECT *this_obj;
-					UI_OBJECT *connect_left_obj;
 					UI_OBJECT *connect_down_obj;
 					UI_OBJECT *connect_right_obj;
-					UI_OBJECT *connect_up_obj;
+					UI_OBJECT *this_obj;
+					wchar_t wconnect_up_id[128];
 
 					get_next_file_string(&tag_file, this_id, 128);
 					get_next_file_string(&tag_file, connect_up_id, 128);
@@ -305,9 +305,9 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				case UI_FILE_TAG_CREATE_TEXTURE_GRAPHIC:
 				case UI_FILE_TAG_CREATE_TEXTURE_GRAPHIC_COLLECTION:
 				{
-					int usage_flags;
 					char texture_filename[128];
 					int load_type;
+					int usage_flags;
 
 					get_next_file_string(&tag_file, texture_filename, 128);
 					load_type = get_next_file_int(&tag_file);
@@ -505,8 +505,8 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 				case UI_FILE_TAG_SIZE_START:
 				{
-					float x;
 					float y;
+					float x;
 
 					x = get_next_file_float_quantized(&tag_file);
 					y = get_next_file_float_quantized(&tag_file);
