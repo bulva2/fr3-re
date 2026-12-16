@@ -108,7 +108,7 @@ void game_cheat_events(void)
 	ctrl_obj = create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_RIGHT, 0);
 	set_control_event(ctrl_obj, EVENT_TYPE_PRESSED, game_cheat_function, 0);
 	set_control_event(ctrl_obj, EVENT_TYPE_DOWN, game_cheat_blank_function, 0);
-	ctrl_obj = create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_C, 0);
+	ctrl_obj = create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_C, 0); // C key (Has to be held down for the cheat to run.)
 	set_control_event(ctrl_obj, EVENT_TYPE_RELEASED, deinitialise_cheat_system, 0);
 }
 
