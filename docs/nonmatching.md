@@ -214,6 +214,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | area.c `get_ui_object_bounded_X_t_value` | one register too many (EBX) and rotated ternary temps; no clamp spelling helped | FR2's third local `start_time` (`start_time = f(); t = (start_time - g()) / length;`), `if (length > 0) {...; t = clamp;} else t = 0.0f; return t;`, FR2's declaration order per function |
 | ar_txt.c/tx_txt.c `set_X_ui_object_text` | 2 bytes short: the NULL-text path lacks a `je` right over a `jne` on the same value | the test is nested twice (`if (x->text) { if (x->text) memset(...); }`), and the allocation is written in both branches of `if (x->text) { if (too short) { free; alloc; } } else alloc;` |
 | ar_txt.c/tx_txt.c `set_X_ui_object_add_text` | the text parameter on the stack instead of EDI, the length the other way round | two length locals and their sum written out at every use (`text_length + length + 1`) instead of one total |
+| set_ui_object_attributes (0x47ec70): only stack slots wrong | declaration order and scope of the locals; `tools/cgtemps.py` reads the compiler's own list of temps, which the slots follow exactly |
 
 ## display_message (0x409d00, src/unnamed/winmain.c)
 
@@ -278,13 +279,6 @@ the number of locals, not their declaration order (12,000 orders and scopes: sam
 in the original's frame) and OFFSET_TIME/TIME_LENGTH have none. An `index` local in CLOSE_BRACKET gives its shape but breaks the
 others. Ruled out: 60 spellings of TEXT, FR2's `eof` flag as while/do-while/break (the `goto end` gives the original's loop exit),
 int/char/struct colour locals. No variant ever had TEXT or INHERIT right.
-
-## set_ui_object_attributes (0x47ec70, src/modules5/ui/ui_sys/ui_attrs/ui_attrs.c): stack slots
-
-8,649 bytes; every instruction matches, only stack slots are in another order (37 of about 130 misplaced in the committed source).
-The order reacts to the locals' declaration order and scope: a climb over both got to 26 misplaced and was still improving.
-Unused locals, initialised declarations, casts and enum/unsigned types change nothing. Reading a float straight into the call
-instead of through a local breaks the code. A simulation of the cg's ShellSort (temps.c) didn't reproduce our own build's order.
 
 ## initialise_list_type_names (0x4edb10, src/fr3/source/entity/system/en_funcs/en_list.c): operand order
 

@@ -9,9 +9,8 @@
 #include <ui_sys.h>
 
 // FUNCTION: 0x47ec70
-void set_ui_object_attributes(UI_OBJECT *obj, void *pargs)
+void set_ui_object_attributes(UI_OBJECT *obj, va_list *args)
 {
-	va_list *args = pargs;
 	int attr;
 
 	while (1)
@@ -183,60 +182,48 @@ void set_ui_object_attributes(UI_OBJECT *obj, void *pargs)
 			}
 			case ui_attr_colour:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_colour_end[obj->type](obj, red, green, blue, alpha);
-				fn_set_ui_object_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
+				fn_set_ui_object_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_colour_end:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_colour_end[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_colour_start:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_colour_gradient:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_colour_gradient_end[obj->type](obj, red, green, blue, alpha);
-				fn_set_ui_object_colour_gradient_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_colour_gradient_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
+				fn_set_ui_object_colour_gradient_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 #line 401 "\modules5\ui\ui_sys\ui_attrs\ui_attrs.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("I thought this wasnt being used!");
@@ -244,30 +231,24 @@ void set_ui_object_attributes(UI_OBJECT *obj, void *pargs)
 			}
 			case ui_attr_colour_gradient_end:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_colour_gradient_end[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_colour_gradient_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_colour_gradient_start:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_colour_gradient_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_colour_gradient_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_colour_offset_time:
@@ -390,45 +371,36 @@ void set_ui_object_attributes(UI_OBJECT *obj, void *pargs)
 			}
 			case ui_attr_font_colour:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_font_colour_end[obj->type](obj, red, green, blue, alpha);
-				fn_set_ui_object_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
+				fn_set_ui_object_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_font_colour_end:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_font_colour_end[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_font_colour_start:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_function:
@@ -468,45 +440,36 @@ void set_ui_object_attributes(UI_OBJECT *obj, void *pargs)
 			}
 			case ui_attr_highlighted_colour:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_highlighted_colour_end[obj->type](obj, red, green, blue, alpha);
-				fn_set_ui_object_highlighted_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_highlighted_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
+				fn_set_ui_object_highlighted_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_highlighted_colour_end:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_highlighted_font_colour_end[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_highlighted_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_highlighted_colour_start:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_highlighted_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_highlighted_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_highlighted_font_size:
@@ -544,45 +507,36 @@ void set_ui_object_attributes(UI_OBJECT *obj, void *pargs)
 			}
 			case ui_attr_highlighted_font_colour:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_highlighted_font_colour_end[obj->type](obj, red, green, blue, alpha);
-				fn_set_ui_object_highlighted_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_highlighted_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
+				fn_set_ui_object_highlighted_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_highlighted_font_colour_end:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_highlighted_font_colour_end[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_highlighted_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_highlighted_font_colour_start:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_highlighted_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_highlighted_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_highlighted_function:
@@ -858,88 +812,70 @@ void set_ui_object_attributes(UI_OBJECT *obj, void *pargs)
 			}
 			case ui_attr_selected_colour:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_selected_font_colour_end[obj->type](obj, red, green, blue, alpha);
-				fn_set_ui_object_selected_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_selected_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
+				fn_set_ui_object_selected_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_selected_colour_end:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_selected_font_colour_end[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_selected_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_selected_colour_start:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_selected_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_selected_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_selected_font_colour:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_selected_font_colour_end[obj->type](obj, red, green, blue, alpha);
-				fn_set_ui_object_selected_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_selected_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
+				fn_set_ui_object_selected_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_selected_font_colour_end:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_selected_font_colour_end[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_selected_font_colour_end[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_selected_font_colour_start:
 			{
-				unsigned char red;
-				unsigned char green;
-				unsigned char blue;
-				unsigned char alpha;
+				RGB_COLOUR rc;
 
-				red = va_arg(*args, unsigned char);
-				green = va_arg(*args, unsigned char);
-				blue = va_arg(*args, unsigned char);
-				alpha = va_arg(*args, unsigned char);
-				fn_set_ui_object_selected_font_colour_start[obj->type](obj, red, green, blue, alpha);
+				rc.r = va_arg(*args, unsigned char);
+				rc.g = va_arg(*args, unsigned char);
+				rc.b = va_arg(*args, unsigned char);
+				rc.a = va_arg(*args, unsigned char);
+				fn_set_ui_object_selected_font_colour_start[obj->type](obj, rc.r, rc.g, rc.b, rc.a);
 				break;
 			}
 			case ui_attr_selected_font_size:
