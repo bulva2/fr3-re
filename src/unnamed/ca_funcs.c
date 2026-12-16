@@ -2,7 +2,7 @@
 
 #include <entity.h>
 
-extern void func_4d2be0(void);
+extern void overload_camera_create_functions(void);
 extern void overload_camera_destroy_functions(void);
 extern void overload_camera_list_functions(void);
 extern void func_4d4d00(void);
@@ -11,7 +11,7 @@ extern void func_4d4d00(void);
 void overload_camera_functions(void)
 {
 	overload_mobile_functions(ENTITY_TYPE_CAMERA);
-	func_4d2be0();
+	overload_camera_create_functions();
 	overload_camera_destroy_functions();
 	overload_camera_list_functions();
 	func_4d4d00();

@@ -3,9 +3,9 @@
 
 #include <entity.h>
 
-extern void func_4d9930(void);
+extern void overload_obstacle_create_functions(void);
 extern void overload_obstacle_destroy_functions(void);
-extern void func_4d99a0(void);
+extern void overload_obstacle_draw_functions(void);
 extern void overload_obstacle_list_functions(void);
 extern void func_4da430(void);
 
@@ -13,9 +13,9 @@ extern void func_4da430(void);
 void overload_obstacle_functions(void)
 {
 	func_4d2660(ENTITY_TYPE_OBSTACLE);
-	func_4d9930();
+	overload_obstacle_create_functions();
 	overload_obstacle_destroy_functions();
-	func_4d99a0();
+	overload_obstacle_draw_functions();
 	overload_obstacle_list_functions();
 	func_4da430();
 }

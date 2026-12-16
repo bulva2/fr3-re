@@ -5,7 +5,7 @@
 extern void overload_sound_effect_create_functions(void);
 extern void overload_sound_effect_destroy_functions(void);
 extern void overload_sound_effect_list_functions(void);
-extern void func_4dbf70(void);
+extern void overload_sound_effect_update_functions(void);
 
 // FUNCTION: 0x4db550
 void overload_sound_effect_functions(void)
@@ -14,5 +14,5 @@ void overload_sound_effect_functions(void)
 	overload_sound_effect_create_functions();
 	overload_sound_effect_destroy_functions();
 	overload_sound_effect_list_functions();
-	func_4dbf70();
+	overload_sound_effect_update_functions();
 }

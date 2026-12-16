@@ -504,5 +504,17 @@ Worked:
 - `while ((succ = next(pred)) != 0) pred = succ;` is the loop that ends in `je out; jmp top`.
 - A float written to its slot and pushed from there: two statements (`force = (float)va_arg(...); force = (float)fabs(force);`).
 
+- **A function that matches in searchsrc.py but not in match.py** (multiplications by 0x68: `imul` against shifts) depends on the
+  compiler's memory use: source path, `-i` and the number of included headers change it, extra declarations don't. One more `#include`
+  that the file plausibly had fixed se_updt.c. Tried on every other open function: no effect.
+- **A struct passed by value** is pushed one register at a time (`mov edx,[w]; push edx; mov esi,[z]; push esi`), and later copies of its
+  members reuse those registers; four float arguments are `push [mem]` (ob_creat.c, VECTOR).
+- `passed = a || b;` / `passed = a && b;` against `if (a || b) passed = 1;`: only the first matched cr_funcs.c, where some paths set 0 again.
+- A one-bit field tested as `shl 4; shr 7; test` is an `unsigned char` local; `if (raw->bit)` gives `test byte`. `mov dl,[x]; shr/and;
+  and edx,0xff` is an `int` local.
+- `float x = f(); raw->y = x;` goes through a stack slot, `raw->y = f();` doesn't (ca_creat.c). Each such value has its own local.
+- Entity data members common to mobile types: update_link 0x0, sub_type 0xc, viewpoint 0x14 (position 0x44), total_interpolant 0x64,
+  interpolant 0x68, their previous values 0x6c/0x70. Attributes of create_entity() are in entity.h.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

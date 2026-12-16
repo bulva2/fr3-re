@@ -5,37 +5,16 @@
 #include <gamepool.h>
 #include "database.h"
 #include "surface.h"
+#include <db_track.h>
 
 #define TRACK_MEMORY_POOL 20
-#define ICON_FILENAME_LENGTH 32
 #define TEXT_ENUM_NAME_LENGTH 32
-#define NUMBER_OF_DIFFICULTY_LEVELS 4
 #define NUMBER_OF_TRACK_SURFACE_TYPES 45
 #define TRACK_SURFACE_UNKNOWN 44
 #define NUMBER_OF_SURFACE_MATERIALS 23
 #define NUMBER_OF_TRACK_GROUP_TYPES 7
 #define NUMBER_OF_TRACK_TERRAIN_TYPES 4
 #define NUMBER_OF_RUMBLE_TYPES 11
-
-typedef struct DATABASE_TRACK_STRUCT
-{
-	char track_id;
-	char name[DATABASE_NAME_LENGTH];
-	char icon_filename[ICON_FILENAME_LENGTH];
-	int reverse;
-	int unlocked;
-	int car_headlights_required;
-	int default_track_surface;
-	int text_enum;
-	int track_group_type;
-	int in_use;
-	int terrain_type;
-	int speech_type;
-	float difficulty_data[3][NUMBER_OF_DIFFICULTY_LEVELS];
-	float unknown[24];
-} DATABASE_TRACK_STRUCT;
-
-typedef DATABASE_TRACK_STRUCT DATABASE_TRACK;
 
 typedef struct TEXTURE_SURFACE_STRUCT
 {
@@ -59,7 +38,6 @@ typedef struct
 	char **texture_names;
 } TRACK_OBJECT_DATABASE;
 
-extern char *track_group_type_names[];
 extern char *track_terrain_type_names[];
 extern char *rumble_type_names[];
 extern int func_45e5f0(void);

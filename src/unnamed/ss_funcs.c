@@ -1,0 +1,38 @@
+/* Entity system, ss_funcs.c (our name, after FR2's file layout). overload_session_functions is FR2's name. */
+
+#include <entity.h>
+#include <ent_data.h>
+
+extern int func_49c660(void);
+extern void overload_session_create_functions(void);
+extern void overload_session_destroy_functions(void);
+extern void overload_session_list_functions(void);
+extern void func_4ec960(void);
+
+// FUNCTION: 0x4ebed0
+void overload_session_functions(void)
+{
+	overload_session_create_functions();
+	overload_session_destroy_functions();
+	overload_session_list_functions();
+	func_4ec960();
+}
+
+// FUNCTION: 0x4ebef0
+int func_4ebef0(ENTITY *session)
+{
+	int gameplay_type = func_49c660();
+
+	if (((SESSION_ENTITY *)session->data)->number_of_players > 0)
+	{
+		if (gameplay_type == 6 || gameplay_type == 2 || gameplay_type == 4)
+			return 0;
+		return 1;
+	}
+	else
+	{
+		if (gameplay_type == 6 || gameplay_type == 4)
+			return 0;
+		return 1;
+	}
+}

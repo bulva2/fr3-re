@@ -5,5 +5,6 @@
 
 extern void push_events(void (*function)(void), char *name);
 extern void pop_events(void (*function)(void));
+extern void pop_to_stop_events(void);
 
 #endif

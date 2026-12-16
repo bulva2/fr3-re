@@ -218,4 +218,15 @@ extern void set_update_entity(int i, ENTITY *en);
 extern void func_4d2660(int type);
 extern void func_4d2800(int type);
 
+/* Attributes for create_entity() (en_attrs.c), each with its values; the list ends with END. */
+typedef enum
+{
+	ENTITY_ATTR_INVALID,
+	ENTITY_ATTR_CHILD_PRED,
+	ENTITY_ATTR_END,
+	ENTITY_ATTR_FIRST_CHILD,
+	ENTITY_ATTR_PARENT,
+	NUM_ENTITY_ATTRS
+} ENTITY_ATTRIBUTES;
+
 #endif

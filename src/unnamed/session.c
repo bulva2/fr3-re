@@ -10,7 +10,7 @@ void set_session_entity(ENTITY *en);
 // FUNCTION: 0x4eb370
 ENTITY *create_session_entity(void)
 {
-	ENTITY *en = create_entity(ENTITY_TYPE_SESSION, 2);
+	ENTITY *en = create_entity(ENTITY_TYPE_SESSION, ENTITY_ATTR_END);
 
 	set_session_entity(en);
 	return en;

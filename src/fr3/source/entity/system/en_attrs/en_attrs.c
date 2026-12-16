@@ -4,16 +4,6 @@
 #include <debug.h>
 #include <entity.h>
 
-typedef enum
-{
-	ENTITY_ATTR_INVALID,
-	ENTITY_ATTR_CHILD_PRED,
-	ENTITY_ATTR_END,
-	ENTITY_ATTR_FIRST_CHILD,
-	ENTITY_ATTR_PARENT,
-	NUM_ENTITY_ATTRS
-} ENTITY_ATTRIBUTES;
-
 char *entity_attribute_database[NUM_ENTITY_ATTRS] =
 {
 	"ENTITY_ATTR_INVALID",

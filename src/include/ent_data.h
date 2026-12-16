@@ -5,6 +5,7 @@
 
 #include <entity.h>
 #include <vector.h>
+#include <linklist.h>
 
 typedef struct
 {
@@ -22,25 +23,69 @@ typedef struct
 	char data_84[0x4];
 } BONUS_ENTITY;
 
+/* How a camera or a mounting shakes. */
 typedef struct
 {
-	char data_0[0x7c];
+	float data_0;
+	float data_4;
+	float data_8;
+	float data_c;
+	float data_10;
+	unsigned char enabled : 1;
+	char data_15[0x23];
+} CAMERA_SHAKE;
+
+typedef struct
+{
+	LIST_LINK update_link;
+	int sub_type;
+	char data_10[0x4];
+	VIEWPOINT viewpoint;
+	char data_54[0x28];
 	LIST_ROOT camera_mounting_root;
 	LIST_LINK director_camera_active_link;
 	LIST_LINK director_camera_history_link;
 	LIST_LINK director_camera_link;
-	char data_a8[0xcc];
+	int data_a8;
+	int data_ac;
+	char data_b0[0x8];
+	CAMERA_SHAKE *shake;
+	int data_bc;
+	int data_c0;
+	int data_c4;
+	char data_c8[0x8];
+	float data_d0;
+	char data_d4[0x38];
+	float field_of_view;
+	struct CAMERA_DATA_STRUCT *camera_data;
+	char data_114[0x20];
+	char name[0x20];
+	char data_154[0x20];
 } CAMERA_ENTITY;
 
 typedef struct
 {
-	char data_0[0x88];
+	char data_0[0x14];
+	VIEWPOINT viewpoint;
+	char data_54[0x10];
+	float total_interpolant;
+	float interpolant;
+	float previous_total_interpolant;
+	float previous_interpolant;
+	char data_74[0x4];
+	struct CAR_PHYSICS_STRUCT *physics;
+	char data_7c[0xc];
 	LIST_ROOT ghost_root;
 	LIST_LINK director_active_subject_link;
 	LIST_LINK director_subject_history_link;
 	LIST_LINK session_car_link;
 	LIST_LINK car_link;
-	char data_c0[0x28c];
+	int data_c0;
+	char data_c4[0x58];
+	int control_type;
+	char data_120[0xba];
+	unsigned char number_of_laps;
+	char data_1db[0x171];
 } CAR_ENTITY;
 
 typedef struct
@@ -52,7 +97,13 @@ typedef struct
 	LIST_ROOT director_subject_history_root;
 	LIST_LINK director_link;
 	LIST_LINK update_link;
-	char data_40[0xd8];
+	char data_40[0x34];
+	struct SOUND_LISTENER_STRUCT *listener;
+	unsigned char reverb_active : 1;
+	char data_79[0x8b];
+	int player_index;
+	int data_108;
+	char data_10c[0xc];
 } DIRECTOR_ENTITY;
 
 typedef struct
@@ -60,7 +111,12 @@ typedef struct
 	LIST_ROOT car_root;
 	LIST_LINK driver_link;
 	LIST_LINK update_link;
-	char data_20[0x20];
+	char data_20[0x8];
+	int player_index;
+	char data_2c[0x8];
+	int data_34;
+	int data_38;
+	int data_3c;
 } DRIVER_ENTITY;
 
 typedef struct
@@ -70,13 +126,44 @@ typedef struct
 	char data_18[0x350];
 } GAMEPLAY_ENTITY;
 
+/* The recording of one ghost car: allocated arrays, contents unknown yet. */
 typedef struct
 {
-	char data_0[0x88];
+	void *data_0;
+	void *data_4;
+	void *data_8;
+	void *data_c;
+	void *data_10;
+	void *data_14;
+	char data_18[0x4];
+} GHOST_RECORD;
+
+#define NUMBER_OF_GHOST_RECORDS 4
+
+typedef struct
+{
+	LIST_LINK update_link;
+	int sub_type;
+	char data_10[0x4];
+	VIEWPOINT viewpoint;
+	char data_54[0x34];
 	LIST_LINK director_active_subject_link;
 	char data_94[0xc];
 	LIST_LINK ghost_link;
-	char data_ac[0x8e3c];
+	char *object;
+	char data_b0[0x4];
+	GHOST_RECORD records[NUMBER_OF_GHOST_RECORDS];
+	char data_124[0x8d8c];
+	unsigned char data_8eb0;
+	char data_8eb1[0x3];
+	unsigned char data_8eb4;
+	char data_8eb5[0x3];
+	void *data_8eb8;
+	void *data_8ebc;
+	void *data_8ec0;
+	void *data_8ec4;
+	void *data_8ec8[4];
+	void *data_8ed8[4];
 } GHOST_ENTITY;
 
 typedef struct
@@ -84,17 +171,37 @@ typedef struct
 	char data_0[0x88];
 	LIST_LINK camera_mounting_link;
 	LIST_LINK mounting_link;
-	char data_a0[0x3c];
+	char data_a0[0x1c];
+	CAMERA_SHAKE *shake;
+	char data_c0[0x1c];
 } MOUNTING_ENTITY;
 
 typedef struct
 {
-	char data_0[0x7c];
+	LIST_LINK update_link;
+	int sub_type;
+	short data_10;
+	short data_12;
+	VIEWPOINT viewpoint;
+	char data_54[0x10];
+	float total_interpolant;
+	float interpolant;
+	char data_6c[0x10];
 	LIST_ROOT fragment_root;
 	LIST_LINK fragment_link;
 	LIST_LINK obstacle_link;
 	LIST_LINK obstacle_gameplay_link;
-	char data_a8[0x88];
+	unsigned char data_a8_0 : 1;
+	unsigned char data_a8_1 : 2;
+	unsigned char visible : 1;
+	char data_a9[0xf];
+	float start_interpolant;
+	char data_bc[0x10];
+	VECTOR start_position;
+	VIEWPOINT start_viewpoint;
+	int object_shape;
+	char *object;
+	char data_124[0xc];
 } OBSTACLE_ENTITY;
 
 typedef struct
@@ -112,16 +219,19 @@ typedef struct
 	LIST_ROOT track_root;
 	LIST_LINK session_link;
 	LIST_LINK update_link;
-	char data_40[0x17c];
+	char data_40[0xc];
+	int number_of_players;
+	char data_50[0x16c];
 } SESSION_ENTITY;
 
 typedef struct
 {
-	char data_0[0xc];
+	LIST_LINK update_link;
 	int sub_type;
 	char data_10[0x6c];
 	LIST_LINK session_sound_effect_link;
-	char data_88[0x8];
+	int data_88;
+	LINKED_LIST *sound_list;
 } SOUND_EFFECT_ENTITY;
 
 typedef struct

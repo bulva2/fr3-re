@@ -291,3 +291,14 @@ allocation, the globals' definition order, a static or plain `char *` table.
 Two registers swapped: the original keeps `type` in EDI and the returned entity in ESI, ours the other way round. Known: the data is
 stored before the type, and memset takes the pointer from a local. Ruled out: about 1,700 spellings (a second entity variable, early
 return, parameter types, declaration and statement order).
+
+## get_sound_effect_listener_active (0x4dae10, src/fr3/source/entity/mobile/soundeff/soundeff.c): registers
+
+The index into the function table: the original computes it in EBX and has `active = 0` (EBX) before the NULL test, ours uses EAX while
+EBX is taken. Leaving `active` uninitialised gives the original's code without that `xor ebx, ebx`. Ruled out: about 4,000 spellings
+(early returns, switch order, one variable for session/director/camera, inner result variable).
+
+## give_car_to_player, give_car_to_computer (0x4e6310, 0x4e6390, src/unnamed/dr_funcs.c): registers
+
+The original loads player_index into EDX and copies it to EBX before the calls, ours loads EBX directly. Ruled out: about 1,700
+spellings (a second variable, reading it again, types, declaration order). func_50c9d0 has one parameter, func_4984f0 two.

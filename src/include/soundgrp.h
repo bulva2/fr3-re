@@ -53,5 +53,32 @@ typedef struct SOUND_GROUP_LIST_STRUCT
 
 extern SOUND_GROUP_LIST *get_sound_system_group_list(void);
 extern void destroy_all_sound_groups(void);
+extern SOUND_GROUP *create_sound_group(MEMORY_POOL pool, int unused1, int unused2);
+extern void destroy_sound_group(MEMORY_POOL pool, SOUND_GROUP *group);
+extern void play_sound_group(SOUND_GROUP *group, int flags);
+extern void resume_sound_group(SOUND_GROUP *group);
+extern void pause_sound_group(SOUND_GROUP *group);
+extern void pause_all_sound_groups(void);
+extern void resume_all_sound_groups(void);
+extern void stop_sound_group(SOUND_GROUP *group);
+extern void set_sound_group_priority(SOUND_GROUP *group, float priority);
+extern void set_sound_group_volume(SOUND_GROUP *group, float volume);
+extern void set_sound_group_frequency(SOUND_GROUP *group, int frequency);
+extern void set_sound_group_pan(SOUND_GROUP *group, float pan);
+extern void set_sound_group_listener(SOUND_GROUP *group, SOUND_LISTENER *listener);
+extern void set_sound_group_position(SOUND_GROUP *group, VECTOR *position);
+extern void set_sound_group_velocity(SOUND_GROUP *group, VECTOR *velocity);
+extern void set_sound_group_volume_fade_start_distance(SOUND_GROUP *group, float distance);
+extern void set_sound_group_volume_fade_end_distance(SOUND_GROUP *group, float distance);
+extern void set_sound_group_volume_range(SOUND_GROUP *group, float min_distance, float max_distance);
+extern void stop_all_sound_groups(void);
+extern SOUND_LISTENER *create_sound_listener(MEMORY_POOL pool);
+extern void destroy_sound_listener(MEMORY_POOL pool, SOUND_LISTENER *listener);
+extern void destroy_all_sound_listeners(void);
+extern void set_sound_listener_viewpoint(SOUND_LISTENER *listener, VIEWPOINT *viewpoint);
+extern void set_sound_listener_velocity(SOUND_LISTENER *listener, VECTOR *velocity);
+extern void set_sound_listener_special_effect(SOUND_LISTENER *listener, int special_effect, int enabled);
+extern void set_sound_listener_echo_delay(SOUND_LISTENER *listener, float delay);
+extern void clear_sound_listener_special_effects(SOUND_LISTENER *listener);
 
 #endif

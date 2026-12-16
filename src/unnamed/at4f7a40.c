@@ -3,7 +3,6 @@
 #include <random.h>
 
 extern int data_5925e8;
-extern int data_5925ec;
 void func_4f7a50(int v);
 void func_4f7a80(int v);
 

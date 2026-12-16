@@ -4,8 +4,8 @@
 #include <entity.h>
 
 extern void overload_ghost_create_functions(void);
-extern void func_4e2160(void);
-extern void func_4e23d0(void);
+extern void overload_ghost_draw_functions(void);
+extern void overload_ghost_destroy_functions(void);
 extern void overload_ghost_list_functions(void);
 extern void func_4e2ec0(void);
 
@@ -14,8 +14,8 @@ void overload_ghost_functions(void)
 {
 	overload_mobile_functions(ENTITY_TYPE_GHOST);
 	overload_ghost_create_functions();
-	func_4e2160();
-	func_4e23d0();
+	overload_ghost_draw_functions();
+	overload_ghost_destroy_functions();
 	overload_ghost_list_functions();
 	func_4e2ec0();
 }
