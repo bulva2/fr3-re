@@ -330,6 +330,16 @@ the next function). Each half was seen alone: the
 Tried (about 200,000 variants): case order, local types, scopes and order, `?:`, zero first, casts, early outs, `return 0;`
 against `break;`, the calls' parameter types.
 
+## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 18/22
+
+Same instructions and registers apart from what's listed; tens of thousands of declaration orders and spellings tried.
+
+- `update_car_wheel_effects` (0x517bb0): 8 instructions, only the slots of car_position, height and delta_time.
+- `get_particle_effect_light_modified_colour` (0x518450): 45 instructions, only slots. The float temporaries are permuted.
+- `emit_wheel_smoke` (0x518c30): frame 4 bytes short (0x64, the original 0x68), one unused float local is missing.
+- `update_wheel_tyremark` (0x5180e0): `height + 0.02f` reuses height's slot (the original gives it `-0x14`), and the scratch
+  registers of the final pushes are one step behind.
+
 ## Did not help: the code generator's memory limit (WCGMEMORY)
 
 `WCGMEMORY=<KB>` caps the cg's memory; past 3/4 of it Open Watcom's cg stops optimising whole routines (`MemLow`, memlimit.c).

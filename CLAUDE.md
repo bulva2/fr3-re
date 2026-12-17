@@ -580,5 +580,10 @@ Worked:
   (tool.c `select_tool_tab`).
 - The type name tables (0x5909bc-0x591254) and `car_group_info` are in src/unnamed/gametype.c (gametype.h), names from FR2.
 
+- **Wrong slots or one early copy: move or duplicate statements across a branch.** wheeleff.c: a vector scale written in both branches
+  (the compiler merges it) fixed emit_wheel_stream, a colour copied *before* an `if` with the other copies fixed emit_wheel_mud, an
+  extra float local fixed update_wheel_smoke_strength.
+- `(v).x * (scale)` gives `fld [mem]; fmul st(1)`, `scale * v.x` gives `fld st(0); fmul [mem]`. VECTOR copies are member by member.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
