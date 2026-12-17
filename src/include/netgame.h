@@ -26,12 +26,14 @@ enum
 
 typedef struct NETWORK_RACE_MACHINE_STRUCT
 {
-	char x00[0xc];
+	char x00[0x8];
+	int variables_received;
 	NETWORK_MACHINE *machine;
 	int state;
 	char x14[0xc];
 	int race_data[11];
-	char x4c[0x8];
+	void *x4c;
+	void *variables;		/* NETWORK_VARIABLE list, netvar.c */
 	struct NETWORK_RACE_MACHINE_STRUCT *next;
 } NETWORK_RACE_MACHINE;
 
