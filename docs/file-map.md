@@ -267,7 +267,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 256 | `498570-498c3d` | 12 |  | \fr3\source\unlock\unlock.c |  |
 | 257 | `498c40-499d5d` | 22 |  | \fr3\source\unlock\reward.c |  |
 | 258 | `499d60-499ee5` | 9 |  | ? |  |
-| 259 | `499ef0-49a436` | 7 |  | \fr3\source\game\gf_atr.c |  |
+| 259 | `499ef0-49a436` | 7 | 7 | \fr3\source\game\gf_atr.c | fr3/source/game/gf_atr.c |
 | 260 | `49a440-49a4fd` | 7 | 7 | ? | unnamed/at49a440.c |
 | 261 | `49a500-49c4e2` | 26 |  | \fr3\source\game\gameloop.c + \fr3\source\game\gf_manag.c |  |
 | 262 | `49c4f0-49ed91` | 105 |  | \fr3\source\game\gf_intrp.c |  |
