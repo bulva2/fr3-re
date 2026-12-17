@@ -34,7 +34,7 @@ def block_end(lines, at):
     """Index after the statement that starts at line `at` (a block, a control statement with its body, or one line)."""
     tabs = len(lines[at]) - len(lines[at].lstrip('\t'))
     if lines[at].strip() == '{':
-        return next(n for n in range(at + 1, len(lines)) if lines[n] == '\t' * tabs + '}') + 1
+        return next((n for n in range(at + 1, len(lines)) if lines[n].startswith('\t' * tabs + '}')), len(lines) - 1) + 1
     if re.match(r'\t*(if|for|while|switch|else)\b', lines[at]):
         end = block_end(lines, at + 1) if at + 1 < len(lines) else at + 1
         while end < len(lines) and re.match('\t' * tabs + r'else\b', lines[end]):
