@@ -5,6 +5,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <ev_push.h>
+#include <game.h>
 #include <gameflow.h>
 #include <gametype.h>
 #include <inputsys.h>
@@ -54,7 +55,6 @@ extern void func_4fa120(void);
 extern void func_525da0(void);
 extern void func_526c10(GAME_SETUP *setup, char *script, int x);
 extern void func_5271d0(GAME_SETUP *setup);
-extern void func_499d70(void);
 extern void func_49a7d0(void);
 extern void func_49c190(int a, int b, int c);
 extern int func_49c4f0(void);
@@ -90,7 +90,6 @@ int attract_mode_script_index;
 GAME_SETUP attract_saved_setup;
 
 void start_attract_mode(int race_state);
-void exit_attract_mode(int interrupted);
 char *get_next_attract_mode_script(void);
 void abort_attract_mode(void);
 
@@ -145,7 +144,7 @@ void update_attract_mode(int stage)
 				attract_mode_race_running = 1;
 				start_attract_mode(stage);
 				pop_to_stop_events();
-				func_499d70();
+				activate_attract_mode_exit_event();
 				start_ingame_music();
 				attract_mode_time_remaining = ATTRACT_MODE_TIME;
 			}
@@ -211,7 +210,7 @@ void start_attract_mode(int race_state)
 }
 
 // FUNCTION: 0x49a2a0
-void exit_attract_mode(int interrupted)
+void exit_attract_mode(EVENT *ev)
 {
 	GAME_SETUP *setup;
 

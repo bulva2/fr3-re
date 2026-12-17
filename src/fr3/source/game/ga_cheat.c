@@ -174,16 +174,16 @@ void cheat_unlock_everything(void)
 	index = get_current_driver_profile_index();
 	if (index < 0 || index >= MAX_DRIVER_PROFILES)
 		return;
-	func_498af0(1, index);
-	func_498af0(2, index);
-	func_498af0(3, index);
-	func_498af0(4, index);
-	func_498af0(5, index);
-	func_498af0(6, index);
-	func_498af0(9, index);
-	func_498af0(10, index);
-	func_498af0(11, index);
-	func_498af0(12, index);
+	unlock_all_rewards(1, index);
+	unlock_all_rewards(2, index);
+	unlock_all_rewards(3, index);
+	unlock_all_rewards(4, index);
+	unlock_all_rewards(5, index);
+	unlock_all_rewards(6, index);
+	unlock_all_rewards(9, index);
+	unlock_all_rewards(10, index);
+	unlock_all_rewards(11, index);
+	unlock_all_rewards(12, index);
 	play_application_2d_sound_effect(SOUND_EFFECT_2D_TYPE_UI_POSITIVE);
 	play_application_direct_speech(SPEECH_EVENT_TYPE_UI_MAIN_CHEAT_ACTIVATED);
 	func_49ca30(1);

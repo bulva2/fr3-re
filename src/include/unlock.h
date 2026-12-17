@@ -3,6 +3,6 @@
 #define UNLOCK_H
 
 /* Unlocks every reward of one type for a driver profile. */
-extern void func_498af0(int reward_type, int driver_profile_index);
+extern void unlock_all_rewards(int reward_type, int driver_profile_index);
 
 #endif
