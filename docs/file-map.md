@@ -258,7 +258,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 247 | `490b90-490bb9` | 1 | 1 | ? | unnamed/gametype.c |
 | 248 | `490bc0-490e92` | 8 | 8 | ? | fr3/source/commandl.c |
 | 249 | `490ea0-493239` | 57 |  | \fr3\source\project.c + \fr3\source\appnet\appnet.c |  |
-| 250 | `493240-49375f` | 28 |  | \fr3\source\appnet\netmem.c |  |
+| 250 | `493240-49375f` | 28 | 28 | \fr3\source\appnet\netmem.c | fr3/source/appnet/netmem.c |
 | 251 | `493760-493c36` | 12 | 12 | ? | unnamed/netvar.c |
 | 252 | `493c40-4941b3` | 9 |  | ? |  |
 | 253 | `4941c0-495a29` | 8 |  | ? |  |

@@ -1,5 +1,5 @@
-/* The machines of a network race and the messages between them (0x492260-0x494000, not decompiled yet). Header and names
-   are ours. */
+/* The machines of a network race and the messages between them (0x492260-0x494000; the machine list is netmem.c, the
+   shared variables netvar.c, the rest is not decompiled yet). Header and names are ours. */
 #ifndef NETGAME_H
 #define NETGAME_H
 
@@ -26,15 +26,19 @@ enum
 
 typedef struct NETWORK_RACE_MACHINE_STRUCT
 {
-	char x00[0x8];
+	int x00;
+	int x04;
 	int variables_received;
 	NETWORK_MACHINE *machine;
 	int state;
-	char x14[0xc];
+	int x14;
+	int x18;
+	int x1c;
 	int race_data[11];
 	void *x4c;
 	void *variables;		/* NETWORK_VARIABLE list, netvar.c */
 	struct NETWORK_RACE_MACHINE_STRUCT *next;
+	struct NETWORK_RACE_MACHINE_STRUCT *prev;
 } NETWORK_RACE_MACHINE;
 
 /* a client's lap */
