@@ -282,6 +282,8 @@ def solve(target, rounds):
             order = wanted_order(target, code, relocated, f)
             if order and not any(e[0] == 'order' for e in edits):
                 tries.append((*edits, ('order', order)))
+                held = [n for n, t in enumerate(f.before) if t.location != NO_LOCATION and t.location < 0]
+                tries += [(*edits, ('temps', a, b)) for a in held for b in held if a != b]  # the smallest change may do
             for number, found in enumerate(f.passes):
                 useful = [n for n, c in enumerate(found) if c.address in f.given[number]]
                 for a, b in itertools.permutations(useful, 2):
