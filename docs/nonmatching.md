@@ -167,6 +167,8 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
   `[ebp-0x20]`. Ruled out: declaration orders and scopes of `data`, locals for the two source pointers, `data += n` before or
   after the copies, other spellings of the int writes, one shared length temporary.
 
+
+cgtrace.py (Dec 2026): func_433980 is only the slots of two hoisted invariants (`packet.data` -20, `session->name` -18, ours swapped). The slot sort gives the original's order with exactly one more 4-byte name of `packet` created among its 1-byte header fields; `*(int *)&packet.header.id` accesses, `(char)1` and 20,000 auto/hand spellings did not get there.
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
@@ -324,7 +326,7 @@ Same instructions and registers apart from what's listed; tens of thousands of d
 The drawing of the 3D scene. All five have the right length and only a few instructions differ:
 
 - `draw_application_horizon_objects` (0x51ab40): 7, the slots of `fog` and of a copied pointer are swapped.
-- `func_51b9c0` (0x51b9c0): 10, ECX and EDI swapped in the first loop (`render_info` copy against the index into `strengths`).
+- `func_51b9c0` (0x51b9c0): 10, ECX and EDI swapped in the first loop (`render_info` copy against the index into `strengths`). cgtrace.py: a savings tie (142) between the two loops' strength-reduced pointers; the original serves the first loop's first. Any one temp fewer among lines 816-826 or one more created last would flip it, but the 30,000 variants tried (auto toggles, inlined `strength`, split declarations) change savings elsewhere too.
 - `func_51bb30` (0x51bb30): 7, the slots of `centre_colour` and of the loop's end pointer are swapped.
 - `func_51bda0` (0x51bda0, names above the cars): 15, three slots rotated; the original keeps `scale` before and after the
   clamp in two slots next to each other.

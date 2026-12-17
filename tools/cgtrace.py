@@ -291,7 +291,7 @@ def solve(target, rounds):
                         tries.append((*edits, ('conflicts', number, a, b)))
         tries = [t for t in tries if repr(t) not in seen]
         tries.sort(key=lambda t: abs(t[-1][2] - t[-1][3]) if t[-1][0] == 'conflicts' else 0)  # in big functions, near moves only
-        del tries[LIMIT:]
+        del tries[max(300, LIMIT * 100 // max(100, len(target.original))):]  # comparing is Python, on one core
         seen.update(map(repr, tries))
         parts = [tries[n:n + 30] for n in range(0, len(tries), 30)]
         results = [(r[0], t) for part, made in zip(parts, match.parallel(target.compile, parts)) for r, t in zip(made, part)]
