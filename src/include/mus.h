@@ -4,6 +4,10 @@
 
 #include <sndbank.h>
 
+extern void initialise_music_system(void);
+extern void deinitialise_music_system(void);
+extern SOUND_BANK load_music_bank_file(char *directory, char *name);
+extern void register_music_finished_callback_function(void (*function)(void));
 extern int get_number_of_music_tracks(SOUND_BANK bank);
 extern SOUND_ID get_music_track(SOUND_BANK bank, int index);
 extern int play_music_track(SOUND_ID track);

@@ -22,6 +22,8 @@ W = ROOT / '3rdparty' / 'watcom11c'
 FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zw', '-ei', f'-i={ROOT / "src" / "include"}']
 ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
            PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
+if os.environ.get('FR3_WCGMEMORY'):  # opt-in: the code generator's memory limit in KB
+    ENV['WCGMEMORY'] = os.environ['FR3_WCGMEMORY']
 FILE_FLAGS = re.compile(r'^//\s*FLAGS:(.*)$', re.M)  # per-file flags, replacing FLAGS[1:-1]
 MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)[^\n]*\n[^(\n]*?(\w+)\s*\(', re.M)
 LOC_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2, 9: 4, 11: 6, 13: 4}

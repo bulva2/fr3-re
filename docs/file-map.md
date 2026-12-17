@@ -545,8 +545,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 534 | `51c9e0-51cc02` | 2 |  | ? |  |
 | 535 | `51cc10-51ce16` | 4 |  | ? |  |
 | 536 | `51ce20-51cf16` | 5 |  | ? |  |
-| 537 | `51cf20-51d6ea` | 31 |  | \fr3\source\appsound\snd_init.c |  |
-| 538 | `51d6f0-51de5e` | 21 |  | \fr3\source\appsound\as_spch.c |  |
+| 537 | `51cf20-51d6ea` | 32 | 32 | \fr3\source\appsound\snd_init.c | fr3/source/appsound/snd_init.c, unnamed/soundtrk.c |
+| 538 | `51d6f0-51de5e` | 21 | 21 | \fr3\source\appsound\as_spch.c | fr3/source/appsound/as_spch.c |
 | 539 | `51de60-51def6` | 2 | 2 | ? | unnamed/at51de60.c |
 | 540 | `51df00-51ee45` | 14 | 11 | \fr3\source\database\db_body.c | fr3/source/database/db_body.c |
 | 541 | `51ee50-51f087` | 5 | 5 | \fr3\source\database\db_brake.c | fr3/source/database/db_brake.c |

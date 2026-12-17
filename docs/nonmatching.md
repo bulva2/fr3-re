@@ -244,10 +244,8 @@ only that expression unsigned arithmetic (casts on `i` itself are folded).
 
 ## BSS layout model (Watcom C front end)
 
-`hashpjw` from the 2002 Open Watcom cscan.c, used as `% 241` for the symbol hash; predicts every within-block order seen:
-
-    h = s[0]; if s[1]: h = (h<<4)+s[1]; loop { h &= 0xfff; next c or stop; h = ((h<<4)+c) ^ (h>>12) & 0xfff;
-                                                next c or stop; h = (h<<4)+c; h ^= h>>12 }
+The symbol hash, checked against 600 compiles (snd_init.c): `h = 0; for each c: h = (h<<4)+c; h = (h ^ (h>>12)) & 0xfff;`
+then `h % 241`, ascending within a block.
 
 ## notify_mouse_event (0x47b030, src/modules5/input/pc/event.c)
 
@@ -331,3 +329,18 @@ the next function). Each half was seen alone: the
 `xor`/`mov bl` pair with `left = (unsigned char)(msg == ...)` and the locals at function scope, `hwnd` in EBX with `char` locals.
 Tried (about 200,000 variants): case order, local types, scopes and order, `?:`, zero first, casts, early outs, `return 0;`
 against `break;`, the calls' parameter types.
+
+## Did not help: the code generator's memory limit (WCGMEMORY)
+
+`WCGMEMORY=<KB>` caps the cg's memory; past 3/4 of it Open Watcom's cg stops optimising whole routines (`MemLow`, memlimit.c).
+Ruled out (Dec 2026, all 339 committed files, 19 open functions) as the cause of the open cases and of the imul/shift edge:
+- With our flags the limit is never applied: 1 KB (edge files) and 64, 128, ... 65536 KB (all files) give identical objects.
+  It only works with `-oo` ("continue compilation if low on memory"). The compiler does read the variable: `WCGMEMORY=?` and
+  `=#` both print `Maximum WCGMEMORY=2049148`, so the default limit is about 2 GB.
+- `-oo` alone breaks 23 functions and solves none. With it, 64-448 KB breaks more ("Not enough memory to fully optimize
+  procedure" notes, compiler crashes), 512-704 KB still crashes on ui_attrs.c, 712 KB and up changes nothing. No value brings
+  any open function closer.
+- se_updt.c and ss_dt.c still flip with the length of the file name, at the same lengths whatever the limit is (1 KB to 64 MB).
+  The flips come in runs of four lengths, which looks like allocation rounding (addresses or stale heap contents), not a limit.
+
+`FR3_WCGMEMORY=<KB>` sets the variable for every tool that compiles through match.py (no effect without `-oo`).

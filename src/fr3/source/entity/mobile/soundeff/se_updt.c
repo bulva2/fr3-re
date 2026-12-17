@@ -54,7 +54,7 @@ void update_static_sounds(ENTITY *en)
 			if (sample->groups[loop])
 			{
 				if (get_sound_effect_listener_active(loop) == 1)
-					func_51d430(sample->groups[loop], sample->volume);
+					set_sound_group_balanced_volumes_from_desired_volume(sample->groups[loop], sample->volume);
 				else
 					set_sound_group_volume(sample->groups[loop], 0.0f);
 			}
@@ -125,7 +125,7 @@ void update_animated_sounds(ENTITY *en)
 				{
 					set_sound_group_position(sample->groups[loop], &position);
 					if (get_sound_effect_listener_active(loop) == 1)
-						func_51d430(sample->groups[loop], sample->volume);
+						set_sound_group_balanced_volumes_from_desired_volume(sample->groups[loop], sample->volume);
 					else
 						set_sound_group_volume(sample->groups[loop], 0.0f);
 				}

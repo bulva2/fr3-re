@@ -180,8 +180,9 @@ Worked:
   25 (handles count every symbol incl. headers and compiler-predeclared ones; later blocks first), within a block by
   `hashpjw(name) % 241` ascending (12-bit fold, 2002 OW cscan.c; model in docs/nonmatching.md). Pick names and the
   declarations' position to get the original order; `-zw` adds predeclared symbols, so block edges move with flags.
-- **BSS hash, exact:** `h = (h<<4)+c; h = (h ^ (h>>12)) & 0xfff;` then `h = (h<<4)+c; h ^= h>>12;` (mask applies
-  after the xor). With it the model predicts order exactly. To move a variable into an earlier block, add an
+- **BSS hash, exact:** for every character `h = (h<<4)+c; h = (h ^ (h>>12)) & 0xfff;`, then `h % 241` (checked against 600
+  compiles of snd_init.c, Dec 2026; an earlier version here masked only every other step). Name candidates are cheap to rank with it.
+  With it the model predicts order exactly. To move a variable into an earlier block, add an
   `extern` declaration of it near the top of the file (fontsys.c's colour globals); the definition can stay put.
 - Win32 calls: `src/include/windows.h` is ours (Watcom's SDK headers aren't in the zips); `__stdcall` gives
   `_Name@N`, which match.py checks against the import thunks in `docs/imports.csv` (`tools/imports.py`).

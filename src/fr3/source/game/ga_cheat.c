@@ -8,6 +8,8 @@
 #include <ev_push.h>
 #include <ga_cheat.h>
 #include <unlock.h>
+#include <snd_init.h>
+#include <as_spch.h>
 
 #define CHEAT_CODE_LENGTH 10
 #define MAX_DRIVER_PROFILES 3
@@ -31,8 +33,6 @@ extern int get_gameflow_current_ui_module_type(void);
 extern void func_49ca30(int x);
 extern int get_current_driver_profile_index(void);
 extern int get_game_flow_ui_module_state(void);
-extern void func_51d080(int sound);
-extern void func_51d850(int speech);
 extern void debug_printf(const char *format, ...);
 
 void game_cheat_events(void);
@@ -184,8 +184,8 @@ void cheat_unlock_everything(void)
 	func_498af0(10, index);
 	func_498af0(11, index);
 	func_498af0(12, index);
-	func_51d080(11);
-	func_51d850(175);
+	play_application_2d_sound_effect(SOUND_EFFECT_2D_TYPE_UI_POSITIVE);
+	play_application_direct_speech(SPEECH_EVENT_TYPE_UI_MAIN_CHEAT_ACTIVATED);
 	func_49ca30(1);
 }
 
