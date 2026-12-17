@@ -4,7 +4,7 @@
 #include <entity.h>
 #include <ent_data.h>
 
-extern float data_8e3584;
+extern float time_acceleration;
 extern void func_4e6cc0(ENTITY *en);
 
 // FUNCTION: 0x4e6790
@@ -16,7 +16,7 @@ void update_driver_entity_fn(ENTITY *en)
 	switch (control_type)
 	{
 		case 1:
-			if (data_8e3584 > 0.0f)
+			if (time_acceleration > 0.0f)
 				func_4e6cc0(en);
 			break;
 		case 2:

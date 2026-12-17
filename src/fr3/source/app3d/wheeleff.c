@@ -294,7 +294,6 @@ void update_car_wheel_effects(ENTITY *car_en)
 	CAR_MODEL_STATE *car;
 	VECTOR velocity;
 	void *sound;
-	VIEWPOINT *attitude;
 	int surface_type;
 	float speed;
 	int main_wheel;
@@ -334,7 +333,6 @@ void update_car_wheel_effects(ENTITY *car_en)
 		surface_type = get_wheel_surface_type_colour(terrain_cache, &texture_colour, &vertex_colour);
 		if (surface_type)
 		{
-
 			vertex_colour.r = (unsigned char)(texture_colour.r * vertex_colour.r * (1.0f / 255.0f));
 			vertex_colour.g = (unsigned char)(texture_colour.g * vertex_colour.g * (1.0f / 255.0f));
 			vertex_colour.b = (unsigned char)(texture_colour.b * vertex_colour.b * (1.0f / 255.0f));
@@ -465,7 +463,6 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 	float strength;
 	VECTOR left;
 	VECTOR axle;
-	MODEL_WHEEL *model_wheel;
 	float y;
 	int index;
 	CAR_MODEL_STATE *car;
@@ -556,7 +553,6 @@ RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR inpu
 
 	if (inst3d->flags & 4)
 	{
-
 		VECTOR_ADD(light, inst3d->light->diffuse, inst3d->light->ambient);
 		light_red = light.x;
 		light_green = light.y;
@@ -671,9 +667,7 @@ void update_wheel_smoke_strength(WHEEL_EFFECT_WORK *wheel, float delta_time)
 	float brake = 0.0f;
 	float wheelspin_strength;
 	float brake_strength;
-	float smoke;
 	float slide_strength;
-	float step;
 
 	if (wheel->collision)
 	{
@@ -714,11 +708,11 @@ void update_wheel_smoke_strength(WHEEL_EFFECT_WORK *wheel, float delta_time)
 		wheelspin_strength = MIN(wheelspin_strength, wheelspin);
 	}
 	else
-	if (wheelspin_strength > wheelspin)
-	{
-		wheelspin_strength -= delta_time * 0.25f;
-		wheelspin_strength = (wheelspin_strength > wheelspin ? wheelspin_strength : wheelspin);
-	}
+		if (wheelspin_strength > wheelspin)
+		{
+			wheelspin_strength -= delta_time * 0.25f;
+			wheelspin_strength = (wheelspin_strength > wheelspin ? wheelspin_strength : wheelspin);
+		}
 	if (slide_strength < slide)
 	{
 		slide_strength += delta_time * 1.75f;
@@ -740,7 +734,8 @@ void update_wheel_smoke_strength(WHEEL_EFFECT_WORK *wheel, float delta_time)
 		brake_strength = (brake_strength > brake ? brake_strength : brake);
 	}
 	wheel_effect_info->smoke_strength = MAX(wheelspin_strength, slide_strength);
-	wheel_effect_info->smoke_strength = (wheel_effect_info->smoke_strength > brake_strength ? wheel_effect_info->smoke_strength : brake_strength);
+	wheel_effect_info->smoke_strength = (wheel_effect_info->smoke_strength > brake_strength ?
+		wheel_effect_info->smoke_strength : brake_strength);
 	wheel_effect_info->smoke_strength = (wheel_effect_info->smoke_strength < 1.0f ? wheel_effect_info->smoke_strength : 1.0f);
 }
 
@@ -770,8 +765,6 @@ void emit_wheel_smoke(WHEEL_EFFECT_WORK *wheel)
 			float size;
 			VECTOR side;
 			VECTOR offset;
-			float unused;
-			VECTOR back;
 			VECTOR velocity;
 			VECTOR direction;
 			float rate;
@@ -1092,7 +1085,6 @@ void emit_wheel_stream(WHEEL_EFFECT_WORK *wheel)
 	func_46e980(emitter, &position);
 	func_46e8a0(emitter, &velocity);
 }
-
 
 // FUNCTION: 0x519c20
 void emit_wheel_leaves(WHEEL_EFFECT_WORK *wheel)

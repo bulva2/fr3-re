@@ -23,6 +23,37 @@ enum VIEW_ANGLE_MODES
 	VIEW_ANGLE_MODE_HEIGHT
 };
 
+/* A 3D object in the world; known members only. */
+typedef struct
+{
+	int unknown_0;
+	int id;
+	int unknown_8[2];
+	VIEWPOINT vp;
+} INSTANCE_3D;
+
+/* What drawing a car needs, one for each car of the race; known members only, original size. */
+typedef struct
+{
+	int unknown_0[2];
+	struct ENTITY *en;
+	char unknown_c[280];
+	int visible;
+	int shadow_index;
+	int unknown_12c;
+	float phase;
+	int unknown_134[2];
+} CAR_3D_STATE;
+
+/* A car in one of the views. */
+typedef struct VIEW_CAR_STRUCT
+{
+	INSTANCE_3D *inst3d;
+	CAR_3D_STATE *state;
+	struct VIEW_CAR_STRUCT *prev;
+	struct VIEW_CAR_STRUCT *next;
+} VIEW_CAR;
+
 typedef struct APPLICATION_RENDER_SETTINGS_STRUCT
 {
 	int valid;
@@ -35,19 +66,19 @@ typedef struct APPLICATION_RENDER_SETTINGS_STRUCT
 	float viewport_y2;
 	void *render_list;
 	void *flare_list;
-	int view_cars[128];
+	VIEW_CAR view_cars[32];
 	int field_228;
 	int field_22c;
 	int field_230;
 	int field_234;
-	int field_238;
+	VIEW_CAR *first_car;
 	int sector_scan_radius;
 	int visible_sector_offset;
 	int number_of_visible_sectors;
 	float width_view_angle;
 	float height_view_angle;
 	float distance_factor;
-	void *camera_en;
+	struct ENTITY *camera_en;
 	VIEWPOINT vp;
 	VIEWPOINT *target_vp;
 	int drawable;

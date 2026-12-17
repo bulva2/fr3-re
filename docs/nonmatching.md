@@ -340,6 +340,18 @@ Same instructions and registers apart from what's listed; tens of thousands of d
 - `update_wheel_tyremark` (0x5180e0): `height + 0.02f` reuses height's slot (the original gives it `-0x14`), and the scratch
   registers of the final pushes are one step behind.
 
+## draw3d.c (object 530, src/unnamed/draw3d.c): 17/22
+
+The drawing of the 3D scene. All five have the right length and only a few instructions differ:
+
+- `draw_application_horizon_objects` (0x51ab40): 7, the slots of `fog` and of a copied pointer are swapped.
+- `func_51b9c0` (0x51b9c0): 10, ECX and EDI swapped in the first loop (`render_info` copy against the index into `strengths`).
+- `func_51bb30` (0x51bb30): 7, the slots of `centre_colour` and of the loop's end pointer are swapped.
+- `func_51bda0` (0x51bda0, names above the cars): 15, three slots rotated; the original keeps `scale` before and after the
+  clamp in two slots next to each other.
+- `func_51c250` (0x51c250, icons above the cars): 6, the slot of `alpha` (-0x44, ours -0x48) and `cmp [render_target],0`, for
+  which we load EDI.
+
 ## Did not help: the code generator's memory limit (WCGMEMORY)
 
 `WCGMEMORY=<KB>` caps the cg's memory; past 3/4 of it Open Watcom's cg stops optimising whole routines (`MemLow`, memlimit.c).

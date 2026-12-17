@@ -122,7 +122,9 @@ typedef struct
 	int data_1f4;
 	char data_1f8[0x10];
 	struct CAR_DATA_208_STRUCT *data_208;
-	char data_20c[0x140];
+	char data_20c[0x14];
+	float data_220;
+	char data_224[0x128];
 } CAR_ENTITY;
 
 /* A director's part of the screen: the size, as a share of the area given by the two corners. */
@@ -339,7 +341,7 @@ typedef struct
 	int data_48;
 	int number_of_players;
 	int data_50;
-	char data_54[0x4];
+	int data_54;
 	int data_58;
 	char data_5c[0x4];
 	unsigned char race_started : 1;

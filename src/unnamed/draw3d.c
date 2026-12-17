@@ -1,0 +1,1270 @@
+/* What the 3D side of the game draws each frame: the sectors and objects of the track, the cars, the particles and the effects
+   on top of them. Original range 0x51a920-0x51c6e8, name of the file unknown (FR2's unnamed file 500); the names of the
+   functions are from FR2 where it has them. */
+
+#include <string.h>
+#include <math.h>
+#include <app3d.h>
+#include <entity.h>
+#include <ent_data.h>
+#include <director.h>
+#include <drafting.h>
+#include <fontsys.h>
+#include <gameflow.h>
+#include <misc3d.h>
+#include <screen.h>
+
+#define PI 3.14159265359
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
+#define VECTOR_ADD(v, a, b) ((v).x = (a).x + (b).x, (v).y = (a).y + (b).y, (v).z = (a).z + (b).z, (v).w = (a).w + (b).w)
+#define MAX_VISIBLE_SECTORS 1024
+#define MAX_DRAWN_CARS 32
+
+typedef struct
+{
+	int sector;
+	int flags;
+} VISIBLE_SECTOR;
+
+/* known members only */
+typedef struct
+{
+	int unknown_0;
+	float width;
+	int unknown_8;
+	float height;
+} OBJECT_3D_BOUNDS;
+
+extern int data_5b370c;
+extern void *data_594b0c;
+extern CAR_3D_STATE car_3d_state_table[MAX_DRAWN_CARS];
+extern int data_8f6e9c;
+extern int data_8f6ea0;
+extern void *data_8f6ea8;
+extern RGB_COLOUR default_font_colour;
+extern RGB_COLOUR default_font_shadow_colour;
+
+extern RGB_COLOUR func_40ebd0(RGB_COLOUR colour, float brightness);
+extern unsigned int func_4144f0(void);
+extern void func_416860(int stage, int state, unsigned int value);
+extern void func_418050(RGB_COLOUR colour);
+extern void func_4180d0(RGB_COLOUR colour);
+extern void func_418280(void *target);
+extern void func_418660(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colour, TEXTURE *texture);
+extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void func_4259e0(void);
+extern void func_425a20(float distance);
+extern void func_42c440(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
+extern void draw_debug_lines(void);
+extern void draw_debug_objects(void);
+extern void func_435a20(void *lights, int mode);
+extern void func_435a60(void *lights, float near_distance, float far_distance);
+extern int func_435d60(VECTOR *screen_position, VECTOR view_position);
+extern void func_4361a0(int x);
+extern void func_4361b0(int x);
+extern void func_4370d0(void *render_list);
+extern void func_437110(void);
+extern void func_4371a0(object_3d_id_number id);
+extern VECTOR func_43ece0(VECTOR position);
+extern OBJECT_3D_BOUNDS *func_43f0e0(object_3d_id_number id);
+extern float func_43f150(object_3d_id_number id);
+extern int func_43f4e0(void);
+extern void func_43f6d0(void);
+extern void func_43f780(void);
+extern void func_43f790(void);
+extern void func_43f830(void *instance);
+extern void func_43faf0(int x);
+extern void func_43fb90(void);
+extern void func_441830(int enabled);
+extern void func_441840(int enabled);
+extern void func_441850(int enabled);
+extern void func_441860(int enabled);
+extern void func_442d30(void *texture);
+extern void *func_442d40(void);
+extern void *func_443070(int player_index);
+extern void func_445a30(void *flare_list);
+extern void func_4463b0(void);
+extern void func_446d30(void *x, VECTOR *position, RGB_COLOUR *colour, float strength);
+extern void func_4470f0(int x);
+extern void func_44ade0(float delta_time);
+extern void func_44ae50(int effect);
+extern void func_44ae90(int effect);
+extern void func_44bd00(float x);
+extern void func_44bd10(float x);
+extern void func_44be30(float x);
+extern void func_44be50(float x);
+extern void func_44cc40(RGB_COLOUR colour);
+extern void func_44dc10(float x1, float y1, float x2, float y2, float centre_x, float centre_y, RGB_COLOUR centre_colour,
+	RGB_COLOUR colour, float strength);
+extern void func_45d590(float x, float strength);
+extern void func_45d720(void);
+extern void func_45dab0(void);
+extern object_3d_id_number func_45e620(void);
+extern object_3d_id_number func_45e630(void);
+extern RGB_COLOUR func_45e6c0(void);
+extern float func_45e6d0(void);
+extern float func_45e6e0(void);
+extern int func_45e6f0(void);
+extern void *func_45e720(void);
+extern VECTOR func_45e730(void);
+extern RGB_COLOUR func_45e7a0(void);
+extern void func_4642a0(float delta_time);
+extern void func_464950(int x, VECTOR *position);
+extern void func_465480(void);
+extern void func_465550(void *lights);
+extern void func_465970(INSTANCE_3D *inst3d, int shadow_index);
+extern int func_465d50(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
+extern void func_466260(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
+extern void func_468b60(VECTOR *scan_origin);
+extern void func_469790(VISIBLE_SECTOR *sectors, int number_of_sectors);
+extern void func_469860(int flags);
+extern void func_46b870(int player_index);
+extern void func_46c300(void);
+extern void func_46d640(void);
+extern void func_46d6f0(void);
+extern void func_46ee00(void);
+extern void func_46f440(void);
+extern void func_46f890(void);
+extern int func_4d4d10(ENTITY *en);
+extern int func_4d5000(ENTITY *camera_en, ENTITY *en);
+extern int func_4dd7e0(void);
+extern wchar_t *func_4dd820(ENTITY *en);
+extern int func_4dd840(ENTITY *camera_en, ENTITY *en);
+extern int func_4dd900(ENTITY *camera_en, ENTITY *en);
+extern int func_4e3aa0(ENTITY *director, float *depth, float *intensity);
+extern int func_4e3b80(ENTITY *director, float *intensity);
+extern ENTITY *get_session_entity(void);
+extern void visual_update_entity_3d_objects(void);
+extern int get_time_acceleration_loop_iterations(void);
+extern void func_514d40(float delta_time);
+extern void func_515570(int player_index);
+extern void func_515610(APPLICATION_RENDER_SETTINGS *render_info);
+extern void func_515ec0(void);
+extern void func_515ed0(void);
+extern void func_515f60(void);
+extern void func_516180(APPLICATION_RENDER_SETTINGS *render_info, int x);
+extern void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info);
+extern int func_524900(void);
+
+VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
+int number_of_visible_sectors;
+
+void draw_application_horizon_objects(void);
+void func_51adb0(void);
+void draw_application_track_sectors(void);
+void draw_application_track_objects(void);
+void draw_application_misc_3d_objects(void);
+void draw_application_3d_objects(void);
+void draw_application_translucent_lists(void);
+void draw_application_3d_fog_effect(void);
+void draw_application_light_flare_systems(void);
+void draw_application_3d_special_effect_layers(void);
+void draw_application_3d_drafting_effect(void);
+void func_51b9c0(void);
+void func_51bb30(void);
+void draw_application_particle_systems(void);
+void func_51bda0(void);
+void func_51c250(void);
+void func_51c670(void);
+
+// FUNCTION: 0x51a920
+void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int clear_z_buffer, int x)
+{
+	func_418280(render_info->texture);
+	if (clear_screen)
+	{
+		RGB_COLOUR colour = default_font_shadow_colour;
+
+		colour.a = 0;
+		func_418050(colour);
+	}
+	if (clear_z_buffer)
+	{
+		switch (func_4144f0())
+		{
+			case 3:
+			case 4:
+				{
+					RGB_COLOUR colour = default_font_shadow_colour;
+
+					colour.a = 0;
+					func_4180d0(colour);
+					break;
+				}
+		}
+	}
+	if (x)
+		func_4259e0();
+}
+
+// FUNCTION: 0x51a990
+void func_51a990(void)
+{
+	func_46ee00();
+	number_of_visible_sectors = 0;
+	visual_update_entity_3d_objects();
+	func_465550(data_8f6ea8);
+	func_515ec0();
+}
+
+// FUNCTION: 0x51a9c0
+void func_51a9c0(void)
+{
+	func_418280((void *)main_screen);
+}
+
+// FUNCTION: 0x51a9d0
+void draw_application_3d_scene(void)
+{
+	func_514d40(get_time_acceleration_loop_iterations() * game_delta_time);
+	func_4642a0(get_time_acceleration_loop_iterations() * game_delta_time);
+	if (application_render_setting_table[0][RENDER_TARGET_MAIN].valid)
+		func_464950(1, &application_render_setting_table[0][RENDER_TARGET_MAIN].vp.position);
+	func_51a990();
+	func_515ed0();
+	draw_application_horizon_objects();
+	func_51adb0();
+	draw_application_track_sectors();
+	draw_application_track_objects();
+	draw_application_misc_3d_objects();
+	func_51c670();
+	draw_application_3d_objects();
+	draw_application_translucent_lists();
+	draw_application_3d_fog_effect();
+	draw_application_light_flare_systems();
+	draw_application_particle_systems();
+	func_51bda0();
+	func_51c250();
+	draw_application_3d_special_effect_layers();
+	draw_application_3d_drafting_effect();
+	if (data_5b370c)
+		func_51b9c0();
+	else
+		func_51bb30();
+	func_51a9c0();
+}
+
+// FUNCTION: 0x51aab0
+void func_51aab0(void *instance)
+{
+	APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[0][RENDER_TARGET_MAIN];
+
+	if (render_info->valid && render_info->drawable)
+	{
+		func_4361a0(0);
+		func_4361b0(0);
+		func_442d30(get_misc_3d_environment_texture());
+		func_4370d0(render_info->render_list);
+		func_516180(render_info, 4);
+		func_51a920(render_info, 0, 0, 1);
+		if (func_43f4e0())
+		{
+			func_43f830(instance);
+			func_43faf0(1);
+			func_43f6d0();
+		}
+	}
+}
+
+// FUNCTION: 0x51ab40
+void draw_application_horizon_objects(void)
+{
+	int render_target;
+	int player_index;
+	RGB_COLOUR colour;
+	void *texture = func_442d40();
+	float fog;
+
+	func_442d30(0);
+	colour = func_45e6c0();
+	fog = (float)colour.a * (1.0f / 255.0f);
+	if (fog == 0.0f)
+		fog = 1.0f;
+	if (func_45e6f0())
+		func_435a60(data_8f6ea8, func_45e6d0(), func_45e6e0());
+	else if (OBJECT_3D_ID_VALID(func_45e620()))
+		func_435a60(data_8f6ea8, func_45e6d0(), func_43f150(func_45e620()) / fog);
+	else
+		func_435a60(data_8f6ea8, func_45e6d0(), 4000.0f / fog);
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				func_4370d0(render_info->render_list);
+				func_516180(render_info, 4);
+				if (render_target == RENDER_TARGET_MAIN)
+				{
+					if (player_index == 0)
+						func_51a920(render_info, 1, 1, 1);
+					else
+						func_51a920(render_info, 0, 0, 1);
+				}
+				else
+					func_51a920(render_info, 1, 1, 1);
+				if (func_43f4e0())
+				{
+					switch (render_target)
+					{
+						case RENDER_TARGET_MIRROR:
+							func_425a20(210.0f);
+						case RENDER_TARGET_MAIN:
+						default:
+							func_445a30(render_info->flare_list);
+							func_465480();
+							if (OBJECT_3D_ID_VALID(func_45e620()))
+								func_4371a0(func_45e620());
+							break;
+						case RENDER_TARGET_ENVMAP:
+							if (OBJECT_3D_ID_VALID(func_45e630()))
+								func_4371a0(func_45e630());
+							break;
+					}
+					func_43f6d0();
+				}
+			}
+		}
+	func_442d30(texture);
+}
+
+// FUNCTION: 0x51adb0
+void func_51adb0(void)
+{
+	int shadow_index;
+	int player_index;
+	int max_shadows;
+	VIEW_CAR *car;
+	int loop;
+
+	for (loop = 0; loop < data_8f6e9c; loop++)
+	{
+		car_3d_state_table[loop].shadow_index = -1;
+		car_3d_state_table[loop].visible = 0;
+	}
+	if (get_application_main_render_target_count() > 1)
+		max_shadows = 2;
+	else
+		max_shadows = 4;
+	shadow_index = 0;
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
+
+		if (render_info->valid && render_info->drawable)
+		{
+			int shadow_count = 0;
+
+			car = render_info->first_car;
+			while (car && shadow_count < max_shadows)
+			{
+				if (car->state->shadow_index == -1)
+				{
+					car->state->shadow_index = shadow_index + shadow_count;
+					shadow_count++;
+				}
+				if (func_4d5000(render_info->camera_en, car->state->en))
+					car->state->visible = 1;
+				car = car->next;
+			}
+			shadow_index += shadow_count;
+		}
+	}
+	func_515f60();
+}
+
+// FUNCTION: 0x51aed0
+void draw_application_track_sectors(void)
+{
+	void *texture = func_442d40();
+	RGB_COLOUR colour;
+	float fog;
+	float bias;
+	int player_index;
+	int render_target;
+
+	func_442d30(0);
+	colour = func_45e6c0();
+	fog = (float)colour.a * (1.0f / 255.0f);
+	if (fog == 0.0f)
+		fog = 1.0f;
+	if (func_45e6f0())
+		func_435a60(data_8f6ea8, func_45e6d0(), func_45e6e0());
+	else
+		func_435a60(data_8f6ea8, func_45e6d0(), 1000.0f / fog);
+	bias = -1.0f;
+	func_416860(0, 8, *(unsigned int *)&bias);
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				func_445a30(render_info->flare_list);
+				func_4370d0(render_info->render_list);
+				if (render_target == RENDER_TARGET_MAIN)
+					func_516180(render_info, 3);
+				else
+					func_516180(render_info, 4);
+				func_51a920(render_info, 0, 1, 0);
+				if (func_43f4e0())
+				{
+					VECTOR *scan_origin;
+					int number_of_sectors;
+
+					switch (render_target)
+					{
+						VIEW_CAR *car;
+
+						case RENDER_TARGET_MIRROR:
+							func_441860(0);
+							func_441850(1);
+							func_441840(1);
+							func_441830(1);
+							scan_origin = get_render_target_scan_origin(render_info);
+							number_of_sectors = func_465d50(player_index, render_info->sector_scan_radius, scan_origin,
+								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
+							break;
+						case RENDER_TARGET_MAIN:
+						default:
+							func_441860(1);
+							func_441850(1);
+							func_441840(1);
+							func_441830(1);
+							scan_origin = get_render_target_scan_origin(render_info);
+							number_of_sectors = func_465d50(player_index, render_info->sector_scan_radius, scan_origin,
+								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
+							for (car = render_info->first_car; car; car = car->next)
+								func_465970(car->inst3d, car->state->shadow_index);
+							break;
+						case RENDER_TARGET_ENVMAP:
+							func_441860(0);
+							func_441850(0);
+							func_441840(0);
+							func_441830(0);
+							scan_origin = get_render_target_scan_origin(render_info);
+							number_of_sectors = func_465d50(player_index, render_info->sector_scan_radius, scan_origin,
+								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
+							break;
+					}
+					render_info->visible_sector_offset = number_of_visible_sectors;
+					render_info->number_of_visible_sectors = number_of_sectors;
+					number_of_visible_sectors += number_of_sectors;
+					if (func_45e720())
+					{
+						VECTOR sun_position = func_45e730();
+						RGB_COLOUR sun_colour = func_45e7a0();
+
+						func_446d30(func_45e720(), &sun_position, &sun_colour, 1.0f);
+					}
+					func_43faf0(0);
+					func_46f440();
+					func_46f890();
+					if (render_target == RENDER_TARGET_MAIN && ((SESSION_ENTITY *)get_session_entity()->data)->data_54)
+						func_468b60(scan_origin);
+					func_43f6d0();
+				}
+			}
+		}
+	func_442d30(texture);
+}
+
+// FUNCTION: 0x51b1f0
+void draw_application_track_objects(void)
+{
+	void *texture = func_442d40();
+	float bias;
+	int render_target;
+	int player_index;
+
+	func_442d30(0);
+	bias = -1.0f;
+	func_416860(0, 8, *(unsigned int *)&bias);
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				func_4370d0(render_info->render_list);
+				if (render_target == RENDER_TARGET_MAIN)
+					func_516180(render_info, 3);
+				else
+					func_516180(render_info, 4);
+				func_51a920(render_info, 0, 1, 0);
+				if (func_43f4e0())
+				{
+					switch (render_target)
+					{
+						case RENDER_TARGET_MIRROR:
+							func_466260(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
+							break;
+						case RENDER_TARGET_MAIN:
+						default:
+							func_466260(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 0);
+							break;
+						case RENDER_TARGET_ENVMAP:
+							func_466260(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
+							break;
+					}
+					func_43faf0(0);
+					func_43f6d0();
+				}
+			}
+		}
+	func_442d30(texture);
+}
+
+// FUNCTION: 0x51b330
+void draw_application_misc_3d_objects(void)
+{
+	if (data_8f6ea0)
+	{
+		int render_target;
+		int player_index;
+
+		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+			for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+			{
+				APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+				if (render_info->valid && render_info->drawable)
+				{
+					func_4370d0(render_info->render_list);
+					func_516180(render_info, 4);
+					func_51a920(render_info, 0, 0, 0);
+					if (func_43f4e0())
+					{
+						switch (render_target)
+						{
+							case RENDER_TARGET_MAIN:
+							case RENDER_TARGET_MIRROR:
+								func_5163f0(render_info);
+								break;
+						}
+						func_43faf0(0);
+						func_43f6d0();
+					}
+				}
+			}
+	}
+}
+
+// FUNCTION: 0x51b3e0
+void draw_application_3d_objects(void)
+{
+	int player_index;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		int render_target;
+
+		func_515570(player_index);
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				func_442d30(func_443070(player_index));
+				switch (render_target)
+				{
+					case RENDER_TARGET_MAIN:
+					case RENDER_TARGET_MIRROR:
+						func_4370d0(render_info->render_list);
+						func_516180(render_info, 4);
+						func_51a920(render_info, 0, 0, 0);
+						if (func_43f4e0())
+						{
+							func_515610(render_info);
+							func_43faf0(0);
+							func_43f6d0();
+						}
+						break;
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x51b4b0
+void draw_application_translucent_lists(void)
+{
+	int player_index;
+
+	func_435a20(data_8f6ea8, 2);
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		int render_target;
+
+		func_515570(player_index);
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				func_442d30(func_443070(player_index));
+				func_4370d0(render_info->render_list);
+				func_516180(render_info, 4);
+				func_51a920(render_info, 0, 0, 0);
+				if (func_43f4e0())
+				{
+					func_43fb90();
+					func_437110();
+					func_43f6d0();
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x51b580
+void draw_application_3d_fog_effect(void)
+{
+	APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[0][RENDER_TARGET_MAIN];
+
+	if (render_info->valid && render_info->drawable)
+	{
+		func_516180(render_info, 4);
+		func_51a920(render_info, 0, 0, 0);
+		if (func_43f4e0())
+		{
+			func_44cc40(func_45e7a0());
+			func_43f6d0();
+		}
+	}
+}
+
+// FUNCTION: 0x51b5e0
+void draw_application_light_flare_systems(void)
+{
+	int player_index;
+	int render_target;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				switch (render_target)
+				{
+					case RENDER_TARGET_MAIN:
+					case RENDER_TARGET_MIRROR:
+						func_4370d0(render_info->render_list);
+						func_516180(render_info, 4);
+						func_51a920(render_info, 0, 0, 0);
+						if (func_43f4e0())
+						{
+							func_445a30(render_info->flare_list);
+							if (render_target == RENDER_TARGET_MAIN)
+								func_4470f0(1);
+							else
+								func_4470f0(0);
+							func_4463b0();
+							func_469790(&visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors);
+							func_43f6d0();
+						}
+						break;
+				}
+			}
+		}
+}
+
+// FUNCTION: 0x51b6c0
+void draw_application_3d_special_effect_layers(void)
+{
+	float dof_intensity;
+	float heat_haze_intensity;
+	int dof_active;
+	float heat_haze_depth;
+	APPLICATION_RENDER_SETTINGS *render_info;
+	ENTITY *session = get_session_entity();
+	int heat_haze_active;
+	int player_index;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		ENTITY *director = get_director_entity(session, player_index);
+
+		render_info = &application_render_setting_table[player_index][RENDER_TARGET_MIRROR];
+		heat_haze_active = 0;
+		dof_active = 0;
+		if (render_info->valid && render_info->drawable)
+		{
+			func_516180(render_info, 4);
+			func_51a920(render_info, 0, 0, 0);
+			if (director)
+				dof_active = func_4e3b80(director, &dof_intensity);
+			if (dof_active == 1)
+			{
+				func_44ae50(1);
+				func_44bd00(dof_intensity);
+				func_44bd10(25.0f);
+			}
+			else
+				func_44ae90(1);
+			if (director)
+				heat_haze_active = func_4e3aa0(director, &heat_haze_intensity, &heat_haze_depth);
+			if (heat_haze_active == 1)
+			{
+				func_44ae50(2);
+				func_44be30(heat_haze_intensity);
+				func_44be50(heat_haze_depth);
+			}
+			else
+				func_44ae90(2);
+			if (func_43f4e0())
+			{
+				func_44ade0(game_delta_time);
+				func_43f6d0();
+			}
+		}
+	}
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		int heat_haze_active = 0;
+		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
+		ENTITY *director = get_director_entity(session, player_index);
+
+		if (render_info->valid && render_info->drawable)
+		{
+			func_516180(render_info, 4);
+			func_51a920(render_info, 0, 0, 0);
+			func_44ae90(1);
+			if (director)
+				heat_haze_active = func_4e3aa0(director, &heat_haze_intensity, &heat_haze_depth);
+			if (heat_haze_active == 1)
+			{
+				func_44ae50(2);
+				func_44be30(heat_haze_intensity);
+				func_44be50(heat_haze_depth);
+			}
+			else
+				func_44ae90(2);
+			if (func_43f4e0())
+			{
+				func_44ade0(game_delta_time);
+				func_43f6d0();
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x51b8b0
+void draw_application_3d_drafting_effect(void)
+{
+	int effect_enabled = 0;
+	int player_index;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		if (get_application_drafting_effect_enabled(player_index))
+		{
+			effect_enabled = 1;
+			break;
+		}
+	if (!effect_enabled)
+		return;
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
+
+		if (get_application_drafting_effect_enabled(player_index) && render_info->valid && render_info->drawable)
+		{
+			func_516180(render_info, 4);
+			func_51a920(render_info, 0, 0, 0);
+			if (func_43f4e0())
+			{
+				float effect_strength = get_application_drafting_effect_strength(player_index);
+				float x1;
+				float y1;
+				float x2;
+				RGB_COLOUR effect_colour = get_application_drafting_effect_colour(player_index);
+				float y2;
+				float centre_x;
+				float centre_y;
+				RGB_COLOUR centre_colour = func_40ebd0(effect_colour, 0.25f);
+
+				x1 = render_info->viewport_x1;
+				x2 = render_info->viewport_x2;
+				y1 = render_info->viewport_y1;
+				y2 = render_info->viewport_y2;
+				centre_x = (x1 + x2) * 0.5f;
+				centre_y = (y1 + y2) * 0.5f;
+				func_44dc10(x1, y1, x2, y2, centre_x, centre_y, centre_colour, effect_colour, effect_strength);
+				func_43f6d0();
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x51b9c0
+void func_51b9c0(void)
+{
+	float strengths[MAX_PLAYERS];
+	ENTITY *session = get_session_entity();
+	float boost;
+	int active = 0;
+
+	if (session && !((SESSION_ENTITY *)session->data)->data_50)
+	{
+		int player_index;
+
+		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				switch (func_4d4d10(render_info->camera_en))
+				{
+					case 1:
+					case 2:
+					case 3:
+						{
+							ENTITY *director = fn_get_entity_parent[render_info->camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](
+								render_info->camera_en, LIST_TYPE_DIRECTOR_CAMERA);
+							ENTITY *car = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](
+								director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
+							float strength = ((CAR_ENTITY *)car->data)->data_220;
+
+							if (strength > 0.0f)
+							{
+								active = 1;
+								strengths[player_index] = strength;
+							}
+							break;
+						}
+				}
+			}
+		}
+		if (!active)
+		{
+			func_45dab0();
+			return;
+		}
+		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				float strength = strengths[player_index];
+
+				if (strength > 0.0f)
+				{
+					func_516180(render_info, 4);
+					func_51a920(render_info, 0, 0, 0);
+					if (func_43f4e0())
+					{
+						boost = func_51a810();
+						func_45d590(boost, strength);
+						func_43f6d0();
+					}
+				}
+			}
+		}
+		if (func_43f4e0())
+		{
+			func_45d720();
+			func_43f6d0();
+		}
+	}
+}
+
+// FUNCTION: 0x51bb30
+void func_51bb30(void)
+{
+	float strength;
+	RGB_COLOUR centre_colour;
+	int player_index;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		APPLICATION_RENDER_SETTINGS *render_info;
+
+		render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
+		if (render_info->valid && render_info->drawable)
+		{
+			switch (((CAMERA_ENTITY *)render_info->camera_en->data)->data_ac)
+			{
+				case 1:
+				case 2:
+				case 3:
+					{
+						ENTITY *director = fn_get_entity_parent[render_info->camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](
+							render_info->camera_en, LIST_TYPE_DIRECTOR_CAMERA);
+						ENTITY *car = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](
+							director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
+
+						strength = ((CAR_ENTITY *)car->data)->data_220;
+						if (strength > 0.0f)
+						{
+							func_516180(render_info, 4);
+							func_51a920(render_info, 0, 0, 0);
+							if (func_43f4e0())
+							{
+								float y1;
+								float y2;
+								float centre_x;
+								float centre_y;
+								float x2;
+								RGB_COLOUR edge_colour;
+								float x1;
+
+								centre_colour.r = 30;
+								centre_colour.g = 10;
+								centre_colour.b = 40;
+								centre_colour.a = 255;
+								edge_colour.r = 200;
+								edge_colour.g = 160;
+								edge_colour.b = 60;
+								edge_colour.a = 255;
+								centre_colour = func_40ebd0(centre_colour, strength);
+								edge_colour = func_40ebd0(edge_colour, strength);
+								x1 = render_info->viewport_x1;
+								x2 = render_info->viewport_x2;
+								y1 = render_info->viewport_y1;
+								y2 = render_info->viewport_y2;
+								centre_x = (x1 + x2) * 0.5f;
+								centre_y = (y1 + y2) * 0.5f;
+								func_44dc10(x1, y1, x2, y2, centre_x, centre_y, centre_colour, edge_colour, strength);
+								func_43f6d0();
+							}
+						}
+						break;
+					}
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x51bcb0
+void draw_application_particle_systems(void)
+{
+	int player_index;
+	int render_target;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				switch (render_target)
+				{
+					case RENDER_TARGET_MAIN:
+						func_4370d0(render_info->render_list);
+						func_516180(render_info, 4);
+						func_51a920(render_info, 0, 0, 0);
+						if (func_43f4e0())
+						{
+							func_469860(7);
+							func_46b870(player_index);
+							func_46d6f0();
+							func_46d640();
+							func_46c300();
+							func_43f6d0();
+						}
+						break;
+					case RENDER_TARGET_MIRROR:
+						func_4370d0(render_info->render_list);
+						func_516180(render_info, 4);
+						func_51a920(render_info, 0, 0, 0);
+						if (func_43f4e0())
+						{
+							func_469860(4);
+							func_43f6d0();
+						}
+						break;
+				}
+			}
+		}
+}
+
+// FUNCTION: 0x51bda0
+void func_51bda0(void)
+{
+	int render_target;
+	wchar_t *name;
+
+	if (func_4dd7e0())
+	{
+		int player_index;
+
+		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+			for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+			{
+				APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+				if (render_info->valid && render_info->drawable)
+				{
+					switch (render_target)
+					{
+						case RENDER_TARGET_MAIN:
+						case RENDER_TARGET_MIRROR:
+							func_4370d0(render_info->render_list);
+							func_516180(render_info, 4);
+							func_51a920(render_info, 0, 0, 0);
+							if (func_43f4e0())
+							{
+								VIEW_CAR *car;
+
+								set_font_type(3);
+								set_font_colour(default_font_colour);
+								if (render_info->first_car)
+								{
+									car = render_info->first_car;
+									if (car->next)
+										do
+											car = car->next;
+										while (car->next);
+								}
+								else
+									car = 0;
+								while (car)
+								{
+									name = func_4dd820(car->state->en);
+									if (name)
+									{
+										OBJECT_3D_BOUNDS *bounds = func_43f0e0(car->inst3d->id);
+										VECTOR right_screen_position;
+										float y;
+										float x;
+										VECTOR offset;
+										VECTOR position;
+										float width;
+										VECTOR screen_position;
+										RGB_COLOUR colour;
+										VECTOR view_position;
+										float length;
+										VECTOR right_position;
+
+										offset.x = 0.0f;
+										offset.y = bounds->height * 1.05f;
+										offset.z = 0.0f;
+										offset.w = 0.0f;
+										func_42c440(&offset, &car->inst3d->vp, &offset);
+										VECTOR_ADD(position, car->inst3d->vp.position, offset);
+										view_position = func_43ece0(position);
+										if (func_435d60(&screen_position, view_position))
+										{
+											offset.x = bounds->width * 1.5f;
+											offset.y = 0.0f;
+											offset.z = 0.0f;
+											offset.w = 0.0f;
+											right_position.x = view_position.x + offset.x;
+											right_position.y = view_position.y;
+											right_position.z = view_position.z;
+											right_position.w = view_position.w;
+											func_435d60(&right_screen_position, right_position);
+											x = screen_position.x;
+											y = screen_position.y;
+											width = (float)fabs(right_screen_position.x - screen_position.x);
+											width = width > 1.0f ? width : 1.0f;
+											length = get_font_string_length(name);
+											if (length >= 1.0f)
+											{
+												float scale = width / length - 0.025f;
+												float alpha = (float)(scale / 0.075);
+												RGB_COLOUR shadow_colour;
+
+												alpha = CLAMP(alpha, 0.0f, 1.0f);
+												scale = CLAMP(scale, 1.0f, 5.0f);
+												colour.r = 224;
+												colour.g = 224;
+												colour.b = 224;
+												colour.a = (unsigned char)(alpha * 255.0f);
+												set_font_colour(colour);
+												if (colour.a >= 1)
+												{
+													float box_x1;
+													float box_x2;
+													float box_y1;
+													float box_y2;
+													float height = get_font_height();
+
+													shadow_colour.r = 0;
+													shadow_colour.g = 0;
+													shadow_colour.b = 0;
+													y = y - height * scale;
+													x = x - length * 0.5f * scale;
+													box_y2 = height * scale + (y - scale * 3.0f) + 1.0f;
+													box_x1 = x - scale * 3.0f - 1.0f;
+													box_y1 = y + scale * 2.5f - 1.0f;
+													box_x2 = 1.0f + (length * scale + (x + scale * 3.0f));
+													shadow_colour.a = (unsigned char)(alpha * 192.0f);
+													func_421370(box_x1, box_y1, box_x2, box_y2, data_594b0c, shadow_colour);
+													draw_scaled_text(name, x, y, 1, x, y, scale);
+												}
+											}
+										}
+									}
+									car = car->prev;
+								}
+								func_43faf0(0);
+								func_43f6d0();
+							}
+							break;
+					}
+				}
+			}
+	}
+}
+
+// FUNCTION: 0x51c250
+void func_51c250(void)
+{
+	int render_target;
+	TEXTURE *draft_texture;
+	TEXTURE *player_texture;
+	int player_index;
+
+	if (func_524900() == 3)
+		return;
+	player_texture = get_misc_3d_player_icon_texture();
+	draft_texture = get_misc_3d_draft_icon_texture();
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				switch (render_target)
+				{
+					case RENDER_TARGET_MAIN:
+						func_4370d0(render_info->render_list);
+						func_516180(render_info, 4);
+						func_51a920(render_info, 0, 0, 0);
+						if (func_43f4e0())
+						{
+							VIEW_CAR *car;
+
+							set_font_type(3);
+							set_font_colour(default_font_colour);
+							if (render_info->first_car)
+							{
+								car = render_info->first_car;
+								if (car->next)
+									do
+										car = car->next;
+									while (car->next);
+							}
+							else
+								car = 0;
+							while (car)
+							{
+								double x;
+								VECTOR offset;
+								float fade;
+								VECTOR position;
+								RGB_COLOUR colour;
+								float bob;
+								float distance;
+								VECTOR top_left;
+								OBJECT_3D_BOUNDS *bounds = func_43f0e0(car->inst3d->id);
+								VECTOR screen_position;
+								VECTOR bottom_right;
+								VECTOR view_position;
+								int alpha;
+
+								offset.x = 0.0f;
+								offset.y = bounds->height * 1.05f;
+								offset.z = 0.0f;
+								offset.w = 0.0f;
+								func_42c440(&offset, &car->inst3d->vp, &offset);
+								VECTOR_ADD(position, car->inst3d->vp.position, offset);
+								view_position = func_43ece0(position);
+								if (func_435d60(&screen_position, view_position))
+								{
+									distance = (vector_xyz_magnitude(&view_position) - 50.0f) * (1.0f / 150.0f);
+									fade = 1.0f - CLAMP(distance, 0.0f, 1.0f);
+									if (func_4dd840(render_info->camera_en, car->state->en))
+									{
+										bob = car->state->phase;
+										bob = (float)sin(bob * (float)PI);
+										x = view_position.x;
+										x -= 0.5;
+										bottom_right.x = view_position.x + 0.5f;
+										top_left.y = view_position.y + 1.0f;
+										top_left.z = view_position.z;
+										top_left.w = view_position.w;
+										bottom_right.z = view_position.z;
+										bottom_right.y = view_position.y;
+										bottom_right.w = view_position.w;
+										top_left.x = (float)x;
+										colour.r = 255;
+										colour.g = 255;
+										top_left.y += bob * 2.0f;
+										colour.b = 255;
+										alpha = (int)(fade * 255.0f);
+										colour.a = (unsigned char)alpha;
+										bottom_right.y += bob * 2.0f;
+										func_418660(&top_left, &bottom_right, &view_position, colour, draft_texture);
+									}
+									if (func_4dd900(render_info->camera_en, car->state->en))
+									{
+										x = view_position.x;
+										x -= 0.5;
+										bottom_right.x = view_position.x + 0.5f;
+										top_left.z = view_position.z;
+										top_left.w = view_position.w;
+										bottom_right.y = view_position.y;
+										bottom_right.z = view_position.z;
+										bottom_right.w = view_position.w;
+										top_left.y = view_position.y + 1.0f;
+										top_left.x = (float)x;
+										colour.r = 255;
+										colour.g = 255;
+										colour.b = 255;
+										alpha = (int)(fade * 255.0f);
+										colour.a = (unsigned char)alpha;
+										func_418660(&top_left, &bottom_right, &view_position, colour, player_texture);
+									}
+								}
+								car = car->prev;
+							}
+							func_43faf0(0);
+							func_43f6d0();
+						}
+						break;
+				}
+			}
+		}
+}
+
+// FUNCTION: 0x51c670
+void func_51c670(void)
+{
+	int player_index;
+
+	func_43f790();
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
+
+		if (render_info->valid && render_info->drawable)
+		{
+			func_4370d0(render_info->render_list);
+			func_516180(render_info, 4);
+			func_51a920(render_info, 0, 0, 0);
+			if (func_43f4e0())
+			{
+				draw_debug_lines();
+				draw_debug_objects();
+				func_43faf0(0);
+				func_43f6d0();
+			}
+		}
+	}
+	func_43f780();
+}

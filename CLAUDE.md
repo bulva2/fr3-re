@@ -585,5 +585,13 @@ Worked:
   extra float local fixed update_wheel_smoke_strength.
 - `(v).x * (scale)` gives `fld [mem]; fmul st(1)`, `scale * v.x` gives `fld st(0); fmul [mem]`. VECTOR copies are member by member.
 
+- **Last element of a list** (draw3d.c): `if (head) { car = head; if (car->next) do car = car->next; while (car->next); } else car = 0;`
+  matched; every plain `while (car->next)` reused the tested value in a register.
+- **Equal `switch` cases written out separately change registers** although the compiler merges them (draw_application_track_objects:
+  36 -> 2); `bias = -1.0f; f(*(unsigned int *)&bias)` gives the register-to-register constant.
+- An `fld st(0)` whose copy is later dropped with `fstp st(n)` is a `double` local (`x = v.x; x -= 0.5; w.x = (float)x;`).
+- A call's float argument pushed straight from the FPU in one branch each: write the call in every branch. Stored to a slot and
+  pushed: a named local for each argument.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

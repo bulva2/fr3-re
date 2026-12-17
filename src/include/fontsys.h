@@ -14,6 +14,7 @@ extern float get_font_height(void);
 extern void set_font_colour(RGB_COLOUR colour);
 extern int get_text_width_limited_sub_string(wchar_t *sub_string, wchar_t *string, float max_width, wchar_t **next_ptr);
 extern int get_text_tab_limited_sub_string(wchar_t *sub_string, wchar_t *string, wchar_t **next_ptr);
+extern float draw_scaled_text(wchar_t *text, float x, float y, int render_mode, float scale_origin_x, float scale_origin_y, float scale_value);
 extern float draw_rotated_scaled_text(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x, float rotation_origin_y, float angle, float scale_origin_x, float scale_origin_y, float scale_value);
 
 #endif
