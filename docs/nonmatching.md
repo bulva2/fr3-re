@@ -171,6 +171,7 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| `display_message` (winmain.c) | the table address built in other registers, 2 bytes longer (dozens of spellings failed) | it returns `MessageBoxA`'s result (`int`): one more temp at the end of the function breaks a savings tie in the register allocator, which `tools/cgtrace.py --solve` found |
 | net.c `func_430440` | a block that should be out of line comes out in line, register roles follow | `if (node) { ...; if (unwanted) packet = 0; } else packet = 0; if (packet ...)`, a block-scoped `packet` per section |
 | net.c `func_430220` | only stack slots differ | `(float)ceil(...)` |
 | net.c `func_430a50` | hoisted buffer address one instruction too early, EDI/ESI swapped | a folded outer loop around the receive loop |
@@ -219,28 +220,6 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 | set_ui_object_attributes (0x47ec70): only stack slots wrong | declaration order and scope of the locals; `tools/cgtemps.py` reads the compiler's own list of temps, which the slots follow exactly |
 | uiscript.c `read_ui_designer_script_file` | every register differs, each case alone looks right | FR2's `eof` loop flag (`while (!eof)`, `eof = 1` on FILE_TAG_END), found by dumping the register allocator's conflict list and searching list edits offline; then 7 slots -> 2 by declaration order alone |
 | frametime.c `get_time_in_milliseconds`, `get_time_in_tenths_of_milliseconds` | 64-bit difference in the wrong 8-byte slot (or sharing one), EBX/ESI swapped, fallback loads `count` before `fild elapsed`; 24 declaration orders and many spellings ruled out | one function-scope `double` reused for the fallback (`time = elapsed * 0.001; ... - time * freq`), and the counter value built in three statements: `time = count - base; time *= counter_tick_period; time *= 1000.0;`. Mechanism (cg temps.c `AllocNewLocal`/`ReUsableStack`): block-local temps reuse the first stack entry whose live range they don't overlap, in sorted-list order, so the difference temp only takes the fallback double's slot when it is sorted before the fallback's own 64-bit temps |
-
-## display_message (0x409d00, src/unnamed/winmain.c)
-
-Only the second `safe_strcat` address differs: the original builds `i*0xa00 + &startup_messages` first, then adds
-`offset` into EBX (`mov ebx,[offset]; add ebx,eax`). Ours loads the table base into EBX first and adds `offset`
-from a new register; the function comes out 2 bytes longer. Ruled out (all give identical code): `offset +` on
-either side, `(char *)&startup_messages[i] + offset`, `&startup_messages[i][0][offset]`, explicit
-`i * sizeof(startup_messages[0])`, `unsigned offset`, a block-local `char *msg`, a separate index `j`,
-`i[startup_messages]`, integer casts `(char *)(offset + (unsigned)startup_messages[i])` in every grouping, a
-struct-typed table (`startup_messages[i].language[0]`), `if (separate)` duplicated into both branches. Closest:
-`(char *)startup_messages + (i * sizeof(startup_messages[0]) + offset)` (offset loaded first, base added last).
-What did help on the way: case order 3, 2, 4, 5; `case 0: case 1: offset = 0; break; default: offset = 0;`;
-`int i` bounded by `sizeof(startup_messages) / sizeof(startup_messages[0])` (unsigned compare, keeps `i` in ESI).
-Also ruled out (Dec 2026): `*startup_messages[i]`, `(char *)startup_messages[i]`, `&startup_messages[i][0][0]`,
-`startup_messages[i][offset / 512]`, `i * sizeof(...) + (char *)startup_messages` in every grouping, `&((char *)
-startup_messages)[i * sizeof(...)] + offset`, `(unsigned)`/`(long)` casts on the index (folded away), a separate
-`int`/`unsigned j` for the second loop (function- or block-scoped), break-then-`if (i != N)`/`if (i < N)`, `goto`
-out of the loop, `long`/`unsigned long` offset, `short`/`char` index types. Lead: declaring `unsigned i` gives the
-original's exact sequence at the second strcat (`lea eax,[esi*4]; add eax,esi; shl eax,9; mov ebx,[offset];
-add eax,base`), but changes both loops to compare a pointer against `base+0x3c00` and spills `i`. So the
-original's index expression is typed or built differently from the loops' `i`; look for a spelling that gives
-only that expression unsigned arithmetic (casts on `i` itself are folded).
 
 ## BSS layout model (Watcom C front end)
 

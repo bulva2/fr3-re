@@ -231,14 +231,17 @@ def compile_text(src, text):
 
 
 BODY = re.compile(r'^\{\n.*?^\}\n', re.M | re.S)
+OLD_STYLE = re.compile(r'^\w[^\n;{}]*\([\w, ]*\)[^\n]*\n(?:[^\n]*;[^\n]*\n)+;\n', re.M)  # zlib: has its prototypes elsewhere
 
 
 def split_function(text, addr):
     """text as (before, function, after), where the functions before and after have lost their bodies."""
     parts = re.split(r'(?=^// FUNCTION: )', text, flags=re.M)
     at = next(n for n, part in enumerate(parts) if part.startswith(f'// FUNCTION: 0x{addr:x}\n'))
-    prototypes = lambda some: ''.join(BODY.sub(lambda m: ';\n', part, count=1) for part in some)
-    return parts[0] + prototypes(parts[1:at]), parts[at], prototypes(parts[at + 1:])
+    prototypes = lambda some: ''.join(OLD_STYLE.sub('', BODY.sub(lambda m: ';\n', part, count=1)) for part in some)
+    # a static function without a body is an error
+    public = lambda some: re.sub(r'(?m)^(?:static|local) (?=[^\n={]*\(.*\)\)?;$|[^\n={;]*\([^;={]*\);$)', '', some)
+    return public(parts[0] + prototypes(parts[1:at])), parts[at], public(prototypes(parts[at + 1:]))
 
 
 def before_table(start, end, fix):
@@ -253,7 +256,7 @@ def before_table(start, end, fix):
     return end
 
 
-def compile_variants(src, text, addr, functions):
+def compile_variants(src, text, addr, functions, compiler=None):
     """Compile many spellings of the function at addr (a list of the text between its marker and the next one). They go
     into one file, each under its own name, so the compiler starts once for all of them: 100 in a file is some 50 times
     faster than a file each. Returns [(code, relocated offsets in it), or None where it doesn't compile]."""
@@ -268,12 +271,12 @@ def compile_variants(src, text, addr, functions):
         numbered[n] = f'#line 1 "v{n}"\n{function}\n'
     out = [None] * len(functions)
     while numbered:
-        obj = compile_text(src, before + ''.join(numbered.values()) + '#line 1 "rest"\n' + after)
+        obj = (compiler or compile_text)(src, before + ''.join(numbered.values()) + '#line 1 "rest"\n' + after)
         if obj is None:
             bad = {int(n) for n in re.findall(r'(?m)^v(\d+)\(\d+\): Error', compile_text.error)}
             if not bad and len(functions) > 1:  # one variant's error showed up in what follows it: find it
                 half = len(functions) // 2
-                return [x for some in (functions[:half], functions[half:]) for x in compile_variants(src, text, addr, some)]
+                return [x for some in (functions[:half], functions[half:]) for x in compile_variants(src, text, addr, some, compiler)]
             if not bad:
                 break
             numbered = {n: function for n, function in numbered.items() if n not in bad}

@@ -28,7 +28,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 17 | `408340-4084d3` | 1 | 1 | ? | zlib/infutil.c |
 | 18 | `4084e0-40891e` | 1 | 1 | ? | zlib/inffast.c |
 | 19 | `408920-408eb6` | 12 | 12 | \modules5\system\pc\asyncf.c | modules5/system/pc/asyncf.c |
-| 20 | `408ec0-409e45` | 29 | 28 | ? | unnamed/winmain.c |
+| 20 | `408ec0-409e45` | 29 | 29 | ? | unnamed/winmain.c |
 | 21 | `409e50-409eee` | 4 | 4 | ? | unnamed/threadmsg.c |
 | 22 | `409ef0-40a06b` | 10 | 10 | ? | unnamed/finddir.c |
 | 23 | `40a070-40a16f` | 11 | 11 | ? | unnamed/fpu.c |

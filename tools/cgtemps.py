@@ -38,7 +38,8 @@ K.Wow64GetThreadContext.argtypes = K.Wow64SetThreadContext.argtypes = [W.HANDLE,
 
 
 def trace(command, cwd, env, breakpoints):
-    """Run `command`; at every address of breakpoints call breakpoints[address](read, context)."""
+    """Run `command`; at every address of breakpoints call breakpoints[address](read, context, slide). It can change the
+    registers in context, and memory through read.write(address, bytes)."""
     si, pi = STARTUPINFO(cb=C.sizeof(STARTUPINFO)), PROCESS_INFORMATION()
     block = C.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in env.items()) + '\0')
     import subprocess
@@ -57,6 +58,7 @@ def trace(command, cwd, env, breakpoints):
         K.WriteProcessMemory(handle, address, data, len(data), None)
         K.FlushInstructionCache(handle, address, len(data))
 
+    read.write = write
     saved, stepping, slide = {}, None, 0
     event = DEBUG_EVENT()
     while K.WaitForDebugEvent(C.byref(event), 60000):
@@ -80,7 +82,7 @@ def trace(command, cwd, env, breakpoints):
                 context = CONTEXT(flags=0x10007)
                 K.Wow64GetThreadContext(thread, C.byref(context))
                 if address in saved:
-                    breakpoints[address](lambda a, n: read(a, n), context, slide)
+                    breakpoints[address](read, context, slide)
                     write(address + slide, saved[address])
                     context.eip = address + slide
                     context.eflags |= 0x100
@@ -94,6 +96,8 @@ def trace(command, cwd, env, breakpoints):
                 status = 0x80010001
         elif event.code == 5:
             K.ContinueDebugEvent(event.pid, event.tid, status)
+            K.CloseHandle(handle)
+            K.CloseHandle(W.HANDLE(pi.hThread))
             break
         K.ContinueDebugEvent(event.pid, event.tid, status)
 

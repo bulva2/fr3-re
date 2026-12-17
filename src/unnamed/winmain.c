@@ -74,7 +74,7 @@ void run_shutdown_functions(void);
 LONG WINAPI crash_handler(EXCEPTION_POINTERS *info);
 int load_directx_libraries(void);
 void free_directx_libraries(void);
-void display_message(char *text, char *extra, UINT type, int separate);
+int display_message(char *text, char *extra, UINT type, int separate);
 
 char startup_messages[NUM_STARTUP_MESSAGES][NUM_LANGUAGES][512] = {
 	{
@@ -703,7 +703,7 @@ void free_directx_libraries(void)
 }
 
 // FUNCTION: 0x409d00
-void display_message(char *text, char *extra, UINT type, int separate)
+int display_message(char *text, char *extra, UINT type, int separate)
 {
 	char buffer[1024];
 	int offset;
@@ -754,5 +754,5 @@ void display_message(char *text, char *extra, UINT type, int separate)
 			}
 		}
 	}
-	MessageBoxA(NULL, buffer, "", type);
+	return MessageBoxA(NULL, buffer, "", type);
 }

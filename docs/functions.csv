@@ -154,7 +154,7 @@ address,size,name,status,score
 0x004098c0,703,crash_handler,matching,100.00
 0x00409b80,208,load_directx_libraries,matching,100.00
 0x00409c50,142,free_directx_libraries,matching,100.00
-0x00409d00,325,display_message,nonmatching,86.21
+0x00409d00,325,display_message,matching,100.00
 0x00409e50,18,allocate_user_message,matching,100.00
 0x00409e70,23,initialise_thread_messages,matching,100.00
 0x00409e90,78,call_in_main_thread,matching,100.00

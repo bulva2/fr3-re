@@ -7,11 +7,13 @@ The list is a Python file that sets `toggles = [(old, [alternative, ...]), (old,
 confirm it with match.py (relocation targets aren't checked here). The source file is left untouched.
 Instead of toggles the Python file can set `variants = {label: function text, ...}` (`OLD` is the current text, from the
 line after the marker): all of them are tried, once each.
-Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py> [variants, default 100000] [max, default 5]"""
+`auto` instead of a file takes the toggles from tools/autotoggles.py: equivalent spellings found in the text. A file can add
+them to its own with `toggles += auto(OLD)`.
+Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py|auto> [variants, default 100000] [max, default 5]"""
 import concurrent.futures, csv, difflib, functools, os, pathlib, random, runpy, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
-import jobs as progress, match
+import autotoggles, jobs as progress, match
 
 ROOT = match.ROOT
 src, addr = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2], 16)
@@ -41,7 +43,7 @@ end = text.find('// FUNCTION:', start + 5)
 end = len(text) if end < 0 else end
 body = text[start:end]
 marker, OLD = body.split('\n', 1)
-listed = runpy.run_path(sys.argv[3], {'OLD': OLD})
+listed = {'toggles': autotoggles.toggles(OLD)} if sys.argv[3] == 'auto' else runpy.run_path(sys.argv[3], {'OLD': OLD, 'auto': autotoggles.toggles})
 toggles, variants = listed.get('toggles', []), listed.get('variants')
 
 

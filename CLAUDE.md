@@ -601,5 +601,13 @@ Worked:
   local (`width = 70.0f; tan(RAD(width) * 0.5)`): try these when one bit of a double is wrong.
 - A stack parameter makes every later one a stack parameter too: no `__stdcall` or pragma needed for `(float x, float z, int *a)`.
 
+- **`tools/cgtrace.py <file> <address>` shows the register allocator's queue and the stack temps** (names, savings, source lines,
+  register given), read from inside wcc386. `--solve` reorders them *inside the compiler* until our code equals the original's,
+  then lists the single changes to the creation order that give the same result ("one more temp created last", "without temp 22").
+  0 with a moved conflict = a savings tie, fixable from the source; nothing found = not an ordering problem (block layout,
+  a different expression). display_message: "one more temp created last" was `return MessageBoxA(...)` (an `int` function).
+  `searchsrc.py <file> <address> auto` tries equivalent spellings from tools/autotoggles.py (declaration order, split
+  initialisers, nested `&&`, `for`/`while`, swapped operands and independent stores).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
