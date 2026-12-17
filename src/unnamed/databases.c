@@ -1,4 +1,4 @@
-/* calls one function in each database object (db_*.c) in turn. */
+/* Loading and freeing all the databases (db_*.c). Function names are ours. */
 
 extern void initialise_body_database(void);
 extern void deinitialise_body_database(void);
@@ -31,7 +31,7 @@ extern void initialise_tuning_databases(void);
 extern void deinitialise_tuning_databases(void);
 
 // FUNCTION: 0x51de60
-void func_51de60(void)
+void initialise_application_databases(void)
 {
 	initialise_body_database();
 	initialise_brake_database();
@@ -51,7 +51,7 @@ void func_51de60(void)
 }
 
 // FUNCTION: 0x51deb0
-void func_51deb0(void)
+void deinitialise_application_databases(void)
 {
 	deinitialise_tuning_databases();
 	deinitialise_car_database();

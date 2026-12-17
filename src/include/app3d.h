@@ -1,0 +1,99 @@
+/* The 3D side of the game: the render targets of each player (\fr3\source\app3d\rendtarg.c). Header name is ours; the names are
+   FR2's. */
+#ifndef APP3D_H
+#define APP3D_H
+
+#include <vector.h>
+
+#define MAX_PLAYERS 2
+
+enum APPLICATION_RENDER_TARGETS
+{
+	RENDER_TARGET_MAIN,
+	RENDER_TARGET_MIRROR,
+	RENDER_TARGET_ENVMAP,
+	NUM_APPLICATION_RENDER_TARGETS
+};
+
+/* Which way round the view angle is worked out from the shape of the view. */
+enum VIEW_ANGLE_MODES
+{
+	VIEW_ANGLE_MODE_WIDTH,
+	VIEW_ANGLE_MODE_4_3,
+	VIEW_ANGLE_MODE_HEIGHT
+};
+
+typedef struct APPLICATION_RENDER_SETTINGS_STRUCT
+{
+	int valid;
+	int render_type;
+	int player_index;
+	void *texture;
+	float viewport_x1;
+	float viewport_y1;
+	float viewport_x2;
+	float viewport_y2;
+	void *render_list;
+	void *flare_list;
+	int view_cars[128];
+	int field_228;
+	int field_22c;
+	int field_230;
+	int field_234;
+	int field_238;
+	int sector_scan_radius;
+	int visible_sector_offset;
+	int number_of_visible_sectors;
+	float width_view_angle;
+	float height_view_angle;
+	float distance_factor;
+	void *camera_en;
+	VIEWPOINT vp;
+	VIEWPOINT *target_vp;
+	int drawable;
+	int view_angle_mode;
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+	float view_angle;
+	float aspect_width;
+	float aspect_height;
+} APPLICATION_RENDER_SETTINGS;
+
+typedef struct
+{
+	int type;
+	int allow_external_access;
+	int default_drawable;
+	int max_count;
+} RENDER_TARGET_DATABASE_TYPE;
+
+extern APPLICATION_RENDER_SETTINGS application_render_setting_table[MAX_PLAYERS][NUM_APPLICATION_RENDER_TARGETS];
+extern RENDER_TARGET_DATABASE_TYPE render_target_database[NUM_APPLICATION_RENDER_TARGETS];
+extern float draw_distance;
+extern int application_visual_range;
+
+extern void initialise_application_sector_scan_table(void);
+extern void set_environment_map_render_target(int player_index, int render_target, VIEWPOINT *vp, VIEWPOINT *target_vp, float x1,
+	float y1, float x2, float y2, float width_view_angle, float height_view_angle, float distance_factor);
+extern void reset_application_render_targets(void);
+extern void create_application_render_target(int player_index, int render_target);
+extern void destroy_application_render_target(int player_index, int render_target);
+extern int get_application_main_render_target_count(void);
+extern VECTOR *get_render_target_scan_origin(APPLICATION_RENDER_SETTINGS *render_info);
+extern void update_application_render_target_view_angles(APPLICATION_RENDER_SETTINGS *render_info);
+extern void update_application_render_targets(void);
+extern void update_environment_map_render_targets(void);
+extern void set_application_render_target_drawable(int player_index, int render_target, int drawable);
+extern void set_application_render_target_viewpoint(int player_index, int render_target, VIEWPOINT *vp);
+extern void set_application_render_target_subject_viewpoint(int player_index, int render_target, VIEWPOINT *vp);
+extern void set_application_render_target_camera_entity(int player_index, int render_target, void *camera_en);
+extern void set_application_render_target_draw_area(int player_index, int render_target, float x1, float y1, float x2, float y2);
+extern void set_application_render_target_view_angle(int player_index, int render_target, float view_angle, int view_angle_mode);
+extern void set_application_render_target_aspect(int player_index, int render_target, float width, float height);
+extern float get_application_render_target_width_view_angle(int player_index, int render_target);
+extern float get_application_render_target_height_view_angle(int player_index, int render_target);
+extern int get_application_render_target_valid(int player_index, int render_target);
+
+#endif

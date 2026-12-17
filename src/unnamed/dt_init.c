@@ -19,7 +19,7 @@ extern void func_4e4810(ENTITY *director, char *filename);
 extern void func_4e3700(ENTITY *director, int object, int a, int b);
 extern ENTITY *func_4e5040(ENTITY *director);
 extern int func_45e610(void);
-extern int func_5175c0(void);
+extern int get_misc_3d_database_id(void);
 extern int func_43d500(int object, char *name);
 extern int func_436840(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
 extern int func_528750(float interpolant, int a);
@@ -97,7 +97,7 @@ void create_director_cameras(ENTITY *director, int type)
 	{
 		func_4e4810(director, "cameras\\cameras");
 		func_4e3700(director, func_45e610(), 2, 15);
-		func_4e3700(director, func_43d500(func_5175c0(), "GENERIC_CAR"), 1, 14);
+		func_4e3700(director, func_43d500(get_misc_3d_database_id(), "GENERIC_CAR"), 1, 14);
 	}
 	camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 	set_active_camera_for_director(director, camera, 0, 0);

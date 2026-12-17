@@ -20,8 +20,8 @@ void deactivate_director(ENTITY *director)
 	DIRECTOR_ENTITY *data = director->data;
 	int player_index = data->player_index;
 
-	func_516dd0(player_index, 0, 0);
-	func_516dd0(player_index, 1, 0);
+	set_application_render_target_drawable(player_index, 0, 0);
+	set_application_render_target_drawable(player_index, 1, 0);
 	data->active = 0;
 	((DIRECTOR_ENTITY *)director->data)->camera_sequence_active = 0;
 	unlink_entity_children(director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);

@@ -532,22 +532,22 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 521 | `513790-5144d9` | 5 |  | ? |  |
 | 522 | `5144e0-514767` | 3 |  | ? |  |
 | 523 | `514770-5165fe` | 33 |  | ? |  |
-| 524 | `516600-5170de` | 20 |  | \fr3\source\app3d\rendtarg.c |  |
-| 525 | `5170e0-5179b6` | 13 |  | \fr3\source\app3d\misc3d.c |  |
-| 526 | `5179c0-51a193` | 26 |  | \fr3\source\app3d\wheeleff.c |  |
-| 527 | `51a1a0-51a6bd` | 2 |  | \fr3\source\app3d\efftex.c |  |
-| 528 | `51a6c0-51a817` | 10 |  | ? |  |
+| 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
+| 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |
+| 526 | `5179c0-51a193` | 26 | 4 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/debug3d.c |
+| 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
+| 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |
 | 530 | `51a920-51c6e8` | 22 |  | ? |  |
-| 531 | `51c6f0-51c7e9` | 1 |  | ? |  |
-| 532 | `51c7f0-51c9c7` | 6 |  | ? |  |
-| 533 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/obj530.c |
-| 534 | `51c9e0-51cc02` | 2 |  | ? |  |
-| 535 | `51cc10-51ce16` | 4 |  | ? |  |
-| 536 | `51ce20-51cf16` | 5 |  | ? |  |
+| 531 | `51c6f0-51c7e9` | 1 | 1 | ? | unnamed/appfonts.c |
+| 532 | `51c7f0-51c9c7` | 6 | 6 | ? | unnamed/joynames.c |
+| 533 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/breakout.c |
+| 534 | `51c9e0-51cc02` | 2 | 2 | ? | unnamed/gamesys.c |
+| 535 | `51cc10-51ce16` | 4 | 4 | ? | unnamed/bootscr.c |
+| 536 | `51ce20-51cf16` | 5 | 5 | ? | unnamed/sndload.c |
 | 537 | `51cf20-51d6ea` | 32 | 32 | \fr3\source\appsound\snd_init.c | fr3/source/appsound/snd_init.c, unnamed/soundtrk.c |
 | 538 | `51d6f0-51de5e` | 21 | 21 | \fr3\source\appsound\as_spch.c | fr3/source/appsound/as_spch.c |
-| 539 | `51de60-51def6` | 2 | 2 | ? | unnamed/at51de60.c |
+| 539 | `51de60-51def6` | 2 | 2 | ? | unnamed/databases.c |
 | 540 | `51df00-51ee45` | 14 | 11 | \fr3\source\database\db_body.c | fr3/source/database/db_body.c |
 | 541 | `51ee50-51f087` | 5 | 5 | \fr3\source\database\db_brake.c | fr3/source/database/db_brake.c |
 | 542 | `51f090-51fd49` | 13 | 12 | \fr3\source\database\db_car.c | fr3/source/database/db_car.c |

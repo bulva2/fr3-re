@@ -1,0 +1,265 @@
+/* \fr3\source\app3d\misc3d.c: the 3D database with the things every race needs (car shadow, racing line, map, particles).
+   Original range 0x5170e0-0x5179b6. Names are from FR2 where it has them. */
+
+#include <gamepool.h>
+#include <debug.h>
+#include <obj3d.h>
+#include <misc3d.h>
+#include "../database/surface.h"
+
+#define MISC_3D_MEMORY_POOL 3
+
+enum TYREMARK_TYPES
+{
+	TYREMARK_TYPE_NONE,
+	TYREMARK_TYPE_SKID,
+	TYREMARK_TYPE_DENT
+};
+
+extern void func_40ede0(void *list, TEXTURE *texture);
+extern void *func_40ed20(MEMORY_POOL pool, int a, int b, int c);
+extern void func_44d7d0(TEXTURE *texture);
+extern void func_464ab0(object_3d_id_number shadow, object_3d_id_number headlight);
+extern void func_464ac0(int x);
+extern void func_465930(int x);
+extern void func_465940(void (*function)(void *object));
+extern void func_465950(int x);
+extern void func_467f70(TEXTURE *texture);
+extern void func_46b060(TEXTURE *texture);
+extern void func_46b8a0(TEXTURE *texture);
+extern void func_46ca40(TEXTURE *texture);
+extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
+extern void func_46f870(void *object);
+extern void func_515d60(TEXTURE *texture);
+extern void func_52fb10(TEXTURE *texture);
+extern void func_52fb20(TEXTURE *texture);
+
+void *misc_icon_textures = 0;
+object_3d_id_number misc_3d_database_id = INVALID_OBJECT_3D_ID;
+object_3d_id_number misc_environment_texture_id = INVALID_OBJECT_3D_ID;
+object_3d_id_number misc_shadow_texture_id = INVALID_OBJECT_3D_ID;
+object_3d_id_number misc_headlight_texture_id = INVALID_OBJECT_3D_ID;
+object_3d_id_number misc_racing_line_texture_id = INVALID_OBJECT_3D_ID;
+object_3d_id_number misc_generic_car_id = INVALID_OBJECT_3D_ID;
+MEMORY_POOL misc_3d_memory_pool = NO_MEMORY_POOL;
+TEXTURE *misc_player_icon_texture = 0;
+TEXTURE *misc_draft_icon_texture = 0;
+
+// FUNCTION: 0x5170e0
+void initialise_misc_3d_database_system(void)
+{
+	misc_3d_database_id = INVALID_OBJECT_3D_ID;
+	misc_environment_texture_id = INVALID_OBJECT_3D_ID;
+	misc_shadow_texture_id = INVALID_OBJECT_3D_ID;
+	misc_headlight_texture_id = INVALID_OBJECT_3D_ID;
+	misc_racing_line_texture_id = INVALID_OBJECT_3D_ID;
+	misc_generic_car_id = INVALID_OBJECT_3D_ID;
+	misc_3d_memory_pool = create_memory_pool("Misc app 3d");
+}
+
+// FUNCTION: 0x517120
+void load_misc_3d_database(void)
+{
+	TEXTURE *blur_texture;
+	TEXTURE *texture;
+	object_3d_id_number id;
+
+	if (OBJECT_3D_ID_VALID(misc_3d_database_id))
+	{
+#line 78 "\fr3\source\app3d\misc3d.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to load a 3d misc database, there is already one loaded");
+	}
+	func_443550(1);
+	misc_3d_database_id = func_438740(get_game_memory_pool(MISC_3D_MEMORY_POOL), "3ddata\\misc");
+	func_443550(0);
+	misc_generic_car_id = func_43d500(misc_3d_database_id, "GENERIC_CAR");
+	blur_texture = 0;
+	id = func_43d650(misc_3d_database_id, "BLURMASK");
+	if (OBJECT_3D_ID_VALID(id))
+		blur_texture = func_43d710(id);
+	func_515d60(blur_texture);
+	misc_shadow_texture_id = func_43d650(misc_3d_database_id, "SHADOW");
+	misc_environment_texture_id = func_43d650(misc_3d_database_id, "ENVIRO_3");
+	misc_headlight_texture_id = func_43d650(misc_3d_database_id, "HEADS_ON_GROUND");
+	if (!OBJECT_3D_ID_VALID(misc_headlight_texture_id))
+	{
+	}
+	misc_racing_line_texture_id = func_43d650(misc_3d_database_id, "RACELINE");
+	if (!OBJECT_3D_ID_VALID(misc_racing_line_texture_id))
+	{
+#line 143 "\fr3\source\app3d\misc3d.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find racing line texture in misc export");
+	}
+	texture = func_43d710(misc_racing_line_texture_id);
+	texture->field_b_1 = 0;
+	texture->field_b_3 = 0;
+	texture->field_b_5 = 1;
+	texture->field_b_1 = 1;
+	func_467f70(texture);
+	id = func_43d650(misc_3d_database_id, "MAP_TRACK");
+	if (OBJECT_3D_ID_VALID(id))
+		func_52fb10(func_43d710(id));
+	else
+	{
+#line 170 "\fr3\source\app3d\misc3d.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find Track Map TRACK texture in misc 3d export");
+	}
+	id = func_43d650(misc_3d_database_id, "MAP_DOT");
+	if (OBJECT_3D_ID_VALID(id))
+		func_52fb20(func_43d710(id));
+	else
+	{
+#line 183 "\fr3\source\app3d\misc3d.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find Track Map OBJECT texture in misc 3d export");
+	}
+	id = func_43d650(misc_3d_database_id, "SPEED_STREAK");
+	if (OBJECT_3D_ID_VALID(id))
+		func_44d7d0(func_43d710(id));
+	texture = func_43d760(misc_3d_database_id, "SNOW_FLAKE");
+	if (!texture)
+	{
+#line 203 "\fr3\source\app3d\misc3d.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find snow flake texture in the misc 3d export");
+	}
+	else
+		func_46b060(texture);
+	texture = func_43d760(misc_3d_database_id, "SPARK");
+	if (!texture)
+	{
+#line 218 "\fr3\source\app3d\misc3d.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find spark texture in the misc 3d export");
+	}
+	else
+		func_46b8a0(texture);
+	texture = func_43d760(misc_3d_database_id, "LEAFS");
+	if (!texture)
+	{
+#line 233 "\fr3\source\app3d\misc3d.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find leaf texture in the misc 3d export");
+	}
+	else
+		func_46ca40(texture);
+	initialise_misc_3d_icons();
+}
+
+// FUNCTION: 0x517550
+void unload_misc_3d_database(void)
+{
+	if (OBJECT_3D_ID_VALID(misc_3d_database_id))
+	{
+		func_43aaa0(get_game_memory_pool(MISC_3D_MEMORY_POOL), misc_3d_database_id, 0);
+		misc_3d_database_id = INVALID_OBJECT_3D_ID;
+	}
+}
+
+// FUNCTION: 0x5175c0
+object_3d_id_number get_misc_3d_database_id(void)
+{
+	return misc_3d_database_id;
+}
+
+// FUNCTION: 0x5175d0
+object_3d_id_number get_misc_3d_shadow_texture_id(void)
+{
+	return misc_shadow_texture_id;
+}
+
+// FUNCTION: 0x5175e0
+object_3d_id_number get_misc_3d_racing_line_texture_id(void)
+{
+	return misc_racing_line_texture_id;
+}
+
+// FUNCTION: 0x5175f0
+object_3d_id_number get_misc_3d_headlight_texture_id(void)
+{
+	return misc_headlight_texture_id;
+}
+
+// FUNCTION: 0x517600
+TEXTURE *get_misc_3d_environment_texture(void)
+{
+	return func_43d710(misc_environment_texture_id);
+}
+
+// FUNCTION: 0x517610
+object_3d_id_number get_misc_3d_generic_car_id(void)
+{
+	return misc_generic_car_id;
+}
+
+// FUNCTION: 0x517620
+void initialise_application_track_system(void)
+{
+	func_465940(func_46f870);
+	func_464ac0(0);
+	func_465950(4);
+	func_465930(4);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_INVALID, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_UNKNOWN, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_STONE, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_PAVING, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_CONCRETE, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_WOOD, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRASS, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRAVEL, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_STREAM, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_WATERFALL, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_DIRT_ALASKA, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRAVEL_ALASKA, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_SNOW_ALASKA, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_SNOW_DRIVEABLE_ALASKA, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_STREAM_ALASKA, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC_ALASKA, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_WOOD_ALASKA, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_CONCRETE_ENGLAND, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_DIRT_ENGLAND, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRASS_ENGLAND, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRASS_GRIPPY_ENGLAND, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRAVEL_ENGLAND, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_LEAVES_ENGLAND, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC_ENGLAND, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC_MOTORWAY_ENGLAND, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_DIRT_JAPAN, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRASS_JAPAN, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC_JAPAN, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_CONCRETE_OVAL, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRASS_OVAL, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_SAND_OVAL, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC_OVAL, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_DIRT_PACIFIC, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRASS_LONG_PACIFIC, TYREMARK_TYPE_DENT, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_GRASS_SHORT_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_SAND_WET_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_SAND_PACIFIC, TYREMARK_TYPE_DENT, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_SEA_BED_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_SEA_SHORE_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_DENT);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_STREAM_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_STREAM_FAST_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_WOOD_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
+	func_464ab0(misc_shadow_texture_id, misc_headlight_texture_id);
+}
+
+// FUNCTION: 0x517930
+void initialise_misc_3d_icons(void)
+{
+	misc_icon_textures = func_40ed20(get_game_memory_pool(MISC_3D_MEMORY_POOL), 4, 4, 0);
+	misc_draft_icon_texture = func_43d760(misc_3d_database_id, "CAR_DRAFT_ICON");
+	func_40ede0(misc_icon_textures, misc_draft_icon_texture);
+	misc_player_icon_texture = func_43d760(misc_3d_database_id, "CAR_PLAYER_ICON");
+	func_40ede0(misc_icon_textures, misc_player_icon_texture);
+}
+
+// FUNCTION: 0x5179a0
+TEXTURE *get_misc_3d_player_icon_texture(void)
+{
+	return misc_player_icon_texture;
+}
+
+// FUNCTION: 0x5179b0
+TEXTURE *get_misc_3d_draft_icon_texture(void)
+{
+	return misc_draft_icon_texture;
+}
