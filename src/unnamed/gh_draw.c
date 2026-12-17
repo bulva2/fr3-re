@@ -1,15 +1,14 @@
 /* Entity system, gh_draw.c (our name, after FR2's file layout): draws the ghost cars. */
 
 #include <string.h>
+#include <app3d.h>
 #include <entity.h>
 #include <ent_data.h>
-
-extern void func_515360(ENTITY *en, char *object, int data);
 
 // FUNCTION: 0x4e2110
 void scan_ghost_entity_3d_object_fn(ENTITY *en)
 {
-	func_515360(en, ((GHOST_ENTITY *)en->data)->object, 0);
+	insert_car_object_into_application(en, (INSTANCE_3D *)((GHOST_ENTITY *)en->data)->object, 0);
 }
 
 // FUNCTION: 0x4e2130

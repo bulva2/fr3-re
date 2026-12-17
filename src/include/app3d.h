@@ -6,6 +6,7 @@
 #include <vector.h>
 
 #define MAX_PLAYERS 2
+#define MAX_APPLICATION_CAR_OBJECTS 32
 
 enum APPLICATION_RENDER_TARGETS
 {
@@ -23,27 +24,68 @@ enum VIEW_ANGLE_MODES
 	VIEW_ANGLE_MODE_HEIGHT
 };
 
+typedef struct
+{
+	float r;
+	float g;
+	float b;
+	float a;
+} FLOAT_COLOUR;
+
+/* The light that falls on a place on the track; known members only, original size. */
+typedef struct
+{
+	int unknown_0[4];
+	VECTOR direction;
+	int unknown_20[4];
+	FLOAT_COLOUR colour;
+	FLOAT_COLOUR ambient;
+	int unknown_50[3];
+} SCENE_LIGHT;
+
 /* A 3D object in the world; known members only. */
 typedef struct
 {
 	int unknown_0;
 	int id;
-	int unknown_8[2];
+	int unknown_8;
+	float unknown_c;
 	VIEWPOINT vp;
+	int unknown_50[2];
+	float distance;
+	int unknown_5c[5];
+	unsigned int visible : 1;
+	unsigned int unknown_70_1 : 1;
+	unsigned int lit : 1;
+	unsigned int unknown_70_3 : 1;
+	unsigned int translucent : 1;
+	unsigned int unknown_70_5 : 4;
+	unsigned int shadowed : 1;
+	unsigned int shadow_texture : 6;
+	unsigned int translucency : 8;
+	unsigned int unknown_70_24 : 8;
+	SCENE_LIGHT *light;
 } INSTANCE_3D;
 
-/* What drawing a car needs, one for each car of the race; known members only, original size. */
+/* What drawing a car needs, one for each car of the race. */
 typedef struct
 {
-	int unknown_0[2];
+	INSTANCE_3D *inst3d;
+	int unknown_4;
 	struct ENTITY *en;
-	char unknown_c[280];
+	SCENE_LIGHT previous_light;
+	SCENE_LIGHT next_light;
+	SCENE_LIGHT light;
+	SCENE_LIGHT *track_light;
 	int visible;
 	int shadow_index;
-	int unknown_12c;
+	float light_blend;
 	float phase;
-	int unknown_134[2];
+	float translucency[MAX_PLAYERS];
 } CAR_3D_STATE;
+
+extern CAR_3D_STATE application_car_objects[MAX_APPLICATION_CAR_OBJECTS];
+extern VIEWPOINT vis_vp;
 
 /* A car in one of the views. */
 typedef struct VIEW_CAR_STRUCT
@@ -67,10 +109,7 @@ typedef struct APPLICATION_RENDER_SETTINGS_STRUCT
 	void *render_list;
 	void *flare_list;
 	VIEW_CAR view_cars[32];
-	int field_228;
-	int field_22c;
-	int field_230;
-	int field_234;
+	int shadow_textures[4];
 	VIEW_CAR *first_car;
 	int sector_scan_radius;
 	int visible_sector_offset;
@@ -100,7 +139,6 @@ typedef struct
 	int max_count;
 } RENDER_TARGET_DATABASE_TYPE;
 
-extern APPLICATION_RENDER_SETTINGS application_render_setting_table[MAX_PLAYERS][NUM_APPLICATION_RENDER_TARGETS];
 extern RENDER_TARGET_DATABASE_TYPE render_target_database[NUM_APPLICATION_RENDER_TARGETS];
 extern float draw_distance;
 extern int application_visual_range;
@@ -126,5 +164,23 @@ extern void set_application_render_target_aspect(int player_index, int render_ta
 extern float get_application_render_target_width_view_angle(int player_index, int render_target);
 extern float get_application_render_target_height_view_angle(int player_index, int render_target);
 extern int get_application_render_target_valid(int player_index, int render_target);
+
+extern APPLICATION_RENDER_SETTINGS application_render_setting_table[MAX_PLAYERS][NUM_APPLICATION_RENDER_TARGETS];
+
+/* app3d.c */
+extern void initialise_application_3d_system(void);
+extern void deinitialise_application_3d_system(void);
+extern void update_application_dynamic_objects(float delta_time);
+extern void func_5151a0(void);
+extern void func_5151d0(void);
+extern void insert_car_object_into_application(struct ENTITY *en, INSTANCE_3D *instance, int cockpit_instance);
+extern void insert_misc_object_into_application(INSTANCE_3D *instance);
+extern void set_application_car_objects_translucency(int player_index);
+extern void func_515610(APPLICATION_RENDER_SETTINGS *render_info);
+extern void update_render_target_system(void);
+extern void draw_application_create_car_lists(void);
+extern void process_shadows(void);
+extern void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx);
+extern void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info);
 
 #endif

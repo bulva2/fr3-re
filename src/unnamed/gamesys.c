@@ -1,5 +1,6 @@
 /* Starting and stopping everything the game consists of. Original range 0x51c9e0-0x51cc02; file name unknown. Names are FR2's. */
 
+#include <app3d.h>
 #include <file_tag.h>
 #include <pack.h>
 #include <screen.h>
@@ -69,10 +70,6 @@ extern void func_4f9f00(void);
 extern void func_4fa070(void);
 extern void func_50b3f0(void);
 extern void func_50b430(void);
-extern void func_514770(void);
-extern void func_5149d0(void);
-extern void func_5151a0(void);
-extern void func_5151d0(void);
 extern void func_524280(void);
 extern void func_524590(void);
 extern void func_525980(void);
@@ -101,7 +98,7 @@ void initialise_game_systems(void)
 	func_4b7700(0.0f, 1);
 	initialise_time_acceleration_system();
 	func_5151a0();
-	func_514770();
+	initialise_application_3d_system();
 	func_491ab0();
 	initialise_application_sound_system();
 	func_493e20();
@@ -169,7 +166,7 @@ void deinitialise_game_systems(void)
 	deinitialise_application_sound_system();
 	deinitialise_file_tag_system();
 	func_5151d0();
-	func_5149d0();
+	deinitialise_application_3d_system();
 	set_event_stack_debug_output(0);
 	deinitialise_linked_list_system();
 	func_4f8010();

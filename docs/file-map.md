@@ -531,7 +531,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 520 | `50b3f0-51378d` | 82 |  | ? |  |
 | 521 | `513790-5144d9` | 5 |  | ? |  |
 | 522 | `5144e0-514767` | 3 |  | ? |  |
-| 523 | `514770-5165fe` | 33 |  | ? |  |
+| 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
 | 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |
 | 526 | `5179c0-51a193` | 26 | 22 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c |

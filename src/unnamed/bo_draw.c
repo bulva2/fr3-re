@@ -1,14 +1,13 @@
 /* Entity system, bo_draw.c (our name): draws the bonuses. */
 
+#include <app3d.h>
 #include <entity.h>
 #include <ent_data.h>
-
-extern void func_5154e0(char *object);
 
 // FUNCTION: 0x4ed1b0
 void scan_bonus_entity_3d_object_fn(ENTITY *en)
 {
-	func_5154e0(((BONUS_ENTITY *)en->data)->object);
+	insert_misc_object_into_application((INSTANCE_3D *)((BONUS_ENTITY *)en->data)->object);
 }
 
 // FUNCTION: 0x4ed1c0

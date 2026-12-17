@@ -1,0 +1,1172 @@
+/* \fr3\source\app3d\app3d.c: the 3D side of the game as a whole: the lights, the lists of the cars and the other objects in
+   the world, and which of them each view shows. Original range 0x514770-0x5165fe. Names are from FR2's app3d.c where it has
+   them. */
+
+#include <string.h>
+#include <math.h>
+#include <app3d.h>
+#include <drafting.h>
+#include <efftex.h>
+#include <ent_data.h>
+#include <entity.h>
+#include <fontsys.h>
+#include <fpu.h>
+#include <frametime.h>
+#include <gamepool.h>
+#include <misc3d.h>
+#include <obj3d.h>
+#include <safemem.h>
+#include <screen.h>
+#include <ui_sys.h>
+
+#define PI 3.14159265359
+#define RAD(angle) ((angle) * PI / 180.0)
+#define GAME_POOL_3D 3
+#define MAX_APPLICATION_MISC_OBJECTS 1024
+#define NUM_SHADOW_TEXTURES 4
+
+/* How much room one kind of list needs. */
+typedef struct
+{
+	int unknown_0;
+	int count;
+	int unknown_8[3];
+	int size;
+	int unknown_18;
+} LIST_REQUEST;
+
+/* A light of a car, relative to the car. */
+typedef struct
+{
+	VECTOR position;
+	VECTOR face;
+	int unknown_20[4];
+	FLOAT_COLOUR colour;
+} CAR_LIGHT_SOURCE;
+
+typedef struct CAR_LIGHT_STRUCT
+{
+	CAR_LIGHT_SOURCE *light;
+	int flare;
+	struct CAR_LIGHT_STRUCT *next;
+} CAR_LIGHT;
+
+/* The objects in one square of the world. */
+typedef struct
+{
+	int number_of_objects;
+	INSTANCE_3D ***objects;
+} MISC_OBJECT_SECTOR;
+
+extern int main_screen;
+extern int data_5b34a4;
+extern int data_5b34a8;
+extern int data_7ba51c;
+extern int data_7ba530;
+extern int data_8ccc94;
+extern RGB_COLOUR default_font_colour;
+extern RGB_COLOUR default_font_shadow_colour;
+
+extern void *func_40ed20(MEMORY_POOL pool, int a, int b, int c);
+extern void func_40edc0(void *list);
+extern void func_40ee50(void *list, LIST_REQUEST *request);
+extern void func_417f70(int screen);
+extern void func_418050(RGB_COLOUR colour);
+extern void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
+extern void func_41e210(void);
+extern int func_428ec0(void);
+extern void func_428fa0(void);
+extern void func_42a2a0(VIEWPOINT *result, float a, float b, float c, float d, float e, float f);
+extern void func_42b820(void *result, void *a, void *b, float t);
+extern double func_42b950(VECTOR *a, VECTOR *b);
+extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
+extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
+extern void func_4357a0(void *env, VIEWPOINT *vp);
+extern void func_4357c0(void *env, float x1, float y1, float x2, float y2);
+extern void func_4357f0(void *env, float a, float b, float c, float d);
+extern void func_435820(void *env, float x, float y);
+extern void func_435850(void *env, float width, float height, float width_view_angle, float height_view_angle, int flags);
+extern void func_4359e0(void *env, int x);
+extern void func_435a20(void *env, int mode);
+extern void func_435a60(void *env, float near_distance, float far_distance);
+extern void *func_435e70(MEMORY_POOL pool);
+extern void func_435ec0(void *env);
+extern void func_435f10(void *env, RGB_COLOUR colour, float x);
+extern void func_435f80(void *env, RGB_COLOUR colour);
+extern void func_436020(void *env, RGB_COLOUR colour, float a, float b, float c);
+extern void func_436120(void);
+extern void func_4361a0(int x);
+extern int func_4361c0(int object, float distance);
+extern void func_437040(void);
+extern void *func_437060(void);
+extern void func_4370d0(void *render_list);
+extern int func_4386b0(int id);
+extern int func_43e800(INSTANCE_3D *instance, int id, int *count);
+extern int func_43e890(INSTANCE_3D *instance, int id, int *count);
+extern int func_43e920(INSTANCE_3D *instance, int id, int *count);
+extern void func_43ebc0(INSTANCE_3D *instance);
+extern int func_43ed40(INSTANCE_3D *instance);
+extern int func_43f160(int id);
+extern int func_43f4e0(void);
+extern void func_43f6d0(void);
+extern void func_43f830(INSTANCE_3D *instance);
+extern void func_43faf0(int x);
+extern void func_442d50(int a, int width, int height);
+extern void func_442e60(int a, int width, int height);
+extern void func_442f80(void);
+extern void func_443050(void);
+extern void func_443060(void);
+extern void *func_443080(int player_index);
+extern int func_443090(int x);
+extern void func_4430b0(INSTANCE_3D *instance);
+extern void func_4459d0(void);
+extern void func_445a30(void *flare_list);
+extern void func_447d90(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
+extern void func_448100(VIEWPOINT *vp);
+extern void func_448400(void);
+extern int func_45dce0(void);
+extern LIST_REQUEST *func_45ddf0(void);
+extern int func_45e3c0(void);
+extern int func_45e3d0(void);
+extern int func_45e3e0(float x, float z, int *column, int *row);
+extern object_3d_id_number func_45e610(void);
+extern float func_45e660(void);
+extern RGB_COLOUR func_45e6c0(void);
+extern VECTOR func_45e760(void);
+extern RGB_COLOUR func_45e790(void);
+extern RGB_COLOUR func_45e7a0(void);
+extern float func_45e7e0(void);
+extern void func_464bb0(void *list);
+extern SCENE_LIGHT *func_465590(VECTOR *position);
+extern float func_466720(INSTANCE_3D *instance);
+extern float func_466770(INSTANCE_3D *instance);
+extern int func_466810(INSTANCE_3D *instance, float *radius, float *height, float *x, float *y);
+extern void func_4697e0(void);
+extern void func_469810(void);
+extern void func_469830(float delta_time, VECTOR *a, VECTOR *b);
+extern void func_469a20(char *filename);
+extern void func_46b0a0(int number);
+extern void func_46b120(void);
+extern void func_46b4e0(int number, VECTOR **positions, float delta_time);
+extern void func_46b8c0(void);
+extern void func_46bbb0(float delta_time);
+extern void func_46c320(void);
+extern void func_46cab0(float x);
+extern void func_46cc50(VECTOR **positions, int number, float delta_time);
+extern void func_46d080(float delta_time);
+extern void func_46ed90(void);
+extern void func_46eda0(void);
+extern void func_46ee10(int type, VECTOR *position, VECTOR *face, RGB_COLOUR colour, float size, int flare);
+extern void func_46efb0(int x);
+extern void func_46f090(int x);
+extern int func_4d4fa0(ENTITY *camera_en, ENTITY *en);
+extern int func_4d5000(ENTITY *camera_en, ENTITY *en);
+extern INSTANCE_3D *func_4f7a20(int pool, int id);
+extern void func_4f7a30(int pool, INSTANCE_3D *instance);
+extern void initialise_debug_3d_database_system(void);
+extern void func_51a820(void);
+extern void get_director_camera_positions(ENTITY *session, VECTOR **positions, int number);
+extern void scan_entity_3d_objects(void);
+extern void func_52bf50(void);
+extern long __stdcall RegFlushKey(void *key);
+
+void *data_594b0c = 0;
+TEXTURE *data_594b10 = 0;
+
+INSTANCE_3D *application_misc_objects[MAX_APPLICATION_MISC_OBJECTS];
+CAR_3D_STATE application_car_objects[MAX_APPLICATION_CAR_OBJECTS];
+VIEWPOINT vis_vp;
+APPLICATION_RENDER_SETTINGS application_render_setting_table[MAX_PLAYERS][NUM_APPLICATION_RENDER_TARGETS];
+int application_misc_object_sector_height;
+int application_misc_object_sector_width;
+INSTANCE_3D ***application_misc_object_sector_objects;
+float application_misc_sector_size;
+MISC_OBJECT_SECTOR *misc_object_sectors;
+void *application_car_shadows;
+void *application_translucent_textures;
+int number_of_application_car_objects;
+int number_of_application_misc_objects;
+void *application_misc_object_textures;
+void *main_3d_env;
+
+void func_516120(void);
+void func_516220(void);
+void func_516380(void);
+MISC_OBJECT_SECTOR *func_5165c0(float x, float z);
+void set_application_render_states(void *env, float x, float y, float width, float height, float original_width,
+	float original_height, float width_viewangle, float height_viewangle);
+void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *render_info, ENTITY *en, INSTANCE_3D *inst3d);
+void draw_application_mirror_textures(void);
+void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx);
+
+// FUNCTION: 0x514770
+void initialise_application_3d_system(void)
+{
+	int render_screen_width;
+	int render_screen_height;
+	RGB_COLOUR light_colour;
+
+	application_translucent_textures = func_40ed20(get_game_memory_pool(GAME_POOL_3D), 64, 64, 0);
+	application_misc_object_textures = func_40ed20(get_game_memory_pool(GAME_POOL_3D), 128, 128, 0);
+	application_car_shadows = func_40ed20(get_game_memory_pool(GAME_POOL_3D), 6, 6, 0);
+	func_417f70(main_screen);
+	render_screen_width = get_screen_width(main_screen);
+	render_screen_height = get_screen_height(main_screen);
+	func_436120();
+	func_51a820();
+	initialise_application_sector_scan_table();
+	reset_application_render_targets();
+	initialise_misc_3d_database_system();
+	initialise_debug_3d_database_system();
+	load_misc_3d_database();
+	func_516120();
+	initialise_timer();
+	update_frame_time();
+	func_417f70(main_screen);
+	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 1024.0f, 8.4f, 1024.0f);
+	main_3d_env = func_435e70(get_game_memory_pool(GAME_POOL_3D));
+	func_46efb0(45);
+	func_46ed90();
+	initialise_application_drafting_effect();
+	light_colour.r = 104;
+	light_colour.g = 110;
+	light_colour.b = 114;
+	light_colour.a = 0;
+	func_435f10(main_3d_env, light_colour, 1.5f);
+	light_colour.r = 144;
+	light_colour.g = 144;
+	light_colour.b = 129;
+	light_colour.a = 0;
+	func_436020(main_3d_env, light_colour, 1.0f, (float)RAD(25.0), (float)RAD(60.0));
+	func_4359e0(main_3d_env, 1);
+	func_4357c0(main_3d_env, 0.0f, 0.0f, render_screen_width - 0.001f, render_screen_height - 0.001f);
+	func_4357f0(main_3d_env, 4000.0f, 0.25f, 1.0f, 0.0f);
+	func_435820(main_3d_env, (float)(render_screen_width / 2), (float)(render_screen_height / 2));
+	func_435a20(main_3d_env, 2);
+	func_435a60(main_3d_env, 50.0f, 750.0f);
+	light_colour.r = 192;
+	light_colour.g = 192;
+	light_colour.b = 200;
+	light_colour.a = 255;
+	func_435f80(main_3d_env, light_colour);
+	func_435ec0(main_3d_env);
+	func_417f70(main_screen);
+	func_469a20("effects\\include.inc");
+}
+
+// FUNCTION: 0x5149d0
+void deinitialise_application_3d_system(void)
+{
+	func_46eda0();
+	func_442f80();
+}
+
+// FUNCTION: 0x5149e0
+void build_application_dynamic_object_lists(void)
+{
+	int car;
+	LIST_REQUEST shadow_request;
+	int loop;
+	int count;
+	float height_viewangle;
+	float width_viewangle;
+	LIST_REQUEST misc_request;
+	LIST_REQUEST car_request;
+	int misc;
+	INSTANCE_3D **instances;
+
+	data_594b0c = get_texture_graphic_from_filename("GRAPHICS\\GAME\\COMMON\\BUTTON.PSD");
+	number_of_application_car_objects = 0;
+	number_of_application_misc_objects = 0;
+	scan_entity_3d_objects();
+	func_516220();
+	func_40edc0(application_misc_object_textures);
+	func_40edc0(application_translucent_textures);
+	func_40edc0(application_car_shadows);
+	for (count = 0; count < number_of_application_car_objects; count++)
+	{
+		car_request.size = func_43e890(application_car_objects[count].inst3d, application_car_objects[count].inst3d->id,
+			&car_request.count);
+		func_40ee50(application_translucent_textures, &car_request);
+	}
+	for (misc = 0; misc < number_of_application_misc_objects; misc++)
+	{
+		misc_request.size = func_43e800(application_misc_objects[misc], application_misc_objects[misc]->id,
+			&misc_request.count);
+		func_40ee50(application_misc_object_textures, &misc_request);
+		misc_request.size = func_43e890(application_misc_objects[misc], application_misc_objects[misc]->id,
+			&misc_request.count);
+		func_40ee50(application_translucent_textures, &misc_request);
+	}
+	func_464bb0(application_misc_object_textures);
+	func_40ee50(application_translucent_textures, func_45ddf0());
+	for (car = 0; car < number_of_application_car_objects; car++)
+	{
+		shadow_request.size = func_43e920(application_car_objects[car].inst3d, application_car_objects[car].inst3d->id,
+			&shadow_request.count);
+		for (loop = 0; loop < shadow_request.count; loop++)
+			func_40ee50(application_car_shadows, &shadow_request);
+	}
+	func_41e210();
+	width_viewangle = 70.0f;
+	height_viewangle = (float)atan((float)tan(RAD(width_viewangle) * 0.5) * 0.75f) * 2.0f;
+	width_viewangle = (float)RAD(width_viewangle);
+	instances = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D),
+		number_of_application_car_objects * sizeof(INSTANCE_3D *), 0);
+	memset(instances, 0, number_of_application_car_objects * sizeof(INSTANCE_3D *));
+	for (count = 0; count < number_of_application_car_objects; count++)
+	{
+		instances[count] = func_4f7a20(GAME_POOL_3D, application_car_objects[count].inst3d->id);
+		instances[count]->vp.position.x = 0.0f;
+		instances[count]->vp.position.y = 0.0f;
+		instances[count]->vp.position.z = 2.0f;
+		instances[count]->vp.position.w = 0.0f;
+	}
+	func_4357a0(main_3d_env, &vis_vp);
+	func_4357f0(main_3d_env, 100.0f, 1.0f, 1.0f, 0.0f);
+	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+	func_435ec0(main_3d_env);
+	set_application_render_states(main_3d_env, 0.0f, 0.0f, (float)data_5b34a4, (float)data_5b34a8, (float)data_5b34a4,
+		(float)data_5b34a8, width_viewangle, height_viewangle);
+	for (loop = 0; loop < 10; loop++)
+	{
+		func_437040();
+		func_4370d0(func_437060());
+		func_4361a0(loop);
+		if (func_43f4e0())
+		{
+			for (count = 0; count < number_of_application_car_objects; count++)
+				func_43f830(instances[count]);
+			func_43faf0(1);
+			func_43f6d0();
+		}
+	}
+	for (loop = 0; loop < number_of_application_car_objects; loop++)
+	{
+		func_4f7a30(GAME_POOL_3D, instances[loop]);
+		instances[loop] = 0;
+	}
+	safe_free(get_game_memory_pool(GAME_POOL_3D), instances);
+	func_418050(default_font_shadow_colour);
+	func_4361a0(0);
+	RegFlushKey((void *)0x80000000);
+	RegFlushKey((void *)0x80000001);
+}
+
+// FUNCTION: 0x514d30
+void func_514d30(void)
+{
+	func_516380();
+}
+
+// FUNCTION: 0x514d40
+void update_application_dynamic_objects(float delta_time)
+{
+	int count;
+	float phase_time = delta_time;
+	double blend_time = delta_time;
+
+	blend_time *= 10.0;
+	delta_time = (float)blend_time;
+	if (!OBJECT_3D_ID_VALID(func_45e610()))
+		return;
+	for (count = 0; count < number_of_application_car_objects; count++)
+	{
+		CAR_3D_STATE *car = &application_car_objects[count];
+		SCENE_LIGHT *scene_light = func_465590(&car->inst3d->vp.position);
+
+		if (scene_light != car->track_light)
+		{
+			RGB_COLOUR colour;
+
+			if (car->light_blend != 0.0f)
+				car->previous_light = car->light;
+			else if (car->track_light)
+				car->previous_light = *car->track_light;
+			else
+			{
+				car->previous_light.direction = func_45e760();
+				colour = func_45e7a0();
+				car->previous_light.colour.r = colour.r / 255.0f;
+				car->previous_light.colour.g = colour.g / 255.0f;
+				car->previous_light.colour.b = colour.b / 255.0f;
+				car->previous_light.colour.a = colour.a / 255.0f;
+				colour = func_45e790();
+				car->previous_light.ambient.r = colour.r / 255.0f;
+				car->previous_light.ambient.g = colour.g / 255.0f;
+				car->previous_light.ambient.b = colour.b / 255.0f;
+				car->previous_light.ambient.a = colour.a / 255.0f;
+			}
+			car->track_light = scene_light;
+			if (scene_light)
+				car->next_light = *scene_light;
+			else
+			{
+				car->next_light.direction = func_45e760();
+				colour = func_45e7a0();
+				car->next_light.colour.r = colour.r / 255.0f;
+				car->next_light.colour.g = colour.g / 255.0f;
+				car->next_light.colour.b = colour.b / 255.0f;
+				car->next_light.colour.a = colour.a / 255.0f;
+				colour = func_45e790();
+				car->next_light.ambient.r = colour.r / 255.0f;
+				car->next_light.ambient.g = colour.g / 255.0f;
+				car->next_light.ambient.b = colour.b / 255.0f;
+				car->next_light.ambient.a = colour.a / 255.0f;
+			}
+			car->light_blend = 1.0f;
+		}
+		if (car->light_blend != 0.0f)
+		{
+			car->light_blend -= delta_time;
+			if (car->light_blend > 0.0f)
+			{
+				float t = 1.0f - car->light_blend;
+
+				func_42b820(&car->light.colour, &car->previous_light.colour, &car->next_light.colour, t);
+				func_42b820(&car->light.ambient, &car->previous_light.ambient, &car->next_light.ambient, t);
+				func_42b820(&car->light.direction, &car->previous_light.direction, &car->next_light.direction, t);
+				vector_xyz_normalise_function(&car->light.direction, &car->light.direction);
+			}
+			else
+			{
+				car->light_blend = 0.0f;
+				car->light = car->next_light;
+			}
+		}
+		car->inst3d->light = car->light_blend == 0.0f ? car->track_light : &car->light;
+		car->inst3d->lit = 0;
+		if (car->inst3d->light)
+			car->inst3d->lit = 1;
+		car->phase -= phase_time;
+		while (car->phase < 0.0f)
+			car->phase += 1.0f;
+	}
+}
+
+// FUNCTION: 0x5151a0
+void func_5151a0(void)
+{
+	create_particle_texture_slots();
+	func_4697e0();
+	func_46b0a0(MAX_PLAYERS);
+	func_46b8c0();
+	func_46c320();
+	func_46cab0(1.0f);
+}
+
+// FUNCTION: 0x5151d0
+void func_5151d0(void)
+{
+	func_469810();
+	func_46b120();
+}
+
+// FUNCTION: 0x5151e0
+void func_5151e0(float delta_time)
+{
+	VECTOR *positions[MAX_PLAYERS];
+	int player_index;
+	ENTITY *session;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+		positions[player_index] = 0;
+	session = get_session_entity();
+	if (session)
+		get_director_camera_positions(session, positions, MAX_PLAYERS);
+	func_469830(delta_time, positions[0], positions[1]);
+	func_46b4e0(MAX_PLAYERS, positions, delta_time);
+	func_46bbb0(delta_time);
+	func_46cc50(positions, MAX_PLAYERS, delta_time);
+	func_46d080(delta_time);
+	func_51a6f0(delta_time);
+	func_51a7f0(delta_time);
+}
+
+// FUNCTION: 0x515270
+void set_application_render_states(void *env, float x, float y, float width, float height, float original_width,
+	float original_height, float width_viewangle, float height_viewangle)
+{
+	int render_screen_width = get_screen_width(main_screen);
+	int render_screen_height = get_screen_height(main_screen);
+	float new_width_viewangle = (float)atan((float)tan(width_viewangle * 0.5f) * 1.0f) * 2.0f;
+	float new_height_viewangle = (float)atan((float)tan(height_viewangle * 0.5f) * 1.0f) * 2.0f;
+
+	func_4357c0(env, x, y, x + width, y + height);
+	func_435820(env, render_screen_width * 0.5f + x, render_screen_height * 0.5f + y);
+	func_435850(env, width, height, new_width_viewangle, new_height_viewangle, 4);
+}
+
+// FUNCTION: 0x515360
+void insert_car_object_into_application(ENTITY *en, INSTANCE_3D *instance, int cockpit_instance)
+{
+	int count;
+
+	application_car_objects[number_of_application_car_objects].en = en;
+	application_car_objects[number_of_application_car_objects].inst3d = instance;
+	application_car_objects[number_of_application_car_objects].unknown_4 = func_43f160(instance->id);
+	application_car_objects[number_of_application_car_objects].light_blend = 0.0f;
+	application_car_objects[number_of_application_car_objects].track_light = 0;
+	application_car_objects[number_of_application_car_objects].phase = 0.0f;
+	if (OBJECT_3D_ID_VALID(func_45e610()))
+		application_car_objects[number_of_application_car_objects].track_light = func_465590(&instance->vp.position);
+	if (application_car_objects[number_of_application_car_objects].track_light)
+	{
+		application_car_objects[number_of_application_car_objects].next_light =
+		*application_car_objects[number_of_application_car_objects].track_light;
+		application_car_objects[number_of_application_car_objects].light =
+		*application_car_objects[number_of_application_car_objects].track_light;
+	}
+	for (count = 0; count < MAX_PLAYERS; count++)
+		application_car_objects[number_of_application_car_objects].translucency[count] = 1.0f;
+	func_4430b0(instance);
+	number_of_application_car_objects++;
+}
+
+// FUNCTION: 0x5154e0
+void insert_misc_object_into_application(INSTANCE_3D *instance)
+{
+	application_misc_objects[number_of_application_misc_objects] = instance;
+	func_4430b0(instance);
+	number_of_application_misc_objects++;
+}
+
+// FUNCTION: 0x515500
+void func_515500(void)
+{
+	func_516380();
+	func_516220();
+}
+
+// FUNCTION: 0x515510
+void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency)
+{
+	int count;
+
+	for (count = 0; count < number_of_application_car_objects; count++)
+		if (application_car_objects[count].en == en)
+		{
+			application_car_objects[count].translucency[player_index] = translucency;
+			return;
+		}
+}
+
+// FUNCTION: 0x515570
+void set_application_car_objects_translucency(int player_index)
+{
+	int count;
+	int int_value;
+
+	for (count = 0; count < number_of_application_car_objects; count++)
+	{
+		if (application_car_objects[count].translucency[player_index] < 1.0f)
+		{
+			int_value = (int)(application_car_objects[count].translucency[player_index] * 255.0f);
+			application_car_objects[count].inst3d->translucency = int_value;
+			application_car_objects[count].inst3d->translucent = 1;
+		}
+		else
+		{
+			application_car_objects[count].inst3d->translucency = 255;
+			application_car_objects[count].inst3d->translucent = 0;
+		}
+	}
+}
+
+// FUNCTION: 0x515610
+void func_515610(APPLICATION_RENDER_SETTINGS *render_info)
+{
+	if (render_info->first_car)
+	{
+		int available[NUM_SHADOW_TEXTURES];
+		int used[NUM_SHADOW_TEXTURES];
+		int count;
+		VIEW_CAR *car;
+
+		for (count = 0; count < NUM_SHADOW_TEXTURES; count++)
+		{
+			used[count] = 0;
+			available[count] = render_info->shadow_textures[count];
+		}
+		for (car = render_info->first_car; car; car = car->next)
+		{
+			int object;
+			int size;
+
+			func_43f830(car->inst3d);
+			car->inst3d->shadowed = 0;
+			object = func_4386b0(car->inst3d->id);
+			size = func_4361c0(object, car->inst3d->unknown_c);
+			if (size < NUM_SHADOW_TEXTURES)
+			{
+				if (available[size] > 0)
+				{
+					available[size]--;
+					used[size]++;
+				}
+				else
+				{
+					int found = 0;
+
+					for (count = size; count >= 0; count--)
+						if (!found && available[count] > 0)
+						{
+							found = 1;
+							available[count]--;
+							used[count]++;
+						}
+					if (!found)
+						for (count = size + 1; count < NUM_SHADOW_TEXTURES; count++)
+							if (!found && available[count] > 0)
+							{
+								available[count]--;
+								used[count]++;
+								car->inst3d->shadowed = 1;
+								car->inst3d->shadow_texture = count;
+								found = 1;
+							}
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x515740
+void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_info, int player, int render_target)
+{
+	int number_of_cars;
+	int count;
+	VIEW_CAR *last_car;
+	VIEW_CAR *car = 0;
+	VIEW_CAR *first_car = 0;
+
+	render_info->first_car = 0;
+	number_of_cars = 0;
+	last_car = 0;
+	for (count = 0; count < number_of_application_car_objects; count++)
+	{
+		int visibility_flag = 1 << (player * 2 + render_target);
+		unsigned int flags = ((CAR_ENTITY *)application_car_objects[count].en->data)->visibility_flags;
+
+		flags &= visibility_flag ^ 0xff;
+		if (application_car_objects[count].inst3d->visible)
+		{
+			INSTANCE_3D *instance = application_car_objects[count].inst3d;
+
+			func_43ebc0(instance);
+			func_4386b0(instance->id);
+			if (func_43ed40(instance) != 3)
+			{
+				int visible_from_camera = 1;
+
+				if (render_info->camera_en && !func_4d4fa0(render_info->camera_en, application_car_objects[count].en))
+					visible_from_camera = 0;
+				flags |= (1 << (player * 2 + render_target));
+				if (visible_from_camera)
+				{
+					VIEW_CAR *new_car = &render_info->view_cars[number_of_cars];
+
+					new_car->next = 0;
+					new_car->state = &application_car_objects[count];
+					new_car->inst3d = instance;
+					new_car->prev = 0;
+					number_of_cars++;
+					if (application_car_objects[count].en->type == ENTITY_TYPE_CAR)
+						scan_application_car_object_light_flares(render_info, application_car_objects[count].en, instance);
+					if (func_4d5000(render_info->camera_en, application_car_objects[count].en))
+						last_car = new_car;
+					else
+					{
+						if (!car)
+						{
+							car = new_car;
+							first_car = new_car;
+						}
+						else if (new_car->inst3d->distance > car->inst3d->distance)
+						{
+							while (car->next)
+							{
+								if (new_car->inst3d->distance < car->next->inst3d->distance)
+								{
+									new_car->next = car->next;
+									new_car->prev = car;
+									car->next->prev = new_car;
+									car->next = new_car;
+									car = new_car;
+									break;
+								}
+								car = car->next;
+							}
+							if (!car->next)
+							{
+								car->next = new_car;
+								new_car->next = 0;
+								new_car->prev = car;
+								car = new_car;
+							}
+						}
+						else
+						{
+							while (car->prev)
+							{
+								if (new_car->inst3d->distance > car->prev->inst3d->distance)
+								{
+									new_car->next = car;
+									car->prev->next = new_car;
+									new_car->prev = car->prev;
+									car->prev = new_car;
+									car = new_car;
+									break;
+								}
+								car = car->prev;
+							}
+							if (!car->prev)
+							{
+								car->prev = new_car;
+								new_car->next = car;
+								new_car->prev = 0;
+								first_car = new_car;
+								car = new_car;
+							}
+						}
+						render_info->first_car = first_car;
+					}
+				}
+			}
+		}
+		((CAR_ENTITY *)application_car_objects[count].en->data)->visibility_flags = flags;
+	}
+	if (last_car)
+	{
+		last_car->next = render_info->first_car;
+		if (render_info->first_car)
+			render_info->first_car->prev = last_car;
+		render_info->first_car = last_car;
+	}
+}
+
+// FUNCTION: 0x515990
+void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *render_info, ENTITY *en, INSTANCE_3D *inst3d)
+{
+	VECTOR pos;
+	VECTOR face;
+	CAR_LIGHT *brake_light;
+	float brake_strength;
+	VECTOR offset;
+	float headlight_strength = func_45e7e0();
+	RGB_COLOUR col;
+	int r;
+	CAR_LIGHT *headlight;
+	int g;
+	int b;
+	CAR_LIGHT_SOURCE *light;
+
+	brake_strength = headlight_strength > 0.2f ? headlight_strength : 0.2f;
+	brake_strength = ((CAR_ENTITY *)en->data)->brake_light_strength * brake_strength;
+	if (inst3d->translucent)
+	{
+		float factor = (int)inst3d->translucency / 255.0f;
+
+		headlight_strength *= factor;
+		brake_strength *= factor;
+	}
+	for (headlight = ((CAR_ENTITY *)en->data)->headlights; headlight; headlight = headlight->next)
+	{
+		light = headlight->light;
+		pos = inst3d->vp.position;
+		func_42c3a0(&offset, &inst3d->vp, &light->position);
+		pos.x += offset.x;
+		pos.y += offset.y;
+		pos.z += offset.z;
+		pos.w += offset.w;
+		func_42c3a0(&face, &inst3d->vp, &light->face);
+		float_to_int(light->colour.r * 255.0f * headlight_strength, &r);
+		float_to_int(light->colour.g * 255.0f * headlight_strength, &g);
+		float_to_int(light->colour.b * 255.0f * headlight_strength, &b);
+		col.r = r;
+		col.g = g;
+		col.b = b;
+		col.a = 255;
+		func_46ee10(2, &pos, &face, col, 1.2f, headlight->flare);
+	}
+
+	{
+		CAR_LIGHT *rear_light;
+
+		for (rear_light = ((CAR_ENTITY *)en->data)->rear_lights; rear_light; rear_light = rear_light->next)
+		{
+			light = rear_light->light;
+			pos = inst3d->vp.position;
+			func_42c3a0(&offset, &inst3d->vp, &light->position);
+			pos.x += offset.x;
+			pos.y += offset.y;
+			pos.z += offset.z;
+			pos.w += offset.w;
+			func_42c3a0(&face, &inst3d->vp, &light->face);
+			float_to_int(light->colour.r * 255.0f * headlight_strength, &r);
+			float_to_int(light->colour.g * 255.0f * headlight_strength, &g);
+			float_to_int(light->colour.b * 255.0f * headlight_strength, &b);
+			col.r = r;
+			col.g = g;
+			col.b = b;
+			col.a = 255;
+			func_46ee10(3, &pos, &face, col, 0.3f, rear_light->flare);
+		}
+	}
+	for (brake_light = ((CAR_ENTITY *)en->data)->brake_lights; brake_light; brake_light = brake_light->next)
+	{
+		light = brake_light->light;
+		pos = inst3d->vp.position;
+		func_42c3a0(&offset, &inst3d->vp, &light->position);
+		pos.x += offset.x;
+		pos.y += offset.y;
+		pos.z += offset.z;
+		pos.w += offset.w;
+		func_42c3a0(&face, &inst3d->vp, &light->face);
+		col.r = (unsigned char)(light->colour.r * 255.0f * brake_strength);
+		col.g = (unsigned char)(light->colour.g * 255.0f * brake_strength);
+		col.b = (unsigned char)(light->colour.b * 255.0f * brake_strength);
+		col.a = 255;
+		func_46ee10(3, &pos, &face, col, 0.3f, brake_light->flare);
+	}
+
+}
+
+// FUNCTION: 0x515d50
+int func_515d50(void)
+{
+	return 0;
+}
+
+// FUNCTION: 0x515d60
+void func_515d60(TEXTURE *texture)
+{
+	data_594b10 = texture;
+}
+
+// FUNCTION: 0x515d70
+TEXTURE *func_515d70(void)
+{
+	return data_594b10;
+}
+
+// FUNCTION: 0x515d80
+void draw_application_2d_scene(void)
+{
+	func_4357c0(main_3d_env, 0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
+	func_435ec0(main_3d_env);
+	if (func_428ec0())
+	{
+		draw_application_mirror_textures();
+		func_52bf50();
+		func_428fa0();
+	}
+}
+
+// FUNCTION: 0x515df0
+void draw_application_mirror_textures(void)
+{
+	int player_index;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MIRROR];
+
+		if (render_info->valid && render_info->drawable)
+		{
+			void *texture = func_443080(player_index);
+
+			if (texture)
+				func_418460(render_info->x1, render_info->y1, render_info->x2, render_info->y2, default_font_colour, texture);
+		}
+	}
+}
+
+// FUNCTION: 0x515e50
+void func_515e50(void)
+{
+	func_437040();
+	func_4459d0();
+	if (func_45dce0())
+	{
+		RGB_COLOUR colour = func_45e6c0();
+
+		if (colour.a)
+		{
+			func_435f80(main_3d_env, colour);
+			func_435a20(main_3d_env, 1);
+			return;
+		}
+	}
+	func_435a20(main_3d_env, 2);
+}
+
+// FUNCTION: 0x515ec0
+void update_render_target_system(void)
+{
+	func_515e50();
+	update_environment_map_render_targets();
+	update_application_render_targets();
+}
+
+// FUNCTION: 0x515ed0
+void draw_application_create_car_lists(void)
+{
+	int player_index;
+
+	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		int render_target;
+
+		set_application_car_objects_translucency(player_index);
+		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
+		{
+			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+
+			if (render_info->valid && render_info->drawable)
+			{
+				switch (render_target)
+				{
+					case RENDER_TARGET_MAIN:
+					case RENDER_TARGET_MIRROR:
+						set_application_3d_environment_settings(render_info, 4);
+						func_445a30(render_info->flare_list);
+						scan_application_car_objects_for_view(render_info, player_index, render_target);
+						break;
+				}
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x515f60
+void process_shadows(void)
+{
+	int count;
+	VIEWPOINT shadow_matrix;
+	VECTOR light_direction;
+	float xmax;
+	float zmax;
+	float distance;
+
+	if (!func_443090(0))
+		return;
+	light_direction = func_45e760();
+	for (count = 0; count < number_of_application_car_objects; count++)
+	{
+		float x;
+		float y;
+		INSTANCE_3D *instance;
+
+		if (application_car_objects[count].shadow_index == -1)
+			continue;
+		instance = application_car_objects[count].inst3d;
+		if (func_466810(instance, &xmax, &zmax, &x, &y))
+		{
+			float height_viewangle;
+
+			distance = xmax / (float)tan(RAD(22.5));
+			height_viewangle = (float)atan(zmax / distance) * 2.0f;
+			func_42a2a0(&shadow_matrix, 0.0f, (float)RAD(90.0), 0.0f, 0.0f, 0.0f, 0.0f);
+			shadow_matrix.position.x = -x;
+			shadow_matrix.position.y = -y;
+			shadow_matrix.position.z = distance;
+			shadow_matrix.position.w = 1.0f;
+			func_4357f0(main_3d_env, 100.0f, 0.01f, 1.0f, 0.0f);
+			func_4357c0(main_3d_env, 0.0f, 0.0f, data_7ba530 - 0.5f, data_7ba51c - 0.5f);
+			func_435850(main_3d_env, (float)data_7ba530, (float)data_7ba51c, (float)RAD(45.0), height_viewangle, 4);
+			func_435ec0(main_3d_env);
+			if (func_43f4e0())
+			{
+				func_448100(&shadow_matrix);
+				func_447d90(instance, application_car_objects[count].shadow_index, &light_direction, func_466720(instance),
+					func_466770(instance), application_car_objects[count].visible);
+				func_448400();
+				func_43f6d0();
+			}
+		}
+	}
+}
+
+// FUNCTION: 0x516120
+void func_516120(void)
+{
+	func_443050();
+	switch (data_8ccc94)
+	{
+		case 0:
+		case 1:
+			func_442d50(2, 128, 128);
+			break;
+		case 2:
+		default:
+			func_442d50(2, 256, 256);
+			break;
+	}
+	func_442e60(4, 128, 128);
+	func_443060();
+}
+
+// FUNCTION: 0x516170
+void func_516170(void)
+{
+	func_46f090(800);
+}
+
+// FUNCTION: 0x516180
+void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx)
+{
+	if (!render_info->valid)
+		return;
+	func_4357f0(main_3d_env, 4000.0f, render_info->distance_factor, 1.0f, 0.0f);
+	func_4357c0(main_3d_env, render_info->viewport_x1, render_info->viewport_y1, render_info->viewport_x2 - 0.001f,
+		render_info->viewport_y2 - 0.001f);
+	func_435850(main_3d_env, render_info->viewport_x2 - render_info->viewport_x1,
+		render_info->viewport_y2 - render_info->viewport_y1, render_info->width_view_angle, render_info->height_view_angle,
+		viewcone_approx);
+	func_4357a0(main_3d_env, &render_info->vp);
+	func_435ec0(main_3d_env);
+}
+
+// FUNCTION: 0x516220
+void func_516220(void)
+{
+	int loop;
+	MISC_OBJECT_SECTOR *sector;
+	int count;
+	int size;
+	int size2;
+	int number;
+
+	if (!number_of_application_misc_objects)
+		return;
+	application_misc_sector_size = func_45e660();
+	application_misc_object_sector_width = func_45e3c0();
+	application_misc_object_sector_height = func_45e3d0();
+	size = application_misc_object_sector_height * application_misc_object_sector_width * sizeof(MISC_OBJECT_SECTOR);
+	misc_object_sectors = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D), size, 0);
+	memset(misc_object_sectors, 0, size);
+	number = 0;
+	for (count = 0; count < number_of_application_misc_objects; count++)
+	{
+		float x1 = application_misc_objects[count]->vp.position.x;
+		float z1 = application_misc_objects[count]->vp.position.z;
+
+		sector = func_5165c0(x1, z1);
+		if (sector)
+		{
+			sector->number_of_objects++;
+			number++;
+		}
+	}
+	size2 = number * sizeof(INSTANCE_3D **);
+	application_misc_object_sector_objects = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D), size2, 0);
+	memset(application_misc_object_sector_objects, 0, size2);
+	{
+		INSTANCE_3D ***objects = application_misc_object_sector_objects;
+
+		for (loop = 0; loop < application_misc_object_sector_width * application_misc_object_sector_height; loop++)
+		{
+			if (misc_object_sectors[loop].number_of_objects)
+			{
+				misc_object_sectors[loop].objects = objects;
+				objects += misc_object_sectors[loop].number_of_objects;
+				misc_object_sectors[loop].number_of_objects = 0;
+			}
+		}
+	}
+	for (loop = 0; loop < number_of_application_misc_objects; loop++)
+	{
+		float x2 = application_misc_objects[loop]->vp.position.x;
+		float z2 = application_misc_objects[loop]->vp.position.z;
+
+		sector = func_5165c0(x2, z2);
+		if (sector)
+		{
+			sector->objects[sector->number_of_objects] = application_misc_objects + loop;
+			sector->number_of_objects += 1;
+		}
+	}
+}
+
+// FUNCTION: 0x516380
+void func_516380(void)
+{
+	if (misc_object_sectors)
+	{
+		safe_free(get_game_memory_pool(GAME_POOL_3D), misc_object_sectors);
+		misc_object_sectors = 0;
+	}
+	if (application_misc_object_sector_objects)
+	{
+		safe_free(get_game_memory_pool(GAME_POOL_3D), application_misc_object_sector_objects);
+		application_misc_object_sector_objects = 0;
+	}
+}
+
+// FUNCTION: 0x5163f0
+void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info)
+{
+	int column;
+	int row;
+	int z;
+	VECTOR *scan_origin;
+	int x;
+
+	if (!misc_object_sectors)
+		return;
+	scan_origin = get_render_target_scan_origin(render_info);
+	if (!func_45e3e0(scan_origin->x, scan_origin->z, &column, &row))
+		return;
+	for (z = -render_info->sector_scan_radius / 4; z <= render_info->sector_scan_radius / 4; z++)
+		for (x = -render_info->sector_scan_radius / 4; x <= render_info->sector_scan_radius / 4; x++)
+		{
+			int sector_x = x + column;
+			int sector_z = z + row;
+
+			if (sector_x >= 0 && sector_x < application_misc_object_sector_width && sector_z >= 0 &&
+				sector_z < application_misc_object_sector_height)
+			{
+				int loop;
+				MISC_OBJECT_SECTOR *sector = &misc_object_sectors[sector_z * application_misc_object_sector_width + sector_x];
+
+				for (loop = 0; loop < sector->number_of_objects; loop++)
+				{
+					if ((*sector->objects[loop])->visible)
+					{
+						double sqr_range = func_42b950(&render_info->vp.position, &(*sector->objects[loop])->vp.position);
+
+						if (sqr_range < 150.0 * 150.0)
+						{
+							float range = (float)sqrt(sqr_range);
+
+							if (range < 100.0f)
+							{
+								(*sector->objects[loop])->translucent = 0;
+								(*sector->objects[loop])->translucency = 255;
+							}
+							else
+							{
+								range -= 100.0f;
+								range = (float)(range * 0.02);
+								(*sector->objects[loop])->translucent = 1;
+								(*sector->objects[loop])->translucency = 255 - (int)(range * 255.0f);
+							}
+							func_43f830(*sector->objects[loop]);
+						}
+					}
+				}
+			}
+		}
+}
+
+// FUNCTION: 0x5165c0
+MISC_OBJECT_SECTOR *func_5165c0(float x, float z)
+{
+	int column;
+	int row;
+
+	if (func_45e3e0(x, z, &column, &row))
+		return &misc_object_sectors[row * application_misc_object_sector_width + column];
+	return 0;
+}

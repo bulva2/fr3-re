@@ -98,7 +98,9 @@ typedef struct
 	float previous_interpolant;
 	char data_74[0x4];
 	struct CAR_PHYSICS_STRUCT *physics;
-	char data_7c[0xc];
+	int data_7c;
+	unsigned int visibility_flags;
+	int data_84;
 	LIST_ROOT ghost_root;
 	LIST_LINK director_active_subject_link;
 	LIST_LINK director_subject_history_link;
@@ -124,7 +126,12 @@ typedef struct
 	struct CAR_DATA_208_STRUCT *data_208;
 	char data_20c[0x14];
 	float data_220;
-	char data_224[0x128];
+	float brake_light_strength;
+	char data_228[0x48];
+	struct CAR_LIGHT_STRUCT *headlights;
+	struct CAR_LIGHT_STRUCT *rear_lights;
+	struct CAR_LIGHT_STRUCT *brake_lights;
+	char data_27c[0xd0];
 } CAR_ENTITY;
 
 /* A director's part of the screen: the size, as a share of the area given by the two corners. */

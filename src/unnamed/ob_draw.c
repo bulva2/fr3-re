@@ -1,9 +1,8 @@
 /* Entity system, ob_draw.c (our name, after FR2's file layout): draws the obstacles. */
 
+#include <app3d.h>
 #include <entity.h>
 #include <ent_data.h>
-
-extern void func_5154e0(char *object);
 
 // FUNCTION: 0x4d9940
 void scan_obstacle_entity_3d_object_fn(ENTITY *en)
@@ -12,7 +11,7 @@ void scan_obstacle_entity_3d_object_fn(ENTITY *en)
 	unsigned char visible = raw->visible;
 
 	if (visible)
-		func_5154e0(raw->object);
+		insert_misc_object_into_application((INSTANCE_3D *)raw->object);
 }
 
 // FUNCTION: 0x4d9970

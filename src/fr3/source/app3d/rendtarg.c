@@ -120,32 +120,32 @@ void create_application_render_target(int player_index, int render_target)
 			switch (data_8ccc94)
 			{
 				case 0:
-					render_info->field_228 = 0;
-					render_info->field_22c = 2;
-					render_info->field_230 = 2;
-					render_info->field_234 = 6;
+					render_info->shadow_textures[0] = 0;
+					render_info->shadow_textures[1] = 2;
+					render_info->shadow_textures[2] = 2;
+					render_info->shadow_textures[3] = 6;
 					break;
 				case 1:
 				case 2:
 				default:
-					render_info->field_228 = 2;
-					render_info->field_22c = 2;
-					render_info->field_230 = 2;
-					render_info->field_234 = 6;
+					render_info->shadow_textures[0] = 2;
+					render_info->shadow_textures[1] = 2;
+					render_info->shadow_textures[2] = 2;
+					render_info->shadow_textures[3] = 6;
 					break;
 			}
 			break;
 		case RENDER_TARGET_MIRROR:
-			render_info->field_228 = 0;
-			render_info->field_22c = 2;
-			render_info->field_230 = 2;
-			render_info->field_234 = 6;
+			render_info->shadow_textures[0] = 0;
+			render_info->shadow_textures[1] = 2;
+			render_info->shadow_textures[2] = 2;
+			render_info->shadow_textures[3] = 6;
 			break;
 		case RENDER_TARGET_ENVMAP:
-			render_info->field_228 = 0;
-			render_info->field_22c = 0;
-			render_info->field_230 = 0;
-			render_info->field_234 = 0;
+			render_info->shadow_textures[0] = 0;
+			render_info->shadow_textures[1] = 0;
+			render_info->shadow_textures[2] = 0;
+			render_info->shadow_textures[3] = 0;
 			break;
 		default:
 #line 375 "\fr3\source\app3d\rendtarg.c"

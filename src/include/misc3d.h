@@ -19,4 +19,6 @@ extern void initialise_misc_3d_icons(void);
 extern TEXTURE *get_misc_3d_player_icon_texture(void);
 extern TEXTURE *get_misc_3d_draft_icon_texture(void);
 
+extern void func_515d60(TEXTURE *texture);		/* app3d.c */
+
 #endif

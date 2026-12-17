@@ -593,5 +593,13 @@ Worked:
 - A call's float argument pushed straight from the FPU in one branch each: write the call in every branch. Stored to a slot and
   pushed: a named local for each argument.
 
+- **app3d.c (33 of 33)**: an invariant computed after the loop's first test (`1 << (...)`, the address of `array[n]`) is written
+  inside the loop, not before it (`&x->view_cars[number_of_cars]`, not a pointer that is stepped).
+- `fld [z]; fstp [esp]; mov reg,[x]; push reg` for two float arguments: both go through float locals.
+- A call with the same constant in two registers (`mov ebx,80; mov eax,2; mov edx,ebx`) under a `switch`: the call is in every case.
+- `(angle) * PI / 180.0` and `(angle) * (PI / 180.0)` can differ in the last bit of the constant, and so does folding it from a
+  local (`width = 70.0f; tan(RAD(width) * 0.5)`): try these when one bit of a double is wrong.
+- A stack parameter makes every later one a stack parameter too: no `__stdcall` or pragma needed for `(float x, float z, int *a)`.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

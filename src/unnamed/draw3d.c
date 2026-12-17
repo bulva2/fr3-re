@@ -20,7 +20,6 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define VECTOR_ADD(v, a, b) ((v).x = (a).x + (b).x, (v).y = (a).y + (b).y, (v).z = (a).z + (b).z, (v).w = (a).w + (b).w)
 #define MAX_VISIBLE_SECTORS 1024
-#define MAX_DRAWN_CARS 32
 
 typedef struct
 {
@@ -39,10 +38,9 @@ typedef struct
 
 extern int data_5b370c;
 extern void *data_594b0c;
-extern CAR_3D_STATE car_3d_state_table[MAX_DRAWN_CARS];
-extern int data_8f6e9c;
-extern int data_8f6ea0;
-extern void *data_8f6ea8;
+extern int number_of_application_car_objects;
+extern int number_of_application_misc_objects;
+extern void *main_3d_env;
 extern RGB_COLOUR default_font_colour;
 extern RGB_COLOUR default_font_shadow_colour;
 
@@ -138,14 +136,6 @@ extern int func_4e3b80(ENTITY *director, float *intensity);
 extern ENTITY *get_session_entity(void);
 extern void visual_update_entity_3d_objects(void);
 extern int get_time_acceleration_loop_iterations(void);
-extern void func_514d40(float delta_time);
-extern void func_515570(int player_index);
-extern void func_515610(APPLICATION_RENDER_SETTINGS *render_info);
-extern void func_515ec0(void);
-extern void func_515ed0(void);
-extern void func_515f60(void);
-extern void func_516180(APPLICATION_RENDER_SETTINGS *render_info, int x);
-extern void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info);
 extern int func_524900(void);
 
 VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
@@ -205,8 +195,8 @@ void func_51a990(void)
 	func_46ee00();
 	number_of_visible_sectors = 0;
 	visual_update_entity_3d_objects();
-	func_465550(data_8f6ea8);
-	func_515ec0();
+	func_465550(main_3d_env);
+	update_render_target_system();
 }
 
 // FUNCTION: 0x51a9c0
@@ -218,12 +208,12 @@ void func_51a9c0(void)
 // FUNCTION: 0x51a9d0
 void draw_application_3d_scene(void)
 {
-	func_514d40(get_time_acceleration_loop_iterations() * game_delta_time);
+	update_application_dynamic_objects(get_time_acceleration_loop_iterations() * game_delta_time);
 	func_4642a0(get_time_acceleration_loop_iterations() * game_delta_time);
 	if (application_render_setting_table[0][RENDER_TARGET_MAIN].valid)
 		func_464950(1, &application_render_setting_table[0][RENDER_TARGET_MAIN].vp.position);
 	func_51a990();
-	func_515ed0();
+	draw_application_create_car_lists();
 	draw_application_horizon_objects();
 	func_51adb0();
 	draw_application_track_sectors();
@@ -257,7 +247,7 @@ void func_51aab0(void *instance)
 		func_4361b0(0);
 		func_442d30(get_misc_3d_environment_texture());
 		func_4370d0(render_info->render_list);
-		func_516180(render_info, 4);
+		set_application_3d_environment_settings(render_info, 4);
 		func_51a920(render_info, 0, 0, 1);
 		if (func_43f4e0())
 		{
@@ -283,11 +273,11 @@ void draw_application_horizon_objects(void)
 	if (fog == 0.0f)
 		fog = 1.0f;
 	if (func_45e6f0())
-		func_435a60(data_8f6ea8, func_45e6d0(), func_45e6e0());
+		func_435a60(main_3d_env, func_45e6d0(), func_45e6e0());
 	else if (OBJECT_3D_ID_VALID(func_45e620()))
-		func_435a60(data_8f6ea8, func_45e6d0(), func_43f150(func_45e620()) / fog);
+		func_435a60(main_3d_env, func_45e6d0(), func_43f150(func_45e620()) / fog);
 	else
-		func_435a60(data_8f6ea8, func_45e6d0(), 4000.0f / fog);
+		func_435a60(main_3d_env, func_45e6d0(), 4000.0f / fog);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
@@ -296,7 +286,7 @@ void draw_application_horizon_objects(void)
 			if (render_info->valid && render_info->drawable)
 			{
 				func_4370d0(render_info->render_list);
-				func_516180(render_info, 4);
+				set_application_3d_environment_settings(render_info, 4);
 				if (render_target == RENDER_TARGET_MAIN)
 				{
 					if (player_index == 0)
@@ -340,10 +330,10 @@ void func_51adb0(void)
 	VIEW_CAR *car;
 	int loop;
 
-	for (loop = 0; loop < data_8f6e9c; loop++)
+	for (loop = 0; loop < number_of_application_car_objects; loop++)
 	{
-		car_3d_state_table[loop].shadow_index = -1;
-		car_3d_state_table[loop].visible = 0;
+		application_car_objects[loop].shadow_index = -1;
+		application_car_objects[loop].visible = 0;
 	}
 	if (get_application_main_render_target_count() > 1)
 		max_shadows = 2;
@@ -373,7 +363,7 @@ void func_51adb0(void)
 			shadow_index += shadow_count;
 		}
 	}
-	func_515f60();
+	process_shadows();
 }
 
 // FUNCTION: 0x51aed0
@@ -392,9 +382,9 @@ void draw_application_track_sectors(void)
 	if (fog == 0.0f)
 		fog = 1.0f;
 	if (func_45e6f0())
-		func_435a60(data_8f6ea8, func_45e6d0(), func_45e6e0());
+		func_435a60(main_3d_env, func_45e6d0(), func_45e6e0());
 	else
-		func_435a60(data_8f6ea8, func_45e6d0(), 1000.0f / fog);
+		func_435a60(main_3d_env, func_45e6d0(), 1000.0f / fog);
 	bias = -1.0f;
 	func_416860(0, 8, *(unsigned int *)&bias);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
@@ -407,9 +397,9 @@ void draw_application_track_sectors(void)
 				func_445a30(render_info->flare_list);
 				func_4370d0(render_info->render_list);
 				if (render_target == RENDER_TARGET_MAIN)
-					func_516180(render_info, 3);
+					set_application_3d_environment_settings(render_info, 3);
 				else
-					func_516180(render_info, 4);
+					set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 1, 0);
 				if (func_43f4e0())
 				{
@@ -493,9 +483,9 @@ void draw_application_track_objects(void)
 			{
 				func_4370d0(render_info->render_list);
 				if (render_target == RENDER_TARGET_MAIN)
-					func_516180(render_info, 3);
+					set_application_3d_environment_settings(render_info, 3);
 				else
-					func_516180(render_info, 4);
+					set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 1, 0);
 				if (func_43f4e0())
 				{
@@ -523,7 +513,7 @@ void draw_application_track_objects(void)
 // FUNCTION: 0x51b330
 void draw_application_misc_3d_objects(void)
 {
-	if (data_8f6ea0)
+	if (number_of_application_misc_objects)
 	{
 		int render_target;
 		int player_index;
@@ -536,7 +526,7 @@ void draw_application_misc_3d_objects(void)
 				if (render_info->valid && render_info->drawable)
 				{
 					func_4370d0(render_info->render_list);
-					func_516180(render_info, 4);
+					set_application_3d_environment_settings(render_info, 4);
 					func_51a920(render_info, 0, 0, 0);
 					if (func_43f4e0())
 					{
@@ -564,7 +554,7 @@ void draw_application_3d_objects(void)
 	{
 		int render_target;
 
-		func_515570(player_index);
+		set_application_car_objects_translucency(player_index);
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
 			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
@@ -577,7 +567,7 @@ void draw_application_3d_objects(void)
 					case RENDER_TARGET_MAIN:
 					case RENDER_TARGET_MIRROR:
 						func_4370d0(render_info->render_list);
-						func_516180(render_info, 4);
+						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
 						{
@@ -597,12 +587,12 @@ void draw_application_translucent_lists(void)
 {
 	int player_index;
 
-	func_435a20(data_8f6ea8, 2);
+	func_435a20(main_3d_env, 2);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		int render_target;
 
-		func_515570(player_index);
+		set_application_car_objects_translucency(player_index);
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
 			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
@@ -611,7 +601,7 @@ void draw_application_translucent_lists(void)
 			{
 				func_442d30(func_443070(player_index));
 				func_4370d0(render_info->render_list);
-				func_516180(render_info, 4);
+				set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 0, 0);
 				if (func_43f4e0())
 				{
@@ -631,7 +621,7 @@ void draw_application_3d_fog_effect(void)
 
 	if (render_info->valid && render_info->drawable)
 	{
-		func_516180(render_info, 4);
+		set_application_3d_environment_settings(render_info, 4);
 		func_51a920(render_info, 0, 0, 0);
 		if (func_43f4e0())
 		{
@@ -659,7 +649,7 @@ void draw_application_light_flare_systems(void)
 					case RENDER_TARGET_MAIN:
 					case RENDER_TARGET_MIRROR:
 						func_4370d0(render_info->render_list);
-						func_516180(render_info, 4);
+						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
 						{
@@ -699,7 +689,7 @@ void draw_application_3d_special_effect_layers(void)
 		dof_active = 0;
 		if (render_info->valid && render_info->drawable)
 		{
-			func_516180(render_info, 4);
+			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
 			if (director)
 				dof_active = func_4e3b80(director, &dof_intensity);
@@ -736,7 +726,7 @@ void draw_application_3d_special_effect_layers(void)
 
 		if (render_info->valid && render_info->drawable)
 		{
-			func_516180(render_info, 4);
+			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
 			func_44ae90(1);
 			if (director)
@@ -778,7 +768,7 @@ void draw_application_3d_drafting_effect(void)
 
 		if (get_application_drafting_effect_enabled(player_index) && render_info->valid && render_info->drawable)
 		{
-			func_516180(render_info, 4);
+			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
 			if (func_43f4e0())
 			{
@@ -860,7 +850,7 @@ void func_51b9c0(void)
 
 				if (strength > 0.0f)
 				{
-					func_516180(render_info, 4);
+					set_application_3d_environment_settings(render_info, 4);
 					func_51a920(render_info, 0, 0, 0);
 					if (func_43f4e0())
 					{
@@ -907,7 +897,7 @@ void func_51bb30(void)
 						strength = ((CAR_ENTITY *)car->data)->data_220;
 						if (strength > 0.0f)
 						{
-							func_516180(render_info, 4);
+							set_application_3d_environment_settings(render_info, 4);
 							func_51a920(render_info, 0, 0, 0);
 							if (func_43f4e0())
 							{
@@ -963,7 +953,7 @@ void draw_application_particle_systems(void)
 				{
 					case RENDER_TARGET_MAIN:
 						func_4370d0(render_info->render_list);
-						func_516180(render_info, 4);
+						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
 						{
@@ -977,7 +967,7 @@ void draw_application_particle_systems(void)
 						break;
 					case RENDER_TARGET_MIRROR:
 						func_4370d0(render_info->render_list);
-						func_516180(render_info, 4);
+						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
 						{
@@ -1012,7 +1002,7 @@ void func_51bda0(void)
 						case RENDER_TARGET_MAIN:
 						case RENDER_TARGET_MIRROR:
 							func_4370d0(render_info->render_list);
-							func_516180(render_info, 4);
+							set_application_3d_environment_settings(render_info, 4);
 							func_51a920(render_info, 0, 0, 0);
 							if (func_43f4e0())
 							{
@@ -1143,7 +1133,7 @@ void func_51c250(void)
 				{
 					case RENDER_TARGET_MAIN:
 						func_4370d0(render_info->render_list);
-						func_516180(render_info, 4);
+						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
 						{
@@ -1255,7 +1245,7 @@ void func_51c670(void)
 		if (render_info->valid && render_info->drawable)
 		{
 			func_4370d0(render_info->render_list);
-			func_516180(render_info, 4);
+			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
 			if (func_43f4e0())
 			{

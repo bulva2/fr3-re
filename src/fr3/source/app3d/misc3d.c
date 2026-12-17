@@ -30,7 +30,6 @@ extern void func_46b8a0(TEXTURE *texture);
 extern void func_46ca40(TEXTURE *texture);
 extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
 extern void func_46f870(void *object);
-extern void func_515d60(TEXTURE *texture);
 extern void func_52fb10(TEXTURE *texture);
 extern void func_52fb20(TEXTURE *texture);
 
