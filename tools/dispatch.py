@@ -52,17 +52,49 @@ def pop():
     while lines and (not lines[0].strip() or lines[0].startswith('#')):
         lines.pop(0)
     if not lines:
-        return None
+        lines = fallback()
+        if not lines:
+            return None
     QUEUE.write_text(''.join(l + '\n' for l in lines[1:]))
     seconds, name, command = lines[0].split('\t', 2)
     return int(seconds), name, command
+
+
+def fallback():
+    """The queue ran dry: deeper `cgtrace --solve 6` runs over the unmatched functions with markers, the ones traced least
+    recently first, so the CPU never waits for a person. Returns queue lines."""
+    import csv, re
+    marks = {}
+    for f in (ROOT / 'src').rglob('*.c'):
+        if f.parent.name.startswith('_tmp'):
+            continue
+        for a in re.findall(r'// FUNCTION: 0x([0-9a-f]+)', f.read_text(errors='replace')):
+            marks[int(a, 16)] = f
+    rows = [r for r in csv.DictReader(open(ROOT / 'docs' / 'functions.csv')) if r['status'] == 'nonmatching']
+    last = {}
+    if (D / 'done_commands.txt').exists():
+        for n, l in enumerate((D / 'done_commands.txt').read_text().splitlines()):
+            m = re.search(r' (0x[0-9a-f]+) --solve', l)
+            if m:
+                last[int(m[1], 16)] = n
+    rows = [r for r in rows if int(r['address'], 16) in marks]
+    rows.sort(key=lambda r: (last.get(int(r['address'], 16), -1), int(r['size'])))
+    out = []
+    for r in rows[:8]:
+        a = int(r['address'], 16)
+        path = 'F:\\' + str(marks[a].relative_to(ROOT)).replace('/', '\\')
+        out.append(f"10800\tdeep_{r['name']}\twine $HOME/.wine/drive_c/py64/python.exe -u 'F:\\tools\\cgtrace.py' "
+                   f"'{path}' 0x{a:x} --solve 6")
+    if out:
+        log(f'queue empty: {len(out)} deeper cgtrace runs queued')
+    return out
 
 
 def lead(name):
     """A cgtrace job that reached 0 differing instructions by reordering is a lead: note it in leads.txt (for a targeted
     toggles file) and queue, at the front, an `auto` search with the function's own spellings, which starts at once."""
     text = (D / f'{name}.log').read_text(errors='replace') if (D / f'{name}.log').exists() else ''
-    if not name.startswith(('cg_', 'cg3_')) or '\n0 instructions differ' not in '\n' + text:
+    if not name.startswith(('cg_', 'cg3_', 'deep_')) or '\n0 instructions differ' not in '\n' + text:
         return
     command = next((l for l in (D / 'done_commands.txt').read_text().splitlines() if f'\t{name}\t' in l), '') \
         if (D / 'done_commands.txt').exists() else ''
