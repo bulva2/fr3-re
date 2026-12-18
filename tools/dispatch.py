@@ -58,8 +58,69 @@ def pop():
     return int(seconds), name, command
 
 
+def lead(name):
+    """A cgtrace job that reached 0 differing instructions by reordering is a lead: note it in leads.txt (for a targeted
+    toggles file) and queue, at the front, an `auto` search with the function's own spellings, which starts at once."""
+    text = (D / f'{name}.log').read_text(errors='replace') if (D / f'{name}.log').exists() else ''
+    if not name.startswith('cg_') or '\n0 instructions differ' not in '\n' + text:
+        return
+    command = next((l for l in (D / 'done_commands.txt').read_text().splitlines() if f'\t{name}\t' in l), '') \
+        if (D / 'done_commands.txt').exists() else ''
+    parts = command.split("'")
+    if len(parts) < 5:
+        return
+    src, addr = parts[3].replace('F:\\', '').replace('\\', '/'), parts[4].split()[0]
+    with open(D / 'leads.txt', 'a') as f:
+        f.write(f'{time.strftime("%m-%d %H:%M")}\t{name}\t{src}\t{addr}\n')
+    job = f'3600\tauto_{name[3:]}\tpython tools/searchsrc.py {src} {addr} auto 50000 5 2>&1 | tail -14\n'
+    lines = QUEUE.read_text().splitlines(True) if QUEUE.exists() else []
+    QUEUE.write_text(job + ''.join(lines))
+    log(f'lead: {name} reached 0 by reordering; queued auto_{name[3:]}, noted in leads.txt')
+
+
+class Adopted:
+    """A job left running by an earlier dispatcher (its `bash -c` process group leader)."""
+    def __init__(self, pid):
+        self.pid = pid
+
+    def poll(self):
+        try:
+            os.kill(self.pid, 0)
+            return None
+        except ProcessLookupError:
+            return 0
+
+    def wait(self):
+        while self.poll() is None:
+            time.sleep(1)
+
+
+def adopt():
+    """Jobs of an earlier dispatcher, with the time they started and their WINEPREFIX slot."""
+    out = []
+    for d in pathlib.Path('/proc').iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            cmd = (d / 'cmdline').read_bytes().split(b'\0')
+            env = dict(x.split(b'=', 1) for x in (d / 'environ').read_bytes().split(b'\0') if b'=' in x)
+            if cmd[:2] != [b'bash', b'-c'] or os.getpgid(int(d.name)) != int(d.name) or b'WINEPREFIX' not in env:
+                continue
+            ticks = int((d / 'stat').read_text().rsplit(')', 1)[1].split()[19]) / os.sysconf('SC_CLK_TCK')
+            boot = time.time() - float(open('/proc/uptime').read().split()[0])
+            name = pathlib.Path(env[b'WINEPREFIX'].decode()).name
+            n = 1 if name == '.wine' else int(name[5:])
+            out.append((n, int(d.name), boot + ticks))
+        except (OSError, ValueError, IndexError):
+            pass
+    return out
+
+
 def main():
     slots = {n: None for n in range(1, int(os.environ.get('SLOTS', 5)) + 1)}  # n -> (proc, deadline, name, started)
+    for n, pid, started in adopt():
+        slots[n] = (Adopted(pid), started + 3600, f'adopted_{pid}', started)
+        log(f'slot {n}: adopted running job {pid}')
     for n in slots:
         prefix(n)
     last_check = 0
@@ -75,6 +136,7 @@ def main():
                         log(f'slot {n}: {name} killed at its time limit')
                     with open(DONE, 'a') as f:
                         f.write(f'{time.strftime("%m-%d %H:%M")}\t{name}\t{(time.time() - started) / 60:.0f} min\n')
+                    lead(name)
                     slots[n] = None
             if not slots[n]:
                 nxt = pop()
@@ -85,6 +147,8 @@ def main():
                     proc = subprocess.Popen(['bash', '-c', command], cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT,
                                             stdin=subprocess.DEVNULL, start_new_session=True)
                     slots[n] = (proc, time.time() + seconds, name, time.time())
+                    with open(D / 'done_commands.txt', 'a') as f:
+                        f.write(f'{seconds}\t{name}\t{command}\n')
                     log(f'slot {n}: {name} started ({seconds // 60} min limit)')
         if time.time() - last_check > 600:
             last_check = time.time()
