@@ -722,9 +722,12 @@ void restore_completed_goals(int driver_profile_index)
 							if (reward->type == REWARD_TYPE_CHALLENGE && i == reward->value)
 							{
 								int level;
+								int id = reward_element->element_id;
+								int word = id / 32;
+								int bit = id - word * 32;
 
 								for (level = 0; level < goal->number_of_levels; level++)
-									if (goal->rewards[reward_element->element_id / 32][level] & REWARD_BIT(reward_element->element_id)
+									if (1 << bit & goal->rewards[word][level]
 										&& reward->value != -1)
 									{
 										done = 1;

@@ -3376,7 +3376,7 @@ address,size,name,status,score
 0x00499940,135,get_next_goal_reward,nonmatching,67.26
 0x00499a00,136,get_reward,nonmatching,58.49
 0x00499a90,65,reset_completed_goals,nonmatching,24.56
-0x00499ae0,407,restore_completed_goals,nonmatching,36.90
+0x00499ae0,407,restore_completed_goals,nonmatching,76.75
 0x00499c80,221,check_all_goals,nonmatching,80.54
 0x00499d60,10,set_game_focus_lost_function,matching,100.00
 0x00499d70,28,activate_attract_mode_exit_event,matching,100.00
