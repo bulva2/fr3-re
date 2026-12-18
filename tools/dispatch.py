@@ -62,7 +62,7 @@ def lead(name):
     """A cgtrace job that reached 0 differing instructions by reordering is a lead: note it in leads.txt (for a targeted
     toggles file) and queue, at the front, an `auto` search with the function's own spellings, which starts at once."""
     text = (D / f'{name}.log').read_text(errors='replace') if (D / f'{name}.log').exists() else ''
-    if not name.startswith('cg_') or '\n0 instructions differ' not in '\n' + text:
+    if not name.startswith(('cg_', 'cg3_')) or '\n0 instructions differ' not in '\n' + text:
         return
     command = next((l for l in (D / 'done_commands.txt').read_text().splitlines() if f'\t{name}\t' in l), '') \
         if (D / 'done_commands.txt').exists() else ''
@@ -72,10 +72,10 @@ def lead(name):
     src, addr = parts[3].replace('F:\\', '').replace('\\', '/'), parts[4].split()[0]
     with open(D / 'leads.txt', 'a') as f:
         f.write(f'{time.strftime("%m-%d %H:%M")}\t{name}\t{src}\t{addr}\n')
-    job = f'3600\tauto_{name[3:]}\tpython tools/searchsrc.py {src} {addr} auto 50000 5\n'
+    job = f'3600\tauto_{name.split("_", 1)[1]}\tpython tools/searchsrc.py {src} {addr} auto 50000 5\n'
     lines = QUEUE.read_text().splitlines(True) if QUEUE.exists() else []
     QUEUE.write_text(job + ''.join(lines))
-    log(f'lead: {name} reached 0 by reordering; queued auto_{name[3:]}, noted in leads.txt')
+    log(f'lead: {name} reached 0 by reordering; queued auto_{name.split("_", 1)[1]}, noted in leads.txt')
 
 
 class Adopted:
