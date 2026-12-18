@@ -20,10 +20,14 @@ single = [(old, alt, *k) for old, alts, *k in toggles for alt in alts]
 
 
 def keys(items, attr):
-    """Entries named so that most survive a change of spelling: (name or kind, savings/size, occurrence)."""
+    """Entries named so that most survive a change of spelling: (name or kind, savings/size, source lines relative to
+    the function's first, occurrence). The lines tell apart the equal temps a tie is made of."""
     seen, out = collections.Counter(), []
+    lines = [x.first for x in items if getattr(x, 'first', 0)]
+    top = min(lines) if lines else 0
     for x in items:
-        k = (x.name or 'temp', getattr(x, attr))
+        span = (x.first - top, x.last - top) if getattr(x, 'first', 0) else ()
+        k = (x.name or 'temp', getattr(x, attr), *span)
         out.append((*k, seen[k]))
         seen[k] += 1
     return out
@@ -65,7 +69,7 @@ def apply(changes):
 def compile_bodies(bodies):
     """[(difference, code, relocated, Function)] per body; a batch with an error is redone one by one."""
     def batch(part):
-        tracer = cgtrace.Tracer([()] * len(part))
+        tracer = cgtrace.Tracer([()] * len(part), True)
         made = match.compile_variants(target.src, target.text, target.addr, part, tracer)
         if any(m is None for m in made) or len(tracer.functions) != len(made):
             if len(part) == 1:
@@ -76,14 +80,16 @@ def compile_bodies(bodies):
     return [x for made in match.parallel(batch, parts) for x in made]
 
 
-base = target.compile([()])[0]
+base = compile_bodies([target.body])[0]
 print(f'{base[0]} of {len(target.original)} instructions differ; {len(single)} spellings', flush=True)
 if not base[0]:
     sys.exit(0)
 best = cgtrace.solve(target, 3)
 if best[0][0]:
     sys.exit(f'no order of the lists gives the original ({best[0][0]} instructions differ): not a tie')
-goal = lists(target.compile([best[0][1]])[0][3])
+tracer = cgtrace.Tracer([best[0][1]], True)
+match.compile_variants(target.src, target.text, target.addr, [target.body], tracer)
+goal = lists(tracer.functions[0])
 state, now = (), fitness(base)
 print(f'order found; start {now}', flush=True)
 done, tried, last = 0, {()}, time.time()
