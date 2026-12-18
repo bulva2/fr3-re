@@ -51,7 +51,7 @@ extern void func_4a10a0(int x);
 extern void func_4a11e0(int x);
 extern void func_4a2710(int index, int state);
 extern void func_4a2750(int index, int state);
-extern void func_499a90(int driver_profile_index);
+extern void reset_completed_goals(int driver_profile_index);
 
 LINKED_LIST *unlocking_list = 0;
 
@@ -344,5 +344,5 @@ void lock_all_rewards(int driver_profile_index)
 		for (i = 0; i < item->number_of_rewards; i++)
 			set_reward_unlocked(type, driver_profile_index, i, 0);
 	}
-	func_499a90(driver_profile_index);
+	reset_completed_goals(driver_profile_index);
 }

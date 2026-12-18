@@ -19,9 +19,41 @@ import jobs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
-FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zw', '-ei', f'-i={ROOT / "src" / "include"}']
-ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
-           PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
+
+
+def win(path):
+    """path as the compiler must see it. Under Wine (Linux), the Unix root is drive Z: and a leading / would read as an
+    option, so /home/x.c becomes Z:\\home\\x.c; on Windows it is unchanged. With a Wine drive that leads to ROOT
+    (FR3_WINE_ROOT, default F: when ~/.wine/dosdevices/f: points at ROOT), paths in the repo go through it: a long
+    Z: path changes the code of some functions (en_list.c)."""
+    if os.name == 'nt':
+        return str(path)
+    path = str(path)
+    if WINE_ROOT and (path == str(ROOT) or path.startswith(str(ROOT) + '/')):
+        return WINE_ROOT + path[len(str(ROOT)):].replace('/', '\\')
+    return 'Z:' + path.replace('/', '\\')
+
+
+def _wine_root():
+    if os.environ.get('FR3_WINE_ROOT'):
+        return os.environ['FR3_WINE_ROOT']
+    f = pathlib.Path(os.environ.get('WINEPREFIX', pathlib.Path.home() / '.wine')) / 'dosdevices' / 'f:'
+    return 'F:' if os.name != 'nt' and f.exists() and f.resolve() == ROOT else None
+
+
+WINE_ROOT = _wine_root()
+
+
+def watcom_env(w):
+    """The environment for running the compiler in w (on Linux, PATH stays a Unix one: the exe is given by its path)."""
+    env = dict(os.environ, WATCOM=win(w), INCLUDE=f'{win(w / "h")};{win(w / "h" / "nt")}')
+    if os.name == 'nt':
+        env['PATH'] = f'{w / "binnt"};{w / "binw"};{os.environ["PATH"]}'
+    return env
+
+
+FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zw', '-ei', f'-i={win(ROOT / "src" / "include")}']
+ENV = watcom_env(W)
 if os.environ.get('FR3_WCGMEMORY'):  # opt-in: the code generator's memory limit in KB
     ENV['WCGMEMORY'] = os.environ['FR3_WCGMEMORY']
 FILE_FLAGS = re.compile(r'^//\s*FLAGS:(.*)$', re.M)  # per-file flags, replacing FLAGS[1:-1]
@@ -179,8 +211,8 @@ def compile_c(src, home=None):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *([f'-i={home}'] if home else []), *flags_for(src),
-                            '-e=1000', f'-fo={obj}', str(src)],  # -e: don't stop at 20 errors (compile_variants)
+        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *([f'-i={win(home)}'] if home else []), *flags_for(src),
+                            '-e=1000', f'-fo={win(obj)}', win(src)],  # -e: don't stop at 20 errors (compile_variants)
                            env=ENV, capture_output=True, text=True, cwd=src.parent)
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')
@@ -328,7 +360,7 @@ def check_relocs(src, code, relocs, publics, first, img, base, syms, trusted=lam
     """Verify every relocation; returns {offset: message} for the ones that point somewhere else than the original's.
     A relocation outside a byte-identical function (`trusted`) only checks names already known: misplaced code would
     otherwise teach wrong addresses to every later file."""
-    rel = str(src.relative_to(ROOT))
+    rel = str(src.relative_to(ROOT)).replace('/', '\\')  # backslashes on Linux too: symbols.csv has them
     seg_base = {'_TEXT': first}
     errors = {}
     pending = []
@@ -456,7 +488,7 @@ def main():
         marks = MARK.findall(src.read_text(errors='replace'))
         marks_by_file[src] = marks
         for a, n in marks:
-            e = syms.claim(n + '_', int(a, 16), str(src.relative_to(ROOT)), 'code')
+            e = syms.claim(n + '_', int(a, 16), str(src.relative_to(ROOT)).replace('/', '\\'), 'code')
             if e:
                 print(f'  marker conflict: {e}')
 

@@ -2,18 +2,17 @@
 Usage: python tools/flagsearch.py <file.c> <exe> <hex address> [extra flag sets...]"""
 import itertools, os, pathlib, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
-from match import parallel  # noqa: E402
+from match import parallel, watcom_env, win  # noqa: E402
 from omfmatch import modules  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
-ENV = dict(os.environ, WATCOM=str(W), INCLUDE=f'{W / "h"};{W / "h" / "nt"}',
-           PATH=f'{W / "binnt"};{W / "binw"};{os.environ["PATH"]}')
+ENV = watcom_env(W)
 
 def code(src, flags):
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), '-zq', *flags, f'-fo={obj}', os.path.abspath(src)], env=ENV, capture_output=True, text=True)
+        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), '-zq', *flags, f'-fo={win(obj)}', win(os.path.abspath(src))], env=ENV, capture_output=True, text=True)
         if r.returncode:
             return None
         return b''.join(next(modules(obj.read_bytes()))[1][:1])  # first LEDATA = _TEXT of the first function

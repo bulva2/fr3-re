@@ -14,8 +14,7 @@ files = sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.start
 results = {}
 for d in dirs:
     match.W = d.resolve()
-    match.ENV['WATCOM'] = str(match.W)
-    match.ENV['PATH'] = f'{match.W / "binnt"};{match.W / "binw"};' + os.environ['PATH']
+    match.ENV = match.watcom_env(match.W)
     per = {}
     for src, obj in zip(files, match.parallel(match.compile_c, files)):
         text = src.read_text()

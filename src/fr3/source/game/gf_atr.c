@@ -93,6 +93,8 @@ void start_attract_mode(int race_state);
 char *get_next_attract_mode_script(void);
 void abort_attract_mode(void);
 
+extern float frame_time;	/* frametime.h: including it moves this file's BSS */
+
 // FUNCTION: 0x499ef0
 void initialise_attract_mode(void)
 {
@@ -151,7 +153,7 @@ void update_attract_mode(int stage)
 		}
 		else if (attract_mode_race_running)
 		{
-			attract_mode_time_remaining -= game_delta_time;
+			attract_mode_time_remaining -= frame_time;
 			attract_mode_time_remaining = attract_mode_time_remaining > 0.0f ? attract_mode_time_remaining : 0.0f;
 			if (attract_mode_time_remaining == 0.0f)
 			{
