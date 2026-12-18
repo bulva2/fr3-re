@@ -72,7 +72,7 @@ def lead(name):
     src, addr = parts[3].replace('F:\\', '').replace('\\', '/'), parts[4].split()[0]
     with open(D / 'leads.txt', 'a') as f:
         f.write(f'{time.strftime("%m-%d %H:%M")}\t{name}\t{src}\t{addr}\n')
-    job = f'3600\tauto_{name[3:]}\tpython tools/searchsrc.py {src} {addr} auto 50000 5 2>&1 | tail -14\n'
+    job = f'3600\tauto_{name[3:]}\tpython tools/searchsrc.py {src} {addr} auto 50000 5\n'
     lines = QUEUE.read_text().splitlines(True) if QUEUE.exists() else []
     QUEUE.write_text(job + ''.join(lines))
     log(f'lead: {name} reached 0 by reordering; queued auto_{name[3:]}, noted in leads.txt')
