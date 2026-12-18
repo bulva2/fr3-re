@@ -37,7 +37,8 @@ def inversions(ours, wanted):
     """Pairs of entries both lists have, in the other order (wanted gives the original's)."""
     rank = {k: n for n, k in enumerate(wanted)}
     seq = [rank[k] for k in ours if k in rank]
-    return sum(1 for i in range(len(seq)) for j in range(i + 1, len(seq)) if seq[i] > seq[j])
+    missing = len(wanted) - len(seq)  # renumbered or gone: not closer, whatever the order of the rest
+    return missing + sum(1 for i in range(len(seq)) for j in range(i + 1, len(seq)) if seq[i] > seq[j])
 
 
 def lists(f):
