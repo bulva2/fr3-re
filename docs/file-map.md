@@ -158,7 +158,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 147 | `46b8a0-46c316` | 9 |  | ? |  |
 | 148 | `46c320-46d726` | 19 |  | ? |  |
 | 149 | `46d730-46ec8b` | 38 |  | ? |  |
-| 150 | `46ec90-46ed8c` | 5 |  | ? |  |
+| 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |
 | 151 | `46ed90-46efac` | 7 |  | ? |  |
 | 152 | `46efb0-46f952` | 16 |  | ? |  |
 | 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
@@ -327,7 +327,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 316 | `4cbe70-4cc441` | 6 |  | ? |  |
 | 317 | `4cc450-4cc821` | 8 |  | ? |  |
 | 318 | `4cc830-4cd151` | 15 |  | \fr3\source\ui\ui_scrns\ui_endc.c |  |
-| 319 | `4cd160-4cd261` | 6 |  | ? |  |
+| 319 | `4cd160-4cd261` | 6 | 5 | ? | unnamed/sc_endfc.c |
 | 320 | `4cd270-4cd86d` | 13 |  | \fr3\source\ui\ui_scrns\ui_ntser.c |  |
 | 321 | `4cd870-4cdef6` | 9 |  | ? |  |
 | 322 | `4cdf00-4ce5d1` | 15 |  | \fr3\source\ui\ui_scrns\ui_ntgse.c |  |
