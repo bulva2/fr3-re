@@ -235,12 +235,18 @@ void add_goal_rewards(LINKED_LIST_ELEMENT *goal_element, int level, ...)
 	while (reward)
 	{
 		int id = reward->element_id;
+		int word = id / 32;
+		int bit = id - word * 32;
 
-		goal->rewards[id / 32][level] |= REWARD_BIT(id);
+		goal->rewards[word][level] = goal->rewards[word][level] | 1 << bit;
 		reward = va_arg(args, LINKED_LIST_ELEMENT *);
 	}
 	va_end(args);
-	goal->number_of_levels = goal->number_of_levels > level + 1 ? goal->number_of_levels : level + 1;
+	{
+		int levels = level + 1;
+
+		goal->number_of_levels = goal->number_of_levels > levels ? goal->number_of_levels : levels;
+	}
 }
 
 // FUNCTION: 0x498f70
@@ -504,8 +510,11 @@ void award_goal(int driver_profile_index, LINKED_LIST_ELEMENT *objective_element
 	for (reward_element = objective->rewards->first_element; reward_element; reward_element = reward_element->next)
 	{
 		REWARD *reward = ELEMENT_DATA(reward_element);
+		int id = reward_element->element_id;
+		int word = id / 32;
+		int bit = id - word * 32;
 
-		if (goal->rewards[reward_element->element_id / 32][level] & REWARD_BIT(reward_element->element_id))
+		if (1 << bit & goal->rewards[word][level])
 		{
 			int index;
 			int type;
@@ -607,8 +616,15 @@ REWARD *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, REWARD *aft
 	{
 		REWARD *reward = ELEMENT_DATA(reward_element);
 
-		if (found && goal->rewards[reward_element->element_id / 32][level] & REWARD_BIT(reward_element->element_id))
-			return reward;
+		if (found)
+		{
+			int id = reward_element->element_id;
+			int word = id / 32;
+			int bit = id - word * 32;
+
+			if (goal->rewards[word][level] & 1 << bit)
+				return reward;
+		}
 		if (reward == after)
 			found = 1;
 	}
