@@ -263,7 +263,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 252 | `493c40-4941b3` | 9 |  | ? |  |
 | 253 | `4941c0-495a29` | 8 |  | ? |  |
 | 254 | `495a30-497967` | 74 |  | \fr3\source\controls\controls.c |  |
-| 255 | `497970-498565` | 18 |  | \fr3\source\controls\vibrate\vibrate.c |  |
+| 255 | `497970-498565` | 18 | 12 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
 | 256 | `498570-498c3d` | 12 | 11 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
 | 257 | `498c40-499d5d` | 22 | 8 | \fr3\source\unlock\reward.c | fr3/source/unlock/reward.c |
 | 258 | `499d60-499ee5` | 9 | 9 | ? | unnamed/gameevnt.c |
@@ -443,7 +443,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 432 | `4eb490-4eb598` | 4 | 4 | ? | unnamed/ss_dstry.c |
 | 433 | `4eb5a0-4ebecb` | 26 | 26 | ? | unnamed/ss_dt.c |
 | 434 | `4ebed0-4ebf2c` | 2 | 2 | ? | unnamed/ss_funcs.c |
-| 435 | `4ebf30-4ec4c8` | 4 |  | \fr3\source\entity\session\ss_init.c |  |
+| 435 | `4ebf30-4ec4c8` | 4 |  | \fr3\source\entity\session\ss_init.c | fr3/source/entity/session/ss_init.c |
 | 436 | `4ec4d0-4ec897` | 11 | 11 | ? | unnamed/ss_list.c |
 | 437 | `4ec8a0-4ec8a1` | 1 | 1 | ? | unnamed/obj435.c |
 | 438 | `4ec8b0-4ec942` | 1 | 1 | ? | unnamed/obj438.c |
@@ -485,7 +485,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 474 | `4ef100-4ef157` | 1 | 1 | ? | unnamed/tk_init.c |
 | 475 | `4ef160-4ef4d8` | 11 | 11 | ? | unnamed/tk_list.c |
 | 476 | `4ef4e0-4ef4e1` | 1 | 1 | ? | unnamed/obj473.c |
-| 477 | `4ef4f0-4efb56` | 9 |  | \fr3\source\entity\trigs\trigs.c |  |
+| 477 | `4ef4f0-4efb56` | 9 |  | \fr3\source\entity\trigs\trigs.c | fr3/source/entity/trigs/trigs.c |
 | 478 | `4efb60-4efbbb` | 2 | 2 | ? | unnamed/tr_creat.c |
 | 479 | `4efbc0-4efc1a` | 2 | 2 | ? | unnamed/tr_dstry.c |
 | 480 | `4efc20-4efc34` | 1 | 1 | ? | unnamed/tr_funcs.c |
