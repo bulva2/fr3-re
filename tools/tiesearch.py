@@ -26,7 +26,7 @@ def keys(items, attr):
     lines = [x.first for x in items if getattr(x, 'first', 0)]
     top = min(lines) if lines else 0
     for x in items:
-        span = (x.first - top, x.last - top) if getattr(x, 'first', 0) else ()
+        span = (x.first - top, x.last - top) if getattr(x, 'first', 0) else (getattr(x, 'temp', getattr(x, 'id', 0)),)  # no lines: the temp's number
         k = (x.name or 'temp', getattr(x, attr), *span)
         out.append((*k, seen[k]))
         seen[k] += 1
