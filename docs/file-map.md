@@ -81,9 +81,9 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 70 | `425940-425a58` | 3 |  | ? |  |
 | 71 | `425a60-428287` | 36 |  | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c |  |
 | 72 | `428290-428e0b` | 15 |  | \modules5\graphics\pc\pshader.c + \modules5\graphics\pc\undxtc.c |  |
-| 73 | `428e10-428ebb` | 2 |  | ? |  |
-| 74 | `428ec0-428fbf` | 2 |  | ? |  |
-| 75 | `428fc0-4290a1` | 3 |  | ? |  |
+| 73 | `428e10-428ebb` | 2 | 2 | ? | modules5/graphics/pc/d3dxface.c |
+| 74 | `428ec0-428fbf` | 2 | 2 | ? | unnamed/at428ec0.c |
+| 75 | `428fc0-4290a1` | 3 | 3 | ? | unnamed/at428fc0.c |
 | 76 | `4290b0-4298cd` | 12 |  | ? |  |
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
 | 78 | `4298e0-42aaf2` | 19 |  | ? |  |
@@ -126,7 +126,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 115 | `43b780-43cc01` | 15 |  | \modules5\3d\3dsubobj.c |  |
 | 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
 | 117 | `43ebc0-43f40f` | 11 |  | ? |  |
-| 118 | `43f410-43f4d1` | 3 |  | ? |  |
+| 118 | `43f410-43f4d1` | 3 | 3 | ? | unnamed/objinst.c |
 | 119 | `43f4e0-43f826` | 11 |  | ? |  |
 | 120 | `43f830-4400ba` | 11 |  | \modules5\3d\pc\3dobjbuf.c |  |
 | 121 | `4400c0-440ebd` | 5 |  | ? |  |
@@ -151,7 +151,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
 | 141 | `467f10-468f24` | 12 |  | ? |  |
 | 142 | `468f30-469784` | 12 |  | \modules5\track\trackpt.c |  |
-| 143 | `469790-4697d9` | 1 |  | ? |  |
+| 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
 | 144 | `4697e0-469a16` | 15 |  | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c |  |
 | 145 | `469a20-46b057` | 26 |  | \modules5\effects\parteff.c |  |
 | 146 | `46b060-46b896` | 8 |  | ? |  |
@@ -394,7 +394,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 383 | `4dc270-4dc271` | 1 | 1 | ? | unnamed/obj381.c |
 | 384 | `4dc280-4de29d` | 31 |  | ? |  |
 | 385 | `4de2a0-4df141` | 14 |  | \fr3\source\entity\mobile\vehicle\car\cr_creat.c |  |
-| 386 | `4df150-4df1fb` | 3 |  | ? |  |
+| 386 | `4df150-4df1fb` | 3 | 3 | ? | unnamed/cr_draw.c |
 | 387 | `4df200-4df5f7` | 7 |  | ? |  |
 | 388 | `4df600-4df756` | 4 | 4 | ? | unnamed/cr_funcs.c |
 | 389 | `4df760-4dfa54` | 4 |  | ? |  |
@@ -417,7 +417,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 406 | `4e4810-4e4a37` | 3 | 3 | \fr3\source\entity\people\director\dt_load.c | fr3/source/entity/people/director/dt_load.c |
 | 407 | `4e4a40-4e4a41` | 1 | 1 | ? | unnamed/obj405.c |
 | 408 | `4e4a50-4e4c3f` | 3 |  | ? |  |
-| 409 | `4e4c40-4e4cd1` | 2 |  | ? |  |
+| 409 | `4e4c40-4e4cd1` | 2 | 2 | ? | unnamed/at4e4c40.c |
 | 410 | `4e4ce0-4e531d` | 10 |  | ? |  |
 | 411 | `4e5320-4e5815` | 9 |  | ? |  |
 | 412 | `4e5820-4e5c8b` | 12 | 12 | ? | unnamed/dt_updt.c |
@@ -443,7 +443,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 432 | `4eb490-4eb598` | 4 | 4 | ? | unnamed/ss_dstry.c |
 | 433 | `4eb5a0-4ebecb` | 26 | 26 | ? | unnamed/ss_dt.c |
 | 434 | `4ebed0-4ebf2c` | 2 | 2 | ? | unnamed/ss_funcs.c |
-| 435 | `4ebf30-4ec4c8` | 4 |  | \fr3\source\entity\session\ss_init.c | fr3/source/entity/session/ss_init.c |
+| 435 | `4ebf30-4ec4c8` | 4 | 3 | \fr3\source\entity\session\ss_init.c | fr3/source/entity/session/ss_init.c |
 | 436 | `4ec4d0-4ec897` | 11 | 11 | ? | unnamed/ss_list.c |
 | 437 | `4ec8a0-4ec8a1` | 1 | 1 | ? | unnamed/obj435.c |
 | 438 | `4ec8b0-4ec942` | 1 | 1 | ? | unnamed/obj438.c |
@@ -485,7 +485,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 474 | `4ef100-4ef157` | 1 | 1 | ? | unnamed/tk_init.c |
 | 475 | `4ef160-4ef4d8` | 11 | 11 | ? | unnamed/tk_list.c |
 | 476 | `4ef4e0-4ef4e1` | 1 | 1 | ? | unnamed/obj473.c |
-| 477 | `4ef4f0-4efb56` | 9 |  | \fr3\source\entity\trigs\trigs.c | fr3/source/entity/trigs/trigs.c |
+| 477 | `4ef4f0-4efb56` | 9 | 3 | \fr3\source\entity\trigs\trigs.c | fr3/source/entity/trigs/trigs.c |
 | 478 | `4efb60-4efbbb` | 2 | 2 | ? | unnamed/tr_creat.c |
 | 479 | `4efbc0-4efc1a` | 2 | 2 | ? | unnamed/tr_dstry.c |
 | 480 | `4efc20-4efc34` | 1 | 1 | ? | unnamed/tr_funcs.c |
