@@ -6,19 +6,7 @@
 #include <dxerror.h>
 #include <winmain.h>
 #include <winsize.h>
-
-typedef struct D3D_BUFFER D3D_BUFFER;
-
-typedef struct
-{
-	void *methods[12];
-	long (__stdcall *Unlock)(D3D_BUFFER *buffer);
-} D3D_BUFFER_VTBL;
-
-struct D3D_BUFFER
-{
-	D3D_BUFFER_VTBL *lpVtbl;
-};
+#include <d3dvert.h>
 
 typedef struct
 {
@@ -60,30 +48,8 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 };
 
-/* One dynamic vertex buffer with its index buffer. */
-typedef struct
-{
-	int data_0;
-	int data_4;
-	int data_8;
-	int data_c;
-	int data_10;
-	int vertices_locked;
-	D3D_BUFFER *vertices;
-	D3D_BUFFER *indices;
-	int indices_locked;
-	int data_24;
-	int data_28;
-} D3D_BUFFER_SLOT;
-
 extern D3D_DEVICE *data_5b36f4;
 extern int data_58c850;
-extern D3D_BUFFER_SLOT data_5b37a8[128];
-extern D3D_BUFFER_SLOT data_5b4da8[128];
-extern D3D_BUFFER_SLOT data_5b63a8[16];
-extern int data_5b6660;
-extern int data_5b6668;
-extern D3D_BUFFER *data_5b666c;
 extern int data_5b6680;
 extern int data_5b6684;
 extern int data_5b6688;
@@ -181,54 +147,54 @@ void func_4146a0(void)
 		return;
 	for (i = 0; i < 128; i++)
 	{
-		if (data_5b37a8[i].vertices_locked)
-			data_5b37a8[i].vertices->lpVtbl->Unlock(data_5b37a8[i].vertices);
-		if (data_5b37a8[i].indices_locked)
-			data_5b37a8[i].indices->lpVtbl->Unlock(data_5b37a8[i].indices);
-		if (data_5b37a8[i].vertices)
-			func_41e040(data_5b37a8[i].vertices);
-		if (data_5b37a8[i].indices)
-			func_41e000(data_5b37a8[i].indices);
-		data_5b37a8[i].vertices = 0;
-		data_5b37a8[i].indices = 0;
-		data_5b37a8[i].vertices_locked = 0;
-		data_5b37a8[i].data_0 = 0;
-		data_5b37a8[i].data_4 = 0;
-		data_5b37a8[i].data_c = 0;
-		data_5b37a8[i].data_10 = 0;
+		if (data_5b37a0[i].vertex_data)
+			data_5b37a0[i].vertices->lpVtbl->Unlock(data_5b37a0[i].vertices);
+		if (data_5b37a0[i].index_data)
+			data_5b37a0[i].indices->lpVtbl->Unlock(data_5b37a0[i].indices);
+		if (data_5b37a0[i].vertices)
+			func_41e040(data_5b37a0[i].vertices);
+		if (data_5b37a0[i].indices)
+			func_41e000(data_5b37a0[i].indices);
+		data_5b37a0[i].vertices = 0;
+		data_5b37a0[i].indices = 0;
+		data_5b37a0[i].vertex_data = 0;
+		data_5b37a0[i].key.data_0 = 0;
+		data_5b37a0[i].key.data_4 = 0;
+		data_5b37a0[i].vertex_count = 0;
+		data_5b37a0[i].index_count = 0;
 	}
 	for (i = 0; i < 128; i++)
 	{
-		if (data_5b4da8[i].vertices_locked)
-			data_5b4da8[i].vertices->lpVtbl->Unlock(data_5b4da8[i].vertices);
-		if (data_5b4da8[i].indices_locked)
-			data_5b4da8[i].indices->lpVtbl->Unlock(data_5b4da8[i].indices);
-		if (data_5b4da8[i].vertices)
-			func_41e040(data_5b4da8[i].vertices);
-		if (data_5b4da8[i].indices)
-			func_41e000(data_5b4da8[i].indices);
-		data_5b4da8[i].vertices = 0;
-		data_5b4da8[i].indices = 0;
-		data_5b4da8[i].vertices_locked = 0;
-		data_5b4da8[i].data_0 = 0;
-		data_5b4da8[i].data_4 = 0;
-		data_5b4da8[i].data_c = 0;
-		data_5b4da8[i].data_10 = 0;
+		if (data_5b4da0[i].vertex_data)
+			data_5b4da0[i].vertices->lpVtbl->Unlock(data_5b4da0[i].vertices);
+		if (data_5b4da0[i].index_data)
+			data_5b4da0[i].indices->lpVtbl->Unlock(data_5b4da0[i].indices);
+		if (data_5b4da0[i].vertices)
+			func_41e040(data_5b4da0[i].vertices);
+		if (data_5b4da0[i].indices)
+			func_41e000(data_5b4da0[i].indices);
+		data_5b4da0[i].vertices = 0;
+		data_5b4da0[i].indices = 0;
+		data_5b4da0[i].vertex_data = 0;
+		data_5b4da0[i].key.data_0 = 0;
+		data_5b4da0[i].key.data_4 = 0;
+		data_5b4da0[i].vertex_count = 0;
+		data_5b4da0[i].index_count = 0;
 	}
 	for (i = 0; i < 16; i++)
 	{
-		if (data_5b63a8[i].vertices)
-			func_41e040(data_5b63a8[i].vertices);
+		if (data_5b63a0[i].vertices)
+			func_41e040(data_5b63a0[i].vertices);
 		/* Razorworks: tests the vertex buffer again before releasing the index buffer */
-		if (data_5b63a8[i].vertices)
-			func_41e000(data_5b63a8[i].indices);
-		data_5b63a8[i].vertices = 0;
-		data_5b63a8[i].indices = 0;
-		data_5b63a8[i].vertices_locked = 0;
-		data_5b63a8[i].data_0 = 0;
-		data_5b63a8[i].data_4 = 0;
-		data_5b63a8[i].data_c = 0;
-		data_5b63a8[i].data_10 = 0;
+		if (data_5b63a0[i].vertices)
+			func_41e000(data_5b63a0[i].indices);
+		data_5b63a0[i].vertices = 0;
+		data_5b63a0[i].indices = 0;
+		data_5b63a0[i].vertex_data = 0;
+		data_5b63a0[i].key.data_0 = 0;
+		data_5b63a0[i].key.data_4 = 0;
+		data_5b63a0[i].vertex_count = 0;
+		data_5b63a0[i].index_count = 0;
 	}
 	if (data_5b666c)
 	{
@@ -247,33 +213,33 @@ void func_414840(void)
 
 	for (i = 0; i < 128; i++)
 	{
-		data_5b37a8[i].indices = func_41df00(index_length, 8, 0x65, 1);
-		data_5b37a8[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
-		data_5b37a8[i].vertices_locked = 0;
-		data_5b37a8[i].indices_locked = 0;
-		data_5b37a8[i].data_0 = 0;
-		data_5b37a8[i].data_c = 0;
-		data_5b37a8[i].data_10 = 0;
+		data_5b37a0[i].indices = func_41df00(index_length, 8, 0x65, 1);
+		data_5b37a0[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
+		data_5b37a0[i].vertex_data = 0;
+		data_5b37a0[i].index_data = 0;
+		data_5b37a0[i].key.data_0 = 0;
+		data_5b37a0[i].vertex_count = 0;
+		data_5b37a0[i].index_count = 0;
 	}
 	for (i = 0; i < 128; i++)
 	{
-		data_5b4da8[i].indices = func_41df00(index_length, 8, 0x65, 1);
-		data_5b4da8[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
-		data_5b4da8[i].vertices_locked = 0;
-		data_5b4da8[i].indices_locked = 0;
-		data_5b4da8[i].data_0 = 0;
-		data_5b4da8[i].data_c = 0;
-		data_5b4da8[i].data_10 = 0;
+		data_5b4da0[i].indices = func_41df00(index_length, 8, 0x65, 1);
+		data_5b4da0[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
+		data_5b4da0[i].vertex_data = 0;
+		data_5b4da0[i].index_data = 0;
+		data_5b4da0[i].key.data_0 = 0;
+		data_5b4da0[i].vertex_count = 0;
+		data_5b4da0[i].index_count = 0;
 	}
 	for (i = 0; i < 16; i++)
 	{
-		data_5b63a8[i].indices = func_41df00(index_length, 8, 0x65, 1);
-		data_5b63a8[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
-		data_5b63a8[i].vertices_locked = 0;
-		data_5b63a8[i].indices_locked = 0;
-		data_5b63a8[i].data_0 = 0;
-		data_5b63a8[i].data_c = 0;
-		data_5b63a8[i].data_10 = 0;
+		data_5b63a0[i].indices = func_41df00(index_length, 8, 0x65, 1);
+		data_5b63a0[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
+		data_5b63a0[i].vertex_data = 0;
+		data_5b63a0[i].index_data = 0;
+		data_5b63a0[i].key.data_0 = 0;
+		data_5b63a0[i].vertex_count = 0;
+		data_5b63a0[i].index_count = 0;
 	}
 	data_5b666c = func_41df80(vertex_length, 8, 0x1c4, 1);
 	data_5b6660 = 0;
@@ -367,7 +333,7 @@ void func_414b60(void)
 		data_58c974 = 0;
 	}
 	for (i = 0; i < 64; i++)
-		data_5b37a8[i].data_8 = first;
+		data_5b37a0[i].priority = first;
 	for (; i < 128; i++)
-		data_5b37a8[i].data_8 = second;
+		data_5b37a0[i].priority = second;
 }
