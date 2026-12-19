@@ -120,7 +120,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
 | 110 | `4361a0-436f5f` | 21 |  | ? |  |
 | 111 | `436f60-437193` | 11 |  | \modules5\3d\3drelist.c |  |
-| 112 | `4371a0-437258` | 1 |  | ? |  |
+| 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 |  | ? |  |
 | 114 | `438310-43b77c` | 31 |  | ? |  |
 | 115 | `43b780-43cc01` | 15 |  | \modules5\3d\3dsubobj.c |  |
