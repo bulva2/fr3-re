@@ -609,6 +609,11 @@ Worked:
   `searchsrc.py <file> <address> auto` tries equivalent spellings from tools/autotoggles.py (declaration order, split
   initialisers, nested `&&`, `for`/`while`, swapped operands and independent stores).
 
+- **`tools/cgtrace.py <file> <address> --ir` prints the code generator's intermediate code** (blocks, typed instructions, named
+  locals and temps `name.id`, constants `#n`, indexed `[base+index*s+c]`) before register allocation and after the stack slots.
+  Read from wccd386.dll: `HeadBlock` 0x6949fd28, block `next_block` +0x2c; instruction line +0x20, opcode +0x24 (OW `cgops.h`
+  numbering), result +0x34, type +0x3c, operand count +0x43, operands +0x48. Use it to see which temps and blocks a spelling
+  creates before guessing more spellings.
 - **Watcom ends a basic block every 75 IR instructions** (OW `makeblk.c` `BlkTooBig`, `INS_PER_BLOCK`), and block-local temps share
   stack slots per block, so in a long straight run of `x = read(); field = x;` the slots depend on instruction counts. ss_init.c's
   18 difficulty floats matched only with every `get_next_file_tag(f, 2)` written as `tag = get_next_file_tag(f, 2)` (dead, no code).

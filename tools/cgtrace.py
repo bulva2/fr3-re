@@ -6,7 +6,9 @@ Runs wcc386 under the Windows debug API (cgtemps.py) and reads, from the code ge
 With --solve it goes on to change those orders inside the compiler and looks for the smallest change that gives the original's
 instructions. That says what the source has to bring about: two values the other way round with equal savings is a matter of
 which temp the compiler creates first; with different savings, one of them is used once more or less in the original.
-Usage: python tools/cgtrace.py <src/file.c> <hex address> [--solve [rounds]]"""
+With --ir it prints the code generator's intermediate code instead: every block and instruction (opcode, type, operands, result,
+source line) before register allocation and again after the stack slots are assigned.
+Usage: python tools/cgtrace.py <src/file.c> <hex address> [--solve [rounds] | --ir]"""
 import collections, csv, difflib, functools, itertools, os, pathlib, re, shutil, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
@@ -18,6 +20,13 @@ TEMPS, TEMPS_SORTED, TEMPS_DONE = 0x6946f0c2, 0x6946f0c7, 0x6946f12a  # AssignOt
 LAST_TEMP, NAMES_TEMP = cgtemps.LAST_TEMP, cgtemps.NAMES_TEMP
 SYMBOLS, LOW_SYMBOLS, NUM_LOW_SYMBOLS = 0x6949b110, 0x6949d7f0, 0x6949d7f4  # the front end's symbol blocks
 NO_LOCATION = 0x7fffffff
+HEAD_BLOCK = 0x6949fd28  # HeadBlock: block.next_block at +0x2c; instruction: next +4, line +0x20, opcode +0x24, result +0x34,
+# id +0x38, type +0x3c, number of operands +0x43, operands +0x48 (one field fewer than OW's inslist.h); names: class +4 (constant, memory, temp, register, indexed)
+OPCODES = ('NOP ADD EXT_ADD SUB EXT_SUB MUL EXT_MUL DIV MOD AND OR XOR RSHIFT LSHIFT POW P5DIV ATAN2 FMOD NEGATE COMPLEMENT LOG COS '
+           'SIN TAN SQRT FABS ACOS ASIN ATAN COSH EXP LOG10 SINH TANH PTR_TO_NATIVE PTR_TO_FOREIGN SLACK_19 CONVERT LA CAREFUL_LA ROUND '
+           'MOV CALL_INDIRECT PUSH POP PARM_DEF SELECT BIT_TEST_TRUE BIT_TEST_FALSE CMP_EQUAL CMP_NOT_EQUAL CMP_GREATER CMP_LESS_EQUAL '
+           'CMP_LESS CMP_GREATER_EQUAL CALL SET_EQUAL SET_NOT_EQUAL SET_GREATER SET_LESS_EQUAL SET_LESS SET_GREATER_EQUAL').split()
+TYPES = 'u1 i1 u2 i2 u4 i4 u8 i8 cp pt fs fd fl xx'.split()  # type_class_def, checked: int is 5 (i4)
 LIMIT = 4000  # orders tried in a round of --solve
 REGISTERS = {'eax': 0x3, 'ebx': 0xc, 'ecx': 0x30, 'edx': 0xc0, 'esi': 0x100, 'edi': 0x200, 'ebp': 0x400}
 Conflict = collections.namedtuple('Conflict', 'address name temp savings first last state')
@@ -39,8 +48,9 @@ class Tracer:
     """Compiles like match.compile_text and records every function in self.functions. edits[n] changes function n:
     ('conflicts', pass, from, to) and ('temps', from, to) move one entry of the sorted list; ('order', [...]) gives the temps."""
 
-    def __init__(self, edits=(), lines=False):
+    def __init__(self, edits=(), lines=False, ir=False):
         self.edits, self.lines, self.functions, self.current = edits, lines, [], None
+        self.ir, self.dumps = ir, []  # dumps: [(before register allocation, after the stack slots)] per function
 
     def function(self):
         if self.current is None:
@@ -87,8 +97,60 @@ class Tracer:
             read.write(a, struct.pack('<I', b))
         return addresses[0]
 
+    def operand(self, read, slide, at, depth=0):
+        if not at:
+            return '-'
+        try:
+            head = read(at, 0xc)
+        except OSError:
+            return f'?{at:x}'
+        kind, size = head[4], struct.unpack_from('<I', head, 8)[0]
+        b = head + read(at + 0xc, (0x20, 0x20, 0x20, 0x4, 0x10)[kind] if kind < 5 else 0)
+        b = b.ljust(0x2c, b'\0')
+        if kind == 0:
+            return f'#{struct.unpack_from("<i", b, 0x10)[0]}'
+        if kind in (1, 2):
+            name = self.name(read, slide, struct.unpack_from('<I', b, 0x14)[0])
+            if kind == 2:
+                name = f'{name or "t"}.{struct.unpack_from("<i", b, 0x24)[0]}'
+                offset = struct.unpack_from('<i', b, 0x10)[0]
+            else:
+                offset = struct.unpack_from('<i', b, 0x10)[0]
+            return f'{name}{"+" + str(offset) if offset else ""}:{size}'
+        if kind == 3:
+            return registers(struct.unpack_from('<I', b, 0xc)[0])
+        if kind == 4 and depth < 3:
+            index, base_name, constant = struct.unpack_from('<IIi', b, 0xc)
+            scale = b[0x1a]
+            base = '' if not base_name else self.operand(read, slide, base_name, depth + 1) + '+'
+            return f'[{base}{self.operand(read, slide, index, depth + 1)}{"*" + str(1 << scale) if scale else ""}{constant:+d}]:{size}'
+        return f'?{kind}'
+
+    def dump(self, read, slide):
+        """The blocks and instructions as text."""
+        u32 = lambda a: struct.unpack('<I', read(a, 4))[0]
+        out, blk, number = [], u32(HEAD_BLOCK + slide), 0
+        while blk and number < 2000:
+            out.append(f'block {number}')
+            ins, count = u32(blk + 4), 0
+            while ins != blk and count < 5000:
+                b = read(ins, 0x60)
+                op = b[0x24]
+                operands = [self.operand(read, slide, a) for a in struct.unpack_from(f'<{min(b[0x43], 4)}I', b, 0x48)]
+                result = struct.unpack_from('<I', b, 0x34)[0]
+                line = struct.unpack_from('<H', b, 0x20)[0]
+                text = f'{OPCODES[op] if op < len(OPCODES) else op}.{TYPES[b[0x3c]] if b[0x3c] < len(TYPES) else b[0x3c]} {", ".join(operands)}'
+                if result:
+                    text += f' => {self.operand(read, slide, result)}'
+                out.append(f'  {line or "":>5} {text}')
+                ins, count = u32(ins + 4), count + 1
+            blk, number = u32(blk + 0x2c), number + 1
+        return out
+
     def at_created(self, read, context, slide):
         """The addresses in the order the sort starts from, the newest first."""
+        if self.ir and len(self.dumps) == len(self.functions):
+            self.dumps.append([self.dump(read, slide), None])
         found, at = [], context.eax
         while at:
             found.append(at)
@@ -148,6 +210,10 @@ class Tracer:
     def at_temps_done(self, read, context, slide):
         f = self.function()
         f.after.extend(self.temps(read, slide, struct.unpack('<I', read(NAMES_TEMP + slide, 4))[0]))
+        if self.ir:
+            if len(self.dumps) == len(self.functions):  # no register pass: nothing to allocate
+                self.dumps.append([[], None])
+            self.dumps[-1][1] = self.dump(read, slide)
         self.functions.append(f)
         self.current = None
 
@@ -222,13 +288,13 @@ class Target:
         made = match.compile_variants(self.src, self.text, self.addr, [body or self.body] * len(edits), tracer)
         return [(9999, b'', frozenset(), None) if m is None else (self.difference(*m), *m, f) for m, f in zip(made, tracer.functions)]
 
-    def trace(self, edits=()):
+    def trace(self, edits=(), ir=False):
         """The Function with the file's own line numbers, which the copies of compile() don't have."""
         before, body, after = match.split_function(self.text, self.addr)
         first = self.text[:self.text.index(body)].count('\n') + 1
-        tracer = Tracer([edits], True)
+        tracer = Tracer([edits], True, ir)
         tracer(self.src, f'{before}#line {first}\n{body}#line {first}\n{after}')
-        return tracer.functions[0]
+        return (tracer.functions[0], tracer.dumps[0]) if ir else tracer.functions[0]
 
 
 def report(target, code, relocated, f):
@@ -374,6 +440,10 @@ def main():
         sys.exit('does not compile')
     difference, code, relocated, f = made[0]
     print(f'{difference} of {len(target.original)} instructions differ')
+    if '--ir' in sys.argv:
+        _, (before, after) = target.trace(ir=True)
+        print('\nbefore register allocation:', *before, '\nafter the stack slots:', *after, sep='\n')
+        return
     if '--solve' not in sys.argv or not difference:
         report(target, code, relocated, target.trace())
         return

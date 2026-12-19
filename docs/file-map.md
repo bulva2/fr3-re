@@ -76,7 +76,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 65 | `423d60-424038` | 3 |  | \modules5\graphics\pc\textsys.c |  |
 | 66 | `424040-4244c1` | 5 |  | \modules5\graphics\pc\textscrn.c |  |
 | 67 | `4244d0-4253fc` | 11 |  | ? |  |
-| 68 | `425400-425737` | 1 |  | ? |  |
+| 68 | `425400-425737` | 1 |  | ? | unnamed/tga.c |
 | 69 | `425740-42593c` | 6 | 5 | ? | unnamed/viewport.c |
 | 70 | `425940-425a58` | 3 | 3 | ? | unnamed/at425940.c |
 | 71 | `425a60-428287` | 36 |  | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c |  |
@@ -280,7 +280,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 269 | `4a5290-4a5c63` | 29 |  | ? |  |
 | 270 | `4a5c70-4a6101` | 7 | 7 | \fr3\source\ui\ui_inter.c | fr3/source/ui/ui_inter.c |
 | 271 | `4a6110-4a6284` | 8 | 7 | \fr3\source\ui\ui_outpt.c | fr3/source/ui/ui_outpt.c |
-| 272 | `4a6290-4a646b` | 1 |  | ? |  |
+| 272 | `4a6290-4a646b` | 1 |  | ? | unnamed/scrltext.c |
 | 273 | `4a6470-4a6f67` | 23 |  | \fr3\source\ui\ui_3d.c |  |
 | 274 | `4a6f70-4a727d` | 3 |  | ? |  |
 | 275 | `4a7280-4a7771` | 5 |  | \fr3\source\ui\ui_sbar.c |  |
