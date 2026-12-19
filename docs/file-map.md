@@ -77,7 +77,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 66 | `424040-4244c1` | 5 |  | \modules5\graphics\pc\textscrn.c |  |
 | 67 | `4244d0-4253fc` | 11 |  | ? |  |
 | 68 | `425400-425737` | 1 |  | ? |  |
-| 69 | `425740-42593c` | 6 |  | ? |  |
+| 69 | `425740-42593c` | 6 | 5 | ? | unnamed/viewport.c |
 | 70 | `425940-425a58` | 3 | 3 | ? | unnamed/at425940.c |
 | 71 | `425a60-428287` | 36 |  | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c |  |
 | 72 | `428290-428e0b` | 15 |  | \modules5\graphics\pc\pshader.c + \modules5\graphics\pc\undxtc.c |  |
@@ -317,7 +317,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 306 | `4c2870-4c3362` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_ropt.c | fr3/source/ui/ui_scrns/ui_ropt.c |
 | 307 | `4c3370-4c368c` | 3 | 3 | \fr3\source\ui\ui_scrns\ui_scrns.c | fr3/source/ui/ui_scrns/ui_scrns.c |
 | 308 | `4c3690-4c3871` | 7 | 7 | ? | fr3/source/ui/ui_scrns/ui_start.c |
-| 309 | `4c3880-4c3c91` | 5 |  | ? |  |
+| 309 | `4c3880-4c3c91` | 5 | 4 | ? | fr3/source/ui/ui_scrns/ui_state.c |
 | 310 | `4c3ca0-4c41d6` | 12 |  | ? |  |
 | 311 | `4c41e0-4c7f4c` | 59 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
 | 312 | `4c7f50-4c9bb3` | 28 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |

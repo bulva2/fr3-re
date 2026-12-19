@@ -45,7 +45,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 27:
 			return func_4adc90();
 		case 4:
-			return func_4c3c60();
+			return get_ui_state_screen();
 		case 6:
 			return func_4aedc0();
 		case 7:

@@ -17,10 +17,10 @@ void draw_area_ui_object(UI_OBJECT *obj)
 	RGB_COLOUR colour;
 	AREA_UI_OBJECT *area;
 	float old_viewport_x2;
-	float old_viewport_x1 = data_73a470;
+	float old_viewport_x1 = ui_viewport.x1;
 	float old_viewport_y2;
 	void *graphic;
-	float old_viewport_y1 = data_73a474;
+	float old_viewport_y1 = ui_viewport.y1;
 	float temp_x1;
 	float temp_y1;
 	float temp_x2;
@@ -36,8 +36,8 @@ void draw_area_ui_object(UI_OBJECT *obj)
 	float clip_x1;
 	int height;
 
-	old_viewport_x2 = data_73a478;
-	old_viewport_y2 = data_73a47c;
+	old_viewport_x2 = ui_viewport.x2;
+	old_viewport_y2 = ui_viewport.y2;
 	area = obj->data.area;
 	get_ui_object_position_and_size(obj, &x1, &y1, &x_size, &y_size);
 	x1 = floor(x1);
@@ -45,7 +45,7 @@ void draw_area_ui_object(UI_OBJECT *obj)
 	x2 = (float)floor(x_size) + x1;
 	y2 = (float)floor(y_size) + y1;
 	ui_get_clip_area(&clip_x1, &clip_y1, &clip_x2, &clip_y2);
-	func_425770(clip_x1, clip_y1, clip_x2, clip_y2);
+	set_ui_viewport(clip_x1, clip_y1, clip_x2, clip_y2);
 	switch (fn_get_ui_object_graphic_type[obj->type](obj))
 	{
 		case 1:
@@ -122,7 +122,7 @@ void draw_area_ui_object(UI_OBJECT *obj)
 			&& ui_draw_text(obj, x1, y1, x2, y2))
 		set_ui_repaint_area((int)x1, (int)y1, (int)(x2 + 1.0f), (int)(y2 + 1.0f));
 	fn_call_ui_object_draw_function[obj->type](obj, 0);
-	func_425770(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);
+	set_ui_viewport(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);
 	update_ui_object_sound_effect(obj, 4);
 }
 

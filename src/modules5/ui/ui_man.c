@@ -34,13 +34,13 @@ void ui_repaint(void)
 
 		func_4259e0();
 		ui_get_master_viewport(&a, &b, &c, &d);
-		func_425770(a, b, c, d);
+		set_ui_viewport(a, b, c, d);
 		func_428fa0();
 	}
-	old_viewport_x1 = data_73a470;
-	old_viewport_y1 = data_73a474;
-	old_viewport_x2 = data_73a478;
-	old_viewport_y2 = data_73a47c;
+	old_viewport_x1 = ui_viewport.x1;
+	old_viewport_y1 = ui_viewport.y1;
+	old_viewport_x2 = ui_viewport.x2;
+	old_viewport_y2 = ui_viewport.y2;
 	func_435ec0(0);
 	if (func_428ec0())
 	{

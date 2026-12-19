@@ -29,7 +29,7 @@ void update_ui_screen_stack(void)
 				x1 = fn_get_ui_object_x[this_screen->type](this_screen);
 				y1 = fn_get_ui_object_y[this_screen->type](this_screen);
 				x2 = x1 + fn_get_ui_object_x_size[this_screen->type](this_screen);
-				func_425770(x1, y1, x2, fn_get_ui_object_y_size[this_screen->type](this_screen) + y1);
+				set_ui_viewport(x1, y1, x2, fn_get_ui_object_y_size[this_screen->type](this_screen) + y1);
 				fn_update_ui_object[screen->area.basic.child->type](screen->area.basic.child);
 			}
 			if (screen->area.basic.next)

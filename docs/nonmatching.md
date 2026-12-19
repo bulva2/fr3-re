@@ -371,3 +371,16 @@ arrow: the original loads the bar pointer into EDX and dereferences it in place 
 through EAX. Tried: tail spellings (float local, `offset +` first, `+ 0.0f`), the x/offset computations split into statements
 or reordered, declaration orders and scopes (searchsrc auto, climbed twice). cgtrace.py --solve gets to 3 with a temp order
 change but finds no source edit for it.
+
+## `state_screen_notify_function` (0x4c38d0, ui_state.c): 18 instructions, list registers swapped
+The two list boxes (`LISTBOX1` names, `LISTBOX2` values) sit in EDI/ESI the other way round, and `driver_name`/`rating` swap
+ECX and the `[ebp-0x1c]` slot. Swapping the two outer declarations gets from 32 to 18 instructions (searchsrc auto); all 120
+orders of the inner declarations, split initialisers, early return / inverted `if`, extra locals for the profile name, the
+button text and the colour did not help. cgtrace `--solve` gets to 6 by reordering four temps but finds no source edit.
+
+## `get_ui_viewport_outcode` (0x4258c0, src/unnamed/viewport.c): 9 instructions
+Sign bits of `x - x1`, `y - y1`, `x2 - x`, `y2 - y` into bits 0-3. The original computes all four floats first, then loads
+them into EDX, EBX, EAX, ECX (saving EBX and ECX) and combines `(l | t) | (r | b)`; left/right come out as `(u >> n) & m`,
+top/bottom as `(u & 0x80000000) >> n`. Ours uses one register fewer. Tried: the three bit spellings per term (81 mixes), OR
+groupings, int locals per term and per raw value in every order, a 1-bit bitfield struct return (worse). cgtrace `--solve`
+stays at 6.

@@ -67,11 +67,17 @@ extern int func_48f710(wchar_t *text, float x_size);
 extern void ui_draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 
 /* \modules5\graphics: the current viewport and the size of a texture graphic */
-extern float data_73a470;
-extern float data_73a474;
-extern float data_73a478;
-extern float data_73a47c;
-extern void func_425770(float x1, float y1, float x2, float y2);
+typedef struct
+{
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+} UI_VIEWPORT;
+
+extern UI_VIEWPORT ui_viewport;
+extern void get_ui_viewport(UI_VIEWPORT *viewport);
+extern void set_ui_viewport(float x1, float y1, float x2, float y2);
 extern void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
 extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_420bc0(void (*callback)(void *texture_graphic));

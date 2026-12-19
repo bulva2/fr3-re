@@ -15,10 +15,10 @@ void update_list_ui_object(UI_OBJECT *obj)
 	float y_size;
 	UI_OBJECT *parent;
 	AREA_UI_OBJECT *area;
-	float old_viewport_x1 = data_73a470;
-	float old_viewport_y1 = data_73a474;
-	float old_viewport_x2 = data_73a478;
-	float old_viewport_y2 = data_73a47c;
+	float old_viewport_x1 = ui_viewport.x1;
+	float old_viewport_y1 = ui_viewport.y1;
+	float old_viewport_x2 = ui_viewport.x2;
+	float old_viewport_y2 = ui_viewport.y2;
 
 	area = obj->data.area;
 	update_basic_colour_time_value(obj);

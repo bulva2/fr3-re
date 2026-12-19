@@ -1,0 +1,86 @@
+/* Object 69 (file name unknown): the UI viewport that drawing is clipped to, kept as floats and as whole pixels. FR2 has
+   ui_set_viewport/ui_get_clip_area with static floats in its UI file; FR3 keeps them in a file of their own. Names ours. */
+
+#include <rgb.h>
+#include <fpu.h>
+#include <ui_sys.h>
+
+typedef struct
+{
+	int x1;
+	int y1;
+	int x2;
+	int y2;
+} UI_PIXEL_VIEWPORT;
+
+UI_VIEWPORT ui_viewport;
+UI_PIXEL_VIEWPORT ui_pixel_viewport;
+
+// FUNCTION: 0x425740
+void get_ui_viewport(UI_VIEWPORT *viewport)
+{
+	viewport->x1 = ui_viewport.x1;
+	viewport->x2 = ui_viewport.x2;
+	viewport->y1 = ui_viewport.y1;
+	viewport->y2 = ui_viewport.y2;
+}
+
+// FUNCTION: 0x425770
+void set_ui_viewport(float x1, float y1, float x2, float y2)
+{
+	ui_viewport.x1 = x1;
+	ui_viewport.x2 = x2;
+	ui_viewport.y1 = y1;
+	ui_viewport.y2 = y2;
+	float_to_int(x1, &ui_pixel_viewport.x1);
+	float_to_int(x2, &ui_pixel_viewport.x2);
+	float_to_int(y1, &ui_pixel_viewport.y1);
+	float_to_int(y2, &ui_pixel_viewport.y2);
+}
+
+// FUNCTION: 0x4257d0
+void set_ui_master_viewport(float x1, float y1, float x2, float y2)
+{
+	ui_viewport.x1 = x1;
+	ui_viewport.x2 = x2;
+	ui_viewport.y1 = y1;
+	ui_viewport.y2 = y2;
+	float_to_int(x1, &ui_pixel_viewport.x1);
+	float_to_int(x2, &ui_pixel_viewport.x2);
+	float_to_int(y1, &ui_pixel_viewport.y1);
+	float_to_int(y2, &ui_pixel_viewport.y2);
+}
+
+// FUNCTION: 0x425830
+void set_ui_viewport_with_offset(float x1, float y1, float x2, float y2, float x_offset, float y_offset)
+{
+	ui_viewport.x1 = x1;
+	ui_viewport.x2 = x2;
+	ui_viewport.y1 = y1;
+	ui_viewport.y2 = y2;
+	float_to_int(x1, &ui_pixel_viewport.x1);
+	float_to_int(x2, &ui_pixel_viewport.x2);
+	float_to_int(y1, &ui_pixel_viewport.y1);
+	float_to_int(y2, &ui_pixel_viewport.y2);
+}
+
+// FUNCTION: 0x425890
+void fill_ui_viewport(RGB_COLOUR colour)
+{
+	func_418300(ui_pixel_viewport.x1, ui_pixel_viewport.y1, ui_pixel_viewport.x2, ui_pixel_viewport.y2, colour);
+}
+
+// FUNCTION: 0x4258c0
+int get_ui_viewport_outcode(float x, float y)
+{
+	float right = ui_viewport.x2 - x;
+	float left = x - ui_viewport.x1;
+	float bottom = ui_viewport.y2 - y;
+	float top = y - ui_viewport.y1;
+	unsigned int t = (*(unsigned int *)&top & 0x80000000) >> 30;
+	unsigned int r = (*(unsigned int *)&right >> 29) & 4;
+	unsigned int b = (*(unsigned int *)&bottom & 0x80000000) >> 28;
+	unsigned int l = (*(unsigned int *)&left >> 31) & 1;
+
+	return (l | r) | (t | b);
+}
