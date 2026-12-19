@@ -73,7 +73,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 62 | `41d690-41e598` | 48 |  | \modules5\graphics\pc\d3dwrap.c |  |
 | 63 | `41e5a0-420bb8` | 16 |  | \modules5\graphics\pc\texfont.c |  |
 | 64 | `420bc0-423d5c` | 34 |  | ? |  |
-| 65 | `423d60-424038` | 3 |  | \modules5\graphics\pc\textsys.c |  |
+| 65 | `423d60-424038` | 3 | 3 | \modules5\graphics\pc\textsys.c | modules5/graphics/pc/textsys.c |
 | 66 | `424040-4244c1` | 5 |  | \modules5\graphics\pc\textscrn.c |  |
 | 67 | `4244d0-4253fc` | 11 |  | ? |  |
 | 68 | `425400-425737` | 1 |  | ? | unnamed/tga.c |
