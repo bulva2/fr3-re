@@ -861,7 +861,7 @@ address,size,name,status,score
 0x0042b110,147,FUN_0042b110,todo,
 0x0042b1b0,296,FUN_0042b1b0,todo,
 0x0042b2e0,226,FUN_0042b2e0,todo,
-0x0042b3d0,323,FUN_0042b3d0,todo,
+0x0042b3d0,323,slerp_quaternion,todo,
 0x0042b520,63,vector_xyz_normalise_function,todo,
 0x0042b560,108,func_42b560,todo,
 0x0042b5d0,41,FUN_0042b5d0,todo,
@@ -3408,7 +3408,7 @@ address,size,name,status,score
 0x0049a680,302,FUN_0049a680,todo,
 0x0049a7b0,20,FUN_0049a7b0,todo,
 0x0049a7d0,11,func_49a7d0,todo,
-0x0049a7e0,7,FUN_0049a7e0,todo,
+0x0049a7e0,7,func_49a7e0,todo,
 0x0049a7f0,38,FUN_0049a7f0,todo,
 0x0049a820,20,FUN_0049a820,todo,
 0x0049a840,6,FUN_0049a840,todo,
@@ -4286,12 +4286,12 @@ address,size,name,status,score
 0x004bd330,47,FUN_004bd330,todo,
 0x004bd360,1,FUN_004bd360,todo,
 0x004bd370,230,FUN_004bd370,todo,
-0x004bd460,213,func_4bd460,todo,
-0x004bd540,81,FUN_004bd540,todo,
-0x004bd5a0,6,func_4bd5a0,todo,
-0x004bd5b0,115,FUN_004bd5b0,todo,
-0x004bd630,80,FUN_004bd630,todo,
-0x004bd680,1,FUN_004bd680,todo,
+0x004bd460,213,initialise_ui_player_screens,matching,100.00
+0x004bd540,81,player_screen_notify_function,matching,100.00
+0x004bd5a0,6,get_ui_player_screen,matching,100.00
+0x004bd5b0,115,player_button_highlighted_function,matching,100.00
+0x004bd630,80,player_select_function,matching,100.00
+0x004bd680,1,player_draw_function,matching,100.00
 0x004bd690,281,initialise_ui_race_end_screens,matching,100.00
 0x004bd7b0,420,race_end_screen_notify_function,matching,100.00
 0x004bd960,6,get_ui_race_end_screen,matching,100.00
@@ -4713,7 +4713,7 @@ address,size,name,status,score
 0x004d2760,35,get_mobile_link_data,matching,100.00
 0x004d2790,107,overload_mobile_list_functions,matching,100.00
 0x004d2800,1,func_4d2800,matching,100.00
-0x004d2810,495,FUN_004d2810,todo,
+0x004d2810,495,update_mobile_interpolant_and_vertex,todo,
 0x004d2a00,29,create_camera_entity,matching,100.00
 0x004d2a20,235,create_director_camera_entity,matching,100.00
 0x004d2b10,44,enable_camera_shake,matching,100.00
@@ -5344,7 +5344,7 @@ address,size,name,status,score
 0x004eada0,5,FUN_004eada0,todo,
 0x004eadb0,196,func_4eadb0,todo,
 0x004eae80,40,func_4eae80,todo,
-0x004eaeb0,119,FUN_004eaeb0,todo,
+0x004eaeb0,119,func_4eaeb0,todo,
 0x004eaf30,6,FUN_004eaf30,todo,
 0x004eaf40,23,FUN_004eaf40,todo,
 0x004eaf60,525,FUN_004eaf60,todo,
@@ -5950,7 +5950,7 @@ address,size,name,status,score
 0x004fa0c0,7,FUN_004fa0c0,todo,
 0x004fa0d0,77,FUN_004fa0d0,todo,
 0x004fa120,237,func_4fa120,todo,
-0x004fa250,2378,FUN_004fa250,todo,
+0x004fa250,2378,func_4fa250,todo,
 0x004fb640,5751,FUN_004fb640,todo,
 0x004fccc0,310,FUN_004fccc0,todo,
 0x004fce00,1233,FUN_004fce00,todo,
@@ -5979,7 +5979,7 @@ address,size,name,status,score
 0x005017f0,87,FUN_005017f0,todo,
 0x00501850,6,FUN_00501850,todo,
 0x00501860,6,FUN_00501860,todo,
-0x00501870,168,FUN_00501870,todo,
+0x00501870,168,func_501870,todo,
 0x00501920,4,FUN_00501920,todo,
 0x00501930,64,func_501930,todo,
 0x00501970,26,FUN_00501970,todo,
@@ -6041,10 +6041,10 @@ address,size,name,status,score
 0x00509240,6925,FUN_00509240,todo,
 0x0050ad50,40,FUN_0050ad50,todo,
 0x0050ad80,1077,FUN_0050ad80,todo,
-0x0050b1c0,81,FUN_0050b1c0,todo,
-0x0050b220,40,FUN_0050b220,todo,
-0x0050b250,264,FUN_0050b250,todo,
-0x0050b360,129,FUN_0050b360,todo,
+0x0050b1c0,81,initialise_physics_cubes,matching,100.00
+0x0050b220,40,free_physics_cubes,matching,100.00
+0x0050b250,264,get_physics_cube,matching,100.00
+0x0050b360,129,release_physics_cube,matching,100.00
 0x0050b3f0,53,func_50b3f0,todo,
 0x0050b430,43,func_50b430,todo,
 0x0050b460,1228,FUN_0050b460,todo,

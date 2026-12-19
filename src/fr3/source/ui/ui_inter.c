@@ -120,7 +120,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 45:
 			return func_4a8e70();
 		case 46:
-			return func_4bd5a0();
+			return get_ui_player_screen();
 		case 47:
 			return func_4c84b0();
 		case 48:

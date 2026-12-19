@@ -311,7 +311,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 300 | `4ba200-4ba78e` | 8 |  | ? |  |
 | 301 | `4ba790-4bb8ab` | 30 |  | \fr3\source\ui\ui_scrns\ui_ntlob.c + \fr3\source\ui\ui_scrns\ui_ntmen.c |  |
 | 302 | `4bb8b0-4bd456` | 32 |  | \fr3\source\ui\ui_scrns\ui_ntsea.c + \fr3\source\ui\ui_scrns\ui_opts.c + \fr3\source\ui\ui_scrns\ui_pause.c |  |
-| 303 | `4bd460-4bd681` | 6 |  | ? |  |
+| 303 | `4bd460-4bd681` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_playr.c |
 | 304 | `4bd690-4bdb81` | 9 | 9 | \fr3\source\ui\ui_scrns\ui_rcend.c | fr3/source/ui/ui_scrns/ui_rcend.c |
 | 305 | `4bdb90-4c2861` | 51 |  | \fr3\source\ui\ui_scrns\ui_rcres.c + \fr3\source\ui\ui_scrns\ui_rewrd.c |  |
 | 306 | `4c2870-4c3362` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_ropt.c | fr3/source/ui/ui_scrns/ui_ropt.c |
@@ -527,7 +527,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 516 | `501aa0-508671` | 35 |  | \fr3\source\physics\phy_coll.c |  |
 | 517 | `508680-508c83` | 10 |  | ? |  |
 | 518 | `508c90-50b1b5` | 5 |  | ? |  |
-| 519 | `50b1c0-50b3e1` | 4 |  | ? |  |
+| 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
 | 520 | `50b3f0-51378d` | 82 |  | ? |  |
 | 521 | `513790-5144d9` | 5 |  | ? |  |
 | 522 | `5144e0-514767` | 3 |  | ? |  |

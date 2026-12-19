@@ -317,7 +317,8 @@ typedef struct
 	char data_54[0x10];
 	float total_interpolant;
 	float interpolant;
-	char data_6c[0x10];
+	char data_6c[0xc];
+	int data_78;
 	LIST_ROOT fragment_root;
 	LIST_LINK fragment_link;
 	LIST_LINK obstacle_link;
