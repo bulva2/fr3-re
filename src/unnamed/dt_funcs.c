@@ -3,7 +3,7 @@
 #include <entity.h>
 
 extern void overload_director_create_functions(void);
-extern void func_4e3940(void);
+extern void overload_director_destroy_functions(void);
 extern void overload_director_list_functions(void);
 extern void overload_director_update_functions(void);
 
@@ -12,7 +12,7 @@ void overload_director_functions(void)
 {
 	overload_mobile_functions(ENTITY_TYPE_DIRECTOR);
 	overload_director_create_functions();
-	func_4e3940();
+	overload_director_destroy_functions();
 	overload_director_list_functions();
 	overload_director_update_functions();
 }

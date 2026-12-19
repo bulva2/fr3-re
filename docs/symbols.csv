@@ -2805,7 +2805,12 @@ address,name,kind,first seen
 0x004e36d0,create_director_viewports_,code,src\fr3\source\entity\people\director\dt_creat.c
 0x004e3700,create_director_object_cameras_,code,src\fr3\source\entity\people\director\dt_creat.c
 0x004e3770,overload_director_create_functions_,code,src\fr3\source\entity\people\director\dt_creat.c
-0x004e3940,func_4e3940_,code,src\unnamed\dt_funcs.c
+0x004e3780,destroy_director_entities_,code,src\fr3\source\entity\people\director\dt_dstry.c
+0x004e37e0,destroy_director_entity_fn_,code,src\fr3\source\entity\people\director\dt_dstry.c
+0x004e38b0,destroy_director_entity_family_fn_,code,src\fr3\source\entity\people\director\dt_dstry.c
+0x004e38e0,kill_director_entity_fn_,code,src\fr3\source\entity\people\director\dt_dstry.c
+0x004e38f0,destroy_director_viewports_,code,src\fr3\source\entity\people\director\dt_dstry.c
+0x004e3940,overload_director_destroy_functions_,code,src\fr3\source\entity\people\director\dt_dstry.c
 0x004e3970,func_4e3970_,code,src\unnamed\dt_updt.c
 0x004e3aa0,func_4e3aa0_,code,src\unnamed\draw3d.c
 0x004e3b80,func_4e3b80_,code,src\unnamed\draw3d.c
