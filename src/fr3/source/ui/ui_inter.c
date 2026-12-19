@@ -135,7 +135,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 56:
 			return get_ui_race_end_screen();
 		case 57:
-			return func_4c2bb0();
+			return get_ui_race_options_screen();
 		case 58:
 			return func_4be080();
 		case 59:

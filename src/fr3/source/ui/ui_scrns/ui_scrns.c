@@ -65,7 +65,7 @@ void initialise_ui_screens(void)
 	initialise_ui_race_end_screens();
 	func_4bdb90();
 	func_4c0550();
-	func_4c2870();
+	initialise_ui_race_options_screens();
 	func_4b3f20();
 	func_4c3690();
 	func_4c7f50();

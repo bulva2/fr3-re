@@ -314,7 +314,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 303 | `4bd460-4bd681` | 6 |  | ? |  |
 | 304 | `4bd690-4bdb81` | 9 | 9 | \fr3\source\ui\ui_scrns\ui_rcend.c | fr3/source/ui/ui_scrns/ui_rcend.c |
 | 305 | `4bdb90-4c2861` | 51 |  | \fr3\source\ui\ui_scrns\ui_rcres.c + \fr3\source\ui\ui_scrns\ui_rewrd.c |  |
-| 306 | `4c2870-4c3362` | 6 |  | \fr3\source\ui\ui_scrns\ui_ropt.c |  |
+| 306 | `4c2870-4c3362` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_ropt.c | fr3/source/ui/ui_scrns/ui_ropt.c |
 | 307 | `4c3370-4c368c` | 3 | 3 | \fr3\source\ui\ui_scrns\ui_scrns.c | fr3/source/ui/ui_scrns/ui_scrns.c |
 | 308 | `4c3690-4c3871` | 7 |  | ? |  |
 | 309 | `4c3880-4c3c91` | 5 |  | ? |  |
