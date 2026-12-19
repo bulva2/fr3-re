@@ -1,0 +1,150 @@
+/* \modules5\effects\partsys.c: the particle system's texture slots and update hooks. Names are ours where the
+   original names are unknown. */
+
+#include <string.h>
+#include <debug.h>
+#include <memalloc.h>
+#include <vector.h>
+
+typedef struct TEXTURE TEXTURE;
+
+typedef struct
+{
+	char name[0x40];
+	TEXTURE *texture;
+} PARTICLE_TEXTURE_SLOT;
+
+extern char *safe_strcpy(char *dst, int size, const char *src);
+extern void func_46ec90(void);
+extern void FUN_0046f960(void);
+extern void FUN_0046db30(void);
+extern void FUN_0046f9f0(void);
+extern void FUN_0046dca0(float delta_time, VECTOR *a, VECTOR *b);
+extern void FUN_004701a0(int flags);
+extern void FUN_0046dbf0(void);
+
+MEMORY_POOL data_899274;
+int particle_system_unused;
+PARTICLE_TEXTURE_SLOT data_8989f0[32];
+int data_58feb8 = 0;
+int data_58febc = 0;
+int data_58fec0 = 1;
+float data_58fec4 = 1.0f;
+
+// FUNCTION: 0x4697e0
+void func_4697e0(void)
+{
+	data_899274 = create_memory_pool("Particle System");
+	func_46ec90();
+	FUN_0046f960();
+	data_58febc = 1;
+}
+
+// FUNCTION: 0x469810
+void func_469810(void)
+{
+	FUN_0046db30();
+	FUN_0046f9f0();
+	data_58febc = 0;
+}
+
+// FUNCTION: 0x469830
+void func_469830(float delta_time, VECTOR *a, VECTOR *b)
+{
+	if (data_58fec0)
+		FUN_0046dca0(delta_time, a, b);
+}
+
+// FUNCTION: 0x469860
+void func_469860(int flags)
+{
+	if (data_58fec0)
+		FUN_004701a0(flags);
+}
+
+// FUNCTION: 0x469870
+void func_469870(void)
+{
+	data_58fec0 = 0;
+}
+
+// FUNCTION: 0x469880
+void func_469880(void)
+{
+	FUN_0046dbf0();
+}
+
+// FUNCTION: 0x469890
+int func_469890(void)
+{
+	return data_58febc;
+}
+
+// FUNCTION: 0x4698a0
+void func_4698a0(float value)
+{
+	data_58fec4 = value;
+}
+
+// FUNCTION: 0x4698b0
+float func_4698b0(void)
+{
+	return data_58fec4;
+}
+
+// FUNCTION: 0x4698c0
+int func_4698c0(char *name)
+{
+	int i;
+
+	if (data_58feb8 >= 32)
+	{
+#line 172 "\modules5\effects\partsys.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Maximum number of particle system texture slots reached");
+	}
+	for (i = 0; i < data_58feb8; i++)
+	{
+		if (!strcmp(data_8989f0[i].name, name))
+			return -1;
+	}
+	safe_strcpy(data_8989f0[data_58feb8].name, 0x40, name);
+	return data_58feb8++;
+}
+
+// FUNCTION: 0x469960
+int func_469960(char *name)
+{
+	int i;
+
+	for (i = 0; i < data_58feb8; i++)
+	{
+		if (!strcmp(data_8989f0[i].name, name))
+			return i;
+	}
+	return -1;
+}
+
+// FUNCTION: 0x4699b0
+PARTICLE_TEXTURE_SLOT *func_4699b0(int slot)
+{
+	return &data_8989f0[slot];
+}
+
+// FUNCTION: 0x4699d0
+void func_4699d0(int slot, TEXTURE *texture)
+{
+	data_8989f0[slot].texture = texture;
+}
+
+// FUNCTION: 0x4699f0
+TEXTURE *func_4699f0(int slot)
+{
+	return data_8989f0[slot].texture;
+}
+
+// FUNCTION: 0x469a10
+int func_469a10(void)
+{
+	return data_58feb8;
+}

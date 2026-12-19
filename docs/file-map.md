@@ -89,9 +89,9 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 78 | `4298e0-42aaf2` | 19 |  | ? |  |
 | 79 | `42ab00-42ac47` | 7 | 7 | ? | modules5/maths/miscmath.c |
 | 80 | `42ac50-42ac86` | 3 | 3 | ? | modules5/maths/random.c |
-| 81 | `42ac90-42aefa` | 7 |  | ? |  |
+| 81 | `42ac90-42aefa` | 7 | 7 | ? | unnamed/obj081.c |
 | 82 | `42af00-42b3c2` | 8 |  | ? |  |
-| 83 | `42b3d0-42b513` | 1 |  | ? |  |
+| 83 | `42b3d0-42b513` | 1 |  | ? | unnamed/slerp.c |
 | 84 | `42b520-42c197` | 32 |  | ? |  |
 | 85 | `42c1a0-42ce1a` | 20 |  | ? |  |
 | 86 | `42ce20-42ce43` | 1 | 1 | ? | unnamed/obj086.c |
@@ -152,7 +152,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 141 | `467f10-468f24` | 12 |  | ? |  |
 | 142 | `468f30-469784` | 12 |  | \modules5\track\trackpt.c |  |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
-| 144 | `4697e0-469a16` | 15 |  | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c |  |
+| 144 | `4697e0-469a16` | 15 | 15 | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c | modules5/effects/partsys.c |
 | 145 | `469a20-46b057` | 26 |  | \modules5\effects\parteff.c |  |
 | 146 | `46b060-46b896` | 8 |  | ? |  |
 | 147 | `46b8a0-46c316` | 9 |  | ? |  |
@@ -354,7 +354,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 343 | `4d2660-4d2665` | 1 | 1 | ? | unnamed/obj341.c |
 | 344 | `4d2670-4d27fb` | 8 | 8 | ? | unnamed/mb_list.c |
 | 345 | `4d2800-4d2801` | 1 | 1 | ? | unnamed/obj343.c |
-| 346 | `4d2810-4d29ff` | 1 |  | ? |  |
+| 346 | `4d2810-4d29ff` | 1 |  | ? | unnamed/mb_intrp.c |
 | 347 | `4d2a00-4d2beb` | 6 | 6 | ? | unnamed/ca_creat.c |
 | 348 | `4d2bf0-4d2cb8` | 4 | 4 | ? | unnamed/ca_dstry.c |
 | 349 | `4d2cc0-4d2cde` | 1 | 1 | ? | unnamed/ca_funcs.c |
