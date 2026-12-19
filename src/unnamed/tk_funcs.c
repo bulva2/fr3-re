@@ -3,7 +3,7 @@
 extern void overload_track_create_functions(void);
 extern void overload_track_destroy_functions(void);
 extern void overload_track_list_functions(void);
-extern void func_4ef500(void);
+extern void overload_track_update_functions(void);
 
 // FUNCTION: 0x4ef0e0
 void overload_track_functions(void)
@@ -11,5 +11,5 @@ void overload_track_functions(void)
 	overload_track_create_functions();
 	overload_track_destroy_functions();
 	overload_track_list_functions();
-	func_4ef500();
+	overload_track_update_functions();
 }

@@ -609,5 +609,14 @@ Worked:
   `searchsrc.py <file> <address> auto` tries equivalent spellings from tools/autotoggles.py (declaration order, split
   initialisers, nested `&&`, `for`/`while`, swapped operands and independent stores).
 
+- **Watcom ends a basic block every 75 IR instructions** (OW `makeblk.c` `BlkTooBig`, `INS_PER_BLOCK`), and block-local temps share
+  stack slots per block, so in a long straight run of `x = read(); field = x;` the slots depend on instruction counts. ss_init.c's
+  18 difficulty floats matched only with every `get_next_file_tag(f, 2)` written as `tag = get_next_file_tag(f, 2)` (dead, no code).
+  A swapped `mov`/`fstp` pair in an otherwise identical run marks where a block ends.
+- **A jump table can hide an object boundary**: zeros, then a table, then the first function (trigs.c at 0x4ef510). The functions
+  before the zeros belong to another file (tk_updt.c); filemap_ranges.py can't see it because the gap isn't all zeros.
+- `lea eax,[ebx-1]` for a switch where `dec ebx` was expected, plus a value reloaded from memory in one case: two `case` labels with
+  equal bodies written out separately (trigs.c `create_trigs_entity`); merged labels gave `dec`.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

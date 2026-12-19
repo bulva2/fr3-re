@@ -109,7 +109,9 @@ typedef struct
 	struct CAR_CONTROL_STRUCT *data_c0;
 	char data_c4[0xc];
 	int machine_id;
-	char data_d4[0x48];
+	char data_d4[0x3c];
+	float last_trigger_interpolant;
+	char data_114[0x8];
 	int control_type;
 	char data_120[0xb8];
 	unsigned char position;
@@ -122,7 +124,9 @@ typedef struct
 	float lap_time;
 	float last_lap_time;
 	int data_1f4;
-	char data_1f8[0x10];
+	char data_1f8[0x4];
+	ENTITY *next_trigger;
+	char data_200[0x8];
 	struct CAR_DATA_208_STRUCT *data_208;
 	char data_20c[0x14];
 	float data_220;
@@ -334,6 +338,8 @@ typedef struct
 } SECTOR_ENTITY;
 
 #define NUMBER_OF_SESSION_PLAYER_CARS 2
+#define NUMBER_OF_DIFFICULTY_LEVELS 4
+#define NUMBER_OF_DIFFICULTY_VALUES 18
 
 typedef struct
 {
@@ -344,19 +350,30 @@ typedef struct
 	LIST_ROOT track_root;
 	LIST_LINK session_link;
 	LIST_LINK update_link;
-	char data_40[0x8];
+	char data_40[0x4];
+	int data_44;
 	int data_48;
 	int number_of_players;
 	int data_50;
 	int data_54;
 	int data_58;
-	char data_5c[0x4];
+	int data_5c;
 	unsigned char race_started : 1;
+	unsigned char data_60_1 : 1;
 	char data_61[0x3];
 	float data_64;
-	char data_68[0x10];
+	int data_68;
+	float ai_tuning_value;
+	int data_70;
+	int data_74;
 	float race_timer;
-	char data_7c[0x138];
+	int difficulty_level;
+	float difficulty[NUMBER_OF_DIFFICULTY_LEVELS][NUMBER_OF_DIFFICULTY_VALUES];	/* from gamedata */
+	char data_1a0[0x4];
+	float catchup_leader_power_adjustment;
+	float catchup_loser_power_adjustment;
+	float catchup_min_range;
+	float catchup_max_range;
 	ENTITY *player_cars[NUMBER_OF_SESSION_PLAYER_CARS];
 } SESSION_ENTITY;
 
@@ -394,7 +411,15 @@ typedef struct
 {
 	LIST_LINK trigs_link;
 	LIST_LINK update_link;
-	char data_18[0x30];
+	char data_18[0x4];
+	float offset;
+	float radius;
+	float radius_squared;
+	float interpolant;
+	VECTOR position;
+	int trigs_type;
+	ENTITY *left_cone;
+	ENTITY *right_cone;
 } TRIGS_ENTITY;
 
 typedef struct
