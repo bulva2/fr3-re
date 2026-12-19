@@ -3610,7 +3610,7 @@ address,size,name,status,score
 0x004a0ed0,6,get_current_driver_profile_index,todo,
 0x004a0ee0,27,FUN_004a0ee0,todo,
 0x004a0f00,38,FUN_004a0f00,todo,
-0x004a0f30,43,FUN_004a0f30,todo,
+0x004a0f30,43,func_4a0f30,todo,
 0x004a0f60,76,FUN_004a0f60,todo,
 0x004a0fb0,41,func_4a0fb0,todo,
 0x004a0fe0,59,FUN_004a0fe0,todo,
@@ -3632,7 +3632,7 @@ address,size,name,status,score
 0x004a12c0,38,FUN_004a12c0,todo,
 0x004a12f0,36,FUN_004a12f0,todo,
 0x004a1320,34,FUN_004a1320,todo,
-0x004a1350,30,FUN_004a1350,todo,
+0x004a1350,30,func_4a1350,todo,
 0x004a1370,34,FUN_004a1370,todo,
 0x004a13a0,30,FUN_004a13a0,todo,
 0x004a13c0,34,FUN_004a13c0,todo,
@@ -3644,7 +3644,7 @@ address,size,name,status,score
 0x004a14c0,32,FUN_004a14c0,todo,
 0x004a14e0,32,FUN_004a14e0,todo,
 0x004a1500,34,FUN_004a1500,todo,
-0x004a1530,30,FUN_004a1530,todo,
+0x004a1530,30,func_4a1530,todo,
 0x004a1550,53,func_4a1550,todo,
 0x004a1590,34,FUN_004a1590,todo,
 0x004a15c0,30,FUN_004a15c0,todo,
@@ -3770,7 +3770,7 @@ address,size,name,status,score
 0x004a4c80,5,FUN_004a4c80,todo,
 0x004a4c90,131,FUN_004a4c90,todo,
 0x004a4d20,25,FUN_004a4d20,todo,
-0x004a4d40,101,FUN_004a4d40,todo,
+0x004a4d40,101,func_4a4d40,todo,
 0x004a4db0,285,FUN_004a4db0,todo,
 0x004a4ed0,415,FUN_004a4ed0,todo,
 0x004a5070,251,FUN_004a5070,todo,
@@ -4108,13 +4108,13 @@ address,size,name,status,score
 0x004b4730,36,FUN_004b4730,todo,
 0x004b4760,1,FUN_004b4760,todo,
 0x004b4770,5,FUN_004b4770,todo,
-0x004b4780,328,func_4b4780,todo,
-0x004b48d0,633,FUN_004b48d0,todo,
-0x004b4b50,6,func_4b4b50,todo,
-0x004b4b60,619,FUN_004b4b60,todo,
-0x004b4dd0,694,FUN_004b4dd0,todo,
-0x004b5090,39,FUN_004b5090,todo,
-0x004b50c0,55,FUN_004b50c0,todo,
+0x004b4780,328,initialise_ui_game_options_screens,matching,100.00
+0x004b48d0,633,game_options_screen_notify_function,matching,100.00
+0x004b4b50,6,get_ui_game_options_screen,matching,100.00
+0x004b4b60,619,game_options_update,matching,100.00
+0x004b4dd0,694,game_options_highlighted_function,nonmatching,60.34
+0x004b5090,39,game_options_select_function,matching,100.00
+0x004b50c0,55,game_options_finish,matching,100.00
 0x004b5100,208,func_4b5100,todo,
 0x004b51d0,110,FUN_004b51d0,todo,
 0x004b5240,265,FUN_004b5240,todo,

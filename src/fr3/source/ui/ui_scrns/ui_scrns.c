@@ -51,7 +51,7 @@ void initialise_ui_screens(void)
 	func_4b3c60();
 	func_4b4330();
 	func_4b8b10();
-	func_4b4780();
+	initialise_ui_game_options_screens();
 	func_4b5100();
 	func_4b5cd0();
 	func_4b6880();

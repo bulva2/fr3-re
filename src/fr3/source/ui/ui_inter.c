@@ -66,7 +66,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return func_4b2d60();
 		case 13:
 		case 51:
-			return func_4b4b50();
+			return get_ui_game_options_screen();
 		case 15:
 		case 16:
 		case 17:

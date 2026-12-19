@@ -47,8 +47,8 @@ move slots without changing code: greedy search over them gets from 127 to 89 di
 plateaus. Not plausible source anyway; recorded only as proof that first-use order decides. FR2's stabs list the
 locals flattened (no block scopes), so they don't help here.
 
-Also ruled out for compress_block: 96 send_bits/put_short macro variants (1.1.x/1.2.x spellings, casts, no `len`/`val` temps), 256 combinations of small statement edits (all compile identically), the temp pointer in the send_code macro for every call site, `-d2` (changes code). **The C++ compiler is out:** 11.0c `wpp386` (cpp_binnt.zip, same flags, ANSI-fied source) drops the call to the empty `tr_static_init`, which the original keeps; zlib was compiled as C.
-
+Also ruled out for compress_block: 96 send_bits/put_short macro variants (1.1.x/1.2.x spellings, casts, no `len`/`val` temps), 256 combinations of small statement edits (all compile identically), the temp pointer in the send_code macro for every call site, `-d2` (changes code). **The C++ compiler is out:** 11.0c `wpp386` (cpp_binnt.zip, same flags, ANSI-fied source) drops the call to the empty `tr_static_init`, which the original keeps; zlib was compiled as C.
+
 ## Stack-slot search, round 3 (huft_build and compress_block)
 
 Measured with `tools/slotscore.py` (wrong slots, code shape kept identical). huft_build starts at 23/38 wrong slots:
@@ -364,3 +364,10 @@ ternary temp and the int->float temp (original order: bar_width, bar_height, wid
 colour, conversion temps), and the colour byte stores (original r, g, a, b). All 720 float declaration orders at function
 scope, inner/outer scope mixes and the 24 colour store orders (rgba/argb score worse than a,g,b,r) give the same 30;
 cgtrace `--solve` finds no ordering fix.
+
+## `game_options_highlighted_function` (0x4b4dd0, ui_gmopt.c): 9 instructions, a register tie
+The tail's `fn_set_ui_object_y_end[bar->type](bar, fn_get_ui_object_y_end[obj->type](obj) ...)` for the menu bar and the left
+arrow: the original loads the bar pointer into EDX and dereferences it in place (`mov edx,[bar]; mov edx,[edx]`), ours goes
+through EAX. Tried: tail spellings (float local, `offset +` first, `+ 0.0f`), the x/offset computations split into statements
+or reordered, declaration orders and scopes (searchsrc auto, climbed twice). cgtrace.py --solve gets to 3 with a temp order
+change but finds no source edit for it.
