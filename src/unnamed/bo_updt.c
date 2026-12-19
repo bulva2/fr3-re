@@ -1,10 +1,10 @@
 /* Entity system, bo_updt.c (our name): bonuses turn on the spot. */
 
+#include <maths.h>
 #include <entity.h>
 #include <ent_data.h>
 
 extern float game_delta_time;
-extern float func_42ab60(float value);
 extern void func_42a2a0(VIEWPOINT *result, float a, float b, float c, float d, float e, float f);
 extern void func_42c710(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 
@@ -18,7 +18,7 @@ void update_bonus_entity_fn(ENTITY *en)
 
 	copy_viewpoint(&viewpoint, &((BONUS_ENTITY *)en->data)->viewpoint);
 	turn = game_delta_time;
-	turn = func_42ab60(turn);
+	turn = frac(turn);
 	func_42a2a0(&rotation, turn * 6.2831853f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 	func_42c710(&result, &rotation, &viewpoint);
 	copy_viewpoint(&((BONUS_ENTITY *)en->data)->viewpoint, &result);

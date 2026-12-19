@@ -87,7 +87,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 76 | `4290b0-4298cd` | 12 |  | ? |  |
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
 | 78 | `4298e0-42aaf2` | 19 |  | ? |  |
-| 79 | `42ab00-42ac47` | 7 |  | ? |  |
+| 79 | `42ab00-42ac47` | 7 | 7 | ? | modules5/maths/miscmath.c |
 | 80 | `42ac50-42ac86` | 3 | 3 | ? | modules5/maths/random.c |
 | 81 | `42ac90-42aefa` | 7 |  | ? |  |
 | 82 | `42af00-42b3c2` | 8 |  | ? |  |

@@ -431,8 +431,13 @@ address,name,kind,first seen
 0x004298d0,func_4298d0_,code,src\unnamed\obj077.c
 0x0042a2a0,func_42a2a0_,code,src\fr3\source\app3d\app3d.c
 0x0042a690,func_42a690_,code,src\unnamed\ob_creat.c
-0x0042ab60,func_42ab60_,code,src\fr3\source\misc\miscell.c
-0x0042abd0,quantize_value_,code,src\modules5\ui\ui_sys\uiscript.c
+0x0042ab00,ibound_,code,src\modules5\maths\miscmath.c
+0x0042ab10,uibound_,code,src\modules5\maths\miscmath.c
+0x0042ab20,fast_modf_,code,src\modules5\maths\miscmath.c
+0x0042ab60,frac_,code,src\modules5\maths\miscmath.c
+0x0042ab80,log_base_2_,code,src\modules5\maths\miscmath.c
+0x0042ab90,roundup_pow2_,code,src\modules5\maths\miscmath.c
+0x0042abd0,quantize_value_,code,src\modules5\maths\miscmath.c
 0x0042ac50,initialise_random_number_generator_,code,src\modules5\maths\random.c
 0x0042ac70,set_random_number_seed_,code,src\modules5\maths\random.c
 0x0042ac80,get_random_number_seed_,code,src\modules5\maths\random.c

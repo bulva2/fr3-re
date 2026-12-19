@@ -1,10 +1,10 @@
 /* \fr3\source\misc\miscell.c (path assumed): time as hours, minutes, seconds and hundredths, and as text.
    Original range 0x4f7aa0-0x4f7c8e. Names from TIR's wsc/source/misc/miscell.c. */
 
+#include <maths.h>
 #include <safestr.h>
 #include <wstring.h>
 
-extern float func_42ab60(float value);
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -19,7 +19,7 @@ void get_hours_minutes_seconds_from_time(float source_time, int *hours, int *min
 	*hours = h;
 	*minutes = m - h * 60;
 	*seconds = time - m * 60;
-	fraction = (int)(func_42ab60(source_time) * 100.0f);
+	fraction = (int)(frac(source_time) * 100.0f);
 	*hundredths = CLAMP(fraction, 0, 99);
 }
 
