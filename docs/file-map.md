@@ -78,7 +78,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 67 | `4244d0-4253fc` | 11 |  | ? |  |
 | 68 | `425400-425737` | 1 |  | ? |  |
 | 69 | `425740-42593c` | 6 |  | ? |  |
-| 70 | `425940-425a58` | 3 |  | ? |  |
+| 70 | `425940-425a58` | 3 | 3 | ? | unnamed/at425940.c |
 | 71 | `425a60-428287` | 36 |  | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c |  |
 | 72 | `428290-428e0b` | 15 |  | \modules5\graphics\pc\pshader.c + \modules5\graphics\pc\undxtc.c |  |
 | 73 | `428e10-428ebb` | 2 | 2 | ? | modules5/graphics/pc/d3dxface.c |
