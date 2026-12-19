@@ -4811,7 +4811,7 @@ address,size,name,status,score
 0x004d5220,255,FUN_004d5220,todo,
 0x004d5320,176,FUN_004d5320,todo,
 0x004d53d0,291,FUN_004d53d0,todo,
-0x004d5500,146,FUN_004d5500,todo,
+0x004d5500,146,func_4d5500,todo,
 0x004d55a0,305,FUN_004d55a0,todo,
 0x004d56e0,299,FUN_004d56e0,todo,
 0x004d5810,566,FUN_004d5810,todo,
@@ -5204,9 +5204,9 @@ address,size,name,status,score
 0x004e48a0,186,func_4e48a0,matching,100.00
 0x004e4960,215,load_director_viewport_config,matching,100.00
 0x004e4a40,1,overload_director_message_responses,matching,100.00
-0x004e4a50,177,start_camera_sequence,todo,
-0x004e4b10,158,end_camera_sequence,todo,
-0x004e4bb0,143,func_4e4bb0,todo,
+0x004e4a50,177,start_camera_sequence,matching,100.00
+0x004e4b10,158,end_camera_sequence,matching,100.00
+0x004e4bb0,143,update_camera_sequence,matching,100.00
 0x004e4c40,129,func_4e4c40,matching,100.00
 0x004e4cd0,1,func_4e4cd0,matching,100.00
 0x004e4ce0,128,func_4e4ce0,todo,

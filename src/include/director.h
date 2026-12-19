@@ -48,7 +48,7 @@ extern void func_4e3970(ENTITY *director);
 extern void func_4e3ce0(ENTITY *director);
 extern void start_camera_sequence(ENTITY *director, int camera_group, int data, ENTITY *subject, int data2);
 extern void end_camera_sequence(ENTITY *director);
-extern void func_4e4bb0(ENTITY *director);
+extern void update_camera_sequence(ENTITY *director);
 extern void func_4e4c40(ENTITY *director);
 extern void func_4e4ce0(ENTITY *director);
 extern ENTITY *func_4e4e30(ENTITY *director);

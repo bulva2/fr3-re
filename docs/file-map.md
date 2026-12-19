@@ -416,7 +416,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 405 | `4e3d50-4e480c` | 26 | 26 | ? | unnamed/dt_init.c, unnamed/dt_list.c |
 | 406 | `4e4810-4e4a37` | 3 | 3 | \fr3\source\entity\people\director\dt_load.c | fr3/source/entity/people/director/dt_load.c |
 | 407 | `4e4a40-4e4a41` | 1 | 1 | ? | unnamed/obj405.c |
-| 408 | `4e4a50-4e4c3f` | 3 |  | ? |  |
+| 408 | `4e4a50-4e4c3f` | 3 | 3 | ? | fr3/source/entity/people/director/dt_seq.c |
 | 409 | `4e4c40-4e4cd1` | 2 | 2 | ? | unnamed/at4e4c40.c |
 | 410 | `4e4ce0-4e531d` | 10 |  | ? |  |
 | 411 | `4e5320-4e5815` | 9 |  | ? |  |

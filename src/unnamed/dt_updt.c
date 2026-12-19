@@ -37,7 +37,7 @@ void update_director(ENTITY *director, float time)
 			switch (((DIRECTOR_ENTITY *)director->data)->camera_sequence_active)
 			{
 				case 1:
-					func_4e4bb0(director);
+					update_camera_sequence(director);
 					break;
 				default:
 					func_4e5380(director);

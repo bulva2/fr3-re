@@ -56,7 +56,7 @@ typedef struct
 	int data_c4;
 	char data_c8[0x8];
 	float data_d0;
-	char data_d4[0x4];
+	float data_d4;
 	float coverage_start;
 	float coverage_stop;
 	char data_e0[0x8];
@@ -184,7 +184,7 @@ typedef struct
 	int data_64;
 	int data_68;
 	int camera_sequence_active;
-	char data_70[0x4];
+	int camera_sequence_loop;
 	struct SOUND_LISTENER_STRUCT *listener;
 	unsigned char reverb_active : 1;
 	char data_79[0x3];
