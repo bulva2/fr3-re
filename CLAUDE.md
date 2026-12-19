@@ -645,5 +645,19 @@ Worked:
   conversion's store), change the order the source creates them: 3denvset.c's light colours matched only as
   `c.r = colour.r; ... c.a = colour.a; c.r *= intensity; ...` (conversions first, multiplies after), not `c.r = colour.r * intensity`.
 
+- **`mov reg,[float global]; cmp reg,[float]; jg`** is an integer compare written in the source: `*(int *)&fog < *(int *)&zero`
+  against float globals (fog.c, 0x5828d4 = 0.0f, 0x5828dc = 255.0f), with `return 0;` not `0.0f`.
+- **`mov al,[b]; and eax,0xff` per byte of a colour, ORed with shifts:** Direct3D's `D3DCOLOR_ARGB(a, r, g, b)` with its `& 0xff`s.
+- Direct3D here is **version 9** (device `GetDeviceCaps` 0x1c, `BeginScene` 0xa4, `EndScene` 0xa8, `Clear` 0xac, `SetViewport` 0xbc;
+  texture `GetSurfaceLevel` 0x48; buffer `Unlock` 0x30). Graphics files declare the slots they use locally (d3d.c, textscrn.c).
+
+- **A dead store can break a register tie.** When `cgtrace.py --solve` asks for "one more of N" (or of -1), try assigning an existing
+  local something it never uses again (textscrn.c `managed = format;`, d3d.c `result = (long)device;`); new unused locals didn't
+  work. **Compare `__LINE__`s of twin functions**: one more line between two errors in one twin marked where it went.
+- **searchsrc.py ignores relocation targets**: a 0 found by reordering stores can still have swapped targets. Settle store orders
+  with match.py afterwards (fog.c: 12 permutations, one with 0 wrong).
+- A table found as separate globals in one file (`textsys_state_0..12`) and indexed in another is one array; its name decides its
+  BSS place (texture_formats).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

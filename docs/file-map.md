@@ -57,8 +57,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 46 | `40f510-40fe63` | 13 |  | ? |  |
 | 47 | `40fe70-4120a9` | 6 |  | ? |  |
 | 48 | `4120b0-414576` | 50 |  | \modules5\graphics\pc\dirdraw.c |  |
-| 49 | `414580-414bb2` | 13 |  | \modules5\graphics\pc\d3d.c |  |
-| 50 | `414bc0-414e8f` | 7 |  | ? |  |
+| 49 | `414580-414bb2` | 13 | 13 | \modules5\graphics\pc\d3d.c | modules5/graphics/pc/d3d.c |
+| 50 | `414bc0-414e8f` | 7 | 7 | ? | unnamed/fog.c |
 | 51 | `414e90-4154a1` | 14 |  | ? |  |
 | 52 | `4154b0-416a96` | 49 |  | ? |  |
 | 53 | `416aa0-416ff2` | 6 |  | ? |  |
@@ -74,7 +74,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 63 | `41e5a0-420bb8` | 16 |  | \modules5\graphics\pc\texfont.c |  |
 | 64 | `420bc0-423d5c` | 34 |  | ? |  |
 | 65 | `423d60-424038` | 3 | 3 | \modules5\graphics\pc\textsys.c | modules5/graphics/pc/textsys.c |
-| 66 | `424040-4244c1` | 5 |  | \modules5\graphics\pc\textscrn.c |  |
+| 66 | `424040-4244c1` | 5 | 5 | \modules5\graphics\pc\textscrn.c | modules5/graphics/pc/textscrn.c |
 | 67 | `4244d0-4253fc` | 11 |  | ? |  |
 | 68 | `425400-425737` | 1 |  | ? | unnamed/tga.c |
 | 69 | `425740-42593c` | 6 | 5 | ? | unnamed/viewport.c |

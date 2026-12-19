@@ -33,17 +33,7 @@ extern void FUN_00417f10(void *p, int flag);
 
 int textsys_state_11;
 int textsys_state_10;
-int textsys_state_12;
-int textsys_state_0;
-int textsys_state_1;
-int textsys_state_2;
-int textsys_state_3;
-int textsys_state_4;
-int textsys_state_5;
-int textsys_state_6;
-int textsys_state_7;
-int textsys_state_8;
-int textsys_state_9;
+int texture_formats[11];
 
 // FUNCTION: 0x423d60
 int FUN_00423d60(void)
@@ -53,37 +43,37 @@ int FUN_00423d60(void)
 	int stride2;
 	int i;
 
-	textsys_state_3 = data_5b3738;
-	textsys_state_12 = 0;
-	textsys_state_5 = 0x1a;
-	textsys_state_9 = 0x16;
+	texture_formats[4] = data_5b3738;
+	texture_formats[0] = 0;
+	texture_formats[6] = 0x1a;
+	texture_formats[10] = 0x16;
 	if (data_5b36f0->vtable->method_28(data_5b36f0, data_5b36dc, 1, data_5b3734, 0, 3, 0x16) < 0)
 	{
-		textsys_state_9 = 0x17;
+		texture_formats[10] = 0x17;
 		if (data_5b36f0->vtable->method_28(data_5b36f0, data_5b36dc, 1, data_5b3734, 0, 3, 0x17) < 0)
-			textsys_state_9 = data_5b3738;
+			texture_formats[10] = data_5b3738;
 	}
 	switch (data_5b3738)
 	{
 		case 0x14:
 		case 0x15:
 		case 0x16:
-			textsys_state_0 = 0x16;
-			textsys_state_4 = 0x16;
-			textsys_state_1 = 0x19;
-			textsys_state_2 = 0x15;
-			textsys_state_6 = 0x15;
-			textsys_state_7 = 0x15;
-			textsys_state_8 = 0x15;
+			texture_formats[1] = 0x16;
+			texture_formats[5] = 0x16;
+			texture_formats[2] = 0x19;
+			texture_formats[3] = 0x15;
+			texture_formats[7] = 0x15;
+			texture_formats[8] = 0x15;
+			texture_formats[9] = 0x15;
 			break;
 		default:
-			textsys_state_0 = 0x17;
-			textsys_state_4 = 0x17;
-			textsys_state_1 = 0x19;
-			textsys_state_2 = 0x1a;
-			textsys_state_6 = 0x17;
-			textsys_state_7 = 0x15;
-			textsys_state_8 = 0x15;
+			texture_formats[1] = 0x17;
+			texture_formats[5] = 0x17;
+			texture_formats[2] = 0x19;
+			texture_formats[3] = 0x1a;
+			texture_formats[7] = 0x17;
+			texture_formats[8] = 0x15;
+			texture_formats[9] = 0x15;
 			break;
 	}
 	FUN_0041b430();

@@ -173,6 +173,10 @@ cgtrace.py (Dec 2026): func_433980 is only the slots of two hoisted invariants (
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| textscrn.c `func_424170` | width and height in each other's register/slot (savings tie, 16 instructions) | `format = data[i]; screen->format = format;` through a local |
+| textscrn.c `func_424310` | the cube-map twin of the above still had `lea`/vtable registers swapped | a dead store `managed = format;`; its `__LINE__`s show one more line than the twin there |
+| d3d.c `func_4145c0` | `&viewport` computed after a call instead of before it (savings tie) | a dead store `result = (long)data_5b36f4;` before `GetDeviceCaps` (cgtrace `--solve`: "one more of N") |
+| fog.c `func_414c30` | a float copy through EAX late instead of ECX early | `*(int *)&dst = *(int *)&end;` next to the other parameter copy; then store order fixed with match.py |
 | `display_message` (winmain.c) | the table address built in other registers, 2 bytes longer (dozens of spellings failed) | it returns `MessageBoxA`'s result (`int`): one more temp at the end of the function breaks a savings tie in the register allocator, which `tools/cgtrace.py --solve` found |
 | net.c `func_430440` | a block that should be out of line comes out in line, register roles follow | `if (node) { ...; if (unwanted) packet = 0; } else packet = 0; if (packet ...)`, a block-scoped `packet` per section |
 | net.c `func_430220` | only stack slots differ | `(float)ceil(...)` |
@@ -399,3 +403,4 @@ ref/trigs/ordersearch.py). Next: a different statement shape that moves when `ol
 Some stack slots, and ECX/EBX swapped in the row-copy loop (index and `dst`). `--solve` gets 0 with the stack reordered plus one register
 tie at line 88 (temps 187/211); it says one temp fewer on lines 89-90 (`dst[i] = src[i];`, `dst -= ...`) flips the tie. Ruled out: 144
 spellings of lines 83-91 (pointer/index forms, split `dst` expression), `searchsrc.py auto`, and the 45-minute declaration-order climb.
+
