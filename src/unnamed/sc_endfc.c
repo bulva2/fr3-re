@@ -4,11 +4,11 @@
 #include <ui_sys.h>
 #include <screen.h>
 #include <fontsys.h>
+#include <ui_inter.h>
 
 extern int all_asynchronous_file_loading_finished(void);
 extern int func_4a59f0(void (*function)(void));
 extern void func_4a5980(UI_OBJECT *obj);
-extern int func_4a60a0(int value);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 
@@ -38,7 +38,7 @@ UI_OBJECT *func_4cd1b0(void)
 // FUNCTION: 0x4cd1c0
 void func_4cd1c0(UI_OBJECT *obj, int state)
 {
-	if (!fn_get_ui_object_state[obj->type](obj))
+	if (!fn_get_ui_object_drawable[obj->type](obj))
 	{
 		func_4a59f0(0);
 		return;
@@ -52,7 +52,7 @@ void func_4cd1c0(UI_OBJECT *obj, int state)
 // FUNCTION: 0x4cd1f0
 void func_4cd1f0(UI_OBJECT *obj, int state)
 {
-	func_4a60a0(2);
+	set_game_flow_ui_module_state(2);
 }
 
 // FUNCTION: 0x4cd200

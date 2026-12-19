@@ -7,6 +7,7 @@
 #include <ui_sys.h>
 #include <misc3d.h>
 #include <snd_init.h>
+#include <ui_scrns.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -59,7 +60,6 @@ extern void func_4a53b0(void);
 extern void func_4b73e0(void);
 extern void func_4b7460(void);
 extern void func_4b7700(float a, int b);
-extern void func_4c3370(void);
 extern void func_4d16a0(void);
 extern void func_4d1830(void);
 extern void func_4d1ba0(void);
@@ -132,7 +132,7 @@ void initialise_game_systems(void)
 	initialise_attract_mode();
 	func_4a5290();
 	initialise_ui_objects();
-	func_4c3370();
+	initialise_ui_screens();
 	load_frontend_sounds();
 	func_40f380();
 }

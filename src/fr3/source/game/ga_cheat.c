@@ -10,6 +10,7 @@
 #include <unlock.h>
 #include <snd_init.h>
 #include <as_spch.h>
+#include <ui_inter.h>
 
 #define CHEAT_CODE_LENGTH 10
 #define MAX_DRIVER_PROFILES 3
@@ -32,7 +33,6 @@ typedef struct CHEAT_DATA_STRUCT
 extern int get_gameflow_current_ui_module_type(void);
 extern void func_49ca30(int x);
 extern int get_current_driver_profile_index(void);
-extern int get_game_flow_ui_module_state(void);
 extern void debug_printf(const char *format, ...);
 
 void game_cheat_events(void);

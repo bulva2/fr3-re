@@ -618,5 +618,14 @@ Worked:
 - `lea eax,[ebx-1]` for a switch where `dec ebx` was expected, plus a value reloaded from memory in one case: two `case` labels with
   equal bodies written out separately (trigs.c `create_trigs_entity`); merged labels gave `dec`.
 
+- **Name a UI table by address, not by guess:** `python tools/allsyms.py` writes ref/allsyms.csv (every code and data address match.py
+  knows). A single-file match.py run accepts any name for a table nothing else claimed yet; the full run then reports the clash
+  in *other* files (Dec 2026: 10 functions broke). Confusing ones: 0x8c9ce0 is `fn_set_ui_object_state`, 0x8c9d40
+  `fn_set_ui_object_drawable`, 0x8c9980 `fn_set_ui_object_item_number2`, 0x8c9ca0 `fn_get_ui_object_drawable`.
+- **Game UI screens** (`\fr3\source\ui\ui_scrns\*.c`) follow FR2's screen files: `initialise_ui_X_screens`, `get_ui_X_screen`
+  and static notify/highlighted/select functions (prefix them, e.g. `race_end_select_function`). ui_scrns.h declares every screen's
+  initialiser and getter (still `func_` until its file is done: rename them there), ui_inter.h/ui_outpt.h the game flow side.
+  A callee that pushes a register before calling on takes it as a parameter (func_4b80c0's fourth, ECX).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

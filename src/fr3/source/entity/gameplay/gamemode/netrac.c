@@ -9,6 +9,7 @@
 #include <gameflow.h>
 #include <netgame.h>
 #include <safestr.h>
+#include <ui_inter.h>
 
 #define TIME_TO_FINISH 90.0f			/* what the others get after the first car */
 #define UI_MODULE_0x35 0x35
@@ -41,7 +42,6 @@ extern int func_49c5e0(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void func_49c810(int won);
 extern void func_49f080(void);
-extern void func_4a6050(int module);
 extern void func_4be120(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void func_4f1740(ENTITY *car);
@@ -140,7 +140,7 @@ void update_network_race_server(void)
 			{
 				if (get_gameflow_current_ui_module_type() == UI_MODULE_0x35)
 				{
-					func_4a6050(get_gameflow_current_ui_module_type());
+					stop_ui_module(get_gameflow_current_ui_module_type());
 					func_49f080();
 					notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 				}

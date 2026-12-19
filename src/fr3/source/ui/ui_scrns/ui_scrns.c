@@ -1,0 +1,155 @@
+/* \fr3\source\ui\ui_scrns\ui_scrns.c: initialises every UI screen. Names are FR2's. */
+
+#include <debug.h>
+#include <safemem.h>
+#include <gamepool.h>
+#include <ui_object.h>
+#include <ui_sys.h>
+#include <ui_scrns.h>
+
+extern void debug_printf(const char *format, ...);
+extern void func_4a5980(UI_OBJECT *obj);
+
+// FUNCTION: 0x4c3370
+void initialise_ui_screens(void)
+{
+	int i;
+	UI_OBJECT *default_obj;
+
+	get_ui_default_object(3);
+	for (i = 0; i < 8; i++)
+	{
+		default_obj = get_ui_default_object(i);
+		if (default_obj)
+			fn_set_ui_object_item_number2[default_obj->type](default_obj, 0);
+	}
+	read_common_ui_script_file();
+	func_4a7280();
+	func_4a7310();
+#line 67 "\fr3\source\ui\ui_scrns\ui_scrns.c"
+	set_error_location(__FILE__, __LINE__, 0);
+	debug_printf("initialising screens");
+	func_4a7b20();
+	func_4c9bc0();
+	func_4a8c30();
+	func_4a9690();
+	func_4abfa0();
+	func_4ad8f0();
+	func_4c3880();
+	func_4adf20();
+	func_4af070();
+	func_4b0940();
+	func_4afcc0();
+	func_4b1a20();
+	func_4b2670();
+	initialise_ui_driver_profile_screens();
+	func_4d0120();
+	func_4b2c10();
+	func_4c3ca0();
+	func_4b3270(0);
+	func_4b3500();
+	func_4b3c60();
+	func_4b4330();
+	func_4b8b10();
+	func_4b4780();
+	func_4b5100();
+	func_4b5cd0();
+	func_4b6880();
+	func_4b7180();
+	func_4b7390();
+	func_4b73d0();
+	func_4b77a0();
+	func_4bc020();
+	func_4bc940();
+	func_4bd460();
+	initialise_ui_race_end_screens();
+	func_4bdb90();
+	func_4c0550();
+	func_4c2870();
+	func_4b3f20();
+	func_4c3690();
+	func_4c7f50();
+	func_4c41e0();
+	func_4c5c20();
+	func_4cbab0();
+	func_4cbe70();
+	func_4b8e20();
+	func_4ba790();
+	func_4ba200();
+	func_4bb440();
+	func_4cd270();
+	func_4cd870();
+	func_4cdf00();
+	func_4ce5e0();
+	func_4cb390();
+	func_4cc450();
+	func_4cc830();
+	func_4cd160();
+	func_4cf270();
+	func_4cff60();
+	func_4d1390();
+#line 230 "\fr3\source\ui\ui_scrns\ui_scrns.c"
+	set_error_location(__FILE__, __LINE__, 0);
+	debug_printf("finished initialising screens");
+	func_4a5980(0);
+}
+
+// FUNCTION: 0x4c3530
+int check_all_enums_exist_in_array(int first_enum, int enum_count, int *array, int array_size)
+{
+	int enum_index;
+	int array_index;
+	int *found_flags;
+	int return_value;
+
+	if (enum_count != array_size)
+	{
+#line 253 "\fr3\source\ui\ui_scrns\ui_scrns.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("enum list size doesn't match array size %d %d", enum_count, array_size);
+	}
+	return_value = 1;
+	found_flags = safe_malloc_aligned_memory(get_game_memory_pool(0x46), enum_count * sizeof(int), 0);
+	for (enum_index = first_enum; enum_index < enum_count; enum_index++)
+		found_flags[enum_index] = 0;
+	for (enum_index = first_enum; enum_index < enum_count; enum_index++)
+	{
+		for (array_index = 0; array_index < array_size; array_index++)
+		{
+			if (array[array_index] == enum_index)
+			{
+				found_flags[enum_index] = 1;
+				break;
+			}
+		}
+	}
+	for (enum_index = first_enum; enum_index < enum_count; enum_index++)
+	{
+		if (!found_flags[enum_index])
+		{
+			return_value = 0;
+			break;
+		}
+	}
+	safe_free(get_game_memory_pool(0x46), found_flags);
+	if (!return_value)
+	{
+#line 297 "\fr3\source\ui\ui_scrns\ui_scrns.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("enum list doesn't include all enums %d", enum_index);
+	}
+	return return_value;
+}
+
+// FUNCTION: 0x4c3670
+int get_index_into_array_for_enum(int enum_id, int *array, int array_size)
+{
+	int i;
+
+	for (i = 0; i < array_size; i++)
+	{
+		if (array[i] == enum_id)
+			return i;
+	}
+	return -1;
+}

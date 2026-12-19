@@ -1,0 +1,129 @@
+/* The screen initialisers \fr3\source\ui\ui_scrns\ui_scrns.c calls (names are addresses until their files are done). */
+
+#ifndef UI_SCRNS_H
+#define UI_SCRNS_H
+
+#include <ui_object.h>
+
+void func_4a7280(void);
+void func_4a7310(void);
+void func_4a7b20(void);
+void func_4c9bc0(void);
+void func_4a8c30(void);
+void func_4a9690(void);
+void func_4abfa0(void);
+void func_4ad8f0(void);
+void func_4c3880(void);
+void func_4adf20(void);
+void func_4af070(void);
+void func_4b0940(void);
+void func_4afcc0(void);
+void func_4b1a20(void);
+void func_4b2670(void);
+void initialise_ui_driver_profile_screens(void);
+void func_4d0120(void);
+void func_4b2c10(void);
+void func_4c3ca0(void);
+void func_4b3270(int value);
+void func_4b3500(void);
+void func_4b3c60(void);
+void func_4b4330(void);
+void func_4b8b10(void);
+void func_4b4780(void);
+void func_4b5100(void);
+void func_4b5cd0(void);
+void func_4b6880(void);
+void func_4b7180(void);
+void func_4b7390(void);
+void func_4b77a0(void);
+void func_4bc020(void);
+void func_4bc940(void);
+void func_4bd460(void);
+void initialise_ui_race_end_screens(void);
+void func_4bdb90(void);
+void func_4c0550(void);
+void func_4c2870(void);
+void func_4b3f20(void);
+void func_4c3690(void);
+void func_4c7f50(void);
+void func_4c41e0(void);
+void func_4c5c20(void);
+void func_4cbab0(void);
+void func_4cbe70(void);
+void func_4b8e20(void);
+void func_4ba790(void);
+void func_4ba200(void);
+void func_4bb440(void);
+void func_4cd270(void);
+void func_4cd870(void);
+void func_4cdf00(void);
+void func_4ce5e0(void);
+void func_4cb390(void);
+void func_4cc450(void);
+void func_4cc830(void);
+void func_4cd160(void);
+void func_4cf270(void);
+void func_4cff60(void);
+void func_4d1390(void);
+
+/* The screens' getters (FR2: get_ui_..._screen), called by get_ui_module_object_ptr. */
+UI_OBJECT *func_4a9ec0(void);
+UI_OBJECT *func_4ac000(void);
+UI_OBJECT *func_4adc90(void);
+UI_OBJECT *func_4c3c60(void);
+UI_OBJECT *func_4aedc0(void);
+UI_OBJECT *func_4af0f0(void);
+UI_OBJECT *func_4b26b0(void);
+UI_OBJECT *func_4c41d0(void);
+UI_OBJECT *func_4b6ba0(void);
+UI_OBJECT *func_4d01a0(void);
+UI_OBJECT *func_4b5a60(void);
+UI_OBJECT *func_4b2d60(void);
+UI_OBJECT *func_4b4b50(void);
+UI_OBJECT *func_4b3600(void);
+UI_OBJECT *func_4b3d90(void);
+UI_OBJECT *func_4b4530(void);
+UI_OBJECT *func_4b8cc0(void);
+UI_OBJECT *func_4b6240(void);
+UI_OBJECT *func_4b7310(void);
+UI_OBJECT *func_4b73d0(void);
+UI_OBJECT *func_4b9450(void);
+UI_OBJECT *func_4ba450(void);
+UI_OBJECT *func_4ba8c0(void);
+UI_OBJECT *func_4bb6f0(void);
+UI_OBJECT *func_4cd950(void);
+UI_OBJECT *func_4cd2d0(void);
+UI_OBJECT *func_4cb600(void);
+UI_OBJECT *func_4cdf60(void);
+UI_OBJECT *func_4ce700(void);
+UI_OBJECT *func_4bc230(void);
+UI_OBJECT *func_4a7dd0(void);
+UI_OBJECT *func_4c9d60(void);
+UI_OBJECT *func_4a8e70(void);
+UI_OBJECT *func_4bd5a0(void);
+UI_OBJECT *func_4c84b0(void);
+UI_OBJECT *func_4b0db0(void);
+UI_OBJECT *func_4b0910(void);
+UI_OBJECT *func_4b1e10(void);
+UI_OBJECT *func_4bcd40(void);
+UI_OBJECT *get_ui_race_end_screen(void);
+UI_OBJECT *func_4c2bb0(void);
+UI_OBJECT *func_4be080(void);
+UI_OBJECT *func_4c0710(void);
+UI_OBJECT *func_4b4130(void);
+UI_OBJECT *func_4c3810(void);
+UI_OBJECT *func_4c4920(void);
+UI_OBJECT *func_4c5c90(void);
+UI_OBJECT *func_4cbea0(void);
+UI_OBJECT *func_4cbae0(void);
+UI_OBJECT *func_4cc4e0(void);
+UI_OBJECT *func_4cc8a0(void);
+UI_OBJECT *func_4cf350(void);
+UI_OBJECT *func_4d1450(void);
+UI_OBJECT *func_4cd1b0(void);
+
+void initialise_ui_screens(void);
+int check_all_enums_exist_in_array(int first_enum, int enum_count, int *array, int array_size);
+int get_index_into_array_for_enum(int enum_id, int *array, int array_size);
+
+#endif
