@@ -302,7 +302,8 @@ class Target:
         for i in md.disasm(data, start):
             branch = i.group(capstone.CS_GRP_JUMP) or i.group(capstone.CS_GRP_CALL)
             masked = i.mnemonic if branch else tuple(None if relocated(i.address + k) else i.bytes[k] for k in range(i.size))
-            slots = [o.mem.disp for o in i.operands if o.type == capstone.x86.X86_OP_MEM and i.reg_name(o.mem.base) == 'ebp']
+            slots = [] if i.mnemonic == 'lea' and i.op_str.startswith('esp') else [  # the epilogue's lea esp,[ebp-n] is no slot
+                o.mem.disp for o in i.operands if o.type == capstone.x86.X86_OP_MEM and i.reg_name(o.mem.base) == 'ebp']
             shape = i.mnemonic if branch else i.mnemonic + re.sub(r'0x[0-9a-f]+|\b\d+\b', 'N', re.sub(
                 r'\b(e?[abcd]x|[abcd][hl]|e?[sd]i)\b', 'R', i.op_str))
             out.append((masked, shape, f'{i.mnemonic} {i.op_str}', slots))
@@ -362,9 +363,15 @@ def report(target, code, relocated, f):
 
 
 def frame(f, wanted):
-    """What to add to a temp's location to get its ebp offset: the saved registers lie between."""
+    """What to add to a temp's location to get its ebp offset: the saved registers lie between. Slots are mostly 4 bytes
+    apart, so a shift by one slot matches almost as well as the right one; the nearest and the farthest slot decide."""
     places = {t.location for t in f.after if t.location != NO_LOCATION and t.location < 0}
-    return max(range(0, -32, -4), key=lambda d: sum(m in {p + d for p in places} for m in wanted), default=0)
+    if not places or not wanted:
+        return 0
+    score = lambda d: (sum(m in {p + d for p in places} for m in wanted),
+                       (max(places) + d == max(wanted)) + (min(places) + d == min(wanted)))
+    best = max(range(0, -64, -4), key=lambda d: (score(d)[1], score(d)[0]))
+    return best
 
 
 def wanted_order(target, code, relocated, f):
