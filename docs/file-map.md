@@ -51,7 +51,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 40 | `40de90-40e8f7` | 28 | 28 | \modules5\graphics\fontsys.c | modules5/graphics/fontsys.c |
 | 41 | `40e900-40ed1b` | 2 |  | ? |  |
 | 42 | `40ed20-40f0a2` | 7 |  | ? |  |
-| 43 | `40f0b0-40f34a` | 6 |  | ? |  |
+| 43 | `40f0b0-40f34a` | 6 | 6 | ? | modules5/graphics/textpage.c |
 | 44 | `40f350-40f396` | 3 | 3 | ? | unnamed/obj044.c |
 | 45 | `40f3a0-40f506` | 2 | 2 | ? | unnamed/fillpat.c |
 | 46 | `40f510-40fe63` | 13 |  | ? |  |

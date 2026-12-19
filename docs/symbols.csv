@@ -351,6 +351,12 @@ address,name,kind,first seen
 0x0040edc0,func_40edc0_,code,src\fr3\source\app3d\app3d.c
 0x0040ede0,func_40ede0_,code,src\fr3\source\app3d\misc3d.c
 0x0040ee50,func_40ee50_,code,src\fr3\source\app3d\app3d.c
+0x0040f0b0,FUN_0040f0b0_,code,src\modules5\graphics\textpage.c
+0x0040f0c0,FUN_0040f0c0_,code,src\modules5\graphics\textpage.c
+0x0040f160,FUN_0040f160_,code,src\modules5\graphics\textpage.c
+0x0040f210,FUN_0040f210_,code,src\modules5\graphics\textpage.c
+0x0040f250,FUN_0040f250_,code,src\modules5\graphics\textpage.c
+0x0040f2f0,FUN_0040f2f0_,code,src\modules5\graphics\textpage.c
 0x0040f350,func_40f350_,code,src\unnamed\obj044.c
 0x0040f380,func_40f380_,code,src\unnamed\obj044.c
 0x0040f390,func_40f390_,code,src\unnamed\obj044.c
