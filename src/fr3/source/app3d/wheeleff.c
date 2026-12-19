@@ -11,6 +11,7 @@
 #include <obj3d.h>
 #include <gameflow.h>
 #include <wheeleff.h>
+#include <partsys.h>
 #include "../database/surface.h"
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
@@ -28,7 +29,7 @@
 #define VECTOR_NEGATE(result, v) ((result).x = -(v).x, (result).y = -(v).y, (result).z = -(v).z, (result).w = -(v).w)
 
 /* a random number from 0 to 1 */
-#define PARTICLE_RANDOM (data_899270 = (data_899270 * 0x196611 + 0x3c6ef35f) & 0xffff, (float)data_899270 * (1.0f / 65536.0f))
+#define PARTICLE_RANDOM (random_number = (random_number * 0x196611 + 0x3c6ef35f) & 0xffff, (float)random_number * (1.0f / 65536.0f))
 
 enum TYREMARK_TYPES
 {
@@ -220,7 +221,6 @@ typedef struct
 	int active;
 } WHEEL_EFFECT_WORK;
 
-extern int data_899270;
 extern int data_8f20b0[];		/* the surface type of each texture */
 extern RGB_COLOUR default_font_colour;
 

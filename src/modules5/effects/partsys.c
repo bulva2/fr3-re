@@ -23,8 +23,8 @@ extern void FUN_0046dca0(float delta_time, VECTOR *a, VECTOR *b);
 extern void FUN_004701a0(int flags);
 extern void FUN_0046dbf0(void);
 
-MEMORY_POOL data_899274;
-int particle_system_unused;
+MEMORY_POOL particle_mem_pool;
+int random_number;
 PARTICLE_TEXTURE_SLOT data_8989f0[32];
 int data_58feb8 = 0;
 int data_58febc = 0;
@@ -34,7 +34,7 @@ float data_58fec4 = 1.0f;
 // FUNCTION: 0x4697e0
 void func_4697e0(void)
 {
-	data_899274 = create_memory_pool("Particle System");
+	particle_mem_pool = create_memory_pool("Particle System");
 	func_46ec90();
 	FUN_0046f960();
 	data_58febc = 1;

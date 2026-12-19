@@ -17,12 +17,13 @@ typedef struct
 	ELEMENT_46EC90 *first;
 } OWNER_46EC90;
 
-extern MEMORY_POOL data_899274;
 extern void func_46d730(void);
 
 extern ELEMENT_46EC90 *data_59065c;
 int number_of_free_elements;
 ELEMENT_46EC90 *free_elements;
+
+#include <partsys.h>
 
 // FUNCTION: 0x46ec90
 void func_46ec90(void)
@@ -32,7 +33,7 @@ void func_46ec90(void)
 
 	free_elements = 0;
 	number_of_free_elements = 0;
-	data_59065c = safe_malloc_aligned_memory(data_899274, NUMBER_OF_ELEMENTS * sizeof(ELEMENT_46EC90), 0);
+	data_59065c = safe_malloc_aligned_memory(particle_mem_pool, NUMBER_OF_ELEMENTS * sizeof(ELEMENT_46EC90), 0);
 	for (i = 0; i < NUMBER_OF_ELEMENTS; i++)
 	{
 		memset(&data_59065c[i], 0, sizeof(ELEMENT_46EC90));
