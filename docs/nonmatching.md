@@ -169,6 +169,34 @@ while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra 
 
 
 cgtrace.py (Dec 2026): func_433980 is only the slots of two hoisted invariants (`packet.data` -20, `session->name` -18, ours swapped). The slot sort gives the original's order with exactly one more 4-byte name of `packet` created among its 1-byte header fields; `*(int *)&packet.header.id` accesses, `(char)1` and 20,000 auto/hand spellings did not get there.
+## d3dvert.c func_416bb0 / func_416d60 (twins): 5 instructions each
+
+`index_count = vertex_count = 0;` (one chained statement) fixed the index-buffer half (10 -> 5): the lock result is now pushed
+straight from EAX. Left: the slot pointer. The original keeps it in EAX for the counts, then `mov edx,eax`, the two key dwords
+through EAX, `mov eax,edx` before `->vertices`. Ours copies it to EDX right after the address computation (and stores the global
+before loading `vertex_data`). The key copies come out of the code generator with a hard EAX scratch before register allocation
+(`cgtrace --ir`), so our pointer temp can't have EAX; the original looks like a temp that kept EAX and was moved out of the way
+afterwards. `data_5b6660->key = key;` gives the original everywhere except the copy itself (movsd through ESI/EDI): every 8-byte
+struct type tried (int pairs, `__int64`, `double`, floats, char/short arrays, 4-byte struct halves, packing 1/2, volatile, an
+array `key[1]`) and `memcpy`/`memmove` with `<string.h>` copy with movsd. Also ruled out this time: 2,187 mixes of
+global/`data_5b37a0[index]`/`slot` for each of the seven references, a pointer local introduced mid-block, `k = &key` spellings,
+`int key[2]`, key field types (`void *`, unsigned), defining the globals in this file, a `static` helper (not inlined with our
+flags), 40,000 `auto` + hand toggles. Pointer stores never make Watcom reload the global here (probe), so separate temps don't
+come from aliasing. The original's `__LINE__`s (221/230 and 335/344) put the twins 114 lines apart: the source had ~40 more lines
+per function than ours (comments or dead code).
+
+## line16.c (object 58): put_pixel 2 instructions
+
+func_41ba30 (Bresenham) matches: test `dx < 0` first, then `dy < 0`, each written-first branch the negative one; `ady = dy;` at the
+start of each dx branch and `ndy = -dy;` in each dy<0 branch as function-scope locals (Watcom splits them into the four slots);
+`error += ady; x1--;` order in the steep loops; colour through a local `unsigned short pixel = colour;` (otherwise the parameter
+move lands at the top instead of before the fourth `float_to_int`).
+func_41ba00: `pitch * y + (int)bits` fixed the x/y registers; the original then adds into EAX (`add eax,edx`), ours into EDX. It
+is a savings tie between the multiply's temp and the sum's (`cgtrace --solve` gets 0 by swapping them). Ruled out (~2,000
+variants): every order of the sum and the `x * 2` index, casts on each operand, parameter and local types, named
+intermediates (`offset`, `row`, `pixel` pointers) in every declaration order, fillpat.c's style (`row += pitch * y`), parameter
+reuse (`y *= pitch`, `bits += ...`), a colour local, dead stores of 0/other locals at three places.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
@@ -404,3 +432,11 @@ Some stack slots, and ECX/EBX swapped in the row-copy loop (index and `dst`). `-
 tie at line 88 (temps 187/211); it says one temp fewer on lines 89-90 (`dst[i] = src[i];`, `dst -= ...`) flips the tie. Ruled out: 144
 spellings of lines 83-91 (pointer/index forms, split `dst` expression), `searchsrc.py auto`, and the 45-minute declaration-order climb.
 
+## get_1d_float_from_catmull_rom_spline (0x42b0a0, src/unnamed/spline.c): 4 instructions
+
+The original multiplies `p2 * weights.x` before `p3 * weights.y`; ours always does the `.y` product first (the code generator
+evaluates the operand at the larger offset first, as in vector_xyz_dot_product_function). Everything else is identical.
+Ruled out (searchsrc.py, about 6,000 variants): every order of the four terms with both operand orders, all five bracketings,
+a `result` local (FR2 has one) set in one expression or accumulated, two-step tangents (`t1 = p3 - p1; t1 *= 0.5f;`, which
+fixed the 3-D twin), t1/t2 declaration order, `float weights[4]`, `((float *)&weights)[n]`, casts to float or double, `/ 2.0f`.
+`cgtrace.py --solve` finds no register order that helps: it is the expression tree, not allocation.

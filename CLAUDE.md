@@ -659,5 +659,14 @@ Worked:
 - A table found as separate globals in one file (`textsys_state_0..12`) and indexed in another is one array; its name decides its
   BSS place (texture_formats).
 
+- **Watcom splits a variable into one slot per def-use web.** line16.c's Bresenham kept |dy| in four slots: `ady = dy;` at the
+  top of each dx branch and `ndy = -dy;` in each dy<0 branch (function-scope locals), not a single `dy = -dy`. Which `if` branch
+  is written first decided the whole block order (128 orderings searched with a generator, ref/line16/gen.py).
+- A parameter move (`mov esi, edx`) that the original makes late, just before a call deep in the first block, was a local copy:
+  `unsigned short pixel = colour;` used instead of the parameter.
+- `a->x = a->y = 0;` (chained) instead of two stores changed the registers of code after a later call (d3dvert.c, 10 -> 5).
+- 8-byte struct assignment and `memcpy` always become `movsd` through ESI/EDI here; two member copies get a hard EAX scratch
+  before register allocation (`cgtrace --ir` shows `MOV key => eax`), so no temp live across them can have EAX.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
