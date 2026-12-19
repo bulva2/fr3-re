@@ -316,7 +316,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 305 | `4bdb90-4c2861` | 51 |  | \fr3\source\ui\ui_scrns\ui_rcres.c + \fr3\source\ui\ui_scrns\ui_rewrd.c |  |
 | 306 | `4c2870-4c3362` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_ropt.c | fr3/source/ui/ui_scrns/ui_ropt.c |
 | 307 | `4c3370-4c368c` | 3 | 3 | \fr3\source\ui\ui_scrns\ui_scrns.c | fr3/source/ui/ui_scrns/ui_scrns.c |
-| 308 | `4c3690-4c3871` | 7 |  | ? |  |
+| 308 | `4c3690-4c3871` | 7 | 7 | ? | fr3/source/ui/ui_scrns/ui_start.c |
 | 309 | `4c3880-4c3c91` | 5 |  | ? |  |
 | 310 | `4c3ca0-4c41d6` | 12 |  | ? |  |
 | 311 | `4c41e0-4c7f4c` | 59 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
@@ -332,7 +332,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 321 | `4cd870-4cdef6` | 9 |  | ? |  |
 | 322 | `4cdf00-4ce5d1` | 15 | 15 | \fr3\source\ui\ui_scrns\ui_ntgse.c | fr3/source/ui/ui_scrns/ui_ntgse.c |
 | 323 | `4ce5e0-4cff5a` | 38 |  | \fr3\source\ui\ui_scrns\ui_dhsc.c |  |
-| 324 | `4cff60-4d0116` | 6 |  | ? |  |
+| 324 | `4cff60-4d0116` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_infst.c |
 | 325 | `4d0120-4d138f` | 22 |  | \fr3\source\ui\ui_scrns\ui_drrat.c |  |
 | 326 | `4d1390-4d169d` | 8 |  | ? |  |
 | 327 | `4d16a0-4d1d21` | 11 |  | \fr3\source\parser\parser.c |  |

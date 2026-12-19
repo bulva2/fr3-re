@@ -67,7 +67,7 @@ void initialise_ui_screens(void)
 	func_4c0550();
 	initialise_ui_race_options_screens();
 	func_4b3f20();
-	func_4c3690();
+	initialise_ui_start_screens();
 	func_4c7f50();
 	func_4c41e0();
 	func_4c5c20();
@@ -86,7 +86,7 @@ void initialise_ui_screens(void)
 	initialise_ui_endc_screens();
 	func_4cd160();
 	func_4cf270();
-	func_4cff60();
+	initialise_ui_info_strip_screens();
 	func_4d1390();
 #line 230 "\fr3\source\ui\ui_scrns\ui_scrns.c"
 	set_error_location(__FILE__, __LINE__, 0);

@@ -44,7 +44,7 @@ void func_4bdb90(void);
 void func_4c0550(void);
 void initialise_ui_race_options_screens(void);
 void func_4b3f20(void);
-void func_4c3690(void);
+void initialise_ui_start_screens(void);
 void func_4c7f50(void);
 void func_4c41e0(void);
 void func_4c5c20(void);
@@ -63,7 +63,7 @@ void func_4cc450(void);
 void initialise_ui_endc_screens(void);
 void func_4cd160(void);
 void func_4cf270(void);
-void func_4cff60(void);
+void initialise_ui_info_strip_screens(void);
 void func_4d1390(void);
 
 /* The screens' getters (FR2: get_ui_..._screen), called by get_ui_module_object_ptr. */
@@ -111,7 +111,7 @@ UI_OBJECT *get_ui_race_options_screen(void);
 UI_OBJECT *func_4be080(void);
 UI_OBJECT *func_4c0710(void);
 UI_OBJECT *func_4b4130(void);
-UI_OBJECT *func_4c3810(void);
+UI_OBJECT *get_ui_start_screen(void);
 UI_OBJECT *func_4c4920(void);
 UI_OBJECT *func_4c5c90(void);
 UI_OBJECT *func_4cbea0(void);

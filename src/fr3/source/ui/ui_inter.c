@@ -143,7 +143,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 60:
 			return func_4b4130();
 		case 62:
-			return func_4c3810();
+			return get_ui_start_screen();
 		case 63:
 			return func_4c4920();
 		case 64:
