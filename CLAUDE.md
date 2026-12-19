@@ -626,6 +626,9 @@ Worked:
   and static notify/highlighted/select functions (prefix them, e.g. `race_end_select_function`). ui_scrns.h declares every screen's
   initialiser and getter (still `func_` until its file is done: rename them there), ui_inter.h/ui_outpt.h the game flow side.
   A callee that pushes a register before calling on takes it as a parameter (func_4b80c0's fourth, ECX).
+- **A jump table from 0 whose case 0 goes to the default's error block**: `case 0: default:` written *last* (strings stay in
+  source order). Two parameters with swapped registers: an argument equal to a global after `if (obj == global)` may be `obj`
+  (ui_ropt.c `func_4a3da0(screen, obj, ...)`; searchsrc.py found it in one combination run).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
