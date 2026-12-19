@@ -10,6 +10,7 @@ extern int get_font_type(void);
 extern void save_current_font(void);
 extern void restore_current_font(void);
 extern float get_font_string_length(wchar_t *string);
+extern float draw_text(wchar_t *text, float x, float y, int render_mode);
 extern float get_font_height(void);
 extern void set_font_colour(RGB_COLOUR colour);
 extern int get_text_width_limited_sub_string(wchar_t *sub_string, wchar_t *string, float max_width, wchar_t **next_ptr);

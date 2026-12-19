@@ -384,3 +384,18 @@ them into EDX, EBX, EAX, ECX (saving EBX and ECX) and combines `(l | t) | (r | b
 top/bottom as `(u & 0x80000000) >> n`. Ours uses one register fewer. Tried: the three bit spellings per term (81 mixes), OR
 groupings, int locals per term and per raw value in every order, a 1-bit bitfield struct return (worse). cgtrace `--solve`
 stays at 6.
+
+## draw_ui_scrolling_text (0x4a6290, src/unnamed/scrltext.c): 9 instructions, stack slots only
+
+Code is identical; `text_length`, `old_y1` and `x` sit in the wrong slots (ours -0x20/-0x24/-0x38, original -0x24/-0x38/-0x20).
+`cgtrace.py --solve` gets 0 by reordering the stack temps and asks for the creation order
+`width height scroll old_y1 y2 gap_length old_x2 old_y2 old_x1 text_length x y obj x2 text position` (now `old_y1` is created late and
+`x` early). Most of these locals are spilled before the first register pass. Ruled out: hand climbs over declaration order and scope,
+and a 45-minute parallel climb over both declaration blocks scored by instructions, then inversions against that order (Dec 2026,
+ref/trigs/ordersearch.py). Next: a different statement shape that moves when `old_y1` and `x` are first used.
+
+## load_tga_file (0x425400, src/unnamed/tga.c): 17 instructions
+
+Some stack slots, and ECX/EBX swapped in the row-copy loop (index and `dst`). `--solve` gets 0 with the stack reordered plus one register
+tie at line 88 (temps 187/211); it says one temp fewer on lines 89-90 (`dst[i] = src[i];`, `dst -= ...`) flips the tie. Ruled out: 144
+spellings of lines 83-91 (pointer/index forms, split `dst` expression), `searchsrc.py auto`, and the 45-minute declaration-order climb.
