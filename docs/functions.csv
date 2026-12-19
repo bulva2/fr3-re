@@ -4779,10 +4779,10 @@ address,size,name,status,score
 0x004d3db0,36,get_camera_root_data,matching,100.00
 0x004d3de0,271,overload_camera_list_functions,matching,100.00
 0x004d3ef0,10,overload_camera_message_responses,matching,100.00
-0x004d3f00,146,FUN_004d3f00,todo,
-0x004d3fa0,10,FUN_004d3fa0,todo,
-0x004d3fb0,10,FUN_004d3fb0,todo,
-0x004d3fc0,132,FUN_004d3fc0,todo,
+0x004d3f00,146,check_interpolant_between_interpolant_pair,matching,100.00
+0x004d3fa0,10,get_camera_coverage_start_interpolant,matching,100.00
+0x004d3fb0,10,get_camera_coverage_stop_interpolant,matching,100.00
+0x004d3fc0,132,calculate_predicted_time_to_end_of_zone,matching,100.00
 0x004d4050,20,FUN_004d4050,todo,
 0x004d4070,151,func_4d4070,todo,
 0x004d4110,17,FUN_004d4110,todo,

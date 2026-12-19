@@ -56,7 +56,10 @@ typedef struct
 	int data_c4;
 	char data_c8[0x8];
 	float data_d0;
-	char data_d4[0x14];
+	char data_d4[0x4];
+	float coverage_start;
+	float coverage_stop;
+	char data_e0[0x8];
 	int *data_e8;
 	float *data_ec;
 	char data_f0[0x1c];
@@ -109,7 +112,8 @@ typedef struct
 	struct CAR_CONTROL_STRUCT *data_c0;
 	char data_c4[0xc];
 	int machine_id;
-	char data_d4[0x3c];
+	float speed;
+	char data_d8[0x38];
 	float last_trigger_interpolant;
 	char data_114[0x8];
 	int control_type;
