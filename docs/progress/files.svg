@@ -22,10 +22,10 @@
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
 <text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">27.45%</text>
 <rect class="track" x="24" y="60" width="852" height="12" rx="6"/>
-<rect class="done" x="24" y="60" width="233.90" height="12" rx="6"/>
+<rect class="done" x="24" y="60" width="233.83" height="12" rx="6"/>
 <rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">48.33% <tspan class="muted" font-size="12" font-weight="400">3,282 / 6,791 fn</tspan></text>
-<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">90.84%</text>
-<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.47%</text>
+<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">90.81%</text>
+<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.39%</text>
 <rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">360 <tspan class="muted" font-size="12" font-weight="400">/ 562</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
 <text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 360   <tspan class="part">■</tspan> in progress 31   <tspan class="track">■</tspan> not started 171</text>
@@ -557,7 +557,7 @@
 <rect class="done" x="400" y="542" width="11" height="11" rx="2"><title>#512 fr3/source/misc/timeaccl.c: 25 / 25 (1,741 B)</title></rect>
 <rect class="done" x="414" y="542" width="11" height="11" rx="2"><title>#513 fr3/source/misc/translat.c: 12 / 12 (1,199 B)</title></rect>
 <text class="muted" x="24" y="572" font-size="12">Physics (fr3)</text>
-<rect class="part" x="260" y="562" width="11" height="11" rx="2"><title>#514 unnamed/obj514.c: 4 / 7 (664 B)</title></rect>
+<rect class="part" x="260" y="562" width="11" height="11" rx="2"><title>#514 unnamed/obj514.c: 0 / 7 (664 B)</title></rect>
 <rect class="track" x="274" y="562" width="11" height="11" rx="2"><title>#515 no source: 0 / 48 (28,679 B)</title></rect>
 <rect class="track" x="288" y="562" width="11" height="11" rx="2"><title>#516 no source: 0 / 35 (27,299 B)</title></rect>
 <rect class="track" x="302" y="562" width="11" height="11" rx="2"><title>#517 no source: 0 / 10 (1,460 B)</title></rect>
@@ -696,11 +696,11 @@
 <rect class="done" x="520" y="960" width="270.0" height="10" rx="5"/>
 <text x="876" y="969" font-size="13" text-anchor="end">100.0%</text>
 <text x="24" y="991" font-size="13">Physics (fr3)</text>
-<text class="muted" x="508" y="991" font-size="12" text-anchor="end">9 obj · 8 / 199 fn · 102 KB left</text>
+<text class="muted" x="508" y="991" font-size="12" text-anchor="end">9 obj · 4 / 199 fn · 102 KB left</text>
 <rect class="track" x="520" y="982" width="270" height="10" rx="5"/>
 <rect class="part" x="520" y="982" width="10.0" height="10" rx="5"/>
 <rect class="done" x="520" y="982" width="10.0" height="10" rx="5"/>
-<text x="876" y="991" font-size="13" text-anchor="end">0.6%</text>
+<text x="876" y="991" font-size="13" text-anchor="end">0.5%</text>
 <text x="24" y="1013" font-size="13">App3D &amp; AppSound (fr3)</text>
 <text class="muted" x="508" y="1013" font-size="12" text-anchor="end">16 obj · 202 / 211 fn · 8 KB left</text>
 <rect class="track" x="520" y="1004" width="270" height="10" rx="5"/>
@@ -842,8 +842,7 @@
 <text class="muted" x="56" y="1665" font-size="13" text-anchor="end">514</text>
 <text x="68" y="1665" font-size="13"><title>unnamed/obj514.c</title>obj514.c</text>
 <rect class="track" x="520" y="1656" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1656" width="154.3" height="10" rx="5"/>
-<text x="876" y="1665" font-size="13" text-anchor="end">4 / 7</text>
+<text x="876" y="1665" font-size="13" text-anchor="end">0 / 7</text>
 <text class="muted" x="56" y="1687" font-size="13" text-anchor="end">526</text>
 <text x="68" y="1687" font-size="13"><title>fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c</title>debug3d.c, wheeleff.c</text>
 <rect class="track" x="520" y="1678" width="270" height="10" rx="5"/>

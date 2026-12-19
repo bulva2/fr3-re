@@ -62,12 +62,13 @@ void func_4f9b70(void *data, int count, int size, char (*compare)(void *, void *
 	if (count <= 1)
 		return;
 	max_offset = (count - 1) * size;
-	for (i = 0; i < count - 1; i++)
+	i = 0;
+	while (i < count - 1)
 	{
 		swapped = 0;
 		for (offset = size; offset <= max_offset; offset += size)
 		{
-			prev = (char *)data + offset - size;
+			prev = (char *)data + (offset - size);
 			cur = (char *)data + offset;
 			if (compare(cur, prev))
 			{
@@ -79,6 +80,7 @@ void func_4f9b70(void *data, int count, int size, char (*compare)(void *, void *
 		}
 		if (!swapped)
 			break;
+		i++;
 	}
 }
 
