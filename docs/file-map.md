@@ -115,11 +115,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 104 | `434250-43450a` | 6 | 6 | ? | unnamed/netdata.c |
 | 105 | `434510-435795` | 15 |  | \modules5\3d\3djoint.c |  |
 | 106 | `4357a0-435e67` | 21 |  | ? |  |
-| 107 | `435e70-4360d6` | 8 |  | ? |  |
+| 107 | `435e70-4360d6` | 8 | 8 | ? | modules5/3d/3denvset.c |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
 | 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
 | 110 | `4361a0-436f5f` | 21 |  | ? |  |
-| 111 | `436f60-437193` | 11 |  | \modules5\3d\3drelist.c |  |
+| 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 |  | ? |  |
 | 114 | `438310-43b77c` | 31 |  | ? |  |

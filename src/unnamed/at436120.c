@@ -1,11 +1,11 @@
 /* Original names and file unknown (names are addresses). */
 
 #include <winmain.h>
+#include <3drelist.h>
 
 extern int data_58f688;
 extern void func_40f510(void);
 extern void func_44dde0(void);
-extern void func_436f60(void);
 extern void func_43f410(void);
 extern void func_438310(void);
 extern void func_44e0b0(void);
@@ -23,7 +23,7 @@ void func_436120(void)
 {
 	func_40f510();
 	func_44dde0();
-	func_436f60();
+	initialise_3d_render_list_system();
 	func_43f410();
 	func_438310();
 	func_44e0b0();

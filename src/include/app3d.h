@@ -24,6 +24,8 @@ enum VIEW_ANGLE_MODES
 	VIEW_ANGLE_MODE_HEIGHT
 };
 
+#ifndef FLOAT_COLOUR_DEFINED
+#define FLOAT_COLOUR_DEFINED
 typedef struct
 {
 	float r;
@@ -31,6 +33,7 @@ typedef struct
 	float b;
 	float a;
 } FLOAT_COLOUR;
+#endif
 
 /* The light that falls on a place on the track; known members only, original size. */
 typedef struct

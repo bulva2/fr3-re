@@ -6,6 +6,7 @@
 #include <debug.h>
 #include <screen.h>
 #include <app3d.h>
+#include <3drelist.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (PI / 180.0))
@@ -17,7 +18,6 @@ extern int data_7ba528[2];
 extern int data_7ba534;
 extern int data_7ba538;
 extern void func_42c2c0(VIEWPOINT *vp);
-extern void *func_437060(void);
 extern void *func_4459e0(void);
 extern void *func_443070(int player_index);
 extern void *func_443080(int player_index);
@@ -238,7 +238,7 @@ void update_application_render_targets(void)
 					main_render_target_count = 1;
 				render_info->sector_scan_radius =
 					application_sector_scan_table[main_render_target_count - 1][application_visual_range][render_target];
-				render_info->render_list = func_437060();
+				render_info->render_list = create_3d_scene_render_list();
 				render_info->flare_list = func_4459e0();
 				switch (render_info->render_type)
 				{

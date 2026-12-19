@@ -13,6 +13,7 @@
 #include <gameflow.h>
 #include <misc3d.h>
 #include <screen.h>
+#include <3drelist.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -62,8 +63,6 @@ extern void func_435a60(void *lights, float near_distance, float far_distance);
 extern int func_435d60(VECTOR *screen_position, VECTOR view_position);
 extern void func_4361a0(int x);
 extern void func_4361b0(int x);
-extern void func_4370d0(void *render_list);
-extern void func_437110(void);
 extern void func_4371a0(object_3d_id_number id);
 extern VECTOR func_43ece0(VECTOR position);
 extern OBJECT_3D_BOUNDS *func_43f0e0(object_3d_id_number id);
@@ -246,7 +245,7 @@ void func_51aab0(void *instance)
 		func_4361a0(0);
 		func_4361b0(0);
 		func_442d30(get_misc_3d_environment_texture());
-		func_4370d0(render_info->render_list);
+		set_current_3d_render_list(render_info->render_list);
 		set_application_3d_environment_settings(render_info, 4);
 		func_51a920(render_info, 0, 0, 1);
 		if (func_43f4e0())
@@ -285,7 +284,7 @@ void draw_application_horizon_objects(void)
 
 			if (render_info->valid && render_info->drawable)
 			{
-				func_4370d0(render_info->render_list);
+				set_current_3d_render_list(render_info->render_list);
 				set_application_3d_environment_settings(render_info, 4);
 				if (render_target == RENDER_TARGET_MAIN)
 				{
@@ -395,7 +394,7 @@ void draw_application_track_sectors(void)
 			if (render_info->valid && render_info->drawable)
 			{
 				func_445a30(render_info->flare_list);
-				func_4370d0(render_info->render_list);
+				set_current_3d_render_list(render_info->render_list);
 				if (render_target == RENDER_TARGET_MAIN)
 					set_application_3d_environment_settings(render_info, 3);
 				else
@@ -481,7 +480,7 @@ void draw_application_track_objects(void)
 
 			if (render_info->valid && render_info->drawable)
 			{
-				func_4370d0(render_info->render_list);
+				set_current_3d_render_list(render_info->render_list);
 				if (render_target == RENDER_TARGET_MAIN)
 					set_application_3d_environment_settings(render_info, 3);
 				else
@@ -525,7 +524,7 @@ void draw_application_misc_3d_objects(void)
 
 				if (render_info->valid && render_info->drawable)
 				{
-					func_4370d0(render_info->render_list);
+					set_current_3d_render_list(render_info->render_list);
 					set_application_3d_environment_settings(render_info, 4);
 					func_51a920(render_info, 0, 0, 0);
 					if (func_43f4e0())
@@ -566,7 +565,7 @@ void draw_application_3d_objects(void)
 				{
 					case RENDER_TARGET_MAIN:
 					case RENDER_TARGET_MIRROR:
-						func_4370d0(render_info->render_list);
+						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
@@ -600,13 +599,13 @@ void draw_application_translucent_lists(void)
 			if (render_info->valid && render_info->drawable)
 			{
 				func_442d30(func_443070(player_index));
-				func_4370d0(render_info->render_list);
+				set_current_3d_render_list(render_info->render_list);
 				set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 0, 0);
 				if (func_43f4e0())
 				{
 					func_43fb90();
-					func_437110();
+					clear_3d_scene_nonzbuffered_objects();
 					func_43f6d0();
 				}
 			}
@@ -648,7 +647,7 @@ void draw_application_light_flare_systems(void)
 				{
 					case RENDER_TARGET_MAIN:
 					case RENDER_TARGET_MIRROR:
-						func_4370d0(render_info->render_list);
+						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
@@ -952,7 +951,7 @@ void draw_application_particle_systems(void)
 				switch (render_target)
 				{
 					case RENDER_TARGET_MAIN:
-						func_4370d0(render_info->render_list);
+						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
@@ -966,7 +965,7 @@ void draw_application_particle_systems(void)
 						}
 						break;
 					case RENDER_TARGET_MIRROR:
-						func_4370d0(render_info->render_list);
+						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
@@ -1001,7 +1000,7 @@ void func_51bda0(void)
 					{
 						case RENDER_TARGET_MAIN:
 						case RENDER_TARGET_MIRROR:
-							func_4370d0(render_info->render_list);
+							set_current_3d_render_list(render_info->render_list);
 							set_application_3d_environment_settings(render_info, 4);
 							func_51a920(render_info, 0, 0, 0);
 							if (func_43f4e0())
@@ -1132,7 +1131,7 @@ void func_51c250(void)
 				switch (render_target)
 				{
 					case RENDER_TARGET_MAIN:
-						func_4370d0(render_info->render_list);
+						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
 						if (func_43f4e0())
@@ -1244,7 +1243,7 @@ void func_51c670(void)
 
 		if (render_info->valid && render_info->drawable)
 		{
-			func_4370d0(render_info->render_list);
+			set_current_3d_render_list(render_info->render_list);
 			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
 			if (func_43f4e0())

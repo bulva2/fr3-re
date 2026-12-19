@@ -4,8 +4,8 @@
 
 #include <ui_object.h>
 #include <ui_sys.h>
+#include <3denvset.h>
 
-extern void func_435ec0(int x);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void func_4259e0(void);
@@ -24,7 +24,7 @@ void ui_repaint(void)
 	float old_viewport_x2;
 	float old_viewport_y2;
 
-	func_435ec0(0);
+	set_3d_active_environment(0);
 	if (func_428ec0())
 	{
 		float a;
@@ -41,7 +41,7 @@ void ui_repaint(void)
 	old_viewport_y1 = ui_viewport.y1;
 	old_viewport_x2 = ui_viewport.x2;
 	old_viewport_y2 = ui_viewport.y2;
-	func_435ec0(0);
+	set_3d_active_environment(0);
 	if (func_428ec0())
 	{
 		func_415b30(0, 0, 0, 0);
@@ -49,7 +49,7 @@ void ui_repaint(void)
 		func_428fa0();
 	}
 	ui_set_viewport(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);
-	func_435ec0(0);
+	set_3d_active_environment(0);
 	if (ui_user_function)
 		ui_user_function();
 }

@@ -1,12 +1,13 @@
 /* Original names and file unknown (names are addresses). */
 
-extern int data_58f684;
+#include <3denvset.h>
+
 void func_436170(void);
 
 // FUNCTION: 0x4360e0
-int func_4360e0(void)
+ENV_3D *get_3d_active_environment(void)
 {
-	return data_58f684;
+	return active_3d_environment;
 }
 
 // FUNCTION: 0x4360f0

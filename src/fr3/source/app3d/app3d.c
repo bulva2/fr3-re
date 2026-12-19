@@ -18,6 +18,7 @@
 #include <safemem.h>
 #include <screen.h>
 #include <ui_sys.h>
+#include <3drelist.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -89,17 +90,9 @@ extern void func_435850(void *env, float width, float height, float width_view_a
 extern void func_4359e0(void *env, int x);
 extern void func_435a20(void *env, int mode);
 extern void func_435a60(void *env, float near_distance, float far_distance);
-extern void *func_435e70(MEMORY_POOL pool);
-extern void func_435ec0(void *env);
-extern void func_435f10(void *env, RGB_COLOUR colour, float x);
-extern void func_435f80(void *env, RGB_COLOUR colour);
-extern void func_436020(void *env, RGB_COLOUR colour, float a, float b, float c);
 extern void func_436120(void);
 extern void func_4361a0(int x);
 extern int func_4361c0(int object, float distance);
-extern void func_437040(void);
-extern void *func_437060(void);
-extern void func_4370d0(void *render_list);
 extern int func_4386b0(int id);
 extern int func_43e800(INSTANCE_3D *instance, int id, int *count);
 extern int func_43e890(INSTANCE_3D *instance, int id, int *count);
@@ -199,6 +192,8 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 void draw_application_mirror_textures(void);
 void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx);
 
+#include <3denvset.h>
+
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)
 {
@@ -224,7 +219,7 @@ void initialise_application_3d_system(void)
 	update_frame_time();
 	func_417f70(main_screen);
 	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 1024.0f, 8.4f, 1024.0f);
-	main_3d_env = func_435e70(get_game_memory_pool(GAME_POOL_3D));
+	main_3d_env = create_3d_environment(get_game_memory_pool(GAME_POOL_3D));
 	func_46efb0(45);
 	func_46ed90();
 	initialise_application_drafting_effect();
@@ -232,12 +227,12 @@ void initialise_application_3d_system(void)
 	light_colour.g = 110;
 	light_colour.b = 114;
 	light_colour.a = 0;
-	func_435f10(main_3d_env, light_colour, 1.5f);
+	set_3d_ambient_light(main_3d_env, light_colour, 1.5f);
 	light_colour.r = 144;
 	light_colour.g = 144;
 	light_colour.b = 129;
 	light_colour.a = 0;
-	func_436020(main_3d_env, light_colour, 1.0f, (float)RAD(25.0), (float)RAD(60.0));
+	set_3d_main_light_with_angles(main_3d_env, light_colour, 1.0f, (float)RAD(25.0), (float)RAD(60.0));
 	func_4359e0(main_3d_env, 1);
 	func_4357c0(main_3d_env, 0.0f, 0.0f, render_screen_width - 0.001f, render_screen_height - 0.001f);
 	func_4357f0(main_3d_env, 4000.0f, 0.25f, 1.0f, 0.0f);
@@ -248,8 +243,8 @@ void initialise_application_3d_system(void)
 	light_colour.g = 192;
 	light_colour.b = 200;
 	light_colour.a = 255;
-	func_435f80(main_3d_env, light_colour);
-	func_435ec0(main_3d_env);
+	set_3d_fog_colour(main_3d_env, light_colour);
+	set_3d_active_environment(main_3d_env);
 	func_417f70(main_screen);
 	func_469a20("effects\\include.inc");
 }
@@ -325,13 +320,13 @@ void build_application_dynamic_object_lists(void)
 	func_4357a0(main_3d_env, &vis_vp);
 	func_4357f0(main_3d_env, 100.0f, 1.0f, 1.0f, 0.0f);
 	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-	func_435ec0(main_3d_env);
+	set_3d_active_environment(main_3d_env);
 	set_application_render_states(main_3d_env, 0.0f, 0.0f, (float)data_5b34a4, (float)data_5b34a8, (float)data_5b34a4,
 		(float)data_5b34a8, width_viewangle, height_viewangle);
 	for (loop = 0; loop < 10; loop++)
 	{
-		func_437040();
-		func_4370d0(func_437060());
+		reset_3d_scene_render_list_system();
+		set_current_3d_render_list(create_3d_scene_render_list());
 		func_4361a0(loop);
 		if (func_43f4e0())
 		{
@@ -854,7 +849,7 @@ TEXTURE *func_515d70(void)
 void draw_application_2d_scene(void)
 {
 	func_4357c0(main_3d_env, 0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
-	func_435ec0(main_3d_env);
+	set_3d_active_environment(main_3d_env);
 	if (func_428ec0())
 	{
 		draw_application_mirror_textures();
@@ -885,7 +880,7 @@ void draw_application_mirror_textures(void)
 // FUNCTION: 0x515e50
 void func_515e50(void)
 {
-	func_437040();
+	reset_3d_scene_render_list_system();
 	func_4459d0();
 	if (func_45dce0())
 	{
@@ -893,7 +888,7 @@ void func_515e50(void)
 
 		if (colour.a)
 		{
-			func_435f80(main_3d_env, colour);
+			set_3d_fog_colour(main_3d_env, colour);
 			func_435a20(main_3d_env, 1);
 			return;
 		}
@@ -975,7 +970,7 @@ void process_shadows(void)
 			func_4357f0(main_3d_env, 100.0f, 0.01f, 1.0f, 0.0f);
 			func_4357c0(main_3d_env, 0.0f, 0.0f, data_7ba530 - 0.5f, data_7ba51c - 0.5f);
 			func_435850(main_3d_env, (float)data_7ba530, (float)data_7ba51c, (float)RAD(45.0), height_viewangle, 4);
-			func_435ec0(main_3d_env);
+			set_3d_active_environment(main_3d_env);
 			if (func_43f4e0())
 			{
 				func_448100(&shadow_matrix);
@@ -1025,7 +1020,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 		render_info->viewport_y2 - render_info->viewport_y1, render_info->width_view_angle, render_info->height_view_angle,
 		viewcone_approx);
 	func_4357a0(main_3d_env, &render_info->vp);
-	func_435ec0(main_3d_env);
+	set_3d_active_environment(main_3d_env);
 }
 
 // FUNCTION: 0x516220
