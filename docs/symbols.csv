@@ -3459,8 +3459,13 @@ address,name,kind,first seen
 0x004f9b40,set_current_language_,code,src\fr3\source\misc\translat.c
 0x004f9b50,get_current_language_,code,src\fr3\source\misc\translat.c
 0x004f9b60,get_language_database_initialised_,code,src\fr3\source\misc\translat.c
-0x004f9b70,func_4f9b70_,code,src\fr3\source\entity\gameplay\gamemode\netrac.c
-0x004f9e10,func_4f9e10_,code,src\fr3\source\entity\trigs\trigs.c
+0x004f9b70,func_4f9b70_,code,src\unnamed\obj514.c
+0x004f9c50,FUN_004f9c50_,code,src\unnamed\obj514.c
+0x004f9c70,FUN_004f9c70_,code,src\unnamed\obj514.c
+0x004f9c90,FUN_004f9c90_,code,src\unnamed\obj514.c
+0x004f9d30,FUN_004f9d30_,code,src\unnamed\obj514.c
+0x004f9df0,FUN_004f9df0_,code,src\unnamed\obj514.c
+0x004f9e10,func_4f9e10_,code,src\unnamed\obj514.c
 0x004f9f00,func_4f9f00_,code,src\unnamed\gamesys.c
 0x004fa070,func_4fa070_,code,src\unnamed\gamesys.c
 0x004fa120,func_4fa120_,code,src\fr3\source\game\gf_atr.c
