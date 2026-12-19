@@ -302,6 +302,11 @@ extern NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unus
 extern NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_address, int port);
 extern int func_433550(NETWORK_SESSION_SEARCH *search);
 extern void func_4336c0(NETWORK_SESSION_SEARCH *search);
+extern int func_430980(void);
+extern void func_433e60(NETWORK_SESSION_SEARCH *search, int index, int value);
+extern void func_433e80(NETWORK_SESSION_SEARCH *search);
+extern int func_433f30(NETWORK_SESSION_SEARCH *search);
+extern int func_433f40(NETWORK_SESSION_SEARCH *search);
 extern NETWORK_MACHINE *func_433720(NETWORK_MACHINE *server, NETWORK_PACKET *packet);
 extern int func_433820(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
 extern int func_433860(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address);

@@ -279,7 +279,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 268 | `4a4ed0-4a5285` | 9 |  | ? |  |
 | 269 | `4a5290-4a5c63` | 29 |  | ? |  |
 | 270 | `4a5c70-4a6101` | 7 | 7 | \fr3\source\ui\ui_inter.c | fr3/source/ui/ui_inter.c |
-| 271 | `4a6110-4a6284` | 8 |  | \fr3\source\ui\ui_outpt.c |  |
+| 271 | `4a6110-4a6284` | 8 | 7 | \fr3\source\ui\ui_outpt.c | fr3/source/ui/ui_outpt.c |
 | 272 | `4a6290-4a646b` | 1 |  | ? |  |
 | 273 | `4a6470-4a6f67` | 23 |  | \fr3\source\ui\ui_3d.c |  |
 | 274 | `4a6f70-4a727d` | 3 |  | ? |  |
@@ -322,15 +322,15 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 311 | `4c41e0-4c7f4c` | 59 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
 | 312 | `4c7f50-4c9bb3` | 28 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |
 | 313 | `4c9bc0-4cb385` | 12 |  | \fr3\source\ui\ui_scrns\ui_pccon.c |  |
-| 314 | `4cb390-4cbaa1` | 14 |  | \fr3\source\ui\ui_scrns\ui_cmpr.c |  |
+| 314 | `4cb390-4cbaa1` | 14 | 13 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |
 | 315 | `4cbab0-4cbe61` | 6 |  | ? |  |
 | 316 | `4cbe70-4cc441` | 6 |  | ? |  |
 | 317 | `4cc450-4cc821` | 8 |  | ? |  |
 | 318 | `4cc830-4cd151` | 15 |  | \fr3\source\ui\ui_scrns\ui_endc.c |  |
 | 319 | `4cd160-4cd261` | 6 | 6 | ? | unnamed/sc_endfc.c |
-| 320 | `4cd270-4cd86d` | 13 |  | \fr3\source\ui\ui_scrns\ui_ntser.c |  |
+| 320 | `4cd270-4cd86d` | 13 | 12 | \fr3\source\ui\ui_scrns\ui_ntser.c | fr3/source/ui/ui_scrns/ui_ntser.c |
 | 321 | `4cd870-4cdef6` | 9 |  | ? |  |
-| 322 | `4cdf00-4ce5d1` | 15 |  | \fr3\source\ui\ui_scrns\ui_ntgse.c |  |
+| 322 | `4cdf00-4ce5d1` | 15 | 15 | \fr3\source\ui\ui_scrns\ui_ntgse.c | fr3/source/ui/ui_scrns/ui_ntgse.c |
 | 323 | `4ce5e0-4cff5a` | 38 |  | \fr3\source\ui\ui_scrns\ui_dhsc.c |  |
 | 324 | `4cff60-4d0116` | 6 |  | ? |  |
 | 325 | `4d0120-4d138f` | 22 |  | \fr3\source\ui\ui_scrns\ui_drrat.c |  |

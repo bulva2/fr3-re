@@ -101,14 +101,14 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 37:
 		case 39:
 		case 41:
-			return func_4cd2d0();
+			return get_ui_net_search_screen();
 		case 36:
 		case 68:
 		case 69:
 		case 70:
-			return func_4cb600();
+			return get_ui_cmpr_screen();
 		case 38:
-			return func_4cdf60();
+			return get_ui_net_game_settings_screen();
 		case 40:
 			return func_4ce700();
 		case 42:

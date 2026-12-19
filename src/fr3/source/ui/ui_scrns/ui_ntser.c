@@ -1,0 +1,267 @@
+/* \fr3\source\ui\ui_scrns\ui_ntser.c: the network search screen (UI\NTSER.UI): searching for (or creating) a network session,
+   with a row of pulsing loading bar graphics. Names are ours, after FR2's screen files. */
+
+#include <debug.h>
+#include <rgb.h>
+#include <gamepool.h>
+#include <screen.h>
+#include <ui_object.h>
+#include <ui_sys.h>
+#include <translat.h>
+#include <ui_inter.h>
+#include <network.h>
+
+extern int get_gameflow_current_ui_module_type(void);
+extern NETWORK_SESSION_SEARCH *func_492a10(void);
+extern void *func_4929f0(void);
+extern void *func_4f79c0(int pool, void *collection, char *name);
+extern void func_421490(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
+extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void func_4a59f0(void (*function)(void));
+extern void func_4a5980(UI_OBJECT *obj);
+extern int func_4b8810(void);
+extern void func_4b8560(void);
+extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
+extern void func_4bb8a0(void);
+extern int data_5918ac;
+
+void net_search_screen_notify_function(UI_OBJECT *obj, int arg);
+void net_search_sign_select_function(UI_OBJECT *obj, int arg);
+void net_search_update(void);
+void net_search_set_up_screen(void);
+void net_search_draw_loading_bar(void);
+void net_search_load_graphics(void);
+void net_search_free_graphics(void);
+void net_search_draw_function(UI_OBJECT *obj, int arg);
+int net_search_check_session(void);
+void net_search_error_function(UI_OBJECT *obj, int arg);
+void net_search_host_draw_function(UI_OBJECT *obj, int arg);
+
+UI_OBJECT *net_search_screen = 0;
+void *net_search_graphics = 0;
+void *net_search_loading_bar = 0;
+void *net_search_loading_bar2 = 0;
+float net_search_fade = 0;
+NETWORK_SESSION_SEARCH *net_search;
+
+// FUNCTION: 0x4cd270
+void initialise_ui_net_search_screens(void)
+{
+	UI_OBJECT *sign;
+
+	net_search_screen = get_screen_ui_object(L"UI\\NTSER.UI");
+	fn_set_ui_object_function[net_search_screen->type](net_search_screen, net_search_screen_notify_function);
+	fn_set_ui_object_notify_on[net_search_screen->type](net_search_screen, 3);
+	sign = get_ui_object(net_search_screen, L"SIGHN_GRAPHIC");
+	fn_set_ui_object_function[sign->type](sign, net_search_sign_select_function);
+}
+
+// FUNCTION: 0x4cd2d0
+UI_OBJECT *get_ui_net_search_screen(void)
+{
+	return net_search_screen;
+}
+
+// FUNCTION: 0x4cd2e0
+void net_search_screen_notify_function(UI_OBJECT *obj, int arg)
+{
+	if (!fn_get_ui_object_drawable[obj->type](obj))
+	{
+		net_search_free_graphics();
+		func_4a59f0(0);
+		if (func_4b8810())
+			func_4b8560();
+	}
+	else
+	{
+		net_search_set_up_screen();
+		func_4a59f0(net_search_update);
+		func_4a5980(get_ui_object(net_search_screen, L"SIGHN_GRAPHIC"));
+	}
+}
+
+// FUNCTION: 0x4cd330
+void net_search_sign_select_function(UI_OBJECT *obj, int arg)
+{
+	data_5918ac = 0;
+}
+
+// FUNCTION: 0x4cd340
+void net_search_update(void)
+{
+}
+
+// FUNCTION: 0x4cd350
+void net_search_set_up_screen(void)
+{
+	int type = get_gameflow_current_ui_module_type();
+	UI_OBJECT *obj;
+
+	switch (type)
+	{
+		case 0x25:
+		case 0x27:
+			net_search = func_492a10();
+			if (net_search)
+				func_433e80(net_search);
+			obj = get_ui_object(net_search_screen, L"SEARCHING_TXT");
+			fn_set_ui_object_text[obj->type](obj, get_text(0x3dd));
+			if (type == 0x25)
+				fn_set_ui_object_text[obj->type](obj, get_text(0x553));
+			fn_set_ui_object_draw_function[net_search_screen->type](net_search_screen, net_search_draw_function);
+			break;
+		case 0x29:
+			obj = get_ui_object(net_search_screen, L"SEARCHING_TXT");
+			fn_set_ui_object_text[obj->type](obj, get_text(0x553));
+			fn_set_ui_object_draw_function[net_search_screen->type](net_search_screen, net_search_host_draw_function);
+			break;
+		default:
+#line 385 "\fr3\source\ui\ui_scrns\ui_ntser.c"
+			set_error_location(__FILE__, __LINE__, 0);
+			error_printf("ui_ntser.c : Not a valid UI State to enter this screen.");
+			break;
+	}
+	obj = get_ui_object(net_search_screen, L"SEARCHING_TXT");
+	fn_set_ui_object_font_colour_end[obj->type](obj, 0xff, 0xf9, 0x87, 0xff);
+	fn_set_ui_object_colour_t_value_increment_type[obj->type](obj, 2);
+	net_search_load_graphics();
+	reset_time_values(net_search_screen);
+}
+
+// FUNCTION: 0x4cd4a0
+void net_search_draw_loading_bar(void)
+{
+	float x;
+	float bar_width;
+	int width;
+	float bar_height;
+	int i;
+	int height;
+	RGB_COLOUR colour;
+
+	func_423470(net_search_loading_bar2, &width, &height);
+	bar_width = (float)width / (float)get_screen_width(main_screen);
+	bar_height = (float)height / (float)get_screen_height(main_screen);
+	x = (1.0f - bar_width * 6.0f) * 0.5f;
+	bar_height += 0.558709f;
+	for (i = 0; i < 6; i++)
+	{
+		float t = net_search_fade - (float)i * 0.05f;
+		float x2;
+		int value;
+		float alpha;
+
+		colour.a = 0xff;
+		colour.g = 0x0a;
+		colour.b = 0;
+		colour.r = 0x80;
+		if (t < 0)
+			t = 0;
+		t *= 2.2222223f;
+		alpha = t < 0 ? 0 : t > 1.0f ? 1.0f : t;
+		x2 = x + bar_width;
+		value = (int)(alpha * 255.0f);
+		value = 255 - value;
+		if (value > 100)
+			func_421490(x, 0.558709f, x2, bar_height, 5, value, net_search_loading_bar, colour);
+		else
+		{
+			colour.a = value * 2;
+			func_4213b0(x, 0.558709f, x2, bar_height, net_search_loading_bar2, colour);
+		}
+		x += bar_width;
+	}
+	net_search_fade += 0.016666668f;
+	if (net_search_fade > 0.75)
+		net_search_fade = -0.05f;
+}
+
+// FUNCTION: 0x4cd670
+void net_search_load_graphics(void)
+{
+	net_search_graphics = func_4238c0(get_game_memory_pool(0x46), "graphics\\loading\\graphics", -1, 1);
+	net_search_loading_bar = func_4f79c0(0x46, net_search_graphics, "_LOADBAR");
+	net_search_loading_bar2 = func_4f79c0(0x46, net_search_graphics, "_LOADBR2");
+}
+
+// FUNCTION: 0x4cd6d0
+void net_search_free_graphics(void)
+{
+	if (net_search_loading_bar)
+	{
+		func_423410(net_search_loading_bar);
+		net_search_loading_bar = 0;
+	}
+	if (net_search_loading_bar2)
+	{
+		func_423410(net_search_loading_bar2);
+		net_search_loading_bar2 = 0;
+	}
+	if (net_search_graphics)
+	{
+		func_423b90(net_search_graphics);
+		net_search_graphics = 0;
+	}
+}
+
+// FUNCTION: 0x4cd730
+void net_search_draw_function(UI_OBJECT *obj, int arg)
+{
+	net_search = func_492a10();
+	if (net_search)
+	{
+		if (func_433f30(net_search) == 5)
+		{
+			fn_set_ui_object_draw_function[obj->type](obj, 0);
+			if (net_search_check_session())
+			{
+				func_4a59f0(0);
+				set_game_flow_ui_module_state(2);
+			}
+		}
+		net_search_draw_loading_bar();
+	}
+	else
+	{
+		fn_set_ui_object_draw_function[obj->type](obj, 0);
+		func_4a59f0(0);
+		set_game_flow_ui_module_state(2);
+	}
+}
+
+// FUNCTION: 0x4cd7a0
+int net_search_check_session(void)
+{
+	if (func_433f40(net_search))
+		return 1;
+	func_4b80c0(get_text(0x3df), 0, net_search_error_function, 1);
+	return 0;
+}
+
+// FUNCTION: 0x4cd7e0
+void net_search_error_function(UI_OBJECT *obj, int arg)
+{
+	func_4b8560();
+	func_4a59f0(0);
+	func_4bb8a0();
+	set_game_flow_ui_module_state(2);
+}
+
+// FUNCTION: 0x4cd800
+void net_search_host_draw_function(UI_OBJECT *obj, int arg)
+{
+	if (func_430980() == 5)
+	{
+		fn_set_ui_object_draw_function[obj->type](obj, 0);
+		func_4a59f0(0);
+		set_game_flow_ui_module_state(2);
+	}
+	if (func_4929f0())
+		net_search_draw_loading_bar();
+	else
+	{
+		fn_set_ui_object_draw_function[obj->type](obj, 0);
+		func_4b80c0(get_text(0x590), 0, net_search_error_function, 1);
+		net_search_draw_loading_bar();
+	}
+}

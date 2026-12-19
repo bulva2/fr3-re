@@ -347,3 +347,20 @@ Ruled out (Dec 2026, all 339 committed files, 19 open functions) as the cause of
   The flips come in runs of four lengths, which looks like allocation rounding (addresses or stale heap contents), not a limit.
 
 `FR3_WCGMEMORY=<KB>` sets the variable for every tool that compiles through match.py (no effect without `-oo`).
+
+## `cmpr_fill_race_results` (0x4cb660, ui_cmpr.c): count + 1 and the second loop's set-up
+
+10 instructions differ. The original computes the second loop's `count + 1` (`inc ecx`) before the third `get_ui_object`, and
+zeroes the names pointer (`xor edi, edi`) before `func_527660(0)`; ours does both after `cmpr_clear_lists()`. Its spills of
+count/player come before the loop's entry test, ours after. Ruled out (~10,000 variants): `count++` or a `total` local at every
+position, `i = 0` at every position, `for`/guarded `do` for both loops, `player - 1` in the test instead of the assignment (fixes
+EDX but costs one more), random declaration orders, autotoggles. cgtrace `--solve`: not a register-order tie.
+
+## `net_search_draw_loading_bar` (0x4cd4a0, ui_ntser.c): float slots and colour store order
+
+Code shape identical after `float x2` was added and the conversion split (`value = (int)(alpha * 255.0f); value = 255 - value;`,
+which puts the `fistp` into value's slot). 30 instructions still differ: stack slots of bar_width/bar_height/t/alpha, the
+ternary temp and the int->float temp (original order: bar_width, bar_height, width, height, t, temp, x2, alpha, x, value,
+colour, conversion temps), and the colour byte stores (original r, g, a, b). All 720 float declaration orders at function
+scope, inner/outer scope mixes and the 24 colour store orders (rgba/argb score worse than a,g,b,r) give the same 30;
+cgtrace `--solve` finds no ordering fix.
