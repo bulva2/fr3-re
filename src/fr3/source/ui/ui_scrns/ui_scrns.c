@@ -47,7 +47,7 @@ void initialise_ui_screens(void)
 	func_4b2c10();
 	func_4c3ca0();
 	func_4b3270(0);
-	func_4b3500();
+	initialise_ui_file_screens();
 	func_4b3c60();
 	func_4b4330();
 	func_4b8b10();
@@ -83,7 +83,7 @@ void initialise_ui_screens(void)
 	func_4ce5e0();
 	initialise_ui_cmpr_screens();
 	func_4cc450();
-	func_4cc830();
+	initialise_ui_endc_screens();
 	func_4cd160();
 	func_4cf270();
 	func_4cff60();

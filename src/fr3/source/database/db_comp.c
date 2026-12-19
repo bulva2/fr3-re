@@ -3,33 +3,9 @@
    counter that starts at 1, and each new competition goes after the previous one. */
 
 #include "database.h"
+#include <db_comp.h>
 
 #define COMPETITION_MEMORY_POOL 11
-#define COMPETITION_NAME_LENGTH 32
-#define COMPETITION_FILENAME_LENGTH 16
-#define MAX_COMPETITION_CARS 5
-#define MAX_COMPETITION_TRACKS 6
-
-typedef struct DATABASE_COMPETITION_STRUCT
-{
-	int id;
-	char name[COMPETITION_NAME_LENGTH];
-	char icon_filename[COMPETITION_FILENAME_LENGTH];
-	char cup_filename[COMPETITION_FILENAME_LENGTH];
-	int text;
-	struct DATABASE_CAR_STRUCT *car_type;
-	struct DATABASE_CAR_STRUCT *cars[MAX_COMPETITION_CARS];
-	int tracks[MAX_COMPETITION_TRACKS];
-	int number_of_cars;
-	int number_of_tracks;
-	int track_laps[MAX_COMPETITION_TRACKS];
-	int difficulty_level;
-	int track_game_types[MAX_COMPETITION_TRACKS];
-	int speech_type;
-} DATABASE_COMPETITION_STRUCT;
-
-typedef DATABASE_COMPETITION_STRUCT DATABASE_COMPETITION;
-
 int next_competition_id = 1;
 LINKED_LIST *new_competition_database = NULL;
 

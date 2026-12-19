@@ -296,7 +296,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 285 | `4b2890-4b2c07` | 5 | 5 | \fr3\source\ui\ui_scrns\ui_drivr.c | fr3/source/ui/ui_scrns/ui_drivr.c |
 | 286 | `4b2c10-4b3261` | 12 |  | ? |  |
 | 287 | `4b3270-4b34fd` | 8 |  | ? |  |
-| 288 | `4b3500-4b3c51` | 16 |  | \fr3\source\ui\ui_scrns\ui_file.c |  |
+| 288 | `4b3500-4b3c51` | 17 | 17 | \fr3\source\ui\ui_scrns\ui_file.c | fr3/source/ui/ui_scrns/ui_file.c |
 | 289 | `4b3c60-4b3f19` | 5 |  | ? |  |
 | 290 | `4b3f20-4b4321` | 8 |  | ? |  |
 | 291 | `4b4330-4b4775` | 9 |  | ? |  |
@@ -326,7 +326,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 315 | `4cbab0-4cbe61` | 6 |  | ? |  |
 | 316 | `4cbe70-4cc441` | 6 |  | ? |  |
 | 317 | `4cc450-4cc821` | 8 |  | ? |  |
-| 318 | `4cc830-4cd151` | 15 |  | \fr3\source\ui\ui_scrns\ui_endc.c |  |
+| 318 | `4cc830-4cd151` | 15 | 15 | \fr3\source\ui\ui_scrns\ui_endc.c | fr3/source/ui/ui_scrns/ui_endc.c |
 | 319 | `4cd160-4cd261` | 6 | 6 | ? | unnamed/sc_endfc.c |
 | 320 | `4cd270-4cd86d` | 13 | 12 | \fr3\source\ui\ui_scrns\ui_ntser.c | fr3/source/ui/ui_scrns/ui_ntser.c |
 | 321 | `4cd870-4cdef6` | 9 |  | ? |  |
