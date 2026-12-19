@@ -43,7 +43,7 @@ extern void func_4e3060(ENTITY *director);
 extern void func_4e3120(ENTITY *director);
 extern void func_4e31e0(ENTITY *director);
 extern void func_4e32b0(ENTITY *director);
-extern void func_4e3610(int player_index);
+extern ENTITY *create_director_entity(int player_index);
 extern void func_4e3970(ENTITY *director);
 extern void func_4e3ce0(ENTITY *director);
 extern void start_camera_sequence(ENTITY *director, int camera_group, int data, ENTITY *subject, int data2);

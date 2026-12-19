@@ -53,7 +53,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 42 | `40ed20-40f0a2` | 7 |  | ? |  |
 | 43 | `40f0b0-40f34a` | 6 |  | ? |  |
 | 44 | `40f350-40f396` | 3 | 3 | ? | unnamed/obj044.c |
-| 45 | `40f3a0-40f506` | 2 |  | ? |  |
+| 45 | `40f3a0-40f506` | 2 | 2 | ? | unnamed/fillpat.c |
 | 46 | `40f510-40fe63` | 13 |  | ? |  |
 | 47 | `40fe70-4120a9` | 6 |  | ? |  |
 | 48 | `4120b0-414576` | 50 |  | \modules5\graphics\pc\dirdraw.c |  |
@@ -409,7 +409,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 398 | `4e2760-4e276a` | 1 | 1 | ? | unnamed/gh_msgs.c |
 | 399 | `4e2770-4e2ecb` | 6 |  | ? |  |
 | 400 | `4e2ed0-4e3604` | 10 |  | ? |  |
-| 401 | `4e3610-4e377b` | 5 |  | ? |  |
+| 401 | `4e3610-4e377b` | 5 | 5 | ? | fr3/source/entity/people/director/dt_creat.c |
 | 402 | `4e3780-4e3968` | 6 |  | ? |  |
 | 403 | `4e3970-4e3d27` | 7 |  | ? |  |
 | 404 | `4e3d30-4e3d4e` | 1 | 1 | ? | unnamed/dt_funcs.c |

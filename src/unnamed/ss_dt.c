@@ -22,9 +22,9 @@ void func_4eb5a0(ENTITY *session)
 	int number_of_players = ((SESSION_ENTITY *)session->data)->number_of_players;
 	int loop = 1;
 
-	func_4e3610(0);
+	create_director_entity(0);
 	while (loop < number_of_players)
-		func_4e3610(loop++);
+		create_director_entity(loop++);
 }
 
 // FUNCTION: 0x4eb5d0

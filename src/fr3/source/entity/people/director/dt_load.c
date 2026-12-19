@@ -11,7 +11,7 @@
 extern char *director_viewport_config_type_names[];
 extern char *director_viewport_aspect_ratio_type_names[];
 extern void func_4d3780(TAG_MEMORY_FILE *file_ptr, ENTITY *director);
-extern DIRECTOR_VIEWPORT (*func_4e36d0(ENTITY *director, int config))[2][2];
+extern DIRECTOR_VIEWPORT (*create_director_viewports(ENTITY *director, int config))[2][2];
 
 void load_director_viewport_config(ENTITY *director, TAG_MEMORY_FILE *file_ptr, int config);
 
@@ -73,7 +73,7 @@ void func_4e48a0(ENTITY *director, char *filename)
 // FUNCTION: 0x4e4960
 void load_director_viewport_config(ENTITY *director, TAG_MEMORY_FILE *file_ptr, int config)
 {
-	DIRECTOR_VIEWPORT (*viewports)[2][2] = func_4e36d0(director, config);
+	DIRECTOR_VIEWPORT (*viewports)[2][2] = create_director_viewports(director, config);
 	int aspect_ratio;
 
 	for (aspect_ratio = 1; aspect_ratio < 3; aspect_ratio++)
