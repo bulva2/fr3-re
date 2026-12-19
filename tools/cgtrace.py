@@ -16,6 +16,7 @@ import cgtemps, jobs, match
 
 ROOT = match.ROOT
 CONFLICTS, SORTED_CONFLICTS, GIVEN = 0x694720ea, 0x694720ef, 0x69471f51  # before and after SortConflicts' SortList; after GiveRegister's GiveBestReg
+SPILL = 0x69471e06  # PutInMemory (OW regalloc.c, at 0x69471e00), EAX = the conflict that gets no register
 TEMPS, TEMPS_SORTED, TEMPS_DONE = 0x6946f0c2, 0x6946f0c7, 0x6946f12a  # AssignOtherLocals' SortList, after it; its end
 LAST_TEMP, NAMES_TEMP = cgtemps.LAST_TEMP, cgtemps.NAMES_TEMP
 SYMBOLS, LOW_SYMBOLS, NUM_LOW_SYMBOLS = 0x6949b110, 0x6949d7f0, 0x6949d7f4  # the front end's symbol blocks
@@ -51,7 +52,8 @@ LIMIT = 4000  # orders tried in a round of --solve
 REGISTERS = {'eax': 0x3, 'ebx': 0xc, 'ecx': 0x30, 'edx': 0xc0, 'esi': 0x100, 'edi': 0x200, 'ebp': 0x400}
 Conflict = collections.namedtuple('Conflict', 'address name temp savings first last state')
 Slot = collections.namedtuple('Slot', 'address name id size usage location')
-Function = collections.namedtuple('Function', 'passes given before after created unsorted')  # given: [{conflict address: (registers, taken)}]
+Function = collections.namedtuple('Function', 'passes given before after created unsorted spilled')  # given: [{conflict address: (registers, taken)}]
+# spilled: [(register pass, Conflict)] in the order PutInMemory saw them
 
 
 def registers(bits):
@@ -74,7 +76,7 @@ class Tracer:
 
     def function(self):
         if self.current is None:
-            self.current = Function([], [], [], [], [], [])
+            self.current = Function([], [], [], [], [], [], [])
         return self.current
 
     def mine(self, kind):
@@ -192,17 +194,23 @@ class Tracer:
             at = struct.unpack('<I', read(at, 4))[0]
         self.function().created.append(found)
 
+    def conflict(self, read, slide, at):
+        b = read(at, 0x58)
+        n = read(struct.unpack_from('<I', b, 8)[0], 0x2c)
+        first, last = (self.line(read, p) if self.lines else 0 for p in struct.unpack_from('<II', b, 0x38))
+        return Conflict(at, self.name(read, slide, struct.unpack_from('<I', n, 0x14)[0]),
+                        struct.unpack_from('<i', n, 0x24)[0] if n[4] == 2 else 'memory',
+                        *struct.unpack_from('<I', b, 0x14), first, last, struct.unpack_from('<H', b, 0x54)[0])
+
+    def at_spilled(self, read, context, slide):
+        f = self.function()
+        f.spilled.append((len(f.passes) - 1, self.conflict(read, slide, context.eax)))
+
     def at_conflicts(self, read, context, slide):
         f, found, at = self.function(), [], context.eax
         while at:
-            b = read(at, 0x58)
-            name = struct.unpack_from('<I', b, 8)[0]
-            n = read(name, 0x2c)
-            first, last = (self.line(read, p) if self.lines else 0 for p in struct.unpack_from('<II', b, 0x38))
-            found.append(Conflict(at, self.name(read, slide, struct.unpack_from('<I', n, 0x14)[0]),
-                                  struct.unpack_from('<i', n, 0x24)[0] if n[4] == 2 else 'memory',
-                                  *struct.unpack_from('<I', b, 0x14), first, last, struct.unpack_from('<H', b, 0x54)[0]))
-            at = struct.unpack_from('<I', b)[0]
+            found.append(self.conflict(read, slide, at))
+            at = struct.unpack('<I', read(at, 4))[0]
         changed = found
         for number, frm, to in self.mine('conflicts'):
             if number == len(f.passes) and max(frm, to) < len(found):
@@ -259,7 +267,7 @@ class Tracer:
             tmp, obj = folder / src.name, folder / 'o.obj'
             match.write_temp(tmp, text.replace('\n', '\r\n').encode('latin-1'))
             command = [str(match.W / 'binnt' / 'wcc386.exe'), f'-i={src.parent}', *match.flags_for(tmp), '-e=1000', f'-fo={obj}', str(tmp)]
-            cgtemps.trace(command, folder, match.ENV, {CONFLICTS: self.at_created, SORTED_CONFLICTS: self.at_conflicts, GIVEN: self.at_given,
+            cgtemps.trace(command, folder, match.ENV, {CONFLICTS: self.at_created, SORTED_CONFLICTS: self.at_conflicts, GIVEN: self.at_given, SPILL: self.at_spilled,
                                                        TEMPS: self.at_unsorted, TEMPS_SORTED: self.at_temps, TEMPS_DONE: self.at_temps_done})
             if obj.exists():
                 return obj.read_bytes()
@@ -338,6 +346,9 @@ def report(target, code, relocated, f):
         for n, c in enumerate(found):
             got, taken = given.get(c.address, (0, 0))
             print(f'{n:4} {c.savings:7} {c.first:5}-{c.last:<5} {c.name or "temp " + str(c.temp):24} {registers(got) if got else "memory" if c.address in given else "-":8} ({registers(taken)})')
+    print('\nput in memory (PutInMemory), in order: register pass, savings, lines, value')
+    for number, c in f.spilled:
+        print(f'{number:4} {c.savings:7} {c.first:5}-{c.last:<5} {c.name or "temp " + str(c.temp)}')
     wanted = target.slots(code, relocated)
     print('\nstack: place, size, temp, slot (original)')
     top = frame(f, wanted)

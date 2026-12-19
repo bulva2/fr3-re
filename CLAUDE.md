@@ -615,6 +615,8 @@ Worked:
   numbering), result +0x34, type +0x3c, operand count +0x43, operands +0x48; block id +0xbc, class +0xcc, edges +0xd8 (0x14
   each), conditionals' true/false edge +0x40. Registers by OW cgx86reg.h bits (st0-7 from 0x10000). Use it to see which temps and blocks a spelling
   creates before guessing more spellings.
+  The default report also lists the values put in memory (`PutInMemory` 0x69471e00), in order with their register pass
+  (-1: before the first pass). In scrltext.c most locals were spilled before pass 0 and the slots did not follow that order.
 - **Watcom ends a basic block every 75 IR instructions** (OW `makeblk.c` `BlkTooBig`, `INS_PER_BLOCK`), and block-local temps share
   stack slots per block, so in a long straight run of `x = read(); field = x;` the slots depend on instruction counts. ss_init.c's
   18 difficulty floats matched only with every `get_next_file_tag(f, 2)` written as `tag = get_next_file_tag(f, 2)` (dead, no code).
