@@ -14,6 +14,7 @@
 #include <misc3d.h>
 #include <screen.h>
 #include <3drelist.h>
+#include <flares.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -121,7 +122,6 @@ extern void func_46b870(int player_index);
 extern void func_46c300(void);
 extern void func_46d640(void);
 extern void func_46d6f0(void);
-extern void func_46ee00(void);
 extern void func_46f440(void);
 extern void func_46f890(void);
 extern int func_4d4d10(ENTITY *en);
@@ -191,7 +191,7 @@ void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int
 // FUNCTION: 0x51a990
 void func_51a990(void)
 {
-	func_46ee00();
+	reset_light_flares();
 	number_of_visible_sectors = 0;
 	visual_update_entity_3d_objects();
 	func_465550(main_3d_env);

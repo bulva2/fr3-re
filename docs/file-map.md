@@ -159,7 +159,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 148 | `46c320-46d726` | 19 |  | ? |  |
 | 149 | `46d730-46ec8b` | 38 |  | ? |  |
 | 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |
-| 151 | `46ed90-46efac` | 7 |  | ? |  |
+| 151 | `46ed90-46efac` | 7 | 7 | ? | modules5/effects/flares.c |
 | 152 | `46efb0-46f952` | 16 |  | ? |  |
 | 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
 | 154 | `4717e0-471f19` | 5 |  | ? |  |

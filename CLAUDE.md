@@ -640,5 +640,10 @@ Worked:
   source order). Two parameters with swapped registers: an argument equal to a global after `if (obj == global)` may be `obj`
   (ui_ropt.c `func_4a3da0(screen, obj, ...)`; searchsrc.py found it in one combination run).
 
+- **The instruction scheduler breaks ties by instruction age** (OW `inssched.c` `ScheduleIns`: stall cost, height, stallable, then
+  the higher `ins->id` goes lower). When only the order of independent instructions differs (an `fmul` before or after the next
+  conversion's store), change the order the source creates them: 3denvset.c's light colours matched only as
+  `c.r = colour.r; ... c.a = colour.a; c.r *= intensity; ...` (conversions first, multiplies after), not `c.r = colour.r * intensity`.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

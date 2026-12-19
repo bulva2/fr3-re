@@ -147,9 +147,6 @@ extern void func_46c320(void);
 extern void func_46cab0(float x);
 extern void func_46cc50(VECTOR **positions, int number, float delta_time);
 extern void func_46d080(float delta_time);
-extern void func_46ed90(void);
-extern void func_46eda0(void);
-extern void func_46ee10(int type, VECTOR *position, VECTOR *face, RGB_COLOUR colour, float size, int flare);
 extern void func_46efb0(int x);
 extern void func_46f090(int x);
 extern int func_4d4fa0(ENTITY *camera_en, ENTITY *en);
@@ -193,6 +190,7 @@ void draw_application_mirror_textures(void);
 void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx);
 
 #include <3denvset.h>
+#include <flares.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)
@@ -221,7 +219,7 @@ void initialise_application_3d_system(void)
 	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 1024.0f, 8.4f, 1024.0f);
 	main_3d_env = create_3d_environment(get_game_memory_pool(GAME_POOL_3D));
 	func_46efb0(45);
-	func_46ed90();
+	initialise_light_flares();
 	initialise_application_drafting_effect();
 	light_colour.r = 104;
 	light_colour.g = 110;
@@ -252,7 +250,7 @@ void initialise_application_3d_system(void)
 // FUNCTION: 0x5149d0
 void deinitialise_application_3d_system(void)
 {
-	func_46eda0();
+	deinitialise_light_flares();
 	func_442f80();
 }
 
@@ -782,7 +780,7 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 		col.g = g;
 		col.b = b;
 		col.a = 255;
-		func_46ee10(2, &pos, &face, col, 1.2f, headlight->flare);
+		add_light_flare(2, &pos, &face, col, 1.2f, headlight->flare);
 	}
 
 	{
@@ -805,7 +803,7 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 			col.g = g;
 			col.b = b;
 			col.a = 255;
-			func_46ee10(3, &pos, &face, col, 0.3f, rear_light->flare);
+			add_light_flare(3, &pos, &face, col, 0.3f, rear_light->flare);
 		}
 	}
 	for (brake_light = ((CAR_ENTITY *)en->data)->brake_lights; brake_light; brake_light = brake_light->next)
@@ -822,7 +820,7 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 		col.g = (unsigned char)(light->colour.g * 255.0f * brake_strength);
 		col.b = (unsigned char)(light->colour.b * 255.0f * brake_strength);
 		col.a = 255;
-		func_46ee10(3, &pos, &face, col, 0.3f, brake_light->flare);
+		add_light_flare(3, &pos, &face, col, 0.3f, brake_light->flare);
 	}
 
 }
