@@ -617,6 +617,8 @@ Worked:
   creates before guessing more spellings.
   The default report also lists the values put in memory (`PutInMemory` 0x69471e00), in order with their register pass
   (-1: before the first pass). In scrltext.c most locals were spilled before pass 0 and the slots did not follow that order.
+  When `--solve` reorders the stack, it also prints the creation order the source has to produce (named locals, oldest
+  first), traced back through SortList; aim declaration searches at that, not at instruction counts.
 - **Watcom ends a basic block every 75 IR instructions** (OW `makeblk.c` `BlkTooBig`, `INS_PER_BLOCK`), and block-local temps share
   stack slots per block, so in a long straight run of `x = read(); field = x;` the slots depend on instruction counts. ss_init.c's
   18 difficulty floats matched only with every `get_next_file_tag(f, 2)` written as `tag = get_next_file_tag(f, 2)` (dead, no code).

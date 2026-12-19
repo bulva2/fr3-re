@@ -455,6 +455,22 @@ def causes(items, key, wanted, label, show=lambda v: v):
     return found
 
 
+def creation_order(unsorted, wanted):
+    """The list before the sort (newest first) that the sort turns into `wanted`: the stack's order traced back through
+    SortList, whose permutation depends only on the sizes. Both lists must come from one run (temps are matched by
+    address: a struct's field aliases share an id). None if they don't hold the same temps."""
+    sizes = [t.size for t in unsorted]
+    at = {t.address: t for t in unsorted}
+    wanted = sorted(wanted, key=lambda t: t.size)  # --solve's forced order can mix sizes (struct field aliases); the sort can't
+    if len(wanted) != len(unsorted) or any(t.address not in at for t in wanted):
+        return None
+    perm = cgtemps.shell_sort(sizes)
+    out = [None] * len(unsorted)
+    for k, n in enumerate(perm):
+        out[n] = at[wanted[k].address]
+    return out
+
+
 def explain(target, edits):
     """The edits in words, then the changes in the source's list (newest first) that give the same order."""
     f = target.trace()
@@ -484,6 +500,14 @@ def explain(target, edits):
         print('    the same order comes from')
         for line in causes(list(f.unsorted), lambda t: t.size, wanted, label)[:12]:
             print('    ' + line)
+        needed = creation_order(g.unsorted, g.before)  # g's own list: register edits can change the temps
+        if needed:
+            named = lambda order: ' '.join(t.name for t in reversed(order) if t.name and t.name != 'const')
+            print('    or this creation order (oldest first, named locals; compiler temps move too):')
+            print('      now:    ' + named(g.unsorted))
+            print('      needed: ' + named(needed))
+        else:
+            print('    no creation order gives it: the temps differ')
 
 
 def main():
