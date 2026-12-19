@@ -27,6 +27,26 @@ OPCODES = ('NOP ADD EXT_ADD SUB EXT_SUB MUL EXT_MUL DIV MOD AND OR XOR RSHIFT LS
            'MOV CALL_INDIRECT PUSH POP PARM_DEF SELECT BIT_TEST_TRUE BIT_TEST_FALSE CMP_EQUAL CMP_NOT_EQUAL CMP_GREATER CMP_LESS_EQUAL '
            'CMP_LESS CMP_GREATER_EQUAL CALL SET_EQUAL SET_NOT_EQUAL SET_GREATER SET_LESS_EQUAL SET_LESS SET_GREATER_EQUAL').split()
 TYPES = 'u1 i1 u2 i2 u4 i4 u8 i8 cp pt fs fd fl xx'.split()  # type_class_def, checked: int is 5 (i4)
+# block: id +0xbc, inputs +0xc4, targets +0xc8, class +0xcc, edges +0xd8 (0x14 each: destination, source, next, level, flags +0x10)
+CLASSES = {0x1: 'return', 0x2: 'jump', 0x4: 'conditional', 0x8: 'select', 0x20: 'big label', 0x40: 'call label',
+           0x80: 'label return', 0x100: 'loop header', 0x200: 'in loop', 0x400: 'loop exit'}
+CONDITIONS = range(47, 55)  # BIT_TEST_TRUE .. CMP_GREATER_EQUAL: flags.u.dest_idx +0x40, true index low nibble, false high
+
+
+def register_name(bits):
+    """OW cgx86reg.h: AH 1, AL 2, BH 4, BL 8, CH 0x10, CL 0x20, DH 0x40, DL 0x80, SI, DI, BP, SP, segments, ST0-7 from
+    0x10000, the high halves of EAX EBX ECX EDX ESI EDI EBP ESP from 0x1000000."""
+    out = [f'st{k}' for k in range(8) if bits & (0x10000 << k)]
+    for n, r in enumerate('abcd'):
+        high, low, top = bits & (1 << 2 * n), bits & (2 << 2 * n), bits & (0x1000000 << n)
+        if top or (high and low):
+            out.append(('e' if top else '') + r + 'x')
+        elif low or high:
+            out.append(r + ('l' if low else 'h'))
+    for n, r in enumerate(('si', 'di', 'bp', 'sp')):
+        if bits & (0x100 << n):
+            out.append(('e' if bits & (0x10000000 << n) else '') + r)
+    return ':'.join(out) or hex(bits)
 LIMIT = 4000  # orders tried in a round of --solve
 REGISTERS = {'eax': 0x3, 'ebx': 0xc, 'ecx': 0x30, 'edx': 0xc0, 'esi': 0x100, 'edi': 0x200, 'ebp': 0x400}
 Conflict = collections.namedtuple('Conflict', 'address name temp savings first last state')
@@ -118,7 +138,7 @@ class Tracer:
                 offset = struct.unpack_from('<i', b, 0x10)[0]
             return f'{name}{"+" + str(offset) if offset else ""}:{size}'
         if kind == 3:
-            return registers(struct.unpack_from('<I', b, 0xc)[0])
+            return register_name(struct.unpack_from('<I', b, 0xc)[0])
         if kind == 4 and depth < 3:
             index, base_name, constant = struct.unpack_from('<IIi', b, 0xc)
             scale = b[0x1a]
@@ -129,9 +149,22 @@ class Tracer:
     def dump(self, read, slide):
         """The blocks and instructions as text."""
         u32 = lambda a: struct.unpack('<I', read(a, 4))[0]
-        out, blk, number = [], u32(HEAD_BLOCK + slide), 0
-        while blk and number < 2000:
-            out.append(f'block {number}')
+        blocks, blk = [], u32(HEAD_BLOCK + slide)
+        while blk and len(blocks) < 2000:
+            blocks.append(blk)
+            blk = u32(blk + 0x2c)
+        index = {a: n for n, a in enumerate(blocks)}
+        out = []
+        for number, blk in enumerate(blocks):
+            head = read(blk + 0xbc, 0x14)
+            kind = struct.unpack_from('<I', head, 0x10)[0]
+            edges = []
+            for k in range(min(struct.unpack_from('<I', head, 0xc)[0], 64)):
+                e = read(blk + 0xd8 + 0x14 * k, 0x14)
+                to = struct.unpack_from('<I', e)[0]
+                edges.append(f'block {index[to]}' if e[0x10] & 8 and to in index else 'label')
+            names = [name for bit, name in CLASSES.items() if kind & bit]
+            out.append(f'block {number} ({", ".join(names) or hex(kind)}){" -> " + ", ".join(edges) if edges else ""}')
             ins, count = u32(blk + 4), 0
             while ins != blk and count < 5000:
                 b = read(ins, 0x60)
@@ -142,9 +175,11 @@ class Tracer:
                 text = f'{OPCODES[op] if op < len(OPCODES) else op}.{TYPES[b[0x3c]] if b[0x3c] < len(TYPES) else b[0x3c]} {", ".join(operands)}'
                 if result:
                     text += f' => {self.operand(read, slide, result)}'
+                if op in CONDITIONS and edges:
+                    pick = lambda k: edges[k] if k < len(edges) else '?'
+                    text += f'  true: {pick(b[0x40] & 15)}, false: {pick(b[0x40] >> 4)}'
                 out.append(f'  {line or "":>5} {text}')
                 ins, count = u32(ins + 4), count + 1
-            blk, number = u32(blk + 0x2c), number + 1
         return out
 
     def at_created(self, read, context, slide):

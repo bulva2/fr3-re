@@ -612,7 +612,8 @@ Worked:
 - **`tools/cgtrace.py <file> <address> --ir` prints the code generator's intermediate code** (blocks, typed instructions, named
   locals and temps `name.id`, constants `#n`, indexed `[base+index*s+c]`) before register allocation and after the stack slots.
   Read from wccd386.dll: `HeadBlock` 0x6949fd28, block `next_block` +0x2c; instruction line +0x20, opcode +0x24 (OW `cgops.h`
-  numbering), result +0x34, type +0x3c, operand count +0x43, operands +0x48. Use it to see which temps and blocks a spelling
+  numbering), result +0x34, type +0x3c, operand count +0x43, operands +0x48; block id +0xbc, class +0xcc, edges +0xd8 (0x14
+  each), conditionals' true/false edge +0x40. Registers by OW cgx86reg.h bits (st0-7 from 0x10000). Use it to see which temps and blocks a spelling
   creates before guessing more spellings.
 - **Watcom ends a basic block every 75 IR instructions** (OW `makeblk.c` `BlkTooBig`, `INS_PER_BLOCK`), and block-local temps share
   stack slots per block, so in a long straight run of `x = read(); field = x;` the slots depend on instruction counts. ss_init.c's
