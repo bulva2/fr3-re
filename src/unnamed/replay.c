@@ -9,6 +9,8 @@
 #include <gamepool.h>
 #include <safemem.h>
 #include <ev_push.h>
+#include <control.h>
+#include <dinput.h>
 #include <pack.h>
 #include <vector.h>
 #include <entity.h>
@@ -80,6 +82,9 @@ extern int func_49c5c0(void);
 extern int func_4a17f0(int index);
 extern void func_5257a0(PACK_DATA *pack);
 extern void func_5257b0(PACK_DATA *pack);
+extern void func_49ef30(void);
+extern void func_4ebaa0(void);
+extern void func_4ebba0(void);
 extern int calculate_fixed_frame_rate_index(float seconds);
 extern void set_fixed_frame_rate_index(int index);
 extern void set_game_delta_time(float delta_time);
@@ -111,6 +116,8 @@ void increment_replay_frame_count(void);
 void set_replay_frame_count(int count);
 
 REPLAY *replay = 0;
+int replay_frame_index = 0;
+int replay_frame_count;
 
 // FUNCTION: 0x524280
 void initialise_replay_system(void)
@@ -144,7 +151,7 @@ void initialise_replay_system(void)
 		replay->players[i].data_40 = 0.0f;
 		func_42c1a0(&replay->players[i].viewpoint);
 	}
-	replay->data_460 = -999;
+	*(int *)&replay->data_460 = -999;
 	replay->data_468 = 0;
 	set_replay_frame_count(0);
 	replay->data_46c = 0;
@@ -429,4 +436,230 @@ void record_model_user_inputs(CAR_CONTROL *car_model)
 		else
 			pack_unsigned_data(&replay->pack, 0, 1);
 	}
+}
+
+// FUNCTION: 0x5251a0
+void add_replay_frame_rate_index(int index)
+{
+	if (get_replay_mode() == REPLAY_MODE_RECORDING)
+	{
+		if (replay->data_462 != index)
+		{
+			pack_unsigned_data(&replay->pack, 1, 1);
+			pack_unsigned_data(&replay->pack, index, 6);
+			replay->data_462 = index;
+			increment_replay_frame_count();
+		}
+		else
+			pack_unsigned_data(&replay->pack, 0, 1);
+	}
+}
+
+// FUNCTION: 0x525210
+int replay_model_user_inputs(CAR_CONTROL *car_model)
+{
+	if (get_replay_mode() == REPLAY_MODE_PLAYING)
+	{
+		int id;
+		int overflow;
+		int value_6;
+		int value_7;
+		int value_8;
+		int value_9;
+		int value_1;
+		int value_2;
+		int value_3;
+		int value_4;
+		int value_10;
+		int value_11;
+
+		if (get_replay_frame_count() > 0)
+		{
+			id = **(signed char **)car_model->data_0;
+			if (unpack_unsigned_data(&replay->pack, 1, &overflow))
+			{
+				int value_5 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+
+				value_6 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_7 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_8 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_9 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_1 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_2 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_3 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_4 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_10 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				value_11 = unpack_unsigned_data(&replay->pack, 1, &overflow);
+				if (value_5)
+					replay->players[id].data_0 |= 0x20;
+				else
+					replay->players[id].data_0 &= ~0x20;
+				if (value_6)
+					replay->players[id].data_0 |= 0x40;
+				else
+					replay->players[id].data_0 &= ~0x40;
+				if (value_7)
+					replay->players[id].data_0 |= 0x80;
+				else
+					replay->players[id].data_0 &= ~0x80;
+				if (value_8)
+					replay->players[id].data_0 |= 0x100;
+				else
+					replay->players[id].data_0 &= ~0x100;
+				if (value_9)
+					replay->players[id].data_0 |= 0x200;
+				else
+					replay->players[id].data_0 &= ~0x200;
+				if (value_1)
+					replay->players[id].data_0 |= 0x02;
+				else
+					replay->players[id].data_0 &= ~0x02;
+				if (value_2)
+					replay->players[id].data_0 |= 0x04;
+				else
+					replay->players[id].data_0 &= ~0x04;
+				if (value_3)
+					replay->players[id].data_0 |= 0x08;
+				else
+					replay->players[id].data_0 &= ~0x08;
+				if (value_4)
+					replay->players[id].data_0 |= 0x10;
+				else
+					replay->players[id].data_0 &= ~0x10;
+				if (value_10)
+					replay->players[id].data_0 |= 0x400;
+				else
+					replay->players[id].data_0 &= ~0x400;
+				if (value_11)
+					replay->players[id].data_0 |= 0x800;
+				else
+					replay->players[id].data_0 &= ~0x800;
+				decrement_replay_frame_count();
+			}
+			if (unpack_unsigned_data(&replay->pack, 1, &overflow))
+			{
+				if (unpack_unsigned_data(&replay->pack, 1, &overflow))
+					car_model->data_13[0] = unpack_signed_data(&replay->pack, 8, &overflow);
+				if (unpack_unsigned_data(&replay->pack, 1, &overflow))
+					car_model->data_5[8] = unpack_unsigned_data(&replay->pack, 8, &overflow);
+				if (unpack_unsigned_data(&replay->pack, 1, &overflow))
+					car_model->data_5[9] = unpack_unsigned_data(&replay->pack, 8, &overflow);
+				decrement_replay_frame_count();
+			}
+			return 1;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: 0x5256e0
+int get_next_replay_frame_rate_index(void)
+{
+	if (get_replay_mode() == REPLAY_MODE_PLAYING)
+	{
+		if (get_replay_frame_count() > 0)
+		{
+			int overflow;
+
+			if (unpack_unsigned_data(&replay->pack, 1, &overflow))
+			{
+				replay->data_460 = unpack_unsigned_data(&replay->pack, 6, &overflow);
+				decrement_replay_frame_count();
+				if (!replay->data_46c)
+				{
+					stop_replay_playback();
+					return -1;
+				}
+				if (get_replay_frame_count() <= 0)
+				{
+					stop_replay_playback();
+					return -1;
+				}
+				if (overflow)
+					return -1;
+				return replay->data_460;
+			}
+			if (overflow)
+				return -1;
+			return replay->data_460;
+		}
+		stop_replay_playback();
+		return -1;
+	}
+	return 0;
+}
+
+// FUNCTION: 0x5257a0
+void func_5257a0(PACK_DATA *pack)
+{
+}
+
+// FUNCTION: 0x5257b0
+void func_5257b0(PACK_DATA *pack)
+{
+}
+
+// FUNCTION: 0x5257c0
+int get_replay_finished(void)
+{
+	return replay->data_46c;
+}
+
+// FUNCTION: 0x5257e0
+void set_replay_frame_count(int count)
+{
+	replay_frame_count = count;
+}
+
+// FUNCTION: 0x5257f0
+int get_replay_frame_count(void)
+{
+	return replay_frame_count;
+}
+
+// FUNCTION: 0x525800
+void increment_replay_frame_count(void)
+{
+	replay_frame_count++;
+}
+
+// FUNCTION: 0x525810
+void decrement_replay_frame_count(void)
+{
+	replay_frame_count--;
+}
+
+// FUNCTION: 0x525820
+void set_replay_frame_index(int index)
+{
+	replay_frame_index = index;
+}
+
+// FUNCTION: 0x525830
+int get_replay_frame_index(void)
+{
+	return replay_frame_index;
+}
+
+// FUNCTION: 0x525840
+void replay_events(void)
+{
+	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_ESCAPE, 0), EVENT_TYPE_PRESSED,
+		func_49ef30, 0);
+	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_F2, 0), EVENT_TYPE_PRESSED,
+		func_4ebaa0, 0);
+	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_F1, 0), EVENT_TYPE_PRESSED,
+		func_4ebba0, 0);
+}
+
+// FUNCTION: 0x5258c0
+int get_replay_player_data_b4(int player)
+{
+	return replay->players[player].data_b4;
+}
+
+// FUNCTION: 0x5258e0
+void set_replay_player_data_b4(int player, int value)
+{
+	replay->players[player].data_b4 = value;
 }

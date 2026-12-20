@@ -541,5 +541,30 @@ for the creation order `physics_id flag_6 flag_5 flag_4 flag_1 flag_8 flag_2 fla
 source has to do to produce that order is the open question. All ten flags have savings 2, so their order comes from
 the allocator's unstable sort over the conflict list.
 
-The function is 0x13 bytes shorter than the original, so the fifteen functions of the object after it (0x5251a0 and up)
-cannot be laid over the original yet: they wait on this one.
+The function is 0x13 bytes shorter than the original, which shifts match.py's view of the functions right after it
+(objdis.py pairs each function at its own marker and is unaffected, so it is what the rest of the object was written
+against).
+
+## replay_model_user_inputs (0x525210, src/unnamed/replay.c): 196 of 297 instructions
+
+The playback side of the recorder: eleven bits unpacked into `replay->players[id].data_0` (`if (value) |= mask; else
+&= ~mask;`, which Watcom narrows to the `or byte`/`and byte` the original has), then the steering and the two pedals.
+Every instruction of both blocks is right; what differs is where the first block goes. The original falls through into
+it (`je` past it when the "inputs changed" bit is 0); ours jumps into it and lays the second block in its place, which
+is the Predictor marking the branch with the calls as unlikely (OW `object.c`).
+
+Ruled out: the unpack result in a local, `== 0`/`!= 0` spellings, explicit `x = x | mask` instead of `|=`, duplicating
+the second block inside the first (181, the best of the lot but still wrong and an implausible source), and the index
+local as one, two, or an outer-scope local - though `int id;` declared *before* `overflow` in the outer block is what
+took it from 234 to 196, and two locals (as the recorder needs) make it worse here (390).
+
+## get_next_replay_frame_rate_index (0x5256e0, src/unnamed/replay.c): 8 of 61 instructions
+
+Same branch-polarity question in miniature, and the same partial fix: duplicating the shared tail (`if (overflow)
+return -1; return replay->data_460;`) inside the `if (unpack(...))` block takes it from 17 to 8, because Watcom merges
+the copies. What is left is the one inverted test and the six instructions of the return path it drags in front of the
+block. Early returns instead of the nested `if (count > 0)` are worse (36), and so is testing `!overflow` first (23).
+
+The two `short`s at 0x460 are plain shorts, not bitfields: Watcom reads a signed short as `mov reg, [addr-2]; sar
+reg, 16` (that idiom is what made them look like bitfields), writes them with a word store, and the initialiser in
+initialise_replay_system writes both at once through `*(int *)&replay->data_460 = -999;`.
