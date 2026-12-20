@@ -27,140 +27,140 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 {
 	switch (type)
 	{
-		case 0:
-		case 55:
-		case 65:
+		case eUI_MODULE_INVALID:
+		case UI_MODULE_55:
+		case UI_MODULE_65:
 		default:
 #line 547 "\fr3\source\ui\ui_inter.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unknown UI_MODULE type %d", type);
 			return NULL;
-		case 1:
-		case 5:
-		case 29:
+		case UI_MODULE_CAR_SELECT:
+		case UI_MODULE_5:
+		case UI_MODULE_29:
 			return func_4a9ec0();
-		case 2:
+		case UI_MODULE_CHALLENGE_SELECT:
 			return func_4ac000();
-		case 3:
-		case 27:
+		case UI_MODULE_COLLECTION_MODE:
+		case UI_MODULE_27:
 			return func_4adc90();
-		case 4:
+		case UI_MODULE_COLLECTION_STATUS:
 			return get_ui_state_screen();
-		case 6:
+		case UI_MODULE_6:
 			return func_4aedc0();
-		case 7:
+		case UI_MODULE_7:
 			return func_4af0f0();
-		case 8:
+		case UI_MODULE_DRIVER_DETAILS:
 			return func_4b26b0();
-		case 14:
+		case UI_MODULE_DRIVER_STATS:
 			return func_4c41d0();
-		case 9:
-		case 21:
+		case UI_MODULE_DRIVER_NAME_ENTRY:
+		case UI_MODULE_HIGH_SCORE_NAME_ENTRY:
 			return func_4b6ba0();
-		case 10:
+		case UI_MODULE_DRIVER_RATING:
 			return func_4d01a0();
-		case 11:
-		case 22:
+		case UI_MODULE_DRIVER_RECORDS:
+		case UI_MODULE_HIGH_SCORE_TABLE:
 			return func_4b5a60();
-		case 12:
+		case UI_MODULE_DRIVER_SELECT:
 			return get_ui_drsel_screen();
-		case 13:
-		case 51:
+		case UI_MODULE_DRIVER_SETTINGS:
+		case UI_MODULE_OPTIONS_GAME:
 			return get_ui_game_options_screen();
-		case 15:
-		case 16:
-		case 17:
-		case 18:
+		case UI_MODULE_15:
+		case UI_MODULE_16:
+		case UI_MODULE_17:
+		case UI_MODULE_18:
 			return get_ui_file_screen();
-		case 61:
+		case UI_MODULE_61:
 			return get_ui_ford_screen();
-		case 19:
+		case UI_MODULE_GAME_FLOW:
 			return get_ui_gamef_screen();
-		case 20:
+		case UI_MODULE_20:
 			return get_ui_multi_screen();
-		case 23:
-		case 52:
+		case UI_MODULE_INSTRUCTIONS:
+		case UI_MODULE_PAUSE_INSTRUCTIONS:
 			return func_4b6240();
-		case 24:
+		case UI_MODULE_LANGUAGE:
 			return func_4b7310();
-		case 25:
-		case 26:
+		case UI_MODULE_LOADING_ATTRACT_MODE:
+		case UI_MODULE_LOADING_RACE:
 			return func_4b73d0();
-		case 28:
-		case 30:
+		case UI_MODULE_28:
+		case UI_MODULE_30:
 			return func_4b9450();
-		case 31:
+		case UI_MODULE_31:
 			return func_4ba450();
-		case 32:
+		case UI_MODULE_32:
 			return func_4ba8c0();
-		case 33:
+		case UI_MODULE_33:
 			return func_4bb6f0();
-		case 34:
+		case UI_MODULE_34:
 			return func_4cd950();
-		case 35:
-		case 37:
-		case 39:
-		case 41:
+		case UI_MODULE_35:
+		case UI_MODULE_37:
+		case UI_MODULE_39:
+		case UI_MODULE_41:
 			return get_ui_net_search_screen();
-		case 36:
-		case 68:
-		case 69:
-		case 70:
+		case UI_MODULE_36:
+		case UI_MODULE_68:
+		case UI_MODULE_69:
+		case UI_MODULE_70:
 			return get_ui_cmpr_screen();
-		case 38:
+		case UI_MODULE_NET_GAME_SETTINGS:
 			return get_ui_net_game_settings_screen();
-		case 40:
+		case UI_MODULE_40:
 			return func_4ce700();
-		case 42:
+		case UI_MODULE_OPTIONS:
 			return func_4bc230();
-		case 43:
+		case UI_MODULE_OPTIONS_AUDIO:
 			return func_4a7dd0();
-		case 44:
+		case UI_MODULE_44:
 			return func_4c9d60();
-		case 45:
+		case UI_MODULE_45:
 			return func_4a8e70();
-		case 46:
+		case UI_MODULE_OPTIONS_CONTROLS_PLAYER:
 			return get_ui_player_screen();
-		case 47:
+		case UI_MODULE_47:
 			return func_4c84b0();
-		case 48:
+		case UI_MODULE_48:
 			return func_4b0db0();
-		case 49:
+		case UI_MODULE_49:
 			return func_4b0910();
-		case 50:
+		case UI_MODULE_50:
 			return func_4b1e10();
-		case 53:
-		case 54:
+		case UI_MODULE_PAUSE_OPTIONS_PLAYER_1:
+		case UI_MODULE_PAUSE_OPTIONS_PLAYER_2:
 			return func_4bcd40();
-		case 56:
+		case UI_MODULE_RACE_END:
 			return get_ui_race_end_screen();
-		case 57:
+		case UI_MODULE_RACE_OPTIONS:
 			return get_ui_race_options_screen();
-		case 58:
+		case UI_MODULE_58:
 			return func_4be080();
-		case 59:
+		case UI_MODULE_59:
 			return func_4c0710();
-		case 60:
+		case UI_MODULE_60:
 			return get_ui_freq_screen();
-		case 62:
+		case UI_MODULE_START:
 			return get_ui_start_screen();
-		case 63:
+		case UI_MODULE_63:
 			return func_4c4920();
-		case 64:
+		case UI_MODULE_64:
 			return func_4c5c90();
-		case 66:
+		case UI_MODULE_66:
 			return func_4cbea0();
-		case 67:
+		case UI_MODULE_67:
 			return func_4cbae0();
-		case 71:
+		case UI_MODULE_71:
 			return func_4cc4e0();
-		case 72:
+		case UI_MODULE_72:
 			return get_ui_endc_screen();
-		case 73:
+		case UI_MODULE_73:
 			return func_4cd1b0();
-		case 74:
+		case UI_MODULE_74:
 			return func_4cf350();
-		case 75:
+		case UI_MODULE_75:
 			return get_ui_servr_screen();
 	}
 }
@@ -173,8 +173,8 @@ void start_ui_module(int type, UI_DATA_OUTPUT_STRUCT *current_ui_data_output_ptr
 	ui_module_running = 1;
 	switch (type)
 	{
-		case 25:
-		case 26:
+		case UI_MODULE_LOADING_ATTRACT_MODE:
+		case UI_MODULE_LOADING_RACE:
 			func_4b7700(0.0f, 1);
 			break;
 		default:
@@ -196,7 +196,7 @@ void stop_ui_module(int type)
 
 	set_game_flow_ui_module_state(UI_MODULE_STATE_STOPPED);
 	func_4a59f0(0);
-	if (type != 26 && type != 25)
+	if (type != UI_MODULE_LOADING_RACE && type != UI_MODULE_LOADING_ATTRACT_MODE)
 		pop_to_stop_events();
 	else
 		func_4b7760();

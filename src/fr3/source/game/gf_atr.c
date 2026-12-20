@@ -174,7 +174,7 @@ void start_attract_mode(int race_state)
 	data_59173c++;
 	stop_ui_module(race_state);
 	unload_frontend_sounds();
-	start_ui_module(0x19, 0);
+	start_ui_module(UI_MODULE_LOADING_ATTRACT_MODE, 0);
 	if (func_4b8810())
 		func_4b8560();
 	setup = func_49c500();
@@ -206,7 +206,7 @@ void start_attract_mode(int race_state)
 	((DIRECTOR_ENTITY *)director->data)->data_f4 = 1;
 	func_4fa120();
 	func_49fca0(4);
-	stop_ui_module(0x19);
+	stop_ui_module(UI_MODULE_LOADING_ATTRACT_MODE);
 	func_49a7d0();
 }
 
@@ -215,7 +215,7 @@ void exit_attract_mode(EVENT *ev)
 {
 	GAME_SETUP *setup;
 
-	start_ui_module(0x1a, 0);
+	start_ui_module(UI_MODULE_LOADING_RACE, 0);
 	notify_gameplay_entity_to_end_race();
 	func_49c550();
 	func_49f920(0);
@@ -245,7 +245,7 @@ void exit_attract_mode(EVENT *ev)
 	set_volume_balancing_mode(3);
 	load_frontend_sounds();
 	attract_mode_race_running = 0;
-	stop_ui_module(0x1a);
+	stop_ui_module(UI_MODULE_LOADING_RACE);
 	start_frontend_music();
 }
 
@@ -264,12 +264,12 @@ char *get_next_attract_mode_script(void)
 // FUNCTION: 0x49a3f0
 void abort_attract_mode(void)
 {
-	start_ui_module(0x1a, 0);
+	start_ui_module(UI_MODULE_LOADING_RACE, 0);
 	func_49c550();
 	func_49f920(0);
 	func_49fa20();
 	func_421650(1);
-	stop_ui_module(0x1a);
+	stop_ui_module(UI_MODULE_LOADING_RACE);
 }
 
 // FUNCTION: 0x49a430

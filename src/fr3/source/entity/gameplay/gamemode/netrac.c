@@ -12,7 +12,6 @@
 #include <ui_inter.h>
 
 #define TIME_TO_FINISH 90.0f			/* what the others get after the first car */
-#define UI_MODULE_0x35 0x35
 
 typedef struct
 {
@@ -138,7 +137,7 @@ void update_network_race_server(void)
 
 			if (data_50 && func_49c610() == 6)
 			{
-				if (get_gameflow_current_ui_module_type() == UI_MODULE_0x35)
+				if (get_gameflow_current_ui_module_type() == UI_MODULE_PAUSE_OPTIONS_PLAYER_1)
 				{
 					stop_ui_module(get_gameflow_current_ui_module_type());
 					func_49f080();

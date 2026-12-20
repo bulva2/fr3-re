@@ -24,7 +24,6 @@ extern int get_number_of_items_in_track_database(void);
 #define NET_GAME_SETTING_CAR_TYPE 1
 #define NET_GAME_SETTING_TRACK_TYPE 2
 #define NET_GAME_SETTING_COLLISION 3
-#define UI_MODULE_NET_GAME_SETTINGS 0x26
 
 void net_game_settings_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_game_settings_button_highlighted_function(UI_OBJECT *obj, int arg);
