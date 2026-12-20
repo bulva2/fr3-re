@@ -97,10 +97,10 @@ UI_OBJECT *get_ui_cmpr_screen(void); /* modules 36, 68-70; crashes when pushed f
 UI_OBJECT *get_ui_net_game_settings_screen(void); /* module 38; crashes when pushed from the main menu */
 UI_OBJECT *func_4ce700(void); /* module 40: (balanced race?): a driver list with two player icons, mostly empty rows */
 UI_OBJECT *func_4bc230(void); /* module 42: the settings (options) menu; game options (module 13) is one of its entries */
-UI_OBJECT *func_4a7dd0(void);
-UI_OBJECT *func_4c9d60(void);
-UI_OBJECT *func_4a8e70(void);
-UI_OBJECT *get_ui_player_screen(void);
+UI_OBJECT *func_4a7dd0(void); /* module 43: audio settings (FR2 get_ui_audio_options_screen?) */
+UI_OBJECT *func_4c9d60(void); /* module 44: controls settings (FR2 get_ui_controls_screen?) */
+UI_OBJECT *func_4a8e70(void); /* module 45: crashes when pushed from the main menu (needs state) */
+UI_OBJECT *get_ui_player_screen(void); /* module 46: chooses player 1 or 2 before the controls settings */
 UI_OBJECT *func_4c84b0(void);
 UI_OBJECT *func_4b0db0(void);
 UI_OBJECT *func_4b0910(void);
