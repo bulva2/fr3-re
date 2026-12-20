@@ -44,7 +44,7 @@ enum VOLUME_BALANCE_TYPES
 
 extern int get_current_driver_profile_index(void);
 extern int func_49c960(void);
-extern int func_524900(void);
+extern int get_replay_mode(void);
 
 char *sound_effect_2d_names[NUM_SOUND_EFFECT_2D_TYPES] =
 {
@@ -162,7 +162,7 @@ void play_application_2d_sound_effect(int sound_effect_2d_type)
 // FUNCTION: 0x51d0a0
 void play_application_ingame_2d_sound_effect(int sound_effect_2d_type)
 {
-	if (func_524900() != 3 && sound_group_2d[sound_effect_2d_type])
+	if (get_replay_mode() != 3 && sound_group_2d[sound_effect_2d_type])
 		play_sound_group(sound_group_2d[sound_effect_2d_type], 2);
 }
 

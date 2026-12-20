@@ -82,7 +82,7 @@ typedef struct
 extern int get_current_language(void);
 extern int func_4a10d0(void);
 extern void func_4b8560(void);
-extern int func_524900(void);
+extern int get_replay_mode(void);
 
 SPEECH_LANGUAGE speech_languages[] =
 {
@@ -164,7 +164,7 @@ void play_application_ingame_speech(int speech, int always)
 {
 	if (!application_speech_loaded)
 		return;
-	if (func_524900() == 3)
+	if (get_replay_mode() == 3)
 		return;
 	if (always || func_49c610() != 3)
 	{

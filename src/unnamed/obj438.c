@@ -4,8 +4,8 @@
 #include <ent_data.h>
 #include <gameflow.h>
 
-extern int func_524900(void);
-extern int func_524920(void);
+extern int get_replay_mode(void);
+extern int get_replay_state(void);
 extern void func_532a50(int a, int b, int c, int d, int e);
 
 // FUNCTION: 0x4ec8b0
@@ -14,7 +14,7 @@ void func_4ec8b0(ENTITY *session)
 	char *data;
 	int loop;
 
-	if (func_524920() == 1 || func_524900() == 3)
+	if (get_replay_state() == 1 || get_replay_mode() == 3)
 		return;
 	data = func_49c790() + 0x20;
 	for (loop = 0; loop < NUMBER_OF_SESSION_PLAYER_CARS; loop++)

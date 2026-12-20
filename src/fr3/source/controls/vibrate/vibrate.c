@@ -100,7 +100,7 @@ extern int func_4a1a00(int controller);
 extern int func_4a1a80(int controller);
 extern int func_4a17f0(int controller);
 extern int func_49c5c0(void);
-extern int func_524900(void);
+extern int get_replay_mode(void);
 extern unsigned int func_466f10(void *terrain_cache);
 extern float func_4e8ae0(ENTITY *car, int x);
 extern int func_513750(VIBRATION_CAR *car);
@@ -293,7 +293,7 @@ VIBRATION *start_vibration(int controller, int type, unsigned char looping)
 
 	if (!func_4a1a00(controller))
 		return 0;
-	if (func_524900() == 3)
+	if (get_replay_mode() == 3)
 		return 0;
 	if (vibration_types[type].active[controller] <= 0)
 	{

@@ -495,3 +495,18 @@ constraint, so the next run should permute all nine head statements with it, not
 
 The `data:` line is a consequence, not a separate problem: the function's bytes differ, so match.py cannot anchor
 the file's CONST and reports all 32 bytes of the float constants as wrong.
+
+## initialise_replay_system (0x524280) and stop_replay_recording (0x5246d0, src/unnamed/replay.c): 2 and 1 instructions
+
+Both loops over `replay->players[i]` (an array of 0xb8-byte structs reached through a global pointer) come out with the
+`lea` operands the other way round: the original is `lea eax, [ecx+edx]` (base = the strength-reduced byte offset,
+index = the pointer), ours `lea eax, [edx+ecx]`. Everything else in both functions is identical, scores 99.4% and 98.9%.
+
+The order is the code generator's: `cgtrace.py --ir` shows `ADD.u4 t.ptr, t.offset`, and no C spelling moves it.
+Ruled out: `(replay->players + i)->x`, a block-scoped `REPLAY *r = replay;` or `REPLAY_PLAYER *p`, `do`/`while`, unsigned
+`i`, `i < 2` written out, flat byte offsets (`i += sizeof`, which also turns the `jne` into `jl`), integer address
+arithmetic in both operand orders (`i * sizeof + (unsigned)replay->players` and the reverse), and all twelve source
+base-name lengths from 1 to 12 letters. `cgtrace.py --solve` tries 1,168 allocation orders and never gets below the
+same two instructions, so it is not a register tie either. The exe has both operand orders elsewhere (146 `[base+index]`
+with base > index, 46 the other way), so the encoder does not sort them: it is the IR's operand order, decided before
+register allocation, and the thing that flips it has not been found yet.

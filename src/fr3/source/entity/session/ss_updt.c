@@ -19,9 +19,9 @@ extern void error_screen_events(void);
 extern int get_ui_error_screen_drawable(void);
 extern void func_5019d0(int a);
 extern void func_501a00(int a);
-extern void func_524820(void);
-extern int func_524920(void);
-extern void func_5245c0(void);
+extern void start_replay_playback(void);
+extern int get_replay_state(void);
+extern void start_replay_recording(void);
 extern void func_5318f0(void);
 
 void update_session_race_timer(ENTITY *session);
@@ -79,10 +79,10 @@ void update_session_race_timer(ENTITY *session)
 					else
 					{
 						start_race(session);
-						if (func_524920() != 1)
-							func_5245c0();
+						if (get_replay_state() != 1)
+							start_replay_recording();
 						else
-							func_524820();
+							start_replay_playback();
 					}
 				}
 				timer -= game_delta_time;

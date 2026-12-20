@@ -36,9 +36,9 @@ extern int func_413a30(void);
 extern int func_49c5c0(void);
 extern void func_49f080(void);
 extern void func_501930(float delta_time);
-extern int func_524900(void);
-extern void func_524910(int mode);
-extern int func_524920(void);
+extern int get_replay_mode(void);
+extern void set_replay_state(int mode);
+extern int get_replay_state(void);
 extern void func_5251a0(int index);
 extern int func_5256e0(void);
 extern void memory_stub_2(int a);
@@ -352,7 +352,7 @@ void game_delta_time_begin_frame(void)
 	unsigned int elapsed = get_time_in_tenths_of_milliseconds() - last_high_precision_system_timer_value;
 	int index = calculate_fixed_frame_rate_index(elapsed * 0.0001f);
 
-	if (func_524900() == 3)
+	if (get_replay_mode() == 3)
 		index = index > data_592be0 ? index : data_592be0;
 	wait_for_fixed_frame_rate(index);
 	update_frame_time();
@@ -382,14 +382,14 @@ void func_4f9580(void)
 // FUNCTION: 0x4f9590
 void update_replay_delta_time(void)
 {
-	switch (func_524900())
+	switch (get_replay_mode())
 	{
 		case 1:
 		case 2:
 			func_5251a0(get_fixed_frame_rate_index());
 			break;
 		case 3:
-			if (func_524920() != 2)
+			if (get_replay_state() != 2)
 			{
 				int index = func_5256e0();
 
@@ -397,7 +397,7 @@ void update_replay_delta_time(void)
 				{
 					set_fixed_frame_rate_index(0);
 					data_59524c->finished = 1;
-					func_524910(2);
+					set_replay_state(2);
 					func_49f080();
 					notify_entity(5, get_gameplay_entity(), get_gameplay_entity());
 				}

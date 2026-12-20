@@ -135,7 +135,7 @@ extern int func_4e3b80(ENTITY *director, float *intensity);
 extern ENTITY *get_session_entity(void);
 extern void visual_update_entity_3d_objects(void);
 extern int get_time_acceleration_loop_iterations(void);
-extern int func_524900(void);
+extern int get_replay_mode(void);
 
 VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
 int number_of_visible_sectors;
@@ -1117,7 +1117,7 @@ void func_51c250(void)
 	TEXTURE *player_texture;
 	int player_index;
 
-	if (func_524900() == 3)
+	if (get_replay_mode() == 3)
 		return;
 	player_texture = get_misc_3d_player_icon_texture();
 	draft_texture = get_misc_3d_draft_icon_texture();

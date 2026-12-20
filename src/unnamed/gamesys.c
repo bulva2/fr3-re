@@ -71,8 +71,8 @@ extern void func_4f9f00(void);
 extern void func_4fa070(void);
 extern void func_50b3f0(void);
 extern void func_50b430(void);
-extern void func_524280(void);
-extern void func_524590(void);
+extern void initialise_replay_system(void);
+extern void deinitialise_replay_system(void);
 extern void func_525cb0(void);
 extern void func_525cd0(void);
 extern void func_52ae90(void);
@@ -108,7 +108,7 @@ void initialise_game_systems(void)
 	func_4d1830();
 	initialise_pack_system();
 	initialise_save_game();
-	func_524280();
+	initialise_replay_system();
 	initialise_entity_system(2000);
 	func_45dac0("3ddata\\tracks", 4000.0f);
 	func_45dcd0("data\\ascii\\trk_part.tpe");
@@ -156,7 +156,7 @@ void deinitialise_game_systems(void)
 	free_language_database();
 	func_495ad0();
 	deinitialise_entity_system();
-	func_524590();
+	deinitialise_replay_system();
 	deinitialise_save_game();
 	deinitialise_pack_system();
 	deinitialise_application_databases();
