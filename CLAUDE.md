@@ -628,6 +628,18 @@ Worked:
 - `lea eax,[ebx-1]` for a switch where `dec ebx` was expected, plus a value reloaded from memory in one case: two `case` labels with
   equal bodies written out separately (trigs.c `create_trigs_entity`); merged labels gave `dec`.
 
+- **Game screen files are a template; write all of one object at once.** ui_error/ui_ford/ui_gamef/ui_freq/ui_drsel/ui_multi
+  (Dec 2026) each matched almost function for function on the first write: `initialise_ui_X_screens` (`get_screen_ui_object(L"UI\X.UI")`,
+  then set_function/notify_on, then `get_ui_object` per widget and a BUTTON%d loop), `X_screen_notify_function`, `get_ui_X_screen`,
+  `X_button_highlighted_function` (the menu bar's start/end positions from the highlighted object, then reset_position_time_values),
+  `X_select_function` (`add_ui_data_item_int(get_ui_data_output_ptr(), id, type)` and a per-mode speech switch) and empty draw stubs.
+  The file name is in the screen's `.UI` path, its event list's name or an error string; attribute lists are decoded by reading the
+  pushes backwards against src/include/ui_attrs.h. What needed work: which branch is written first, cases out of source order,
+  and the BSS names.
+- **A struct grouping can be wrong even when the BSS order says it should be one.** ui_drsel.c's seven screen objects come out in
+  an order no consistent naming (_text/_icon/_button) can produce, but making them one struct broke the one function that reads
+  two of them in a row (the register order changed). They are separate globals with the nearest honest names whose hashes ascend.
+
 - **Name a UI table by address, not by guess:** `python tools/allsyms.py` writes ref/allsyms.csv (every code and data address match.py
   knows). A single-file match.py run accepts any name for a table nothing else claimed yet; the full run then reports the clash
   in *other* files (Dec 2026: 10 functions broke). Confusing ones: 0x8c9ce0 is `fn_set_ui_object_state`, 0x8c9d40

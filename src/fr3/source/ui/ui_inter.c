@@ -77,7 +77,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 19:
 			return get_ui_gamef_screen();
 		case 20:
-			return func_4b8cc0();
+			return get_ui_multi_screen();
 		case 23:
 		case 52:
 			return func_4b6240();
