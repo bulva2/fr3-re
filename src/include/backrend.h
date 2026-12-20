@@ -1,0 +1,56 @@
+/* \fr3\source\backrend\backrend.c: the render lists and the game render sets (names from FR2's stabs). */
+
+#ifndef BACKREND_H
+#define BACKREND_H
+
+typedef enum
+{
+	RENDER_LIST_TYPE_INVALID,
+	RENDER_LIST_TYPE_STAGE_ONE,
+	RENDER_LIST_TYPE_STAGE_TWO,
+	NUM_RENDER_LIST_TYPES
+} RENDER_LIST_TYPES;
+
+typedef enum
+{
+	RENDER_TYPE_INVALID,
+	RENDER_TYPE_2D,
+	RENDER_TYPE_2D_ATTRACT_MODE_OVERLAY,
+	RENDER_TYPE_2D_OVERLAY,
+	RENDER_TYPE_3D,
+	RENDER_TYPE_END,
+	RENDER_TYPE_MINIMAL_HUD,
+	RENDER_TYPE_UI,
+	NUM_RENDER_TYPES
+} RENDER_TYPES;
+
+typedef enum
+{
+	SPECIAL_EFFECT_TYPE_INVALID,
+	SPECIAL_EFFECT_TYPE_ALPHA,
+	SPECIAL_EFFECT_TYPE_MOTION_BLUR,
+	NUM_SPECIAL_EFFECT_TYPES
+} SPECIAL_EFFECT_TYPES;
+
+/* FR2 has no 3D_WITH_UI_AND_MINIMAL_HUD; the rest are its set types with that one inserted, so the numbers move up. */
+typedef enum
+{
+	GAME_RENDER_SET_TYPE_INVALID,
+	GAME_RENDER_SET_TYPE_3D_ONLY,
+	GAME_RENDER_SET_TYPE_3D_WITH_UI,
+	GAME_RENDER_SET_TYPE_3D_WITH_UI_AND_MINIMAL_HUD,
+	GAME_RENDER_SET_TYPE_3D_WITH_2D_ATTRACT_MODE_OVERLAY,
+	GAME_RENDER_SET_TYPE_3D_WITH_2D_OVERLAY,
+	GAME_RENDER_SET_TYPE_3D_WITH_2D_OVERLAY_AND_DEBUG,
+	GAME_RENDER_SET_TYPE_EMPTY,
+	GAME_RENDER_SET_TYPE_UI_ONLY,
+	NUM_GAME_RENDER_SET_TYPES
+} GAME_RENDER_SET_TYPES;
+
+void destroy_render_lists(void);
+void update_background(RENDER_LIST_TYPES render_list);
+int validate_render_list(void);
+void initialise_render_list(int how_many, ...);
+void initialise_game_render_set(GAME_RENDER_SET_TYPES set_type);
+
+#endif

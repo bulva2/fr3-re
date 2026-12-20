@@ -8,6 +8,7 @@
 #include <misc3d.h>
 #include <snd_init.h>
 #include <ui_scrns.h>
+#include <backrend.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -72,8 +73,6 @@ extern void func_50b3f0(void);
 extern void func_50b430(void);
 extern void func_524280(void);
 extern void func_524590(void);
-extern void destroy_render_lists(void);
-extern void initialise_game_render_set(int set_type);
 extern void func_525cb0(void);
 extern void func_525cd0(void);
 extern void func_52ae90(void);
@@ -119,7 +118,7 @@ void initialise_game_systems(void)
 	load_controller_database("data\\ascii\\ctrllers\\ctrllers.cdb");
 	initialise_ui_system(1710);
 	ui_set_master_viewport(0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
-	initialise_game_render_set(7);
+	initialise_game_render_set(GAME_RENDER_SET_TYPE_EMPTY);
 	func_4f9f00();
 	func_50b3f0();
 	initialise_unlocking_list();
