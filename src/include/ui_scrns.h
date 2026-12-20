@@ -67,16 +67,16 @@ void initialise_ui_info_strip_screens(void);
 void initialise_ui_servr_screens(void);
 
 /* The screens' getters (FR2: get_ui_..._screen), called by get_ui_module_object_ptr. */
-UI_OBJECT *func_4a9ec0(void);
-UI_OBJECT *func_4ac000(void); /* module 2: race theme select (Ford Challenge: Thunderbirds, Mustangs, ...) */
+UI_OBJECT *func_4a9ec0(void); /* modules 1, 5, 29: car select */
+UI_OBJECT *func_4ac000(void); /* module 2: race select (Ford Challenge: Thunderbirds, Mustangs, ...) */
 UI_OBJECT *func_4adc90(void);
 UI_OBJECT *get_ui_state_screen(void); /* module 4: FR2 get_ui_collection_status_screen */
 UI_OBJECT *func_4aedc0(void); /* module 6: crashes when pushed from the main menu (needs state) */
-UI_OBJECT *func_4af0f0(void); /* module 7: series select ("Serie", Ford Competition: icon network, status, difficulty) */
+UI_OBJECT *func_4af0f0(void); /* module 7: series select (Ford Competition) */
 UI_OBJECT *func_4b26b0(void); /* module 8: driver details menu (FR2 get_ui_driver_details_screen) */
 UI_OBJECT *func_4c41d0(void);
-UI_OBJECT *func_4b6ba0(void); /* modules 9, 21: "Initials" entry after a new profile (FR2 keyboard or high score?) */
-UI_OBJECT *func_4d01a0(void);
+UI_OBJECT *func_4b6ba0(void); /* modules 9, 21: "Initials" entry to choose a name for new profile */
+UI_OBJECT *func_4d01a0(void); /* module 10: \fr3\source\ui\ui_scrns\ui_drrat.c (its error, line 602: "Invalid FORD RACING TYPE for entering the screen") */
 UI_OBJECT *func_4b5a60(void);
 UI_OBJECT *get_ui_drsel_screen(void);
 UI_OBJECT *get_ui_game_options_screen(void);
