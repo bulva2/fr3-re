@@ -424,7 +424,14 @@ Code is identical; `text_length`, `old_y1` and `x` sit in the wrong slots (ours 
 `width height scroll old_y1 y2 gap_length old_x2 old_y2 old_x1 text_length x y obj x2 text position` (now `old_y1` is created late and
 `x` early). Most of these locals are spilled before the first register pass. Ruled out: hand climbs over declaration order and scope,
 and a 45-minute parallel climb over both declaration blocks scored by instructions, then inversions against that order (Dec 2026,
-ref/trigs/ordersearch.py). Next: a different statement shape that moves when `old_y1` and `x` are first used.
+ref/trigs/ordersearch.py).
+
+Dec 20 2026: **declaration order cannot reach it**. 30,000 random permutations of all 17 inner declarations (searchsrc.py) never
+beat 9, and neither did 20,000 combinations that also reshaped the dead statements (`time_length`/`zero` assigned instead of `t`,
+`scroll = text_length * zero`, the unused locals dropped) or five renamings of `old_y1` and four of `text_length` (so the cg's
+creation order does not follow the names either, unlike file-scope statics). A reversed declaration block does move the slots
+(10 wrong instead of 3), so the order is a lever, just not one that reaches the original's. Left: the creation order cgtrace asks
+for puts `old_y1` where `x` is now, so `old_y1` has to be *first used* earlier and `x` later - a statement shape, not an order.
 
 ## load_tga_file (0x425400, src/unnamed/tga.c): 17 instructions
 
