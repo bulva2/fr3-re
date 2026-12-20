@@ -44,7 +44,7 @@ void initialise_ui_screens(void)
 	func_4b2670();
 	initialise_ui_driver_profile_screens();
 	func_4d0120();
-	func_4b2c10();
+	initialise_ui_drsel_screens();
 	func_4c3ca0();
 	initialise_ui_error_screens(0);
 	initialise_ui_file_screens();
