@@ -77,7 +77,10 @@ CHILD = {}          # the tool a round is running right now, so Stop can end it 
 
 
 def run(args, cwd=ROOT, timeout=3600):
-    """Run one of our tools. The process is remembered so stop() can kill it (and its own workers) mid-search."""
+    """Run one of our tools. The process is remembered so kill_child() can end it (and its own workers)
+    mid-search, and nothing new starts once a stop has been asked for."""
+    if CHILD.get('stop'):
+        return ''
     child = subprocess.Popen([str(a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              text=True, cwd=str(cwd))
     CHILD['process'] = child
@@ -93,9 +96,9 @@ def run(args, cwd=ROOT, timeout=3600):
 
 def kill_child():
     """End the tool that is running, with the worker processes and compilers it started."""
+    CHILD['stop'] = CHILD['killed'] = True
     child = CHILD.get('process')
     if child and child.poll() is None:
-        CHILD['killed'] = True
         subprocess.run(['taskkill', '/T', '/F', '/PID', str(child.pid)], capture_output=True)
 
 
@@ -266,6 +269,10 @@ def round_of(function, strategy, record, log=print):
         save(record)
         return False
 
+    if CHILD.get('stop'):
+        log('  stopped')
+        save(record)
+        return False
     _, _, _, body = body_of(path, addr)
     if strategy == 'decl':
         variants = decl_variants(body, e['tried'])
@@ -284,6 +291,13 @@ def round_of(function, strategy, record, log=print):
         candidate = apply_changes(body, changes) if changes else None
         log('  %d spellings tried, best %s' % (tried, best))
 
+    if CHILD.get('stop'):          # how many of the budget were really scored is unknown: count none
+        log('  stopped')
+        e['rounds'].append({'strategy': strategy, 'variants': 0, 'best': e.get('best'), 'kept': False,
+                            'stopped': True, 'when': time.strftime('%Y-%m-%d %H:%M'),
+                            'seconds': round(time.time() - started)})
+        save(record)
+        return False
     e['tried'] += tried
     kept = False
     if candidate is not None and best < (before.get(addr) or 9999):
@@ -401,6 +415,8 @@ def gui():
     def go(only=None):
         if thread['it'] and thread['it'].is_alive():
             return
+        CHILD.pop('stop', None)
+        CHILD.pop('killed', None)
         running.set()
         buttons(True)
         thread['it'] = threading.Thread(target=worker, args=(only,), daemon=True)
