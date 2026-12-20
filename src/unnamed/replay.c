@@ -564,38 +564,28 @@ int replay_model_user_inputs(CAR_CONTROL *car_model)
 // FUNCTION: 0x5256e0
 int get_next_replay_frame_rate_index(void)
 {
-	if (get_replay_mode() == REPLAY_MODE_PLAYING)
-	{
-		if (get_replay_frame_count() > 0)
-		{
-			int overflow;
+	int overflow;
 
-			if (unpack_unsigned_data(&replay->pack, 1, &overflow))
-			{
-				replay->data_460 = unpack_unsigned_data(&replay->pack, 6, &overflow);
-				decrement_replay_frame_count();
-				if (!replay->data_46c)
-				{
-					stop_replay_playback();
-					return -1;
-				}
-				if (get_replay_frame_count() <= 0)
-				{
-					stop_replay_playback();
-					return -1;
-				}
-				if (overflow)
-					return -1;
-				return replay->data_460;
-			}
-			if (overflow)
-				return -1;
-			return replay->data_460;
+	if (get_replay_mode() != REPLAY_MODE_PLAYING)
+		return 0;
+	if (get_replay_frame_count() <= 0)
+		{
+			stop_replay_playback();
+			return -1;
 		}
-		stop_replay_playback();
-		return -1;
+	if (unpack_unsigned_data(&replay->pack, 1, &overflow))
+	{
+		replay->data_460 = unpack_unsigned_data(&replay->pack, 6, &overflow);
+		decrement_replay_frame_count();
+		if (!replay->data_46c || get_replay_frame_count() <= 0)
+		{
+			stop_replay_playback();
+			return -1;
+		}
 	}
-	return 0;
+	if (overflow)
+		return -1;
+	return replay->data_460;
 }
 
 // FUNCTION: 0x5257a0
