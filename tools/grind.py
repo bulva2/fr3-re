@@ -253,6 +253,13 @@ def round_of(function, strategy, record, log=print):
     before = differences(path)
     e['best'] = before.get(addr)
     log('%s (%s): %s instructions differ, strategy %s' % (function['name'], path.name, before.get(addr), strategy))
+    if before.get(addr) == 0:        # docs/functions.csv can be stale: a neighbour's length shifts the file
+        e['solved'] = True
+        e['rounds'].append({'strategy': 'none', 'variants': 0, 'best': 0, 'kept': False,
+                            'note': 'already byte-identical', 'when': time.strftime('%Y-%m-%d %H:%M'), 'seconds': 0})
+        log('  already byte-identical: nothing to search for')
+        save(record)
+        return False
     started, tried, best, candidate = time.time(), 0, None, None
 
     if strategy == 'solve':
@@ -277,8 +284,8 @@ def round_of(function, strategy, record, log=print):
     if strategy == 'decl':
         variants = decl_variants(body, e['tried'])
         if not variants:
-            log('  fewer than three plain declarations: nothing to order')
-            e['rounds'].append({'strategy': 'decl', 'variants': 0, 'best': before.get(addr), 'skipped': 'no declarations',
+            log('  fewer than three declarations without an initialiser: try the auto strategy instead')
+            e['rounds'].append({'strategy': 'decl', 'variants': 0, 'best': before.get(addr), 'skipped': 'fewer than three plain declarations',
                                 'when': time.strftime('%Y-%m-%d %H:%M'), 'seconds': 0})
             save(record)
             return False
@@ -335,7 +342,7 @@ def gui():
     top = ttk.Frame(root, padding=8)
     top.pack(fill='x')
     state = tk.StringVar(value='idle')
-    strategy = tk.StringVar(value='decl')
+    strategy = tk.StringVar(value='auto')
     running = threading.Event()
 
     ttk.Label(top, textvariable=state, width=70).grid(row=0, column=0, columnspan=4, sticky='w')
@@ -343,7 +350,7 @@ def gui():
     bar.grid(row=1, column=0, columnspan=2, sticky='w', pady=4)
     totals = tk.StringVar()
     ttk.Label(top, textvariable=totals).grid(row=1, column=2, columnspan=2, sticky='w', padx=8)
-    ttk.OptionMenu(top, strategy, 'decl', *STRATEGIES).grid(row=2, column=0, sticky='w')
+    ttk.OptionMenu(top, strategy, 'auto', *STRATEGIES).grid(row=2, column=0, sticky='w')
     start = ttk.Button(top, text='Start')
     start.grid(row=2, column=1, sticky='w')
     stop = ttk.Button(top, text='Stop', state='disabled')
@@ -374,7 +381,9 @@ def gui():
             table.insert('', 'end', iid='0x%x' % f['addr'], values=(
                 '0x%x' % f['addr'], f['name'], f['file'].name,
                 '' if best is None else best, e.get('tried', 0), len(e.get('rounds', [])),
-                '%s %s' % (last.get('strategy', ''), last.get('when', ''))))
+                '%s %s%s' % (last.get('strategy', ''), last.get('when', ''),
+                             ' kept' if last.get('kept') else (' stopped' if last.get('stopped') else
+                             (' ' + last['skipped'] if last.get('skipped') else '')))))
         for iid in chosen:
             if table.exists(iid):
                 table.selection_add(iid)
@@ -383,8 +392,14 @@ def gui():
         totals.set('%d of %d byte-identical in the record, %d instructions still differ'
                    % (done, len(work), differ))
 
-    def log(text):                                  # called from the worker thread: Tk only from the main one
-        root.after(0, log_line.set, text)
+    def ui(call, *args):                            # the worker thread touches Tk only through this
+        try:
+            root.after(0, call, *args)
+        except RuntimeError:
+            pass                                    # the window has been closed
+
+    def log(text):
+        ui(log_line.set, text)
 
     def buttons(busy):
         start['state'] = 'disabled' if busy else 'normal'
@@ -403,17 +418,19 @@ def gui():
             for f in ([only] if only else work):
                 if not running.is_set():
                     break
+                ui(log_line.set, 'working on %s' % f['name'])
                 e = record.get('0x%x' % f['addr'], {})
                 if e.get('best') == 0:
                     continue
-                root.after(0, state.set, '%s  (0x%x)' % (f['name'], f['addr']))
+                ui(state.set, '%s  (0x%x)' % (f['name'], f['addr']))
                 round_of(f, strategy.get(), record, log)
-                root.after(0, refresh)
+                ui(refresh)
         finally:
-            root.after(0, done)
+            ui(done)
 
     def go(only=None):
         if thread['it'] and thread['it'].is_alive():
+            log_line.set('still busy with the function above; press Stop first')
             return
         CHILD.pop('stop', None)
         CHILD.pop('killed', None)
@@ -428,10 +445,26 @@ def gui():
         stop['state'] = 'disabled'
         threading.Thread(target=kill_child, daemon=True).start()  # and end the search running now
 
+    def selected():
+        """the function whose row is picked in the table, if any"""
+        chosen = set(table.selection())
+        return next((f for f in work if '0x%x' % f['addr'] in chosen), None)
+
+    def go_one():
+        f = selected()
+        if f is None:
+            log_line.set('pick a row in the table first')
+            return
+        if record.get('0x%x' % f['addr'], {}).get('best') == 0:
+            log_line.set('%s already matches; nothing to do' % f['name'])
+            return
+        go(f)
+
     thread = {'it': None}
     start['command'] = lambda: go()
     stop['command'] = halt
-    once['command'] = lambda: go(next((f for f in work if '0x%x' % f['addr'] in table.selection()), None))
+    once['command'] = go_one
+    table.bind('<Double-1>', lambda _event: go_one())
     refresh()
     root.mainloop()
 
