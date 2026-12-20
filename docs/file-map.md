@@ -298,7 +298,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 287 | `4b3270-4b34fd` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_error.c |
 | 288 | `4b3500-4b3c51` | 17 | 17 | \fr3\source\ui\ui_scrns\ui_file.c | fr3/source/ui/ui_scrns/ui_file.c |
 | 289 | `4b3c60-4b3f19` | 5 | 5 | ? | fr3/source/ui/ui_scrns/ui_ford.c |
-| 290 | `4b3f20-4b4321` | 8 |  | ? |  |
+| 290 | `4b3f20-4b4321` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_freq.c |
 | 291 | `4b4330-4b4775` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_gamef.c |
 | 292 | `4b4780-4b50f7` | 7 | 6 | \fr3\source\ui\ui_scrns\ui_gmopt.c | fr3/source/ui/ui_scrns/ui_gmopt.c |
 | 293 | `4b5100-4b5cc1` | 25 |  | ? |  |
