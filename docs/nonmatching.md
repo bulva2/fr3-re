@@ -440,3 +440,43 @@ Ruled out (searchsrc.py, about 6,000 variants): every order of the four terms wi
 a `result` local (FR2 has one) set in one expression or accumulated, two-step tangents (`t1 = p3 - p1; t1 *= 0.5f;`, which
 fixed the 3-D twin), t1/t2 declaration order, `float weights[4]`, `((float *)&weights)[n]`, casts to float or double, `/ 2.0f`.
 `cgtrace.py --solve` finds no register order that helps: it is the expression tree, not allocation.
+
+## unlock_all_rewards (0x498af0, src/fr3/source/unlock/unlock.c): 8 instructions, a lead to 2
+
+A copy of the parameter at the top of the loop body, `int p = driver_profile_index;` then `set_reward_unlocked(type, p, i, 1);`,
+takes it from 8 differing instructions to 2: the stack slot ([ebp-0x18]) and every register then match. Left: ours loads the copy at
+the loop top (0x498b2d), the original right before the call in the out-of-line block (0x498bc3). Declaring or assigning the copy
+inside the `if` folds it away (back to 8). `searchsrc.py auto` plus copy toggles (30,000 variants) stays at 2. Found by a
+"copy an unchanged variable into a block-scoped local" generator (Dec 2026); over all 65 open functions it matched none, so it was not kept.
+
+## slerp_quaternion (0x42b3d0, src/unnamed/slerp.c): 14 instructions
+
+The classic Shoemake/Gamasutra slerp, with `float` locals and `(float)` casts on every `acos`/`sin` result (without the casts
+the expressions stay double and 30 instructions differ; with them, plus the declaration order below, only the last block does).
+The four `from->x * scale0` products are named locals (`ax`-`aw`) and the `to` products are written inline
+(`result->x = ax + x * scale1;`): that gives the original's "all four scale0 products, then the scale1 products, then the adds"
+shape, with 13 four-byte slots in the original's order.
+
+Left: the original runs out of FPU registers and spills all four of `ax`-`aw` to their slots before adding them back
+(`fstp [ebp-0x38]` ... `fadd [ebp-0x38]`); ours keeps two of them in the FPU and uses `faddp`. Ruled out: `x *= scale1`
+(the product then reuses x's slot, 33 instructions), separate `bx`-`bw` locals for the scale1 products (17 at best over 3,000 declaration orders: four slots too many),
+one expression per component (`from->x * scale0 + x * scale1`, which interleaves the components, 52%), the stock
+`float to1[4]` array of the published source (63 instructions), all 576 orders of the `ax`-`aw` and `result->` statements,
+and 150,000 declaration orders. `cgtrace.py --solve` gets no further than 14 by reordering, so it is the scheduler's
+operand order, not allocation.
+
+## update_mobile_interpolant_and_vertex (0x4d2810, src/unnamed/mb_intrp.c): 37 instructions, a lead to 2
+
+FR2's locals, in FR2's order. A combination run over the declaration order and the order of the six opening
+statements (searchsrc.py, 60,000 variants) took it from 59 differing instructions to 37. Left at 37: ESI and EBX
+swapped (the `data_8f9e70` pointer against `prev_vertex`), eight 4-byte slots in the wrong places, and three extra
+instructions at the top, where ours reloads `previous_interpolant` instead of keeping it in a register.
+
+`cgtrace.py --solve` reaches 2 instructions from here by reordering the stack plus one register tie, and the
+creation order it asks for means moving three named locals in the source: `start_interpolant` created before
+`previous_interpolant` (which has to end up after `num_track_vertices`), `dot` earlier, and `physics_data` after
+`tangent`. `start_interpolant = data->interpolant;` instead of `= previous_interpolant;` frees that ordering
+constraint, so the next run should permute all nine head statements with it, not just the six.
+
+The `data:` line is a consequence, not a separate problem: the function's bytes differ, so match.py cannot anchor
+the file's CONST and reports all 32 bytes of the float constants as wrong.
