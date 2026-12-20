@@ -73,9 +73,30 @@ def entry(record, function):
 
 # --------------------------------------------------------------------------- measuring
 
+CHILD = {}          # the tool a round is running right now, so Stop can end it at once
+
+
 def run(args, cwd=ROOT, timeout=3600):
-    r = subprocess.run([str(a) for a in args], capture_output=True, text=True, cwd=str(cwd), timeout=timeout)
-    return r.stdout + r.stderr
+    """Run one of our tools. The process is remembered so stop() can kill it (and its own workers) mid-search."""
+    child = subprocess.Popen([str(a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, cwd=str(cwd))
+    CHILD['process'] = child
+    try:
+        out, _ = child.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        kill_child()
+        out = ''
+    finally:
+        CHILD.pop('process', None)
+    return out or ''
+
+
+def kill_child():
+    """End the tool that is running, with the worker processes and compilers it started."""
+    child = CHILD.get('process')
+    if child and child.poll() is None:
+        CHILD['killed'] = True
+        subprocess.run(['taskkill', '/T', '/F', '/PID', str(child.pid)], capture_output=True)
 
 
 def differences(path):
@@ -278,6 +299,7 @@ def round_of(function, strategy, record, log=print):
             path.write_bytes(before_text)
             log('  put back (%s)' % ('other functions got worse' if worse else 'no better in the file'))
     e['rounds'].append({'strategy': strategy, 'variants': tried, 'best': e.get('best'), 'kept': kept,
+                        'stopped': bool(CHILD.pop('killed', False)),
                         'when': time.strftime('%Y-%m-%d %H:%M'), 'seconds': round(time.time() - started)})
     e['solved'] = e.get('best') == 0
     save(record)
@@ -347,9 +369,20 @@ def gui():
         totals.set('%d of %d byte-identical in the record, %d instructions still differ'
                    % (done, len(work), differ))
 
-    def log(text):
-        log_line.set(text)
-        root.update_idletasks()
+    def log(text):                                  # called from the worker thread: Tk only from the main one
+        root.after(0, log_line.set, text)
+
+    def buttons(busy):
+        start['state'] = 'disabled' if busy else 'normal'
+        once['state'] = 'disabled' if busy else 'normal'
+        stop['state'] = 'normal' if busy else 'disabled'
+
+    def done():
+        running.clear()
+        thread['it'] = None
+        state.set('idle')
+        buttons(False)
+        refresh()
 
     def worker(only=None):
         try:
@@ -359,24 +392,29 @@ def gui():
                 e = record.get('0x%x' % f['addr'], {})
                 if e.get('best') == 0:
                     continue
-                state.set('%s  (0x%x)' % (f['name'], f['addr']))
+                root.after(0, state.set, '%s  (0x%x)' % (f['name'], f['addr']))
                 round_of(f, strategy.get(), record, log)
                 root.after(0, refresh)
         finally:
-            running.clear()
-            state.set('idle')
-            start['state'], stop['state'] = 'normal', 'disabled'
-            root.after(0, refresh)
+            root.after(0, done)
 
     def go(only=None):
-        if running.is_set():
+        if thread['it'] and thread['it'].is_alive():
             return
         running.set()
-        start['state'], stop['state'] = 'disabled', 'normal'
-        threading.Thread(target=worker, args=(only,), daemon=True).start()
+        buttons(True)
+        thread['it'] = threading.Thread(target=worker, args=(only,), daemon=True)
+        thread['it'].start()
 
+    def halt():
+        running.clear()                             # no more functions after this one
+        state.set('stopping')
+        stop['state'] = 'disabled'
+        threading.Thread(target=kill_child, daemon=True).start()  # and end the search running now
+
+    thread = {'it': None}
     start['command'] = lambda: go()
-    stop['command'] = lambda: (running.clear(), state.set('stopping after this function'))
+    stop['command'] = halt
     once['command'] = lambda: go(next((f for f in work if '0x%x' % f['addr'] in table.selection()), None))
     refresh()
     root.mainloop()
