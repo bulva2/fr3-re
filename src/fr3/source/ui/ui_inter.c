@@ -28,27 +28,27 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 	switch (type)
 	{
 		case eUI_MODULE_INVALID:
-		case UI_MODULE_55:
-		case UI_MODULE_65:
+		case UI_MODULE_POSITION_SCREEN:
+		case UI_MODULE_VIEW_CAR:
 		default:
 #line 547 "\fr3\source\ui\ui_inter.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unknown UI_MODULE type %d", type);
 			return NULL;
 		case UI_MODULE_CAR_SELECT:
-		case UI_MODULE_5:
-		case UI_MODULE_29:
+		case UI_MODULE_COMPETITION_CAR_SELECT:
+		case UI_MODULE_NET_CAR_SELECT:
 			return func_4a9ec0();
 		case UI_MODULE_CHALLENGE_SELECT:
 			return func_4ac000();
 		case UI_MODULE_COLLECTION_MODE:
-		case UI_MODULE_27:
+		case UI_MODULE_MULTIPLAYER_MODE:
 			return func_4adc90();
 		case UI_MODULE_COLLECTION_STATUS:
 			return get_ui_state_screen();
-		case UI_MODULE_6:
+		case UI_MODULE_COMPETITION_DESCRIPTION:
 			return func_4aedc0();
-		case UI_MODULE_7:
+		case UI_MODULE_COMPETITION_SELECT:
 			return func_4af0f0();
 		case UI_MODULE_DRIVER_DETAILS:
 			return func_4b26b0();
@@ -67,16 +67,16 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_DRIVER_SETTINGS:
 		case UI_MODULE_OPTIONS_GAME:
 			return get_ui_game_options_screen();
-		case UI_MODULE_15:
-		case UI_MODULE_16:
-		case UI_MODULE_17:
-		case UI_MODULE_18:
+		case UI_MODULE_FILE_AUTOSAVE:
+		case UI_MODULE_FILE_LOAD:
+		case UI_MODULE_FILE_LOAD_AT_BOOTUP:
+		case UI_MODULE_FILE_SAVE:
 			return get_ui_file_screen();
-		case UI_MODULE_61:
+		case UI_MODULE_SINGLEPLAYER_MODE:
 			return get_ui_ford_screen();
 		case UI_MODULE_GAME_FLOW:
 			return get_ui_gamef_screen();
-		case UI_MODULE_20:
+		case UI_MODULE_GAME_FLOW_MULTIPLAYER:
 			return get_ui_multi_screen();
 		case UI_MODULE_INSTRUCTIONS:
 		case UI_MODULE_PAUSE_INSTRUCTIONS:
@@ -86,48 +86,48 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_LOADING_ATTRACT_MODE:
 		case UI_MODULE_LOADING_RACE:
 			return func_4b73d0();
-		case UI_MODULE_28:
-		case UI_MODULE_30:
+		case UI_MODULE_NET_ALTER_SETTINGS:
+		case UI_MODULE_NET_CREATE:
 			return func_4b9450();
-		case UI_MODULE_31:
+		case UI_MODULE_NET_GAMES:
 			return func_4ba450();
-		case UI_MODULE_32:
+		case UI_MODULE_NET_LOBBY:
 			return func_4ba8c0();
-		case UI_MODULE_33:
+		case UI_MODULE_NET_MENU:
 			return func_4bb6f0();
-		case UI_MODULE_34:
+		case UI_MODULE_NET_QUICK_MATCH:
 			return func_4cd950();
-		case UI_MODULE_35:
-		case UI_MODULE_37:
-		case UI_MODULE_39:
-		case UI_MODULE_41:
+		case UI_MODULE_NET_SEARCH:
+		case UI_MODULE_NET_QUICK_SEARCH:
+		case UI_MODULE_NET_OPTI_SEARCH:
+		case UI_MODULE_NET_CONNECTING_TO_SERVER:
 			return get_ui_net_search_screen();
-		case UI_MODULE_36:
-		case UI_MODULE_68:
-		case UI_MODULE_69:
-		case UI_MODULE_70:
+		case UI_MODULE_NET_POSITIONS:
+		case UI_MODULE_ROUND_RESULTS:
+		case UI_MODULE_COMPETITION_STATUS:
+		case UI_MODULE_COMPETITION_RESULTS:
 			return get_ui_cmpr_screen();
-		case UI_MODULE_NET_GAME_SETTINGS:
+		case UI_MODULE_NET_OPTI_SEARCH_SETTINGS:
 			return get_ui_net_game_settings_screen();
-		case UI_MODULE_40:
+		case UI_MODULE_NET_OPTI_MATCH_LIST:
 			return func_4ce700();
 		case UI_MODULE_OPTIONS:
 			return func_4bc230();
 		case UI_MODULE_OPTIONS_AUDIO:
 			return func_4a7dd0();
-		case UI_MODULE_44:
+		case UI_MODULE_OPTIONS_CONTROLS_BUTTON_CONFIG:
 			return func_4c9d60();
-		case UI_MODULE_45:
+		case UI_MODULE_OPTIONS_CONTROLS_CALIBRATION:
 			return func_4a8e70();
 		case UI_MODULE_OPTIONS_CONTROLS_PLAYER:
 			return get_ui_player_screen();
-		case UI_MODULE_47:
+		case UI_MODULE_OPTIONS_CONTROLS_STEERING_WHEEL:
 			return func_4c84b0();
-		case UI_MODULE_48:
+		case UI_MODULE_OPTIONS_CONTROLS_TYPE:
 			return func_4b0db0();
-		case UI_MODULE_49:
+		case UI_MODULE_OPTIONS_CREDITS:
 			return func_4b0910();
-		case UI_MODULE_50:
+		case UI_MODULE_OPTIONS_DISPLAY:
 			return func_4b1e10();
 		case UI_MODULE_PAUSE_OPTIONS_PLAYER_1:
 		case UI_MODULE_PAUSE_OPTIONS_PLAYER_2:
@@ -136,31 +136,31 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return get_ui_race_end_screen();
 		case UI_MODULE_RACE_OPTIONS:
 			return get_ui_race_options_screen();
-		case UI_MODULE_58:
+		case UI_MODULE_RACE_RESULTS:
 			return func_4be080();
-		case UI_MODULE_59:
+		case UI_MODULE_REWARDS:
 			return func_4c0710();
-		case UI_MODULE_60:
+		case UI_MODULE_SCREEN_FREQUENCY:
 			return get_ui_freq_screen();
 		case UI_MODULE_START:
 			return get_ui_start_screen();
-		case UI_MODULE_63:
+		case UI_MODULE_TRACK_SELECT:
 			return func_4c4920();
-		case UI_MODULE_64:
+		case UI_MODULE_TROPHY_COLLECTION:
 			return func_4c5c90();
-		case UI_MODULE_66:
+		case UI_MODULE_ROUND_INTRO:
 			return func_4cbea0();
-		case UI_MODULE_67:
+		case UI_MODULE_COMPETITION_INTRO:
 			return func_4cbae0();
-		case UI_MODULE_71:
+		case UI_MODULE_END_OF_ROUND:
 			return func_4cc4e0();
-		case UI_MODULE_72:
+		case UI_MODULE_END_OF_COMPETITION_SEQUENCE:
 			return get_ui_endc_screen();
-		case UI_MODULE_73:
+		case UI_MODULE_END_OF_ALL_COMPETITIONS:
 			return func_4cd1b0();
-		case UI_MODULE_74:
+		case UI_MODULE_DRIVERP_HIGH_SCORES:
 			return func_4cf350();
-		case UI_MODULE_75:
+		case UI_MODULE_ENTER_GAME_SERVER:
 			return get_ui_servr_screen();
 	}
 }

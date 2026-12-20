@@ -104,7 +104,7 @@ void net_game_settings_select_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_state[obj->type](obj, 0);
 		func_4a5980(net_game_start_button);
 	}
-	else if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_GAME_SETTINGS)
+	else if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_OPTI_SEARCH_SETTINGS)
 	{
 		int value;
 		NETWORK_SESSION_SEARCH *search = func_492a10();
@@ -153,7 +153,7 @@ void reset_net_game_settings(void)
 {
 	int help_text;
 
-	if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_GAME_SETTINGS)
+	if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_OPTI_SEARCH_SETTINGS)
 	{
 		int graphic = get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\BKGNDS\\NET\\NTSEA.PSD");
 

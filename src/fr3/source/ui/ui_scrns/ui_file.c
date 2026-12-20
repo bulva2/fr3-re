@@ -112,12 +112,12 @@ void file_set_texts_for_module(int unused)
 
 	switch (type)
 	{
-		case UI_MODULE_15:
-		case UI_MODULE_18:
+		case UI_MODULE_FILE_AUTOSAVE:
+		case UI_MODULE_FILE_SAVE:
 			file_set_texts(0x2d7, 0, 0x2c0);
 			break;
-		case UI_MODULE_16:
-		case UI_MODULE_17:
+		case UI_MODULE_FILE_LOAD:
+		case UI_MODULE_FILE_LOAD_AT_BOOTUP:
 			file_set_texts(0x2d3, 0, 0x2c0);
 			break;
 		default:
@@ -144,12 +144,12 @@ void file_show_message(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function)
 	func_4b80c0(text, a, function, 1);
 	switch (type)
 	{
-		case UI_MODULE_15:
-		case UI_MODULE_18:
+		case UI_MODULE_FILE_AUTOSAVE:
+		case UI_MODULE_FILE_SAVE:
 			func_4b8750(get_text(0x2d7));
 			break;
-		case UI_MODULE_16:
-		case UI_MODULE_17:
+		case UI_MODULE_FILE_LOAD:
+		case UI_MODULE_FILE_LOAD_AT_BOOTUP:
 			func_4b8750(get_text(0x2d3));
 			break;
 		default:
@@ -182,13 +182,13 @@ void file_do_operation(void)
 
 	switch (type)
 	{
-		case UI_MODULE_15:
-		case UI_MODULE_18:
+		case UI_MODULE_FILE_AUTOSAVE:
+		case UI_MODULE_FILE_SAVE:
 			push_events(file_blank_events, "blank autosave events");
 			file_save(type, port, 1, 0);
 			break;
-		case UI_MODULE_16:
-		case UI_MODULE_17:
+		case UI_MODULE_FILE_LOAD:
+		case UI_MODULE_FILE_LOAD_AT_BOOTUP:
 			file_load(type, port, 1, 0);
 			func_527b90();
 			break;
@@ -238,7 +238,7 @@ void file_load(int type, int port, int save_type, int save_index)
 				break;
 			case -0x6e:
 			case -0x67:
-				if (type == UI_MODULE_17)
+				if (type == UI_MODULE_FILE_LOAD_AT_BOOTUP)
 				{
 					if (save_get_free_blocks(port) >= calculate_save_game_memory_card_blocks_required(save_type) || result == -0x67)
 					{

@@ -644,9 +644,9 @@ Worked:
   knows). A single-file match.py run accepts any name for a table nothing else claimed yet; the full run then reports the clash
   in *other* files (Dec 2026: 10 functions broke). Confusing ones: 0x8c9ce0 is `fn_set_ui_object_state`, 0x8c9d40
   `fn_set_ui_object_drawable`, 0x8c9980 `fn_set_ui_object_item_number2`, 0x8c9ca0 `fn_get_ui_object_drawable`.
-- **UI module numbers are `UI_MODULE_TYPES`** (src/include/ui_inter.h). FR2's enum is alphabetical and FR3's numbers fit it (24 LANGUAGE,
-  25/26 LOADING_*, 42 OPTIONS, 52-54 PAUSE_*); unknown entries are `UI_MODULE_<n>`: rename one once its screen is identified. The
-  enum moved no BSS (full match.py identical, Dec 2026). ui_scrns.h comments say what each getter's modules show in game.
+- **UI module numbers are `UI_MODULE_TYPES`** (src/include/ui_inter.h), named from the exe's own name table (0x5918f8, a `char *`
+  array with INVALID first; its owner isn't decompiled yet). It joins "UI_MODULE_ROUND_INTRO" "UI_MODULE_COMPETITION_INTRO" into one
+  string: reproduce the missing comma. The enum moved no BSS (full match.py identical, Dec 2026).
 - **Game UI screens** (`\fr3\source\ui\ui_scrns\*.c`) follow FR2's screen files: `initialise_ui_X_screens`, `get_ui_X_screen`
   and static notify/highlighted/select functions (prefix them, e.g. `race_end_select_function`). ui_scrns.h declares every screen's
   initialiser and getter (still `func_` until its file is done: rename them there), ui_inter.h/ui_outpt.h the game flow side.
