@@ -24,7 +24,7 @@ void initialise_ui_driver_profile_screens(void);
 void func_4d0120(void);
 void func_4b2c10(void);
 void func_4c3ca0(void);
-void func_4b3270(int value);
+UI_OBJECT *initialise_ui_error_screens(int player);
 void initialise_ui_file_screens(void);
 void func_4b3c60(void);
 void func_4b4330(void);

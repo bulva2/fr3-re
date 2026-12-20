@@ -45,10 +45,10 @@ extern void unload_frontend_sounds(void);
 extern void load_frontend_sounds(void);
 extern void notify_gameplay_entity_to_end_race(void);
 extern void func_4ebca0(ENTITY *session, int a, int b);
-extern int func_4b3490(void);
+extern int get_ui_error_screen_drawable(void);
 extern int func_4b8810(void);
 extern void func_4b8560(void);
-extern void func_4b33f0(void);
+extern void hide_ui_error_screen(void);
 extern void func_421650(int x);
 extern void func_4fa120(void);
 extern void func_525da0(void);
@@ -107,7 +107,7 @@ void initialise_attract_mode(void)
 // FUNCTION: 0x499f40
 void update_attract_mode(int stage)
 {
-	if (stage == 0x35 || stage == 0x36 || func_4b3490() || func_4b8810() || stage != 0x3e)
+	if (stage == 0x35 || stage == 0x36 || get_ui_error_screen_drawable() || func_4b8810() || stage != 0x3e)
 		reset_input_system_idle_time();
 	else
 	{
@@ -234,12 +234,12 @@ void exit_attract_mode(EVENT *ev)
 		func_49fdb0(0x3e);
 		attract_mode_return_state = 0x3e;
 	}
-	if (func_4b3490())
+	if (get_ui_error_screen_drawable())
 	{
 		func_49c550();
 		func_49fdb0(0x3e);
 		attract_mode_return_state = 0x3e;
-		func_4b33f0();
+		hide_ui_error_screen();
 	}
 	func_49c190(0x18, attract_mode_return_state, 2);
 	set_volume_balancing_mode(3);

@@ -15,8 +15,8 @@ extern int func_492a30(void);
 extern int func_493660(int *data);
 extern void func_492fd0(void);
 extern void func_4a5430(void);
-extern void func_4b3440(void);
-extern int func_4b3490(void);
+extern void error_screen_events(void);
+extern int get_ui_error_screen_drawable(void);
 extern void func_5019d0(int a);
 extern void func_501a00(int a);
 extern void func_524820(void);
@@ -168,13 +168,13 @@ void start_race_from_ui(ENTITY *session)
 {
 	give_session_cars_to_computer(session);
 	func_5019d0(0);
-	if (func_4b3490())
+	if (get_ui_error_screen_drawable())
 	{
 		pop_to_stop_events();
 		func_49f9f0();
 		push_stop_events();
 		push_events(func_4a5430, "UI Events");
-		push_events(func_4b3440, "ui_error events");
+		push_events(error_screen_events, "ui_error events");
 	}
 	else
 		func_49f9f0();

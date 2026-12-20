@@ -295,7 +295,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 284 | `4b1a20-4b288a` | 15 |  | ? |  |
 | 285 | `4b2890-4b2c07` | 5 | 5 | \fr3\source\ui\ui_scrns\ui_drivr.c | fr3/source/ui/ui_scrns/ui_drivr.c |
 | 286 | `4b2c10-4b3261` | 12 |  | ? |  |
-| 287 | `4b3270-4b34fd` | 8 |  | ? |  |
+| 287 | `4b3270-4b34fd` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_error.c |
 | 288 | `4b3500-4b3c51` | 17 | 17 | \fr3\source\ui\ui_scrns\ui_file.c | fr3/source/ui/ui_scrns/ui_file.c |
 | 289 | `4b3c60-4b3f19` | 5 |  | ? |  |
 | 290 | `4b3f20-4b4321` | 8 |  | ? |  |
