@@ -92,7 +92,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 81 | `42ac90-42aefa` | 7 | 7 | ? | unnamed/obj081.c |
 | 82 | `42af00-42b3c2` | 8 | 7 | ? | unnamed/spline.c |
 | 83 | `42b3d0-42b513` | 1 |  | ? | unnamed/slerp.c |
-| 84 | `42b520-42c197` | 32 |  | ? |  |
+| 84 | `42b520-42c197` | 32 | 26 | ? | unnamed/vector.c |
 | 85 | `42c1a0-42ce1a` | 20 |  | ? |  |
 | 86 | `42ce20-42ce43` | 1 | 1 | ? | unnamed/obj086.c |
 | 87 | `42ce50-42e8ea` | 50 | 50 | \modules5\misc\file_asc.c + \modules5\misc\file_tag.c + \modules5\misc\file_man.c | modules5/misc/file_asc.c, modules5/misc/file_bin.c, modules5/misc/file_man.c, modules5/misc/file_tag.c |
@@ -101,7 +101,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 90 | `42f020-42f154` | 11 | 11 | ? | unnamed/obj090.c |
 | 91 | `42f160-42f325` | 3 | 3 | ? | unnamed/sort.c |
 | 92 | `42f330-42f8ae` | 20 | 20 | ? | unnamed/iff.c |
-| 93 | `42f8b0-42fc05` | 8 | 8 | ? | unnamed/debugdrw.c |
+| 93 | `42f8b0-42fc05` | 8 | 7 | ? | unnamed/debugdrw.c |
 | 94 | `42fc10-430046` | 11 | 11 | \modules5\mpeg\pc\mpegsimp.c | modules5/mpeg/pc/mpegsimp.c |
 | 95 | `430050-431b86` | 35 | 35 | \modules5\network\net.c | modules5/network/net.c |
 | 96 | `431b90-4322a6` | 38 | 38 | ? | modules5/network/netses.c |
@@ -127,7 +127,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
 | 117 | `43ebc0-43f40f` | 11 |  | ? |  |
 | 118 | `43f410-43f4d1` | 3 | 3 | ? | unnamed/objinst.c |
-| 119 | `43f4e0-43f826` | 11 |  | ? |  |
+| 119 | `43f4e0-43f826` | 11 | 11 | ? | unnamed/3dscene.c |
 | 120 | `43f830-4400ba` | 11 |  | \modules5\3d\pc\3dobjbuf.c |  |
 | 121 | `4400c0-440ebd` | 5 |  | ? |  |
 | 122 | `440ec0-443549` | 43 |  | ? |  |
@@ -485,7 +485,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 474 | `4ef100-4ef157` | 1 | 1 | ? | unnamed/tk_init.c |
 | 475 | `4ef160-4ef4d8` | 11 | 11 | ? | unnamed/tk_list.c |
 | 476 | `4ef4e0-4ef4e1` | 1 | 1 | ? | unnamed/obj473.c |
-| 477 | `4ef4f0-4efb56` | 9 | 9 | \fr3\source\entity\trigs\trigs.c | fr3/source/entity/trigs/trigs.c, unnamed/tk_updt.c |
+| 477 | `4ef4f0-4efb56` | 9 | 8 | \fr3\source\entity\trigs\trigs.c | fr3/source/entity/trigs/trigs.c, unnamed/tk_updt.c |
 | 478 | `4efb60-4efbbb` | 2 | 2 | ? | unnamed/tr_creat.c |
 | 479 | `4efbc0-4efc1a` | 2 | 2 | ? | unnamed/tr_dstry.c |
 | 480 | `4efc20-4efc34` | 1 | 1 | ? | unnamed/tr_funcs.c |
@@ -531,14 +531,14 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 520 | `50b3f0-51378d` | 82 |  | ? |  |
 | 521 | `513790-5144d9` | 5 |  | ? |  |
 | 522 | `5144e0-514767` | 3 |  | ? |  |
-| 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |
+| 523 | `514770-5165fe` | 33 | 29 | ? | fr3/source/app3d/app3d.c |
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
 | 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |
-| 526 | `5179c0-51a193` | 26 | 22 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c |
+| 526 | `5179c0-51a193` | 26 | 21 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c |
 | 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
 | 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |
-| 530 | `51a920-51c6e8` | 22 | 17 | ? | unnamed/draw3d.c |
+| 530 | `51a920-51c6e8` | 22 | 5 | ? | unnamed/draw3d.c |
 | 531 | `51c6f0-51c7e9` | 1 | 1 | ? | unnamed/appfonts.c |
 | 532 | `51c7f0-51c9c7` | 6 | 6 | ? | unnamed/joynames.c |
 | 533 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/breakout.c |

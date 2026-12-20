@@ -1,0 +1,208 @@
+/* \modules5\3d\pc\3dscene.c: starting and ending a frame of 3d rendering, the scene's shadow list and the
+   render primitive system. Names from FR2's ../modules3/3d/3dscene.c; the globals and the functions it has
+   no name for are ours. */
+
+#include <string.h>
+#include <3denvset.h>
+#include <debug.h>
+#include <vector.h>
+
+typedef struct
+{
+	char data_0[0xd8];
+} SCENE_SHADOW;
+
+extern VIEWPOINT *data_751884;
+extern int data_58f394;
+extern int data_58fabc;
+extern int data_58fac0;
+extern int data_58fac4;
+extern VIEWPOINT data_79d190;
+extern int data_79d1d0;
+extern int data_79d220;
+extern int data_79d224;
+extern SCENE_SHADOW data_799b90[];
+
+extern void func_43c8d0(void);
+extern void func_43c8e0(void);
+extern void func_44de60(void);
+extern int func_414a90(void);
+extern void func_414b10(void);
+extern void func_414cf0(void);
+extern void func_42c2c0(VIEWPOINT *view);
+extern void func_41dc10(VIEWPOINT *view);
+extern void func_415e80(int flag);
+extern void func_415eb0(int flag);
+extern void func_415b30(int a, int b, int c, int d);
+extern void func_40f520(void);
+extern void func_40f550(void);
+extern void func_4383c0(void);
+extern void func_4383d0(VECTOR4 *direction);
+extern void func_43f1a0(void);
+extern void func_43f420(void);
+extern void func_441410(int system);
+extern void func_441e90(int mode);
+extern void func_440070(void);
+extern void clear_3d_scene_zbuffered_objects(void);
+
+// FUNCTION: 0x43f4e0
+int begin_rendering_system(void)
+{
+	int result;
+
+	func_43c8d0();
+	func_44de60();
+	result = func_414a90();
+	if (result)
+	{
+		VIEWPOINT view;
+
+		func_42c2c0(&view);
+		view.position.x = -data_751884->position.x;
+		view.position.y = -data_751884->position.y;
+		view.position.z = -data_751884->position.z;
+		view.position.w = 1.0f;
+		func_41dc10(&view);
+		func_415e80(1);
+		func_40f520();
+		func_4383c0();
+		reset_scene_shadows();
+		if (active_3d_environment)
+		{
+			setup_environment_lights_in_scene(active_3d_environment);
+			func_43f1a0();
+		}
+		clear_3d_scene_zbuffered_objects();
+		func_43f420();
+		func_414cf0();
+		data_79d224 = 0;
+		if (active_3d_environment)
+			func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
+		else
+			func_415b30(0, 0, 1, 1);
+		func_441410(data_58fac4);
+		if (data_751884)
+				data_79d190 = *data_751884;
+		if (data_751884)
+		{
+			float dot;
+			VECTOR normal;
+
+			vector_xyz_cross_product_function(&normal, &data_751884->xv, &data_751884->zv);
+			dot = vector_xyz_dot_product_function(&normal, &data_751884->yv);
+			if (data_58fac4)
+			{
+				if (dot < -0.5)
+				{
+					data_58fac0 = 0;
+					func_441e90(3);
+				}
+				else if (dot > 0.5f)
+				{
+					data_58fac0 = 1;
+					func_441e90(2);
+				}
+				else
+				{
+	#line 172 "\modules5\3d\pc\3dscene.c"
+					set_error_location(__FILE__, __LINE__, 0); error_printf("Invalid 3d viewport (dp = %.4f)", dot);
+				}
+			}
+			else if (dot < -0.0f)
+			{
+				data_58fac0 = 0;
+				func_441e90(3);
+			}
+			else
+			{
+				data_58fac0 = 1;
+				func_441e90(2);
+			}
+			func_440070();
+		}
+		data_58f394 = 2;
+	}
+	return result;
+}
+
+// FUNCTION: 0x43f6d0
+void end_rendering_system(void)
+{
+	func_414b10();
+	func_415eb0(1);
+	func_40f550();
+	if (data_751884)
+	{
+		if (memcmp(data_751884, &data_79d190, sizeof(VIEWPOINT)))
+		{
+#line 237 "\modules5\3d\pc\3dscene.c"
+			set_error_location(__FILE__, __LINE__, 0); error_printf("Viewpoint changed from beginning of 3d scene to end");
+		}
+	}
+	func_43f420();
+	data_79d220 = data_79d224;
+	func_43c8e0();
+	data_58f394 = 0;
+}
+
+// FUNCTION: 0x43f750
+void abort_rendering_system(void)
+{
+	if (data_58f394 != 0)
+	{
+#line 275 "\modules5\3d\pc\3dscene.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to abort rendering during begin-end scene");
+	}
+}
+
+// FUNCTION: 0x43f780
+void flush_rendering_system(void)
+{
+}
+
+// FUNCTION: 0x43f790
+void wait_rendering_system(void)
+{
+}
+
+// FUNCTION: 0x43f7a0
+void set_render_system_object_interrupt_mode(int flag)
+{
+	data_58fabc = flag;
+}
+
+// FUNCTION: 0x43f7b0
+void setup_environment_lights_in_scene(ENV_3D *env)
+{
+	func_4383c0();
+	if (env->lightmode == 1)
+		func_4383d0(&env->main_light_direction);
+}
+
+// FUNCTION: 0x43f7d0
+void reset_scene_shadows(void)
+{
+	data_79d1d0 = 0;
+}
+
+// FUNCTION: 0x43f7e0
+SCENE_SHADOW *get_object_3d_shadow(void)
+{
+	int index = data_79d1d0;
+	SCENE_SHADOW *shadow = &data_799b90[index];
+
+	data_79d1d0 = index + 1;
+	return shadow;
+}
+
+// FUNCTION: 0x43f810
+void set_current_render_primitive_system(int system)
+{
+	data_58fac4 = system;
+}
+
+// FUNCTION: 0x43f820
+int get_current_render_primitive_system(void)
+{
+	return data_58fac4;
+}
