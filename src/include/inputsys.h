@@ -16,6 +16,8 @@ extern void func_478040(void);
 extern void func_478140(void);
 extern void func_4781e0(void);
 extern void func_478230(void);
+extern void add_character_handler(LRESULT (*handler)(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam));
+extern void remove_character_handler(void);
 
 /* mouse.c */
 extern void func_47a240(void);

@@ -37,9 +37,10 @@ void initialise_ui_state_screens(void)
 // FUNCTION: 0x4c38d0
 void state_screen_notify_function(UI_OBJECT *obj, int arg)
 {
-	UI_OBJECT *names = get_ui_object(state_screen, L"LISTBOX1");
+	UI_OBJECT *names;
 	UI_OBJECT *values = get_ui_object(state_screen, L"LISTBOX2");
 
+	names = get_ui_object(state_screen, L"LISTBOX1");
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
 		UI_OBJECT *button;
@@ -47,6 +48,14 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		UI_OBJECT *rating;
 		wchar_t percentage[64];
 		wchar_t text[64];
+		int number_of_cars;
+		int number_of_cars_in_collection;
+		int number_of_tracks;
+		int number_of_tracks_in_collection;
+		int number_of_modes;
+		int number_of_modes_in_collection;
+		int number_of_trophies;
+		int number_of_trophies_in_collection;
 
 		state_number_of_rows = 0;
 		button = get_ui_object(state_screen, L"BUTTON1");
@@ -63,21 +72,29 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		safe_wcscat(text, 64, get_text(data_590d20));
 		safe_wcscat(text, 128, percentage);
 		fn_set_ui_object_text[rating->type](rating, text);
+		number_of_cars = 2;
+		number_of_cars_in_collection = 2;
+		number_of_tracks = 2;
+		number_of_tracks_in_collection = 2;
+		number_of_modes = 2;
+		number_of_modes_in_collection = 2;
+		number_of_trophies = 2;
+		number_of_trophies_in_collection = 2;
 		safe_swprintf(text, 64, L"%s:", get_text(0x128));
 		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
-		safe_swprintf(text, 64, L"%d/%d", 2, 2);
+		safe_swprintf(text, 64, L"%d/%d", number_of_cars_in_collection, number_of_cars);
 		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
 		safe_swprintf(text, 64, L"%s:", get_text(0x12b));
 		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
-		safe_swprintf(text, 64, L"%d/%d", 2, 2);
+		safe_swprintf(text, 64, L"%d/%d", number_of_tracks_in_collection, number_of_tracks);
 		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
 		safe_swprintf(text, 64, L"%s:", get_text(0x12a));
 		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
-		safe_swprintf(text, 64, L"%d/%d", 2, 2);
+		safe_swprintf(text, 64, L"%d/%d", number_of_modes_in_collection, number_of_modes);
 		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
 		safe_swprintf(text, 64, L"%s:", get_text(0x12c));
 		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
-		safe_swprintf(text, 64, L"%d/%d", 2, 2);
+		safe_swprintf(text, 64, L"%d/%d", number_of_trophies_in_collection, number_of_trophies);
 		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
 		state_number_of_rows = 2;
 		safe_swprintf(text, 64, L"%s", get_text_with_number(0x129, 2));

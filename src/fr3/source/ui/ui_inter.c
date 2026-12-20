@@ -161,7 +161,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 74:
 			return func_4cf350();
 		case 75:
-			return func_4d1450();
+			return get_ui_servr_screen();
 	}
 }
 

@@ -87,7 +87,7 @@ void initialise_ui_screens(void)
 	func_4cd160();
 	func_4cf270();
 	initialise_ui_info_strip_screens();
-	func_4d1390();
+	initialise_ui_servr_screens();
 #line 230 "\fr3\source\ui\ui_scrns\ui_scrns.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	debug_printf("finished initialising screens");

@@ -64,7 +64,7 @@ void initialise_ui_endc_screens(void);
 void func_4cd160(void);
 void func_4cf270(void);
 void initialise_ui_info_strip_screens(void);
-void func_4d1390(void);
+void initialise_ui_servr_screens(void);
 
 /* The screens' getters (FR2: get_ui_..._screen), called by get_ui_module_object_ptr. */
 UI_OBJECT *func_4a9ec0(void);
@@ -119,7 +119,7 @@ UI_OBJECT *func_4cbae0(void);
 UI_OBJECT *func_4cc4e0(void);
 UI_OBJECT *get_ui_endc_screen(void);
 UI_OBJECT *func_4cf350(void);
-UI_OBJECT *func_4d1450(void);
+UI_OBJECT *get_ui_servr_screen(void);
 UI_OBJECT *func_4cd1b0(void);
 
 void initialise_ui_screens(void);
