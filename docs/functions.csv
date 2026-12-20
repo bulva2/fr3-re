@@ -1177,7 +1177,7 @@ address,size,name,status,score
 0x00432fb0,453,func_432fb0,matching,100.00
 0x00433180,10,func_433180,matching,100.00
 0x00433190,77,func_433190,matching,100.00
-0x004331e0,337,func_4331e0,nonmatching,90.27
+0x004331e0,337,func_4331e0,matching,100.00
 0x00433340,520,func_433340,matching,100.00
 0x00433550,368,func_433550,matching,100.00
 0x004336c0,96,func_4336c0,matching,100.00

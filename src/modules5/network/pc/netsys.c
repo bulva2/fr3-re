@@ -136,8 +136,8 @@ NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused)
 		return 0;
 	s = func_433b50();
 	memset(&address, 0, sizeof(address));
-	address.family = AF_INET;
 	address.address = local_address;
+	address.family = AF_INET;
 	address.port = func_433940(port);
 	if (bind(s, &address, sizeof(address)) == SOCKET_ERROR)
 	{
@@ -152,8 +152,8 @@ NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused)
 	server->is_server = 1;
 	search_socket = func_433b50();
 	memset(&address, 0, sizeof(address));
-	address.family = AF_INET;
 	address.address = local_address;
+	address.family = AF_INET;
 	address.port = func_433940(SEARCH_PORT);
 	if (bind(search_socket, &address, sizeof(address)) == SOCKET_ERROR)
 	{
