@@ -108,7 +108,8 @@ int begin_rendering_system(void)
 					set_error_location(__FILE__, __LINE__, 0); error_printf("Invalid 3d viewport (dp = %.4f)", dot);
 				}
 			}
-			else if (dot < -0.0f)
+			/* -0.0f, not 0.0f: the original loads dot before the zero (fld; fldz; fcompp). */
+		else if (dot < -0.0f)
 			{
 				data_58fac0 = 0;
 				func_441e90(3);
