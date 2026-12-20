@@ -275,6 +275,20 @@ Worked:
 - **`mov reg, [fn ptr]; test reg; call reg` is a local:** `function = raw->x; if (function) function();` (FR2's
   `function_with_sender` locals); `if (raw->x) raw->x()` compares memory and calls through it.
 
+- **Guards decide block layout: early returns, not nested ifs.** Two sequential `if (f()) { ... }` blocks whose bodies
+  both call something come out with the first body in line (checked on a scratch file with the project's flags);
+  wrapping the pair in `if (ok) { if (ok2) { ... } } return 0;` moves the first body behind the second instead. The
+  original's layout tells you which the source had: replay.c's `replay_model_user_inputs` only matched with
+  `if (mode != PLAYING) return 0; if (count <= 0) return 0;` in front (196 differing instructions to 152, then 0 with
+  the rest). The rule is OW `object.c`: `SortBlocks` walks chains of "best followers", and with `-ox` (which implies
+  `-ob`) `Predictor` picks the follower, so the guard structure changes which block the chain reaches first.
+- **A shared tail written inside the `if` as well as after it** can fix the branch polarity: Watcom merges the copies
+  (`get_next_replay_frame_rate_index`, 17 instructions to 8).
+- **Declaration order moves stack slots only when the declarations are separate from the assignments.** With
+  `int flag_5 = expr;` the slots follow the allocator; with `int flag_5;` at the top and `flag_5 = expr;` in the body,
+  permuting the declarations permutes the slots, so `searchsrc.py` over orders works (replay.c: 30 to 12 and 10 to 0
+  with a neighbourhood file of swaps, 3-cycles and rotations, hill-climbed).
+
 - **A float copied through an integer register takes a register too.** add_to_gameplay_message_list spilled the wrong
   parameter until `force` was stored as `*(int *)&dst = *(int *)&force;`. Probe: make the float `double`; if the
   registers then match, the float copy is what's in the way.

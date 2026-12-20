@@ -511,7 +511,7 @@ same two instructions, so it is not a register tie either. The exe has both oper
 with base > index, 46 the other way), so the encoder does not sort them: it is the IR's operand order, decided before
 register allocation, and the thing that flips it has not been found yet.
 
-## record_model_user_inputs (0x524930, src/unnamed/replay.c): 30 of 564 instructions
+## record_model_user_inputs (0x524930, src/unnamed/replay.c): 12 of 564 instructions
 
 The replay recorder: 11 one-bit inputs of `replay->players[id].data_0` read into locals, compared against their stored
 copies in a `||` chain (the later tests out of line, after the `ret`), packed a bit at a time, stored back, then the
@@ -519,44 +519,21 @@ steering and the two pedals as 8-bit values, each with its own "changed" bit. Wh
 
 - **one parameter, not two.** The callers (0x5145df, 0x514690) load EDX before the call, but the function saves EDX
   (`push edx`), so EDX is not a parameter: the callers are hoisting it for the call after this one. Declaring the
-  second parameter costs 20 instructions (50 against 30), because Watcom then uses EDX freely without saving it.
+  second parameter costs 20 instructions, because Watcom then uses EDX freely without saving it.
 - **a second local for the index.** `int physics_id = **(signed char **)car_model->data_0; int id = physics_id;` with
   the array indexed by `id`: the original copies the value into another register before every `players[id]` address
   (`mov edx, ecx; lea eax, [edx*4]; ...`), which one local alone does not produce (123 instructions against 50).
 - the flags read as `(replay->players[id].data_0 & 0x20) != 0` into `int` locals. Real bitfields (a union with an int
   for the whole-word stores elsewhere) are much worse here (583), and so is writing the expressions into the `||`
   chain instead of locals (317).
+- **the eleven locals declared apart from their assignments, in the order 4, 3, 2, 5, 9, 11, 7, 6, 1, 10, 8**, found by
+  hill-climbing searchsrc.py over swaps, 3-cycles and rotations (30 instructions to 12). All ten stack slots match now.
 
-Left: nine of the ten spilled flag locals are in the wrong stack slots (ours by slot: flag_4, flag_6, flag_10, flag_5,
-flag_1, flag_8, flag_9, flag_7, flag_3, flag_2; the original's: flag_10, flag_3, flag_8, flag_4, flag_7, flag_5,
-flag_9, flag_2, flag_1, flag_6), and around the last two store-backs the original loads the next flag's byte into a
-register before the previous store where ours tests memory afterwards (and keeps flag_11 in EBX, not EDI).
-
-Ruled out for the slots: all 4,000 random declaration orders of the eleven locals with the declarations separated from
-the assignments (best 22, worse than the 30 the initialiser form gives), renaming the locals (the spill order is
-unchanged, so the front end's name order is not what feeds it, unlike BSS), and `?:` or shift spellings of the flag
-reads. `cgtrace.py --solve` reaches the original's slot order by reordering the stack list inside the compiler and asks
-for the creation order `physics_id flag_6 flag_5 flag_4 flag_1 flag_8 flag_2 flag_9 flag_10 flag_3 flag_7 car_model id`
-(ours: `physics_id flag_2 flag_8 flag_5 flag_3 flag_10 flag_7 flag_9 flag_4 flag_6 flag_1 car_model id`); what the
-source has to do to produce that order is the open question. All ten flags have savings 2, so their order comes from
-the allocator's unstable sort over the conflict list.
-
-The function is 0x13 bytes shorter than the original, which shifts match.py's view of the functions right after it
-(objdis.py pairs each function at its own marker and is unaffected, so it is what the rest of the object was written
-against).
-
-## replay_model_user_inputs (0x525210, src/unnamed/replay.c): 196 of 297 instructions
-
-The playback side of the recorder: eleven bits unpacked into `replay->players[id].data_0` (`if (value) |= mask; else
-&= ~mask;`, which Watcom narrows to the `or byte`/`and byte` the original has), then the steering and the two pedals.
-Every instruction of both blocks is right; what differs is where the first block goes. The original falls through into
-it (`je` past it when the "inputs changed" bit is 0); ours jumps into it and lays the second block in its place, which
-is the Predictor marking the branch with the calls as unlikely (OW `object.c`).
-
-Ruled out: the unpack result in a local, `== 0`/`!= 0` spellings, explicit `x = x | mask` instead of `|=`, duplicating
-the second block inside the first (181, the best of the lot but still wrong and an implausible source), and the index
-local as one, two, or an outer-scope local - though `int id;` declared *before* `overflow` in the outer block is what
-took it from 234 to 196, and two locals (as the recorder needs) make it worse here (390).
+Left, both of them scheduling: around the last two store-backs the original loads the next flag's byte into a register
+before the previous store and tests the register (ours tests memory afterwards, and keeps flag_11 in EBX, not EDI),
+and in the third pedal block the original computes the player address into ECX once (`add ecx, eax`) where ours keeps
+the two-register form. Ruled out: `flag_10`/`flag_11` instead of re-reading the bits in the store-backs, a local for
+the pedal value, both operand orders of the pedal comparisons, and an early-return guard instead of the nested `if`.
 
 ## get_next_replay_frame_rate_index (0x5256e0, src/unnamed/replay.c): 8 of 61 instructions
 

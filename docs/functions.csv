@@ -6516,9 +6516,9 @@ address,size,name,status,score
 0x00524900,9,get_replay_mode,matching,100.00
 0x00524910,12,set_replay_state,matching,100.00
 0x00524920,9,get_replay_state,matching,100.00
-0x00524930,2158,record_model_user_inputs,nonmatching,87.26
+0x00524930,2158,record_model_user_inputs,nonmatching,91.68
 0x005251a0,109,add_replay_frame_rate_index,nonmatching,67.57
-0x00525210,1219,replay_model_user_inputs,nonmatching,52.04
+0x00525210,1219,replay_model_user_inputs,nonmatching,83.39
 0x005256e0,183,get_next_replay_frame_rate_index,nonmatching,74.58
 0x005257a0,1,func_5257a0,matching,100.00
 0x005257b0,1,func_5257b0,matching,100.00
