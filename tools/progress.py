@@ -79,9 +79,9 @@ GROUPS = [  # (name, [(first, last object), ...]); a re-run of filemap_ranges.py
     ('Entities (fr3)', [(327, 501)]),
     ('Fader, Saves & Misc (fr3)', [(502, 513)]),
     ('Physics (fr3)', [(514, 522)]),
-    ('App3D & AppSound (fr3)', [(523, 538)]),
-    ('Database (fr3)', [(539, 554)]),
-    ('Renderer, Race, AI Track, HUD', [(555, 562)]),  # objects from 563 on are the runtime library, not counted
+    ('App3D & AppSound (fr3)', [(523, 539)]),
+    ('Database (fr3)', [(540, 555)]),
+    ('Renderer, Race, AI Track, HUD', [(556, 563)]),  # objects from 564 on are the runtime library, not counted
 ]
 groups = [(name, [o for o in code_objects if any(lo <= o[0] <= hi for lo, hi in spans)]) for name, spans in GROUPS]
 placed = collections.Counter(o[0] for _, objs in groups for o in objs)

@@ -49,7 +49,7 @@ void initialise_ui_screens(void)
 	initialise_ui_error_screens(0);
 	initialise_ui_file_screens();
 	initialise_ui_ford_screens();
-	func_4b4330();
+	initialise_ui_gamef_screens();
 	func_4b8b10();
 	initialise_ui_game_options_screens();
 	func_4b5100();
