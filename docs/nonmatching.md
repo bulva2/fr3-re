@@ -510,3 +510,36 @@ base-name lengths from 1 to 12 letters. `cgtrace.py --solve` tries 1,168 allocat
 same two instructions, so it is not a register tie either. The exe has both operand orders elsewhere (146 `[base+index]`
 with base > index, 46 the other way), so the encoder does not sort them: it is the IR's operand order, decided before
 register allocation, and the thing that flips it has not been found yet.
+
+## record_model_user_inputs (0x524930, src/unnamed/replay.c): 30 of 564 instructions
+
+The replay recorder: 11 one-bit inputs of `replay->players[id].data_0` read into locals, compared against their stored
+copies in a `||` chain (the later tests out of line, after the `ret`), packed a bit at a time, stored back, then the
+steering and the two pedals as 8-bit values, each with its own "changed" bit. What the shape needed:
+
+- **one parameter, not two.** The callers (0x5145df, 0x514690) load EDX before the call, but the function saves EDX
+  (`push edx`), so EDX is not a parameter: the callers are hoisting it for the call after this one. Declaring the
+  second parameter costs 20 instructions (50 against 30), because Watcom then uses EDX freely without saving it.
+- **a second local for the index.** `int physics_id = **(signed char **)car_model->data_0; int id = physics_id;` with
+  the array indexed by `id`: the original copies the value into another register before every `players[id]` address
+  (`mov edx, ecx; lea eax, [edx*4]; ...`), which one local alone does not produce (123 instructions against 50).
+- the flags read as `(replay->players[id].data_0 & 0x20) != 0` into `int` locals. Real bitfields (a union with an int
+  for the whole-word stores elsewhere) are much worse here (583), and so is writing the expressions into the `||`
+  chain instead of locals (317).
+
+Left: nine of the ten spilled flag locals are in the wrong stack slots (ours by slot: flag_4, flag_6, flag_10, flag_5,
+flag_1, flag_8, flag_9, flag_7, flag_3, flag_2; the original's: flag_10, flag_3, flag_8, flag_4, flag_7, flag_5,
+flag_9, flag_2, flag_1, flag_6), and around the last two store-backs the original loads the next flag's byte into a
+register before the previous store where ours tests memory afterwards (and keeps flag_11 in EBX, not EDI).
+
+Ruled out for the slots: all 4,000 random declaration orders of the eleven locals with the declarations separated from
+the assignments (best 22, worse than the 30 the initialiser form gives), renaming the locals (the spill order is
+unchanged, so the front end's name order is not what feeds it, unlike BSS), and `?:` or shift spellings of the flag
+reads. `cgtrace.py --solve` reaches the original's slot order by reordering the stack list inside the compiler and asks
+for the creation order `physics_id flag_6 flag_5 flag_4 flag_1 flag_8 flag_2 flag_9 flag_10 flag_3 flag_7 car_model id`
+(ours: `physics_id flag_2 flag_8 flag_5 flag_3 flag_10 flag_7 flag_9 flag_4 flag_6 flag_1 car_model id`); what the
+source has to do to produce that order is the open question. All ten flags have savings 2, so their order comes from
+the allocator's unstable sort over the conflict list.
+
+The function is 0x13 bytes shorter than the original, so the fifteen functions of the object after it (0x5251a0 and up)
+cannot be laid over the original yet: they wait on this one.

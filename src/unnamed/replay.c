@@ -51,7 +51,8 @@ typedef struct
 	int data_a4;
 	int data_a8;
 	int data_ac;
-	short data_b0;
+	unsigned char data_b0;
+	unsigned char data_b1;
 	unsigned char data_b2;
 	unsigned char data_b3;
 	int data_b4;
@@ -106,6 +107,7 @@ int get_replay_frame_count(void);
 int get_replay_mode(void);
 int get_next_replay_frame_rate_index(void);
 void replay_events(void);
+void increment_replay_frame_count(void);
 void set_replay_frame_count(int count);
 
 REPLAY *replay = 0;
@@ -202,7 +204,7 @@ void reset_replay_player(int player)
 	replay->players[player].data_a4 = 0;
 	replay->players[player].data_a8 = 0;
 	replay->players[player].data_ac = 0;
-	replay->players[player].data_b0 = 0;
+	*(short *)&replay->players[player].data_b0 = 0;
 	replay->players[player].data_b2 = 0;
 }
 
@@ -333,4 +335,98 @@ void set_replay_state(int state)
 int get_replay_state(void)
 {
 	return replay->state;
+}
+
+// FUNCTION: 0x524930
+void record_model_user_inputs(CAR_CONTROL *car_model)
+{
+	if (get_replay_mode() == REPLAY_MODE_RECORDING)
+	{
+		int physics_id = **(signed char **)car_model->data_0;
+		int id = physics_id;
+		int flag_5 = (replay->players[id].data_0 & 0x20) != 0;
+		int flag_6 = (replay->players[id].data_0 & 0x40) != 0;
+		int flag_7 = (replay->players[id].data_0 & 0x80) != 0;
+		int flag_8 = (replay->players[id].data_0 & 0x100) != 0;
+		int flag_9 = (replay->players[id].data_0 & 0x200) != 0;
+		int flag_1 = (replay->players[id].data_0 & 0x02) != 0;
+		int flag_2 = (replay->players[id].data_0 & 0x04) != 0;
+		int flag_3 = (replay->players[id].data_0 & 0x08) != 0;
+		int flag_4 = (replay->players[id].data_0 & 0x10) != 0;
+		int flag_10 = (replay->players[id].data_0 & 0x400) != 0;
+		int flag_11 = (replay->players[id].data_0 & 0x800) != 0;
+
+		if (flag_5 != replay->players[id].data_8c ||
+			flag_6 != replay->players[id].data_94 ||
+			flag_7 != replay->players[id].data_84 ||
+			flag_8 != replay->players[id].data_88 ||
+			flag_9 != replay->players[id].data_90 ||
+			flag_1 != replay->players[id].data_98 ||
+			flag_2 != replay->players[id].data_9c ||
+			flag_3 != replay->players[id].data_a0 ||
+			flag_4 != replay->players[id].data_a4 ||
+			flag_10 != replay->players[id].data_a8 ||
+			flag_11 != replay->players[id].data_ac)
+		{
+			pack_unsigned_data(&replay->pack, 1, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x20) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x40) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x80) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x100) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x200) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x02) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x04) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x08) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x10) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x400) != 0, 1);
+			pack_unsigned_data(&replay->pack, (replay->players[id].data_0 & 0x800) != 0, 1);
+			replay->players[id].data_8c = (replay->players[id].data_0 & 0x20) != 0;
+			replay->players[id].data_94 = (replay->players[id].data_0 & 0x40) != 0;
+			replay->players[id].data_84 = (replay->players[id].data_0 & 0x80) != 0;
+			replay->players[id].data_88 = (replay->players[id].data_0 & 0x100) != 0;
+			replay->players[id].data_90 = (replay->players[id].data_0 & 0x200) != 0;
+			replay->players[id].data_98 = (replay->players[id].data_0 & 0x02) != 0;
+			replay->players[id].data_9c = (replay->players[id].data_0 & 0x04) != 0;
+			replay->players[id].data_a0 = (replay->players[id].data_0 & 0x08) != 0;
+			replay->players[id].data_a4 = (replay->players[id].data_0 & 0x10) != 0;
+			replay->players[id].data_a8 = (replay->players[id].data_0 & 0x400) != 0;
+			replay->players[id].data_ac = (replay->players[id].data_0 & 0x800) != 0;
+			increment_replay_frame_count();
+		}
+		else
+			pack_unsigned_data(&replay->pack, 0, 1);
+		if (car_model->data_13[0] != replay->players[id].data_b2 ||
+			car_model->data_5[8] != replay->players[id].data_b0 ||
+			car_model->data_5[9] != replay->players[id].data_b1)
+		{
+			pack_unsigned_data(&replay->pack, 1, 1);
+			if (car_model->data_13[0] != replay->players[id].data_b2)
+			{
+				pack_unsigned_data(&replay->pack, 1, 1);
+				pack_signed_data(&replay->pack, (signed char)car_model->data_13[0], 8);
+				replay->players[id].data_b2 = car_model->data_13[0];
+			}
+			else
+				pack_unsigned_data(&replay->pack, 0, 1);
+			if (car_model->data_5[8] != replay->players[id].data_b0)
+			{
+				pack_unsigned_data(&replay->pack, 1, 1);
+				pack_unsigned_data(&replay->pack, car_model->data_5[8], 8);
+				replay->players[id].data_b0 = car_model->data_5[8];
+			}
+			else
+				pack_unsigned_data(&replay->pack, 0, 1);
+			if (car_model->data_5[9] != replay->players[id].data_b1)
+			{
+				pack_unsigned_data(&replay->pack, 1, 1);
+				pack_unsigned_data(&replay->pack, car_model->data_5[9], 8);
+				replay->players[id].data_b1 = car_model->data_5[9];
+			}
+			else
+				pack_unsigned_data(&replay->pack, 0, 1);
+			increment_replay_frame_count();
+		}
+		else
+			pack_unsigned_data(&replay->pack, 0, 1);
+	}
 }
