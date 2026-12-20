@@ -1,4 +1,4 @@
-/* \fr3\source\ui\ui_scrns\ui_gamef.c: the game mode menu (UI\GAMEF.UI), seven buttons (BUTTON6 does not exist, so the
+/* \fr3\source\ui\ui_scrns\ui_gamef.c: the game mode menu (UI\GAMEF.UI; UI module 19, in practice the main menu), seven buttons (BUTTON6 does not exist, so the
    names skip one) with a menu bar that slides to the highlighted one. Names are ours, after FR2's screen files. */
 
 #include <debug.h>

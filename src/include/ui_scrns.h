@@ -80,9 +80,9 @@ UI_OBJECT *func_4d01a0(void); /* module 10: \fr3\source\ui\ui_scrns\ui_drrat.c (
 UI_OBJECT *func_4b5a60(void); /* modules 11, 22: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_drsel_screen(void);
 UI_OBJECT *get_ui_game_options_screen(void);
-UI_OBJECT *get_ui_file_screen(void);
+UI_OBJECT *get_ui_file_screen(void); /* modules 15-18; checks get_gameflow_current_ui_module_type(), so it errors when pushed from another module */
 UI_OBJECT *get_ui_ford_screen(void);
-UI_OBJECT *get_ui_gamef_screen(void);
+UI_OBJECT *get_ui_gamef_screen(void); /* module 19: the game mode menu, in practice the main menu */
 UI_OBJECT *get_ui_multi_screen(void);
 UI_OBJECT *func_4b6240(void);
 UI_OBJECT *func_4b7310(void);
