@@ -532,16 +532,9 @@ steering and the two pedals as 8-bit values, each with its own "changed" bit. Wh
 Left, both of them scheduling: around the last two store-backs the original loads the next flag's byte into a register
 before the previous store and tests the register (ours tests memory afterwards, and keeps flag_11 in EBX, not EDI),
 and in the third pedal block the original computes the player address into ECX once (`add ecx, eax`) where ours keeps
-the two-register form. Ruled out: `flag_10`/`flag_11` instead of re-reading the bits in the store-backs, a local for
-the pedal value, both operand orders of the pedal comparisons, and an early-return guard instead of the nested `if`.
-
-## get_next_replay_frame_rate_index (0x5256e0, src/unnamed/replay.c): 8 of 61 instructions
-
-Same branch-polarity question in miniature, and the same partial fix: duplicating the shared tail (`if (overflow)
-return -1; return replay->data_460;`) inside the `if (unpack(...))` block takes it from 17 to 8, because Watcom merges
-the copies. What is left is the one inverted test and the six instructions of the return path it drags in front of the
-block. Early returns instead of the nested `if (count > 0)` are worse (36), and so is testing `!overflow` first (23).
-
-The two `short`s at 0x460 are plain shorts, not bitfields: Watcom reads a signed short as `mov reg, [addr-2]; sar
-reg, 16` (that idiom is what made them look like bitfields), writes them with a word store, and the initialiser in
-initialise_replay_system writes both at once through `*(int *)&replay->data_460 = -999;`.
+the two-register form. `cgtrace.py --solve` reaches 3 instructions by reordering three equal-savings temps (two of them
+from the `else pack_unsigned_data(&replay->pack, 0, 1);` line), so a source change that creates one temp more or less
+around there should finish it. Ruled out: `flag_10`/`flag_11` instead of re-reading the bits in the store-backs (3,500
+combinations of the eleven), a player pointer for the pedal blocks, both operand orders of the pedal comparisons, an
+early-return guard instead of the nested `if`, and `(signed char)car_model->data_13[0]` for the steering value (28,
+where `*(int *)&car_model->data_5[0xb] >> 24` gives 12).
