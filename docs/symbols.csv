@@ -2367,7 +2367,7 @@ address,name,kind,first seen
 0x0049a7b0,func_49a7b0_,code,src\fr3\source\ui\ui_scrns\ui_gamef.c
 0x0049a7d0,func_49a7d0_,code,src\fr3\source\game\gf_atr.c
 0x0049a7e0,func_49a7e0_,code,src\unnamed\physcube.c
-0x0049c190,func_49c190_,code,src\fr3\source\game\gf_atr.c
+0x0049c190,update_gameflow_current_stage_,code,src\fr3\source\game\gf_atr.c
 0x0049c230,func_49c230_,code,src\fr3\source\ui\ui_scrns\ui_servr.c
 0x0049c4f0,func_49c4f0_,code,src\fr3\source\game\gf_atr.c
 0x0049c500,func_49c500_,code,src\fr3\source\appnet\netmem.c
@@ -2604,8 +2604,8 @@ address,name,kind,first seen
 0x004bb440,func_4bb440_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004bb6f0,func_4bb6f0_,code,src\fr3\source\ui\ui_inter.c
 0x004bb8a0,func_4bb8a0_,code,src\fr3\source\ui\ui_scrns\ui_ntser.c
-0x004bc020,func_4bc020_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
-0x004bc230,func_4bc230_,code,src\fr3\source\ui\ui_inter.c
+0x004bc020,initialise_ui_options_screens_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
+0x004bc230,get_ui_options_screen_,code,src\fr3\source\ui\ui_inter.c
 0x004bc940,func_4bc940_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004bcd40,func_4bcd40_,code,src\fr3\source\ui\ui_inter.c
 0x004bd460,initialise_ui_player_screens_,code,src\fr3\source\ui\ui_scrns\ui_playr.c

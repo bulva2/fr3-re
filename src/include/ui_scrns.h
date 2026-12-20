@@ -36,7 +36,7 @@ void func_4b6880(void);
 void func_4b7180(void);
 void func_4b7390(void);
 void func_4b77a0(void);
-void func_4bc020(void);
+void initialise_ui_options_screens(void);
 void func_4bc940(void);
 void initialise_ui_player_screens(void);
 void initialise_ui_race_end_screens(void);
@@ -91,12 +91,14 @@ UI_OBJECT *func_4b9450(void); /* modules 28, 30: crashes when pushed from the ma
 UI_OBJECT *func_4ba450(void); /* module 31: the initial "press Enter" screen (module 62 is ui_start.c) */
 UI_OBJECT *func_4ba8c0(void); /* module 32: network game menu, before choosing to create or search for a game */
 UI_OBJECT *func_4bb6f0(void); /* module 33: looks the same as module 32 when pushed */
-UI_OBJECT *func_4cd950(void); /* module 34: badly broken when pushed (a multiplayer lobby placeholder?) */
+UI_OBJECT *func_4cd950(void); /* module 34: broken menu (a multiplayer lobby placeholder?) */
 UI_OBJECT *get_ui_net_search_screen(void); /* modules 35, 37, 39, 41; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_cmpr_screen(void); /* modules 36, 68-70; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_net_game_settings_screen(void); /* module 38; crashes when pushed from the main menu */
 UI_OBJECT *func_4ce700(void); /* module 40: (balanced race?): a driver list with two player icons, mostly empty rows */
-UI_OBJECT *func_4bc230(void); /* module 42: the settings (options) menu; game options (module 13) is one of its entries */
+UI_OBJECT *get_ui_options_screen(void); /* module 42: the settings (options) menu (\fr3\source\ui\ui_scrns\ui_opts.c);
+	its five entries post item numbers 1, 3, 4, 5 and 6 (audio, controls, credits, display, game options);
+	interpret_ui_options_data knows 2 as well, but no button uses it */
 UI_OBJECT *func_4a7dd0(void); /* module 43: audio settings (FR2 get_ui_audio_options_screen?) */
 UI_OBJECT *func_4c9d60(void); /* module 44: controls settings (FR2 get_ui_controls_screen?) */
 UI_OBJECT *func_4a8e70(void); /* module 45: crashes when pushed from the main menu (needs state) */

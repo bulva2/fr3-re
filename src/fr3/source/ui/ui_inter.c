@@ -112,7 +112,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_NET_OPTI_MATCH_LIST:
 			return func_4ce700();
 		case UI_MODULE_OPTIONS:
-			return func_4bc230();
+			return get_ui_options_screen();
 		case UI_MODULE_OPTIONS_AUDIO:
 			return func_4a7dd0();
 		case UI_MODULE_OPTIONS_CONTROLS_BUTTON_CONFIG:

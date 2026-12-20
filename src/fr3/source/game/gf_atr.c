@@ -55,7 +55,7 @@ extern void func_525da0(void);
 extern void func_526c10(GAME_SETUP *setup, char *script, int x);
 extern void func_5271d0(GAME_SETUP *setup);
 extern void func_49a7d0(void);
-extern void func_49c190(int a, int b, int c);
+extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 extern int func_49c4f0(void);
 extern GAME_SETUP *func_49c500(void);
 extern void func_49c550(void);
@@ -121,7 +121,7 @@ void update_attract_mode(int stage)
 				{
 					case 3:
 						attract_mode_return_state = 0x13;
-						func_49c190(0x18, 0x13, 2);
+						update_gameflow_current_stage(0x18, 0x13, 2);
 						abort_attract_mode();
 						return;
 					case 4:
@@ -241,7 +241,7 @@ void exit_attract_mode(EVENT *ev)
 		attract_mode_return_state = 0x3e;
 		hide_ui_error_screen();
 	}
-	func_49c190(0x18, attract_mode_return_state, 2);
+	update_gameflow_current_stage(0x18, attract_mode_return_state, 2);
 	set_volume_balancing_mode(3);
 	load_frontend_sounds();
 	attract_mode_race_running = 0;
