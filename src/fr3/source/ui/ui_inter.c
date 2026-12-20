@@ -73,7 +73,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case 18:
 			return get_ui_file_screen();
 		case 61:
-			return func_4b3d90();
+			return get_ui_ford_screen();
 		case 19:
 			return func_4b4530();
 		case 20:
