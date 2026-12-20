@@ -84,10 +84,10 @@ UI_OBJECT *get_ui_file_screen(void); /* modules 15-18; checks get_gameflow_curre
 UI_OBJECT *get_ui_ford_screen(void);
 UI_OBJECT *get_ui_gamef_screen(void); /* module 19: the game mode menu, in practice the main menu */
 UI_OBJECT *get_ui_multi_screen(void);
-UI_OBJECT *func_4b6240(void);
-UI_OBJECT *func_4b7310(void);
-UI_OBJECT *func_4b73d0(void);
-UI_OBJECT *func_4b9450(void);
+UI_OBJECT *func_4b6240(void); /* modules 23, 52: crashes when pushed from the main menu (needs state) */
+UI_OBJECT *func_4b7310(void); /* module 24: language select (English/Francais/Deutsch/Italiano/Espanol; FR2 get_ui_language_screen?), not reachable in normal play */
+UI_OBJECT *func_4b73d0(void); /* modules 25, 26: a plain white screen when pushed; start_ui_module treats 25/26 specially (func_4b7700(0.0f, 1), no UI events) */
+UI_OBJECT *func_4b9450(void); /* modules 28, 30: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *func_4ba450(void);
 UI_OBJECT *func_4ba8c0(void);
 UI_OBJECT *func_4bb6f0(void);
