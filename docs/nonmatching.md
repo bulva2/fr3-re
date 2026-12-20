@@ -409,6 +409,14 @@ The two list boxes (`LISTBOX1` names, `LISTBOX2` values) sit in EDI/ESI the othe
 ECX and the `[ebp-0x1c]` slot. Swapping the two outer declarations gets from 32 to 18 instructions (searchsrc auto); all 120
 orders of the inner declarations, split initialisers, early return / inverted `if`, extra locals for the profile name, the
 button text and the colour did not help. cgtrace `--solve` gets to 6 by reordering four temps but finds no source edit.
+Dec 20 2026: the screen is FR2's collection status screen (FR2 has this file as ui_state.c: `ui_collection_status_screen`,
+`total_percentage_complete`, locals `listbox1`, `listbox2`, `drivername`, `rating`, `button`, `buffer`, `percentage_string` and
+`number_of_{cars,modes,tracks,trophies}[_in_collection]`, `*_percentage`; text IDs 0x128-0x12c are FR2's
+`TXT_DRIVER_DETAILS_COLLECTED_*` + 126). Adding the eight `number_of_*` locals (set to 2) took it from 33 to 28 instructions;
+the `*_percentage` locals and their orders change nothing. cgtrace `--solve` then wants temps 35/39 (the DRIVERNAME/RATING
+gets) the other way round and finds no source edit. Beware: fetching LISTBOX2 first or RATING before DRIVERNAME scores 10-13
+in searchsrc.py but swaps the string relocations (the original calls LISTBOX1, LISTBOX2, BUTTON1, DRIVERNAME, RATING).
+Generators: ref/state-search/.
 
 ## `get_ui_viewport_outcode` (0x4258c0, src/unnamed/viewport.c): 9 instructions
 Sign bits of `x - x1`, `y - y1`, `x2 - x`, `y2 - y` into bits 0-3. The original computes all four floats first, then loads

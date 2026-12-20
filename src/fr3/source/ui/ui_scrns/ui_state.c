@@ -37,10 +37,9 @@ void initialise_ui_state_screens(void)
 // FUNCTION: 0x4c38d0
 void state_screen_notify_function(UI_OBJECT *obj, int arg)
 {
-	UI_OBJECT *names;
+	UI_OBJECT *names = get_ui_object(state_screen, L"LISTBOX1");
 	UI_OBJECT *values = get_ui_object(state_screen, L"LISTBOX2");
 
-	names = get_ui_object(state_screen, L"LISTBOX1");
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
 		UI_OBJECT *button;

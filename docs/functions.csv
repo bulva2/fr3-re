@@ -4368,7 +4368,7 @@ address,size,name,status,score
 0x004c3840,45,start_button_time_function,matching,100.00
 0x004c3870,1,start_update,matching,100.00
 0x004c3880,72,initialise_ui_state_screens,matching,100.00
-0x004c38d0,910,state_screen_notify_function,nonmatching,81.15
+0x004c38d0,910,state_screen_notify_function,nonmatching,77.31
 0x004c3c60,6,get_ui_state_screen,matching,100.00
 0x004c3c70,17,state_button_select_function,matching,100.00
 0x004c3c90,1,state_screen_draw_function,matching,100.00
