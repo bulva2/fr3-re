@@ -79,7 +79,7 @@ UI_OBJECT *func_4b6ba0(void); /* modules 9, 21: "Initials" entry to choose a nam
 UI_OBJECT *func_4d01a0(void); /* module 10: \fr3\source\ui\ui_scrns\ui_drrat.c (its error, line 602: "Invalid FORD RACING TYPE for entering the screen") */
 UI_OBJECT *func_4b5a60(void); /* modules 11, 22: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_drsel_screen(void);
-UI_OBJECT *get_ui_game_options_screen(void);
+UI_OBJECT *get_ui_game_options_screen(void); /* modules 13, 51: game settings, opened from the settings menu (module 42) */
 UI_OBJECT *get_ui_file_screen(void); /* modules 15-18; checks get_gameflow_current_ui_module_type(), so it errors when pushed from another module */
 UI_OBJECT *get_ui_ford_screen(void);
 UI_OBJECT *get_ui_gamef_screen(void); /* module 19: the game mode menu, in practice the main menu */
@@ -95,8 +95,8 @@ UI_OBJECT *func_4cd950(void); /* module 34: badly broken when pushed (a multipla
 UI_OBJECT *get_ui_net_search_screen(void); /* modules 35, 37, 39, 41; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_cmpr_screen(void); /* modules 36, 68-70; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_net_game_settings_screen(void); /* module 38; crashes when pushed from the main menu */
-UI_OBJECT *func_4ce700(void); /* module 40: "Vyrovnany zavod" (even race?): a driver list with two player icons, mostly empty rows */
-UI_OBJECT *func_4bc230(void);
+UI_OBJECT *func_4ce700(void); /* module 40: (balanced race?): a driver list with two player icons, mostly empty rows */
+UI_OBJECT *func_4bc230(void); /* module 42: the settings (options) menu; game options (module 13) is one of its entries */
 UI_OBJECT *func_4a7dd0(void);
 UI_OBJECT *func_4c9d60(void);
 UI_OBJECT *func_4a8e70(void);
