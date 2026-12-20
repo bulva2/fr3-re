@@ -101,7 +101,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 90 | `42f020-42f154` | 11 | 11 | ? | unnamed/obj090.c |
 | 91 | `42f160-42f325` | 3 | 3 | ? | unnamed/sort.c |
 | 92 | `42f330-42f8ae` | 20 | 20 | ? | unnamed/iff.c |
-| 93 | `42f8b0-42fc05` | 8 | 7 | ? | unnamed/debugdrw.c |
+| 93 | `42f8b0-42fc05` | 8 | 8 | ? | unnamed/debugdrw.c |
 | 94 | `42fc10-430046` | 11 | 11 | \modules5\mpeg\pc\mpegsimp.c | modules5/mpeg/pc/mpegsimp.c |
 | 95 | `430050-431b86` | 35 | 35 | \modules5\network\net.c | modules5/network/net.c |
 | 96 | `431b90-4322a6` | 38 | 38 | ? | modules5/network/netses.c |
@@ -485,7 +485,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 474 | `4ef100-4ef157` | 1 | 1 | ? | unnamed/tk_init.c |
 | 475 | `4ef160-4ef4d8` | 11 | 11 | ? | unnamed/tk_list.c |
 | 476 | `4ef4e0-4ef4e1` | 1 | 1 | ? | unnamed/obj473.c |
-| 477 | `4ef4f0-4efb56` | 9 | 8 | \fr3\source\entity\trigs\trigs.c | fr3/source/entity/trigs/trigs.c, unnamed/tk_updt.c |
+| 477 | `4ef4f0-4efb56` | 9 | 9 | \fr3\source\entity\trigs\trigs.c | fr3/source/entity/trigs/trigs.c, unnamed/tk_updt.c |
 | 478 | `4efb60-4efbbb` | 2 | 2 | ? | unnamed/tr_creat.c |
 | 479 | `4efbc0-4efc1a` | 2 | 2 | ? | unnamed/tr_dstry.c |
 | 480 | `4efc20-4efc34` | 1 | 1 | ? | unnamed/tr_funcs.c |
@@ -531,14 +531,14 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 520 | `50b3f0-51378d` | 82 |  | ? |  |
 | 521 | `513790-5144d9` | 5 |  | ? |  |
 | 522 | `5144e0-514767` | 3 |  | ? |  |
-| 523 | `514770-5165fe` | 33 | 29 | ? | fr3/source/app3d/app3d.c |
+| 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
 | 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |
-| 526 | `5179c0-51a193` | 26 | 21 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c |
+| 526 | `5179c0-51a193` | 26 | 22 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c |
 | 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
 | 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |
-| 530 | `51a920-51c6e8` | 22 | 5 | ? | unnamed/draw3d.c |
+| 530 | `51a920-51c6e8` | 22 | 17 | ? | unnamed/draw3d.c |
 | 531 | `51c6f0-51c7e9` | 1 | 1 | ? | unnamed/appfonts.c |
 | 532 | `51c7f0-51c9c7` | 6 | 6 | ? | unnamed/joynames.c |
 | 533 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/breakout.c |

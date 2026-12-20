@@ -51,7 +51,7 @@ typedef struct
 	unsigned int unknown_flags_24 : 8;
 } OBJECT_3D_INSTANCE;
 
-extern void func_42b560(VECTOR *result, VECTOR *v);
+extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void func_42c9e0(float orientation[3][4], VECTOR *direction, float roll);
 extern int func_43d500(int object, char *name);
 extern OBJECT_3D_INSTANCE *func_43f430(int object);
@@ -212,7 +212,7 @@ void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float sc
 			instance->transparent = 0;
 			instance->alpha = 0;
 		}
-		func_42b560(&normal, direction);
+		vector_xyz_safe_normalise_function(&normal, direction);
 		func_42c9e0(instance->orientation, &normal, 0.0f);
 		instance->position.x = position->x;
 		instance->position.y = position->y;

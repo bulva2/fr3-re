@@ -78,8 +78,8 @@ extern void func_41e210(void);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void func_42a2a0(VIEWPOINT *result, float a, float b, float c, float d, float e, float f);
-extern void func_42b820(void *result, void *a, void *b, float t);
-extern double func_42b950(VECTOR *a, VECTOR *b);
+extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, float t);
+extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void func_4357a0(void *env, VIEWPOINT *vp);
@@ -100,8 +100,8 @@ extern int func_43e920(INSTANCE_3D *instance, int id, int *count);
 extern void func_43ebc0(INSTANCE_3D *instance);
 extern int func_43ed40(INSTANCE_3D *instance);
 extern int func_43f160(int id);
-extern int func_43f4e0(void);
-extern void func_43f6d0(void);
+extern int begin_rendering_system(void);
+extern void end_rendering_system(void);
 extern void func_43f830(INSTANCE_3D *instance);
 extern void func_43faf0(int x);
 extern void func_442d50(int a, int width, int height);
@@ -326,12 +326,12 @@ void build_application_dynamic_object_lists(void)
 		reset_3d_scene_render_list_system();
 		set_current_3d_render_list(create_3d_scene_render_list());
 		func_4361a0(loop);
-		if (func_43f4e0())
+		if (begin_rendering_system())
 		{
 			for (count = 0; count < number_of_application_car_objects; count++)
 				func_43f830(instances[count]);
 			func_43faf0(1);
-			func_43f6d0();
+			end_rendering_system();
 		}
 	}
 	for (loop = 0; loop < number_of_application_car_objects; loop++)
@@ -416,9 +416,9 @@ void update_application_dynamic_objects(float delta_time)
 			{
 				float t = 1.0f - car->light_blend;
 
-				func_42b820(&car->light.colour, &car->previous_light.colour, &car->next_light.colour, t);
-				func_42b820(&car->light.ambient, &car->previous_light.ambient, &car->next_light.ambient, t);
-				func_42b820(&car->light.direction, &car->previous_light.direction, &car->next_light.direction, t);
+				vector_xyzw_interpolate_function(&car->light.colour, &car->previous_light.colour, &car->next_light.colour, t);
+				vector_xyzw_interpolate_function(&car->light.ambient, &car->previous_light.ambient, &car->next_light.ambient, t);
+				vector_xyzw_interpolate_function(&car->light.direction, &car->previous_light.direction, &car->next_light.direction, t);
 				vector_xyz_normalise_function(&car->light.direction, &car->light.direction);
 			}
 			else
@@ -969,13 +969,13 @@ void process_shadows(void)
 			func_4357c0(main_3d_env, 0.0f, 0.0f, data_7ba530 - 0.5f, data_7ba51c - 0.5f);
 			func_435850(main_3d_env, (float)data_7ba530, (float)data_7ba51c, (float)RAD(45.0), height_viewangle, 4);
 			set_3d_active_environment(main_3d_env);
-			if (func_43f4e0())
+			if (begin_rendering_system())
 			{
 				func_448100(&shadow_matrix);
 				func_447d90(instance, application_car_objects[count].shadow_index, &light_direction, func_466720(instance),
 					func_466770(instance), application_car_objects[count].visible);
 				func_448400();
-				func_43f6d0();
+				end_rendering_system();
 			}
 		}
 	}
@@ -1127,7 +1127,7 @@ void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info)
 				{
 					if ((*sector->objects[loop])->visible)
 					{
-						double sqr_range = func_42b950(&render_info->vp.position, &(*sector->objects[loop])->vp.position);
+						double sqr_range = vector_xyz_sqr_range(&render_info->vp.position, &(*sector->objects[loop])->vp.position);
 
 						if (sqr_range < 150.0 * 150.0)
 						{

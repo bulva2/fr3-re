@@ -68,10 +68,10 @@ extern void func_4371a0(object_3d_id_number id);
 extern VECTOR func_43ece0(VECTOR position);
 extern OBJECT_3D_BOUNDS *func_43f0e0(object_3d_id_number id);
 extern float func_43f150(object_3d_id_number id);
-extern int func_43f4e0(void);
-extern void func_43f6d0(void);
-extern void func_43f780(void);
-extern void func_43f790(void);
+extern int begin_rendering_system(void);
+extern void end_rendering_system(void);
+extern void flush_rendering_system(void);
+extern void wait_rendering_system(void);
 extern void func_43f830(void *instance);
 extern void func_43faf0(int x);
 extern void func_43fb90(void);
@@ -248,11 +248,11 @@ void func_51aab0(void *instance)
 		set_current_3d_render_list(render_info->render_list);
 		set_application_3d_environment_settings(render_info, 4);
 		func_51a920(render_info, 0, 0, 1);
-		if (func_43f4e0())
+		if (begin_rendering_system())
 		{
 			func_43f830(instance);
 			func_43faf0(1);
-			func_43f6d0();
+			end_rendering_system();
 		}
 	}
 }
@@ -295,7 +295,7 @@ void draw_application_horizon_objects(void)
 				}
 				else
 					func_51a920(render_info, 1, 1, 1);
-				if (func_43f4e0())
+				if (begin_rendering_system())
 				{
 					switch (render_target)
 					{
@@ -313,7 +313,7 @@ void draw_application_horizon_objects(void)
 								func_4371a0(func_45e630());
 							break;
 					}
-					func_43f6d0();
+					end_rendering_system();
 				}
 			}
 		}
@@ -400,7 +400,7 @@ void draw_application_track_sectors(void)
 				else
 					set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 1, 0);
-				if (func_43f4e0())
+				if (begin_rendering_system())
 				{
 					VECTOR *scan_origin;
 					int number_of_sectors;
@@ -455,7 +455,7 @@ void draw_application_track_sectors(void)
 					func_46f890();
 					if (render_target == RENDER_TARGET_MAIN && ((SESSION_ENTITY *)get_session_entity()->data)->data_54)
 						func_468b60(scan_origin);
-					func_43f6d0();
+					end_rendering_system();
 				}
 			}
 		}
@@ -486,7 +486,7 @@ void draw_application_track_objects(void)
 				else
 					set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 1, 0);
-				if (func_43f4e0())
+				if (begin_rendering_system())
 				{
 					switch (render_target)
 					{
@@ -502,7 +502,7 @@ void draw_application_track_objects(void)
 							break;
 					}
 					func_43faf0(0);
-					func_43f6d0();
+					end_rendering_system();
 				}
 			}
 		}
@@ -527,7 +527,7 @@ void draw_application_misc_3d_objects(void)
 					set_current_3d_render_list(render_info->render_list);
 					set_application_3d_environment_settings(render_info, 4);
 					func_51a920(render_info, 0, 0, 0);
-					if (func_43f4e0())
+					if (begin_rendering_system())
 					{
 						switch (render_target)
 						{
@@ -537,7 +537,7 @@ void draw_application_misc_3d_objects(void)
 								break;
 						}
 						func_43faf0(0);
-						func_43f6d0();
+						end_rendering_system();
 					}
 				}
 			}
@@ -568,11 +568,11 @@ void draw_application_3d_objects(void)
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
-						if (func_43f4e0())
+						if (begin_rendering_system())
 						{
 							func_515610(render_info);
 							func_43faf0(0);
-							func_43f6d0();
+							end_rendering_system();
 						}
 						break;
 				}
@@ -602,11 +602,11 @@ void draw_application_translucent_lists(void)
 				set_current_3d_render_list(render_info->render_list);
 				set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 0, 0);
-				if (func_43f4e0())
+				if (begin_rendering_system())
 				{
 					func_43fb90();
 					clear_3d_scene_nonzbuffered_objects();
-					func_43f6d0();
+					end_rendering_system();
 				}
 			}
 		}
@@ -622,10 +622,10 @@ void draw_application_3d_fog_effect(void)
 	{
 		set_application_3d_environment_settings(render_info, 4);
 		func_51a920(render_info, 0, 0, 0);
-		if (func_43f4e0())
+		if (begin_rendering_system())
 		{
 			func_44cc40(func_45e7a0());
-			func_43f6d0();
+			end_rendering_system();
 		}
 	}
 }
@@ -650,7 +650,7 @@ void draw_application_light_flare_systems(void)
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
-						if (func_43f4e0())
+						if (begin_rendering_system())
 						{
 							func_445a30(render_info->flare_list);
 							if (render_target == RENDER_TARGET_MAIN)
@@ -659,7 +659,7 @@ void draw_application_light_flare_systems(void)
 								func_4470f0(0);
 							func_4463b0();
 							func_469790(&visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors);
-							func_43f6d0();
+							end_rendering_system();
 						}
 						break;
 				}
@@ -710,10 +710,10 @@ void draw_application_3d_special_effect_layers(void)
 			}
 			else
 				func_44ae90(2);
-			if (func_43f4e0())
+			if (begin_rendering_system())
 			{
 				func_44ade0(game_delta_time);
-				func_43f6d0();
+				end_rendering_system();
 			}
 		}
 	}
@@ -738,10 +738,10 @@ void draw_application_3d_special_effect_layers(void)
 			}
 			else
 				func_44ae90(2);
-			if (func_43f4e0())
+			if (begin_rendering_system())
 			{
 				func_44ade0(game_delta_time);
-				func_43f6d0();
+				end_rendering_system();
 			}
 		}
 	}
@@ -769,7 +769,7 @@ void draw_application_3d_drafting_effect(void)
 		{
 			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
-			if (func_43f4e0())
+			if (begin_rendering_system())
 			{
 				float effect_strength = get_application_drafting_effect_strength(player_index);
 				float x1;
@@ -788,7 +788,7 @@ void draw_application_3d_drafting_effect(void)
 				centre_x = (x1 + x2) * 0.5f;
 				centre_y = (y1 + y2) * 0.5f;
 				func_44dc10(x1, y1, x2, y2, centre_x, centre_y, centre_colour, effect_colour, effect_strength);
-				func_43f6d0();
+				end_rendering_system();
 			}
 		}
 	}
@@ -851,19 +851,19 @@ void func_51b9c0(void)
 				{
 					set_application_3d_environment_settings(render_info, 4);
 					func_51a920(render_info, 0, 0, 0);
-					if (func_43f4e0())
+					if (begin_rendering_system())
 					{
 						boost = func_51a810();
 						func_45d590(boost, strength);
-						func_43f6d0();
+						end_rendering_system();
 					}
 				}
 			}
 		}
-		if (func_43f4e0())
+		if (begin_rendering_system())
 		{
 			func_45d720();
-			func_43f6d0();
+			end_rendering_system();
 		}
 	}
 }
@@ -898,7 +898,7 @@ void func_51bb30(void)
 						{
 							set_application_3d_environment_settings(render_info, 4);
 							func_51a920(render_info, 0, 0, 0);
-							if (func_43f4e0())
+							if (begin_rendering_system())
 							{
 								float y1;
 								float y2;
@@ -925,7 +925,7 @@ void func_51bb30(void)
 								centre_x = (x1 + x2) * 0.5f;
 								centre_y = (y1 + y2) * 0.5f;
 								func_44dc10(x1, y1, x2, y2, centre_x, centre_y, centre_colour, edge_colour, strength);
-								func_43f6d0();
+								end_rendering_system();
 							}
 						}
 						break;
@@ -954,24 +954,24 @@ void draw_application_particle_systems(void)
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
-						if (func_43f4e0())
+						if (begin_rendering_system())
 						{
 							func_469860(7);
 							func_46b870(player_index);
 							func_46d6f0();
 							func_46d640();
 							func_46c300();
-							func_43f6d0();
+							end_rendering_system();
 						}
 						break;
 					case RENDER_TARGET_MIRROR:
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
-						if (func_43f4e0())
+						if (begin_rendering_system())
 						{
 							func_469860(4);
-							func_43f6d0();
+							end_rendering_system();
 						}
 						break;
 				}
@@ -1003,7 +1003,7 @@ void func_51bda0(void)
 							set_current_3d_render_list(render_info->render_list);
 							set_application_3d_environment_settings(render_info, 4);
 							func_51a920(render_info, 0, 0, 0);
-							if (func_43f4e0())
+							if (begin_rendering_system())
 							{
 								VIEW_CAR *car;
 
@@ -1100,7 +1100,7 @@ void func_51bda0(void)
 									car = car->prev;
 								}
 								func_43faf0(0);
-								func_43f6d0();
+								end_rendering_system();
 							}
 							break;
 					}
@@ -1134,7 +1134,7 @@ void func_51c250(void)
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
 						func_51a920(render_info, 0, 0, 0);
-						if (func_43f4e0())
+						if (begin_rendering_system())
 						{
 							VIEW_CAR *car;
 
@@ -1223,7 +1223,7 @@ void func_51c250(void)
 								car = car->prev;
 							}
 							func_43faf0(0);
-							func_43f6d0();
+							end_rendering_system();
 						}
 						break;
 				}
@@ -1236,7 +1236,7 @@ void func_51c670(void)
 {
 	int player_index;
 
-	func_43f790();
+	wait_rendering_system();
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
@@ -1246,14 +1246,14 @@ void func_51c670(void)
 			set_current_3d_render_list(render_info->render_list);
 			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
-			if (func_43f4e0())
+			if (begin_rendering_system())
 			{
 				draw_debug_lines();
 				draw_debug_objects();
 				func_43faf0(0);
-				func_43f6d0();
+				end_rendering_system();
 			}
 		}
 	}
-	func_43f780();
+	flush_rendering_system();
 }

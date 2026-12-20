@@ -224,7 +224,7 @@ typedef struct
 extern int data_8f20b0[];		/* the surface type of each texture */
 extern RGB_COLOUR default_font_colour;
 
-extern VECTOR *func_42b560(VECTOR *result, VECTOR *vector);
+extern VECTOR *vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
@@ -1129,7 +1129,7 @@ void set_tyremark_light(VECTOR *direction)
 	light.y = 0.0f;
 	light.z = -func_45e760().x;
 	light.w = 1.0f;
-	func_42b560(&light, &light);
+	vector_xyz_safe_normalise_function(&light, &light);
 	dot = vector_xyz_dot_product_function(direction, &light);
 	dot *= 0.5f;
 	dot += 0.5f;

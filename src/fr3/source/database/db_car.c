@@ -70,7 +70,7 @@ extern float data_5948c0;
 extern struct DATABASE_BRAKE_STRUCT *get_database_brake_data(char *name);
 extern struct DATABASE_CAR_SOUND_STRUCT *get_database_car_sound_data(char *name);
 extern struct DATABASE_CONTROL_STRUCT *get_database_control_data(char *name);
-extern float func_42b780(VECTOR *a, VECTOR *b);
+extern float vector_xyz_dot_product_function(VECTOR *a, VECTOR *b);
 
 void destroy_car_database_element(void *car_data_ptr);
 float get_car_data_final_drive_ratio_for_given_top_speed(DATABASE_CAR *car_data, float top_speed);
@@ -464,7 +464,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	downforce = 0.0f;
 	for (aerofoil = car_data->body->aerofoil_list; aerofoil; aerofoil = aerofoil->next)
 	{
-		float gap = func_42b780(&aerofoil->normal, &model_relative_wind_direction);
+		float gap = vector_xyz_dot_product_function(&aerofoil->normal, &model_relative_wind_direction);
 
 		if (gap > 0.0f)
 		{

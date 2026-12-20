@@ -24,7 +24,7 @@ extern ENTITY *get_session_entity(void);
 extern ENTITY *func_4da840(char *name, char *group, float interpolant, float offset, int x);
 extern int func_528750(float interpolant, int a);
 extern void func_5296c0(float interpolant, int index, float offset, VECTOR *position);
-extern double func_42b950(VECTOR *a, VECTOR *b);
+extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void func_4f9b70(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
 extern int func_4f9e10(ENTITY **a, ENTITY **b);
 extern void insert_trigs_entity_into_update_list(ENTITY *en);
@@ -168,7 +168,7 @@ void check_next_trigger(ENTITY *car_en, int force)
 		float distance;
 		VECTOR *position = &car_raw->viewpoint.position;
 
-		distance = (float)func_42b950(position, &((TRIGS_ENTITY *)trigger_en->data)->position);
+		distance = (float)vector_xyz_sqr_range(position, &((TRIGS_ENTITY *)trigger_en->data)->position);
 		radius_squared = ((TRIGS_ENTITY *)trigger_en->data)->radius_squared;
 		if (force || distance < radius_squared)
 		{
