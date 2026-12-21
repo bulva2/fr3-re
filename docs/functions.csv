@@ -4923,7 +4923,7 @@ address,size,name,status,score
 0x004d99a0,27,overload_obstacle_draw_functions,matching,100.00
 0x004d99c0,94,destroy_obstacle_entity_fn,matching,100.00
 0x004d9a20,26,overload_obstacle_destroy_functions,matching,100.00
-0x004d9a40,35,overload_obstacle_functions,matching,100.00
+0x004d9a40,35,overload_obstacle_functions,nonmatching,100.00
 0x004d9a70,62,initialise_obstacle_entity,matching,100.00
 0x004d9ab0,48,insert_obstacle_entity_into_update_list,matching,100.00
 0x004d9ae0,31,set_obstacle_first_child,matching,100.00
@@ -4938,9 +4938,9 @@ address,size,name,status,score
 0x004d9d30,36,get_obstacle_root_data,matching,100.00
 0x004d9d60,271,overload_obstacle_list_functions,matching,100.00
 0x004d9e70,10,overload_obstacle_message_responses,matching,100.00
-0x004d9e80,1359,update_obstacle_entity_fn,todo,
-0x004da3d0,94,func_4da3d0,todo,
-0x004da430,11,func_4da430,todo,
+0x004d9e80,1359,update_obstacle_entity_fn,nonmatching,95.48
+0x004da3d0,94,func_4da3d0,matching,100.00
+0x004da430,11,overload_obstacle_update_functions,matching,100.00
 0x004da440,708,initialise_obstacle_entities,matching,100.00
 0x004da710,193,reset_obstacle_entities,matching,100.00
 0x004da7e0,93,destroy_obstacle_entities,matching,100.00

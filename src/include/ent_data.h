@@ -361,7 +361,7 @@ typedef struct
 	short data_10;
 	short data_12;
 	VIEWPOINT viewpoint;
-	char data_54[0x10];
+	VECTOR velocity;
 	float total_interpolant;
 	float interpolant;
 	char data_6c[0xc];
@@ -374,9 +374,10 @@ typedef struct
 	unsigned char resettable : 1;
 	unsigned char data_a8_2 : 1;
 	unsigned char visible : 1;
-	char data_a9[0x7];
+	char data_a9[0x3];
+	float update_timer;
 	float offset;
-	char data_b4[0x4];
+	float data_b4;
 	float start_interpolant;
 	VECTOR scale;							/* of its body: x, y, z and average */
 	VECTOR start_position;

@@ -3048,7 +3048,9 @@ address,name,kind,first seen
 0x004d9d30,get_obstacle_root_data_,code,src\unnamed\ob_list.c
 0x004d9d60,overload_obstacle_list_functions_,code,src\unnamed\ob_list.c
 0x004d9e70,overload_obstacle_message_responses_,code,src\unnamed\ob_msgs.c
-0x004da430,func_4da430_,code,src\unnamed\ob_funcs.c
+0x004d9e80,update_obstacle_entity_fn_,code,src\unnamed\ob_updt.c
+0x004da3d0,func_4da3d0_,code,src\unnamed\ob_updt.c
+0x004da430,overload_obstacle_update_functions_,code,src\unnamed\ob_updt.c
 0x004da440,initialise_obstacle_entities_,code,src\unnamed\ob_ents.c
 0x004da710,reset_obstacle_entities_,code,src\unnamed\ob_ents.c
 0x004da7e0,destroy_obstacle_entities_,code,src\unnamed\ob_ents.c

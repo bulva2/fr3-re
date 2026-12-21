@@ -206,6 +206,17 @@ reuse (`y *= pitch`, `bits += ...`), a colour local, dead stores of 0/other loca
   `__CHP` call; ours pushes first. Statement orders, types, chained assignments, locals and folded blocks don't change it, and
   `cgtrace.py --solve` finds nothing: it is scheduling, not allocation.
 
+## ob_updt.c (object 372, 0x4d9e80-0x4da43b): update_obstacle_entity_fn, 6 instructions
+
+The reset branch keeps the track object in EDX (raw in ECX) where the original has EBX (raw in EDX); everything else
+matches, func_4da3d0 and the overload match by instructions. `cgtrace.py --solve` finds no creation order that fixes it
+("not an ordering problem"). Ruled out: the track object as a separate block local or reused function-scope local,
+nested/swapped `valid_to_reset && track_object`, valid_to_reset/car_en/flag at function scope, `func_464190(en->data->x)`,
+dead stores, ~20,000 searchsrc.py variants (auto and ref/ob_updt/t1-t5.py). What got it from 162 to 6: a block-scoped
+`track` for the first call, a `released` local for the last release, `VECTOR *position = &car->viewpoint.position;`
+first in the car loop (FR2's register `pos`), member-by-member copies in natural order, `sqr_interpolant` and the
+search's declaration orders.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
