@@ -525,7 +525,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 514 | `4f9b70-4f9e2e` | 7 | 4 | ? | unnamed/obj514.c |
 | 515 | `4f9e30-501a94` | 48 |  | ? |  |
 | 516 | `501aa0-508671` | 35 |  | \fr3\source\physics\phy_coll.c |  |
-| 517 | `508680-508c83` | 10 |  | ? |  |
+| 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 |  | ? |  |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
 | 520 | `50b3f0-51378d` | 82 |  | ? |  |
