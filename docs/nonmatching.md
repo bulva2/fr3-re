@@ -539,3 +539,20 @@ around there should finish it. Ruled out: `flag_10`/`flag_11` instead of re-read
 combinations of the eleven), a player pointer for the pedal blocks, both operand orders of the pedal comparisons, an
 early-return guard instead of the nested `if`, and `(signed char)car_model->data_13[0]` for the steering value (28,
 where `*(int *)&car_model->data_5[0xb] >> 24` gives 12).
+
+## restore_completed_goals (0x499ae0, src/fr3/source/unlock/reward.c): `imul` or shifts, 7 instructions
+
+The source is right: it matches byte for byte whenever the compiler hoists the row size (20) into a temp whose address ends in 00
+(CLAUDE.md, "`imul` or shifts is an accident of heap addresses"; `tools/mulwatch.py`). The original needs `imul` in add_goal_rewards and
+award_goal and shifts in get_next_goal_reward and in this one. `driver.h` and `save.h` give the first three; check_all_goals after it only
+fails because of the length. Ruled out: about 10,000 header sets (all single headers, pairs and up to four of the plausible ones, with and
+without db_comp.h and db_track.h). Many give this function its shifts, but then not get_next_goal_reward. Spellings of
+reset_completed_goals and of this function don't move its address.
+
+## func_51adb0 (0x51adb0, src/unnamed/draw3d.c): 2 instructions, 5 bytes short
+
+Matched before `-ol+` was found, so the old spelling was made for the wrong flags. All later functions of the file have 0 differing
+instructions in objdis.py or their own older ones, and only count as nonmatching because of the shift. The loop's limit
+(`shadow_index + max_shadows`, made by the compiler from `shadow_count < max_shadows`) comes out as `mov eax,[max]; add eax,ebx`, the
+original has `mov edx,[max]; lea eax,[ebx+edx]`: the operands the other way round, one swap by the unroller more or less. Ruled out
+(10,000 variants with the right flags): both sums, `for`/`while`, inner and outer loop shapes, a named limit or running index.

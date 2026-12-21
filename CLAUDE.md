@@ -749,5 +749,19 @@ Worked:
   broke with the random number in a block-scoped local, `random = (seed >> 16) & 0x7fff; random %= n;`. `&highscores[car_group]` written
   out at each use (no `table` local) fixed a spilled parameter in the same file: a repeated expression raises the base's savings.
 
+- **`imul` or shifts is an accident of heap addresses** (Dec 21 2026): in a loop, constants are hoisted into temps (OW `cachecon.c`), and
+  `MulToShiftAdd` (`multiply.c`, 0x6947f0ec in wccd386.dll) then tests the *temp's* `const_type`, which is the low byte of its own address.
+  00 gives shifts, anything else `imul`. This is the "imul/shift edge" above: path length, headers and earlier functions move the address.
+  `python tools/mulwatch.py <file>` prints the addresses. Get everything else right first, then sweep headers. searchsrc.py compiles
+  at another path length, so its count for such a function can be wrong both ways. Under a debugger set `_NO_DEBUG_HEAP=1`, or addresses differ.
+- **A local reused for a second value:** `int word = id / 32; id -= word * 32; x[word] |= 1 << id;` matched three functions of reward.c
+  where a separate `bit` had failed in 1,000 variants; `strength = expr; strength = CLAMP(strength);` one in vibrate.c.
+- **Operand order of comparisons sets the scratch register rover:** all of a file's tests written the same way round (`goal->a == a`) fixed
+  check_goals and find_next_goal, where a mixture was 22 and 12 instructions off.
+- `xor ecx, eax` after `cmp eax, imm; jne` is `x = 0` (the compiler knows both are equal): look for a variable cleared before the loop.
+- `int a; ... a = 0;` after two calls instead of `int a = 0;` in the declaration moved registers through all of load_objectives. `reward = add(...);
+  f(goal, level, reward, 0);` pushes the 0 after the inner call, the nested call before it.
+- Take a table's real name before searching: a stand-in changes the number of symbols, and with it the order of stack slots.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
