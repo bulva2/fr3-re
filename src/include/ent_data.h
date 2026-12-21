@@ -371,16 +371,21 @@ typedef struct
 	LIST_LINK obstacle_link;
 	LIST_LINK obstacle_gameplay_link;
 	unsigned char data_a8_0 : 1;
-	unsigned char data_a8_1 : 2;
+	unsigned char resettable : 1;
+	unsigned char data_a8_2 : 1;
 	unsigned char visible : 1;
-	char data_a9[0xf];
+	char data_a9[0x7];
+	float offset;
+	char data_b4[0x4];
 	float start_interpolant;
-	char data_bc[0x10];
+	VECTOR scale;							/* of its body: x, y, z and average */
 	VECTOR start_position;
 	VIEWPOINT start_viewpoint;
 	int object_shape;
 	char *object;
-	char data_124[0xc];
+	struct DATABASE_BODY *body;
+	struct DATABASE_MATERIAL_STRUCT *material;
+	struct TRACK_OBJECT_STRUCT *track_object;	/* NULL if a script placed it */
 } OBSTACLE_ENTITY;
 
 typedef struct

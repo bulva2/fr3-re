@@ -21,7 +21,7 @@ enum
 
 extern ENTITY *get_track_entity(void);
 extern ENTITY *get_session_entity(void);
-extern ENTITY *func_4da840(char *name, char *group, float interpolant, float offset, int x);
+extern ENTITY *create_script_positioned_obstacle(char *name, char *group, float interpolant, float offset, int x);
 extern int func_528750(float interpolant, int a);
 extern void func_5296c0(float interpolant, int index, float offset, VECTOR *position);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
@@ -51,12 +51,12 @@ ENTITY *create_trigs_entity(int type, float interpolant, float offset, float rad
 	switch (type)
 	{
 		case TRIGS_TYPE_GATE_LEAD:
-			((TRIGS_ENTITY *)en->data)->left_cone = func_4da840("LEADERCONE", "CONE", interpolant, offset - radius, update);
-			((TRIGS_ENTITY *)en->data)->right_cone = func_4da840("LEADERCONE", "CONE", interpolant, offset + radius, update);
+			((TRIGS_ENTITY *)en->data)->left_cone = create_script_positioned_obstacle("LEADERCONE", "CONE", interpolant, offset - radius, update);
+			((TRIGS_ENTITY *)en->data)->right_cone = create_script_positioned_obstacle("LEADERCONE", "CONE", interpolant, offset + radius, update);
 			break;
 		case TRIGS_TYPE_GATE_MAIN:
-			((TRIGS_ENTITY *)en->data)->left_cone = func_4da840("MARKER_CONE", "CONE", interpolant, offset - radius, update);
-			((TRIGS_ENTITY *)en->data)->right_cone = func_4da840("MARKER_CONE", "CONE", interpolant, offset + radius, update);
+			((TRIGS_ENTITY *)en->data)->left_cone = create_script_positioned_obstacle("MARKER_CONE", "CONE", interpolant, offset - radius, update);
+			((TRIGS_ENTITY *)en->data)->right_cone = create_script_positioned_obstacle("MARKER_CONE", "CONE", interpolant, offset + radius, update);
 			break;
 		case TRIGS_TYPE_RELAY_PARTNER_START:
 			break;

@@ -381,7 +381,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 370 | `4d9a70-4d9e6f` | 13 | 13 | ? | unnamed/ob_init.c, unnamed/ob_list.c |
 | 371 | `4d9e70-4d9e7a` | 1 | 1 | ? | unnamed/ob_msgs.c |
 | 372 | `4d9e80-4da43b` | 3 |  | ? |  |
-| 373 | `4da440-4da9f6` | 5 |  | ? |  |
+| 373 | `4da440-4da9f6` | 5 | 5 | ? | unnamed/ob_ents.c |
 | 374 | `4daa00-4db2cb` | 25 | 24 | \fr3\source\entity\mobile\soundeff\soundeff.c + \fr3\source\entity\mobile\soundeff\se_creat.c | fr3/source/entity/mobile/soundeff/se_creat.c, fr3/source/entity/mobile/soundeff/soundeff.c |
 | 375 | `4db2d0-4db548` | 8 | 8 | \fr3\source\entity\mobile\soundeff\se_dstry.c | fr3/source/entity/mobile/soundeff/se_dstry.c |
 | 376 | `4db550-4db56e` | 1 | 1 | ? | unnamed/se_funcs.c |

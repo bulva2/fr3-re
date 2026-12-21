@@ -1060,6 +1060,8 @@ address,name,kind,first seen
 0x0045dcd0,func_45dcd0_,code,src\unnamed\gamesys.c
 0x0045dce0,func_45dce0_,code,src\fr3\source\app3d\app3d.c
 0x0045ddf0,func_45ddf0_,code,src\fr3\source\app3d\app3d.c
+0x0045e170,func_45e170_,code,src\unnamed\ob_ents.c
+0x0045e180,func_45e180_,code,src\unnamed\ob_ents.c
 0x0045e3c0,func_45e3c0_,code,src\fr3\source\app3d\app3d.c
 0x0045e3d0,func_45e3d0_,code,src\fr3\source\app3d\app3d.c
 0x0045e3e0,func_45e3e0_,code,src\fr3\source\app3d\app3d.c
@@ -1081,6 +1083,7 @@ address,name,kind,first seen
 0x0045e7a0,func_45e7a0_,code,src\fr3\source\app3d\app3d.c
 0x0045e7b0,func_45e7b0_,code,src\fr3\source\app3d\efftex.c
 0x0045e7e0,func_45e7e0_,code,src\fr3\source\app3d\app3d.c
+0x00464080,func_464080_,code,src\unnamed\ob_ents.c
 0x004642a0,func_4642a0_,code,src\unnamed\draw3d.c
 0x00464950,func_464950_,code,src\unnamed\draw3d.c
 0x00464a40,func_464a40_,code,src\unnamed\ob_creat.c
@@ -3030,7 +3033,11 @@ address,name,kind,first seen
 0x004d9d60,overload_obstacle_list_functions_,code,src\unnamed\ob_list.c
 0x004d9e70,overload_obstacle_message_responses_,code,src\unnamed\ob_msgs.c
 0x004da430,func_4da430_,code,src\unnamed\ob_funcs.c
-0x004da840,func_4da840_,code,src\fr3\source\entity\trigs\trigs.c
+0x004da440,initialise_obstacle_entities_,code,src\unnamed\ob_ents.c
+0x004da710,reset_obstacle_entities_,code,src\unnamed\ob_ents.c
+0x004da7e0,destroy_obstacle_entities_,code,src\unnamed\ob_ents.c
+0x004da840,create_script_positioned_obstacle_,code,src\unnamed\ob_ents.c
+0x004da990,destroy_script_positioned_obstacle_entities_,code,src\unnamed\ob_ents.c
 0x004daa00,play_sound_effect_samples_,code,src\fr3\source\entity\mobile\soundeff\soundeff.c
 0x004daa80,play_sound_effect_sample_,code,src\fr3\source\entity\mobile\soundeff\soundeff.c
 0x004dab00,play_sound_effect_group_,code,src\fr3\source\entity\mobile\soundeff\soundeff.c
@@ -3296,7 +3303,10 @@ address,name,kind,first seen
 0x004ea040,calculate_ai_racing_accelerations_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
 0x004eadb0,func_4eadb0_,code,src\unnamed\track.c
 0x004eae80,func_4eae80_,code,src\unnamed\track.c
-0x004eaeb0,func_4eaeb0_,code,src\unnamed\physcube.c
+0x004eaeb0,func_4eaeb0_,code,src\unnamed\ob_ents.c
+0x004eaf30,func_4eaf30_,code,src\unnamed\ob_ents.c
+0x004eaf40,func_4eaf40_,code,src\unnamed\ob_ents.c
+0x004eaf60,func_4eaf60_,code,src\unnamed\ob_ents.c
 0x004eb1c0,create_sector_entity_fn_,code,src\unnamed\sc_creat.c
 0x004eb220,overload_sector_create_functions_,code,src\unnamed\sc_creat.c
 0x004eb230,destroy_sector_entity_fn_,code,src\unnamed\sc_dstry.c
