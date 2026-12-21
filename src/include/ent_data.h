@@ -94,7 +94,8 @@ typedef struct
 {
 	LIST_LINK update_link;
 	int sub_type;
-	char data_10[0x4];
+	short data_10;
+	short current_vertex;
 	VIEWPOINT viewpoint;
 	char data_54[0x10];
 	float total_interpolant;
@@ -116,7 +117,9 @@ typedef struct
 	char data_c8[0x8];
 	int machine_id;
 	float speed;
-	char data_d8[0x38];
+	char data_d8[0xc];
+	float maximum_deceleration;
+	char data_e8[0x28];
 	float last_trigger_interpolant;
 	char data_114[0x8];
 	int control_type;

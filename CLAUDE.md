@@ -702,6 +702,8 @@ Worked:
   `player_count` local before it.
 - **`mov [x],0` can be a float member set to `0.0f`**: as an int it gave the same instruction but moved an earlier, independent store
   (ui_carob.c, after 10,000 store orders had failed). Try the type of unknown members before store orders.
+- **Slots of a clamp that no declaration order gives:** the macro's argument is an expression (`CLAMP((speed - 7.0f) / 75.0f, 0, 1)`), which
+  the compiler keeps in a temp of its own, not in a local (bh_race.c, after 20,000 variants with a local had failed).
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

@@ -431,7 +431,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 420 | `4e6820-4e6e4f` | 10 |  | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c |  |
 | 421 | `4e6e50-4e86f1` | 17 |  | ? |  |
 | 422 | `4e8700-4e9e84` | 22 |  | ? |  |
-| 423 | `4e9e90-4ea114` | 3 |  | ? |  |
+| 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
 | 424 | `4ea120-4eb1b1` | 18 |  | ? |  |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |
 | 426 | `4eb230-4eb27a` | 2 | 2 | ? | unnamed/sc_dstry.c |

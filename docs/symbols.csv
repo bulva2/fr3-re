@@ -3166,6 +3166,12 @@ address,name,kind,first seen
 0x004e6810,overload_driver_update_functions_,code,src\fr3\source\entity\people\driver\dr_updt.c
 0x004e6c20,func_4e6c20_,code,src\fr3\source\entity\gameplay\gameplay.c
 0x004e6cc0,func_4e6cc0_,code,src\fr3\source\entity\people\driver\dr_updt.c
+0x004e84c0,func_4e84c0_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
+0x004e8820,get_smallest_lookahead_acceleration_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
+0x004e89f0,calc_braking_time_and_distance_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
+0x004e9e90,get_steering_lookahead_distance_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
+0x004e9f70,calculate_ai_racing_steering_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
+0x004ea040,calculate_ai_racing_accelerations_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
 0x004eadb0,func_4eadb0_,code,src\unnamed\track.c
 0x004eae80,func_4eae80_,code,src\unnamed\track.c
 0x004eaeb0,func_4eaeb0_,code,src\unnamed\physcube.c
@@ -4097,7 +4103,8 @@ address,name,kind,first seen
 0x00527950,get_competition_table_position_,code,src\fr3\source\ui\ui_scrns\ui_endc.c
 0x00527b90,func_527b90_,code,src\fr3\source\ui\ui_scrns\ui_file.c
 0x00527bf0,func_527bf0_,code,src\fr3\source\ui\ui_scrns\ui_cmpr.c
-0x00528750,func_528750_,code,src\fr3\source\entity\trigs\trigs.c
+0x00528750,func_528750_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
+0x00528bd0,get_position_with_offset_on_racing_line_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
 0x00528fc0,func_528fc0_,code,src\unnamed\gamesys.c
 0x00529620,func_529620_,code,src\unnamed\dt_init.c
 0x005296c0,func_5296c0_,code,src\fr3\source\entity\trigs\trigs.c
@@ -5546,4 +5553,4 @@ address,name,kind,first seen
 0x008f95b0,_track_surface_database,data,src\fr3\source\database\db_track.c
 0x008f9c30,_competition_table,data,src\unnamed\competit.c
 0x008f9c60,_competition,data,src\unnamed\competit.c
-0x008f9e70,_data_8f9e70,data,src\unnamed\ca_cover.c
+0x008f9e70,_data_8f9e70,data,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
