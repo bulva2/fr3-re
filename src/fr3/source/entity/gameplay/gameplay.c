@@ -5,6 +5,7 @@
 #include <string.h>
 #include <debug.h>
 #include <entity.h>
+#include <gametype.h>
 
 #define MAX_GAMEPLAY_MESSAGES 50
 #define GAMEFLOW_STATE_6 6
@@ -52,7 +53,7 @@ extern int func_492a30(void);
 extern void initialise_network_race(void);
 extern void func_4f1a10(void);
 extern void func_4f5bb0(float a, float b);
-extern void func_4f2310(void);
+extern void initialise_duel_gameplay(void);
 extern void func_4f27b0(void);
 extern void func_4f2db0(void);
 extern void func_4f36d0(void);
@@ -110,42 +111,42 @@ void initialise_gameplay_system(int game_type)
 	set_all_gameplay_function_ptrs_to_null();
 	switch (game_type)
 	{
-		case MESSAGE_TYPE_LINK_CHILD:
+		case GAME_TYPE_RACING:
 			func_4f3e90(0);
 			if (func_492a30())
 				goto online; /* the block sits after case 7 in the original */
 			break;
-		case MESSAGE_TYPE_GAMEPLAY_PAUSE_RACE:
+		case GAME_TYPE_DRAFTING:
 			func_4f1a10();
 			break;
-		case MESSAGE_TYPE_GAMEPLAY_PER_CAR_COLLISION:
+		case GAME_TYPE_DRIVING_SKILLS:
 			func_4f5bb0(0.0f, 0.0f);
 			break;
-		case MESSAGE_TYPE_GAMEPLAY_END_RACE:
-			func_4f2310();
+		case GAME_TYPE_DUEL:
+			initialise_duel_gameplay();
 			break;
-		case MESSAGE_TYPE_UNLINK_CHILD:
+		case GAME_TYPE_ELIMINATION:
 			func_4f27b0();
 			break;
-		case MESSAGE_TYPE_UNLINK_PARENT:
+		case GAME_TYPE_OVERTAKE:
 			func_4f2db0();
 			break;
-		case MESSAGE_TYPE_GAMEPLAY_PER_FRAME:
+		case GAME_TYPE_RACELINE:
 			func_4f36d0();
 			break;
 		online:
 			initialise_network_race();
 			break;
-		case MESSAGE_TYPE_LINK_PARENT:
+		case GAME_TYPE_RACING_BOOST:
 			func_4f3e90(1);
 			break;
-		case MESSAGE_TYPE_GAMEPLAY_PER_LAP:
+		case GAME_TYPE_RELAY:
 			func_4f44d0();
 			break;
-		case MESSAGE_TYPE_GAMEPLAY_AI:
+		case GAME_TYPE_SECONDS_OUT:
 			func_4f53f0();
 			break;
-		case MESSAGE_TYPE_GAMEPLAY_364:
+		case GAME_TYPE_TIMEATTACK:
 			initialise_timeattack_gameplay();
 			break;
 		default:

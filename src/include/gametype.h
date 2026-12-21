@@ -25,6 +25,20 @@
 #define NUM_RUMBLE_TYPES 11
 #define NUM_SPEECH_EVENT_TYPES 226
 
+/* the game types; macros, so they take no symbol handles */
+#define GAME_TYPE_INVALID 0
+#define GAME_TYPE_RACING 1
+#define GAME_TYPE_RACING_BOOST 2
+#define GAME_TYPE_ELIMINATION 3
+#define GAME_TYPE_OVERTAKE 4
+#define GAME_TYPE_DUEL 5
+#define GAME_TYPE_DRAFTING 6
+#define GAME_TYPE_RACELINE 7
+#define GAME_TYPE_RELAY 8
+#define GAME_TYPE_DRIVING_SKILLS 9
+#define GAME_TYPE_SECONDS_OUT 10
+#define GAME_TYPE_TIMEATTACK 11
+
 typedef struct CAR_GROUP_INFO_STRUCT
 {
 	int car_group_type;
