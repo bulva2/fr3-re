@@ -781,5 +781,12 @@ Worked:
   ones, then climb from the best with 1-3 changes a step (seconds.c `draw_seconds_out_icons`: 52, 13, 9, 0). The twin in drivskil.c took one climb.
 - Float terms that each have an unused slot are named locals (`gate_time = n * a; ... return (time - gate_time - fifth_gate_time) * tuning;`).
 
+- **A register saved but never used** (EBX pushed, no other trace) can come from a block the compiler dropped late: a `switch` on a local that is
+  always 0 (`xor eax,eax; jmp [eax+table]`) whose unreachable `default:` holds the error macro (EBX is its third argument). The error's strings
+  stay in the object's constants: read what lies in front of its floats, that also gave the file its name (dispanim.c).
+- `mov eax,[float]; mov [esp],eax` for a float argument is a float local (`float time = frame_time; f(time);`), `push [mem]` the global itself.
+- A run of `int x1, y1, x2, y2` and `float t, width, height` in the wrong slots: try the natural grouped order first, before random ones.
+- A clear or an assignment before a block of reads may have been written after it: raceline.c's `on_line = 0;` (a zero kept in a register).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -423,7 +423,7 @@ address,name,kind,first seen
 0x00416530,func_416530_,code,src\unnamed\at4371a0.c
 0x00416580,func_416580_,code,src\unnamed\fog.c
 0x004165e0,func_4165e0_,code,src\modules5\3d\pc\3dskid.c
-0x00416680,func_416680_,code,src\unnamed\at428ec0.c
+0x00416680,func_416680_,code,src\modules5\graphics\pc\dispanim.c
 0x004166d0,func_4166d0_,code,src\modules5\3d\pc\3dskid.c
 0x004168a0,func_4168a0_,code,src\modules5\3d\pc\3dskid.c
 0x00416960,func_416960_,code,src\unnamed\d3dflush.c
@@ -545,6 +545,18 @@ address,name,kind,first seen
 0x00428fc0,func_428fc0_,code,src\unnamed\at428fc0.c
 0x00428fe0,func_428fe0_,code,src\unnamed\at428fc0.c
 0x00429080,func_429080_,code,src\unnamed\at428fc0.c
+0x004290b0,initialise_frame_buffer_animation_,code,src\modules5\graphics\pc\dispanim.c
+0x00429130,draw_frame_buffer_animation_,code,src\modules5\graphics\pc\dispanim.c
+0x00429340,draw_transition_value_fade_,code,src\modules5\graphics\pc\dispanim.c
+0x00429390,draw_transition_pulse_,code,src\modules5\graphics\pc\dispanim.c
+0x00429400,draw_transition_fade_,code,src\modules5\graphics\pc\dispanim.c
+0x00429480,draw_transition_slide_,code,src\modules5\graphics\pc\dispanim.c
+0x00429520,draw_transition_wipe_,code,src\modules5\graphics\pc\dispanim.c
+0x004295f0,draw_transition_zoom_,code,src\modules5\graphics\pc\dispanim.c
+0x004296b0,draw_transition_open_,code,src\modules5\graphics\pc\dispanim.c
+0x00429740,draw_transition_close_,code,src\modules5\graphics\pc\dispanim.c
+0x004297d0,draw_transition_source_rectangle_,code,src\modules5\graphics\pc\dispanim.c
+0x00429860,draw_transition_destination_rectangle_,code,src\modules5\graphics\pc\dispanim.c
 0x004298d0,func_4298d0_,code,src\unnamed\obj077.c
 0x0042a040,func_42a040_,code,src\modules5\3d\3denvset.c
 0x0042a2a0,func_42a2a0_,code,src\fr3\source\app3d\app3d.c
@@ -1064,6 +1076,8 @@ address,name,kind,first seen
 0x004490f0,func_4490f0_,code,src\unnamed\at4371a0.c
 0x0044ad50,func_44ad50_,code,src\unnamed\at436120.c
 0x0044add0,func_44add0_,code,src\unnamed\at436120.c
+0x0044c560,func_44c560_,code,src\modules5\graphics\pc\dispanim.c
+0x0044c990,func_44c990_,code,src\modules5\graphics\pc\dispanim.c
 0x0044d6e0,func_44d6e0_,code,src\unnamed\at436120.c
 0x0044d7d0,func_44d7d0_,code,src\fr3\source\app3d\misc3d.c
 0x0044dbf0,func_44dbf0_,code,src\unnamed\drafting.c
@@ -4608,6 +4622,7 @@ address,name,kind,first seen
 0x0058f398,_data_58f398,data,src\unnamed\at428fc0.c
 0x0058f39c,_data_58f39c,data,src\unnamed\at428fc0.c
 0x0058f3a0,_data_58f3a0,data,src\unnamed\at428fc0.c
+0x0058f3a4,_transition_drawn,data,src\modules5\graphics\pc\dispanim.c
 0x0058f3a8,_random_number_seed,data,src\modules5\maths\random.c
 0x0058f3ac,_file_tag_system_initialised,data,src\modules5\misc\file_tag.c
 0x0058f3b0,_file_tag_memory_pool,data,src\modules5\misc\file_tag.c
@@ -5157,6 +5172,7 @@ address,name,kind,first seen
 0x005b36dc,_data_5b36dc,data,src\modules5\graphics\pc\textsys.c
 0x005b36f0,_data_5b36f0,data,src\modules5\graphics\pc\textsys.c
 0x005b36f4,_data_5b36f4,data,src\modules5\graphics\pc\d3d.c
+0x005b3704,_data_5b3704,data,src\modules5\graphics\pc\dispanim.c
 0x005b370c,_data_5b370c,data,src\unnamed\draw3d.c
 0x005b371c,_data_5b371c,data,src\unnamed\d3dflush.c
 0x005b3734,_data_5b3734,data,src\modules5\graphics\pc\textsys.c

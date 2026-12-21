@@ -84,7 +84,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 73 | `428e10-428ebb` | 2 | 2 | ? | modules5/graphics/pc/d3dxface.c |
 | 74 | `428ec0-428fbf` | 2 | 2 | ? | unnamed/at428ec0.c |
 | 75 | `428fc0-4290a1` | 3 | 3 | ? | unnamed/at428fc0.c |
-| 76 | `4290b0-4298cd` | 12 |  | ? |  |
+| 76 | `4290b0-4298cd` | 12 | 12 | ? | modules5/graphics/pc/dispanim.c |
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
 | 78 | `4298e0-42aaf2` | 19 |  | ? |  |
 | 79 | `42ab00-42ac47` | 7 | 7 | ? | modules5/maths/miscmath.c |
