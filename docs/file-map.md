@@ -276,7 +276,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 265 | `49ff40-4a0351` | 7 | 7 | \fr3\source\game\ga_cheat.c | fr3/source/game/ga_cheat.c |
 | 266 | `4a0360-4a297d` | 130 |  | \fr3\source\gamedata\gd_funcs.c |  |
 | 267 | `4a2980-4a4ecd` | 50 |  | ? |  |
-| 268 | `4a4ed0-4a5285` | 9 |  | ? |  |
+| 268 | `4a4ed0-4a5285` | 9 | 9 | ? | unnamed/uigraphc.c |
 | 269 | `4a5290-4a5c63` | 29 |  | ? |  |
 | 270 | `4a5c70-4a6101` | 7 | 7 | \fr3\source\ui\ui_inter.c | fr3/source/ui/ui_inter.c |
 | 271 | `4a6110-4a6284` | 8 | 7 | \fr3\source\ui\ui_outpt.c | fr3/source/ui/ui_outpt.c |
@@ -284,7 +284,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 273 | `4a6470-4a6f67` | 23 |  | \fr3\source\ui\ui_3d.c |  |
 | 274 | `4a6f70-4a727d` | 3 | 3 | ? | unnamed/ui_carob.c |
 | 275 | `4a7280-4a7771` | 5 |  | \fr3\source\ui\ui_sbar.c |  |
-| 276 | `4a7780-4a7b18` | 6 |  | ? |  |
+| 276 | `4a7780-4a7b18` | 6 | 6 | ? | unnamed/textbox.c |
 | 277 | `4a7b20-4a8c28` | 18 |  | ? |  |
 | 278 | `4a8c30-4a9688` | 22 |  | ? |  |
 | 279 | `4a9690-4ad8ef` | 67 |  | ? |  |

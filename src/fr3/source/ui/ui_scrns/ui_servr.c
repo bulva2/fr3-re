@@ -23,10 +23,10 @@ extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern void func_4a5980(UI_OBJECT *obj);
 extern void func_4a59f0(void (*function)(void));
-extern void func_4a7780(UI_OBJECT *obj);
-extern void func_4a7950(UI_OBJECT *obj);
-extern void func_4a77c0(UI_OBJECT *obj, wchar_t *text);
-extern void func_4a7ae0(UI_OBJECT *obj, char *text);
+extern void initialise_text_box(UI_OBJECT *obj);
+extern void delete_text_box_character(UI_OBJECT *obj);
+extern void add_text_to_text_box(UI_OBJECT *obj, wchar_t *text);
+extern void get_text_box_text(UI_OBJECT *obj, char *text);
 
 void servr_screen_notify_function(UI_OBJECT *obj, int arg);
 void servr_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -56,7 +56,7 @@ void initialise_ui_servr_screens(void)
 	servr_connect_button = get_ui_object(servr_screen, L"CONNECT_BUTTON");
 	fn_set_ui_object_highlighted_function[servr_connect_button->type](servr_connect_button, servr_button_highlighted_function);
 	fn_set_ui_object_function[servr_connect_button->type](servr_connect_button, servr_select_function);
-	func_4a7780(servr_server_address_text_box);
+	initialise_text_box(servr_server_address_text_box);
 }
 
 // FUNCTION: 0x4d1450
@@ -105,7 +105,7 @@ void servr_select_function(UI_OBJECT *obj, int arg)
 
 		servr_editing = 0;
 		servr_text_box = 0;
-		func_4a7ae0(servr_server_address_text_box, address);
+		get_text_box_text(servr_server_address_text_box, address);
 		if (!strlen(address))
 		{
 			reset_ui_object(obj);
@@ -152,7 +152,7 @@ LRESULT servr_character_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 		switch (wparam)
 		{
 			case 8:
-				func_4a7950(servr_text_box);
+				delete_text_box_character(servr_text_box);
 				break;
 			case 0xd:
 			case 0x1b:
@@ -161,7 +161,7 @@ LRESULT servr_character_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 				character[0] = wparam;
 				character[1] = 0;
 				char_to_wchar(text, character);
-				func_4a77c0(servr_text_box, text);
+				add_text_to_text_box(servr_text_box, text);
 				break;
 		}
 	}

@@ -704,6 +704,9 @@ Worked:
   (ui_carob.c, after 10,000 store orders had failed). Try the type of unknown members before store orders.
 - **Slots of a clamp that no declaration order gives:** the macro's argument is an expression (`CLAMP((speed - 7.0f) / 75.0f, 0, 1)`), which
   the compiler keeps in a temp of its own, not in a local (bh_race.c, after 20,000 variants with a local had failed).
+- **A loop's store registers off by one:** give the base, index and value their own locals together (textlist.c `merge_texture_lists`:
+  `texture`, `palettes`, `index`); one or two of them did nothing. A buffer declared at function scope instead of inside the loop swaps
+  the loop's induction registers (uigraphc.c), and `char *camera_name = raw->name;` before a call moved the scratch rover (ca_load.c).
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):
