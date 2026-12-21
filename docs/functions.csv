@@ -3341,7 +3341,7 @@ address,size,name,status,score
 0x00497ea0,11,get_surface_vibration,matching,100.00
 0x00497eb0,317,update_vibrations,nonmatching,93.97
 0x00497ff0,616,update_surface_vibrations,matching,100.00
-0x00498260,565,update_car_vibrations,nonmatching,82.10
+0x00498260,565,update_car_vibrations,matching,100.00
 0x004984a0,80,update_controller_force,matching,100.00
 0x004984f0,117,func_4984f0,matching,100.00
 0x00498570,464,initialise_unlocking_list,matching,100.00
@@ -6125,7 +6125,7 @@ address,size,name,status,score
 0x00513000,1428,FUN_00513000,todo,
 0x005135a0,191,FUN_005135a0,todo,
 0x00513660,234,FUN_00513660,todo,
-0x00513750,61,FUN_00513750,todo,
+0x00513750,61,func_513750,todo,
 0x00513790,2607,FUN_00513790,todo,
 0x005141c0,31,FUN_005141c0,todo,
 0x005141e0,142,FUN_005141e0,todo,

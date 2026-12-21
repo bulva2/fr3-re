@@ -263,7 +263,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 252 | `493c40-4941b3` | 9 | 9 | ? | unnamed/anysound.c |
 | 253 | `4941c0-495a29` | 8 |  | ? |  |
 | 254 | `495a30-497967` | 74 |  | \fr3\source\controls\controls.c |  |
-| 255 | `497970-498565` | 18 | 16 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
+| 255 | `497970-498565` | 18 | 17 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
 | 256 | `498570-498c3d` | 12 | 11 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
 | 257 | `498c40-499d5d` | 22 | 8 | \fr3\source\unlock\reward.c | fr3/source/unlock/reward.c |
 | 258 | `499d60-499ee5` | 9 | 9 | ? | unnamed/gameevnt.c |

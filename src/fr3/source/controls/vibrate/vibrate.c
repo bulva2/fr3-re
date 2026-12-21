@@ -471,11 +471,10 @@ void update_car_vibrations(VIBRATION_CAR *state)
 {
 	int controller = ((DRIVER_ENTITY *)fn_get_entity_parent[state->model->en->type][LIST_TYPE_CAR](state->model->en, LIST_TYPE_CAR)->data)->player_index;
 	ENTITY *director;
+	CAR_ENTITY *raw;
 	float rpm;
-	float value;
 	float strength;
 	int wheel;
-
 
 	if (controller < 0 || controller >= data_582ab0)
 		return;
@@ -486,9 +485,10 @@ void update_car_vibrations(VIBRATION_CAR *state)
 
 		fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
 	}
-	rpm = ((VIBRATION_CAR_DATA_208 *)((CAR_ENTITY *)state->model->en->data)->data_208)->engine->maximum_rpm;
-	value = (state->rpm - rpm * 0.99f) / (rpm * 0.01f);
-	strength = value < 0 ? 0 : value > 1.0f ? 1.0f : value;
+	raw = state->model->en->data;
+	rpm = ((VIBRATION_CAR_DATA_208 *)raw->data_208)->engine->maximum_rpm;
+	strength = (state->rpm - rpm * 0.99f) / (rpm * 0.01f);
+	strength = strength < 0 ? 0 : strength > 1.0f ? 1.0f : strength;
 	if (strength > 0)
 	{
 		if (!high_rpm_vibrations[controller])
@@ -509,10 +509,14 @@ void update_car_vibrations(VIBRATION_CAR *state)
 				case 3:
 					if (func_513750(state) && !skid_vibrations[controller][wheel])
 						skid_vibrations[controller][wheel] = start_vibration(controller, 9, 1);
-					continue;
+					break;
+				default:
+					skid_vibrations[controller][wheel] = remove_looping_vibration_from_vibration_list(skid_vibrations[controller][wheel]);
+					break;
 			}
 		}
-		skid_vibrations[controller][wheel] = remove_looping_vibration_from_vibration_list(skid_vibrations[controller][wheel]);
+		else
+			skid_vibrations[controller][wheel] = remove_looping_vibration_from_vibration_list(skid_vibrations[controller][wheel]);
 	}
 }
 
