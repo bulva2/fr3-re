@@ -16,8 +16,8 @@ enum TYREMARK_TYPES
 	TYREMARK_TYPE_DENT
 };
 
-extern void func_40ede0(void *list, TEXTURE *texture);
-extern void *func_40ed20(MEMORY_POOL pool, int a, int b, int c);
+extern void add_texture_to_texture_list(void *list, TEXTURE *texture);
+extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
 extern void func_44d7d0(TEXTURE *texture);
 extern void func_464ab0(object_3d_id_number shadow, object_3d_id_number headlight);
 extern void func_464ac0(int x);
@@ -244,11 +244,11 @@ void initialise_application_track_system(void)
 // FUNCTION: 0x517930
 void initialise_misc_3d_icons(void)
 {
-	misc_icon_textures = func_40ed20(get_game_memory_pool(MISC_3D_MEMORY_POOL), 4, 4, 0);
+	misc_icon_textures = create_texture_list(get_game_memory_pool(MISC_3D_MEMORY_POOL), 4, 4, 0);
 	misc_draft_icon_texture = func_43d760(misc_3d_database_id, "CAR_DRAFT_ICON");
-	func_40ede0(misc_icon_textures, misc_draft_icon_texture);
+	add_texture_to_texture_list(misc_icon_textures, misc_draft_icon_texture);
 	misc_player_icon_texture = func_43d760(misc_3d_database_id, "CAR_PLAYER_ICON");
-	func_40ede0(misc_icon_textures, misc_player_icon_texture);
+	add_texture_to_texture_list(misc_icon_textures, misc_player_icon_texture);
 }
 
 // FUNCTION: 0x5179a0

@@ -68,9 +68,9 @@ extern int data_8ccc94;
 extern RGB_COLOUR default_font_colour;
 extern RGB_COLOUR default_font_shadow_colour;
 
-extern void *func_40ed20(MEMORY_POOL pool, int a, int b, int c);
-extern void func_40edc0(void *list);
-extern void func_40ee50(void *list, LIST_REQUEST *request);
+extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
+extern void reset_texture_list(void *list);
+extern void merge_texture_lists(void *list, LIST_REQUEST *request);
 extern void func_417f70(int screen);
 extern void func_418050(RGB_COLOUR colour);
 extern void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
@@ -199,9 +199,9 @@ void initialise_application_3d_system(void)
 	int render_screen_height;
 	RGB_COLOUR light_colour;
 
-	application_translucent_textures = func_40ed20(get_game_memory_pool(GAME_POOL_3D), 64, 64, 0);
-	application_misc_object_textures = func_40ed20(get_game_memory_pool(GAME_POOL_3D), 128, 128, 0);
-	application_car_shadows = func_40ed20(get_game_memory_pool(GAME_POOL_3D), 6, 6, 0);
+	application_translucent_textures = create_texture_list(get_game_memory_pool(GAME_POOL_3D), 64, 64, 0);
+	application_misc_object_textures = create_texture_list(get_game_memory_pool(GAME_POOL_3D), 128, 128, 0);
+	application_car_shadows = create_texture_list(get_game_memory_pool(GAME_POOL_3D), 6, 6, 0);
 	func_417f70(main_screen);
 	render_screen_width = get_screen_width(main_screen);
 	render_screen_height = get_screen_height(main_screen);
@@ -273,32 +273,32 @@ void build_application_dynamic_object_lists(void)
 	number_of_application_misc_objects = 0;
 	scan_entity_3d_objects();
 	func_516220();
-	func_40edc0(application_misc_object_textures);
-	func_40edc0(application_translucent_textures);
-	func_40edc0(application_car_shadows);
+	reset_texture_list(application_misc_object_textures);
+	reset_texture_list(application_translucent_textures);
+	reset_texture_list(application_car_shadows);
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		car_request.size = func_43e890(application_car_objects[count].inst3d, application_car_objects[count].inst3d->id,
 			&car_request.count);
-		func_40ee50(application_translucent_textures, &car_request);
+		merge_texture_lists(application_translucent_textures, &car_request);
 	}
 	for (misc = 0; misc < number_of_application_misc_objects; misc++)
 	{
 		misc_request.size = func_43e800(application_misc_objects[misc], application_misc_objects[misc]->id,
 			&misc_request.count);
-		func_40ee50(application_misc_object_textures, &misc_request);
+		merge_texture_lists(application_misc_object_textures, &misc_request);
 		misc_request.size = func_43e890(application_misc_objects[misc], application_misc_objects[misc]->id,
 			&misc_request.count);
-		func_40ee50(application_translucent_textures, &misc_request);
+		merge_texture_lists(application_translucent_textures, &misc_request);
 	}
 	func_464bb0(application_misc_object_textures);
-	func_40ee50(application_translucent_textures, func_45ddf0());
+	merge_texture_lists(application_translucent_textures, func_45ddf0());
 	for (car = 0; car < number_of_application_car_objects; car++)
 	{
 		shadow_request.size = func_43e920(application_car_objects[car].inst3d, application_car_objects[car].inst3d->id,
 			&shadow_request.count);
 		for (loop = 0; loop < shadow_request.count; loop++)
-			func_40ee50(application_car_shadows, &shadow_request);
+			merge_texture_lists(application_car_shadows, &shadow_request);
 	}
 	func_41e210();
 	width_viewangle = 70.0f;

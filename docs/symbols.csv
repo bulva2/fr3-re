@@ -348,10 +348,13 @@ address,name,kind,first seen
 0x0040e7f0,draw_rotated_scaled_text_,code,src\modules5\graphics\fontsys.c
 0x0040e820,draw_rotated_scaled_text_virtual_,code,src\modules5\graphics\fontsys.c
 0x0040ebd0,func_40ebd0_,code,src\fr3\source\app3d\wheeleff.c
-0x0040ed20,func_40ed20_,code,src\fr3\source\app3d\app3d.c
-0x0040edc0,func_40edc0_,code,src\fr3\source\app3d\app3d.c
-0x0040ede0,func_40ede0_,code,src\fr3\source\app3d\misc3d.c
-0x0040ee50,func_40ee50_,code,src\fr3\source\app3d\app3d.c
+0x0040ed20,create_texture_list_,code,src\modules5\graphics\textlist.c
+0x0040edc0,reset_texture_list_,code,src\modules5\graphics\textlist.c
+0x0040ede0,add_texture_to_texture_list_,code,src\modules5\graphics\textlist.c
+0x0040ee10,get_texture_in_texture_list_,code,src\modules5\graphics\textlist.c
+0x0040ee50,merge_texture_lists_,code,src\modules5\graphics\textlist.c
+0x0040ef50,func_40ef50_,code,src\modules5\graphics\textlist.c
+0x0040f080,func_40f080_,code,src\modules5\graphics\textlist.c
 0x0040f0b0,FUN_0040f0b0_,code,src\modules5\graphics\textpage.c
 0x0040f0c0,FUN_0040f0c0_,code,src\modules5\graphics\textpage.c
 0x0040f160,FUN_0040f160_,code,src\modules5\graphics\textpage.c
