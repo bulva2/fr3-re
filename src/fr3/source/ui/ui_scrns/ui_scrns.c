@@ -24,8 +24,8 @@ void initialise_ui_screens(void)
 			fn_set_ui_object_item_number2[default_obj->type](default_obj, 0);
 	}
 	read_common_ui_script_file();
-	func_4a7280();
-	func_4a7310();
+	initialise_select_bar();
+	initialise_select_bar_2();
 #line 67 "\fr3\source\ui\ui_scrns\ui_scrns.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	debug_printf("initialising screens");
@@ -45,7 +45,7 @@ void initialise_ui_screens(void)
 	initialise_ui_driver_profile_screens();
 	func_4d0120();
 	initialise_ui_drsel_screens();
-	func_4c3ca0();
+	initialise_ui_stats_screens();
 	initialise_ui_error_screens(0);
 	initialise_ui_file_screens();
 	initialise_ui_ford_screens();

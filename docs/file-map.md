@@ -283,7 +283,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 272 | `4a6290-4a646b` | 1 |  | ? | unnamed/scrltext.c |
 | 273 | `4a6470-4a6f67` | 23 |  | \fr3\source\ui\ui_3d.c |  |
 | 274 | `4a6f70-4a727d` | 3 | 3 | ? | unnamed/ui_carob.c |
-| 275 | `4a7280-4a7771` | 5 |  | \fr3\source\ui\ui_sbar.c |  |
+| 275 | `4a7280-4a7771` | 5 | 5 | \fr3\source\ui\ui_sbar.c | fr3/source/ui/ui_sbar.c |
 | 276 | `4a7780-4a7b18` | 6 | 6 | ? | unnamed/textbox.c |
 | 277 | `4a7b20-4a8c28` | 18 |  | ? |  |
 | 278 | `4a8c30-4a9688` | 22 |  | ? |  |
@@ -318,7 +318,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 307 | `4c3370-4c368c` | 3 | 3 | \fr3\source\ui\ui_scrns\ui_scrns.c | fr3/source/ui/ui_scrns/ui_scrns.c |
 | 308 | `4c3690-4c3871` | 7 | 7 | ? | fr3/source/ui/ui_scrns/ui_start.c |
 | 309 | `4c3880-4c3c91` | 5 | 4 | ? | fr3/source/ui/ui_scrns/ui_state.c |
-| 310 | `4c3ca0-4c41d6` | 12 |  | ? |  |
+| 310 | `4c3ca0-4c41d6` | 12 | 12 | ? | fr3/source/ui/ui_scrns/ui_stats.c |
 | 311 | `4c41e0-4c7f4c` | 59 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
 | 312 | `4c7f50-4c9bb3` | 28 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |
 | 313 | `4c9bc0-4cb385` | 12 |  | \fr3\source\ui\ui_scrns\ui_pccon.c |  |

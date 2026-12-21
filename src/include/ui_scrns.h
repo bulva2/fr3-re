@@ -5,8 +5,8 @@
 
 #include <ui_object.h>
 
-void func_4a7280(void);
-void func_4a7310(void);
+void initialise_select_bar(void);
+void initialise_select_bar_2(void);
 void func_4a7b20(void);
 void func_4c9bc0(void);
 void func_4a8c30(void);
@@ -23,7 +23,7 @@ void func_4b2670(void);
 void initialise_ui_driver_profile_screens(void);
 void func_4d0120(void);
 void initialise_ui_drsel_screens(void);
-void func_4c3ca0(void);
+void initialise_ui_stats_screens(void);
 UI_OBJECT *initialise_ui_error_screens(int player);
 void initialise_ui_file_screens(void);
 void initialise_ui_ford_screens(void);
@@ -74,7 +74,7 @@ UI_OBJECT *get_ui_state_screen(void); /* module 4: FR2 get_ui_collection_status_
 UI_OBJECT *func_4aedc0(void); /* module 6: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *func_4af0f0(void); /* module 7: series select (Ford Competition) */
 UI_OBJECT *func_4b26b0(void); /* module 8: driver details menu (FR2 get_ui_driver_details_screen) */
-UI_OBJECT *func_4c41d0(void); /* module 14: driver summary (driver details "Souhrnne informace": % complete, player, rating, game stats cars/race types/tracks/trophies) */
+UI_OBJECT *get_ui_stats_screen(void); /* module 14: driver summary (driver details "Souhrnne informace": % complete, player, rating, game stats cars/race types/tracks/trophies) */
 UI_OBJECT *func_4b6ba0(void); /* modules 9, 21: "Initials" entry to choose a name for new profile */
 UI_OBJECT *func_4d01a0(void); /* module 10: \fr3\source\ui\ui_scrns\ui_drrat.c (its error, line 602: "Invalid FORD RACING TYPE for entering the screen") */
 UI_OBJECT *func_4b5a60(void); /* modules 11, 22: crashes when pushed from the main menu (needs state) */

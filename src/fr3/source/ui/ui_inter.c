@@ -53,7 +53,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_DRIVER_DETAILS:
 			return func_4b26b0();
 		case UI_MODULE_DRIVER_STATS:
-			return func_4c41d0();
+			return get_ui_stats_screen();
 		case UI_MODULE_DRIVER_NAME_ENTRY:
 		case UI_MODULE_HIGH_SCORE_NAME_ENTRY:
 			return func_4b6ba0();
