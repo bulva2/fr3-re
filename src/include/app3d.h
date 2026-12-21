@@ -185,5 +185,6 @@ extern void draw_application_create_car_lists(void);
 extern void process_shadows(void);
 extern void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx);
 extern void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info);
+extern void set_application_car_object_translucency_value(struct ENTITY *en, int player_index, float translucency);
 
 #endif

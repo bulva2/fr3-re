@@ -11,14 +11,14 @@ extern void func_4dc280(ENTITY *en, float time);
 // FUNCTION: 0x4df150
 void scan_car_entity_3d_object_fn(ENTITY *en)
 {
-	insert_car_object_into_application(en, *(INSTANCE_3D **)((CAR_ENTITY *)en->data)->data_c4, 0);
+	insert_car_object_into_application(en, ((CAR_ENTITY *)en->data)->instance, 0);
 }
 
 // FUNCTION: 0x4df170
 void visual_update_car_entity_3d_object_fn(ENTITY *en)
 {
 	CAR_ENTITY *raw = en->data;
-	char *object = *(char **)raw->data_c4;
+	char *object = raw->instance;
 	char *physics;
 
 	if (raw->control_type != 3)

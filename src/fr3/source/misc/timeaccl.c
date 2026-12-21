@@ -31,7 +31,7 @@ typedef struct REPLAY_STATE
 
 extern int data_594888;
 extern float frame_time;
-extern REPLAY_STATE *data_59524c;
+extern REPLAY_STATE *replay;
 extern int func_413a30(void);
 extern int func_49c5c0(void);
 extern void func_49f080(void);
@@ -396,7 +396,7 @@ void update_replay_delta_time(void)
 				if (index == -1 || index == 0)
 				{
 					set_fixed_frame_rate_index(0);
-					data_59524c->finished = 1;
+					replay->finished = 1;
 					set_replay_state(2);
 					func_49f080();
 					notify_entity(5, get_gameplay_entity(), get_gameplay_entity());
@@ -410,7 +410,7 @@ void update_replay_delta_time(void)
 			break;
 		default:
 #line 939 "\fr3\source\misc\timeaccl.c"
-			set_error_location(__FILE__, __LINE__, 0); error_printf("TIMEACCL: illegal replay mode %d", data_59524c->mode);
+			set_error_location(__FILE__, __LINE__, 0); error_printf("TIMEACCL: illegal replay mode %d", replay->mode);
 			break;
 	}
 }

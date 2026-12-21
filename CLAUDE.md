@@ -697,5 +697,10 @@ Worked:
 - 8-byte struct assignment and `memcpy` always become `movsd` through ESI/EDI here; two member copies get a hard EAX scratch
   before register allocation (`cgtrace --ir` shows `MOV key => eax`), so no temp live across them can have EAX.
 
+- **A clamped local is assigned back to itself first**: `tuning = CLAMP(tuning, 0, 1); catchup = tuning;` against `catchup = CLAMP(tuning, ...)`
+  gives the same instructions but other stack slots (cr_init.c). `cgtrace.py --solve` asking for "one more temp" meant this, and FR2's
+  `player_count` local before it.
+- `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

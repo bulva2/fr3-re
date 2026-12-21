@@ -397,7 +397,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 386 | `4df150-4df1fb` | 3 | 3 | ? | unnamed/cr_draw.c |
 | 387 | `4df200-4df5f7` | 7 |  | ? |  |
 | 388 | `4df600-4df756` | 4 | 4 | ? | unnamed/cr_funcs.c |
-| 389 | `4df760-4dfa54` | 4 |  | ? |  |
+| 389 | `4df760-4dfa54` | 4 | 4 | ? | fr3/source/entity/mobile/vehicle/car/cr_init.c |
 | 390 | `4dfa60-4dfebb` | 11 | 11 | ? | unnamed/cr_list.c |
 | 391 | `4dfec0-4e2093` | 24 |  | \fr3\source\entity\mobile\vehicle\car\cr_updt.c |  |
 | 392 | `4e20a0-4e210b` | 2 | 2 | ? | unnamed/gh_creat.c |
@@ -530,7 +530,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
 | 520 | `50b3f0-51378d` | 82 |  | ? |  |
 | 521 | `513790-5144d9` | 5 |  | ? |  |
-| 522 | `5144e0-514767` | 3 |  | ? |  |
+| 522 | `5144e0-514767` | 3 | 3 | ? | unnamed/inputrec.c |
 | 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
 | 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |

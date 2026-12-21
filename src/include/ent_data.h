@@ -92,14 +92,16 @@ typedef struct CAR_DATA_208_STRUCT
 
 typedef struct
 {
-	char data_0[0x14];
+	LIST_LINK update_link;
+	int sub_type;
+	char data_10[0x4];
 	VIEWPOINT viewpoint;
 	char data_54[0x10];
 	float total_interpolant;
 	float interpolant;
 	float previous_total_interpolant;
 	float previous_interpolant;
-	char data_74[0x4];
+	float translucency;
 	struct CAR_PHYSICS_STRUCT *physics;
 	int data_7c;
 	unsigned int visibility_flags;
@@ -110,7 +112,8 @@ typedef struct
 	LIST_LINK session_car_link;
 	LIST_LINK car_link;
 	struct CAR_CONTROL_STRUCT *data_c0;
-	char data_c4[0xc];
+	void *instance;
+	char data_c8[0x8];
 	int machine_id;
 	float speed;
 	char data_d8[0x38];
@@ -130,16 +133,21 @@ typedef struct
 	int data_1f4;
 	char data_1f8[0x4];
 	ENTITY *next_trigger;
-	char data_200[0x8];
+	char data_200[0x4];
+	float catchup_value;
 	struct CAR_DATA_208_STRUCT *data_208;
 	char data_20c[0x14];
 	float data_220;
 	float brake_light_strength;
-	char data_228[0x48];
+	char data_228[0x4];
+	float player_translucency[2];
+	char data_234[0x3c];
 	struct CAR_LIGHT_STRUCT *headlights;
 	struct CAR_LIGHT_STRUCT *rear_lights;
 	struct CAR_LIGHT_STRUCT *brake_lights;
-	char data_27c[0xd0];
+	char data_27c[0x4];
+	void *wheel_effects;
+	char data_284[0xc8];
 } CAR_ENTITY;
 
 /* A director's part of the screen: the size, as a share of the area given by the two corners. */

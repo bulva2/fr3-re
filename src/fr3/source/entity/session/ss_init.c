@@ -11,7 +11,7 @@
 #include <soundeff.h>
 
 extern int func_4a1550(void);
-extern void func_4df900(ENTITY *car);
+extern void initialise_car_catchup_values(ENTITY *car);
 extern ENTITY *get_session_entity(void);
 extern float get_standard_ai_mod_tuning_value(char *name, int car_group, int index);
 extern float get_racing_line_ai_mod_tuning_value(char *name, int car_group, int index);
@@ -171,7 +171,7 @@ void initialise_session_cars(void)
 	for (car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR); car;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR))
 		if (((CAR_ENTITY *)car->data)->control_type != 5)
-			func_4df900(car);
+			initialise_car_catchup_values(car);
 }
 
 // FUNCTION: 0x4ec4a0
