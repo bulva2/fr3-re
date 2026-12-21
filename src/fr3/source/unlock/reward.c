@@ -2,18 +2,21 @@
    position, win a cup, ...) and rewards; reaching a goal at some level unlocks the rewards marked for that level.
    Names are ours, the goal and reward type names are the file's. */
 
+#include <db_game.h>
 #include <debug.h>
+#include <driver.h>
 #include <file_tag.h>
 #include <gamepool.h>
+#include <gametype.h>
 #include <linklist.h>
 #include <safestr.h>
+#include <save.h>
 #include <stdarg.h>
 #include <string.h>
 
 #define MAX_DRIVER_PROFILES 3
 #define MAX_GOAL_LEVELS 5
 #define MAX_REWARDS (6 * 32)
-#define REWARD_BIT(id) (1 << ((id) - (id) / 32 * 32))
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
 typedef enum GOAL_TYPES
@@ -73,13 +76,9 @@ typedef struct
 	int value;					/* -1: the current one */
 } REWARD;
 
-extern char *trophy_type_names[];
-extern char *race_position_names[];
-extern char *application_file_tags[];
 extern unsigned char *get_database_car_data(char *name);
 extern unsigned char *get_database_track_data(char *name);
 extern void *get_database_competition_data(char *name);
-extern void *get_database_gameplay_data(char *name);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_competition_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
@@ -236,17 +235,13 @@ void add_goal_rewards(LINKED_LIST_ELEMENT *goal_element, int level, ...)
 	{
 		int id = reward->element_id;
 		int word = id / 32;
-		int bit = id - word * 32;
 
-		goal->rewards[word][level] = goal->rewards[word][level] | 1 << bit;
+		id -= word * 32;
+		goal->rewards[word][level] |= 1 << id;
 		reward = va_arg(args, LINKED_LIST_ELEMENT *);
 	}
 	va_end(args);
-	{
-		int levels = level + 1;
-
-		goal->number_of_levels = goal->number_of_levels > levels ? goal->number_of_levels : levels;
-	}
+	goal->number_of_levels = goal->number_of_levels > level + 1 ? goal->number_of_levels : level + 1;
 }
 
 // FUNCTION: 0x498f70
@@ -257,9 +252,9 @@ void load_objectives(void)
 	LINKED_LIST_ELEMENT *goal;
 	int level;
 
-	goal = 0;
-	objective = 0;
 	level = 0;
+	objective = 0;
+	goal = 0;
 	file_ptr = load_tag_memory_file(get_game_memory_pool(0x40), "reward\\reward", 0, application_file_tags, 0x16b);
 	if (file_ptr->file)
 	{
@@ -269,19 +264,30 @@ void load_objectives(void)
 
 			switch (tag)
 			{
+				case FILE_TAG_OBJECTIVE:
+					{
+						char name[32];
+
+						get_next_file_string(file_ptr, name, sizeof(name));
+						objective = add_objective(name);
+					}
+					break;
 				case FILE_TAG_END:
 					close_tag_memory_file(get_game_memory_pool(0x40), file_ptr);
 					return;
 				case FILE_TAG_GOAL:
 					{
 						GOAL_TYPES type;
-						int a = 0;
-						int b = 0;
-						int c = 0;
+						int a;
+						int b;
+						int c;
 						char name[32];
 
 						get_next_file_tag(file_ptr, 2);
 						type = get_next_file_enum(file_ptr, goal_type_names, NUM_GOAL_TYPES);
+						a = 0;
+						b = 0;
+						c = 0;
 						switch (type)
 						{
 							case GOAL_TYPE_CHALLENGE_COUNT:
@@ -294,7 +300,7 @@ void load_objectives(void)
 								get_next_file_tag(file_ptr, 2);
 								a = get_next_file_int(file_ptr);
 								get_next_file_tag(file_ptr, 2);
-								b = get_next_file_enum(file_ptr, race_position_names, 4);
+								b = get_next_file_enum(file_ptr, difficulty_level_type_names, 4);
 								get_next_file_tag(file_ptr, 2);
 								get_next_file_word(file_ptr, name, sizeof(name));
 								if (!stricmp(name, "CURRENT"))
@@ -315,6 +321,15 @@ void load_objectives(void)
 								}
 								break;
 							case GOAL_TYPE_COMPETITION_POSITION:
+								get_next_file_tag(file_ptr, 2);
+								a = get_next_file_int(file_ptr);
+								get_next_file_tag(file_ptr, 2);
+								get_next_file_word(file_ptr, name, sizeof(name));
+								if (!stricmp(name, "CURRENT"))
+									b = -1;
+								else
+									b = get_linked_list_element_from_data(get_competition_database(), get_database_competition_data(name))->element_id;
+								break;
 							case GOAL_TYPE_COMPETITION_ROUND_POSITION:
 								get_next_file_tag(file_ptr, 2);
 								a = get_next_file_int(file_ptr);
@@ -343,84 +358,83 @@ void load_objectives(void)
 						level = 0;
 					}
 					break;
-				case FILE_TAG_OBJECTIVE:
-					{
-						char name[32];
-
-						get_next_file_string(file_ptr, name, sizeof(name));
-						objective = add_objective(name);
-					}
-					break;
 				case FILE_TAG_REWARD:
-					tag = get_next_file_tag(file_ptr, 2);
-					while (tag != FILE_TAG_REWARD_END)
 					{
-						char name[32];
-						int value;
-						REWARD_TYPES type = get_next_file_enum(file_ptr, reward_type_names, NUM_REWARD_TYPES);
+						REWARD_TYPES type;
+						int value = 0;
 
-						switch (type)
-						{
-							case REWARD_TYPE_CAR:
-							case REWARD_TYPE_CHALLENGE:
-							case REWARD_TYPE_LIVERY:
-								get_next_file_word(file_ptr, name, sizeof(name));
-								if (!stricmp(name, "CURRENT") || !stricmp(name, "INVALID"))
-									value = -1;
-								else
-									value = *get_database_car_data(name);
-								break;
-							case REWARD_TYPE_COMPETITION:
-								get_next_file_word(file_ptr, name, sizeof(name));
-								if (!stricmp(name, "CURRENT"))
-									value = -1;
-								else
-									value = get_linked_list_element_from_data(get_competition_database(), get_database_competition_data(name))->element_id;
-								break;
-							case REWARD_TYPE_CUP:
-							case REWARD_TYPE_SHIELD:
-							case REWARD_TYPE_TOKEN:
-								get_next_file_word(file_ptr, name, sizeof(name));
-								if (!stricmp(name, "CURRENT"))
-									value = -1;
-								else
-								{
-#line 712 "\fr3\source\unlock\reward.c"
-									set_error_location(__FILE__, __LINE__, 0);
-									error_printf("System can only unlock current CUP or SHEILD");
-								}
-								break;
-							case REWARD_TYPE_GAME_MODE:
-								get_next_file_word(file_ptr, name, sizeof(name));
-								if (!stricmp(name, "CURRENT"))
-									value = -1;
-								else
-									value = get_linked_list_element_from_data(get_gameplay_database(), get_database_gameplay_data(name))->element_id;
-								break;
-							case REWARD_TYPE_MOVIE:
-							case REWARD_TYPE_PICTURE_PACK:
-								value = get_next_file_int(file_ptr);
-								break;
-							case REWARD_TYPE_TRACK:
-								get_next_file_word(file_ptr, name, sizeof(name));
-								if (!(!stricmp(name, "CURRENT")))
-									value = *get_database_track_data(name);
-								else
-									value = -1;
-								break;
-							case REWARD_TYPE_TROPHY:
-								value = get_next_file_enum(file_ptr, trophy_type_names, 5);
-								break;
-							default:
-#line 808 "\fr3\source\unlock\reward.c"
-								set_error_location(__FILE__, __LINE__, 0);
-								error_printf("Unknown reward type %d", type);
-								break;
-						}
-						add_goal_rewards(goal, level, add_reward(objective, type, value), 0);
 						tag = get_next_file_tag(file_ptr, 2);
+						while (tag != FILE_TAG_REWARD_END)
+						{
+							LINKED_LIST_ELEMENT *reward;
+							char name[32];
+
+							type = get_next_file_enum(file_ptr, reward_type_names, NUM_REWARD_TYPES);
+
+							switch (type)
+							{
+								case REWARD_TYPE_CAR:
+								case REWARD_TYPE_CHALLENGE:
+								case REWARD_TYPE_LIVERY:
+									get_next_file_word(file_ptr, name, sizeof(name));
+									if (!stricmp(name, "CURRENT") || !stricmp(name, "INVALID"))
+										value = -1;
+									else
+										value = *get_database_car_data(name);
+									break;
+								case REWARD_TYPE_COMPETITION:
+									get_next_file_word(file_ptr, name, sizeof(name));
+									if (!stricmp(name, "CURRENT"))
+										value = -1;
+									else
+										value = get_linked_list_element_from_data(get_competition_database(), get_database_competition_data(name))->element_id;
+									break;
+								case REWARD_TYPE_CUP:
+								case REWARD_TYPE_SHIELD:
+								case REWARD_TYPE_TOKEN:
+									get_next_file_word(file_ptr, name, sizeof(name));
+									if (!stricmp(name, "CURRENT"))
+										value = -1;
+									else
+									{
+#line 712 "\fr3\source\unlock\reward.c"
+										set_error_location(__FILE__, __LINE__, 0);
+										error_printf("System can only unlock current CUP or SHEILD");
+									}
+									break;
+								case REWARD_TYPE_GAME_MODE:
+									get_next_file_word(file_ptr, name, sizeof(name));
+									if (!stricmp(name, "CURRENT"))
+										value = -1;
+									else
+										value = get_linked_list_element_from_data(get_gameplay_database(), get_database_gameplay_data(name))->element_id;
+									break;
+								case REWARD_TYPE_MOVIE:
+								case REWARD_TYPE_PICTURE_PACK:
+									value = get_next_file_int(file_ptr);
+									break;
+								case REWARD_TYPE_TRACK:
+									get_next_file_word(file_ptr, name, sizeof(name));
+									if (!stricmp(name, "CURRENT"))
+										value = -1;
+									else
+										value = *get_database_track_data(name);
+									break;
+								case REWARD_TYPE_TROPHY:
+									value = get_next_file_enum(file_ptr, trophy_type_names, 5);
+									break;
+								default:
+#line 808 "\fr3\source\unlock\reward.c"
+									set_error_location(__FILE__, __LINE__, 0);
+									error_printf("Unknown reward type %d", type);
+									break;
+							}
+							reward = add_reward(objective, type, value);
+							add_goal_rewards(goal, level, reward, 0);
+							tag = get_next_file_tag(file_ptr, 2);
+						}
+						level++;
 					}
-					level++;
 					break;
 				default:
 #line 825 "\fr3\source\unlock\reward.c"
@@ -440,60 +454,59 @@ void check_goals(int driver_profile_index, GOAL_TYPES type, int a, int b, int c,
 	for (objective_element = objective_list->first_element; objective_element; objective_element = objective_element->next)
 	{
 		OBJECTIVE *objective = ELEMENT_DATA(objective_element);
+		LINKED_LIST *goals = objective->goals;
 		LINKED_LIST_ELEMENT *goal_element;
 
-		goal_element = objective->goals->first_element;
-		if (goal_element)
+		for (goal_element = goals->first_element; goal_element; goal_element = goal_element->next)
 		{
-			do
-			{
-				GOAL *goal = ELEMENT_DATA(goal_element);
+			GOAL *goal = ELEMENT_DATA(goal_element);
 
-				if (goal->type == type && !(goal->completed & 1 << driver_profile_index))
+			if (goal->type == type && !(goal->completed & 1 << driver_profile_index))
+			{
+				switch (goal->type)
 				{
-					switch (goal->type)
-					{
-						case GOAL_TYPE_CHALLENGE_COUNT:
-						case GOAL_TYPE_TOKEN_COUNT:
-							if (a == goal->a)
-								award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						case GOAL_TYPE_CHALLENGE_POSITION:
-							if ((goal->c == a || goal->c == -1) && b == goal->a && (goal->b == c || goal->b == -1))
-								award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						case GOAL_TYPE_CHALLENGE_THEME:
-							if ((goal->a == a || goal->a == -1) && b == c)
-								award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						case GOAL_TYPE_COMPETITION_POSITION:
-							if ((goal->b == a || goal->b == -1) && b == goal->a)
-								award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						case GOAL_TYPE_COMPETITION_ROUND_POSITION:
-							if ((goal->b == a || goal->b == -1) && b == goal->a)
-								award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						case GOAL_TYPE_CUP_AND_TOKEN_COUNT:
-							if (a == goal->a && b == goal->b)
-								award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						case GOAL_TYPE_INITIALISATION:
+					case GOAL_TYPE_CHALLENGE_COUNT:
+						if (goal->a == a)
 							award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						case GOAL_TYPE_SHIELD_COUNT:
-							if (a == goal->a)
-								award_goal(driver_profile_index, objective_element, goal, level);
-							break;
-						default:
+						break;
+					case GOAL_TYPE_CHALLENGE_POSITION:
+						if ((goal->c == a || goal->c == -1) && goal->a == b && (goal->b == c || goal->b == -1))
+							award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					case GOAL_TYPE_CHALLENGE_THEME:
+						if ((goal->a == a || goal->a == -1) && b == c)
+							award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					case GOAL_TYPE_COMPETITION_POSITION:
+						if ((goal->b == a || goal->b == -1) && goal->a == b)
+							award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					case GOAL_TYPE_COMPETITION_ROUND_POSITION:
+						if ((goal->b == a || goal->b == -1) && goal->a == b)
+							award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					case GOAL_TYPE_CUP_AND_TOKEN_COUNT:
+						if (goal->a == a && goal->b == b)
+							award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					case GOAL_TYPE_INITIALISATION:
+						award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					case GOAL_TYPE_SHIELD_COUNT:
+						if (goal->a == a)
+							award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					case GOAL_TYPE_TOKEN_COUNT:
+						if (goal->a == a)
+							award_goal(driver_profile_index, objective_element, goal, level);
+						break;
+					default:
 #line 988 "\fr3\source\unlock\reward.c"
-							set_error_location(__FILE__, __LINE__, 0);
-							error_printf("Unknown goal type %d", goal->type);
-							break;
-					}
+						set_error_location(__FILE__, __LINE__, 0);
+						error_printf("Unknown goal type %d", goal->type);
+						break;
 				}
-				goal_element = goal_element->next;
-			} while (goal_element);
+			}
 		}
 	}
 }
@@ -517,9 +530,9 @@ void award_goal(int driver_profile_index, LINKED_LIST_ELEMENT *objective_element
 		REWARD *reward = ELEMENT_DATA(reward_element);
 		int id = reward_element->element_id;
 		int word = id / 32;
-		int bit = id - word * 32;
 
-		if (1 << bit & goal->rewards[word][level])
+		id -= word * 32;
+		if (goal->rewards[word][level] & 1 << id)
 		{
 			int index;
 			int type;
@@ -547,11 +560,11 @@ GOAL *find_next_goal(LINKED_LIST_ELEMENT **objective_out, GOAL *after, GOAL_TYPE
 
 	for (objective_element = objective_list->first_element; objective_element; objective_element = objective_element->next)
 	{
+		OBJECTIVE *objective = ELEMENT_DATA(objective_element);
 		LINKED_LIST_ELEMENT *goal_element;
 
 		*objective_out = objective_element;
-		for (goal_element = ((OBJECTIVE *)ELEMENT_DATA(objective_element))->goals->first_element; goal_element;
-			goal_element = goal_element->next)
+		for (goal_element = objective->goals->first_element; goal_element; goal_element = goal_element->next)
 		{
 			GOAL *goal = ELEMENT_DATA(goal_element);
 
@@ -560,34 +573,37 @@ GOAL *find_next_goal(LINKED_LIST_ELEMENT **objective_out, GOAL *after, GOAL_TYPE
 				switch (goal->type)
 				{
 					case GOAL_TYPE_CHALLENGE_COUNT:
-						if (a == goal->a)
+						if (goal->a == a)
 							return goal;
 						break;
 					case GOAL_TYPE_CHALLENGE_POSITION:
-						if ((a == goal->c || goal->c == -1) && b == goal->a && (goal->b == c || goal->b == -1))
+						if ((goal->c == a || goal->c == -1) && goal->a == b && (goal->b == c || goal->b == -1))
 							return goal;
 						break;
 					case GOAL_TYPE_CHALLENGE_THEME:
-						if ((a == goal->a || goal->a == -1) && b == c)
+						if ((goal->a == a || goal->a == -1) && b == c)
 							return goal;
 						break;
 					case GOAL_TYPE_COMPETITION_POSITION:
-						if ((a == goal->b || goal->b == -1) && b == goal->a)
+						if ((goal->b == a || goal->b == -1) && goal->a == b)
 							return goal;
 						break;
 					case GOAL_TYPE_COMPETITION_ROUND_POSITION:
-						if ((a == goal->b || goal->b == -1) && b == goal->a)
+						if ((goal->b == a || goal->b == -1) && goal->a == b)
 							return goal;
 						break;
 					case GOAL_TYPE_CUP_AND_TOKEN_COUNT:
-						if (a == goal->a && b == goal->b)
+						if (goal->a == a && goal->b == b)
 							return goal;
 						break;
 					case GOAL_TYPE_INITIALISATION:
 						break;
 					case GOAL_TYPE_SHIELD_COUNT:
+						if (goal->a == a)
+							return goal;
+						break;
 					case GOAL_TYPE_TOKEN_COUNT:
-						if (a == goal->a)
+						if (goal->a == a)
 							return goal;
 						break;
 					default:
@@ -613,8 +629,8 @@ int get_goal_number_of_levels(GOAL *goal)
 // FUNCTION: 0x499940
 REWARD *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, REWARD *after, GOAL *goal, int level)
 {
-	int found = after == 0;
 	LINKED_LIST_ELEMENT *reward_element;
+	int found = after == 0;
 
 	for (reward_element = ((OBJECTIVE *)ELEMENT_DATA(objective_element))->rewards->first_element; reward_element;
 		reward_element = reward_element->next)
@@ -625,9 +641,9 @@ REWARD *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, REWARD *aft
 		{
 			int id = reward_element->element_id;
 			int word = id / 32;
-			int bit = id - word * 32;
 
-			if (goal->rewards[word][level] & 1 << bit)
+			id -= word * 32;
+			if (goal->rewards[word][level] & 1 << id)
 				return reward;
 		}
 		if (reward == after)
@@ -725,21 +741,24 @@ void restore_completed_goals(int driver_profile_index)
 						{
 							REWARD *reward = ELEMENT_DATA(reward_element);
 
-							if (reward->type == REWARD_TYPE_CHALLENGE && reward->value == i)
+							if (reward->type == REWARD_TYPE_CHALLENGE)
 							{
-								int level;
 								int id = reward_element->element_id;
-								int word = id / 32;
-								int bit = id - word * 32;
 
-								for (level = 0; level < goal->number_of_levels; level++)
-									if (1 << bit & goal->rewards[word][level]
-										&& reward->value != -1)
-									{
-										done = 1;
-										goal->completed |= 1 << driver_profile_index;
-										break;
-									}
+								if (reward->value == i)
+								{
+									int level;
+									int word = id / 32;
+
+									id -= word * 32;
+									for (level = 0; level < goal->number_of_levels; level++)
+										if (goal->rewards[word][level] & 1 << id && reward->value != -1)
+										{
+											done = 1;
+											goal->completed |= 1 << driver_profile_index;
+											break;
+										}
+								}
 							}
 						}
 					}
