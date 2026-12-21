@@ -15,6 +15,7 @@
 #include <screen.h>
 #include <3drelist.h>
 #include <flares.h>
+#include <colour.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -43,10 +44,7 @@ extern void *data_594b0c;
 extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
 extern void *main_3d_env;
-extern RGB_COLOUR default_font_colour;
-extern RGB_COLOUR default_font_shadow_colour;
 
-extern RGB_COLOUR func_40ebd0(RGB_COLOUR colour, float brightness);
 extern unsigned int func_4144f0(void);
 extern void func_416860(int stage, int state, unsigned int value);
 extern void func_418050(RGB_COLOUR colour);
@@ -164,7 +162,7 @@ void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int
 	func_418280(render_info->texture);
 	if (clear_screen)
 	{
-		RGB_COLOUR colour = default_font_shadow_colour;
+		RGB_COLOUR colour = sys_col_black;
 
 		colour.a = 0;
 		func_418050(colour);
@@ -176,7 +174,7 @@ void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int
 			case 3:
 			case 4:
 				{
-					RGB_COLOUR colour = default_font_shadow_colour;
+					RGB_COLOUR colour = sys_col_black;
 
 					colour.a = 0;
 					func_4180d0(colour);
@@ -779,7 +777,7 @@ void draw_application_3d_drafting_effect(void)
 				float y2;
 				float centre_x;
 				float centre_y;
-				RGB_COLOUR centre_colour = func_40ebd0(effect_colour, 0.25f);
+				RGB_COLOUR centre_colour = scale_rgb_colour(effect_colour, 0.25f);
 
 				x1 = render_info->viewport_x1;
 				x2 = render_info->viewport_x2;
@@ -916,8 +914,8 @@ void func_51bb30(void)
 								edge_colour.g = 160;
 								edge_colour.b = 60;
 								edge_colour.a = 255;
-								centre_colour = func_40ebd0(centre_colour, strength);
-								edge_colour = func_40ebd0(edge_colour, strength);
+								centre_colour = scale_rgb_colour(centre_colour, strength);
+								edge_colour = scale_rgb_colour(edge_colour, strength);
 								x1 = render_info->viewport_x1;
 								x2 = render_info->viewport_x2;
 								y1 = render_info->viewport_y1;
@@ -1008,7 +1006,7 @@ void func_51bda0(void)
 								VIEW_CAR *car;
 
 								set_font_type(3);
-								set_font_colour(default_font_colour);
+								set_font_colour(sys_col_white);
 								if (render_info->first_car)
 								{
 									car = render_info->first_car;
@@ -1139,7 +1137,7 @@ void func_51c250(void)
 							VIEW_CAR *car;
 
 							set_font_type(3);
-							set_font_colour(default_font_colour);
+							set_font_colour(sys_col_white);
 							if (render_info->first_car)
 							{
 								car = render_info->first_car;

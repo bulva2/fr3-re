@@ -67,8 +67,8 @@ typedef struct
 	KERNING_PAIR *kerning_pairs;
 } font_type;
 
-extern rgb_colour default_font_colour;
-extern rgb_colour default_font_shadow_colour;
+extern rgb_colour sys_col_white;
+extern rgb_colour sys_col_black;
 extern void initialise_font_system_platform(void);
 extern float scale_x_to_screen(float x);
 extern float get_font_height(void);
@@ -109,8 +109,8 @@ void initialise_font_system(int font_count)
 	memset(fonts, 0, number_of_font_types * sizeof(font_type));
 	current_font = 0;
 	current_font_type = 0;
-	set_font_colour(default_font_colour);
-	set_font_shadow_colour(default_font_shadow_colour);
+	set_font_colour(sys_col_white);
+	set_font_shadow_colour(sys_col_black);
 	initialise_font_system_platform();
 	font_system_initialised = 1;
 }

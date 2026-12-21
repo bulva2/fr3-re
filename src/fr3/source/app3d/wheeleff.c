@@ -12,6 +12,7 @@
 #include <gameflow.h>
 #include <wheeleff.h>
 #include <partsys.h>
+#include <colour.h>
 #include "../database/surface.h"
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
@@ -222,13 +223,11 @@ typedef struct
 } WHEEL_EFFECT_WORK;
 
 extern int data_8f20b0[];		/* the surface type of each texture */
-extern RGB_COLOUR default_font_colour;
 
 extern VECTOR *vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
-extern RGB_COLOUR func_40ebd0(RGB_COLOUR colour, float brightness);
 extern RGB_COLOUR func_418040(TEXTURE *texture);
 extern float *func_43e200(object_3d_id_number id);
 extern void func_4451c0(float alpha);
@@ -879,7 +878,7 @@ void emit_wheel_snow(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		func_46dc70(emitter);
 		colour = get_smoke_colour(wheel->vertex_colour);
 		colour = get_particle_effect_light_modified_colour(wheel->en, colour, 0.75f);
-		colour = func_40ebd0(colour, 1.4f);
+		colour = scale_rgb_colour(colour, 1.4f);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		func_46e980(emitter, &position);
@@ -898,7 +897,7 @@ void emit_wheel_snow(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		colour = get_smoke_colour(wheel->vertex_colour);
 		colour = get_particle_effect_light_modified_colour(wheel->en, colour, 0.75f);
-		start_colour = func_40ebd0(colour, 1.4f);
+		start_colour = scale_rgb_colour(colour, 1.4f);
 		end_colour = start_colour;
 		if (wheel->index < 2)
 		{
@@ -942,8 +941,8 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		colour = get_particle_effect_light_modified_colour(wheel->en, end_colour, 0.75f);
 		start_colour = colour;
 		end_colour = colour;
-		start_colour2 = func_40ebd0(end_colour, 0.95f);
-		end_colour3 = func_40ebd0(end_colour, 1.05f);
+		start_colour2 = scale_rgb_colour(end_colour, 0.95f);
+		end_colour3 = scale_rgb_colour(end_colour, 1.05f);
 		start_colour3 = end_colour3;
 		end_colour2 = start_colour2;
 		func_46e980(emitter, &position);
@@ -972,8 +971,8 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		colour = get_smoke_colour(wheel->vertex_colour);
 		end_colour = get_particle_effect_light_modified_colour(wheel->en, colour, 0.75f);
-		start_colour2 = func_40ebd0(end_colour, 0.95f);
-		start_colour3 = func_40ebd0(end_colour, 1.05f);
+		start_colour2 = scale_rgb_colour(end_colour, 0.95f);
+		start_colour3 = scale_rgb_colour(end_colour, 1.05f);
 		end_colour3 = start_colour3;
 		end_colour2 = start_colour2;
 		start_colour = end_colour;
@@ -1017,7 +1016,7 @@ void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		func_46dc70(emitter);
 		colour = get_smoke_colour(wheel->vertex_colour);
 		colour = get_particle_effect_light_modified_colour(wheel->en, colour, 0.75f);
-		colour = func_40ebd0(colour, 1.4f);
+		colour = scale_rgb_colour(colour, 1.4f);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		func_46e980(emitter, &position);
@@ -1036,7 +1035,7 @@ void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		colour = get_smoke_colour(wheel->vertex_colour);
 		colour = get_particle_effect_light_modified_colour(wheel->en, colour, 0.75f);
-		start_colour = func_40ebd0(colour, 1.4f);
+		start_colour = scale_rgb_colour(colour, 1.4f);
 		end_colour = start_colour;
 		if (wheel->index < 2)
 		{
@@ -1115,7 +1114,7 @@ int get_wheel_surface_type_colour(TERRAIN_CACHE *terrain_cache, RGB_COLOUR *text
 	if (texture)
 		*texture_col = func_418040(texture);
 	else
-		*texture_col = default_font_colour;
+		*texture_col = sys_col_white;
 	return surface_type;
 }
 

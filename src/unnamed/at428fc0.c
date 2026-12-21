@@ -1,12 +1,12 @@
 /* Original names and file unknown (names are addresses): draws a graphic at an offset. */
 
 #include <ui_sys.h>
+#include <colour.h>
 
 int data_58f398 = 0;
 int data_58f39c = 0;
 void *data_58f3a0 = 0;
 
-extern RGB_COLOUR default_font_colour;
 
 // FUNCTION: 0x428fc0
 void func_428fc0(void *graphic, int x, int y)
@@ -27,7 +27,7 @@ void func_428fe0(float screen_x, float screen_y)
 	if (!data_58f3a0 || !func_4235d0(data_58f3a0))
 		return;
 	func_423470(data_58f3a0, &width, &height);
-	func_421370(x, y, width + x, height + y, data_58f3a0, default_font_colour);
+	func_421370(x, y, width + x, height + y, data_58f3a0, sys_col_white);
 }
 
 // FUNCTION: 0x429080

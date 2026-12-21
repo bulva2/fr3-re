@@ -28,8 +28,8 @@ typedef struct
 
 extern int queued_files_activity;
 extern float input_system_idle_time;
-extern RGB_COLOUR default_font_colour;
-extern RGB_COLOUR default_font_shadow_colour;
+extern RGB_COLOUR sys_col_white;
+extern RGB_COLOUR sys_col_black;
 
 extern int func_412890(void);
 extern void func_418050(RGB_COLOUR colour);
@@ -164,7 +164,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 		update_movie_stream();
 		if (func_428ec0())
 		{
-			func_427260(0.0f, 0.0f, data_5b34a4, data_5b34a8, default_font_colour);
+			func_427260(0.0f, 0.0f, data_5b34a4, data_5b34a8, sys_col_white);
 			func_428fa0();
 		}
 		if (movie_stream_callback)
@@ -182,7 +182,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 			time += frame_time;
 			update_frame_time();
 		}
-		func_418050(default_font_shadow_colour);
+		func_418050(sys_col_black);
 		func_412890();
 	}
 	func_426570();

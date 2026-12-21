@@ -10,6 +10,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_attrs.h>
+#include <colour.h>
 
 #define LOADING_SCREEN_MEMORY_POOL 0x46
 #define NUMBER_OF_LOADING_BARS 9
@@ -27,7 +28,6 @@ extern void func_428fa0(void);
 extern void *func_4f79c0(int pool, void *collection, char *name);
 extern int get_language_database_initialised(void);
 extern void set_transition_value(float value);
-extern RGB_COLOUR default_font_colour;
 
 UI_OBJECT *loading_screen = 0;
 void *loading_screen_graphics = 0;
@@ -88,7 +88,7 @@ int draw_loading_screen(void)
 
 	if (!func_428ec0())
 		return 1;
-	func_4213b0(0.0f, 0.0f, 1.0f, 1.0f, loading_screen_background, default_font_colour);
+	func_4213b0(0.0f, 0.0f, 1.0f, 1.0f, loading_screen_background, sys_col_white);
 	func_423510(loading_screen_lit_bar, &bar_width, &bar_height, 1);
 	x = LOADING_BAR_X;
 	for (i = 0; i < NUMBER_OF_LOADING_BARS; i++)

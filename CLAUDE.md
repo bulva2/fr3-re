@@ -715,6 +715,10 @@ Worked:
 - **`x / 45.0f` gives `fmul dword [1/45]`; `x * (1.0f / 45.0f)` gives a qword constant** (dt_effct.c). There a table call's result had to go
   through a local (`ENTITY *session = fn[type][list](...);`) before `active = 0;` to get the original's registers.
 - `fontsys.h` is on a BSS block edge for ui_rndin.c: a prototype more in it needs one of that file's externs moved below its globals.
+- **TIR names can be checked by hash order:** colour.c's 26 `sys_col_*` colours all fell on their addresses once the block edge was right
+  (`debug.h` and `safestr.h` included). Rank candidates for a missing name by hash; colour.h moves app3d.c's BSS, so that file has externs.
+- Long runs of independent constant stores: compare the *targets* (relocations) in order and move whole groups; adjacent groups swap far
+  registers. Two equal-looking globals in the wrong order (bonus.c's lights) only need names whose hashes ascend.
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

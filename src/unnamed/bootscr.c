@@ -8,12 +8,12 @@
 #include <inputsys.h>
 #include <gamepool.h>
 #include <ui_sys.h>
+#include <colour.h>
 
 #define BOOT_SCREEN_MEMORY_POOL 0x38
 #define BOOT_SCREEN_FADE_TIME 0.25f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern RGB_COLOUR default_font_shadow_colour;
 extern void *func_4f79c0(int pool, char *directory, char *name);
 extern void func_41bd60(void);
 extern void func_41bd70(void);
@@ -46,7 +46,7 @@ void display_boot_screen(char *directory, char *name)
 		func_41bd60();
 		if (func_428ec0())
 		{
-			func_418300(0, 0, get_screen_width(main_screen), get_screen_height(main_screen), default_font_shadow_colour);
+			func_418300(0, 0, get_screen_width(main_screen), get_screen_height(main_screen), sys_col_black);
 			if (time >= BOOT_SCREEN_FADE_TIME)
 			{
 				finished = 1;

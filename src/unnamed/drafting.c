@@ -2,6 +2,7 @@
    unknown. Names are FR2's where it has them. */
 
 #include <drafting.h>
+#include <colour.h>
 
 #define MAX_PLAYERS 2
 
@@ -12,7 +13,6 @@ typedef struct
 	float strength;
 } DRAFTING_EFFECT_TYPE;
 
-extern RGB_COLOUR default_font_shadow_colour;
 extern void func_44dbf0(float a, float b);
 
 float data_594b4c = 0.0f;
@@ -27,7 +27,7 @@ void initialise_application_drafting_effect(void)
 	for (loop = 0; loop < MAX_PLAYERS; loop++)
 	{
 		application_drafting_effect[loop].enabled = 0;
-		application_drafting_effect[loop].colour = default_font_shadow_colour;
+		application_drafting_effect[loop].colour = sys_col_black;
 		application_drafting_effect[loop].strength = 0.0f;
 	}
 }

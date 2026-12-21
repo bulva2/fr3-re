@@ -49,7 +49,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 38 | `40caa0-40dc57` | 6 | 6 | ? | unnamed/getdxver.c |
 | 39 | `40dc60-40de86` | 13 | 13 | ? | unnamed/transit.c |
 | 40 | `40de90-40e8f7` | 28 | 28 | \modules5\graphics\fontsys.c | modules5/graphics/fontsys.c |
-| 41 | `40e900-40ed1b` | 2 |  | ? |  |
+| 41 | `40e900-40ed1b` | 2 | 2 | ? | modules5/graphics/colour.c |
 | 42 | `40ed20-40f0a2` | 7 | 7 | ? | modules5/graphics/textlist.c |
 | 43 | `40f0b0-40f34a` | 6 | 6 | ? | modules5/graphics/textpage.c |
 | 44 | `40f350-40f396` | 3 | 3 | ? | unnamed/obj044.c |

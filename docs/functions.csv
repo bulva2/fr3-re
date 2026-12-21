@@ -346,8 +346,8 @@ address,size,name,status,score
 0x0040e740,168,draw_scaled_text_virtual,matching,100.00
 0x0040e7f0,46,draw_rotated_scaled_text,matching,100.00
 0x0040e820,215,draw_rotated_scaled_text_virtual,matching,100.00
-0x0040e900,719,FUN_0040e900,todo,
-0x0040ebd0,331,func_40ebd0,todo,
+0x0040e900,719,initialise_graphics_colours,matching,100.00
+0x0040ebd0,331,scale_rgb_colour,matching,100.00
 0x0040ed20,146,create_texture_list,matching,100.00
 0x0040edc0,21,reset_texture_list,matching,100.00
 0x0040ede0,34,add_texture_to_texture_list,matching,100.00

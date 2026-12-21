@@ -65,8 +65,8 @@ extern int data_5b34a8;
 extern int data_7ba51c;
 extern int data_7ba530;
 extern int data_8ccc94;
-extern RGB_COLOUR default_font_colour;
-extern RGB_COLOUR default_font_shadow_colour;
+extern RGB_COLOUR sys_col_white;
+extern RGB_COLOUR sys_col_black;
 
 extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
 extern void reset_texture_list(void *list);
@@ -340,7 +340,7 @@ void build_application_dynamic_object_lists(void)
 		instances[loop] = 0;
 	}
 	safe_free(get_game_memory_pool(GAME_POOL_3D), instances);
-	func_418050(default_font_shadow_colour);
+	func_418050(sys_col_black);
 	func_4361a0(0);
 	RegFlushKey((void *)0x80000000);
 	RegFlushKey((void *)0x80000001);
@@ -870,7 +870,7 @@ void draw_application_mirror_textures(void)
 			void *texture = func_443080(player_index);
 
 			if (texture)
-				func_418460(render_info->x1, render_info->y1, render_info->x2, render_info->y2, default_font_colour, texture);
+				func_418460(render_info->x1, render_info->y1, render_info->x2, render_info->y2, sys_col_white, texture);
 		}
 	}
 }
