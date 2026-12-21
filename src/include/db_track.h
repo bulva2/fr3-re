@@ -6,6 +6,14 @@
 
 #define ICON_FILENAME_LENGTH 32
 
+typedef struct TRACK_HIGHSCORES_STRUCT
+{
+	char data_0;
+	char data_1;
+	int best_lap_time;							/* in ms */
+	char data_8[0x5c];
+} TRACK_HIGHSCORES;
+
 typedef struct DATABASE_TRACK_STRUCT
 {
 	char track_id;
@@ -17,11 +25,11 @@ typedef struct DATABASE_TRACK_STRUCT
 	int default_track_surface;
 	int text_enum;
 	int track_group_type;
-	int in_use;
+	struct TRACK_HIGHSCORES_STRUCT *highscores;	/* one per car group */
 	int terrain_type;
 	int speech_type;
 	float difficulty_data[3][NUM_DIFFICULTY_LEVEL_TYPES];
-	float unknown[24];
+	float target_lap_time[6][4];					/* by car group and difficulty */
 } DATABASE_TRACK_STRUCT;
 
 typedef DATABASE_TRACK_STRUCT DATABASE_TRACK;

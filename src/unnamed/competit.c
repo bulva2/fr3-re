@@ -58,7 +58,7 @@ typedef struct ENTITY
 typedef ENTITY *(*GET_ENTITY_DATA_FN)(ENTITY *en, int list_type);
 extern GET_ENTITY_DATA_FN get_entity_data_fn[];
 
-extern ENTITY *func_4f09a0(int type);
+extern ENTITY *gameplay_get_player(int type);
 extern void func_4a2710(int comp_id, int position);
 extern void func_4a22d0(void);
 extern int get_competition_current_comp_id(void);
@@ -167,7 +167,7 @@ void update_competition_results(void)
 // FUNCTION: 0x5275f0
 int get_competition_number_of_cars(void)
 {
-	ENTITY *en = func_4f09a0(0);
+	ENTITY *en = gameplay_get_player(0);
 
 	return get_entity_data_fn[en->type * 26](en, 4)->data->data_2c;
 }

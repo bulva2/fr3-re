@@ -509,7 +509,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 498 | `4f3e90-4f53ed` | 27 |  | ? |  |
 | 499 | `4f53f0-4f5bac` | 12 |  | ? |  |
 | 500 | `4f5bb0-4f658e` | 13 |  | ? |  |
-| 501 | `4f6590-4f69b9` | 7 |  | ? |  |
+| 501 | `4f6590-4f69b9` | 7 | 7 | ? | fr3/source/entity/gameplay/gamemode/timeatta.c |
 | 502 | `4f69c0-4f74b1` | 32 | 32 | ? | fr3/source/entity/gameplay/gamemode/netrac.c |
 | 503 | `4f74c0-4f7904` | 15 | 15 | \fr3\source\fader\fader.c | fr3/source/fader/fader.c |
 | 504 | `4f7910-4f7a3a` | 11 | 11 | ? | fr3/source/game/gamepool.c |

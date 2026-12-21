@@ -207,7 +207,7 @@ void initialise_track_database(void)
 					current_track = (DATABASE_TRACK *)(new_element + 1);
 					get_next_file_word(file_ptr, current_track->name, DATABASE_NAME_LENGTH);
 					prev_list_element = new_element;
-					current_track->in_use = 0;
+					current_track->highscores = NULL;
 					current_track->track_id = index;
 					index++;
 					break;
@@ -247,7 +247,7 @@ void destroy_track_database_element(void *track_data_ptr)
 {
 	DATABASE_TRACK *track_data = track_data_ptr;
 
-	track_data->in_use = 0;
+	track_data->highscores = NULL;
 }
 
 // FUNCTION: 0x523490

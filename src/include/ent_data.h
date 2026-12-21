@@ -91,6 +91,7 @@ typedef struct CAR_DATA_208_STRUCT
 	int data_44;
 	char data_48[0x10c];
 	int data_154;
+	int data_158;
 } CAR_DATA_208;
 
 typedef struct

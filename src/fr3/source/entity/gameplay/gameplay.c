@@ -58,7 +58,7 @@ extern void func_4f2db0(void);
 extern void func_4f36d0(void);
 extern void func_4f44d0(void);
 extern void func_4f53f0(void);
-extern void func_4f6590(void);
+extern void initialise_timeattack_gameplay(void);
 
 void set_gameplay_entity(ENTITY *en);
 ENTITY *get_gameplay_entity(void);
@@ -146,7 +146,7 @@ void initialise_gameplay_system(int game_type)
 			func_4f53f0();
 			break;
 		case MESSAGE_TYPE_GAMEPLAY_364:
-			func_4f6590();
+			initialise_timeattack_gameplay();
 			break;
 		default:
 #line 176 "\fr3\source\entity\gameplay\gameplay.c"
