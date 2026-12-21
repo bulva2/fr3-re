@@ -90,7 +90,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_NET_CREATE:
 			return func_4b9450();
 		case UI_MODULE_NET_GAMES:
-			return func_4ba450();
+			return get_ui_net_games_screen();
 		case UI_MODULE_NET_LOBBY:
 			return func_4ba8c0();
 		case UI_MODULE_NET_MENU:

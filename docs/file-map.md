@@ -308,7 +308,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 297 | `4b77a0-4b8b01` | 25 |  | ? |  |
 | 298 | `4b8b10-4b8e11` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_multi.c |
 | 299 | `4b8e20-4ba1fd` | 13 |  | \fr3\source\ui\ui_scrns\ui_ntcre.c |  |
-| 300 | `4ba200-4ba78e` | 8 |  | ? |  |
+| 300 | `4ba200-4ba78e` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_ntgms.c |
 | 301 | `4ba790-4bb8ab` | 30 |  | \fr3\source\ui\ui_scrns\ui_ntlob.c + \fr3\source\ui\ui_scrns\ui_ntmen.c |  |
 | 302 | `4bb8b0-4bd456` | 32 |  | \fr3\source\ui\ui_scrns\ui_ntsea.c + \fr3\source\ui\ui_scrns\ui_opts.c + \fr3\source\ui\ui_scrns\ui_pause.c |  |
 | 303 | `4bd460-4bd681` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_playr.c |
