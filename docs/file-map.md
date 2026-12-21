@@ -59,7 +59,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 48 | `4120b0-414576` | 50 |  | \modules5\graphics\pc\dirdraw.c |  |
 | 49 | `414580-414bb2` | 13 | 13 | \modules5\graphics\pc\d3d.c | modules5/graphics/pc/d3d.c |
 | 50 | `414bc0-414e8f` | 7 | 7 | ? | unnamed/fog.c |
-| 51 | `414e90-4154a1` | 14 |  | ? |  |
+| 51 | `414e90-4154a1` | 14 | 14 | ? | unnamed/d3dflush.c |
 | 52 | `4154b0-416a96` | 49 |  | ? |  |
 | 53 | `416aa0-416ff2` | 6 | 4 | ? | modules5/graphics/pc/d3dvert.c |
 | 54 | `417000-418c41` | 42 |  | \modules5\graphics\pc\screens.c |  |
