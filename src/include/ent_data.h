@@ -89,6 +89,8 @@ typedef struct CAR_CONTROL_STRUCT
 	unsigned char data_12;
 	char data_13[0x25];
 	float data_38;
+	char data_3c[0x38];
+	float boost;
 } CAR_CONTROL;
 
 typedef struct CAR_DATA_208_STRUCT
@@ -98,6 +100,8 @@ typedef struct CAR_DATA_208_STRUCT
 	char data_48[0x10c];
 	int data_154;
 	int data_158;
+	char data_15c[0x38];
+	void *data_194;
 } CAR_DATA_208;
 
 typedef struct
@@ -124,12 +128,16 @@ typedef struct
 	LIST_LINK car_link;
 	struct CAR_CONTROL_STRUCT *data_c0;
 	void *instance;
-	char data_c8[0x8];
+	char data_c8[0x4];
+	void (*update_function)(ENTITY *car);
 	int machine_id;
 	float speed;
 	char data_d8[0xc];
 	float maximum_deceleration;
-	char data_e8[0x28];
+	char data_e8[0x18];
+	float offset;							/* across the track */
+	char data_104[0x8];
+	float previous_offset;
 	float last_trigger_interpolant;
 	char data_114[0x8];
 	int control_type;
@@ -139,7 +147,7 @@ typedef struct
 	unsigned char number_of_laps;
 	char data_1db[0x5];
 	float race_time;
-	char data_1e4[0x4];
+	float boost_time;
 	float best_lap_time;
 	float lap_time;
 	float last_lap_time;
@@ -163,7 +171,7 @@ typedef struct
 	struct CAR_LIGHT_STRUCT *headlights;
 	struct CAR_LIGHT_STRUCT *rear_lights;
 	struct CAR_LIGHT_STRUCT *brake_lights;
-	char data_27c[0x4];
+	void *boost_sound;
 	void *wheel_effects;
 	struct
 	{

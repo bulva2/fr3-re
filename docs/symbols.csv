@@ -1117,6 +1117,7 @@ address,name,kind,first seen
 0x00466f60,func_466f60_,code,src\fr3\source\app3d\wheeleff.c
 0x004676f0,func_4676f0_,code,src\unnamed\bonus.c
 0x00467f10,func_467f10_,code,src\unnamed\gamesys.c
+0x00467f40,func_467f40_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x00467f70,func_467f70_,code,src\fr3\source\app3d\misc3d.c
 0x00469790,func_469790_,code,src\unnamed\at469790.c
 0x004697e0,func_4697e0_,code,src\modules5\effects\partsys.c
@@ -2341,6 +2342,9 @@ address,name,kind,first seen
 0x00494270,func_494270_,code,src\unnamed\sndload.c
 0x00495a70,func_495a70_,code,src\unnamed\gamesys.c
 0x00495ad0,func_495ad0_,code,src\unnamed\gamesys.c
+0x00496510,func_496510_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x00496520,func_496520_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x00496530,func_496530_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x00497110,func_497110_,code,src\fr3\source\entity\session\ss_updt.c
 0x00497120,func_497120_,code,src\fr3\source\entity\people\driver\ai\ai_ig.c
 0x00497970,func_497970_,code,src\fr3\source\controls\vibrate\vibrate.c
@@ -3740,7 +3744,17 @@ address,name,kind,first seen
 0x004f2c40,elimination_eliminate_car_,code,src\fr3\source\entity\gameplay\gamemode\eliminat.c
 0x004f2cb0,elimination_overlay_,code,src\fr3\source\entity\gameplay\gamemode\eliminat.c
 0x004f2db0,func_4f2db0_,code,src\fr3\source\entity\gameplay\gameplay.c
-0x004f36d0,func_4f36d0_,code,src\fr3\source\entity\gameplay\gameplay.c
+0x004f36d0,initialise_raceline_gameplay_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3840,deinitialise_raceline_gameplay_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3870,raceline_per_frame_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3af0,raceline_per_lap_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3bd0,raceline_end_race_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3be0,raceline_start_boost_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3c20,raceline_use_boost_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3c90,raceline_stop_boost_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3ce0,raceline_update_boost_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3d70,raceline_generate_results_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
+0x004f3db0,raceline_overlay_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x004f3e90,func_4f3e90_,code,src\fr3\source\entity\gameplay\gameplay.c
 0x004f44d0,func_4f44d0_,code,src\fr3\source\entity\gameplay\gameplay.c
 0x004f53f0,initialise_seconds_out_gameplay_,code,src\fr3\source\entity\gameplay\gamemode\seconds.c
@@ -4412,11 +4426,12 @@ address,name,kind,first seen
 0x00527950,get_competition_table_position_,code,src\fr3\source\ui\ui_scrns\ui_endc.c
 0x00527b90,func_527b90_,code,src\fr3\source\ui\ui_scrns\ui_file.c
 0x00527bf0,func_527bf0_,code,src\fr3\source\ui\ui_scrns\ui_cmpr.c
-0x00528750,func_528750_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
+0x00528750,func_528750_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x00528bd0,get_position_with_offset_on_racing_line_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
 0x00528fc0,func_528fc0_,code,src\unnamed\gamesys.c
 0x00529620,func_529620_,code,src\unnamed\dt_init.c
 0x005296c0,func_5296c0_,code,src\fr3\source\entity\trigs\trigs.c
+0x00529960,func_529960_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x0052a220,func_52a220_,code,src\unnamed\gamesys.c
 0x0052ae90,func_52ae90_,code,src\unnamed\gamesys.c
 0x0052b0e0,func_52b0e0_,code,src\unnamed\gamesys.c
@@ -4433,6 +4448,7 @@ address,name,kind,first seen
 0x0052fe30,func_52fe30_,code,src\fr3\source\entity\gameplay\gamemode\seconds.c
 0x0052fee0,func_52fee0_,code,src\fr3\source\entity\gameplay\gamemode\duel.c
 0x0052ff80,func_52ff80_,code,src\fr3\source\entity\gameplay\gamemode\duel.c
+0x00530500,func_530500_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x00530950,func_530950_,code,src\fr3\source\entity\gameplay\gamemode\drivskil.c
 0x00530af0,func_530af0_,code,src\fr3\source\entity\gameplay\gamemode\timeatta.c
 0x00530bd0,func_530bd0_,code,src\fr3\source\entity\gameplay\gamemode\timeatta.c
@@ -5946,6 +5962,7 @@ address,name,kind,first seen
 0x008e10b0,_track_entity,data,src\unnamed\track.c
 0x008e1150,_duel_data,data,src\fr3\source\entity\gameplay\gamemode\duel.c
 0x008e1210,_elimination_data,data,src\fr3\source\entity\gameplay\gamemode\eliminat.c
+0x008e12c0,_raceline_data,data,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x008e13b0,_seconds_out_data,data,src\fr3\source\entity\gameplay\gamemode\seconds.c
 0x008e1428,_seconds_out_bonus_icons,data,src\fr3\source\entity\gameplay\gamemode\seconds.c
 0x008e1528,_seconds_out_icon_data,data,src\fr3\source\entity\gameplay\gamemode\seconds.c
@@ -6021,6 +6038,6 @@ address,name,kind,first seen
 0x008f9c30,_competition_table,data,src\unnamed\competit.c
 0x008f9c60,_competition,data,src\unnamed\competit.c
 0x008f9e70,_data_8f9e70,data,src\fr3\source\controls\vibrate\vibrate.c
-0x008fc2ec,_data_8fc2ec,data,src\fr3\source\entity\gameplay\gamemode\seconds.c
+0x008fc2ec,_data_8fc2ec,data,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x008fc30c,_data_8fc30c,data,src\fr3\source\entity\gameplay\gamemode\drivskil.c
 0x008fcb30,_number_of_tracks,data,src\fr3\source\hscore\hscore.c

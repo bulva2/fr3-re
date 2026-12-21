@@ -56,7 +56,7 @@ extern void initialise_driving_skills_gameplay(float a, float b);
 extern void initialise_duel_gameplay(void);
 extern void initialise_elimination_gameplay(void);
 extern void func_4f2db0(void);
-extern void func_4f36d0(void);
+extern void initialise_raceline_gameplay(void);
 extern void func_4f44d0(void);
 extern void initialise_seconds_out_gameplay(void);
 extern void initialise_timeattack_gameplay(void);
@@ -132,7 +132,7 @@ void initialise_gameplay_system(int game_type)
 			func_4f2db0();
 			break;
 		case GAME_TYPE_RACELINE:
-			func_4f36d0();
+			initialise_raceline_gameplay();
 			break;
 		online:
 			initialise_network_race();
