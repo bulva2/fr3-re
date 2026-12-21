@@ -262,7 +262,8 @@ typedef struct
 	LIST_ROOT car_root;
 	LIST_LINK driver_link;
 	LIST_LINK update_link;
-	char data_20[0x8];
+	float reverse_time;
+	char data_24[0x4];
 	int player_index;
 	int data_2c;
 	int data_30;
@@ -275,7 +276,9 @@ typedef struct
 {
 	LIST_LINK gameplay_link;
 	LIST_LINK update_link;
-	char data_18[0x350];
+	char data_18[0x348];
+	void *gameplay_ai_function_ptr;
+	char data_364[0x4];
 } GAMEPLAY_ENTITY;
 
 /* The recording of one ghost car: allocated arrays, contents unknown yet. */

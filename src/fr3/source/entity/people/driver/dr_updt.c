@@ -5,7 +5,7 @@
 #include <ent_data.h>
 
 extern float time_acceleration;
-extern void func_4e6cc0(ENTITY *en);
+extern void race_ai_car(ENTITY *en);
 
 // FUNCTION: 0x4e6790
 void update_driver_entity_fn(ENTITY *en)
@@ -17,7 +17,7 @@ void update_driver_entity_fn(ENTITY *en)
 	{
 		case 1:
 			if (time_acceleration > 0.0f)
-				func_4e6cc0(en);
+				race_ai_car(en);
 			break;
 		case 2:
 		case 3:

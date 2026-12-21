@@ -428,7 +428,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 417 | `4e6410-4e647a` | 1 | 1 | ? | unnamed/dr_init.c |
 | 418 | `4e6480-4e6754` | 11 | 11 | ? | unnamed/dr_list.c |
 | 419 | `4e6760-4e681b` | 3 | 3 | ? | fr3/source/entity/people/driver/dr_updt.c, unnamed/dr_msgs.c |
-| 420 | `4e6820-4e6e4f` | 10 |  | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c |  |
+| 420 | `4e6820-4e6e4f` | 10 | 10 | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c | fr3/source/entity/people/driver/ai/ai_ig.c, fr3/source/entity/people/driver/ai/ai_init.c, fr3/source/entity/people/driver/ai/ai_updt.c |
 | 421 | `4e6e50-4e86f1` | 17 |  | ? |  |
 | 422 | `4e8700-4e9e84` | 22 |  | ? |  |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |

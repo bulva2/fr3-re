@@ -46,7 +46,7 @@ typedef struct GAMEPLAY
 extern int func_49c660(void);
 extern void func_49c7e0(void);
 extern void func_49f150(void);
-extern void func_4e6c20(int game_type);
+extern void initialise_ai_gameplay_ptr(int game_type);
 extern void func_52dac0(void *function);
 extern void func_4f3e90(int a);
 extern int func_492a30(void);
@@ -154,7 +154,7 @@ void initialise_gameplay_system(int game_type)
 			ERROR1("GAMEFLOW: Unknown game type %d", game_type);
 			break;
 	}
-	func_4e6c20(game_type);
+	initialise_ai_gameplay_ptr(game_type);
 	reset_gameplay_message_list();
 }
 
