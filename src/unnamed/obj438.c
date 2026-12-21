@@ -6,7 +6,7 @@
 
 extern int get_replay_mode(void);
 extern int get_replay_state(void);
-extern void func_532a50(int a, int b, int c, int d, int e);
+extern void insert_highscore_into_highscore_table(int a, int b, int c, int d, int e);
 
 // FUNCTION: 0x4ec8b0
 void func_4ec8b0(ENTITY *session)
@@ -28,7 +28,7 @@ void func_4ec8b0(ENTITY *session)
 			int b = func_4a1020();
 			int a = *(int *)(data + 0x50);
 
-			func_532a50(a, b, data_208->data_44, data_208->data_154, value);
+			insert_highscore_into_highscore_table(a, b, data_208->data_44, data_208->data_154, value);
 		}
 	}
 }

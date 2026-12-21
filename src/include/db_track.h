@@ -6,12 +6,21 @@
 
 #define ICON_FILENAME_LENGTH 32
 
+#define NUMBER_OF_HIGHSCORES 5
+
+typedef struct
+{
+	char valid;
+	char latest;								/* made in the last race */
+	char data_2;
+	int score;									/* lap time in ms */
+	int car_name_enum;
+	unsigned short name[4];
+} HIGHSCORE_ITEM;
+
 typedef struct TRACK_HIGHSCORES_STRUCT
 {
-	char data_0;
-	char data_1;
-	int best_lap_time;							/* in ms */
-	char data_8[0x5c];
+	HIGHSCORE_ITEM items[NUMBER_OF_HIGHSCORES];
 } TRACK_HIGHSCORES;
 
 typedef struct DATABASE_TRACK_STRUCT

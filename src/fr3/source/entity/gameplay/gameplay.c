@@ -54,7 +54,7 @@ extern void initialise_network_race(void);
 extern void func_4f1a10(void);
 extern void func_4f5bb0(float a, float b);
 extern void initialise_duel_gameplay(void);
-extern void func_4f27b0(void);
+extern void initialise_elimination_gameplay(void);
 extern void func_4f2db0(void);
 extern void func_4f36d0(void);
 extern void func_4f44d0(void);
@@ -126,7 +126,7 @@ void initialise_gameplay_system(int game_type)
 			initialise_duel_gameplay();
 			break;
 		case GAME_TYPE_ELIMINATION:
-			func_4f27b0();
+			initialise_elimination_gameplay();
 			break;
 		case GAME_TYPE_OVERTAKE:
 			func_4f2db0();

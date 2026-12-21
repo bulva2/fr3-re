@@ -163,10 +163,10 @@ void timeattack_end_race(void)
 float get_timeattack_required_time(int car_group, char *track_name, int difficulty)
 {
 	DATABASE_TRACK *track_data = get_database_track_data(track_name);
-	float best_lap_time = track_data->highscores[car_group].best_lap_time * 0.001f;
+	float best_lap_time = track_data->highscores[car_group].items[0].score * 0.001f;
 	float required_time = func_4d19b0(track_data, car_group, difficulty);
 
-	if (func_49c610() == 2 && func_49c630() == 3 && track_data->highscores[car_group].data_1 && best_lap_time > 0.0f
+	if (func_49c610() == 2 && func_49c630() == 3 && track_data->highscores[car_group].items[0].latest && best_lap_time > 0.0f
 		&& best_lap_time < required_time)
 		required_time = best_lap_time;
 	return required_time;

@@ -503,7 +503,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 492 | `4f19e0-4f1a0b` | 2 | 2 | ? | unnamed/gp_updt.c |
 | 493 | `4f1a10-4f230c` | 11 |  | ? |  |
 | 494 | `4f2310-4f27ab` | 7 | 7 | ? | fr3/source/entity/gameplay/gamemode/duel.c |
-| 495 | `4f27b0-4f2dad` | 9 |  | ? |  |
+| 495 | `4f27b0-4f2dad` | 9 | 9 | ? | fr3/source/entity/gameplay/gamemode/eliminat.c |
 | 496 | `4f2db0-4f36c9` | 9 |  | ? |  |
 | 497 | `4f36d0-4f3e89` | 11 |  | ? |  |
 | 498 | `4f3e90-4f53ed` | 27 |  | ? |  |
@@ -571,7 +571,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 560 | `52a650-52ae85` | 4 |  | ? |  |
 | 561 | `52ae90-52f5a1` | 93 |  | \fr3\source\overlay\hud.c |  |
 | 562 | `52f5b0-5325ba` | 35 |  | ? |  |
-| 563 | `5325c0-532bf5` | 15 |  | ? |  |
+| 563 | `5325c0-532bf5` | 15 | 3 | ? | fr3/source/hscore/hscore.c |
 | 564 | `532c00-532ced` | 1 |  | ? |  |
 | 565 | `532cf0-532d08` | 1 |  | ? |  |
 | 566 | `532d10-532e16` | 1 |  | ? |  |
