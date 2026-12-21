@@ -724,6 +724,10 @@ Worked:
 - Tests of an id whose branches lead to the same place are an error check with its body compiled out: `if (!OBJECT_3D_ID_VALID(id)) { }`.
   The `!` matters: without it the compiler drops one test more (dt_tv.c).
 - `fld st(0); fmul [x]; fstp st(1)`: a value through its own float local (`alpha = c.a; alpha *= fade;`), then an int local for the store (3dskid.c).
+- **ECX clobbered but not pushed, the third parameter in EBX:** a fourth, unused parameter (ui_sbar.c, 224 differing instructions to 23).
+- `return &a[n++];` keeps a scaled index; `n++; return &a[n - 1];` gives `lea ecx,[eax+1]; shl eax,2` (anysound.c).
+- Two compiler temps (`type * 4`) in each other's slots: move the loop counter and a pointer from the block to function scope, together
+  (anysound.c, twice). Check that a searched variant still does the same thing: a 1-instruction "best" had `loop` counted twice.
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

@@ -2313,10 +2313,15 @@ address,name,kind,first seen
 0x00493ac0,unpack_network_variables_,code,src\unnamed\netvar.c
 0x00493bc0,update_received_network_variables_,code,src\unnamed\netvar.c
 0x00493bf0,update_remote_network_variables_,code,src\unnamed\netvar.c
-0x00493c40,func_493c40_,code,src\unnamed\sndload.c
-0x00493cb0,func_493cb0_,code,src\unnamed\sndload.c
-0x00493d80,func_493d80_,code,src\unnamed\sndload.c
-0x00493e20,func_493e20_,code,src\unnamed\gamesys.c
+0x00493c40,initialise_any_sounds_,code,src\unnamed\anysound.c
+0x00493cb0,deinitialise_any_sounds_,code,src\unnamed\anysound.c
+0x00493d80,get_cached_sound_bank_,code,src\unnamed\anysound.c
+0x00493e20,reset_sound_bank_cache_,code,src\unnamed\anysound.c
+0x00493e40,load_any_sound_,code,src\unnamed\anysound.c
+0x00493fc0,play_any_sound_,code,src\unnamed\anysound.c
+0x00494070,start_any_sound_,code,src\unnamed\anysound.c
+0x004940f0,update_any_sound_,code,src\unnamed\anysound.c
+0x00494170,stop_any_sound_,code,src\unnamed\anysound.c
 0x004941c0,func_4941c0_,code,src\unnamed\sndload.c
 0x00494240,func_494240_,code,src\unnamed\sndload.c
 0x00494270,func_494270_,code,src\unnamed\sndload.c
@@ -4576,6 +4581,7 @@ address,name,kind,first seen
 0x00591338,_local_network_race_machine,data,src\fr3\source\appnet\netmem.c
 0x0059133c,_network_race_machines,data,src\fr3\source\appnet\netmem.c
 0x00591340,_network_variables_initialised,data,src\unnamed\netvar.c
+0x00591344,_any_sample_type_names,data,src\unnamed\anysound.c
 0x0059138c,_engine_sample_type_names,data,src\fr3\source\database\db_crsnd.c
 0x005916d8,_unlocking_list,data,src\fr3\source\unlock\unlock.c
 0x005916dc,_goal_type_names,data,src\fr3\source\unlock\reward.c
@@ -5581,6 +5587,9 @@ address,name,kind,first seen
 0x008ccc94,_data_8ccc94,data,src\fr3\source\app3d\app3d.c
 0x008d0cc0,_free_network_variables,data,src\unnamed\netvar.c
 0x008d0cc4,_network_variable_pool,data,src\unnamed\netvar.c
+0x008d0cd0,_cached_sound_banks,data,src\unnamed\anysound.c
+0x008d0e28,_any_sound_data,data,src\unnamed\anysound.c
+0x008d0f50,_any_sounds_initialised,data,src\unnamed\anysound.c
 0x008d8c60,_vibrate_enabled,data,src\fr3\source\controls\vibrate\vibrate.c
 0x008d8c68,_skid_vibrations,data,src\fr3\source\controls\vibrate\vibrate.c
 0x008d8c88,_surface_vibrations,data,src\fr3\source\controls\vibrate\vibrate.c

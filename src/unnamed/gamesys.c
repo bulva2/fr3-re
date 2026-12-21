@@ -43,7 +43,7 @@ extern void func_45dcd0(char *filename);
 extern void func_467f10(void (*a)(void), void (*b)(void), void (*c)(void));
 extern void func_491ab0(void);
 extern void func_491b00(void);
-extern void func_493e20(void);
+extern void reset_sound_bank_cache(void);
 extern void func_495a70(void);
 extern void func_495ad0(void);
 extern void func_497970(void);
@@ -100,7 +100,7 @@ void initialise_game_systems(void)
 	initialise_application_3d_system();
 	func_491ab0();
 	initialise_application_sound_system();
-	func_493e20();
+	reset_sound_bank_cache();
 	initialise_application_databases();
 	func_497970();
 	func_4d1ba0();
