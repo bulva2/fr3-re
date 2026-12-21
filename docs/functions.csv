@@ -3242,7 +3242,7 @@ address,size,name,status,score
 0x00493e40,373,load_any_sound,matching,100.00
 0x00493fc0,161,play_any_sound,matching,100.00
 0x00494070,122,start_any_sound,matching,100.00
-0x004940f0,128,update_any_sound,nonmatching,96.15
+0x004940f0,128,update_any_sound,matching,100.00
 0x00494170,67,stop_any_sound,matching,100.00
 0x004941c0,123,func_4941c0,todo,
 0x00494240,35,func_494240,todo,

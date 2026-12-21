@@ -728,6 +728,8 @@ Worked:
 - `return &a[n++];` keeps a scaled index; `n++; return &a[n - 1];` gives `lea ecx,[eax+1]; shl eax,2` (anysound.c).
 - Two compiler temps (`type * 4`) in each other's slots: move the loop counter and a pointer from the block to function scope, together
   (anysound.c, twice). Check that a searched variant still does the same thing: a 1-instruction "best" had `loop` counted twice.
+- **objdis.py and searchsrc.py don't compare jump targets**, and `0 wrong` only counts relocations: a file is done when match.py says OK for
+  *every* function. anysound.c's `if (p) { ...; return p; } return NULL;` differed from `return p;` at the end by one jump byte only.
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

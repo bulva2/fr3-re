@@ -257,8 +257,9 @@ ANY_SOUND *update_any_sound(ANY_SOUND *sound, VECTOR *position, VECTOR *velocity
 			stop_sound_group(sound->groups[player]);
 			return NULL;
 		}
+		return sound;
 	}
-	return sound;
+	return NULL;
 }
 
 // FUNCTION: 0x494170
