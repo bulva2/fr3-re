@@ -102,7 +102,7 @@ extern int func_4a17f0(int controller);
 extern int func_49c5c0(void);
 extern int get_replay_mode(void);
 extern unsigned int func_466f10(void *terrain_cache);
-extern float func_4e8ae0(ENTITY *car, int x);
+extern float func_4e8ae0(ENTITY *car);
 extern int func_513750(VIBRATION_CAR *car);
 extern int data_8f20b0[];
 extern VIBRATION_GEAR_TABLE *data_8f9e70;
@@ -295,20 +295,19 @@ VIBRATION *start_vibration(int controller, int type, unsigned char looping)
 		return 0;
 	if (get_replay_mode() == 3)
 		return 0;
-	if (vibration_types[type].active[controller] <= 0)
+	if (vibration_types[type].active[controller] < 1)
 	{
 		vibration_types[type].active[controller]++;
 		vibration = get_free_vibration();
-		if (vibration)
-		{
-			vibration->strength = 1.0f;
-			vibration->looping = looping;
-			vibration->controller = controller;
-			vibration->type = &vibration_types[type];
-			vibration->time = vibration_types[type].length;
-			vibration->length = vibration_types[type].length;
-			add_vibration_to_list(&playing_vibrations, vibration);
-		}
+		if (!vibration)
+			return 0;
+		vibration->strength = 1.0f;
+		vibration->looping = looping;
+		vibration->controller = controller;
+		vibration->type = &vibration_types[type];
+		vibration->time = vibration_types[type].length;
+		vibration->length = vibration_types[type].length;
+		add_vibration_to_list(&playing_vibrations, vibration);
 	}
 	return vibration;
 }
@@ -415,6 +414,7 @@ void update_surface_vibrations(int number_of_controllers)
 
 			if (((CAR_ENTITY *)car->data)->control_type == 5)
 			{
+				SURFACE_STRUCT *surface;
 				VIBRATION_CAR *state = (VIBRATION_CAR *)((CAR_ENTITY *)car->data)->data_c0;
 				int wheel;
 
@@ -423,35 +423,40 @@ void update_surface_vibrations(int number_of_controllers)
 					unsigned int texture = func_466f10(state->model->wheels[wheel].terrain_cache);
 
 					if (!((texture & 0xff) != 0xff && (texture & 0xf00) != 0xf00 && (texture & 0xf000) != 0xf000
-						&& (texture & 0xffff0000) != 0xffff0000 && state->model->wheels[wheel].collision))
+						&& (texture & 0xffff0000) != 0xffff0000) || !state->model->wheels[wheel].collision)
 						surface_vibrations[i][wheel] = remove_looping_vibration_from_vibration_list(surface_vibrations[i][wheel]);
 					else
 					{
-						SURFACE_STRUCT *surface = get_database_track_surface_info_data(data_8f20b0[texture >> 16]);
-
-						if (surface && surface->rumble_type > 0)
+						surface = get_database_track_surface_info_data(data_8f20b0[texture >> 16]);
+						if (surface)
 						{
-							if (!surface_vibrations[i][wheel])
-								surface_vibrations[i][wheel] = start_vibration(i, surface->rumble_type, 1);
-							else if (surface_vibrations[i][wheel]->type->type != surface->rumble_type)
+							if (surface->rumble_type > 0)
 							{
-								surface_vibrations[i][wheel] = remove_looping_vibration_from_vibration_list(surface_vibrations[i][wheel]);
-								surface_vibrations[i][wheel] = start_vibration(i, surface->rumble_type, 1);
-							}
-							if (surface_vibrations[i][wheel])
-							{
-								float strength = state->speed * 0.04f;
-
-								if (surface->surface_scale_bumps)
+								if (!surface_vibrations[i][wheel])
+									surface_vibrations[i][wheel] = start_vibration(i, surface->rumble_type, 1);
+								else if (surface_vibrations[i][wheel]->type->type != surface->rumble_type)
 								{
-									int gear = ((int *)car->data)[4];
-									float ratio = func_4e8ae0(car, gear);
-
-									ratio /= data_8f9e70->data_28[gear >> 16];
-									strength *= ratio;
+									surface_vibrations[i][wheel] = remove_looping_vibration_from_vibration_list(surface_vibrations[i][wheel]);
+									surface_vibrations[i][wheel] = start_vibration(i, surface->rumble_type, 1);
 								}
-								set_vibration_strength(surface_vibrations[i][wheel], strength < 0 ? 0 : strength > 1.0f ? 1.0f : strength);
+								if (surface_vibrations[i][wheel])
+								{
+									float strength = state->speed * 0.04f;
+
+									if (surface->surface_scale_bumps)
+									{
+										int vertex = ((CAR_ENTITY *)car->data)->current_vertex;
+										float offset = func_4e8ae0(car);
+										float width = data_8f9e70->data_28[vertex];
+
+										offset /= width;
+										strength *= offset;
+									}
+									set_vibration_strength(surface_vibrations[i][wheel], strength < 0 ? 0 : strength > 1.0f ? 1.0f : strength);
+								}
 							}
+							else
+								surface_vibrations[i][wheel] = remove_looping_vibration_from_vibration_list(surface_vibrations[i][wheel]);
 						}
 						else
 							surface_vibrations[i][wheel] = remove_looping_vibration_from_vibration_list(surface_vibrations[i][wheel]);
@@ -464,14 +469,13 @@ void update_surface_vibrations(int number_of_controllers)
 // FUNCTION: 0x498260
 void update_car_vibrations(VIBRATION_CAR *state)
 {
-	int controller;
+	int controller = ((DRIVER_ENTITY *)fn_get_entity_parent[state->model->en->type][LIST_TYPE_CAR](state->model->en, LIST_TYPE_CAR)->data)->player_index;
 	ENTITY *director;
 	float rpm;
 	float value;
 	float strength;
 	int wheel;
 
-	controller = ((DRIVER_ENTITY *)fn_get_entity_parent[state->model->en->type][LIST_TYPE_CAR](state->model->en, LIST_TYPE_CAR)->data)->player_index;
 
 	if (controller < 0 || controller >= data_582ab0)
 		return;
@@ -530,9 +534,10 @@ void update_controller_force(int controller)
 // FUNCTION: 0x4984f0
 void func_4984f0(int controller, int enabled)
 {
-	int force_feedback = 0;
+	int force_feedback;
 
 	set_vibration_enabled(controller, enabled);
+	force_feedback = 0;
 	if (enabled)
 	{
 		ENTITY *session;

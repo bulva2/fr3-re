@@ -2485,8 +2485,10 @@ address,name,kind,first seen
 0x004a1530,func_4a1530_,code,src\fr3\source\ui\ui_scrns\ui_gmopt.c
 0x004a1550,func_4a1550_,code,src\fr3\source\entity\gameplay\gamemode\timeatta.c
 0x004a16a0,func_4a16a0_,code,src\fr3\source\appsound\snd_init.c
-0x004a17f0,func_4a17f0_,code,src\unnamed\replay.c
+0x004a17f0,func_4a17f0_,code,src\fr3\source\controls\vibrate\vibrate.c
 0x004a18d0,func_4a18d0_,code,src\fr3\source\ui\ui_scrns\ui_gamef.c
+0x004a1a00,func_4a1a00_,code,src\fr3\source\controls\vibrate\vibrate.c
+0x004a1a80,func_4a1a80_,code,src\fr3\source\controls\vibrate\vibrate.c
 0x004a1e70,func_4a1e70_,code,src\fr3\source\entity\gameplay\gamemode\eliminat.c
 0x004a1fe0,func_4a1fe0_,code,src\fr3\source\entity\people\director\director.c
 0x004a20f0,func_4a20f0_,code,src\unnamed\ui_carob.c
@@ -3343,7 +3345,7 @@ address,name,kind,first seen
 0x004e8820,get_smallest_lookahead_acceleration_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
 0x004e89f0,calc_braking_time_and_distance_,code,src\fr3\source\entity\people\driver\ai\behave\bh_race.c
 0x004e8a80,func_4e8a80_,code,src\fr3\source\entity\people\driver\ai\ai_ig.c
-0x004e8ae0,func_4e8ae0_,code,src\fr3\source\entity\people\driver\ai\ai_ig.c
+0x004e8ae0,func_4e8ae0_,code,src\fr3\source\controls\vibrate\vibrate.c
 0x004e8c20,func_4e8c20_,code,src\fr3\source\entity\people\driver\ai\ai_ig.c
 0x004e8f80,func_4e8f80_,code,src\fr3\source\entity\people\driver\ai\ai_ig.c
 0x004e9a80,func_4e9a80_,code,src\fr3\source\entity\people\driver\ai\ai_ig.c
@@ -5926,5 +5928,5 @@ address,name,kind,first seen
 0x008f95b0,_track_surface_database,data,src\fr3\source\database\db_track.c
 0x008f9c30,_competition_table,data,src\unnamed\competit.c
 0x008f9c60,_competition,data,src\unnamed\competit.c
-0x008f9e70,_data_8f9e70,data,src\fr3\source\entity\gameplay\gamemode\duel.c
+0x008f9e70,_data_8f9e70,data,src\fr3\source\controls\vibrate\vibrate.c
 0x008fcb30,_number_of_tracks,data,src\fr3\source\hscore\hscore.c
