@@ -10,7 +10,7 @@
 
 extern char *director_viewport_config_type_names[];
 extern char *director_viewport_aspect_ratio_type_names[];
-extern void func_4d3780(TAG_MEMORY_FILE *file_ptr, ENTITY *director);
+extern ENTITY *load_camera(TAG_MEMORY_FILE *file_ptr, ENTITY *director);
 extern DIRECTOR_VIEWPORT (*create_director_viewports(ENTITY *director, int config))[2][2];
 
 void load_director_viewport_config(ENTITY *director, TAG_MEMORY_FILE *file_ptr, int config);
@@ -29,7 +29,7 @@ void func_4e4810(ENTITY *director, char *filename)
 				close_tag_memory_file(get_game_memory_pool(0x22), file_ptr);
 				return;
 			case FILE_TAG_CAMERA_SYSTEM_CAMERA:
-				func_4d3780(file_ptr, director);
+				load_camera(file_ptr, director);
 				tag = get_next_file_tag(file_ptr, 2);
 				break;
 			default:
