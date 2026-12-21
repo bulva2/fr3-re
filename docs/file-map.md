@@ -323,9 +323,9 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 312 | `4c7f50-4c9bb3` | 28 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |
 | 313 | `4c9bc0-4cb385` | 12 |  | \fr3\source\ui\ui_scrns\ui_pccon.c |  |
 | 314 | `4cb390-4cbaa1` | 14 | 13 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |
-| 315 | `4cbab0-4cbe61` | 6 |  | ? |  |
-| 316 | `4cbe70-4cc441` | 6 |  | ? |  |
-| 317 | `4cc450-4cc821` | 8 |  | ? |  |
+| 315 | `4cbab0-4cbe61` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmpin.c |
+| 316 | `4cbe70-4cc441` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_rndin.c |
+| 317 | `4cc450-4cc821` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_ernd.c |
 | 318 | `4cc830-4cd151` | 15 | 15 | \fr3\source\ui\ui_scrns\ui_endc.c | fr3/source/ui/ui_scrns/ui_endc.c |
 | 319 | `4cd160-4cd261` | 6 | 6 | ? | unnamed/sc_endfc.c |
 | 320 | `4cd270-4cd86d` | 13 | 12 | \fr3\source\ui\ui_scrns\ui_ntser.c | fr3/source/ui/ui_scrns/ui_ntser.c |

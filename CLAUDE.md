@@ -707,6 +707,11 @@ Worked:
 - **A loop's store registers off by one:** give the base, index and value their own locals together (textlist.c `merge_texture_lists`:
   `texture`, `palettes`, `index`); one or two of them did nothing. A buffer declared at function scope instead of inside the loop swaps
   the loop's induction registers (uigraphc.c), and `char *camera_name = raw->name;` before a call moved the scratch rover (ca_load.c).
+- **`test eax,eax; jne; xor eax,eax; ret` after a call** (a zero the compiler knows already) is `if (f()) { ...whole body... } return 0;`; the early
+  `if (!f()) return 0;` drops the `xor` (ui_cmpin.c, ui_rndin.c, sc_endfc.c).
+- **Same code, but a temp in ECX instead of EBX:** the allocator reuses a register already given (`GiveBestReg`), so the order of allocation shows.
+  A pixel width declared `float` instead of `int` moved three later divisors (ui_rndin.c). Splitting the locals between the function's and
+  the `if`'s scope then fixed the last slots, where permuting one scope alone had stopped at 10.
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

@@ -149,11 +149,11 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_TROPHY_COLLECTION:
 			return func_4c5c90();
 		case UI_MODULE_ROUND_INTRO:
-			return func_4cbea0();
+			return get_ui_rndin_screen();
 		case UI_MODULE_COMPETITION_INTRO:
-			return func_4cbae0();
+			return get_ui_cmpin_screen();
 		case UI_MODULE_END_OF_ROUND:
-			return func_4cc4e0();
+			return get_ui_ernd_screen();
 		case UI_MODULE_END_OF_COMPETITION_SEQUENCE:
 			return get_ui_endc_screen();
 		case UI_MODULE_END_OF_ALL_COMPETITIONS:

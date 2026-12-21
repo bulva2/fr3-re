@@ -3,29 +3,9 @@
    game type; the entry takes the game type's enum name as its name and the game type as its element id. */
 
 #include "database.h"
+#include <db_game.h>
 
 #define GAMEPLAY_MEMORY_POOL 14
-#define GAMEPLAY_NAME_LENGTH 32
-
-typedef struct DATABASE_GAMEPLAY_STRUCT
-{
-	char name[GAMEPLAY_NAME_LENGTH];
-	char icon_filename[GAMEPLAY_NAME_LENGTH];
-	int game_type;
-	int unlocked;
-	int min_cars;
-	int max_cars;
-	int max_laps;
-	int multiplayer;
-	int cup_text;
-	int ingame_text;
-	int help_text;
-	int howto_text;
-	int description_text;
-	int speech_type;
-} DATABASE_GAMEPLAY_STRUCT;
-
-typedef DATABASE_GAMEPLAY_STRUCT DATABASE_GAMEPLAY;
 
 void destroy_gameplay_database_element(void *gameplay_data_ptr);
 

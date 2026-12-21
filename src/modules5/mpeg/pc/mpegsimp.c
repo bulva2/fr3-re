@@ -48,7 +48,7 @@ void full_movie_events(void);
 int data_58f644 = 0;
 int movie_streaming_in_progress = 0;
 int movie_stream_paused = 0;
-void (*movie_stream_callback)(void) = 0;
+int (*movie_stream_callback)(void) = 0;
 
 int abort_full_movie;
 
@@ -207,7 +207,7 @@ void full_movie_events(void)
 }
 
 // FUNCTION: 0x430040
-void set_movie_stream_callback(void (*callback)(void))
+void set_movie_stream_callback(int (*callback)(void))
 {
 	movie_stream_callback = callback;
 }

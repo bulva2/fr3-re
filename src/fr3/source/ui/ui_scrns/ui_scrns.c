@@ -71,8 +71,8 @@ void initialise_ui_screens(void)
 	func_4c7f50();
 	func_4c41e0();
 	func_4c5c20();
-	func_4cbab0();
-	func_4cbe70();
+	initialise_ui_cmpin_screens();
+	initialise_ui_rndin_screens();
 	func_4b8e20();
 	func_4ba790();
 	func_4ba200();
@@ -82,7 +82,7 @@ void initialise_ui_screens(void)
 	initialise_ui_net_game_settings_screens();
 	func_4ce5e0();
 	initialise_ui_cmpr_screens();
-	func_4cc450();
+	initialise_ui_ernd_screens();
 	initialise_ui_endc_screens();
 	func_4cd160();
 	func_4cf270();
