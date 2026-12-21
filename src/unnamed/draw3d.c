@@ -63,9 +63,9 @@ extern int get_2d_screen_coordinates_from_3d_view_position(VECTOR *screen_positi
 extern void func_4361a0(int x);
 extern void func_4361b0(int x);
 extern void func_4371a0(object_3d_id_number id);
-extern VECTOR func_43ece0(VECTOR position);
-extern OBJECT_3D_BOUNDS *func_43f0e0(object_3d_id_number id);
-extern float func_43f150(object_3d_id_number id);
+extern VECTOR get_position_3d_view_position(VECTOR position);
+extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
+extern float get_object_3d_radius(object_3d_id_number id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void flush_rendering_system(void);
@@ -272,7 +272,7 @@ void draw_application_horizon_objects(void)
 	if (func_45e6f0())
 		set_3d_fog_distances(main_3d_env, func_45e6d0(), func_45e6e0());
 	else if (OBJECT_3D_ID_VALID(func_45e620()))
-		set_3d_fog_distances(main_3d_env, func_45e6d0(), func_43f150(func_45e620()) / fog);
+		set_3d_fog_distances(main_3d_env, func_45e6d0(), get_object_3d_radius(func_45e620()) / fog);
 	else
 		set_3d_fog_distances(main_3d_env, func_45e6d0(), 4000.0f / fog);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
@@ -1022,7 +1022,7 @@ void func_51bda0(void)
 									name = func_4dd820(car->state->en);
 									if (name)
 									{
-										OBJECT_3D_BOUNDS *bounds = func_43f0e0(car->inst3d->id);
+										OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->id);
 										VECTOR right_screen_position;
 										float x;
 										float y;
@@ -1041,7 +1041,7 @@ void func_51bda0(void)
 										offset.w = 0.0f;
 										func_42c440(&offset, &car->inst3d->vp, &offset);
 										VECTOR_ADD(position, car->inst3d->vp.position, offset);
-										view_position = func_43ece0(position);
+										view_position = get_position_3d_view_position(position);
 										if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
 										{
 											offset.x = bounds->width * 1.5f;
@@ -1158,7 +1158,7 @@ void func_51c250(void)
 								float bob;
 								float distance;
 								VECTOR top_left;
-								OBJECT_3D_BOUNDS *bounds = func_43f0e0(car->inst3d->id);
+								OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->id);
 								VECTOR screen_position;
 								VECTOR bottom_right;
 								VECTOR view_position;
@@ -1170,7 +1170,7 @@ void func_51c250(void)
 								offset.w = 0.0f;
 								func_42c440(&offset, &car->inst3d->vp, &offset);
 								VECTOR_ADD(position, car->inst3d->vp.position, offset);
-								view_position = func_43ece0(position);
+								view_position = get_position_3d_view_position(position);
 								if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
 								{
 									distance = (vector_xyz_magnitude(&view_position) - 50.0f) * (1.0f / 150.0f);

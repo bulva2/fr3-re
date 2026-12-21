@@ -97,9 +97,9 @@ extern int func_4386b0(int id);
 extern int func_43e800(INSTANCE_3D *instance, int id, int *count);
 extern int func_43e890(INSTANCE_3D *instance, int id, int *count);
 extern int func_43e920(INSTANCE_3D *instance, int id, int *count);
-extern void func_43ebc0(INSTANCE_3D *instance);
-extern int func_43ed40(INSTANCE_3D *instance);
-extern int func_43f160(int id);
+extern void set_object_3d_instance_relative_position(INSTANCE_3D *instance);
+extern int get_object_3d_instance_visibility(INSTANCE_3D *instance);
+extern int get_object_3d_shadow_bounding_box(int id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void func_43f830(INSTANCE_3D *instance);
@@ -497,7 +497,7 @@ void insert_car_object_into_application(ENTITY *en, INSTANCE_3D *instance, int c
 
 	application_car_objects[number_of_application_car_objects].en = en;
 	application_car_objects[number_of_application_car_objects].inst3d = instance;
-	application_car_objects[number_of_application_car_objects].unknown_4 = func_43f160(instance->id);
+	application_car_objects[number_of_application_car_objects].unknown_4 = get_object_3d_shadow_bounding_box(instance->id);
 	application_car_objects[number_of_application_car_objects].light_blend = 0.0f;
 	application_car_objects[number_of_application_car_objects].track_light = 0;
 	application_car_objects[number_of_application_car_objects].phase = 0.0f;
@@ -646,9 +646,9 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 		{
 			INSTANCE_3D *instance = application_car_objects[count].inst3d;
 
-			func_43ebc0(instance);
+			set_object_3d_instance_relative_position(instance);
 			func_4386b0(instance->id);
-			if (func_43ed40(instance) != 3)
+			if (get_object_3d_instance_visibility(instance) != 3)
 			{
 				int visible_from_camera = 1;
 

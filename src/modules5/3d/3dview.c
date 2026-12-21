@@ -21,7 +21,7 @@ extern void func_42c440(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
 extern void func_42c600(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void func_438390(float r, float g, float b, float a);
 extern void func_4383c0(void);
-extern void func_43f1a0(void);
+extern void initialise_3d_visibility_viewcone(void);
 extern void setup_environment_lights_in_scene(ENV_3D *env);
 
 // FUNCTION: 0x4357a0
@@ -222,7 +222,7 @@ void realise_3d_viewpoint(ENV_3D *env)
 {
 	visual_3d_vp = env->vp;
 	if (visual_3d_vp)
-		func_43f1a0();
+		initialise_3d_visibility_viewcone();
 }
 
 // FUNCTION: 0x435bd0

@@ -20,7 +20,7 @@ extern float vector_xyz_magnitude(VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern OBJECT_3D_ID get_object_3d_sub_object_id_from_name(int database_id, char *name);
 extern float *func_43e200(int object);
-extern float func_43f150(OBJECT_3D_ID id);
+extern float get_object_3d_radius(OBJECT_3D_ID id);
 
 void destroy_body_database_element(void *body_data_ptr);
 void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body);
@@ -434,7 +434,7 @@ void initialise_body_database_sub_object_ids(int database_id)
 		body_data->sub_object_id = get_object_3d_sub_object_id_from_name(database_id, body_data->name);
 		if (body_data->sub_object_id.database != 0xff && body_data->sub_object_id.type != 0xf
 			&& body_data->sub_object_id.scene != 0xf && body_data->sub_object_id.number != 0xffff)
-			unused = func_43f150(body_data->sub_object_id);
+			unused = get_object_3d_radius(body_data->sub_object_id);
 	}
 }
 
@@ -527,7 +527,7 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	if (sub_object_id.database == 0xff || sub_object_id.type == 0xf || sub_object_id.scene == 0xf
 		|| sub_object_id.number == 0xffff)
 		return closest_body;
-	unused = func_43f150(sub_object_id);
+	unused = get_object_3d_radius(sub_object_id);
 	return closest_body;
 }
 

@@ -125,7 +125,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 114 | `438310-43b77c` | 31 |  | ? |  |
 | 115 | `43b780-43cc01` | 15 |  | \modules5\3d\3dsubobj.c |  |
 | 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
-| 117 | `43ebc0-43f40f` | 11 |  | ? |  |
+| 117 | `43ebc0-43f40f` | 11 | 11 | ? | modules5/3d/3dobjvis.c |
 | 118 | `43f410-43f4d1` | 3 | 3 | ? | unnamed/objinst.c |
 | 119 | `43f4e0-43f826` | 11 | 11 | ? | unnamed/3dscene.c |
 | 120 | `43f830-4400ba` | 11 |  | \modules5\3d\pc\3dobjbuf.c |  |

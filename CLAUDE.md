@@ -787,6 +787,10 @@ Worked:
 - `mov eax,[float]; mov [esp],eax` for a float argument is a float local (`float time = frame_time; f(time);`), `push [mem]` the global itself.
 - A run of `int x1, y1, x2, y2` and `float t, width, height` in the wrong slots: try the natural grouped order first, before random ones.
 - A clear or an assignment before a block of reads may have been written after it: raceline.c's `on_line = 0;` (a zero kept in a register).
+- **A zero register shared by early stores and a later loop variable** (3dobjvis.c `get_object_3d_outcode`): the loop's variables are initialised
+  *before* the matrix setup, not next to the loop (44 differing instructions to 12). Reversed operands of the first of several `a + b < limit` tests, or
+  an `xor` one instruction early: every sum goes through one shared `value` local (FR2's), then the declaration order fixes the slots.
+- Two globals in swapped BSS order: try FR2's and TIR's names, they can differ (`visibility_view_vp` / `visibility_view_matrix`), and rank both by hash.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

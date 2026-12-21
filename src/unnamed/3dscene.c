@@ -38,7 +38,7 @@ extern void func_40f520(void);
 extern void func_40f550(void);
 extern void func_4383c0(void);
 extern void func_4383d0(VECTOR4 *direction);
-extern void func_43f1a0(void);
+extern void initialise_3d_visibility_viewcone(void);
 extern void func_43f420(void);
 extern void func_441410(int system);
 extern void func_441e90(int mode);
@@ -70,7 +70,7 @@ int begin_rendering_system(void)
 		if (active_3d_environment)
 		{
 			setup_environment_lights_in_scene(active_3d_environment);
-			func_43f1a0();
+			initialise_3d_visibility_viewcone();
 		}
 		clear_3d_scene_zbuffered_objects();
 		func_43f420();
