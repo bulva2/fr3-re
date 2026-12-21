@@ -342,7 +342,7 @@ void func_4ebca0(ENTITY *session, int a, int b)
 
 	while (director)
 	{
-		func_4e5320(director, a, b);
+		set_director_tv_mode(director, a, b);
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
 }

@@ -144,7 +144,7 @@ typedef struct
 	float lap_time;
 	float last_lap_time;
 	int data_1f4;
-	char data_1f8[0x4];
+	int data_1f8;
 	ENTITY *next_trigger;
 	char data_200[0x4];
 	float catchup_value;

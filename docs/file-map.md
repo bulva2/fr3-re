@@ -419,7 +419,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 408 | `4e4a50-4e4c3f` | 3 | 3 | ? | fr3/source/entity/people/director/dt_seq.c |
 | 409 | `4e4c40-4e4cd1` | 2 | 2 | ? | unnamed/at4e4c40.c |
 | 410 | `4e4ce0-4e531d` | 10 |  | ? |  |
-| 411 | `4e5320-4e5815` | 9 |  | ? |  |
+| 411 | `4e5320-4e5815` | 9 | 9 | ? | fr3/source/entity/people/director/dt_tv.c |
 | 412 | `4e5820-4e5c8b` | 12 | 12 | ? | unnamed/dt_updt.c |
 | 413 | `4e5c90-4e6181` | 14 | 13 | \fr3\source\entity\people\director\director.c | fr3/source/entity/people/director/director.c, fr3/source/entity/people/driver/driver.c |
 | 414 | `4e6190-4e61fb` | 2 | 2 | ? | unnamed/dr_creat.c |

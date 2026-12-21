@@ -719,6 +719,11 @@ Worked:
   (`debug.h` and `safestr.h` included). Rank candidates for a missing name by hash; colour.h moves app3d.c's BSS, so that file has externs.
 - Long runs of independent constant stores: compare the *targets* (relocations) in order and move whole groups; adjacent groups swap far
   registers. Two equal-looking globals in the wrong order (bonus.c's lights) only need names whose hashes ascend.
+- **One value kept in two registers (`mov ebx,eax; mov edi,eax`) where the original has one:** `if (a) { ...; if (f() == x) return; } g(v);` was
+  `if (a) { ...; if (f() != x) g(v); } else g(v);`, the call in both branches (dt_tv.c). cgtrace asked for "one more temp", which wasn't it.
+- Tests of an id whose branches lead to the same place are an error check with its body compiled out: `if (!OBJECT_3D_ID_VALID(id)) { }`.
+  The `!` matters: without it the compiler drops one test more (dt_tv.c).
+- `fld st(0); fmul [x]; fstp st(1)`: a value through its own float local (`alpha = c.a; alpha *= fade;`), then an int local for the store (3dskid.c).
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

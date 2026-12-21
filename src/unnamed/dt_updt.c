@@ -40,7 +40,7 @@ void update_director(ENTITY *director, float time)
 					update_camera_sequence(director);
 					break;
 				default:
-					func_4e5380(director);
+					update_director_tv_mode(director);
 					break;
 			}
 			update_director_slow_motion(director, time);
@@ -128,7 +128,7 @@ void update_director_replay_camera(ENTITY *director, float time)
 				if (subject)
 				{
 					func_4e4ee0(director, subject);
-					func_4e5320(director, 1, 1);
+					set_director_tv_mode(director, 1, 1);
 				}
 			}
 			else

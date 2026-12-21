@@ -55,8 +55,8 @@ extern ENTITY *func_4e4e30(ENTITY *director);
 extern void func_4e4ee0(ENTITY *director, ENTITY *subject);
 extern ENTITY *func_4e51a0(ENTITY *director);
 extern int func_4e5300(ENTITY *director);
-extern void func_4e5320(ENTITY *director, int a, int b);
-extern void func_4e5380(ENTITY *director);
+extern void set_director_tv_mode(ENTITY *director, int a, int b);
+extern void update_director_tv_mode(ENTITY *director);
 
 extern void func_4d3390(ENTITY *camera, int a);
 extern void func_4d3400(ENTITY *camera);
