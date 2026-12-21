@@ -774,5 +774,12 @@ Worked:
 - **Many frame slots that ours lacks, or a block that splits elsewhere:** the source writes a shared expression out each time instead of
   naming it (streak.c: six vertices, each `centre.x + side.x * width + stretch.x * length`; 74 differing instructions to 7).
 
+- **`mov ecx,[x]; test ecx,ecx` in a scratch register that later stores skip** is the rover testing a field written directly (`if (!car->x)`);
+  a local for it is given EAX and shifts every scratch register after it (seconds.c, 33 differing instructions to 0). In gf_extrn.c the
+  same instructions needed the local: try both, they are one edit apart.
+- **Only slots wrong in a function with ten or more locals:** search scope (function, block, branch) and declaration order together, 10,000 random
+  ones, then climb from the best with 1-3 changes a step (seconds.c `draw_seconds_out_icons`: 52, 13, 9, 0). The twin in drivskil.c took one climb.
+- Float terms that each have an unused slot are named locals (`gate_time = n * a; ... return (time - gate_time - fifth_gate_time) * tuning;`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

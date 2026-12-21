@@ -52,13 +52,13 @@ extern void func_4f3e90(int a);
 extern int func_492a30(void);
 extern void initialise_network_race(void);
 extern void func_4f1a10(void);
-extern void func_4f5bb0(float a, float b);
+extern void initialise_driving_skills_gameplay(float a, float b);
 extern void initialise_duel_gameplay(void);
 extern void initialise_elimination_gameplay(void);
 extern void func_4f2db0(void);
 extern void func_4f36d0(void);
 extern void func_4f44d0(void);
-extern void func_4f53f0(void);
+extern void initialise_seconds_out_gameplay(void);
 extern void initialise_timeattack_gameplay(void);
 
 void set_gameplay_entity(ENTITY *en);
@@ -120,7 +120,7 @@ void initialise_gameplay_system(int game_type)
 			func_4f1a10();
 			break;
 		case GAME_TYPE_DRIVING_SKILLS:
-			func_4f5bb0(0.0f, 0.0f);
+			initialise_driving_skills_gameplay(0.0f, 0.0f);
 			break;
 		case GAME_TYPE_DUEL:
 			initialise_duel_gameplay();
@@ -144,7 +144,7 @@ void initialise_gameplay_system(int game_type)
 			func_4f44d0();
 			break;
 		case GAME_TYPE_SECONDS_OUT:
-			func_4f53f0();
+			initialise_seconds_out_gameplay();
 			break;
 		case GAME_TYPE_TIMEATTACK:
 			initialise_timeattack_gameplay();

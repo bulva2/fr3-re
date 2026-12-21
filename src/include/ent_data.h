@@ -17,8 +17,8 @@ typedef struct
 	LIST_LINK bonus_link;
 	LIST_LINK update_link;
 	int bonus_type;
-	unsigned int data_1c_0 : 1;
-	unsigned int data_1c_1 : 1;
+	unsigned char data_1c_0 : 1;
+	unsigned char data_1c_1 : 1;
 	float offset;							/* across the track */
 	float interpolant;
 	char data_28[0x4];

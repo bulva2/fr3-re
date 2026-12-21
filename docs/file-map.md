@@ -507,8 +507,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 496 | `4f2db0-4f36c9` | 9 |  | ? |  |
 | 497 | `4f36d0-4f3e89` | 11 |  | ? |  |
 | 498 | `4f3e90-4f53ed` | 27 |  | ? |  |
-| 499 | `4f53f0-4f5bac` | 12 |  | ? |  |
-| 500 | `4f5bb0-4f658e` | 13 |  | ? |  |
+| 499 | `4f53f0-4f5bac` | 12 | 12 | ? | fr3/source/entity/gameplay/gamemode/seconds.c |
+| 500 | `4f5bb0-4f658e` | 13 | 13 | ? | fr3/source/entity/gameplay/gamemode/drivskil.c |
 | 501 | `4f6590-4f69b9` | 7 | 7 | ? | fr3/source/entity/gameplay/gamemode/timeatta.c |
 | 502 | `4f69c0-4f74b1` | 32 | 32 | ? | fr3/source/entity/gameplay/gamemode/netrac.c |
 | 503 | `4f74c0-4f7904` | 15 | 15 | \fr3\source\fader\fader.c | fr3/source/fader/fader.c |
