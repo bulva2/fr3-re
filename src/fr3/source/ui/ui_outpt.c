@@ -18,17 +18,17 @@ void add_ui_data_item_to_data_output(UI_DATA_OUTPUT_STRUCT *data_output_ptr, int
 	int int_value, char *string_value, UI_RETURN_TYPES return_type)
 {
 	UI_DATA_STRUCT *data_item;
-	UI_DATA_STRUCT *array = data_output_ptr->ui_data_array;
-	int replace = 0;
 	int add_index = data_output_ptr->num_data_items;
+	int replace = 0;
+	UI_DATA_STRUCT *array = data_output_ptr->ui_data_array;
 	int item_index;
 
 	for (item_index = 0; item_index < data_output_ptr->num_data_items; item_index++)
 	{
 		if (array[item_index].option_enum == option_enum)
 		{
-			replace = 1;
 			add_index = item_index;
+			replace = 1;
 		}
 	}
 	data_item = &array[add_index];

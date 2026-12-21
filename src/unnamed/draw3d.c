@@ -1026,8 +1026,8 @@ void func_51bda0(void)
 									{
 										OBJECT_3D_BOUNDS *bounds = func_43f0e0(car->inst3d->id);
 										VECTOR right_screen_position;
-										float y;
 										float x;
+										float y;
 										VECTOR offset;
 										VECTOR position;
 										float width;

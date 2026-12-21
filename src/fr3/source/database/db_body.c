@@ -35,17 +35,16 @@ COLLISION_SPHERE *database_sphere = NULL;
 // FUNCTION: 0x51df00
 void initialise_body_database(void)
 {
-	TAG_MEMORY_FILE *file_ptr;
+	int index;
 	int tag;
 	DATABASE_BODY *current_body;
 	float x;
 	float y;
 	float z;
-	int index;
+	TAG_MEMORY_FILE *file_ptr;
 	char inherit_name[DATABASE_NAME_LENGTH];
 	LINKED_LIST_ELEMENT *new_element;
 	char name[DATABASE_NAME_LENGTH];
-	PHYSICS_AEROFOIL *new_aerofoil;
 	PHYSICS_POINT_MASS *new_mass;
 	COLLISION_SPHERE *last_sphere;
 	COLLISION_SPHERE *new_sphere;
@@ -71,6 +70,7 @@ void initialise_body_database(void)
 			tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
+				PHYSICS_AEROFOIL *new_aerofoil;
 				DATABASE_BODY *inherit_body;
 
 				case FILE_TAG_AEROFOIL:
@@ -120,8 +120,8 @@ void initialise_body_database(void)
 					new_aerofoil->bl_position.x = x;
 					new_aerofoil->bl_position.y = y;
 					new_aerofoil->bl_position.z = z;
-					new_aerofoil->bl_position.w = 0.0f;
 					across.x = new_aerofoil->tr_position.x - new_aerofoil->tl_position.x;
+					new_aerofoil->bl_position.w = 0.0f;
 					across.y = new_aerofoil->tr_position.y - new_aerofoil->tl_position.y;
 					across.z = new_aerofoil->tr_position.z - new_aerofoil->tl_position.z;
 					across.w = new_aerofoil->tr_position.w - new_aerofoil->tl_position.w;
@@ -460,18 +460,18 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	float width_to_length = width / length;
 	float width_to_height = width * scale;
 	float length_to_height = length * scale;
-	float best_error;
 	float best_x_scale;
-	float best_y_scale;
+	float best_error;
 	float best_z_scale;
-	float unused;
+	float best_y_scale;
+	float body_scale;
 	DATABASE_BODY *body_data;
 	float body_width;
+	float body_width_to_height;
+	float unused;
+	float body_width_to_length;
 	float body_height;
 	float body_length;
-	float body_width_to_length;
-	float body_scale;
-	float body_width_to_height;
 	float body_length_to_height;
 	float ratio1;
 	float ratio2;
@@ -512,8 +512,8 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 			error = fabs(1.0f - ratio1);
 			if (error < best_error)
 			{
-				best_x_scale = width / body_width;
 				best_y_scale = height / body_height;
+				best_x_scale = width / body_width;
 				best_z_scale = length / body_length;
 				best_error = error;
 				closest_body = body_data;

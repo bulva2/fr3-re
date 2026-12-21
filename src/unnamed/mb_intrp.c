@@ -50,8 +50,8 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 {
 	MOBILE_ENTITY *data = en->data;
 	int prev_vertex;
-	float start_interpolant;
 	float dot;
+	float start_interpolant;
 	TRACK_PHYSICS_DATA *physics_data;
 	float prev_vertex_interpolant;
 	VECTOR *position;

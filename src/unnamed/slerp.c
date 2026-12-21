@@ -21,9 +21,9 @@ float vector_xyzw_dot_product_function(QUATERNION *v1, QUATERNION *v2);
 void slerp_quaternion(QUATERNION *result, QUATERNION *from, QUATERNION *to, float t)
 {
 	float y;
-	float ax;
-	float cosom;
 	float aw;
+	float cosom;
+	float ax;
 	float ay;
 	float scale0;
 	float sinom;

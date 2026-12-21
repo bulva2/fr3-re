@@ -12,8 +12,8 @@
 extern void func_4a59f0(void (*function)(void));
 extern void func_4a5980(UI_OBJECT *obj);
 extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
-extern int func_5257c0(void);
-extern int func_525830(void);
+extern int get_replay_finished(void);
+extern int get_replay_frame_index(void);
 extern void *func_4929f0(void);
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void func_4b8720(wchar_t *text, wchar_t *title);
@@ -94,7 +94,7 @@ void race_end_screen_notify_function(UI_OBJECT *obj, int arg)
 	reset_time_values(obj);
 	for (i = 1; i < NUM_RACE_END_BUTTONS; i++)
 	{
-		if ((!func_5257c0() || func_525830()) && i == 1)
+		if ((!get_replay_finished() || get_replay_frame_index()) && i == 1)
 		{
 			fn_set_ui_object_font_colour[race_end_buttons[i]->type](race_end_buttons[i], data_8d9f7c.r, data_8d9f7c.g,
 				data_8d9f7c.b, data_8d9f7c.a);

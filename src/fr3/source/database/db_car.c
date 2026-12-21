@@ -421,7 +421,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	float vertical_force;
 	int mass_index;
 	PHYSICS_AEROFOIL *aerofoil;
-	VECTOR model_relative_wind_direction;
+	float angular_accel;
 	float *vertical_load_vs_lateral_force;
 	float wheel_power;
 	float fmax;
@@ -435,7 +435,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	float max_width;
 	float tyre_rpm;
 	float delta_tyre_rpm;
-	float angular_accel;
+	VECTOR model_relative_wind_direction;
 	float delta;
 	float load;
 	float area_factor;
@@ -518,8 +518,8 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	slip_value /= (fmax * (longitudinal_combined_values[slip_index] - longitudinal_combined_values[slip_index - 1]));
 	slip_value += slip_index - 2;
 	tyre_rpm = top_speed * 60.0f / (tyre_data->radius * TWO_PI);
-	delta_time = 1.0f / data_594888;
 	delta_tyre_rpm = slip_value * 0.1f * tyre_rpm;
+	delta_time = 1.0f / data_594888;
 	angular_accel = delta_tyre_rpm * (1.0f / 60.0f) / delta_time;
 	wheel_power = angular_accel * tyre_data->mass;
 	switch (car_data->gearbox->drive_type)

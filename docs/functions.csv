@@ -861,7 +861,7 @@ address,size,name,status,score
 0x0042b110,147,get_3d_vector_from_hermite_spline,matching,100.00
 0x0042b1b0,296,get_3d_vector_from_catmull_rom_spline,matching,100.00
 0x0042b2e0,226,get_3d_vector_from_bezier_spline,matching,100.00
-0x0042b3d0,323,slerp_quaternion,nonmatching,91.80
+0x0042b3d0,323,slerp_quaternion,nonmatching,92.62
 0x0042b520,63,vector_xyz_normalise_function,matching,100.00
 0x0042b560,108,vector_xyz_safe_normalise_function,matching,100.00
 0x0042b5d0,41,vector_xyz_normalise_given_magnitude_function,matching,100.00
@@ -3376,7 +3376,7 @@ address,size,name,status,score
 0x00499940,135,get_next_goal_reward,nonmatching,67.26
 0x00499a00,136,get_reward,nonmatching,58.49
 0x00499a90,65,reset_completed_goals,nonmatching,24.56
-0x00499ae0,407,restore_completed_goals,nonmatching,76.75
+0x00499ae0,407,restore_completed_goals,nonmatching,77.49
 0x00499c80,221,check_all_goals,nonmatching,80.54
 0x00499d60,10,set_game_focus_lost_function,matching,100.00
 0x00499d70,28,activate_attract_mode_exit_event,matching,100.00
@@ -3818,7 +3818,7 @@ address,size,name,status,score
 0x004a60b0,6,get_game_flow_ui_module_state,matching,100.00
 0x004a60c0,65,reset_ui_object,matching,100.00
 0x004a6110,25,initialise_ui_data_output,matching,100.00
-0x004a6130,239,add_ui_data_item_to_data_output,nonmatching,90.40
+0x004a6130,239,add_ui_data_item_to_data_output,nonmatching,91.53
 0x004a6220,13,add_ui_data_item_int,matching,100.00
 0x004a6230,21,add_ui_data_item_float,matching,100.00
 0x004a6250,13,add_ui_data_item_string,matching,100.00
@@ -4292,7 +4292,7 @@ address,size,name,status,score
 0x004bd630,80,player_select_function,matching,100.00
 0x004bd680,1,player_draw_function,matching,100.00
 0x004bd690,281,initialise_ui_race_end_screens,matching,100.00
-0x004bd7b0,420,race_end_screen_notify_function,nonmatching,72.57
+0x004bd7b0,420,race_end_screen_notify_function,matching,100.00
 0x004bd960,6,get_ui_race_end_screen,matching,100.00
 0x004bd970,167,race_end_button_highlighted_function,matching,100.00
 0x004bda20,153,race_end_select_function,matching,100.00
@@ -4486,11 +4486,11 @@ address,size,name,status,score
 0x004cb390,87,initialise_ui_cmpr_screens,matching,100.00
 0x004cb3f0,137,cmpr_screen_notify_function,matching,100.00
 0x004cb480,25,cmpr_menu_bar_select_function,matching,100.00
-0x004cb4a0,342,cmpr_set_up_screen,nonmatching,88.60
+0x004cb4a0,342,cmpr_set_up_screen,matching,100.00
 0x004cb600,6,get_ui_cmpr_screen,matching,100.00
 0x004cb610,76,cmpr_fill_position_list,matching,100.00
-0x004cb660,358,cmpr_fill_race_results,nonmatching,87.24
-0x004cb7d0,330,cmpr_fill_standings,nonmatching,91.67
+0x004cb660,358,cmpr_fill_race_results,nonmatching,88.89
+0x004cb7d0,330,cmpr_fill_standings,matching,100.00
 0x004cb920,1,cmpr_set_up_event_screen,matching,100.00
 0x004cb930,79,cmpr_clear_lists,matching,100.00
 0x004cb980,87,cmpr_set_lists_drawable,matching,100.00
@@ -4519,7 +4519,7 @@ address,size,name,status,score
 0x004cc7e0,65,FUN_004cc7e0,todo,
 0x004cc830,97,initialise_ui_endc_screens,matching,100.00
 0x004cc8a0,6,get_ui_endc_screen,matching,100.00
-0x004cc8b0,356,endc_screen_notify_function,nonmatching,88.39
+0x004cc8b0,356,endc_screen_notify_function,matching,100.00
 0x004cca20,250,endc_bar_select_function,matching,100.00
 0x004ccb20,89,endc_screen_time_function,matching,100.00
 0x004ccb80,107,endc_start_graphics,matching,100.00
@@ -4712,7 +4712,7 @@ address,size,name,status,score
 0x004d2760,35,get_mobile_link_data,matching,100.00
 0x004d2790,107,overload_mobile_list_functions,matching,100.00
 0x004d2800,1,func_4d2800,matching,100.00
-0x004d2810,495,update_mobile_interpolant_and_vertex,nonmatching,73.68
+0x004d2810,495,update_mobile_interpolant_and_vertex,nonmatching,74.27
 0x004d2a00,29,create_camera_entity,matching,100.00
 0x004d2a20,235,create_director_camera_entity,matching,100.00
 0x004d2b10,44,enable_camera_shake,matching,100.00
@@ -5921,7 +5921,7 @@ address,size,name,status,score
 0x004f9490,100,game_delta_time_begin_frame,matching,100.00
 0x004f9500,120,game_delta_time_end_frame,matching,100.00
 0x004f9580,1,func_4f9580,matching,100.00
-0x004f9590,179,update_replay_delta_time,nonmatching,91.53
+0x004f9590,179,update_replay_delta_time,matching,100.00
 0x004f9650,6,get_number_of_fixed_frame_rates,matching,100.00
 0x004f9660,32,allocate_language_database,matching,100.00
 0x004f9680,32,free_language_database,matching,100.00
@@ -5938,8 +5938,8 @@ address,size,name,status,score
 0x004f9b70,224,func_4f9b70,nonmatching,69.71
 0x004f9c50,17,FUN_004f9c50,matching,100.00
 0x004f9c70,30,FUN_004f9c70,matching,100.00
-0x004f9c90,152,FUN_004f9c90,nonmatching,42.20
-0x004f9d30,187,FUN_004f9d30,nonmatching,33.80
+0x004f9c90,152,FUN_004f9c90,nonmatching,55.56
+0x004f9d30,187,FUN_004f9d30,nonmatching,34.04
 0x004f9df0,24,FUN_004f9df0,matching,100.00
 0x004f9e10,30,func_4f9e10,matching,100.00
 0x004f9e30,32,FUN_004f9e30,todo,
@@ -6204,9 +6204,9 @@ address,size,name,status,score
 0x005179d0,143,load_debug_3d_database,matching,100.00
 0x00517a60,107,unload_debug_3d_database,matching,100.00
 0x00517ad0,114,get_debug_3d_database_id,matching,100.00
-0x00517bb0,1317,update_car_wheel_effects,nonmatching,93.25
+0x00517bb0,1317,update_car_wheel_effects,nonmatching,94.03
 0x005180e0,879,update_wheel_tyremark,nonmatching,83.81
-0x00518450,612,get_particle_effect_light_modified_colour,nonmatching,77.67
+0x00518450,612,get_particle_effect_light_modified_colour,nonmatching,78.64
 0x005186c0,353,create_car_wheel_effect_data,matching,100.00
 0x00518830,75,destroy_car_wheel_effect_data,matching,100.00
 0x00518880,47,reset_car_wheel_effect_data,matching,100.00
@@ -6270,7 +6270,7 @@ address,size,name,status,score
 0x0051b9c0,354,func_51b9c0,nonmatching,89.47
 0x0051bb30,374,func_51bb30,nonmatching,90.68
 0x0051bcb0,232,draw_application_particle_systems,matching,100.00
-0x0051bda0,1190,func_51bda0,nonmatching,92.12
+0x0051bda0,1190,func_51bda0,nonmatching,93.33
 0x0051c250,1046,func_51c250,nonmatching,93.68
 0x0051c670,120,func_51c670,matching,100.00
 0x0051c6f0,249,initialise_application_fonts,matching,100.00
@@ -6347,7 +6347,7 @@ address,size,name,status,score
 0x0051de30,46,play_application_speech_welcome,matching,100.00
 0x0051de60,75,initialise_application_databases,matching,100.00
 0x0051deb0,70,deinitialise_application_databases,matching,100.00
-0x0051df00,1882,initialise_body_database,nonmatching,77.77
+0x0051df00,1882,initialise_body_database,nonmatching,77.96
 0x0051e660,42,deinitialise_body_database,matching,100.00
 0x0051e690,45,destroy_body_database_element,matching,100.00
 0x0051e6c0,541,copy_body_data,matching,100.00
@@ -6359,7 +6359,7 @@ address,size,name,status,score
 0x0051ea60,19,get_database_body_collision_sphere_list,matching,100.00
 0x0051ea80,122,initialise_body_database_sub_object_ids,matching,100.00
 0x0051eb00,20,walk_body_database,matching,100.00
-0x0051eb20,510,get_closest_database_body,nonmatching,60.56
+0x0051eb20,510,get_closest_database_body,nonmatching,73.33
 0x0051ed20,293,calculate_body_dimensions_from_collision_spheres,nonmatching,93.04
 0x0051ee50,398,initialise_brake_database,matching,100.00
 0x0051efe0,10,deinitialise_brake_database,matching,100.00
@@ -6377,7 +6377,7 @@ address,size,name,status,score
 0x0051f960,22,check_car_group_type_from_name,matching,100.00
 0x0051f980,8,get_car_database_car_performance,matching,100.00
 0x0051f990,84,get_car_data_final_drive_ratio_for_given_top_speed,matching,100.00
-0x0051f9f0,846,calculate_power_for_given_top_speed,nonmatching,88.06
+0x0051f9f0,846,calculate_power_for_given_top_speed,nonmatching,89.93
 0x0051fd40,9,get_car_short_text_enum,matching,100.00
 0x0051fd50,750,initialise_competition_database,matching,100.00
 0x00520040,10,deinitialise_competition_database,matching,100.00
@@ -6589,7 +6589,7 @@ address,size,name,status,score
 0x00527550,18,get_competition_setup_valid,matching,100.00
 0x00527570,18,get_competition_current_stage,matching,100.00
 0x00527590,37,competition_has_more_stages,matching,100.00
-0x005275c0,44,update_competition_results,nonmatching,100.00
+0x005275c0,44,update_competition_results,matching,100.00
 0x005275f0,48,get_competition_number_of_cars,matching,100.00
 0x00527620,59,set_competition_position,matching,100.00
 0x00527660,44,get_competition_position,matching,100.00
@@ -6604,7 +6604,7 @@ address,size,name,status,score
 0x005278b0,88,func_5278b0,todo,
 0x00527910,19,FUN_00527910,todo,
 0x00527930,21,func_527930,todo,
-0x00527950,43,func_527950,todo,
+0x00527950,43,get_competition_table_position,todo,
 0x00527980,102,FUN_00527980,todo,
 0x005279f0,262,FUN_005279f0,todo,
 0x00527b00,143,FUN_00527b00,todo,

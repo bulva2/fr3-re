@@ -25,8 +25,8 @@ extern int func_49c7b0(void);
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern void func_4a59f0(void (*function)(void));
 extern void func_4a5980(UI_OBJECT *obj);
-extern SERIES_DATA *func_5274a0(void);
-extern int func_527950(int car);
+extern SERIES_DATA *get_current_competition(void);
+extern int get_competition_table_position(int car);
 
 void endc_screen_notify_function(UI_OBJECT *obj, int arg);
 void endc_bar_select_function(UI_OBJECT *obj, int arg);
@@ -89,13 +89,13 @@ void endc_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_function[bar->type](bar, endc_bar_select_function);
 		func_4a5980(bar);
 		func_4a59f0(endc_update);
-		count = func_5274a0()->last_car + 1;
+		count = get_current_competition()->last_car + 1;
 		car = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(),
 			LIST_TYPE_SESSION_CAR);
 		for (i = 0; i < count; i++)
 		{
 			ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
-			int position = func_527950(((DRIVER_ENTITY *)driver->data)->data_2c);
+			int position = get_competition_table_position(((DRIVER_ENTITY *)driver->data)->data_2c);
 
 			if (!((DRIVER_ENTITY *)driver->data)->player_index)
 			{
@@ -309,7 +309,7 @@ void endc_set_position(UI_OBJECT *obj)
 	UI_OBJECT *moving = get_ui_object(obj, L"FINAL_POSITION_TEXT_AREA_MOVING");
 	UI_OBJECT *flashing = get_ui_object(obj, L"FINAL_POSITION_TEXT_AREA_FLASHING");
 
-	switch (func_527950(0))
+	switch (get_competition_table_position(0))
 	{
 		case 1:
 			safe_swprintf(text, 32, L"%s%s %s", get_text(0x2c3), get_text(0x2cd), get_text(0x2de));

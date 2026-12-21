@@ -42,7 +42,7 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
-		UI_OBJECT *button;
+		int number_of_tracks_in_collection;
 		UI_OBJECT *driver_name;
 		UI_OBJECT *rating;
 		wchar_t percentage[64];
@@ -50,7 +50,7 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		int number_of_cars;
 		int number_of_cars_in_collection;
 		int number_of_tracks;
-		int number_of_tracks_in_collection;
+		UI_OBJECT *button;
 		int number_of_modes;
 		int number_of_modes_in_collection;
 		int number_of_trophies;
@@ -75,8 +75,8 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		number_of_cars_in_collection = 2;
 		number_of_tracks = 2;
 		number_of_tracks_in_collection = 2;
-		number_of_modes = 2;
 		number_of_modes_in_collection = 2;
+		number_of_modes = 2;
 		number_of_trophies = 2;
 		number_of_trophies_in_collection = 2;
 		safe_swprintf(text, 64, L"%s:", get_text(0x128));

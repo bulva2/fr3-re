@@ -102,8 +102,8 @@ int FUN_004f9c70(ENTITY_514 **a, ENTITY_514 **b)
 // FUNCTION: 0x4f9c90
 int FUN_004f9c90(ENTITY_514 **a, ENTITY_514 **b)
 {
-	ENTITY_514 *ea = *a;
 	ENTITY_514 *eb = *b;
+	ENTITY_514 *ea = *a;
 
 	if (((ENTITY_DATA *)ea->data)->field_1f4 > ((ENTITY_DATA *)eb->data)->field_1f4)
 		return 1;

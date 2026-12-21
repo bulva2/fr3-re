@@ -21,8 +21,8 @@ extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern void func_4a38a0(UI_OBJECT *obj, int a);
 extern void func_4a59f0(void (*function)(void));
 extern void func_4a5980(UI_OBJECT *obj);
-extern SERIES_DATA *func_5274a0(void);
-extern int func_527570(void);
+extern SERIES_DATA *get_current_competition(void);
+extern int get_competition_current_stage(void);
 extern int func_527660(int car);
 extern int func_5276c0(int position);
 extern void func_5278b0(void);
@@ -109,14 +109,14 @@ void cmpr_set_up_screen(void)
 			break;
 		case 0x44:
 			fn_set_ui_object_text_enum[title->type](title, 0x227);
-			safe_swprintf(text, 64, L"%s : %d", get_text(0x51a), func_527570() + 1);
+			safe_swprintf(text, 64, L"%s : %d", get_text(0x51a), get_competition_current_stage() + 1);
 			fn_set_ui_object_text[description->type](description, text);
 			cmpr_fill_race_results();
 			break;
 		case 0x45:
 			fn_set_ui_object_text_enum[title->type](title, 0x2db);
 			cmpr_fill_standings();
-			safe_swprintf(text, 64, L"%s : %d", get_text(0x51a), func_527570());
+			safe_swprintf(text, 64, L"%s : %d", get_text(0x51a), get_competition_current_stage());
 			fn_set_ui_object_text[description->type](description, text);
 			break;
 		default:
@@ -156,12 +156,12 @@ void cmpr_fill_race_results(void)
 	UI_OBJECT *position_list;
 	wchar_t *names[NUM_CMPR_POSITIONS];
 	int i;
-	RGB_COLOUR colour;
-	wchar_t text[32];
 	int player;
+	wchar_t text[32];
+	RGB_COLOUR colour;
 	UI_OBJECT *name_list;
 
-	count = func_5274a0()->last_car;
+	count = get_current_competition()->last_car;
 	for (i = 0; i < NUM_CMPR_POSITIONS; i++)
 		names[i] = 0;
 	i = 0;
@@ -202,7 +202,7 @@ void cmpr_fill_race_results(void)
 			safe_swprintf(text, 32, L"%d", i + 1);
 			add_to_pop_up_list(text, position_list, 0, 0, 2, colour);
 			add_to_pop_up_list(names[i], name_list, 0, 0, 2, colour);
-			safe_swprintf(text, 32, L"%d", func_5276c0(i + 1));
+			safe_swprintf(text, 32, L"%d", func_5276c0(1 + i));
 			add_to_pop_up_list(text, points_list, 0, 0, 2, colour);
 			i++;
 		} while (i < count + 1);
@@ -224,7 +224,7 @@ void cmpr_fill_standings(void)
 	wchar_t name[128];
 
 	func_5278b0();
-	count = func_5274a0()->last_car;
+	count = get_current_competition()->last_car;
 	position_list = get_ui_object(cmpr_screen, L"POSITION_LIST");
 	name_list = get_ui_object(cmpr_screen, L"CAR_NAME_LIST");
 	points_list = get_ui_object(cmpr_screen, L"POINTS_LIST");

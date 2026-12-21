@@ -319,8 +319,8 @@ void update_car_wheel_effects(ENTITY *car_en)
 		WHEEL_EFFECT_DATA *wheel_effect_info = &raw->wheel_effects[count];
 		RGB_COLOUR texture_colour;
 		RGB_COLOUR vertex_colour;
-		TERRAIN_CACHE *terrain_cache;
 		float height;
+		TERRAIN_CACHE *terrain_cache;
 		VECTOR normal;
 		VECTOR position;
 		int collision;
@@ -538,27 +538,20 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 // FUNCTION: 0x518450
 RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR input_colour, float bias)
 {
-	INSTANCE_3D *inst3d = ((CAR_EFFECT_ENTITY *)en->data)->instance;
-	float light_red;
-	float final_red;
-	float light_blue;
-	float final_blue;
-	float input_green;
-	VECTOR light;
-	float final_green;
-	float input_blue;
-	float input_red;
 	float light_green;
+	float light_red;
+	float final_blue;
+	float light_blue;
+	float final_red;
+	float input_blue;
+	float input_green;
+	float final_green;
+	VECTOR light;
+	float input_red;
+	INSTANCE_3D *inst3d = ((CAR_EFFECT_ENTITY *)en->data)->instance;
 	RGB_COLOUR output_colour;
 
-	if (inst3d->flags & 4)
-	{
-		VECTOR_ADD(light, inst3d->light->diffuse, inst3d->light->ambient);
-		light_red = light.x;
-		light_green = light.y;
-		light_blue = light.z;
-	}
-	else
+	if (!(inst3d->flags & 4))
 	{
 		RGB_COLOUR track_ambient_light = func_45e790();
 		RGB_COLOUR track_diffuse_light = func_45e7a0();
@@ -569,6 +562,13 @@ RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR inpu
 		light_red = light_red * (1.0f / 255.0f);
 		light_green = light_green * (1.0f / 255.0f);
 		light_blue = light_blue * (1.0f / 255.0f);
+	}
+	else
+	{
+		VECTOR_ADD(light, inst3d->light->diffuse, inst3d->light->ambient);
+		light_red = light.x;
+		light_green = light.y;
+		light_blue = light.z;
 	}
 	light_red *= (float)input_colour.r;
 	light_green *= (float)input_colour.g;

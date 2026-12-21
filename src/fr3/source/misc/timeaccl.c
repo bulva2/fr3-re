@@ -39,8 +39,8 @@ extern void func_501930(float delta_time);
 extern int get_replay_mode(void);
 extern void set_replay_state(int mode);
 extern int get_replay_state(void);
-extern void func_5251a0(int index);
-extern int func_5256e0(void);
+extern void add_replay_frame_rate_index(int index);
+extern int get_next_replay_frame_rate_index(void);
 extern void memory_stub_2(int a);
 extern int add_joystick_force(int i, float force);
 
@@ -386,12 +386,12 @@ void update_replay_delta_time(void)
 	{
 		case 1:
 		case 2:
-			func_5251a0(get_fixed_frame_rate_index());
+			add_replay_frame_rate_index(get_fixed_frame_rate_index());
 			break;
 		case 3:
 			if (get_replay_state() != 2)
 			{
-				int index = func_5256e0();
+				int index = get_next_replay_frame_rate_index();
 
 				if (index == -1 || index == 0)
 				{

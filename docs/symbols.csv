@@ -4077,7 +4077,7 @@ address,name,kind,first seen
 0x00527870,get_competition_current_comp_id_,code,src\unnamed\competit.c
 0x005278b0,func_5278b0_,code,src\fr3\source\ui\ui_scrns\ui_cmpr.c
 0x00527930,func_527930_,code,src\fr3\source\ui\ui_scrns\ui_cmpr.c
-0x00527950,func_527950_,code,src\fr3\source\ui\ui_scrns\ui_endc.c
+0x00527950,get_competition_table_position_,code,src\fr3\source\ui\ui_scrns\ui_endc.c
 0x00527b90,func_527b90_,code,src\fr3\source\ui\ui_scrns\ui_file.c
 0x00527bf0,func_527bf0_,code,src\fr3\source\ui\ui_scrns\ui_cmpr.c
 0x00528750,func_528750_,code,src\fr3\source\entity\trigs\trigs.c
