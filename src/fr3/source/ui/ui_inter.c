@@ -126,7 +126,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_OPTIONS_CONTROLS_TYPE:
 			return func_4b0db0();
 		case UI_MODULE_OPTIONS_CREDITS:
-			return func_4b0910();
+			return get_ui_credits_screen();
 		case UI_MODULE_OPTIONS_DISPLAY:
 			return func_4b1e10();
 		case UI_MODULE_PAUSE_OPTIONS_PLAYER_1:

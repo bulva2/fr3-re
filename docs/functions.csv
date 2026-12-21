@@ -4015,10 +4015,10 @@ address,size,name,status,score
 0x004af8c0,362,FUN_004af8c0,todo,
 0x004afa30,503,FUN_004afa30,todo,
 0x004afc30,141,FUN_004afc30,todo,
-0x004afcc0,72,func_4afcc0,todo,
-0x004afd10,862,FUN_004afd10,todo,
-0x004b0910,6,func_4b0910,todo,
-0x004b0920,17,FUN_004b0920,todo,
+0x004afcc0,72,initialise_ui_credits_screens,matching,100.00
+0x004afd10,3058,credits_screen_notify_function,matching,100.00
+0x004b0910,6,get_ui_credits_screen,matching,100.00
+0x004b0920,17,credits_button_function,matching,100.00
 0x004b0940,465,func_4b0940,todo,
 0x004b0b20,651,FUN_004b0b20,todo,
 0x004b0db0,6,func_4b0db0,todo,

@@ -39,7 +39,7 @@ void initialise_ui_screens(void)
 	func_4adf20();
 	func_4af070();
 	func_4b0940();
-	func_4afcc0();
+	initialise_ui_credits_screens();
 	func_4b1a20();
 	func_4b2670();
 	initialise_ui_driver_profile_screens();

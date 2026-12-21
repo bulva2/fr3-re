@@ -290,7 +290,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 279 | `4a9690-4ad8ef` | 67 |  | ? |  |
 | 280 | `4ad8f0-4adf1b` | 6 |  | ? |  |
 | 281 | `4adf20-4afcbd` | 39 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
-| 282 | `4afcc0-4b0931` | 4 |  | ? |  |
+| 282 | `4afcc0-4b0931` | 4 | 4 | ? | fr3/source/ui/ui_scrns/ui_cred.c |
 | 283 | `4b0940-4b1a16` | 10 |  | ? |  |
 | 284 | `4b1a20-4b288a` | 15 |  | ? |  |
 | 285 | `4b2890-4b2c07` | 5 | 5 | \fr3\source\ui\ui_scrns\ui_drivr.c | fr3/source/ui/ui_scrns/ui_drivr.c |

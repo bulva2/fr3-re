@@ -2458,7 +2458,7 @@ address,name,kind,first seen
 0x004a2ad0,func_4a2ad0_,code,src\fr3\source\ui\ui_scrns\ui_cmpr.c
 0x004a2fd0,func_4a2fd0_,code,src\fr3\source\ui\ui_scrns\ui_gmopt.c
 0x004a3190,func_4a3190_,code,src\fr3\source\ui\ui_scrns\ui_gmopt.c
-0x004a36a0,func_4a36a0_,code,src\fr3\source\ui\ui_scrns\ui_drivr.c
+0x004a36a0,func_4a36a0_,code,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x004a36b0,func_4a36b0_,code,src\fr3\source\ui\ui_scrns\ui_ford.c
 0x004a38a0,func_4a38a0_,code,src\fr3\source\ui\ui_scrns\ui_cmpr.c
 0x004a3da0,func_4a3da0_,code,src\fr3\source\ui\ui_scrns\ui_drsel.c
@@ -2521,8 +2521,10 @@ address,name,kind,first seen
 0x004aedc0,func_4aedc0_,code,src\fr3\source\ui\ui_inter.c
 0x004af070,func_4af070_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004af0f0,func_4af0f0_,code,src\fr3\source\ui\ui_inter.c
-0x004afcc0,func_4afcc0_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
-0x004b0910,func_4b0910_,code,src\fr3\source\ui\ui_inter.c
+0x004afcc0,initialise_ui_credits_screens_,code,src\fr3\source\ui\ui_scrns\ui_cred.c
+0x004afd10,credits_screen_notify_function_,code,src\fr3\source\ui\ui_scrns\ui_cred.c
+0x004b0910,get_ui_credits_screen_,code,src\fr3\source\ui\ui_scrns\ui_cred.c
+0x004b0920,credits_button_function_,code,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x004b0940,func_4b0940_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004b0db0,func_4b0db0_,code,src\fr3\source\ui\ui_inter.c
 0x004b1a20,func_4b1a20_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
@@ -4500,10 +4502,11 @@ address,name,kind,first seen
 0x00591800,_cheat_system_active,data,src\fr3\source\game\ga_cheat.c
 0x00591804,_current_cheat_sequence_position,data,src\fr3\source\game\ga_cheat.c
 0x00591808,_current_cheat_code,data,src\fr3\source\game\ga_cheat.c
-0x005918ac,_data_5918ac,data,src\fr3\source\ui\ui_scrns\ui_gmopt.c
+0x005918ac,_data_5918ac,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x00591a4c,_game_flow_ui_module_state,data,src\fr3\source\ui\ui_inter.c
 0x00591a50,_ui_module_running,data,src\fr3\source\ui\ui_inter.c
 0x00591a54,_text_box_cursor_time,data,src\unnamed\textbox.c
+0x00591bb4,_credits_screen,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x00591c28,_driver_profile_screen,data,src\fr3\source\ui\ui_scrns\ui_drivr.c
 0x00591c2c,_driver_profile_current_button,data,src\fr3\source\ui\ui_scrns\ui_drivr.c
 0x00591c30,_drsel_screen,data,src\fr3\source\ui\ui_scrns\ui_drsel.c
@@ -4992,7 +4995,7 @@ address,name,kind,first seen
 0x008c8760,_fn_destroy_ui_object,data,src\modules5\ui\ui_obj\area\ar_creat.c
 0x008c8780,_fn_draw_ui_object,data,src\modules5\ui\ui_obj\area\ar_draw.c
 0x008c87a0,_fn_get_ui_object_notify_on,data,src\modules5\ui\ui_obj\basic\ba_fns.c
-0x008c87c0,_fn_set_ui_object_notify_on,data,src\fr3\source\ui\ui_scrns\ui_drivr.c
+0x008c87c0,_fn_set_ui_object_notify_on,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008c87e0,_fn_get_ui_object_highlighted_notify_on,data,src\modules5\ui\ui_obj\basic\ba_fns.c
 0x008c8800,_fn_get_ui_object_sound_notify_on,data,src\modules5\ui\ui_obj\basic\ba_notif.c
 0x008c8820,_fn_set_ui_object_highlighted_notify_on,data,src\modules5\ui\ui_obj\basic\ba_notif.c
@@ -5065,7 +5068,7 @@ address,name,kind,first seen
 0x008c9080,_fn_get_ui_object_highlighted_x_size_end,data,src\modules5\ui\ui_obj\basic\ba_size.c
 0x008c90a0,_fn_set_ui_object_x_size_end,data,src\modules5\ui\ui_obj\basic\ba_size.c
 0x008c90c0,_fn_get_ui_object_x_size,data,src\modules5\ui\ui_draw\uifont.c
-0x008c90e0,_fn_get_ui_object_y_size,data,src\modules5\ui\ui_draw\uifont.c
+0x008c90e0,_fn_get_ui_object_y_size,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008c9100,_fn_get_ui_object_x_size_end,data,src\modules5\ui\ui_obj\basic\ba_size.c
 0x008c9120,_fn_set_ui_object_x_size,data,src\modules5\ui\ui_obj\area\area.c
 0x008c9140,_fn_set_ui_object_y_size,data,src\modules5\ui\ui_obj\area\area.c
@@ -5086,7 +5089,7 @@ address,name,kind,first seen
 0x008c9320,_fn_set_ui_object_y_flip_graphic,data,src\modules5\ui\ui_obj\area\ar_flags.c
 0x008c9340,_fn_get_ui_object_x_graphic_offset,data,src\modules5\ui\ui_obj\area\ar_draw.c
 0x008c9360,_fn_set_ui_object_size_start_time,data,src\modules5\ui\ui_obj\area\area.c
-0x008c9380,_fn_set_ui_object_position_t_value_increment_type,data,src\modules5\ui\ui_obj\basic\ba_flags.c
+0x008c9380,_fn_set_ui_object_position_t_value_increment_type,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008c93a0,_fn_set_ui_object_size_time_length,data,src\modules5\ui\ui_obj\basic\ba_flags.c
 0x008c93c0,_fn_set_ui_object_position_time_length,data,src\modules5\ui\ui_obj\basic\ba_flags.c
 0x008c93e0,_fn_get_ui_object_size_offset_time,data,src\modules5\ui\ui_obj\area\area.c
@@ -5197,7 +5200,7 @@ address,name,kind,first seen
 0x008ca100,_fn_get_ui_object_link_1b4,data,src\modules5\ui\ui_obj\button\bu_links.c
 0x008ca120,_fn_get_ui_object_next,data,src\fr3\source\ui\ui_inter.c
 0x008ca140,_fn_get_ui_object_prev,data,src\modules5\ui\ui_man.c
-0x008ca160,_fn_get_ui_object_parent,data,src\fr3\source\ui\ui_scrns\ui_error.c
+0x008ca160,_fn_get_ui_object_parent,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008ca180,_fn_get_ui_object_right_connection,data,src\modules5\ui\ui_obj\button\bu_links.c
 0x008ca1a0,_fn_set_ui_object_association,data,src\modules5\ui\ui_obj\basic\ba_links.c
 0x008ca1c0,_fn_set_ui_object_next,data,src\modules5\ui\ui_obj\area\ar_creat.c
@@ -5357,7 +5360,7 @@ address,name,kind,first seen
 0x008cb500,_fn_set_ui_object_highlighted_y_start,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb520,_fn_set_ui_object_highlighted_x_start,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb540,_fn_set_ui_object_virtual_x_start,data,src\modules5\ui\ui_obj\basic\ba_pos.c
-0x008cb560,_fn_set_ui_object_virtual_y_start,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
+0x008cb560,_fn_set_ui_object_virtual_y_start,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008cb580,_fn_get_ui_object_virtual_x_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb5a0,_fn_get_ui_object_virtual_y_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb5c0,_fn_get_ui_object_highlighted_y_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
@@ -5368,11 +5371,11 @@ address,name,kind,first seen
 0x008cb660,_fn_set_ui_object_highlighted_cx,data,src\modules5\ui\ui_sys\ui_funcs\ui_pos.c
 0x008cb680,_fn_get_ui_object_highlighted_x_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb6a0,_fn_get_ui_object_highlighted_cx,data,src\modules5\ui\ui_sys\ui_funcs\ui_pos.c
-0x008cb6c0,_fn_set_ui_object_virtual_y,data,src\fr3\source\ui\ui_scrns\ui_gmopt.c
+0x008cb6c0,_fn_set_ui_object_virtual_y,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008cb6e0,_fn_set_ui_object_highlighted_x,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb700,_fn_set_ui_object_highlighted_y,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb720,_fn_set_ui_object_virtual_x_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
-0x008cb740,_fn_set_ui_object_virtual_y_end,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
+0x008cb740,_fn_set_ui_object_virtual_y_end,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008cb760,_fn_set_ui_object_highlighted_x_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb780,_fn_get_ui_object_virtual_x,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb7a0,_fn_set_ui_object_y_end,data,src\fr3\source\ui\ui_scrns\ui_ford.c
@@ -5390,7 +5393,7 @@ address,name,kind,first seen
 0x008cb920,_fn_set_ui_object_y,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb940,_fn_set_ui_object_x,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb960,_fn_set_ui_object_virtual_x,data,src\modules5\ui\ui_obj\basic\ba_pos.c
-0x008cb980,_fn_get_ui_object_y,data,src\modules5\ui\ui_obj\basic\ba_pos.c
+0x008cb980,_fn_get_ui_object_y,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008cb9a0,_fn_get_ui_object_x,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb9c0,_screen_stack_head,data,src\modules5\ui\ui_obj\screen\screen.c
 0x008cb9c4,_screen_stack_tail,data,src\modules5\ui\ui_obj\screen\screen.c

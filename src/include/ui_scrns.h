@@ -17,7 +17,7 @@ void initialise_ui_state_screens(void);
 void func_4adf20(void);
 void func_4af070(void);
 void func_4b0940(void);
-void func_4afcc0(void);
+void initialise_ui_credits_screens(void);
 void func_4b1a20(void);
 void func_4b2670(void);
 void initialise_ui_driver_profile_screens(void);
@@ -105,7 +105,7 @@ UI_OBJECT *func_4a8e70(void); /* module 45: crashes when pushed from the main me
 UI_OBJECT *get_ui_player_screen(void); /* module 46: chooses player 1 or 2 before the controls settings */
 UI_OBJECT *func_4c84b0(void);
 UI_OBJECT *func_4b0db0(void);
-UI_OBJECT *func_4b0910(void);
+UI_OBJECT *get_ui_credits_screen(void);
 UI_OBJECT *func_4b1e10(void);
 UI_OBJECT *func_4bcd40(void);
 UI_OBJECT *get_ui_race_end_screen(void);
