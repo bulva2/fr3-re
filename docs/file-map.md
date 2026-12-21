@@ -571,7 +571,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 560 | `52a650-52ae85` | 4 |  | ? |  |
 | 561 | `52ae90-52f5a1` | 93 |  | \fr3\source\overlay\hud.c |  |
 | 562 | `52f5b0-5325ba` | 35 |  | ? |  |
-| 563 | `5325c0-532bf5` | 15 | 3 | ? | fr3/source/hscore/hscore.c |
+| 563 | `5325c0-532bf5` | 15 | 15 | ? | fr3/source/hscore/hscore.c |
 | 564 | `532c00-532ced` | 1 |  | ? |  |
 | 565 | `532cf0-532d08` | 1 |  | ? |  |
 | 566 | `532d10-532e16` | 1 |  | ? |  |

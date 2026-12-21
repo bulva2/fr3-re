@@ -741,5 +741,9 @@ Worked:
 - **match.py on one file rewrites docs/symbols.csv with that file's symbols only**: run the full `python tools/match.py`
   before every commit (tidylocals.py runs single-file compiles too).
 
+- **A savings tie between a parameter and a call result** (hscore.c `set_random_highscore_car`, ESI/EBX swapped, cgtrace: equal savings)
+  broke with the random number in a block-scoped local, `random = (seed >> 16) & 0x7fff; random %= n;`. `&highscores[car_group]` written
+  out at each use (no `table` local) fixed a spilled parameter in the same file: a repeated expression raises the base's savings.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

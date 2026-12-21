@@ -2486,6 +2486,7 @@ address,name,kind,first seen
 0x004a0350,game_cheat_blank_function_,code,src\fr3\source\game\ga_cheat.c
 0x004a0aa0,func_4a0aa0_,code,src\fr3\source\ui\ui_scrns\ui_drsel.c
 0x004a0d70,func_4a0d70_,code,src\fr3\source\hscore\hscore.c
+0x004a0d90,func_4a0d90_,code,src\fr3\source\hscore\hscore.c
 0x004a0de0,func_4a0de0_,code,src\fr3\source\ui\ui_scrns\ui_ford.c
 0x004a0e50,func_4a0e50_,code,src\fr3\source\ui\ui_scrns\ui_ropt.c
 0x004a0e70,func_4a0e70_,code,src\fr3\source\ui\ui_scrns\ui_ropt.c
@@ -5912,4 +5913,4 @@ address,name,kind,first seen
 0x008f9c30,_competition_table,data,src\unnamed\competit.c
 0x008f9c60,_competition,data,src\unnamed\competit.c
 0x008f9e70,_data_8f9e70,data,src\fr3\source\entity\gameplay\gamemode\duel.c
-0x8bd231ff,_number_of_tracks,data,src\fr3\source\hscore\hscore.c
+0x008fcb30,_number_of_tracks,data,src\fr3\source\hscore\hscore.c
