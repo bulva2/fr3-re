@@ -34,7 +34,7 @@ void initialise_ui_screens(void)
 	func_4a8c30();
 	func_4a9690();
 	func_4abfa0();
-	func_4ad8f0();
+	initialise_ui_cmode_screens();
 	initialise_ui_state_screens();
 	func_4adf20();
 	func_4af070();

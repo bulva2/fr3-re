@@ -12,7 +12,7 @@ void func_4c9bc0(void);
 void func_4a8c30(void);
 void func_4a9690(void);
 void func_4abfa0(void);
-void func_4ad8f0(void);
+void initialise_ui_cmode_screens(void);
 void initialise_ui_state_screens(void);
 void func_4adf20(void);
 void func_4af070(void);
@@ -69,7 +69,7 @@ void initialise_ui_servr_screens(void);
 /* The screens' getters (FR2: get_ui_..._screen), called by get_ui_module_object_ptr. */
 UI_OBJECT *func_4a9ec0(void); /* modules 1, 5, 29: car select */
 UI_OBJECT *func_4ac000(void); /* module 2: race select (Ford Challenge: Thunderbirds, Mustangs, ...) */
-UI_OBJECT *func_4adc90(void);
+UI_OBJECT *get_ui_cmode_screen(void);
 UI_OBJECT *get_ui_state_screen(void); /* module 4: FR2 get_ui_collection_status_screen; fixed 2/2 values, FR3 uses module 14 instead (probably unused) */
 UI_OBJECT *func_4aedc0(void); /* module 6: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *func_4af0f0(void); /* module 7: series select (Ford Competition) */

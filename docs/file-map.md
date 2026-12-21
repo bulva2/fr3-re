@@ -288,7 +288,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 277 | `4a7b20-4a8c28` | 18 |  | ? |  |
 | 278 | `4a8c30-4a9688` | 22 |  | ? |  |
 | 279 | `4a9690-4ad8ef` | 67 |  | ? |  |
-| 280 | `4ad8f0-4adf1b` | 6 |  | ? |  |
+| 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
 | 281 | `4adf20-4afcbd` | 39 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
 | 282 | `4afcc0-4b0931` | 4 | 4 | ? | fr3/source/ui/ui_scrns/ui_cred.c |
 | 283 | `4b0940-4b1a16` | 10 |  | ? |  |

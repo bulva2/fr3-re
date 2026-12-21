@@ -3449,7 +3449,7 @@ address,size,name,status,score
 0x0049c670,15,func_49c670,todo,
 0x0049c680,12,get_gameflow_current_ui_module_type,todo,
 0x0049c690,12,FUN_0049c690,todo,
-0x0049c6a0,12,FUN_0049c6a0,todo,
+0x0049c6a0,12,func_49c6a0,todo,
 0x0049c6b0,15,FUN_0049c6b0,todo,
 0x0049c6c0,12,FUN_0049c6c0,todo,
 0x0049c6d0,15,FUN_0049c6d0,todo,
@@ -3970,12 +3970,12 @@ address,size,name,status,score
 0x004ad840,48,FUN_004ad840,todo,
 0x004ad870,107,FUN_004ad870,todo,
 0x004ad8e0,15,FUN_004ad8e0,todo,
-0x004ad8f0,179,func_4ad8f0,todo,
-0x004ad9b0,734,FUN_004ad9b0,todo,
-0x004adc90,6,func_4adc90,todo,
-0x004adca0,136,FUN_004adca0,todo,
-0x004add30,91,FUN_004add30,todo,
-0x004add90,395,FUN_004add90,todo,
+0x004ad8f0,179,initialise_ui_cmode_screens,matching,100.00
+0x004ad9b0,734,cmode_screen_notify_function,matching,100.00
+0x004adc90,6,get_ui_cmode_screen,matching,100.00
+0x004adca0,136,cmode_button_highlighted_function,matching,100.00
+0x004add30,91,cmode_select_function,matching,100.00
+0x004add90,395,cmode_set_button_positions,matching,100.00
 0x004adf20,120,func_4adf20,todo,
 0x004adfa0,61,FUN_004adfa0,todo,
 0x004adfe0,135,FUN_004adfe0,todo,
@@ -4182,7 +4182,7 @@ address,size,name,status,score
 0x004b8690,21,func_4b8690,todo,
 0x004b86b0,31,FUN_004b86b0,todo,
 0x004b86d0,40,FUN_004b86d0,todo,
-0x004b8700,19,FUN_004b8700,todo,
+0x004b8700,19,func_4b8700,todo,
 0x004b8720,43,func_4b8720,todo,
 0x004b8750,21,func_4b8750,todo,
 0x004b8770,149,FUN_004b8770,todo,

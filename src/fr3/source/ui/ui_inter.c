@@ -43,7 +43,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return func_4ac000();
 		case UI_MODULE_COLLECTION_MODE:
 		case UI_MODULE_MULTIPLAYER_MODE:
-			return func_4adc90();
+			return get_ui_cmode_screen();
 		case UI_MODULE_COLLECTION_STATUS:
 			return get_ui_state_screen();
 		case UI_MODULE_COMPETITION_DESCRIPTION:
