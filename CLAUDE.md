@@ -700,6 +700,8 @@ Worked:
 - **A clamped local is assigned back to itself first**: `tuning = CLAMP(tuning, 0, 1); catchup = tuning;` against `catchup = CLAMP(tuning, ...)`
   gives the same instructions but other stack slots (cr_init.c). `cgtrace.py --solve` asking for "one more temp" meant this, and FR2's
   `player_count` local before it.
+- **`mov [x],0` can be a float member set to `0.0f`**: as an int it gave the same instruction but moved an earlier, independent store
+  (ui_carob.c, after 10,000 store orders had failed). Try the type of unknown members before store orders.
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

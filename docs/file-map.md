@@ -282,7 +282,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 271 | `4a6110-4a6284` | 8 | 7 | \fr3\source\ui\ui_outpt.c | fr3/source/ui/ui_outpt.c |
 | 272 | `4a6290-4a646b` | 1 |  | ? | unnamed/scrltext.c |
 | 273 | `4a6470-4a6f67` | 23 |  | \fr3\source\ui\ui_3d.c |  |
-| 274 | `4a6f70-4a727d` | 3 |  | ? |  |
+| 274 | `4a6f70-4a727d` | 3 | 3 | ? | unnamed/ui_carob.c |
 | 275 | `4a7280-4a7771` | 5 |  | \fr3\source\ui\ui_sbar.c |  |
 | 276 | `4a7780-4a7b18` | 6 |  | ? |  |
 | 277 | `4a7b20-4a8c28` | 18 |  | ? |  |

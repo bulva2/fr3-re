@@ -907,6 +907,7 @@ address,name,kind,first seen
 0x004361c0,func_4361c0_,code,src\fr3\source\app3d\app3d.c
 0x00436280,func_436280_,code,src\fr3\source\game\gamepool.c
 0x00436660,func_436660_,code,src\fr3\source\game\gamepool.c
+0x00436690,set_object_3d_livery_id_,code,src\unnamed\ui_carob.c
 0x00436840,func_436840_,code,src\unnamed\dt_init.c
 0x00436f60,initialise_3d_render_list_system_,code,src\modules5\3d\3drelist.c
 0x00436fb0,add_scene_slot_to_free_list_,code,src\modules5\3d\3drelist.c
@@ -932,10 +933,15 @@ address,name,kind,first seen
 0x0043aaa0,func_43aaa0_,code,src\fr3\source\app3d\debug3d.c
 0x0043c8d0,func_43c8d0_,code,src\unnamed\3dscene.c
 0x0043c8e0,func_43c8e0_,code,src\unnamed\3dscene.c
+0x0043c8f0,find_object_3d_sub_object_,code,src\unnamed\ui_carob.c
+0x0043c9a0,find_object_3d_sub_object_from_sub_object_,code,src\unnamed\ui_carob.c
 0x0043d500,func_43d500_,code,src\fr3\source\app3d\misc3d.c
+0x0043d5c0,func_43d5c0_,code,src\unnamed\ui_carob.c
 0x0043d650,func_43d650_,code,src\fr3\source\app3d\misc3d.c
 0x0043d710,func_43d710_,code,src\fr3\source\app3d\misc3d.c
 0x0043d760,func_43d760_,code,src\fr3\source\app3d\efftex.c
+0x0043d920,get_object_3d_livery_id_from_name_,code,src\unnamed\ui_carob.c
+0x0043d9b0,get_object_3d_scene_references_livery_id_,code,src\unnamed\ui_carob.c
 0x0043db10,get_object_3d_sub_object_id_from_name_,code,src\fr3\source\database\db_body.c
 0x0043e200,func_43e200_,code,src\fr3\source\app3d\wheeleff.c
 0x0043e800,func_43e800_,code,src\fr3\source\app3d\app3d.c
@@ -2436,6 +2442,7 @@ address,name,kind,first seen
 0x004a17f0,func_4a17f0_,code,src\unnamed\replay.c
 0x004a18d0,func_4a18d0_,code,src\fr3\source\ui\ui_scrns\ui_gamef.c
 0x004a1fe0,func_4a1fe0_,code,src\fr3\source\entity\people\director\director.c
+0x004a20f0,func_4a20f0_,code,src\unnamed\ui_carob.c
 0x004a22d0,func_4a22d0_,code,src\unnamed\competit.c
 0x004a2710,func_4a2710_,code,src\unnamed\competit.c
 0x004a2980,func_4a2980_,code,src\fr3\source\ui\ui_scrns\ui_drivr.c
@@ -2472,6 +2479,9 @@ address,name,kind,first seen
 0x004a6270,get_ui_data_item_int_,code,src\fr3\source\ui\ui_outpt.c
 0x004a6280,get_ui_data_item_string_,code,src\fr3\source\ui\ui_outpt.c
 0x004a6290,draw_ui_scrolling_text_,code,src\unnamed\scrltext.c
+0x004a6f70,func_4a6f70_,code,src\unnamed\ui_carob.c
+0x004a6ff0,func_4a6ff0_,code,src\unnamed\ui_carob.c
+0x004a7200,func_4a7200_,code,src\unnamed\ui_carob.c
 0x004a7280,func_4a7280_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004a7310,func_4a7310_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004a7780,func_4a7780_,code,src\fr3\source\ui\ui_scrns\ui_servr.c
