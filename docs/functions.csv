@@ -414,7 +414,7 @@ address,size,name,status,score
 0x00413a40,142,FUN_00413a40,todo,
 0x00413ad0,64,FUN_00413ad0,todo,
 0x00413b10,16,FUN_00413b10,todo,
-0x00413b20,124,FUN_00413b20,todo,
+0x00413b20,124,func_413b20,todo,
 0x00413ba0,79,FUN_00413ba0,todo,
 0x00413bf0,6,func_413bf0,todo,
 0x00413c00,6,func_413c00,todo,
@@ -2059,11 +2059,11 @@ address,size,name,status,score
 0x00470f90,55,FUN_00470f90,todo,
 0x00470fd0,54,FUN_00470fd0,todo,
 0x00471010,1986,FUN_00471010,todo,
-0x004717e0,23,FUN_004717e0,todo,
-0x00471800,5,FUN_00471800,todo,
-0x00471810,55,FUN_00471810,todo,
-0x00471850,54,FUN_00471850,todo,
-0x00471890,1673,FUN_00471890,todo,
+0x004717e0,23,initialise_streak_renderer,matching,100.00
+0x00471800,5,deinitialise_streak_renderer,matching,100.00
+0x00471810,55,create_streak_buffers,matching,100.00
+0x00471850,54,destroy_streak_buffers,matching,100.00
+0x00471890,1673,draw_streaks,nonmatching,74.20
 0x00471f20,57,initialise_music_playlist_system,matching,100.00
 0x00471f60,11,deinitialise_music_playlist_system,matching,100.00
 0x00471f70,53,create_music_playlist,matching,100.00

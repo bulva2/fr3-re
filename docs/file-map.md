@@ -162,7 +162,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 151 | `46ed90-46efac` | 7 | 7 | ? | modules5/effects/flares.c |
 | 152 | `46efb0-46f952` | 16 |  | ? |  |
 | 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
-| 154 | `4717e0-471f19` | 5 |  | ? |  |
+| 154 | `4717e0-471f19` | 5 | 4 | ? | unnamed/streak.c |
 | 155 | `471f20-472174` | 9 | 9 | ? | unnamed/playlist.c |
 | 156 | `472190-4726c4` | 30 | 30 | ? | modules5/sound/soundtag.c, unnamed/soundgrp.c |
 | 157 | `4726d0-474421` | 48 | 47 | \modules5\sound\pc\soundsys.c | modules5/sound/pc/soundsys.c |

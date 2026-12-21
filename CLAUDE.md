@@ -769,5 +769,10 @@ Worked:
 - A constant loaded once and shared (`fld [0.5]; fmul st(1)` ...) is `t.x = a.x - b.x; ... t.x *= 0.5f; ...`, not `(a.x - b.x) * 0.5f`.
 - searchsrc.py reporting 9999 for "unchanged" means the file around the function doesn't compile in a batch: static prototypes, or mixed CRLF/LF.
 
+- **A test's value in a register that nothing else uses** (`mov edx,[eax+0x18]; test edx,edx; jne` to a call with only EAX set) is the
+  call's second argument: `if (x->texture) f(0, x->texture);` (streak.c).
+- **Many frame slots that ours lacks, or a block that splits elsewhere:** the source writes a shared expression out each time instead of
+  naming it (streak.c: six vertices, each `centre.x + side.x * width + stretch.x * length`; 74 differing instructions to 7).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

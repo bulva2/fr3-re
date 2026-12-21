@@ -556,3 +556,14 @@ instructions in objdis.py or their own older ones, and only count as nonmatching
 (`shadow_index + max_shadows`, made by the compiler from `shadow_count < max_shadows`) comes out as `mov eax,[max]; add eax,ebx`, the
 original has `mov edx,[max]; lea eax,[ebx+edx]`: the operands the other way round, one swap by the unroller more or less. Ruled out
 (10,000 variants with the right flags): both sums, `for`/`while`, inner and outer loop shapes, a named limit or running index.
+
+## streak.c `draw_streaks` (0x471890): one stack slot (Dec 21 2026)
+
+All 453 instructions and the frame size (0xd4) agree with the stack slots masked. The two float to int conversions (alpha, brightness)
+share `[ebp-0x18]`, the first slot, in the original; ours puts them at `[ebp-0x98]`, the last, and every slot between moves by 4 (90
+instructions in objdis.py). `cgtrace.py --solve` reaches 0 by reordering alone, so nothing is missing from the code.
+The slot list runs in the order the register allocator gives values up, so the original's temporary is given up before `length`
+(savings 301; ours has 221), or an earlier small or FPU-only temporary owned the slot and the conversions reused it (`ReUsableStack`, OW temps.c).
+Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/`short`/`char`/`float` intermediates, one or two locals,
+unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
+order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
