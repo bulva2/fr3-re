@@ -136,7 +136,7 @@ int func_423fe0(void)
 }
 
 // FUNCTION: 0x424030
-int FUN_00424030(int *p)
+int func_424030(int *p)
 {
 	if (p)
 		return p[7];

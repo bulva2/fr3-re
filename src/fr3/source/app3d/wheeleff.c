@@ -230,7 +230,7 @@ extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR 
 extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern RGB_COLOUR func_418040(TEXTURE *texture);
 extern float *func_43e200(object_3d_id_number id);
-extern void func_4451c0(float alpha);
+extern void set_skid_texture_v(float alpha);
 extern TRACK_SECTOR *func_45e520(float x, float z);
 extern VECTOR func_45e760(void);
 extern RGB_COLOUR func_45e790(void);
@@ -485,7 +485,7 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 		}
 		else
 		{
-			func_4451c0(0.5f);
+			set_skid_texture_v(0.5f);
 			width_scale = 0.5f;
 		}
 		car = wheel->car;
@@ -1132,7 +1132,7 @@ void set_tyremark_light(VECTOR *direction)
 	dot = vector_xyz_dot_product_function(direction, &light);
 	dot *= 0.5f;
 	dot += 0.5f;
-	func_4451c0(dot);
+	set_skid_texture_v(dot);
 }
 
 // FUNCTION: 0x519db0
