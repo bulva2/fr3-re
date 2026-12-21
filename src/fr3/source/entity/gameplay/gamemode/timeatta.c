@@ -11,6 +11,7 @@
 #include <snd_init.h>
 #include <as_spch.h>
 #include <translat.h>
+#include <parser.h>
 
 typedef struct
 {
@@ -33,7 +34,6 @@ extern void func_49c8a0(int player, float time);
 extern void func_49c8c0(float time);
 extern void func_49c940(int car);
 extern int func_4a1550(void);
-extern float func_4d19b0(DATABASE_TRACK *track_data, int car_group, int difficulty);
 extern void func_4ec8b0(ENTITY *session);
 extern ENTITY *gameplay_get_player(int player);
 extern void func_4f0b60(float *time, float *best_time);
@@ -164,7 +164,7 @@ float get_timeattack_required_time(int car_group, char *track_name, int difficul
 {
 	DATABASE_TRACK *track_data = get_database_track_data(track_name);
 	float best_lap_time = track_data->highscores[car_group].items[0].score * 0.001f;
-	float required_time = func_4d19b0(track_data, car_group, difficulty);
+	float required_time = get_target_lap_time(track_data, car_group, difficulty);
 
 	if (func_49c610() == 2 && func_49c630() == 3 && track_data->highscores[car_group].items[0].latest && best_lap_time > 0.0f
 		&& best_lap_time < required_time)

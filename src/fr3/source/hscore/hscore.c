@@ -9,6 +9,7 @@
 #include <safestr.h>
 #include <gamepool.h>
 #include <db_track.h>
+#include <parser.h>
 
 #define GAME_POOL_HIGHSCORE 0x39
 #define NUMBER_OF_PROFILES 3
@@ -40,7 +41,6 @@ extern LINKED_LIST *get_track_database(void);
 extern int get_current_driver_profile_index(void);
 extern HIGHSCORE_TRACK *func_4a0d70(int profile_index);
 extern void func_4a0d90(int profile_index, HIGHSCORE_TRACK *highscores);
-extern float func_4d19b0(DATABASE_TRACK *track_data, int car_group, int difficulty);
 
 void set_default_highscore(TRACK_HIGHSCORES *highscores, int car_group, int index, LINKED_LIST *cars, float time);
 void set_random_highscore_car(HIGHSCORE_ITEM *item, LINKED_LIST *cars);
@@ -140,7 +140,7 @@ void set_default_highscores(void)
 		{
 			if (!ONE_CAR_GROUP_TRACK(track_data->track_group_type) || car_group == 3)
 			{
-				float time = func_4d19b0(track_data, car_group, 3);
+				float time = get_target_lap_time(track_data, car_group, 3);
 				LINKED_LIST *cars = create_highscore_car_list(car_group);
 				int index;
 

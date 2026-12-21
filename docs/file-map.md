@@ -335,7 +335,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 324 | `4cff60-4d0116` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_infst.c |
 | 325 | `4d0120-4d138f` | 22 |  | \fr3\source\ui\ui_scrns\ui_drrat.c |  |
 | 326 | `4d1390-4d169d` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_servr.c |
-| 327 | `4d16a0-4d1d21` | 11 |  | \fr3\source\parser\parser.c |  |
+| 327 | `4d16a0-4d1d21` | 11 | 11 | \fr3\source\parser\parser.c | fr3/source/parser/parser.c |
 | 328 | `4d1d30-4d1ddb` | 3 | 3 | ? | unnamed/up_creat.c |
 | 329 | `4d1de0-4d1e71` | 3 | 3 | ? | unnamed/up_dstry.c |
 | 330 | `4d1e80-4d1e9a` | 1 | 1 | ? | unnamed/up_funcs.c |

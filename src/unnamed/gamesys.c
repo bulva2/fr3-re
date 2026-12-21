@@ -9,6 +9,7 @@
 #include <snd_init.h>
 #include <ui_scrns.h>
 #include <backrend.h>
+#include <parser.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -61,10 +62,6 @@ extern void func_4a53b0(void);
 extern void create_loading_screen_graphics(void);
 extern void destroy_loading_screen_graphics(void);
 extern void start_loading_screen(float a, int b);
-extern void func_4d16a0(void);
-extern void func_4d1830(void);
-extern void func_4d1ba0(void);
-extern void func_4d1c00(void);
 extern void func_4f8000(void);
 extern void func_4f8010(void);
 extern void func_4f9f00(void);
@@ -103,9 +100,9 @@ void initialise_game_systems(void)
 	reset_sound_bank_cache();
 	initialise_application_databases();
 	func_497970();
-	func_4d1ba0();
-	func_4d16a0();
-	func_4d1830();
+	initialise_challenge_ptr_array();
+	load_difficulty_multipliers();
+	load_target_lap_times();
 	initialise_pack_system();
 	initialise_save_game();
 	initialise_replay_system();
@@ -160,7 +157,7 @@ void deinitialise_game_systems(void)
 	deinitialise_save_game();
 	deinitialise_pack_system();
 	deinitialise_application_databases();
-	func_4d1c00();
+	deinitialise_challenge_ptr_array();
 	func_4979e0();
 	deinitialise_application_sound_system();
 	deinitialise_file_tag_system();
