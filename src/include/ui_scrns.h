@@ -34,7 +34,7 @@ void func_4b5100(void);
 void func_4b5cd0(void);
 void func_4b6880(void);
 void func_4b7180(void);
-void func_4b7390(void);
+void initialise_ui_loading_screens(void);
 void func_4b77a0(void);
 void initialise_ui_options_screens(void);
 void func_4bc940(void);
@@ -86,7 +86,7 @@ UI_OBJECT *get_ui_gamef_screen(void); /* module 19: the game mode menu, in pract
 UI_OBJECT *get_ui_multi_screen(void);
 UI_OBJECT *func_4b6240(void); /* modules 23, 52: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *func_4b7310(void); /* module 24: language select (English/Francais/Deutsch/Italiano/Espanol; FR2 get_ui_language_screen?), not reachable in normal play */
-UI_OBJECT *func_4b73d0(void); /* modules 25, 26: a plain white screen when pushed; start_ui_module treats 25/26 specially (func_4b7700(0.0f, 1), no UI events) */
+UI_OBJECT *get_ui_loading_screen(void); /* modules 25, 26: a plain white screen when pushed; start_ui_module treats 25/26 specially (start_loading_screen(0.0f, 1), no UI events) */
 UI_OBJECT *func_4b9450(void); /* modules 28, 30: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *func_4ba450(void); /* module 31: the initial "press Enter" screen (module 62 is ui_start.c) */
 UI_OBJECT *func_4ba8c0(void); /* module 32: network game menu, before choosing to create or search for a game */

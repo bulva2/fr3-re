@@ -56,8 +56,8 @@ void initialise_ui_screens(void)
 	func_4b5cd0();
 	func_4b6880();
 	func_4b7180();
-	func_4b7390();
-	func_4b73d0();
+	initialise_ui_loading_screens();
+	get_ui_loading_screen();
 	func_4b77a0();
 	initialise_ui_options_screens();
 	func_4bc940();

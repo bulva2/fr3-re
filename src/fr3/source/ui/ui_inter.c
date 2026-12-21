@@ -9,8 +9,8 @@
 
 extern void func_4a5430(void);
 extern void func_4a59f0(void (*function)(void));
-extern void func_4b7700(float a, int b);
-extern void func_4b7760(void);
+extern void start_loading_screen(float a, int b);
+extern void stop_loading_screen(void);
 
 int game_flow_ui_module_state = UI_MODULE_STATE_STOPPED;
 int ui_module_running = 0;
@@ -85,7 +85,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return func_4b7310();
 		case UI_MODULE_LOADING_ATTRACT_MODE:
 		case UI_MODULE_LOADING_RACE:
-			return func_4b73d0();
+			return get_ui_loading_screen();
 		case UI_MODULE_NET_ALTER_SETTINGS:
 		case UI_MODULE_NET_CREATE:
 			return func_4b9450();
@@ -175,7 +175,7 @@ void start_ui_module(int type, UI_DATA_OUTPUT_STRUCT *current_ui_data_output_ptr
 	{
 		case UI_MODULE_LOADING_ATTRACT_MODE:
 		case UI_MODULE_LOADING_RACE:
-			func_4b7700(0.0f, 1);
+			start_loading_screen(0.0f, 1);
 			break;
 		default:
 			push_stop_events();
@@ -199,7 +199,7 @@ void stop_ui_module(int type)
 	if (type != UI_MODULE_LOADING_RACE && type != UI_MODULE_LOADING_ATTRACT_MODE)
 		pop_to_stop_events();
 	else
-		func_4b7760();
+		stop_loading_screen();
 	if (head)
 		reset_ui_object(head);
 }

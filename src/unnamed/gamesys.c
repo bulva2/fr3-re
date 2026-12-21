@@ -58,9 +58,9 @@ extern void func_49eda0(void);
 extern void func_49edc0(void);
 extern void func_4a5290(void);
 extern void func_4a53b0(void);
-extern void func_4b73e0(void);
-extern void func_4b7460(void);
-extern void func_4b7700(float a, int b);
+extern void create_loading_screen_graphics(void);
+extern void destroy_loading_screen_graphics(void);
+extern void start_loading_screen(float a, int b);
 extern void func_4d16a0(void);
 extern void func_4d1830(void);
 extern void func_4d1ba0(void);
@@ -86,7 +86,7 @@ void initialise_game_systems(void)
 {
 	func_413e90();
 	func_421650(1);
-	func_4b73e0();
+	create_loading_screen_graphics();
 	func_4f8000();
 	initialise_linked_list_system();
 	set_event_stack_debug_output(1);
@@ -94,7 +94,7 @@ void initialise_game_systems(void)
 	initialise_application_file_tag_system();
 	allocate_language_database();
 	initialise_language_database(initialise_language());
-	func_4b7700(0.0f, 1);
+	start_loading_screen(0.0f, 1);
 	initialise_time_acceleration_system();
 	func_5151a0();
 	initialise_application_3d_system();
@@ -169,6 +169,6 @@ void deinitialise_game_systems(void)
 	set_event_stack_debug_output(0);
 	deinitialise_linked_list_system();
 	func_4f8010();
-	func_4b7460();
+	destroy_loading_screen_graphics();
 	deinitialise_game_memory_pools();
 }

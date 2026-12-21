@@ -197,6 +197,15 @@ variants): every order of the sum and the `x * 2` index, casts on each operand, 
 intermediates (`offset`, `row`, `pixel` pointers) in every declaration order, fillpat.c's style (`row += pitch * y`), parameter
 reuse (`y *= pitch`, `bits += ...`), a colour local, dead stores of 0/other locals at three places.
 
+## ui_load.c (object 296, 0x4b7390-0x4b779f): 5/7
+
+- `draw_loading_screen` (6 of 191 instructions): only two stack slots, `text_x` (-0x4c) and the inner temp of the `CLAMP` (-0x48), are
+  swapped. Declaration orders and scopes were climbed from several starts (all end at 6), also a width local, the inline
+  expression (another push sequence), and other spellings of the clamps.
+- `start_loading_screen` (4 of 24): the original emits `push 0` for `set_transition_value(0.0f)` last and clears EDX before the
+  `__CHP` call; ours pushes first. Statement orders, types, chained assignments, locals and folded blocks don't change it, and
+  `cgtrace.py --solve` finds nothing: it is scheduling, not allocation.
+
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |

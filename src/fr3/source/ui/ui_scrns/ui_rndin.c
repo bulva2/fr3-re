@@ -29,8 +29,6 @@ extern void func_427630(float volume);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern int func_49c7b0(void);
-extern void func_4a59f0(void (*function)(void));
-extern int get_competition_current_stage(void);
 
 void rndin_screen_notify_function(UI_OBJECT *obj, int arg);
 int rndin_draw_texts(void);
@@ -48,6 +46,10 @@ float rndin_game_type_current_x;
 float rndin_timer;
 float rndin_laps_current_x;
 float rndin_track_name_current_x;
+
+/* Below the globals: a declaration more above them moves the buffers to other addresses. */
+extern void func_4a59f0(void (*function)(void));
+extern int get_competition_current_stage(void);
 
 // FUNCTION: 0x4cbe70
 void initialise_ui_rndin_screens(void)

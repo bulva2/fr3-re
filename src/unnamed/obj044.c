@@ -4,7 +4,7 @@ extern int data_58c7bc;
 extern void func_412890(void);
 
 // FUNCTION: 0x40f350
-int func_40f350(void (*fn)(void))
+int func_40f350(int (*fn)(void))
 {
 	data_58c7bc = 1;
 	fn();

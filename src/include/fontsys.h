@@ -7,9 +7,11 @@
 
 extern void set_font_type(int font);
 extern int get_font_type(void);
+extern int get_font_type_loaded(int font);
 extern void save_current_font(void);
 extern void restore_current_font(void);
 extern float get_font_string_length(wchar_t *string);
+extern float get_font_string_length_virtual(wchar_t *string);
 extern float draw_text(wchar_t *text, float x, float y, int render_mode);
 extern float draw_text_virtual(wchar_t *text, float x, float y, int render_mode);
 extern float get_font_height(void);
