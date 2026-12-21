@@ -57,9 +57,9 @@ extern void func_425a20(float distance);
 extern void func_42c440(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void draw_debug_lines(void);
 extern void draw_debug_objects(void);
-extern void func_435a20(void *lights, int mode);
-extern void func_435a60(void *lights, float near_distance, float far_distance);
-extern int func_435d60(VECTOR *screen_position, VECTOR view_position);
+extern void set_3d_fogmode(void *lights, int mode);
+extern void set_3d_fog_distances(void *lights, float near_distance, float far_distance);
+extern int get_2d_screen_coordinates_from_3d_view_position(VECTOR *screen_position, VECTOR view_position);
 extern void func_4361a0(int x);
 extern void func_4361b0(int x);
 extern void func_4371a0(object_3d_id_number id);
@@ -270,11 +270,11 @@ void draw_application_horizon_objects(void)
 	if (fog == 0.0f)
 		fog = 1.0f;
 	if (func_45e6f0())
-		func_435a60(main_3d_env, func_45e6d0(), func_45e6e0());
+		set_3d_fog_distances(main_3d_env, func_45e6d0(), func_45e6e0());
 	else if (OBJECT_3D_ID_VALID(func_45e620()))
-		func_435a60(main_3d_env, func_45e6d0(), func_43f150(func_45e620()) / fog);
+		set_3d_fog_distances(main_3d_env, func_45e6d0(), func_43f150(func_45e620()) / fog);
 	else
-		func_435a60(main_3d_env, func_45e6d0(), 4000.0f / fog);
+		set_3d_fog_distances(main_3d_env, func_45e6d0(), 4000.0f / fog);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
@@ -379,9 +379,9 @@ void draw_application_track_sectors(void)
 	if (fog == 0.0f)
 		fog = 1.0f;
 	if (func_45e6f0())
-		func_435a60(main_3d_env, func_45e6d0(), func_45e6e0());
+		set_3d_fog_distances(main_3d_env, func_45e6d0(), func_45e6e0());
 	else
-		func_435a60(main_3d_env, func_45e6d0(), 1000.0f / fog);
+		set_3d_fog_distances(main_3d_env, func_45e6d0(), 1000.0f / fog);
 	bias = -1.0f;
 	func_416860(0, 8, *(unsigned int *)&bias);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
@@ -584,7 +584,7 @@ void draw_application_translucent_lists(void)
 {
 	int player_index;
 
-	func_435a20(main_3d_env, 2);
+	set_3d_fogmode(main_3d_env, 2);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		int render_target;
@@ -1042,7 +1042,7 @@ void func_51bda0(void)
 										func_42c440(&offset, &car->inst3d->vp, &offset);
 										VECTOR_ADD(position, car->inst3d->vp.position, offset);
 										view_position = func_43ece0(position);
-										if (func_435d60(&screen_position, view_position))
+										if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
 										{
 											offset.x = bounds->width * 1.5f;
 											offset.y = 0.0f;
@@ -1052,7 +1052,7 @@ void func_51bda0(void)
 											right_position.y = view_position.y;
 											right_position.z = view_position.z;
 											right_position.w = view_position.w;
-											func_435d60(&right_screen_position, right_position);
+											get_2d_screen_coordinates_from_3d_view_position(&right_screen_position, right_position);
 											x = screen_position.x;
 											y = screen_position.y;
 											width = (float)fabs(right_screen_position.x - screen_position.x);
@@ -1171,7 +1171,7 @@ void func_51c250(void)
 								func_42c440(&offset, &car->inst3d->vp, &offset);
 								VECTOR_ADD(position, car->inst3d->vp.position, offset);
 								view_position = func_43ece0(position);
-								if (func_435d60(&screen_position, view_position))
+								if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
 								{
 									distance = (vector_xyz_magnitude(&view_position) - 50.0f) * (1.0f / 150.0f);
 									fade = 1.0f - CLAMP(distance, 0.0f, 1.0f);

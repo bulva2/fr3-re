@@ -82,14 +82,14 @@ extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, flo
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void func_4357a0(void *env, VIEWPOINT *vp);
-extern void func_4357c0(void *env, float x1, float y1, float x2, float y2);
-extern void func_4357f0(void *env, float a, float b, float c, float d);
-extern void func_435820(void *env, float x, float y);
-extern void func_435850(void *env, float width, float height, float width_view_angle, float height_view_angle, int flags);
-extern void func_4359e0(void *env, int x);
-extern void func_435a20(void *env, int mode);
-extern void func_435a60(void *env, float near_distance, float far_distance);
+extern void set_3d_viewpoint(void *env, VIEWPOINT *vp);
+extern void set_3d_viewport(void *env, float x1, float y1, float x2, float y2);
+extern void set_3d_view_distances(void *env, float a, float b, float c, float d);
+extern void set_3d_origin(void *env, float x, float y);
+extern void set_3d_viewcone(void *env, float width, float height, float width_view_angle, float height_view_angle, int flags);
+extern void set_3d_lightmode(void *env, int x);
+extern void set_3d_fogmode(void *env, int mode);
+extern void set_3d_fog_distances(void *env, float near_distance, float far_distance);
 extern void func_436120(void);
 extern void func_4361a0(int x);
 extern int func_4361c0(int object, float distance);
@@ -231,12 +231,12 @@ void initialise_application_3d_system(void)
 	light_colour.b = 129;
 	light_colour.a = 0;
 	set_3d_main_light_with_angles(main_3d_env, light_colour, 1.0f, (float)RAD(25.0), (float)RAD(60.0));
-	func_4359e0(main_3d_env, 1);
-	func_4357c0(main_3d_env, 0.0f, 0.0f, render_screen_width - 0.001f, render_screen_height - 0.001f);
-	func_4357f0(main_3d_env, 4000.0f, 0.25f, 1.0f, 0.0f);
-	func_435820(main_3d_env, (float)(render_screen_width / 2), (float)(render_screen_height / 2));
-	func_435a20(main_3d_env, 2);
-	func_435a60(main_3d_env, 50.0f, 750.0f);
+	set_3d_lightmode(main_3d_env, 1);
+	set_3d_viewport(main_3d_env, 0.0f, 0.0f, render_screen_width - 0.001f, render_screen_height - 0.001f);
+	set_3d_view_distances(main_3d_env, 4000.0f, 0.25f, 1.0f, 0.0f);
+	set_3d_origin(main_3d_env, (float)(render_screen_width / 2), (float)(render_screen_height / 2));
+	set_3d_fogmode(main_3d_env, 2);
+	set_3d_fog_distances(main_3d_env, 50.0f, 750.0f);
 	light_colour.r = 192;
 	light_colour.g = 192;
 	light_colour.b = 200;
@@ -315,8 +315,8 @@ void build_application_dynamic_object_lists(void)
 		instances[count]->vp.position.z = 2.0f;
 		instances[count]->vp.position.w = 0.0f;
 	}
-	func_4357a0(main_3d_env, &vis_vp);
-	func_4357f0(main_3d_env, 100.0f, 1.0f, 1.0f, 0.0f);
+	set_3d_viewpoint(main_3d_env, &vis_vp);
+	set_3d_view_distances(main_3d_env, 100.0f, 1.0f, 1.0f, 0.0f);
 	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 	set_3d_active_environment(main_3d_env);
 	set_application_render_states(main_3d_env, 0.0f, 0.0f, (float)data_5b34a4, (float)data_5b34a8, (float)data_5b34a4,
@@ -485,9 +485,9 @@ void set_application_render_states(void *env, float x, float y, float width, flo
 	float new_width_viewangle = (float)atan((float)tan(width_viewangle * 0.5f) * 1.0f) * 2.0f;
 	float new_height_viewangle = (float)atan((float)tan(height_viewangle * 0.5f) * 1.0f) * 2.0f;
 
-	func_4357c0(env, x, y, x + width, y + height);
-	func_435820(env, render_screen_width * 0.5f + x, render_screen_height * 0.5f + y);
-	func_435850(env, width, height, new_width_viewangle, new_height_viewangle, 4);
+	set_3d_viewport(env, x, y, x + width, y + height);
+	set_3d_origin(env, render_screen_width * 0.5f + x, render_screen_height * 0.5f + y);
+	set_3d_viewcone(env, width, height, new_width_viewangle, new_height_viewangle, 4);
 }
 
 // FUNCTION: 0x515360
@@ -846,7 +846,7 @@ TEXTURE *func_515d70(void)
 // FUNCTION: 0x515d80
 void draw_application_2d_scene(void)
 {
-	func_4357c0(main_3d_env, 0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
+	set_3d_viewport(main_3d_env, 0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
 	set_3d_active_environment(main_3d_env);
 	if (func_428ec0())
 	{
@@ -887,11 +887,11 @@ void func_515e50(void)
 		if (colour.a)
 		{
 			set_3d_fog_colour(main_3d_env, colour);
-			func_435a20(main_3d_env, 1);
+			set_3d_fogmode(main_3d_env, 1);
 			return;
 		}
 	}
-	func_435a20(main_3d_env, 2);
+	set_3d_fogmode(main_3d_env, 2);
 }
 
 // FUNCTION: 0x515ec0
@@ -965,9 +965,9 @@ void process_shadows(void)
 			shadow_matrix.position.y = -y;
 			shadow_matrix.position.z = distance;
 			shadow_matrix.position.w = 1.0f;
-			func_4357f0(main_3d_env, 100.0f, 0.01f, 1.0f, 0.0f);
-			func_4357c0(main_3d_env, 0.0f, 0.0f, data_7ba530 - 0.5f, data_7ba51c - 0.5f);
-			func_435850(main_3d_env, (float)data_7ba530, (float)data_7ba51c, (float)RAD(45.0), height_viewangle, 4);
+			set_3d_view_distances(main_3d_env, 100.0f, 0.01f, 1.0f, 0.0f);
+			set_3d_viewport(main_3d_env, 0.0f, 0.0f, data_7ba530 - 0.5f, data_7ba51c - 0.5f);
+			set_3d_viewcone(main_3d_env, (float)data_7ba530, (float)data_7ba51c, (float)RAD(45.0), height_viewangle, 4);
 			set_3d_active_environment(main_3d_env);
 			if (begin_rendering_system())
 			{
@@ -1011,13 +1011,13 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 {
 	if (!render_info->valid)
 		return;
-	func_4357f0(main_3d_env, 4000.0f, render_info->distance_factor, 1.0f, 0.0f);
-	func_4357c0(main_3d_env, render_info->viewport_x1, render_info->viewport_y1, render_info->viewport_x2 - 0.001f,
+	set_3d_view_distances(main_3d_env, 4000.0f, render_info->distance_factor, 1.0f, 0.0f);
+	set_3d_viewport(main_3d_env, render_info->viewport_x1, render_info->viewport_y1, render_info->viewport_x2 - 0.001f,
 		render_info->viewport_y2 - 0.001f);
-	func_435850(main_3d_env, render_info->viewport_x2 - render_info->viewport_x1,
+	set_3d_viewcone(main_3d_env, render_info->viewport_x2 - render_info->viewport_x1,
 		render_info->viewport_y2 - render_info->viewport_y1, render_info->width_view_angle, render_info->height_view_angle,
 		viewcone_approx);
-	func_4357a0(main_3d_env, &render_info->vp);
+	set_3d_viewpoint(main_3d_env, &render_info->vp);
 	set_3d_active_environment(main_3d_env);
 }
 

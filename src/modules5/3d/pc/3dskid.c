@@ -24,7 +24,7 @@ typedef struct
 typedef struct D3D_BUFFER D3D_BUFFER;
 typedef struct TEXTURE TEXTURE;
 
-extern VIEWPOINT *data_751884;
+extern VIEWPOINT *visual_3d_vp;
 extern int data_58cfd4;
 
 extern void func_415b30(int a, int b, int c, int d);
@@ -186,9 +186,9 @@ void skid_system_transfer_points(int first_vertex, int number_of_vertices, float
 		VECTOR relative_position;
 
 		skid_buffer_data[loop] = skid_vertices[loop];
-		relative_position.x = skid_vertices[loop].x - data_751884->position.x;
-		relative_position.y = skid_vertices[loop].y - data_751884->position.y;
-		relative_position.z = skid_vertices[loop].z - data_751884->position.z;
+		relative_position.x = skid_vertices[loop].x - visual_3d_vp->position.x;
+		relative_position.y = skid_vertices[loop].y - visual_3d_vp->position.y;
+		relative_position.z = skid_vertices[loop].z - visual_3d_vp->position.z;
 		relative_position.w = 1.0f;
 		fade = (vector_xyz_magnitude(&relative_position) - fade_start) / fade_range;
 		fade = 1.0f - CLAMP(fade, 0.0f, 1.0f);

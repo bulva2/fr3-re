@@ -12,7 +12,7 @@ typedef struct
 	char data_0[0xd8];
 } SCENE_SHADOW;
 
-extern VIEWPOINT *data_751884;
+extern VIEWPOINT *visual_3d_vp;
 extern int data_58f394;
 extern int data_58fabc;
 extern int data_58fac0;
@@ -58,9 +58,9 @@ int begin_rendering_system(void)
 		VIEWPOINT view;
 
 		func_42c2c0(&view);
-		view.position.x = -data_751884->position.x;
-		view.position.y = -data_751884->position.y;
-		view.position.z = -data_751884->position.z;
+		view.position.x = -visual_3d_vp->position.x;
+		view.position.y = -visual_3d_vp->position.y;
+		view.position.z = -visual_3d_vp->position.z;
 		view.position.w = 1.0f;
 		func_41dc10(&view);
 		func_415e80(1);
@@ -81,15 +81,15 @@ int begin_rendering_system(void)
 		else
 			func_415b30(0, 0, 1, 1);
 		func_441410(data_58fac4);
-		if (data_751884)
-				data_79d190 = *data_751884;
-		if (data_751884)
+		if (visual_3d_vp)
+				data_79d190 = *visual_3d_vp;
+		if (visual_3d_vp)
 		{
 			float dot;
 			VECTOR normal;
 
-			vector_xyz_cross_product_function(&normal, &data_751884->xv, &data_751884->zv);
-			dot = vector_xyz_dot_product_function(&normal, &data_751884->yv);
+			vector_xyz_cross_product_function(&normal, &visual_3d_vp->xv, &visual_3d_vp->zv);
+			dot = vector_xyz_dot_product_function(&normal, &visual_3d_vp->yv);
 			if (data_58fac4)
 			{
 				if (dot < -0.5)
@@ -132,9 +132,9 @@ void end_rendering_system(void)
 	func_414b10();
 	func_415eb0(1);
 	func_40f550();
-	if (data_751884)
+	if (visual_3d_vp)
 	{
-		if (memcmp(data_751884, &data_79d190, sizeof(VIEWPOINT)))
+		if (memcmp(visual_3d_vp, &data_79d190, sizeof(VIEWPOINT)))
 		{
 #line 237 "\modules5\3d\pc\3dscene.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Viewpoint changed from beginning of 3d scene to end");

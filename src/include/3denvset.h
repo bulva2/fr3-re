@@ -3,6 +3,7 @@
 
 #include <memalloc.h>
 #include <rgb.h>
+#include <vector.h>
 
 #ifndef FLOAT_COLOUR_DEFINED
 #define FLOAT_COLOUR_DEFINED
@@ -30,7 +31,23 @@ typedef struct
 
 typedef struct
 {
-	char unknown_0[0x48];
+	float width_factor;
+	float height_factor;
+	float width_view_angle;
+	float height_view_angle;
+	float xorigin;
+	float yorigin;
+	float yonder;
+	float hither;
+	float approximation_factor;
+	float zbuffer_zmin;
+	float zbuffer_zmax;
+	char unknown_2c[8];
+	float xmin;
+	float ymin;
+	float xmax;
+	float ymax;
+	VIEWPOINT *vp;
 	int fogmode;
 	float fog_start;
 	float fog_end;
@@ -42,7 +59,10 @@ typedef struct
 	FLOAT_COLOUR main_light_colour;
 	char unknown_9c[8];
 	int main_light_from_angles;
-	char unknown_a8[0x18];
+	char unknown_a8[8];
+	int data_b0;
+	float data_b4;
+	char unknown_b8[8];
 	float time_of_day;
 	float delta_time;
 } ENV_3D;

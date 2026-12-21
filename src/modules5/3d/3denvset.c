@@ -2,13 +2,9 @@
 #include <safemem.h>
 #include <string.h>
 #include <rgb.h>
-#include <3denvset.h>
+#include <3dview.h>
 
 extern void func_42a040(MATRIX4 *matrix, float heading, float pitch);
-extern void func_435b30(ENV_3D *env);
-extern void func_435b50(ENV_3D *env);
-extern void func_435bb0(ENV_3D *env);
-extern void func_435bd0(ENV_3D *env);
 
 ENV_3D *active_3d_environment = 0;
 
@@ -35,10 +31,10 @@ void set_3d_active_environment(ENV_3D *env)
 	active_3d_environment = env;
 	if (env)
 	{
-		func_435bd0(env);
-		func_435b30(env);
-		func_435b50(env);
-		func_435bb0(env);
+		realise_3d_fogmode(env);
+		realise_3d_clip_extents(env);
+		realise_3d_lightmode(env);
+		realise_3d_viewpoint(env);
 	}
 }
 
