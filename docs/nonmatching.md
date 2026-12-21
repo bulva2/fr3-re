@@ -109,6 +109,14 @@ too long, which pushes every later function past a 16-byte boundary (0/14 instea
    cases, adding extra cases, 8 single-flag changes, Open Watcom 1.0/1.1 (same output). Next step if resumed: build
    a cg that prints the sorted conflict list (savings, names) and see what the original's list must have been.
 
+   Dec 21 2026, with cgtrace.py: after changes 1 and 2 as reconstructed then (56 instructions differ: TYPE case index
+   ESI/EDI, the vertical loop, both row loops' strength reduction), `cgtrace.py --solve` reaches 0 by reordering the
+   register queue and asks for "one more temp" of savings 100520 or 92920 near the END/CAMBER_THRUST cases. Not found
+   yet: dead stores there (index/tag/new_element), FR2's function-scope locals (`value` for every `point`, `slip_loop`
+   for `column`, `new_element`/`inherit_tyre` at function scope; ~3,000 searchsrc.py combinations). FR2's locals are
+   file_ptr, tag, current_tyre, value, index, slip_loop, new_element, inherit_tyre, inherit_name, and block-scoped
+   sample_index, index, number. Next: reproduce the exact one-loop state first, then dead stores near the hinted lines.
+
 ## db_body.c (object 539, 0x51df00-0x51ee45): 11/14
 
 Names and structs from FR2's db_body.c; FR3-only functions have our names. Left: `initialise_body_database`,
