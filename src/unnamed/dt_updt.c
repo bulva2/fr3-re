@@ -45,7 +45,7 @@ void update_director(ENTITY *director, float time)
 			}
 			update_director_slow_motion(director, time);
 			update_director_camera_change(director, time);
-			func_4e3970(director);
+			update_director_camera_effects(director);
 		}
 		update_director_active_cameras(director, time);
 		func_4e4c40(director);

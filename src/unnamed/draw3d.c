@@ -130,8 +130,8 @@ extern int func_4dd7e0(void);
 extern wchar_t *func_4dd820(ENTITY *en);
 extern int func_4dd840(ENTITY *camera_en, ENTITY *en);
 extern int func_4dd900(ENTITY *camera_en, ENTITY *en);
-extern int func_4e3aa0(ENTITY *director, float *depth, float *intensity);
-extern int func_4e3b80(ENTITY *director, float *intensity);
+extern int get_director_camera_heat_haze(ENTITY *director, float *depth, float *intensity);
+extern int get_director_camera_depth_of_field(ENTITY *director, float *intensity);
 extern ENTITY *get_session_entity(void);
 extern void visual_update_entity_3d_objects(void);
 extern int get_time_acceleration_loop_iterations(void);
@@ -691,7 +691,7 @@ void draw_application_3d_special_effect_layers(void)
 			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
 			if (director)
-				dof_active = func_4e3b80(director, &dof_intensity);
+				dof_active = get_director_camera_depth_of_field(director, &dof_intensity);
 			if (dof_active == 1)
 			{
 				func_44ae50(1);
@@ -701,7 +701,7 @@ void draw_application_3d_special_effect_layers(void)
 			else
 				func_44ae90(1);
 			if (director)
-				heat_haze_active = func_4e3aa0(director, &heat_haze_intensity, &heat_haze_depth);
+				heat_haze_active = get_director_camera_heat_haze(director, &heat_haze_intensity, &heat_haze_depth);
 			if (heat_haze_active == 1)
 			{
 				func_44ae50(2);
@@ -729,7 +729,7 @@ void draw_application_3d_special_effect_layers(void)
 			func_51a920(render_info, 0, 0, 0);
 			func_44ae90(1);
 			if (director)
-				heat_haze_active = func_4e3aa0(director, &heat_haze_intensity, &heat_haze_depth);
+				heat_haze_active = get_director_camera_heat_haze(director, &heat_haze_intensity, &heat_haze_depth);
 			if (heat_haze_active == 1)
 			{
 				func_44ae50(2);

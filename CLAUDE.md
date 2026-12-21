@@ -712,6 +712,9 @@ Worked:
 - **Same code, but a temp in ECX instead of EBX:** the allocator reuses a register already given (`GiveBestReg`), so the order of allocation shows.
   A pixel width declared `float` instead of `int` moved three later divisors (ui_rndin.c). Splitting the locals between the function's and
   the `if`'s scope then fixed the last slots, where permuting one scope alone had stopped at 10.
+- **`x / 45.0f` gives `fmul dword [1/45]`; `x * (1.0f / 45.0f)` gives a qword constant** (dt_effct.c). There a table call's result had to go
+  through a local (`ENTITY *session = fn[type][list](...);`) before `active = 0;` to get the original's registers.
+- `fontsys.h` is on a BSS block edge for ui_rndin.c: a prototype more in it needs one of that file's externs moved below its globals.
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
 Did not help (for the open cases in docs/nonmatching.md):

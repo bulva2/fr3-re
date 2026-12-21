@@ -158,7 +158,7 @@ void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int instan
 			}
 			else
 			{
-				func_4e3ce0(director);
+				start_director_camera_transition(director);
 				((DIRECTOR_ENTITY *)director->data)->data_4c = 0;
 			}
 		}

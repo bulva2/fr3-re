@@ -411,7 +411,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 400 | `4e2ed0-4e3604` | 10 |  | ? |  |
 | 401 | `4e3610-4e377b` | 5 | 5 | ? | fr3/source/entity/people/director/dt_creat.c |
 | 402 | `4e3780-4e3968` | 6 | 6 | ? | fr3/source/entity/people/director/dt_dstry.c |
-| 403 | `4e3970-4e3d27` | 7 |  | ? |  |
+| 403 | `4e3970-4e3d27` | 7 | 7 | ? | unnamed/dt_effct.c |
 | 404 | `4e3d30-4e3d4e` | 1 | 1 | ? | unnamed/dt_funcs.c |
 | 405 | `4e3d50-4e480c` | 26 | 26 | ? | unnamed/dt_init.c, unnamed/dt_list.c |
 | 406 | `4e4810-4e4a37` | 3 | 3 | \fr3\source\entity\people\director\dt_load.c | fr3/source/entity/people/director/dt_load.c |

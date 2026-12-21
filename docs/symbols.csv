@@ -1052,6 +1052,7 @@ address,name,kind,first seen
 0x0045e6d0,func_45e6d0_,code,src\unnamed\draw3d.c
 0x0045e6e0,func_45e6e0_,code,src\unnamed\draw3d.c
 0x0045e6f0,func_45e6f0_,code,src\unnamed\draw3d.c
+0x0045e710,func_45e710_,code,src\unnamed\dt_effct.c
 0x0045e720,func_45e720_,code,src\unnamed\draw3d.c
 0x0045e730,func_45e730_,code,src\unnamed\draw3d.c
 0x0045e760,func_45e760_,code,src\fr3\source\app3d\app3d.c
@@ -3108,10 +3109,13 @@ address,name,kind,first seen
 0x004e38e0,kill_director_entity_fn_,code,src\fr3\source\entity\people\director\dt_dstry.c
 0x004e38f0,destroy_director_viewports_,code,src\fr3\source\entity\people\director\dt_dstry.c
 0x004e3940,overload_director_destroy_functions_,code,src\fr3\source\entity\people\director\dt_dstry.c
-0x004e3970,func_4e3970_,code,src\unnamed\dt_updt.c
-0x004e3aa0,func_4e3aa0_,code,src\unnamed\draw3d.c
-0x004e3b80,func_4e3b80_,code,src\unnamed\draw3d.c
-0x004e3ce0,func_4e3ce0_,code,src\fr3\source\entity\people\director\director.c
+0x004e3970,update_director_camera_effects_,code,src\unnamed\dt_effct.c
+0x004e3980,update_director_camera_motion_blur_,code,src\unnamed\dt_effct.c
+0x004e3a00,get_director_camera_subject_distance_,code,src\unnamed\dt_effct.c
+0x004e3aa0,get_director_camera_heat_haze_,code,src\unnamed\dt_effct.c
+0x004e3b80,get_director_camera_depth_of_field_,code,src\unnamed\dt_effct.c
+0x004e3c70,get_director_camera_motion_blur_,code,src\unnamed\dt_effct.c
+0x004e3ce0,start_director_camera_transition_,code,src\unnamed\dt_effct.c
 0x004e3d30,overload_director_functions_,code,src\unnamed\dt_funcs.c
 0x004e3d50,initialise_director_entity_,code,src\unnamed\dt_init.c
 0x004e3ea0,create_director_sound_listener_,code,src\unnamed\dt_init.c
@@ -3152,6 +3156,7 @@ address,name,kind,first seen
 0x004e4e30,func_4e4e30_,code,src\unnamed\dt_init.c
 0x004e4ee0,func_4e4ee0_,code,src\fr3\source\entity\people\director\dt_seq.c
 0x004e5040,func_4e5040_,code,src\unnamed\dt_init.c
+0x004e50e0,func_4e50e0_,code,src\unnamed\dt_effct.c
 0x004e51a0,func_4e51a0_,code,src\unnamed\dt_updt.c
 0x004e5300,func_4e5300_,code,src\unnamed\ss_dt.c
 0x004e5320,func_4e5320_,code,src\unnamed\dt_updt.c
