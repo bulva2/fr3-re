@@ -19,6 +19,13 @@ extern void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int
 extern void func_4e5ff0(ENTITY *director, ENTITY *camera);
 extern void update_director_shake(ENTITY *director, float time);
 
+/* dt_chg.c */
+extern ENTITY *func_4e2ed0(ENTITY *director, ENTITY *camera, int *groups, int number_of_groups);
+extern ENTITY *func_4e3060(ENTITY *director);
+extern ENTITY *func_4e3120(ENTITY *director);
+extern ENTITY *func_4e31e0(ENTITY *director);
+extern ENTITY *func_4e32b0(ENTITY *director);
+
 /* dt_init.c */
 extern void func_4e4310(ENTITY *director, ENTITY *camera, int data);
 extern void func_4e43f0(ENTITY *director);
@@ -38,11 +45,6 @@ extern int get_number_of_active_directors(ENTITY *session);
 extern int func_4ebe30(ENTITY *session);
 
 /* not decompiled yet */
-extern ENTITY *func_4e2ed0(ENTITY *director, int a, int *id, int b);
-extern void func_4e3060(ENTITY *director);
-extern void func_4e3120(ENTITY *director);
-extern void func_4e31e0(ENTITY *director);
-extern void func_4e32b0(ENTITY *director);
 extern ENTITY *create_director_entity(int player_index);
 extern void update_director_camera_effects(ENTITY *director);
 extern void start_director_camera_transition(ENTITY *director);

@@ -208,7 +208,7 @@ typedef struct
 } DIRECTOR_TIMER;
 
 /* Called once by a director's next update. */
-typedef void (*DIRECTOR_FUNCTION)(ENTITY *director);
+typedef ENTITY *(*DIRECTOR_FUNCTION)(ENTITY *director);
 
 typedef struct
 {

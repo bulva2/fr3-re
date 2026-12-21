@@ -18,7 +18,7 @@ void start_camera_sequence(ENTITY *director, int sequence_id, int return_camera_
 
 		if (!camera_en)
 		{
-			camera_en = func_4e2ed0(director, (int)camera_en, &return_camera_group_id, 1);
+			camera_en = func_4e2ed0(director, camera_en, &return_camera_group_id, 1);
 			if (camera_en)
 				set_active_camera_for_director(director, camera_en, 0, 0);
 			func_4e4ee0(director, return_camera_id);
@@ -74,7 +74,7 @@ void update_camera_sequence(ENTITY *director)
 
 		if (index < count || loop == 1)
 		{
-			set_active_camera_for_director(director, func_4e2ed0(director, (int)camera_en, &sequence_id, 1), 0, 0);
+			set_active_camera_for_director(director, func_4e2ed0(director, camera_en, &sequence_id, 1), 0, 0);
 			((DIRECTOR_ENTITY *)director->data)->data_64 = index;
 		}
 		else
