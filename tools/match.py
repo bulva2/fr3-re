@@ -52,7 +52,7 @@ def watcom_env(w):
     return env
 
 
-FLAGS = ['-zq', '-5r', '-s', '-otexanh', '-of', '-fp5', '-zw', '-ei', f'-i={win(ROOT / "src" / "include")}']
+FLAGS = ['-zq', '-5r', '-s', '-otexanhl+', '-of', '-fp5', '-zw', '-ei', f'-i={win(ROOT / "src" / "include")}']
 ENV = watcom_env(W)
 if os.environ.get('FR3_WCGMEMORY'):  # opt-in: the code generator's memory limit in KB
     ENV['WCGMEMORY'] = os.environ['FR3_WCGMEMORY']

@@ -107,7 +107,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 96 | `431b90-4322a6` | 38 | 38 | ? | modules5/network/netses.c |
 | 97 | `4322b0-432ce9` | 38 | 38 | \modules5\network\netmac.c | modules5/network/netmac.c |
 | 98 | `432cf0-432dfd` | 8 | 8 | ? | unnamed/netplayer.c |
-| 99 | `432e00-432f44` | 5 | 4 | \modules5\network\netpac.c | modules5/network/netpac.c |
+| 99 | `432e00-432f44` | 5 | 5 | \modules5\network\netpac.c | modules5/network/netpac.c |
 | 100 | `432f50-433bda` | 18 | 17 | \modules5\network\pc\netsys.c | modules5/network/pc/netsys.c |
 | 101 | `433be0-433bf9` | 1 | 1 | ? | unnamed/obj101.c |
 | 102 | `433c00-433d51` | 3 | 3 | ? | unnamed/obj102.c |
@@ -377,7 +377,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 366 | `4d9710-4d993b` | 4 | 4 | ? | unnamed/ob_creat.c |
 | 367 | `4d9940-4d99bb` | 3 | 3 | ? | unnamed/ob_draw.c |
 | 368 | `4d99c0-4d9a3a` | 2 | 2 | ? | unnamed/ob_dstry.c |
-| 369 | `4d9a40-4d9a63` | 1 |  | ? | unnamed/ob_funcs.c |
+| 369 | `4d9a40-4d9a63` | 1 | 1 | ? | unnamed/ob_funcs.c |
 | 370 | `4d9a70-4d9e6f` | 13 | 13 | ? | unnamed/ob_init.c, unnamed/ob_list.c |
 | 371 | `4d9e70-4d9e7a` | 1 | 1 | ? | unnamed/ob_msgs.c |
 | 372 | `4d9e80-4da43b` | 3 | 2 | ? | unnamed/ob_updt.c |
@@ -461,7 +461,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 450 | `4ed780-4ed8d6` | 6 | 6 | ? | unnamed/en_draw.c |
 | 451 | `4ed8e0-4eda6e` | 7 | 7 | ? | fr3/source/entity/system/en_funcs/en_dstry.c |
 | 452 | `4eda70-4edb01` | 3 | 3 | ? | unnamed/en_funcs.c |
-| 453 | `4edb10-4ee3d6` | 24 | 23 | \fr3\source\entity\system\en_funcs\en_list.c | fr3/source/entity/system/en_funcs/en_list.c |
+| 453 | `4edb10-4ee3d6` | 24 | 24 | \fr3\source\entity\system\en_funcs\en_list.c | fr3/source/entity/system/en_funcs/en_list.c |
 | 454 | `4ee3e0-4ee408` | 2 | 2 | ? | unnamed/obj452.c |
 | 455 | `4ee410-4ee41c` | 1 | 1 | ? | unnamed/obj453.c |
 | 456 | `4ee420-4ee441` | 3 | 3 | ? | unnamed/obj454.c |
@@ -538,7 +538,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
 | 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |
-| 530 | `51a920-51c6e8` | 22 | 17 | ? | unnamed/draw3d.c |
+| 530 | `51a920-51c6e8` | 22 | 4 | ? | unnamed/draw3d.c |
 | 531 | `51c6f0-51c7e9` | 1 | 1 | ? | unnamed/appfonts.c |
 | 532 | `51c7f0-51c9c7` | 6 | 6 | ? | unnamed/joynames.c |
 | 533 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/breakout.c |

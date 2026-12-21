@@ -214,7 +214,7 @@ void cmode_set_button_positions(void)
 		{
 			safe_swprintf(name, 32, L"BUTTON%d", i);
 			button = get_ui_object(cmode_screen, name);
-			new_x = size + x + gap;
+			new_x = x + size + gap;
 			fn_set_ui_object_virtual_x[button->type](button, new_x);
 			fn_set_ui_object_virtual_y[button->type](button, 0.152083f);
 			x = new_x;

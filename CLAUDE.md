@@ -68,7 +68,7 @@ has our names.
 ## Toolchain facts (see docs/toolchain.md)
 
 - Watcom C/C++ 11.0c (`3rdparty/watcom11c`, from `tools/get_watcom.sh`). Plain C. Flags in `tools/match.py`:
-  `-5r -s -otexanh -of -fp5 -zw -ei`. How each was found:
+  `-5r -s -otexanhl+ -of -fp5 -zw -ei`. How each was found:
   - `-s -otexan`: block layout of the first function (`-ox`/`-os` differ).
   - `-of`: memalloc.c's log functions; only functions with stack locals get `push ebp; mov ebp,esp`.
   - `-fp5` (or `-fp6`): changes *integer* code too (loads into registers instead of memory operands):
@@ -77,6 +77,10 @@ has our names.
     in cg i86proc.c), which fixed `MFileGets`/`AsyncRemoveUpdate`. But `-zu` also stops the encoder flipping
     `[ebp+reg]` to `[reg+ebp]` (i86enc32.c `EA`); the exe has scale-1 `[reg+ebp]` everywhere, never `[ebp+reg]`.
     Switching to `-zw` matched game_thread and took huft_build from 1170 to 28 differing bytes.
+  - `-ol+` (loop unrolling; `-ox` only gives `-ol`), found Dec 21 2026: it unrolls almost nothing, but its pass (`TwistLoop`, OW
+    `loopopts.c`, then `DoProp` in `propind.c`) swaps the operands of every register add in a loop once more. It fixed four functions
+    whose only difference was `lea r,[offset+base]`, and two whose source needed a swapped sum (`time = time + x`). **Searches
+    recorded in docs/nonmatching.md before that date ran without it: anything with a loop is worth one more `searchsrc.py ... auto`.**
   - `-oh` (repeat optimisations): fixed register choices in memalloc.c loops and mfile.c's switch.
   - `-ei` (enums are int): zlib inflate.c's `mode` enum is stored as a dword; without it Watcom uses a byte.
   - `-5r` vs `-6r` identical so far; `-4r` breaks things.
@@ -375,7 +379,7 @@ Worked:
   declaration. Reading a packet is `#define READ_INT(p) ((p) += 4, *(int *)((p) - 4))` (the original loads `[p-4]`).
 - `add eax, imm; add edx, imm` in the wrong order before a call: give the first argument a local (`LIST *l = &x->list;`).
   `LIST *l` used across a loop also fixes a pointer computed before the stores (func_433e20).
-- `x = time + x;` loads `time` first (`fld [time]; fadd [x]`); `x += time;` loads x first.
+- `x = time + x;` loads `time` first (`fld [time]; fadd [x]`); `x += time;` loads x first (in a loop, `-ol+` swaps them: netmac.c).
 - A sum whose partial result stays in EAX: `total = a + b; total += c; total += d; return total;`, not one expression.
 - `switch` with cases 1 and 2 compares with `jb`/`ja`; `cmp 1; je; cmp 2; jne` is `if / else if / else`.
 - `and r, 0xffff0000; or r, 0x1fff` stored as words: a `unsigned short` bitfield pair (13 + 3 bits), the 3 cleared first.

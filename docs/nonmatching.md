@@ -158,13 +158,6 @@ as updates of the same local, `delta = area * 5.4f + 0.8f; fmax *= delta;`, and 
 (a plain `/ 0.1f` becomes `* 10`). Tried: about 40,000 combinations of declaration order, split and merged locals.
 FR2's stabs list the locals (ref/fr2, `calculate_power_for_given_top_speed`); about ten of them have no use here yet.
 
-## func_432e00 (0x432e00, src/modules5/network/netpac.c): 1 byte
-
-The packet pool's init loop. The original has `lea edx, [ecx+eax]` (offset + base) for the second call's
-`&data_58f66c[i]`, ours `lea edx, [eax+ecx]`; everything else is identical. Ruled out: every mix of `&a[i]`, `a + i`,
-`i + a` and integer arithmetic (int/unsigned) over the three calls, `packet`/`node`/`packets`/`list` locals for each call,
-while/do loops, a byte-offset loop counter, static/uninitialised pointer, extra headers, file name length.
-
 ## netsys.c (src/modules5/network/pc/netsys.c): 16/18, two with swapped stack slots
 
 - `func_4331e0` (0x4331e0, 7 bytes): the first socket and the result machine swap `[ebp-0x10]` and `[ebp-0x14]`; all
@@ -229,6 +222,7 @@ search's declaration orders.
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| func_432e00, initialise_list_type_names, initialise_replay_system, stop_replay_recording | one `lea r,[offset+base]` in a loop, ours `[base+offset]` | the `-ol+` flag (all files): the loop unroller swaps the operands of register adds |
 | textscrn.c `func_424170` | width and height in each other's register/slot (savings tie, 16 instructions) | `format = data[i]; screen->format = format;` through a local |
 | textscrn.c `func_424310` | the cube-map twin of the above still had `lea`/vtable registers swapped | a dead store `managed = format;`; its `__LINE__`s show one more line than the twin there |
 | d3d.c `func_4145c0` | `&viewport` computed after a call instead of before it (savings tie) | a dead store `result = (long)data_5b36f4;` before `GetDeviceCaps` (cgtrace `--solve`: "one more of N") |
@@ -337,12 +331,6 @@ allocator gave up on them (the conflict list sorted by savings, ties broken by a
 moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the text_array_size spill, an unused float of a
 SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
 30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
-
-## initialise_list_type_names (0x4edb10, src/fr3/source/entity/system/en_funcs/en_list.c): operand order
-
-One instruction: the original's loop has `lea ecx, [eax+esi]` (offset + pointer), ours `[esi+eax]`. initialise_entity_type_names
-(en_type.c), the same function for the entity types, matches. Ruled out: about 2,500 spellings of the loop, index, table access and
-allocation, the globals' definition order, a static or plain `char *` table.
 
 ## create_session_entity_fn (0x4eb430, src/unnamed/ss_creat.c): registers
 
@@ -523,21 +511,6 @@ constraint, so the next run should permute all nine head statements with it, not
 
 The `data:` line is a consequence, not a separate problem: the function's bytes differ, so match.py cannot anchor
 the file's CONST and reports all 32 bytes of the float constants as wrong.
-
-## initialise_replay_system (0x524280) and stop_replay_recording (0x5246d0, src/unnamed/replay.c): 2 and 1 instructions
-
-Both loops over `replay->players[i]` (an array of 0xb8-byte structs reached through a global pointer) come out with the
-`lea` operands the other way round: the original is `lea eax, [ecx+edx]` (base = the strength-reduced byte offset,
-index = the pointer), ours `lea eax, [edx+ecx]`. Everything else in both functions is identical, scores 99.4% and 98.9%.
-
-The order is the code generator's: `cgtrace.py --ir` shows `ADD.u4 t.ptr, t.offset`, and no C spelling moves it.
-Ruled out: `(replay->players + i)->x`, a block-scoped `REPLAY *r = replay;` or `REPLAY_PLAYER *p`, `do`/`while`, unsigned
-`i`, `i < 2` written out, flat byte offsets (`i += sizeof`, which also turns the `jne` into `jl`), integer address
-arithmetic in both operand orders (`i * sizeof + (unsigned)replay->players` and the reverse), and all twelve source
-base-name lengths from 1 to 12 letters. `cgtrace.py --solve` tries 1,168 allocation orders and never gets below the
-same two instructions, so it is not a register tie either. The exe has both operand orders elsewhere (146 `[base+index]`
-with base > index, 46 the other way), so the encoder does not sort them: it is the IR's operand order, decided before
-register allocation, and the thing that flips it has not been found yet.
 
 ## record_model_user_inputs (0x524930, src/unnamed/replay.c): 12 of 564 instructions
 

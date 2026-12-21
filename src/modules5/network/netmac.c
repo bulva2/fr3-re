@@ -90,7 +90,7 @@ void func_4324a0(NETWORK_MACHINE *machine, float time)
 		{
 			int send = 0;
 
-			machine->sent_packets[i]->time = time + machine->sent_packets[i]->time;
+			machine->sent_packets[i]->time += time;
 			if (machine->sent_packets[i]->resend)
 			{
 				if (machine->sent_packets[i]->time > 0.1f)

@@ -38,7 +38,7 @@ to [`docs/functions.csv`](docs/functions.csv) (`todo` / `matching` / `nonmatchin
 | --- | --- |
 | **File** | `fr3.exe`, retail DVD build of **Dec 20 2004** |
 | **MD5** | `71bfa8232193fa00e275925f6c32566d` |
-| **Compiler** | Watcom C/C++ 11.0c, plain C, `-5r -s -otexanh -of -fp5 -zw -ei` |
+| **Compiler** | Watcom C/C++ 11.0c, plain C, `-5r -s -otexanhl+ -of -fp5 -zw -ei` |
 | **Engine** | Razorworks *modules5* (shared with *Total Immersion Racing*), zlib 1.1.3 |
 | **DRM** | none |
 

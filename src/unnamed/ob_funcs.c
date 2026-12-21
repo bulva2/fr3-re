@@ -7,7 +7,7 @@ extern void overload_obstacle_create_functions(void);
 extern void overload_obstacle_destroy_functions(void);
 extern void overload_obstacle_draw_functions(void);
 extern void overload_obstacle_list_functions(void);
-extern void func_4da430(void);
+extern void overload_obstacle_update_functions(void);
 
 // FUNCTION: 0x4d9a40
 void overload_obstacle_functions(void)
@@ -17,5 +17,5 @@ void overload_obstacle_functions(void)
 	overload_obstacle_destroy_functions();
 	overload_obstacle_draw_functions();
 	overload_obstacle_list_functions();
-	func_4da430();
+	overload_obstacle_update_functions();
 }
