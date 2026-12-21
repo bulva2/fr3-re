@@ -7,6 +7,7 @@
 #include <linklist.h>
 #include <snd_init.h>
 #include <as_spch.h>
+#include <gf_extrn.h>
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <translat.h>
@@ -50,7 +51,6 @@ extern int get_current_driver_profile_index(void);
 extern RACE_SETUP *func_49c500(void);
 extern int func_49c610(void);
 extern LINKED_LIST_ELEMENT *func_49c750(void);
-extern void func_49f3d0(int *minimum, int *maximum);
 extern void func_4a0e50(int profile, int value);
 extern unsigned char func_4a0e70(int profile);
 extern int func_4a1550(void);
@@ -131,7 +131,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 		race_options.opponents = 5;
 	}
 	race_options.difficulty = func_4a1550();
-	func_49f3d0(&race_options.minimum_opponents, &race_options.maximum_opponents);
+	get_min_max_ai_drivers_for_race(&race_options.minimum_opponents, &race_options.maximum_opponents);
 	race_options.opponents = race_options.opponents < race_options.minimum_opponents ? race_options.minimum_opponents :
 		race_options.opponents > race_options.maximum_opponents ? race_options.maximum_opponents : race_options.opponents;
 	if (race_options_mode->type == 8)

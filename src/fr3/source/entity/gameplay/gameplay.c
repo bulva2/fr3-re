@@ -6,6 +6,7 @@
 #include <debug.h>
 #include <entity.h>
 #include <gametype.h>
+#include <gf_extrn.h>
 
 #define MAX_GAMEPLAY_MESSAGES 50
 #define GAMEFLOW_STATE_6 6
@@ -45,7 +46,6 @@ typedef struct GAMEPLAY
 
 extern int func_49c660(void);
 extern void func_49c7e0(void);
-extern void func_49f150(void);
 extern void initialise_ai_gameplay_ptr(int game_type);
 extern void func_52dac0(void *function);
 extern void func_4f3e90(int a);
@@ -302,7 +302,7 @@ void process_gameplay_message_list(void)
 				{
 					func_49c7e0();
 					function();
-					func_49f150();
+					gameflow_end_race();
 				}
 				reset_gameplay_message_list();
 				break;

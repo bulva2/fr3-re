@@ -34,7 +34,7 @@ extern float frame_time;
 extern REPLAY_STATE *replay;
 extern int func_413a30(void);
 extern int func_49c5c0(void);
-extern void func_49f080(void);
+extern void gameflow_unpause_race(void);
 extern void func_501930(float delta_time);
 extern int get_replay_mode(void);
 extern void set_replay_state(int mode);
@@ -398,7 +398,7 @@ void update_replay_delta_time(void)
 					set_fixed_frame_rate_index(0);
 					replay->finished = 1;
 					set_replay_state(2);
-					func_49f080();
+					gameflow_unpause_race();
 					notify_entity(5, get_gameplay_entity(), get_gameplay_entity());
 				}
 				else

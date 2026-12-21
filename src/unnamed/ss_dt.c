@@ -173,7 +173,7 @@ void pop_session_sequence_events(void)
 // FUNCTION: 0x4eb920
 void end_camera_sequence_event(EVENT *event)
 {
-	func_49eea0(event);
+	end_race_intro();
 }
 
 // FUNCTION: 0x4eb930

@@ -7,6 +7,7 @@
 #include <ev_push.h>
 #include <game.h>
 #include <gameflow.h>
+#include <gf_extrn.h>
 
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,
 	int custom_data, int pass_on);
@@ -17,8 +18,6 @@ extern void func_4ebb80(EVENT *event);
 extern void func_413bf0(void (*function)(void));
 extern void func_413c00(void (*function)(void));
 extern int func_49c960(void);
-extern void func_49ef20(EVENT *event);
-extern void func_49ef60(int x);
 
 void exit_attract_mode_event(EVENT *ev);
 void window_focus_lost(void);
@@ -64,7 +63,7 @@ void initialise_attract_mode_events(void)
 // FUNCTION: 0x499e50
 void func_499e50(void)
 {
-	set_control_event(create_control_object(-1, 0, 0, 1, 0), 1, func_49ef20, 0);
+	set_control_event(create_control_object(-1, 0, 0, 1, 0), 1, exit_race_outro_callback, 0);
 }
 
 // FUNCTION: 0x499e80
@@ -85,7 +84,7 @@ void window_focus_lost(void)
 		return;
 	if (func_49c960() && func_49c660() != 6)
 	{
-		func_49ef60(0);
+		gameflow_pause_race(0);
 		func_413c00(0);
 		return;
 	}

@@ -15,6 +15,7 @@
 #include <vector.h>
 #include <entity.h>
 #include <ent_data.h>
+#include <gf_extrn.h>
 
 #define REPLAY_POOL 0x3f
 #define REPLAY_PLAYERS 2	/* the session's player cars */
@@ -82,7 +83,6 @@ extern int func_49c5c0(void);
 extern int func_4a17f0(int index);
 extern void func_5257a0(PACK_DATA *pack);
 extern void func_5257b0(PACK_DATA *pack);
-extern void func_49ef30(void);
 extern void func_4ebaa0(void);
 extern void func_4ebba0(void);
 extern int calculate_fixed_frame_rate_index(float seconds);
@@ -644,7 +644,7 @@ int get_replay_frame_index(void)
 void replay_events(void)
 {
 	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_ESCAPE, 0), EVENT_TYPE_PRESSED,
-		func_49ef30, 0);
+		gameflow_pause_race_with_ev, 0);
 	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_F2, 0), EVENT_TYPE_PRESSED,
 		func_4ebaa0, 0);
 	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_F1, 0), EVENT_TYPE_PRESSED,

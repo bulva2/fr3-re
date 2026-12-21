@@ -92,7 +92,7 @@ void update_session_race_timer(ENTITY *session)
 			break;
 		case 5:
 			if (timer > 0.0f && timer - game_delta_time < 0.0f)
-				func_49ef10();
+				end_race_outro_and_events();
 			timer -= game_delta_time;
 			timer = timer < 0.0f ? 0.0f : timer > FLT_MAX ? FLT_MAX : timer;
 			((SESSION_ENTITY *)session->data)->race_timer = timer;

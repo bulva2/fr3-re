@@ -1,0 +1,444 @@
+/* \fr3\source\game\gf_extrn.c: starting, pausing and ending a race, called from outside the game flow.
+   Names from FR2's gf_extrn.c where it has the function. */
+
+#include <as_spch.h>
+#include <db_game.h>
+#include <debug.h>
+#include <director.h>
+#include <ent_data.h>
+#include <entity.h>
+#include <ev_push.h>
+#include <gameflow.h>
+#include <game.h>
+#include <gametype.h>
+#include <gf_extrn.h>
+#include <linklist.h>
+#include <snd_init.h>
+#include <soundgrp.h>
+#include <soundsys.h>
+#include <soundtrk.h>
+#include <speech.h>
+#include <ui_inter.h>
+
+#define MAX_DRIVERS_IN_RACE 6
+#define END_OF_INTRO_TIME 2.25
+
+#define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+/* the game flow's state, 0xca4 bytes (object 264, not decompiled yet) */
+typedef struct
+{
+	char unknown[0xc10];
+	int race_state;
+} GAMEFLOW;
+
+/* the race being set up */
+typedef struct
+{
+	char track_name[0x10];
+	int laps;
+	char unknown_14[0xc];
+	int number_of_players;
+} RACE_SETUP;
+
+extern GAMEFLOW *gameflow;
+
+extern void create_world_entity(void);
+extern void destroy_world_entity(void);
+extern void check_no_entities_in_use(void);
+extern void func_4d1d30(void);
+extern void func_49fad0(void);
+extern void func_49fb30(void);
+extern void func_4a0360(void);
+extern void func_4a0d60(void);
+extern void func_49f920(int x);
+extern void func_49fca0(int x);
+extern void func_49fd10(int x);
+extern void func_49a7d0(void);
+extern void func_499e50(void);
+extern void func_4a5430(void);
+extern int func_49c5c0(void);
+extern int func_49c630(void);
+extern RACE_SETUP *func_49c500(void);
+extern LINKED_LIST_ELEMENT *func_49c750(void);
+extern void func_5019d0(int a);
+extern void func_4ebca0(ENTITY *session, int a, int b);
+extern void func_4eb840(ENTITY *session);
+extern void func_4ecc80(void);
+extern void func_4dc920(int a);
+extern void func_4e0ca0(ENTITY *car);
+extern void func_4e0cf0(ENTITY *car);
+extern void func_493020(void);
+extern void func_525d60(RACE_SETUP *setup, char *track_name);
+extern void func_525d70(RACE_SETUP *setup, int game_type);
+extern void func_525d90(RACE_SETUP *setup, int laps);
+extern void func_525f20(RACE_SETUP *setup, char *car_name, int a, int b, int c);
+extern void func_5265d0(RACE_SETUP *setup, int ai_drivers, int a);
+extern void give_cars_to_players(void);
+extern int get_replay_state(void);
+extern void set_time_acceleration(float time_accel);
+extern int pause_music_track(void);
+extern int resume_music_track(void);
+extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
+extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
+extern int get_current_driver_profile_index(void);
+extern void set_current_driver_profile_index(int index);
+
+void start_race_outro(void);
+
+// FUNCTION: 0x49eda0
+void initialise_game_components(void)
+{
+	create_world_entity();
+	func_4d1d30();
+	func_49fad0();
+	func_4a0360();
+}
+
+// FUNCTION: 0x49edc0
+void deinitialise_game_components(void)
+{
+	if (gameflow->race_state != 4)
+		func_49f920(0);
+	func_49fb30();
+	func_4a0d60();
+	destroy_world_entity();
+	check_no_entities_in_use();
+}
+
+// FUNCTION: 0x49ee00
+void start_race_intro(void)
+{
+	ENTITY *session = get_session_entity();
+
+	if (func_49c5c0() > 0)
+	{
+		if (get_replay_state() == 1)
+		{
+			func_49c670(6);
+			((SESSION_ENTITY *)session->data)->race_started = 0;
+			func_4ebca0(session, 1, 0);
+			set_active_director(session, 0, 0);
+		}
+		else
+		{
+			start_intro_camera_sequences(session);
+			func_49c670(6);
+			((SESSION_ENTITY *)session->data)->race_started = 0;
+			play_application_speech_current_gamemode_intro();
+		}
+		func_5019d0(1);
+	}
+	else
+	{
+		func_49c670(3);
+		func_5019d0(1);
+	}
+}
+
+// FUNCTION: 0x49eea0
+void end_race_intro(void)
+{
+	ENTITY *session = get_session_entity();
+
+	stop_camera_sequences(session);
+	((SESSION_ENTITY *)session->data)->race_timer = 2.25f;
+	((SESSION_ENTITY *)session->data)->data_60_1 = 0;
+	((SESSION_ENTITY *)session->data)->data_70 = 0;
+	if (get_speech_playing())
+		stop_speech();
+}
+
+// FUNCTION: 0x49eee0
+void start_race_outro(void)
+{
+	update_gameflow_current_stage(0x10, eUI_MODULE_INVALID, 2);
+	func_49c670(1);
+	set_volume_balancing_mode(3);
+	start_frontend_music();
+}
+
+// FUNCTION: 0x49ef10
+void end_race_outro_and_events(void)
+{
+	pop_events(func_499e50);
+}
+
+// FUNCTION: 0x49ef20
+void exit_race_outro_callback(EVENT *ev)
+{
+	end_race_outro_and_events();
+}
+
+// FUNCTION: 0x49ef30
+void gameflow_pause_race_with_ev(EVENT *ev)
+{
+	int player_index = ev->player_index;
+
+	if (func_49c610() == 6)
+		gameflow_pause_network_race(1);
+	else
+		gameflow_pause_race(player_index);
+}
+
+// FUNCTION: 0x49ef60
+void gameflow_pause_race(int player_index)
+{
+	ENTITY *session = get_session_entity();
+	int paused = ((SESSION_ENTITY *)session->data)->data_50;
+	int loop;
+	int number_of_players;
+
+	if (paused)
+		return;
+	set_time_acceleration(0.0f);
+	func_49fca0(2);
+	if (player_index == 0)
+		update_gameflow_current_stage(0x18, UI_MODULE_PAUSE_OPTIONS_PLAYER_1, 2);
+	else if (player_index == 1)
+		update_gameflow_current_stage(0x18, UI_MODULE_PAUSE_OPTIONS_PLAYER_2, 2);
+	else
+	{
+#line 267 "\fr3\source\game\gf_extrn.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("unhandled player index for pause_race %d", player_index);
+	}
+	func_4dc920(1);
+	pause_music_track();
+	pause_all_sound_groups();
+	update_sound_system();
+	set_linked_list_system_allowed_to_traverse_flag(1);
+	number_of_players = func_49c5c0();
+	for (loop = 0; loop < number_of_players; loop++)
+		func_4984f0(loop, 0);
+	((SESSION_ENTITY *)session->data)->data_50 = 1;
+}
+
+// FUNCTION: 0x49f030
+void gameflow_unpause_race_for_exit(void)
+{
+	ENTITY *session = get_session_entity();
+	int paused = ((SESSION_ENTITY *)session->data)->data_50;
+	int loop;
+	int number_of_players;
+
+	if (!paused)
+		return;
+	if (func_49c610() == 6)
+		gameflow_unpause_network_race();
+	else
+		gameflow_unpause_local_race();
+	number_of_players = func_49c5c0();
+	for (loop = 0; loop < number_of_players; loop++)
+		func_4984f0(loop, 1);
+}
+
+// FUNCTION: 0x49f080
+void gameflow_unpause_race(void)
+{
+	ENTITY *session = get_session_entity();
+	int paused = ((SESSION_ENTITY *)session->data)->data_50;
+
+	if (!paused)
+		return;
+	if (func_49c610() == 6)
+		gameflow_unpause_network_race();
+	else
+		gameflow_unpause_local_race();
+}
+
+// FUNCTION: 0x49f0b0
+void gameflow_unpause_local_race(void)
+{
+	ENTITY *session = get_session_entity();
+
+	((SESSION_ENTITY *)session->data)->data_50 = 0;
+	func_49fca0(6);
+	set_time_acceleration(1.0f);
+	update_gameflow_current_stage(0xf, eUI_MODULE_INVALID, 2);
+	func_4dc920(0);
+	set_linked_list_system_allowed_to_traverse_flag(0);
+	resume_music_track();
+	resume_all_sound_groups();
+}
+
+// FUNCTION: 0x49f110
+void gameflow_restart_race(void)
+{
+	if (func_49c610() == 2 && func_49c630() == 3)
+		func_49c5a0();
+	pop_to_stop_events();
+	update_gameflow_current_stage(0x14, eUI_MODULE_INVALID, 2);
+}
+
+// FUNCTION: 0x49f150
+void gameflow_end_race(void)
+{
+	ENTITY *session = get_session_entity();
+	ENTITY *director;
+	int player_index;
+
+	if (func_49c660() == 6)
+	{
+		if (((SESSION_ENTITY *)session->data)->race_timer >= END_OF_INTRO_TIME)
+			end_race_intro();
+		func_4ecc80();
+	}
+	if (get_attract_mode_running())
+	{
+		exit_attract_mode(NULL);
+		return;
+	}
+	director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
+	player_index = ((DIRECTOR_ENTITY *)director->data)->player_index;
+	func_4eb840(session);
+	set_active_director(session, player_index, 0);
+	func_4ebca0(session, 1, 0);
+	give_cars_to_players();
+	start_race_outro();
+}
+
+// FUNCTION: 0x49f1f0
+void gameflow_pause_network_race(int local)
+{
+	ENTITY *session = get_session_entity();
+	ENTITY *car;
+
+	for (car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+		car; car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR))
+	{
+		ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
+		int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
+
+		if (player_index == 0)
+			break;
+	}
+	if (car)
+	{
+		int paused = ((SESSION_ENTITY *)session->data)->data_50;
+
+		if (!paused)
+		{
+			func_4e0ca0(car);
+			func_493020();
+			update_gameflow_current_stage(0x18, UI_MODULE_PAUSE_OPTIONS_PLAYER_1, 2);
+			if (local)
+				func_49fca0(3);
+			else
+				func_49fca0(2);
+			pause_music_track();
+			pause_all_sound_groups();
+			update_sound_system();
+			set_linked_list_system_allowed_to_traverse_flag(1);
+			func_4984f0(0, 0);
+			((SESSION_ENTITY *)session->data)->data_50 = 1;
+		}
+	}
+}
+
+// FUNCTION: 0x49f2e0
+void gameflow_unpause_network_race(void)
+{
+	ENTITY *session = get_session_entity();
+	ENTITY *car;
+
+	for (car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+		car; car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR))
+	{
+		ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
+		int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
+
+		if (player_index == 0)
+			break;
+	}
+	if (!car)
+		return;
+	((SESSION_ENTITY *)session->data)->data_50 = 0;
+	func_4984f0(0, 1);
+	set_linked_list_system_allowed_to_traverse_flag(0);
+	resume_music_track();
+	resume_all_sound_groups();
+	func_49fca0(6);
+	update_gameflow_current_stage(0xf, eUI_MODULE_INVALID, 2);
+	func_4e0cf0(car);
+	func_493020();
+}
+
+// FUNCTION: 0x49f3b0
+int get_max_ai_drivers_for_race(void)
+{
+	return MAX_DRIVERS_IN_RACE - func_49c500()->number_of_players;
+}
+
+// FUNCTION: 0x49f3d0
+void get_min_max_ai_drivers_for_race(int *minimum, int *maximum)
+{
+	int max_ai_drivers = get_max_ai_drivers_for_race();
+	int max_cars;
+	int min_cars;
+	DATABASE_GAMEPLAY *gameplay = (DATABASE_GAMEPLAY *)(func_49c750() + 1);
+	int number_of_players;
+
+	min_cars = gameplay->min_cars;
+	max_cars = gameplay->max_cars;
+	number_of_players = func_49c610() == 3 ? 2 : 1;
+	*minimum = min_cars - number_of_players;
+	*maximum = MIN(max_ai_drivers, max_cars - number_of_players);
+}
+
+// FUNCTION: 0x49f420
+void clamp_race_options(int *ai_drivers, int *laps, int game_type)
+{
+	int maximum;
+	int max_cars;
+	int minimum;
+	int min_cars;
+	int max_ai_drivers;
+	DATABASE_GAMEPLAY *gameplay = get_database_gameplay_data(game_type_names[game_type]);
+	int number_of_players;
+
+	max_ai_drivers = get_max_ai_drivers_for_race();
+	min_cars = gameplay->min_cars;
+	max_cars = gameplay->max_cars;
+	number_of_players = func_49c610() == 3 ? 2 : 1;
+	minimum = min_cars - number_of_players;
+	maximum = max_cars - number_of_players;
+	maximum = MIN(max_ai_drivers, maximum);
+	*ai_drivers = CLAMP(*ai_drivers, minimum, maximum);
+	*laps = CLAMP(*laps, 1, gameplay->max_laps);
+}
+
+// FUNCTION: 0x49f4c0
+void start_quick_race(char *track_name, char *car_name, int game_type)
+{
+	RACE_SETUP *setup = func_49c500();
+	int laps = 3;
+	int ai_drivers = 5;
+
+	clamp_race_options(&ai_drivers, &laps, game_type);
+	func_525d60(setup, track_name);
+	func_525d70(setup, game_type);
+	func_525d90(setup, laps);
+	func_525f20(setup, car_name, 5, 0, 0);
+	func_5265d0(setup, ai_drivers, 1);
+	if (get_current_driver_profile_index() == -1)
+		set_current_driver_profile_index(0);
+	update_gameflow_current_stage(0xd, eUI_MODULE_INVALID, 2);
+	pop_events(func_4a5430);
+	func_49fd10(1);
+	func_49a7d0();
+}
+
+// FUNCTION: 0x49f580
+void func_49f580(void)
+{
+	update_gameflow_current_stage(0xd, eUI_MODULE_INVALID, 2);
+	func_49a7d0();
+}
+
+// FUNCTION: 0x49f5a0
+void func_49f5a0(void)
+{
+	update_gameflow_current_stage(7, eUI_MODULE_INVALID, 2);
+}

@@ -7,6 +7,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <gameflow.h>
+#include <gf_extrn.h>
 #include <netgame.h>
 #include <safestr.h>
 #include <ui_inter.h>
@@ -40,7 +41,6 @@ extern int func_49c5b0(void);
 extern int func_49c5e0(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void func_49c810(int won);
-extern void func_49f080(void);
 extern void func_4be120(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void func_4f1740(ENTITY *car);
@@ -140,7 +140,7 @@ void update_network_race_server(void)
 				if (get_gameflow_current_ui_module_type() == UI_MODULE_PAUSE_OPTIONS_PLAYER_1)
 				{
 					stop_ui_module(get_gameflow_current_ui_module_type());
-					func_49f080();
+					gameflow_unpause_race();
 					notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 				}
 			}

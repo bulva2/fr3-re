@@ -9,6 +9,7 @@
 #include <snd_init.h>
 #include <ui_scrns.h>
 #include <backrend.h>
+#include <gf_extrn.h>
 #include <parser.h>
 
 extern void allocate_language_database(void);
@@ -55,8 +56,6 @@ extern void initialise_objective_list(void);
 extern void deinitialise_objective_list(void);
 extern void load_objectives(void);
 extern void initialise_attract_mode(void);
-extern void func_49eda0(void);
-extern void func_49edc0(void);
 extern void func_4a5290(void);
 extern void func_4a53b0(void);
 extern void create_loading_screen_graphics(void);
@@ -122,7 +121,7 @@ void initialise_game_systems(void)
 	initialise_objective_list();
 	load_objectives();
 	func_525cb0();
-	func_49eda0();
+	initialise_game_components();
 	initialise_joystick_list();
 	func_52ae90();
 	initialise_attract_mode();
@@ -139,7 +138,7 @@ void deinitialise_game_systems(void)
 	deinitialise_joystick_list();
 	func_491b00();
 	func_52b0e0();
-	func_49edc0();
+	deinitialise_game_components();
 	func_525cd0();
 	deinitialise_unlocking_list();
 	deinitialise_objective_list();
