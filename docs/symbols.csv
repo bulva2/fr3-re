@@ -1126,6 +1126,7 @@ address,name,kind,first seen
 0x0046d800,func_46d800_,code,src\fr3\source\app3d\wheeleff.c
 0x0046db30,FUN_0046db30_,code,src\modules5\effects\partsys.c
 0x0046db80,func_46db80_,code,src\fr3\source\app3d\wheeleff.c
+0x0046dbe0,func_46dbe0_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
 0x0046dbf0,FUN_0046dbf0_,code,src\modules5\effects\partsys.c
 0x0046dc40,func_46dc40_,code,src\fr3\source\app3d\wheeleff.c
 0x0046dc70,func_46dc70_,code,src\fr3\source\app3d\wheeleff.c
@@ -3048,8 +3049,13 @@ address,name,kind,first seen
 0x004df150,scan_car_entity_3d_object_fn_,code,src\unnamed\cr_draw.c
 0x004df170,visual_update_car_entity_3d_object_fn_,code,src\unnamed\cr_draw.c
 0x004df1e0,overload_car_draw_functions_,code,src\unnamed\cr_draw.c
-0x004df290,func_4df290_,code,src\unnamed\cr_funcs.c
-0x004df3f0,func_4df3f0_,code,src\fr3\source\entity\mobile\vehicle\car\cr_init.c
+0x004df200,destroy_car_entity_fn_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
+0x004df270,destroy_car_entity_family_fn_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
+0x004df280,kill_car_entity_fn_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
+0x004df290,overload_car_destroy_functions_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
+0x004df2c0,destroy_car_entities_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
+0x004df320,destroy_car_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
+0x004df3f0,free_car_entity_data_,code,src\fr3\source\entity\mobile\vehicle\car\cr_dstry.c
 0x004df600,overload_car_functions_,code,src\unnamed\cr_funcs.c
 0x004df630,get_car_passed_interpolant_,code,src\unnamed\cr_funcs.c
 0x004df700,get_car_forward_speed_,code,src\unnamed\cr_funcs.c

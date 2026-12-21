@@ -395,7 +395,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 384 | `4dc280-4de29d` | 31 |  | ? |  |
 | 385 | `4de2a0-4df141` | 14 |  | \fr3\source\entity\mobile\vehicle\car\cr_creat.c |  |
 | 386 | `4df150-4df1fb` | 3 | 3 | ? | unnamed/cr_draw.c |
-| 387 | `4df200-4df5f7` | 7 |  | ? |  |
+| 387 | `4df200-4df5f7` | 7 | 7 | ? | fr3/source/entity/mobile/vehicle/car/cr_dstry.c |
 | 388 | `4df600-4df756` | 4 | 4 | ? | unnamed/cr_funcs.c |
 | 389 | `4df760-4dfa54` | 4 | 4 | ? | fr3/source/entity/mobile/vehicle/car/cr_init.c |
 | 390 | `4dfa60-4dfebb` | 11 | 11 | ? | unnamed/cr_list.c |

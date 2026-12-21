@@ -142,7 +142,12 @@ typedef struct
 	char data_200[0x4];
 	float catchup_value;
 	struct CAR_DATA_208_STRUCT *data_208;
-	char data_20c[0x14];
+	char data_20c[0x7];
+	unsigned char data_213;
+	char data_214[0x3];
+	unsigned char data_217;
+	char data_218[0x4];
+	int number_of_flares;
 	float data_220;
 	float brake_light_strength;
 	char data_228[0x4];
@@ -153,7 +158,28 @@ typedef struct
 	struct CAR_LIGHT_STRUCT *brake_lights;
 	char data_27c[0x4];
 	void *wheel_effects;
-	char data_284[0xc8];
+	struct
+	{
+		int data_0;
+		void *data_4;
+		void *data_8;
+		void *data_c;
+		void *data_10;
+		void *data_14;
+		void *data_18;
+	} data_284[4];
+	void *flares[5];
+	void *data_308;
+	void *data_30c;
+	void *data_310;
+	void *data_314;
+	void *data_318;
+	void *data_31c;
+	void *data_320;
+	void *data_324;
+	void *data_328;
+	void *data_32c[4];
+	void *data_33c[4];
 } CAR_ENTITY;
 
 /* A director's part of the screen: the size, as a share of the area given by the two corners. */

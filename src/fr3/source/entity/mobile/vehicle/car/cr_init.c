@@ -24,7 +24,7 @@ typedef struct
 } CONTROL_OWNER;
 
 extern void func_42c2c0(VIEWPOINT *viewpoint);
-extern void func_4df3f0(ENTITY *en);
+extern void free_car_entity_data(ENTITY *en);
 extern int func_4f7a30(int pool, void *a);
 
 void initialise_car_per_player_fader_values(ENTITY *car_en);
@@ -69,7 +69,7 @@ void deinitialise_car_entity(ENTITY *en)
 		destroy_car_wheel_effect_data(raw->wheel_effects);
 		raw->wheel_effects = NULL;
 	}
-	func_4df3f0(en);
+	free_car_entity_data(en);
 	(*(CONTROL_OWNER **)((CAR_ENTITY *)en->data)->data_c0)->car_en = NULL;
 	((CAR_ENTITY *)en->data)->data_208 = NULL;
 }
