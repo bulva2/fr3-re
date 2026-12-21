@@ -732,5 +732,14 @@ Worked:
   *every* function. anysound.c's `if (p) { ...; return p; } return NULL;` differed from `return p;` at the end by one jump byte only.
 - `debug.h` is on a BSS block edge for net.c, soundsys.c, event.c and vibrate.c: one more prototype in it breaks 22 functions.
 
+- **A pointer chain tested and used in a register other than EAX** (`if (a->b->c->shape) y = a->b->c->shape->h;`) wants a
+  block-scoped local per test: `{ SHAPE *shape = a->b->c->shape; if (shape) y = shape->h; }` (phy_cons.c, 23 -> 0 after the
+  scratch rover, store orders and redundant stores had all failed). A function-scope local or none didn't do it.
+- An address computed before an unrelated load (`lea edx,[car+0x44]` ahead of `car->interpolant`) is a pointer local assigned
+  first (`position = &car->viewpoint.position;`, FR2's register local `pos`; ob_updt.c). The original's own code can have
+  copy-paste slips: phy_cons.c tests `body_a`'s shape twice.
+- **match.py on one file rewrites docs/symbols.csv with that file's symbols only**: run the full `python tools/match.py`
+  before every commit (tidylocals.py runs single-file compiles too).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
