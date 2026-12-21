@@ -16,11 +16,17 @@ typedef struct
 {
 	LIST_LINK bonus_link;
 	LIST_LINK update_link;
-	char data_18[0x14];
+	int bonus_type;
+	unsigned int data_1c_0 : 1;
+	unsigned int data_1c_1 : 1;
+	float offset;							/* across the track */
+	float interpolant;
+	char data_28[0x4];
 	VIEWPOINT viewpoint;
-	char data_6c[0x14];
-	char *object;
-	char data_84[0x4];
+	VECTOR scale;
+	int object_id;
+	void *object;
+	struct DATABASE_BODY *body;
 } BONUS_ENTITY;
 
 /* How a camera or a mounting shakes. */

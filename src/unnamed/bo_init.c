@@ -15,7 +15,7 @@ void initialise_bonus_entity(ENTITY *en)
 }
 
 // FUNCTION: 0x4ed2e0
-void func_4ed2e0(ENTITY *en)
+void insert_bonus_entity_into_update_list(ENTITY *en)
 {
 	insert_entity_into_parents_child_list(en, 0x19, update_entity[ENTITY_SUB_TYPE_UPDATE_BONUS], 0);
 }

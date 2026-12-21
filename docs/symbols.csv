@@ -1082,7 +1082,7 @@ address,name,kind,first seen
 0x00466f00,func_466f00_,code,src\fr3\source\app3d\wheeleff.c
 0x00466f10,func_466f10_,code,src\fr3\source\app3d\wheeleff.c
 0x00466f60,func_466f60_,code,src\fr3\source\app3d\wheeleff.c
-0x004676f0,func_4676f0_,code,src\unnamed\ob_creat.c
+0x004676f0,func_4676f0_,code,src\unnamed\bonus.c
 0x00467f10,func_467f10_,code,src\unnamed\gamesys.c
 0x00467f70,func_467f70_,code,src\fr3\source\app3d\misc3d.c
 0x00468b60,func_468b60_,code,src\unnamed\draw3d.c
@@ -3313,6 +3313,11 @@ address,name,kind,first seen
 0x004ecc80,func_4ecc80_,code,src\fr3\source\entity\session\ss_updt.c
 0x004eccb0,start_race_from_ui_,code,src\fr3\source\entity\session\ss_updt.c
 0x004ecd20,start_race_,code,src\fr3\source\entity\session\ss_updt.c
+0x004ecd50,create_bonus_entity_,code,src\unnamed\bonus.c
+0x004ecdd0,place_bonus_entity_,code,src\unnamed\bonus.c
+0x004ed070,destroy_bonus_,code,src\unnamed\bonus.c
+0x004ed0a0,destroy_bonus_entities_,code,src\unnamed\bonus.c
+0x004ed0f0,get_number_of_bonus_entities_,code,src\unnamed\bonus.c
 0x004ed150,create_bonus_entity_fn_,code,src\unnamed\bo_creat.c
 0x004ed1a0,overload_bonus_create_functions_,code,src\unnamed\bo_creat.c
 0x004ed1b0,scan_bonus_entity_3d_object_fn_,code,src\unnamed\bo_draw.c
@@ -3322,7 +3327,7 @@ address,name,kind,first seen
 0x004ed250,overload_bonus_destroy_functions_,code,src\unnamed\bo_dstry.c
 0x004ed270,overload_bonus_functions_,code,src\unnamed\bo_funcs.c
 0x004ed290,initialise_bonus_entity_,code,src\unnamed\bo_init.c
-0x004ed2e0,func_4ed2e0_,code,src\unnamed\bo_init.c
+0x004ed2e0,insert_bonus_entity_into_update_list_,code,src\unnamed\bo_init.c
 0x004ed300,set_bonus_parent_,code,src\unnamed\bo_list.c
 0x004ed330,get_bonus_parent_,code,src\unnamed\bo_list.c
 0x004ed360,set_bonus_child_succ_,code,src\unnamed\bo_list.c
@@ -5582,6 +5587,8 @@ address,name,kind,first seen
 0x008db728,_servr_connect_button,data,src\fr3\source\ui\ui_scrns\ui_servr.c
 0x008db780,_update_entity,data,src\fr3\source\entity\mobile\soundeff\se_init.c
 0x008db7c0,_sound_effect_banks,data,src\fr3\source\entity\mobile\soundeff\se_load.c
+0x008db810,_red_bonus_light,data,src\unnamed\bonus.c
+0x008db86c,_green_bonus_light,data,src\unnamed\bonus.c
 0x008db8d0,_fn_create_entity,data,src\fr3\source\entity\mobile\soundeff\se_creat.c
 0x008db920,_fn_visual_update_entity_3d_object,data,src\unnamed\bo_draw.c
 0x008db96c,_fn_scan_entity_3d_object,data,src\unnamed\bo_draw.c

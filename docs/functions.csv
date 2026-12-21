@@ -5424,11 +5424,11 @@ address,size,name,status,score
 0x004ecc80,39,func_4ecc80,matching,100.00
 0x004eccb0,105,start_race_from_ui,matching,100.00
 0x004ecd20,39,start_race,matching,100.00
-0x004ecd50,126,FUN_004ecd50,todo,
-0x004ecdd0,667,FUN_004ecdd0,todo,
-0x004ed070,33,FUN_004ed070,todo,
-0x004ed0a0,77,FUN_004ed0a0,todo,
-0x004ed0f0,85,FUN_004ed0f0,todo,
+0x004ecd50,126,create_bonus_entity,matching,100.00
+0x004ecdd0,667,place_bonus_entity,matching,100.00
+0x004ed070,33,destroy_bonus,matching,100.00
+0x004ed0a0,77,destroy_bonus_entities,matching,100.00
+0x004ed0f0,85,get_number_of_bonus_entities,matching,100.00
 0x004ed150,76,create_bonus_entity_fn,matching,100.00
 0x004ed1a0,11,overload_bonus_create_functions,matching,100.00
 0x004ed1b0,14,scan_bonus_entity_3d_object_fn,matching,100.00
@@ -5438,7 +5438,7 @@ address,size,name,status,score
 0x004ed250,26,overload_bonus_destroy_functions,matching,100.00
 0x004ed270,25,overload_bonus_functions,matching,100.00
 0x004ed290,67,initialise_bonus_entity,matching,100.00
-0x004ed2e0,25,func_4ed2e0,matching,100.00
+0x004ed2e0,25,insert_bonus_entity_into_update_list,matching,100.00
 0x004ed300,42,set_bonus_parent,matching,100.00
 0x004ed330,48,get_bonus_parent,matching,100.00
 0x004ed360,43,set_bonus_child_succ,matching,100.00

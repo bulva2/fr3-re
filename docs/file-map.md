@@ -448,7 +448,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 437 | `4ec8a0-4ec8a1` | 1 | 1 | ? | unnamed/obj435.c |
 | 438 | `4ec8b0-4ec942` | 1 | 1 | ? | unnamed/obj438.c |
 | 439 | `4ec950-4ecd47` | 10 | 10 | ? | fr3/source/entity/session/ss_updt.c |
-| 440 | `4ecd50-4ed145` | 5 |  | ? |  |
+| 440 | `4ecd50-4ed145` | 5 | 5 | ? | unnamed/bonus.c |
 | 441 | `4ed150-4ed1ab` | 2 | 2 | ? | unnamed/bo_creat.c |
 | 442 | `4ed1b0-4ed20b` | 3 | 3 | ? | unnamed/bo_draw.c |
 | 443 | `4ed210-4ed26a` | 2 | 2 | ? | unnamed/bo_dstry.c |
