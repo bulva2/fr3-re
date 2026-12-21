@@ -329,7 +329,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 318 | `4cc830-4cd151` | 15 | 15 | \fr3\source\ui\ui_scrns\ui_endc.c | fr3/source/ui/ui_scrns/ui_endc.c |
 | 319 | `4cd160-4cd261` | 6 | 6 | ? | unnamed/sc_endfc.c |
 | 320 | `4cd270-4cd86d` | 13 | 12 | \fr3\source\ui\ui_scrns\ui_ntser.c | fr3/source/ui/ui_scrns/ui_ntser.c |
-| 321 | `4cd870-4cdef6` | 9 |  | ? |  |
+| 321 | `4cd870-4cdef6` | 9 | 9 | ? | fr3/source/ui/ui_scrns/ui_ntqm.c |
 | 322 | `4cdf00-4ce5d1` | 15 | 15 | \fr3\source\ui\ui_scrns\ui_ntgse.c | fr3/source/ui/ui_scrns/ui_ntgse.c |
 | 323 | `4ce5e0-4cff5a` | 38 |  | \fr3\source\ui\ui_scrns\ui_dhsc.c |  |
 | 324 | `4cff60-4d0116` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_infst.c |

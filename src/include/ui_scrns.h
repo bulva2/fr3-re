@@ -55,7 +55,7 @@ void func_4ba790(void);
 void initialise_ui_net_games_screens(void);
 void func_4bb440(void);
 void initialise_ui_net_search_screens(void);
-void func_4cd870(void);
+void initialise_ui_quick_match_screens(void);
 void initialise_ui_net_game_settings_screens(void);
 void func_4ce5e0(void);
 void initialise_ui_cmpr_screens(void);
@@ -91,7 +91,7 @@ UI_OBJECT *func_4b9450(void); /* modules 28, 30: crashes when pushed from the ma
 UI_OBJECT *get_ui_net_games_screen(void); /* module 31: the initial "press Enter" screen (module 62 is ui_start.c) */
 UI_OBJECT *func_4ba8c0(void); /* module 32: network game menu, before choosing to create or search for a game */
 UI_OBJECT *func_4bb6f0(void); /* module 33: looks the same as module 32 when pushed */
-UI_OBJECT *func_4cd950(void); /* module 34: broken menu (a multiplayer lobby placeholder?) */
+UI_OBJECT *get_ui_quick_match_screen(void); /* module 34: the network game a quick match found; needs a session */
 UI_OBJECT *get_ui_net_search_screen(void); /* modules 35, 37, 39, 41; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_cmpr_screen(void); /* modules 36, 68-70; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_net_game_settings_screen(void); /* module 38; crashes when pushed from the main menu */

@@ -451,6 +451,7 @@ address,name,kind,first seen
 0x00418300,func_418300_,code,src\fr3\source\ui\ui_scrns\ui_cmpin.c
 0x00418460,func_418460_,code,src\fr3\source\app3d\app3d.c
 0x00418af0,scale_x_to_screen_,code,src\modules5\graphics\fontsys.c
+0x00419590,func_419590_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
 0x0041a850,func_41a850_,code,src\unnamed\pixel.c
 0x0041a9b0,func_41a9b0_,code,src\unnamed\pixel.c
 0x0041a9e0,func_41a9e0_,code,src\unnamed\pixel.c
@@ -2430,7 +2431,7 @@ address,name,kind,first seen
 0x0049a7d0,func_49a7d0_,code,src\fr3\source\game\gf_atr.c
 0x0049a7e0,func_49a7e0_,code,src\unnamed\physcube.c
 0x0049c190,update_gameflow_current_stage_,code,src\fr3\source\game\gf_atr.c
-0x0049c230,func_49c230_,code,src\fr3\source\ui\ui_scrns\ui_servr.c
+0x0049c230,func_49c230_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
 0x0049c4f0,func_49c4f0_,code,src\fr3\source\game\gf_atr.c
 0x0049c500,func_49c500_,code,src\fr3\source\appnet\netmem.c
 0x0049c550,func_49c550_,code,src\fr3\source\game\gf_atr.c
@@ -2845,8 +2846,15 @@ address,name,kind,first seen
 0x004cd7a0,net_search_check_session_,code,src\fr3\source\ui\ui_scrns\ui_ntser.c
 0x004cd7e0,net_search_error_function_,code,src\fr3\source\ui\ui_scrns\ui_ntser.c
 0x004cd800,net_search_host_draw_function_,code,src\fr3\source\ui\ui_scrns\ui_ntser.c
-0x004cd870,func_4cd870_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
-0x004cd950,func_4cd950_,code,src\fr3\source\ui\ui_inter.c
+0x004cd870,initialise_ui_quick_match_screens_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cd950,get_ui_quick_match_screen_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cd960,quick_match_set_bar_positions_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cdad0,quick_match_screen_notify_function_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cdb40,quick_match_select_function_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cdb70,quick_match_button_highlighted_function_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cdb90,quick_match_back_function_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cdbb0,quick_match_draw_function_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x004cdc30,quick_match_update_info_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
 0x004cdf00,initialise_ui_net_game_settings_screens_,code,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x004cdf60,get_ui_net_game_settings_screen_,code,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x004cdf70,net_game_settings_screen_notify_function_,code,src\fr3\source\ui\ui_scrns\ui_ntgse.c
@@ -4796,6 +4804,8 @@ address,name,kind,first seen
 0x005920d0,_net_search_loading_bar,data,src\fr3\source\ui\ui_scrns\ui_ntser.c
 0x005920d4,_net_search_loading_bar2,data,src\fr3\source\ui\ui_scrns\ui_ntser.c
 0x005920d8,_net_search_fade,data,src\fr3\source\ui\ui_scrns\ui_ntser.c
+0x005920dc,_quick_match_screen,data,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x005920e0,_quick_match_session,data,src\fr3\source\ui\ui_scrns\ui_ntqm.c
 0x005920e4,_net_game_settings_screen,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x005920e8,_net_game_setting_names,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x0059210c,_info_strip_screen,data,src\fr3\source\ui\ui_scrns\ui_infst.c
@@ -5616,7 +5626,7 @@ address,name,kind,first seen
 0x008cb540,_fn_set_ui_object_virtual_x_start,data,src\fr3\source\ui\ui_scrns\ui_stats.c
 0x008cb560,_fn_set_ui_object_virtual_y_start,data,src\fr3\source\ui\ui_scrns\ui_cred.c
 0x008cb580,_fn_get_ui_object_virtual_x_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
-0x008cb5a0,_fn_get_ui_object_virtual_y_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
+0x008cb5a0,_fn_get_ui_object_virtual_y_end,data,src\fr3\source\ui\ui_scrns\ui_ntqm.c
 0x008cb5c0,_fn_get_ui_object_highlighted_y_end,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb5e0,_fn_get_ui_object_virtual_x_start,data,src\modules5\ui\ui_obj\basic\ba_pos.c
 0x008cb600,_fn_get_ui_object_virtual_y_start,data,src\modules5\ui\ui_obj\basic\ba_pos.c
@@ -5823,6 +5833,7 @@ address,name,kind,first seen
 0x008db554,_endc_bottom_bar_shown,data,src\fr3\source\ui\ui_scrns\ui_endc.c
 0x008db560,_data_8db560,data,src\unnamed\sc_endfc.c
 0x008db570,_net_search,data,src\fr3\source\ui\ui_scrns\ui_ntser.c
+0x008db580,_quick_match_line_y,data,src\fr3\source\ui\ui_scrns\ui_ntqm.c
 0x008db5a0,_net_game_settings_buttons,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x008db5bc,_net_game_settings_values,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x008db5d8,_net_game_start_button,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c

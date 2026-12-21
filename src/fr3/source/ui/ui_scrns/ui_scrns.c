@@ -78,7 +78,7 @@ void initialise_ui_screens(void)
 	initialise_ui_net_games_screens();
 	func_4bb440();
 	initialise_ui_net_search_screens();
-	func_4cd870();
+	initialise_ui_quick_match_screens();
 	initialise_ui_net_game_settings_screens();
 	func_4ce5e0();
 	initialise_ui_cmpr_screens();

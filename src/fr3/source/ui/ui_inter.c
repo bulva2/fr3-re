@@ -96,7 +96,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_NET_MENU:
 			return func_4bb6f0();
 		case UI_MODULE_NET_QUICK_MATCH:
-			return func_4cd950();
+			return get_ui_quick_match_screen();
 		case UI_MODULE_NET_SEARCH:
 		case UI_MODULE_NET_QUICK_SEARCH:
 		case UI_MODULE_NET_OPTI_SEARCH:
