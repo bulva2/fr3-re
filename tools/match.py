@@ -213,7 +213,8 @@ def compile_c(src, home=None):
         obj = pathlib.Path(d) / 'o.obj'
         r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *([f'-i={win(home)}'] if home else []), *flags_for(src),
                             '-e=1000', f'-fo={win(obj)}', win(src)],  # -e: don't stop at 20 errors (compile_variants)
-                           env=ENV, capture_output=True, text=True, cwd=src.parent)
+                           env=ENV, capture_output=True, text=True, cwd=src.parent,
+                           creationflags=0x08000000 if os.name == 'nt' else 0)  # CREATE_NO_WINDOW: no console flashes from pythonw
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')
         return obj.read_bytes()

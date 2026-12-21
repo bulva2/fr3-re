@@ -312,7 +312,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 301 | `4ba790-4bb8ab` | 30 |  | \fr3\source\ui\ui_scrns\ui_ntlob.c + \fr3\source\ui\ui_scrns\ui_ntmen.c |  |
 | 302 | `4bb8b0-4bd456` | 32 |  | \fr3\source\ui\ui_scrns\ui_ntsea.c + \fr3\source\ui\ui_scrns\ui_opts.c + \fr3\source\ui\ui_scrns\ui_pause.c |  |
 | 303 | `4bd460-4bd681` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_playr.c |
-| 304 | `4bd690-4bdb81` | 9 | 8 | \fr3\source\ui\ui_scrns\ui_rcend.c | fr3/source/ui/ui_scrns/ui_rcend.c |
+| 304 | `4bd690-4bdb81` | 9 | 9 | \fr3\source\ui\ui_scrns\ui_rcend.c | fr3/source/ui/ui_scrns/ui_rcend.c |
 | 305 | `4bdb90-4c2861` | 51 |  | \fr3\source\ui\ui_scrns\ui_rcres.c + \fr3\source\ui\ui_scrns\ui_rewrd.c |  |
 | 306 | `4c2870-4c3362` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_ropt.c | fr3/source/ui/ui_scrns/ui_ropt.c |
 | 307 | `4c3370-4c368c` | 3 | 3 | \fr3\source\ui\ui_scrns\ui_scrns.c | fr3/source/ui/ui_scrns/ui_scrns.c |
@@ -322,11 +322,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 311 | `4c41e0-4c7f4c` | 59 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
 | 312 | `4c7f50-4c9bb3` | 28 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |
 | 313 | `4c9bc0-4cb385` | 12 |  | \fr3\source\ui\ui_scrns\ui_pccon.c |  |
-| 314 | `4cb390-4cbaa1` | 14 | 11 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |
+| 314 | `4cb390-4cbaa1` | 14 | 13 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |
 | 315 | `4cbab0-4cbe61` | 6 |  | ? |  |
 | 316 | `4cbe70-4cc441` | 6 |  | ? |  |
 | 317 | `4cc450-4cc821` | 8 |  | ? |  |
-| 318 | `4cc830-4cd151` | 15 | 14 | \fr3\source\ui\ui_scrns\ui_endc.c | fr3/source/ui/ui_scrns/ui_endc.c |
+| 318 | `4cc830-4cd151` | 15 | 15 | \fr3\source\ui\ui_scrns\ui_endc.c | fr3/source/ui/ui_scrns/ui_endc.c |
 | 319 | `4cd160-4cd261` | 6 | 6 | ? | unnamed/sc_endfc.c |
 | 320 | `4cd270-4cd86d` | 13 | 12 | \fr3\source\ui\ui_scrns\ui_ntser.c | fr3/source/ui/ui_scrns/ui_ntser.c |
 | 321 | `4cd870-4cdef6` | 9 |  | ? |  |
@@ -520,7 +520,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 509 | `4f8060-4f8b86` | 30 | 30 | \fr3\source\misc\save.c | fr3/source/misc/save.c |
 | 510 | `4f8b90-4f8e8f` | 5 | 5 | \fr3\source\misc\savelist.c | fr3/source/misc/savelist.c |
 | 511 | `4f8e90-4f8ead` | 1 | 1 | ? | fr3/source/misc/tags.c |
-| 512 | `4f8eb0-4f9656` | 25 | 24 | ? | fr3/source/misc/timeaccl.c |
+| 512 | `4f8eb0-4f9656` | 25 | 25 | ? | fr3/source/misc/timeaccl.c |
 | 513 | `4f9660-4f9b66` | 12 | 12 | \fr3\source\misc\translat.c | fr3/source/misc/translat.c |
 | 514 | `4f9b70-4f9e2e` | 7 | 4 | ? | unnamed/obj514.c |
 | 515 | `4f9e30-501a94` | 48 |  | ? |  |
@@ -566,7 +566,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 555 | `523d30-52427f` | 16 | 16 | \fr3\source\database\db_tun.c | fr3/source/database/db_tun.c |
 | 556 | `524280-525ca1` | 37 | 18 | \fr3\source\backrend\backrend.c | fr3/source/backrend/backrend.c, unnamed/replay.c |
 | 557 | `525cb0-52742f` | 38 |  | \fr3\source\race\race.c |  |
-| 558 | `527430-527c0f` | 32 | 18 | ? | unnamed/competit.c |
+| 558 | `527430-527c0f` | 32 | 19 | ? | unnamed/competit.c |
 | 559 | `527c10-52a648` | 32 |  | \fr3\source\ai_track\ai_track.c |  |
 | 560 | `52a650-52ae85` | 4 |  | ? |  |
 | 561 | `52ae90-52f5a1` | 93 |  | \fr3\source\overlay\hud.c |  |

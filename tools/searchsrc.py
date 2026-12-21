@@ -15,6 +15,17 @@ sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
 import autotoggles, jobs as progress, match
 
+if os.name == 'nt' and os.environ.get('FR3_NO_WINDOW'):
+    # pythonw has no console; without this every ProcessPoolExecutor worker pops up its own console window.
+    import _winapi
+    _create_process = _winapi.CreateProcess
+    def _hidden_create_process(*args):
+        args = list(args)
+        if len(args) > 5:
+            args[5] = (args[5] or 0) | 0x08000000  # CREATE_NO_WINDOW
+        return _create_process(*args)
+    _winapi.CreateProcess = _hidden_create_process
+
 ROOT = match.ROOT
 src, addr = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2], 16)
 limit = int(sys.argv[4]) if len(sys.argv) > 4 else 100000
@@ -130,6 +141,6 @@ def main():
             print(f'       {old!r}{f" #{k[0]}" if k else ""}\n    -> {new!r}')
 
 
-best, rng = [], random.Random(1)
+best, rng = [], random.Random(int(os.environ.get('FR3_SEARCH_SEED', '1')))
 if __name__ == '__main__':  # the worker processes import this file too
     main()
