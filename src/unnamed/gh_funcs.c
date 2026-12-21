@@ -7,7 +7,7 @@ extern void overload_ghost_create_functions(void);
 extern void overload_ghost_draw_functions(void);
 extern void overload_ghost_destroy_functions(void);
 extern void overload_ghost_list_functions(void);
-extern void func_4e2ec0(void);
+extern void overload_ghost_update_functions(void);
 
 // FUNCTION: 0x4e2400
 void overload_ghost_functions(void)
@@ -17,5 +17,5 @@ void overload_ghost_functions(void)
 	overload_ghost_draw_functions();
 	overload_ghost_destroy_functions();
 	overload_ghost_list_functions();
-	func_4e2ec0();
+	overload_ghost_update_functions();
 }

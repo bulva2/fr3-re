@@ -763,5 +763,11 @@ Worked:
   f(goal, level, reward, 0);` pushes the 0 after the inner call, the nested call before it.
 - Take a table's real name before searching: a stand-in changes the number of symbols, and with it the order of stack slots.
 
+- **An integer copy in ECX where ours uses EDX** (`mov ecx,[x]; mov [slot],ecx`): EDX is already taken by a value the source reads first and the
+  scheduler loads later (gh_updt.c: `playback_index = ...` written before the timer). `mov eax,[eax+4]` right after a call reads the call's result.
+- A minimum or clamp stored back into one of its operands (`a = MIN(a, b); x = a / 255.0f;`) moves the ternary's temp (gh_updt.c, the last 6 bytes).
+- A constant loaded once and shared (`fld [0.5]; fmul st(1)` ...) is `t.x = a.x - b.x; ... t.x *= 0.5f; ...`, not `(a.x - b.x) * 0.5f`.
+- searchsrc.py reporting 9999 for "unchanged" means the file around the function doesn't compile in a batch: static prototypes, or mixed CRLF/LF.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -407,7 +407,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 396 | `4e2430-4e24ec` | 2 | 2 | ? | unnamed/gh_init.c |
 | 397 | `4e24f0-4e2753` | 8 | 8 | ? | unnamed/gh_list.c |
 | 398 | `4e2760-4e276a` | 1 | 1 | ? | unnamed/gh_msgs.c |
-| 399 | `4e2770-4e2ecb` | 6 |  | ? |  |
+| 399 | `4e2770-4e2ecb` | 6 | 6 | ? | unnamed/gh_updt.c |
 | 400 | `4e2ed0-4e3604` | 10 | 10 | ? | fr3/source/entity/people/director/dt_chg.c |
 | 401 | `4e3610-4e377b` | 5 | 5 | ? | fr3/source/entity/people/director/dt_creat.c |
 | 402 | `4e3780-4e3968` | 6 | 6 | ? | fr3/source/entity/people/director/dt_dstry.c |

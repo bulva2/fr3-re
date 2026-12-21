@@ -284,16 +284,17 @@ typedef struct
 /* The recording of one ghost car: allocated arrays, contents unknown yet. */
 typedef struct
 {
+	int unknown;
 	void *data_0;
 	void *data_4;
 	void *data_8;
 	void *data_c;
 	void *data_10;
 	void *data_14;
-	char data_18[0x4];
 } GHOST_RECORD;
 
 #define NUMBER_OF_GHOST_RECORDS 4
+#define NUMBER_OF_GHOST_KEYS 500
 
 typedef struct
 {
@@ -306,9 +307,28 @@ typedef struct
 	char data_94[0xc];
 	LIST_LINK ghost_link;
 	char *object;
-	char data_b0[0x4];
 	GHOST_RECORD records[NUMBER_OF_GHOST_RECORDS];
-	char data_124[0x8d8c];
+	int playback_active;
+	int playback_valid;
+	int record_index;
+	int number_of_playback_keys;
+	int playback_index;
+	char data_134[0x4];
+	float data_138;
+	float playback_timer;
+	float record_timer;
+	char data_144[0x4];
+	float next_record_time;
+	VECTOR spline[4];	/* two positions, then their tangents */
+	VIEWPOINT next_viewpoint;
+	VIEWPOINT playback_viewpoint;
+	VECTOR record_position[NUMBER_OF_GHOST_KEYS];
+	VECTOR record_rotation[NUMBER_OF_GHOST_KEYS];	/* quaternions */
+	float record_time[NUMBER_OF_GHOST_KEYS];
+	VECTOR playback_position[NUMBER_OF_GHOST_KEYS];
+	VECTOR playback_rotation[NUMBER_OF_GHOST_KEYS];
+	float playback_time[NUMBER_OF_GHOST_KEYS];
+	char data_8eac[0x4];
 	unsigned char data_8eb0;
 	char data_8eb1[0x3];
 	unsigned char data_8eb4;
