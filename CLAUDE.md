@@ -792,5 +792,13 @@ Worked:
   an `xor` one instruction early: every sum goes through one shared `value` local (FR2's), then the declaration order fixes the slots.
 - Two globals in swapped BSS order: try FR2's and TIR's names, they can differ (`visibility_view_vp` / `visibility_view_matrix`), and rank both by hash.
 
+- **A guard's spelling can move blocks in a loop further down:** `if (!line[0]) continue;` in front of the rest of the body instead of `if (line[0]) { ... }`
+  put the call of a matching command in line (trackpt.c, 52 differing instructions to 12, after 60 shapes of the loop itself had failed). Then a pointer copy
+  less (`f(line, buffer)`, not `text = buffer; f(line, text)`) fixed the slots.
+- **Two loops with the same counter: give the second its own variable** (trackpt.c `create_track_particle_emitters`, 33 to 0, together with the nested `if`).
+- `mov [x],0; or [x],0xffffffff` is an object id's four bit fields set one by one (0xff, 0xf, 0xf, 0xffff).
+- `NOSLOTS=1 searchsrc.py ...` counts every `[ebp-x]` as equal (structure first, slots later); `TOP=n` prints more than 20 variants. A function whose callees are
+  `static` prototypes gives 9999 in a batch: drop the `static`s while searching.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

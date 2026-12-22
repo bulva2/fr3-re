@@ -150,7 +150,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 139 | `465930-466e11` | 14 |  | ? |  |
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
 | 141 | `467f10-468f24` | 12 |  | ? |  |
-| 142 | `468f30-469784` | 12 |  | \modules5\track\trackpt.c |  |
+| 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
 | 144 | `4697e0-469a16` | 15 | 15 | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c | modules5/effects/partsys.c |
 | 145 | `469a20-46b057` | 26 |  | \modules5\effects\parteff.c |  |
