@@ -21,7 +21,7 @@ extern int data_5b3734;
 extern int data_5b36dc;
 extern TEXSYS_DEVICE *data_5b36f0;
 
-extern void FUN_0041b430(void);
+extern void initialise_pixel_formats(void);
 extern void *func_417f90(void);
 extern void *FUN_00425160(int a, int b, int c, int d, int e, int f);
 extern void func_417f70(void *p);
@@ -76,7 +76,7 @@ int FUN_00423d60(void)
 			texture_formats[9] = 0x15;
 			break;
 	}
-	FUN_0041b430();
+	initialise_pixel_formats();
 	context = func_417f90();
 	textsys_state_11 = (int)FUN_00425160(8, 8, 1, 1, 0, 0);
 	*(unsigned char *)(textsys_state_11 + 0xb) &= 0x87;

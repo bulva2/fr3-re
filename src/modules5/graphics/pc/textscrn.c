@@ -44,7 +44,7 @@ extern int data_5b3778;
 extern int func_41e310(int size, int levels, int render_target, int format, int managed, void *texture);
 extern int func_41e350(int width, int height, int levels, int render_target, int format, int managed, void *texture);
 extern int func_41e3d0(int width, int height, int format, int multisample, void *zbuffer);
-extern unsigned short func_41b6b0(int format_index);
+extern unsigned short get_texture_format_pixel_size(int format_index);
 
 // FUNCTION: 0x424040
 void func_424040(TEXTURE_SCREEN *screen)
@@ -119,7 +119,7 @@ void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index
 	}
 	screen->data_10 = 0;
 	screen->format_index = format_index;
-	screen->bits_per_pixel = func_41b6b0(format_index);
+	screen->bits_per_pixel = get_texture_format_pixel_size(format_index);
 	screen->flags &= 0xb7;
 	if (!render_target)
 		return;
@@ -185,7 +185,7 @@ void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels,
 	}
 	screen->data_10 = 0;
 	screen->format_index = format_index;
-	screen->bits_per_pixel = func_41b6b0(format_index);
+	screen->bits_per_pixel = get_texture_format_pixel_size(format_index);
 	screen->flags &= 0xb7;
 	/* a dead store: the original has one more line here (__LINE__), and this matches its registers */
 	managed = format;

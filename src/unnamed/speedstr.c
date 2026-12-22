@@ -19,7 +19,7 @@
 extern void func_415b30(int a, int b, int c, int d);
 extern void func_4162a0(TEXTURE *texture);
 extern void func_416530(int state, int value);
-extern void func_41b960(VERTEX *polygon);
+extern void draw_shaded_textured_polygon(VERTEX *polygon);
 
 void set_speed_streak_render_state(TEXTURE *texture);
 
@@ -186,7 +186,7 @@ void draw_speed_streak(int i, float x1, float y1, float x2, float y2, float cent
 	vertices[3].colour1.g = g;
 	vertices[3].colour1.b = b;
 	vertices[3].colour1.a = 0;
-	func_41b960(vertices);
+	draw_shaded_textured_polygon(vertices);
 }
 
 // FUNCTION: 0x44dbf0

@@ -886,6 +886,11 @@ Worked:
 - A byte loaded and stored through a scratch register the original doesn't take from the rover: the copy goes through a local (`unsigned char pixel_data = *p++; *ptr = pixel_data;`), and
   `mov dl,[p]; movsx edx,dl` is a `signed char` local copied to an int. Separate channel loops had their own counters (psdread.c, 11 to 0).
 - `cwde` after every call of a function that sign-extends already: its callers saw a prototype returning `short` (iff.h).
+- **A vertex copy loop whose array pointer sits in a stack slot while ours keeps it in a register** (textpix.c, all four polygon drawers): one of the float copies is an integer copy
+  (`*(int *)&destination->x = *(int *)&vertex->x;`); any one of them gives the original's registers.
+- `mov eax,2; ret` repeated between merged cases, with one shared `return 0` at the end: every `case` has its own `return` (textpix.c, 22 to 0).
+- **A parameter loaded into a register at entry although it's first used far below** is assigned to later (`alpha <<= 24; ... alpha = (alpha & mask) >> shift;`). `mov esi,eax; imul ebx,esi` against
+  `imul ebx,eax`: the call's result is multiplied directly (`offset = y * f(texture);`), without a `pitch` local. Twin branches had different spellings: climb over one spelling per branch.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

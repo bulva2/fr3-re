@@ -65,7 +65,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 54 | `417000-418c41` | 42 |  | \modules5\graphics\pc\screens.c |  |
 | 55 | `418c50-41a84c` | 11 |  | ? |  |
 | 56 | `41a850-41ad0c` | 9 | 9 | ? | unnamed/pixel.c |
-| 57 | `41ad10-41b9f1` | 16 |  | ? |  |
+| 57 | `41ad10-41b9f1` | 16 | 16 | ? | unnamed/textpix.c |
 | 58 | `41ba00-41bd37` | 3 | 2 | ? | unnamed/line16.c |
 | 59 | `41bd40-41bd85` | 4 | 4 | ? | unnamed/obj059.c |
 | 60 | `41bd90-41c5ee` | 3 | 3 | \modules5\graphics\pc\psdread.c | modules5/graphics/pc/psdread.c |
@@ -144,7 +144,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 133 | `459d10-45dabb` | 32 |  | ? |  |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? |  |
-| 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c |  |
+| 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c | modules5/track/trackqd.c |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 |  | \modules5\track\trackutl.c |  |
 | 139 | `465930-466e11` | 14 |  | ? |  |
