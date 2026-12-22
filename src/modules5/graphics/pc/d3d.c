@@ -7,6 +7,7 @@
 #include <winmain.h>
 #include <winsize.h>
 #include <d3dvert.h>
+#include <d3dwrap.h>
 
 typedef struct
 {
@@ -59,10 +60,6 @@ extern int data_5b6698;
 extern int data_5b66a0;
 extern int data_5b66a8;
 
-extern D3D_BUFFER *func_41df00(int length, int usage, int format, int pool);
-extern D3D_BUFFER *func_41df80(int length, int usage, int fvf, int pool);
-extern void func_41e000(D3D_BUFFER *indices);
-extern void func_41e040(D3D_BUFFER *vertices);
 extern void func_414eb0(void);
 extern void func_414f20(void);
 extern void func_415180(void);
@@ -152,9 +149,9 @@ void func_4146a0(void)
 		if (data_5b37a0[i].index_data)
 			data_5b37a0[i].indices->lpVtbl->Unlock(data_5b37a0[i].indices);
 		if (data_5b37a0[i].vertices)
-			func_41e040(data_5b37a0[i].vertices);
+			release_d3d_vertex_buffer(data_5b37a0[i].vertices);
 		if (data_5b37a0[i].indices)
-			func_41e000(data_5b37a0[i].indices);
+			release_d3d_index_buffer(data_5b37a0[i].indices);
 		data_5b37a0[i].vertices = 0;
 		data_5b37a0[i].indices = 0;
 		data_5b37a0[i].vertex_data = 0;
@@ -170,9 +167,9 @@ void func_4146a0(void)
 		if (data_5b4da0[i].index_data)
 			data_5b4da0[i].indices->lpVtbl->Unlock(data_5b4da0[i].indices);
 		if (data_5b4da0[i].vertices)
-			func_41e040(data_5b4da0[i].vertices);
+			release_d3d_vertex_buffer(data_5b4da0[i].vertices);
 		if (data_5b4da0[i].indices)
-			func_41e000(data_5b4da0[i].indices);
+			release_d3d_index_buffer(data_5b4da0[i].indices);
 		data_5b4da0[i].vertices = 0;
 		data_5b4da0[i].indices = 0;
 		data_5b4da0[i].vertex_data = 0;
@@ -184,10 +181,10 @@ void func_4146a0(void)
 	for (i = 0; i < 16; i++)
 	{
 		if (data_5b63a0[i].vertices)
-			func_41e040(data_5b63a0[i].vertices);
+			release_d3d_vertex_buffer(data_5b63a0[i].vertices);
 		/* Razorworks: tests the vertex buffer again before releasing the index buffer */
 		if (data_5b63a0[i].vertices)
-			func_41e000(data_5b63a0[i].indices);
+			release_d3d_index_buffer(data_5b63a0[i].indices);
 		data_5b63a0[i].vertices = 0;
 		data_5b63a0[i].indices = 0;
 		data_5b63a0[i].vertex_data = 0;
@@ -198,7 +195,7 @@ void func_4146a0(void)
 	}
 	if (data_5b666c)
 	{
-		func_41e040(data_5b666c);
+		release_d3d_vertex_buffer(data_5b666c);
 		data_5b666c = 0;
 	}
 }
@@ -210,11 +207,10 @@ void func_414840(void)
 	int index_length = 0x1000;
 	int vertex_length = 0x2f40;
 
-
 	for (i = 0; i < 128; i++)
 	{
-		data_5b37a0[i].indices = func_41df00(index_length, 8, 0x65, 1);
-		data_5b37a0[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
+		data_5b37a0[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
+		data_5b37a0[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
 		data_5b37a0[i].vertex_data = 0;
 		data_5b37a0[i].index_data = 0;
 		data_5b37a0[i].key.data_0 = 0;
@@ -223,8 +219,8 @@ void func_414840(void)
 	}
 	for (i = 0; i < 128; i++)
 	{
-		data_5b4da0[i].indices = func_41df00(index_length, 8, 0x65, 1);
-		data_5b4da0[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
+		data_5b4da0[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
+		data_5b4da0[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
 		data_5b4da0[i].vertex_data = 0;
 		data_5b4da0[i].index_data = 0;
 		data_5b4da0[i].key.data_0 = 0;
@@ -233,15 +229,15 @@ void func_414840(void)
 	}
 	for (i = 0; i < 16; i++)
 	{
-		data_5b63a0[i].indices = func_41df00(index_length, 8, 0x65, 1);
-		data_5b63a0[i].vertices = func_41df80(vertex_length, 8, 0x1c4, 1);
+		data_5b63a0[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
+		data_5b63a0[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
 		data_5b63a0[i].vertex_data = 0;
 		data_5b63a0[i].index_data = 0;
 		data_5b63a0[i].key.data_0 = 0;
 		data_5b63a0[i].vertex_count = 0;
 		data_5b63a0[i].index_count = 0;
 	}
-	data_5b666c = func_41df80(vertex_length, 8, 0x1c4, 1);
+	data_5b666c = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
 	data_5b6660 = 0;
 	data_5b6668 = 0;
 }

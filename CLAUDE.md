@@ -920,5 +920,9 @@ Worked:
 - **A search that sets a variable twice or reads it uninitialised scores well:** tie statements that belong together into one spelling, and read the best variant before using it.
 - A new type in `ent_data.h` broke four files (vibrate.c, bonus.c, ob_ents.c among them): types only one file uses stay in that file, the header gets a `char x[N]`.
 
+- **A test in memory (`cmp [x], 0`) and a zero in ECX instead of `mov eax,[x]; test eax,eax`** was a `volatile` flag set by another thread (d3dwrap.c `create_d3d_index_buffer`,
+  12 differing instructions to 0; a struct member alone gave 2). A device pointer kept in a slot over a division (`mov ecx,[device]; mov eax,[ecx]; ... idiv; push`): the division is written inside the
+  call's arguments, without a local for it.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

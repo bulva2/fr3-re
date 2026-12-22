@@ -4,6 +4,7 @@
 #include <debug.h>
 #include <dxerror.h>
 #include <textsys.h>
+#include <d3dwrap.h>
 
 typedef struct D3D_TEXTURE D3D_TEXTURE;
 
@@ -41,9 +42,6 @@ extern int data_5b3768;
 extern int data_5b3774;
 extern int data_5b3778;
 
-extern int func_41e310(int size, int levels, int render_target, int format, int managed, void *texture);
-extern int func_41e350(int width, int height, int levels, int render_target, int format, int managed, void *texture);
-extern int func_41e3d0(int width, int height, int format, int multisample, void *zbuffer);
 extern unsigned short get_texture_format_pixel_size(int format_index);
 
 // FUNCTION: 0x424040
@@ -52,7 +50,7 @@ void func_424040(TEXTURE_SCREEN *screen)
 	int depth_format;
 	long result;
 
-	if (!func_41e350(screen->width, screen->height, 0, 1, screen->format, 0, &screen->texture))
+	if (!create_d3d_texture(screen->width, screen->height, 0, 1, screen->format, 0, &screen->texture))
 	{
 #line 31 "\modules5\graphics\pc\textscrn.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -70,7 +68,7 @@ void func_424040(TEXTURE_SCREEN *screen)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to find a suitable depth buffer format");
 	}
-	if (!func_41e3d0(screen->width, screen->height, depth_format, 0, &screen->zbuffer))
+	if (!create_d3d_zbuffer(screen->width, screen->height, depth_format, 0, &screen->zbuffer))
 	{
 #line 62 "\modules5\graphics\pc\textscrn.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -111,7 +109,7 @@ void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index
 		if (!data_5b3768)
 			screen->format = 0x17;
 	}
-	if (!func_41e350(width, height, levels, target, screen->format, managed, &screen->texture))
+	if (!create_d3d_texture(width, height, levels, target, screen->format, managed, &screen->texture))
 	{
 #line 138 "\modules5\graphics\pc\textscrn.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -135,7 +133,7 @@ void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to find a suitable depth buffer format");
 	}
-	if (!func_41e3d0(width, height, depth_format, 0, &screen->zbuffer))
+	if (!create_d3d_zbuffer(width, height, depth_format, 0, &screen->zbuffer))
 	{
 #line 185 "\modules5\graphics\pc\textscrn.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -177,7 +175,7 @@ void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels,
 		if (!data_5b3768)
 			screen->format = 0x17;
 	}
-	if (!func_41e310(size, levels, target, screen->format, managed, &screen->cube_texture))
+	if (!create_d3d_cube_texture(size, levels, target, screen->format, managed, &screen->cube_texture))
 	{
 #line 265 "\modules5\graphics\pc\textscrn.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -203,7 +201,7 @@ void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels,
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to find a suitable depth buffer format");
 	}
-	if (!func_41e3d0(size, size, depth_format, 0, &screen->zbuffer))
+	if (!create_d3d_zbuffer(size, size, depth_format, 0, &screen->zbuffer))
 	{
 #line 313 "\modules5\graphics\pc\textscrn.c"
 		set_error_location(__FILE__, __LINE__, 0);

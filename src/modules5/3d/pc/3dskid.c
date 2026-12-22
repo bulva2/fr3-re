@@ -6,6 +6,7 @@
 #include <rgb.h>
 #include <winmain.h>
 #include <pshader.h>
+#include <d3dwrap.h>
 
 #define MAXIMUM_SKID_VERTICES 12800
 #define SKID_VERTEX_FORMAT 0x142				/* D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
@@ -35,11 +36,6 @@ extern void func_4165e0(int stage, void *texture);
 extern void func_4166d0(int state, int value);
 extern void func_4168a0(int stage, int state, int value);
 extern void func_416a90(int a);
-extern void func_41de50(int primitive_type, int first_vertex, int number_of_primitives);
-extern D3D_BUFFER *func_41df80(int length, int usage, int fvf, int pool);
-extern void func_41e040(D3D_BUFFER *vertices);
-extern SKID_VERTEX *func_41e0f0(D3D_BUFFER *vertices, int offset, int size, int flags);
-extern void func_41e1a0(D3D_BUFFER *vertices);
 extern void *func_424030(TEXTURE *texture);
 extern void func_428040(int a);
 
@@ -54,8 +50,8 @@ SKID_VERTEX *skid_buffer_data = NULL;
 // FUNCTION: 0x445130
 void initialise_skid_vertices(void)
 {
-	skid_buffers[0] = func_41df80(sizeof(skid_vertices), 8, SKID_VERTEX_FORMAT, 1);
-	skid_buffers[1] = func_41df80(sizeof(skid_vertices), 8, SKID_VERTEX_FORMAT, 1);
+	skid_buffers[0] = create_d3d_vertex_buffer(sizeof(skid_vertices), 8, SKID_VERTEX_FORMAT, 1);
+	skid_buffers[1] = create_d3d_vertex_buffer(sizeof(skid_vertices), 8, SKID_VERTEX_FORMAT, 1);
 	skid_texture_v = 0.5f;
 	skid_buffer_index = 0;
 	add_shutdown_function(deinitialise_skid_vertices);
@@ -64,8 +60,8 @@ void initialise_skid_vertices(void)
 // FUNCTION: 0x445190
 void deinitialise_skid_vertices(void)
 {
-	func_41e040(skid_buffers[0]);
-	func_41e040(skid_buffers[1]);
+	release_d3d_vertex_buffer(skid_buffers[0]);
+	release_d3d_vertex_buffer(skid_buffers[1]);
 	skid_buffers[0] = NULL;
 	skid_buffers[1] = NULL;
 }
@@ -155,14 +151,14 @@ void skid_system_initialise_pipeline(void)
 	func_4168a0(1, 1, 1);
 	func_4168a0(1, 4, 1);
 	skid_buffer_index = 1 - skid_buffer_index;
-	skid_buffer_data = func_41e0f0(skid_buffers[skid_buffer_index], 0, 0, 0);
+	skid_buffer_data = lock_d3d_vertex_buffer(skid_buffers[skid_buffer_index], 0, 0, 0);
 	func_4164e0(0, skid_buffers[skid_buffer_index], sizeof(SKID_VERTEX));
 }
 
 // FUNCTION: 0x445490
 void skid_system_finalise_transfer(void)
 {
-	func_41e1a0(skid_buffers[skid_buffer_index]);
+	unlock_d3d_vertex_buffer(skid_buffers[skid_buffer_index]);
 }
 
 // FUNCTION: 0x4454b0
@@ -203,5 +199,5 @@ void skid_system_transfer_points(int first_vertex, int number_of_vertices, float
 // FUNCTION: 0x4455e0
 void render_skid(int first_vertex, int number_of_triangles)
 {
-	func_41de50(5, first_vertex, number_of_triangles);
+	draw_d3d_primitives(5, first_vertex, number_of_triangles);
 }

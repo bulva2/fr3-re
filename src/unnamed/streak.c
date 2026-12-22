@@ -7,6 +7,7 @@
 #include <rgb.h>
 #include <streak.h>
 #include <pshader.h>
+#include <d3dwrap.h>
 
 #define NUMBER_OF_STREAK_BUFFERS 8
 #define MAXIMUM_STREAK_VERTICES 3600
@@ -34,11 +35,6 @@ extern void func_416760(int stage, void *texture);
 extern void func_416860(int stage, int state, unsigned int fade);
 extern void func_4168a0(int stage, int state, int fade);
 extern void func_416a90(int a);
-extern void func_41de50(int primitive_type, int first_vertex, int number_of_primitives);
-extern D3D_BUFFER *func_41df80(int length, int usage, int fvf, int pool);
-extern void func_41e040(D3D_BUFFER *vertices);
-extern STREAK_VERTEX *func_41e0f0(D3D_BUFFER *vertices, int offset, int size, int flags);
-extern void func_41e1a0(D3D_BUFFER *vertices);
 extern void func_428040(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
@@ -70,7 +66,7 @@ void create_streak_buffers(void)
 
 	streak_buffer_index = 0;
 	for (loop = 0; loop < NUMBER_OF_STREAK_BUFFERS; loop++)
-		streak_buffers[loop] = func_41df80(MAXIMUM_STREAK_VERTICES * sizeof(STREAK_VERTEX), 0x208, STREAK_VERTEX_FORMAT, 0);
+		streak_buffers[loop] = create_d3d_vertex_buffer(MAXIMUM_STREAK_VERTICES * sizeof(STREAK_VERTEX), 0x208, STREAK_VERTEX_FORMAT, 0);
 }
 
 // FUNCTION: 0x471850
@@ -81,7 +77,7 @@ void destroy_streak_buffers(void)
 	for (loop = 0; loop < NUMBER_OF_STREAK_BUFFERS; loop++)
 		if (streak_buffers[loop])
 		{
-			func_41e040(streak_buffers[loop]);
+			release_d3d_vertex_buffer(streak_buffers[loop]);
 			streak_buffers[loop] = NULL;
 		}
 }
@@ -128,7 +124,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 	func_415b30(1, 0, 1, 0);
 	func_4166d0(0x13, 5);
 	func_4166d0(0x14, 2);
-	streak_vertex = func_41e0f0(streak_buffers[streak_buffer_index], 0, 0, 1);
+	streak_vertex = lock_d3d_vertex_buffer(streak_buffers[streak_buffer_index], 0, 0, 1);
 	number_of_quads = 0;
 	for (loop = 0; loop < system->number_of_particles; loop++)
 	{
@@ -243,12 +239,12 @@ void draw_streaks(STREAK_SYSTEM *system)
 			number_of_quads++;
 		}
 	}
-	func_41e1a0(streak_buffers[streak_buffer_index]);
+	unlock_d3d_vertex_buffer(streak_buffers[streak_buffer_index]);
 	streak_vertex = NULL;
 	if (number_of_quads > 0)
 	{
 		func_4164e0(0, streak_buffers[streak_buffer_index], sizeof(STREAK_VERTEX));
-		func_41de50(4, 0, number_of_quads * 2);
+		draw_d3d_primitives(4, 0, number_of_quads * 2);
 		streak_buffer_index++;
 	}
 	while (streak_buffer_index >= NUMBER_OF_STREAK_BUFFERS)

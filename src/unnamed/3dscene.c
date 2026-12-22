@@ -8,6 +8,7 @@
 #include <vector.h>
 #include <lines3d.h>
 #include <matrix.h>
+#include <d3dwrap.h>
 
 typedef struct
 {
@@ -30,7 +31,6 @@ extern void func_43c8e0(void);
 extern int func_414a90(void);
 extern void func_414b10(void);
 extern void func_414cf0(void);
-extern void func_41dc10(VIEWPOINT *view);
 extern void func_415e80(int flag);
 extern void func_415eb0(int flag);
 extern void func_415b30(int a, int b, int c, int d);
@@ -62,7 +62,7 @@ int begin_rendering_system(void)
 		view.position.y = -visual_3d_vp->position.y;
 		view.position.z = -visual_3d_vp->position.z;
 		view.position.w = 1.0f;
-		func_41dc10(&view);
+		set_d3d_world_matrix(&view);
 		func_415e80(1);
 		reset_clip_statistics();
 		func_4383c0();

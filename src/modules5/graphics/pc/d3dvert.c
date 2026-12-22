@@ -3,6 +3,7 @@
 #include <badptr.h>
 #include <debug.h>
 #include <d3dvert.h>
+#include <d3dwrap.h>
 
 /* Whatever is drawn: only the link is known. */
 typedef struct D3D_DRAW_ITEM
@@ -16,8 +17,6 @@ extern void func_414f60(D3D_BUFFER_SLOT *slot);
 extern void func_415090(D3D_BUFFER_SLOT *slot);
 extern void func_415180(void);
 extern void func_416910(D3D_SLOT_KEY *key);
-extern unsigned short *func_41e080(D3D_BUFFER *indices, int offset, int size, int flags);
-extern D3D_VERTEX *func_41e0f0(D3D_BUFFER *vertices, int offset, int size, int flags);
 
 void func_416bb0(void);
 void func_416d60(void);
@@ -132,14 +131,14 @@ void func_416bb0(void)
 		data_5b6660->index_count = data_5b6660->vertex_count = 0;
 		data_5b6660->key.data_0 = key.data_0;
 		data_5b6660->key.data_4 = key.data_4;
-		data_5b6660->vertex_data = func_41e0f0(data_5b6660->vertices, 0, 0x2f40, 0);
+		data_5b6660->vertex_data = lock_d3d_vertex_buffer(data_5b6660->vertices, 0, 0x2f40, 0);
 		if (IsBadHugeWritePtr(data_5b6660->vertex_data, 0x2f40))
 		{
 #line 221 "\modules5\graphics\pc\d3dvert.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("d3d returned an invalid pointer to vertices");
 		}
-		data_5b6660->index_data = func_41e080(data_5b6660->indices, 0, 0x1000, 0);
+		data_5b6660->index_data = lock_d3d_index_buffer(data_5b6660->indices, 0, 0x1000, 0);
 		if (IsBadHugeWritePtr(data_5b6660->index_data, 0x1000))
 		{
 #line 230 "\modules5\graphics\pc\d3dvert.c"
@@ -198,14 +197,14 @@ void func_416d60(void)
 		data_5b6664->index_count = data_5b6664->vertex_count = 0;
 		data_5b6664->key.data_0 = key.data_0;
 		data_5b6664->key.data_4 = key.data_4;
-		data_5b6664->vertex_data = func_41e0f0(data_5b6664->vertices, 0, 0x2f40, 0);
+		data_5b6664->vertex_data = lock_d3d_vertex_buffer(data_5b6664->vertices, 0, 0x2f40, 0);
 		if (IsBadHugeWritePtr(data_5b6664->vertex_data, 0x2f40))
 		{
 #line 335 "\modules5\graphics\pc\d3dvert.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("d3d returned an invalid pointer to vertices");
 		}
-		data_5b6664->index_data = func_41e080(data_5b6664->indices, 0, 0x1000, 0);
+		data_5b6664->index_data = lock_d3d_index_buffer(data_5b6664->indices, 0, 0x1000, 0);
 		if (IsBadHugeWritePtr(data_5b6664->index_data, 0x1000))
 		{
 #line 344 "\modules5\graphics\pc\d3dvert.c"
@@ -249,7 +248,7 @@ void func_416f10(void)
 	{
 		data_5b6668->vertex_count = 0;
 		data_5b6668->index_count = 0;
-		data_5b6668->index_data = func_41e080(data_5b6668->indices, 0, 0x1000, 0);
-		data_5b6668->vertex_data = func_41e0f0(data_5b6668->vertices, 0, 0x2f40, 0);
+		data_5b6668->index_data = lock_d3d_index_buffer(data_5b6668->indices, 0, 0x1000, 0);
+		data_5b6668->vertex_data = lock_d3d_vertex_buffer(data_5b6668->vertices, 0, 0x2f40, 0);
 	}
 }

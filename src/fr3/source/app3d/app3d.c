@@ -74,7 +74,6 @@ extern void merge_texture_lists(void *list, LIST_REQUEST *request);
 extern void func_417f70(int screen);
 extern void func_418050(RGB_COLOUR colour);
 extern void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
-extern void func_41e210(void);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, float t);
@@ -190,6 +189,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <3denvset.h>
 #include <flares.h>
 #include <matrix.h>
+#include <d3dwrap.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

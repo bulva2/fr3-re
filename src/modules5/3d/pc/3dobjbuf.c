@@ -10,6 +10,7 @@
 #include <vector.h>
 #include <lines3d.h>
 #include <matrix.h>
+#include <d3dwrap.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -55,7 +56,6 @@ extern VIEWPOINT billboard_viewpoint;
 extern void func_415b30(int a, int b, int c, int d);
 extern void func_415cc0(int a);
 extern void func_416530(int a, int b);
-extern void func_41d990(int a);
 extern OBJECT_3D_ENTRY *func_4386b0(int id);
 extern void func_43e130(OBJECT_3D_INSTANCE *object);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
@@ -382,7 +382,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		object_order = succ;
 	}
 	if (data_5b371c)
-		func_41d990(0);
+		set_d3d_software_vertex_processing(0);
 }
 
 // FUNCTION: 0x43ff80
@@ -424,7 +424,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		object_order = succ;
 	}
 	if (data_5b371c)
-		func_41d990(0);
+		set_d3d_software_vertex_processing(0);
 }
 
 // FUNCTION: 0x440070

@@ -44,7 +44,7 @@ extern CLIP_PLANE visibility_clip_planes[];
 extern MATRIX4 visibility_view_vp;
 
 extern void get_position_3d_relative_position(VECTOR *position, VECTOR *r);
-extern void func_41dc10(VIEWPOINT *view);
+extern void set_d3d_world_matrix(VIEWPOINT *view);
 extern void set_4d_identity_matrix(VIEWPOINT *view);
 extern void multiply_4d_matrix_vector(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
 extern void initialise_skid_vertices(void);
@@ -254,7 +254,7 @@ void render_tyremarks(void)
 	vp.position.y = -visual_3d_vp->position.y;
 	vp.position.z = -visual_3d_vp->position.z;
 	vp.position.w = 1.0f;
-	func_41dc10(&vp);
+	set_d3d_world_matrix(&vp);
 	prepare_tyremark_outcode_matrix();
 	skid_system_initialise_pipeline();
 	for (count = 0; count < NUMBER_OF_TYREMARK_TYPES; count++)
