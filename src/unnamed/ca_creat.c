@@ -65,8 +65,8 @@ void enable_camera_shake(ENTITY *en)
 	CAMERA_SHAKE *shake = create_camera_shake(en);
 
 	shake->data_c = 1.0f;
-	shake->data_0 = 0.1f;
-	shake->data_8 = 0.8f;
+	shake->period = 0.1f;
+	shake->amplitude = 0.8f;
 	shake->data_10 = 1.0f;
 	shake->enabled = 1;
 }

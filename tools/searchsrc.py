@@ -112,9 +112,12 @@ def pick():
     return rng.sample(single, min(len(single), rng.randint(2, max(2, most))))
 
 
+BATCH = 100  # variants in one file; 25 took twice as long (starting the compiler costs more than compiling)
+
+
 def scores(pool, functions):
     out = []
-    for part in pool.map(score, [functions[n:n + 25] for n in range(0, len(functions), 25)]):
+    for part in pool.map(score, [functions[n:n + BATCH] for n in range(0, len(functions), BATCH)]):
         out += part
         progress.step(len(part))
     return out

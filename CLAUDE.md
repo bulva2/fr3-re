@@ -876,5 +876,10 @@ Worked:
 - `fstp [t]; fadd [t]; fstp [t]` for each term is a float array built with `+=` (`t[0] = a; t[0] += b;`), not separate locals (matrix.c, vector times matrix).
 - Tools that start several match.py at once set `NO_CSV=1` (useheader.py), or their writes cut docs/functions.csv short (it lost 3000 rows once: restore it from git).
 
+- **Integer loads in the middle of a run of FPU statements** (ca_updt.c's spring): the plain float copies (`stiffness = x->a; damp = x->b; time = t;`) are written *before* the arithmetic;
+  the scheduler moves them down. With them after it, every declaration order stayed at 12 differing instructions.
+- Only `st(n)` numbers differ in a run of `fmul st(n)`: count the FPU stack by hand, ours multiplies by another value (ca_updt.c's shake, 18 instructions, 20,000 spellings of the wrong formula).
+- A comparison of two locals that decides nothing is a clamp whose result is never used (`current_time = CLAMP(current_time, 0.0f, time_length);`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

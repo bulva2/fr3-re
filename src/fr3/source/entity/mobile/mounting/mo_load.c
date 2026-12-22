@@ -177,8 +177,8 @@ void load_mounting_shake(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 
 	shake->enabled = get_next_file_int(file_ptr);
 	shake->data_c = get_next_file_float(file_ptr);
-	shake->data_0 = get_next_file_float(file_ptr);
-	shake->data_8 = get_next_file_float(file_ptr);
+	shake->period = get_next_file_float(file_ptr);
+	shake->amplitude = get_next_file_float(file_ptr);
 	shake->data_10 = get_next_file_float(file_ptr);
 }
 

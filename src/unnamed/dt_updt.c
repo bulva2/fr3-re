@@ -199,7 +199,7 @@ void update_director_active_cameras(ENTITY *director, float time)
 
 	while (camera)
 	{
-		func_4d4070(camera, time);
+		update_camera(camera, time);
 		camera = fn_get_entity_child_succ[camera->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](camera,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	}

@@ -105,16 +105,16 @@ void initialise_camera_shake(ENTITY *en)
 {
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)en->data)->shake;
 
-	shake->data_4 = 0.0f;
+	shake->time = 0.0f;
 	shake->data_c = 1.0f;
-	shake->data_18[0] = 0.0f;
-	shake->data_18[1] = 0.0f;
-	shake->data_18[2] = 0.0f;
-	shake->data_18[3] = 0.0f;
-	shake->data_18[4] = 0.0f;
-	shake->data_18[5] = 0.0f;
-	shake->data_18[6] = 0.0f;
-	shake->data_18[7] = 0.0f;
+	shake->target.x = 0.0f;
+	shake->target.y = 0.0f;
+	shake->target.z = 0.0f;
+	shake->target.w = 0.0f;
+	shake->offset.x = 0.0f;
+	shake->offset.y = 0.0f;
+	shake->offset.z = 0.0f;
+	shake->offset.w = 0.0f;
 }
 
 // FUNCTION: 0x4d2ef0

@@ -29,16 +29,17 @@ typedef struct
 	struct DATABASE_BODY *body;
 } BONUS_ENTITY;
 
-/* How a camera or a mounting shakes. */
+/* How a camera or a mounting shakes: its offset moves towards a random target, which changes once a period. */
 typedef struct
 {
-	float data_0;
-	float data_4;
-	float data_8;
+	float period;
+	float time;
+	float amplitude;
 	float data_c;
 	float data_10;
 	unsigned int enabled : 1;
-	float data_18[0x8];
+	VECTOR target;
+	VECTOR offset;
 } CAMERA_SHAKE;
 
 /* Where the picture sits in the director's viewport; the first two are filled in from the other four. */

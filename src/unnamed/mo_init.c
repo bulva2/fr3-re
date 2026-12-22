@@ -68,18 +68,18 @@ void initialise_mounting_shake(ENTITY *en)
 	CAMERA_SHAKE *shake = ((MOUNTING_ENTITY *)en->data)->shake;
 
 	shake->data_c = 0.0f;
-	shake->data_8 = 0.0f;
+	shake->amplitude = 0.0f;
 	shake->data_10 = 0.0f;
-	shake->data_4 = 0.0f;
-	shake->data_0 = 0.0f;
-	shake->data_18[0] = 0.0f;
-	shake->data_18[1] = 0.0f;
-	shake->data_18[2] = 0.0f;
-	shake->data_18[3] = 0.0f;
-	shake->data_18[4] = 0.0f;
-	shake->data_18[5] = 0.0f;
-	shake->data_18[6] = 0.0f;
-	shake->data_18[7] = 0.0f;
+	shake->time = 0.0f;
+	shake->period = 0.0f;
+	shake->target.x = 0.0f;
+	shake->target.y = 0.0f;
+	shake->target.z = 0.0f;
+	shake->target.w = 0.0f;
+	shake->offset.x = 0.0f;
+	shake->offset.y = 0.0f;
+	shake->offset.z = 0.0f;
+	shake->offset.w = 0.0f;
 	shake->enabled = 0;
 }
 
