@@ -32,8 +32,8 @@ void initialise_ui_multi_screens(void);
 void initialise_ui_game_options_screens(void);
 void func_4b5100(void);
 void func_4b5cd0(void);
-void func_4b6880(void);
-void func_4b7180(void);
+void initialise_ui_keyboard_screens(void);
+void initialise_ui_language_screens(void);
 void initialise_ui_loading_screens(void);
 void func_4b77a0(void);
 void initialise_ui_options_screens(void);
@@ -75,7 +75,7 @@ UI_OBJECT *func_4aedc0(void); /* module 6: crashes when pushed from the main men
 UI_OBJECT *func_4af0f0(void); /* module 7: series select (Ford Competition) */
 UI_OBJECT *func_4b26b0(void); /* module 8: driver details menu (FR2 get_ui_driver_details_screen) */
 UI_OBJECT *get_ui_stats_screen(void); /* module 14: driver summary (driver details "Souhrnne informace": % complete, player, rating, game stats cars/race types/tracks/trophies) */
-UI_OBJECT *func_4b6ba0(void); /* modules 9, 21: "Initials" entry to choose a name for new profile */
+UI_OBJECT *get_ui_keyboard_screen(void); /* modules 9, 21: "Initials" entry to choose a name for new profile */
 UI_OBJECT *func_4d01a0(void); /* module 10: \fr3\source\ui\ui_scrns\ui_drrat.c (its error, line 602: "Invalid FORD RACING TYPE for entering the screen") */
 UI_OBJECT *func_4b5a60(void); /* modules 11, 22: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_drsel_screen(void);
@@ -85,7 +85,7 @@ UI_OBJECT *get_ui_ford_screen(void);
 UI_OBJECT *get_ui_gamef_screen(void); /* module 19: the game mode menu, in practice the main menu */
 UI_OBJECT *get_ui_multi_screen(void);
 UI_OBJECT *func_4b6240(void); /* modules 23, 52: crashes when pushed from the main menu (needs state) */
-UI_OBJECT *func_4b7310(void); /* module 24: language select (English/Francais/Deutsch/Italiano/Espanol; FR2 get_ui_language_screen?), not reachable in normal play */
+UI_OBJECT *get_ui_language_screen(void); /* module 24: language select (English/Francais/Deutsch/Italiano/Espanol), not reachable in normal play */
 UI_OBJECT *get_ui_loading_screen(void); /* modules 25, 26: a plain white screen when pushed; start_ui_module treats 25/26 specially (start_loading_screen(0.0f, 1), no UI events) */
 UI_OBJECT *func_4b9450(void); /* modules 28, 30: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_net_games_screen(void); /* module 31: the initial "press Enter" screen (module 62 is ui_start.c) */

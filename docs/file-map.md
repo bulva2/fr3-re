@@ -303,7 +303,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 292 | `4b4780-4b50f7` | 7 | 6 | \fr3\source\ui\ui_scrns\ui_gmopt.c | fr3/source/ui/ui_scrns/ui_gmopt.c |
 | 293 | `4b5100-4b5cc1` | 25 |  | ? |  |
 | 294 | `4b5cd0-4b6878` | 9 |  | ? |  |
-| 295 | `4b6880-4b7381` | 16 |  | \fr3\source\ui\ui_scrns\ui_lang.c |  |
+| 295 | `4b6880-4b7381` | 16 | 16 | \fr3\source\ui\ui_scrns\ui_lang.c | fr3/source/ui/ui_scrns/ui_keybd.c, fr3/source/ui/ui_scrns/ui_lang.c |
 | 296 | `4b7390-4b779f` | 7 | 5 | ? | fr3/source/ui/ui_scrns/ui_load.c |
 | 297 | `4b77a0-4b8b01` | 25 |  | ? |  |
 | 298 | `4b8b10-4b8e11` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_multi.c |

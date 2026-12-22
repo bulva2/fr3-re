@@ -55,7 +55,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return get_ui_stats_screen();
 		case UI_MODULE_DRIVER_NAME_ENTRY:
 		case UI_MODULE_HIGH_SCORE_NAME_ENTRY:
-			return func_4b6ba0();
+			return get_ui_keyboard_screen();
 		case UI_MODULE_DRIVER_RATING:
 			return func_4d01a0();
 		case UI_MODULE_DRIVER_RECORDS:
@@ -81,7 +81,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_PAUSE_INSTRUCTIONS:
 			return func_4b6240();
 		case UI_MODULE_LANGUAGE:
-			return func_4b7310();
+			return get_ui_language_screen();
 		case UI_MODULE_LOADING_ATTRACT_MODE:
 		case UI_MODULE_LOADING_RACE:
 			return get_ui_loading_screen();
