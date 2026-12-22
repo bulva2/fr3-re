@@ -20,7 +20,6 @@ extern int func_436a70(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
 extern float func_437f60(TRACK_ANIMATION *camera);
 extern void func_438120(TRACK_ANIMATION *camera, float t, VIEWPOINT *vp);
 extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
-extern TRACK_SECTOR *func_45e520(float x, float z);
 extern TRACK_OBJECT_PLACEMENT *func_465280(object_3d_id_number object, int index);
 extern struct SCENE_LIGHT *func_465590(VECTOR *position);
 
@@ -29,28 +28,28 @@ void reset_track_moveable_objects(void)
 {
 	int count;
 
-	if (!track_3d_database.objects_scene)
+	if (!track_data.objects_scene)
 		return;
-	for (count = 0; count < track_3d_database.number_of_moveable_objects; count++)
+	for (count = 0; count < track_data.number_of_moveable_objects; count++)
 	{
-		TRACK_OBJECT_PLACEMENT *placement = &track_3d_database.objects_scene->placements[track_3d_database.moveable_objects[count].index];
+		TRACK_OBJECT_PLACEMENT *placement = &track_data.objects_scene->placements[track_data.moveable_objects[count].index];
 		VIEWPOINT vp;
 
 		func_42a2a0(&vp, -placement->heading, -placement->pitch, placement->roll, placement->x, placement->y, placement->z);
-		if (track_3d_database.moveable_objects[count].has_parent)
+		if (track_data.moveable_objects[count].has_parent)
 		{
 			TRACK_OBJECT_PLACEMENT *parent = func_465280(placement->object,
-				track_3d_database.moveable_objects[count].parent_index);
+				track_data.moveable_objects[count].parent_index);
 			VIEWPOINT parent_vp;
 
 			func_42a2a0(&parent_vp, -parent->heading, -parent->pitch, parent->roll, parent->x, parent->y, parent->z);
-			func_42c710(&track_3d_database.moveable_objects[count].instance->vp, &parent_vp, &vp);
-			update_track_moveable_object_sector(&track_3d_database.moveable_objects[count]);
+			func_42c710(&track_data.moveable_objects[count].instance->vp, &parent_vp, &vp);
+			update_track_moveable_object_sector(&track_data.moveable_objects[count]);
 		}
 		else
 		{
-			copy_viewpoint(&track_3d_database.moveable_objects[count].instance->vp, &vp);
-			update_track_moveable_object_sector(&track_3d_database.moveable_objects[count]);
+			copy_viewpoint(&track_data.moveable_objects[count].instance->vp, &vp);
+			update_track_moveable_object_sector(&track_data.moveable_objects[count]);
 		}
 	}
 }
@@ -59,7 +58,7 @@ void reset_track_moveable_objects(void)
 void reset_track_moveable_object(TRACK_MOVEABLE_OBJECT *object)
 {
 	int index = object->index;
-	TRACK_OBJECT_PLACEMENT *placement = &track_3d_database.objects_scene->placements[index];
+	TRACK_OBJECT_PLACEMENT *placement = &track_data.objects_scene->placements[index];
 
 	func_42a2a0(&object->instance->vp, -placement->heading, -placement->pitch, placement->roll, placement->x, placement->y, placement->z);
 	update_track_moveable_object_sector(object);
@@ -70,7 +69,7 @@ void update_track_moveable_object_sector(TRACK_MOVEABLE_OBJECT *object)
 {
 	float x = object->instance->vp.position.x;
 	float z = object->instance->vp.position.z;
-	TRACK_SECTOR *new_sector = func_45e520(x, z);
+	TRACK_SECTOR *new_sector = get_track_sector_from_position(x, z);
 	TRACK_SECTOR *old_sector = object->sector;
 
 	if (new_sector != old_sector)
@@ -106,10 +105,10 @@ void update_track_moveable_object_sector(TRACK_MOVEABLE_OBJECT *object)
 // FUNCTION: 0x4642a0
 void update_track_animated_textures(float delta_time)
 {
-	int i;
+	int j;
 	void **textures;
 	float offset;
-	int j;
+	int i;
 	int source;
 	int step_value;
 	VIEWPOINT rotate;
@@ -119,18 +118,18 @@ void update_track_animated_textures(float delta_time)
 	float animation_timelength;
 	VIEWPOINT combined;
 	int target;
-	int count;
 	void **target_texture;
+	int count;
 
 	if (!track_system_track_loaded)
 		return;
-	for (count = 0; count < track_number_of_texture_transformations; count++)
+	for (count = 0; count < track_texture_transforms.number_of_transforms; count++)
 	{
-		TRACK_TEXTURE_TRANSFORM *transform = &track_texture_transforms[count];
+		TRACK_TEXTURE_TRANSFORM *transform = &track_texture_transforms.transforms[count];
 
 		switch (transform->type)
 		{
-			case TRACK_TEXTURE_TRANSFORM_6:
+			case TRACK_TEXTURE_TRANSFORM_WAVES:
 				func_42c2c0(&transform->transform);
 				transform->transform.zv.x = 0.0f;
 				transform->transform.zv.y = transform->time;
@@ -141,7 +140,7 @@ void update_track_animated_textures(float delta_time)
 					transform->time += 1.0f;
 				break;
 
-			case TRACK_TEXTURE_TRANSFORM_7:
+			case TRACK_TEXTURE_TRANSFORM_WAVES2:
 				func_42c2c0(&transform->transform);
 				transform->transform.zv.x = 0.0f;
 				transform->transform.zv.y = transform->time;
@@ -229,7 +228,7 @@ void update_track_animated_textures(float delta_time)
 					transform->time += 1.0f;
 				break;
 
-			case TRACK_TEXTURE_TRANSFORM_5:
+			case TRACK_TEXTURE_TRANSFORM_SURF:
 				func_42c2c0(&transform->transform);
 				offset = sin(transform->time * 2.0f * PI);
 				sine = 0.075;
@@ -247,13 +246,13 @@ void update_track_animated_textures(float delta_time)
 			default:
 #line 414 "\modules5\track\trackupt.c"
 				set_error_location(__FILE__, __LINE__, 0);
-				error_printf("Unable to animate a track texture transform - unknown type: %d", track_texture_transforms[count].type);
+				error_printf("Unable to animate a track texture transform - unknown type: %d", track_texture_transforms.transforms[count].type);
 				break;
 		}
 	}
-	for (i = 0; i < track_3d_database.number_of_animating_objects; i++)
+	for (i = 0; i < track_data.number_of_animating_objects; i++)
 	{
-		TRACK_ANIMATING_OBJECT *anim = &track_3d_database.animating_objects[i];
+		TRACK_ANIMATING_OBJECT *anim = &track_data.animating_objects[i];
 
 		anim->time_elapsed_since_last_trigger += delta_time;
 		if (anim->currently_animating || anim->continuous)
@@ -292,8 +291,8 @@ void update_track_animated_textures(float delta_time)
 	for (count = 0; count < NUMBER_OF_TRACK_ANIMATED_TEXTURES; count++)
 	{
 		void **source_texture_ptr;
+		TRACK_ANIMATED_TEXTURE *texture = &track_data.animated_textures[count];
 		void *source_texture;
-		TRACK_ANIMATED_TEXTURE *texture = &track_3d_database.animated_textures[count];
 
 		if (texture->target_texture_index != -1)
 		{
@@ -318,9 +317,9 @@ void update_track_animated_textures(float delta_time)
 			}
 		}
 	}
-	for (j = 0; j < track_3d_database.number_of_camera_flashes; j++)
+	for (j = 0; j < track_data.number_of_camera_flashes; j++)
 	{
-		TRACK_CAMERA_FLASH *flash = &track_3d_database.camera_flashes_array[j];
+		TRACK_CAMERA_FLASH *flash = &track_data.camera_flashes_array[j];
 
 		flash->delta_time -= delta_time;
 		if (flash->delta_time < 0.0f)
@@ -329,7 +328,7 @@ void update_track_animated_textures(float delta_time)
 	{
 		TRACK_TIMED_OBJECT *object;
 
-		for (object = track_3d_database.timed_objects; object; object = object->next)
+		for (object = track_data.timed_objects; object; object = object->next)
 		{
 			object->instance->data_71_0 = 1;
 			object->time += delta_time;
@@ -349,10 +348,10 @@ void update_track_animated_objects(int number_of_trigger_positions, VECTOR *posi
 	int in_trigger_area;
 	int trigger_position_index;
 
-	db = func_438680(track_3d_database.animations_id);
-	for (animated_object_index = 0; animated_object_index < track_3d_database.number_of_animating_objects; animated_object_index++)
+	db = func_438680(track_data.database_id);
+	for (animated_object_index = 0; animated_object_index < track_data.number_of_animating_objects; animated_object_index++)
 	{
-		anim = &track_3d_database.animating_objects[animated_object_index];
+		anim = &track_data.animating_objects[animated_object_index];
 		if (!anim->continuous)
 		{
 			coverage_mesh_index = (unsigned int)anim->camera->id >> 16;
@@ -387,7 +386,7 @@ void set_track_object_light(TRACK_OBJECT_INSTANCE *instance)
 {
 	instance->lit = 0;
 	instance->light = NULL;
-	if (OBJECT_3D_ID_VALID(track_3d_database.lights_id))
+	if (OBJECT_3D_ID_VALID(track_data.objects_id))
 	{
 		instance->light = func_465590(&instance->vp.position);
 		if (instance->light)

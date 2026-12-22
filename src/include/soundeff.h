@@ -139,8 +139,8 @@ extern void update_animated_sounds(ENTITY *en);
 extern void update_reverb_ranges(ENTITY *en);
 
 /* not decompiled yet */
-extern int func_45e6a0(void);
-extern TRACK_ANIMATING_OBJECT *func_45e6b0(void);
+extern int get_track_number_of_animating_objects(void);
+extern TRACK_ANIMATING_OBJECT *get_track_animating_objects(void);
 extern char *func_49c580(void);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void func_4e4cd0(ENTITY *director, int active);

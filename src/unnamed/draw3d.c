@@ -97,15 +97,15 @@ extern void draw_speed_streaks(float x1, float y1, float x2, float y2, float cen
 extern void func_45d590(float x, float strength);
 extern void func_45d720(void);
 extern void func_45dab0(void);
-extern object_3d_id_number func_45e620(void);
-extern object_3d_id_number func_45e630(void);
-extern RGB_COLOUR func_45e6c0(void);
-extern float func_45e6d0(void);
-extern float func_45e6e0(void);
-extern int func_45e6f0(void);
-extern void *func_45e720(void);
-extern VECTOR func_45e730(void);
-extern RGB_COLOUR func_45e7a0(void);
+extern object_3d_id_number get_track_horizon_id(void);
+extern object_3d_id_number get_track_mini_horizon_id(void);
+extern RGB_COLOUR get_track_fog_colour(void);
+extern float get_track_fog_start(void);
+extern float get_track_fog_end(void);
+extern int get_track_pc_full_fog_flag(void);
+extern void *get_track_sun_reflection_flare_texture(void);
+extern VECTOR get_track_sun_position(void);
+extern RGB_COLOUR get_track_light_diffuse_colour(void);
 extern void update_track_animated_textures(float delta_time);
 extern void update_track_animated_objects(int x, VECTOR *position);
 extern void func_465480(void);
@@ -265,16 +265,16 @@ void draw_application_horizon_objects(void)
 	float fog;
 
 	func_442d30(0);
-	colour = func_45e6c0();
+	colour = get_track_fog_colour();
 	fog = (float)colour.a * (1.0f / 255.0f);
 	if (fog == 0.0f)
 		fog = 1.0f;
-	if (func_45e6f0())
-		set_3d_fog_distances(main_3d_env, func_45e6d0(), func_45e6e0());
-	else if (OBJECT_3D_ID_VALID(func_45e620()))
-		set_3d_fog_distances(main_3d_env, func_45e6d0(), get_object_3d_radius(func_45e620()) / fog);
+	if (get_track_pc_full_fog_flag())
+		set_3d_fog_distances(main_3d_env, get_track_fog_start(), get_track_fog_end());
+	else if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
+		set_3d_fog_distances(main_3d_env, get_track_fog_start(), get_object_3d_radius(get_track_horizon_id()) / fog);
 	else
-		set_3d_fog_distances(main_3d_env, func_45e6d0(), 4000.0f / fog);
+		set_3d_fog_distances(main_3d_env, get_track_fog_start(), 4000.0f / fog);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
@@ -303,12 +303,12 @@ void draw_application_horizon_objects(void)
 						default:
 							func_445a30(render_info->flare_list);
 							func_465480();
-							if (OBJECT_3D_ID_VALID(func_45e620()))
-								func_4371a0(func_45e620());
+							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
+								func_4371a0(get_track_horizon_id());
 							break;
 						case RENDER_TARGET_ENVMAP:
-							if (OBJECT_3D_ID_VALID(func_45e630()))
-								func_4371a0(func_45e630());
+							if (OBJECT_3D_ID_VALID(get_track_mini_horizon_id()))
+								func_4371a0(get_track_mini_horizon_id());
 							break;
 					}
 					end_rendering_system();
@@ -374,14 +374,14 @@ void draw_application_track_sectors(void)
 	int render_target;
 
 	func_442d30(0);
-	colour = func_45e6c0();
+	colour = get_track_fog_colour();
 	fog = (float)colour.a * (1.0f / 255.0f);
 	if (fog == 0.0f)
 		fog = 1.0f;
-	if (func_45e6f0())
-		set_3d_fog_distances(main_3d_env, func_45e6d0(), func_45e6e0());
+	if (get_track_pc_full_fog_flag())
+		set_3d_fog_distances(main_3d_env, get_track_fog_start(), get_track_fog_end());
 	else
-		set_3d_fog_distances(main_3d_env, func_45e6d0(), 1000.0f / fog);
+		set_3d_fog_distances(main_3d_env, get_track_fog_start(), 1000.0f / fog);
 	bias = -1.0f;
 	func_416860(0, 8, *(unsigned int *)&bias);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
@@ -441,12 +441,12 @@ void draw_application_track_sectors(void)
 					render_info->visible_sector_offset = number_of_visible_sectors;
 					render_info->number_of_visible_sectors = number_of_sectors;
 					number_of_visible_sectors += number_of_sectors;
-					if (func_45e720())
+					if (get_track_sun_reflection_flare_texture())
 					{
-						VECTOR sun_position = func_45e730();
-						RGB_COLOUR sun_colour = func_45e7a0();
+						VECTOR sun_position = get_track_sun_position();
+						RGB_COLOUR sun_colour = get_track_light_diffuse_colour();
 
-						func_446d30(func_45e720(), &sun_position, &sun_colour, 1.0f);
+						func_446d30(get_track_sun_reflection_flare_texture(), &sun_position, &sun_colour, 1.0f);
 					}
 					draw_3d_scene(0);
 					render_tyremarks();
@@ -622,7 +622,7 @@ void draw_application_3d_fog_effect(void)
 		func_51a920(render_info, 0, 0, 0);
 		if (begin_rendering_system())
 		{
-			func_44cc40(func_45e7a0());
+			func_44cc40(get_track_light_diffuse_colour());
 			end_rendering_system();
 		}
 	}

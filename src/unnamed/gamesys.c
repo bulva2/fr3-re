@@ -12,6 +12,7 @@
 #include <gf_extrn.h>
 #include <parser.h>
 #include <ui_init.h>
+#include <trackdb.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -41,8 +42,6 @@ extern void set_event_stack_debug_output(int active);
 extern int func_40f380(void);
 extern void func_413e90(void);
 extern void func_421650(int x);
-extern void func_45dac0(char *directory, float range);
-extern void func_45dcd0(char *filename);
 extern void func_467f10(void (*a)(void), void (*b)(void), void (*c)(void));
 extern void func_491ab0(void);
 extern void func_491b00(void);
@@ -105,8 +104,8 @@ void initialise_game_systems(void)
 	initialise_save_game();
 	initialise_replay_system();
 	initialise_entity_system(2000);
-	func_45dac0("3ddata\\tracks", 4000.0f);
-	func_45dcd0("data\\ascii\\trk_part.tpe");
+	initialise_track_system("3ddata\\tracks", 4000.0f);
+	initialise_track_particle_effects("data\\ascii\\trk_part.tpe");
 	func_467f10(func_528750, func_528fc0, func_52a220);
 	initialise_application_track_system();
 	func_495a70();

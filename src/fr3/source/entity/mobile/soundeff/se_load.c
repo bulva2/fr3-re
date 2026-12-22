@@ -194,11 +194,11 @@ void load_static_sound_lap_play(STATIC_SOUND *sound, TAG_MEMORY_FILE *file_ptr)
 int load_animated_sounds(ENTITY *en, TAG_MEMORY_FILE *file_ptr)
 {
 	int loaded = 0;
-	TRACK_ANIMATING_OBJECT *objects = func_45e6b0();
+	TRACK_ANIMATING_OBJECT *objects = get_track_animating_objects();
 
 	if (objects)
 	{
-		int number_of_objects = func_45e6a0();
+		int number_of_objects = get_track_number_of_animating_objects();
 		char name[SOUND_EFFECT_NAME_LENGTH];
 		SOUND_EFFECT_SAMPLE sample;
 		int type;

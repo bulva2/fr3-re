@@ -101,7 +101,7 @@ void update_static_sound(ENTITY *en, SOUND_EFFECT_SAMPLE *sample)
 // FUNCTION: 0x4dc0f0
 void update_animated_sounds(ENTITY *en)
 {
-	TRACK_ANIMATING_OBJECT *objects = func_45e6b0();
+	TRACK_ANIMATING_OBJECT *objects = get_track_animating_objects();
 
 	if (objects)
 	{

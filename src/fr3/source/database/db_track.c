@@ -6,6 +6,7 @@
 #include "database.h"
 #include "surface.h"
 #include <db_track.h>
+#include <trackdb.h>
 
 #define TRACK_MEMORY_POOL 20
 #define TEXT_ENUM_NAME_LENGTH 32
@@ -35,7 +36,6 @@ typedef struct
 	char **texture_names;
 } TRACK_OBJECT_DATABASE;
 
-extern int func_45e5f0(void);
 extern TRACK_OBJECT_DATABASE *func_438680(int id);
 extern char *func_49c790(void);
 extern int strnicmp(const char *s1, const char *s2, size_t len);
@@ -284,7 +284,7 @@ void initialise_track_surface_database(void)
 {
 	int count;
 	int total;
-	TRACK_OBJECT_DATABASE *db = func_438680(func_45e5f0());
+	TRACK_OBJECT_DATABASE *db = func_438680(get_track_database_id());
 
 	if (!db)
 	{

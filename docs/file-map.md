@@ -142,7 +142,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 131 | `452fa0-45676f` | 19 |  | ? |  |
 | 132 | `456770-459d0e` | 14 |  | ? |  |
 | 133 | `459d10-45dabb` | 32 |  | ? |  |
-| 134 | `45dac0-45e806` | 52 |  | ? |  |
+| 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? |  |
 | 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c |  |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |

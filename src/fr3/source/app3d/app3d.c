@@ -117,18 +117,18 @@ extern void func_445a30(void *flare_list);
 extern void func_447d90(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
 extern void func_448100(VIEWPOINT *vp);
 extern void func_448400(void);
-extern int func_45dce0(void);
-extern LIST_REQUEST *func_45ddf0(void);
-extern int func_45e3c0(void);
-extern int func_45e3d0(void);
-extern int func_45e3e0(float x, float z, int *column, int *row);
-extern object_3d_id_number func_45e610(void);
-extern float func_45e660(void);
-extern RGB_COLOUR func_45e6c0(void);
-extern VECTOR func_45e760(void);
-extern RGB_COLOUR func_45e790(void);
-extern RGB_COLOUR func_45e7a0(void);
-extern float func_45e7e0(void);
+extern int get_track_system_track_loaded(void);
+extern LIST_REQUEST *get_track_translucent_texture_list(void);
+extern int get_track_sector_grid_width(void);
+extern int get_track_sector_grid_height(void);
+extern int get_track_sector_indices_from_position(float x, float z, int *column, int *row);
+extern object_3d_id_number get_track_objects_id(void);
+extern float get_track_sector_size(void);
+extern RGB_COLOUR get_track_fog_colour(void);
+extern VECTOR get_track_light_direction(void);
+extern RGB_COLOUR get_track_light_ambient_colour(void);
+extern RGB_COLOUR get_track_light_diffuse_colour(void);
+extern float get_track_car_headlight_strength(void);
 extern void func_464bb0(void *list);
 extern SCENE_LIGHT *func_465590(VECTOR *position);
 extern float func_466720(INSTANCE_3D *instance);
@@ -292,7 +292,7 @@ void build_application_dynamic_object_lists(void)
 		merge_texture_lists(application_translucent_textures, &misc_request);
 	}
 	func_464bb0(application_misc_object_textures);
-	merge_texture_lists(application_translucent_textures, func_45ddf0());
+	merge_texture_lists(application_translucent_textures, get_track_translucent_texture_list());
 	for (car = 0; car < number_of_application_car_objects; car++)
 	{
 		shadow_request.size = func_43e920(application_car_objects[car].inst3d, application_car_objects[car].inst3d->id,
@@ -361,7 +361,7 @@ void update_application_dynamic_objects(float delta_time)
 
 	blend_time *= 10.0;
 	delta_time = (float)blend_time;
-	if (!OBJECT_3D_ID_VALID(func_45e610()))
+	if (!OBJECT_3D_ID_VALID(get_track_objects_id()))
 		return;
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
@@ -378,13 +378,13 @@ void update_application_dynamic_objects(float delta_time)
 				car->previous_light = *car->track_light;
 			else
 			{
-				car->previous_light.direction = func_45e760();
-				colour = func_45e7a0();
+				car->previous_light.direction = get_track_light_direction();
+				colour = get_track_light_diffuse_colour();
 				car->previous_light.colour.r = colour.r / 255.0f;
 				car->previous_light.colour.g = colour.g / 255.0f;
 				car->previous_light.colour.b = colour.b / 255.0f;
 				car->previous_light.colour.a = colour.a / 255.0f;
-				colour = func_45e790();
+				colour = get_track_light_ambient_colour();
 				car->previous_light.ambient.r = colour.r / 255.0f;
 				car->previous_light.ambient.g = colour.g / 255.0f;
 				car->previous_light.ambient.b = colour.b / 255.0f;
@@ -395,13 +395,13 @@ void update_application_dynamic_objects(float delta_time)
 				car->next_light = *scene_light;
 			else
 			{
-				car->next_light.direction = func_45e760();
-				colour = func_45e7a0();
+				car->next_light.direction = get_track_light_direction();
+				colour = get_track_light_diffuse_colour();
 				car->next_light.colour.r = colour.r / 255.0f;
 				car->next_light.colour.g = colour.g / 255.0f;
 				car->next_light.colour.b = colour.b / 255.0f;
 				car->next_light.colour.a = colour.a / 255.0f;
-				colour = func_45e790();
+				colour = get_track_light_ambient_colour();
 				car->next_light.ambient.r = colour.r / 255.0f;
 				car->next_light.ambient.g = colour.g / 255.0f;
 				car->next_light.ambient.b = colour.b / 255.0f;
@@ -501,7 +501,7 @@ void insert_car_object_into_application(ENTITY *en, INSTANCE_3D *instance, int c
 	application_car_objects[number_of_application_car_objects].light_blend = 0.0f;
 	application_car_objects[number_of_application_car_objects].track_light = 0;
 	application_car_objects[number_of_application_car_objects].phase = 0.0f;
-	if (OBJECT_3D_ID_VALID(func_45e610()))
+	if (OBJECT_3D_ID_VALID(get_track_objects_id()))
 		application_car_objects[number_of_application_car_objects].track_light = func_465590(&instance->vp.position);
 	if (application_car_objects[number_of_application_car_objects].track_light)
 	{
@@ -746,7 +746,7 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 	CAR_LIGHT *brake_light;
 	float brake_strength;
 	VECTOR offset;
-	float headlight_strength = func_45e7e0();
+	float headlight_strength = get_track_car_headlight_strength();
 	RGB_COLOUR col;
 	int r;
 	CAR_LIGHT *headlight;
@@ -880,9 +880,9 @@ void func_515e50(void)
 {
 	reset_3d_scene_render_list_system();
 	func_4459d0();
-	if (func_45dce0())
+	if (get_track_system_track_loaded())
 	{
-		RGB_COLOUR colour = func_45e6c0();
+		RGB_COLOUR colour = get_track_fog_colour();
 
 		if (colour.a)
 		{
@@ -944,7 +944,7 @@ void process_shadows(void)
 
 	if (!func_443090(0))
 		return;
-	light_direction = func_45e760();
+	light_direction = get_track_light_direction();
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		float x;
@@ -1033,9 +1033,9 @@ void func_516220(void)
 
 	if (!number_of_application_misc_objects)
 		return;
-	application_misc_sector_size = func_45e660();
-	application_misc_object_sector_width = func_45e3c0();
-	application_misc_object_sector_height = func_45e3d0();
+	application_misc_sector_size = get_track_sector_size();
+	application_misc_object_sector_width = get_track_sector_grid_width();
+	application_misc_object_sector_height = get_track_sector_grid_height();
 	size = application_misc_object_sector_height * application_misc_object_sector_width * sizeof(MISC_OBJECT_SECTOR);
 	misc_object_sectors = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D), size, 0);
 	memset(misc_object_sectors, 0, size);
@@ -1109,7 +1109,7 @@ void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info)
 	if (!misc_object_sectors)
 		return;
 	scan_origin = get_render_target_scan_origin(render_info);
-	if (!func_45e3e0(scan_origin->x, scan_origin->z, &column, &row))
+	if (!get_track_sector_indices_from_position(scan_origin->x, scan_origin->z, &column, &row))
 		return;
 	for (z = -render_info->sector_scan_radius / 4; z <= render_info->sector_scan_radius / 4; z++)
 		for (x = -render_info->sector_scan_radius / 4; x <= render_info->sector_scan_radius / 4; x++)
@@ -1159,7 +1159,7 @@ MISC_OBJECT_SECTOR *func_5165c0(float x, float z)
 	int column;
 	int row;
 
-	if (func_45e3e0(x, z, &column, &row))
+	if (get_track_sector_indices_from_position(x, z, &column, &row))
 		return &misc_object_sectors[row * application_misc_object_sector_width + column];
 	return 0;
 }

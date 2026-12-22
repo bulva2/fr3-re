@@ -57,8 +57,8 @@ typedef struct
 
 extern TRACK_VERTICES *data_8f9e70;
 
-extern int func_45e170(void);
-extern TRACK_OBJECT *func_45e180(void);
+extern int get_track_number_of_moveable_objects(void);
+extern TRACK_OBJECT *get_track_moveable_objects(void);
 extern void reset_track_moveable_objects(void);
 extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
 extern float *func_43e200(object_3d_id_number id);
@@ -82,11 +82,11 @@ extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, floa
 void initialise_obstacle_entities(void)
 {
 	ENTITY *last_en = 0;
-	int object_count = func_45e170();
+	int object_count = get_track_number_of_moveable_objects();
 
 	if (object_count > 0)
 	{
-		TRACK_OBJECT *object_list = func_45e180();
+		TRACK_OBJECT *object_list = get_track_moveable_objects();
 		float interpolant = 0.0f;
 		int loop;
 

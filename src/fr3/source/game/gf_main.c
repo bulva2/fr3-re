@@ -160,7 +160,7 @@ extern void initialise_body_database_sub_object_ids(int database_id);
 extern void walk_body_database(void);
 extern void initialise_material_database_sub_object_ids(int database_id);
 extern void walk_material_database(void);
-extern int func_45e5f0(void);
+extern int get_track_database_id(void);
 extern void func_45e840(char *track_name, int single_player);
 extern void func_461960(void);
 extern void func_4619d0(void);
@@ -415,8 +415,8 @@ void application_load_track(void)
 		func_45e840(track_name, 0);
 	initialise_track_surface_database();
 	func_528640(track_name);
-	initialise_body_database_sub_object_ids(func_45e5f0());
-	initialise_material_database_sub_object_ids(func_45e5f0());
+	initialise_body_database_sub_object_ids(get_track_database_id());
+	initialise_material_database_sub_object_ids(get_track_database_id());
 	func_467f90(data_8f9e70->data_48, data_8f9e70->data_94);
 }
 

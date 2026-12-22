@@ -6,11 +6,11 @@
 #include <ent_data.h>
 #include <gameflow.h>
 #include <director.h>
+#include <trackdb.h>
 
 #define MAX_FIELD_OF_VIEW 45.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern float func_45e710(void);
 extern int func_4eb5d0(ENTITY *session);
 extern int func_4eb5f0(ENTITY *session);
 extern int func_4eb610(ENTITY *session);
@@ -110,7 +110,7 @@ int get_director_camera_depth_of_field(ENTITY *director, float *intensity)
 			active = 1;
 			field_of_view = ((CAMERA_ENTITY *)camera->data)->field_of_view;
 			zoom = CLAMP(field_of_view, 0.0f, MAX_FIELD_OF_VIEW) / MAX_FIELD_OF_VIEW;
-			*intensity = func_45e710() * zoom;
+			*intensity = get_track_heathaze_strength() * zoom;
 		}
 	}
 	return active;

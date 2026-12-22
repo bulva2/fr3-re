@@ -6,8 +6,8 @@
 #include <misc3d.h>
 #include <efftex.h>
 
-extern object_3d_id_number func_45e5f0(void);
-extern TEXTURE *func_45e7b0(void);
+extern object_3d_id_number get_track_database_id(void);
+extern TEXTURE *get_track_lights_texture(void);
 extern void func_445990(void);
 extern void func_4459b0(int flare_type, TEXTURE *texture, TEXTURE *specular_texture);
 extern void func_4459c0(int reflection, TEXTURE *texture);
@@ -89,7 +89,7 @@ void create_particle_texture_slots(void)
 // FUNCTION: 0x51a3b0
 void register_particle_flare_and_skid_textures(void)
 {
-	object_3d_id_number track_id = func_45e5f0();
+	object_3d_id_number track_id = get_track_database_id();
 	object_3d_id_number misc_id = get_misc_3d_database_id();
 	TEXTURE *smoke_and_dust_texture = func_43d760(track_id, "SMOKEANDDUST");
 	TEXTURE *texture;
@@ -122,7 +122,7 @@ void register_particle_flare_and_skid_textures(void)
 	func_4459b0(4, texture, texture);
 	func_4459c0(0, func_43d760(track_id, "LENSE_REFLECTION"));
 	func_4459c0(1, func_43d760(track_id, "LENSE_REFLECTION2"));
-	func_4459b0(1, func_45e7b0(), 0);
+	func_4459b0(1, get_track_lights_texture(), 0);
 	func_4699d0(dust_texture_slot, smoke_and_dust_texture);
 	texture = func_43d760(misc_id, "TYRE");
 	if (texture)

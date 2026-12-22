@@ -231,10 +231,10 @@ extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern RGB_COLOUR func_418040(TEXTURE *texture);
 extern float *func_43e200(object_3d_id_number id);
 extern void set_skid_texture_v(float alpha);
-extern TRACK_SECTOR *func_45e520(float x, float z);
-extern VECTOR func_45e760(void);
-extern RGB_COLOUR func_45e790(void);
-extern RGB_COLOUR func_45e7a0(void);
+extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
+extern VECTOR get_track_light_direction(void);
+extern RGB_COLOUR get_track_light_ambient_colour(void);
+extern RGB_COLOUR get_track_light_diffuse_colour(void);
 extern TERRAIN_CACHE *func_466e60(MEMORY_POOL pool);
 extern void func_466f00(MEMORY_POOL pool, TERRAIN_CACHE *terrain_cache);
 extern object_3d_id_number func_466f10(TERRAIN_CACHE *terrain_cache);
@@ -552,8 +552,8 @@ RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR inpu
 
 	if (!(inst3d->flags & 4))
 	{
-		RGB_COLOUR track_ambient_light = func_45e790();
-		RGB_COLOUR track_diffuse_light = func_45e7a0();
+		RGB_COLOUR track_ambient_light = get_track_light_ambient_colour();
+		RGB_COLOUR track_diffuse_light = get_track_light_diffuse_colour();
 
 		light_red = (float)track_ambient_light.r + track_diffuse_light.r;
 		light_green = (float)track_ambient_light.g + track_diffuse_light.g;
@@ -1124,9 +1124,9 @@ void set_tyremark_light(VECTOR *direction)
 	VECTOR light;
 	float dot;
 
-	light.x = func_45e760().z;
+	light.x = get_track_light_direction().z;
 	light.y = 0.0f;
-	light.z = -func_45e760().x;
+	light.z = -get_track_light_direction().x;
 	light.w = 1.0f;
 	vector_xyz_safe_normalise_function(&light, &light);
 	dot = vector_xyz_dot_product_function(direction, &light);
@@ -1138,7 +1138,7 @@ void set_tyremark_light(VECTOR *direction)
 // FUNCTION: 0x519db0
 void start_new_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left, VECTOR right, int effect_id, RGB_COLOUR colour)
 {
-	TRACK_SECTOR *sector = func_45e520(left.x, left.z);
+	TRACK_SECTOR *sector = get_track_sector_from_position(left.x, left.z);
 
 	if (sector)
 	{

@@ -9,7 +9,9 @@
 #include <obj3d.h>
 #include <safemem.h>
 #include <safestr.h>
+#include <trackpt.h>
 #include <vector.h>
+#include <trackdb.h>
 
 #define MAX_TRACK_PARTICLE_EFFECTS 32
 #define MAX_LINE_LENGTH 256
@@ -31,14 +33,6 @@ typedef struct
 	char unknown_b0[0x10];
 } TRACK_PARTICLE_EFFECT;
 
-typedef struct
-{
-	unsigned int type : 8;
-	unsigned int unknown_8 : 4;
-	unsigned int database : 4;
-	unsigned int number : 16;
-} OBJECT_3D_ID_BITS;
-
 /* known members only */
 typedef struct
 {
@@ -53,7 +47,7 @@ typedef struct
 	float roll;
 } SCENE_OBJECT;
 
-typedef struct
+typedef struct SCENE
 {
 	char unknown_0[8];
 	short number_of_objects;
@@ -63,20 +57,10 @@ typedef struct
 
 typedef struct
 {
-	void **types;
-	void **emitters;
-	int number_of_emitters;
-	SCENE *scene;
-	OBJECT_3D_ID_BITS id;
-} TRACK_PARTICLES;
-
-typedef struct
-{
 	char name[0x40];
 	void (*function)(char *text);
 } SCRIPT_COMMAND;
 
-extern int func_45e5f0(void);
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(int database_id, char *name);
 extern SCENE *func_4386b0(int id);
 extern void func_42a2a0(VIEWPOINT *result, float heading, float pitch, float roll, float x, float y, float z);
@@ -151,7 +135,7 @@ void find_track_particle_effects(void)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Couldn't find track particle effect: %s", track_particle_effects[loop].name);
 		}
 		track_particle_effects[loop].type = type;
-		track_particle_effects[loop].object_id = get_object_3d_sub_object_id_from_name(func_45e5f0(), track_particle_effects[loop].object_name);
+		track_particle_effects[loop].object_id = get_object_3d_sub_object_id_from_name(get_track_database_id(), track_particle_effects[loop].object_name);
 		if (!OBJECT_3D_ID_VALID(track_particle_effects[number_of_track_particle_effects].object_id))
 		{
 #line 178 "\modules5\track\trackpt.c"
