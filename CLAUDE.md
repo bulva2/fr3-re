@@ -815,5 +815,8 @@ Worked:
 - **A loop counter that is gone from the original (only the scaled `sub eax, 4` is left)** but kept as an extra `dec` in ours: start the index from
   another local (`int last = f() - 1; for (i = last; i >= 0; i--)`; gf_main.c, 12 to 0). `mov edx,[x]; push edx` next to a `push [mem]` is an int argument between floats.
 
+- **A constant store in the wrong scratch register plus a push too many** can be the branch order: `if (x >= -0.01 && x <= 0.01f) { ... } else y = 0.0f;`, not the zero first
+  (overtake.c, together with a local for a call's argument). Slots of two clamps swapped: `float delta = game_delta_time; x -= delta;`, a block-scoped local in each.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

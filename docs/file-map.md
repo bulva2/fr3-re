@@ -504,7 +504,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 493 | `4f1a10-4f230c` | 11 | 11 | ? | fr3/source/entity/gameplay/gamemode/drafting.c |
 | 494 | `4f2310-4f27ab` | 7 | 7 | ? | fr3/source/entity/gameplay/gamemode/duel.c |
 | 495 | `4f27b0-4f2dad` | 9 | 9 | ? | fr3/source/entity/gameplay/gamemode/eliminat.c |
-| 496 | `4f2db0-4f36c9` | 9 |  | ? |  |
+| 496 | `4f2db0-4f36c9` | 9 | 9 | ? | fr3/source/entity/gameplay/gamemode/overtake.c |
 | 497 | `4f36d0-4f3e89` | 11 | 11 | ? | fr3/source/entity/gameplay/gamemode/raceline.c |
 | 498 | `4f3e90-4f53ed` | 27 |  | ? |  |
 | 499 | `4f53f0-4f5bac` | 12 | 12 | ? | fr3/source/entity/gameplay/gamemode/seconds.c |
