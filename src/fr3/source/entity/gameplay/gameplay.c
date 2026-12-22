@@ -51,7 +51,7 @@ extern void func_52dac0(void *function);
 extern void func_4f3e90(int a);
 extern int func_492a30(void);
 extern void initialise_network_race(void);
-extern void func_4f1a10(void);
+extern void initialise_drafting_gameplay(void);
 extern void initialise_driving_skills_gameplay(float a, float b);
 extern void initialise_duel_gameplay(void);
 extern void initialise_elimination_gameplay(void);
@@ -117,7 +117,7 @@ void initialise_gameplay_system(int game_type)
 				goto online; /* the block sits after case 7 in the original */
 			break;
 		case GAME_TYPE_DRAFTING:
-			func_4f1a10();
+			initialise_drafting_gameplay();
 			break;
 		case GAME_TYPE_DRIVING_SKILLS:
 			initialise_driving_skills_gameplay(0.0f, 0.0f);

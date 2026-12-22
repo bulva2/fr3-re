@@ -807,5 +807,10 @@ Worked:
   returns first in the source, with the test inverted (3dobjbuf.c, 57 to 0 in one search over whole shapes). `if (list->head) list->head->pred = x;` right after
   `x->succ = list->head;` took a second register (ECX) that `if (x->succ)` didn't.
 
+- **`fld1; fld [x]; fadd st(n); fstp st(n)` with 8 bytes of frame nothing uses** is a `double` constant: `x += 1.0;`, not `1.0f` (drafting.c).
+- A value read through its own local before the arithmetic (`drafting = control->x - 0.25f; strength = drafting / 0.75f;`) is the "one more temp" cgtrace asks for when only a clamp's
+  ternary slots are swapped (drafting.c, 6 to 0). The order of the constants in CONST says which of two independent statements was written first.
+- **The order in which parameters are stored at entry** (pool, data, filename, width, data again) tells a parameter from its copy: the first store is the parameter's own home, the late one the local.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

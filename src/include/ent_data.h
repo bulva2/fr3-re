@@ -91,13 +91,18 @@ typedef struct CAR_CONTROL_STRUCT
 	float data_38;
 	char data_3c[0x38];
 	float boost;
+	char data_78[0x6c];
+	float data_e4;
+	float data_e8;
 } CAR_CONTROL;
 
 typedef struct CAR_DATA_208_STRUCT
 {
 	char data_0[0x44];
 	int data_44;
-	char data_48[0x10c];
+	char data_48[0x4];
+	int data_4c;
+	char data_50[0x104];
 	int data_154;
 	int data_158;
 	char data_15c[0x38];

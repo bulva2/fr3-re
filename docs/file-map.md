@@ -501,7 +501,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 490 | `4f0980-4f17bf` | 24 |  | \fr3\source\entity\gameplay\gp_misc.c |  |
 | 491 | `4f17c0-4f19d6` | 10 | 10 | ? | unnamed/gp_msgs.c |
 | 492 | `4f19e0-4f1a0b` | 2 | 2 | ? | unnamed/gp_updt.c |
-| 493 | `4f1a10-4f230c` | 11 |  | ? |  |
+| 493 | `4f1a10-4f230c` | 11 | 11 | ? | fr3/source/entity/gameplay/gamemode/drafting.c |
 | 494 | `4f2310-4f27ab` | 7 | 7 | ? | fr3/source/entity/gameplay/gamemode/duel.c |
 | 495 | `4f27b0-4f2dad` | 9 | 9 | ? | fr3/source/entity/gameplay/gamemode/eliminat.c |
 | 496 | `4f2db0-4f36c9` | 9 |  | ? |  |
