@@ -15,7 +15,7 @@ typedef struct
 extern INSTANCE_4371A0 *func_43f430(int object);
 extern void func_415b30(int a, int b, int c, int d);
 extern void func_416530(int a, int b);
-extern void func_43fb90(void);
+extern void draw_3d_translucent_scene(void);
 extern void func_4400c0(INSTANCE_4371A0 *instance, float time);
 extern void func_448c50(void);
 extern void func_449080(void);
@@ -38,7 +38,7 @@ void func_4371a0(int object)
 	func_4400c0(instance, 0.0f);
 	func_4490f0();
 	func_449080();
-	func_43fb90();
+	draw_3d_translucent_scene();
 	clear_3d_scene_nonzbuffered_objects();
 	func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
 }

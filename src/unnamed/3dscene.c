@@ -42,7 +42,7 @@ extern void initialise_3d_visibility_viewcone(void);
 extern void func_43f420(void);
 extern void func_441410(int system);
 extern void func_441e90(int mode);
-extern void func_440070(void);
+extern void set_billboard_viewpoint(void);
 extern void clear_3d_scene_zbuffered_objects(void);
 
 // FUNCTION: 0x43f4e0
@@ -119,7 +119,7 @@ int begin_rendering_system(void)
 				data_58fac0 = 1;
 				func_441e90(2);
 			}
-			func_440070();
+			set_billboard_viewpoint();
 		}
 		data_58f394 = 2;
 	}

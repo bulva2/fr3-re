@@ -16,7 +16,6 @@ static SCENE_SLOT_DRAWING_LIST *global_scene_slot_array = 0;
 static D_RENDER_LIST global_scene_render_list_array[MAXIMUM_RENDER_LISTS];
 static int current_global_scene_render_list_index;
 
-static void add_scene_slot_to_free_list(SCENE_SLOT_DRAWING_LIST *slot);
 
 // FUNCTION: 0x436f60
 void initialise_3d_render_list_system(void)
@@ -32,7 +31,7 @@ void initialise_3d_render_list_system(void)
 }
 
 // FUNCTION: 0x436fb0
-static void add_scene_slot_to_free_list(SCENE_SLOT_DRAWING_LIST *slot)
+void add_scene_slot_to_free_list(SCENE_SLOT_DRAWING_LIST *slot)
 {
 	slot->used = 0;
 	slot->pred = 0;

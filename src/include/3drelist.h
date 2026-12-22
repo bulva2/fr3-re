@@ -9,7 +9,10 @@ typedef struct SCENE_SLOT_DRAWING_LIST
 	int type;
 	void *texture_information;
 	float z;
-	char unknown[0x2c];
+	int inside_out;
+	void *object;
+	void *instance;
+	char unknown_24[0x20];
 } SCENE_SLOT_DRAWING_LIST;
 
 typedef struct
@@ -25,6 +28,7 @@ extern D_RENDER_LIST *current_3d_render_list;
 
 extern void initialise_3d_render_list_system(void);
 extern SCENE_SLOT_DRAWING_LIST *get_3d_scene_slot(void);
+extern void add_scene_slot_to_free_list(SCENE_SLOT_DRAWING_LIST *slot);
 extern void reset_3d_scene_render_list_system(void);
 extern D_RENDER_LIST *create_3d_scene_render_list(void);
 extern void set_current_3d_render_list(D_RENDER_LIST *render_list);

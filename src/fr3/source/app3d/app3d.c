@@ -102,8 +102,8 @@ extern int get_object_3d_instance_visibility(INSTANCE_3D *instance);
 extern int get_object_3d_shadow_bounding_box(int id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
-extern void func_43f830(INSTANCE_3D *instance);
-extern void func_43faf0(int x);
+extern void insert_object_into_3d_scene(INSTANCE_3D *instance);
+extern void draw_3d_scene(int x);
 extern void func_442d50(int a, int width, int height);
 extern void func_442e60(int a, int width, int height);
 extern void func_442f80(void);
@@ -329,8 +329,8 @@ void build_application_dynamic_object_lists(void)
 		if (begin_rendering_system())
 		{
 			for (count = 0; count < number_of_application_car_objects; count++)
-				func_43f830(instances[count]);
-			func_43faf0(1);
+				insert_object_into_3d_scene(instances[count]);
+			draw_3d_scene(1);
 			end_rendering_system();
 		}
 	}
@@ -586,7 +586,7 @@ void func_515610(APPLICATION_RENDER_SETTINGS *render_info)
 			int object;
 			int size;
 
-			func_43f830(car->inst3d);
+			insert_object_into_3d_scene(car->inst3d);
 			car->inst3d->shadowed = 0;
 			object = func_4386b0(car->inst3d->id);
 			size = func_4361c0(object, car->inst3d->unknown_c);
@@ -1145,7 +1145,7 @@ void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info)
 								(*sector->objects[loop])->translucent = 1;
 								(*sector->objects[loop])->translucency = 255 - (int)(range * 255.0f);
 							}
-							func_43f830(*sector->objects[loop]);
+							insert_object_into_3d_scene(*sector->objects[loop]);
 						}
 					}
 				}

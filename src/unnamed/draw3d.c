@@ -70,9 +70,9 @@ extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void flush_rendering_system(void);
 extern void wait_rendering_system(void);
-extern void func_43f830(void *instance);
-extern void func_43faf0(int x);
-extern void func_43fb90(void);
+extern void insert_object_into_3d_scene(void *instance);
+extern void draw_3d_scene(int x);
+extern void draw_3d_translucent_scene(void);
 extern void func_441830(int enabled);
 extern void func_441840(int enabled);
 extern void func_441850(int enabled);
@@ -248,8 +248,8 @@ void func_51aab0(void *instance)
 		func_51a920(render_info, 0, 0, 1);
 		if (begin_rendering_system())
 		{
-			func_43f830(instance);
-			func_43faf0(1);
+			insert_object_into_3d_scene(instance);
+			draw_3d_scene(1);
 			end_rendering_system();
 		}
 	}
@@ -448,7 +448,7 @@ void draw_application_track_sectors(void)
 
 						func_446d30(func_45e720(), &sun_position, &sun_colour, 1.0f);
 					}
-					func_43faf0(0);
+					draw_3d_scene(0);
 					func_46f440();
 					func_46f890();
 					if (render_target == RENDER_TARGET_MAIN && ((SESSION_ENTITY *)get_session_entity()->data)->data_54)
@@ -499,7 +499,7 @@ void draw_application_track_objects(void)
 							func_466260(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
 							break;
 					}
-					func_43faf0(0);
+					draw_3d_scene(0);
 					end_rendering_system();
 				}
 			}
@@ -534,7 +534,7 @@ void draw_application_misc_3d_objects(void)
 								func_5163f0(render_info);
 								break;
 						}
-						func_43faf0(0);
+						draw_3d_scene(0);
 						end_rendering_system();
 					}
 				}
@@ -569,7 +569,7 @@ void draw_application_3d_objects(void)
 						if (begin_rendering_system())
 						{
 							func_515610(render_info);
-							func_43faf0(0);
+							draw_3d_scene(0);
 							end_rendering_system();
 						}
 						break;
@@ -602,7 +602,7 @@ void draw_application_translucent_lists(void)
 				func_51a920(render_info, 0, 0, 0);
 				if (begin_rendering_system())
 				{
-					func_43fb90();
+					draw_3d_translucent_scene();
 					clear_3d_scene_nonzbuffered_objects();
 					end_rendering_system();
 				}
@@ -1097,7 +1097,7 @@ void func_51bda0(void)
 									}
 									car = car->prev;
 								}
-								func_43faf0(0);
+								draw_3d_scene(0);
 								end_rendering_system();
 							}
 							break;
@@ -1220,7 +1220,7 @@ void func_51c250(void)
 								}
 								car = car->prev;
 							}
-							func_43faf0(0);
+							draw_3d_scene(0);
 							end_rendering_system();
 						}
 						break;
@@ -1248,7 +1248,7 @@ void func_51c670(void)
 			{
 				draw_debug_lines();
 				draw_debug_objects();
-				func_43faf0(0);
+				draw_3d_scene(0);
 				end_rendering_system();
 			}
 		}

@@ -803,5 +803,9 @@ Worked:
 - **A constant for the next call loaded early, in the middle of a run of stores, marks a block edge** (the 75-instruction limit). `source = f(0, 0, 0); copy(layout, source);`
   instead of the nested call shifted the count by the right amount (hudpos.c, 6 to 0). Tables of constants: generate the source from the disassembly's store order.
 
+- **A list walk whose "end of list" block comes last** is `while (p) { if (z >= p->z) { insert; return; } else if (p->succ) p = p->succ; else { append; return; } }`: the block that
+  returns first in the source, with the test inverted (3dobjbuf.c, 57 to 0 in one search over whole shapes). `if (list->head) list->head->pred = x;` right after
+  `x->succ = list->head;` took a second register (ECX) that `if (x->succ)` didn't.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

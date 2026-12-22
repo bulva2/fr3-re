@@ -55,7 +55,7 @@ extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void func_42c9e0(float orientation[3][4], VECTOR *direction, float roll);
 extern int func_43d500(int object, char *name);
 extern OBJECT_3D_INSTANCE *func_43f430(int object);
-extern void func_43f830(OBJECT_3D_INSTANCE *instance);
+extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
 extern int func_44de80(RGB_COLOUR colour, VECTOR *start, VECTOR *end);
 
 void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha);
@@ -220,6 +220,6 @@ void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float sc
 		instance->scale_x = scale;
 		instance->scale_y = scale;
 		instance->scale_z = scale;
-		func_43f830(instance);
+		insert_object_into_3d_scene(instance);
 	}
 }
