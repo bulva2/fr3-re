@@ -59,7 +59,7 @@ extern TRACK_VERTICES *data_8f9e70;
 
 extern int func_45e170(void);
 extern TRACK_OBJECT *func_45e180(void);
-extern void func_464080(void);
+extern void reset_track_moveable_objects(void);
 extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
 extern float *func_43e200(object_3d_id_number id);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
@@ -159,7 +159,7 @@ void reset_obstacle_entities(void)
 {
 	ENTITY *track;
 
-	func_464080();
+	reset_track_moveable_objects();
 	for (track = func_4eaf30(); track; track = func_4eaf40(track))
 	{
 		ENTITY *en;

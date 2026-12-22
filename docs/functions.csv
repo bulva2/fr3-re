@@ -1215,7 +1215,7 @@ address,size,name,status,score
 0x004343c0,136,func_4343c0,matching,100.00
 0x00434450,169,func_434450,matching,100.00
 0x00434500,10,func_434500,matching,100.00
-0x00434510,19,FUN_00434510,todo,
+0x00434510,19,func_434510,todo,
 0x00434530,189,FUN_00434530,todo,
 0x004345f0,125,FUN_004345f0,todo,
 0x00434670,310,FUN_00434670,todo,
@@ -1281,7 +1281,7 @@ address,size,name,status,score
 0x004367d0,112,func_4367d0,todo,
 0x00436840,359,func_436840,todo,
 0x004369b0,186,FUN_004369b0,todo,
-0x00436a70,195,FUN_00436a70,todo,
+0x00436a70,195,func_436a70,todo,
 0x00436b40,342,FUN_00436b40,todo,
 0x00436ca0,56,FUN_00436ca0,todo,
 0x00436ce0,123,FUN_00436ce0,todo,
@@ -1314,7 +1314,7 @@ address,size,name,status,score
 0x00437ed0,142,FUN_00437ed0,todo,
 0x00437f60,4,func_437f60,todo,
 0x00437f80,387,FUN_00437f80,todo,
-0x00438120,390,FUN_00438120,todo,
+0x00438120,390,func_438120,todo,
 0x004382b0,4,FUN_004382b0,todo,
 0x004382c0,4,FUN_004382c0,todo,
 0x004382d0,4,FUN_004382d0,todo,
@@ -1824,12 +1824,12 @@ address,size,name,status,score
 0x00463d20,235,FUN_00463d20,todo,
 0x00463e10,489,FUN_00463e10,todo,
 0x00464000,124,FUN_00464000,todo,
-0x00464080,262,func_464080,todo,
-0x00464190,90,FUN_00464190,todo,
-0x004641f0,136,FUN_004641f0,todo,
-0x004642a0,1699,func_4642a0,todo,
-0x00464950,228,func_464950,todo,
-0x00464a40,108,func_464a40,todo,
+0x00464080,262,reset_track_moveable_objects,matching,100.00
+0x00464190,90,reset_track_moveable_object,matching,100.00
+0x004641f0,136,update_track_moveable_object_sector,matching,100.00
+0x004642a0,1699,update_track_animated_textures,matching,100.00
+0x00464950,228,update_track_animated_objects,matching,100.00
+0x00464a40,108,set_track_object_light,matching,100.00
 0x00464ab0,12,func_464ab0,todo,
 0x00464ac0,6,func_464ac0,todo,
 0x00464ad0,100,FUN_00464ad0,todo,
@@ -1838,7 +1838,7 @@ address,size,name,status,score
 0x00464bc0,1437,FUN_00464bc0,todo,
 0x00465160,24,func_465160,todo,
 0x00465180,244,FUN_00465180,todo,
-0x00465280,187,FUN_00465280,todo,
+0x00465280,187,func_465280,todo,
 0x00465340,66,FUN_00465340,todo,
 0x00465390,114,FUN_00465390,todo,
 0x00465410,48,FUN_00465410,todo,

@@ -62,9 +62,9 @@ extern float game_delta_time;
 extern PHYSICS_OBJECT data_8ecfa8[];
 extern TRACK_LENGTH_DATA *data_8f9e70;
 
-extern void func_4641f0(OBSTACLE_TRACK_OBJECT *track_object);
-extern void func_464190(OBSTACLE_TRACK_OBJECT *track_object);
-extern void func_464a40(char *object);
+extern void update_track_moveable_object_sector(OBSTACLE_TRACK_OBJECT *track_object);
+extern void reset_track_moveable_object(OBSTACLE_TRACK_OBJECT *track_object);
+extern void set_track_object_light(char *object);
 extern void update_mobile_interpolant_and_vertex(ENTITY *en);
 extern void release_physics_cube(PHYSICS_CUBE *cube);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
@@ -99,9 +99,9 @@ static void update_obstacle_entity_fn(ENTITY *en)
 
 			track = (OBSTACLE_TRACK_OBJECT *)((OBSTACLE_ENTITY *)en->data)->track_object;
 			if (track)
-				func_4641f0(track);
+				update_track_moveable_object_sector(track);
 			else
-				func_464a40(((OBSTACLE_ENTITY *)en->data)->object);
+				set_track_object_light(((OBSTACLE_ENTITY *)en->data)->object);
 			update_mobile_interpolant_and_vertex(en);
 			if (!(((PHYSICS_CUBE *)raw->data_78)->index > -1))
 				object = 0;
@@ -178,7 +178,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 					if (raw->resettable)
 					{
 						((OBSTACLE_ENTITY *)en->data)->data_a8_2 = 0;
-						func_464190(track_object);
+						reset_track_moveable_object(track_object);
 						copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &track_object->instance->vp);
 						copy_viewpoint(&attitude, &((OBSTACLE_ENTITY *)en->data)->start_viewpoint);
 						copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &attitude);

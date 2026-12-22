@@ -845,5 +845,12 @@ Worked:
 - The `random()` macro written inside both branches of an `if` gives one calculation in front of the test, with the seed's store left in each branch (speedstr.c, 64 to 0). `(1.0f / magnitude)` written at
   each use instead of an `inverse` local fixed the FPU order there. Unused-slot locals (`unsigned char r, g, b`) count in declaration order searches too.
 
+- **objdis.py can't see a wrong block order when the `case` bodies are twins** (they differ only in a constant). Read the order from the jump table in front of the function and
+  allow only the `case` orders that give it: trackupt.c had 43 with 0 differences, 7 of them right.
+- **Seven hoisted loop products in each other's slots** (trackupt.c, 1,699 bytes): spellings and dead statements did nothing; which loops share a counter, and which locals sit at function,
+  loop or block scope, did. Blind sampling stopped at 8 differing instructions; a climb over (counter sharing, scope moves, declaration order, `case` order) that keeps 100 different
+  shapes, started again from the best of four seeds, reached 0. A loop's register swapped with the next one's: give it its own counter.
+- `searchsrc.py` with `RANGE=<from>-<to>` scores one part of a long function; solve each part, then the slots of the whole.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

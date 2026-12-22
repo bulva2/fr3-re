@@ -17,7 +17,7 @@ typedef struct
 extern OBJECT_BOUNDS *func_43e200(int object_shape);
 extern float func_42af00(float interpolant);
 extern void func_42a690(VIEWPOINT *result, VECTOR *normal, float heading);
-extern void func_464a40(char *object);
+extern void set_track_object_light(char *object);
 extern void func_4676f0(VECTOR position, int unused1, float *height, VECTOR *normal, int unused2);
 extern void initialise_obstacle_entity(ENTITY *en);
 extern void insert_obstacle_entity_into_update_list(ENTITY *en);
@@ -51,7 +51,7 @@ ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position
 		((OBSTACLE_ENTITY *)en->data)->start_position = *start_position;
 	}
 	copy_viewpoint((VIEWPOINT *)(object + 0x10), &((OBSTACLE_ENTITY *)en->data)->viewpoint);
-	func_464a40(object);
+	set_track_object_light(object);
 	if (update)
 		insert_obstacle_entity_into_update_list(en);
 	return en;

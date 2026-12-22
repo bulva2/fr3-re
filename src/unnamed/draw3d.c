@@ -106,8 +106,8 @@ extern int func_45e6f0(void);
 extern void *func_45e720(void);
 extern VECTOR func_45e730(void);
 extern RGB_COLOUR func_45e7a0(void);
-extern void func_4642a0(float delta_time);
-extern void func_464950(int x, VECTOR *position);
+extern void update_track_animated_textures(float delta_time);
+extern void update_track_animated_objects(int x, VECTOR *position);
 extern void func_465480(void);
 extern void func_465550(void *lights);
 extern void func_465970(INSTANCE_3D *inst3d, int shadow_index);
@@ -206,9 +206,9 @@ void func_51a9c0(void)
 void draw_application_3d_scene(void)
 {
 	update_application_dynamic_objects(get_time_acceleration_loop_iterations() * game_delta_time);
-	func_4642a0(get_time_acceleration_loop_iterations() * game_delta_time);
+	update_track_animated_textures(get_time_acceleration_loop_iterations() * game_delta_time);
 	if (application_render_setting_table[0][RENDER_TARGET_MAIN].valid)
-		func_464950(1, &application_render_setting_table[0][RENDER_TARGET_MAIN].vp.position);
+		update_track_animated_objects(1, &application_render_setting_table[0][RENDER_TARGET_MAIN].vp.position);
 	func_51a990();
 	draw_application_create_car_lists();
 	draw_application_horizon_objects();

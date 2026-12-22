@@ -940,6 +940,7 @@ address,name,kind,first seen
 0x004343c0,func_4343c0_,code,src\unnamed\netdata.c
 0x00434450,func_434450_,code,src\unnamed\netdata.c
 0x00434500,func_434500_,code,src\unnamed\netdata.c
+0x00434510,func_434510_,code,src\modules5\track\trackupt.c
 0x004357a0,set_3d_viewpoint_,code,src\modules5\3d\3dview.c
 0x004357c0,set_3d_viewport_,code,src\modules5\3d\3dview.c
 0x004357f0,set_3d_view_distances_,code,src\modules5\3d\3dview.c
@@ -984,6 +985,7 @@ address,name,kind,first seen
 0x00436690,set_object_3d_livery_id_,code,src\unnamed\ui_carob.c
 0x004367d0,func_4367d0_,code,src\fr3\source\entity\people\director\dt_tv.c
 0x00436840,func_436840_,code,src\unnamed\dt_init.c
+0x00436a70,func_436a70_,code,src\modules5\track\trackupt.c
 0x00436f60,initialise_3d_render_list_system_,code,src\modules5\3d\3drelist.c
 0x00436fb0,add_scene_slot_to_free_list_,code,src\modules5\3d\3drelist.c
 0x00436fe0,remove_scene_slot_from_free_list_,code,src\modules5\3d\3drelist.c
@@ -996,7 +998,8 @@ address,name,kind,first seen
 0x00437110,clear_3d_scene_nonzbuffered_objects_,code,src\modules5\3d\3drelist.c
 0x00437130,insert_zsorted_scene_slot_into_list_,code,src\modules5\3d\3drelist.c
 0x004371a0,func_4371a0_,code,src\unnamed\at4371a0.c
-0x00437f60,func_437f60_,code,src\unnamed\ca_creat.c
+0x00437f60,func_437f60_,code,src\modules5\track\trackupt.c
+0x00438120,func_438120_,code,src\modules5\track\trackupt.c
 0x004382f0,func_4382f0_,code,src\unnamed\ca_creat.c
 0x00438300,func_438300_,code,src\unnamed\ca_creat.c
 0x00438310,func_438310_,code,src\unnamed\at436120.c
@@ -1153,14 +1156,17 @@ address,name,kind,first seen
 0x0045e840,func_45e840_,code,src\fr3\source\game\gf_main.c
 0x00461960,func_461960_,code,src\fr3\source\game\gf_main.c
 0x004619d0,func_4619d0_,code,src\fr3\source\game\gf_main.c
-0x00464080,func_464080_,code,src\unnamed\ob_ents.c
-0x004642a0,func_4642a0_,code,src\unnamed\draw3d.c
-0x00464950,func_464950_,code,src\unnamed\draw3d.c
-0x00464a40,func_464a40_,code,src\unnamed\ob_creat.c
+0x00464080,reset_track_moveable_objects_,code,src\modules5\track\trackupt.c
+0x00464190,reset_track_moveable_object_,code,src\modules5\track\trackupt.c
+0x004641f0,update_track_moveable_object_sector_,code,src\modules5\track\trackupt.c
+0x004642a0,update_track_animated_textures_,code,src\modules5\track\trackupt.c
+0x00464950,update_track_animated_objects_,code,src\modules5\track\trackupt.c
+0x00464a40,set_track_object_light_,code,src\modules5\track\trackupt.c
 0x00464ab0,func_464ab0_,code,src\fr3\source\app3d\misc3d.c
 0x00464ac0,func_464ac0_,code,src\fr3\source\app3d\misc3d.c
 0x00464bb0,func_464bb0_,code,src\fr3\source\app3d\app3d.c
 0x00465160,func_465160_,code,src\fr3\source\game\gf_main.c
+0x00465280,func_465280_,code,src\modules5\track\trackupt.c
 0x00465550,func_465550_,code,src\unnamed\draw3d.c
 0x00465590,func_465590_,code,src\fr3\source\app3d\app3d.c
 0x00465680,func_465680_,code,src\fr3\source\app3d\efftex.c
@@ -4902,6 +4908,7 @@ address,name,kind,first seen
 0x0058faf4,_skid_buffer_data,data,src\modules5\3d\pc\3dskid.c
 0x0058fb50,_speed_streak_texture,data,src\unnamed\speedstr.c
 0x0058fca4,_track_animating_object_type_names,data,src\fr3\source\entity\mobile\soundeff\se_load.c
+0x0058fcec,_track_system_track_loaded,data,src\modules5\track\trackupt.c
 0x0058fd4c,_track_particle_commands,data,src\modules5\track\trackpt.c
 0x0058fea0,_number_of_track_particle_commands,data,src\modules5\track\trackpt.c
 0x0058fea4,_number_of_track_particle_effects,data,src\modules5\track\trackpt.c
@@ -5574,6 +5581,9 @@ address,name,kind,first seen
 0x00872fb0,_list_3d_lines,data,src\unnamed\lines3d.c
 0x00892fb0,_line_buffer_index,data,src\unnamed\lines3d.c
 0x00892fb4,_number_of_3d_lines,data,src\unnamed\lines3d.c
+0x00894c3c,_track_3d_database,data,src\modules5\track\trackupt.c
+0x00896c50,_track_number_of_texture_transformations,data,src\modules5\track\trackupt.c
+0x00896c54,_track_texture_transforms,data,src\modules5\track\trackupt.c
 0x00897114,_data_897114,data,src\unnamed\at469790.c
 0x0089711c,_data_89711c,data,src\unnamed\at469790.c
 0x008971e0,_track_particle_effects,data,src\modules5\track\trackpt.c

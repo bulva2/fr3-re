@@ -9,6 +9,8 @@ Instead of toggles the Python file can set `variants = {label: function text, ..
 line after the marker): all of them are tried, once each.
 `auto` instead of a file takes the toggles from tools/autotoggles.py: equivalent spellings found in the text. A file can add
 them to its own with `toggles += auto(OLD)`.
+Environment: NOSLOTS=1 counts every [ebp-x] as equal, TOP=n prints n variants, RANGE=<from>-<to> (hex, the original's
+addresses) counts only the differences in that part, so two open spots of one function can be searched separately.
 Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py|auto> [variants, default 100000] [max, default 5]"""
 import re
 import concurrent.futures, csv, difflib, functools, os, pathlib, random, runpy, sys
@@ -53,6 +55,11 @@ def instructions(data, start, relocated):
 
 
 orig = instructions(img[addr - base:addr - base + size], addr, based.__contains__)
+first, last = 0, len(orig)
+if os.environ.get('RANGE'):  # RANGE=<from>-<to> (hex addresses): count only the differences in that part of the original
+    a, b = (int(x, 16) for x in os.environ['RANGE'].split('-'))
+    starts = [i.address for i in capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm(img[addr - base:addr - base + size], addr)]
+    first, last = sum(x < a for x in starts), sum(x < b for x in starts)
 text = src.read_bytes().decode('latin-1').replace('\r\n', '\n')
 start = text.index(f'// FUNCTION: 0x{addr:x}\n')
 end = text.find('// FUNCTION:', start + 5)
@@ -66,7 +73,8 @@ toggles, variants = listed.get('toggles', []), listed.get('variants')
 @functools.lru_cache(None)  # most spellings give code already seen
 def difference(code, relocated):
     ops = difflib.SequenceMatcher(None, orig, instructions(code, 0, relocated.__contains__), autojunk=False).get_opcodes()
-    return sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in ops if op != 'equal')
+    return sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in ops
+               if op != 'equal' and i2 >= first and i1 < last)
 
 
 def score(functions):
