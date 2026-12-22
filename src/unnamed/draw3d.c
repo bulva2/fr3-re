@@ -120,8 +120,8 @@ extern void func_46b870(int player_index);
 extern void func_46c300(void);
 extern void func_46d640(void);
 extern void func_46d6f0(void);
-extern void func_46f440(void);
-extern void func_46f890(void);
+extern void render_tyremarks(void);
+extern void clear_sector_tyremarks(void);
 extern int func_4d4d10(ENTITY *en);
 extern int func_4d5000(ENTITY *camera_en, ENTITY *en);
 extern int func_4dd7e0(void);
@@ -449,8 +449,8 @@ void draw_application_track_sectors(void)
 						func_446d30(func_45e720(), &sun_position, &sun_colour, 1.0f);
 					}
 					draw_3d_scene(0);
-					func_46f440();
-					func_46f890();
+					render_tyremarks();
+					clear_sector_tyremarks();
 					if (render_target == RENDER_TARGET_MAIN && ((SESSION_ENTITY *)get_session_entity()->data)->data_54)
 						func_468b60(scan_origin);
 					end_rendering_system();

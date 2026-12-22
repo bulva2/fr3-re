@@ -838,5 +838,8 @@ Worked:
   gives `fmul`: the divisor is a local constant (`float steps = 10.0f;`).
 - FR2's names of a file's statics can be ranked against the BSS order before writing it (ui_calib.c: six of seven arrays at once).
 
+- Slots of a run of MIN/MAX temps in another order: cgtrace asked for "one more temp", which was the last call's sum in its own local, declared after x, y, z (`index = first + count - 2; f(index, ...)`,
+  tyremark.c, in both twins). Big arrays in another BSS block: define the ones that come last above the externs.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

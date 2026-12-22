@@ -253,10 +253,10 @@ extern void func_46e930(void *emitter, int index, float size);
 extern void func_46e980(void *emitter, VECTOR *position);
 extern void func_46e9a0(void *emitter, int index, RGB_COLOUR start_colour, RGB_COLOUR end_colour, int x);
 extern void func_46ea30(void *emitter, int height);
-extern int func_46f070(int surface_type, int skidding);
-extern TYREMARK *func_46f170(TYREMARK *skid, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
-extern void func_46f2b0(TYREMARK *skid, VECTOR *left, VECTOR *right);
-extern TYREMARK *func_46f3a0(int type, VECTOR *position, RGB_COLOUR colour, void *list);
+extern int get_tyremark_surface_wheel_effect(int surface_type, int skidding);
+extern TYREMARK *add_to_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
+extern void move_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right);
+extern TYREMARK *start_tyremark(int type, VECTOR *position, RGB_COLOUR colour, void *list);
 extern float func_512650(CAR_MODEL_STATE *car, int wheel);
 extern float func_5126e0(CAR_MODEL_STATE *car, int wheel);
 
@@ -368,7 +368,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 
 				if (current_wheel->speed > 0.3f && (current_wheel->slip_long > 0.9f || current_wheel->slip_lat > 0.25f))
 					skidding = 1;
-				effect_id = func_46f070(current_wheel->surface_type, skidding);
+				effect_id = get_tyremark_surface_wheel_effect(current_wheel->surface_type, skidding);
 				if (effect_id == TYREMARK_TYPE_DENT && current_wheel->speed < 4.0f && !skidding)
 					effect_id = TYREMARK_TYPE_NONE;
 				update_wheel_tyremark(current_wheel, current_wheel->collision ? effect_id : TYREMARK_TYPE_NONE);
@@ -1142,8 +1142,8 @@ void start_new_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left, V
 
 	if (sector)
 	{
-		wheel_effect_info->skid = func_46f3a0(effect_id, &left, colour, &sector->tyremark_list);
-		wheel_effect_info->skid = func_46f170(wheel_effect_info->skid, &left, &right, colour);
+		wheel_effect_info->skid = start_tyremark(effect_id, &left, colour, &sector->tyremark_list);
+		wheel_effect_info->skid = add_to_tyremark(wheel_effect_info->skid, &left, &right, colour);
 		wheel_effect_info->skid_delay = 0.0f;
 		wheel_effect_info->status = effect_id;
 	}
@@ -1160,7 +1160,7 @@ void stop_current_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left
 	RGB_COLOUR colour;
 
 	colour.a = 0;
-	func_46f170(wheel_effect_info->skid, &left, &right, colour);
+	add_to_tyremark(wheel_effect_info->skid, &left, &right, colour);
 	wheel_effect_info->skid = 0;
 	wheel_effect_info->status = TYREMARK_TYPE_NONE;
 	wheel_effect_info->skid_delay = 0.0f;
@@ -1172,13 +1172,13 @@ void add_to_current_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR le
 	if (wheel_effect_info->skid_delay <= 0.0f)
 	{
 		wheel_effect_info->skid_delay = 1.0f / 15.0f;
-		wheel_effect_info->skid = func_46f170(wheel_effect_info->skid, &left, &right, colour);
+		wheel_effect_info->skid = add_to_tyremark(wheel_effect_info->skid, &left, &right, colour);
 		if (!wheel_effect_info->skid)
 			start_new_wheel_effect(wheel_effect_info, left, right, wheel_effect_info->status, colour);
 	}
 	else
 	{
-		func_46f2b0(wheel_effect_info->skid, &left, &right);
+		move_tyremark(wheel_effect_info->skid, &left, &right);
 		wheel_effect_info->skid_delay -= game_delta_time;
 	}
 }

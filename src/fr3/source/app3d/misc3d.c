@@ -29,7 +29,7 @@ extern void func_46b060(TEXTURE *texture);
 extern void func_46b8a0(TEXTURE *texture);
 extern void func_46ca40(TEXTURE *texture);
 extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
-extern void func_46f870(void *object);
+extern void insert_sector_tyremarks(void *object);
 extern void func_52fb10(TEXTURE *texture);
 extern void func_52fb20(TEXTURE *texture);
 
@@ -190,7 +190,7 @@ object_3d_id_number get_misc_3d_generic_car_id(void)
 // FUNCTION: 0x517620
 void initialise_application_track_system(void)
 {
-	func_465940(func_46f870);
+	func_465940(insert_sector_tyremarks);
 	func_464ac0(0);
 	func_465950(4);
 	func_465930(4);

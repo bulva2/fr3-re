@@ -147,8 +147,8 @@ extern void func_46c320(void);
 extern void func_46cab0(float x);
 extern void func_46cc50(VECTOR **positions, int number, float delta_time);
 extern void func_46d080(float delta_time);
-extern void func_46efb0(int x);
-extern void func_46f090(int x);
+extern void initialise_tyremark_system(int x);
+extern void reset_tyremark_system(int x);
 extern int func_4d4fa0(ENTITY *camera_en, ENTITY *en);
 extern int func_4d5000(ENTITY *camera_en, ENTITY *en);
 extern INSTANCE_3D *func_4f7a20(int pool, int id);
@@ -218,7 +218,7 @@ void initialise_application_3d_system(void)
 	func_417f70(main_screen);
 	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 1024.0f, 8.4f, 1024.0f);
 	main_3d_env = create_3d_environment(get_game_memory_pool(GAME_POOL_3D));
-	func_46efb0(45);
+	initialise_tyremark_system(45);
 	initialise_light_flares();
 	initialise_application_drafting_effect();
 	light_colour.r = 104;
@@ -1003,7 +1003,7 @@ void func_516120(void)
 // FUNCTION: 0x516170
 void func_516170(void)
 {
-	func_46f090(800);
+	reset_tyremark_system(800);
 }
 
 // FUNCTION: 0x516180

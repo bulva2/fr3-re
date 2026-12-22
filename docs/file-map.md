@@ -160,7 +160,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 149 | `46d730-46ec8b` | 38 |  | ? |  |
 | 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |
 | 151 | `46ed90-46efac` | 7 | 7 | ? | modules5/effects/flares.c |
-| 152 | `46efb0-46f952` | 16 |  | ? |  |
+| 152 | `46efb0-46f952` | 16 | 16 | ? | unnamed/tyremark.c |
 | 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
 | 154 | `4717e0-471f19` | 5 | 4 | ? | unnamed/streak.c |
 | 155 | `471f20-472174` | 9 | 9 | ? | unnamed/playlist.c |
