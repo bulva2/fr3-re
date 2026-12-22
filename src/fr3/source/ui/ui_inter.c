@@ -79,7 +79,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return get_ui_multi_screen();
 		case UI_MODULE_INSTRUCTIONS:
 		case UI_MODULE_PAUSE_INSTRUCTIONS:
-			return func_4b6240();
+			return get_ui_instructions_screen();
 		case UI_MODULE_LANGUAGE:
 			return get_ui_language_screen();
 		case UI_MODULE_LOADING_ATTRACT_MODE:

@@ -2542,7 +2542,7 @@ address,name,kind,first seen
 0x0049c6a0,func_49c6a0_,code,src\fr3\source\ui\ui_scrns\ui_cmode.c
 0x0049c720,func_49c720_,code,src\unnamed\at49a440.c
 0x0049c750,func_49c750_,code,src\fr3\source\game\gf_extrn.c
-0x0049c770,func_49c770_,code,src\fr3\source\unlock\reward.c
+0x0049c770,func_49c770_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
 0x0049c790,func_49c790_,code,src\fr3\source\database\db_track.c
 0x0049c7b0,func_49c7b0_,code,src\fr3\source\ui\ui_scrns\ui_cmpin.c
 0x0049c7d0,func_49c7d0_,code,src\fr3\source\game\gf_main.c
@@ -2791,6 +2791,7 @@ address,name,kind,first seen
 0x004a9ec0,func_4a9ec0_,code,src\fr3\source\ui\ui_inter.c
 0x004abfa0,func_4abfa0_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004ac000,func_4ac000_,code,src\fr3\source\ui\ui_inter.c
+0x004ad8e0,func_4ad8e0_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
 0x004ad8f0,initialise_ui_cmode_screens_,code,src\fr3\source\ui\ui_scrns\ui_cmode.c
 0x004ad9b0,cmode_screen_notify_function_,code,src\fr3\source\ui\ui_scrns\ui_cmode.c
 0x004adc90,get_ui_cmode_screen_,code,src\fr3\source\ui\ui_scrns\ui_cmode.c
@@ -2883,8 +2884,15 @@ address,name,kind,first seen
 0x004b50c0,game_options_finish_,code,src\fr3\source\ui\ui_scrns\ui_gmopt.c
 0x004b5100,func_4b5100_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
 0x004b5a60,func_4b5a60_,code,src\fr3\source\ui\ui_inter.c
-0x004b5cd0,func_4b5cd0_,code,src\fr3\source\ui\ui_scrns\ui_scrns.c
-0x004b6240,func_4b6240_,code,src\fr3\source\ui\ui_inter.c
+0x004b5cd0,initialise_ui_instructions_screens_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b5de0,instructions_screen_notify_function_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b6240,get_ui_instructions_screen_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b6250,instructions_select_function_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b62e0,instructions_button_highlighted_function_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b6520,initialise_instructions_models_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b6570,update_instructions_models_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b65e0,turn_instructions_model_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x004b65f0,setup_instructions_models_,code,src\fr3\source\ui\ui_scrns\ui_instr.c
 0x004b6880,initialise_ui_keyboard_screens_,code,src\fr3\source\ui\ui_scrns\ui_keybd.c
 0x004b6aa0,keyboard_screen_notify_function_,code,src\fr3\source\ui\ui_scrns\ui_keybd.c
 0x004b6ba0,get_ui_keyboard_screen_,code,src\fr3\source\ui\ui_scrns\ui_keybd.c
@@ -5161,6 +5169,7 @@ address,name,kind,first seen
 0x00591ca8,_game_options_left_arrow,data,src\fr3\source\ui\ui_scrns\ui_gmopt.c
 0x00591cac,_game_options_right_arrow,data,src\fr3\source\ui\ui_scrns\ui_gmopt.c
 0x00591cb0,_game_options_bottom_bar,data,src\fr3\source\ui\ui_scrns\ui_gmopt.c
+0x00591cd4,_ui_instructions_screen,data,src\fr3\source\ui\ui_scrns\ui_instr.c
 0x00591cd8,_ok_button,data,src\fr3\source\ui\ui_scrns\ui_keybd.c
 0x00591cdc,_keyboard_screen,data,src\fr3\source\ui\ui_scrns\ui_keybd.c
 0x00591ce0,_ok_select_bar,data,src\fr3\source\ui\ui_scrns\ui_keybd.c
@@ -6261,6 +6270,13 @@ address,name,kind,first seen
 0x008da4a0,_gamef_buttons,data,src\fr3\source\ui\ui_scrns\ui_gamef.c
 0x008da4c0,_gamef_message_shown,data,src\fr3\source\ui\ui_scrns\ui_gamef.c
 0x008da4d0,_game_options,data,src\fr3\source\ui\ui_scrns\ui_gmopt.c
+0x008da560,_difficulty_button,data,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x008da564,_race_button,data,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x008da568,_ui_token_model,data,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x008da56c,_difficulty_value,data,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x008da570,_ui_car_model,data,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x008da574,_difficulty_level,data,src\fr3\source\ui\ui_scrns\ui_instr.c
+0x008da578,_ui_spray_can_model,data,src\fr3\source\ui\ui_scrns\ui_instr.c
 0x008da580,_letters,data,src\fr3\source\ui\ui_scrns\ui_keybd.c
 0x008da58c,_ui_down_arrow,data,src\fr3\source\ui\ui_scrns\ui_keybd.c
 0x008da598,_ui_up_arrow,data,src\fr3\source\ui\ui_scrns\ui_keybd.c

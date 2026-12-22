@@ -37,7 +37,7 @@ extern INSTANCE_3D *func_4f7a20(int pool, object_3d_id_number id);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
 extern void func_43e2f0(MEMORY_POOL pool, INSTANCE_3D *instance);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
-extern void func_4a6f70(int livery, struct UI_CAR_DATA_STRUCT *car, INSTANCE_3D *instance);
+extern void func_4a6f70(int livery, struct DATABASE_CAR_STRUCT *car, INSTANCE_3D *instance);
 extern void func_4a6ff0(INSTANCE_3D *instance, object_3d_id_number id);
 extern void func_428fa0(void);
 extern int func_428ec0(void);
@@ -140,7 +140,7 @@ void create_ui_3d_object_instances(UI_3D_OBJECT *object)
 		object->instance = func_4f7a20(GAME_POOL_UI_3D, func_43d500(get_misc_3d_database_id(), object->name));
 	if (object->is_car)
 	{
-		struct UI_CAR_DATA_STRUCT *car = object->car;
+		struct DATABASE_CAR_STRUCT *car = object->car;
 
 		func_4a6f70(object->livery, car, object->instance);
 		func_4a6ff0(object->instance, object->database_id.number);
@@ -387,7 +387,7 @@ void set_ui_3d_object_draw_function(UI_3D_OBJECT *object, void (*function)(UI_3D
 }
 
 // FUNCTION: 0x4a6e80
-void set_ui_3d_object_car(UI_3D_OBJECT *object, struct UI_CAR_DATA_STRUCT *car)
+void set_ui_3d_object_car(UI_3D_OBJECT *object, struct DATABASE_CAR_STRUCT *car)
 {
 	object->car = car;
 }

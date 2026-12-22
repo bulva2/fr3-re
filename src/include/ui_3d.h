@@ -49,7 +49,7 @@ typedef struct UI_3D_OBJECT_STRUCT
 	int is_car;
 	void (*loaded_function)(struct UI_3D_OBJECT_STRUCT *object);
 	void (*draw_function)(struct UI_3D_OBJECT_STRUCT *object);
-	struct UI_CAR_DATA_STRUCT *car;
+	struct DATABASE_CAR_STRUCT *car;
 	int livery;
 	int use_misc_database;
 	RGB_COLOUR ambient_colour;
@@ -71,7 +71,7 @@ extern void set_ui_3d_object_name(UI_3D_OBJECT *object, char *name, int is_car, 
 extern void set_ui_3d_object_path(UI_3D_OBJECT *object, char *path);
 extern void set_ui_3d_object_loaded_function(UI_3D_OBJECT *object, void (*function)(UI_3D_OBJECT *object));
 extern void set_ui_3d_object_draw_function(UI_3D_OBJECT *object, void (*function)(UI_3D_OBJECT *object));
-extern void set_ui_3d_object_car(UI_3D_OBJECT *object, struct UI_CAR_DATA_STRUCT *car);
+extern void set_ui_3d_object_car(UI_3D_OBJECT *object, struct DATABASE_CAR_STRUCT *car);
 extern void func_4a6e90(void);
 extern void set_ui_3d_object_ambient_colour(UI_3D_OBJECT *object, int r, int g, int b, int a);
 extern void set_ui_3d_object_light_colour(UI_3D_OBJECT *object, int r, int g, int b, int a);

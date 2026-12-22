@@ -852,5 +852,9 @@ Worked:
   shapes, started again from the best of four seeds, reached 0. A loop's register swapped with the next one's: give it its own counter.
 - `searchsrc.py` with `RANGE=<from>-<to>` scores one part of a long function; solve each part, then the slots of the whole.
 
+- **Two values left in each other's slots after thousands of declaration orders** (ui_instr.c, 1,118 bytes): one temp too many. Reusing an earlier pointer for a later object (`title` for the menu's
+  title too) gave 0 at once; search random orders *together with* shapes that drop or add a local. `NOSLOTS=1` first: separate `UI_OBJECT *` locals and a `graphic` local fixed the registers.
+- UI screens: `push [ebp-x]` with the value just stored there is a float local for the argument; a local in a block with the code that uses it (ui_keybd.c `x_size`) moved the last slots.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

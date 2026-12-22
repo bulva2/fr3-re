@@ -53,7 +53,7 @@ void initialise_ui_screens(void)
 	initialise_ui_multi_screens();
 	initialise_ui_game_options_screens();
 	func_4b5100();
-	func_4b5cd0();
+	initialise_ui_instructions_screens();
 	initialise_ui_keyboard_screens();
 	initialise_ui_language_screens();
 	initialise_ui_loading_screens();

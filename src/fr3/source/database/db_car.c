@@ -5,14 +5,11 @@
 #include <gamepool.h>
 #include "database.h"
 #include "car_parts.h"
+#include "db_car.h"
 #include "surface.h"
 
 #define CAR_MEMORY_POOL 9
-#define CAR_NAME_LENGTH 32
-#define CAR_FILENAME_LENGTH 16
-#define LIVERY_NAME_LENGTH 16
 #define TEXT_ENUM_NAME_LENGTH 64
-#define MAX_CAR_LIVERIES 13
 #define NUMBER_OF_CAR_PERFORMANCE_TYPES 7
 #define DRIVE_TYPE_FRONT_WHEELS 1
 #define DRIVE_TYPE_REAR_WHEELS 2
@@ -23,47 +20,6 @@
 #define TWO_PI 6.2831855f
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
-
-typedef struct CAR_LIVERY_STRUCT
-{
-	char name[LIVERY_NAME_LENGTH];
-	int type;
-} CAR_LIVERY;
-
-typedef struct DATABASE_CAR_STRUCT
-{
-	char car_id;
-	char approved;
-	char number_of_liveries;
-	char name[CAR_NAME_LENGTH];
-	char token_filename[CAR_FILENAME_LENGTH];
-	char challenge_filename[CAR_FILENAME_LENGTH];
-	int text_enum;
-	int token_text_enum;
-	int short_text_enum;
-	CAR_LIVERY liveries[MAX_CAR_LIVERIES];
-	int car_group_type;
-	int time_car_group_type;
-	int challenge_theme_type;
-	int speech_type;
-	float approximate_top_speed;
-	float ai_lateral_grip_modifier;
-	float camera_collision_sphere_radius;
-	float performance[8];
-	short model_year;
-	DATABASE_BODY *body;
-	struct DATABASE_BRAKE_STRUCT *brake;
-	DATABASE_SETUP *setup;
-	struct DATABASE_CAR_SOUND_STRUCT *sound;
-	struct DATABASE_CONTROL_STRUCT *control;
-	DATABASE_ENGINE *engine;
-	DATABASE_GEARBOX *gearbox;
-	int unknown;
-	DATABASE_TYRE *front_tyre;
-	DATABASE_TYRE *back_tyre;
-} DATABASE_CAR_STRUCT;
-
-typedef DATABASE_CAR_STRUCT DATABASE_CAR;
 
 extern int data_594888;
 extern float data_5948c0;
