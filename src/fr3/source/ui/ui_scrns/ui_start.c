@@ -10,9 +10,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_scrns.h>
-
-extern void func_4a5980(UI_OBJECT *obj);
-extern void func_4a59f0(void (*function)(void));
+#include <ui_init.h>
 
 void start_screen_notify_function(UI_OBJECT *obj, int arg);
 void start_enter_pressed(EVENT *event);
@@ -51,19 +49,19 @@ void start_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_highlighted_font_colour_end[start_button->type](start_button, 0x62, 0x60, 0x56, 0xff);
 		set_ui_object_time_function(start_button, start_button_time_function);
 		reset_time_values(start_button);
-		func_4a5980(start_button);
+		set_ui_selected_object(start_button);
 		if (start_play_welcome)
 		{
 			play_application_speech_welcome();
 			start_play_welcome = 0;
 		}
 		push_events(start_screen_events, "UI_START Events");
-		func_4a59f0(start_update);
+		set_back_event_function_ptr(start_update);
 	}
 	else
 	{
 		pop_events(start_screen_events);
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 	}
 }
 

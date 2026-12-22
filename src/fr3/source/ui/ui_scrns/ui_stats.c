@@ -10,6 +10,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <translat.h>
+#include <ui_init.h>
 
 enum DRIVER_STAT_TYPES
 {
@@ -30,7 +31,6 @@ extern int func_4a10d0(void);
 extern int func_4a1170(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
-extern void func_4a5980(UI_OBJECT *obj);
 extern int get_number_of_rewards(int type);
 extern int get_number_of_unlocked_rewards(int type);
 
@@ -97,7 +97,7 @@ void stats_screen_notify_function(UI_OBJECT *obj, int arg)
 	if (fn_get_ui_object_drawable[obj->type](obj) == 1)
 	{
 		stats_percentage_complete = 0.0f;
-		func_4a5980(get_ui_object(stats_screen, L"BACK_ICON"));
+		set_ui_selected_object(get_ui_object(stats_screen, L"BACK_ICON"));
 		func_4a2980(obj, 0x1a2, 0, 1);
 		set_stats();
 	}

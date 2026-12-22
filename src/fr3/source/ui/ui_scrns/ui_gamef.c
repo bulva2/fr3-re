@@ -9,6 +9,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_outpt.h>
+#include <ui_init.h>
 
 extern int func_49c610(void);
 extern void func_49a7b0(int value);
@@ -17,7 +18,6 @@ extern void func_49caa0(int value);
 extern int func_4a18d0(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a5980(UI_OBJECT *obj);
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void func_4b8560(void);
 extern void func_4b8690(wchar_t *text);
@@ -85,7 +85,7 @@ void gamef_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	func_49c610();
 	gamef_selected_option = -1;
-	func_4a5980(gamef_buttons[gamef_current_button]);
+	set_ui_selected_object(gamef_buttons[gamef_current_button]);
 	func_4a2980(obj, 0x1aa, 1, 1);
 	if (!func_4a18d0())
 		func_4b8690(get_text(0x46d));

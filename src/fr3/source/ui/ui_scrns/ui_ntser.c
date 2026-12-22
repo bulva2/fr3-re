@@ -10,6 +10,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <network.h>
+#include <ui_init.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
@@ -17,13 +18,10 @@ extern void *func_4929f0(void);
 extern void *func_4f79c0(int pool, void *collection, char *name);
 extern void func_421490(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void func_4a59f0(void (*function)(void));
-extern void func_4a5980(UI_OBJECT *obj);
 extern int func_4b8810(void);
 extern void func_4b8560(void);
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void func_4bb8a0(void);
-extern int data_5918ac;
 
 void net_search_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_search_sign_select_function(UI_OBJECT *obj, int arg);
@@ -68,22 +66,22 @@ void net_search_screen_notify_function(UI_OBJECT *obj, int arg)
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 	{
 		net_search_free_graphics();
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 		if (func_4b8810())
 			func_4b8560();
 	}
 	else
 	{
 		net_search_set_up_screen();
-		func_4a59f0(net_search_update);
-		func_4a5980(get_ui_object(net_search_screen, L"SIGHN_GRAPHIC"));
+		set_back_event_function_ptr(net_search_update);
+		set_ui_selected_object(get_ui_object(net_search_screen, L"SIGHN_GRAPHIC"));
 	}
 }
 
 // FUNCTION: 0x4cd330
 void net_search_sign_select_function(UI_OBJECT *obj, int arg)
 {
-	data_5918ac = 0;
+	ui_select_sound_effect = 0;
 }
 
 // FUNCTION: 0x4cd340
@@ -215,7 +213,7 @@ void net_search_draw_function(UI_OBJECT *obj, int arg)
 			fn_set_ui_object_draw_function[obj->type](obj, 0);
 			if (net_search_check_session())
 			{
-				func_4a59f0(0);
+				set_back_event_function_ptr(0);
 				set_game_flow_ui_module_state(2);
 			}
 		}
@@ -224,7 +222,7 @@ void net_search_draw_function(UI_OBJECT *obj, int arg)
 	else
 	{
 		fn_set_ui_object_draw_function[obj->type](obj, 0);
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 		set_game_flow_ui_module_state(2);
 	}
 }
@@ -242,7 +240,7 @@ int net_search_check_session(void)
 void net_search_error_function(UI_OBJECT *obj, int arg)
 {
 	func_4b8560();
-	func_4a59f0(0);
+	set_back_event_function_ptr(0);
 	func_4bb8a0();
 	set_game_flow_ui_module_state(2);
 }
@@ -253,7 +251,7 @@ void net_search_host_draw_function(UI_OBJECT *obj, int arg)
 	if (func_430980() == 5)
 	{
 		fn_set_ui_object_draw_function[obj->type](obj, 0);
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 		set_game_flow_ui_module_state(2);
 	}
 	if (func_4929f0())

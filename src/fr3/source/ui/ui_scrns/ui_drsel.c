@@ -11,6 +11,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_outpt.h>
+#include <ui_init.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern int get_current_driver_profile_index(void);
@@ -22,9 +23,6 @@ extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern void *get_enter_graphic(void);
 extern void *get_key_c_graphic(void);
-extern void func_4a5980(UI_OBJECT *obj);
-extern UI_OBJECT *func_4a59e0(void);
-extern void func_4a59f0(void (*function)(void));
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void func_4b8560(void);
 
@@ -74,18 +72,18 @@ void drsel_screen_notify_function(UI_OBJECT *obj, int arg)
 
 		if (index < 0 || index >= NUM_DRSEL_BUTTONS)
 			index = 0;
-		func_4a5980(drsel_slot_array[index]);
+		set_ui_selected_object(drsel_slot_array[index]);
 		func_4a2980(obj, 0x1a5, 1, 0);
 		fn_set_ui_object_texture_graphic[drsel_select_graphic->type](drsel_select_graphic, get_enter_graphic());
 		fn_set_ui_object_texture_graphic[drsel_delete_graphic->type](drsel_delete_graphic, get_key_c_graphic());
 		drsel_update_texts();
 		push_overlay_events(drsel_overwrite_events, "UI_DRSEL overwrite event overlay");
-		func_4a59f0(drsel_blank_function);
+		set_back_event_function_ptr(drsel_blank_function);
 	}
 	else
 	{
 		pop_events(drsel_overwrite_events);
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 	}
 }
 
@@ -131,7 +129,7 @@ void drsel_overwrite_function(UI_OBJECT *obj, int arg)
 	{
 		case 0x64:
 		{
-			int index = fn_get_ui_object_item_number[func_4a59e0()->type](func_4a59e0());
+			int index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 
 			func_4a0aa0(index);
 			drsel_update_texts();
@@ -143,7 +141,7 @@ void drsel_overwrite_function(UI_OBJECT *obj, int arg)
 			break;
 		default:
 		{
-			int index = fn_get_ui_object_item_number[func_4a59e0()->type](func_4a59e0());
+			int index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 
 			func_4a0aa0(index);
 			drsel_update_texts();
@@ -164,7 +162,7 @@ void drsel_overwrite_events(void)
 // FUNCTION: 0x4b2e90
 void drsel_delete_pressed(EVENT *event)
 {
-	int index = fn_get_ui_object_item_number[func_4a59e0()->type](func_4a59e0());
+	int index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 
 	if (func_4a0e90(index))
 		func_4b80c0(get_text_with_name(0x513, func_4a0fb0(index)), 1, drsel_overwrite_function, 1);
@@ -178,8 +176,8 @@ void drsel_update_texts(void)
 	int used;
 	wchar_t name[32];
 
-	func_4a59e0();
-	index = fn_get_ui_object_item_number[func_4a59e0()->type](func_4a59e0());
+	get_ui_selected_object();
+	index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 	used = 0;
 	if (index >= NUM_DRSEL_BUTTONS)
 	{

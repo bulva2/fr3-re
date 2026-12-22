@@ -19,6 +19,7 @@
 #include <soundtrk.h>
 #include <speech.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
@@ -57,7 +58,6 @@ extern void set_gameflow_new_render_set_type(int x);
 extern void set_gameflow_gameflow_type(int x);
 extern void func_49a7d0(void);
 extern void func_499e50(void);
-extern void func_4a5430(void);
 extern int func_49c5c0(void);
 extern int func_49c630(void);
 extern RACE_SETUP *func_49c500(void);
@@ -425,7 +425,7 @@ void start_quick_race(char *track_name, char *car_name, int game_type)
 	if (get_current_driver_profile_index() == -1)
 		set_current_driver_profile_index(0);
 	update_gameflow_current_stage(0xd, eUI_MODULE_INVALID, 2);
-	pop_events(func_4a5430);
+	pop_events(ui_events);
 	set_gameflow_gameflow_type(1);
 	func_49a7d0();
 }

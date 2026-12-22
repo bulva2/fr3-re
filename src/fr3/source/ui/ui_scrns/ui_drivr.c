@@ -8,14 +8,12 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 extern int get_current_driver_profile_index(void);
 extern wchar_t *func_4a0fb0(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a5980(UI_OBJECT *obj);
-extern RGB_COLOUR data_8d9f7c;
-extern RGB_COLOUR data_8d9f88;
 
 #define NUM_DRIVER_PROFILE_BUTTONS 4
 
@@ -80,20 +78,20 @@ void driver_profile_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		safe_swprintf(text, 64, L"%s", get_text_with_name(0x152, func_4a0fb0()));
 		fn_set_ui_object_text[driver_profile_buttons[1]->type](driver_profile_buttons[1], text);
-		fn_set_ui_object_font_colour[driver_profile_buttons[1]->type](driver_profile_buttons[1], data_8d9f88.r, data_8d9f88.g,
-			data_8d9f88.b, data_8d9f88.a);
+		fn_set_ui_object_font_colour[driver_profile_buttons[1]->type](driver_profile_buttons[1], ui_text_colour.r, ui_text_colour.g,
+			ui_text_colour.b, ui_text_colour.a);
 		fn_set_ui_object_disabled[driver_profile_buttons[1]->type](driver_profile_buttons[1], 0);
 		fn_set_ui_object_drawable[driver_profile_buttons[1]->type](driver_profile_buttons[1], 1);
-		func_4a5980(driver_profile_buttons[driver_profile_current_button]);
+		set_ui_selected_object(driver_profile_buttons[driver_profile_current_button]);
 	}
 	else
 	{
 		fn_set_ui_object_text[driver_profile_buttons[1]->type](driver_profile_buttons[1], get_text(0x240));
-		fn_set_ui_object_font_colour[driver_profile_buttons[1]->type](driver_profile_buttons[1], data_8d9f7c.r, data_8d9f7c.g,
-			data_8d9f7c.b, data_8d9f7c.a);
+		fn_set_ui_object_font_colour[driver_profile_buttons[1]->type](driver_profile_buttons[1], ui_disabled_colour.r, ui_disabled_colour.g,
+			ui_disabled_colour.b, ui_disabled_colour.a);
 		fn_set_ui_object_disabled[driver_profile_buttons[1]->type](driver_profile_buttons[1], 1);
 		fn_set_ui_object_drawable[driver_profile_buttons[1]->type](driver_profile_buttons[1], 0);
-		func_4a5980(driver_profile_buttons[2]);
+		set_ui_selected_object(driver_profile_buttons[2]);
 	}
 	fn_set_ui_object_drawable[driver_profile_buttons[1]->type](driver_profile_buttons[1], 0);
 	func_4a2980(obj, 0x1a5, 1, 0);

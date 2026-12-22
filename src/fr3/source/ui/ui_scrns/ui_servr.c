@@ -11,6 +11,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <wstring.h>
+#include <ui_init.h>
 
 extern void disable_events(void);
 extern NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool);
@@ -21,8 +22,6 @@ extern NETWORK_SESSION_SEARCH *func_492a10(void);
 extern void func_49c230(int module);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a5980(UI_OBJECT *obj);
-extern void func_4a59f0(void (*function)(void));
 extern void initialise_text_box(UI_OBJECT *obj);
 extern void delete_text_box_character(UI_OBJECT *obj);
 extern void add_text_to_text_box(UI_OBJECT *obj, wchar_t *text);
@@ -72,9 +71,9 @@ void servr_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		if (!servr_highlighted)
 			servr_highlighted = servr_server_address_button;
-		func_4a5980(servr_highlighted);
+		set_ui_selected_object(servr_highlighted);
 		func_4a2980(servr_screen, 0x477, 1, 1);
-		func_4a5980(servr_highlighted);
+		set_ui_selected_object(servr_highlighted);
 		servr_editing = 0;
 	}
 }
@@ -94,9 +93,9 @@ void servr_select_function(UI_OBJECT *obj, int arg)
 	if (obj == servr_server_address_button)
 	{
 		servr_text_box = servr_server_address_text_box;
-		func_4a5980(servr_server_address_text_box);
+		set_ui_selected_object(servr_server_address_text_box);
 		servr_editing = 1;
-		func_4a59f0(servr_blank_function);
+		set_back_event_function_ptr(servr_blank_function);
 		add_character_handler(servr_character_handler);
 	}
 	else if (obj == servr_connect_button)
@@ -129,11 +128,11 @@ void servr_select_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4d1600
 void servr_text_box_function(UI_OBJECT *obj, int arg)
 {
-	func_4a5980(servr_highlighted);
+	set_ui_selected_object(servr_highlighted);
 	remove_character_handler();
 	servr_editing = 0;
 	disable_events();
-	func_4a59f0(0);
+	set_back_event_function_ptr(0);
 }
 
 // FUNCTION: 0x4d1630

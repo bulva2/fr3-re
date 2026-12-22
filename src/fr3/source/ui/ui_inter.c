@@ -6,9 +6,8 @@
 #include <ui_object.h>
 #include <ui_scrns.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
-extern void func_4a5430(void);
-extern void func_4a59f0(void (*function)(void));
 extern void start_loading_screen(float a, int b);
 extern void stop_loading_screen(void);
 
@@ -179,7 +178,7 @@ void start_ui_module(int type, UI_DATA_OUTPUT_STRUCT *current_ui_data_output_ptr
 			break;
 		default:
 			push_stop_events();
-			push_events(func_4a5430, "UI Events");
+			push_events(ui_events, "UI Events");
 			break;
 	}
 	ui_data_output_ptr = current_ui_data_output_ptr;
@@ -195,7 +194,7 @@ void stop_ui_module(int type)
 	UI_OBJECT *head = get_ui_screen_stack_head();
 
 	set_game_flow_ui_module_state(UI_MODULE_STATE_STOPPED);
-	func_4a59f0(0);
+	set_back_event_function_ptr(0);
 	if (type != UI_MODULE_LOADING_RACE && type != UI_MODULE_LOADING_ATTRACT_MODE)
 		pop_to_stop_events();
 	else

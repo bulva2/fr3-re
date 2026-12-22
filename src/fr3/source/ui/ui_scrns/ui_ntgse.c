@@ -11,12 +11,12 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <network.h>
+#include <ui_init.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a5980(UI_OBJECT *obj);
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 
@@ -102,7 +102,7 @@ void net_game_settings_select_function(UI_OBJECT *obj, int arg)
 	if (obj != net_game_start_button)
 	{
 		fn_set_ui_object_state[obj->type](obj, 0);
-		func_4a5980(net_game_start_button);
+		set_ui_selected_object(net_game_start_button);
 	}
 	else if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_OPTI_SEARCH_SETTINGS)
 	{
@@ -179,7 +179,7 @@ void reset_net_game_settings(void)
 		error_printf("ui_ntgse.c : This is not a valid UI_MODULE_TYPE to enter the net game settings screen with");
 	}
 	func_4a2980(net_game_settings_screen, help_text, 1, 1);
-	func_4a5980(net_game_start_button);
+	set_ui_selected_object(net_game_start_button);
 }
 
 // FUNCTION: 0x4ce2b0

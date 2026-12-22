@@ -13,6 +13,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_scrns.h>
+#include <ui_init.h>
 
 #define NUM_RACE_OPTIONS 6
 #define RACE_OPTION_LAPS 1
@@ -59,11 +60,6 @@ extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
 extern void func_4a36b0(UI_OBJECT *screen);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a5980(UI_OBJECT *obj);
-extern UI_OBJECT *func_4a59e0(void);
-extern int data_5918ac;
-extern RGB_COLOUR data_8d9f7c;
-extern RGB_COLOUR data_8d9f88;
 
 void race_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void race_options_update(void);
@@ -143,7 +139,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 	}
 	race_options.laps = race_options.laps < 1 ? 1 : race_options.laps > race_options_mode->maximum_laps ?
 		race_options_mode->maximum_laps : race_options.laps;
-	func_4a5980(race_options_race_button);
+	set_ui_selected_object(race_options_race_button);
 	func_4a2980(obj, 0x1ba, 1, 1);
 	{
 		int game_type = func_49c610();
@@ -283,18 +279,18 @@ void race_options_update(void)
 		fn_set_ui_object_text[race_option_values[i]->type](race_option_values[i], text);
 		if (disabled)
 		{
-			fn_set_ui_object_font_colour[race_option_buttons[i]->type](race_option_buttons[i], data_8d9f7c.r, data_8d9f7c.g,
-				data_8d9f7c.b, data_8d9f7c.a);
+			fn_set_ui_object_font_colour[race_option_buttons[i]->type](race_option_buttons[i], ui_disabled_colour.r, ui_disabled_colour.g,
+				ui_disabled_colour.b, ui_disabled_colour.a);
 			fn_set_ui_object_disabled[race_option_buttons[i]->type](race_option_buttons[i], 1);
 		}
 		else
 		{
-			fn_set_ui_object_font_colour[race_option_buttons[i]->type](race_option_buttons[i], data_8d9f88.r, data_8d9f88.g,
-				data_8d9f88.b, data_8d9f88.a);
+			fn_set_ui_object_font_colour[race_option_buttons[i]->type](race_option_buttons[i], ui_text_colour.r, ui_text_colour.g,
+				ui_text_colour.b, ui_text_colour.a);
 			fn_set_ui_object_disabled[race_option_buttons[i]->type](race_option_buttons[i], 0);
 		}
 		func_4a2fd0(race_option_values[i], race_option_buttons[i]);
-		if (func_4a59e0() == race_option_buttons[i])
+		if (get_ui_selected_object() == race_option_buttons[i])
 		{
 			float x = fn_get_ui_object_x_end[race_options_right_arrow->type](race_options_right_arrow);
 
@@ -416,7 +412,7 @@ void race_options_select_function(UI_OBJECT *obj, int arg)
 	else
 	{
 		reset_ui_object(obj);
-		data_5918ac = 0x10;
-		func_4a5980(race_options_race_button);
+		ui_select_sound_effect = 0x10;
+		set_ui_selected_object(race_options_race_button);
 	}
 }

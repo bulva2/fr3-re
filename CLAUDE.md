@@ -825,5 +825,9 @@ Worked:
 - Two float stores to one struct coming out swapped (`fxch; fstp j; fstp i`), with every spelling failing: a `volatile` write of the second (clip.c). Variables of one class in
   two symbol blocks: the group that lies *behind* is declared in a header (clip.h).
 
+- **Long runs of constant stores** (ui_init.c's 41 colour bytes): fix the order inside a group (`r, g, b, a`), then climb over the order of the groups, comparing the *targets* of the stores, not
+  only the bytes. BSS names by hash: FR2's names go where their hash says, ours fill the gaps.
+- After a file is done, `python tools/useheader.py <its header> <its path's end>` swaps the other files' externs for the include and reverts those it breaks.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

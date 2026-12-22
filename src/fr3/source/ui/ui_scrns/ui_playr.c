@@ -6,12 +6,12 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *screen, int text);
 extern void func_4a36b0(UI_OBJECT *screen);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a5980(UI_OBJECT *obj);
 
 void player_screen_notify_function(UI_OBJECT *obj, int arg);
 void player_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -47,9 +47,9 @@ void player_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	p2_controller_connected = -1;
 	if (player_button_id != -1)
-		func_4a5980(player_button[player_button_id]);
+		set_ui_selected_object(player_button[player_button_id]);
 	else
-		func_4a5980(player_button[0]);
+		set_ui_selected_object(player_button[0]);
 	func_4a2980(obj, 0x1b0, 1, 1);
 }
 

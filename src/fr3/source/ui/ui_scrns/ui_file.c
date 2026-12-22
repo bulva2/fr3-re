@@ -14,6 +14,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <save.h>
+#include <ui_init.h>
 
 extern void debug_printf(const char *format, ...);
 extern int get_gameflow_current_ui_module_type(void);
@@ -22,7 +23,6 @@ extern void ui_repaint(void);
 extern void func_412890(void);
 extern void func_49ca30(int x);
 extern void func_49c9e0(int x);
-extern void func_4a5980(UI_OBJECT *obj);
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void func_4b8560(void);
 extern void func_4b8720(wchar_t *text, wchar_t *title);
@@ -81,7 +81,7 @@ void file_screen_notify_function(UI_OBJECT *obj, int arg)
 			resume_application_2d_sounds();
 			update_sound_system();
 		}
-		func_4a5980(file_button1);
+		set_ui_selected_object(file_button1);
 		if (start)
 			file_start_operation();
 		else

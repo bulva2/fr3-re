@@ -13,6 +13,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <network.h>
+#include <ui_init.h>
 
 extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 extern int func_431d10(NETWORK_SESSION *session, int index);
@@ -24,8 +25,6 @@ extern NETWORK_SESSION_SEARCH *func_492a10(void);
 extern void func_49c230(int module);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a5980(UI_OBJECT *obj);
-extern void func_4a59f0(void (*function)(void));
 extern LINKED_LIST *get_track_database(void);
 
 #define QUICK_MATCH_TEXT_LENGTH 256
@@ -119,8 +118,8 @@ void quick_match_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	quick_match_session = func_433f90(search);
 	quick_match_update_info();
-	func_4a5980(get_ui_object(quick_match_screen, L"ACCEPT_GAME"));
-	func_4a59f0(quick_match_back_function);
+	set_ui_selected_object(get_ui_object(quick_match_screen, L"ACCEPT_GAME"));
+	set_back_event_function_ptr(quick_match_back_function);
 }
 
 // FUNCTION: 0x4cdb40
@@ -141,7 +140,7 @@ void quick_match_button_highlighted_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4cdb90
 void quick_match_back_function(void)
 {
-	func_4a59f0(0);
+	set_back_event_function_ptr(0);
 	func_49c230(UI_MODULE_NET_MENU);
 }
 

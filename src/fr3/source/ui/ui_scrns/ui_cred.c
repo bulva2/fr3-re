@@ -6,11 +6,10 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a5980(UI_OBJECT *obj);
-extern int data_5918ac;
 
 void credits_screen_notify_function(UI_OBJECT *obj, int arg);
 void credits_button_function(UI_OBJECT *obj, int arg);
@@ -49,7 +48,7 @@ void credits_screen_notify_function(UI_OBJECT *obj, int arg)
 		button = get_ui_object(credits_screen, L"BUTTON1");
 		list = get_ui_object(credits_screen, L"LISTBOX");
 		fn_set_ui_object_function[button->type](button, credits_button_function);
-		func_4a5980(button);
+		set_ui_selected_object(button);
 		fn_set_ui_object_position_t_value_increment_type[list->type](list, 2);
 		ui_object_destroy_list_items(list);
 		fn_set_ui_object_virtual_y[list->type](list, 0.0f);
@@ -200,5 +199,5 @@ UI_OBJECT *get_ui_credits_screen(void)
 void credits_button_function(UI_OBJECT *obj, int arg)
 {
 	reset_ui_object(obj);
-	data_5918ac = 9;
+	ui_select_sound_effect = 9;
 }

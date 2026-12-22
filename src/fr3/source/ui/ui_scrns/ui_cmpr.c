@@ -8,6 +8,7 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 typedef struct
 {
@@ -19,8 +20,6 @@ extern int get_gameflow_current_ui_module_type(void);
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern void func_4a38a0(UI_OBJECT *obj, int a);
-extern void func_4a59f0(void (*function)(void));
-extern void func_4a5980(UI_OBJECT *obj);
 extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_current_stage(void);
 extern int func_527660(int car);
@@ -70,15 +69,15 @@ void cmpr_screen_notify_function(UI_OBJECT *obj, int arg)
 		cmpr_set_up_screen();
 		cmpr_set_lists_drawable(0);
 		get_ui_object(obj, L"TABLE_BKGND");
-		func_4a5980(get_ui_object(cmpr_screen, L"MENUBAR"));
+		set_ui_selected_object(get_ui_object(cmpr_screen, L"MENUBAR"));
 		cmpr_set_drawable(0);
 		set_ui_object_time_function(get_ui_object(cmpr_screen, L"SCREEN_BG_PANEL"), cmpr_background_time_function);
-		func_4a59f0(cmpr_update);
+		set_back_event_function_ptr(cmpr_update);
 	}
 	else
 	{
 		set_ui_object_time_function(obj, 0);
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 	}
 }
 

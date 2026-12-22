@@ -7,11 +7,10 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a5980(UI_OBJECT *obj);
-extern void func_4a59f0(void (*function)(void));
 extern int data_59179c;
 
 #define NUM_FREQ_BUTTONS 5
@@ -65,19 +64,19 @@ void freq_screen_notify_function(UI_OBJECT *obj, int arg)
 			get_texture_graphic_from_filename("GRAPHICS\\GAME\\BKGNDS\\F150.PSD"));
 		fn_set_ui_object_texture_graphic[freq_test_screen->type](freq_test_screen,
 			get_texture_graphic_from_filename("GRAPHICS\\GAME\\BKGNDS\\FAIRLAN4.PSD"));
-		func_4a5980(freq_buttons[1]);
+		set_ui_selected_object(freq_buttons[1]);
 		func_4a2a30(obj, 1, 0);
-		func_4a5980(freq_buttons[1]);
+		set_ui_selected_object(freq_buttons[1]);
 		title = get_ui_object(freq_screen, L"TITLE");
 		fn_set_ui_object_text[title->type](title, get_text(0x51b));
 		func_4a2a30(freq_test_screen, 1, 0);
 		title = get_ui_object(freq_test_screen, L"TEST_SCREEN_TITLE");
 		fn_set_ui_object_text[title->type](title, get_text(0x29e));
 		fn_set_ui_object_colour[obj->type](obj, 0xff, 0xff, 0xff, 0xff);
-		func_4a59f0(freq_blank_function);
+		set_back_event_function_ptr(freq_blank_function);
 	}
 	else
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 }
 
 // FUNCTION: 0x4b4130
@@ -117,7 +116,7 @@ void freq_select_function(UI_OBJECT *obj, int arg)
 			fn_set_ui_object_drawable[freq_test_screen->type](freq_test_screen, 1);
 			set_ui_object_time_function(freq_test_screen, freq_test_screen_time_function);
 			set_ui_object_time_length(freq_test_screen, 10.0f);
-			func_4a5980(freq_buttons[4]);
+			set_ui_selected_object(freq_buttons[4]);
 			break;
 		case 3:
 			set_game_flow_ui_module_state(2);
@@ -139,7 +138,7 @@ void freq_test_screen_time_function(UI_OBJECT *obj, int arg)
 	set_ui_object_time_function(obj, 0);
 	data_59179c = 1;
 	fn_set_ui_object_drawable[freq_test_screen->type](freq_test_screen, 0);
-	func_4a5980(freq_buttons[1]);
+	set_ui_selected_object(freq_buttons[1]);
 }
 
 // FUNCTION: 0x4b42b0

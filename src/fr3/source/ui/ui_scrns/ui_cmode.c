@@ -11,6 +11,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_outpt.h>
+#include <ui_init.h>
 
 extern LINKED_LIST *get_gameplay_database(void);
 extern int get_reward_unlocked(int type, int index);
@@ -20,10 +21,7 @@ extern int func_4a0de0(int type);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a5980(UI_OBJECT *obj);
 extern void func_4b8700(wchar_t *text, void (*function)(void));
-extern RGB_COLOUR data_8d9f7c;
-extern int data_5918ac;
 
 #define NUM_CMODE_BUTTONS 12
 #define REWARD_TYPE_GAME_MODE 5
@@ -98,7 +96,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 			unlocked = get_reward_unlocked(REWARD_TYPE_GAME_MODE, id);
 			if (list_element == cmode_selected_mode || (!cmode_selected_mode && unlocked))
 			{
-				func_4a5980(button);
+				set_ui_selected_object(button);
 				highlighted = 1;
 				cmode_selected_mode = list_element;
 			}
@@ -109,14 +107,14 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 			}
 			else
 			{
-				fn_set_ui_object_colour[button->type](button, data_8d9f7c.r, data_8d9f7c.g, data_8d9f7c.b, data_8d9f7c.a);
+				fn_set_ui_object_colour[button->type](button, ui_disabled_colour.r, ui_disabled_colour.g, ui_disabled_colour.b, ui_disabled_colour.a);
 				fn_set_ui_object_highlighted_colour[button->type](button, 0x80, 0x80, 0x40, 0xff);
 			}
 		}
 		list_element = list_element->next;
 	}
 	if (!highlighted)
-		func_4a5980(get_ui_object(cmode_screen, L"BUTTON1"));
+		set_ui_selected_object(get_ui_object(cmode_screen, L"BUTTON1"));
 	for (loop = i + 1; loop < NUM_CMODE_BUTTONS; loop++)
 	{
 		UI_OBJECT *button;
@@ -183,7 +181,7 @@ void cmode_select_function(UI_OBJECT *obj, int arg)
 	data = (DATABASE_GAMEPLAY *)(list_element + 1);
 	if (!get_reward_unlocked(REWARD_TYPE_GAME_MODE, list_element->element_id))
 	{
-		data_5918ac = 9;
+		ui_select_sound_effect = 9;
 		return;
 	}
 	add_ui_data_item_int(get_ui_data_output_ptr(), 6, (int)list_element);

@@ -6,9 +6,9 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_scrns.h>
+#include <ui_init.h>
 
 extern void debug_printf(const char *format, ...);
-extern void func_4a5980(UI_OBJECT *obj);
 
 // FUNCTION: 0x4c3370
 void initialise_ui_screens(void)
@@ -91,7 +91,7 @@ void initialise_ui_screens(void)
 #line 230 "\fr3\source\ui\ui_scrns\ui_scrns.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	debug_printf("finished initialising screens");
-	func_4a5980(0);
+	set_ui_selected_object(0);
 }
 
 // FUNCTION: 0x4c3530

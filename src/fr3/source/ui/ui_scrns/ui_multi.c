@@ -8,11 +8,11 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_outpt.h>
+#include <ui_init.h>
 
 extern int func_4a0de0(int type);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a5980(UI_OBJECT *obj);
 extern void func_4b8560(void);
 extern int func_4b8810(void);
 
@@ -61,9 +61,9 @@ void multi_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		multi_selected_option = -1;
 		if (multi_current_button == 3)
-			func_4a5980(multi_split_screen_button);
+			set_ui_selected_object(multi_split_screen_button);
 		else
-			func_4a5980(multi_network_button);
+			set_ui_selected_object(multi_network_button);
 		func_4a2980(obj, 0x1aa, 1, 1);
 	}
 	else if (func_4b8810())

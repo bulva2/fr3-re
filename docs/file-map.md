@@ -277,7 +277,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 266 | `4a0360-4a297d` | 130 |  | \fr3\source\gamedata\gd_funcs.c |  |
 | 267 | `4a2980-4a4ecd` | 50 |  | ? |  |
 | 268 | `4a4ed0-4a5285` | 9 | 9 | ? | unnamed/uigraphc.c |
-| 269 | `4a5290-4a5c63` | 29 |  | ? |  |
+| 269 | `4a5290-4a5c63` | 29 | 29 | ? | fr3/source/ui/ui_init.c |
 | 270 | `4a5c70-4a6101` | 7 | 7 | \fr3\source\ui\ui_inter.c | fr3/source/ui/ui_inter.c |
 | 271 | `4a6110-4a6284` | 8 | 7 | \fr3\source\ui\ui_outpt.c | fr3/source/ui/ui_outpt.c |
 | 272 | `4a6290-4a646b` | 1 |  | ? | unnamed/scrltext.c |

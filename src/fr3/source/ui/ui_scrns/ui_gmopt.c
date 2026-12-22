@@ -10,6 +10,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_scrns.h>
+#include <ui_init.h>
 
 #define NUM_GAME_OPTIONS 3
 #define GAME_OPTION_SAVE 1
@@ -33,13 +34,6 @@ extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
 extern void func_4a4d40(UI_OBJECT *obj);
-extern void func_4a5980(UI_OBJECT *obj);
-extern void func_4a59f0(void (*function)(void));
-extern UI_OBJECT *func_4a59e0(void);
-extern int data_5918ac;
-extern RGB_COLOUR data_8d9f78;
-extern RGB_COLOUR data_8d9f7c;
-extern RGB_COLOUR data_8d9f88;
 
 void game_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void game_options_update(void);
@@ -111,15 +105,15 @@ void game_options_screen_notify_function(UI_OBJECT *obj, int arg)
 			fn_set_ui_object_drawable[game_options_bottom_bar->type](game_options_bottom_bar, 0);
 		}
 		save = get_ui_object(game_options_screen, L"SAVE");
-		fn_set_ui_object_font_colour[save->type](save, data_8d9f88.r, data_8d9f88.g, data_8d9f88.b, data_8d9f88.a);
-		fn_set_ui_object_highlighted_font_colour[save->type](save, data_8d9f78.r, data_8d9f78.g, data_8d9f78.b, data_8d9f78.a);
+		fn_set_ui_object_font_colour[save->type](save, ui_text_colour.r, ui_text_colour.g, ui_text_colour.b, ui_text_colour.a);
+		fn_set_ui_object_highlighted_font_colour[save->type](save, ui_black_colour.r, ui_black_colour.g, ui_black_colour.b, ui_black_colour.a);
 		fn_set_ui_object_disabled[game_options.values[GAME_OPTION_SAVE]->type](game_options.values[GAME_OPTION_SAVE], 0);
 		fn_set_ui_object_font_colour[game_options.values[GAME_OPTION_SAVE]->type](game_options.values[GAME_OPTION_SAVE],
-			data_8d9f88.r, data_8d9f88.g, data_8d9f88.b, data_8d9f88.a);
-		func_4a5980(game_options.buttons[GAME_OPTION_SAVE]);
+			ui_text_colour.r, ui_text_colour.g, ui_text_colour.b, ui_text_colour.a);
+		set_ui_selected_object(game_options.buttons[GAME_OPTION_SAVE]);
 		game_options_update();
 		if (get_gameflow_current_ui_module_type() != 13)
-			func_4a59f0((void (*)(void))game_options_finish);
+			set_back_event_function_ptr((void (*)(void))game_options_finish);
 		{
 			UI_OBJECT *icons = get_ui_object(game_options_screen, L"MENUBAR_ICONS");
 
@@ -139,7 +133,7 @@ void game_options_screen_notify_function(UI_OBJECT *obj, int arg)
 			fn_get_ui_object_y_end[game_options_right_arrow->type](game_options_right_arrow));
 	}
 	else
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 }
 
 // FUNCTION: 0x4b4b50
@@ -156,9 +150,9 @@ void game_options_update(void)
 
 	fn_set_ui_object_disabled[game_options.buttons[GAME_OPTION_GEARS]->type](game_options.buttons[GAME_OPTION_GEARS], 0);
 	fn_set_ui_object_font_colour[game_options.buttons[GAME_OPTION_GEARS]->type](game_options.buttons[GAME_OPTION_GEARS],
-		data_8d9f88.r, data_8d9f88.g, data_8d9f88.b, data_8d9f88.a);
+		ui_text_colour.r, ui_text_colour.g, ui_text_colour.b, ui_text_colour.a);
 	fn_set_ui_object_highlighted_font_colour[game_options.buttons[GAME_OPTION_GEARS]->type](
-		game_options.buttons[GAME_OPTION_GEARS], data_8d9f78.r, data_8d9f78.g, data_8d9f78.b, data_8d9f78.a);
+		game_options.buttons[GAME_OPTION_GEARS], ui_black_colour.r, ui_black_colour.g, ui_black_colour.b, ui_black_colour.a);
 	for (i = 1; i < NUM_GAME_OPTIONS; i++)
 	{
 		func_4a2fd0(game_options.values[i], game_options.buttons[i]);
@@ -171,15 +165,15 @@ void game_options_update(void)
 						safe_swprintf(text, 32, L"%s", get_text(0x2ba));
 					else
 						safe_swprintf(text, 32, L"%s", get_text(0x2b8));
-					fn_set_ui_object_font_colour[game_options.values[i]->type](game_options.values[i], data_8d9f88.r,
-						data_8d9f88.g, data_8d9f88.b, data_8d9f88.a);
+					fn_set_ui_object_font_colour[game_options.values[i]->type](game_options.values[i], ui_text_colour.r,
+						ui_text_colour.g, ui_text_colour.b, ui_text_colour.a);
 				}
 				else
 				{
 					game_options.save = 0;
 					safe_swprintf(text, 32, L"%s", get_text(0x2b8));
-					fn_set_ui_object_font_colour[game_options.values[i]->type](game_options.values[i], data_8d9f7c.r,
-						data_8d9f7c.g, data_8d9f7c.b, data_8d9f7c.a);
+					fn_set_ui_object_font_colour[game_options.values[i]->type](game_options.values[i], ui_disabled_colour.r,
+						ui_disabled_colour.g, ui_disabled_colour.b, ui_disabled_colour.a);
 				}
 				fn_set_ui_object_text[game_options.values[i]->type](game_options.values[i], text);
 				break;
@@ -196,7 +190,7 @@ void game_options_update(void)
 				error_printf("unhandled button id");
 				break;
 		}
-		if (func_4a59e0() == game_options.buttons[i])
+		if (get_ui_selected_object() == game_options.buttons[i])
 		{
 			float x = fn_get_ui_object_x_end[game_options_right_arrow->type](game_options_right_arrow);
 
@@ -280,7 +274,7 @@ void game_options_select_function(UI_OBJECT *obj, int arg)
 	if (get_gameflow_current_ui_module_type() == 13)
 		game_options_finish(obj, arg);
 	else
-		data_5918ac = 9;
+		ui_select_sound_effect = 9;
 }
 
 // FUNCTION: 0x4b50c0

@@ -8,11 +8,11 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_outpt.h>
+#include <ui_init.h>
 
 extern int func_49c630(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a5980(UI_OBJECT *obj);
 extern int func_4a0de0(int type);
 
 #define NUM_FORD_BUTTONS 6
@@ -59,9 +59,9 @@ void ford_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	selected = func_49c630();
 	if (selected > 0 && selected < NUM_FORD_BUTTONS)
-		func_4a5980(ford_buttons[selected]);
+		set_ui_selected_object(ford_buttons[selected]);
 	else
-		func_4a5980(ford_buttons[1]);
+		set_ui_selected_object(ford_buttons[1]);
 	func_4a2980(obj, 0x1bb, 1, 1);
 }
 

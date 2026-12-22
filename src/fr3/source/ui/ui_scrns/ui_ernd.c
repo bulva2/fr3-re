@@ -7,21 +7,16 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a5980(UI_OBJECT *obj);
-extern UI_OBJECT *func_4a59e0(void);
-extern void func_4a59f0(void (*function)(void));
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void func_4b8560(void);
 extern void func_4b8720(wchar_t *text, wchar_t *title);
 extern int competition_has_more_stages(void);
 extern int get_replay_finished(void);
 extern int get_replay_frame_index(void);
-extern RGB_COLOUR data_8d9f7c;
-extern RGB_COLOUR data_8d9f84;
-extern RGB_COLOUR data_8d9f90;
 
 enum ERND_BUTTONS
 {
@@ -82,7 +77,7 @@ void ernd_screen_notify_function(UI_OBJECT *obj, int arg)
 			fn_set_ui_object_font_type[ernd_buttons[i]->type](ernd_buttons[i], 2);
 			fn_set_ui_object_highlighted_font_type[ernd_buttons[i]->type](ernd_buttons[i], 2);
 		}
-		func_4a5980(get_ui_object(ernd_screen, ernd_button_names[ERND_NEXT_ROUND]));
+		set_ui_selected_object(get_ui_object(ernd_screen, ernd_button_names[ERND_NEXT_ROUND]));
 		fn_set_ui_object_drawable[ernd_buttons[ERND_MAIN_MENU]->type](ernd_buttons[ERND_MAIN_MENU], 1);
 		fn_set_ui_object_drawable[ernd_buttons[ERND_SAVE_GAME]->type](ernd_buttons[ERND_SAVE_GAME], 1);
 		fn_set_ui_object_drawable[ernd_buttons[ERND_RETIRE]->type](ernd_buttons[ERND_RETIRE], 1);
@@ -97,27 +92,27 @@ void ernd_screen_notify_function(UI_OBJECT *obj, int arg)
 		if (!get_replay_finished() || get_replay_frame_index())
 		{
 			fn_set_ui_object_disabled[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], 1);
-			fn_set_ui_object_font_colour[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], data_8d9f7c.r, data_8d9f7c.g,
-			data_8d9f7c.b, data_8d9f7c.a);
+			fn_set_ui_object_font_colour[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], ui_disabled_colour.r, ui_disabled_colour.g,
+			ui_disabled_colour.b, ui_disabled_colour.a);
 		}
 		else
 		{
 			fn_set_ui_object_disabled[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], 0);
-			fn_set_ui_object_font_colour[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], data_8d9f84.r, data_8d9f84.g,
-			data_8d9f84.b, data_8d9f84.a);
-			fn_set_ui_object_highlighted_font_colour[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], data_8d9f90.r, data_8d9f90.g,
-			data_8d9f90.b, data_8d9f90.a);
+			fn_set_ui_object_font_colour[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], ui_grey_button_text_colour.r, ui_grey_button_text_colour.g,
+			ui_grey_button_text_colour.b, ui_grey_button_text_colour.a);
+			fn_set_ui_object_highlighted_font_colour[ernd_buttons[ERND_VIEW_REPLAY]->type](ernd_buttons[ERND_VIEW_REPLAY], ui_highlighted_text_colour.r, ui_highlighted_text_colour.g,
+			ui_highlighted_text_colour.b, ui_highlighted_text_colour.a);
 		}
-		func_4a59f0(ernd_screen_update);
+		set_back_event_function_ptr(ernd_screen_update);
 	}
 	else
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 }
 
 // FUNCTION: 0x4cc6d0
 void ernd_select_function(UI_OBJECT *obj, int arg)
 {
-	UI_OBJECT *button = func_4a59e0();
+	UI_OBJECT *button = get_ui_selected_object();
 	int item = fn_get_ui_object_item_number[button->type](button);
 
 	if (item == 0x2d)

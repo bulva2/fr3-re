@@ -10,11 +10,11 @@
 #include <speech.h>
 #include <gameflow.h>
 #include <director.h>
+#include <ui_init.h>
 
 extern int func_492a30(void);
 extern int func_493660(int *data);
 extern void func_492fd0(void);
-extern void func_4a5430(void);
 extern void error_screen_events(void);
 extern int get_ui_error_screen_drawable(void);
 extern void func_5019d0(int a);
@@ -173,7 +173,7 @@ void start_race_from_ui(ENTITY *session)
 		pop_to_stop_events();
 		initialise_game_events();
 		push_stop_events();
-		push_events(func_4a5430, "UI Events");
+		push_events(ui_events, "UI Events");
 		push_events(error_screen_events, "ui_error events");
 	}
 	else

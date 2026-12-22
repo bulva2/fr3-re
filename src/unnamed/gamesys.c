@@ -11,6 +11,7 @@
 #include <backrend.h>
 #include <gf_extrn.h>
 #include <parser.h>
+#include <ui_init.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -56,8 +57,6 @@ extern void initialise_objective_list(void);
 extern void deinitialise_objective_list(void);
 extern void load_objectives(void);
 extern void initialise_attract_mode(void);
-extern void func_4a5290(void);
-extern void func_4a53b0(void);
 extern void create_loading_screen_graphics(void);
 extern void destroy_loading_screen_graphics(void);
 extern void start_loading_screen(float a, int b);
@@ -125,7 +124,7 @@ void initialise_game_systems(void)
 	initialise_joystick_list();
 	func_52ae90();
 	initialise_attract_mode();
-	func_4a5290();
+	initialise_application_ui_system();
 	initialise_ui_objects();
 	initialise_ui_screens();
 	load_frontend_sounds();
@@ -146,7 +145,7 @@ void deinitialise_game_systems(void)
 	func_4fa070();
 	destroy_render_lists();
 	deinitialise_ui_objects();
-	func_4a53b0();
+	deinitialise_application_ui_system();
 	deinitialise_ui_system();
 	deinitialise_language_database();
 	free_language_database();

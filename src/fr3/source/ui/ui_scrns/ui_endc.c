@@ -14,6 +14,7 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 typedef struct
 {
@@ -23,8 +24,6 @@ typedef struct
 
 extern int func_49c7b0(void);
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a59f0(void (*function)(void));
-extern void func_4a5980(UI_OBJECT *obj);
 extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_table_position(int car);
 
@@ -87,8 +86,8 @@ void endc_screen_notify_function(UI_OBJECT *obj, int arg)
 		endc_set_position(obj);
 		bar = get_ui_object(endc_screen, L"VERTICAL_BOTTOM_BAR");
 		fn_set_ui_object_function[bar->type](bar, endc_bar_select_function);
-		func_4a5980(bar);
-		func_4a59f0(endc_update);
+		set_ui_selected_object(bar);
+		set_back_event_function_ptr(endc_update);
 		count = get_current_competition()->last_car + 1;
 		car = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(),
 			LIST_TYPE_SESSION_CAR);
@@ -119,7 +118,7 @@ void endc_screen_notify_function(UI_OBJECT *obj, int arg)
 		}
 	}
 	else
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 }
 
 // FUNCTION: 0x4cca20

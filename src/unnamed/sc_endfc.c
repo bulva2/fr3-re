@@ -5,10 +5,9 @@
 #include <screen.h>
 #include <fontsys.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 extern int all_asynchronous_file_loading_finished(void);
-extern int func_4a59f0(void (*function)(void));
-extern void func_4a5980(UI_OBJECT *obj);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 
@@ -40,12 +39,12 @@ void func_4cd1c0(UI_OBJECT *obj, int state)
 {
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 	{
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 		return;
 	}
 	all_asynchronous_file_loading_finished();
-	func_4a59f0(func_4cd260);
-	func_4a5980(data_8db560);
+	set_back_event_function_ptr(func_4cd260);
+	set_ui_selected_object(data_8db560);
 	func_4cd200();
 }
 

@@ -15,6 +15,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
@@ -26,7 +27,6 @@ extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern int func_49c7b0(void);
 extern int func_4a4780(int difficulty_level);
-extern void func_4a59f0(void (*function)(void));
 
 void cmpin_screen_notify_function(UI_OBJECT *obj, int arg);
 int cmpin_draw_texts(void);
@@ -61,7 +61,7 @@ void cmpin_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		all_asynchronous_file_loading_finished();
 		stop_music();
-		func_4a59f0(cmpin_screen_update);
+		set_back_event_function_ptr(cmpin_screen_update);
 		cmpin_set_texts();
 		cmpin_title_x = 0.0f;
 		cmpin_difficulty_x = 0.0f;
@@ -74,7 +74,7 @@ void cmpin_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_game_flow_ui_module_state(2);
 	}
 	else
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 }
 
 /* The movie's callback: draws the two texts and moves them in from the left. */

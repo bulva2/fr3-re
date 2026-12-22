@@ -8,9 +8,8 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
-extern void func_4a59f0(void (*function)(void));
-extern void func_4a5980(UI_OBJECT *obj);
 extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern int get_replay_finished(void);
 extern int get_replay_frame_index(void);
@@ -18,9 +17,6 @@ extern void *func_4929f0(void);
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void func_4b8720(wchar_t *text, wchar_t *title);
 extern void func_4b8560(void);
-extern RGB_COLOUR data_8d9f7c;
-extern RGB_COLOUR data_8d9f84;
-extern RGB_COLOUR data_8d9f90;
 
 #define NUM_RACE_END_BUTTONS 4
 
@@ -86,26 +82,26 @@ void race_end_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 	{
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 		return;
 	}
-	func_4a5980(race_end_buttons[3]);
+	set_ui_selected_object(race_end_buttons[3]);
 	func_4a2ad0(obj, 1, 0);
 	reset_time_values(obj);
 	for (i = 1; i < NUM_RACE_END_BUTTONS; i++)
 	{
 		if ((!get_replay_finished() || get_replay_frame_index()) && i == 1)
 		{
-			fn_set_ui_object_font_colour[race_end_buttons[i]->type](race_end_buttons[i], data_8d9f7c.r, data_8d9f7c.g,
-				data_8d9f7c.b, data_8d9f7c.a);
+			fn_set_ui_object_font_colour[race_end_buttons[i]->type](race_end_buttons[i], ui_disabled_colour.r, ui_disabled_colour.g,
+				ui_disabled_colour.b, ui_disabled_colour.a);
 			fn_set_ui_object_disabled[race_end_buttons[i]->type](race_end_buttons[i], 1);
 		}
 		else
 		{
-			fn_set_ui_object_font_colour[race_end_buttons[i]->type](race_end_buttons[i], data_8d9f84.r, data_8d9f84.g,
-				data_8d9f84.b, data_8d9f84.a);
-			fn_set_ui_object_highlighted_font_colour[race_end_buttons[i]->type](race_end_buttons[i], data_8d9f90.r,
-				data_8d9f90.g, data_8d9f90.b, data_8d9f90.a);
+			fn_set_ui_object_font_colour[race_end_buttons[i]->type](race_end_buttons[i], ui_grey_button_text_colour.r, ui_grey_button_text_colour.g,
+				ui_grey_button_text_colour.b, ui_grey_button_text_colour.a);
+			fn_set_ui_object_highlighted_font_colour[race_end_buttons[i]->type](race_end_buttons[i], ui_highlighted_text_colour.r,
+				ui_highlighted_text_colour.g, ui_highlighted_text_colour.b, ui_highlighted_text_colour.a);
 			fn_set_ui_object_disabled[race_end_buttons[i]->type](race_end_buttons[i], 0);
 		}
 		if (func_4929f0())
@@ -118,7 +114,7 @@ void race_end_screen_notify_function(UI_OBJECT *obj, int arg)
 	}
 	fn_set_ui_object_drawable[race_end_buttons_window->type](race_end_buttons_window, 0);
 	set_ui_object_time_function(race_end_white_background, race_end_white_background_time_function);
-	func_4a59f0(race_end_screen_update);
+	set_back_event_function_ptr(race_end_screen_update);
 }
 
 // FUNCTION: 0x4bd960

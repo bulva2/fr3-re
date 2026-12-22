@@ -8,15 +8,13 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_scrns.h>
+#include <ui_init.h>
 
 extern int get_current_driver_profile_index(void);
 extern wchar_t *func_4a0fb0(int profile);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *screen, int text);
-extern void func_4a5980(UI_OBJECT *obj);
-extern int data_5918ac;
 extern int data_590d20;
-extern RGB_COLOUR data_8d9f88;
 
 void state_screen_notify_function(UI_OBJECT *obj, int arg);
 void state_button_select_function(UI_OBJECT *obj, int arg);
@@ -63,7 +61,7 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		ui_object_destroy_list_items(names);
 		ui_object_destroy_list_items(values);
 		fn_set_ui_object_function[button->type](button, state_button_select_function);
-		func_4a5980(button);
+		set_ui_selected_object(button);
 		safe_swprintf(text, 64, L"%s", func_4a0fb0(get_current_driver_profile_index()));
 		fn_set_ui_object_text[driver_name->type](driver_name, text);
 		safe_swprintf(text, 64, L"");
@@ -80,21 +78,21 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		number_of_trophies = 2;
 		number_of_trophies_in_collection = 2;
 		safe_swprintf(text, 64, L"%s:", get_text(0x128));
-		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, names, 0, 0, 1, ui_text_colour);
 		safe_swprintf(text, 64, L"%d/%d", number_of_cars_in_collection, number_of_cars);
-		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, values, 0, 0, 1, ui_text_colour);
 		safe_swprintf(text, 64, L"%s:", get_text(0x12b));
-		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, names, 0, 0, 1, ui_text_colour);
 		safe_swprintf(text, 64, L"%d/%d", number_of_tracks_in_collection, number_of_tracks);
-		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, values, 0, 0, 1, ui_text_colour);
 		safe_swprintf(text, 64, L"%s:", get_text(0x12a));
-		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, names, 0, 0, 1, ui_text_colour);
 		safe_swprintf(text, 64, L"%d/%d", number_of_modes_in_collection, number_of_modes);
-		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, values, 0, 0, 1, ui_text_colour);
 		safe_swprintf(text, 64, L"%s:", get_text(0x12c));
-		add_to_pop_up_list(text, names, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, names, 0, 0, 1, ui_text_colour);
 		safe_swprintf(text, 64, L"%d/%d", number_of_trophies_in_collection, number_of_trophies);
-		add_to_pop_up_list(text, values, 0, 0, 1, data_8d9f88);
+		add_to_pop_up_list(text, values, 0, 0, 1, ui_text_colour);
 		state_number_of_rows = 2;
 		safe_swprintf(text, 64, L"%s", get_text_with_number(0x129, 2));
 		fn_set_ui_object_text[button->type](button, text);
@@ -118,7 +116,7 @@ UI_OBJECT *get_ui_state_screen(void)
 void state_button_select_function(UI_OBJECT *obj, int arg)
 {
 	reset_ui_object(obj);
-	data_5918ac = 9;
+	ui_select_sound_effect = 9;
 }
 
 // FUNCTION: 0x4c3c90

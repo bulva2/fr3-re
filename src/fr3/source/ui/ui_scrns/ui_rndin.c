@@ -19,6 +19,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_inter.h>
+#include <ui_init.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
@@ -47,7 +48,6 @@ float rndin_laps_current_x;
 float rndin_track_name_current_x;
 
 /* Below the globals: a declaration more above them moves the buffers to other addresses. */
-extern void func_4a59f0(void (*function)(void));
 extern int func_49c7b0(void);
 extern int get_competition_current_stage(void);
 
@@ -71,7 +71,7 @@ void rndin_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		all_asynchronous_file_loading_finished();
 		stop_music();
-		func_4a59f0(rndin_screen_update);
+		set_back_event_function_ptr(rndin_screen_update);
 		rndin_set_texts();
 		rndin_round_current_x = 0.0f;
 		rndin_track_name_current_x = 0.0f;
@@ -85,7 +85,7 @@ void rndin_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_game_flow_ui_module_state(2);
 	}
 	else
-		func_4a59f0(0);
+		set_back_event_function_ptr(0);
 }
 
 /* The movie's callback: draws the four texts and moves them in from the left, one after the other. */
