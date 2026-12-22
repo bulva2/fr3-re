@@ -858,5 +858,10 @@ Worked:
 - **A float result stored in a byte** (`fistp; mov al`) can have an `(int)` cast in the source: no other code, but the shared int temp changes slots (ui_high.c, 19 to 0). `x != x` is a macro given the same value
   twice. A `jne` past the end of a function whose recorded size ends in `ret` means its last block is missing from functions.csv.
 
+- **The Direct3D globals at 0x5b36f4 are one struct** (device +0, pixel shader support flags +0x54 and +0x58; pshader.c). A separate `extern` for a global that is really a
+  struct member adds an entry to the allocator's queue, and the ties fall the other way: cgtrace's "without data_x (0, line 0)" means exactly this. Try it in the open graphics cases.
+- Search scripts must cut a variant's code at the original's instruction count: the padding behind a function changes with its neighbours and was counted as wrong instructions (spark.c, 97% of the right variants thrown away).
+- NVIDIA's sample DXT decoder is undxtc.c almost line by line; a parameter's home stored late is a local copy of it (`image = (unsigned long)pixels;`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

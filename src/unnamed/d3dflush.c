@@ -2,6 +2,7 @@
    (data_5b4da0) and lines (data_5b63a0). Names are ours. Original range 0x414e90-0x4154a1. */
 
 #include <d3dvert.h>
+#include <pshader.h>
 
 #define D3D_VERTEX_FORMAT 0x1c4			/* XYZRHW, diffuse, specular, one texture coordinate pair */
 #define D3DRS_CLIPPING 0x88
@@ -28,7 +29,6 @@ extern void func_41deb0(int first_vertex, int number_of_vertices, int first_inde
 extern void func_41e160(D3D_BUFFER *indices);
 extern void func_41e1a0(D3D_BUFFER *vertices);
 extern void func_428040(int a);
-extern void func_4287a0(int a);
 
 void func_414f20(void);
 void func_414f60(D3D_BUFFER_SLOT *slot);
@@ -106,7 +106,7 @@ void func_414f60(D3D_BUFFER_SLOT *slot)
 		func_416a90(1);
 		func_4164b0(D3D_VERTEX_FORMAT);
 		func_428040(-1);
-		func_4287a0(-1);
+		set_pixel_shader(-1);
 		func_4164e0(0, slot->vertices, sizeof(D3D_VERTEX));
 		func_41dd60(0, slot->vertex_count, 0, slot->index_count);
 		data_58c978++;
@@ -149,7 +149,7 @@ void func_415090(D3D_BUFFER_SLOT *slot)
 		func_416a90(1);
 		func_4164b0(D3D_VERTEX_FORMAT);
 		func_428040(-1);
-		func_4287a0(-1);
+		set_pixel_shader(-1);
 		func_4164e0(0, slot->vertices, sizeof(D3D_VERTEX));
 		func_41dde0(0, slot->vertex_count, 0, slot->index_count);
 		data_58c97c++;
@@ -194,7 +194,7 @@ void func_4151c0(D3D_BUFFER_SLOT *slot)
 		func_416a90(1);
 		func_4164b0(D3D_VERTEX_FORMAT);
 		func_428040(-1);
-		func_4287a0(-1);
+		set_pixel_shader(-1);
 		func_4164e0(0, slot->vertices, sizeof(D3D_VERTEX));
 		func_41deb0(0, slot->vertex_count, 0, slot->index_count);
 		data_58c980++;

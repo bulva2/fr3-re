@@ -5,6 +5,7 @@
 #include <vector.h>
 #include <rgb.h>
 #include <winmain.h>
+#include <pshader.h>
 
 #define MAXIMUM_SKID_VERTICES 12800
 #define SKID_VERTEX_FORMAT 0x142				/* D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
@@ -41,7 +42,6 @@ extern SKID_VERTEX *func_41e0f0(D3D_BUFFER *vertices, int offset, int size, int 
 extern void func_41e1a0(D3D_BUFFER *vertices);
 extern void *func_424030(TEXTURE *texture);
 extern void func_428040(int a);
-extern void func_4287a0(int a);
 
 void deinitialise_skid_vertices(void);
 
@@ -129,7 +129,7 @@ void skid_system_initialise_pipeline(void)
 	func_416a90(1);
 	func_4164b0(SKID_VERTEX_FORMAT);
 	func_428040(-1);
-	func_4287a0(-1);
+	set_pixel_shader(-1);
 	func_4166d0(0x89, 0);
 	func_415b30(1, 0, 1, 0);
 	func_4166d0(0x1b, 1);

@@ -4,6 +4,7 @@
 #include <3drelist.h>
 #include <speedstr.h>
 #include <lines3d.h>
+#include <pshader.h>
 
 extern int data_58f688;
 extern void initialise_3d_clip_system(void);
@@ -13,7 +14,6 @@ extern void func_44e0b0(void);
 extern void func_44ad50(void);
 extern void func_45ce10(void);
 extern void func_427780(void);
-extern void func_428410(void);
 extern void func_44add0(void);
 void func_436170(void);
 
@@ -38,6 +38,6 @@ void func_436170(void)
 {
 	deinitialise_3d_lines();
 	func_427780();
-	func_428410();
+	release_pixel_shaders();
 	func_44add0();
 }

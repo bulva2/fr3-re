@@ -5,6 +5,8 @@
 #include <vector.h>
 #include <3dview.h>
 #include <rgb.h>
+#include <streak.h>
+#include <pshader.h>
 
 #define NUMBER_OF_STREAK_BUFFERS 8
 #define MAXIMUM_STREAK_VERTICES 3600
@@ -20,27 +22,6 @@ typedef struct
 	float u;
 	float v;
 } STREAK_VERTEX;
-
-/* A particle and a system of them; known members only. */
-typedef struct
-{
-	VECTOR position;
-	char unknown_10[0x10];
-	VECTOR velocity;
-	int active;
-	char unknown_34[0x4];
-	float age;
-	float brightness;
-} STREAK_PARTICLE;
-
-typedef struct
-{
-	STREAK_PARTICLE *particles;
-	char unknown_4[0x8];
-	int number_of_particles;
-	char unknown_10[0x8];
-	void *texture;
-} STREAK_SYSTEM;
 
 typedef struct D3D_BUFFER D3D_BUFFER;
 
@@ -59,7 +40,6 @@ extern void func_41e040(D3D_BUFFER *vertices);
 extern STREAK_VERTEX *func_41e0f0(D3D_BUFFER *vertices, int offset, int size, int flags);
 extern void func_41e1a0(D3D_BUFFER *vertices);
 extern void func_428040(int a);
-extern void func_4287a0(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
@@ -118,7 +98,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 	func_416a90(1);
 	func_4164b0(STREAK_VERTEX_FORMAT);
 	func_428040(-1);
-	func_4287a0(-1);
+	set_pixel_shader(-1);
 	view_position = visual_3d_vp->position;
 	func_4166d0(0x16, 1);
 	func_4166d0(0x88, 1);
@@ -169,7 +149,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 			float length;
 
 			position = system->particles[loop].position;
-			velocity = system->particles[loop].velocity;
+			velocity = system->particles[loop].stretch;
 			fade = (unsigned char)(MIN(1.0f, system->particles[loop].age * 0.6f) * 128.0f);
 			faded_alpha = 128 - (unsigned char)fade;
 			alpha = faded_alpha;

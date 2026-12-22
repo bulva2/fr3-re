@@ -80,7 +80,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 69 | `425740-42593c` | 6 | 5 | ? | unnamed/viewport.c |
 | 70 | `425940-425a58` | 3 | 3 | ? | unnamed/at425940.c |
 | 71 | `425a60-428287` | 36 |  | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c |  |
-| 72 | `428290-428e0b` | 15 |  | \modules5\graphics\pc\pshader.c + \modules5\graphics\pc\undxtc.c |  |
+| 72 | `428290-428e0b` | 15 | 15 | \modules5\graphics\pc\pshader.c + \modules5\graphics\pc\undxtc.c | modules5/graphics/pc/pshader.c, modules5/graphics/pc/undxtc.c |
 | 73 | `428e10-428ebb` | 2 | 2 | ? | modules5/graphics/pc/d3dxface.c |
 | 74 | `428ec0-428fbf` | 2 | 2 | ? | unnamed/at428ec0.c |
 | 75 | `428fc0-4290a1` | 3 | 3 | ? | unnamed/at428fc0.c |
@@ -155,7 +155,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 144 | `4697e0-469a16` | 15 | 15 | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c | modules5/effects/partsys.c |
 | 145 | `469a20-46b057` | 26 |  | \modules5\effects\parteff.c |  |
 | 146 | `46b060-46b896` | 8 |  | ? |  |
-| 147 | `46b8a0-46c316` | 9 |  | ? |  |
+| 147 | `46b8a0-46c316` | 9 |  | ? | unnamed/spark.c |
 | 148 | `46c320-46d726` | 19 |  | ? |  |
 | 149 | `46d730-46ec8b` | 38 |  | ? |  |
 | 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |

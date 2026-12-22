@@ -6,6 +6,7 @@
 #include <3dview.h>
 #include <d3dvert.h>
 #include <lines3d.h>
+#include <pshader.h>
 
 #define MAXIMUM_3D_LINES 4096
 #define NUMBER_OF_LINE_BUFFERS 8
@@ -55,7 +56,6 @@ extern void func_41e040(D3D_BUFFER *vertices);
 extern void *func_41e0f0(D3D_BUFFER *vertices, int offset, int size, int flags);
 extern void func_41e1a0(D3D_BUFFER *vertices);
 extern void func_428040(int a);
-extern void func_4287a0(int a);
 extern void func_42c2c0(VIEWPOINT *view);
 
 D3D_BUFFER *line_vertex_buffers[NUMBER_OF_LINE_BUFFERS];
@@ -140,7 +140,7 @@ void render_3d_lines(void)
 	func_416a90(1);
 	func_4164b0(LINE_VERTEX_FORMAT);
 	func_428040(-1);
-	func_4287a0(-1);
+	set_pixel_shader(-1);
 	func_4168a0(0, 1, 1);
 	func_4168a0(0, 4, 1);
 	func_4166d0(0x91, 2);
