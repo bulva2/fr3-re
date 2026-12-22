@@ -30,7 +30,7 @@ void initialise_ui_ford_screens(void);
 void initialise_ui_gamef_screens(void);
 void initialise_ui_multi_screens(void);
 void initialise_ui_game_options_screens(void);
-void func_4b5100(void);
+void initialise_ui_high_score_screens(void);
 void initialise_ui_instructions_screens(void);
 void initialise_ui_keyboard_screens(void);
 void initialise_ui_language_screens(void);
@@ -77,7 +77,7 @@ UI_OBJECT *func_4b26b0(void); /* module 8: driver details menu (FR2 get_ui_drive
 UI_OBJECT *get_ui_stats_screen(void); /* module 14: driver summary (driver details "Souhrnne informace": % complete, player, rating, game stats cars/race types/tracks/trophies) */
 UI_OBJECT *get_ui_keyboard_screen(void); /* modules 9, 21: "Initials" entry to choose a name for new profile */
 UI_OBJECT *func_4d01a0(void); /* module 10: \fr3\source\ui\ui_scrns\ui_drrat.c (its error, line 602: "Invalid FORD RACING TYPE for entering the screen") */
-UI_OBJECT *func_4b5a60(void); /* modules 11, 22: crashes when pushed from the main menu (needs state) */
+UI_OBJECT *get_ui_high_score_screen(void); /* modules 11, 22: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_drsel_screen(void);
 UI_OBJECT *get_ui_game_options_screen(void); /* modules 13, 51: game settings, opened from the settings menu (module 42) */
 UI_OBJECT *get_ui_file_screen(void); /* modules 15-18; checks get_gameflow_current_ui_module_type(), so it errors when pushed from another module */

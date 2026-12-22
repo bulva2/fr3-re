@@ -855,6 +855,8 @@ Worked:
 - **Two values left in each other's slots after thousands of declaration orders** (ui_instr.c, 1,118 bytes): one temp too many. Reusing an earlier pointer for a later object (`title` for the menu's
   title too) gave 0 at once; search random orders *together with* shapes that drop or add a local. `NOSLOTS=1` first: separate `UI_OBJECT *` locals and a `graphic` local fixed the registers.
 - UI screens: `push [ebp-x]` with the value just stored there is a float local for the argument; a local in a block with the code that uses it (ui_keybd.c `x_size`) moved the last slots.
+- **A float result stored in a byte** (`fistp; mov al`) can have an `(int)` cast in the source: no other code, but the shared int temp changes slots (ui_high.c, 19 to 0). `x != x` is a macro given the same value
+  twice. A `jne` past the end of a function whose recorded size ends in `ret` means its last block is missing from functions.csv.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

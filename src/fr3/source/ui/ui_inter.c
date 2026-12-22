@@ -60,7 +60,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return func_4d01a0();
 		case UI_MODULE_DRIVER_RECORDS:
 		case UI_MODULE_HIGH_SCORE_TABLE:
-			return func_4b5a60();
+			return get_ui_high_score_screen();
 		case UI_MODULE_DRIVER_SELECT:
 			return get_ui_drsel_screen();
 		case UI_MODULE_DRIVER_SETTINGS:
