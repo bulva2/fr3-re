@@ -812,5 +812,8 @@ Worked:
   ternary slots are swapped (drafting.c, 6 to 0). The order of the constants in CONST says which of two independent statements was written first.
 - **The order in which parameters are stored at entry** (pool, data, filename, width, data again) tells a parameter from its copy: the first store is the parameter's own home, the late one the local.
 
+- **A loop counter that is gone from the original (only the scaled `sub eax, 4` is left)** but kept as an extra `dec` in ours: start the index from
+  another local (`int last = f() - 1; for (i = last; i >= 0; i--)`; gf_main.c, 12 to 0). `mov edx,[x]; push edx` next to a `push [mem]` is an int argument between floats.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

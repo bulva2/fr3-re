@@ -171,13 +171,13 @@ void start_race_from_ui(ENTITY *session)
 	if (get_ui_error_screen_drawable())
 	{
 		pop_to_stop_events();
-		func_49f9f0();
+		initialise_game_events();
 		push_stop_events();
 		push_events(func_4a5430, "UI Events");
 		push_events(error_screen_events, "ui_error events");
 	}
 	else
-		func_49f9f0();
+		initialise_game_events();
 	func_5318f0();
 	((SESSION_ENTITY *)session->data)->race_started = 1;
 }
@@ -188,7 +188,7 @@ void start_race(ENTITY *session)
 	give_session_cars_to_computer(session);
 	func_5019d0(0);
 	pop_session_sequence_events();
-	func_49f9f0();
+	initialise_game_events();
 	func_5318f0();
 	((SESSION_ENTITY *)session->data)->race_started = 1;
 }

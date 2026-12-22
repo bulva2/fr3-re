@@ -567,3 +567,17 @@ The slot list runs in the order the register allocator gives values up, so the o
 Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/`short`/`char`/`float` intermediates, one or two locals,
 unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
 order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
+
+## psdread.c (object 60, 0x41bd90-0x41c5ee, src/modules5/graphics/pc/psdread.c): 2/3, not in the tree yet (Dec 22 2026)
+
+clear_psd_layers and load_psd_file match. In load_psd_file_from_memory (0x41be00) the logic is right; what's left is one EBX/ECX tie in the
+layer's uncompressed pixel loop and the order of the stack slots (26 instructions at best). `cgtrace.py --solve` gets to 3 by reordering the stack
+alone. Known: the parameter itself is the running pointer (`psd_file = ptr;` is the copy), the run lengths are `signed char` locals, and
+`px = *ptr++; *ip = px;` fixes the pixel loops. Simulating SortList offline: no pair of inserted or removed temporaries gives the original's
+order (573 edits, all pairs); about 13 fewer 4-byte temporaries spread over several places do. Merging or splitting named locals doesn't
+change the number of temporaries. Ruled out: hours of climbing over some 40 spelling toggles, scopes and declaration orders. The draft is in ref/wip.
+
+## snow.c (object 146, src/unnamed/snow.c): 7/8, not in the tree yet (Dec 22 2026)
+
+update_snow (0x46b4e0) has 4 differing instructions: the stack slots of movement.x and movement.z are swapped. Climbs over declaration order
+and scope didn't move them. The draft is in ref/wip.

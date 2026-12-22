@@ -59,13 +59,13 @@ extern void update_gameflow_current_stage(int stage, int ui_module, int ui_modul
 extern int func_49c4f0(void);
 extern GAME_SETUP *func_49c500(void);
 extern void func_49c550(void);
-extern void func_49f5c0(void);
-extern void func_49f640(int x);
-extern void func_49f920(int x);
-extern void func_49fa20(void);
-extern void func_49fca0(int x);
-extern void func_49fd10(int x);
-extern void func_49fdb0(int x);
+extern void initialise_next_race_setup(void);
+extern void initialise_race_components(int x);
+extern void deinitialise_race_components(int x);
+extern void deinitialise_game_events(void);
+extern void set_gameflow_new_render_set_type(int x);
+extern void set_gameflow_gameflow_type(int x);
+extern void set_gameflow_current_ui_module(int x);
 
 int data_59173c = 0;
 char *attract_mode_script_names[NUMBER_OF_ATTRACT_MODE_SCRIPTS + 1] =
@@ -180,7 +180,7 @@ void start_attract_mode(int race_state)
 	setup = func_49c500();
 	memcpy(&attract_saved_setup, setup, sizeof(GAME_SETUP));
 	data_591760 = func_49c610();
-	func_49fd10(1);
+	set_gameflow_gameflow_type(1);
 	setup->data_14 = 0;
 	setup->data_18 = 0;
 	setup->data_1c = 0;
@@ -195,8 +195,8 @@ void start_attract_mode(int race_state)
 	func_526c10(setup, script, 0);
 	func_421650(0x20);
 	set_volume_balancing_mode(1);
-	func_49f5c0();
-	func_49f640(0);
+	initialise_next_race_setup();
+	initialise_race_components(0);
 	session = get_session_entity();
 	func_4ebca0(session, 1, 0);
 	director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
@@ -205,7 +205,7 @@ void start_attract_mode(int race_state)
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT, director, 0);
 	((DIRECTOR_ENTITY *)director->data)->data_f4 = 1;
 	func_4fa120();
-	func_49fca0(4);
+	set_gameflow_new_render_set_type(4);
 	stop_ui_module(UI_MODULE_LOADING_ATTRACT_MODE);
 	func_49a7d0();
 }
@@ -218,26 +218,26 @@ void exit_attract_mode(EVENT *ev)
 	start_ui_module(UI_MODULE_LOADING_RACE, 0);
 	notify_gameplay_entity_to_end_race();
 	func_49c550();
-	func_49f920(0);
+	deinitialise_race_components(0);
 	func_421650(1);
-	func_49fca0(8);
+	set_gameflow_new_render_set_type(8);
 	set_current_driver_profile_index(attract_mode_driver_profile_index);
 	stop_music_track();
 	reset_input_system_idle_time();
 	setup = func_49c500();
 	memcpy(setup, &attract_saved_setup, sizeof(GAME_SETUP));
 	memset(&attract_saved_setup, 0, sizeof(GAME_SETUP));
-	func_49fd10(data_591760);
+	set_gameflow_gameflow_type(data_591760);
 	func_5271d0(setup);
 	if (!attract_mode_return_state)
 	{
-		func_49fdb0(0x3e);
+		set_gameflow_current_ui_module(0x3e);
 		attract_mode_return_state = 0x3e;
 	}
 	if (get_ui_error_screen_drawable())
 	{
 		func_49c550();
-		func_49fdb0(0x3e);
+		set_gameflow_current_ui_module(0x3e);
 		attract_mode_return_state = 0x3e;
 		hide_ui_error_screen();
 	}
@@ -266,8 +266,8 @@ void abort_attract_mode(void)
 {
 	start_ui_module(UI_MODULE_LOADING_RACE, 0);
 	func_49c550();
-	func_49f920(0);
-	func_49fa20();
+	deinitialise_race_components(0);
+	deinitialise_game_events();
 	func_421650(1);
 	stop_ui_module(UI_MODULE_LOADING_RACE);
 }

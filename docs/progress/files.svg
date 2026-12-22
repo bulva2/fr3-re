@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1960" viewBox="0 0 900 1960" role="img" aria-label="fr3.exe: 34.60% decompiled, 422 of 563 object files complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1960" viewBox="0 0 900 1960" role="img" aria-label="fr3.exe: 34.78% decompiled, 423 of 563 object files complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -20,15 +20,15 @@
 <rect class="card" x="4.5" y="4.5" width="891" height="1951" rx="6"/>
 <text x="24" y="46" font-size="22" font-weight="600">fr3.exe</text>
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
-<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">34.60%</text>
+<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">34.78%</text>
 <rect class="track" x="24" y="60" width="852" height="12" rx="6"/>
-<rect class="done" x="24" y="60" width="294.75" height="12" rx="6"/>
-<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">57.60% <tspan class="muted" font-size="12" font-weight="400">3,911 / 6,790 fn</tspan></text>
-<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">90.90%</text>
-<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.47%</text>
-<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">422 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
+<rect class="done" x="24" y="60" width="296.36" height="12" rx="6"/>
+<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">58.06% <tspan class="muted" font-size="12" font-weight="400">3,942 / 6,790 fn</tspan></text>
+<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">90.94%</text>
+<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.48%</text>
+<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">423 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
-<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 422   <tspan class="part">■</tspan> in progress 38   <tspan class="track">■</tspan> not started 103</text>
+<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 423   <tspan class="part">■</tspan> in progress 38   <tspan class="track">■</tspan> not started 102</text>
 <text class="muted" x="24" y="208" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="198" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="198" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -303,7 +303,7 @@
 <rect class="track" x="442" y="426" width="11" height="11" rx="2"><title>#261 no source: 0 / 26 (7,516 B)</title></rect>
 <rect class="track" x="456" y="426" width="11" height="11" rx="2"><title>#262 no source: 0 / 105 (9,309 B)</title></rect>
 <rect class="done" x="470" y="426" width="11" height="11" rx="2"><title>#263 fr3/source/game/gf_extrn.c: 22 / 22 (1,883 B)</title></rect>
-<rect class="track" x="484" y="426" width="11" height="11" rx="2"><title>#264 no source: 0 / 31 (2,237 B)</title></rect>
+<rect class="done" x="484" y="426" width="11" height="11" rx="2"><title>#264 fr3/source/game/gf_main.c: 31 / 31 (2,237 B)</title></rect>
 <rect class="done" x="498" y="426" width="11" height="11" rx="2"><title>#265 fr3/source/game/ga_cheat.c: 7 / 7 (1,000 B)</title></rect>
 <text class="muted" x="24" y="456" font-size="12">Game UI &amp; Screens (fr3)</text>
 <rect class="track" x="260" y="446" width="11" height="11" rx="2"><title>#266 no source: 0 / 130 (8,719 B)</title></rect>
@@ -673,11 +673,11 @@
 <rect class="done" x="520" y="872" width="258.7" height="10" rx="5"/>
 <text x="876" y="881" font-size="13" text-anchor="end">95.8%</text>
 <text x="24" y="903" font-size="13">Game Core &amp; Flow (fr3)</text>
-<text class="muted" x="508" y="903" font-size="12" text-anchor="end">18 obj · 157 / 462 fn · 41 KB left</text>
+<text class="muted" x="508" y="903" font-size="12" text-anchor="end">18 obj · 188 / 462 fn · 39 KB left</text>
 <rect class="track" x="520" y="894" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="894" width="79.9" height="10" rx="5"/>
-<rect class="done" x="520" y="894" width="74.5" height="10" rx="5"/>
-<text x="876" y="903" font-size="13" text-anchor="end">27.6%</text>
+<rect class="part" x="520" y="894" width="90.3" height="10" rx="5"/>
+<rect class="done" x="520" y="894" width="84.9" height="10" rx="5"/>
+<text x="876" y="903" font-size="13" text-anchor="end">31.4%</text>
 <text x="24" y="925" font-size="13">Game UI &amp; Screens (fr3)</text>
 <text class="muted" x="508" y="925" font-size="12" text-anchor="end">61 obj · 286 / 1,057 fn · 146 KB left</text>
 <rect class="track" x="520" y="916" width="270" height="10" rx="5"/>

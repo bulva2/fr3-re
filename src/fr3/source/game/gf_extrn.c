@@ -48,13 +48,13 @@ extern void create_world_entity(void);
 extern void destroy_world_entity(void);
 extern void check_no_entities_in_use(void);
 extern void func_4d1d30(void);
-extern void func_49fad0(void);
-extern void func_49fb30(void);
+extern void initialise_gameflow(void);
+extern void deinitialise_gameflow(void);
 extern void func_4a0360(void);
 extern void func_4a0d60(void);
-extern void func_49f920(int x);
-extern void func_49fca0(int x);
-extern void func_49fd10(int x);
+extern void deinitialise_race_components(int x);
+extern void set_gameflow_new_render_set_type(int x);
+extern void set_gameflow_gameflow_type(int x);
 extern void func_49a7d0(void);
 extern void func_499e50(void);
 extern void func_4a5430(void);
@@ -92,7 +92,7 @@ void initialise_game_components(void)
 {
 	create_world_entity();
 	func_4d1d30();
-	func_49fad0();
+	initialise_gameflow();
 	func_4a0360();
 }
 
@@ -100,8 +100,8 @@ void initialise_game_components(void)
 void deinitialise_game_components(void)
 {
 	if (gameflow->race_state != 4)
-		func_49f920(0);
-	func_49fb30();
+		deinitialise_race_components(0);
+	deinitialise_gameflow();
 	func_4a0d60();
 	destroy_world_entity();
 	check_no_entities_in_use();
@@ -193,7 +193,7 @@ void gameflow_pause_race(int player_index)
 	if (paused)
 		return;
 	set_time_acceleration(0.0f);
-	func_49fca0(2);
+	set_gameflow_new_render_set_type(2);
 	if (player_index == 0)
 		update_gameflow_current_stage(0x18, UI_MODULE_PAUSE_OPTIONS_PLAYER_1, 2);
 	else if (player_index == 1)
@@ -254,7 +254,7 @@ void gameflow_unpause_local_race(void)
 	ENTITY *session = get_session_entity();
 
 	((SESSION_ENTITY *)session->data)->data_50 = 0;
-	func_49fca0(6);
+	set_gameflow_new_render_set_type(6);
 	set_time_acceleration(1.0f);
 	update_gameflow_current_stage(0xf, eUI_MODULE_INVALID, 2);
 	func_4dc920(0);
@@ -324,9 +324,9 @@ void gameflow_pause_network_race(int local)
 			func_493020();
 			update_gameflow_current_stage(0x18, UI_MODULE_PAUSE_OPTIONS_PLAYER_1, 2);
 			if (local)
-				func_49fca0(3);
+				set_gameflow_new_render_set_type(3);
 			else
-				func_49fca0(2);
+				set_gameflow_new_render_set_type(2);
 			pause_music_track();
 			pause_all_sound_groups();
 			update_sound_system();
@@ -359,7 +359,7 @@ void gameflow_unpause_network_race(void)
 	set_linked_list_system_allowed_to_traverse_flag(0);
 	resume_music_track();
 	resume_all_sound_groups();
-	func_49fca0(6);
+	set_gameflow_new_render_set_type(6);
 	update_gameflow_current_stage(0xf, eUI_MODULE_INVALID, 2);
 	func_4e0cf0(car);
 	func_493020();
@@ -426,7 +426,7 @@ void start_quick_race(char *track_name, char *car_name, int game_type)
 		set_current_driver_profile_index(0);
 	update_gameflow_current_stage(0xd, eUI_MODULE_INVALID, 2);
 	pop_events(func_4a5430);
-	func_49fd10(1);
+	set_gameflow_gameflow_type(1);
 	func_49a7d0();
 }
 

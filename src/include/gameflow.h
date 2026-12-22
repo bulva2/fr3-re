@@ -11,7 +11,7 @@ extern void func_49c670(int state);
 extern char *func_49c790(void);
 extern void end_race_intro(void);
 extern void end_race_outro_and_events(void);
-extern void func_49f9f0(void);
+extern void initialise_game_events(void);
 extern int func_4a1020(void);
 extern int func_4a1e70(void);
 extern int func_4a1fe0(int player_index);
