@@ -45,6 +45,7 @@ char *track_animating_object_type_names[NUMBER_OF_TRACK_ANIMATING_OBJECT_TYPES] 
 };
 int track_system_initialised = 0;
 int track_system_track_loaded = 0;
+int track_textures_preloaded = 0;
 
 int number_of_track_elevation_checks;
 int number_of_track_elevation_check_fails;
@@ -95,11 +96,11 @@ void initialise_track_system(char *base_directory, float far_distance)
 	track_data.moveable_objects = NULL;
 	track_data.number_of_moveable_objects = 0;
 	track_data.far_distance = far_distance;
-	track_data.track_textures = create_texture_list(track_data.instance_memory_pool, 32, 32, 1);
-	track_data.track_reflection_textures = create_texture_list(track_data.instance_memory_pool, 64, 64, 0);
+	track_data.horizon_textures = create_texture_list(track_data.instance_memory_pool, 32, 32, 1);
+	track_data.track_textures = create_texture_list(track_data.instance_memory_pool, 64, 64, 0);
 	track_data.track_objects_textures = create_texture_list(track_data.instance_memory_pool, 64, 64, 0);
-	track_data.horizon_textures = create_texture_list(track_data.instance_memory_pool, 8, 8, 1);
-	track_data.mini_horizon_textures = create_texture_list(track_data.instance_memory_pool, 8, 8, 0);
+	track_data.mini_horizon_textures = create_texture_list(track_data.instance_memory_pool, 8, 8, 1);
+	track_data.track_reflection_textures = create_texture_list(track_data.instance_memory_pool, 8, 8, 0);
 	track_data.track_translucent_textures = create_texture_list(track_data.instance_memory_pool, 64, 64, 0);
 	track_data.sector_size = 0.0f;
 	track_data.sector_position_x = 0.0f;
@@ -122,7 +123,7 @@ void initialise_track_system(char *base_directory, float far_distance)
 	track_data.animations_id = INVALID_OBJECT_3D_ID;
 	track_data.shadow_texture_id = INVALID_OBJECT_3D_ID;
 	track_data.headlight_texture_id = INVALID_OBJECT_3D_ID;
-	track_data.texture_id_1e0 = INVALID_OBJECT_3D_ID;
+	track_data.sun_flare_type = -1;
 	func_463300();
 	track_system_initialised = 1;
 }

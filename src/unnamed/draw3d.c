@@ -17,6 +17,7 @@
 #include <flares.h>
 #include <colour.h>
 #include <matrix.h>
+#include <trackdb.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -97,19 +98,7 @@ extern void draw_speed_streaks(float x1, float y1, float x2, float y2, float cen
 extern void func_45d590(float x, float strength);
 extern void func_45d720(void);
 extern void func_45dab0(void);
-extern object_3d_id_number get_track_horizon_id(void);
-extern object_3d_id_number get_track_mini_horizon_id(void);
-extern RGB_COLOUR get_track_fog_colour(void);
-extern float get_track_fog_start(void);
-extern float get_track_fog_end(void);
-extern int get_track_pc_full_fog_flag(void);
-extern void *get_track_sun_reflection_flare_texture(void);
-extern VECTOR get_track_sun_position(void);
-extern RGB_COLOUR get_track_light_diffuse_colour(void);
-extern void update_track_animated_textures(float delta_time);
-extern void update_track_animated_objects(int x, VECTOR *position);
-extern void func_465480(void);
-extern void func_465550(void *lights);
+extern void set_track_light_settings(void *lights);
 extern void func_465970(INSTANCE_3D *inst3d, int shadow_index);
 extern int func_465d50(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
 extern void func_466260(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
@@ -192,7 +181,7 @@ void func_51a990(void)
 	reset_light_flares();
 	number_of_visible_sectors = 0;
 	visual_update_entity_3d_objects();
-	func_465550(main_3d_env);
+	set_track_light_settings(main_3d_env);
 	update_render_target_system();
 }
 
@@ -302,7 +291,7 @@ void draw_application_horizon_objects(void)
 						case RENDER_TARGET_MAIN:
 						default:
 							func_445a30(render_info->flare_list);
-							func_465480();
+							insert_track_light_flares();
 							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
 								func_4371a0(get_track_horizon_id());
 							break;

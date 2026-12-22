@@ -164,7 +164,7 @@ extern int get_track_database_id(void);
 extern void func_45e840(char *track_name, int single_player);
 extern void func_461960(void);
 extern void func_4619d0(void);
-extern void func_465160(void);
+extern void preload_track_texture_lists(void);
 extern void func_4676b0(void);
 extern void func_467f90(float x, int y);
 extern void func_4687c0(void);
@@ -296,7 +296,7 @@ void initialise_race_components(int restart)
 	set_session_data_64(session, 200.0f);
 	func_5019d0(0);
 	memset(func_49c7d0(), 0, SESSION_CLEAR_SIZE);
-	func_465160();
+	preload_track_texture_lists();
 	clear_highscore_flags();
 }
 

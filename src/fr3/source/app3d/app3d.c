@@ -128,7 +128,7 @@ extern RGB_COLOUR get_track_light_ambient_colour(void);
 extern RGB_COLOUR get_track_light_diffuse_colour(void);
 extern float get_track_car_headlight_strength(void);
 extern void func_464bb0(void *list);
-extern SCENE_LIGHT *func_465590(VECTOR *position);
+extern SCENE_LIGHT *get_track_light_from_position(VECTOR *position);
 extern float func_466720(INSTANCE_3D *instance);
 extern float func_466770(INSTANCE_3D *instance);
 extern int func_466810(INSTANCE_3D *instance, float *radius, float *height, float *x, float *y);
@@ -365,7 +365,7 @@ void update_application_dynamic_objects(float delta_time)
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		CAR_3D_STATE *car = &application_car_objects[count];
-		SCENE_LIGHT *scene_light = func_465590(&car->inst3d->vp.position);
+		SCENE_LIGHT *scene_light = get_track_light_from_position(&car->inst3d->vp.position);
 
 		if (scene_light != car->track_light)
 		{
@@ -501,7 +501,7 @@ void insert_car_object_into_application(ENTITY *en, INSTANCE_3D *instance, int c
 	application_car_objects[number_of_application_car_objects].track_light = 0;
 	application_car_objects[number_of_application_car_objects].phase = 0.0f;
 	if (OBJECT_3D_ID_VALID(get_track_objects_id()))
-		application_car_objects[number_of_application_car_objects].track_light = func_465590(&instance->vp.position);
+		application_car_objects[number_of_application_car_objects].track_light = get_track_light_from_position(&instance->vp.position);
 	if (application_car_objects[number_of_application_car_objects].track_light)
 	{
 		application_car_objects[number_of_application_car_objects].next_light =

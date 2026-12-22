@@ -146,7 +146,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 135 | `45e810-4632fd` | 13 |  | ? |  |
 | 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c |  |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
-| 138 | `464ab0-465927` | 19 |  | \modules5\track\trackutl.c |  |
+| 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
 | 139 | `465930-466e11` | 14 |  | ? |  |
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
 | 141 | `467f10-468f24` | 12 |  | ? |  |
@@ -291,7 +291,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
 | 281 | `4adf20-4afcbd` | 39 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
 | 282 | `4afcc0-4b0931` | 4 | 4 | ? | fr3/source/ui/ui_scrns/ui_cred.c |
-| 283 | `4b0940-4b1a16` | 10 |  | ? |  |
+| 283 | `4b0940-4b1a16` | 10 |  | ? | fr3/source/ui/ui_scrns/ui_ctrls.c |
 | 284 | `4b1a20-4b288a` | 15 | 15 | ? | fr3/source/ui/ui_scrns/ui_disp.c, fr3/source/ui/ui_scrns/ui_drdet.c |
 | 285 | `4b2890-4b2c07` | 5 | 5 | \fr3\source\ui\ui_scrns\ui_drivr.c | fr3/source/ui/ui_scrns/ui_drivr.c |
 | 286 | `4b2c10-4b3261` | 12 | 12 | ? | fr3/source/ui/ui_scrns/ui_drsel.c |
@@ -561,7 +561,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 550 | `521b20-521e46` | 8 | 8 | \fr3\source\database\db_mat.c | fr3/source/database/db_mat.c |
 | 551 | `521e50-522757` | 14 | 13 | \fr3\source\database\db_tyre.c | fr3/source/database/db_tyre.c |
 | 552 | `522760-523147` | 5 | 5 | \fr3\source\database\db_setup.c | fr3/source/database/db_setup.c |
-| 553 | `523150-523979` | 18 | 18 | \fr3\source\database\db_track.c | fr3/source/database/db_track.c |
+| 553 | `523150-523979` | 18 | 17 | \fr3\source\database\db_track.c | fr3/source/database/db_track.c |
 | 554 | `523980-523d29` | 19 | 19 | ? | unnamed/bodylist.c |
 | 555 | `523d30-52427f` | 16 | 16 | \fr3\source\database\db_tun.c | fr3/source/database/db_tun.c |
 | 556 | `524280-525ca1` | 37 | 18 | \fr3\source\backrend\backrend.c | fr3/source/backrend/backrend.c, unnamed/replay.c |

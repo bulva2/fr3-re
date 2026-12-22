@@ -1,4 +1,4 @@
-/* The loaded track and the functions of trackini.c and trackupt.c (\modules5\track). Types and names are FR2's,
+/* The loaded track and the functions of trackini.c, trackupt.c and trackutl.c (\modules5\track). Types and names are FR2's,
    offsets are FR3's; known members only. Header name is ours. */
 #ifndef TRACKDB_H
 #define TRACKDB_H
@@ -96,6 +96,8 @@ typedef struct
 	unsigned int data_71_0 : 1;
 	unsigned int data_71_1 : 23;
 	struct SCENE_LIGHT *light;
+	int data_78[3];
+	object_3d_id_number **texture_transforms;		/* each at the id and the matrix of a TRACK_TEXTURE_TRANSFORM */
 } TRACK_OBJECT_INSTANCE;
 
 typedef struct TRACK_SECTOR TRACK_SECTOR;
@@ -114,12 +116,45 @@ typedef struct TRACK_MOVEABLE_OBJECT
 	struct TRACK_MOVEABLE_OBJECT *prev;
 } TRACK_MOVEABLE_OBJECT;
 
-struct TRACK_SECTOR
+/* an object that stands in a sector */
+typedef struct
 {
 	int data_0;
+	TRACK_OBJECT_INSTANCE *instance;
+	int data_8[3];
+} TRACK_SECTOR_OBJECT;
+
+/* a triangle of the ground and the light that falls on it */
+typedef struct
+{
+	float x1;
+	float z1;
+	float x2;
+	float z2;
+	float x3;
+	float z3;
+} TRACK_LIGHT_TRIANGLE;
+
+typedef struct
+{
+	TRACK_LIGHT_TRIANGLE *triangle;
+	struct SCENE_LIGHT *light;
+} TRACK_LIGHT_AREA;
+
+struct TRACK_SECTOR
+{
+	int number_of_objects;
 	TRACK_OBJECT_INSTANCE *base_object;
-	char data_8[0x28];
+	char data_8[0x10];
+	unsigned short number_of_shared_objects;
+	unsigned short number_of_light_areas;
+	char data_1c[8];
+	TRACK_OBJECT_INSTANCE *reflection_object;
+	TRACK_SECTOR_OBJECT *objects;
+	TRACK_SECTOR_OBJECT *shared_objects;
 	TRACK_MOVEABLE_OBJECT *moveable_objects;
+	void *quadtree;
+	TRACK_LIGHT_AREA *light_areas;
 };
 
 /* an animated camera that moves an object */
@@ -164,7 +199,8 @@ typedef struct
 typedef struct
 {
 	object_3d_id_number object;
-	char data_4[8];
+	OBJECT_3D_ID_BITS sub_object;
+	int data_8;
 	float x;
 	float y;
 	float z;
@@ -179,13 +215,26 @@ typedef struct
 	void *triangles;
 } TRACK_COVERAGE_MESH;
 
+/* known members only */
 typedef struct
 {
-	char data_0[0x28];
+	void *camera;
+	int data_4;
+} TRACK_OBJECT_CAMERA;
+
+typedef struct
+{
+	char data_0[8];
+	short number_of_placements;
+	char data_a[6];
+	unsigned char number_of_cameras;
+	char data_11[0x17];
 	TRACK_COVERAGE_MESH *coverage_meshes;
-	int data_2c;
+	TRACK_OBJECT_CAMERA *cameras;
 	TRACK_OBJECT_PLACEMENT *placements;
-	char data_34[0xc4];
+	char data_34[0x88];
+	int number_of_objects;
+	char data_c0[0x38];
 	void **textures;
 } TRACK_OBJECT_3D_DATABASE;
 
@@ -304,11 +353,11 @@ typedef struct
 	TRACK_OBJECT_3D_DATABASE *animations_scene;
 	int data_174;
 	int data_178;
-	TEXTURE_LIST *track_textures;
-	TEXTURE_LIST *track_reflection_textures;
-	TEXTURE_LIST *track_objects_textures;
 	TEXTURE_LIST *horizon_textures;
+	TEXTURE_LIST *track_textures;
+	TEXTURE_LIST *track_objects_textures;
 	TEXTURE_LIST *mini_horizon_textures;
+	TEXTURE_LIST *track_reflection_textures;
 	TEXTURE_LIST *track_translucent_textures;
 	int number_of_camera_flashes;
 	void *camera_flashes_info_array;
@@ -325,14 +374,14 @@ typedef struct
 	int data_1d4;
 	object_3d_id_number shadow_texture_id;
 	object_3d_id_number headlight_texture_id;
-	object_3d_id_number texture_id_1e0;
+	int sun_flare_type;
 	TEXTURE *sun_reflection_flare_texture;
-	int data_1e8;
+	TEXTURE *reflection_texture;
 	RGB_COLOUR light_ambient_colour;
 	RGB_COLOUR light_diffuse_colour;
 	RGB_COLOUR light_flare_colour;
 	RGB_COLOUR data_1f8;
-	int data_1fc;
+	int sun_flare_visible;
 	VECTOR sun_position;
 	VECTOR light_direction;
 	VECTOR light_flare_direction;
@@ -342,7 +391,7 @@ typedef struct
 	float wetness;
 	float heathaze_strength;
 	int data_244;
-	int data_248;
+	float sun_flare_size;
 	RGB_COLOUR fog_colour;
 	int pc_full_fog_flag;
 	TRACK_ANIMATED_TEXTURE animated_textures[NUMBER_OF_TRACK_ANIMATED_TEXTURES];
@@ -350,6 +399,7 @@ typedef struct
 
 extern char *track_animating_object_type_names[NUMBER_OF_TRACK_ANIMATING_OBJECT_TYPES];
 extern int track_system_track_loaded;
+extern int track_textures_preloaded;
 extern TRACK_3D_DATABASE track_data;
 extern TRACK_OCCLUDER_LIST track_occlusion_info;
 extern TRACK_BOUNDARY_TYPE_LIST track_boundary_table;
@@ -415,5 +465,21 @@ extern void update_track_moveable_object_sector(TRACK_MOVEABLE_OBJECT *object);
 extern void update_track_animated_textures(float delta_time);
 extern void update_track_animated_objects(int number_of_trigger_positions, VECTOR *positions);
 extern void set_track_object_light(TRACK_OBJECT_INSTANCE *instance);
+
+/* trackutl.c */
+extern void set_track_light_texture_ids(object_3d_id_number shadow, object_3d_id_number headlight);
+extern void set_track_sun_flare_type(int type);
+extern TEXTURE *get_track_3d_texture_from_name(char *texture_name);
+extern void initialise_track_texture_lists(void);
+extern void preload_track_texture_lists(void);
+extern int get_track_object_number_of_fragments(object_3d_id_number object);
+extern TRACK_OBJECT_PLACEMENT *get_track_object_fragment(object_3d_id_number object, int index);
+extern TRACK_BOUNDARY_TYPES get_track_boundary_type(object_3d_id_number *id);
+extern void set_track_object_texture_transforms(TRACK_OBJECT_INSTANCE *instance);
+extern void insert_track_light_flares(void);
+extern struct SCENE_LIGHT *get_track_light_from_position(VECTOR *position);
+extern void add_texture_to_track_textures(TEXTURE *texture);
+extern void add_texture_to_mini_horizon_textures(TEXTURE *texture);
+extern void check_track_unused_objects(void);
 
 #endif

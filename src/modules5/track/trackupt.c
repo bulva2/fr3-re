@@ -18,8 +18,6 @@ extern int func_436a70(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
 extern float func_437f60(TRACK_ANIMATION *camera);
 extern void func_438120(TRACK_ANIMATION *camera, float t, VIEWPOINT *vp);
 extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
-extern TRACK_OBJECT_PLACEMENT *func_465280(object_3d_id_number object, int index);
-extern struct SCENE_LIGHT *func_465590(VECTOR *position);
 
 // FUNCTION: 0x464080
 void reset_track_moveable_objects(void)
@@ -36,7 +34,7 @@ void reset_track_moveable_objects(void)
 		get_4d_transformation_matrix(&vp, -placement->heading, -placement->pitch, placement->roll, placement->x, placement->y, placement->z);
 		if (track_data.moveable_objects[count].has_parent)
 		{
-			TRACK_OBJECT_PLACEMENT *parent = func_465280(placement->object,
+			TRACK_OBJECT_PLACEMENT *parent = get_track_object_fragment(placement->object,
 				track_data.moveable_objects[count].parent_index);
 			VIEWPOINT parent_vp;
 
@@ -386,7 +384,7 @@ void set_track_object_light(TRACK_OBJECT_INSTANCE *instance)
 	instance->light = NULL;
 	if (OBJECT_3D_ID_VALID(track_data.objects_id))
 	{
-		instance->light = func_465590(&instance->vp.position);
+		instance->light = get_track_light_from_position(&instance->vp.position);
 		if (instance->light)
 			instance->lit = 1;
 	}

@@ -11,7 +11,7 @@ extern TEXTURE *get_track_lights_texture(void);
 extern void func_445990(void);
 extern void func_4459b0(int flare_type, TEXTURE *texture, TEXTURE *specular_texture);
 extern void func_4459c0(int reflection, TEXTURE *texture);
-extern void func_465680(TEXTURE *texture);
+extern void add_texture_to_track_textures(TEXTURE *texture);
 extern int func_4698c0(char *name);
 extern void func_4699d0(int slot, TEXTURE *texture);
 extern void set_tyremark_texture(TEXTURE *texture, int tyremark_type);
@@ -103,12 +103,12 @@ void register_particle_flare_and_skid_textures(void)
 	if (!texture)
 		texture = smoke_and_dust_texture;
 	set_tyremark_texture(texture, 1);
-	func_465680(texture);
+	add_texture_to_track_textures(texture);
 	texture = func_43d760(track_id, "TYRE_DENT");
 	if (!texture)
 		texture = smoke_and_dust_texture;
 	set_tyremark_texture(texture, 2);
-	func_465680(texture);
+	add_texture_to_track_textures(texture);
 	func_445990();
 	texture = func_43d760(track_id, "SUN_FLARE");
 	func_4459b0(0, texture, func_43d760(track_id, "SPECULAR_SPRITE"));

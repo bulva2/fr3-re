@@ -7,6 +7,7 @@
 #include <misc3d.h>
 #include "../database/surface.h"
 #include <speedstr.h>
+#include <trackdb.h>
 
 #define MISC_3D_MEMORY_POOL 3
 
@@ -19,8 +20,6 @@ enum TYREMARK_TYPES
 
 extern void add_texture_to_texture_list(void *list, TEXTURE *texture);
 extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
-extern void func_464ab0(object_3d_id_number shadow, object_3d_id_number headlight);
-extern void func_464ac0(int x);
 extern void func_465930(int x);
 extern void func_465940(void (*function)(void *object));
 extern void func_465950(int x);
@@ -191,7 +190,7 @@ object_3d_id_number get_misc_3d_generic_car_id(void)
 void initialise_application_track_system(void)
 {
 	func_465940(insert_sector_tyremarks);
-	func_464ac0(0);
+	set_track_sun_flare_type(0);
 	func_465950(4);
 	func_465930(4);
 	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_INVALID, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
@@ -238,7 +237,7 @@ void initialise_application_track_system(void)
 	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_STREAM_FAST_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
 	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
 	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_WOOD_PACIFIC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);
-	func_464ab0(misc_shadow_texture_id, misc_headlight_texture_id);
+	set_track_light_texture_ids(misc_shadow_texture_id, misc_headlight_texture_id);
 }
 
 // FUNCTION: 0x517930
