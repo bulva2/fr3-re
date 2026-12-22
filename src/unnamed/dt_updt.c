@@ -134,7 +134,7 @@ void update_director_replay_camera(ENTITY *director, float time)
 			else
 			{
 				timer->time += time;
-				func_4d3400(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
+				initialise_camera_position(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 					LIST_TYPE_DIRECTOR_CAMERA_ACTIVE));
 			}
 			break;

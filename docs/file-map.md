@@ -359,7 +359,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 348 | `4d2bf0-4d2cb8` | 4 | 4 | ? | unnamed/ca_dstry.c |
 | 349 | `4d2cc0-4d2cde` | 1 | 1 | ? | unnamed/ca_funcs.c |
 | 350 | `4d2ce0-4d2ce3` | 1 | 1 | ? | unnamed/obj348.c |
-| 351 | `4d2cf0-4d3777` | 29 |  | ? |  |
+| 351 | `4d2cf0-4d3777` | 29 | 29 | ? | fr3/source/entity/mobile/camera/ca_init.c |
 | 352 | `4d3780-4d3b52` | 12 | 12 | \fr3\source\entity\mobile\camera\ca_load.c | fr3/source/entity/mobile/camera/ca_load.c |
 | 353 | `4d3b60-4d3eef` | 11 | 11 | ? | unnamed/ca_list.c |
 | 354 | `4d3ef0-4d3efa` | 1 | 1 | ? | unnamed/ca_msgs.c |

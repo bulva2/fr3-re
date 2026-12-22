@@ -41,13 +41,25 @@ typedef struct
 	float data_18[0x8];
 } CAMERA_SHAKE;
 
+/* Where the picture sits in the director's viewport; the first two are filled in from the other four. */
+typedef struct
+{
+	float height;
+	float width;
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+} CAMERA_VIEWPORT;
+
 typedef struct
 {
 	LIST_LINK update_link;
 	int sub_type;
 	char data_10[0x4];
 	VIEWPOINT viewpoint;
-	char data_54[0x28];
+	VECTOR velocity;
+	char data_64[0x18];
 	LIST_ROOT camera_mounting_root;
 	LIST_LINK director_camera_active_link;
 	LIST_LINK director_camera_history_link;
@@ -55,28 +67,42 @@ typedef struct
 	int data_a8;
 	int data_ac;
 	int data_b0;
-	int data_b4;
+	void *data_b4;
 	CAMERA_SHAKE *shake;
 	int data_bc;
 	int data_c0;
 	int data_c4;
-	char data_c8[0x4];
+	int data_c8;
 	int subject_visible;
 	float data_d0;
 	float data_d4;
 	float coverage_start;
 	float coverage_stop;
-	char data_e0[0x4];
+	unsigned char coverage_start_moved : 1;
+	unsigned char coverage_start_set : 1;
+	unsigned char coverage_stop_set : 1;
 	float *data_e4;
 	int *data_e8;
 	float *data_ec;
-	char data_f0[0x1c];
+	float *data_f0;
+	CAMERA_VIEWPORT viewport;
 	float field_of_view;
 	struct CAMERA_DATA_STRUCT *camera_data;
-	char data_114[0x10];
+	VECTOR data_114;
 	VECTOR offset;
 	char name[0x20];
-	char data_154[0x20];
+	float data_154;
+	float data_158;
+	float data_15c;
+	float data_160;
+	struct									/* RGB_COLOUR; including rgb.h here changes the code of ob_updt.c */
+	{
+		unsigned char b;
+		unsigned char g;
+		unsigned char r;
+		unsigned char a;
+	} data_164, data_168, data_16c;
+	unsigned char data_170 : 1;
 } CAMERA_ENTITY;
 
 typedef struct CAR_CONTROL_STRUCT
@@ -116,7 +142,7 @@ typedef struct
 	short data_10;
 	short current_vertex;
 	VIEWPOINT viewpoint;
-	char data_54[0x10];
+	VECTOR velocity;
 	float total_interpolant;
 	float interpolant;
 	float previous_total_interpolant;

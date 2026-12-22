@@ -2,6 +2,7 @@
    database and those a script adds. initialise_obstacle_entities, reset_obstacle_entities, create_script_positioned_obstacle and
    destroy_script_positioned_obstacle_entities are FR2's names. Original range 0x4da440-0x4da9f6. */
 
+#include <gameflow.h>
 #include <safemem.h>
 #include <debug.h>
 #include <safestr.h>

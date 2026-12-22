@@ -829,5 +829,10 @@ Worked:
   only the bytes. BSS names by hash: FR2's names go where their hash says, ours fill the gaps.
 - After a file is done, `python tools/useheader.py <its header> <its path's end>` swaps the other files' externs for the include and reverts those it breaks.
 
+- **`mov edx, ecx` right before a call, after `cmp ecx, 2; je; cmp ecx, 3; je; cmp ecx, 1; jne`** (ca_init.c `store_camera_group`): `if (group == 2) f(p, 2); else if (group == 3) f(p, 3); else if ...`.
+  The compiler knows the register holds the constant and merges the calls; `f(p, group)` under one `||` used EDX from the start.
+- `ent_data.h` must not include another header (ob_updt.c is on the edge). A file that flips to `imul`/shifts after a header change: `python tools/incsweep.py <file>` finds a harmless
+  include in a second. BSS moved by a header change: move the file's last extern below its globals (vibrate.c).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

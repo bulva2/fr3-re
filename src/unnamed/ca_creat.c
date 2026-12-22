@@ -7,11 +7,10 @@
 #include <safestr.h>
 #include <gamepool.h>
 #include <mounting.h>
+#include <camera.h>
 
 #define DEGREES_PER_RADIAN 57.29578f
 
-extern void func_4d2cf0(ENTITY *en, int sub_type);
-extern void func_4d2ea0(ENTITY *en);
 extern int func_4d4d10(ENTITY *en);
 extern float func_437f60(struct CAMERA_DATA_STRUCT *camera_data);
 extern float func_4382f0(struct CAMERA_DATA_STRUCT *camera_data);
@@ -25,7 +24,7 @@ ENTITY *create_camera_entity(ENTITY *director, int sub_type)
 {
 	ENTITY *en = create_entity(ENTITY_TYPE_CAMERA, ENTITY_ATTR_PARENT, LIST_TYPE_DIRECTOR_CAMERA, director, ENTITY_ATTR_END);
 
-	func_4d2cf0(en, sub_type);
+	initialise_camera_entity(en, sub_type);
 	return en;
 }
 
@@ -93,7 +92,7 @@ CAMERA_SHAKE *create_camera_shake(ENTITY *en)
 	CAMERA_SHAKE *shake = safe_malloc_aligned_memory(get_game_memory_pool(0x20), sizeof(CAMERA_SHAKE), 0);
 
 	((CAMERA_ENTITY *)en->data)->shake = shake;
-	func_4d2ea0(en);
+	initialise_camera_shake(en);
 	return shake;
 }
 

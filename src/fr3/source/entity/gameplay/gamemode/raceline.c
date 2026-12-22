@@ -303,10 +303,10 @@ void raceline_update_boost(ENTITY *car)
 		if (!raw->boost_sound)
 		{
 			raw->boost_sound = start_any_sound(6);
-			raw->boost_sound = update_any_sound(raw->boost_sound, &raw->viewpoint.position, (VECTOR *)raw->data_54, 1.0f);
+			raw->boost_sound = update_any_sound(raw->boost_sound, &raw->viewpoint.position, &raw->velocity, 1.0f);
 		}
 		else
-			raw->boost_sound = update_any_sound(raw->boost_sound, &raw->viewpoint.position, (VECTOR *)raw->data_54, 1.0f);
+			raw->boost_sound = update_any_sound(raw->boost_sound, &raw->viewpoint.position, &raw->velocity, 1.0f);
 		control->boost = 2.0f;
 	}
 	else

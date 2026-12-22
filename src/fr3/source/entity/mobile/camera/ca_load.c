@@ -12,17 +12,6 @@
 #define NUM_DIRECTOR_CAMERA_GROUP_TYPES 16
 #define NUM_CAMERA_LEVEL_TYPES 3
 
-/* Where the picture sits in the director's viewport; the first two are filled in from the other four. */
-typedef struct
-{
-	float height;
-	float width;
-	float x1;
-	float y1;
-	float x2;
-	float y2;
-} CAMERA_VIEWPORT;
-
 extern char *entity_sub_type_camera_names[];
 extern char *director_camera_group_type_names[];
 extern char *camera_level_type_names[];

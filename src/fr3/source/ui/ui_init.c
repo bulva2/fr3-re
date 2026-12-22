@@ -3,6 +3,7 @@
 
 #include <control.h>
 #include <ev_push.h>
+#include <flag582ab0.h>
 #include <frametime.h>
 #include <gameflow.h>
 #include <snd_init.h>
@@ -17,8 +18,6 @@
 
 #define NUM_UI_PLAYERS 2
 #define UI_PLAYER_VALID(x) ((x) >= 0 && (x) < data_582ab0)
-
-extern int data_582ab0;
 
 extern void load_ui_graphics(void);
 extern void destroy_ui_graphics(void);

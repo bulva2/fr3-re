@@ -60,8 +60,8 @@ extern int func_4e5300(ENTITY *director);
 extern void set_director_tv_mode(ENTITY *director, int a, int b);
 extern void update_director_tv_mode(ENTITY *director);
 
-extern void func_4d3390(ENTITY *camera, int a);
-extern void func_4d3400(ENTITY *camera);
+extern void reinitialise_camera_entity(ENTITY *camera, int a);
+extern void initialise_camera_position(ENTITY *camera);
 extern void func_4d4070(ENTITY *camera, float time);
 extern void func_4d6020(ENTITY *camera);
 extern void func_4d60e0(ENTITY *camera);

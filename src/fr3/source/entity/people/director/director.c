@@ -173,7 +173,7 @@ void func_4e5ff0(ENTITY *director, ENTITY *camera)
 
 	if (new_camera)
 	{
-		func_4d3390(new_camera, 0);
+		reinitialise_camera_entity(new_camera, 0);
 		insert_entity_into_parents_child_list(new_camera, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE, director, 0);
 	}
 }

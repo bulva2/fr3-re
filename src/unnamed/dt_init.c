@@ -10,6 +10,7 @@
 #include <gamepool.h>
 #include <safemem.h>
 #include <soundgrp.h>
+#include <camera.h>
 
 #define CAMERA_POSITION_STEP 0.0025f
 #define MAX_POSITION_SUB_OBJECTS 128
@@ -25,8 +26,6 @@ extern int func_436840(int object, int a, VECTOR *position, int *sub_objects, in
 extern int func_528750(float interpolant, int a);
 extern void func_529620(float interpolant, int index, VECTOR *position);
 extern int func_4d6250(ENTITY *camera, int *sub_objects, int number_of_sub_objects);
-extern void func_4d2ef0(ENTITY *camera, float interpolant);
-extern void func_4d2f70(ENTITY *camera, float interpolant);
 
 void create_director_sound_listener(ENTITY *director);
 void func_4e3ed0(ENTITY *director);
@@ -169,9 +168,9 @@ void func_4e40e0(ENTITY *director, float interpolant, int *sub_objects, int numb
 			if (sub_object)
 			{
 				if (func_4d6250(camera, sub_objects, number_of_sub_objects) == 1)
-					func_4d2ef0(camera, interpolant);
+					set_camera_coverage_start(camera, interpolant);
 				else
-					func_4d2f70(camera, interpolant);
+					set_camera_coverage_stop(camera, interpolant);
 			}
 		}
 		camera = fn_get_entity_child_succ[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
@@ -249,7 +248,7 @@ void func_4e4310(ENTITY *director, ENTITY *camera, int data)
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	while (active)
 	{
-		func_4d3390(active, data);
+		reinitialise_camera_entity(active, data);
 		active = fn_get_entity_child_succ[active->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](active,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	}

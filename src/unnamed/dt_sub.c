@@ -49,7 +49,7 @@ typedef struct
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
 extern int func_4eb6c0(ENTITY *session, ENTITY *car);
 extern int func_4eb990(ENTITY *session);
-extern void func_4d3550(ENTITY *camera);
+extern void initialise_camera_data(ENTITY *camera);
 extern float *func_43e200(int id);
 extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 
@@ -174,10 +174,10 @@ void func_4e4ee0(ENTITY *director, ENTITY *car)
 				int data_c4;
 
 				if (data_c0 == 1)
-					func_4d3390(camera, 0);
+					reinitialise_camera_entity(camera, 0);
 				data_c4 = ((SUBJECT_CAMERA *)camera->data)->data_c4;
 				if (data_c4 == 1)
-					func_4d3550(camera);
+					initialise_camera_data(camera);
 				((SUBJECT_CAMERA *)camera->data)->data_c8 = 1;
 				camera = fn_get_entity_child_succ[camera->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](camera,
 					LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);

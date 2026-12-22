@@ -108,7 +108,6 @@ extern int data_8f20b0[];
 extern VIBRATION_GEAR_TABLE *data_8f9e70;
 extern ENTITY *get_session_entity(void);
 extern void set_joystick_force(int i, float force);
-extern void set_force_feedback_enabled(int i, int enabled);
 
 int vibrate_enabled[NUMBER_OF_CONTROLLERS];
 VIBRATION *skid_vibrations[NUMBER_OF_CONTROLLERS][4];
@@ -120,6 +119,8 @@ VIBRATION *vibration_pool;
 VIBRATION_TYPE vibration_types[NUM_RUMBLE_TYPES];
 VIBRATION *vibration_free_list;
 VIBRATION *playing_vibrations;
+
+extern void set_force_feedback_enabled(int i, int enabled);
 
 void set_vibration_enabled(int controller, int enabled);
 void reset_vibrations(void);

@@ -3,8 +3,7 @@
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void func_4d3060(ENTITY *en);
+#include <camera.h>
 
 // FUNCTION: 0x4d2bf0
 void destroy_camera_entity_fn(ENTITY *en)
@@ -16,7 +15,7 @@ void destroy_camera_entity_fn(ENTITY *en)
 	delete_entity_from_parents_child_list(en, 9);
 	delete_entity_from_parents_child_list(en, 7);
 	delete_entity_from_parents_child_list(en, 0x19);
-	func_4d3060(en);
+	deinitialise_camera_entity(en);
 	safe_free(get_game_memory_pool(0x20), data);
 	set_free_entity(en);
 }
