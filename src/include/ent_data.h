@@ -200,7 +200,9 @@ typedef struct
 	float brake_light_strength;
 	char data_228[0x4];
 	float player_translucency[2];
-	char data_234[0x3c];
+	char data_234[0x8];
+	float data_23c[2];						/* a translucency for each player too */
+	char data_244[0x2c];
 	struct CAR_LIGHT_STRUCT *headlights;
 	struct CAR_LIGHT_STRUCT *rear_lights;
 	struct CAR_LIGHT_STRUCT *brake_lights;
@@ -403,9 +405,10 @@ typedef struct
 	int sub_type;
 	char data_10[0x4];
 	VIEWPOINT viewpoint;
-	char data_54[0x10];
+	VECTOR velocity;
 	float total_interpolant;
-	char data_68[0x20];
+	float interpolant;
+	char data_6c[0x1c];
 	LIST_LINK camera_mounting_link;
 	LIST_LINK mounting_link;
 	float scale;

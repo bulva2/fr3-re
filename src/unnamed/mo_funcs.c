@@ -5,7 +5,7 @@
 extern void overload_mounting_create_functions(void);
 extern void overload_mounting_destroy_functions(void);
 extern void overload_mounting_list_functions(void);
-extern void func_4d82f0(void);
+extern void overload_mounting_update_functions(void);
 
 // FUNCTION: 0x4d6430
 void overload_mounting_functions(void)
@@ -14,5 +14,5 @@ void overload_mounting_functions(void)
 	overload_mounting_create_functions();
 	overload_mounting_destroy_functions();
 	overload_mounting_list_functions();
-	func_4d82f0();
+	overload_mounting_update_functions();
 }
