@@ -6128,11 +6128,11 @@ address,size,name,status,score
 0x005135a0,191,FUN_005135a0,todo,
 0x00513660,234,FUN_00513660,todo,
 0x00513750,61,func_513750,todo,
-0x00513790,2607,FUN_00513790,todo,
-0x005141c0,31,FUN_005141c0,todo,
-0x005141e0,142,FUN_005141e0,todo,
-0x00514270,332,FUN_00514270,todo,
-0x005143c0,281,FUN_005143c0,todo,
+0x00513790,2607,model_debug_dump_data,matching,100.00
+0x005141c0,31,set_model_buffer_offset,matching,100.00
+0x005141e0,142,model_debug_dump_structure,matching,100.00
+0x00514270,332,model_debug_compare_structure_dump_to_car_model,matching,100.00
+0x005143c0,281,set_ignore_model_variables,matching,100.00
 0x005144e0,330,func_5144e0,matching,100.00
 0x00514630,198,func_514630,matching,100.00
 0x00514700,103,set_model_user_unquantized_inputs,matching,100.00

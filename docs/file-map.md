@@ -118,7 +118,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 107 | `435e70-4360d6` | 8 | 8 | ? | modules5/3d/3denvset.c |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
 | 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
-| 110 | `4361a0-436f5f` | 21 |  | ? |  |
+| 110 | `4361a0-436f5f` | 21 |  | ? | modules5/3d/3dconstr.c |
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 |  | ? |  |
@@ -529,7 +529,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 518 | `508c90-50b1b5` | 5 |  | ? |  |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
 | 520 | `50b3f0-51378d` | 82 |  | ? |  |
-| 521 | `513790-5144d9` | 5 |  | ? |  |
+| 521 | `513790-5144d9` | 5 | 5 | ? | unnamed/modeldbg.c |
 | 522 | `5144e0-514767` | 3 | 3 | ? | unnamed/inputrec.c |
 | 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |

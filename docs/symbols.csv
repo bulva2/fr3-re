@@ -2604,7 +2604,7 @@ address,name,kind,first seen
 0x0049a4f0,func_49a4f0_,code,src\unnamed\at49a440.c
 0x0049a7b0,func_49a7b0_,code,src\fr3\source\ui\ui_scrns\ui_gamef.c
 0x0049a7d0,func_49a7d0_,code,src\fr3\source\game\gf_atr.c
-0x0049a7e0,func_49a7e0_,code,src\unnamed\physcube.c
+0x0049a7e0,func_49a7e0_,code,src\unnamed\modeldbg.c
 0x0049a840,func_49a840_,code,src\fr3\source\game\gf_main.c
 0x0049c190,update_gameflow_current_stage_,code,src\fr3\source\game\gf_atr.c
 0x0049c230,func_49c230_,code,src\fr3\source\ui\ui_scrns\ui_ntqm.c
@@ -4374,6 +4374,7 @@ address,name,kind,first seen
 0x00501930,func_501930_,code,src\fr3\source\misc\timeaccl.c
 0x005019c0,func_5019c0_,code,src\unnamed\phy_cons.c
 0x005019d0,func_5019d0_,code,src\fr3\source\entity\session\ss_updt.c
+0x005019f0,FUN_005019f0_,code,src\unnamed\modeldbg.c
 0x00501a00,func_501a00_,code,src\fr3\source\entity\session\ss_updt.c
 0x00501ae0,func_501ae0_,code,src\fr3\source\game\gf_main.c
 0x00508680,initialise_physics_constraints_,code,src\unnamed\phy_cons.c
@@ -4397,6 +4398,11 @@ address,name,kind,first seen
 0x00512b80,set_body_mounting_angle_,code,src\fr3\source\database\db_setup.c
 0x00512d10,get_body_mounting_angle_,code,src\fr3\source\database\db_setup.c
 0x00513750,func_513750_,code,src\fr3\source\controls\vibrate\vibrate.c
+0x00513790,model_debug_dump_data_,code,src\unnamed\modeldbg.c
+0x005141c0,set_model_buffer_offset_,code,src\unnamed\modeldbg.c
+0x005141e0,model_debug_dump_structure_,code,src\unnamed\modeldbg.c
+0x00514270,model_debug_compare_structure_dump_to_car_model_,code,src\unnamed\modeldbg.c
+0x005143c0,set_ignore_model_variables_,code,src\unnamed\modeldbg.c
 0x005144e0,func_5144e0_,code,src\unnamed\inputrec.c
 0x00514630,func_514630_,code,src\unnamed\inputrec.c
 0x00514700,set_model_user_unquantized_inputs_,code,src\unnamed\inputrec.c
@@ -5426,6 +5432,7 @@ address,name,kind,first seen
 0x00594a10,_physics_constraints_active,data,src\unnamed\phy_cons.c
 0x00594a14,_physics_constraints,data,src\unnamed\phy_cons.c
 0x00594a30,_released_physics_cube,data,src\unnamed\physcube.c
+0x00594b08,_model_buffer_index,data,src\unnamed\modeldbg.c
 0x00594b0c,_data_594b0c,data,src\fr3\source\app3d\app3d.c
 0x00594b10,_data_594b10,data,src\fr3\source\app3d\app3d.c
 0x00594b14,_draw_distance,data,src\fr3\source\app3d\rendtarg.c
@@ -6603,6 +6610,7 @@ address,name,kind,first seen
 0x008f20b0,_data_8f20b0,data,src\fr3\source\app3d\wheeleff.c
 0x008f24d0,_physics_cubes,data,src\unnamed\physcube.c
 0x008f2520,_physics_cube_times,data,src\unnamed\physcube.c
+0x008f2620,_model_buffer_offset,data,src\unnamed\modeldbg.c
 0x008f2640,_application_misc_objects,data,src\fr3\source\app3d\app3d.c
 0x008f3640,_application_render_setting_table,data,src\fr3\source\app3d\app3d.c
 0x008f46c0,_application_car_objects,data,src\fr3\source\app3d\app3d.c
