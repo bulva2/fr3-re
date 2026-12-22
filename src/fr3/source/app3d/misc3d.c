@@ -6,6 +6,7 @@
 #include <obj3d.h>
 #include <misc3d.h>
 #include "../database/surface.h"
+#include <speedstr.h>
 
 #define MISC_3D_MEMORY_POOL 3
 
@@ -18,7 +19,6 @@ enum TYREMARK_TYPES
 
 extern void add_texture_to_texture_list(void *list, TEXTURE *texture);
 extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
-extern void func_44d7d0(TEXTURE *texture);
 extern void func_464ab0(object_3d_id_number shadow, object_3d_id_number headlight);
 extern void func_464ac0(int x);
 extern void func_465930(int x);
@@ -113,7 +113,7 @@ void load_misc_3d_database(void)
 	}
 	id = func_43d650(misc_3d_database_id, "SPEED_STREAK");
 	if (OBJECT_3D_ID_VALID(id))
-		func_44d7d0(func_43d710(id));
+		set_speed_streak_texture(func_43d710(id));
 	texture = func_43d760(misc_3d_database_id, "SNOW_FLAKE");
 	if (!texture)
 	{

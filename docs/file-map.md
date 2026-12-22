@@ -136,7 +136,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 125 | `445600-447c5e` | 31 |  | ? |  |
 | 126 | `447c60-4493a9` | 20 |  | \modules5\3d\pc\3dgeobuf.c |  |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
-| 128 | `44d6e0-44e0a6` | 14 |  | ? |  |
+| 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
 | 129 | `44e0b0-44f772` | 11 |  | ? |  |
 | 130 | `44f780-452f9e` | 20 |  | \modules5\3d\pc\3dr_ffp1.c |  |
 | 131 | `452fa0-45676f` | 19 |  | ? |  |

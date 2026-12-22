@@ -3,6 +3,7 @@
 
 #include <drafting.h>
 #include <colour.h>
+#include <speedstr.h>
 
 #define MAX_PLAYERS 2
 
@@ -12,8 +13,6 @@ typedef struct
 	RGB_COLOUR colour;
 	float strength;
 } DRAFTING_EFFECT_TYPE;
-
-extern void func_44dbf0(float a, float b);
 
 float data_594b4c = 0.0f;
 
@@ -35,7 +34,7 @@ void initialise_application_drafting_effect(void)
 // FUNCTION: 0x51a6f0
 void func_51a6f0(float strength)
 {
-	func_44dbf0(strength, 1.0f);
+	update_speed_streaks(strength, 1.0f);
 }
 
 // FUNCTION: 0x51a710

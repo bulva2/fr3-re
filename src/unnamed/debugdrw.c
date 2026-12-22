@@ -56,7 +56,7 @@ extern void func_42c9e0(float orientation[3][4], VECTOR *direction, float roll);
 extern int func_43d500(int object, char *name);
 extern OBJECT_3D_INSTANCE *func_43f430(int object);
 extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
-extern int func_44de80(RGB_COLOUR colour, VECTOR *start, VECTOR *end);
+extern int add_3d_line(RGB_COLOUR colour, VECTOR *start, VECTOR *end);
 
 void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha);
 
@@ -108,7 +108,7 @@ void draw_debug_lines(void)
 		colour.g = line->colour.g;
 		colour.b = line->colour.b;
 		colour.a = line->colour.a;
-		func_44de80(colour, &start, &end);
+		add_3d_line(colour, &start, &end);
 	}
 }
 

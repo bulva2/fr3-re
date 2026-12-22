@@ -8,6 +8,7 @@
 #include <3dview.h>
 #include <debug.h>
 #include <vector.h>
+#include <lines3d.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -71,7 +72,6 @@ extern void func_448c50(void);
 extern void func_449080(void);
 extern void func_4490f0(void);
 extern void func_449160(void);
-extern void func_44def0(void);
 
 void insert_zbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 void draw_3d_translucent_scene(void);
@@ -238,7 +238,7 @@ void draw_3d_scene(int draw_translucencies)
 		draw_normal_scene_objects(current_3d_render_list->zbuffered_list);
 		current_3d_render_list->zbuffered_list = NULL;
 	}
-	func_44def0();
+	render_3d_lines();
 	if (draw_translucencies)
 		draw_3d_translucent_scene();
 }

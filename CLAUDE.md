@@ -841,5 +841,9 @@ Worked:
 - Slots of a run of MIN/MAX temps in another order: cgtrace asked for "one more temp", which was the last call's sum in its own local, declared after x, y, z (`index = first + count - 2; f(index, ...)`,
   tyremark.c, in both twins). Big arrays in another BSS block: define the ones that come last above the externs.
 
+- **A parameter in EAX stored to a slot at entry and loaded back once for two stores** (`mov [ebp-4],eax ... mov edx,[ebp-4]`) is copied as a float: `x.colour = *(float *)&colour;` (lines3d.c, 25 to 0).
+- The `random()` macro written inside both branches of an `if` gives one calculation in front of the test, with the seed's store left in each branch (speedstr.c, 64 to 0). `(1.0f / magnitude)` written at
+  each use instead of an `inverse` local fixed the FPU order there. Unused-slot locals (`unsigned char r, g, b`) count in declaration order searches too.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

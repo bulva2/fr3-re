@@ -6,6 +6,7 @@
 #include <3denvset.h>
 #include <debug.h>
 #include <vector.h>
+#include <lines3d.h>
 
 typedef struct
 {
@@ -25,7 +26,6 @@ extern SCENE_SHADOW data_799b90[];
 
 extern void func_43c8d0(void);
 extern void func_43c8e0(void);
-extern void func_44de60(void);
 extern int func_414a90(void);
 extern void func_414b10(void);
 extern void func_414cf0(void);
@@ -51,7 +51,7 @@ int begin_rendering_system(void)
 	int result;
 
 	func_43c8d0();
-	func_44de60();
+	reset_3d_lines();
 	result = func_414a90();
 	if (result)
 	{

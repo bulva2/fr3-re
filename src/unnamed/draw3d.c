@@ -92,7 +92,7 @@ extern void func_44bd10(float x);
 extern void func_44be30(float x);
 extern void func_44be50(float x);
 extern void func_44cc40(RGB_COLOUR colour);
-extern void func_44dc10(float x1, float y1, float x2, float y2, float centre_x, float centre_y, RGB_COLOUR centre_colour,
+extern void draw_speed_streaks(float x1, float y1, float x2, float y2, float centre_x, float centre_y, RGB_COLOUR centre_colour,
 	RGB_COLOUR colour, float strength);
 extern void func_45d590(float x, float strength);
 extern void func_45d720(void);
@@ -785,7 +785,7 @@ void draw_application_3d_drafting_effect(void)
 				y2 = render_info->viewport_y2;
 				centre_x = (x1 + x2) * 0.5f;
 				centre_y = (y1 + y2) * 0.5f;
-				func_44dc10(x1, y1, x2, y2, centre_x, centre_y, centre_colour, effect_colour, effect_strength);
+				draw_speed_streaks(x1, y1, x2, y2, centre_x, centre_y, centre_colour, effect_colour, effect_strength);
 				end_rendering_system();
 			}
 		}
@@ -922,7 +922,7 @@ void func_51bb30(void)
 								y2 = render_info->viewport_y2;
 								centre_x = (x1 + x2) * 0.5f;
 								centre_y = (y1 + y2) * 0.5f;
-								func_44dc10(x1, y1, x2, y2, centre_x, centre_y, centre_colour, edge_colour, strength);
+								draw_speed_streaks(x1, y1, x2, y2, centre_x, centre_y, centre_colour, edge_colour, strength);
 								end_rendering_system();
 							}
 						}
