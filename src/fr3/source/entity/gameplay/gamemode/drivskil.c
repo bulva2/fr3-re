@@ -16,6 +16,7 @@
 #include <soundeff.h>
 #include <snd_init.h>
 #include <translat.h>
+#include <gp_misc.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -54,8 +55,6 @@ extern void func_49c900(int number_passed);
 extern void func_49c910(int number_of_bonuses);
 extern int func_4a1550(void);
 extern float func_4e8ae0(ENTITY *car);
-extern ENTITY *gameplay_get_player(int player);
-extern void func_4f16a0(ENTITY *winner, int number_of_players);
 extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
@@ -309,7 +308,7 @@ void add_driving_skills_bonus(void)
 // FUNCTION: 0x4f6250
 void driving_skills_generate_results(void)
 {
-	func_4f16a0(driving_skills_data.winner, driving_skills_data.number_of_players);
+	gameplay_set_results(driving_skills_data.winner, driving_skills_data.number_of_players);
 	func_49c820(0, driving_skills_data.won);
 	func_49c860(driving_skills_data.time_remaining);
 	func_49c8e0(driving_skills_data.number_hit);

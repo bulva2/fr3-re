@@ -498,7 +498,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 487 | `4f06e0-4f06f4` | 1 | 1 | ? | unnamed/gp_funcs.c |
 | 488 | `4f0700-4f0757` | 1 | 1 | ? | unnamed/gp_init.c |
 | 489 | `4f0760-4f0973` | 8 | 8 | ? | unnamed/gp_list.c |
-| 490 | `4f0980-4f17bf` | 24 |  | \fr3\source\entity\gameplay\gp_misc.c |  |
+| 490 | `4f0980-4f17bf` | 24 | 24 | \fr3\source\entity\gameplay\gp_misc.c | fr3/source/entity/gameplay/gp_misc.c |
 | 491 | `4f17c0-4f19d6` | 10 | 10 | ? | unnamed/gp_msgs.c |
 | 492 | `4f19e0-4f1a0b` | 2 | 2 | ? | unnamed/gp_updt.c |
 | 493 | `4f1a10-4f230c` | 11 | 11 | ? | fr3/source/entity/gameplay/gamemode/drafting.c |

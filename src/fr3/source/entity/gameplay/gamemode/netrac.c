@@ -11,6 +11,7 @@
 #include <netgame.h>
 #include <safestr.h>
 #include <ui_inter.h>
+#include <gp_misc.h>
 
 #define TIME_TO_FINISH 90.0f			/* what the others get after the first car */
 
@@ -43,7 +44,6 @@ extern int get_gameflow_current_ui_module_type(void);
 extern void func_49c810(int won);
 extern void func_4be120(void);
 extern void func_4ec8b0(ENTITY *session);
-extern void func_4f1740(ENTITY *car);
 extern void give_car_to_player(ENTITY *car);
 extern void func_4f9b70(void *data, int count, int size, int (*compare)(STANDING *a, STANDING *b));
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
@@ -245,7 +245,7 @@ void network_race_lap(ENTITY *car)
 		((CAR_ENTITY *)car->data)->number_of_laps = lap;
 		lap_time = ((CAR_ENTITY *)car->data)->lap_time;
 		((CAR_ENTITY *)car->data)->last_lap_time = lap_time;
-		func_4f1740(car);
+		gameplay_update_best_lap(car);
 		race_time = ((CAR_ENTITY *)car->data)->race_time;
 		if (lap > network_race.number_of_laps)
 		{

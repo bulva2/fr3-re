@@ -9,6 +9,7 @@
 #include <ent_data.h>
 #include <gameflow.h>
 #include <translat.h>
+#include <gp_misc.h>
 
 #define GAME_POOL_ELIMINATION 0x36
 #define MAXIMUM_PLAYERS 2
@@ -40,13 +41,6 @@ extern int func_49c5c0(void);
 extern int func_49c5e0(void);
 extern int func_4a1e70(void);
 extern void func_4ec8b0(ENTITY *session);
-extern ENTITY *gameplay_get_player(int player);
-extern int func_4f0aa0(const void *a, const void *b);
-extern void func_4f0ca0(ENTITY *car, float a);
-extern int func_4f1130(ENTITY *car, int number_of_laps);
-extern void func_4f16a0(ENTITY *winner, int number_of_players);
-extern void func_4f1710(int player, int finished, int position, float best_lap_time);
-extern void func_4f1740(ENTITY *car);
 extern void func_52da90(int player);
 extern void func_52dac0(void (*function)(ENTITY *car, int player));
 extern void func_52fd80(int text, int position, int count, int a);
@@ -161,8 +155,8 @@ void elimination_per_lap(ENTITY *sender)
 			}
 		}
 	}
-	func_4f1740(sender);
-	car_finished = func_4f1130(sender, elimination_data.number_of_laps);
+	gameplay_update_best_lap(sender);
+	car_finished = gameplay_lap(sender, elimination_data.number_of_laps);
 	((CAR_ENTITY *)sender->data)->data_1f4 = car_finished;
 	if (car_finished == 1)
 	{
@@ -201,13 +195,13 @@ void elimination_generate_results(void)
 {
 	int loop;
 
-	func_4f16a0(elimination_data.winner, elimination_data.number_of_players);
+	gameplay_set_results(elimination_data.winner, elimination_data.number_of_players);
 	for (loop = 0; loop < elimination_data.number_of_players; loop++)
 	{
 		float best_lap_time = ((CAR_ENTITY *)elimination_data.player_entity[loop]->data)->best_lap_time;
 		int position = ((CAR_ENTITY *)elimination_data.player_entity[loop]->data)->position;
 
-		func_4f1710(loop, elimination_data.player_finished[loop], position, best_lap_time);
+		gameplay_set_player_results(loop, elimination_data.player_finished[loop], position, best_lap_time);
 	}
 	func_4ec8b0(get_session_entity());
 }
@@ -222,7 +216,7 @@ void elimination_update_race_positions(void)
 	elimination_data.last = NULL;
 	elimination_data.runner_up = NULL;
 	elimination_data.eliminator = NULL;
-	qsort(elimination_data.car_ptr_array, elimination_data.number_of_cars, sizeof(ENTITY *), func_4f0aa0);
+	qsort(elimination_data.car_ptr_array, elimination_data.number_of_cars, sizeof(ENTITY *), gameplay_sort_by_position);
 	index = elimination_data.number_of_cars - 1;
 	car_en = elimination_data.car_ptr_array[index];
 	while (index >= 0)
@@ -253,7 +247,7 @@ void elimination_eliminate_car(ENTITY *car_en)
 		return;
 	driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
-	func_4f0ca0(car_en, 3.0f);
+	gameplay_deactivate_car(car_en, 3.0f);
 	if (player_index >= 0 && player_index < data_582ab0)
 	{
 		elimination_data.player_finished[player_index] = 1;

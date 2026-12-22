@@ -17,6 +17,7 @@
 #include <soundeff.h>
 #include <snd_init.h>
 #include <translat.h>
+#include <gp_misc.h>
 
 #define NUMBER_OF_BONUS_ICON_TYPES 2
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -53,8 +54,6 @@ extern void func_49c8f0(int number_to_hit);
 extern void func_49c900(int number_hit);
 extern int func_4a1550(void);
 extern int get_number_of_bonus_entities(int bonus_type);
-extern ENTITY *gameplay_get_player(int player);
-extern void func_4f16a0(ENTITY *winner, int number_of_players);
 extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
@@ -237,7 +236,7 @@ void seconds_out_generate_results(void)
 {
 	int number_hit;
 
-	func_4f16a0(seconds_out_data.winner, seconds_out_data.number_of_players);
+	gameplay_set_results(seconds_out_data.winner, seconds_out_data.number_of_players);
 	func_49c8c0(seconds_out_data.target_time);
 	func_49c820(0, seconds_out_data.won);
 	func_49c860(seconds_out_data.time_remaining);

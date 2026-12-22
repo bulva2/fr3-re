@@ -12,6 +12,7 @@
 #include <as_spch.h>
 #include <translat.h>
 #include <parser.h>
+#include <gp_misc.h>
 
 typedef struct
 {
@@ -35,11 +36,6 @@ extern void func_49c8c0(float time);
 extern void func_49c940(int car);
 extern int func_4a1550(void);
 extern void func_4ec8b0(ENTITY *session);
-extern ENTITY *gameplay_get_player(int player);
-extern void func_4f0b60(float *time, float *best_time);
-extern void func_4f0e80(float time, float target_time);
-extern int func_4f1130(ENTITY *car, int number_of_laps);
-extern void func_4f16a0(ENTITY *winner, int number_of_players);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
 extern void func_52e010(float time, wchar_t *buffer);
 extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
@@ -89,13 +85,13 @@ void deinitialise_timeattack_gameplay(void)
 // FUNCTION: 0x4f6650
 void timeattack_per_lap(ENTITY *sender)
 {
-	int car_finished = func_4f1130(sender, timeattack_data.number_of_laps);
+	int car_finished = gameplay_lap(sender, timeattack_data.number_of_laps);
 	float previous_lap_time;
 	int new_record;
 
 	((CAR_ENTITY *)sender->data)->data_1f4 = car_finished;
 	previous_lap_time = ((CAR_ENTITY *)sender->data)->last_lap_time;
-	func_4f0b60(&previous_lap_time, &timeattack_data.best_lap_time);
+	gameplay_set_best_lap(&previous_lap_time, &timeattack_data.best_lap_time);
 	new_record = 0;
 	if (previous_lap_time < timeattack_data.required_time)
 	{
@@ -116,7 +112,7 @@ void timeattack_per_lap(ENTITY *sender)
 		}
 	}
 	else if (!car_finished)
-		func_4f0e80(previous_lap_time, timeattack_data.required_time);
+		gameplay_display_time_difference(previous_lap_time, timeattack_data.required_time);
 	if (!new_record && !timeattack_data.won)
 	{
 		int laps_left = timeattack_data.number_of_laps - ((CAR_ENTITY *)sender->data)->number_of_laps;
@@ -177,7 +173,7 @@ void timeattack_generate_results(void)
 {
 	CAR_DATA_208 *car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->data_208;
 
-	func_4f16a0(timeattack_data.winner, timeattack_data.number_of_players);
+	gameplay_set_results(timeattack_data.winner, timeattack_data.number_of_players);
 	func_49c820(0, timeattack_data.won);
 	func_49c8c0(timeattack_data.lap_time_to_beat);
 	func_49c8a0(0, timeattack_data.best_lap_time);

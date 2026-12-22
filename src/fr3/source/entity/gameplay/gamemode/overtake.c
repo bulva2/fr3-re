@@ -13,6 +13,7 @@
 #include <snd_init.h>
 #include <soundeff.h>
 #include <translat.h>
+#include <gp_misc.h>
 
 #define MAXIMUM_CARS 10
 #define MAXIMUM_TIME 180.0f
@@ -58,12 +59,6 @@ extern void func_49c860(float time);
 extern int func_4a1550(void);
 extern void func_4e0d40(ENTITY *car);
 extern float func_4e8ae0(ENTITY *car);
-extern ENTITY *gameplay_get_player(int player);
-extern void func_4f0dc0(ENTITY *car);
-extern void func_4f12a0(void);
-extern ENTITY *gameplay_setup_next_car(ENTITY *car, int id, float distance, int a);
-extern void func_4f14a0(ENTITY *target, ENTITY *car, float total_interpolant, float interpolant, float offset, float speed);
-extern void func_4f16a0(ENTITY *winner, int number_of_players);
 extern void func_501920(void *model, int enabled);
 extern float func_42af00(float interpolant);		/* normalise_interpolant */
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
@@ -120,7 +115,7 @@ void initialise_overtake_gameplay(void)
 	overtake_data.number_of_cars = func_49c5e0();
 	distance = 0.0f;
 	overtake_data.player_one = gameplay_get_player(0);
-	func_4f12a0();
+	gameplay_park_all_ai_cars();
 	track_unit = data_8f9e70->data_4c;
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 	loop = 0;
@@ -258,7 +253,7 @@ void overtake_cars_passed(void)
 		else
 		{
 			((CAR_ENTITY *)car->data)->data_1f4 = -2;
-			assign_object_fader(car, 4, 1.0f, 1.0f, 0.0f, 1.0f, func_4f0dc0, car);
+			assign_object_fader(car, 4, 1.0f, 1.0f, 0.0f, 1.0f, gameplay_park_car, car);
 		}
 		overtake_data.number_of_cars_fading++;
 		overtake_data.number_of_cars_overtaken++;
@@ -335,7 +330,7 @@ void overtake_reposition_car(ENTITY *car)
 	else
 		offset = 0.0f;
 	speed = ((CAR_ENTITY *)leader->data)->speed;
-	func_4f14a0(leader, car, total_interpolant, interpolant, offset, speed);
+	gameplay_rolling_reset(leader, car, total_interpolant, interpolant, offset, speed);
 	assign_object_fader(car, 2, 1.0f, 1.0f, 0.0f, 1.0f, func_4e0d40, car);
 	model = *(void **)((CAR_ENTITY *)car->data)->data_c0;
 	func_501920(model, 1);
@@ -345,7 +340,7 @@ void overtake_reposition_car(ENTITY *car)
 // FUNCTION: 0x4f3650
 void overtake_generate_results(void)
 {
-	func_4f16a0(overtake_data.winner, overtake_data.number_of_players);
+	gameplay_set_results(overtake_data.winner, overtake_data.number_of_players);
 	func_49c820(0, overtake_data.won);
 	func_49c840(overtake_data.number_of_cars_to_overtake);
 	func_49c850(overtake_data.number_of_cars_overtaken);

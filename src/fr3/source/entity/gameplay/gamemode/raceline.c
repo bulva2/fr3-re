@@ -16,6 +16,7 @@
 #include <snd_init.h>
 #include <translat.h>
 #include <vector.h>
+#include <gp_misc.h>
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -71,10 +72,6 @@ extern int func_49c5c0(void);
 extern int func_49c5e0(void);
 extern int func_4a1550(void);
 extern void give_car_to_player(ENTITY *car);
-extern ENTITY *gameplay_get_player(int player);
-extern int func_4f1130(ENTITY *car, int number_of_laps);
-extern void func_4f16a0(ENTITY *winner, int number_of_players);
-extern void func_4f1710(int player, int won, int position, float best_lap_time);
 extern int func_528750(float interpolant, int vertex);
 extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
@@ -230,7 +227,7 @@ void raceline_per_lap(ENTITY *sender)
 	finished = ((CAR_ENTITY *)sender->data)->data_1f4;
 	if (!finished)
 	{
-		finished = func_4f1130(sender, raceline_data.number_of_laps);
+		finished = gameplay_lap(sender, raceline_data.number_of_laps);
 		((CAR_ENTITY *)sender->data)->data_1f4 = finished;
 		if (finished == 1)
 		{
@@ -324,10 +321,10 @@ void raceline_generate_results(void)
 	int position;
 	float best_lap_time;
 
-	func_4f16a0(raceline_data.winner, raceline_data.number_of_players);
+	gameplay_set_results(raceline_data.winner, raceline_data.number_of_players);
 	position = ((CAR_ENTITY *)raceline_data.player_one->data)->position;
 	best_lap_time = ((CAR_ENTITY *)raceline_data.player_one->data)->best_lap_time;
-	func_4f1710(0, raceline_data.won, position, best_lap_time);
+	gameplay_set_player_results(0, raceline_data.won, position, best_lap_time);
 }
 
 // FUNCTION: 0x4f3db0

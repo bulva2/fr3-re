@@ -168,14 +168,15 @@ typedef struct
 	float maximum_deceleration;
 	char data_e8[0x18];
 	float offset;							/* across the track */
-	char data_104[0x8];
+	char data_104[0x4];
+	float data_108;
 	float previous_offset;
 	float last_trigger_interpolant;
 	char data_114[0x8];
 	int control_type;
 	char data_120[0xb8];
 	unsigned char position;
-	char data_1d9[0x1];
+	unsigned char data_1d9;
 	unsigned char number_of_laps;
 	char data_1db[0x5];
 	float race_time;
