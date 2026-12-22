@@ -10,6 +10,7 @@
 #include <random.h>
 #include <trackdb.h>
 #include <vector.h>
+#include <mounting.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -73,16 +74,6 @@ extern TRACK_DATA *data_8f9e70;
 extern int func_429b40(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern float func_437f80(struct CAMERA_DATA_STRUCT *camera_data, float time, VIEWPOINT *viewpoint);
-extern VECTOR func_4d8300(ENTITY *mounting_en);
-extern VECTOR func_4d8500(ENTITY *mounting_en, ENTITY *car_en, VECTOR position);
-extern VECTOR func_4d86c0(ENTITY *mounting_en);
-extern VECTOR func_4d8990(ENTITY *mounting_en);
-extern VECTOR func_4d8d40(ENTITY *mounting_en);
-extern VECTOR func_4d9020(ENTITY *mounting_en);
-extern VECTOR func_4d9240(ENTITY *mounting_en);
-extern VECTOR func_4d9310(ENTITY *mounting_en);
-extern VECTOR func_4d9480(ENTITY *mounting_en);
-extern void func_4d9600(ENTITY *mounting_en);
 extern VECTOR func_4e50e0(ENTITY *subject);
 extern LINKED_LIST *func_5019c0(int list);
 extern int func_507de0(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *position);
@@ -205,7 +196,7 @@ void update_mounting_artist_position(ENTITY *mounting_en)
 			mounting_position.y = artist_vp.position.y - target_attitude.position.y;
 			mounting_position.z = artist_vp.position.z - target_attitude.position.z;
 			mounting_position.w = artist_vp.position.w - target_attitude.position.w;
-			mounting_position = func_4d8500(mounting_en, target_en, mounting_position);
+			mounting_position = scale_artist_car_centric_mounting_animation(mounting_en, target_en, mounting_position);
 			artist_vp.position.x = target_attitude.position.x + mounting_position.x;
 			artist_vp.position.y = target_attitude.position.y + mounting_position.y;
 			artist_vp.position.z = target_attitude.position.z + mounting_position.z;
@@ -267,7 +258,7 @@ void update_mounting_programmed_position(ENTITY *mounting_en)
 			VECTOR offset;
 
 			position = func_4e50e0(target_en);
-			offset = func_4d8300(mounting_en);
+			offset = get_mounting_offset(mounting_en);
 			position.x = position.x + offset.x;
 			position.y = position.y + offset.y;
 			position.z = position.z + offset.z;
@@ -279,7 +270,7 @@ void update_mounting_programmed_position(ENTITY *mounting_en)
 	((MOUNTING_ENTITY *)mounting_en->data)->velocity = velocity;
 	update_mounting_collision_with_barriers(mounting_en, &position);
 	((MOUNTING_ENTITY *)mounting_en->data)->viewpoint.position = position;
-	func_4d9600(mounting_en);
+	keep_mounting_above_ground(mounting_en);
 	update_mounting_shake(mounting_en);
 }
 
@@ -353,7 +344,7 @@ void set_mounting_shake_target(ENTITY *mounting_en)
 // FUNCTION: 0x4d7c60
 VECTOR func_4d7c60(ENTITY *mounting_en)
 {
-	VECTOR position = func_4d86c0(mounting_en);
+	VECTOR position = get_mounting_bound_position(mounting_en);
 
 	return position;
 }
@@ -361,7 +352,7 @@ VECTOR func_4d7c60(ENTITY *mounting_en)
 // FUNCTION: 0x4d7c90
 VECTOR func_4d7c90(ENTITY *mounting_en)
 {
-	VECTOR position = func_4d8990(mounting_en);
+	VECTOR position = get_mounting_follow_position(mounting_en);
 
 	return position;
 }
@@ -369,7 +360,7 @@ VECTOR func_4d7c90(ENTITY *mounting_en)
 // FUNCTION: 0x4d7cc0
 VECTOR func_4d7cc0(ENTITY *mounting_en)
 {
-	VECTOR position = func_4d9020(mounting_en);
+	VECTOR position = get_mounting_transition_position(mounting_en);
 
 	return position;
 }
@@ -408,14 +399,14 @@ VECTOR func_4d7cf0(ENTITY *mounting_en)
 		else
 			*state = 2;
 	}
-	position = func_4d9240(mounting_en);
+	position = get_mounting_track_position(mounting_en);
 	return position;
 }
 
 // FUNCTION: 0x4d7e10
 VECTOR func_4d7e10(ENTITY *mounting_en)
 {
-	VECTOR position = func_4d9480(mounting_en);
+	VECTOR position = get_mounting_side_position(mounting_en);
 
 	return position;
 }
@@ -424,7 +415,7 @@ VECTOR func_4d7e10(ENTITY *mounting_en)
 VECTOR func_4d7e40(ENTITY *mounting_en)
 {
 	float *time = ((MOUNTING_ENTITY *)mounting_en->data)->data_c0;
-	VECTOR position = func_4d9310(mounting_en);
+	VECTOR position = get_mounting_previous_camera_position(mounting_en);
 
 	if (*time > 0.0f)
 	{
@@ -437,7 +428,7 @@ VECTOR func_4d7e40(ENTITY *mounting_en)
 // FUNCTION: 0x4d7eb0
 VECTOR func_4d7eb0(ENTITY *mounting_en)
 {
-	VECTOR position = func_4d8d40(mounting_en);
+	VECTOR position = get_mounting_swing_position(mounting_en);
 
 	return position;
 }

@@ -66,7 +66,7 @@ extern void update_camera(ENTITY *camera, float time);
 extern void func_4d6020(ENTITY *camera);
 extern void func_4d60e0(ENTITY *camera);
 extern void func_4d6290(ENTITY *camera, float time);
-extern void func_4d96e0(ENTITY *mounting, float time);
+extern void set_mounting_shake_speed(ENTITY *mounting, float time);
 
 extern void func_4984f0(int player_index, int computer);
 extern void func_497110(CAR_CONTROL *control, int a);

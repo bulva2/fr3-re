@@ -123,7 +123,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_OPTIONS_CONTROLS_STEERING_WHEEL:
 			return func_4c84b0();
 		case UI_MODULE_OPTIONS_CONTROLS_TYPE:
-			return func_4b0db0();
+			return get_ui_controls_screen();
 		case UI_MODULE_OPTIONS_CREDITS:
 			return get_ui_credits_screen();
 		case UI_MODULE_OPTIONS_DISPLAY:

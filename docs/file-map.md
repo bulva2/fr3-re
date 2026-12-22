@@ -69,7 +69,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 58 | `41ba00-41bd37` | 3 | 2 | ? | unnamed/line16.c |
 | 59 | `41bd40-41bd85` | 4 | 4 | ? | unnamed/obj059.c |
 | 60 | `41bd90-41c5ee` | 3 | 3 | \modules5\graphics\pc\psdread.c | modules5/graphics/pc/psdread.c |
-| 61 | `41c5f0-41d68b` | 7 |  | ? |  |
+| 61 | `41c5f0-41d68b` | 7 |  | ? | unnamed/psdwrite.c |
 | 62 | `41d690-41e598` | 48 |  | \modules5\graphics\pc\d3dwrap.c |  |
 | 63 | `41e5a0-420bb8` | 16 |  | \modules5\graphics\pc\texfont.c |  |
 | 64 | `420bc0-423d5c` | 34 |  | ? |  |
@@ -147,7 +147,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c |  |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
-| 139 | `465930-466e11` | 14 |  | ? |  |
+| 139 | `465930-466e11` | 14 |  | ? | modules5/track/trackscn.c |
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
 | 141 | `467f10-468f24` | 12 |  | ? |  |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
@@ -291,7 +291,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
 | 281 | `4adf20-4afcbd` | 39 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
 | 282 | `4afcc0-4b0931` | 4 | 4 | ? | fr3/source/ui/ui_scrns/ui_cred.c |
-| 283 | `4b0940-4b1a16` | 10 |  | ? | fr3/source/ui/ui_scrns/ui_ctrls.c |
+| 283 | `4b0940-4b1a16` | 10 | 10 | ? | fr3/source/ui/ui_scrns/ui_ctrls.c |
 | 284 | `4b1a20-4b288a` | 15 | 15 | ? | fr3/source/ui/ui_scrns/ui_disp.c, fr3/source/ui/ui_scrns/ui_drdet.c |
 | 285 | `4b2890-4b2c07` | 5 | 5 | \fr3\source\ui\ui_scrns\ui_drivr.c | fr3/source/ui/ui_scrns/ui_drivr.c |
 | 286 | `4b2c10-4b3261` | 12 | 12 | ? | fr3/source/ui/ui_scrns/ui_drsel.c |
@@ -373,7 +373,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 362 | `4d6e60-4d7481` | 19 | 19 | \fr3\source\entity\mobile\mounting\mo_load.c | fr3/source/entity/mobile/mounting/mo_load.c, unnamed/mo_list.c |
 | 363 | `4d7490-4d749a` | 1 | 1 | ? | unnamed/mo_msgs.c |
 | 364 | `4d74a0-4d82fb` | 20 | 20 | ? | unnamed/mo_updt.c |
-| 365 | `4d8300-4d9701` | 16 |  | ? |  |
+| 365 | `4d8300-4d9701` | 16 | 16 | ? | fr3/source/entity/mobile/mounting/mounting.c |
 | 366 | `4d9710-4d993b` | 4 | 4 | ? | unnamed/ob_creat.c |
 | 367 | `4d9940-4d99bb` | 3 | 3 | ? | unnamed/ob_draw.c |
 | 368 | `4d99c0-4d9a3a` | 2 | 2 | ? | unnamed/ob_dstry.c |

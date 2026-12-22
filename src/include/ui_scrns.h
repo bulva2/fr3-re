@@ -16,7 +16,7 @@ void initialise_ui_cmode_screens(void);
 void initialise_ui_state_screens(void);
 void func_4adf20(void);
 void func_4af070(void);
-void func_4b0940(void);
+void initialise_ui_controls_screens(void);
 void initialise_ui_credits_screens(void);
 void initialise_ui_display_options_screens(void);
 void initialise_ui_driver_details_screens(void);
@@ -104,7 +104,7 @@ UI_OBJECT *func_4c9d60(void); /* module 44: controls settings (FR2 get_ui_contro
 UI_OBJECT *get_ui_calibration_screen(void); /* module 45: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_player_screen(void); /* module 46: chooses player 1 or 2 before the controls settings */
 UI_OBJECT *func_4c84b0(void);
-UI_OBJECT *func_4b0db0(void);
+UI_OBJECT *get_ui_controls_screen(void);
 UI_OBJECT *get_ui_credits_screen(void);
 UI_OBJECT *get_ui_display_options_screen(void);
 UI_OBJECT *func_4bcd40(void);

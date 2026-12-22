@@ -7,6 +7,7 @@
 #include <entity.h>
 #include <gamepool.h>
 #include <safemem.h>
+#include <mounting.h>
 
 #define MOUNTING_MEMORY_POOL 0x27
 
@@ -17,9 +18,6 @@ typedef struct
 	VECTOR position;
 } MOUNTING_DATA_C4;
 
-extern VECTOR func_4d8300(ENTITY *mounting);
-extern VECTOR func_4d83f0(ENTITY *mounting);
-extern float func_4d9670(ENTITY *mounting, ENTITY *subject);
 extern VECTOR func_4e50e0(ENTITY *subject);
 
 void create_mounting_data(ENTITY *en, int sub_type);
@@ -286,8 +284,8 @@ void reinitialise_mounting_entity(ENTITY *en)
 		VECTOR position;
 		VECTOR offset;
 
-		scale = func_4d9670(en, subject);
-		offset = func_4d8300(en);
+		scale = get_mounting_subject_scale(en, subject);
+		offset = get_mounting_offset(en);
 		position = func_4e50e0(subject);
 		position.x += offset.x;
 		position.y += offset.y;
@@ -332,7 +330,7 @@ void initialise_mounting_data_ac(ENTITY *en)
 	ENTITY *camera = fn_get_entity_parent[en->type][LIST_TYPE_CAMERA_MOUNTING](en, LIST_TYPE_CAMERA_MOUNTING);
 	ENTITY *director = fn_get_entity_parent[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
 	VECTOR position;
-	VECTOR offset = func_4d8300(en);
+	VECTOR offset = get_mounting_offset(en);
 	VECTOR target;
 	float *data;
 
@@ -342,7 +340,7 @@ void initialise_mounting_data_ac(ENTITY *en)
 	position.y += offset.y;
 	position.z += offset.z;
 	position.w += offset.w;
-	target = func_4d83f0(en);
+	target = get_mounting_locked_position(en);
 	((MOUNTING_ENTITY *)en->data)->viewpoint.position = position;
 	data = ((MOUNTING_ENTITY *)en->data)->data_ac;
 	data[3] = position.y - target.y;
@@ -379,7 +377,7 @@ void initialise_mounting_data_c4(ENTITY *en)
 
 	data->position = func_4e50e0(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT));
-	offset = func_4d8300(en);
+	offset = get_mounting_offset(en);
 	data->position.x += offset.x;
 	data->position.y += offset.y;
 	data->position.z += offset.z;

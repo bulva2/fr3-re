@@ -191,5 +191,5 @@ void update_director_shake(ENTITY *director, float time)
 	mounting = fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
 	shake = ((MOUNTING_ENTITY *)mounting->data)->shake;
 	if (shake)
-		func_4d96e0(mounting, time);
+		set_mounting_shake_speed(mounting, time);
 }
