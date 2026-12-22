@@ -129,9 +129,9 @@ extern RGB_COLOUR get_track_light_diffuse_colour(void);
 extern float get_track_car_headlight_strength(void);
 extern void func_464bb0(void *list);
 extern SCENE_LIGHT *get_track_light_from_position(VECTOR *position);
-extern float func_466720(INSTANCE_3D *instance);
-extern float func_466770(INSTANCE_3D *instance);
-extern int func_466810(INSTANCE_3D *instance, float *radius, float *height, float *x, float *y);
+extern float get_car_track_shadow_strength(INSTANCE_3D *instance);
+extern float get_car_track_shadow_height_strength_factor(INSTANCE_3D *instance);
+extern int get_car_track_shadow_dimensions(INSTANCE_3D *instance, float *radius, float *height, float *x, float *y);
 extern void func_4697e0(void);
 extern void func_469810(void);
 extern void func_469830(float delta_time, VECTOR *a, VECTOR *b);
@@ -953,7 +953,7 @@ void process_shadows(void)
 		if (application_car_objects[count].shadow_index == -1)
 			continue;
 		instance = application_car_objects[count].inst3d;
-		if (func_466810(instance, &xmax, &zmax, &x, &y))
+		if (get_car_track_shadow_dimensions(instance, &xmax, &zmax, &x, &y))
 		{
 			float height_viewangle;
 
@@ -971,8 +971,8 @@ void process_shadows(void)
 			if (begin_rendering_system())
 			{
 				func_448100(&shadow_matrix);
-				func_447d90(instance, application_car_objects[count].shadow_index, &light_direction, func_466720(instance),
-					func_466770(instance), application_car_objects[count].visible);
+				func_447d90(instance, application_car_objects[count].shadow_index, &light_direction, get_car_track_shadow_strength(instance),
+					get_car_track_shadow_height_strength_factor(instance), application_car_objects[count].visible);
 				func_448400();
 				end_rendering_system();
 			}

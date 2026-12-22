@@ -900,5 +900,17 @@ Worked:
 - Climb with the declaration order, the scope and a list of spellings per statement together (seconds for functions of 200 to 300 instructions), and look at the best result's differences after each round.
 - `edge` tests of three triangle sides share one set of variables; a counter kept apart for a second loop (`wheel_loop`) took a 761-instruction function from 22 to 0 (modeldbg.c).
 
+- **`trackdb.h`'s bit fields and list types finished db_track.c** (`initialise_track_surface_types`): a more complete header changed the number of symbols. Rerun open functions after a header grows.
+- **`else` or `!`:** with a big and a small branch, try both orders of the *whole* `if` before anything else; trackscn.c went from 72 to 18 differing instructions after thousands of loop spellings had done nothing.
+- `NOSLOTS=<n>` (hex) for searchsrc.py ignores only the slots from `[ebp - n]` on, so the near slots can be scored without the arrays behind them.
+- A loop whose counter is gone and whose bound is scaled: the count in a local before `if (n) for (...)`. A test placed out of line in front of and behind a body is a flag local (`int draw = 0; if (a) draw = 1; else if (!b) draw = 1;
+  if (draw)`). A zero made by `mov ebx,edx; xor ebx,edx`: the clears are written after the constant stores (trackscn.c).
+- **A parameter copied into two registers at entry** is a callback's `void *ptr` with a typed local; an int-to-float temp in the wrong slot is a call's float result in its own local (gp_misc.c).
+- Two float slots swapped where no declaration order matters: `= 0.0f` in the declaration and the sum in two statements (ui_disp.c).
+- Five unused frame slots were float locals behind two guards in a row (`if (!x) return NULL;`); an unused `TEXTURE **address = &texture;` broke a savings tie (trackutl.c).
+- A missing `default:` can turn off strength reduction in the whole function; `do { ...; if (i >= length) break; } while (width < MAX);` puts the second test out of line; after `if (obj == button[1] && ...)` the call may use `obj` (ui_ctrls.c).
+- The divisor's first value loaded before the dividend's: the divisor has its own local, one per axis. Scattered float slots next to x/y/z/w arithmetic can be one VECTOR whose address is never taken. A climb stuck on two swapped slots: a
+  new seed without a start list solved it in 33 seconds (mounting.c).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

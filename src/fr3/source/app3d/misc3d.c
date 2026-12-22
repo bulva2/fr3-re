@@ -20,9 +20,9 @@ enum TYREMARK_TYPES
 
 extern void add_texture_to_texture_list(void *list, TEXTURE *texture);
 extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
-extern void func_465930(int x);
-extern void func_465940(void (*function)(void *object));
-extern void func_465950(int x);
+extern void set_track_number_of_shadow_textures(int x);
+extern void set_track_insert_tyremark_function(void (*function)(void *object));
+extern void set_track_camera_light_flare_type(int x);
 extern void func_467f70(TEXTURE *texture);
 extern void func_46b060(TEXTURE *texture);
 extern void set_spark_texture(TEXTURE *texture);
@@ -189,10 +189,10 @@ object_3d_id_number get_misc_3d_generic_car_id(void)
 // FUNCTION: 0x517620
 void initialise_application_track_system(void)
 {
-	func_465940(insert_sector_tyremarks);
+	set_track_insert_tyremark_function(insert_sector_tyremarks);
 	set_track_sun_flare_type(0);
-	func_465950(4);
-	func_465930(4);
+	set_track_camera_light_flare_type(4);
+	set_track_number_of_shadow_textures(4);
 	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_INVALID, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
 	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_UNKNOWN, TYREMARK_TYPE_NONE, TYREMARK_TYPE_NONE);
 	set_tyremark_surface_wheel_effect(TRACK_SURFACE_TYPE_TARMAC, TYREMARK_TYPE_NONE, TYREMARK_TYPE_SKID);

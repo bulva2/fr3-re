@@ -46,9 +46,10 @@ def instructions(data, start, relocated):
     ins = list(md.disasm(data, start))
     while ins and (ins[-1].mnemonic in ('nop', 'lea', 'mov') and len(set(ins[-1].op_str.replace('[', '').replace(']', '').split(', '))) == 1):
         ins.pop()  # the compiler's no-op filler after the function
-    if os.environ.get('NOSLOTS'):  # count every [ebp - x] as the same slot
+    if os.environ.get('NOSLOTS'):  # count every [ebp - x] as the same slot; NOSLOTS=<n> (hex) only those from [ebp - n] on
+        near = int(os.environ['NOSLOTS'], 16)
         return [i.mnemonic if i.group(capstone.CS_GRP_JUMP) or i.group(capstone.CS_GRP_CALL) else
-                re.sub(r'ebp - \w+', 'slot', f'{i.mnemonic} {i.op_str}') if '[ebp - ' in i.op_str else
+                re.sub(r'ebp - (\w+)', lambda m: 'slot' if int(m[1], 0) >= near else m[0], f'{i.mnemonic} {i.op_str}') if '[ebp - ' in i.op_str else
                 tuple(None if relocated(i.address + k) else i.bytes[k] for k in range(i.size)) for i in ins]
     return [i.mnemonic if i.group(capstone.CS_GRP_JUMP) or i.group(capstone.CS_GRP_CALL) else
             tuple(None if relocated(i.address + k) else i.bytes[k] for k in range(i.size)) for i in ins]

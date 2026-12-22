@@ -147,7 +147,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c |  |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
-| 139 | `465930-466e11` | 14 |  | ? | modules5/track/trackscn.c |
+| 139 | `465930-466e11` | 14 |  | ? |  |
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
 | 141 | `467f10-468f24` | 12 |  | ? |  |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
@@ -561,7 +561,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 550 | `521b20-521e46` | 8 | 8 | \fr3\source\database\db_mat.c | fr3/source/database/db_mat.c |
 | 551 | `521e50-522757` | 14 | 13 | \fr3\source\database\db_tyre.c | fr3/source/database/db_tyre.c |
 | 552 | `522760-523147` | 5 | 5 | \fr3\source\database\db_setup.c | fr3/source/database/db_setup.c |
-| 553 | `523150-523979` | 18 | 17 | \fr3\source\database\db_track.c | fr3/source/database/db_track.c |
+| 553 | `523150-523979` | 18 | 18 | \fr3\source\database\db_track.c | fr3/source/database/db_track.c |
 | 554 | `523980-523d29` | 19 | 19 | ? | unnamed/bodylist.c |
 | 555 | `523d30-52427f` | 16 | 16 | \fr3\source\database\db_tun.c | fr3/source/database/db_tun.c |
 | 556 | `524280-525ca1` | 37 | 18 | \fr3\source\backrend\backrend.c | fr3/source/backrend/backrend.c, unnamed/replay.c |

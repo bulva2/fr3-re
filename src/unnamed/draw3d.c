@@ -26,12 +26,6 @@
 #define VECTOR_ADD(v, a, b) ((v).x = (a).x + (b).x, (v).y = (a).y + (b).y, (v).z = (a).z + (b).z, (v).w = (a).w + (b).w)
 #define MAX_VISIBLE_SECTORS 1024
 
-typedef struct
-{
-	int sector;
-	int flags;
-} VISIBLE_SECTOR;
-
 /* known members only */
 typedef struct
 {
@@ -99,9 +93,9 @@ extern void func_45d590(float x, float strength);
 extern void func_45d720(void);
 extern void func_45dab0(void);
 extern void set_track_light_settings(void *lights);
-extern void func_465970(INSTANCE_3D *inst3d, int shadow_index);
-extern int func_465d50(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
-extern void func_466260(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
+extern void insert_car_projections_into_track(INSTANCE_3D *inst3d, int shadow_index);
+extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
+extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
 extern void func_468b60(VECTOR *scan_origin);
 extern void func_469790(VISIBLE_SECTOR *sectors, int number_of_sectors);
 extern void func_469860(int flags);
@@ -402,7 +396,7 @@ void draw_application_track_sectors(void)
 							func_441840(1);
 							func_441830(1);
 							scan_origin = get_render_target_scan_origin(render_info);
-							number_of_sectors = func_465d50(player_index, render_info->sector_scan_radius, scan_origin,
+							number_of_sectors = scan_track_sectors_into_3d_scene(player_index, render_info->sector_scan_radius, scan_origin,
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
 							break;
 						case RENDER_TARGET_MAIN:
@@ -412,10 +406,10 @@ void draw_application_track_sectors(void)
 							func_441840(1);
 							func_441830(1);
 							scan_origin = get_render_target_scan_origin(render_info);
-							number_of_sectors = func_465d50(player_index, render_info->sector_scan_radius, scan_origin,
+							number_of_sectors = scan_track_sectors_into_3d_scene(player_index, render_info->sector_scan_radius, scan_origin,
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
 							for (car = render_info->first_car; car; car = car->next)
-								func_465970(car->inst3d, car->state->shadow_index);
+								insert_car_projections_into_track(car->inst3d, car->state->shadow_index);
 							break;
 						case RENDER_TARGET_ENVMAP:
 							func_441860(0);
@@ -423,7 +417,7 @@ void draw_application_track_sectors(void)
 							func_441840(0);
 							func_441830(0);
 							scan_origin = get_render_target_scan_origin(render_info);
-							number_of_sectors = func_465d50(player_index, render_info->sector_scan_radius, scan_origin,
+							number_of_sectors = scan_track_sectors_into_3d_scene(player_index, render_info->sector_scan_radius, scan_origin,
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
 							break;
 					}
@@ -478,14 +472,14 @@ void draw_application_track_objects(void)
 					switch (render_target)
 					{
 						case RENDER_TARGET_MIRROR:
-							func_466260(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
+							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
 							break;
 						case RENDER_TARGET_MAIN:
 						default:
-							func_466260(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 0);
+							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 0);
 							break;
 						case RENDER_TARGET_ENVMAP:
-							func_466260(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
+							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
 							break;
 					}
 					draw_3d_scene(0);

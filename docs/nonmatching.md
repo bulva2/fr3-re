@@ -632,3 +632,18 @@ Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was w
 - **one shared set for the three edges** (like `point_is_in_coverage_mesh` in 3dconstr.c), `list += index; indices = list;`: every slot right, 8 instructions
   at the start wrong: `surfaces` is loaded into EBX and folded into `[edx+ebx+4]`, the original adds it (`add edx, ecx; mov ebx, [edx+4]`). Found from three different
   seeds within 60,000 variants each, so this is probably the source's form; 18 ways to write the surface pointer didn't change the 8.
+
+## trackscn.c (object 139, \modules5\track\trackscn.c, 0x465930-0x466e11): 12/14, not in the tree yet (Dec 22 2026)
+
+The name is TIR's. The draft is only on the machine it was written on (`ref/wip/trackscn.c`, git-ignored). Both open functions have the right
+instructions; each is one tie in the compiler away.
+
+- **`scan_track_sectors_into_3d_scene` (0x465d50), 14 of 400 instructions:** `xmin` and `zmin` have each other's registers (EBX, ECX). `xmin`, `xmax`, `zmin`,
+  `zmax` and `scan_origin` have equal savings (24845). `cgtrace.py --solve` gets to 6 with "one more of 24845", or `xmax` created before `zmin`.
+  What got it from 72 to 18: the visible case written first (`if (is_3d_sphere_visible(..)) { ... } else { tyremarks }`), not the `!` form.
+  Ruled out: all 13,824 orders of the three groups of statements (calculate, clamp, make relative); the clamp as `MIN`/`MAX` or `if`s; separate
+  variables for the relative range; locals for the grid size, distance, origin and row; 40 kinds of dead statement at every position.
+- **`initialise_track_sector_occlusion` (0x466ac0), 9 of 183, slots only:** `number_of_visible_occluders` gets -0x18 and pushes `centre.y/z/w` down by one; the
+  original has it behind them (-0x24). The original's order is the order in which the allocator puts the variables in memory, ours comes out of the
+  unstable sort of the stack temps. Declaration order never moves these slots (26,000 variants). Also ruled out: `centre` as four floats or at
+  function scope, the count increased in the `for`, indexing by the count, 28 spellings that add or remove a temp, up to three together.

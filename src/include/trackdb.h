@@ -92,12 +92,18 @@ typedef struct
 	unsigned int visible : 1;
 	unsigned int data_70_1 : 1;
 	unsigned int lit : 1;
-	unsigned int data_70_3 : 5;
+	unsigned int has_shadow : 1;
+	unsigned int translucent : 1;
+	unsigned int data_70_5 : 3;
 	unsigned int data_71_0 : 1;
-	unsigned int data_71_1 : 23;
+	unsigned int data_71_1 : 7;
+	unsigned int translucency : 8;
+	unsigned int data_73 : 8;
 	struct SCENE_LIGHT *light;
 	int data_78[3];
 	object_3d_id_number **texture_transforms;		/* each at the id and the matrix of a TRACK_TEXTURE_TRANSFORM */
+	int data_88;
+	float height_above_ground;
 } TRACK_OBJECT_INSTANCE;
 
 typedef struct TRACK_SECTOR TRACK_SECTOR;
@@ -116,12 +122,28 @@ typedef struct TRACK_MOVEABLE_OBJECT
 	struct TRACK_MOVEABLE_OBJECT *prev;
 } TRACK_MOVEABLE_OBJECT;
 
+typedef struct
+{
+	float x;
+	float y;
+	float z;
+	float delta_time;
+} TRACK_CAMERA_FLASH;
+
+typedef struct
+{
+	int number_of_flashes;
+	TRACK_CAMERA_FLASH *flashes;
+} TRACK_CAMERA_FLASH_LIST;
+
 /* an object that stands in a sector */
 typedef struct
 {
-	int data_0;
+	unsigned int essential : 1;						/* drawn even when the details are not */
+	unsigned int data_0_1 : 31;
 	TRACK_OBJECT_INSTANCE *instance;
-	int data_8[3];
+	float time;
+	int data_c[2];
 } TRACK_SECTOR_OBJECT;
 
 /* a triangle of the ground and the light that falls on it */
@@ -145,10 +167,14 @@ struct TRACK_SECTOR
 {
 	int number_of_objects;
 	TRACK_OBJECT_INSTANCE *base_object;
-	char data_8[0x10];
+	float radius;
+	float occlusion_radius;
+	TRACK_CAMERA_FLASH_LIST *camera_flashes;
+	void *tyremarks;
 	unsigned short number_of_shared_objects;
 	unsigned short number_of_light_areas;
-	char data_1c[8];
+	int occlude_objects;
+	int data_20;
 	TRACK_OBJECT_INSTANCE *reflection_object;
 	TRACK_SECTOR_OBJECT *objects;
 	TRACK_SECTOR_OBJECT *shared_objects;
@@ -186,14 +212,6 @@ typedef struct TRACK_TIMED_OBJECT
 	float period;
 	struct TRACK_TIMED_OBJECT *next;
 } TRACK_TIMED_OBJECT;
-
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-	float delta_time;
-} TRACK_CAMERA_FLASH;
 
 /* where an object of the scene stands */
 typedef struct
@@ -398,6 +416,13 @@ typedef struct
 } TRACK_3D_DATABASE;
 
 extern char *track_animating_object_type_names[NUMBER_OF_TRACK_ANIMATING_OBJECT_TYPES];
+/* a sector that is in view, with the square of its distance */
+typedef struct
+{
+	TRACK_SECTOR *sector;
+	float distance;
+} VISIBLE_SECTOR;
+
 extern int track_system_track_loaded;
 extern int track_textures_preloaded;
 extern TRACK_3D_DATABASE track_data;
