@@ -647,3 +647,22 @@ instructions; each is one tie in the compiler away.
   original has it behind them (-0x24). The original's order is the order in which the allocator puts the variables in memory, ours comes out of the
   unstable sort of the stack temps. Declaration order never moves these slots (26,000 variants). Also ruled out: `centre` as four floats or at
   function scope, the count increased in the `for`, indexing by the count, 28 spellings that add or remove a temp, up to three together.
+
+## parteff.c: `load_particle_effect_file` (0x469bd0, object 145)
+
+25 of the object's 26 functions have no differing instruction (draft: `ref/wip/parteff.c` and `parteff.h`, git-ignored, the command functions still without
+`static`; relocations and data not checked yet). This one differs in 3 instructions without the stack slots, 15 with them:
+
+- `line + strlen(name)` in the command loop: the original has `mov eax,ecx; lea ecx,[line]; add eax,ecx`, ours `lea eax,[line]; add eax,ecx`.
+  The same source line gives the original's code in trackpt.c (0x4693c0).
+- the property loop: `test edx,eax` against our `test eax,edx`.
+- slots: original loop -18, property -1c, `loop * 0x44` -20, type -24, file -28.
+
+`cgtrace.py --solve` gets to 1 instruction with "one more temp of savings 701" (the savings of an address of `line` taken in the loop) and `type` created last.
+Taking pieces out shows that both differences depend on the number of compiler temps: without the comment stripping, a copy or the count's increment the
+`test` is right, without the `type.index` store the `add` is.
+
+Ruled out, about 45,000 variants, none below 3: declaration orders and scopes, one or two loop counters, separate text pointers, every loop shape, a `union`,
+`int` or `unsigned int` for the properties, named masks, dead assignments and empty tests at every place, extra addresses of `line`, 0 to 74 extra
+declarations, any single header. Not the operand swap of `-ol+` (`DoProp` in propind.c only swaps additions). The error lines (331, 402, 422) leave room for
+about 25 more source lines in the first loop than the draft has.

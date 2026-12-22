@@ -138,7 +138,7 @@ void free_car_entity_data(ENTITY *en)
 		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_320);
 		raw->data_320 = NULL;
 	}
-	if (raw->data_213 > 0)
+	if (raw->data_213[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{
@@ -146,7 +146,7 @@ void free_car_entity_data(ENTITY *en)
 			raw->data_32c[loop] = NULL;
 		}
 	}
-	if (raw->data_217 > 0)
+	if (raw->data_217[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{

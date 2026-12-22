@@ -1,0 +1,612 @@
+/* \fr3\source\entity\mobile\vehicle\car\cr_creat.c: creating the cars of a race, and what the machines of a network race
+   send each other about them. Names from FR2 where it has the function, the others are ours. */
+
+#include <math.h>
+#include <string.h>
+#include <debug.h>
+#include <entity.h>
+#include <ent_data.h>
+#include <safemem.h>
+#include <safestr.h>
+#include <gamepool.h>
+#include <gameflow.h>
+#include <gametype.h>
+#include <obj3d.h>
+#include <matrix.h>
+#include <db_track.h>
+#include "../../../../database/db_car.h"
+
+#define GAME_POOL_CAR 0x21
+#define NUMBER_OF_WHEELS 4
+#define NUMBER_OF_EXHAUSTS 4
+#define MAX_EXHAUST_PARTICLES 5
+#define TERRAIN_TYPE_OFFROAD 1
+#define TRACK_DATA() ((DATABASE_TRACK *)(func_49c790() + 0x20))	/* the element of the track's list, its data follows */
+
+enum CAR_CONTROL_TYPES
+{
+	CAR_CONTROL_TYPE_1 = 1,
+	CAR_CONTROL_TYPE_2,
+	CAR_CONTROL_TYPE_3,
+	CAR_CONTROL_TYPE_4,
+	CAR_CONTROL_TYPE_PLAYER,
+	CAR_CONTROL_TYPE_6
+};
+
+typedef struct
+{
+	unsigned int valid : 1;
+	unsigned int index : 31;
+} PARTICLE_TYPE;
+
+/* A 3D object in the world; known members only. */
+typedef struct
+{
+	int unknown_0;
+	object_3d_id_number scene_id;
+	int unknown_8[2];
+	VIEWPOINT vp;
+} INSTANCE_3D;
+
+/* known members only */
+typedef struct
+{
+	char data_0[0x4e0];
+	VECTOR angular_momentum;
+	char data_4f0[0x130];
+	VECTOR momentum;
+} CAR_MODEL_BODY;
+
+typedef struct
+{
+	char data_0[0x2c];
+	CAR_MODEL_BODY *body;
+} CAR_MODEL;
+
+typedef struct
+{
+	CAR_MODEL *model;
+	char data_4[0x9];
+	unsigned char brake;
+	unsigned char throttle;
+	char data_f[0x2];
+	unsigned char data_11;
+	char data_12;
+	unsigned char steering;
+	char data_14[0x78];
+	float rpm;
+} CAR_NETWORK_CONTROL;
+
+typedef struct
+{
+	char data_0[0xb0];
+	float magic_grip_number;
+} WHEEL_TYRE;
+
+typedef struct
+{
+	char data_0[0x100];
+	WHEEL_TYRE *tyre;
+	char data_104[0x8];
+} CAR_WHEEL;
+
+typedef struct
+{
+	char data_0[0x9c];
+	CAR_WHEEL *wheels;
+} CAR_WHEELS;
+
+/* The controls of a car driven on another machine. */
+typedef struct
+{
+	int data_0;
+	int data_4;
+	float latest[3];						/* throttle, steering, brake */
+	float previous[3];
+} NETWORK_CONTROL;
+
+/* What a car's machine sends to the others. */
+typedef struct
+{
+	unsigned int rotation;
+	unsigned int velocity;
+	unsigned int momentum;
+	unsigned int angular_momentum;
+	unsigned short velocity_magnitude;
+	unsigned short momentum_magnitude;
+	unsigned short angular_momentum_magnitude;
+	unsigned short rpm;
+	float x;
+	float y;
+	float z;
+	float total_interpolant;
+	unsigned char throttle;
+	unsigned char brake;
+	unsigned char data_2a;
+	unsigned char steering;
+} CAR_NETWORK_DATA;
+
+typedef struct NETWORK_VARIABLE_STRUCT
+{
+	CAR_NETWORK_DATA *data;
+	void (*pack)(struct NETWORK_VARIABLE_STRUCT *variable);
+	void (*update)(struct NETWORK_VARIABLE_STRUCT *variable);
+	int copy_received;
+	CAR_NETWORK_DATA *previous;
+	CAR_NETWORK_DATA *latest;
+	int size;
+	float previous_time;
+	float time;
+	int update_type;
+	ENTITY *id;
+} NETWORK_VARIABLE;
+
+typedef struct
+{
+	char data_0[0x48];
+	float length;
+} TRACK_LENGTH_DATA;
+
+extern TRACK_LENGTH_DATA *data_8f9e70;
+
+extern NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *data, int size, int copy_received);
+extern void set_network_variable_pack_function(NETWORK_VARIABLE *variable, void (*pack)(NETWORK_VARIABLE *variable));
+extern void set_network_variable_update_function(NETWORK_VARIABLE *variable, void (*update)(NETWORK_VARIABLE *variable), int type);
+extern int func_492a30(void);
+extern void func_494430(ENTITY *car_en);
+extern void func_4dc280(ENTITY *car_en, float time);
+extern void func_4e19d0(ENTITY *car_en, object_3d_id_number database_id);
+extern void func_4ea120(ENTITY *car_en);
+extern void func_4fdad0(ENTITY *car_en, int position);
+extern struct CAR_CONTROL_STRUCT *func_50ca70(ENTITY *car_en, void *physics_object);
+extern void *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_id_number id, int a, object_3d_id_number database_id);
+extern void func_50b930(void *control, VECTOR *position, VECTOR *velocity, VECTOR *momentum, VECTOR *angular_momentum,
+	VIEWPOINT *rotation, float time);
+extern void initialise_car_entity(ENTITY *en);
+extern void func_4f8020(const char *format, ...);
+extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
+extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
+extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
+extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
+extern void func_43e2f0(MEMORY_POOL pool, INSTANCE_3D *instance);
+extern object_3d_id_number func_43dd80(object_3d_id_number id, char *name);
+extern int func_436f00(void *objects, int size, object_3d_id_number scene_id, object_3d_id_number id);
+extern void func_4ddf80(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, int visible);
+extern void func_4dda90(object_3d_id_number database_id, int wheel, INSTANCE_3D *instance, void *data);
+extern void *func_4dd980(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, unsigned char *number, int visible);
+extern struct CAR_LIGHT_STRUCT *func_4ddec0(INSTANCE_3D *instance, char *name);
+extern PARTICLE_TYPE func_469e80(char *name);
+extern void *func_46d7c0(char *name, int number_of_types);
+extern void *func_46d800(void *emitter, PARTICLE_TYPE type);
+extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern int func_528750(float interpolant, int vertex);
+extern void func_528950(float interpolant, int vertex, VECTOR *position);
+extern float func_529d60(float interpolant, int vertex);
+extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
+extern unsigned int func_42b980(VECTOR vector);
+extern unsigned short func_42bb20(VECTOR vector, float minimum, float maximum);
+extern VECTOR func_42bb90(unsigned int direction, unsigned short magnitude, float minimum, float maximum);
+extern void func_42a890(VECTOR *rotation, VIEWPOINT *viewpoint);
+
+void initialise_car_tyre_grip(ENTITY *car_en);
+void initialise_car_features(ENTITY *car_en, int livery);
+void initialise_car_position(ENTITY *car_en, float total_interpolant, float offset);
+void initialise_car_physics(ENTITY *car_en, int position);
+void initialise_car_control(ENTITY *car_en, int player_index, int control_type);
+void initialise_car_network_variable(ENTITY *car_en, int control_type);
+void pack_car_network_data(NETWORK_VARIABLE *variable);
+void update_car_network_data(NETWORK_VARIABLE *variable);
+
+// FUNCTION: 0x4de2a0
+ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery, int control_type, float total_interpolant, float offset,
+	int position, int machine_id)
+{
+	CAR_ENTITY *raw;
+	ENTITY *car_en = create_entity(ENTITY_TYPE_CAR, ENTITY_ATTR_PARENT, LIST_TYPE_CAR, driver_en, ENTITY_ATTR_END);
+
+	((CAR_ENTITY *)car_en->data)->machine_id = machine_id;
+	((CAR_ENTITY *)car_en->data)->data_208 = (CAR_DATA_208 *)car_data;
+	initialise_car_features(car_en, livery);
+	initialise_car_position(car_en, total_interpolant, offset);
+	initialise_car_control(car_en, ((DRIVER_ENTITY *)driver_en->data)->player_index, control_type);
+	initialise_car_physics(car_en, position);
+	initialise_car_tyre_grip(car_en);
+	raw = car_en->data;
+	if (raw->control_type == CAR_CONTROL_TYPE_PLAYER && func_49c5a0() == 11)
+		func_4e19d0(car_en, *(int *)&car_data->body->database_id);
+	func_494430(car_en);
+	func_4dc280(car_en, 0.0f);
+	initialise_car_network_variable(car_en, control_type);
+	((CAR_ENTITY *)car_en->data)->player_translucency[0] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->player_translucency[1] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->data_23c[0] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->data_23c[1] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->data_24c[0] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->data_24c[1] = 1.0f;
+	return car_en;
+}
+
+// FUNCTION: 0x4de3c0
+ENTITY *create_car_entity_fn(int type, void *data)
+{
+	ENTITY *en = get_free_entity(type);
+
+	if (en)
+	{
+		en->type = type;
+		en->data = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_CAR), sizeof(CAR_ENTITY), 0);
+		memset(en->data, 0, sizeof(CAR_ENTITY));
+		set_entity_attributes(en, data);
+		initialise_car_entity(en);
+	}
+	return en;
+}
+
+// FUNCTION: 0x4de420
+void overload_car_create_functions(void)
+{
+	fn_create_entity[ENTITY_TYPE_CAR] = create_car_entity_fn;
+}
+
+// FUNCTION: 0x4de430
+void set_car_livery(ENTITY *car_en, int livery)
+{
+	DATABASE_BODY *body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->body;
+	object_3d_id_number id = func_43d500(*(int *)&body->database_id, body->object_3d_shape_name);
+	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(*(int *)&body->database_id, car_livery_type_names[livery]);
+
+	if (get_object_3d_scene_references_livery_id(id, livery_id))
+		set_object_3d_livery_id(((CAR_ENTITY *)car_en->data)->instance, livery_id);
+	else
+		func_4f8020("No livery %s for %s", car_livery_type_names[livery], ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->name);
+}
+
+/* The parts of the model that are shown and hidden, the lights and the particles of the exhausts. */
+// FUNCTION: 0x4de4b0
+void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
+{
+	DATABASE_TRACK *track_data;
+	int flare;
+	PARTICLE_TYPE type;
+	object_3d_id_number id;
+	int loop;
+	CAR_ENTITY *raw = car_en->data;
+	INSTANCE_3D *instance = raw->instance;
+
+	track_data = TRACK_DATA();
+	func_4ddf80(database_id, instance, "HEADLIGHTS_ON", track_data->car_headlights_required);
+	func_4ddf80(database_id, instance, "HEADLIGHTS_OFF", !track_data->car_headlights_required);
+	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
+		func_4dda90(database_id, loop, instance, &raw->data_284[loop]);
+	raw->data_318 = func_4dd980(database_id, instance, "SPOILER", &raw->data_20c[0], 1);
+	raw->data_31c = func_4dd980(database_id, instance, "BRAKE_LIGHTS_ON", &raw->data_20c[2], 0);
+	raw->data_320 = func_4dd980(database_id, instance, "BRAKE_LIGHTS_OFF", &raw->data_20c[3], 1);
+	raw->data_324 = func_4dd980(database_id, instance, "REVERSE_LIGHTS_ON", &raw->data_20c[5], 0);
+	raw->data_328 = func_4dd980(database_id, instance, "REVERSE_LIGHTS_OFF", &raw->data_20c[6], 1);
+	for (loop = 0; loop < NUMBER_OF_EXHAUSTS; loop++)
+	{
+		char name[32];
+
+		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", loop + 1);
+		raw->data_32c[loop] = func_4dd980(database_id, instance, name, &raw->data_213[loop], 0);
+		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", loop + 1);
+		raw->data_33c[loop] = func_4dd980(database_id, instance, name, &raw->data_217[loop], 0);
+	}
+	raw->data_310 = func_46d7c0("Boost Emitter", 2);
+	id = func_43dd80(instance->scene_id, "EXHAUST");
+	if (OBJECT_3D_ID_VALID(id))
+	{
+		raw->number_of_flares = func_436f00(raw->exhausts, MAX_EXHAUST_PARTICLES, instance->scene_id, id);
+		raw->data_314 = func_46d7c0("Exhaust Emitter", raw->number_of_flares);
+		for (flare = 0; flare < raw->number_of_flares; flare++)
+		{
+			type = func_469e80("EXHAUST");
+			if (!type.valid)
+			{
+#line 465 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
+				set_error_location(__FILE__, __LINE__, 0); error_printf("Couldn't find particle effect");
+			}
+			raw->flares[flare] = func_46d800(raw->data_314, type);
+		}
+	}
+	type = func_469e80("BOOST");
+	if (!type.valid)
+	{
+#line 480 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Couldn't find particle effect");
+	}
+	raw->data_308 = func_46d800(raw->data_310, type);
+	raw->data_30c = func_46d800(raw->data_310, type);
+	raw->headlights = func_4ddec0(instance, "HEADLIGHTS");
+	raw->rear_lights = func_4ddec0(instance, "REARLIGHTS");
+	raw->brake_lights = func_4ddec0(instance, "BRAKELIGHTS");
+}
+
+/* How far the performance of the other cars is from the average of the players'. */
+// FUNCTION: 0x4de830
+void func_4de830(void)
+{
+	float number_of_players = 0.0f;
+	float performance = 0.0f;
+	ENTITY *car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR);
+
+	while (car_en)
+	{
+		if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_PLAYER || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_6)
+		{
+			DATABASE_CAR *car_data = (DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208;
+
+			number_of_players += 1.0f;
+			performance += car_data->performance[4];
+		}
+		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
+	}
+	if (number_of_players > 0.0f)
+	{
+		performance /= number_of_players;
+		for (car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR); car_en; car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
+		{
+			if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_1 || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_2)
+				((CAR_ENTITY *)car_en->data)->data_f4 = (performance - ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->performance[4]) * 100.0f;
+		}
+	}
+}
+
+// FUNCTION: 0x4de950
+void initialise_car_tyre_grip(ENTITY *car_en)
+{
+	int loop;
+	CAR_WHEELS *physics = (CAR_WHEELS *)((CAR_ENTITY *)car_en->data)->physics;
+	unsigned int terrain_type = TRACK_DATA()->terrain_type;
+
+	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
+	{
+		int axle = loop < 2 ? 1 : 2;
+		DATABASE_TYRE *tyre = (&((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->front_tyre)[axle - 1];
+
+		if (terrain_type < 2 && terrain_type == TERRAIN_TYPE_OFFROAD)
+			physics->wheels[loop].tyre->magic_grip_number = tyre->offroad_magic_grip_number;
+		else
+			physics->wheels[loop].tyre->magic_grip_number = tyre->road_magic_grip_number;
+	}
+}
+
+// FUNCTION: 0x4de9f0
+void initialise_car_features(ENTITY *car_en, int livery)
+{
+	DATABASE_BODY *body;
+	object_3d_id_number id;
+	CAR_ENTITY *raw = car_en->data;
+
+	set_4d_identity_matrix(&raw->viewpoint);
+	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->body;
+	id = func_43d500(*(int *)&body->database_id, body->object_3d_shape_name);
+	if (OBJECT_3D_ID_VALID(id))
+	{
+		raw->instance = func_436280(get_game_memory_pool(GAME_POOL_CAR), id);
+		set_car_livery(car_en, livery);
+		func_43e2f0(get_game_memory_pool(GAME_POOL_CAR), raw->instance);
+	}
+	else
+	{
+#line 697 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to construct car: %s", body->object_3d_shape_name);
+	}
+	((CAR_ENTITY *)car_en->data)->object_id = id;
+	initialise_car_model_parts(car_en, *(int *)&body->database_id);
+}
+
+/* Puts the car on the track, facing along it. */
+// FUNCTION: 0x4deae0
+void initialise_car_position(ENTITY *car_en, float total_interpolant, float offset)
+{
+	int current_vertex;
+	float additional_offset;
+	VECTOR position2;
+	float racing_line_offset;
+	VECTOR direction;
+	float look_ahead_distance;
+	VIEWPOINT attitude;
+	VECTOR position1;
+	float ahead_interpolant;
+	float interpolant;
+
+	((CAR_ENTITY *)car_en->data)->total_interpolant = total_interpolant;
+	((CAR_ENTITY *)car_en->data)->previous_total_interpolant = total_interpolant;
+	interpolant = func_42af00(total_interpolant);
+	((CAR_ENTITY *)car_en->data)->interpolant = interpolant;
+	((CAR_ENTITY *)car_en->data)->previous_interpolant = interpolant;
+	current_vertex = func_528750(interpolant, 0);
+	((CAR_ENTITY *)car_en->data)->current_vertex = current_vertex;
+	racing_line_offset = func_529d60(interpolant, current_vertex);
+	((CAR_ENTITY *)car_en->data)->racing_line_offset = racing_line_offset;
+	additional_offset = offset - racing_line_offset;
+	((CAR_ENTITY *)car_en->data)->offset = additional_offset;
+	func_528950(interpolant, current_vertex, &position1);
+	look_ahead_distance = 15.0f / data_8f9e70->length;
+	ahead_interpolant = interpolant + look_ahead_distance;
+	ahead_interpolant = func_42af00(ahead_interpolant);
+	current_vertex = func_528750(ahead_interpolant, current_vertex);
+	func_528950(ahead_interpolant, current_vertex, &position2);
+	direction.x = position2.x - position1.x;
+	direction.y = position2.y - position1.y;
+	direction.z = position2.z - position1.z;
+	direction.w = 0.0f;
+	vector_xyz_safe_normalise_function(&direction, &direction);
+	get_3d_matrix_from_unit_vector(&attitude, &direction);
+	attitude.position.x = position1.x;
+	attitude.position.y = position1.y;
+	attitude.position.z = position1.z;
+	attitude.position.w = position1.w;
+	copy_matrix(&((CAR_ENTITY *)car_en->data)->viewpoint, &attitude);
+}
+
+// FUNCTION: 0x4dec10
+void initialise_car_physics(ENTITY *car_en, int position)
+{
+	object_3d_id_number id;
+	DATABASE_BODY *body;
+	char name[32];
+
+	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->body;
+	((CAR_ENTITY *)car_en->data)->data_10 = position;
+	func_4fdad0(car_en, position);
+	id = ((CAR_ENTITY *)car_en->data)->object_id;
+	switch (((CAR_ENTITY *)car_en->data)->control_type)
+	{
+		case CAR_CONTROL_TYPE_PLAYER:
+			safe_sprintf(name, sizeof(name), "PLAYER Controlled Car");
+			break;
+		default:
+			safe_sprintf(name, sizeof(name), "AI Controlled Car");
+			break;
+	}
+	((CAR_ENTITY *)car_en->data)->data_c0 = func_50ca70(car_en, func_4fa250(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
+}
+
+// FUNCTION: 0x4decc0
+void initialise_car_control(ENTITY *car_en, int player_index, int control_type)
+{
+	ENTITY *session_en = get_session_entity();
+
+	switch (control_type)
+	{
+		case CAR_CONTROL_TYPE_1:
+		case CAR_CONTROL_TYPE_2:
+		case CAR_CONTROL_TYPE_3:
+		case CAR_CONTROL_TYPE_4:
+		case CAR_CONTROL_TYPE_6:
+			break;
+		case CAR_CONTROL_TYPE_PLAYER:
+			((SESSION_ENTITY *)session_en->data)->player_cars[player_index] = car_en;
+			break;
+		default:
+#line 911 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
+			set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown CAR_CONTROL_TYPE");
+			break;
+	}
+	func_4ea120(car_en);
+	((CAR_ENTITY *)car_en->data)->control_type = control_type;
+	((CAR_ENTITY *)car_en->data)->data_fc = 0;
+	((CAR_ENTITY *)car_en->data)->number_of_laps = 1;
+	((CAR_ENTITY *)car_en->data)->maximum_deceleration = 5.0f;
+	((CAR_ENTITY *)car_en->data)->data_e0 = 0.0f;
+	((CAR_ENTITY *)car_en->data)->data_d8 = 100.0f;
+	((CAR_ENTITY *)car_en->data)->speed = 0.0f;
+}
+
+// FUNCTION: 0x4ded70
+void initialise_car_network_variable(ENTITY *car_en, int control_type)
+{
+	CAR_ENTITY *raw = car_en->data;
+
+	if (func_492a30())
+	{
+		NETWORK_VARIABLE *variable = add_network_variable(((CAR_ENTITY *)car_en->data)->machine_id, car_en, raw->network_data,
+			sizeof(CAR_NETWORK_DATA), 0);
+
+		if (variable)
+		{
+			set_network_variable_update_function(variable, update_car_network_data, 3);
+			set_network_variable_pack_function(variable, pack_car_network_data);
+		}
+	}
+}
+
+// FUNCTION: 0x4dedd0
+void pack_car_network_data(NETWORK_VARIABLE *variable)
+{
+	VECTOR *momentum;
+	VECTOR *vector;
+	VECTOR position;
+	VECTOR *angular_momentum;
+	ENTITY *car_en = variable->id;
+	CAR_NETWORK_CONTROL *control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->data_c0;
+	float total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
+	CAR_NETWORK_DATA *data = variable->data;
+
+	data->rotation = pack_matrix_rotation(&((CAR_ENTITY *)car_en->data)->viewpoint);
+	position = ((CAR_ENTITY *)car_en->data)->viewpoint.position;
+	data->x = position.x;
+	data->y = position.y;
+	data->z = position.z;
+	vector = &((CAR_ENTITY *)car_en->data)->velocity;
+	data->velocity = func_42b980(*vector);
+	data->velocity_magnitude = func_42bb20(*vector, 0.0f, 112.0f);
+	momentum = &control->model->body->momentum;
+	data->momentum = func_42b980(*momentum);
+	data->momentum_magnitude = func_42bb20(*momentum, 0.0f, 80.0f);
+	angular_momentum = &control->model->body->angular_momentum;
+	data->angular_momentum = func_42b980(*angular_momentum);
+	data->angular_momentum_magnitude = func_42bb20(*angular_momentum, 0.0f, 20000.0f);
+	data->total_interpolant = total_interpolant;
+	data->rpm = (int)control->rpm;
+	data->throttle = control->throttle;
+	data->steering = control->steering;
+	data->brake = control->brake;
+	data->data_2a = control->data_11;
+}
+
+// FUNCTION: 0x4def20
+void update_car_network_data(NETWORK_VARIABLE *variable)
+{
+	ENTITY *car_en = variable->id;
+	CAR_ENTITY *raw = car_en->data;
+	CAR_NETWORK_DATA *previous = variable->previous;
+	CAR_NETWORK_DATA *latest = variable->latest;
+	float time = variable->time;
+	float previous_time = variable->previous_time;
+	NETWORK_CONTROL *network_control = (NETWORK_CONTROL *)raw->network_control;
+	unsigned char data_2a = latest->data_2a;
+	float time_length;
+	float rpm = (float)(int)latest->rpm;
+	float interpolant;
+	VIEWPOINT rotation;
+	VECTOR position;
+	VECTOR velocity;
+	VECTOR momentum;
+	VECTOR angular_momentum;
+	float total_interpolant = latest->total_interpolant;
+	CAR_NETWORK_CONTROL *control;
+	INSTANCE_3D *instance;
+
+	raw->total_interpolant = total_interpolant;
+	interpolant = func_42af00(total_interpolant);
+	((CAR_ENTITY *)car_en->data)->interpolant = interpolant;
+	unpack_matrix_rotation(&rotation, latest->rotation);
+	position.x = 0.0f;
+	position.y = 0.0f;
+	position.z = 0.0f;
+	position.w = 0.0f;
+	position.x = latest->x;
+	position.y = latest->y;
+	position.z = latest->z;
+	velocity = func_42bb90(latest->velocity, latest->velocity_magnitude, 0.0f, 112.0f);
+	momentum = func_42bb90(latest->momentum, latest->momentum_magnitude, 0.0f, 80.0f);
+	angular_momentum = func_42bb90(latest->angular_momentum, latest->angular_momentum_magnitude, 0.0f, 20000.0f);
+	network_control->latest[0] = latest->throttle / 255.0f;
+	network_control->latest[1] = latest->steering / 127.0f;
+	network_control->latest[2] = latest->brake / 255.0f;
+	network_control->previous[0] = previous->throttle / 255.0f;
+	network_control->previous[1] = previous->steering / 255.0f;
+	network_control->previous[2] = previous->brake / 255.0f;
+	control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->data_c0;
+	instance = ((CAR_ENTITY *)car_en->data)->instance;
+	func_42a890(&raw->network_start_rotation, &instance->vp);
+	func_42a890(&raw->network_rotation, &rotation);
+	raw->network_time = 0.0f;
+	raw->network_position_error.x = instance->vp.position.x - position.x;
+	raw->network_position_error.y = instance->vp.position.y - position.y;
+	raw->network_position_error.z = instance->vp.position.z - position.z;
+	raw->network_position_error.w = instance->vp.position.w - position.w;
+	raw->network_position_correction.x = raw->network_position_error.x;
+	raw->network_position_correction.y = raw->network_position_error.y;
+	raw->network_position_correction.z = raw->network_position_error.z;
+	raw->network_position_correction.w = raw->network_position_error.w;
+	time_length = time - previous_time;
+	raw->network_time_length = time_length;
+	raw->data_128 = 0;
+	func_50b930(control, &position, &velocity, &momentum, &angular_momentum, &rotation, 0.0f);
+	control->data_11 = data_2a;
+	control->rpm = rpm;
+}

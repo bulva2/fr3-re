@@ -16,7 +16,7 @@ typedef struct CAR_PHYSICS_STRUCT
 	CAR_PHYSICS_BODY *body;
 } CAR_PHYSICS;
 
-extern void func_4de420(void);
+extern void overload_car_create_functions(void);
 extern void overload_car_destroy_functions(void);
 extern void overload_car_draw_functions(void);
 extern void overload_car_list_functions(void);
@@ -26,7 +26,7 @@ extern void func_4e03e0(void);
 void overload_car_functions(void)
 {
 	overload_mobile_functions(ENTITY_TYPE_CAR);
-	func_4de420();
+	overload_car_create_functions();
 	overload_car_destroy_functions();
 	overload_car_draw_functions();
 	overload_car_list_functions();

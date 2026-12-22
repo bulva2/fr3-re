@@ -160,21 +160,35 @@ typedef struct
 	LIST_LINK car_link;
 	struct CAR_CONTROL_STRUCT *data_c0;
 	void *instance;
-	char data_c8[0x4];
+	int object_id;
 	void (*update_function)(ENTITY *car);
 	int machine_id;
 	float speed;
-	char data_d8[0xc];
+	float data_d8;
+	char data_dc[0x4];
+	float data_e0;
 	float maximum_deceleration;
-	char data_e8[0x18];
+	char data_e8[0xc];
+	float data_f4;
+	char data_f8[0x4];
+	int data_fc;
 	float offset;							/* across the track */
-	char data_104[0x4];
+	float racing_line_offset;
 	float data_108;
 	float previous_offset;
 	float last_trigger_interpolant;
 	char data_114[0x8];
 	int control_type;
-	char data_120[0xb8];
+	float network_time;						/* since the last update from the car's own machine */
+	float network_time_length;				/* between the last two */
+	int data_128;
+	char network_data[0x2c];				/* what the car's machine sends, CAR_NETWORK_DATA in cr_creat.c */
+	char network_control[0x20];				/* NETWORK_CONTROL in cr_creat.c */
+	VECTOR network_rotation;				/* quaternions: the target and where the car was */
+	VECTOR network_start_rotation;
+	VECTOR network_position_error;
+	VECTOR network_position_correction;
+	char data_1b8[0x20];
 	unsigned char position;
 	unsigned char data_1d9;
 	unsigned char number_of_laps;
@@ -190,11 +204,10 @@ typedef struct
 	char data_200[0x4];
 	float catchup_value;
 	struct CAR_DATA_208_STRUCT *data_208;
-	char data_20c[0x7];
-	unsigned char data_213;
-	char data_214[0x3];
-	unsigned char data_217;
-	char data_218[0x4];
+	unsigned char data_20c[7];
+	unsigned char data_213[4];
+	unsigned char data_217[4];
+	char data_21b;
 	int number_of_flares;
 	float data_220;
 	float brake_light_strength;
@@ -202,7 +215,10 @@ typedef struct
 	float player_translucency[2];
 	char data_234[0x8];
 	float data_23c[2];						/* a translucency for each player too */
-	char data_244[0x2c];
+	char data_244[0x8];
+	float data_24c[2];
+	char data_254[0x8];
+	void *exhausts[5];
 	struct CAR_LIGHT_STRUCT *headlights;
 	struct CAR_LIGHT_STRUCT *rear_lights;
 	struct CAR_LIGHT_STRUCT *brake_lights;

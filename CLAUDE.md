@@ -900,7 +900,8 @@ Worked:
 - Climb with the declaration order, the scope and a list of spellings per statement together (seconds for functions of 200 to 300 instructions), and look at the best result's differences after each round.
 - `edge` tests of three triangle sides share one set of variables; a counter kept apart for a second loop (`wheel_loop`) took a 761-instruction function from 22 to 0 (modeldbg.c).
 
-- **`trackdb.h`'s bit fields and list types finished db_track.c** (`initialise_track_surface_types`): a more complete header changed the number of symbols. Rerun open functions after a header grows.
+- **A header change can break a finished file**: trackutl.c's additions to `trackdb.h` took db_track.c's `initialise_track_surface_types` from OK to 89%, its bit fields and list types repaired it. Compare
+  the full run with the last one before every commit; a finished function lost there is a regression to fix first.
 - **`else` or `!`:** with a big and a small branch, try both orders of the *whole* `if` before anything else; trackscn.c went from 72 to 18 differing instructions after thousands of loop spellings had done nothing.
 - `NOSLOTS=<n>` (hex) for searchsrc.py ignores only the slots from `[ebp - n]` on, so the near slots can be scored without the arrays behind them.
 - A loop whose counter is gone and whose bound is scaled: the count in a local before `if (n) for (...)`. A test placed out of line in front of and behind a body is a flag local (`int draw = 0; if (a) draw = 1; else if (!b) draw = 1;
@@ -911,6 +912,13 @@ Worked:
 - A missing `default:` can turn off strength reduction in the whole function; `do { ...; if (i >= length) break; } while (width < MAX);` puts the second test out of line; after `if (obj == button[1] && ...)` the call may use `obj` (ui_ctrls.c).
 - The divisor's first value loaded before the dividend's: the divisor has its own local, one per axis. Scattered float slots next to x/y/z/w arithmetic can be one VECTOR whose address is never taken. A climb stuck on two swapped slots: a
   new seed without a start list solved it in 33 seconds (mounting.c).
+
+- **A pointer in EDI whose `lea` sits right before its first use, where ours has EDX:** the source assigns it before earlier calls that take EDX (the scheduler moves a `lea` or a store
+  down past calls). Moving `network_control = &raw->network_control;` above three calls took cr_creat.c's `update_car_network_data` from 59 to 14 and put every slot right.
+- `mov edx,eax; ...; mov edx,[edx]`: the parameter's member is read last, after the reads through the other locals. `f(position)` written with four member copies, not a struct copy, when there is no `movsd`.
+- objdis.py's 0 for one function can hide a longer *earlier* one: look for the function that match.py lists first as wrong. `cmp x,2; jae; cmp x,1; jne` was `if (x < 2 && x == 1)`, no `switch`.
+- **A search that sets a variable twice or reads it uninitialised scores well:** tie statements that belong together into one spelling, and read the best variant before using it.
+- A new type in `ent_data.h` broke four files (vibrate.c, bonus.c, ob_ents.c among them): types only one file uses stay in that file, the header gets a `char x[N]`.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

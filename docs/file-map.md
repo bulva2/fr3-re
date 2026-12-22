@@ -130,7 +130,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 119 | `43f4e0-43f826` | 11 | 11 | ? | unnamed/3dscene.c |
 | 120 | `43f830-4400ba` | 11 | 11 | \modules5\3d\pc\3dobjbuf.c | modules5/3d/pc/3dobjbuf.c |
 | 121 | `4400c0-440ebd` | 5 | 5 | ? | unnamed/3ddraw.c |
-| 122 | `440ec0-443549` | 43 |  | ? |  |
+| 122 | `440ec0-443549` | 43 |  | ? | modules5/3d/pc/3dobject.c, modules5/3d/pc/3dobjtex.c |
 | 123 | `443550-445125` | 34 |  | ? |  |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
 | 125 | `445600-447c5e` | 31 |  | ? |  |
@@ -393,7 +393,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 382 | `4dc260-4dc261` | 1 | 1 | ? | unnamed/obj380.c |
 | 383 | `4dc270-4dc271` | 1 | 1 | ? | unnamed/obj381.c |
 | 384 | `4dc280-4de29d` | 31 |  | ? |  |
-| 385 | `4de2a0-4df141` | 14 |  | \fr3\source\entity\mobile\vehicle\car\cr_creat.c |  |
+| 385 | `4de2a0-4df141` | 14 | 14 | \fr3\source\entity\mobile\vehicle\car\cr_creat.c | fr3/source/entity/mobile/vehicle/car/cr_creat.c |
 | 386 | `4df150-4df1fb` | 3 | 3 | ? | unnamed/cr_draw.c |
 | 387 | `4df200-4df5f7` | 7 | 7 | ? | fr3/source/entity/mobile/vehicle/car/cr_dstry.c |
 | 388 | `4df600-4df756` | 4 | 4 | ? | unnamed/cr_funcs.c |

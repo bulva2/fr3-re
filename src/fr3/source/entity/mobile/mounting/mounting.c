@@ -124,7 +124,7 @@ VECTOR scale_artist_car_centric_mounting_animation(ENTITY *mounting_en, ENTITY *
 	float generic_height;
 	float generic_length;
 	float z_ratio;
-	float *this_bounding_box = func_43e200(*(int *)car_raw->data_c8);
+	float *this_bounding_box = func_43e200(car_raw->object_id);
 	ENTITY *camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
 
 	if (((CAMERA_ENTITY *)camera_en->data)->sub_type == 5)
@@ -200,7 +200,7 @@ VECTOR get_mounting_bound_position(ENTITY *mounting_en)
 void add_mounting_subject_bound(ENTITY *mounting_en, ENTITY *subject_en, VECTOR *position, int axis, int side)
 {
 	VECTOR offset;
-	float *bounding_box = func_43e200(*(int *)((CAR_ENTITY *)subject_en->data)->data_c8);
+	float *bounding_box = func_43e200(((CAR_ENTITY *)subject_en->data)->object_id);
 
 	switch (axis)
 	{
@@ -349,7 +349,7 @@ float get_mounting_follow_distance(ENTITY *mounting_en, ENTITY *subject_en)
 	CAR_ENTITY *car_raw = subject_en->data;
 	float speed = car_raw->speed;
 	MOUNTING_FOLLOW *follow = (MOUNTING_FOLLOW *)((MOUNTING_ENTITY *)mounting_en->data)->data_ac;
-	float maximum_speed = *(float *)car_raw->data_d8;
+	float maximum_speed = car_raw->data_d8;
 	float ratio = speed / maximum_speed;
 
 	step = follow->maximum_distance * ratio - follow->distance;
