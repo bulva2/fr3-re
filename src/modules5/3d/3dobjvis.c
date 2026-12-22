@@ -84,7 +84,7 @@ typedef struct
 	VECTOR view_position;
 } OBJECT_3D_INSTANCE;
 
-extern float data_5b2d24;
+extern float clip_hither;
 
 extern void func_42c330(MATRIX4 *result, VIEWPOINT *viewpoint);
 extern void func_42c440(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
@@ -355,7 +355,7 @@ void initialise_3d_visibility_viewcone(void)
 	visibility_clip_planes[4].x = 0.0f;
 	visibility_clip_planes[4].y = 0.0f;
 	visibility_clip_planes[4].z = 1.0f;
-	visibility_clip_planes[4].d = data_5b2d24;
+	visibility_clip_planes[4].d = clip_hither;
 	func_42c330(&visibility_view_vp, visual_3d_vp);
 	visibility_view_vp.m[0][3] = 0.0f;
 	visibility_view_vp.m[1][3] = 0.0f;

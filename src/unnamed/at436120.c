@@ -4,7 +4,7 @@
 #include <3drelist.h>
 
 extern int data_58f688;
-extern void func_40f510(void);
+extern void initialise_3d_clip_system(void);
 extern void func_44dde0(void);
 extern void func_43f410(void);
 extern void func_438310(void);
@@ -21,7 +21,7 @@ void func_436170(void);
 // FUNCTION: 0x436120
 void func_436120(void)
 {
-	func_40f510();
+	initialise_3d_clip_system();
 	func_44dde0();
 	initialise_3d_render_list_system();
 	func_43f410();

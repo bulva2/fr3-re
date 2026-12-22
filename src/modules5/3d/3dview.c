@@ -13,7 +13,7 @@
 extern float data_7519f8;
 extern int data_751a40;
 
-extern void func_40f560(float yonder, float hither, float xmin, float ymin, float xmax, float ymax, float zbuffer_zmin,
+extern void set_3d_clip_extents(float yonder, float hither, float xmin, float ymin, float xmax, float ymax, float zbuffer_zmin,
 	float zbuffer_zmax);
 extern void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
 extern void func_42a3f0(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
@@ -202,7 +202,7 @@ void get_3d_fog_distances(ENV_3D *env, float *fog_start, float *fog_end)
 // FUNCTION: 0x435b30
 void realise_3d_clip_extents(ENV_3D *env)
 {
-	func_40f560(env->yonder, env->hither, env->xmin, env->ymin, env->xmax, env->ymax, env->zbuffer_zmin, env->zbuffer_zmax);
+	set_3d_clip_extents(env->yonder, env->hither, env->xmin, env->ymin, env->xmax, env->ymax, env->zbuffer_zmin, env->zbuffer_zmax);
 }
 
 // FUNCTION: 0x435b50

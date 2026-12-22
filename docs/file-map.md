@@ -54,7 +54,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 43 | `40f0b0-40f34a` | 6 | 6 | ? | modules5/graphics/textpage.c |
 | 44 | `40f350-40f396` | 3 | 3 | ? | unnamed/obj044.c |
 | 45 | `40f3a0-40f506` | 2 | 2 | ? | unnamed/fillpat.c |
-| 46 | `40f510-40fe63` | 13 |  | ? |  |
+| 46 | `40f510-40fe63` | 13 | 13 | ? | modules5/graphics/pc/clip.c |
 | 47 | `40fe70-4120a9` | 6 |  | ? |  |
 | 48 | `4120b0-414576` | 50 |  | \modules5\graphics\pc\dirdraw.c |  |
 | 49 | `414580-414bb2` | 13 | 13 | \modules5\graphics\pc\d3d.c | modules5/graphics/pc/d3d.c |

@@ -818,5 +818,12 @@ Worked:
 - **A constant store in the wrong scratch register plus a push too many** can be the branch order: `if (x >= -0.01 && x <= 0.01f) { ... } else y = 0.0f;`, not the zero first
   (overtake.c, together with a local for a call's argument). Slots of two clamps swapped: `float delta = game_delta_time; x -= delta;`, a block-scoped local in each.
 
+- **Decide offline whether any declaration order can work** (clip.c `interpolate_clip_vertex`, 18 locals, minutes instead of days): the list cgtemps.py reads before
+  the sort ends with the named locals in *reverse declaration order* (one entry per web), and `shell_sort` depends only on the sizes. Enumerate which local sits at which
+  place, keep the layouts whose order gives the original's slots, then compile only those declaration orders. **Validate the model on a compiled variant first**: a wrong one also
+  says "no solution". An 8-byte slot in the wrong half of an unused pair is the order of the statements that create the `double` temps.
+- Two float stores to one struct coming out swapped (`fxch; fstp j; fstp i`), with every spelling failing: a `volatile` write of the second (clip.c). Variables of one class in
+  two symbol blocks: the group that lies *behind* is declared in a header (clip.h).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -34,8 +34,8 @@ extern void func_41dc10(VIEWPOINT *view);
 extern void func_415e80(int flag);
 extern void func_415eb0(int flag);
 extern void func_415b30(int a, int b, int c, int d);
-extern void func_40f520(void);
-extern void func_40f550(void);
+extern void reset_clip_statistics(void);
+extern void report_clip_statistics(void);
 extern void func_4383c0(void);
 extern void func_4383d0(VECTOR4 *direction);
 extern void initialise_3d_visibility_viewcone(void);
@@ -64,7 +64,7 @@ int begin_rendering_system(void)
 		view.position.w = 1.0f;
 		func_41dc10(&view);
 		func_415e80(1);
-		func_40f520();
+		reset_clip_statistics();
 		func_4383c0();
 		reset_scene_shadows();
 		if (active_3d_environment)
@@ -131,7 +131,7 @@ void end_rendering_system(void)
 {
 	func_414b10();
 	func_415eb0(1);
-	func_40f550();
+	report_clip_statistics();
 	if (visual_3d_vp)
 	{
 		if (memcmp(visual_3d_vp, &data_79d190, sizeof(VIEWPOINT)))
