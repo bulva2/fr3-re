@@ -6642,10 +6642,10 @@ address,size,name,status,score
 0x0052a220,539,func_52a220,todo,
 0x0052a440,190,FUN_0052a440,todo,
 0x0052a500,328,FUN_0052a500,todo,
-0x0052a650,1981,FUN_0052a650,todo,
-0x0052ae10,1,FUN_0052ae10,todo,
-0x0052ae20,32,FUN_0052ae20,todo,
-0x0052ae40,69,FUN_0052ae40,todo,
+0x0052a650,1981,initialise_hud_layouts,matching,100.00
+0x0052ae10,1,deinitialise_hud_layouts,matching,100.00
+0x0052ae20,32,copy_hud_layout,matching,100.00
+0x0052ae40,69,get_hud_layout,matching,100.00
 0x0052ae90,592,func_52ae90,todo,
 0x0052b0e0,40,func_52b0e0,todo,
 0x0052b110,1999,FUN_0052b110,todo,

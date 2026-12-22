@@ -800,5 +800,8 @@ Worked:
 - `NOSLOTS=1 searchsrc.py ...` counts every `[ebp-x]` as equal (structure first, slots later); `TOP=n` prints more than 20 variants. A function whose callees are
   `static` prototypes gives 9999 in a batch: drop the `static`s while searching.
 
+- **A constant for the next call loaded early, in the middle of a run of stores, marks a block edge** (the 75-instruction limit). `source = f(0, 0, 0); copy(layout, source);`
+  instead of the nested call shifted the count by the right amount (hudpos.c, 6 to 0). Tables of constants: generate the source from the disassembly's store order.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

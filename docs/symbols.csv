@@ -4467,6 +4467,10 @@ address,name,kind,first seen
 0x005296c0,func_5296c0_,code,src\fr3\source\entity\trigs\trigs.c
 0x00529960,func_529960_,code,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x0052a220,func_52a220_,code,src\unnamed\gamesys.c
+0x0052a650,initialise_hud_layouts_,code,src\unnamed\hudpos.c
+0x0052ae10,deinitialise_hud_layouts_,code,src\unnamed\hudpos.c
+0x0052ae20,copy_hud_layout_,code,src\unnamed\hudpos.c
+0x0052ae40,get_hud_layout_,code,src\unnamed\hudpos.c
 0x0052ae90,func_52ae90_,code,src\unnamed\gamesys.c
 0x0052b0e0,func_52b0e0_,code,src\unnamed\gamesys.c
 0x0052bf50,func_52bf50_,code,src\fr3\source\app3d\app3d.c
@@ -6087,6 +6091,7 @@ address,name,kind,first seen
 0x008f9c30,_competition_table,data,src\unnamed\competit.c
 0x008f9c60,_competition,data,src\unnamed\competit.c
 0x008f9e70,_data_8f9e70,data,src\fr3\source\controls\vibrate\vibrate.c
+0x008f9e80,_hud_layouts,data,src\unnamed\hudpos.c
 0x008fc2ec,_data_8fc2ec,data,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x008fc30c,_data_8fc30c,data,src\fr3\source\entity\gameplay\gamemode\drivskil.c
 0x008fcb30,_number_of_tracks,data,src\fr3\source\hscore\hscore.c
