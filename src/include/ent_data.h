@@ -38,7 +38,7 @@ typedef struct
 	float data_c;
 	float data_10;
 	unsigned int enabled : 1;
-	char data_18[0x20];
+	float data_18[0x8];
 } CAMERA_SHAKE;
 
 typedef struct
@@ -373,16 +373,20 @@ typedef struct
 {
 	char data_0[0xc];
 	int sub_type;
-	char data_10[0x78];
+	char data_10[0x4];
+	VIEWPOINT viewpoint;
+	char data_54[0x10];
+	float total_interpolant;
+	char data_68[0x20];
 	LIST_LINK camera_mounting_link;
 	LIST_LINK mounting_link;
-	char data_a0[0x4];
+	float scale;
 	int number_of_subject_scales;
 	MOUNTING_SUBJECT_BINDING *subject_binding;
 	float *data_ac;
 	float *data_b0;
 	float *data_b4;
-	char data_b8[0x4];
+	void *data_b8;
 	CAMERA_SHAKE *shake;
 	float *data_c0;
 	float *data_c4;

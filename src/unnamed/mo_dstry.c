@@ -4,7 +4,7 @@
 #include <safemem.h>
 #include <gamepool.h>
 
-extern void func_4d6850(ENTITY *en);
+extern void deinitialise_mounting_entity(ENTITY *en);
 
 // FUNCTION: 0x4d6390
 void destroy_mounting_entity_fn(ENTITY *en)
@@ -14,7 +14,7 @@ void destroy_mounting_entity_fn(ENTITY *en)
 	delete_entity_from_parents_child_list(en, 0xf);
 	delete_entity_from_parents_child_list(en, 3);
 	delete_entity_from_parents_child_list(en, 0x19);
-	func_4d6850(en);
+	deinitialise_mounting_entity(en);
 	safe_free(get_game_memory_pool(0x27), data);
 	set_free_entity(en);
 }

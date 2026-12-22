@@ -7,15 +7,15 @@
 #include <safemem.h>
 #include <gamepool.h>
 
-extern void func_4d6450(ENTITY *en, int sub_type);
-extern void func_4d6520(ENTITY *en);
+extern void initialise_mounting_entity(ENTITY *en, int sub_type);
+extern void initialise_mounting_shake(ENTITY *en);
 
 // FUNCTION: 0x4d62c0
 ENTITY *create_mounting_entity(ENTITY *camera, int sub_type)
 {
 	ENTITY *en = create_entity(ENTITY_TYPE_MOUNTING, ENTITY_ATTR_PARENT, LIST_TYPE_CAMERA_MOUNTING, camera, ENTITY_ATTR_END);
 
-	func_4d6450(en, sub_type);
+	initialise_mounting_entity(en, sub_type);
 	return en;
 }
 
@@ -40,7 +40,7 @@ CAMERA_SHAKE *create_mounting_shake(ENTITY *en)
 	CAMERA_SHAKE *shake = safe_malloc_aligned_memory(get_game_memory_pool(0x27), sizeof(CAMERA_SHAKE), 0);
 
 	((MOUNTING_ENTITY *)en->data)->shake = shake;
-	func_4d6520(en);
+	initialise_mounting_shake(en);
 	return shake;
 }
 

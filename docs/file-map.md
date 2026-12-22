@@ -369,7 +369,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 358 | `4d62c0-4d638b` | 4 | 4 | ? | unnamed/mo_creat.c |
 | 359 | `4d6390-4d6428` | 4 | 4 | ? | unnamed/mo_dstry.c |
 | 360 | `4d6430-4d644e` | 1 | 1 | ? | unnamed/mo_funcs.c |
-| 361 | `4d6450-4d6e5c` | 24 |  | ? |  |
+| 361 | `4d6450-4d6e5c` | 24 | 24 | ? | unnamed/mo_init.c |
 | 362 | `4d6e60-4d7481` | 19 | 19 | \fr3\source\entity\mobile\mounting\mo_load.c | fr3/source/entity/mobile/mounting/mo_load.c, unnamed/mo_list.c |
 | 363 | `4d7490-4d749a` | 1 | 1 | ? | unnamed/mo_msgs.c |
 | 364 | `4d74a0-4d82fb` | 20 |  | ? |  |
