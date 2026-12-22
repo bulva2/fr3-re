@@ -26,7 +26,7 @@ extern void func_465940(void (*function)(void *object));
 extern void func_465950(int x);
 extern void func_467f70(TEXTURE *texture);
 extern void func_46b060(TEXTURE *texture);
-extern void func_46b8a0(TEXTURE *texture);
+extern void set_spark_texture(TEXTURE *texture);
 extern void func_46ca40(TEXTURE *texture);
 extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
 extern void insert_sector_tyremarks(void *object);
@@ -129,7 +129,7 @@ void load_misc_3d_database(void)
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find spark texture in the misc 3d export");
 	}
 	else
-		func_46b8a0(texture);
+		set_spark_texture(texture);
 	texture = func_43d760(misc_3d_database_id, "LEAFS");
 	if (!texture)
 	{

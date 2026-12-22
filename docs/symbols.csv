@@ -1237,9 +1237,15 @@ address,name,kind,first seen
 0x0046b0a0,func_46b0a0_,code,src\fr3\source\app3d\app3d.c
 0x0046b120,func_46b120_,code,src\fr3\source\app3d\app3d.c
 0x0046b4e0,func_46b4e0_,code,src\fr3\source\app3d\app3d.c
-0x0046b8a0,func_46b8a0_,code,src\fr3\source\app3d\misc3d.c
-0x0046b8c0,func_46b8c0_,code,src\fr3\source\app3d\app3d.c
-0x0046bbb0,func_46bbb0_,code,src\fr3\source\app3d\app3d.c
+0x0046b8a0,set_spark_texture_,code,src\unnamed\spark.c
+0x0046b8c0,initialise_sparks_,code,src\unnamed\spark.c
+0x0046b910,deinitialise_sparks_,code,src\unnamed\spark.c
+0x0046b940,reset_sparks_,code,src\unnamed\spark.c
+0x0046bb80,set_spark_density_,code,src\unnamed\spark.c
+0x0046bbb0,update_sparks_,code,src\unnamed\spark.c
+0x0046bd90,add_sparks_,code,src\unnamed\spark.c
+0x0046c300,draw_sparks_,code,src\unnamed\spark.c
+0x0046c310,get_spark_texture_,code,src\unnamed\spark.c
 0x0046c320,func_46c320_,code,src\fr3\source\app3d\app3d.c
 0x0046ca40,func_46ca40_,code,src\fr3\source\app3d\misc3d.c
 0x0046cab0,func_46cab0_,code,src\fr3\source\app3d\app3d.c
@@ -5011,6 +5017,10 @@ address,name,kind,first seen
 0x0058febc,_data_58febc,data,src\modules5\effects\partsys.c
 0x0058fec0,_data_58fec0,data,src\modules5\effects\partsys.c
 0x0058fec4,_data_58fec4,data,src\modules5\effects\partsys.c
+0x00590630,_sparks_initialised,data,src\unnamed\spark.c
+0x00590634,_spark_memory_pool,data,src\unnamed\spark.c
+0x00590638,_spark_texture,data,src\unnamed\spark.c
+0x0059063c,_sparks,data,src\unnamed\spark.c
 0x0059065c,_data_59065c,data,src\unnamed\at46ec90.c
 0x00590660,_car_lights_used,data,src\modules5\effects\flares.c
 0x00590664,_tyremark_system_initialised,data,src\unnamed\tyremark.c
@@ -5693,6 +5703,7 @@ address,name,kind,first seen
 0x008989f0,_data_8989f0,data,src\modules5\effects\partsys.c
 0x00899270,_random_number,data,src\fr3\source\app3d\wheeleff.c
 0x00899274,_particle_mem_pool,data,src\modules5\effects\partsys.c
+0x0089b2a0,_spark_system,data,src\unnamed\spark.c
 0x0089c4f0,_number_of_free_elements,data,src\unnamed\at46ec90.c
 0x0089c4f4,_free_elements,data,src\unnamed\at46ec90.c
 0x0089c500,_car_light_array,data,src\modules5\effects\flares.c

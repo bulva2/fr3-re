@@ -155,7 +155,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 144 | `4697e0-469a16` | 15 | 15 | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c | modules5/effects/partsys.c |
 | 145 | `469a20-46b057` | 26 |  | \modules5\effects\parteff.c |  |
 | 146 | `46b060-46b896` | 8 |  | ? |  |
-| 147 | `46b8a0-46c316` | 9 |  | ? | unnamed/spark.c |
+| 147 | `46b8a0-46c316` | 9 | 8 | ? | unnamed/spark.c |
 | 148 | `46c320-46d726` | 19 |  | ? |  |
 | 149 | `46d730-46ec8b` | 38 |  | ? |  |
 | 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |

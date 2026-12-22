@@ -117,7 +117,7 @@ extern void func_468b60(VECTOR *scan_origin);
 extern void func_469790(VISIBLE_SECTOR *sectors, int number_of_sectors);
 extern void func_469860(int flags);
 extern void func_46b870(int player_index);
-extern void func_46c300(void);
+extern void draw_sparks(void);
 extern void func_46d640(void);
 extern void func_46d6f0(void);
 extern void render_tyremarks(void);
@@ -958,7 +958,7 @@ void draw_application_particle_systems(void)
 							func_46b870(player_index);
 							func_46d6f0();
 							func_46d640();
-							func_46c300();
+							draw_sparks();
 							end_rendering_system();
 						}
 						break;

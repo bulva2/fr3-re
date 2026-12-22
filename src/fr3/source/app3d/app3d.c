@@ -141,8 +141,8 @@ extern void func_469a20(char *filename);
 extern void func_46b0a0(int number);
 extern void func_46b120(void);
 extern void func_46b4e0(int number, VECTOR **positions, float delta_time);
-extern void func_46b8c0(void);
-extern void func_46bbb0(float delta_time);
+extern void initialise_sparks(void);
+extern void update_sparks(float delta_time);
 extern void func_46c320(void);
 extern void func_46cab0(float x);
 extern void func_46cc50(VECTOR **positions, int number, float delta_time);
@@ -443,7 +443,7 @@ void func_5151a0(void)
 	create_particle_texture_slots();
 	func_4697e0();
 	func_46b0a0(MAX_PLAYERS);
-	func_46b8c0();
+	initialise_sparks();
 	func_46c320();
 	func_46cab0(1.0f);
 }
@@ -469,7 +469,7 @@ void func_5151e0(float delta_time)
 		get_director_camera_positions(session, positions, MAX_PLAYERS);
 	func_469830(delta_time, positions[0], positions[1]);
 	func_46b4e0(MAX_PLAYERS, positions, delta_time);
-	func_46bbb0(delta_time);
+	update_sparks(delta_time);
 	func_46cc50(positions, MAX_PLAYERS, delta_time);
 	func_46d080(delta_time);
 	func_51a6f0(delta_time);

@@ -581,3 +581,23 @@ change the number of temporaries. Ruled out: hours of climbing over some 40 spel
 
 update_snow (0x46b4e0) has 4 differing instructions: the stack slots of movement.x and movement.z are swapped. Climbs over declaration order
 and scope didn't move them. The draft is in ref/wip.
+
+## `add_sparks` (0x46bd90, src/unnamed/spark.c, object 147): 12 stack slots
+
+8 of the file's 9 functions match. Here every instruction is right; 12 slots are permuted, all members of four vectors (ours -> original, `[ebp-x]`):
+forward_part x 2c -> 24, y 3c -> 44, w 28 -> 40; side_part x 54 -> 3c, y 4c -> 48, w 44 -> 2c; offset x 48 -> 38, y 24 -> 28, z 40 -> 54,
+w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
+
+- `particles[loop]` flips between `imul` and shifts with the compiler's heap addresses (see CLAUDE.md, `MulToShiftAdd`): a compile that is
+  suddenly 50 to 300 instructions off is that, not the variant. Compile it again before judging it.
+- The slots follow exactly from the temp list before the sort (187 entries here): shell sort by size, and between two entries of the same
+  struct id the higher offset first. This model reproduced the compiler's order entry for entry. Read ids and offsets (+0x10) with one compile
+  at a time: parallel compiles have the same heap addresses. The tail of the list is the named locals in reverse declaration order, the
+  loop's block first, each vector as one clump (its member entries and its 16-byte entry).
+- **Ruled out by enumeration** (all 10! orders of the vectors, with each possible split between function and loop scope, in the model): no
+  declaration order of the vectors gives the original for the present statements, nor with 1 or 2 entries fewer or 1 to 3 more at the start,
+  in the middle, between the two scopes (more only) or at the end. The entries between the vectors were kept as they are.
+  So a statement must be written differently (another set of temps), not another order of declarations.
+- Tried by climbing over spellings: both products as `*=` or in one expression, `spark_position = origin; spark_position += offset`,
+  RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
+  model (7 seconds each in C) instead of compiling random orders.
