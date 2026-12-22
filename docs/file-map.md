@@ -118,7 +118,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 107 | `435e70-4360d6` | 8 | 8 | ? | modules5/3d/3denvset.c |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
 | 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
-| 110 | `4361a0-436f5f` | 21 |  | ? | modules5/3d/3dconstr.c |
+| 110 | `4361a0-436f5f` | 21 |  | ? |  |
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 |  | ? |  |
@@ -129,7 +129,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 118 | `43f410-43f4d1` | 3 | 3 | ? | unnamed/objinst.c |
 | 119 | `43f4e0-43f826` | 11 | 11 | ? | unnamed/3dscene.c |
 | 120 | `43f830-4400ba` | 11 | 11 | \modules5\3d\pc\3dobjbuf.c | modules5/3d/pc/3dobjbuf.c |
-| 121 | `4400c0-440ebd` | 5 |  | ? |  |
+| 121 | `4400c0-440ebd` | 5 | 5 | ? | unnamed/3ddraw.c |
 | 122 | `440ec0-443549` | 43 |  | ? |  |
 | 123 | `443550-445125` | 34 |  | ? |  |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
@@ -144,7 +144,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 133 | `459d10-45dabb` | 32 |  | ? |  |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? |  |
-| 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c | modules5/track/trackqd.c |
+| 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c |  |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 |  | \modules5\track\trackutl.c |  |
 | 139 | `465930-466e11` | 14 |  | ? |  |

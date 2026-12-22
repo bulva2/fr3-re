@@ -612,3 +612,23 @@ compared; `random_int = RANDOM_NUMBER() - 0x4000;` as a statement of its own (el
 In inssched.c terms the store must depend on something late in the block. Ruled out: every position of the three plain stores, 6,500
 orders of the whole block, a block boundary before it (dead statements, `if (loop) ;`), `volatile`, an int store, chained and copied zeros,
 an address-taken `ground_height`, 1,500 loop and guard shapes.
+
+## 3dconstr.c (object 110, \modules5\3d\3dconstr.c, 0x4361a0-0x436f5f): 19/21, not in the tree yet (Dec 22 2026)
+
+Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was written on (`ref/wip/3dconstr.c`, git-ignored).
+- `construct_3d_object_using_memory` (0x4362c0), 2 of 182 instructions: the zero of `object_3d_sub_instance_construction_ptr = NULL;` is in EDX, the
+  original's in EBX, so the scratch register rover has made one step less. What got it to 2: `memory_ptr = (char *)object->texture_transforms + (n * 64 + 64);`
+  with the size written out again in the `memset`. Ruled out: about 60,000 variants of the size sums, both `memset` blocks, a `transforms` or `size` local,
+  the tests, and one or two dead statements at every position before it.
+- `get_3d_scene_cameras_covering_point` (0x436840), 8 of 115: only slots. The original has `array_size - 1`, `camera_id & 0xf00`, `& 0xff` before `point`,
+  ours `point` first. The slots follow the conflict list, so `point` must have the savings of the hoisted temps (82; ours has 103, a copy in a
+  local 102). Ruled out: about 90,000 variants (declaration orders, the tests' shapes, locals for the camera, the mesh and the index, a copy of `point` outside and
+  inside the loop, its address taken).
+
+## trackqd.c (object 136, \modules5\track\trackqd.c, 0x463300-0x46407f): 12/13, not in the tree yet (Dec 22 2026)
+
+`is_position_in_quadtree_triangle` (0x463e10) is open; the draft is `ref/wip/trackqd.c` (git-ignored). Two forms, each right where the other is wrong:
+- a set of x, z, dx, dz for each edge, `indices = &list[index];`: 4 of 184 instructions, `dx` and `z_2` in each other's slots (500,000 variants).
+- **one shared set for the three edges** (like `point_is_in_coverage_mesh` in 3dconstr.c), `list += index; indices = list;`: every slot right, 8 instructions
+  at the start wrong: `surfaces` is loaded into EBX and folded into `[edx+ebx+4]`, the original adds it (`add edx, ecx; mov ebx, [edx+4]`). Found from three different
+  seeds within 60,000 variants each, so this is probably the source's form; 18 ways to write the surface pointer didn't change the 8.

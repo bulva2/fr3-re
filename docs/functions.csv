@@ -1453,11 +1453,11 @@ address,size,name,status,score
 0x0043fd60,534,draw_normal_scene_objects,matching,100.00
 0x0043ff80,235,draw_transparent_scene_objects,matching,100.00
 0x00440070,74,set_billboard_viewpoint,matching,100.00
-0x004400c0,1423,func_4400c0,todo,
-0x00440650,1080,FUN_00440650,todo,
-0x00440a90,258,FUN_00440a90,todo,
-0x00440ba0,147,FUN_00440ba0,todo,
-0x00440c40,637,func_440c40,todo,
+0x004400c0,1423,draw_3d_object,matching,100.00
+0x00440650,1080,draw_sub_object,matching,100.00
+0x00440a90,258,add_translucent_object,matching,100.00
+0x00440ba0,147,add_solid_object_surfaces,matching,100.00
+0x00440c40,637,draw_translucent_objects,matching,100.00
 0x00440ec0,622,FUN_00440ec0,todo,
 0x00441130,344,FUN_00441130,todo,
 0x00441290,252,FUN_00441290,todo,

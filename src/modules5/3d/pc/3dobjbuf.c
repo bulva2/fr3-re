@@ -60,8 +60,8 @@ extern OBJECT_3D_ENTRY *func_4386b0(int id);
 extern void func_43e130(OBJECT_3D_INSTANCE *object);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
 extern int get_3d_visibility_sphere(VECTOR *position, float radius);
-extern void func_4400c0(OBJECT_3D_INSTANCE *object, float distance);
-extern void func_440c40(void *data, OBJECT_3D_INSTANCE *object, float distance);
+extern void draw_3d_object(OBJECT_3D_INSTANCE *object, float distance);
+extern void draw_translucent_objects(void *data, OBJECT_3D_INSTANCE *object, float distance);
 extern void func_4413d0(int a);
 extern void func_441400(void);
 extern void func_441410(int system);
@@ -322,7 +322,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 							func_441e90(2);
 						func_441ea0(1);
 					}
-					func_4400c0(object_order->object, object_order->z);
+					draw_3d_object(object_order->object, object_order->z);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 					{
 						func_449080();
@@ -366,7 +366,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 				func_441e90(2);
 		}
 		func_441ea0(1);
-		func_4400c0(object_order->object, object_order->z);
+		draw_3d_object(object_order->object, object_order->z);
 		func_449080();
 		func_449160();
 		func_4490f0();
@@ -406,7 +406,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 				func_441ea0(1);
 				func_416530(0x88, 1);
 				func_416530(0x89, 1);
-				func_440c40(object_order->object, object_order->instance, object_order->z);
+				draw_translucent_objects(object_order->object, object_order->instance, object_order->z);
 				if (data_58fac0)
 					func_441e90(2);
 				else

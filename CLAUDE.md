@@ -892,5 +892,13 @@ Worked:
 - **A parameter loaded into a register at entry although it's first used far below** is assigned to later (`alpha <<= 24; ... alpha = (alpha & mask) >> shift;`). `mov esi,eax; imul ebx,esi` against
   `imul ebx,eax`: the call's result is multiplied directly (`offset = y * f(texture);`), without a `pitch` local. Twin branches had different spellings: climb over one spelling per branch.
 
+- **A value kept in ECX until a later call that doesn't seem to need it is that call's fourth parameter** (3ddraw.c `draw_3d_object`: `solid_object`, 65 to 26 differing
+  instructions). Look at the callee first: it stores ECX without having set it.
+- `mov eax,[id]; call f; mov edx,esi; mov ebx,[x]; call g`: the inner call's result has its own local (`db = f(id); g(db, a, b);`); nested, EBX is loaded before the inner call.
+- **Equal pointer sums that come out as `mov edx,[x]; add edx,esi` in one place and `mov eax,[x]; lea edx,[eax+esi]` in another are ties** (3ddraw.c, four places in one function): write each as
+  `p = base; p += n;` or `&base[n]` until each is right alone, then change the number of locals (a named copy of a field or an address, somewhere unrelated) to get them all at once.
+- Climb with the declaration order, the scope and a list of spellings per statement together (seconds for functions of 200 to 300 instructions), and look at the best result's differences after each round.
+- `edge` tests of three triangle sides share one set of variables; a counter kept apart for a second loop (`wheel_loop`) took a 761-instruction function from 22 to 0 (modeldbg.c).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
