@@ -834,5 +834,9 @@ Worked:
 - `ent_data.h` must not include another header (ob_updt.c is on the edge). A file that flips to `imul`/shifts after a header change: `python tools/incsweep.py <file>` finds a harmless
   include in a second. BSS moved by a header change: move the file's last extern below its globals (vibrate.c).
 
+- `fld st(0); fdiv [y]; ...; fxch; fstp st(2)`: a float local divided in place (`width /= screen_width; return width * (...);`, ui_calib.c), not one expression. `fdiv [10.0]` where `/ 10.0f`
+  gives `fmul`: the divisor is a local constant (`float steps = 10.0f;`).
+- FR2's names of a file's statics can be ranked against the BSS order before writing it (ui_calib.c: six of seven arrays at once).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -31,7 +31,7 @@ void initialise_ui_screens(void)
 	debug_printf("initialising screens");
 	func_4a7b20();
 	func_4c9bc0();
-	func_4a8c30();
+	initialise_ui_calibration_screens();
 	func_4a9690();
 	func_4abfa0();
 	initialise_ui_cmode_screens();

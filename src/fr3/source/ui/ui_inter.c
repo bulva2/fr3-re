@@ -117,7 +117,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_OPTIONS_CONTROLS_BUTTON_CONFIG:
 			return func_4c9d60();
 		case UI_MODULE_OPTIONS_CONTROLS_CALIBRATION:
-			return func_4a8e70();
+			return get_ui_calibration_screen();
 		case UI_MODULE_OPTIONS_CONTROLS_PLAYER:
 			return get_ui_player_screen();
 		case UI_MODULE_OPTIONS_CONTROLS_STEERING_WHEEL:
