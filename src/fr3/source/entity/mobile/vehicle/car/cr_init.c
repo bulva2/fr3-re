@@ -9,6 +9,7 @@
 #include <vector.h>
 #include <wheeleff.h>
 #include <app3d.h>
+#include <matrix.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_VIEWS 2
@@ -23,7 +24,6 @@ typedef struct
 	ENTITY *car_en;
 } CONTROL_OWNER;
 
-extern void func_42c2c0(VIEWPOINT *viewpoint);
 extern void free_car_entity_data(ENTITY *en);
 extern int func_4f7a30(int pool, void *a);
 
@@ -57,8 +57,8 @@ void deinitialise_car_entity(ENTITY *en)
 	CAR_ENTITY *raw = en->data;
 	VIEWPOINT attitude;
 
-	func_42c2c0(&attitude);
-	copy_viewpoint(&((CAR_ENTITY *)en->data)->viewpoint, &attitude);
+	set_4d_identity_matrix(&attitude);
+	copy_matrix(&((CAR_ENTITY *)en->data)->viewpoint, &attitude);
 	if (raw->instance)
 	{
 		func_4f7a30(GAME_POOL_CAR, raw->instance);

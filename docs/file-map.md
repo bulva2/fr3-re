@@ -93,7 +93,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 82 | `42af00-42b3c2` | 8 | 7 | ? | unnamed/spline.c |
 | 83 | `42b3d0-42b513` | 1 |  | ? | unnamed/slerp.c |
 | 84 | `42b520-42c197` | 32 | 26 | ? | unnamed/vector.c |
-| 85 | `42c1a0-42ce1a` | 20 |  | ? |  |
+| 85 | `42c1a0-42ce1a` | 20 | 20 | ? | unnamed/matrix.c |
 | 86 | `42ce20-42ce43` | 1 | 1 | ? | unnamed/obj086.c |
 | 87 | `42ce50-42e8ea` | 50 | 50 | \modules5\misc\file_asc.c + \modules5\misc\file_tag.c + \modules5\misc\file_man.c | modules5/misc/file_asc.c, modules5/misc/file_bin.c, modules5/misc/file_man.c, modules5/misc/file_tag.c |
 | 88 | `42e8f0-42ebaa` | 5 | 5 | \modules5\misc\file_uni.c | modules5/misc/file_uni.c |

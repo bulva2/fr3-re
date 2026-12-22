@@ -999,7 +999,7 @@ void calculate_sound_instance_3d_position(SOUND_SAMPLE *instance)
 	relative_position.y = group->position.y - listener->viewpoint.position.y;
 	relative_position.z = group->position.z - listener->viewpoint.position.z;
 	relative_position.w = group->position.w - listener->viewpoint.position.w;
-	rotate_vector_into_viewpoint(&rotated_position, viewpoint, &relative_position);
+	multiply_3d_transpose_matrix_vector(&rotated_position, viewpoint, &relative_position);
 	if (vector_xyz_magnitude(&rotated_position) > 0.5f)
 	{
 		position.x = rotated_position.x;
@@ -1016,7 +1016,7 @@ void calculate_sound_instance_3d_position(SOUND_SAMPLE *instance)
 	relative_velocity.y = group->velocity.y - listener->velocity.y;
 	relative_velocity.z = group->velocity.z - listener->velocity.z;
 	relative_velocity.w = group->velocity.w - listener->velocity.w;
-	rotate_vector_into_viewpoint(&rotated_velocity, viewpoint, &relative_velocity);
+	multiply_3d_transpose_matrix_vector(&rotated_velocity, viewpoint, &relative_velocity);
 	velocity.x = rotated_velocity.x;
 	velocity.y = rotated_velocity.y;
 	velocity.z = rotated_velocity.z;

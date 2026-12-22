@@ -1,7 +1,8 @@
 """Replaces externs of names that a header in src/include declares by an #include of it, in every source file, and reverts the
 files that match worse with it (symbol counts move BSS). Usage: python tools/useheader.py <header.h> <end of its owner's path>"""
-import re,glob,sys,subprocess,csv
+import re,glob,sys,subprocess,os
 sys.path.insert(0, 'tools'); import match
+os.environ['NO_CSV'] = '1'  # the match.py runs below are parallel and must not all write docs/*.csv
 H=sys.argv[1]; own=sys.argv[2]
 h=open('src/include/'+H,'rb').read().decode('latin-1')
 names=set(re.findall(r'^extern [^;(]*?\*?(\w+)(?:\[[^\]]*\])*(?:\(|;)',h,re.M))

@@ -7,6 +7,7 @@
 #include <d3dvert.h>
 #include <lines3d.h>
 #include <pshader.h>
+#include <matrix.h>
 
 #define MAXIMUM_3D_LINES 4096
 #define NUMBER_OF_LINE_BUFFERS 8
@@ -56,7 +57,6 @@ extern void func_41e040(D3D_BUFFER *vertices);
 extern void *func_41e0f0(D3D_BUFFER *vertices, int offset, int size, int flags);
 extern void func_41e1a0(D3D_BUFFER *vertices);
 extern void func_428040(int a);
-extern void func_42c2c0(VIEWPOINT *view);
 
 D3D_BUFFER *line_vertex_buffers[NUMBER_OF_LINE_BUFFERS];
 LINE_3D list_3d_lines[MAXIMUM_3D_LINES];
@@ -131,7 +131,7 @@ void render_3d_lines(void)
 	data = func_41e0f0(line_vertex_buffers[line_buffer_index], 0, sizeof(list_3d_lines), 0);
 	memcpy(data, list_3d_lines, number_of_3d_lines * sizeof(LINE_3D));
 	func_41e1a0(line_vertex_buffers[line_buffer_index]);
-	func_42c2c0(&vp);
+	set_4d_identity_matrix(&vp);
 	vp.position.x = -visual_3d_vp->position.x;
 	vp.position.y = -visual_3d_vp->position.y;
 	vp.position.z = -visual_3d_vp->position.z;

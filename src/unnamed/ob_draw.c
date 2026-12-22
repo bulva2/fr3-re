@@ -21,8 +21,8 @@ void visual_update_obstacle_entity_3d_object_fn(ENTITY *en)
 	char *object = raw->object;
 	VIEWPOINT viewpoint;
 
-	copy_viewpoint(&viewpoint, &raw->viewpoint);
-	copy_viewpoint((VIEWPOINT *)(object + 0x10), &viewpoint);
+	copy_matrix(&viewpoint, &raw->viewpoint);
+	copy_matrix((VIEWPOINT *)(object + 0x10), &viewpoint);
 }
 
 // FUNCTION: 0x4d99a0

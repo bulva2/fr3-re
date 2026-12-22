@@ -34,7 +34,7 @@ ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position
 	((OBSTACLE_ENTITY *)en->data)->data_10 = -1;
 	((OBSTACLE_ENTITY *)en->data)->object_shape = *(int *)(object + 4);
 	((OBSTACLE_ENTITY *)en->data)->object = object;
-	copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, (VIEWPOINT *)(object + 0x10));
+	copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, (VIEWPOINT *)(object + 0x10));
 	((OBSTACLE_ENTITY *)en->data)->viewpoint.position = *position;
 	((OBSTACLE_ENTITY *)en->data)->total_interpolant = interpolant;
 	interpolant = func_42af00(interpolant);
@@ -47,10 +47,10 @@ ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position
 		VECTOR *start_position = &raw->viewpoint.position;
 
 		raw->start_interpolant = interpolant;
-		copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->start_viewpoint, viewpoint);
+		copy_matrix(&((OBSTACLE_ENTITY *)en->data)->start_viewpoint, viewpoint);
 		((OBSTACLE_ENTITY *)en->data)->start_position = *start_position;
 	}
-	copy_viewpoint((VIEWPOINT *)(object + 0x10), &((OBSTACLE_ENTITY *)en->data)->viewpoint);
+	copy_matrix((VIEWPOINT *)(object + 0x10), &((OBSTACLE_ENTITY *)en->data)->viewpoint);
 	set_track_object_light(object);
 	if (update)
 		insert_obstacle_entity_into_update_list(en);
@@ -69,9 +69,9 @@ void place_obstacle_entity_on_ground(ENTITY *en)
 
 	position = ((OBSTACLE_ENTITY *)en->data)->viewpoint.position;
 	func_4676f0(position, 0, &height, &normal, 0);
-	copy_viewpoint(&viewpoint, &((OBSTACLE_ENTITY *)en->data)->viewpoint);
+	copy_matrix(&viewpoint, &((OBSTACLE_ENTITY *)en->data)->viewpoint);
 	func_42a690(&viewpoint, &normal, (float)atan2(viewpoint.zv.x, viewpoint.zv.z));
-	copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &viewpoint);
+	copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &viewpoint);
 	new_position.x = position.x;
 	new_position.y = position.y;
 	new_position.z = position.z;

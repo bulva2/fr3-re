@@ -7,6 +7,7 @@
 #include <debug.h>
 #include <vector.h>
 #include <lines3d.h>
+#include <matrix.h>
 
 typedef struct
 {
@@ -29,7 +30,6 @@ extern void func_43c8e0(void);
 extern int func_414a90(void);
 extern void func_414b10(void);
 extern void func_414cf0(void);
-extern void func_42c2c0(VIEWPOINT *view);
 extern void func_41dc10(VIEWPOINT *view);
 extern void func_415e80(int flag);
 extern void func_415eb0(int flag);
@@ -57,7 +57,7 @@ int begin_rendering_system(void)
 	{
 		VIEWPOINT view;
 
-		func_42c2c0(&view);
+		set_4d_identity_matrix(&view);
 		view.position.x = -visual_3d_vp->position.x;
 		view.position.y = -visual_3d_vp->position.y;
 		view.position.z = -visual_3d_vp->position.z;

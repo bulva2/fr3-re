@@ -559,6 +559,9 @@ def main():
         r = by_addr.get(a)
         if r and r['status'] == 'todo' and syms.kind[name] == 'code' and syms.where[name] != 'library.csv':
             r['name'] = name.rstrip('_')
+    print(f'{good}/{total} functions matching; data differs in {data_bad} of {len(files)} files')
+    if os.environ.get('NO_CSV'):  # several of us run at once (useheader.py): their writes would cut the lists short
+        return
     with open(csv_path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['address', 'size', 'name', 'status', 'score'], restval='')
         w.writeheader()
@@ -569,7 +572,6 @@ def main():
         for name in sorted(syms.addr, key=lambda n: syms.addr[n]):
             if syms.where[name] != 'library.csv':
                 w.writerow([f'0x{syms.addr[name]:08x}', name, syms.kind[name], syms.where[name]])
-    print(f'{good}/{total} functions matching; data differs in {data_bad} of {len(files)} files')
 
 
 if __name__ == '__main__':

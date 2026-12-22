@@ -6,6 +6,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <vector.h>
+#include <matrix.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -68,7 +69,6 @@ extern void set_track_object_light(char *object);
 extern void update_mobile_interpolant_and_vertex(ENTITY *en);
 extern void release_physics_cube(PHYSICS_CUBE *cube);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
-extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern ENTITY *get_session_entity(void);
 
 void func_4da3d0(ENTITY *en, int a, int b);
@@ -127,7 +127,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 			vp.position.y = pos.y;
 			vp.position.z = pos.z;
 			vp.position.w = 1.0f;
-			copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &vp);
+			copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &vp);
 			((OBSTACLE_ENTITY *)en->data)->viewpoint.position = *((PHYSICS_CUBE *)raw->data_78)->position;
 			((OBSTACLE_ENTITY *)en->data)->velocity = *((PHYSICS_CUBE *)raw->data_78)->velocity;
 			object->total_interpolant = ((OBSTACLE_ENTITY *)en->data)->total_interpolant;
@@ -179,9 +179,9 @@ static void update_obstacle_entity_fn(ENTITY *en)
 					{
 						((OBSTACLE_ENTITY *)en->data)->data_a8_2 = 0;
 						reset_track_moveable_object(track_object);
-						copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &track_object->instance->vp);
-						copy_viewpoint(&attitude, &((OBSTACLE_ENTITY *)en->data)->start_viewpoint);
-						copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &attitude);
+						copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &track_object->instance->vp);
+						copy_matrix(&attitude, &((OBSTACLE_ENTITY *)en->data)->start_viewpoint);
+						copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &attitude);
 						if (((OBSTACLE_ENTITY *)en->data)->data_78)
 							release_physics_cube((PHYSICS_CUBE *)raw->data_78);
 					}
@@ -192,7 +192,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 						VECTOR c;
 						VECTOR b;
 
-						copy_viewpoint(&vp, &((OBSTACLE_ENTITY *)en->data)->viewpoint);
+						copy_matrix(&vp, &((OBSTACLE_ENTITY *)en->data)->viewpoint);
 						a.x = body->size.x;
 						a.y = body->size.y;
 						a.z = body->size.z;
@@ -207,9 +207,9 @@ static void update_obstacle_entity_fn(ENTITY *en)
 						c.z = body->size.z;
 						c.w = body->size.w;
 						c.z = -body->size.z;
-						func_42c3a0(&a, &vp, &a);
-						func_42c3a0(&b, &vp, &b);
-						func_42c3a0(&c, &vp, &c);
+						multiply_3d_matrix_vector(&a, &vp, &a);
+						multiply_3d_matrix_vector(&b, &vp, &b);
+						multiply_3d_matrix_vector(&c, &vp, &c);
 						((OBSTACLE_OBJECT *)raw->object)->data_70_0 = 1;
 						func_4da3d0(en, 1, (float)fabs(a.y) > 0.3f || (float)fabs(b.y) > 0.3f || (float)fabs(c.y) > 0.3f);
 						released = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->data_78;

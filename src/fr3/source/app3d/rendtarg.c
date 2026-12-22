@@ -17,7 +17,7 @@ extern int data_7ba520[2];
 extern int data_7ba528[2];
 extern int data_7ba534;
 extern int data_7ba538;
-extern void func_42c2c0(VIEWPOINT *vp);
+extern void set_4d_identity_matrix(VIEWPOINT *vp);
 extern void *func_4459e0(void);
 extern void *func_443070(int player_index);
 extern void *func_443080(int player_index);
@@ -111,7 +111,7 @@ void create_application_render_target(int player_index, int render_target)
 	render_info->camera_en = 0;
 	render_info->render_type = render_target;
 	render_info->player_index = player_index;
-	func_42c2c0(&render_info->vp);
+	set_4d_identity_matrix(&render_info->vp);
 	if (render_target == RENDER_TARGET_MAIN)
 		create_application_render_target(player_index, RENDER_TARGET_ENVMAP);
 	switch (render_target)
@@ -304,7 +304,7 @@ void update_environment_map_render_targets(void)
 			VIEWPOINT *target_vp = render_info->target_vp;
 			VIEWPOINT vp;
 
-			copy_viewpoint(&vp, &render_info->vp);
+			copy_matrix(&vp, &render_info->vp);
 			set_environment_map_render_target(player_index, RENDER_TARGET_ENVMAP, &vp, target_vp, 0.0f, 0.0f, (float)data_7ba534,
 				(float)data_7ba538, (float)RAD(100.0), (float)RAD(75.0), 0.25f);
 		}
@@ -324,7 +324,7 @@ void set_application_render_target_viewpoint(int player_index, int render_target
 {
 	APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
 
-	copy_viewpoint(&render_info->vp, vp);
+	copy_matrix(&render_info->vp, vp);
 	if (render_target == RENDER_TARGET_MIRROR)
 	{
 		render_info->vp.xv.x = -render_info->vp.xv.x;

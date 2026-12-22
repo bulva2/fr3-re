@@ -51,7 +51,7 @@ extern int func_4eb6c0(ENTITY *session, ENTITY *car);
 extern int func_4eb990(ENTITY *session);
 extern void initialise_camera_data(ENTITY *camera);
 extern float *func_43e200(int id);
-extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
+extern void multiply_3d_matrix_vector(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 
 int func_4e4d80(ENTITY *director, ENTITY *car);
 int func_4e4df0(ENTITY *director);
@@ -213,7 +213,7 @@ VECTOR func_4e50e0(ENTITY *car)
 	VECTOR position;
 	float *box;
 
-	copy_viewpoint(&viewpoint, &((SUBJECT_CAR *)car->data)->viewpoint);
+	copy_matrix(&viewpoint, &((SUBJECT_CAR *)car->data)->viewpoint);
 	box = func_43e200(((SUBJECT_CAR *)car->data)->object_id);
 	offset.x = 0;
 	offset.y = 0;
@@ -221,7 +221,7 @@ VECTOR func_4e50e0(ENTITY *car)
 	offset.w = 0;
 	offset.x = (box[1] + box[0]) * 0.5f;
 	offset.z = (box[5] + box[4]) * 0.5f;
-	func_42c3a0(&offset, &viewpoint, &offset);
+	multiply_3d_matrix_vector(&offset, &viewpoint, &offset);
 	position = ((SUBJECT_CAR *)car->data)->viewpoint.position;
 	position.x += offset.x;
 	position.y += offset.y;

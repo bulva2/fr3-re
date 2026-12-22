@@ -10,6 +10,7 @@
 #include <misc3d.h>
 #include <3denvset.h>
 #include <ui_3d.h>
+#include <matrix.h>
 
 #define GAME_POOL_UI_3D_DATABASE 6
 #define GAME_POOL_UI_3D 0x46
@@ -41,9 +42,6 @@ extern void func_4a6f70(int livery, struct DATABASE_CAR_STRUCT *car, INSTANCE_3D
 extern void func_4a6ff0(INSTANCE_3D *instance, object_3d_id_number id);
 extern void func_428fa0(void);
 extern int func_428ec0(void);
-extern void func_42c2c0(VIEWPOINT *viewpoint);
-extern void func_42a2a0(VIEWPOINT *result, float heading, float pitch, float roll, float x, float y, float z);
-extern void func_42c710(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern void func_4a41d0(UI_OBJECT *obj);									/* the main view covers this widget */
 extern void func_4a42b0(void);												/* and the whole screen again */
 extern void func_51aab0(INSTANCE_3D *instance);
@@ -217,7 +215,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 	light_colour.a = object->light_colour.a;
 	set_3d_ambient_light(main_3d_env, ambient_colour, ambient_intensity);
 	set_3d_main_light_with_angles(main_3d_env, light_colour, 1.0f, light_heading, light_pitch);
-	func_42c2c0(&centre);
+	set_4d_identity_matrix(&centre);
 	if (object->centred)
 	{
 		OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(object->instance->id);
@@ -227,8 +225,8 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 		centre.position.z = -(bounds->zmin + bounds->zmax) * 0.5f;
 		centre.position.w = 1.0f;
 	}
-	func_42a2a0(&object_viewpoint, RAD(object->heading), RAD(object->pitch), RAD(object->roll), object->x, object->y, object->z);
-	func_42a2a0(&vis_vp, RAD(object->camera_heading), RAD(object->camera_pitch), RAD(object->camera_roll), object->camera_x,
+	get_4d_transformation_matrix(&object_viewpoint, RAD(object->heading), RAD(object->pitch), RAD(object->roll), object->x, object->y, object->z);
+	get_4d_transformation_matrix(&vis_vp, RAD(object->camera_heading), RAD(object->camera_pitch), RAD(object->camera_roll), object->camera_x,
 		object->camera_y, object->camera_z);
 	view_angle = RAD(65.0f);
 	valid = get_application_render_target_valid(0, RENDER_TARGET_MAIN);
@@ -242,7 +240,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 	update_render_target_system();
 	if (object->reflection)
 	{
-		func_42c710(&object->instance->vp, &centre, &object_viewpoint);
+		multiply_4d_matrix_matrix(&object->instance->vp, &centre, &object_viewpoint);
 		object->instance->vp.yv.x = -object->instance->vp.yv.x;
 		object->instance->vp.yv.y = -object->instance->vp.yv.y;
 		object->instance->vp.yv.z = -object->instance->vp.yv.z;
@@ -255,7 +253,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 		{
 			set_3d_ambient_light(main_3d_env, sys_col_black, 0.0f);
 			set_3d_main_light_with_angles(main_3d_env, sys_col_black, 1.0f, light_heading, light_pitch);
-			func_42c710(&object->shadow_instance->vp, &centre, &object_viewpoint);
+			multiply_4d_matrix_matrix(&object->shadow_instance->vp, &centre, &object_viewpoint);
 			object->shadow_instance->unknown_70_1 = 0;
 			object->shadow_instance->translucency = 255;
 			object->shadow_instance->translucent = 0;
@@ -264,7 +262,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 			set_3d_main_light_with_angles(main_3d_env, light_colour, 1.0f, light_heading, light_pitch);
 		}
 	}
-	func_42c710(&object->instance->vp, &centre, &object_viewpoint);
+	multiply_4d_matrix_matrix(&object->instance->vp, &centre, &object_viewpoint);
 	object->instance->unknown_70_1 = 0;
 	object->instance->translucency = object->translucency;
 	object->instance->translucent = object->translucent;

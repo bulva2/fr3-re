@@ -12,6 +12,7 @@
 #include <trackpt.h>
 #include <vector.h>
 #include <trackdb.h>
+#include <matrix.h>
 
 #define MAX_TRACK_PARTICLE_EFFECTS 32
 #define MAX_LINE_LENGTH 256
@@ -63,7 +64,6 @@ typedef struct
 
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(int database_id, char *name);
 extern SCENE *func_4386b0(int id);
-extern void func_42a2a0(VIEWPOINT *result, float heading, float pitch, float roll, float x, float y, float z);
 extern int func_469890(void);
 extern PARTICLE_TYPE func_469e80(char *name);
 extern void *func_46d7c0(char *name, int number_of_types);
@@ -204,7 +204,7 @@ void create_track_particle_emitters(void)
 					VECTOR velocity;
 					void *type = func_46d800(emitter, effect->type);
 
-					func_42a2a0(&vp, -instance->heading, -instance->pitch, instance->roll, instance->x, instance->y, instance->z);
+					get_4d_transformation_matrix(&vp, -instance->heading, -instance->pitch, instance->roll, instance->x, instance->y, instance->z);
 					velocity.x = vp.yv.x * effect->velocity;
 					velocity.y = vp.yv.y * effect->velocity;
 					velocity.z = vp.yv.z * effect->velocity;

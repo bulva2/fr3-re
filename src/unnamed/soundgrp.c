@@ -279,7 +279,7 @@ void destroy_all_sound_listeners(void)
 // FUNCTION: 0x4725f0
 void set_sound_listener_viewpoint(SOUND_LISTENER *listener, VIEWPOINT *viewpoint)
 {
-	copy_viewpoint(&listener->viewpoint, viewpoint);
+	copy_matrix(&listener->viewpoint, viewpoint);
 }
 
 // FUNCTION: 0x472600

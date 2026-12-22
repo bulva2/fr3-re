@@ -9,6 +9,7 @@
 #include <debug.h>
 #include <vector.h>
 #include <lines3d.h>
+#include <matrix.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -55,8 +56,6 @@ extern void func_415b30(int a, int b, int c, int d);
 extern void func_415cc0(int a);
 extern void func_416530(int a, int b);
 extern void func_41d990(int a);
-extern void func_429f50(VIEWPOINT *result, float a, float b, float c);
-extern void func_42c710(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern OBJECT_3D_ENTRY *func_4386b0(int id);
 extern void func_43e130(OBJECT_3D_INSTANCE *object);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
@@ -433,6 +432,6 @@ void set_billboard_viewpoint(void)
 {
 	VIEWPOINT vp;
 
-	func_429f50(&vp, 0.0f, 0.0f, -(float)atan2(-visual_3d_vp->xv.y, visual_3d_vp->yv.y));
-	func_42c710(&billboard_viewpoint, &vp, visual_3d_vp);
+	get_3d_transformation_matrix(&vp, 0.0f, 0.0f, -(float)atan2(-visual_3d_vp->xv.y, visual_3d_vp->yv.y));
+	multiply_4d_matrix_matrix(&billboard_viewpoint, &vp, visual_3d_vp);
 }

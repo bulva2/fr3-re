@@ -3,7 +3,7 @@
 #include <math.h>
 
 // FUNCTION: 0x42ce20
-void func_42ce20(float angle, float *s, float *c)
+void get_sin_cos_pair(float angle, float *s, float *c)
 {
 	*s = sin(angle);
 	*c = cos(angle);

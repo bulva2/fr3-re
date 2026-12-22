@@ -25,7 +25,7 @@ extern float vector_xyz_magnitude(VECTOR *vector);
 extern float vector_xyz_sqr_magnitude(VECTOR *vector);
 extern float vector_xyz_dot_product_function(VECTOR *a, VECTOR *b);
 extern float vector_xyz_range(VECTOR *a, VECTOR *b);
-extern void copy_viewpoint(VIEWPOINT *dst, VIEWPOINT *src);
-extern void rotate_vector_into_viewpoint(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
+extern void copy_matrix(VIEWPOINT *dst, VIEWPOINT *src);
+extern void multiply_3d_transpose_matrix_vector(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 
 #endif

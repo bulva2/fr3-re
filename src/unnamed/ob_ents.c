@@ -63,7 +63,7 @@ extern void reset_track_moveable_objects(void);
 extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
 extern float *func_43e200(object_3d_id_number id);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
-extern void func_42c2c0(VIEWPOINT *viewpoint);
+extern void set_4d_identity_matrix(VIEWPOINT *viewpoint);
 extern ENTITY *func_4eaeb0(float interpolant, int a);
 extern ENTITY *func_4eaf30(void);
 extern ENTITY *func_4eaf40(ENTITY *track);
@@ -145,8 +145,8 @@ void initialise_obstacle_entities(void)
 			((OBSTACLE_ENTITY *)en->data)->data_12 = vertex;
 			((OBSTACLE_ENTITY *)en->data)->start_interpolant = interpolant;
 			((OBSTACLE_ENTITY *)en->data)->offset = 0.0f;
-			copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &object_list[loop].instance->vp);
-			copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->start_viewpoint, &object_list[loop].instance->vp);
+			copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &object_list[loop].instance->vp);
+			copy_matrix(&((OBSTACLE_ENTITY *)en->data)->start_viewpoint, &object_list[loop].instance->vp);
 			((OBSTACLE_ENTITY *)en->data)->viewpoint.position = object_list[loop].instance->vp.position;
 			((OBSTACLE_ENTITY *)en->data)->start_position = object_list[loop].instance->vp.position;
 		}
@@ -170,19 +170,19 @@ void reset_obstacle_entities(void)
 			TRACK_OBJECT *object = ((OBSTACLE_ENTITY *)en->data)->track_object;
 
 			if (object)
-				copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &object->instance->vp);
+				copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &object->instance->vp);
 			else
 			{
 				VIEWPOINT viewpoint;
 				VECTOR *position;
 
-				func_42c2c0(&viewpoint);
+				set_4d_identity_matrix(&viewpoint);
 				position = &((OBSTACLE_ENTITY *)en->data)->start_position;
 				viewpoint.position.x = position->x;
 				viewpoint.position.y = position->y;
 				viewpoint.position.z = position->z;
 				viewpoint.position.w = position->w;
-				copy_viewpoint(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &viewpoint);
+				copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &viewpoint);
 			}
 			((INSTANCE_3D *)((OBSTACLE_ENTITY *)en->data)->object)->visible = 1;
 			((OBSTACLE_ENTITY *)en->data)->data_a8_2 = 0;

@@ -45,8 +45,8 @@ extern MATRIX4 visibility_view_vp;
 
 extern void get_position_3d_relative_position(VECTOR *position, VECTOR *r);
 extern void func_41dc10(VIEWPOINT *view);
-extern void func_42c2c0(VIEWPOINT *view);
-extern void func_42c440(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
+extern void set_4d_identity_matrix(VIEWPOINT *view);
+extern void multiply_4d_matrix_vector(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
 extern void initialise_skid_vertices(void);
 extern void set_skid_vertices(int first_vertex, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
 extern void move_skid_vertices(int first_vertex, VECTOR *left, VECTOR *right);
@@ -249,7 +249,7 @@ void render_tyremarks(void)
 	TYREMARK *tyremark_type_list[NUMBER_OF_TYREMARK_TYPES];
 	VIEWPOINT vp;
 
-	func_42c2c0(&vp);
+	set_4d_identity_matrix(&vp);
 	vp.position.x = -visual_3d_vp->position.x;
 	vp.position.y = -visual_3d_vp->position.y;
 	vp.position.z = -visual_3d_vp->position.z;
@@ -365,7 +365,7 @@ int get_tyremark_outcode(TYREMARK *bounds, int *outcode)
 		VECTOR rel;
 		float value;
 
-		func_42c440(&rel, &outcode_vp, &box[bound_count]);
+		multiply_4d_matrix_vector(&rel, &outcode_vp, &box[bound_count]);
 		this_outcode = 0;
 		value = rel.x * visibility_clip_planes[0].x + rel.z * visibility_clip_planes[0].z;
 		if (value < visibility_clip_planes[0].d)

@@ -870,5 +870,11 @@ Worked:
   `{ int n; T x[N]; }` (trackini.c, twice). The BSS size class showed it too: count and array apart fell in the wrong classes.
 - Symbols split over two BSS blocks: move the `extern` group within the header until the edge falls right (trackdb.h, second place tried), after the hashes fit.
 
+- **`fld st(0)` copies later dropped by `fstp st(n)` in a run of float steps, and frame slots nothing uses:** every step is its own statement on the same variable
+  (`x = packed; x /= 2047.0f; x *= 2.0 * PI; x += -PI;`), and a call's result has a local first (`angle = atan2(..); x = angle - -PI;`). `fadd [-PI]` is `+= -PI`
+  (a range's minimum), not `-= PI`. The order of the doubles in CONST tells which steps were grouped by variable (matrix.c, pack/unpack_matrix_rotation).
+- `fstp [t]; fadd [t]; fstp [t]` for each term is a float array built with `+=` (`t[0] = a; t[0] += b;`), not separate locals (matrix.c, vector times matrix).
+- Tools that start several match.py at once set `NO_CSV=1` (useheader.py), or their writes cut docs/functions.csv short (it lost 3000 rows once: restore it from git).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

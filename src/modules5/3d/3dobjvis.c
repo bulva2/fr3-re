@@ -5,6 +5,7 @@
 #include <math.h>
 #include <3dview.h>
 #include <obj3d.h>
+#include <matrix.h>
 
 typedef enum
 {
@@ -86,10 +87,6 @@ typedef struct
 
 extern float clip_hither;
 
-extern void func_42c330(MATRIX4 *result, VIEWPOINT *viewpoint);
-extern void func_42c440(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
-extern void func_42c710(MATRIX4 *result, MATRIX4 *a, MATRIX4 *b);
-extern void func_42ce20(float angle, float *s, float *c);
 extern OBJECT_3D_ENTRY *func_4386b0(int id);
 extern OBJECT_3D_GEOMETRY *func_4386f0(int id);
 
@@ -149,7 +146,7 @@ VECTOR get_position_3d_view_position(VECTOR position)
 	relative.y = position.y - visual_3d_vp->position.y;
 	relative.z = position.z - visual_3d_vp->position.z;
 	relative.w = 0.0f;
-	func_42c440(&relative, &visibility_view_vp, &relative);
+	multiply_4d_matrix_vector(&relative, &visibility_view_vp, &relative);
 	return relative;
 }
 
@@ -249,14 +246,14 @@ int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *p
 	object_matrix.m[3][1] = 0.0f;
 	object_matrix.m[3][2] = 0.0f;
 	object_matrix.m[3][3] = 0.0f;
-	func_42c710(&combined_viewing_matrix, &object_matrix, &visibility_view_vp);
+	multiply_4d_matrix_matrix(&combined_viewing_matrix, &object_matrix, &visibility_view_vp);
 	combined_viewing_matrix.m[3][0] = pos->x;
 	combined_viewing_matrix.m[3][1] = pos->y;
 	combined_viewing_matrix.m[3][2] = pos->z;
 	combined_viewing_matrix.m[3][3] = 1.0f;
 	for (bound_count = 0; bound_count < 8; bound_count++)
 	{
-		func_42c440(&rel, &combined_viewing_matrix, &box[bound_count]);
+		multiply_4d_matrix_vector(&rel, &combined_viewing_matrix, &box[bound_count]);
 		this_outcode = 0;
 		value = rel.x * visibility_clip_planes[0].x + rel.z * visibility_clip_planes[0].z;
 		if (value < visibility_clip_planes[0].d)
@@ -334,8 +331,8 @@ void initialise_3d_visibility_viewcone(void)
 
 	width_view_angle += width_view_angle / (active_3d_environment->xmax - active_3d_environment->xmin) * 2.0f;
 	height_view_angle += height_view_angle / (active_3d_environment->ymax - active_3d_environment->ymin) * 2.0f;
-	func_42ce20(width_view_angle * 0.5f, &sin_width, &cos_width);
-	func_42ce20(height_view_angle * 0.5f, &sin_height, &cos_height);
+	get_sin_cos_pair(width_view_angle * 0.5f, &sin_width, &cos_width);
+	get_sin_cos_pair(height_view_angle * 0.5f, &sin_height, &cos_height);
 	visibility_clip_planes[0].x = cos_width;
 	visibility_clip_planes[0].y = 0.0f;
 	visibility_clip_planes[0].z = sin_width;
@@ -356,7 +353,7 @@ void initialise_3d_visibility_viewcone(void)
 	visibility_clip_planes[4].y = 0.0f;
 	visibility_clip_planes[4].z = 1.0f;
 	visibility_clip_planes[4].d = clip_hither;
-	func_42c330(&visibility_view_vp, visual_3d_vp);
+	get_4d_transpose_matrix(&visibility_view_vp, visual_3d_vp);
 	visibility_view_vp.m[0][3] = 0.0f;
 	visibility_view_vp.m[1][3] = 0.0f;
 	visibility_view_vp.m[2][3] = 0.0f;

@@ -16,6 +16,7 @@
 #include <3drelist.h>
 #include <flares.h>
 #include <colour.h>
+#include <matrix.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -54,7 +55,6 @@ extern void func_418660(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colou
 extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_4259e0(void);
 extern void func_425a20(float distance);
-extern void func_42c440(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void draw_debug_lines(void);
 extern void draw_debug_objects(void);
 extern void set_3d_fogmode(void *lights, int mode);
@@ -1039,7 +1039,7 @@ void func_51bda0(void)
 										offset.y = bounds->height * 1.05f;
 										offset.z = 0.0f;
 										offset.w = 0.0f;
-										func_42c440(&offset, &car->inst3d->vp, &offset);
+										multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);
 										VECTOR_ADD(position, car->inst3d->vp.position, offset);
 										view_position = get_position_3d_view_position(position);
 										if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
@@ -1168,7 +1168,7 @@ void func_51c250(void)
 								offset.y = bounds->height * 1.05f;
 								offset.z = 0.0f;
 								offset.w = 0.0f;
-								func_42c440(&offset, &car->inst3d->vp, &offset);
+								multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);
 								VECTOR_ADD(position, car->inst3d->vp.position, offset);
 								view_position = get_position_3d_view_position(position);
 								if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))

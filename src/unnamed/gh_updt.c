@@ -7,13 +7,13 @@
 #include <ent_data.h>
 #include <gameflow.h>
 #include <vector.h>
+#include <matrix.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 extern void func_42a740(VIEWPOINT *viewpoint, VECTOR *rotation);
 extern void func_42a890(VECTOR *rotation, VIEWPOINT *viewpoint);
-extern void func_42c440(VECTOR *result, VECTOR *matrix, VECTOR *vector);
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void func_4e1ca0(ENTITY *ghost, float progress);
@@ -156,7 +156,7 @@ static void record_ghost_key(ENTITY *en)
 	int record_index = raw->record_index;
 	VIEWPOINT viewpoint;
 
-	copy_viewpoint(&viewpoint, &((CAR_ENTITY *)car_en->data)->viewpoint);
+	copy_matrix(&viewpoint, &((CAR_ENTITY *)car_en->data)->viewpoint);
 	raw->record_position[record_index].x = viewpoint.position.x;
 	raw->record_position[record_index].y = viewpoint.position.y;
 	raw->record_position[record_index].z = viewpoint.position.z;
@@ -210,13 +210,13 @@ static void update_ghost_playback(ENTITY *en)
 	weights.y = next_position_weight;
 	weights.z = tangent_weight;
 	weights.w = next_tangent_weight;
-	func_42c440(&position, raw->spline, &weights);
+	multiply_4d_matrix_vector(&position, raw->spline, &weights);
 	raw->playback_viewpoint.position.x = position.x;
 	raw->playback_viewpoint.position.y = position.y;
 	raw->playback_viewpoint.position.z = position.z;
 	raw->playback_viewpoint.position.w = position.w;
 	func_4e1ca0(en, progress);
-	copy_viewpoint(&((GHOST_ENTITY *)en->data)->viewpoint, &raw->playback_viewpoint);
+	copy_matrix(&((GHOST_ENTITY *)en->data)->viewpoint, &raw->playback_viewpoint);
 }
 
 /* fades the ghost out near the player's car, and in and out at the ends */

@@ -2,8 +2,7 @@
    splines. Names are FR2's where it has them. */
 
 #include <vector.h>
-
-extern void func_42c440(VECTOR *result, VECTOR *matrix, VECTOR *vector);
+#include <matrix.h>
 
 /* FR2's normalise_interpolant; mb_intrp.c and ob_creat.c still call it by address. */
 // FUNCTION: 0x42af00
@@ -129,7 +128,7 @@ void get_3d_vector_from_hermite_spline(VECTOR *vertex, VECTOR *t1, VECTOR *p1, V
 	mat[3].y = t2->y;
 	mat[3].z = t2->z;
 	mat[3].w = t2->w;
-	func_42c440(vertex, mat, &weights);
+	multiply_4d_matrix_vector(vertex, mat, &weights);
 }
 
 // FUNCTION: 0x42b1b0
@@ -179,7 +178,7 @@ void get_3d_vector_from_catmull_rom_spline(VECTOR *vertex, VECTOR *p1, VECTOR *p
 	mat[3].y = t2_y;
 	mat[3].z = t2_z;
 	mat[3].w = t2_w;
-	func_42c440(vertex, mat, &weights);
+	multiply_4d_matrix_vector(vertex, mat, &weights);
 }
 
 // FUNCTION: 0x42b2e0
@@ -224,5 +223,5 @@ void get_3d_vector_from_bezier_spline(VECTOR *vertex, VECTOR p1, VECTOR p2, VECT
 	weights.y = w1;
 	weights.z = w2;
 	weights.w = u_cubed;
-	func_42c440(vertex, mat, &weights);
+	multiply_4d_matrix_vector(vertex, mat, &weights);
 }

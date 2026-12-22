@@ -4,9 +4,9 @@
 #include <string.h>
 #include <entity.h>
 #include <ent_data.h>
+#include <matrix.h>
 
 extern void destroy_ghost_records(ENTITY *en);
-extern void func_42c2c0(VIEWPOINT *viewpoint);
 extern void func_4f7a30(int pool, char *object);
 
 // FUNCTION: 0x4e2430
@@ -18,7 +18,7 @@ void initialise_ghost_entity(ENTITY *en)
 	raw = en->data;
 	memset(&raw->object, 0, 0x8e3c);
 	memset(&raw->sub_type, 0, 0x70);
-	func_42c2c0(&raw->viewpoint);
+	set_4d_identity_matrix(&raw->viewpoint);
 	if (raw->ghost_link.parent)
 		insert_entity_into_parents_child_list(en, LIST_TYPE_GHOST, raw->ghost_link.parent, 0);
 	insert_entity_into_parents_child_list(en, LIST_TYPE_UPDATE, update_entity[ENTITY_SUB_TYPE_UPDATE_GHOST], 0);

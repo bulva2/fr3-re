@@ -5,6 +5,7 @@
 #include <string.h>
 #include <linklist.h>
 #include <vector.h>
+#include <matrix.h>
 
 typedef struct
 {
@@ -70,7 +71,6 @@ typedef struct
 	float extension[5];
 } PHYSICS_CONSTRAINT;
 
-extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *vector, float magnitude);
 extern LINKED_LIST *func_5019c0(int a);
 extern void func_4fe5c0(VECTOR *point, VECTOR *direction, float force, int flags, PHYSICS_BODY *body);
@@ -168,12 +168,12 @@ void update_physics_constraints(int unused1, int index, int unused2, float time)
 		float damping;
 		float stiffness;
 
-		func_42c3a0(&constraint->point_a, constraint->body_a->attitude, &constraint->offset_a);
+		multiply_3d_matrix_vector(&constraint->point_a, constraint->body_a->attitude, &constraint->offset_a);
 		constraint->point_a.x = constraint->body_a->position->x + constraint->point_a.x;
 		constraint->point_a.y = constraint->body_a->position->y + constraint->point_a.y;
 		constraint->point_a.z = constraint->body_a->position->z + constraint->point_a.z;
 		constraint->point_a.w = constraint->body_a->position->w + constraint->point_a.w;
-		func_42c3a0(&constraint->point_b, constraint->body_b->attitude, &constraint->offset_b);
+		multiply_3d_matrix_vector(&constraint->point_b, constraint->body_b->attitude, &constraint->offset_b);
 		constraint->point_b.x = constraint->body_b->position->x + constraint->point_b.x;
 		constraint->point_b.y = constraint->body_b->position->y + constraint->point_b.y;
 		constraint->point_b.z = constraint->body_b->position->z + constraint->point_b.z;

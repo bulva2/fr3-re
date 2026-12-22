@@ -8,13 +8,11 @@
 #include <vector.h>
 #include <obj3d.h>
 #include <trackdb.h>
+#include <matrix.h>
 
 #define PI 3.14159265f
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 
-extern void func_42a2a0(VIEWPOINT *result, float heading, float pitch, float roll, float x, float y, float z);
-extern void func_42c2c0(VIEWPOINT *result);
-extern void func_42c710(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern int func_434510(object_3d_id_number object);
 extern int func_436a70(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
 extern float func_437f60(TRACK_ANIMATION *camera);
@@ -35,20 +33,20 @@ void reset_track_moveable_objects(void)
 		TRACK_OBJECT_PLACEMENT *placement = &track_data.objects_scene->placements[track_data.moveable_objects[count].index];
 		VIEWPOINT vp;
 
-		func_42a2a0(&vp, -placement->heading, -placement->pitch, placement->roll, placement->x, placement->y, placement->z);
+		get_4d_transformation_matrix(&vp, -placement->heading, -placement->pitch, placement->roll, placement->x, placement->y, placement->z);
 		if (track_data.moveable_objects[count].has_parent)
 		{
 			TRACK_OBJECT_PLACEMENT *parent = func_465280(placement->object,
 				track_data.moveable_objects[count].parent_index);
 			VIEWPOINT parent_vp;
 
-			func_42a2a0(&parent_vp, -parent->heading, -parent->pitch, parent->roll, parent->x, parent->y, parent->z);
-			func_42c710(&track_data.moveable_objects[count].instance->vp, &parent_vp, &vp);
+			get_4d_transformation_matrix(&parent_vp, -parent->heading, -parent->pitch, parent->roll, parent->x, parent->y, parent->z);
+			multiply_4d_matrix_matrix(&track_data.moveable_objects[count].instance->vp, &parent_vp, &vp);
 			update_track_moveable_object_sector(&track_data.moveable_objects[count]);
 		}
 		else
 		{
-			copy_viewpoint(&track_data.moveable_objects[count].instance->vp, &vp);
+			copy_matrix(&track_data.moveable_objects[count].instance->vp, &vp);
 			update_track_moveable_object_sector(&track_data.moveable_objects[count]);
 		}
 	}
@@ -60,7 +58,7 @@ void reset_track_moveable_object(TRACK_MOVEABLE_OBJECT *object)
 	int index = object->index;
 	TRACK_OBJECT_PLACEMENT *placement = &track_data.objects_scene->placements[index];
 
-	func_42a2a0(&object->instance->vp, -placement->heading, -placement->pitch, placement->roll, placement->x, placement->y, placement->z);
+	get_4d_transformation_matrix(&object->instance->vp, -placement->heading, -placement->pitch, placement->roll, placement->x, placement->y, placement->z);
 	update_track_moveable_object_sector(object);
 }
 
@@ -130,7 +128,7 @@ void update_track_animated_textures(float delta_time)
 		switch (transform->type)
 		{
 			case TRACK_TEXTURE_TRANSFORM_WAVES:
-				func_42c2c0(&transform->transform);
+				set_4d_identity_matrix(&transform->transform);
 				transform->transform.zv.x = 0.0f;
 				transform->transform.zv.y = transform->time;
 				transform->transform.zv.z = 0.0f;
@@ -141,7 +139,7 @@ void update_track_animated_textures(float delta_time)
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_WAVES2:
-				func_42c2c0(&transform->transform);
+				set_4d_identity_matrix(&transform->transform);
 				transform->transform.zv.x = 0.0f;
 				transform->transform.zv.y = transform->time;
 				transform->transform.zv.z = 0.0f;
@@ -152,7 +150,7 @@ void update_track_animated_textures(float delta_time)
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_WATER:
-				func_42c2c0(&transform->transform);
+				set_4d_identity_matrix(&transform->transform);
 				transform->transform.zv.x = 0.0f;
 				transform->transform.zv.y = transform->time;
 				transform->transform.zv.z = 0.0f;
@@ -163,7 +161,7 @@ void update_track_animated_textures(float delta_time)
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_CHEVRON_ARROW:
-				func_42c2c0(&transform->transform);
+				set_4d_identity_matrix(&transform->transform);
 				step_value = (int)(transform->time * 4.0f);
 				transform->transform.zv.x = step_value * 0.25f;
 				transform->transform.zv.y = 0.0f;
@@ -192,8 +190,8 @@ void update_track_animated_textures(float delta_time)
 				translate_to_zero.position.y = 0.0f;
 				translate_to_zero.position.z = 0.0f;
 				translate_to_zero.position.w = 1.0f;
-				func_42a2a0(&rotate, 0.0f, 0.0f, transform->time * 2.0f * PI, 0.0f, 0.0f, 0.0f);
-				func_42c710(&combined, &translate_to_zero, &rotate);
+				get_4d_transformation_matrix(&rotate, 0.0f, 0.0f, transform->time * 2.0f * PI, 0.0f, 0.0f, 0.0f);
+				multiply_4d_matrix_matrix(&combined, &translate_to_zero, &rotate);
 				translate_to_half.xv.x = 1.0f;
 				translate_to_half.xv.y = 0.0f;
 				translate_to_half.xv.z = 0.0f;
@@ -210,7 +208,7 @@ void update_track_animated_textures(float delta_time)
 				translate_to_half.position.y = 0.0f;
 				translate_to_half.position.z = 0.0f;
 				translate_to_half.position.w = 1.0f;
-				func_42c710(&transform->transform, &combined, &translate_to_half);
+				multiply_4d_matrix_matrix(&transform->transform, &combined, &translate_to_half);
 				transform->time += delta_time * 5.0f;
 				while (transform->time > 1.0f)
 					transform->time -= 1.0f;
@@ -218,7 +216,7 @@ void update_track_animated_textures(float delta_time)
 			}
 
 			case TRACK_TEXTURE_TRANSFORM_WATERFALL:
-				func_42c2c0(&transform->transform);
+				set_4d_identity_matrix(&transform->transform);
 				transform->transform.zv.x = 0.0f;
 				transform->transform.zv.y = transform->time;
 				transform->transform.zv.z = 0.0f;
@@ -229,7 +227,7 @@ void update_track_animated_textures(float delta_time)
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_SURF:
-				func_42c2c0(&transform->transform);
+				set_4d_identity_matrix(&transform->transform);
 				offset = sin(transform->time * 2.0f * PI);
 				sine = 0.075;
 				offset *= sine;

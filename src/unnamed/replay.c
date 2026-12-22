@@ -16,6 +16,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <gf_extrn.h>
+#include <matrix.h>
 
 #define REPLAY_POOL 0x3f
 #define REPLAY_PLAYERS 2	/* the session's player cars */
@@ -78,7 +79,6 @@ typedef struct
 	PACK_DATA pack;
 } REPLAY;
 
-extern void func_42c1a0(VIEWPOINT *viewpoint);
 extern int func_49c5c0(void);
 extern int func_4a17f0(int index);
 extern void func_5257a0(PACK_DATA *pack);
@@ -149,7 +149,7 @@ void initialise_replay_system(void)
 		replay->players[i].data_38 = 0.0f;
 		replay->players[i].data_3c = 0.0f;
 		replay->players[i].data_40 = 0.0f;
-		func_42c1a0(&replay->players[i].viewpoint);
+		set_zero_matrix(&replay->players[i].viewpoint);
 	}
 	*(int *)&replay->data_460 = -999;
 	replay->data_468 = 0;

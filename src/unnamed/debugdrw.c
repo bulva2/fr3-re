@@ -52,7 +52,7 @@ typedef struct
 } OBJECT_3D_INSTANCE;
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void func_42c9e0(float orientation[3][4], VECTOR *direction, float roll);
+extern void get_4d_matrix_from_unit_vector_and_roll(float orientation[3][4], VECTOR *direction, float roll);
 extern int func_43d500(int object, char *name);
 extern OBJECT_3D_INSTANCE *func_43f430(int object);
 extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
@@ -213,7 +213,7 @@ void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float sc
 			instance->alpha = 0;
 		}
 		vector_xyz_safe_normalise_function(&normal, direction);
-		func_42c9e0(instance->orientation, &normal, 0.0f);
+		get_4d_matrix_from_unit_vector_and_roll(instance->orientation, &normal, 0.0f);
 		instance->position.x = position->x;
 		instance->position.y = position->y;
 		instance->position.z = position->z;

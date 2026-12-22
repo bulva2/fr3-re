@@ -7,6 +7,7 @@
 #include <random.h>
 #include <vector.h>
 #include <streak.h>
+#include <matrix.h>
 
 #define NUMBER_OF_SPARKS 600
 #define SPARK_LIFETIME 2.0f
@@ -19,7 +20,6 @@
 #define RANDOM_SIGNED_FLOAT() ((RANDOM_NUMBER() - 0x4000) * (1.0f / 16384.0f))
 #define RANDOM_RANGE(from, to) (RANDOM_FLOAT() * ((to) - (from)) + (from))
 
-extern void func_42ce20(float angle, float *a, float *b);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
@@ -83,7 +83,7 @@ void reset_sparks(void)
 		radius = RANDOM_FLOAT() * 50.0f + 0.5f;
 		height = RANDOM_FLOAT() + 0.3f;
 		height *= 9.0f;
-		func_42ce20(angle, &sine, &cosine);
+		get_sin_cos_pair(angle, &sine, &cosine);
 		position.x = radius * sine;
 		position.y = height;
 		position.z = radius * cosine;

@@ -7,13 +7,13 @@
 #include <safestr.h>
 #include <obj3d.h>
 #include <trackdb.h>
+#include <matrix.h>
 
 #define DIK_SPACE 0x39
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern int is_key_down(int key);
-extern void func_42c2c0(VIEWPOINT *viewpoint);
 extern object_3d_id_number func_43da60(object_3d_id_number id, char *name);
 extern object_3d_id_number func_43e020(object_3d_id_number id, char *name);
 extern int func_43e2b0(object_3d_id_number id);
@@ -318,7 +318,7 @@ void add_track_texture_transform(TRACK_TEXTURE_TRANSFORM_TYPES type, char *name)
 		track_texture_transforms.transforms[track_texture_transforms.number_of_transforms].type = type;
 		track_texture_transforms.transforms[track_texture_transforms.number_of_transforms].time = 0.0f;
 		track_texture_transforms.transforms[track_texture_transforms.number_of_transforms].id = transform_id;
-		func_42c2c0(&track_texture_transforms.transforms[track_texture_transforms.number_of_transforms].transform);
+		set_4d_identity_matrix(&track_texture_transforms.transforms[track_texture_transforms.number_of_transforms].transform);
 		track_texture_transforms.number_of_transforms++;
 	}
 }

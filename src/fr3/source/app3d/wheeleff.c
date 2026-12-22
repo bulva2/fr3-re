@@ -14,6 +14,7 @@
 #include <partsys.h>
 #include <colour.h>
 #include "../database/surface.h"
+#include <matrix.h>
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
 #define CLAMP(x, min, max) ((min) > (x) ? (min) : (x) > (max) ? (max) : (x))
@@ -227,7 +228,6 @@ extern int data_8f20b0[];		/* the surface type of each texture */
 extern VECTOR *vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern RGB_COLOUR func_418040(TEXTURE *texture);
 extern float *func_43e200(object_3d_id_number id);
 extern void set_skid_texture_v(float alpha);
@@ -325,7 +325,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 		int collision;
 
 		terrain_cache = wheel_effect_info->terrain_cache;
-		func_42c3a0(&position, car_attitude, &raw->wheel_parts[count].part->object->position);
+		multiply_3d_matrix_vector(&position, car_attitude, &raw->wheel_parts[count].part->object->position);
 		VECTOR_ADD(position, position, *car_position);
 		position.y = car->model->wheels[count].ground_height;
 		func_4676f0(position, 0, &height, &normal, terrain_cache);

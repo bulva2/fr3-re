@@ -5,6 +5,7 @@
 #include <debug.h>
 #include <screen.h>
 #include <3dview.h>
+#include <matrix.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -17,8 +18,6 @@ extern void set_3d_clip_extents(float yonder, float hither, float xmin, float ym
 	float zbuffer_zmax);
 extern void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
 extern void func_42a3f0(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
-extern void func_42c440(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
-extern void func_42c600(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void func_438390(float r, float g, float b, float a);
 extern void func_4383c0(void);
 extern void initialise_3d_visibility_viewcone(void);
@@ -259,11 +258,11 @@ int get_2d_screen_coordinates_from_3d_world_position(VECTOR *screen, VECTOR worl
 	relative_position.y = world.y - visual_3d_vp->position.y;
 	relative_position.z = world.z - visual_3d_vp->position.z;
 	relative_position.w = 0;
-	func_42c600(&view_position, visual_3d_vp, &relative_position);
+	multiply_4d_transpose_matrix_vector(&view_position, visual_3d_vp, &relative_position);
 	if (view_position.z <= 1.0f)
 		return 0;
 	view_position.w = 0;
-	func_42c440(&position, &projection, &view_position);
+	multiply_4d_matrix_vector(&position, &projection, &view_position);
 	q = 1.0f / position.w;
 	x = position.x * (q * (viewport_width * 0.5f));
 	y = position.y * (q * (-viewport_height * 0.5f));
@@ -298,7 +297,7 @@ int get_2d_screen_coordinates_from_3d_view_position(VECTOR *screen, VECTOR view_
 	if (view_position.z <= 1.0f)
 		return 0;
 	view_position.w = 0;
-	func_42c440(&position, &projection, &view_position);
+	multiply_4d_matrix_vector(&position, &projection, &view_position);
 	q = 1.0f / position.w;
 	x = position.x * (q * (viewport_width * 0.5f));
 	y = -viewport_height * 0.5f * q * position.y;

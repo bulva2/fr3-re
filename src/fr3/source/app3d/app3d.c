@@ -77,10 +77,8 @@ extern void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colou
 extern void func_41e210(void);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
-extern void func_42a2a0(VIEWPOINT *result, float a, float b, float c, float d, float e, float f);
 extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, float t);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
-extern void func_42c3a0(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void set_3d_viewpoint(void *env, VIEWPOINT *vp);
 extern void set_3d_viewport(void *env, float x1, float y1, float x2, float y2);
@@ -191,6 +189,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 
 #include <3denvset.h>
 #include <flares.h>
+#include <matrix.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)
@@ -216,7 +215,7 @@ void initialise_application_3d_system(void)
 	initialise_timer();
 	update_frame_time();
 	func_417f70(main_screen);
-	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 1024.0f, 8.4f, 1024.0f);
+	get_4d_transformation_matrix(&vis_vp, 0.0f, 0.0f, 0.0f, 1024.0f, 8.4f, 1024.0f);
 	main_3d_env = create_3d_environment(get_game_memory_pool(GAME_POOL_3D));
 	initialise_tyremark_system(45);
 	initialise_light_flares();
@@ -317,7 +316,7 @@ void build_application_dynamic_object_lists(void)
 	}
 	set_3d_viewpoint(main_3d_env, &vis_vp);
 	set_3d_view_distances(main_3d_env, 100.0f, 1.0f, 1.0f, 0.0f);
-	func_42a2a0(&vis_vp, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+	get_4d_transformation_matrix(&vis_vp, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 	set_3d_active_environment(main_3d_env);
 	set_application_render_states(main_3d_env, 0.0f, 0.0f, (float)data_5b34a4, (float)data_5b34a8, (float)data_5b34a4,
 		(float)data_5b34a8, width_viewangle, height_viewangle);
@@ -767,12 +766,12 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 	{
 		light = headlight->light;
 		pos = inst3d->vp.position;
-		func_42c3a0(&offset, &inst3d->vp, &light->position);
+		multiply_3d_matrix_vector(&offset, &inst3d->vp, &light->position);
 		pos.x += offset.x;
 		pos.y += offset.y;
 		pos.z += offset.z;
 		pos.w += offset.w;
-		func_42c3a0(&face, &inst3d->vp, &light->face);
+		multiply_3d_matrix_vector(&face, &inst3d->vp, &light->face);
 		float_to_int(light->colour.r * 255.0f * headlight_strength, &r);
 		float_to_int(light->colour.g * 255.0f * headlight_strength, &g);
 		float_to_int(light->colour.b * 255.0f * headlight_strength, &b);
@@ -790,12 +789,12 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 		{
 			light = rear_light->light;
 			pos = inst3d->vp.position;
-			func_42c3a0(&offset, &inst3d->vp, &light->position);
+			multiply_3d_matrix_vector(&offset, &inst3d->vp, &light->position);
 			pos.x += offset.x;
 			pos.y += offset.y;
 			pos.z += offset.z;
 			pos.w += offset.w;
-			func_42c3a0(&face, &inst3d->vp, &light->face);
+			multiply_3d_matrix_vector(&face, &inst3d->vp, &light->face);
 			float_to_int(light->colour.r * 255.0f * headlight_strength, &r);
 			float_to_int(light->colour.g * 255.0f * headlight_strength, &g);
 			float_to_int(light->colour.b * 255.0f * headlight_strength, &b);
@@ -810,12 +809,12 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 	{
 		light = brake_light->light;
 		pos = inst3d->vp.position;
-		func_42c3a0(&offset, &inst3d->vp, &light->position);
+		multiply_3d_matrix_vector(&offset, &inst3d->vp, &light->position);
 		pos.x += offset.x;
 		pos.y += offset.y;
 		pos.z += offset.z;
 		pos.w += offset.w;
-		func_42c3a0(&face, &inst3d->vp, &light->face);
+		multiply_3d_matrix_vector(&face, &inst3d->vp, &light->face);
 		col.r = (unsigned char)(light->colour.r * 255.0f * brake_strength);
 		col.g = (unsigned char)(light->colour.g * 255.0f * brake_strength);
 		col.b = (unsigned char)(light->colour.b * 255.0f * brake_strength);
@@ -960,7 +959,7 @@ void process_shadows(void)
 
 			distance = xmax / (float)tan(RAD(22.5));
 			height_viewangle = (float)atan(zmax / distance) * 2.0f;
-			func_42a2a0(&shadow_matrix, 0.0f, (float)RAD(90.0), 0.0f, 0.0f, 0.0f, 0.0f);
+			get_4d_transformation_matrix(&shadow_matrix, 0.0f, (float)RAD(90.0), 0.0f, 0.0f, 0.0f, 0.0f);
 			shadow_matrix.position.x = -x;
 			shadow_matrix.position.y = -y;
 			shadow_matrix.position.z = distance;

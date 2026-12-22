@@ -8,6 +8,7 @@
 #include <app3d.h>
 #include <misc3d.h>
 #include <obj3d.h>
+#include <matrix.h>
 
 #define GAME_POOL_BONUS 0x1f
 #define PI 3.14159265358979323846
@@ -18,8 +19,6 @@
 	(result).z = (a).z + (b).z * (scale); \
 	(result).w = (a).w + (b).w * (scale)
 
-extern void func_42a2a0(VIEWPOINT *result, float a, float b, float c, float d, float e, float f);
-extern void func_42c2c0(VIEWPOINT *viewpoint);
 extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
 extern float *func_43e200(object_3d_id_number id);
 extern void func_4676f0(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
@@ -39,12 +38,12 @@ ENTITY *create_bonus_entity(int bonus_type, VECTOR *position, INSTANCE_3D *objec
 	ENTITY *en = create_entity(ENTITY_TYPE_BONUS, ENTITY_ATTR_END);
 	VIEWPOINT viewpoint;
 
-	func_42c2c0(&viewpoint);
+	set_4d_identity_matrix(&viewpoint);
 	((BONUS_ENTITY *)en->data)->data_1c_0 = 1;
 	((BONUS_ENTITY *)en->data)->bonus_type = bonus_type;
 	((BONUS_ENTITY *)en->data)->data_1c_1 = 0;
 	((BONUS_ENTITY *)en->data)->object = object;
-	copy_viewpoint(&((BONUS_ENTITY *)en->data)->viewpoint, &viewpoint);
+	copy_matrix(&((BONUS_ENTITY *)en->data)->viewpoint, &viewpoint);
 	((BONUS_ENTITY *)en->data)->viewpoint.position = *position;
 	if (update)
 		insert_bonus_entity_into_update_list(en);
@@ -79,7 +78,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	id = func_43d500(get_misc_3d_database_id(), object_name);
 	object = func_436280(get_game_memory_pool(GAME_POOL_BONUS), id);
 	en = create_bonus_entity(bonus_type, &position, object, update);
-	func_42a2a0(&viewpoint, (float)RAD(30.0), (float)RAD(15.0), 0.0f, 0.0f, 0.0f, 0.0f);
+	get_4d_transformation_matrix(&viewpoint, (float)RAD(30.0), (float)RAD(15.0), 0.0f, 0.0f, 0.0f, 0.0f);
 	green_bonus_light.direction.x = viewpoint.zv.x;
 	green_bonus_light.direction.y = viewpoint.zv.y;
 	green_bonus_light.direction.z = viewpoint.zv.z;
@@ -116,7 +115,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	position = ((BONUS_ENTITY *)en->data)->viewpoint.position;
 	VECTOR_ADD_SCALED(position, position, normal, (bounding_box[3] - bounding_box[2]) * 0.5f + 0.25f);
 	((BONUS_ENTITY *)en->data)->viewpoint.position = position;
-	copy_viewpoint(&object->vp, &((BONUS_ENTITY *)en->data)->viewpoint);
+	copy_matrix(&object->vp, &((BONUS_ENTITY *)en->data)->viewpoint);
 	scale.x = x_scale;
 	scale.y = y_scale;
 	scale.z = z_scale;

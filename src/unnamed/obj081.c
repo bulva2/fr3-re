@@ -2,8 +2,7 @@
 
 #include <math.h>
 #include <vector.h>
-
-extern void func_42ce20(float angle, float *s, float *c);
+#include <matrix.h>
 
 // FUNCTION: 0x42ac90
 void FUN_0042ac90(VECTOR *v, float angle)
@@ -13,7 +12,7 @@ void FUN_0042ac90(VECTOR *v, float angle)
 	float x;
 	float y;
 
-	func_42ce20(angle, &s, &c);
+	get_sin_cos_pair(angle, &s, &c);
 	x = v->x;
 	y = v->y;
 	v->x = x * c + y * s;
@@ -28,7 +27,7 @@ void FUN_0042acf0(VECTOR *v, float angle)
 	float x;
 	float z;
 
-	func_42ce20(angle, &s, &c);
+	get_sin_cos_pair(angle, &s, &c);
 	x = v->x;
 	z = v->z;
 	v->x = x * c + z * s;
@@ -80,8 +79,8 @@ void FUN_0042ae70(VECTOR *out, float angle1, float angle2)
 	float s2;
 	float c2;
 
-	func_42ce20(angle1, &s1, &c1);
-	func_42ce20(angle2, &s2, &c2);
+	get_sin_cos_pair(angle1, &s1, &c1);
+	get_sin_cos_pair(angle2, &s2, &c2);
 	out->x = c2 * s1;
 	out->y = s2;
 	out->z = c2 * c1;
@@ -94,7 +93,7 @@ void FUN_0042aec0(VECTOR *out, float angle)
 	float s;
 	float c;
 
-	func_42ce20(angle, &s, &c);
+	get_sin_cos_pair(angle, &s, &c);
 	out->x = s;
 	out->y = 0.0f;
 	out->z = c;

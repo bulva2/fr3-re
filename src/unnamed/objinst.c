@@ -1,6 +1,7 @@
 /* Original names and file unknown (names are addresses): a pool of 3D object instances. */
 
 #include <vector.h>
+#include <matrix.h>
 
 #define MAX_OBJECT_INSTANCES 2000
 
@@ -26,7 +27,6 @@ typedef struct
 } OBJECT_INSTANCE;
 
 extern int func_4386b0(int object);
-extern void func_42a2a0(VIEWPOINT *result, float a, float b, float c, float d, float e, float f);
 
 OBJECT_INSTANCE object_instances[MAX_OBJECT_INSTANCES];
 int number_of_object_instances;
@@ -53,7 +53,7 @@ OBJECT_INSTANCE *func_43f430(int object)
 		instance = &object_instances[number_of_object_instances];
 		number_of_object_instances++;
 		func_4386b0(object);
-		func_42a2a0(&instance->viewpoint, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+		get_4d_transformation_matrix(&instance->viewpoint, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		instance->data_0 = 0;
 		instance->data_78 = 0;
 		instance->scale_x = 1.0f;
