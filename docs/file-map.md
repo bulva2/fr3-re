@@ -265,7 +265,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 254 | `495a30-497967` | 74 |  | \fr3\source\controls\controls.c |  |
 | 255 | `497970-498565` | 18 | 17 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
 | 256 | `498570-498c3d` | 12 | 11 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
-| 257 | `498c40-499d5d` | 22 | 16 | \fr3\source\unlock\reward.c | fr3/source/unlock/reward.c |
+| 257 | `498c40-499d5d` | 22 | 20 | \fr3\source\unlock\reward.c | fr3/source/unlock/reward.c |
 | 258 | `499d60-499ee5` | 9 | 9 | ? | unnamed/gameevnt.c |
 | 259 | `499ef0-49a436` | 7 | 7 | \fr3\source\game\gf_atr.c | fr3/source/game/gf_atr.c |
 | 260 | `49a440-49a4fd` | 7 | 7 | ? | unnamed/at49a440.c |
@@ -292,7 +292,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 281 | `4adf20-4afcbd` | 39 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
 | 282 | `4afcc0-4b0931` | 4 | 4 | ? | fr3/source/ui/ui_scrns/ui_cred.c |
 | 283 | `4b0940-4b1a16` | 10 |  | ? |  |
-| 284 | `4b1a20-4b288a` | 15 |  | ? |  |
+| 284 | `4b1a20-4b288a` | 15 | 15 | ? | fr3/source/ui/ui_scrns/ui_disp.c, fr3/source/ui/ui_scrns/ui_drdet.c |
 | 285 | `4b2890-4b2c07` | 5 | 5 | \fr3\source\ui\ui_scrns\ui_drivr.c | fr3/source/ui/ui_scrns/ui_drivr.c |
 | 286 | `4b2c10-4b3261` | 12 | 12 | ? | fr3/source/ui/ui_scrns/ui_drsel.c |
 | 287 | `4b3270-4b34fd` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_error.c |
@@ -381,7 +381,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 370 | `4d9a70-4d9e6f` | 13 | 13 | ? | unnamed/ob_init.c, unnamed/ob_list.c |
 | 371 | `4d9e70-4d9e7a` | 1 | 1 | ? | unnamed/ob_msgs.c |
 | 372 | `4d9e80-4da43b` | 3 | 2 | ? | unnamed/ob_updt.c |
-| 373 | `4da440-4da9f6` | 5 | 2 | ? | unnamed/ob_ents.c |
+| 373 | `4da440-4da9f6` | 5 | 5 | ? | unnamed/ob_ents.c |
 | 374 | `4daa00-4db2cb` | 25 | 24 | \fr3\source\entity\mobile\soundeff\soundeff.c + \fr3\source\entity\mobile\soundeff\se_creat.c | fr3/source/entity/mobile/soundeff/se_creat.c, fr3/source/entity/mobile/soundeff/soundeff.c |
 | 375 | `4db2d0-4db548` | 8 | 8 | \fr3\source\entity\mobile\soundeff\se_dstry.c | fr3/source/entity/mobile/soundeff/se_dstry.c |
 | 376 | `4db550-4db56e` | 1 | 1 | ? | unnamed/se_funcs.c |
@@ -441,7 +441,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 430 | `4eb370-4eb424` | 5 | 5 | ? | unnamed/session.c |
 | 431 | `4eb430-4eb48b` | 2 | 1 | ? | unnamed/ss_creat.c |
 | 432 | `4eb490-4eb598` | 4 | 4 | ? | unnamed/ss_dstry.c |
-| 433 | `4eb5a0-4ebecb` | 26 | 7 | ? | unnamed/ss_dt.c |
+| 433 | `4eb5a0-4ebecb` | 26 | 26 | ? | unnamed/ss_dt.c |
 | 434 | `4ebed0-4ebf2c` | 2 | 2 | ? | unnamed/ss_funcs.c |
 | 435 | `4ebf30-4ec4c8` | 4 | 4 | \fr3\source\entity\session\ss_init.c | fr3/source/entity/session/ss_init.c |
 | 436 | `4ec4d0-4ec897` | 11 | 11 | ? | unnamed/ss_list.c |

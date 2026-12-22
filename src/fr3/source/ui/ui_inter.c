@@ -50,7 +50,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_COMPETITION_SELECT:
 			return func_4af0f0();
 		case UI_MODULE_DRIVER_DETAILS:
-			return func_4b26b0();
+			return get_ui_driver_details_screen();
 		case UI_MODULE_DRIVER_STATS:
 			return get_ui_stats_screen();
 		case UI_MODULE_DRIVER_NAME_ENTRY:
@@ -127,7 +127,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_OPTIONS_CREDITS:
 			return get_ui_credits_screen();
 		case UI_MODULE_OPTIONS_DISPLAY:
-			return func_4b1e10();
+			return get_ui_display_options_screen();
 		case UI_MODULE_PAUSE_OPTIONS_PLAYER_1:
 		case UI_MODULE_PAUSE_OPTIONS_PLAYER_2:
 			return func_4bcd40();
