@@ -881,5 +881,11 @@ Worked:
 - Only `st(n)` numbers differ in a run of `fmul st(n)`: count the FPU stack by hand, ours multiplies by another value (ca_updt.c's shake, 18 instructions, 20,000 spellings of the wrong formula).
 - A comparison of two locals that decides nothing is a clamp whose result is never used (`current_time = CLAMP(current_time, 0.0f, time_length);`).
 
+- **Slots: read which parameter home is stored first.** psdread.c advances its file parameter and keeps the start in a local, not the other way round; that alone made the declaration search
+  converge (16 to 4). Then two loads in swapped registers were `&data[i]` instead of `data + i`.
+- A byte loaded and stored through a scratch register the original doesn't take from the rover: the copy goes through a local (`unsigned char pixel_data = *p++; *ptr = pixel_data;`), and
+  `mov dl,[p]; movsx edx,dl` is a `signed char` local copied to an int. Separate channel loops had their own counters (psdread.c, 11 to 0).
+- `cwde` after every call of a function that sign-extends already: its callers saw a prototype returning `short` (iff.h).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

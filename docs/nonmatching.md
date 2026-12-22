@@ -601,3 +601,14 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
 - Tried by climbing over spellings: both products as `*=` or in one expression, `spark_position = origin; spark_position += offset`,
   RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
   model (7 seconds each in C) instead of compiling random orders.
+
+## update_snow (0x46b4e0, object 146, not committed): one store and the stack slots
+
+The other 7 functions of the object match. The draft is only on the machine it was written on (`ref/snow/snow.c`, git-ignored, with the renames in
+app3d.c and misc3d.c as a patch). 4 instructions differ besides the stack slots: `particle->age = 0.0f` comes out right after `velocity.w = 0`, the original
+has it between the load and the store of `ground_height`, the last statement of the block. What got it there from 116: every vector is a local
+`VECTOR` (Watcom splits it into four floats, so its members sit in scattered slots); a full copy of the moved position (`VECTOR current`), whose y is
+compared; `random_int = RANDOM_NUMBER() - 0x4000;` as a statement of its own (else `* 2.1f` comes before `* (1.0f / 16384.0f)`).
+In inssched.c terms the store must depend on something late in the block. Ruled out: every position of the three plain stores, 6,500
+orders of the whole block, a block boundary before it (dead statements, `if (loop) ;`), `volatile`, an int store, chained and copied zeros,
+an address-taken `ground_height`, 1,500 loop and guard shapes.

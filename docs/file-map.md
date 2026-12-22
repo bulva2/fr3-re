@@ -68,7 +68,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 57 | `41ad10-41b9f1` | 16 |  | ? |  |
 | 58 | `41ba00-41bd37` | 3 | 2 | ? | unnamed/line16.c |
 | 59 | `41bd40-41bd85` | 4 | 4 | ? | unnamed/obj059.c |
-| 60 | `41bd90-41c5ee` | 3 |  | \modules5\graphics\pc\psdread.c |  |
+| 60 | `41bd90-41c5ee` | 3 | 3 | \modules5\graphics\pc\psdread.c | modules5/graphics/pc/psdread.c |
 | 61 | `41c5f0-41d68b` | 7 |  | ? |  |
 | 62 | `41d690-41e598` | 48 |  | \modules5\graphics\pc\d3dwrap.c |  |
 | 63 | `41e5a0-420bb8` | 16 |  | \modules5\graphics\pc\texfont.c |  |

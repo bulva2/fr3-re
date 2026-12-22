@@ -609,9 +609,9 @@ address,size,name,status,score
 0x0041bd60,1,func_41bd60,matching,100.00
 0x0041bd70,1,func_41bd70,matching,100.00
 0x0041bd80,5,func_41bd80,matching,100.00
-0x0041bd90,25,clear_psd_layers,todo,
-0x0041bdb0,77,load_psd_file,todo,
-0x0041be00,2030,load_psd_file_from_memory,todo,
+0x0041bd90,25,clear_psd_layers,matching,100.00
+0x0041bdb0,77,load_psd_file,matching,100.00
+0x0041be00,2030,load_psd_file_from_memory,matching,100.00
 0x0041c5f0,16,FUN_0041c5f0,todo,
 0x0041c600,65,FUN_0041c600,todo,
 0x0041c650,1318,FUN_0041c650,todo,

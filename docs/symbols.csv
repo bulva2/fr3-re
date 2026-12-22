@@ -483,6 +483,9 @@ address,name,kind,first seen
 0x0041bd60,func_41bd60_,code,src\unnamed\obj059.c
 0x0041bd70,func_41bd70_,code,src\unnamed\obj059.c
 0x0041bd80,func_41bd80_,code,src\unnamed\obj059.c
+0x0041bd90,clear_psd_layers_,code,src\modules5\graphics\pc\psdread.c
+0x0041bdb0,load_psd_file_,code,src\modules5\graphics\pc\psdread.c
+0x0041be00,load_psd_file_from_memory_,code,src\modules5\graphics\pc\psdread.c
 0x0041d990,func_41d990_,code,src\modules5\3d\pc\3dobjbuf.c
 0x0041dc10,func_41dc10_,code,src\unnamed\3dscene.c
 0x0041dd60,func_41dd60_,code,src\unnamed\d3dflush.c
@@ -5692,6 +5695,9 @@ address,name,kind,first seen
 0x0063746c,_data_63746c,data,src\unnamed\pixel.c
 0x00637470,_data_637470,data,src\unnamed\pixel.c
 0x00637474,_data_637474,data,src\unnamed\pixel.c
+0x00637b10,_psd_palette,data,src\modules5\graphics\pc\psdread.c
+0x00637f10,_psd_layers,data,src\modules5\graphics\pc\psdread.c
+0x00639910,_number_of_psd_layers,data,src\modules5\graphics\pc\psdread.c
 0x0063a030,_textsys_state_11,data,src\modules5\graphics\pc\textsys.c
 0x0063a034,_textsys_state_10,data,src\modules5\graphics\pc\textsys.c
 0x0063a038,_texture_formats,data,src\modules5\graphics\pc\textscrn.c
