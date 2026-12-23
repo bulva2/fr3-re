@@ -33,7 +33,7 @@ void initialise_ui_screens(void)
 	initialise_ui_pc_controls_screens();
 	initialise_ui_calibration_screens();
 	func_4a9690();
-	func_4abfa0();
+	initialise_ui_challenge_screens();
 	initialise_ui_cmode_screens();
 	initialise_ui_state_screens();
 	initialise_ui_competition_details_screens();

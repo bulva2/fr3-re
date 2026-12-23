@@ -32,7 +32,7 @@ extern void func_4a2fd0(UI_OBJECT *obj, UI_OBJECT *parent);
 extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern DATABASE_CAR *func_4ad8e0(void);								/* car of the selected challenge */
+extern DATABASE_CAR *get_selected_challenge_car(void);								/* car of the selected challenge */
 
 void instructions_screen_notify_function(UI_OBJECT *obj, int arg);
 void instructions_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -256,7 +256,7 @@ void instructions_button_highlighted_function(UI_OBJECT *obj, int arg)
 			error_printf("invalid skill level to get text for %d", difficulty_level);
 			break;
 	}
-	car = func_4ad8e0();
+	car = get_selected_challenge_car();
 	if (car && car->number_of_liveries <= 1)
 		set_ui_3d_object_translucency(ui_spray_can_model, 1, 0);
 	fn_set_ui_object_text[difficulty_value->type](difficulty_value, buffer);
@@ -280,7 +280,7 @@ void update_instructions_models(void)
 {
 	if (func_49c610() == 2 && !func_49c960())
 	{
-		if (func_4ad8e0()->number_of_liveries <= 1)
+		if (get_selected_challenge_car()->number_of_liveries <= 1)
 			setup_instructions_models(0);
 		else
 			setup_instructions_models(1);
@@ -307,7 +307,7 @@ void setup_instructions_models(int show_spray_can)
 	char *token_filename;
 
 	fn_set_ui_object_drawable[ui_car_model->obj->type](ui_car_model->obj, 1);
-	car = func_4ad8e0();
+	car = get_selected_challenge_car();
 	token_filename = car->token_filename;
 	if (show_spray_can)
 	{

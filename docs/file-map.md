@@ -287,7 +287,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 276 | `4a7780-4a7b18` | 6 | 6 | ? | unnamed/textbox.c |
 | 277 | `4a7b20-4a8c28` | 18 | 18 | ? | fr3/source/ui/ui_scrns/ui_audio.c |
 | 278 | `4a8c30-4a9688` | 22 | 22 | ? | fr3/source/ui/ui_scrns/ui_calib.c |
-| 279 | `4a9690-4ad8ef` | 67 |  | ? |  |
+| 279 | `4a9690-4ad8ef` | 67 | 37 | ? | fr3/source/ui/ui_scrns/ui_chall.c |
 | 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
 | 281 | `4adf20-4afcbd` | 39 | 39 | \fr3\source\ui\ui_scrns\ui_cmpds.c | fr3/source/ui/ui_scrns/ui_cmpds.c, fr3/source/ui/ui_scrns/ui_cmpsl.c |
 | 282 | `4afcc0-4b0931` | 4 | 4 | ? | fr3/source/ui/ui_scrns/ui_cred.c |

@@ -978,5 +978,9 @@ Worked:
 - `cond ? a : b` on two structs passed by value: a pointer local (`RGB_COLOUR *line_colour = cond ? &a : &b;`) evaluates the condition before the arguments are pushed (ui_cmpsl.c). A call as an `&&` operand
   whose value is loaded before the next call: a nested `if` with a block-scoped local (`if (a()) { int id = b()->id; if (c() == id && ...) ... else X; } else X;`).
 
+- **A local with an initial value that every `case` sets again** (ui_chall.c, `direction = 1;`): writing it in each case although the declaration has it already took 55 differing instructions to 11, declaration order the rest.
+- `mov dword [x],1` where ours loads the 1 into a register and stores it after the next load: the scheduler moved the load between the two halves. A `volatile` write of that one store fixed it (ui_chall.c, as in clip.c);
+  declaring the variable itself `volatile` broke six other functions.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -39,7 +39,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_NET_CAR_SELECT:
 			return func_4a9ec0();
 		case UI_MODULE_CHALLENGE_SELECT:
-			return func_4ac000();
+			return get_ui_challenge_screen();
 		case UI_MODULE_COLLECTION_MODE:
 		case UI_MODULE_MULTIPLAYER_MODE:
 			return get_ui_cmode_screen();
