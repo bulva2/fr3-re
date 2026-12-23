@@ -23,7 +23,7 @@ extern TEXSYS_DEVICE *data_5b36f0;
 
 extern void initialise_pixel_formats(void);
 extern void *func_417f90(void);
-extern void *FUN_00425160(int a, int b, int c, int d, int e, int f);
+extern void *create_texture_map(int a, int b, int c, int d, int e, int f);
 extern void func_417f70(void *p);
 extern int FUN_00417dc0(void *p, int flag);
 extern int func_417fa0(void *p);
@@ -78,7 +78,7 @@ int FUN_00423d60(void)
 	}
 	initialise_pixel_formats();
 	context = func_417f90();
-	textsys_state_11 = (int)FUN_00425160(8, 8, 1, 1, 0, 0);
+	textsys_state_11 = (int)create_texture_map(8, 8, 1, 1, 0, 0);
 	*(unsigned char *)(textsys_state_11 + 0xb) &= 0x87;
 	func_417f70((void *)textsys_state_11);
 	if (FUN_00417dc0((void *)textsys_state_11, 0))
@@ -96,7 +96,7 @@ int FUN_00423d60(void)
 		}
 		FUN_00417f10((void *)textsys_state_11, 0);
 	}
-	textsys_state_10 = (int)FUN_00425160(8, 8, 1, 1, 0, 0);
+	textsys_state_10 = (int)create_texture_map(8, 8, 1, 1, 0, 0);
 	*(unsigned char *)(textsys_state_10 + 0xb) &= 0x87;
 	func_417f70((void *)textsys_state_10);
 	if (FUN_00417dc0((void *)textsys_state_10, 0))

@@ -924,5 +924,13 @@ Worked:
   12 differing instructions to 0; a struct member alone gave 2). A device pointer kept in a slot over a division (`mov ecx,[device]; mov eax,[ecx]; ... idiv; push`): the division is written inside the
   call's arguments, without a local for it.
 
+- **A value stored as 16 bits that ours reloads from its slot first** (`mov [slot],eax; mov eax,[slot]; mov [edi],ax`) is an `unsigned short` local; as `unsigned int` every spelling
+  of the store kept the extra load (textuser.c `install_rgb_image`, 1 to 0, after 10,000 variants with the wrong type).
+- **A tie that jumps between "one register wrong, slots right" and "registers right, two slots swapped"** (textuser.c `install_one_bit_alpha_image`): first collect variants with 0 under `NOSLOTS=1`, then
+  climb on `200 * (difference without slots) + difference`, moving declarations between function, branch and row scope as well as within a block. Order alone, or either score alone, stopped at 1 and at 8. A dead `y = 0;` early in
+  the function was part of it. Twins need not have the same scopes: the colour functions declare `pixels` and `pitch` per branch, the alpha ones for the whole function.
+- **"N wrong" with every function OK** can be the jump table in front of a function: equal `case` groups with their labels exchanged (3dobjtex.c). Slots that no declaration order gives (offline
+  model): reuse an existing local for a later value instead of a new one, it makes the temp that is missing.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
