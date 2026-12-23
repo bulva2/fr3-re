@@ -625,3 +625,18 @@ Registers only: the original keeps `instance` in ESI and `id` in ECX (ours the o
 `cgtrace.py --solve` gets 0 by moving `instance` in front of `id`, both with savings 5. About 7,000 variants: `id` as a local, written out or both, `name`
 and `body` locals, `void *` parameters, the `if` in all four shapes, dead statements at every place. Best is 3: a dead `livery_id = id;` before the lookup
 turns ESI and ECX round, and leaves EAX/EDX. `set_car_livery` in cr_creat.c, the same code for a car entity, matches as written there.
+
+## ui_track.c and ui_troph.c (object 311, 0x4c41e0-0x4c7f4c): differing instructions by objdis.py (Dec 23 2026)
+
+One function of the wrong length makes match.py count the later ones of the file as wrong; use objdis.py here.
+
+- `track_notify_function` 0x4c4660: 8. `add ebx, 0x20` comes after the check call's setup, `track->reverse` is in EDX (ours ECX), slots -0x2c/-0x28 are swapped.
+  1,300 variants of the selected track block, loop shapes and declaration orders. cgtrace: `car_valid` created before `car_group`, or one temp less.
+- `track_group_highlighted_function` 0x4c4a40: 4. The icon object is loaded after the call that gives the graphic; a local for either is worse (6, 7).
+- `show_tracks` 0x4c4f00: 19. Not an ordering problem (cgtrace stops at 13); `else old_track = 0` is out of line in the original.
+- `show_track_high_scores` 0x4c58e0: 23. A savings tie: `car_group` needs one more reference.
+- `connect_trophy_icons` 0x4c6b40: 10, 3 without slots. `icons[i - row_length]` loads through one instruction, the original has `shl; lea; mov`.
+- `set_trophy_icon_colours` 0x4c7140: 6, two of the four unlocked counters' slots. Five climbs over declaration order and scope stop at 6.
+- `trophy_3d_object_loaded_function` 0x4c7890: 24, 5 without slots. The store of `position.w` is dead in ours and dropped, the original keeps it. Reads of `w`
+  at every place, copies, pointers and arrays don't bring it back; `volatile` changes the rest.
+- `initialise_trophy_tokens` 0x4c7be0: 0 without slots, 2 with them.

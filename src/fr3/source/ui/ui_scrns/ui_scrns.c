@@ -68,8 +68,8 @@ void initialise_ui_screens(void)
 	initialise_ui_freq_screens();
 	initialise_ui_start_screens();
 	initialise_ui_wheel_screens();
-	func_4c41e0();
-	func_4c5c20();
+	initialise_ui_track_select_screens();
+	initialise_ui_trophy_collection_screens();
 	initialise_ui_cmpin_screens();
 	initialise_ui_rndin_screens();
 	initialise_ui_net_create_screens();

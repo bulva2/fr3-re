@@ -994,5 +994,9 @@ Worked:
 - A constant argument loaded again and again in another register order: the same four constants as a colour struct (`colour.r = 0xff; ...`) at the top of the function (ui_rewrd.c). A load after a store where ours swaps them: the
   local whose address was passed is read as `volatile`. `if (!a && !b && !c) { ... } return 1;` against early returns decides whether the 1 is loaded again.
 
+- **Object 311 (ui_track.c, ui_troph.c):** a statement both branches end in was written once after the `if`/`else` (4c4df0); a `switch` on a field tested just before
+  uses the field both times, no local (4c7be0, 23 to 0 without slots); `x = f(); x -= c;` in two statements moves the 75-instruction block edge (4c7750); a pointer to the element
+  (`link_ptr = &icons[i];`) read in one branch only gives an address computed before the test (4c6b40, 57 to 3 without slots).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

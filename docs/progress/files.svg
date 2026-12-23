@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2070" viewBox="0 0 900 2070" role="img" aria-label="fr3.exe: 53.89% decompiled, 470 of 563 object files complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2114" viewBox="0 0 900 2114" role="img" aria-label="fr3.exe: 54.03% decompiled, 470 of 563 object files complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -17,18 +17,18 @@
     .muted { fill: #9198a1; }
   }
 </style>
-<rect class="card" x="4.5" y="4.5" width="891" height="2061" rx="6"/>
+<rect class="card" x="4.5" y="4.5" width="891" height="2105" rx="6"/>
 <text x="24" y="46" font-size="22" font-weight="600">fr3.exe</text>
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
-<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">53.89%</text>
+<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">54.03%</text>
 <rect class="track" x="24" y="60" width="852" height="12" rx="6"/>
-<rect class="done" x="24" y="60" width="459.15" height="12" rx="6"/>
-<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">74.20% <tspan class="muted" font-size="12" font-weight="400">5,039 / 6,791 fn</tspan></text>
-<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">94.39%</text>
-<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.64%</text>
+<rect class="done" x="24" y="60" width="460.34" height="12" rx="6"/>
+<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">75.07% <tspan class="muted" font-size="12" font-weight="400">5,099 / 6,792 fn</tspan></text>
+<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">92.58%</text>
+<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.24%</text>
 <rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">470 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
-<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 470   <tspan class="part">■</tspan> in progress 43   <tspan class="track">■</tspan> not started 50</text>
+<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 470   <tspan class="part">■</tspan> in progress 45   <tspan class="track">■</tspan> not started 48</text>
 <text class="muted" x="24" y="208" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="198" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="198" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -351,7 +351,7 @@
 <rect class="done" x="848" y="446" width="11" height="11" rx="2"><title>#308 fr3/source/ui/ui_scrns/ui_start.c: 7 / 7 (430 B)</title></rect>
 <rect class="part" x="862" y="446" width="11" height="11" rx="2"><title>#309 fr3/source/ui/ui_scrns/ui_state.c: 4 / 5 (1,006 B)</title></rect>
 <rect class="done" x="260" y="460" width="11" height="11" rx="2"><title>#310 fr3/source/ui/ui_scrns/ui_stats.c: 12 / 12 (1,227 B)</title></rect>
-<rect class="track" x="274" y="460" width="11" height="11" rx="2"><title>#311 no source: 0 / 59 (15,021 B)</title></rect>
+<rect class="part" x="274" y="460" width="11" height="11" rx="2"><title>#311 fr3/source/ui/ui_scrns/ui_track.c, fr3/source/ui/ui_scrns/ui_troph.c: 12 / 60 (15,021 B)</title></rect>
 <rect class="done" x="288" y="460" width="11" height="11" rx="2"><title>#312 fr3/source/ui/ui_scrns/ui_wheel.c: 28 / 28 (6,954 B)</title></rect>
 <rect class="done" x="302" y="460" width="11" height="11" rx="2"><title>#313 fr3/source/ui/ui_scrns/ui_pccon.c: 12 / 12 (5,037 B)</title></rect>
 <rect class="part" x="316" y="460" width="11" height="11" rx="2"><title>#314 fr3/source/ui/ui_scrns/ui_cmpr.c: 13 / 14 (1,692 B)</title></rect>
@@ -465,7 +465,7 @@
 <rect class="track" x="344" y="508" width="11" height="11" rx="2"><title>#421 no source: 0 / 17 (6,165 B)</title></rect>
 <rect class="track" x="358" y="508" width="11" height="11" rx="2"><title>#422 no source: 0 / 22 (5,849 B)</title></rect>
 <rect class="done" x="372" y="508" width="11" height="11" rx="2"><title>#423 fr3/source/entity/people/driver/ai/behave/bh_race.c: 3 / 3 (627 B)</title></rect>
-<rect class="track" x="386" y="508" width="11" height="11" rx="2"><title>#424 no source: 0 / 18 (4,077 B)</title></rect>
+<rect class="part" x="386" y="508" width="11" height="11" rx="2"><title>#424 fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c: 0 / 18 (4,077 B)</title></rect>
 <rect class="done" x="400" y="508" width="11" height="11" rx="2"><title>#425 unnamed/sc_creat.c: 2 / 2 (101 B)</title></rect>
 <rect class="done" x="414" y="508" width="11" height="11" rx="2"><title>#426 unnamed/sc_dstry.c: 2 / 2 (72 B)</title></rect>
 <rect class="done" x="428" y="508" width="11" height="11" rx="2"><title>#427 unnamed/sc_funcs.c: 1 / 1 (15 B)</title></rect>
@@ -679,11 +679,11 @@
 <rect class="done" x="520" y="894" width="84.9" height="10" rx="5"/>
 <text x="876" y="903" font-size="13" text-anchor="end">31.4%</text>
 <text x="24" y="925" font-size="13">Game UI &amp; Screens (fr3)</text>
-<text class="muted" x="508" y="925" font-size="12" text-anchor="end">61 obj · 809 / 1,058 fn · 36 KB left</text>
+<text class="muted" x="508" y="925" font-size="12" text-anchor="end">61 obj · 821 / 1,059 fn · 34 KB left</text>
 <rect class="track" x="520" y="916" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="916" width="223.1" height="10" rx="5"/>
-<rect class="done" x="520" y="916" width="217.3" height="10" rx="5"/>
-<text x="876" y="925" font-size="13" text-anchor="end">80.5%</text>
+<rect class="part" x="520" y="916" width="244.5" height="10" rx="5"/>
+<rect class="done" x="520" y="916" width="219.7" height="10" rx="5"/>
+<text x="876" y="925" font-size="13" text-anchor="end">81.4%</text>
 <text x="24" y="947" font-size="13">Entities (fr3)</text>
 <text class="muted" x="508" y="947" font-size="12" text-anchor="end">175 obj · 962 / 1,131 fn · 43 KB left</text>
 <rect class="track" x="520" y="938" width="270" height="10" rx="5"/>
@@ -853,83 +853,92 @@
 <rect class="track" x="520" y="1678" width="270" height="10" rx="5"/>
 <rect class="part" x="520" y="1678" width="216.0" height="10" rx="5"/>
 <text x="876" y="1687" font-size="13" text-anchor="end">4 / 5</text>
-<text class="muted" x="56" y="1709" font-size="13" text-anchor="end">314</text>
-<text x="68" y="1709" font-size="13"><title>fr3/source/ui/ui_scrns/ui_cmpr.c</title>ui_cmpr.c</text>
+<text class="muted" x="56" y="1709" font-size="13" text-anchor="end">311</text>
+<text x="68" y="1709" font-size="13"><title>fr3/source/ui/ui_scrns/ui_track.c, fr3/source/ui/ui_scrns/ui_troph.c</title>ui_track.c, ui_troph.c</text>
 <rect class="track" x="520" y="1700" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1700" width="250.7" height="10" rx="5"/>
-<text x="876" y="1709" font-size="13" text-anchor="end">13 / 14</text>
-<text class="muted" x="56" y="1731" font-size="13" text-anchor="end">320</text>
-<text x="68" y="1731" font-size="13"><title>fr3/source/ui/ui_scrns/ui_ntser.c</title>ui_ntser.c</text>
+<rect class="part" x="520" y="1700" width="54.0" height="10" rx="5"/>
+<text x="876" y="1709" font-size="13" text-anchor="end">12 / 60</text>
+<text class="muted" x="56" y="1731" font-size="13" text-anchor="end">314</text>
+<text x="68" y="1731" font-size="13"><title>fr3/source/ui/ui_scrns/ui_cmpr.c</title>ui_cmpr.c</text>
 <rect class="track" x="520" y="1722" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1722" width="249.2" height="10" rx="5"/>
-<text x="876" y="1731" font-size="13" text-anchor="end">12 / 13</text>
-<text class="muted" x="56" y="1753" font-size="13" text-anchor="end">323</text>
-<text x="68" y="1753" font-size="13"><title>fr3/source/ui/ui_scrns/ui_dhsc.c, fr3/source/ui/ui_scrns/ui_ntgli.c</title>ui_dhsc.c, ui_ntgli.c</text>
+<rect class="part" x="520" y="1722" width="250.7" height="10" rx="5"/>
+<text x="876" y="1731" font-size="13" text-anchor="end">13 / 14</text>
+<text class="muted" x="56" y="1753" font-size="13" text-anchor="end">320</text>
+<text x="68" y="1753" font-size="13"><title>fr3/source/ui/ui_scrns/ui_ntser.c</title>ui_ntser.c</text>
 <rect class="track" x="520" y="1744" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1744" width="262.9" height="10" rx="5"/>
-<text x="876" y="1753" font-size="13" text-anchor="end">37 / 38</text>
-<text class="muted" x="56" y="1775" font-size="13" text-anchor="end">346</text>
-<text x="68" y="1775" font-size="13"><title>unnamed/mb_intrp.c</title>mb_intrp.c</text>
+<rect class="part" x="520" y="1744" width="249.2" height="10" rx="5"/>
+<text x="876" y="1753" font-size="13" text-anchor="end">12 / 13</text>
+<text class="muted" x="56" y="1775" font-size="13" text-anchor="end">323</text>
+<text x="68" y="1775" font-size="13"><title>fr3/source/ui/ui_scrns/ui_dhsc.c, fr3/source/ui/ui_scrns/ui_ntgli.c</title>ui_dhsc.c, ui_ntgli.c</text>
 <rect class="track" x="520" y="1766" width="270" height="10" rx="5"/>
-<text x="876" y="1775" font-size="13" text-anchor="end">0 / 1</text>
-<text class="muted" x="56" y="1797" font-size="13" text-anchor="end">372</text>
-<text x="68" y="1797" font-size="13"><title>unnamed/ob_updt.c</title>ob_updt.c</text>
+<rect class="part" x="520" y="1766" width="262.9" height="10" rx="5"/>
+<text x="876" y="1775" font-size="13" text-anchor="end">37 / 38</text>
+<text class="muted" x="56" y="1797" font-size="13" text-anchor="end">346</text>
+<text x="68" y="1797" font-size="13"><title>unnamed/mb_intrp.c</title>mb_intrp.c</text>
 <rect class="track" x="520" y="1788" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1788" width="180.0" height="10" rx="5"/>
-<text x="876" y="1797" font-size="13" text-anchor="end">2 / 3</text>
-<text class="muted" x="56" y="1819" font-size="13" text-anchor="end">374</text>
-<text x="68" y="1819" font-size="13"><title>fr3/source/entity/mobile/soundeff/se_creat.c, fr3/source/entity/mobile/soundeff/soundeff.c</title>se_creat.c, soundeff.c</text>
+<text x="876" y="1797" font-size="13" text-anchor="end">0 / 1</text>
+<text class="muted" x="56" y="1819" font-size="13" text-anchor="end">372</text>
+<text x="68" y="1819" font-size="13"><title>unnamed/ob_updt.c</title>ob_updt.c</text>
 <rect class="track" x="520" y="1810" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1810" width="259.2" height="10" rx="5"/>
-<text x="876" y="1819" font-size="13" text-anchor="end">24 / 25</text>
-<text class="muted" x="56" y="1841" font-size="13" text-anchor="end">413</text>
-<text x="68" y="1841" font-size="13"><title>fr3/source/entity/people/director/director.c, fr3/source/entity/people/driver/driver.c</title>director.c, driver.c</text>
+<rect class="part" x="520" y="1810" width="180.0" height="10" rx="5"/>
+<text x="876" y="1819" font-size="13" text-anchor="end">2 / 3</text>
+<text class="muted" x="56" y="1841" font-size="13" text-anchor="end">374</text>
+<text x="68" y="1841" font-size="13"><title>fr3/source/entity/mobile/soundeff/se_creat.c, fr3/source/entity/mobile/soundeff/soundeff.c</title>se_creat.c, soundeff.c</text>
 <rect class="track" x="520" y="1832" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1832" width="250.7" height="10" rx="5"/>
-<text x="876" y="1841" font-size="13" text-anchor="end">13 / 14</text>
-<text class="muted" x="56" y="1863" font-size="13" text-anchor="end">431</text>
-<text x="68" y="1863" font-size="13"><title>unnamed/ss_creat.c</title>ss_creat.c</text>
+<rect class="part" x="520" y="1832" width="259.2" height="10" rx="5"/>
+<text x="876" y="1841" font-size="13" text-anchor="end">24 / 25</text>
+<text class="muted" x="56" y="1863" font-size="13" text-anchor="end">413</text>
+<text x="68" y="1863" font-size="13"><title>fr3/source/entity/people/director/director.c, fr3/source/entity/people/driver/driver.c</title>director.c, driver.c</text>
 <rect class="track" x="520" y="1854" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1854" width="135.0" height="10" rx="5"/>
-<text x="876" y="1863" font-size="13" text-anchor="end">1 / 2</text>
-<text class="muted" x="56" y="1885" font-size="13" text-anchor="end">514</text>
-<text x="68" y="1885" font-size="13"><title>unnamed/obj514.c</title>obj514.c</text>
+<rect class="part" x="520" y="1854" width="250.7" height="10" rx="5"/>
+<text x="876" y="1863" font-size="13" text-anchor="end">13 / 14</text>
+<text class="muted" x="56" y="1885" font-size="13" text-anchor="end">424</text>
+<text x="68" y="1885" font-size="13"><title>fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c</title>bh_game.c, sector.c</text>
 <rect class="track" x="520" y="1876" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1876" width="154.3" height="10" rx="5"/>
-<text x="876" y="1885" font-size="13" text-anchor="end">4 / 7</text>
-<text class="muted" x="56" y="1907" font-size="13" text-anchor="end">526</text>
-<text x="68" y="1907" font-size="13"><title>fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c</title>debug3d.c, wheeleff.c</text>
+<text x="876" y="1885" font-size="13" text-anchor="end">0 / 18</text>
+<text class="muted" x="56" y="1907" font-size="13" text-anchor="end">431</text>
+<text x="68" y="1907" font-size="13"><title>unnamed/ss_creat.c</title>ss_creat.c</text>
 <rect class="track" x="520" y="1898" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1898" width="228.5" height="10" rx="5"/>
-<text x="876" y="1907" font-size="13" text-anchor="end">22 / 26</text>
-<text class="muted" x="56" y="1929" font-size="13" text-anchor="end">530</text>
-<text x="68" y="1929" font-size="13"><title>unnamed/draw3d.c</title>draw3d.c</text>
+<rect class="part" x="520" y="1898" width="135.0" height="10" rx="5"/>
+<text x="876" y="1907" font-size="13" text-anchor="end">1 / 2</text>
+<text class="muted" x="56" y="1929" font-size="13" text-anchor="end">514</text>
+<text x="68" y="1929" font-size="13"><title>unnamed/obj514.c</title>obj514.c</text>
 <rect class="track" x="520" y="1920" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1920" width="257.7" height="10" rx="5"/>
-<text x="876" y="1929" font-size="13" text-anchor="end">21 / 22</text>
-<text class="muted" x="56" y="1951" font-size="13" text-anchor="end">541</text>
-<text x="68" y="1951" font-size="13"><title>fr3/source/database/db_body.c</title>db_body.c</text>
+<rect class="part" x="520" y="1920" width="154.3" height="10" rx="5"/>
+<text x="876" y="1929" font-size="13" text-anchor="end">4 / 7</text>
+<text class="muted" x="56" y="1951" font-size="13" text-anchor="end">526</text>
+<text x="68" y="1951" font-size="13"><title>fr3/source/app3d/debug3d.c, fr3/source/app3d/wheeleff.c</title>debug3d.c, wheeleff.c</text>
 <rect class="track" x="520" y="1942" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1942" width="212.1" height="10" rx="5"/>
-<text x="876" y="1951" font-size="13" text-anchor="end">11 / 14</text>
-<text class="muted" x="56" y="1973" font-size="13" text-anchor="end">543</text>
-<text x="68" y="1973" font-size="13"><title>fr3/source/database/db_car.c</title>db_car.c</text>
+<rect class="part" x="520" y="1942" width="228.5" height="10" rx="5"/>
+<text x="876" y="1951" font-size="13" text-anchor="end">22 / 26</text>
+<text class="muted" x="56" y="1973" font-size="13" text-anchor="end">530</text>
+<text x="68" y="1973" font-size="13"><title>unnamed/draw3d.c</title>draw3d.c</text>
 <rect class="track" x="520" y="1964" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1964" width="249.2" height="10" rx="5"/>
-<text x="876" y="1973" font-size="13" text-anchor="end">12 / 13</text>
-<text class="muted" x="56" y="1995" font-size="13" text-anchor="end">551</text>
-<text x="68" y="1995" font-size="13"><title>fr3/source/database/db_tyre.c</title>db_tyre.c</text>
+<rect class="part" x="520" y="1964" width="257.7" height="10" rx="5"/>
+<text x="876" y="1973" font-size="13" text-anchor="end">21 / 22</text>
+<text class="muted" x="56" y="1995" font-size="13" text-anchor="end">541</text>
+<text x="68" y="1995" font-size="13"><title>fr3/source/database/db_body.c</title>db_body.c</text>
 <rect class="track" x="520" y="1986" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1986" width="250.7" height="10" rx="5"/>
-<text x="876" y="1995" font-size="13" text-anchor="end">13 / 14</text>
-<text class="muted" x="56" y="2017" font-size="13" text-anchor="end">556</text>
-<text x="68" y="2017" font-size="13"><title>fr3/source/backrend/backrend.c, unnamed/replay.c</title>backrend.c, replay.c</text>
+<rect class="part" x="520" y="1986" width="212.1" height="10" rx="5"/>
+<text x="876" y="1995" font-size="13" text-anchor="end">11 / 14</text>
+<text class="muted" x="56" y="2017" font-size="13" text-anchor="end">543</text>
+<text x="68" y="2017" font-size="13"><title>fr3/source/database/db_car.c</title>db_car.c</text>
 <rect class="track" x="520" y="2008" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="2008" width="131.4" height="10" rx="5"/>
-<text x="876" y="2017" font-size="13" text-anchor="end">18 / 37</text>
-<text class="muted" x="56" y="2039" font-size="13" text-anchor="end">558</text>
-<text x="68" y="2039" font-size="13"><title>unnamed/competit.c</title>competit.c</text>
+<rect class="part" x="520" y="2008" width="249.2" height="10" rx="5"/>
+<text x="876" y="2017" font-size="13" text-anchor="end">12 / 13</text>
+<text class="muted" x="56" y="2039" font-size="13" text-anchor="end">551</text>
+<text x="68" y="2039" font-size="13"><title>fr3/source/database/db_tyre.c</title>db_tyre.c</text>
 <rect class="track" x="520" y="2030" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="2030" width="160.3" height="10" rx="5"/>
-<text x="876" y="2039" font-size="13" text-anchor="end">19 / 32</text>
+<rect class="part" x="520" y="2030" width="250.7" height="10" rx="5"/>
+<text x="876" y="2039" font-size="13" text-anchor="end">13 / 14</text>
+<text class="muted" x="56" y="2061" font-size="13" text-anchor="end">556</text>
+<text x="68" y="2061" font-size="13"><title>fr3/source/backrend/backrend.c, unnamed/replay.c</title>backrend.c, replay.c</text>
+<rect class="track" x="520" y="2052" width="270" height="10" rx="5"/>
+<rect class="part" x="520" y="2052" width="131.4" height="10" rx="5"/>
+<text x="876" y="2061" font-size="13" text-anchor="end">18 / 37</text>
+<text class="muted" x="56" y="2083" font-size="13" text-anchor="end">558</text>
+<text x="68" y="2083" font-size="13"><title>unnamed/competit.c</title>competit.c</text>
+<rect class="track" x="520" y="2074" width="270" height="10" rx="5"/>
+<rect class="part" x="520" y="2074" width="160.3" height="10" rx="5"/>
+<text x="876" y="2083" font-size="13" text-anchor="end">19 / 32</text>
 </svg>

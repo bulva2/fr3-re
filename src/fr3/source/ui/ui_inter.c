@@ -144,9 +144,9 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_START:
 			return get_ui_start_screen();
 		case UI_MODULE_TRACK_SELECT:
-			return func_4c4920();
+			return get_ui_track_select_screen();
 		case UI_MODULE_TROPHY_COLLECTION:
-			return func_4c5c90();
+			return get_ui_trophy_collection_screen();
 		case UI_MODULE_ROUND_INTRO:
 			return get_ui_rndin_screen();
 		case UI_MODULE_COMPETITION_INTRO:
