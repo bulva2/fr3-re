@@ -1855,13 +1855,13 @@ address,size,name,status,score
 0x00465960,6,set_render_static_shadow_textures,matching,100.00
 0x00465970,832,insert_car_projections_into_track,matching,100.00
 0x00465cb0,150,scan_track_reflection_sectors_into_3d_scene,matching,100.00
-0x00465d50,1288,scan_track_sectors_into_3d_scene,nonmatching,90.50
+0x00465d50,1288,scan_track_sectors_into_3d_scene,matching,100.00
 0x00466260,506,scan_track_objects_into_3d_scene,matching,100.00
 0x00466460,699,construct_track_sector_shadows,matching,100.00
 0x00466720,69,get_car_track_shadow_strength,matching,100.00
 0x00466770,152,get_car_track_shadow_height_strength_factor,matching,100.00
 0x00466810,678,get_car_track_shadow_dimensions,matching,100.00
-0x00466ac0,593,initialise_track_sector_occlusion,nonmatching,90.71
+0x00466ac0,593,initialise_track_sector_occlusion,matching,100.00
 0x00466d20,241,get_track_sector_occluded,matching,100.00
 0x00466e20,51,FUN_00466e20,todo,
 0x00466e60,83,func_466e60,todo,

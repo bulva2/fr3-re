@@ -946,6 +946,11 @@ Worked:
 - **Slots wrong, instructions right: don't climb, invert.** When every variable has its own slot, two locals of the same class (equal savings, and often more) simply swap slots when their declarations
   swap. So put the *other* locals (pointers, counters) at random places, compile, read which declaration gives which slot, permute the variables so that each gets its original slot, compile again.
   trackqd.c `is_position_in_quadtree_triangle`: 500,000 variants of climbing stopped at one swapped pair, this gave 52 solutions in 45 seconds (2,000 compiles).
+- **The list behind equal savings and stack slots is sorted by the number of references** (OW `dataflo.c` `RoughSortTemps`: every operand and result, weighted by loop depth, before register allocation).
+  A variable in the wrong place there needs more or fewer references in the source: `centre.x = a + b; ... centre.x *= 0.5f;` instead of `centre.x = (a + b) * 0.5f;` gives the same code but put
+  trackscn.c's `centre` in front of the counter (9 slots, after 26,000 variants of everything else). A tie between two clamped ranges broke with the unclamped values in locals of their own
+  (`xmin_index = x_index - distance; xmin = CLAMP(xmin_index, ...);`, all four in x, z order).
+- **Logical orders first** (x y z w, r g b a, min before max, x before z): the statements of all these solutions were in that order. Shuffle whole groups before single lines.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -623,18 +623,3 @@ Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was w
   ours `point` first. The slots follow the conflict list, so `point` must have the savings of the hoisted temps (82; ours has 103, a copy in a
   local 102). Ruled out: about 90,000 variants (declaration orders, the tests' shapes, locals for the camera, the mesh and the index, a copy of `point` outside and
   inside the loop, its address taken).
-
-## trackscn.c (object 139, \modules5\track\trackscn.c, 0x465930-0x466e11): 12/14 (Dec 22 2026)
-
-The name is TIR's. The draft is only on the machine it was written on (`ref/wip/trackscn.c`, git-ignored). Both open functions have the right
-instructions; each is one tie in the compiler away.
-
-- **`scan_track_sectors_into_3d_scene` (0x465d50), 14 of 400 instructions:** `xmin` and `zmin` have each other's registers (EBX, ECX). `xmin`, `xmax`, `zmin`,
-  `zmax` and `scan_origin` have equal savings (24845). `cgtrace.py --solve` gets to 6 with "one more of 24845", or `xmax` created before `zmin`.
-  What got it from 72 to 18: the visible case written first (`if (is_3d_sphere_visible(..)) { ... } else { tyremarks }`), not the `!` form.
-  Ruled out: all 13,824 orders of the three groups of statements (calculate, clamp, make relative); the clamp as `MIN`/`MAX` or `if`s; separate
-  variables for the relative range; locals for the grid size, distance, origin and row; 40 kinds of dead statement at every position.
-- **`initialise_track_sector_occlusion` (0x466ac0), 9 of 183, slots only:** `number_of_visible_occluders` gets -0x18 and pushes `centre.y/z/w` down by one; the
-  original has it behind them (-0x24). The original's order is the order in which the allocator puts the variables in memory, ours comes out of the
-  unstable sort of the stack temps. Declaration order never moves these slots (26,000 variants). Also ruled out: `centre` as four floats or at
-  function scope, the count increased in the `for`, indexing by the count, 28 spellings that add or remove a temp, up to three together.

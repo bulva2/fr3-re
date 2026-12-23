@@ -147,7 +147,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 136 | `463300-46407c` | 13 | 13 | \modules5\track\trackqd.c | modules5/track/trackqd.c |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
-| 139 | `465930-466e11` | 14 | 12 | ? | modules5/track/trackscn.c |
+| 139 | `465930-466e11` | 14 | 14 | ? | modules5/track/trackscn.c |
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
 | 141 | `467f10-468f24` | 12 | 12 | ? | modules5/track/tracklin.c |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |

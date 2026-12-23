@@ -266,24 +266,26 @@ void scan_track_reflection_sectors_into_3d_scene(int visible_scan_sector_distanc
 // FUNCTION: 0x465d50
 int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_distance, VECTOR *scan_origin, VISIBLE_SECTOR *visible_sectors, int maximum_number_of_visible_sectors)
 {
-	int z;
-	int x;
+	int xmax_index;
 	int xmax;
-	int zmax;
-	int x_index;
-	int z_index;
-	int visible_offset;
+	int zmax_index;
+	int row;
 	VECTOR x_step;
-	VECTOR z_step;
-	VECTOR row_centre;
-	int zmin;
-	float max_distance;
-	TRACK_SECTOR **sector_row;
-	TRACK_SECTOR *this_sector;
 	int xmin;
+	int x_index;
+	int z;
+	int z_index;
+	VECTOR z_step;
+	int xmin_index;
+	int zmin;
+	int zmin_index;
+	float max_distance;
+	int x;
+	int visible_offset;
+	int zmax;
+	VECTOR row_centre;
 	int scan_distance;
-	VECTOR sector_centre;
-	int range;
+
 	max_distance = visible_scan_sector_distance + 0.5f;
 	max_distance *= max_distance;
 	float_to_int(max_distance, &scan_distance);
@@ -302,22 +304,23 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 	z_step.y = 0.0f;
 	z_step.w = 0.0f;
 	row_centre.z = track_data.sector_position_z + x_step.x * 0.5f;
-	xmax = x_index + visible_scan_sector_distance;
-	zmin = z_index - visible_scan_sector_distance;
-	xmin = x_index - visible_scan_sector_distance;
-	zmax = z_index + visible_scan_sector_distance;
-	xmin = CLAMP(xmin, 0, track_data.sector_grid_width - 1);
-	xmax = CLAMP(xmax, 0, track_data.sector_grid_width - 1);
-	zmin = CLAMP(zmin, 0, track_data.sector_grid_height - 1);
-	zmax = CLAMP(zmax, 0, track_data.sector_grid_height - 1);
+	xmin_index = -visible_scan_sector_distance + x_index;
+	zmin_index = -visible_scan_sector_distance + z_index;
+	xmax_index = visible_scan_sector_distance + x_index;
+	zmax_index = visible_scan_sector_distance + z_index;
+	xmin = CLAMP(xmin_index, 0, track_data.sector_grid_width - 1);
+	xmax = CLAMP(xmax_index, 0, track_data.sector_grid_width - 1);
+	zmin = CLAMP(zmin_index, 0, track_data.sector_grid_height - 1);
+	zmax = CLAMP(zmax_index, 0, track_data.sector_grid_height - 1);
 	xmin -= x_index;
 	xmax -= x_index;
 	zmin -= z_index;
 	zmax -= z_index;
-	row_centre.x += z_step.x * (z_index + zmin);
-	row_centre.y += z_step.y * (z_index + zmin);
-	row_centre.z += z_step.z * (z_index + zmin);
-	row_centre.w += z_step.w * (z_index + zmin);
+	row = z_index + zmin;
+	row_centre.x += z_step.x * row;
+	row_centre.y += z_step.y * row;
+	row_centre.z += z_step.z * row;
+	row_centre.w += z_step.w * row;
 	for (z = zmin; z <= zmax; z++)
 	{
 		TRACK_SECTOR **sector_row = track_data.sector_grid[z_index + z];
@@ -684,24 +687,28 @@ void initialise_track_sector_occlusion(int player_index)
 	int count;
 	TRACK_VISIBLE_OCCLUDER *visible_occluder;
 	int number_of_visible_occluders;
+	VECTOR normal;
+
 	number_of_occluders = get_track_number_of_occluders();
 	number_of_visible_occluders = 0;
 	occluder = track_occlusion_info.occluders;
 	visible_occluder = track_occlusion_info.visible_occluders[player_index];
 	for (count = 0; count < number_of_occluders; count++)
 	{
-		VECTOR view_normal1;
-		VECTOR relative;
-		VECTOR up;
-		VECTOR normal;
-		VECTOR relative2;
-		VECTOR view_normal2;
-		VECTOR relative1;
-		float view_distance;
 		VECTOR centre;
-		centre.x = (occluder[count].point1.x + occluder[count].point2.x) * 0.5f;
-		centre.y = (occluder[count].point1.y + occluder[count].point2.y) * 0.5f;
-		centre.z = (occluder[count].point1.z + occluder[count].point2.z) * 0.5f;
+		VECTOR relative;
+		VECTOR relative2;
+		VECTOR view_normal1;
+		VECTOR relative1;
+		VECTOR view_normal2;
+		VECTOR up;
+
+		centre.x = occluder[count].point1.x + occluder[count].point2.x;
+		centre.y = occluder[count].point1.y + occluder[count].point2.y;
+		centre.z = occluder[count].point1.z + occluder[count].point2.z;
+		centre.x *= 0.5f;
+		centre.y *= 0.5f;
+		centre.z *= 0.5f;
 		centre.w = occluder[count].point1.w + occluder[count].point2.w;
 		relative.x = centre.x - visual_3d_vp->position.x;
 		relative.y = centre.y - visual_3d_vp->position.y;
