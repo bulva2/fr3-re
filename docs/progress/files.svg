@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2026" viewBox="0 0 900 2026" role="img" aria-label="fr3.exe: 42.19% decompiled, 452 of 563 object files complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2026" viewBox="0 0 900 2026" role="img" aria-label="fr3.exe: 42.54% decompiled, 453 of 563 object files complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -20,15 +20,15 @@
 <rect class="card" x="4.5" y="4.5" width="891" height="2017" rx="6"/>
 <text x="24" y="46" font-size="22" font-weight="600">fr3.exe</text>
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
-<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">42.19%</text>
+<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">42.54%</text>
 <rect class="track" x="24" y="60" width="852" height="12" rx="6"/>
-<rect class="done" x="24" y="60" width="359.43" height="12" rx="6"/>
-<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">66.08% <tspan class="muted" font-size="12" font-weight="400">4,488 / 6,792 fn</tspan></text>
-<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">92.18%</text>
+<rect class="done" x="24" y="60" width="362.45" height="12" rx="6"/>
+<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">66.18% <tspan class="muted" font-size="12" font-weight="400">4,495 / 6,792 fn</tspan></text>
+<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">92.24%</text>
 <rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.54%</text>
-<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">452 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
+<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">453 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
-<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 452   <tspan class="part">■</tspan> in progress 41   <tspan class="track">■</tspan> not started 70</text>
+<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 453   <tspan class="part">■</tspan> in progress 41   <tspan class="track">■</tspan> not started 69</text>
 <text class="muted" x="24" y="208" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="198" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="198" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -92,13 +92,13 @@
 <rect class="part" x="512" y="238" width="11" height="11" rx="2"><title>#58 unnamed/line16.c: 2 / 3 (805 B)</title></rect>
 <rect class="done" x="526" y="238" width="11" height="11" rx="2"><title>#59 unnamed/obj059.c: 4 / 4 (28 B)</title></rect>
 <rect class="done" x="540" y="238" width="11" height="11" rx="2"><title>#60 modules5/graphics/pc/psdread.c: 3 / 3 (2,132 B)</title></rect>
-<rect class="part" x="554" y="238" width="11" height="11" rx="2"><title>#61 unnamed/psdwrite.c: 0 / 7 (4,193 B)</title></rect>
+<rect class="done" x="554" y="238" width="11" height="11" rx="2"><title>#61 unnamed/psdwrite.c: 7 / 7 (4,193 B)</title></rect>
 <rect class="done" x="568" y="238" width="11" height="11" rx="2"><title>#62 modules5/graphics/pc/d3dwrap.c: 48 / 48 (3,436 B)</title></rect>
 <rect class="track" x="582" y="238" width="11" height="11" rx="2"><title>#63 no source: 0 / 16 (9,628 B)</title></rect>
 <rect class="track" x="596" y="238" width="11" height="11" rx="2"><title>#64 no source: 0 / 34 (12,464 B)</title></rect>
 <rect class="done" x="610" y="238" width="11" height="11" rx="2"><title>#65 modules5/graphics/pc/textsys.c: 3 / 3 (710 B)</title></rect>
 <rect class="done" x="624" y="238" width="11" height="11" rx="2"><title>#66 modules5/graphics/pc/textscrn.c: 5 / 5 (1,123 B)</title></rect>
-<rect class="track" x="638" y="238" width="11" height="11" rx="2"><title>#67 no source: 0 / 11 (3,817 B)</title></rect>
+<rect class="part" x="638" y="238" width="11" height="11" rx="2"><title>#67 modules5/graphics/pc/textuser.c: 0 / 11 (3,817 B)</title></rect>
 <rect class="part" x="652" y="238" width="11" height="11" rx="2"><title>#68 unnamed/tga.c: 0 / 1 (823 B)</title></rect>
 <rect class="part" x="666" y="238" width="11" height="11" rx="2"><title>#69 unnamed/viewport.c: 5 / 6 (471 B)</title></rect>
 <rect class="done" x="680" y="238" width="11" height="11" rx="2"><title>#70 unnamed/at425940.c: 3 / 3 (267 B)</title></rect>
@@ -625,11 +625,11 @@
 <rect class="done" x="520" y="696" width="243.2" height="10" rx="5"/>
 <text x="876" y="705" font-size="13" text-anchor="end">90.1%</text>
 <text x="24" y="727" font-size="13">Graphics (modules5)</text>
-<text class="muted" x="508" y="727" font-size="12" text-anchor="end">47 obj · 303 / 597 fn · 84 KB left</text>
+<text class="muted" x="508" y="727" font-size="12" text-anchor="end">47 obj · 310 / 597 fn · 80 KB left</text>
 <rect class="track" x="520" y="718" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="718" width="85.0" height="10" rx="5"/>
-<rect class="done" x="520" y="718" width="80.0" height="10" rx="5"/>
-<text x="876" y="727" font-size="13" text-anchor="end">29.6%</text>
+<rect class="part" x="520" y="718" width="94.3" height="10" rx="5"/>
+<rect class="done" x="520" y="718" width="89.3" height="10" rx="5"/>
+<text x="876" y="727" font-size="13" text-anchor="end">33.1%</text>
 <text x="24" y="749" font-size="13">Misc (modules5)</text>
 <text class="muted" x="508" y="749" font-size="12" text-anchor="end">8 obj · 132 / 132 fn</text>
 <rect class="track" x="520" y="740" width="270" height="10" rx="5"/>
@@ -741,10 +741,10 @@
 <rect class="track" x="520" y="1172" width="270" height="10" rx="5"/>
 <rect class="part" x="520" y="1172" width="180.0" height="10" rx="5"/>
 <text x="876" y="1181" font-size="13" text-anchor="end">2 / 3</text>
-<text class="muted" x="56" y="1203" font-size="13" text-anchor="end">61</text>
-<text x="68" y="1203" font-size="13"><title>unnamed/psdwrite.c</title>psdwrite.c</text>
+<text class="muted" x="56" y="1203" font-size="13" text-anchor="end">67</text>
+<text x="68" y="1203" font-size="13"><title>modules5/graphics/pc/textuser.c</title>textuser.c</text>
 <rect class="track" x="520" y="1194" width="270" height="10" rx="5"/>
-<text x="876" y="1203" font-size="13" text-anchor="end">0 / 7</text>
+<text x="876" y="1203" font-size="13" text-anchor="end">0 / 11</text>
 <text class="muted" x="56" y="1225" font-size="13" text-anchor="end">68</text>
 <text x="68" y="1225" font-size="13"><title>unnamed/tga.c</title>tga.c</text>
 <rect class="track" x="520" y="1216" width="270" height="10" rx="5"/>

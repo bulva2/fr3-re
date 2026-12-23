@@ -500,6 +500,13 @@ address,name,kind,first seen
 0x0041bd90,clear_psd_layers_,code,src\modules5\graphics\pc\psdread.c
 0x0041bdb0,load_psd_file_,code,src\modules5\graphics\pc\psdread.c
 0x0041be00,load_psd_file_from_memory_,code,src\modules5\graphics\pc\psdread.c
+0x0041c5f0,initialise_psd_writer_,code,src\unnamed\psdwrite.c
+0x0041c600,write_screen_to_psd_file_,code,src\unnamed\psdwrite.c
+0x0041c650,write_32_bit_psd_file_,code,src\unnamed\psdwrite.c
+0x0041cb80,write_24_bit_psd_file_,code,src\unnamed\psdwrite.c
+0x0041cf60,write_greyscale_psd_file_,code,src\unnamed\psdwrite.c
+0x0041d1b0,write_palettised_psd_file_,code,src\unnamed\psdwrite.c
+0x0041d530,run_length_encode_data_,code,src\unnamed\psdwrite.c
 0x0041d690,reset_d3d_counters_,code,src\modules5\graphics\pc\d3dwrap.c
 0x0041d6d0,func_41d6d0_,code,src\modules5\graphics\pc\d3dwrap.c
 0x0041d6e0,reset_d3d_light_,code,src\modules5\graphics\pc\d3dwrap.c
@@ -5208,6 +5215,7 @@ address,name,kind,first seen
 0x0058cf64,_main_screen,data,src\fr3\source\app3d\app3d.c
 0x0058cf68,_data_58cf68,data,src\unnamed\fillpat.c
 0x0058cf74,_palette_texture,data,src\unnamed\textpix.c
+0x0058cf78,_psd_writer_memory_pool,data,src\unnamed\psdwrite.c
 0x0058cf7c,_d3d_world_is_camera_relative,data,src\modules5\graphics\pc\d3dwrap.c
 0x0058cf80,_d3d_software_vertex_processing,data,src\modules5\graphics\pc\d3dwrap.c
 0x0058cfac,_tga_memory_pool,data,src\unnamed\tga.c
@@ -5945,6 +5953,12 @@ address,name,kind,first seen
 0x00637b10,_psd_palette,data,src\modules5\graphics\pc\psdread.c
 0x00637f10,_psd_layers,data,src\modules5\graphics\pc\psdread.c
 0x00639910,_number_of_psd_layers,data,src\modules5\graphics\pc\psdread.c
+0x00639920,_channel_line_data,data,src\unnamed\psdwrite.c
+0x00639924,_green_channel_line_lengths,data,src\unnamed\psdwrite.c
+0x00639928,_channel_compressed_data,data,src\unnamed\psdwrite.c
+0x0063992c,_alpha_channel_line_lengths,data,src\unnamed\psdwrite.c
+0x00639930,_blue_channel_line_lengths,data,src\unnamed\psdwrite.c
+0x00639934,_red_channel_line_lengths,data,src\unnamed\psdwrite.c
 0x00639940,_light_diffuse,data,src\modules5\graphics\pc\d3dwrap.c
 0x00639950,_light_direction,data,src\modules5\graphics\pc\d3dwrap.c
 0x00639960,_light_ambient,data,src\modules5\graphics\pc\d3dwrap.c
