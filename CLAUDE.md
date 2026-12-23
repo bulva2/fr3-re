@@ -1026,5 +1026,9 @@ Worked:
 - **A climb over declaration order stuck at 2-4 wrong slots: one more named local, then the order** (model.c, four functions in minutes): a ratio or factor in its own local, a clamp stored in a local before it goes
   through the pointer (`float rpm = CLAMP(*p, a, b); *p = rpm;`), or FR2's local that seems unused (`gear_resistance`). Sample these spellings together with random orders.
 
+- **model.c, Dec 24 2026:** a clamp's two temps swapped: the outer `?:` as `if`/`else` into a local. A second loop over the same array: from 4 to 9, not `4 + loop`. `CAR_STATE *car = CAR_STATE_PTR(i); x = car->setup;`
+  gives `add eax, imm` where the one-line form gives `lea`. One `skid_value` for two calls (FR2's list has one local, not two) fixed the car/counter register tie.
+- **The reciprocal of a divisor kept on the FPU stack** (`fstp [slot]; fdiv [slot]`, 3djoint.c): only the divisor is a local, `1.0f / determinant` is written at each use. Twins need not share declaration order or scope.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

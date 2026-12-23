@@ -113,7 +113,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 102 | `433c00-433d51` | 3 | 3 | ? | unnamed/obj102.c |
 | 103 | `433d60-434246` | 16 | 16 | \modules5\network\pc\netmat.c | modules5/network/pc/netmat.c |
 | 104 | `434250-43450a` | 6 | 6 | ? | unnamed/netdata.c |
-| 105 | `434510-435795` | 15 |  | \modules5\3d\3djoint.c |  |
+| 105 | `434510-435795` | 15 | 15 | \modules5\3d\3djoint.c | modules5/3d/3djoint.c |
 | 106 | `4357a0-435e67` | 21 | 21 | ? | modules5/3d/3dview.c |
 | 107 | `435e70-4360d6` | 8 | 8 | ? | modules5/3d/3denvset.c |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
@@ -528,7 +528,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 |  | ? |  |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
-| 520 | `50b3f0-51378d` | 82 | 10 | ? | fr3/source/model/model.c |
+| 520 | `50b3f0-51378d` | 82 | 12 | ? | fr3/source/model/model.c |
 | 521 | `513790-5144d9` | 5 | 5 | ? | unnamed/modeldbg.c |
 | 522 | `5144e0-514767` | 3 | 3 | ? | unnamed/inputrec.c |
 | 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |

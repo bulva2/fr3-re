@@ -764,11 +764,13 @@ void reset_car_model_values(CAR_MODEL *car_model)
 // FUNCTION: 0x50beb0
 void set_car_model_position(CAR_MODEL *car_model, VECTOR *position, int above_ground, float height)
 {
-		int depth_loop;
-	float y_terrain_elevation;
+	int texture_id;
+	int surface_type;
 	int wheel_loop;
-	float t_value;
+	int index;
 	VECTOR normal;
+	float y_terrain_elevation;
+	int depth_loop;
 
 	for (wheel_loop = 0; wheel_loop < car_model->physics->number_of_wheels; wheel_loop++)
 	{
@@ -789,17 +791,17 @@ void set_car_model_position(CAR_MODEL *car_model, VECTOR *position, int above_gr
 		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_world_position, car_model->physics->wheels[wheel_loop].world_position);
 		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_normal, car_model->physics->wheels[wheel_loop].normal);
 		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_up, car_model->physics->attitude->zv);
-		car_model->physics->wheels[wheel_loop].texture_id = get_3d_ground_last_elevation_system_texture(car_model->physics->wheels[wheel_loop].terrain_cache);
+		texture_id = get_3d_ground_last_elevation_system_texture(car_model->physics->wheels[wheel_loop].terrain_cache);
+		car_model->physics->wheels[wheel_loop].texture_id = texture_id;
 		if (OBJECT_3D_ID_VALID(car_model->physics->wheels[wheel_loop].texture_id))
 		{
 			car_model->physics->wheels[wheel_loop].texture_index = car_model->physics->wheels[wheel_loop].texture_id >> 16;
-			car_model->physics->wheels[wheel_loop].surface_type = data_8f20b0[car_model->physics->wheels[wheel_loop].texture_index];
+			index = car_model->physics->wheels[wheel_loop].texture_index;
+			car_model->physics->wheels[wheel_loop].surface_type = data_8f20b0[index];
 		}
 		else
 		{
-			int surface_type = get_current_track_surface_type();
-
-			car_model->physics->wheels[wheel_loop].surface_type = surface_type;
+			car_model->physics->wheels[wheel_loop].surface_type = get_current_track_surface_type();
 		}
 	}
 	get_3d_ground_elevation(*position, 0, &y_terrain_elevation, &normal, car_model->physics->wheels[4].terrain_cache);
@@ -860,16 +862,18 @@ void set_car_model_attitude(CAR_MODEL *car_model, VIEWPOINT *attitude, VECTOR *a
 // FUNCTION: 0x50c4e0
 void set_car_model_velocity(CAR_MODEL *car_model, VECTOR *motion_vector)
 {
-	DATABASE_SETUP *car_setup = CAR_DATABASE(car_model)->setup;
-	PHYSICS_STATE *state = car_model->physics->state;
-	DATABASE_ENGINE *engine = CAR_DATABASE(car_model)->engine;
-	float speed = vector_xyz_dot_product_function(motion_vector, &state->attitude[0].zv);
-	float rpm;
-	float flywheel_rpm;
-	float wheel_rpm;
 	int loop;
+	float flywheel_rpm;
+	DATABASE_SETUP *car_setup = CAR_DATABASE(car_model)->setup;
+	float wheel_rpm;
 	int current_gear;
+	float speed;
+	DATABASE_ENGINE *engine = CAR_DATABASE(car_model)->engine;
+	float rpm;
+	PHYSICS_STATE *state;
 
+	state = car_model->physics->state;
+	speed = vector_xyz_dot_product_function(motion_vector, &state->attitude[0].zv);
 	for (loop = 0; loop < NUM_DEPTHS; loop++)
 	{
 		car_model->physics->state->velocity[loop].x = motion_vector->x;
@@ -882,17 +886,18 @@ void set_car_model_velocity(CAR_MODEL *car_model, VECTOR *motion_vector)
 		int axle;
 
 		axle = AXLE(loop);
-		rpm = DATABASE_TYRES(CAR_DATABASE(car_model))[axle]->one_over_radius / TWO_PI * speed * 60.0f;
-		car_model->physics->wheels[loop].wheel->rpm = rpm;
+		wheel_rpm = DATABASE_TYRES(CAR_DATABASE(car_model))[axle]->one_over_radius / TWO_PI * speed * 60.0f;
+		car_model->physics->wheels[loop].wheel->rpm = wheel_rpm;
 	}
 	flywheel_rpm = 0.0f;
-	wheel_rpm = func_4de030(car_model->physics->en)->one_over_radius / TWO_PI * speed * 60.0f;
+	wheel_rpm = func_4de030(car_model->physics->en)->one_over_radius / TWO_PI * speed;
+	wheel_rpm = wheel_rpm * 60.0f;
 	current_gear = car_setup->number_of_gears - 1;
 	if (wheel_rpm < 0.0f)
 	{
 		current_gear = 0;
 		flywheel_rpm = car_setup->gearing[1] * car_setup->gearing[1];
-		flywheel_rpm = (float)fabs(wheel_rpm) * flywheel_rpm;
+		flywheel_rpm *= (float)fabs(wheel_rpm);
 	}
 	else
 	{
@@ -954,7 +959,8 @@ void model_initialise_car_from_database(CAR_MODEL *car_model)
 // FUNCTION: 0x50c850
 void model_initialise_suspension_from_database(CAR_MODEL *car_model)
 {
-	DATABASE_SETUP *car_setup = CAR_STATE_PTR(car_model->physics->index)->setup;
+	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	DATABASE_SETUP *car_setup = car->setup;
 	int loop;
 	int index;
 
@@ -971,13 +977,13 @@ void model_initialise_suspension_from_database(CAR_MODEL *car_model)
 			car_model->physics->wheels[loop].position[index].y = 0.0f;
 		}
 	}
-	for (loop = 0; loop != 6; loop++)
+	for (loop = NUM_WHEELS; loop < NUM_WHEELS + 6; loop++)
 	{
 		for (index = 0; index < NUM_DEPTHS; index++)
 		{
-			int axle = (loop >= 2) + 1;
+			int axle = AXLE(loop - NUM_WHEELS);
 
-			car_model->physics->wheels[NUM_WHEELS + loop].position[index].y += SETUP(car_setup->car_ground_clearance, axle);
+			car_model->physics->wheels[loop].position[index].y += SETUP(car_setup->car_ground_clearance, axle);
 		}
 	}
 }
@@ -2008,23 +2014,26 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 // FUNCTION: 0x50fae0
 void model_steering_system(CAR_MODEL *car_model, float steering, float *wheel_heading)
 {
-	DATABASE_SETUP *car_setup = setup_data;
 	float car_wheel_heading[NUM_WHEELS];
+	VECTOR friction_vector;
+	float turn_radius;
+	DATABASE_SETUP *car_setup;
+	float heading;
+	float wheel_sign;
 	int loop;
+	float half_track_width;
+	int axle_type;
 
+	car_setup = setup_data;
 	for (loop = 0; loop < NUM_WHEELS; loop++)
 	{
-		int axle_type = AXLE(loop);
-		float wheel_sign = SIGN((float)(loop % 2 - 1));
-
+		axle_type = AXLE(loop);
+		wheel_sign = SIGN((float)(loop % 2 - 1));
 		car_wheel_heading[loop] = RAD(SETUP(car_setup->wheel_toe_in, axle_type)) * wheel_sign;
 		car_model->physics->wheels[loop].wheel->heading = 0.0f;
 	}
 	if (*wheel_heading != 0.0f)
 	{
-		VECTOR friction_vector;
-		float turn_radius;
-		float half_track_width;
 		float half_wheel_base;
 
 		half_wheel_base = (car_model->physics->wheels[0].position[0].z - car_model->physics->wheels[2].position[0].z) * 0.5f;
@@ -2399,17 +2408,17 @@ void model_wheel_skid_status(CAR_MODEL *car_model)
 		car->skid_status[wheel_loop] = 0;
 		if ((float)fabs(car_model->physics->wheels[wheel_loop].wheel->rpm) > 300.0 || (float)fabs(car->speed) > 5.0f)
 		{
-			float longitudinal_slip = get_car_wheel_longitudinal_slip_value(car_model, wheel_loop);
-			float lateral_slip;
+			float skid_value;
 
-			if (longitudinal_slip > data_594a8c)
+			skid_value = get_car_wheel_longitudinal_slip_value(car_model, wheel_loop);
+			if (skid_value > data_594a8c)
 				car->skid_status[wheel_loop] = 1;
-			if (longitudinal_slip > data_594a90)
+			if (skid_value > data_594a90)
 				car->skid_status[wheel_loop] = 2;
-			lateral_slip = get_car_wheel_lateral_slip_value(car_model, wheel_loop);
-			if (lateral_slip > data_594a94)
+			skid_value = get_car_wheel_lateral_slip_value(car_model, wheel_loop);
+			if (skid_value > data_594a94)
 				car->skid_status[wheel_loop] = 1;
-			if (lateral_slip > data_594a98)
+			if (skid_value > data_594a98)
 				car->skid_status[wheel_loop] = 3;
 		}
 	}
@@ -2754,13 +2763,16 @@ float get_car_model_throttle_position_for_given_acceleration(CAR_MODEL *car_mode
 // FUNCTION: 0x511cf0
 float get_car_model_camera_shake_additional_height(CAR_MODEL *car_model)
 {
+	float ratio;
 	int vertex = CAR_DATA(car_model)->current_vertex;
-	float height1 = 0.0f;
-	float height2 = 0.0f;
-		float height;
+	float result;
 	float offset;
+	float height;
+	float height1 = 0.0f;
+	float height2;
 	float scale;
 
+	height2 = 0.0f;
 	if (car_model->physics->wheels[2].contact)
 		height1 = car_model->physics->wheels[2].unknown_f0;
 	if (car_model->physics->wheels[3].contact)
@@ -2769,9 +2781,12 @@ float get_car_model_camera_shake_additional_height(CAR_MODEL *car_model)
 	if (height == 0.0f)
 		height = height2;
 	offset = CAR_DATA(car_model)->offset;
-	scale = (float)fabs(offset / data_8f9e70->widths[vertex]);
-	scale = CLAMP(scale, 0.0f, 1.0f);
-	height *= scale * scale;
+	ratio = offset / data_8f9e70->widths[vertex];
+	scale = (float)fabs(ratio);
+	result = CLAMP(scale, 0.0f, 1.0f);
+	scale = result;
+	scale *= scale;
+	height *= scale;
 	return height;
 }
 
@@ -2899,25 +2914,28 @@ void update_car_model_grip(CAR_MODEL *car_model)
 // FUNCTION: 0x512240
 void update_multiplayer_catchup(void)
 {
-	SESSION_ENTITY *session;
 	float distance;
-	CAR_MODEL *model2;
 	float loser_adjustment;
-	ENTITY *en2;
-	CAR_ENTITY *car2;
-	float max_range;
-	ENTITY *en1;
 	CAR_MODEL *model1;
-	float min_range;
+	float max_range;
+	ENTITY *en2;
+	float interpolant2;
+	CAR_ENTITY *car1;
+	float result;
 	float leader_adjustment;
+	ENTITY *en1;
+	float min_range;
+	SESSION_ENTITY *session;
 	float strength;
 	float interpolant1;
-	CAR_ENTITY *car1;
-	float interpolant2;
+	ENTITY *en;
+	CAR_MODEL *model2;
+	CAR_ENTITY *car2;
 
 	if (func_49c610() != 3)
 		return;
-	session = get_session_entity()->data;
+	en = get_session_entity();
+	session = en->data;
 	min_range = session->catchup_min_range;
 	max_range = session->catchup_max_range;
 	loser_adjustment = session->catchup_loser_power_adjustment;
@@ -2925,26 +2943,26 @@ void update_multiplayer_catchup(void)
 	en1 = ((SESSION_ENTITY *)get_session_entity()->data)->player_cars[0];
 	en2 = ((SESSION_ENTITY *)get_session_entity()->data)->player_cars[1];
 	car1 = en1->data;
+	car2 = en2->data;
+	model2 = (CAR_MODEL *)car2->data_c0;
 	model1 = (CAR_MODEL *)car1->data_c0;
 	interpolant1 = car1->total_interpolant;
-	car2 = en2->data;
 	interpolant2 = car2->total_interpolant;
-	model2 = (CAR_MODEL *)car2->data_c0;
 	distance = (float)fabs(interpolant1 - interpolant2);
-	model2 = (CAR_MODEL *)car2->data_c0;
 	distance *= data_8f9e70->length;
-	model2 = (CAR_MODEL *)car2->data_c0;
-		strength = (CLAMP(distance, 0.0f, max_range) - min_range) / (max_range - min_range);
-	strength = CLAMP(strength, 0.0f, 1.0f);
+	distance = CLAMP(distance, 0.0f, max_range);
+	strength = (distance - min_range) / (max_range - min_range);
+	result = CLAMP(strength, 0.0f, 1.0f);
+	strength = result;
 	if (interpolant1 > interpolant2)
 	{
-		model2->multiplayer_catchup = loser_adjustment * strength;
 		model1->multiplayer_catchup = leader_adjustment * strength;
+		model2->multiplayer_catchup = loser_adjustment * strength;
 	}
 	else
 	{
-		model1->multiplayer_catchup = loser_adjustment * strength;
 		model2->multiplayer_catchup = leader_adjustment * strength;
+		model1->multiplayer_catchup = loser_adjustment * strength;
 	}
 }
 
@@ -3504,10 +3522,17 @@ void update_force_feedback_force(CAR_MODEL *car_model)
 	if (car)
 	{
 		int controller = car->controller;
+		float result;
 
 		if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER && get_driver_profile_controller_type(controller) == 3)
 		{
-			car_model->feedback_force = CLAMP(car_model->feedback_force, -1.0f, 1.0f);
+			if (car_model->feedback_force < -1.0f)
+				result = -1.0f;
+			else
+			{
+				result = (car_model->feedback_force > 1.0f ? 1.0f : car_model->feedback_force);
+			}
+			car_model->feedback_force = result;
 			if (replay->mode != REPLAY_MODE_PLAYING)
 			{
 				double strength = get_driver_profile_force_feedback_strength(car->controller) * car_model->feedback_force;
