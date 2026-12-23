@@ -241,12 +241,13 @@ void func_51aab0(void *instance)
 // FUNCTION: 0x51ab40
 void draw_application_horizon_objects(void)
 {
-	int render_target;
 	int player_index;
 	RGB_COLOUR colour;
-	void *texture = get_3d_current_specular_texture();
+	int render_target;
+	void *texture;
 	float fog;
 
+	texture = get_3d_current_specular_texture();
 	set_3d_current_specular_texture(0);
 	colour = get_track_fog_colour();
 	fog = (float)colour.a * (1.0f / 255.0f);
@@ -282,6 +283,11 @@ void draw_application_horizon_objects(void)
 					{
 						case RENDER_TARGET_MIRROR:
 							func_425a20(210.0f);
+							func_445a30(render_info->flare_list);
+							insert_track_light_flares();
+							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
+								func_4371a0(get_track_horizon_id());
+							break;
 						case RENDER_TARGET_MAIN:
 						default:
 							func_445a30(render_info->flare_list);
@@ -306,6 +312,7 @@ void func_51adb0(void)
 {
 	int shadow_index;
 	int player_index;
+	int shadow_count;
 	int max_shadows;
 	VIEW_CAR *car;
 	int loop;
@@ -324,10 +331,12 @@ void func_51adb0(void)
 	{
 		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
 
+		// These and the ones at the end store nothing the loop needs, but the size of its body decides an operand order below.
+		car = NULL;
+		shadow_count = 0;
 		if (render_info->valid && render_info->drawable)
 		{
-			int shadow_count = 0;
-
+			shadow_count = 0;
 			car = render_info->first_car;
 			while (car && shadow_count < max_shadows)
 			{
@@ -341,6 +350,8 @@ void func_51adb0(void)
 				car = car->next;
 			}
 			shadow_index += shadow_count;
+			car = NULL;
+			shadow_count = 0;
 		}
 	}
 	process_shadows();
@@ -786,11 +797,12 @@ void func_51b9c0(void)
 	if (session && !((SESSION_ENTITY *)session->data)->data_50)
 	{
 		int player_index;
+		APPLICATION_RENDER_SETTINGS *render_info;
+		float strength;
 
 		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		{
-			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
-
+			render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
 			if (render_info->valid && render_info->drawable)
 			{
 				switch (func_4d4d10(render_info->camera_en))
@@ -803,8 +815,8 @@ void func_51b9c0(void)
 								render_info->camera_en, LIST_TYPE_DIRECTOR_CAMERA);
 							ENTITY *car = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](
 								director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
-							float strength = ((CAR_ENTITY *)car->data)->data_220;
 
+							strength = ((CAR_ENTITY *)car->data)->data_220;
 							if (strength > 0.0f)
 							{
 								active = 1;
@@ -822,12 +834,10 @@ void func_51b9c0(void)
 		}
 		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		{
-			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
-
+			render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
 			if (render_info->valid && render_info->drawable)
 			{
-				float strength = strengths[player_index];
-
+				strength = strengths[player_index];
 				if (strength > 0.0f)
 				{
 					set_application_3d_environment_settings(render_info, 4);
@@ -852,9 +862,15 @@ void func_51b9c0(void)
 // FUNCTION: 0x51bb30
 void func_51bb30(void)
 {
-	float strength;
-	RGB_COLOUR centre_colour;
 	int player_index;
+	RGB_COLOUR centre_colour;
+	RGB_COLOUR edge_colour;
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+	float centre_x;
+	float centre_y;
 
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
@@ -863,7 +879,10 @@ void func_51bb30(void)
 		render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
 		if (render_info->valid && render_info->drawable)
 		{
-			switch (((CAMERA_ENTITY *)render_info->camera_en->data)->data_ac)
+			CAMERA_ENTITY *camera = (CAMERA_ENTITY *)render_info->camera_en->data;
+			float strength;
+
+			switch (camera->data_ac)
 			{
 				case 1:
 				case 2:
@@ -881,14 +900,6 @@ void func_51bb30(void)
 							func_51a920(render_info, 0, 0, 0);
 							if (begin_rendering_system())
 							{
-								float y1;
-								float y2;
-								float centre_x;
-								float centre_y;
-								float x2;
-								RGB_COLOUR edge_colour;
-								float x1;
-
 								centre_colour.r = 30;
 								centre_colour.g = 10;
 								centre_colour.b = 40;
@@ -1093,22 +1104,33 @@ void func_51bda0(void)
 // FUNCTION: 0x51c250
 void func_51c250(void)
 {
-	int render_target;
-	TEXTURE *draft_texture;
-	TEXTURE *player_texture;
 	int player_index;
+	int render_target;
+	double x;
+	VECTOR view_position;
+	TEXTURE *player_texture;
+	TEXTURE *draft_texture;
+	float distance;
 
 	if (get_replay_mode() == 3)
 		return;
 	player_texture = get_misc_3d_player_icon_texture();
 	draft_texture = get_misc_3d_draft_icon_texture();
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
+	{
+		APPLICATION_RENDER_SETTINGS *render_info;
+
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
-			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
+			RGB_COLOUR colour;
+			VECTOR screen_position;
 
+			render_info = &application_render_setting_table[player_index][render_target];
 			if (render_info->valid && render_info->drawable)
 			{
+				VECTOR top_left;
+				VECTOR bottom_right;
+
 				switch (render_target)
 				{
 					case RENDER_TARGET_MAIN:
@@ -1124,84 +1146,73 @@ void func_51c250(void)
 							if (render_info->first_car)
 							{
 								car = render_info->first_car;
-								if (car->next)
-									do
-										car = car->next;
-									while (car->next);
-							}
-							else
-								car = 0;
-							while (car)
-							{
-								double x;
-								VECTOR offset;
-								float fade;
-								VECTOR position;
-								RGB_COLOUR colour;
-								float bob;
-								float distance;
-								VECTOR top_left;
-								OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->id);
-								VECTOR screen_position;
-								VECTOR bottom_right;
-								VECTOR view_position;
-								int alpha;
-
-								offset.x = 0.0f;
-								offset.y = bounds->height * 1.05f;
-								offset.z = 0.0f;
-								offset.w = 0.0f;
-								multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);
-								VECTOR_ADD(position, car->inst3d->vp.position, offset);
-								view_position = get_position_3d_view_position(position);
-								if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
+								while (car->next)
+									car = car->next;
+								for (; car; car = car->prev)
 								{
-									distance = (vector_xyz_magnitude(&view_position) - 50.0f) * (1.0f / 150.0f);
-									fade = 1.0f - CLAMP(distance, 0.0f, 1.0f);
-									if (func_4dd840(render_info->camera_en, car->state->en))
+									OBJECT_3D_BOUNDS *bounds;
+									VECTOR offset;
+									VECTOR position;
+									float bob;
+
+									bounds = get_object_3d_bounding_box(car->inst3d->id);
+									offset.x = 0.0f;
+									offset.y = bounds->height * 1.05f;
+									offset.z = 0.0f;
+									offset.w = 0.0f;
+									multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);
+									VECTOR_ADD(position, car->inst3d->vp.position, offset);
+									view_position = get_position_3d_view_position(position);
+									if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
 									{
-										bob = car->state->phase;
-										bob = (float)sin(bob * (float)PI);
-										x = view_position.x;
-										x -= 0.5;
-										bottom_right.x = view_position.x + 0.5f;
-										top_left.y = view_position.y + 1.0f;
-										top_left.z = view_position.z;
-										top_left.w = view_position.w;
-										bottom_right.z = view_position.z;
-										bottom_right.y = view_position.y;
-										bottom_right.w = view_position.w;
-										top_left.x = (float)x;
-										colour.r = 255;
-										colour.g = 255;
-										top_left.y += bob * 2.0f;
-										colour.b = 255;
-										alpha = (int)(fade * 255.0f);
-										colour.a = (unsigned char)alpha;
-										bottom_right.y += bob * 2.0f;
-										func_418660(&top_left, &bottom_right, &view_position, colour, draft_texture);
-									}
-									if (func_4dd900(render_info->camera_en, car->state->en))
-									{
-										x = view_position.x;
-										x -= 0.5;
-										bottom_right.x = view_position.x + 0.5f;
-										top_left.z = view_position.z;
-										top_left.w = view_position.w;
-										bottom_right.y = view_position.y;
-										bottom_right.z = view_position.z;
-										bottom_right.w = view_position.w;
-										top_left.y = view_position.y + 1.0f;
-										top_left.x = (float)x;
-										colour.r = 255;
-										colour.g = 255;
-										colour.b = 255;
-										alpha = (int)(fade * 255.0f);
-										colour.a = (unsigned char)alpha;
-										func_418660(&top_left, &bottom_right, &view_position, colour, player_texture);
+										float height;
+										float fade;
+
+										distance = (vector_xyz_magnitude(&view_position) - 50.0f) * (1.0f / 150.0f);
+										fade = 1.0f - CLAMP(distance, 0.0f, 1.0f);
+										if (func_4dd840(render_info->camera_en, car->state->en))
+										{
+											bob = car->state->phase;
+											bob = (float)sin(bob * (float)PI);
+											x = view_position.x;
+											x -= 0.5;
+											bottom_right.x = view_position.x + 0.5f;
+											top_left.y = view_position.y + 1.0f;
+											top_left.z = view_position.z;
+											top_left.w = view_position.w;
+											bottom_right.z = view_position.z;
+											bottom_right.y = view_position.y;
+											bottom_right.w = view_position.w;
+											top_left.x = (float)x;
+											colour.r = 255;
+											colour.g = 255;
+											height = bob * 2.0f;
+											top_left.y += height;
+											colour.b = 255;
+											colour.a = (int)(fade * 255.0f);
+											bottom_right.y += height;
+											func_418660(&top_left, &bottom_right, &view_position, colour, draft_texture);
+										}
+										if (func_4dd900(render_info->camera_en, car->state->en))
+										{
+											x = view_position.x;
+											x -= 0.5;
+											bottom_right.x = view_position.x + 0.5f;
+											top_left.z = view_position.z;
+											top_left.w = view_position.w;
+											bottom_right.y = view_position.y;
+											bottom_right.z = view_position.z;
+											bottom_right.w = view_position.w;
+											top_left.y = view_position.y + 1.0f;
+											top_left.x = (float)x;
+											colour.r = 255;
+											colour.g = 255;
+											colour.b = 255;
+											colour.a = (int)(fade * 255.0f);
+											func_418660(&top_left, &bottom_right, &view_position, colour, player_texture);
+										}
 									}
 								}
-								car = car->prev;
 							}
 							draw_3d_scene(0);
 							end_rendering_system();
@@ -1210,6 +1221,7 @@ void func_51c250(void)
 				}
 			}
 		}
+	}
 }
 
 // FUNCTION: 0x51c670

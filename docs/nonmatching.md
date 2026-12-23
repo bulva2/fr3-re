@@ -576,10 +576,16 @@ Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/
 unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
 order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
 
-## snow.c (object 146, src/unnamed/snow.c): 7/8 (Dec 22 2026)
+## snow.c (object 146, src/unnamed/snow.c): 7/8 (Dec 23 2026)
 
-update_snow (0x46b4e0) has 4 differing instructions: the stack slots of movement.x and movement.z are swapped. Climbs over declaration order
-and scope didn't move them. The draft is in ref/wip.
+update_snow (0x46b4e0) has 4 of 288 instructions different: the stack slots of movement.x and movement.y are swapped (not x and z, as this said before).
+- The last two stores (ground_height, age) are in a basic block of their own. `if (particle != 0)` around them and the second `drift.w = 0.0f;` are stand-ins: only the
+  block boundary matters, and without the second store the code is still right except for slots.
+- cgtemps.py's list says that one 4-byte temp more, or one fewer, at almost any place gives the original's slots, with either form of the source.
+- The boundary could be Watcom's 75-instruction limit: without the `if` ours is cut three statements too early (after velocity.x), and `BlockTrim` joins the
+  halves again when they have 75 instructions or fewer together. So the original would have about 3 instructions fewer before it and more after it.
+- Ruled out: movement as four floats (76 differ), macro spellings of the random numbers, every assignment split through a local (one and two at a time), dead stores, pointer
+  locals, `double` locals, and 26 tests that are always true around the last two stores (flag, switch, do/while, pointer; best 6), 12,000 declaration orders and scopes.
 
 ## `add_sparks` (0x46bd90, src/unnamed/spark.c, object 147): 12 stack slots
 
@@ -601,25 +607,12 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
   model (7 seconds each in C) instead of compiling random orders.
 
-## update_snow (0x46b4e0, object 146): one store and the stack slots
+## 3dconstr.c (object 110, \modules5\3d\3dconstr.c, 0x4361a0-0x436f5f): 20/21 (Dec 23 2026)
 
-The other 7 functions of the object match. The draft is only on the machine it was written on (`ref/snow/snow.c`, git-ignored, with the renames in
-app3d.c and misc3d.c as a patch). 4 instructions differ besides the stack slots: `particle->age = 0.0f` comes out right after `velocity.w = 0`, the original
-has it between the load and the store of `ground_height`, the last statement of the block. What got it there from 116: every vector is a local
-`VECTOR` (Watcom splits it into four floats, so its members sit in scattered slots); a full copy of the moved position (`VECTOR current`), whose y is
-compared; `random_int = RANDOM_NUMBER() - 0x4000;` as a statement of its own (else `* 2.1f` comes before `* (1.0f / 16384.0f)`).
-In inssched.c terms the store must depend on something late in the block. Ruled out: every position of the three plain stores, 6,500
-orders of the whole block, a block boundary before it (dead statements, `if (loop) ;`), `volatile`, an int store, chained and copied zeros,
-an address-taken `ground_height`, 1,500 loop and guard shapes.
-
-## 3dconstr.c (object 110, \modules5\3d\3dconstr.c, 0x4361a0-0x436f5f): 19/21 (Dec 22 2026)
-
-Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was written on (`ref/wip/3dconstr.c`, git-ignored).
-- `construct_3d_object_using_memory` (0x4362c0), 2 of 182 instructions: the zero of `object_3d_sub_instance_construction_ptr = NULL;` is in EDX, the
-  original's in EBX, so the scratch register rover has made one step less. What got it to 2: `memory_ptr = (char *)object->texture_transforms + (n * 64 + 64);`
-  with the size written out again in the `memset`. Ruled out: about 60,000 variants of the size sums, both `memset` blocks, a `transforms` or `size` local,
-  the tests, and one or two dead statements at every position before it.
-- `get_3d_scene_cameras_covering_point` (0x436840), 8 of 115: only slots. The original has `array_size - 1`, `camera_id & 0xf00`, `& 0xff` before `point`,
-  ours `point` first. The slots follow the conflict list, so `point` must have the savings of the hoisted temps (82; ours has 103, a copy in a
-  local 102). Ruled out: about 90,000 variants (declaration orders, the tests' shapes, locals for the camera, the mesh and the index, a copy of `point` outside and
-  inside the loop, its address taken).
+Names are FR2's (unit 100 of ref/fr2). `get_3d_scene_cameras_covering_point` (0x436840) has 8 of 115 instructions different, only slots: the original has `array_size - 1`,
+`camera_id & 0xf00` and `& 0xff` before `point`, ours `point` first.
+- The order comes from the list sorted by reference count. A model of it says that two more temps in the coverage mesh lookup give the original's order, and compiling agrees:
+  `scene->cameras[count].id.number == camera_id >> 16` with `coverage_meshes[(unsigned short)((OBJECT_3D_ID_BITS *)&id)->number]` has every slot right and one
+  instruction too many (`and eax, 0xffff`; `cwde` with a `short`). `~~(id >> 16)` has the slots too (two `not`s too many). Wanted: a spelling with those temps and no code.
+- Ruled out: about 90,000 older variants (see git), 16 spellings of an id's number on both sides of the test and in the lookup, all combinations; address arithmetic that adds 0; locals for the
+  camera, record, id, index, mesh and result at every block level; the validity test's spellings.

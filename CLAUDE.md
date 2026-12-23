@@ -951,6 +951,11 @@ Worked:
   trackscn.c's `centre` in front of the counter (9 slots, after 26,000 variants of everything else). A tie between two clamped ranges broke with the unclamped values in locals of their own
   (`xmin_index = x_index - distance; xmin = CLAMP(xmin_index, ...);`, all four in x, z order).
 - **Logical orders first** (x y z w, r g b a, min before max, x before z): the statements of all these solutions were in that order. Shuffle whole groups before single lines.
+- **A block boundary with no branch: the 75-instruction limit has two halves.** `BlkTooBig` cuts a block at the first statement after 75 instructions, and `BlockTrim` (OW `blktrim.c`) joins two
+  blocks again when together they have 75 or fewer. A store that comes out one place too early or late near the end of a long block is a boundary: count with `cgtrace.py --ir` (snow.c).
+- **A zero or a `push` in the wrong scratch register is one memory operation more or less before it.** 3dconstr.c `construct_3d_object_using_memory`: `memory_ptr += size;` instead of
+  `(char *)ptr + size`, FR2's `livery_id` local and the first sum split in two (`size = sizeof(X); size += ...`), all three together, after 60,000 variants of one at a time.
+- Search scripts: a `typedef` in front of a variant is defined again by every copy in the batch and makes them all fail; put it at the top of the file. Always print how many variants didn't compile.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

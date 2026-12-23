@@ -439,6 +439,7 @@ address,name,kind,first seen
 0x00416680,func_416680_,code,src\modules5\graphics\pc\dispanim.c
 0x004166d0,func_4166d0_,code,src\modules5\3d\pc\3dobject.c
 0x00416760,func_416760_,code,src\modules5\track\tracklin.c
+0x00416860,func_416860_,code,src\unnamed\draw3d.c
 0x004168a0,func_4168a0_,code,src\modules5\3d\pc\3dobject.c
 0x00416960,func_416960_,code,src\unnamed\d3dflush.c
 0x00416970,func_416970_,code,src\unnamed\d3dflush.c
@@ -470,6 +471,7 @@ address,name,kind,first seen
 0x004182f0,FUN_004182f0_,code,src\modules5\3d\pc\3dobject.c
 0x00418300,func_418300_,code,src\fr3\source\ui\ui_scrns\ui_cmpin.c
 0x00418460,func_418460_,code,src\fr3\source\app3d\app3d.c
+0x00418660,func_418660_,code,src\unnamed\draw3d.c
 0x00418af0,scale_x_to_screen_,code,src\modules5\graphics\fontsys.c
 0x00419590,func_419590_,code,src\fr3\source\ui\ui_scrns\ui_high.c
 0x0041a850,func_41a850_,code,src\unnamed\pixel.c
@@ -1289,6 +1291,9 @@ address,name,kind,first seen
 0x004459d0,func_4459d0_,code,src\fr3\source\app3d\app3d.c
 0x004459e0,func_4459e0_,code,src\fr3\source\app3d\rendtarg.c
 0x00445a30,func_445a30_,code,src\fr3\source\app3d\app3d.c
+0x004463b0,func_4463b0_,code,src\unnamed\draw3d.c
+0x00446d30,func_446d30_,code,src\unnamed\draw3d.c
+0x004470f0,func_4470f0_,code,src\unnamed\draw3d.c
 0x004479a0,func_4479a0_,code,src\unnamed\at469790.c
 0x00447a00,func_447a00_,code,src\unnamed\at469790.c
 0x00447a60,func_447a60_,code,src\unnamed\at469790.c
@@ -1308,8 +1313,16 @@ address,name,kind,first seen
 0x00449350,FUN_00449350_,code,src\unnamed\3ddraw.c
 0x0044ad50,func_44ad50_,code,src\unnamed\at436120.c
 0x0044add0,func_44add0_,code,src\unnamed\at436120.c
+0x0044ade0,func_44ade0_,code,src\unnamed\draw3d.c
+0x0044ae50,func_44ae50_,code,src\unnamed\draw3d.c
+0x0044ae90,func_44ae90_,code,src\unnamed\draw3d.c
+0x0044bd00,func_44bd00_,code,src\unnamed\draw3d.c
+0x0044bd10,func_44bd10_,code,src\unnamed\draw3d.c
+0x0044be30,func_44be30_,code,src\unnamed\draw3d.c
+0x0044be50,func_44be50_,code,src\unnamed\draw3d.c
 0x0044c560,func_44c560_,code,src\modules5\graphics\pc\dispanim.c
 0x0044c990,func_44c990_,code,src\modules5\graphics\pc\dispanim.c
+0x0044cc40,func_44cc40_,code,src\unnamed\draw3d.c
 0x0044d6e0,initialise_speed_streaks_,code,src\unnamed\speedstr.c
 0x0044d7d0,set_speed_streak_texture_,code,src\unnamed\speedstr.c
 0x0044d7e0,func_44d7e0_,code,src\unnamed\speedstr.c
@@ -1326,6 +1339,9 @@ address,name,kind,first seen
 0x0044def0,render_3d_lines_,code,src\unnamed\lines3d.c
 0x0044e0b0,func_44e0b0_,code,src\unnamed\at436120.c
 0x0045ce10,func_45ce10_,code,src\unnamed\at436120.c
+0x0045d590,func_45d590_,code,src\unnamed\draw3d.c
+0x0045d720,func_45d720_,code,src\unnamed\draw3d.c
+0x0045dab0,func_45dab0_,code,src\unnamed\draw3d.c
 0x0045dac0,initialise_track_system_,code,src\modules5\track\trackini.c
 0x0045dcd0,initialise_track_particle_effects_,code,src\modules5\track\trackini.c
 0x0045dce0,get_track_system_track_loaded_,code,src\modules5\track\trackini.c
@@ -1528,6 +1544,8 @@ address,name,kind,first seen
 0x0046cc50,func_46cc50_,code,src\fr3\source\app3d\app3d.c
 0x0046d080,func_46d080_,code,src\fr3\source\app3d\app3d.c
 0x0046d240,func_46d240_,code,src\fr3\source\app3d\wheeleff.c
+0x0046d640,func_46d640_,code,src\unnamed\draw3d.c
+0x0046d6f0,func_46d6f0_,code,src\unnamed\draw3d.c
 0x0046d730,func_46d730_,code,src\unnamed\at46ec90.c
 0x0046d7c0,func_46d7c0_,code,src\fr3\source\app3d\wheeleff.c
 0x0046d800,func_46d800_,code,src\fr3\source\app3d\wheeleff.c
@@ -3836,6 +3854,8 @@ address,name,kind,first seen
 0x004dc280,func_4dc280_,code,src\fr3\source\entity\mobile\vehicle\car\cr_creat.c
 0x004dc920,func_4dc920_,code,src\fr3\source\game\gf_extrn.c
 0x004dd360,func_4dd360_,code,src\unnamed\ss_dt.c
+0x004dd840,func_4dd840_,code,src\unnamed\draw3d.c
+0x004dd900,func_4dd900_,code,src\unnamed\draw3d.c
 0x004dd980,func_4dd980_,code,src\fr3\source\entity\mobile\vehicle\car\cr_creat.c
 0x004dda90,func_4dda90_,code,src\fr3\source\entity\mobile\vehicle\car\cr_creat.c
 0x004ddec0,func_4ddec0_,code,src\fr3\source\entity\mobile\vehicle\car\cr_creat.c

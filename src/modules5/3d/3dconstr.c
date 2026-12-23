@@ -305,10 +305,11 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 	int number_of_named_sub_objects;
 	int number_of_unnamed_sub_objects;
 	int construction_size;
+	int livery_id;
 
 	if (!OBJECT_3D_ID_VALID(scene_id))
 	{
-#line 222 "\\modules5\\3d\\3dconstr.c"
+#line 222 "\modules5\3d\3dconstr.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Invalid object id passed to construct_3d_object");
 	}
@@ -320,7 +321,8 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 		number_of_named_sub_objects = scene->number_of_named_sub_objects;
 		number_of_unnamed_sub_objects = scene->total_number_of_sub_objects - number_of_named_sub_objects;
 	}
-	construction_size = sizeof(OBJECT_3D_INSTANCE) + number_of_named_sub_objects * sizeof(OBJECT_3D_SUB_INSTANCE);
+	construction_size = sizeof(OBJECT_3D_INSTANCE);
+	construction_size += number_of_named_sub_objects * sizeof(OBJECT_3D_SUB_INSTANCE);
 	construction_size += number_of_unnamed_sub_objects * sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
 	construction_size += scene->number_of_keyframes * sizeof(float);
 	if (scene->number_of_texture_transforms)
@@ -340,7 +342,7 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 	if (scene->number_of_texture_transforms)
 	{
 		object->texture_transforms = (TEXTURE_TRANSFORM *)memory_ptr;
-		memory_ptr = (char *)object->texture_transforms + (scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM));
+		memory_ptr += scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM);
 		memset(object->texture_transforms, 0, scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM));
 	}
 	object_3d_sub_instance_construction_ptr = NULL;
@@ -377,7 +379,8 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 	object->unknown_70_5 = 0;
 	object->shadowed = 0;
 	object->unknown_8c = 0;
-	object->livery_id = scene_id & 0xffff;
+	livery_id = scene_id & 0xffff;
+	object->livery_id = livery_id;
 	return object;
 }
 

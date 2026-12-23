@@ -118,7 +118,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 107 | `435e70-4360d6` | 8 | 8 | ? | modules5/3d/3denvset.c |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
 | 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
-| 110 | `4361a0-436f5f` | 21 | 19 | ? | modules5/3d/3dconstr.c |
+| 110 | `4361a0-436f5f` | 21 | 20 | ? | modules5/3d/3dconstr.c |
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
@@ -538,7 +538,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
 | 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |
-| 530 | `51a920-51c6e8` | 22 | 4 | ? | unnamed/draw3d.c |
+| 530 | `51a920-51c6e8` | 22 | 21 | ? | unnamed/draw3d.c |
 | 531 | `51c6f0-51c7e9` | 1 | 1 | ? | unnamed/appfonts.c |
 | 532 | `51c7f0-51c9c7` | 6 | 6 | ? | unnamed/joynames.c |
 | 533 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/breakout.c |
