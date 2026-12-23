@@ -118,7 +118,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 107 | `435e70-4360d6` | 8 | 8 | ? | modules5/3d/3denvset.c |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
 | 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c, unnamed/obj109.c |
-| 110 | `4361a0-436f5f` | 21 |  | ? | modules5/3d/3dconstr.c |
+| 110 | `4361a0-436f5f` | 21 | 19 | ? | modules5/3d/3dconstr.c |
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
@@ -144,17 +144,17 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 133 | `459d10-45dabb` | 32 |  | ? |  |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? |  |
-| 136 | `463300-46407c` | 13 |  | \modules5\track\trackqd.c | modules5/track/trackqd.c |
+| 136 | `463300-46407c` | 13 | 12 | \modules5\track\trackqd.c | modules5/track/trackqd.c |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
-| 139 | `465930-466e11` | 14 |  | ? | modules5/track/trackscn.c |
+| 139 | `465930-466e11` | 14 | 12 | ? | modules5/track/trackscn.c |
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
 | 141 | `467f10-468f24` | 12 | 12 | ? | modules5/track/tracklin.c |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
 | 144 | `4697e0-469a16` | 15 | 15 | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c | modules5/effects/partsys.c |
-| 145 | `469a20-46b057` | 26 |  | \modules5\effects\parteff.c | modules5/effects/parteff.c |
-| 146 | `46b060-46b896` | 8 |  | ? | unnamed/snow.c |
+| 145 | `469a20-46b057` | 26 | 1 | \modules5\effects\parteff.c | modules5/effects/parteff.c |
+| 146 | `46b060-46b896` | 8 | 7 | ? | unnamed/snow.c |
 | 147 | `46b8a0-46c316` | 9 | 8 | ? | unnamed/spark.c |
 | 148 | `46c320-46d726` | 19 |  | ? |  |
 | 149 | `46d730-46ec8b` | 38 |  | ? |  |

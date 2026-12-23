@@ -575,7 +575,7 @@ Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/
 unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
 order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
 
-## snow.c (object 146, src/unnamed/snow.c): 7/8, not in the tree yet (Dec 22 2026)
+## snow.c (object 146, src/unnamed/snow.c): 7/8 (Dec 22 2026)
 
 update_snow (0x46b4e0) has 4 differing instructions: the stack slots of movement.x and movement.z are swapped. Climbs over declaration order
 and scope didn't move them. The draft is in ref/wip.
@@ -600,7 +600,7 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
   model (7 seconds each in C) instead of compiling random orders.
 
-## update_snow (0x46b4e0, object 146, not committed): one store and the stack slots
+## update_snow (0x46b4e0, object 146): one store and the stack slots
 
 The other 7 functions of the object match. The draft is only on the machine it was written on (`ref/snow/snow.c`, git-ignored, with the renames in
 app3d.c and misc3d.c as a patch). 4 instructions differ besides the stack slots: `particle->age = 0.0f` comes out right after `velocity.w = 0`, the original
@@ -611,7 +611,7 @@ In inssched.c terms the store must depend on something late in the block. Ruled 
 orders of the whole block, a block boundary before it (dead statements, `if (loop) ;`), `volatile`, an int store, chained and copied zeros,
 an address-taken `ground_height`, 1,500 loop and guard shapes.
 
-## 3dconstr.c (object 110, \modules5\3d\3dconstr.c, 0x4361a0-0x436f5f): 19/21, not in the tree yet (Dec 22 2026)
+## 3dconstr.c (object 110, \modules5\3d\3dconstr.c, 0x4361a0-0x436f5f): 19/21 (Dec 22 2026)
 
 Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was written on (`ref/wip/3dconstr.c`, git-ignored).
 - `construct_3d_object_using_memory` (0x4362c0), 2 of 182 instructions: the zero of `object_3d_sub_instance_construction_ptr = NULL;` is in EDX, the
@@ -623,7 +623,7 @@ Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was w
   local 102). Ruled out: about 90,000 variants (declaration orders, the tests' shapes, locals for the camera, the mesh and the index, a copy of `point` outside and
   inside the loop, its address taken).
 
-## trackqd.c (object 136, \modules5\track\trackqd.c, 0x463300-0x46407f): 12/13, not in the tree yet (Dec 22 2026)
+## trackqd.c (object 136, \modules5\track\trackqd.c, 0x463300-0x46407f): 12/13 (Dec 22 2026)
 
 `is_position_in_quadtree_triangle` (0x463e10) is open; the draft is `ref/wip/trackqd.c` (git-ignored). Two forms, each right where the other is wrong:
 - a set of x, z, dx, dz for each edge, `indices = &list[index];`: 4 of 184 instructions, `dx` and `z_2` in each other's slots (500,000 variants).
@@ -631,7 +631,7 @@ Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was w
   at the start wrong: `surfaces` is loaded into EBX and folded into `[edx+ebx+4]`, the original adds it (`add edx, ecx; mov ebx, [edx+4]`). Found from three different
   seeds within 60,000 variants each, so this is probably the source's form; 18 ways to write the surface pointer didn't change the 8.
 
-## trackscn.c (object 139, \modules5\track\trackscn.c, 0x465930-0x466e11): 12/14, not in the tree yet (Dec 22 2026)
+## trackscn.c (object 139, \modules5\track\trackscn.c, 0x465930-0x466e11): 12/14 (Dec 22 2026)
 
 The name is TIR's. The draft is only on the machine it was written on (`ref/wip/trackscn.c`, git-ignored). Both open functions have the right
 instructions; each is one tie in the compiler away.
@@ -648,7 +648,8 @@ instructions; each is one tie in the compiler away.
 
 ## parteff.c: `load_particle_effect_file` (0x469bd0, object 145)
 
-25 of the object's 26 functions have no differing instruction (draft: `ref/wip/parteff.c` and `parteff.h`, git-ignored, the command functions still without
+25 of the object's 26 functions have no differing instruction, but match.py counts only the first as matching: this one is 16 bytes too short, so everything behind it is shifted
+(the command functions still without
 `static`; relocations and data not checked yet). This one differs in 3 instructions without the stack slots, 15 with them:
 
 - `line + strlen(name)` in the command loop: the original has `mov eax,ecx; lea ecx,[line]; add eax,ecx`, ours `lea eax,[line]; add eax,ecx`.
