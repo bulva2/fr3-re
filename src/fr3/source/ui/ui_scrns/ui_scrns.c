@@ -79,12 +79,12 @@ void initialise_ui_screens(void)
 	initialise_ui_net_search_screens();
 	initialise_ui_quick_match_screens();
 	initialise_ui_net_game_settings_screens();
-	func_4ce5e0();
+	initialise_ui_net_game_list_screens();
 	initialise_ui_cmpr_screens();
 	initialise_ui_ernd_screens();
 	initialise_ui_endc_screens();
 	func_4cd160();
-	func_4cf270();
+	initialise_ui_driver_highscores_screens();
 	initialise_ui_info_strip_screens();
 	initialise_ui_servr_screens();
 #line 230 "\fr3\source\ui\ui_scrns\ui_scrns.c"

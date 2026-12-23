@@ -109,7 +109,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_NET_OPTI_SEARCH_SETTINGS:
 			return get_ui_net_game_settings_screen();
 		case UI_MODULE_NET_OPTI_MATCH_LIST:
-			return func_4ce700();
+			return get_ui_net_game_list_screen();
 		case UI_MODULE_OPTIONS:
 			return get_ui_options_screen();
 		case UI_MODULE_OPTIONS_AUDIO:
@@ -158,7 +158,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_END_OF_ALL_COMPETITIONS:
 			return func_4cd1b0();
 		case UI_MODULE_DRIVERP_HIGH_SCORES:
-			return func_4cf350();
+			return get_ui_driver_highscores_screen();
 		case UI_MODULE_ENTER_GAME_SERVER:
 			return get_ui_servr_screen();
 	}

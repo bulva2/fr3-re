@@ -57,12 +57,12 @@ void initialise_ui_net_menu_screens(void);
 void initialise_ui_net_search_screens(void);
 void initialise_ui_quick_match_screens(void);
 void initialise_ui_net_game_settings_screens(void);
-void func_4ce5e0(void);
+void initialise_ui_net_game_list_screens(void);
 void initialise_ui_cmpr_screens(void);
 void initialise_ui_ernd_screens(void);
 void initialise_ui_endc_screens(void);
 void func_4cd160(void);
-void func_4cf270(void);
+void initialise_ui_driver_highscores_screens(void);
 void initialise_ui_info_strip_screens(void);
 void initialise_ui_servr_screens(void);
 
@@ -95,7 +95,7 @@ UI_OBJECT *get_ui_quick_match_screen(void); /* module 34: the network game a qui
 UI_OBJECT *get_ui_net_search_screen(void); /* modules 35, 37, 39, 41; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_cmpr_screen(void); /* modules 36, 68-70; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_net_game_settings_screen(void); /* module 38; crashes when pushed from the main menu */
-UI_OBJECT *func_4ce700(void); /* module 40: (balanced race?): a driver list with two player icons, mostly empty rows */
+UI_OBJECT *get_ui_net_game_list_screen(void); /* module 40: (balanced race?): a driver list with two player icons, mostly empty rows */
 UI_OBJECT *get_ui_options_screen(void); /* module 42: the settings (options) menu (\fr3\source\ui\ui_scrns\ui_opts.c);
 	its five entries post item numbers 1, 3, 4, 5 and 6 (audio, controls, credits, display, game options);
 	interpret_ui_options_data knows 2 as well, but no button uses it */
@@ -120,7 +120,7 @@ UI_OBJECT *get_ui_rndin_screen(void);
 UI_OBJECT *get_ui_cmpin_screen(void);
 UI_OBJECT *get_ui_ernd_screen(void);
 UI_OBJECT *get_ui_endc_screen(void);
-UI_OBJECT *func_4cf350(void);
+UI_OBJECT *get_ui_driver_highscores_screen(void);
 UI_OBJECT *get_ui_servr_screen(void);
 UI_OBJECT *func_4cd1b0(void);
 

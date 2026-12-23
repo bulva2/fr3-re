@@ -609,3 +609,12 @@ Names are FR2's (unit 100 of ref/fr2). `get_3d_scene_cameras_covering_point` (0x
   instruction too many (`and eax, 0xffff`; `cwde` with a `short`). `~~(id >> 16)` has the slots too (two `not`s too many). Wanted: a spelling with those temps and no code.
 - Ruled out: about 90,000 older variants (see git), 16 spellings of an id's number on both sides of the test and in the lookup, all combinations; address arithmetic that adds 0; locals for the
   camera, record, id, index, mesh and result at every block level; the validity test's spellings.
+
+## update_net_game_list (0x4cecb0, src/fr3/source/ui/ui_scrns/ui_ntgli.c): one register, 4 instructions
+
+The counter of the loop that clears the ten lines is in EDX, ours is in ECX; everything else is identical (17 of the
+file's 18 functions match). cgtrace.py: the loop's temp (savings 122) is given its register after `session` (142), which
+has taken ECX, and the allocator reuses it. `--solve` reaches 0 in two moves but finds no single change of the creation
+order that does it. Ruled out (about 17,000 variants): declaration orders, a counter of its own for each loop, `do`,
+`while` and pointer loops, six spellings of the minimum, `else` for the early return, a `next` local, block-scoped
+objects, and a dead statement or an empty check on every variable at every place, alone and in pairs.
