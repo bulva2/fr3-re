@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2070" viewBox="0 0 900 2070" role="img" aria-label="fr3.exe: 52.29% decompiled, 469 of 563 object files complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2070" viewBox="0 0 900 2070" role="img" aria-label="fr3.exe: 53.89% decompiled, 470 of 563 object files complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -20,15 +20,15 @@
 <rect class="card" x="4.5" y="4.5" width="891" height="2061" rx="6"/>
 <text x="24" y="46" font-size="22" font-weight="600">fr3.exe</text>
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
-<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">52.29%</text>
+<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">53.89%</text>
 <rect class="track" x="24" y="60" width="852" height="12" rx="6"/>
-<rect class="done" x="24" y="60" width="445.54" height="12" rx="6"/>
-<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">73.45% <tspan class="muted" font-size="12" font-weight="400">4,988 / 6,791 fn</tspan></text>
-<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">94.23%</text>
+<rect class="done" x="24" y="60" width="459.15" height="12" rx="6"/>
+<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">74.20% <tspan class="muted" font-size="12" font-weight="400">5,039 / 6,791 fn</tspan></text>
+<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">94.39%</text>
 <rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.64%</text>
-<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">469 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
+<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">470 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
-<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 469   <tspan class="part">■</tspan> in progress 43   <tspan class="track">■</tspan> not started 51</text>
+<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 470   <tspan class="part">■</tspan> in progress 43   <tspan class="track">■</tspan> not started 50</text>
 <text class="muted" x="24" y="208" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="198" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="198" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -345,7 +345,7 @@
 <rect class="done" x="764" y="446" width="11" height="11" rx="2"><title>#302 fr3/source/ui/ui_scrns/ui_ntsea.c, fr3/source/ui/ui_scrns/ui_opts.c, fr3/source/ui/ui_scrns/ui_pause.c: 31 / 31 (6,707 B)</title></rect>
 <rect class="done" x="778" y="446" width="11" height="11" rx="2"><title>#303 fr3/source/ui/ui_scrns/ui_playr.c: 6 / 6 (496 B)</title></rect>
 <rect class="done" x="792" y="446" width="11" height="11" rx="2"><title>#304 fr3/source/ui/ui_scrns/ui_rcend.c: 9 / 9 (1,215 B)</title></rect>
-<rect class="track" x="806" y="446" width="11" height="11" rx="2"><title>#305 no source: 0 / 51 (18,924 B)</title></rect>
+<rect class="done" x="806" y="446" width="11" height="11" rx="2"><title>#305 fr3/source/ui/ui_scrns/ui_rcres.c, fr3/source/ui/ui_scrns/ui_rewrd.c: 51 / 51 (18,924 B)</title></rect>
 <rect class="done" x="820" y="446" width="11" height="11" rx="2"><title>#306 fr3/source/ui/ui_scrns/ui_ropt.c: 6 / 6 (2,619 B)</title></rect>
 <rect class="done" x="834" y="446" width="11" height="11" rx="2"><title>#307 fr3/source/ui/ui_scrns/ui_scrns.c: 3 / 3 (770 B)</title></rect>
 <rect class="done" x="848" y="446" width="11" height="11" rx="2"><title>#308 fr3/source/ui/ui_scrns/ui_start.c: 7 / 7 (430 B)</title></rect>
@@ -679,11 +679,11 @@
 <rect class="done" x="520" y="894" width="84.9" height="10" rx="5"/>
 <text x="876" y="903" font-size="13" text-anchor="end">31.4%</text>
 <text x="24" y="925" font-size="13">Game UI &amp; Screens (fr3)</text>
-<text class="muted" x="508" y="925" font-size="12" text-anchor="end">61 obj · 758 / 1,058 fn · 55 KB left</text>
+<text class="muted" x="508" y="925" font-size="12" text-anchor="end">61 obj · 809 / 1,058 fn · 36 KB left</text>
 <rect class="track" x="520" y="916" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="916" width="196.1" height="10" rx="5"/>
-<rect class="done" x="520" y="916" width="190.4" height="10" rx="5"/>
-<text x="876" y="925" font-size="13" text-anchor="end">70.5%</text>
+<rect class="part" x="520" y="916" width="223.1" height="10" rx="5"/>
+<rect class="done" x="520" y="916" width="217.3" height="10" rx="5"/>
+<text x="876" y="925" font-size="13" text-anchor="end">80.5%</text>
 <text x="24" y="947" font-size="13">Entities (fr3)</text>
 <text class="muted" x="508" y="947" font-size="12" text-anchor="end">175 obj · 962 / 1,131 fn · 43 KB left</text>
 <rect class="track" x="520" y="938" width="270" height="10" rx="5"/>

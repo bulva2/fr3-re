@@ -987,6 +987,12 @@ Worked:
 - **One of a loop's floats in a far slot while its neighbours are right:** it lives in one block in ours and in two in the original (block-local temps get their slots elsewhere). An empty `if (x) { }` at each place between its
   statements finds the split in one run; with the right statement form (`x = (float)floor(f()) + 5.0f;`) it took the initialiser of ui_car.c from 42 to 0.
 - An `id` used in an `if` before a loop and again inside it was one variable at function scope (ui_car.c `show_cars`, 4 to 0; its `add edx, 0x20` before a call is `(T *)((unsigned int)element + sizeof(LINKED_LIST_ELEMENT))`).
+- **A value that every `case` reads into a variable** (ui_rcres.c, `best_lap`): one function-scope variable (FR2's) gives one slot per use web, 415 differing instructions to 6 where block locals per case had failed.
+  `lea edx,[i*4]` computed in front of an `if` is a table lookup written in both branches (`if (a) f(t[i]); else if (b && c) f(t[i]);`). The register of a `switch`'s `cmp` changed with a local moved into its block.
+- **Two registers wrong at the end of one branch can come from its twin branch** (ui_rewrd.c): `graphic_positions = ...;` directly after `graphic_sizes = ...;` in the *else* branch fixed the scratch register in the `if` branch.
+  Move every single line of both branches to every place in one run (200 variants) before trying dead stores.
+- A constant argument loaded again and again in another register order: the same four constants as a colour struct (`colour.r = 0xff; ...`) at the top of the function (ui_rewrd.c). A load after a store where ours swaps them: the
+  local whose address was passed is read as `volatile`. `if (!a && !b && !c) { ... } return 1;` against early returns decides whether the 1 is loaded again.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

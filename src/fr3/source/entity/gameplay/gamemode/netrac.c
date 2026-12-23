@@ -42,7 +42,7 @@ extern int func_49c5b0(void);
 extern int func_49c5e0(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void func_49c810(int won);
-extern void func_4be120(void);
+extern void update_race_results_standings(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void give_car_to_player(ENTITY *car);
 extern void func_4f9b70(void *data, int count, int size, int (*compare)(STANDING *a, STANDING *b));
@@ -366,7 +366,7 @@ void receive_network_race_results(RESULTS_MESSAGE *results)
 		set_standing(id, position, time);
 	}
 	set_network_race_winner();
-	func_4be120();
+	update_race_results_standings();
 }
 
 // FUNCTION: 0x4f6fd0
@@ -511,7 +511,7 @@ void sort_standings(void)
 		standings[i].position = i + 1;
 	}
 	set_network_race_winner();
-	func_4be120();
+	update_race_results_standings();
 }
 
 /* Whether a comes before b: machines without a time go last. */

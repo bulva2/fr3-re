@@ -136,9 +136,9 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_RACE_OPTIONS:
 			return get_ui_race_options_screen();
 		case UI_MODULE_RACE_RESULTS:
-			return func_4be080();
+			return get_ui_race_results_screen();
 		case UI_MODULE_REWARDS:
-			return func_4c0710();
+			return get_ui_rewards_screen();
 		case UI_MODULE_SCREEN_FREQUENCY:
 			return get_ui_freq_screen();
 		case UI_MODULE_START:
