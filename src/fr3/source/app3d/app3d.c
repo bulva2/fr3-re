@@ -62,8 +62,8 @@ typedef struct
 extern int main_screen;
 extern int data_5b34a4;
 extern int data_5b34a8;
-extern int data_7ba51c;
-extern int data_7ba530;
+extern int current_object_3d_shadow_height;
+extern int current_object_3d_shadow_width;
 extern int data_8ccc94;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
@@ -101,13 +101,13 @@ extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void insert_object_into_3d_scene(INSTANCE_3D *instance);
 extern void draw_3d_scene(int x);
-extern void func_442d50(int a, int width, int height);
-extern void func_442e60(int a, int width, int height);
+extern void initialise_3d_environment_map_textures(int a, int width, int height);
+extern void initialise_3d_shadow_textures(int a, int width, int height);
 extern void func_442f80(void);
 extern void func_443050(void);
 extern void func_443060(void);
-extern void *func_443080(int player_index);
-extern int func_443090(int x);
+extern void *get_3d_mirror_texture(int player_index);
+extern int get_3d_shadow_texture(int x);
 extern void func_4430b0(INSTANCE_3D *instance);
 extern void func_4459d0(void);
 extern void func_445a30(void *flare_list);
@@ -866,7 +866,7 @@ void draw_application_mirror_textures(void)
 
 		if (render_info->valid && render_info->drawable)
 		{
-			void *texture = func_443080(player_index);
+			void *texture = get_3d_mirror_texture(player_index);
 
 			if (texture)
 				func_418460(render_info->x1, render_info->y1, render_info->x2, render_info->y2, sys_col_white, texture);
@@ -941,7 +941,7 @@ void process_shadows(void)
 	float zmax;
 	float distance;
 
-	if (!func_443090(0))
+	if (!get_3d_shadow_texture(0))
 		return;
 	light_direction = get_track_light_direction();
 	for (count = 0; count < number_of_application_car_objects; count++)
@@ -965,8 +965,8 @@ void process_shadows(void)
 			shadow_matrix.position.z = distance;
 			shadow_matrix.position.w = 1.0f;
 			set_3d_view_distances(main_3d_env, 100.0f, 0.01f, 1.0f, 0.0f);
-			set_3d_viewport(main_3d_env, 0.0f, 0.0f, data_7ba530 - 0.5f, data_7ba51c - 0.5f);
-			set_3d_viewcone(main_3d_env, (float)data_7ba530, (float)data_7ba51c, (float)RAD(45.0), height_viewangle, 4);
+			set_3d_viewport(main_3d_env, 0.0f, 0.0f, current_object_3d_shadow_width - 0.5f, current_object_3d_shadow_height - 0.5f);
+			set_3d_viewcone(main_3d_env, (float)current_object_3d_shadow_width, (float)current_object_3d_shadow_height, (float)RAD(45.0), height_viewangle, 4);
 			set_3d_active_environment(main_3d_env);
 			if (begin_rendering_system())
 			{
@@ -988,14 +988,14 @@ void func_516120(void)
 	{
 		case 0:
 		case 1:
-			func_442d50(2, 128, 128);
+			initialise_3d_environment_map_textures(2, 128, 128);
 			break;
 		case 2:
 		default:
-			func_442d50(2, 256, 256);
+			initialise_3d_environment_map_textures(2, 256, 256);
 			break;
 	}
-	func_442e60(4, 128, 128);
+	initialise_3d_shadow_textures(4, 128, 128);
 	func_443060();
 }
 

@@ -72,9 +72,9 @@ extern void func_441830(int enabled);
 extern void func_441840(int enabled);
 extern void func_441850(int enabled);
 extern void func_441860(int enabled);
-extern void func_442d30(void *texture);
-extern void *func_442d40(void);
-extern void *func_443070(int player_index);
+extern void set_3d_current_specular_texture(void *texture);
+extern void *get_3d_current_specular_texture(void);
+extern void *get_3d_environment_map_texture(int player_index);
 extern void func_445a30(void *flare_list);
 extern void func_4463b0(void);
 extern void func_446d30(void *x, VECTOR *position, RGB_COLOUR *colour, float strength);
@@ -225,7 +225,7 @@ void func_51aab0(void *instance)
 	{
 		func_4361a0(0);
 		func_4361b0(0);
-		func_442d30(get_misc_3d_environment_texture());
+		set_3d_current_specular_texture(get_misc_3d_environment_texture());
 		set_current_3d_render_list(render_info->render_list);
 		set_application_3d_environment_settings(render_info, 4);
 		func_51a920(render_info, 0, 0, 1);
@@ -244,10 +244,10 @@ void draw_application_horizon_objects(void)
 	int render_target;
 	int player_index;
 	RGB_COLOUR colour;
-	void *texture = func_442d40();
+	void *texture = get_3d_current_specular_texture();
 	float fog;
 
-	func_442d30(0);
+	set_3d_current_specular_texture(0);
 	colour = get_track_fog_colour();
 	fog = (float)colour.a * (1.0f / 255.0f);
 	if (fog == 0.0f)
@@ -298,7 +298,7 @@ void draw_application_horizon_objects(void)
 				}
 			}
 		}
-	func_442d30(texture);
+	set_3d_current_specular_texture(texture);
 }
 
 // FUNCTION: 0x51adb0
@@ -349,14 +349,14 @@ void func_51adb0(void)
 // FUNCTION: 0x51aed0
 void draw_application_track_sectors(void)
 {
-	void *texture = func_442d40();
+	void *texture = get_3d_current_specular_texture();
 	RGB_COLOUR colour;
 	float fog;
 	float bias;
 	int player_index;
 	int render_target;
 
-	func_442d30(0);
+	set_3d_current_specular_texture(0);
 	colour = get_track_fog_colour();
 	fog = (float)colour.a * (1.0f / 255.0f);
 	if (fog == 0.0f)
@@ -440,18 +440,18 @@ void draw_application_track_sectors(void)
 				}
 			}
 		}
-	func_442d30(texture);
+	set_3d_current_specular_texture(texture);
 }
 
 // FUNCTION: 0x51b1f0
 void draw_application_track_objects(void)
 {
-	void *texture = func_442d40();
+	void *texture = get_3d_current_specular_texture();
 	float bias;
 	int render_target;
 	int player_index;
 
-	func_442d30(0);
+	set_3d_current_specular_texture(0);
 	bias = -1.0f;
 	func_416860(0, 8, *(unsigned int *)&bias);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
@@ -487,7 +487,7 @@ void draw_application_track_objects(void)
 				}
 			}
 		}
-	func_442d30(texture);
+	set_3d_current_specular_texture(texture);
 }
 
 // FUNCTION: 0x51b330
@@ -541,7 +541,7 @@ void draw_application_3d_objects(void)
 
 			if (render_info->valid && render_info->drawable)
 			{
-				func_442d30(func_443070(player_index));
+				set_3d_current_specular_texture(get_3d_environment_map_texture(player_index));
 				switch (render_target)
 				{
 					case RENDER_TARGET_MAIN:
@@ -579,7 +579,7 @@ void draw_application_translucent_lists(void)
 
 			if (render_info->valid && render_info->drawable)
 			{
-				func_442d30(func_443070(player_index));
+				set_3d_current_specular_texture(get_3d_environment_map_texture(player_index));
 				set_current_3d_render_list(render_info->render_list);
 				set_application_3d_environment_settings(render_info, 4);
 				func_51a920(render_info, 0, 0, 0);

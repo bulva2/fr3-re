@@ -185,8 +185,8 @@ extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
 extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
 extern int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
 extern void insert_nonzbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
-extern OBJECT_3D_SURFACE *FUN_00440ec0(OBJECT_3D_SURFACE *surface);
-extern void FUN_00441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position);
+extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
+extern void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position);
 extern void func_4413d0(void *light);
 extern void func_441400(void);
 extern void func_441ea0(int flag);
@@ -227,7 +227,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 	data_7ba3c0.z = obj->scale.z;
 	data_7ba3c0.w = obj->scale.w;
 	data_79d2f0 = obj->billboard;
-	FUN_00441290(&obj->vp, visual_3d_vp, &data_7ba3c0, data_7ba4b0);
+	func_441290(&obj->vp, visual_3d_vp, &data_7ba3c0, data_7ba4b0);
 	data_79d2f8 = 0;
 	data_79d2fc = 1.0f;
 	if (obj->fades)
@@ -447,7 +447,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 		vp.zv.w = billboard_viewpoint.zv.w;
 	}
 	copy_matrix(&rotation, &data_7ba380);
-	FUN_00441290(&vp, visual_3d_vp, &data_7ba3c0, data_7ba4b0);
+	func_441290(&vp, visual_3d_vp, &data_7ba3c0, data_7ba4b0);
 	if (geometry)
 	{
 		int outcode;
@@ -553,7 +553,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 	{
 		for (count = geometry->number_of_surfaces; count > 0; count--)
 		{
-			OBJECT_3D_SURFACE *next_surface = FUN_00440ec0(data_7ba4ec);
+			OBJECT_3D_SURFACE *next_surface = func_440ec0(data_7ba4ec);
 
 			FUN_00448f50(solid_object);
 			data_7ba4ec = next_surface;
@@ -566,7 +566,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 		solid_object->ambient = data_7ba404;
 		for (count = geometry->number_of_surfaces; count > 0; count--)
 		{
-			OBJECT_3D_SURFACE *next_surface = FUN_00440ec0(data_7ba4ec);
+			OBJECT_3D_SURFACE *next_surface = func_440ec0(data_7ba4ec);
 
 			FUN_00448fc0(solid_object);
 			data_7ba4ec = next_surface;
@@ -614,7 +614,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		data_7ba4b0 = &object->position;
 		data_7ba4cc = object->unknown_68;
 		data_7ba3c0 = object->scale;
-		FUN_00441290(&object->vp, visual_3d_vp, &object->scale, data_7ba4b0);
+		func_441290(&object->vp, visual_3d_vp, &object->scale, data_7ba4b0);
 		data_7ba3d0 = object->geometry_id;
 		data_7ba3d4 = &object->vp;
 		vp.xv.x = object->vp.xv.x * data_7ba3c0.x;

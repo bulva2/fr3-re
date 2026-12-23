@@ -13,14 +13,14 @@
 #define NUM_VISUAL_RANGES 3
 
 extern int data_8ccc94;
-extern int data_7ba520[2];
-extern int data_7ba528[2];
-extern int data_7ba534;
-extern int data_7ba538;
+extern int current_object_3d_mirror_width[2];
+extern int current_object_3d_mirror_height[2];
+extern int current_object_3d_envmap_width;
+extern int current_object_3d_envmap_height;
 extern void set_4d_identity_matrix(VIEWPOINT *vp);
 extern void *func_4459e0(void);
-extern void *func_443070(int player_index);
-extern void *func_443080(int player_index);
+extern void *get_3d_environment_map_texture(int player_index);
+extern void *get_3d_mirror_texture(int player_index);
 
 float draw_distance = 800.0f;
 int application_visual_range = 2;
@@ -252,15 +252,15 @@ void update_application_render_targets(void)
 					case RENDER_TARGET_MIRROR:
 						render_info->viewport_x1 = 0.0f;
 						render_info->viewport_y1 = 0.0f;
-						render_info->viewport_x2 = (float)data_7ba520[0];
-						render_info->viewport_y2 = (float)data_7ba528[0];
+						render_info->viewport_x2 = (float)current_object_3d_mirror_width[0];
+						render_info->viewport_y2 = (float)current_object_3d_mirror_height[0];
 						update_application_render_target_view_angles(render_info);
 						break;
 					case RENDER_TARGET_ENVMAP:
 						render_info->viewport_x1 = 0.0f;
 						render_info->viewport_y1 = 0.0f;
-						render_info->viewport_x2 = (float)data_7ba534;
-						render_info->viewport_y2 = (float)data_7ba538;
+						render_info->viewport_x2 = (float)current_object_3d_envmap_width;
+						render_info->viewport_y2 = (float)current_object_3d_envmap_height;
 						break;
 					default:
 						render_info->valid = 0;
@@ -272,12 +272,12 @@ void update_application_render_targets(void)
 						render_info->texture = 0;
 						break;
 					case RENDER_TARGET_MIRROR:
-						render_info->texture = func_443080(render_info->player_index);
+						render_info->texture = get_3d_mirror_texture(render_info->player_index);
 						if (!render_info->texture)
 							render_info->valid = 0;
 						break;
 					case RENDER_TARGET_ENVMAP:
-						render_info->texture = func_443070(render_info->player_index);
+						render_info->texture = get_3d_environment_map_texture(render_info->player_index);
 						if (!render_info->texture)
 							render_info->valid = 0;
 						break;
@@ -305,8 +305,8 @@ void update_environment_map_render_targets(void)
 			VIEWPOINT vp;
 
 			copy_matrix(&vp, &render_info->vp);
-			set_environment_map_render_target(player_index, RENDER_TARGET_ENVMAP, &vp, target_vp, 0.0f, 0.0f, (float)data_7ba534,
-				(float)data_7ba538, (float)RAD(100.0), (float)RAD(75.0), 0.25f);
+			set_environment_map_render_target(player_index, RENDER_TARGET_ENVMAP, &vp, target_vp, 0.0f, 0.0f, (float)current_object_3d_envmap_width,
+				(float)current_object_3d_envmap_height, (float)RAD(100.0), (float)RAD(75.0), 0.25f);
 		}
 	}
 }
