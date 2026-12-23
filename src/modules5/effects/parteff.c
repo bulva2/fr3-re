@@ -10,8 +10,6 @@
 #include <partsys.h>
 #include <parteff.h>
 
-extern int func_469960(char *name);
-
 #define MAX_LINE_LENGTH 256
 
 typedef struct
@@ -49,29 +47,29 @@ typedef struct
 	unsigned int drag : 1;
 } PARTICLE_EFFECT_PROPERTIES;
 
-void begin_particle_effect_command(char *text);
-void end_particle_effect_command(char *text);
-void name_command(char *text);
-void texture_slot_command(char *text);
-void start_colour_command(char *text);
-void end_colour_command(char *text);
-void start_size_command(char *text);
-void end_size_command(char *text);
-void life_command(char *text);
-void spread_command(char *text);
-void rate_command(char *text);
-void gravity_command(char *text);
-void growth_command(char *text);
-void growth_origin_command(char *text);
-void colour_change_command(char *text);
-void fade_command(char *text);
-void roll_command(char *text);
-void bounce_command(char *text);
-void drag_command(char *text);
-void fade_distance_command(char *text);
-void update_radius_command(char *text);
-void additive_command(char *text);
-void zwrite_command(char *text);
+static void begin_particle_effect_command(char *text);
+static void end_particle_effect_command(char *text);
+static void name_command(char *text);
+static void texture_slot_command(char *text);
+static void start_colour_command(char *text);
+static void end_colour_command(char *text);
+static void start_size_command(char *text);
+static void end_size_command(char *text);
+static void life_command(char *text);
+static void spread_command(char *text);
+static void rate_command(char *text);
+static void gravity_command(char *text);
+static void growth_command(char *text);
+static void growth_origin_command(char *text);
+static void colour_change_command(char *text);
+static void fade_command(char *text);
+static void roll_command(char *text);
+static void bounce_command(char *text);
+static void drag_command(char *text);
+static void fade_distance_command(char *text);
+static void update_radius_command(char *text);
+static void additive_command(char *text);
+static void zwrite_command(char *text);
 
 PARTICLE_EFFECT_PROPERTY particle_effect_property_names[] =
 {
@@ -182,14 +180,15 @@ void load_particle_effect_include_file(char *filename)
 // FUNCTION: 0x469bd0
 PARTICLE_TYPE load_particle_effect_file(char *filename)
 {
-	char *text;
 	char line[MAX_LINE_LENGTH];
-	unsigned int property;
+	char buffer[MAX_LINE_LENGTH];
 	MEMORY_FILE *file;
+	char *text;
+	unsigned int property;
 	PARTICLE_TYPE type;
 
-	particle_effect_line_number = 0;
 	particle_effect_begun = 0;
+	particle_effect_line_number = 0;
 	memset(&particle_effect_properties, 0, sizeof(PARTICLE_EFFECT_PROPERTIES));
 	safe_strcpy(particle_effect_file_name, MAX_LINE_LENGTH, filename);
 	memset(&particle_effects[number_of_particle_effects], 0, sizeof(PARTICLE_EFFECT));
@@ -201,7 +200,6 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 	}
 	while (sgets(line, MAX_LINE_LENGTH, file))
 	{
-		char buffer[MAX_LINE_LENGTH];
 		int loop;
 
 		particle_effect_line_number++;
@@ -235,7 +233,9 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 	safe_memory_file_close(particle_mem_pool, file);
 	for (property = 0; property < number_of_particle_effect_properties; property++)
 	{
-		if (~*(unsigned int *)&particle_effect_properties & (1 << property))
+		unsigned int properties = *(unsigned int *)&particle_effect_properties;
+
+		if ((1 << property) & ~properties)
 		{
 #line 422 "\modules5\effects\parteff.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("ERROR IN PARTICLE EFFECT SCRIPT (%s) - Missing mandatory property (%s)", particle_effect_file_name, particle_effect_property_names[property].name);
@@ -265,7 +265,7 @@ PARTICLE_TYPE get_particle_effect_type(char *name)
 }
 
 // FUNCTION: 0x469ef0
-void begin_particle_effect_command(char *text)
+static void begin_particle_effect_command(char *text)
 {
 	if (particle_effect_begun)
 	{
@@ -276,7 +276,7 @@ void begin_particle_effect_command(char *text)
 }
 
 // FUNCTION: 0x469f50
-void end_particle_effect_command(char *text)
+static void end_particle_effect_command(char *text)
 {
 	if (!particle_effect_begun)
 	{
@@ -287,14 +287,14 @@ void end_particle_effect_command(char *text)
 }
 
 // FUNCTION: 0x469fa0
-void name_command(char *text)
+static void name_command(char *text)
 {
 	sscanf(text, "\"%[^\"]\"", particle_effects[number_of_particle_effects].name);
 	particle_effect_properties.name = 1;
 }
 
 // FUNCTION: 0x469fe0
-void texture_slot_command(char *text)
+static void texture_slot_command(char *text)
 {
 	char name[0x40];
 	int slot;
@@ -311,7 +311,7 @@ void texture_slot_command(char *text)
 }
 
 // FUNCTION: 0x46a050
-void start_colour_command(char *text)
+static void start_colour_command(char *text)
 {
 	int red;
 	int green;
@@ -345,7 +345,7 @@ void start_colour_command(char *text)
 }
 
 // FUNCTION: 0x46a1a0
-void end_colour_command(char *text)
+static void end_colour_command(char *text)
 {
 	int red;
 	int green;
@@ -379,7 +379,7 @@ void end_colour_command(char *text)
 }
 
 // FUNCTION: 0x46a2f0
-void start_size_command(char *text)
+static void start_size_command(char *text)
 {
 	char *value = text;
 	int number = 1;
@@ -400,7 +400,7 @@ void start_size_command(char *text)
 }
 
 // FUNCTION: 0x46a3e0
-void end_size_command(char *text)
+static void end_size_command(char *text)
 {
 	char *value = text;
 	int number = 1;
@@ -421,7 +421,7 @@ void end_size_command(char *text)
 }
 
 // FUNCTION: 0x46a4d0
-void life_command(char *text)
+static void life_command(char *text)
 {
 	char *value = text;
 	int number;
@@ -441,7 +441,7 @@ void life_command(char *text)
 }
 
 // FUNCTION: 0x46a5a0
-void spread_command(char *text)
+static void spread_command(char *text)
 {
 	sscanf(text, "%f", &particle_effects[number_of_particle_effects].spread);
 	particle_effects[number_of_particle_effects].spread *= 0.017453292f;
@@ -449,21 +449,21 @@ void spread_command(char *text)
 }
 
 // FUNCTION: 0x46a600
-void rate_command(char *text)
+static void rate_command(char *text)
 {
 	sscanf(text, "%f", &particle_effects[number_of_particle_effects].rate);
 	particle_effect_properties.rate = 1;
 }
 
 // FUNCTION: 0x46a640
-void gravity_command(char *text)
+static void gravity_command(char *text)
 {
 	sscanf(text, "%f", &particle_effects[number_of_particle_effects].gravity);
 	particle_effect_properties.gravity = 1;
 }
 
 // FUNCTION: 0x46a680
-void growth_command(char *text)
+static void growth_command(char *text)
 {
 	particle_effect_properties.growth = 1;
 	if (!strcmp("PARTICLE_ANIM_NONE", text))
@@ -496,7 +496,7 @@ void growth_command(char *text)
 }
 
 // FUNCTION: 0x46a8a0
-void growth_origin_command(char *text)
+static void growth_origin_command(char *text)
 {
 	particle_effect_properties.growth_origin = 1;
 	if (!strcmp("PARTICLE_GROWTH_ORIGIN_CENTRE", text))
@@ -511,7 +511,7 @@ void growth_origin_command(char *text)
 }
 
 // FUNCTION: 0x46a940
-void colour_change_command(char *text)
+static void colour_change_command(char *text)
 {
 	particle_effect_properties.colour_change = 1;
 	if (!strcmp("PARTICLE_ANIM_NONE", text))
@@ -542,7 +542,7 @@ void colour_change_command(char *text)
 }
 
 // FUNCTION: 0x46ab30
-void fade_command(char *text)
+static void fade_command(char *text)
 {
 	particle_effect_properties.fade = 1;
 	if (!strcmp("PARTICLE_ANIM_NONE", text))
@@ -573,14 +573,14 @@ void fade_command(char *text)
 }
 
 // FUNCTION: 0x46ad20
-void roll_command(char *text)
+static void roll_command(char *text)
 {
 	particle_effect_properties.roll = 1;
 	particle_effects[number_of_particle_effects].roll = 0;
 }
 
 // FUNCTION: 0x46ad40
-void bounce_command(char *text)
+static void bounce_command(char *text)
 {
 	particle_effect_properties.bounce = 1;
 	if (!strcmp(text, "TRUE"))
@@ -595,7 +595,7 @@ void bounce_command(char *text)
 }
 
 // FUNCTION: 0x46ade0
-void drag_command(char *text)
+static void drag_command(char *text)
 {
 	particle_effect_properties.drag = 1;
 	if (!strcmp(text, "TRUE"))
@@ -610,7 +610,7 @@ void drag_command(char *text)
 }
 
 // FUNCTION: 0x46ae80
-void fade_distance_command(char *text)
+static void fade_distance_command(char *text)
 {
 	float distance;
 
@@ -623,7 +623,7 @@ void fade_distance_command(char *text)
 }
 
 // FUNCTION: 0x46aee0
-void update_radius_command(char *text)
+static void update_radius_command(char *text)
 {
 	float radius;
 
@@ -632,7 +632,7 @@ void update_radius_command(char *text)
 }
 
 // FUNCTION: 0x46af20
-void additive_command(char *text)
+static void additive_command(char *text)
 {
 	particle_effect_properties.additive = 1;
 	if (!strcmp(text, "TRUE"))
@@ -647,7 +647,7 @@ void additive_command(char *text)
 }
 
 // FUNCTION: 0x46afc0
-void zwrite_command(char *text)
+static void zwrite_command(char *text)
 {
 	particle_effect_properties.zwrite = 1;
 	if (!strcmp(text, "TRUE"))

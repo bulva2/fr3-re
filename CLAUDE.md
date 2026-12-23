@@ -938,6 +938,10 @@ Worked:
 - **A climb stuck on one swapped slot pair for tens of thousands of compiles is in the wrong scopes** (tracklin.c `initialise_track_racing_line`, 2,086 bytes). Restarting it from 4,000 random scope assignments
   (counters and the interpolant shared at function scope, the vectors of the second loop in one block) and scoring by *the number of variables in a wrong slot*, not by differing instructions, reached one pair
   again in ten minutes, in other scopes; the offline slot model then gave the exact declaration order for 14 of the 110 best shapes, and five of those compiled to 0.
+- **Swapped operands of an `add` or `test` are the allocator's doing** (OW `386table.c`, `V_SWAP_GOOD`: the operands change places when the first has its register before the second), so they are savings ties. Force orders
+  inside the compiler first (`cgtrace.Target.compile` with `('conflicts', pass, from, to)` edits, 800 orders in a minute): an `add` that no order fixes, or a `test`, has its operands the other way round *in the source*. Then, with that
+  source form, look offline (`cgtemps.shell_sort` on `Function.created`) for the place where one more temp gives all the ties at once, and write the local that belongs there. parteff.c went from 45,000 failed variants to 0 in ten minutes.
+- One function of the wrong length makes match.py count every later one as wrong: parteff.c said 1/26 with 24 of them right.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

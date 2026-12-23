@@ -134,7 +134,6 @@ extern int get_car_track_shadow_dimensions(INSTANCE_3D *instance, float *radius,
 extern void func_4697e0(void);
 extern void func_469810(void);
 extern void func_469830(float delta_time, VECTOR *a, VECTOR *b);
-extern void load_particle_effect_include_file(char *filename);
 extern void initialise_snow(int number);
 extern void deinitialise_snow(void);
 extern void update_snow(int number, VECTOR **positions, float delta_time);
@@ -190,6 +189,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <flares.h>
 #include <matrix.h>
 #include <d3dwrap.h>
+#include <parteff.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

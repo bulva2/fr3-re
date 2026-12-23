@@ -153,7 +153,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
 | 144 | `4697e0-469a16` | 15 | 15 | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c | modules5/effects/partsys.c |
-| 145 | `469a20-46b057` | 26 | 1 | \modules5\effects\parteff.c | modules5/effects/parteff.c |
+| 145 | `469a20-46b057` | 26 | 26 | \modules5\effects\parteff.c | modules5/effects/parteff.c |
 | 146 | `46b060-46b896` | 8 | 7 | ? | unnamed/snow.c |
 | 147 | `46b8a0-46c316` | 9 | 8 | ? | unnamed/spark.c |
 | 148 | `46c320-46d726` | 19 |  | ? |  |

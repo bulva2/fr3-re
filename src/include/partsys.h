@@ -6,5 +6,6 @@
 
 extern MEMORY_POOL particle_mem_pool;
 extern int random_number;		/* seed of the particle effects' random numbers */
+extern int func_469960(char *name);
 
 #endif
