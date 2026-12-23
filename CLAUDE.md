@@ -935,6 +935,9 @@ Worked:
 - **3dcamera.c's curves are Maya's own code** (`animEngine`: `ag_zeroin2`, `polyZeroes`, `engineBezierCreate`, FR2's names): written from that structure, 19 of 22 functions matched after three rounds. The constants are
   `float` (`1.0f`), and comparisons use `(float)fabs(x)`; a plain `fabs(x)` or a `double` constant (`m > 0.0`) shows as `fld [x]; fld y; fcompp` instead of `fcomp [y]`.
 - `fld [2.0]; fld x; fmul st(1)` with the 2.0 used again after a call is `float r = 2.0f * (float)atan(a / (2.0f * x)); return r;`. Two hoisted loop constants in each other's slots: the order of the plain locals (`machtol` after `r`).
+- **A climb stuck on one swapped slot pair for tens of thousands of compiles is in the wrong scopes** (tracklin.c `initialise_track_racing_line`, 2,086 bytes). Restarting it from 4,000 random scope assignments
+  (counters and the interpolant shared at function scope, the vectors of the second loop in one block) and scoring by *the number of variables in a wrong slot*, not by differing instructions, reached one pair
+  again in ten minutes, in other scopes; the offline slot model then gave the exact declaration order for 14 of the 110 best shapes, and five of those compiled to 0.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -16,6 +16,7 @@
 #include <safestr.h>
 #include <sndbank.h>
 #include <soundeff.h>
+#include <tracklin.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 #define SESSION_CLEAR_SIZE 0x4c
@@ -166,8 +167,6 @@ extern void func_461960(void);
 extern void func_4619d0(void);
 extern void preload_track_texture_lists(void);
 extern void func_4676b0(void);
-extern void func_467f90(float x, int y);
-extern void func_4687c0(void);
 extern void func_469880(void);
 extern void func_4698a0(float value);
 extern void func_491ad0(void);
@@ -417,7 +416,7 @@ void application_load_track(void)
 	func_528640(track_name);
 	initialise_body_database_sub_object_ids(get_track_database_id());
 	initialise_material_database_sub_object_ids(get_track_database_id());
-	func_467f90(data_8f9e70->data_48, data_8f9e70->data_94);
+	initialise_track_racing_line(data_8f9e70->data_48, data_8f9e70->data_94);
 }
 
 // FUNCTION: 0x49fbe0
@@ -426,7 +425,7 @@ void application_unload_track(void)
 	func_528740();
 	walk_material_database();
 	walk_body_database();
-	func_4687c0();
+	deinitialise_track_racing_line();
 	func_4619d0();
 	deinitialise_track_surface_database();
 	func_4676b0();

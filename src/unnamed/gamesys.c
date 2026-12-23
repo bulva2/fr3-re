@@ -13,6 +13,7 @@
 #include <parser.h>
 #include <ui_init.h>
 #include <trackdb.h>
+#include <tracklin.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -42,7 +43,6 @@ extern void set_event_stack_debug_output(int active);
 extern int func_40f380(void);
 extern void func_413e90(void);
 extern void func_421650(int x);
-extern void func_467f10(void (*a)(void), void (*b)(void), void (*c)(void));
 extern void func_491ab0(void);
 extern void func_491b00(void);
 extern void reset_sound_bank_cache(void);
@@ -71,9 +71,9 @@ extern void func_525cb0(void);
 extern void func_525cd0(void);
 extern void func_52ae90(void);
 extern void func_52b0e0(void);
-extern void func_528750(void);
-extern void func_528fc0(void);
-extern void func_52a220(void);
+extern int func_528750(float interpolant, int vertex);
+extern void func_528fc0(float interpolant, int vertex, float offset, VECTOR *position);
+extern float func_52a220(VECTOR *position, int first_vertex, int last_vertex);
 
 // FUNCTION: 0x51c9e0
 void initialise_game_systems(void)
@@ -106,7 +106,7 @@ void initialise_game_systems(void)
 	initialise_entity_system(2000);
 	initialise_track_system("3ddata\\tracks", 4000.0f);
 	initialise_track_particle_effects("data\\ascii\\trk_part.tpe");
-	func_467f10(func_528750, func_528fc0, func_52a220);
+	initialise_track_racing_line_system(func_528750, func_528fc0, func_52a220);
 	initialise_application_track_system();
 	func_495a70();
 	load_controller_database("data\\ascii\\ctrllers\\ctrllers.cdb");

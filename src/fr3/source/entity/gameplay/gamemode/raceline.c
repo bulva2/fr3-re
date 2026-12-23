@@ -17,6 +17,7 @@
 #include <translat.h>
 #include <vector.h>
 #include <gp_misc.h>
+#include <tracklin.h>
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -60,7 +61,6 @@ typedef struct
 extern RGB_COLOUR data_8fc2ec;
 extern RGB_COLOUR data_8fc30c;
 
-extern void func_467f40(RGB_COLOUR colour);
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
@@ -107,7 +107,7 @@ void initialise_raceline_gameplay(void)
 	raceline_data.number_of_laps = func_49c5b0();
 	raceline_data.number_of_players = func_49c5c0();
 	raceline_data.number_of_cars = func_49c5e0();
-	func_467f40(data_8fc2ec);
+	set_track_racing_line_colour(data_8fc2ec);
 	((SESSION_ENTITY *)get_session_entity()->data)->data_54 = 1;
 	raceline_data.player_one = gameplay_get_player(0);
 	car_data = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208;
@@ -207,7 +207,7 @@ void raceline_per_frame(void)
 		colour.g = data_8fc2ec.g - (data_8fc2ec.g - data_8fc30c.g) * t;
 		colour.b = data_8fc2ec.b - (data_8fc2ec.b - data_8fc30c.b) * t;
 		colour.a = 255;
-		func_467f40(colour);
+		set_track_racing_line_colour(colour);
 	}
 }
 

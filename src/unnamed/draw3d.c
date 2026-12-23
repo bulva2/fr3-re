@@ -18,6 +18,7 @@
 #include <colour.h>
 #include <matrix.h>
 #include <trackdb.h>
+#include <tracklin.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -96,7 +97,6 @@ extern void set_track_light_settings(void *lights);
 extern void insert_car_projections_into_track(INSTANCE_3D *inst3d, int shadow_index);
 extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
 extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
-extern void func_468b60(VECTOR *scan_origin);
 extern void func_469790(VISIBLE_SECTOR *sectors, int number_of_sectors);
 extern void func_469860(int flags);
 extern void func_46b870(int player_index);
@@ -435,7 +435,7 @@ void draw_application_track_sectors(void)
 					render_tyremarks();
 					clear_sector_tyremarks();
 					if (render_target == RENDER_TARGET_MAIN && ((SESSION_ENTITY *)get_session_entity()->data)->data_54)
-						func_468b60(scan_origin);
+						draw_track_racing_line(scan_origin);
 					end_rendering_system();
 				}
 			}

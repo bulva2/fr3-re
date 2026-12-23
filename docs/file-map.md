@@ -149,7 +149,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
 | 139 | `465930-466e11` | 14 |  | ? |  |
 | 140 | `466e20-467f0d` | 11 |  | ? |  |
-| 141 | `467f10-468f24` | 12 |  | ? | modules5/track/tracklin.c |
+| 141 | `467f10-468f24` | 12 | 12 | ? | modules5/track/tracklin.c |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
 | 144 | `4697e0-469a16` | 15 | 15 | \modules5\effects\pc\3dpartr.c + \modules5\effects\partsys.c | modules5/effects/partsys.c |

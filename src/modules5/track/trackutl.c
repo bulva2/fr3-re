@@ -13,6 +13,7 @@
 #include <3denvset.h>
 #include <3dview.h>
 #include <flares.h>
+#include <tracklin.h>
 
 #define NUMBER_OF_TRACK_TEXTURE_COUNTERS 8
 #define OBJECT_3D_IDS_EQUAL(a, b) ((a).type == (b).type && (a).unknown_8 == (b).unknown_8 && (a).database == (b).database && \
@@ -47,7 +48,6 @@ extern void func_442c60(object_3d_id_number database_id, TEXTURE *texture);
 extern void func_4431c0(TEXTURE_LIST *list, char *name, int offset);
 extern void func_4450f0(TEXTURE *texture);
 extern void func_445110(TEXTURE *texture);
-extern TEXTURE *func_467f80(void);
 
 void preload_texture_list(TEXTURE_LIST *list, char *name);
 void preload_track_textures(void);
@@ -238,7 +238,7 @@ void initialise_track_texture_lists(void)
 			add_texture_to_texture_list(track_data.track_textures, texture);
 	}
 	{
-		TEXTURE *texture = func_467f80();
+		TEXTURE *texture = get_track_racing_line_texture();
 
 		if (texture)
 			add_texture_to_texture_list(track_data.track_textures, texture);

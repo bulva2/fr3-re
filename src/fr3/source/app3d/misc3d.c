@@ -8,6 +8,7 @@
 #include "../database/surface.h"
 #include <speedstr.h>
 #include <trackdb.h>
+#include <tracklin.h>
 
 #define MISC_3D_MEMORY_POOL 3
 
@@ -23,7 +24,6 @@ extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
 extern void set_track_number_of_shadow_textures(int x);
 extern void set_track_insert_tyremark_function(void (*function)(void *object));
 extern void set_track_camera_light_flare_type(int x);
-extern void func_467f70(TEXTURE *texture);
 extern void func_46b060(TEXTURE *texture);
 extern void set_spark_texture(TEXTURE *texture);
 extern void func_46ca40(TEXTURE *texture);
@@ -93,7 +93,7 @@ void load_misc_3d_database(void)
 	texture->field_b_3 = 0;
 	texture->field_b_5 = 1;
 	texture->field_b_1 = 1;
-	func_467f70(texture);
+	set_track_racing_line_texture(texture);
 	id = func_43d650(misc_3d_database_id, "MAP_TRACK");
 	if (OBJECT_3D_ID_VALID(id))
 		func_52fb10(func_43d710(id));
