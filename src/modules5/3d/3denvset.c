@@ -4,7 +4,7 @@
 #include <rgb.h>
 #include <3dview.h>
 
-extern void func_42a040(MATRIX4 *matrix, float heading, float pitch);
+extern void get_3d_transformation_heading_pitch_matrix(MATRIX4 *matrix, float heading, float pitch);
 
 ENV_3D *active_3d_environment = 0;
 
@@ -101,7 +101,7 @@ void set_3d_main_light_with_angles(ENV_3D *env, RGB_COLOUR light_colour, float l
 	env->main_light_colour.g = colour.g;
 	env->main_light_colour.b = colour.b;
 	env->main_light_colour.a = colour.a;
-	func_42a040(&matrix, heading, pitch);
+	get_3d_transformation_heading_pitch_matrix(&matrix, heading, pitch);
 	env->main_light_from_angles = 1;
 	env->main_light_direction.x = matrix.m[2][0];
 	env->main_light_direction.y = matrix.m[2][1];

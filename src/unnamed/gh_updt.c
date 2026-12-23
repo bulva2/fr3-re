@@ -12,8 +12,8 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-extern void func_42a740(VIEWPOINT *viewpoint, VECTOR *rotation);
-extern void func_42a890(VECTOR *rotation, VIEWPOINT *viewpoint);
+extern void convert_quaternion_to_matrix(VIEWPOINT *viewpoint, VECTOR *rotation);
+extern void convert_matrix_to_quaternion(VECTOR *rotation, VIEWPOINT *viewpoint);
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void func_4e1ca0(ENTITY *ghost, float progress);
@@ -92,7 +92,7 @@ static void start_ghost_playback_key(ENTITY *en)
 	VECTOR from_tangent;
 	VECTOR to_tangent;
 
-	func_42a740(&raw->next_viewpoint, &raw->playback_rotation[index + 1]);
+	convert_quaternion_to_matrix(&raw->next_viewpoint, &raw->playback_rotation[index + 1]);
 	raw->next_viewpoint.position.x = raw->playback_position[index + 1].x;
 	raw->next_viewpoint.position.y = raw->playback_position[index + 1].y;
 	raw->next_viewpoint.position.z = raw->playback_position[index + 1].z;
@@ -161,7 +161,7 @@ static void record_ghost_key(ENTITY *en)
 	raw->record_position[record_index].y = viewpoint.position.y;
 	raw->record_position[record_index].z = viewpoint.position.z;
 	raw->record_position[record_index].w = viewpoint.position.w;
-	func_42a890(&raw->record_rotation[record_index], &viewpoint);
+	convert_matrix_to_quaternion(&raw->record_rotation[record_index], &viewpoint);
 	raw->record_time[record_index] = record_timer;
 	record_index++;
 	((GHOST_ENTITY *)en->data)->record_index = record_index;
@@ -199,7 +199,7 @@ static void update_ghost_playback(ENTITY *en)
 	time = playback_timer - raw->playback_time[index];
 	progress = time / playback_length;
 	slerp_quaternion(&rotation, &raw->playback_rotation[index], &raw->playback_rotation[index + 1], progress);
-	func_42a740(&raw->playback_viewpoint, &rotation);
+	convert_quaternion_to_matrix(&raw->playback_viewpoint, &rotation);
 	progress2 = progress * progress;
 	progress3 = progress2 * progress;
 	position_weight = 2.0f * progress3 - 3.0f * progress2 + 1.0f;

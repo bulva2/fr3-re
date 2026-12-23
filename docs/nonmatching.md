@@ -626,17 +626,32 @@ Registers only: the original keeps `instance` in ESI and `id` in ECX (ours the o
 and `body` locals, `void *` parameters, the `if` in all four shapes, dead statements at every place. Best is 3: a dead `livery_id = id;` before the lookup
 turns ESI and ECX round, and leaves EAX/EDX. `set_car_livery` in cr_creat.c, the same code for a car entity, matches as written there.
 
-## ui_track.c and ui_troph.c (object 311, 0x4c41e0-0x4c7f4c): differing instructions by objdis.py (Dec 23 2026)
+## ui_track.c (object 311): two functions open, differing instructions by objdis.py (Dec 23 2026)
 
-One function of the wrong length makes match.py count the later ones of the file as wrong; use objdis.py here.
+ui_troph.c is at 0 everywhere.
 
-- `track_notify_function` 0x4c4660: 8. `add ebx, 0x20` comes after the check call's setup, `track->reverse` is in EDX (ours ECX), slots -0x2c/-0x28 are swapped.
-  1,300 variants of the selected track block, loop shapes and declaration orders. cgtrace: `car_valid` created before `car_group`, or one temp less.
-- `track_group_highlighted_function` 0x4c4a40: 4. The icon object is loaded after the call that gives the graphic; a local for either is worse (6, 7).
 - `show_tracks` 0x4c4f00: 19. Not an ordering problem (cgtrace stops at 13); `else old_track = 0` is out of line in the original.
 - `show_track_high_scores` 0x4c58e0: 23. A savings tie: `car_group` needs one more reference.
-- `connect_trophy_icons` 0x4c6b40: 10, 3 without slots. `icons[i - row_length]` loads through one instruction, the original has `shl; lea; mov`.
-- `set_trophy_icon_colours` 0x4c7140: 6, two of the four unlocked counters' slots. Five climbs over declaration order and scope stop at 6.
-- `trophy_3d_object_loaded_function` 0x4c7890: 24, 5 without slots. The store of `position.w` is dead in ours and dropped, the original keeps it. Reads of `w`
-  at every place, copies, pointers and arrays don't bring it back; `volatile` changes the rest.
-- `initialise_trophy_tokens` 0x4c7be0: 0 without slots, 2 with them.
+
+## convert_matrix_to_quaternion (0x42a890, src/modules5/maths/matrix.c): 26 instructions, stack slots only
+
+The other 15 functions of the file match. Same instructions; five slots hold other values. The original has the index temps of the last block at -4 and -8,
+then `s` (-c), `tr` (-10) and the first block's temps (-14); ours starts with the first block's. `cgtrace.py --solve` got to 9 by reordering, not to 0.
+Ruled out: 7,000 combinations of operand order, `sqrt` forms, declaration order and scope of `tr`, `s`, `i`, `j`, `k`, `m`, and the tests written the other way round.
+
+## get_2d_distance_and_intercept_of_point_and_line (0x4298e0, src/modules5/maths/vector.c): 15 instructions without slots
+
+The original keeps two stores nothing reads (y at -44, w at -38) and has an unused slot (-54). With four floats x, y, z, w whose addresses are taken in a block that the
+compiler removes late, everything but that extra block matches, so x, y, z, w are used once more in code that is folded away. Ruled out: pointers to them, empty `if`s,
+constant conditions, code after the return, loops and switches on a constant, a VECTOR.
+
+## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
+
+- `get_3d_ground_elevation` (0x4676f0): 29 of 473 instructions, slots and two registers (`x_step`, `z_step` swapped). `cgtrace.py --solve` gives 0 with another order of the
+  stack temps, but no single change does. The offline model (validated) finds no order of the declarations better than 6 pairs in the wrong order in a million tries, so a
+  temp or a scope is missing.
+- `get_3d_ground_last_elevation_vertex_colour` (0x466f60): the right instructions, slots and some registers wrong. `vertex_colour` has to come after `blue`, `green` and `red`.
+
+## bh_game.c (object 424, 0x4ea120, src/fr3/source/entity/people/driver/ai/behave/bh_game.c): three functions open
+
+By objdis.py: `update_boost_desire` (0x4ea280) 4 of 216, `follow_car_ahead` (0x4ea5d0) 32 of 266, `func_4eab80` 13 of 166. Work was stopped here, not exhausted.

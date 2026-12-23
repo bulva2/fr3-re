@@ -71,7 +71,7 @@ typedef struct SCENE_SHADOW
 	struct SCENE_SHADOW *next;
 } SCENE_SHADOW;
 
-extern void func_42a0f0(VIEWPOINT *m, float heading);
+extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
 extern void func_434670(TRACK_OBJECT_INSTANCE *instance, float time);
 extern OBJECT_3D_ENTRY *func_4386b0(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
@@ -149,7 +149,7 @@ void insert_car_projections_into_track(TRACK_OBJECT_INSTANCE *instance, int shad
 	if (!get_object_3d_shadow_bounding_box(instance->object))
 		return;
 	heading = (float)atan2(instance->vp.zv.x, instance->vp.zv.z);
-	func_42a0f0(&mat, heading);
+	get_3d_transformation_heading_matrix(&mat, heading);
 	VECTOR_COPY(mat.position, instance->vp.position);
 	zmax = 0;
 	xmax = 0;

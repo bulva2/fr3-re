@@ -18,7 +18,7 @@ typedef struct
 	int deg;
 } AG_POLYNOMIAL;
 
-extern void func_42a0f0(VIEWPOINT *m, float angle);
+extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float angle);
 extern void FUN_00434f60(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
 
 /* keeps the two inner points of a curve inside the ellipse where time can't run backwards */
@@ -542,7 +542,7 @@ float get_object_3d_camera_viewpoint(OBJECT_3D_CAMERA *camera, float time, VIEWP
 			}
 		}
 	}
-	func_42a0f0(&rotation, PI);
+	get_3d_transformation_heading_matrix(&rotation, PI);
 	FUN_00434f60(&relative_mat, 0, heading, pitch, roll, x, y, z);
 	multiply_4d_matrix_matrix(vp, &rotation, &relative_mat);
 	if (focal_length != 0.0f)

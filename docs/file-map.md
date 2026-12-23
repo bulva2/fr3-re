@@ -86,7 +86,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 75 | `428fc0-4290a1` | 3 | 3 | ? | unnamed/at428fc0.c |
 | 76 | `4290b0-4298cd` | 12 | 12 | ? | modules5/graphics/pc/dispanim.c |
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
-| 78 | `4298e0-42aaf2` | 19 |  | ? |  |
+| 78 | `4298e0-42aaf2` | 19 |  | ? | modules5/maths/matrix.c, modules5/maths/vector.c |
 | 79 | `42ab00-42ac47` | 7 | 7 | ? | modules5/maths/miscmath.c |
 | 80 | `42ac50-42ac86` | 3 | 3 | ? | modules5/maths/random.c |
 | 81 | `42ac90-42aefa` | 7 | 7 | ? | unnamed/obj081.c |
@@ -130,7 +130,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 119 | `43f4e0-43f826` | 11 | 11 | ? | unnamed/3dscene.c |
 | 120 | `43f830-4400ba` | 11 | 11 | \modules5\3d\pc\3dobjbuf.c | modules5/3d/pc/3dobjbuf.c |
 | 121 | `4400c0-440ebd` | 5 | 5 | ? | unnamed/3ddraw.c |
-| 122 | `440ec0-443549` | 43 | 43 | ? | modules5/3d/pc/3dobject.c, modules5/3d/pc/3dobjtex.c |
+| 122 | `440ec0-443549` | 43 | 42 | ? | modules5/3d/pc/3dobject.c, modules5/3d/pc/3dobjtex.c |
 | 123 | `443550-445125` | 34 |  | ? |  |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
 | 125 | `445600-447c5e` | 31 |  | ? |  |
@@ -148,7 +148,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
 | 139 | `465930-466e11` | 14 | 14 | ? | modules5/track/trackscn.c |
-| 140 | `466e20-467f0d` | 11 |  | ? |  |
+| 140 | `466e20-467f0d` | 11 |  | ? | modules5/track/trackele.c |
 | 141 | `467f10-468f24` | 12 | 12 | ? | modules5/track/tracklin.c |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
@@ -319,7 +319,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 308 | `4c3690-4c3871` | 7 | 7 | ? | fr3/source/ui/ui_scrns/ui_start.c |
 | 309 | `4c3880-4c3c91` | 5 | 4 | ? | fr3/source/ui/ui_scrns/ui_state.c |
 | 310 | `4c3ca0-4c41d6` | 12 | 12 | ? | fr3/source/ui/ui_scrns/ui_stats.c |
-| 311 | `4c41e0-4c7f4c` | 60 | 12 | \fr3\source\ui\ui_scrns\ui_troph.c | fr3/source/ui/ui_scrns/ui_track.c, fr3/source/ui/ui_scrns/ui_troph.c |
+| 311 | `4c41e0-4c7f4c` | 60 | 39 | \fr3\source\ui\ui_scrns\ui_troph.c | fr3/source/ui/ui_scrns/ui_track.c, fr3/source/ui/ui_scrns/ui_troph.c |
 | 312 | `4c7f50-4c9bb3` | 28 | 28 | \fr3\source\ui\ui_scrns\ui_wheel.c | fr3/source/ui/ui_scrns/ui_wheel.c |
 | 313 | `4c9bc0-4cb385` | 12 | 12 | \fr3\source\ui\ui_scrns\ui_pccon.c | fr3/source/ui/ui_scrns/ui_pccon.c |
 | 314 | `4cb390-4cbaa1` | 14 | 13 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |

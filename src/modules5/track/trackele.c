@@ -1,0 +1,660 @@
+/* \modules5\track\trackele.c: the height of the ground under a position, with a cache of the last triangle found. Names are
+   FR2's (its cache has fewer members). Original range 0x466e20-0x467f0d. */
+
+#include <stddef.h>
+#include <string.h>
+#include <math.h>
+#include <debug.h>
+#include <safemem.h>
+#include <vector.h>
+#include <rgb.h>
+#include <obj3d.h>
+#include <trackdb.h>
+
+#define MAXIMUM_CACHE_ID 0x4000
+#define NO_TEXTURE 0xffff
+#define TEXTURE_3D_ID_TYPE 0x4000
+
+#define GEOMETRY_HAS_COLOURS 0x1
+#define GEOMETRY_HAS_SPECULAR 0x8
+#define GEOMETRY_HAS_ALPHA 0x10
+
+#define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
+
+/* known members only */
+typedef struct
+{
+	unsigned short flags;
+	unsigned short texture;
+	unsigned short number_of_points;
+	unsigned short number_of_strips;
+} OBJECT_3D_SURFACE;
+
+typedef struct
+{
+	char unknown_0[0x2a];
+	unsigned char flags;
+} OBJECT_3D_GEOMETRY;
+
+typedef struct
+{
+	int geometry;
+} OBJECT_3D_SCENE;
+
+typedef struct
+{
+	signed char red;
+	signed char green;
+	signed char blue;
+	signed char alpha;
+} POINT_COLOUR;
+
+/* trackqd.c's */
+typedef struct
+{
+	OBJECT_3D_SURFACE *surface;
+	float *points;
+	POINT_COLOUR *colours;
+	unsigned short *indices;
+} QUADTREE_SURFACE;
+
+typedef struct
+{
+	int number_of_nodes;
+	int number_of_surfaces;
+	int number_of_triangles;
+	int point_size;
+	QUADTREE_SURFACE *surfaces;
+} QUADTREE;
+
+typedef struct
+{
+	int id;
+	TRACK_OBJECT_INSTANCE *object;
+	OBJECT_3D_SURFACE *surface;
+	POINT_COLOUR *colours;
+	unsigned short *indices;
+	float *points;
+	int index;
+	float x;
+	float z;
+	float height;
+	VECTOR normal;
+} GROUND_ELEVATION_CACHE;
+
+extern OBJECT_3D_SURFACE *data_7ba4ec;
+extern float *data_7ba488;
+extern unsigned short *data_7ba4bc;
+
+extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
+extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
+extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
+extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
+extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
+extern int get_track_sector_quadtree_triangle(TRACK_SECTOR *sector, VECTOR position, int *surface, unsigned short **indices, int *index);
+
+int point_inside_xz_triangle_strip_top(VECTOR position, float *points, int point_size, unsigned short *indices, int index);
+void reset_3d_ground_elevation_cache(GROUND_ELEVATION_CACHE *cache);
+
+static int ground_elevation_cache_count = 0;
+static int ground_elevation_cache_id = 0;
+
+static VECTOR test_position;
+static GROUND_ELEVATION_CACHE fallback_ground_elevation_cache;
+
+// FUNCTION: 0x466e20
+void reset_3d_ground_elevation_system(void)
+{
+	ground_elevation_cache_id++;
+	while (ground_elevation_cache_id > MAXIMUM_CACHE_ID)
+		ground_elevation_cache_id -= MAXIMUM_CACHE_ID;
+	reset_3d_ground_elevation_cache(NULL);
+}
+
+// FUNCTION: 0x466e60
+GROUND_ELEVATION_CACHE *create_3d_ground_elevation_cache(MEMORY_POOL pool)
+{
+	GROUND_ELEVATION_CACHE *cache;
+
+	ground_elevation_cache_count++;
+	cache = safe_malloc_aligned_memory(pool, sizeof(GROUND_ELEVATION_CACHE), 0);
+	memset(cache, 0, sizeof(GROUND_ELEVATION_CACHE));
+	cache->normal.x = 0.0f;
+	cache->normal.y = 1.0f;
+	cache->normal.z = 0.0f;
+	cache->normal.w = 0.0f;
+	cache->id = ground_elevation_cache_id;
+	return cache;
+}
+
+// FUNCTION: 0x466ec0
+void reset_3d_ground_elevation_cache(GROUND_ELEVATION_CACHE *cache)
+{
+	if (!cache)
+	{
+		fallback_ground_elevation_cache.id = ground_elevation_cache_id;
+		fallback_ground_elevation_cache.object = NULL;
+	}
+	else
+	{
+		cache->id = ground_elevation_cache_id;
+		cache->object = NULL;
+	}
+}
+
+// FUNCTION: 0x466ef0
+void report_3d_ground_elevation_cache(GROUND_ELEVATION_CACHE *cache)
+{
+	if (!cache)
+		cache = &fallback_ground_elevation_cache;
+}
+
+// FUNCTION: 0x466f00
+void destroy_3d_ground_elevation_cache(MEMORY_POOL pool, GROUND_ELEVATION_CACHE *cache)
+{
+	ground_elevation_cache_count--;
+	safe_free(pool, cache);
+}
+
+// FUNCTION: 0x466f10
+object_3d_id_number get_3d_ground_last_elevation_system_texture(GROUND_ELEVATION_CACHE *cache)
+{
+	object_3d_id_number texture_id = INVALID_OBJECT_3D_ID;
+
+	if (!cache)
+		cache = &fallback_ground_elevation_cache;
+	if (cache->object && cache->surface)
+	{
+		if (cache->surface->texture != NO_TEXTURE)
+		{
+			texture_id = cache->object->object;
+			texture_id = (texture_id & 0xffff) | (((int)cache->surface->texture & 0xffff) << 16);
+			texture_id &= ~0xf000;
+			texture_id |= TEXTURE_3D_ID_TYPE;
+		}
+	}
+	return texture_id;
+}
+
+// FUNCTION: 0x466f60
+RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *cache)
+{
+	VECTOR vec3;
+	int index;
+	float green;
+	float interpolant2;
+	VECTOR position;
+	float *points;
+	unsigned short *triangle;
+	float *point2;
+	POINT_COLOUR *colour1;
+	float *point1;
+	VECTOR vec1;
+	RGB_COLOUR vertex_colour;
+	float red;
+	float r3;
+	float b2;
+	unsigned char value;
+	float distance3;
+	OBJECT_3D_GEOMETRY *geometry;
+	float *point3;
+	VECTOR vec2;
+	float blue;
+	float r1;
+	POINT_COLOUR *colours;
+	unsigned short *indices;
+	float distance2;
+	VECTOR intersection;
+	float total_distance3;
+	float total_distance1;
+	POINT_COLOUR *colour2;
+	POINT_COLOUR *colour3;
+	float distance1;
+
+	if (!cache)
+		cache = &fallback_ground_elevation_cache;
+	vertex_colour.r = 255;
+	vertex_colour.g = 255;
+	vertex_colour.b = 255;
+	vertex_colour.a = 255;
+	if (!cache->object || !cache->surface)
+		return vertex_colour;
+	geometry = func_4386f0(func_4386b0(cache->object->object)->geometry);
+	if (!(geometry->flags & GEOMETRY_HAS_COLOURS))
+		return vertex_colour;
+	data_7ba4ec = cache->surface;
+	points = cache->points;
+	colours = cache->colours;
+	index = cache->index;
+	indices = cache->indices;
+	position.x = cache->x;
+	position.y = 0;
+	position.z = cache->z;
+	position.w = 0;
+	position.x -= cache->object->vp.position.x;
+	position.y -= cache->object->vp.position.y;
+	position.z -= cache->object->vp.position.z;
+	position.w -= cache->object->vp.position.w;
+	position.y = 0;
+	triangle = &indices[index];
+	point1 = &points[triangle[0] * 3];
+	vec1.x = point1[0];
+	vec1.y = 0;
+	vec1.z = point1[2];
+	vec1.w = 0;
+	point2 = &points[triangle[1] * 3];
+	vec2.x = point2[0];
+	vec2.y = 0;
+	vec2.z = point2[2];
+	vec2.w = 0;
+	point3 = &points[triangle[2] * 3];
+	vec3.x = point3[0];
+	vec3.y = 0;
+	vec3.z = point3[2];
+	vec3.w = 0;
+	colour1 = &colours[triangle[0]];
+	colour2 = &colours[triangle[1]];
+	colour3 = &colours[triangle[2]];
+	red = 0;
+	green = 0;
+	blue = 0;
+	infinite_line_line_2d_intercept(vec1, vec2, position, vec3, &intersection, &distance1, &distance2);
+	{
+		float distance1;
+
+		total_distance1 = vector_xyz_range(&intersection, &vec3);
+		distance1 = vector_xyz_range(&position, &vec3);
+
+		if (distance1 > 0.0f && total_distance1 > 0.0f)
+		{
+			float g1;
+			float interpolant1;
+			float b1;
+
+			r1 = (float)colour3->red;
+			g1 = (float)colour3->green;
+			interpolant1 = 1.0f - distance1 / total_distance1;
+			b1 = (float)colour3->blue;
+
+			if (r1 < 0.0f)
+				r1 += 255.0f;
+			if (g1 < 0.0f)
+				g1 += 255.0f;
+			if (b1 < 0.0f)
+				b1 += 255.0f;
+			red += interpolant1 * r1;
+			green += interpolant1 * g1;
+			blue += interpolant1 * b1;
+		}
+	}
+	infinite_line_line_2d_intercept(vec1, vec3, position, vec2, &intersection, &distance1, &distance2);
+	{
+		float total_distance2;
+		float distance2;
+
+		total_distance2 = vector_xyz_range(&intersection, &vec2);
+		distance2 = vector_xyz_range(&position, &vec2);
+
+		if (distance2 > 0.0f && total_distance2 > 0.0f)
+		{
+			float r2;
+			float g2;
+
+			r2 = (float)colour2->red;
+			g2 = (float)colour2->green;
+			interpolant2 = 1.0f - distance2 / total_distance2;
+			b2 = (float)colour2->blue;
+
+			if (r2 < 0.0f)
+				r2 += 255.0f;
+			if (g2 < 0.0f)
+				g2 += 255.0f;
+			if (b2 < 0.0f)
+				b2 += 255.0f;
+			red += interpolant2 * r2;
+			green += interpolant2 * g2;
+			blue += interpolant2 * b2;
+		}
+	}
+	infinite_line_line_2d_intercept(vec2, vec3, position, vec1, &intersection, &distance1, &distance2);
+	{
+
+		total_distance3 = vector_xyz_range(&intersection, &vec1);
+		distance3 = vector_xyz_range(&position, &vec1);
+
+		if (distance3 > 0.0f && total_distance3 > 0.0f)
+		{
+			float g3;
+			float interpolant3;
+			float b3;
+
+			r3 = (float)colour1->red;
+			g3 = (float)colour1->green;
+			b3 = (float)colour1->blue;
+			interpolant3 = 1.0f - distance3 / total_distance3;
+
+			if (r3 < 0.0f)
+				r3 += 255.0f;
+			if (g3 < 0.0f)
+				g3 += 255.0f;
+			if (b3 < 0.0f)
+				b3 += 255.0f;
+			red += interpolant3 * r3;
+			green += interpolant3 * g3;
+			blue += interpolant3 * b3;
+		}
+	}
+	red = CLAMP(red, 0.0f, 255.0f);
+	green = CLAMP(green, 0.0f, 255.0f);
+	blue = CLAMP(blue, 0.0f, 255.0f);
+	value = (int)red;
+	vertex_colour.r = value;
+	value = (int)green;
+	vertex_colour.g = value;
+	value = (int)blue;
+	vertex_colour.b = value;
+	vertex_colour.a = 255;
+	return vertex_colour;
+}
+
+// FUNCTION: 0x4676b0
+void validate_3d_ground_elevation_cache_system(void)
+{
+	if (ground_elevation_cache_count > 0)
+	{
+#line 743 "\modules5\track\trackele.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("TRACKELE: %d Elevation Caches Undestroyed", ground_elevation_cache_count);
+	}
+}
+
+// FUNCTION: 0x4676f0
+int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, GROUND_ELEVATION_CACHE *ground_cache)
+{
+	VECTOR vec1;
+	float gh;
+	float x_offset;
+	int z_step;
+	int x_step;
+	float y3;
+	float z;
+	int number_of_sectors;
+	int loop;
+	float *point;
+	float x;
+	unsigned short *triangle;
+	unsigned short *indices;
+	int z_index;
+	TRACK_SECTOR *sectors[4];
+	int point_size;
+	float x1;
+	float dy;
+	float z_offset;
+	float *points;
+	int index;
+	float z1;
+	float vx;
+	int x_index;
+	float vy;
+	GROUND_ELEVATION_CACHE *cache = ground_cache;
+	float vz;
+	int surface;
+
+	if (!cache)
+		cache = &fallback_ground_elevation_cache;
+	x = position.x;
+	z = position.z;
+	number_of_track_elevation_checks++;
+	get_track_sector_indices_from_position(x, z, &x_index, &z_index);
+	number_of_sectors = 0;
+	x_step = 1;
+	z_step = 1;
+	get_track_sector_offset_from_position(x, z, &x_offset, &z_offset);
+	if (x_offset < 0.0f)
+		x_step = -1;
+	if (z_offset < 0.0f)
+		z_step = -1;
+	if (fabs(x_offset) > fabs(z_offset))
+	{
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index, z_index);
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index + x_step, z_index);
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index + x_step, z_index + z_step);
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index, z_index + z_step);
+	}
+	else
+	{
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index, z_index);
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index, z_index + z_step);
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index + x_step, z_index + z_step);
+		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index + x_step, z_index);
+	}
+	for (loop = 0; loop < number_of_sectors; loop++)
+	{
+		TRACK_SECTOR *sector = sectors[loop];
+
+		if (sector && sector->base_object)
+		{
+
+			test_position.x = position.x - sector->base_object->vp.position.x;
+			test_position.y = position.y - sector->base_object->vp.position.y;
+			test_position.z = position.z - sector->base_object->vp.position.z;
+			test_position.w = position.w - sector->base_object->vp.position.w;
+			if (cache->object && sector->base_object == cache->object)
+			{
+				if (cache->id != ground_elevation_cache_id)
+				{
+#line 1687 "\modules5\track\trackele.c"
+					set_error_location(__FILE__, __LINE__, 0);
+					error_printf("TRACKELE: elevation cache from a different track?");
+				}
+				func_4386f0(func_4386b0(cache->object->object)->geometry);
+				{
+				float *triangle_points = cache->points;
+				int triangle_index = cache->index;
+
+				data_7ba4ec = cache->surface;
+				data_7ba4bc = cache->indices;
+				data_7ba488 = triangle_points;
+				if (point_inside_xz_triangle_strip_top(test_position, triangle_points, 3, data_7ba4bc, triangle_index))
+				{
+					float *point = &triangle_points[data_7ba4bc[triangle_index] * 3];
+
+					vx = point[0];
+					vy = point[1];
+					vz = point[2];
+					*normal = cache->normal;
+					dy = (-((vx - test_position.x) * cache->normal.x) - (vz - test_position.z) * cache->normal.z) / cache->normal.y;
+					number_of_track_elevation_cache_hits++;
+					cache->height = *height = vy - dy;
+					cache->x = x;
+					cache->z = z;
+					return 1;
+				}
+				}
+			}
+			number_of_track_elevation_cache_misses = 1 + number_of_track_elevation_cache_misses;
+			normal->x = 0.0f;
+			normal->y = 1.0f;
+			normal->z = 0.0f;
+			normal->w = 0.0f;
+			if (get_track_sector_quadtree_triangle(sector, test_position, &surface, &indices, &index))
+			{
+				float z3;
+				float x3;
+				POINT_COLOUR *colours;
+				float y1;
+				VECTOR n;
+				VECTOR vec2;
+				float y2;
+				float x2;
+				float z2;
+				QUADTREE *quadtree = sector->quadtree;
+
+				points = quadtree->surfaces[surface].points;
+				colours = quadtree->surfaces[surface].colours;
+				data_7ba4ec = quadtree->surfaces[surface].surface;
+				point_size = quadtree->point_size;
+				triangle = &indices[index];
+				point = &points[triangle[0] * point_size];
+				x1 = point[0];
+				y1 = point[1];
+				z1 = point[2];
+				point = &points[triangle[1] * point_size];
+				x2 = point[0];
+				y2 = point[1];
+				z2 = point[2];
+				point = &points[triangle[2] * point_size];
+				x3 = point[0];
+				y3 = point[1];
+				z3 = point[2];
+				if (index & 1)
+				{
+					vec1.x = x1 - x2;
+					vec1.y = y1 - y2;
+					vec1.z = z1 - z2;
+					vec1.w = 0;
+					vec2.x = x2 - x3;
+					vec2.y = y2 - y3;
+					vec2.z = z2 - z3;
+					vec2.w = 0;
+				}
+				else
+				{
+					vec1.x = x2 - x1;
+					vec1.y = y2 - y1;
+					vec1.z = z2 - z1;
+					vec1.w = 0;
+					vec2.x = x1 - x3;
+					vec2.y = y1 - y3;
+					vec2.z = z1 - z3;
+					vec2.w = 0;
+				}
+				vector_xyz_cross_product_function(&n, &vec2, &vec1);
+				vector_xyz_safe_normalise_function(&n, &n);
+				dy = (-((x1 - test_position.x) * n.x) - (z1 - test_position.z) * n.z) / n.y;
+				*normal = n;
+				*height = y1 - dy;
+				cache->normal = n;
+				cache->surface = data_7ba4ec;
+				cache->points = points;
+				cache->colours = colours;
+				cache->index = index;
+				cache->indices = indices;
+				cache->object = sector->base_object;
+				cache->x = x;
+				cache->z = z;
+				cache->height = *height;
+				return 1;
+			}
+		}
+	}
+	*normal = cache->normal;
+	*height = cache->height;
+	cache->object = NULL;
+	number_of_track_elevation_check_fails++;
+	return 0;
+}
+
+// FUNCTION: 0x467d00
+int get_point_colour_size(OBJECT_3D_GEOMETRY *geometry)
+{
+	if (!(geometry->flags & GEOMETRY_HAS_COLOURS))
+		return 8;
+	if (geometry->flags & GEOMETRY_HAS_SPECULAR && geometry->flags & GEOMETRY_HAS_ALPHA)
+		return 10;
+	if (geometry->flags & GEOMETRY_HAS_SPECULAR || geometry->flags & GEOMETRY_HAS_ALPHA)
+		return 8;
+	return 6;
+}
+
+// FUNCTION: 0x467d40
+int point_inside_xz_triangle_strip_top(VECTOR position, float *points, int point_size, unsigned short *indices, int index)
+{
+	int odd;
+	float dz_3;
+	float x_2;
+	float x_3;
+	float z1;
+	float x2;
+	int offset;
+	float z_3;
+	float x1;
+	float dx;
+	float dz;
+	float z_2;
+	float x;
+	float cross;
+	float z;
+	float dx_3;
+	float z2;
+	float dx_2;
+	float x3;
+	float z3;
+	float dz_2;
+
+	indices += index;
+	offset = indices[0] * point_size;
+	x1 = points[offset] - position.x;
+	z1 = points[offset + 2] - position.z;
+	offset = indices[1] * point_size;
+	x2 = points[offset] - position.x;
+	z2 = points[offset + 2] - position.z;
+	offset = indices[2] * point_size;
+	x3 = points[offset] - position.x;
+	z3 = points[offset + 2] - position.z;
+	odd = index & 1;
+	if (odd)
+	{
+		dx = x2 - x1;
+		dz = z2 - z1;
+		x = x1;
+		z = z1;
+	}
+	else
+	{
+		dx = x1 - x2;
+		dz = z1 - z2;
+		x = x2;
+		z = z2;
+	}
+	cross = x * dz - dx * z;
+	if (cross >= 0.0f)
+	{
+		if (odd)
+		{
+			dx_2 = x1 - x3;
+			dz_2 = z1 - z3;
+			x_2 = x3;
+			z_2 = z3;
+		}
+		else
+		{
+			dx_2 = x3 - x1;
+			dz_2 = z3 - z1;
+			x_2 = x1;
+			z_2 = z1;
+		}
+		cross = x_2 * dz_2 - dx_2 * z_2;
+		if (cross >= 0.0f)
+		{
+			if (odd)
+			{
+				dx_3 = x3 - x2;
+				dz_3 = z3 - z2;
+				x_3 = x2;
+				z_3 = z2;
+			}
+			else
+			{
+				dx_3 = x2 - x3;
+				dz_3 = z2 - z3;
+				x_3 = x3;
+				z_3 = z3;
+			}
+			cross = x_3 * dz_3 - dx_3 * z_3;
+			if (cross >= 0.0f)
+				return 1;
+		}
+	}
+	return 0;
+}

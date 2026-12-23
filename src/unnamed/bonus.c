@@ -21,7 +21,7 @@
 
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *func_43e200(object_3d_id_number id);
-extern void func_4676f0(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
+extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
@@ -73,7 +73,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	index = func_528750(interpolant, 0);
 	func_5296c0(interpolant, index, offset, &position);
 	a = 10000.0f;
-	func_4676f0(position, &a, &height, &normal, NULL);
+	get_3d_ground_elevation(position, &a, &height, &normal, NULL);
 	position.y = height;
 	id = func_43d500(get_misc_3d_database_id(), object_name);
 	object = construct_3d_object(get_game_memory_pool(GAME_POOL_BONUS), id);

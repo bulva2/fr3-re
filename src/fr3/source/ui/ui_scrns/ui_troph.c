@@ -31,7 +31,7 @@
 #define REWARD_TYPE_TOKEN 10
 #define REWARD_TYPE_TROPHY 12
 
-#define RAD(degrees) ((degrees) * 0.01745329f)
+#define RAD(degrees) ((degrees) * 0.017453292f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 typedef enum
@@ -86,6 +86,9 @@ extern void func_4a3990(UI_OBJECT *screen, int a);
 extern void func_4a3d80(void (*function)(void));
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 
+UI_OBJECT *trophy_button[NUM_TROPHY_SETS];
+UI_3D_OBJECT *trophy_3d_object;
+
 void trophy_notify_function(UI_OBJECT *obj, int arg);
 void trophy_button_highlighted_function(UI_OBJECT *obj, int arg);
 void trophy_button_select_function(UI_OBJECT *obj, int arg);
@@ -125,21 +128,19 @@ UI_OBJECT *trophy_highlighted_icon = 0;
 UI_OBJECT *trophy_screen = 0;
 int trophy_set = TROPHY_SET_INVALID;
 int trophy_set_is_tokens = 0;
-int trophy_text[NUM_TROPHIES] = { 0x4fe, 0x4ff, 0x500 };
+int trophy_names[NUM_TROPHIES] = { 0x4fe, 0x4ff, 0x500 };
 int trophy_screen_state = TROPHY_SCREEN_STATE_MENU;
 UI_OBJECT *trophy_selected_button = 0;
 UI_OBJECT *trophy_saved_object = 0;
 int trophy_saved_state = TROPHY_SCREEN_STATE_MENU;
 
-int cup_text[NUM_CUPS];
-TROPHY_TOKEN trophy_tokens[NUM_TOKENS];
+int cup_names[NUM_CUPS];
+TROPHY_TOKEN tokens[NUM_TOKENS];
 UI_OBJECT *token_icon[NUM_TOKENS];
 UI_OBJECT *cup_icon[NUM_CUPS];
 UI_OBJECT *trophy_icon[NUM_TROPHIES];
-int shield_text[NUM_SHIELDS];
+int shield_names[NUM_SHIELDS];
 UI_OBJECT *shield_icon[NUM_SHIELDS];
-UI_OBJECT *trophy_button[NUM_TROPHY_SETS];
-UI_3D_OBJECT *trophy_3d_object;
 
 // FUNCTION: 0x4c5c20
 void initialise_ui_trophy_collection_screens(void)
@@ -651,13 +652,13 @@ void get_trophy_set_icons(wchar_t *id, int *number)
 // FUNCTION: 0x4c6b40
 void connect_trophy_icons(UI_OBJECT **icons, int rows, int row_length, int remainder)
 {
-	int first;
-	UI_OBJECT *link;
-	int row;
 	int i;
-	UI_OBJECT **link_ptr;
+	int row;
 	int last;
 	int index;
+	UI_OBJECT *link;
+	int first;
+	int from_end;
 
 	for (row = 0; row < rows; row++)
 	{
@@ -681,11 +682,16 @@ void connect_trophy_icons(UI_OBJECT **icons, int rows, int row_length, int remai
 			{
 				if (row == 0)
 				{
-					link_ptr = &icons[(rows - 1) * row_length + i];
-					if (remainder && (rows - 1) * row_length + i > (rows - 1) * row_length + (remainder - 1))
-						link = 0;
+					index = (rows - 1) * row_length + i;
+					if (remainder)
+					{
+						if (index > (rows - 1) * row_length + (remainder - 1))
+							link = 0;
+						else
+							link = icons[index];
+					}
 					else
-						link = *link_ptr;
+						link = icons[index];
 				}
 				else
 				{
@@ -695,17 +701,18 @@ void connect_trophy_icons(UI_OBJECT **icons, int rows, int row_length, int remai
 				fn_set_ui_object_up_connection[icons[i]->type](icons[i], link);
 				if (row == rows - 1)
 				{
-					index = row_length - (last - i);
+					from_end = last - i;
+					index = row_length - from_end;
 					if (remainder)
-						index = remainder - (last - i);
+						index = remainder - from_end;
 					link = icons[index];
 				}
 				else
 				{
 					index = i + row_length;
-					if (row == rows - 2 && remainder)
+					if (row == rows - 2)
 					{
-						if (index > (rows - 1) * row_length + (remainder - 1))
+						if (remainder && index > (rows - 1) * row_length + (remainder - 1))
 							link = 0;
 						else
 							link = icons[index];
@@ -767,7 +774,7 @@ void set_trophy_icon_graphics(void)
 	for (i = 0; i < NUM_TOKENS; i++)
 	{
 		UI_OBJECT *icon;
-		char *name = trophy_tokens[i].filename;
+		char *name = tokens[i].filename;
 		void *graphic;
 
 		safe_sprintf(filename, sizeof(filename), "GRAPHICS\\GAME\\TOKENS\\%s.PSD", name);
@@ -791,7 +798,7 @@ void set_trophy_icon_graphics(void)
 		if (graphic)
 			fn_set_ui_object_texture_graphic[icon->type](icon, graphic);
 		fn_set_ui_object_item_number[icon->type](icon, (int)name);
-		shield_text[i] = challenge_theme_info[shield_types[i]].challenge_theme_enum;
+		shield_names[i] = challenge_theme_info[shield_types[i]].challenge_theme_enum;
 	}
 	for (i = 0; i < NUM_CUPS; i++)
 	{
@@ -806,7 +813,7 @@ void set_trophy_icon_graphics(void)
 		if (graphic)
 			fn_set_ui_object_texture_graphic[icon->type](icon, graphic);
 		fn_set_ui_object_item_number[icon->type](icon, (int)name);
-		cup_text[i] = ((DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), i + 1) + 1))->text;
+		cup_names[i] = ((DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), i + 1) + 1))->text;
 	}
 	for (i = 0; i < NUM_TROPHIES; i++)
 	{
@@ -829,17 +836,18 @@ void set_trophy_icon_graphics(void)
 // FUNCTION: 0x4c7140
 void set_trophy_icon_colours(void)
 {
-	int shield_types[NUM_SHIELDS] = { 1, 2, 3, 4, 5, 6, 7 };
-	wchar_t id[128];
-	unsigned char a;
+	int shield;
 	unsigned char g;
-	unsigned char r;
-	unsigned char b;
-	int trophy_types[NUM_TROPHIES] = { 1, 3, 4 };
-	int unlocked;
-	int i;
-	UI_OBJECT *icon;
+	unsigned char a;
+	int shield_types[NUM_SHIELDS] = { 1, 2, 3, 4, 5, 6, 7 };
 	int profile;
+	int trophy;
+	int cup;
+	int trophy_types[NUM_TROPHIES] = { 1, 3, 4 };
+	unsigned char r;
+	wchar_t id[128];
+	unsigned char b;
+	int i;
 
 	r = 150;
 	g = 150;
@@ -849,10 +857,11 @@ void set_trophy_icon_colours(void)
 	for (i = 0; i < NUM_TOKENS; i++)
 	{
 		int unlocked;
+		UI_OBJECT *icon;
 
 		safe_swprintf(id, 128, L"TOKEN_ICON_%d", i + 1);
 		icon = get_ui_object(trophy_screen, id);
-		unlocked = get_profile_reward_unlocked(REWARD_TYPE_TOKEN, profile, trophy_tokens[i].car_id);
+		unlocked = get_profile_reward_unlocked(REWARD_TYPE_TOKEN, profile, tokens[i].car_id);
 		if (unlocked)
 		{
 			fn_set_ui_object_colour[icon->type](icon, 0xff, 0xff, 0xff, 0xff);
@@ -865,33 +874,14 @@ void set_trophy_icon_colours(void)
 		}
 		fn_set_ui_object_item_number2[icon->type](icon, unlocked);
 	}
-	for (i = 0; i < NUM_SHIELDS; i++)
+	for (shield = 0; shield < NUM_SHIELDS; shield++)
 	{
 		int unlocked;
-
-		safe_swprintf(id, 128, L"SHIELD_ICON_%d", i + 1);
-		icon = get_ui_object(trophy_screen, id);
-		unlocked = get_profile_reward_unlocked(REWARD_TYPE_SHIELD, profile, shield_types[i]);
-		if (unlocked)
-		{
-			fn_set_ui_object_colour[icon->type](icon, 0xff, 0xff, 0xff, 0xff);
-			fn_set_ui_object_highlighted_colour[icon->type](icon, 0xff, 0xff, 0xff, 0xff);
-		}
-		else
-		{
-			fn_set_ui_object_colour[icon->type](icon, r, g, b, a);
-			fn_set_ui_object_highlighted_colour[icon->type](icon, r, g, b, a);
-		}
-		fn_set_ui_object_item_number2[icon->type](icon, unlocked);
-	}
-	for (i = 0; i < NUM_CUPS; i++)
-	{
 		UI_OBJECT *icon;
-		int unlocked;
 
-		safe_swprintf(id, 128, L"CUP_ICON_%d", i + 1);
+		safe_swprintf(id, 128, L"SHIELD_ICON_%d", shield + 1);
 		icon = get_ui_object(trophy_screen, id);
-		unlocked = get_profile_reward_unlocked(REWARD_TYPE_CUP, profile, i + 1);
+		unlocked = get_profile_reward_unlocked(REWARD_TYPE_SHIELD, profile, shield_types[shield]);
 		if (unlocked)
 		{
 			fn_set_ui_object_colour[icon->type](icon, 0xff, 0xff, 0xff, 0xff);
@@ -904,11 +894,34 @@ void set_trophy_icon_colours(void)
 		}
 		fn_set_ui_object_item_number2[icon->type](icon, unlocked);
 	}
-	for (i = 0; i < NUM_TROPHIES; i++)
+	for (cup = 0; cup < NUM_CUPS; cup++)
 	{
-		safe_swprintf(id, 128, L"TROPHY_ICON_%d", i + 1);
+		int unlocked;
+		UI_OBJECT *icon;
+
+		safe_swprintf(id, 128, L"CUP_ICON_%d", cup + 1);
 		icon = get_ui_object(trophy_screen, id);
-		unlocked = get_profile_reward_unlocked(REWARD_TYPE_TROPHY, profile, trophy_types[i]);
+		unlocked = get_profile_reward_unlocked(REWARD_TYPE_CUP, profile, cup + 1);
+		if (unlocked)
+		{
+			fn_set_ui_object_colour[icon->type](icon, 0xff, 0xff, 0xff, 0xff);
+			fn_set_ui_object_highlighted_colour[icon->type](icon, 0xff, 0xff, 0xff, 0xff);
+		}
+		else
+		{
+			fn_set_ui_object_colour[icon->type](icon, r, g, b, a);
+			fn_set_ui_object_highlighted_colour[icon->type](icon, r, g, b, a);
+		}
+		fn_set_ui_object_item_number2[icon->type](icon, unlocked);
+	}
+	for (trophy = 0; trophy < NUM_TROPHIES; trophy++)
+	{
+		int unlocked;
+		UI_OBJECT *icon;
+
+		safe_swprintf(id, 128, L"TROPHY_ICON_%d", trophy + 1);
+		icon = get_ui_object(trophy_screen, id);
+		unlocked = get_profile_reward_unlocked(REWARD_TYPE_TROPHY, profile, trophy_types[trophy]);
 		if (unlocked)
 		{
 			fn_set_ui_object_colour[icon->type](icon, 0xff, 0xff, 0xff, 0xff);
@@ -1034,19 +1047,19 @@ void start_trophy_menu_intro(void)
 // FUNCTION: 0x4c7890
 void trophy_3d_object_loaded_function(UI_3D_OBJECT *object)
 {
-	float x_size;
-	VECTOR position;
-	float distance;
-	float z_size;
 	float largest;
-	float pitch;
-	float heading;
-	VIEWPOINT m;
-	float x_distance;
 	float y_distance;
+	VECTOR position;
+	VIEWPOINT m;
+	float distance;
+	float x_size;
 	float y_size;
 	OBJECT_3D_BOUNDS *bounds;
+	float x_distance;
+	float z_size;
+	float pitch;
 	float z_distance;
+	float heading;
 	float roll;
 
 	set_ui_3d_object_light_heading(trophy_3d_object, 130.0f);
@@ -1054,19 +1067,19 @@ void trophy_3d_object_loaded_function(UI_3D_OBJECT *object)
 	pitch = -30.0f;
 	roll = 0.0f;
 	bounds = func_43e200(func_43d500(object->database_id.number, object->name));
-	z_size = bounds->zmax - bounds->zmin;
 	x_size = bounds->xmax - bounds->xmin;
 	y_size = bounds->ymax - bounds->ymin;
+	z_size = bounds->zmax - bounds->zmin;
 	z_distance = z_size * 2.5f;
 	x_distance = x_size * 2.5f;
 	y_distance = y_size * 2.75f;
-	largest = MAX(x_distance, z_distance);
-	distance = MAX(largest, y_distance);
+	largest = MAX(x_distance, y_distance);
+	distance = MAX(largest, z_distance);
 	get_4d_transformation_matrix(&m, RAD(heading), RAD(pitch), RAD(roll), 0.0f, 0.0f, 0.0f);
 	position.x = m.zv.x * -distance;
 	position.y = m.zv.y * -distance;
 	position.z = m.zv.z * -distance;
-	position.w = m.zv.w * -distance;
+	position.w = (float)((double)m.zv.w * -distance);
 	trophy_3d_object->camera_heading = heading;
 	trophy_3d_object->camera_pitch = pitch;
 	trophy_3d_object->camera_roll = roll;
@@ -1160,13 +1173,13 @@ void initialise_trophy_tokens(void)
 	int count6;
 
 	element = get_car_database()->first_element;
-	count6 = 0;
 	count4 = 0;
 	count2 = 0;
 	count1 = 0;
 	count3 = 0;
 	count7 = 0;
 	count5 = 0;
+	count6 = 0;
 	index = 0;
 	for (; element; element = element->next)
 	{
@@ -1211,9 +1224,9 @@ void initialise_trophy_tokens(void)
 					error_printf("Not valid theme type");
 					break;
 			}
-			trophy_tokens[index].car_id = car_id;
-			trophy_tokens[index].filename = car->token_filename;
-			trophy_tokens[index].text = car->token_text_enum;
+			tokens[index].car_id = car_id;
+			tokens[index].filename = car->token_filename;
+			tokens[index].text = car->token_text_enum;
 		}
 	}
 }
@@ -1298,13 +1311,13 @@ int get_trophy_icon_text(UI_OBJECT *obj)
 	switch (trophy_set)
 	{
 		case TROPHY_SET_SHIELDS:
-			return shield_text[index];
+			return shield_names[index];
 		case TROPHY_SET_TOKENS:
-			return trophy_tokens[index].text;
+			return tokens[index].text;
 		case TROPHY_SET_CUPS:
-			return cup_text[index];
+			return cup_names[index];
 		case TROPHY_SET_TROPHIES:
-			return trophy_text[index];
+			return trophy_names[index];
 		default:
 #line 2428 "\fr3\source\ui\ui_scrns\ui_troph.c"
 			set_error_location(__FILE__, __LINE__, 0);

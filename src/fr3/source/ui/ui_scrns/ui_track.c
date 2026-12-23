@@ -200,6 +200,7 @@ void initialise_ui_track_select_screens(void)
 void track_notify_function(UI_OBJECT *obj, int arg)
 {
 	wchar_t name[32];
+	UI_OBJECT *button;
 	char found[NUM_TRACK_GROUP_TYPES];
 	LINKED_LIST_ELEMENT *element;
 	int number;
@@ -214,7 +215,7 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 	number = 1;
 	if (selected_track)
 	{
-		DATABASE_TRACK *track = (DATABASE_TRACK *)(selected_track + 1);
+		DATABASE_TRACK *track = (DATABASE_TRACK *)((unsigned int)selected_track + sizeof(LINKED_LIST_ELEMENT));
 
 		if (check_car_group_valid_track(car_group, track->track_group_type))
 			selected_track_group = track->track_group_type;
@@ -224,8 +225,8 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 	}
 	else
 	{
-		selected_track_data = 0;
 		selected_track_group = car_group_info[car_group].default_track_type;
+		selected_track_data = 0;
 	}
 	memset(found, 0, sizeof(found));
 	element = get_track_database()->first_element;
@@ -253,8 +254,6 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 			game_valid = 0;
 		if (!found[track_group])
 		{
-			UI_OBJECT *button;
-
 			found[track_group] = 1;
 			safe_swprintf(name, 32, L"BUTTON%d", number);
 			button = get_ui_object(track_screen, name);
@@ -342,13 +341,15 @@ void track_group_highlighted_function(UI_OBJECT *obj, int arg)
 	for (; element; element = element->next)
 	{
 		DATABASE_TRACK *track = (DATABASE_TRACK *)(element + 1);
+		int group = track->track_group_type;
 
-		if (track->track_group_type == track_group)
+		if (group == track_group)
 		{
 			fn_set_ui_object_drawable[track_icon[row][column]->type](track_icon[row][column], 1);
 			fn_set_ui_object_item_number[track_icon[row][column]->type](track_icon[row][column], (int)element);
 			safe_sprintf(filename, sizeof(filename), "GRAPHICS\\GAME\\TRACKS\\%s.PSD", track->icon_filename);
-			fn_set_ui_object_texture_graphic_enum[track_icon[row][column]->type](track_icon[row][column], get_texture_graphic_enum_from_filename(filename));
+			graphic = get_texture_graphic_enum_from_filename(filename);
+			fn_set_ui_object_texture_graphic_enum[track_icon[row][column]->type](track_icon[row][column], graphic);
 			if (get_reward_unlocked(REWARD_TYPE_TRACK, element->element_id))
 			{
 				fn_set_ui_object_colour[track_icon[row][column]->type](track_icon[row][column], 0xff, 0xff, 0xff, 0xff);

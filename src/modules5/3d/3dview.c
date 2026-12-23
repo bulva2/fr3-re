@@ -17,7 +17,7 @@ extern int data_751a40;
 extern void set_3d_clip_extents(float yonder, float hither, float xmin, float ymin, float xmax, float ymax, float zbuffer_zmin,
 	float zbuffer_zmax);
 extern void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
-extern void func_42a3f0(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
+extern void get_4d_projection_matrix(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
 extern void func_438390(float r, float g, float b, float a);
 extern void func_4383c0(void);
 extern void initialise_3d_visibility_viewcone(void);
@@ -248,7 +248,7 @@ int get_2d_screen_coordinates_from_3d_world_position(VECTOR *screen, VECTOR worl
 	VECTOR view_position;
 	float viewport_height;
 
-	func_42a3f0(&projection, active_3d_environment->hither, active_3d_environment->yonder,
+	get_4d_projection_matrix(&projection, active_3d_environment->hither, active_3d_environment->yonder,
 		active_3d_environment->width_view_angle, active_3d_environment->height_view_angle);
 	viewport_x = active_3d_environment->xmin;
 	viewport_y = active_3d_environment->ymin;
@@ -288,7 +288,7 @@ int get_2d_screen_coordinates_from_3d_view_position(VECTOR *screen, VECTOR view_
 	float viewport_width;
 	VECTOR position;
 
-	func_42a3f0(&projection, active_3d_environment->hither, active_3d_environment->yonder,
+	get_4d_projection_matrix(&projection, active_3d_environment->hither, active_3d_environment->yonder,
 		active_3d_environment->width_view_angle, active_3d_environment->height_view_angle);
 	viewport_x = active_3d_environment->xmin;
 	viewport_y = active_3d_environment->ymin;

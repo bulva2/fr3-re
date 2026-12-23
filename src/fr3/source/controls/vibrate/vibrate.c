@@ -101,7 +101,7 @@ extern int func_4a1a80(int controller);
 extern int func_4a17f0(int controller);
 extern int func_49c5c0(void);
 extern int get_replay_mode(void);
-extern unsigned int func_466f10(void *terrain_cache);
+extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern float func_4e8ae0(ENTITY *car);
 extern int func_513750(VIBRATION_CAR *car);
 extern int data_8f20b0[];
@@ -421,7 +421,7 @@ void update_surface_vibrations(int number_of_controllers)
 
 				for (wheel = 0; wheel < 2; wheel++)
 				{
-					unsigned int texture = func_466f10(state->model->wheels[wheel].terrain_cache);
+					unsigned int texture = get_3d_ground_last_elevation_system_texture(state->model->wheels[wheel].terrain_cache);
 
 					if (!((texture & 0xff) != 0xff && (texture & 0xf00) != 0xf00 && (texture & 0xf000) != 0xf000
 						&& (texture & 0xffff0000) != 0xffff0000) || !state->model->wheels[wheel].collision)

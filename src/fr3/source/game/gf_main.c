@@ -166,7 +166,7 @@ extern void func_45e840(char *track_name, int single_player);
 extern void func_461960(void);
 extern void func_4619d0(void);
 extern void preload_track_texture_lists(void);
-extern void func_4676b0(void);
+extern void validate_3d_ground_elevation_cache_system(void);
 extern void func_469880(void);
 extern void func_4698a0(float value);
 extern void func_491ad0(void);
@@ -428,7 +428,7 @@ void application_unload_track(void)
 	deinitialise_track_racing_line();
 	func_4619d0();
 	deinitialise_track_surface_database();
-	func_4676b0();
+	validate_3d_ground_elevation_cache_system();
 }
 
 // FUNCTION: 0x49fc10

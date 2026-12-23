@@ -186,7 +186,7 @@ extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern unsigned int func_42b980(VECTOR vector);
 extern unsigned short func_42bb20(VECTOR vector, float minimum, float maximum);
 extern VECTOR func_42bb90(unsigned int direction, unsigned short magnitude, float minimum, float maximum);
-extern void func_42a890(VECTOR *rotation, VIEWPOINT *viewpoint);
+extern void convert_matrix_to_quaternion(VECTOR *rotation, VIEWPOINT *viewpoint);
 
 void initialise_car_tyre_grip(ENTITY *car_en);
 void initialise_car_features(ENTITY *car_en, int livery);
@@ -592,8 +592,8 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	network_control->previous[2] = previous->brake / 255.0f;
 	control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->data_c0;
 	instance = ((CAR_ENTITY *)car_en->data)->instance;
-	func_42a890(&raw->network_start_rotation, &instance->vp);
-	func_42a890(&raw->network_rotation, &rotation);
+	convert_matrix_to_quaternion(&raw->network_start_rotation, &instance->vp);
+	convert_matrix_to_quaternion(&raw->network_rotation, &rotation);
 	raw->network_time = 0.0f;
 	raw->network_position_error.x = instance->vp.position.x - position.x;
 	raw->network_position_error.y = instance->vp.position.y - position.y;

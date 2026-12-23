@@ -1,0 +1,493 @@
+/* \fr3\source\entity\people\driver\ai\behave\bh_game.c (file name ours): what a computer driver does in the game types that FR2
+   didn't have: when it uses its boosts, how it lets the car behind draft or take over the relay, and how it blocks a car that
+   wants to overtake. Names are ours. Original range 0x4ea120-0x4eada5. */
+
+#include <math.h>
+#include <float.h>
+#include <entity.h>
+#include <ent_data.h>
+#include <gameflow.h>
+#include <ai.h>
+
+#define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
+#define MIN(x, y) ((x) < (y) ? (x) : (y))
+#define MAX(x, y) ((x) > (y) ? (x) : (y))
+
+/* How much a computer driver wants to use a boost: it does at 1. */
+#define BOOST_DESIRE(car_en) (*(float *)((CAR_ENTITY *)(car_en)->data)->data_200)
+
+#define CAR_WIDTH(car_en) (((CAR_BODY_DATA *)((CAR_ENTITY *)(car_en)->data)->data_208->data_194)->width)
+
+/* The track being raced on; known members only. */
+typedef struct
+{
+	char data_0[0x28];
+	float *track_width;						/* at each vertex */
+	float *racing_line_offset;
+	float *radius;							/* negative in a turn to the other side */
+	char data_34[0xc];
+	float vertex_spacing;
+	char data_44[0x4];
+	float length;
+	float one_over_length;
+	char data_50[0x44];
+	int number_of_vertices;
+} TRACK_DATA;
+
+/* Known members only. */
+typedef struct
+{
+	char data_0[0x4c];
+	float width;
+} CAR_BODY_DATA;
+
+extern TRACK_DATA *data_8f9e70;
+
+extern int func_49c5b0(void);						/* the race's number of laps */
+extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern void func_4dd6f0(ENTITY *car_en);			/* use_car_boost */
+extern int func_4e7980(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);	/* behave_stop */
+extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
+	float time_to_max_braking, float *lookahead_time, float *lookahead_distance);
+extern float func_4e8ae0(ENTITY *car_en);			/* get_car_offset_from_centre_line */
+extern float func_4e8bb0(ENTITY *car_en, ENTITY *car_ahead_en);	/* get_track_distance_between_car_and_car_ahead */
+extern ENTITY *func_4e8cd0(ENTITY *car_en, int direction);
+extern ENTITY *func_4f5150(ENTITY *car_en);
+extern ENTITY *func_4f5180(ENTITY *car_en);
+extern float func_4f51a0(ENTITY *car_en);
+extern int func_528750(float interpolant, int vertex);
+extern float func_529d60(float interpolant, int vertex);
+
+// FUNCTION: 0x4ea120
+void func_4ea120(ENTITY *car_en)
+{
+	BOOST_DESIRE(car_en) = -5.0f;
+}
+
+// FUNCTION: 0x4ea130
+int is_track_ahead_straight(ENTITY *car_en)
+{
+	int number_of_vertices = data_8f9e70->number_of_vertices;
+	int done = 0;
+	float distance = 0.0f;
+	int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
+	int straight = 0;
+
+	while (!done)
+	{
+		distance = distance + data_8f9e70->vertex_spacing;
+		if ((float)fabs(data_8f9e70->radius[vertex]) < 50.0f)
+			done = 1;
+		else if (distance >= 250.0f)
+		{
+			straight = 1;
+			done = 1;
+		}
+		vertex++;
+		if (vertex >= number_of_vertices)
+			vertex = 0;
+	}
+	return straight;
+}
+
+
+// FUNCTION: 0x4ea1b0
+ENTITY *get_nearest_player_car(ENTITY *car_en)
+{
+	ENTITY *session = get_session_entity();
+	ENTITY *nearest_car = 0;
+	float interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
+	float nearest_distance = FLT_MAX;
+	int number_of_players = ((SESSION_ENTITY *)session->data)->number_of_players;
+	int loop;
+
+	for (loop = 0; loop < number_of_players; loop++)
+	{
+		ENTITY *player_car = ((SESSION_ENTITY *)session->data)->player_cars[loop];
+
+		if (player_car != car_en)
+		{
+			float distance = (float)fabs(interpolant - ((CAR_ENTITY *)player_car->data)->total_interpolant);
+
+			if (distance < nearest_distance)
+			{
+				nearest_distance = distance;
+				nearest_car = player_car;
+			}
+		}
+	}
+	return nearest_car;
+}
+
+// FUNCTION: 0x4ea230
+void reset_boost_desire(ENTITY *car_en)
+{
+	float desire = BOOST_DESIRE(car_en);
+
+	desire = (float)fabs(desire);
+	desire -= (int)desire;
+	desire = -desire;
+	BOOST_DESIRE(car_en) = desire;
+}
+
+// FUNCTION: 0x4ea280
+int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
+{
+	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->data_c0;
+	float share;
+	int straight;
+	ENTITY *player_car;
+	int result = 0;
+	float total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
+
+	if (control->boost == 0.0f && total_interpolant > 0.0f)
+	{
+		int number_of_boosts = ((CAR_ENTITY *)car_en->data)->data_1d9;
+		float desire = BOOST_DESIRE(car_en);
+		float increase = 0.0f;
+		int near_player = 0;
+		float factor = 1.0f;
+
+		if (number_of_boosts >= 1)
+		{
+			float left;
+
+			share = (float)(1.0 / number_of_boosts);
+			left = ((CAR_ENTITY *)car_en->data)->interpolant / share;
+			factor = MAX(0.5f, left);
+		}
+		if (number_of_boosts > 1 && ((CAR_ENTITY *)car_en->data)->interpolant >= 0.75f)
+			increase *= 2.0f;
+		straight = is_track_ahead_straight(car_en);
+		result = 0;
+		player_car = get_nearest_player_car(car_en);
+		if (player_car)
+		{
+			CAR_CONTROL *player_control = ((CAR_ENTITY *)player_car->data)->data_c0;
+			float distance = (total_interpolant - ((CAR_ENTITY *)player_car->data)->total_interpolant) * data_8f9e70->length;
+			float ratio = (float)fabs(distance) * 0.0125f;
+			float strength = 1.0f - CLAMP(ratio, 0.0f, 1.0f);
+
+			if (strength > 0.0f)
+				increase += game_delta_time * 0.125f;
+			{
+				float start = data_8f9e70->one_over_length * 250.0f;
+				float limit = func_49c5b0() - start;
+
+				if (((CAR_ENTITY *)car_en->data)->total_interpolant > limit)
+					increase += 1.0f * game_delta_time * strength;
+			}
+			if (player_control->boost > 0.0f)
+				increase += game_delta_time * 0.5f * strength;
+			if (distance > 0.0f && distance < 50.0f)
+			{
+				increase += game_delta_time * (1.0f / 4.5f) * strength;
+				near_player = 1;
+			}
+			else if (distance > -50.0)
+			{
+				increase += game_delta_time * 0.25f * strength;
+				near_player = 1;
+			}
+			else if (distance < -75.0)
+			{
+				increase += game_delta_time * (4.0f / 3.0f);
+			}
+			increase *= factor;
+			{
+				float new_desire = desire + increase;
+
+				if (new_desire > 0.9f)
+				{
+					if (straight)
+					{
+						if (near_player)
+						{
+							if (distance > -150.0 && distance < 100.0f)
+								desire = new_desire;
+						}
+						else
+							desire = new_desire;
+					}
+				}
+				else
+					desire = new_desire;
+			}
+		}
+		if (desire >= 1.0f)
+		{
+			double value = desire;
+
+			value -= 10.0;
+			desire = (float)value;
+			result = 1;
+		}
+		BOOST_DESIRE(car_en) = desire;
+	}
+	return result;
+}
+
+
+// FUNCTION: 0x4ea540
+void func_4ea540(ENTITY *car_en, AI_PERCEPTION *perceptions)
+{
+	if (update_boost_desire(car_en, perceptions))
+		func_4dd6f0(car_en);
+}
+
+/* How far the racing line will move sideways in the next second. */
+// FUNCTION: 0x4ea560
+float get_offset_from_racing_line_ahead(ENTITY *car_en, float offset)
+{
+	int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
+	float target_offset = ((CAR_ENTITY *)car_en->data)->racing_line_offset + offset;
+	float interpolant = ((CAR_ENTITY *)car_en->data)->speed * data_8f9e70->one_over_length
+		+ ((CAR_ENTITY *)car_en->data)->total_interpolant;
+
+	interpolant = func_42af00(interpolant);
+	vertex = func_528750(interpolant, vertex);
+	return target_offset - func_529d60(interpolant, vertex);
+}
+
+// FUNCTION: 0x4ea5d0
+int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *perceptions, AI_ACTION *action, int always)
+{
+	int result = 0;
+
+	if (((CAR_ENTITY *)car_ahead_en->data)->total_interpolant > ((CAR_ENTITY *)car_en->data)->total_interpolant)
+	{
+		float new_gap;
+		int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
+		float distance = (float)fabs((((CAR_ENTITY *)car_ahead_en->data)->total_interpolant
+			- ((CAR_ENTITY *)car_en->data)->total_interpolant) * data_8f9e70->length);
+		int follow;
+
+		follow = data_8f9e70->radius[vertex] > 100.0f;
+		follow |= 0.0f < distance && distance < 30.0f;
+		if (always || follow)
+		{
+			int control_type;
+			float limit;
+			float track_width;
+			int vertex_ahead = ((CAR_ENTITY *)car_ahead_en->data)->current_vertex;
+			float car_width = CAR_WIDTH(car_en);
+			float car_offset = func_4e8ae0(car_en);
+			float car_ahead_offset = func_4e8ae0(car_ahead_en);
+			float old_offset;
+			float max_offset;
+
+			track_width = MIN(data_8f9e70->track_width[vertex_ahead], data_8f9e70->track_width[vertex]);
+			old_offset = action->desired_offset;
+			limit = track_width * 0.5f;
+			limit = limit - (car_width * 0.5f);
+			if (always || (float)fabs(car_ahead_offset) < limit)
+			{
+
+				action->desired_offset = car_ahead_offset - car_offset;
+				action->desired_offset = action->desired_offset + (((CAR_ENTITY *)car_en->data)->offset);
+				max_offset = (CLAMP(((CAR_ENTITY *)car_en->data)->speed, 10.0f, 30.0f) - 10.0f) * 0.05f;
+				max_offset = (float)fabs(max_offset * max_offset * action->desired_offset);
+				if (max_offset > limit)
+				{
+					vertex = 0;
+					distance = 0.0f;
+				}
+				action->desired_offset = CLAMP(action->desired_offset, -max_offset, max_offset);
+				if (perceptions->obstacle_alongside)
+				{
+					float gap = func_4e8ae0(perceptions->obstacle) - car_offset;
+
+					new_gap = car_offset + action->desired_offset - car_ahead_offset;
+					control_type = ((CAR_ENTITY *)perceptions->obstacle->data)->control_type;
+					if ((0.0f < gap && new_gap < car_width) || (gap < 0.0f && new_gap < car_width))
+					{
+						CAR_ENTITY *obstacle = perceptions->obstacle->data;
+
+						if (obstacle->total_interpolant > ((CAR_ENTITY *)car_en->data)->total_interpolant)
+						{
+							if (1 == control_type)
+							{
+								float speed = obstacle->speed - 5.0f;
+
+								action->speed_limit = MAX(speed, 10.0f);
+							}
+						}
+						else
+							action->speed_limit = obstacle->speed + 20.0f;
+						action->desired_offset = get_offset_from_racing_line_ahead(car_en, ((CAR_ENTITY *)car_en->data)->offset);
+					}
+				}
+			}
+			else
+				action->desired_offset = old_offset;
+			result = 0;
+		}
+		else
+		{
+			action->desired_offset = 0.0f;
+			result = 0;
+		}
+	}
+	return result;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: 0x4ea920
+void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
+{
+	ENTITY *leader = func_4f5150(car_en);
+	float braking_time;
+	float distance;
+	ENTITY *follower;
+	float braking_distance;
+
+	if (!leader)
+	{
+		follower = func_4f5180(car_en);
+		if (follower != 0)
+			leader = car_en;
+	}
+	else
+		follower = car_en;
+	if (follower)
+		if (leader != 0)
+		{
+			float follower_speed = ((CAR_ENTITY *)follower->data)->speed;
+			float leader_speed = ((CAR_ENTITY *)leader->data)->speed;
+			float relative_speed = leader_speed - follower_speed;
+
+			if (car_en == follower)
+			{
+
+				follow_car_ahead(follower, leader, perceptions, action, 1);
+				distance = func_4e8bb0(follower, leader);
+				if (10.0f * data_8f9e70->one_over_length >= distance || data_8f9e70->length * 0.5f <= distance)
+					action->speed_limit = 0.0f;
+				else
+				{
+
+					action->speed_limit = FLT_MAX;
+					calc_braking_time_and_distance(follower, follower_speed, leader_speed, ((CAR_ENTITY *)follower->data)->maximum_deceleration,
+						((CAR_ENTITY *)follower->data)->maximum_deceleration, 0.0f, &braking_time, &braking_distance);
+					if (braking_distance > 0.0f)
+						if (distance - 10.0f < braking_distance)
+							action->speed_limit = 0.0f;
+				}
+			}
+			else
+			{
+				float speed = ((CAR_ENTITY *)car_en->data)->speed;
+				float interpolant;
+				float line_offset;
+				int vertex;
+				float ahead = MAX(1.0f, speed);
+
+				interpolant = ((CAR_ENTITY *)car_en->data)->interpolant + ahead * data_8f9e70->one_over_length;
+				interpolant = func_42af00(interpolant);
+				vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
+				vertex = func_528750(interpolant, vertex);
+				line_offset = data_8f9e70->racing_line_offset[vertex];
+				action->desired_offset = func_4f51a0(car_en) - line_offset;
+				if (((CAR_ENTITY *)leader->data)->total_interpolant - ((CAR_ENTITY *)follower->data)->total_interpolant
+					> data_8f9e70->one_over_length * 30.0f)
+				{
+					if (relative_speed > -5.0)
+						action->speed_limit = ((CAR_ENTITY *)follower->data)->speed - 2.5f;
+				}
+				else
+					action->speed_limit = 15.0f;
+				action->speed_limit = CLAMP(action->speed_limit, 25.0f, FLT_MAX);
+			}
+		}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: 0x4eab80
+void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
+{
+	float car_behind_offset;
+	float deceleration;
+	float distance;
+	float car_offset;
+	float factor;
+	float old_offset;
+	float track_width;
+	ENTITY *car_behind;
+	ENTITY *session = get_session_entity();
+	float max_offset;
+	float new_deceleration;
+
+	car_behind = func_4e8cd0(car_en, 2);
+	if (((CAR_ENTITY *)car_behind->data)->control_type == 5 && (distance = (float)fabs((((CAR_ENTITY *)car_en->data)->total_interpolant
+		- ((CAR_ENTITY *)car_behind->data)->total_interpolant) * data_8f9e70->length)) < 200.0f)
+	{
+		float half_width;
+		int vertex_behind = ((CAR_ENTITY *)car_behind->data)->current_vertex;
+		float limit;
+		int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
+		float car_width = CAR_WIDTH(car_en);
+
+		car_offset = func_4e8ae0(car_en);
+		car_behind_offset = func_4e8ae0(car_behind);
+		track_width = MIN(data_8f9e70->track_width[vertex_behind], data_8f9e70->track_width[vertex]);
+		old_offset = action->desired_offset;
+		limit = track_width * 0.5f;
+		half_width = car_width * 0.5f;
+		limit -= half_width;
+		if ((float)fabs(car_behind_offset) < limit)
+		{
+
+			action->desired_offset = car_behind_offset - car_offset;
+			max_offset = (CLAMP(((CAR_ENTITY *)car_en->data)->speed, 10.0f, 30.0f) - 10.0f) * 0.05f;
+			max_offset = (float)fabs(max_offset * max_offset * ((SESSION_ENTITY *)session->data)->ai_tuning_value
+				* action->desired_offset);
+			if (max_offset > limit)
+				limit = max_offset;
+			action->desired_offset = CLAMP(action->desired_offset, -max_offset, max_offset);
+		}
+		else
+			action->desired_offset = old_offset;
+	}
+	action->speed_limit = 30.0f;
+	factor = ((SESSION_ENTITY *)session->data)->difficulty[((SESSION_ENTITY *)session->data)->difficulty_level][15];
+	deceleration = ((CAR_ENTITY *)car_en->data)->maximum_deceleration * factor;
+	new_deceleration = MAX(deceleration, 7.0f);
+	((CAR_ENTITY *)car_en->data)->maximum_deceleration = new_deceleration;
+}
+
+
+
+
+
+
+
+
+// FUNCTION: 0x4eada0
+int func_4eada0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
+{
+	return func_4e7980(car_en, perceptions, action);
+}

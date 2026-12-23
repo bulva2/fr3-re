@@ -72,7 +72,7 @@ typedef struct
 
 extern TRACK_DATA *data_8f9e70;
 
-extern int func_429b40(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
+extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern VECTOR func_4e50e0(ENTITY *subject);
 extern LINKED_LIST *func_5019c0(int list);
@@ -486,7 +486,7 @@ int update_mounting_collision_with_barriers(ENTITY *mounting_en, VECTOR *desired
 		end.w = 0.0f;
 		end.x += lines[loop].direction_x * lines[loop].length;
 		end.z += lines[loop].direction_z * lines[loop].length;
-		if (func_429b40(start, end, position, new_position, &intersection, &distance1, &distance2))
+		if (infinite_line_line_2d_intercept(start, end, position, new_position, &intersection, &distance1, &distance2))
 		{
 			if (distance1 >= 0.0f && distance1 <= 1.0f)
 			{

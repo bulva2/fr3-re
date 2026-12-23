@@ -43,7 +43,7 @@ typedef struct
 } MOUNTING_SWING;
 
 extern float *func_43e200(object_3d_id_number id);
-extern void func_4676f0(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
+extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern VECTOR func_4e50e0(ENTITY *subject);
 extern int func_528750(float interpolant, int vertex);
 extern void func_529620(float interpolant, int vertex, VECTOR *position);
@@ -597,7 +597,7 @@ void keep_mounting_above_ground(ENTITY *mounting_en)
 	float y = position->y;
 	float minimum;
 
-	func_4676f0(*position, &height, &height, &normal, NULL);
+	get_3d_ground_elevation(*position, &height, &height, &normal, NULL);
 	minimum = height + 0.4f;
 	if (y < minimum)
 		y = minimum;

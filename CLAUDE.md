@@ -998,5 +998,11 @@ Worked:
   uses the field both times, no local (4c7be0, 23 to 0 without slots); `x = f(); x -= c;` in two statements moves the 75-instruction block edge (4c7750); a pointer to the element
   (`link_ptr = &icons[i];`) read in one branch only gives an address computed before the test (4c6b40, 57 to 3 without slots).
 
+- **Pairs of temps that share slots across `if` branches** (vector.c `get_2d_plane_plane_intersection`): `float temp[2];` at function scope, not `temp1` and `temp2`, and the registers then came right with a dead
+  `inv = 0.0f` at the top. Two scalars had failed in every order.
+- `xor edx,edx` one instruction early in an id built from a 16-bit field: `((int)x->texture & 0xffff) << 16`, the cast is what was missing (trackele.c).
+- `count = 1 + count;` stays where it is written, `count++` is pushed down past the next call. A value computed first (`dy = ...`), other statements, then `*height = y1 - dy;` gives the separate `fld`.
+- Before a slot search, get 0 under `NOSLOTS=1`, and score registers as well as slots: a slot-only score drifts into swapped registers.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -178,7 +178,7 @@ extern void func_4168a0(int stage, int state, int value);
 extern TEXTURE *FUN_004182f0(void);
 extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
 extern void FUN_00427a00(int first_constant, int number_of_constants);
-extern void func_42a3f0(VIEWPOINT *m, float hither, float yonder, float width_view_angle, float height_view_angle);
+extern void get_4d_projection_matrix(VIEWPOINT *m, float hither, float yonder, float width_view_angle, float height_view_angle);
 extern void FUN_0042a5b0(VIEWPOINT *result, VIEWPOINT *vp, VIEWPOINT *view);
 extern char *FUN_0043d580(OBJECT_3D_ID id);
 extern char *FUN_0043daf0(OBJECT_3D_ID id);
@@ -428,7 +428,7 @@ void func_441410(int perspective)
 		height_view_angle = active_3d_environment->height_view_angle;
 	}
 	if (perspective)
-		func_42a3f0(&projection, hither, yonder, width_view_angle, height_view_angle);
+		get_4d_projection_matrix(&projection, hither, yonder, width_view_angle, height_view_angle);
 	else
 	{
 		float depth = 10.0f / (yonder - hither);

@@ -16,9 +16,9 @@ typedef struct
 
 extern OBJECT_BOUNDS *func_43e200(int object_shape);
 extern float func_42af00(float interpolant);
-extern void func_42a690(VIEWPOINT *result, VECTOR *normal, float heading);
+extern void get_3d_transformation_matrix_from_face_normal_and_heading_function(VIEWPOINT *result, VECTOR *normal, float heading);
 extern void set_track_object_light(char *object);
-extern void func_4676f0(VECTOR position, int unused1, float *height, VECTOR *normal, int unused2);
+extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, int unused2);
 extern void initialise_obstacle_entity(ENTITY *en);
 extern void insert_obstacle_entity_into_update_list(ENTITY *en);
 
@@ -68,9 +68,9 @@ void place_obstacle_entity_on_ground(ENTITY *en)
 	OBJECT_BOUNDS *bounds = func_43e200(((OBSTACLE_ENTITY *)en->data)->object_shape);
 
 	position = ((OBSTACLE_ENTITY *)en->data)->viewpoint.position;
-	func_4676f0(position, 0, &height, &normal, 0);
+	get_3d_ground_elevation(position, 0, &height, &normal, 0);
 	copy_matrix(&viewpoint, &((OBSTACLE_ENTITY *)en->data)->viewpoint);
-	func_42a690(&viewpoint, &normal, (float)atan2(viewpoint.zv.x, viewpoint.zv.z));
+	get_3d_transformation_matrix_from_face_normal_and_heading_function(&viewpoint, &normal, (float)atan2(viewpoint.zv.x, viewpoint.zv.z));
 	copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &viewpoint);
 	new_position.x = position.x;
 	new_position.y = position.y;

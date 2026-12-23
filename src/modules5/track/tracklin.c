@@ -62,7 +62,7 @@ extern void func_4168a0(int stage, int state, int value);
 extern void func_416a90(int a);
 extern void func_428040(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern void func_4676f0(VECTOR position, int unused1, float *height, VECTOR *normal, void *terrain_cache);
+extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, void *terrain_cache);
 
 void get_racing_line_track_position(float interpolant, float offset, VECTOR *position);
 RGB_COLOUR get_racing_line_colour(RACING_LINE_POINT_PAIR *point_pair, float interpolant);
@@ -144,7 +144,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 		get_racing_line_track_position(interpolant, 0.0f, &position);
 		racing_line_segments[count].x = position.x;
 		racing_line_segments[count].z = position.z;
-		func_4676f0(position, 0, &racing_line_segments[count].y, &normal, NULL);
+		get_3d_ground_elevation(position, 0, &racing_line_segments[count].y, &normal, NULL);
 	}
 	total_number_of_point_pairs = 0;
 	for (count = 0; count < racing_line_number_of_segments; count++)
@@ -215,8 +215,8 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 				get_racing_line_track_position(end_interpolant, 0.0f, &end_position);
 				start_position.y += 5.0f;
 				end_position.y += 5.0f;
-				func_4676f0(start_position, 0, &start_y, &normal, NULL);
-				func_4676f0(end_position, 0, &end_y, &normal, NULL);
+				get_3d_ground_elevation(start_position, 0, &start_y, &normal, NULL);
+				get_3d_ground_elevation(end_position, 0, &end_y, &normal, NULL);
 				start_position.y = start_y + 0.02f;
 				end_position.y = end_y + 0.02f;
 				interpolant += interpolant_increment;
@@ -236,7 +236,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 					position.z += start_position.z;
 					position.w += start_position.w;
 					position.y += 5.0f;
-					func_4676f0(position, 0, &height, &normal, NULL);
+					get_3d_ground_elevation(position, 0, &height, &normal, NULL);
 					if (height > position.y)
 					{
 						finished = 0;
@@ -277,8 +277,8 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 			this_interpolant = CLAMP(interpolant, 0.0f, 1.0f);
 			get_racing_line_track_position(this_interpolant, RACING_LINE_HALF_WIDTH, &left_point);
 			get_racing_line_track_position(this_interpolant, -RACING_LINE_HALF_WIDTH, &right_point);
-			func_4676f0(left_point, 0, &left_y, &normal, NULL);
-			func_4676f0(right_point, 0, &right_y, &normal, NULL);
+			get_3d_ground_elevation(left_point, 0, &left_y, &normal, NULL);
+			get_3d_ground_elevation(right_point, 0, &right_y, &normal, NULL);
 			racing_line_point_pairs[total_number_of_point_pairs].left_x = left_point.x;
 			racing_line_point_pairs[total_number_of_point_pairs].left_y = left_y + 0.08f;
 			racing_line_point_pairs[total_number_of_point_pairs].left_z = left_point.z;

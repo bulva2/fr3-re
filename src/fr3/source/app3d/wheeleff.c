@@ -235,11 +235,11 @@ extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
 extern VECTOR get_track_light_direction(void);
 extern RGB_COLOUR get_track_light_ambient_colour(void);
 extern RGB_COLOUR get_track_light_diffuse_colour(void);
-extern TERRAIN_CACHE *func_466e60(MEMORY_POOL pool);
-extern void func_466f00(MEMORY_POOL pool, TERRAIN_CACHE *terrain_cache);
-extern object_3d_id_number func_466f10(TERRAIN_CACHE *terrain_cache);
-extern RGB_COLOUR func_466f60(TERRAIN_CACHE *terrain_cache);
-extern void func_4676f0(VECTOR position, int unused1, float *height, VECTOR *normal, TERRAIN_CACHE *terrain_cache);
+extern TERRAIN_CACHE *create_3d_ground_elevation_cache(MEMORY_POOL pool);
+extern void destroy_3d_ground_elevation_cache(MEMORY_POOL pool, TERRAIN_CACHE *terrain_cache);
+extern object_3d_id_number get_3d_ground_last_elevation_system_texture(TERRAIN_CACHE *terrain_cache);
+extern RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(TERRAIN_CACHE *terrain_cache);
+extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, TERRAIN_CACHE *terrain_cache);
 extern void *get_particle_effect_type(char *name);
 extern void func_46d240(VECTOR *position, VECTOR *velocity);
 extern void *func_46d7c0(char *name, int number_of_types);
@@ -328,7 +328,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 		multiply_3d_matrix_vector(&position, car_attitude, &raw->wheel_parts[count].part->object->position);
 		VECTOR_ADD(position, position, *car_position);
 		position.y = car->model->wheels[count].ground_height;
-		func_4676f0(position, 0, &height, &normal, terrain_cache);
+		get_3d_ground_elevation(position, 0, &height, &normal, terrain_cache);
 		surface_type = get_wheel_surface_type_colour(terrain_cache, &texture_colour, &vertex_colour);
 		if (surface_type)
 		{
@@ -608,7 +608,7 @@ WHEEL_EFFECT_DATA *create_car_wheel_effect_data(void)
 		void *stream_type;
 		void *rubber_type;
 
-		effect_data[count].terrain_cache = func_466e60(pool);
+		effect_data[count].terrain_cache = create_3d_ground_elevation_cache(pool);
 		effect_data[count].emitter = func_46d7c0("Car Wheel Emitter", 9);
 		grass_type = get_particle_effect_type("GRASS");
 		sand_type = get_particle_effect_type("SAND");
@@ -640,7 +640,7 @@ void destroy_car_wheel_effect_data(WHEEL_EFFECT_DATA *wheel_effect_data)
 
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
-		func_466f00(pool, wheel_effect_data[count].terrain_cache);
+		destroy_3d_ground_elevation_cache(pool, wheel_effect_data[count].terrain_cache);
 		func_46db80(wheel_effect_data[count].emitter);
 	}
 	safe_free(get_game_memory_pool(WHEEL_EFFECT_MEMORY_POOL), wheel_effect_data);
@@ -1102,13 +1102,13 @@ void emit_wheel_leaves(WHEEL_EFFECT_WORK *wheel)
 // FUNCTION: 0x519cb0
 int get_wheel_surface_type_colour(TERRAIN_CACHE *terrain_cache, RGB_COLOUR *texture_col, RGB_COLOUR *vertex_col)
 {
-	object_3d_id_number texture_id = func_466f10(terrain_cache);
+	object_3d_id_number texture_id = get_3d_ground_last_elevation_system_texture(terrain_cache);
 	TEXTURE *texture;
 	int surface_type;
 
 	if (!OBJECT_3D_ID_VALID(texture_id))
 		return 0;
-	*vertex_col = func_466f60(terrain_cache);
+	*vertex_col = get_3d_ground_last_elevation_vertex_colour(terrain_cache);
 	texture = func_43d710(texture_id);
 	surface_type = data_8f20b0[(unsigned int)texture_id >> 16];
 	if (texture)
