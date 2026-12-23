@@ -575,33 +575,33 @@ int get_track_sector_quadtree_triangle(QUADTREE_SECTOR *sector, VECTOR position,
 int is_position_in_quadtree_triangle(QUADTREE_SECTOR *sector, VECTOR position, QUADTREE_SURFACE *surfaces, QUADTREE_TRIANGLE *triangle)
 {
 	int point_size;
-	float z_2;
-	unsigned short *list;
-	float x2;
+	int odd;
+	int index;
 	float x_2;
-	float dx;
+	unsigned short *list;
+	float dz;
 	float dz_3;
 	float dx_2;
-	float x3;
-	float dz;
+	float dx;
+	float x_3;
+	float z1;
+	float z;
 	float cross;
 	QUADTREE *quadtree;
-	QUADTREE_SURFACE *surface = surfaces;
-	float x1;
-	int index;
+	float x2;
 	float *points;
-	float dx_3;
+	float x1;
 	float x;
-	float x_3;
+	float dx_3;
 	float z2;
 	unsigned short *indices;
 	int offset;
 	float dz_2;
-	float z1;
-	float z;
-	int odd;
+	float x3;
 	float z_3;
 	float z3;
+	float z_2;
+	QUADTREE_SURFACE *surface = surfaces;
 
 	surface += triangle->surface;
 	points = surface->points;

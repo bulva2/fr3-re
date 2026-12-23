@@ -144,7 +144,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 133 | `459d10-45dabb` | 32 |  | ? |  |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? |  |
-| 136 | `463300-46407c` | 13 | 12 | \modules5\track\trackqd.c | modules5/track/trackqd.c |
+| 136 | `463300-46407c` | 13 | 13 | \modules5\track\trackqd.c | modules5/track/trackqd.c |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
 | 139 | `465930-466e11` | 14 | 12 | ? | modules5/track/trackscn.c |

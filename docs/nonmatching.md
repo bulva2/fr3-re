@@ -624,14 +624,6 @@ Names are FR2's (unit 100 of ref/fr2). The draft is only on the machine it was w
   local 102). Ruled out: about 90,000 variants (declaration orders, the tests' shapes, locals for the camera, the mesh and the index, a copy of `point` outside and
   inside the loop, its address taken).
 
-## trackqd.c (object 136, \modules5\track\trackqd.c, 0x463300-0x46407f): 12/13 (Dec 22 2026)
-
-`is_position_in_quadtree_triangle` (0x463e10) is open; the draft is `ref/wip/trackqd.c` (git-ignored). Two forms, each right where the other is wrong:
-- a set of x, z, dx, dz for each edge, `indices = &list[index];`: 4 of 184 instructions, `dx` and `z_2` in each other's slots (500,000 variants).
-- **one shared set for the three edges** (like `point_is_in_coverage_mesh` in 3dconstr.c), `list += index; indices = list;`: every slot right, 8 instructions
-  at the start wrong: `surfaces` is loaded into EBX and folded into `[edx+ebx+4]`, the original adds it (`add edx, ecx; mov ebx, [edx+4]`). Found from three different
-  seeds within 60,000 variants each, so this is probably the source's form; 18 ways to write the surface pointer didn't change the 8.
-
 ## trackscn.c (object 139, \modules5\track\trackscn.c, 0x465930-0x466e11): 12/14 (Dec 22 2026)
 
 The name is TIR's. The draft is only on the machine it was written on (`ref/wip/trackscn.c`, git-ignored). Both open functions have the right

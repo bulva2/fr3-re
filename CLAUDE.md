@@ -943,5 +943,9 @@ Worked:
   source form, look offline (`cgtemps.shell_sort` on `Function.created`) for the place where one more temp gives all the ties at once, and write the local that belongs there. parteff.c went from 45,000 failed variants to 0 in ten minutes.
 - One function of the wrong length makes match.py count every later one as wrong: parteff.c said 1/26 with 24 of them right.
 
+- **Slots wrong, instructions right: don't climb, invert.** When every variable has its own slot, two locals of the same class (equal savings, and often more) simply swap slots when their declarations
+  swap. So put the *other* locals (pointers, counters) at random places, compile, read which declaration gives which slot, permute the variables so that each gets its original slot, compile again.
+  trackqd.c `is_position_in_quadtree_triangle`: 500,000 variants of climbing stopped at one swapped pair, this gave 52 solutions in 45 seconds (2,000 compiles).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -1822,7 +1822,7 @@ address,size,name,status,score
 0x00463c00,75,create_quadtree_build_triangle,matching,100.00
 0x00463c50,199,should_divide_quadtree_node,matching,100.00
 0x00463d20,235,get_track_sector_quadtree_triangle,matching,100.00
-0x00463e10,489,is_position_in_quadtree_triangle,nonmatching,97.83
+0x00463e10,489,is_position_in_quadtree_triangle,matching,100.00
 0x00464000,124,narrow_quadtree_bounds,matching,100.00
 0x00464080,262,reset_track_moveable_objects,matching,100.00
 0x00464190,90,reset_track_moveable_object,matching,100.00
