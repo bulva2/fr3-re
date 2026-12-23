@@ -2141,9 +2141,11 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 // FUNCTION: 0x510140
 void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, float *braking_force, float *brake_resistance)
 {
-	DATABASE_SETUP *car_setup;
-	int loop;
 	DATABASE_BRAKE *brakes;
+	int loop;
+	int axle_index;
+	DATABASE_SETUP *car_setup;
+	float impulse;
 
 	if (brake == 0.0f && hand_brake == 0.0f)
 	{
@@ -2156,14 +2158,11 @@ void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, flo
 	brakes = brake_data;
 	for (loop = 0; loop < NUM_WHEELS; loop++)
 	{
-		float impulse;
-		float fmax;
-		float wheel_impulse;
 		DATABASE_TYRE *tyre;
-		int axle_index;
-
-		float distribution;
 		float disc_velocity;
+		float force;
+		float distribution;
+		float fmax;
 
 		braking_force[loop] = 0.0f;
 		axle_index = (loop >= 2) + 1;
@@ -2179,7 +2178,8 @@ void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, flo
 		fmax = brakes->brake_max_force[axle_index];
 		fmax = fmax * distribution * 2.0f;
 		fmax *= SIGN(disc_velocity);
-		fmax = CLAMP(fmax, -impulse, impulse);
+		force = CLAMP(fmax, -impulse, impulse);
+		fmax = force;
 		if (loop == 0 || loop == 1)
 			braking_force[loop] = fmax * brake;
 		else if (hand_brake > 0.0f)
@@ -2526,18 +2526,20 @@ void model_traction_system(CAR_MODEL *car_model)
 // FUNCTION: 0x511500
 float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *velocity, int apply_forces_flag)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
-	DATABASE_BODY *body = (DATABASE_BODY *)car->control;
-	ENTITY *en;
+	float air_speed;
+	DATABASE_BODY *body;
 	float total_interpolant;
+	ENTITY *en;
 	VECTOR relative_wind_direction;
 	float offset;
 	float wind_force;
 	float downforce_component;
-	PHYSICS_AEROFOIL *aerofoil;
 	VECTOR model_relative_wind_direction;
-	float air_speed;
+	PHYSICS_AEROFOIL *aerofoil;
+	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	float air_density;
 
+	body = (DATABASE_BODY *)car->control;
 	car_model->slip_streaming_effect = 0.0f;
 	en = fn_get_entity_child_pred[car_model->physics->en->type][LIST_TYPE_SESSION_CAR](car_model->physics->en, LIST_TYPE_SESSION_CAR);
 	total_interpolant = CAR_DATA(car_model)->total_interpolant;
@@ -2546,21 +2548,26 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	{
 		if (((CAR_ENTITY *)en->data)->total_interpolant > total_interpolant)
 		{
-			float distance = func_4e8bb0(car_model->physics->en, en);
+			float distance;
 
+			distance = func_4e8bb0(car_model->physics->en, en);
 			if (distance < 45.0f)
 			{
+				float en_offset;
 				float offset_difference;
 
-				offset_difference = (float)fabs(func_4e8ae0(en) - offset);
+				en_offset = func_4e8ae0(en);
+				offset_difference = (float)fabs(en_offset - offset);
 				if (offset_difference <= 2.0)
 				{
+					float range;
 					float effect;
 					float value;
 
 					if (distance > 22.5)
 					{
-						value = (distance - 22.5f) / 22.5f;
+						range = distance - 22.5f;
+						value = range / 22.5f;
 						effect = 1.0f - CLAMP(value, 0.0f, 1.0f);
 					}
 					else
@@ -2585,7 +2592,8 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	air_speed = vector_xyz_magnitude(&relative_wind_direction);
 	if (air_speed > 0.0f)
 		vector_xyz_normalise_given_magnitude_function(&relative_wind_direction, &relative_wind_direction, air_speed);
-	wind_force = air_speed * air_speed * (data_5948c0 * 0.5f);
+	air_density = data_5948c0 * 0.5f;
+	wind_force = air_speed * air_speed * air_density;
 	multiply_3d_transpose_matrix_vector(&model_relative_wind_direction, &car_model->physics->state->attitude[0], &relative_wind_direction);
 	downforce_component = 0.0f;
 	for (aerofoil = body->aerofoil_list; aerofoil; aerofoil = aerofoil->next)
@@ -2603,12 +2611,14 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 			downforce_component += actual_force.y;
 			if (apply_forces_flag)
 			{
+				float time;
 				float scale;
 
 				multiply_3d_matrix_vector(&actual_force, &car_model->physics->state->attitude[0], &actual_force);
 				vector_xyzw_interpolate_function(&position, &aerofoil->tl_position, &aerofoil->br_position, 0.5f);
 				multiply_3d_matrix_vector(&position, &car_model->physics->state->attitude[0], &position);
-				scale = get_model_delta_time() / data_5948a4;
+				time = get_model_delta_time();
+				scale = time / data_5948a4;
 				func_4fe5c0(&position, &actual_force, scale, 14, car_model->physics);
 			}
 		}

@@ -664,12 +664,12 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50f590` | model_steering_input_system | 79 of 401 |
 | `0x50fae0` | model_steering_system | 2 of 210 |
 | `0x50fdb0` | model_limited_slip_differential | 50 of 267 |
-| `0x510140` | model_brake_system | 10 of 226 |
+| `0x510140` | model_brake_system | 8 of 226 |
 | `0x510440` | model_tyre_contact_patch | 3 of 47 |
 | `0x5104e0` | model_tyre_system | 210 of 559 |
 | `0x510dc0` | model_wheel_skid_status | 15 of 81 |
 | `0x510ee0` | model_traction_system | 85 of 428 |
-| `0x511500` | model_aerodynamics_system | 61 of 286 |
+| `0x511500` | model_aerodynamics_system | 56 of 286 |
 | `0x511cf0` | get_car_model_camera_shake_additional_height | 6 of 72 |
 | `0x511de0` | model_calculate_wheel_spacing | 8 of 33 |
 | `0x511fb0` | update_car_model_grip | 64 of 192 |
@@ -678,7 +678,7 @@ score for the file is low because functions of the wrong length shift everything
 | `0x513000` | model_update_force_feedback | 57 of 398 |
 | `0x513660` | update_force_feedback_force | 8 of 74 |
 
-- Only stack slots left: 50beb0, 50c4e0, 50cb80, 50d7a0, 50e450, 50ebb0, 50fae0, 510140, 510ee0, 513000, 513660.
+- Only stack slots left: 511500, 50beb0, 50c4e0, 50cb80, 50d7a0, 50e450, 50ebb0, 50fae0, 510140, 510ee0, 513000, 513660.
 - 50f590 (steering input): the two quotients of the yaw rate share one variable (`t_value`), and the squared heading replaces `heading` on the FPU stack.
   1,200 mixes of types and spellings stop at 16 instructions.
 - 50b460: `motion_vector` in EDI and the copies through ESI in the original, the other way round in ours.

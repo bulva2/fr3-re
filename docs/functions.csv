@@ -6075,12 +6075,12 @@ address,size,name,status,score
 0x0050f590,1356,model_steering_input_system,nonmatching,0.00
 0x0050fae0,710,model_steering_system,nonmatching,91.17
 0x0050fdb0,897,model_limited_slip_differential,nonmatching,54.82
-0x00510140,753,model_brake_system,nonmatching,87.89
+0x00510140,753,model_brake_system,nonmatching,88.79
 0x00510440,154,model_tyre_contact_patch,nonmatching,68.09
 0x005104e0,2258,model_tyre_system,nonmatching,63.69
 0x00510dc0,274,model_wheel_skid_status,nonmatching,58.02
 0x00510ee0,1567,model_traction_system,nonmatching,76.46
-0x00511500,960,model_aerodynamics_system,nonmatching,74.31
+0x00511500,960,model_aerodynamics_system,nonmatching,86.06
 0x005118c0,480,car_model_automatic_gearbox,nonmatching,86.47
 0x00511aa0,98,move_steering_towards,nonmatching,71.43
 0x00511b10,116,get_model_engine_power,nonmatching,4.65
