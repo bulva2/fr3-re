@@ -276,6 +276,13 @@ search's declaration orders.
 | set_ui_object_attributes (0x47ec70): only stack slots wrong | declaration order and scope of the locals; `tools/cgtemps.py` reads the compiler's own list of temps, which the slots follow exactly |
 | uiscript.c `read_ui_designer_script_file` | every register differs, each case alone looks right | FR2's `eof` loop flag (`while (!eof)`, `eof = 1` on FILE_TAG_END), found by dumping the register allocator's conflict list and searching list edits offline; then 7 slots -> 2 by declaration order alone |
 | frametime.c `get_time_in_milliseconds`, `get_time_in_tenths_of_milliseconds` | 64-bit difference in the wrong 8-byte slot (or sharing one), EBX/ESI swapped, fallback loads `count` before `fild elapsed`; 24 declaration orders and many spellings ruled out | one function-scope `double` reused for the fallback (`time = elapsed * 0.001; ... - time * freq`), and the counter value built in three statements: `time = count - base; time *= counter_tick_period; time *= 1000.0;`. Mechanism (cg temps.c `AllocNewLocal`/`ReUsableStack`): block-local temps reuse the first stack entry whose live range they don't overlap, in sorted-list order, so the difference temp only takes the fallback double's slot when it is sorted before the fallback's own 64-bit temps |
+| tracklin.c `initialise_track_racing_line` (0x467f90) | two 16-byte vectors in each other's slots; 30,000 compiles of orders, scopes and spellings around the best version stayed there | the scopes were wrong: a new start from 4,000 random scope assignments, scored by the number of variables in a wrong slot; then the offline slot model gave the declaration order. Final form: counters, `interpolant` and `cos_angle` at function scope, the second loop's four vectors in its own block, `do { ... } while (!finished);` |
+| psdread.c `load_psd_file_from_memory` (0x41be00) | EBX/ECX tie in the pixel loop and the slot order (26 instructions) | the parameter itself is the running pointer and a local keeps the start (16 -> 4), `&data[i]` instead of `data + i`, `unsigned char pixel_data = *p++; *ptr = pixel_data;`, a counter of its own for each channel loop |
+| textuser.c `install_rgb_image` | a 16-bit store reloads its value from the slot first (10,000 variants) | the value is an `unsigned short` local, not `unsigned int` |
+| textuser.c `install_one_bit_alpha_image` | jumps between "one register wrong" and "two slots swapped" | collect variants that are 0 without slots, then climb on `200 * (difference without slots) + difference` over function, branch and row scope; a dead `y = 0;` |
+| 3dcamera.c (curve functions) | `fld [x]; fld y; fcompp` instead of `fcomp [y]` | Maya's `animEngine` code with `float` constants and `(float)fabs(x)` |
+| d3dwrap.c `create_d3d_index_buffer` | a flag tested in a register instead of in memory (12 instructions) | the flag is `volatile` (another thread sets it) |
+| cr_creat.c `update_car_network_data` | a pointer's `lea` in EDI right before its use, ours in EDX (59 instructions) | the pointer is assigned before the three calls in front of it |
 
 ## BSS layout model (Watcom C front end)
 
@@ -567,15 +574,6 @@ The slot list runs in the order the register allocator gives values up, so the o
 Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/`short`/`char`/`float` intermediates, one or two locals,
 unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
 order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
-
-## psdread.c (object 60, 0x41bd90-0x41c5ee, src/modules5/graphics/pc/psdread.c): 2/3, not in the tree yet (Dec 22 2026)
-
-clear_psd_layers and load_psd_file match. In load_psd_file_from_memory (0x41be00) the logic is right; what's left is one EBX/ECX tie in the
-layer's uncompressed pixel loop and the order of the stack slots (26 instructions at best). `cgtrace.py --solve` gets to 3 by reordering the stack
-alone. Known: the parameter itself is the running pointer (`psd_file = ptr;` is the copy), the run lengths are `signed char` locals, and
-`px = *ptr++; *ip = px;` fixes the pixel loops. Simulating SortList offline: no pair of inserted or removed temporaries gives the original's
-order (573 edits, all pairs); about 13 fewer 4-byte temporaries spread over several places do. Merging or splitting named locals doesn't
-change the number of temporaries. Ruled out: hours of climbing over some 40 spelling toggles, scopes and declaration orders. The draft is in ref/wip.
 
 ## snow.c (object 146, src/unnamed/snow.c): 7/8, not in the tree yet (Dec 22 2026)
 
