@@ -56,8 +56,8 @@ extern void draw_debug_objects(void);
 extern void set_3d_fogmode(void *lights, int mode);
 extern void set_3d_fog_distances(void *lights, float near_distance, float far_distance);
 extern int get_2d_screen_coordinates_from_3d_view_position(VECTOR *screen_position, VECTOR view_position);
-extern void func_4361a0(int x);
-extern void func_4361b0(int x);
+extern void set_minimum_scene_approximation_number(int x);
+extern void set_scene_approximation_number_adjustment(int x);
 extern void func_4371a0(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
@@ -99,7 +99,7 @@ extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR
 extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
 extern void func_469790(VISIBLE_SECTOR *sectors, int number_of_sectors);
 extern void func_469860(int flags);
-extern void func_46b870(int player_index);
+extern void draw_player_snow(int player_index);
 extern void draw_sparks(void);
 extern void func_46d640(void);
 extern void func_46d6f0(void);
@@ -223,8 +223,8 @@ void func_51aab0(void *instance)
 
 	if (render_info->valid && render_info->drawable)
 	{
-		func_4361a0(0);
-		func_4361b0(0);
+		set_minimum_scene_approximation_number(0);
+		set_scene_approximation_number_adjustment(0);
 		set_3d_current_specular_texture(get_misc_3d_environment_texture());
 		set_current_3d_render_list(render_info->render_list);
 		set_application_3d_environment_settings(render_info, 4);
@@ -938,7 +938,7 @@ void draw_application_particle_systems(void)
 						if (begin_rendering_system())
 						{
 							func_469860(7);
-							func_46b870(player_index);
+							draw_player_snow(player_index);
 							func_46d6f0();
 							func_46d640();
 							draw_sparks();

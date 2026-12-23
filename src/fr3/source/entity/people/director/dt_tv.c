@@ -13,7 +13,7 @@
 #define MAXIMUM_COVERAGE_CAMERAS 10
 #define RANDOM_NUMBER() (data_5925ec = data_5925ec * 1103515245 + 12345, (data_5925ec >> 16) & 0x7fff)
 
-extern char *func_4367d0(struct CAMERA_DATA_STRUCT *camera_data, object_3d_id_number id);
+extern char *get_3d_scene_camera_name(struct CAMERA_DATA_STRUCT *camera_data, object_3d_id_number id);
 extern int func_4d4dc0(ENTITY *camera, char *name);
 extern int check_interpolant_between_interpolant_pair(ENTITY *camera, float interpolant, float *distance);
 
@@ -70,7 +70,7 @@ ENTITY *get_director_car_camera(ENTITY *director, ENTITY *camera)
 	if (!OBJECT_3D_ID_VALID(id))
 	{
 	}
-	name = func_4367d0(camera_data, id);
+	name = get_3d_scene_camera_name(camera_data, id);
 	if (name)
 		car_camera = find_director_car_camera(director, name);
 	return car_camera;

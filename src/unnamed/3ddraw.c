@@ -179,7 +179,7 @@ extern OBJECT_3D_SURFACE *data_7ba4ec;
 
 extern void func_4166d0(int state, int value);
 extern void func_4168a0(int stage, int state, int value);
-extern int func_4361c0(OBJECT_3D_SCENE *scene, float distance);
+extern int get_scene_approximation_number(OBJECT_3D_SCENE *scene, float distance);
 extern void *func_438680(object_3d_id_number id);
 extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
 extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
@@ -244,7 +244,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 	}
 	if (scene->no_hierarchy)
 	{
-		int approximation = obj->fixed_approximation ? obj->approximation : func_4361c0(scene, eye_distance);
+		int approximation = obj->fixed_approximation ? obj->approximation : get_scene_approximation_number(scene, eye_distance);
 
 		approximation = approximation > scene->number_of_approximations ? 0 : approximation;
 		{
@@ -312,7 +312,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 	{
 		if (scene->number_of_lod_thresholds)
 		{
-			int approximation = obj->fixed_approximation ? obj->approximation : func_4361c0(scene, eye_distance);
+			int approximation = obj->fixed_approximation ? obj->approximation : get_scene_approximation_number(scene, eye_distance);
 
 			if (obj->sub_objects)
 			{

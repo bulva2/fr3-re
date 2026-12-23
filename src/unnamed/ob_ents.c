@@ -60,7 +60,7 @@ extern TRACK_VERTICES *data_8f9e70;
 extern int get_track_number_of_moveable_objects(void);
 extern TRACK_OBJECT *get_track_moveable_objects(void);
 extern void reset_track_moveable_objects(void);
-extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
+extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *func_43e200(object_3d_id_number id);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
 extern void set_4d_identity_matrix(VIEWPOINT *viewpoint);
@@ -227,7 +227,7 @@ ENTITY *create_script_positioned_obstacle(char *object_name, char *unused, float
 	vertex = func_528750(interpolant, 0);
 	func_5296c0(interpolant, vertex, offset, &position);
 	id = func_43d500(get_misc_3d_database_id(), object_name);
-	instance = func_436280(get_game_memory_pool(GAME_POOL_OBSTACLE_OBJECTS), id);
+	instance = construct_3d_object(get_game_memory_pool(GAME_POOL_OBSTACLE_OBJECTS), id);
 	bounding_box = func_43e200(id);
 	en = create_obstacle_entity(8, interpolant, &position, instance, update, 1);
 	((OBSTACLE_ENTITY *)en->data)->visible = 1;

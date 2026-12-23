@@ -167,15 +167,15 @@ extern void func_4f8020(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
-extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
+extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern void func_43e2f0(MEMORY_POOL pool, INSTANCE_3D *instance);
 extern object_3d_id_number func_43dd80(object_3d_id_number id, char *name);
-extern int func_436f00(void *objects, int size, object_3d_id_number scene_id, object_3d_id_number id);
+extern int get_object_3d_locators_in_scene(void *objects, int size, object_3d_id_number scene_id, object_3d_id_number id);
 extern void func_4ddf80(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, int visible);
 extern void func_4dda90(object_3d_id_number database_id, int wheel, INSTANCE_3D *instance, void *data);
 extern void *func_4dd980(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, unsigned char *number, int visible);
 extern struct CAR_LIGHT_STRUCT *func_4ddec0(INSTANCE_3D *instance, char *name);
-extern PARTICLE_TYPE func_469e80(char *name);
+extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *func_46d7c0(char *name, int number_of_types);
 extern void *func_46d800(void *emitter, PARTICLE_TYPE type);
 extern float func_42af00(float interpolant);		/* normalise_interpolant */
@@ -296,11 +296,11 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 	id = func_43dd80(instance->scene_id, "EXHAUST");
 	if (OBJECT_3D_ID_VALID(id))
 	{
-		raw->number_of_flares = func_436f00(raw->exhausts, MAX_EXHAUST_PARTICLES, instance->scene_id, id);
+		raw->number_of_flares = get_object_3d_locators_in_scene(raw->exhausts, MAX_EXHAUST_PARTICLES, instance->scene_id, id);
 		raw->data_314 = func_46d7c0("Exhaust Emitter", raw->number_of_flares);
 		for (flare = 0; flare < raw->number_of_flares; flare++)
 		{
-			type = func_469e80("EXHAUST");
+			type = get_particle_effect_type("EXHAUST");
 			if (!type.valid)
 			{
 #line 465 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
@@ -309,7 +309,7 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 			raw->flares[flare] = func_46d800(raw->data_314, type);
 		}
 	}
-	type = func_469e80("BOOST");
+	type = get_particle_effect_type("BOOST");
 	if (!type.valid)
 	{
 #line 480 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
@@ -383,7 +383,7 @@ void initialise_car_features(ENTITY *car_en, int livery)
 	id = func_43d500(*(int *)&body->database_id, body->object_3d_shape_name);
 	if (OBJECT_3D_ID_VALID(id))
 	{
-		raw->instance = func_436280(get_game_memory_pool(GAME_POOL_CAR), id);
+		raw->instance = construct_3d_object(get_game_memory_pool(GAME_POOL_CAR), id);
 		set_car_livery(car_en, livery);
 		func_43e2f0(get_game_memory_pool(GAME_POOL_CAR), raw->instance);
 	}

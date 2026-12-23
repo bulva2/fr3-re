@@ -88,8 +88,8 @@ extern void set_3d_lightmode(void *env, int x);
 extern void set_3d_fogmode(void *env, int mode);
 extern void set_3d_fog_distances(void *env, float near_distance, float far_distance);
 extern void func_436120(void);
-extern void func_4361a0(int x);
-extern int func_4361c0(int object, float distance);
+extern void set_minimum_scene_approximation_number(int x);
+extern int get_scene_approximation_number(int object, float distance);
 extern int func_4386b0(int id);
 extern int func_43e800(INSTANCE_3D *instance, int id, int *count);
 extern int func_43e890(INSTANCE_3D *instance, int id, int *count);
@@ -134,10 +134,10 @@ extern int get_car_track_shadow_dimensions(INSTANCE_3D *instance, float *radius,
 extern void func_4697e0(void);
 extern void func_469810(void);
 extern void func_469830(float delta_time, VECTOR *a, VECTOR *b);
-extern void func_469a20(char *filename);
-extern void func_46b0a0(int number);
-extern void func_46b120(void);
-extern void func_46b4e0(int number, VECTOR **positions, float delta_time);
+extern void load_particle_effect_include_file(char *filename);
+extern void initialise_snow(int number);
+extern void deinitialise_snow(void);
+extern void update_snow(int number, VECTOR **positions, float delta_time);
 extern void initialise_sparks(void);
 extern void update_sparks(float delta_time);
 extern void func_46c320(void);
@@ -243,7 +243,7 @@ void initialise_application_3d_system(void)
 	set_3d_fog_colour(main_3d_env, light_colour);
 	set_3d_active_environment(main_3d_env);
 	func_417f70(main_screen);
-	func_469a20("effects\\include.inc");
+	load_particle_effect_include_file("effects\\include.inc");
 }
 
 // FUNCTION: 0x5149d0
@@ -324,7 +324,7 @@ void build_application_dynamic_object_lists(void)
 	{
 		reset_3d_scene_render_list_system();
 		set_current_3d_render_list(create_3d_scene_render_list());
-		func_4361a0(loop);
+		set_minimum_scene_approximation_number(loop);
 		if (begin_rendering_system())
 		{
 			for (count = 0; count < number_of_application_car_objects; count++)
@@ -340,7 +340,7 @@ void build_application_dynamic_object_lists(void)
 	}
 	safe_free(get_game_memory_pool(GAME_POOL_3D), instances);
 	func_418050(sys_col_black);
-	func_4361a0(0);
+	set_minimum_scene_approximation_number(0);
 	RegFlushKey((void *)0x80000000);
 	RegFlushKey((void *)0x80000001);
 }
@@ -441,7 +441,7 @@ void func_5151a0(void)
 {
 	create_particle_texture_slots();
 	func_4697e0();
-	func_46b0a0(MAX_PLAYERS);
+	initialise_snow(MAX_PLAYERS);
 	initialise_sparks();
 	func_46c320();
 	func_46cab0(1.0f);
@@ -451,7 +451,7 @@ void func_5151a0(void)
 void func_5151d0(void)
 {
 	func_469810();
-	func_46b120();
+	deinitialise_snow();
 }
 
 // FUNCTION: 0x5151e0
@@ -467,7 +467,7 @@ void func_5151e0(float delta_time)
 	if (session)
 		get_director_camera_positions(session, positions, MAX_PLAYERS);
 	func_469830(delta_time, positions[0], positions[1]);
-	func_46b4e0(MAX_PLAYERS, positions, delta_time);
+	update_snow(MAX_PLAYERS, positions, delta_time);
 	update_sparks(delta_time);
 	func_46cc50(positions, MAX_PLAYERS, delta_time);
 	func_46d080(delta_time);
@@ -588,7 +588,7 @@ void func_515610(APPLICATION_RENDER_SETTINGS *render_info)
 			insert_object_into_3d_scene(car->inst3d);
 			car->inst3d->shadowed = 0;
 			object = func_4386b0(car->inst3d->id);
-			size = func_4361c0(object, car->inst3d->unknown_c);
+			size = get_scene_approximation_number(object, car->inst3d->unknown_c);
 			if (size < NUM_SHADOW_TEXTURES)
 			{
 				if (available[size] > 0)

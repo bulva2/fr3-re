@@ -65,7 +65,7 @@ typedef struct
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(int database_id, char *name);
 extern SCENE *func_4386b0(int id);
 extern int func_469890(void);
-extern PARTICLE_TYPE func_469e80(char *name);
+extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *func_46d7c0(char *name, int number_of_types);
 extern void *func_46d800(void *emitter, PARTICLE_TYPE type);
 extern void func_46db80(void *emitter);
@@ -127,7 +127,7 @@ void find_track_particle_effects(void)
 
 	for (loop = 0; loop < number_of_track_particle_effects; loop++)
 	{
-		PARTICLE_TYPE type = func_469e80(track_particle_effects[loop].name);
+		PARTICLE_TYPE type = get_particle_effect_type(track_particle_effects[loop].name);
 
 		if (!type.valid)
 		{

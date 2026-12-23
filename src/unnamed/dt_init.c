@@ -22,7 +22,7 @@ extern void create_director_object_cameras(ENTITY *director, int object, int a, 
 extern ENTITY *func_4e5040(ENTITY *director);
 extern int get_misc_3d_database_id(void);
 extern int func_43d500(int object, char *name);
-extern int func_436840(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
+extern int get_3d_scene_cameras_covering_point(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
 extern int func_528750(float interpolant, int a);
 extern void func_529620(float interpolant, int index, VECTOR *position);
 extern int func_4d6250(ENTITY *camera, int *sub_objects, int number_of_sub_objects);
@@ -144,7 +144,7 @@ void func_4e4040(ENTITY *director)
 
 		func_529620(interpolant, index, &position);
 		func_4e40e0(director, interpolant, sub_objects,
-			func_436840(object, -1, &position, sub_objects, MAX_POSITION_SUB_OBJECTS));
+			get_3d_scene_cameras_covering_point(object, -1, &position, sub_objects, MAX_POSITION_SUB_OBJECTS));
 		next = interpolant + CAMERA_POSITION_STEP;
 		if (interpolant == 1.0f)
 			break;

@@ -15,7 +15,7 @@
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 
 extern int func_434510(object_3d_id_number object);
-extern int func_436a70(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
+extern int point_is_in_coverage_mesh(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
 extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
 
 // FUNCTION: 0x464080
@@ -353,7 +353,7 @@ void update_track_animated_objects(int number_of_trigger_positions, VECTOR *posi
 			in_trigger_area = 0;
 			for (trigger_position_index = 0; trigger_position_index < number_of_trigger_positions; trigger_position_index++)
 			{
-				if (func_436a70(&positions[trigger_position_index], &db->coverage_meshes[coverage_mesh_index]))
+				if (point_is_in_coverage_mesh(&positions[trigger_position_index], &db->coverage_meshes[coverage_mesh_index]))
 					in_trigger_area = 1;
 			}
 			if (in_trigger_area)

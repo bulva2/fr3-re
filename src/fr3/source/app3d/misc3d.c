@@ -24,7 +24,7 @@ extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
 extern void set_track_number_of_shadow_textures(int x);
 extern void set_track_insert_tyremark_function(void (*function)(void *object));
 extern void set_track_camera_light_flare_type(int x);
-extern void func_46b060(TEXTURE *texture);
+extern void set_snow_texture(TEXTURE *texture);
 extern void set_spark_texture(TEXTURE *texture);
 extern void func_46ca40(TEXTURE *texture);
 extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
@@ -120,7 +120,7 @@ void load_misc_3d_database(void)
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find snow flake texture in the misc 3d export");
 	}
 	else
-		func_46b060(texture);
+		set_snow_texture(texture);
 	texture = func_43d760(misc_3d_database_id, "SPARK");
 	if (!texture)
 	{

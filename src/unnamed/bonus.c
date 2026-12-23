@@ -19,7 +19,7 @@
 	(result).z = (a).z + (b).z * (scale); \
 	(result).w = (a).w + (b).w * (scale)
 
-extern INSTANCE_3D *func_436280(MEMORY_POOL pool, object_3d_id_number id);
+extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *func_43e200(object_3d_id_number id);
 extern void func_4676f0(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
@@ -76,7 +76,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	func_4676f0(position, &a, &height, &normal, NULL);
 	position.y = height;
 	id = func_43d500(get_misc_3d_database_id(), object_name);
-	object = func_436280(get_game_memory_pool(GAME_POOL_BONUS), id);
+	object = construct_3d_object(get_game_memory_pool(GAME_POOL_BONUS), id);
 	en = create_bonus_entity(bonus_type, &position, object, update);
 	get_4d_transformation_matrix(&viewpoint, (float)RAD(30.0), (float)RAD(15.0), 0.0f, 0.0f, 0.0f, 0.0f);
 	green_bonus_light.direction.x = viewpoint.zv.x;

@@ -10,8 +10,8 @@
 
 extern int func_4217d0(MEMORY_POOL pool, void *a, void *b, void *c);
 extern int func_423c40(MEMORY_POOL pool, void *a, void *b);
-extern int func_436280(MEMORY_POOL pool, void *a);
-extern int func_436660(MEMORY_POOL pool, void *a, void *b, void *c);
+extern int construct_3d_object(MEMORY_POOL pool, void *a);
+extern int destruct_3d_object(MEMORY_POOL pool, void *a, void *b, void *c);
 
 int game_memory_pools_initialised = 0;
 char *game_memory_pool_names[NUMBER_OF_GAME_MEMORY_POOLS] =
@@ -170,11 +170,11 @@ void game_memory_file_close(int pool, MEMORY_FILE *file)
 // FUNCTION: 0x4f7a20
 int func_4f7a20(int pool, void *a)
 {
-	return func_436280(get_game_memory_pool(pool), a);
+	return construct_3d_object(get_game_memory_pool(pool), a);
 }
 
 // FUNCTION: 0x4f7a30
 int func_4f7a30(int pool, void *a, void *b, void *c)
 {
-	return func_436660(get_game_memory_pool(pool), a, b, c);
+	return destruct_3d_object(get_game_memory_pool(pool), a, b, c);
 }
