@@ -32,7 +32,7 @@ void initialise_ui_screens(void)
 	initialise_ui_audio_options_screens();
 	initialise_ui_pc_controls_screens();
 	initialise_ui_calibration_screens();
-	func_4a9690();
+	initialise_ui_car_screens();
 	initialise_ui_challenge_screens();
 	initialise_ui_cmode_screens();
 	initialise_ui_state_screens();

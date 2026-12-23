@@ -10,7 +10,7 @@ void initialise_select_bar_2(void);
 void initialise_ui_audio_options_screens(void);
 void initialise_ui_pc_controls_screens(void);
 void initialise_ui_calibration_screens(void);
-void func_4a9690(void);
+void initialise_ui_car_screens(void);
 void initialise_ui_challenge_screens(void);
 void initialise_ui_cmode_screens(void);
 void initialise_ui_state_screens(void);
@@ -67,7 +67,7 @@ void initialise_ui_info_strip_screens(void);
 void initialise_ui_servr_screens(void);
 
 /* The screens' getters (FR2: get_ui_..._screen), called by get_ui_module_object_ptr. */
-UI_OBJECT *func_4a9ec0(void); /* modules 1, 5, 29: car select */
+UI_OBJECT *get_ui_car_screen(void); /* modules 1, 5, 29: car select */
 UI_OBJECT *get_ui_challenge_screen(void); /* module 2: race select (Ford Challenge: Thunderbirds, Mustangs, ...) */
 UI_OBJECT *get_ui_cmode_screen(void);
 UI_OBJECT *get_ui_state_screen(void); /* module 4: FR2 get_ui_collection_status_screen; fixed 2/2 values, FR3 uses module 14 instead (probably unused) */

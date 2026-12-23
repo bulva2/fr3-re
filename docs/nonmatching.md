@@ -618,3 +618,10 @@ has taken ECX, and the allocator reuses it. `--solve` reaches 0 in two moves but
 order that does it. Ruled out (about 17,000 variants): declaration orders, a counter of its own for each loop, `do`,
 `while` and pointer loops, six spellings of the minimum, `else` for the early return, a `next` local, block-scoped
 objects, and a dead statement or an empty check on every variable at every place, alone and in pairs.
+
+## ui_car.c `set_car_model_livery` (0x4abe70, 8 of 42 instructions)
+
+Registers only: the original keeps `instance` in ESI and `id` in ECX (ours the other way round) and loads `body` for the error message into EAX (ours EDX).
+`cgtrace.py --solve` gets 0 by moving `instance` in front of `id`, both with savings 5. About 7,000 variants: `id` as a local, written out or both, `name`
+and `body` locals, `void *` parameters, the `if` in all four shapes, dead statements at every place. Best is 3: a dead `livery_id = id;` before the lookup
+turns ESI and ECX round, and leaves EAX/EDX. `set_car_livery` in cr_creat.c, the same code for a car entity, matches as written there.

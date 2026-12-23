@@ -982,5 +982,11 @@ Worked:
 - `mov dword [x],1` where ours loads the 1 into a register and stores it after the next load: the scheduler moved the load between the two halves. A `volatile` write of that one store fixed it (ui_chall.c, as in clip.c);
   declaring the variable itself `volatile` broke six other functions.
 
+- **The first difference between two twins or loops can be the order of one comparison** (ui_car.c): `car->car_group_type == car_group` instead of `car_group == car->car_group_type` was the last fix in two functions, and the
+  third had it the other way round. Flip each `==` before anything else.
+- **One of a loop's floats in a far slot while its neighbours are right:** it lives in one block in ours and in two in the original (block-local temps get their slots elsewhere). An empty `if (x) { }` at each place between its
+  statements finds the split in one run; with the right statement form (`x = (float)floor(f()) + 5.0f;`) it took the initialiser of ui_car.c from 42 to 0.
+- An `id` used in an `if` before a loop and again inside it was one variable at function scope (ui_car.c `show_cars`, 4 to 0; its `add edx, 0x20` before a call is `(T *)((unsigned int)element + sizeof(LINKED_LIST_ELEMENT))`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
