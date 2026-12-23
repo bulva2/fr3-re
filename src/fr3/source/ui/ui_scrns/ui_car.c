@@ -176,10 +176,10 @@ void car_livery_event(EVENT *event);
 void rating_bar_time_function(UI_OBJECT *obj, int arg);
 void car_glow_notify_function(UI_OBJECT *obj, int arg);
 void car_model_draw_function(UI_OBJECT *obj, int arg);
-void create_car_model(void);
+void create_ui_car_model(void);
 void set_car_model_parts(object_3d_id_number id);
 void set_car_model_part_visible(INSTANCE_3D *instance, object_3d_id_number id, int visible);
-void destroy_car_model(void);
+void destroy_ui_car_model(void);
 void set_car_model_livery(INSTANCE_3D *instance, DATABASE_BODY *body, int livery);
 int get_car_unlocked(int id);
 int get_car_group_available(int car_group, int game_type);
@@ -441,7 +441,7 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 				pop_events(event->function);
 		}
 		car_flag_591ab2 = 0;
-		destroy_car_model();
+		destroy_ui_car_model();
 	}
 }
 
@@ -455,7 +455,7 @@ UI_OBJECT *get_ui_car_screen(void)
 void show_car_groups(void)
 {
 	if (car_model)
-		destroy_car_model();
+		destroy_ui_car_model();
 	fn_set_ui_object_drawable[group_window->type](group_window, 1);
 	fn_set_ui_object_drawable[car_info_window->type](car_info_window, 0);
 	fn_set_ui_object_drawable[carname_window->type](carname_window, 0);
@@ -739,7 +739,7 @@ void car_outro_finished(void)
 		car_outro_finished_flag = 1;
 		return;
 	}
-	destroy_car_model();
+	destroy_ui_car_model();
 	set_game_flow_ui_module_state(2);
 }
 
@@ -929,7 +929,7 @@ void car_select_function(UI_OBJECT *obj, int arg)
 		play_application_direct_speech(((DATABASE_CAR *)((unsigned int)element + sizeof(LINKED_LIST_ELEMENT)))->speech_type);
 		pop_events(car_select_events);
 		if (car_database_loading && !car_model)
-			destroy_car_model();
+			destroy_ui_car_model();
 		car_player_index = 1 + car_player_index;
 		number_of_players = 1;
 		if (func_49c610() == 3)
@@ -992,7 +992,7 @@ void car_livery_event(EVENT *event)
 		graphic = get_car_selected_livery_graphic(car, car_player_index);
 		fn_set_ui_object_texture_graphic[obj->type](obj, graphic);
 		play_application_2d_sound_effect(1);
-		create_car_model();
+		create_ui_car_model();
 	}
 	else
 		play_application_2d_sound_effect(9);
@@ -1158,13 +1158,13 @@ void car_model_draw_function(UI_OBJECT *obj, int arg)
 		if (car_unlocked && car_database_loading && !car_database_loaded && func_438950(car_database_id))
 		{
 			car_database_loaded = 1;
-			create_car_model();
+			create_ui_car_model();
 		}
 	}
 }
 
 // FUNCTION: 0x4ab930
-void create_car_model(void)
+void create_ui_car_model(void)
 {
 	char shadow_name[256];
 	int move = 1;
@@ -1287,7 +1287,7 @@ void set_car_model_part_visible(INSTANCE_3D *instance, object_3d_id_number id, i
 }
 
 // FUNCTION: 0x4abde0
-void destroy_car_model(void)
+void destroy_ui_car_model(void)
 {
 	if (car_model)
 	{

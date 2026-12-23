@@ -257,8 +257,8 @@ extern int get_tyremark_surface_wheel_effect(int surface_type, int skidding);
 extern TYREMARK *add_to_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
 extern void move_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right);
 extern TYREMARK *start_tyremark(int type, VECTOR *position, RGB_COLOUR colour, void *list);
-extern float func_512650(CAR_MODEL_STATE *car, int wheel);
-extern float func_5126e0(CAR_MODEL_STATE *car, int wheel);
+extern float get_car_wheel_longitudinal_slip_value(CAR_MODEL_STATE *car, int wheel);
+extern float get_car_wheel_lateral_slip_value(CAR_MODEL_STATE *car, int wheel);
 
 VIEWPOINT *car_attitude;
 WHEEL_EFFECT_WORK wheels[NUMBER_OF_WHEELS];
@@ -348,8 +348,8 @@ void update_car_wheel_effects(ENTITY *car_en)
 			current_wheel->sound = sound;
 			current_wheel->speed = speed;
 			current_wheel->spin = (float)fabs(car->model->wheels[count].contact->spin);
-			current_wheel->slip_lat = func_5126e0(car, count);
-			current_wheel->slip_long = func_512650(car, count);
+			current_wheel->slip_lat = get_car_wheel_lateral_slip_value(car, count);
+			current_wheel->slip_long = get_car_wheel_longitudinal_slip_value(car, count);
 			current_wheel->collision = collision;
 			current_wheel->vertex_colour = vertex_colour;
 			current_wheel->texture_colour = texture_colour;

@@ -52,7 +52,7 @@ void give_car_to_player(ENTITY *car)
 			int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
 
 			((CAR_ENTITY *)car->data)->control_type = 1;
-			func_50c9d0(((CAR_ENTITY *)car->data)->data_c0);
+			clear_car_model_inputs(((CAR_ENTITY *)car->data)->data_c0);
 			func_4984f0(player_index, 0);
 		}
 	}
@@ -74,7 +74,7 @@ void give_car_to_computer(ENTITY *car)
 			int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
 
 			((CAR_ENTITY *)car->data)->control_type = 5;
-			func_50c9d0(((CAR_ENTITY *)car->data)->data_c0);
+			clear_car_model_inputs(((CAR_ENTITY *)car->data)->data_c0);
 			func_4984f0(player_index, 1);
 		}
 	}

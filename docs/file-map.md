@@ -432,7 +432,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 421 | `4e6e50-4e86f1` | 17 |  | ? |  |
 | 422 | `4e8700-4e9e84` | 22 |  | ? |  |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
-| 424 | `4ea120-4eb1b1` | 18 | 16 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
+| 424 | `4ea120-4eb1b1` | 18 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |
 | 426 | `4eb230-4eb27a` | 2 | 2 | ? | unnamed/sc_dstry.c |
 | 427 | `4eb280-4eb28f` | 1 | 1 | ? | unnamed/sc_funcs.c |
@@ -528,7 +528,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 |  | ? |  |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
-| 520 | `50b3f0-51378d` | 82 |  | ? |  |
+| 520 | `50b3f0-51378d` | 82 | 1 | ? | fr3/source/model/model.c |
 | 521 | `513790-5144d9` | 5 | 5 | ? | unnamed/modeldbg.c |
 | 522 | `5144e0-514767` | 3 | 3 | ? | unnamed/inputrec.c |
 | 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |

@@ -257,56 +257,65 @@ float get_offset_from_racing_line_ahead(ENTITY *car_en, float offset)
 int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *perceptions, AI_ACTION *action, int always)
 {
 	int result = 0;
+	float new_gap;
+	float old_offset;
+	int vertex_ahead;
+	float car_ahead_offset;
+	CAR_ENTITY *car;
+	int control_type;
 
 	if (((CAR_ENTITY *)car_ahead_en->data)->total_interpolant > ((CAR_ENTITY *)car_en->data)->total_interpolant)
 	{
-		float new_gap;
-		int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
-		float distance = (float)fabs((((CAR_ENTITY *)car_ahead_en->data)->total_interpolant
-			- ((CAR_ENTITY *)car_en->data)->total_interpolant) * data_8f9e70->length);
+		CAR_ENTITY *obstacle;
+		float gap;
 		int follow;
+		float limit;
+		float car_width;
+		int vertex;
+		float distance;
+		float half_width;
 
+		vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
+		distance = (float)fabs((((CAR_ENTITY *)car_ahead_en->data)->total_interpolant
+			- ((CAR_ENTITY *)car_en->data)->total_interpolant) * data_8f9e70->length);
 		follow = data_8f9e70->radius[vertex] > 100.0f;
 		follow |= 0.0f < distance && distance < 30.0f;
 		if (always || follow)
 		{
-			int control_type;
-			float limit;
 			float track_width;
-			int vertex_ahead = ((CAR_ENTITY *)car_ahead_en->data)->current_vertex;
-			float car_width = CAR_WIDTH(car_en);
-			float car_offset = func_4e8ae0(car_en);
-			float car_ahead_offset = func_4e8ae0(car_ahead_en);
-			float old_offset;
+			float car_offset;
 			float max_offset;
 
+			vertex_ahead = ((CAR_ENTITY *)car_ahead_en->data)->current_vertex;
+			car_width = CAR_WIDTH(car_en);
+			car_offset = func_4e8ae0(car_en);
+			car_ahead_offset = func_4e8ae0(car_ahead_en);
 			track_width = MIN(data_8f9e70->track_width[vertex_ahead], data_8f9e70->track_width[vertex]);
-			old_offset = action->desired_offset;
 			limit = track_width * 0.5f;
-			limit = limit - (car_width * 0.5f);
+			half_width = car_width * 0.5f;
+			limit -= half_width;
+			old_offset = action->desired_offset;
 			if (always || (float)fabs(car_ahead_offset) < limit)
 			{
-
 				action->desired_offset = car_ahead_offset - car_offset;
-				action->desired_offset = action->desired_offset + (((CAR_ENTITY *)car_en->data)->offset);
+				car = car_en->data;
+				action->desired_offset += car->offset;
 				max_offset = (CLAMP(((CAR_ENTITY *)car_en->data)->speed, 10.0f, 30.0f) - 10.0f) * 0.05f;
-				max_offset = (float)fabs(max_offset * max_offset * action->desired_offset);
+				max_offset *= max_offset;
+				max_offset = (float)fabs(max_offset * action->desired_offset);
+				/* Never used again: the compiler drops the assignment and only its test is left in the exe. What is assigned is a guess
+				   (it reads something at `vertex`, which decides the stack slots). */
 				if (max_offset > limit)
-				{
-					vertex = 0;
-					distance = 0.0f;
-				}
+					limit = data_8f9e70->track_width[vertex] * 0.5f;
 				action->desired_offset = CLAMP(action->desired_offset, -max_offset, max_offset);
 				if (perceptions->obstacle_alongside)
 				{
-					float gap = func_4e8ae0(perceptions->obstacle) - car_offset;
-
+					gap = func_4e8ae0(perceptions->obstacle) - car_offset;
 					new_gap = car_offset + action->desired_offset - car_ahead_offset;
 					control_type = ((CAR_ENTITY *)perceptions->obstacle->data)->control_type;
 					if ((0.0f < gap && new_gap < car_width) || (gap < 0.0f && new_gap < car_width))
 					{
-						CAR_ENTITY *obstacle = perceptions->obstacle->data;
-
+						obstacle = perceptions->obstacle->data;
 						if (obstacle->total_interpolant > ((CAR_ENTITY *)car_en->data)->total_interpolant)
 						{
 							if (1 == control_type)

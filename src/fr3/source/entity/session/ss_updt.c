@@ -144,7 +144,7 @@ void release_cars(ENTITY *session)
 
 		control->data_12 = 0;
 		func_497120(control, 0);
-		if (func_512950(control) && !control->data_11)
+		if (get_car_model_automatic_gearbox_enabled(control) && !control->data_11)
 			control->data_4_7 = 1;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}

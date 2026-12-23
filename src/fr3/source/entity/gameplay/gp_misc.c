@@ -78,9 +78,9 @@ extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *ptr), void *user_variable);
 extern void func_501870(void *cube, int a);
-extern void func_50b460(CAR_MODEL *model, float total_interpolant, float offset, VECTOR *direction, VECTOR *motion);
-extern void func_512ae0(CAR_MODEL *model);
-extern void func_512f60(CAR_MODEL *model, int gear);
+extern void initialise_car_model(CAR_MODEL *model, float total_interpolant, float offset, VECTOR *direction, VECTOR *motion);
+extern void stop_car_model(CAR_MODEL *model);
+extern void start_car_model_super_start(CAR_MODEL *model, int gear);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern int func_528750(float interpolant, int vertex);
 extern void func_529620(float interpolant, int vertex, VECTOR *position);
@@ -220,7 +220,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 	int control_type;
 
 	func_501870(model->cube, 0);
-	func_512ae0(model);
+	stop_car_model(model);
 	control_type = ((CAR_ENTITY *)car_en->data)->control_type;
 	switch (control_type)
 	{
@@ -264,7 +264,7 @@ void gameplay_park_car(void *ptr)
 	int control_type;
 
 	func_501870(model->cube, 0);
-	func_512ae0(model);
+	stop_car_model(model);
 	control_type = ((CAR_ENTITY *)car_en->data)->control_type;
 	switch (control_type)
 	{
@@ -502,7 +502,7 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 			gear = model->gear;
 			gameplay_rolling_reset(player, car_en, reset_interpolant, reset_normalised_interpolant, reset_offset, speed);
 			if (gear)
-				func_512f60(model, gear);
+				start_car_model_super_start(model, gear);
 			gameplay_activate_car(car_en, fade, 1.0f);
 			break;
 		}
@@ -569,7 +569,7 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	motion_vector.y = direction.y * speed;
 	motion_vector.z = direction.z * speed;
 	motion_vector.w = direction.w * speed;
-	func_50b460(model, total_interpolant, offset, &direction, &motion_vector);
+	initialise_car_model(model, total_interpolant, offset, &direction, &motion_vector);
 }
 
 // FUNCTION: 0x4f16a0

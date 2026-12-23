@@ -1018,6 +1018,11 @@ Worked:
   single entry added or left out gives the original's slots, and *where in the list*. Next to the first named local it meant one more named local: `size = f() * N; g(x, size, i);` instead of the nested expression.
 - `mov edx,[i]; call f; mov eax,edx; call g`: g takes `i` twice (`g(i, i)`); its first instructions show whether it reads EDX. Unused frame slot plus `lea ecx,[eax+1]`: both the float
   quotient and `next = i + 1` are named locals (gd_funcs.c).
+- **What a dropped `if` body reads matters** (bh_game.c `follow_car_ahead`): reading an array at `vertex` in it fixed the slots, assignments of constants had stopped at one pair. The sort by references runs
+  again after each round of dead code removal, so a slot model needs every pass; many spellings give the same variable list, solve each list once.
+- **A value loaded once per FPU block (`fld [time]; fld a; fmul st(1)`) in a run of vector statements** (model.c `integrate_car_model`): a block boundary in the middle, found by putting an empty `if (x) { }` in front of each
+  statement in turn; about 40 spellings of the value itself had done nothing.
+- `fstp [t]; ...; fstp [t]` for two different quotients: one variable reused (`t_value = a / x; ...; t_value = a / y;`).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

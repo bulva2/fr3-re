@@ -158,9 +158,9 @@ extern void func_4dc280(ENTITY *car_en, float time);
 extern void func_4e19d0(ENTITY *car_en, object_3d_id_number database_id);
 extern void func_4ea120(ENTITY *car_en);
 extern void func_4fdad0(ENTITY *car_en, int position);
-extern struct CAR_CONTROL_STRUCT *func_50ca70(ENTITY *car_en, void *physics_object);
+extern struct CAR_CONTROL_STRUCT *create_car_model(ENTITY *car_en, void *physics_object);
 extern void *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_id_number id, int a, object_3d_id_number database_id);
-extern void func_50b930(void *control, VECTOR *position, VECTOR *velocity, VECTOR *momentum, VECTOR *angular_momentum,
+extern void integrate_car_model(void *control, VECTOR *position, VECTOR *velocity, VECTOR *momentum, VECTOR *angular_momentum,
 	VIEWPOINT *rotation, float time);
 extern void initialise_car_entity(ENTITY *en);
 extern void func_4f8020(const char *format, ...);
@@ -461,7 +461,7 @@ void initialise_car_physics(ENTITY *car_en, int position)
 			safe_sprintf(name, sizeof(name), "AI Controlled Car");
 			break;
 	}
-	((CAR_ENTITY *)car_en->data)->data_c0 = func_50ca70(car_en, func_4fa250(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
+	((CAR_ENTITY *)car_en->data)->data_c0 = create_car_model(car_en, func_4fa250(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
 }
 
 // FUNCTION: 0x4decc0
@@ -606,7 +606,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	time_length = time - previous_time;
 	raw->network_time_length = time_length;
 	raw->data_128 = 0;
-	func_50b930(control, &position, &velocity, &momentum, &angular_momentum, &rotation, 0.0f);
+	integrate_car_model(control, &position, &velocity, &momentum, &angular_momentum, &rotation, 0.0f);
 	control->data_11 = data_2a;
 	control->rpm = rpm;
 }

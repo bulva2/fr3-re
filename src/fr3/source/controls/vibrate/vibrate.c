@@ -103,7 +103,7 @@ extern int func_49c5c0(void);
 extern int get_replay_mode(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern float func_4e8ae0(ENTITY *car);
-extern int func_513750(VIBRATION_CAR *car);
+extern int get_car_model_moving(VIBRATION_CAR *car);
 extern int data_8f20b0[];
 extern VIBRATION_GEAR_TABLE *data_8f9e70;
 extern ENTITY *get_session_entity(void);
@@ -508,7 +508,7 @@ void update_car_vibrations(VIBRATION_CAR *state)
 				case 1:
 				case 2:
 				case 3:
-					if (func_513750(state) && !skid_vibrations[controller][wheel])
+					if (get_car_model_moving(state) && !skid_vibrations[controller][wheel])
 						skid_vibrations[controller][wheel] = start_vibration(controller, 9, 1);
 					break;
 				default:
