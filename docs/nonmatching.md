@@ -3,24 +3,6 @@
 Every function must end byte-identical. This lists the ones that don't yet, with what has been ruled out, so nobody
 repeats it.
 
-## `huft_build` (0x407400, zlib inftrees.c): stack layout
-
-Instructions are identical; only stack offsets differ. The original puts `c[]` at the bottom of the frame
-(ebp-0x120) with `x[]` 0x40 above it; ours has `x[]` at the bottom and `c[]` above, and the spill slots of the
-parameters shift too. Ruled out: local declaration order (swaps and reversals of c/x/u/r), renaming locals, every
-`-o` letter, `-of`/`-zu` on/off, zlib 1.1.4's inftrees.c. FR2's debug info shows stock 1.1.3 declarations and
-struct layouts. Open Watcom 1.1-1.3 change it (worse); 11.0c and OW 1.0 agree.
-
-## `huft_build` under `-zw` (current state)
-
-`-zw` fixed the array/scalar slots (1170 -> 28 bytes). `z = (int)z > l ? l : z;` fixed the one code difference:
-the original compares signed (`jle`), so Razorworks dropped the `(uInt)l` cast (or made `z` an int: same code).
-Left: the spill slot of register parameter `d` (ECX). Original: `d` nearest EBP of its group (ebp'+0x26), `b`/`n`
-farthest; ours puts `d` farthest (+0xe), everything else 4 bytes up. Parameter temps are created at declaration
-in parameter order (cg bldcall.c `DoParmDecl` -> `SAllocUserTemp`), so this is the ShellSort perturbation, not
-first use. Ruled out: K&R declaration order (d first/last), ANSI header, `d` types (`uInt *`, no const,
-`register`), `*(d + ...)` spelling.
-
 ## `compress_block` (0x4053c0, zlib trees.c): stack slots
 
 Instructions identical; two pairs of 4-byte stack slots swapped: `lx`/`dtree` (original lx at ebp-0x1c, dtree at
@@ -38,18 +20,19 @@ code), compiler temp id177 -0x10 (distance code), `ltree` -0x14, `lx` -0x18, `dt
 every position) sorts that way, so the original's temp list differs by more than a small edit here. Not tried yet:
 the length code as a compiler temp and the distance code as the named one (inlining `_length_code[lc]` changes code).
 
-## `huft_build` (0x407400): what the slot map shows
-
-Mapping original to our offsets instruction by instruction: the two 64-byte arrays `c` and `x` are swapped (original
-`c` farthest from EBP), and two 4-byte scalars (original ebp'+0x2e and +0x4e, the latter 7 uses) are allocated last
-in ours, in the middle in the original. Dead "touch" statements at the top (`f = 0;`, `xp = 0;`, `q = 0;`, `y = 0;`)
-move slots without changing code: greedy search over them gets from 127 to 89 differing instructions, then
-plateaus. Not plausible source anyway; recorded only as proof that first-use order decides. FR2's stabs list the
-locals flattened (no block scopes), so they don't help here.
+Dec 23 2026: 10 of 378 instructions by objdis.py. `cgtrace.py --solve` gives 0 by reordering the stack temps alone. FR2's locals are the stock ones in the stock order
+(dist, lc, lx, code, extra), so what solved huft_build doesn't apply. The offline model of the temp sorting (exact here) says ours lacks temps; any one of these gives the
+original's slots: one more temp with savings of about 120 or more; one more split web created before `code`'s; 6, 15 or 16 temps without savings in one place; 2 more temps in each
+of the three send_code()s of the loop. Removing temps never helps. No source form that creates them was found.
+Ruled out with the current flags (`-ol+` included), nothing below 10: scopes and declaration orders of all five locals (1,344), own variables for the distance half, `len`/`val` at
+function scope; put_short/put_byte spellings (1,680), send_code spellings (3,456), Assert conditions left in as code without effect (5,000), table lookups written again instead of
+`code`/`extra` (16,200); climbs over types, loop forms, d_code forms, buffer reads and send_bits statements (70,000); the branches swapped, `while`/`for`, END_BLOCK written out (3,240);
+about 80 flag changes; declarations, macros or typedefs in front of the function.
+`send_code(s, lc, ltree)` with `int extra;` declared inside the else block also has the right instructions (18 differ, slots only), so the literal's pointer isn't the only way.
 
 Also ruled out for compress_block: 96 send_bits/put_short macro variants (1.1.x/1.2.x spellings, casts, no `len`/`val` temps), 256 combinations of small statement edits (all compile identically), the temp pointer in the send_code macro for every call site, `-d2` (changes code). **The C++ compiler is out:** 11.0c `wpp386` (cpp_binnt.zip, same flags, ANSI-fied source) drops the call to the empty `tr_static_init`, which the original keeps; zlib was compiled as C.
 
-## Stack-slot search, round 3 (huft_build and compress_block)
+## Stack-slot search, round 3 (compress_block, and huft_build before it was solved)
 
 Measured with `tools/slotscore.py` (wrong slots, code shape kept identical). huft_build starts at 23/38 wrong slots:
 the `c`/`x` arrays swapped, and `k` (+0x4e) and `a` (+0x2e) allocated last. Findings:
@@ -633,17 +616,14 @@ ui_troph.c is at 0 everywhere.
 - `show_tracks` 0x4c4f00: 19. Not an ordering problem (cgtrace stops at 13); `else old_track = 0` is out of line in the original.
 - `show_track_high_scores` 0x4c58e0: 23. A savings tie: `car_group` needs one more reference.
 
-## convert_matrix_to_quaternion (0x42a890, src/modules5/maths/matrix.c): 26 instructions, stack slots only
-
-The other 15 functions of the file match. Same instructions; five slots hold other values. The original has the index temps of the last block at -4 and -8,
-then `s` (-c), `tr` (-10) and the first block's temps (-14); ours starts with the first block's. `cgtrace.py --solve` got to 9 by reordering, not to 0.
-Ruled out: 7,000 combinations of operand order, `sqrt` forms, declaration order and scope of `tr`, `s`, `i`, `j`, `k`, `m`, and the tests written the other way round.
-
 ## get_2d_distance_and_intercept_of_point_and_line (0x4298e0, src/modules5/maths/vector.c): 15 instructions without slots
 
-The original keeps two stores nothing reads (y at -44, w at -38) and has an unused slot (-54). With four floats x, y, z, w whose addresses are taken in a block that the
-compiler removes late, everything but that extra block matches, so x, y, z, w are used once more in code that is folded away. Ruled out: pointers to them, empty `if`s,
-constant conditions, code after the return, loops and switches on a constant, a VECTOR.
+The original keeps two stores nothing reads (y at -44, w at -38; x is at -48, z at -3c, `result_x` between them, so these are four floats and no VECTOR). The unused slot (-54) is a float
+that only passes through the FPU: `angle = (float)atan2(dx, dz); get_sin_cos_pair(-angle, ...)`.
+x, y, z, w are used once more in a branch the compiler drops late. `if (distance < 0) { intercept->x = x; ... }` (a pointer or unsigned value, never below 0) in the branches gives **all 223
+instructions**, only slots differ (best 14 variables wrong). Not in the source: it is a stand-in, no such test is known. Any test of the values themselves leaves its compare behind
+(`test [y], 0x7fffffff`, `fcomp`). By the reference counts (RoughSortTemps) the dropped code uses y and w about three times, x and z once, and dw twice more than ours.
+Ruled out: `volatile`, `*(&x)`, `(void)&x`, pointers to them, empty `if`s, plain dead assignments, constant conditions, code after the return, loops and switches on a constant.
 
 ## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
 
@@ -652,6 +632,12 @@ constant conditions, code after the return, loops and switches on a constant, a 
   temp or a scope is missing.
 - `get_3d_ground_last_elevation_vertex_colour` (0x466f60): the right instructions, slots and some registers wrong. `vertex_colour` has to come after `blue`, `green` and `red`.
 
-## bh_game.c (object 424, 0x4ea120, src/fr3/source/entity/people/driver/ai/behave/bh_game.c): three functions open
+## bh_game.c (object 424, 0x4ea120, src/fr3/source/entity/people/driver/ai/behave/bh_game.c): two functions open, slots only
 
-By objdis.py: `update_boost_desire` (0x4ea280) 4 of 216, `follow_car_ahead` (0x4ea5d0) 32 of 266, `func_4eab80` 13 of 166. Work was stopped here, not exhausted.
+`follow_car_ahead` (0x4ea5d0) 32 of 266 instructions, `func_4eab80` 13 of 166, by objdis.py. `cgtrace.py --solve` gives 0 on both by reordering the stack temps.
+The slots follow `RoughSortTemps`: the temps, newest first, sorted by their weighted number of references. An offline copy of that sort agrees with the compiler exactly, so the
+counts are known to be off, not the order: `func_4eab80` needs one more reference to `vertex`. They come from the body of `if (max_offset > limit) ...`, which the compiler drops (only the
+compare is left), so its text can't be read from the exe. Ours (`limit = max_offset`) is a guess.
+- `func_4eab80`: best 2 variables wrong (3 pairs in the wrong order), with `vertex` read before `vertex_behind` and `vertex = vertex_behind;` as the dropped body.
+- `follow_car_ahead`: best 5 pairs, with `max_offset *= max_offset;` as a statement of its own, `half_width` as a local, `control_type` read before `new_gap`.
+- Ruled out: 40,000 variants of the clamps, `limit`, `MIN` and the declaration order; 1,200 combinations of spellings and dropped bodies, each with its declaration order solved offline.

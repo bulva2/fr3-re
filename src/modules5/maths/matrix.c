@@ -400,16 +400,33 @@ void convert_quaternion_to_matrix(VIEWPOINT *result, VECTOR *q)
 void convert_matrix_to_quaternion(VECTOR *result, VIEWPOINT *mat)
 {
 	float tr;
+	float s;
 	float q[4];
 	float m[3][3];
 	int i;
 	int j;
 	int k;
-	float s;
 	int nxt[3] = {1, 2, 0};
 
 	tr = mat->xv.x + mat->yv.y + mat->zv.z;
-	if (!(tr > 0.0f))
+	if (tr > 0.0f)
+	{
+		s = (float)sqrt(tr + 1.0f);
+		q[3] = s * 0.5f;
+		s = 0.5f / s;
+		q[0] = mat->zv.y - mat->yv.z;
+		q[1] = mat->xv.z - mat->zv.x;
+		q[2] = mat->yv.x - mat->xv.y;
+		result->x = q[0];
+		result->y = q[1];
+		result->z = q[2];
+		result->w = 0.0f;
+		result->x *= s;
+		result->y *= s;
+		result->z *= s;
+		result->w = q[3];
+	}
+	else
 	{
 		m[0][0] = mat->xv.x;
 		m[0][1] = mat->xv.y;
@@ -437,23 +454,6 @@ void convert_matrix_to_quaternion(VECTOR *result, VIEWPOINT *mat)
 		result->x = q[0];
 		result->y = q[1];
 		result->z = q[2];
-		result->w = q[3];
-	}
-	else
-	{
-		s = (float)sqrt(tr + 1.0f);
-		q[3] = s * 0.5f;
-		s = 0.5f / s;
-		q[0] = mat->zv.y - mat->yv.z;
-		q[1] = mat->xv.z - mat->zv.x;
-		q[2] = mat->yv.x - mat->xv.y;
-		result->x = q[0];
-		result->y = q[1];
-		result->z = q[2];
-		result->w = 0.0f;
-		result->x *= s;
-		result->y *= s;
-		result->z *= s;
 		result->w = q[3];
 	}
 }

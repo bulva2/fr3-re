@@ -90,7 +90,6 @@ int is_track_ahead_straight(ENTITY *car_en)
 	return straight;
 }
 
-
 // FUNCTION: 0x4ea1b0
 ENTITY *get_nearest_player_car(ENTITY *car_en)
 {
@@ -133,28 +132,34 @@ void reset_boost_desire(ENTITY *car_en)
 // FUNCTION: 0x4ea280
 int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 {
-	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->data_c0;
-	float share;
-	int straight;
 	ENTITY *player_car;
+	float total_interpolant;
+	float increase;
+	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->data_c0;
 	int result = 0;
-	float total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
+	float distance;
 
+	total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
 	if (control->boost == 0.0f && total_interpolant > 0.0f)
 	{
 		int number_of_boosts = ((CAR_ENTITY *)car_en->data)->data_1d9;
+		int near_player;
+		float factor;
+		int straight;
+		float ratio;
+		float limit;
 		float desire = BOOST_DESIRE(car_en);
-		float increase = 0.0f;
-		int near_player = 0;
-		float factor = 1.0f;
+		float start;
 
+		increase = 0.0f;
+		near_player = 0;
+		factor = 1.0f;
 		if (number_of_boosts >= 1)
 		{
-			float left;
+			float share = (float)(1.0 / number_of_boosts);
 
-			share = (float)(1.0 / number_of_boosts);
-			left = ((CAR_ENTITY *)car_en->data)->interpolant / share;
-			factor = MAX(0.5f, left);
+			factor = ((CAR_ENTITY *)car_en->data)->interpolant / share;
+			factor = MAX(0.5f, factor);
 		}
 		if (number_of_boosts > 1 && ((CAR_ENTITY *)car_en->data)->interpolant >= 0.75f)
 			increase *= 2.0f;
@@ -164,19 +169,19 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 		if (player_car)
 		{
 			CAR_CONTROL *player_control = ((CAR_ENTITY *)player_car->data)->data_c0;
-			float distance = (total_interpolant - ((CAR_ENTITY *)player_car->data)->total_interpolant) * data_8f9e70->length;
-			float ratio = (float)fabs(distance) * 0.0125f;
-			float strength = 1.0f - CLAMP(ratio, 0.0f, 1.0f);
+			float closeness;
+			float strength;
 
+			distance = (total_interpolant - ((CAR_ENTITY *)player_car->data)->total_interpolant) * data_8f9e70->length;
+			ratio = (float)fabs(distance) * 0.0125f;
+			closeness = CLAMP(ratio, 0.0f, 1.0f);
+			strength = 1.0f - closeness;
 			if (strength > 0.0f)
 				increase += game_delta_time * 0.125f;
-			{
-				float start = data_8f9e70->one_over_length * 250.0f;
-				float limit = func_49c5b0() - start;
-
-				if (((CAR_ENTITY *)car_en->data)->total_interpolant > limit)
-					increase += 1.0f * game_delta_time * strength;
-			}
+			start = data_8f9e70->one_over_length * 250.0f;
+			limit = func_49c5b0() - start;
+			if (((CAR_ENTITY *)car_en->data)->total_interpolant > limit)
+				increase += 1.0f * game_delta_time * strength;
 			if (player_control->boost > 0.0f)
 				increase += game_delta_time * 0.5f * strength;
 			if (distance > 0.0f && distance < 50.0f)
@@ -226,7 +231,6 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	}
 	return result;
 }
-
 
 // FUNCTION: 0x4ea540
 void func_4ea540(ENTITY *car_en, AI_PERCEPTION *perceptions)
@@ -331,21 +335,6 @@ int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *percep
 	return result;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: 0x4ea920
 void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
@@ -415,17 +404,6 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 		}
 }
 
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: 0x4eab80
 void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
@@ -478,13 +456,6 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 	new_deceleration = MAX(deceleration, 7.0f);
 	((CAR_ENTITY *)car_en->data)->maximum_deceleration = new_deceleration;
 }
-
-
-
-
-
-
-
 
 // FUNCTION: 0x4eada0
 int func_4eada0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)

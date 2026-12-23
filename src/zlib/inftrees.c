@@ -4,7 +4,8 @@
  */
 
 /* ALTERED from the original zlib 1.1.3 for FR3-RE (not the original software; see README.md here):
-   one signed comparison; "// FUNCTION:" address markers added. */
+   huft_build()'s locals in another order, one of them signed, and with it one
+   comparison; "// FUNCTION:" address markers added. */
 
 #include "zutil.h"
 #include "inftrees.h"
@@ -110,25 +111,26 @@ uIntf *v;               /* working area: values in order of bit length */
    lengths), or Z_MEM_ERROR if not enough memory. */
 {
 
+  /* Razorworks: the locals are grouped by type, and z is an int (zlib: a uInt, and another order) */
   uInt a;                       /* counter for codes of length k */
   uInt c[BMAX+1];               /* bit length count table */
   uInt f;                       /* i repeats in table every f entries */
-  int g;                        /* maximum code length */
-  int h;                        /* table level */
-  register uInt i;              /* counter, current code */
-  register uInt j;              /* counter */
-  register int k;               /* number of bits in current code */
-  int l;                        /* bits per table (returned in m) */
   uInt mask;                    /* (1 << w) - 1, to avoid cc -O bug on HP */
-  register uIntf *p;            /* pointer into c[], b[], or v[] */
-  inflate_huft *q;              /* points to current table */
-  struct inflate_huft_s r;      /* table entry for structure assignment */
-  inflate_huft *u[BMAX];        /* table stack */
-  register int w;               /* bits before this table == (l * h) */
   uInt x[BMAX+1];               /* bit offsets, then code stack */
   uIntf *xp;                    /* pointer into x */
+  int g;                        /* maximum code length */
+  int h;                        /* table level */
+  int l;                        /* bits per table (returned in m) */
   int y;                        /* number of dummy codes added */
-  uInt z;                       /* number of entries in current table */
+  int z;                        /* number of entries in current table */
+  register uInt i;              /* counter, current code */
+  register uInt j;              /* counter */
+  register uIntf *p;            /* pointer into c[], b[], or v[] */
+  register int k;               /* number of bits in current code */
+  register int w;               /* bits before this table == (l * h) */
+  struct inflate_huft_s r;      /* table entry for structure assignment */
+  inflate_huft *q;              /* points to current table */
+  inflate_huft *u[BMAX];        /* table stack */
 
   /* Generate counts for each bit length */
   p = c;
@@ -210,7 +212,7 @@ uIntf *v;               /* working area: values in order of bit length */
 
         /* compute minimum size table less than or equal to l bits */
         z = g - w;
-        z = (int)z > l ? l : z;        /* table size upper limit (FR3 compares signed; zlib: z > (uInt)l) */
+        z = z > l ? l : z;        /* table size upper limit (Razorworks: compares signed; zlib: z > (uInt)l) */
         if ((f = 1 << (j = k - w)) > a + 1)     /* try a k-w bit table */
         {                       /* too few codes for k-w bit table */
           f -= a + 1;           /* deduct codes from patterns left */

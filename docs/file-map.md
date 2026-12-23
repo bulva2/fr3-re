@@ -23,7 +23,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 12 | `405bd0-405c37` | 5 | 5 | ? | zlib/zutil.c |
 | 13 | `405c40-406408` | 8 | 8 | ? | zlib/inflate.c |
 | 14 | `406410-4073fc` | 6 | 6 | ? | zlib/infblock.c |
-| 15 | `407400-407b36` | 4 | 3 | ? | zlib/inftrees.c |
+| 15 | `407400-407b36` | 4 | 4 | ? | zlib/inftrees.c |
 | 16 | `407b40-408332` | 3 | 3 | ? | zlib/infcodes.c |
 | 17 | `408340-4084d3` | 1 | 1 | ? | zlib/infutil.c |
 | 18 | `4084e0-40891e` | 1 | 1 | ? | zlib/inffast.c |
@@ -86,7 +86,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 75 | `428fc0-4290a1` | 3 | 3 | ? | unnamed/at428fc0.c |
 | 76 | `4290b0-4298cd` | 12 | 12 | ? | modules5/graphics/pc/dispanim.c |
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
-| 78 | `4298e0-42aaf2` | 19 |  | ? | modules5/maths/matrix.c, modules5/maths/vector.c |
+| 78 | `4298e0-42aaf2` | 19 | 18 | ? | modules5/maths/matrix.c, modules5/maths/vector.c |
 | 79 | `42ab00-42ac47` | 7 | 7 | ? | modules5/maths/miscmath.c |
 | 80 | `42ac50-42ac86` | 3 | 3 | ? | modules5/maths/random.c |
 | 81 | `42ac90-42aefa` | 7 | 7 | ? | unnamed/obj081.c |
@@ -148,7 +148,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
 | 139 | `465930-466e11` | 14 | 14 | ? | modules5/track/trackscn.c |
-| 140 | `466e20-467f0d` | 11 |  | ? | modules5/track/trackele.c |
+| 140 | `466e20-467f0d` | 11 | 9 | ? | modules5/track/trackele.c |
 | 141 | `467f10-468f24` | 12 | 12 | ? | modules5/track/tracklin.c |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
@@ -432,7 +432,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 421 | `4e6e50-4e86f1` | 17 |  | ? |  |
 | 422 | `4e8700-4e9e84` | 22 |  | ? |  |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
-| 424 | `4ea120-4eb1b1` | 18 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
+| 424 | `4ea120-4eb1b1` | 18 | 16 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |
 | 426 | `4eb230-4eb27a` | 2 | 2 | ? | unnamed/sc_dstry.c |
 | 427 | `4eb280-4eb28f` | 1 | 1 | ? | unnamed/sc_funcs.c |

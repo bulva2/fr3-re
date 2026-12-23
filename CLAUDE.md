@@ -143,7 +143,7 @@ Worked:
 - zlib map: objects 7-18 are adler32, compress (only compress2), crc32, uncompr, deflate, trees, zutil, inflate,
   infblock, inftrees, infcodes, infutil, inffast (src/zlib/). `zutil.h` routes ZALLOC/ZFREE to
   `safe_malloc_aligned_memory`/`safe_free` on `zlib_memory_pool`; `zlib.h` has Razorworks' 44-byte z_stream;
-  allocator-default code and `zfree` checks are removed. deflate.c and trees.c done (compress_block: slots only).
+  allocator-default code and `zfree` checks are removed. Everything matches except trees.c's compress_block (slots only).
 - `tools/addmarkers.py <file> name=0xaddr ...` inserts markers; `tools/flagsweep.py <file> "<flags with {a|b}>"`
   scores a file under many flag sets; `tools/trysrc.py` accepts `@file` snippets for long functions.
 - `?:` and `if`/`else` compile differently in Watcom: a ternary assignment can go through a stack temporary.
@@ -1003,6 +1003,15 @@ Worked:
 - `xor edx,edx` one instruction early in an id built from a 16-bit field: `((int)x->texture & 0xffff) << 16`, the cast is what was missing (trackele.c).
 - `count = 1 + count;` stays where it is written, `count++` is pushed down past the next call. A value computed first (`dy = ...`), other statements, then `*height = y1 - dy;` gives the separate `fld`.
 - Before a slot search, get 0 under `NOSLOTS=1`, and score registers as well as slots: a slot-only score drifts into swapped registers.
+
+- **Only stack slots wrong: try FR2's exact declaration order first** (`ref/fr2`; the `param x:r1` lines are locals too), together with both orders of the `if` branches. It solved
+  `huft_build` (open since the start; its locals are grouped by type, and `z` is an `int`) and matrix.c's `convert_matrix_to_quaternion`, after tens of thousands of other variants.
+- **The body of an `if` that the compiler drops still counts** (bh_game.c, vector.c): only its compare is left in the exe, but the variables in it get more references, which moves their
+  slots, and stores nothing else reads stay. An `x87` compare or a `test` without a jump behind it is the trace. A plain dead assignment does neither.
+- `closeness = CLAMP(ratio, 0.0f, 1.0f); strength = 1.0f - closeness;` and `factor = a / b; factor = MAX(0.5f, factor);`, each clamp through its own statement, with the locals split between
+  function and block scope, fixed bh_game.c's `update_boost_desire`.
+- A slot that no instruction reads or writes belongs at the *end* of the wanted order when it has no references; `cgtrace.py`'s wanted order can put it in the middle (vector.c).
+- **A search that scores with `[ebp-x]` masked accepts a variable overwritten before it's read** (vector.c, 0 differences without slots): check that a "dead" statement is dead.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
