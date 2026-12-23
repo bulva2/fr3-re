@@ -43,7 +43,7 @@ void initialise_ui_screens(void)
 	initialise_ui_display_options_screens();
 	initialise_ui_driver_details_screens();
 	initialise_ui_driver_profile_screens();
-	func_4d0120();
+	initialise_ui_drrat_screens();
 	initialise_ui_drsel_screens();
 	initialise_ui_stats_screens();
 	initialise_ui_error_screens(0);

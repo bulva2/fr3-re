@@ -57,7 +57,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_HIGH_SCORE_NAME_ENTRY:
 			return get_ui_keyboard_screen();
 		case UI_MODULE_DRIVER_RATING:
-			return func_4d01a0();
+			return get_ui_drrat_screen();
 		case UI_MODULE_DRIVER_RECORDS:
 		case UI_MODULE_HIGH_SCORE_TABLE:
 			return get_ui_high_score_screen();

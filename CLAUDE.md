@@ -956,6 +956,10 @@ Worked:
 - **A zero or a `push` in the wrong scratch register is one memory operation more or less before it.** 3dconstr.c `construct_3d_object_using_memory`: `memory_ptr += size;` instead of
   `(char *)ptr + size`, FR2's `livery_id` local and the first sum split in two (`size = sizeof(X); size += ...`), all three together, after 60,000 variants of one at a time.
 - Search scripts: a `typedef` in front of a variant is defined again by every copy in the batch and makes them all fail; put it at the top of the file. Always print how many variants didn't compile.
+- **An unused frame slot plus wrong slots: give the first operand its own local** (ui_drrat.c `drrat_next_stage_time_function`: `start = f(); percentage = start + points;` took 28 differing instructions to 0
+  after 5,000 orders without it). An unused *declaration* gets no slot, a float that only passes through the FPU does. Print the slot layouts of all variants instead of a score: which values share a slot says which locals are at function scope.
+- **BSS names of a whole new file: search them by hash** (ui_drrat.c, 21 globals). Lists of plausible names per variable, one pattern for each min/mid/max group, and a chain of ascending hashes; the ones that
+  don't fit go first into the earlier block, and moving the last externs below the globals puts the block edge there.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

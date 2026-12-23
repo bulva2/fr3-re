@@ -377,17 +377,18 @@ Same instructions and registers apart from what's listed; tens of thousands of d
 - `update_wheel_tyremark` (0x5180e0): `height + 0.02f` reuses height's slot (the original gives it `-0x14`), and the scratch
   registers of the final pushes are one step behind.
 
-## draw3d.c (object 530, src/unnamed/draw3d.c): 17/22
+## draw3d.c (object 530, src/unnamed/draw3d.c): 21/22 (Dec 23 2026)
 
-The drawing of the 3D scene. All five have the right length and only a few instructions differ:
+`func_51bda0` (0x51bda0, names above the cars): 9 of 330 instructions, stack slots. The best variant has 6: only `[ebp-0x3c]` and `[ebp-0x40]` are exchanged. It needs the car loop
+nested in `if (render_info->first_car) { ... }` (as in func_51c250) and `scale = width / length; scale = scale - 0.025f;` as two statements. Reordering the stack list inside the compiler (cgtrace.py)
+gives 0, so no expression is wrong. Ruled out, over 150,000 variants of declaration order, scope and spellings together:
+- CLAMP of alpha and scale as a ternary, `if`/`else`, with MIN, with a separate `scale2`, with the division inside the macro; alpha in one or two steps, `/= 0.075`;
+- locals for the visibility result, `car->inst3d->vp`, the entity and the render list; the string length through `scale` or cast to float; both loop forms for the last car;
+- `alpha *= 192.0f` before the store (114 instructions off) and scale clamped before alpha (62) are clearly wrong.
+Not tried: inverting the slot permutation (trackqd.c), strictly logical declarations in the nested form, a value kept in a local of its own that only passes through the FPU (ui_drrat.c).
 
-- `draw_application_horizon_objects` (0x51ab40): 7, the slots of `fog` and of a copied pointer are swapped.
-- `func_51b9c0` (0x51b9c0): 10, ECX and EDI swapped in the first loop (`render_info` copy against the index into `strengths`). cgtrace.py: a savings tie (142) between the two loops' strength-reduced pointers; the original serves the first loop's first. Any one temp fewer among lines 816-826 or one more created last would flip it, but the 30,000 variants tried (auto toggles, inlined `strength`, split declarations) change savings elsewhere too.
-- `func_51bb30` (0x51bb30): 7, the slots of `centre_colour` and of the loop's end pointer are swapped.
-- `func_51bda0` (0x51bda0, names above the cars): 15, three slots rotated; the original keeps `scale` before and after the
-  clamp in two slots next to each other.
-- `func_51c250` (0x51c250, icons above the cars): 6, the slot of `alpha` (-0x44, ours -0x48) and `cmp [render_target],0`, for
-  which we load EDI.
+`func_51adb0` (0x51adb0) matches, but only with dead stores (`car = NULL; shadow_count = 0;` at the top and at the end of the player loop). With `-ol+` the operands of the adds in a loop are swapped only
+while its body has at most about 32 IR instructions; the original's had at least 4 more that vanished later. The code is right, the source shape a guess.
 
 ## Did not help: the code generator's memory limit (WCGMEMORY)
 
@@ -556,14 +557,6 @@ award_goal and shifts in get_next_goal_reward and in this one. `driver.h` and `s
 fails because of the length. Ruled out: about 10,000 header sets (all single headers, pairs and up to four of the plausible ones, with and
 without db_comp.h and db_track.h). Many give this function its shifts, but then not get_next_goal_reward. Spellings of
 reset_completed_goals and of this function don't move its address.
-
-## func_51adb0 (0x51adb0, src/unnamed/draw3d.c): 2 instructions, 5 bytes short
-
-Matched before `-ol+` was found, so the old spelling was made for the wrong flags. All later functions of the file have 0 differing
-instructions in objdis.py or their own older ones, and only count as nonmatching because of the shift. The loop's limit
-(`shadow_index + max_shadows`, made by the compiler from `shadow_count < max_shadows`) comes out as `mov eax,[max]; add eax,ebx`, the
-original has `mov edx,[max]; lea eax,[ebx+edx]`: the operands the other way round, one swap by the unroller more or less. Ruled out
-(10,000 variants with the right flags): both sums, `for`/`while`, inner and outer loop shapes, a named limit or running index.
 
 ## streak.c `draw_streaks` (0x471890): one stack slot (Dec 21 2026)
 
