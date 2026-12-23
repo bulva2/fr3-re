@@ -9,14 +9,12 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern int get_replay_finished(void);
 extern int get_replay_frame_index(void);
 extern void *func_4929f0(void);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8720(wchar_t *text, wchar_t *title);
-extern void func_4b8560(void);
 
 #define NUM_RACE_END_BUTTONS 4
 
@@ -144,15 +142,15 @@ void race_end_select_function(UI_OBJECT *obj, int arg)
 	{
 		pause_all_sound_groups();
 		reset_ui_object(obj);
-		func_4b80c0(get_text(0x1f8), 1, race_end_retry_confirm_function, 1);
-		func_4b8720(get_text(0x2cf), get_text(0x2b6));
+		activate_a_popup_box(get_text(0x1f8), 1, race_end_retry_confirm_function, 1);
+		set_a_popup_box_button_text(get_text(0x2cf), get_text(0x2b6));
 	}
 	else if (type == 2)
 	{
 		pause_all_sound_groups();
 		reset_ui_object(obj);
-		func_4b80c0(get_text(0x1fb), 1, race_end_exit_confirm_function, 1);
-		func_4b8720(get_text(0x2cf), get_text(0x2b6));
+		activate_a_popup_box(get_text(0x1fb), 1, race_end_exit_confirm_function, 1);
+		set_a_popup_box_button_text(get_text(0x2cf), get_text(0x2b6));
 	}
 	else
 	{
@@ -166,7 +164,7 @@ void race_end_retry_confirm_function(UI_OBJECT *obj, int arg)
 {
 	int id = fn_get_ui_object_item_number[obj->type](obj);
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (id)
 	{
 		case 101:
@@ -185,7 +183,7 @@ void race_end_exit_confirm_function(UI_OBJECT *obj, int arg)
 {
 	int id = fn_get_ui_object_item_number[obj->type](obj);
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (id)
 	{
 		case 101:

@@ -38,11 +38,11 @@ extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern void func_4a4d20(void);
 extern void *get_car_livery_graphic(int car_id, int livery);
 extern int get_ui_error_screen_drawable(void);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
-extern int func_4b8810(void);
-extern void func_4b8900(wchar_t *text);
-extern void func_4b8990(void);
+extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
+extern void deactivate_a_popup_box(void);
+extern int is_a_popup_active(void);
+extern void activate_a_loading_box(wchar_t *text);
+extern void deactivate_a_loading_box(void);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
 
@@ -153,8 +153,8 @@ void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg)
 			data_591dbc = 0;
 		}
 	}
-	else if (func_4b8810())
-		func_4b8560();
+	else if (is_a_popup_active())
+		deactivate_a_popup_box();
 }
 
 // FUNCTION: 0x4baa20
@@ -193,9 +193,9 @@ void ui_net_lobby_button_highlighted_function(UI_OBJECT *obj, int arg)
 void ui_net_lobby_back_function(UI_OBJECT *obj, int arg)
 {
 	if (func_492a30() == NETWORK_CONNECTION_SERVER)
-		func_4b80c0(get_text(0x40a), 1, ui_net_lobby_leave_function, 1);
+		activate_a_popup_box(get_text(0x40a), 1, ui_net_lobby_leave_function, 1);
 	else
-		func_4b80c0(get_text(0x56c), 1, ui_net_lobby_leave_function, 1);
+		activate_a_popup_box(get_text(0x56c), 1, ui_net_lobby_leave_function, 1);
 	ui_net_lobby_active = 0;
 	set_back_event_function_ptr(0);
 }
@@ -206,7 +206,7 @@ void ui_net_lobby_leave_function(UI_OBJECT *obj, int arg)
 	int button = fn_get_ui_object_item_number[obj->type](obj);
 	int connection = func_492a30();
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (button)
 	{
 		case 0x65:
@@ -221,9 +221,9 @@ void ui_net_lobby_leave_function(UI_OBJECT *obj, int arg)
 			fn_set_ui_object_draw_function[ui_net_lobby_destroy_session_helper->type](ui_net_lobby_destroy_session_helper,
 				ui_net_lobby_wait_for_session_end);
 			if (connection == NETWORK_CONNECTION_SERVER)
-				func_4b8900(get_text(0x58a));
+				activate_a_loading_box(get_text(0x58a));
 			else
-				func_4b8900(get_text(0x58b));
+				activate_a_loading_box(get_text(0x58b));
 			break;
 	}
 }
@@ -235,7 +235,7 @@ void ui_net_lobby_wait_for_session_end(UI_OBJECT *obj, int arg)
 		ui_net_lobby_session_ended = 1;
 	if (!get_ui_error_screen_drawable() && ui_net_lobby_session_ended)
 	{
-		func_4b8990();
+		deactivate_a_loading_box();
 		func_4a4d20();
 		fn_set_ui_object_draw_function[obj->type](obj, 0);
 	}

@@ -67,11 +67,11 @@ extern int get_ui_error_screen_drawable(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
-extern void func_4b86d0(wchar_t *text);
-extern int func_4b8810(void);
-extern void func_4b8900(wchar_t *text);
+extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
+extern void deactivate_a_popup_box(void);
+extern void a_message_box_without_ok_button(wchar_t *text);
+extern int is_a_popup_active(void);
+extern void activate_a_loading_box(wchar_t *text);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern LINKED_LIST *get_car_database(void);
 
@@ -266,8 +266,8 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 			set_ui_selected_object(net_create_button[NET_CREATE_CAR_TYPE]);
 		}
 	}
-	else if (func_4b8810())
-		func_4b8560();
+	else if (is_a_popup_active())
+		deactivate_a_popup_box();
 }
 
 // FUNCTION: 0x4b9450
@@ -546,7 +546,7 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 					net_create_finished = 0;
 					net_create_no_games = 0;
 					net_create_cancelled = 0;
-					func_4b8900(get_text(0x3dc));
+					activate_a_loading_box(get_text(0x3dc));
 					ui_select_sound_effect = 1;
 					break;
 				case UI_MODULE_NET_QUICK_MATCH:
@@ -558,7 +558,7 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 					net_create_finished = 0;
 					net_create_no_games = 0;
 					net_create_cancelled = 0;
-					func_4b86d0(get_text(0x3dd));
+					a_message_box_without_ok_button(get_text(0x3dd));
 					ui_select_sound_effect = 0;
 					break;
 				case UI_MODULE_NET_ALTER_SETTINGS:
@@ -633,7 +633,7 @@ void net_create_screen_draw_function(UI_OBJECT *obj, int arg)
 		}
 		else if (net_create_no_games)
 		{
-			func_4b80c0(get_text(0x3df), 0, net_create_no_games_function, 1);
+			activate_a_popup_box(get_text(0x3df), 0, net_create_no_games_function, 1);
 			net_create_no_games = 0;
 		}
 	}
@@ -643,7 +643,7 @@ void net_create_screen_draw_function(UI_OBJECT *obj, int arg)
 void net_create_no_games_function(UI_OBJECT *obj, int arg)
 {
 	fn_get_ui_object_item_number[obj->type](obj);
-	func_4b8560();
+	deactivate_a_popup_box();
 	func_433e10(get_game_memory_pool(0x17), net_create_search);
 	set_game_flow_ui_module_state(1);
 }

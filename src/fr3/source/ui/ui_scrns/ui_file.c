@@ -15,6 +15,7 @@
 #include <ui_inter.h>
 #include <save.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 extern void debug_printf(const char *format, ...);
 extern int get_gameflow_current_ui_module_type(void);
@@ -23,11 +24,6 @@ extern void ui_repaint(void);
 extern void func_412890(void);
 extern void func_49ca30(int x);
 extern void func_49c9e0(int x);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
-extern void func_4b8720(wchar_t *text, wchar_t *title);
-extern void func_4b8750(wchar_t *text);
-extern int func_4b8810(void);
 extern void func_527b90(void);
 
 void file_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -89,8 +85,8 @@ void file_screen_notify_function(UI_OBJECT *obj, int arg)
 	}
 	else
 	{
-		if (func_4b8810())
-			func_4b8560();
+		if (is_a_popup_active())
+			deactivate_a_popup_box();
 		if (!paused)
 		{
 			resume_all_sound_groups();
@@ -141,16 +137,16 @@ void file_show_message(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function)
 {
 	int type = get_gameflow_current_ui_module_type();
 
-	func_4b80c0(text, a, function, 1);
+	activate_a_popup_box(text, a, function, 1);
 	switch (type)
 	{
 		case UI_MODULE_FILE_AUTOSAVE:
 		case UI_MODULE_FILE_SAVE:
-			func_4b8750(get_text(0x2d7));
+			set_a_popup_box_title(get_text(0x2d7));
 			break;
 		case UI_MODULE_FILE_LOAD:
 		case UI_MODULE_FILE_LOAD_AT_BOOTUP:
-			func_4b8750(get_text(0x2d3));
+			set_a_popup_box_title(get_text(0x2d3));
 			break;
 		default:
 #line 449 "\fr3\source\ui\ui_scrns\ui_file.c"
@@ -228,7 +224,7 @@ void file_load(int type, int port, int save_type, int save_index)
 				break;
 			case -0x66:
 				file_show_message(L"NOT_TRANSLATED: SERIOUS ERROR: no storage device to save to", 1, file_retry_function);
-				func_4b8720(get_text(0x337), get_text(0x336));
+				set_a_popup_box_button_text(get_text(0x337), get_text(0x336));
 				break;
 			case -0x69:
 			case -0x68:
@@ -251,7 +247,7 @@ void file_load(int type, int port, int save_type, int save_index)
 					else
 					{
 						file_show_message(get_text_with_number(0x2d6, 0), 1, file_retry_function);
-						func_4b8720(get_text(0x337), get_text(0x336));
+						set_a_popup_box_button_text(get_text(0x337), get_text(0x336));
 						set_save_game_error(1);
 					}
 				}
@@ -286,7 +282,7 @@ void file_save(int type, int port, int save_type, int save_index)
 			save_get_free_blocks(port);
 			file_show_message(get_text_with_number(0x2d6, calculate_save_game_memory_card_blocks_required(save_type)), 1,
 				file_retry_function);
-			func_4b8720(get_text(0x337), get_text(0x336));
+			set_a_popup_box_button_text(get_text(0x337), get_text(0x336));
 			set_save_game_error(1);
 			break;
 		case 1:
@@ -304,7 +300,7 @@ void file_save(int type, int port, int save_type, int save_index)
 			break;
 		case -0x66:
 			file_show_message(L"NOT_TRANSLATED: SERIOUS ERROR: storage device is not connected", 1, file_format_function);
-			func_4b8720(get_text(0x337), get_text(0x336));
+			set_a_popup_box_button_text(get_text(0x337), get_text(0x336));
 			break;
 		case -0x68:
 			break;
@@ -319,7 +315,7 @@ void file_save(int type, int port, int save_type, int save_index)
 // FUNCTION: 0x4b3bc0
 void file_load_failed_function(UI_OBJECT *obj, int arg)
 {
-	func_4b8560();
+	deactivate_a_popup_box();
 	set_game_flow_ui_module_state(2);
 }
 
@@ -328,7 +324,7 @@ void file_retry_function(UI_OBJECT *obj, int arg)
 {
 	int item = fn_get_ui_object_item_number[obj->type](obj);
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (item)
 	{
 		case 100:
@@ -346,7 +342,7 @@ void file_retry_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4b3c00
 void file_save_failed_function(UI_OBJECT *obj, int arg)
 {
-	func_4b8560();
+	deactivate_a_popup_box();
 	file_finish();
 }
 

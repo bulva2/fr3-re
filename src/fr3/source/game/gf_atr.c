@@ -15,6 +15,7 @@
 #include <soundtrk.h>
 #include <string.h>
 #include <ui_inter.h>
+#include <ui_msgbx.h>
 
 #define ATTRACT_MODE_TIME 120.0f
 #define ATTRACT_MODE_IDLE_TIME 60.0f
@@ -46,8 +47,6 @@ extern void load_frontend_sounds(void);
 extern void notify_gameplay_entity_to_end_race(void);
 extern void func_4ebca0(ENTITY *session, int a, int b);
 extern int get_ui_error_screen_drawable(void);
-extern int func_4b8810(void);
-extern void func_4b8560(void);
 extern void hide_ui_error_screen(void);
 extern void func_421650(int x);
 extern void func_4fa120(void);
@@ -107,7 +106,7 @@ void initialise_attract_mode(void)
 // FUNCTION: 0x499f40
 void update_attract_mode(int stage)
 {
-	if (stage == 0x35 || stage == 0x36 || get_ui_error_screen_drawable() || func_4b8810() || stage != 0x3e)
+	if (stage == 0x35 || stage == 0x36 || get_ui_error_screen_drawable() || is_a_popup_active() || stage != 0x3e)
 		reset_input_system_idle_time();
 	else
 	{
@@ -175,8 +174,8 @@ void start_attract_mode(int race_state)
 	stop_ui_module(race_state);
 	unload_frontend_sounds();
 	start_ui_module(UI_MODULE_LOADING_ATTRACT_MODE, 0);
-	if (func_4b8810())
-		func_4b8560();
+	if (is_a_popup_active())
+		deactivate_a_popup_box();
 	setup = func_49c500();
 	memcpy(&attract_saved_setup, setup, sizeof(GAME_SETUP));
 	data_591760 = func_49c610();

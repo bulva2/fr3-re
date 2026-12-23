@@ -8,6 +8,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 #define NUM_NET_MENU_BUTTONS 4
 
@@ -22,9 +23,6 @@ extern void func_49caa0(int value);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a4d20(void);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
-extern int func_4b8810(void);
 
 void net_menu_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_menu_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -104,14 +102,14 @@ void net_menu_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_back_event_function_ptr(net_menu_back_function);
 		if (func_49ca80())
 		{
-			func_4b80c0(get_text(0x40f), 0, net_menu_message_function, 1);
+			activate_a_popup_box(get_text(0x40f), 0, net_menu_message_function, 1);
 			func_49caa0(0);
 		}
 	}
 	else
 	{
-		if (func_4b8810())
-			func_4b8560();
+		if (is_a_popup_active())
+			deactivate_a_popup_box();
 		set_back_event_function_ptr(0);
 	}
 }
@@ -181,7 +179,7 @@ void net_menu_back_function(void)
 // FUNCTION: 0x4bb890
 void net_menu_message_function(UI_OBJECT *obj, int arg)
 {
-	func_4b8560();
+	deactivate_a_popup_box();
 	func_4a4d20();
 }
 

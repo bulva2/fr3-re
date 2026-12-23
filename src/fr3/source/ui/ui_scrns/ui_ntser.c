@@ -11,6 +11,7 @@
 #include <ui_inter.h>
 #include <network.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
@@ -18,9 +19,6 @@ extern void *func_4929f0(void);
 extern void *func_4f79c0(int pool, void *collection, char *name);
 extern void func_421490(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern int func_4b8810(void);
-extern void func_4b8560(void);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void reset_net_menu_current_button(void);
 
 void net_search_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -67,8 +65,8 @@ void net_search_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		net_search_free_graphics();
 		set_back_event_function_ptr(0);
-		if (func_4b8810())
-			func_4b8560();
+		if (is_a_popup_active())
+			deactivate_a_popup_box();
 	}
 	else
 	{
@@ -232,14 +230,14 @@ int net_search_check_session(void)
 {
 	if (func_433f40(net_search))
 		return 1;
-	func_4b80c0(get_text(0x3df), 0, net_search_error_function, 1);
+	activate_a_popup_box(get_text(0x3df), 0, net_search_error_function, 1);
 	return 0;
 }
 
 // FUNCTION: 0x4cd7e0
 void net_search_error_function(UI_OBJECT *obj, int arg)
 {
-	func_4b8560();
+	deactivate_a_popup_box();
 	set_back_event_function_ptr(0);
 	reset_net_menu_current_button();
 	set_game_flow_ui_module_state(2);
@@ -259,7 +257,7 @@ void net_search_host_draw_function(UI_OBJECT *obj, int arg)
 	else
 	{
 		fn_set_ui_object_draw_function[obj->type](obj, 0);
-		func_4b80c0(get_text(0x590), 0, net_search_error_function, 1);
+		activate_a_popup_box(get_text(0x590), 0, net_search_error_function, 1);
 		net_search_draw_loading_bar();
 	}
 }

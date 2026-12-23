@@ -33,9 +33,9 @@ extern void func_493120(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
-extern void func_4b86d0(wchar_t *text);
+extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
+extern void deactivate_a_popup_box(void);
+extern void a_message_box_without_ok_button(wchar_t *text);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
 
@@ -269,7 +269,7 @@ void net_search_options_select_function(UI_OBJECT *obj, int arg)
 		net_search_options_result = 0;
 		func_433e80(net_search_options_search);
 		net_search_options_state = 2;
-		func_4b86d0(L"SEARCHING FOR SESSIONS");
+		a_message_box_without_ok_button(L"SEARCHING FOR SESSIONS");
 	}
 }
 
@@ -280,7 +280,7 @@ void net_search_options_draw_function(UI_OBJECT *obj, int arg)
 	{
 		if (func_433f30(net_search_options_search) == 5)
 		{
-			func_4b8560();
+			deactivate_a_popup_box();
 			net_search_options_result = func_433f40(net_search_options_search);
 			net_search_options_state = 3;
 			if (net_search_options_result)
@@ -289,7 +289,7 @@ void net_search_options_draw_function(UI_OBJECT *obj, int arg)
 				func_492a00(net_search_options_search);
 			}
 			else
-				func_4b80c0(get_text(0x402), 0, net_search_options_error_function, 1);
+				activate_a_popup_box(get_text(0x402), 0, net_search_options_error_function, 1);
 		}
 	}
 }
@@ -298,7 +298,7 @@ void net_search_options_draw_function(UI_OBJECT *obj, int arg)
 void net_search_options_error_function(UI_OBJECT *obj, int arg)
 {
 	fn_get_ui_object_item_number[obj->type](obj);
-	func_4b8560();
+	deactivate_a_popup_box();
 	func_433e10(get_game_memory_pool(0x17), net_search_options_search);
 	set_game_flow_ui_module_state(1);
 }

@@ -11,6 +11,7 @@
 #include <ui_scrns.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 #define MAX_REPEAT_DELAY 0.4f
 #define MIN_REPEAT_DELAY 0.166666f
@@ -24,7 +25,6 @@ extern void destroy_ui_graphics(void);
 extern void func_496110(int player_enum, int event_set);
 extern void disable_events(void);
 extern int get_ui_error_screen_drawable(void);
-extern int func_4b8810(void);
 extern int func_49c500(void);
 extern int func_49c5c0(void);
 extern int func_49c650(void);
@@ -252,7 +252,7 @@ void ui_select(EVENT *ev)
 // FUNCTION: 0x4a54b0
 void ui_back(EVENT *ev)
 {
-	if (ui_allow_back_event_flag == 1 && !get_ui_error_screen_drawable() && !func_4b8810())
+	if (ui_allow_back_event_flag == 1 && !get_ui_error_screen_drawable() && !is_a_popup_active())
 	{
 		if (ui_back_sound_effect)
 			play_application_2d_sound_effect(ui_back_sound_effect);

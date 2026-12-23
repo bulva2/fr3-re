@@ -10,6 +10,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 #define NUMBER_OF_AXES 6
 
@@ -38,8 +39,6 @@ extern float calibrate_joystick_axis(int i, int axis, int *minimum, int *maximum
 extern void set_joystick_calibration(int i, int axis, int minimum, int maximum, int centre);
 extern int func_49c9a0(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
 
 void calibration_screen_notify_function(UI_OBJECT *obj, int arg);
 void calibration_select_function(UI_OBJECT *obj, int arg);
@@ -201,7 +200,7 @@ int get_calibrating_joystick(void)
 // FUNCTION: 0x4a9080
 void calibration_back_function(UI_OBJECT *obj, int arg)
 {
-	func_4b80c0(get_text(0x475), 1, calibration_accept_function, 1);
+	activate_a_popup_box(get_text(0x475), 1, calibration_accept_function, 1);
 }
 
 // FUNCTION: 0x4a90a0
@@ -210,7 +209,7 @@ void calibration_accept_function(UI_OBJECT *obj, int arg)
 	int joystick = func_49c9a0();
 	unsigned int item = fn_get_ui_object_item_number[obj->type](obj);
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (item)
 	{
 		case 101:

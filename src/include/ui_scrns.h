@@ -35,7 +35,7 @@ void initialise_ui_instructions_screens(void);
 void initialise_ui_keyboard_screens(void);
 void initialise_ui_language_screens(void);
 void initialise_ui_loading_screens(void);
-void func_4b77a0(void);
+UI_OBJECT *initialise_ui_message_box(UI_OBJECT *parent);
 void initialise_ui_options_screens(void);
 void initialise_ui_pause_screens(void);
 void initialise_ui_player_screens(void);

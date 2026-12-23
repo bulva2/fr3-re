@@ -9,6 +9,7 @@
 #include <gametype.h>
 #include <gameflow.h>
 #include <as_spch.h>
+#include <ui_msgbx.h>
 
 #define SPEECH_FILENAME_LENGTH 256
 
@@ -65,7 +66,6 @@ typedef struct
 
 extern int get_current_language(void);
 extern int func_4a10d0(void);
-extern void func_4b8560(void);
 extern int get_replay_mode(void);
 
 SPEECH_LANGUAGE speech_languages[] =
@@ -162,7 +162,7 @@ void play_application_ingame_speech(int speech, int always)
 void stop_application_speech(void)
 {
 	stop_speech();
-	func_4b8560();
+	deactivate_a_popup_box();
 }
 
 // FUNCTION: 0x51d8e0

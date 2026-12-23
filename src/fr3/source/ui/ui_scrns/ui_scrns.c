@@ -57,8 +57,7 @@ void initialise_ui_screens(void)
 	initialise_ui_keyboard_screens();
 	initialise_ui_language_screens();
 	initialise_ui_loading_screens();
-	get_ui_loading_screen();
-	func_4b77a0();
+	initialise_ui_message_box(get_ui_loading_screen());
 	initialise_ui_options_screens();
 	initialise_ui_pause_screens();
 	initialise_ui_player_screens();

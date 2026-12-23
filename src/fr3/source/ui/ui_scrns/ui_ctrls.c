@@ -15,6 +15,7 @@
 #include <ui_inter.h>
 #include <ui_scrns.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 #define NUM_BUTTONS 5
 #define BUTTON_DEVICE 1
@@ -51,7 +52,6 @@ extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a36b0(UI_OBJECT *screen);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
-extern void func_4b8690(wchar_t *text);
 
 void ctrls_screen_notify_function(UI_OBJECT *obj, int arg);
 void ctrls_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -412,7 +412,7 @@ void ctrls_screen_update(void)
 void ctrls_select_function(UI_OBJECT *obj, int arg)
 {
 	if (ctrls_check_joystick_in_use())
-		func_4b8690(get_text(0x476));
+		a_message_box(get_text(0x476));
 	else
 	{
 		int button_id = fn_get_ui_object_item_number[obj->type](obj);
@@ -440,7 +440,7 @@ void ctrls_save_data_and_exit(UI_OBJECT *obj, int arg)
 {
 	if (ctrls_check_joystick_in_use())
 	{
-		func_4b8690(get_text(0x476));
+		a_message_box(get_text(0x476));
 		return;
 	}
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0xb, ctrls_joystick);
@@ -453,7 +453,7 @@ void ctrls_back_function(UI_OBJECT *obj, int arg)
 {
 	if (ctrls_check_joystick_in_use())
 	{
-		func_4b8690(get_text(0x476));
+		a_message_box(get_text(0x476));
 		return;
 	}
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0xb, ctrls_joystick);

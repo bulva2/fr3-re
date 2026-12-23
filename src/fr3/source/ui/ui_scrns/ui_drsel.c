@@ -12,6 +12,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern int get_current_driver_profile_index(void);
@@ -23,8 +24,6 @@ extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern void *get_enter_graphic(void);
 extern void *get_key_c_graphic(void);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
 
 #define NUM_DRSEL_BUTTONS 3
 
@@ -110,7 +109,7 @@ void drsel_select_function(UI_OBJECT *obj, int arg)
 	if (item >= NUM_DRSEL_BUTTONS)
 	{
 		reset_ui_object(obj);
-		func_4b80c0(get_text(0x151), 1, drsel_delete_confirm_function, 1);
+		activate_a_popup_box(get_text(0x151), 1, drsel_delete_confirm_function, 1);
 	}
 	else
 	{
@@ -124,7 +123,7 @@ void drsel_overwrite_function(UI_OBJECT *obj, int arg)
 {
 	int item = fn_get_ui_object_item_number[obj->type](obj);
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (item)
 	{
 		case 0x64:
@@ -165,7 +164,7 @@ void drsel_delete_pressed(EVENT *event)
 	int index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 
 	if (func_4a0e90(index))
-		func_4b80c0(get_text_with_name(0x513, func_4a0fb0(index)), 1, drsel_overwrite_function, 1);
+		activate_a_popup_box(get_text_with_name(0x513, func_4a0fb0(index)), 1, drsel_overwrite_function, 1);
 }
 
 // FUNCTION: 0x4b2ee0
@@ -227,7 +226,7 @@ void drsel_delete_confirm_function(UI_OBJECT *obj, int arg)
 {
 	int item = fn_get_ui_object_item_number[obj->type](obj);
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (item)
 	{
 		case 0x64:

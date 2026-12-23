@@ -11,6 +11,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 #define NUM_PAUSE_BUTTONS 7
 #define PAUSE_BUTTON_RESUME 1
@@ -44,10 +45,6 @@ extern int get_gameflow_current_ui_module_type(void);
 extern int func_49c6a0(void);
 extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern void ui_player_two_events(void);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
-extern void func_4b8720(wchar_t *text, wchar_t *title);
-extern int func_4b8810(void);
 
 void pause_screen_notify_function(UI_OBJECT *obj, int arg);
 void pause_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -176,8 +173,8 @@ void pause_screen_notify_function(UI_OBJECT *obj, int arg)
 	}
 	else
 	{
-		if (func_4b8810())
-			func_4b8560();
+		if (is_a_popup_active())
+			deactivate_a_popup_box();
 		set_back_event_function_ptr(0);
 	}
 }
@@ -215,14 +212,14 @@ void pause_select_function(UI_OBJECT *obj, int arg)
 	if (type == PAUSE_TYPE_EXIT && get_replay_mode() != 3)
 	{
 		reset_ui_object(ui_pause_screen);
-		func_4b80c0(get_text(0x2a2), 1, race_exit_confirmation, 1);
-		func_4b8720(get_text(0x2cf), get_text(0x2b6));
+		activate_a_popup_box(get_text(0x2a2), 1, race_exit_confirmation, 1);
+		set_a_popup_box_button_text(get_text(0x2cf), get_text(0x2b6));
 	}
 	else if (type == PAUSE_TYPE_RESTART && get_replay_mode() != 3)
 	{
 		reset_ui_object(ui_pause_screen);
-		func_4b80c0(get_text(0x2a3), 1, race_restart_confirmation, 1);
-		func_4b8720(get_text(0x2cf), get_text(0x2b6));
+		activate_a_popup_box(get_text(0x2a3), 1, race_restart_confirmation, 1);
+		set_a_popup_box_button_text(get_text(0x2cf), get_text(0x2b6));
 	}
 	else
 	{
@@ -237,7 +234,7 @@ void race_exit_confirmation(UI_OBJECT *obj, int arg)
 	int item_number = fn_get_ui_object_item_number[obj->type](obj);
 	int type;
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (item_number)
 	{
 		case 0x64:
@@ -257,7 +254,7 @@ void race_restart_confirmation(UI_OBJECT *obj, int arg)
 	int item_number = fn_get_ui_object_item_number[obj->type](obj);
 	int type;
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (item_number)
 	{
 		case 0x64:

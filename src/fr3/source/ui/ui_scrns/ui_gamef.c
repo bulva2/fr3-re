@@ -10,6 +10,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 extern int func_49c610(void);
 extern void func_49a7b0(int value);
@@ -18,10 +19,6 @@ extern void func_49caa0(int value);
 extern int func_4a18d0(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4b8560(void);
-extern void func_4b8690(wchar_t *text);
-extern void func_4b8720(wchar_t *text, wchar_t *title);
 
 #define NUM_GAMEF_BUTTONS 8
 
@@ -88,10 +85,10 @@ void gamef_screen_notify_function(UI_OBJECT *obj, int arg)
 	set_ui_selected_object(gamef_buttons[gamef_current_button]);
 	func_4a2980(obj, 0x1aa, 1, 1);
 	if (!func_4a18d0())
-		func_4b8690(get_text(0x46d));
+		a_message_box(get_text(0x46d));
 	if (func_49ca80())
 	{
-		func_4b80c0(get_text(0x40f), 0, gamef_message_function, 1);
+		activate_a_popup_box(get_text(0x40f), 0, gamef_message_function, 1);
 		func_49caa0(0);
 	}
 }
@@ -123,8 +120,8 @@ void gamef_select_function(UI_OBJECT *obj, int arg)
 	if (type == 7)
 	{
 		reset_ui_object(gamef_screen);
-		func_4b80c0(get_text(0xb9), 1, gamef_quit_function, 1);
-		func_4b8720(get_text(0x2b9), get_text(0x2aa));
+		activate_a_popup_box(get_text(0xb9), 1, gamef_quit_function, 1);
+		set_a_popup_box_button_text(get_text(0x2b9), get_text(0x2aa));
 	}
 	else
 	{
@@ -166,7 +163,7 @@ void gamef_quit_function(UI_OBJECT *obj, int arg)
 {
 	int item = fn_get_ui_object_item_number[obj->type](obj);
 
-	func_4b8560();
+	deactivate_a_popup_box();
 	switch (item)
 	{
 		case 0x64:
@@ -188,5 +185,5 @@ void gamef_screen_draw_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4b4770
 void gamef_message_function(UI_OBJECT *obj, int arg)
 {
-	func_4b8560();
+	deactivate_a_popup_box();
 }

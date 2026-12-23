@@ -14,6 +14,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_msgbx.h>
 
 #define NUM_PCCON_BUTTONS 11
 #define BUTTON_BRAKE 3
@@ -45,9 +46,6 @@ extern void func_4a2c60(UI_OBJECT *obj, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a3980(void);
-extern void func_4b8560(void);
-extern void func_4b8690(wchar_t *text);
-extern void func_4b86d0(wchar_t *text);
 extern CONTROL_BINDING *func_4962f0(int player, int set, int mapping, int action);
 extern void func_4966f0(int player, int action, EVENT *event);
 extern void func_4968c0(int *index, int *button, GUID *guid, char *name);
@@ -144,7 +142,7 @@ void pccon_button_highlighted_function(UI_OBJECT *obj, int arg)
 void pccon_back_function(void)
 {
 	if (pccon_conflict && pccon_control_set)
-		func_4b8690(get_text(0x472));
+		a_message_box(get_text(0x472));
 	else
 		set_game_flow_ui_module_state(2);
 }
@@ -158,7 +156,7 @@ void pccon_select_function(UI_OBJECT *obj, int arg)
 	reset_ui_object(obj);
 	player = func_49c9a0();
 	pccon_selected_button_index = fn_get_ui_object_item_number[obj->type](obj);
-	func_4b86d0(get_text(0x413));
+	a_message_box_without_ok_button(get_text(0x413));
 	for (i = 0; i < 150; i++)
 		pccon_axis_unread[i] = 1;
 	activate_global_input_event(player, EVENT_TYPE_ALWAYS, pccon_input_event, 0, 0);
@@ -189,7 +187,7 @@ void pccon_input_event(EVENT *event)
 				deactivate_global_input_event(player, EVENT_TYPE_PRESSED);
 				pop_events(func_4a3980);
 				set_player_enum_for_next_push_events_only(player);
-				func_4b8560();
+				deactivate_a_popup_box();
 			}
 		}
 		else
@@ -200,7 +198,7 @@ void pccon_input_event(EVENT *event)
 			deactivate_global_input_event(player, EVENT_TYPE_PRESSED);
 			pop_events(func_4a3980);
 			set_player_enum_for_next_push_events_only(player);
-			func_4b8560();
+			deactivate_a_popup_box();
 		}
 	}
 	else if (event->control_type == CONTROL_TYPE_KEYBOARD)
@@ -213,7 +211,7 @@ void pccon_input_event(EVENT *event)
 			deactivate_global_input_event(player, EVENT_TYPE_PRESSED);
 			pop_events(func_4a3980);
 			set_player_enum_for_next_push_events_only(player);
-			func_4b8560();
+			deactivate_a_popup_box();
 		}
 	}
 	if (pccon_control_set)
