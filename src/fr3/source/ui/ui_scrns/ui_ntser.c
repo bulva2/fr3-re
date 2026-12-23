@@ -21,7 +21,7 @@ extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, R
 extern int func_4b8810(void);
 extern void func_4b8560(void);
 extern void func_4b80c0(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void func_4bb8a0(void);
+extern void reset_net_menu_current_button(void);
 
 void net_search_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_search_sign_select_function(UI_OBJECT *obj, int arg);
@@ -241,7 +241,7 @@ void net_search_error_function(UI_OBJECT *obj, int arg)
 {
 	func_4b8560();
 	set_back_event_function_ptr(0);
-	func_4bb8a0();
+	reset_net_menu_current_button();
 	set_game_flow_ui_module_state(2);
 }
 

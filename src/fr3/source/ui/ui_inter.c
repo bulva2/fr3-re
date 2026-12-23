@@ -91,9 +91,9 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_NET_GAMES:
 			return get_ui_net_games_screen();
 		case UI_MODULE_NET_LOBBY:
-			return func_4ba8c0();
+			return get_ui_net_lobby_screen();
 		case UI_MODULE_NET_MENU:
-			return func_4bb6f0();
+			return get_ui_net_menu_screen();
 		case UI_MODULE_NET_QUICK_MATCH:
 			return get_ui_quick_match_screen();
 		case UI_MODULE_NET_SEARCH:

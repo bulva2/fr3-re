@@ -385,7 +385,7 @@ gives 0, so no expression is wrong. Ruled out, over 150,000 variants of declarat
 - CLAMP of alpha and scale as a ternary, `if`/`else`, with MIN, with a separate `scale2`, with the division inside the macro; alpha in one or two steps, `/= 0.075`;
 - locals for the visibility result, `car->inst3d->vp`, the entity and the render list; the string length through `scale` or cast to float; both loop forms for the last car;
 - `alpha *= 192.0f` before the store (114 instructions off) and scale clamped before alpha (62) are clearly wrong.
-Not tried: inverting the slot permutation (trackqd.c), strictly logical declarations in the nested form, a value kept in a local of its own that only passes through the FPU (ui_drrat.c).
+Not tried: inverting the slot permutation (trackqd.c), strictly logical declarations in the nested form. An operand given a local of its own (ui_drrat.c): 13 places, no gain in ten minutes on 9 cores.
 
 `func_51adb0` (0x51adb0) matches, but only with dead stores (`car = NULL; shadow_count = 0;` at the top and at the end of the player loop). With `-ol+` the operands of the adds in a loop are swapped only
 while its body has at most about 32 IR instructions; the original's had at least 4 more that vanished later. The code is right, the source shape a guess.

@@ -74,9 +74,9 @@ void initialise_ui_screens(void)
 	initialise_ui_cmpin_screens();
 	initialise_ui_rndin_screens();
 	initialise_ui_net_create_screens();
-	func_4ba790();
+	initialise_ui_net_lobby_screens();
 	initialise_ui_net_games_screens();
-	func_4bb440();
+	initialise_ui_net_menu_screens();
 	initialise_ui_net_search_screens();
 	initialise_ui_quick_match_screens();
 	initialise_ui_net_game_settings_screens();

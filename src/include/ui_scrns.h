@@ -51,9 +51,9 @@ void func_4c5c20(void);
 void initialise_ui_cmpin_screens(void);
 void initialise_ui_rndin_screens(void);
 void initialise_ui_net_create_screens(void);
-void func_4ba790(void);
+void initialise_ui_net_lobby_screens(void);
 void initialise_ui_net_games_screens(void);
-void func_4bb440(void);
+void initialise_ui_net_menu_screens(void);
 void initialise_ui_net_search_screens(void);
 void initialise_ui_quick_match_screens(void);
 void initialise_ui_net_game_settings_screens(void);
@@ -89,8 +89,8 @@ UI_OBJECT *get_ui_language_screen(void); /* module 24: language select (English/
 UI_OBJECT *get_ui_loading_screen(void); /* modules 25, 26: a plain white screen when pushed; start_ui_module treats 25/26 specially (start_loading_screen(0.0f, 1), no UI events) */
 UI_OBJECT *get_ui_net_create_screen(void); /* modules 28, 30: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_net_games_screen(void); /* module 31: the initial "press Enter" screen (module 62 is ui_start.c) */
-UI_OBJECT *func_4ba8c0(void); /* module 32: network game menu, before choosing to create or search for a game */
-UI_OBJECT *func_4bb6f0(void); /* module 33: looks the same as module 32 when pushed */
+UI_OBJECT *get_ui_net_lobby_screen(void); /* module 32: network game menu, before choosing to create or search for a game */
+UI_OBJECT *get_ui_net_menu_screen(void); /* module 33: looks the same as module 32 when pushed */
 UI_OBJECT *get_ui_quick_match_screen(void); /* module 34: the network game a quick match found; needs a session */
 UI_OBJECT *get_ui_net_search_screen(void); /* modules 35, 37, 39, 41; crashes when pushed from the main menu */
 UI_OBJECT *get_ui_cmpr_screen(void); /* modules 36, 68-70; crashes when pushed from the main menu */

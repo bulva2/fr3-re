@@ -963,6 +963,8 @@ Worked:
 - **A block that sits behind the later cases of a `switch` (the second half of an `||`, an `else`): its `case` was written after them**, right before `default:` (ui_ntcre.c, two functions: the `ALTER_SETTINGS`
   case last, 22 and 10 differing instructions to 0 and 8). `lea eax,[ecx+0x20]; mov edx,[eax+0x4c]` for a list element's data is `(T *)((unsigned int)element + sizeof(LINKED_LIST_ELEMENT))`, `element + 1` folds it.
 - In `if (obj == button)` the body used `obj`, not `button`, although the code loads the global again (ui_ntcre.c, the last 5 instructions; twin of the ui_ropt.c lesson).
+- **An index kept next to the loop counter in its own register plus a scaled copy** (`mov edi,1; mov esi,4`, stepped inside an `if`; ui_ntlob.c) is a second counter, `if (line < N) y[line++] = ...;`, not
+  `y[i + 1]`. Two loops with a different bound each: the second bound has its own local (`number`, not `count` again).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
