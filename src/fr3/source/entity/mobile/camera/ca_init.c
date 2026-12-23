@@ -11,7 +11,7 @@
 
 #define CAMERA_MEMORY_POOL 0x20
 
-extern void func_4a1fa0(int player_index, int camera_group);
+extern void set_driver_profile_default_camera(int player_index, int camera_group);
 extern void func_4d4f40(ENTITY *camera, CAMERA_VIEWPORT *viewport);
 extern VECTOR func_4d5220(ENTITY *camera);
 extern void func_4d5810(ENTITY *camera);
@@ -441,11 +441,11 @@ void store_camera_group(ENTITY *en)
 	int player_index = ((DIRECTOR_ENTITY *)director->data)->player_index;
 
 	if (camera_group == 2)
-		func_4a1fa0(player_index, 2);
+		set_driver_profile_default_camera(player_index, 2);
 	else if (camera_group == 3)
-		func_4a1fa0(player_index, 3);
+		set_driver_profile_default_camera(player_index, 3);
 	else if (camera_group == 1)
-		func_4a1fa0(player_index, 1);
+		set_driver_profile_default_camera(player_index, 1);
 }
 
 // FUNCTION: 0x4d3710

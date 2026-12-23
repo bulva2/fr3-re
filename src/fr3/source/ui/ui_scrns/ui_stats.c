@@ -26,9 +26,9 @@ enum DRIVER_STAT_TYPES
 };
 
 extern int get_current_driver_profile_index(void);
-extern wchar_t *func_4a0fb0(int profile);
-extern int func_4a10d0(void);
-extern int func_4a1170(void);
+extern wchar_t *get_driver_profile_name(int profile);
+extern int get_driver_profile_driver_rating(void);
+extern int get_driver_rating_percentage(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
 extern int get_number_of_rewards(int type);
@@ -145,7 +145,7 @@ void set_stats(void)
 void stats_screen_draw_function(UI_OBJECT *obj, int arg)
 {
 	UI_OBJECT *value = stats_value_objects[DRIVER_STAT_TYPE_PERCENTAGE_COMPLETE];
-	float percentage = func_4a1170();
+	float percentage = get_driver_rating_percentage();
 	int number;
 	float width;
 	float x;
@@ -181,7 +181,7 @@ void set_player_stat(void)
 	safe_swprintf(text, 32, L"%s:", get_text(0x48e));
 	fn_set_ui_object_text[text_obj->type](text_obj, text);
 	value = stats_value_objects[DRIVER_STAT_TYPE_PLAYER];
-	name = func_4a0fb0(profile);
+	name = get_driver_profile_name(profile);
 	fn_set_ui_object_text[value->type](value, name);
 }
 
@@ -207,7 +207,7 @@ void set_rating_stat(void)
 	safe_swprintf(text, 32, L"%s:", get_text(0x48d));
 	fn_set_ui_object_text[obj->type](obj, text);
 	obj = stats_value_objects[DRIVER_STAT_TYPE_RATING];
-	rating = func_4a10d0();
+	rating = get_driver_profile_driver_rating();
 	if (!rating)
 		rating = 1;
 	fn_set_ui_object_text_enum[obj->type](obj, driver_rating_info[rating].text_enum);

@@ -52,9 +52,9 @@ extern int get_current_driver_profile_index(void);
 extern RACE_SETUP *func_49c500(void);
 extern int func_49c610(void);
 extern LINKED_LIST_ELEMENT *func_49c750(void);
-extern void func_4a0e50(int profile, int value);
-extern unsigned char func_4a0e70(int profile);
-extern int func_4a1550(void);
+extern void set_driver_profile_multiplayer_catchup_flag(int profile, int value);
+extern unsigned char get_driver_profile_multiplayer_catchup_flag(int profile);
+extern int get_game_skill_level(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
@@ -126,7 +126,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 		race_options.laps = 3;
 		race_options.opponents = 5;
 	}
-	race_options.difficulty = func_4a1550();
+	race_options.difficulty = get_game_skill_level();
 	get_min_max_ai_drivers_for_race(&race_options.minimum_opponents, &race_options.maximum_opponents);
 	race_options.opponents = race_options.opponents < race_options.minimum_opponents ? race_options.minimum_opponents :
 		race_options.opponents > race_options.maximum_opponents ? race_options.maximum_opponents : race_options.opponents;
@@ -144,7 +144,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		int game_type = func_49c610();
 
-		race_options.catch_up = func_4a0e70(get_current_driver_profile_index());
+		race_options.catch_up = get_driver_profile_multiplayer_catchup_flag(get_current_driver_profile_index());
 		if (game_type == 3)
 		{
 			fn_set_ui_object_drawable[race_option_buttons[RACE_OPTION_CATCH_UP]->type](race_option_buttons[RACE_OPTION_CATCH_UP], 1);
@@ -401,7 +401,7 @@ void race_options_select_function(UI_OBJECT *obj, int arg)
 	if (obj == race_options_race_button)
 	{
 		if (func_49c610() == 3)
-			func_4a0e50(get_current_driver_profile_index(), (unsigned char)race_options.catch_up);
+			set_driver_profile_multiplayer_catchup_flag(get_current_driver_profile_index(), (unsigned char)race_options.catch_up);
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x34, race_options.laps);
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x35, race_options.opponents);
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x36, race_options.field);

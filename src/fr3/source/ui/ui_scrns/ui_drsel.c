@@ -16,9 +16,9 @@
 
 extern int get_gameflow_current_ui_module_type(void);
 extern int get_current_driver_profile_index(void);
-extern void func_4a0aa0(int index);
-extern int func_4a0e90(int index);
-extern wchar_t *func_4a0fb0(int index);
+extern void set_driver_profile_to_default_values(int index);
+extern int get_driver_profile_used_flag(int index);
+extern wchar_t *get_driver_profile_name(int index);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
@@ -130,7 +130,7 @@ void drsel_overwrite_function(UI_OBJECT *obj, int arg)
 		{
 			int index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 
-			func_4a0aa0(index);
+			set_driver_profile_to_default_values(index);
 			drsel_update_texts();
 			add_ui_data_item_int(get_ui_data_output_ptr(), 0x19, index);
 			set_game_flow_ui_module_state(2);
@@ -142,7 +142,7 @@ void drsel_overwrite_function(UI_OBJECT *obj, int arg)
 		{
 			int index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 
-			func_4a0aa0(index);
+			set_driver_profile_to_default_values(index);
 			drsel_update_texts();
 			add_ui_data_item_int(get_ui_data_output_ptr(), 0x19, index);
 			set_game_flow_ui_module_state(2);
@@ -163,8 +163,8 @@ void drsel_delete_pressed(EVENT *event)
 {
 	int index = fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object());
 
-	if (func_4a0e90(index))
-		activate_a_popup_box(get_text_with_name(0x513, func_4a0fb0(index)), 1, drsel_overwrite_function, 1);
+	if (get_driver_profile_used_flag(index))
+		activate_a_popup_box(get_text_with_name(0x513, get_driver_profile_name(index)), 1, drsel_overwrite_function, 1);
 }
 
 // FUNCTION: 0x4b2ee0
@@ -188,9 +188,9 @@ void drsel_update_texts(void)
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text(0x47e));
 		func_4a36a0(drsel_screen, 0x64d);
 	}
-	else if (func_4a0e90(index))
+	else if (get_driver_profile_used_flag(index))
 	{
-		wchar_t *profile = func_4a0fb0(index);
+		wchar_t *profile = get_driver_profile_name(index);
 
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text_with_name(0x47f, profile));
 		func_4a36a0(drsel_screen, 0x14a);
@@ -198,22 +198,22 @@ void drsel_update_texts(void)
 	}
 	else
 	{
-		wchar_t *profile = func_4a0fb0(index);
+		wchar_t *profile = get_driver_profile_name(index);
 
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text(0x480));
 		func_4a36a0(drsel_screen, 0x64c);
 	}
 	for (i = 0; i < NUM_DRSEL_BUTTONS; i++)
 	{
-		if (func_4a0e90(i))
-			safe_swprintf(name, 32, L"%d: %s", i + 1, func_4a0fb0(i));
+		if (get_driver_profile_used_flag(i))
+			safe_swprintf(name, 32, L"%d: %s", i + 1, get_driver_profile_name(i));
 		else
 			safe_swprintf(name, 32, L"%d: %s", i + 1, get_text(0x14d));
 		fn_set_ui_object_text[drsel_slot_array[i]->type](drsel_slot_array[i], name);
 	}
 	if (used)
 	{
-		wchar_t *profile = func_4a0fb0(index);
+		wchar_t *profile = get_driver_profile_name(index);
 
 		fn_set_ui_object_text[drsel_delete_string->type](drsel_delete_string, get_text_with_name(0x481, profile));
 	}

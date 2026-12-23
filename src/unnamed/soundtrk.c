@@ -66,7 +66,7 @@ void start_frontend_music(void)
 	if (profile_index < 0)
 		volume = 0.5f;
 	else
-		volume = func_4a16a0(VOLUME_OPTION_MUSIC_FRONTEND);
+		volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND);
 	set_application_menu_music_volume(volume);
 	if (profile_index >= 0 && profile_index < 3)
 		play_next_music_playlist_track(MUSIC_GROUP_ALL);
@@ -76,7 +76,7 @@ void start_frontend_music(void)
 void start_ingame_music(void)
 {
 	register_music_finished_callback_function(soundtrack_ingame_finished_callback);
-	set_application_ingame_music_volume(func_4a16a0(VOLUME_OPTION_MUSIC_INGAME));
+	set_application_ingame_music_volume(get_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME));
 	play_next_music_playlist_track(MUSIC_GROUP_ALL);
 }
 

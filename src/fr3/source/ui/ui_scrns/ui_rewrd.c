@@ -55,8 +55,8 @@ extern OBJECT_3D_BOUNDS *func_43e200(object_3d_id_number id);
 extern void *func_43e260(object_3d_id_number id);
 extern REWARD *func_49c6e0(void);											/* the first reward won, if any */
 extern REWARD *func_49c700(void);											/* the second */
-extern int func_4a27a0(int a);
-extern char *func_4a2830(int reward_type, int index);
+extern int get_number_of_challenges_won(int a);
+extern char *get_reward_filename(int reward_type, int index);
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
 extern void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, int unused);
@@ -598,7 +598,7 @@ void show_challenge_reward(int slot, int only_one, int index)
 			fn_set_ui_object_drawable[reward_bottom_bar->type](reward_bottom_bar, 0);
 		}
 		update_asynchronous_file_system(0);
-		get_challenge_reward_graphics_filename(func_4a27a0(1), filename);
+		get_challenge_reward_graphics_filename(get_number_of_challenges_won(1), filename);
 		reward_graphics = func_4238c0(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), filename, -1, 2);
 		reward_track_graphics = func_4238c0(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\TRACKS\\GRAPHICS", -1, 2);
 		fn_set_ui_object_draw_function[reward_graphic1->type](reward_graphic1, challenge_reward_draw_function);
@@ -653,7 +653,7 @@ void show_trophy_reward(int slot, int only_one, unsigned int index)
 			break;
 	}
 	fn_set_ui_object_text[reward_name->type](reward_name, get_text(text_enum));
-	name = func_4a2830(12, index);
+	name = get_reward_filename(12, index);
 	set_ui_3d_object_path(reward_3d_object, "3ddata\\ui\\");
 	set_ui_3d_object_name(reward_3d_object, name, 0, 0);
 	set_ui_3d_object_loaded_function(reward_3d_object, reward_trophy_loaded_function);
@@ -707,7 +707,7 @@ void show_challenge_theme_reward(int slot, int only_one, int index)
 	fn_set_ui_object_drawable[reward_scene_area->type](reward_scene_area, 1);
 	fn_set_ui_object_text[reward_name->type](reward_name, get_text(challenge_theme_info[index].challenge_theme_enum));
 	set_ui_3d_object_path(reward_3d_object, "3ddata\\ui\\");
-	set_ui_3d_object_name(reward_3d_object, func_4a2830(9, index), 0, 0);
+	set_ui_3d_object_name(reward_3d_object, get_reward_filename(9, index), 0, 0);
 	set_ui_3d_object_loaded_function(reward_3d_object, reward_trophy_loaded_function);
 	set_ui_3d_object_draw_function(reward_3d_object, reward_3d_object_draw_function);
 }

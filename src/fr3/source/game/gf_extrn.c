@@ -51,8 +51,8 @@ extern void check_no_entities_in_use(void);
 extern void func_4d1d30(void);
 extern void initialise_gameflow(void);
 extern void deinitialise_gameflow(void);
-extern void func_4a0360(void);
-extern void func_4a0d60(void);
+extern void initialise_game_data(void);
+extern void deinitialise_game_data(void);
 extern void deinitialise_race_components(int x);
 extern void set_gameflow_new_render_set_type(int x);
 extern void set_gameflow_gameflow_type(int x);
@@ -93,7 +93,7 @@ void initialise_game_components(void)
 	create_world_entity();
 	func_4d1d30();
 	initialise_gameflow();
-	func_4a0360();
+	initialise_game_data();
 }
 
 // FUNCTION: 0x49edc0
@@ -102,7 +102,7 @@ void deinitialise_game_components(void)
 	if (gameflow->race_state != 4)
 		deinitialise_race_components(0);
 	deinitialise_gameflow();
-	func_4a0d60();
+	deinitialise_game_data();
 	destroy_world_entity();
 	check_no_entities_in_use();
 }

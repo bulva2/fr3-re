@@ -42,10 +42,10 @@ extern char *get_joystick_list_name(int index);
 extern int find_joystick_in_list(GUID *guid);
 extern int get_device_type(const GUID *guid);
 extern int func_49c9a0(void);								/* the player whose options these are */
-extern int func_4a12f0(int player);							/* the driver profile's settings */
-extern int func_4a17f0(int player);
-extern GUID *func_4a1890(int player);
-extern int func_4a1a00(int player);
+extern int get_driver_profile_pressure_sensitive_button_enabled(int player);							/* the driver profile's settings */
+extern int get_driver_profile_controller_type(int player);
+extern GUID *get_driver_profile_device_guid(int player);
+extern int get_driver_profile_controller_vibration(int player);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2cc0(UI_OBJECT *screen, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
@@ -132,13 +132,13 @@ void ctrls_screen_notify_function(UI_OBJECT *obj, int arg)
 		UI_OBJECT *moving_window = get_ui_object(obj, L"MOVINGWINDOW");
 		UI_OBJECT *control_window;
 
-		ctrls_controller_type = func_4a17f0(player);
-		ctrls_vibration = func_4a1a00(player);
-		ctrls_pressure = func_4a12f0(player);
+		ctrls_controller_type = get_driver_profile_controller_type(player);
+		ctrls_vibration = get_driver_profile_controller_vibration(player);
+		ctrls_pressure = get_driver_profile_pressure_sensitive_button_enabled(player);
 		if (ctrls_controller_type == CONTROLLER_TYPE_KEYBOARD)
 			ctrls_joystick = NO_JOYSTICK;
 		else
-			ctrls_joystick = find_joystick_in_list(func_4a1890(player));
+			ctrls_joystick = find_joystick_in_list(get_driver_profile_device_guid(player));
 		fn_set_ui_object_virtual_y[moving_window->type](moving_window, 0.065f);
 		control_window = get_ui_object(obj, L"CONTROL_WINDOW");
 		fn_set_ui_object_virtual_y[control_window->type](control_window, WINDOW_Y);
@@ -579,7 +579,7 @@ int ctrls_check_joystick_in_use(void)
 
 		if (player == 0)
 			other_player = 1;
-		if (find_joystick_in_list(func_4a1890(other_player)) == ctrls_joystick)
+		if (find_joystick_in_list(get_driver_profile_device_guid(other_player)) == ctrls_joystick)
 			return 1;
 	}
 	return 0;

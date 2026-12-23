@@ -49,7 +49,7 @@ extern int func_49c630(void);
 extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
 extern RACE_RESULTS *func_49c7d0(void);
 extern RGB_COLOUR ui_difficulty_level_colour[];
-extern int func_4a1550(void);												/* difficulty level */
+extern int get_game_skill_level(void);												/* difficulty level */
 extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern void func_52e010(float time, wchar_t *buffer);
 
@@ -330,7 +330,7 @@ void game_mode_race_results(void)
 	}
 	if (mode != 3 && mode != 6)
 	{
-		int difficulty_level = func_4a1550();
+		int difficulty_level = get_game_skill_level();
 		RGB_COLOUR colour = ui_difficulty_level_colour[difficulty_level - 1];
 		UI_OBJECT *item;
 

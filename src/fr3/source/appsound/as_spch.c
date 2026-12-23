@@ -65,7 +65,7 @@ typedef struct
 } SPEECH_LANGUAGE;
 
 extern int get_current_language(void);
-extern int func_4a10d0(void);
+extern int get_driver_profile_driver_rating(void);
 extern int get_replay_mode(void);
 
 SPEECH_LANGUAGE speech_languages[] =
@@ -423,7 +423,7 @@ void play_application_speech_start(int type)
 // FUNCTION: 0x51ddb0
 void play_application_speech_driver_rating(void)
 {
-	int type = func_4a10d0();
+	int type = get_driver_profile_driver_rating();
 	int speech = SPEECH_SAMPLE_INVALID;
 
 	switch (type)

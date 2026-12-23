@@ -27,10 +27,10 @@ extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
 extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
-extern float func_4a14a0(void);
-extern float func_4a14c0(void);
-extern float func_4a14e0(void);
-extern int func_4a1eb0(void);
+extern float get_driver_profile_best_drifting_distance(void);
+extern float get_driver_profile_best_wheel_spin_time(void);
+extern float get_driver_profile_best_air_distance(void);
+extern int get_driver_profile_speed_units(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
@@ -243,9 +243,9 @@ void update_driver_highscores_skills(void)
 	fn_set_ui_object_text[obj->type](obj, get_text(0x1dd));
 	obj = get_ui_object(titles, L"RECORD_VALUE");
 	fn_set_ui_object_text[obj->type](obj, get_text(0x2a9));
-	values[0] = func_4a14e0();
-	values[1] = func_4a14a0();
-	values[2] = func_4a14c0();
+	values[0] = get_driver_profile_best_air_distance();
+	values[1] = get_driver_profile_best_drifting_distance();
+	values[2] = get_driver_profile_best_wheel_spin_time();
 	for (i = 1; i < NUM_SKILLS; i++)
 	{
 		obj = get_ui_object(driver_highscores_skill[i], L"RECORD_NAME");
@@ -253,7 +253,7 @@ void update_driver_highscores_skills(void)
 		obj = get_ui_object(driver_highscores_skill[i], L"RECORD_VALUE");
 		if (i != SKILL_WHEEL_SPIN)
 		{
-			if (func_4a1eb0() == 1)
+			if (get_driver_profile_speed_units() == 1)
 				safe_swprintf(text, 128, L"%0.0f %s", values[i - 1], get_text(0x307));
 			else
 				safe_swprintf(text, 128, L"%0.0f %s", values[i - 1] * FEET_PER_METRE, get_text(0x302));

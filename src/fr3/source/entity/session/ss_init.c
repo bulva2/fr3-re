@@ -10,7 +10,7 @@
 #include <gametype.h>
 #include <soundeff.h>
 
-extern int func_4a1550(void);
+extern int get_game_skill_level(void);
 extern void initialise_car_catchup_values(ENTITY *car);
 extern ENTITY *get_session_entity(void);
 extern float get_standard_ai_mod_tuning_value(char *name, int car_group, int index);
@@ -47,7 +47,7 @@ void initialise_session_data(ENTITY *session_en, int number_of_players, int car_
 	((SESSION_ENTITY *)session_en->data)->data_64 = 200.0f;
 	((SESSION_ENTITY *)session_en->data)->race_timer = 2.25f;
 	if (number_of_players > 0)
-		((SESSION_ENTITY *)session_en->data)->difficulty_level = func_4a1550();
+		((SESSION_ENTITY *)session_en->data)->difficulty_level = get_game_skill_level();
 	else
 		((SESSION_ENTITY *)session_en->data)->difficulty_level = 2;
 	tag_file_ptr = load_game_tag_memory_file(0x2b, "gamedata", 0, application_file_tags, 0x16b);

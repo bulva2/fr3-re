@@ -49,16 +49,16 @@ typedef struct
 
 extern void debug_printf(const char *format, ...);
 extern int func_49c9a0(void);
-extern int func_4a12f0(int player);							/* the driver profile's settings */
-extern int func_4a17f0(int player);
-extern GUID *func_4a1890(int player);
-extern int func_4a1a00(int player);
-extern int func_4a1a80(int player);
-extern float func_4a1b90(int player);
-extern float func_4a1c30(int player);
-extern float func_4a1cd0(int player);
-extern float func_4a1d70(int player);
-extern float func_4a1e10(int player);
+extern int get_driver_profile_pressure_sensitive_button_enabled(int player);							/* the driver profile's settings */
+extern int get_driver_profile_controller_type(int player);
+extern GUID *get_driver_profile_device_guid(int player);
+extern int get_driver_profile_controller_vibration(int player);
+extern int get_driver_profile_force_feedback_enabled(int player);
+extern float get_driver_profile_force_feedback_strength(int player);
+extern float get_driver_profile_joystick_deadzone(int player);
+extern float get_driver_profile_joystick_linearity(int player);
+extern float get_driver_profile_steering_wheel_deadzone(int player);
+extern float get_driver_profile_steering_wheel_linearity(int player);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
 extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
@@ -131,32 +131,32 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		current_wheel_slider = 0;
 		wheel_player = func_49c9a0();
-		wheel_controller_type = func_4a17f0(wheel_player);
+		wheel_controller_type = get_driver_profile_controller_type(wheel_player);
 		for (i = 1; i < NUM_WHEEL_BUTTONS; i++)
 		{
 			switch (i)
 			{
 				case WHEEL_BUTTON_VIBRATION:
-					wheel_button_value[i] = func_4a1a00(wheel_player);
+					wheel_button_value[i] = get_driver_profile_controller_vibration(wheel_player);
 					break;
 				case WHEEL_BUTTON_PRESSURE:
-					wheel_button_value[i] = func_4a12f0(wheel_player);
+					wheel_button_value[i] = get_driver_profile_pressure_sensitive_button_enabled(wheel_player);
 					break;
 				case WHEEL_BUTTON_FFENABLED:
-					wheel_button_value[i] = func_4a1a80(wheel_player);
+					wheel_button_value[i] = get_driver_profile_force_feedback_enabled(wheel_player);
 					break;
 				case WHEEL_BUTTON_FFSTRENGTH:
-					wheel_button_value[i] = (int)floor(func_4a1b90(wheel_player) * 10.0f + 0.5f);
+					wheel_button_value[i] = (int)floor(get_driver_profile_force_feedback_strength(wheel_player) * 10.0f + 0.5f);
 					break;
 				case WHEEL_BUTTON_DEADZONE:
 					switch (wheel_controller_type)
 					{
 						case 2:
 						default:
-							wheel_button_value[i] = (int)floor(func_4a1c30(wheel_player) * 10.0f + 0.5f);
+							wheel_button_value[i] = (int)floor(get_driver_profile_joystick_deadzone(wheel_player) * 10.0f + 0.5f);
 							break;
 						case 3:
-							wheel_button_value[i] = (int)floor(func_4a1d70(wheel_player) * 10.0f + 0.5f);
+							wheel_button_value[i] = (int)floor(get_driver_profile_steering_wheel_deadzone(wheel_player) * 10.0f + 0.5f);
 							break;
 					}
 					break;
@@ -165,10 +165,10 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 					{
 						case 2:
 						default:
-							wheel_button_value[i] = (int)floor(func_4a1cd0(wheel_player) * 10.0f + 0.5f);
+							wheel_button_value[i] = (int)floor(get_driver_profile_joystick_linearity(wheel_player) * 10.0f + 0.5f);
 							break;
 						case 3:
-							wheel_button_value[i] = (int)floor(func_4a1e10(wheel_player) * 10.0f + 0.5f);
+							wheel_button_value[i] = (int)floor(get_driver_profile_steering_wheel_linearity(wheel_player) * 10.0f + 0.5f);
 							break;
 					}
 					break;
@@ -196,7 +196,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 				update_wheel_slider(&wheel_slider[i], wheel_button_value[i]);
 		}
 		set_ui_selected_object(wheel_button[WHEEL_BUTTON_FFENABLED]);
-		if (get_force_feedback_by_guid(func_4a1890(wheel_player)))
+		if (get_force_feedback_by_guid(get_driver_profile_device_guid(wheel_player)))
 		{
 			value = get_ui_object(wheel_screen, L"FFENABLED_VALUE");
 			wheel_button_value[WHEEL_BUTTON_FFENABLED] = 0;

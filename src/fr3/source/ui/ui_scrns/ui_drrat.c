@@ -25,13 +25,13 @@ typedef struct
 
 extern int func_49c630(void);										/* type of the Ford challenge */
 extern LINKED_LIST_ELEMENT *func_49c770(int player);
-extern int func_4a10d0(void);
-extern int func_4a10f0(void);
-extern int func_4a11f0(int position);
-extern int func_4a1200(int difficulty);
-extern int func_4a1250(int from_rating, int to_rating);
-extern int func_4a2740(int id);
-extern int func_4a2790(int id);
+extern int get_driver_profile_driver_rating(void);
+extern int get_driver_rating_level_percentage(void);
+extern int get_competition_position_points(int position);
+extern int get_challenge_trophy_points(int difficulty);
+extern int get_driver_rating_points_difference(int from_rating, int to_rating);
+extern int get_competition_result(int id);
+extern int get_challenge_result(int id);
 extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern void func_4a38a0(UI_OBJECT *obj, int a);
 
@@ -274,13 +274,13 @@ void drrat_setup_screen(void)
 		fn_set_ui_object_text[ui_drrat_text_max->type](ui_drrat_text_max, get_text(0x10e));
 		fn_set_ui_object_text[ui_drrat_text_mid->type](ui_drrat_text_mid, get_text(0x10f));
 		fn_set_ui_object_text[ui_drrat_text_min->type](ui_drrat_text_min, get_text(0x10d));
-		ui_drrat_previous_trophy = func_4a2790(func_49c770(0)->element_id);
+		ui_drrat_previous_trophy = get_challenge_result(func_49c770(0)->element_id);
 		ui_drrat_best_previous_pos = -1;
-		rating = func_4a10d0();
+		rating = get_driver_profile_driver_rating();
 		if (!rating)
 			rating = 1;
 		ui_drrat_rank_type = rating - 1;
-		ui_drrat_level_progress = func_4a10f0();
+		ui_drrat_level_progress = get_driver_rating_level_percentage();
 		func_527400();
 		drrat_setup_difficulty_stages();
 	}
@@ -294,12 +294,12 @@ void drrat_setup_screen(void)
 		fn_set_ui_object_text[ui_drrat_text_min->type](ui_drrat_text_min, get_text(0x491));
 		competition = get_current_competition();
 		ui_drrat_previous_trophy = 0;
-		ui_drrat_best_previous_pos = func_4a2740(competition->id);
-		rating = func_4a10d0();
+		ui_drrat_best_previous_pos = get_competition_result(competition->id);
+		rating = get_driver_profile_driver_rating();
 		if (!rating)
 			rating = 1;
 		ui_drrat_rank_type = rating - 1;
-		ui_drrat_level_progress = func_4a10f0();
+		ui_drrat_level_progress = get_driver_rating_level_percentage();
 		update_competition_results();
 		drrat_setup_position_stages();
 	}
@@ -322,7 +322,7 @@ void drrat_empty_function2(void)
 // FUNCTION: 0x4d08c0
 void drrat_setup_difficulty_stages(void)
 {
-	int difficulty = func_4a2790(func_49c770(0)->element_id);
+	int difficulty = get_challenge_result(func_49c770(0)->element_id);
 
 	drrat_enable_points_bar(ui_drrat_max_bar, 0);
 	drrat_enable_points_bar(ui_drrat_mid_bar, 0);
@@ -366,7 +366,7 @@ void drrat_setup_difficulty_stages(void)
 // FUNCTION: 0x4d0a00
 void drrat_setup_position_stages(void)
 {
-	int position = func_4a2740(get_current_competition()->id);
+	int position = get_competition_result(get_current_competition()->id);
 
 	drrat_enable_points_bar(ui_drrat_max_bar, 0);
 	drrat_enable_points_bar(ui_drrat_min_bar, 0);
@@ -621,21 +621,21 @@ void drrat_calculate_points(void)
 	ford_type = func_49c630();
 	if (race_type == 2 && ford_type == 2)
 	{
-		ui_drrat_min_points = (float)func_4a1200(1);
-		ui_drrat_mid_points = (float)func_4a1200(2) - ui_drrat_min_points;
+		ui_drrat_min_points = (float)get_challenge_trophy_points(1);
+		ui_drrat_mid_points = (float)get_challenge_trophy_points(2) - ui_drrat_min_points;
 		points = ui_drrat_mid_points + ui_drrat_min_points;
-		ui_drrat_max_points = (float)func_4a1200(3) - points;
+		ui_drrat_max_points = (float)get_challenge_trophy_points(3) - points;
 	}
 	else
 	{
-		ui_drrat_min_points = (float)func_4a11f0(3);
-		ui_drrat_mid_points = (float)func_4a11f0(2) - ui_drrat_min_points;
+		ui_drrat_min_points = (float)get_competition_position_points(3);
+		ui_drrat_mid_points = (float)get_competition_position_points(2) - ui_drrat_min_points;
 		points = ui_drrat_mid_points + ui_drrat_min_points;
-		ui_drrat_max_points = (float)func_4a11f0(1) - points;
+		ui_drrat_max_points = (float)get_competition_position_points(1) - points;
 	}
 	from_rating = ui_drrat_rank_type + 1;
 	to_rating = ui_drrat_rank_type + 2;
-	range = func_4a1250(from_rating, to_rating);
+	range = get_driver_rating_points_difference(from_rating, to_rating);
 	ui_drrat_min_points /= range;
 	ui_drrat_mid_points /= range;
 	ui_drrat_max_points /= range;
@@ -644,9 +644,9 @@ void drrat_calculate_points(void)
 // FUNCTION: 0x4d1260
 void drrat_convert_remaining_percentage(int from_rating, int to_rating)
 {
-	float points = func_4a1250(from_rating, to_rating) * drrat_remaining_percentage;
+	float points = get_driver_rating_points_difference(from_rating, to_rating) * drrat_remaining_percentage;
 
-	drrat_remaining_percentage = points / func_4a1250(to_rating, to_rating + 1);
+	drrat_remaining_percentage = points / get_driver_rating_points_difference(to_rating, to_rating + 1);
 }
 
 // FUNCTION: 0x4d12a0

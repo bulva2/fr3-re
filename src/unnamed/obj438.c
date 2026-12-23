@@ -25,7 +25,7 @@ void func_4ec8b0(ENTITY *session)
 		{
 			CAR_DATA_208 *data_208 = ((CAR_ENTITY *)car->data)->data_208;
 			int value = (int)(((CAR_ENTITY *)car->data)->best_lap_time * 1000.0f);
-			int b = func_4a1020();
+			int b = get_driver_profile_high_score_name();
 			int a = *(int *)(data + 0x50);
 
 			insert_highscore_into_highscore_table(a, b, data_208->data_44, data_208->data_154, value);

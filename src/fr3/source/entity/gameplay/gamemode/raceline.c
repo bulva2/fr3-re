@@ -70,7 +70,7 @@ extern void func_496530(void (*function)(ENTITY *car));
 extern int func_49c5b0(void);
 extern int func_49c5c0(void);
 extern int func_49c5e0(void);
-extern int func_4a1550(void);
+extern int get_game_skill_level(void);
 extern void give_car_to_player(ENTITY *car);
 extern int func_528750(float interpolant, int vertex);
 extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
@@ -113,7 +113,7 @@ void initialise_raceline_gameplay(void)
 	car_data = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208;
 	track = get_database_track_data(func_49c580());
 	raceline_data.target_time = get_target_lap_time(track, car_data->data_158, 3);
-	switch (func_4a1550())
+	switch (get_game_skill_level())
 	{
 		case 1:
 			raceline_data.target_time *= 1.5f;

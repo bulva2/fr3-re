@@ -37,7 +37,7 @@ enum VOLUME_OPTIONS
 	VOLUME_OPTION_SPEECH
 };
 
-extern float func_4a16a0(int option);
+extern float get_driver_profile_volume(int option);
 
 extern void initialise_application_sound_system(void);
 extern void deinitialise_application_sound_system(void);

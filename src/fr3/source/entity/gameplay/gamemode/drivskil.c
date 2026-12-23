@@ -53,7 +53,7 @@ extern void func_49c8e0(int number_hit);
 extern void func_49c8f0(int number_missed);
 extern void func_49c900(int number_passed);
 extern void func_49c910(int number_of_bonuses);
-extern int func_4a1550(void);
+extern int get_game_skill_level(void);
 extern float func_4e8ae0(ENTITY *car);
 extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
@@ -102,7 +102,7 @@ void initialise_driving_skills_gameplay(float unused1, float unused2)
 	driving_skills_data.player_one = gameplay_get_player(0);
 	track_name = func_49c580();
 	car_group = ((CAR_ENTITY *)driving_skills_data.player_one->data)->data_208->data_158;
-	difficulty = func_4a1550();
+	difficulty = get_game_skill_level();
 	driving_skills_data.time_multiplier = get_difficulty_multiplier(GAME_TYPE_DRIVING_SKILLS, difficulty, 1);
 	driving_skills_data.gate_multiplier = get_difficulty_multiplier(GAME_TYPE_DRIVING_SKILLS, difficulty, 2);
 	driving_skills_data.fifth_gate_multiplier = get_difficulty_multiplier(GAME_TYPE_DRIVING_SKILLS, difficulty, 3);
@@ -371,7 +371,7 @@ void draw_driving_skills_icons(void)
 	float height;
 	float scale;
 
-	if (func_4a1e70() == 2)
+	if (get_driver_profile_screen_mode() == 2)
 		aspect_ratio = 16.0f / 9.0f;
 	else
 		aspect_ratio = 4.0f / 3.0f;

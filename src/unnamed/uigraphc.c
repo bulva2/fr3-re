@@ -31,8 +31,8 @@ extern LINKED_LIST *get_car_database(void);
 extern int get_number_of_items_in_car_database(void);
 extern void func_421630(int flag);
 extern void *func_423c40(MEMORY_POOL pool, void *collection, char *name);
-extern int func_4a20f0(int livery, int car_id);
-extern int func_4a2120(UI_CAR_DATA *car, int livery_type);
+extern int get_driver_profile_selected_car_livery(int livery, int car_id);
+extern int get_valid_car_livery_index_from_car_livery_type(UI_CAR_DATA *car, int livery_type);
 
 CAR_LIVERY_GRAPHICS *car_livery_graphics;
 void *pc_key_c_graphic;
@@ -135,7 +135,7 @@ void *get_car_graphic(int car_id)
 // FUNCTION: 0x4a51a0
 void *get_car_selected_livery_graphic(UI_CAR_DATA *car, int livery)
 {
-	int index = func_4a2120(car, func_4a20f0(livery, car->id));
+	int index = get_valid_car_livery_index_from_car_livery_type(car, get_driver_profile_selected_car_livery(livery, car->id));
 
 	if (car_livery_graphics[car->id][index])
 		return car_livery_graphics[car->id][index];

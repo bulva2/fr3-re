@@ -34,7 +34,7 @@ extern void func_49c820(int player, int won);
 extern void func_49c8a0(int player, float time);
 extern void func_49c8c0(float time);
 extern void func_49c940(int car);
-extern int func_4a1550(void);
+extern int get_game_skill_level(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
 extern void func_52e010(float time, wchar_t *buffer);
@@ -67,7 +67,7 @@ void initialise_timeattack_gameplay(void)
 	timeattack_data.player_one = gameplay_get_player(0);
 	car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->data_208;
 	track_name = func_49c580();
-	timeattack_data.required_time = get_timeattack_required_time(car_data->data_158, track_name, func_4a1550());
+	timeattack_data.required_time = get_timeattack_required_time(car_data->data_158, track_name, get_game_skill_level());
 	timeattack_data.lap_time_to_beat = timeattack_data.required_time;
 	if (func_49c610() == 2 && func_49c630() == 3)
 		timeattack_data.continue_until_end_flag = 1;

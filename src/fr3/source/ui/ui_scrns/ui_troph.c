@@ -79,7 +79,7 @@ extern void show_info_strip(wchar_t *title, wchar_t *message, int reset);
 extern void hide_info_strip(void);
 extern int stricmp(const char *a, const char *b);
 extern OBJECT_3D_BOUNDS *func_43e200(object_3d_id_number id);
-extern char *func_4a2830(int reward_type, int index);
+extern char *get_reward_filename(int reward_type, int index);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
 extern void func_4a3990(UI_OBJECT *screen, int a);
@@ -787,7 +787,7 @@ void set_trophy_icon_graphics(void)
 	}
 	for (i = 0; i < NUM_SHIELDS; i++)
 	{
-		char *name = func_4a2830(REWARD_TYPE_SHIELD, shield_types[i]);
+		char *name = get_reward_filename(REWARD_TYPE_SHIELD, shield_types[i]);
 		UI_OBJECT *icon;
 		void *graphic;
 
@@ -802,7 +802,7 @@ void set_trophy_icon_graphics(void)
 	}
 	for (i = 0; i < NUM_CUPS; i++)
 	{
-		char *name = func_4a2830(REWARD_TYPE_CUP, i + 1);
+		char *name = get_reward_filename(REWARD_TYPE_CUP, i + 1);
 		UI_OBJECT *icon;
 		void *graphic;
 
@@ -817,7 +817,7 @@ void set_trophy_icon_graphics(void)
 	}
 	for (i = 0; i < NUM_TROPHIES; i++)
 	{
-		char *name = func_4a2830(REWARD_TYPE_TROPHY, trophy_types[i]);
+		char *name = get_reward_filename(REWARD_TYPE_TROPHY, trophy_types[i]);
 		UI_OBJECT *icon;
 		void *graphic;
 

@@ -13,7 +13,7 @@
 extern int func_49c630(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
-extern int func_4a0de0(int type);
+extern int get_driver_profile_item_used_before(int type);
 
 #define NUM_FORD_BUTTONS 6
 
@@ -93,15 +93,15 @@ void ford_select_function(UI_OBJECT *obj, int arg)
 	switch (type)
 	{
 		case 2:
-			if (func_4a0de0(1))
+			if (get_driver_profile_item_used_before(1))
 				play_application_direct_speech(0x81);
 			break;
 		case 3:
-			if (func_4a0de0(2))
+			if (get_driver_profile_item_used_before(2))
 				play_application_direct_speech(0x8a);
 			break;
 		case 1:
-			if (func_4a0de0(3))
+			if (get_driver_profile_item_used_before(3))
 				play_application_direct_speech(0x9b);
 			break;
 		case 4:

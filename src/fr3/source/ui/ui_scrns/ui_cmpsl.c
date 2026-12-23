@@ -31,8 +31,8 @@ extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colou
 extern int get_reward_unlocked(int type, int index);
 extern int func_49c6a0(void);
 extern int func_49c7b0(void);
-extern int func_4a0de0(int type);
-extern int func_4a2740(int id);
+extern int get_driver_profile_item_used_before(int type);
+extern int get_competition_result(int id);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
 extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
@@ -118,7 +118,7 @@ void competition_select_notify_function(UI_OBJECT *obj, int arg)
 	set_competition_select_text();
 	if (func_49c6a0() == 1)
 		return;
-	if (func_4a0de0(3))
+	if (get_driver_profile_item_used_before(3))
 		return;
 	a_message_box_with_function(get_text(0x1c5), (UI_OBJECT_NOTIFY_FUNCTION)stop_application_speech);
 	play_application_direct_speech(0xb1);
@@ -373,7 +373,7 @@ void set_competition_select_icons(void)
 		{
 			if (unlocked)
 			{
-				switch (func_4a2740(id))
+				switch (get_competition_result(id))
 				{
 					case 0:
 						fn_set_ui_object_colour[competition_select_icon[i]->type](competition_select_icon[i],
@@ -456,10 +456,10 @@ void set_competition_select_text(void)
 			if (get_competition_current_comp_id() == id && competition_has_more_stages() && get_competition_current_stage())
 				safe_swprintf(state, 128, L"%s", get_text(0x583));
 			else
-				safe_swprintf(state, 128, L"%s", get_text(position_texts[func_4a2740(current_competition + 1)]));
+				safe_swprintf(state, 128, L"%s", get_text(position_texts[get_competition_result(current_competition + 1)]));
 		}
 		else
-			safe_swprintf(state, 128, L"%s", get_text(position_texts[func_4a2740(current_competition + 1)]));
+			safe_swprintf(state, 128, L"%s", get_text(position_texts[get_competition_result(current_competition + 1)]));
 	}
 	else
 		safe_swprintf(state, 128, L"%s", get_text(0x1d3));

@@ -33,9 +33,9 @@
 
 extern int func_49c960(void);
 extern void func_49ca30(int x);
-extern void func_4a1650(int option, float volume);
-extern float func_4a16a0(int option);
-extern int func_4a1700(void);
+extern void set_driver_profile_volume(int option, float volume);
+extern float get_driver_profile_volume(int option);
+extern int get_driver_profile_sound_output_type(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
@@ -251,22 +251,22 @@ void get_audio_button_value(int button_id)
 	switch (button_id)
 	{
 		case AUDIO_BUTTON_ENGINE:
-			audio_button_values[button_id] = (int)floor(func_4a16a0(VOLUME_OPTION_SOUND_EFFECTS) * 10.0f + 0.5f);
+			audio_button_values[button_id] = (int)floor(get_driver_profile_volume(VOLUME_OPTION_SOUND_EFFECTS) * 10.0f + 0.5f);
 			break;
 		case AUDIO_BUTTON_MENU_MUSIC:
-			audio_button_values[button_id] = (int)floor(func_4a16a0(VOLUME_OPTION_MUSIC_FRONTEND) * 10.0f + 0.5f);
+			audio_button_values[button_id] = (int)floor(get_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND) * 10.0f + 0.5f);
 			break;
 		case AUDIO_BUTTON_SPEECH:
-			audio_button_values[button_id] = (int)floor(func_4a16a0(VOLUME_OPTION_SPEECH) * 10.0f + 0.5f);
+			audio_button_values[button_id] = (int)floor(get_driver_profile_volume(VOLUME_OPTION_SPEECH) * 10.0f + 0.5f);
 			break;
 		case AUDIO_BUTTON_AUDIO_OUTPUT:
-			audio_button_values[button_id] = func_4a1700();
+			audio_button_values[button_id] = get_driver_profile_sound_output_type();
 			break;
 		case AUDIO_BUTTON_SOUNDTRACK:
 			audio_button_values[button_id] = 0;
 			break;
 		case AUDIO_BUTTON_INGAME_MUSIC:
-			audio_button_values[button_id] = (int)floor(func_4a16a0(VOLUME_OPTION_MUSIC_INGAME) * 10.0f + 0.5f);
+			audio_button_values[button_id] = (int)floor(get_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME) * 10.0f + 0.5f);
 			break;
 		default:
 #line 610 "\fr3\source\ui\ui_scrns\ui_audio.c"
@@ -321,7 +321,7 @@ void increase_audio_button_value(int button_id)
 			audio_button_values[button_id] = (int)new_music_volume;
 			volume = audio_button_values[button_id] * 0.1f;
 			func_49ca30(1);
-			func_4a1650(VOLUME_OPTION_MUSIC_FRONTEND, volume);
+			set_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND, volume);
 			break;
 		case AUDIO_BUTTON_AUDIO_OUTPUT:
 		case AUDIO_BUTTON_SOUNDTRACK:
@@ -371,7 +371,7 @@ void decrease_audio_button_value(int button_id)
 			volume = audio_button_values[button_id];
 			volume = volume / MAX_VOLUME;
 			func_49ca30(1);
-			func_4a1650(VOLUME_OPTION_MUSIC_FRONTEND, volume);
+			set_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND, volume);
 			break;
 		case AUDIO_BUTTON_AUDIO_OUTPUT:
 		case AUDIO_BUTTON_SOUNDTRACK:

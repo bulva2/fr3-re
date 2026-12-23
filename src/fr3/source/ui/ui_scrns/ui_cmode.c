@@ -17,7 +17,7 @@ extern LINKED_LIST *get_gameplay_database(void);
 extern int get_reward_unlocked(int type, int index);
 extern int func_49c610(void);
 extern int func_49c6a0(void);
-extern int func_4a0de0(int type);
+extern int get_driver_profile_item_used_before(int type);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
 extern void func_4a36b0(UI_OBJECT *screen);
@@ -128,13 +128,13 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	if (mode == 3)
 	{
-		if (!func_4a0de0(4))
+		if (!get_driver_profile_item_used_before(4))
 		{
 			a_message_box_with_function(get_text(0x1c4), stop_application_speech);
 			play_application_direct_speech(0xbb);
 		}
 	}
-	else if (!func_4a0de0(2))
+	else if (!get_driver_profile_item_used_before(2))
 	{
 		a_message_box_with_function(get_text(0x1c3), stop_application_speech);
 		play_application_direct_speech(0xb0);

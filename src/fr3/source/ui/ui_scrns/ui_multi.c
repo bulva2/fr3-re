@@ -11,7 +11,7 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 
-extern int func_4a0de0(int type);
+extern int get_driver_profile_item_used_before(int type);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
 
@@ -101,7 +101,7 @@ void multi_select_function(UI_OBJECT *obj, int arg)
 			play_application_direct_speech(0xbc);
 			break;
 		case 3:
-			if (func_4a0de0(4))
+			if (get_driver_profile_item_used_before(4))
 				play_application_direct_speech(0xc5);
 			break;
 		default:

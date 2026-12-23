@@ -27,9 +27,9 @@ typedef struct
 } GAME_OPTIONS;
 
 extern int get_gameflow_current_ui_module_type(void);
-extern int func_4a0f30(void);
-extern int func_4a1350(void);
-extern int func_4a1530(UI_OBJECT *window);
+extern int get_autosave_enabled(void);
+extern int get_driver_profile_automatic_gearbox_enabled(void);
+extern int get_driver_profile_skill_level(UI_OBJECT *window);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
@@ -90,9 +90,9 @@ void game_options_screen_notify_function(UI_OBJECT *obj, int arg)
 
 		func_4a4d40(game_options_bottom_bar);
 		window = get_ui_object(game_options_screen, L"MOVINGWINDOW");
-		game_options.window = func_4a1530(window);
-		game_options.save = func_4a0f30();
-		game_options.gears = func_4a1350();
+		game_options.window = get_driver_profile_skill_level(window);
+		game_options.save = get_autosave_enabled();
+		game_options.gears = get_driver_profile_automatic_gearbox_enabled();
 		fn_set_ui_object_virtual_y[window->type](window, -0.2f);
 		if (get_gameflow_current_ui_module_type() == 13)
 		{

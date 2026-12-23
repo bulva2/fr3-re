@@ -198,7 +198,7 @@ void initialise_application_sound_effect_volume(void)
 	if (get_current_driver_profile_index() < 0)
 		volume = 0.5f;
 	else
-		volume = func_4a16a0(VOLUME_OPTION_SOUND_EFFECTS);
+		volume = get_driver_profile_volume(VOLUME_OPTION_SOUND_EFFECTS);
 	set_sound_system_sfx_master_volume(volume);
 }
 
@@ -210,7 +210,7 @@ void initialise_application_menu_music_volume(void)
 	if (get_current_driver_profile_index() < 0)
 		volume = 0.5f;
 	else
-		volume = func_4a16a0(VOLUME_OPTION_MUSIC_FRONTEND);
+		volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND);
 	set_application_menu_music_volume(volume);
 }
 
@@ -256,17 +256,17 @@ void set_application_volumes(void)
 
 	if (func_49c960())
 	{
-		volume = func_4a16a0(VOLUME_OPTION_MUSIC_INGAME);
+		volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME);
 		set_application_ingame_music_volume(volume);
 	}
 	else
 	{
-		volume = func_4a16a0(VOLUME_OPTION_MUSIC_FRONTEND);
+		volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND);
 		set_application_menu_music_volume(volume);
 	}
-	volume = func_4a16a0(VOLUME_OPTION_SOUND_EFFECTS);
+	volume = get_driver_profile_volume(VOLUME_OPTION_SOUND_EFFECTS);
 	set_application_sound_effects_volume(volume);
-	volume = func_4a16a0(VOLUME_OPTION_SPEECH);
+	volume = get_driver_profile_volume(VOLUME_OPTION_SPEECH);
 	set_application_speech_volume(volume);
 }
 
@@ -348,7 +348,7 @@ void restore_application_music_volume(void)
 // FUNCTION: 0x51d480
 void set_application_music_volume_for_speech(int speech_started)
 {
-	float speech_volume = func_4a16a0(VOLUME_OPTION_SPEECH);
+	float speech_volume = get_driver_profile_volume(VOLUME_OPTION_SPEECH);
 	float volume;
 
 	if (speech_started)
@@ -356,11 +356,11 @@ void set_application_music_volume_for_speech(int speech_started)
 		float reduction;
 		float maximum;
 
-		current_sound_effects_volume = func_4a16a0(VOLUME_OPTION_SOUND_EFFECTS);
+		current_sound_effects_volume = get_driver_profile_volume(VOLUME_OPTION_SOUND_EFFECTS);
 		if (func_49c960() || func_49c660() == 5)
-			current_music_volume = func_4a16a0(VOLUME_OPTION_MUSIC_INGAME);
+			current_music_volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME);
 		else
-			current_music_volume = func_4a16a0(VOLUME_OPTION_MUSIC_FRONTEND);
+			current_music_volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND);
 		reduction = current_music_volume * 0.3f;
 		maximum = current_music_volume + reduction;
 		if (speech_volume >= current_music_volume && speech_volume < maximum)

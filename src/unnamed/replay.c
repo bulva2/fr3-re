@@ -80,7 +80,7 @@ typedef struct
 } REPLAY;
 
 extern int func_49c5c0(void);
-extern int func_4a17f0(int index);
+extern int get_driver_profile_controller_type(int index);
 extern void func_5257a0(PACK_DATA *pack);
 extern void func_5257b0(PACK_DATA *pack);
 extern void func_4ebaa0(void);
@@ -248,7 +248,7 @@ int start_replay_recording(void)
 	replay->data_464 = replay->pack.ptr - replay->pack.buffer;
 	for (i = 0; i < func_49c5c0(); i++)
 		set_replay_player_data_b4(**(signed char **)((CAR_ENTITY *)((SESSION_ENTITY *)get_session_entity()->data)->player_cars[i]->data)->data_c0->data_0,
-			func_4a17f0(i));
+			get_driver_profile_controller_type(i));
 	index = calculate_fixed_frame_rate_index(game_delta_time);
 	add_replay_frame_rate_index(index);
 	set_fixed_frame_rate_index(index);

@@ -52,7 +52,7 @@ extern void func_49c860(float time);
 extern void func_49c8c0(float time);
 extern void func_49c8f0(int number_to_hit);
 extern void func_49c900(int number_hit);
-extern int func_4a1550(void);
+extern int get_game_skill_level(void);
 extern int get_number_of_bonus_entities(int bonus_type);
 extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
@@ -102,7 +102,7 @@ void initialise_seconds_out_gameplay(void)
 	seconds_out_data.player_one = gameplay_get_player(0);
 	car_group = ((CAR_ENTITY *)seconds_out_data.player_one->data)->data_208->data_158;
 	track_name = func_49c580();
-	difficulty = func_4a1550();
+	difficulty = get_game_skill_level();
 	number_1 = get_number_of_bonus_entities(1);
 	number_2 = get_number_of_bonus_entities(2);
 	number_3 = get_number_of_bonus_entities(3);
@@ -302,7 +302,7 @@ void draw_seconds_out_icons(void)
 	int type;
 	float height;
 
-	if (func_4a1e70() == 2)
+	if (get_driver_profile_screen_mode() == 2)
 		aspect_ratio = 16.0f / 9.0f;
 	else
 		aspect_ratio = 4.0f / 3.0f;

@@ -39,8 +39,8 @@ extern int data_5925ec;
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
 extern int get_current_driver_profile_index(void);
-extern HIGHSCORE_TRACK *func_4a0d70(int profile_index);
-extern void func_4a0d90(int profile_index, HIGHSCORE_TRACK *highscores);
+extern HIGHSCORE_TRACK *get_driver_profile_high_score_database(int profile_index);
+extern void set_driver_profile_high_score_database(int profile_index, HIGHSCORE_TRACK *highscores);
 
 void set_default_highscore(TRACK_HIGHSCORES *highscores, int car_group, int index, LINKED_LIST *cars, float time);
 void set_random_highscore_car(HIGHSCORE_ITEM *item, LINKED_LIST *cars);
@@ -72,10 +72,10 @@ void initialise_highscore_tables(void)
 
 			for (loop = 0; loop < number_of_tracks; loop++)
 				create_highscore_table(&tracks[loop]);
-			func_4a0d90(profile_index, tracks);
+			set_driver_profile_high_score_database(profile_index, tracks);
 		}
 		else
-			func_4a0d90(profile_index, NULL);
+			set_driver_profile_high_score_database(profile_index, NULL);
 	}
 }
 
@@ -83,7 +83,7 @@ void initialise_highscore_tables(void)
 void set_track_database_highscores(int profile_index)
 {
 	LINKED_LIST *track_database = get_track_database();
-	HIGHSCORE_TRACK *tracks = func_4a0d70(profile_index);
+	HIGHSCORE_TRACK *tracks = get_driver_profile_high_score_database(profile_index);
 	LINKED_LIST_ELEMENT *list_element;
 	int index = 0;
 
@@ -99,7 +99,7 @@ void set_track_database_highscores(int profile_index)
 // FUNCTION: 0x5326a0
 void reset_highscore_tables(int profile_index)
 {
-	HIGHSCORE_TRACK *tracks = func_4a0d70(profile_index);
+	HIGHSCORE_TRACK *tracks = get_driver_profile_high_score_database(profile_index);
 	int loop;
 
 	for (loop = 0; loop < number_of_tracks; loop++)
@@ -109,7 +109,7 @@ void reset_highscore_tables(int profile_index)
 // FUNCTION: 0x5326e0
 void clear_highscore_flags(void)
 {
-	HIGHSCORE_TRACK *tracks = func_4a0d70(get_current_driver_profile_index());
+	HIGHSCORE_TRACK *tracks = get_driver_profile_high_score_database(get_current_driver_profile_index());
 	int loop;
 
 	for (loop = 0; loop < number_of_tracks; loop++)
@@ -219,11 +219,11 @@ void deinitialise_highscore_tables(void)
 
 	for (profile_index = 0; profile_index < NUMBER_OF_PROFILES; profile_index++)
 	{
-		HIGHSCORE_TRACK *tracks = func_4a0d70(profile_index);
+		HIGHSCORE_TRACK *tracks = get_driver_profile_high_score_database(profile_index);
 
 		if (tracks)
 			safe_free(get_game_memory_pool(GAME_POOL_HIGHSCORE), tracks);
-		func_4a0d90(profile_index, NULL);
+		set_driver_profile_high_score_database(profile_index, NULL);
 	}
 }
 

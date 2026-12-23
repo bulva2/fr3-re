@@ -46,11 +46,11 @@ extern LINKED_LIST *get_gameplay_database(void);
 extern int get_number_of_competitions(void);
 extern int get_current_driver_profile_index(void);
 extern void add_to_save_list(void *data, char *name, int size, int instance);
-extern void func_4a1050(void);
-extern void func_4a10a0(int x);
-extern void func_4a11e0(int x);
-extern void func_4a2710(int index, int state);
-extern void func_4a2750(int index, int state);
+extern void set_driver_profile_driver_rating_points(void);
+extern void set_driver_profile_driver_rating(int x);
+extern void get_driver_rating_points(int x);
+extern void set_competition_result(int index, int state);
+extern void set_challenge_result(int index, int state);
 extern void reset_completed_goals(int driver_profile_index);
 
 LINKED_LIST *unlocking_list = 0;
@@ -320,15 +320,15 @@ void unlock_all_rewards(int type, int driver_profile_index)
 			i++;
 		} while (i < item->number_of_rewards);
 	}
-	func_4a10a0(6);
-	func_4a11e0(6);
-	func_4a1050();
+	set_driver_profile_driver_rating(6);
+	get_driver_rating_points(6);
+	set_driver_profile_driver_rating_points();
 	challenges = get_number_of_rewards(REWARD_TYPE_CHALLENGE);
 	competitions = get_number_of_rewards(REWARD_TYPE_COMPETITION);
 	for (i = 0; i < challenges; i++)
-		func_4a2750(i, 3);
+		set_challenge_result(i, 3);
 	for (i = 1; i < competitions; i++)
-		func_4a2710(i, 1);
+		set_competition_result(i, 1);
 }
 
 // FUNCTION: 0x498be0

@@ -59,8 +59,8 @@ typedef ENTITY *(*GET_ENTITY_DATA_FN)(ENTITY *en, int list_type);
 extern GET_ENTITY_DATA_FN get_entity_data_fn[];
 
 extern ENTITY *gameplay_get_player(int type);
-extern void func_4a2710(int comp_id, int position);
-extern void func_4a22d0(void);
+extern void set_competition_result(int comp_id, int position);
+extern void update_driver_rating(void);
 extern int get_competition_current_comp_id(void);
 extern int get_competition_table_position(int driver);
 
@@ -159,9 +159,9 @@ void update_competition_results(void)
 {
 	int position = get_competition_table_position(0);
 
-	func_4a2710(get_competition_current_comp_id(), position);
+	set_competition_result(get_competition_current_comp_id(), position);
 	if (position >= 1 && position <= 3)
-		func_4a22d0();
+		update_driver_rating();
 }
 
 // FUNCTION: 0x5275f0

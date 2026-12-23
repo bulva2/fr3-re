@@ -12,9 +12,9 @@ extern char *func_49c790(void);
 extern void end_race_intro(void);
 extern void end_race_outro_and_events(void);
 extern void initialise_game_events(void);
-extern int func_4a1020(void);
-extern int func_4a1e70(void);
-extern int func_4a1fe0(int player_index);
+extern int get_driver_profile_high_score_name(void);
+extern int get_driver_profile_screen_mode(void);
+extern int get_driver_profile_default_camera(int player_index);
 
 /* the time of the last frame, and the functions that slow it down */
 extern float game_delta_time;

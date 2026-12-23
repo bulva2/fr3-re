@@ -81,8 +81,8 @@ extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern int func_49c6a0(void);
-extern int func_4a0de0(int type);
-extern int func_4a2790(int id);
+extern int get_driver_profile_item_used_before(int type);
+extern int get_challenge_result(int id);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36b0(UI_OBJECT *screen);
 extern void func_4a3990(UI_OBJECT *screen, int a);
@@ -184,7 +184,7 @@ void challenge_notify_function(UI_OBJECT *obj, int arg)
 	update_challenge_screen();
 	if (func_49c6a0() == 1)
 		return;
-	if (func_4a0de0(1))
+	if (get_driver_profile_item_used_before(1))
 		return;
 	a_message_box_with_function(get_text(0x1c2), (UI_OBJECT_NOTIFY_FUNCTION)stop_application_speech);
 	play_application_direct_speech(SPEECH_EVENT_TYPE_UI_MAIN_CHALLENGE_INTRO);
@@ -486,7 +486,7 @@ void set_challenge_car(int index, DATABASE_CAR *car)
 	fn_set_ui_object_texture_graphic[challenge_cars[index].icon->type](challenge_cars[index].icon, graphic);
 	challenge_cars[index].car = car;
 	challenge_cars[index].unlocked = get_reward_unlocked(REWARD_TYPE_CHALLENGE, car->car_id);
-	challenge_cars[index].medal = func_4a2790(car->car_id);
+	challenge_cars[index].medal = get_challenge_result(car->car_id);
 }
 
 // FUNCTION: 0x4ac980

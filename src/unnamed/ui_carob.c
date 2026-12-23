@@ -54,7 +54,7 @@ typedef struct
 
 extern char *car_livery_type_names[];
 extern char *car_body_position_names[];
-extern int func_4a20f0(int livery, int car_id);
+extern int get_driver_profile_selected_car_livery(int livery, int car_id);
 extern object_3d_id_number func_43d5c0(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
@@ -71,7 +71,7 @@ void func_4a7200(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visib
 void func_4a6f70(int livery, UI_CAR_DATA *car, OBJECT_3D_INSTANCE *instance)
 {
 	char *name = car->name;
-	int type = func_4a20f0(livery, car->id);
+	int type = get_driver_profile_selected_car_livery(livery, car->id);
 	object_3d_id_number id = instance->scene_id;
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(id, car_livery_type_names[type]);
 

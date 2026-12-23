@@ -51,7 +51,7 @@ void set_director_function(ENTITY *director, DIRECTOR_FUNCTION function)
 // FUNCTION: 0x4e5d60
 int get_director_default_camera_group(ENTITY *director)
 {
-	int type = func_4a1fe0(((DIRECTOR_ENTITY *)director->data)->player_index);
+	int type = get_driver_profile_default_camera(((DIRECTOR_ENTITY *)director->data)->player_index);
 	int group;
 
 	switch (type)
@@ -90,7 +90,7 @@ DIRECTOR_VIEWPORT *get_director_viewport(ENTITY *director)
 	if (number < 0)
 		number = 0;
 	viewport = viewports[get_director_player_mode(director)];
-	if (func_4a1e70() == 2)
+	if (get_driver_profile_screen_mode() == 2)
 		return &viewport[2][number][player_index];
 	return &viewport[1][number][player_index];
 }

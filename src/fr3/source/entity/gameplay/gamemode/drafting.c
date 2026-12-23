@@ -60,7 +60,7 @@ extern void func_49c820(int player, int won);
 extern void func_49c840(int number_of_cars);
 extern void func_49c850(int number_of_cars_drafted);
 extern void func_49c860(float time);
-extern int func_4a1550(void);
+extern int get_game_skill_level(void);
 extern int get_replay_mode(void);
 extern float get_drafting_time_limits_tuning_value(char *name, int car_group, int index);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
@@ -100,7 +100,7 @@ void initialise_drafting_gameplay(void)
 
 	memset(&drafting_data, 0, sizeof(drafting_data));
 	session = get_session_entity();
-	difficulty = func_4a1550();
+	difficulty = get_game_skill_level();
 	track_name = func_49c580();
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 	drafting_data.time_remaining = get_drafting_time_limits_tuning_value(track_name, ((CAR_ENTITY *)car->data)->data_208->data_154, difficulty);

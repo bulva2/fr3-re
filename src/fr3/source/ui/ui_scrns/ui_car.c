@@ -115,9 +115,9 @@ extern int func_49c6a0(void);
 extern void func_49c720(int player, int livery);
 extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
 extern LINKED_LIST_ELEMENT *func_49c770(int player);						/* selected car */
-extern void func_4a20c0(int player, int car_id, int livery);
-extern int func_4a20f0(int player, int car_id);
-extern int func_4a2120(DATABASE_CAR *car, int livery_type);
+extern void set_driver_profile_selected_car_livery(int player, int car_id, int livery);
+extern int get_driver_profile_selected_car_livery(int player, int car_id);
+extern int get_valid_car_livery_index_from_car_livery_type(DATABASE_CAR *car, int livery_type);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2b30(UI_OBJECT *obj);
 extern void func_4a3450(UI_OBJECT *obj);
@@ -776,9 +776,9 @@ void car_highlighted_function(UI_OBJECT *obj, int arg)
 	car_unlocked = get_car_unlocked(element->element_id);
 	if (car_unlocked)
 	{
-		int livery = func_4a20f0(car_player_index, car->car_id);
+		int livery = get_driver_profile_selected_car_livery(car_player_index, car->car_id);
 
-		selected_car_livery = func_4a2120(car, livery);
+		selected_car_livery = get_valid_car_livery_index_from_car_livery_type(car, livery);
 		func_49c720(car_player_index, livery);
 		update_car_icon_graphics();
 	}
@@ -988,7 +988,7 @@ void car_livery_event(EVENT *event)
 			selected_car_livery = 0;
 		livery = car->liveries[selected_car_livery].type;
 		func_49c720(car_player_index, livery);
-		func_4a20c0(car_player_index, car->car_id, livery);
+		set_driver_profile_selected_car_livery(car_player_index, car->car_id, livery);
 		graphic = get_car_selected_livery_graphic(car, car_player_index);
 		fn_set_ui_object_texture_graphic[obj->type](obj, graphic);
 		play_application_2d_sound_effect(1);
@@ -1192,7 +1192,7 @@ void create_car_model(void)
 	shadow_id = func_43d500(car_database_id, shadow_name);
 	if (OBJECT_3D_ID_VALID(shadow_id))
 		car_shadow_model = func_4f7a20(GAME_POOL_UI_3D, shadow_id);
-	set_car_model_livery(car_model, body, func_4a20f0(car_player_index, car->car_id));
+	set_car_model_livery(car_model, body, get_driver_profile_selected_car_livery(car_player_index, car->car_id));
 	func_43e2f0(get_game_memory_pool(GAME_POOL_UI_3D), car_model);
 	if (car_shadow_model)
 		func_43e2f0(get_game_memory_pool(GAME_POOL_UI_3D), car_shadow_model);

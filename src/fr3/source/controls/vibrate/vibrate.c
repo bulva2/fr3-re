@@ -96,9 +96,9 @@ typedef struct
 	VIBRATION_ENGINE *engine;
 } VIBRATION_CAR_DATA_208;
 
-extern int func_4a1a00(int controller);
-extern int func_4a1a80(int controller);
-extern int func_4a17f0(int controller);
+extern int get_driver_profile_controller_vibration(int controller);
+extern int get_driver_profile_force_feedback_enabled(int controller);
+extern int get_driver_profile_controller_type(int controller);
 extern int func_49c5c0(void);
 extern int get_replay_mode(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
@@ -292,7 +292,7 @@ VIBRATION *start_vibration(int controller, int type, unsigned char looping)
 {
 	VIBRATION *vibration = 0;
 
-	if (!func_4a1a00(controller))
+	if (!get_driver_profile_controller_vibration(controller))
 		return 0;
 	if (get_replay_mode() == 3)
 		return 0;
@@ -547,8 +547,8 @@ void func_4984f0(int controller, int enabled)
 	{
 		ENTITY *session;
 
-		force_feedback = func_4a1a80(controller);
-		if (func_4a17f0(controller) == 1)
+		force_feedback = get_driver_profile_force_feedback_enabled(controller);
+		if (get_driver_profile_controller_type(controller) == 1)
 			force_feedback = 0;
 		session = get_session_entity();
 		if (session)

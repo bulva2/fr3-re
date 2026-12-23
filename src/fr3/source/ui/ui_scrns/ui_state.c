@@ -11,7 +11,7 @@
 #include <ui_init.h>
 
 extern int get_current_driver_profile_index(void);
-extern wchar_t *func_4a0fb0(int profile);
+extern wchar_t *get_driver_profile_name(int profile);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *screen, int text);
 extern int data_590d20;
@@ -62,7 +62,7 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		ui_object_destroy_list_items(values);
 		fn_set_ui_object_function[button->type](button, state_button_select_function);
 		set_ui_selected_object(button);
-		safe_swprintf(text, 64, L"%s", func_4a0fb0(get_current_driver_profile_index()));
+		safe_swprintf(text, 64, L"%s", get_driver_profile_name(get_current_driver_profile_index()));
 		fn_set_ui_object_text[driver_name->type](driver_name, text);
 		safe_swprintf(text, 64, L"");
 		safe_swprintf(percentage, 64, L" (%d%%)", 2);

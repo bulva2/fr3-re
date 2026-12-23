@@ -68,7 +68,7 @@ void cmpin_screen_notify_function(UI_OBJECT *obj, int arg)
 		cmpin_time = 0.0f;
 		cmpin_first_frame = 1;
 		set_movie_stream_callback(cmpin_draw_texts);
-		func_427630(func_4a16a0(4));
+		func_427630(get_driver_profile_volume(4));
 		play_full_movie_stream("anims\\ui\\comp", 1);
 		set_movie_stream_callback(0);
 		set_game_flow_ui_module_state(2);

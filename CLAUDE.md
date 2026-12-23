@@ -1012,6 +1012,12 @@ Worked:
   function and block scope, fixed bh_game.c's `update_boost_desire`.
 - A slot that no instruction reads or writes belongs at the *end* of the wanted order when it has no references; `cgtrace.py`'s wanted order can put it in the middle (vector.c).
 - **A search that scores with `[ebp-x]` masked accepts a variable overwritten before it's read** (vector.c, 0 differences without slots): check that a "dead" statement is dead.
+- **Many slots wrong and no spelling moves them** (gd_funcs.c `add_game_data_to_save_list`, 243 temps, 12 slots unchanged over some 11,000 variants): the order comes from OW
+  `RoughSortTemps`, which runs up to three times in a row. Log the real lists instead of guessing them: break at `SortList` (0x69483a64 in wccd386.dll: EAX list, EDX link offset, EBX compare
+  function; 0x69483a99: EDX the sorted list; `RoughSortTemps` compares with 0x6947390c). Keys: constant (flag 0x100 at name+0x2a), no conflict node, -savings. Run `shell_sort` for each pass and ask which
+  single entry added or left out gives the original's slots, and *where in the list*. Next to the first named local it meant one more named local: `size = f() * N; g(x, size, i);` instead of the nested expression.
+- `mov edx,[i]; call f; mov eax,edx; call g`: g takes `i` twice (`g(i, i)`); its first instructions show whether it reads EDX. Unused frame slot plus `lea ecx,[eax+1]`: both the float
+  quotient and `next = i + 1` are named locals (gd_funcs.c).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

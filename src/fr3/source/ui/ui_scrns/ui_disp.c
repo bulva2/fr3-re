@@ -20,9 +20,9 @@
 #define DISPLAY_OPTION_POSITION_SCREEN 4
 
 extern int func_49c960(void);										/* is a race running? */
-extern int func_4a1e70(void);
-extern int func_4a1eb0(void);
-extern int func_4a1f70(void);
+extern int get_driver_profile_screen_mode(void);
+extern int get_driver_profile_speed_units(void);
+extern int get_driver_profile_track_map_enabled(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
@@ -94,9 +94,9 @@ void display_options_screen_notify_function(UI_OBJECT *obj, int arg)
 {
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
-		display_options_data_value[DISPLAY_OPTION_SPEEDO] = func_4a1eb0();
-		display_options_data_value[DISPLAY_OPTION_TRACK_MAP] = func_4a1f70();
-		display_options_data_value[DISPLAY_OPTION_SCREEN] = func_4a1e70();
+		display_options_data_value[DISPLAY_OPTION_SPEEDO] = get_driver_profile_speed_units();
+		display_options_data_value[DISPLAY_OPTION_TRACK_MAP] = get_driver_profile_track_map_enabled();
+		display_options_data_value[DISPLAY_OPTION_SCREEN] = get_driver_profile_screen_mode();
 		if (func_49c960())
 		{
 			fn_set_ui_object_font_colour[display_options_button[DISPLAY_OPTION_SPEEDO]->type](

@@ -39,7 +39,7 @@ extern int data_582ab0;
 
 extern int func_49c5c0(void);
 extern int func_49c5e0(void);
-extern int func_4a1e70(void);
+extern int get_driver_profile_screen_mode(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void func_52da90(int player);
 extern void func_52dac0(void (*function)(ENTITY *car, int player));
@@ -283,7 +283,7 @@ void elimination_overlay(ENTITY *car_en, int player)
 		func_52ff80(lap_time, last_lap_time, best_lap_time);
 		if (elimination_data.number_of_lists_to_show)
 		{
-			int split_screen = func_4a1e70();
+			int split_screen = get_driver_profile_screen_mode();
 			int number_of_cars = elimination_data.previous_number_of_cars - elimination_data.previous_number_of_eliminated_cars;
 
 			if (split_screen == 1 || player == 0)

@@ -70,7 +70,7 @@ extern void func_49c8a0(int player, float time);
 extern void func_49c920(int number_of_players);
 extern void func_49c930(int player, int position);
 extern void func_49c950(int player);
-extern int func_4a1eb0(void);
+extern int get_driver_profile_speed_units(void);
 extern float func_4e15a0(ENTITY *car);
 extern float func_4e8700(ENTITY *car, float curvature, int vertex);
 extern float func_4e8ae0(ENTITY *car);
@@ -349,7 +349,7 @@ void gameplay_display_range(wchar_t *text, int size, ENTITY *player, ENTITY *opp
 	range_in_feet = interpolant_range * FEET_PER_METRE;
 	if (range_negative_flag)
 	{
-		if (func_4a1eb0() == 1)
+		if (get_driver_profile_speed_units() == 1)
 		{
 			float_to_int(interpolant_range, &range);
 			safe_swprintf(buffer, 32, L"%s %d%s", get_text(0x316), range, get_text(0x308));
@@ -362,7 +362,7 @@ void gameplay_display_range(wchar_t *text, int size, ENTITY *player, ENTITY *opp
 	}
 	else
 	{
-		if (func_4a1eb0() == 1)
+		if (get_driver_profile_speed_units() == 1)
 		{
 			float_to_int(interpolant_range, &range);
 			safe_swprintf(buffer, 32, L"%s %d%s", get_text(0x315), range, get_text(0x308));

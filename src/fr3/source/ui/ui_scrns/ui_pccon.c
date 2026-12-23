@@ -39,8 +39,8 @@ extern char *controller_action_names[];
 
 extern int func_49c9a0(void);
 extern void func_49ca30(int x);
-extern void func_4a1730(int player, int mapping);
-extern int func_4a1770(int player);
+extern void set_driver_profile_controller_mapping_type(int player, int mapping);
+extern int get_driver_profile_controller_mapping_type(int player);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2c60(UI_OBJECT *obj, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
@@ -115,7 +115,7 @@ void pccon_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	player = func_49c9a0();
 	pccon_control_set = 0;
-	pccon_mapping = func_4a1770(player);
+	pccon_mapping = get_driver_profile_controller_mapping_type(player);
 	func_4a2c60(pccon_screen, 1, 1);
 	set_ui_selected_object(pccon_button[BUTTON_BRAKE]);
 	func_4a2980(obj, 0x1b1, 1, 1);
@@ -216,7 +216,7 @@ void pccon_input_event(EVENT *event)
 	}
 	if (pccon_control_set)
 	{
-		func_4a1730(player, CONTROLLER_MAPPING_CUSTOM);
+		set_driver_profile_controller_mapping_type(player, CONTROLLER_MAPPING_CUSTOM);
 		update_pccon_screen();
 	}
 	func_49ca30(1);
@@ -232,7 +232,7 @@ void update_pccon_screen(void)
 	int set;
 	int i;
 
-	pccon_mapping = func_4a1770(player);
+	pccon_mapping = get_driver_profile_controller_mapping_type(player);
 	set = func_496930(player);
 	get_joystick_product(player, &guid);
 	controller = find_controller(&guid);

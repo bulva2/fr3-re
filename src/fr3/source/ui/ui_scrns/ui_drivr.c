@@ -11,7 +11,7 @@
 #include <ui_init.h>
 
 extern int get_current_driver_profile_index(void);
-extern wchar_t *func_4a0fb0(void);
+extern wchar_t *get_driver_profile_name(void);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a36a0(UI_OBJECT *obj, int text);
 
@@ -76,7 +76,7 @@ void driver_profile_screen_notify_function(UI_OBJECT *obj, int arg)
 	driver_index = get_current_driver_profile_index();
 	if (driver_index >= 0)
 	{
-		safe_swprintf(text, 64, L"%s", get_text_with_name(0x152, func_4a0fb0()));
+		safe_swprintf(text, 64, L"%s", get_text_with_name(0x152, get_driver_profile_name()));
 		fn_set_ui_object_text[driver_profile_buttons[1]->type](driver_profile_buttons[1], text);
 		fn_set_ui_object_font_colour[driver_profile_buttons[1]->type](driver_profile_buttons[1], ui_text_colour.r, ui_text_colour.g,
 			ui_text_colour.b, ui_text_colour.a);

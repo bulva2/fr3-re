@@ -80,7 +80,7 @@ void rndin_screen_notify_function(UI_OBJECT *obj, int arg)
 		rndin_first_frame = 1;
 		rndin_timer = 0.0f;
 		set_movie_stream_callback(rndin_draw_texts);
-		func_427630(func_4a16a0(4));
+		func_427630(get_driver_profile_volume(4));
 		play_full_movie_stream("anims\\ui\\round", 1);
 		set_game_flow_ui_module_state(2);
 	}

@@ -17,7 +17,7 @@
 
 extern void *get_enter_graphic(void);
 extern int get_current_driver_profile_index(void);
-extern void func_4a0aa0(int index);
+extern void set_driver_profile_to_default_values(int index);
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *obj, UI_OBJECT *parent);
 extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
@@ -254,7 +254,7 @@ LRESULT keyboard_character_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
 // FUNCTION: 0x4b6fc0
 void keyboard_back_function(void)
 {
-	func_4a0aa0(get_current_driver_profile_index());
+	set_driver_profile_to_default_values(get_current_driver_profile_index());
 	set_game_flow_ui_module_state(1);
 }
 

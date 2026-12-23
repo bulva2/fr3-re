@@ -26,7 +26,7 @@ extern int func_49c630(void);										/* type of the Ford challenge */
 extern LINKED_LIST_ELEMENT *func_49c750(void);						/* selected game type */
 extern LINKED_LIST_ELEMENT *func_49c770(int player);				/* selected car */
 extern int func_49c960(void);										/* is a race running? */
-extern int func_4a1550(void);										/* difficulty level */
+extern int get_game_skill_level(void);										/* difficulty level */
 extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 extern void func_4a2fd0(UI_OBJECT *obj, UI_OBJECT *parent);
 extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
@@ -108,7 +108,7 @@ void instructions_screen_notify_function(UI_OBJECT *obj, int arg)
 			gameplay_data = get_challenge_info_array_ptr(func_49c770(0)->element_id)->gameplay_data;
 		else
 			gameplay_data = (DATABASE_GAMEPLAY *)(func_49c750() + 1);
-		difficulty_level = func_4a1550();
+		difficulty_level = get_game_skill_level();
 		safe_sprintf(filename, sizeof(filename), "GRAPHICS\\GAME\\COMMON\\MODEICON\\%s.PSD", gameplay_data->icon_filename);
 		graphic = get_texture_graphic_enum_from_filename(filename);
 		fn_set_ui_object_texture_graphic_enum[icon->type](icon, graphic);

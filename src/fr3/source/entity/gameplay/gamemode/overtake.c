@@ -56,7 +56,7 @@ extern void func_49c820(int player, int won);
 extern void func_49c840(int number_of_cars);
 extern void func_49c850(int number_of_cars_overtaken);
 extern void func_49c860(float time);
-extern int func_4a1550(void);
+extern int get_game_skill_level(void);
 extern void func_4e0d40(ENTITY *car);
 extern float func_4e8ae0(ENTITY *car);
 extern void func_501920(void *model, int enabled);
@@ -200,7 +200,7 @@ void overtake_car_collision(ENTITY *sender, ENTITY *target)
 	overtake_data.number_of_cars_in_combo = 0;
 	if (overtake_data.combo_time > 0.0f)
 		return;
-	difficulty = func_4a1550();
+	difficulty = get_game_skill_level();
 	penalty = 0.0f;
 	if (difficulty == 1)
 	{
