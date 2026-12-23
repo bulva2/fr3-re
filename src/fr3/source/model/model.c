@@ -656,11 +656,11 @@ void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float o
 // FUNCTION: 0x50b930
 void integrate_car_model(CAR_MODEL *car_model, VECTOR *position, VECTOR *velocity, VECTOR *acceleration, VECTOR *angular_momentum, VIEWPOINT *attitude, float time)
 {
-	int loop;
 	VECTOR angular_velocity;
 	VIEWPOINT world_inertia_tensor;
-	VIEWPOINT delta_attitude;
 	VIEWPOINT skew_matrix;
+	VIEWPOINT delta_attitude;
+	int loop;
 
 	VECTOR_ADD_SCALED(*velocity, *acceleration, time);
 	VECTOR_ADD_SCALED(*position, *velocity, time);
@@ -1558,7 +1558,11 @@ void model_engine_system(CAR_MODEL *car_model, DATABASE_ENGINE *engine, float mi
 	float gear_resistance;
 	DATABASE_SETUP *car_setup = CAR_DATABASE(car_model)->setup;
 
-	*flywheel_rpm = CLAMP(*flywheel_rpm, -20000.0f, 20000.0f);
+	{
+		float rpm = CLAMP(*flywheel_rpm, -20000.0f, 20000.0f);
+
+		*flywheel_rpm = rpm;
+	}
 	*flywheel_power = get_model_engine_power(engine, *flywheel_rpm);
 	if ((unsigned char)get_driver_profile_multiplayer_catchup_flag(get_current_driver_profile_index()))
 		*flywheel_power *= car_model->multiplayer_catchup + 1.0f;
@@ -1576,7 +1580,8 @@ void model_engine_system(CAR_MODEL *car_model, DATABASE_ENGINE *engine, float mi
 	if (instant_torque > 0.0f)
 		instant_torque *= mixture;
 	engine_resistance = (*flywheel_rpm - engine->tickover_rpm) / engine->tickover_rpm * 60.0f;
-	engine_resistance = ((car_setup->number_of_gears - 2 - (float)fabs(car_model->gear)) * 0.1f + 1.4f) * engine_resistance;
+	gear_resistance = ((car_setup->number_of_gears - 2 - (float)fabs(car_model->gear)) * 0.1f + 1.4f);
+	engine_resistance *= gear_resistance;
 	engine_resistance = (1.0f - car_model->accelerator_position) * engine_resistance * engine->engine_braking;
 	instant_torque = instant_torque - clutch_resistance * 0.1f - MAX(engine_resistance, 0.0f);
 	if ((float)fabs(car_model->speed) < 2.5f)
@@ -2617,8 +2622,8 @@ int car_model_automatic_gearbox(CAR_MODEL *car_model, int model_inputs, float th
 	DATABASE_ENGINE *engine = engine_data;
 	float lower_rpm;
 	float this_gearing;
-	float upper_power;
 	float lower_power;
+	float upper_power;
 	float upper_rpm;
 	float upper_gearing;
 	float this_power;
@@ -2634,26 +2639,29 @@ int car_model_automatic_gearbox(CAR_MODEL *car_model, int model_inputs, float th
 	lower_gearing = car_setup->gearing[current_gear - 1];
 	this_gearing = car_setup->gearing[current_gear];
 	upper_gearing = car_setup->gearing[current_gear + 1];
-	this_power = get_model_engine_power(engine, this_rpm) * this_rpm * 0.0001904f;
+	this_power = get_model_engine_power(engine, this_rpm);
+	this_power = this_power * this_rpm * 0.0001904f;
 	if (car_model->clutch_position > 0.99f || car_model->hand_brake_position > 0.0f)
 	{
 		if (current_gear - 1 > 1)
 		{
 			lower_rpm = this_rpm / this_gearing * lower_gearing;
-			lower_power = get_model_engine_power(engine, lower_rpm) * lower_rpm * 0.0001904f;
+			lower_power = get_model_engine_power(engine, lower_rpm);
+			lower_power = lower_power * lower_rpm * 0.0001904f;
 		}
 		if (current_gear >= 2 && current_gear < car_setup->number_of_gears - 1)
 		{
 			upper_rpm = this_rpm / this_gearing * upper_gearing;
-			upper_power = get_model_engine_power(engine, upper_rpm) * upper_rpm * 0.0001904f;
+			upper_power = get_model_engine_power(engine, upper_rpm);
+			upper_power = upper_power * upper_rpm * 0.0001904f;
 		}
 	}
 	if (car_attitude.zv.y > 0.0f)
 	{
-		float slope;
+		float slope = car_attitude.zv.y;
+		float angle = CLAMP(slope, -1.0f, 1.0f);
 
-		slope = car_attitude.zv.y;
-		slope = (float)asin(CLAMP(slope, -1.0f, 1.0f)) * 0.2f;
+		slope = (float)asin(angle) * 0.2f;
 		lower_power *= 1.0f + slope;
 		upper_power *= 1.0f - slope;
 	}
@@ -2805,13 +2813,17 @@ float model_calculate_slope_load(CAR_MODEL *car_model)
 float model_calculate_delta_rpm_load(CAR_MODEL *car_model)
 {
 	DATABASE_ENGINE *engine = CAR_DATABASE(car_model)->engine;
+	float time;
+	float rpm_load;
 	float load = 0.0f;
 
 	if (get_model_delta_time() > 0.0f)
 	{
-		float delta_rpm = car_model->flywheel_rpm - car_model->last_flywheel_rpm;
-		float rpm_load = delta_rpm / (get_model_delta_time() * 6000.0f);
+		float delta_rpm;
 
+		delta_rpm = car_model->flywheel_rpm - car_model->last_flywheel_rpm;
+		time = get_model_delta_time() * 6000.0f;
+		rpm_load = delta_rpm / time;
 		rpm_load = car_model->flywheel_rpm / engine->max_rpm * rpm_load * data_594a6c;
 		load = MAX(rpm_load, 0.0f);
 	}

@@ -644,13 +644,12 @@ solution is one more 8-byte temporary, created last (deceleration part, `max_off
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): work in progress (Dec 23 2026)
 
-All 82 functions are written; 50 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
+All 82 functions are written; 54 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
 score for the file is low because functions of the wrong length shift everything behind them. Differing instructions, stack slots included:
 
 | Address | Function | Differs |
 | --- | --- | --- |
 | `0x50b460` | initialise_car_model | 18 of 322 |
-| `0x50b930` | integrate_car_model | 15 of 166 |
 | `0x50beb0` | set_car_model_position | 4 of 273 |
 | `0x50c4e0` | set_car_model_velocity | 24 of 136 |
 | `0x50c850` | model_initialise_suspension_from_database | 5 of 112 |
@@ -658,7 +657,6 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50d160` | update_super_start | 66 of 440 |
 | `0x50d7a0` | model_input_system | 106 of 479 |
 | `0x50dfd0` | model_fueling_system | 42 of 214 |
-| `0x50e280` | model_engine_system | 7 of 153 |
 | `0x50e450` | model_clutch_system | 33 of 259 |
 | `0x50e780` | model_gearbox_system | 98 of 315 |
 | `0x50ebb0` | model_suspension_system | 123 of 479 |
@@ -672,21 +670,21 @@ score for the file is low because functions of the wrong length shift everything
 | `0x510dc0` | model_wheel_skid_status | 15 of 81 |
 | `0x510ee0` | model_traction_system | 85 of 428 |
 | `0x511500` | model_aerodynamics_system | 61 of 286 |
-| `0x5118c0` | car_model_automatic_gearbox | 9 of 170 |
 | `0x511cf0` | get_car_model_camera_shake_additional_height | 6 of 72 |
 | `0x511de0` | model_calculate_wheel_spacing | 8 of 33 |
-| `0x511f00` | model_calculate_delta_rpm_load | 18 of 67 |
 | `0x511fb0` | update_car_model_grip | 64 of 192 |
 | `0x512240` | update_multiplayer_catchup | 27 of 125 |
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 57 of 398 |
 | `0x513660` | update_force_feedback_force | 8 of 74 |
 
-- Only stack slots left: 50b930, 50beb0, 50c4e0, 50cb80, 50d7a0, 50e280, 50e450, 50ebb0, 50fae0, 510140, 510ee0, 5118c0, 511f00, 513000, 513660.
+- Only stack slots left: 50beb0, 50c4e0, 50cb80, 50d7a0, 50e450, 50ebb0, 50fae0, 510140, 510ee0, 513000, 513660.
 - 50f590 (steering input): the two quotients of the yaw rate share one variable (`t_value`), and the squared heading replaces `heading` on the FPU stack.
   1,200 mixes of types and spellings stop at 16 instructions.
 - 50b460: `motion_vector` in EDI and the copies through ESI in the original, the other way round in ours.
 - 510440: ours keeps the constant 2 in EDI; 504 spellings, none without it.
 - 511fb0: about 3,500 spellings of the grip and desired grip stop at 22 (the element address `wheels[wheel_loop]` and the order of the FPU steps).
+- 50cb80, 50c4e0, 510140, 513000, 50e450, 50fae0, 513660: declaration order and split initialisers alone don't solve the slots. What solved four others was a spelling
+  with one more named local (FR2's list has them), then the order.
 - 510dc0, 511cf0: savings ties; cgtrace.py asks for `wheel_loop` before `car_model`, and for `scale` before `height`.
 - The part pointers of `CAR_STATE` (0x290-0x2b4) need checking: `model_aerodynamics_system` reads the one named `control` (0x2a0) as the car body.

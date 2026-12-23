@@ -1023,6 +1023,8 @@ Worked:
 - **A value loaded once per FPU block (`fld [time]; fld a; fmul st(1)`) in a run of vector statements** (model.c `integrate_car_model`): a block boundary in the middle, found by putting an empty `if (x) { }` in front of each
   statement in turn; about 40 spellings of the value itself had done nothing.
 - `fstp [t]; ...; fstp [t]` for two different quotients: one variable reused (`t_value = a / x; ...; t_value = a / y;`).
+- **A climb over declaration order stuck at 2-4 wrong slots: one more named local, then the order** (model.c, four functions in minutes): a ratio or factor in its own local, a clamp stored in a local before it goes
+  through the pointer (`float rpm = CLAMP(*p, a, b); *p = rpm;`), or FR2's local that seems unused (`gear_resistance`). Sample these spellings together with random orders.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
