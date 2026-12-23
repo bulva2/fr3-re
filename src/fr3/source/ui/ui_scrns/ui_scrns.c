@@ -30,7 +30,7 @@ void initialise_ui_screens(void)
 	set_error_location(__FILE__, __LINE__, 0);
 	debug_printf("initialising screens");
 	initialise_ui_audio_options_screens();
-	func_4c9bc0();
+	initialise_ui_pc_controls_screens();
 	initialise_ui_calibration_screens();
 	func_4a9690();
 	func_4abfa0();

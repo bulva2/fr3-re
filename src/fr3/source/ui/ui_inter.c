@@ -115,7 +115,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_OPTIONS_AUDIO:
 			return get_ui_audio_options_screen();
 		case UI_MODULE_OPTIONS_CONTROLS_BUTTON_CONFIG:
-			return func_4c9d60();
+			return get_ui_pc_controls_screen();
 		case UI_MODULE_OPTIONS_CONTROLS_CALIBRATION:
 			return get_ui_calibration_screen();
 		case UI_MODULE_OPTIONS_CONTROLS_PLAYER:

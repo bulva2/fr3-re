@@ -965,6 +965,9 @@ Worked:
 - In `if (obj == button)` the body used `obj`, not `button`, although the code loads the global again (ui_ntcre.c, the last 5 instructions; twin of the ui_ropt.c lesson).
 - **An index kept next to the loop counter in its own register plus a scaled copy** (`mov edi,1; mov esi,4`, stepped inside an `if`; ui_ntlob.c) is a second counter, `if (line < N) y[line++] = ...;`, not
   `y[i + 1]`. Two loops with a different bound each: the second bound has its own local (`number`, not `count` again).
+- **Two clamps in one function with only stack slots wrong** (ui_audio.c, the volume steps; 50,000 variants with `CLAMP` had failed): write the clamp out, `if (x < 0) new = 0; else { value = x; limited = value > MAX ? MAX : value; new = limited; }`,
+  with named locals for some of the three values in each block. Same instructions, and the declaration order then reaches every slot layout: 15,000 random ones gave 0 for both functions in a minute.
+- **The first string of a function in the wrong place in CONST although the code is right:** swap the first two `case`s in the source (ui_pccon.c, `DIK_ESCAPE` second). The code stays the same, the strings are created in source order.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
