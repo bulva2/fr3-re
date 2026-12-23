@@ -932,5 +932,9 @@ Worked:
 - **"N wrong" with every function OK** can be the jump table in front of a function: equal `case` groups with their labels exchanged (3dobjtex.c). Slots that no declaration order gives (offline
   model): reuse an existing local for a later value instead of a new one, it makes the temp that is missing.
 
+- **3dcamera.c's curves are Maya's own code** (`animEngine`: `ag_zeroin2`, `polyZeroes`, `engineBezierCreate`, FR2's names): written from that structure, 19 of 22 functions matched after three rounds. The constants are
+  `float` (`1.0f`), and comparisons use `(float)fabs(x)`; a plain `fabs(x)` or a `double` constant (`m > 0.0`) shows as `fld [x]; fld y; fcompp` instead of `fcomp [y]`.
+- `fld [2.0]; fld x; fmul st(1)` with the 2.0 used again after a call is `float r = 2.0f * (float)atan(a / (2.0f * x)); return r;`. Two hoisted loop constants in each other's slots: the order of the plain locals (`machtol` after `r`).
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

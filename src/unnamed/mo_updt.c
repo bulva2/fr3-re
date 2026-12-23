@@ -11,6 +11,7 @@
 #include <trackdb.h>
 #include <vector.h>
 #include <mounting.h>
+#include <3dcamera.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -73,7 +74,6 @@ extern TRACK_DATA *data_8f9e70;
 
 extern int func_429b40(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern float func_437f80(struct CAMERA_DATA_STRUCT *camera_data, float time, VIEWPOINT *viewpoint);
 extern VECTOR func_4e50e0(ENTITY *subject);
 extern LINKED_LIST *func_5019c0(int list);
 extern int func_507de0(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *position);
@@ -177,7 +177,7 @@ void update_mounting_artist_position(ENTITY *mounting_en)
 	camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
 	camera_data = ((CAMERA_ENTITY *)camera_en->data)->camera_data;
 	current_time = ((CAMERA_ENTITY *)camera_en->data)->data_d4;
-	func_437f80(camera_data, current_time, &artist_vp);
+	get_object_3d_camera_viewpoint(camera_data, current_time, &artist_vp);
 	sub_type = ((CAMERA_ENTITY *)camera_en->data)->sub_type;
 	if (sub_type == 1)
 	{

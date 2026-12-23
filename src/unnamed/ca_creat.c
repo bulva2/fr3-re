@@ -8,13 +8,11 @@
 #include <gamepool.h>
 #include <mounting.h>
 #include <camera.h>
+#include <3dcamera.h>
 
 #define DEGREES_PER_RADIAN 57.29578f
 
 extern int func_4d4d10(ENTITY *en);
-extern float func_437f60(struct CAMERA_DATA_STRUCT *camera_data);
-extern float func_4382f0(struct CAMERA_DATA_STRUCT *camera_data);
-extern char *func_438300(struct CAMERA_DATA_STRUCT *camera_data);
 
 void enable_camera_shake(ENTITY *en);
 CAMERA_SHAKE *create_camera_shake(ENTITY *en);
@@ -45,16 +43,16 @@ ENTITY *create_director_camera_entity(ENTITY *director, struct CAMERA_DATA_STRUC
 	((CAMERA_ENTITY *)en->data)->data_c0 = data_c0;
 	((CAMERA_ENTITY *)en->data)->data_c4 = data_c4;
 	((CAMERA_ENTITY *)en->data)->data_bc = data_bc;
-	data_d0 = func_437f60(camera_data);
+	data_d0 = get_object_3d_camera_animation_timelength(camera_data);
 	((CAMERA_ENTITY *)en->data)->data_d0 = data_d0;
-	field_of_view = func_4382f0(camera_data) * DEGREES_PER_RADIAN;
+	field_of_view = get_object_3d_camera_max_field_of_view_in_radians(camera_data) * DEGREES_PER_RADIAN;
 	((CAMERA_ENTITY *)en->data)->field_of_view = field_of_view;
 	enable_camera_shake(en);
 	if (camera_data)
 	{
 		CAMERA_ENTITY *raw = en->data;
 
-		safe_sprintf(raw->name, sizeof(raw->name), func_438300(camera_data));
+		safe_sprintf(raw->name, sizeof(raw->name), get_object_3d_camera_text(camera_data));
 	}
 	return en;
 }

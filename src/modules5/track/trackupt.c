@@ -9,14 +9,13 @@
 #include <obj3d.h>
 #include <trackdb.h>
 #include <matrix.h>
+#include <3dcamera.h>
 
 #define PI 3.14159265f
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 
 extern int func_434510(object_3d_id_number object);
 extern int func_436a70(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
-extern float func_437f60(TRACK_ANIMATION *camera);
-extern void func_438120(TRACK_ANIMATION *camera, float t, VIEWPOINT *vp);
 extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
 
 // FUNCTION: 0x464080
@@ -254,7 +253,7 @@ void update_track_animated_textures(float delta_time)
 		if (anim->currently_animating || anim->continuous)
 		{
 			anim->t += delta_time;
-			animation_timelength = func_437f60(anim->camera);
+			animation_timelength = get_object_3d_camera_animation_timelength((OBJECT_3D_CAMERA *)anim->camera);
 			if (anim->t > animation_timelength)
 			{
 				if (anim->continuous)
@@ -274,7 +273,7 @@ void update_track_animated_textures(float delta_time)
 					anim->instance->visible = 0;
 				}
 			}
-			func_438120(anim->camera, anim->t, &anim->instance->vp);
+			func_438120((OBJECT_3D_CAMERA *)anim->camera, anim->t, &anim->instance->vp);
 			if (func_434510(anim->instance->object))
 			{
 				anim->data_c += delta_time;

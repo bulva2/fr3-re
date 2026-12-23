@@ -10,6 +10,7 @@
 #include <matrix.h>
 #include <random.h>
 #include <vector.h>
+#include <3dcamera.h>
 
 #define DEG(angle) ((angle) * 57.29578f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -34,11 +35,6 @@ typedef struct
 	float time;
 } CAMERA_FOCUS_TIMER;
 
-extern float func_437f80(struct CAMERA_DATA_STRUCT *camera_data, float time, VIEWPOINT *viewpoint);
-extern int func_4382b0(struct CAMERA_DATA_STRUCT *camera_data);
-extern int func_4382d0(struct CAMERA_DATA_STRUCT *camera_data);
-extern float func_4382e0(struct CAMERA_DATA_STRUCT *camera_data);
-extern float func_4382f0(struct CAMERA_DATA_STRUCT *camera_data);
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern void orthonormalize_3d_matrix(VIEWPOINT *attitude);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
@@ -153,9 +149,9 @@ void update_camera_fov_angle(ENTITY *camera_en)
 	if (camera_data)
 	{
 		float maximum;
-		float minimum = func_4382e0(camera_data);
+		float minimum = get_object_3d_camera_min_field_of_view_in_radians(camera_data);
 
-		maximum = func_4382f0(camera_data);
+		maximum = get_object_3d_camera_max_field_of_view_in_radians(camera_data);
 		minimum = DEG(minimum);
 		maximum = DEG(maximum);
 		result = CLAMP(field_of_view, minimum, maximum);
@@ -172,11 +168,11 @@ void update_animated_camera(ENTITY *camera_en)
 	float current_time = raw->data_d4;
 
 	current_time = CLAMP(current_time, 0.0f, time_length);
-	if (!func_4382b0(camera_data))
+	if (!get_object_3d_camera_zoom_control(camera_data))
 		update_animated_camera_fov_angle(camera_en);
 	else
 		update_camera_fov_angle(camera_en);
-	if (!func_4382d0(camera_data))
+	if (!get_object_3d_camera_orientation_control(camera_data))
 		update_animated_camera_attitude(camera_en);
 	else
 		update_camera_attitude(camera_en);
@@ -195,7 +191,7 @@ void update_animated_camera_attitude(ENTITY *camera_en)
 	struct CAMERA_DATA_STRUCT *camera_data = raw->camera_data;
 	float current_time = raw->data_d4;
 
-	func_437f80(camera_data, current_time, &viewpoint);
+	get_object_3d_camera_viewpoint(camera_data, current_time, &viewpoint);
 	director_en = fn_get_entity_parent[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](camera_en, LIST_TYPE_DIRECTOR_CAMERA);
 	subject_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 	if (sub_type == 1 && subject_en)
@@ -233,7 +229,7 @@ void update_animated_camera_fov_angle(ENTITY *camera_en)
 	CAMERA_ENTITY *raw = camera_en->data;
 	struct CAMERA_DATA_STRUCT *camera_data = raw->camera_data;
 	float current_time = raw->data_d4;
-	float field_of_view = DEG(func_437f80(camera_data, current_time, &viewpoint));
+	float field_of_view = DEG(get_object_3d_camera_viewpoint(camera_data, current_time, &viewpoint));
 
 	((CAMERA_ENTITY *)camera_en->data)->field_of_view = field_of_view;
 }

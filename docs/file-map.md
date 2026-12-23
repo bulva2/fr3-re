@@ -121,7 +121,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 110 | `4361a0-436f5f` | 21 |  | ? |  |
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
-| 113 | `437260-438304` | 22 |  | ? | modules5/3d/3dcamera.c |
+| 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
 | 114 | `438310-43b77c` | 31 |  | ? |  |
 | 115 | `43b780-43cc01` | 15 |  | \modules5\3d\3dsubobj.c |  |
 | 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
