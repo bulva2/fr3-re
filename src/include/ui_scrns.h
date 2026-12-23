@@ -45,7 +45,7 @@ void func_4c0550(void);
 void initialise_ui_race_options_screens(void);
 void initialise_ui_freq_screens(void);
 void initialise_ui_start_screens(void);
-void func_4c7f50(void);
+void initialise_ui_wheel_screens(void);
 void func_4c41e0(void);
 void func_4c5c20(void);
 void initialise_ui_cmpin_screens(void);
@@ -103,7 +103,7 @@ UI_OBJECT *get_ui_audio_options_screen(void); /* module 43: audio settings (FR2 
 UI_OBJECT *get_ui_pc_controls_screen(void); /* module 44: controls settings (FR2 get_ui_controls_screen?) */
 UI_OBJECT *get_ui_calibration_screen(void); /* module 45: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_player_screen(void); /* module 46: chooses player 1 or 2 before the controls settings */
-UI_OBJECT *func_4c84b0(void);
+UI_OBJECT *get_ui_wheel_screen(void);
 UI_OBJECT *get_ui_controls_screen(void);
 UI_OBJECT *get_ui_credits_screen(void);
 UI_OBJECT *get_ui_display_options_screen(void);

@@ -121,7 +121,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_OPTIONS_CONTROLS_PLAYER:
 			return get_ui_player_screen();
 		case UI_MODULE_OPTIONS_CONTROLS_STEERING_WHEEL:
-			return func_4c84b0();
+			return get_ui_wheel_screen();
 		case UI_MODULE_OPTIONS_CONTROLS_TYPE:
 			return get_ui_controls_screen();
 		case UI_MODULE_OPTIONS_CREDITS:

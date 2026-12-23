@@ -968,6 +968,10 @@ Worked:
 - **Two clamps in one function with only stack slots wrong** (ui_audio.c, the volume steps; 50,000 variants with `CLAMP` had failed): write the clamp out, `if (x < 0) new = 0; else { value = x; limited = value > MAX ? MAX : value; new = limited; }`,
   with named locals for some of the three values in each block. Same instructions, and the declaration order then reaches every slot layout: 15,000 random ones gave 0 for both functions in a minute.
 - **The first string of a function in the wrong place in CONST although the code is right:** swap the first two `case`s in the source (ui_pccon.c, `DIK_ESCAPE` second). The code stays the same, the strings are created in source order.
+- **A block boundary a few instructions off, with a dead call result stored just before it** (ui_wheel.c `set_wheel_slider_arrows`): an error check with its body compiled out (`if (!icons) { }`) near the top starts
+  a new block, and the 75-instruction count begins there. Putting an empty `if` after each of the first statements in turn finds the place in one run. The last two slots were `x *= 1.0f / screen_width;` written at each use, no scale locals.
+- `mov ebx,[edx]; mov ecx,edx; cmp ebx,3` (the parameter copied only after its first use): the typed copy is declared inside `if (arg)`. A whole epilogue right behind a test (`jne; pop...; ret`) was `if (value) { ... }` around the
+  rest of the branch, not `if (!value) return;` (ui_wheel.c). A chain `if (a == x) r = 1; else if (b == x) r = 1; else if ...` keeps the result in EAX where `||` doesn't.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
