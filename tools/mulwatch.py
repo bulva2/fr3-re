@@ -21,7 +21,7 @@ def watch(src):
         out.append((line,k,val,hex(c.ebx),hex(struct.unpack_from('<I',b,0x1c)[0]),struct.unpack_from('<i',b,0x24)[0] if k==2 else None))
     d=tempfile.mkdtemp()
     try:
-        cgtemps.trace([str(match.W/'binnt'/'wcc386.exe'),*match.flags_for(src),'-e=1000',f'-fo={d}\\o.obj',str(src)],src.parent,{**match.ENV,"_NO_DEBUG_HEAP":"1"},{0x6947f0ec:at})
+        cgtemps.trace([match.win(match.W/'binnt'/'wcc386.exe'),*match.flags_for(src),'-e=1000',f'-fo={d}\\o.obj',match.win(src)],match.win(src.parent),{**match.ENV,"_NO_DEBUG_HEAP":"1"},{0x6947f0ec:at})
     finally: shutil.rmtree(d,ignore_errors=True)
     return out
 if __name__=='__main__':

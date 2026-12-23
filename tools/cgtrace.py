@@ -266,8 +266,8 @@ class Tracer:
         try:
             tmp, obj = folder / src.name, folder / 'o.obj'
             match.write_temp(tmp, text.replace('\n', '\r\n').encode('latin-1'))
-            command = [str(match.W / 'binnt' / 'wcc386.exe'), f'-i={src.parent}', *match.flags_for(tmp), '-e=1000', f'-fo={obj}', str(tmp)]
-            cgtemps.trace(command, folder, match.ENV, {CONFLICTS: self.at_created, SORTED_CONFLICTS: self.at_conflicts, GIVEN: self.at_given, SPILL: self.at_spilled,
+            command = [match.win(match.W / 'binnt' / 'wcc386.exe'), f'-i={match.win(src.parent)}', *match.flags_for(tmp), '-e=1000', f'-fo={match.win(obj)}', match.win(tmp)]
+            cgtemps.trace(command, match.win(folder), match.ENV, {CONFLICTS: self.at_created, SORTED_CONFLICTS: self.at_conflicts, GIVEN: self.at_given, SPILL: self.at_spilled,
                                                        TEMPS: self.at_unsorted, TEMPS_SORTED: self.at_temps, TEMPS_DONE: self.at_temps_done})
             if obj.exists():
                 return obj.read_bytes()

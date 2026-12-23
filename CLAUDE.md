@@ -863,9 +863,9 @@ Worked:
 - Search scripts must cut a variant's code at the original's instruction count: the padding behind a function changes with its neighbours and was counted as wrong instructions (spark.c, 97% of the right variants thrown away).
 - NVIDIA's sample DXT decoder is undxtc.c almost line by line; a parameter's home stored late is a local copy of it (`image = (unsigned long)pixels;`).
 
-- **The checkout's path length decides 26 functions** (reward.c, ob_ents.c, ss_dt.c; the `imul`/shift edge): the committed statuses need the 9 characters of
-  `F:\fr3-re`. Elsewhere, `subst F: <parent folder>` and run `python F:\fr3-re\tools\match.py` with `Path.resolve` replaced by `os.path.abspath` (a
-  sitecustomize.py on PYTHONPATH), or Python turns the drive back into the long path. From a 32-character path match.py says 26 fewer, with nothing wrong.
+- **The build path's length decides 26 functions** (reward.c, ob_ents.c, ss_dt.c; the `imul`/shift edge). Since Dec 23 2026 `match.py` handles it: the compiler always sees `<drive>:\fr3-re`
+  (`_build_root`, a `subst` drive with a junction), wherever the checkout is. The length was found by testing, the original's path isn't known. Tools that start wcc386 themselves must pass
+  paths through `match.win`.
 - **A count reloaded after every store to the array behind it** (`mov ecx,[n]` before each of three member stores, `inc [n]` at the end) is one struct
   `{ int n; T x[N]; }` (trackini.c, twice). The BSS size class showed it too: count and array apart fell in the wrong classes.
 - Symbols split over two BSS blocks: move the `extern` group within the header until the edge falls right (trackdb.h, second place tried), after the hashes fit.

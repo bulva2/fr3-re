@@ -23,12 +23,12 @@ W = ROOT / '3rdparty' / 'watcom11c'
 
 def win(path):
     """path as the compiler must see it. Under Wine (Linux), the Unix root is drive Z: and a leading / would read as an
-    option, so /home/x.c becomes Z:\\home\\x.c; on Windows it is unchanged. With a Wine drive that leads to ROOT
+    option, so /home/x.c becomes Z:\\home\\x.c. On Windows, paths in the repo go through BUILD_ROOT. With a Wine drive that leads to ROOT
     (FR3_WINE_ROOT, default F: when ~/.wine/dosdevices/f: points at ROOT), paths in the repo go through it: a long
     Z: path changes the code of some functions (en_list.c)."""
-    if os.name == 'nt':
-        return str(path)
     path = str(path)
+    if os.name == 'nt':
+        return BUILD_ROOT + path[len(str(ROOT)):] if path == str(ROOT) or path.startswith(str(ROOT) + '\\') else path
     if WINE_ROOT and (path == str(ROOT) or path.startswith(str(ROOT) + '/')):
         return WINE_ROOT + path[len(str(ROOT)):].replace('/', '\\')
     return 'Z:' + path.replace('/', '\\')
@@ -41,14 +41,47 @@ def _wine_root():
     return 'F:' if os.name != 'nt' and f.exists() and f.resolve() == ROOT else None
 
 
+def _build_root():
+    """Where the compiler sees the repo on Windows: always <drive>:\\fr3-re, wherever it really is. Watcom 11.0c picks
+    `imul` or shifts by the heap address of a constant (tools/mulwatch.py), and the length of the paths moves the heap: 26
+    functions of reward.c, ob_ents.c and ss_dt.c need these 9 characters. The length was found by testing, it isn't known
+    from the original build. The drive is a `subst` of a temporary folder that holds a junction to the repo; it is shared
+    by all runs and lasts until the next restart (`subst X: /d` removes it). A drive that already fits is used as it is."""
+    import ctypes, hashlib
+    k = ctypes.WinDLL('kernel32', use_last_error=True)
+    target = ctypes.create_unicode_buffer(4096)
+    free = []
+    for letter in 'ZYXWVUTSRQPONMLKJIHGFED':
+        if not k.QueryDosDeviceW(letter + ':', target, 4096):
+            free.append(letter)
+        elif target.value.startswith('\\??\\'):  # a subst drive; others (network, disks) aren't touched
+            path = letter + ':\\fr3-re'
+            if os.path.isdir(path) and os.path.samefile(path, ROOT):
+                return path
+    folder = pathlib.Path(tempfile.gettempdir()) / ('fr3-build-' + hashlib.md5(str(ROOT).lower().encode()).hexdigest()[:8])
+    folder.mkdir(exist_ok=True)
+    link = folder / 'fr3-re'
+    if not link.exists():
+        import _winapi
+        try:
+            _winapi.CreateJunction(str(ROOT), str(link))
+        except FileExistsError:  # another run was faster
+            pass
+    for letter in free:
+        if k.DefineDosDeviceW(0, letter + ':', str(folder)) and os.path.samefile(letter + ':\\fr3-re', ROOT):
+            return letter + ':\\fr3-re'
+    sys.exit('match.py: no free drive letter for the build path (see _build_root)')
+
+
 WINE_ROOT = _wine_root()
+BUILD_ROOT = _build_root() if os.name == 'nt' else None
 
 
 def watcom_env(w):
     """The environment for running the compiler in w (on Linux, PATH stays a Unix one: the exe is given by its path)."""
     env = dict(os.environ, WATCOM=win(w), INCLUDE=f'{win(w / "h")};{win(w / "h" / "nt")}')
     if os.name == 'nt':
-        env['PATH'] = f'{w / "binnt"};{w / "binw"};{os.environ["PATH"]}'
+        env['PATH'] = f'{win(w / "binnt")};{win(w / "binw")};{os.environ["PATH"]}'
     return env
 
 
@@ -211,9 +244,10 @@ def compile_c(src, home=None):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), *([f'-i={win(home)}'] if home else []), *flags_for(src),
+        exe = W / 'binnt' / 'wcc386.exe'
+        r = subprocess.run([win(exe) if os.name == 'nt' else str(exe), *([f'-i={win(home)}'] if home else []), *flags_for(src),
                             '-e=1000', f'-fo={win(obj)}', win(src)],  # -e: don't stop at 20 errors (compile_variants)
-                           env=ENV, capture_output=True, text=True, cwd=src.parent,
+                           env=ENV, capture_output=True, text=True, cwd=win(src.parent) if os.name == 'nt' else src.parent,
                            creationflags=0x08000000 if os.name == 'nt' else 0)  # CREATE_NO_WINDOW: no console flashes from pythonw
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')

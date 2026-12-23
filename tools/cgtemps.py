@@ -132,8 +132,8 @@ def temps(src):
         functions[-1][1] = walk(read, slide, struct.unpack('<I', read(NAMES_TEMP + slide, 4))[0])
 
     obj = src.with_suffix('.trace.obj')
-    command = [str(match.W / 'binnt' / 'wcc386.exe'), *match.flags_for(src), f'-fo={obj}', str(src)]
-    trace(command, src.parent, match.ENV, {SORT: at_sort, SORTED: at_sorted})
+    command = [match.win(match.W / 'binnt' / 'wcc386.exe'), *match.flags_for(src), f'-fo={match.win(obj)}', match.win(src)]
+    trace(command, match.win(src.parent), match.ENV, {SORT: at_sort, SORTED: at_sorted})
     obj.unlink(missing_ok=True)
     return functions
 
