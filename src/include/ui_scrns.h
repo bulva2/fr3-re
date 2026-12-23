@@ -14,8 +14,8 @@ void func_4a9690(void);
 void func_4abfa0(void);
 void initialise_ui_cmode_screens(void);
 void initialise_ui_state_screens(void);
-void func_4adf20(void);
-void func_4af070(void);
+void initialise_ui_competition_details_screens(void);
+void initialise_ui_competition_select_screens(void);
 void initialise_ui_controls_screens(void);
 void initialise_ui_credits_screens(void);
 void initialise_ui_display_options_screens(void);
@@ -71,8 +71,8 @@ UI_OBJECT *func_4a9ec0(void); /* modules 1, 5, 29: car select */
 UI_OBJECT *func_4ac000(void); /* module 2: race select (Ford Challenge: Thunderbirds, Mustangs, ...) */
 UI_OBJECT *get_ui_cmode_screen(void);
 UI_OBJECT *get_ui_state_screen(void); /* module 4: FR2 get_ui_collection_status_screen; fixed 2/2 values, FR3 uses module 14 instead (probably unused) */
-UI_OBJECT *func_4aedc0(void); /* module 6: crashes when pushed from the main menu (needs state) */
-UI_OBJECT *func_4af0f0(void); /* module 7: series select (Ford Competition) */
+UI_OBJECT *get_ui_competition_details_screen(void); /* module 6: crashes when pushed from the main menu (needs state) */
+UI_OBJECT *get_ui_competition_select_screen(void); /* module 7: series select (Ford Competition) */
 UI_OBJECT *get_ui_driver_details_screen(void); /* module 8: driver details menu (FR2 get_ui_driver_details_screen) */
 UI_OBJECT *get_ui_stats_screen(void); /* module 14: driver summary (driver details "Souhrnne informace": % complete, player, rating, game stats cars/race types/tracks/trophies) */
 UI_OBJECT *get_ui_keyboard_screen(void); /* modules 9, 21: "Initials" entry to choose a name for new profile */

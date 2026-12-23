@@ -289,7 +289,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 278 | `4a8c30-4a9688` | 22 | 22 | ? | fr3/source/ui/ui_scrns/ui_calib.c |
 | 279 | `4a9690-4ad8ef` | 67 |  | ? |  |
 | 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
-| 281 | `4adf20-4afcbd` | 39 |  | \fr3\source\ui\ui_scrns\ui_cmpds.c |  |
+| 281 | `4adf20-4afcbd` | 39 | 39 | \fr3\source\ui\ui_scrns\ui_cmpds.c | fr3/source/ui/ui_scrns/ui_cmpds.c, fr3/source/ui/ui_scrns/ui_cmpsl.c |
 | 282 | `4afcc0-4b0931` | 4 | 4 | ? | fr3/source/ui/ui_scrns/ui_cred.c |
 | 283 | `4b0940-4b1a16` | 10 | 10 | ? | fr3/source/ui/ui_scrns/ui_ctrls.c |
 | 284 | `4b1a20-4b288a` | 15 | 15 | ? | fr3/source/ui/ui_scrns/ui_disp.c, fr3/source/ui/ui_scrns/ui_drdet.c |

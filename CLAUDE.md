@@ -972,6 +972,11 @@ Worked:
   a new block, and the 75-instruction count begins there. Putting an empty `if` after each of the first statements in turn finds the place in one run. The last two slots were `x *= 1.0f / screen_width;` written at each use, no scale locals.
 - `mov ebx,[edx]; mov ecx,edx; cmp ebx,3` (the parameter copied only after its first use): the typed copy is declared inside `if (arg)`. A whole epilogue right behind a test (`jne; pop...; ret`) was `if (value) { ... }` around the
   rest of the branch, not `if (!value) return;` (ui_wheel.c). A chain `if (a == x) r = 1; else if (b == x) r = 1; else if ...` keeps the result in EAX where `||` doesn't.
+- **A global loaded once at the top, stored back once and loaded again at the end although nothing reads it** (`mov ecx,[x] ... mov [y],ecx; mov [x],ecx; ... call; mov ecx,[x]; pop ecx`)
+  is the global itself used everywhere, without a local: the compiler keeps it in a register and reloads it after the calls (ui_cmpsl.c, 65 differing instructions to 2). `jmp [table]` with
+  the whole range listed means the source lists every `case`, also those that do the same as `default`. Two equal cases written separately merged with a block of another `switch`, merged labels didn't.
+- `cond ? a : b` on two structs passed by value: a pointer local (`RGB_COLOUR *line_colour = cond ? &a : &b;`) evaluates the condition before the arguments are pushed (ui_cmpsl.c). A call as an `&&` operand
+  whose value is loaded before the next call: a nested `if` with a block-scoped local (`if (a()) { int id = b()->id; if (c() == id && ...) ... else X; } else X;`).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

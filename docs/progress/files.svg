@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2048" viewBox="0 0 900 2048" role="img" aria-label="fr3.exe: 50.35% decompiled, 468 of 563 object files complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2048" viewBox="0 0 900 2048" role="img" aria-label="fr3.exe: 50.93% decompiled, 469 of 563 object files complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -20,15 +20,15 @@
 <rect class="card" x="4.5" y="4.5" width="891" height="2039" rx="6"/>
 <text x="24" y="46" font-size="22" font-weight="600">fr3.exe</text>
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
-<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">50.35%</text>
+<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">50.93%</text>
 <rect class="track" x="24" y="60" width="852" height="12" rx="6"/>
-<rect class="done" x="24" y="60" width="428.95" height="12" rx="6"/>
-<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">71.89% <tspan class="muted" font-size="12" font-weight="400">4,882 / 6,791 fn</tspan></text>
-<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">94.04%</text>
-<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.63%</text>
-<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">468 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
+<rect class="done" x="24" y="60" width="433.89" height="12" rx="6"/>
+<rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">72.46% <tspan class="muted" font-size="12" font-weight="400">4,921 / 6,791 fn</tspan></text>
+<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">94.10%</text>
+<rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.64%</text>
+<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">469 <tspan class="muted" font-size="12" font-weight="400">/ 563</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
-<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 468   <tspan class="part">■</tspan> in progress 42   <tspan class="track">■</tspan> not started 53</text>
+<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 469   <tspan class="part">■</tspan> in progress 42   <tspan class="track">■</tspan> not started 52</text>
 <text class="muted" x="24" y="208" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="198" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="198" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -321,7 +321,7 @@
 <rect class="done" x="428" y="446" width="11" height="11" rx="2"><title>#278 fr3/source/ui/ui_scrns/ui_calib.c: 22 / 22 (2,494 B)</title></rect>
 <rect class="track" x="442" y="446" width="11" height="11" rx="2"><title>#279 no source: 0 / 67 (16,299 B)</title></rect>
 <rect class="done" x="456" y="446" width="11" height="11" rx="2"><title>#280 fr3/source/ui/ui_scrns/ui_cmode.c: 6 / 6 (1,541 B)</title></rect>
-<rect class="track" x="470" y="446" width="11" height="11" rx="2"><title>#281 no source: 0 / 39 (6,867 B)</title></rect>
+<rect class="done" x="470" y="446" width="11" height="11" rx="2"><title>#281 fr3/source/ui/ui_scrns/ui_cmpds.c, fr3/source/ui/ui_scrns/ui_cmpsl.c: 39 / 39 (6,867 B)</title></rect>
 <rect class="done" x="484" y="446" width="11" height="11" rx="2"><title>#282 fr3/source/ui/ui_scrns/ui_cred.c: 4 / 4 (3,153 B)</title></rect>
 <rect class="done" x="498" y="446" width="11" height="11" rx="2"><title>#283 fr3/source/ui/ui_scrns/ui_ctrls.c: 10 / 10 (4,166 B)</title></rect>
 <rect class="done" x="512" y="446" width="11" height="11" rx="2"><title>#284 fr3/source/ui/ui_scrns/ui_disp.c, fr3/source/ui/ui_scrns/ui_drdet.c: 15 / 15 (3,506 B)</title></rect>
@@ -679,11 +679,11 @@
 <rect class="done" x="520" y="894" width="84.9" height="10" rx="5"/>
 <text x="876" y="903" font-size="13" text-anchor="end">31.4%</text>
 <text x="24" y="925" font-size="13">Game UI &amp; Screens (fr3)</text>
-<text class="muted" x="508" y="925" font-size="12" text-anchor="end">61 obj · 653 / 1,058 fn · 77 KB left</text>
+<text class="muted" x="508" y="925" font-size="12" text-anchor="end">61 obj · 692 / 1,058 fn · 70 KB left</text>
 <rect class="track" x="520" y="916" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="916" width="163.1" height="10" rx="5"/>
-<rect class="done" x="520" y="916" width="157.5" height="10" rx="5"/>
-<text x="876" y="925" font-size="13" text-anchor="end">58.3%</text>
+<rect class="part" x="520" y="916" width="172.9" height="10" rx="5"/>
+<rect class="done" x="520" y="916" width="167.3" height="10" rx="5"/>
+<text x="876" y="925" font-size="13" text-anchor="end">62.0%</text>
 <text x="24" y="947" font-size="13">Entities (fr3)</text>
 <text class="muted" x="508" y="947" font-size="12" text-anchor="end">175 obj · 962 / 1,131 fn · 43 KB left</text>
 <rect class="track" x="520" y="938" width="270" height="10" rx="5"/>

@@ -36,8 +36,8 @@ void initialise_ui_screens(void)
 	func_4abfa0();
 	initialise_ui_cmode_screens();
 	initialise_ui_state_screens();
-	func_4adf20();
-	func_4af070();
+	initialise_ui_competition_details_screens();
+	initialise_ui_competition_select_screens();
 	initialise_ui_controls_screens();
 	initialise_ui_credits_screens();
 	initialise_ui_display_options_screens();

@@ -46,9 +46,9 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_COLLECTION_STATUS:
 			return get_ui_state_screen();
 		case UI_MODULE_COMPETITION_DESCRIPTION:
-			return func_4aedc0();
+			return get_ui_competition_details_screen();
 		case UI_MODULE_COMPETITION_SELECT:
-			return func_4af0f0();
+			return get_ui_competition_select_screen();
 		case UI_MODULE_DRIVER_DETAILS:
 			return get_ui_driver_details_screen();
 		case UI_MODULE_DRIVER_STATS:
