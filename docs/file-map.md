@@ -285,7 +285,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 274 | `4a6f70-4a727d` | 3 | 3 | ? | unnamed/ui_carob.c |
 | 275 | `4a7280-4a7771` | 5 | 5 | \fr3\source\ui\ui_sbar.c | fr3/source/ui/ui_sbar.c |
 | 276 | `4a7780-4a7b18` | 6 | 6 | ? | unnamed/textbox.c |
-| 277 | `4a7b20-4a8c28` | 18 |  | ? | fr3/source/ui/ui_scrns/ui_audio.c |
+| 277 | `4a7b20-4a8c28` | 18 | 18 | ? | fr3/source/ui/ui_scrns/ui_audio.c |
 | 278 | `4a8c30-4a9688` | 22 | 22 | ? | fr3/source/ui/ui_scrns/ui_calib.c |
 | 279 | `4a9690-4ad8ef` | 67 |  | ? |  |
 | 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
@@ -321,7 +321,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 310 | `4c3ca0-4c41d6` | 12 | 12 | ? | fr3/source/ui/ui_scrns/ui_stats.c |
 | 311 | `4c41e0-4c7f4c` | 59 |  | \fr3\source\ui\ui_scrns\ui_troph.c |  |
 | 312 | `4c7f50-4c9bb3` | 28 |  | \fr3\source\ui\ui_scrns\ui_wheel.c |  |
-| 313 | `4c9bc0-4cb385` | 12 |  | \fr3\source\ui\ui_scrns\ui_pccon.c |  |
+| 313 | `4c9bc0-4cb385` | 12 |  | \fr3\source\ui\ui_scrns\ui_pccon.c | fr3/source/ui/ui_scrns/ui_pccon.c |
 | 314 | `4cb390-4cbaa1` | 14 | 13 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |
 | 315 | `4cbab0-4cbe61` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmpin.c |
 | 316 | `4cbe70-4cc441` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_rndin.c |

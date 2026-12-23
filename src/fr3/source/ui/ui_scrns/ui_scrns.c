@@ -29,7 +29,7 @@ void initialise_ui_screens(void)
 #line 67 "\fr3\source\ui\ui_scrns\ui_scrns.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	debug_printf("initialising screens");
-	func_4a7b20();
+	initialise_ui_audio_options_screens();
 	func_4c9bc0();
 	initialise_ui_calibration_screens();
 	func_4a9690();
