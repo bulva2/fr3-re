@@ -87,7 +87,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return get_ui_loading_screen();
 		case UI_MODULE_NET_ALTER_SETTINGS:
 		case UI_MODULE_NET_CREATE:
-			return func_4b9450();
+			return get_ui_net_create_screen();
 		case UI_MODULE_NET_GAMES:
 			return get_ui_net_games_screen();
 		case UI_MODULE_NET_LOBBY:

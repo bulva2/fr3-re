@@ -960,6 +960,9 @@ Worked:
   after 5,000 orders without it). An unused *declaration* gets no slot, a float that only passes through the FPU does. Print the slot layouts of all variants instead of a score: which values share a slot says which locals are at function scope.
 - **BSS names of a whole new file: search them by hash** (ui_drrat.c, 21 globals). Lists of plausible names per variable, one pattern for each min/mid/max group, and a chain of ascending hashes; the ones that
   don't fit go first into the earlier block, and moving the last externs below the globals puts the block edge there.
+- **A block that sits behind the later cases of a `switch` (the second half of an `||`, an `else`): its `case` was written after them**, right before `default:` (ui_ntcre.c, two functions: the `ALTER_SETTINGS`
+  case last, 22 and 10 differing instructions to 0 and 8). `lea eax,[ecx+0x20]; mov edx,[eax+0x4c]` for a list element's data is `(T *)((unsigned int)element + sizeof(LINKED_LIST_ELEMENT))`, `element + 1` folds it.
+- In `if (obj == button)` the body used `obj`, not `button`, although the code loads the global again (ui_ntcre.c, the last 5 instructions; twin of the ui_ropt.c lesson).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

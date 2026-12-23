@@ -73,7 +73,7 @@ void initialise_ui_screens(void)
 	func_4c5c20();
 	initialise_ui_cmpin_screens();
 	initialise_ui_rndin_screens();
-	func_4b8e20();
+	initialise_ui_net_create_screens();
 	func_4ba790();
 	initialise_ui_net_games_screens();
 	func_4bb440();
