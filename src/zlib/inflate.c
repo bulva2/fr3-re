@@ -3,6 +3,9 @@
  * For conditions of distribution and use, see copyright notice in zlib.h 
  */
 
+/* ALTERED from the original zlib 1.1.3 for FR3-RE (not the original software; see README.md here):
+   no allocator callbacks; "// FUNCTION:" address markers added. */
+
 #include "zutil.h"
 #include "infblock.h"
 

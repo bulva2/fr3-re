@@ -84,6 +84,7 @@ into the code. The matching lessons collected so far are in [`CLAUDE.md`](CLAUDE
 
 ## Legal
 
-This repository contains no original game files or assets, only newly written source and tools. You need your own
-copy of *Ford Racing 3* to use it. *Ford Racing 3* and related names are trademarks of their respective owners; this
+This repository contains no original game files or assets, only newly written source and tools, except for
+[`src/zlib`](src/zlib): an **altered** version of zlib 1.1.3, Copyright (C) 1995-1998 Jean-loup Gailly and Mark Adler, under the
+[zlib license](src/zlib/README.md). You need your own copy of *Ford Racing 3* to use it. *Ford Racing 3* and related names are trademarks of their respective owners; this
 project is not affiliated with or endorsed by them.

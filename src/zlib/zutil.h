@@ -3,6 +3,9 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
+/* ALTERED from the original zlib 1.1.3 for FR3-RE (not the original software; see README.md here):
+   ZALLOC and ZFREE use the game engine's memory pools. */
+
 /* WARNING: this file should *not* be used by applications. It is
    part of the implementation of the compression library and is
    subject to change. Applications should only use zlib.h.

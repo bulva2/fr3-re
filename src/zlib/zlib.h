@@ -28,6 +28,9 @@
   (zlib format), rfc1951.txt (deflate format) and rfc1952.txt (gzip format).
 */
 
+/* ALTERED from the original zlib 1.1.3 for FR3-RE (not the original software; see README.md here):
+   z_stream reordered and without zalloc, zfree and opaque. */
+
 #ifndef _ZLIB_H
 #define _ZLIB_H
 
