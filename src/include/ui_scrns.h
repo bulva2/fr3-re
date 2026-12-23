@@ -37,7 +37,7 @@ void initialise_ui_language_screens(void);
 void initialise_ui_loading_screens(void);
 void func_4b77a0(void);
 void initialise_ui_options_screens(void);
-void func_4bc940(void);
+void initialise_ui_pause_screens(void);
 void initialise_ui_player_screens(void);
 void initialise_ui_race_end_screens(void);
 void func_4bdb90(void);
@@ -99,7 +99,7 @@ UI_OBJECT *func_4ce700(void); /* module 40: (balanced race?): a driver list with
 UI_OBJECT *get_ui_options_screen(void); /* module 42: the settings (options) menu (\fr3\source\ui\ui_scrns\ui_opts.c);
 	its five entries post item numbers 1, 3, 4, 5 and 6 (audio, controls, credits, display, game options);
 	interpret_ui_options_data knows 2 as well, but no button uses it */
-UI_OBJECT *func_4a7dd0(void); /* module 43: audio settings (FR2 get_ui_audio_options_screen?) */
+UI_OBJECT *func_4a7dd0(void); /* module 43: audio settings (FR2 func_4a7dd0?) */
 UI_OBJECT *func_4c9d60(void); /* module 44: controls settings (FR2 get_ui_controls_screen?) */
 UI_OBJECT *get_ui_calibration_screen(void); /* module 45: crashes when pushed from the main menu (needs state) */
 UI_OBJECT *get_ui_player_screen(void); /* module 46: chooses player 1 or 2 before the controls settings */
@@ -107,7 +107,7 @@ UI_OBJECT *func_4c84b0(void);
 UI_OBJECT *get_ui_controls_screen(void);
 UI_OBJECT *get_ui_credits_screen(void);
 UI_OBJECT *get_ui_display_options_screen(void);
-UI_OBJECT *func_4bcd40(void);
+UI_OBJECT *get_ui_pause_screen(void);
 UI_OBJECT *get_ui_race_end_screen(void);
 UI_OBJECT *get_ui_race_options_screen(void);
 UI_OBJECT *func_4be080(void);

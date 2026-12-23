@@ -136,7 +136,7 @@ RGB_COLOUR ui_grey_button_text_colour;
 RGB_COLOUR ui_difficulty_level_colour[3];
 static void (*back_event_function_ptr)();
 
-static void ui_player_two_events(void);
+void ui_player_two_events(void);
 static void select_up_ui_object(EVENT *ev);
 static void select_down_ui_object(EVENT *ev);
 static void select_left_ui_object(EVENT *ev);

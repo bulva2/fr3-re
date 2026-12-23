@@ -60,7 +60,7 @@ void initialise_ui_screens(void)
 	get_ui_loading_screen();
 	func_4b77a0();
 	initialise_ui_options_screens();
-	func_4bc940();
+	initialise_ui_pause_screens();
 	initialise_ui_player_screens();
 	initialise_ui_race_end_screens();
 	func_4bdb90();

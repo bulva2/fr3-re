@@ -130,7 +130,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 			return get_ui_display_options_screen();
 		case UI_MODULE_PAUSE_OPTIONS_PLAYER_1:
 		case UI_MODULE_PAUSE_OPTIONS_PLAYER_2:
-			return func_4bcd40();
+			return get_ui_pause_screen();
 		case UI_MODULE_RACE_END:
 			return get_ui_race_end_screen();
 		case UI_MODULE_RACE_OPTIONS:

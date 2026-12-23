@@ -285,7 +285,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 274 | `4a6f70-4a727d` | 3 | 3 | ? | unnamed/ui_carob.c |
 | 275 | `4a7280-4a7771` | 5 | 5 | \fr3\source\ui\ui_sbar.c | fr3/source/ui/ui_sbar.c |
 | 276 | `4a7780-4a7b18` | 6 | 6 | ? | unnamed/textbox.c |
-| 277 | `4a7b20-4a8c28` | 18 |  | ? |  |
+| 277 | `4a7b20-4a8c28` | 18 |  | ? | fr3/source/ui/ui_scrns/ui_audio.c |
 | 278 | `4a8c30-4a9688` | 22 | 22 | ? | fr3/source/ui/ui_scrns/ui_calib.c |
 | 279 | `4a9690-4ad8ef` | 67 |  | ? |  |
 | 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
@@ -310,7 +310,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 299 | `4b8e20-4ba1fd` | 13 | 13 | \fr3\source\ui\ui_scrns\ui_ntcre.c | fr3/source/ui/ui_scrns/ui_ntcre.c |
 | 300 | `4ba200-4ba78e` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_ntgms.c |
 | 301 | `4ba790-4bb8ab` | 30 | 30 | \fr3\source\ui\ui_scrns\ui_ntlob.c + \fr3\source\ui\ui_scrns\ui_ntmen.c | fr3/source/ui/ui_scrns/ui_ntlob.c, fr3/source/ui/ui_scrns/ui_ntmen.c |
-| 302 | `4bb8b0-4bd456` | 32 |  | \fr3\source\ui\ui_scrns\ui_ntsea.c + \fr3\source\ui\ui_scrns\ui_opts.c + \fr3\source\ui\ui_scrns\ui_pause.c |  |
+| 302 | `4bb8b0-4bd456` | 31 | 31 | \fr3\source\ui\ui_scrns\ui_ntsea.c + \fr3\source\ui\ui_scrns\ui_opts.c + \fr3\source\ui\ui_scrns\ui_pause.c | fr3/source/ui/ui_scrns/ui_ntsea.c, fr3/source/ui/ui_scrns/ui_opts.c, fr3/source/ui/ui_scrns/ui_pause.c |
 | 303 | `4bd460-4bd681` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_playr.c |
 | 304 | `4bd690-4bdb81` | 9 | 9 | \fr3\source\ui\ui_scrns\ui_rcend.c | fr3/source/ui/ui_scrns/ui_rcend.c |
 | 305 | `4bdb90-4c2861` | 51 |  | \fr3\source\ui\ui_scrns\ui_rcres.c + \fr3\source\ui\ui_scrns\ui_rewrd.c |  |
