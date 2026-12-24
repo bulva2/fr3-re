@@ -262,6 +262,8 @@ class Tracer:
 
     def __call__(self, src, text):
         folder = src.parent / f'_tmp{os.getpid()}_{next(match._folders)}'
+        if folder.exists():  # left by a killed run that had the same process id
+            shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir()
         try:
             tmp, obj = folder / src.name, folder / 'o.obj'

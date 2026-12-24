@@ -2187,14 +2187,13 @@ void model_steering_system(CAR_MODEL *car_model, float steering, float *wheel_he
 // FUNCTION: 0x50fdb0
 void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power, float *wheel_torque)
 {
-	DATABASE_GEARBOX *gearbox;
-	float shift;
-	float wheel_power_percentage[NUM_WHEELS];
-	int loop;
-	float result_9;
 	float one_over_number_of_driven_wheels;
+	float shift;
 	float sign;
+	DATABASE_GEARBOX *gearbox;
+	int loop;
 	float diff;
+	float wheel_power_percentage[NUM_WHEELS];
 
 	gearbox = current_model.gearbox_data;
 	wheel_power_percentage[0] = 0.0f;
@@ -2215,10 +2214,11 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 			case 2:
 				diff = car_model->physics->wheels[0].wheel->rpm - car_model->physics->wheels[1].wheel->rpm;
 				diff *= 0.005f;
-				result_9 = CLAMP(diff, -1.0f, 1.0f);
-				diff = result_9;
-				wheel_power_percentage[0] = 1.0f - data_594b00 * sign * diff;
-				wheel_power_percentage[1] = 1.0f + data_594b00 * sign * diff;
+				shift = CLAMP(diff, -1.0f, 1.0f);
+				diff = shift;
+				shift = data_594b00 * sign * diff;
+				wheel_power_percentage[0] = 1.0f - shift;
+				wheel_power_percentage[1] = 1.0f + shift;
 				break;
 			case 3:
 				shift = gearbox->torque_shift * car_model->steering_position;
@@ -2522,14 +2522,15 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 					case 3:
 					default:
 					{
-						CAR_WHEEL *a = car_model->physics->wheels[0].wheel;
+						CAR_WHEEL *left_wheel;
+						CAR_WHEEL *right_wheel;
 						float front_rpm;
 
-						b = car_model->physics->wheels[1].wheel;
-						c = car_model->physics->wheels[2].wheel;
-						d = car_model->physics->wheels[3].wheel;
-						front_rpm = (a->rpm + b->rpm) * 0.5f;
-						rear_rpm = (c->rpm + d->rpm) * 0.5f;
+						left_wheel = car_model->physics->wheels[0].wheel;
+						right_wheel = car_model->physics->wheels[1].wheel;
+						front_rpm = (left_wheel->rpm + right_wheel->rpm) * 0.5f;
+						left_wheel = car_model->physics->wheels[2].wheel;
+						rear_rpm = (left_wheel->rpm + car_model->physics->wheels[3].wheel->rpm) * 0.5f;
 						highest_rpm = MAX(front_rpm, rear_rpm);
 						break;
 					}

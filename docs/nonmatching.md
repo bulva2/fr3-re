@@ -655,9 +655,9 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50ebb0` | model_suspension_system | 128 of 479 |
 | `0x50f370` | model_anti_roll_and_dive_system | 13 of 154 |
 | `0x50f590` | model_steering_input_system | 81 of 401 |
-| `0x50fdb0` | model_limited_slip_differential | 29 of 267 |
+| `0x50fdb0` | model_limited_slip_differential | 37 of 267 |
 | `0x510440` | model_tyre_contact_patch | 3 of 47 |
-| `0x5104e0` | model_tyre_system | 111 of 559 |
+| `0x5104e0` | model_tyre_system | 124 of 559 |
 | `0x510ee0` | model_traction_system | 61 of 428 |
 | `0x511500` | model_aerodynamics_system | 24 of 286 |
 | `0x511de0` | model_calculate_wheel_spacing | 8 of 33 |
@@ -665,11 +665,12 @@ score for the file is low because functions of the wrong length shift everything
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
+- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000, 5104e0, 50fdb0.
 - 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
   because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
-- 5104e0 (tyre system): the length is right. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, and the
-  last test is a `switch`. Without slots 6 instructions are left: the loads of the four wheel speeds in the `default:` case (the original reuses EDX for wheels 0 and 2 and holds wheel 1 in ECX).
+- 5104e0 (tyre system): all instructions are right, only slots left. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, the
+  last test is a `switch`, and in the `default:` case **one pointer variable is used twice**, for wheel 0 and then for wheel 2 (EDX loaded twice, each time read at once; two variables take two registers). `ref/model-search/top_5104e0.c` has better slots.
+- 50fdb0 (differential): all instructions are right, only slots left: `shift = data_594b00 * sign * diff;` in the first `case 2` as in its twin (written out twice it made the frame 4 bytes too large). `top_50fdb0.c` has two pairs of slots left.
 - 510440: ours keeps the constant 2 in EDI; 504 spellings, none without it.
 - 511fb0: only the frame is wrong (4 bytes too large). The grip factor is written inside each `case`. The last store's address is a savings tie (cgtrace solves it by order alone): two uses of a
   local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.
@@ -701,3 +702,7 @@ score for the file is low because functions of the wrong length shift everything
 - The slot climb is in C now (`slotc.c`, gcc, `gcc -O3 -march=native -shared -static-libgcc -o slotc.dll slotc.c`): 100,000 layouts a second, declaration order and scope annealed together. `afc.py <secs> <workers> <address>...` does spellings, layouts and
   `many.py` in one go; `NEWL=1` also gives every subexpression a local of its own. `ord.py` counts missing locals: one more in 511500 (22 -> 7 wrong places) and 513000 (13 -> 9), three or four fewer in 510ee0.
 - 50f370: a test that makes `wheel` or `wheels` of the second loop live across blocks only makes the frame 4 bytes larger, so one variable fewer has to go with it.
+- Variables used in one block only (usage flag 149, structs too) are sorted by their *internal number*, highest first, and that number follows the declaration order; everything else by references. `fit.py` predicts most random layouts exactly since it
+  does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
+- 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450: `force` wants more references (27 -> 17); `force *= 10.0f;` helps a little.
+- 512b80, 511fb0: a test with a dead or an empty body at any statement doesn't change the frame (353 and 879 variants).

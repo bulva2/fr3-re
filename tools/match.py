@@ -285,6 +285,8 @@ def compile_text(src, text):
     length of the name can change the code."""
     src = pathlib.Path(src).resolve()
     folder = src.parent / f'_tmp{os.getpid()}_{next(_folders)}'
+    if folder.exists():  # left by a killed run that had the same process id
+        shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
     try:
         tmp = folder / src.name
