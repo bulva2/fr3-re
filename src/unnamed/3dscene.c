@@ -26,8 +26,8 @@ extern int data_79d220;
 extern int data_79d224;
 extern SCENE_SHADOW data_799b90[];
 
-extern void func_43c8d0(void);
-extern void func_43c8e0(void);
+extern void reset_sub_object_search_statistics(void);
+extern void report_sub_object_search_statistics(void);
 extern int func_414a90(void);
 extern void func_414b10(void);
 extern void func_414cf0(void);
@@ -50,7 +50,7 @@ int begin_rendering_system(void)
 {
 	int result;
 
-	func_43c8d0();
+	reset_sub_object_search_statistics();
 	reset_3d_lines();
 	result = func_414a90();
 	if (result)
@@ -142,7 +142,7 @@ void end_rendering_system(void)
 	}
 	func_43f420();
 	data_79d220 = data_79d224;
-	func_43c8e0();
+	report_sub_object_search_statistics();
 	data_58f394 = 0;
 }
 

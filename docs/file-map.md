@@ -566,7 +566,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 555 | `523d30-52427f` | 16 | 16 | \fr3\source\database\db_tun.c | fr3/source/database/db_tun.c |
 | 556 | `524280-525ca1` | 37 | 18 | \fr3\source\backrend\backrend.c | fr3/source/backrend/backrend.c, unnamed/replay.c |
 | 557 | `525cb0-52742f` | 38 |  | \fr3\source\race\race.c |  |
-| 558 | `527430-527c0f` | 32 | 19 | ? | unnamed/competit.c |
+| 558 | `527430-527c0f` | 32 | 32 | ? | unnamed/competit.c |
 | 559 | `527c10-52a648` | 32 |  | \fr3\source\ai_track\ai_track.c |  |
 | 560 | `52a650-52ae85` | 4 | 4 | ? | unnamed/hudpos.c |
 | 561 | `52ae90-52f5a1` | 93 |  | \fr3\source\overlay\hud.c |  |

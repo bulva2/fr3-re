@@ -704,5 +704,12 @@ score for the file is low because functions of the wrong length shift everything
 - 50f370: a test that makes `wheel` or `wheels` of the second loop live across blocks only makes the frame 4 bytes larger, so one variable fewer has to go with it.
 - Variables used in one block only (usage flag 149, structs too) are sorted by their *internal number*, highest first, and that number follows the declaration order; everything else by references. `fit.py` predicts most random layouts exactly since it
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
-- 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450: `force` wants more references (27 -> 17); `force *= 10.0f;` helps a little.
+- 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450: `force` needs a real fifth use, `force = (...) * (...); force *= 10.0f;`, with `disengaged_rpm` used once more to break the EBX/ECX tie; `delta_time` and `inertia` as locals: 5 slots left, the temps of the three `MIN`s.
+- 50f370: `wheel` and `wheels` want the same original slot, so no declaration order can work for the present set of variables (`floor.py`).
 - 512b80, 511fb0: a test with a dead or an empty body at any statement doesn't change the frame (353 and 879 variants).
+
+## 3dsubobj.c: initialise_scene_bounding_sub_objects (0x43bb70), 6 of 356 instructions, stack slots only (Dec 24 2026)
+
+Three temps of the `MIN` expressions sit in each other's slots (a 3-cycle; +0x18f, +0x192, +0x1b4, +0x1b7, +0x21f, +0x222). FR2's locals plus one sum per corner (`corner0`-`corner7`), `sub_object`, `id`, `first_id` and `loop` gave the best version;
+FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out: FR2's nine locals alone (at best 8 entries misplaced in the slot model), `MAX`/sum/square spellings, empty `if`s, dead assignments, 242 `if`s with a dead body, more locals,
+1,114 statements without effect and some 52,000 combinations of them with declaration swaps. Scripts in `ref/subobj-search`. Probably something structural is missing, not a reference count.

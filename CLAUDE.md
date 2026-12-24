@@ -1032,5 +1032,16 @@ Worked:
 - **Look at the BSS order of a file's globals before searching its functions** (model.c): `match.py`'s "_BSS of this file at ..." lines give each one's address. A sequence that mixes sizes is a struct, and that alone fixed
   two instructions of update_super_start. Test such a change on every function at once, and climb again on those that got worse before judging it.
 
+- **3dsubobj.c, Dec 24 2026:** a dead store to a struct member right before the real one (`p.w = point.w; p.w = 1.0f;`) emits nothing but adds one entry to the slot list; it fixed six ternary slots. Walking up a hierarchy: a separate
+  pointer per level, with `this_scene` set before the loop and again at its end. Edges of BSS symbol blocks: scan the declaration's position and the set of includes together.
+- **Stack slots one or two references short** (model.c's differential): *two* statements without effect on the same variable after its last use (`x = y;` twice, `x *= 1.0f;`) gave 0 where every single one had failed.
+- **competit.c, Dec 24 2026:** two loops with only EBX/EDI and EBX/ECX swapped: *one* function-scope `int position`, set in both loops, fixed every register (the opposite of giving each loop its own counter, so try both). `lea edx,[eax+1]`
+  where ours has `inc edx`: the struct pointer has its own local (`track = ...; f(setup, track->name);`). A second argument loaded before the inner call (`f(g(...), x[index].y)`): `g`'s result goes through a local first.
+- **Dead statements lose their references before the last sort** (model.c's clutch: `force` had 8, 8, 6, then 4). Print the key of *every* pass; when the last one is short, the source needs a real use: `force = a * b; force *= 10.0f;` for `x = a * b; force = x * 10.0f;`.
+  If that swaps registers, search for the tie alone (slots masked) and fit the slots of all versions that pass.
+- **Check a slot model on our own compiles before searching with it** (random declaration orders, predicted against compiled). Two rules it had wrong: an 8-byte or struct variable is also listed as its 4-byte parts, and in some functions only the whole
+  entry decides its slot; named locals used in a single block, with the lowest ids, come just before the constants. Only compiler temps share slots across blocks. `mov eax,[global]` looks equal once addresses are masked, so a wrong load order shows up as
+  two variables that want the same slot.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

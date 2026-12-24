@@ -1,29 +1,22 @@
-/* Object 557 (file name unknown): the per-driver-profile competition (championship) state. The field and array
+/* Object 558 (file name unknown): the per-driver-profile competition (championship) state. The field and array
    names are the original's, from the save-list strings ("&competition [driver_profile_index].setup_valid" and
    friends at 0x580540); the function names are ours. */
 
 #include <string.h>
+#include <linklist.h>
+#include <db_comp.h>
+#include <db_track.h>
+#include <ent_data.h>
+#include <entity.h>
+#include <gd_funcs.h>
+#include <gp_misc.h>
+#include "../fr3/source/database/db_car.h"
 
-typedef struct
-{
-	unsigned char id;
-	char data_1[0x4b];
-	void *data_4c;
-	char data_50[0x10];
-	int data_60;
-} CAR_DATA;
+#define NUM_DRIVER_PROFILES 3
+#define NUM_COMPETITION_DRIVERS 6
+#define NUM_COMPETITION_STAGES 6
 
-typedef struct
-{
-	int id;
-	char data_4[0x44];
-	CAR_DATA *cars[13];
-	int number_of_stages;
-	int data_80;
-	char data_84[0x14];
-	int data_98;
-	int data_9c;
-} COMPETITION_DATA;
+#define ADD_TO_SAVE_LIST(data, size, slot) add_to_save_list(data, #data, size, slot)
 
 typedef struct
 {
@@ -32,9 +25,9 @@ typedef struct
 	int current_comp_id;
 	int current_stage;
 	int player_car_livery;
-	CAR_DATA *player_car;
-	COMPETITION_DATA *competition;
-	int positions[6][6];
+	DATABASE_CAR *player_car;
+	DATABASE_COMPETITION *competition;
+	int positions[NUM_COMPETITION_DRIVERS][NUM_COMPETITION_STAGES];
 } COMPETITION;
 
 typedef struct
@@ -43,36 +36,32 @@ typedef struct
 	int points;
 } COMPETITION_TABLE_ENTRY;
 
-typedef struct ENTITY_DATA
-{
-	char data_0[0x2c];
-	int data_2c;
-} ENTITY_DATA;
+typedef struct RACE_SETUP_STRUCT RACE_SETUP;
+typedef struct RACE_SETUP_CAR_STRUCT RACE_SETUP_CAR;
 
-typedef struct ENTITY
-{
-	int type;
-	ENTITY_DATA *data;
-} ENTITY;
-
-typedef ENTITY *(*GET_ENTITY_DATA_FN)(ENTITY *en, int list_type);
-extern GET_ENTITY_DATA_FN get_entity_data_fn[];
-
-extern ENTITY *gameplay_get_player(int type);
-extern void set_competition_result(int comp_id, int position);
-extern void update_driver_rating(void);
-extern int get_competition_current_comp_id(void);
-extern int get_competition_table_position(int driver);
-
-extern int get_current_driver_profile_index(void);
-extern void *get_car_database(void);
-extern void *get_competition_database(void);
-extern void *get_linked_list_element_from_id(void *list, int id);
+extern LINKED_LIST *get_car_database(void);
 extern void add_to_save_list(void *data, const char *name, int size, int slot);
-extern void func_4f9b70(void *data, int count, int size, char (*compare)(void *, void *));
+extern void func_4f9b70(void *data, int count, int size, int (*compare)());
+extern int FUN_004f9d30(ENTITY **a, ENTITY **b);
+extern RACE_SETUP *func_49c500(void);
+extern void func_49c550(void);
+extern void FUN_0049c780(LINKED_LIST_ELEMENT *car, int player);
+extern int func_49c7b0(void);
+extern int FUN_0049c830(int player);
+extern void func_525d60(RACE_SETUP *setup, char *track_name);
+extern void func_525d70(RACE_SETUP *setup, int game_type);
+extern void FUN_00525d80(RACE_SETUP *setup, int difficulty_level);
+extern void func_525d90(RACE_SETUP *setup, int laps);
+extern RACE_SETUP_CAR *func_525f20(RACE_SETUP *setup, char *car_name, int a, int b, int c);
+extern void FUN_00526000(RACE_SETUP_CAR *car, int livery);
 
-COMPETITION competition[3];
-static COMPETITION_TABLE_ENTRY competition_table[6];
+int get_competition_current_comp_id(void);
+int get_competition_number_of_drivers(void);
+int get_competition_table_position(int driver);
+int compare_competition_points(COMPETITION_TABLE_ENTRY *a, COMPETITION_TABLE_ENTRY *b);
+
+COMPETITION competition[NUM_DRIVER_PROFILES];
+static COMPETITION_TABLE_ENTRY competition_table[NUM_COMPETITION_DRIVERS];
 static int competition_table_sorted = 0;
 static int competition_points[6] = { 10, 6, 4, 2, 1, 0 };
 
@@ -100,22 +89,22 @@ int is_valid_competition_id(int id)
 }
 
 // FUNCTION: 0x5274a0
-COMPETITION_DATA *get_current_competition(void)
+DATABASE_COMPETITION *get_current_competition(void)
 {
 	return competition[get_current_driver_profile_index()].competition;
 }
 
 // FUNCTION: 0x5274c0
-void set_competition_player_car(CAR_DATA *car)
+void set_competition_player_car(DATABASE_CAR *car)
 {
 	int index = get_current_driver_profile_index();
 
 	competition[index].player_car = car;
-	competition[index].player_car_id = car->id;
+	competition[index].player_car_id = car->car_id;
 }
 
 // FUNCTION: 0x5274f0
-CAR_DATA *get_competition_player_car(void)
+DATABASE_CAR *get_competition_player_car(void)
 {
 	return competition[get_current_driver_profile_index()].player_car;
 }
@@ -149,7 +138,7 @@ int competition_has_more_stages(void)
 {
 	int index = get_current_driver_profile_index();
 
-	if (competition[index].current_stage < competition[index].competition->number_of_stages)
+	if (competition[index].current_stage < competition[index].competition->number_of_tracks)
 		return 1;
 	return 0;
 }
@@ -169,7 +158,7 @@ int get_competition_number_of_cars(void)
 {
 	ENTITY *en = gameplay_get_player(0);
 
-	return get_entity_data_fn[en->type * 26](en, 4)->data->data_2c;
+	return ((DRIVER_ENTITY *)fn_get_entity_parent[en->type][LIST_TYPE_CAR](en, LIST_TYPE_CAR)->data)->data_2c;
 }
 
 // FUNCTION: 0x527620
@@ -219,4 +208,183 @@ int get_competition_total_points(int index)
 void advance_competition_stage(void)
 {
 	competition[get_current_driver_profile_index()].current_stage++;
+}
+
+// FUNCTION: 0x527750
+void update_competition_stage_positions(void)
+{
+	ENTITY *cars[NUM_COMPETITION_DRIVERS];
+	ENTITY *session;
+	ENTITY *car;
+	int number_of_cars = 0;
+	int position;
+	int i;
+
+	get_competition_number_of_drivers();
+	session = get_session_entity();
+	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+	while (car)
+	{
+		int index;
+
+		cars[number_of_cars] = car;
+		index = ((DRIVER_ENTITY *)fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR)->data)->data_30;
+		position = ((CAR_ENTITY *)car->data)->position;
+		set_competition_position(index, position);
+		number_of_cars++;
+		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
+	}
+	if (FUN_0049c830(0))
+		return;
+	func_4f9b70(cars, number_of_cars, sizeof(ENTITY *), FUN_004f9d30);
+	for (i = 0; i < number_of_cars; i++)
+	{
+		int index = ((DRIVER_ENTITY *)fn_get_entity_parent[cars[i]->type][LIST_TYPE_CAR](cars[i], LIST_TYPE_CAR)->data)->data_30;
+
+		position = i + 1;
+		((CAR_ENTITY *)cars[i]->data)->position = position;
+		set_competition_position(index, position);
+	}
+}
+
+// FUNCTION: 0x527850
+int get_competition_number_of_drivers(void)
+{
+	return competition[get_current_driver_profile_index()].competition->number_of_cars + 1;
+}
+
+// FUNCTION: 0x527870
+int get_competition_current_comp_id(void)
+{
+	return competition[get_current_driver_profile_index()].current_comp_id;
+}
+
+// FUNCTION: 0x527890
+int func_527890(void)
+{
+	return competition[get_current_driver_profile_index()].competition->difficulty_level;
+}
+
+// FUNCTION: 0x5278b0
+void func_5278b0(void)
+{
+	int number_of_drivers;
+	int i;
+
+	get_current_driver_profile_index();
+	number_of_drivers = get_competition_number_of_drivers();
+	for (i = 0; i < number_of_drivers; i++)
+	{
+		competition_table[i].driver = i;
+		competition_table[i].points = get_competition_total_points(i);
+	}
+	func_4f9b70(competition_table, number_of_drivers, sizeof(COMPETITION_TABLE_ENTRY), compare_competition_points);
+	competition_table_sorted = 1;
+}
+
+// FUNCTION: 0x527910
+int compare_competition_points(COMPETITION_TABLE_ENTRY *a, COMPETITION_TABLE_ENTRY *b)
+{
+	return a->points > b->points;
+}
+
+// FUNCTION: 0x527930
+void func_527930(int *driver, int *points, int position)
+{
+	*driver = competition_table[position - 1].driver;
+	*points = competition_table[position - 1].points;
+}
+
+// FUNCTION: 0x527950
+int get_competition_table_position(int driver)
+{
+	int i;
+
+	for (i = 0; i < NUM_COMPETITION_DRIVERS; i++)
+		if (competition_table[i].driver == driver)
+			return i + 1;
+	return -1;
+}
+
+// FUNCTION: 0x527980
+void set_up_competition(void)
+{
+	int index = get_current_driver_profile_index();
+	DATABASE_COMPETITION *data;
+
+	clear_competition(index);
+	data = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()) + 1);
+	competition[index].player_car = data->car_type;
+	competition[index].player_car_id = data->car_type->car_id;
+	competition[index].player_car_livery = data->car_type->liveries[0].type;
+	competition[index].competition = data;
+	competition[index].current_comp_id = data->id;
+	competition[index].setup_valid = 1;
+}
+
+// FUNCTION: 0x5279f0
+void set_up_competition_race(void)
+{
+	int index = get_current_driver_profile_index();
+	RACE_SETUP *setup;
+	DATABASE_COMPETITION *data;
+	DATABASE_CAR *car;
+	RACE_SETUP_CAR *setup_car;
+	DATABASE_TRACK *track;
+	LINKED_LIST *car_database;
+	int stage;
+	int i;
+
+	func_49c550();
+	setup = func_49c500();
+	data = competition[index].competition;
+	stage = competition[index].current_stage;
+	track = (DATABASE_TRACK *)data->tracks[stage];
+	func_525d60(setup, track->name);
+	func_525d70(setup, data->track_game_types[stage]);
+	FUN_00525d80(setup, data->difficulty_level);
+	func_525d90(setup, data->track_laps[stage]);
+	car = get_competition_player_car();
+	setup_car = func_525f20(setup, car->name, 5, 0, 0);
+	FUN_00526000(setup_car, competition[index].player_car_livery);
+	car_database = get_car_database();
+	FUN_0049c780(get_linked_list_element_from_id(car_database, car->car_id), 0);
+	for (i = 0; i < data->number_of_cars; i++)
+		func_525f20(setup, data->cars[i]->name, 1, -1, 0);
+	set_driver_profile_skill_level(data->difficulty_level);
+}
+
+// FUNCTION: 0x527b00
+void func_527b00(int driver_profile_index, int slot)
+{
+	ADD_TO_SAVE_LIST(&competition [driver_profile_index].setup_valid, sizeof(int), slot);
+	ADD_TO_SAVE_LIST(&competition [driver_profile_index].current_stage, sizeof(int), slot);
+	ADD_TO_SAVE_LIST(&competition [driver_profile_index].player_car_id, sizeof(int), slot);
+	ADD_TO_SAVE_LIST(&competition [driver_profile_index].player_car_livery, sizeof(int), slot);
+	ADD_TO_SAVE_LIST(&competition [driver_profile_index].current_comp_id, sizeof(int), slot);
+	ADD_TO_SAVE_LIST(competition [driver_profile_index].positions, sizeof(competition[driver_profile_index].positions),
+		slot);
+}
+
+// FUNCTION: 0x527b90
+void func_527b90(void)
+{
+	int i;
+
+	for (i = 0; i < NUM_DRIVER_PROFILES; i++)
+		if (competition[i].setup_valid)
+		{
+			competition[i].player_car = (DATABASE_CAR *)(get_linked_list_element_from_id(get_car_database(),
+				competition[i].player_car_id) + 1);
+			competition[i].competition = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(),
+				competition[i].current_comp_id) + 1);
+		}
+}
+
+// FUNCTION: 0x527bf0
+int func_527bf0(int driver)
+{
+	if (driver == 0)
+		return get_competition_player_car()->short_text_enum;
+	return get_current_competition()->cars[driver - 1]->short_text_enum;
 }
