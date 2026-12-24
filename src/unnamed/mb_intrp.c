@@ -40,7 +40,7 @@ typedef struct
 } PHYSICS_OBJECT;
 
 extern TRACK_PHYSICS_DATA *data_8f9e70;
-extern PHYSICS_OBJECT data_8ecfa8[];
+extern PHYSICS_OBJECT car_states[];
 extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
 extern float func_42af00(float interpolant);
 extern int func_528750(float interpolant, int vertex);
@@ -48,42 +48,45 @@ extern int func_528750(float interpolant, int vertex);
 // FUNCTION: 0x4d2810
 void update_mobile_interpolant_and_vertex(ENTITY *en)
 {
-	MOBILE_ENTITY *data = en->data;
-	int prev_vertex;
-	float dot;
-	float start_interpolant;
-	TRACK_PHYSICS_DATA *physics_data;
+	/* source uncertain (docs/uncertain-matches.md): the zeros in next_vertex_interpolant and num_track_vertices are never read */
 	float prev_vertex_interpolant;
-	VECTOR *position;
+	VECTOR delta;
+	float delta_vertex_distance;
+	float next_vertex_interpolant = 0.0f;
+	TRACK_PHYSICS_DATA *physics_data;
+	int prev_vertex;
 	int next_vertex;
-	int num_track_vertices;
-	float interpolant;
-	VECTOR tangent;
-	float total_interpolant;
+	int num_track_vertices = 0;
+	float dot;
 	PHYSICS_OBJECT *object;
 	float ratio;
-	VECTOR delta;
-	float previous_interpolant;
 	float delta_interpolant;
 	VECTOR prev_vertex_pos;
-	float next_vertex_interpolant;
+	float interpolant;
+	float start_interpolant;
+	float total_interpolant;
+	VECTOR tangent;
+	VECTOR *position;
+	MOBILE_ENTITY *data;
 
+	physics_data = data_8f9e70;
+	data = en->data;
 	position = &data->viewpoint.position;
 	total_interpolant = data->total_interpolant;
-	previous_interpolant = data->interpolant;
-	physics_data = data_8f9e70;
-	start_interpolant = previous_interpolant;
 	num_track_vertices = physics_data->number_of_vertices;
+	interpolant = data->interpolant;
+	start_interpolant = interpolant;
 	data->previous_total_interpolant = total_interpolant;
-	((MOBILE_ENTITY *)en->data)->previous_interpolant = previous_interpolant;
+	((MOBILE_ENTITY *)en->data)->previous_interpolant = interpolant;
 	prev_vertex = ((MOBILE_ENTITY *)en->data)->vertex;
 	prev_vertex_pos.x = physics_data->vertices[prev_vertex].x;
 	prev_vertex_pos.y = physics_data->vertices[prev_vertex].y;
 	prev_vertex_pos.z = physics_data->vertices[prev_vertex].z;
 	prev_vertex_pos.w = physics_data->vertices[prev_vertex].w;
-	next_vertex = prev_vertex + 1;
-	if (next_vertex >= num_track_vertices)
-		next_vertex -= num_track_vertices;
+	if (prev_vertex + 1 >= num_track_vertices)
+		next_vertex = prev_vertex + 1 - num_track_vertices;
+	else
+		next_vertex = prev_vertex + 1;
 	func_529960(start_interpolant, prev_vertex, &tangent);
 	delta.x = position->x - prev_vertex_pos.x;
 	delta.y = position->y - prev_vertex_pos.y;
@@ -94,7 +97,9 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	next_vertex_interpolant = data_8f9e70->vertex_interpolants[next_vertex];
 	if (next_vertex_interpolant < prev_vertex_interpolant)
 		next_vertex_interpolant += 1.0f;
-	ratio = dot / data_8f9e70->vertex_distance;
+	delta_vertex_distance = data_8f9e70->vertex_distance;
+	ratio = dot;
+	ratio /= delta_vertex_distance;
 	if (ratio < -0.001)
 		ratio = -0.001f;
 	else
@@ -113,7 +118,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	((MOBILE_ENTITY *)en->data)->vertex = next_vertex;
 	if (((MOBILE_ENTITY *)en->data)->physics_index > -1)
 	{
-		object = &data_8ecfa8[((MOBILE_ENTITY *)en->data)->physics_index];
+		object = &car_states[((MOBILE_ENTITY *)en->data)->physics_index];
 		if (object)
 		{
 			object->interpolant = interpolant;

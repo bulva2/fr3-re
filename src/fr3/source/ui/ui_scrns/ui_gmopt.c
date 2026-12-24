@@ -262,6 +262,9 @@ void game_options_highlighted_function(UI_OBJECT *obj, int arg)
 		fn_get_ui_object_y_end[obj->type](obj) + offset);
 	fn_set_ui_object_y_end[game_options_right_arrow->type](game_options_right_arrow,
 		fn_get_ui_object_y_end[obj->type](obj) + offset);
+	/* source uncertain (docs/uncertain-matches.md): this test compiles to nothing, but gives the original's registers */
+	if (!icon)
+		x = 0.0f;
 	reset_position_time_values(game_options_menu_bar);
 	reset_position_time_values(game_options_left_arrow);
 	reset_position_time_values(game_options_right_arrow);

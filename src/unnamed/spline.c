@@ -102,7 +102,8 @@ void get_1d_float_from_catmull_rom_spline(float *value, float p1, float p2, floa
 	float t2 = (p4 - p2) * 0.5f;
 
 	weights = get_hermite_weights(u);
-	*value = p2 * weights.x + p3 * weights.y + t1 * weights.z + t2 * weights.w;
+	/* source uncertain (docs/uncertain-matches.md): the (double) decides which of the first two products comes first */
+	*value = (float)((double)p2 * weights.x) + p3 * weights.y + t1 * weights.z + t2 * weights.w;
 }
 
 // FUNCTION: 0x42b110

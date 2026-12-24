@@ -1,5 +1,7 @@
 # Open differences
 
+Functions that match, but whose source is a guess, are in [uncertain-matches.md](uncertain-matches.md).
+
 Every function must end byte-identical. This lists the ones that don't yet, with what has been ruled out, so nobody
 repeats it.
 
@@ -208,6 +210,7 @@ search's declaration orders.
 | ui_ntgli.c `update_net_game_list` | one register, 4 instructions | `if (search) { ... } else ...` instead of the early return, `i` declared before `number` |
 | viewport.c `get_ui_viewport_outcode` | 9 instructions | each float's bits in an `unsigned int` of its own, shifted and masked in place |
 | replay.c `record_model_user_inputs` | 12 stack slots | declarations separate from the assignments, one flag at function scope, then the declaration order |
+| unlock.c `unlock_all_rewards` | registers, 8 instructions | `int first = 0;` in the declaration, although the `switch` sets it in every case |
 | slerp.c `slerp_quaternion` | FPU order of the last four sums, 14 instructions | `float scaled[4];` instead of four floats: the original spills them to consecutive slots in x, y, z, w order |
 | tga.c `load_tga_file` | ECX/EBX swapped in the inner copy loop, then slots | the palette loop far above has its own counter (`colour`, not `i`); then declaration order and scope searched together |
 | func_432e00, initialise_list_type_names, initialise_replay_system, stop_replay_recording | one `lea r,[offset+base]` in a loop, ours `[base+offset]` | the `-ol+` flag (all files): the loop unroller swaps the operands of register adds |
@@ -410,13 +413,6 @@ colour, conversion temps), and the colour byte stores (original r, g, a, b). All
 scope, inner/outer scope mixes and the 24 colour store orders (rgba/argb score worse than a,g,b,r) give the same 30;
 cgtrace `--solve` finds no ordering fix.
 
-## `game_options_highlighted_function` (0x4b4dd0, ui_gmopt.c): 9 instructions, a register tie
-The tail's `fn_set_ui_object_y_end[bar->type](bar, fn_get_ui_object_y_end[obj->type](obj) ...)` for the menu bar and the left
-arrow: the original loads the bar pointer into EDX and dereferences it in place (`mov edx,[bar]; mov edx,[edx]`), ours goes
-through EAX. Tried: tail spellings (float local, `offset +` first, `+ 0.0f`), the x/offset computations split into statements
-or reordered, declaration orders and scopes (searchsrc auto, climbed twice). cgtrace.py --solve gets to 3 with a temp order
-change but finds no source edit for it.
-
 ## `state_screen_notify_function` (0x4c38d0, ui_state.c): 18 instructions, list registers swapped
 The two list boxes (`LISTBOX1` names, `LISTBOX2` values) sit in EDI/ESI the other way round, and `driver_name`/`rating` swap
 ECX and the `[ebp-0x1c]` slot. Swapping the two outer declarations gets from 32 to 18 instructions (searchsrc auto); all 120
@@ -430,39 +426,6 @@ the `*_percentage` locals and their orders change nothing. cgtrace `--solve` the
 gets) the other way round and finds no source edit. Beware: fetching LISTBOX2 first or RATING before DRIVERNAME scores 10-13
 in searchsrc.py but swaps the string relocations (the original calls LISTBOX1, LISTBOX2, BUTTON1, DRIVERNAME, RATING).
 Generators: ref/state-search/.
-
-## get_1d_float_from_catmull_rom_spline (0x42b0a0, src/unnamed/spline.c): 4 instructions
-
-The original multiplies `p2 * weights.x` before `p3 * weights.y`; ours always does the `.y` product first (the code generator
-evaluates the operand at the larger offset first, as in vector_xyz_dot_product_function). Everything else is identical.
-Ruled out (searchsrc.py, about 6,000 variants): every order of the four terms with both operand orders, all five bracketings,
-a `result` local (FR2 has one) set in one expression or accumulated, two-step tangents (`t1 = p3 - p1; t1 *= 0.5f;`, which
-fixed the 3-D twin), t1/t2 declaration order, `float weights[4]`, `((float *)&weights)[n]`, casts to float or double, `/ 2.0f`.
-`cgtrace.py --solve` finds no register order that helps: it is the expression tree, not allocation.
-
-## unlock_all_rewards (0x498af0, src/fr3/source/unlock/unlock.c): 8 instructions, a lead to 2
-
-A copy of the parameter at the top of the loop body, `int p = driver_profile_index;` then `set_reward_unlocked(type, p, i, 1);`,
-takes it from 8 differing instructions to 2: the stack slot ([ebp-0x18]) and every register then match. Left: ours loads the copy at
-the loop top (0x498b2d), the original right before the call in the out-of-line block (0x498bc3). Declaring or assigning the copy
-inside the `if` folds it away (back to 8). `searchsrc.py auto` plus copy toggles (30,000 variants) stays at 2. Found by a
-"copy an unchanged variable into a block-scoped local" generator (Dec 2026); over all 65 open functions it matched none, so it was not kept.
-
-## update_mobile_interpolant_and_vertex (0x4d2810, src/unnamed/mb_intrp.c): 37 instructions, a lead to 2
-
-FR2's locals, in FR2's order. A combination run over the declaration order and the order of the six opening
-statements (searchsrc.py, 60,000 variants) took it from 59 differing instructions to 37. Left at 37: ESI and EBX
-swapped (the `data_8f9e70` pointer against `prev_vertex`), eight 4-byte slots in the wrong places, and three extra
-instructions at the top, where ours reloads `previous_interpolant` instead of keeping it in a register.
-
-`cgtrace.py --solve` reaches 2 instructions from here by reordering the stack plus one register tie, and the
-creation order it asks for means moving three named locals in the source: `start_interpolant` created before
-`previous_interpolant` (which has to end up after `num_track_vertices`), `dot` earlier, and `physics_data` after
-`tangent`. `start_interpolant = data->interpolant;` instead of `= previous_interpolant;` frees that ordering
-constraint, so the next run should permute all nine head statements with it, not just the six.
-
-The `data:` line is a consequence, not a separate problem: the function's bytes differ, so match.py cannot anchor
-the file's CONST and reports all 32 bytes of the float constants as wrong.
 
 ## restore_completed_goals (0x499ae0, src/fr3/source/unlock/reward.c): `imul` or shifts, 7 instructions
 
@@ -627,9 +590,9 @@ score for the file is low because functions of the wrong length shift everything
 - 50f370: a test that makes `wheel` or `wheels` of the second loop live across blocks only makes the frame 4 bytes larger, so one variable fewer has to go with it.
 - Variables used in one block only (usage flag 149, structs too) are sorted by their *internal number*, highest first, and that number follows the declaration order; everything else by references. `fit.py` predicts most random layouts exactly since it
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
-- 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 has a version that matches, but not as natural source (below).
+- 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50f370: `wheel` and `wheels` want the same original slot, so no declaration order can work for the present set of variables (`floor.py`).
-- 50e450, a match that isn't the intended source yet (`ref/workarounds/model_clutch_system.c`: one limit is passed through an extra variable in both branches; 1,900 plain forms differ by 4 instructions or more), Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
+- 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
 - 510440: 2 of 47 instructions with `int axle = wheel_loop <= 1 ? 1 : 2; tyre = current_model.tyre_data[axle];` (the original indexes the table with 1 or 2 and compares `< 2`). With `< 2` the constant 2 is hoisted into EDI because it's used twice. Ruled out: constants in locals, types and casts of either variable, two-step values, other conditions (some 4,000 variants).
 - 511de0: a `double x` gives the original's `fld`/`fstp` copy, a `float` never does; but then the outer offset stays in EDI, where the original keeps it at [ebp-4]. Ruled out: chains of up to three float/double locals in all scopes, dropped uses.
 - 512b80, 511fb0: a test with a dead or an empty body at any statement doesn't change the frame (353 and 879 variants).
@@ -639,14 +602,3 @@ score for the file is low because functions of the wrong length shift everything
 Three temps of the `MIN` expressions sit in each other's slots (a 3-cycle; +0x18f, +0x192, +0x1b4, +0x1b7, +0x21f, +0x222). FR2's locals plus one sum per corner (`corner0`-`corner7`), `sub_object`, `id`, `first_id` and `loop` gave the best version;
 FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out: FR2's nine locals alone (at best 8 entries misplaced in the slot model), `MAX`/sum/square spellings, empty `if`s, dead assignments, 242 `if`s with a dead body, more locals,
 1,114 statements without effect and some 52,000 combinations of them with declaration swaps. Scripts in `ref/subobj-search`. Probably something structural is missing, not a reference count.
-
-## Matches by workaround, not in src/ (Dec 24 2026)
-
-Rule: a function counts as solved only with code somebody would plausibly have written. These match byte for byte, but through a statement that only moves registers or slots, so src/ keeps the older version and `ref/workarounds/` the matching one. Each shows what is missing.
-
-- scrltext.c `draw_ui_scrolling_text` (0x4a6290): `if (text_length) time_length = 0.0f;`, a test the compiler drops. Without it only stack slots differ.
-- unlock.c `unlock_all_rewards` (0x498af0): a redundant `number = 0;` before the switch, and `number` reused for the competitions.
-- ui_gmopt.c `game_options_highlighted_function` (0x4b4dd0): `if (!icon) x = 0.0f;` near the end.
-- mb_intrp.c `update_mobile_interpolant_and_vertex` (0x4d2810): one more use of `prev_vertex`, and `next_vertex = prev_vertex;` after the call.
-- spline.c `get_1d_float_from_catmull_rom_spline` (0x42b0a0): a `(double)` on the first product.
-- model.c `model_clutch_system` (0x50e450): see the model.c section.

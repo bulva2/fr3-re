@@ -857,7 +857,7 @@ address,size,name,status,score
 0x0042af50,101,get_spline_indices_from_base_index,matching,100.00
 0x0042afc0,102,get_clamped_spline_indices_from_base_index,matching,100.00
 0x0042b030,106,get_hermite_weights,matching,100.00
-0x0042b0a0,100,get_1d_float_from_catmull_rom_spline,nonmatching,92.50
+0x0042b0a0,100,get_1d_float_from_catmull_rom_spline,matching,100.00
 0x0042b110,147,get_3d_vector_from_hermite_spline,matching,100.00
 0x0042b1b0,296,get_3d_vector_from_catmull_rom_spline,matching,100.00
 0x0042b2e0,226,get_3d_vector_from_bezier_spline,matching,100.00
@@ -3354,7 +3354,7 @@ address,size,name,status,score
 0x00498920,73,get_number_of_unlocked_rewards,matching,100.00
 0x004989a0,219,get_number_of_rewards,matching,100.00
 0x00498a80,60,add_unlocking_list_to_save_list,matching,100.00
-0x00498af0,228,unlock_all_rewards,nonmatching,87.18
+0x00498af0,228,unlock_all_rewards,matching,100.00
 0x00498be0,93,lock_all_rewards,matching,100.00
 0x00498c40,43,initialise_objective_list,matching,100.00
 0x00498c70,21,deinitialise_objective_list,matching,100.00
@@ -3825,7 +3825,7 @@ address,size,name,status,score
 0x004a6260,4,get_ui_data_item_float,matching,100.00
 0x004a6270,4,get_ui_data_item_int,matching,100.00
 0x004a6280,4,get_ui_data_item_string,matching,100.00
-0x004a6290,475,draw_ui_scrolling_text,nonmatching,78.53
+0x004a6290,475,draw_ui_scrolling_text,matching,100.00
 0x004a6470,357,create_ui_3d_object,matching,100.00
 0x004a65e0,20,destroy_ui_3d_object,matching,100.00
 0x004a6600,99,load_ui_3d_object,matching,100.00
@@ -4111,7 +4111,7 @@ address,size,name,status,score
 0x004b48d0,633,game_options_screen_notify_function,matching,100.00
 0x004b4b50,6,get_ui_game_options_screen,matching,100.00
 0x004b4b60,619,game_options_update,matching,100.00
-0x004b4dd0,694,game_options_highlighted_function,nonmatching,60.34
+0x004b4dd0,694,game_options_highlighted_function,matching,100.00
 0x004b5090,39,game_options_select_function,matching,100.00
 0x004b50c0,55,game_options_finish,matching,100.00
 0x004b5100,208,initialise_ui_high_score_screens,matching,100.00
@@ -4714,7 +4714,7 @@ address,size,name,status,score
 0x004d2760,35,get_mobile_link_data,matching,100.00
 0x004d2790,107,overload_mobile_list_functions,matching,100.00
 0x004d2800,1,func_4d2800,matching,100.00
-0x004d2810,495,update_mobile_interpolant_and_vertex,nonmatching,74.27
+0x004d2810,495,update_mobile_interpolant_and_vertex,matching,100.00
 0x004d2a00,29,create_camera_entity,matching,100.00
 0x004d2a20,235,create_director_camera_entity,matching,100.00
 0x004d2b10,44,enable_camera_shake,matching,100.00
@@ -6068,7 +6068,7 @@ address,size,name,status,score
 0x0050de20,426,model_aspiration_system,nonmatching,94.74
 0x0050dfd0,675,model_fueling_system,nonmatching,93.93
 0x0050e280,459,model_engine_system,nonmatching,95.42
-0x0050e450,814,model_clutch_system,nonmatching,78.76
+0x0050e450,814,model_clutch_system,nonmatching,96.14
 0x0050e780,1058,model_gearbox_system,nonmatching,95.24
 0x0050ebb0,1969,model_suspension_system,nonmatching,70.56
 0x0050f370,534,model_anti_roll_and_dive_system,nonmatching,87.66

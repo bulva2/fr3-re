@@ -1,0 +1,81 @@
+# Matches with uncertain source
+
+These functions compile to exactly the original's bytes, so they count as matching and the game behaves the same.
+But one statement in each was found by search and may not be what Razorworks wrote. **To be verified when everything
+else is done.** New cases go into the table, with a comment `source uncertain (docs/uncertain-matches.md)` in the source.
+
+"Doubt" is our judgement of how unlikely the present spelling is to be the original's.
+
+| Function | What is uncertain | Doubt |
+|---|---|---|
+| scrltext.c `draw_ui_scrolling_text` (0x4a6290) | `time_length = 0.0f` and `t = 0.0f` are never read. Other pairs of locals give the same bytes (`height`/`time_length`, `scroll`/`position`) | medium: zeros at the top are normal, which variables had them is a guess |
+| mb_intrp.c `update_mobile_interpolant_and_vertex` (0x4d2810) | `next_vertex_interpolant = 0.0f` and `num_track_vertices = 0` are never read | medium, as above |
+| spline.c `get_1d_float_from_catmull_rom_spline` (0x42b0a0) | `(float)((double)p2 * weights.x)` as the first product | medium |
+| ui_gmopt.c `game_options_highlighted_function` (0x4b4dd0) | `if (!icon) x = 0.0f;`, dropped by the compiler. Any test with a dropped body after the menu bar's x_end call works | high for this test, but something of the kind was probably there |
+| model.c `model_clutch_system` (0x50e450) | `position = limited_position;` written in both branches of a limit | medium: a macro could do this |
+| model.c `model_limited_slip_differential` (0x50fdb0) | `result_21 = diff;` twice after its last use | high |
+| model.c `model_brake_system` (0x510140) | `if (!tyre) sign = 0.0f;`, with `sign` set again before it is read | high |
+| bh_game.c `follow_car_ahead` (0x4ea5d0) | `if (max_offset > limit) limit = ...;`: the test is in the exe, what it assigned isn't | high for the assignment, none for the test |
+| textscrn.c `func_424310` (0x424310) | `managed = format;`, never read. `__LINE__` shows that the original has one more line there | medium |
+| d3d.c `func_4145c0` (0x4145c0) | `result = (long)data_5b36f4;`, overwritten by the next line | high |
+| draw3d.c `func_51adb0` (0x51adb0) | `car = NULL; shadow_count = 0;` at the top and at the end of the player loop. The original's loop body had at least 4 more intermediate instructions that vanished later | medium |
+| vector.c `get_2d_plane_plane_intersection` (0x429cc0) | `inv = 0.0f` at the top, never read | low |
+| textuser.c `install_one_bit_alpha_image` | `y = 0;` early in the function, never read | low |
+| 3dsubobj.c `rotate_sub_scene_boundaries` | `cube_points[count].w = point.w;` right before `.w = 1.0f` | low: looks like a struct copied member by member |
+
+model.c's functions only show as `matching` in functions.csv once every function before them has the right length;
+`tools/objdis.py` shows 0 differing instructions for them.
+
+## Checked, not uncertain
+
+- Tests with an empty body (`if (!OBJECT_3D_ID_VALID(id)) { }`, `if (data_5b3778) { }`, netsys.c, trackutl.c, d3dwrap.c, ai_ig.c): their compares
+  are in the exe. They are error checks whose message is compiled out.
+- Values set twice in at46ec90.c, cdaudio.c and save.c: both stores are in the exe.
+- Declaration orders found by search (replay.c, viewport.c and many more): ordinary code, although another order can give the same bytes.
+
+## How to verify them
+
+- Matching source from another build would settle most: a debug build, or FR2/TIR symbols for the same function (`ref/fr2`, `ref/tir`).
+- A twin function with the same need: when one natural spelling solves both, it is probably right.
+- `ref/workarounds/` (not in git) has the other matching versions.
+
+## What was tried for a more natural source
+
+- spline.c: about 1,900 spellings. A named local for `p3 * weights.y` gives the right order, but 4 bytes too much stack.
+- ui_gmopt.c: about 20,000 variants (the forms of its twin in ui_disp.c, locals for y, statement counts, limits.py), none better.
+- model_clutch_system: 1,900 plain forms of its limits, the best 4 instructions off.
+- mb_intrp.c: `interpolant` holds the old value first and the new one later, and `delta_vertex_distance` (FR2's local) puts the divisor first. Keep both.
+
+The notes from before they matched:
+
+### `game_options_highlighted_function` (0x4b4dd0, ui_gmopt.c): 9 instructions, a register tie
+The tail's `fn_set_ui_object_y_end[bar->type](bar, fn_get_ui_object_y_end[obj->type](obj) ...)` for the menu bar and the left
+arrow: the original loads the bar pointer into EDX and dereferences it in place (`mov edx,[bar]; mov edx,[edx]`), ours goes
+through EAX. Tried: tail spellings (float local, `offset +` first, `+ 0.0f`), the x/offset computations split into statements
+or reordered, declaration orders and scopes (searchsrc auto, climbed twice). cgtrace.py --solve gets to 3 with a temp order
+change but finds no source edit for it.
+
+### get_1d_float_from_catmull_rom_spline (0x42b0a0, src/unnamed/spline.c): 4 instructions
+
+The original multiplies `p2 * weights.x` before `p3 * weights.y`; ours always does the `.y` product first (the code generator
+evaluates the operand at the larger offset first, as in vector_xyz_dot_product_function). Everything else is identical.
+Ruled out (searchsrc.py, about 6,000 variants): every order of the four terms with both operand orders, all five bracketings,
+a `result` local (FR2 has one) set in one expression or accumulated, two-step tangents (`t1 = p3 - p1; t1 *= 0.5f;`, which
+fixed the 3-D twin), t1/t2 declaration order, `float weights[4]`, `((float *)&weights)[n]`, casts to float or double, `/ 2.0f`.
+`cgtrace.py --solve` finds no register order that helps: it is the expression tree, not allocation.
+
+### update_mobile_interpolant_and_vertex (0x4d2810, src/unnamed/mb_intrp.c): 37 instructions, a lead to 2
+
+FR2's locals, in FR2's order. A combination run over the declaration order and the order of the six opening
+statements (searchsrc.py, 60,000 variants) took it from 59 differing instructions to 37. Left at 37: ESI and EBX
+swapped (the `data_8f9e70` pointer against `prev_vertex`), eight 4-byte slots in the wrong places, and three extra
+instructions at the top, where ours reloads `previous_interpolant` instead of keeping it in a register.
+
+`cgtrace.py --solve` reaches 2 instructions from here by reordering the stack plus one register tie, and the
+creation order it asks for means moving three named locals in the source: `start_interpolant` created before
+`previous_interpolant` (which has to end up after `num_track_vertices`), `dot` earlier, and `physics_data` after
+`tangent`. `start_interpolant = data->interpolant;` instead of `= previous_interpolant;` frees that ordering
+constraint, so the next run should permute all nine head statements with it, not just the six.
+
+The `data:` line is a consequence, not a separate problem: the function's bytes differ, so match.py cannot anchor
+the file's CONST and reports all 32 bytes of the float constants as wrong.

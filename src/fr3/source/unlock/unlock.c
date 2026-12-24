@@ -284,8 +284,8 @@ void unlock_all_rewards(int type, int driver_profile_index)
 {
 	LINKED_LIST_ELEMENT *element = get_linked_list_element_from_id(unlocking_list, type);
 	UNLOCKING_ITEM *item;
-	int first;
 	int i;
+	int first = 0;
 	int challenges;
 	int competitions;
 

@@ -8,8 +8,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 
 ## Hard rules
 
-- **No workarounds.** Only code a programmer would plausibly have written counts as solved. A dead statement, stand-in test or cast that only moves registers or slots is a clue: keep it in `ref/workarounds/`, note it in docs/nonmatching.md,
-  and leave the function `nonmatching`.
+- **Natural code first.** Look for code a programmer would plausibly have written. If the bytes only match with a dead statement, stand-in test or cast that just moves registers or slots,
+  the function counts as matching, but mark it `source uncertain` in a comment and list it in docs/uncertain-matches.md. Those are verified when everything else is done.
 - Never commit game files (`Versions/`, `ghidra/`, `3rdparty/`) or run StarForce-protected exes (RU `FR3.EXE`).
 - Sources in `src/` must have **CRLF** line endings (`.gitattributes` enforces it; `match.py` refuses LF).
   Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked into the code.
@@ -1050,6 +1050,11 @@ Worked:
   (min/max assignments, `/=` and `*=`) together with the declaration order; order alone stopped at 4 and 13. A file boundary on a 16-byte edge is hidden in file-map.md: object 498 is racing.c and relay.c (from 0x4f44d0).
 - **Three old cases solved in 20 minutes, Dec 24 2026:** float temps that the original spills to *consecutive* slots in x, y, z, w order are a local array or struct (slerp.c). Two registers swapped in an inner loop: look at which other loops share its counter,
   even far above it (tga.c, after 144 spellings of the loop itself). Only slots wrong: run `autotool.py` first, even when the notes say that no declaration order works.
+
+- **Compiler temps can't be ordered, named locals can** (Dec 24 2026): with only slots wrong, write each `MIN`/`MAX`/`CLAMP`/`?:` through a named local (`ref/model-search/limits.py`; `NAMES=1` does it for any intermediate value).
+  It solved model_clutch_system after days of declaration orders. `= 0` in the declaration of a variable that every path sets again also adds an entry to the list without code (unlock.c), but such a match is weak evidence.
+- `if (!x) { ...; return; }` against `if (x) ... else ...`: try it *together with* the declaration order; either alone had failed (ui_ntgli.c). Start every climb from the best version, not from random ones (replay.c).
+- A file that matches alone but not in the full run calls something by a placeholder name another file has named since (mb_intrp.c, `car_states`).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

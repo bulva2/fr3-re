@@ -1657,19 +1657,29 @@ void model_engine_system(CAR_MODEL *car_model, DATABASE_ENGINE *engine, float mi
 // FUNCTION: 0x50e450
 void model_clutch_system(CAR_MODEL *car_model, float clutch, float *flywheel_power, float *flywheel_rpm, float gearbox_resistance, float *clutch_power, float *clutch_rpm, float *clutch_resistance)
 {
-	float engaged_clutch_resistance;
-	DATABASE_ENGINE *engine = current_model.engine_data;
-	float target_rpm;
-	float engaged_rpm;
-	float clutch_fade_value;
-	DATABASE_GEARBOX *gearbox;
-	float result_7;
-	float disengaged_rpm;
-	float disengaged_clutch_resistance;
-	float desired_rpm;
-	float desired_rpm_force;
+	float delta_time;
+	float clutch_position;
+	float rpm_difference;
+	float limited_position;
 	float engaged_clutch_power;
-	float result_24;
+	float desired_rpm_force;
+	float force;
+	float disengaged_rpm;
+	DATABASE_GEARBOX *gearbox;
+	float disengaged_clutch_resistance;
+	float target_rpm;
+	float clutch_fade_value;
+	float new_flywheel_rpm;
+	float limited_resistance;
+	float limited_fade_value;
+	float position;
+	float engaged_rpm;
+	float desired_rpm;
+	float gearbox_rpm;
+	float new_clutch_resistance;
+	DATABASE_ENGINE *engine = current_model.engine_data;
+	float engaged_clutch_resistance;
+	float rpm_range;
 
 	gearbox = current_model.gearbox_data;
 	disengaged_clutch_resistance = car_model->clutch_rpm * 0.01f;
@@ -1678,9 +1688,13 @@ void model_clutch_system(CAR_MODEL *car_model, float clutch, float *flywheel_pow
 		target_rpm = target_rpm * 2.0f;
 	disengaged_rpm = MAX(target_rpm, 0.0f);
 	engaged_clutch_power = MIN(*flywheel_power, gearbox->clutch_max_power);
-	result_7 = MIN(gearbox_resistance, gearbox->clutch_max_power);
-	engaged_clutch_resistance = result_7;
-	engaged_rpm = car_model->gearbox_rpm * car_model->gearbox_current_gearing;
+	if (gearbox_resistance < gearbox->clutch_max_power)
+		limited_resistance = gearbox_resistance;
+	else
+		limited_resistance = gearbox->clutch_max_power;
+	engaged_clutch_resistance = limited_resistance;
+	gearbox_rpm = car_model->gearbox_rpm;
+	engaged_rpm = gearbox_rpm * car_model->gearbox_current_gearing;
 	if (car_model->gear == 0 || car_model->clutch_disabled)
 		engaged_rpm = disengaged_rpm;
 	if (!car_model->clutch_disabled && car_model->ignition && (car_model->gear == 1 || car_model->gear == -1) && engaged_rpm < engine->peak_power_rpm && disengaged_rpm > engine->peak_power_rpm)
@@ -1688,27 +1702,60 @@ void model_clutch_system(CAR_MODEL *car_model, float clutch, float *flywheel_pow
 		car_model->clutch_position = (engine->peak_power_rpm - disengaged_rpm) / (engaged_rpm - disengaged_rpm);
 		car_model->clutch_position = MAX(0.25f, car_model->clutch_position);
 	}
-	car_model->clutch_position = CLAMP(car_model->clutch_position, 0.0f, 1.0f);
-	if (car_model->clutch_disabled)
-		desired_rpm_force = (disengaged_rpm - *flywheel_rpm) * 2.0f;
+	if (car_model->clutch_position < 0.0f)
+		clutch_position = 0.0f;
 	else
 	{
-		float max_force;
-		float force;
+		/* source uncertain (docs/uncertain-matches.md): position is set from limited_position in both branches */
+		if (car_model->clutch_position > 1.0f)
+		{
+			limited_position = 1.0f;
+			position = limited_position;
+		}
+		else
+		{
+			limited_position = car_model->clutch_position;
+			position = limited_position;
+		}
+		clutch_position = position;
+	}
+	car_model->clutch_position = clutch_position;
+	if (car_model->clutch_disabled)
+	{
+		rpm_difference = disengaged_rpm - *flywheel_rpm;
+		desired_rpm_force = rpm_difference * 2.0f;
+	}
+	else
+	{
+		float max_force = 6000.0f;
 
-		max_force = 6000.0f;
-		desired_rpm = (engaged_rpm - disengaged_rpm) * car_model->clutch_position + disengaged_rpm;
-		force = (desired_rpm - *flywheel_rpm) * (car_model->clutch_position * 1.0f + 1.0f) * 10.0f;
+		rpm_range = engaged_rpm - disengaged_rpm;
+		desired_rpm = rpm_range * car_model->clutch_position + disengaged_rpm;
+		force = (desired_rpm - *flywheel_rpm) * (car_model->clutch_position * 1.0f + 1.0f);
+		force *= 10.0f;
 		desired_rpm_force = CLAMP(force, -max_force, max_force);
 	}
 	desired_rpm_force /= engine->flywheel_mass * engine->flywheel_radius;
-	*flywheel_rpm += desired_rpm_force * get_model_delta_time();
-	*flywheel_rpm = CLAMP(*flywheel_rpm, 0.0f, 20000.0f);
+	delta_time = get_model_delta_time();
+	*flywheel_rpm += desired_rpm_force * delta_time;
+	if (*flywheel_rpm < 0.0f)
+		new_flywheel_rpm = 0.0f;
+	else
+		new_flywheel_rpm = *flywheel_rpm > 20000.0f ? 20000.0f : *flywheel_rpm;
+	*flywheel_rpm = new_flywheel_rpm;
 	clutch_fade_value = car_model->clutch_position * 4.0f;
-	*clutch_power = MIN(clutch_fade_value, 1.0f) * engaged_clutch_power;
+	if (clutch_fade_value < 1.0f)
+		limited_fade_value = clutch_fade_value;
+	else
+		limited_fade_value = 1.0f;
+	clutch_fade_value = limited_fade_value;
+	*clutch_power = clutch_fade_value * engaged_clutch_power;
 	*clutch_resistance = (engaged_clutch_resistance - disengaged_clutch_resistance) * car_model->clutch_position + disengaged_clutch_resistance;
-	result_24 = MAX(*clutch_resistance, 0.0f);
-	*clutch_resistance = result_24;
+	if (*clutch_resistance > 0.0f)
+		new_clutch_resistance = *clutch_resistance;
+	else
+		new_clutch_resistance = 0.0f;
+	*clutch_resistance = new_clutch_resistance;
 }
 
 // FUNCTION: 0x50e780

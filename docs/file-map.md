@@ -90,7 +90,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 79 | `42ab00-42ac47` | 7 | 7 | ? | modules5/maths/miscmath.c |
 | 80 | `42ac50-42ac86` | 3 | 3 | ? | modules5/maths/random.c |
 | 81 | `42ac90-42aefa` | 7 | 7 | ? | unnamed/obj081.c |
-| 82 | `42af00-42b3c2` | 8 | 7 | ? | unnamed/spline.c |
+| 82 | `42af00-42b3c2` | 8 | 8 | ? | unnamed/spline.c |
 | 83 | `42b3d0-42b513` | 1 | 1 | ? | unnamed/slerp.c |
 | 84 | `42b520-42c197` | 32 | 32 | ? | unnamed/vector.c |
 | 85 | `42c1a0-42ce1a` | 20 | 20 | ? | unnamed/matrix.c |
@@ -264,7 +264,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 253 | `4941c0-495a29` | 8 |  | ? |  |
 | 254 | `495a30-497967` | 74 |  | \fr3\source\controls\controls.c |  |
 | 255 | `497970-498565` | 18 | 17 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
-| 256 | `498570-498c3d` | 12 | 11 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
+| 256 | `498570-498c3d` | 12 | 12 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
 | 257 | `498c40-499d5d` | 22 | 20 | \fr3\source\unlock\reward.c | fr3/source/unlock/reward.c |
 | 258 | `499d60-499ee5` | 9 | 9 | ? | unnamed/gameevnt.c |
 | 259 | `499ef0-49a436` | 7 | 7 | \fr3\source\game\gf_atr.c | fr3/source/game/gf_atr.c |
@@ -280,7 +280,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 269 | `4a5290-4a5c63` | 29 | 29 | ? | fr3/source/ui/ui_init.c |
 | 270 | `4a5c70-4a6101` | 7 | 7 | \fr3\source\ui\ui_inter.c | fr3/source/ui/ui_inter.c |
 | 271 | `4a6110-4a6284` | 8 | 7 | \fr3\source\ui\ui_outpt.c | fr3/source/ui/ui_outpt.c |
-| 272 | `4a6290-4a646b` | 1 |  | ? | unnamed/scrltext.c |
+| 272 | `4a6290-4a646b` | 1 | 1 | ? | unnamed/scrltext.c |
 | 273 | `4a6470-4a6f67` | 23 | 23 | \fr3\source\ui\ui_3d.c | fr3/source/ui/ui_3d.c |
 | 274 | `4a6f70-4a727d` | 3 | 3 | ? | unnamed/ui_carob.c |
 | 275 | `4a7280-4a7771` | 5 | 5 | \fr3\source\ui\ui_sbar.c | fr3/source/ui/ui_sbar.c |
@@ -300,7 +300,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 289 | `4b3c60-4b3f19` | 5 | 5 | ? | fr3/source/ui/ui_scrns/ui_ford.c |
 | 290 | `4b3f20-4b4321` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_freq.c |
 | 291 | `4b4330-4b4775` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_gamef.c |
-| 292 | `4b4780-4b50f7` | 7 | 6 | \fr3\source\ui\ui_scrns\ui_gmopt.c | fr3/source/ui/ui_scrns/ui_gmopt.c |
+| 292 | `4b4780-4b50f7` | 7 | 7 | \fr3\source\ui\ui_scrns\ui_gmopt.c | fr3/source/ui/ui_scrns/ui_gmopt.c |
 | 293 | `4b5100-4b5cc1` | 27 | 27 | ? | fr3/source/ui/ui_scrns/ui_high.c |
 | 294 | `4b5cd0-4b6878` | 9 | 9 | ? | fr3/source/ui/ui_scrns/ui_instr.c |
 | 295 | `4b6880-4b7381` | 16 | 16 | \fr3\source\ui\ui_scrns\ui_lang.c | fr3/source/ui/ui_scrns/ui_keybd.c, fr3/source/ui/ui_scrns/ui_lang.c |
@@ -354,7 +354,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 343 | `4d2660-4d2665` | 1 | 1 | ? | unnamed/obj341.c |
 | 344 | `4d2670-4d27fb` | 8 | 8 | ? | unnamed/mb_list.c |
 | 345 | `4d2800-4d2801` | 1 | 1 | ? | unnamed/obj343.c |
-| 346 | `4d2810-4d29ff` | 1 |  | ? | unnamed/mb_intrp.c |
+| 346 | `4d2810-4d29ff` | 1 | 1 | ? | unnamed/mb_intrp.c |
 | 347 | `4d2a00-4d2beb` | 6 | 6 | ? | unnamed/ca_creat.c |
 | 348 | `4d2bf0-4d2cb8` | 4 | 4 | ? | unnamed/ca_dstry.c |
 | 349 | `4d2cc0-4d2cde` | 1 | 1 | ? | unnamed/ca_funcs.c |

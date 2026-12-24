@@ -12,11 +12,11 @@ void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 {
 	float old_y1;
 	float old_x2;
-	int text_length;
-	int width;
 	int y;
-	float old_y2;
 	int y2;
+	int width;
+	int text_length;
+	float old_y2;
 	wchar_t *text = fn_get_ui_object_text[obj->type](obj);
 	int x;
 	int x2;
@@ -31,13 +31,15 @@ void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 	}
 	if (text)
 	{
-		float time_length;
-		float old_x1 = ui_viewport.x1;
-		int scroll;
 		int height;
+		int scroll;
+		/* source uncertain (docs/uncertain-matches.md): the zeros in time_length and t are never read */
+		float time_length = 0.0f;
+		float old_x1 = ui_viewport.x1;
 		int position;
 		float t;
 
+		t = 0.0f;
 		old_y1 = ui_viewport.y1;
 		old_x2 = ui_viewport.x2;
 		old_y2 = ui_viewport.y2;
