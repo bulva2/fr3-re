@@ -1537,36 +1537,31 @@ void model_aspiration_system(CAR_MODEL *car_model, float flywheel_rpm, float *ai
 // FUNCTION: 0x50dfd0
 void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywheel_rpm, float air_flow, int current_gear, float clutch_position, float *fuel_mass, float *fuel_flow, float *fuel_pipe, float *mixture, VECTOR *position, VECTOR *velocity)
 {
-	float delta_mixture;
-	float delta_fuel_flow;
-	float desired_fuel_flow;
-	float desired_mixture;
+	float roughness;
 	DATABASE_ENGINE *engine;
+	float desired_mixture;
+	float inner;
+	float delta_fuel_flow;
 	float result_6;
-	float result_22;
-	CAR_STATE *car;
 	float result_16;
+	float factor;
+	CAR_STATE *car;
+	float desired_fuel_flow;
+	float delta_mixture;
 
 	engine = current_model.engine_data;
 	if (flywheel_rpm <= engine->tickover_rpm)
 	{
-		float throttle;
 		float one_over_tickover_rpm;
 
-		throttle = engine->tickover_rpm - flywheel_rpm;
 		one_over_tickover_rpm = 1.0f / engine->tickover_rpm;
-		throttle *= one_over_tickover_rpm;
-
-		accelerator = MAX(accelerator, throttle);
+		accelerator = MAX(accelerator, (engine->tickover_rpm - flywheel_rpm) * one_over_tickover_rpm);
 	}
 	desired_fuel_flow = air_flow * (1.0f / 44100.0f);
 	desired_fuel_flow *= accelerator;
 	delta_fuel_flow = desired_fuel_flow - *fuel_flow;
 	delta_fuel_flow *= 10.0f;
-	if (delta_fuel_flow < -engine->max_delta_fuelflow)
-		result_6 = -engine->max_delta_fuelflow;
-	else
-		result_6 = delta_fuel_flow > engine->max_delta_fuelflow ? engine->max_delta_fuelflow : delta_fuel_flow;
+	result_6 = CLAMP(delta_fuel_flow, -engine->max_delta_fuelflow, engine->max_delta_fuelflow);
 	delta_fuel_flow = result_6;
 	*fuel_flow += delta_fuel_flow * get_model_delta_time();
 	if (flywheel_rpm > engine->max_rpm * 0.97f && (float)sin(car_model->flywheel_angle) < 0.85f)
@@ -1575,12 +1570,10 @@ void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywhee
 		desired_mixture = *fuel_flow / air_flow * 44100.0f;
 	else
 		desired_mixture = 0.0f;
-	delta_mixture = desired_mixture - *mixture;
-	delta_mixture = delta_mixture * 50.0f;
+	delta_mixture = (desired_mixture - *mixture) * 50.0f;
 	*mixture += delta_mixture * get_model_delta_time();
 	if (engine->roughness > 0.0f && car_model->gear != -1)
 	{
-		float roughness;
 		float roughness_modifier;
 
 		car_model->flywheel_angle += car_model->flywheel_rpm * TWO_PI / 60.0f;
@@ -1589,9 +1582,16 @@ void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywhee
 		if (roughness_modifier < 0.0f)
 			result_16 = 0.0f;
 		else
-			result_16 = roughness_modifier > 1.0f ? 1.0f : roughness_modifier;
-		roughness = roughness * result_16;
-		roughness = roughness * (1.0f - car_model->accelerator_position);
+		{
+			if (roughness_modifier > 1.0f)
+				inner = 1.0f;
+			else
+				inner = roughness_modifier;
+			result_16 = inner;
+		}
+		roughness *= result_16;
+		factor = 1.0f - car_model->accelerator_position;
+		roughness *= factor;
 		*mixture -= roughness;
 	}
 	car = CAR_STATE_PTR(current_model.car_player_index);
@@ -1599,11 +1599,7 @@ void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywhee
 		car->backfire = 1;
 	else
 		car->backfire = 0;
-	if (*mixture < 0.0f)
-		result_22 = 0.0f;
-	else
-		result_22 = *mixture > 1.0f ? 1.0f : *mixture;
-	*mixture = result_22;
+	*mixture = CLAMP(*mixture, 0.0f, 1.0f);
 }
 
 // FUNCTION: 0x50e280
@@ -2997,36 +2993,43 @@ float model_calculate_delta_rpm_load(CAR_MODEL *car_model)
 // FUNCTION: 0x511fb0
 void update_car_model_grip(CAR_MODEL *car_model)
 {
-	float dot;
-	float grip;
-	float desired_grip;
-	float current_grip;
-	DATABASE_TYRE *tyre;
-	float speed;
+	CAR_WHEEL *wheel;
 	int wheel_loop;
-	float minimum_grip;
-	float accelerator;
+	float speed;
+	int surface;
+	float current_grip;
+	float delta;
+	float value;
+	float grip;
 	float steering;
-	float loss;
+	float desired_grip;
+	DATABASE_TYRE *tyre;
+	float dot;
+	float minimum_grip;
 
 	get_car_model_drive_type(car_model);
 	wheel_loop = 2;
 	tyre = current_model.tyre_data[2];
-	switch (*(int *)((char *)(func_49c790() + 1) + 0x54))
+	surface = *(int *)((char *)(func_49c790() + 1) + 0x54);
+	switch (surface)
 	{
 		case 1:
 			grip = tyre->offroad_magic_grip_number;
+			grip *= 1.0f + car_model->physics->wheels[2].wheel->nitro_grip;
 			break;
 		case 2:
 		case 3:
 		default:
 			grip = tyre->road_magic_grip_number;
+			grip = grip * (1.0f + car_model->physics->wheels[wheel_loop].wheel->nitro_grip);
 			break;
 	}
-	grip *= 1.0f + car_model->physics->wheels[2].wheel->nitro_grip;
 	current_grip = car_model->physics->wheels[wheel_loop].wheel->grip;
+	minimum_grip = data_594a34 * grip;
 	steering = (float)fabs(car_model->steering_position);
-	desired_grip = grip - (current_grip - data_594a34 * grip) * (1.0f - data_594a44 + data_594a44 * car_model->accelerator_position) * steering;
+	steering *= 1.0f - data_594a44 + data_594a44 * car_model->accelerator_position;
+	delta = current_grip - minimum_grip;
+	desired_grip = grip - delta * steering;
 	if (desired_grip < grip)
 		speed = data_594a38;
 	else
@@ -3035,11 +3038,9 @@ void update_car_model_grip(CAR_MODEL *car_model)
 	if (car_model->steering_position == 0.0f)
 	{
 		float maximum;
-		float value;
 
 		maximum = 50.0f;
-		value = speed / maximum;
-		value = CLAMP(value, 0.0f, 0.25f);
+		value = CLAMP(speed / maximum, 0.0f, 0.25f);
 		desired_grip = (1.0f + value) * grip;
 		speed = data_594a3c;
 	}
@@ -3048,12 +3049,14 @@ void update_car_model_grip(CAR_MODEL *car_model)
 		desired_grip = grip;
 		speed = data_594a40;
 	}
-	current_grip += (desired_grip - current_grip) * speed * get_model_delta_time();
+	delta = (desired_grip - current_grip) * speed;
+	current_grip += delta * get_model_delta_time();
 	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
-	wheel_loop++;
+	wheel_loop += 1;
 	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
-	car_model->physics->wheels[0].wheel->grip = ((1.0f - car_model->accelerator_position) * data_594a9c + 1.0f) * current_model.tyre_data[1]->road_magic_grip_number;
-	car_model->physics->wheels[1].wheel->grip = car_model->physics->wheels[0].wheel->grip;
+	wheel_loop = 0;
+	car_model->physics->wheels[wheel_loop].wheel->grip = ((1.0f - car_model->accelerator_position) * data_594a9c + 1.0f) * current_model.tyre_data[1]->road_magic_grip_number;
+	car_model->physics->wheels[wheel_loop + 1].wheel->grip = car_model->physics->wheels[wheel_loop].wheel->grip;
 }
 
 // FUNCTION: 0x512240

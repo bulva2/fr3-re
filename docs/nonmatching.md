@@ -652,7 +652,7 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50cb80` | update_car_model | 11 of 310 |
 | `0x50d160` | update_super_start | 49 of 440 |
 | `0x50d7a0` | model_input_system | 104 of 479 |
-| `0x50dfd0` | model_fueling_system | 21 of 214 |
+| `0x50dfd0` | model_fueling_system | 7 of 214 |
 | `0x50e450` | model_clutch_system | 45 of 259 |
 | `0x50e780` | model_gearbox_system | 25 of 315 |
 | `0x50ebb0` | model_suspension_system | 128 of 479 |
@@ -665,15 +665,17 @@ score for the file is low because functions of the wrong length shift everything
 | `0x510ee0` | model_traction_system | 61 of 428 |
 | `0x511500` | model_aerodynamics_system | 24 of 286 |
 | `0x511de0` | model_calculate_wheel_spacing | 8 of 33 |
-| `0x511fb0` | update_car_model_grip | 68 of 192 |
+| `0x511fb0` | update_car_model_grip | 3 of 192 |
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
+- Only stack slots left: 50cb80, 50d160, 50d7a0, 50dfd0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
 - 50f590 (steering input): the two quotients of the yaw rate share one variable (`t_value`), and the squared heading replaces `heading` on the FPU stack.
   1,200 mixes of types and spellings stop at 16 instructions (15 with the struct).
 - 510440: ours keeps the constant 2 in EDI; 504 spellings, none without it.
-- 511fb0: about 3,500 spellings of the grip and desired grip stop at 22 (the element address `wheels[wheel_loop]` and the order of the FPU steps).
+- 511fb0: only the frame is wrong (4 bytes too large). The grip factor is written inside each `case`. The last store's address is a savings tie (cgtrace solves it by order alone): two uses of a
+  local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.
+- 50dfd0: only three slots in a cycle (0x30, 0x34, 0x38: the roughness clamp's two values and the `MAX` temp). Only the reciprocal is a local, the product is written inside `MAX`; that fixed the length.
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the
   order: `cgtrace.py --solve` then shows which variable needs more or fewer uses (50c4e0: `rpm = a; rpm *= speed; rpm *= 60.0f;`).
 - 510140: `cgtrace.py` wants `tyre` and `axle_index` exchanged in the creation order; 39,000 variants stop at 3 slots.
