@@ -270,7 +270,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 259 | `499ef0-49a436` | 7 | 7 | \fr3\source\game\gf_atr.c | fr3/source/game/gf_atr.c |
 | 260 | `49a440-49a4fd` | 7 | 7 | ? | unnamed/at49a440.c |
 | 261 | `49a500-49c4e2` | 26 |  | \fr3\source\game\gameloop.c + \fr3\source\game\gf_manag.c |  |
-| 262 | `49c4f0-49ed91` | 105 |  | \fr3\source\game\gf_intrp.c |  |
+| 262 | `49c4f0-49ed91` | 105 | 105 | \fr3\source\game\gf_intrp.c | fr3/source/game/gf_intrp.c, unnamed/gf_funcs.c |
 | 263 | `49eda0-49f5b6` | 22 | 22 | \fr3\source\game\gf_extrn.c | fr3/source/game/gf_extrn.c |
 | 264 | `49f5c0-49ff39` | 31 | 31 | ? | fr3/source/game/gf_main.c |
 | 265 | `49ff40-4a0351` | 7 | 7 | \fr3\source\game\ga_cheat.c | fr3/source/game/ga_cheat.c |
