@@ -72,6 +72,9 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **One effect file is a template for its siblings** (snowdraw.c from 3dpartr.c): a rotation that is always 0 (`sine = 0; cosine = size;`) with `x - cosine - sine` written out at every vertex, and `depth * multiplier + (float)depth_add`.
 - **Force the allocator's order inside the compiler, one value at a time** (`cgtrace.Target.compile` with `('conflicts', pass, from, to)`): the one move that improves most names the variable whose references are wrong. Then try whole spellings around it (bh_prcv.c `initialise_gap_data`: a counter of its own for the third loop, the failure block written in both branches).
 - **Variables used in two blocks come first in the slot order, sorted by savings, single-block ones after them** (car.c): a slot too late can mean a missing block boundary between the assignment and the use.
+- **A generator of whole shapes with a climb that mutates all its choices** (branch nesting, where a flag is cleared, one body per `||` operand, statement order) took bh_prcv.c `calculate_gap_values` from 101 to 0 in two runs of 80 s.
+- **Vector steps as one comma statement with the scale written inline as the macro's argument** (`VECTOR_SCALE_ADD(r, normal, width * 0.5f, centre)`, model.c `set_body_mounting_angle`): signs are a frame one float too large and swapped component slots.
+- Splitting `T x = expr;` into declaration and assignment, spread over function and block scope, fixed the last slots of bh_prcv.c `calculate_preliminary_obstacles`.
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 

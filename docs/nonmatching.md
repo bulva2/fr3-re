@@ -554,13 +554,10 @@ score for the file is low because functions of the wrong length shift everything
   last test is a `switch`, and in the `default:` case **one pointer variable is used twice**, for wheel 0 and then for wheel 2 (EDX loaded twice, each time read at once; two variables take two registers). `ref/model-search/top_5104e0.c` has better slots.
 - 50fdb0 (differential, solved): `shift = data_594b00 * sign * diff;` in the first `case 2` as in its twin (written out twice it made the frame 4 bytes too large). For the slots `cat.py` said that one variable, the second clamp's result, needs one more
   reference: two statements without effect on it after its last use (`result_21 = diff;` twice) gave that. What the original really had there is unknown. `noop.py` / `noopc.py <secs> <address>...` search for such statements.
-- 511fb0: only the frame is wrong (4 bytes too large). The grip factor is written inside each `case`. The last store's address is a savings tie (cgtrace solves it by order alone): two uses of a
-  local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the
   order: `cgtrace.py --solve` then shows which variable needs more or fewer uses (50c4e0: `rpm = a; rpm *= speed; rpm *= 60.0f;`).
 - 510140 (brakes, solved): two ranks were wrong. `tyre` was used in one block only (cgtemps usage flag 149, 150 = several blocks), and those sort into another group. `if (!tyre) sign = 0.0f;`, with `sign` set again before it is
   read, gives no code but makes `tyre` live across a block edge (an *empty* body doesn't). `axle_index` had too many references: a second variable `axle` holds the value for the test. Order alone, 39,000 variants, had failed.
-- 512b80: the two scales (`span * 0.5f`, `-0.5f * span`) share one slot in the original. 1,000 forms (named, unnamed, one variable for both, block-scoped) give a frame 4 bytes too large or other code. Another 3,240 (both sums' order, `result` or plain returns) neither.
 - **The globals of the car being updated (0x8f2570-0x8f260f) are one struct**, `current_model`: their order in memory is a plain sequence that no names give by hash. As separate globals 50d160 had
   2 wrong instructions, now only slots. After the change a function tuned to the old globals needs a new climb (50fae0: back to 0 in seconds; 50e780: from 98 to slots only). 0x8f2598 and 0x8f25a8 are unknown members.
 - 50f370: the two loops' wheel pointers share two slots in the original, in swapped roles. 30,000 mixes of named and written-out pointers give either 2 wrong pairs or a frame 8 bytes too large.
@@ -586,8 +583,6 @@ score for the file is low because functions of the wrong length shift everything
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50f370: `wheel` and `wheels` want the same original slot, so no declaration order can work for the present set of variables (`floor.py`).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-- 512b80, 511fb0: a test with a dead or an empty body at any statement doesn't change the frame (353 and 879 variants).
-
 ## 3dsubobj.c: initialise_scene_bounding_sub_objects (0x43bb70), 6 of 356 instructions, stack slots only (Dec 24 2026)
 
 Three temps of the `MIN` expressions sit in each other's slots (a 3-cycle; +0x18f, +0x192, +0x1b4, +0x1b7, +0x21f, +0x222). FR2's locals plus one sum per corner (`corner0`-`corner7`), `sub_object`, `id`, `first_id` and `loop` gave the best version;
@@ -596,10 +591,6 @@ FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out
 
 ## New files of Dec 24 2026 (evening): what is still open
 
-- **bh_prcv.c** (18 of 22): `initialise_gap_data` 0x4e8ff0 (42 of 120 instructions; the original keeps the car in EDI, ours spills it),
-  `calculate_preliminary_obstacles` 0x4e9180 (3 of 200: the constant 1 for `alongside` in EDI for EDX, a scratch register step; four slots, which `car_body_data = 0;` before its assignment fixes), `calculate_gap_values`
-  0x4e97f0 (101 of 176; the original spills gap_data and keeps the flag in ECX), `get_obstacle_and_best_gap_ahead` 0x4e9a80 (90 of 264). The first has the wrong
-  length, so match.py also counts the short functions behind the open ones as wrong; objdis shows 0 differences for them.
 - **leafdraw.c** (4 of 5): `func_471010`, all 529 instructions right, about 50 references to wrong slots. The number of quads has a slot next to the sine and cosine in the original,
   ours puts it in front. autotool.py (150 variants, model proven) finds nothing.
 - **3dshadow.c** (6 of 7): `draw_shadow_geometry` 0x448420 (30 of 477 instructions without the slots, a savings tie: the original keeps the light direction in EDI and spills the pointer to the

@@ -27,6 +27,7 @@
 #define VECTOR_SUBTRACT(r, a, b) (r).x = (a).x - (b).x, (r).y = (a).y - (b).y, (r).z = (a).z - (b).z, (r).w = (a).w - (b).w
 #define VECTOR_SCALE(v, s) (v).x *= (s), (v).y *= (s), (v).z *= (s), (v).w *= (s)
 #define VECTOR_ADD_SCALED(v, a, s) (v).x += (a).x * (s), (v).y += (a).y * (s), (v).z += (a).z * (s), (v).w += (a).w * (s)
+#define VECTOR_SCALE_ADD(r, a, s, b) (r).x = (a).x * (s) + (b).x, (r).y = (a).y * (s) + (b).y, (r).z = (a).z * (s) + (b).z, (r).w = (a).w * (s) + (b).w
 #define TWO_PI 6.2831853f
 #define RAD(x) ((x) * (PI / 180.0f))
 #define DEG(x) ((x) * (180.0f / PI))
@@ -3089,7 +3090,6 @@ float model_calculate_delta_rpm_load(CAR_MODEL *car_model)
 // FUNCTION: 0x511fb0
 void update_car_model_grip(CAR_MODEL *car_model)
 {
-	CAR_WHEEL *wheel;
 	int wheel_loop;
 	float speed;
 	int surface;
@@ -3111,13 +3111,13 @@ void update_car_model_grip(CAR_MODEL *car_model)
 	{
 		case 1:
 			grip = tyre->offroad_magic_grip_number;
-			grip *= 1.0f + car_model->physics->wheels[2].wheel->nitro_grip;
+			grip *= (1.0f + car_model->physics->wheels[2].wheel->nitro_grip);
 			break;
 		case 2:
 		case 3:
 		default:
 			grip = tyre->road_magic_grip_number;
-			grip = grip * (1.0f + car_model->physics->wheels[wheel_loop].wheel->nitro_grip);
+			grip *= (1.0f + car_model->physics->wheels[wheel_loop].wheel->nitro_grip);
 			break;
 	}
 	current_grip = car_model->physics->wheels[wheel_loop].wheel->grip;
@@ -3150,8 +3150,9 @@ void update_car_model_grip(CAR_MODEL *car_model)
 	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
 	wheel_loop += 1;
 	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
+	tyre = current_model.tyre_data[1];
 	wheel_loop = 0;
-	car_model->physics->wheels[wheel_loop].wheel->grip = ((1.0f - car_model->accelerator_position) * data_594a9c + 1.0f) * current_model.tyre_data[1]->road_magic_grip_number;
+	car_model->physics->wheels[wheel_loop].wheel->grip = ((1.0f - car_model->accelerator_position) * data_594a9c + 1.0f) * tyre->road_magic_grip_number;
 	car_model->physics->wheels[wheel_loop + 1].wheel->grip = car_model->physics->wheels[wheel_loop].wheel->grip;
 }
 
@@ -3490,51 +3491,33 @@ void stop_car_model(CAR_MODEL *car_model)
 int set_body_mounting_angle(DATABASE_BODY *body, int type, float angle)
 {
 	PHYSICS_AEROFOIL *aerofoil;
-	int result;
 
 	for (aerofoil = body->aerofoil_list; aerofoil; aerofoil = aerofoil->next)
 	{
 		if (aerofoil->type == type)
 		{
-			VECTOR centre;
-			float other_scale;
-			float span;
-			VECTOR direction;
+			VECTOR normal;
+			VECTOR top_centre;
+			VECTOR new_top_centre;
+			VECTOR bottom_centre;
 			float length;
-			VECTOR hinge;
-			float scale;
-			VECTOR position;
+			float width;
 
-			vector_xyzw_interpolate_function(&centre, &aerofoil->original_tl_position, &aerofoil->original_tr_position, 0.5f);
-			vector_xyzw_interpolate_function(&hinge, &aerofoil->bl_position, &aerofoil->br_position, 0.5f);
-			span = vector_xyz_range(&aerofoil->original_tl_position, &aerofoil->original_tr_position);
-			length = vector_xyz_range(&centre, &hinge);
+			vector_xyzw_interpolate_function(&top_centre, &aerofoil->original_tl_position, &aerofoil->original_tr_position, 0.5f);
+			vector_xyzw_interpolate_function(&bottom_centre, &aerofoil->bl_position, &aerofoil->br_position, 0.5f);
+			width = vector_xyz_range(&aerofoil->original_tl_position, &aerofoil->original_tr_position);
+			length = vector_xyz_range(&top_centre, &bottom_centre);
 			func_42ae70(&aerofoil->normal, 0.0f, angle + PI * 0.5f);
-			func_42ae70(&direction, 0.0f, angle);
-			position.x = direction.x * length + hinge.x;
-			position.y = direction.y * length + hinge.y;
-			position.z = direction.z * length + hinge.z;
-			position.w = direction.w * length + hinge.w;
-			direction.x = aerofoil->original_tl_position.x - aerofoil->original_tr_position.x;
-			direction.y = aerofoil->original_tl_position.y - aerofoil->original_tr_position.y;
-			direction.z = aerofoil->original_tl_position.z - aerofoil->original_tr_position.z;
-			direction.w = aerofoil->original_tl_position.w - aerofoil->original_tr_position.w;
-			vector_xyz_safe_normalise_function(&direction, &direction);
-			aerofoil->tl_position.x = direction.x * (span * 0.5f) + position.x;
-			aerofoil->tl_position.y = direction.y * (span * 0.5f) + position.y;
-			aerofoil->tl_position.z = direction.z * (span * 0.5f) + position.z;
-			aerofoil->tl_position.w = direction.w * (span * 0.5f) + position.w;
-			other_scale = -0.5f * span;
-			aerofoil->tr_position.x = direction.x * other_scale + position.x;
-			aerofoil->tr_position.y = direction.y * other_scale + position.y;
-			aerofoil->tr_position.z = direction.z * other_scale + position.z;
-			aerofoil->tr_position.w = direction.w * other_scale + position.w;
-			result = 1;
-			return result;
+			func_42ae70(&normal, 0.0f, angle);
+			VECTOR_SCALE_ADD(new_top_centre, normal, length, bottom_centre);
+			VECTOR_SUBTRACT(normal, aerofoil->original_tl_position, aerofoil->original_tr_position);
+			vector_xyz_safe_normalise_function(&normal, &normal);
+			VECTOR_SCALE_ADD(aerofoil->tl_position, normal, width * 0.5f, new_top_centre);
+			VECTOR_SCALE_ADD(aerofoil->tr_position, normal, width * -0.5f, new_top_centre);
+			return 1;
 		}
 	}
-	result = 0;
-	return result;
+	return 0;
 }
 
 // FUNCTION: 0x512d10

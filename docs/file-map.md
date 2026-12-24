@@ -137,7 +137,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 126 | `447c60-4493a9` | 20 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c, modules5/3d/pc/3dshadow.c |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
 | 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
-| 129 | `44e0b0-44f772` | 11 |  | ? |  |
+| 129 | `44e0b0-44f772` | 11 |  | ? | modules5/3d/pc/effwrap.c |
 | 130 | `44f780-452f9e` | 20 |  | \modules5\3d\pc\3dr_ffp1.c |  |
 | 131 | `452fa0-45676f` | 19 |  | ? |  |
 | 132 | `456770-459d0e` | 14 |  | ? |  |
@@ -430,7 +430,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 419 | `4e6760-4e681b` | 3 | 3 | ? | fr3/source/entity/people/driver/dr_updt.c, unnamed/dr_msgs.c |
 | 420 | `4e6820-4e6e4f` | 10 | 10 | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c | fr3/source/entity/people/driver/ai/ai_ig.c, fr3/source/entity/people/driver/ai/ai_init.c, fr3/source/entity/people/driver/ai/ai_updt.c |
 | 421 | `4e6e50-4e86f1` | 17 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_highl.c |
-| 422 | `4e8700-4e9e84` | 22 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
+| 422 | `4e8700-4e9e84` | 22 | 22 | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
 | 424 | `4ea120-4eb1b1` | 18 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |
