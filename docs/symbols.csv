@@ -6694,6 +6694,8 @@ address,name,kind,first seen
 0x00594ac4,_data_594ac4,data,src\fr3\source\model\model.c
 0x00594ac8,_data_594ac8,data,src\fr3\source\model\model.c
 0x00594acc,_car_model_list,data,src\fr3\source\model\model.c
+0x00594b00,_data_594b00,data,src\fr3\source\model\model.c
+0x00594b04,_data_594b04,data,src\fr3\source\model\model.c
 0x00594b08,_model_buffer_index,data,src\unnamed\modeldbg.c
 0x00594b0c,_data_594b0c,data,src\fr3\source\app3d\app3d.c
 0x00594b10,_data_594b10,data,src\fr3\source\app3d\app3d.c

@@ -644,7 +644,7 @@ solution is one more 8-byte temporary, created last (deceleration part, `max_off
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): work in progress (Dec 24 2026)
 
-All 82 functions are written; 67 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
+All 82 functions are written; 68 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
 score for the file is low because functions of the wrong length shift everything behind them. Differing instructions, stack slots included:
 
 | Address | Function | Differs |
@@ -655,7 +655,6 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50ebb0` | model_suspension_system | 128 of 479 |
 | `0x50f370` | model_anti_roll_and_dive_system | 13 of 154 |
 | `0x50f590` | model_steering_input_system | 81 of 401 |
-| `0x50fdb0` | model_limited_slip_differential | 37 of 267 |
 | `0x510440` | model_tyre_contact_patch | 3 of 47 |
 | `0x5104e0` | model_tyre_system | 124 of 559 |
 | `0x510ee0` | model_traction_system | 61 of 428 |
@@ -665,12 +664,13 @@ score for the file is low because functions of the wrong length shift everything
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000, 5104e0, 50fdb0.
+- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
 - 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
   because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
 - 5104e0 (tyre system): all instructions are right, only slots left. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, the
   last test is a `switch`, and in the `default:` case **one pointer variable is used twice**, for wheel 0 and then for wheel 2 (EDX loaded twice, each time read at once; two variables take two registers). `ref/model-search/top_5104e0.c` has better slots.
-- 50fdb0 (differential): all instructions are right, only slots left: `shift = data_594b00 * sign * diff;` in the first `case 2` as in its twin (written out twice it made the frame 4 bytes too large). `top_50fdb0.c` has two pairs of slots left.
+- 50fdb0 (differential, solved): `shift = data_594b00 * sign * diff;` in the first `case 2` as in its twin (written out twice it made the frame 4 bytes too large). For the slots `cat.py` said that one variable, the second clamp's result, needs one more
+  reference: two statements without effect on it after its last use (`result_21 = diff;` twice) gave that. What the original really had there is unknown. `noop.py` / `noopc.py <secs> <address>...` search for such statements.
 - 510440: ours keeps the constant 2 in EDI; 504 spellings, none without it.
 - 511fb0: only the frame is wrong (4 bytes too large). The grip factor is written inside each `case`. The last store's address is a savings tie (cgtrace solves it by order alone): two uses of a
   local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.

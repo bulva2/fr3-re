@@ -2187,13 +2187,15 @@ void model_steering_system(CAR_MODEL *car_model, float steering, float *wheel_he
 // FUNCTION: 0x50fdb0
 void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power, float *wheel_torque)
 {
-	float one_over_number_of_driven_wheels;
-	float shift;
-	float sign;
-	DATABASE_GEARBOX *gearbox;
 	int loop;
-	float diff;
+	DATABASE_GEARBOX *gearbox;
+	float part_13;
+	float part_20;
+	float shift;
 	float wheel_power_percentage[NUM_WHEELS];
+	float one_over_number_of_driven_wheels;
+	float sign;
+	float diff;
 
 	gearbox = current_model.gearbox_data;
 	wheel_power_percentage[0] = 0.0f;
@@ -2209,7 +2211,7 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 		switch (gearbox->diff_type)
 		{
 			case 1:
-				wheel_power_percentage[0] = wheel_power_percentage[1] = 1.0f;
+				wheel_power_percentage[1] = wheel_power_percentage[0] = 1.0f;
 				break;
 			case 2:
 				diff = car_model->physics->wheels[0].wheel->rpm - car_model->physics->wheels[1].wheel->rpm;
@@ -2242,14 +2244,30 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 		if (car_model->nitro > 0.0f)
 			diff = CLAMP(diff, -0.1f, 0.1f);
 		else
-			diff = CLAMP(diff, -1.0f, 1.0f);
+		{
+			float result_21;
+
+			if (diff < -1.0f)
+				result_21 = -1.0f;
+			else
+			{
+				float limited_21;
+
+				limited_21 = diff > 1.0f ? 1.0f : diff;
+				result_21 = limited_21;
+			}
+			diff = result_21;
+			result_21 = diff;
+			result_21 = diff;
+		}
 		switch (gearbox->diff_type)
 		{
 			case 1:
-				wheel_power_percentage[2] = wheel_power_percentage[3] = 1.0f;
+				wheel_power_percentage[3] = wheel_power_percentage[2] = 1.0f;
 				break;
 			case 2:
-				shift = data_594b04 * sign * diff;
+				part_13 = data_594b04 * sign;
+				shift = part_13 * diff;
 				wheel_power_percentage[2] = 1.0f - shift;
 				wheel_power_percentage[3] = 1.0f + shift;
 				break;
@@ -2268,7 +2286,8 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 		wheel_torque[0] *= gearbox->drive_split * 2.0f;
 		wheel_torque[1] *= gearbox->drive_split * 2.0f;
 		wheel_torque[2] *= 1.0f - (gearbox->drive_split * 2.0f - 1.0f);
-		wheel_torque[3] *= 1.0f - (gearbox->drive_split * 2.0f - 1.0f);
+		part_20 = gearbox->drive_split * 2.0f - 1.0f;
+		wheel_torque[3] *= 1.0f - part_20;
 	}
 }
 
