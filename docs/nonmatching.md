@@ -554,7 +554,6 @@ score for the file is low because functions of the wrong length shift everything
   last test is a `switch`, and in the `default:` case **one pointer variable is used twice**, for wheel 0 and then for wheel 2 (EDX loaded twice, each time read at once; two variables take two registers). `ref/model-search/top_5104e0.c` has better slots.
 - 50fdb0 (differential, solved): `shift = data_594b00 * sign * diff;` in the first `case 2` as in its twin (written out twice it made the frame 4 bytes too large). For the slots `cat.py` said that one variable, the second clamp's result, needs one more
   reference: two statements without effect on it after its last use (`result_21 = diff;` twice) gave that. What the original really had there is unknown. `noop.py` / `noopc.py <secs> <address>...` search for such statements.
-- 510440: ours keeps the constant 2 in EDI; 504 spellings, none without it.
 - 511fb0: only the frame is wrong (4 bytes too large). The grip factor is written inside each `case`. The last store's address is a savings tie (cgtrace solves it by order alone): two uses of a
   local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the
@@ -562,12 +561,9 @@ score for the file is low because functions of the wrong length shift everything
 - 510140 (brakes, solved): two ranks were wrong. `tyre` was used in one block only (cgtemps usage flag 149, 150 = several blocks), and those sort into another group. `if (!tyre) sign = 0.0f;`, with `sign` set again before it is
   read, gives no code but makes `tyre` live across a block edge (an *empty* body doesn't). `axle_index` had too many references: a second variable `axle` holds the value for the test. Order alone, 39,000 variants, had failed.
 - 512b80: the two scales (`span * 0.5f`, `-0.5f * span`) share one slot in the original. 1,000 forms (named, unnamed, one variable for both, block-scoped) give a frame 4 bytes too large or other code. Another 3,240 (both sums' order, `result` or plain returns) neither.
-- 510440: `wheel_loop <= 1 ? 1 : 2` gives everything but the compare (`jle` against 1 instead of `jl` against 2); every spelling with a 2 on both sides shares it in EDI, whatever its type.
 - **The globals of the car being updated (0x8f2570-0x8f260f) are one struct**, `current_model`: their order in memory is a plain sequence that no names give by hash. As separate globals 50d160 had
   2 wrong instructions, now only slots. After the change a function tuned to the old globals needs a new climb (50fae0: back to 0 in seconds; 50e780: from 98 to slots only). 0x8f2598 and 0x8f25a8 are unknown members.
 - 50f370: the two loops' wheel pointers share two slots in the original, in swapped roles. 30,000 mixes of named and written-out pointers give either 2 wrong pairs or a frame 8 bytes too large.
-- 511de0: the original has a named local's stack frame *and* `fld`/`fstp` for the copy; `x + 0.0f` gives the `fld`, a local the frame, 7,000 combinations never both. 510440: right except that the constant 2 is
-  shared with `wheel_loop < 2`; a `short` axle avoids it but adds a `cwde`.
 - `ref/model-search/autoc.py <address> <seconds> [-b]` makes the spelling choices for clm.py from the statements themselves.
 - The part pointers of `CAR_STATE` (0x290-0x2b4) need checking: `model_aerodynamics_system` reads the one named `control` (0x2a0) as the car body.
 - **Stack slots can be computed without compiling** (checked against real compiles, Dec 24 2026). The compiler runs `RoughSortTemps` two or three times (`cgtemps.shell_sort`, key: constant, no conflict, -savings).
@@ -590,8 +586,6 @@ score for the file is low because functions of the wrong length shift everything
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50f370: `wheel` and `wheels` want the same original slot, so no declaration order can work for the present set of variables (`floor.py`).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-- 510440: 2 of 47 instructions with `int axle = wheel_loop <= 1 ? 1 : 2; tyre = current_model.tyre_data[axle];` (the original indexes the table with 1 or 2 and compares `< 2`). With `< 2` the constant 2 is hoisted into EDI because it's used twice. Ruled out: constants in locals, types and casts of either variable, two-step values, other conditions (some 4,000 variants).
-- 511de0: a `double x` gives the original's `fld`/`fstp` copy, a `float` never does; but then the outer offset stays in EDI, where the original keeps it at [ebp-4]. Ruled out: chains of up to three float/double locals in all scopes, dropped uses.
 - 512b80, 511fb0: a test with a dead or an empty body at any statement doesn't change the frame (353 and 879 variants).
 
 ## 3dsubobj.c: initialise_scene_bounding_sub_objects (0x43bb70), 6 of 356 instructions, stack slots only (Dec 24 2026)
@@ -608,7 +602,5 @@ FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out
   length, so match.py also counts the short functions behind the open ones as wrong; objdis shows 0 differences for them.
 - **leafdraw.c** (4 of 5): `func_471010`, all 529 instructions right, about 50 references to wrong slots. The number of quads has a slot next to the sine and cosine in the original,
   ours puts it in front. autotool.py (150 variants, model proven) finds nothing.
-- **snowdraw.c** (4 of 5): `draw_snow` 0x4709c0, 38 instructions without the slots. The block has to end after the fifth vertex's `x`, about 6 instructions earlier than ours; the
-  original loads `depth_add` with `fld` and adds it with `faddp`.
 - **3dshadow.c** (6 of 7): `draw_shadow_geometry` 0x448420 (30 of 477 instructions without the slots, a savings tie: the original keeps the light direction in EDI and spills the pointer to the
   instance's viewpoint, ours does the opposite; the frame is 8 bytes smaller, so one or two locals are missing).

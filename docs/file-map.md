@@ -161,7 +161,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |
 | 151 | `46ed90-46efac` | 7 | 7 | ? | modules5/effects/flares.c |
 | 152 | `46efb0-46f952` | 16 | 16 | ? | unnamed/tyremark.c |
-| 153 | `46f960-4717d2` | 17 | 7 | \modules5\effects\pc\3dpartr.c | modules5/effects/pc/3dpartr.c, unnamed/leafdraw.c, unnamed/snowdraw.c |
+| 153 | `46f960-4717d2` | 17 | 12 | \modules5\effects\pc\3dpartr.c | modules5/effects/pc/3dpartr.c, unnamed/leafdraw.c, unnamed/snowdraw.c |
 | 154 | `4717e0-471f19` | 5 | 4 | ? | unnamed/streak.c |
 | 155 | `471f20-472174` | 9 | 9 | ? | unnamed/playlist.c |
 | 156 | `472190-4726c4` | 30 | 30 | ? | modules5/sound/soundtag.c, unnamed/soundgrp.c |
@@ -430,7 +430,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 419 | `4e6760-4e681b` | 3 | 3 | ? | fr3/source/entity/people/driver/dr_updt.c, unnamed/dr_msgs.c |
 | 420 | `4e6820-4e6e4f` | 10 | 10 | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c | fr3/source/entity/people/driver/ai/ai_ig.c, fr3/source/entity/people/driver/ai/ai_init.c, fr3/source/entity/people/driver/ai/ai_updt.c |
 | 421 | `4e6e50-4e86f1` | 17 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_highl.c |
-| 422 | `4e8700-4e9e84` | 22 | 18 | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
+| 422 | `4e8700-4e9e84` | 22 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
 | 424 | `4ea120-4eb1b1` | 18 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |

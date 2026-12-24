@@ -2436,11 +2436,12 @@ void model_tyre_contact_patch(CAR_MODEL *car_model)
 
 	for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
 	{
-		DATABASE_TYRE *tyre = wheel_loop < 2 ? current_model.tyre_data[1] : current_model.tyre_data[2];
+		DATABASE_TYRE *tyre_data = current_model.tyre_data[AXLE(wheel_loop)];
 		float sign_x_positional_movement = SIGN(car_model->physics->wheels[wheel_loop].wheel->position.x);
-		float x_positional_movement = sign_x_positional_movement * 0.5f * tyre->width * 0.8f;
+		float x_positional_movement = sign_x_positional_movement * 0.5f * tyre_data->width * 0.8f;
+		float x = car_model->physics->wheels[wheel_loop].wheel->position.x;
 
-		car_model->physics->wheels[wheel_loop].position[0].x = car_model->physics->wheels[wheel_loop].wheel->position.x + x_positional_movement;
+		car_model->physics->wheels[wheel_loop].position[0].x = x + x_positional_movement;
 	}
 }
 
@@ -3024,18 +3025,17 @@ float get_car_model_camera_shake_additional_height(CAR_MODEL *car_model)
 // FUNCTION: 0x511de0
 void model_calculate_wheel_spacing(CAR_MODEL *car_model)
 {
-	int index;
 	int loop;
-	float x;
+	int index;
+	float wheel_spacing;
 
-	for (loop = 0; loop <= 3; loop++)
+	for (loop = 0; loop < NUM_WHEELS; loop++)
 	{
-		if (loop < 2) { }
+		wheel_spacing = 0.0f;
 		for (index = 0; index < NUM_DEPTHS; index++)
 		{
-			float half = car_model->physics->wheels[loop].wheel->position.x;
-
-			car_model->physics->wheels[loop].position[index].x = half;
+			car_model->physics->wheels[loop].position[index].x = car_model->physics->wheels[loop].wheel->position.x;
+			car_model->physics->wheels[loop].position[index].x += wheel_spacing;
 		}
 	}
 }

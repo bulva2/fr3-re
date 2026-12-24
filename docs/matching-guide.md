@@ -69,6 +69,9 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **Two swapped slots can depend on temps far away from the variables:** two `int` locals for a call's `&` arguments did it in project.c. Add or drop one entry at every place offline, then look which statement creates the temps there.
 - **A constant store the compiler drops as redundant still moves the scratch register by one step** (ui_funcs.c `get_ui_object_text_area`): every `case` set both directions, also to the value they had already.
 - A float slot that comes too early for a named local is a compiler temp: `end_x = f() + g();` in one sum, without a local per call. It replaced a dead `x *= 1.0f;`.
+- **One effect file is a template for its siblings** (snowdraw.c from 3dpartr.c): a rotation that is always 0 (`sine = 0; cosine = size;`) with `x - cosine - sine` written out at every vertex, and `depth * multiplier + (float)depth_add`.
+- **Force the allocator's order inside the compiler, one value at a time** (`cgtrace.Target.compile` with `('conflicts', pass, from, to)`): the one move that improves most names the variable whose references are wrong. Then try whole spellings around it (bh_prcv.c `initialise_gap_data`: a counter of its own for the third loop, the failure block written in both branches).
+- **Variables used in two blocks come first in the slot order, sorted by savings, single-block ones after them** (car.c): a slot too late can mean a missing block boundary between the assignment and the use.
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 
