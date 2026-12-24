@@ -680,4 +680,10 @@ score for the file is low because functions of the wrong length shift everything
   order: `cgtrace.py --solve` then shows which variable needs more or fewer uses (50c4e0: `rpm = a; rpm *= speed; rpm *= 60.0f;`).
 - 510140: `cgtrace.py` wants `tyre` and `axle_index` exchanged in the creation order; 39,000 variants stop at 3 slots.
 - 512b80: the two scales (`span * 0.5f`, `-0.5f * span`) share one slot in the original. 1,000 forms (named, unnamed, one variable for both, block-scoped) give a frame 4 bytes too large or other code.
+- **The globals of the car being updated (0x8f2570-0x8f260f) are one struct**, `current_model`: their order in memory is a plain sequence that no names give by hash. As separate globals 50d160 had
+  2 wrong instructions, now only slots. After the change a function tuned to the old globals needs a new climb (50fae0: back to 0 in seconds; 50f590, 50e780: not redone yet). 0x8f2598 and 0x8f25a8 are unknown members.
+- 50f370: the two loops' wheel pointers share two slots in the original, in swapped roles. 30,000 mixes of named and written-out pointers give either 2 wrong pairs or a frame 8 bytes too large.
+- 511de0: the original has a named local's stack frame *and* `fld`/`fstp` for the copy; `x + 0.0f` gives the `fld`, a local the frame, 7,000 combinations never both. 510440: right except that the constant 2 is
+  shared with `wheel_loop < 2`; a `short` axle avoids it but adds a `cwde`.
+- `ref/model-search/autoc.py <address> <seconds> [-b]` makes the spelling choices for clm.py from the statements themselves.
 - The part pointers of `CAR_STATE` (0x290-0x2b4) need checking: `model_aerodynamics_system` reads the one named `control` (0x2a0) as the car body.

@@ -1029,6 +1029,8 @@ Worked:
 - **model.c, Dec 24 2026:** a clamp's two temps swapped: the outer `?:` as `if`/`else` into a local. A second loop over the same array: from 4 to 9, not `4 + loop`. `CAR_STATE *car = CAR_STATE_PTR(i); x = car->setup;`
   gives `add eax, imm` where the one-line form gives `lea`. One `skid_value` for two calls (FR2's list has one local, not two) fixed the car/counter register tie.
 - **The reciprocal of a divisor kept on the FPU stack** (`fstp [slot]; fdiv [slot]`, 3djoint.c): only the divisor is a local, `1.0f / determinant` is written at each use. Twins need not share declaration order or scope.
+- **Look at the BSS order of a file's globals before searching its functions** (model.c): `match.py`'s "_BSS of this file at ..." lines give each one's address. A sequence that mixes sizes is a struct, and that alone fixed
+  two instructions of update_super_start. Test such a change on every function at once, and climb again on those that got worse before judging it.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
