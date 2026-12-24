@@ -92,7 +92,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 81 | `42ac90-42aefa` | 7 | 7 | ? | unnamed/obj081.c |
 | 82 | `42af00-42b3c2` | 8 | 7 | ? | unnamed/spline.c |
 | 83 | `42b3d0-42b513` | 1 |  | ? | unnamed/slerp.c |
-| 84 | `42b520-42c197` | 32 | 26 | ? | unnamed/vector.c |
+| 84 | `42b520-42c197` | 32 | 32 | ? | unnamed/vector.c |
 | 85 | `42c1a0-42ce1a` | 20 | 20 | ? | unnamed/matrix.c |
 | 86 | `42ce20-42ce43` | 1 | 1 | ? | unnamed/obj086.c |
 | 87 | `42ce50-42e8ea` | 50 | 50 | \modules5\misc\file_asc.c + \modules5\misc\file_tag.c + \modules5\misc\file_man.c | modules5/misc/file_asc.c, modules5/misc/file_bin.c, modules5/misc/file_man.c, modules5/misc/file_tag.c |
@@ -506,7 +506,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 495 | `4f27b0-4f2dad` | 9 | 9 | ? | fr3/source/entity/gameplay/gamemode/eliminat.c |
 | 496 | `4f2db0-4f36c9` | 9 | 9 | ? | fr3/source/entity/gameplay/gamemode/overtake.c |
 | 497 | `4f36d0-4f3e89` | 11 | 11 | ? | fr3/source/entity/gameplay/gamemode/raceline.c |
-| 498 | `4f3e90-4f53ed` | 27 |  | ? |  |
+| 498 | `4f3e90-4f53ed` | 27 | 27 | ? | fr3/source/entity/gameplay/gamemode/racing.c, fr3/source/entity/gameplay/gamemode/relay.c |
 | 499 | `4f53f0-4f5bac` | 12 | 12 | ? | fr3/source/entity/gameplay/gamemode/seconds.c |
 | 500 | `4f5bb0-4f658e` | 13 | 13 | ? | fr3/source/entity/gameplay/gamemode/drivskil.c |
 | 501 | `4f6590-4f69b9` | 7 | 7 | ? | fr3/source/entity/gameplay/gamemode/timeatta.c |
@@ -565,7 +565,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 554 | `523980-523d29` | 19 | 19 | ? | unnamed/bodylist.c |
 | 555 | `523d30-52427f` | 16 | 16 | \fr3\source\database\db_tun.c | fr3/source/database/db_tun.c |
 | 556 | `524280-525ca1` | 37 | 18 | \fr3\source\backrend\backrend.c | fr3/source/backrend/backrend.c, unnamed/replay.c |
-| 557 | `525cb0-52742f` | 38 |  | \fr3\source\race\race.c |  |
+| 557 | `525cb0-52742f` | 38 | 38 | \fr3\source\race\race.c | fr3/source/race/race.c |
 | 558 | `527430-527c0f` | 32 | 32 | ? | unnamed/competit.c |
 | 559 | `527c10-52a648` | 32 |  | \fr3\source\ai_track\ai_track.c |  |
 | 560 | `52a650-52ae85` | 4 | 4 | ? | unnamed/hudpos.c |

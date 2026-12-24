@@ -4,6 +4,8 @@
 #include <math.h>
 #include <vector.h>
 
+#define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
+
 // FUNCTION: 0x42b520
 void vector_xyz_normalise_function(VECTOR *result, VECTOR *v)
 {
@@ -259,4 +261,223 @@ float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2)
 	float dz = v1->z - v2->z;
 
 	return dx * dx + dy * dy + dz * dz;
+}
+
+/* A direction in 32 bits: 11 for x, 10 for y and 11 for z, each from -1 to 1. */
+// FUNCTION: 0x42b980
+unsigned int func_42b980(VECTOR vector)
+{
+	float x;
+	float y;
+	float z;
+	unsigned int packed_x;
+	unsigned int packed_y;
+	unsigned int packed_z;
+	VECTOR direction;
+
+	vector_xyz_safe_normalise_function(&direction, &vector);
+	x = direction.x;
+	y = direction.y;
+	z = direction.z;
+	x = CLAMP(x, -1.0f, 1.0f);
+	y = CLAMP(y, -1.0f, 1.0f);
+	z = CLAMP(z, -1.0f, 1.0f);
+	x -= -1.0;
+	x /= 2.0;
+	y -= -1.0;
+	y /= 2.0;
+	z -= -1.0;
+	z /= 2.0;
+	x *= 2047.0f;
+	y *= 1023.0f;
+	z *= 2047.0f;
+	packed_x = (unsigned int)x;
+	packed_y = (unsigned int)y;
+	packed_z = (unsigned int)z;
+	packed_x &= 0x7ff;
+	packed_y &= 0x3ff;
+	packed_z &= 0x7ff;
+	packed_x <<= 21;
+	packed_y <<= 11;
+	return packed_x | packed_y | packed_z;
+}
+
+/* The length of a vector in 16 bits, from minimum to maximum. */
+// FUNCTION: 0x42bb20
+unsigned short func_42bb20(VECTOR vector, float minimum, float maximum)
+{
+	int result;
+	float magnitude;
+	unsigned int packed;
+
+	magnitude = vector_xyz_magnitude(&vector);
+	magnitude = CLAMP(magnitude, minimum, maximum);
+	magnitude -= minimum;
+	magnitude /= maximum - minimum;
+	magnitude *= 65535.0f;
+	packed = (unsigned short)(unsigned int)magnitude;
+	result = packed & 0xffff;
+	return result;
+}
+
+/* The vector packed by the two functions above. */
+// FUNCTION: 0x42bb90
+VECTOR func_42bb90(unsigned int packed_direction, unsigned short packed_magnitude, float minimum, float maximum)
+{
+	VECTOR vector;
+	float x;
+	float y;
+	float z;
+	float magnitude;
+	unsigned int packed_x;
+	unsigned int packed_y;
+	unsigned int packed_z;
+
+	packed_z = packed_direction;
+	packed_x = packed_direction >> 21;
+	packed_y = packed_direction >> 11;
+	packed_z &= 0x7ff;
+	packed_y &= 0x3ff;
+	packed_x &= 0x7ff;
+	x = packed_x;
+	y = packed_y;
+	z = packed_z;
+	x /= 2047.0f;
+	y /= 1023.0f;
+	z /= 2047.0f;
+	x *= 2.0;
+	x += -1.0;
+	y *= 2.0;
+	y += -1.0;
+	z *= 2.0;
+	z += -1.0;
+	x = CLAMP(x, -1.0f, 1.0f);
+	y = CLAMP(y, -1.0f, 1.0f);
+	z = CLAMP(z, -1.0f, 1.0f);
+	vector.x = x;
+	vector.y = y;
+	vector.z = z;
+	vector.w = 0.0f;
+	vector_xyz_safe_normalise_function(&vector, &vector);
+	magnitude = packed_magnitude;
+	magnitude /= 65535.0f;
+	magnitude *= maximum - minimum;
+	magnitude += minimum;
+	magnitude = CLAMP(magnitude, minimum, maximum);
+	vector.x *= magnitude;
+	vector.y *= magnitude;
+	vector.z *= magnitude;
+	vector.w *= magnitude;
+	return vector;
+}
+
+/* A position relative to another one in 32 bits: 11 for x, 10 for y and 11 for z, each up to its range either way. */
+// FUNCTION: 0x42bde0
+unsigned int pack_relative_position(VECTOR origin, VECTOR position, float x_range, float y_range, float z_range)
+{
+	float z;
+	VECTOR offset;
+	float z_maximum;
+	unsigned int packed_y;
+	unsigned int packed_z;
+	float y_maximum;
+	float y_minimum;
+	float y;
+	float z_minimum;
+	float x_maximum;
+	float x;
+	float x_minimum;
+	unsigned int packed_x;
+
+	x_maximum = x_range;
+	x_minimum = -x_range;
+	y_maximum = y_range;
+	y_minimum = -y_range;
+	z_maximum = z_range;
+	z_minimum = -z_range;
+	offset.x = position.x - origin.x;
+	offset.y = position.y - origin.y;
+	offset.z = position.z - origin.z;
+	offset.w = position.w - origin.w;
+	x = offset.x;
+	y = offset.y;
+	z = offset.z;
+	x = CLAMP(x, x_minimum, x_maximum);
+	y = CLAMP(y, y_minimum, y_maximum);
+	z = CLAMP(z, z_minimum, z_maximum);
+	y -= y_minimum;
+	x -= x_minimum;
+	z -= z_minimum;
+	z /= z_maximum - z_minimum;
+	x /= x_maximum - x_minimum;
+	y /= y_maximum - y_minimum;
+	x *= 2047.0f;
+	y *= 1023.0f;
+	z *= 2047.0f;
+	packed_x = (unsigned int)x;
+	packed_y = (unsigned int)y;
+	packed_z = (unsigned int)z;
+	packed_x &= 0x7ff;
+	packed_y &= 0x3ff;
+	packed_z &= 0x7ff;
+	packed_x <<= 21;
+	packed_y <<= 11;
+	return packed_x | packed_y | packed_z;
+}
+
+/* The position packed by pack_relative_position. */
+// FUNCTION: 0x42bfd0
+VECTOR unpack_relative_position(VECTOR origin, unsigned int packed, float x_range, float y_range, float z_range)
+{
+	float z_minimum;
+	VECTOR position;
+	float x_minimum;
+	float z;
+	float x;
+	unsigned int packed_z;
+	unsigned int packed_x;
+	float y;
+	float x_maximum;
+	float y_maximum;
+	float z_maximum;
+	float y_minimum;
+	unsigned int packed_y;
+
+	x_minimum = -x_range;
+	y_minimum = -y_range;
+	z_minimum = -z_range;
+	y_maximum = y_range;
+	x_maximum = x_range;
+	z_maximum = z_range;
+	packed_z = packed;
+	packed_y = packed >> 11;
+	packed_x = packed >> 21;
+	packed_y &= 0x3ff;
+	packed_x &= 0x7ff;
+	packed_z &= 0x7ff;
+	x = packed_x;
+	y = packed_y;
+	z = packed_z;
+	z /= 2047.0f;
+	x /= 2047.0f;
+	y /= 1023.0f;
+	z *= z_maximum - z_minimum;
+	z += z_minimum;
+	x *= x_maximum - x_minimum;
+	x += x_minimum;
+	y *= y_maximum - y_minimum;
+	y += y_minimum;
+	x = CLAMP(x, x_minimum, x_maximum);
+	y = CLAMP(y, y_minimum, y_maximum);
+	z = CLAMP(z, z_minimum, z_maximum);
+	position.x = origin.x + x;
+	position.y = origin.y + y;
+	position.z = origin.z + z;
+	position.w = origin.w;
+	return position;
+}
+
+// FUNCTION: 0x42c190
+void debug_log_vector(VECTOR vector)
+{
 }

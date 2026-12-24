@@ -1042,6 +1042,10 @@ Worked:
 - **Check a slot model on our own compiles before searching with it** (random declaration orders, predicted against compiled). Two rules it had wrong: an 8-byte or struct variable is also listed as its 4-byte parts, and in some functions only the whole
   entry decides its slot; named locals used in a single block, with the lowest ids, come just before the constants. Only compiler temps share slots across blocks. `mov eax,[global]` looks equal once addresses are masked, so a wrong load order shows up as
   two variables that want the same slot.
+- **race.c, racing.c, relay.c, vector.c, Dec 24 2026:** spills around a store that 130,000 spellings didn't move: ours called a getter once more than the original (`session = get_session_entity();` passed on). Compare the *calls* first.
+  `sound = raw->sound; if (!sound) { raw->sound = start(); raw->sound = update(raw->sound, ...); } else raw->sound = update(sound, ...);` gives the jump into a shared call. `mov edx,ecx` right after loading a struct pointer: a second typed local (`car = raw;`).
+  `table[i] = f(); if (table[i]) { x = table[i]; ...` fixed a register that a local in between didn't. An array member tested as a pointer (`if (setup && setup->track_name && ...)`) gives a doubled `je`. Pack/unpack functions: search the statement order
+  (min/max assignments, `/=` and `*=`) together with the declaration order; order alone stopped at 4 and 13. A file boundary on a 16-byte edge is hidden in file-map.md: object 498 is racing.c and relay.c (from 0x4f44d0).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
