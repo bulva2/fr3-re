@@ -1085,11 +1085,13 @@ void update_car_model(int iteration)
 			float fuel_mass = 100.0f;
 			ENTITY *driver = fn_get_entity_parent[en->type][LIST_TYPE_CAR](en, LIST_TYPE_CAR);
 			CAR_STATE *car;
+			int player_index;
 
 			car = CAR_STATE_PTR(car_model->physics->index);
 			current_model.car_en = car_model->physics->en;
 			current_model.driver_player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
-			current_model.car_player_index = *car->player_index;
+			player_index = *car->player_index;
+			current_model.car_player_index = player_index;
 			current_model.car_position.x = car_model->physics->state->position[0].x;
 			current_model.car_position.y = car_model->physics->state->position[0].y;
 			current_model.car_position.z = car_model->physics->state->position[0].z;
@@ -1537,17 +1539,17 @@ void model_aspiration_system(CAR_MODEL *car_model, float flywheel_rpm, float *ai
 // FUNCTION: 0x50dfd0
 void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywheel_rpm, float air_flow, int current_gear, float clutch_position, float *fuel_mass, float *fuel_flow, float *fuel_pipe, float *mixture, VECTOR *position, VECTOR *velocity)
 {
-	float roughness;
+	float roughness_modifier;
 	DATABASE_ENGINE *engine;
+	float result_30;
 	float desired_mixture;
-	float inner;
-	float delta_fuel_flow;
-	float result_6;
+	float roughness;
 	float result_16;
-	float factor;
-	CAR_STATE *car;
-	float desired_fuel_flow;
 	float delta_mixture;
+	float delta_fuel_flow;
+	float desired_fuel_flow;
+	CAR_STATE *car;
+	float result_6;
 
 	engine = current_model.engine_data;
 	if (flywheel_rpm <= engine->tickover_rpm)
@@ -1574,7 +1576,8 @@ void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywhee
 	*mixture += delta_mixture * get_model_delta_time();
 	if (engine->roughness > 0.0f && car_model->gear != -1)
 	{
-		float roughness_modifier;
+		float factor;
+		float inner;
 
 		car_model->flywheel_angle += car_model->flywheel_rpm * TWO_PI / 60.0f;
 		roughness = (float)sin(car_model->flywheel_angle * 0.001f) * engine->roughness;
@@ -1599,7 +1602,16 @@ void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywhee
 		car->backfire = 1;
 	else
 		car->backfire = 0;
-	*mixture = CLAMP(*mixture, 0.0f, 1.0f);
+	if (*mixture < 0.0f)
+		result_30 = 0.0f;
+	else
+	{
+		float limited_30;
+
+		limited_30 = *mixture > 1.0f ? 1.0f : *mixture;
+		result_30 = limited_30;
+	}
+	*mixture = result_30;
 }
 
 // FUNCTION: 0x50e280

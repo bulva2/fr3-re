@@ -644,15 +644,13 @@ solution is one more 8-byte temporary, created last (deceleration part, `max_off
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): work in progress (Dec 24 2026)
 
-All 82 functions are written; 63 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
+All 82 functions are written; 65 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
 score for the file is low because functions of the wrong length shift everything behind them. Differing instructions, stack slots included:
 
 | Address | Function | Differs |
 | --- | --- | --- |
-| `0x50cb80` | update_car_model | 11 of 310 |
 | `0x50d160` | update_super_start | 49 of 440 |
 | `0x50d7a0` | model_input_system | 104 of 479 |
-| `0x50dfd0` | model_fueling_system | 7 of 214 |
 | `0x50e450` | model_clutch_system | 45 of 259 |
 | `0x50e780` | model_gearbox_system | 25 of 315 |
 | `0x50ebb0` | model_suspension_system | 128 of 479 |
@@ -669,7 +667,7 @@ score for the file is low because functions of the wrong length shift everything
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 50f590, 510140 (1 pair), 510ee0, 511500, 513000.
+- Only stack slots left: 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
 - 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
   because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
 - 5104e0 (tyre system): the length is right. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, and the
@@ -677,7 +675,6 @@ score for the file is low because functions of the wrong length shift everything
 - 510440: ours keeps the constant 2 in EDI; 504 spellings, none without it.
 - 511fb0: only the frame is wrong (4 bytes too large). The grip factor is written inside each `case`. The last store's address is a savings tie (cgtrace solves it by order alone): two uses of a
   local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.
-- 50dfd0: only three slots in a cycle (0x30, 0x34, 0x38: the roughness clamp's two values and the `MAX` temp). Only the reciprocal is a local, the product is written inside `MAX`; that fixed the length.
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the
   order: `cgtrace.py --solve` then shows which variable needs more or fewer uses (50c4e0: `rpm = a; rpm *= speed; rpm *= 60.0f;`).
 - 510140: `cgtrace.py` wants `tyre` and `axle_index` exchanged in the creation order; 39,000 variants stop at 3 slots.
@@ -690,3 +687,10 @@ score for the file is low because functions of the wrong length shift everything
   shared with `wheel_loop < 2`; a `short` axle avoids it but adds a `cwde`.
 - `ref/model-search/autoc.py <address> <seconds> [-b]` makes the spelling choices for clm.py from the statements themselves.
 - The part pointers of `CAR_STATE` (0x290-0x2b4) need checking: `model_aerodynamics_system` reads the one named `control` (0x2a0) as the car body.
+- **Stack slots can be computed without compiling** (checked against real compiles, Dec 24 2026). The compiler runs `RoughSortTemps` two or three times (`cgtemps.shell_sort`, key: constant, no conflict, -savings).
+  The first list ends with the named locals in reverse declaration order, each later pass starts from the previous result with the new temps in front, and a last sort by size gives the order in which slots are
+  handed out. So the slots follow from declaration order, scopes, the number of temps and their reference counts. `ref/model-search`: `fit.py` (one traced compile per spelling, then thousands of orders and scopes offline),
+  `af.py` (evolves spellings, each fitted that way; `BASE=1` continues from its last result), `wi.py` (which temp too many or too few would give the original's slots).
+  A slot that no instruction uses has to be predicted as well: without it the simulation said 0 where the compile had one wrong slot.
+- 50dfd0 (fuelling, solved that way): `result_30`, a named result for the last clamp, and the outer `?:` of two clamps as `if`/`else`. 50cb80 (solved): the player index goes through a local.
+- `cgtemps.trace` lost a breakpoint when a single step ended on another one, so in a file with several variants only the first had its unsorted list (fixed Dec 24 2026).

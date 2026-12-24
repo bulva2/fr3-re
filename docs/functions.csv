@@ -5979,7 +5979,7 @@ address,size,name,status,score
 0x00501790,88,FUN_00501790,todo,
 0x005017f0,87,FUN_005017f0,todo,
 0x00501850,6,FUN_00501850,todo,
-0x00501860,6,FUN_00501860,todo,
+0x00501860,6,func_501860,todo,
 0x00501870,168,func_501870,todo,
 0x00501920,4,func_501920,todo,
 0x00501930,64,func_501930,todo,
@@ -6060,13 +6060,13 @@ address,size,name,status,score
 0x0050ca70,186,create_car_model,matching,100.00
 0x0050cb30,47,destroy_car_model,matching,100.00
 0x0050cb60,30,destroy_all_car_models,matching,100.00
-0x0050cb80,1145,update_car_model,nonmatching,84.52
+0x0050cb80,1145,update_car_model,nonmatching,88.06
 0x0050d000,341,model_update_safety_checks,nonmatching,91.67
 0x0050d160,1595,update_super_start,nonmatching,77.27
 0x0050d7a0,1571,model_input_system,nonmatching,77.87
 0x0050ddd0,70,model_ignition_system,matching,100.00
 0x0050de20,426,model_aspiration_system,nonmatching,94.74
-0x0050dfd0,675,model_fueling_system,nonmatching,90.65
+0x0050dfd0,675,model_fueling_system,nonmatching,93.93
 0x0050e280,459,model_engine_system,nonmatching,95.42
 0x0050e450,814,model_clutch_system,nonmatching,78.76
 0x0050e780,1058,model_gearbox_system,nonmatching,87.62

@@ -5246,6 +5246,7 @@ address,name,kind,first seen
 0x004fdad0,func_4fdad0_,code,src\fr3\source\entity\mobile\vehicle\car\cr_creat.c
 0x004fe5c0,func_4fe5c0_,code,src\unnamed\phy_cons.c
 0x00500dd0,func_500dd0_,code,src\fr3\source\model\model.c
+0x00501860,func_501860_,code,src\fr3\source\model\model.c
 0x00501870,func_501870_,code,src\fr3\source\entity\gameplay\gp_misc.c
 0x00501920,func_501920_,code,src\fr3\source\entity\gameplay\gamemode\overtake.c
 0x00501930,func_501930_,code,src\fr3\source\misc\timeaccl.c
@@ -6647,7 +6648,7 @@ address,name,kind,first seen
 0x00592e68,_language_database_initialised,data,src\fr3\source\misc\translat.c
 0x00592e6c,_text_enum_names,data,src\fr3\source\database\db_car.c
 0x00594888,_data_594888,data,src\fr3\source\misc\timeaccl.c
-0x005948a4,_data_5948a4,data,src\unnamed\inputrec.c
+0x005948a4,_data_5948a4,data,src\fr3\source\model\model.c
 0x00594a10,_physics_constraints_active,data,src\unnamed\phy_cons.c
 0x00594a14,_physics_constraints,data,src\unnamed\phy_cons.c
 0x00594a30,_released_physics_cube,data,src\unnamed\physcube.c

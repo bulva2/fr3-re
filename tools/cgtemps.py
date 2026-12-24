@@ -82,6 +82,8 @@ def trace(command, cwd, env, breakpoints):
                 context = CONTEXT(flags=0x10007)
                 K.Wow64GetThreadContext(thread, C.byref(context))
                 if address in saved:
+                    if stepping is not None:  # the step ended on another breakpoint
+                        write(stepping + slide, b'\xcc')
                     breakpoints[address](read, context, slide)
                     write(address + slide, saved[address])
                     context.eip = address + slide
