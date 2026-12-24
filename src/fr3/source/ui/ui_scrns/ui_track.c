@@ -97,7 +97,7 @@ int track_high_score_car_group = 1;
 
 UI_OBJECT *track_icon[NUM_TRACK_ROWS][NUM_TRACK_COLUMNS];
 int highlighted_track_group;
-RGB_COLOUR track_select_ribbon_colour;
+RGB_COLOUR highlighted_ribbon_col;
 UI_OBJECT *track_group_button[NUM_TRACK_GROUP_TYPES];
 
 // FUNCTION: 0x4c41e0
@@ -164,6 +164,7 @@ void initialise_ui_track_select_screens(void)
 				ui_attr_time_length, 0.133333,
 				ui_attr_end);
 			x_size = (float)floor(fn_get_ui_object_x_size[track_icon[row][column]->type](track_icon[row][column])) + 5.0f;
+			/* source uncertain (docs/uncertain-matches.md): this test compiles to nothing, but ends the compiler's block here */
 			if (row) { }
 			x_size /= get_screen_width(main_screen);
 			x += x_size;
@@ -451,29 +452,34 @@ void track_matrix_time_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4c4f00
 void show_tracks(void)
 {
-	int selected;
-	int selected_track_valid;
-	LINKED_LIST_ELEMENT *old_track;
-	DATABASE_TRACK *track;
 	int row;
-	int column;
+	DATABASE_TRACK *track;
+	LINKED_LIST_ELEMENT *old_track;
+	int selected_track_valid;
+	int selected;
 
+	selected = 0;
+	track = 0;
 	fn_set_ui_object_drawable[track_info_window->type](track_info_window, 1);
 	fn_set_ui_object_drawable[track_glow->type](track_glow, 1);
 	reset_ui_object(track_screen);
 	func_4a2980(track_info_window, 0x1bc, 1, 1);
 	func_4a36a0(track_screen, 0x1cf);
-	track = 0;
 	push_overlay_events(track_select_events, "UI_TRACK step 1 event overlay");
-	selected = 0;
-	old_track = selected_track;
-	if (old_track)
+	if (selected_track)
+	{
+		old_track = selected_track;
 		track = (DATABASE_TRACK *)(old_track + 1);
+	}
+	else
+		old_track = 0;
 	selected_track_valid = 0;
 	if (old_track && get_reward_unlocked(REWARD_TYPE_TRACK, old_track->element_id) && selected_track_group == track->track_group_type)
 		selected_track_valid = 1;
 	for (row = 0; row < NUM_TRACK_ROWS; row++)
 	{
+		int column;
+
 		for (column = 0; column < NUM_TRACK_COLUMNS; column++)
 		{
 			LINKED_LIST_ELEMENT *element = (LINKED_LIST_ELEMENT *)fn_get_ui_object_item_number[track_icon[row][column]->type](track_icon[row][column]);
@@ -597,7 +603,7 @@ void track_highlighted_function(UI_OBJECT *obj, int arg)
 		set_track_high_scores_drawable(0);
 	}
 	track_ribbon_back = get_texture_graphic_from_filename("GRAPHICS\\GAME\\RIBBONS\\RIBBAK.PSD");
-	get_ribbon_graphic_filename(track, filename, &track_select_ribbon_colour);
+	get_ribbon_graphic_filename(track, filename, &highlighted_ribbon_col);
 	track_ribbon = get_texture_graphic_from_filename(filename);
 	fn_set_ui_object_text_enum[track_name->type](track_name, track->text_enum);
 	reset_time_values(track_name);
@@ -688,7 +694,7 @@ void track_draw_function(UI_OBJECT *obj, int arg)
 	func_423510(track_ribbon, &x_size, &y_size, 1);
 	x = (back_x_size - x_size) * 0.5f + 0.082f;
 	y = (back_y_size - y_size) * 0.5f + 0.216667f;
-	func_4213b0(x, y, x + x_size, y + y_size, track_ribbon, track_select_ribbon_colour);
+	func_4213b0(x, y, x + x_size, y + y_size, track_ribbon, highlighted_ribbon_col);
 }
 
 // FUNCTION: 0x4c5840
@@ -718,17 +724,21 @@ void track_high_scores_start_time_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4c58e0
 void show_track_high_scores(int car_group)
 {
-	UI_OBJECT *name_list;
-	int i;
 	UI_OBJECT *title;
 	UI_OBJECT *car_list;
-	UI_OBJECT *time_list;
+	int i;
 	wchar_t text[128];
+	TRACK_HIGHSCORES *track_highscores;
 	RGB_COLOUR colour;
 	TRACK_HIGHSCORES *highscores;
+	UI_OBJECT *time_list;
+	UI_OBJECT *name_list;
+	wchar_t *group_name;
 
-	highscores = selected_track_data->highscores + car_group;
-	safe_swprintf(text, 128, L"%s : %s", get_text(0x381), get_text(car_group_info[car_group].car_group_enum));
+	track_highscores = selected_track_data->highscores;
+	highscores = &track_highscores[car_group];
+	group_name = get_text(car_group_info[car_group].car_group_enum);
+	safe_swprintf(text, 128, L"%s : %s", get_text(0x381), group_name);
 	title = get_ui_object(track_high_score_area, L"VEHICLE_CLASS_TXT");
 	fn_set_ui_object_text[title->type](title, text);
 	name_list = get_ui_object(track_high_score_area, L"NAME_LIST");
@@ -743,12 +753,13 @@ void show_track_high_scores(int car_group)
 	colour.a = 0xff;
 	for (i = 0; i < NUMBER_OF_HIGHSCORES; i++)
 	{
-		HIGHSCORE_ITEM *item = &highscores->items[i];
+		HIGHSCORE_ITEM *item;
 
+		item = &highscores->items[i];
 		if (item->valid)
 		{
-			UI_OBJECT *obj;
 			float time;
+			UI_OBJECT *obj;
 
 			obj = add_to_pop_up_list(item->name, name_list, 0, 0, 2, colour);
 			fn_set_ui_object_font_colour_start[obj->type](obj, 0xcc, 0xcc, 0xcc, 0);

@@ -579,6 +579,7 @@ address,name,kind,first seen
 0x004217d0,func_4217d0_,code,src\fr3\source\game\gamepool.c
 0x00423410,func_423410_,code,src\fr3\source\ui\ui_scrns\ui_endc.c
 0x00423470,func_423470_,code,src\modules5\ui\ui_obj\area\ar_draw.c
+0x00423510,func_423510_,code,src\fr3\source\ui\ui_scrns\ui_track.c
 0x004235d0,func_4235d0_,code,src\modules5\ui\ui_obj\area\ar_draw.c
 0x004238c0,func_4238c0_,code,src\fr3\source\ui\ui_scrns\ui_endc.c
 0x00423b90,func_423b90_,code,src\fr3\source\ui\ui_scrns\ui_endc.c
@@ -3150,6 +3151,7 @@ address,name,kind,first seen
 0x004a3990,func_4a3990_,code,src\fr3\source\ui\ui_scrns\ui_chall.c
 0x004a3b90,func_4a3b90_,code,src\fr3\source\ui\ui_sbar.c
 0x004a3d80,func_4a3d80_,code,src\fr3\source\ui\ui_scrns\ui_car.c
+0x004a3d90,func_4a3d90_,code,src\fr3\source\ui\ui_scrns\ui_track.c
 0x004a3da0,func_4a3da0_,code,src\fr3\source\ui\ui_scrns\ui_chall.c
 0x004a41d0,func_4a41d0_,code,src\fr3\source\ui\ui_3d.c
 0x004a42b0,func_4a42b0_,code,src\fr3\source\ui\ui_3d.c
@@ -8045,10 +8047,10 @@ address,name,kind,first seen
 0x008da920,_stats_text_objects,data,src\fr3\source\ui\ui_scrns\ui_stats.c
 0x008da940,_stats_percentage_complete,data,src\fr3\source\ui\ui_scrns\ui_stats.c
 0x008da944,_stats_screen,data,src\fr3\source\ui\ui_scrns\ui_stats.c
-0x008da954,_track_icon,data,src\fr3\source\ui\ui_scrns\ui_track.c
-0x008da96c,_highlighted_track_group,data,src\fr3\source\ui\ui_scrns\ui_track.c
+0x008da950,_track_icon,data,src\fr3\source\ui\ui_scrns\ui_track.c
+0x008da968,_highlighted_track_group,data,src\fr3\source\ui\ui_scrns\ui_track.c
+0x008da96c,_highlighted_ribbon_col,data,src\fr3\source\ui\ui_scrns\ui_track.c
 0x008da970,_track_group_button,data,src\fr3\source\ui\ui_scrns\ui_track.c
-0x008da98c,_track_select_ribbon_colour,data,src\fr3\source\ui\ui_scrns\ui_track.c
 0x008da990,_cup_names,data,src\fr3\source\ui\ui_scrns\ui_troph.c
 0x008da9c8,_tokens,data,src\fr3\source\ui\ui_scrns\ui_troph.c
 0x008dab18,_token_icon,data,src\fr3\source\ui\ui_scrns\ui_troph.c

@@ -21,6 +21,7 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | draw3d.c `func_51adb0` (0x51adb0) | `car = NULL; shadow_count = 0;` at the top and at the end of the player loop. The original's loop body had at least 4 more intermediate instructions that vanished later | medium |
 | vector.c `get_2d_plane_plane_intersection` (0x429cc0) | `inv = 0.0f` at the top, never read | low |
 | textuser.c `install_one_bit_alpha_image` | `y = 0;` early in the function, never read | low |
+| ui_track.c `initialise_ui_track_select_screens` (0x4c41e0) | `if (row) { }`, no compare in the exe. `if (!column) { }` and `if (!track_icon[row][column]) { }` give the same bytes; 15 forms without an empty test failed | high for this test; an error check compiled out is likely |
 | 3dsubobj.c `rotate_sub_scene_boundaries` | `cube_points[count].w = point.w;` right before `.w = 1.0f` | low: looks like a struct copied member by member |
 
 model.c's functions only show as `matching` in functions.csv once every function before them has the right length;

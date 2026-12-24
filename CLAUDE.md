@@ -59,6 +59,7 @@ has our names.
    `// FUNCTION: 0x<addr>` on the line right before each function definition, **all functions of the object in
    original order** (the tool lays our `_TEXT` over the original starting at the first marker).
 4. `python tools/match.py <file> -v` → statuses into `docs/functions.csv`.
+   **Working on an open function: read docs/matching-guide.md first** (checklist, what solved which kind of difference, the search scripts in `tools/climb`).
 5. `python tools/objdis.py <file>` counts the differing instructions of every function (lengths may differ, later functions
    aren't affected, unlike match.py's scores); with addresses it shows original and ours aligned (`!` marks differences).
 6. `python tools/trysrc.py <file> <addr> "<snippet>" "<alt1>" "<alt2>" ...` compiles each source variant and prints how

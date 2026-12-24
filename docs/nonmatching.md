@@ -211,6 +211,8 @@ search's declaration orders.
 | viewport.c `get_ui_viewport_outcode` | 9 instructions | each float's bits in an `unsigned int` of its own, shifted and masked in place |
 | replay.c `record_model_user_inputs` | 12 stack slots | declarations separate from the assignments, one flag at function scope, then the declaration order |
 | unlock.c `unlock_all_rewards` | registers, 8 instructions | `int first = 0;` in the declaration, although the `switch` sets it in every case |
+| ui_track.c `show_track_high_scores` | a register tie, 23 instructions | `track_highscores` and `group_name` as named locals |
+| ui_track.c `show_tracks` | a pointer in a register that the original keeps in a stack slot, 19 instructions | `selected = 0; track = 0;` before the first calls (both live across them), `old_track` set in both branches |
 | slerp.c `slerp_quaternion` | FPU order of the last four sums, 14 instructions | `float scaled[4];` instead of four floats: the original spills them to consecutive slots in x, y, z, w order |
 | tga.c `load_tga_file` | ECX/EBX swapped in the inner copy loop, then slots | the palette loop far above has its own counter (`colour`, not `i`); then declaration order and scope searched together |
 | func_432e00, initialise_list_type_names, initialise_replay_system, stop_replay_recording | one `lea r,[offset+base]` in a loop, ours `[base+offset]` | the `-ol+` flag (all files): the loop unroller swaps the operands of register adds |
@@ -494,13 +496,6 @@ Registers only: the original keeps `instance` in ESI and `id` in ECX (ours the o
 `cgtrace.py --solve` gets 0 by moving `instance` in front of `id`, both with savings 5. About 7,000 variants: `id` as a local, written out or both, `name`
 and `body` locals, `void *` parameters, the `if` in all four shapes, dead statements at every place. Best is 3: a dead `livery_id = id;` before the lookup
 turns ESI and ECX round, and leaves EAX/EDX. `set_car_livery` in cr_creat.c, the same code for a car entity, matches as written there.
-
-## ui_track.c (object 311): two functions open, differing instructions by objdis.py (Dec 23 2026)
-
-ui_troph.c is at 0 everywhere.
-
-- `show_tracks` 0x4c4f00: 19. Not an ordering problem (cgtrace stops at 13); `else old_track = 0` is out of line in the original.
-- `show_track_high_scores` 0x4c58e0: 23. A savings tie: `car_group` needs one more reference.
 
 ## get_2d_distance_and_intercept_of_point_and_line (0x4298e0, src/modules5/maths/vector.c): 15 instructions without slots
 

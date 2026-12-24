@@ -1,0 +1,109 @@
+# Matching guide: working on an open function
+
+How one agent session worked on Dec 24 2026, written down for the next one. The scripts named here are in tools/climb. Rules, compiler facts and the long list of
+lessons are in CLAUDE.md and aren't repeated here. Claims marked *not proven* are suspicions.
+
+## Checklist
+
+1. `python tools/objdis.py <file>`: the numbers in the notes may be old. Then read the function's section in docs/nonmatching.md.
+2. Find a finished twin (same kind of screen, same template) and FR2's locals in `ref/fr2`. Copy the twin's shape first.
+3. Look at the kind of difference: other instructions, only registers, only `[ebp-x]` slots, or blocks in another order.
+4. Other instructions or registers: write a generator that varies the **whole shape** of the function (section 1, step 4).
+5. Only slots, or nearly: climb **from the best version** in small steps (`grun.py` with `NEAR=1`), not from random orders.
+6. Climb stuck on the same score in all four workers: change what the function contains (a reused variable, a named
+   intermediate value, an initialiser), not the order of what is there.
+7. A variant with 0: read it, take out everything odd piece by piece, and climb again after each removal.
+8. `NO_CSV=1 python tools/match.py <file> -v` on the whole file. Only its OK counts.
+9. A statement without effect is a clue, not a solution: see docs/uncertain-matches.md. Always say so in the report.
+
+## 1. Order of work
+
+1. **Measure and read.** objdis.py with the address, original next to ours. Before any search, ask of each `!` line what
+   the original needs: a value kept in a register, a variable living longer, an address computed earlier, a call argument.
+2. **Look for a reason in the source.** Twin, FR2's list of locals, callee. In mb_intrp.c the original loads the divisor first, and FR2
+   has a local `delta_vertex_distance`: naming it fixed that place at once.
+3. **Small probe** (50 to 2,000 variants, seconds): one question at a time, e.g. "what does each spelling of the sign bit
+   compile to" (viewport.c), or "does an empty `if` at any place change anything".
+4. **Random whole shapes** (6,000 to 20,000 variants, one or two minutes) for wrong registers. One Python function builds the
+   text from independent choices: `if/else` or early return, loop form, which variable is reused, locals or not, statement order,
+   declaration order. Every choice must keep the meaning. This is where most of the solved cases came from.
+5. **Read the best variant's remaining differences** (`sw.py`) after every round and add choices for exactly those.
+6. **Climb** over declaration order, scope and spellings once the instructions are right or nearly right.
+7. **Clean up**, apply, match.py on the whole file.
+
+When I stop: after about four different ideas (not four seeds), or when all workers end on the same score twice with new
+choices added. Going on to another function and coming back was better than a fifth run of the same kind.
+
+## 2. Solved functions
+
+Only what this session did itself. "Differences" are instructions by objdis.py. Variant counts are rounded.
+
+| Function | Symptom | Change | Found by | Variants |
+|---|---|---|---|---|
+| ui_ntgli.c `update_net_game_list` | 4, a loop counter in ECX instead of EDX | `if (search) ... else ...` instead of the early return, **together with** another declaration order (each alone fails) | random shapes | 9,000; clean form 72 |
+| unlock.c `unlock_all_rewards` | 8, registers around a `switch` | `int first = 0;` although every case sets it | random shapes gave a reused variable plus an extra store; cleaning up led to the initialiser | 12,000, then 11,000 |
+| viewport.c `get_ui_viewport_outcode` | 9, one register too few | four named ints with the floats' bits, each changed in place, pairs ORed last | probe of spellings, random shapes (3 left), then random order of the steps | 40,000 |
+| replay.c `record_model_user_inputs` | 12 of 564 | initialisers split from the declarations, `flag_11` at function scope | `grun.py`: 12 to only 2 slots; then `NEAR=1`: 0 | 5,000, then 520 |
+| ui_track.c `show_track_high_scores` | 23, a register tie | `track_highscores` and `group_name` as named locals | read the diff (the address is built in other steps), `grun.py` with 18 spellings | 12,000 without them, 520 with |
+| ui_track.c `show_tracks` | 19, a pointer kept in a stack slot | two variables cleared before the first calls | reading, after 23,000 random shapes had failed | few |
+| spline.c `get_1d_float...` (uncertain) | 4, order of two products | `(float)((double)p2 * weights.x)` | probe: 24 x 24 spellings of the two products | 1,900 |
+| ui_gmopt.c `game_options_highlighted_function` (uncertain) | 9, EAX instead of EDX | a test whose body is dropped | `tie.py`, generated changes | 500 |
+| scrltext.c `draw_ui_scrolling_text` (uncertain) | slots only | two float initialisers replace a dropped test found before this session | `inits.py`, then `grun.py` | 5,500, then 740 |
+| mb_intrp.c `update_mobile_...` (uncertain) | 36: registers, slots, order of the division | `delta_vertex_distance`; `prev_vertex + 1` written out; `interpolant` reused for the old value; two initialisers | six climbs in a row, each from the last best, with new choices for what was left | about 300,000, the last two climbs only 2,700 and 3,400 |
+
+**Not mine, or I have no record of how they were found:** competit.c, tga.c, slerp.c and the first version of scrltext.c. They were done
+before this session. What is known about them is in CLAUDE.md and in docs/nonmatching.md ("Solved, and how").
+
+What these have in common: earlier notes had 7,000 to 60,000 failed variants for several of them. Those searches changed one spelling or
+the declaration order of a **fixed** shape. The solutions needed two changes at once, or another variable. That is the main difference in method.
+
+## 3. Tools
+
+All with `$env:NO_CSV=1` and `$env:PYTHON_CPU_COUNT=4`; the ref scripts also read `W` (workers).
+
+- `python tools/objdis.py <file> <0xaddr>`: always first. It doesn't check relocation targets or jump targets.
+- `python tools/climb/autotool.py <file> <addr> <secs>`: only slots wrong. It checks its own slot model first and says STOPPED when that is
+  wrong: that happened on streak.c, spark.c and mb_intrp.c, so for me it solved nothing.
+- `python tools/climb/tie.py <addr> <base file> <secs>` (`FR3SRC=<file>`): generated single changes with slots ignored. Solved ui_gmopt.c, nothing
+  on four others. Its changes are mostly dead statements, so its result is usually a clue only.
+- `python tools/climb/limits.py <file> <addr> <secs>` (`NAMES=1`): named locals for limits. One try, no result (ui_gmopt.c).
+- `tools/climb/clm.py`: the climber behind my scripts. Its random restarts are weak on long functions: two of four seeds on replay.c stayed above 12,000 points.
+- `python tools/cgtrace.py <file> <0xaddr>` (`--ir`): which value got which register and why, where blocks end. Good for a question, slow as a search.
+
+Tested after the move (Dec 24 2026), each on the unsolved version of a function solved before: limits.py (clutch, 6 s), grun.py (ui_track.c, 520 variants; replay.c with `NEAR=1`, 1,360),
+autotool.py and dropif.py (scrltext.c), tie.py (ui_gmopt.c). **autotool.py, dropif.py and tie.py often reach 0 with a test or statement that does nothing:** then look for
+the natural source, or mark it as uncertain. autotool.py works when its self-check says that the orders are predicted; it stops otherwise.
+
+Results go to `ref/climb/` (not in git). `FR3SRC` must be the source file, with forward slashes. A base file has a comment as its first line, then the function.
+
+| Script | Use |
+|---|---|
+| `bd.py <file> <addr> <out>` | writes the function's present text to a base file |
+| `grun.py <file> <addr> <secs> <base or -> <choices.py or none.py>` | climb over declarations, scopes, spellings. `NEAR=1` starts every worker near the base, `NOAUTO=1` leaves out generated spellings, `ZERO=1` (with `NEAR=1`) also tries initialisers. Result: `ref/climb/best_<addr>.c` |
+| `clml.py` | the `NEAR` and `ZERO` steps for grun.py |
+| `h.py` | `setup(file)`, `go(addr, {label: text})` compiles and ranks variants, `show(addr, text)` prints the differences. The base of every generator |
+| `sw.py <file> <addr> <base>` | differing instructions and slots of a saved variant |
+| `example_choices.py`, `example_random.py` | a choices file for grun.py (ui_track.c), a generator of whole shapes built on h.py (ui_ntgli.c) |
+| `ap3.py <file> <addr> <base>` | puts a base file into src/ (CRLF) |
+| `dropif.py <file> <addr> <secs>` | tests whose body the compiler drops, at every place; a clue, not a solution |
+
+Example that works: `$env:FR3SRC='src/unnamed/replay.c'; $env:NEAR=1; python tools/climb/grun.py src/unnamed/replay.c 524930 60 - tools/climb/none.py`
+
+Scores: 200 per differing instruction, below that only slots. 9999 means it didn't compile. When everything is 9999, a prototype is missing in front of the function: `go(..., pre='...')`.
+
+## 4. What did not work
+
+- **ui_car.c `set_car_model_livery`** (8): about 28,000 variants. Best 3, with a dead statement. The rest is EAX or EDX for `body` in the error branch. I kept
+  changing the error branch after three rounds had given the same 3: that was too long.
+- **ob_updt.c `update_obstacle_entity_fn`** (6): 2 with a dead test on `track_object->instance`. Reading `raw->track_object` again puts it in EBX but adds a load.
+- **streak.c `draw_streaks`** (one slot): 300 spellings of the two conversions, no effect at all. **spark.c**: only autotool.py. **uiscript.c**: not started.
+- **ui_track.c `show_tracks`**: 23,000 random shapes failed. It was solved by asking why the original has no register for `track`: it is set before the first calls, so it lives across them.
+- **mb_intrp.c cost the most time.** Three climbs stopped at the same five wrong slots while I only added spellings. Reusing a variable got past it.
+- Counting statements to move the 75-instruction edge with dead assignments (ui_gmopt.c, 630 variants): they are removed too early to count.
+- The first uncertain versions went into src/ as solved, and one extra store in unlock.c wasn't reported until asked. Report such things with the result.
+
+## 5. Not proven
+
+- That initialisers like `float x = 0.0f;` are really the original's. They match, but in scrltext.c several pairs do. A match found this way is weak evidence.
+- That starting near the best version is always better. It was on replay.c and mb_intrp.c; on streak.c it changed nothing.
+- That the "whole shape" generators work on long functions. Most successes had fewer than 100 instructions; the longer ones were solved by climbing.
