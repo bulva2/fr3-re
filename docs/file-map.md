@@ -392,7 +392,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 381 | `4dc240-4dc251` | 1 | 1 | ? | unnamed/mb_funcs.c |
 | 382 | `4dc260-4dc261` | 1 | 1 | ? | unnamed/obj380.c |
 | 383 | `4dc270-4dc271` | 1 | 1 | ? | unnamed/obj381.c |
-| 384 | `4dc280-4de29d` | 31 |  | ? | fr3/source/entity/mobile/vehicle/car/car.c |
+| 384 | `4dc280-4de29d` | 31 | 31 | ? | fr3/source/entity/mobile/vehicle/car/car.c |
 | 385 | `4de2a0-4df141` | 14 | 14 | \fr3\source\entity\mobile\vehicle\car\cr_creat.c | fr3/source/entity/mobile/vehicle/car/cr_creat.c |
 | 386 | `4df150-4df1fb` | 3 | 3 | ? | unnamed/cr_draw.c |
 | 387 | `4df200-4df5f7` | 7 | 7 | ? | fr3/source/entity/mobile/vehicle/car/cr_dstry.c |
@@ -430,7 +430,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 419 | `4e6760-4e681b` | 3 | 3 | ? | fr3/source/entity/people/driver/dr_updt.c, unnamed/dr_msgs.c |
 | 420 | `4e6820-4e6e4f` | 10 | 10 | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c | fr3/source/entity/people/driver/ai/ai_ig.c, fr3/source/entity/people/driver/ai/ai_init.c, fr3/source/entity/people/driver/ai/ai_updt.c |
 | 421 | `4e6e50-4e86f1` | 17 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_highl.c |
-| 422 | `4e8700-4e9e84` | 22 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
+| 422 | `4e8700-4e9e84` | 22 | 18 | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
 | 424 | `4ea120-4eb1b1` | 18 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |

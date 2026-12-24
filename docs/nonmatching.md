@@ -606,8 +606,6 @@ FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out
   `calculate_preliminary_obstacles` 0x4e9180 (3 of 200: the constant 1 for `alongside` in EDI for EDX, a scratch register step; four slots, which `car_body_data = 0;` before its assignment fixes), `calculate_gap_values`
   0x4e97f0 (101 of 176; the original spills gap_data and keeps the flag in ECX), `get_obstacle_and_best_gap_ahead` 0x4e9a80 (90 of 264). The first has the wrong
   length, so match.py also counts the short functions behind the open ones as wrong; objdis shows 0 differences for them.
-- **car.c** (30 of 31): `animate_car_object` 0x4dc280, all instructions right since the angle is set first and then scaled (`delta_angle[i] = rpm; delta_angle[i] *= time * (2 PI / 60);`). Eight slots
-  are each one place off because `physics_data` has to be first in the order (0x18); extra references, the macro in place of the pointer and declaration orders didn't move it.
 - **leafdraw.c** (4 of 5): `func_471010`, all 529 instructions right, about 50 references to wrong slots. The number of quads has a slot next to the sine and cosine in the original,
   ours puts it in front. autotool.py (150 variants, model proven) finds nothing.
 - **snowdraw.c** (4 of 5): `draw_snow` 0x4709c0, 38 instructions without the slots. The block has to end after the fifth vertex's `x`, about 6 instructions earlier than ours; the
