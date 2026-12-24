@@ -2054,11 +2054,11 @@ address,size,name,status,score
 0x00470940,55,create_snow_buffers,matching,100.00
 0x00470980,54,destroy_snow_buffers,matching,100.00
 0x004709c0,1439,draw_snow,matching,100.00
-0x00470f60,23,func_470f60,todo,
-0x00470f80,5,func_470f80,todo,
-0x00470f90,55,create_leaf_buffers,todo,
-0x00470fd0,54,destroy_leaf_buffers,todo,
-0x00471010,1986,func_471010,todo,
+0x00470f60,23,func_470f60,matching,100.00
+0x00470f80,5,func_470f80,matching,100.00
+0x00470f90,55,create_leaf_buffers,matching,100.00
+0x00470fd0,54,destroy_leaf_buffers,matching,100.00
+0x00471010,1986,func_471010,matching,100.00
 0x004717e0,23,initialise_streak_renderer,matching,100.00
 0x00471800,5,deinitialise_streak_renderer,matching,100.00
 0x00471810,55,create_streak_buffers,matching,100.00

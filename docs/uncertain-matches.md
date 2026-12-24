@@ -91,3 +91,4 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 | car.c `animate_car_object` (0x4dc280) | `if (axel_loop)` in the second loop is always true and leaves no code, only the stack slots need it | medium |
 | bh_prcv.c `get_obstacle_and_best_gap_ahead` (0x4e9a80) | `gap_available = 0` written twice, equal branches for `gap_index == car_current_gap`, `data_38 = -1` | medium |
 | effwrap.c `build_fullscreen_effect_buffers` (0x44e790) | `pixel_width = -1.0f; pixel_width /= width;` in two statements and three locals at function scope, only for the stack slots | low |
+| leafdraw.c `func_471010` (0x471010) | only the order: `w` is the first component of each corner, and `position.x = position.x - ..` next to `position.y -= ..`; both only for the stack slots | low |

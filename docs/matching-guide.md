@@ -76,6 +76,8 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **Vector steps as one comma statement with the scale written inline as the macro's argument** (`VECTOR_SCALE_ADD(r, normal, width * 0.5f, centre)`, model.c `set_body_mounting_angle`): signs are a frame one float too large and swapped component slots.
 - Splitting `T x = expr;` into declaration and assignment, spread over function and block scope, fixed the last slots of bh_prcv.c `calculate_preliminary_obstacles`.
 - `fld1; fmulp` on a reciprocal: a division by the same value written out several times (`u / n`, `v / n`, `1.0f / n`). `mov esi, 6; lea [esi*4+esi]` for a constant table index: a local set in every `case` (effwrap.c).
+- **Two unnatural spellings can compensate each other** (leafdraw.c `func_471010`, 529 instructions, open for a day): a missing `w` of one corner made up for a fade in two statements. With all four corners whole and `alpha = x * 255.0f * MIN(1.0f, age * 1.6f);` in one statement the slots could be solved. When every instruction is right and no order gives the slots, undo the odd-looking parts *in pairs*.
+- **Slot model for functions with `VECTOR` locals:** parts of the same variable compare by offset, the larger one first (OW x86temps.c `TempAllocBefore`); the comparison is not transitive, so one entry more or fewer in the list can exchange two far slots. Parts are listed in the order the statements first use them.
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 

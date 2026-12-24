@@ -1813,9 +1813,11 @@ address,name,kind,first seen
 0x00470940,create_snow_buffers_,code,src\unnamed\snowdraw.c
 0x00470980,destroy_snow_buffers_,code,src\unnamed\snowdraw.c
 0x004709c0,draw_snow_,code,src\unnamed\snowdraw.c
-0x00470f60,func_470f60_,code,src\unnamed\leaves.c
-0x00470f80,func_470f80_,code,src\unnamed\leaves.c
-0x00471010,func_471010_,code,src\unnamed\leaves.c
+0x00470f60,func_470f60_,code,src\unnamed\leafdraw.c
+0x00470f80,func_470f80_,code,src\unnamed\leafdraw.c
+0x00470f90,create_leaf_buffers_,code,src\unnamed\leafdraw.c
+0x00470fd0,destroy_leaf_buffers_,code,src\unnamed\leafdraw.c
+0x00471010,func_471010_,code,src\unnamed\leafdraw.c
 0x004717e0,initialise_streak_renderer_,code,src\unnamed\streak.c
 0x00471800,deinitialise_streak_renderer_,code,src\unnamed\streak.c
 0x00471810,create_streak_buffers_,code,src\unnamed\streak.c
@@ -6637,6 +6639,7 @@ address,name,kind,first seen
 0x00590684,_number_of_render_emitters,data,src\modules5\effects\pc\3dpartr.c
 0x00590688,_render_emitters,data,src\modules5\effects\pc\3dpartr.c
 0x0059068c,_snow_buffer_index,data,src\unnamed\snowdraw.c
+0x00590690,_leaf_buffer_index,data,src\unnamed\leafdraw.c
 0x00590694,_streak_buffer_index,data,src\unnamed\streak.c
 0x00590698,_music_playlist_memory_pool,data,src\unnamed\playlist.c
 0x0059069c,_music_playlist_system_initialised,data,src\unnamed\playlist.c
@@ -7833,6 +7836,8 @@ address,name,kind,first seen
 0x008b0ac0,_particle_lists,data,src\modules5\effects\pc\3dpartr.c
 0x008b0ae0,_snow_buffers,data,src\unnamed\snowdraw.c
 0x008b0b00,_snow_vertex,data,src\unnamed\snowdraw.c
+0x008b0b10,_leaf_buffers,data,src\unnamed\leafdraw.c
+0x008b0b30,_leaf_vertex,data,src\unnamed\leafdraw.c
 0x008b0b40,_streak_buffers,data,src\unnamed\streak.c
 0x008b0b60,_streak_vertex,data,src\unnamed\streak.c
 0x008b0b70,_music_playlist,data,src\unnamed\playlist.c
