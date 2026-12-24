@@ -1,5 +1,4 @@
 address,name,kind,first seen
-0x0000808d,_replay_frame_count,data,src\unnamed\replay.c
 0x00401010,initialise_asynchronous_file_updates_,code,src\modules5\system\asyncfc.c
 0x00401030,add_asynchronous_file_update_,code,src\modules5\system\asyncfc.c
 0x004010c0,remove_asynchronous_file_update_,code,src\modules5\system\asyncfc.c
@@ -2724,7 +2723,7 @@ address,name,kind,first seen
 0x004929e0,func_4929e0_,code,src\fr3\source\ui\ui_scrns\ui_ntcre.c
 0x004929f0,func_4929f0_,code,src\fr3\source\appnet\netmem.c
 0x00492a00,func_492a00_,code,src\fr3\source\ui\ui_scrns\ui_ntcre.c
-0x00492a10,func_492a10_,code,src\fr3\source\ui\ui_scrns\ui_ntgms.c
+0x00492a10,func_492a10_,code,src\fr3\source\ui\ui_scrns\ui_ntgli.c
 0x00492a30,func_492a30_,code,src\fr3\source\appnet\netmem.c
 0x00492aa0,func_492aa0_,code,src\fr3\source\entity\gameplay\gamemode\netrac.c
 0x00492ab0,func_492ab0_,code,src\fr3\source\entity\gameplay\gamemode\netrac.c
@@ -8247,6 +8246,7 @@ address,name,kind,first seen
 0x008f9214,_ingame_music_bank,data,src\unnamed\soundtrk.c
 0x008f9220,_application_speech,data,src\fr3\source\appsound\as_spch.c
 0x008f95b0,_track_surface_database,data,src\fr3\source\database\db_track.c
+0x008f9c10,_replay_frame_count,data,src\unnamed\replay.c
 0x008f9c20,_race_memory_pool,data,src\fr3\source\race\race.c
 0x008f9c24,_number_of_races_created,data,src\fr3\source\race\race.c
 0x008f9c30,_competition_table,data,src\unnamed\competit.c

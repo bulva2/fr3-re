@@ -77,10 +77,18 @@ int get_ui_viewport_outcode(float x, float y)
 	float left = x - ui_viewport.x1;
 	float bottom = ui_viewport.y2 - y;
 	float top = y - ui_viewport.y1;
-	unsigned int t = (*(unsigned int *)&top & 0x80000000) >> 30;
-	unsigned int r = (*(unsigned int *)&right >> 29) & 4;
-	unsigned int b = (*(unsigned int *)&bottom & 0x80000000) >> 28;
-	unsigned int l = (*(unsigned int *)&left >> 31) & 1;
+	unsigned int ileft = *(unsigned int *)&left;
+	unsigned int itop = *(unsigned int *)&top;
+	unsigned int iright = *(unsigned int *)&right;
+	unsigned int ibottom = *(unsigned int *)&bottom;
 
-	return (l | r) | (t | b);
+	ileft >>= 31;
+	itop = (itop & 0x80000000) >> 30;
+	ileft &= 1;
+	iright >>= 29;
+	ibottom = (ibottom & 0x80000000) >> 28;
+	iright &= 4;
+	ileft |= itop;
+	iright |= ibottom;
+	return ileft | iright;
 }

@@ -347,22 +347,26 @@ int get_replay_state(void)
 // FUNCTION: 0x524930
 void record_model_user_inputs(CAR_CONTROL *car_model)
 {
+	int flag_11;
+
 	if (get_replay_mode() == REPLAY_MODE_RECORDING)
 	{
-		int physics_id = **(signed char **)car_model->data_0;
-		int id = physics_id;
+		int flag_1;
+		int id;
 		int flag_4;
 		int flag_3;
 		int flag_2;
-		int flag_5 = (replay->players[id].data_0 & 0x20) != 0;
-		int flag_9;
-		int flag_11;
+		int flag_5;
+		int physics_id = **(signed char **)car_model->data_0;
 		int flag_7;
-		int flag_6 = (replay->players[id].data_0 & 0x40) != 0;
-		int flag_1;
+		int flag_6;
+		int flag_9;
 		int flag_10;
 		int flag_8;
 
+		id = physics_id;
+		flag_5 = (replay->players[id].data_0 & 0x20) != 0;
+		flag_6 = (replay->players[id].data_0 & 0x40) != 0;
 		flag_7 = (replay->players[id].data_0 & 0x80) != 0;
 		flag_8 = (replay->players[id].data_0 & 0x100) != 0;
 		flag_9 = (replay->players[id].data_0 & 0x200) != 0;

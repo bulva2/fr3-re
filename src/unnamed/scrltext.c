@@ -55,9 +55,6 @@ void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 		y2 = y + height;
 		t = 0.0f;
 		scroll = text_length * t;
-		/* no code comes from this, but without it the locals get other stack slots; the original test is unknown */
-		if (text_length)
-			time_length = 0.0f;
 		position = x - scroll;
 		set_ui_viewport(x, y, x2, y2);
 		for (; position < x2; position += text_length + gap_length)

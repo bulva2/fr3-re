@@ -279,26 +279,26 @@ void update_net_game_list(void)
 {
 	NETWORK_SESSION_SEARCH *search = func_492a10();
 	NETWORK_SESSION *session;
-	int number;
 	int i;
+	int number;
 
-	if (!search)
+	if (search)
 	{
+		number = func_433f40(search);
+		if (number > NUM_GAMES)
+			number = NUM_GAMES;
+		for (i = 0; i < NUM_GAMES; i++)
+			clear_net_game_list_game(game_list_info[i]);
+		session = func_433f90(search);
+		for (i = 0; i < number; i++)
+		{
+			set_net_game_list_game(i, session);
+			session = func_433fa0(search, session);
+		}
+	}
+	else
 		for (i = 0; i < NUM_GAMES; i++)
 			fn_set_ui_object_item_number[game_list_info[i]->type](game_list_info[i], 0);
-		return;
-	}
-	number = func_433f40(search);
-	if (number > NUM_GAMES)
-		number = NUM_GAMES;
-	for (i = 0; i < NUM_GAMES; i++)
-		clear_net_game_list_game(game_list_info[i]);
-	session = func_433f90(search);
-	for (i = 0; i < number; i++)
-	{
-		set_net_game_list_game(i, session);
-		session = func_433fa0(search, session);
-	}
 }
 
 // FUNCTION: 0x4ced40

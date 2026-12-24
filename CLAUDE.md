@@ -8,6 +8,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 
 ## Hard rules
 
+- **No workarounds.** Only code a programmer would plausibly have written counts as solved. A dead statement, stand-in test or cast that only moves registers or slots is a clue: keep it in `ref/workarounds/`, note it in docs/nonmatching.md,
+  and leave the function `nonmatching`.
 - Never commit game files (`Versions/`, `ghidra/`, `3rdparty/`) or run StarForce-protected exes (RU `FR3.EXE`).
 - Sources in `src/` must have **CRLF** line endings (`.gitattributes` enforces it; `match.py` refuses LF).
   Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked into the code.
@@ -1047,7 +1049,7 @@ Worked:
   `table[i] = f(); if (table[i]) { x = table[i]; ...` fixed a register that a local in between didn't. An array member tested as a pointer (`if (setup && setup->track_name && ...)`) gives a doubled `je`. Pack/unpack functions: search the statement order
   (min/max assignments, `/=` and `*=`) together with the declaration order; order alone stopped at 4 and 13. A file boundary on a 16-byte edge is hidden in file-map.md: object 498 is racing.c and relay.c (from 0x4f44d0).
 - **Three old cases solved in 20 minutes, Dec 24 2026:** float temps that the original spills to *consecutive* slots in x, y, z, w order are a local array or struct (slerp.c). Two registers swapped in an inner loop: look at which other loops share its counter,
-  even far above it (tga.c, after 144 spellings of the loop itself). Only slots wrong: run `autotool.py` first, even when the notes say that no declaration order works (scrltext.c, 17 seconds).
+  even far above it (tga.c, after 144 spellings of the loop itself). Only slots wrong: run `autotool.py` first, even when the notes say that no declaration order works.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
