@@ -156,7 +156,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 145 | `469a20-46b057` | 26 | 26 | \modules5\effects\parteff.c | modules5/effects/parteff.c |
 | 146 | `46b060-46b896` | 8 | 7 | ? | unnamed/snow.c |
 | 147 | `46b8a0-46c316` | 9 | 8 | ? | unnamed/spark.c |
-| 148 | `46c320-46d726` | 19 |  | ? |  |
+| 148 | `46c320-46d726` | 19 | 19 | ? | unnamed/leaves.c |
 | 149 | `46d730-46ec8b` | 38 |  | ? |  |
 | 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |
 | 151 | `46ed90-46efac` | 7 | 7 | ? | modules5/effects/flares.c |

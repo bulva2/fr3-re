@@ -211,6 +211,8 @@ search's declaration orders.
 | viewport.c `get_ui_viewport_outcode` | 9 instructions | each float's bits in an `unsigned int` of its own, shifted and masked in place |
 | replay.c `record_model_user_inputs` | 12 stack slots | declarations separate from the assignments, one flag at function scope, then the declaration order |
 | unlock.c `unlock_all_rewards` | registers, 8 instructions | `int first = 0;` in the declaration, although the `switch` sets it in every case |
+| leaves.c `reset_leaf_area` | the order of a few stores, 11 instructions, after 5,000 variants | tie.py gave 0 with an empty `if` before the first struct copy, so a block ends there; `cgtrace.py --ir` showed ours one statement longer; the scales 0.9 and 0.25 as named locals add the missing instructions |
+| leaves.c `func_46d240` | 187 instructions | the vector steps are macros written with commas, one statement each |
 | ui_track.c `show_track_high_scores` | a register tie, 23 instructions | `track_highscores` and `group_name` as named locals |
 | ui_track.c `show_tracks` | a pointer in a register that the original keeps in a stack slot, 19 instructions | `selected = 0; track = 0;` before the first calls (both live across them), `old_track` set in both branches |
 | slerp.c `slerp_quaternion` | FPU order of the last four sums, 14 instructions | `float scaled[4];` instead of four floats: the original spills them to consecutive slots in x, y, z, w order |

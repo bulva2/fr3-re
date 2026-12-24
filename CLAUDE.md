@@ -1057,5 +1057,10 @@ Worked:
 - `if (!x) { ...; return; }` against `if (x) ... else ...`: try it *together with* the declaration order; either alone had failed (ui_ntgli.c). Start every climb from the best version, not from random ones (replay.c).
 - A file that matches alone but not in the full run calls something by a placeholder name another file has named since (mb_intrp.c, `car_states`).
 
+- **Vector macros are one statement** (leaves.c, Dec 24 2026): the compiler cuts a block at the first *statement* after 75 instructions. When the original cuts exactly after 4 or 8 components, each
+  vector step was a macro written with commas (`((v).x += .., (v).y += .., ...)`): 187 differing instructions to 1. Worth trying on snow.c, spark.c and model.c.
+- **Only the order of stores is wrong: run `tools/climb/tie.py` first.** If an empty `if` at one place gives 0, a block ends there: count the instructions per line in `cgtrace.py --ir` and find natural code with a few more or
+  fewer. A constant in a named local (`drift = 0.9f;`) adds one and no code (leaves.c, solved in two runs after 5,000 blind variants).
+- A second `imul`/`add` on the random seed with no use of the first value is a random number drawn and thrown away. A last `jmp` to the wrong place: the loop after an `if`/`else` belongs inside the `if`.
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
