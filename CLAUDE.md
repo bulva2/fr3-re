@@ -1046,6 +1046,8 @@ Worked:
   `sound = raw->sound; if (!sound) { raw->sound = start(); raw->sound = update(raw->sound, ...); } else raw->sound = update(sound, ...);` gives the jump into a shared call. `mov edx,ecx` right after loading a struct pointer: a second typed local (`car = raw;`).
   `table[i] = f(); if (table[i]) { x = table[i]; ...` fixed a register that a local in between didn't. An array member tested as a pointer (`if (setup && setup->track_name && ...)`) gives a doubled `je`. Pack/unpack functions: search the statement order
   (min/max assignments, `/=` and `*=`) together with the declaration order; order alone stopped at 4 and 13. A file boundary on a 16-byte edge is hidden in file-map.md: object 498 is racing.c and relay.c (from 0x4f44d0).
+- **Three old cases solved in 20 minutes, Dec 24 2026:** float temps that the original spills to *consecutive* slots in x, y, z, w order are a local array or struct (slerp.c). Two registers swapped in an inner loop: look at which other loops share its counter,
+  even far above it (tga.c, after 144 spellings of the loop itself). Only slots wrong: run `autotool.py` first, even when the notes say that no declaration order works (scrltext.c, 17 seconds).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

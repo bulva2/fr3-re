@@ -736,7 +736,7 @@ address,size,name,status,score
 0x004252c0,158,create_dxt_texture_map,matching,100.00
 0x00425360,141,create_paletted_texture_map,matching,100.00
 0x004253f0,12,install_texture,matching,100.00
-0x00425400,823,load_tga_file,nonmatching,89.85
+0x00425400,823,load_tga_file,matching,100.00
 0x00425740,38,get_ui_viewport,matching,100.00
 0x00425770,91,set_ui_viewport,matching,100.00
 0x004257d0,91,set_ui_master_viewport,matching,100.00
@@ -861,7 +861,7 @@ address,size,name,status,score
 0x0042b110,147,get_3d_vector_from_hermite_spline,matching,100.00
 0x0042b1b0,296,get_3d_vector_from_catmull_rom_spline,matching,100.00
 0x0042b2e0,226,get_3d_vector_from_bezier_spline,matching,100.00
-0x0042b3d0,323,slerp_quaternion,nonmatching,92.62
+0x0042b3d0,323,slerp_quaternion,matching,100.00
 0x0042b520,63,vector_xyz_normalise_function,matching,100.00
 0x0042b560,108,vector_xyz_safe_normalise_function,matching,100.00
 0x0042b5d0,41,vector_xyz_normalise_given_magnitude_function,matching,100.00
@@ -3825,7 +3825,7 @@ address,size,name,status,score
 0x004a6260,4,get_ui_data_item_float,matching,100.00
 0x004a6270,4,get_ui_data_item_int,matching,100.00
 0x004a6280,4,get_ui_data_item_string,matching,100.00
-0x004a6290,475,draw_ui_scrolling_text,nonmatching,85.28
+0x004a6290,475,draw_ui_scrolling_text,matching,100.00
 0x004a6470,357,create_ui_3d_object,matching,100.00
 0x004a65e0,20,destroy_ui_3d_object,matching,100.00
 0x004a6600,99,load_ui_3d_object,matching,100.00

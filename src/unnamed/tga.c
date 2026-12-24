@@ -31,11 +31,14 @@ unsigned char tga_palette[256][4];
 unsigned char *load_tga_file(char *filename, int *width, int *height, int *bytes_per_pixel)
 {
 	TGA_HEADER header;
-	FILE *file;
-	unsigned char *data;
-	int top_down;
-	int i;
 	int size;
+	unsigned char *data;
+	unsigned char *flipped;
+	int row;
+	FILE *file;
+	int i;
+	unsigned char *dst;
+	int top_down;
 
 	if (!is_valid_memory_pool(tga_memory_pool))
 		tga_memory_pool = create_memory_pool("TGA File Loading System");
@@ -62,11 +65,13 @@ unsigned char *load_tga_file(char *filename, int *width, int *height, int *bytes
 		safe_fseek(file, header.id_length, SEEK_CUR);
 	if (header.colour_map_type)
 	{
-		for (i = 0; i < header.colour_map_length; i++)
+		int colour;
+
+		for (colour = 0; colour < header.colour_map_length; colour++)
 		{
-			safe_fread(&tga_palette[i][2], 1, 1, file);
-			safe_fread(&tga_palette[i][1], 1, 1, file);
-			safe_fread(&tga_palette[i][0], 1, 1, file);
+			safe_fread(&tga_palette[colour][2], 1, 1, file);
+			safe_fread(&tga_palette[colour][1], 1, 1, file);
+			safe_fread(&tga_palette[colour][0], 1, 1, file);
 		}
 	}
 	size = header.width * header.height * (header.pixel_depth / 8);
@@ -74,21 +79,18 @@ unsigned char *load_tga_file(char *filename, int *width, int *height, int *bytes
 	safe_fread(data, 1, size, file);
 	if (!top_down)
 	{
-		unsigned char *flipped;
 		unsigned char *src;
-		unsigned char *dst;
-		int row;
 
 		flipped = safe_malloc_aligned_memory(tga_memory_pool, size, 0);
-		dst = flipped + header.width * header.height * (header.pixel_depth / 8) - header.pixel_depth / 8 * header.width;
+		dst = flipped + header.width * header.height * (header.pixel_depth / 8) - header.width * (header.pixel_depth / 8);
 		src = data;
 
 		for (row = 0; row < header.height; row++)
 		{
-			for (i = 0; i < header.width * header.pixel_depth / 8; i++)
+			for (i = 0; i < header.pixel_depth * header.width / 8; i++)
 				dst[i] = src[i];
-			dst -= header.pixel_depth / 8 * header.width;
-			src += header.pixel_depth / 8 * header.width;
+			dst -= header.width * (header.pixel_depth / 8);
+			src += header.width * (header.pixel_depth / 8);
 		}
 		safe_free(tga_memory_pool, data);
 		data = flipped;

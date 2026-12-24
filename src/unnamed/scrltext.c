@@ -10,7 +10,17 @@
 // FUNCTION: 0x4a6290
 void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 {
+	float old_y1;
+	float old_x2;
+	int text_length;
+	int width;
+	int y;
+	float old_y2;
+	int y2;
 	wchar_t *text = fn_get_ui_object_text[obj->type](obj);
+	int x;
+	int x2;
+	int gap_length;
 
 	if (!text)
 	{
@@ -21,25 +31,13 @@ void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 	}
 	if (text)
 	{
-		int width;
-		float old_y2;
-		int height;
-		float old_x1;
-		int gap_length;
-		int scroll;
-		int text_length;
-		int y;
-		int x;
-		float old_y1;
-		float old_x2;
-		float t;
-		int position;
 		float time_length;
-		float zero = 0.0f;
-		int x2;
-		int y2;
+		float old_x1 = ui_viewport.x1;
+		int scroll;
+		int height;
+		int position;
+		float t;
 
-		old_x1 = ui_viewport.x1;
 		old_y1 = ui_viewport.y1;
 		old_x2 = ui_viewport.x2;
 		old_y2 = ui_viewport.y2;
@@ -48,7 +46,7 @@ void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 		text_length = get_font_string_length(text);
 		gap_length = get_font_string_length(L"  ");
 		t = fn_get_ui_object_position_t_value[obj->type](obj);
-		t = fn_get_ui_object_position_time_length[obj->type](obj);
+		time_length = fn_get_ui_object_position_time_length[obj->type](obj);
 		width = fn_get_ui_object_x_size[obj->type](obj);
 		height = fn_get_ui_object_y_size[obj->type](obj);
 		x = fn_get_ui_object_x[obj->type](obj);
@@ -57,6 +55,9 @@ void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 		y2 = y + height;
 		t = 0.0f;
 		scroll = text_length * t;
+		/* no code comes from this, but without it the locals get other stack slots; the original test is unknown */
+		if (text_length)
+			time_length = 0.0f;
 		position = x - scroll;
 		set_ui_viewport(x, y, x2, y2);
 		for (; position < x2; position += text_length + gap_length)

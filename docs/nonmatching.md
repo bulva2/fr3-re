@@ -205,6 +205,9 @@ search's declaration orders.
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| scrltext.c `draw_ui_scrolling_text` | only stack slots, 9 instructions; every declaration order failed | locals at function scope and a test whose body the compiler drops, `if (text_length) time_length = 0.0f;` (a stand-in, the original's is unknown); `autotool.py` found it in 17 seconds |
+| slerp.c `slerp_quaternion` | FPU order of the last four sums, 14 instructions | `float scaled[4];` instead of four floats: the original spills them to consecutive slots in x, y, z, w order |
+| tga.c `load_tga_file` | ECX/EBX swapped in the inner copy loop, then slots | the palette loop far above has its own counter (`colour`, not `i`); then declaration order and scope searched together |
 | func_432e00, initialise_list_type_names, initialise_replay_system, stop_replay_recording | one `lea r,[offset+base]` in a loop, ours `[base+offset]` | the `-ol+` flag (all files): the loop unroller swaps the operands of register adds |
 | textscrn.c `func_424170` | width and height in each other's register/slot (savings tie, 16 instructions) | `format = data[i]; screen->format = format;` through a local |
 | textscrn.c `func_424310` | the cube-map twin of the above still had `lea`/vtable registers swapped | a dead store `managed = format;`; its `__LINE__`s show one more line than the twin there |
@@ -433,28 +436,6 @@ top/bottom as `(u & 0x80000000) >> n`. Ours uses one register fewer. Tried: the 
 groupings, int locals per term and per raw value in every order, a 1-bit bitfield struct return (worse). cgtrace `--solve`
 stays at 6.
 
-## draw_ui_scrolling_text (0x4a6290, src/unnamed/scrltext.c): 9 instructions, stack slots only
-
-Code is identical; `text_length`, `old_y1` and `x` sit in the wrong slots (ours -0x20/-0x24/-0x38, original -0x24/-0x38/-0x20).
-`cgtrace.py --solve` gets 0 by reordering the stack temps and asks for the creation order
-`width height scroll old_y1 y2 gap_length old_x2 old_y2 old_x1 text_length x y obj x2 text position` (now `old_y1` is created late and
-`x` early). Most of these locals are spilled before the first register pass. Ruled out: hand climbs over declaration order and scope,
-and a 45-minute parallel climb over both declaration blocks scored by instructions, then inversions against that order (Dec 2026,
-ref/trigs/ordersearch.py).
-
-Dec 20 2026: **declaration order cannot reach it**. 30,000 random permutations of all 17 inner declarations (searchsrc.py) never
-beat 9, and neither did 20,000 combinations that also reshaped the dead statements (`time_length`/`zero` assigned instead of `t`,
-`scroll = text_length * zero`, the unused locals dropped) or five renamings of `old_y1` and four of `text_length` (so the cg's
-creation order does not follow the names either, unlike file-scope statics). A reversed declaration block does move the slots
-(10 wrong instead of 3), so the order is a lever, just not one that reaches the original's. Left: the creation order cgtrace asks
-for puts `old_y1` where `x` is now, so `old_y1` has to be *first used* earlier and `x` later - a statement shape, not an order.
-
-## load_tga_file (0x425400, src/unnamed/tga.c): 17 instructions
-
-Some stack slots, and ECX/EBX swapped in the row-copy loop (index and `dst`). `--solve` gets 0 with the stack reordered plus one register
-tie at line 88 (temps 187/211); it says one temp fewer on lines 89-90 (`dst[i] = src[i];`, `dst -= ...`) flips the tie. Ruled out: 144
-spellings of lines 83-91 (pointer/index forms, split `dst` expression), `searchsrc.py auto`, and the 45-minute declaration-order climb.
-
 ## get_1d_float_from_catmull_rom_spline (0x42b0a0, src/unnamed/spline.c): 4 instructions
 
 The original multiplies `p2 * weights.x` before `p3 * weights.y`; ours always does the `.y` product first (the code generator
@@ -471,22 +452,6 @@ takes it from 8 differing instructions to 2: the stack slot ([ebp-0x18]) and eve
 the loop top (0x498b2d), the original right before the call in the out-of-line block (0x498bc3). Declaring or assigning the copy
 inside the `if` folds it away (back to 8). `searchsrc.py auto` plus copy toggles (30,000 variants) stays at 2. Found by a
 "copy an unchanged variable into a block-scoped local" generator (Dec 2026); over all 65 open functions it matched none, so it was not kept.
-
-## slerp_quaternion (0x42b3d0, src/unnamed/slerp.c): 14 instructions
-
-The classic Shoemake/Gamasutra slerp, with `float` locals and `(float)` casts on every `acos`/`sin` result (without the casts
-the expressions stay double and 30 instructions differ; with them, plus the declaration order below, only the last block does).
-The four `from->x * scale0` products are named locals (`ax`-`aw`) and the `to` products are written inline
-(`result->x = ax + x * scale1;`): that gives the original's "all four scale0 products, then the scale1 products, then the adds"
-shape, with 13 four-byte slots in the original's order.
-
-Left: the original runs out of FPU registers and spills all four of `ax`-`aw` to their slots before adding them back
-(`fstp [ebp-0x38]` ... `fadd [ebp-0x38]`); ours keeps two of them in the FPU and uses `faddp`. Ruled out: `x *= scale1`
-(the product then reuses x's slot, 33 instructions), separate `bx`-`bw` locals for the scale1 products (17 at best over 3,000 declaration orders: four slots too many),
-one expression per component (`from->x * scale0 + x * scale1`, which interleaves the components, 52%), the stock
-`float to1[4]` array of the published source (63 instructions), all 576 orders of the `ax`-`aw` and `result->` statements,
-and 150,000 declaration orders. `cgtrace.py --solve` gets no further than 14 by reordering, so it is the scheduler's
-operand order, not allocation.
 
 ## update_mobile_interpolant_and_vertex (0x4d2810, src/unnamed/mb_intrp.c): 37 instructions, a lead to 2
 
