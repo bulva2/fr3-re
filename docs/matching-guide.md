@@ -75,6 +75,7 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **A generator of whole shapes with a climb that mutates all its choices** (branch nesting, where a flag is cleared, one body per `||` operand, statement order) took bh_prcv.c `calculate_gap_values` from 101 to 0 in two runs of 80 s.
 - **Vector steps as one comma statement with the scale written inline as the macro's argument** (`VECTOR_SCALE_ADD(r, normal, width * 0.5f, centre)`, model.c `set_body_mounting_angle`): signs are a frame one float too large and swapped component slots.
 - Splitting `T x = expr;` into declaration and assignment, spread over function and block scope, fixed the last slots of bh_prcv.c `calculate_preliminary_obstacles`.
+- `fld1; fmulp` on a reciprocal: a division by the same value written out several times (`u / n`, `v / n`, `1.0f / n`). `mov esi, 6; lea [esi*4+esi]` for a constant table index: a local set in every `case` (effwrap.c).
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 

@@ -55,15 +55,15 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 44 | `40f350-40f396` | 3 | 3 | ? | unnamed/obj044.c |
 | 45 | `40f3a0-40f506` | 2 | 2 | ? | unnamed/fillpat.c |
 | 46 | `40f510-40fe63` | 13 | 13 | ? | modules5/graphics/pc/clip.c |
-| 47 | `40fe70-4120a9` | 6 |  | ? |  |
+| 47 | `40fe70-4120a9` | 6 |  | ? | unnamed/circle.c |
 | 48 | `4120b0-414576` | 50 |  | \modules5\graphics\pc\dirdraw.c |  |
 | 49 | `414580-414bb2` | 13 | 13 | \modules5\graphics\pc\d3d.c | modules5/graphics/pc/d3d.c |
 | 50 | `414bc0-414e8f` | 7 | 7 | ? | unnamed/fog.c |
 | 51 | `414e90-4154a1` | 14 | 14 | ? | unnamed/d3dflush.c |
 | 52 | `4154b0-416a96` | 49 | 49 | ? | modules5/graphics/pc/d3dstate.c |
 | 53 | `416aa0-416ff2` | 6 | 4 | ? | modules5/graphics/pc/d3dvert.c |
-| 54 | `417000-418c41` | 42 |  | \modules5\graphics\pc\screens.c |  |
-| 55 | `418c50-41a84c` | 11 |  | ? |  |
+| 54 | `417000-418c41` | 42 |  | \modules5\graphics\pc\screens.c | modules5/graphics/pc/screens.c |
+| 55 | `418c50-41a84c` | 11 |  | ? | modules5/graphics/pc/line.c |
 | 56 | `41a850-41ad0c` | 9 | 9 | ? | unnamed/pixel.c |
 | 57 | `41ad10-41b9f1` | 16 | 16 | ? | unnamed/textpix.c |
 | 58 | `41ba00-41bd37` | 3 | 2 | ? | unnamed/line16.c |
@@ -137,7 +137,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 126 | `447c60-4493a9` | 20 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c, modules5/3d/pc/3dshadow.c |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
 | 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
-| 129 | `44e0b0-44f772` | 11 |  | ? | modules5/3d/pc/effwrap.c |
+| 129 | `44e0b0-44f772` | 11 | 11 | ? | modules5/3d/pc/effwrap.c |
 | 130 | `44f780-452f9e` | 20 |  | \modules5\3d\pc\3dr_ffp1.c |  |
 | 131 | `452fa0-45676f` | 19 |  | ? |  |
 | 132 | `456770-459d0e` | 14 |  | ? |  |
@@ -526,7 +526,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 515 | `4f9e30-501a94` | 48 |  | ? |  |
 | 516 | `501aa0-508671` | 35 |  | \fr3\source\physics\phy_coll.c |  |
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
-| 518 | `508c90-50b1b5` | 5 |  | ? |  |
+| 518 | `508c90-50b1b5` | 5 |  | ? | fr3/source/physics/phy_dbg.c |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
 | 520 | `50b3f0-51378d` | 82 | 12 | ? | fr3/source/model/model.c |
 | 521 | `513790-5144d9` | 5 | 5 | ? | unnamed/modeldbg.c |

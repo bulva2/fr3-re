@@ -5,12 +5,12 @@
 #include <speedstr.h>
 #include <lines3d.h>
 #include <pshader.h>
+#include <effwrap.h>
 
 extern int data_58f688;
 extern void initialise_3d_clip_system(void);
 extern void func_43f410(void);
 extern void func_438310(void);
-extern void func_44e0b0(void);
 extern void func_44ad50(void);
 extern void func_45ce10(void);
 extern void func_427780(void);
@@ -25,7 +25,7 @@ void func_436120(void)
 	initialise_3d_render_list_system();
 	func_43f410();
 	func_438310();
-	func_44e0b0();
+	initialise_fullscreen_effects();
 	func_44ad50();
 	initialise_speed_streaks();
 	func_45ce10();
