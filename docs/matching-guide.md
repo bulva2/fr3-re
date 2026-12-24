@@ -67,6 +67,8 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **Two or three spellings that are each worse alone can be right together** (3dpartr.c: `current = last_inserted[blend];` inside the `if` plus another order of the colour's `|`). Sample combinations, then climb from the 30 best.
 - **An ignored call result that the twin branch assigns** (`x = f(...)` in both): one more entry, no code (3dobjvb.c). List each single change's *set of wrong slots*; climb from the one that moves slots without changing an instruction.
 - **Two swapped slots can depend on temps far away from the variables:** two `int` locals for a call's `&` arguments did it in project.c. Add or drop one entry at every place offline, then look which statement creates the temps there.
+- **A constant store the compiler drops as redundant still moves the scratch register by one step** (ui_funcs.c `get_ui_object_text_area`): every `case` set both directions, also to the value they had already.
+- A float slot that comes too early for a named local is a compiler temp: `end_x = f() + g();` in one sum, without a local per call. It replaced a dead `x *= 1.0f;`.
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 

@@ -600,13 +600,6 @@ Three temps of the `MIN` expressions sit in each other's slots (a 3-cycle; +0x18
 FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out: FR2's nine locals alone (at best 8 entries misplaced in the slot model), `MAX`/sum/square spellings, empty `if`s, dead assignments, 242 `if`s with a dead body, more locals,
 1,114 statements without effect and some 52,000 combinations of them with declaration swaps. Scripts in `ref/subobj-search`. Probably something structural is missing, not a reference count.
 
-## ui_funcs.c (Dec 24 2026): 48 of 50
-
-- `fit_menubar_around_arrows` (0x4a40c0): only two stack slots swapped (`left_arrow` and the right arrow's x). 6,000 variants of declaration order, the sum's spelling and dead stores left them swapped;
-  an empty `if (right_x > 1.0f) { }` moves them, but not to the right place. The original gives `right_x` its slot first, so it has one reference more there (or `left_arrow` one less).
-- `get_ui_object_text_area` (0x4a44c0): cases 2 and 5 of the `switch` have ESI and EAX the other way round for the constant -1 (the scratch rover: the original has one memory operation more before case 2),
-  and case 5 loads `area->width` before subtracting. 13,000 variants of the order of the statements, the operands and the declarations didn't change it.
-
 ## New files of Dec 24 2026 (evening): what is still open
 
 - **bh_prcv.c** (18 of 22): `initialise_gap_data` 0x4e8ff0 (42 of 120 instructions; the original keeps the car in EDI, ours spills it),
@@ -621,4 +614,3 @@ FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out
   original loads `depth_add` with `fld` and adds it with `faddp`.
 - **3dshadow.c** (6 of 7): `draw_shadow_geometry` 0x448420 (30 of 477 instructions without the slots, a savings tie: the original keeps the light direction in EDI and spills the pointer to the
   instance's viewpoint, ours does the opposite; the frame is 8 bytes smaller, so one or two locals are missing).
-- **ui_funcs.c** (49 of 50): `get_ui_object_text_area` 0x4a44c0 (6 instructions and three slots; in case 5 the original loads the text's width separately).

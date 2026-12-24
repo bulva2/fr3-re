@@ -275,7 +275,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 264 | `49f5c0-49ff39` | 31 | 31 | ? | fr3/source/game/gf_main.c |
 | 265 | `49ff40-4a0351` | 7 | 7 | \fr3\source\game\ga_cheat.c | fr3/source/game/ga_cheat.c |
 | 266 | `4a0360-4a297d` | 130 | 130 | \fr3\source\gamedata\gd_funcs.c | fr3/source/gamedata/gd_funcs.c |
-| 267 | `4a2980-4a4ecd` | 50 |  | ? | fr3/source/ui/ui_funcs.c |
+| 267 | `4a2980-4a4ecd` | 50 | 50 | ? | fr3/source/ui/ui_funcs.c |
 | 268 | `4a4ed0-4a5285` | 9 | 9 | ? | unnamed/uigraphc.c |
 | 269 | `4a5290-4a5c63` | 29 | 29 | ? | fr3/source/ui/ui_init.c |
 | 270 | `4a5c70-4a6101` | 7 | 7 | \fr3\source\ui\ui_inter.c | fr3/source/ui/ui_inter.c |

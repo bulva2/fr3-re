@@ -8,7 +8,6 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 
 | Function | What is uncertain | Doubt |
 |---|---|---|
-| ui_funcs.c `fit_menubar_around_arrows` (0x4a40c0) | `right_x *= 1.0f;` before the last three calls has no effect, only the stack slots need it | high |
 | 3dgeobuf.c `add_geometry_slot` (0x448cd0) | the order of the four `= 0` statements, and `&object_slots[number_of_geometry_slots - 1]` as the result | low |
 | 3dshadow.c `draw_3d_shadow` (0x447d90) | the second local for the result of SetViewport | low |
 | 3dobjvb.c `create_object_3d_database_buffers` (0x443560) | the includes `gameflow.h` and `camera.h`: only there to put the compiler on the right side of the `imul`/shift edge (tools/incsweep.py) | high: an engine file wouldn't include game headers |
