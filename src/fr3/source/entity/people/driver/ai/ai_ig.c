@@ -36,11 +36,11 @@ extern int func_4e80b0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *ac
 extern void func_4e80f0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void func_4e8290(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void func_4e8400(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern float func_4e8a80(ENTITY *car_en);
-extern float func_4e8ae0(ENTITY *car_en);
-extern void func_4e8c20(ENTITY *car_en, float *width, int a);
-extern void func_4e8f80(ENTITY *car_en, AI_PERCEPTION *perceptions);
-extern void func_4e9a80(ENTITY *car_en, AI_PERCEPTION *perceptions);
+extern float bh_calc_direction_dp(ENTITY *car_en);
+extern float get_car_offset_from_centre_line(ENTITY *car_en);
+extern void get_car_dimensions_on_track(ENTITY *car_en, float *width, int a);
+extern void calculate_normal_acceleration_data(ENTITY *car_en, AI_PERCEPTION *perceptions);
+extern void get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions);
 extern void func_4ea540(ENTITY *car_en, AI_PERCEPTION *perceptions);
 
 // FUNCTION: 0x4e6820
@@ -62,8 +62,8 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 	int contacts;
 	CAR_PHYSICS *physics;
 
-	perceptions->direction_dp = func_4e8a80(car_en);
-	perceptions->offset_from_centre_line = func_4e8ae0(car_en);
+	perceptions->direction_dp = bh_calc_direction_dp(car_en);
+	perceptions->offset_from_centre_line = get_car_offset_from_centre_line(car_en);
 	perceptions->half_track_width = data_8f9e70->track_width[vertex] * 0.5f;
 	action->intention_stage = AI_INTENTION_STAGE_RACING;
 	physics = ((CAR_ENTITY *)car_en->data)->physics;
@@ -96,7 +96,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 		float limit;
 		float width;
 
-		func_4e8c20(car_en, &width, 0);
+		get_car_dimensions_on_track(car_en, &width, 0);
 		width *= 0.5f;
 		limit = perceptions->half_track_width + width;
 		if ((float)fabs(perceptions->offset_from_centre_line) > limit)
@@ -111,13 +111,13 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 		}
 		else if (control->data_38 > 0.0f)
 		{
-			func_497120(control, 0);
+			model_hand_brake_off(control, 0);
 			((DRIVER_ENTITY *)driver->data)->data_34 = 2;
 		}
 	}
 	else if (control->data_38 > 0.0f)
 	{
-		func_497120(control, 0);
+		model_hand_brake_off(control, 0);
 		((DRIVER_ENTITY *)driver->data)->data_34 = 2;
 	}
 }
@@ -169,8 +169,8 @@ void ai_generate_racing_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI
 	fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	if (func_49c5a0() == 2)
 		func_4ea540(car_en, perceptions);
-	func_4e8f80(car_en, perceptions);
-	func_4e9a80(car_en, perceptions);
+	calculate_normal_acceleration_data(car_en, perceptions);
+	get_obstacle_and_best_gap_ahead(car_en, perceptions);
 	if (perceptions->obstacle_alongside)
 		decided = func_4e7710(car_en, perceptions, action);
 	if (!decided)

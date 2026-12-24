@@ -35,7 +35,7 @@ typedef struct DATABASE_MATERIAL_STRUCT
 
 typedef DATABASE_MATERIAL_STRUCT DATABASE_MATERIAL;
 
-extern OBJECT_3D_ID get_object_3d_sub_object_id_from_name(int database_id, char *name);
+extern OBJECT_3D_ID get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 
 void destroy_material_database_element(void *material_data_ptr);
 
@@ -120,9 +120,9 @@ void initialise_material_database_sub_object_ids(int database_id)
 	for (list_element = new_material_database->first_element; list_element; list_element = list_element->next)
 	{
 		DATABASE_MATERIAL *material_data = (DATABASE_MATERIAL *)(list_element + 1);
-		material_data->sub_object_id = get_object_3d_sub_object_id_from_name(database_id, material_data->name);
+		material_data->sub_object_id = get_object_3d_scene_link_type_id_from_name(database_id, material_data->name);
 		safe_sprintf(resettable_name, 64, "%s_RESETTABLE", material_data->name);
-		material_data->resettable_sub_object_id = get_object_3d_sub_object_id_from_name(database_id, resettable_name);
+		material_data->resettable_sub_object_id = get_object_3d_scene_link_type_id_from_name(database_id, resettable_name);
 	}
 }
 

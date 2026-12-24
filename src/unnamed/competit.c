@@ -53,7 +53,7 @@ extern void func_525d70(RACE_SETUP *setup, int game_type);
 extern void FUN_00525d80(RACE_SETUP *setup, int difficulty_level);
 extern void func_525d90(RACE_SETUP *setup, int laps);
 extern RACE_SETUP_CAR *func_525f20(RACE_SETUP *setup, char *car_name, int a, int b, int c);
-extern void FUN_00526000(RACE_SETUP_CAR *car, int livery);
+extern void func_526000(RACE_SETUP_CAR *car, int livery);
 
 int get_competition_current_comp_id(void);
 int get_competition_number_of_drivers(void);
@@ -346,7 +346,7 @@ void set_up_competition_race(void)
 	func_525d90(setup, data->track_laps[stage]);
 	car = get_competition_player_car();
 	setup_car = func_525f20(setup, car->name, 5, 0, 0);
-	FUN_00526000(setup_car, competition[index].player_car_livery);
+	func_526000(setup_car, competition[index].player_car_livery);
 	car_database = get_car_database();
 	FUN_0049c780(get_linked_list_element_from_id(car_database, car->car_id), 0);
 	for (i = 0; i < data->number_of_cars; i++)

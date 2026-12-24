@@ -177,8 +177,8 @@ extern float data_7ba4d4;
 extern TRANSLUCENT_OBJECT *data_7ba4e4;
 extern OBJECT_3D_SURFACE *data_7ba4ec;
 
-extern void func_4166d0(int state, int value);
-extern void func_4168a0(int stage, int state, int value);
+extern void set_d3d_render_state_without_flush(int state, int value);
+extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern int get_scene_approximation_number(OBJECT_3D_SCENE *scene, float distance);
 extern void *func_438680(object_3d_id_number id);
 extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
@@ -190,11 +190,11 @@ extern void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *p
 extern void func_4413d0(void *light);
 extern void func_441400(void);
 extern void func_441ea0(int flag);
-extern SOLID_OBJECT *FUN_00448cd0(void *db, OBJECT_3D_GEOMETRY *geometry, int outcode);
-extern void FUN_00448f50(SOLID_OBJECT *solid_object);
-extern void FUN_00448fc0(SOLID_OBJECT *solid_object);
-extern void FUN_00449020(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, SOLID_OBJECT *solid_object);
-extern void FUN_00449350(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3D_INSTANCE *instance);
+extern SOLID_OBJECT *add_geometry_slot(void *db, OBJECT_3D_GEOMETRY *geometry, int outcode);
+extern void add_geometry_slot_surfaces(SOLID_OBJECT *solid_object);
+extern void add_geometry_slot_translucent_surfaces(SOLID_OBJECT *solid_object);
+extern void add_translucent_surface(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, SOLID_OBJECT *solid_object);
+extern void draw_geometry_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3D_INSTANCE *instance);
 
 void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position);
 void add_translucent_object(int outcode);
@@ -210,16 +210,16 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 
 	data_7ba4a0 = obj;
 	memcpy(&data_79d2b0, &obj->vp, sizeof(VIEWPOINT));
-	func_4166d0(9, 2);
-	func_4168a0(0, 4, 4);
-	func_4168a0(0, 5, 2);
-	func_4168a0(0, 6, 0);
-	func_4166d0(0xf, 1);
-	func_4166d0(0x18, 0x7f);
-	func_4166d0(0x19, 7);
-	func_4166d0(0x91, 0);
-	func_4166d0(0x93, 0);
-	func_4166d0(0x92, 0);
+	set_d3d_render_state_without_flush(9, 2);
+	set_d3d_texture_stage_state_without_flush(0, 4, 4);
+	set_d3d_texture_stage_state_without_flush(0, 5, 2);
+	set_d3d_texture_stage_state_without_flush(0, 6, 0);
+	set_d3d_render_state_without_flush(0xf, 1);
+	set_d3d_render_state_without_flush(0x18, 0x7f);
+	set_d3d_render_state_without_flush(0x19, 7);
+	set_d3d_render_state_without_flush(0x91, 0);
+	set_d3d_render_state_without_flush(0x93, 0);
+	set_d3d_render_state_without_flush(0x92, 0);
 	scene = func_4386b0(obj->scene_id);
 	data_7ba4b0 = &obj->view_position;
 	data_7ba3c0.x = obj->scale.x;
@@ -276,7 +276,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 			if (geometry->number_of_surfaces && !data_79d2f8)
 			{
 				void *db = func_438680(geometry_id);
-				SOLID_OBJECT *solid_object = FUN_00448cd0(db, geometry, outcode);
+				SOLID_OBJECT *solid_object = add_geometry_slot(db, geometry, outcode);
 
 				if (solid_object)
 				{
@@ -301,7 +301,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 					solid_object->object = data_7ba4a0;
 					add_solid_object_surfaces(geometry, solid_object);
 					if (obj->environment_lit)
-						FUN_00449020(&obj->vp, geometry_id, obj->light, solid_object);
+						add_translucent_surface(&obj->vp, geometry_id, obj->light, solid_object);
 				}
 			}
 			if (data_79d2f8 || geometry->number_of_translucent_surfaces)
@@ -459,7 +459,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 			if (geometry->number_of_surfaces && !data_79d2f8)
 			{
 				void *db = func_438680(geometry_id);
-				SOLID_OBJECT *solid_object = FUN_00448cd0(db, geometry, outcode);
+				SOLID_OBJECT *solid_object = add_geometry_slot(db, geometry, outcode);
 
 				if (solid_object)
 				{
@@ -555,7 +555,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 		{
 			OBJECT_3D_SURFACE *next_surface = func_440ec0(data_7ba4ec);
 
-			FUN_00448f50(solid_object);
+			add_geometry_slot_surfaces(solid_object);
 			data_7ba4ec = next_surface;
 		}
 	}
@@ -568,7 +568,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 		{
 			OBJECT_3D_SURFACE *next_surface = func_440ec0(data_7ba4ec);
 
-			FUN_00448fc0(solid_object);
+			add_geometry_slot_translucent_surfaces(solid_object);
 			data_7ba4ec = next_surface;
 		}
 	}
@@ -580,9 +580,9 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 	OBJECT_3D_SCENE *scene;
 	TRANSLUCENT_OBJECT *object = list;
 
-	func_4166d0(0xf, 0);
-	func_4166d0(0x1b, 1);
-	func_4166d0(0x88, list->clipped != 0);
+	set_d3d_render_state_without_flush(0xf, 0);
+	set_d3d_render_state_without_flush(0x1b, 1);
+	set_d3d_render_state_without_flush(0x88, list->clipped != 0);
 	func_441ea0(!instance->unknown_70_7);
 	if (list->light)
 		func_4413d0(list->light);
@@ -631,7 +631,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		vp.zv.w = 0.0f;
 		multiply_3d_matrix_vector(&vp.position, visual_3d_vp, data_7ba4b0);
 		vp.position.w = 1.0f;
-		FUN_00449350(object, &vp, instance);
+		draw_geometry_object(object, &vp, instance);
 		object = object->succ;
 	}
 	if (list->light)

@@ -12,7 +12,7 @@
 #define RAD(angle) ((angle) * (PI / 180.0))
 #define NUM_VISUAL_RANGES 3
 
-extern int data_8ccc94;
+extern int application_model_detail;
 extern int current_object_3d_mirror_width[2];
 extern int current_object_3d_mirror_height[2];
 extern int current_object_3d_envmap_width;
@@ -117,7 +117,7 @@ void create_application_render_target(int player_index, int render_target)
 	switch (render_target)
 	{
 		case RENDER_TARGET_MAIN:
-			switch (data_8ccc94)
+			switch (application_model_detail)
 			{
 				case 0:
 					render_info->shadow_textures[0] = 0;

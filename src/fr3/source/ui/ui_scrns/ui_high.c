@@ -17,6 +17,7 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include "../../database/db_car.h"
+#include <ui_funcs.h>
 
 #define TABLE_TEXT_LENGTH 64
 
@@ -52,11 +53,6 @@ extern LINKED_LIST *get_track_database(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
 extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void func_4a38a0(UI_OBJECT *obj, int a);
 
 void setup_high_score_list_boxes(void);
 void setup_high_score_buttons(void);
@@ -191,7 +187,7 @@ void high_score_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_ui_selected_object(factor_buttons[current_button].button);
 		if (get_gameflow_current_ui_module_type() == UI_MODULE_HIGH_SCORE_TABLE)
 		{
-			func_4a2a30(obj, 0, 1);
+			initialise_race_screen(obj, 0, 1);
 			show_buttons = 0;
 			current_button = HIGH_SCORE_TABLE_DISPLAY_FACTOR_TYPE_CAR_GROUP;
 			fn_set_ui_object_clear[ui_high_score_screen->type](ui_high_score_screen, 1);
@@ -201,7 +197,7 @@ void high_score_screen_notify_function(UI_OBJECT *obj, int arg)
 		}
 		else
 		{
-			func_4a2980(obj, 0x1a3, 0, 1);
+			initialise_screen(obj, 0x1a3, 0, 1);
 			show_buttons = 1;
 			fn_set_ui_object_clear[ui_high_score_screen->type](ui_high_score_screen, 0);
 		}
@@ -300,7 +296,7 @@ void high_score_select_function(UI_OBJECT *obj, int arg)
 	set_high_score_titles_drawable(0);
 	set_high_score_table_drawable(0);
 	set_high_score_backgrounds_drawable(0);
-	func_4a38a0(ui_high_score_screen, 1);
+	start_screen_back_animation(ui_high_score_screen, 1);
 }
 
 // FUNCTION: 0x4b5610
@@ -392,9 +388,9 @@ void update_high_score_buttons(void)
 	for (i = 1; i < NUM_HIGH_SCORE_TABLE_DISPLAY_FACTOR_TYPES; i++)
 	{
 		fn_get_ui_object_text_enum[factor_buttons[i].button->type](factor_buttons[i].button);
-		func_4a2fd0(factor_buttons[i].left_arrow, factor_buttons[i].button);
-		func_4a2fd0(factor_buttons[i].right_arrow, factor_buttons[i].button);
-		func_4a3190(factor_buttons[i].button, factor_buttons[i].left_arrow, factor_buttons[i].right_arrow);
+		set_ui_object_in_sync_with_button(factor_buttons[i].left_arrow, factor_buttons[i].button);
+		set_ui_object_in_sync_with_button(factor_buttons[i].right_arrow, factor_buttons[i].button);
+		reposition_arrows_around_text(factor_buttons[i].button, factor_buttons[i].left_arrow, factor_buttons[i].right_arrow);
 	}
 }
 

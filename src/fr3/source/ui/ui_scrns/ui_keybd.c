@@ -18,10 +18,10 @@
 extern void *get_enter_graphic(void);
 extern int get_current_driver_profile_index(void);
 extern void set_driver_profile_to_default_values(int index);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void func_4a3b90(UI_OBJECT *obj, int arg);
+extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
+extern void set_ui_object_in_sync_with_button(UI_OBJECT *obj, UI_OBJECT *parent);
+extern void position_ui_object_centred_on_another_ui_object(UI_OBJECT *obj, UI_OBJECT *parent);
+extern void menubar_pulse_function(UI_OBJECT *obj, int arg);
 
 void keyboard_screen_notify_function(UI_OBJECT *obj, int arg);
 void keyboard_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -96,11 +96,11 @@ void keyboard_screen_notify_function(UI_OBJECT *obj, int arg)
 
 		fn_set_ui_object_colour_t_value_increment_type[pulse->type](pulse, 2);
 		fn_set_ui_object_colour_time_length[pulse->type](pulse, 0.266667f);
-		fn_set_ui_object_time_colour_function[pulse->type](pulse, func_4a3b90);
+		fn_set_ui_object_time_colour_function[pulse->type](pulse, menubar_pulse_function);
 		for (i = 0; i < NUMBER_OF_LETTERS; i++)
 			safe_wcscpy(letters[i], 2, L"A");
 		set_ui_selected_object(ok_button);
-		func_4a2980(obj, 0x1a7, 1, 0);
+		initialise_screen(obj, 0x1a7, 1, 0);
 		fn_set_ui_object_font_type[ok_button->type](ok_button, 2);
 		fn_set_ui_object_highlighted_font_type[ok_button->type](ok_button, 2);
 		if (get_gameflow_current_ui_module_type() == UI_MODULE_DRIVER_NAME_ENTRY)
@@ -241,8 +241,8 @@ LRESULT keyboard_character_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
 	for (i = 0; i < NUMBER_OF_LETTERS; i++)
 	{
 		fn_set_ui_object_text[ui_keyboard_button[i]->type](ui_keyboard_button[i], letters[i]);
-		func_4a2fd0(ui_up_arrow[i], ui_keyboard_button[i]);
-		func_4a2fd0(ui_down_arrow[i], ui_keyboard_button[i]);
+		set_ui_object_in_sync_with_button(ui_up_arrow[i], ui_keyboard_button[i]);
+		set_ui_object_in_sync_with_button(ui_down_arrow[i], ui_keyboard_button[i]);
 	}
 	if (button_index == 2)
 		set_ui_selected_object(ok_button);
@@ -284,8 +284,8 @@ void position_keyboard_arrows(void)
 		down_arrow = get_ui_object(keyboard_screen, id);
 		safe_swprintf(id, 64, L"BUTTON%d", i + 1);
 		button = get_ui_object(keyboard_screen, id);
-		func_4a3480(up_arrow, button);
-		func_4a3480(down_arrow, button);
+		position_ui_object_centred_on_another_ui_object(up_arrow, button);
+		position_ui_object_centred_on_another_ui_object(down_arrow, button);
 		height = fn_get_ui_object_virtual_y_size[button->type](button);
 		y = fn_get_ui_object_virtual_y[button->type](button);
 		up_height = fn_get_ui_object_virtual_y_size[up_arrow->type](up_arrow);

@@ -13,6 +13,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -59,9 +60,6 @@ extern float get_driver_profile_joystick_deadzone(int player);
 extern float get_driver_profile_joystick_linearity(int player);
 extern float get_driver_profile_steering_wheel_deadzone(int player);
 extern float get_driver_profile_steering_wheel_linearity(int player);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
 extern void *get_force_feedback_by_guid(GUID *guid);
 
 void wheel_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -218,7 +216,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 				get_ui_selected_object() == wheel_button[WHEEL_BUTTON_FFSTRENGTH])
 				set_ui_selected_object(wheel_button[WHEEL_BUTTON_DEADZONE]);
 		}
-		func_4a2980(obj, 0x1b4, 1, 1);
+		initialise_screen(obj, 0x1b4, 1, 1);
 		update_wheel_screen();
 		set_wheel_slider_menu_bar(get_ui_selected_object(), 0, 1);
 		update_wheel_slider_colours();
@@ -447,7 +445,7 @@ void wheel_select_function(UI_OBJECT *obj, int arg)
 		set_error_location(__FILE__, __LINE__, 0);
 		debug_printf("CONTROLLER CALIBRATE");
 		save_wheel_settings(obj, arg);
-		func_4a36b0(wheel_screen);
+		start_screen_select_animation(wheel_screen);
 	}
 }
 
@@ -518,7 +516,7 @@ void set_wheel_arrows(int button_id, int immediate)
 			fn_set_ui_object_drawable[wheel_arrow_right->type](wheel_arrow_right, 1);
 			width = 0.0f;
 			height = 0.0f;
-			func_4a46e0(value, &width, &height);
+			get_ui_object_text_size(value, &width, &height);
 			x = fn_get_ui_object_virtual_x_end[value->type](value);
 			arrow_width = fn_get_ui_object_virtual_x_size[wheel_arrow_right->type](wheel_arrow_right);
 			x = width + 0.0125f + x;

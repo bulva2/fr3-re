@@ -148,10 +148,10 @@ enum
 	UI_OPTION_ROUND_END_VIEW_REPLAY
 };
 
-extern void func_49a7d0(void);
-extern void func_49c2a0(int reward);
-extern void func_49c360(void);
-extern void func_49c430(void);
+extern void reset_gameloop(void);
+extern void set_goal_selection(int reward);
+extern void exit_race_to_frontend(void);
+extern void start_save(void);
 extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 extern void set_gameflow_gameflow_type(int gameflow_type);
 extern void set_gameflow_ford_racing_type(int ford_racing_type);
@@ -160,7 +160,7 @@ extern void func_525d70(RACE_SETUP *setup, int game_type);
 extern void func_525d90(RACE_SETUP *setup, int laps);
 extern void func_525da0(RACE_SETUP *setup);
 extern RACE_PARTICIPANT *func_525f20(RACE_SETUP *setup, char *car_name, int a, int b, int c);
-extern void FUN_00526000(RACE_PARTICIPANT *participant, int car_livery_type);
+extern void func_526000(RACE_PARTICIPANT *participant, int car_livery_type);
 extern void func_5265d0(RACE_SETUP *setup, int ai_drivers, int opponent_car_type);
 extern void func_526c10(RACE_SETUP *setup, char *filename, int x);
 extern void set_competition_player_car(DATABASE_CAR *car);
@@ -176,7 +176,7 @@ extern void call_gameplay_end_race_function(void);
 extern void set_track_database_highscores(int profile_index);
 extern void set_application_volumes(void);
 extern int pause_music_track(void);
-extern int func_496930(int player);
+extern int get_user_defined_mapping_index(int player);
 extern int get_joystick_list_count(void);
 extern GUID *get_joystick_list_guid(int index);
 extern void debug_printf(const char *format, ...);
@@ -449,7 +449,7 @@ static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_p
 				else
 				{
 					participant = func_525f20(race_setup_ptr, car_data->name, 5, 0, 0);
-					FUN_00526000(participant, car_livery_type);
+					func_526000(participant, car_livery_type);
 					if (ui_data_output_ptr->ui_module_id == UI_MODULE_COMPETITION_CAR_SELECT)
 					{
 						set_competition_player_car(car_data);
@@ -463,7 +463,7 @@ static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_p
 				FUN_0049c780(list_element, 1);
 				car_data = (DATABASE_CAR *)(list_element + 1);
 				participant = func_525f20(race_setup_ptr, car_data->name, 5, 1, 1);
-				FUN_00526000(participant, FUN_0049c710(1));
+				func_526000(participant, FUN_0049c710(1));
 				break;
 
 			default:
@@ -639,7 +639,7 @@ static void interpret_ui_end_of_round_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				break;
 
 			case UI_OPTION_ROUND_END_EXIT:
-				func_49c360();
+				exit_race_to_frontend();
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_COMPETITION_SELECT, MODULE_MOVE_TYPE_FORWARDS);
 				break;
 
@@ -659,7 +659,7 @@ static void interpret_ui_end_of_round_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 
 			case UI_OPTION_ROUND_END_RESTART_COMPETITION:
 				func_49ca30(1);
-				func_49c360();
+				exit_race_to_frontend();
 				set_up_competition();
 				set_up_competition_race();
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_COMPETITION_SELECT, MODULE_MOVE_TYPE_FORWARDS);
@@ -698,7 +698,7 @@ static void interpret_ui_language_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr
 				deinitialise_language_database();
 				initialise_language_database(language);
 				initialise_application_speech();
-				func_49a7d0();
+				reset_gameloop();
 				break;
 
 			default:
@@ -749,7 +749,7 @@ static void interpret_ui_ford_racing_screen_data(UI_DATA_OUTPUT_STRUCT *ui_data_
 						break;
 				
 					case 5:
-						func_49c430();
+						start_save();
 						break;
 				
 					default:
@@ -969,7 +969,7 @@ static void interpret_ui_race_end_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr
 				
 					case RACE_END_OPTION_TYPE_SELECT_NEW:
 					case RACE_END_OPTION_TYPE_EXIT:
-						func_49c360();
+						exit_race_to_frontend();
 						update_gameflow_current_stage(GAMEFLOW_STAGE_RACE_EXIT, 0, MODULE_MOVE_TYPE_FORWARDS);
 						break;
 				
@@ -1033,7 +1033,7 @@ static void interpret_ui_rewards_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr)
 		switch (ui_data_item->option_enum)
 		{
 			case UI_OPTION_UNLOCKING_CHOICE:
-				func_49c2a0(get_ui_data_item_int(ui_data_item));
+				set_goal_selection(get_ui_data_item_int(ui_data_item));
 				break;
 
 			default:
@@ -1198,7 +1198,7 @@ static void interpret_ui_driver_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 				if (profile_index >= NUM_DRIVER_PROFILES)
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_FILE_LOAD, MODULE_MOVE_TYPE_FORWARDS);
 				else if (profile_index < 0)
-					func_49c430();
+					start_save();
 				else
 				{
 					set_current_driver_profile_index(profile_index);
@@ -1573,7 +1573,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 					assign_joystick(player_index, 0);
 					set_driver_profile_controller_type(player_index, CONTROLLER_TYPE_KEYBOARD);
 				}
-				if (func_496930(player_index) == -1)
+				if (get_user_defined_mapping_index(player_index) == -1)
 				{
 					if (get_driver_profile_controller_type(player_index) == CONTROLLER_TYPE_KEYBOARD)
 					{
@@ -1596,7 +1596,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 				{
 					func_49ca30(1);
 					set_driver_profile_controller_type(player_index, data_value);
-					if (func_496930(player_index) == -1)
+					if (get_user_defined_mapping_index(player_index) == -1)
 					{
 						if (data_value == CONTROLLER_TYPE_KEYBOARD)
 						{

@@ -64,9 +64,9 @@ extern void func_493160(int a);
 extern void func_493190(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern int get_ui_error_screen_drawable(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
+extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
+extern void set_ui_object_in_sync_with_button(UI_OBJECT *value, UI_OBJECT *button);
+extern void reposition_arrows_around_text(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
 extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void deactivate_a_popup_box(void);
 extern void a_message_box_without_ok_button(wchar_t *text);
@@ -256,13 +256,13 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 		if (net_create_module == UI_MODULE_NET_CREATE)
 		{
 			set_ui_selected_object(net_create_button[NET_CREATE_START]);
-			func_4a2980(obj, text, 0, 1);
+			initialise_screen(obj, text, 0, 1);
 			set_ui_selected_object(net_create_button[NET_CREATE_START]);
 		}
 		else
 		{
 			set_ui_selected_object(net_create_button[NET_CREATE_CAR_TYPE]);
-			func_4a2980(obj, text, 0, 1);
+			initialise_screen(obj, text, 0, 1);
 			set_ui_selected_object(net_create_button[NET_CREATE_CAR_TYPE]);
 		}
 	}
@@ -284,12 +284,12 @@ void net_create_update_buttons(void)
 	net_create_update_values();
 	for (i = 1; i < NUM_NET_CREATE_BUTTONS; i++)
 	{
-		func_4a2fd0(net_create_value[i], net_create_button[i]);
+		set_ui_object_in_sync_with_button(net_create_value[i], net_create_button[i]);
 		if (get_ui_selected_object() == net_create_button[i])
 		{
 			float x = fn_get_ui_object_x_end[net_create_arrow_right->type](net_create_arrow_right);
 
-			func_4a3190(net_create_value[i], net_create_arrow_left, net_create_arrow_right);
+			reposition_arrows_around_text(net_create_value[i], net_create_arrow_left, net_create_arrow_right);
 			fn_set_ui_object_x_start[net_create_arrow_right->type](net_create_arrow_right, x);
 		}
 	}

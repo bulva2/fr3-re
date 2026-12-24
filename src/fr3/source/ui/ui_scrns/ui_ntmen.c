@@ -9,6 +9,7 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define NUM_NET_MENU_BUTTONS 4
 
@@ -17,12 +18,9 @@
 #define NET_MENU_ITEM_SEARCH 0x28
 #define NET_MENU_ITEM_QUICK_MATCH 0x29
 
-extern void func_49c230(int module);
+extern void set_next_ui_module(int module);
 extern char func_49ca80(void);
 extern void func_49caa0(int value);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a4d20(void);
 
 void net_menu_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_menu_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -98,7 +96,7 @@ void net_menu_screen_notify_function(UI_OBJECT *obj, int arg)
 		}
 		else
 			set_ui_selected_object(net_menu_button[net_menu_current_button]);
-		func_4a2980(obj, 0xc3, 1, 1);
+		initialise_screen(obj, 0xc3, 1, 1);
 		set_back_event_function_ptr(net_menu_back_function);
 		if (func_49ca80())
 		{
@@ -144,13 +142,13 @@ void net_menu_button_highlighted_function(UI_OBJECT *obj, int arg)
 	switch (item)
 	{
 		case NET_MENU_ITEM_CREATE:
-			func_4a36a0(net_menu_screen, 0x640);
+			initialise_help_bar_system(net_menu_screen, 0x640);
 			break;
 		case NET_MENU_ITEM_QUICK_MATCH:
-			func_4a36a0(net_menu_screen, 0x641);
+			initialise_help_bar_system(net_menu_screen, 0x641);
 			break;
 		case NET_MENU_ITEM_SEARCH:
-			func_4a36a0(net_menu_screen, 0x63e);
+			initialise_help_bar_system(net_menu_screen, 0x63e);
 			break;
 		default:
 #line 265 "\fr3\source\ui\ui_scrns\ui_ntmen.c"
@@ -172,7 +170,7 @@ void net_menu_select_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4bb870
 void net_menu_back_function(void)
 {
-	func_49c230(UI_MODULE_GAME_FLOW_MULTIPLAYER);
+	set_next_ui_module(UI_MODULE_GAME_FLOW_MULTIPLAYER);
 	set_back_event_function_ptr(0);
 }
 
@@ -180,7 +178,7 @@ void net_menu_back_function(void)
 void net_menu_message_function(UI_OBJECT *obj, int arg)
 {
 	deactivate_a_popup_box();
-	func_4a4d20();
+	go_to_main_menu();
 }
 
 // FUNCTION: 0x4bb8a0

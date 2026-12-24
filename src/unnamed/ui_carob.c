@@ -55,7 +55,7 @@ typedef struct
 extern char *car_livery_type_names[];
 extern char *car_body_position_names[];
 extern int get_driver_profile_selected_car_livery(int livery, int car_id);
-extern object_3d_id_number func_43d5c0(object_3d_id_number id, char *name);
+extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
@@ -88,22 +88,22 @@ void func_4a6ff0(OBJECT_3D_INSTANCE *instance, object_3d_id_number id)
 	char name[32];
 	int i;
 
-	func_4a7200(instance, func_43d5c0(id, "HEADLIGHTS_ON"), 0);
-	func_4a7200(instance, func_43d5c0(id, "HEADLIGHTS_OFF"), 1);
-	func_4a7200(instance, func_43d5c0(id, "BRAKE_LIGHTS_ON"), 0);
-	func_4a7200(instance, func_43d5c0(id, "BRAKE_LIGHTS_OFF"), 1);
-	func_4a7200(instance, func_43d5c0(id, "REVERSE_LIGHTS_ON"), 0);
-	func_4a7200(instance, func_43d5c0(id, "REVERSE_LIGHTS_OFF"), 1);
+	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_ON"), 0);
+	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_OFF"), 1);
+	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_ON"), 0);
+	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_OFF"), 1);
+	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_ON"), 0);
+	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_OFF"), 1);
 	for (i = 0; i < NUMBER_OF_EXHAUSTS; i++)
 	{
 		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", i + 1);
-		func_4a7200(instance, func_43d5c0(id, name), 0);
+		func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, name), 0);
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", i + 1);
-		func_4a7200(instance, func_43d5c0(id, name), 0);
+		func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, name), 0);
 	}
 	for (i = 0; i < NUMBER_OF_WHEELS; i++)
 	{
-		object_3d_id_number wheel_id = func_43d5c0(id, car_body_position_names[i]);
+		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_body_position_names[i]);
 		int depth = 0;
 
 		if (OBJECT_3D_ID_VALID(wheel_id))
@@ -122,11 +122,11 @@ void func_4a6ff0(OBJECT_3D_INSTANCE *instance, object_3d_id_number id)
 				wheel_search.search_depth = depth;
 				wheel_search.sub_object_id = wheel_id;
 				search.search_depth = 0;
-				search.sub_object_id = func_43d5c0(id, "WHEEL_STATIC");
+				search.sub_object_id = get_object_3d_sub_object_id_from_name(id, "WHEEL_STATIC");
 				if (find_object_3d_sub_object_from_sub_object(&wheel_search, &search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 					search.result_sub_object->visible = 1;
 				search.search_depth = 0;
-				search.sub_object_id = func_43d5c0(id, "WHEEL_MOVING");
+				search.sub_object_id = get_object_3d_sub_object_id_from_name(id, "WHEEL_MOVING");
 				if (find_object_3d_sub_object_from_sub_object(&wheel_search, &search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 					search.result_sub_object->visible = 0;
 			}

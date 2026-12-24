@@ -50,7 +50,7 @@ extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
 extern int func_4eb6c0(ENTITY *session, ENTITY *car);
 extern int func_4eb990(ENTITY *session);
 extern void initialise_camera_data(ENTITY *camera);
-extern float *func_43e200(int id);
+extern float *get_object_3d_collision_bounds(int id);
 extern void multiply_3d_matrix_vector(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 
 int func_4e4d80(ENTITY *director, ENTITY *car);
@@ -214,7 +214,7 @@ VECTOR func_4e50e0(ENTITY *car)
 	float *box;
 
 	copy_matrix(&viewpoint, &((SUBJECT_CAR *)car->data)->viewpoint);
-	box = func_43e200(((SUBJECT_CAR *)car->data)->object_id);
+	box = get_object_3d_collision_bounds(((SUBJECT_CAR *)car->data)->object_id);
 	offset.x = 0;
 	offset.y = 0;
 	offset.z = 0;

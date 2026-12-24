@@ -67,9 +67,9 @@ extern void initialise_application_menu_music_volume(void);
 extern int assign_joystick(int i, const GUID *guid);
 extern int func_418c30(void);
 extern int func_4934b0(void);
-extern void func_495a30(int profile_index);
-extern void func_496880(int profile_index);
-extern int func_496930(int player);
+extern void add_user_defined_controls_to_save_list(int profile_index);
+extern void reset_user_defined_controls(int profile_index);
+extern int get_user_defined_mapping_index(int player);
 extern int func_49c610(void);
 extern int func_49c630(void);
 extern LINKED_LIST_ELEMENT *func_49c770(int player);
@@ -199,7 +199,7 @@ void add_game_data_to_save_list(void)
 		for (volume_type_index = 0; volume_type_index < NUM_PROFILE_VOLUMES; volume_type_index++)
 			ADD_TO_SAVE_LIST(&driver_profiles [profile_index].volumes [volume_type_index],
 				sizeof(float), SAVE_SLOT(profile_index, NUM_PROFILE_VOLUMES, volume_type_index));
-		func_495a30(profile_index);
+		add_user_defined_controls_to_save_list(profile_index);
 		func_527b00(profile_index, profile_index);
 	}
 	add_unlocking_list_to_save_list();
@@ -249,7 +249,7 @@ void set_driver_profile_to_default_values(int profile_index)
 		driver_profiles[profile_index].controller_mapping_type[0] = 1;
 		driver_profiles[profile_index].controller_mapping_type[1] = 2;
 		memset(&driver_profiles[profile_index].device_guid[i], 0, sizeof(GUID));
-		func_496880(profile_index);
+		reset_user_defined_controls(profile_index);
 		driver_profiles[profile_index].model_pressure_sensitive_button_enabled[i] = 1;
 		driver_profiles[profile_index].controller_vibration[i] = 1;
 		driver_profiles[profile_index].force_feedback_enabled[i] = 1;
@@ -786,7 +786,7 @@ void reset_driver_profile_controller(int player)
 	int controller_mapping_type;
 
 	set_driver_profile_controller_type(player, 1);
-	if (func_496930(player) == -1)
+	if (get_user_defined_mapping_index(player) == -1)
 	{
 		if (player == 0)
 			controller_mapping_type = 1;

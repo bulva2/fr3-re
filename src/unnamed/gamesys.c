@@ -46,8 +46,8 @@ extern void func_421650(int x);
 extern void func_491ab0(void);
 extern void func_491b00(void);
 extern void reset_sound_bank_cache(void);
-extern void func_495a70(void);
-extern void func_495ad0(void);
+extern void initialise_application_controls(void);
+extern void deinitialise_application_controls(void);
 extern void func_497970(void);
 extern void func_4979e0(void);
 extern void initialise_unlocking_list(void);
@@ -108,7 +108,7 @@ void initialise_game_systems(void)
 	initialise_track_particle_effects("data\\ascii\\trk_part.tpe");
 	initialise_track_racing_line_system(func_528750, func_528fc0, func_52a220);
 	initialise_application_track_system();
-	func_495a70();
+	initialise_application_controls();
 	load_controller_database("data\\ascii\\ctrllers\\ctrllers.cdb");
 	initialise_ui_system(1710);
 	ui_set_master_viewport(0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
@@ -148,7 +148,7 @@ void deinitialise_game_systems(void)
 	deinitialise_ui_system();
 	deinitialise_language_database();
 	free_language_database();
-	func_495ad0();
+	deinitialise_application_controls();
 	deinitialise_entity_system();
 	deinitialise_replay_system();
 	deinitialise_save_game();

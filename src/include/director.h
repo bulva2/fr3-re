@@ -69,8 +69,8 @@ extern void func_4d6290(ENTITY *camera, float time);
 extern void set_mounting_shake_speed(ENTITY *mounting, float time);
 
 extern void func_4984f0(int player_index, int computer);
-extern void func_497110(CAR_CONTROL *control, int a);
-extern void func_497120(CAR_CONTROL *control, int a);
+extern void model_hand_brake_on(CAR_CONTROL *control, int a);
+extern void model_hand_brake_off(CAR_CONTROL *control, int a);
 extern void clear_car_model_inputs(CAR_CONTROL *control);
 extern int get_car_model_automatic_gearbox_enabled(CAR_CONTROL *control);
 extern void set_application_render_target_drawable(int player_index, int render_target, int drawable);

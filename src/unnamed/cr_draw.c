@@ -6,7 +6,7 @@
 #include <ent_data.h>
 #include <gameflow.h>
 
-extern void func_4dc280(ENTITY *en, float time);
+extern void animate_car_object(ENTITY *en, float time);
 
 // FUNCTION: 0x4df150
 void scan_car_entity_3d_object_fn(ENTITY *en)
@@ -25,7 +25,7 @@ void visual_update_car_entity_3d_object_fn(ENTITY *en)
 		memcpy(object + 0x10, &raw->viewpoint, sizeof(VIEWPOINT));
 	physics = (char *)((CAR_ENTITY *)en->data)->physics;
 	*(float *)(object + 0x8c) = *(float *)(*(char **)(physics + 0x2c) + 0x584) - *(float *)(*(char **)(physics + 0x9c) + 0x98);
-	func_4dc280(en, game_delta_time);
+	animate_car_object(en, game_delta_time);
 }
 
 // FUNCTION: 0x4df1e0

@@ -33,7 +33,7 @@ extern void func_414b10(void);
 extern void func_414cf0(void);
 extern void func_415e80(int flag);
 extern void func_415eb0(int flag);
-extern void func_415b30(int a, int b, int c, int d);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void reset_clip_statistics(void);
 extern void report_clip_statistics(void);
 extern void func_4383c0(void);
@@ -77,9 +77,9 @@ int begin_rendering_system(void)
 		func_414cf0();
 		data_79d224 = 0;
 		if (active_3d_environment)
-			func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
+			set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		else
-			func_415b30(0, 0, 1, 1);
+			set_d3d_alpha_fog_zbuffer(0, 0, 1, 1);
 		func_441410(data_58fac4);
 		if (visual_3d_vp)
 				data_79d190 = *visual_3d_vp;

@@ -9,7 +9,7 @@
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void func_4259e0(void);
-extern void func_415b30(int a, int b, int c, int d);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 
 void (*ui_user_function)(void) = 0;
 int exit_ui = 0;
@@ -44,7 +44,7 @@ void ui_repaint(void)
 	set_3d_active_environment(0);
 	if (func_428ec0())
 	{
-		func_415b30(0, 0, 0, 0);
+		set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
 		update_ui_screen_stack();
 		func_428fa0();
 	}

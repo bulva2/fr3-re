@@ -64,7 +64,7 @@ extern int data_5b34a4;
 extern int data_5b34a8;
 extern int current_object_3d_shadow_height;
 extern int current_object_3d_shadow_width;
-extern int data_8ccc94;
+extern int application_model_detail;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
@@ -91,9 +91,9 @@ extern void func_436120(void);
 extern void set_minimum_scene_approximation_number(int x);
 extern int get_scene_approximation_number(int object, float distance);
 extern int func_4386b0(int id);
-extern int func_43e800(INSTANCE_3D *instance, int id, int *count);
-extern int func_43e890(INSTANCE_3D *instance, int id, int *count);
-extern int func_43e920(INSTANCE_3D *instance, int id, int *count);
+extern int get_object_3d_opaque_texture_list(INSTANCE_3D *instance, int id, int *count);
+extern int get_object_3d_translucent_texture_list(INSTANCE_3D *instance, int id, int *count);
+extern int get_object_3d_shadow_texture_list(INSTANCE_3D *instance, int id, int *count);
 extern void set_object_3d_instance_relative_position(INSTANCE_3D *instance);
 extern int get_object_3d_instance_visibility(INSTANCE_3D *instance);
 extern int get_object_3d_shadow_bounding_box(int id);
@@ -111,9 +111,9 @@ extern int get_3d_shadow_texture(int x);
 extern void func_4430b0(INSTANCE_3D *instance);
 extern void func_4459d0(void);
 extern void func_445a30(void *flare_list);
-extern void func_447d90(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
-extern void func_448100(VIEWPOINT *vp);
-extern void func_448400(void);
+extern void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
+extern void begin_3d_shadows(VIEWPOINT *vp);
+extern void end_3d_shadows(void);
 extern int get_track_system_track_loaded(void);
 extern LIST_REQUEST *get_track_translucent_texture_list(void);
 extern int get_track_sector_grid_width(void);
@@ -145,7 +145,7 @@ extern void func_46cc50(VECTOR **positions, int number, float delta_time);
 extern void func_46d080(float delta_time);
 extern void initialise_tyremark_system(int x);
 extern void reset_tyremark_system(int x);
-extern int func_4d4fa0(ENTITY *camera_en, ENTITY *en);
+extern int get_subject_body_visible_with_camera(ENTITY *camera_en, ENTITY *en);
 extern int func_4d5000(ENTITY *camera_en, ENTITY *en);
 extern INSTANCE_3D *func_4f7a20(int pool, int id);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
@@ -277,16 +277,16 @@ void build_application_dynamic_object_lists(void)
 	reset_texture_list(application_car_shadows);
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
-		car_request.size = func_43e890(application_car_objects[count].inst3d, application_car_objects[count].inst3d->id,
+		car_request.size = get_object_3d_translucent_texture_list(application_car_objects[count].inst3d, application_car_objects[count].inst3d->id,
 			&car_request.count);
 		merge_texture_lists(application_translucent_textures, &car_request);
 	}
 	for (misc = 0; misc < number_of_application_misc_objects; misc++)
 	{
-		misc_request.size = func_43e800(application_misc_objects[misc], application_misc_objects[misc]->id,
+		misc_request.size = get_object_3d_opaque_texture_list(application_misc_objects[misc], application_misc_objects[misc]->id,
 			&misc_request.count);
 		merge_texture_lists(application_misc_object_textures, &misc_request);
-		misc_request.size = func_43e890(application_misc_objects[misc], application_misc_objects[misc]->id,
+		misc_request.size = get_object_3d_translucent_texture_list(application_misc_objects[misc], application_misc_objects[misc]->id,
 			&misc_request.count);
 		merge_texture_lists(application_translucent_textures, &misc_request);
 	}
@@ -294,7 +294,7 @@ void build_application_dynamic_object_lists(void)
 	merge_texture_lists(application_translucent_textures, get_track_translucent_texture_list());
 	for (car = 0; car < number_of_application_car_objects; car++)
 	{
-		shadow_request.size = func_43e920(application_car_objects[car].inst3d, application_car_objects[car].inst3d->id,
+		shadow_request.size = get_object_3d_shadow_texture_list(application_car_objects[car].inst3d, application_car_objects[car].inst3d->id,
 			&shadow_request.count);
 		for (loop = 0; loop < shadow_request.count; loop++)
 			merge_texture_lists(application_car_shadows, &shadow_request);
@@ -651,7 +651,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 			{
 				int visible_from_camera = 1;
 
-				if (render_info->camera_en && !func_4d4fa0(render_info->camera_en, application_car_objects[count].en))
+				if (render_info->camera_en && !get_subject_body_visible_with_camera(render_info->camera_en, application_car_objects[count].en))
 					visible_from_camera = 0;
 				flags |= (1 << (player * 2 + render_target));
 				if (visible_from_camera)
@@ -970,10 +970,10 @@ void process_shadows(void)
 			set_3d_active_environment(main_3d_env);
 			if (begin_rendering_system())
 			{
-				func_448100(&shadow_matrix);
-				func_447d90(instance, application_car_objects[count].shadow_index, &light_direction, get_car_track_shadow_strength(instance),
+				begin_3d_shadows(&shadow_matrix);
+				draw_3d_shadow(instance, application_car_objects[count].shadow_index, &light_direction, get_car_track_shadow_strength(instance),
 					get_car_track_shadow_height_strength_factor(instance), application_car_objects[count].visible);
-				func_448400();
+				end_3d_shadows();
 				end_rendering_system();
 			}
 		}
@@ -984,7 +984,7 @@ void process_shadows(void)
 void func_516120(void)
 {
 	func_443050();
-	switch (data_8ccc94)
+	switch (application_model_detail)
 	{
 		case 0:
 		case 1:

@@ -11,6 +11,7 @@
 #include <ui_inter.h>
 #include <ui_scrns.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define NUM_GAME_OPTIONS 3
 #define GAME_OPTION_SAVE 1
@@ -30,10 +31,6 @@ extern int get_gameflow_current_ui_module_type(void);
 extern int get_autosave_enabled(void);
 extern int get_driver_profile_automatic_gearbox_enabled(void);
 extern int get_driver_profile_skill_level(UI_OBJECT *window);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void func_4a4d40(UI_OBJECT *obj);
 
 void game_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void game_options_update(void);
@@ -88,7 +85,7 @@ void game_options_screen_notify_function(UI_OBJECT *obj, int arg)
 		UI_OBJECT *save;
 		UI_OBJECT *window;
 
-		func_4a4d40(game_options_bottom_bar);
+		initialise_menubar_icon(game_options_bottom_bar);
 		window = get_ui_object(game_options_screen, L"MOVINGWINDOW");
 		game_options.window = get_driver_profile_skill_level(window);
 		game_options.save = get_autosave_enabled();
@@ -96,12 +93,12 @@ void game_options_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_virtual_y[window->type](window, -0.2f);
 		if (get_gameflow_current_ui_module_type() == 13)
 		{
-			func_4a2980(obj, 0x1a9, 1, 1);
+			initialise_screen(obj, 0x1a9, 1, 1);
 			fn_set_ui_object_drawable[game_options_bottom_bar->type](game_options_bottom_bar, 1);
 		}
 		else
 		{
-			func_4a2980(obj, 0x1b8, 0, 1);
+			initialise_screen(obj, 0x1b8, 0, 1);
 			fn_set_ui_object_drawable[game_options_bottom_bar->type](game_options_bottom_bar, 0);
 		}
 		save = get_ui_object(game_options_screen, L"SAVE");
@@ -155,7 +152,7 @@ void game_options_update(void)
 		game_options.buttons[GAME_OPTION_GEARS], ui_black_colour.r, ui_black_colour.g, ui_black_colour.b, ui_black_colour.a);
 	for (i = 1; i < NUM_GAME_OPTIONS; i++)
 	{
-		func_4a2fd0(game_options.values[i], game_options.buttons[i]);
+		set_ui_object_in_sync_with_button(game_options.values[i], game_options.buttons[i]);
 		switch (i)
 		{
 			case GAME_OPTION_SAVE:
@@ -194,7 +191,7 @@ void game_options_update(void)
 		{
 			float x = fn_get_ui_object_x_end[game_options_right_arrow->type](game_options_right_arrow);
 
-			func_4a3190(game_options.values[i], game_options_left_arrow, game_options_right_arrow);
+			reposition_arrows_around_text(game_options.values[i], game_options_left_arrow, game_options_right_arrow);
 			fn_set_ui_object_x_start[game_options_right_arrow->type](game_options_right_arrow, x);
 		}
 	}

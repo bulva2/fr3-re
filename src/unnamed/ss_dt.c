@@ -11,7 +11,7 @@
 #include <gameflow.h>
 #include <director.h>
 
-extern void func_4dd360(void);
+extern void sort_session_cars(void);
 extern int func_52da70(void);
 
 void end_camera_sequence_event(EVENT *event);
@@ -73,7 +73,7 @@ void func_4eb660(ENTITY *session)
 {
 	ENTITY *director;
 
-	func_4dd360();
+	sort_session_cars();
 	director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
 	while (director)
 	{

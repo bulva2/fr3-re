@@ -11,6 +11,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -36,10 +37,6 @@ extern void func_49ca30(int x);
 extern void set_driver_profile_volume(int option, float volume);
 extern float get_driver_profile_volume(int option);
 extern int get_driver_profile_sound_output_type(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void func_4a33a0(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right, int gap);
 extern void set_application_sound_effects_volume(float volume);
 extern void set_application_menu_music_volume(float volume);
 extern void set_application_volumes(void);
@@ -113,7 +110,7 @@ void audio_screen_notify_function(UI_OBJECT *obj, int arg)
 		if (audio_current_button == -1)
 			audio_current_button = AUDIO_BUTTON_ENGINE;
 		set_ui_selected_object(audio_option_button[audio_current_button]);
-		func_4a2980(obj, 0x1af, 0, 1);
+		initialise_screen(obj, 0x1af, 0, 1);
 		set_audio_screen_layout();
 		audio_screen_update();
 		fn_set_ui_object_x_start[audio_menu_bar->type](audio_menu_bar, fn_get_ui_object_x_end[audio_menu_bar->type](audio_menu_bar));
@@ -162,7 +159,7 @@ void audio_button_highlighted_function(UI_OBJECT *obj, int arg)
 		else if (*direction == 2)
 			decrease_audio_button_value(button_id);
 		if (type == 5)
-			func_4a2fd0(audio_button_slider[button_id], audio_option_button[button_id]);
+			set_ui_object_in_sync_with_button(audio_button_slider[button_id], audio_option_button[button_id]);
 		switch (button_id)
 		{
 			case AUDIO_BUTTON_ENGINE:
@@ -207,7 +204,7 @@ void audio_screen_update(void)
 		if (type == 5)
 		{
 			get_ui_selected_object();
-			func_4a2fd0(audio_button_slider[i], audio_option_button[i]);
+			set_ui_object_in_sync_with_button(audio_button_slider[i], audio_option_button[i]);
 			fn_set_ui_object_font_type[audio_button_slider[i]->type](audio_button_slider[i], 2);
 		}
 		else
@@ -218,9 +215,9 @@ void audio_screen_update(void)
 			float x = fn_get_ui_object_x_end[audio_right_arrow->type](audio_right_arrow);
 
 			if (type == 5)
-				func_4a3190(audio_button_slider[i], audio_left_arrow, audio_right_arrow);
+				reposition_arrows_around_text(audio_button_slider[i], audio_left_arrow, audio_right_arrow);
 			else
-				func_4a33a0(audio_button_slider[i], audio_left_arrow, audio_right_arrow, 5);
+				reposition_arrows_around_object(audio_button_slider[i], audio_left_arrow, audio_right_arrow, 5);
 			fn_set_ui_object_x_start[audio_right_arrow->type](audio_right_arrow, x);
 		}
 	}

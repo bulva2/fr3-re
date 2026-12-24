@@ -30,7 +30,7 @@ typedef struct
 
 #define D3D_SLOT_VERTICES 0x17a		/* 0x2f40 bytes of D3D_VERTEX */
 
-/* What a slot was filled for (from func_416910). */
+/* What a slot was filled for (from get_d3d_texture_key). */
 typedef struct
 {
 	int data_0;

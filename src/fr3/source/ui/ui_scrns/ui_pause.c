@@ -12,6 +12,7 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define NUM_PAUSE_BUTTONS 7
 #define PAUSE_BUTTON_RESUME 1
@@ -43,7 +44,6 @@ extern int func_49c610(void);
 extern int func_49c630(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern int func_49c6a0(void);
-extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern void ui_player_two_events(void);
 
 void pause_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -141,7 +141,7 @@ void pause_screen_notify_function(UI_OBJECT *obj, int arg)
 			set_ui_selected_object(pause_button[pause_current_button]);
 		else
 			set_ui_selected_object(pause_button[PAUSE_BUTTON_RESUME]);
-		func_4a2ad0(obj, 1, 0);
+		initialise_overlay_screen(obj, 1, 0);
 		fn_set_ui_object_drawable[pause_buttons_window->type](pause_buttons_window, 0);
 		set_ui_object_time_function(pause_dark_background, pause_background_time_function);
 		reset_time_values(obj);

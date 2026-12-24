@@ -53,7 +53,7 @@ extern void func_4fa120(void);
 extern void func_525da0(void);
 extern void func_526c10(GAME_SETUP *setup, char *script, int x);
 extern void func_5271d0(GAME_SETUP *setup);
-extern void func_49a7d0(void);
+extern void reset_gameloop(void);
 extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 extern int func_49c4f0(void);
 extern GAME_SETUP *func_49c500(void);
@@ -206,7 +206,7 @@ void start_attract_mode(int race_state)
 	func_4fa120();
 	set_gameflow_new_render_set_type(4);
 	stop_ui_module(UI_MODULE_LOADING_ATTRACT_MODE);
-	func_49a7d0();
+	reset_gameloop();
 }
 
 // FUNCTION: 0x49a2a0

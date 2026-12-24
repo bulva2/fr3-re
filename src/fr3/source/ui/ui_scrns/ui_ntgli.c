@@ -14,6 +14,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_inter.h>
+#include <ui_funcs.h>
 
 #define NUM_GAMES 10
 #define NUM_LINES 11
@@ -31,9 +32,7 @@ extern void func_491b30(void);
 extern void func_4929e0(NETWORK_SESSION *session);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
 extern void func_493160(int a);
-extern void func_49c230(int state);
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a3b90(UI_OBJECT *obj, int arg);
+extern void set_next_ui_module(int state);
 extern void *get_enter_graphic(void);
 
 void net_game_list_notify_function(UI_OBJECT *obj, int arg);
@@ -112,7 +111,7 @@ void net_game_list_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	func_4a2a30(obj, 0, 0);
+	initialise_race_screen(obj, 0, 0);
 	title = get_ui_object(obj, L"TITLE");
 	fn_set_ui_object_text_enum[title->type](title, 0x375);
 	reset_net_game_list_bar();
@@ -150,7 +149,7 @@ void net_game_list_select_function(UI_OBJECT *obj, int arg)
 void net_game_list_back_function(UI_OBJECT *obj, int arg)
 {
 	set_back_event_function_ptr(0);
-	func_49c230(0x21);
+	set_next_ui_module(0x21);
 }
 
 // FUNCTION: 0x4ce820
@@ -258,7 +257,7 @@ void initialise_net_game_list_bar(void)
 
 	fn_set_ui_object_colour_t_value_increment_type[bar->type](bar, 2);
 	fn_set_ui_object_colour_time_length[bar->type](bar, 0.266667f);
-	fn_set_ui_object_time_colour_function[bar->type](bar, func_4a3b90);
+	fn_set_ui_object_time_colour_function[bar->type](bar, menubar_pulse_function);
 	icon = get_ui_object(bar, L"SELECT_ICON");
 	graphic = get_enter_graphic();
 	fn_set_ui_object_texture_graphic[icon->type](icon, graphic);
@@ -271,7 +270,7 @@ void reset_net_game_list_bar(void)
 
 	fn_set_ui_object_colour_t_value_increment_type[bar->type](bar, 2);
 	fn_set_ui_object_colour_time_length[bar->type](bar, 0.266667f);
-	fn_set_ui_object_time_colour_function[bar->type](bar, func_4a3b90);
+	fn_set_ui_object_time_colour_function[bar->type](bar, menubar_pulse_function);
 }
 
 // FUNCTION: 0x4cecb0

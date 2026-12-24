@@ -18,7 +18,7 @@ typedef struct
 
 extern PHYSICS_CUBE *func_4fa250(char *name, int a, int b, int index, int c, int d, int e);
 extern void func_501870(PHYSICS_CUBE *cube, int a);
-extern float func_49a7e0(void);
+extern float get_game_loop_time(void);
 extern ENTITY *func_4eaeb0(float interpolant, int a);
 
 void release_physics_cube(PHYSICS_CUBE *cube);
@@ -64,7 +64,7 @@ PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
 	if (released_physics_cube)
 	{
 		cube = released_physics_cube;
-		physics_cube_times[cube->index - FIRST_PHYSICS_CUBE_INDEX] = func_49a7e0();
+		physics_cube_times[cube->index - FIRST_PHYSICS_CUBE_INDEX] = get_game_loop_time();
 		released_physics_cube = 0;
 		return cube;
 	}
@@ -75,7 +75,7 @@ PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
 		{
 			float value;
 			float age2;
-			float age = func_49a7e0() - physics_cube_times[i];
+			float age = get_game_loop_time() - physics_cube_times[i];
 
 			if (cube->data_18 < 2.0f && age > 0.0f)
 			{
@@ -100,7 +100,7 @@ PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
 		release_physics_cube(cube);
 	if (cube == released_physics_cube)
 		released_physics_cube = 0;
-	physics_cube_times[best] = func_49a7e0();
+	physics_cube_times[best] = get_game_loop_time();
 	return cube;
 }
 

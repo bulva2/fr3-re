@@ -7,9 +7,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_init.h>
-
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
+#include <ui_funcs.h>
 
 void credits_screen_notify_function(UI_OBJECT *obj, int arg);
 void credits_button_function(UI_OBJECT *obj, int arg);
@@ -22,7 +20,7 @@ void initialise_ui_credits_screens(void)
 	credits_screen = get_screen_ui_object(L"UI\\CRED.UI");
 	fn_set_ui_object_function[credits_screen->type](credits_screen, credits_screen_notify_function);
 	fn_set_ui_object_notify_on[credits_screen->type](credits_screen, 3);
-	func_4a2a30(credits_screen, 1, 0);
+	initialise_race_screen(credits_screen, 1, 0);
 }
 
 // FUNCTION: 0x4afd10
@@ -183,7 +181,7 @@ void credits_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_virtual_y_end[list->type](list, -height);
 		set_ui_object_time_length(list, height * 15.0f);
 		reset_time_values(list);
-		func_4a36a0(credits_screen, 0x640);
+		initialise_help_bar_system(credits_screen, 0x640);
 	}
 	else
 		ui_object_destroy_list_items(get_ui_object(credits_screen, L"LISTBOX"));

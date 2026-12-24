@@ -107,3 +107,10 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - That initialisers like `float x = 0.0f;` are really the original's. They match, but in scrltext.c several pairs do. A match found this way is weak evidence.
 - That starting near the best version is always better. It was on replay.c and mb_intrp.c; on streak.c it changed nothing.
 - That the "whole shape" generators work on long functions. Most successes had fewer than 100 instructions; the longer ones were solved by climbing.
+
+## Starting a new file
+
+1. `python tools/allsyms.py` writes ref/allsyms.csv with every name match.py knows; `python tools/cdis.py <address> <number of functions>` then prints a short disassembly with those names, the strings and the floats.
+2. Write the whole file from it, with FR2's names. Compile once and count the differences of each function (objdis.py) before changing anything.
+3. `tools/bssnames.py` calculates the hash that orders globals: choose names whose hashes ascend in the order of the addresses.
+4. When the file is done, rename its functions in all callers, then run the full match.py.

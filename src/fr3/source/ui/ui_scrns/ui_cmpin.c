@@ -16,6 +16,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
@@ -26,7 +27,6 @@ extern void func_427630(float volume);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern int func_49c7b0(void);
-extern int func_4a4780(int difficulty_level);
 
 void cmpin_screen_notify_function(UI_OBJECT *obj, int arg);
 int cmpin_draw_texts(void);
@@ -153,7 +153,7 @@ void cmpin_set_texts(void)
 	DATABASE_COMPETITION *competition = ELEMENT_DATA(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()));
 
 	cmpin_title = get_text(competition->text);
-	safe_swprintf(cmpin_difficulty_text, 64, L"%s: %s", get_text(0x1d9), get_text(func_4a4780(competition->difficulty_level)));
+	safe_swprintf(cmpin_difficulty_text, 64, L"%s: %s", get_text(0x1d9), get_text(get_difficulty_level_text(competition->difficulty_level)));
 }
 
 // FUNCTION: 0x4cbe60

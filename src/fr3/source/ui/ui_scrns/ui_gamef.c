@@ -11,14 +11,13 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 extern int func_49c610(void);
-extern void func_49a7b0(int value);
+extern void exit_gameloop(int value);
 extern char func_49ca80(void);
 extern void func_49caa0(int value);
 extern int assign_driver_profile_joysticks(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
 
 #define NUM_GAMEF_BUTTONS 8
 
@@ -83,7 +82,7 @@ void gamef_screen_notify_function(UI_OBJECT *obj, int arg)
 	func_49c610();
 	gamef_selected_option = -1;
 	set_ui_selected_object(gamef_buttons[gamef_current_button]);
-	func_4a2980(obj, 0x1aa, 1, 1);
+	initialise_screen(obj, 0x1aa, 1, 1);
 	if (!assign_driver_profile_joysticks())
 		a_message_box(get_text(0x46d));
 	if (func_49ca80())
@@ -126,7 +125,7 @@ void gamef_select_function(UI_OBJECT *obj, int arg)
 	else
 	{
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x1b, type);
-		func_4a36b0(gamef_screen);
+		start_screen_select_animation(gamef_screen);
 	}
 	switch (type)
 	{
@@ -167,12 +166,12 @@ void gamef_quit_function(UI_OBJECT *obj, int arg)
 	switch (item)
 	{
 		case 0x64:
-			func_49a7b0(0);
+			exit_gameloop(0);
 			break;
 		case 0x65:
 			break;
 		default:
-			func_49a7b0(0);
+			exit_gameloop(0);
 			break;
 	}
 }

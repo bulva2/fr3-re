@@ -196,10 +196,10 @@ extern void install_alpha_image(unsigned char *image, int width, int height, TEX
 extern TEXTURE *create_texture_map(int width, int height, int format, int levels, int unused, RGB_COLOUR *palette);
 extern TEXTURE *create_dxt_texture_map(int width, int height, int format, int levels);
 extern OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
-extern char *FUN_0043d7f0(TEXTURE *texture);
-extern object_3d_id_number FUN_0043d860(TEXTURE *texture);
-extern void FUN_00447c60(void);
-extern void FUN_00447d60(void);
+extern char *get_object_3d_texture_name_from_texture_ptr(TEXTURE *texture);
+extern object_3d_id_number get_object_3d_texture_id_from_texture_ptr(TEXTURE *texture);
+extern void initialise_3d_shadows(void);
+extern void deinitialise_3d_shadows(void);
 
 void func_442fe0(void);
 
@@ -735,7 +735,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 		}
 		func_442fe0();
 		func_413b20(NULL, func_442fe0);
-		FUN_00447c60();
+		initialise_3d_shadows();
 	}
 }
 
@@ -757,7 +757,7 @@ void func_442f80(void)
 		FUN_00417c90(shadow_render_texture);
 		shadow_render_texture = NULL;
 	}
-	FUN_00447d60();
+	deinitialise_3d_shadows();
 }
 
 // FUNCTION: 0x442fe0
@@ -904,13 +904,13 @@ void func_4431c0(TEXTURE_LIST *list, char *name, int offset)
 
 			texture = list->textures[count];
 			bits_per_pixel = 32;
-			id = FUN_0043d860(texture);
+			id = get_object_3d_texture_id_from_texture_ptr(texture);
 			if (OBJECT_3D_ID_VALID(id))
 			{
 				database = func_438680(id);
 				index = (unsigned int)id >> 16;
 			}
-			texture_name = FUN_0043d7f0(texture);
+			texture_name = get_object_3d_texture_name_from_texture_ptr(texture);
 			switch (texture->format)
 			{
 				case 1:

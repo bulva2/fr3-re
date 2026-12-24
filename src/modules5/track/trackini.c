@@ -14,10 +14,10 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern int is_key_down(int key);
-extern object_3d_id_number func_43da60(object_3d_id_number id, char *name);
-extern object_3d_id_number func_43e020(object_3d_id_number id, char *name);
-extern int func_43e2b0(object_3d_id_number id);
-extern TRACK_BOUNDARY_LINE *func_43e2d0(object_3d_id_number id);
+extern object_3d_id_number get_object_3d_texture_transform_id_from_name(object_3d_id_number id, char *name);
+extern object_3d_id_number get_object_3d_boundary_type_id_from_name(object_3d_id_number id, char *name);
+extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
+extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
 extern void func_463300(void);
 
 void add_track_boundary_type(TRACK_BOUNDARY_TYPES type, char *name);
@@ -292,7 +292,7 @@ void initialise_track_boundary_types(void)
 void add_track_boundary_type(TRACK_BOUNDARY_TYPES type, char *name)
 {
 	track_boundary_table.types[track_boundary_table.number_of_types].type = type;
-	track_boundary_table.types[track_boundary_table.number_of_types].id = func_43e020(get_track_database_id(), name);
+	track_boundary_table.types[track_boundary_table.number_of_types].id = get_object_3d_boundary_type_id_from_name(get_track_database_id(), name);
 	track_boundary_table.number_of_types++;
 }
 
@@ -312,7 +312,7 @@ void initialise_track_texture_transformations(void)
 // FUNCTION: 0x45e2a0
 void add_track_texture_transform(TRACK_TEXTURE_TRANSFORM_TYPES type, char *name)
 {
-	object_3d_id_number transform_id = func_43da60(track_data.database_id, name);
+	object_3d_id_number transform_id = get_object_3d_texture_transform_id_from_name(track_data.database_id, name);
 
 	if (OBJECT_3D_ID_VALID(transform_id))
 	{
@@ -423,8 +423,8 @@ TRACK_BOUNDARY_LINE *get_track_boundary_lines(float x, float z, int *number_of_l
 		*number_of_lines = 0;
 		return NULL;
 	}
-	*number_of_lines = func_43e2b0(sector->base_object->object);
-	return func_43e2d0(sector->base_object->object);
+	*number_of_lines = get_object_3d_number_of_boundary_lines(sector->base_object->object);
+	return get_object_3d_boundary_lines(sector->base_object->object);
 }
 
 // FUNCTION: 0x45e5f0

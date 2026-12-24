@@ -111,7 +111,7 @@ extern void func_49a470(int *p);
 extern void func_49a490(int *p);
 extern char *func_49a4f0(int *p);
 extern void func_49a840(int x);
-extern void func_4969f0(void);
+extern void model_events(void);
 extern void deinitialise_time_acceleration_system(void);
 extern void func_5260d0(RACE_SETUP *setup, int x, float y, int z, int w);
 extern void func_526130(RACE_SETUP *setup);
@@ -171,7 +171,7 @@ extern void func_469880(void);
 extern void func_4698a0(float value);
 extern void func_491ad0(void);
 extern int func_492a30(void);
-extern void func_4dc920(int x);
+extern void set_show_static_wheels_flag(int x);
 extern void func_4de830(void);
 extern void func_5019d0(int x);
 extern void func_501ae0(void);
@@ -291,7 +291,7 @@ void initialise_race_components(int restart)
 	else
 		func_4698a0(1.0f);
 	build_application_dynamic_object_lists();
-	func_4dc920(0);
+	set_show_static_wheels_flag(0);
 	set_session_data_64(session, 200.0f);
 	func_5019d0(0);
 	memset(func_49c7d0(), 0, SESSION_CLEAR_SIZE);
@@ -348,7 +348,7 @@ void initialise_game_events(void)
 {
 	func_49c5c0();
 	push_stop_events();
-	push_overlay_events(func_4969f0, "Model Events");
+	push_overlay_events(model_events, "Model Events");
 	push_overlay_events(deinitialise_time_acceleration_system, "Time acceleration Events");
 }
 

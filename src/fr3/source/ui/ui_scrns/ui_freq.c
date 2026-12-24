@@ -8,9 +8,8 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern int data_59179c;
 
 #define NUM_FREQ_BUTTONS 5
@@ -65,11 +64,11 @@ void freq_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_texture_graphic[freq_test_screen->type](freq_test_screen,
 			get_texture_graphic_from_filename("GRAPHICS\\GAME\\BKGNDS\\FAIRLAN4.PSD"));
 		set_ui_selected_object(freq_buttons[1]);
-		func_4a2a30(obj, 1, 0);
+		initialise_race_screen(obj, 1, 0);
 		set_ui_selected_object(freq_buttons[1]);
 		title = get_ui_object(freq_screen, L"TITLE");
 		fn_set_ui_object_text[title->type](title, get_text(0x51b));
-		func_4a2a30(freq_test_screen, 1, 0);
+		initialise_race_screen(freq_test_screen, 1, 0);
 		title = get_ui_object(freq_test_screen, L"TEST_SCREEN_TITLE");
 		fn_set_ui_object_text[title->type](title, get_text(0x29e));
 		fn_set_ui_object_colour[obj->type](obj, 0xff, 0xff, 0xff, 0xff);
@@ -94,7 +93,7 @@ void freq_button_highlighted_function(UI_OBJECT *obj, int arg)
 		screen = freq_test_screen;
 	else
 		screen = freq_screen;
-	func_4a3da0(screen, obj, 0, 0, 0);
+	move_menubar(screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4b41a0

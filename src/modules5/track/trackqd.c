@@ -154,7 +154,7 @@ extern unsigned short *data_7ba4bc;
 
 extern OBJECT_3D_ENTRY *func_4386b0(int id);
 extern OBJECT_3D_GEOMETRY *func_4386f0(int id);
-extern OBJECT_3D_SURFACE *FUN_0043a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 
 void convert_quadtree_node(QUADTREE *quadtree, QUADTREE_NODE *node, BUILD_NODE *build_node);
@@ -247,7 +247,7 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 			data_7ba484 += *data_7ba484 + 1;
 			number_of_strips--;
 		}
-		data_7ba4ec = FUN_0043a8a0(data_7ba4ec);
+		data_7ba4ec = func_43a8a0(data_7ba4ec);
 	}
 	object_bounds = get_object_3d_bounding_box(sector->base_object->object);
 	quadtree_build_data->root.depth = 0;

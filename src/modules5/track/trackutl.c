@@ -35,14 +35,14 @@ extern void reset_texture_list(TEXTURE_LIST *list);
 extern void add_texture_to_texture_list(TEXTURE_LIST *list, TEXTURE *texture);
 extern void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source);
 extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
-extern int func_43d5a0(object_3d_id_number id);
-extern TRACK_OBJECT_PLACEMENT *func_43d5b0(object_3d_id_number id);
-extern OBJECT_3D_ID_BITS get_object_3d_sub_object_id_from_name(object_3d_id_number database_id, char *name);
-extern char *func_43dc30(void *camera);
-extern int func_43e0c0(object_3d_id_number id);
-extern object_3d_id_number *func_43e0d0(object_3d_id_number id);
-extern TEXTURE **func_43e800(TRACK_OBJECT_INSTANCE *instance, object_3d_id_number id, int *count);
-extern TEXTURE **func_43e890(TRACK_OBJECT_INSTANCE *instance, object_3d_id_number id, int *count);
+extern int get_object_3d_number_of_scene_links(object_3d_id_number id);
+extern TRACK_OBJECT_PLACEMENT *get_object_3d_scene_links(object_3d_id_number id);
+extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name);
+extern char *get_object_3d_camera_name_from_id(void *camera);
+extern int get_object_3d_number_of_texture_transformations(object_3d_id_number id);
+extern object_3d_id_number *get_object_3d_texture_transformation_ids(object_3d_id_number id);
+extern TEXTURE **get_object_3d_opaque_texture_list(TRACK_OBJECT_INSTANCE *instance, object_3d_id_number id, int *count);
+extern TEXTURE **get_object_3d_translucent_texture_list(TRACK_OBJECT_INSTANCE *instance, object_3d_id_number id, int *count);
 extern void func_441ef0(RGB_COLOUR colour);
 extern void func_442c60(object_3d_id_number database_id, TEXTURE *texture);
 extern void func_4431c0(TEXTURE_LIST *list, char *name, int offset);
@@ -73,10 +73,10 @@ void set_track_sun_flare_type(int type)
 TEXTURE *get_track_3d_texture_from_name(char *texture_name)
 {
 	TEXTURE *texture = NULL;
-	object_3d_id_number id = func_43d650(track_data.database_id, texture_name);
+	object_3d_id_number id = get_object_3d_texture_id_from_name(track_data.database_id, texture_name);
 
 	if (OBJECT_3D_ID_VALID(id))
-		texture = func_43d710(id);
+		texture = get_object_3d_texture_ptr_from_id(id);
 	return texture;
 }
 
@@ -125,16 +125,16 @@ void initialise_track_texture_lists(void)
 			{
 				if (this_sector->base_object)
 				{
-					texture_list.textures = func_43e800(NULL, this_sector->base_object->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_opaque_texture_list(NULL, this_sector->base_object->object, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_textures, &texture_list);
-					texture_list.textures = func_43e890(NULL, this_sector->base_object->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_translucent_texture_list(NULL, this_sector->base_object->object, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_translucent_textures, &texture_list);
 				}
 				if (this_sector->reflection_object)
 				{
-					texture_list.textures = func_43e800(NULL, this_sector->reflection_object->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_opaque_texture_list(NULL, this_sector->reflection_object->object, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_reflection_textures, &texture_list);
-					texture_list.textures = func_43e890(NULL, this_sector->reflection_object->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_translucent_texture_list(NULL, this_sector->reflection_object->object, &texture_list.number_of_textures);
 					if (texture_list.number_of_textures)
 					{
 #line 311 "\modules5\track\trackutl.c"
@@ -143,17 +143,17 @@ void initialise_track_texture_lists(void)
 				}
 				for (count = 0; count < this_sector->number_of_objects; count++)
 				{
-					texture_list.textures = func_43e800(NULL, this_sector->objects[count].instance->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_opaque_texture_list(NULL, this_sector->objects[count].instance->object, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_objects_textures, &texture_list);
-					texture_list.textures = func_43e890(NULL, this_sector->objects[count].instance->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_translucent_texture_list(NULL, this_sector->objects[count].instance->object, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_translucent_textures, &texture_list);
 				}
 				for (count = 0; count < this_sector->number_of_shared_objects; count++)
 				{
-					texture_list.textures = func_43e800(NULL, this_sector->shared_objects[count].instance->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_opaque_texture_list(NULL, this_sector->shared_objects[count].instance->object, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_objects_textures, &texture_list);
 					merge_texture_lists(track_data.track_translucent_textures, &texture_list);
-					texture_list.textures = func_43e890(NULL, this_sector->shared_objects[count].instance->object, &texture_list.number_of_textures);
+					texture_list.textures = get_object_3d_translucent_texture_list(NULL, this_sector->shared_objects[count].instance->object, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_translucent_textures, &texture_list);
 				}
 			}
@@ -165,9 +165,9 @@ void initialise_track_texture_lists(void)
 
 		for (count = 0; count < track_data.number_of_huge_objects; count++)
 		{
-			texture_list.textures = func_43e800(NULL, track_data.huge_objects[count]->object, &texture_list.number_of_textures);
+			texture_list.textures = get_object_3d_opaque_texture_list(NULL, track_data.huge_objects[count]->object, &texture_list.number_of_textures);
 			merge_texture_lists(track_data.track_objects_textures, &texture_list);
-			texture_list.textures = func_43e890(NULL, track_data.huge_objects[count]->object, &texture_list.number_of_textures);
+			texture_list.textures = get_object_3d_translucent_texture_list(NULL, track_data.huge_objects[count]->object, &texture_list.number_of_textures);
 			merge_texture_lists(track_data.track_translucent_textures, &texture_list);
 		}
 	}
@@ -177,9 +177,9 @@ void initialise_track_texture_lists(void)
 
 		for (count = 0; count < track_data.number_of_animating_objects; count++)
 		{
-			texture_list.textures = func_43e800(NULL, track_data.animating_objects[count].instance->object, &texture_list.number_of_textures);
+			texture_list.textures = get_object_3d_opaque_texture_list(NULL, track_data.animating_objects[count].instance->object, &texture_list.number_of_textures);
 			merge_texture_lists(track_data.track_objects_textures, &texture_list);
-			texture_list.textures = func_43e890(NULL, track_data.animating_objects[count].instance->object, &texture_list.number_of_textures);
+			texture_list.textures = get_object_3d_translucent_texture_list(NULL, track_data.animating_objects[count].instance->object, &texture_list.number_of_textures);
 			merge_texture_lists(track_data.track_translucent_textures, &texture_list);
 		}
 	}
@@ -189,30 +189,30 @@ void initialise_track_texture_lists(void)
 
 		for (count = 0; count < track_data.number_of_moveable_objects; count++)
 		{
-			texture_list.textures = func_43e800(NULL, track_data.moveable_objects[count].instance->object, &texture_list.number_of_textures);
+			texture_list.textures = get_object_3d_opaque_texture_list(NULL, track_data.moveable_objects[count].instance->object, &texture_list.number_of_textures);
 			merge_texture_lists(track_data.track_objects_textures, &texture_list);
-			texture_list.textures = func_43e890(NULL, track_data.moveable_objects[count].instance->object, &texture_list.number_of_textures);
+			texture_list.textures = get_object_3d_translucent_texture_list(NULL, track_data.moveable_objects[count].instance->object, &texture_list.number_of_textures);
 			merge_texture_lists(track_data.track_translucent_textures, &texture_list);
 		}
 	}
 	if (OBJECT_3D_ID_VALID(track_data.mini_horizon_id))
 	{
-		texture_list.textures = func_43e800(NULL, track_data.mini_horizon_id, &texture_list.number_of_textures);
+		texture_list.textures = get_object_3d_opaque_texture_list(NULL, track_data.mini_horizon_id, &texture_list.number_of_textures);
 		merge_texture_lists(track_data.horizon_textures, &texture_list);
-		texture_list.textures = func_43e890(NULL, track_data.mini_horizon_id, &texture_list.number_of_textures);
+		texture_list.textures = get_object_3d_translucent_texture_list(NULL, track_data.mini_horizon_id, &texture_list.number_of_textures);
 		merge_texture_lists(track_data.horizon_textures, &texture_list);
 	}
 	if (OBJECT_3D_ID_VALID(track_data.horizon_id))
 	{
-		texture_list.textures = func_43e800(NULL, track_data.horizon_id, &texture_list.number_of_textures);
+		texture_list.textures = get_object_3d_opaque_texture_list(NULL, track_data.horizon_id, &texture_list.number_of_textures);
 		merge_texture_lists(track_data.horizon_textures, &texture_list);
-		texture_list.textures = func_43e890(NULL, track_data.horizon_id, &texture_list.number_of_textures);
+		texture_list.textures = get_object_3d_translucent_texture_list(NULL, track_data.horizon_id, &texture_list.number_of_textures);
 		merge_texture_lists(track_data.horizon_textures, &texture_list);
 	}
-	specular_id = func_43d650(track_data.database_id, "TRACK_SPECULAR");
+	specular_id = get_object_3d_texture_id_from_name(track_data.database_id, "TRACK_SPECULAR");
 	if (OBJECT_3D_ID_VALID(specular_id))
 	{
-		TEXTURE *texture = func_43d710(specular_id);
+		TEXTURE *texture = get_object_3d_texture_ptr_from_id(specular_id);
 
 		func_445110(texture);
 		add_texture_to_texture_list(track_data.track_textures, texture);
@@ -226,13 +226,13 @@ void initialise_track_texture_lists(void)
 	if (track_data.reflection_texture)
 		add_texture_to_texture_list(track_data.track_textures, track_data.reflection_texture);
 	{
-		TEXTURE *texture = func_43d710(get_track_shadow_texture_id());
+		TEXTURE *texture = get_object_3d_texture_ptr_from_id(get_track_shadow_texture_id());
 
 		if (texture)
 			add_texture_to_texture_list(track_data.track_textures, texture);
 	}
 	{
-		TEXTURE *texture = func_43d710(get_track_headlight_texture_id());
+		TEXTURE *texture = get_object_3d_texture_ptr_from_id(get_track_headlight_texture_id());
 
 		if (texture)
 			add_texture_to_texture_list(track_data.track_textures, texture);
@@ -260,13 +260,13 @@ int get_track_object_number_of_fragments(object_3d_id_number object)
 	int count;
 	int number_of_placements;
 	int number_of_fragments;
-	OBJECT_3D_ID_BITS fragment_id = get_object_3d_sub_object_id_from_name(track_data.database_id, "FRAGMENT");
+	OBJECT_3D_ID_BITS fragment_id = get_object_3d_scene_link_type_id_from_name(track_data.database_id, "FRAGMENT");
 
 	if (!OBJECT_3D_ID_VALID(*(object_3d_id_number *)&fragment_id))
 		return 1;
-	placements = func_43d5b0(object);
+	placements = get_object_3d_scene_links(object);
 	number_of_fragments = 0;
-	number_of_placements = func_43d5a0(object);
+	number_of_placements = get_object_3d_number_of_scene_links(object);
 	for (count = 0; count < number_of_placements; count++)
 	{
 		if (OBJECT_3D_IDS_EQUAL(placements[count].sub_object, fragment_id))
@@ -281,12 +281,12 @@ int get_track_object_number_of_fragments(object_3d_id_number object)
 TRACK_OBJECT_PLACEMENT *get_track_object_fragment(object_3d_id_number object, int index)
 {
 	int count;
-	OBJECT_3D_ID_BITS fragment_id = get_object_3d_sub_object_id_from_name(track_data.database_id, "FRAGMENT");
+	OBJECT_3D_ID_BITS fragment_id = get_object_3d_scene_link_type_id_from_name(track_data.database_id, "FRAGMENT");
 	int number_of_placements;
 	int fragment;
-	TRACK_OBJECT_PLACEMENT *placements = func_43d5b0(object);
+	TRACK_OBJECT_PLACEMENT *placements = get_object_3d_scene_links(object);
 
-	number_of_placements = func_43d5a0(object);
+	number_of_placements = get_object_3d_number_of_scene_links(object);
 	fragment = 0;
 	for (count = 0; count < number_of_placements; count++)
 	{
@@ -316,11 +316,11 @@ TRACK_BOUNDARY_TYPES get_track_boundary_type(object_3d_id_number *id)
 // FUNCTION: 0x465390
 void set_track_object_texture_transforms(TRACK_OBJECT_INSTANCE *instance)
 {
-	int number_of_textures = func_43e0c0(instance->object);
+	int number_of_textures = get_object_3d_number_of_texture_transformations(instance->object);
 
 	if (number_of_textures)
 	{
-		object_3d_id_number *ids = func_43e0d0(instance->object);
+		object_3d_id_number *ids = get_object_3d_texture_transformation_ids(instance->object);
 		int count;
 
 		for (count = 0; count < number_of_textures; count++)
@@ -468,7 +468,7 @@ void check_track_unused_objects(void)
 		object_used[OBJECT_3D_ID_NUMBER(track_data.animations_id)] = 1;
 		for (loop = 0; loop < track_data.animations_scene->number_of_cameras; loop++)
 		{
-			id = func_43d500(track_data.database_id, func_43dc30(track_data.animations_scene->cameras[loop].camera));
+			id = get_object_3d_id_from_name(track_data.database_id, get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[loop].camera));
 			object_used[OBJECT_3D_ID_NUMBER(id)] = 1;
 		}
 	}
@@ -478,7 +478,7 @@ void check_track_unused_objects(void)
 		for (loop = 0; loop < ((TRACK_OBJECT_3D_DATABASE *)track_data.particles.scene)->number_of_placements; loop++)
 			object_used[OBJECT_3D_ID_NUMBER(((TRACK_OBJECT_3D_DATABASE *)track_data.particles.scene)->placements[loop].object)] = 1;
 	}
-	id = func_43d500(track_data.database_id, "EFFECTS");
+	id = get_object_3d_id_from_name(track_data.database_id, "EFFECTS");
 	if (OBJECT_3D_ID_VALID(id))
 		object_used[OBJECT_3D_ID_NUMBER(id)] = 1;
 	for (object = 0; object < db->number_of_objects; object++)

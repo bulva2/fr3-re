@@ -20,7 +20,7 @@
 	(result).w = (a).w + (b).w * (scale)
 
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
-extern float *func_43e200(object_3d_id_number id);
+extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
@@ -75,7 +75,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	a = 10000.0f;
 	get_3d_ground_elevation(position, &a, &height, &normal, NULL);
 	position.y = height;
-	id = func_43d500(get_misc_3d_database_id(), object_name);
+	id = get_object_3d_id_from_name(get_misc_3d_database_id(), object_name);
 	object = construct_3d_object(get_game_memory_pool(GAME_POOL_BONUS), id);
 	en = create_bonus_entity(bonus_type, &position, object, update);
 	get_4d_transformation_matrix(&viewpoint, (float)RAD(30.0), (float)RAD(15.0), 0.0f, 0.0f, 0.0f, 0.0f);
@@ -110,7 +110,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 		object->light = &green_bonus_light;
 	((BONUS_ENTITY *)en->data)->offset = offset;
 	((BONUS_ENTITY *)en->data)->interpolant = interpolant;
-	bounding_box = func_43e200(id);
+	bounding_box = get_object_3d_collision_bounds(id);
 	body = get_closest_database_body(bounding_box, &x_scale, &y_scale, &z_scale, &average_scale, id);
 	position = ((BONUS_ENTITY *)en->data)->viewpoint.position;
 	VECTOR_ADD_SCALED(position, position, normal, (bounding_box[3] - bounding_box[2]) * 0.5f + 0.25f);

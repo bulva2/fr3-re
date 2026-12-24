@@ -372,11 +372,11 @@ typedef struct
 	int record_index;
 	int number_of_playback_keys;
 	int playback_index;
-	char data_134[0x4];
-	float data_138;
+	float best_lap_time;
+	float lap_time;
 	float playback_timer;
 	float record_timer;
-	char data_144[0x4];
+	float lap_interpolant;
 	float next_record_time;
 	VECTOR spline[4];	/* two positions, then their tangents */
 	VIEWPOINT next_viewpoint;

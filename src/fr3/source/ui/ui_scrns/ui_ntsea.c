@@ -30,9 +30,9 @@ extern NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool);
 extern void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
 extern void func_492a00(NETWORK_SESSION_SEARCH *search);
 extern void func_493120(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
+extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
+extern void set_ui_object_in_sync_with_button(UI_OBJECT *value, UI_OBJECT *button);
+extern void reposition_arrows_around_text(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
 extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
 extern void deactivate_a_popup_box(void);
 extern void a_message_box_without_ok_button(wchar_t *text);
@@ -108,7 +108,7 @@ void net_search_options_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	get_ui_object(net_search_options_screen, L"MOVINGWINDOW");
 	set_ui_selected_object(net_search_options_button[SEARCH_OPTION_TRACK_TYPE]);
-	func_4a2980(obj, 0x1b8, 0, 1);
+	initialise_screen(obj, 0x1b8, 0, 1);
 	net_search_options_update();
 	net_search_options_state = 1;
 	func_493120();
@@ -169,10 +169,10 @@ void net_search_options_update(void)
 				error_printf("unhandled button id");
 				break;
 		}
-		func_4a2fd0(net_search_options_right_arrow[i], net_search_options_button[i]);
-		func_4a2fd0(net_search_options_left_arrow[i], net_search_options_button[i]);
-		func_4a2fd0(net_search_options_value[i], net_search_options_button[i]);
-		func_4a3190(net_search_options_value[i], net_search_options_left_arrow[i], net_search_options_right_arrow[i]);
+		set_ui_object_in_sync_with_button(net_search_options_right_arrow[i], net_search_options_button[i]);
+		set_ui_object_in_sync_with_button(net_search_options_left_arrow[i], net_search_options_button[i]);
+		set_ui_object_in_sync_with_button(net_search_options_value[i], net_search_options_button[i]);
+		reposition_arrows_around_text(net_search_options_value[i], net_search_options_left_arrow[i], net_search_options_right_arrow[i]);
 	}
 }
 

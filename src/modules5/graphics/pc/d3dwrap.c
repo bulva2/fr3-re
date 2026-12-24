@@ -181,9 +181,9 @@ extern int data_58c980;
 extern VECTOR data_73a700[NUMBER_OF_VERTEX_SHADER_CONSTANTS];
 extern VIEWPOINT *visual_3d_vp;
 extern void func_413110(void);
-extern void func_416480(D3D_BUFFER *indices, int base_vertex);
-extern void func_4164b0(int vertex_format);
-extern void func_4164e0(int stream, D3D_BUFFER *vertices, int vertex_size);
+extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
+extern void set_d3d_vertex_format(int vertex_format);
+extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 extern void func_416a90(int a);
 extern void func_427b30(VECTOR *constant, int index);
 extern void func_428040(int a);
@@ -313,12 +313,12 @@ void set_d3d_software_vertex_processing(int software)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to set software vertex processing: %s", get_dx_error_name(result));
 	}
-	func_416480(NULL, 0);
+	set_d3d_indices(NULL, 0);
 	func_416a90(1);
-	func_4164b0(D3DFVF_DEFAULT);
+	set_d3d_vertex_format(D3DFVF_DEFAULT);
 	func_428040(-1);
 	set_pixel_shader(-1);
-	func_4164e0(0, NULL, 0);
+	set_d3d_stream(0, NULL, 0);
 	result = data_5b36f4.device->lpVtbl->SetVertexShaderConstantF(data_5b36f4.device, 0, data_73a700, NUMBER_OF_VERTEX_SHADER_CONSTANTS);
 	if (result < 0)
 	{

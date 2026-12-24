@@ -172,16 +172,16 @@ extern OBJECT_3D_SURFACE *data_7ba4ec;
 
 extern void func_414f20(void);
 extern void func_415180(void);
-extern void FUN_00415ee0(RGB_COLOUR colour, RGB_COLOUR emissive);
-extern void func_4166d0(int state, int value);
-extern void func_4168a0(int stage, int state, int value);
+extern void set_d3d_material(RGB_COLOUR colour, RGB_COLOUR emissive);
+extern void set_d3d_render_state_without_flush(int state, int value);
+extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern TEXTURE *FUN_004182f0(void);
 extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
 extern void FUN_00427a00(int first_constant, int number_of_constants);
 extern void get_4d_projection_matrix(VIEWPOINT *m, float hither, float yonder, float width_view_angle, float height_view_angle);
-extern void FUN_0042a5b0(VIEWPOINT *result, VIEWPOINT *vp, VIEWPOINT *view);
-extern char *FUN_0043d580(OBJECT_3D_ID id);
-extern char *FUN_0043daf0(OBJECT_3D_ID id);
+extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *vp, VIEWPOINT *view);
+extern char *get_object_3d_name_from_id(OBJECT_3D_ID id);
+extern char *get_object_3d_texture_transform_name_from_id(OBJECT_3D_ID id);
 
 void func_441390(void);
 VIEWPOINT *func_441c40(OBJECT_3D_DATABASE *database, int transform);
@@ -326,7 +326,7 @@ void func_441130(int lit, char **data)
 // FUNCTION: 0x441290
 void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position)
 {
-	FUN_0042a5b0(&data_7ba380, vp, view);
+	multiply_3d_matrix_transpose_matrix(&data_7ba380, vp, view);
 	data_7ba380.xv.w = 0.0f;
 	data_7ba380.yv.w = 0.0f;
 	data_7ba380.zv.w = 0.0f;
@@ -459,7 +459,7 @@ void func_441410(int perspective)
 		white.g = 255;
 		white.b = 255;
 		white.a = 255;
-		FUN_00415ee0(white, white);
+		set_d3d_material(white, white);
 	}
 	if (active_3d_environment)
 	{
@@ -586,7 +586,7 @@ void func_441980(void)
 	emissive.g = 0;
 	emissive.b = 0;
 	emissive.a = 255;
-	FUN_00415ee0(colour, emissive);
+	set_d3d_material(colour, emissive);
 	blend = data_58f68c[data_7ba4e0.a];
 	if (blend > 0.25f)
 	{
@@ -653,7 +653,7 @@ VIEWPOINT *func_441c40(OBJECT_3D_DATABASE *database, int transform)
 	id.index = transform;
 #line 927 "\modules5\3d\pc\3dobject.c"
 	set_error_location(__FILE__, __LINE__, 0);
-	error_printf("Unable to find texture transform\n\nObject: %s\n\nTransform name: %s", FUN_0043d580(database->id), FUN_0043daf0(id));
+	error_printf("Unable to find texture transform\n\nObject: %s\n\nTransform name: %s", get_object_3d_name_from_id(database->id), get_object_3d_texture_transform_name_from_id(id));
 	return NULL;
 }
 
@@ -686,9 +686,9 @@ void func_441cd0(OBJECT_3D_DATABASE *database, int fixed_function)
 		}
 	}
 	if (fixed_function)
-		func_4168a0(0, 24, coordinates);
+		set_d3d_texture_stage_state_without_flush(0, 24, coordinates);
 	else
-		func_4168a0(0, 24, 0);
+		set_d3d_texture_stage_state_without_flush(0, 24, 0);
 }
 
 // FUNCTION: 0x441d80
@@ -734,9 +734,9 @@ void func_441e90(int mode)
 void func_441ea0(int enabled)
 {
 	if (enabled)
-		func_4166d0(22, data_58fadc);
+		set_d3d_render_state_without_flush(22, data_58fadc);
 	else
-		func_4166d0(22, 1);
+		set_d3d_render_state_without_flush(22, 1);
 }
 
 // FUNCTION: 0x441ed0

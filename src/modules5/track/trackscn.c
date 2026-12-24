@@ -576,7 +576,7 @@ void construct_track_sector_shadows(TRACK_OBJECT_INSTANCE *sector_object, TRACK_
 	}
 	else
 	{
-		shadow->texture = func_43d710(get_track_shadow_texture_id());
+		shadow->texture = get_object_3d_texture_ptr_from_id(get_track_shadow_texture_id());
 		strength *= get_car_track_shadow_height_strength_factor(shadow_caster);
 		shadow->colour.r = 0;
 		shadow->colour.g = 0;

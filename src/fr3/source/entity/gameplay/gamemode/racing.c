@@ -45,7 +45,7 @@ extern int func_49c5b0(void);
 extern int func_49c5c0(void);
 extern int func_49c5e0(void);
 extern int get_attract_mode_running(void);
-extern void func_496510(void (*function)(ENTITY *car));
+extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
@@ -85,7 +85,7 @@ void func_4f3e90(int boost)
 		racing_data.player_entity[loop] = gameplay_get_player(loop);
 	if (boost)
 	{
-		func_496510(racing_start_boost);
+		set_boost_start_function(racing_start_boost);
 		gameplay_set_cars_data_1d9(NUMBER_OF_BOOSTS);
 	}
 	set_gameplay_per_lap_function_ptr(racing_per_lap);
@@ -97,7 +97,7 @@ void func_4f3e90(int boost)
 void deinitialise_racing_gameplay(void)
 {
 	set_all_gameplay_function_ptrs_to_null();
-	func_496510(NULL);
+	set_boost_start_function(NULL);
 }
 
 // FUNCTION: 0x4f3f50

@@ -9,10 +9,9 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 extern int func_49c630(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
 extern int get_driver_profile_item_used_before(int type);
 
 #define NUM_FORD_BUTTONS 6
@@ -62,7 +61,7 @@ void ford_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_ui_selected_object(ford_buttons[selected]);
 	else
 		set_ui_selected_object(ford_buttons[1]);
-	func_4a2980(obj, 0x1bb, 1, 1);
+	initialise_screen(obj, 0x1bb, 1, 1);
 }
 
 // FUNCTION: 0x4b3d90
@@ -89,7 +88,7 @@ void ford_select_function(UI_OBJECT *obj, int arg)
 	int type = fn_get_ui_object_item_number[obj->type](obj);
 
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0x1a, type);
-	func_4a36b0(ford_screen);
+	start_screen_select_animation(ford_screen);
 	switch (type)
 	{
 		case 2:

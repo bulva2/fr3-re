@@ -91,7 +91,7 @@ void register_particle_flare_and_skid_textures(void)
 {
 	object_3d_id_number track_id = get_track_database_id();
 	object_3d_id_number misc_id = get_misc_3d_database_id();
-	TEXTURE *smoke_and_dust_texture = func_43d760(track_id, "SMOKEANDDUST");
+	TEXTURE *smoke_and_dust_texture = get_object_3d_texture_from_name(track_id, "SMOKEANDDUST");
 	TEXTURE *texture;
 
 	if (!smoke_and_dust_texture)
@@ -99,67 +99,67 @@ void register_particle_flare_and_skid_textures(void)
 #line 183 "\fr3\source\app3d\efftex.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find texture called 'SMOKEANDDUST' in track");
 	}
-	texture = func_43d760(track_id, "TYRE_SKID");
+	texture = get_object_3d_texture_from_name(track_id, "TYRE_SKID");
 	if (!texture)
 		texture = smoke_and_dust_texture;
 	set_tyremark_texture(texture, 1);
 	add_texture_to_track_textures(texture);
-	texture = func_43d760(track_id, "TYRE_DENT");
+	texture = get_object_3d_texture_from_name(track_id, "TYRE_DENT");
 	if (!texture)
 		texture = smoke_and_dust_texture;
 	set_tyremark_texture(texture, 2);
 	add_texture_to_track_textures(texture);
 	func_445990();
-	texture = func_43d760(track_id, "SUN_FLARE");
-	func_4459b0(0, texture, func_43d760(track_id, "SPECULAR_SPRITE"));
-	texture = func_43d760(track_id, "CAMERA_FLARE");
+	texture = get_object_3d_texture_from_name(track_id, "SUN_FLARE");
+	func_4459b0(0, texture, get_object_3d_texture_from_name(track_id, "SPECULAR_SPRITE"));
+	texture = get_object_3d_texture_from_name(track_id, "CAMERA_FLARE");
 	func_4459b0(1, texture, texture);
-	texture = func_43d760(track_id, "HEADLIGHT_FLARE");
+	texture = get_object_3d_texture_from_name(track_id, "HEADLIGHT_FLARE");
 	func_4459b0(2, texture, texture);
-	texture = func_43d760(track_id, "REARLIGHT_FLARE");
+	texture = get_object_3d_texture_from_name(track_id, "REARLIGHT_FLARE");
 	func_4459b0(3, texture, texture);
-	texture = func_43d760(track_id, "CAMERA_FLARE");
+	texture = get_object_3d_texture_from_name(track_id, "CAMERA_FLARE");
 	func_4459b0(4, texture, texture);
-	func_4459c0(0, func_43d760(track_id, "LENSE_REFLECTION"));
-	func_4459c0(1, func_43d760(track_id, "LENSE_REFLECTION2"));
+	func_4459c0(0, get_object_3d_texture_from_name(track_id, "LENSE_REFLECTION"));
+	func_4459c0(1, get_object_3d_texture_from_name(track_id, "LENSE_REFLECTION2"));
 	func_4459b0(1, get_track_lights_texture(), 0);
 	func_4699d0(dust_texture_slot, smoke_and_dust_texture);
-	texture = func_43d760(misc_id, "TYRE");
+	texture = get_object_3d_texture_from_name(misc_id, "TYRE");
 	if (texture)
 		func_4699d0(tyre_smoke_texture_slot, texture);
 	else
 		func_4699d0(tyre_smoke_texture_slot, smoke_and_dust_texture);
-	texture = func_43d760(misc_id, "EXHAUST");
+	texture = get_object_3d_texture_from_name(misc_id, "EXHAUST");
 	if (texture)
 		func_4699d0(exhaust_texture_slot, texture);
 	else
 		func_4699d0(exhaust_texture_slot, smoke_and_dust_texture);
-	texture = func_43d760(misc_id, "BOOST");
+	texture = get_object_3d_texture_from_name(misc_id, "BOOST");
 	if (!texture)
 	{
 #line 319 "\fr3\source\app3d\efftex.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find boost texture");
 	}
 	func_4699d0(boost_texture_slot, texture);
-	texture = func_43d760(track_id, "GRASS");
+	texture = get_object_3d_texture_from_name(track_id, "GRASS");
 	if (!texture)
 	{
 #line 331 "\fr3\source\app3d\efftex.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find grass texture");
 	}
 	func_4699d0(grass_texture_slot, texture);
-	func_4699d0(spark_texture_slot, func_43d760(track_id, "SPARK"));
-	texture = func_43d760(track_id, "SPRAY");
+	func_4699d0(spark_texture_slot, get_object_3d_texture_from_name(track_id, "SPARK"));
+	texture = get_object_3d_texture_from_name(track_id, "SPRAY");
 	if (texture)
 		func_4699d0(spray_texture_slot, texture);
 	else
 		func_4699d0(spray_texture_slot, smoke_and_dust_texture);
-	texture = func_43d760(track_id, "FIRE");
+	texture = get_object_3d_texture_from_name(track_id, "FIRE");
 	if (texture)
 		func_4699d0(fire_texture_slot, texture);
 	else
 		func_4699d0(fire_texture_slot, smoke_and_dust_texture);
-	texture = func_43d760(track_id, "STREAM");
+	texture = get_object_3d_texture_from_name(track_id, "STREAM");
 	if (texture)
 		func_4699d0(stream_texture_slot, texture);
 	else

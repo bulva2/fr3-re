@@ -7,9 +7,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
-
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
+#include <ui_funcs.h>
 
 void language_screen_notify_function(UI_OBJECT *obj, int arg);
 void language_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -73,7 +71,7 @@ void language_screen_notify_function(UI_OBJECT *obj, int arg)
 		UI_OBJECT *title;
 
 		set_ui_selected_object(button[1]);
-		func_4a2a30(obj, 1, 0);
+		initialise_race_screen(obj, 1, 0);
 		set_ui_selected_object(button[1]);
 		title = get_ui_object(obj, L"TITLE");
 		fn_set_ui_object_text_enum[title->type](title, 0x2d8);
@@ -92,7 +90,7 @@ UI_OBJECT *get_ui_language_screen(void)
 // FUNCTION: 0x4b7320
 void language_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
-	func_4a3da0(language_screen, obj, 0, 0, 0);
+	move_menubar(language_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4b7340

@@ -22,7 +22,7 @@
 
 extern void load_ui_graphics(void);
 extern void destroy_ui_graphics(void);
-extern void func_496110(int player_enum, int event_set);
+extern void create_application_control_objects(int player_enum, int event_set);
 extern void disable_events(void);
 extern int get_ui_error_screen_drawable(void);
 extern int func_49c500(void);
@@ -233,7 +233,7 @@ void set_player_enum_for_next_push_events_only(int player_enum)
 // FUNCTION: 0x4a5430
 void ui_events(void)
 {
-	func_496110(events_player_enum, 5);
+	create_application_control_objects(events_player_enum, 5);
 	events_player_enum = 0;
 }
 

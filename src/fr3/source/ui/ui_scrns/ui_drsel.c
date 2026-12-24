@@ -13,15 +13,13 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern int get_current_driver_profile_index(void);
 extern void set_driver_profile_to_default_values(int index);
 extern int get_driver_profile_used_flag(int index);
 extern wchar_t *get_driver_profile_name(int index);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern void *get_enter_graphic(void);
 extern void *get_key_c_graphic(void);
 
@@ -72,7 +70,7 @@ void drsel_screen_notify_function(UI_OBJECT *obj, int arg)
 		if (index < 0 || index >= NUM_DRSEL_BUTTONS)
 			index = 0;
 		set_ui_selected_object(drsel_slot_array[index]);
-		func_4a2980(obj, 0x1a5, 1, 0);
+		initialise_screen(obj, 0x1a5, 1, 0);
 		fn_set_ui_object_texture_graphic[drsel_select_graphic->type](drsel_select_graphic, get_enter_graphic());
 		fn_set_ui_object_texture_graphic[drsel_delete_graphic->type](drsel_delete_graphic, get_key_c_graphic());
 		drsel_update_texts();
@@ -97,7 +95,7 @@ void drsel_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
 	if (!arg)
 		drsel_update_texts();
-	func_4a3da0(drsel_screen, obj, 0, 0, 0);
+	move_menubar(drsel_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4b2da0
@@ -181,19 +179,19 @@ void drsel_update_texts(void)
 	if (index >= NUM_DRSEL_BUTTONS)
 	{
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text(0x47d));
-		func_4a36a0(drsel_screen, 0x64a);
+		initialise_help_bar_system(drsel_screen, 0x64a);
 	}
 	else if (index < 0)
 	{
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text(0x47e));
-		func_4a36a0(drsel_screen, 0x64d);
+		initialise_help_bar_system(drsel_screen, 0x64d);
 	}
 	else if (get_driver_profile_used_flag(index))
 	{
 		wchar_t *profile = get_driver_profile_name(index);
 
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text_with_name(0x47f, profile));
-		func_4a36a0(drsel_screen, 0x14a);
+		initialise_help_bar_system(drsel_screen, 0x14a);
 		used = 1;
 	}
 	else
@@ -201,7 +199,7 @@ void drsel_update_texts(void)
 		wchar_t *profile = get_driver_profile_name(index);
 
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text(0x480));
-		func_4a36a0(drsel_screen, 0x64c);
+		initialise_help_bar_system(drsel_screen, 0x64c);
 	}
 	for (i = 0; i < NUM_DRSEL_BUTTONS; i++)
 	{

@@ -229,7 +229,7 @@ extern VECTOR *vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern RGB_COLOUR func_418040(TEXTURE *texture);
-extern float *func_43e200(object_3d_id_number id);
+extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void set_skid_texture_v(float alpha);
 extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
 extern VECTOR get_track_light_direction(void);
@@ -242,17 +242,17 @@ extern RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(TERRAIN_CACHE *terr
 extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, TERRAIN_CACHE *terrain_cache);
 extern void *get_particle_effect_type(char *name);
 extern void func_46d240(VECTOR *position, VECTOR *velocity);
-extern void *func_46d7c0(char *name, int number_of_types);
-extern void *func_46d800(void *emitter, void *type);
-extern void func_46db80(void *emitter);
-extern void func_46dc40(void *emitter);
-extern void func_46dc70(void *emitter);
-extern void func_46e8a0(void *emitter, VECTOR *velocity);
-extern void func_46e920(void *emitter, float rate);
-extern void func_46e930(void *emitter, int index, float size);
-extern void func_46e980(void *emitter, VECTOR *position);
-extern void func_46e9a0(void *emitter, int index, RGB_COLOUR start_colour, RGB_COLOUR end_colour, int x);
-extern void func_46ea30(void *emitter, int height);
+extern void *create_particle_emitter(char *name, int number_of_types);
+extern void *add_particle_emitter_type(void *emitter, void *type);
+extern void destroy_particle_emitter(void *emitter);
+extern void reset_particle_emitter(void *emitter);
+extern void particle_emitter_enable(void *emitter);
+extern void particle_emitter_set_velocity(void *emitter, VECTOR *velocity);
+extern void particle_emitter_set_rate(void *emitter, float rate);
+extern void particle_emitter_set_life(void *emitter, int index, float size);
+extern void particle_emitter_set_position(void *emitter, VECTOR *position);
+extern void particle_emitter_set_colour(void *emitter, int index, RGB_COLOUR start_colour, RGB_COLOUR end_colour, int x);
+extern void particle_emitter_set_growth(void *emitter, int height);
 extern int get_tyremark_surface_wheel_effect(int surface_type, int skidding);
 extern TYREMARK *add_to_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
 extern void move_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right);
@@ -382,7 +382,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 		{
 			if (particles_enabled)
 				update_wheel_smoke_strength(current_wheel, delta_time);
-			func_46dc40(current_wheel->wheel_effect_info->emitter);
+			reset_particle_emitter(current_wheel->wheel_effect_info->emitter);
 		}
 	}
 	if (particles_enabled)
@@ -609,7 +609,7 @@ WHEEL_EFFECT_DATA *create_car_wheel_effect_data(void)
 		void *rubber_type;
 
 		effect_data[count].terrain_cache = create_3d_ground_elevation_cache(pool);
-		effect_data[count].emitter = func_46d7c0("Car Wheel Emitter", 9);
+		effect_data[count].emitter = create_particle_emitter("Car Wheel Emitter", 9);
 		grass_type = get_particle_effect_type("GRASS");
 		sand_type = get_particle_effect_type("SAND");
 		sand_low_type = get_particle_effect_type("SAND_LOW");
@@ -619,15 +619,15 @@ WHEEL_EFFECT_DATA *create_car_wheel_effect_data(void)
 		mud_low_type = get_particle_effect_type("MUD_LOW");
 		stream_type = get_particle_effect_type("STREAM");
 		rubber_type = get_particle_effect_type("RUBBER");
-		effect_data[count].grass_emitter = func_46d800(effect_data[count].emitter, grass_type);
-		effect_data[count].sand_emitter = func_46d800(effect_data[count].emitter, sand_type);
-		effect_data[count].sand_low_emitter = func_46d800(effect_data[count].emitter, sand_low_type);
-		effect_data[count].snow_emitter = func_46d800(effect_data[count].emitter, snow_type);
-		effect_data[count].snow_low_emitter = func_46d800(effect_data[count].emitter, snow_low_type);
-		effect_data[count].mud_emitter = func_46d800(effect_data[count].emitter, mud_type);
-		effect_data[count].mud_low_emitter = func_46d800(effect_data[count].emitter, mud_low_type);
-		effect_data[count].stream_emitter = func_46d800(effect_data[count].emitter, stream_type);
-		effect_data[count].rubber_emitter = func_46d800(effect_data[count].emitter, rubber_type);
+		effect_data[count].grass_emitter = add_particle_emitter_type(effect_data[count].emitter, grass_type);
+		effect_data[count].sand_emitter = add_particle_emitter_type(effect_data[count].emitter, sand_type);
+		effect_data[count].sand_low_emitter = add_particle_emitter_type(effect_data[count].emitter, sand_low_type);
+		effect_data[count].snow_emitter = add_particle_emitter_type(effect_data[count].emitter, snow_type);
+		effect_data[count].snow_low_emitter = add_particle_emitter_type(effect_data[count].emitter, snow_low_type);
+		effect_data[count].mud_emitter = add_particle_emitter_type(effect_data[count].emitter, mud_type);
+		effect_data[count].mud_low_emitter = add_particle_emitter_type(effect_data[count].emitter, mud_low_type);
+		effect_data[count].stream_emitter = add_particle_emitter_type(effect_data[count].emitter, stream_type);
+		effect_data[count].rubber_emitter = add_particle_emitter_type(effect_data[count].emitter, rubber_type);
 	}
 	return effect_data;
 }
@@ -641,7 +641,7 @@ void destroy_car_wheel_effect_data(WHEEL_EFFECT_DATA *wheel_effect_data)
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
 		destroy_3d_ground_elevation_cache(pool, wheel_effect_data[count].terrain_cache);
-		func_46db80(wheel_effect_data[count].emitter);
+		destroy_particle_emitter(wheel_effect_data[count].emitter);
 	}
 	safe_free(get_game_memory_pool(WHEEL_EFFECT_MEMORY_POOL), wheel_effect_data);
 }
@@ -653,7 +653,7 @@ void reset_car_wheel_effect_data(WHEEL_EFFECT_DATA *wheel_effect_data)
 
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 		if (wheel_effect_data[count].emitter)
-			func_46dc40(wheel_effect_data[count].emitter);
+			reset_particle_emitter(wheel_effect_data[count].emitter);
 }
 
 // FUNCTION: 0x5188b0
@@ -825,12 +825,12 @@ void emit_wheel_smoke(WHEEL_EFFECT_WORK *wheel)
 			position.y -= side.y;
 			position.z -= side.z;
 			position.w -= side.w;
-			func_46dc70(emitter);
-			func_46e980(emitter, &position);
-			func_46e8a0(emitter, &velocity);
-			func_46e9a0(emitter, 0, end_colour, light_colour, 1);
-			func_46e920(emitter, rate);
-			func_46e930(emitter, 0, size);
+			particle_emitter_enable(emitter);
+			particle_emitter_set_position(emitter, &position);
+			particle_emitter_set_velocity(emitter, &velocity);
+			particle_emitter_set_colour(emitter, 0, end_colour, light_colour, 1);
+			particle_emitter_set_rate(emitter, rate);
+			particle_emitter_set_life(emitter, 0, size);
 		}
 	}
 }
@@ -847,15 +847,15 @@ void emit_wheel_grass(WHEEL_EFFECT_WORK *wheel)
 	if (wheel->speed < 4.0f || wheel->spin < 20.0f)
 		return;
 	emitter = wheel_effect_info->grass_emitter;
-	func_46dc70(emitter);
+	particle_emitter_enable(emitter);
 	colour = wheel->texture_colour;
 	colour.a = 200;
 	VECTOR_COPY(position, wheel->position);
 	VECTOR_SCALE(velocity, car_attitude->zv, -2.5f);
 	velocity.y = 2.0f;
-	func_46e980(emitter, &position);
-	func_46e8a0(emitter, &velocity);
-	func_46e9a0(emitter, 0, colour, colour, 0);
+	particle_emitter_set_position(emitter, &position);
+	particle_emitter_set_velocity(emitter, &velocity);
+	particle_emitter_set_colour(emitter, 0, colour, colour, 0);
 }
 
 // FUNCTION: 0x519380
@@ -875,15 +875,15 @@ void emit_wheel_snow(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
 
-		func_46dc70(emitter);
+		particle_emitter_enable(emitter);
 		colour = get_smoke_colour(wheel->vertex_colour);
 		colour = get_particle_effect_light_modified_colour(wheel->en, colour, 0.75f);
 		colour = scale_rgb_colour(colour, 1.4f);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
-		func_46e980(emitter, &position);
-		func_46e8a0(emitter, &velocity);
-		func_46e9a0(emitter, 0, colour, colour, 0);
+		particle_emitter_set_position(emitter, &position);
+		particle_emitter_set_velocity(emitter, &velocity);
+		particle_emitter_set_colour(emitter, 0, colour, colour, 0);
 	}
 	else
 	{
@@ -892,7 +892,7 @@ void emit_wheel_snow(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
 
-		func_46dc70(emitter);
+		particle_emitter_enable(emitter);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		colour = get_smoke_colour(wheel->vertex_colour);
@@ -907,9 +907,9 @@ void emit_wheel_snow(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 				VECTOR_SCALE2(side, car_attitude->xv, -wheel->speed * 0.1f);
 			VECTOR_ADD(velocity, velocity, side);
 		}
-		func_46e980(emitter, &position);
-		func_46e8a0(emitter, &velocity);
-		func_46e9a0(emitter, 0, start_colour, end_colour, 0);
+		particle_emitter_set_position(emitter, &position);
+		particle_emitter_set_velocity(emitter, &velocity);
+		particle_emitter_set_colour(emitter, 0, start_colour, end_colour, 0);
 	}
 }
 
@@ -934,7 +934,7 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		RGB_COLOUR colour;
 		RGB_COLOUR end_colour3;
 
-		func_46dc70(emitter);
+		particle_emitter_enable(emitter);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		end_colour = get_smoke_colour(wheel->vertex_colour);
@@ -945,15 +945,15 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		end_colour3 = scale_rgb_colour(end_colour, 1.05f);
 		start_colour3 = end_colour3;
 		end_colour2 = start_colour2;
-		func_46e980(emitter, &position);
-		func_46e8a0(emitter, &velocity);
-		func_46e9a0(emitter, 0, start_colour, end_colour, 0);
-		func_46e9a0(emitter, 1, start_colour2, end_colour2, 0);
-		func_46e9a0(emitter, 2, start_colour3, end_colour3, 0);
+		particle_emitter_set_position(emitter, &position);
+		particle_emitter_set_velocity(emitter, &velocity);
+		particle_emitter_set_colour(emitter, 0, start_colour, end_colour, 0);
+		particle_emitter_set_colour(emitter, 1, start_colour2, end_colour2, 0);
+		particle_emitter_set_colour(emitter, 2, start_colour3, end_colour3, 0);
 		if (wheel->index < 2)
-			func_46ea30(emitter, 0);
+			particle_emitter_set_growth(emitter, 0);
 		else
-			func_46ea30(emitter, get_mud_height(wheel->car));
+			particle_emitter_set_growth(emitter, get_mud_height(wheel->car));
 	}
 	else
 	{
@@ -966,7 +966,7 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		RGB_COLOUR colour;
 		RGB_COLOUR end_colour2;
 
-		func_46dc70(emitter);
+		particle_emitter_enable(emitter);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		colour = get_smoke_colour(wheel->vertex_colour);
@@ -984,15 +984,15 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 				VECTOR_SCALE2(side, car_attitude->xv, -wheel->speed * 0.1f);
 			VECTOR_ADD(velocity, velocity, side);
 		}
-		func_46e980(emitter, &position);
-		func_46e8a0(emitter, &velocity);
-		func_46e9a0(emitter, 0, end_colour, start_colour, 0);
-		func_46e9a0(emitter, 1, start_colour2, end_colour2, 0);
-		func_46e9a0(emitter, 2, start_colour3, end_colour3, 0);
+		particle_emitter_set_position(emitter, &position);
+		particle_emitter_set_velocity(emitter, &velocity);
+		particle_emitter_set_colour(emitter, 0, end_colour, start_colour, 0);
+		particle_emitter_set_colour(emitter, 1, start_colour2, end_colour2, 0);
+		particle_emitter_set_colour(emitter, 2, start_colour3, end_colour3, 0);
 		if (wheel->index < 2)
-			func_46ea30(emitter, 0);
+			particle_emitter_set_growth(emitter, 0);
 		else
-			func_46ea30(emitter, get_mud_height(wheel->car));
+			particle_emitter_set_growth(emitter, get_mud_height(wheel->car));
 	}
 }
 
@@ -1013,15 +1013,15 @@ void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
 
-		func_46dc70(emitter);
+		particle_emitter_enable(emitter);
 		colour = get_smoke_colour(wheel->vertex_colour);
 		colour = get_particle_effect_light_modified_colour(wheel->en, colour, 0.75f);
 		colour = scale_rgb_colour(colour, 1.4f);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
-		func_46e980(emitter, &position);
-		func_46e8a0(emitter, &velocity);
-		func_46e9a0(emitter, 0, colour, colour, 0);
+		particle_emitter_set_position(emitter, &position);
+		particle_emitter_set_velocity(emitter, &velocity);
+		particle_emitter_set_colour(emitter, 0, colour, colour, 0);
 	}
 	else
 	{
@@ -1030,7 +1030,7 @@ void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
 
-		func_46dc70(emitter);
+		particle_emitter_enable(emitter);
 		VECTOR_COPY(position, wheel->position);
 		VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 		colour = get_smoke_colour(wheel->vertex_colour);
@@ -1045,9 +1045,9 @@ void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 				VECTOR_SCALE2(side, car_attitude->xv, -wheel->speed * 0.1f);
 			VECTOR_ADD(velocity, velocity, side);
 		}
-		func_46e980(emitter, &position);
-		func_46e8a0(emitter, &velocity);
-		func_46e9a0(emitter, 0, start_colour, end_colour, 0);
+		particle_emitter_set_position(emitter, &position);
+		particle_emitter_set_velocity(emitter, &velocity);
+		particle_emitter_set_colour(emitter, 0, start_colour, end_colour, 0);
 	}
 }
 
@@ -1063,7 +1063,7 @@ void emit_wheel_stream(WHEEL_EFFECT_WORK *wheel)
 	if (wheel->speed < 4.0f || wheel->spin < 20.0f)
 		return;
 	emitter = wheel_effect_info->stream_emitter;
-	func_46dc70(emitter);
+	particle_emitter_enable(emitter);
 	VECTOR_COPY(position, wheel->position);
 	VECTOR_SCALE(velocity, wheel->direction, wheel->speed * 0.5f);
 	if (wheel->index == 0 || wheel->index == 2)
@@ -1081,8 +1081,8 @@ void emit_wheel_stream(WHEEL_EFFECT_WORK *wheel)
 		vector_xyz_normalise_function(&velocity, &velocity);
 		VECTOR_SCALE(velocity, velocity, wheel->speed * (1.0f / 65.0f) * 3.0f);
 	}
-	func_46e980(emitter, &position);
-	func_46e8a0(emitter, &velocity);
+	particle_emitter_set_position(emitter, &position);
+	particle_emitter_set_velocity(emitter, &velocity);
 }
 
 // FUNCTION: 0x519c20
@@ -1109,7 +1109,7 @@ int get_wheel_surface_type_colour(TERRAIN_CACHE *terrain_cache, RGB_COLOUR *text
 	if (!OBJECT_3D_ID_VALID(texture_id))
 		return 0;
 	*vertex_col = get_3d_ground_last_elevation_vertex_colour(terrain_cache);
-	texture = func_43d710(texture_id);
+	texture = get_object_3d_texture_ptr_from_id(texture_id);
 	surface_type = data_8f20b0[(unsigned int)texture_id >> 16];
 	if (texture)
 		*texture_col = func_418040(texture);
@@ -1240,7 +1240,7 @@ RGB_COLOUR get_smoke_colour(RGB_COLOUR surface_colour)
 int get_mud_height(CAR_MODEL_STATE *car)
 {
 	float height = car->model->wheels[2].contact->height;
-	float *object = func_43e200(((CAR_EFFECT_ENTITY *)car->model->en->data)->object_id);
+	float *object = get_object_3d_collision_bounds(((CAR_EFFECT_ENTITY *)car->model->en->data)->object_id);
 
 	if (height - object[4] > 0.9f)
 		return 3;

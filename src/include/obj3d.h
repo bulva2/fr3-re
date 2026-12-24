@@ -25,10 +25,10 @@ typedef struct
 
 extern object_3d_id_number func_438740(MEMORY_POOL pool, char *filename);		/* load a database */
 extern void func_43aaa0(MEMORY_POOL pool, object_3d_id_number id, int flags);		/* unload one */
-extern object_3d_id_number func_43d500(object_3d_id_number id, char *name);			/* an object's id from its name */
-extern object_3d_id_number func_43d650(object_3d_id_number id, char *name);			/* a texture's id from its name */
-extern TEXTURE *func_43d710(object_3d_id_number id);								/* a texture from its id */
-extern TEXTURE *func_43d760(object_3d_id_number id, char *name);					/* a texture from its name */
+extern object_3d_id_number get_object_3d_id_from_name(object_3d_id_number id, char *name);			/* an object's id from its name */
+extern object_3d_id_number get_object_3d_texture_id_from_name(object_3d_id_number id, char *name);			/* a texture's id from its name */
+extern TEXTURE *get_object_3d_texture_ptr_from_id(object_3d_id_number id);								/* a texture from its id */
+extern TEXTURE *get_object_3d_texture_from_name(object_3d_id_number id, char *name);					/* a texture from its name */
 extern void func_443550(int x);
 
 #endif

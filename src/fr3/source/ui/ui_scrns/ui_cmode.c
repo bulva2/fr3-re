@@ -12,15 +12,13 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 extern LINKED_LIST *get_gameplay_database(void);
 extern int get_reward_unlocked(int type, int index);
 extern int func_49c610(void);
 extern int func_49c6a0(void);
 extern int get_driver_profile_item_used_before(int type);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a36b0(UI_OBJECT *screen);
 extern void a_message_box_with_function(wchar_t *text, void (*function)(void));
 
 #define NUM_CMODE_BUTTONS 12
@@ -123,7 +121,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 		button = get_ui_object(cmode_screen, name);
 		fn_set_ui_object_drawable[button->type](button, 0);
 	}
-	func_4a2980(obj, 0x1b9, 1, 1);
+	initialise_screen(obj, 0x1b9, 1, 1);
 	if (func_49c6a0() == 1)
 		return;
 	if (mode == 3)
@@ -164,7 +162,7 @@ void cmode_button_highlighted_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_text_enum[cmode_mode_description->type](cmode_mode_description, data->description_text);
 	else
 		fn_set_ui_object_text_enum[cmode_mode_description->type](cmode_mode_description, data->howto_text);
-	func_4a36a0(cmode_screen, data->help_text);
+	initialise_help_bar_system(cmode_screen, data->help_text);
 	cmode_selected_mode = list_element;
 	reset_time_values(cmode_mode_name);
 	reset_time_values(cmode_mode_description);
@@ -185,7 +183,7 @@ void cmode_select_function(UI_OBJECT *obj, int arg)
 		return;
 	}
 	add_ui_data_item_int(get_ui_data_output_ptr(), 6, (int)list_element);
-	func_4a36b0(cmode_screen);
+	start_screen_select_animation(cmode_screen);
 	play_application_direct_speech(data->speech_type);
 }
 

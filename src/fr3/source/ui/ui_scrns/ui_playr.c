@@ -7,11 +7,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
-
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36a0(UI_OBJECT *screen, int text);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
+#include <ui_funcs.h>
 
 void player_screen_notify_function(UI_OBJECT *obj, int arg);
 void player_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -50,7 +46,7 @@ void player_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_ui_selected_object(player_button[player_button_id]);
 	else
 		set_ui_selected_object(player_button[0]);
-	func_4a2980(obj, 0x1b0, 1, 1);
+	initialise_screen(obj, 0x1b0, 1, 1);
 }
 
 // FUNCTION: 0x4bd5a0
@@ -71,10 +67,10 @@ void player_button_highlighted_function(UI_OBJECT *obj, int arg)
 	switch (button_id)
 	{
 		case 0:
-			func_4a36a0(ui_player_screen, 0x62a);
+			initialise_help_bar_system(ui_player_screen, 0x62a);
 			break;
 		case 1:
-			func_4a36a0(ui_player_screen, 0x62b);
+			initialise_help_bar_system(ui_player_screen, 0x62b);
 			break;
 		default:
 #line 130 "\fr3\source\ui\ui_scrns\ui_playr.c"
@@ -82,7 +78,7 @@ void player_button_highlighted_function(UI_OBJECT *obj, int arg)
 			error_printf("unhandled player index to set help text %d", button_id);
 			break;
 	}
-	func_4a3da0(ui_player_screen, obj, 0, 0, 0);
+	move_menubar(ui_player_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4bd630
@@ -94,12 +90,12 @@ void player_select_function(UI_OBJECT *obj, int arg)
 	if (!button_id)
 	{
 		play_application_direct_speech(0xbf);
-		func_4a36b0(ui_player_screen);
+		start_screen_select_animation(ui_player_screen);
 	}
 	else
 	{
 		play_application_direct_speech(0xc0);
-		func_4a36b0(ui_player_screen);
+		start_screen_select_animation(ui_player_screen);
 	}
 }
 

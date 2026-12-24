@@ -16,9 +16,9 @@
 
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 
-extern void func_415b30(int a, int b, int c, int d);
-extern void func_4162a0(TEXTURE *texture);
-extern void func_416530(int state, int value);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
+extern void set_d3d_gouraud_texture_shading(TEXTURE *texture);
+extern void set_d3d_render_state(int state, int value);
 extern void draw_shaded_textured_polygon(VERTEX *polygon);
 
 void set_speed_streak_render_state(TEXTURE *texture);
@@ -256,8 +256,8 @@ void draw_speed_streaks(float x1, float y1, float x2, float y2, float centre_x, 
 // FUNCTION: 0x44dda0
 void set_speed_streak_render_state(TEXTURE *texture)
 {
-	func_415b30(1, 0, 0, 0);
-	func_416530(0x13, 2);
-	func_416530(0x14, 2);
-	func_4162a0(texture);
+	set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
+	set_d3d_render_state(0x13, 2);
+	set_d3d_render_state(0x14, 2);
+	set_d3d_gouraud_texture_shading(texture);
 }

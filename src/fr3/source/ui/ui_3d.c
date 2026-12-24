@@ -11,6 +11,7 @@
 #include <3denvset.h>
 #include <ui_3d.h>
 #include <matrix.h>
+#include <ui_funcs.h>
 
 #define GAME_POOL_UI_3D_DATABASE 6
 #define GAME_POOL_UI_3D 0x46
@@ -36,14 +37,12 @@ extern object_3d_id_number func_4387a0(MEMORY_POOL pool, char *filename);	/* sta
 extern int func_438950(object_3d_id_number id);								/* has it been loaded? */
 extern INSTANCE_3D *func_4f7a20(int pool, object_3d_id_number id);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
-extern void func_43e2f0(MEMORY_POOL pool, INSTANCE_3D *instance);
+extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern void func_4a6f70(int livery, struct DATABASE_CAR_STRUCT *car, INSTANCE_3D *instance);
 extern void func_4a6ff0(INSTANCE_3D *instance, object_3d_id_number id);
 extern void func_428fa0(void);
 extern int func_428ec0(void);
-extern void func_4a41d0(UI_OBJECT *obj);									/* the main view covers this widget */
-extern void func_4a42b0(void);												/* and the whole screen again */
 extern void func_51aab0(INSTANCE_3D *instance);
 
 void load_ui_3d_object(UI_3D_OBJECT *object);
@@ -128,14 +127,14 @@ void create_ui_3d_object_instances(UI_3D_OBJECT *object)
 		char shadow_name[128];
 		object_3d_id_number shadow_id;
 
-		object->instance = func_4f7a20(GAME_POOL_UI_3D, func_43d500(object->database_id.number, object->name));
+		object->instance = func_4f7a20(GAME_POOL_UI_3D, get_object_3d_id_from_name(object->database_id.number, object->name));
 		safe_sprintf(shadow_name, sizeof(shadow_name), "%s_SHADOW", object->name);
-		shadow_id = func_43d500(object->database_id.number, shadow_name);
+		shadow_id = get_object_3d_id_from_name(object->database_id.number, shadow_name);
 		if (OBJECT_3D_ID_VALID(shadow_id))
 			object->shadow_instance = func_4f7a20(GAME_POOL_UI_3D, shadow_id);
 	}
 	else
-		object->instance = func_4f7a20(GAME_POOL_UI_3D, func_43d500(get_misc_3d_database_id(), object->name));
+		object->instance = func_4f7a20(GAME_POOL_UI_3D, get_object_3d_id_from_name(get_misc_3d_database_id(), object->name));
 	if (object->is_car)
 	{
 		struct DATABASE_CAR_STRUCT *car = object->car;
@@ -143,9 +142,9 @@ void create_ui_3d_object_instances(UI_3D_OBJECT *object)
 		func_4a6f70(object->livery, car, object->instance);
 		func_4a6ff0(object->instance, object->database_id.number);
 	}
-	func_43e2f0(get_game_memory_pool(GAME_POOL_UI_3D), object->instance);
+	set_object_3d_texture_cache_information(get_game_memory_pool(GAME_POOL_UI_3D), object->instance);
 	if (object->shadow_instance)
-		func_43e2f0(get_game_memory_pool(GAME_POOL_UI_3D), object->shadow_instance);
+		set_object_3d_texture_cache_information(get_game_memory_pool(GAME_POOL_UI_3D), object->shadow_instance);
 	if (object->loaded_function)
 		object->loaded_function(object);
 }
@@ -235,7 +234,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 	set_application_render_target_drawable(0, RENDER_TARGET_MAIN, 1);
 	set_application_render_target_viewpoint(0, RENDER_TARGET_MAIN, &vis_vp);
 	set_application_render_target_subject_viewpoint(0, RENDER_TARGET_MAIN, &vis_vp);
-	func_4a41d0(object->obj);
+	set_draw_area_to_ui_object(object->obj);
 	set_application_render_target_view_angle(0, RENDER_TARGET_MAIN, view_angle, VIEW_ANGLE_MODE_4_3);
 	update_render_target_system();
 	if (object->reflection)
@@ -269,7 +268,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 	func_51aab0(object->instance);
 	if (!valid)
 		destroy_application_render_target(0, RENDER_TARGET_MAIN);
-	func_4a42b0();
+	reset_draw_area();
 	update_render_target_system();
 	if (!func_428ec0())
 	{

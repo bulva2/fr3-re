@@ -16,7 +16,7 @@ extern void func_414f20(void);
 extern void func_414f60(D3D_BUFFER_SLOT *slot);
 extern void func_415090(D3D_BUFFER_SLOT *slot);
 extern void func_415180(void);
-extern void func_416910(D3D_SLOT_KEY *key);
+extern void get_d3d_texture_key(D3D_SLOT_KEY *key);
 
 void func_416bb0(void);
 void func_416d60(void);
@@ -93,7 +93,7 @@ void func_416bb0(void)
 	int found = 0;
 	int largest = 0;
 
-	func_416910(&key);
+	get_d3d_texture_key(&key);
 	for (i = 0; i < 128; i++)
 	{
 		if (data_5b37a0[i].vertex_data)
@@ -159,7 +159,7 @@ void func_416d60(void)
 	int found = 0;
 	int largest = 0;
 
-	func_416910(&key);
+	get_d3d_texture_key(&key);
 	for (i = 0; i < 128; i++)
 	{
 		if (data_5b4da0[i].vertex_data)

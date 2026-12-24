@@ -353,9 +353,9 @@ extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, 
 extern void func_5296c0(float interpolant, int vertex, float offset, VECTOR *position);
 extern void get_3d_skew_matrix(VIEWPOINT *result, VECTOR *v);
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
-extern void func_497220(ENTITY *en);
-extern void func_497240(ENTITY *en);
-extern void func_497260(ENTITY *en);
+extern void call_boost_start_function(ENTITY *en);
+extern void call_boost_stop_function(ENTITY *en);
+extern void call_boost_use_function(ENTITY *en);
 extern void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int unused);
 extern TRACK_LENGTH_DATA *data_8f9e70;
 extern GAMEPLAY_FUNCTION get_gameplay_per_checkpoint_function_ptr(void);
@@ -363,21 +363,21 @@ extern void update_car_vibrations(CAR_MODEL *car_model);
 extern void func_514630(CAR_MODEL *car_model);
 extern void func_5144e0(CAR_MODEL *car_model);
 extern void func_500dd0(CAR_PHYSICS *physics, int value, ENTITY *en);
-extern DATABASE_TYRE *func_4de030(ENTITY *en);
-extern float func_4e8ae0(ENTITY *car_en);
-extern float func_4e8bb0(ENTITY *car_en, ENTITY *car_ahead_en);
+extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
+extern float get_car_offset_from_centre_line(ENTITY *car_en);
+extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en);
 extern void func_4fe5c0(VECTOR *point, VECTOR *direction, float force, int flags, CAR_PHYSICS *physics);
 extern float data_5948c0;
 extern float data_594b00;
 extern float data_594b04;
 extern float data_5948ac;
 extern int func_49c610(void);
-extern void func_496c70(CAR_MODEL *car_model, int unused);
-extern void func_496c80(CAR_MODEL *car_model, int unused);
+extern void model_clutch_on(CAR_MODEL *car_model, int unused);
+extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
-extern void func_496c70(CAR_MODEL *car_model, int unused);
-extern void func_496c80(CAR_MODEL *car_model, int unused);
+extern void model_clutch_on(CAR_MODEL *car_model, int unused);
+extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern int func_49c660(void);
@@ -385,8 +385,8 @@ extern LINKED_LIST_ELEMENT *func_49c790(void);
 extern void func_52dbf0(int controller, int sound);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void func_42aec0(VECTOR *out, float angle);
-extern void func_496c70(CAR_MODEL *car_model, int unused);
-extern void func_496c80(CAR_MODEL *car_model, int unused);
+extern void model_clutch_on(CAR_MODEL *car_model, int unused);
+extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern int get_object_fader_active(void *fader);
@@ -898,7 +898,7 @@ void set_car_model_velocity(CAR_MODEL *car_model, VECTOR *motion_vector)
 		car_model->physics->wheels[loop].wheel->rpm = wheel_rpm;
 	}
 	flywheel_rpm = 0.0f;
-	wheel_rpm = func_4de030(car_model->physics->en)->one_over_radius / TWO_PI * speed;
+	wheel_rpm = get_car_entity_powered_tyre_data(car_model->physics->en)->one_over_radius / TWO_PI * speed;
 	wheel_rpm = wheel_rpm * 60.0f;
 	current_gear = car_setup->number_of_gears - 1;
 	if (wheel_rpm < 0.0f)
@@ -1039,7 +1039,7 @@ CAR_MODEL *create_car_model(ENTITY *en, CAR_PHYSICS *physics)
 	model_initialise_car_from_database(car_model);
 	model_initialise_suspension_from_database(car_model);
 	total_interpolant = ((CAR_ENTITY *)en->data)->total_interpolant;
-	offset = func_4e8ae0(en);
+	offset = get_car_offset_from_centre_line(en);
 	initialise_car_model(car_model, total_interpolant, offset, &((CAR_ENTITY *)en->data)->viewpoint.zv, NULL);
 	return car_model;
 }
@@ -1448,11 +1448,11 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 	if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
 	{
 		if (inputs->flags & 0x400)
-			func_497220(car_model->physics->en);
+			call_boost_start_function(car_model->physics->en);
 		else if (inputs->flags & 0x800)
-			func_497260(car_model->physics->en);
+			call_boost_use_function(car_model->physics->en);
 		else
-			func_497240(car_model->physics->en);
+			call_boost_stop_function(car_model->physics->en);
 	}
 	car_model->accelerator_and_brake_reversed = 0;
 	if (get_car_model_automatic_gearbox_enabled(car_model) && (car_model->gear == -1
@@ -1787,7 +1787,7 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 	resistance = result_2 * 0.01f;
 	car_setup = current_model.setup_data;
 	car_model->gear_change_timer += get_model_delta_time();
-	func_4de030(car_model->physics->en);
+	get_car_entity_powered_tyre_data(car_model->physics->en);
 	if (gear)
 	{
 		engaged_gearing = car_setup->gearing[gear + 1] * car_setup->gearing[1];
@@ -1819,7 +1819,7 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 	if (!(replay->mode != REPLAY_MODE_PLAYING || ((CAR_ENTITY *)current_model.car_en->data)->control_type == 1 || ((CAR_ENTITY *)current_model.car_en->data)->control_type == 2))
 		return;
 	if ((car_model->clutch_position == 0.0f || car_model->inputs & 0x40) && car_model->gear_change_timer >= gearbox->clutch_speed)
-		func_496c80(car_model, 0);
+		model_clutch_off(car_model, 0);
 	if (*(unsigned short *)&car_model->inputs & 0x380)
 	{
 		*(unsigned short *)&car_model->inputs = *(unsigned short *)&car_model->inputs & ~0x180;
@@ -1870,7 +1870,7 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 		if (input != 1)
 		{
 			car->gear_changed = 1;
-			func_496c70(car_model, 0);
+			model_clutch_on(car_model, 0);
 			car_model->gear_change_timer = 0.0f;
 		}
 	}
@@ -2786,20 +2786,20 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	car_model->slip_streaming_effect = 0.0f;
 	en = fn_get_entity_child_pred[car_model->physics->en->type][LIST_TYPE_SESSION_CAR](car_model->physics->en, LIST_TYPE_SESSION_CAR);
 	total_interpolant = CAR_DATA(car_model)->total_interpolant;
-	offset = func_4e8ae0(car_model->physics->en);
+	offset = get_car_offset_from_centre_line(car_model->physics->en);
 	while (en)
 	{
 		if (((CAR_ENTITY *)en->data)->total_interpolant > total_interpolant)
 		{
 			float distance;
 
-			distance = func_4e8bb0(car_model->physics->en, en);
+			distance = get_track_distance_between_car_and_car_ahead(car_model->physics->en, en);
 			if (distance < 45.0f)
 			{
 				float en_offset;
 				float offset_difference;
 
-				en_offset = func_4e8ae0(en);
+				en_offset = get_car_offset_from_centre_line(en);
 				offset_difference = (float)fabs(en_offset - offset);
 				if (offset_difference <= 2.0)
 				{
@@ -2967,7 +2967,7 @@ int get_car_controller_type(ENTITY *en)
 // FUNCTION: 0x511c10
 float get_car_model_throttle_position_for_given_acceleration(CAR_MODEL *car_model, float acceleration)
 {
-	DATABASE_TYRE *tyre = func_4de030(car_model->physics->en);
+	DATABASE_TYRE *tyre = get_car_entity_powered_tyre_data(car_model->physics->en);
 	float result = 1.0f;
 	DATABASE_ENGINE *engine = CAR_DATABASE(car_model)->engine;
 	float wanted_power = car_model->physics->mass * 0.25f * acceleration;

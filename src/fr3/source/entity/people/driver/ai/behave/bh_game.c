@@ -45,13 +45,13 @@ extern TRACK_DATA *data_8f9e70;
 
 extern int func_49c5b0(void);						/* the race's number of laps */
 extern float func_42af00(float interpolant);		/* normalise_interpolant */
-extern void func_4dd6f0(ENTITY *car_en);			/* use_car_boost */
+extern void use_car_boost(ENTITY *car_en);			/* use_car_boost */
 extern int func_4e7980(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);	/* behave_stop */
 extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
 	float time_to_max_braking, float *lookahead_time, float *lookahead_distance);
-extern float func_4e8ae0(ENTITY *car_en);			/* get_car_offset_from_centre_line */
-extern float func_4e8bb0(ENTITY *car_en, ENTITY *car_ahead_en);	/* get_track_distance_between_car_and_car_ahead */
-extern ENTITY *func_4e8cd0(ENTITY *car_en, int direction);
+extern float get_car_offset_from_centre_line(ENTITY *car_en);			/* get_car_offset_from_centre_line */
+extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en);	/* get_track_distance_between_car_and_car_ahead */
+extern ENTITY *get_nearest_car_to_car(ENTITY *car_en, int direction);
 extern ENTITY *func_4f5150(ENTITY *car_en);
 extern ENTITY *func_4f5180(ENTITY *car_en);
 extern float func_4f51a0(ENTITY *car_en);
@@ -236,7 +236,7 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 void func_4ea540(ENTITY *car_en, AI_PERCEPTION *perceptions)
 {
 	if (update_boost_desire(car_en, perceptions))
-		func_4dd6f0(car_en);
+		use_car_boost(car_en);
 }
 
 /* How far the racing line will move sideways in the next second. */
@@ -288,8 +288,8 @@ int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *percep
 
 			vertex_ahead = ((CAR_ENTITY *)car_ahead_en->data)->current_vertex;
 			car_width = CAR_WIDTH(car_en);
-			car_offset = func_4e8ae0(car_en);
-			car_ahead_offset = func_4e8ae0(car_ahead_en);
+			car_offset = get_car_offset_from_centre_line(car_en);
+			car_ahead_offset = get_car_offset_from_centre_line(car_ahead_en);
 			track_width = MIN(data_8f9e70->track_width[vertex_ahead], data_8f9e70->track_width[vertex]);
 			limit = track_width * 0.5f;
 			half_width = car_width * 0.5f;
@@ -310,7 +310,7 @@ int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *percep
 				action->desired_offset = CLAMP(action->desired_offset, -max_offset, max_offset);
 				if (perceptions->obstacle_alongside)
 				{
-					gap = func_4e8ae0(perceptions->obstacle) - car_offset;
+					gap = get_car_offset_from_centre_line(perceptions->obstacle) - car_offset;
 					new_gap = car_offset + action->desired_offset - car_ahead_offset;
 					control_type = ((CAR_ENTITY *)perceptions->obstacle->data)->control_type;
 					if ((0.0f < gap && new_gap < car_width) || (gap < 0.0f && new_gap < car_width))
@@ -372,7 +372,7 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 			{
 
 				follow_car_ahead(follower, leader, perceptions, action, 1);
-				distance = func_4e8bb0(follower, leader);
+				distance = get_track_distance_between_car_and_car_ahead(follower, leader);
 				if (10.0f * data_8f9e70->one_over_length >= distance || data_8f9e70->length * 0.5f <= distance)
 					action->speed_limit = 0.0f;
 				else
@@ -428,7 +428,7 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 	float max_offset;
 	float new_deceleration;
 
-	car_behind = func_4e8cd0(car_en, 2);
+	car_behind = get_nearest_car_to_car(car_en, 2);
 	if (((CAR_ENTITY *)car_behind->data)->control_type == 5 && (distance = (float)fabs((((CAR_ENTITY *)car_en->data)->total_interpolant
 		- ((CAR_ENTITY *)car_behind->data)->total_interpolant) * data_8f9e70->length)) < 200.0f)
 	{
@@ -438,8 +438,8 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 		int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
 		float car_width = CAR_WIDTH(car_en);
 
-		car_offset = func_4e8ae0(car_en);
-		car_behind_offset = func_4e8ae0(car_behind);
+		car_offset = get_car_offset_from_centre_line(car_en);
+		car_behind_offset = get_car_offset_from_centre_line(car_behind);
 		track_width = MIN(data_8f9e70->track_width[vertex_behind], data_8f9e70->track_width[vertex]);
 		old_offset = action->desired_offset;
 		limit = track_width * 0.5f;

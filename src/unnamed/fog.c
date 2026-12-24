@@ -4,8 +4,8 @@
 
 #define D3DCOLOR_ARGB(a, r, g, b) ((unsigned long)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
 
-extern void func_416530(int state, int value);
-extern void func_416580(int state, float value);
+extern void set_d3d_render_state(int state, int value);
+extern void set_d3d_float_render_state(int state, float value);
 
 extern float data_5828d4;
 extern float data_5828dc;
@@ -68,15 +68,15 @@ void func_414cf0(void)
 {
 	if (data_5b66d8)
 	{
-		func_416530(0x1c, 1);
-		func_416530(0x23, 0);
-		func_416530(0x8c, 3);
-		func_416580(0x24, data_5b66f0);
-		func_416580(0x25, data_5b66e4);
-		func_416530(0x22, D3DCOLOR_ARGB(0xff, data_5b66e8.r, data_5b66e8.g, data_5b66e8.b));
+		set_d3d_render_state(0x1c, 1);
+		set_d3d_render_state(0x23, 0);
+		set_d3d_render_state(0x8c, 3);
+		set_d3d_float_render_state(0x24, data_5b66f0);
+		set_d3d_float_render_state(0x25, data_5b66e4);
+		set_d3d_render_state(0x22, D3DCOLOR_ARGB(0xff, data_5b66e8.r, data_5b66e8.g, data_5b66e8.b));
 	}
 	else
-		func_416530(0x1c, 0);
+		set_d3d_render_state(0x1c, 0);
 }
 
 // FUNCTION: 0x414da0
@@ -91,7 +91,7 @@ void func_414da0(unsigned char alpha)
 // FUNCTION: 0x414dc0
 void func_414dc0(void)
 {
-	func_416530(0x1c, 0);
+	set_d3d_render_state(0x1c, 0);
 }
 
 // FUNCTION: 0x414dd0
@@ -99,15 +99,15 @@ void func_414dd0(void)
 {
 	if (data_5b66d8)
 	{
-		func_416530(0x1c, 1);
-		func_416530(0x23, 0);
-		func_416530(0x8c, 3);
-		func_416580(0x24, data_5b66f0);
-		func_416580(0x25, data_5b66e4);
-		func_416530(0x22, D3DCOLOR_ARGB(0xff, data_5b66e8.r, data_5b66e8.g, data_5b66e8.b));
+		set_d3d_render_state(0x1c, 1);
+		set_d3d_render_state(0x23, 0);
+		set_d3d_render_state(0x8c, 3);
+		set_d3d_float_render_state(0x24, data_5b66f0);
+		set_d3d_float_render_state(0x25, data_5b66e4);
+		set_d3d_render_state(0x22, D3DCOLOR_ARGB(0xff, data_5b66e8.r, data_5b66e8.g, data_5b66e8.b));
 	}
 	else
-		func_416530(0x1c, 0);
+		set_d3d_render_state(0x1c, 0);
 }
 
 // FUNCTION: 0x414e80

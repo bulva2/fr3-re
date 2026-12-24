@@ -15,6 +15,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 typedef struct
 {
@@ -23,7 +24,6 @@ typedef struct
 } SERIES_DATA;
 
 extern int func_49c7b0(void);
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
 extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_table_position(int car);
 
@@ -53,7 +53,7 @@ void initialise_ui_endc_screens(void)
 	endc_screen = get_screen_ui_object(L"UI\\ENDC.UI");
 	fn_set_ui_object_function[endc_screen->type](endc_screen, endc_screen_notify_function);
 	set_ui_object_time_function(endc_screen, endc_screen_time_function);
-	func_4a2a30(endc_screen, 1, 0);
+	initialise_race_screen(endc_screen, 1, 0);
 	bar = get_ui_object(endc_screen, L"VERTICAL_BOTTOM_BAR");
 	fn_set_ui_object_function[bar->type](bar, endc_bar_select_function);
 }

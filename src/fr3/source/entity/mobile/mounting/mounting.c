@@ -42,7 +42,7 @@ typedef struct
 	VECTOR position;
 } MOUNTING_SWING;
 
-extern float *func_43e200(object_3d_id_number id);
+extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern VECTOR func_4e50e0(ENTITY *subject);
 extern int func_528750(float interpolant, int vertex);
@@ -119,12 +119,12 @@ VECTOR scale_artist_car_centric_mounting_animation(ENTITY *mounting_en, ENTITY *
 	CAR_ENTITY *car_raw = car_en->data;
 	float x_ratio;
 	float magnitude;
-	float *generic_bounding_box = func_43e200(func_43d500(get_misc_3d_database_id(), "GENERIC_CAR"));
+	float *generic_bounding_box = get_object_3d_collision_bounds(get_object_3d_id_from_name(get_misc_3d_database_id(), "GENERIC_CAR"));
 	float y_ratio;
 	float generic_height;
 	float generic_length;
 	float z_ratio;
-	float *this_bounding_box = func_43e200(car_raw->object_id);
+	float *this_bounding_box = get_object_3d_collision_bounds(car_raw->object_id);
 	ENTITY *camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
 
 	if (((CAMERA_ENTITY *)camera_en->data)->sub_type == 5)
@@ -200,7 +200,7 @@ VECTOR get_mounting_bound_position(ENTITY *mounting_en)
 void add_mounting_subject_bound(ENTITY *mounting_en, ENTITY *subject_en, VECTOR *position, int axis, int side)
 {
 	VECTOR offset;
-	float *bounding_box = func_43e200(((CAR_ENTITY *)subject_en->data)->object_id);
+	float *bounding_box = get_object_3d_collision_bounds(((CAR_ENTITY *)subject_en->data)->object_id);
 
 	switch (axis)
 	{

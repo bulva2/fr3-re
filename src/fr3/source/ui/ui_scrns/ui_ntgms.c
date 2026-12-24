@@ -11,6 +11,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <network.h>
+#include <ui_funcs.h>
 
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
 extern void func_4929e0(NETWORK_SESSION *session);
@@ -20,8 +21,6 @@ extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
 extern NETWORK_SESSION *func_433fa0(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
 extern int func_431d10(NETWORK_SESSION *session, int index);
 extern wchar_t *func_431da0(NETWORK_SESSION *session);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
 extern void set_ui_selected_object(UI_OBJECT *obj);
 extern LINKED_LIST *get_track_database(void);
 extern RGB_COLOUR ui_text_colour;
@@ -107,9 +106,9 @@ void net_games_screen_notify_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_drawable[net_games_up_arrow->type](net_games_up_arrow, 0);
 	fn_set_ui_object_drawable[net_games_arrow_down->type](net_games_arrow_down, 0);
 	set_ui_selected_object(net_games_button[0]);
-	func_4a2fd0(net_games_up_arrow, net_games_button[0]);
-	func_4a2fd0(net_games_arrow_down, net_games_button[0]);
-	func_4a2980(obj, 0x393, 1, 1);
+	set_ui_object_in_sync_with_button(net_games_up_arrow, net_games_button[0]);
+	set_ui_object_in_sync_with_button(net_games_arrow_down, net_games_button[0]);
+	initialise_screen(obj, 0x393, 1, 1);
 	net_games_update_arrows();
 }
 

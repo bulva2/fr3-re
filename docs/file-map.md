@@ -60,7 +60,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 49 | `414580-414bb2` | 13 | 13 | \modules5\graphics\pc\d3d.c | modules5/graphics/pc/d3d.c |
 | 50 | `414bc0-414e8f` | 7 | 7 | ? | unnamed/fog.c |
 | 51 | `414e90-4154a1` | 14 | 14 | ? | unnamed/d3dflush.c |
-| 52 | `4154b0-416a96` | 49 |  | ? |  |
+| 52 | `4154b0-416a96` | 49 | 49 | ? | modules5/graphics/pc/d3dstate.c |
 | 53 | `416aa0-416ff2` | 6 | 4 | ? | modules5/graphics/pc/d3dvert.c |
 | 54 | `417000-418c41` | 42 |  | \modules5\graphics\pc\screens.c |  |
 | 55 | `418c50-41a84c` | 11 |  | ? |  |
@@ -124,17 +124,17 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
 | 114 | `438310-43b77c` | 31 |  | ? |  |
 | 115 | `43b780-43cc01` | 15 | 14 | \modules5\3d\3dsubobj.c | modules5/3d/3dsubobj.c |
-| 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
+| 116 | `43cc20-43ebbd` | 50 | 50 | \modules5\3d\3dobjid.c | modules5/3d/3dobjid.c |
 | 117 | `43ebc0-43f40f` | 11 | 11 | ? | modules5/3d/3dobjvis.c |
 | 118 | `43f410-43f4d1` | 3 | 3 | ? | unnamed/objinst.c |
 | 119 | `43f4e0-43f826` | 11 | 11 | ? | unnamed/3dscene.c |
 | 120 | `43f830-4400ba` | 11 | 11 | \modules5\3d\pc\3dobjbuf.c | modules5/3d/pc/3dobjbuf.c |
 | 121 | `4400c0-440ebd` | 5 | 5 | ? | unnamed/3ddraw.c |
-| 122 | `440ec0-443549` | 43 | 42 | ? | modules5/3d/pc/3dobject.c, modules5/3d/pc/3dobjtex.c |
+| 122 | `440ec0-443549` | 43 | 43 | ? | modules5/3d/pc/3dobject.c, modules5/3d/pc/3dobjtex.c |
 | 123 | `443550-445125` | 34 |  | ? |  |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
 | 125 | `445600-447c5e` | 31 |  | ? |  |
-| 126 | `447c60-4493a9` | 20 |  | \modules5\3d\pc\3dgeobuf.c |  |
+| 126 | `447c60-4493a9` | 20 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
 | 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
 | 129 | `44e0b0-44f772` | 11 |  | ? |  |
@@ -257,19 +257,19 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 246 | `48f790-490b86` | 31 | 30 | ? | modules5/tool/tool.c |
 | 247 | `490b90-490bb9` | 1 | 1 | ? | unnamed/gametype.c |
 | 248 | `490bc0-490e92` | 8 | 8 | ? | fr3/source/commandl.c |
-| 249 | `490ea0-493239` | 57 |  | \fr3\source\project.c + \fr3\source\appnet\appnet.c |  |
+| 249 | `490ea0-493239` | 57 | 55 | \fr3\source\project.c + \fr3\source\appnet\appnet.c | fr3/source/appnet/appnet.c |
 | 250 | `493240-49375f` | 28 | 28 | \fr3\source\appnet\netmem.c | fr3/source/appnet/netmem.c |
 | 251 | `493760-493c36` | 12 | 12 | ? | unnamed/netvar.c |
 | 252 | `493c40-4941b3` | 9 | 9 | ? | unnamed/anysound.c |
 | 253 | `4941c0-495a29` | 8 |  | ? |  |
-| 254 | `495a30-497967` | 74 |  | \fr3\source\controls\controls.c |  |
+| 254 | `495a30-497967` | 74 | 74 | \fr3\source\controls\controls.c | fr3/source/controls/controls.c |
 | 255 | `497970-498565` | 18 | 17 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
 | 256 | `498570-498c3d` | 12 | 12 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
 | 257 | `498c40-499d5d` | 22 | 20 | \fr3\source\unlock\reward.c | fr3/source/unlock/reward.c |
 | 258 | `499d60-499ee5` | 9 | 9 | ? | unnamed/gameevnt.c |
 | 259 | `499ef0-49a436` | 7 | 7 | \fr3\source\game\gf_atr.c | fr3/source/game/gf_atr.c |
 | 260 | `49a440-49a4fd` | 7 | 7 | ? | unnamed/at49a440.c |
-| 261 | `49a500-49c4e2` | 26 |  | \fr3\source\game\gameloop.c + \fr3\source\game\gf_manag.c |  |
+| 261 | `49a500-49c4e2` | 26 | 26 | \fr3\source\game\gameloop.c + \fr3\source\game\gf_manag.c | fr3/source/game/gameloop.c, fr3/source/game/gf_manag.c |
 | 262 | `49c4f0-49ed91` | 105 | 105 | \fr3\source\game\gf_intrp.c | fr3/source/game/gf_intrp.c, unnamed/gf_funcs.c |
 | 263 | `49eda0-49f5b6` | 22 | 22 | \fr3\source\game\gf_extrn.c | fr3/source/game/gf_extrn.c |
 | 264 | `49f5c0-49ff39` | 31 | 31 | ? | fr3/source/game/gf_main.c |

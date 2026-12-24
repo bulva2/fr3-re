@@ -11,6 +11,7 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 enum DRIVER_STAT_TYPES
 {
@@ -29,8 +30,6 @@ extern int get_current_driver_profile_index(void);
 extern wchar_t *get_driver_profile_name(int profile);
 extern int get_driver_profile_driver_rating(void);
 extern int get_driver_rating_percentage(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
 extern int get_number_of_rewards(int type);
 extern int get_number_of_unlocked_rewards(int type);
 
@@ -98,7 +97,7 @@ void stats_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		stats_percentage_complete = 0.0f;
 		set_ui_selected_object(get_ui_object(stats_screen, L"BACK_ICON"));
-		func_4a2980(obj, 0x1a2, 0, 1);
+		initialise_screen(obj, 0x1a2, 0, 1);
 		set_stats();
 	}
 }
@@ -161,7 +160,7 @@ void stats_screen_draw_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_text[value->type](value, text);
 	width = 0.0f;
 	height = 0.0f;
-	func_4a46e0(value, &width, &height);
+	get_ui_object_text_size(value, &width, &height);
 	sign = get_ui_object(stats_screen, L"PERCENTAGE_SIGN");
 	fn_set_ui_object_text[sign->type](sign, L"%");
 	x = fn_get_ui_object_virtual_x[value->type](value);

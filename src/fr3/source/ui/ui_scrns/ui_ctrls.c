@@ -16,6 +16,7 @@
 #include <ui_scrns.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define NUM_BUTTONS 5
 #define BUTTON_DEVICE 1
@@ -46,12 +47,6 @@ extern int get_driver_profile_pressure_sensitive_button_enabled(int player);				
 extern int get_driver_profile_controller_type(int player);
 extern GUID *get_driver_profile_device_guid(int player);
 extern int get_driver_profile_controller_vibration(int player);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2cc0(UI_OBJECT *screen, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
 
 void ctrls_screen_notify_function(UI_OBJECT *obj, int arg);
 void ctrls_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -165,7 +160,7 @@ void ctrls_screen_notify_function(UI_OBJECT *obj, int arg)
 			fn_set_ui_object_drawable[ctrls_button[BUTTON_CONTROLLER_TYPE]->type](ctrls_button[BUTTON_CONTROLLER_TYPE], 1);
 		}
 		fn_set_ui_object_virtual_y[moving_window->type](moving_window, -0.01f);
-		func_4a2980(obj, 0x1b0, 1, 1);
+		initialise_screen(obj, 0x1b0, 1, 1);
 		set_back_event_function_ptr(ctrls_back_function);
 		fn_set_ui_object_virtual_x_start[ctrls_left_arrow->type](ctrls_left_arrow,
 			fn_get_ui_object_virtual_x_end[ctrls_left_arrow->type](ctrls_left_arrow));
@@ -194,9 +189,9 @@ void ctrls_button_highlighted_function(UI_OBJECT *obj, int arg)
 	ctrls_current_button = button_id;
 	func_49c9a0();
 	if (button_id == BUTTON_CONTROLLER_SETTINGS || button_id == BUTTON_MAPPING)
-		func_4a2cc0(ctrls_screen, 1, 1);
+		set_menubar_icons_drawable_2(ctrls_screen, 1, 1);
 	else
-		func_4a2cc0(ctrls_screen, 0, 1);
+		set_menubar_icons_drawable_2(ctrls_screen, 0, 1);
 	if (arg)
 	{
 		int *direction = (int *)arg;
@@ -404,7 +399,7 @@ void ctrls_screen_update(void)
 				break;
 		}
 		if (ctrls_button_value[button_index])
-			func_4a2fd0(ctrls_button_value[button_index], ctrls_button[button_index]);
+			set_ui_object_in_sync_with_button(ctrls_button_value[button_index], ctrls_button[button_index]);
 	}
 }
 
@@ -445,7 +440,7 @@ void ctrls_save_data_and_exit(UI_OBJECT *obj, int arg)
 	}
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0xb, ctrls_joystick);
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0x13, ctrls_controller_type);
-	func_4a36b0(ctrls_screen);
+	start_screen_select_animation(ctrls_screen);
 }
 
 // FUNCTION: 0x4b14a0
@@ -500,7 +495,7 @@ void ctrls_update_menu_bar(UI_OBJECT *obj, int set_start, int arg)
 			float y = fn_get_ui_object_virtual_y[obj->type](obj) + window_y;
 
 			x = fn_get_ui_object_virtual_x[value->type](value);
-			func_4a46e0(value, &width, &height);
+			get_ui_object_text_size(value, &width, &height);
 			x_end = x + width + MENU_BAR_X_OFFSET;
 			fn_set_ui_object_virtual_x_start[menu_bar->type](menu_bar,
 				fn_get_ui_object_virtual_x_end[menu_bar->type](menu_bar));
@@ -560,7 +555,7 @@ void ctrls_update_menu_bar(UI_OBJECT *obj, int set_start, int arg)
 		fn_set_ui_object_drawable[icon2->type](icon2, 1);
 		fn_set_ui_object_drawable[pulse->type](pulse, 1);
 		fn_set_ui_object_drawable[pulse2->type](pulse2, 1);
-		func_4a3da0(ctrls_screen, obj, 0, 0, 0);
+		move_menubar(ctrls_screen, obj, 0, 0, 0);
 		if (set_start == 1)
 			fn_set_ui_object_virtual_y_start[menu_bar->type](menu_bar,
 				fn_get_ui_object_virtual_y[obj->type](obj) + window_y);

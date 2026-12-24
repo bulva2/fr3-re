@@ -9,11 +9,10 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 extern int get_current_driver_profile_index(void);
 extern wchar_t *get_driver_profile_name(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
 
 #define NUM_DRIVER_PROFILE_BUTTONS 4
 
@@ -94,7 +93,7 @@ void driver_profile_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_ui_selected_object(driver_profile_buttons[2]);
 	}
 	fn_set_ui_object_drawable[driver_profile_buttons[1]->type](driver_profile_buttons[1], 0);
-	func_4a2980(obj, 0x1a5, 1, 0);
+	initialise_screen(obj, 0x1a5, 1, 0);
 }
 
 // FUNCTION: 0x4b2b30
@@ -120,13 +119,13 @@ void driver_profile_button_highlighted_function(UI_OBJECT *obj, int arg)
 	switch (selected_id)
 	{
 		case 1:
-			func_4a36a0(driver_profile_screen, 0x14a);
+			initialise_help_bar_system(driver_profile_screen, 0x14a);
 			break;
 		case 2:
-			func_4a36a0(driver_profile_screen, 0x64b);
+			initialise_help_bar_system(driver_profile_screen, 0x64b);
 			break;
 		case 3:
-			func_4a36a0(driver_profile_screen, 0x64a);
+			initialise_help_bar_system(driver_profile_screen, 0x64a);
 			break;
 		default:
 #line 209 "\fr3\source\ui\ui_scrns\ui_drivr.c"

@@ -18,8 +18,8 @@ extern void func_4f8020(const char *format, ...);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern float vector_xyz_magnitude(VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern OBJECT_3D_ID get_object_3d_sub_object_id_from_name(int database_id, char *name);
-extern float *func_43e200(int object);
+extern OBJECT_3D_ID get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
+extern float *get_object_3d_collision_bounds(int object);
 extern float get_object_3d_radius(OBJECT_3D_ID id);
 
 void destroy_body_database_element(void *body_data_ptr);
@@ -395,7 +395,7 @@ DATABASE_BODY *get_database_body_data_from_sub_object_id(OBJECT_3D_ID sub_object
 // FUNCTION: 0x51e9e0
 void set_body_database_dimensions(DATABASE_BODY *body_data, int object_number)
 {
-	float *bounding_box = func_43e200(object_number);
+	float *bounding_box = get_object_3d_collision_bounds(object_number);
 	float x = bounding_box[1] - bounding_box[0];
 	float y = bounding_box[3] - bounding_box[2];
 	float z = bounding_box[5] - bounding_box[4];
@@ -431,7 +431,7 @@ void initialise_body_database_sub_object_ids(int database_id)
 	{
 		float unused;
 		DATABASE_BODY *body_data = (DATABASE_BODY *)(list_element + 1);
-		body_data->sub_object_id = get_object_3d_sub_object_id_from_name(database_id, body_data->name);
+		body_data->sub_object_id = get_object_3d_scene_link_type_id_from_name(database_id, body_data->name);
 		if (body_data->sub_object_id.database != 0xff && body_data->sub_object_id.type != 0xf
 			&& body_data->sub_object_id.scene != 0xf && body_data->sub_object_id.number != 0xffff)
 			unused = get_object_3d_radius(body_data->sub_object_id);

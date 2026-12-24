@@ -12,6 +12,7 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define BOX_TIME 0.166667
 #define LOADING_ICON_TIME 0.166667f
@@ -35,7 +36,6 @@ enum POPUP_ICON_POSITIONS
 };
 
 extern void *get_enter_graphic(void);
-extern void func_4a3b90(UI_OBJECT *obj, int arg);
 extern int get_ui_error_screen_drawable(void);
 extern void error_screen_events(void);
 extern void add_error_screen_to_current_module(UI_OBJECT *parent);
@@ -281,7 +281,7 @@ void create_popup_button(UI_OBJECT *parent, int index, int item_number, float y,
 		ui_attr_end);
 	fn_set_ui_object_colour_t_value_increment_type[popup_button_ring[index]->type](popup_button_ring[index], 2);
 	fn_set_ui_object_colour_time_length[popup_button_ring[index]->type](popup_button_ring[index], PULSE_TIME);
-	fn_set_ui_object_time_colour_function[popup_button_ring[index]->type](popup_button_ring[index], func_4a3b90);
+	fn_set_ui_object_time_colour_function[popup_button_ring[index]->type](popup_button_ring[index], menubar_pulse_function);
 	popup_button_icon[index] = create_ui_object(UI_TYPE_GRAPHIC,
 		ui_attr_object_id, L"BAR_ICON",
 		ui_attr_parent, popup_button_bar[index],

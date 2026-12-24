@@ -12,11 +12,10 @@
 #include <ui_inter.h>
 #include <network.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 
@@ -87,12 +86,12 @@ void net_game_settings_button_highlighted_function(UI_OBJECT *obj, int arg)
 			next_net_game_setting_value(obj);
 	}
 	if (obj == net_game_start_button)
-		func_4a3da0(net_game_settings_screen, obj, 0, 0, 0);
+		move_menubar(net_game_settings_screen, obj, 0, 0, 0);
 	else
 	{
 		UI_OBJECT *value = get_net_game_setting_value_object(obj);
 
-		func_4a3da0(net_game_settings_screen, value, 1, 1, 1);
+		move_menubar(net_game_settings_screen, value, 1, 1, 1);
 	}
 }
 
@@ -178,7 +177,7 @@ void reset_net_game_settings(void)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("ui_ntgse.c : This is not a valid UI_MODULE_TYPE to enter the net game settings screen with");
 	}
-	func_4a2980(net_game_settings_screen, help_text, 1, 1);
+	initialise_screen(net_game_settings_screen, help_text, 1, 1);
 	set_ui_selected_object(net_game_start_button);
 }
 

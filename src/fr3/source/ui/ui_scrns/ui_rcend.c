@@ -10,8 +10,8 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
-extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern int get_replay_finished(void);
 extern int get_replay_frame_index(void);
 extern void *func_4929f0(void);
@@ -84,7 +84,7 @@ void race_end_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	}
 	set_ui_selected_object(race_end_buttons[3]);
-	func_4a2ad0(obj, 1, 0);
+	initialise_overlay_screen(obj, 1, 0);
 	reset_time_values(obj);
 	for (i = 1; i < NUM_RACE_END_BUTTONS; i++)
 	{

@@ -53,7 +53,7 @@ typedef struct
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void get_4d_matrix_from_unit_vector_and_roll(float orientation[3][4], VECTOR *direction, float roll);
-extern int func_43d500(int object, char *name);
+extern int get_object_3d_id_from_name(int object, char *name);
 extern OBJECT_3D_INSTANCE *func_43f430(int object);
 extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
 extern int add_3d_line(RGB_COLOUR colour, VECTOR *start, VECTOR *end);
@@ -144,7 +144,7 @@ void add_debug_object(int object, char *name, VECTOR *position, VECTOR *directio
 	if (vector_xyz_sqr_magnitude(direction) == 0.0f)
 		return;
 	debug_object = safe_malloc_aligned_memory(debug_drawing_memory_pool, sizeof(DEBUG_OBJECT), 0);
-	debug_object->object = func_43d500(object, name);
+	debug_object->object = get_object_3d_id_from_name(object, name);
 	debug_object->position = *position;
 	debug_object->direction = *direction;
 	debug_object->scale = scale;

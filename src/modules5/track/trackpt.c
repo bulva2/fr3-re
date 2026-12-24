@@ -62,16 +62,16 @@ typedef struct
 	void (*function)(char *text);
 } SCRIPT_COMMAND;
 
-extern object_3d_id_number get_object_3d_sub_object_id_from_name(int database_id, char *name);
+extern object_3d_id_number get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern SCENE *func_4386b0(int id);
 extern int func_469890(void);
 extern PARTICLE_TYPE get_particle_effect_type(char *name);
-extern void *func_46d7c0(char *name, int number_of_types);
-extern void *func_46d800(void *emitter, PARTICLE_TYPE type);
-extern void func_46db80(void *emitter);
-extern void func_46dc70(void *emitter);
-extern void func_46e8a0(void *emitter, VECTOR *velocity);
-extern void func_46e980(void *emitter, VECTOR *position);
+extern void *create_particle_emitter(char *name, int number_of_types);
+extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
+extern void destroy_particle_emitter(void *emitter);
+extern void particle_emitter_enable(void *emitter);
+extern void particle_emitter_set_velocity(void *emitter, VECTOR *velocity);
+extern void particle_emitter_set_position(void *emitter, VECTOR *position);
 
 static void begin_effect_command(char *text);
 static void end_effect_command(char *text);
@@ -135,7 +135,7 @@ void find_track_particle_effects(void)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Couldn't find track particle effect: %s", track_particle_effects[loop].name);
 		}
 		track_particle_effects[loop].type = type;
-		track_particle_effects[loop].object_id = get_object_3d_sub_object_id_from_name(get_track_database_id(), track_particle_effects[loop].object_name);
+		track_particle_effects[loop].object_id = get_object_3d_scene_link_type_id_from_name(get_track_database_id(), track_particle_effects[loop].object_name);
 		if (!OBJECT_3D_ID_VALID(track_particle_effects[number_of_track_particle_effects].object_id))
 		{
 #line 178 "\modules5\track\trackpt.c"
@@ -153,7 +153,7 @@ void destroy_track_particle_emitters(void)
 
 		for (loop = 0; loop < track_particles->number_of_emitters; loop++)
 		{
-			func_46db80(track_particles->emitters[loop]);
+			destroy_particle_emitter(track_particles->emitters[loop]);
 			track_particles->emitters[loop] = 0;
 			track_particles->types[loop] = 0;
 		}
@@ -200,18 +200,18 @@ void create_track_particle_emitters(void)
 				effect = get_track_particle_effect(instance->sub_object_id >> 16);
 				if (effect)
 				{
-					void *emitter = func_46d7c0("Track Emitter", 1);
+					void *emitter = create_particle_emitter("Track Emitter", 1);
 					VECTOR velocity;
-					void *type = func_46d800(emitter, effect->type);
+					void *type = add_particle_emitter_type(emitter, effect->type);
 
 					get_4d_transformation_matrix(&vp, -instance->heading, -instance->pitch, instance->roll, instance->x, instance->y, instance->z);
 					velocity.x = vp.yv.x * effect->velocity;
 					velocity.y = vp.yv.y * effect->velocity;
 					velocity.z = vp.yv.z * effect->velocity;
 					velocity.w = vp.yv.w * effect->velocity;
-					func_46e980(type, &vp.position);
-					func_46e8a0(type, &velocity);
-					func_46dc70(type);
+					particle_emitter_set_position(type, &vp.position);
+					particle_emitter_set_velocity(type, &velocity);
+					particle_emitter_enable(type);
 					track_particles->emitters[track_particles->number_of_emitters] = emitter;
 					track_particles->types[track_particles->number_of_emitters] = type;
 					track_particles->number_of_emitters++;

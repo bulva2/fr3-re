@@ -232,8 +232,8 @@ extern OBJECT_3D_SURFACE *data_7ba4ec;
 extern OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
 extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
 extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
-extern OBJECT_3D_SURFACE *FUN_0043a8a0(OBJECT_3D_SURFACE *surface);
-extern void FUN_0043e710(MEMORY_POOL pool, OBJECT_3D_INSTANCE *object);
+extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern void destroy_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *object);
 
 OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_id, char *memory, int *memory_size_used);
 void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DATA *source_objects, int number_of_sub_objects);
@@ -429,7 +429,7 @@ void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DA
 // FUNCTION: 0x436660
 void destruct_3d_object(MEMORY_POOL pool, OBJECT_3D_INSTANCE *object)
 {
-	FUN_0043e710(pool, object);
+	destroy_object_3d_texture_cache_information(pool, object);
 	func_4386b0(object->scene_id);
 	safe_free(pool, object);
 }
@@ -734,7 +734,7 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 					statistics->number_of_two_sided_triangles += data_7ba4ec->number_of_indices / 3;
 				if (data_7ba4ec->flags & SURFACE_ENVIRONMENT)
 					statistics->number_of_environment_triangles += data_7ba4ec->number_of_indices / 3;
-				data_7ba4ec = FUN_0043a8a0(data_7ba4ec);
+				data_7ba4ec = func_43a8a0(data_7ba4ec);
 			}
 			data_7ba4ec = geometry->translucent_surfaces;
 			for (count = geometry->number_of_translucent_surfaces; count > 0; count--)
@@ -745,7 +745,7 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 					statistics->number_of_translucent_two_sided_triangles += data_7ba4ec->number_of_indices / 3;
 				if (data_7ba4ec->flags & SURFACE_ENVIRONMENT)
 					statistics->number_of_translucent_environment_triangles += data_7ba4ec->number_of_indices / 3;
-				data_7ba4ec = FUN_0043a8a0(data_7ba4ec);
+				data_7ba4ec = func_43a8a0(data_7ba4ec);
 			}
 		}
 	}

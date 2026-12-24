@@ -16,6 +16,7 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define NUM_COMPETITIONS 14
 #define REWARD_TYPE_COMPETITION 3
@@ -33,10 +34,6 @@ extern int func_49c6a0(void);
 extern int func_49c7b0(void);
 extern int get_driver_profile_item_used_before(int type);
 extern int get_competition_result(int id);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern int func_4a4780(int difficulty_level);
 extern DATABASE_COMPETITION *get_current_competition(void);
 extern int get_competition_setup_valid(void);
 extern int get_competition_current_stage(void);
@@ -90,7 +87,7 @@ void competition_select_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	func_4a2980(obj, 0x1be, 1, 1);
+	initialise_screen(obj, 0x1be, 1, 1);
 	set_competition_select_icons();
 	button = get_ui_object(competition_select_screen, L"MAIN_COM_BUTTON");
 	set_ui_selected_object(button);
@@ -110,7 +107,7 @@ void competition_select_notify_function(UI_OBJECT *obj, int arg)
 			element = element->prev;
 		}
 	}
-	func_4a3da0(competition_select_screen, button, 0, 0, 0);
+	move_menubar(competition_select_screen, button, 0, 0, 0);
 	if (last_competition == -1)
 		last_competition = 0;
 	current_competition = last_competition;
@@ -314,7 +311,7 @@ void competition_select_function(UI_OBJECT *obj, int arg)
 			}
 		}
 		add_ui_data_item_int(get_ui_data_output_ptr(), UI_DATA_COMPETITION, id);
-		func_4a36b0(competition_select_screen);
+		start_screen_select_animation(competition_select_screen);
 		play_application_direct_speech(competition->speech_type);
 	}
 	else
@@ -464,7 +461,7 @@ void set_competition_select_text(void)
 	else
 		safe_swprintf(state, 128, L"%s", get_text(0x1d3));
 	safe_swprintf(text, 256, L"%s : %s\n%s : %s", get_text(0x2db), state, get_text(0x1d9),
-		get_text(func_4a4780(competition->difficulty_level)));
+		get_text(get_difficulty_level_text(competition->difficulty_level)));
 	fn_set_ui_object_text[obj->type](obj, text);
 }
 
@@ -539,7 +536,7 @@ void competition_select_popup_function(UI_OBJECT *obj, int arg)
 			competition_select_icon[current_competition]);
 		id = get_linked_list_element_from_data(get_competition_database(), competition)->element_id;
 		add_ui_data_item_int(get_ui_data_output_ptr(), UI_DATA_COMPETITION, id);
-		func_4a36b0(competition_select_screen);
+		start_screen_select_animation(competition_select_screen);
 		play_application_direct_speech(competition->speech_type);
 	}
 	else if (button != POPUP_BOX_NO)

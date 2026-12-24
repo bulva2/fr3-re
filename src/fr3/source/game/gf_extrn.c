@@ -56,7 +56,7 @@ extern void deinitialise_game_data(void);
 extern void deinitialise_race_components(int x);
 extern void set_gameflow_new_render_set_type(int x);
 extern void set_gameflow_gameflow_type(int x);
-extern void func_49a7d0(void);
+extern void reset_gameloop(void);
 extern void func_499e50(void);
 extern int func_49c5c0(void);
 extern int func_49c630(void);
@@ -66,7 +66,7 @@ extern void func_5019d0(int a);
 extern void func_4ebca0(ENTITY *session, int a, int b);
 extern void func_4eb840(ENTITY *session);
 extern void func_4ecc80(void);
-extern void func_4dc920(int a);
+extern void set_show_static_wheels_flag(int a);
 extern void func_4e0ca0(ENTITY *car);
 extern void func_4e0cf0(ENTITY *car);
 extern void func_493020(void);
@@ -204,7 +204,7 @@ void gameflow_pause_race(int player_index)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("unhandled player index for pause_race %d", player_index);
 	}
-	func_4dc920(1);
+	set_show_static_wheels_flag(1);
 	pause_music_track();
 	pause_all_sound_groups();
 	update_sound_system();
@@ -257,7 +257,7 @@ void gameflow_unpause_local_race(void)
 	set_gameflow_new_render_set_type(6);
 	set_time_acceleration(1.0f);
 	update_gameflow_current_stage(0xf, eUI_MODULE_INVALID, 2);
-	func_4dc920(0);
+	set_show_static_wheels_flag(0);
 	set_linked_list_system_allowed_to_traverse_flag(0);
 	resume_music_track();
 	resume_all_sound_groups();
@@ -427,14 +427,14 @@ void start_quick_race(char *track_name, char *car_name, int game_type)
 	update_gameflow_current_stage(0xd, eUI_MODULE_INVALID, 2);
 	pop_events(ui_events);
 	set_gameflow_gameflow_type(1);
-	func_49a7d0();
+	reset_gameloop();
 }
 
 // FUNCTION: 0x49f580
 void func_49f580(void)
 {
 	update_gameflow_current_stage(0xd, eUI_MODULE_INVALID, 2);
-	func_49a7d0();
+	reset_gameloop();
 }
 
 // FUNCTION: 0x49f5a0

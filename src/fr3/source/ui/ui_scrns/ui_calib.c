@@ -11,6 +11,7 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define NUMBER_OF_AXES 6
 
@@ -38,7 +39,6 @@ extern void stop_joystick_calibration(int i);
 extern float calibrate_joystick_axis(int i, int axis, int *minimum, int *maximum, int *position);
 extern void set_joystick_calibration(int i, int axis, int minimum, int maximum, int centre);
 extern int func_49c9a0(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
 
 void calibration_screen_notify_function(UI_OBJECT *obj, int arg);
 void calibration_select_function(UI_OBJECT *obj, int arg);
@@ -123,7 +123,7 @@ void calibration_screen_notify_function(UI_OBJECT *obj, int arg)
 			axis_values_centre[i] = 99999;
 		}
 		start_joystick_calibration(joystick);
-		func_4a2980(obj, 0x1b3, 0, 1);
+		initialise_screen(obj, 0x1b3, 0, 1);
 		set_back_event_function_ptr(calibration_back_function);
 	}
 	else

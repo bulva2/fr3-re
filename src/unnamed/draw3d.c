@@ -43,7 +43,7 @@ extern int number_of_application_misc_objects;
 extern void *main_3d_env;
 
 extern unsigned int func_4144f0(void);
-extern void func_416860(int stage, int state, unsigned int value);
+extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
 extern void func_418050(RGB_COLOUR colour);
 extern void func_4180d0(RGB_COLOUR colour);
 extern void func_418280(void *target);
@@ -377,7 +377,7 @@ void draw_application_track_sectors(void)
 	else
 		set_3d_fog_distances(main_3d_env, get_track_fog_start(), 1000.0f / fog);
 	bias = -1.0f;
-	func_416860(0, 8, *(unsigned int *)&bias);
+	set_d3d_sampler_state_without_flush(0, 8, *(unsigned int *)&bias);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
@@ -464,7 +464,7 @@ void draw_application_track_objects(void)
 
 	set_3d_current_specular_texture(0);
 	bias = -1.0f;
-	func_416860(0, 8, *(unsigned int *)&bias);
+	set_d3d_sampler_state_without_flush(0, 8, *(unsigned int *)&bias);
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{

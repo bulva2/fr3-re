@@ -12,6 +12,7 @@
 #include <ui_inter.h>
 #include <wstring.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 extern void disable_events(void);
 extern NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool);
@@ -19,9 +20,7 @@ extern void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
 extern void func_433e20(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
 extern void func_492a00(NETWORK_SESSION_SEARCH *search);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void func_49c230(int module);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
+extern void set_next_ui_module(int module);
 extern void initialise_text_box(UI_OBJECT *obj);
 extern void delete_text_box_character(UI_OBJECT *obj);
 extern void add_text_to_text_box(UI_OBJECT *obj, wchar_t *text);
@@ -72,7 +71,7 @@ void servr_screen_notify_function(UI_OBJECT *obj, int arg)
 		if (!servr_highlighted)
 			servr_highlighted = servr_server_address_button;
 		set_ui_selected_object(servr_highlighted);
-		func_4a2980(servr_screen, 0x477, 1, 1);
+		initialise_screen(servr_screen, 0x477, 1, 1);
 		set_ui_selected_object(servr_highlighted);
 		servr_editing = 0;
 	}
@@ -81,7 +80,7 @@ void servr_screen_notify_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4d14c0
 void servr_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
-	func_4a3da0(servr_screen, obj, 0, 0, 0);
+	move_menubar(servr_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4d14e0
@@ -120,7 +119,7 @@ void servr_select_function(UI_OBJECT *obj, int arg)
 		search->use_address_name = 1;
 		safe_strcpy(search->address_name, 0x100, address);
 		func_492a00(search);
-		func_49c230(0x25);
+		set_next_ui_module(0x25);
 		set_game_flow_ui_module_state(2);
 	}
 }

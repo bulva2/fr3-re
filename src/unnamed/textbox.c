@@ -8,13 +8,12 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <wstring.h>
+#include <ui_funcs.h>
 
 #define TEXT_BOX_LENGTH 256
 #define CURSOR_BLINK_TIME 0.5f
 #define TEXT_JUSTIFY_LEFT 1
 #define TEXT_JUSTIFY_RIGHT 2
-
-extern void func_4a46e0(UI_OBJECT *obj, float *width, float *height);
 
 void text_box_time_function(UI_OBJECT *obj, int arg);
 void justify_text_box(UI_OBJECT *obj);
@@ -79,7 +78,7 @@ void justify_text_box(UI_OBJECT *obj)
 
 	if (!fn_get_ui_object_text[text_obj->type](text_obj))
 		return;
-	func_4a46e0(text_obj, &width, &height);
+	get_ui_object_text_size(text_obj, &width, &height);
 	if (fn_get_ui_object_virtual_x_size[obj->type](obj) > width)
 		fn_set_ui_object_text_justify[text_obj->type](text_obj, TEXT_JUSTIFY_LEFT);
 	else

@@ -73,7 +73,7 @@ extern void func_49c950(int player);
 extern int get_driver_profile_speed_units(void);
 extern float func_4e15a0(ENTITY *car);
 extern float func_4e8700(ENTITY *car, float curvature, int vertex);
-extern float func_4e8ae0(ENTITY *car);
+extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *ptr), void *user_variable);
@@ -489,7 +489,7 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 			reset_interpolant += target_initial_lead;
 			if (target_initial_lead >= -0.01 && target_initial_lead <= 0.01f)
 			{
-				float offset = func_4e8ae0(player);
+				float offset = get_car_offset_from_centre_line(player);
 
 				if (offset < 0.0f)
 					reset_offset = 2.0f;

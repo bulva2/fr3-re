@@ -58,7 +58,7 @@ extern void func_49c850(int number_of_cars_overtaken);
 extern void func_49c860(float time);
 extern int get_game_skill_level(void);
 extern void func_4e0d40(ENTITY *car);
-extern float func_4e8ae0(ENTITY *car);
+extern float get_car_offset_from_centre_line(ENTITY *car);
 extern void func_501920(void *model, int enabled);
 extern float func_42af00(float interpolant);		/* normalise_interpolant */
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
@@ -322,7 +322,7 @@ void overtake_reposition_car(ENTITY *car)
 	total_interpolant += spacing;
 	if (spacing >= -0.01 && spacing <= 0.01f)
 	{
-		if (func_4e8ae0(leader) < 0.0f)
+		if (get_car_offset_from_centre_line(leader) < 0.0f)
 			offset = 2.0f;
 		else
 			offset = -2.0f;

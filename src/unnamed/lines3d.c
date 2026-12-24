@@ -46,11 +46,11 @@ struct D3D_DEVICE
 
 extern D3D_DEVICE *data_5b36f4;
 
-extern void func_4164b0(int vertex_format);
-extern void func_416480(D3D_BUFFER *indices, int base_vertex);
-extern void func_4164e0(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void func_4166d0(int state, int value);
-extern void func_4168a0(int stage, int state, int value);
+extern void set_d3d_vertex_format(int vertex_format);
+extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
+extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
+extern void set_d3d_render_state_without_flush(int state, int value);
+extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern void func_416a90(int a);
 extern void func_428040(int a);
 
@@ -134,20 +134,20 @@ void render_3d_lines(void)
 	vp.position.w = 1.0f;
 	set_d3d_world_matrix(&vp);
 	func_416a90(1);
-	func_4164b0(LINE_VERTEX_FORMAT);
+	set_d3d_vertex_format(LINE_VERTEX_FORMAT);
 	func_428040(-1);
 	set_pixel_shader(-1);
-	func_4168a0(0, 1, 1);
-	func_4168a0(0, 4, 1);
-	func_4166d0(0x91, 2);
-	func_4166d0(0x93, 2);
-	func_4166d0(0x92, 2);
-	func_4166d0(0x94, 1);
-	func_4166d0(0x89, 0);
-	func_4166d0(0x88, 1);
-	func_4166d0(0xf, 0);
-	func_416480(NULL, 0);
-	func_4164e0(0, line_vertex_buffers[line_buffer_index], 0);
+	set_d3d_texture_stage_state_without_flush(0, 1, 1);
+	set_d3d_texture_stage_state_without_flush(0, 4, 1);
+	set_d3d_render_state_without_flush(0x91, 2);
+	set_d3d_render_state_without_flush(0x93, 2);
+	set_d3d_render_state_without_flush(0x92, 2);
+	set_d3d_render_state_without_flush(0x94, 1);
+	set_d3d_render_state_without_flush(0x89, 0);
+	set_d3d_render_state_without_flush(0x88, 1);
+	set_d3d_render_state_without_flush(0xf, 0);
+	set_d3d_indices(NULL, 0);
+	set_d3d_stream(0, line_vertex_buffers[line_buffer_index], 0);
 	data_5b36f4->lpVtbl->DrawPrimitiveUP(data_5b36f4, D3DPT_LINELIST, number_of_3d_lines, list_3d_lines, sizeof(LINE_VERTEX));
 	line_buffer_index++;
 	while (line_buffer_index >= NUMBER_OF_LINE_BUFFERS)

@@ -15,6 +15,7 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define NUM_PCCON_BUTTONS 11
 #define BUTTON_BRAKE 3
@@ -41,16 +42,11 @@ extern int func_49c9a0(void);
 extern void func_49ca30(int x);
 extern void set_driver_profile_controller_mapping_type(int player, int mapping);
 extern int get_driver_profile_controller_mapping_type(int player);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2c60(UI_OBJECT *obj, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a3980(void);
-extern CONTROL_BINDING *func_4962f0(int player, int set, int mapping, int action);
-extern void func_4966f0(int player, int action, EVENT *event);
-extern void func_4968c0(int *index, int *button, GUID *guid, char *name);
-extern int func_496910(int player);
-extern int func_496930(int player);
+extern CONTROL_BINDING *find_control_binding(int player, int set, int mapping, int action);
+extern void set_user_defined_control(int player, int action, EVENT *event);
+extern void get_controller_action_binding(int *index, int *button, GUID *guid, char *name);
+extern int get_user_defined_mapping_count(int player);
+extern int get_user_defined_mapping_index(int player);
 extern void get_joystick_product(int i, GUID *guid);
 extern int find_controller(GUID *guid);
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,
@@ -116,10 +112,10 @@ void pccon_screen_notify_function(UI_OBJECT *obj, int arg)
 	player = func_49c9a0();
 	pccon_control_set = 0;
 	pccon_mapping = get_driver_profile_controller_mapping_type(player);
-	func_4a2c60(pccon_screen, 1, 1);
+	set_menubar_icons_drawable(pccon_screen, 1, 1);
 	set_ui_selected_object(pccon_button[BUTTON_BRAKE]);
-	func_4a2980(obj, 0x1b1, 1, 1);
-	func_4a36a0(pccon_screen, 0x618);
+	initialise_screen(obj, 0x1b1, 1, 1);
+	initialise_help_bar_system(pccon_screen, 0x618);
 	set_player_enum_for_next_push_events_only(player);
 	safe_sprintf(name, MAX_TEXT_LENGTH, "PLYR %d Controller Events", player);
 	push_events(ui_events, name);
@@ -161,7 +157,7 @@ void pccon_select_function(UI_OBJECT *obj, int arg)
 		pccon_axis_unread[i] = 1;
 	activate_global_input_event(player, EVENT_TYPE_ALWAYS, pccon_input_event, 0, 0);
 	activate_global_input_event(player, EVENT_TYPE_PRESSED, pccon_input_event, 0, 0);
-	push_events(func_4a3980, "Consume Events");
+	push_events(consume_events, "Consume Events");
 }
 
 // FUNCTION: 0x4c9e40
@@ -181,22 +177,22 @@ void pccon_input_event(EVENT *event)
 			else if (pccon_axis_value[event->control_item_index] + -AXIS_THRESHOLD > event->input_data ||
 				pccon_axis_value[event->control_item_index] + AXIS_THRESHOLD < event->input_data)
 			{
-				func_4966f0(event->player_index, pccon_button_action[pccon_selected_button_index], event);
+				set_user_defined_control(event->player_index, pccon_button_action[pccon_selected_button_index], event);
 				pccon_control_set = 1;
 				deactivate_global_input_event(player, EVENT_TYPE_ALWAYS);
 				deactivate_global_input_event(player, EVENT_TYPE_PRESSED);
-				pop_events(func_4a3980);
+				pop_events(consume_events);
 				set_player_enum_for_next_push_events_only(player);
 				deactivate_a_popup_box();
 			}
 		}
 		else
 		{
-			func_4966f0(event->player_index, pccon_button_action[pccon_selected_button_index], event);
+			set_user_defined_control(event->player_index, pccon_button_action[pccon_selected_button_index], event);
 			pccon_control_set = 1;
 			deactivate_global_input_event(player, EVENT_TYPE_ALWAYS);
 			deactivate_global_input_event(player, EVENT_TYPE_PRESSED);
-			pop_events(func_4a3980);
+			pop_events(consume_events);
 			set_player_enum_for_next_push_events_only(player);
 			deactivate_a_popup_box();
 		}
@@ -205,11 +201,11 @@ void pccon_input_event(EVENT *event)
 	{
 		if (event->event_type == EVENT_TYPE_PRESSED)
 		{
-			func_4966f0(event->player_index, pccon_button_action[pccon_selected_button_index], event);
+			set_user_defined_control(event->player_index, pccon_button_action[pccon_selected_button_index], event);
 			pccon_control_set = 1;
 			deactivate_global_input_event(player, EVENT_TYPE_ALWAYS);
 			deactivate_global_input_event(player, EVENT_TYPE_PRESSED);
-			pop_events(func_4a3980);
+			pop_events(consume_events);
 			set_player_enum_for_next_push_events_only(player);
 			deactivate_a_popup_box();
 		}
@@ -233,11 +229,11 @@ void update_pccon_screen(void)
 	int i;
 
 	pccon_mapping = get_driver_profile_controller_mapping_type(player);
-	set = func_496930(player);
+	set = get_user_defined_mapping_index(player);
 	get_joystick_product(player, &guid);
 	controller = find_controller(&guid);
 	if (set == -1)
-		set = func_496910(player);
+		set = get_user_defined_mapping_count(player);
 	for (i = 1; i < NUM_PCCON_BUTTONS; i++)
 	{
 		int action;
@@ -254,7 +250,7 @@ void update_pccon_screen(void)
 
 				index = -1;
 				button = -1;
-				func_4968c0(&index, &button, &guid, controller_action_names[action]);
+				get_controller_action_binding(&index, &button, &guid, controller_action_names[action]);
 				if (index > -1)
 					get_joystick_control_text(text, MAX_TEXT_LENGTH, index, button, 0.0f);
 				else
@@ -263,7 +259,7 @@ void update_pccon_screen(void)
 			}
 			else
 			{
-				CONTROL_BINDING *binding = func_4962f0(player, set, pccon_mapping, action);
+				CONTROL_BINDING *binding = find_control_binding(player, set, pccon_mapping, action);
 
 				if (binding)
 				{
@@ -284,7 +280,7 @@ void update_pccon_screen(void)
 				}
 			}
 		}
-		func_4a2fd0(pccon_value_object[i], pccon_button[i]);
+		set_ui_object_in_sync_with_button(pccon_value_object[i], pccon_button[i]);
 	}
 	if (pccon_mapping == CONTROLLER_MAPPING_CUSTOM)
 		check_control_conflicts(player, set, pccon_mapping);
@@ -302,7 +298,7 @@ void check_control_conflicts(int player, int set, int mapping)
 			ui_text_colour.b, ui_text_colour.a);
 		if (pccon_button_action[i])
 		{
-			CONTROL_BINDING *binding = func_4962f0(player, set, mapping, pccon_button_action[i]);
+			CONTROL_BINDING *binding = find_control_binding(player, set, mapping, pccon_button_action[i]);
 
 			if (binding)
 			{
@@ -312,7 +308,7 @@ void check_control_conflicts(int player, int set, int mapping)
 				{
 					if (j != i)
 					{
-						CONTROL_BINDING *other = func_4962f0(player, set, mapping, pccon_button_action[j]);
+						CONTROL_BINDING *other = find_control_binding(player, set, mapping, pccon_button_action[j]);
 
 						if (other && binding->control_type == other->control_type &&
 							binding->control_item_index == other->control_item_index && binding->key == other->key)

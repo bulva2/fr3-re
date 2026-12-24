@@ -70,50 +70,50 @@ void load_misc_3d_database(void)
 	func_443550(1);
 	misc_3d_database_id = func_438740(get_game_memory_pool(MISC_3D_MEMORY_POOL), "3ddata\\misc");
 	func_443550(0);
-	misc_generic_car_id = func_43d500(misc_3d_database_id, "GENERIC_CAR");
+	misc_generic_car_id = get_object_3d_id_from_name(misc_3d_database_id, "GENERIC_CAR");
 	blur_texture = 0;
-	id = func_43d650(misc_3d_database_id, "BLURMASK");
+	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "BLURMASK");
 	if (OBJECT_3D_ID_VALID(id))
-		blur_texture = func_43d710(id);
+		blur_texture = get_object_3d_texture_ptr_from_id(id);
 	func_515d60(blur_texture);
-	misc_shadow_texture_id = func_43d650(misc_3d_database_id, "SHADOW");
-	misc_environment_texture_id = func_43d650(misc_3d_database_id, "ENVIRO_3");
-	misc_headlight_texture_id = func_43d650(misc_3d_database_id, "HEADS_ON_GROUND");
+	misc_shadow_texture_id = get_object_3d_texture_id_from_name(misc_3d_database_id, "SHADOW");
+	misc_environment_texture_id = get_object_3d_texture_id_from_name(misc_3d_database_id, "ENVIRO_3");
+	misc_headlight_texture_id = get_object_3d_texture_id_from_name(misc_3d_database_id, "HEADS_ON_GROUND");
 	if (!OBJECT_3D_ID_VALID(misc_headlight_texture_id))
 	{
 	}
-	misc_racing_line_texture_id = func_43d650(misc_3d_database_id, "RACELINE");
+	misc_racing_line_texture_id = get_object_3d_texture_id_from_name(misc_3d_database_id, "RACELINE");
 	if (!OBJECT_3D_ID_VALID(misc_racing_line_texture_id))
 	{
 #line 143 "\fr3\source\app3d\misc3d.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find racing line texture in misc export");
 	}
-	texture = func_43d710(misc_racing_line_texture_id);
+	texture = get_object_3d_texture_ptr_from_id(misc_racing_line_texture_id);
 	texture->field_b_1 = 0;
 	texture->field_b_3 = 0;
 	texture->field_b_5 = 1;
 	texture->field_b_1 = 1;
 	set_track_racing_line_texture(texture);
-	id = func_43d650(misc_3d_database_id, "MAP_TRACK");
+	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "MAP_TRACK");
 	if (OBJECT_3D_ID_VALID(id))
-		func_52fb10(func_43d710(id));
+		func_52fb10(get_object_3d_texture_ptr_from_id(id));
 	else
 	{
 #line 170 "\fr3\source\app3d\misc3d.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find Track Map TRACK texture in misc 3d export");
 	}
-	id = func_43d650(misc_3d_database_id, "MAP_DOT");
+	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "MAP_DOT");
 	if (OBJECT_3D_ID_VALID(id))
-		func_52fb20(func_43d710(id));
+		func_52fb20(get_object_3d_texture_ptr_from_id(id));
 	else
 	{
 #line 183 "\fr3\source\app3d\misc3d.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find Track Map OBJECT texture in misc 3d export");
 	}
-	id = func_43d650(misc_3d_database_id, "SPEED_STREAK");
+	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "SPEED_STREAK");
 	if (OBJECT_3D_ID_VALID(id))
-		set_speed_streak_texture(func_43d710(id));
-	texture = func_43d760(misc_3d_database_id, "SNOW_FLAKE");
+		set_speed_streak_texture(get_object_3d_texture_ptr_from_id(id));
+	texture = get_object_3d_texture_from_name(misc_3d_database_id, "SNOW_FLAKE");
 	if (!texture)
 	{
 #line 203 "\fr3\source\app3d\misc3d.c"
@@ -121,7 +121,7 @@ void load_misc_3d_database(void)
 	}
 	else
 		set_snow_texture(texture);
-	texture = func_43d760(misc_3d_database_id, "SPARK");
+	texture = get_object_3d_texture_from_name(misc_3d_database_id, "SPARK");
 	if (!texture)
 	{
 #line 218 "\fr3\source\app3d\misc3d.c"
@@ -129,7 +129,7 @@ void load_misc_3d_database(void)
 	}
 	else
 		set_spark_texture(texture);
-	texture = func_43d760(misc_3d_database_id, "LEAFS");
+	texture = get_object_3d_texture_from_name(misc_3d_database_id, "LEAFS");
 	if (!texture)
 	{
 #line 233 "\fr3\source\app3d\misc3d.c"
@@ -177,7 +177,7 @@ object_3d_id_number get_misc_3d_headlight_texture_id(void)
 // FUNCTION: 0x517600
 TEXTURE *get_misc_3d_environment_texture(void)
 {
-	return func_43d710(misc_environment_texture_id);
+	return get_object_3d_texture_ptr_from_id(misc_environment_texture_id);
 }
 
 // FUNCTION: 0x517610
@@ -244,9 +244,9 @@ void initialise_application_track_system(void)
 void initialise_misc_3d_icons(void)
 {
 	misc_icon_textures = create_texture_list(get_game_memory_pool(MISC_3D_MEMORY_POOL), 4, 4, 0);
-	misc_draft_icon_texture = func_43d760(misc_3d_database_id, "CAR_DRAFT_ICON");
+	misc_draft_icon_texture = get_object_3d_texture_from_name(misc_3d_database_id, "CAR_DRAFT_ICON");
 	add_texture_to_texture_list(misc_icon_textures, misc_draft_icon_texture);
-	misc_player_icon_texture = func_43d760(misc_3d_database_id, "CAR_PLAYER_ICON");
+	misc_player_icon_texture = get_object_3d_texture_from_name(misc_3d_database_id, "CAR_PLAYER_ICON");
 	add_texture_to_texture_list(misc_icon_textures, misc_player_icon_texture);
 }
 

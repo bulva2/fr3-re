@@ -599,3 +599,51 @@ score for the file is low because functions of the wrong length shift everything
 Three temps of the `MIN` expressions sit in each other's slots (a 3-cycle; +0x18f, +0x192, +0x1b4, +0x1b7, +0x21f, +0x222). FR2's locals plus one sum per corner (`corner0`-`corner7`), `sub_object`, `id`, `first_id` and `loop` gave the best version;
 FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out: FR2's nine locals alone (at best 8 entries misplaced in the slot model), `MAX`/sum/square spellings, empty `if`s, dead assignments, 242 `if`s with a dead body, more locals,
 1,114 statements without effect and some 52,000 combinations of them with declaration swaps. Scripts in `ref/subobj-search`. Probably something structural is missing, not a reference count.
+
+## project.c `game_main` (0x4912c0)
+
+Only two stack slots swapped (`argv` and the loop counter; ours has the counter nearer to EBP). Tried: 3,000 declaration orders and scopes with five loop shapes, extra references to `argv` at every statement, dead bodies in the `fast` and `ff_scale` cases.
+
+## ui_funcs.c (Dec 24 2026): 48 of 50
+
+- `fit_menubar_around_arrows` (0x4a40c0): only two stack slots swapped (`left_arrow` and the right arrow's x). 6,000 variants of declaration order, the sum's spelling and dead stores left them swapped;
+  an empty `if (right_x > 1.0f) { }` moves them, but not to the right place. The original gives `right_x` its slot first, so it has one reference more there (or `left_arrow` one less).
+- `get_ui_object_text_area` (0x4a44c0): cases 2 and 5 of the `switch` have ESI and EAX the other way round for the constant -1 (the scratch rover: the original has one memory operation more before case 2),
+  and case 5 loads `area->width` before subtracting. 13,000 variants of the order of the statements, the operands and the declarations didn't change it.
+
+## camera.c (Dec 24 2026): 23 of 25
+
+- `func_4d4dc0` (0x4d4dc0, is this the camera of that name): the original has `mov esi, eax; mov ecx, edx` at entry, ours either swaps ESI and EBX in the whole function or, with a `void *` parameter copied into a typed local,
+  the two moves. 2,400 variants.
+- `func_4d5a50` (0x4d5a50, the middle between the first and last subject): the four stores that clear the position come before the load of the camera's type, ours loads first; five vectors then sit in other slots.
+  An empty `if` at any place, other ways to clear it and 2,000 orders and scopes did nothing.
+
+## partemit.c (Dec 24 2026): 35 of 38
+
+- `update_particle_emitter` (0x46dd00): every instruction is right when the four components of the movement are named floats, all computed before the first store
+  (`movement_x = (type->direction.x * type->speed + velocity.x) * age; ... new_particle.position.x = movement_x + new_particle.position.x; ...`), but the frame is then 16 bytes too big. The original has only two
+  unused slots (-0x2c, -0x30). A `VECTOR` for them is spilled; a single expression stores each component before the next is loaded (the new particle's address is taken). The file has a variant of the right length
+  in place, so that match.py can check the functions after it; put the floats back when working on it.
+- `update_particles` (0x46e020): the clamp of the interpolant has EDX and EDI swapped, and five of its and the MIN/MAX temps are in each other's slots.
+- `update_particle_position` (0x46e500): the change of `velocity.w` stays on the FPU stack in the original, ours stores it. 2,500 variants of the order, the forms and the variables.
+
+## New files of Dec 24 2026 (evening): what is still open
+
+- **bh_prcv.c** (18 of 22): `initialise_gap_data` 0x4e8ff0 (42 of 120 instructions; the original keeps the car in EDI, ours spills it),
+  `calculate_preliminary_obstacles` 0x4e9180 (13 of 200, only ECX/EDX swapped where the clearance is loaded from the session's data), `calculate_gap_values`
+  0x4e97f0 (101 of 176; the original spills gap_data and keeps the flag in ECX), `get_obstacle_and_best_gap_ahead` 0x4e9a80 (90 of 264). The first has the wrong
+  length, so match.py also counts the short functions behind the open ones as wrong; objdis shows 0 differences for them.
+- **car.c** (28 of 31): `animate_car_object` 0x4dc280 (17 instructions without the slots: ECX/EDX swapped in the first loop, where the axle number is in EDX and the
+  car state's pointer in ECX; statement orders, spellings of the axle and of the rpm factor searched, some 10,000 variants), `animate_hubs` 0x4dc780 (3: the wheel
+  spacing is copied before the entity's data is loaded), `animate_exhaust_emitter` 0x4dcb00 (one slot, 0x30 for 0x2c).
+- **3dobjvb.c** (33 of 34): `add_geometry_to_buffers` 0x4448a0, 49 stack slots, all instructions right (five variables rotate).
+- **leafdraw.c** (4 of 5): `func_471010`, two instructions besides the slots: the first block of a leaf's vertices is one instruction too long. The original's block ends right
+  before the first vertex's colour. The corners' `w` components are calculated in the source (dead code, but it counts for the 75-instruction limit): with three of them 1 store is on the wrong
+  side, with none 16 instructions.
+- **snowdraw.c** (4 of 5): `draw_snow` 0x4709c0, 38 instructions without the slots. The block has to end after the fifth vertex's `x`, about 6 instructions earlier than ours; the
+  original loads `depth_add` with `fld` and adds it with `faddp`.
+- **3dpartr.c** (5 of 7 without differences; a wrong length makes match.py count `draw_particles` as wrong too): first drafts of `sort_render_particles` 0x46fae0 (369 of 504 instructions) and
+  `draw_render_particles` 0x4701c0 (about 140 of 530). Known for the second: the four corners are turned by an angle that is always 0 (`sine = 0.0f; cosine = size;`), the list pointer lives in a stack
+  slot, and `-1` is loaded before `set_d3d_stream`.
+- **3dshadow.c** (5 of 7): `draw_shadow_geometry` 0x448420 (30 of 477 instructions without the slots, a savings tie: the original keeps the light direction in EDI and spills the pointer to the
+  instance's viewpoint, ours does the opposite; the frame is 8 bytes smaller, so one or two locals are missing), `set_shadow_vertices` 0x448b20 (2 instructions: where the second `-v` is stored).

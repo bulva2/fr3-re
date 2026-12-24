@@ -53,11 +53,11 @@ extern int data_58fac0;
 extern int data_5b371c;
 extern VIEWPOINT billboard_viewpoint;
 
-extern void func_415b30(int a, int b, int c, int d);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void func_415cc0(int a);
-extern void func_416530(int a, int b);
+extern void set_d3d_render_state(int a, int b);
 extern OBJECT_3D_ENTRY *func_4386b0(int id);
-extern void func_43e130(OBJECT_3D_INSTANCE *object);
+extern void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
 extern int get_3d_visibility_sphere(VECTOR *position, float radius);
 extern void draw_3d_object(OBJECT_3D_INSTANCE *object, float distance);
@@ -67,10 +67,10 @@ extern void func_441400(void);
 extern void func_441410(int system);
 extern void func_441e90(int mode);
 extern void func_441ea0(int a);
-extern void func_448c50(void);
-extern void func_449080(void);
-extern void func_4490f0(void);
-extern void func_449160(void);
+extern void initialise_geometry_buffers(void);
+extern void draw_geometry_buffers(void);
+extern void draw_translucent_geometry_buffers(void);
+extern void draw_translucent_surfaces(void);
 
 void insert_zbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 void draw_3d_translucent_scene(void);
@@ -233,7 +233,7 @@ void draw_3d_scene(int draw_translucencies)
 	}
 	if (current_3d_render_list->zbuffered_list)
 	{
-		func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
+		set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		draw_normal_scene_objects(current_3d_render_list->zbuffered_list);
 		current_3d_render_list->zbuffered_list = NULL;
 	}
@@ -247,9 +247,9 @@ void draw_3d_translucent_scene(void)
 {
 	if (current_3d_render_list->nonzbuffered_sorted_list)
 	{
-		func_415b30(1, active_3d_environment->fogmode != 2, 1, 0);
+		set_d3d_alpha_fog_zbuffer(1, active_3d_environment->fogmode != 2, 1, 0);
 		draw_transparent_scene_objects(current_3d_render_list->nonzbuffered_sorted_list);
-		func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
+		set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		clear_3d_scene_nonzbuffered_objects();
 	}
 }
@@ -267,7 +267,7 @@ void draw_orthographic_3d_scene(int draw_translucencies)
 	}
 	if (current_3d_render_list->zbuffered_list)
 	{
-		func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
+		set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		draw_normal_scene_objects(current_3d_render_list->zbuffered_list);
 		current_3d_render_list->zbuffered_list = NULL;
 	}
@@ -284,9 +284,9 @@ void draw_orthographic_3d_translucent_scene(void)
 	func_441410(0);
 	if (current_3d_render_list->nonzbuffered_sorted_list)
 	{
-		func_415b30(1, active_3d_environment->fogmode != 2, 1, 0);
+		set_d3d_alpha_fog_zbuffer(1, active_3d_environment->fogmode != 2, 1, 0);
 		draw_transparent_scene_objects(current_3d_render_list->nonzbuffered_sorted_list);
-		func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
+		set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		current_3d_render_list->nonzbuffered_sorted_list = NULL;
 	}
 	orthographic_scene = 0;
@@ -298,7 +298,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 	SCENE_SLOT_DRAWING_LIST *transparent_objects;
 	SCENE_SLOT_DRAWING_LIST *succ;
 
-	func_448c50();
+	initialise_geometry_buffers();
 	transparent_objects = NULL;
 	while (object_order)
 	{
@@ -310,8 +310,8 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 					transparent_objects = insert_zsorted_scene_slot_into_list(transparent_objects, object_order);
 				else
 				{
-					func_43e130(object_order->object);
-					func_416530(0x88, 1);
+					set_object_3d_texture_livery(object_order->object);
+					set_d3d_render_state(0x88, 1);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
 						func_4413d0(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
@@ -325,9 +325,9 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 					draw_3d_object(object_order->object, object_order->z);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 					{
-						func_449080();
-						func_449160();
-						func_4490f0();
+						draw_geometry_buffers();
+						draw_translucent_surfaces();
+						draw_translucent_geometry_buffers();
 					}
 					if (data_58fac0)
 						func_441e90(2);
@@ -347,15 +347,15 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		}
 		object_order = succ;
 	}
-	func_449080();
-	func_449160();
-	func_4490f0();
+	draw_geometry_buffers();
+	draw_translucent_surfaces();
+	draw_translucent_geometry_buffers();
 	object_order = transparent_objects;
 	while (object_order)
 	{
-		func_448c50();
-		func_43e130(object_order->object);
-		func_416530(0x88, 1);
+		initialise_geometry_buffers();
+		set_object_3d_texture_livery(object_order->object);
+		set_d3d_render_state(0x88, 1);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
 			func_4413d0(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
@@ -367,9 +367,9 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		}
 		func_441ea0(1);
 		draw_3d_object(object_order->object, object_order->z);
-		func_449080();
-		func_449160();
-		func_4490f0();
+		draw_geometry_buffers();
+		draw_translucent_surfaces();
+		draw_translucent_geometry_buffers();
 		if (data_58fac0)
 			func_441e90(2);
 		else
@@ -395,7 +395,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		switch (object_order->type)
 		{
 			case SCENE_SLOT_TRANSPARENT_OBJECT:
-				func_43e130(object_order->instance);
+				set_object_3d_texture_livery(object_order->instance);
 				if (object_order->inside_out)
 				{
 					if (data_58fac0)
@@ -404,8 +404,8 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 						func_441e90(2);
 				}
 				func_441ea0(1);
-				func_416530(0x88, 1);
-				func_416530(0x89, 1);
+				set_d3d_render_state(0x88, 1);
+				set_d3d_render_state(0x89, 1);
 				draw_translucent_objects(object_order->object, object_order->instance, object_order->z);
 				if (data_58fac0)
 					func_441e90(2);

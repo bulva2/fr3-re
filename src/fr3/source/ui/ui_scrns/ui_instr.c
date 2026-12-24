@@ -19,6 +19,7 @@
 #include <ui_init.h>
 #include <ui_3d.h>
 #include "../../database/db_car.h"
+#include <ui_funcs.h>
 
 #define NUM_DIFFICULTY_LEVELS 4 /* 1 to 3 are used */
 
@@ -27,11 +28,6 @@ extern LINKED_LIST_ELEMENT *func_49c750(void);						/* selected game type */
 extern LINKED_LIST_ELEMENT *func_49c770(int player);				/* selected car */
 extern int func_49c960(void);										/* is a race running? */
 extern int get_game_skill_level(void);										/* difficulty level */
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern DATABASE_CAR *get_selected_challenge_car(void);								/* car of the selected challenge */
 
 void instructions_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -69,7 +65,7 @@ void initialise_ui_instructions_screens(void)
 	fn_set_ui_object_highlighted_function[difficulty_button->type](difficulty_button, instructions_button_highlighted_function);
 	icon = get_ui_object(ui_instructions_screen, L"MODEICON");
 	y = fn_get_ui_object_virtual_y[icon->type](icon);
-	func_4a3480(icon, ui_instructions_screen);
+	position_ui_object_centred_on_another_ui_object(icon, ui_instructions_screen);
 	fn_set_ui_object_virtual_y[icon->type](icon, y);
 	initialise_instructions_models();
 }
@@ -123,7 +119,7 @@ void instructions_screen_notify_function(UI_OBJECT *obj, int arg)
 		back_icon = get_ui_object(ui_instructions_screen, L"BACK_ICON");
 		if (player_race_running_flag)
 		{
-			func_4a2980(obj, gameplay_data->ingame_text, 0, 1);
+			initialise_screen(obj, gameplay_data->ingame_text, 0, 1);
 			fn_set_ui_object_texture_graphic_enum[ui_instructions_screen->type](ui_instructions_screen, 0);
 			fn_set_ui_object_clear[ui_instructions_screen->type](ui_instructions_screen, 1);
 			fn_set_ui_object_font_colour[instructions->type](instructions, ui_highlighted_text_colour.r, ui_highlighted_text_colour.g,
@@ -140,7 +136,7 @@ void instructions_screen_notify_function(UI_OBJECT *obj, int arg)
 		}
 		else
 		{
-			func_4a2980(obj, gameplay_data->ingame_text, 1, 1);
+			initialise_screen(obj, gameplay_data->ingame_text, 1, 1);
 			fn_set_ui_object_texture_graphic_enum[ui_instructions_screen->type](ui_instructions_screen,
 				get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\COMMON\\GRADB.PSD"));
 			fn_set_ui_object_clear[ui_instructions_screen->type](ui_instructions_screen, 0);
@@ -229,10 +225,10 @@ void instructions_button_highlighted_function(UI_OBJECT *obj, int arg)
 			}
 		}
 		else
-			func_4a36a0(ui_instructions_screen, 0x60e);
+			initialise_help_bar_system(ui_instructions_screen, 0x60e);
 	}
 	else if (!arg)
-		func_4a36a0(ui_instructions_screen, 0x60f);
+		initialise_help_bar_system(ui_instructions_screen, 0x60f);
 	switch (difficulty_level)
 	{
 		case 1:
@@ -260,11 +256,11 @@ void instructions_button_highlighted_function(UI_OBJECT *obj, int arg)
 	if (car && car->number_of_liveries <= 1)
 		set_ui_3d_object_translucency(ui_spray_can_model, 1, 0);
 	fn_set_ui_object_text[difficulty_value->type](difficulty_value, buffer);
-	func_4a2fd0(difficulty_value, difficulty_button);
+	set_ui_object_in_sync_with_button(difficulty_value, difficulty_button);
 	if (obj == difficulty_button)
-		func_4a3da0(ui_instructions_screen, difficulty_value, 1, 1, 1);
+		move_menubar(ui_instructions_screen, difficulty_value, 1, 1, 1);
 	else
-		func_4a3da0(ui_instructions_screen, obj, 0, 0, 0);
+		move_menubar(ui_instructions_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4b6520

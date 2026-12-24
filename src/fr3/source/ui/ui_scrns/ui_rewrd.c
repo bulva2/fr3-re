@@ -21,6 +21,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -51,14 +52,12 @@ extern void update_asynchronous_file_system(int allow_new_file_load);
 extern void get_reward(REWARD *reward, int *index, int *type);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern OBJECT_3D_BOUNDS *func_43e200(object_3d_id_number id);
-extern void *func_43e260(object_3d_id_number id);
+extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
+extern void *get_object_3d_shadow_bounds(object_3d_id_number id);
 extern REWARD *func_49c6e0(void);											/* the first reward won, if any */
 extern REWARD *func_49c700(void);											/* the second */
 extern int get_number_of_challenges_won(int a);
 extern char *get_reward_filename(int reward_type, int index);
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
 extern void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, int unused);
 
 void rewards_notify_function(UI_OBJECT *obj, int arg);
@@ -167,7 +166,7 @@ void rewards_notify_function(UI_OBJECT *obj, int arg)
 {
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
-		func_4a2a30(rewards_screen, 1, 0);
+		initialise_race_screen(rewards_screen, 1, 0);
 		reset_time_values(obj);
 		current_reward = 0;
 		reset_rewards_screen();
@@ -492,7 +491,7 @@ void show_gameplay_reward(int slot, int only_one, int index)
 	fn_set_ui_object_colour_end[reward_graphic1->type](reward_graphic1, colour.r, colour.g, colour.b, colour.a);
 	fn_set_ui_object_virtual_x_size[reward_graphic1->type](reward_graphic1, size[0]);
 	fn_set_ui_object_virtual_y_size[reward_graphic1->type](reward_graphic1, size[1]);
-	func_4a3480(reward_graphic1, rewards_screen);
+	position_ui_object_centred_on_another_ui_object(reward_graphic1, rewards_screen);
 	fn_set_ui_object_drawable[reward_graphic1->type](reward_graphic1, 1);
 }
 
@@ -528,7 +527,7 @@ void show_competition_reward(int slot, int only_one, int index)
 	fn_set_ui_object_item_number2[reward_graphic1->type](reward_graphic1, (int)competition->icon_filename);
 	fn_set_ui_object_virtual_x_size[reward_graphic1->type](reward_graphic1, size[0]);
 	fn_set_ui_object_virtual_y_size[reward_graphic1->type](reward_graphic1, size[1]);
-	func_4a3480(reward_graphic1, rewards_screen);
+	position_ui_object_centred_on_another_ui_object(reward_graphic1, rewards_screen);
 	fn_set_ui_object_drawable[reward_graphic1->type](reward_graphic1, 1);
 	fn_set_ui_object_clear[reward_graphic1->type](reward_graphic1, 1);
 }
@@ -715,7 +714,7 @@ void show_challenge_theme_reward(int slot, int only_one, int index)
 // FUNCTION: 0x4c1dd0
 void reward_car_loaded_function(UI_3D_OBJECT *object)
 {
-	func_43e260(func_43d500(object->database_id.number, object->name));
+	get_object_3d_shadow_bounds(get_object_3d_id_from_name(object->database_id.number, object->name));
 	object->camera_z = -7.3f;
 	object->camera_y = 1.9f;
 	object->camera_pitch = -4.5f;
@@ -753,7 +752,7 @@ void reward_trophy_loaded_function(UI_3D_OBJECT *object)
 	object->heading = 138.09924f;
 	object->camera_z = -8.75f;
 	object->camera_pitch = 15.2f;
-	bounds = func_43e200(func_43d500(object->database_id.number, object->name));
+	bounds = get_object_3d_collision_bounds(get_object_3d_id_from_name(object->database_id.number, object->name));
 	x_size = bounds->xmax - bounds->xmin;
 	y_size = bounds->ymax - bounds->ymin;
 	z_size = bounds->zmax - bounds->zmin;

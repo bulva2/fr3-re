@@ -1,0 +1,266 @@
+/* \fr3\source\game\gameloop.c: the loop the game runs in, and one step of it. Function and variable names from FR2's gameloop.c;
+   the time a step takes comes from timeaccl.c. */
+
+#include <asyncf.h>
+#include <backrend.h>
+#include <control.h>
+#include <debug.h>
+#include <entity.h>
+#include <frametime.h>
+#include <game.h>
+#include <inputsys.h>
+#include <soundsys.h>
+
+#define RACE_STATE_TYPE_PAUSED 4
+
+typedef struct FIXED_FRAME_RATE
+{
+	int iterations;
+	float frame_rate;
+	float delta_time;
+	float iteration_delta_time;
+} FIXED_FRAME_RATE;
+
+extern unsigned long last_high_precision_system_timer_value;
+extern float game_delta_time;
+extern FIXED_FRAME_RATE fixed_frame_rates[];
+
+extern void set_time_acceleration(float time_accel);
+extern int get_time_acceleration_loop_iterations(void);
+extern void reset_fixed_frame_rate_index(void);
+extern int get_fixed_frame_rate_index(void);
+extern int get_number_of_fixed_frame_rates(void);
+extern void set_game_delta_time(float delta_time);
+extern void game_delta_time_begin_frame(void);
+extern void game_delta_time_end_frame(void);
+extern void func_4f9580(void);
+extern unsigned long get_time_in_tenths_of_milliseconds(void);
+extern void update_asynchronous_file_system(int allow_new_file_load);
+extern void memory_card_begin_batch_processing();
+extern void memory_card_end_batch_processing();
+extern void update_vibrations(void);
+extern void update_entities(int list_index);
+extern void update_object_fader_list(void);
+extern void update_car_model(int iteration);
+extern void update_multiplayer_catchup(void);
+extern int func_40f390(void);
+extern void func_41bd60(void);
+extern void func_41bd70(void);
+extern void func_41bd80(void);
+extern void func_423710(void);
+extern void func_430130(float time);
+extern void func_491b80(void);
+extern void func_494910(void);
+extern int func_49c660(void);
+extern void sort_session_cars(void);
+extern void update_session_car_translucencies(void);
+extern void fade_network_cars(void);
+extern void func_4e1180(void);
+extern void func_4fd2e0(int iteration);
+extern void func_4fd850(int iteration, int number_of_iterations);
+extern int func_5019e0(void);
+extern void func_505c70(void);
+extern void func_506790(void);
+extern void func_5151e0(float delta_time);
+extern void func_52bf40(void);
+extern void gameflow_manager(void);
+
+int gameloop_exit_flag = 0;
+int gameloop_reset_flag = 0;
+int data_59178c = 1;
+float game_loop_time = 0.0f;
+int exit_gameloop_in_progress = 0;
+int data_591798 = 0;
+
+void gameloop(void);
+void begin_gameloop(void);
+void end_gameloop(void);
+void game_inner_loop(int update_visual, int update_entity);
+int gameloop_get_rigid_body_iterations(void);
+void update_ingame_once_per_frame(void);
+void func_49a850(void);
+
+// FUNCTION: 0x49a500
+void start_gameloop(void)
+{
+	gameloop();
+}
+
+// FUNCTION: 0x49a510
+void gameloop(void)
+{
+	initialise_timer();
+	set_time_acceleration(1.0f);
+	game_loop_time = 0.0f;
+	gameloop_exit_flag = 0;
+	while (!gameloop_exit_flag)
+	{
+		begin_gameloop();
+		asynchronous_file_system_idle();
+		update_asynchronous_file_system(1);
+		func_423710();
+		memory_card_begin_batch_processing();
+		update_input_system();
+		update_vibrations();
+		update_sound_system();
+		gameflow_manager();
+		memory_card_end_batch_processing();
+		if (gameloop_exit_flag)
+			break;
+		if (gameloop_reset_flag)
+		{
+			initialise_timer();
+			last_high_precision_system_timer_value = get_time_in_tenths_of_milliseconds();
+			set_game_delta_time(frame_time);
+		}
+		else
+		{
+			int iterations;
+
+			if (func_40f390())
+			{
+#line 234 "\fr3\source\game\gameloop.c"
+				set_error_location(__FILE__, __LINE__, 0);
+				error_printf("Automatic screen update function prohibited at this point");
+			}
+			func_41bd60();
+			func_491b80();
+			reset_fixed_frame_rate_index();
+			iterations = data_59178c * get_time_acceleration_loop_iterations();
+			if (iterations == 0)
+				game_inner_loop(1, 0);
+			else
+			{
+				int loop;
+
+				data_591798 = 1;
+				game_inner_loop(1, 1);
+				for (loop = 1; loop < iterations; loop++)
+					game_inner_loop(0, data_591798);
+			}
+			update_entities(ENTITY_SUB_TYPE_UPDATE_SOUND_EFFECT);
+			func_494910();
+			func_41bd70();
+			end_gameloop();
+		}
+	}
+}
+
+// FUNCTION: 0x49a650
+void begin_gameloop(void)
+{
+	func_49a850();
+	func_430130(frame_time);
+	gameloop_reset_flag = 0;
+}
+
+// FUNCTION: 0x49a670
+void end_gameloop(void)
+{
+	func_41bd80();
+	game_delta_time_begin_frame();
+}
+
+// FUNCTION: 0x49a680
+void game_inner_loop(int update_visual, int update_entity)
+{
+	if (update_entity)
+		game_delta_time_end_frame();
+	else
+		set_game_delta_time(0.0f);
+	if (update_visual)
+		update_background(1);
+	if (update_entity)
+	{
+		int gameloop_rb_iterations = gameloop_get_rigid_body_iterations();
+		int gameloop_rb_count = 0;
+
+		if (!func_5019e0())
+			while (gameloop_rb_count < gameloop_rb_iterations)
+			{
+				func_4fd2e0(gameloop_rb_count);
+				func_4fd850(gameloop_rb_count, gameloop_rb_iterations);
+				update_car_model(gameloop_rb_count);
+				update_entities(ENTITY_SUB_TYPE_UPDATE_CAR);
+				update_entities(ENTITY_SUB_TYPE_UPDATE_DRIVER);
+				gameloop_rb_count++;
+			}
+		game_loop_time = game_delta_time + game_loop_time;
+		update_entities(ENTITY_SUB_TYPE_UPDATE_GHOST);
+		update_entities(ENTITY_SUB_TYPE_UPDATE_MISC);
+		if (!func_5019e0())
+		{
+			update_entities(ENTITY_SUB_TYPE_UPDATE_OBSTACLE);
+			func_505c70();
+			update_entities(ENTITY_SUB_TYPE_UPDATE_BONUS);
+			func_506790();
+		}
+		update_object_fader_list();
+		func_52bf40();
+		func_5151e0(game_delta_time);
+		if (func_49c660() != RACE_STATE_TYPE_PAUSED)
+			update_ingame_once_per_frame();
+	}
+	if (update_visual)
+	{
+		memory_card_begin_batch_processing();
+		update_background(2);
+		memory_card_end_batch_processing();
+	}
+	update_entities(ENTITY_SUB_TYPE_UPDATE_DIRECTOR);
+	update_session_car_translucencies();
+	if (update_entity == 1)
+		update_entities(ENTITY_SUB_TYPE_UPDATE_SOUND_EFFECT);
+	if (update_entity)
+		func_4f9580();
+}
+
+// FUNCTION: 0x49a7b0
+void exit_gameloop(EVENT *ev)
+{
+	gameloop_exit_flag = 1;
+	exit_gameloop_in_progress = 1;
+}
+
+// FUNCTION: 0x49a7d0
+void reset_gameloop(void)
+{
+	gameloop_reset_flag = 1;
+}
+
+// FUNCTION: 0x49a7e0
+float get_game_loop_time(void)
+{
+	return game_loop_time;
+}
+
+// FUNCTION: 0x49a7f0
+int gameloop_get_rigid_body_iterations(void)
+{
+	int index = get_fixed_frame_rate_index();
+	int number = get_number_of_fixed_frame_rates();
+
+	if (index >= 0 && index < number)
+		return fixed_frame_rates[index].iterations;
+	return 0;
+}
+
+// FUNCTION: 0x49a820
+void update_ingame_once_per_frame(void)
+{
+	sort_session_cars();
+	func_4e1180();
+	update_multiplayer_catchup();
+	fade_network_cars();
+}
+
+// FUNCTION: 0x49a840
+void func_49a840(int x)
+{
+	data_59178c = x;
+}
+
+// FUNCTION: 0x49a850
+void func_49a850(void)
+{
+}

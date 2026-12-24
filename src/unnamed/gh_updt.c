@@ -38,10 +38,10 @@ void update_ghost_entity_fn(ENTITY *en)
 			record_ghost_key(en);
 		{
 			GHOST_ENTITY *data = en->data;
-			float timer = data->data_138;
+			float timer = data->lap_time;
 
 			timer += game_delta_time;
-			data->data_138 = timer;
+			data->lap_time = timer;
 		}
 		record_timer += game_delta_time;
 		((GHOST_ENTITY *)en->data)->record_timer = record_timer;

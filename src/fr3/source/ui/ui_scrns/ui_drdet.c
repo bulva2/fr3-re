@@ -8,12 +8,9 @@
 #include <ui_inter.h>
 #include <ui_scrns.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define NUM_DRIVER_DETAILS_BUTTONS 4
-
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 
 void driver_details_screen_notify_function(UI_OBJECT *obj, int arg);
 void driver_details_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -48,7 +45,7 @@ void driver_details_screen_notify_function(UI_OBJECT *obj, int arg)
 		if (driver_details_current_button == 0)
 			driver_details_current_button = 1;
 		set_ui_selected_object(driver_details_buttons[driver_details_current_button]);
-		func_4a2980(obj, 0x1a0, 1, 1);
+		initialise_screen(obj, 0x1a0, 1, 1);
 		set_ui_selected_object(driver_details_buttons[driver_details_current_button]);
 	}
 }
@@ -57,7 +54,7 @@ void driver_details_screen_notify_function(UI_OBJECT *obj, int arg)
 void driver_details_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
 	driver_details_current_button = driver_details_get_button_index(obj);
-	func_4a3da0(driver_details_screen, obj, 0, 0, 0);
+	move_menubar(driver_details_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4b2750
@@ -66,7 +63,7 @@ void driver_details_select_function(UI_OBJECT *obj, int arg)
 	int option_type = fn_get_ui_object_item_number[obj->type](obj);
 
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0x16, option_type);
-	func_4a36b0(driver_details_screen);
+	start_screen_select_animation(driver_details_screen);
 	switch (option_type)
 	{
 		case 1:

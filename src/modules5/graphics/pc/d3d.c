@@ -64,8 +64,8 @@ extern void func_414eb0(void);
 extern void func_414f20(void);
 extern void func_415180(void);
 extern void func_4152f0(void);
-extern void func_4154b0(void);
-extern void func_415b30(int a, int b, int c, int d);
+extern void initialise_d3d_state(void);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 
 int data_58c95c = 0;
 int data_58c960 = 0;
@@ -129,7 +129,7 @@ int func_4145c0(void)
 	result = data_5b36f4->lpVtbl->SetViewport(data_5b36f4, &viewport);
 	if (result < 0)
 		return 0;
-	func_4154b0();
+	initialise_d3d_state();
 	data_58c960 = 1;
 	data_58c964 = 1;
 	return 1;
@@ -290,7 +290,7 @@ int func_414a90(void)
 		data_5b36f4->lpVtbl->EndScene(data_5b36f4);
 		return 0;
 	}
-	func_415b30(0, 1, 1, 1);
+	set_d3d_alpha_fog_zbuffer(0, 1, 1, 1);
 	data_58c968 = 1;
 	return 1;
 }

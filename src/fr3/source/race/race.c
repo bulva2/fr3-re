@@ -132,12 +132,12 @@ extern void FUN_0049c760(LINKED_LIST_ELEMENT *gameplay);
 extern LINKED_LIST_ELEMENT *func_49c770(int player);
 extern void FUN_0049c7a0(LINKED_LIST_ELEMENT *track);
 extern int *func_49c7d0(void);
-extern int FUN_004dd1c0(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
+extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
 extern float FUN_00529f90(float distance, int wrap);
 extern float func_42af00(float interpolant);		/* normalise_interpolant */
 extern int func_528750(float interpolant, int vertex);
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
-extern float *func_43e200(object_3d_id_number id);
+extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
 extern struct DATABASE_MATERIAL_STRUCT *get_database_material_data(char *name);
@@ -177,7 +177,7 @@ MEMORY_POOL race_memory_pool;
 
 void destroy_race_setup_lists(RACE_SETUP *setup);
 void remove_all_race_setup_participants(RACE_SETUP *setup);
-void FUN_00526000(RACE_PARTICIPANT *participant, int car_livery_type);
+void func_526000(RACE_PARTICIPANT *participant, int car_livery_type);
 void create_race_bonuses(RACE_BONUS *bonus);
 void create_race_obstacles(RACE_OBSTACLE *obstacle);
 void create_race_triggers(RACE_TRIGGER *trigger);
@@ -386,7 +386,7 @@ RACE_PARTICIPANT *func_525f20(RACE_SETUP *setup, char *car_name, int car_control
 }
 
 // FUNCTION: 0x526000
-void FUN_00526000(RACE_PARTICIPANT *participant, int car_livery_type)
+void func_526000(RACE_PARTICIPANT *participant, int car_livery_type)
 {
 	participant->car_livery_type = car_livery_type;
 }
@@ -478,13 +478,13 @@ void create_race_bonuses(RACE_BONUS *bonus)
 // FUNCTION: 0x5261e0
 void create_race_obstacles(RACE_OBSTACLE *obstacle)
 {
-	object_3d_id_number id = func_43d500(get_misc_3d_database_id(), "LEADERCONE");
+	object_3d_id_number id = get_object_3d_id_from_name(get_misc_3d_database_id(), "LEADERCONE");
 
 	while (obstacle)
 	{
 		INSTANCE_3D *instance = construct_3d_object(get_game_memory_pool(GAME_POOL_OBSTACLE_OBJECTS), id);
 		ENTITY *en = create_obstacle_entity(2, obstacle->interpolant, &obstacle->position, instance, 1, 1);
-		float *bounding_box = func_43e200(id);
+		float *bounding_box = get_object_3d_collision_bounds(id);
 		float x_scale;
 		float y_scale;
 		float z_scale;
@@ -749,7 +749,7 @@ void func_5265d0(RACE_SETUP *setup, int number_of_opponents, int opponent_car_ty
 					participant->car_data = cars[index];
 					safe_strcpy(participant->car_name, PARTICIPANT_NAME_LENGTH, participant->car_data->name);
 					times_used[index]++;
-					FUN_00526000(participant, FUN_004dd1c0(setup->participant_list, setup->number_of_players,
+					func_526000(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players,
 						participant->car_data, car_livery_mode));
 					if (car_livery_mode == 3)
 						car_livery_mode = 1;
@@ -762,7 +762,7 @@ void func_5265d0(RACE_SETUP *setup, int number_of_opponents, int opponent_car_ty
 			for (participant = setup->participant_list; participant; participant = participant->next)
 				if (participant->car_control_type == CAR_CONTROL_TYPE_AI_ACTIVE)
 				{
-					FUN_00526000(participant, FUN_004dd1c0(setup->participant_list, setup->number_of_players,
+					func_526000(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players,
 						participant->car_data, livery_mode));
 					if (livery_mode == 3)
 						livery_mode = 1;
@@ -1071,7 +1071,7 @@ void func_527220(RACE_SETUP *setup)
 	for (participant = setup->participant_list; participant; participant = participant->next)
 		if (participant->car_livery_type == 0)
 		{
-			FUN_00526000(participant, FUN_004dd1c0(setup->participant_list, setup->number_of_players, participant->car_data,
+			func_526000(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players, participant->car_data,
 				livery_mode));
 			if (livery_mode == 3)
 				livery_mode = 1;

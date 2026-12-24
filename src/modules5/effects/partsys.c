@@ -16,12 +16,12 @@ typedef struct
 
 extern char *safe_strcpy(char *dst, int size, const char *src);
 extern void func_46ec90(void);
-extern void FUN_0046f960(void);
-extern void FUN_0046db30(void);
-extern void FUN_0046f9f0(void);
-extern void FUN_0046dca0(float delta_time, VECTOR *a, VECTOR *b);
-extern void FUN_004701a0(int flags);
-extern void FUN_0046dbf0(void);
+extern void initialise_particle_renderer(void);
+extern void func_46db30(void);
+extern void deinitialise_particle_renderer(void);
+extern void update_all_particle_emitters(float delta_time, VECTOR *a, VECTOR *b);
+extern void draw_particles(int flags);
+extern void remove_all_particles(void);
 
 MEMORY_POOL particle_mem_pool;
 int random_number;
@@ -36,15 +36,15 @@ void func_4697e0(void)
 {
 	particle_mem_pool = create_memory_pool("Particle System");
 	func_46ec90();
-	FUN_0046f960();
+	initialise_particle_renderer();
 	data_58febc = 1;
 }
 
 // FUNCTION: 0x469810
 void func_469810(void)
 {
-	FUN_0046db30();
-	FUN_0046f9f0();
+	func_46db30();
+	deinitialise_particle_renderer();
 	data_58febc = 0;
 }
 
@@ -52,14 +52,14 @@ void func_469810(void)
 void func_469830(float delta_time, VECTOR *a, VECTOR *b)
 {
 	if (data_58fec0)
-		FUN_0046dca0(delta_time, a, b);
+		update_all_particle_emitters(delta_time, a, b);
 }
 
 // FUNCTION: 0x469860
 void func_469860(int flags)
 {
 	if (data_58fec0)
-		FUN_004701a0(flags);
+		draw_particles(flags);
 }
 
 // FUNCTION: 0x469870
@@ -71,7 +71,7 @@ void func_469870(void)
 // FUNCTION: 0x469880
 void func_469880(void)
 {
-	FUN_0046dbf0();
+	remove_all_particles();
 }
 
 // FUNCTION: 0x469890

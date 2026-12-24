@@ -4,6 +4,7 @@
 #include <debug.h>
 #include <ui_object.h>
 #include <ui_sys.h>
+#include <ui_funcs.h>
 
 #define BAR_PULSE_TIME 0.266667f
 
@@ -16,8 +17,6 @@ enum SELECT_BAR_POSITIONS
 };
 
 extern void *get_enter_graphic(void);
-extern void func_4a3480(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void func_4a3b90(UI_OBJECT *obj, int arg);
 
 UI_OBJECT *select_bar_2;
 
@@ -33,7 +32,7 @@ void initialise_select_bar(void)
 	pulse = get_ui_object(bar, L"BAR_PULSE");
 	fn_set_ui_object_colour_t_value_increment_type[pulse->type](pulse, 2);
 	fn_set_ui_object_colour_time_length[pulse->type](pulse, BAR_PULSE_TIME);
-	fn_set_ui_object_time_colour_function[pulse->type](pulse, func_4a3b90);
+	fn_set_ui_object_time_colour_function[pulse->type](pulse, menubar_pulse_function);
 	icon = get_ui_object(bar, L"SELECT_ICON");
 	graphic = get_enter_graphic();
 	fn_set_ui_object_texture_graphic[icon->type](icon, graphic);
@@ -58,7 +57,7 @@ void initialise_select_bar_2_pulse(void)
 
 	fn_set_ui_object_colour_t_value_increment_type[pulse->type](pulse, 2);
 	fn_set_ui_object_colour_time_length[pulse->type](pulse, BAR_PULSE_TIME);
-	fn_set_ui_object_time_colour_function[pulse->type](pulse, func_4a3b90);
+	fn_set_ui_object_time_colour_function[pulse->type](pulse, menubar_pulse_function);
 }
 
 // FUNCTION: 0x4a73a0
@@ -109,7 +108,7 @@ void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, i
 			area_y = y;
 			break;
 		case SELECT_BAR_POSITION_BOTTOM:
-			func_4a3480(pulse, screen);
+			position_ui_object_centred_on_another_ui_object(pulse, screen);
 			fn_set_ui_object_virtual_y[pulse->type](pulse, 0.83f);
 			x = fn_get_ui_object_virtual_x[pulse->type](pulse);
 			y = fn_get_ui_object_virtual_y[pulse->type](pulse);

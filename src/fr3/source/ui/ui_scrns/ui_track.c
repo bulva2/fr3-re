@@ -26,6 +26,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define NUM_TRACK_ROWS 1
 #define NUM_TRACK_COLUMNS 6
@@ -43,13 +44,6 @@ extern void func_49c500(void);
 extern int func_49c6a0(void);
 extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
 extern LINKED_LIST_ELEMENT *func_49c770(int player);						/* selected car */
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a3450(UI_OBJECT *obj);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3980(void);
-extern void func_4a3d80(void (*function)(void));
-extern int func_4a3d90(void);
 
 void track_notify_function(UI_OBJECT *obj, int arg);
 void show_track_groups(void);
@@ -301,8 +295,8 @@ void show_track_groups(void)
 	fn_set_ui_object_texture_graphic_enum[track_screen->type](track_screen, get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\COMMON\\GRADY.PSD"));
 	reset_ui_object(track_screen);
 	set_ui_selected_object(track_group_button[selected_track_group]);
-	func_4a2980(track_screen, 0x1bd, 1, 1);
-	func_4a36a0(track_screen, 0x60d);
+	initialise_screen(track_screen, 0x1bd, 1, 1);
+	initialise_help_bar_system(track_screen, 0x60d);
 	set_ui_object_t_value_increment_type(track_group_button[selected_track_group], 0);
 	fn_set_ui_object_drawable[track_high_score_area->type](track_high_score_area, 0);
 	set_ui_object_time_function(track_high_score_timer, 0);
@@ -312,8 +306,8 @@ void show_track_groups(void)
 // FUNCTION: 0x4c4a20
 void leave_track_groups(void)
 {
-	func_4a36b0(track_group_window);
-	func_4a3d80(start_track_selection);
+	start_screen_select_animation(track_group_window);
+	set_screen_animation_callback(start_track_selection);
 }
 
 // FUNCTION: 0x4c4a40
@@ -431,7 +425,7 @@ void track_group_select_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4c4e50
 void start_track_selection(void)
 {
-	push_events(func_4a3980, "Consume Events");
+	push_events(consume_events, "Consume Events");
 	fn_set_ui_object_texture_graphic_enum[track_screen->type](track_screen, get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\COMMON\\GRADB.PSD"));
 	fn_set_ui_object_drawable[track_glow->type](track_glow, 0);
 	fn_set_ui_object_drawable[track_group_window->type](track_group_window, 0);
@@ -445,7 +439,7 @@ void start_track_selection(void)
 void track_matrix_time_function(UI_OBJECT *obj, int arg)
 {
 	set_ui_object_time_function(obj, 0);
-	pop_events(func_4a3980);
+	pop_events(consume_events);
 	show_tracks();
 }
 
@@ -463,8 +457,8 @@ void show_tracks(void)
 	fn_set_ui_object_drawable[track_info_window->type](track_info_window, 1);
 	fn_set_ui_object_drawable[track_glow->type](track_glow, 1);
 	reset_ui_object(track_screen);
-	func_4a2980(track_info_window, 0x1bc, 1, 1);
-	func_4a36a0(track_screen, 0x1cf);
+	initialise_screen(track_info_window, 0x1bc, 1, 1);
+	initialise_help_bar_system(track_screen, 0x1cf);
 	push_overlay_events(track_select_events, "UI_TRACK step 1 event overlay");
 	if (selected_track)
 	{
@@ -539,8 +533,8 @@ void finish_track_selection(void)
 		}
 	}
 	set_ui_selected_object(track_glow);
-	func_4a36b0(track_info_window);
-	func_4a3d80(track_outro_finished);
+	start_screen_select_animation(track_info_window);
+	set_screen_animation_callback(track_outro_finished);
 	for (column = 0; column < NUM_TRACK_COLUMNS && fn_get_ui_object_drawable[track_icon[0][column]->type](track_icon[0][column]); column++);
 	set_ui_object_time_function(track_icon[0][column - 1], track_icon_outro_time_function);
 	track_outro_finished_flag = 0;
@@ -629,8 +623,8 @@ void track_highlighted_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_virtual_y_size[track_glow->type](track_glow, y_size);
 	reset_position_time_values(track_glow);
 	reset_size_time_values(track_glow);
-	func_4a3450(track_glow);
-	func_4a3450(obj);
+	change_draw_order_to_draw_last(track_glow);
+	change_draw_order_to_draw_last(obj);
 	selected_track = element;
 }
 
@@ -639,7 +633,7 @@ void track_select_function(UI_OBJECT *obj, int arg)
 {
 	LINKED_LIST_ELEMENT *element;
 
-	if (func_4a3d90())
+	if (get_screen_animation_callback())
 		return;
 	element = (LINKED_LIST_ELEMENT *)fn_get_ui_object_item_number[obj->type](obj);
 	if (!get_reward_unlocked(REWARD_TYPE_TRACK, element->element_id))

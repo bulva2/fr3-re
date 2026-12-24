@@ -14,6 +14,7 @@
 #include <ui_outpt.h>
 #include <network.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 extern int func_431d10(NETWORK_SESSION *session, int index);
@@ -22,9 +23,7 @@ extern int func_431d80(NETWORK_SESSION *session);
 extern wchar_t *func_431da0(NETWORK_SESSION *session);
 extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void func_49c230(int module);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
+extern void set_next_ui_module(int module);
 extern LINKED_LIST *get_track_database(void);
 
 #define QUICK_MATCH_TEXT_LENGTH 256
@@ -111,7 +110,7 @@ void quick_match_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	func_4a2980(quick_match_screen, 0x3ee, 1, 1);
+	initialise_screen(quick_match_screen, 0x3ee, 1, 1);
 	quick_match_session = 0;
 	search = func_492a10();
 	if (!search)
@@ -134,14 +133,14 @@ void quick_match_select_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4cdb70
 void quick_match_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
-	func_4a3da0(quick_match_screen, obj, 0, 0, 0);
+	move_menubar(quick_match_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4cdb90
 void quick_match_back_function(void)
 {
 	set_back_event_function_ptr(0);
-	func_49c230(UI_MODULE_NET_MENU);
+	set_next_ui_module(UI_MODULE_NET_MENU);
 }
 
 // FUNCTION: 0x4cdbb0

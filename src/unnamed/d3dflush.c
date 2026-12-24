@@ -16,10 +16,10 @@ extern int data_58c97c;
 extern int data_58c980;
 extern int data_58c994;
 
-extern void func_4164b0(int vertex_format);
-extern void func_416480(D3D_BUFFER *indices, int base_vertex);
-extern void func_4164e0(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void func_4166d0(int state, int value);
+extern void set_d3d_vertex_format(int vertex_format);
+extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
+extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
+extern void set_d3d_render_state_without_flush(int state, int value);
 extern void func_416960(void);
 extern void func_416970(void);
 extern void func_416a90(int a);
@@ -93,16 +93,16 @@ void func_414f60(D3D_BUFFER_SLOT *slot)
 		func_4154a0();
 		unlock_d3d_index_buffer(slot->indices);
 		unlock_d3d_vertex_buffer(slot->vertices);
-		func_4166d0(D3DRS_CLIPPING, 1);
-		func_4166d0(D3DRS_LIGHTING, 0);
+		set_d3d_render_state_without_flush(D3DRS_CLIPPING, 1);
+		set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
 		if (data_5b371c)
 			set_d3d_software_vertex_processing(0);
-		func_416480(slot->indices, 0);
+		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
-		func_4164b0(D3D_VERTEX_FORMAT);
+		set_d3d_vertex_format(D3D_VERTEX_FORMAT);
 		func_428040(-1);
 		set_pixel_shader(-1);
-		func_4164e0(0, slot->vertices, sizeof(D3D_VERTEX));
+		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_triangle_list(0, slot->vertex_count, 0, slot->index_count);
 		data_58c978++;
 		func_415290();
@@ -136,16 +136,16 @@ void func_415090(D3D_BUFFER_SLOT *slot)
 		func_4154a0();
 		unlock_d3d_index_buffer(slot->indices);
 		unlock_d3d_vertex_buffer(slot->vertices);
-		func_4166d0(D3DRS_CLIPPING, 1);
-		func_4166d0(D3DRS_LIGHTING, 0);
+		set_d3d_render_state_without_flush(D3DRS_CLIPPING, 1);
+		set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
 		if (data_5b371c)
 			set_d3d_software_vertex_processing(0);
-		func_416480(slot->indices, 0);
+		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
-		func_4164b0(D3D_VERTEX_FORMAT);
+		set_d3d_vertex_format(D3D_VERTEX_FORMAT);
 		func_428040(-1);
 		set_pixel_shader(-1);
-		func_4164e0(0, slot->vertices, sizeof(D3D_VERTEX));
+		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_triangle_strip(0, slot->vertex_count, 0, slot->index_count);
 		data_58c97c++;
 		func_415290();
@@ -181,16 +181,16 @@ void func_4151c0(D3D_BUFFER_SLOT *slot)
 	{
 		unlock_d3d_index_buffer(slot->indices);
 		unlock_d3d_vertex_buffer(slot->vertices);
-		func_4166d0(D3DRS_CLIPPING, 1);
-		func_4166d0(D3DRS_LIGHTING, 0);
+		set_d3d_render_state_without_flush(D3DRS_CLIPPING, 1);
+		set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
 		if (data_5b371c)
 			set_d3d_software_vertex_processing(0);
-		func_416480(slot->indices, 0);
+		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
-		func_4164b0(D3D_VERTEX_FORMAT);
+		set_d3d_vertex_format(D3D_VERTEX_FORMAT);
 		func_428040(-1);
 		set_pixel_shader(-1);
-		func_4164e0(0, slot->vertices, sizeof(D3D_VERTEX));
+		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_line_list(0, slot->vertex_count, 0, slot->index_count);
 		data_58c980++;
 		func_415290();

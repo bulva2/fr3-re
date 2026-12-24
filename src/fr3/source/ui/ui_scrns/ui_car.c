@@ -118,18 +118,18 @@ extern LINKED_LIST_ELEMENT *func_49c770(int player);						/* selected car */
 extern void set_driver_profile_selected_car_livery(int player, int car_id, int livery);
 extern int get_driver_profile_selected_car_livery(int player, int car_id);
 extern int get_valid_car_livery_index_from_car_livery_type(DATABASE_CAR *car, int livery_type);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2b30(UI_OBJECT *obj);
-extern void func_4a3450(UI_OBJECT *obj);
-extern void func_4a36a0(UI_OBJECT *obj, int text);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3980(void);
-extern void func_4a3d80(void (*function)(void));
+extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
+extern void initialise_menubar(UI_OBJECT *obj);
+extern void change_draw_order_to_draw_last(UI_OBJECT *obj);
+extern void initialise_help_bar_system(UI_OBJECT *obj, int text);
+extern void start_screen_select_animation(UI_OBJECT *screen);
+extern void consume_events(void);
+extern void set_screen_animation_callback(void (*function)(void));
 extern object_3d_id_number func_4387a0(MEMORY_POOL pool, char *filename);	/* start loading a database in the background */
 extern int func_438950(object_3d_id_number id);								/* has it been loaded? */
-extern object_3d_id_number func_43d5c0(object_3d_id_number id, char *name);
-extern OBJECT_3D_BOUNDS *func_43e200(object_3d_id_number id);
-extern void func_43e2f0(MEMORY_POOL pool, INSTANCE_3D *instance);
+extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
+extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
+extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
@@ -464,16 +464,16 @@ void show_car_groups(void)
 	fn_set_ui_object_texture_graphic_enum[car_screen->type](car_screen, get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\BKGNDS\\CAR.PSD"));
 	reset_ui_object(car_screen);
 	set_ui_selected_object(car_group_button[selected_car_group]);
-	func_4a2980(group_window, 0x19c, 1, 1);
-	func_4a36a0(car_screen, 0x60d);
+	initialise_screen(group_window, 0x19c, 1, 1);
+	initialise_help_bar_system(car_screen, 0x60d);
 	car_flag_591ab2 = 0;
 }
 
 // FUNCTION: 0x4a9fb0
 void leave_car_groups(void)
 {
-	func_4a36b0(group_window);
-	func_4a3d80(start_car_selection);
+	start_screen_select_animation(group_window);
+	set_screen_animation_callback(start_car_selection);
 }
 
 // FUNCTION: 0x4a9fd0
@@ -590,7 +590,7 @@ void update_car_icon_graphics(void)
 // FUNCTION: 0x4aa390
 void start_car_selection(void)
 {
-	push_events(func_4a3980, "Consume Events");
+	push_events(consume_events, "Consume Events");
 	fn_set_ui_object_texture_graphic_enum[car_screen->type](car_screen, get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\COMMON\\GRADB.PSD"));
 	fn_set_ui_object_drawable[glow->type](glow, 0);
 	fn_set_ui_object_drawable[group_window->type](group_window, 0);
@@ -603,7 +603,7 @@ void start_car_selection(void)
 void car_matrix_time_function(UI_OBJECT *obj, int arg)
 {
 	set_ui_object_time_function(obj, 0);
-	pop_events(func_4a3980);
+	pop_events(consume_events);
 	show_cars();
 }
 
@@ -632,9 +632,9 @@ void show_cars(void)
 	fn_set_ui_object_drawable[carname_window->type](carname_window, 1);
 	fn_set_ui_object_drawable[glow->type](glow, 1);
 	reset_ui_object(car_screen);
-	func_4a2980(car_info_window, text, 1, 1);
-	func_4a2b30(carname_menu_bar);
-	func_4a36a0(car_screen, 0x1cf);
+	initialise_screen(car_info_window, text, 1, 1);
+	initialise_menubar(carname_menu_bar);
+	initialise_help_bar_system(car_screen, 0x1cf);
 	push_overlay_events(car_select_events, "UI_CAR step 1 event overlay");
 	selected_car_valid = 0;
 	if (selected_car)
@@ -722,8 +722,8 @@ void finish_car_selection(void)
 	fn_set_ui_object_colour[agility_rating_bar->type](agility_rating_bar, 0xff, 0xff, 0xff, 0);
 	fn_set_ui_object_colour[car_acceleration_bar->type](car_acceleration_bar, 0xff, 0xff, 0xff, 0);
 	fn_set_ui_object_colour[car_weight_bar->type](car_weight_bar, 0xff, 0xff, 0xff, 0);
-	func_4a36b0(car_info_window);
-	func_4a3d80(car_outro_finished);
+	start_screen_select_animation(car_info_window);
+	set_screen_animation_callback(car_outro_finished);
 	car_model_target_x = 10.0f;
 	for (column = 0; column < NUM_CAR_COLUMNS && fn_get_ui_object_drawable[car_icon[0][column]->type](car_icon[0][column]); column++);
 	set_ui_object_time_function(car_icon[0][column - 1], car_icon_outro_time_function);
@@ -906,8 +906,8 @@ void car_highlighted_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_virtual_y_size[glow->type](glow, y_size);
 	reset_position_time_values(glow);
 	reset_size_time_values(glow);
-	func_4a3450(glow);
-	func_4a3450(obj);
+	change_draw_order_to_draw_last(glow);
+	change_draw_order_to_draw_last(obj);
 }
 
 // FUNCTION: 0x4ab100
@@ -1186,20 +1186,20 @@ void create_ui_car_model(void)
 	}
 	car = car_model_data;
 	body = car->body;
-	id = func_43d500(car_database_id, body->object_3d_shape_name);
+	id = get_object_3d_id_from_name(car_database_id, body->object_3d_shape_name);
 	car_model = func_4f7a20(GAME_POOL_UI_3D, id);
 	safe_sprintf(shadow_name, sizeof(shadow_name), "%s_SHADOW", body->object_3d_shape_name);
-	shadow_id = func_43d500(car_database_id, shadow_name);
+	shadow_id = get_object_3d_id_from_name(car_database_id, shadow_name);
 	if (OBJECT_3D_ID_VALID(shadow_id))
 		car_shadow_model = func_4f7a20(GAME_POOL_UI_3D, shadow_id);
 	set_car_model_livery(car_model, body, get_driver_profile_selected_car_livery(car_player_index, car->car_id));
-	func_43e2f0(get_game_memory_pool(GAME_POOL_UI_3D), car_model);
+	set_object_3d_texture_cache_information(get_game_memory_pool(GAME_POOL_UI_3D), car_model);
 	if (car_shadow_model)
-		func_43e2f0(get_game_memory_pool(GAME_POOL_UI_3D), car_shadow_model);
+		set_object_3d_texture_cache_information(get_game_memory_pool(GAME_POOL_UI_3D), car_shadow_model);
 	set_car_model_parts(car_database_id);
 	if (move)
 	{
-		OBJECT_3D_BOUNDS *bounds = func_43e200(id);
+		OBJECT_3D_BOUNDS *bounds = get_object_3d_collision_bounds(id);
 		float length = bounds->zmax - bounds->zmin;
 
 		length = CLAMP(length, 4.2f, 6.5f);
@@ -1216,22 +1216,22 @@ void set_car_model_parts(object_3d_id_number id)
 	char name[32];
 	int i;
 
-	set_car_model_part_visible(car_model, func_43d5c0(id, "HEADLIGHTS_ON"), 0);
-	set_car_model_part_visible(car_model, func_43d5c0(id, "HEADLIGHTS_OFF"), 1);
-	set_car_model_part_visible(car_model, func_43d5c0(id, "BRAKE_LIGHTS_ON"), 0);
-	set_car_model_part_visible(car_model, func_43d5c0(id, "BRAKE_LIGHTS_OFF"), 1);
-	set_car_model_part_visible(car_model, func_43d5c0(id, "REVERSE_LIGHTS_ON"), 0);
-	set_car_model_part_visible(car_model, func_43d5c0(id, "REVERSE_LIGHTS_OFF"), 1);
+	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_ON"), 0);
+	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_OFF"), 1);
+	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_ON"), 0);
+	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_OFF"), 1);
+	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_ON"), 0);
+	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_OFF"), 1);
 	for (i = 0; i < NUM_EXHAUSTS; i++)
 	{
 		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", i + 1);
-		set_car_model_part_visible(car_model, func_43d5c0(id, name), 0);
+		set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, name), 0);
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", i + 1);
-		set_car_model_part_visible(car_model, func_43d5c0(id, name), 0);
+		set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, name), 0);
 	}
 	for (i = 0; i < NUM_WHEELS; i++)
 	{
-		object_3d_id_number wheel_id = func_43d5c0(id, car_body_position_names[i]);
+		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_body_position_names[i]);
 		int depth = 0;
 
 		if (OBJECT_3D_ID_VALID(wheel_id))
@@ -1251,11 +1251,11 @@ void set_car_model_parts(object_3d_id_number id)
 				wheel_search.search_depth = depth;
 				wheel_search.sub_object_id = wheel_id;
 				search.search_depth = 0;
-				search.sub_object_id = func_43d5c0(id, "WHEEL_STATIC");
+				search.sub_object_id = get_object_3d_sub_object_id_from_name(id, "WHEEL_STATIC");
 				if (find_object_3d_sub_object_from_sub_object(&wheel_search, &search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 					search.result_sub_object->visible = 1;
 				search.search_depth = 0;
-				search.sub_object_id = func_43d5c0(id, "WHEEL_MOVING");
+				search.sub_object_id = get_object_3d_sub_object_id_from_name(id, "WHEEL_MOVING");
 				if (find_object_3d_sub_object_from_sub_object(&wheel_search, &search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 					search.result_sub_object->visible = 0;
 			}

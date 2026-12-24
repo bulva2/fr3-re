@@ -88,7 +88,7 @@ void FUN_0042ae70(VECTOR *out, float angle1, float angle2)
 }
 
 // FUNCTION: 0x42aec0
-void FUN_0042aec0(VECTOR *out, float angle)
+void func_42aec0(VECTOR *out, float angle)
 {
 	float s;
 	float c;

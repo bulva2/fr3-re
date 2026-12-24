@@ -13,6 +13,7 @@
 #include <translat.h>
 #include <ui_object.h>
 #include <ui_sys.h>
+#include <ui_funcs.h>
 
 #define NUM_SKILLS 4
 #define NUM_POSITIONS 5
@@ -31,12 +32,6 @@ extern float get_driver_profile_best_drifting_distance(void);
 extern float get_driver_profile_best_wheel_spin_time(void);
 extern float get_driver_profile_best_air_distance(void);
 extern int get_driver_profile_speed_units(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern LINKED_LIST_ELEMENT *func_4a4a60(LINKED_LIST *linked_list, int index);
-extern void func_4a4b40(UI_OBJECT **objects, float *lines);
-extern void func_4a4be0(UI_OBJECT *obj);
 
 void driver_highscores_notify_function(UI_OBJECT *obj, int arg);
 void driver_highscores_highlighted_function(UI_OBJECT *obj, int arg);
@@ -105,7 +100,7 @@ void driver_highscores_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	reset_driver_highscores_values();
 	set_ui_selected_object(driver_highscores_button[BUTTON_TRACK]);
-	func_4a2980(driver_highscores_screen, 0x12e, 1, 1);
+	initialise_screen(driver_highscores_screen, 0x12e, 1, 1);
 	set_ui_selected_object(driver_highscores_button[BUTTON_TRACK]);
 	update_driver_highscores_skills();
 	hide_driver_highscores_table();
@@ -123,8 +118,8 @@ void driver_highscores_highlighted_function(UI_OBJECT *obj, int arg)
 {
 	UI_OBJECT *value;
 
-	func_4a2fd0(driver_highscores_button_values[BUTTON_CAR_TYPE], driver_highscores_button[BUTTON_CAR_TYPE]);
-	func_4a2fd0(driver_highscores_button_values[BUTTON_TRACK], driver_highscores_button[BUTTON_TRACK]);
+	set_ui_object_in_sync_with_button(driver_highscores_button_values[BUTTON_CAR_TYPE], driver_highscores_button[BUTTON_CAR_TYPE]);
+	set_ui_object_in_sync_with_button(driver_highscores_button_values[BUTTON_TRACK], driver_highscores_button[BUTTON_TRACK]);
 	value = 0;
 	if (obj == driver_highscores_button[BUTTON_CAR_TYPE])
 		value = driver_highscores_button_values[BUTTON_CAR_TYPE];
@@ -151,7 +146,7 @@ void driver_highscores_highlighted_function(UI_OBJECT *obj, int arg)
 			update_driver_highscores_table();
 		}
 	}
-	func_4a3da0(driver_highscores_screen, value, 1, 1, 1);
+	move_menubar(driver_highscores_screen, value, 1, 1, 1);
 }
 
 // FUNCTION: 0x4cf4e0
@@ -182,7 +177,7 @@ void set_driver_highscores_positions(void)
 	list[2] = driver_highscores_skill[SKILL_WHEEL_SPIN] = get_ui_object(driver_highscores_screen, L"WHEEL_SPIN_INFO");
 	list[3] = 0;
 	driver_highscores_record_lines[2] = -1.0f;
-	func_4a4b40(list, driver_highscores_record_lines);
+	stack_ui_objects(list, driver_highscores_record_lines);
 	x = fn_get_ui_object_virtual_x_end[list[0]->type](list[0]);
 	y = fn_get_ui_object_virtual_y_end[list[0]->type](list[0]);
 	height = fn_get_ui_object_virtual_y_end[list[2]->type](list[2]) + fn_get_ui_object_virtual_y_size[list[2]->type](list[2]) - y;
@@ -198,7 +193,7 @@ void set_driver_highscores_positions(void)
 	}
 	list[NUM_POSITIONS] = 0;
 	driver_highscores_entry_lines[4] = -1.0f;
-	func_4a4b40(list, driver_highscores_entry_lines);
+	stack_ui_objects(list, driver_highscores_entry_lines);
 	background = get_ui_object(driver_highscores_screen, L"HSC_TABLE_BACKGROUND");
 	x2 = fn_get_ui_object_virtual_x_end[list[0]->type](list[0]);
 	y2 = fn_get_ui_object_virtual_y_end[list[0]->type](list[0]);
@@ -340,7 +335,7 @@ void update_driver_highscores_value(UI_OBJECT *obj)
 		DATABASE_TRACK *track;
 
 		get_number_of_items_in_track_database();
-		track = (DATABASE_TRACK *)(func_4a4a60(get_track_database(), item) + 1);
+		track = (DATABASE_TRACK *)(get_linked_list_element_by_index(get_track_database(), item) + 1);
 		fn_set_ui_object_item_number2[obj->type](obj, (int)track);
 		fn_set_ui_object_text_enum[obj->type](obj, track->text_enum);
 		if (track->terrain_type == 1)
@@ -351,8 +346,8 @@ void update_driver_highscores_value(UI_OBJECT *obj)
 		}
 		else
 			fn_set_ui_object_disabled[driver_highscores_button[BUTTON_CAR_TYPE]->type](driver_highscores_button[BUTTON_CAR_TYPE], 0);
-		func_4a4be0(driver_highscores_button[BUTTON_CAR_TYPE]);
-		func_4a2fd0(driver_highscores_button_values[BUTTON_CAR_TYPE], driver_highscores_button[BUTTON_CAR_TYPE]);
+		set_button_font_colours(driver_highscores_button[BUTTON_CAR_TYPE]);
+		set_ui_object_in_sync_with_button(driver_highscores_button_values[BUTTON_CAR_TYPE], driver_highscores_button[BUTTON_CAR_TYPE]);
 	}
 	else
 	{

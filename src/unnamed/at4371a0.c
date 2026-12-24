@@ -13,13 +13,13 @@ typedef struct
 } INSTANCE_4371A0;
 
 extern INSTANCE_4371A0 *func_43f430(int object);
-extern void func_415b30(int a, int b, int c, int d);
-extern void func_416530(int a, int b);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
+extern void set_d3d_render_state(int a, int b);
 extern void draw_3d_translucent_scene(void);
 extern void draw_3d_object(INSTANCE_4371A0 *instance, float time);
-extern void func_448c50(void);
-extern void func_449080(void);
-extern void func_4490f0(void);
+extern void initialise_geometry_buffers(void);
+extern void draw_geometry_buffers(void);
+extern void draw_translucent_geometry_buffers(void);
 
 // FUNCTION: 0x4371a0
 void func_4371a0(int object)
@@ -30,15 +30,15 @@ void func_4371a0(int object)
 	instance->data_54 = 0;
 	instance->data_58 = 0;
 	instance->data_5c = 0;
-	func_415b30(0, active_3d_environment->fogmode != 2, 0, 0);
-	func_448c50();
-	func_416530(0x88, 1);
-	func_416530(0x89, 1);
-	func_416530(0xa8, 7);
+	set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 0, 0);
+	initialise_geometry_buffers();
+	set_d3d_render_state(0x88, 1);
+	set_d3d_render_state(0x89, 1);
+	set_d3d_render_state(0xa8, 7);
 	draw_3d_object(instance, 0.0f);
-	func_4490f0();
-	func_449080();
+	draw_translucent_geometry_buffers();
+	draw_geometry_buffers();
 	draw_3d_translucent_scene();
 	clear_3d_scene_nonzbuffered_objects();
-	func_415b30(0, active_3d_environment->fogmode != 2, 1, 1);
+	set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 }

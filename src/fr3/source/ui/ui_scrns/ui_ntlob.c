@@ -31,11 +31,11 @@ extern NETWORK_PLAYER *func_432050(NETWORK_SESSION *session);
 extern NETWORK_PLAYER *func_432090(NETWORK_SESSION *session, NETWORK_PLAYER *player);
 extern NETWORK_SESSION *func_4929f0(void);
 extern NETWORK_RACE_MACHINE *find_network_race_machine(NETWORK_MACHINE *network_machine);
-extern void func_49c230(int module);
+extern void set_next_ui_module(int module);
 extern int get_gameflow_current_ui_module_type(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void func_4a4d20(void);
+extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
+extern void move_menubar(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
+extern void go_to_main_menu(void);
 extern void *get_car_livery_graphic(int car_id, int livery);
 extern int get_ui_error_screen_drawable(void);
 extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
@@ -121,7 +121,7 @@ void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg)
 		ui_net_lobby_session = func_4929f0();
 		if (!ui_net_lobby_session)
 		{
-			func_49c230(UI_MODULE_NET_MENU);
+			set_next_ui_module(UI_MODULE_NET_MENU);
 			ui_net_lobby_active = 0;
 			set_back_event_function_ptr(0);
 		}
@@ -145,7 +145,7 @@ void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg)
 					break;
 			}
 			set_ui_selected_object(ui_net_lobby_start_button);
-			func_4a2980(obj, 0x387, 1, 1);
+			initialise_screen(obj, 0x387, 1, 1);
 			set_ui_selected_object(ui_net_lobby_start_button);
 			set_back_event_function_ptr(ui_net_lobby_back_function);
 			ui_net_lobby_active = 1;
@@ -186,7 +186,7 @@ void ui_net_lobby_select_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4baab0
 void ui_net_lobby_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
-	func_4a3da0(ui_net_lobby_screen, obj, 0, 0, 0);
+	move_menubar(ui_net_lobby_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4baad0
@@ -236,7 +236,7 @@ void ui_net_lobby_wait_for_session_end(UI_OBJECT *obj, int arg)
 	if (!get_ui_error_screen_drawable() && ui_net_lobby_session_ended)
 	{
 		deactivate_a_loading_box();
-		func_4a4d20();
+		go_to_main_menu();
 		fn_set_ui_object_draw_function[obj->type](obj, 0);
 	}
 }
@@ -361,7 +361,7 @@ void ui_net_lobby_update_info(void)
 	if (!session)
 	{
 		if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_LOBBY)
-			func_49c230(UI_MODULE_NET_MENU);
+			set_next_ui_module(UI_MODULE_NET_MENU);
 		ui_net_lobby_active = 0;
 		set_back_event_function_ptr(0);
 		return;

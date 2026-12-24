@@ -64,9 +64,9 @@ extern RGB_COLOUR data_8fc30c;
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
-extern void func_496510(void (*function)(ENTITY *car));
-extern void func_496520(void (*function)(ENTITY *car));
-extern void func_496530(void (*function)(ENTITY *car));
+extern void set_boost_start_function(void (*function)(ENTITY *car));
+extern void set_boost_stop_function(void (*function)(ENTITY *car));
+extern void set_boost_use_function(void (*function)(ENTITY *car));
 extern int func_49c5b0(void);
 extern int func_49c5c0(void);
 extern int func_49c5e0(void);
@@ -136,9 +136,9 @@ void initialise_raceline_gameplay(void)
 	set_gameplay_per_frame_function_ptr(raceline_per_frame);
 	set_gameplay_per_lap_function_ptr(raceline_per_lap);
 	set_gameplay_end_race_function_ptr(raceline_end_race);
-	func_496510(raceline_start_boost);
-	func_496530(raceline_use_boost);
-	func_496520(raceline_stop_boost);
+	set_boost_start_function(raceline_start_boost);
+	set_boost_use_function(raceline_use_boost);
+	set_boost_stop_function(raceline_stop_boost);
 	func_52dac0(raceline_overlay);
 }
 
@@ -147,9 +147,9 @@ void deinitialise_raceline_gameplay(void)
 {
 	((SESSION_ENTITY *)get_session_entity()->data)->data_54 = 0;
 	set_all_gameplay_function_ptrs_to_null();
-	func_496510(NULL);
-	func_496520(NULL);
-	func_496530(NULL);
+	set_boost_start_function(NULL);
+	set_boost_stop_function(NULL);
+	set_boost_use_function(NULL);
 }
 
 // FUNCTION: 0x4f3870

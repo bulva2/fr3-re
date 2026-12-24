@@ -8,6 +8,11 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 
 | Function | What is uncertain | Doubt |
 |---|---|---|
+| 3dgeobuf.c `add_geometry_slot` (0x448cd0) | the order of the four `= 0` statements, and `&object_slots[number_of_geometry_slots - 1]` as the result | low |
+| 3dshadow.c `draw_3d_shadow` (0x447d90) | the second local for the result of SetViewport | low |
+| 3dobjvb.c `create_object_3d_database_buffers` (0x443560) | the includes `gameflow.h` and `camera.h`: only there to put the compiler on the right side of the `imul`/shift edge (tools/incsweep.py) | high: an engine file wouldn't include game headers |
+| 3dobjvb.c `check_surface_points` (0x444380), `get_geometry_size` (0x444120) | a spelling found by search (stack slots) | low |
+| car.c `sort_session_cars` (0x4dd360) | the empty `if (!session_en)` before the next car is read | medium |
 | scrltext.c `draw_ui_scrolling_text` (0x4a6290) | `time_length = 0.0f` and `t = 0.0f` are never read. Other pairs of locals give the same bytes (`height`/`time_length`, `scroll`/`position`) | medium: zeros at the top are normal, which variables had them is a guess |
 | mb_intrp.c `update_mobile_interpolant_and_vertex` (0x4d2810) | `next_vertex_interpolant = 0.0f` and `num_track_vertices = 0` are never read | medium, as above |
 | spline.c `get_1d_float_from_catmull_rom_spline` (0x42b0a0) | `(float)((double)p2 * weights.x)` as the first product | medium |
@@ -23,6 +28,8 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | textuser.c `install_one_bit_alpha_image` | `y = 0;` early in the function, never read | low |
 | ui_track.c `initialise_ui_track_select_screens` (0x4c41e0) | `if (row) { }`, no compare in the exe. `if (!column) { }` and `if (!track_icon[row][column]) { }` give the same bytes; 15 forms without an empty test failed | high for this test; an error check compiled out is likely |
 | 3dsubobj.c `rotate_sub_scene_boundaries` | `cube_points[count].w = point.w;` right before `.w = 1.0f` | low: looks like a struct copied member by member |
+| appnet.c `func_492020` (0x492020) | `message_data = 0;` at the end of the loop over a packet's messages is never read. Without it only three stack slots differ, and about 20,000 other shapes gave the same three | medium |
+| d3dstate.c `set_d3d_alpha_fog_zbuffer` (0x415b30), `set_d3d_material` (0x415ee0), `set_d3d_emissive_material` (0x416040) | each copies a parameter into a local first (`zbuffer_value`, `diffuse_value` ...). Without the copy only registers differ | medium: the copy may have been a macro or a parameter of another type |
 
 model.c's functions only show as `matching` in functions.csv once every function before them has the right length;
 `tools/objdis.py` shows 0 differing instructions for them.

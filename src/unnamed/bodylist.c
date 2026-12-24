@@ -35,7 +35,7 @@ typedef struct
 
 extern int func_438740(MEMORY_POOL pool, char *filename);
 extern void func_43aaa0(MEMORY_POOL pool, int object, int flags);
-extern int func_43d500(int object, char *name);
+extern int get_object_3d_id_from_name(int object, char *name);
 extern char *get_database_body_data_from_database_name(char *name);
 extern void set_body_database_dimensions(char *body, int data);
 
@@ -215,6 +215,6 @@ void attach_body_models(BODY_MODEL_LIST *list)
 		char *body = get_database_body_data_from_database_name(name);
 
 		*(int *)(body + 0x70) = get_body_model_object(list, i);
-		set_body_database_dimensions(body, func_43d500(*(int *)(body + 0x70), name));
+		set_body_database_dimensions(body, get_object_3d_id_from_name(*(int *)(body + 0x70), name));
 	}
 }

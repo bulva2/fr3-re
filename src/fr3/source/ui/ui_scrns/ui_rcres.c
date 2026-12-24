@@ -15,6 +15,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define RACE_RESULTS_TEXT_LENGTH 32
 #define NUM_NETWORK_POSITIONS 6
@@ -50,7 +51,6 @@ extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
 extern RACE_RESULTS *func_49c7d0(void);
 extern RGB_COLOUR ui_difficulty_level_colour[];
 extern int get_game_skill_level(void);												/* difficulty level */
-extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
 extern void func_52e010(float time, wchar_t *buffer);
 
 void race_results_notify_function(UI_OBJECT *obj, int arg);
@@ -124,7 +124,7 @@ void race_results_notify_function(UI_OBJECT *obj, int arg)
 		icon = get_ui_object(race_results_screen, L"MENUBAR_ICON");
 		fn_set_ui_object_texture_graphic[icon->type](icon, get_enter_graphic());
 		set_ui_selected_object(race_results_button1);
-		func_4a2ad0(obj, 1, 0);
+		initialise_overlay_screen(obj, 1, 0);
 		if (race_results_stage == 0)
 			start_race_results_intro();
 		else

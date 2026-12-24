@@ -9,11 +9,10 @@
 #include <ui_inter.h>
 #include <ui_scrns.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 extern int get_current_driver_profile_index(void);
 extern wchar_t *get_driver_profile_name(int profile);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36a0(UI_OBJECT *screen, int text);
 extern int data_590d20;
 
 void state_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -96,8 +95,8 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		state_number_of_rows = 2;
 		safe_swprintf(text, 64, L"%s", get_text_with_number(0x129, 2));
 		fn_set_ui_object_text[button->type](button, text);
-		func_4a2980(obj, 0x1a1, 0, 1);
-		func_4a36a0(state_screen, 0x647);
+		initialise_screen(obj, 0x1a1, 0, 1);
+		initialise_help_bar_system(state_screen, 0x647);
 	}
 	else
 	{

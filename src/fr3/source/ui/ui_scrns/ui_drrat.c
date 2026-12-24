@@ -32,8 +32,8 @@ extern int get_challenge_trophy_points(int difficulty);
 extern int get_driver_rating_points_difference(int from_rating, int to_rating);
 extern int get_competition_result(int id);
 extern int get_challenge_result(int id);
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a38a0(UI_OBJECT *obj, int a);
+extern void initialise_race_screen(UI_OBJECT *obj, int a, int b);
+extern void start_screen_back_animation(UI_OBJECT *obj, int a);
 
 void drrat_screen_notify_function(UI_OBJECT *obj, int arg);
 void drrat_bottom_bar_function(UI_OBJECT *obj, int arg);
@@ -138,7 +138,7 @@ void drrat_screen_notify_function(UI_OBJECT *obj, int arg)
 		size = fn_get_ui_object_virtual_x_size[ui_drrat_max_bar->type](ui_drrat_max_bar);
 		fn_set_ui_object_x_size_end[ui_drrat_max_bar->type](ui_drrat_max_bar, size);
 		set_ui_selected_object(ui_drrat_next_bar);
-		func_4a2a30(drrat_screen, 0, 0);
+		initialise_race_screen(drrat_screen, 0, 0);
 		set_back_event_function_ptr(drrat_back_function);
 	}
 	else
@@ -160,7 +160,7 @@ void drrat_bottom_bar_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_x_size_end[ui_drrat_rating->type](ui_drrat_rating, 0.0f);
 	fn_set_ui_object_font_colour[ui_drrat_rank_string->type](ui_drrat_rank_string, 0xcc, 0xcc, 0xcc, 0xff);
 	stop_application_2d_sound_effect(DRRAT_SOUND_EFFECT);
-	func_4a38a0(drrat_screen, 0);
+	start_screen_back_animation(drrat_screen, 0);
 }
 
 // FUNCTION: 0x4d03c0

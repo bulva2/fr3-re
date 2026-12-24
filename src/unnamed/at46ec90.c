@@ -17,7 +17,7 @@ typedef struct
 	ELEMENT_46EC90 *first;
 } OWNER_46EC90;
 
-extern void func_46d730(void);
+extern void initialise_particle_emitters(void);
 
 extern ELEMENT_46EC90 *data_59065c;
 int number_of_free_elements;
@@ -45,7 +45,7 @@ void func_46ec90(void)
 	do
 		element = element->next;
 	while (element);
-	func_46d730();
+	initialise_particle_emitters();
 }
 
 // FUNCTION: 0x46ed10

@@ -54,7 +54,7 @@ extern void func_49c8f0(int number_missed);
 extern void func_49c900(int number_passed);
 extern void func_49c910(int number_of_bonuses);
 extern int get_game_skill_level(void);
-extern float func_4e8ae0(ENTITY *car);
+extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
@@ -169,7 +169,7 @@ void driving_skills_pass_gate(ENTITY *sender, ENTITY *target)
 	right_cone = ((TRIGS_ENTITY *)target->data)->right_cone;
 	left_hit = ((OBSTACLE_ENTITY *)left_cone->data)->data_a8_2;
 	right_hit = ((OBSTACLE_ENTITY *)right_cone->data)->data_a8_2;
-	offset = func_4e8ae0(sender);
+	offset = get_car_offset_from_centre_line(sender);
 	gate_offset = ((TRIGS_ENTITY *)target->data)->offset;
 	radius = ((TRIGS_ENTITY *)target->data)->radius;
 	if (left_hit || right_hit)

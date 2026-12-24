@@ -1062,5 +1062,37 @@ Worked:
 - **Only the order of stores is wrong: run `tools/climb/tie.py` first.** If an empty `if` at one place gives 0, a block ends there: count the instructions per line in `cgtrace.py --ir` and find natural code with a few more or
   fewer. A constant in a named local (`drift = 0.9f;`) adds one and no code (leaves.c, solved in two runs after 5,000 blind variants).
 - A second `imul`/`add` on the random seed with no use of the first value is a random number drawn and thrown away. A last `jmp` to the wrong place: the loop after an `if`/`else` belongs inside the `if`.
+- **Whole new files, Dec 24 2026** (gameloop.c, gf_manag.c, appnet.c, controls.c, ui_funcs.c, 3dobjid.c, d3dstate.c): `python tools/allsyms.py`, then `python tools/cdis.py <address> <number of functions>`
+  gives a short disassembly with names, strings and floats to write a file from; written straight from it with FR2's names, 70 to 90% of the functions have no differences on the first compile. `tools/bssnames.py` finds global names whose
+  hashes ascend. What the rest needed, in the order worth trying:
+  - `==` with its operands the other way round (`value == table[i]` against `table[i] == value`): the most common fix in d3dstate.c.
+  - A parameter copied into a local first (`int zbuffer_value = zbuffer;`) when the original moves a parameter register at entry (`mov ebx, edx; mov ecx, eax`) or spills the other one of two parameters.
+  - `Y *p = &table[i];` inside the `if` when the original has `mov ecx, table; add ecx, edi` after testing `[edi+table]`.
+  - One loop of a run of equal loops with a counter of its own (3dobjid.c `initialise_3d_objects_info`): the registers of two *other* loops changed.
+  - A float that needs an unused slot: `p = f(); x = p * width;`. A spilled int and its float copies in one shared slot are compiler temps: write `(float)width` each time, no local.
+  - `y = a; y += (b - c) * s;` with the product in its own local gave the original's `faddp` where one expression didn't.
+  - A jump table or an initialised struct (`{ 0xff, 0xf, 0xf, 0xffff }`) in front of the first function belongs to the object: a hidden boundary.
+  - `if` with a call in both branches, `return` written in each `case`, `int type = x->type; switch (type)`.
+  - `CLAMP(x, -1.0f, 1.0f)` compares with a qword -1 although the literal is a float; the upper limit as `if`/`else` into a named local fixed its slots (controls.c).
+  - An address calculated from the whole index chain in every iteration means it is written out there (`array[profile][player][index].bindings[i]`), not through a pointer kept before the loop.
+- After a file is done, rename its functions in all callers by address *before* the full run, and look for a guessed name that now belongs to another function (`get_object_3d_sub_object_id_from_name` had been given to 0x43db10,
+  which is `get_object_3d_scene_link_type_id_from_name`: five finished functions broke until the callers were renamed too).
+
+- **Whole new files, evening of Dec 24 2026** (camera.c, partemit.c, bh_prcv.c, car.c, 3dobjvb.c, snowdraw.c, leafdraw.c). `python tools/disasm.py <address> n`: n counts functions. New causes, most frequent first:
+  - **A call's result nested as an argument is evaluated after the arguments that need no call; through a local it comes first** (3dobjvb.c, 12 calls in one function, 257 differing instructions to 85).
+  - `not esi; and esi, 1` stored in a bit field is `x->visible = ~flag;`, not `!flag` (car.c). `x = x >= 0 ? 1 : -1` puts the -1 out of line.
+  - The registers the compiler takes in turn (AL, BL, CL) tell the source order of two branches: the branch that has AL, BL was written first, wherever its block is (`if (!a()) ... else ...`, 3dobjvb.c 58 to 0).
+  - `break` in every inner `case` and one `return NULL;` at the end, when the error blocks share one tail (3dobjvb.c `get_vertex_element`, 59 to 0); two cases there really do fall through.
+  - A loop whose count is loaded once in front: `number_of_objects = x->count;` (car.c). `player <= PLAYER_TWO` against `< NUM_PLAYERS` differ (`cmp 1; jg` / `cmp 2; jge`).
+  - **Dead vector components count for the 75-instruction limit** (leafdraw.c): when a block ends too late, look for a `w` (or another struct member) that is calculated and never read.
+  - A parameter copied into a local first (d3dstate.c, three functions); `raw = en->data;` assigned again before a call hoists an address (camera.c); a value that ends the preceding loop's
+    test again is a second `while`, not an `if` (bh_prcv.c); a `jmp` into a loop's store shows it.
+  - A double constant whose last bits are wrong: the file's `PI` can be shorter (3.14159265359 in car.c).
+  - `mov eax,[float]; mov [slot],eax; fld [slot]; fabs`: an integer copy into a named float.
+  - Strings in front of the first one used, or a `double` 4 bytes off its alignment, mean the file defines tables that only other files read (camera.c).
+  - A function with 0 differences in objdis.py can still have two stores to swapped globals: run match.py on the file before the next step (3dobjvb.c, car.c).
+- **3dgeobuf.c, 3dshadow.c, Dec 24 2026:** a parameter register missing from the pushes of a function that only passes one argument on means that it takes the others as well and passes them on unchanged (EDX and
+  EBX survive the call in between). `if (n >= MAX) return NULL; index = n; a[index].x = ...; n++; return &a[n - 1];` gives absolute addresses in the stores where a pointer local doesn't. A `while (p) { if (...) break; p = p->succ; }`
+  puts the step out of line. A second viewport's `result` in its own local fixed the scratch registers. `python tools/bssnames.py` before the first match.py run saves a round.
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -10,10 +10,9 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 extern int get_driver_profile_item_used_before(int type);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
 
 void multi_screen_notify_function(UI_OBJECT *obj, int arg);
 void multi_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -63,7 +62,7 @@ void multi_screen_notify_function(UI_OBJECT *obj, int arg)
 			set_ui_selected_object(multi_split_screen_button);
 		else
 			set_ui_selected_object(multi_network_button);
-		func_4a2980(obj, 0x1aa, 1, 1);
+		initialise_screen(obj, 0x1aa, 1, 1);
 	}
 	else if (is_a_popup_active())
 		deactivate_a_popup_box();
@@ -94,7 +93,7 @@ void multi_select_function(UI_OBJECT *obj, int arg)
 	int type = fn_get_ui_object_item_number[obj->type](obj);
 
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0x1b, type);
-	func_4a36b0(multi_screen);
+	start_screen_select_animation(multi_screen);
 	switch (type)
 	{
 		case 6:

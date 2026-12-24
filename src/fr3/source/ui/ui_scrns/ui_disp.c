@@ -12,6 +12,7 @@
 #include <ui_inter.h>
 #include <ui_scrns.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define NUM_DISPLAY_OPTIONS 5
 #define DISPLAY_OPTION_SPEEDO 1
@@ -23,9 +24,6 @@ extern int func_49c960(void);										/* is a race running? */
 extern int get_driver_profile_screen_mode(void);
 extern int get_driver_profile_speed_units(void);
 extern int get_driver_profile_track_map_enabled(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
 
 void display_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void display_options_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -126,7 +124,7 @@ void display_options_screen_notify_function(UI_OBJECT *obj, int arg)
 			else
 				set_ui_selected_object(display_options_button[display_options_current_button]);
 		}
-		func_4a2980(obj, 0x1b7, 1, 1);
+		initialise_screen(obj, 0x1b7, 1, 1);
 		display_options_set_background();
 		display_options_screen_update();
 		fn_set_ui_object_x_start[display_options_menu_bar->type](display_options_menu_bar,
@@ -315,12 +313,12 @@ void display_options_screen_update(void)
 		}
 		if (button_id != DISPLAY_OPTION_POSITION_SCREEN)
 		{
-			func_4a2fd0(display_options_button_value[button_id], display_options_button[button_id]);
+			set_ui_object_in_sync_with_button(display_options_button_value[button_id], display_options_button[button_id]);
 			if (get_ui_selected_object() == display_options_button[button_id])
 			{
 				float x = fn_get_ui_object_x_end[display_options_right_arrow->type](display_options_right_arrow);
 
-				func_4a3190(display_options_button_value[button_id], display_options_left_arrow, display_options_right_arrow);
+				reposition_arrows_around_text(display_options_button_value[button_id], display_options_left_arrow, display_options_right_arrow);
 				fn_set_ui_object_x_start[display_options_right_arrow->type](display_options_right_arrow, x);
 			}
 		}

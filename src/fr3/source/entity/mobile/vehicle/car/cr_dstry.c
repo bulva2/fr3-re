@@ -11,8 +11,8 @@
 #define GAME_POOL_CAR 0x21
 
 extern void deinitialise_car_entity(ENTITY *en);
-extern void func_46db80(void *a);
-extern void func_46dbe0(void *a);
+extern void destroy_particle_emitter(void *a);
+extern void particle_emitter_disable(void *a);
 
 void destroy_car(ENTITY *en);
 
@@ -84,14 +84,14 @@ void destroy_car(ENTITY *en)
 	if (raw->data_314)
 	{
 		for (loop = 0; loop < raw->number_of_flares; loop++)
-			func_46dbe0(raw->flares[loop]);
-		func_46db80(raw->data_314);
+			particle_emitter_disable(raw->flares[loop]);
+		destroy_particle_emitter(raw->data_314);
 	}
 	if (raw->data_310)
 	{
-		func_46dbe0(raw->data_308);
-		func_46dbe0(raw->data_30c);
-		func_46db80(raw->data_310);
+		particle_emitter_disable(raw->data_308);
+		particle_emitter_disable(raw->data_30c);
+		destroy_particle_emitter(raw->data_310);
 	}
 	destroy_entity(en);
 }

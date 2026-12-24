@@ -17,7 +17,7 @@ extern char *director_camera_group_type_names[];
 extern char *camera_level_type_names[];
 extern ENTITY *create_camera_entity(ENTITY *director, int sub_type);
 extern CAMERA_SHAKE *create_camera_shake(ENTITY *en);
-extern void func_4d4f40(ENTITY *camera, CAMERA_VIEWPORT *viewport);
+extern void set_camera_viewport(ENTITY *camera, CAMERA_VIEWPORT *viewport);
 
 void load_camera_group(ENTITY *camera, TAG_MEMORY_FILE *file_ptr);
 void load_camera_attributes(ENTITY *camera, TAG_MEMORY_FILE *file_ptr);
@@ -157,7 +157,7 @@ void load_camera_viewport_offsets(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 	viewport.y1 = get_next_file_float(file_ptr);
 	viewport.x2 = get_next_file_float(file_ptr);
 	viewport.y2 = get_next_file_float(file_ptr);
-	func_4d4f40(camera, &viewport);
+	set_camera_viewport(camera, &viewport);
 }
 
 // FUNCTION: 0x4d3a80

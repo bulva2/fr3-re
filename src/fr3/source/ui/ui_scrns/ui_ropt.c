@@ -14,6 +14,7 @@
 #include <ui_inter.h>
 #include <ui_scrns.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define NUM_RACE_OPTIONS 6
 #define RACE_OPTION_LAPS 1
@@ -55,11 +56,6 @@ extern LINKED_LIST_ELEMENT *func_49c750(void);
 extern void set_driver_profile_multiplayer_catchup_flag(int profile, int value);
 extern unsigned char get_driver_profile_multiplayer_catchup_flag(int profile);
 extern int get_game_skill_level(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a2fd0(UI_OBJECT *value, UI_OBJECT *button);
-extern void func_4a3190(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 
 void race_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void race_options_update(void);
@@ -140,7 +136,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 	race_options.laps = race_options.laps < 1 ? 1 : race_options.laps > race_options_mode->maximum_laps ?
 		race_options_mode->maximum_laps : race_options.laps;
 	set_ui_selected_object(race_options_race_button);
-	func_4a2980(obj, 0x1ba, 1, 1);
+	initialise_screen(obj, 0x1ba, 1, 1);
 	{
 		int game_type = func_49c610();
 
@@ -289,12 +285,12 @@ void race_options_update(void)
 				ui_text_colour.b, ui_text_colour.a);
 			fn_set_ui_object_disabled[race_option_buttons[i]->type](race_option_buttons[i], 0);
 		}
-		func_4a2fd0(race_option_values[i], race_option_buttons[i]);
+		set_ui_object_in_sync_with_button(race_option_values[i], race_option_buttons[i]);
 		if (get_ui_selected_object() == race_option_buttons[i])
 		{
 			float x = fn_get_ui_object_x_end[race_options_right_arrow->type](race_options_right_arrow);
 
-			func_4a3190(race_option_values[i], race_options_left_arrow, race_options_right_arrow);
+			reposition_arrows_around_text(race_option_values[i], race_options_left_arrow, race_options_right_arrow);
 			fn_set_ui_object_x_start[race_options_right_arrow->type](race_options_right_arrow, x);
 		}
 	}
@@ -390,9 +386,9 @@ void race_options_highlighted_function(UI_OBJECT *obj, int arg)
 	}
 	race_options_update();
 	if (obj == race_options_race_button)
-		func_4a3da0(race_options_screen, obj, 0, 0, 0);
+		move_menubar(race_options_screen, obj, 0, 0, 0);
 	else
-		func_4a3da0(race_options_screen, race_option_values[item], 1, 1, 1);
+		move_menubar(race_options_screen, race_option_values[item], 1, 1, 1);
 }
 
 // FUNCTION: 0x4c32b0
@@ -407,7 +403,7 @@ void race_options_select_function(UI_OBJECT *obj, int arg)
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x36, race_options.field);
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x1c, race_options.difficulty);
 		play_application_direct_speech(0xca);
-		func_4a36b0(race_options_screen);
+		start_screen_select_animation(race_options_screen);
 	}
 	else
 	{

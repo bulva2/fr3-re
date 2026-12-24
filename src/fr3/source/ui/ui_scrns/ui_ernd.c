@@ -9,9 +9,8 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 extern int competition_has_more_stages(void);
 extern int get_replay_finished(void);
 extern int get_replay_frame_index(void);
@@ -46,7 +45,7 @@ void initialise_ui_ernd_screens(void)
 	int i;
 
 	ernd_screen = get_screen_ui_object(L"UI\\ERND.UI");
-	func_4a2a30(ernd_screen, 0, 1);
+	initialise_race_screen(ernd_screen, 0, 1);
 	fn_set_ui_object_function[ernd_screen->type](ernd_screen, ernd_screen_notify_function);
 	for (i = 1; i < NUM_ERND_BUTTONS; i++)
 	{
@@ -154,7 +153,7 @@ void ernd_main_menu_confirm_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4cc7b0
 void ernd_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
-	func_4a3da0(ernd_screen, obj, 0, 0, 0);
+	move_menubar(ernd_screen, obj, 0, 0, 0);
 }
 
 // FUNCTION: 0x4cc7d0

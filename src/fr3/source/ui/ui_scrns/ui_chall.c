@@ -20,6 +20,7 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <ui_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -83,11 +84,6 @@ extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, R
 extern int func_49c6a0(void);
 extern int get_driver_profile_item_used_before(int type);
 extern int get_challenge_result(int id);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3990(UI_OBJECT *screen, int a);
-extern void func_4a3d80(void (*function)(void));
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 
 void challenge_notify_function(UI_OBJECT *obj, int arg);
 void challenge_highlighted_function(UI_OBJECT *obj, int arg);
@@ -180,7 +176,7 @@ void challenge_notify_function(UI_OBJECT *obj, int arg)
 		*(volatile int *)&challenge_screen_state = CHALLENGE_SCREEN_STATE_THEME;	/* the original stores it at once */
 		set_ui_selected_object(challenge_button[1]);
 	}
-	func_4a2980(obj, 0x1aa, 1, 1);
+	initialise_screen(obj, 0x1aa, 1, 1);
 	update_challenge_screen();
 	if (func_49c6a0() == 1)
 		return;
@@ -197,7 +193,7 @@ void challenge_highlighted_function(UI_OBJECT *obj, int arg)
 	{
 		if (challenge_screen_state == CHALLENGE_SCREEN_STATE_THEME)
 		{
-			func_4a3da0(challenge_screen, obj, 0, 0, 0);
+			move_menubar(challenge_screen, obj, 0, 0, 0);
 			set_challenge_theme_cars(get_challenge_theme_index(obj));
 			set_challenge_car_colours();
 			reset_challenge_car_times();
@@ -252,8 +248,8 @@ void challenge_select_function(UI_OBJECT *obj, int arg)
 			challenge_screen_state = CHALLENGE_SCREEN_STATE_THEME_SELECTED;
 			update_challenge_screen();
 			play_application_speech_theme(get_selected_challenge_theme_type());
-			func_4a3d80(challenge_select_time_function);
-			func_4a36b0(challenge_screen);
+			set_screen_animation_callback(challenge_select_time_function);
+			start_screen_select_animation(challenge_screen);
 			break;
 		case CHALLENGE_SCREEN_STATE_CAR:
 			if (challenge_cars[get_challenge_car_index(obj)].unlocked)
@@ -266,8 +262,8 @@ void challenge_select_function(UI_OBJECT *obj, int arg)
 				challenge_screen_state = CHALLENGE_SCREEN_STATE_CAR_SELECTED;
 				update_challenge_screen();
 				set_ui_selected_object(get_ui_object(challenge_screen, L"ICON_SELECTION_HIGHLIGHT"));
-				func_4a3d80(challenge_select_time_function);
-				func_4a36b0(challenge_screen);
+				set_screen_animation_callback(challenge_select_time_function);
+				start_screen_select_animation(challenge_screen);
 				play_application_direct_speech(SPEECH_EVENT_TYPE_UI_CHALL_CHALLENGE_SELECTED);
 			}
 			break;
@@ -315,7 +311,7 @@ void challenge_select_time_function(void)
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("NOT A VALID SCREEN STATE");
 	}
-	func_4a3990(challenge_screen, 1);
+	set_screen_direction(challenge_screen, 1);
 	update_challenge_screen();
 	reset_challenge_screen_time();
 }
@@ -367,7 +363,7 @@ void update_challenge_screen(void)
 			fn_set_ui_object_drawable[obj->type](obj, 0);
 			fn_set_ui_object_text_enum[title->type](title, 0xc6);
 			obj = get_ui_object(challenge_screen, L"THEME_TITLE_TEXT");
-			func_4a3da0(challenge_screen, obj, 0, 0, 0);
+			move_menubar(challenge_screen, obj, 0, 0, 0);
 			challenge_unused = -1;
 			obj = get_ui_object(challenge_screen, L"MENUBAR");
 			x = fn_get_ui_object_virtual_x_end[obj->type](obj);

@@ -12,7 +12,7 @@
 #define CAMERA_MEMORY_POOL 0x20
 
 extern void set_driver_profile_default_camera(int player_index, int camera_group);
-extern void func_4d4f40(ENTITY *camera, CAMERA_VIEWPORT *viewport);
+extern void set_camera_viewport(ENTITY *camera, CAMERA_VIEWPORT *viewport);
 extern VECTOR func_4d5220(ENTITY *camera);
 extern void func_4d5810(ENTITY *camera);
 extern void reinitialise_mounting_entity(ENTITY *en);
@@ -97,7 +97,7 @@ void initialise_camera_viewport(ENTITY *en)
 	viewport.y2 = 1.0f;
 	viewport.width = 0.0f;
 	viewport.height = 0.0f;
-	func_4d4f40(en, &viewport);
+	set_camera_viewport(en, &viewport);
 }
 
 // FUNCTION: 0x4d2ea0

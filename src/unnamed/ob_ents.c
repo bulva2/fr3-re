@@ -61,7 +61,7 @@ extern int get_track_number_of_moveable_objects(void);
 extern TRACK_OBJECT *get_track_moveable_objects(void);
 extern void reset_track_moveable_objects(void);
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
-extern float *func_43e200(object_3d_id_number id);
+extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
 extern void set_4d_identity_matrix(VIEWPOINT *viewpoint);
 extern ENTITY *func_4eaeb0(float interpolant, int a);
@@ -130,7 +130,7 @@ void initialise_obstacle_entities(void)
 			interpolant = func_52a220(&position, 0, data_8f9e70->number_of_vertices - 1);
 			parent = func_4eaeb0(0.0f, 0);
 			insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, parent, 0);
-			bounding_box = func_43e200(object_list[loop].instance->id);
+			bounding_box = get_object_3d_collision_bounds(object_list[loop].instance->id);
 			body = get_closest_database_body(bounding_box, &x_scale, &y_scale, &z_scale, &average_scale,
 				object_list[loop].instance->id);
 			scale.x = x_scale;
@@ -226,9 +226,9 @@ ENTITY *create_script_positioned_obstacle(char *object_name, char *unused, float
 
 	vertex = func_528750(interpolant, 0);
 	func_5296c0(interpolant, vertex, offset, &position);
-	id = func_43d500(get_misc_3d_database_id(), object_name);
+	id = get_object_3d_id_from_name(get_misc_3d_database_id(), object_name);
 	instance = construct_3d_object(get_game_memory_pool(GAME_POOL_OBSTACLE_OBJECTS), id);
-	bounding_box = func_43e200(id);
+	bounding_box = get_object_3d_collision_bounds(id);
 	en = create_obstacle_entity(8, interpolant, &position, instance, update, 1);
 	((OBSTACLE_ENTITY *)en->data)->visible = 1;
 	((OBSTACLE_ENTITY *)en->data)->offset = offset;

@@ -27,7 +27,7 @@ extern void set_transition_rectangle(float x1, float y1, float x2, float y2, int
 extern void set_transition_speed(float speed);
 extern void set_transition_value(float value);
 extern int update_transition(int next_state);
-extern void func_416680(int a, int b, int c);
+extern void set_d3d_texture_stage_state(int a, int b, int c);
 extern void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour);
 extern void func_44c990(RGB_COLOUR colour);
 
@@ -366,8 +366,8 @@ void draw_transition_source_rectangle(void)
 	rectangle.y1 = y1;
 	rectangle.x2 = x2;
 	rectangle.y2 = y2;
-	func_416680(0, 5, 2);
-	func_416680(0, 6, 2);
+	set_d3d_texture_stage_state(0, 5, 2);
+	set_d3d_texture_stage_state(0, 6, 2);
 	func_44c560(&rectangle, NULL, NULL, colour);
 }
 

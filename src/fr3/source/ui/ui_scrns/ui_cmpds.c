@@ -17,6 +17,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include "../../database/db_car.h"
+#include <ui_funcs.h>
 
 #define GOAL_TYPE_COMPETITION_POSITION 4
 #define REWARD_TYPE_CAR 1
@@ -66,8 +67,6 @@ extern int get_reward_unlocked(int type, int index);
 extern void *find_next_goal(LINKED_LIST_ELEMENT **objective_out, void *after, int type, int a, int b, int c);
 extern REWARD *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, REWARD *after, void *goal, int level);
 extern int func_49c7b0(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
 extern DATABASE_CAR *get_competition_player_car(void);
 extern int get_competition_current_stage(void);
 extern int get_competition_stage_position(int index, int stage);
@@ -249,7 +248,7 @@ void competition_details_notify_function(UI_OBJECT *obj, int arg)
 		}
 		competition_details_table_type = TABLE_ROUNDS;
 		fn_set_ui_object_text_enum[view->type](view, 0x2e0);
-		func_4a2980(obj, 0x2dc, 1, 1);
+		initialise_screen(obj, 0x2dc, 1, 1);
 		initialise_competition_details_accept();
 		hide_competition_details_table();
 		set_ui_object_time_function(get_ui_object(comp_details_screen_ptr, L"TABLE_BACKGROUND"), competition_details_time_function);
@@ -273,7 +272,7 @@ void competition_details_highlighted_function(UI_OBJECT *obj, int arg)
 void competition_details_select_function(UI_OBJECT *obj, int arg)
 {
 	hide_competition_details_table();
-	func_4a36b0(comp_details_screen_ptr);
+	start_screen_select_animation(comp_details_screen_ptr);
 }
 
 // FUNCTION: 0x4ae390

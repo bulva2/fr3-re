@@ -29,12 +29,12 @@ typedef struct TEXTURE TEXTURE;
 extern VIEWPOINT *visual_3d_vp;
 extern int data_58cfd4;
 
-extern void func_415b30(int a, int b, int c, int d);
-extern void func_4164b0(int vertex_format);
-extern void func_4164e0(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void func_4165e0(int stage, void *texture);
-extern void func_4166d0(int state, int value);
-extern void func_4168a0(int stage, int state, int value);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
+extern void set_d3d_vertex_format(int vertex_format);
+extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
+extern void set_d3d_texture(int stage, void *texture);
+extern void set_d3d_render_state_without_flush(int state, int value);
+extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern void func_416a90(int a);
 extern void *func_424030(TEXTURE *texture);
 extern void func_428040(int a);
@@ -123,36 +123,36 @@ void move_skid_vertices(int first_vertex, VECTOR *left, VECTOR *right)
 void skid_system_initialise_pipeline(void)
 {
 	func_416a90(1);
-	func_4164b0(SKID_VERTEX_FORMAT);
+	set_d3d_vertex_format(SKID_VERTEX_FORMAT);
 	func_428040(-1);
 	set_pixel_shader(-1);
-	func_4166d0(0x89, 0);
-	func_415b30(1, 0, 1, 0);
-	func_4166d0(0x1b, 1);
-	func_4166d0(0x13, 5);
-	func_4166d0(0x14, 6);
-	func_4166d0(0x1c, 0);
-	func_4166d0(0x7, 1);
-	func_4166d0(0x17, data_58cfd4);
-	func_4166d0(0xe, 0);
-	func_4166d0(0xf, 1);
-	func_4166d0(0x18, 1);
-	func_4166d0(0x1d, 0);
-	func_4166d0(0x88, 1);
-	func_4166d0(0x16, 1);
-	func_4168a0(0, 1, 4);
-	func_4168a0(0, 2, 2);
-	func_4168a0(0, 3, 0);
-	func_4168a0(0, 4, 4);
-	func_4168a0(0, 5, 2);
-	func_4168a0(0, 6, 0);
-	func_4168a0(0, 0xb, 0);
-	func_4168a0(0, 0x18, 0);
-	func_4168a0(1, 1, 1);
-	func_4168a0(1, 4, 1);
+	set_d3d_render_state_without_flush(0x89, 0);
+	set_d3d_alpha_fog_zbuffer(1, 0, 1, 0);
+	set_d3d_render_state_without_flush(0x1b, 1);
+	set_d3d_render_state_without_flush(0x13, 5);
+	set_d3d_render_state_without_flush(0x14, 6);
+	set_d3d_render_state_without_flush(0x1c, 0);
+	set_d3d_render_state_without_flush(0x7, 1);
+	set_d3d_render_state_without_flush(0x17, data_58cfd4);
+	set_d3d_render_state_without_flush(0xe, 0);
+	set_d3d_render_state_without_flush(0xf, 1);
+	set_d3d_render_state_without_flush(0x18, 1);
+	set_d3d_render_state_without_flush(0x1d, 0);
+	set_d3d_render_state_without_flush(0x88, 1);
+	set_d3d_render_state_without_flush(0x16, 1);
+	set_d3d_texture_stage_state_without_flush(0, 1, 4);
+	set_d3d_texture_stage_state_without_flush(0, 2, 2);
+	set_d3d_texture_stage_state_without_flush(0, 3, 0);
+	set_d3d_texture_stage_state_without_flush(0, 4, 4);
+	set_d3d_texture_stage_state_without_flush(0, 5, 2);
+	set_d3d_texture_stage_state_without_flush(0, 6, 0);
+	set_d3d_texture_stage_state_without_flush(0, 0xb, 0);
+	set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
+	set_d3d_texture_stage_state_without_flush(1, 1, 1);
+	set_d3d_texture_stage_state_without_flush(1, 4, 1);
 	skid_buffer_index = 1 - skid_buffer_index;
 	skid_buffer_data = lock_d3d_vertex_buffer(skid_buffers[skid_buffer_index], 0, 0, 0);
-	func_4164e0(0, skid_buffers[skid_buffer_index], sizeof(SKID_VERTEX));
+	set_d3d_stream(0, skid_buffers[skid_buffer_index], sizeof(SKID_VERTEX));
 }
 
 // FUNCTION: 0x445490
@@ -164,7 +164,7 @@ void skid_system_finalise_transfer(void)
 // FUNCTION: 0x4454b0
 void set_skid_system_texture(TEXTURE *texture)
 {
-	func_4165e0(0, func_424030(texture));
+	set_d3d_texture(0, func_424030(texture));
 }
 
 // FUNCTION: 0x4454d0

@@ -8,6 +8,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define NUM_OPTIONS_BUTTONS 6
 
@@ -26,8 +27,6 @@ typedef struct
 
 extern int func_49c5c0(void);
 extern int func_49c960(void);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
 
 void options_screen_notify_function(UI_OBJECT *obj, int arg);
 void options_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -102,7 +101,7 @@ void options_screen_notify_function(UI_OBJECT *obj, int arg)
 	set_options_screen_layout();
 	set_ui_selected_object(options_button[options_current_button]);
 	if (!func_49c960())
-		func_4a2980(obj, 0x1ae, 1, 1);
+		initialise_screen(obj, 0x1ae, 1, 1);
 	set_ui_selected_object(options_button[options_current_button]);
 }
 
@@ -144,7 +143,7 @@ void options_select_function(UI_OBJECT *obj, int arg)
 
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0x30, type);
 	if (!func_49c960())
-		func_4a36b0(ui_options_screen);
+		start_screen_select_animation(ui_options_screen);
 	else
 		set_game_flow_ui_module_state(2);
 	switch (type)
@@ -182,7 +181,7 @@ void set_options_screen_layout(void)
 	int i;
 	float x;
 
-	func_4a2980(ui_options_screen, 0x1ae, 1, 1);
+	initialise_screen(ui_options_screen, 0x1ae, 1, 1);
 	title = get_ui_object(ui_options_screen, L"TITLE");
 	strip = get_ui_object(ui_options_screen, L"IN_GAME_DARK_STRIP");
 	back_icon = get_ui_object(ui_options_screen, L"BACK_ICON");

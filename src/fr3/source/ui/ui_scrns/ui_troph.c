@@ -18,6 +18,7 @@
 #include <ui_3d.h>
 #include <ui_sys.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 #define NUM_SHIELDS 7
 #define NUM_TOKENS 28
@@ -78,13 +79,8 @@ extern void set_info_strip_position(float y);
 extern void show_info_strip(wchar_t *title, wchar_t *message, int reset);
 extern void hide_info_strip(void);
 extern int stricmp(const char *a, const char *b);
-extern OBJECT_3D_BOUNDS *func_43e200(object_3d_id_number id);
+extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern char *get_reward_filename(int reward_type, int index);
-extern void func_4a2980(UI_OBJECT *obj, int text, int a, int b);
-extern void func_4a36b0(UI_OBJECT *screen);
-extern void func_4a3990(UI_OBJECT *screen, int a);
-extern void func_4a3d80(void (*function)(void));
-extern void func_4a3da0(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
 
 UI_OBJECT *trophy_button[NUM_TROPHY_SETS];
 UI_3D_OBJECT *trophy_3d_object;
@@ -169,7 +165,7 @@ void trophy_notify_function(UI_OBJECT *obj, int arg)
 		if (!trophy_selected_button)
 			trophy_selected_button = trophy_button[TROPHY_SET_TOKENS];
 		set_ui_selected_object(trophy_selected_button);
-		func_4a2980(trophy_screen, 0x24e, 1, 1);
+		initialise_screen(trophy_screen, 0x24e, 1, 1);
 		set_ui_selected_object(trophy_selected_button);
 		set_trophy_icon_colours();
 		set_ui_3d_object_ambient_colour(trophy_3d_object, 200, 200, 200, 0xff);
@@ -192,7 +188,7 @@ void trophy_notify_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4c5d70
 void trophy_button_highlighted_function(UI_OBJECT *obj, int arg)
 {
-	func_4a3da0(trophy_screen, obj, 0, 0, 0);
+	move_menubar(trophy_screen, obj, 0, 0, 0);
 	show_trophy_set(obj);
 	trophy_selected_button = obj;
 }
@@ -204,8 +200,8 @@ void trophy_button_select_function(UI_OBJECT *obj, int arg)
 	trophy_screen_state = TROPHY_SCREEN_STATE_ICONS;
 	trophy_set = fn_get_ui_object_item_number[obj->type](obj);
 	start_trophy_set_icons();
-	func_4a3d80(enter_trophy_icons);
-	func_4a36b0(trophy_screen);
+	set_screen_animation_callback(enter_trophy_icons);
+	start_screen_select_animation(trophy_screen);
 }
 
 // FUNCTION: 0x4c5de0
@@ -213,8 +209,8 @@ void enter_trophy_icons(void)
 {
 	UI_OBJECT *obj;
 
-	func_4a3d80(0);
-	func_4a3990(trophy_screen, 1);
+	set_screen_animation_callback(0);
+	set_screen_direction(trophy_screen, 1);
 	obj = get_ui_selected_object();
 	fn_set_ui_object_highlighted_font_colour_end[obj->type](obj, ui_black_colour.r, ui_black_colour.g, ui_black_colour.b, 0xff);
 	fn_set_ui_object_highlighted_colour_end[obj->type](obj, ui_highlighted_text_colour_cycle_to.r, ui_highlighted_text_colour_cycle_to.g,
@@ -1066,7 +1062,7 @@ void trophy_3d_object_loaded_function(UI_3D_OBJECT *object)
 	heading = 180.0f;
 	pitch = -30.0f;
 	roll = 0.0f;
-	bounds = func_43e200(func_43d500(object->database_id.number, object->name));
+	bounds = get_object_3d_collision_bounds(get_object_3d_id_from_name(object->database_id.number, object->name));
 	x_size = bounds->xmax - bounds->xmin;
 	y_size = bounds->ymax - bounds->ymin;
 	z_size = bounds->zmax - bounds->zmin;

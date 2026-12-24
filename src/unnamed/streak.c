@@ -27,13 +27,13 @@ typedef struct
 typedef struct D3D_BUFFER D3D_BUFFER;
 
 extern void func_413b20(void (*release)(void), void (*restore)(void));
-extern void func_415b30(int a, int b, int c, int d);
-extern void func_4164b0(int vertex_format);
-extern void func_4164e0(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void func_4166d0(int state, int fade);
-extern void func_416760(int stage, void *texture);
-extern void func_416860(int stage, int state, unsigned int fade);
-extern void func_4168a0(int stage, int state, int fade);
+extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
+extern void set_d3d_vertex_format(int vertex_format);
+extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
+extern void set_d3d_render_state_without_flush(int state, int fade);
+extern void set_d3d_texture_without_flush(int stage, void *texture);
+extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int fade);
+extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int fade);
 extern void func_416a90(int a);
 extern void func_428040(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
@@ -92,38 +92,38 @@ void draw_streaks(STREAK_SYSTEM *system)
 	int loop;
 
 	func_416a90(1);
-	func_4164b0(STREAK_VERTEX_FORMAT);
+	set_d3d_vertex_format(STREAK_VERTEX_FORMAT);
 	func_428040(-1);
 	set_pixel_shader(-1);
 	view_position = visual_3d_vp->position;
-	func_4166d0(0x16, 1);
-	func_4166d0(0x88, 1);
-	func_4166d0(0x1d, 0);
-	func_4166d0(0x1b, 1);
-	func_4166d0(0xf, 0);
-	func_4166d0(0x13, 5);
-	func_4166d0(0x14, 1);
-	func_4166d0(0x7, 0);
-	func_4166d0(0x91, 1);
-	func_4166d0(0x93, 1);
-	func_4166d0(0x92, 1);
-	func_4166d0(0x94, 1);
+	set_d3d_render_state_without_flush(0x16, 1);
+	set_d3d_render_state_without_flush(0x88, 1);
+	set_d3d_render_state_without_flush(0x1d, 0);
+	set_d3d_render_state_without_flush(0x1b, 1);
+	set_d3d_render_state_without_flush(0xf, 0);
+	set_d3d_render_state_without_flush(0x13, 5);
+	set_d3d_render_state_without_flush(0x14, 1);
+	set_d3d_render_state_without_flush(0x7, 0);
+	set_d3d_render_state_without_flush(0x91, 1);
+	set_d3d_render_state_without_flush(0x93, 1);
+	set_d3d_render_state_without_flush(0x92, 1);
+	set_d3d_render_state_without_flush(0x94, 1);
 	if (system->texture)
-		func_416760(0, system->texture);
-	func_4168a0(0, 1, 4);
-	func_4168a0(0, 2, 2);
-	func_4168a0(0, 3, 0);
-	func_4168a0(0, 4, 4);
-	func_4168a0(0, 5, 2);
-	func_4168a0(0, 6, 0);
-	func_416860(0, 5, 2);
-	func_416860(0, 6, 2);
-	func_4168a0(1, 1, 1);
-	func_4168a0(1, 4, 1);
+		set_d3d_texture_without_flush(0, system->texture);
+	set_d3d_texture_stage_state_without_flush(0, 1, 4);
+	set_d3d_texture_stage_state_without_flush(0, 2, 2);
+	set_d3d_texture_stage_state_without_flush(0, 3, 0);
+	set_d3d_texture_stage_state_without_flush(0, 4, 4);
+	set_d3d_texture_stage_state_without_flush(0, 5, 2);
+	set_d3d_texture_stage_state_without_flush(0, 6, 0);
+	set_d3d_sampler_state_without_flush(0, 5, 2);
+	set_d3d_sampler_state_without_flush(0, 6, 2);
+	set_d3d_texture_stage_state_without_flush(1, 1, 1);
+	set_d3d_texture_stage_state_without_flush(1, 4, 1);
 	streak_vertex = NULL;
-	func_415b30(1, 0, 1, 0);
-	func_4166d0(0x13, 5);
-	func_4166d0(0x14, 2);
+	set_d3d_alpha_fog_zbuffer(1, 0, 1, 0);
+	set_d3d_render_state_without_flush(0x13, 5);
+	set_d3d_render_state_without_flush(0x14, 2);
 	streak_vertex = lock_d3d_vertex_buffer(streak_buffers[streak_buffer_index], 0, 0, 1);
 	number_of_quads = 0;
 	for (loop = 0; loop < system->number_of_particles; loop++)
@@ -243,7 +243,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 	streak_vertex = NULL;
 	if (number_of_quads > 0)
 	{
-		func_4164e0(0, streak_buffers[streak_buffer_index], sizeof(STREAK_VERTEX));
+		set_d3d_stream(0, streak_buffers[streak_buffer_index], sizeof(STREAK_VERTEX));
 		draw_d3d_primitives(4, 0, number_of_quads * 2);
 		streak_buffer_index++;
 	}

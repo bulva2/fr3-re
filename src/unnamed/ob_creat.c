@@ -14,7 +14,7 @@ typedef struct
 	float bottom;
 } OBJECT_BOUNDS;
 
-extern OBJECT_BOUNDS *func_43e200(int object_shape);
+extern OBJECT_BOUNDS *get_object_3d_collision_bounds(int object_shape);
 extern float func_42af00(float interpolant);
 extern void get_3d_transformation_matrix_from_face_normal_and_heading_function(VIEWPOINT *result, VECTOR *normal, float heading);
 extern void set_track_object_light(char *object);
@@ -65,7 +65,7 @@ void place_obstacle_entity_on_ground(ENTITY *en)
 	VIEWPOINT viewpoint;
 	VECTOR new_position;
 	VECTOR normal;
-	OBJECT_BOUNDS *bounds = func_43e200(((OBSTACLE_ENTITY *)en->data)->object_shape);
+	OBJECT_BOUNDS *bounds = get_object_3d_collision_bounds(((OBSTACLE_ENTITY *)en->data)->object_shape);
 
 	position = ((OBSTACLE_ENTITY *)en->data)->viewpoint.position;
 	get_3d_ground_elevation(position, 0, &height, &normal, 0);

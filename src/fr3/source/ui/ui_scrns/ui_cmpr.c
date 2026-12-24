@@ -9,6 +9,7 @@
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_funcs.h>
 
 typedef struct
 {
@@ -17,9 +18,6 @@ typedef struct
 } SERIES_DATA;
 
 extern int get_gameflow_current_ui_module_type(void);
-extern void func_4a2a30(UI_OBJECT *obj, int a, int b);
-extern void func_4a2ad0(UI_OBJECT *obj, int a, int b);
-extern void func_4a38a0(UI_OBJECT *obj, int a);
 extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_current_stage(void);
 extern int func_527660(int car);
@@ -51,7 +49,7 @@ void initialise_ui_cmpr_screens(void)
 	UI_OBJECT *menu_bar;
 
 	cmpr_screen = get_screen_ui_object(L"UI\\CMPR.UI");
-	func_4a2a30(cmpr_screen, 0, 1);
+	initialise_race_screen(cmpr_screen, 0, 1);
 	fn_set_ui_object_function[cmpr_screen->type](cmpr_screen, cmpr_screen_notify_function);
 	menu_bar = get_ui_object(cmpr_screen, L"MENUBAR");
 	fn_set_ui_object_function[menu_bar->type](menu_bar, cmpr_menu_bar_select_function);
@@ -65,7 +63,7 @@ void cmpr_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (drawable == 1)
 	{
-		func_4a2ad0(obj, drawable, 0);
+		initialise_overlay_screen(obj, drawable, 0);
 		cmpr_set_up_screen();
 		cmpr_set_lists_drawable(0);
 		get_ui_object(obj, L"TABLE_BKGND");
@@ -85,7 +83,7 @@ void cmpr_screen_notify_function(UI_OBJECT *obj, int arg)
 void cmpr_menu_bar_select_function(UI_OBJECT *obj, int arg)
 {
 	cmpr_set_lists_drawable(1);
-	func_4a38a0(cmpr_screen, 1);
+	start_screen_back_animation(cmpr_screen, 1);
 }
 
 // FUNCTION: 0x4cb4a0
