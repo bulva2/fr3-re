@@ -1980,32 +1980,38 @@ void model_anti_roll_and_dive_system(CAR_MODEL *car_model)
 // FUNCTION: 0x50f590
 void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wheel_heading)
 {
-	float limited_37;
-	float limited_24;
-	float steering_max = 0.0f;
-	double steer;
-	float steering_input;
-	int player_id = current_model.driver_player_index;
-	float steering_speed;
 	float result_37;
-	float limited_29;
-	float temp_steering;
-	float delta_heading;
+	float steering_max;
 	int end;
-	int start;
+	float steering_speed;
+	float limited_37;
+	double steer;
+	int limited_25;
+	float steering_input;
+	float temp_steering;
+	int limited_29;
 	int controller_type;
+	int limited_24;
+	float start_value;
 	DATABASE_CONTROL *control = current_model.control_data;
-	float limited_25;
+	int start;
+	int player_id;
 	float result_27;
+	float delta_heading;
+	float linearity;
 
+	steering_max = 0.0f;
+	player_id = current_model.driver_player_index;
 	if (((CAR_ENTITY *)current_model.car_en->data)->control_type == CONTROL_TYPE_PLAYER)
 		controller_type = get_car_controller_type(current_model.car_en);
 	else
 		controller_type = 1;
 	switch (controller_type)
 	{
-		float t_value;
+		float heading;
+		float new_steering_max;
 		float slide_heading;
+		float t_value;
 
 		case 1:
 		case 2:
@@ -2020,18 +2026,16 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 			{
 				VECTOR motion_vector;
 				float pitch;
-				float new_steering_max;
-				float heading;
 
 				multiply_3d_transpose_matrix_vector(&motion_vector, &current_model.car_attitude, &current_model.car_velocity);
 				vector_xyz_safe_normalise_function(&motion_vector, &motion_vector);
 				func_42ad50(&motion_vector, &slide_heading, &pitch);
 				t_value = (float)fabs(car_model->physics->state->angular_velocity[0].y) / data_594a54;
 				heading = (float)fabs(slide_heading) / data_594a50;
-				heading = heading * heading;
 				steer = fabs(steering);
-				heading += t_value;
-				new_steering_max = ((heading) * 0.5f * (data_594a74 - data_594a70) + data_594a70) * steer;
+				heading *= heading;
+				t_value += heading;
+				new_steering_max = ((data_594a74 - data_594a70) * (t_value * 0.5f) + data_594a70) * steer;
 				new_steering_max *= slide_heading;
 				t_value = (float)fabs(car_model->physics->state->angular_velocity[0].y) / data_594a4c;
 				temp_steering = (1.0f - CLAMP(t_value, 0.0f, 1.0f)) * data_594a48 * steering_input;
@@ -2060,12 +2064,10 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 			break;
 		case 3:
 		{
-			float t_value;
-			float linearity;
-			float *wheel_input_array;
 			float value;
+			float *wheel_input_array;
+			float t_value;
 			float end_value;
-			float start_value;
 
 			steering_max = get_model_max_wheel_angle(control, current_model.car_speed);
 			wheel_input_array = get_database_control_wheel_input_array(control);
@@ -2074,19 +2076,12 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 			start = (int)value;
 			end = (int)(value + 1.0f);
 			if (start < 0)
-				start = 0;
+				limited_24 = 0;
 			else
-			{
 				limited_24 = start > 9 ? 9 : start;
-				start = limited_24;
-			}
-			if (end < 1)
-				end = 1;
-			else
-			{
-				limited_25 = end > 10 ? 10 : end;
-				end = limited_25;
-			}
+			start = limited_24;
+			limited_25 = CLAMP(end, 1, 10);
+			end = limited_25;
 			t_value = value - start;
 			if (t_value < 0.0f)
 				result_27 = 0.0f;
@@ -2095,12 +2090,10 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 			t_value = result_27;
 			start = CLAMP(start, 0, 8);
 			if (end < 0)
-				end = 0;
+				limited_29 = 0;
 			else
-			{
 				limited_29 = end > 9 ? 9 : end;
-				end = limited_29;
-			}
+			end = limited_29;
 			start_value = wheel_input_array[start];
 			end_value = wheel_input_array[end];
 			start_value = (float)pow(start_value, linearity);
@@ -2374,23 +2367,29 @@ void model_tyre_contact_patch(CAR_MODEL *car_model)
 // FUNCTION: 0x5104e0
 void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox_rpm, float *braking_force, float *wheel_resistance)
 {
+	float delta_angle;
 	DATABASE_GEARBOX *gearbox;
-	float this_wheel_resistance;
-	SURFACE_STRUCT *left_surface_info;
-	SURFACE_STRUCT *right_surface_info;
-	DATABASE_TYRE *tyre;
-	float surface_drag_value[NUM_WHEELS];
-	float surface_amplitude_value[NUM_WHEELS];
 	DATABASE_ENGINE *engine;
-	float max_surface_amplitude;
-	float highest_rpm;
 	float average_drag;
+	float max_surface_amplitude;
+	float delta_rpm;
+	float rpm_sign;
+	SURFACE_STRUCT *left_surface_info;
+	float surface_amplitude_value[NUM_WHEELS];
+	float this_wheel_resistance;
+	float surface_drag_value[NUM_WHEELS];
+	float circ;
+	float rear_rpm;
+	DATABASE_TYRE *tyre;
+	float accel;
 	int loop;
+	SURFACE_STRUCT *right_surface_info;
+	float highest_rpm;
 
+	highest_rpm = 0.0f;
 	*wheel_resistance = 0.0f;
 	gearbox = current_model.gearbox_data;
 	engine = current_model.engine_data;
-	highest_rpm = 0.0f;
 	this_wheel_resistance = 0.0f;
 	left_surface_info = get_database_track_surface_info_data(car_model->physics->wheels[0].surface_type);
 	right_surface_info = get_database_track_surface_info_data(car_model->physics->wheels[1].surface_type);
@@ -2414,27 +2413,29 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 		VECTOR surface_amplitude_drag;
 		float drag_value;
 
+		average_drag = (surface_drag_value[0] + surface_drag_value[1]) * 0.5f;
+		average_drag += (surface_drag_value[2] + surface_drag_value[3]) * 0.5f;
+		drag_value = -average_drag;
 		surface_amplitude_drag.x = (float)fabs(current_model.car_velocity.x);
 		surface_amplitude_drag.y = (float)fabs(current_model.car_velocity.y);
 		surface_amplitude_drag.z = (float)fabs(current_model.car_velocity.z);
 		surface_amplitude_drag.w = (float)fabs(current_model.car_velocity.w);
-		drag_value = -((surface_drag_value[0] + surface_drag_value[1]) * 0.5f + (surface_drag_value[2] + surface_drag_value[3]) * 0.5f);
 		surface_amplitude_drag.x *= drag_value;
-		surface_amplitude_drag.x *= current_model.car_velocity.x;
 		surface_amplitude_drag.y *= drag_value;
-		surface_amplitude_drag.y *= current_model.car_velocity.y;
 		surface_amplitude_drag.z *= drag_value;
-		surface_amplitude_drag.z *= current_model.car_velocity.z;
 		surface_amplitude_drag.w *= drag_value;
+		surface_amplitude_drag.x *= current_model.car_velocity.x;
+		surface_amplitude_drag.y *= current_model.car_velocity.y;
+		surface_amplitude_drag.z *= current_model.car_velocity.z;
 		surface_amplitude_drag.w *= current_model.car_velocity.w;
 		func_4fe5c0(&car_model->physics->centre_of_gravity, &surface_amplitude_drag, 1.0f, 11, car_model->physics);
 	}
 	for (loop = 0; loop <= 3; loop++)
 	{
+		float steady_load;
+		float delta_rpm_load;
+		float max_rpm;
 		float torque;
-		float accel;
-		float circ;
-		float delta_angle;
 
 		tyre = current_model.tyre_data[AXLE(loop)];
 		torque = wheel_torque[loop] * tyre->one_over_radius;
@@ -2447,14 +2448,13 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 		}
 		else
 		{
-			float steady_load = model_calculate_steady_state_load(car_model);
-			float slope_load = model_calculate_slope_load(car_model);
-			float delta_rpm_load = model_calculate_delta_rpm_load(car_model);
 			float wheel_velocity;
-			float rpm_sign;
 			float force;
 			float max_resistance_force;
+			float slope_load = model_calculate_slope_load(car_model);
 
+			steady_load = model_calculate_steady_state_load(car_model);
+			delta_rpm_load = model_calculate_delta_rpm_load(car_model);
 			car_model->engine_load += (steady_load + slope_load + delta_rpm_load - car_model->engine_load) * data_594a60;
 			car_model->engine_load = CLAMP(car_model->engine_load, -1.0f, 1.0f);
 			torque += car_model->physics->wheels[loop].wheel->ground_force;
@@ -2474,11 +2474,11 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 		delta_angle = car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * TWO_PI;
 		car_model->physics->wheels[loop].wheel->delta_angle = get_model_delta_time() * delta_angle;
 		car_model->physics->wheels[loop].wheel->angle += car_model->physics->wheels[loop].wheel->delta_angle;
-		car_model->physics->wheels[loop].wheel->rpm += get_model_delta_time() * accel * 60.0f / circ;
+		delta_rpm = get_model_delta_time() * accel * 60.0f / circ;
+		car_model->physics->wheels[loop].wheel->rpm += delta_rpm;
 		if (car_model->physics->wheels[loop].wheel->powered)
 		{
-			float max_rpm = (float)fabs(engine->max_rpm / car_model->gearbox_current_gearing);
-
+			max_rpm = (float)fabs(engine->max_rpm / car_model->gearbox_current_gearing);
 			*wheel_resistance += this_wheel_resistance;
 			car_model->physics->wheels[loop].wheel->rpm = CLAMP(car_model->physics->wheels[loop].wheel->rpm, -max_rpm, max_rpm);
 		}
@@ -2487,6 +2487,8 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 	}
 	if (car_model->gear)
 	{
+		CAR_WHEEL *c;
+
 		switch (gearbox->diff_type)
 		{
 			case 1:
@@ -2494,6 +2496,9 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 			case 3:
 				switch (gearbox->drive_type)
 				{
+					CAR_WHEEL *b;
+					CAR_WHEEL *d;
+
 					case 1:
 						highest_rpm = (car_model->physics->wheels[0].wheel->rpm + car_model->physics->wheels[1].wheel->rpm) * 0.5f;
 						break;
@@ -2503,9 +2508,14 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 					case 3:
 					default:
 					{
-						float front_rpm = (car_model->physics->wheels[0].wheel->rpm + car_model->physics->wheels[1].wheel->rpm) * 0.5f;
-						float rear_rpm = (car_model->physics->wheels[2].wheel->rpm + car_model->physics->wheels[3].wheel->rpm) * 0.5f;
+						CAR_WHEEL *a = car_model->physics->wheels[0].wheel;
+						float front_rpm;
 
+						b = car_model->physics->wheels[1].wheel;
+						c = car_model->physics->wheels[2].wheel;
+						d = car_model->physics->wheels[3].wheel;
+						front_rpm = (a->rpm + b->rpm) * 0.5f;
+						rear_rpm = (c->rpm + d->rpm) * 0.5f;
 						highest_rpm = MAX(front_rpm, rear_rpm);
 						break;
 					}
@@ -2514,10 +2524,15 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 		}
 	}
 	*gearbox_rpm = highest_rpm;
-	if (gearbox->drive_type == 1)
-		tyre = current_model.tyre_data[1];
-	else
-		tyre = current_model.tyre_data[2];
+	switch (gearbox->drive_type)
+	{
+		case 1:
+			tyre = current_model.tyre_data[1];
+			break;
+		default:
+			tyre = current_model.tyre_data[2];
+			break;
+	}
 	car_model->speed = tyre->radius * TWO_PI * *gearbox_rpm * (1.0f / 60.0f);
 }
 

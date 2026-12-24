@@ -123,7 +123,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
 | 114 | `438310-43b77c` | 31 |  | ? |  |
-| 115 | `43b780-43cc01` | 15 | 12 | \modules5\3d\3dsubobj.c | modules5/3d/3dsubobj.c |
+| 115 | `43b780-43cc01` | 15 | 13 | \modules5\3d\3dsubobj.c | modules5/3d/3dsubobj.c |
 | 116 | `43cc20-43ebbd` | 50 |  | \modules5\3d\3dobjid.c |  |
 | 117 | `43ebc0-43f40f` | 11 | 11 | ? | modules5/3d/3dobjvis.c |
 | 118 | `43f410-43f4d1` | 3 | 3 | ? | unnamed/objinst.c |

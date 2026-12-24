@@ -1357,7 +1357,7 @@ address,size,name,status,score
 0x0043bb10,95,recurse_set_scene_sub_object_visibility,matching,100.00
 0x0043bb70,1387,initialise_scene_bounding_sub_objects,nonmatching,57.58
 0x0043c0e0,778,recurse_initialise_sub_scene_bounding_box,matching,100.00
-0x0043c3f0,808,rotate_sub_scene_boundaries,nonmatching,94.01
+0x0043c3f0,808,rotate_sub_scene_boundaries,matching,100.00
 0x0043c720,179,count_named_sub_objects,matching,100.00
 0x0043c7e0,116,populate_table_with_named_sub_objects,matching,100.00
 0x0043c860,100,add_sub_object_index_to_table,matching,100.00
@@ -6072,12 +6072,12 @@ address,size,name,status,score
 0x0050e780,1058,model_gearbox_system,nonmatching,87.62
 0x0050ebb0,1969,model_suspension_system,nonmatching,70.56
 0x0050f370,534,model_anti_roll_and_dive_system,nonmatching,87.66
-0x0050f590,1356,model_steering_input_system,nonmatching,69.05
-0x0050fae0,710,model_steering_system,nonmatching,92.12
-0x0050fdb0,897,model_limited_slip_differential,nonmatching,82.80
-0x00510140,753,model_brake_system,nonmatching,90.58
-0x00510440,154,model_tyre_contact_patch,nonmatching,68.09
-0x005104e0,2258,model_tyre_system,nonmatching,64.27
+0x0050f590,1356,model_steering_input_system,nonmatching,73.97
+0x0050fae0,710,model_steering_system,nonmatching,96.67
+0x0050fdb0,897,model_limited_slip_differential,nonmatching,85.02
+0x00510140,753,model_brake_system,nonmatching,93.81
+0x00510440,154,model_tyre_contact_patch,nonmatching,89.36
+0x005104e0,2258,model_tyre_system,nonmatching,73.21
 0x00510dc0,274,model_wheel_skid_status,nonmatching,78.48
 0x00510ee0,1567,model_traction_system,nonmatching,79.86
 0x00511500,960,model_aerodynamics_system,nonmatching,85.71

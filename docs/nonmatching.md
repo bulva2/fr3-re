@@ -657,11 +657,11 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50e780` | model_gearbox_system | 25 of 315 |
 | `0x50ebb0` | model_suspension_system | 128 of 479 |
 | `0x50f370` | model_anti_roll_and_dive_system | 13 of 154 |
-| `0x50f590` | model_steering_input_system | 99 of 401 |
+| `0x50f590` | model_steering_input_system | 81 of 401 |
 | `0x50fdb0` | model_limited_slip_differential | 29 of 267 |
 | `0x510140` | model_brake_system | 4 of 226 |
 | `0x510440` | model_tyre_contact_patch | 3 of 47 |
-| `0x5104e0` | model_tyre_system | 182 of 559 |
+| `0x5104e0` | model_tyre_system | 111 of 559 |
 | `0x510ee0` | model_traction_system | 61 of 428 |
 | `0x511500` | model_aerodynamics_system | 24 of 286 |
 | `0x511de0` | model_calculate_wheel_spacing | 8 of 33 |
@@ -669,9 +669,11 @@ score for the file is low because functions of the wrong length shift everything
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50dfd0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
-- 50f590 (steering input): the two quotients of the yaw rate share one variable (`t_value`), and the squared heading replaces `heading` on the FPU stack.
-  1,200 mixes of types and spellings stop at 16 instructions (15 with the struct).
+- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 50f590, 510140 (1 pair), 510ee0, 511500, 513000.
+- 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
+  because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
+- 5104e0 (tyre system): the length is right. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, and the
+  last test is a `switch`. Without slots 6 instructions are left: the loads of the four wheel speeds in the `default:` case (the original reuses EDX for wheels 0 and 2 and holds wheel 1 in ECX).
 - 510440: ours keeps the constant 2 in EDI; 504 spellings, none without it.
 - 511fb0: only the frame is wrong (4 bytes too large). The grip factor is written inside each `case`. The last store's address is a savings tie (cgtrace solves it by order alone): two uses of a
   local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.
@@ -679,7 +681,8 @@ score for the file is low because functions of the wrong length shift everything
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the
   order: `cgtrace.py --solve` then shows which variable needs more or fewer uses (50c4e0: `rpm = a; rpm *= speed; rpm *= 60.0f;`).
 - 510140: `cgtrace.py` wants `tyre` and `axle_index` exchanged in the creation order; 39,000 variants stop at 3 slots.
-- 512b80: the two scales (`span * 0.5f`, `-0.5f * span`) share one slot in the original. 1,000 forms (named, unnamed, one variable for both, block-scoped) give a frame 4 bytes too large or other code.
+- 512b80: the two scales (`span * 0.5f`, `-0.5f * span`) share one slot in the original. 1,000 forms (named, unnamed, one variable for both, block-scoped) give a frame 4 bytes too large or other code. Another 3,240 (both sums' order, `result` or plain returns) neither.
+- 510440: `wheel_loop <= 1 ? 1 : 2` gives everything but the compare (`jle` against 1 instead of `jl` against 2); every spelling with a 2 on both sides shares it in EDI, whatever its type.
 - **The globals of the car being updated (0x8f2570-0x8f260f) are one struct**, `current_model`: their order in memory is a plain sequence that no names give by hash. As separate globals 50d160 had
   2 wrong instructions, now only slots. After the change a function tuned to the old globals needs a new climb (50fae0: back to 0 in seconds; 50e780: from 98 to slots only). 0x8f2598 and 0x8f25a8 are unknown members.
 - 50f370: the two loops' wheel pointers share two slots in the original, in swapped roles. 30,000 mixes of named and written-out pointers give either 2 wrong pairs or a frame 8 bytes too large.
