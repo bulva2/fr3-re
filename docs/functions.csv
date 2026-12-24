@@ -3282,8 +3282,8 @@ address,size,name,status,score
 0x00496bd0,51,FUN_00496bd0,todo,
 0x00496c10,44,FUN_00496c10,todo,
 0x00496c40,47,FUN_00496c40,todo,
-0x00496c70,16,FUN_00496c70,todo,
-0x00496c80,16,FUN_00496c80,todo,
+0x00496c70,16,func_496c70,todo,
+0x00496c80,16,func_496c80,todo,
 0x00496c90,160,FUN_00496c90,todo,
 0x00496d30,78,FUN_00496d30,todo,
 0x00496d80,58,FUN_00496d80,todo,
@@ -6069,7 +6069,7 @@ address,size,name,status,score
 0x0050dfd0,675,model_fueling_system,nonmatching,93.93
 0x0050e280,459,model_engine_system,nonmatching,95.42
 0x0050e450,814,model_clutch_system,nonmatching,78.76
-0x0050e780,1058,model_gearbox_system,nonmatching,87.62
+0x0050e780,1058,model_gearbox_system,nonmatching,95.24
 0x0050ebb0,1969,model_suspension_system,nonmatching,70.56
 0x0050f370,534,model_anti_roll_and_dive_system,nonmatching,87.66
 0x0050f590,1356,model_steering_input_system,nonmatching,73.97

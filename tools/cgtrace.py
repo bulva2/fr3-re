@@ -352,7 +352,7 @@ def report(target, code, relocated, f):
         print(f'{number:4} {c.savings:7} {c.first:5}-{c.last:<5} {c.name or "temp " + str(c.temp)}')
     wanted = target.slots(code, relocated)
     print('\nstack: place, size, temp, slot (original)')
-    top = frame(f, wanted)
+    top = frame(f, wanted, code)
     for n, t in enumerate(f.after):
         if t.location != NO_LOCATION and t.location < 0:
             at = t.location + top
@@ -362,9 +362,28 @@ def report(target, code, relocated, f):
             print(f'{n:4} {t.size:4} {t.name or "temp " + str(t.id):24} -{-at:x} ({note})')
 
 
-def frame(f, wanted):
-    """What to add to a temp's location to get its ebp offset: the saved registers lie between. Slots are mostly 4 bytes
-    apart, so a shift by one slot matches almost as well as the right one; the nearest and the farthest slot decide."""
+def saved_registers(code):
+    """Bytes of registers saved between ebp and the first temp, from the pops before the last `pop ebp`; None without a frame.
+    The pushes at the start can't tell: a last `push eax` may be a variable's own slot."""
+    last = None
+    count = 0
+    for i in capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm(bytes(code), 0):
+        if i.mnemonic == 'pop':
+            if i.op_str == 'ebp':
+                last = count
+            count += 4
+        else:
+            count = 0
+    return last
+
+
+def frame(f, wanted, code=None):
+    """What to add to a temp's location to get its ebp offset: the saved registers lie between. Without the code it is
+    guessed: slots are mostly 4 bytes apart, so a shift by one slot matches almost as well as the right one; the nearest
+    and the farthest slot decide."""
+    saved = saved_registers(code) if code else None
+    if saved is not None:
+        return -saved
     places = {t.location for t in f.after if t.location != NO_LOCATION and t.location < 0}
     if not places or not wanted:
         return 0
@@ -376,7 +395,7 @@ def frame(f, wanted):
 
 def wanted_order(target, code, relocated, f):
     """The order of the temps that puts every slot where the original has it, or None if it's right already."""
-    wanted, top = target.slots(code, relocated), frame(f, target.slots(code, relocated))
+    wanted, top = target.slots(code, relocated), frame(f, target.slots(code, relocated), code)
     place = {}
     for n, t in enumerate(f.after):
         if t.location != NO_LOCATION and t.location < 0:

@@ -644,7 +644,7 @@ solution is one more 8-byte temporary, created last (deceleration part, `max_off
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): work in progress (Dec 24 2026)
 
-All 82 functions are written; 66 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
+All 82 functions are written; 67 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
 score for the file is low because functions of the wrong length shift everything behind them. Differing instructions, stack slots included:
 
 | Address | Function | Differs |
@@ -652,7 +652,6 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50d160` | update_super_start | 49 of 440 |
 | `0x50d7a0` | model_input_system | 104 of 479 |
 | `0x50e450` | model_clutch_system | 45 of 259 |
-| `0x50e780` | model_gearbox_system | 25 of 315 |
 | `0x50ebb0` | model_suspension_system | 128 of 479 |
 | `0x50f370` | model_anti_roll_and_dive_system | 13 of 154 |
 | `0x50f590` | model_steering_input_system | 81 of 401 |
@@ -666,7 +665,7 @@ score for the file is low because functions of the wrong length shift everything
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510ee0, 511500, 513000.
+- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
 - 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
   because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
 - 5104e0 (tyre system): the length is right. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, and the
@@ -696,3 +695,9 @@ score for the file is low because functions of the wrong length shift everything
 - `cgtemps.trace` lost a breakpoint when a single step ended on another one, so in a file with several variants only the first had its unsorted list (fixed Dec 24 2026).
 - More of these tools: `rank.py` (rank, usage flag, our and the original's slot of every variable), `cat.py` (which variables have to rank elsewhere to give the original's slots: run it first, it says what to change in the source),
   `ins.py` (dead tests at every statement). `FR3SRC=<path>` makes them work on another file. For 50f370 `cat.py` wants `wheel` and `wheels` of the second loop to be used in several blocks (10 -> 4); one variable for both loops isn't it.
+- **The frame offset was guessed until Dec 24 2026** (`cgtrace.frame`), one or two slots wrong for 50dfd0, 50e450, 50e780, 50d000 and 511fb0, so `--solve`, `ord.py` and the slot searches aimed at wrong slots there. It is now read from
+  the epilogue's pops. Any function given up on because of slots alone, in any file, is worth one more run.
+- 50e780 (gearbox, solved with that): `disengaged_gearbox_resistance = (float)fabs(*clutch_rpm * resistance);` in one statement gives the slots, then `many.py` (every near-perfect layout compiled) found an order that keeps the registers too.
+- The slot climb is in C now (`slotc.c`, gcc, `gcc -O3 -march=native -shared -static-libgcc -o slotc.dll slotc.c`): 100,000 layouts a second, declaration order and scope annealed together. `afc.py <secs> <workers> <address>...` does spellings, layouts and
+  `many.py` in one go; `NEWL=1` also gives every subexpression a local of its own. `ord.py` counts missing locals: one more in 511500 (22 -> 7 wrong places) and 513000 (13 -> 9), three or four fewer in 510ee0.
+- 50f370: a test that makes `wheel` or `wheels` of the second loop live across blocks only makes the frame 4 bytes larger, so one variable fewer has to go with it.

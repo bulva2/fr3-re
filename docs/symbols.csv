@@ -2803,6 +2803,8 @@ address,name,kind,first seen
 0x00496910,func_496910_,code,src\fr3\source\ui\ui_scrns\ui_pccon.c
 0x00496930,func_496930_,code,src\fr3\source\gamedata\gd_funcs.c
 0x004969f0,func_4969f0_,code,src\fr3\source\game\gf_main.c
+0x00496c70,func_496c70_,code,src\fr3\source\model\model.c
+0x00496c80,func_496c80_,code,src\fr3\source\model\model.c
 0x00497110,func_497110_,code,src\fr3\source\entity\session\ss_updt.c
 0x00497120,func_497120_,code,src\fr3\source\entity\people\driver\ai\ai_ig.c
 0x00497970,func_497970_,code,src\fr3\source\controls\vibrate\vibrate.c

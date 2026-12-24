@@ -1715,24 +1715,24 @@ void model_clutch_system(CAR_MODEL *car_model, float clutch, float *flywheel_pow
 void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clutch_rpm, int gear, float brake_resistance, float wheel_resistance, float *gearbox_power, float *gearbox_rpm, float *gearbox_resistance)
 {
 	int traction_type;
-	float engaged_gearing;
-	float engaged_gearbox_power;
-	float disengaged_gearbox_resistance;
-	float fade_value;
-	DATABASE_SETUP *car_setup;
-	DATABASE_GEARBOX *gearbox;
-	float disengaged_gearing;
-	float engaged_gearbox_resistance;
 	float this_rpm;
-	float disengaged_gearbox_power;
-	float delay_timer;
-	float resistance;
-	float engaged_clutch_rpm;
+	float disengaged_gearbox_resistance;
 	float disengaged_clutch_rpm;
-	float result_20;
+	float fade_value;
+	float disengaged_gearbox_power;
+	float disengaged_gearing;
 	int input;
+	float delay_timer;
+	float engaged_gearbox_resistance;
+	float resistance;
 	CAR_STATE *car = CAR_STATE_PTR(current_model.car_player_index);
+	float engaged_gearbox_power;
+	float engaged_clutch_rpm;
+	DATABASE_SETUP *car_setup;
+	float engaged_gearing;
 	DATABASE_ENGINE *engine = current_model.engine_data;
+	DATABASE_GEARBOX *gearbox;
+	float result_20;
 	float result_2;
 
 	gearbox = current_model.gearbox_data;
@@ -1757,8 +1757,7 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 	}
 	disengaged_gearing = car_setup->gearing[1];
 	disengaged_gearbox_power = -resistance;
-	disengaged_gearbox_resistance = *clutch_rpm * resistance;
-	disengaged_gearbox_resistance = (float)fabs(disengaged_gearbox_resistance);
+	disengaged_gearbox_resistance = (float)fabs(*clutch_rpm * resistance);
 	disengaged_clutch_rpm = *clutch_rpm + *clutch_power / (engine->flywheel_mass * engine->flywheel_radius) * 60.0f * get_model_delta_time();
 	fade_value = car_model->clutch_position;
 	*gearbox_resistance = (float)fabs((engaged_gearbox_resistance - disengaged_gearbox_resistance) * fade_value + disengaged_gearbox_resistance);
