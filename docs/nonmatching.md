@@ -633,17 +633,19 @@ Only two stack slots swapped (`argv` and the loop counter; ours has the counter 
   `calculate_preliminary_obstacles` 0x4e9180 (13 of 200, only ECX/EDX swapped where the clearance is loaded from the session's data), `calculate_gap_values`
   0x4e97f0 (101 of 176; the original spills gap_data and keeps the flag in ECX), `get_obstacle_and_best_gap_ahead` 0x4e9a80 (90 of 264). The first has the wrong
   length, so match.py also counts the short functions behind the open ones as wrong; objdis shows 0 differences for them.
-- **car.c** (28 of 31): `animate_car_object` 0x4dc280 (17 instructions without the slots: ECX/EDX swapped in the first loop, where the axle number is in EDX and the
-  car state's pointer in ECX; statement orders, spellings of the axle and of the rpm factor searched, some 10,000 variants), `animate_hubs` 0x4dc780 (3: the wheel
-  spacing is copied before the entity's data is loaded), `animate_exhaust_emitter` 0x4dcb00 (one slot, 0x30 for 0x2c).
+- **car.c** (30 of 31): `animate_car_object` 0x4dc280 (17 instructions without the slots: ECX/EDX swapped in the first loop, where the axle number is in EDX and the
+  car state's pointer in ECX; statement orders, spellings of the axle and of the rpm factor searched, some 10,000 variants).
 - **3dobjvb.c** (33 of 34): `add_geometry_to_buffers` 0x4448a0, 49 stack slots, all instructions right (five variables rotate).
-- **leafdraw.c** (4 of 5): `func_471010`, two instructions besides the slots: the first block of a leaf's vertices is one instruction too long. The original's block ends right
-  before the first vertex's colour. The corners' `w` components are calculated in the source (dead code, but it counts for the 75-instruction limit): with three of them 1 store is on the wrong
-  side, with none 16 instructions.
+- **leafdraw.c** (4 of 5): `func_471010`, all 529 instructions right, about 50 references to wrong slots. The number of quads has a slot next to the sine and cosine in the original,
+  ours puts it in front. autotool.py (150 variants, model proven) finds nothing.
 - **snowdraw.c** (4 of 5): `draw_snow` 0x4709c0, 38 instructions without the slots. The block has to end after the fifth vertex's `x`, about 6 instructions earlier than ours; the
   original loads `depth_add` with `fld` and adds it with `faddp`.
 - **3dpartr.c** (5 of 7 without differences; a wrong length makes match.py count `draw_particles` as wrong too): first drafts of `sort_render_particles` 0x46fae0 (369 of 504 instructions) and
   `draw_render_particles` 0x4701c0 (about 140 of 530). Known for the second: the four corners are turned by an angle that is always 0 (`sine = 0.0f; cosine = size;`), the list pointer lives in a stack
   slot, and `-1` is loaded before `set_d3d_stream`.
-- **3dshadow.c** (5 of 7): `draw_shadow_geometry` 0x448420 (30 of 477 instructions without the slots, a savings tie: the original keeps the light direction in EDI and spills the pointer to the
-  instance's viewpoint, ours does the opposite; the frame is 8 bytes smaller, so one or two locals are missing), `set_shadow_vertices` 0x448b20 (2 instructions: where the second `-v` is stored).
+- **3dshadow.c** (6 of 7): `draw_shadow_geometry` 0x448420 (30 of 477 instructions without the slots, a savings tie: the original keeps the light direction in EDI and spills the pointer to the
+  instance's viewpoint, ours does the opposite; the frame is 8 bytes smaller, so one or two locals are missing).
+- **project.c** (1 of 2): `game_main` 0x4912c0, argv and the loop counter have each other's slot. No declaration order, scope or extra reference to one of them (up to 15) changes it.
+- **ui_funcs.c** (49 of 50): `get_ui_object_text_area` 0x4a44c0 (6 instructions and three slots; in case 5 the original loads the text's width separately).
+- **partemit.c** (36 of 38): `update_particles` 0x46e020 (5 instructions, EDI for EDX, five ternary slots), `update_particle_position` 0x46e500 (in the original the gravity term stays on the FPU and the three
+  drag terms are in memory).

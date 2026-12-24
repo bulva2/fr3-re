@@ -1094,5 +1094,8 @@ Worked:
 - **3dgeobuf.c, 3dshadow.c, Dec 24 2026:** a parameter register missing from the pushes of a function that only passes one argument on means that it takes the others as well and passes them on unchanged (EDX and
   EBX survive the call in between). `if (n >= MAX) return NULL; index = n; a[index].x = ...; n++; return &a[n - 1];` gives absolute addresses in the stores where a pointer local doesn't. A `while (p) { if (...) break; p = p->succ; }`
   puts the step out of line. A second viewport's `result` in its own local fixed the scratch registers. `python tools/bssnames.py` before the first match.py run saves a round.
+- **Wrong slots or FPU order around vectors: write the calculation as whole-vector steps before searching orders** (Dec 24 2026, four functions at once). `VECTOR_SUBTRACT(difference, last, first)` in a vector of its own
+  (camera.c `func_4d5a50`, 27 to 0), `movement = direction * speed + velocity; position += movement * age;` for all four components (partemit.c, 92 to 0), copy then `*=` (car.c `animate_exhaust_emitter`), `fade = MIN(..); fade *= x; alpha = fade;`
+  (leafdraw.c, the missing instruction before a block edge). A full match.py run without the file that names a function shows callers that still use a placeholder.
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
