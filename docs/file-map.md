@@ -131,10 +131,10 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 120 | `43f830-4400ba` | 11 | 11 | \modules5\3d\pc\3dobjbuf.c | modules5/3d/pc/3dobjbuf.c |
 | 121 | `4400c0-440ebd` | 5 | 5 | ? | unnamed/3ddraw.c |
 | 122 | `440ec0-443549` | 43 | 43 | ? | modules5/3d/pc/3dobject.c, modules5/3d/pc/3dobjtex.c |
-| 123 | `443550-445125` | 34 |  | ? |  |
+| 123 | `443550-445125` | 34 | 34 | ? | modules5/3d/pc/3dobjvb.c |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
 | 125 | `445600-447c5e` | 31 |  | ? |  |
-| 126 | `447c60-4493a9` | 20 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c |
+| 126 | `447c60-4493a9` | 20 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c, modules5/3d/pc/3dshadow.c |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
 | 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
 | 129 | `44e0b0-44f772` | 11 |  | ? |  |
@@ -157,11 +157,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 146 | `46b060-46b896` | 8 | 7 | ? | unnamed/snow.c |
 | 147 | `46b8a0-46c316` | 9 | 8 | ? | unnamed/spark.c |
 | 148 | `46c320-46d726` | 19 | 19 | ? | unnamed/leaves.c |
-| 149 | `46d730-46ec8b` | 38 |  | ? |  |
+| 149 | `46d730-46ec8b` | 38 | 38 | ? | modules5/effects/partemit.c |
 | 150 | `46ec90-46ed8c` | 5 | 5 | ? | unnamed/at46ec90.c |
 | 151 | `46ed90-46efac` | 7 | 7 | ? | modules5/effects/flares.c |
 | 152 | `46efb0-46f952` | 16 | 16 | ? | unnamed/tyremark.c |
-| 153 | `46f960-4717d2` | 17 |  | \modules5\effects\pc\3dpartr.c |  |
+| 153 | `46f960-4717d2` | 17 | 7 | \modules5\effects\pc\3dpartr.c | modules5/effects/pc/3dpartr.c, unnamed/leafdraw.c, unnamed/snowdraw.c |
 | 154 | `4717e0-471f19` | 5 | 4 | ? | unnamed/streak.c |
 | 155 | `471f20-472174` | 9 | 9 | ? | unnamed/playlist.c |
 | 156 | `472190-4726c4` | 30 | 30 | ? | modules5/sound/soundtag.c, unnamed/soundgrp.c |
@@ -257,7 +257,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 246 | `48f790-490b86` | 31 | 30 | ? | modules5/tool/tool.c |
 | 247 | `490b90-490bb9` | 1 | 1 | ? | unnamed/gametype.c |
 | 248 | `490bc0-490e92` | 8 | 8 | ? | fr3/source/commandl.c |
-| 249 | `490ea0-493239` | 57 | 55 | \fr3\source\project.c + \fr3\source\appnet\appnet.c | fr3/source/appnet/appnet.c |
+| 249 | `490ea0-493239` | 57 | 57 | \fr3\source\project.c + \fr3\source\appnet\appnet.c | fr3/source/appnet/appnet.c, fr3/source/project.c |
 | 250 | `493240-49375f` | 28 | 28 | \fr3\source\appnet\netmem.c | fr3/source/appnet/netmem.c |
 | 251 | `493760-493c36` | 12 | 12 | ? | unnamed/netvar.c |
 | 252 | `493c40-4941b3` | 9 | 9 | ? | unnamed/anysound.c |
@@ -275,7 +275,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 264 | `49f5c0-49ff39` | 31 | 31 | ? | fr3/source/game/gf_main.c |
 | 265 | `49ff40-4a0351` | 7 | 7 | \fr3\source\game\ga_cheat.c | fr3/source/game/ga_cheat.c |
 | 266 | `4a0360-4a297d` | 130 | 130 | \fr3\source\gamedata\gd_funcs.c | fr3/source/gamedata/gd_funcs.c |
-| 267 | `4a2980-4a4ecd` | 50 |  | ? |  |
+| 267 | `4a2980-4a4ecd` | 50 |  | ? | fr3/source/ui/ui_funcs.c |
 | 268 | `4a4ed0-4a5285` | 9 | 9 | ? | unnamed/uigraphc.c |
 | 269 | `4a5290-4a5c63` | 29 | 29 | ? | fr3/source/ui/ui_init.c |
 | 270 | `4a5c70-4a6101` | 7 | 7 | \fr3\source\ui\ui_inter.c | fr3/source/ui/ui_inter.c |
@@ -392,7 +392,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 381 | `4dc240-4dc251` | 1 | 1 | ? | unnamed/mb_funcs.c |
 | 382 | `4dc260-4dc261` | 1 | 1 | ? | unnamed/obj380.c |
 | 383 | `4dc270-4dc271` | 1 | 1 | ? | unnamed/obj381.c |
-| 384 | `4dc280-4de29d` | 31 |  | ? |  |
+| 384 | `4dc280-4de29d` | 31 |  | ? | fr3/source/entity/mobile/vehicle/car/car.c |
 | 385 | `4de2a0-4df141` | 14 | 14 | \fr3\source\entity\mobile\vehicle\car\cr_creat.c | fr3/source/entity/mobile/vehicle/car/cr_creat.c |
 | 386 | `4df150-4df1fb` | 3 | 3 | ? | unnamed/cr_draw.c |
 | 387 | `4df200-4df5f7` | 7 | 7 | ? | fr3/source/entity/mobile/vehicle/car/cr_dstry.c |
@@ -429,8 +429,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 418 | `4e6480-4e6754` | 11 | 11 | ? | unnamed/dr_list.c |
 | 419 | `4e6760-4e681b` | 3 | 3 | ? | fr3/source/entity/people/driver/dr_updt.c, unnamed/dr_msgs.c |
 | 420 | `4e6820-4e6e4f` | 10 | 10 | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c | fr3/source/entity/people/driver/ai/ai_ig.c, fr3/source/entity/people/driver/ai/ai_init.c, fr3/source/entity/people/driver/ai/ai_updt.c |
-| 421 | `4e6e50-4e86f1` | 17 |  | ? |  |
-| 422 | `4e8700-4e9e84` | 22 |  | ? |  |
+| 421 | `4e6e50-4e86f1` | 17 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_highl.c |
+| 422 | `4e8700-4e9e84` | 22 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
 | 424 | `4ea120-4eb1b1` | 18 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |

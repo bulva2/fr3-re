@@ -88,3 +88,4 @@ constraint, so the next run should permute all nine head statements with it, not
 
 The `data:` line is a consequence, not a separate problem: the function's bytes differ, so match.py cannot anchor
 the file's CONST and reports all 32 bytes of the float constants as wrong.
+| partemit.c `update_particles` (0x46e020) | four of the eight MIN/MAX limits go through named locals and `clamped` also keeps the last size; both only move stack slots | medium |

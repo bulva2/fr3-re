@@ -1,0 +1,479 @@
+/* Start of the application: the settings the configuration program left in the registry, the command line's switches,
+   and the initialisation of every engine system. File name from the exe's strings; the variables' names are ours. */
+
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
+#include <debug.h>
+#include <safestr.h>
+#include <memalloc.h>
+#include <gamepool.h>
+#include <fpu.h>
+#include <screen.h>
+#include <soundsys.h>
+#include <commandl.h>
+#include <mpegsimp.h>
+#include <winmain.h>
+
+#define ERROR_SUCCESS 0
+#define ERROR_NO_MORE_ITEMS 259
+#define HKEY_LOCAL_MACHINE ((HKEY)0x80000002)
+#define KEY_ALL_ACCESS 0xf003f
+#define FORMAT_MESSAGE_FROM_SYSTEM 0x1000
+
+typedef void *HKEY;
+
+extern long WINAPI RegOpenKeyExA(HKEY key, const char *sub_key, DWORD options, DWORD access, HKEY *result);
+extern long WINAPI RegCloseKey(HKEY key);
+extern long WINAPI RegEnumValueA(HKEY key, DWORD index, char *name, DWORD *name_size, DWORD *reserved, DWORD *type, BYTE *data, DWORD *data_size);
+extern DWORD WINAPI FormatMessageA(DWORD flags, const void *source, DWORD message, DWORD language, char *buffer, DWORD size, void *arguments);
+
+#define GRAPHICS_OPTION_DYNAMIC_SHADOWS 0x01
+#define GRAPHICS_OPTION_ENVIRONMENT_MAPPING 0x02
+#define GRAPHICS_OPTION_DEPTH_OF_FIELD 0x04
+#define GRAPHICS_OPTION_HEATHAZE 0x08
+#define GRAPHICS_OPTION_SPECULAR_BLOOM 0x10
+
+extern int application_visual_range;
+extern int data_58f644;
+extern int data_58d098;
+extern int data_5b3730;
+extern int music_system_active;
+extern char sound_device_name[];
+extern int application_width;
+extern int application_height;
+extern int application_fullscreen;
+extern char display_adapter_name[0x100];
+extern char network_player_name[16];
+extern char network_interface[16];
+extern int network_port;
+
+extern void set_speech_system_active(int active);
+extern void initialise_speech_system(void);
+extern void initialise_debug_drawing_system(void);
+extern void set_debug_box_mode(int mode);
+extern void set_debug_overlay_mode(int mode);
+extern void initialise_debug_system(int log_enabled);
+extern void suppress_debug_log_timing_info(int flag);
+extern void deinitialise_timer(void);
+extern void func_4298d0(void);
+extern void func_4f7a40(void);
+extern void func_4f7a70(void);
+extern void initialise_safe_memory_system(void);
+extern void reset_file_system_cd_status(void);
+extern void set_582ab0(int value);
+extern void initialise_input_system(int devices);
+extern void set_fpu_precision_53(void);
+extern void initialise_floating_point(void);
+extern void func_414560(void);
+extern void func_414570(void);
+extern void func_432f90(void);
+extern void func_432f50(void);
+extern int func_430050(int unused, float unused_time);
+extern void func_4120b0(int a);
+extern void func_413230(int width, int height, int colour_depth, int mode);
+extern void func_426210(void);
+extern void func_44be50(float x);
+extern int func_41bd40(void);
+extern void func_438400(void);
+extern void func_438480(void);
+extern void func_442ce0(int environment_maps, int shadows);
+extern void func_44ca60(void);
+extern void func_44ca70(void);
+extern void func_44aeb0(int flags);
+extern void initialise_game_memory_pools(void);
+extern void *func_4238c0(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
+extern void func_421650(int x);
+extern void display_boot_screen(void *directory, char *name);
+extern void wait_boot_screen(float minimum_time, float maximum_time);
+extern void initialise_application_fonts(void);
+extern void func_417f70(int screen);
+extern void initialise_game_systems(void);
+extern void deinitialise_game_systems(void);
+extern void start_gameloop(void);
+extern void func_4300c0(void);
+extern void func_469870(void);
+
+int use_xbox_cars = 0;
+int use_xbox_tracks = 0;
+int use_xbox_cockpits = 0;
+int use_xbox_ui = 0;
+int game_finished = 0;
+int sound_enabled = 1;
+
+int application_model_detail;
+int application_colour_depth;
+unsigned char graphics_options;
+
+// FUNCTION: 0x490ea0
+void read_registry_settings(void)
+{
+	HKEY software_key;
+	HKEY company_key;
+	HKEY game_key;
+	DWORD type;
+	DWORD name_size;
+	DWORD data_size;
+	char name[0x40];
+	BYTE data[0x200];
+	char message[0x200];
+	int index;
+	long result;
+
+	graphics_options = 0;
+	application_colour_depth = 32;
+	application_model_detail = 2;
+	network_port = 2300;
+	safe_strcpy(network_player_name, sizeof(network_player_name), "Unnamed Player");
+	network_interface[0] = 0;
+
+	if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "Software", 0, KEY_ALL_ACCESS, &software_key) != ERROR_SUCCESS)
+	{
+#line 119 "\fr3\source\project.c"
+		set_error_location(__FILE__, __LINE__, 0);
+		error_printf("Failed to open software registry key");
+	}
+
+	if (RegOpenKeyExA(software_key, "Empire Interactive", 0, KEY_ALL_ACCESS, &company_key))
+	{
+		RegCloseKey(software_key);
+		return;
+	}
+
+	if (RegOpenKeyExA(company_key, "Ford Racing 3", 0, KEY_ALL_ACCESS, &game_key))
+	{
+		RegCloseKey(software_key);
+		RegCloseKey(company_key);
+		return;
+	}
+
+	index = 0;
+
+	do
+	{
+		name_size = sizeof(name);
+		data_size = sizeof(data);
+		result = RegEnumValueA(game_key, index, name, &name_size, NULL, &type, data, &data_size);
+
+		switch (result)
+		{
+			case ERROR_SUCCESS:
+			{
+				if (!strcmp("Display Adapter", name))
+					safe_strcpy(display_adapter_name, sizeof(display_adapter_name), (char *)data);
+
+				if (!strcmp("Resolution", name))
+					sscanf((char *)data, "%d x %d x %d", &application_width, &application_height, &application_colour_depth);
+
+				if (!strcmp("Audio Adapter", name))
+					safe_strcpy(sound_device_name, 0x100, (char *)data);
+
+				if (!strcmp("Enable Sound", name))
+					sound_enabled = *(int *)data;
+
+				if (!strcmp("Player Name", name))
+					safe_strcpy(network_player_name, sizeof(network_player_name), (char *)data);
+
+				if (!strcmp("Port Number", name))
+					network_port = *(int *)data;
+
+				if (!strcmp("Interface", name))
+					safe_strcpy(network_interface, sizeof(network_interface), (char *)data);
+
+				if (!strcmp("Dynamic Shadows", name))
+				{
+					if (*(int *)data)
+						graphics_options |= GRAPHICS_OPTION_DYNAMIC_SHADOWS;
+				}
+
+				if (!strcmp("Environment Mapping", name))
+				{
+					if (*(int *)data)
+						graphics_options |= GRAPHICS_OPTION_ENVIRONMENT_MAPPING;
+				}
+
+				if (!strcmp("Model Detail Level", name))
+				{
+					switch (*(int *)data)
+					{
+						case 0:
+							application_model_detail = 0;
+							break;
+						case 1:
+							application_model_detail = 1;
+							break;
+						case 2:
+							application_model_detail = 2;
+							break;
+					}
+
+					if (application_model_detail == 2)
+					{
+						use_xbox_cars = 1;
+						use_xbox_tracks = 1;
+						use_xbox_cockpits = 1;
+						use_xbox_ui = 1;
+					}
+				}
+
+				if (!strcmp("Visual Range Level", name))
+				{
+					switch (*(int *)data)
+					{
+						case 0:
+							application_visual_range = 0;
+							break;
+						case 1:
+							application_visual_range = 1;
+							break;
+						case 2:
+							application_visual_range = 2;
+							break;
+					}
+				}
+
+				if (!strcmp("Depth of Field", name))
+				{
+					if (*(int *)data)
+						graphics_options |= GRAPHICS_OPTION_DEPTH_OF_FIELD;
+				}
+
+				if (!strcmp("Heathaze", name))
+				{
+					if (*(int *)data)
+						graphics_options |= GRAPHICS_OPTION_HEATHAZE;
+				}
+
+				if (!strcmp("Specular Bloom", name))
+				{
+					if (*(int *)data)
+						graphics_options |= GRAPHICS_OPTION_SPECULAR_BLOOM;
+				}
+				break;
+			}
+
+			case ERROR_NO_MORE_ITEMS:
+				break;
+
+			default:
+				FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, NULL, result, 0, message, sizeof(message), NULL);
+#line 436
+				set_error_location(__FILE__, __LINE__, 0);
+				error_printf("Failed to enumerate values from the registry - %s", message);
+				break;
+		}
+
+		index++;
+	} while (result != ERROR_NO_MORE_ITEMS);
+
+	RegCloseKey(software_key);
+	RegCloseKey(company_key);
+	RegCloseKey(game_key);
+}
+
+// FUNCTION: 0x4912c0
+void game_main(int argc, char **argv)
+{
+	int no_gpu_sync;
+	float debug_distance;
+	int count;
+
+	application_fullscreen = 0;
+	application_width = 640;
+	application_height = 480;
+	sound_enabled = 1;
+	read_registry_settings();
+	data_58f644 = 0;
+	music_system_active = 1;
+	no_gpu_sync = 0;
+	set_speech_system_active(1);
+
+	if (argc)
+	{
+		for (count = 0; count < argc; count++)
+		{
+			if (!strnicmp("fs", argv[count], strlen("fs")))
+			{
+				if (!strnicmp("fs:", argv[count], strlen("fs:")))
+					sscanf(argv[count], "fs:%d", &application_fullscreen);
+				else
+					application_fullscreen = 1;
+			}
+			else if (!strnicmp("dd:", argv[count], strlen("dd:")))
+				sscanf(argv[count], "dd:%f", &debug_distance);
+			else if (!strnicmp("1600", argv[count], strlen("1600")))
+			{
+				application_width = 1600;
+				application_height = 1200;
+			}
+			else if (!strnicmp("1280", argv[count], strlen("1280")))
+			{
+				application_width = 1280;
+				application_height = 1024;
+			}
+			else if (!strnicmp("1024", argv[count], strlen("1024")))
+			{
+				application_width = 1024;
+				application_height = 768;
+			}
+			else if (!strnicmp("800", argv[count], strlen("800")))
+			{
+				application_width = 800;
+				application_height = 600;
+			}
+			else if (!strnicmp("640", argv[count], strlen("640")))
+			{
+				application_width = 640;
+				application_height = 480;
+			}
+			else if (!strnicmp("320", argv[count], strlen("320")))
+			{
+				application_width = 320;
+				application_height = 240;
+			}
+			else if (!strnicmp("pal", argv[count], strlen("pal")))
+			{
+				application_width = 640;
+				application_height = 512;
+			}
+			else if (!strnicmp("ntsc", argv[count], strlen("ntsc")))
+			{
+				application_width = 640;
+				application_height = 448;
+			}
+			else if (!strnicmp("xcars", argv[count], strlen("xcars")))
+				use_xbox_cars = 1;
+			else if (!strnicmp("xtracks", argv[count], strlen("xtracks")))
+				use_xbox_tracks = 1;
+			else if (!strnicmp("xcocks", argv[count], strlen("xcocks")))
+				use_xbox_cockpits = 1;
+			else if (!strnicmp("xui", argv[count], strlen("xui")))
+				use_xbox_ui = 1;
+			else if (!strnicmp("fast", argv[count], strlen("fast")))
+			{
+			}
+			else if (!strnicmp("nomusic", argv[count], strlen("nomusic")))
+				music_system_active = 0;
+			else if (!strnicmp("nostream", argv[count], strlen("nostream")))
+				data_58f644 = 1;
+			else if (!strnicmp("nospeech", argv[count], strlen("nospeech")))
+				set_speech_system_active(0);
+			else if (!strnicmp("nosound", argv[count], strlen("nosound")))
+			{
+				sound_enabled = 0;
+				music_system_active = 0;
+			}
+			else if (!strnicmp("no_gpu_sync", argv[count], strlen("no_gpu_sync")))
+				no_gpu_sync = 1;
+			else if (!strnicmp("no_particles", argv[count], strlen("no_particles")))
+				func_469870();
+			else if (!strnicmp("ff_scale", argv[count], strlen("ff_scale")))
+				count++;
+		}
+	}
+
+	application_fullscreen = 1;
+	initialise_debug_drawing_system();
+
+	if (application_fullscreen)
+	{
+		set_debug_box_mode(1);
+		set_debug_overlay_mode(1);
+		initialise_debug_system(1);
+	}
+	else
+	{
+		set_debug_box_mode(2);
+		set_debug_overlay_mode(2);
+		initialise_debug_system(1);
+		suppress_debug_log_timing_info(0);
+	}
+
+	deinitialise_timer();
+	func_4298d0();
+	func_4f7a40();
+	func_4f7a70();
+	initialise_safe_memory_system();
+	reset_file_system_cd_status();
+	set_582ab0(2);
+	initialise_input_system(7);
+	set_fpu_precision_53();
+	set_fpu_control_word();
+	initialise_floating_point();
+	func_414560();
+	func_432f90();
+	func_414570();
+	func_432f50();
+	func_430050(0, 0.12f);
+	func_4120b0(0);
+
+	if (application_fullscreen)
+		func_413230(application_width, application_height, application_colour_depth, 2);
+	else
+		func_413230(application_width, application_height, application_colour_depth, 1);
+
+	func_426210();
+	func_44be50(50.0f);
+	func_41bd40();
+	func_438400();
+
+	if (sound_enabled)
+	{
+		set_sound_system_active();
+		set_speech_system_active(1);
+		data_58d098 = 1;
+	}
+	else
+	{
+		set_sound_system_inactive();
+		set_speech_system_active(0);
+		data_58d098 = 0;
+	}
+
+	initialise_sound_system();
+	initialise_speech_system();
+
+	{
+		int shadows = graphics_options & GRAPHICS_OPTION_DYNAMIC_SHADOWS;
+		int environment_maps = graphics_options & GRAPHICS_OPTION_ENVIRONMENT_MAPPING;
+
+		func_442ce0(environment_maps, shadows);
+	}
+
+	if (graphics_options & GRAPHICS_OPTION_SPECULAR_BLOOM)
+		func_44ca60();
+	else
+		func_44ca70();
+
+	if (!(graphics_options & GRAPHICS_OPTION_DEPTH_OF_FIELD))
+		func_44aeb0(2);
+
+	if (!(graphics_options & GRAPHICS_OPTION_HEATHAZE))
+		func_44aeb0(1);
+
+	data_5b3730 = no_gpu_sync;
+	initialise_game_memory_pools();
+
+	{
+		void *directory = func_4238c0(get_game_memory_pool(0x38), "graphics\\boot\\graphics", 16, 1);
+
+		func_421650(16);
+		display_boot_screen(directory, "pclegleu");
+	}
+	wait_boot_screen(0.0f, 5.0f);
+	play_full_movie_stream("anims\\european\\empire25", 1);
+	play_full_movie_stream("anims\\european\\razor25", 1);
+	play_full_movie_stream("anims\\european\\intro25", 1);
+	initialise_application_fonts();
+	func_417f70(main_screen);
+	initialise_commandline_parameters();
+	parse_application_commandline(argc, argv);
+	initialise_game_systems();
+	start_gameloop();
+	game_finished = 1;
+	deinitialise_game_systems();
+	func_4300c0();
+	func_438480();
+	exit_application();
+}

@@ -57,6 +57,19 @@ before this session. What is known about them is in CLAUDE.md and in docs/nonmat
 What these have in common: earlier notes had 7,000 to 60,000 failed variants for several of them. Those searches changed one spelling or
 the declaration order of a **fixed** shape. The solutions needed two changes at once, or another variable. That is the main difference in method.
 
+## 2b. Night of Dec 24 2026 (3dpartr.c, partemit.c, 3dobjvb.c, project.c)
+
+- **`jae X; jmp <end of loop>` in front of a block:** the source writes `p = p->succ; continue;` at each early exit of a `while` loop, there is no `for` step (3dpartr.c, 18,081 to 6,861).
+- **Expressions written out at every vertex instead of locals** for a quad's corners (5,856 to 843). Array elements are read through the array each time (`last_inserted[blend]->position.z`), not through a pointer.
+- **Savings in cgtrace.py: a real reference is worth about 400 points in a loop.** Measure the variants' savings to see which spelling moves a register.
+- **One member of a vector as a `float` of its own** (partemit.c: `gravity` next to the `change` vector): the FPU order was right at once, 1,500 whole spellings in one run after days of single changes.
+- **Reverse the main `if`/`else` before anything else** when one branch has all the wrong registers (partemit.c `update_particles`).
+- **Two or three spellings that are each worse alone can be right together** (3dpartr.c: `current = last_inserted[blend];` inside the `if` plus another order of the colour's `|`). Sample combinations, then climb from the 30 best.
+- **An ignored call result that the twin branch assigns** (`x = f(...)` in both): one more entry, no code (3dobjvb.c). List each single change's *set of wrong slots*; climb from the one that moves slots without changing an instruction.
+- **Two swapped slots can depend on temps far away from the variables:** two `int` locals for a call's `&` arguments did it in project.c. Add or drop one entry at every place offline, then look which statement creates the temps there.
+- Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
+- A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
+
 ## 3. Tools
 
 All with `$env:NO_CSV=1` and `$env:PYTHON_CPU_COUNT=4`; the ref scripts also read `W` (workers).
