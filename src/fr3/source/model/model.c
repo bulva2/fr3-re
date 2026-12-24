@@ -3011,7 +3011,7 @@ void update_car_model_grip(CAR_MODEL *car_model)
 
 	get_car_model_drive_type(car_model);
 	wheel_loop = 2;
-	tyre = tyre_data[2];
+	tyre = current_model.tyre_data[2];
 	switch (*(int *)((char *)(func_49c790() + 1) + 0x54))
 	{
 		case 1:
@@ -3031,7 +3031,7 @@ void update_car_model_grip(CAR_MODEL *car_model)
 		speed = data_594a38;
 	else
 		speed = data_594a3c;
-	dot = vector_xyz_dot_product_function(&car_velocity, &car_attitude.xv);
+	dot = vector_xyz_dot_product_function(&current_model.car_velocity, &current_model.car_attitude.xv);
 	if (car_model->steering_position == 0.0f)
 	{
 		float maximum;
@@ -3052,7 +3052,7 @@ void update_car_model_grip(CAR_MODEL *car_model)
 	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
 	wheel_loop++;
 	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
-	car_model->physics->wheels[0].wheel->grip = ((1.0f - car_model->accelerator_position) * data_594a9c + 1.0f) * tyre_data[1]->road_magic_grip_number;
+	car_model->physics->wheels[0].wheel->grip = ((1.0f - car_model->accelerator_position) * data_594a9c + 1.0f) * current_model.tyre_data[1]->road_magic_grip_number;
 	car_model->physics->wheels[1].wheel->grip = car_model->physics->wheels[0].wheel->grip;
 }
 

@@ -5253,7 +5253,6 @@ address,name,kind,first seen
 0x005019d0,func_5019d0_,code,src\fr3\source\entity\session\ss_updt.c
 0x005019f0,FUN_005019f0_,code,src\unnamed\modeldbg.c
 0x00501a00,func_501a00_,code,src\fr3\source\entity\session\ss_updt.c
-0x00501a10,func_501a10_,code,src\fr3\source\model\model.c
 0x00501ae0,func_501ae0_,code,src\fr3\source\game\gf_main.c
 0x00507de0,func_507de0_,code,src\unnamed\mo_updt.c
 0x00508680,initialise_physics_constraints_,code,src\unnamed\phy_cons.c
@@ -6061,6 +6060,7 @@ address,name,kind,first seen
 0x0058faa4,_free_scene_slot_list,data,src\modules5\3d\3drelist.c
 0x0058faa8,_global_scene_slot_array,data,src\modules5\3d\3drelist.c
 0x0058faac,_data_58faac,data,src\modules5\3d\pc\3dobject.c
+0x0058fab8,_current_sub_object_table,data,src\modules5\3d\3dsubobj.c
 0x0058fabc,_data_58fabc,data,src\unnamed\3dscene.c
 0x0058fac0,_data_58fac0,data,src\modules5\3d\pc\3dobjbuf.c
 0x0058fac4,_data_58fac4,data,src\unnamed\3dscene.c
@@ -8182,4 +8182,3 @@ address,name,kind,first seen
 0x008fc2ec,_data_8fc2ec,data,src\fr3\source\entity\gameplay\gamemode\raceline.c
 0x008fc30c,_data_8fc30c,data,src\fr3\source\entity\gameplay\gamemode\drivskil.c
 0x008fcb30,_number_of_tracks,data,src\fr3\source\hscore\hscore.c
-0x98158900,_current_sub_object_table,data,src\modules5\3d\3dsubobj.c
