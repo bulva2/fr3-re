@@ -1364,7 +1364,7 @@ address,size,name,status,score
 0x0043c8d0,1,func_43c8d0,matching,100.00
 0x0043c8e0,1,func_43c8e0,matching,100.00
 0x0043c8f0,164,find_object_3d_sub_object,matching,100.00
-0x0043c9a0,327,find_object_3d_sub_object_from_sub_object,nonmatching,98.45
+0x0043c9a0,327,find_object_3d_sub_object_from_sub_object,matching,100.00
 0x0043caf0,25,sub_scene_has_parent_scene,matching,100.00
 0x0043cb10,241,get_sub_object_from_sub_scene,matching,100.00
 0x0043cc20,939,FUN_0043cc20,todo,
@@ -6075,7 +6075,7 @@ address,size,name,status,score
 0x0050f590,1356,model_steering_input_system,nonmatching,73.97
 0x0050fae0,710,model_steering_system,nonmatching,96.67
 0x0050fdb0,897,model_limited_slip_differential,nonmatching,85.02
-0x00510140,753,model_brake_system,nonmatching,93.81
+0x00510140,753,model_brake_system,nonmatching,95.58
 0x00510440,154,model_tyre_contact_patch,nonmatching,89.36
 0x005104e0,2258,model_tyre_system,nonmatching,73.21
 0x00510dc0,274,model_wheel_skid_status,nonmatching,78.48

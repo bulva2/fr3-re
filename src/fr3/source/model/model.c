@@ -2276,12 +2276,12 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 // FUNCTION: 0x510140
 void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, float *braking_force, float *brake_resistance)
 {
-	DATABASE_BRAKE *brakes;
-	int loop;
-	int axle_index;
-	DATABASE_SETUP *car_setup;
 	float impulse;
-	float sign;
+	float distribution;
+	DATABASE_TYRE *tyre;
+	DATABASE_BRAKE *brakes;
+	DATABASE_SETUP *car_setup;
+	int loop;
 
 	if (brake == 0.0f && hand_brake == 0.0f)
 	{
@@ -2294,22 +2294,25 @@ void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, flo
 	brakes = current_model.brake_data;
 	for (loop = 0; loop < NUM_WHEELS; loop++)
 	{
-		DATABASE_TYRE *tyre;
 		float disc_velocity;
-		float force;
-		float distribution;
 		float fmax;
+		int axle_index;
+		int axle;
+		float sign;
+		float force;
 
 		braking_force[loop] = 0.0f;
-		axle_index = loop >= 2;
-		axle_index++;
-		if (axle_index == 2)
+		axle = (loop >= 2 ? 2 : 1);
+		axle_index = axle;
+		if (axle == 2)
 			distribution = 1.0f - car_setup->brake_distribution;
 		else
 			distribution = car_setup->brake_distribution;
 		tyre = current_model.tyre_data[axle_index];
 		disc_velocity = car_model->physics->wheels[loop].wheel->rpm / 60.0f * (brakes->brake_radius[axle_index] * TWO_PI);
 		impulse = car_model->wheel_torque[loop] * tyre->one_over_radius + car_model->physics->wheels[loop].wheel->ground_force;
+		if (!tyre)
+			sign = 0.0f;
 		impulse = disc_velocity * tyre->mass * data_5948ac + impulse;
 		impulse = (float)fabs(impulse);
 		fmax = brakes->brake_max_force[axle_index];

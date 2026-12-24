@@ -644,7 +644,7 @@ solution is one more 8-byte temporary, created last (deceleration part, `max_off
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): work in progress (Dec 24 2026)
 
-All 82 functions are written; 65 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
+All 82 functions are written; 66 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
 score for the file is low because functions of the wrong length shift everything behind them. Differing instructions, stack slots included:
 
 | Address | Function | Differs |
@@ -657,7 +657,6 @@ score for the file is low because functions of the wrong length shift everything
 | `0x50f370` | model_anti_roll_and_dive_system | 13 of 154 |
 | `0x50f590` | model_steering_input_system | 81 of 401 |
 | `0x50fdb0` | model_limited_slip_differential | 29 of 267 |
-| `0x510140` | model_brake_system | 4 of 226 |
 | `0x510440` | model_tyre_contact_patch | 3 of 47 |
 | `0x5104e0` | model_tyre_system | 111 of 559 |
 | `0x510ee0` | model_traction_system | 61 of 428 |
@@ -667,7 +666,7 @@ score for the file is low because functions of the wrong length shift everything
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
+- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510ee0, 511500, 513000.
 - 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
   because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
 - 5104e0 (tyre system): the length is right. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, and the
@@ -677,7 +676,8 @@ score for the file is low because functions of the wrong length shift everything
   local `delta` break it, but its first use costs a slot the original doesn't have. Without that use 6 instructions differ; 80,000 variants have nothing that does both.
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the
   order: `cgtrace.py --solve` then shows which variable needs more or fewer uses (50c4e0: `rpm = a; rpm *= speed; rpm *= 60.0f;`).
-- 510140: `cgtrace.py` wants `tyre` and `axle_index` exchanged in the creation order; 39,000 variants stop at 3 slots.
+- 510140 (brakes, solved): two ranks were wrong. `tyre` was used in one block only (cgtemps usage flag 149, 150 = several blocks), and those sort into another group. `if (!tyre) sign = 0.0f;`, with `sign` set again before it is
+  read, gives no code but makes `tyre` live across a block edge (an *empty* body doesn't). `axle_index` had too many references: a second variable `axle` holds the value for the test. Order alone, 39,000 variants, had failed.
 - 512b80: the two scales (`span * 0.5f`, `-0.5f * span`) share one slot in the original. 1,000 forms (named, unnamed, one variable for both, block-scoped) give a frame 4 bytes too large or other code. Another 3,240 (both sums' order, `result` or plain returns) neither.
 - 510440: `wheel_loop <= 1 ? 1 : 2` gives everything but the compare (`jle` against 1 instead of `jl` against 2); every spelling with a 2 on both sides shares it in EDI, whatever its type.
 - **The globals of the car being updated (0x8f2570-0x8f260f) are one struct**, `current_model`: their order in memory is a plain sequence that no names give by hash. As separate globals 50d160 had
@@ -694,3 +694,5 @@ score for the file is low because functions of the wrong length shift everything
   A slot that no instruction uses has to be predicted as well: without it the simulation said 0 where the compile had one wrong slot.
 - 50dfd0 (fuelling, solved that way): `result_30`, a named result for the last clamp, and the outer `?:` of two clamps as `if`/`else`. 50cb80 (solved): the player index goes through a local.
 - `cgtemps.trace` lost a breakpoint when a single step ended on another one, so in a file with several variants only the first had its unsorted list (fixed Dec 24 2026).
+- More of these tools: `rank.py` (rank, usage flag, our and the original's slot of every variable), `cat.py` (which variables have to rank elsewhere to give the original's slots: run it first, it says what to change in the source),
+  `ins.py` (dead tests at every statement). `FR3SRC=<path>` makes them work on another file. For 50f370 `cat.py` wants `wheel` and `wheels` of the second loop to be used in several blocks (10 -> 4); one variable for both loops isn't it.
