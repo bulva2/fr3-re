@@ -2,6 +2,7 @@
 
 #include <string.h>
 #include <debug.h>
+#include <appset.h>
 
 typedef struct TEXSYS_DEVICE TEXSYS_DEVICE;
 
@@ -18,7 +19,6 @@ struct TEXSYS_DEVICE
 
 extern int data_5b3738;
 extern int data_5b3734;
-extern int data_5b36dc;
 extern TEXSYS_DEVICE *data_5b36f0;
 
 extern void initialise_pixel_formats(void);
@@ -47,10 +47,10 @@ int FUN_00423d60(void)
 	texture_formats[0] = 0;
 	texture_formats[6] = 0x1a;
 	texture_formats[10] = 0x16;
-	if (data_5b36f0->vtable->method_28(data_5b36f0, data_5b36dc, 1, data_5b3734, 0, 3, 0x16) < 0)
+	if (data_5b36f0->vtable->method_28(data_5b36f0, application_settings.display_adapter, 1, data_5b3734, 0, 3, 0x16) < 0)
 	{
 		texture_formats[10] = 0x17;
-		if (data_5b36f0->vtable->method_28(data_5b36f0, data_5b36dc, 1, data_5b3734, 0, 3, 0x17) < 0)
+		if (data_5b36f0->vtable->method_28(data_5b36f0, application_settings.display_adapter, 1, data_5b3734, 0, 3, 0x17) < 0)
 			texture_formats[10] = data_5b3738;
 	}
 	switch (data_5b3738)

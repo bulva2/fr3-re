@@ -69,7 +69,6 @@ typedef struct
 	int hardware_3d;
 } SOUND_BUFFER_CAPABILITIES;
 
-extern char sound_device_name[];
 
 BOOL CALLBACK find_sound_device(GUID *device, LPCSTR description, LPCSTR module, LPVOID context);
 void initialise_sound_system_caps(void);
@@ -98,6 +97,8 @@ SOUND_BUFFER_CAPABILITIES sound_buffer_capabilities;
 int system_sound_instance_play_count;
 int sound_bank_time_stamp;
 int sound_bank_max_total_sounds;
+
+#include <appset.h>
 
 // FUNCTION: 0x4726d0
 int initialise_sound_bank_system(int max_total_sounds, int unused1, int unused2, int time_stamp)
@@ -190,7 +191,7 @@ void set_sound_system_cooperative_level(void)
 // FUNCTION: 0x4729a0
 BOOL CALLBACK find_sound_device(GUID *device, LPCSTR description, LPCSTR module, LPVOID context)
 {
-	if (!device || strcmp(description, sound_device_name) != 0)
+	if (!device || strcmp(description, application_settings.sound_device_name) != 0)
 		return 1;
 	memcpy(context, device, sizeof(GUID));
 	sound_device_found = 1;

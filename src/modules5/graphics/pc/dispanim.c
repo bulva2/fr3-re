@@ -204,8 +204,8 @@ void draw_transition_slide(float x_direction, float y_direction)
 	RGB_COLOUR colour;
 	SCREEN_RECTANGLE rectangle;
 	float t;
-	float width = data_5b34a4;
-	float height = data_5b34a8;
+	float width = application_video_width;
+	float height = application_video_height;
 	int x;
 	int y;
 
@@ -218,8 +218,8 @@ void draw_transition_slide(float x_direction, float y_direction)
 	y = (height - t * height) * y_direction;
 	rectangle.x1 = x;
 	rectangle.y1 = y;
-	rectangle.x2 = x + data_5b34a4;
-	rectangle.y2 = y + data_5b34a8;
+	rectangle.x2 = x + application_video_width;
+	rectangle.y2 = y + application_video_height;
 	func_44c560(NULL, &rectangle, NULL, colour);
 }
 
@@ -228,12 +228,12 @@ void draw_transition_wipe(int x_direction, int y_direction)
 {
 	RGB_COLOUR colour;
 	float t;
-	float width = data_5b34a4;
-	float height = data_5b34a8;
+	float width = application_video_width;
+	float height = application_video_height;
 	int x1 = 0;
 	int y1 = 0;
-	int x2 = data_5b34a4;
-	int y2 = data_5b34a8;
+	int x2 = application_video_width;
+	int y2 = application_video_height;
 	SCREEN_RECTANGLE rectangle;
 
 	t = get_transition_progress();
@@ -260,8 +260,8 @@ void draw_transition_wipe(int x_direction, int y_direction)
 void draw_transition_zoom(void)
 {
 	RGB_COLOUR colour;
-	float width = data_5b34a4;
-	float height = data_5b34a8;
+	float width = application_video_width;
+	float height = application_video_height;
 	int x1;
 	int y1;
 	int x2;
@@ -290,7 +290,7 @@ void draw_transition_open(void)
 	RGB_COLOUR colour;
 	float t;
 	int y2;
-	float width = data_5b34a4;
+	float width = application_video_width;
 	int x1;
 	int x2;
 	SCREEN_RECTANGLE rectangle;
@@ -300,7 +300,7 @@ void draw_transition_open(void)
 	x1 = (width * 0.5f) * (1.0f - t);
 	x2 = (width * 0.5f) * (1.0f + t);
 	y1 = 0;
-	y2 = data_5b34a8;
+	y2 = application_video_height;
 	colour.r = 255;
 	colour.g = 255;
 	colour.b = 255;
@@ -321,7 +321,7 @@ void draw_transition_close(void)
 	int y2;
 	int y1;
 	int x1;
-	float width = data_5b34a4;
+	float width = application_video_width;
 	float t = get_transition_progress();
 
 	x2 = width * 0.5f * t;
@@ -331,14 +331,14 @@ void draw_transition_close(void)
 	colour.a = 255;
 	x1 = 0;
 	y1 = 0;
-	y2 = data_5b34a8;
+	y2 = application_video_height;
 	rectangle.x1 = x1;
 	rectangle.y1 = y1;
 	rectangle.x2 = x2;
 	rectangle.y2 = y2;
 	func_44c560(NULL, NULL, &rectangle, colour);
-	x1 = data_5b34a4 - x2;
-	x2 = data_5b34a4;
+	x1 = application_video_width - x2;
+	x2 = application_video_width;
 	rectangle.x1 = x1;
 	rectangle.x2 = x2;
 	func_44c560(NULL, NULL, &rectangle, colour);

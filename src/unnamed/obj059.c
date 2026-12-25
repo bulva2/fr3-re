@@ -4,7 +4,7 @@
 
 extern void func_414580(void);
 extern void func_423fe0(void);
-extern void func_412890(void);
+extern void flip_screen(void);
 
 // FUNCTION: 0x41bd40
 int func_41bd40(void)
@@ -28,5 +28,5 @@ void func_41bd70(void)
 // FUNCTION: 0x41bd80
 void func_41bd80(void)
 {
-	func_412890();
+	flip_screen();
 }

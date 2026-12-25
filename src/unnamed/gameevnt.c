@@ -15,8 +15,8 @@ extern void deactivate_global_input_event(int player_index, EVENT_TYPE event_typ
 extern void set_time_acceleration(float time_accel);
 extern void func_4ebaa0(EVENT *event);
 extern void func_4ebb80(EVENT *event);
-extern void func_413bf0(void (*function)(void));
-extern void func_413c00(void (*function)(void));
+extern void set_device_lost_function(void (*function)(void));
+extern void set_device_restored_function(void (*function)(void));
 extern int func_49c960(void);
 
 void exit_attract_mode_event(EVENT *ev);
@@ -26,7 +26,7 @@ void restore_time_acceleration(void);
 // FUNCTION: 0x499d60
 void set_game_focus_lost_function(void)
 {
-	func_413bf0(window_focus_lost);
+	set_device_lost_function(window_focus_lost);
 }
 
 // FUNCTION: 0x499d70
@@ -85,9 +85,9 @@ void window_focus_lost(void)
 	if (func_49c960() && func_49c660() != 6)
 	{
 		gameflow_pause_race(0);
-		func_413c00(0);
+		set_device_restored_function(0);
 		return;
 	}
 	set_time_acceleration(0.0f);
-	func_413c00(restore_time_acceleration);
+	set_device_restored_function(restore_time_acceleration);
 }

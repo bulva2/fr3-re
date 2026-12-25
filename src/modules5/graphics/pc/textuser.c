@@ -39,7 +39,7 @@ typedef struct
 extern volatile int data_58c850;
 extern int data_5b3764;
 extern int data_5b377c;
-extern void func_413110(void);
+extern void wait_for_d3d_device(void);
 extern TEXTURE *func_4170c0(void);
 extern int func_417fa0(TEXTURE *texture);
 extern char *func_417fb0(TEXTURE *texture);
@@ -552,7 +552,7 @@ TEXTURE *create_texture_map(int width, int height, int type, int levels, int all
 	texture->height = height;
 	texture->flag_8 = 0;
 	if (!data_58c850)
-		func_413110();
+		wait_for_d3d_device();
 	if (!data_5b3764)
 		levels = 1;
 	create_d3d_texture(width, height, levels, 0, texture_formats[type], 1, &texture->texture);

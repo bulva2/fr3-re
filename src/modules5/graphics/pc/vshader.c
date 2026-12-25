@@ -109,7 +109,7 @@ typedef struct
 
 extern D3D_STATE data_5b36f4;
 extern unsigned long d3d_fvf;
-extern void func_413b20(void (*lost_function)(void), void (*restore_function)(void));
+extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 
 MEMORY_POOL vertex_shader_memory_pool = NO_MEMORY_POOL;
@@ -200,7 +200,7 @@ void initialise_vertex_shaders(void)
 	load_vertex_shaders();
 	reset_vertex_shader(-1);
 	reset_vertex_declaration(-1);
-	func_413b20(vertex_shaders_lost, load_vertex_shaders);
+	add_device_functions(vertex_shaders_lost, load_vertex_shaders);
 }
 
 // FUNCTION: 0x427780

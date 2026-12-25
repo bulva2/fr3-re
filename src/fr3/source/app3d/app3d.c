@@ -60,8 +60,8 @@ typedef struct
 } MISC_OBJECT_SECTOR;
 
 extern int main_screen;
-extern int data_5b34a4;
-extern int data_5b34a8;
+extern int application_video_width;
+extern int application_video_height;
 extern int current_object_3d_shadow_height;
 extern int current_object_3d_shadow_width;
 extern int application_model_detail;
@@ -318,8 +318,8 @@ void build_application_dynamic_object_lists(void)
 	set_3d_view_distances(main_3d_env, 100.0f, 1.0f, 1.0f, 0.0f);
 	get_4d_transformation_matrix(&vis_vp, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 	set_3d_active_environment(main_3d_env);
-	set_application_render_states(main_3d_env, 0.0f, 0.0f, (float)data_5b34a4, (float)data_5b34a8, (float)data_5b34a4,
-		(float)data_5b34a8, width_viewangle, height_viewangle);
+	set_application_render_states(main_3d_env, 0.0f, 0.0f, (float)application_video_width, (float)application_video_height, (float)application_video_width,
+		(float)application_video_height, width_viewangle, height_viewangle);
 	for (loop = 0; loop < 10; loop++)
 	{
 		reset_3d_scene_render_list_system();

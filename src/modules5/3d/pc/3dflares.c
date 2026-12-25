@@ -101,7 +101,7 @@ extern D3D_STATE data_5b36f4;
 extern UI_VIEWPORT ui_viewport;
 extern int data_7ba4ac;
 
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void func_416a90(int a);
 extern void set_vertex_shader(int shader);
@@ -181,7 +181,7 @@ void initialise_3d_flare_system(int count)
 	if (data_5b36f4.occlusion_queries)
 	{
 		create_flare_occlusion_slots();
-		func_413b20(destroy_flare_occlusion_slots, create_flare_occlusion_slots);
+		add_device_functions(destroy_flare_occlusion_slots, create_flare_occlusion_slots);
 	}
 }
 
@@ -755,7 +755,7 @@ void render_3d_light_flares(void)
 					float size;
 
 					if (flare->fixed_size)
-						size = data_5b34a4 * flare->size;
+						size = application_video_width * flare->size;
 					render_3d_flare_lens_reflections(&position, size, flare->unknown_38);
 				}
 			}

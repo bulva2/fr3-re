@@ -1,16 +1,16 @@
 /* Object 44: original names and file unknown (names are addresses). */
 
 extern int data_58c7bc;
-extern void func_412890(void);
+extern void flip_screen(void);
 
 // FUNCTION: 0x40f350
 int func_40f350(int (*fn)(void))
 {
 	data_58c7bc = 1;
 	fn();
-	func_412890();
+	flip_screen();
 	fn();
-	func_412890();
+	flip_screen();
 	return 1;
 }
 

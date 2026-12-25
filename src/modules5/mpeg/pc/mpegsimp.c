@@ -31,7 +31,7 @@ extern float input_system_idle_time;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
-extern int func_412890(void);
+extern int flip_screen(void);
 extern void func_418050(RGB_COLOUR colour);
 extern int func_4262a0(char *filename, int loop);
 extern void func_426500(void);
@@ -164,12 +164,12 @@ void play_full_movie_stream(char *name, int allow_abort)
 		update_movie_stream();
 		if (func_428ec0())
 		{
-			func_427260(0.0f, 0.0f, data_5b34a4, data_5b34a8, sys_col_white);
+			func_427260(0.0f, 0.0f, application_video_width, application_video_height, sys_col_white);
 			func_428fa0();
 		}
 		if (movie_stream_callback)
 			movie_stream_callback();
-		func_412890();
+		flip_screen();
 		Sleep(0);
 	}
 	if (abort_full_movie)
@@ -183,7 +183,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 			update_frame_time();
 		}
 		func_418050(sys_col_black);
-		func_412890();
+		flip_screen();
 	}
 	func_426570();
 	input_system_idle_time = 0.0f;

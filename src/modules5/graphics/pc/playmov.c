@@ -144,8 +144,8 @@ extern int texture_formats[];
 extern int sound_volume_table[256];
 extern LONG WINAPI CoInitialize(LPVOID reserved);
 extern char *strlwr(char *string);
-extern void func_412890(void);
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void flip_screen(void);
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern SCREEN *func_417110(int width, int height, int format_index, int levels);
 extern int func_417c90(SCREEN *screen);
 extern int func_417dc0(SCREEN *screen, int level);
@@ -474,7 +474,7 @@ void func_426210(void)
 	movie_library = LoadLibraryA("getkey.dll");
 	movie_create_wmv_graph = (void *)GetProcAddress(movie_library, "create_wmv_graph");
 	clean_up_movie_graph = (void *)GetProcAddress(movie_library, "clean_up");
-	func_413b20(release_movie, movie_device_restored);
+	add_device_functions(release_movie, movie_device_restored);
 }
 
 // FUNCTION: 0x426280
@@ -1033,11 +1033,11 @@ void func_427570(float time, float length)
 	colour.a = 0xff;
 	if (func_428ec0())
 	{
-		draw_movie_rectangle(0.0f, 0.0f, (float)data_5b34a4, (float)data_5b34a8, colour, movie_screens[0]);
+		draw_movie_rectangle(0.0f, 0.0f, (float)application_video_width, (float)application_video_height, colour, movie_screens[0]);
 		set_movie_volume(remaining * scale * movie_volume);
 		func_428fa0();
 	}
-	func_412890();
+	flip_screen();
 }
 
 // FUNCTION: 0x427630

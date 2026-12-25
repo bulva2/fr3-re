@@ -34,7 +34,7 @@ typedef struct
 	int number_of_controls;
 } TOOL_TAB;
 
-extern void func_412540(HWND window);
+extern void set_display_window(HWND window);
 
 char *tool_control_class_names[NUM_TOOL_CONTROLS] =
 {
@@ -236,7 +236,7 @@ void run_tool_thread(void)
 	SetMenu(tool_window, menu);
 
 	Sleep(500);
-	func_412540(tool_game_window);
+	set_display_window(tool_game_window);
 	set_input_window(tool_window);
 	set_sound_system_window(tool_window);
 	if (tool_start_function)

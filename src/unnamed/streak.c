@@ -26,7 +26,7 @@ typedef struct
 
 typedef struct D3D_BUFFER D3D_BUFFER;
 
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
@@ -49,7 +49,7 @@ int streak_buffer_index = 0;
 // FUNCTION: 0x4717e0
 void initialise_streak_renderer(void)
 {
-	func_413b20(destroy_streak_buffers, create_streak_buffers);
+	add_device_functions(destroy_streak_buffers, create_streak_buffers);
 	create_streak_buffers();
 }
 

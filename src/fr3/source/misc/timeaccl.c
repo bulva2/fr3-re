@@ -32,7 +32,7 @@ typedef struct REPLAY_STATE
 extern int data_594888;
 extern float frame_time;
 extern REPLAY_STATE *replay;
-extern int func_413a30(void);
+extern int get_display_refresh_rate(void);
 extern int func_49c5c0(void);
 extern void gameflow_unpause_race(void);
 extern void func_501930(float delta_time);
@@ -260,11 +260,11 @@ int calculate_fixed_frame_rate_index(float delta_time)
 		int allowable_frame_rate = 1;
 		float frame_rate_difference = (float)fabs(fixed_frame_rates[loop].frame_rate - frame_rate);
 
-		if (func_413a30())
+		if (get_display_refresh_rate())
 		{
-			if (func_413a30() < fixed_frame_rates[loop].frame_rate)
+			if (get_display_refresh_rate() < fixed_frame_rates[loop].frame_rate)
 			{
-				if ((float)fabs(func_413a30() - fixed_frame_rates[loop].frame_rate) / func_413a30() > 0.01f)
+				if ((float)fabs(get_display_refresh_rate() - fixed_frame_rates[loop].frame_rate) / get_display_refresh_rate() > 0.01f)
 					allowable_frame_rate = 0;
 			}
 		}

@@ -167,3 +167,12 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 2. Write the whole file from it, with FR2's names. Compile once and count the differences of each function (objdis.py) before changing anything.
 3. `tools/bssnames.py` calculates the hash that orders globals: choose names whose hashes ascend in the order of the addresses.
 4. When the file is done, rename its functions in all callers, then run the full match.py.
+
+## Globals decide registers (dirdraw.c, Dec 26 2026)
+
+- **Every register-sized global a function names is an entry in the allocator's list**, a struct counts once however many members are used. A wrong grouping of globals therefore swaps registers that no spelling of the function
+  can repair. dirdraw.c's settings behind the present parameters are separate globals (two functions solved by splitting them), the adapter number belongs to a struct with the adapter's name (`application_settings`, appset.h; one solved).
+  Test it quickly: replace single globals by members of a made-up struct in a searchsrc variants file and see which one gives 0, then look at the addresses around it.
+- A wrong grouping leaves traces in finished files: d3dcaps.c only matched with an odd cast until the struct was right.
+- A jump table in front of a small last function, with zeros or an epilogue before it, is a file of its own (mipmaps.c).
+- Coordinates written out in full in a macro's arguments moved the 75-instruction block edge to the right place (flip_screen_colour).

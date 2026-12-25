@@ -100,7 +100,7 @@ extern VECTOR get_position_3d_view_position(VECTOR position);
 extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *a, VECTOR *b, float interpolant);
 extern void *func_4699f0(int texture_slot);
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
@@ -142,7 +142,7 @@ void initialise_particle_renderer(void)
 		particle_lists[loop].head = NULL;
 		particle_lists[loop].tail = NULL;
 	}
-	func_413b20(destroy_particle_buffers, create_particle_buffers);
+	add_device_functions(destroy_particle_buffers, create_particle_buffers);
 	particle_renderer_initialised = 1;
 }
 

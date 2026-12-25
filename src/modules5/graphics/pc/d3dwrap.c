@@ -180,7 +180,7 @@ extern int data_58c97c;
 extern int data_58c980;
 extern VECTOR vertex_shader_constants[NUMBER_OF_VERTEX_SHADER_CONSTANTS];
 extern VIEWPOINT *visual_3d_vp;
-extern void func_413110(void);
+extern void wait_for_d3d_device(void);
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
@@ -487,7 +487,7 @@ D3D_BUFFER *create_d3d_index_buffer(int length, int usage, int format, int pool)
 	long result;
 
 	if (!data_58c850)
-		func_413110();
+		wait_for_d3d_device();
 	result = data_5b36f4.device->lpVtbl->CreateIndexBuffer(data_5b36f4.device, length, usage, format, pool, &buffer, NULL);
 	if (result < 0)
 	{
@@ -505,7 +505,7 @@ D3D_BUFFER *create_d3d_vertex_buffer(int length, int usage, int fvf, int pool)
 	long result;
 
 	if (!data_58c850)
-		func_413110();
+		wait_for_d3d_device();
 	result = data_5b36f4.device->lpVtbl->CreateVertexBuffer(data_5b36f4.device, length, usage, fvf, pool, &buffer, NULL);
 	if (result < 0)
 	{

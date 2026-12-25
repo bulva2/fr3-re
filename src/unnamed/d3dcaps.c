@@ -2,6 +2,7 @@
 name and file unknown; names are ours, except Direct3D's. Original range 0x413ef0-0x414576. */
 
 #include <d3dwrap.h>
+#include <appset.h>
 
 typedef struct D3D_OBJECT D3D_OBJECT;
 typedef struct D3D_DEVICE D3D_DEVICE;
@@ -157,13 +158,6 @@ typedef struct
 
 typedef struct
 {
-	D3D_PRESENT_PARAMETERS present;
-	int x_38[5];
-	int current_mode;
-} DISPLAY_SETTINGS;
-
-typedef struct
-{
 	int format;
 	char *name;
 } FORMAT_NAME;
@@ -197,17 +191,46 @@ enum
 	RENDERER_SHADERS_2
 };
 
-extern int data_5b36dc;						/* the adapter */
 extern D3D_STATE data_5b36f0;
-extern DISPLAY_SETTINGS data_5b3450;
+extern D3D_PRESENT_PARAMETERS present_parameters;
+extern int selected_display_mode;
 extern DISPLAY_MODE *data_58c858;
-extern int data_58c870;						/* the renderer */
-extern FORMAT_NAME data_58c874[];
-extern char network_player_name[];
-extern char network_interface[];
-extern int network_port;
 
 void select_renderer(void);
+
+int data_58c870 = 0;						/* the renderer */
+FORMAT_NAME data_58c874[] =
+{
+	{20, "D3DFMT_R8G8B8"},
+	{21, "D3DFMT_A8R8G8B8"},
+	{22, "D3DFMT_X8R8G8B8"},
+	{23, "D3DFMT_R5G6B5"},
+	{24, "D3DFMT_X1R5G5B5"},
+	{25, "D3DFMT_A1R5G5B5"},
+	{26, "D3DFMT_A4R4G4B4"},
+	{27, "D3DFMT_R3G3B2"},
+	{28, "D3DFMT_A8"},
+	{29, "D3DFMT_A8R3G3B2"},
+	{30, "D3DFMT_X4R4G4B4"},
+	{40, "D3DFMT_A8P8"},
+	{41, "D3DFMT_P8"},
+	{50, "D3DFMT_L8"},
+	{51, "D3DFMT_A8L8"},
+	{52, "D3DFMT_A4L4"},
+	{60, "D3DFMT_V8U8"},
+	{61, "D3DFMT_L6V5U5"},
+	{62, "D3DFMT_X8L8V8U8"},
+	{63, "D3DFMT_Q8W8V8U8"},
+	{64, "D3DFMT_V16U16"},
+	{1498831189, "D3DFMT_UYVY"},
+	{844715353, "D3DFMT_YUY2"},
+	{827611204, "D3DFMT_DXT1"},
+	{844388420, "D3DFMT_DXT2"},
+	{861165636, "D3DFMT_DXT3"},
+	{877942852, "D3DFMT_DXT4"},
+	{894720068, "D3DFMT_DXT5"},
+	{0, "NO FORMAT"}
+};
 
 /* source uncertain: that the two flags are cleared by copying alpha_flip, which is 0 there, came from a search */
 // FUNCTION: 0x413ef0
@@ -241,7 +264,7 @@ void read_d3d_capabilities(void)
 	data_5b36f0.three_textures = 0;
 	data_5b36f0.blend_operation = 0;
 	data_5b36f0.occlusion_query = 0;
-	if (data_5b36f0.d3d->lpVtbl->GetDeviceCaps(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, &caps) >= 0)
+	if (data_5b36f0.d3d->lpVtbl->GetDeviceCaps(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, &caps) >= 0)
 	{
 		if (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
 		{
@@ -276,10 +299,10 @@ void read_d3d_capabilities(void)
 		data_5b36f0.maximum_texture_width = caps.MaxTextureWidth;
 		data_5b36f0.maximum_texture_height = caps.MaxTextureHeight;
 	}
-	if (data_5b36f0.d3d->lpVtbl->GetAdapterDisplayMode(data_5b36f0.d3d, data_5b36dc, &mode) >= 0)
-		if (data_5b36f0.d3d->lpVtbl->CheckDeviceType(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, mode.Format, D3DFMT_A8R8G8B8, 1) >= 0)
+	if (data_5b36f0.d3d->lpVtbl->GetAdapterDisplayMode(data_5b36f0.d3d, application_settings.display_adapter, &mode) >= 0)
+		if (data_5b36f0.d3d->lpVtbl->CheckDeviceType(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, mode.Format, D3DFMT_A8R8G8B8, 1) >= 0)
 			data_5b36f0.destination_alpha = 1;
-	if (data_5b36f0.d3d->lpVtbl->CheckDeviceType(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8, 0) >= 0)
+	if (data_5b36f0.d3d->lpVtbl->CheckDeviceType(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8, 0) >= 0)
 		data_5b36f0.windowed_alpha = 1;
 	if (!data_5b36f0.alpha_flip)
 	{
@@ -289,7 +312,6 @@ void read_d3d_capabilities(void)
 	select_renderer();
 }
 
-/* source uncertain: the cast to unsigned char, and which values have a local of their own, came from a search */
 // FUNCTION: 0x414190
 void check_d3d_formats(void)
 {
@@ -298,27 +320,25 @@ void check_d3d_formats(void)
 	D3D_CAPS caps;
 	long result;
 	int i;
-	int back_buffer_format;
 
 	data_5b36f0.compressed_textures = 1;
-	if (data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, data_5b36f0.adapter_format, 0, D3DRTYPE_TEXTURE,
+	if (data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, data_5b36f0.adapter_format, 0, D3DRTYPE_TEXTURE,
 		D3DFMT_DXT1) < 0)
 		data_5b36f0.compressed_textures = 0;
-	if (data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, data_5b36f0.adapter_format, 0, D3DRTYPE_TEXTURE,
+	if (data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, data_5b36f0.adapter_format, 0, D3DRTYPE_TEXTURE,
 		D3DFMT_DXT3) < 0)
 		data_5b36f0.compressed_textures = 0;
 	for (i = 0; data_58c874[i].format; i++)
-		data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, data_58c858[data_5b3450.current_mode].format, 0,
+		data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, data_58c858[selected_display_mode].format, 0,
 			D3DRTYPE_TEXTURE, data_58c874[i].format);
-	data_5b36f0.render_to_argb = (unsigned char)(data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8,
-		D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8) >= 0);
-	back_buffer_format = data_5b3450.present.BackBufferFormat;
+	data_5b36f0.render_to_argb = data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8,
+		D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8) >= 0;
 	data_5b36f0.depth_16 = 0;
 	data_5b36f0.depth_24_stencil_8 = 0;
-	if (data_5b36f0.d3d->lpVtbl->CheckDepthStencilMatch(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, data_58c858[data_5b3450.current_mode].format, back_buffer_format,
+	if (data_5b36f0.d3d->lpVtbl->CheckDepthStencilMatch(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, data_58c858[selected_display_mode].format, present_parameters.BackBufferFormat,
 		D3DFMT_D16) >= 0)
 		data_5b36f0.depth_16 = 1;
-	if (data_5b36f0.d3d->lpVtbl->CheckDepthStencilMatch(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, data_58c858[data_5b3450.current_mode].format, data_5b3450.present.BackBufferFormat,
+	if (data_5b36f0.d3d->lpVtbl->CheckDepthStencilMatch(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, data_58c858[selected_display_mode].format, present_parameters.BackBufferFormat,
 		D3DFMT_D24S8) >= 0)
 		data_5b36f0.depth_24_stencil_8 = 1;
 	result = data_5b36f0.device->lpVtbl->CreateQuery(data_5b36f0.device, D3DQUERYTYPE_OCCLUSION, &query);
@@ -337,12 +357,12 @@ void check_d3d_formats(void)
 		release_d3d_texture(texture);
 		texture = 0;
 	}
-	result = data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, data_5b36f0.adapter_format,
+	result = data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, data_5b36f0.adapter_format,
 		D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_R5G6B5);
 	if (result < 0)
-		result = data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, data_5b36f0.adapter_format,
+		result = data_5b36f0.d3d->lpVtbl->CheckDeviceFormat(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, data_5b36f0.adapter_format,
 			D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8);
-	if (result < 0 || data_5b36f0.d3d->lpVtbl->GetDeviceCaps(data_5b36f0.d3d, data_5b36dc, D3DDEVTYPE_HAL, &caps) < 0)
+	if (result < 0 || data_5b36f0.d3d->lpVtbl->GetDeviceCaps(data_5b36f0.d3d, application_settings.display_adapter, D3DDEVTYPE_HAL, &caps) < 0)
 		data_5b36f0.large_textures = 0;
 	else if (caps.MaxTextureWidth == 256 && caps.MaxTextureHeight == 256)
 		data_5b36f0.large_textures = 0;
@@ -396,17 +416,17 @@ char *get_d3d_format_name(int format)
 // FUNCTION: 0x414550
 char *func_414550(void)
 {
-	return network_player_name;
+	return application_settings.network_player_name;
 }
 
 // FUNCTION: 0x414560
 int func_414560(void)
 {
-	return network_port;
+	return application_settings.network_port;
 }
 
 // FUNCTION: 0x414570
 char *func_414570(void)
 {
-	return network_interface;
+	return application_settings.network_interface;
 }

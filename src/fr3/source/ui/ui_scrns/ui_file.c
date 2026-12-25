@@ -21,7 +21,7 @@ extern void debug_printf(const char *format, ...);
 extern int get_gameflow_current_ui_module_type(void);
 extern wchar_t *get_text_with_number(int type, int number);
 extern void ui_repaint(void);
-extern void func_412890(void);
+extern void flip_screen(void);
 extern void func_49ca30(int x);
 extern void func_49c9e0(int x);
 extern void func_527b90(void);
@@ -207,7 +207,7 @@ void file_load(int type, int port, int save_type, int save_index)
 	if (result == 1)
 	{
 		ui_repaint();
-		func_412890();
+		flip_screen();
 		result = load_game_data(port, save_type, save_index, 0);
 		Sleep(200);
 	}
@@ -271,7 +271,7 @@ void file_save(int type, int port, int save_type, int save_index)
 	if (result == 1)
 	{
 		ui_repaint();
-		func_412890();
+		flip_screen();
 		result = save_game_data(port, save_type, save_index, 0);
 		Sleep(200);
 	}

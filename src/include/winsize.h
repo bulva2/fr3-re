@@ -2,7 +2,7 @@
 #ifndef WINSIZE_H
 #define WINSIZE_H
 
-extern int data_5b34a4;
-extern int data_5b34a8;
+extern int application_video_width;
+extern int application_video_height;
 
 #endif

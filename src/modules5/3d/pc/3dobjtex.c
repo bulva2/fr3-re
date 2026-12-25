@@ -176,7 +176,7 @@ extern OBJECT_3D_DATABASE data_751b40[MAXIMUM_3D_OBJECT_DATABASES];
 
 extern void debug_printf(const char *format, ...);
 extern int FUN_0040f2f0(int bpp, int width, int height);
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern unsigned int func_4144f0(void);
 extern TEXTURE *func_417180(int width, int height, int format);
 extern void func_417c90(TEXTURE *texture);
@@ -734,7 +734,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 			shadow_texture[count]->unknown_a_9 = 0;
 		}
 		func_442fe0();
-		func_413b20(NULL, func_442fe0);
+		add_device_functions(NULL, func_442fe0);
 		initialise_3d_shadows();
 	}
 }

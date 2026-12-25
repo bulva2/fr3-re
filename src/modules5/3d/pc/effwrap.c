@@ -121,8 +121,8 @@ typedef struct
 
 extern D3D_STATE data_5b36f4;
 
-extern void func_413830(void);
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void create_screen_target(void);
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern TEXTURE *func_4182f0(void);
 extern void func_418280(TEXTURE *texture);
 extern void set_vertex_declaration(int a);
@@ -165,7 +165,7 @@ FULLSCREEN_EFFECT fullscreen_effects[MAXIMUM_FULLSCREEN_EFFECTS];
 void initialise_fullscreen_effects(void)
 {
 	memset(fullscreen_effects, 0, sizeof(fullscreen_effects));
-	func_413b20(release_fullscreen_effects, restore_fullscreen_effects);
+	add_device_functions(release_fullscreen_effects, restore_fullscreen_effects);
 }
 
 // FUNCTION: 0x44e0e0
@@ -276,7 +276,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unk
 	int index_length;
 
 	if (!data_5b36f4.screen_surface)
-		func_413830();
+		create_screen_target();
 	for (i = 0; i < MAXIMUM_FULLSCREEN_EFFECTS; i++)
 		if (!fullscreen_effects[i].in_use)
 		{

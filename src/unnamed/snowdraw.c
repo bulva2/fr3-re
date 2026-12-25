@@ -52,7 +52,7 @@ typedef struct D3D_BUFFER D3D_BUFFER;
 extern double depth_multiplier;
 extern double depth_add;
 
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
@@ -74,7 +74,7 @@ int snow_buffer_index = 0;
 // FUNCTION: 0x470910
 void initialise_snow_renderer(void)
 {
-	func_413b20(destroy_snow_buffers, create_snow_buffers);
+	add_device_functions(destroy_snow_buffers, create_snow_buffers);
 	create_snow_buffers();
 }
 

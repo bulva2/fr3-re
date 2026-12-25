@@ -50,10 +50,10 @@ typedef struct
 	float v;
 } BOOST_VERTEX;
 
-extern int data_5b34a8;
+extern int application_video_height;
 extern int data_5b3704;
 extern int func_4144f0(void);
-extern void func_413b20(void (*release)(void), void (*restore)(void));
+extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void func_416a90(int a);
 extern void set_vertex_shader(int a);
 extern void set_d3d_vertex_format(int vertex_format);
@@ -139,7 +139,7 @@ void initialise_boost_effect(void)
 		index += 4;
 	}
 	unlock_d3d_index_buffer(boost_effect_index_buffer);
-	func_413b20(release_boost_surfaces, restore_boost_surfaces);
+	add_device_functions(release_boost_surfaces, restore_boost_surfaces);
 }
 
 // FUNCTION: 0x45cf50
@@ -407,11 +407,11 @@ void draw_boost_effect(float time, float strength)
 	height = (ui_viewport.y2 - ui_viewport.y1);
 	half_height = height;
 	half_height *= 0.5f;
-	inverse_width = 1.0f / data_5b34a4;
+	inverse_width = 1.0f / application_video_width;
 	boost_effect_u_offset = ui_viewport.x1 * inverse_width;
-	boost_effect_v_offset = ui_viewport.y1 * (1.0f / data_5b34a8);
+	boost_effect_v_offset = ui_viewport.y1 * (1.0f / application_video_height);
 	boost_effect_u_scale = (ui_viewport.x2 - ui_viewport.x1) * inverse_width;
-	boost_texture_v_scale = height * (1.0f / data_5b34a8);
+	boost_texture_v_scale = height * (1.0f / application_video_height);
 	boost_vertices = lock_d3d_vertex_buffer(boost_vertex_buffers[boost_buffer_index], 0, 0, 1);
 	boost_number_of_vertices = 0;
 	for (loop = 0; loop < NUMBER_OF_RAYS; loop++)

@@ -95,8 +95,8 @@ void func_47a240(void)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("SetProperty failed (0x%lx)", result);
 	}
-	mouse_x = data_5b34a4 * 0.5f;
-	mouse_y = data_5b34a8 * 0.5f;
+	mouse_x = application_video_width * 0.5f;
+	mouse_y = application_video_height * 0.5f;
 	add_activate_callback(mouse_activate_callback);
 }
 
@@ -225,15 +225,15 @@ void get_mouse_position(float *x, float *y)
 {
 	if (mouse_device)
 	{
-		if (!data_5b34a4 || !data_5b34a8)
+		if (!application_video_width || !application_video_height)
 		{
 			*x = 0.0f;
 			*y = 0.0f;
 		}
 		else
 		{
-			*x = mouse_x / data_5b34a4;
-			*y = mouse_y / data_5b34a8;
+			*x = mouse_x / application_video_width;
+			*y = mouse_y / application_video_height;
 		}
 	}
 	else

@@ -122,8 +122,8 @@ int func_4145c0(void)
 	func_4149d0(&caps);
 	viewport.X = 0;
 	viewport.Y = 0;
-	viewport.Width = data_5b34a4;
-	viewport.Height = data_5b34a8;
+	viewport.Width = application_video_width;
+	viewport.Height = application_video_height;
 	viewport.MinZ = 0.0f;
 	viewport.MaxZ = 1.0f;
 	result = data_5b36f4->lpVtbl->SetViewport(data_5b36f4, &viewport);

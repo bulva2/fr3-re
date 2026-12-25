@@ -41,7 +41,7 @@ extern void load_controller_database(const char *filename);
 extern void load_frontend_sounds(void);
 extern void set_event_stack_debug_output(int active);
 extern int func_40f380(void);
-extern void func_413e90(void);
+extern void hide_screen_border(void);
 extern void func_421650(int x);
 extern void func_491ab0(void);
 extern void func_491b00(void);
@@ -78,7 +78,7 @@ extern float func_52a220(VECTOR *position, int first_vertex, int last_vertex);
 // FUNCTION: 0x51c9e0
 void initialise_game_systems(void)
 {
-	func_413e90();
+	hide_screen_border();
 	func_421650(1);
 	create_loading_screen_graphics();
 	func_4f8000();

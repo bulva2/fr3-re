@@ -389,7 +389,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 			{
 				case MOUSE_X_AXIS:
 				{
-					float width = data_5b34a4;
+					float width = application_video_width;
 
 					if (control && control->flags & 2)
 					{
@@ -401,7 +401,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 					break;
 				}
 				case MOUSE_Y_AXIS:
-					height = data_5b34a8;
+					height = application_video_height;
 					if (control && control->flags & 2)
 					{
 						float y = MAX(0.0f, mouse_y);

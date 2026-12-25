@@ -50,7 +50,7 @@ typedef struct
 } D3D_STATE;
 
 extern D3D_STATE data_5b36f4;
-extern void func_413b20(void (*lost_function)(void), void (*restore_function)(void));
+extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
 
 MEMORY_POOL pixel_shader_memory_pool = NO_MEMORY_POOL;
 PIXEL_SHADER pixel_shaders[] =
@@ -130,7 +130,7 @@ void initialise_pixel_shaders(void)
 	set_pixel_shader_constants(1, 1);
 	load_pixel_shaders();
 	reset_pixel_shader(-1);
-	func_413b20(pixel_shaders_lost, restore_pixel_shaders);
+	add_device_functions(pixel_shaders_lost, restore_pixel_shaders);
 }
 
 // FUNCTION: 0x428410

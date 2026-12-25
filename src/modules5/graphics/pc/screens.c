@@ -89,15 +89,15 @@ extern int data_58c968;
 extern int data_58cfd4;
 extern UI_VIEWPORT ui_viewport;
 
-extern int func_412550(void *texture, int level, unsigned char **data, int *pitch);
-extern int func_4125f0(void *texture, int level);
-extern int func_412640(void *surface, unsigned char **data, int *pitch);
-extern int func_412740(void *surface);
-extern int func_4127a0(void *texture, int face, unsigned char **data, int *pitch);
-extern int func_412840(void *texture, int face);
-extern int func_413010(void);
-extern void *func_413ad0(int width, int height, int flag);
-extern void func_413b10(void *surface);
+extern int lock_d3d_texture(void *texture, int level, unsigned char **data, int *pitch);
+extern int unlock_d3d_texture(void *texture, int level);
+extern int lock_d3d_surface(void *surface, unsigned char **data, int *pitch);
+extern int unlock_d3d_surface(void *surface);
+extern int lock_d3d_cube_texture(void *texture, int face, unsigned char **data, int *pitch);
+extern int unlock_d3d_cube_texture(void *texture, int face);
+extern int get_display_format(void);
+extern void *create_d3d_surface(int width, int height, int flag);
+extern void free_d3d_surface(void *surface);
 extern int func_414a90(void);
 extern int func_414b10(void);
 extern void func_414f20(void);
@@ -173,7 +173,7 @@ SCREEN *func_417030(int width, int height, int flag)
 	screen->loaded = 1;
 	screen->is_surface = 1;
 	screen->bits_per_pixel = data_58cf70;
-	screen->surface = func_413ad0(width, height, flag);
+	screen->surface = create_d3d_surface(width, height, flag);
 	screen->zbuffer = NULL;
 	return screen;
 }
@@ -431,7 +431,7 @@ int func_417c90(SCREEN *screen)
 		{
 			if (screen->surface)
 			{
-				func_413b10(screen->surface);
+				free_d3d_surface(screen->surface);
 				screen->surface = NULL;
 			}
 			if (screen->texture)
@@ -441,7 +441,7 @@ int func_417c90(SCREEN *screen)
 			}
 			if (screen->zbuffer)
 			{
-				func_413b10(screen->zbuffer);
+				free_d3d_surface(screen->zbuffer);
 				screen->zbuffer = NULL;
 			}
 		}
@@ -457,7 +457,7 @@ void func_417d00(void)
 		get_pixel_format(texture_formats[data_58cf68->format_index], &data_637460, &data_63743c, &data_637454, &data_637440, &data_637464,
 			&data_63744c, &data_637468, &data_63745c, NULL);
 	else
-		get_pixel_format(func_413010(), &data_637460, &data_63743c, &data_637454, &data_637440, &data_637464, &data_63744c, &data_637468,
+		get_pixel_format(get_display_format(), &data_637460, &data_63743c, &data_637454, &data_637440, &data_637464, &data_63744c, &data_637468,
 			&data_63745c, NULL);
 }
 
@@ -477,7 +477,7 @@ int func_417dc0(SCREEN *screen, int level)
 	{
 		if (screen->is_surface)
 		{
-			if (func_412640(screen->surface, &screen->data, &screen->pitch))
+			if (lock_d3d_surface(screen->surface, &screen->data, &screen->pitch))
 			{
 				screen->lock_level = level;
 				screen->locked = 1;
@@ -485,7 +485,7 @@ int func_417dc0(SCREEN *screen, int level)
 		}
 		else
 		{
-			if (func_412550(screen->texture, level, &screen->data, &screen->pitch))
+			if (lock_d3d_texture(screen->texture, level, &screen->data, &screen->pitch))
 			{
 				screen->lock_level = level;
 				screen->locked = 1;
@@ -493,7 +493,7 @@ int func_417dc0(SCREEN *screen, int level)
 		}
 		return screen->locked;
 	}
-	return func_412640(NULL, &lock_data, &lock_pitch);
+	return lock_d3d_surface(NULL, &lock_data, &lock_pitch);
 }
 
 // FUNCTION: 0x417e50
@@ -503,7 +503,7 @@ int func_417e50(SCREEN *screen, int face, int level)
 	{
 		if (screen->cube_map)
 		{
-			if (func_4127a0(screen->cube_texture, face, &screen->data, &screen->pitch))
+			if (lock_d3d_cube_texture(screen->cube_texture, face, &screen->data, &screen->pitch))
 			{
 				screen->lock_level = level;
 				screen->locked = 1;
@@ -511,7 +511,7 @@ int func_417e50(SCREEN *screen, int face, int level)
 		}
 		return screen->locked;
 	}
-	return func_412640(NULL, &lock_data, &lock_pitch);
+	return lock_d3d_surface(NULL, &lock_data, &lock_pitch);
 }
 
 // FUNCTION: 0x417eb0
@@ -521,7 +521,7 @@ int func_417eb0(SCREEN *screen, int face, int level)
 	{
 		if (screen->cube_map)
 		{
-			if (func_412840(screen->cube_texture, face))
+			if (unlock_d3d_cube_texture(screen->cube_texture, face))
 			{
 				screen->locked = 0;
 				return 1;
@@ -530,11 +530,11 @@ int func_417eb0(SCREEN *screen, int face, int level)
 		}
 		lock_data = NULL;
 		lock_pitch = 0;
-		return func_412840(NULL, face);
+		return unlock_d3d_cube_texture(NULL, face);
 	}
 	lock_data = NULL;
 	lock_pitch = 0;
-	return func_412740(NULL);
+	return unlock_d3d_surface(NULL);
 }
 
 // FUNCTION: 0x417f10
@@ -544,14 +544,14 @@ int func_417f10(SCREEN *screen, int level)
 	{
 		if (screen->is_surface)
 		{
-			if (func_412740(screen->surface))
+			if (unlock_d3d_surface(screen->surface))
 			{
 				screen->locked = 0;
 				return 1;
 			}
 			return 0;
 		}
-		if (func_4125f0(screen->texture, level))
+		if (unlock_d3d_texture(screen->texture, level))
 		{
 			screen->locked = 0;
 			return 1;
@@ -560,7 +560,7 @@ int func_417f10(SCREEN *screen, int level)
 	}
 	lock_data = NULL;
 	lock_pitch = 0;
-	return func_412740(NULL);
+	return unlock_d3d_surface(NULL);
 }
 
 // FUNCTION: 0x417f70
@@ -612,7 +612,7 @@ int get_screen_width(SCREEN *screen)
 {
 	if (screen)
 		return screen->width;
-	return data_5b34a4;
+	return application_video_width;
 }
 
 // FUNCTION: 0x418000
@@ -620,7 +620,7 @@ int get_screen_height(SCREEN *screen)
 {
 	if (screen)
 		return screen->height;
-	return data_5b34a8;
+	return application_video_height;
 }
 
 // FUNCTION: 0x418020
@@ -664,8 +664,8 @@ void func_4180d0(RGB_COLOUR colour)
 		}
 		else
 		{
-			width = data_5b34a4;
-			height = data_5b34a8;
+			width = application_video_width;
+			height = application_video_height;
 		}
 		if (func_414a90())
 		{
@@ -995,7 +995,7 @@ int func_418ac0(void)
 // FUNCTION: 0x418ad0
 int func_418ad0(void)
 {
-	return data_5b34a4 != 640;
+	return application_video_width != 640;
 }
 
 // FUNCTION: 0x418af0
@@ -1003,8 +1003,8 @@ float scale_x_to_screen(float x)
 {
 	float result;
 
-	if (data_5b34a4 != 640)
-		result = data_5b34a4 / 640.0f * x;
+	if (application_video_width != 640)
+		result = application_video_width / 640.0f * x;
 	else
 		result = x;
 	return result;
@@ -1015,8 +1015,8 @@ float func_418b40(float y)
 {
 	float result;
 
-	if (data_5b34a8 != 480)
-		result = data_5b34a8 / 480.0f * y;
+	if (application_video_height != 480)
+		result = application_video_height / 480.0f * y;
 	else
 		result = y;
 	return result;
@@ -1027,8 +1027,8 @@ float func_418b90(float x)
 {
 	float result;
 
-	if (data_5b34a4 != 640)
-		result = x * 640.0f / data_5b34a4;
+	if (application_video_width != 640)
+		result = x * 640.0f / application_video_width;
 	else
 		result = x;
 	return result;
@@ -1039,8 +1039,8 @@ float func_418be0(float y)
 {
 	float result;
 
-	if (data_5b34a8 != 480)
-		result = y * 480.0f / data_5b34a8;
+	if (application_video_height != 480)
+		result = y * 480.0f / application_video_height;
 	else
 		result = y;
 	return result;

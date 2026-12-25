@@ -15,6 +15,7 @@
 #include <commandl.h>
 #include <mpegsimp.h>
 #include <winmain.h>
+#include <appset.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -40,14 +41,6 @@ extern int data_58f644;
 extern int data_58d098;
 extern int data_5b3730;
 extern int music_system_active;
-extern char sound_device_name[];
-extern int application_width;
-extern int application_height;
-extern int application_fullscreen;
-extern char display_adapter_name[0x100];
-extern char network_player_name[16];
-extern char network_interface[16];
-extern int network_port;
 
 extern void set_speech_system_active(int active);
 extern void initialise_speech_system(void);
@@ -71,8 +64,8 @@ extern void func_414570(void);
 extern void func_432f90(void);
 extern void func_432f50(void);
 extern int func_430050(int unused, float unused_time);
-extern void func_4120b0(int a);
-extern void func_413230(int width, int height, int colour_depth, int mode);
+extern void initialise_dirdraw(int a);
+extern void set_display_resolution(int width, int height, int colour_depth, int mode);
 extern void func_426210(void);
 extern void func_44be50(float x);
 extern int func_41bd40(void);
@@ -124,9 +117,9 @@ void read_registry_settings(void)
 	graphics_options = 0;
 	application_colour_depth = 32;
 	application_model_detail = 2;
-	network_port = 2300;
-	safe_strcpy(network_player_name, sizeof(network_player_name), "Unnamed Player");
-	network_interface[0] = 0;
+	application_settings.network_port = 2300;
+	safe_strcpy(application_settings.network_player_name, sizeof(application_settings.network_player_name), "Unnamed Player");
+	application_settings.network_interface[0] = 0;
 
 	if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "Software", 0, KEY_ALL_ACCESS, &software_key) != ERROR_SUCCESS)
 	{
@@ -161,25 +154,25 @@ void read_registry_settings(void)
 			case ERROR_SUCCESS:
 			{
 				if (!strcmp("Display Adapter", name))
-					safe_strcpy(display_adapter_name, sizeof(display_adapter_name), (char *)data);
+					safe_strcpy(application_settings.display_adapter_name, sizeof(application_settings.display_adapter_name), (char *)data);
 
 				if (!strcmp("Resolution", name))
-					sscanf((char *)data, "%d x %d x %d", &application_width, &application_height, &application_colour_depth);
+					sscanf((char *)data, "%d x %d x %d", &application_settings.width, &application_settings.height, &application_colour_depth);
 
 				if (!strcmp("Audio Adapter", name))
-					safe_strcpy(sound_device_name, 0x100, (char *)data);
+					safe_strcpy(application_settings.sound_device_name, 0x100, (char *)data);
 
 				if (!strcmp("Enable Sound", name))
 					sound_enabled = *(int *)data;
 
 				if (!strcmp("Player Name", name))
-					safe_strcpy(network_player_name, sizeof(network_player_name), (char *)data);
+					safe_strcpy(application_settings.network_player_name, sizeof(application_settings.network_player_name), (char *)data);
 
 				if (!strcmp("Port Number", name))
-					network_port = *(int *)data;
+					application_settings.network_port = *(int *)data;
 
 				if (!strcmp("Interface", name))
-					safe_strcpy(network_interface, sizeof(network_interface), (char *)data);
+					safe_strcpy(application_settings.network_interface, sizeof(application_settings.network_interface), (char *)data);
 
 				if (!strcmp("Dynamic Shadows", name))
 				{
@@ -279,9 +272,9 @@ void game_main(int argc, char **argv)
 	float debug_distance;
 	int count;
 
-	application_fullscreen = 0;
-	application_width = 640;
-	application_height = 480;
+	application_settings.fullscreen = 0;
+	application_settings.width = 640;
+	application_settings.height = 480;
 	sound_enabled = 1;
 	read_registry_settings();
 	data_58f644 = 0;
@@ -296,51 +289,51 @@ void game_main(int argc, char **argv)
 			if (!strnicmp("fs", argv[count], strlen("fs")))
 			{
 				if (!strnicmp("fs:", argv[count], strlen("fs:")))
-					sscanf(argv[count], "fs:%d", &application_fullscreen);
+					sscanf(argv[count], "fs:%d", &application_settings.fullscreen);
 				else
-					application_fullscreen = 1;
+					application_settings.fullscreen = 1;
 			}
 			else if (!strnicmp("dd:", argv[count], strlen("dd:")))
 				sscanf(argv[count], "dd:%f", &debug_distance);
 			else if (!strnicmp("1600", argv[count], strlen("1600")))
 			{
-				application_width = 1600;
-				application_height = 1200;
+				application_settings.width = 1600;
+				application_settings.height = 1200;
 			}
 			else if (!strnicmp("1280", argv[count], strlen("1280")))
 			{
-				application_width = 1280;
-				application_height = 1024;
+				application_settings.width = 1280;
+				application_settings.height = 1024;
 			}
 			else if (!strnicmp("1024", argv[count], strlen("1024")))
 			{
-				application_width = 1024;
-				application_height = 768;
+				application_settings.width = 1024;
+				application_settings.height = 768;
 			}
 			else if (!strnicmp("800", argv[count], strlen("800")))
 			{
-				application_width = 800;
-				application_height = 600;
+				application_settings.width = 800;
+				application_settings.height = 600;
 			}
 			else if (!strnicmp("640", argv[count], strlen("640")))
 			{
-				application_width = 640;
-				application_height = 480;
+				application_settings.width = 640;
+				application_settings.height = 480;
 			}
 			else if (!strnicmp("320", argv[count], strlen("320")))
 			{
-				application_width = 320;
-				application_height = 240;
+				application_settings.width = 320;
+				application_settings.height = 240;
 			}
 			else if (!strnicmp("pal", argv[count], strlen("pal")))
 			{
-				application_width = 640;
-				application_height = 512;
+				application_settings.width = 640;
+				application_settings.height = 512;
 			}
 			else if (!strnicmp("ntsc", argv[count], strlen("ntsc")))
 			{
-				application_width = 640;
-				application_height = 448;
+				application_settings.width = 640;
+				application_settings.height = 448;
 			}
 			else if (!strnicmp("xcars", argv[count], strlen("xcars")))
 				use_xbox_cars = 1;
@@ -373,10 +366,10 @@ void game_main(int argc, char **argv)
 		}
 	}
 
-	application_fullscreen = 1;
+	application_settings.fullscreen = 1;
 	initialise_debug_drawing_system();
 
-	if (application_fullscreen)
+	if (application_settings.fullscreen)
 	{
 		set_debug_box_mode(1);
 		set_debug_overlay_mode(1);
@@ -406,12 +399,12 @@ void game_main(int argc, char **argv)
 	func_414570();
 	func_432f50();
 	func_430050(0, 0.12f);
-	func_4120b0(0);
+	initialise_dirdraw(0);
 
-	if (application_fullscreen)
-		func_413230(application_width, application_height, application_colour_depth, 2);
+	if (application_settings.fullscreen)
+		set_display_resolution(application_settings.width, application_settings.height, application_colour_depth, 2);
 	else
-		func_413230(application_width, application_height, application_colour_depth, 1);
+		set_display_resolution(application_settings.width, application_settings.height, application_colour_depth, 1);
 
 	func_426210();
 	func_44be50(50.0f);
