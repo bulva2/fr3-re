@@ -71,9 +71,9 @@ extern void func_525cb0(void);
 extern void func_525cd0(void);
 extern void func_52ae90(void);
 extern void func_52b0e0(void);
-extern int func_528750(float interpolant, int vertex);
-extern void func_528fc0(float interpolant, int vertex, float offset, VECTOR *position);
-extern float func_52a220(VECTOR *position, int first_vertex, int last_vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_unconstrained_position_with_offset_on_racing_line(float interpolant, int vertex, float offset, VECTOR *position);
+extern float find_interpolant_on_track_for_point(VECTOR *position, int first_vertex, int last_vertex);
 
 // FUNCTION: 0x51c9e0
 void initialise_game_systems(void)
@@ -106,7 +106,7 @@ void initialise_game_systems(void)
 	initialise_entity_system(2000);
 	initialise_track_system("3ddata\\tracks", 4000.0f);
 	initialise_track_particle_effects("data\\ascii\\trk_part.tpe");
-	initialise_track_racing_line_system(func_528750, func_528fc0, func_52a220);
+	initialise_track_racing_line_system(calc_current_vertex, get_unconstrained_position_with_offset_on_racing_line, find_interpolant_on_track_for_point);
 	initialise_application_track_system();
 	initialise_application_controls();
 	load_controller_database("data\\ascii\\ctrllers\\ctrllers.cdb");

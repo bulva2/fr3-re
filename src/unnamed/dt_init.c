@@ -23,8 +23,8 @@ extern ENTITY *func_4e5040(ENTITY *director);
 extern int get_misc_3d_database_id(void);
 extern int get_object_3d_id_from_name(int object, char *name);
 extern int get_3d_scene_cameras_covering_point(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
-extern int func_528750(float interpolant, int a);
-extern void func_529620(float interpolant, int index, VECTOR *position);
+extern int calc_current_vertex(float interpolant, int a);
+extern void get_position_on_centre_line_from_param(float interpolant, int index, VECTOR *position);
 extern int func_4d6250(ENTITY *camera, int *sub_objects, int number_of_sub_objects);
 
 void create_director_sound_listener(ENTITY *director);
@@ -140,9 +140,9 @@ void func_4e4040(ENTITY *director)
 
 	while (1)
 	{
-		int index = func_528750(interpolant, 0);
+		int index = calc_current_vertex(interpolant, 0);
 
-		func_529620(interpolant, index, &position);
+		get_position_on_centre_line_from_param(interpolant, index, &position);
 		func_4e40e0(director, interpolant, sub_objects,
 			get_3d_scene_cameras_covering_point(object, -1, &position, sub_objects, MAX_POSITION_SUB_OBJECTS));
 		next = interpolant + CAMERA_POSITION_STEP;

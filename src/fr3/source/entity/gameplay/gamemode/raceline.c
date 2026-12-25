@@ -72,8 +72,8 @@ extern int func_49c5c0(void);
 extern int func_49c5e0(void);
 extern int get_game_skill_level(void);
 extern void give_car_to_player(ENTITY *car);
-extern int func_528750(float interpolant, int vertex);
-extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern void func_52dac0(void (*function)(ENTITY *car, int unused));
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_52fee0(int text, int lap, int number_of_laps);
@@ -175,8 +175,8 @@ void raceline_per_frame(void)
 	interpolant = raw->interpolant;
 	vertex = raw->current_vertex;
 	raceline_data.on_line = 0;
-	vertex = func_528750(interpolant, vertex);
-	func_529960(interpolant, vertex, &tangent);
+	vertex = calc_current_vertex(interpolant, vertex);
+	get_tangent_on_centre_line_at_param(interpolant, vertex, &tangent);
 	direction = vector_xyz_dot_product_function(&tangent, &((CAR_ENTITY *)raceline_data.player_one->data)->viewpoint.zv);
 	width = raceline_data.car_width + (1.0f - (float)fabs(direction)) * (raceline_data.car_length - raceline_data.car_width);
 	if ((float)fabs(offset) < width && (float)fabs(previous_offset) < width)

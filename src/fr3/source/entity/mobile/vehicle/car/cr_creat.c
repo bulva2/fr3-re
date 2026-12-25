@@ -147,7 +147,7 @@ typedef struct
 	float length;
 } TRACK_LENGTH_DATA;
 
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *data, int size, int copy_received);
 extern void set_network_variable_pack_function(NETWORK_VARIABLE *variable, void (*pack)(NETWORK_VARIABLE *variable));
@@ -179,9 +179,9 @@ extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern int func_528750(float interpolant, int vertex);
-extern void func_528950(float interpolant, int vertex, VECTOR *position);
-extern float func_529d60(float interpolant, int vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_position_on_racing_line_from_param(float interpolant, int vertex, VECTOR *position);
+extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern unsigned int func_42b980(VECTOR vector);
 extern unsigned short func_42bb20(VECTOR vector, float minimum, float maximum);
@@ -416,18 +416,18 @@ void initialise_car_position(ENTITY *car_en, float total_interpolant, float offs
 	interpolant = normalise_interpolant(total_interpolant);
 	((CAR_ENTITY *)car_en->data)->interpolant = interpolant;
 	((CAR_ENTITY *)car_en->data)->previous_interpolant = interpolant;
-	current_vertex = func_528750(interpolant, 0);
+	current_vertex = calc_current_vertex(interpolant, 0);
 	((CAR_ENTITY *)car_en->data)->current_vertex = current_vertex;
-	racing_line_offset = func_529d60(interpolant, current_vertex);
+	racing_line_offset = get_racing_line_offset_from_interpolant(interpolant, current_vertex);
 	((CAR_ENTITY *)car_en->data)->racing_line_offset = racing_line_offset;
 	additional_offset = offset - racing_line_offset;
 	((CAR_ENTITY *)car_en->data)->offset = additional_offset;
-	func_528950(interpolant, current_vertex, &position1);
-	look_ahead_distance = 15.0f / data_8f9e70->length;
+	get_position_on_racing_line_from_param(interpolant, current_vertex, &position1);
+	look_ahead_distance = 15.0f / do_not_use_externd_ai_track->length;
 	ahead_interpolant = interpolant + look_ahead_distance;
 	ahead_interpolant = normalise_interpolant(ahead_interpolant);
-	current_vertex = func_528750(ahead_interpolant, current_vertex);
-	func_528950(ahead_interpolant, current_vertex, &position2);
+	current_vertex = calc_current_vertex(ahead_interpolant, current_vertex);
+	get_position_on_racing_line_from_param(ahead_interpolant, current_vertex, &position2);
 	direction.x = position2.x - position1.x;
 	direction.y = position2.y - position1.y;
 	direction.z = position2.z - position1.z;

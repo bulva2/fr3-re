@@ -45,8 +45,8 @@ typedef struct
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern VECTOR func_4e50e0(ENTITY *subject);
-extern int func_528750(float interpolant, int vertex);
-extern void func_529620(float interpolant, int vertex, VECTOR *position);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void reinitialise_mounting_entity(ENTITY *mounting_en);
 extern void update_mounting(ENTITY *mounting_en, int force);
@@ -510,8 +510,8 @@ VECTOR get_mounting_track_position(ENTITY *mounting_en)
 	else if (interpolant < 0.0f)
 		interpolant += 1.0f;
 	((MOUNTING_ENTITY *)mounting_en->data)->total_interpolant = interpolant;
-	vertex = func_528750(interpolant, 0);
-	func_529620(interpolant, vertex, &position);
+	vertex = calc_current_vertex(interpolant, 0);
+	get_position_on_centre_line_from_param(interpolant, vertex, &position);
 	offset = get_mounting_offset(mounting_en);
 	position.x += offset.x;
 	position.y += offset.y;

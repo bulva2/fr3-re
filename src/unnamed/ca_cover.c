@@ -10,7 +10,7 @@ typedef struct
 	float length;
 } TRACK_LENGTH_DATA;
 
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 float get_camera_coverage_start_interpolant(ENTITY *camera);
 float get_camera_coverage_stop_interpolant(ENTITY *camera);
@@ -75,9 +75,9 @@ float calculate_predicted_time_to_end_of_zone(ENTITY *camera, ENTITY *subject)
 	stop = get_camera_coverage_stop_interpolant(camera);
 	position = ((CAR_ENTITY *)subject->data)->interpolant;
 	if (position < stop)
-		distance = (stop - position) * data_8f9e70->length;
+		distance = (stop - position) * do_not_use_externd_ai_track->length;
 	else
-		distance = (stop + 1.0f - position) * data_8f9e70->length;
+		distance = (stop + 1.0f - position) * do_not_use_externd_ai_track->length;
 	switch (subject->type)
 	{
 		case ENTITY_TYPE_CAR:

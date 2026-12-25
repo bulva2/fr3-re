@@ -61,7 +61,7 @@ typedef struct
 
 extern float game_delta_time;
 extern PHYSICS_OBJECT data_8ecfa8[];
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern void update_track_moveable_object_sector(OBSTACLE_TRACK_OBJECT *track_object);
 extern void reset_track_moveable_object(OBSTACLE_TRACK_OBJECT *track_object);
@@ -163,7 +163,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 					car_interpolant = car->interpolant;
 					initial_interpolant = ((OBSTACLE_ENTITY *)en->data)->start_interpolant;
 					sqr_delta_distance = vector_xyz_sqr_range(&((OBSTACLE_ENTITY *)en->data)->viewpoint.position, position);
-					sqr_interpolant = (car_interpolant - initial_interpolant) * data_8f9e70->length;
+					sqr_interpolant = (car_interpolant - initial_interpolant) * do_not_use_externd_ai_track->length;
 					sqr_interpolant *= sqr_interpolant;
 					if ((sqr_delta_distance < sqr_interpolant ? sqr_delta_distance : sqr_interpolant) < 10000.0)
 					{

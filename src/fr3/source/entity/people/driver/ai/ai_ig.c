@@ -25,7 +25,7 @@ typedef struct
 	float *track_width;						/* at each vertex */
 } TRACK_WIDTH_DATA;
 
-extern TRACK_WIDTH_DATA *data_8f9e70;
+extern TRACK_WIDTH_DATA *do_not_use_externd_ai_track;
 
 extern ENTITY *get_session_entity(void);
 extern int func_4ebef0(ENTITY *session);
@@ -64,7 +64,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 
 	perceptions->direction_dp = bh_calc_direction_dp(car_en);
 	perceptions->offset_from_centre_line = get_car_offset_from_centre_line(car_en);
-	perceptions->half_track_width = data_8f9e70->track_width[vertex] * 0.5f;
+	perceptions->half_track_width = do_not_use_externd_ai_track->track_width[vertex] * 0.5f;
 	action->intention_stage = AI_INTENTION_STAGE_RACING;
 	physics = ((CAR_ENTITY *)car_en->data)->physics;
 	contacts = physics->contacts;

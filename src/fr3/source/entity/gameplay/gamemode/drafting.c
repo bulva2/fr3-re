@@ -52,7 +52,7 @@ typedef struct
 	ENTITY *player_one;
 } DRAFTING_DATA;
 
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern int func_49c5c0(void);
 extern int func_49c5e0(void);
@@ -106,12 +106,12 @@ void initialise_drafting_gameplay(void)
 	drafting_data.time_remaining = get_drafting_time_limits_tuning_value(track_name, ((CAR_ENTITY *)car->data)->data_208->data_154, difficulty);
 	if (drafting_data.time_remaining <= 0.0f)
 		drafting_data.time_remaining = 90.0f;
-	drafting_data.track_length = data_8f9e70->length;
+	drafting_data.track_length = do_not_use_externd_ai_track->length;
 	drafting_data.number_of_players = func_49c5c0();
 	drafting_data.number_of_cars = func_49c5e0();
 	drafting_data.number_of_ai_cars = drafting_data.number_of_cars - drafting_data.number_of_players;
 	drafting_data.player_one = gameplay_get_player(0);
-	track_length = data_8f9e70->length;
+	track_length = do_not_use_externd_ai_track->length;
 	distance = 150.0f / track_length;
 	gameplay_park_all_ai_cars();
 	drafting_data.next_car++;
@@ -205,7 +205,7 @@ void drafting_draft_car(ENTITY *sender, ENTITY *target, float strength)
 						float track_length;
 
 						gameplay_deactivate_car(target, 0.25f);
-						track_length = data_8f9e70->length;
+						track_length = do_not_use_externd_ai_track->length;
 						distance = 150.0f / track_length;
 						drafting_data.target = NULL;
 						drafting_data.number_of_cars_drafted++;

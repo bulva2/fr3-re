@@ -22,8 +22,8 @@ enum
 extern ENTITY *get_track_entity(void);
 extern ENTITY *get_session_entity(void);
 extern ENTITY *create_script_positioned_obstacle(char *name, char *group, float interpolant, float offset, int x);
-extern int func_528750(float interpolant, int a);
-extern void func_5296c0(float interpolant, int index, float offset, VECTOR *position);
+extern int calc_current_vertex(float interpolant, int a);
+extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void func_4f9b70(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
 extern int func_4f9e10(ENTITY **a, ENTITY **b);
@@ -62,16 +62,16 @@ ENTITY *create_trigs_entity(int type, float interpolant, float offset, float rad
 			break;
 		case TRIGS_TYPE_START_FINISH_LINE:
 			{
-				int index = func_528750(interpolant, 0);
+				int index = calc_current_vertex(interpolant, 0);
 
-				func_5296c0(interpolant, index, offset, &raw->position);
+				get_position_with_offset_on_centre_line(interpolant, index, offset, &raw->position);
 			}
 			break;
 		case TRIGS_TYPE_TARGET_POINT:
 			{
-				int index = func_528750(interpolant, 0);
+				int index = calc_current_vertex(interpolant, 0);
 
-				func_5296c0(interpolant, index, offset, &raw->position);
+				get_position_with_offset_on_centre_line(interpolant, index, offset, &raw->position);
 			}
 			break;
 		default:

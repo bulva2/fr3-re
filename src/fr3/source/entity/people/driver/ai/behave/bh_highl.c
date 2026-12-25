@@ -94,14 +94,14 @@ typedef struct
 	float width;
 } CAR_BODY;
 
-extern TRACK_DATA *data_8f9e70;
+extern TRACK_DATA *do_not_use_externd_ai_track;
 extern float data_5948a4;							/* the physics time step */
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern int func_528750(float interpolant, int vertex);
-extern void func_529620(float interpolant, int vertex, VECTOR *position);
-extern float func_529d60(float interpolant, int vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
+extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 extern void set_car_model_gameplay_modification_override(CAR_MODEL *car_model, int type, int flag);
 extern float get_car_wheel_longitudinal_slip_value(CAR_MODEL *car_model, int wheel);
 extern float get_car_wheel_lateral_slip_value(CAR_MODEL *car_model, int wheel);
@@ -218,7 +218,7 @@ int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *acti
 		}
 		if (!perceptions->inside_gap)
 		{
-			current_track_radius = data_8f9e70->radii[CAR_DATA(car_en)->current_vertex];
+			current_track_radius = do_not_use_externd_ai_track->radii[CAR_DATA(car_en)->current_vertex];
 			if (current_track_radius < 500.0f)
 			{
 				int gap_sign = (int)SIGN((perceptions->chosen_gap[1] - perceptions->chosen_gap[0]) * 0.5f + perceptions->chosen_gap[0]);
@@ -274,10 +274,10 @@ int behave_pullback(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *actio
 
 			la_interpolant = CAR_DATA(car_en)->interpolant;
 			la_vertex = CAR_DATA(car_en)->current_vertex;
-			la_interpolant += (la_distance * data_8f9e70->one_over_length);
+			la_interpolant += (la_distance * do_not_use_externd_ai_track->one_over_length);
 			la_interpolant = normalise_interpolant(la_interpolant);
-			la_vertex = func_528750(la_interpolant, la_vertex);
-			target_offset -= func_529d60(la_interpolant, la_vertex);
+			la_vertex = calc_current_vertex(la_interpolant, la_vertex);
+			target_offset -= get_racing_line_offset_from_interpolant(la_interpolant, la_vertex);
 			action->desired_offset = target_offset;
 			action->behaviour_output_steering_type = AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_OFFSET;
 			behave_return_to_racing_line(car_en, perceptions, action);
@@ -406,10 +406,10 @@ int behave_maintain_offset(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION
 		lookahead_distance = speed;
 	else
 		lookahead_distance = 1.0f;
-	la_interpolant = CAR_DATA(car_en)->interpolant + lookahead_distance * data_8f9e70->one_over_length;
+	la_interpolant = CAR_DATA(car_en)->interpolant + lookahead_distance * do_not_use_externd_ai_track->one_over_length;
 	la_interpolant = normalise_interpolant(la_interpolant);
-	la_vertex = func_528750(la_interpolant, CAR_DATA(car_en)->current_vertex);
-	racing_line_offset_at_lookahead_distance = data_8f9e70->racing_line_offsets[la_vertex];
+	la_vertex = calc_current_vertex(la_interpolant, CAR_DATA(car_en)->current_vertex);
+	racing_line_offset_at_lookahead_distance = do_not_use_externd_ai_track->racing_line_offsets[la_vertex];
 	target_offset = CLAMP(perceptions->gap_target_offset_from_centre_line - racing_line_offset_at_lookahead_distance, perceptions->chosen_gap[0],
 		perceptions->chosen_gap[1]);
 	action->desired_offset = target_offset;
@@ -453,10 +453,10 @@ int behave_overtake(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *actio
 				la_distance = 1.0f;
 			else
 				la_distance = lookahead_distance;
-			la_interpolant = CAR_DATA(car_en)->interpolant + la_distance * data_8f9e70->one_over_length;
+			la_interpolant = CAR_DATA(car_en)->interpolant + la_distance * do_not_use_externd_ai_track->one_over_length;
 			la_interpolant = normalise_interpolant(la_interpolant);
-			la_vertex = func_528750(la_interpolant, CAR_DATA(car_en)->current_vertex);
-			lookahead_distance = data_8f9e70->racing_line_offsets[la_vertex];
+			la_vertex = calc_current_vertex(la_interpolant, CAR_DATA(car_en)->current_vertex);
+			lookahead_distance = do_not_use_externd_ai_track->racing_line_offsets[la_vertex];
 			racing_line_offset = CAR_DATA(car_en)->racing_line_offset + CAR_DATA(car_en)->offset;
 			target_offset = racing_line_offset - lookahead_distance;
 		}
@@ -511,7 +511,7 @@ int behave_180_donut_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	{
 		float sign;
 
-		target_offset = SIGN(get_car_offset_from_centre_line(car_en)) * data_8f9e70->widths[current_vertex] * 0.5f;
+		target_offset = SIGN(get_car_offset_from_centre_line(car_en)) * do_not_use_externd_ai_track->widths[current_vertex] * 0.5f;
 		sign = SIGN(target_offset);
 		target_offset -= sign * 2.0f;
 		action->desired_offset = target_offset - CAR_DATA(car_en)->racing_line_offset;
@@ -627,7 +627,7 @@ int behave_handbrake_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	{
 		float speed_factor;
 
-		target_offset = SIGN(get_car_offset_from_centre_line(car_en)) * data_8f9e70->widths[current_vertex] * 0.5f;
+		target_offset = SIGN(get_car_offset_from_centre_line(car_en)) * do_not_use_externd_ai_track->widths[current_vertex] * 0.5f;
 		target_offset -= SIGN(target_offset) * 3.5f;
 		action->desired_offset = target_offset - CAR_DATA(car_en)->racing_line_offset;
 		speed_factor = CLAMP(car_speed / 15.0f, 0.0f, 1.0f);
@@ -749,12 +749,12 @@ int behave_return_to_track(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION
 	la_distance = 1.0f - distance_to_target / 5.0f;
 	la_interpolant = la_distance * 10.0f;
 	la_distance = la_interpolant;
-	la_distance *= data_8f9e70->one_over_length;
+	la_distance *= do_not_use_externd_ai_track->one_over_length;
 	la_interpolant = la_distance;
 	la_interpolant += CAR_DATA(car_en)->interpolant;
 	la_interpolant = normalise_interpolant(la_interpolant);
-	la_vertex = func_528750(la_interpolant, current_vertex);
-	func_529620(la_interpolant, la_vertex, &target_pos);
+	la_vertex = calc_current_vertex(la_interpolant, current_vertex);
+	get_position_on_centre_line_from_param(la_interpolant, la_vertex, &target_pos);
 	direction.x = target_pos.x - car_pos->x;
 	direction.y = target_pos.y - car_pos->y;
 	direction.z = target_pos.z - car_pos->z;
@@ -789,10 +789,10 @@ int behave_reverse(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action
 		int current_vertex = CAR_DATA(car_en)->current_vertex;
 		VECTOR tangent;
 
-		tangent.x = data_8f9e70->tangents[current_vertex].x;
-		tangent.y = data_8f9e70->tangents[current_vertex].y;
-		tangent.z = data_8f9e70->tangents[current_vertex].z;
-		tangent.w = data_8f9e70->tangents[current_vertex].w;
+		tangent.x = do_not_use_externd_ai_track->tangents[current_vertex].x;
+		tangent.y = do_not_use_externd_ai_track->tangents[current_vertex].y;
+		tangent.z = do_not_use_externd_ai_track->tangents[current_vertex].z;
+		tangent.w = do_not_use_externd_ai_track->tangents[current_vertex].w;
 		timer -= data_5948a4;
 		if (!(vector_xyz_dot_product_function(car_zv, &tangent) > 0.92f))
 		{

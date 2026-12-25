@@ -95,7 +95,7 @@ typedef struct
 
 GAMEFLOW *gameflow = NULL;
 
-extern TRACK_DATA *data_8f9e70;
+extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern RACE_SETUP *func_49c4f0(void);
 extern RACE_SETUP *func_49c500(void);
@@ -177,8 +177,8 @@ extern void func_5019d0(int x);
 extern void func_501ae0(void);
 extern void func_514d30(void);
 extern void func_516170(void);
-extern void func_528640(char *track_name);
-extern void func_528740(void);
+extern void load_ai_track(char *track_name);
+extern void unload_ai_track(void);
 extern void func_52b110(void);
 extern void func_52b8e0(void);
 extern void func_52b9d0(void);
@@ -413,16 +413,16 @@ void application_load_track(void)
 	else
 		func_45e840(track_name, 0);
 	initialise_track_surface_database();
-	func_528640(track_name);
+	load_ai_track(track_name);
 	initialise_body_database_sub_object_ids(get_track_database_id());
 	initialise_material_database_sub_object_ids(get_track_database_id());
-	initialise_track_racing_line(data_8f9e70->data_48, data_8f9e70->data_94);
+	initialise_track_racing_line(do_not_use_externd_ai_track->data_48, do_not_use_externd_ai_track->data_94);
 }
 
 // FUNCTION: 0x49fbe0
 void application_unload_track(void)
 {
-	func_528740();
+	unload_ai_track();
 	walk_material_database();
 	walk_body_database();
 	deinitialise_track_racing_line();

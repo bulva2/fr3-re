@@ -105,7 +105,7 @@ extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_ca
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_car_model_moving(VIBRATION_CAR *car);
 extern int data_8f20b0[];
-extern VIBRATION_GEAR_TABLE *data_8f9e70;
+extern VIBRATION_GEAR_TABLE *do_not_use_externd_ai_track;
 extern ENTITY *get_session_entity(void);
 extern void set_joystick_force(int i, float force);
 
@@ -448,7 +448,7 @@ void update_surface_vibrations(int number_of_controllers)
 									{
 										int vertex = ((CAR_ENTITY *)car->data)->current_vertex;
 										float offset = get_car_offset_from_centre_line(car);
-										float width = data_8f9e70->data_28[vertex];
+										float width = do_not_use_externd_ai_track->data_28[vertex];
 
 										offset /= width;
 										strength *= offset;

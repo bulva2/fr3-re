@@ -55,7 +55,7 @@ typedef struct
 	int number_of_vertices;
 } TRACK_VERTICES;
 
-extern TRACK_VERTICES *data_8f9e70;
+extern TRACK_VERTICES *do_not_use_externd_ai_track;
 
 extern int get_track_number_of_moveable_objects(void);
 extern TRACK_OBJECT *get_track_moveable_objects(void);
@@ -68,9 +68,9 @@ extern ENTITY *func_4eaeb0(float interpolant, int a);
 extern ENTITY *func_4eaf30(void);
 extern ENTITY *func_4eaf40(ENTITY *track);
 extern void func_4eaf60(void);
-extern int func_528750(float interpolant, int vertex);
-extern void func_5296c0(float interpolant, int index, float offset, VECTOR *position);
-extern float func_52a220(VECTOR *position, int first, int last);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
+extern float find_interpolant_on_track_for_point(VECTOR *position, int first, int last);
 extern ENTITY *get_track_entity(void);
 extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, INSTANCE_3D *object, int update, int on_ground);
 extern DATABASE_MATERIAL *get_database_material_data(char *name);
@@ -127,7 +127,7 @@ void initialise_obstacle_entities(void)
 				else
 					insert_entity_into_parents_child_list(en, LIST_TYPE_FRAGMENT, last_en, 0);
 			}
-			interpolant = func_52a220(&position, 0, data_8f9e70->number_of_vertices - 1);
+			interpolant = find_interpolant_on_track_for_point(&position, 0, do_not_use_externd_ai_track->number_of_vertices - 1);
 			parent = func_4eaeb0(0.0f, 0);
 			insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, parent, 0);
 			bounding_box = get_object_3d_collision_bounds(object_list[loop].instance->id);
@@ -140,7 +140,7 @@ void initialise_obstacle_entities(void)
 			((OBSTACLE_ENTITY *)en->data)->scale = scale;
 			((OBSTACLE_ENTITY *)en->data)->body = body;
 			((OBSTACLE_ENTITY *)en->data)->track_object = &object_list[loop];
-			vertex = func_528750(interpolant, 0);
+			vertex = calc_current_vertex(interpolant, 0);
 			((OBSTACLE_ENTITY *)en->data)->interpolant = interpolant;
 			((OBSTACLE_ENTITY *)en->data)->data_12 = vertex;
 			((OBSTACLE_ENTITY *)en->data)->start_interpolant = interpolant;
@@ -224,8 +224,8 @@ ENTITY *create_script_positioned_obstacle(char *object_name, char *unused, float
 	ENTITY *en;
 	struct DATABASE_BODY *body;
 
-	vertex = func_528750(interpolant, 0);
-	func_5296c0(interpolant, vertex, offset, &position);
+	vertex = calc_current_vertex(interpolant, 0);
+	get_position_with_offset_on_centre_line(interpolant, vertex, offset, &position);
 	id = get_object_3d_id_from_name(get_misc_3d_database_id(), object_name);
 	instance = construct_3d_object(get_game_memory_pool(GAME_POOL_OBSTACLE_OBJECTS), id);
 	bounding_box = get_object_3d_collision_bounds(id);

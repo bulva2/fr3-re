@@ -351,14 +351,14 @@ extern int data_8f20b0[];							/* the surface type of each texture */
 extern int get_current_track_surface_type(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *terrain_cache);
-extern void func_5296c0(float interpolant, int vertex, float offset, VECTOR *position);
+extern void get_position_with_offset_on_centre_line(float interpolant, int vertex, float offset, VECTOR *position);
 extern void get_3d_skew_matrix(VIEWPOINT *result, VECTOR *v);
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern void call_boost_start_function(ENTITY *en);
 extern void call_boost_stop_function(ENTITY *en);
 extern void call_boost_use_function(ENTITY *en);
 extern void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int unused);
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern GAMEPLAY_FUNCTION get_gameplay_per_checkpoint_function_ptr(void);
 extern void update_car_vibrations(CAR_MODEL *car_model);
 extern void func_514630(CAR_MODEL *car_model);
@@ -413,8 +413,8 @@ extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control)
 extern float func_42ae00(VECTOR *v);
 extern void func_42ae70(VECTOR *out, float angle1, float angle2);
 extern float normalise_interpolant(float interpolant);
-extern int func_528750(float interpolant, int vertex);
-extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *data), void *data);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
@@ -609,7 +609,7 @@ void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float o
 
 	reset_car_model_values(car_model);
 	normalised_interpolant = normalise_interpolant(total_interpolant);
-	current_vertex = func_528750(normalised_interpolant, 0);
+	current_vertex = calc_current_vertex(normalised_interpolant, 0);
 	CAR_DATA(car_model)->total_interpolant = total_interpolant;
 	CAR_DATA(car_model)->interpolant = normalised_interpolant;
 	CAR_DATA(car_model)->previous_total_interpolant = total_interpolant;
@@ -618,7 +618,7 @@ void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float o
 	car->offset = normalised_interpolant;
 	car->current_vertex = current_vertex;
 	car->total_interpolant = total_interpolant;
-	func_5296c0(normalised_interpolant, current_vertex, offset, &new_position);
+	get_position_with_offset_on_centre_line(normalised_interpolant, current_vertex, offset, &new_position);
 	set_car_model_position(car_model, &new_position, 1, 0.0f);
 	set_zero_matrix(&attitude);
 	attitude.zv.x = 0.0f;
@@ -3001,7 +3001,7 @@ float get_car_model_camera_shake_additional_height(CAR_MODEL *car_model)
 	if (height == 0.0f)
 		height = height2;
 	offset = CAR_DATA(car_model)->offset;
-	ratio = offset / data_8f9e70->widths[vertex];
+	ratio = offset / do_not_use_externd_ai_track->widths[vertex];
 	scale = (float)fabs(ratio);
 	result = CLAMP(scale, 0.0f, 1.0f);
 	scale = result;
@@ -3181,7 +3181,7 @@ void update_multiplayer_catchup(void)
 	interpolant1 = car1->total_interpolant;
 	interpolant2 = car2->total_interpolant;
 	distance = (float)fabs(interpolant1 - interpolant2);
-	distance *= data_8f9e70->length;
+	distance *= do_not_use_externd_ai_track->length;
 	distance = CLAMP(distance, 0.0f, max_range);
 	strength = (distance - min_range) / (max_range - min_range);
 	result = CLAMP(strength, 0.0f, 1.0f);
@@ -3447,9 +3447,9 @@ void reset_car_model(CAR_MODEL *car_model, float total_interpolant, float offset
 {
 	VECTOR direction;
 	float normalised_interpolant = normalise_interpolant(total_interpolant);
-	int vertex = func_528750(normalised_interpolant, 0);
+	int vertex = calc_current_vertex(normalised_interpolant, 0);
 
-	func_529960(normalised_interpolant, vertex, &direction);
+	get_tangent_on_centre_line_at_param(normalised_interpolant, vertex, &direction);
 	initialise_car_model(car_model, total_interpolant, offset, &direction, NULL);
 }
 
@@ -3704,7 +3704,7 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 		float offset = CAR_DATA(car_model)->offset;
 		float rl_offset;
 
-		rl_offset = (float)fabs(offset / data_8f9e70->widths[current_vertex]) * 3.0f;
+		rl_offset = (float)fabs(offset / do_not_use_externd_ai_track->widths[current_vertex]) * 3.0f;
 		result_34 = CLAMP(rl_offset, 0.0f, 1.0f);
 		rl_offset = result_34;
 		right_feedback_force *= rl_offset;

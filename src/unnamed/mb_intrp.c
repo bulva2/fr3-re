@@ -39,11 +39,11 @@ typedef struct
 	char data_22c[0xf0];
 } PHYSICS_OBJECT;
 
-extern TRACK_PHYSICS_DATA *data_8f9e70;
+extern TRACK_PHYSICS_DATA *do_not_use_externd_ai_track;
 extern PHYSICS_OBJECT car_states[];
-extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
+extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern float normalise_interpolant(float interpolant);
-extern int func_528750(float interpolant, int vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
 
 // FUNCTION: 0x4d2810
 void update_mobile_interpolant_and_vertex(ENTITY *en)
@@ -69,7 +69,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	VECTOR *position;
 	MOBILE_ENTITY *data;
 
-	physics_data = data_8f9e70;
+	physics_data = do_not_use_externd_ai_track;
 	data = en->data;
 	position = &data->viewpoint.position;
 	total_interpolant = data->total_interpolant;
@@ -87,17 +87,17 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 		next_vertex = prev_vertex + 1 - num_track_vertices;
 	else
 		next_vertex = prev_vertex + 1;
-	func_529960(start_interpolant, prev_vertex, &tangent);
+	get_tangent_on_centre_line_at_param(start_interpolant, prev_vertex, &tangent);
 	delta.x = position->x - prev_vertex_pos.x;
 	delta.y = position->y - prev_vertex_pos.y;
 	delta.z = position->z - prev_vertex_pos.z;
 	delta.w = position->w - prev_vertex_pos.w;
 	dot = vector_xyz_dot_product_function(&delta, &tangent);
-	prev_vertex_interpolant = data_8f9e70->vertex_interpolants[prev_vertex];
-	next_vertex_interpolant = data_8f9e70->vertex_interpolants[next_vertex];
+	prev_vertex_interpolant = do_not_use_externd_ai_track->vertex_interpolants[prev_vertex];
+	next_vertex_interpolant = do_not_use_externd_ai_track->vertex_interpolants[next_vertex];
 	if (next_vertex_interpolant < prev_vertex_interpolant)
 		next_vertex_interpolant += 1.0f;
-	delta_vertex_distance = data_8f9e70->vertex_distance;
+	delta_vertex_distance = do_not_use_externd_ai_track->vertex_distance;
 	ratio = dot;
 	ratio /= delta_vertex_distance;
 	if (ratio < -0.001)
@@ -114,7 +114,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	total_interpolant += delta_interpolant;
 	((MOBILE_ENTITY *)en->data)->total_interpolant = total_interpolant;
 	((MOBILE_ENTITY *)en->data)->interpolant = interpolant;
-	next_vertex = func_528750(((MOBILE_ENTITY *)en->data)->interpolant, prev_vertex);
+	next_vertex = calc_current_vertex(((MOBILE_ENTITY *)en->data)->interpolant, prev_vertex);
 	((MOBILE_ENTITY *)en->data)->vertex = next_vertex;
 	if (((MOBILE_ENTITY *)en->data)->physics_index > -1)
 	{

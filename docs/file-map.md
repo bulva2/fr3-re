@@ -73,7 +73,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 60 | `41bd90-41c5ee` | 3 | 3 | \modules5\graphics\pc\psdread.c | modules5/graphics/pc/psdread.c |
 | 61 | `41c5f0-41d68b` | 7 | 7 | ? | unnamed/psdwrite.c |
 | 62 | `41d690-41e598` | 48 | 48 | \modules5\graphics\pc\d3dwrap.c | modules5/graphics/pc/d3dwrap.c |
-| 63 | `41e5a0-420bb8` | 16 |  | \modules5\graphics\pc\texfont.c |  |
+| 63 | `41e5a0-420bb8` | 16 |  | \modules5\graphics\pc\texfont.c | modules5/graphics/pc/texfont.c |
 | 64 | `420bc0-423d5c` | 34 |  | ? |  |
 | 65 | `423d60-424038` | 3 | 3 | \modules5\graphics\pc\textsys.c | modules5/graphics/pc/textsys.c |
 | 66 | `424040-4244c1` | 5 | 5 | \modules5\graphics\pc\textscrn.c | modules5/graphics/pc/textscrn.c |
@@ -619,7 +619,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 556b | `525900-525ca1` | 8 | 8 | \fr3\source\backrend\backrend.c | fr3/source/backrend/backrend.c |
 | 557 | `525cb0-52742f` | 38 | 38 | \fr3\source\race\race.c | fr3/source/race/race.c |
 | 558 | `527430-527c0f` | 32 | 32 | ? | unnamed/competit.c |
-| 559 | `527c10-52a648` | 32 |  | \fr3\source\ai_track\ai_track.c |  |
+| 559 | `527c10-52a648` | 32 | 32 | \fr3\source\ai_track\ai_track.c | fr3/source/ai_track/ai_track.c |
 | 560 | `52a650-52ae85` | 4 | 4 | ? | unnamed/hudpos.c |
 | 561 | `52ae90-52f5a1` | 93 |  | \fr3\source\overlay\hud.c |  |
 | 562 | `52f5b0-5325ba` | 35 |  | ? |  |

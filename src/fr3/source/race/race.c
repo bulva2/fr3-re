@@ -133,9 +133,9 @@ extern LINKED_LIST_ELEMENT *func_49c770(int player);
 extern void FUN_0049c7a0(LINKED_LIST_ELEMENT *track);
 extern int *func_49c7d0(void);
 extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
-extern float FUN_00529f90(float distance, int wrap);
+extern float get_interpolant_from_distance_along_track(float distance, int wrap);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern int func_528750(float interpolant, int vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
@@ -791,13 +791,13 @@ void initialise_race_participant_position(int gameplay_type, RACE_PARTICIPANT *p
 			participant->offset = get_grid_position_offset(participant->participant_index);
 			break;
 		case GAME_TYPE_DRAFTING:
-			participant->interpolant = FUN_00529f90(0.0f, 0);
+			participant->interpolant = get_interpolant_from_distance_along_track(0.0f, 0);
 			participant->offset = 0.0f;
 			break;
 		case GAME_TYPE_OVERTAKE:
 		case GAME_TYPE_DRIVING_SKILLS:
 		case GAME_TYPE_SECONDS_OUT:
-			participant->interpolant = FUN_00529f90(0.0001f, 0);
+			participant->interpolant = get_interpolant_from_distance_along_track(0.0001f, 0);
 			participant->offset = 0.0f;
 			break;
 		case GAME_TYPE_TIMEATTACK:
@@ -806,17 +806,17 @@ void initialise_race_participant_position(int gameplay_type, RACE_PARTICIPANT *p
 			float interpolant;
 
 			if (setup && setup->track_name && !stricmp(setup->track_name, "JAPCF"))
-				participant->interpolant = FUN_00529f90(-375.0f, 0);
+				participant->interpolant = get_interpolant_from_distance_along_track(-375.0f, 0);
 			else
-				participant->interpolant = FUN_00529f90(-450.0f, 0);
+				participant->interpolant = get_interpolant_from_distance_along_track(-450.0f, 0);
 			interpolant = normalise_interpolant(participant->interpolant);
-			func_528750(interpolant, 0);
+			calc_current_vertex(interpolant, 0);
 			participant->offset = 0.0f;
 			break;
 		}
 		case GAME_TYPE_DUEL:
 		case GAME_TYPE_RELAY:
-			participant->interpolant = FUN_00529f90(-20.0f, 0);
+			participant->interpolant = get_interpolant_from_distance_along_track(-20.0f, 0);
 			participant->offset = get_grid_position_offset(participant->participant_index);
 			break;
 		default:
@@ -832,7 +832,7 @@ float get_grid_position_interpolant(int position)
 	float distance = position * 20.0f + 10.0f;
 
 	distance *= -1.0;
-	distance = FUN_00529f90(distance, 0);
+	distance = get_interpolant_from_distance_along_track(distance, 0);
 	while (distance > 1.0f)
 		distance -= 1.0f;
 	return distance;

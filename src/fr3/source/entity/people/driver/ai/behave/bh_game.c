@@ -41,7 +41,7 @@ typedef struct
 	float width;
 } CAR_BODY_DATA;
 
-extern TRACK_DATA *data_8f9e70;
+extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern int func_49c5b0(void);						/* the race's number of laps */
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
@@ -55,8 +55,8 @@ extern ENTITY *get_nearest_car_to_car(ENTITY *car_en, int direction);
 extern ENTITY *func_4f5150(ENTITY *car_en);
 extern ENTITY *func_4f5180(ENTITY *car_en);
 extern float func_4f51a0(ENTITY *car_en);
-extern int func_528750(float interpolant, int vertex);
-extern float func_529d60(float interpolant, int vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 
 // FUNCTION: 0x4ea120
 void func_4ea120(ENTITY *car_en)
@@ -67,7 +67,7 @@ void func_4ea120(ENTITY *car_en)
 // FUNCTION: 0x4ea130
 int is_track_ahead_straight(ENTITY *car_en)
 {
-	int number_of_vertices = data_8f9e70->number_of_vertices;
+	int number_of_vertices = do_not_use_externd_ai_track->number_of_vertices;
 	int done = 0;
 	float distance = 0.0f;
 	int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
@@ -75,8 +75,8 @@ int is_track_ahead_straight(ENTITY *car_en)
 
 	while (!done)
 	{
-		distance = distance + data_8f9e70->vertex_spacing;
-		if ((float)fabs(data_8f9e70->radius[vertex]) < 50.0f)
+		distance = distance + do_not_use_externd_ai_track->vertex_spacing;
+		if ((float)fabs(do_not_use_externd_ai_track->radius[vertex]) < 50.0f)
 			done = 1;
 		else if (distance >= 250.0f)
 		{
@@ -172,13 +172,13 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 			float closeness;
 			float strength;
 
-			distance = (total_interpolant - ((CAR_ENTITY *)player_car->data)->total_interpolant) * data_8f9e70->length;
+			distance = (total_interpolant - ((CAR_ENTITY *)player_car->data)->total_interpolant) * do_not_use_externd_ai_track->length;
 			ratio = (float)fabs(distance) * 0.0125f;
 			closeness = CLAMP(ratio, 0.0f, 1.0f);
 			strength = 1.0f - closeness;
 			if (strength > 0.0f)
 				increase += game_delta_time * 0.125f;
-			start = data_8f9e70->one_over_length * 250.0f;
+			start = do_not_use_externd_ai_track->one_over_length * 250.0f;
 			limit = func_49c5b0() - start;
 			if (((CAR_ENTITY *)car_en->data)->total_interpolant > limit)
 				increase += 1.0f * game_delta_time * strength;
@@ -245,12 +245,12 @@ float get_offset_from_racing_line_ahead(ENTITY *car_en, float offset)
 {
 	int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
 	float target_offset = ((CAR_ENTITY *)car_en->data)->racing_line_offset + offset;
-	float interpolant = ((CAR_ENTITY *)car_en->data)->speed * data_8f9e70->one_over_length
+	float interpolant = ((CAR_ENTITY *)car_en->data)->speed * do_not_use_externd_ai_track->one_over_length
 		+ ((CAR_ENTITY *)car_en->data)->total_interpolant;
 
 	interpolant = normalise_interpolant(interpolant);
-	vertex = func_528750(interpolant, vertex);
-	return target_offset - func_529d60(interpolant, vertex);
+	vertex = calc_current_vertex(interpolant, vertex);
+	return target_offset - get_racing_line_offset_from_interpolant(interpolant, vertex);
 }
 
 // FUNCTION: 0x4ea5d0
@@ -277,8 +277,8 @@ int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *percep
 
 		vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
 		distance = (float)fabs((((CAR_ENTITY *)car_ahead_en->data)->total_interpolant
-			- ((CAR_ENTITY *)car_en->data)->total_interpolant) * data_8f9e70->length);
-		follow = data_8f9e70->radius[vertex] > 100.0f;
+			- ((CAR_ENTITY *)car_en->data)->total_interpolant) * do_not_use_externd_ai_track->length);
+		follow = do_not_use_externd_ai_track->radius[vertex] > 100.0f;
 		follow |= 0.0f < distance && distance < 30.0f;
 		if (always || follow)
 		{
@@ -290,7 +290,7 @@ int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *percep
 			car_width = CAR_WIDTH(car_en);
 			car_offset = get_car_offset_from_centre_line(car_en);
 			car_ahead_offset = get_car_offset_from_centre_line(car_ahead_en);
-			track_width = MIN(data_8f9e70->track_width[vertex_ahead], data_8f9e70->track_width[vertex]);
+			track_width = MIN(do_not_use_externd_ai_track->track_width[vertex_ahead], do_not_use_externd_ai_track->track_width[vertex]);
 			limit = track_width * 0.5f;
 			half_width = car_width * 0.5f;
 			limit -= half_width;
@@ -306,7 +306,7 @@ int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *percep
 				/* Never used again: the compiler drops the assignment and only its test is left in the exe. What is assigned is a guess
 				   (it reads something at `vertex`, which decides the stack slots). */
 				if (max_offset > limit)
-					limit = data_8f9e70->track_width[vertex] * 0.5f;
+					limit = do_not_use_externd_ai_track->track_width[vertex] * 0.5f;
 				action->desired_offset = CLAMP(action->desired_offset, -max_offset, max_offset);
 				if (perceptions->obstacle_alongside)
 				{
@@ -373,7 +373,7 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 
 				follow_car_ahead(follower, leader, perceptions, action, 1);
 				distance = get_track_distance_between_car_and_car_ahead(follower, leader);
-				if (10.0f * data_8f9e70->one_over_length >= distance || data_8f9e70->length * 0.5f <= distance)
+				if (10.0f * do_not_use_externd_ai_track->one_over_length >= distance || do_not_use_externd_ai_track->length * 0.5f <= distance)
 					action->speed_limit = 0.0f;
 				else
 				{
@@ -394,14 +394,14 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 				int vertex;
 				float ahead = MAX(1.0f, speed);
 
-				interpolant = ((CAR_ENTITY *)car_en->data)->interpolant + ahead * data_8f9e70->one_over_length;
+				interpolant = ((CAR_ENTITY *)car_en->data)->interpolant + ahead * do_not_use_externd_ai_track->one_over_length;
 				interpolant = normalise_interpolant(interpolant);
 				vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
-				vertex = func_528750(interpolant, vertex);
-				line_offset = data_8f9e70->racing_line_offset[vertex];
+				vertex = calc_current_vertex(interpolant, vertex);
+				line_offset = do_not_use_externd_ai_track->racing_line_offset[vertex];
 				action->desired_offset = func_4f51a0(car_en) - line_offset;
 				if (((CAR_ENTITY *)leader->data)->total_interpolant - ((CAR_ENTITY *)follower->data)->total_interpolant
-					> data_8f9e70->one_over_length * 30.0f)
+					> do_not_use_externd_ai_track->one_over_length * 30.0f)
 				{
 					if (relative_speed > -5.0)
 						action->speed_limit = ((CAR_ENTITY *)follower->data)->speed - 2.5f;
@@ -430,7 +430,7 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 
 	car_behind = get_nearest_car_to_car(car_en, 2);
 	if (((CAR_ENTITY *)car_behind->data)->control_type == 5 && (distance = (float)fabs((((CAR_ENTITY *)car_en->data)->total_interpolant
-		- ((CAR_ENTITY *)car_behind->data)->total_interpolant) * data_8f9e70->length)) < 200.0f)
+		- ((CAR_ENTITY *)car_behind->data)->total_interpolant) * do_not_use_externd_ai_track->length)) < 200.0f)
 	{
 		float half_width;
 		int vertex_behind = ((CAR_ENTITY *)car_behind->data)->current_vertex;
@@ -440,7 +440,7 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 
 		car_offset = get_car_offset_from_centre_line(car_en);
 		car_behind_offset = get_car_offset_from_centre_line(car_behind);
-		track_width = MIN(data_8f9e70->track_width[vertex_behind], data_8f9e70->track_width[vertex]);
+		track_width = MIN(do_not_use_externd_ai_track->track_width[vertex_behind], do_not_use_externd_ai_track->track_width[vertex]);
 		old_offset = action->desired_offset;
 		limit = track_width * 0.5f;
 		half_width = car_width * 0.5f;

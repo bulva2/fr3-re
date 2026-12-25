@@ -25,8 +25,8 @@ extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VE
 extern void func_4f7a30(int pool, INSTANCE_3D *instance);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
-extern int func_528750(float interpolant, int vertex);
-extern void func_5296c0(float interpolant, int index, float offset, VECTOR *position);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
 extern void insert_bonus_entity_into_update_list(ENTITY *en);
 
 SCENE_LIGHT red_bonus_light;
@@ -70,8 +70,8 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	INSTANCE_3D *object;
 	float a;
 
-	index = func_528750(interpolant, 0);
-	func_5296c0(interpolant, index, offset, &position);
+	index = calc_current_vertex(interpolant, 0);
+	get_position_with_offset_on_centre_line(interpolant, index, offset, &position);
 	a = 10000.0f;
 	get_3d_ground_elevation(position, &a, &height, &normal, NULL);
 	position.y = height;

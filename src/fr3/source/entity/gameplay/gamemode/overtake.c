@@ -48,7 +48,7 @@ typedef struct
 	ENTITY *cars[MAXIMUM_CARS];		/* by race position */
 } OVERTAKE_DATA;
 
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern int func_49c5c0(void);
 extern int func_49c5e0(void);
@@ -116,7 +116,7 @@ void initialise_overtake_gameplay(void)
 	distance = 0.0f;
 	overtake_data.player_one = gameplay_get_player(0);
 	gameplay_park_all_ai_cars();
-	track_unit = data_8f9e70->data_4c;
+	track_unit = do_not_use_externd_ai_track->data_4c;
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 	loop = 0;
 	while (car)
@@ -305,7 +305,7 @@ void overtake_cars_passed(void)
 void overtake_reposition_car(ENTITY *car)
 {
 	ENTITY *leader = overtake_data.cars[0];
-	float spacing = data_8f9e70->data_4c * overtake_data.inrace_spacing;
+	float spacing = do_not_use_externd_ai_track->data_4c * overtake_data.inrace_spacing;
 	float interpolant = ((CAR_ENTITY *)leader->data)->interpolant;
 	float total_interpolant;
 	float offset;

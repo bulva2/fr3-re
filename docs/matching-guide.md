@@ -176,3 +176,10 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - A wrong grouping leaves traces in finished files: d3dcaps.c only matched with an odd cast until the struct was right.
 - A jump table in front of a small last function, with zeros or an epilogue before it, is a file of its own (mipmaps.c).
 - Coordinates written out in full in a macro's arguments moved the 75-instruction block edge to the right place (flip_screen_colour).
+
+## ai_track.c (Dec 26 2026)
+
+- Vector "scale" and "add" were two separate macros, each one comma expression. Four statements each, or all eight parts in one expression, left 18 to 111 instructions wrong in five functions.
+- A pointer parameter that loses its register to locals with equal savings: write the last block of assignments in both `if` branches. The compiler merges the copies, but the references count.
+- `target = a + b; target = CLAMP(target, ...);` fixed all slots with the natural declaration order; with the sum inside the macro 29,600 variants had failed.
+- Spline vertices are `int indices[4]`, not four locals. Tag readers: FR2's `eof` local and the final calculations after the loop.

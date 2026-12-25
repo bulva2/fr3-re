@@ -64,7 +64,7 @@ typedef struct
 	float length;
 } TRACK_LENGTH_DATA;
 
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern int get_car_model_drive_type(CAR_MODEL_CONTROL *car_model);
 extern void set_car_model_performance_tuning_value(CAR_MODEL_CONTROL *car_model, int type, float value);
@@ -273,7 +273,7 @@ void calculate_ai_car_catchup_values(void)
 				float pack_index;
 
 				distance_to_target = target_interpolant - CAR_DATA(car_en)->total_interpolant;
-				distance_to_target = -distance_to_target * data_8f9e70->length;
+				distance_to_target = -distance_to_target * do_not_use_externd_ai_track->length;
 				pack_index = get_car_pack_index(car_en, ai_count, player_count);
 				if (distance_to_target > 0.0f)
 				{

@@ -70,7 +70,7 @@ typedef struct
 	ENTITY *en;
 } RIGID_BODY;
 
-extern TRACK_DATA *data_8f9e70;
+extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
@@ -376,7 +376,7 @@ VECTOR func_4d7cf0(ENTITY *mounting_en)
 	if (current_state == 3)
 	{
 		MOUNTING_MOVE *move = (MOUNTING_MOVE *)((MOUNTING_ENTITY *)mounting_en->data)->data_b4;
-		float vertex_spacing = data_8f9e70->vertex_spacing;
+		float vertex_spacing = do_not_use_externd_ai_track->vertex_spacing;
 		float distance_left = move->distance - move->interpolant * vertex_spacing;
 		float step = move->speed * frame_time;
 

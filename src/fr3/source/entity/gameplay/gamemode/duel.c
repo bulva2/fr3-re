@@ -42,7 +42,7 @@ typedef struct
 	ENTITY *cars[MAXIMUM_DUEL_CARS];
 } DUEL_DATA;
 
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern int func_49c5c0(void);
 extern void func_49c900(int number_of_cars_beaten);
@@ -76,7 +76,7 @@ void initialise_duel_gameplay(void)
 	memset(&duel_data, 0, sizeof(duel_data));
 	duel_data.number_of_opponents = 1;
 	duel_data.number_of_cars = gameplay_count_cars();
-	duel_data.track_length = data_8f9e70->length;
+	duel_data.track_length = do_not_use_externd_ai_track->length;
 	duel_data.number_of_players = func_49c5c0();
 	duel_data.player_one = gameplay_get_player(0);
 	gameplay_park_all_ai_cars();
@@ -98,7 +98,7 @@ void initialise_duel_gameplay(void)
 		count++;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
-	distance = data_8f9e70->one_over_length * 20.0f;
+	distance = do_not_use_externd_ai_track->one_over_length * 20.0f;
 	duel_data.opponents[0] = gameplay_setup_next_car(duel_data.player_one, duel_data.opponent_ids[duel_data.next_opponent], distance, 0);
 	set_gameplay_per_lap_function_ptr(duel_per_lap);
 	set_gameplay_end_race_function_ptr(duel_end_race);
@@ -135,7 +135,7 @@ void duel_per_lap(ENTITY *sender)
 			qsort(duel_data.cars, duel_data.number_of_cars, sizeof(ENTITY *), gameplay_sort_by_position);
 			func_531430(duel_data.cars, duel_data.number_of_opponents + 1);
 			distance = 100.0f;
-			track_length = data_8f9e70->length;
+			track_length = do_not_use_externd_ai_track->length;
 			duel_data.number_of_opponents++;
 			for (opponent = 0; opponent < duel_data.number_of_opponents; opponent++)
 			{

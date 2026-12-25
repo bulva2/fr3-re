@@ -83,11 +83,11 @@ typedef struct
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define CAR_MODEL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->data_208)
 
-extern TRACK_DATA *data_8f9e70;
+extern TRACK_DATA *do_not_use_externd_ai_track;
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern int func_528750(float interpolant, int vertex);
-extern void func_5295d0(float interpolant, int vertex, VECTOR *tangent);
-extern float func_529d60(float interpolant, int vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_normal_on_racing_line_at_param(float interpolant, int vertex, VECTOR *tangent);
+extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 extern ENTITY *get_session_entity(void);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
@@ -121,7 +121,7 @@ float func_4e8700(ENTITY *car_en, float radius, int vertex)
 	else
 		downforce = car_model->downforce;
 	grip *= downforce;
-	grip += (float)sin(data_8f9e70->cambers[vertex]) * grip;
+	grip += (float)sin(do_not_use_externd_ai_track->cambers[vertex]) * grip;
 	second_speed = (float)sqrt(MAX(grip, 1.0f) * radius);
 	return second_speed;
 }
@@ -164,10 +164,10 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 	*target_distance = FLT_MAX;
 	while (distance_checked < distance_to_check)
 	{
-		if (test_vertex >= data_8f9e70->number_of_vertices)
-			test_vertex -= data_8f9e70->number_of_vertices;
-		test_radius = data_8f9e70->radii[test_vertex];
-		test_ipos = data_8f9e70->interpolants[test_vertex];
+		if (test_vertex >= do_not_use_externd_ai_track->number_of_vertices)
+			test_vertex -= do_not_use_externd_ai_track->number_of_vertices;
+		test_radius = do_not_use_externd_ai_track->radii[test_vertex];
+		test_ipos = do_not_use_externd_ai_track->interpolants[test_vertex];
 		radius = (float)fabs(test_radius * radius_modifier);
 		if (radius < smallest_radius)
 		{
@@ -175,10 +175,10 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 			target_speed = func_4e8700(car_en, radius, test_vertex);
 			desired_acc = target_speed - current_speed;
 			if (test_ipos > car_interpolant || test_vertex == current_vertex)
-				distance_to_radius = (test_ipos - car_interpolant) * data_8f9e70->length;
+				distance_to_radius = (test_ipos - car_interpolant) * do_not_use_externd_ai_track->length;
 			else
-				distance_to_radius = (test_ipos + 1.0f - car_interpolant) * data_8f9e70->length;
-			distance_to_radius -= data_8f9e70->vertex_distance;
+				distance_to_radius = (test_ipos + 1.0f - car_interpolant) * do_not_use_externd_ai_track->length;
+			distance_to_radius -= do_not_use_externd_ai_track->vertex_distance;
 			if (desired_acc < 0.0f)
 				calc_braking_time_and_distance(car_en, current_speed, target_speed, max_dcc, dcc_avail, time_to_max_braking,
 					&time_required_to_change_speed, &distance_required_to_change_speed);
@@ -188,7 +188,7 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 				*target_vertex = test_vertex;
 			}
 		}
-		distance_checked += data_8f9e70->vertex_distance;
+		distance_checked += do_not_use_externd_ai_track->vertex_distance;
 		test_vertex++;
 	}
 	if (smallest_acc < 0.0f)
@@ -227,10 +227,10 @@ float bh_calc_direction_dp(ENTITY *car_en)
 	VECTOR *car_zv = &CAR_DATA(car_en)->viewpoint.zv;
 	int car_cv = CAR_DATA(car_en)->current_vertex;
 
-	track_tangent.x = data_8f9e70->tangents[car_cv].x;
-	track_tangent.y = data_8f9e70->tangents[car_cv].y;
-	track_tangent.z = data_8f9e70->tangents[car_cv].z;
-	track_tangent.w = data_8f9e70->tangents[car_cv].w;
+	track_tangent.x = do_not_use_externd_ai_track->tangents[car_cv].x;
+	track_tangent.y = do_not_use_externd_ai_track->tangents[car_cv].y;
+	track_tangent.z = do_not_use_externd_ai_track->tangents[car_cv].z;
+	track_tangent.w = do_not_use_externd_ai_track->tangents[car_cv].w;
 	return vector_xyz_dot_product_function(car_zv, &track_tangent);
 }
 
@@ -247,7 +247,7 @@ float get_car_offset_from_centre_line(ENTITY *car_en)
 float get_shortest_track_distance_between_cars(ENTITY *en, ENTITY *en_ahead)
 {
 	float z_distance_between;
-	float track_length = data_8f9e70->length;
+	float track_length = do_not_use_externd_ai_track->length;
 	float ip1 = CAR_DATA(en)->total_interpolant;
 	float ip2 = CAR_DATA(en_ahead)->total_interpolant;
 
@@ -274,7 +274,7 @@ float get_track_distance_between_car_and_car_ahead(ENTITY *en, ENTITY *en_ahead)
 	float track_length;
 	float z_distance_between;
 
-	track_length = data_8f9e70->length;
+	track_length = do_not_use_externd_ai_track->length;
 	ip1 = CAR_DATA(en)->total_interpolant;
 	ip2 = CAR_DATA(en_ahead)->total_interpolant;
 	z_distance_between = (ip2 - ip1) * track_length;
@@ -306,7 +306,7 @@ void get_car_dimensions_on_track(ENTITY *car_en, float *width, float *length)
 	interpolant = CAR_DATA(car_en)->interpolant;
 	car_xv = &CAR_DATA(car_en)->viewpoint.xv;
 	car_zv = &CAR_DATA(car_en)->viewpoint.zv;
-	func_5295d0(interpolant, current_vertex, &normal);
+	get_normal_on_racing_line_at_param(interpolant, current_vertex, &normal);
 	xv_dp = (float)fabs(vector_xyz_dot_product_function(&normal, car_xv));
 	zv_dp = (float)fabs(vector_xyz_dot_product_function(&normal, car_zv));
 	if (length)
@@ -357,20 +357,20 @@ float func_4e8db0(ENTITY *car_en, ENTITY *obstacle)
 	car_zv = &CAR_DATA(car_en)->viewpoint.zv;
 	car_speed = CAR_DATA(car_en)->speed;
 	current_vertex = CAR_DATA(car_en)->current_vertex;
-	track_tangent.x = data_8f9e70->tangents[current_vertex].x;
-	track_tangent.y = data_8f9e70->tangents[current_vertex].y;
-	track_tangent.z = data_8f9e70->tangents[current_vertex].z;
-	track_tangent.w = data_8f9e70->tangents[current_vertex].w;
+	track_tangent.x = do_not_use_externd_ai_track->tangents[current_vertex].x;
+	track_tangent.y = do_not_use_externd_ai_track->tangents[current_vertex].y;
+	track_tangent.z = do_not_use_externd_ai_track->tangents[current_vertex].z;
+	track_tangent.w = do_not_use_externd_ai_track->tangents[current_vertex].w;
 	dp = vector_xyz_dot_product_function(car_zv, &track_tangent);
 	speed_sign = SIGN(dp);
 	car_speed *= speed_sign;
 	car_zv = &CAR_DATA(obstacle)->viewpoint.zv;
 	obstacle_speed = CAR_DATA(obstacle)->speed;
 	current_vertex = CAR_DATA(obstacle)->current_vertex;
-	track_tangent.x = data_8f9e70->tangents[current_vertex].x;
-	track_tangent.y = data_8f9e70->tangents[current_vertex].y;
-	track_tangent.z = data_8f9e70->tangents[current_vertex].z;
-	track_tangent.w = data_8f9e70->tangents[current_vertex].w;
+	track_tangent.x = do_not_use_externd_ai_track->tangents[current_vertex].x;
+	track_tangent.y = do_not_use_externd_ai_track->tangents[current_vertex].y;
+	track_tangent.z = do_not_use_externd_ai_track->tangents[current_vertex].z;
+	track_tangent.w = do_not_use_externd_ai_track->tangents[current_vertex].w;
 	dp = vector_xyz_dot_product_function(car_zv, &track_tangent);
 	speed_sign = SIGN(dp);
 	obstacle_speed *= speed_sign;
@@ -395,7 +395,7 @@ int find_nearest_approach(ENTITY *car_en, ENTITY *obstacle, AI_PERCEPTION *car_p
 	ip_diff = ip1 > ip2 ? ip2 + 1.0f : ip2;
 	ip_diff -= ip1;
 	combined_half_length = (CAR_MODEL_DATA(car_en)->body->length + CAR_MODEL_DATA(obstacle)->body->length) * 0.5f;
-	distance_between = ip_diff * data_8f9e70->length - combined_half_length;
+	distance_between = ip_diff * do_not_use_externd_ai_track->length - combined_half_length;
 	*relative_speed = func_4e8db0(car_en, obstacle);
 	if (*relative_speed > 0.0f)
 	{
@@ -439,7 +439,7 @@ void initialise_gap_data(GAP_DATA *gap_data, ENTITY *car_en)
 
 	session_en = get_session_entity();
 	car_current_vertex = CAR_DATA(car_en)->current_vertex;
-	gap_data->track_width = data_8f9e70->widths[car_current_vertex];
+	gap_data->track_width = do_not_use_externd_ai_track->widths[car_current_vertex];
 	gap_data->x_max = gap_data->track_width * 0.5f;
 	gap_data->x_min = -gap_data->track_width * 0.5f;
 	gap_data->number_of_cars = NUMBER_OF_GAP_CARS;
@@ -524,7 +524,7 @@ void calculate_preliminary_obstacles(GAP_DATA *gap_data, ENTITY *car_en)
 			target_car_body_data = CAR_MODEL_DATA(target_car)->body;
 			combined_half_length = (car_body_data->length + target_car_body_data->length) * 0.5f;
 			distance_between_cars = get_track_distance_between_car_and_car_ahead(car_en, target_car);
-			distance_behind = data_8f9e70->length - distance_between_cars;
+			distance_behind = do_not_use_externd_ai_track->length - distance_between_cars;
 			if (distance_behind <= combined_half_length)
 				distance_between_cars = distance_behind;
 			if (distance_between_cars < 500.0f)
@@ -538,7 +538,7 @@ void calculate_preliminary_obstacles(GAP_DATA *gap_data, ENTITY *car_en)
 				distance_to_offset += clearance;
 				car_gap_data->x_min = target_car_offset - distance_to_offset;
 				car_gap_data->x_max = target_car_offset + distance_to_offset;
-				half_track_width = data_8f9e70->widths[target_car_current_vertex] * 0.5f;
+				half_track_width = do_not_use_externd_ai_track->widths[target_car_current_vertex] * 0.5f;
 				if (car_gap_data->x_min >= 0.0f)
 				{
 					if (car_gap_data->x_min > half_track_width)
@@ -630,7 +630,7 @@ void calculate_approach_times_and_nearest_obstacle(GAP_DATA *gap_data, ENTITY *c
 				int obstacle_vertex;
 
 				obstacle_vertex = CAR_DATA(car_gap_data->car)->current_vertex;
-				half_track_width = data_8f9e70->widths[obstacle_vertex] * 0.5f;
+				half_track_width = do_not_use_externd_ai_track->widths[obstacle_vertex] * 0.5f;
 				if (half_track_width < gap_data->x_max)
 					gap_data->x_max = half_track_width;
 				if (-half_track_width > gap_data->x_min)
@@ -707,10 +707,10 @@ void get_car_predictive_offsets(GAP_DATA *gap_data, ENTITY *car_en, AI_PERCEPTIO
 
 				if (lookahead_distance > 0.0f && lookahead_distance < 1000.0f)
 				{
-					lookahead_interpolant += lookahead_distance * data_8f9e70->one_over_length * 0.5f;
+					lookahead_interpolant += lookahead_distance * do_not_use_externd_ai_track->one_over_length * 0.5f;
 					lookahead_interpolant = normalise_interpolant(lookahead_interpolant);
 				}
-				rl_offset_at_lookahead = func_529d60(lookahead_interpolant, func_528750(lookahead_interpolant,
+				rl_offset_at_lookahead = get_racing_line_offset_from_interpolant(lookahead_interpolant, calc_current_vertex(lookahead_interpolant,
 					CAR_DATA(car_gap_data->car)->current_vertex));
 				if (CAR_DATA(car_gap_data->car)->data_1f8 != 8)
 					add_offset_at_lookahead = CAR_DATA(car_gap_data->car)->offset;
@@ -929,18 +929,18 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 				float distance = (float)fabs(CAR_DATA(car_en)->speed) * perceptions->time_until_obstacle_approach;
 
 				la_distance = MAX(distance, 0.0f);
-				la_ip = CAR_DATA(perceptions->obstacle)->interpolant + la_distance / data_8f9e70->length;
+				la_ip = CAR_DATA(perceptions->obstacle)->interpolant + la_distance / do_not_use_externd_ai_track->length;
 				la_ip = normalise_interpolant(la_ip);
-				la_vertex = func_528750(la_ip, obstacle_current_vertex);
+				la_vertex = calc_current_vertex(la_ip, obstacle_current_vertex);
 			}
 			else
 			{
 				la_distance = get_steering_lookahead_distance(car_en);
-				la_ip = car_interpolant + la_distance * data_8f9e70->one_over_length;
+				la_ip = car_interpolant + la_distance * do_not_use_externd_ai_track->one_over_length;
 				la_ip = normalise_interpolant(la_ip);
-				la_vertex = func_528750(la_ip, current_vertex);
+				la_vertex = calc_current_vertex(la_ip, current_vertex);
 			}
-			track_offset = func_529d60(la_ip, la_vertex);
+			track_offset = get_racing_line_offset_from_interpolant(la_ip, la_vertex);
 			if (la_distance < 1000.0f)
 			{
 				if (gap_index == car_current_gap)
@@ -1004,7 +1004,7 @@ int get_car_inside_chosen_gap(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	int current_vertex = CAR_DATA(car_en)->current_vertex;
 	float interpolant = CAR_DATA(car_en)->interpolant;
 
-	func_5295d0(interpolant, current_vertex, &normal);
+	get_normal_on_racing_line_at_param(interpolant, current_vertex, &normal);
 	lateral_speed = vector_xyz_dot_product_function(&CAR_DATA(car_en)->velocity, &normal);
 	if (perceptions->obstacle)
 		lateral_speed = vector_xyz_dot_product_function(&CAR_DATA(perceptions->obstacle)->velocity, &normal);

@@ -74,7 +74,7 @@ typedef struct
 	float boost_power;
 } CAR_MODEL;
 
-extern TRACK_DATA *data_8f9e70;
+extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
@@ -97,9 +97,9 @@ extern void initialise_car_model(CAR_MODEL *model, float total_interpolant, floa
 extern void clear_car_model_inputs(CAR_MODEL *model);
 extern void start_car_model_super_start(CAR_MODEL *model, int type);
 extern void set_car_model_performance_tuning_value(CAR_MODEL *model, int type, float value);
-extern int func_528750(float interpolant, int vertex);
-extern void func_529620(float interpolant, int vertex, VECTOR *position);
-extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
+extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern void func_52da90(int player);
 extern void func_52dac0(void (*function)(ENTITY *car, int player));
 extern void func_52e010(float time, wchar_t *buffer);
@@ -144,7 +144,7 @@ void func_4f44d0(void)
 	int team;
 
 	memset(&relay_data, 0, sizeof(relay_data));
-	relay_data.track_length = data_8f9e70->vertex_spacing;
+	relay_data.track_length = do_not_use_externd_ai_track->vertex_spacing;
 	relay_data.number_of_players = func_49c5c0();
 	relay_data.number_of_cars = func_49c5e0();
 	relay_data.number_of_laps = relay_data.number_of_cars / 2;
@@ -165,7 +165,7 @@ void func_4f44d0(void)
 			relay_data.current_car[team++] = car_en;
 	}
 	relay_deactivate_waiting_cars();
-	relay_data.trigger_interpolant = 1.0f - data_8f9e70->track_unit * 75.0f;
+	relay_data.trigger_interpolant = 1.0f - do_not_use_externd_ai_track->track_unit * 75.0f;
 	create_trigs_entity(3, relay_data.trigger_interpolant, 0.0f, 0.0f, 1);
 	set_gameplay_per_frame_function_ptr(relay_per_frame);
 	set_gameplay_drafting_function_ptr(relay_partner_start);
@@ -423,30 +423,30 @@ void relay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpolant
 
 	model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0;
 	distance = speed * 1.5f;
-	next_interpolant = distance / data_8f9e70->vertex_spacing;
+	next_interpolant = distance / do_not_use_externd_ai_track->vertex_spacing;
 	next_interpolant += interpolant;
 	next_interpolant = normalise_interpolant(next_interpolant);
-	vertex = func_528750(next_interpolant, 0);
-	func_529960(next_interpolant, vertex, &tangent);
-	curvature = data_8f9e70->vertex_curvature[vertex];
+	vertex = calc_current_vertex(next_interpolant, 0);
+	get_tangent_on_centre_line_at_param(next_interpolant, vertex, &tangent);
+	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
 	car_offset = func_4e15a0(target);
 	((CAR_ENTITY *)car_en->data)->data_108 = car_offset;
 	next_speed = func_4e8700(car_en, curvature, vertex);
-	vertex = func_528750(interpolant, 0);
-	func_529960(interpolant, vertex, &tangent);
-	curvature = data_8f9e70->vertex_curvature[vertex];
+	vertex = calc_current_vertex(interpolant, 0);
+	get_tangent_on_centre_line_at_param(interpolant, vertex, &tangent);
+	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
 	car_offset = func_4e15a0(target);
 	((CAR_ENTITY *)car_en->data)->data_108 = car_offset;
 	this_speed = func_4e8700(car_en, curvature, vertex);
 	model->data_44 = 0;
 	new_speed = this_speed < next_speed ? this_speed : next_speed;
 	speed = new_speed < speed ? new_speed : speed;
-	vertex = func_528750(interpolant, 0);
-	func_529620(interpolant, vertex, &position);
-	look_ahead = data_8f9e70->track_unit * 50.0f + interpolant;
+	vertex = calc_current_vertex(interpolant, 0);
+	get_position_on_centre_line_from_param(interpolant, vertex, &position);
+	look_ahead = do_not_use_externd_ai_track->track_unit * 50.0f + interpolant;
 	look_ahead = normalise_interpolant(look_ahead);
-	vertex = func_528750(look_ahead, 0);
-	func_529620(look_ahead, vertex, &next_position);
+	vertex = calc_current_vertex(look_ahead, 0);
+	get_position_on_centre_line_from_param(look_ahead, vertex, &next_position);
 	direction.x = next_position.x;
 	direction.x -= position.x;
 	direction.y = next_position.y;

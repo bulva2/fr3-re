@@ -69,12 +69,12 @@ char *camera_level_type_names[] =
 };
 
 extern float game_delta_time;
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern char *get_3d_scene_camera_name(struct CAMERA_DATA_STRUCT *camera_data, object_3d_id_number id);
 extern VECTOR func_4e50e0(ENTITY *subject);
 extern VECTOR get_mounting_offset(ENTITY *mounting_en);
-extern int func_528750(float interpolant, int vertex);
-extern void func_529620(float interpolant, int vertex, VECTOR *position);
+extern int calc_current_vertex(float interpolant, int vertex);
+extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern int func_52da70(void);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
@@ -366,7 +366,7 @@ VECTOR func_4d55a0(ENTITY *camera_en)
 	ENTITY *mounting_en = CHILD(camera_en, LIST_TYPE_CAMERA_MOUNTING);
 	MOUNTING_ENTITY *mounting = mounting_en->data;
 	float interpolant = ((MOUNTING_ENTITY *)mounting_en->data)->interpolant;
-	float length = data_8f9e70->length;
+	float length = do_not_use_externd_ai_track->length;
 	VECTOR offset = ((CAMERA_ENTITY *)camera_en->data)->offset;
 	float distance = offset.z;
 	int vertex;
@@ -378,9 +378,9 @@ VECTOR func_4d55a0(ENTITY *camera_en)
 		interpolant -= 1.0f;
 	else if (interpolant < 0.0f)
 		interpolant += 1.0f;
-	vertex = func_528750(interpolant, 0);
+	vertex = calc_current_vertex(interpolant, 0);
 	VECTOR_CLEAR(position);
-	func_529620(interpolant, vertex, &position);
+	get_position_on_centre_line_from_param(interpolant, vertex, &position);
 	offset.z = 0.0f;
 	((CAMERA_ENTITY *)camera_en->data)->offset = offset;
 	subject_offset = func_4d5320(camera_en);

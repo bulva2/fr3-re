@@ -50,11 +50,11 @@ typedef struct
 	float one_over_length;
 } TRACK_LENGTH_DATA;
 
-extern TRACK_LENGTH_DATA *data_8f9e70;
+extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action, float speed);
-extern int func_528750(float interpolant, int vertex);
+extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_with_offset_on_racing_line(float param, int start_vertex, float offset, VECTOR *position, int limiting_flag);
 extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
 	float time_to_max_braking, float *lookahead_time, float *lookahead_distance);
@@ -98,9 +98,9 @@ void calculate_ai_racing_steering(ENTITY *car_en, AI_ACTION *action)
 			lookahead_distance = action->steering_lookahead_distance;
 		else
 			lookahead_distance = get_steering_lookahead_distance(car_en);
-		la_interpolant = lookahead_distance * data_8f9e70->one_over_length + interpolant;
+		la_interpolant = lookahead_distance * do_not_use_externd_ai_track->one_over_length + interpolant;
 		la_interpolant = normalise_interpolant(la_interpolant);
-		la_vertex = func_528750(la_interpolant, current_vertex);
+		la_vertex = calc_current_vertex(la_interpolant, current_vertex);
 		get_position_with_offset_on_racing_line(la_interpolant, la_vertex, action->desired_offset, &target_position, 0);
 		action->steering.x = target_position.x - car_position.x;
 		action->steering.y = target_position.y - car_position.y;
