@@ -101,3 +101,4 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 | phy_dbg.c 0x508e50, 0x50ad80 | which loops share a counter or a pointer pair comes from a search | medium |
 - `src/unnamed/boosteff.c` 0x45d590 draw_boost_effect: only the height has a local of its own. 0x45d150 initialise_boost_ray: the declaration order comes from a search, and which of the vector's steps have a local (`sum`, `length`, `half_width`) is the simplest form that matched.
 - `src/unnamed/d3dcaps.c` 0x413ef0 read_d3d_capabilities: the two alpha flags are cleared by copying `alpha_flip` (0 there). 0x414190 check_d3d_formats: the cast to `unsigned char`, `back_buffer_format` and `result` for CreateQuery came from a search.
+- `src/modules5/graphics/pc/playmov.c` func_426d10, create_movie_screens, draw_movie_rectangle, func_427570: the order of the local declarations came from a search. The names of its uninitialised globals were chosen so that their hashes ascend.
