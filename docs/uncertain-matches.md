@@ -93,3 +93,4 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 | effwrap.c `build_fullscreen_effect_buffers` (0x44e790) | `pixel_width = -1.0f; pixel_width /= width;` in two statements and three locals at function scope, only for the stack slots | low |
 | leafdraw.c `func_471010` (0x471010) | only the order: `w` is the first component of each corner, and `position.x = position.x - ..` next to `position.y -= ..`; both only for the stack slots | low |
 | 3dshadow.c `draw_shadow_geometry` (0x448420) | `light_direction = &light;` (the parameter reused for the transformed direction): one address-of without a new variable is certain, but `vp = &view;` or `vp = &matrix;` give the same bytes | medium |
+| bh_prcv.c 0x4e9180 | `int number_of_cars = 0;` is overwritten by 6 later; without it 4 instructions differ | medium |

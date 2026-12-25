@@ -175,7 +175,7 @@ extern void func_415180(void);
 extern void set_d3d_material(RGB_COLOUR colour, RGB_COLOUR emissive);
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern TEXTURE *FUN_004182f0(void);
+extern TEXTURE *func_4182f0(void);
 extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
 extern void FUN_00427a00(int first_constant, int number_of_constants);
 extern void get_4d_projection_matrix(VIEWPOINT *m, float hither, float yonder, float width_view_angle, float height_view_angle);
@@ -464,7 +464,7 @@ void func_441410(int perspective)
 	if (active_3d_environment)
 	{
 		D3DVIEWPORT9 viewport;
-		TEXTURE *render_target = FUN_004182f0();
+		TEXTURE *render_target = func_4182f0();
 
 		float_to_int(active_3d_environment->xmin, (int *)&viewport.x);
 		float_to_int(active_3d_environment->ymin, (int *)&viewport.y);

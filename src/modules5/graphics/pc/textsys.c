@@ -25,11 +25,11 @@ extern void initialise_pixel_formats(void);
 extern void *func_417f90(void);
 extern void *create_texture_map(int a, int b, int c, int d, int e, int f);
 extern void func_417f70(void *p);
-extern int FUN_00417dc0(void *p, int flag);
+extern int func_417dc0(void *p, int flag);
 extern int func_417fa0(void *p);
 extern char *func_417fb0(void *p);
 extern int func_417d80(void *p);
-extern void FUN_00417f10(void *p, int flag);
+extern void func_417f10(void *p, int flag);
 
 int textsys_state_11;
 int textsys_state_10;
@@ -81,7 +81,7 @@ int FUN_00423d60(void)
 	textsys_state_11 = (int)create_texture_map(8, 8, 1, 1, 0, 0);
 	*(unsigned char *)(textsys_state_11 + 0xb) &= 0x87;
 	func_417f70((void *)textsys_state_11);
-	if (FUN_00417dc0((void *)textsys_state_11, 0))
+	if (func_417dc0((void *)textsys_state_11, 0))
 	{
 		char *pixels = func_417fb0((void *)textsys_state_11);
 		int height;
@@ -94,12 +94,12 @@ int FUN_00423d60(void)
 			memset(pixels, 0xff, height);
 			pixels += stride;
 		}
-		FUN_00417f10((void *)textsys_state_11, 0);
+		func_417f10((void *)textsys_state_11, 0);
 	}
 	textsys_state_10 = (int)create_texture_map(8, 8, 1, 1, 0, 0);
 	*(unsigned char *)(textsys_state_10 + 0xb) &= 0x87;
 	func_417f70((void *)textsys_state_10);
-	if (FUN_00417dc0((void *)textsys_state_10, 0))
+	if (func_417dc0((void *)textsys_state_10, 0))
 	{
 		char *pixels2 = func_417fb0((void *)textsys_state_10);
 		int height2;
@@ -112,7 +112,7 @@ int FUN_00423d60(void)
 			memset(pixels2, 0, height2);
 			pixels2 += stride2;
 		}
-		FUN_00417f10((void *)textsys_state_10, 0);
+		func_417f10((void *)textsys_state_10, 0);
 	}
 	func_417f70(context);
 	return 1;

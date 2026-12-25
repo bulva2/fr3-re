@@ -123,7 +123,7 @@ extern D3D_STATE data_5b36f4;
 
 extern void func_413830(void);
 extern void func_413b20(void (*release)(void), void (*restore)(void));
-extern TEXTURE *FUN_004182f0(void);
+extern TEXTURE *func_4182f0(void);
 extern void func_418280(TEXTURE *texture);
 extern void func_4281d0(int a);
 extern void func_428040(int a);
@@ -655,7 +655,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		case EFFECT_SURFACE_NONE:
 			break;
 		case EFFECT_SURFACE_SCREEN:
-			render_target = FUN_004182f0();
+			render_target = func_4182f0();
 			if (render_target)
 				func_418280(render_target);
 			else if (data_5b36f4.screen_surface)
@@ -685,7 +685,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		case EFFECT_SURFACE_NONE:
 			break;
 		case EFFECT_SURFACE_SCREEN:
-			render_target = FUN_004182f0();
+			render_target = func_4182f0();
 			if (render_target)
 			{
 				set_d3d_texture(0, render_target->texture);
@@ -827,7 +827,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 	set_d3d_texture(3, NULL);
 	if (restore_target)
 	{
-		render_target = FUN_004182f0();
+		render_target = func_4182f0();
 		if (render_target)
 			func_418280(render_target);
 		else if (data_5b36f4.screen_surface)

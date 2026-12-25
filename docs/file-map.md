@@ -62,7 +62,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 51 | `414e90-4154a1` | 14 | 14 | ? | unnamed/d3dflush.c |
 | 52 | `4154b0-416a96` | 49 | 49 | ? | modules5/graphics/pc/d3dstate.c |
 | 53 | `416aa0-416ff2` | 6 | 4 | ? | modules5/graphics/pc/d3dvert.c |
-| 54 | `417000-418c41` | 42 |  | \modules5\graphics\pc\screens.c | modules5/graphics/pc/screens.c |
+| 54 | `417000-418c41` | 42 | 42 | \modules5\graphics\pc\screens.c | modules5/graphics/pc/screens.c |
 | 55 | `418c50-41a84c` | 11 |  | ? | modules5/graphics/pc/line.c |
 | 56 | `41a850-41ad0c` | 9 | 9 | ? | unnamed/pixel.c |
 | 57 | `41ad10-41b9f1` | 16 | 16 | ? | unnamed/textpix.c |
@@ -79,7 +79,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 68 | `425400-425737` | 1 | 1 | ? | unnamed/tga.c |
 | 69 | `425740-42593c` | 6 | 6 | ? | unnamed/viewport.c |
 | 70 | `425940-425a58` | 3 | 3 | ? | unnamed/at425940.c |
-| 71 | `425a60-428287` | 36 |  | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c |  |
+| 71 | `425a60-428287` | 36 |  | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c | modules5/graphics/pc/playmov.c |
 | 72 | `428290-428e0b` | 15 | 15 | \modules5\graphics\pc\pshader.c + \modules5\graphics\pc\undxtc.c | modules5/graphics/pc/pshader.c, modules5/graphics/pc/undxtc.c |
 | 73 | `428e10-428ebb` | 2 | 2 | ? | modules5/graphics/pc/d3dxface.c |
 | 74 | `428ec0-428fbf` | 2 | 2 | ? | unnamed/at428ec0.c |
@@ -133,7 +133,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 122 | `440ec0-443549` | 43 | 43 | ? | modules5/3d/pc/3dobject.c, modules5/3d/pc/3dobjtex.c |
 | 123 | `443550-445125` | 34 | 34 | ? | modules5/3d/pc/3dobjvb.c |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
-| 125 | `445600-447c5e` | 31 |  | ? |  |
+| 125 | `445600-447c5e` | 31 |  | ? | modules5/3d/pc/3dflares.c |
 | 126 | `447c60-4493a9` | 20 | 20 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c, modules5/3d/pc/3dshadow.c |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
 | 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
@@ -399,7 +399,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 388 | `4df600-4df756` | 4 | 4 | ? | unnamed/cr_funcs.c |
 | 389 | `4df760-4dfa54` | 4 | 4 | ? | fr3/source/entity/mobile/vehicle/car/cr_init.c |
 | 390 | `4dfa60-4dfebb` | 11 | 11 | ? | unnamed/cr_list.c |
-| 391 | `4dfec0-4e2093` | 24 |  | \fr3\source\entity\mobile\vehicle\car\cr_updt.c |  |
+| 391 | `4dfec0-4e2093` | 24 |  | \fr3\source\entity\mobile\vehicle\car\cr_updt.c | fr3/source/entity/mobile/vehicle/car/cr_updt.c, unnamed/cr_ai.c, unnamed/cr_msgs.c, unnamed/ghost.c |
 | 392 | `4e20a0-4e210b` | 2 | 2 | ? | unnamed/gh_creat.c |
 | 393 | `4e2110-4e217b` | 3 | 3 | ? | unnamed/gh_draw.c |
 | 394 | `4e2180-4e23f8` | 5 | 5 | ? | unnamed/gh_dstry.c |

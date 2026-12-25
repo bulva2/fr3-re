@@ -81,6 +81,9 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **A pointer that already exists is reused** (3dshadow.c `draw_shadow_geometry`, 477 instructions, all right, only slots wrong): `light_direction = &light;` and then `light_direction->x`, with the *parameter* reused, creates one unnamed address temp and no code. A new `VECTOR *row` creates the temp *and* a named variable and stops at 7 wrong slots.
 - **Ask the model what is missing, not which order:** insert one unnamed entry at each place of the first list and solve. If one place gives 0, read what the neighbours are: the highest ids are the address-of temps (`&light`, `&matrix`), then the constants hoisted out of loops. Then try only the spellings that create that kind of temp (18 spellings, 40 seconds, after hours of declaration orders).
 - Argument types of callees (`int` against `unsigned long`) don't change the hoisted loop constants (all 16 combinations tried).
+- **Loops repeated several times: write them as one template and vary the template** (screens.c `func_4171d0`, six cube faces, 705 instructions, one variable in the wrong slot): a spelling changed in *all* copies at once was the answer, `255.0f * (0.5f + 0.5f * x)` instead of `(x * 0.5f + 0.5f) * 255.0f`: same code, other temps. Changing single copies had failed.
+- **Score displaced variables, not wrong slots:** the number of slots minus the longest ascending run. One misplaced variable shifts 33 others by 4 and looks like 34 errors.
+- Small float slots always written in pairs were arrays (`half_size[2]`, `scale[2]`; screens.c 0x418660, 40 to 0). A parameter kept in EBX until a later call is that call's third argument.
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 
