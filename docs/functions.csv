@@ -5094,7 +5094,7 @@ address,size,name,status,score
 0x004dfcd0,85,get_car_link_data,matching,100.00
 0x004dfd30,39,get_car_root_data,matching,100.00
 0x004dfd60,347,overload_car_list_functions,matching,100.00
-0x004dfec0,10,overload_car_message_responses,todo,
+0x004dfec0,10,overload_car_message_responses,matching,100.00
 0x004dfef0,397,FUN_004dfef0,todo,
 0x004e03e0,11,func_4e03e0,todo,
 0x004e03f0,101,FUN_004e03f0,todo,
@@ -6080,7 +6080,7 @@ address,size,name,status,score
 0x005104e0,2258,model_tyre_system,nonmatching,70.54
 0x00510dc0,274,model_wheel_skid_status,nonmatching,78.48
 0x00510ee0,1567,model_traction_system,nonmatching,79.86
-0x00511500,960,model_aerodynamics_system,nonmatching,85.71
+0x00511500,960,model_aerodynamics_system,nonmatching,93.38
 0x005118c0,480,car_model_automatic_gearbox,nonmatching,89.35
 0x00511aa0,98,move_steering_towards,nonmatching,73.56
 0x00511b10,116,get_model_engine_power,nonmatching,80.49

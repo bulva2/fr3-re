@@ -2770,18 +2770,21 @@ void model_traction_system(CAR_MODEL *car_model)
 float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *velocity, int apply_forces_flag)
 {
 	float wind_force;
-	float air_density;
-	DATABASE_BODY *body;
-	float offset;
-	float downforce_component;
-	CAR_STATE *car;
-	PHYSICS_AEROFOIL *aerofoil;
-	ENTITY *en;
-	VECTOR relative_wind_direction;
-	float air_speed;
+	float en_offset;
+	float effect;
 	float total_interpolant;
-	float range;
+	float air_speed;
+	VECTOR relative_wind_direction;
+	ENTITY *en;
+	CAR_STATE *car;
+	DATABASE_BODY *body;
+	VECTOR actual_force;
+	float offset_difference;
+	PHYSICS_AEROFOIL *aerofoil;
 	VECTOR model_relative_wind_direction;
+	float downforce_component;
+	float scale;
+	float offset;
 
 	car = CAR_STATE_PTR(car_model->physics->index);
 	body = (DATABASE_BODY *)car->control;
@@ -2798,27 +2801,15 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 			distance = get_track_distance_between_car_and_car_ahead(car_model->physics->en, en);
 			if (distance < 45.0f)
 			{
-				float en_offset;
-				float offset_difference;
-
 				en_offset = get_car_offset_from_centre_line(en);
 				offset_difference = (float)fabs(en_offset - offset);
 				if (offset_difference <= 2.0)
 				{
-					float value;
-					float effect;
-
 					if (distance > 22.5)
-					{
-						range = distance - 22.5f;
-						value = range / 22.5f;
-						effect = 1.0f - CLAMP(value, 0.0f, 1.0f);
-					}
+						effect = 1.0f - CLAMP((distance - 22.5f) / 22.5f, 0.0f, 1.0f);
 					else
 						effect = 1.0f;
-					value = offset_difference * 0.5f;
-					value = 1.0f - value;
-					effect *= CLAMP(value, 0.0f, 1.0f);
+					effect *= CLAMP(1.0f - offset_difference / 2.0f, 0.0f, 1.0f);
 					car_model->slip_streaming_effect = effect;
 					if (!iteration && func_501860() != 5 && (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER || CAR_DATA(car_model)->control_type == 1)
 						&& car_model->slip_streaming_effect > 0.0f && car_model->physics->active_flag)
@@ -2836,8 +2827,7 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	air_speed = vector_xyz_magnitude(&relative_wind_direction);
 	if (air_speed > 0.0f)
 		vector_xyz_normalise_given_magnitude_function(&relative_wind_direction, &relative_wind_direction, air_speed);
-	air_density = data_5948c0 * 0.5f;
-	wind_force = air_speed * air_speed * air_density;
+	wind_force = air_speed * air_speed * (data_5948c0 * 0.5f);
 	multiply_3d_transpose_matrix_vector(&model_relative_wind_direction, &car_model->physics->state->attitude[0], &relative_wind_direction);
 	downforce_component = 0.0f;
 	for (aerofoil = body->aerofoil_list; aerofoil; aerofoil = aerofoil->next)
@@ -2846,7 +2836,6 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 
 		if (dot < 0.0f)
 		{
-			VECTOR actual_force;
 			VECTOR position;
 
 			actual_force.x = body->model_cd_factor * wind_force * dot * aerofoil->area * aerofoil->normal.x;
@@ -2855,8 +2844,6 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 			downforce_component += actual_force.y;
 			if (apply_forces_flag)
 			{
-				float scale;
-
 				multiply_3d_matrix_vector(&actual_force, &car_model->physics->state->attitude[0], &actual_force);
 				vector_xyzw_interpolate_function(&position, &aerofoil->tl_position, &aerofoil->br_position, 0.5f);
 				multiply_3d_matrix_vector(&position, &car_model->physics->state->attitude[0], &position);

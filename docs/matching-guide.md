@@ -84,6 +84,7 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **Loops repeated several times: write them as one template and vary the template** (screens.c `func_4171d0`, six cube faces, 705 instructions, one variable in the wrong slot): a spelling changed in *all* copies at once was the answer, `255.0f * (0.5f + 0.5f * x)` instead of `(x * 0.5f + 0.5f) * 255.0f`: same code, other temps. Changing single copies had failed.
 - **Score displaced variables, not wrong slots:** the number of slots minus the longest ascending run. One misplaced variable shifts 33 others by 4 and looks like 34 errors.
 - Small float slots always written in pairs were arrays (`half_size[2]`, `scale[2]`; screens.c 0x418660, 40 to 0). A parameter kept in EBX until a later call is that call's third argument.
+- **A clamp's argument written out in the macro** (model.c 0x511500, one swapped slot pair for an hour and 7,000 variants): `effect *= CLAMP(1.0f - x / 2.0f, 0.0f, 1.0f);`, not `limit = 1.0f - ..; CLAMP(limit, ..)`. When a stand-in struct or an odd local is needed to get slots right, first undo all named intermediate values.
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 
