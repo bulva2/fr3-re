@@ -663,7 +663,7 @@ address,name,kind,first seen
 0x00427a00,FUN_00427a00_,code,src\modules5\3d\pc\3dobject.c
 0x00427b30,func_427b30_,code,src\modules5\graphics\pc\d3dwrap.c
 0x00428040,func_428040_,code,src\modules5\3d\pc\3dobjvb.c
-0x004281d0,func_4281d0_,code,src\modules5\3d\pc\effwrap.c
+0x004281d0,func_4281d0_,code,src\modules5\3d\pc\3dshadow.c
 0x00428290,set_pixel_shaders_enabled_,code,src\modules5\graphics\pc\pshader.c
 0x004282a0,initialise_pixel_shaders_,code,src\modules5\graphics\pc\pshader.c
 0x00428410,release_pixel_shaders_,code,src\modules5\graphics\pc\pshader.c
@@ -1425,11 +1425,13 @@ address,name,kind,first seen
 0x004479a0,func_4479a0_,code,src\unnamed\at469790.c
 0x00447a00,func_447a00_,code,src\unnamed\at469790.c
 0x00447a60,func_447a60_,code,src\unnamed\at469790.c
-0x00447c60,initialise_3d_shadows_,code,src\modules5\3d\pc\3dobjtex.c
-0x00447d60,deinitialise_3d_shadows_,code,src\modules5\3d\pc\3dobjtex.c
-0x00447d90,draw_3d_shadow_,code,src\fr3\source\app3d\app3d.c
-0x00448100,begin_3d_shadows_,code,src\fr3\source\app3d\app3d.c
-0x00448400,end_3d_shadows_,code,src\fr3\source\app3d\app3d.c
+0x00447c60,initialise_3d_shadows_,code,src\modules5\3d\pc\3dshadow.c
+0x00447d60,deinitialise_3d_shadows_,code,src\modules5\3d\pc\3dshadow.c
+0x00447d90,draw_3d_shadow_,code,src\modules5\3d\pc\3dshadow.c
+0x00448100,begin_3d_shadows_,code,src\modules5\3d\pc\3dshadow.c
+0x00448400,end_3d_shadows_,code,src\modules5\3d\pc\3dshadow.c
+0x00448420,draw_shadow_geometry_,code,src\modules5\3d\pc\3dshadow.c
+0x00448b20,set_shadow_vertices_,code,src\modules5\3d\pc\3dshadow.c
 0x00448c50,initialise_geometry_buffers_,code,src\modules5\3d\pc\3dgeobuf.c
 0x00448cd0,add_geometry_slot_,code,src\modules5\3d\pc\3dgeobuf.c
 0x00448d40,get_texture_hash_,code,src\modules5\3d\pc\3dgeobuf.c
@@ -7762,6 +7764,9 @@ address,name,kind,first seen
 0x0080555c,_skid_texture_v,data,src\modules5\3d\pc\3dskid.c
 0x0080a5c8,_data_80a5c8,data,src\modules5\effects\flares.c
 0x0081f61c,_data_81f61c,data,src\modules5\effects\flares.c
+0x0081f620,_shadow_view_matrix,data,src\modules5\3d\pc\3dshadow.c
+0x0081f660,_shadow_vertex_buffer,data,src\modules5\3d\pc\3dshadow.c
+0x0081f664,_shadow_instance,data,src\modules5\3d\pc\3dshadow.c
 0x0081f670,_geometry_surfaces,data,src\modules5\3d\pc\3dgeobuf.c
 0x0083f670,_translucent_surface_buffer,data,src\modules5\3d\pc\3dgeobuf.c
 0x00840a70,_object_slots,data,src\modules5\3d\pc\3dgeobuf.c

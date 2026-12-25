@@ -591,7 +591,5 @@ FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out
 
 ## New files of Dec 24 2026 (evening): what is still open
 
-- **3dshadow.c** (6 of 7): `draw_shadow_geometry` 0x448420 (30 of 477 instructions without the slots, a savings tie: the original keeps the light direction in EDI and spills the pointer to the
-  instance's viewpoint, ours does the opposite; the frame is 8 bytes smaller, so one or two locals are missing).
 - **model.c `model_anti_roll_and_dive_system`** 0x50f370 (Dec 25 2026): one instruction, the frame (0x3c for 0x38), plus slots. The original has 14 slots; the `wheels` and `wheel` pointers of both loops share two of them, and only
   compiler temps share slots, so both have to be written out, not named. Written out, the `wheel` temp gets EDI instead of memory. A named `wheel` gives 15 slots, two named pointers 16. About 8,000 variants.

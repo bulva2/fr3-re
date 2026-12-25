@@ -134,16 +134,16 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 123 | `443550-445125` | 34 | 34 | ? | modules5/3d/pc/3dobjvb.c |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
 | 125 | `445600-447c5e` | 31 |  | ? |  |
-| 126 | `447c60-4493a9` | 20 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c, modules5/3d/pc/3dshadow.c |
+| 126 | `447c60-4493a9` | 20 | 20 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c, modules5/3d/pc/3dshadow.c |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
 | 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
 | 129 | `44e0b0-44f772` | 11 | 11 | ? | modules5/3d/pc/effwrap.c |
 | 130 | `44f780-452f9e` | 20 |  | \modules5\3d\pc\3dr_ffp1.c |  |
-| 131 | `452fa0-45676f` | 19 |  | ? |  |
+| 131 | `452fa0-45676f` | 19 |  | ? | modules5/3d/pc/3dr_ffp2.c |
 | 132 | `456770-459d0e` | 14 |  | ? |  |
 | 133 | `459d10-45dabb` | 32 |  | ? |  |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
-| 135 | `45e810-4632fd` | 13 |  | ? |  |
+| 135 | `45e810-4632fd` | 13 |  | ? | modules5/track/trackld.c |
 | 136 | `463300-46407c` | 13 | 13 | \modules5\track\trackqd.c | modules5/track/trackqd.c |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
