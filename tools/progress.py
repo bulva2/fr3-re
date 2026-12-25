@@ -44,16 +44,16 @@ for p in sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.star
 objects = []
 def object_row(m):
     lo, hi = int(m[2], 16), int(m[3], 16)
-    fns = [(s, b) for a, s, b in by_addr if lo <= a <= hi]
-    src = ', '.join(sorted({source[a] for a, _, _ in by_addr if lo <= a <= hi and a in source}))
+    fns = [(s, b) for a, s, b in by_addr if lo <= a < hi]
+    src = ', '.join(sorted({source[a] for a, _, _ in by_addr if lo <= a < hi and a in source}))
     st = [s for s, _ in fns]
     ok = st.count('matching')
     code = [(s, b) for s, b in fns if s != 'library']
-    objects.append((int(m[1]), len(code), ok, not code, src, st.count('nonmatching'),
+    objects.append((m[1], len(code), ok, not code, src, st.count('nonmatching'),
                     sum(b for _, b in code), sum(b for s, b in code if s == 'matching'),
                     sum(b for s, b in code if s == 'nonmatching')))
     return f'| {m[1]} | `{m[2]}-{m[3]}` | {len(st)} | {ok or ''} |{m[4]}| {src} |'
-fm = re.sub(r'^\| (\d+) \| `([0-9a-f]+)-([0-9a-f]+)` \| \d+ \| \d* \|(.*)\| [^|]* \|(?=\r?$)', object_row, fm, flags=re.M)
+fm = re.sub(r'^\| (\d+[a-z]?) \| `([0-9a-f]+)-([0-9a-f]+)` \| \d+ \| \d* \|(.*)\| [^|]* \|(?=\r?$)', object_row, fm, flags=re.M)
 fmap.write_bytes(fm.encode())
 code_objects = [o for o in objects if not o[3]]
 complete = sum(1 for o in code_objects if o[2] == o[1])
@@ -83,7 +83,7 @@ GROUPS = [  # (name, [(first, last object), ...]); a re-run of filemap_ranges.py
     ('Database (fr3)', [(540, 555)]),
     ('Renderer, Race, AI Track, HUD', [(556, 563)]),  # objects from 564 on are the runtime library, not counted
 ]
-groups = [(name, [o for o in code_objects if any(lo <= o[0] <= hi for lo, hi in spans)]) for name, spans in GROUPS]
+groups = [(name, [o for o in code_objects if any(lo <= int(o[0].rstrip("abcdefgh")) <= hi for lo, hi in spans)]) for name, spans in GROUPS]
 placed = collections.Counter(o[0] for _, objs in groups for o in objs)
 bad = sorted(o[0] for o in code_objects if placed[o[0]] != 1)
 assert not bad, f'objects in no group or several: {bad} (update GROUPS in tools/progress.py)'
