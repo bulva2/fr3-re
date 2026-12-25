@@ -5107,11 +5107,11 @@ address,size,name,status,score
 0x004e0ca0,70,func_4e0ca0,todo,
 0x004e0cf0,66,func_4e0cf0,todo,
 0x004e0d40,48,func_4e0d40,todo,
-0x004e0d70,717,func_4e0d70,todo,
-0x004e1040,313,get_car_pack_index,todo,
-0x004e1180,1050,func_4e1180,todo,
-0x004e15a0,750,func_4e15a0,todo,
-0x004e1890,320,get_car_max_longitudinal_acceleration,todo,
+0x004e0d70,717,func_4e0d70,matching,100.00
+0x004e1040,313,get_car_pack_index,matching,100.00
+0x004e1180,1050,func_4e1180,matching,100.00
+0x004e15a0,750,func_4e15a0,matching,100.00
+0x004e1890,320,get_car_max_longitudinal_acceleration,matching,100.00
 0x004e19d0,283,func_4e19d0,matching,100.00
 0x004e1af0,422,create_ghost_parts_external,matching,100.00
 0x004e1ca0,497,func_4e1ca0,matching,100.00

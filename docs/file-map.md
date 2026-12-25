@@ -81,7 +81,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 68 | `425400-425737` | 1 | 1 | ? | unnamed/tga.c |
 | 69 | `425740-42593c` | 6 | 6 | ? | unnamed/viewport.c |
 | 70 | `425940-425a58` | 3 | 3 | ? | unnamed/at425940.c |
-| 71 | `425a60-428287` | 36 | 21 | \modules5\graphics\pc\playmov.c + \modules5\graphics\pc\vshader.c | modules5/graphics/pc/playmov.c |
+| 71 | `425a60-42769a` | 21 | 21 | \modules5\graphics\pc\playmov.c | modules5/graphics/pc/playmov.c |
+| 71b | `4276b0-428287` | 15 |  | \modules5\graphics\pc\vshader.c |  |
 | 72 | `428290-42892b` | 10 | 10 | \modules5\graphics\pc\pshader.c | modules5/graphics/pc/pshader.c |
 | 72b | `428950-428e0b` | 5 | 5 | \modules5\graphics\pc\undxtc.c | modules5/graphics/pc/undxtc.c |
 | 73 | `428e10-428ebb` | 2 | 2 | ? | modules5/graphics/pc/d3dxface.c |
@@ -437,7 +438,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 390 | `4dfa60-4dfebb` | 11 | 11 | ? | unnamed/cr_list.c |
 | 391 | `4dfec0-4dfeca` | 1 | 1 | ? | unnamed/cr_msgs.c |
 | 391b | `4dfef0-4e0d70` | 12 |  | \fr3\source\entity\mobile\vehicle\car\cr_updt.c | fr3/source/entity/mobile/vehicle/car/cr_updt.c |
-| 391c | `4e0d70-4e19d0` | 5 |  | ? | unnamed/cr_ai.c |
+| 391c | `4e0d70-4e19d0` | 5 | 5 | ? | unnamed/cr_ai.c |
 | 391d | `4e19d0-4e2093` | 6 | 6 | ? | unnamed/ghost.c |
 | 392 | `4e20a0-4e210b` | 2 | 2 | ? | unnamed/gh_creat.c |
 | 393 | `4e2110-4e217b` | 3 | 3 | ? | unnamed/gh_draw.c |

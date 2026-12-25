@@ -4956,8 +4956,11 @@ address,name,kind,first seen
 0x004e0ca0,func_4e0ca0_,code,src\fr3\source\appnet\appnet.c
 0x004e0cf0,func_4e0cf0_,code,src\fr3\source\appnet\appnet.c
 0x004e0d40,func_4e0d40_,code,src\fr3\source\entity\gameplay\gamemode\overtake.c
-0x004e1180,func_4e1180_,code,src\fr3\source\game\gameloop.c
-0x004e15a0,func_4e15a0_,code,src\fr3\source\entity\gameplay\gamemode\relay.c
+0x004e0d70,func_4e0d70_,code,src\unnamed\cr_ai.c
+0x004e1040,get_car_pack_index_,code,src\unnamed\cr_ai.c
+0x004e1180,func_4e1180_,code,src\unnamed\cr_ai.c
+0x004e15a0,func_4e15a0_,code,src\unnamed\cr_ai.c
+0x004e1890,get_car_max_longitudinal_acceleration_,code,src\unnamed\cr_ai.c
 0x004e19d0,func_4e19d0_,code,src\unnamed\ghost.c
 0x004e1af0,create_ghost_parts_external_,code,src\unnamed\ghost.c
 0x004e1ca0,func_4e1ca0_,code,src\unnamed\ghost.c
