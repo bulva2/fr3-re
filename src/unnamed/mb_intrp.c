@@ -42,7 +42,7 @@ typedef struct
 extern TRACK_PHYSICS_DATA *data_8f9e70;
 extern PHYSICS_OBJECT car_states[];
 extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
-extern float func_42af00(float interpolant);
+extern float normalise_interpolant(float interpolant);
 extern int func_528750(float interpolant, int vertex);
 
 // FUNCTION: 0x4d2810
@@ -105,7 +105,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	else
 		ratio = ratio > 1.001f ? 1.001f : ratio;
 	interpolant = (next_vertex_interpolant - prev_vertex_interpolant) * ratio + prev_vertex_interpolant;
-	interpolant = func_42af00(interpolant);
+	interpolant = normalise_interpolant(interpolant);
 	delta_interpolant = interpolant - ((MOBILE_ENTITY *)en->data)->previous_interpolant;
 	if (delta_interpolant > 0.5f)
 		delta_interpolant -= 1.0f;

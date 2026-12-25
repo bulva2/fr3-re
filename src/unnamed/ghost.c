@@ -90,9 +90,8 @@ void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_
 void animate_ghost_hubs(ENTITY *en, int loop, float wheel_heading);
 void animate_ghost_wheels(ENTITY *en, int wheel_moving_state, int loop, float delta_angle);
 
-/* FR2's create_ghost_entity */
 // FUNCTION: 0x4e19d0
-ENTITY *func_4e19d0(ENTITY *car_en, object_3d_id_number database_id)
+ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 {
 	ENTITY *ghost_en = create_entity(ENTITY_TYPE_GHOST, ENTITY_ATTR_PARENT, LIST_TYPE_GHOST, car_en, ENTITY_ATTR_END);
 	GHOST_ENTITY *ghost_raw = ghost_en->data;
@@ -150,9 +149,8 @@ void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_
 	}
 }
 
-/* FR2's animate_ghost_object */
 // FUNCTION: 0x4e1ca0
-void func_4e1ca0(ENTITY *ghost_en, float progress)
+void animate_ghost_object(ENTITY *ghost_en, float progress)
 {
 	VECTOR next_position;
 	float dot_product_x;

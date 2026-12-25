@@ -4,9 +4,8 @@
 #include <vector.h>
 #include <matrix.h>
 
-/* FR2's normalise_interpolant; mb_intrp.c and ob_creat.c still call it by address. */
 // FUNCTION: 0x42af00
-float func_42af00(float interpolant)
+float normalise_interpolant(float interpolant)
 {
 	float normalised_interpolant = interpolant;
 

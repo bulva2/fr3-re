@@ -75,10 +75,9 @@ float func_4e15a0(ENTITY *car_en);
 float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count);
 float get_car_max_longitudinal_acceleration(ENTITY *car_en);
 
-/* FR2's update_ai_car_model */
 /* source uncertain: performance_value also holds the last result, only for the stack slots */
 // FUNCTION: 0x4e0d70
-void func_4e0d70(ENTITY *car_en)
+void update_ai_car_model(ENTITY *car_en)
 {
 	float force_min;
 	int difficulty_level;
@@ -173,10 +172,9 @@ float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count)
 	return index;
 }
 
-/* FR2's calculate_ai_car_catchup_values */
 /* source uncertain: the steps of the four interpolated distances and fades */
 // FUNCTION: 0x4e1180
-void func_4e1180(void)
+void calculate_ai_car_catchup_values(void)
 {
 	float ahead_distance;
 	int ai_count;

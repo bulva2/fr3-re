@@ -15,7 +15,7 @@ typedef struct
 } OBJECT_BOUNDS;
 
 extern OBJECT_BOUNDS *get_object_3d_collision_bounds(int object_shape);
-extern float func_42af00(float interpolant);
+extern float normalise_interpolant(float interpolant);
 extern void get_3d_transformation_matrix_from_face_normal_and_heading_function(VIEWPOINT *result, VECTOR *normal, float heading);
 extern void set_track_object_light(char *object);
 extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, int unused2);
@@ -37,7 +37,7 @@ ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position
 	copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, (VIEWPOINT *)(object + 0x10));
 	((OBSTACLE_ENTITY *)en->data)->viewpoint.position = *position;
 	((OBSTACLE_ENTITY *)en->data)->total_interpolant = interpolant;
-	interpolant = func_42af00(interpolant);
+	interpolant = normalise_interpolant(interpolant);
 	((OBSTACLE_ENTITY *)en->data)->interpolant = interpolant;
 	if (on_ground)
 		place_obstacle_entity_on_ground(en);

@@ -76,7 +76,7 @@ typedef struct
 
 extern TRACK_DATA *data_8f9e70;
 
-extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern char *func_49c580(void);						/* the race's track name */
 extern int func_49c5c0(void);
@@ -389,7 +389,7 @@ ENTITY *relay_setup_next_car(ENTITY *car_en)
 			lap = ((CAR_ENTITY *)car_en->data)->number_of_laps;
 			((CAR_ENTITY *)next_car->data)->number_of_laps = lap + 1;
 			total_interpolant = lap + 0.01f;
-			interpolant = func_42af00(total_interpolant);
+			interpolant = normalise_interpolant(total_interpolant);
 			team = relay_get_current_car_team(car_en);
 			offset = func_4f51a0(car_en);
 			relay_rolling_reset(car_en, next_car, total_interpolant, interpolant, offset, 0.0f);
@@ -425,7 +425,7 @@ void relay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpolant
 	distance = speed * 1.5f;
 	next_interpolant = distance / data_8f9e70->vertex_spacing;
 	next_interpolant += interpolant;
-	next_interpolant = func_42af00(next_interpolant);
+	next_interpolant = normalise_interpolant(next_interpolant);
 	vertex = func_528750(next_interpolant, 0);
 	func_529960(next_interpolant, vertex, &tangent);
 	curvature = data_8f9e70->vertex_curvature[vertex];
@@ -444,7 +444,7 @@ void relay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpolant
 	vertex = func_528750(interpolant, 0);
 	func_529620(interpolant, vertex, &position);
 	look_ahead = data_8f9e70->track_unit * 50.0f + interpolant;
-	look_ahead = func_42af00(look_ahead);
+	look_ahead = normalise_interpolant(look_ahead);
 	vertex = func_528750(look_ahead, 0);
 	func_529620(look_ahead, vertex, &next_position);
 	direction.x = next_position.x;

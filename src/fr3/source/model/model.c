@@ -412,7 +412,7 @@ extern float *get_database_control_dpad_input_array(DATABASE_CONTROL *control);
 extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control);
 extern float func_42ae00(VECTOR *v);
 extern void func_42ae70(VECTOR *out, float angle1, float angle2);
-extern float func_42af00(float interpolant);
+extern float normalise_interpolant(float interpolant);
 extern int func_528750(float interpolant, int vertex);
 extern void func_529960(float interpolant, int vertex, VECTOR *tangent);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
@@ -608,7 +608,7 @@ void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float o
 	VIEWPOINT attitude;
 
 	reset_car_model_values(car_model);
-	normalised_interpolant = func_42af00(total_interpolant);
+	normalised_interpolant = normalise_interpolant(total_interpolant);
 	current_vertex = func_528750(normalised_interpolant, 0);
 	CAR_DATA(car_model)->total_interpolant = total_interpolant;
 	CAR_DATA(car_model)->interpolant = normalised_interpolant;
@@ -3446,7 +3446,7 @@ void reset_car_model_event(void *data)
 void reset_car_model(CAR_MODEL *car_model, float total_interpolant, float offset)
 {
 	VECTOR direction;
-	float normalised_interpolant = func_42af00(total_interpolant);
+	float normalised_interpolant = normalise_interpolant(total_interpolant);
 	int vertex = func_528750(normalised_interpolant, 0);
 
 	func_529960(normalised_interpolant, vertex, &direction);

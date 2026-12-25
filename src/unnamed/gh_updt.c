@@ -16,7 +16,7 @@ extern void convert_quaternion_to_matrix(VIEWPOINT *viewpoint, VECTOR *rotation)
 extern void convert_matrix_to_quaternion(VECTOR *rotation, VIEWPOINT *viewpoint);
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
-extern void func_4e1ca0(ENTITY *ghost, float progress);
+extern void animate_ghost_object(ENTITY *ghost, float progress);
 
 static void start_ghost_playback_key(ENTITY *en);
 static void record_ghost_key(ENTITY *en);
@@ -215,7 +215,7 @@ static void update_ghost_playback(ENTITY *en)
 	raw->playback_viewpoint.position.y = position.y;
 	raw->playback_viewpoint.position.z = position.z;
 	raw->playback_viewpoint.position.w = position.w;
-	func_4e1ca0(en, progress);
+	animate_ghost_object(en, progress);
 	copy_matrix(&((GHOST_ENTITY *)en->data)->viewpoint, &raw->playback_viewpoint);
 }
 

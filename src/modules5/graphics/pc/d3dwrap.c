@@ -178,15 +178,15 @@ extern volatile int data_58c850;		/* the device is ready; the main thread sets i
 extern int data_58c978;
 extern int data_58c97c;
 extern int data_58c980;
-extern VECTOR data_73a700[NUMBER_OF_VERTEX_SHADER_CONSTANTS];
+extern VECTOR vertex_shader_constants[NUMBER_OF_VERTEX_SHADER_CONSTANTS];
 extern VIEWPOINT *visual_3d_vp;
 extern void func_413110(void);
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 extern void func_416a90(int a);
-extern void func_427b30(VECTOR *constant, int index);
-extern void func_428040(int a);
+extern void get_vertex_shader_constant(VECTOR *constant, int index);
+extern void set_vertex_shader(int a);
 
 int d3d_world_is_camera_relative = 0;
 int d3d_software_vertex_processing = 0;
@@ -251,8 +251,8 @@ void check_vertex_shader_constants(void)
 	{
 		VECTOR constant;
 
-		func_427b30(&constant, loop);
-		if (memcmp(&constant, &data_73a700[loop], sizeof(VECTOR)))
+		get_vertex_shader_constant(&constant, loop);
+		if (memcmp(&constant, &vertex_shader_constants[loop], sizeof(VECTOR)))
 		{
 		}
 	}
@@ -316,10 +316,10 @@ void set_d3d_software_vertex_processing(int software)
 	set_d3d_indices(NULL, 0);
 	func_416a90(1);
 	set_d3d_vertex_format(D3DFVF_DEFAULT);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_stream(0, NULL, 0);
-	result = data_5b36f4.device->lpVtbl->SetVertexShaderConstantF(data_5b36f4.device, 0, data_73a700, NUMBER_OF_VERTEX_SHADER_CONSTANTS);
+	result = data_5b36f4.device->lpVtbl->SetVertexShaderConstantF(data_5b36f4.device, 0, vertex_shader_constants, NUMBER_OF_VERTEX_SHADER_CONSTANTS);
 	if (result < 0)
 	{
 #line 289 "\modules5\graphics\pc\d3dwrap.c"

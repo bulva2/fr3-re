@@ -55,7 +55,7 @@ extern int data_5b3704;
 extern int func_4144f0(void);
 extern void func_413b20(void (*release)(void), void (*restore)(void));
 extern void func_416a90(int a);
-extern void func_428040(int a);
+extern void set_vertex_shader(int a);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_size);
@@ -356,7 +356,7 @@ void set_boost_render_states(void)
 {
 	func_416a90(1);
 	set_d3d_vertex_format(VERTEX_FORMAT);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_alpha_fog_zbuffer(1, 0, 1, 0);
 	set_d3d_render_state_without_flush(0x16, 1);

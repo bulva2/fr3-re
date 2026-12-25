@@ -52,7 +52,7 @@ extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern void func_416a90(int a);
-extern void func_428040(int a);
+extern void set_vertex_shader(int a);
 
 D3D_BUFFER *line_vertex_buffers[NUMBER_OF_LINE_BUFFERS];
 LINE_3D list_3d_lines[MAXIMUM_3D_LINES];
@@ -135,7 +135,7 @@ void render_3d_lines(void)
 	set_d3d_world_matrix(&vp);
 	func_416a90(1);
 	set_d3d_vertex_format(LINE_VERTEX_FORMAT);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_texture_stage_state_without_flush(0, 1, 1);
 	set_d3d_texture_stage_state_without_flush(0, 4, 1);

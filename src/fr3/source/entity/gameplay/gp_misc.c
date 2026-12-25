@@ -61,7 +61,7 @@ typedef struct
 
 extern TRACK_DATA *data_8f9e70;
 
-extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void func_4984f0(int player_index, int computer);
 extern void func_49c810(int won);
@@ -479,12 +479,12 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 
 			reset_normalised_interpolant = ((CAR_ENTITY *)player->data)->interpolant;
 			reset_normalised_interpolant += target_initial_lead;
-			reset_normalised_interpolant = func_42af00(reset_normalised_interpolant);
+			reset_normalised_interpolant = normalise_interpolant(reset_normalised_interpolant);
 			float_to_int(reset_normalised_interpolant, &laps);
 			opponent = car_en;
 			if (laps > 0)
 				reset_normalised_interpolant -= laps;
-			reset_normalised_interpolant = func_42af00(reset_normalised_interpolant);
+			reset_normalised_interpolant = normalise_interpolant(reset_normalised_interpolant);
 			reset_interpolant = ((CAR_ENTITY *)player->data)->total_interpolant;
 			reset_interpolant += target_initial_lead;
 			if (target_initial_lead >= -0.01 && target_initial_lead <= 0.01f)
@@ -534,7 +534,7 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	distance = speed * 1.5f;
 	next_interpolant = distance / data_8f9e70->vertex_spacing;
 	next_interpolant += interpolant;
-	next_interpolant = func_42af00(next_interpolant);
+	next_interpolant = normalise_interpolant(next_interpolant);
 	vertex = func_528750(next_interpolant, 0);
 	func_529960(next_interpolant, vertex, &tangent);
 	curvature = data_8f9e70->vertex_curvature[vertex];
@@ -553,7 +553,7 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	vertex = func_528750(interpolant, 0);
 	func_529620(interpolant, vertex, &position);
 	look_ahead = data_8f9e70->track_unit * 50.0f + interpolant;
-	look_ahead = func_42af00(look_ahead);
+	look_ahead = normalise_interpolant(look_ahead);
 	vertex = func_528750(look_ahead, 0);
 	func_529620(look_ahead, vertex, &next_position);
 	direction.x = next_position.x;

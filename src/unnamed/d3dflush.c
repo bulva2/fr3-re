@@ -23,7 +23,7 @@ extern void set_d3d_render_state_without_flush(int state, int value);
 extern void func_416960(void);
 extern void func_416970(void);
 extern void func_416a90(int a);
-extern void func_428040(int a);
+extern void set_vertex_shader(int a);
 
 void func_414f20(void);
 void func_414f60(D3D_BUFFER_SLOT *slot);
@@ -100,7 +100,7 @@ void func_414f60(D3D_BUFFER_SLOT *slot)
 		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
 		set_d3d_vertex_format(D3D_VERTEX_FORMAT);
-		func_428040(-1);
+		set_vertex_shader(-1);
 		set_pixel_shader(-1);
 		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_triangle_list(0, slot->vertex_count, 0, slot->index_count);
@@ -143,7 +143,7 @@ void func_415090(D3D_BUFFER_SLOT *slot)
 		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
 		set_d3d_vertex_format(D3D_VERTEX_FORMAT);
-		func_428040(-1);
+		set_vertex_shader(-1);
 		set_pixel_shader(-1);
 		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_triangle_strip(0, slot->vertex_count, 0, slot->index_count);
@@ -188,7 +188,7 @@ void func_4151c0(D3D_BUFFER_SLOT *slot)
 		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
 		set_d3d_vertex_format(D3D_VERTEX_FORMAT);
-		func_428040(-1);
+		set_vertex_shader(-1);
 		set_pixel_shader(-1);
 		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_line_list(0, slot->vertex_count, 0, slot->index_count);

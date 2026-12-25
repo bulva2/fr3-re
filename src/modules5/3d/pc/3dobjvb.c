@@ -220,7 +220,7 @@ extern OBJECT_3D_SURFACE *data_7ba4ec;
 
 extern int func_4144f0(void);
 extern void func_416a90(int a);
-extern void func_428040(int a);
+extern void set_vertex_shader(int a);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_indices(struct D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_size);
@@ -459,7 +459,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 	set_d3d_indices(NULL, 0);
 	func_416a90(1);
 	set_d3d_vertex_format(VERTEX_FORMAT_COLOUR);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_stream(0, NULL, 0);
 }
@@ -539,7 +539,7 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *da
 	set_d3d_indices(NULL, 0);
 	func_416a90(1);
 	set_d3d_vertex_format(VERTEX_FORMAT_COLOUR);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_stream(0, NULL, 0);
 	number_of_index_buffers = 0;
@@ -1283,7 +1283,7 @@ void set_geometry_buffers(int unused, OBJECT_3D_GEOMETRY *geometry, int *second_
 	}
 	func_416a90(1);
 	set_d3d_vertex_format(vertex_format);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_stream(0, geometry->vertex_buffer, vertex_size);
 }

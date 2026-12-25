@@ -37,7 +37,7 @@ extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern void func_416a90(int a);
 extern void *func_424030(TEXTURE *texture);
-extern void func_428040(int a);
+extern void set_vertex_shader(int a);
 
 void deinitialise_skid_vertices(void);
 
@@ -124,7 +124,7 @@ void skid_system_initialise_pipeline(void)
 {
 	func_416a90(1);
 	set_d3d_vertex_format(SKID_VERTEX_FORMAT);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_render_state_without_flush(0x89, 0);
 	set_d3d_alpha_fog_zbuffer(1, 0, 1, 0);

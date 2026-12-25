@@ -125,8 +125,8 @@ extern void func_413830(void);
 extern void func_413b20(void (*release)(void), void (*restore)(void));
 extern TEXTURE *func_4182f0(void);
 extern void func_418280(TEXTURE *texture);
-extern void func_4281d0(int a);
-extern void func_428040(int a);
+extern void set_vertex_declaration(int a);
+extern void set_vertex_shader(int a);
 extern void func_416a90(int a);
 extern void force_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 extern void force_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
@@ -574,28 +574,28 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		case 1:
 			func_416a90(1);
 			set_d3d_vertex_format(EFFECT_VERTEX_FORMAT);
-			func_428040(-1);
+			set_vertex_shader(-1);
 			set_pixel_shader(-1);
 			break;
 		case 2:
 			func_416a90(2);
-			func_428040(fullscreen_effects[handle.index].vertex_shader);
-			func_4281d0(fullscreen_effects[handle.index].vertex_shader_data);
+			set_vertex_shader(fullscreen_effects[handle.index].vertex_shader);
+			set_vertex_declaration(fullscreen_effects[handle.index].vertex_shader_data);
 			set_pixel_shader(-1);
 			break;
 		case 3:
 			if (use_pixel_shader)
 			{
 				func_416a90(3);
-				func_428040(fullscreen_effects[handle.index].vertex_shader);
-				func_4281d0(fullscreen_effects[handle.index].vertex_shader_data);
+				set_vertex_shader(fullscreen_effects[handle.index].vertex_shader);
+				set_vertex_declaration(fullscreen_effects[handle.index].vertex_shader_data);
 				set_pixel_shader(fullscreen_effects[handle.index].pixel_shader);
 			}
 			else
 			{
 				func_416a90(2);
-				func_428040(fullscreen_effects[handle.index].vertex_shader);
-				func_4281d0(fullscreen_effects[handle.index].vertex_shader_data);
+				set_vertex_shader(fullscreen_effects[handle.index].vertex_shader);
+				set_vertex_declaration(fullscreen_effects[handle.index].vertex_shader_data);
 				set_pixel_shader(-1);
 			}
 			break;

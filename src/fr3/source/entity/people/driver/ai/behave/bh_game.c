@@ -44,7 +44,7 @@ typedef struct
 extern TRACK_DATA *data_8f9e70;
 
 extern int func_49c5b0(void);						/* the race's number of laps */
-extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void use_car_boost(ENTITY *car_en);			/* use_car_boost */
 extern int behave_stop(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
@@ -248,7 +248,7 @@ float get_offset_from_racing_line_ahead(ENTITY *car_en, float offset)
 	float interpolant = ((CAR_ENTITY *)car_en->data)->speed * data_8f9e70->one_over_length
 		+ ((CAR_ENTITY *)car_en->data)->total_interpolant;
 
-	interpolant = func_42af00(interpolant);
+	interpolant = normalise_interpolant(interpolant);
 	vertex = func_528750(interpolant, vertex);
 	return target_offset - func_529d60(interpolant, vertex);
 }
@@ -395,7 +395,7 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 				float ahead = MAX(1.0f, speed);
 
 				interpolant = ((CAR_ENTITY *)car_en->data)->interpolant + ahead * data_8f9e70->one_over_length;
-				interpolant = func_42af00(interpolant);
+				interpolant = normalise_interpolant(interpolant);
 				vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
 				vertex = func_528750(interpolant, vertex);
 				line_offset = data_8f9e70->racing_line_offset[vertex];

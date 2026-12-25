@@ -13,7 +13,7 @@ extern void func_43f410(void);
 extern void func_438310(void);
 extern void func_44ad50(void);
 extern void initialise_boost_effect(void);
-extern void func_427780(void);
+extern void release_vertex_shaders(void);
 extern void func_44add0(void);
 void func_436170(void);
 
@@ -37,7 +37,7 @@ void func_436120(void)
 void func_436170(void)
 {
 	deinitialise_3d_lines();
-	func_427780();
+	release_vertex_shaders();
 	release_pixel_shaders();
 	func_44add0();
 }

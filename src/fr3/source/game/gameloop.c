@@ -55,7 +55,7 @@ extern int func_49c660(void);
 extern void sort_session_cars(void);
 extern void update_session_car_translucencies(void);
 extern void fade_network_cars(void);
-extern void func_4e1180(void);
+extern void calculate_ai_car_catchup_values(void);
 extern void func_4fd2e0(int iteration);
 extern void func_4fd850(int iteration, int number_of_iterations);
 extern int func_5019e0(void);
@@ -249,7 +249,7 @@ int gameloop_get_rigid_body_iterations(void)
 void update_ingame_once_per_frame(void)
 {
 	sort_session_cars();
-	func_4e1180();
+	calculate_ai_car_catchup_values();
 	update_multiplayer_catchup();
 	fade_network_cars();
 }

@@ -155,7 +155,7 @@ extern void set_network_variable_update_function(NETWORK_VARIABLE *variable, voi
 extern int func_492a30(void);
 extern void func_494430(ENTITY *car_en);
 extern void animate_car_object(ENTITY *car_en, float time);
-extern void func_4e19d0(ENTITY *car_en, object_3d_id_number database_id);
+extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
 extern void func_4ea120(ENTITY *car_en);
 extern void func_4fdad0(ENTITY *car_en, int position);
 extern struct CAR_CONTROL_STRUCT *create_car_model(ENTITY *car_en, void *physics_object);
@@ -178,7 +178,7 @@ extern struct CAR_LIGHT_STRUCT *init_light_flare_list(INSTANCE_3D *instance, cha
 extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
-extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern int func_528750(float interpolant, int vertex);
 extern void func_528950(float interpolant, int vertex, VECTOR *position);
 extern float func_529d60(float interpolant, int vertex);
@@ -213,7 +213,7 @@ ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery,
 	initialise_car_tyre_grip(car_en);
 	raw = car_en->data;
 	if (raw->control_type == CAR_CONTROL_TYPE_PLAYER && func_49c5a0() == 11)
-		func_4e19d0(car_en, *(int *)&car_data->body->database_id);
+		create_ghost_entity(car_en, *(int *)&car_data->body->database_id);
 	func_494430(car_en);
 	animate_car_object(car_en, 0.0f);
 	initialise_car_network_variable(car_en, control_type);
@@ -413,7 +413,7 @@ void initialise_car_position(ENTITY *car_en, float total_interpolant, float offs
 
 	((CAR_ENTITY *)car_en->data)->total_interpolant = total_interpolant;
 	((CAR_ENTITY *)car_en->data)->previous_total_interpolant = total_interpolant;
-	interpolant = func_42af00(total_interpolant);
+	interpolant = normalise_interpolant(total_interpolant);
 	((CAR_ENTITY *)car_en->data)->interpolant = interpolant;
 	((CAR_ENTITY *)car_en->data)->previous_interpolant = interpolant;
 	current_vertex = func_528750(interpolant, 0);
@@ -425,7 +425,7 @@ void initialise_car_position(ENTITY *car_en, float total_interpolant, float offs
 	func_528950(interpolant, current_vertex, &position1);
 	look_ahead_distance = 15.0f / data_8f9e70->length;
 	ahead_interpolant = interpolant + look_ahead_distance;
-	ahead_interpolant = func_42af00(ahead_interpolant);
+	ahead_interpolant = normalise_interpolant(ahead_interpolant);
 	current_vertex = func_528750(ahead_interpolant, current_vertex);
 	func_528950(ahead_interpolant, current_vertex, &position2);
 	direction.x = position2.x - position1.x;
@@ -571,7 +571,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	INSTANCE_3D *instance;
 
 	raw->total_interpolant = total_interpolant;
-	interpolant = func_42af00(total_interpolant);
+	interpolant = normalise_interpolant(total_interpolant);
 	((CAR_ENTITY *)car_en->data)->interpolant = interpolant;
 	unpack_matrix_rotation(&rotation, latest->rotation);
 	position.x = 0.0f;

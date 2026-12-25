@@ -84,7 +84,7 @@ typedef struct
 #define CAR_MODEL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->data_208)
 
 extern TRACK_DATA *data_8f9e70;
-extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern int func_528750(float interpolant, int vertex);
 extern void func_5295d0(float interpolant, int vertex, VECTOR *tangent);
 extern float func_529d60(float interpolant, int vertex);
@@ -708,7 +708,7 @@ void get_car_predictive_offsets(GAP_DATA *gap_data, ENTITY *car_en, AI_PERCEPTIO
 				if (lookahead_distance > 0.0f && lookahead_distance < 1000.0f)
 				{
 					lookahead_interpolant += lookahead_distance * data_8f9e70->one_over_length * 0.5f;
-					lookahead_interpolant = func_42af00(lookahead_interpolant);
+					lookahead_interpolant = normalise_interpolant(lookahead_interpolant);
 				}
 				rl_offset_at_lookahead = func_529d60(lookahead_interpolant, func_528750(lookahead_interpolant,
 					CAR_DATA(car_gap_data->car)->current_vertex));
@@ -930,14 +930,14 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 
 				la_distance = MAX(distance, 0.0f);
 				la_ip = CAR_DATA(perceptions->obstacle)->interpolant + la_distance / data_8f9e70->length;
-				la_ip = func_42af00(la_ip);
+				la_ip = normalise_interpolant(la_ip);
 				la_vertex = func_528750(la_ip, obstacle_current_vertex);
 			}
 			else
 			{
 				la_distance = get_steering_lookahead_distance(car_en);
 				la_ip = car_interpolant + la_distance * data_8f9e70->one_over_length;
-				la_ip = func_42af00(la_ip);
+				la_ip = normalise_interpolant(la_ip);
 				la_vertex = func_528750(la_ip, current_vertex);
 			}
 			track_offset = func_529d60(la_ip, la_vertex);

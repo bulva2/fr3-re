@@ -134,7 +134,7 @@ typedef struct
 extern D3D_STATE data_5b36f4;
 extern float data_5b66e4;
 extern float data_5b66f0;
-extern VECTOR data_73a700[];
+extern VECTOR vertex_shader_constants[];
 extern VECTOR data_751a1c;
 extern OBJECT_3D_LIGHT *data_58faac;
 extern float data_58f68c[256];
@@ -177,7 +177,7 @@ extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern TEXTURE *func_4182f0(void);
 extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
-extern void FUN_00427a00(int first_constant, int number_of_constants);
+extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void get_4d_projection_matrix(VIEWPOINT *m, float hither, float yonder, float width_view_angle, float height_view_angle);
 extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *vp, VIEWPOINT *view);
 extern char *get_object_3d_name_from_id(OBJECT_3D_ID id);
@@ -486,35 +486,35 @@ void func_441410(int perspective)
 	old = get_d3d_software_vertex_processing();
 	if (!data_5b36f4.unknown_50 && data_5b36f4.unknown_20)
 		set_d3d_software_vertex_processing(1);
-	data_73a700[0].x = 0.0f;
-	data_73a700[0].y = 0.0f;
-	data_73a700[0].z = 0.0f;
-	data_73a700[0].w = 1.0f;
-	FUN_00427a00(0, 1);
-	data_73a700[1].x = 1.0f;
-	data_73a700[1].y = 0.5f;
-	data_73a700[1].z = 2.0f;
-	data_73a700[1].w = 1.0f;
-	FUN_00427a00(1, 1);
-	data_73a700[SHADER_CONSTANTS_CAMERA_FOG].x = 1.0f;
+	vertex_shader_constants[0].x = 0.0f;
+	vertex_shader_constants[0].y = 0.0f;
+	vertex_shader_constants[0].z = 0.0f;
+	vertex_shader_constants[0].w = 1.0f;
+	set_vertex_shader_constants(0, 1);
+	vertex_shader_constants[1].x = 1.0f;
+	vertex_shader_constants[1].y = 0.5f;
+	vertex_shader_constants[1].z = 2.0f;
+	vertex_shader_constants[1].w = 1.0f;
+	set_vertex_shader_constants(1, 1);
+	vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].x = 1.0f;
 	fog_range = data_5b66e4 - data_5b66f0;
-	data_73a700[SHADER_CONSTANTS_CAMERA_FOG].w = 0.0f;
+	vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].w = 0.0f;
 	if (fog_range)
 	{
 		float inverse = 1.0f / fog_range;
 
-		data_73a700[SHADER_CONSTANTS_CAMERA_FOG].y = data_5b66f0 * inverse + 1.0f;
-		data_73a700[SHADER_CONSTANTS_CAMERA_FOG].z = -inverse;
+		vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].y = data_5b66f0 * inverse + 1.0f;
+		vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].z = -inverse;
 	}
 	else
 	{
-		data_73a700[SHADER_CONSTANTS_CAMERA_FOG].z = -1.0f;
-		data_73a700[SHADER_CONSTANTS_CAMERA_FOG].y = 0.0f;
+		vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].z = -1.0f;
+		vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].y = 0.0f;
 	}
-	FUN_00427a00(SHADER_CONSTANTS_CAMERA_FOG, 1);
+	set_vertex_shader_constants(SHADER_CONSTANTS_CAMERA_FOG, 1);
 	get_4d_transpose_matrix(&data_79d300, &projection);
-	copy_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300);
-	FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+	copy_matrix((VIEWPOINT *)&vertex_shader_constants[SHADER_CONSTANTS_PROJECTION], &data_79d300);
+	set_vertex_shader_constants(SHADER_CONSTANTS_PROJECTION, 4);
 	if (!data_5b36f4.unknown_50 && data_5b36f4.unknown_20)
 		set_d3d_software_vertex_processing(old);
 }
@@ -546,10 +546,10 @@ void func_441860(int enabled)
 // FUNCTION: 0x441870
 void func_441870(void)
 {
-	data_73a700[SHADER_CONSTANTS_COLOUR].x = data_7ba498.r / 255.0f;
-	data_73a700[SHADER_CONSTANTS_COLOUR].y = data_7ba498.g / 255.0f;
-	data_73a700[SHADER_CONSTANTS_COLOUR].z = data_7ba498.b / 255.0f;
-	data_73a700[SHADER_CONSTANTS_COLOUR].w = data_7ba498.a / 255.0f * data_7ba4d4 * data_79d2fc;
+	vertex_shader_constants[SHADER_CONSTANTS_COLOUR].x = data_7ba498.r / 255.0f;
+	vertex_shader_constants[SHADER_CONSTANTS_COLOUR].y = data_7ba498.g / 255.0f;
+	vertex_shader_constants[SHADER_CONSTANTS_COLOUR].z = data_7ba498.b / 255.0f;
+	vertex_shader_constants[SHADER_CONSTANTS_COLOUR].w = data_7ba498.a / 255.0f * data_7ba4d4 * data_79d2fc;
 }
 
 // FUNCTION: 0x4418f0
@@ -559,10 +559,10 @@ void func_4418f0(void)
 	float blend = data_58f68c[data_7ba4e0.a];
 
 	reflection *= data_7ba434.w;
-	data_73a700[SHADER_CONSTANTS_REFLECTION].x = data_7ba4b4.a * 1.5f;
-	data_73a700[SHADER_CONSTANTS_REFLECTION].y = 0.0f;
-	data_73a700[SHADER_CONSTANTS_REFLECTION].z = reflection * blend;
-	data_73a700[SHADER_CONSTANTS_REFLECTION].w = reflection * (1.0f - blend);
+	vertex_shader_constants[SHADER_CONSTANTS_REFLECTION].x = data_7ba4b4.a * 1.5f;
+	vertex_shader_constants[SHADER_CONSTANTS_REFLECTION].y = 0.0f;
+	vertex_shader_constants[SHADER_CONSTANTS_REFLECTION].z = reflection * blend;
+	vertex_shader_constants[SHADER_CONSTANTS_REFLECTION].w = reflection * (1.0f - blend);
 }
 
 // FUNCTION: 0x441980
@@ -624,10 +624,10 @@ void func_441a80(void)
 	r = LIMIT_COLOUR(r);
 	g = LIMIT_COLOUR(g);
 	b = LIMIT_COLOUR(b);
-	data_73a700[SHADER_CONSTANTS_SPECULAR].x = data_7ba4b4.r * r;
-	data_73a700[SHADER_CONSTANTS_SPECULAR].y = data_7ba4b4.g * g;
-	data_73a700[SHADER_CONSTANTS_SPECULAR].z = data_7ba4b4.b * b;
-	data_73a700[SHADER_CONSTANTS_SPECULAR].w = data_73a700[SHADER_CONSTANTS_SPECULAR].y;
+	vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].x = data_7ba4b4.r * r;
+	vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].y = data_7ba4b4.g * g;
+	vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].z = data_7ba4b4.b * b;
+	vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].w = vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].y;
 }
 
 // FUNCTION: 0x441c40
@@ -674,8 +674,8 @@ void func_441cd0(OBJECT_3D_DATABASE *database, int fixed_function)
 				set_d3d_transform(16, matrix);
 			else
 			{
-				get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_TEXTURE_MATRIX], matrix);
-				FUN_00427a00(SHADER_CONSTANTS_TEXTURE_MATRIX, 4);
+				get_4d_transpose_matrix((VIEWPOINT *)&vertex_shader_constants[SHADER_CONSTANTS_TEXTURE_MATRIX], matrix);
+				set_vertex_shader_constants(SHADER_CONSTANTS_TEXTURE_MATRIX, 4);
 			}
 		}
 		else
@@ -703,24 +703,24 @@ void func_441d80(OBJECT_3D_DATABASE *database)
 			VIEWPOINT m;
 
 			get_4d_transpose_matrix(&m, &database->bones[data_7ba3e0[loop]]);
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4].x = m.xv.x;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4].y = m.xv.y;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4].z = m.xv.z;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4].w = m.xv.w;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 1].x = m.yv.x;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 1].y = m.yv.y;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 1].z = m.yv.z;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 1].w = m.yv.w;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 2].x = m.zv.x;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 2].y = m.zv.y;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 2].z = m.zv.z;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 2].w = m.zv.w;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 3].x = m.position.x;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 3].y = m.position.y;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 3].z = m.position.z;
-			data_73a700[SHADER_CONSTANTS_BONES + loop * 4 + 3].w = m.position.w;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4].x = m.xv.x;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4].y = m.xv.y;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4].z = m.xv.z;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4].w = m.xv.w;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 1].x = m.yv.x;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 1].y = m.yv.y;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 1].z = m.yv.z;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 1].w = m.yv.w;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 2].x = m.zv.x;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 2].y = m.zv.y;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 2].z = m.zv.z;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 2].w = m.zv.w;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 3].x = m.position.x;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 3].y = m.position.y;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 3].z = m.position.z;
+			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 3].w = m.position.w;
 		}
-		FUN_00427a00(SHADER_CONSTANTS_BONES, data_7ba3dc * 4);
+		set_vertex_shader_constants(SHADER_CONSTANTS_BONES, data_7ba3dc * 4);
 	}
 }
 

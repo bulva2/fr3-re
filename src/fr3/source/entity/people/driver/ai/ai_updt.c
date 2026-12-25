@@ -8,7 +8,7 @@
 #include <vector.h>
 #include <ai.h>
 
-extern void func_4e0460(ENTITY *car_en, AI_ACTION *action);
+extern void update_driver_inputs_to_car(ENTITY *car_en, AI_ACTION *action);
 extern void limit_acceleration_of_slipping_wheels(ENTITY *car_en, AI_ACTION *action);
 extern void steer_against_slide(ENTITY *car_en, AI_ACTION *action);
 extern void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
@@ -32,7 +32,7 @@ void race_ai_car(ENTITY *driver_en)
 	else if (func_49c5a0() == GAME_TYPE_RELAY)
 		func_4ea920(car_en, &perceptions, &action);
 	combine_and_finalise_ai_input(car_en, &action);
-	func_4e0460(car_en, &action);
+	update_driver_inputs_to_car(car_en, &action);
 }
 
 // FUNCTION: 0x4e6d80

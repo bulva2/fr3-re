@@ -134,7 +134,7 @@ extern void FUN_0049c7a0(LINKED_LIST_ELEMENT *track);
 extern int *func_49c7d0(void);
 extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
 extern float FUN_00529f90(float distance, int wrap);
-extern float func_42af00(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern int func_528750(float interpolant, int vertex);
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
@@ -809,7 +809,7 @@ void initialise_race_participant_position(int gameplay_type, RACE_PARTICIPANT *p
 				participant->interpolant = FUN_00529f90(-375.0f, 0);
 			else
 				participant->interpolant = FUN_00529f90(-450.0f, 0);
-			interpolant = func_42af00(participant->interpolant);
+			interpolant = normalise_interpolant(participant->interpolant);
 			func_528750(interpolant, 0);
 			participant->offset = 0.0f;
 			break;

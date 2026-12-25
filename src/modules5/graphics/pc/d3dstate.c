@@ -346,7 +346,7 @@ extern RGB_COLOUR data_5b66e8;
 extern float data_5b66f0;
 extern float data_5b66f8;
 extern int data_58cfd4;
-extern int data_73b300;
+extern int current_vertex_declaration;
 
 void *textures[MAXIMUM_TEXTURE_STAGES];
 unsigned long d3d_stage_states[MAXIMUM_TEXTURE_STAGES][32];
@@ -370,7 +370,7 @@ extern void func_414f20(void);
 extern void func_415050(void);
 extern void func_415180(void);
 extern void *func_424030(TEXTURE *texture);
-extern void func_428040(int a);
+extern void set_vertex_shader(int a);
 
 void force_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 void force_d3d_vertex_format(int vertex_format);
@@ -818,7 +818,7 @@ void set_d3d_flat_texture_shading(TEXTURE *texture)
 	set_d3d_texture_stage_state(1, D3DTSS_ALPHAOP, 1);
 	func_416a90(1);
 	set_d3d_vertex_format(D3D_VERTEX_FORMAT);
-	func_428040(-1);
+	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_render_state(D3DRS_SHADEMODE, 1);
 }
@@ -843,7 +843,7 @@ void force_d3d_indices(D3D_BUFFER *indices, int base_vertex)
 void force_d3d_vertex_format(int vertex_format)
 {
 	d3d_fvf = vertex_format;
-	data_73b300 = -1;
+	current_vertex_declaration = -1;
 	data_5b36f4.device->lpVtbl->SetFVF(data_5b36f4.device, vertex_format);
 }
 
@@ -923,7 +923,7 @@ void set_d3d_vertex_format(int vertex_format)
 		return;
 
 	d3d_fvf = vertex_format;
-	data_73b300 = -1;
+	current_vertex_declaration = -1;
 	data_5b36f4.device->lpVtbl->SetFVF(data_5b36f4.device, vertex_format);
 }
 
