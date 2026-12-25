@@ -399,7 +399,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 388 | `4df600-4df756` | 4 | 4 | ? | unnamed/cr_funcs.c |
 | 389 | `4df760-4dfa54` | 4 | 4 | ? | fr3/source/entity/mobile/vehicle/car/cr_init.c |
 | 390 | `4dfa60-4dfebb` | 11 | 11 | ? | unnamed/cr_list.c |
-| 391 | `4dfec0-4e2093` | 24 | 1 | \fr3\source\entity\mobile\vehicle\car\cr_updt.c | fr3/source/entity/mobile/vehicle/car/cr_updt.c, unnamed/cr_ai.c, unnamed/cr_msgs.c, unnamed/ghost.c |
+| 391 | `4dfec0-4e2093` | 24 | 7 | \fr3\source\entity\mobile\vehicle\car\cr_updt.c | fr3/source/entity/mobile/vehicle/car/cr_updt.c, unnamed/cr_ai.c, unnamed/cr_msgs.c, unnamed/ghost.c |
 | 392 | `4e20a0-4e210b` | 2 | 2 | ? | unnamed/gh_creat.c |
 | 393 | `4e2110-4e217b` | 3 | 3 | ? | unnamed/gh_draw.c |
 | 394 | `4e2180-4e23f8` | 5 | 5 | ? | unnamed/gh_dstry.c |

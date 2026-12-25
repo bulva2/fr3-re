@@ -4912,9 +4912,12 @@ address,name,kind,first seen
 0x004e0d40,func_4e0d40_,code,src\fr3\source\entity\gameplay\gamemode\overtake.c
 0x004e1180,func_4e1180_,code,src\fr3\source\game\gameloop.c
 0x004e15a0,func_4e15a0_,code,src\fr3\source\entity\gameplay\gamemode\relay.c
-0x004e19d0,func_4e19d0_,code,src\fr3\source\entity\mobile\vehicle\car\cr_creat.c
-0x004e1ca0,func_4e1ca0_,code,src\unnamed\gh_updt.c
-0x004e2030,FUN_004e2030_,code,src\fr3\source\race\race.c
+0x004e19d0,func_4e19d0_,code,src\unnamed\ghost.c
+0x004e1af0,create_ghost_parts_external_,code,src\unnamed\ghost.c
+0x004e1ca0,func_4e1ca0_,code,src\unnamed\ghost.c
+0x004e1ea0,animate_ghost_hubs_,code,src\unnamed\ghost.c
+0x004e1ef0,animate_ghost_wheels_,code,src\unnamed\ghost.c
+0x004e2030,FUN_004e2030_,code,src\unnamed\ghost.c
 0x004e20a0,create_ghost_entity_fn_,code,src\unnamed\gh_creat.c
 0x004e2100,overload_ghost_create_functions_,code,src\unnamed\gh_creat.c
 0x004e2110,scan_ghost_entity_3d_object_fn_,code,src\unnamed\gh_draw.c

@@ -97,6 +97,10 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - **phy_dbg.c, 3dr_ffp1.c, 3dr_ffp2.c** (44 functions). One pair of slots left that no declaration order moves: a set of locals is missing (`fp1`/`fp2` for one `fp`; a pointer pair for each of four equal loops). A new form has to be
   searched again before it's judged: `fp1`/`fp2` was 16 instructions worse on its first compile. `parameter = &x; f(parameter);` adds an address temp; done twice it survives until the last sort. Twin files (ffp1/ffp2) share their solutions.
 
+- **ghost.c** (6 functions). A second loop with its own counter, a member's address in a pointer local (`position = &raw->viewpoint.position;`, visible as one `lea` far above its uses), then declaration order. The last bit of a folded constant:
+  calculate every spelling in floats and doubles first (`x / (TWO_PI * 0.35f)` with `TWO_PI` a float, not `(float)(2.0 * PI * 0.35f)`).
+- cr_updt.c: a store that reloads its pointer at the end of both branches (`mov edx,[control]` again) stood once behind the `if`/`else`. A function 200 instructions "off" had a wrong size in functions.csv: look for the first zero padding behind it.
+
 ## 3. Tools
 
 All with `$env:NO_CSV=1` and `$env:PYTHON_CPU_COUNT=4`; the ref scripts also read `W` (workers).

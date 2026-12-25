@@ -5095,7 +5095,7 @@ address,size,name,status,score
 0x004dfd30,39,get_car_root_data,matching,100.00
 0x004dfd60,347,overload_car_list_functions,matching,100.00
 0x004dfec0,10,overload_car_message_responses,matching,100.00
-0x004dfef0,397,update_car_entity_fn,todo,
+0x004dfef0,1250,update_car_entity_fn,todo,
 0x004e03e0,11,func_4e03e0,todo,
 0x004e03f0,101,update_car_offsets,todo,
 0x004e0460,498,func_4e0460,todo,
@@ -5112,12 +5112,12 @@ address,size,name,status,score
 0x004e1180,1050,func_4e1180,todo,
 0x004e15a0,750,func_4e15a0,todo,
 0x004e1890,320,get_car_max_longitudinal_acceleration,todo,
-0x004e19d0,283,func_4e19d0,todo,
-0x004e1af0,422,create_ghost_parts_external,todo,
-0x004e1ca0,497,func_4e1ca0,todo,
-0x004e1ea0,70,animate_ghost_hubs,todo,
-0x004e1ef0,309,animate_ghost_wheels,todo,
-0x004e2030,99,FUN_004e2030,todo,
+0x004e19d0,283,func_4e19d0,matching,100.00
+0x004e1af0,422,create_ghost_parts_external,matching,100.00
+0x004e1ca0,497,func_4e1ca0,matching,100.00
+0x004e1ea0,70,animate_ghost_hubs,matching,100.00
+0x004e1ef0,309,animate_ghost_wheels,matching,100.00
+0x004e2030,99,FUN_004e2030,matching,100.00
 0x004e20a0,90,create_ghost_entity_fn,matching,100.00
 0x004e2100,11,overload_ghost_create_functions,matching,100.00
 0x004e2110,21,scan_ghost_entity_3d_object_fn,matching,100.00

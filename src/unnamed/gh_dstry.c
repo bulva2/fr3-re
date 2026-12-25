@@ -68,7 +68,7 @@ void destroy_ghost_records(ENTITY *en)
 		safe_free(get_game_memory_pool(0x26), raw->data_8ec4);
 		raw->data_8ec4 = NULL;
 	}
-	if (raw->data_8eb0 > 0)
+	if (raw->data_8eb0[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{
@@ -76,7 +76,7 @@ void destroy_ghost_records(ENTITY *en)
 			raw->data_8ec8[loop] = NULL;
 		}
 	}
-	if (raw->data_8eb4 > 0)
+	if (raw->data_8eb4[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{

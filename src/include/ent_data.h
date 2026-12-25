@@ -388,10 +388,8 @@ typedef struct
 	VECTOR playback_rotation[NUMBER_OF_GHOST_KEYS];
 	float playback_time[NUMBER_OF_GHOST_KEYS];
 	char data_8eac[0x4];
-	unsigned char data_8eb0;
-	char data_8eb1[0x3];
-	unsigned char data_8eb4;
-	char data_8eb5[0x3];
+	unsigned char data_8eb0[4];					/* one per exhaust, left */
+	unsigned char data_8eb4[4];					/* right */
 	void *data_8eb8;
 	void *data_8ebc;
 	void *data_8ec0;
