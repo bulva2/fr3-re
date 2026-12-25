@@ -101,6 +101,9 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
   calculate every spelling in floats and doubles first (`x / (TWO_PI * 0.35f)` with `TWO_PI` a float, not `(float)(2.0 * PI * 0.35f)`).
 - cr_updt.c: a store that reloads its pointer at the end of both branches (`mov edx,[control]` again) stood once behind the `if`/`else`. A function 200 instructions "off" had a wrong size in functions.csv: look for the first zero padding behind it.
 
+- **3dr_vps1.c, 3dr_vps2.c** (28 functions). A matrix setup macro written out in both branches of an `if`/`else` fixed eleven functions. After a search that needed odd locals, put the plain spelling back but keep the declaration order it found
+  (0x45c3d0: 17 differing instructions to 0).
+
 ## 3. Tools
 
 All with `$env:NO_CSV=1` and `$env:PYTHON_CPU_COUNT=4`; the ref scripts also read `W` (workers).

@@ -140,8 +140,8 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 129 | `44e0b0-44f772` | 11 | 11 | ? | modules5/3d/pc/effwrap.c |
 | 130 | `44f780-452f9e` | 20 | 20 | \modules5\3d\pc\3dr_ffp1.c | modules5/3d/pc/3dr_ffp1.c |
 | 131 | `452fa0-45676f` | 19 | 19 | ? | modules5/3d/pc/3dr_ffp2.c |
-| 132 | `456770-459d0e` | 14 |  | ? | modules5/3d/pc/3dr_vps1.c |
-| 133 | `459d10-45dabb` | 32 |  | ? |  |
+| 132 | `456770-459d0e` | 14 | 14 | ? | modules5/3d/pc/3dr_vps1.c |
+| 133 | `459d10-45dabb` | 32 | 14 | ? | modules5/3d/pc/3dr_vps2.c, unnamed/boosteff.c |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? | modules5/track/trackld.c |
 | 136 | `463300-46407c` | 13 | 13 | \modules5\track\trackqd.c | modules5/track/trackqd.c |

@@ -1,0 +1,1578 @@
+/* \modules5\3d\pc\3dr_vps2.c: the renderer for graphics cards with vertex and pixel shaders. 3dr_vps1.c is its twin for vertex
+   shaders only. Names are ours. Original range 0x459d10-0x45ce0f. */
+
+#include <stddef.h>
+#include <string.h>
+#include <debug.h>
+#include <rgb.h>
+#include <vector.h>
+#include <matrix.h>
+#include <3dview.h>
+#include <pshader.h>
+#include <d3dwrap.h>
+
+#define NUMBER_OF_TEXTURE_HASHES 64
+#define MAXIMUM_TEXTURE_GROUPS 0x400
+#define NO_TEXTURE 0xffff
+#define SOLID_ALPHA 0.99f
+#define COLOUR_WRITE_ALL 0xf
+#define COLOUR_WRITE_RGB 7
+/* vertex sizes */
+#define VERTEX_SIZE_ONE_TEXTURE 0x18
+#define VERTEX_SIZE_TWO_TEXTURES 0x20
+#define VERTEX_SIZE_THREE_TEXTURES 0x28
+#define VERTEX_SIZE_SKINNED 0x38
+#define SHADER_CONSTANTS_CAMERA_FOG 2
+#define SHADER_CONSTANTS_PROJECTION 3
+#define SHADER_CONSTANTS_WORLD 7
+#define SHADER_CONSTANTS_DIFFUSE 11
+#define SHADER_CONSTANTS_LIGHT_DIRECTION 12
+#define SHADER_CONSTANTS_EYE_POSITION 13
+#define SHADER_CONSTANTS_COLOUR 14
+#define SHADER_CONSTANTS_AMBIENT 16
+#define SHADER_CONSTANTS_SPECULAR 17
+#define SHADER_CONSTANTS_TEXTURE_MATRIX 24
+
+/* OBJECT_3D_SURFACE flags */
+#define SURFACE_BLEND 1
+#define SURFACE_LUMINOUS 4
+#define SURFACE_SPECULAR 8
+#define SURFACE_REFLECTIVE 0x10
+#define SURFACE_THIRD_TEXTURE 0x40
+#define SURFACE_SECOND_TEXTURE 0x80
+#define SURFACE_TEXTURE_TRANSFORM 0x100
+#define SURFACE_RECEIVES_PROJECTION 0x200
+
+typedef struct TEXTURE TEXTURE;
+
+typedef struct
+{
+	unsigned short flags;
+	unsigned short texture;
+	int unknown_4;
+	unsigned short first_vertex;
+	unsigned short number_of_vertices;
+	unsigned short first_index;
+	unsigned short number_of_indices;
+} OBJECT_3D_SURFACE;
+
+typedef struct
+{
+	unsigned short type;
+	unsigned short index;
+} OBJECT_3D_TEXTURE_ID;
+
+/* the opaque or the translucent surfaces of an object */
+typedef struct
+{
+	unsigned short number_of_surfaces;
+	unsigned short has_colours : 1;
+	unsigned short unknown_1 : 6;
+	unsigned short has_offset : 1;
+	unsigned short has_bones : 1;
+	unsigned short unknown_9 : 7;
+	unsigned short *indices;
+	OBJECT_3D_SURFACE *surfaces;
+	char *points;
+} OBJECT_3D_SURFACES;
+
+/* known members only */
+typedef struct
+{
+	char unknown_0[0x28];
+	OBJECT_3D_SURFACES opaque;
+	OBJECT_3D_SURFACES translucent;
+} OBJECT_3D_GEOMETRY;
+
+/* known members only */
+typedef struct
+{
+	char unknown_0[0x70];
+	unsigned char unknown_70 : 6;
+	unsigned char has_opaque_surfaces : 1;
+	unsigned char mirrored : 1;
+	char unknown_71[0x87];
+	TEXTURE **textures;
+} OBJECT_3D_DATABASE;
+
+struct GEOMETRY_SURFACE;
+
+/* one object that will be drawn; known members only */
+typedef struct GEOMETRY_SLOT
+{
+	VIEWPOINT matrix;
+	VECTOR ambient;
+	VECTOR diffuse;
+	VECTOR light_direction;
+	OBJECT_3D_DATABASE *database;
+	OBJECT_3D_GEOMETRY *geometry;
+	void *object;
+	int data_7c;
+	int reflective;
+	float brightness;
+	float alpha;
+	struct GEOMETRY_SURFACE *surfaces;
+	OBJECT_3D_DATABASE *instance_database;
+	struct GEOMETRY_SLOT *succ;
+} GEOMETRY_SLOT;
+
+typedef struct GEOMETRY_SURFACE
+{
+	OBJECT_3D_SURFACE *surface;
+	GEOMETRY_SLOT *slot;
+	struct GEOMETRY_SURFACE *succ;
+	struct GEOMETRY_SURFACE *pred;
+} GEOMETRY_SURFACE;
+
+typedef struct TEXTURE_GROUP
+{
+	TEXTURE *texture;
+	TEXTURE *specular_texture;
+	TEXTURE *luminous_texture;
+	GEOMETRY_SURFACE *head;
+	GEOMETRY_SURFACE *tail;
+	struct TEXTURE_GROUP *succ;
+} TEXTURE_GROUP;
+
+typedef struct
+{
+	int number_of_groups;
+	TEXTURE_GROUP groups[MAXIMUM_TEXTURE_GROUPS];
+} TEXTURE_GROUP_POOL;
+
+typedef struct
+{
+	int used;
+	TEXTURE_GROUP *groups[NUMBER_OF_TEXTURE_HASHES];
+} TEXTURE_GROUP_TABLE;
+
+/* a texture projected onto the geometry, e.g. a shadow; known members only */
+typedef struct TEXTURE_PROJECTOR
+{
+	VIEWPOINT vp;
+	VIEWPOINT projection;
+	char unknown_80[0x44];
+	TEXTURE *texture;
+	int additive;
+	int unknown_cc;
+	RGB_COLOUR colour;
+	struct TEXTURE_PROJECTOR *succ;
+} TEXTURE_PROJECTOR;
+
+typedef struct TRANSLUCENT_SURFACE
+{
+	int geometry_id;
+	void *data_4;
+	TEXTURE_PROJECTOR *projectors;
+	GEOMETRY_SLOT *slot;
+	struct TRANSLUCENT_SURFACE *succ;
+} TRANSLUCENT_SURFACE;
+
+/* known members only */
+typedef struct
+{
+	char unknown_0[0x50];
+	int id;
+} OBJECT_3D_INSTANCE;
+
+/* known members only */
+typedef struct
+{
+	void *device;
+	char unknown_4[0x1c];
+	int software_vertex_processing;
+	char unknown_24[8];
+	int unknown_2c;
+	char unknown_30[0x20];
+	int vertex_shaders;
+	int pixel_shaders;
+	char unknown_58[8];
+	int unknown_60;
+	char unknown_64[0x3c];
+	int unknown_a0;
+} D3D_STATE;
+
+extern D3D_STATE data_5b36f4;
+extern int data_58fad4;
+extern float data_5b66e4;
+extern RGB_COLOUR data_5b66e8;
+extern float data_5b66f0;
+extern VECTOR data_73a700[];
+extern VIEWPOINT data_79d230;
+extern VIEWPOINT data_79d270;
+extern int data_79d2f8;
+extern float data_79d2fc;
+extern VIEWPOINT data_79d300;
+extern VIEWPOINT data_79d340;
+extern VECTOR data_7ba404;
+extern VECTOR data_7ba424;
+extern VECTOR data_7ba434;
+extern int data_7ba470;
+extern RGB_COLOUR data_7ba498;
+extern TEXTURE *data_7ba4a8;
+extern int data_7ba4ac;
+extern RGB_COLOUR data_7ba4b4;
+extern int data_7ba4b8;
+extern OBJECT_3D_TEXTURE_ID data_7ba4c8;
+extern float data_7ba4cc;
+extern OBJECT_3D_TEXTURE_ID data_7ba4d0;
+extern float data_7ba4d4;
+extern RGB_COLOUR data_7ba4dc;
+extern OBJECT_3D_SURFACE *data_7ba4ec;
+extern TEXTURE_GROUP_POOL texture_group_pool_1;
+extern TEXTURE_GROUP_POOL texture_group_pool_2;
+extern TEXTURE *textsys_state_10;
+extern TEXTURE *textsys_state_11;
+extern int environment_maps_allowed;
+extern TEXTURE *current_object_3d_specular_texture;
+extern TEXTURE *vb_reflection_texture;
+extern TEXTURE *vb_specular_texture;
+extern RGB_COLOUR sys_col_black;
+
+extern void func_416a90(int a);
+extern void FUN_00427a00(int first_constant, int number_of_constants);
+extern void func_428040(int a);
+extern void func_4281d0(int a);
+extern OBJECT_3D_DATABASE *func_438680(int id);
+extern OBJECT_3D_GEOMETRY *func_4386f0(int id);
+extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
+extern void func_441870(void);
+extern void func_4418f0(void);
+extern void func_441980(void);
+extern void func_441a80(void);
+extern VIEWPOINT *func_441c40(OBJECT_3D_DATABASE *database, int transform);
+extern void func_441cd0(OBJECT_3D_DATABASE *database, int fixed_function);
+extern void func_441d80(OBJECT_3D_DATABASE *database);
+extern void func_441ea0(int enabled);
+extern void func_445120(int first_vertex, int number_of_vertices, int first_index, int number_of_indices);
+extern int geometry_uses_fixed_pipeline(OBJECT_3D_GEOMETRY *geometry);
+extern TEXTURE_GROUP *get_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP_TABLE *table, TEXTURE_GROUP_POOL *pool);
+extern GEOMETRY_SURFACE *get_free_geometry_surface(void);
+extern GEOMETRY_SURFACE *add_surface_to_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP *group);
+extern void set_geometry_buffers(OBJECT_3D_DATABASE *database, OBJECT_3D_GEOMETRY *geometry, int *second_texture_stage, int *third_texture_stage);
+extern int set_geometry_shader_buffers(OBJECT_3D_GEOMETRY *geometry);
+extern void set_d3d_emissive_material(RGB_COLOUR emissive);
+extern void set_d3d_material(RGB_COLOUR diffuse, RGB_COLOUR specular);
+extern void set_d3d_light(VECTOR *ambient, VECTOR *diffuse, VECTOR *direction);
+extern void set_d3d_render_state_without_flush(int state, unsigned long value);
+extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
+extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
+extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
+extern VECTOR pixel_shader_constants[];
+extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
+extern void set_d3d_texture(int stage, void *texture);
+
+void func_45aee0(GEOMETRY_SURFACE *surface);
+void func_45b3b0(GEOMETRY_SURFACE *surface);
+void func_45b580(GEOMETRY_SURFACE *surface);
+void func_45b780(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
+void func_45bba0(GEOMETRY_SURFACE *surface);
+void func_45c030(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
+void func_45bc90(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
+
+TEXTURE_GROUP_TABLE vps2_reflective_groups;
+GEOMETRY_SLOT *vps2_specular_slots;
+TEXTURE_GROUP_TABLE vps2_plain_texture_groups;
+TEXTURE_GROUP_TABLE vps2_faded_groups;
+TEXTURE_GROUP_TABLE vps2_translucent_texture_groups;
+
+// FUNCTION: 0x459d10
+void func_459d10(void)
+{
+	vps2_specular_slots = NULL;
+	vps2_translucent_texture_groups.used = 0;
+	vps2_faded_groups.used = 0;
+	vps2_plain_texture_groups.used = 0;
+	vps2_reflective_groups.used = 0;
+	memset(vps2_translucent_texture_groups.groups, 0, sizeof(vps2_translucent_texture_groups.groups));
+	memset(vps2_faded_groups.groups, 0, sizeof(vps2_faded_groups.groups));
+	memset(vps2_plain_texture_groups.groups, 0, sizeof(vps2_plain_texture_groups.groups));
+	memset(vps2_reflective_groups.groups, 0, sizeof(vps2_reflective_groups.groups));
+}
+
+// FUNCTION: 0x459d80
+void func_459d80(GEOMETRY_SLOT *slot)
+{
+	TEXTURE_GROUP_TABLE *table;
+
+	if (data_7ba4ec->flags & SURFACE_REFLECTIVE)
+		table = &vps2_reflective_groups;
+	else
+		table = &vps2_plain_texture_groups;
+	add_surface_to_texture_group(slot, get_texture_group(slot, table, &texture_group_pool_2));
+	if (data_7ba4ec->flags & SURFACE_SPECULAR && !(data_7ba4ec->flags & SURFACE_REFLECTIVE))
+	{
+		GEOMETRY_SURFACE *surface = get_free_geometry_surface();
+
+		if (surface)
+		{
+			surface->surface = data_7ba4ec;
+			surface->slot = slot;
+			surface->succ = slot->surfaces;
+			if (!surface->succ)
+			{
+				slot->succ = vps2_specular_slots;
+				vps2_specular_slots = slot;
+			}
+			slot->surfaces = surface;
+		}
+	}
+}
+
+// FUNCTION: 0x459e10
+void func_459e10(GEOMETRY_SLOT *slot)
+{
+	TEXTURE_GROUP_TABLE *table;
+
+	if (data_7ba4ec->flags & SURFACE_SECOND_TEXTURE)
+		return;
+	if (slot->alpha < SOLID_ALPHA)
+		table = &vps2_faded_groups;
+	else
+		table = &vps2_translucent_texture_groups;
+	add_surface_to_texture_group(slot, get_texture_group(slot, table, &texture_group_pool_1));
+}
+
+/* Draws the opaque surfaces. */
+// FUNCTION: 0x459e50
+void func_459e50(void)
+{
+	int loop;
+	TEXTURE_GROUP *group;
+	GEOMETRY_SLOT *slot;
+	VECTOR diffuse;
+	VECTOR light_direction;
+	VECTOR fog;
+	VECTOR ambient;
+
+	ambient = data_7ba434;
+	diffuse = data_7ba424;
+	light_direction = data_7ba404;
+	fog.w = data_5b66e8.a / 255.0f;
+	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
+	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = 1.0f - fog.w;
+	memcpy(&data_73a700[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
+	FUN_00427a00(SHADER_CONSTANTS_CAMERA_FOG, 1);
+	set_d3d_render_state_without_flush(0x23, 0);
+	set_d3d_render_state_without_flush(0x8c, 0);
+	set_d3d_render_state_without_flush(0x89, 0);
+	set_d3d_render_state_without_flush(0x1d, 0);
+	set_d3d_render_state_without_flush(0x8f, 0);
+	if (vb_reflection_texture && vps2_reflective_groups.used)
+	{
+		set_d3d_render_state_without_flush(0xe, 1);
+		set_d3d_render_state_without_flush(0x1b, 1);
+		set_d3d_render_state_without_flush(0x13, 1);
+		set_d3d_render_state_without_flush(0x14, 5);
+		set_d3d_render_state_without_flush(0xf, 0);
+		data_73a700[SHADER_CONSTANTS_AMBIENT].x = 0.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].y = 0.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].z = 0.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].w = 128.0f / 255.0f;
+		FUN_00427a00(SHADER_CONSTANTS_AMBIENT, 1);
+		set_d3d_texture_without_flush(0, vb_reflection_texture);
+		set_d3d_texture_stage_state_without_flush(0, 1, 4);
+		set_d3d_texture_stage_state_without_flush(0, 2, 2);
+		set_d3d_texture_stage_state_without_flush(0, 3, 0);
+		set_d3d_texture_stage_state_without_flush(0, 4, 4);
+		set_d3d_texture_stage_state_without_flush(0, 5, 2);
+		set_d3d_texture_stage_state_without_flush(0, 6, 0);
+		set_d3d_sampler_state_without_flush(0, 1, 1);
+		set_d3d_sampler_state_without_flush(0, 2, 1);
+		set_d3d_sampler_state_without_flush(0, 5, 2);
+		set_d3d_sampler_state_without_flush(0, 6, 2);
+		set_d3d_sampler_state_without_flush(0, 7, 0);
+		set_d3d_texture_stage_state_without_flush(1, 1, 1);
+		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
+			for (group = vps2_reflective_groups.groups[loop]; group; group = group->succ)
+				func_45b3b0(group->head);
+		set_d3d_render_state_without_flush(0x1b, 1);
+		set_d3d_render_state_without_flush(0x13, 2);
+		set_d3d_render_state_without_flush(0x14, 2);
+		set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
+		set_d3d_texture_stage_state_without_flush(0, 0xb, 0);
+		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
+			for (group = vps2_reflective_groups.groups[loop]; group; group = group->succ)
+				func_45aee0(group->head);
+	}
+	set_d3d_render_state_without_flush(0xe, 1);
+	set_d3d_render_state_without_flush(0x1b, 0);
+	set_d3d_render_state_without_flush(0xf, 1);
+	set_d3d_render_state_without_flush(0x18, 0x7f);
+	for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
+		for (group = vps2_plain_texture_groups.groups[loop]; group; group = group->succ)
+			func_45aee0(group->head);
+	if (data_7ba4ac && vb_specular_texture && data_5b36f4.unknown_2c && vps2_specular_slots)
+	{
+		set_d3d_render_state_without_flush(0xe, 0);
+		set_d3d_render_state_without_flush(0x18, 1);
+		set_d3d_render_state_without_flush(0x1b, 1);
+		set_d3d_render_state_without_flush(0x13, 7);
+		set_d3d_render_state_without_flush(0x14, 2);
+		set_d3d_texture_without_flush(0, vb_specular_texture);
+		set_d3d_sampler_state_without_flush(0, 1, 1);
+		set_d3d_sampler_state_without_flush(0, 2, 1);
+		set_d3d_texture_stage_state_without_flush(0, 1, 4);
+		set_d3d_texture_stage_state_without_flush(0, 2, 2);
+		set_d3d_texture_stage_state_without_flush(0, 3, 0);
+		set_d3d_texture_stage_state_without_flush(0, 4, 4);
+		set_d3d_texture_stage_state_without_flush(0, 5, 2);
+		set_d3d_texture_stage_state_without_flush(0, 6, 0);
+		set_d3d_texture_stage_state_without_flush(1, 1, 1);
+		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+		data_73a700[SHADER_CONSTANTS_AMBIENT].x = data_7ba4dc.r / 255.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].y = data_7ba4dc.g / 255.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].z = data_7ba4dc.b / 255.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].w = data_7ba4dc.a / 255.0f;
+		FUN_00427a00(SHADER_CONSTANTS_AMBIENT, 1);
+		for (slot = vps2_specular_slots; slot; slot = slot->succ)
+			func_45b580(slot->surfaces);
+		vps2_specular_slots = NULL;
+	}
+	set_d3d_render_state_without_flush(0xe, 1);
+	set_d3d_render_state_without_flush(0x1b, 0);
+	set_d3d_render_state_without_flush(0xf, 1);
+	data_7ba434 = ambient;
+	data_7ba424 = diffuse;
+	data_7ba404 = light_direction;
+}
+
+/* Draws the translucent surfaces. */
+// FUNCTION: 0x45a3a0
+void func_45a3a0(void)
+{
+	VECTOR ambient;
+	VECTOR diffuse;
+	VECTOR light_direction;
+	VECTOR fog;
+	TEXTURE_GROUP *group;
+	int loop;
+	int colour_write_all;
+	int colour_write_rgb;
+
+	if (!texture_group_pool_1.number_of_groups)
+		return;
+	ambient = data_7ba434;
+	diffuse = data_7ba424;
+	light_direction = data_7ba404;
+	colour_write_all = COLOUR_WRITE_ALL;
+	colour_write_rgb = COLOUR_WRITE_RGB;
+	set_d3d_render_state_without_flush(0x89, 0);
+	set_d3d_render_state_without_flush(0x1d, 0);
+	set_d3d_render_state_without_flush(0x8f, 0);
+	fog.w = data_5b66e8.a / 255.0f;
+	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
+	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = 1.0f - fog.w;
+	memcpy(&data_73a700[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
+	FUN_00427a00(SHADER_CONSTANTS_CAMERA_FOG, 1);
+	set_d3d_render_state_without_flush(0x23, 0);
+	set_d3d_render_state_without_flush(0x8c, 0);
+	if (vps2_translucent_texture_groups.used)
+	{
+		set_d3d_render_state_without_flush(0x1b, 0);
+		set_d3d_render_state_without_flush(0xf, 0);
+		set_d3d_render_state_without_flush(0x18, 0x7f);
+		set_d3d_texture_stage_state_without_flush(0, 1, 4);
+		set_d3d_texture_stage_state_without_flush(0, 2, 2);
+		set_d3d_texture_stage_state_without_flush(0, 3, 0);
+		set_d3d_texture_stage_state_without_flush(0, 4, 4);
+		set_d3d_texture_stage_state_without_flush(0, 5, 2);
+		set_d3d_texture_stage_state_without_flush(0, 6, 0);
+		set_d3d_texture_without_flush(1, textsys_state_10);
+		set_d3d_texture_stage_state_without_flush(1, 0xb, 1);
+		set_d3d_texture_stage_state_without_flush(1, 1, 0x19);
+		set_d3d_texture_stage_state_without_flush(1, 0x1a, 1);
+		set_d3d_texture_stage_state_without_flush(1, 2, 2);
+		set_d3d_texture_stage_state_without_flush(1, 3, 3);
+		set_d3d_texture_stage_state_without_flush(1, 4, 4);
+		set_d3d_texture_stage_state_without_flush(1, 5, 2);
+		set_d3d_texture_stage_state_without_flush(1, 6, 3);
+		if (current_object_3d_specular_texture)
+			set_d3d_texture_without_flush(2, current_object_3d_specular_texture);
+		else
+			set_d3d_texture_without_flush(2, textsys_state_10);
+		set_d3d_texture_stage_state_without_flush(2, 0xb, 2);
+		set_d3d_texture_stage_state_without_flush(2, 1, 0x19);
+		set_d3d_texture_stage_state_without_flush(2, 0x1a, 1);
+		set_d3d_texture_stage_state_without_flush(2, 2, 2);
+		set_d3d_texture_stage_state_without_flush(2, 3, 4);
+		set_d3d_texture_stage_state_without_flush(2, 4, 3);
+		set_d3d_texture_stage_state_without_flush(2, 6, 1);
+		set_d3d_texture_stage_state_without_flush(3, 1, 1);
+		set_d3d_texture_stage_state_without_flush(3, 4, 1);
+		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
+			for (group = vps2_translucent_texture_groups.groups[loop]; group; group = group->succ)
+				func_45b780(group, colour_write_all, colour_write_rgb);
+	}
+	if (vps2_faded_groups.used)
+	{
+		set_d3d_render_state_without_flush(0xf, 0);
+		set_d3d_render_state_without_flush(0x1b, 1);
+		set_d3d_render_state_without_flush(0x13, 1);
+		set_d3d_render_state_without_flush(0x14, 2);
+		func_416a90(3);
+		set_pixel_shader(7);
+		func_428040(3);
+		func_4281d0(0);
+		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
+			for (group = vps2_faded_groups.groups[loop]; group; group = group->succ)
+				func_45bba0(group->head);
+		set_d3d_render_state_without_flush(0x1b, 1);
+		set_d3d_render_state_without_flush(0x13, 5);
+		set_d3d_render_state_without_flush(0x14, 6);
+		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
+			for (group = vps2_faded_groups.groups[loop]; group; group = group->succ)
+				func_45bc90(group, colour_write_all, colour_write_rgb);
+		set_d3d_render_state_without_flush(0x1b, 1);
+		set_d3d_render_state_without_flush(0x13, 2);
+		set_d3d_render_state_without_flush(0x14, 2);
+		set_d3d_texture_without_flush(0, textsys_state_10);
+		set_d3d_texture_without_flush(1, textsys_state_10);
+		set_d3d_texture_without_flush(2, current_object_3d_specular_texture ? current_object_3d_specular_texture : textsys_state_10);
+		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
+		{
+			for (group = vps2_faded_groups.groups[loop]; group; group = group->succ)
+				func_45c030(group, colour_write_all, colour_write_rgb);
+			vps2_faded_groups.groups[loop] = NULL;
+		}
+		set_d3d_render_state_without_flush(0x1b, 0);
+	}
+	set_d3d_texture(1, NULL);
+	set_d3d_texture(2, NULL);
+	data_7ba434 = ambient;
+	data_7ba424 = diffuse;
+	data_7ba404 = light_direction;
+	texture_group_pool_1.number_of_groups = 0;
+	set_d3d_render_state_without_flush(0xa8, 7);
+}
+
+// FUNCTION: 0x45a8d0
+void func_45a8d0(TRANSLUCENT_SURFACE *surface)
+{
+	OBJECT_3D_GEOMETRY *geometry;
+	VIEWPOINT world;
+	TEXTURE_PROJECTOR *projector;
+	int loop;
+	VECTOR fog;
+	VIEWPOINT bias;
+	VIEWPOINT view;
+
+	func_416a90(2);
+	set_pixel_shader(-1);
+	fog.w = data_5b66e8.a / 255.0f;
+	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
+	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = 1.0f - fog.w;
+	memcpy(&data_73a700[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
+	FUN_00427a00(SHADER_CONSTANTS_CAMERA_FOG, 1);
+	set_d3d_render_state_without_flush(0x23, 0);
+	set_d3d_render_state_without_flush(0x8c, 0);
+	set_d3d_texture_stage_state_without_flush(0, 0xb, 0);
+	set_d3d_texture_stage_state_without_flush(0, 0x18, 0x100);
+	set_d3d_render_state_without_flush(0x13, 5);
+	set_d3d_render_state_without_flush(0x14, 6);
+	if (surface->slot->geometry->opaque.has_offset)
+	{
+		VIEWPOINT offset;
+
+		set_4d_identity_matrix(&offset);
+		offset.position.x = -visual_3d_vp->position.x;
+		offset.position.y = -visual_3d_vp->position.y;
+		offset.position.z = -visual_3d_vp->position.z;
+		offset.position.w = 1.0f;
+		multiply_4d_matrix_matrix(&world, &offset, &data_79d340);
+	}
+	else
+		multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+	get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+	multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+	FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+	FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+	set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+	view.xv.x = visual_3d_vp->xv.x;
+	view.xv.y = visual_3d_vp->xv.y;
+	view.xv.z = visual_3d_vp->xv.z;
+	view.xv.w = 0.0f;
+	view.yv.x = visual_3d_vp->yv.x;
+	view.yv.y = visual_3d_vp->yv.y;
+	view.yv.z = visual_3d_vp->yv.z;
+	view.yv.w = 0.0f;
+	view.zv.x = visual_3d_vp->zv.x;
+	view.zv.y = visual_3d_vp->zv.y;
+	view.zv.z = visual_3d_vp->zv.z;
+	view.zv.w = 0.0f;
+	view.position.x = 0.0f;
+	view.position.y = 0.0f;
+	view.position.z = 0.0f;
+	view.position.w = 1.0f;
+	bias.xv.x = 0.5f;
+	bias.xv.y = 0.0f;
+	bias.xv.z = 0.0f;
+	bias.xv.w = 0.0f;
+	bias.yv.x = 0.0f;
+	bias.yv.y = -0.5f;
+	bias.yv.z = 0.0f;
+	bias.yv.w = 0.0f;
+	bias.zv.x = 0.5f;
+	bias.zv.y = 0.5f;
+	bias.zv.z = 1.0f;
+	bias.zv.w = 0.0f;
+	bias.position.x = 0.0f;
+	bias.position.y = 0.0f;
+	bias.position.z = 0.0f;
+	bias.position.w = 1.0f;
+	geometry = func_4386f0(surface->geometry_id);
+	switch (set_geometry_shader_buffers(geometry))
+	{
+		case VERTEX_SIZE_ONE_TEXTURE:
+			func_4281d0(3);
+			break;
+		case VERTEX_SIZE_TWO_TEXTURES:
+			func_4281d0(4);
+			break;
+		case VERTEX_SIZE_THREE_TEXTURES:
+			func_4281d0(5);
+			break;
+		default:
+#line 811 "\modules5\3d\pc\3dr_vps2.c"
+			set_error_location(__FILE__, __LINE__, 0);
+			error_printf("Unknown vertex size for render_vs_object_3d_buffered_shadows");
+	}
+	for (projector = surface->projectors; projector; projector = projector->succ)
+	{
+		VIEWPOINT projected;
+		VECTOR position;
+		VIEWPOINT texture_matrix;
+		VIEWPOINT relative;
+		VIEWPOINT inverse;
+
+		set_d3d_texture_stage_state_without_flush(0, 1, 3);
+		set_d3d_texture_stage_state_without_flush(0, 3, 0);
+		set_d3d_texture_stage_state_without_flush(0, 4, 4);
+		set_d3d_texture_stage_state_without_flush(0, 5, 2);
+		set_d3d_texture_stage_state_without_flush(0, 6, 0);
+		set_d3d_texture_stage_state_without_flush(1, 1, 1);
+		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+		memcpy(&data_79d270, &projector->vp, sizeof(VIEWPOINT));
+		memcpy(&data_79d230, &projector->projection, sizeof(VIEWPOINT));
+		get_4d_transpose_matrix(&inverse, &data_79d270);
+		inverse.xv.w = 0.0f;
+		inverse.yv.w = 0.0f;
+		inverse.zv.w = 0.0f;
+		inverse.position.x = 0.0f;
+		inverse.position.y = 0.0f;
+		inverse.position.z = 0.0f;
+		inverse.position.w = 0.0f;
+		position.x = visual_3d_vp->position.x - data_79d270.position.x;
+		position.y = visual_3d_vp->position.y - data_79d270.position.y;
+		position.z = visual_3d_vp->position.z - data_79d270.position.z;
+		position.w = 0.0f;
+		multiply_4d_transpose_matrix_vector(&position, &data_79d270, &position);
+		multiply_4d_matrix_matrix(&relative, &view, &inverse);
+		relative.position.x = position.x;
+		relative.position.y = position.y;
+		relative.position.z = position.z;
+		relative.position.w = 0.0f;
+		multiply_4d_matrix_transpose_matrix(&projected, &relative, &data_79d230);
+		multiply_4d_matrix_matrix(&texture_matrix, &projected, &bias);
+		get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_TEXTURE_MATRIX], &texture_matrix);
+		FUN_00427a00(SHADER_CONSTANTS_TEXTURE_MATRIX, 4);
+		set_d3d_texture_without_flush(0, projector->texture);
+		set_d3d_sampler_state_without_flush(0, 1, 3);
+		set_d3d_sampler_state_without_flush(0, 2, 3);
+		set_d3d_sampler_state_without_flush(0, 5, 2);
+		set_d3d_sampler_state_without_flush(0, 6, 2);
+		set_d3d_sampler_state_without_flush(0, 7, 0);
+		func_428040(5);
+		data_73a700[SHADER_CONSTANTS_COLOUR].x = 0.0f;
+		data_73a700[SHADER_CONSTANTS_COLOUR].y = projector->colour.a * (1.0f / 255.0f);
+		data_73a700[SHADER_CONSTANTS_COLOUR].z = 0.0f;
+		data_73a700[SHADER_CONSTANTS_COLOUR].w = 0.0f;
+		FUN_00427a00(SHADER_CONSTANTS_COLOUR, 1);
+		data_7ba4ec = geometry->opaque.surfaces;
+		for (loop = geometry->opaque.number_of_surfaces; loop > 0; loop--)
+		{
+			if (data_7ba4ec->flags & SURFACE_RECEIVES_PROJECTION)
+				func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+			data_7ba4ec = func_43a8a0(data_7ba4ec);
+		}
+	}
+	set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
+}
+
+// FUNCTION: 0x45aee0
+void func_45aee0(GEOMETRY_SURFACE *surface)
+{
+	VIEWPOINT world;
+
+	while (surface)
+	{
+		int stage;
+
+		data_7ba4cc = surface->slot->brightness;
+		data_7ba4d4 = surface->slot->alpha;
+		data_7ba4ec = surface->surface;
+		func_440ec0(data_7ba4ec);
+		data_7ba434 = surface->slot->ambient;
+		data_7ba424 = surface->slot->diffuse;
+		data_7ba404 = surface->slot->light_direction;
+		func_416a90(2);
+		set_pixel_shader(-1);
+		func_441cd0(surface->slot->instance_database, 0);
+		if (surface->slot->geometry->opaque.has_bones)
+			func_441d80(surface->slot->instance_database);
+		switch (set_geometry_shader_buffers(surface->slot->geometry))
+		{
+			case VERTEX_SIZE_ONE_TEXTURE:
+				func_4281d0(3);
+				if (data_7ba4ec->flags & SURFACE_TEXTURE_TRANSFORM)
+					func_428040(8);
+				else
+					func_428040(7);
+				break;
+			case VERTEX_SIZE_TWO_TEXTURES:
+				func_428040(9);
+				func_4281d0(4);
+				break;
+			case VERTEX_SIZE_THREE_TEXTURES:
+				func_4281d0(5);
+				if (!(data_7ba4ec->flags & SURFACE_SECOND_TEXTURE) && data_7ba4ec->flags & SURFACE_THIRD_TEXTURE)
+					func_428040(0xb);
+				else
+					func_428040(0xa);
+				break;
+			case VERTEX_SIZE_SKINNED:
+				func_4281d0(8);
+				if (data_7ba4ec->flags & SURFACE_TEXTURE_TRANSFORM)
+					func_428040(0x12);
+				else
+					func_428040(0x11);
+				break;
+			default:
+#line 1050 "\modules5\3d\pc\3dr_vps2.c"
+				set_error_location(__FILE__, __LINE__, 0);
+				error_printf("Unknown vertex size for render_prelit_buffered_surface_list");
+		}
+		stage = 0;
+		if (data_7ba4ec->texture != NO_TEXTURE)
+			data_7ba4a8 = surface->slot->database->textures[data_7ba4ec->texture];
+		else
+			data_7ba4a8 = textsys_state_11;
+		set_d3d_texture_without_flush(stage, data_7ba4a8);
+		set_d3d_texture_stage_state_without_flush(stage, 1, 4);
+		set_d3d_texture_stage_state_without_flush(stage, 2, 2);
+		set_d3d_texture_stage_state_without_flush(stage, 3, 0);
+		set_d3d_texture_stage_state_without_flush(stage, 4, 2);
+		set_d3d_texture_stage_state_without_flush(stage, 5, 2);
+		stage++;
+		if (data_7ba4ec->flags & SURFACE_SECOND_TEXTURE)
+		{
+			set_d3d_texture_without_flush(stage, surface->slot->database->textures[data_7ba4c8.index]);
+			set_d3d_texture_stage_state_without_flush(stage, 1, 0xa);
+			set_d3d_texture_stage_state_without_flush(stage, 2, 1);
+			set_d3d_texture_stage_state_without_flush(stage, 3, 2);
+			set_d3d_texture_stage_state_without_flush(stage, 4, 2);
+			set_d3d_texture_stage_state_without_flush(stage, 5, 1);
+			set_d3d_sampler_state_without_flush(stage, 1, 1);
+			set_d3d_sampler_state_without_flush(stage, 2, 1);
+			stage++;
+		}
+		if (data_7ba4ec->flags & SURFACE_THIRD_TEXTURE)
+		{
+			set_d3d_texture_without_flush(stage, surface->slot->database->textures[data_7ba4d0.index]);
+			set_d3d_texture_stage_state_without_flush(stage, 1, 0xd);
+			set_d3d_texture_stage_state_without_flush(stage, 2, 2);
+			set_d3d_texture_stage_state_without_flush(stage, 3, 1);
+			set_d3d_texture_stage_state_without_flush(stage, 4, 2);
+			set_d3d_texture_stage_state_without_flush(stage, 5, 1);
+			set_d3d_sampler_state_without_flush(stage, 7, 0);
+			stage++;
+		}
+		set_d3d_texture_stage_state_without_flush(stage, 1, 1);
+		set_d3d_texture_stage_state_without_flush(stage, 4, 1);
+		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+		if (surface->slot->geometry->opaque.has_offset)
+		{
+			VIEWPOINT view;
+
+			set_4d_identity_matrix(&view);
+			view.position.x = -visual_3d_vp->position.x;
+			view.position.y = -visual_3d_vp->position.y;
+			view.position.z = -visual_3d_vp->position.z;
+			view.position.w = 1.0f;
+			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		else
+		{
+			multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		func_441ea0(!surface->slot->instance_database->mirrored);
+		func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+		surface = surface->succ;
+	}
+}
+
+// FUNCTION: 0x45b3b0
+void func_45b3b0(GEOMETRY_SURFACE *surface)
+{
+	func_416a90(2);
+	set_pixel_shader(-1);
+	while (surface)
+	{
+		int vertex_size;
+
+		vertex_size = set_geometry_shader_buffers(surface->slot->geometry);
+		func_428040(0xc);
+		switch (vertex_size)
+		{
+			case VERTEX_SIZE_ONE_TEXTURE:
+				func_4281d0(3);
+				break;
+			case VERTEX_SIZE_TWO_TEXTURES:
+				func_4281d0(4);
+				break;
+			case VERTEX_SIZE_THREE_TEXTURES:
+				func_4281d0(5);
+				break;
+			default:
+#line 1241 "\modules5\3d\pc\3dr_vps2.c"
+				set_error_location(__FILE__, __LINE__, 0);
+				error_printf("Unknown vertex size for render_prelit_reflective_reflection_buffered_surface_list");
+		}
+		data_7ba4ec = surface->surface;
+		func_440ec0(data_7ba4ec);
+		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+		if (surface->slot->geometry->opaque.has_offset)
+		{
+			VIEWPOINT view;
+			VIEWPOINT world;
+
+			set_4d_identity_matrix(&view);
+			view.position.x = -visual_3d_vp->position.x;
+			view.position.y = -visual_3d_vp->position.y;
+			view.position.z = -visual_3d_vp->position.z;
+			view.position.w = 1.0f;
+			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		else
+		{
+			VIEWPOINT world;
+
+			multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		func_441ea0(!surface->slot->instance_database->mirrored);
+		func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+		surface = surface->succ;
+	}
+}
+
+// FUNCTION: 0x45b580
+void func_45b580(GEOMETRY_SURFACE *surface)
+{
+	VIEWPOINT world;
+
+	func_416a90(2);
+	set_pixel_shader(-1);
+	while (surface)
+	{
+		VIEWPOINT view;
+
+		data_7ba4cc = surface->slot->brightness;
+		data_7ba4d4 = surface->slot->alpha;
+		data_7ba4ec = surface->surface;
+		func_440ec0(data_7ba4ec);
+		data_7ba434 = surface->slot->ambient;
+		data_7ba424 = surface->slot->diffuse;
+		data_7ba404 = surface->slot->light_direction;
+		func_428040(0xd);
+		switch (set_geometry_shader_buffers(surface->slot->geometry))
+		{
+			case VERTEX_SIZE_ONE_TEXTURE:
+				func_4281d0(3);
+				break;
+			case VERTEX_SIZE_TWO_TEXTURES:
+				func_4281d0(4);
+				break;
+			case VERTEX_SIZE_THREE_TEXTURES:
+				func_4281d0(5);
+				break;
+			default:
+#line 1362 "\modules5\3d\pc\3dr_vps2.c"
+				set_error_location(__FILE__, __LINE__, 0);
+				error_printf("Unknown vertex size for render_prelit_specular_buffered_surface_list");
+		}
+		if (surface->slot->geometry->opaque.has_offset)
+		{
+			set_4d_identity_matrix(&view);
+			view.position.x = -visual_3d_vp->position.x;
+			view.position.y = -visual_3d_vp->position.y;
+			view.position.z = -visual_3d_vp->position.z;
+			view.position.w = 1.0f;
+			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		else
+		{
+			multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+		func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+		surface = surface->succ;
+	}
+}
+
+// FUNCTION: 0x45b780
+void func_45b780(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
+{
+	GEOMETRY_SURFACE *surface;
+
+	for (surface = group->head; surface; surface = surface->succ)
+	{
+		VIEWPOINT world;
+
+		data_7ba4cc = surface->slot->brightness;
+		data_7ba4d4 = surface->slot->alpha;
+		set_geometry_shader_buffers(surface->slot->geometry);
+		data_7ba4ec = surface->surface;
+		func_440ec0(data_7ba4ec);
+		if (data_7ba4ec->texture != NO_TEXTURE)
+			data_7ba4a8 = group->texture;
+		else
+			data_7ba4a8 = textsys_state_11;
+		set_d3d_texture_without_flush(0, data_7ba4a8);
+		if (surface->slot->geometry->opaque.has_offset)
+		{
+			VIEWPOINT view;
+
+			set_4d_identity_matrix(&view);
+			view.position.x = -visual_3d_vp->position.x;
+			view.position.y = -visual_3d_vp->position.y;
+			view.position.z = -visual_3d_vp->position.z;
+			view.position.w = 1.0f;
+			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		else
+		{
+			multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		data_7ba434 = surface->slot->ambient;
+		data_7ba424 = surface->slot->diffuse;
+		data_7ba404 = surface->slot->light_direction;
+		data_73a700[SHADER_CONSTANTS_DIFFUSE] = data_7ba424;
+		data_73a700[SHADER_CONSTANTS_DIFFUSE].w = 0.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT] = data_7ba434;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION], &surface->slot->matrix, &data_7ba404);
+		data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION].w = 1.0f;
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_EYE_POSITION], &surface->slot->matrix, &surface->slot->matrix.position);
+		data_73a700[SHADER_CONSTANTS_EYE_POSITION].w = 1.0f;
+		FUN_00427a00(SHADER_CONSTANTS_DIFFUSE, 1);
+		FUN_00427a00(SHADER_CONSTANTS_AMBIENT, 1);
+		FUN_00427a00(SHADER_CONSTANTS_LIGHT_DIRECTION, 1);
+		FUN_00427a00(SHADER_CONSTANTS_EYE_POSITION, 1);
+		func_441870();
+		func_4418f0();
+		if (surface->slot->geometry->opaque.has_bones)
+			func_441d80(surface->slot->instance_database);
+		if (data_7ba4ec->flags & SURFACE_SPECULAR)
+			func_441a80();
+		else
+		{
+			data_73a700[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].y = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].z = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].w = 0.0f;
+		}
+		pixel_shader_constants[2].x = data_73a700[SHADER_CONSTANTS_SPECULAR].x;
+		pixel_shader_constants[2].y = data_73a700[SHADER_CONSTANTS_SPECULAR].y;
+		pixel_shader_constants[2].z = data_73a700[SHADER_CONSTANTS_SPECULAR].z;
+		pixel_shader_constants[2].w = data_73a700[SHADER_CONSTANTS_SPECULAR].w;
+		set_pixel_shader_constants(2, 1);
+		FUN_00427a00(SHADER_CONSTANTS_COLOUR, 4);
+		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+		func_416a90(3);
+		if (surface->slot->geometry->opaque.has_bones)
+		{
+			set_pixel_shader(1);
+			func_428040(0xf);
+			func_4281d0(7);
+			set_d3d_render_state_without_flush(0xa8, colour_write_rgb);
+		}
+		else
+		{
+			func_4281d0(0);
+			if (data_7ba4ec->flags & SURFACE_LUMINOUS || data_7ba4ec->flags & SURFACE_BLEND)
+			{
+				func_428040(3);
+				set_pixel_shader(1);
+				set_d3d_render_state_without_flush(0xf, 1);
+				set_d3d_render_state_without_flush(0xa8, colour_write_rgb);
+			}
+			else
+			{
+				func_428040(0x18);
+				if (data_7ba4ec->flags & SURFACE_SPECULAR || data_7ba4ec->flags & SURFACE_REFLECTIVE)
+				{
+					set_d3d_render_state_without_flush(0xf, 0);
+					set_d3d_render_state_without_flush(0xa8, colour_write_all);
+					if (!(data_7ba4ec->flags & SURFACE_SPECULAR))
+						set_pixel_shader(2);
+					else
+						set_pixel_shader(3);
+				}
+				else
+				{
+					set_d3d_render_state_without_flush(0xf, 1);
+					set_d3d_render_state_without_flush(0xa8, colour_write_rgb);
+					set_pixel_shader(1);
+				}
+			}
+		}
+		func_441ea0(!surface->slot->instance_database->mirrored);
+		func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+	}
+}
+
+// FUNCTION: 0x45bba0
+void func_45bba0(GEOMETRY_SURFACE *surface)
+{
+	while (surface)
+	{
+		VIEWPOINT world;
+
+		set_geometry_shader_buffers(surface->slot->geometry);
+		data_7ba4ec = surface->surface;
+		multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+		get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+		multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+		FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+		FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+		func_441ea0(!surface->slot->instance_database->mirrored);
+		func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+		surface = surface->succ;
+	}
+}
+
+// FUNCTION: 0x45bc90
+void func_45bc90(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
+{
+	GEOMETRY_SURFACE *surface;
+
+	for (surface = group->head; surface; surface = surface->succ)
+	{
+		VIEWPOINT world;
+
+		data_7ba4cc = surface->slot->brightness;
+		data_7ba4d4 = surface->slot->alpha;
+		set_geometry_shader_buffers(surface->slot->geometry);
+		data_7ba4ec = surface->surface;
+		func_440ec0(data_7ba4ec);
+		if (data_7ba4ec->texture != NO_TEXTURE)
+			data_7ba4a8 = group->texture;
+		else
+			data_7ba4a8 = textsys_state_11;
+		set_d3d_texture_without_flush(0, data_7ba4a8);
+		if (surface->slot->geometry->opaque.has_offset)
+		{
+			VIEWPOINT view;
+
+			set_4d_identity_matrix(&view);
+			view.position.x = -visual_3d_vp->position.x;
+			view.position.y = -visual_3d_vp->position.y;
+			view.position.z = -visual_3d_vp->position.z;
+			view.position.w = 1.0f;
+			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		else
+		{
+			multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		data_7ba434 = surface->slot->ambient;
+		data_7ba424 = surface->slot->diffuse;
+		data_7ba404 = surface->slot->light_direction;
+		data_73a700[SHADER_CONSTANTS_DIFFUSE] = data_7ba424;
+		data_73a700[SHADER_CONSTANTS_DIFFUSE].w = 0.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT] = data_7ba434;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION], &surface->slot->matrix, &data_7ba404);
+		data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION].w = 1.0f;
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_EYE_POSITION], &surface->slot->matrix, &surface->slot->matrix.position);
+		data_73a700[SHADER_CONSTANTS_EYE_POSITION].w = 1.0f;
+		FUN_00427a00(SHADER_CONSTANTS_DIFFUSE, 1);
+		FUN_00427a00(SHADER_CONSTANTS_AMBIENT, 1);
+		FUN_00427a00(SHADER_CONSTANTS_LIGHT_DIRECTION, 1);
+		FUN_00427a00(SHADER_CONSTANTS_EYE_POSITION, 1);
+		func_441870();
+		func_4418f0();
+		if (surface->slot->geometry->opaque.has_bones)
+			func_441d80(surface->slot->instance_database);
+		if (data_7ba4ec->flags & SURFACE_SPECULAR)
+			func_441a80();
+		else
+		{
+			data_73a700[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].y = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].z = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].w = 0.0f;
+		}
+		pixel_shader_constants[2].x = data_73a700[SHADER_CONSTANTS_SPECULAR].x;
+		pixel_shader_constants[2].y = data_73a700[SHADER_CONSTANTS_SPECULAR].y;
+		pixel_shader_constants[2].z = data_73a700[SHADER_CONSTANTS_SPECULAR].z;
+		pixel_shader_constants[2].w = data_73a700[SHADER_CONSTANTS_SPECULAR].w;
+		set_pixel_shader_constants(2, 1);
+		FUN_00427a00(SHADER_CONSTANTS_COLOUR, 4);
+		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+		func_416a90(3);
+		set_d3d_render_state_without_flush(0xa8, colour_write_rgb);
+		if (surface->slot->geometry->opaque.has_bones)
+		{
+			set_pixel_shader(1);
+			func_428040(0xf);
+			func_4281d0(7);
+		}
+		else
+		{
+			func_4281d0(0);
+			if (data_7ba4ec->flags & SURFACE_LUMINOUS || data_7ba4ec->flags & SURFACE_BLEND)
+			{
+				func_428040(3);
+				set_pixel_shader(1);
+			}
+			else
+			{
+				func_428040(0x18);
+				set_pixel_shader(1);
+			}
+		}
+		func_441ea0(!surface->slot->instance_database->mirrored);
+		func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+	}
+}
+
+// FUNCTION: 0x45c030
+void func_45c030(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
+{
+	GEOMETRY_SURFACE *surface;
+
+	for (surface = group->head; surface; surface = surface->succ)
+	{
+		VIEWPOINT world;
+
+		data_7ba4cc = surface->slot->brightness;
+		data_7ba4d4 = surface->slot->alpha;
+		set_geometry_shader_buffers(surface->slot->geometry);
+		data_7ba4ec = surface->surface;
+		func_440ec0(data_7ba4ec);
+		if (data_7ba4ec->texture != NO_TEXTURE)
+			data_7ba4a8 = group->texture;
+		else
+			data_7ba4a8 = textsys_state_11;
+		set_d3d_texture_without_flush(0, data_7ba4a8);
+		if (surface->slot->geometry->opaque.has_offset)
+		{
+			VIEWPOINT view;
+
+			set_4d_identity_matrix(&view);
+			view.position.x = -visual_3d_vp->position.x;
+			view.position.y = -visual_3d_vp->position.y;
+			view.position.z = -visual_3d_vp->position.z;
+			view.position.w = 1.0f;
+			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+		}
+		else
+		{
+			multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+		}
+		FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+		FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		data_7ba434 = surface->slot->ambient;
+		data_7ba424 = surface->slot->diffuse;
+		data_7ba404 = surface->slot->light_direction;
+		data_73a700[SHADER_CONSTANTS_DIFFUSE] = data_7ba424;
+		data_73a700[SHADER_CONSTANTS_DIFFUSE].w = 0.0f;
+		data_73a700[SHADER_CONSTANTS_AMBIENT] = data_7ba434;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION], &surface->slot->matrix, &data_7ba404);
+		data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION].w = 1.0f;
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_EYE_POSITION], &surface->slot->matrix, &surface->slot->matrix.position);
+		data_73a700[SHADER_CONSTANTS_EYE_POSITION].w = 1.0f;
+		FUN_00427a00(SHADER_CONSTANTS_DIFFUSE, 1);
+		FUN_00427a00(SHADER_CONSTANTS_AMBIENT, 1);
+		FUN_00427a00(SHADER_CONSTANTS_LIGHT_DIRECTION, 1);
+		FUN_00427a00(SHADER_CONSTANTS_EYE_POSITION, 1);
+		func_441870();
+		func_4418f0();
+		if (surface->slot->geometry->opaque.has_bones)
+			func_441d80(surface->slot->instance_database);
+		if (data_7ba4ec->flags & SURFACE_SPECULAR)
+			func_441a80();
+		else
+		{
+			data_73a700[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].y = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].z = 0.0f;
+			data_73a700[SHADER_CONSTANTS_SPECULAR].w = 0.0f;
+		}
+		pixel_shader_constants[2].x = data_73a700[SHADER_CONSTANTS_SPECULAR].x;
+		pixel_shader_constants[2].y = data_73a700[SHADER_CONSTANTS_SPECULAR].y;
+		pixel_shader_constants[2].z = data_73a700[SHADER_CONSTANTS_SPECULAR].z;
+		pixel_shader_constants[2].w = data_73a700[SHADER_CONSTANTS_SPECULAR].w;
+		set_pixel_shader_constants(2, 1);
+		FUN_00427a00(SHADER_CONSTANTS_COLOUR, 4);
+		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
+		func_416a90(3);
+		if (surface->slot->geometry->opaque.has_bones)
+			continue;
+		func_4281d0(0);
+		if (data_7ba4ec->flags & SURFACE_LUMINOUS || data_7ba4ec->flags & SURFACE_BLEND)
+			continue;
+		func_428040(0x18);
+		if (data_7ba4ec->flags & SURFACE_SPECULAR || data_7ba4ec->flags & SURFACE_REFLECTIVE)
+		{
+			set_d3d_render_state_without_flush(0xf, 0);
+			set_d3d_render_state_without_flush(0xa8, colour_write_all);
+			if (!(data_7ba4ec->flags & SURFACE_SPECULAR))
+				set_pixel_shader(4);
+			else
+				set_pixel_shader(5);
+			func_441ea0(!surface->slot->instance_database->mirrored);
+			func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+		}
+	}
+}
+
+// FUNCTION: 0x45c3d0
+void func_45c3d0(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATABASE *instance_database)
+{
+	int loop;
+	int pass;
+	VECTOR fog;
+	OBJECT_3D_GEOMETRY *geometry;
+	VIEWPOINT world;
+	OBJECT_3D_SURFACES *surfaces;
+	OBJECT_3D_SURFACE *succ;
+	OBJECT_3D_DATABASE *database;
+
+	database = func_438680(instance->id);
+	geometry = func_4386f0(instance->id);
+	fog.w = data_5b66e8.a / 255.0f;
+	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
+	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = 1.0f - fog.w;
+	memcpy(&data_73a700[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
+	FUN_00427a00(SHADER_CONSTANTS_CAMERA_FOG, 1);
+	set_d3d_render_state_without_flush(0x23, 0);
+	set_d3d_render_state_without_flush(0x8c, 3);
+	set_geometry_shader_buffers(geometry);
+	if (!geometry->opaque.has_colours)
+	{
+		int specular;
+		int reflective;
+
+		multiply_4d_matrix_matrix(&world, matrix, &data_79d340);
+		get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+		multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+		FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+		FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		data_73a700[SHADER_CONSTANTS_DIFFUSE] = data_7ba424;
+		data_73a700[SHADER_CONSTANTS_DIFFUSE].w = 0.0f;
+		FUN_00427a00(SHADER_CONSTANTS_DIFFUSE, 1);
+		data_73a700[SHADER_CONSTANTS_AMBIENT] = data_7ba434;
+		data_73a700[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
+		FUN_00427a00(SHADER_CONSTANTS_AMBIENT, 1);
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION], matrix, &data_7ba404);
+		data_73a700[SHADER_CONSTANTS_LIGHT_DIRECTION].w = 1.0f;
+		FUN_00427a00(SHADER_CONSTANTS_LIGHT_DIRECTION, 1);
+		multiply_3d_transpose_matrix_vector(&data_73a700[SHADER_CONSTANTS_EYE_POSITION], matrix, &matrix->position);
+		data_73a700[SHADER_CONSTANTS_EYE_POSITION].w = 1.0f;
+		FUN_00427a00(SHADER_CONSTANTS_EYE_POSITION, 1);
+		specular = 0;
+		reflective = 0;
+		if (instance_database->has_opaque_surfaces && data_79d2f8)
+			pass = 0;
+		else
+			pass = 1;
+		for (; pass < 2; pass++)
+		{
+			if (pass == 0)
+				surfaces = &geometry->opaque;
+			else
+				surfaces = &geometry->translucent;
+			data_7ba4ec = surfaces->surfaces;
+			for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
+			{
+				succ = func_440ec0(data_7ba4ec);
+				if (geometry->translucent.has_bones)
+					func_441d80(instance_database);
+				func_441cd0(instance_database, 0);
+				if (data_7ba4ec->flags & SURFACE_BLEND)
+				{
+					set_d3d_render_state_without_flush(0x13, 2);
+					set_d3d_render_state_without_flush(0x14, 2);
+					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&sys_col_black);
+				}
+				else
+				{
+					set_d3d_render_state_without_flush(0x13, 5);
+					set_d3d_render_state_without_flush(0x14, 6);
+					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&data_5b66e8);
+				}
+				if (data_7ba4ec->texture != NO_TEXTURE)
+					data_7ba4a8 = database->textures[data_7ba4ec->texture];
+				else
+					data_7ba4a8 = textsys_state_11;
+				set_d3d_texture_without_flush(0, data_7ba4a8);
+				data_73a700[SHADER_CONSTANTS_AMBIENT] = data_7ba434;
+				data_73a700[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
+				func_441870();
+				if (data_7ba4ec->flags & SURFACE_REFLECTIVE)
+					reflective = 1;
+				if (data_7ba4ec->flags & SURFACE_SPECULAR)
+					specular = 1;
+				FUN_00427a00(SHADER_CONSTANTS_COLOUR, 1);
+				FUN_00427a00(SHADER_CONSTANTS_AMBIENT, 1);
+				func_416a90(3);
+				set_pixel_shader(1);
+				func_4281d0(0);
+				if (data_7ba4ec->flags & SURFACE_TEXTURE_TRANSFORM)
+				{
+					func_441cd0(instance_database, 0);
+					if (data_7ba4ec->flags & SURFACE_LUMINOUS || data_7ba4ec->flags & SURFACE_BLEND)
+						func_428040(0x14);
+					else
+						func_428040(0x13);
+				}
+				else if (data_7ba4ec->flags & SURFACE_LUMINOUS || data_7ba4ec->flags & SURFACE_BLEND)
+				{
+					if (geometry->opaque.has_bones)
+						func_428040(0x10);
+					else
+						func_428040(3);
+				}
+				else
+				{
+					if (geometry->opaque.has_bones)
+						func_428040(0xf);
+					else
+						func_428040(0);
+				}
+				func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+				data_7ba4ec = succ;
+			}
+			set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
+			if (specular || (reflective && environment_maps_allowed && current_object_3d_specular_texture))
+			{
+				set_d3d_render_state_without_flush(0x13, 2);
+				set_d3d_render_state_without_flush(0x14, 2);
+				set_d3d_render_state_without_flush(0x22, *(unsigned long *)&sys_col_black);
+				func_416a90(3);
+				func_428040(0x18);
+				func_4281d0(0);
+				set_d3d_texture_without_flush(0, textsys_state_10);
+				set_d3d_texture_without_flush(1, textsys_state_10);
+				set_d3d_texture_without_flush(2, current_object_3d_specular_texture ? current_object_3d_specular_texture : textsys_state_10);
+				data_7ba4ec = surfaces->surfaces;
+				for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
+				{
+					succ = func_440ec0(data_7ba4ec);
+					if (data_7ba4ec->flags & SURFACE_SPECULAR || data_7ba4ec->flags & SURFACE_REFLECTIVE)
+					{
+						data_73a700[SHADER_CONSTANTS_AMBIENT] = data_7ba434;
+						data_73a700[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
+						func_441870();
+						func_4418f0();
+						if (data_7ba4ec->flags & SURFACE_SPECULAR)
+							func_441a80();
+						else
+						{
+							data_73a700[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
+							data_73a700[SHADER_CONSTANTS_SPECULAR].y = 0.0f;
+							data_73a700[SHADER_CONSTANTS_SPECULAR].z = 0.0f;
+							data_73a700[SHADER_CONSTANTS_SPECULAR].w = 0.0f;
+						}
+						pixel_shader_constants[2].x = data_73a700[SHADER_CONSTANTS_SPECULAR].x;
+						pixel_shader_constants[2].y = data_73a700[SHADER_CONSTANTS_SPECULAR].y;
+						pixel_shader_constants[2].z = data_73a700[SHADER_CONSTANTS_SPECULAR].z;
+						pixel_shader_constants[2].w = data_73a700[SHADER_CONSTANTS_SPECULAR].w;
+						set_pixel_shader_constants(2, 1);
+						FUN_00427a00(SHADER_CONSTANTS_COLOUR, 4);
+						if (!(data_7ba4ec->flags & SURFACE_SPECULAR))
+						{
+							set_pixel_shader(4);
+							set_d3d_render_state_without_flush(0xa8, 7);
+						}
+						else
+						{
+							set_pixel_shader(5);
+							set_d3d_render_state_without_flush(0xa8, 0xf);
+						}
+						func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+					}
+					data_7ba4ec = succ;
+				}
+				set_d3d_render_state_without_flush(0xa8, 7);
+			}
+		}
+	}
+	else
+	{
+		if (geometry->opaque.has_offset)
+		{
+			VIEWPOINT view;
+
+			set_4d_identity_matrix(&view);
+			view.position.x = -visual_3d_vp->position.x;
+			view.position.y = -visual_3d_vp->position.y;
+			view.position.z = -visual_3d_vp->position.z;
+			view.position.w = 1.0f;
+			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		else
+		{
+			multiply_4d_matrix_matrix(&world, matrix, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
+		if (instance_database->has_opaque_surfaces && data_79d2f8)
+			pass = 0;
+		else
+			pass = 1;
+		func_416a90(2);
+		set_pixel_shader(-1);
+		set_d3d_texture_stage_state_without_flush(0, 1, 4);
+		set_d3d_texture_stage_state_without_flush(0, 2, 2);
+		set_d3d_texture_stage_state_without_flush(0, 3, 0);
+		set_d3d_texture_stage_state_without_flush(0, 4, 4);
+		set_d3d_texture_stage_state_without_flush(0, 5, 2);
+		set_d3d_texture_stage_state_without_flush(0, 6, 0);
+		set_d3d_texture_stage_state_without_flush(1, 1, 1);
+		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+		for (; pass < 2; pass++)
+		{
+			if (pass == 0)
+				surfaces = &geometry->opaque;
+			else
+				surfaces = &geometry->translucent;
+			{
+				data_7ba4ec = surfaces->surfaces;
+			}
+			for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
+			{
+				succ = func_440ec0(data_7ba4ec);
+				if (surfaces->has_bones)
+					func_441d80(instance_database);
+				if (data_7ba4ec->flags & SURFACE_TEXTURE_TRANSFORM)
+				{
+					VIEWPOINT *transform;
+
+					if (surfaces->has_bones)
+					{
+						func_428040(0x11);
+						func_4281d0(8);
+					}
+					else
+					{
+						func_428040(8);
+						func_4281d0(3);
+					}
+					set_d3d_texture_stage_state_without_flush(0, 24, 0);
+					transform = func_441c40(instance_database, data_7ba4b8);
+					if (transform)
+					{
+						get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_TEXTURE_MATRIX], transform);
+						FUN_00427a00(SHADER_CONSTANTS_TEXTURE_MATRIX, 4);
+					}
+					else
+					{
+#line 2518 "\modules5\3d\pc\3dr_vps2.c"
+						set_error_location(__FILE__, __LINE__, 0);
+						error_printf("Unable to find texture transform matrix");
+					}
+				}
+				else if (surfaces->has_bones)
+				{
+					func_428040(0x11);
+					func_4281d0(8);
+				}
+				else
+				{
+					func_428040(7);
+					func_4281d0(3);
+				}
+				if (data_7ba4ec->flags & SURFACE_BLEND)
+				{
+					set_d3d_render_state_without_flush(0x13, 2);
+					set_d3d_render_state_without_flush(0x14, 2);
+					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&sys_col_black);
+				}
+				else
+				{
+					set_d3d_render_state_without_flush(0x13, 5);
+					set_d3d_render_state_without_flush(0x14, 6);
+					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&data_5b66e8);
+				}
+				if (data_7ba4ec->texture != NO_TEXTURE)
+					data_7ba4a8 = database->textures[data_7ba4ec->texture];
+				else
+					data_7ba4a8 = textsys_state_11;
+				set_d3d_texture_without_flush(0, data_7ba4a8);
+				func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
+				data_7ba4ec = succ;
+			}
+		}
+	}
+}

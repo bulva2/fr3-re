@@ -907,7 +907,6 @@ void func_450e80(GEOMETRY_SURFACE *surface)
 	while (surface);
 }
 
-/* source uncertain: the local texture in front of data_7ba4a8 */
 // FUNCTION: 0x450f10
 void func_450f10(GEOMETRY_SURFACE *surface)
 {
@@ -952,11 +951,7 @@ void func_450f10(GEOMETRY_SURFACE *surface)
 				break;
 		}
 		if (data_7ba4ec->texture != NO_TEXTURE)
-		{
-			TEXTURE *texture = surface->slot->database->textures[data_7ba4ec->texture];
-
-			data_7ba4a8 = texture;
-		}
+		data_7ba4a8 = surface->slot->database->textures[data_7ba4ec->texture];
 		else
 			data_7ba4a8 = textsys_state_11;
 		set_d3d_texture_without_flush(0, data_7ba4a8);
@@ -978,13 +973,19 @@ void func_450f10(GEOMETRY_SURFACE *surface)
 			view.position.z = -visual_3d_vp->position.z;
 			view.position.w = 1.0f;
 			multiply_4d_matrix_matrix(&world, &view, &data_79d340);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
 		}
 		else
+		{
 			multiply_4d_matrix_matrix(&world, &surface->slot->matrix, &data_79d340);
-		get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
-		multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
-		FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
-		FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+			get_4d_transpose_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD], &world);
+			multiply_4d_matrix_matrix((VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_PROJECTION], &data_79d300, (VIEWPOINT *)&data_73a700[SHADER_CONSTANTS_WORLD]);
+			FUN_00427a00(SHADER_CONSTANTS_PROJECTION, 4);
+			FUN_00427a00(SHADER_CONSTANTS_WORLD, 4);
+		}
 		func_441ea0(!surface->slot->instance_database->mirrored);
 		func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
 		surface = surface->succ;
