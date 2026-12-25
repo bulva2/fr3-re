@@ -76,6 +76,7 @@ float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count);
 float get_car_max_longitudinal_acceleration(ENTITY *car_en);
 
 /* FR2's update_ai_car_model */
+/* source uncertain: performance_value also holds the last result, only for the stack slots */
 // FUNCTION: 0x4e0d70
 void func_4e0d70(ENTITY *car_en)
 {
@@ -173,6 +174,7 @@ float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count)
 }
 
 /* FR2's calculate_ai_car_catchup_values */
+/* source uncertain: the steps of the four interpolated distances and fades */
 // FUNCTION: 0x4e1180
 void func_4e1180(void)
 {
@@ -209,7 +211,6 @@ void func_4e1180(void)
 	while (car_en)
 	{
 		float skill;
-
 
 		skill = CAR_DATA(car_en)->catchup_value;
 		ahead_distance = SESSION_DATA(session_en)->difficulty[3][4] - SESSION_DATA(session_en)->difficulty[1][4];
@@ -286,10 +287,10 @@ void func_4e1180(void)
 				}
 				else
 				{
-					float ahead_value;
+					float behind_value;
 
-					ahead_value = -distance_to_target / behind_distance;
-					catchup_factor = CLAMP(ahead_value, 0.0f, 1.0f);
+					behind_value = -distance_to_target / behind_distance;
+					catchup_factor = CLAMP(behind_value, 0.0f, 1.0f);
 				}
 			}
 			else
@@ -301,13 +302,14 @@ void func_4e1180(void)
 }
 
 /* the sideways acceleration a car's tyres can hold; the target of the two gameplay modes' cars too */
+/* source uncertain: acceleration also holds the front force minimum and rear_weight the front brake grip, only for the stack slots */
 // FUNCTION: 0x4e15a0
 float func_4e15a0(ENTITY *car_en)
 {
-	float v2;
+	float rear_accelerator_grip;
 	float force_range;
 	float force_min;
-	float v1;
+	float rear_brake_grip;
 	float acceleration;
 	float rear_weight;
 	float wetness;
@@ -316,11 +318,11 @@ float func_4e15a0(ENTITY *car_en)
 	float rear_lateral_force;
 	float front_lateral_force;
 	CAR_MODEL_CONTROL *car_model;
-	float v4;
+	float rear_grip;
 	float front_weight;
 	int difficulty_level;
-	float v3;
-	float grip;
+	float front_grip;
+	float front_accelerator_grip;
 	ENTITY *session_en;
 
 	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->data_c0;
@@ -337,20 +339,20 @@ float func_4e15a0(ENTITY *car_en)
 	force_range = MAX(car_model->model->wheels[2].tyre->lateral_force, car_model->model->wheels[3].tyre->lateral_force) - force_min;
 	rear_lateral_force = (wetness * force_range + force_min) * 2.0f;
 	rear_weight = car_model->brake * 0.66f + 0.33f;
-	grip = (1.0f - car_model->accelerator) * 0.5f;
-	if (rear_weight < grip)
-		v3 = rear_weight;
+	front_accelerator_grip = (1.0f - car_model->accelerator) * 0.5f;
+	if (rear_weight < front_accelerator_grip)
+		front_grip = rear_weight;
 	else
-		v3 = grip;
-	front_weight = CLAMP(v3, 0.0f, 1.0f);
+		front_grip = front_accelerator_grip;
+	front_weight = CLAMP(front_grip, 0.0f, 1.0f);
 	front_weight = 0.66f + front_weight * 0.33f;
-	v2 = car_model->accelerator * 0.66f + 0.33f;
-	v1 = (1.0f - car_model->brake) * 0.5f;
-	if (v2 < v1)
-		v4 = v2;
+	rear_accelerator_grip = car_model->accelerator * 0.66f + 0.33f;
+	rear_brake_grip = (1.0f - car_model->brake) * 0.5f;
+	if (rear_accelerator_grip < rear_brake_grip)
+		rear_grip = rear_accelerator_grip;
 	else
-		v4 = v1;
-	rear_weight = CLAMP(v4, 0.0f, 1.0f);
+		rear_grip = rear_brake_grip;
+	rear_weight = CLAMP(rear_grip, 0.0f, 1.0f);
 	rear_weight = 0.66f + rear_weight * 0.33f;
 	if (surface == 0x20 || surface == 0x1f)
 	{
