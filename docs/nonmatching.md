@@ -541,13 +541,12 @@ score for the file is low because functions of the wrong length shift everything
 | `0x510440` | model_tyre_contact_patch | 3 of 47 |
 | `0x5104e0` | model_tyre_system | 124 of 559 |
 | `0x510ee0` | model_traction_system | 61 of 428 |
-| `0x511500` | model_aerodynamics_system | 24 of 286 |
 | `0x511de0` | model_calculate_wheel_spacing | 8 of 33 |
 | `0x511fb0` | update_car_model_grip | 3 of 192 |
 | `0x512b80` | set_body_mounting_angle | 49 of 142 |
 | `0x513000` | model_update_force_feedback | 63 of 398 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 511500, 513000.
+- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 513000.
 - 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
   because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
 - 5104e0 (tyre system): all instructions are right, only slots left. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, the

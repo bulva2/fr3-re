@@ -89,12 +89,16 @@ char *car_livery_type_names[NUM_CAR_LIVERY_TYPES] =
 	"D2"
 };
 
-char *car_body_position_names[NUM_CAR_BODY_POSITIONS + 1] =
+char *car_wheel_names[] =
 {
 	"WHEEL_FRONT_LEFT",
 	"WHEEL_FRONT_RIGHT",
 	"WHEEL_BACK_LEFT",
-	"WHEEL_BACK_RIGHT",
+	"WHEEL_BACK_RIGHT"
+};
+
+char *car_body_position_names[] =
+{
 	"CAR_BODY_LOWER_FRONT_LEFT",
 	"CAR_BODY_LOWER_FRONT_RIGHT",
 	"CAR_BODY_LOWER_CENTRE_LEFT",

@@ -101,7 +101,7 @@ typedef struct
 extern float data_5948a4;
 extern float get_game_loop_time(void);
 extern char *func_49c580(void);
-extern int FUN_005019f0(void);
+extern int func_5019f0(void);
 
 static char model_buffer_offset[32];
 int model_buffer_index = 0;
@@ -116,7 +116,7 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	int wheel_loop;
 
 	log_printf(filename, "Dumping Model %d, game_time %f, rb_delta_time %f", car_model, get_game_loop_time(), data_5948a4);
-	log_printf(filename, "Frame %d : Dumping MODEL %d [%s : car %s], game_time %.20f, rb_delta_time %.20f", FUN_005019f0(), car_model,
+	log_printf(filename, "Frame %d : Dumping MODEL %d [%s : car %s], game_time %.20f, rb_delta_time %.20f", func_5019f0(), car_model,
 		car_model->physics ? car_model->physics->name : "No Physics",
 		car_model->physics && car_model->physics->entity ? entity_type_database[car_model->physics->entity->type].name : "NONE", get_game_loop_time(),
 		data_5948a4);

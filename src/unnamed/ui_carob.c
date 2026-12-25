@@ -53,7 +53,7 @@ typedef struct
 } UI_CAR_DATA;
 
 extern char *car_livery_type_names[];
-extern char *car_body_position_names[];
+extern char *car_wheel_names[];
 extern int get_driver_profile_selected_car_livery(int livery, int car_id);
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
@@ -103,7 +103,7 @@ void func_4a6ff0(OBJECT_3D_INSTANCE *instance, object_3d_id_number id)
 	}
 	for (i = 0; i < NUMBER_OF_WHEELS; i++)
 	{
-		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_body_position_names[i]);
+		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_wheel_names[i]);
 		int depth = 0;
 
 		if (OBJECT_3D_ID_VALID(wheel_id))

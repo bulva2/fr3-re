@@ -46,7 +46,7 @@ extern TRACK_DATA *data_8f9e70;
 extern int func_49c5b0(void);						/* the race's number of laps */
 extern float func_42af00(float interpolant);		/* normalise_interpolant */
 extern void use_car_boost(ENTITY *car_en);			/* use_car_boost */
-extern int func_4e7980(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);	/* behave_stop */
+extern int behave_stop(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
 	float time_to_max_braking, float *lookahead_time, float *lookahead_distance);
 extern float get_car_offset_from_centre_line(ENTITY *car_en);			/* get_car_offset_from_centre_line */
@@ -469,5 +469,5 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 // FUNCTION: 0x4eada0
 int func_4eada0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
-	return func_4e7980(car_en, perceptions, action);
+	return behave_stop(car_en, perceptions, action);
 }

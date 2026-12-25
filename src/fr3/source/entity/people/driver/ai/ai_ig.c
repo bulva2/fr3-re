@@ -29,13 +29,13 @@ extern TRACK_WIDTH_DATA *data_8f9e70;
 
 extern ENTITY *get_session_entity(void);
 extern int func_4ebef0(ENTITY *session);
-extern int func_4e6ee0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void func_4e7420(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern int func_4e7710(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern int func_4e80b0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void func_4e80f0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void func_4e8290(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void func_4e8400(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern void behave_return_to_racing_line(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern int behave_maintain_offset(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern int behave_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern void behave_return_to_track(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern void behave_reverse(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern void behave_static_race_start(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern float bh_calc_direction_dp(ENTITY *car_en);
 extern float get_car_offset_from_centre_line(ENTITY *car_en);
 extern void get_car_dimensions_on_track(ENTITY *car_en, float *width, int a);
@@ -50,7 +50,7 @@ void ai_generate_race_marshall_intention(ENTITY *car_en, AI_PERCEPTION *percepti
 
 	action->intention_stage = AI_INTENTION_STAGE_RACE_SAFETY;
 	if (!func_4ebef0(session))
-		func_4e8400(car_en, perceptions, action);
+		behave_static_race_start(car_en, perceptions, action);
 }
 
 // FUNCTION: 0x4e6850
@@ -78,7 +78,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 				|| (perceptions->direction_dp > 0.0f && (float)fabs(physics->data_24) > 0.707f)))
 			{
 				((DRIVER_ENTITY *)driver->data)->reverse_time = 10.0f;
-				func_4e8290(car_en, perceptions, action);
+				behave_reverse(car_en, perceptions, action);
 			}
 		}
 		else
@@ -88,7 +88,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 			if ((contacts & 0x44) || reverse_time <= 0.0f)
 				((CAR_ENTITY *)car_en->data)->data_1f8 = AI_BEHAVIOUR_TYPE_INVALID;
 			else
-				func_4e8290(car_en, perceptions, action);
+				behave_reverse(car_en, perceptions, action);
 		}
 	}
 	if (action->intention_stage != AI_INTENTION_STAGE_INTENT_DECIDED)
@@ -100,13 +100,13 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 		width *= 0.5f;
 		limit = perceptions->half_track_width + width;
 		if ((float)fabs(perceptions->offset_from_centre_line) > limit)
-			func_4e80f0(car_en, perceptions, action);
+			behave_return_to_track(car_en, perceptions, action);
 	}
 	if (action->intention_stage != AI_INTENTION_STAGE_INTENT_DECIDED)
 	{
 		if (((CAR_ENTITY *)car_en->data)->data_1f8 == AI_BEHAVIOUR_TYPE_TURN_AROUND || perceptions->direction_dp < -0.1)
 		{
-			if (func_4e80b0(car_en, perceptions, action))
+			if (behave_turn_around(car_en, perceptions, action))
 				action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
 		}
 		else if (control->data_38 > 0.0f)
@@ -172,15 +172,15 @@ void ai_generate_racing_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI
 	calculate_normal_acceleration_data(car_en, perceptions);
 	get_obstacle_and_best_gap_ahead(car_en, perceptions);
 	if (perceptions->obstacle_alongside)
-		decided = func_4e7710(car_en, perceptions, action);
+		decided = behave_maintain_offset(car_en, perceptions, action);
 	if (!decided)
-		decided = func_4e6ee0(car_en, perceptions, action);
+		decided = behave_avoidance(car_en, perceptions, action);
 	if (decided)
 	{
 		action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
 		return;
 	}
-	func_4e7420(car_en, perceptions, action);
+	behave_return_to_racing_line(car_en, perceptions, action);
 	action->behaviour_output_acceleration_type = AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_3;
 	action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
 }

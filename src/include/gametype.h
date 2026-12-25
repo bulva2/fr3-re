@@ -70,7 +70,7 @@ extern char *aerofoil_type_names[];
 extern char *car_control_type_names[];
 extern char *car_group_type_names[];
 extern char *car_livery_type_names[];
-extern char *car_body_position_names[];
+extern char *car_wheel_names[];
 extern CAR_GROUP_INFO car_group_info[];
 extern char *challenge_theme_type_names[];
 extern CHALLENGE_THEME_INFO challenge_theme_info[];

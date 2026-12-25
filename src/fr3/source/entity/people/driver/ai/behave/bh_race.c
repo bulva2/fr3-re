@@ -53,7 +53,7 @@ typedef struct
 extern TRACK_LENGTH_DATA *data_8f9e70;
 extern float func_42af00(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern void func_4e84c0(ENTITY *car_en, AI_ACTION *action, float speed);
+extern void stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action, float speed);
 extern int func_528750(float interpolant, int vertex);
 extern void get_position_with_offset_on_racing_line(float param, int start_vertex, float offset, VECTOR *position, int limiting_flag);
 extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
@@ -83,7 +83,7 @@ float get_steering_lookahead_distance(ENTITY *car_en)
 // FUNCTION: 0x4e9f70
 void calculate_ai_racing_steering(ENTITY *car_en, AI_ACTION *action)
 {
-	func_4e84c0(car_en, action, -1.0f);
+	stop_steering_if_car_rolling_in_direction(car_en, action, -1.0f);
 	if (action->behaviour_output_steering_type != AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_DONE)
 	{
 		VECTOR car_position = ((CAR_ENTITY *)car_en->data)->viewpoint.position;

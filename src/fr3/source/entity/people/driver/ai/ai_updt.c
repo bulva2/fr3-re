@@ -9,8 +9,8 @@
 #include <ai.h>
 
 extern void func_4e0460(ENTITY *car_en, AI_ACTION *action);
-extern void func_4e8590(ENTITY *car_en, AI_ACTION *action);
-extern void func_4e8620(ENTITY *car_en, AI_ACTION *action);
+extern void limit_acceleration_of_slipping_wheels(ENTITY *car_en, AI_ACTION *action);
+extern void steer_against_slide(ENTITY *car_en, AI_ACTION *action);
 extern void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
@@ -62,8 +62,8 @@ void combine_and_finalise_ai_input(ENTITY *car_en, AI_ACTION *actions)
 			break;
 		case AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_3:
 			calculate_ai_racing_accelerations(car_en, actions);
-			func_4e8590(car_en, actions);
-			func_4e8620(car_en, actions);
+			limit_acceleration_of_slipping_wheels(car_en, actions);
+			steer_against_slide(car_en, actions);
 			break;
 		default:
 #line 177 "\fr3\source\entity\people\driver\ai\ai_updt.c"

@@ -88,6 +88,15 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 - Colours: unpacked as integers into the vector (`*(int *)&v.x = c & 0xff`), converted in place, packed with `|`.
 - A search can "improve" by reading a local before it is set: reject such variants (ref/wip/evo.py `early`).
 
+- **bh_highl.c** (17 functions, Dec 25 2026). The slots of a run of clamps: find *which one* temp is in the wrong place, and write only that one as `if`/`else` into a named local (`factor = ...; return_to_line_factor = factor;`),
+  the others stay macros (`behave_return_to_racing_line`: 20 wrong slots, 10, 5, 1, 0). A variable used for three successive values can be three variables; that was the first half of it.
+- `CONST != x` against `x != CONST` decided a pointer sum's registers and the slots of `behave_handbrake_turn_around`. A clamp's result goes through a local of its own before it's stored in a member.
+- Registers right only for some declaration orders: sample random orders first, keep those with 0 differing instructions, and fit the slots from each of them (the slot model knows nothing about registers).
+- All functions right but the constants shifted: dump the bytes in between. Here they were an error string that no code uses, from a `switch` the compiler could prove unreachable; FR2's locals said in which function it was.
+
+- **phy_dbg.c, 3dr_ffp1.c, 3dr_ffp2.c** (44 functions). One pair of slots left that no declaration order moves: a set of locals is missing (`fp1`/`fp2` for one `fp`; a pointer pair for each of four equal loops). A new form has to be
+  searched again before it's judged: `fp1`/`fp2` was 16 instructions worse on its first compile. `parameter = &x; f(parameter);` adds an address temp; done twice it survives until the last sort. Twin files (ffp1/ffp2) share their solutions.
+
 ## 3. Tools
 
 All with `$env:NO_CSV=1` and `$env:PYTHON_CPU_COUNT=4`; the ref scripts also read `W` (workers).

@@ -94,3 +94,8 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 | leafdraw.c `func_471010` (0x471010) | only the order: `w` is the first component of each corner, and `position.x = position.x - ..` next to `position.y -= ..`; both only for the stack slots | low |
 | 3dshadow.c `draw_shadow_geometry` (0x448420) | `light_direction = &light;` (the parameter reused for the transformed direction): one address-of without a new variable is certain, but `vp = &view;` or `vp = &matrix;` give the same bytes | medium |
 | bh_prcv.c 0x4e9180 | `int number_of_cars = 0;` is overwritten by 6 later; without it 4 instructions differ | medium |
+| bh_highl.c `behave_turn_around` (0x4e80b0) | an unreachable `switch` on the drive type after `if (!return_value)`: the string "Illegal Drive Type: %d" is in the exe without any code using it, and FR2 has the locals `gearbox_data` and `drive_type`; what the cases do is a guess | low (the string itself is certain) |
+| 3dr_ffp1.c 0x450f10, 3dr_ffp2.c 0x4546f0 | a local `texture` in front of `data_7ba4a8`, for the registers and slots only | low |
+| 3dr_ffp1.c 0x4527f0, 3dr_ffp2.c 0x455fd0 | the parameter `matrix` is used again as a pointer to `view` and `world` | medium |
+| 3dr_ffp1.c 0x452c60, 3dr_ffp2.c 0x456440 | the surface loop as `if` and `do`, where the other functions have a `for` | medium |
+| phy_dbg.c 0x508e50, 0x50ad80 | which loops share a counter or a pointer pair comes from a search | medium |

@@ -1231,7 +1231,7 @@ void set_car_model_parts(object_3d_id_number id)
 	}
 	for (i = 0; i < NUM_WHEELS; i++)
 	{
-		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_body_position_names[i]);
+		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_wheel_names[i]);
 		int depth = 0;
 
 		if (OBJECT_3D_ID_VALID(wheel_id))

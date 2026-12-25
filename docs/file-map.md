@@ -138,9 +138,9 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |
 | 128 | `44d6e0-44e0a6` | 14 | 14 | ? | unnamed/lines3d.c, unnamed/speedstr.c |
 | 129 | `44e0b0-44f772` | 11 | 11 | ? | modules5/3d/pc/effwrap.c |
-| 130 | `44f780-452f9e` | 20 |  | \modules5\3d\pc\3dr_ffp1.c |  |
-| 131 | `452fa0-45676f` | 19 |  | ? | modules5/3d/pc/3dr_ffp2.c |
-| 132 | `456770-459d0e` | 14 |  | ? |  |
+| 130 | `44f780-452f9e` | 20 | 20 | \modules5\3d\pc\3dr_ffp1.c | modules5/3d/pc/3dr_ffp1.c |
+| 131 | `452fa0-45676f` | 19 | 19 | ? | modules5/3d/pc/3dr_ffp2.c |
+| 132 | `456770-459d0e` | 14 |  | ? | modules5/3d/pc/3dr_vps1.c |
 | 133 | `459d10-45dabb` | 32 |  | ? |  |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? | modules5/track/trackld.c |
@@ -429,7 +429,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 418 | `4e6480-4e6754` | 11 | 11 | ? | unnamed/dr_list.c |
 | 419 | `4e6760-4e681b` | 3 | 3 | ? | fr3/source/entity/people/driver/dr_updt.c, unnamed/dr_msgs.c |
 | 420 | `4e6820-4e6e4f` | 10 | 10 | \fr3\source\entity\people\driver\ai\ai_ig.c + \fr3\source\entity\people\driver\ai\ai_init.c + \fr3\source\entity\people\driver\ai\ai_updt.c | fr3/source/entity/people/driver/ai/ai_ig.c, fr3/source/entity/people/driver/ai/ai_init.c, fr3/source/entity/people/driver/ai/ai_updt.c |
-| 421 | `4e6e50-4e86f1` | 17 |  | ? | fr3/source/entity/people/driver/ai/behave/bh_highl.c |
+| 421 | `4e6e50-4e86f1` | 17 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_highl.c |
 | 422 | `4e8700-4e9e84` | 22 | 22 | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
 | 424 | `4ea120-4eb1b1` | 18 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c, unnamed/sector.c |
@@ -526,7 +526,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 515 | `4f9e30-501a94` | 48 |  | ? |  |
 | 516 | `501aa0-508671` | 35 |  | \fr3\source\physics\phy_coll.c |  |
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
-| 518 | `508c90-50b1b5` | 5 |  | ? | fr3/source/physics/phy_dbg.c |
+| 518 | `508c90-50b1b5` | 5 | 5 | ? | fr3/source/physics/phy_dbg.c |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
 | 520 | `50b3f0-51378d` | 82 | 12 | ? | fr3/source/model/model.c |
 | 521 | `513790-5144d9` | 5 | 5 | ? | unnamed/modeldbg.c |

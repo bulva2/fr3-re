@@ -203,7 +203,7 @@ typedef struct PARTICIPANT_STRUCT
 } RACE_PARTICIPANT;
 
 extern CAR_STATE car_states[];
-extern char *car_body_position_names[];
+extern char *car_wheel_names[];
 extern char *car_hub_names[];
 extern char *car_suspension_names[];
 extern char *car_suspension_support_names[];
@@ -1055,7 +1055,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, I
 	object_3d_id_number sub_index4;
 	object_3d_id_number sub_index3;
 
-	sub_index = get_object_3d_sub_object_id_from_name(database_id, car_body_position_names[loop]);
+	sub_index = get_object_3d_sub_object_id_from_name(database_id, car_wheel_names[loop]);
 	depth = 0;
 	if (OBJECT_3D_ID_VALID(sub_index))
 	{
