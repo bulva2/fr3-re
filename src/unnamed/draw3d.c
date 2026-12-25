@@ -76,10 +76,10 @@ extern void func_441860(int enabled);
 extern void set_3d_current_specular_texture(void *texture);
 extern void *get_3d_current_specular_texture(void);
 extern void *get_3d_environment_map_texture(int player_index);
-extern void func_445a30(void *flare_list);
-extern void func_4463b0(void);
-extern void func_446d30(void *x, VECTOR *position, RGB_COLOUR *colour, float strength);
-extern void func_4470f0(int x);
+extern void set_current_3d_flare_list(void *flare_list);
+extern void render_3d_light_flares(void);
+extern void render_3d_track_specular(void *x, VECTOR *position, RGB_COLOUR *colour, float strength);
+extern void set_lens_reflections_enabled(int x);
 extern void func_44ade0(float delta_time);
 extern void func_44ae50(int effect);
 extern void func_44ae90(int effect);
@@ -283,14 +283,14 @@ void draw_application_horizon_objects(void)
 					{
 						case RENDER_TARGET_MIRROR:
 							func_425a20(210.0f);
-							func_445a30(render_info->flare_list);
+							set_current_3d_flare_list(render_info->flare_list);
 							insert_track_light_flares();
 							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
 								func_4371a0(get_track_horizon_id());
 							break;
 						case RENDER_TARGET_MAIN:
 						default:
-							func_445a30(render_info->flare_list);
+							set_current_3d_flare_list(render_info->flare_list);
 							insert_track_light_flares();
 							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
 								func_4371a0(get_track_horizon_id());
@@ -385,7 +385,7 @@ void draw_application_track_sectors(void)
 
 			if (render_info->valid && render_info->drawable)
 			{
-				func_445a30(render_info->flare_list);
+				set_current_3d_flare_list(render_info->flare_list);
 				set_current_3d_render_list(render_info->render_list);
 				if (render_target == RENDER_TARGET_MAIN)
 					set_application_3d_environment_settings(render_info, 3);
@@ -440,7 +440,7 @@ void draw_application_track_sectors(void)
 						VECTOR sun_position = get_track_sun_position();
 						RGB_COLOUR sun_colour = get_track_light_diffuse_colour();
 
-						func_446d30(get_track_sun_reflection_flare_texture(), &sun_position, &sun_colour, 1.0f);
+						render_3d_track_specular(get_track_sun_reflection_flare_texture(), &sun_position, &sun_colour, 1.0f);
 					}
 					draw_3d_scene(0);
 					render_tyremarks();
@@ -644,12 +644,12 @@ void draw_application_light_flare_systems(void)
 						func_51a920(render_info, 0, 0, 0);
 						if (begin_rendering_system())
 						{
-							func_445a30(render_info->flare_list);
+							set_current_3d_flare_list(render_info->flare_list);
 							if (render_target == RENDER_TARGET_MAIN)
-								func_4470f0(1);
+								set_lens_reflections_enabled(1);
 							else
-								func_4470f0(0);
-							func_4463b0();
+								set_lens_reflections_enabled(0);
+							render_3d_light_flares();
 							func_469790(&visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors);
 							end_rendering_system();
 						}

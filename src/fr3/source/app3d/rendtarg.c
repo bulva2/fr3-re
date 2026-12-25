@@ -18,7 +18,7 @@ extern int current_object_3d_mirror_height[2];
 extern int current_object_3d_envmap_width;
 extern int current_object_3d_envmap_height;
 extern void set_4d_identity_matrix(VIEWPOINT *vp);
-extern void *func_4459e0(void);
+extern void *get_3d_flare_list(void);
 extern void *get_3d_environment_map_texture(int player_index);
 extern void *get_3d_mirror_texture(int player_index);
 
@@ -239,7 +239,7 @@ void update_application_render_targets(void)
 				render_info->sector_scan_radius =
 					application_sector_scan_table[main_render_target_count - 1][application_visual_range][render_target];
 				render_info->render_list = create_3d_scene_render_list();
-				render_info->flare_list = func_4459e0();
+				render_info->flare_list = get_3d_flare_list();
 				switch (render_info->render_type)
 				{
 					case RENDER_TARGET_MAIN:

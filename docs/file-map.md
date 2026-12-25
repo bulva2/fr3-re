@@ -57,7 +57,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 45 | `40f3a0-40f506` | 2 | 2 | ? | unnamed/fillpat.c |
 | 46 | `40f510-40fe63` | 13 | 13 | ? | modules5/graphics/pc/clip.c |
 | 47 | `40fe70-4120a9` | 6 |  | ? | unnamed/circle.c |
-| 48 | `4120b0-413ee2` | 40 |  | \modules5\graphics\pc\dirdraw.c |  |
+| 48 | `4120b0-413ee2` | 40 |  | \modules5\graphics\pc\dirdraw.c | modules5/graphics/pc/dirdraw.c |
 | 48b | `413ef0-414576` | 10 | 10 | ? | unnamed/d3dcaps.c |
 | 49 | `414580-414bb2` | 13 | 13 | \modules5\graphics\pc\d3d.c | modules5/graphics/pc/d3d.c |
 | 50 | `414bc0-414e8f` | 7 | 7 | ? | unnamed/fog.c |
@@ -143,7 +143,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 122b | `441f80-443549` | 21 | 21 | ? | modules5/3d/pc/3dobjtex.c |
 | 123 | `443550-445125` | 34 | 34 | ? | modules5/3d/pc/3dobjvb.c |
 | 124 | `445130-4455f1` | 11 | 11 | ? | modules5/3d/pc/3dskid.c |
-| 125 | `445600-447c5e` | 31 |  | ? | modules5/3d/pc/3dflares.c |
+| 125 | `445600-447c5e` | 31 | 31 | ? | modules5/3d/pc/3dflares.c |
 | 126 | `447c60-448c34` | 7 | 7 | ? | modules5/3d/pc/3dshadow.c |
 | 126b | `448c50-4493a9` | 13 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c |
 | 127 | `4493b0-44d6d6` | 39 |  | ? |  |

@@ -8,9 +8,9 @@
 
 extern object_3d_id_number get_track_database_id(void);
 extern TEXTURE *get_track_lights_texture(void);
-extern void func_445990(void);
-extern void func_4459b0(int flare_type, TEXTURE *texture, TEXTURE *specular_texture);
-extern void func_4459c0(int reflection, TEXTURE *texture);
+extern void reset_3d_flare_textures(void);
+extern void set_3d_flare_textures(int flare_type, TEXTURE *texture, TEXTURE *specular_texture);
+extern void set_3d_flare_lens_texture(int reflection, TEXTURE *texture);
 extern void add_texture_to_track_textures(TEXTURE *texture);
 extern int func_4698c0(char *name);
 extern void func_4699d0(int slot, TEXTURE *texture);
@@ -109,20 +109,20 @@ void register_particle_flare_and_skid_textures(void)
 		texture = smoke_and_dust_texture;
 	set_tyremark_texture(texture, 2);
 	add_texture_to_track_textures(texture);
-	func_445990();
+	reset_3d_flare_textures();
 	texture = get_object_3d_texture_from_name(track_id, "SUN_FLARE");
-	func_4459b0(0, texture, get_object_3d_texture_from_name(track_id, "SPECULAR_SPRITE"));
+	set_3d_flare_textures(0, texture, get_object_3d_texture_from_name(track_id, "SPECULAR_SPRITE"));
 	texture = get_object_3d_texture_from_name(track_id, "CAMERA_FLARE");
-	func_4459b0(1, texture, texture);
+	set_3d_flare_textures(1, texture, texture);
 	texture = get_object_3d_texture_from_name(track_id, "HEADLIGHT_FLARE");
-	func_4459b0(2, texture, texture);
+	set_3d_flare_textures(2, texture, texture);
 	texture = get_object_3d_texture_from_name(track_id, "REARLIGHT_FLARE");
-	func_4459b0(3, texture, texture);
+	set_3d_flare_textures(3, texture, texture);
 	texture = get_object_3d_texture_from_name(track_id, "CAMERA_FLARE");
-	func_4459b0(4, texture, texture);
-	func_4459c0(0, get_object_3d_texture_from_name(track_id, "LENSE_REFLECTION"));
-	func_4459c0(1, get_object_3d_texture_from_name(track_id, "LENSE_REFLECTION2"));
-	func_4459b0(1, get_track_lights_texture(), 0);
+	set_3d_flare_textures(4, texture, texture);
+	set_3d_flare_lens_texture(0, get_object_3d_texture_from_name(track_id, "LENSE_REFLECTION"));
+	set_3d_flare_lens_texture(1, get_object_3d_texture_from_name(track_id, "LENSE_REFLECTION2"));
+	set_3d_flare_textures(1, get_track_lights_texture(), 0);
 	func_4699d0(dust_texture_slot, smoke_and_dust_texture);
 	texture = get_object_3d_texture_from_name(misc_id, "TYRE");
 	if (texture)

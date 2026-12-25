@@ -4,10 +4,10 @@
 #define MAXIMUM_CAR_LIGHT_SLOTS 1024
 
 extern LIGHT_FLARE data_80a5c8[MAXIMUM_LIGHT_FLARES];
-extern LIGHT_FLARE **data_81f61c;
+extern LIGHT_FLARE **current_3d_flare_list;
 extern FLARE_DATA flare_database[];
-extern void func_445600(int number);
-extern void func_445690(void);
+extern void initialise_3d_flare_system(int number);
+extern void deinitialise_3d_flare_system(void);
 
 static int car_lights_used = 1;
 static CAR_LIGHT_SLOT car_light_array[MAXIMUM_CAR_LIGHT_SLOTS];
@@ -16,14 +16,14 @@ static int flare_count;
 // FUNCTION: 0x46ed90
 void initialise_light_flares(void)
 {
-	func_445600(5);
+	initialise_3d_flare_system(5);
 	reset_light_flares();
 }
 
 // FUNCTION: 0x46eda0
 void deinitialise_light_flares(void)
 {
-	func_445690();
+	deinitialise_3d_flare_system();
 }
 
 // FUNCTION: 0x46edb0
@@ -64,7 +64,7 @@ void add_light_flare(int type, VECTOR *position, VECTOR *facing, RGB_COLOUR col,
 	new_flare->world_position = *position;
 	new_flare->col = col;
 	new_flare->type = type;
-	new_flare->next = data_81f61c[type];
+	new_flare->next = current_3d_flare_list[type];
 	new_flare->size = size;
 	new_flare->fixed_size = flare_database[type].fixed_size;
 	new_flare->directional = flare_database[type].directional;
@@ -87,5 +87,5 @@ void add_light_flare(int type, VECTOR *position, VECTOR *facing, RGB_COLOUR col,
 	else
 		new_flare->directional = 0;
 	flare_count++;
-	data_81f61c[type] = new_flare;
+	current_3d_flare_list[type] = new_flare;
 }

@@ -109,8 +109,8 @@ extern void func_443060(void);
 extern void *get_3d_mirror_texture(int player_index);
 extern int get_3d_shadow_texture(int x);
 extern void func_4430b0(INSTANCE_3D *instance);
-extern void func_4459d0(void);
-extern void func_445a30(void *flare_list);
+extern void reset_3d_flare_list_system(void);
+extern void set_current_3d_flare_list(void *flare_list);
 extern void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
 extern void begin_3d_shadows(VIEWPOINT *vp);
 extern void end_3d_shadows(void);
@@ -878,7 +878,7 @@ void draw_application_mirror_textures(void)
 void func_515e50(void)
 {
 	reset_3d_scene_render_list_system();
-	func_4459d0();
+	reset_3d_flare_list_system();
 	if (get_track_system_track_loaded())
 	{
 		RGB_COLOUR colour = get_track_fog_colour();
@@ -922,7 +922,7 @@ void draw_application_create_car_lists(void)
 					case RENDER_TARGET_MAIN:
 					case RENDER_TARGET_MIRROR:
 						set_application_3d_environment_settings(render_info, 4);
-						func_445a30(render_info->flare_list);
+						set_current_3d_flare_list(render_info->flare_list);
 						scan_application_car_objects_for_view(render_info, player_index, render_target);
 						break;
 				}
