@@ -99,3 +99,4 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 | 3dr_ffp1.c 0x452c60, 3dr_ffp2.c 0x456440 | the surface loop as `if` and `do`, where the other functions have a `for` | medium |
 | 3dr_vps1.c 0x458400 | a render state value goes through a local | medium |
 | phy_dbg.c 0x508e50, 0x50ad80 | which loops share a counter or a pointer pair comes from a search | medium |
+- `src/unnamed/boosteff.c` 0x45d590 draw_boost_effect: only the height has a local of its own. 0x45d150 initialise_boost_ray: the declaration order comes from a search, and which of the vector's steps have a local (`sum`, `length`, `half_width`) is the simplest form that matched.

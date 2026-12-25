@@ -12,7 +12,7 @@ extern void initialise_3d_clip_system(void);
 extern void func_43f410(void);
 extern void func_438310(void);
 extern void func_44ad50(void);
-extern void func_45ce10(void);
+extern void initialise_boost_effect(void);
 extern void func_427780(void);
 extern void func_44add0(void);
 void func_436170(void);
@@ -28,7 +28,7 @@ void func_436120(void)
 	initialise_fullscreen_effects();
 	func_44ad50();
 	initialise_speed_streaks();
-	func_45ce10();
+	initialise_boost_effect();
 	data_58f688 = 1;
 	add_shutdown_function(func_436170);
 }

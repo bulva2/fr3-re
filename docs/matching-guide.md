@@ -103,6 +103,7 @@ the declaration order of a **fixed** shape. The solutions needed two changes at 
 
 - **3dr_vps1.c, 3dr_vps2.c** (28 functions). A matrix setup macro written out in both branches of an `if`/`else` fixed eleven functions. After a search that needed odd locals, put the plain spelling back but keep the declaration order it found
   (0x45c3d0: 17 differing instructions to 0).
+- **Only one or two slots wrong and no declaration order helps: compare which slots stay *empty*** (boosteff.c `initialise_boost_ray`, after 200,000 climbed variants). Locals that only live on the FPU still get a slot, and they stand at the end of the compiler's list, so the declaration order can't move them past the others; only the number of locals and hidden temps can. Compile many spellings once each, keep those that leave the original's slots empty, then search declaration orders for these alone. There the missing locals were `sum` and `length` (`sum = x * x + y * y; length = (float)sqrt(sum); inverse_length = 1.0f / length;`). For a float leaf function with `[esp + x]` slots, slot masks for `[ebp-x]` don't apply.
 
 ## 3. Tools
 

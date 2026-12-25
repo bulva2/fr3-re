@@ -90,9 +90,9 @@ extern void func_44be50(float x);
 extern void func_44cc40(RGB_COLOUR colour);
 extern void draw_speed_streaks(float x1, float y1, float x2, float y2, float centre_x, float centre_y, RGB_COLOUR centre_colour,
 	RGB_COLOUR colour, float strength);
-extern void func_45d590(float x, float strength);
-extern void func_45d720(void);
-extern void func_45dab0(void);
+extern void draw_boost_effect(float x, float strength);
+extern void update_boost_effect_screen(void);
+extern void stop_boost_effect(void);
 extern void set_track_light_settings(void *lights);
 extern void insert_car_projections_into_track(INSTANCE_3D *inst3d, int shadow_index);
 extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
@@ -829,7 +829,7 @@ void func_51b9c0(void)
 		}
 		if (!active)
 		{
-			func_45dab0();
+			stop_boost_effect();
 			return;
 		}
 		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
@@ -845,7 +845,7 @@ void func_51b9c0(void)
 					if (begin_rendering_system())
 					{
 						boost = func_51a810();
-						func_45d590(boost, strength);
+						draw_boost_effect(boost, strength);
 						end_rendering_system();
 					}
 				}
@@ -853,7 +853,7 @@ void func_51b9c0(void)
 		}
 		if (begin_rendering_system())
 		{
-			func_45d720();
+			update_boost_effect_screen();
 			end_rendering_system();
 		}
 	}

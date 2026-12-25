@@ -153,7 +153,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 131 | `452fa0-45676f` | 19 | 19 | ? | modules5/3d/pc/3dr_ffp2.c |
 | 132 | `456770-459d0e` | 14 | 14 | ? | modules5/3d/pc/3dr_vps1.c |
 | 133 | `459d10-45ce10` | 14 | 14 | ? | modules5/3d/pc/3dr_vps2.c |
-| 133b | `45ce10-45dabb` | 18 |  | ? | unnamed/boosteff.c |
+| 133b | `45ce10-45dabb` | 18 | 18 | ? | unnamed/boosteff.c |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
 | 135 | `45e810-4632fd` | 13 |  | ? | modules5/track/trackld.c |
 | 136 | `463300-46407c` | 13 | 13 | \modules5\track\trackqd.c | modules5/track/trackqd.c |
