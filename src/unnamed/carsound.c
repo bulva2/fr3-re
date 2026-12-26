@@ -346,15 +346,21 @@ int get_car_sounds_initialised(void)
 // FUNCTION: 0x494430
 CAR_SOUND *func_494430(ENTITY *car_en)
 {
-	DATABASE_CAR_SOUND *car_sound_data = CAR_DATABASE_DATA(car_en)->sound;
-	char bank_name[ENGINE_SOUND_BANK_NAME_LENGTH];
-	int bank;
-	unsigned char found = 0;
-	CAR_SOUND *sound;
-	CAR_SOUND_SAMPLE *sample;
-	int type;
 	int player;
+	int loop;
+	int type;
+	CAR_SOUND *sound;
+	int bank;
+	SOUND_LISTENER *listener;
+	unsigned char found;
+	SOUND_ID sample_id;
+	CAR_SOUND_SAMPLE *sample;
+	char bank_name[ENGINE_SOUND_BANK_NAME_LENGTH];
+	int balance_type;
+	DATABASE_CAR_SOUND *car_sound_data;
 
+	car_sound_data = CAR_DATABASE_DATA(car_en)->sound;
+	found = 0;
 	safe_sprintf(bank_name, ENGINE_SOUND_BANK_NAME_LENGTH, car_sound_data->bank);
 	for (bank = 0; bank < car_sounds.number_of_engine_banks; bank++)
 	{
@@ -376,16 +382,13 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 	sound->car_en = car_en;
 	for (type = 0; type < NUM_TYRE_SAMPLE_TYPES; type++)
 	{
-		SOUND_ID sample_id;
-
 		for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
 			sound->tyre_groups[type][player] = NULL;
-		for (player = 0; player < car_sounds.number_of_players; player++)
+		for (loop = 0; loop < car_sounds.number_of_players; loop++)
 		{
-			SOUND_LISTENER *listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), player))->listener;
-
-			sound->tyre_groups[type][player] = create_sound_group(car_sounds.pool, 0, 0);
-			set_sound_group_listener(sound->tyre_groups[type][player], listener);
+			listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), loop))->listener;
+			sound->tyre_groups[type][loop] = create_sound_group(car_sounds.pool, 0, 0);
+			set_sound_group_listener(sound->tyre_groups[type][loop], listener);
 		}
 		if (CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_PLAYER && CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_6 &&
 			(type == TYRE_SAMPLE_TYPE_SKID_GRAVEL || type == TYRE_SAMPLE_TYPE_SQUEAK || type == TYRE_SAMPLE_TYPE_SQUEAL ||
@@ -394,14 +397,14 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 		sample_id = find_sound_sample(car_sounds.tyre_bank, tyre_sample_type_names[type]);
 		if (get_sound_id_valid(sample_id))
 		{
-			for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
-				sound->tyre_instances[type][player] = NULL;
+			for (loop = 0; loop < MAXIMUM_SOUND_PLAYERS; loop++)
+				sound->tyre_instances[type][loop] = NULL;
 			sound->tyre_samples[type] = sample_id;
-			for (player = 0; player < car_sounds.number_of_players; player++)
+			for (loop = 0; loop < car_sounds.number_of_players; loop++)
 			{
-				sound->tyre_instances[type][player] = create_sound_instance(car_sounds.pool, sound->tyre_groups[type][player],
+				sound->tyre_instances[type][loop] = create_sound_instance(car_sounds.pool, sound->tyre_groups[type][loop],
 					sample_id);
-				set_sound_instance_user_data(sound->tyre_instances[type][player], (void *)SOUND_BALANCE_TYPE_TYRE);
+				set_sound_instance_user_data(sound->tyre_instances[type][loop], (void *)SOUND_BALANCE_TYPE_TYRE);
 			}
 		}
 		for (player = 0; player < car_sounds.number_of_players; player++)
@@ -411,21 +414,18 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 			play_sound_group(sound->tyre_groups[type][player], 1);
 		}
 	}
-	for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
-		sound->engine_groups[player] = NULL;
-	for (player = 0; player < car_sounds.number_of_players; player++)
+	for (loop = 0; loop < MAXIMUM_SOUND_PLAYERS; loop++)
+		sound->engine_groups[loop] = NULL;
+	for (loop = 0; loop < car_sounds.number_of_players; loop++)
 	{
-		SOUND_LISTENER *listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), player))->listener;
-
-		sound->engine_groups[player] = create_sound_group(car_sounds.pool, 0, 0);
-		set_sound_group_volume_range(sound->engine_groups[player], 5.0f, 125.0f);
-		set_sound_group_listener(sound->engine_groups[player], listener);
+		listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), loop))->listener;
+		sound->engine_groups[loop] = create_sound_group(car_sounds.pool, 0, 0);
+		set_sound_group_volume_range(sound->engine_groups[loop], 5.0f, 125.0f);
+		set_sound_group_listener(sound->engine_groups[loop], listener);
 	}
-	for (sample = car_sound_data->samples; sample; sample = sample->next)
+	sample = car_sound_data->samples;
+	while (sample)
 	{
-		int balance_type;
-		SOUND_ID sample_id;
-
 		switch (sample->type)
 		{
 			case ENGINE_SAMPLE_TYPE_HIGH_LOADED:
@@ -439,7 +439,10 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 			default:
 				balance_type = SOUND_BALANCE_TYPE_ENGINE_EXTRA;
 				if (CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_PLAYER && CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_6)
+				{
+					sample = sample->next;
 					continue;
+				}
 				sample_id = find_sound_sample(car_sounds.generic_engine_bank, engine_sample_type_names[sample->type]);
 				break;
 		}
@@ -455,6 +458,7 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 				set_sound_instance_user_data(sound->engine_instances[sample->type][player], (void *)balance_type);
 			}
 		}
+		sample = sample->next;
 	}
 	for (player = 0; player < car_sounds.number_of_players; player++)
 	{
@@ -489,48 +493,55 @@ void func_494910(void)
 		CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
 		DATABASE_ENGINE *engine_data = ((DATABASE_CAR *)raw->data_208)->engine;
 		DATABASE_SETUP *car_setup_data = ((DATABASE_CAR *)raw->data_208)->setup;
-		DATABASE_CAR_SOUND *car_sound_data;
+		float normalised_gearbox_rpm;
 		CAR_SOUND_SAMPLE *sample;
 		float one_over_max_rpm;
-		float engine_rpm;
-		float normalised_engine_rpm;
-		float speed;
-		float max_speed;
 		float normalised_speed;
-		float normalised_gearbox_rpm;
-		float gearbox_rpm;
 		float engine_loading;
-		float tickover_rpm;
-		float normalised_tickover_rpm;
-		int control_type;
 		int player;
+		float engine_rpm;
+		float max_speed;
+		float normalised_tickover_rpm;
+		float speed;
+		float tickover_rpm;
+		float gearbox_rpm;
+		float normalised_engine_rpm;
+		int control_type;
+		DATABASE_CAR_SOUND *car_sound_data;
 
 		set_linked_list_system_allowed_to_traverse_flag(1);
 		car_sound_data = ((DATABASE_CAR *)raw->data_208)->sound;
 		one_over_max_rpm = 1.0f / engine_data->max_rpm;
 		engine_rpm = *(float *)CAR_DATA(car_en)->data_dc;
-		normalised_engine_rpm = CLAMP(engine_rpm * one_over_max_rpm, 0.0f, 1.0f);
+		normalised_engine_rpm = engine_rpm * one_over_max_rpm;
+		normalised_engine_rpm = CLAMP(normalised_engine_rpm, 0.0f, 1.0f);
 		speed = (float)fabs(CAR_DATA(car_en)->speed);
 		max_speed = CAR_DATA(car_en)->data_d8;
-		normalised_speed = CLAMP(speed / max_speed, 0.0f, 1.0f);
-		normalised_gearbox_rpm = CLAMP(car_setup_data->gearing[car_setup_data->number_of_gears - 2] * car_setup_data->gearing[1] *
-			car_model->gearbox_rpm * one_over_max_rpm, 0.0f, 1.0f);
+		normalised_speed = speed / max_speed;
+		normalised_speed = CLAMP(normalised_speed, 0.0f, 1.0f);
+		normalised_gearbox_rpm = car_setup_data->gearing[car_setup_data->number_of_gears - 2] * car_setup_data->gearing[1] *
+			car_model->gearbox_rpm * one_over_max_rpm;
+		normalised_gearbox_rpm = CLAMP(normalised_gearbox_rpm, 0.0f, 1.0f);
 		gearbox_rpm = car_setup_data->gearing[car_setup_data->number_of_gears - 2] * car_setup_data->gearing[1] * car_model->gearbox_rpm;
-		engine_loading = CLAMP(car_model->engine_load, 0.0f, 1.0f);
+		engine_loading = car_model->engine_load;
+		engine_loading = CLAMP(engine_loading, 0.0f, 1.0f);
 		tickover_rpm = MAX(engine_rpm, engine_data->tickover_rpm);
-		normalised_tickover_rpm = CLAMP(tickover_rpm * one_over_max_rpm, 0.0f, 1.0f);
+		normalised_tickover_rpm = tickover_rpm * one_over_max_rpm;
+		normalised_tickover_rpm = CLAMP(normalised_tickover_rpm, 0.0f, 1.0f);
 		control_type = CAR_DATA(car_en)->control_type;
 		sample = car_sound_data->samples;
 		if (!instance->visible)
 		{
 			while (sample)
 			{
-				if (get_sound_id_valid(sound->engine_samples[sample->type]))
+				int type = sample->type;
+
+				if (get_sound_id_valid(sound->engine_samples[type]))
 				{
 					for (player = 0; player < car_sounds.number_of_players; player++)
 					{
-						if (sound->engine_instances[sample->type][player])
-							set_sound_instance_volume(sound->engine_instances[sample->type][player], 0.0f);
+						if (sound->engine_instances[type][player])
+							set_sound_instance_volume(sound->engine_instances[type][player], 0.0f);
 					}
 				}
 				sample = sample->next;
@@ -540,21 +551,26 @@ void func_494910(void)
 		{
 			while (sample)
 			{
-				if (get_sound_id_valid(sound->engine_samples[sample->type]))
+				int type = sample->type;
+
+				if (get_sound_id_valid(sound->engine_samples[type]))
 				{
-					int rate = get_system_sound_sample_default_frequency(sound->engine_samples[sample->type]);
+					int rate = get_system_sound_sample_default_frequency(sound->engine_samples[type]);
 					float hz_per_rpm = (float)rate / sample->start_rpm;
 					float volume = 0.0f;
+					int gear = car_model->gear;
+					float crossfade;
 
-					if (car_model->gear == 0)
+					if (gear == 0)
 						hz_per_rpm *= MAX(0.95f, engine_loading);
 					hz_per_rpm *= sample->rpm_to_hz;
 					float_to_int(hz_per_rpm * engine_rpm, &rate);
-					switch (sample->type)
+					switch (type)
 					{
 						case ENGINE_SAMPLE_TYPE_HIGH_LOADED:
 							volume = get_car_sound_sample_volume(sample, normalised_engine_rpm);
-							volume *= calculate_crossfade_volume(engine_loading, car_sound_data->crossfade[1], 0);
+							crossfade = calculate_crossfade_volume(engine_loading, car_sound_data->crossfade[1], 0);
+							volume *= crossfade;
 							float_to_int(rate * car_sound_data->engine_pitch_modifier, &rate);
 							if (game_type == 4 && control_type == CAR_CONTROL_TYPE_1)
 								volume = 0.0f;
@@ -567,7 +583,8 @@ void func_494910(void)
 							break;
 						case ENGINE_SAMPLE_TYPE_LOW_LOADED:
 							volume = get_car_sound_sample_volume(sample, normalised_engine_rpm);
-							volume *= calculate_crossfade_volume(engine_loading, car_sound_data->crossfade[3], 0);
+							crossfade = calculate_crossfade_volume(engine_loading, car_sound_data->crossfade[3], 0);
+							volume *= crossfade;
 							float_to_int(rate * car_sound_data->engine_pitch_modifier, &rate);
 							if (game_type == 4 && control_type == CAR_CONTROL_TYPE_1)
 								volume = 0.0f;
@@ -593,8 +610,7 @@ void func_494910(void)
 							break;
 						}
 						case ENGINE_SAMPLE_TYPE_SUPERCHARGER:
-							volume = engine_loading;
-							volume = volume * sample->max_volume * car_model->accelerator_position * (1.0f - normalised_engine_rpm);
+							volume = engine_loading * sample->max_volume * car_model->accelerator_position * (1.0f - normalised_engine_rpm);
 							break;
 						case ENGINE_SAMPLE_TYPE_TURBO:
 						{
@@ -605,25 +621,26 @@ void func_494910(void)
 							else
 								volume = 0.0f;
 							turbo_rate = car_model->turbo_rpm / 100000.0f;
-							rate += (int)(rate * 0.5f * turbo_rate);
+							rate += (int)((float)rate * 0.5f * turbo_rate);
 							volume *= sample->max_volume;
 							break;
 						}
 						case ENGINE_SAMPLE_TYPE_WIND_NOISE:
 							volume = speed / max_speed;
+							volume *= 1.0f - car_model->slip_streaming_effect;
 							rate *= (int)(speed / 300.0f + 1.0f);
-							volume = (1.0f - car_model->slip_streaming_effect) * volume * sample->max_volume;
+							volume *= sample->max_volume;
 							break;
 					}
 					rate = CLAMP(rate, MINIMUM_SOUND_FREQUENCY, MAXIMUM_SOUND_FREQUENCY);
 					volume = CLAMP(volume, 0.0f, 1.0f);
 					for (player = 0; player < car_sounds.number_of_players; player++)
 					{
-						if (sound->engine_instances[sample->type][player])
+						if (sound->engine_instances[type][player])
 						{
-							volume = get_balanced_volume_for_sound_instance(sound->engine_instances[sample->type][player], volume);
-							set_sound_instance_volume(sound->engine_instances[sample->type][player], volume);
-							set_sound_instance_frequency(sound->engine_instances[sample->type][player], rate);
+							volume = get_balanced_volume_for_sound_instance(sound->engine_instances[type][player], volume);
+							set_sound_instance_volume(sound->engine_instances[type][player], volume);
+							set_sound_instance_frequency(sound->engine_instances[type][player], rate);
 						}
 					}
 				}
@@ -648,7 +665,8 @@ SURFACE_SOUND *get_surface_sound(int surface_type)
 // FUNCTION: 0x495210
 void update_car_tyre_sounds(CAR_SOUND *sound)
 {
-	CAR_ENTITY *raw = sound->car_en->data;
+	ENTITY *car_en = sound->car_en;
+	CAR_ENTITY *raw = car_en->data;
 	CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
 	DATABASE_TYRE *tyre_data = ((DATABASE_CAR *)raw->data_208)->front_tyre;
 	VECTOR *position = &raw->viewpoint.position;
@@ -659,8 +677,12 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 	int surface_type;
 	int type;
 	int player;
+	float max_speed;
+	float speed;
 
-	normalised_speed = (float)fabs(raw->speed) / raw->data_d8;
+	speed = (float)fabs(raw->speed);
+	max_speed = raw->data_d8;
+	normalised_speed = speed / max_speed;
 	normalised_speed = CLAMP(normalised_speed, 0.0f, 1.0f);
 	surface_type = 0;
 	if (!instance->visible)
@@ -680,11 +702,11 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 	else
 	{
 		VECTOR positions[NUM_TYRE_SAMPLE_TYPES];
+		int wheel_loop;
 		VECTOR wheel_positions[NUMBER_OF_WHEELS];
 		float volumes[NUM_TYRE_SAMPLE_TYPES];
-		int rates[NUM_TYRE_SAMPLE_TYPES];
 		int counts[NUM_TYRE_SAMPLE_TYPES];
-		int wheel_loop;
+		int rates[NUM_TYRE_SAMPLE_TYPES];
 
 		for (type = 0; type < NUM_TYRE_SAMPLE_TYPES; type++)
 		{
@@ -699,7 +721,6 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 		{
 			float slip;
-			float slip_rate;
 
 			wheel_positions[wheel_loop].x = WHEEL_OBJECTS(raw, wheel_loop)->hubs[WHEEL_OBJECTS(raw, wheel_loop)->number_of_hubs - 1]->position.x;
 			wheel_positions[wheel_loop].y = WHEEL_OBJECTS(raw, wheel_loop)->hubs[WHEEL_OBJECTS(raw, wheel_loop)->number_of_hubs - 1]->position.y;
@@ -720,7 +741,6 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 				slip = CLAMP(slip, 0.0f, 1.0f);
 				surface_type = car_model->physics->wheels[wheel_loop].surface_type;
 			}
-			slip_rate = slip * 6000.0f;
 			for (type = TYRE_SAMPLE_TYPE_INVALID + 1; type < NUM_TYRE_SAMPLE_TYPES; type++)
 			{
 				if (get_sound_id_valid(sound->tyre_samples[type]))
@@ -739,7 +759,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 							{
 								volume = get_tyre_sound_value(tyre_data, type, slip) * tyre_sample_max_volumes[type];
 								rate -= (int)get_tyre_sound_info(tyre_data)->volume[type];
-								rate += (int)slip_rate;
+								rate += (int)(slip * 6000.0f);
 							}
 						}
 						else if (type == surface_sound->surface_sample_type)
@@ -764,19 +784,16 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 		{
 			if (get_sound_id_valid(sound->tyre_samples[type]))
 			{
-				float volume;
 				int rate;
+				float volume;
 
 				if (counts[type] > 0)
 				{
-					float scale;
-
 					volume = volumes[type] / counts[type];
-					scale = 1.0f / counts[type];
-					positions[type].x *= scale;
-					positions[type].y *= scale;
-					positions[type].z *= scale;
-					positions[type].w *= scale;
+					positions[type].x *= 1.0f / counts[type];
+					positions[type].y *= 1.0f / counts[type];
+					positions[type].z *= 1.0f / counts[type];
+					positions[type].w *= 1.0f / counts[type];
 					rate = rates[type];
 					positions[type].x = positions[type].x + position->x;
 					positions[type].y = positions[type].y + position->y;
