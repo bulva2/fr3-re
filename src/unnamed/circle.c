@@ -68,49 +68,39 @@ extern void func_415450(void);
 	} \
 	x++
 
-/* The set bits of the fill pattern between two pixels of a row. */
-#define FILL_ROW(type, j) \
+/* A row of the filled circle, where the fill pattern has a bit set. The locals are the loop's. */
+#define FILL_ROW(type) \
+	line = bits + pitch * row; \
+	for (i = left; i <= right; i++) \
+		if ((1 << (31 - (i & 31))) & fill_pattern[row & 31]) \
+			((type *)line)[i] = pixel
+
+/* The two rows j above and below the centre, i pixels to both sides. */
+#define FILL_ROWS(type, i_radius, j_radius) \
+	left = centre_x - i_radius; \
+	right = centre_x + i_radius; \
+	row = centre_y + j_radius; \
+	FILL_ROW(type); \
+	row = centre_y - j_radius; \
+	FILL_ROW(type)
+
+#define FILL_ROW_CLIPPED(type) \
+	if (row >= ui_pixel_viewport.y1 && row <= ui_pixel_viewport.y2) \
 	{ \
-		int row = (j); \
-		type *pixels = (type *)(bits + pitch * row); \
-		int i; \
-		for (i = left; i <= right; i++) \
-			if ((1 << (31 - (i & 31))) & fill_pattern[row & 31]) \
-				pixels[i] = pixel; \
+		FILL_ROW(type); \
 	}
 
-#define FILL_ROW_CLIPPED(type, j) \
+#define FILL_ROWS_CLIPPED(type, i_radius, j_radius) \
+	left = centre_x - i_radius; \
+	right = centre_x + i_radius; \
+	if (!(right < ui_pixel_viewport.x1 || left > ui_pixel_viewport.x2)) \
 	{ \
-		int row = (j); \
-		if (row >= ui_pixel_viewport.y1 && row <= ui_pixel_viewport.y2) \
-		{ \
-			type *pixels = (type *)(bits + pitch * row); \
-			int i; \
-			for (i = left; i <= right; i++) \
-				if ((1 << (31 - (i & 31))) & fill_pattern[row & 31]) \
-					pixels[i] = pixel; \
-		} \
-	}
-
-#define FILL_ROWS(type, a, b) \
-	{ \
-		int left = centre_x - (a); \
-		int right = centre_x + (a); \
-		FILL_ROW(type, centre_y + (b)) \
-		FILL_ROW(type, centre_y - (b)) \
-	}
-
-#define FILL_ROWS_CLIPPED(type, a, b) \
-	{ \
-		int left = centre_x - (a); \
-		int right = centre_x + (a); \
-		if (!(right < ui_pixel_viewport.x1 || left > ui_pixel_viewport.x2)) \
-		{ \
-			left = CLAMP(left, ui_pixel_viewport.x1, ui_pixel_viewport.x2); \
-			right = CLAMP(right, ui_pixel_viewport.x1, ui_pixel_viewport.x2); \
-			FILL_ROW_CLIPPED(type, centre_y + (b)) \
-			FILL_ROW_CLIPPED(type, centre_y - (b)) \
-		} \
+		left = CLAMP(left, ui_pixel_viewport.x1, ui_pixel_viewport.x2); \
+		right = CLAMP(right, ui_pixel_viewport.x1, ui_pixel_viewport.x2); \
+		row = centre_y + j_radius; \
+		FILL_ROW_CLIPPED(type) \
+		row = centre_y - j_radius; \
+		FILL_ROW_CLIPPED(type) \
 	}
 
 // FUNCTION: 0x40fe70
@@ -256,12 +246,18 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
-		if (xmin >= ui_pixel_viewport.x1 && ymin >= ui_pixel_viewport.y1 && xmax <= ui_pixel_viewport.x2 && ymax <= ui_pixel_viewport.y2)
+		if (xmin >= ui_pixel_viewport.x1 && xmax <= ui_pixel_viewport.x2 && ymin >= ui_pixel_viewport.y1 && ymax <= ui_pixel_viewport.y2)
 		{
 			while (x <= y)
 			{
-				FILL_ROWS(unsigned short, x, y)
-				FILL_ROWS(unsigned short, y, x)
+				int i;
+				int left;
+				int right;
+				int row;
+				char *line;
+
+				FILL_ROWS(unsigned short, x, y);
+				FILL_ROWS(unsigned short, y, x);
 				STEP_CIRCLE;
 			}
 		}
@@ -269,6 +265,12 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		{
 			while (x <= y)
 			{
+				int i;
+				int left;
+				int right;
+				int row;
+				char *line;
+
 				FILL_ROWS_CLIPPED(unsigned short, x, y)
 				FILL_ROWS_CLIPPED(unsigned short, y, x)
 				STEP_CIRCLE;
@@ -300,12 +302,18 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
-		if (xmin >= ui_pixel_viewport.x1 && ymin >= ui_pixel_viewport.y1 && xmax <= ui_pixel_viewport.x2 && ymax <= ui_pixel_viewport.y2)
+		if (xmin >= ui_pixel_viewport.x1 && xmax <= ui_pixel_viewport.x2 && ymin >= ui_pixel_viewport.y1 && ymax <= ui_pixel_viewport.y2)
 		{
 			while (x <= y)
 			{
-				FILL_ROWS(unsigned int, x, y)
-				FILL_ROWS(unsigned int, y, x)
+				int i;
+				int left;
+				int right;
+				int row;
+				char *line;
+
+				FILL_ROWS(unsigned int, x, y);
+				FILL_ROWS(unsigned int, y, x);
 				STEP_CIRCLE;
 			}
 		}
@@ -313,6 +321,12 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		{
 			while (x <= y)
 			{
+				int i;
+				int left;
+				int right;
+				int row;
+				char *line;
+
 				FILL_ROWS_CLIPPED(unsigned int, x, y)
 				FILL_ROWS_CLIPPED(unsigned int, y, x)
 				STEP_CIRCLE;
