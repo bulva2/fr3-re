@@ -1395,22 +1395,23 @@ int line_sphere_collision_check(COLLISION_LINE *line, VECTOR *sphere_position, f
 // FUNCTION: 0x5057d0
 void resolve_line_rigid_body_collision(COLLISION_LINE *line, RIGID_BODY *rb, VECTOR *entry_point, VECTOR *normal, float delta_time)
 {
-	VIEWPOINT inertia_tensor;
-	VECTOR cube_collision_point;
-	VECTOR collision_normal;
-	VECTOR cross_result;
-	VECTOR point_velocity;
-	VECTOR inertia_result;
-	VECTOR impulse_force;
-	VECTOR local_point;
-	VECTOR interpolant;
-	float value;
-	float local_z;
-	float impulse_numerator;
 	float impulse_denominator;
-	float one_over_impulse_denominator;
+	VECTOR inertia_result;
+	VECTOR cube_collision_point;
+	VECTOR point_velocity;
+	VECTOR interpolant;
+	VECTOR cross_result;
+	VECTOR local_point;
+	float local_z;
 	float impulse_magnitude;
+	float one_over_impulse_denominator;
+	float impulse_numerator;
+	float value;
 	float one_over_delta_time;
+	VECTOR friction_force;
+	VECTOR impulse_force;
+	VIEWPOINT inertia_tensor;
+	VECTOR collision_normal;
 
 	if (rb->type == RIGID_BODY_TYPE_VEHICLE)
 		copy_matrix(&inertia_tensor, &VEHICLE_DATA(rb)->inverse_world_inertia_tensor[0]);
@@ -1428,6 +1429,7 @@ void resolve_line_rigid_body_collision(COLLISION_LINE *line, RIGID_BODY *rb, VEC
 	if (value < 0)
 	{
 		CAR_STATE *rb_data = RB_DATA_PTR(rb->id);
+		VECTOR position;
 
 		impulse_numerator = -(1.0f + rb->collision_points[FIRST_BODY_POINT].coefficient_of_restitution) * value;
 		vector_xyz_cross_product_function(&cross_result, &cube_collision_point, &collision_normal);
@@ -1458,11 +1460,9 @@ void resolve_line_rigid_body_collision(COLLISION_LINE *line, RIGID_BODY *rb, VEC
 		}
 		if (rb->en->type == ENTITY_TYPE_CAR)
 		{
-			VECTOR friction_force;
-			VECTOR position;
-			float speed_factor;
 			float sign;
 			float friction_scaling_factor;
+			float speed_factor;
 
 			VECTOR_SET(friction_force, -collision_normal.z, 0, collision_normal.x, 0);
 			speed_factor = vector_xyz_dot_product_function(&friction_force, rb->velocity);
@@ -1483,59 +1483,80 @@ void resolve_line_rigid_body_collision(COLLISION_LINE *line, RIGID_BODY *rb, VEC
 // FUNCTION: 0x505c70
 void func_505c70(void)
 {
-	float delta_time = data_5948a4;
+	float delta_time;
 	int list;
+	RIGID_BODY *current_rb;
+	CAR_STATE *current_rb_data;
+	float current_rb_radius;
+	float interpolant;
+	ENTITY *sector_en;
+	LINKED_LIST_ELEMENT *list_element;
+	ENTITY *obstacle_en;
+	int object_id;
+	unsigned char active;
+	RIGID_BODY *obstacle_rb;
+	VECTOR entry_point;
+	VECTOR *obstacle_position;
+	float sqr_range;
+	float obstacle_radius;
+	DATABASE_BODY *obstacle_body;
+	VIEWPOINT obstacle_attitude;
+	COLLISION_SPHERE *obstacle_sphere;
+	VECTOR *scale;
+	VECTOR sphere_position;
+	int mirror_current;
+	COLLISION_SPHERE test_sphere;
+	int sector;
+	COLLISION_SPHERE *current_rb_sphere;
+	int loop;
+	COLLISION_SPHERE current_sphere;
+	float penetration_depth;
+	VECTOR normal;
+	int cube_created;
+	int mirror_test;
 
+	delta_time = data_5948a4;
 	if (!get_track_entity())
 		return;
 	for (list = 0; list < NUMBER_OF_RIGID_BODY_LISTS; list++)
 	{
-		LINKED_LIST_ELEMENT *list_element = func_5019c0(list)->first_element;
-
+		list_element = func_5019c0(list)->first_element;
 		while (list_element)
 		{
-			RIGID_BODY *current_rb = (RIGID_BODY *)(list_element + 1);
-			CAR_STATE *current_rb_data = RB_DATA_PTR(current_rb->id);
-			float current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
-			float interpolant = current_rb_data->interpolant;
-			int sector = -1;
-			ENTITY *sector_en = func_4eaeb0(interpolant, sector);
-
+			current_rb = (RIGID_BODY *)(list_element + 1);
+			current_rb_data = RB_DATA_PTR(current_rb->id);
+			current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
+			interpolant = current_rb_data->interpolant;
+			sector_en = func_4eaeb0(interpolant, -1);
+			sector = -1;
 			while (sector_en && sector <= 1)
 			{
-				ENTITY *obstacle_en = fn_get_entity_first_child[sector_en->type][LIST_TYPE_OBSTACLE](sector_en, LIST_TYPE_OBSTACLE);
-
+				obstacle_en = fn_get_entity_first_child[sector_en->type][LIST_TYPE_OBSTACLE](sector_en, LIST_TYPE_OBSTACLE);
 				while (obstacle_en)
 				{
-					if (obstacle_en != current_rb->en && ((OBSTACLE_ENTITY *)obstacle_en->data)->data_a8_0)
+					if (current_rb->en != obstacle_en)
 					{
-						RIGID_BODY *obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->data_78;
-
+						active = ((OBSTACLE_ENTITY *)obstacle_en->data)->data_a8_0;
+						if (active)
+						{
+						obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->data_78;
 						if (!obstacle_rb)
 						{
-							int cube_created = 0;
-							VECTOR *obstacle_position = &((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint.position;
-							float obstacle_radius = get_object_3d_radius(((OBSTACLE_ENTITY *)obstacle_en->data)->object_shape);
-							DATABASE_BODY *obstacle_body = ((OBSTACLE_ENTITY *)obstacle_en->data)->body;
-							VIEWPOINT obstacle_attitude;
-
+							cube_created = 0;
+							object_id = ((OBSTACLE_ENTITY *)obstacle_en->data)->object_shape;
+							obstacle_position = &((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint.position;
+							obstacle_radius = get_object_3d_radius(object_id);
+							obstacle_body = ((OBSTACLE_ENTITY *)obstacle_en->data)->body;
 							copy_matrix(&obstacle_attitude, &((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint);
-							if (vector_xyz_sqr_range(obstacle_position, current_rb->position) <=
-								(current_rb_radius + obstacle_radius) * (current_rb_radius + obstacle_radius))
+							sqr_range = vector_xyz_sqr_range(obstacle_position, current_rb->position);
+							if (sqr_range <= (current_rb_radius + obstacle_radius) * (current_rb_radius + obstacle_radius))
 							{
-								COLLISION_SPHERE *obstacle_sphere;
-
 								if (!current_rb_data->collision_spheres_valid)
 									calculate_collision_spheres(current_rb_data, current_rb->attitude, current_rb->position);
 								obstacle_sphere = obstacle_body->collision_sphere_list;
 								while (obstacle_sphere)
 								{
-									VECTOR *scale = &((OBSTACLE_ENTITY *)obstacle_en->data)->scale;
-									VECTOR sphere_position;
-									COLLISION_SPHERE test_sphere;
-									COLLISION_SPHERE *current_rb_sphere;
-									int loop;
-
+									scale = &((OBSTACLE_ENTITY *)obstacle_en->data)->scale;
 									VECTOR_MULTIPLY(sphere_position, obstacle_sphere->position, *scale);
 									multiply_3d_matrix_vector(&test_sphere.position, &obstacle_attitude, &sphere_position);
 									VECTOR_ADD(test_sphere.position, test_sphere.position, *obstacle_position);
@@ -1544,13 +1565,6 @@ void func_505c70(void)
 									current_rb_sphere = current_rb_data->collision_sphere_list;
 									while (current_rb_sphere)
 									{
-										COLLISION_SPHERE current_sphere;
-										VECTOR entry_point;
-										VECTOR normal;
-										float penetration_depth;
-										int mirror_current;
-										int mirror_test;
-
 										VECTOR_COPY(current_sphere.position, current_rb_data->collision_spheres[loop]);
 										current_sphere.radius = current_rb_data->collision_spheres[loop].w;
 										mirror_current = 1;
@@ -1612,6 +1626,7 @@ void func_505c70(void)
 								}
 							}
 						}
+						}
 					}
 					obstacle_en = fn_get_entity_child_succ[obstacle_en->type][LIST_TYPE_OBSTACLE](obstacle_en, LIST_TYPE_OBSTACLE);
 				}
@@ -1622,7 +1637,6 @@ void func_505c70(void)
 		}
 	}
 }
-
 /* An obstacle that is hit hard enough gets a physics cube, and so does everything that hangs together with it. */
 // FUNCTION: 0x506350
 void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, VECTOR *entry_point, VECTOR *normal,
@@ -1820,23 +1834,25 @@ void func_506790(void)
 void calculate_terrain_elevation(RIGID_BODY *rb, COLLISION_POINT *collision_point, VECTOR *world_point, VECTOR *elevation_point,
 	VECTOR *normal, float delta_time)
 {
-	VECTOR cross_result;
-	VECTOR point_velocity;
-	VECTOR sideways;
-	VECTOR distance_vector;
-	VECTOR tangent;
-	float vel_mag;
+	VECTOR relative_point;
 	float distance_value;
+	unsigned int texture_id;
+	VECTOR tangent;
 	float t;
-	float interpolant;
+	float sink_factor;
+	VECTOR sideways;
+	VECTOR cross_result;
 	float amplitude;
 	VECTOR temp;
+	VECTOR point_velocity;
 	VECTOR temp2;
+	int texture_index;
+	VECTOR distance_vector;
+	float vel_mag;
+	float interpolant;
 
 	if (rb->type == RIGID_BODY_TYPE_VEHICLE)
 	{
-		VECTOR relative_point;
-
 		VECTOR_SUBTRACT(relative_point, collision_point->world_position, rb->world_centre_of_gravity);
 		vector_xyz_cross_product_function(&cross_result, &relative_point, &rb->world_angular_velocity_zero_depth);
 	}
@@ -1869,17 +1885,16 @@ void calculate_terrain_elevation(RIGID_BODY *rb, COLLISION_POINT *collision_poin
 	}
 	/* the surface changes when the wheel is no longer deep in the last one */
 	{
-		float sink_factor = get_database_track_surface_info_data(collision_point->surface_type)->surface_ai_grip_modifier;
-
+		sink_factor = get_database_track_surface_info_data(collision_point->surface_type)->surface_ai_grip_modifier;
 		if ((float)fabs(amplitude) - sink_factor < 0.01f)
 		{
-			unsigned int texture_id = get_3d_ground_last_elevation_system_texture(collision_point->terrain_cache);
-
+			texture_id = get_3d_ground_last_elevation_system_texture(collision_point->terrain_cache);
 			if (OBJECT_3D_ID_VALID(texture_id) && !OBJECT_3D_IDS_EQUAL(texture_id, collision_point->texture_id))
 			{
-				int texture_index = ((OBJECT_3D_ID *)&texture_id)->number;
-				int new_surface_type = data_8f20b0[texture_index];
+				int new_surface_type;
 
+				texture_index = ((OBJECT_3D_ID *)&texture_id)->number;
+				new_surface_type = data_8f20b0[texture_index];
 				if (collision_point->surface_type != new_surface_type)
 				{
 					collision_point->on_surface_timer = 0;
@@ -1907,21 +1922,19 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 	VECTOR cross_result;
 	float top;
 	float height;
-	float terrain_gap;
 
 	VECTOR_COPY(direction, *point_velocity);
 	direction.y = 0;
-	if (vector_xyz_sqr_magnitude(&direction) <= 1.0f)
+	if (vector_xyz_sqr_magnitude(&direction) > 1.0f)
+		vector_xyz_safe_normalise_function(&direction, &direction);
+	else
 	{
 		VECTOR_COPY(direction, rb->attitude->zv);
 		if (vector_xyz_dot_product_function(&rb->attitude->zv, point_velocity) < 0)
 			VECTOR_NEGATE(direction);
 	}
-	else
-		vector_xyz_safe_normalise_function(&direction, &direction);
 	collision_point->terrain_gap = (float)fabs(vector_xyz_dot_product_function(rb->velocity, &rb->attitude->zv)) * physics_look_ahead_time;
-	terrain_gap = collision_point->terrain_gap;
-	collision_point->terrain_gap = CLAMP(terrain_gap, 0.25f, 5.0f);
+	collision_point->terrain_gap = CLAMP(collision_point->terrain_gap, 0.25f, 5.0f);
 	VECTOR_SCALE_ADD(*look_ahead_point, direction, collision_point->terrain_gap, *world_point);
 	VECTOR_SUBTRACT(relative_point, *look_ahead_point, *rb->position);
 	if (rb->type == RIGID_BODY_TYPE_VEHICLE)
@@ -1965,10 +1978,11 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 				distance1 >= 0 && distance1 <= 1.0f && distance2 >= 0 && distance2 <= 1.0f && distance1 < nearest_distance)
 			{
 				VECTOR line_normal;
-				float delta_x = line_start.x - line_end.x;
-				float delta_z = line_start.z - line_end.z;
+				VECTOR delta;
 
-				VECTOR_SET(line_normal, delta_z, 0, -delta_x, 0);
+				delta.x = line_start.x - line_end.x;
+				delta.z = line_start.z - line_end.z;
+				VECTOR_SET(line_normal, delta.z, 0, -delta.x, 0);
 				vector_xyz_safe_normalise_function(&line_normal, &line_normal);
 				nearest_distance = distance1;
 				VECTOR_SCALE_ADD(nearest_point, line_normal, 0.01f, intersection);
@@ -2003,10 +2017,11 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 				distance1 >= 0 && distance1 <= 1.0f && distance2 >= 0 && distance2 <= 1.0f)
 			{
 				VECTOR line_normal;
-				float delta_x = line_start.x - line_end.x;
-				float delta_z = line_start.z - line_end.z;
+				VECTOR delta;
 
-				VECTOR_SET(line_normal, delta_z, 0, -delta_x, 0);
+				delta.x = line_start.x - line_end.x;
+				delta.z = line_start.z - line_end.z;
+				VECTOR_SET(line_normal, delta.z, 0, -delta.x, 0);
 				vector_xyz_safe_normalise_function(&line_normal, &line_normal);
 				VECTOR_COPY(*look_ahead_point, intersection);
 				VECTOR_SCALE_ADD(*look_ahead_point, line_normal, 0.05f, *look_ahead_point);
@@ -2038,8 +2053,8 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 	collision_point->terrain_gap = vector_xyz_range(look_behind_point, look_ahead_point);
 	if (collision_point->terrain_gap <= 0)
 	{
-		VECTOR_SET(collision_point->terrain_direction, 0, 0, 1.0f, 0);
 		collision_point->one_over_terrain_gap = 1.0f;
+		VECTOR_SET(collision_point->terrain_direction, 0, 0, 1.0f, 0);
 	}
 	else
 	{

@@ -91,7 +91,7 @@ def climb(s, free, secs, seed, start=None):
         if best is None or v < best[0]: best = (v, p[:])
         if v == 0: break
     return best[0], n, [s.of.get(x) or next(k for k, X in s.names.items() if x in X) for x in reversed(best[1])], best[1]
-PARAM = lambda a: set(re.findall(r'(\w+)(?:,|$)', re.search(r'\((.*)\)', body(a).split('\n')[0])[1]))
+PARAM = lambda a: set(re.findall(r'(\w+)(?:,|$)', re.search(r'\((.*)\)', body(a).split('{')[0], re.S)[1]))
 def free(s, a, t):
     pr = PARAM(a); L = [x for k, X in s.names.items() if k not in pr for x in X[-1:]]; return set(L)
 def job(j):
