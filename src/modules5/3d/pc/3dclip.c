@@ -351,6 +351,8 @@ VERTEX *ground_clip_3d_polygon(VERTEX *polygon)
 	return hither_first_vertex;
 }
 
+/* A new vertex where the edge from a clipped vertex1 to vertex2 crosses the plane. The original copies z and q as integers.
+   In the four functions with this body every instruction matches; a few stack slots don't yet. */
 // FUNCTION: 0x449c40
 void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 {
@@ -363,7 +365,7 @@ void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	int specular_delta;
 	VERTEX *vertex;
 	int specular;
-	double t;
+	double t = (clip_hither - vertex2->z) / (vertex2->z - vertex1->z);
 	float specular_value;
 	int fog_delta;
 	int alpha_delta;
@@ -376,7 +378,6 @@ void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	float blue_value;
 	int red_delta;
 
-	t = (clip_hither - vertex2->z) / (vertex2->z - vertex1->z);
 	vertex = &clip_vertices[clip_3d_coord];
 	*(int *)&vertex->z = *(int *)&clip_hither;
 	*(int *)&vertex->q = *(int *)&clip_hither_reciprocal;
@@ -451,7 +452,7 @@ void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	int specular_delta;
 	VERTEX *vertex;
 	int specular;
-	double t;
+	double t = (clip_yonder - vertex2->z) / (vertex2->z - vertex1->z);
 	float specular_value;
 	int fog_delta;
 	int alpha_delta;
@@ -464,7 +465,6 @@ void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	float blue_value;
 	int red_delta;
 
-	t = (clip_yonder - vertex2->z) / (vertex2->z - vertex1->z);
 	vertex = &clip_vertices[clip_3d_coord];
 	*(int *)&vertex->z = *(int *)&clip_yonder;
 	*(int *)&vertex->q = *(int *)&clip_yonder_reciprocal;
@@ -527,6 +527,7 @@ void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	vertex->outcode = generate_3d_outcode(vertex->i, vertex->j);
 }
 
+/* The same for polygons with a second colour and a second pair of texture coordinates. */
 // FUNCTION: 0x44a220
 void insert_hither_specular_vertex(VERTEX *vertex1, VERTEX *vertex2)
 {
@@ -545,7 +546,7 @@ void insert_hither_specular_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	VERTEX *vertex;
 	int specular;
 	int red;
-	double t;
+	double t = (clip_hither - vertex2->z) / (vertex2->z - vertex1->z);
 	int blue_delta;
 	int fog_delta;
 	float fog_value;
@@ -564,7 +565,6 @@ void insert_hither_specular_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	int blue2_delta;
 	float blue_value;
 
-	t = (clip_hither - vertex2->z) / (vertex2->z - vertex1->z);
 	vertex = &clip_vertices[clip_3d_coord];
 	*(int *)&vertex->z = *(int *)&clip_hither;
 	*(int *)&vertex->q = *(int *)&clip_hither_reciprocal;
@@ -671,7 +671,7 @@ void insert_yonder_specular_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	VERTEX *vertex;
 	int specular;
 	int red;
-	double t;
+	double t = (clip_yonder - vertex2->z) / (vertex2->z - vertex1->z);
 	int blue_delta;
 	int fog_delta;
 	float fog_value;
@@ -690,7 +690,6 @@ void insert_yonder_specular_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	int blue2_delta;
 	float blue_value;
 
-	t = (clip_yonder - vertex2->z) / (vertex2->z - vertex1->z);
 	vertex = &clip_vertices[clip_3d_coord];
 	*(int *)&vertex->z = *(int *)&clip_yonder;
 	*(int *)&vertex->q = *(int *)&clip_yonder_reciprocal;

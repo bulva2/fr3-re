@@ -413,6 +413,9 @@ void update_heat_haze(float delta_time)
 	heat_haze_cosine_index = heat_haze_cosine_time;
 }
 
+/* Copies the screen into a strip of squares whose texture coordinates tremble by two waves and a random part, stronger further down, and
+   draws the result over the scene from heat_haze_depth on. Every instruction matches, about 60 stack slots don't: the declarations' order isn't
+   the original's yet. The integer comparison of `time` and `row = 0` before the other assignments come from the code. */
 // FUNCTION: 0x44b1d0
 void draw_heat_haze(void)
 {
@@ -420,47 +423,47 @@ void draw_heat_haze(void)
 	RGB_COLOUR vertex_colour;
 	VECTOR screen_position;
 	VECTOR position;
-	RGB_COLOUR colour;
+	float u1;
 	float column_width;
 	RGB_COLOUR specular;
 	float y1;
 	HAZE_VERTEX *vertices;
 	float row_v;
-	float previous_x;
+	VIEWPOINT projection;
 	float column_u;
-	int column;
+	float rhw;
 	float next_x;
 	float v1;
-	int cosine_index;
-	float z;
-	float x;
-	int columns;
 	float right_v;
-	float time;
 	VERTEX polygon[4];
+	float x;
 	float u;
+	int cosine_index;
+	float time;
+	int column;
+	int columns;
 	int sine_index;
-	float fade;
+	float left_u;
 	int row;
 	float x2;
-	float u1;
-	float right_x_offset;
+	RGB_COLOUR colour;
+	float next_y;
 	float left_y_offset;
-	VIEWPOINT projection;
+	float previous_x;
 	int width;
 	TEXTURE *screen;
-	float u2;
+	float right_x_offset;
 	int vertex;
 	float float_width;
 	float previous_y;
 	int height;
-	float next_y;
-	float left_u;
-	float left_v;
+	float u2;
 	float right_u;
+	float left_v;
+	float fade;
 	float y;
 	float left_x_offset;
-	float rhw;
+	float z;
 	float row_height;
 	float float_height;
 	float x1;
@@ -512,7 +515,6 @@ void draw_heat_haze(void)
 	}
 	x = 0.0f;
 	y = 0.0f;
-	z = 0.1f;
 	if (data_5b36f4.odd_sized_textures)
 	{
 		width = application_video_width;
@@ -540,7 +542,7 @@ void draw_heat_haze(void)
 	for (row = 0; row <= HAZE_ROWS; row++)
 	{
 		heat_haze_u_offsets[row] = heat_haze_sine_table[sine_index];
-		heat_haze_v_offsets[row] = heat_haze_cosine_table[sine_index];
+		heat_haze_v_offsets[row] = heat_haze_cosine_table[sine_index];		/* the original uses the wrong index here */
 		sine_index++;
 		if (sine_index >= HAZE_SINE_STEPS)
 			sine_index = 0;
@@ -552,13 +554,13 @@ void draw_heat_haze(void)
 	vertex = 0;
 	for (column = 0; column < columns; column++)
 	{
-		u1 = u;
-		y1 = y;
-		row = 0;
 		x1 = x;
+		row = 0;
+		x2 = x + column_width;
+		y1 = y;
+		u1 = u;
 		u2 = u + column_u;
 		v1 = v;
-		x2 = x + column_width;
 		for (; row <= HAZE_ROWS; row++)
 		{
 			time = row * 3.0f / HAZE_ROWS;
@@ -588,23 +590,23 @@ void draw_heat_haze(void)
 			vertices[vertex].x = x1;
 			vertices[vertex].y = y1;
 			vertices[vertex].z = z;
+			vertices[vertex].rhw = 0.1f;
 			vertices[vertex].u = left_u / width;
 			vertices[vertex].v = left_v / height;
 			vertices[vertex].colour = vertex_colour;
-			vertices[vertex].rhw = 0.1f;
 			vertex++;
 			vertices[vertex].x = x2;
 			vertices[vertex].y = y1;
 			vertices[vertex].z = z;
 			vertices[vertex].rhw = 0.1f;
-			vertices[vertex].colour = vertex_colour;
 			vertices[vertex].u = right_u / width;
 			vertices[vertex].v = right_v / height;
+			vertices[vertex].colour = vertex_colour;
 			vertex++;
 			y1 += row_height;
 			v1 += row_v;
-			heat_haze_v_offsets[row] = next_y;
 			heat_haze_u_offsets[row] = next_x;
+			heat_haze_v_offsets[row] = next_y;
 		}
 		x += column_width;
 		u += column_u;
@@ -1157,12 +1159,12 @@ void func_44ca70(void)
 // FUNCTION: 0x44ca80
 void create_bloom_textures(void)
 {
-	int level;
-
 	if (!bloom_enabled || !data_5b36f4.back_buffer_alpha || !data_5b36f4.colour_write)
 		return;
 	switch (func_4144f0())
 	{
+		int level;
+
 		case 3:
 		case 4:
 			bloom_enabled = 1;
@@ -1195,10 +1197,10 @@ void create_bloom_textures(void)
 // FUNCTION: 0x44cbc0
 void release_bloom_textures(void)
 {
-	int level;
-
 	if (bloom_enabled)
 	{
+		int level;
+
 		for (level = 0; level < NUMBER_OF_BLOOM_LEVELS; level++)
 		{
 			if (bloom_textures[level])
@@ -1484,13 +1486,11 @@ void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offse
 	float top_v;
 	float y2;
 	float y1;
-	float x1;
+	float x1 = offset;
 	float left_u;
 	float x2;
 	float right_u;
-	float negative;
 
-	x1 = offset;
 	y1 = offset;
 	x2 = width + offset;
 	y2 = height + offset;
@@ -1499,6 +1499,8 @@ void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offse
 	right_u = 1.0f + u;
 	for (loop = 0; loop < 4; loop++, vertex++)
 	{
+		float negative;
+
 		vertex->z = 10.0f;
 		vertex->rhw = 0.1f;
 		vertex->colour = colour;
