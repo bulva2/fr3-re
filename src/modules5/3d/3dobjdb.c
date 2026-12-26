@@ -650,7 +650,7 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 		if (scene->number_of_scene_lights)
 		{
 			scene->scene_lights = objects_3d_scene_light_ptr;
-			objects_3d_scene_light_ptr = &objects_3d_scene_light_ptr[scene->number_of_scene_lights];
+			objects_3d_scene_light_ptr += scene->number_of_scene_lights;
 			for (tmp = 0; tmp < scene->number_of_scene_lights; tmp++)
 			{
 				x = READ_FLOAT(fp_mem_ptr);
