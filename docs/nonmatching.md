@@ -527,7 +527,8 @@ solution is one more 8-byte temporary, created last (deceleration part, `max_off
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 75/82 (Dec 26 2026)
 
-The seven open functions have every instruction right and only stack slots wrong (their length is right too, so they no longer spoil the functions behind them):
+The seven open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address.
+`model_steering_input_system` is still about 9 bytes short, which the padding after it hides; the other six have the right length):
 
 | Address | Function | Wrong slots |
 | --- | --- | --- |
