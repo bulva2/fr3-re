@@ -397,10 +397,10 @@ void func_45e840(char *trackname, int single_player)
 			}
 			for (z = 0; z < track_data.sector_grid_height; z++)
 			{
+				TRACK_OBJECT_PLACEMENT *link;
+
 				for (x = 0; x < track_data.sector_grid_width; x++)
 				{
-					TRACK_OBJECT_PLACEMENT *link;
-
 					this_sector = get_track_sector_from_sector_indices(x, z);
 					link = (TRACK_OBJECT_PLACEMENT *)this_sector->base_object;
 					if (link)
@@ -430,9 +430,8 @@ void func_45e840(char *trackname, int single_player)
 	{
 		TRACK_OBJECT_INSTANCE *instance;
 		float lod_max_distance;
-		float detail_objects_maximum_view_distance;
+		float detail_objects_maximum_view_distance = 0.0f;
 
-		detail_objects_maximum_view_distance = 0.0f;
 		track_objects_memory_required = 0;
 		huge_objects_memory_required = 0;
 		moveable_objects_memory_required = 0;
@@ -441,9 +440,10 @@ void func_45e840(char *trackname, int single_player)
 		{
 			for (count = 0; count < track_data.objects_scene->number_of_placements; count++)
 			{
-				TRACK_OBJECT_PLACEMENT *link = &track_data.objects_scene->placements[count];
+				TRACK_OBJECT_PLACEMENT *link;
 				TRACK_SECTOR *this_sector;
 
+				link = &track_data.objects_scene->placements[count];
 				if (link->single_player && !track_data.single_player)
 					continue;
 				this_sector = get_track_sector_from_position(link->x, link->z);
@@ -536,8 +536,8 @@ void func_45e840(char *trackname, int single_player)
 			{
 				char *camera_name = get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[camera_index].name_id);
 				object_3d_id_number scene_id;
-				OBJECT_3D_CAMERA *camera;
 				TRACK_OBJECT_3D_DATABASE *db;
+				OBJECT_3D_CAMERA *camera;
 
 				scene_id = get_object_3d_id_from_name(track_data.database_id, camera_name);
 				if (!OBJECT_3D_ID_VALID(scene_id))
@@ -791,10 +791,10 @@ void func_45e840(char *trackname, int single_player)
 
 				for (count = 0; count < this_sector->number_of_objects; count++)
 				{
-					OBJECT_3D_BOUNDS *bounds;
 					TRACK_OBJECT_PLACEMENT *link;
 					int sector_int_x;
 					int sector_int_z;
+					OBJECT_3D_BOUNDS *bounds;
 
 					link = (TRACK_OBJECT_PLACEMENT *)this_sector->objects[count].instance;
 					get_track_sector_indices_from_position(link->x, link->z, &sector_int_x, &sector_int_z);
@@ -827,15 +827,18 @@ void func_45e840(char *trackname, int single_player)
 		{
 			for (x = 0; x < track_data.sector_grid_width; x++)
 			{
-				TRACK_SECTOR *this_sector = track_data.sector_grid[z][x];
+				TRACK_SECTOR *this_sector;
+				TRACK_SECTOR **ptr = track_data.sector_grid[z];
 				float lod_distance;
 
+				this_sector = ptr[x];
 				for (count = 0; count < this_sector->number_of_shared_objects; count++)
 				{
 					TRACK_OBJECT_PLACEMENT *link;
 
 					link = (TRACK_OBJECT_PLACEMENT *)this_sector->shared_objects[count].instance;
-					this_sector->shared_objects[count].instance = construct_3d_object_using_memory(link->object, track_memory_ptr, &size);
+					instance = construct_3d_object_using_memory(link->object, track_memory_ptr, &size);
+					this_sector->shared_objects[count].instance = instance;
 					track_memory_ptr += size;
 					track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
 					this_sector->shared_objects[count].instance->data_70_5 = 1;
@@ -860,10 +863,10 @@ void func_45e840(char *trackname, int single_player)
 	{
 		for (x = 0; x < track_data.sector_grid_width; x++)
 		{
+			TRACK_SECTOR *this_sector = track_data.sector_grid[z][x];
 			OBJECT_3D_BOUNDS sector_boundary;
 			float centre_x;
 			float centre_z;
-			TRACK_SECTOR *this_sector = track_data.sector_grid[z][x];
 
 			sector_boundary.xmin = FLT_MAX;
 			sector_boundary.xmax = FLT_MIN;
@@ -896,13 +899,15 @@ void func_45e840(char *trackname, int single_player)
 			centre_z = z * track_data.sector_size + track_data.sector_position_z + track_data.sector_size * 0.5f;
 			for (count = 0; count < this_sector->number_of_objects; count++)
 			{
-				int cube_count;
 				OBJECT_3D_BOUNDS *object_boundaries;
+				TRACK_OBJECT_INSTANCE *instance;
 				OBJECT_3D_BOUNDS adjusted_sector_bounds;
 				VIEWPOINT attitude;
 				VECTOR cube[8];
+				int cube_count;
 
-				object_boundaries = get_object_3d_bounding_box(this_sector->objects[count].instance->object);
+				instance = this_sector->objects[count].instance;
+				object_boundaries = get_object_3d_bounding_box(instance->object);
 				copy_matrix(&attitude, &this_sector->objects[count].instance->vp);
 				attitude.position.x = this_sector->objects[count].instance->vp.position.x - centre_x;
 				attitude.position.y = this_sector->objects[count].instance->vp.position.y;
@@ -975,13 +980,12 @@ void func_45e840(char *trackname, int single_player)
 				zmax = centre_z + this_sector->occlusion_radius;
 				for (count = 0; count < track_occlusion_info.number_of_occluders; count++)
 				{
-					float t;
-					int outcode2;
-					int outcode1 = 0;
 					POINT_2D point1;
 					POINT_2D point2;
+					float t;
+					int outcode1 = 0;
+					int outcode2 = 0;
 
-					outcode2 = 0;
 					point1.x = track_occlusion_info.occluders[count].point1.x;
 					point1.z = track_occlusion_info.occluders[count].point1.z;
 					point2.x = track_occlusion_info.occluders[count].point2.x;
