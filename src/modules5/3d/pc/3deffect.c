@@ -18,6 +18,7 @@
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 #define HAZE_SINE_STEPS 27
@@ -412,46 +413,61 @@ void update_heat_haze(float delta_time)
 	heat_haze_cosine_index = heat_haze_cosine_time;
 }
 
-#define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
-
 // FUNCTION: 0x44b1d0
 void draw_heat_haze(void)
 {
-	VERTEX polygon[4];
-	VIEWPOINT projection;
-	VECTOR position;
-	VECTOR screen_position;
-	RGB_COLOUR colour;
-	RGB_COLOUR specular;
+	float right_y_offset;
 	RGB_COLOUR vertex_colour;
-	TEXTURE *screen;
+	VECTOR screen_position;
+	VECTOR position;
+	RGB_COLOUR colour;
+	float column_width;
+	RGB_COLOUR specular;
+	float y1;
 	HAZE_VERTEX *vertices;
-	int width;
-	int height;
-	int columns;
+	float row_v;
+	float previous_x;
+	float column_u;
 	int column;
-	int row;
-	int vertex;
-	int sine_index;
+	float next_x;
+	float v1;
 	int cosine_index;
-	float rhw;
 	float z;
 	float x;
-	float y;
+	int columns;
+	float right_v;
+	float time;
+	VERTEX polygon[4];
 	float u;
-	float v;
-	float x1;
+	int sine_index;
+	float fade;
+	int row;
 	float x2;
 	float u1;
+	float right_x_offset;
+	float left_y_offset;
+	VIEWPOINT projection;
+	int width;
+	TEXTURE *screen;
 	float u2;
-	float y1;
-	float v1;
-	float column_width;
-	float column_u;
-	float row_height;
-	float row_v;
+	int vertex;
 	float float_width;
+	float previous_y;
+	int height;
+	float next_y;
+	float left_u;
+	float left_v;
+	float right_u;
+	float y;
+	float left_x_offset;
+	float rhw;
+	float row_height;
 	float float_height;
+	float x1;
+	float v;
+	int alpha;
+	float texture_u;
+	float texture_v;
 
 	if (!heat_haze_surface)
 		return;
@@ -496,6 +512,7 @@ void draw_heat_haze(void)
 	}
 	x = 0.0f;
 	y = 0.0f;
+	z = 0.1f;
 	if (data_5b36f4.odd_sized_textures)
 	{
 		width = application_video_width;
@@ -506,6 +523,8 @@ void draw_heat_haze(void)
 		width = roundup_pow2(application_video_width);
 		height = roundup_pow2(application_video_height);
 	}
+	alpha = 0xbe;
+	heat_haze_alpha = alpha;
 	z = 0.1f;
 	columns = (width + HAZE_COLUMN_WIDTH - 1) / HAZE_COLUMN_WIDTH;
 	column_width = HAZE_COLUMN_WIDTH;
@@ -514,15 +533,14 @@ void draw_heat_haze(void)
 	v = 0.0f;
 	column_u = HAZE_COLUMN_WIDTH;
 	row_v = row_height;
-	heat_haze_alpha = 0xbe;
 	vertex_colour = sys_col_white;
-	vertex_colour.a = heat_haze_alpha;
+	vertex_colour.a = alpha;
 	sine_index = heat_haze_sine_index;
 	cosine_index = heat_haze_cosine_index;
 	for (row = 0; row <= HAZE_ROWS; row++)
 	{
 		heat_haze_x_offsets[row] = heat_haze_sine[sine_index];
-		heat_haze_y_offsets[row] = heat_haze_cosine[cosine_index];
+		heat_haze_y_offsets[row] = heat_haze_cosine[sine_index];
 		sine_index++;
 		if (sine_index >= HAZE_SINE_STEPS)
 			sine_index = 0;
@@ -534,29 +552,17 @@ void draw_heat_haze(void)
 	vertex = 0;
 	for (column = 0; column < columns; column++)
 	{
-		x1 = x;
-		x2 = x + column_width;
 		u1 = u;
-		u2 = u + column_u;
 		y1 = y;
+		row = 0;
+		x1 = x;
+		u2 = u + column_u;
 		v1 = v;
-		for (row = 0; row <= HAZE_ROWS; row++)
+		x2 = x + column_width;
+		for (; row <= HAZE_ROWS; row++)
 		{
-			float previous_x;
-			float previous_y;
-			float next_x;
-			float next_y;
-			float left_u;
-			float left_v;
-			float right_u;
-			float right_v;
-			float left_x_offset;
-			float left_y_offset;
-			float right_x_offset;
-			float right_y_offset;
-			float fade = row * 3.0f / HAZE_ROWS;
-
-			fade = *(int *)&fade < 0x3f800000 ? fade : 1.0f;
+			time = row * 3.0f / HAZE_ROWS;
+			fade = *(int *)&time < 0x3f800000 ? time : 1.0f;
 			previous_x = heat_haze_x_offsets[row];
 			next_x = (RANDOM_NUMBER() - 0x4000) / 16384.0f * 0.5f + heat_haze_sine[sine_index];
 			left_x_offset = fade * previous_x * heat_haze_strength * 0.8f;
@@ -582,10 +588,10 @@ void draw_heat_haze(void)
 			vertices[vertex].x = x1;
 			vertices[vertex].y = y1;
 			vertices[vertex].z = z;
-			vertices[vertex].rhw = 0.1f;
-			vertices[vertex].colour = vertex_colour;
 			vertices[vertex].u = left_u / width;
 			vertices[vertex].v = left_v / height;
+			vertices[vertex].colour = vertex_colour;
+			vertices[vertex].rhw = 0.1f;
 			vertex++;
 			vertices[vertex].x = x2;
 			vertices[vertex].y = y1;
@@ -597,8 +603,8 @@ void draw_heat_haze(void)
 			vertex++;
 			y1 += row_height;
 			v1 += row_v;
-			heat_haze_x_offsets[row] = next_x;
 			heat_haze_y_offsets[row] = next_y;
+			heat_haze_x_offsets[row] = next_x;
 		}
 		x += column_width;
 		u += column_u;
@@ -628,14 +634,14 @@ void draw_heat_haze(void)
 	set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
 	float_width = width;
 	float_height = height;
-	specular.r = 0;
-	specular.g = 0;
-	specular.b = 0;
-	specular.a = 0xff;
 	colour.r = 0xff;
 	colour.g = 0xff;
 	colour.b = 0xff;
 	colour.a = 0xff;
+	specular.r = 0;
+	specular.g = 0;
+	specular.b = 0;
+	specular.a = 0xff;
 	polygon[0].i = -0.5f;
 	polygon[0].j = -0.5f;
 	polygon[0].q = rhw;
@@ -670,16 +676,16 @@ void draw_heat_haze(void)
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
 	set_d3d_render_state_without_flush(D3DRS_ZENABLE, 1);
-	u = float_width / heat_haze_width;
-	v = float_height / heat_haze_height;
+	texture_u = float_width / heat_haze_width;
+	texture_v = float_height / heat_haze_height;
 	polygon[0].u = 0.0f;
 	polygon[0].v = 0.0f;
-	polygon[1].u = u;
+	polygon[1].u = texture_u;
 	polygon[1].v = 0.0f;
-	polygon[2].u = u;
-	polygon[2].v = v;
+	polygon[2].u = texture_u;
+	polygon[2].v = texture_v;
 	polygon[3].u = 0.0f;
-	polygon[3].v = v;
+	polygon[3].v = texture_v;
 	colour.a = heat_haze_alpha;
 	set_d3d_texture(0, heat_haze_texture);
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
