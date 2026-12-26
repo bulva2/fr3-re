@@ -775,6 +775,9 @@ Worked:
   00 gives shifts, anything else `imul`. This is the "imul/shift edge" above: path length, headers and earlier functions move the address.
   `python tools/mulwatch.py <file>` prints the addresses. Get everything else right first, then sweep headers. searchsrc.py compiles
   at another path length, so its count for such a function can be wrong both ways. Under a debugger set `_NO_DEBUG_HEAP=1`, or addresses differ.
+  **On Windows the same file can come out both ways** (Dec 26 2026): the compiler's heap has two layouts, the rare one in about 4-6% of the runs. In
+  ui_track.c the temp's address ended in 38 in one and in 00 in the other, so 22 functions "broke" now and then. Run mulwatch.py some 100 times to see
+  both addresses; an include that moves both away from 00 fixes it (`gf_funcs.h`, which also replaced an extern). No other file did it in 75 compiles each.
 - **A local reused for a second value:** `int word = id / 32; id -= word * 32; x[word] |= 1 << id;` matched three functions of reward.c
   where a separate `bit` had failed in 1,000 variants; `strength = expr; strength = CLAMP(strength);` one in vibrate.c.
 - **Operand order of comparisons sets the scratch register rover:** all of a file's tests written the same way round (`goal->a == a`) fixed
