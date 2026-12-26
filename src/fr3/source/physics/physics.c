@@ -2104,32 +2104,40 @@ void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *ca
 float calculate_tyre_friction_max(RIGID_BODY *rb, COLLISION_POINT *collision_point, float mass)
 {
 	DATABASE_TYRE *tyre_data = car_states[rb->id].tyre_data[collision_point->id];
-	float max_area = 0.1f;
-	float max_width = 0.15f;
-	float friction_value = get_database_track_surface_info_data(collision_point->surface_type)->drag;
-	float area;
-	float area_factor;
-	float overall_area_effect;
 	float vertical_load;
+	float overall_area_effect;
+	float area;
+	float friction_value;
+	float max_area;
+	float surface_friction;
 	float friction_max;
+	float max_width;
+	float load_index;
+	float area_factor;
+	float *load_array;
 
-	friction_value = CLAMP(friction_value, 0.0f, 1.0f);
+	surface_friction = get_database_track_surface_info_data(collision_point->surface_type)->drag;
+	max_area = 0.1f;
+	friction_value = CLAMP(surface_friction, 0.0f, 1.0f);
 	area = calculate_tyre_patch_grip(tyre_data, collision_point->wheel_data->world_camber_angle_cosine);
-	area_factor = area / max_area;
-	area_factor = CLAMP(area_factor, 0.0f, 1.0f);
+	max_width = 0.15f;
+	area_factor = CLAMP(area / max_area, 0.0f, 1.0f);
 	overall_area_effect = (1.0f - area_factor) * max_width + (1.0f - max_width);
-	vertical_load = func_501a10(get_tyre_vertical_load(tyre_data), mass * 0.01f, NUMBER_OF_VERTICAL_LOADS) * 100.0f;
+	load_array = get_tyre_vertical_load(tyre_data);
+	load_index = mass * 0.01f;
+	vertical_load = func_501a10(load_array, load_index, NUMBER_OF_VERTICAL_LOADS);
+	vertical_load *= 100.0f;
 	friction_max = collision_point->wheel_data->magic_grip_number * collision_point->terrain_normal.y * (area * 5.4f + 0.8f);
 	if (physics_friction_degrade_value > 0.0f)
 	{
-		double wheel_speed = fabs(collision_point->wheel_data->rpm * (1.0f / 60.0f) * (tyre_data->radius * TWO_PI));
+		float speed = (float)fabs(collision_point->wheel_data->rpm * (1.0f / 60.0f) * (tyre_data->radius * TWO_PI));
 
-		friction_value -= wheel_speed * 0.02f * (physics_friction_degrade_value * friction_value);
+		speed *= 0.02f;
+		friction_value -= speed * (physics_friction_degrade_value * friction_value);
 	}
 	friction_value *= overall_area_effect;
-	friction_max *= vertical_load;
 	collision_point->wheel_data->friction_value = friction_value;
-	friction_max *= friction_value;
+	friction_max = friction_max * vertical_load * friction_value;
 	friction_max *= track_wetness_scale;
 	if (((CAR_ENTITY *)rb->en->data)->control_type == CONTROL_TYPE_AI)
 		friction_max *= 1.25f;
@@ -2140,63 +2148,73 @@ float calculate_tyre_friction_max(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 // FUNCTION: 0x501330
 float get_longitudinal_combined_value(float slip_ratio, float slip_angle, DATABASE_TYRE *tyre_data)
 {
-	int slip_ratio_index;
-	int slip_angle_index = 0;
-	LONGITUDINAL_ROW *longitudinal_combined_values = get_tyre_longitudinal_combined_values(tyre_data);
-	float ratio_gap;
-	float angle_gap;
-	float lower_combined_value;
 	float upper_combined_value;
+	float ratio_gap;
+	int slip_ratio_index;
+	float angle_gap;
+	float *values;
+	float lower_combined_value;
+	float *value_ptr1;
+	int slip_angle_index;
+	float *value_ptr2;
 
-	slip_angle = DEG((float)fabs(slip_angle));
-	while (longitudinal_combined_values[slip_angle_index][0] < slip_angle)
+	slip_angle_index = 0;
+	values = (float *)get_tyre_longitudinal_combined_values(tyre_data);
+	slip_angle = (float)fabs(slip_angle) * (180.0f / PI);
+	while (values[slip_angle_index * 11] < slip_angle)
 		slip_angle_index++;
 	slip_angle_index--;
 	slip_angle_index = CLAMP(slip_angle_index, 0, NUMBER_OF_LONGITUDINAL_ROWS - 2);
-	angle_gap = (slip_angle - longitudinal_combined_values[slip_angle_index][0]) / (longitudinal_combined_values[slip_angle_index + 1][0] -
-		longitudinal_combined_values[slip_angle_index][0]);
+	angle_gap = slip_angle - values[slip_angle_index * 11];
+	angle_gap = angle_gap / (values[(slip_angle_index + 1) * 11] - values[slip_angle_index * 11]);
 	slip_ratio *= 0.1f;
 	slip_ratio_index = slip_ratio;
 	slip_ratio_index = CLAMP(slip_ratio_index, 0, NUMBER_OF_LONGITUDINAL_COLUMNS - 3);
 	ratio_gap = slip_ratio - slip_ratio_index;
 	ratio_gap = CLAMP(ratio_gap, 0.0f, 1.0f);
 	slip_ratio_index++;
-	lower_combined_value = longitudinal_combined_values[slip_angle_index][slip_ratio_index];
-	lower_combined_value += (longitudinal_combined_values[slip_angle_index + 1][slip_ratio_index] - lower_combined_value) * angle_gap;
-	upper_combined_value = longitudinal_combined_values[slip_angle_index][slip_ratio_index + 1];
-	upper_combined_value += (longitudinal_combined_values[slip_angle_index + 1][slip_ratio_index + 1] - upper_combined_value) * angle_gap;
-	return lower_combined_value + (upper_combined_value - lower_combined_value) * ratio_gap;
+	value_ptr1 = &values[slip_angle_index * 11 + slip_ratio_index];
+	value_ptr2 = &values[(slip_angle_index + 1) * 11 + slip_ratio_index];
+	lower_combined_value = value_ptr1[0] + (value_ptr2[0] - value_ptr1[0]) * angle_gap;
+	upper_combined_value = value_ptr1[1] + (value_ptr2[1] - value_ptr1[1]) * angle_gap;
+	lower_combined_value += (upper_combined_value - lower_combined_value) * ratio_gap;
+	return lower_combined_value;
 }
 
 // FUNCTION: 0x5014c0
 float get_lateral_combined_value(float slip_ratio, float slip_angle, DATABASE_TYRE *tyre_data)
 {
-	int slip_ratio_index;
-	int slip_angle_index = 0;
-	LATERAL_ROW *lateral_combined_values = get_tyre_lateral_combined_values(tyre_data);
-	float ratio_gap;
-	float angle_gap;
-	float lower_combined_value;
 	float upper_combined_value;
+	float ratio_gap;
+	int slip_ratio_index;
+	float *values;
+	float lower_combined_value;
+	float angle_gap;
+	float *value_ptr1;
+	int slip_angle_index;
+	float *value_ptr2;
 
-	slip_angle = DEG((float)fabs(slip_angle));
-	while (lateral_combined_values[slip_angle_index][0] < slip_angle)
+	slip_angle_index = 0;
+	values = (float *)get_tyre_lateral_combined_values(tyre_data);
+	slip_angle = (float)fabs(slip_angle) * (180.0f / PI);
+	while (values[slip_angle_index * 21] < slip_angle)
 		slip_angle_index++;
 	slip_angle_index--;
 	slip_angle_index = CLAMP(slip_angle_index, 0, NUMBER_OF_LATERAL_ROWS - 2);
-	angle_gap = (slip_angle - lateral_combined_values[slip_angle_index][0]) / (lateral_combined_values[slip_angle_index + 1][0] -
-		lateral_combined_values[slip_angle_index][0]);
+	angle_gap = slip_angle - values[slip_angle_index * 21];
+	angle_gap = angle_gap / (values[(slip_angle_index + 1) * 21] - values[slip_angle_index * 21]);
 	slip_ratio *= 0.19;
 	slip_ratio_index = slip_ratio;
 	slip_ratio_index = CLAMP(slip_ratio_index, 0, NUMBER_OF_LATERAL_COLUMNS - 3);
 	ratio_gap = slip_ratio - slip_ratio_index;
 	ratio_gap = CLAMP(ratio_gap, 0.0f, 1.0f);
 	slip_ratio_index++;
-	lower_combined_value = lateral_combined_values[slip_angle_index][slip_ratio_index];
-	lower_combined_value += (lateral_combined_values[slip_angle_index + 1][slip_ratio_index] - lower_combined_value) * angle_gap;
-	upper_combined_value = lateral_combined_values[slip_angle_index][slip_ratio_index + 1];
-	upper_combined_value += (lateral_combined_values[slip_angle_index + 1][slip_ratio_index + 1] - upper_combined_value) * angle_gap;
-	return lower_combined_value + (upper_combined_value - lower_combined_value) * ratio_gap;
+	value_ptr1 = &values[slip_angle_index * 21 + slip_ratio_index];
+	value_ptr2 = &values[(slip_angle_index + 1) * 21 + slip_ratio_index];
+	lower_combined_value = value_ptr1[0] + (value_ptr2[0] - value_ptr1[0]) * angle_gap;
+	upper_combined_value = value_ptr1[1] + (value_ptr2[1] - value_ptr1[1]) * angle_gap;
+	lower_combined_value += (upper_combined_value - lower_combined_value) * ratio_gap;
+	return lower_combined_value;
 }
 
 /* For bodies that aren't cars. */
