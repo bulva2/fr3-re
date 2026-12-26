@@ -499,16 +499,21 @@ void draw_circle(float x, float y, float radius, int number_of_segments, RGB_COL
 // FUNCTION: 0x411cc0
 void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float step, float sweep, float offset, RGB_COLOUR colour)
 {
-	float ux;
-	float uy;
-	float vx;
-	float vy;
+	int i;
+	VERTEX vertices[2];
+	RGB_COLOUR specular;
 	float centre_x;
 	float centre_y;
-	RGB_COLOUR specular;
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+	float vx;
+	float vy;
+	float ux;
+	float uy;
 	int number_of_steps;
 	int first_step;
-	int i;
 
 	if (colour.a != 0xff)
 		set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
@@ -529,8 +534,8 @@ void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float st
 	ux *= (float)sqrt(1.0f - 0.25f * step * step - 0.5f * vx * step);
 	uy *= (float)sqrt(1.0f - 0.25f * step * step - 0.5f * vy * step);
 	sweep = CLAMP(sweep, 0.0f, 2.0f * PI);
-	number_of_steps = (int)floor(sweep / step);
-	first_step = (int)floor((offset + 1.5f * PI) / step);
+	number_of_steps = (int)(float)floor(sweep / step);
+	first_step = (int)(float)floor((offset + 1.5f * PI) / step);
 	for (i = 0; i < first_step; i++)
 	{
 		ux -= vx * step;
@@ -541,14 +546,9 @@ void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float st
 	i = 0;
 	do
 	{
-		VERTEX vertices[2];
 		VERTEX *polygon;
 		int and_code;
 		int or_code;
-		float x1;
-		float y1;
-		float x2;
-		float y2;
 
 		x1 = vx + centre_x;
 		y1 = vy + centre_y;
