@@ -76,20 +76,19 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	if (func_418020(data_58cf68))
 	{
 		int ix1;
+		int ady;
+		int error;
+		int pitch;
 		unsigned char *bits;
 		int iy1;
 		int ix2;
 		int iy2;
-		int pitch;
-		int error;
-		int ady;
+		int dx;
 
 		if (func_417d80(data_58cf68) == 2)
 		{
-			int ndy;
-			int dy;
-			int dx;
 			unsigned short pixel = func_41aaf0(col);
+			int dy;
 
 			bits = func_417fb0(data_58cf68);
 			pitch = func_417fa0(data_58cf68);
@@ -172,14 +171,14 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				ady = dy;
 				if (dy < 0)
 				{
-					ndy = -dy;
-					if (dx > ndy)
+					ady = -ady;
+					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
 						for (; ix1 <= ix2; ix1++)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
-							error -= ndy;
+							error -= ady;
 							if (error <= 0)
 							{
 								iy1--;
@@ -189,14 +188,14 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					}
 					else
 					{
-						error = (ndy + 1) >> 1;
+						error = (ady + 1) >> 1;
 						for (; iy1 >= iy2; iy1--)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
 							error -= dx;
 							if (error <= 0)
 							{
-								error += ndy;
+								error += ady;
 								ix1++;
 							}
 						}
@@ -237,10 +236,8 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 		}
 		else
 		{
-			int ndy;
-			int dy;
-			int dx;
 			unsigned int pixel = func_41aaf0(col);
+			int dy;
 
 			bits = func_417fb0(data_58cf68);
 			pitch = func_417fa0(data_58cf68);
@@ -323,14 +320,14 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				ady = dy;
 				if (dy < 0)
 				{
-					ndy = -dy;
-					if (dx > ndy)
+					ady = -ady;
+					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
 						for (; ix1 <= ix2; ix1++)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
-							error -= ndy;
+							error -= ady;
 							if (error <= 0)
 							{
 								iy1--;
@@ -340,14 +337,14 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					}
 					else
 					{
-						error = (ndy + 1) >> 1;
+						error = (ady + 1) >> 1;
 						for (; iy1 >= iy2; iy1--)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
 							error -= dx;
 							if (error <= 0)
 							{
-								error += ndy;
+								error += ady;
 								ix1++;
 							}
 						}
@@ -560,24 +557,24 @@ void func_419590(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col, flo
 // FUNCTION: 0x419800
 void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 {
+	int x;
+	int y;
+	int dx;
 	int ix1;
 	int iy1;
 	int ix2;
-	int ady;
-	int pitch;
 	int iy2;
+	int ady;
+	int error;
+	int pitch;
+	unsigned char *bits;
 
 	if (func_417d80(data_58cf68) == 2)
 	{
-		int dx;
 		int dy;
-		int error;
-		int ndy;
-		int x;
-		int y;
 		unsigned short pixel = func_41aaf0(col);
-		unsigned char *bits = func_417fb0(data_58cf68);
 
+		bits = func_417fb0(data_58cf68);
 		pitch = func_417fa0(data_58cf68);
 		float_to_int(x1, &ix1);
 		float_to_int(y1, &iy1);
@@ -670,8 +667,8 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 			ady = dy;
 			if (dy < 0)
 			{
-				ndy = -dy;
-				if (dx > ndy)
+				ady = -ady;
+				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
 					for (; ix1 <= ix2; ix1++)
@@ -680,7 +677,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 						y = iy1 - 1;
 						if (y >= ui_pixel_viewport.y1)
 							PUT_PIXEL(unsigned short, ix1, y);
-						error -= ndy;
+						error -= ady;
 						if (error <= 0)
 						{
 							iy1--;
@@ -690,7 +687,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				}
 				else
 				{
-					error = (ndy + 1) >> 1;
+					error = (ady + 1) >> 1;
 					for (; iy1 >= iy2; iy1--)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -700,7 +697,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 						error -= dx;
 						if (error <= 0)
 						{
-							error += ndy;
+							error += ady;
 							ix1++;
 						}
 					}
@@ -747,15 +744,10 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	}
 	else
 	{
-		int dx;
 		int dy;
-		int error;
-		int ndy;
-		int x;
-		int y;
 		unsigned int pixel = func_41aaf0(col);
-		unsigned char *bits = func_417fb0(data_58cf68);
 
+		bits = func_417fb0(data_58cf68);
 		pitch = func_417fa0(data_58cf68);
 		float_to_int(x1, &ix1);
 		float_to_int(y1, &iy1);
@@ -848,8 +840,8 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 			ady = dy;
 			if (dy < 0)
 			{
-				ndy = -dy;
-				if (dx > ndy)
+				ady = -ady;
+				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
 					for (; ix1 <= ix2; ix1++)
@@ -858,7 +850,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 						y = iy1 - 1;
 						if (y >= ui_pixel_viewport.y1)
 							PUT_PIXEL(unsigned int, ix1, y);
-						error -= ndy;
+						error -= ady;
 						if (error <= 0)
 						{
 							iy1--;
@@ -868,7 +860,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				}
 				else
 				{
-					error = (ndy + 1) >> 1;
+					error = (ady + 1) >> 1;
 					for (; iy1 >= iy2; iy1--)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -878,7 +870,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 						error -= dx;
 						if (error <= 0)
 						{
-							error += ndy;
+							error += ady;
 							ix1++;
 						}
 					}
