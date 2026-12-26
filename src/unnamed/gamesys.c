@@ -69,8 +69,8 @@ extern void initialise_replay_system(void);
 extern void deinitialise_replay_system(void);
 extern void func_525cb0(void);
 extern void func_525cd0(void);
-extern void func_52ae90(void);
-extern void func_52b0e0(void);
+extern void initialise_hud_system(void);
+extern void deinitialise_hud_system(void);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_unconstrained_position_with_offset_on_racing_line(float interpolant, int vertex, float offset, VECTOR *position);
 extern float find_interpolant_on_track_for_point(VECTOR *position, int first_vertex, int last_vertex);
@@ -121,7 +121,7 @@ void initialise_game_systems(void)
 	func_525cb0();
 	initialise_game_components();
 	initialise_joystick_list();
-	func_52ae90();
+	initialise_hud_system();
 	initialise_attract_mode();
 	initialise_application_ui_system();
 	initialise_ui_objects();
@@ -135,7 +135,7 @@ void deinitialise_game_systems(void)
 {
 	deinitialise_joystick_list();
 	func_491b00();
-	func_52b0e0();
+	deinitialise_hud_system();
 	deinitialise_game_components();
 	func_525cd0();
 	deinitialise_unlocking_list();

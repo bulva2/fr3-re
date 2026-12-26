@@ -67,7 +67,7 @@ extern float get_overtake_time_limits_tuning_value(char *name, int car_group, in
 extern float get_overtake_start_spacing_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_inrace_spacing_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_opponents_limits_tuning_value(char *name, int car_group, int index);
-extern void func_52dac0(void (*function)(ENTITY *car, int unused));
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_530950(int text, float time, int a);
 extern void func_530ca0(int number_of_cars);
@@ -140,7 +140,7 @@ void initialise_overtake_gameplay(void)
 	set_gameplay_per_frame_function_ptr(overtake_per_frame);
 	set_gameplay_per_car_collision_function_ptr(overtake_car_collision);
 	set_gameplay_end_race_function_ptr(overtake_end_race);
-	func_52dac0(overtake_overlay);
+	set_hud_gameplay_function_ptr(overtake_overlay);
 }
 
 // FUNCTION: 0x4f2f70

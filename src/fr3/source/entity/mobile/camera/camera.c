@@ -75,7 +75,7 @@ extern VECTOR func_4e50e0(ENTITY *subject);
 extern VECTOR get_mounting_offset(ENTITY *mounting_en);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
-extern int func_52da70(void);
+extern int get_show_hud_flag(void);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
@@ -605,7 +605,7 @@ void func_4d5fa0(ENTITY *camera_en)
 	int player_index = ((DIRECTOR_ENTITY *)director_en->data)->player_index;
 	DIRECTOR_VIEWPORT *viewport = get_director_viewport(director_en);
 	int mirror_enabled = get_driver_profile_mirror_enabled();
-	int ready = func_52da70();
+	int ready = get_show_hud_flag();
 
 	set_application_render_target_drawable(player_index, 1, 0);
 }

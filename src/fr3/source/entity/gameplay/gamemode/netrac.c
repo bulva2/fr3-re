@@ -46,7 +46,7 @@ extern void update_race_results_standings(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void give_car_to_player(ENTITY *car);
 extern void func_4f9b70(void *data, int count, int size, int (*compare)(STANDING *a, STANDING *b));
-extern void func_52dac0(void (*function)(ENTITY *car, int unused));
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_52fee0(int text, int lap, int number_of_laps);
 extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
@@ -114,7 +114,7 @@ void initialise_network_race(void)
 			error_printf("Invalid NETWORK_CONNECTION_TYPE %d", network_race.connection_type);
 			break;
 	}
-	func_52dac0(draw_network_race);
+	set_hud_gameplay_function_ptr(draw_network_race);
 }
 
 // FUNCTION: 0x4f6ab0

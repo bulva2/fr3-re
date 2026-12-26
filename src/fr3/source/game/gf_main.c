@@ -179,9 +179,9 @@ extern void func_514d30(void);
 extern void func_516170(void);
 extern void load_ai_track(char *track_name);
 extern void unload_ai_track(void);
-extern void func_52b110(void);
-extern void func_52b8e0(void);
-extern void func_52b9d0(void);
+extern void initialise_hud(void);
+extern void reset_hud(void);
+extern void deinitialise_hud(void);
 
 void create_session_sound_effect_entities(ENTITY *session);
 void initialise_3d_object_data(RACE_PARTICIPANT *participant);
@@ -257,9 +257,9 @@ void initialise_race_components(int restart)
 	initialise_physics_cubes();
 	initialise_obstacle_entities();
 	if (restart)
-		func_52b8e0();
+		reset_hud();
 	else
-		func_52b110();
+		initialise_hud();
 	create_gameplay_entity();
 	initialise_gameplay_system(gameplay_type);
 	func_4de830();
@@ -316,7 +316,7 @@ void deinitialise_race_components(int restart)
 		reset_obstacle_entities();
 	deinitialise_object_fader_system();
 	if (!restart)
-		func_52b9d0();
+		deinitialise_hud();
 	deinitialise_gameplay_system();
 	destroy_gameplay_entity();
 	free_physics_cubes();

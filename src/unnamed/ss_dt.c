@@ -12,7 +12,7 @@
 #include <director.h>
 
 extern void sort_session_cars(void);
-extern int func_52da70(void);
+extern int get_show_hud_flag(void);
 
 void end_camera_sequence_event(EVENT *event);
 
@@ -62,7 +62,7 @@ int func_4eb610(ENTITY *session)
 	data_58 = ((SESSION_ENTITY *)session->data)->data_58;
 	if (data_58 == 1)
 		result = 0;
-	ready = func_52da70();
+	ready = get_show_hud_flag();
 	if (!(ready == 1 && func_4ebe30(session) == 1) && ready == 1)
 		result = 0;
 	return result;

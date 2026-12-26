@@ -183,3 +183,12 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - A pointer parameter that loses its register to locals with equal savings: write the last block of assignments in both `if` branches. The compiler merges the copies, but the references count.
 - `target = a + b; target = CLAMP(target, ...);` fixed all slots with the natural declaration order; with the sum inside the macro 29,600 variants had failed.
 - Spline vertices are `int indices[4]`, not four locals. Tag readers: FR2's `eof` local and the final calculations after the loop.
+
+## hud.c (Dec 26 2026)
+
+- A `je` or `jne` to another copy of the same tail: that early exit has its own copy of the loop step plus `continue`. objdis.py shows 0 for it, so compare the targets of the jumps.
+- Several clamps in one function with only their temps swapped: a named local of its own for each, all at function scope; the declaration order then solves the rest.
+- One slot pair stuck after 50,000 declaration orders: a pointer moved from its block to function scope gave 0 at once.
+- List variables cleared on every pass: `= NULL` before the loop and reset at the end of its body, not declared inside it.
+- Seven loops in one function shared one counter. A constant one bit off was a quotient (`1.0f / 1609.0f`).
+- The order of the includes never moves the imul/shift edge; one more include does.

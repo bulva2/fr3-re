@@ -43,7 +43,7 @@ typedef struct
 	ENTITY *player_one;
 } DRIVING_SKILLS_DATA;
 
-extern RGB_COLOUR data_8fc30c;
+extern RGB_COLOUR hud_col_green;
 
 extern int func_49c5c0(void);
 extern int func_49c600(void);
@@ -57,8 +57,8 @@ extern int get_game_skill_level(void);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void func_52dac0(void (*function)(ENTITY *car, int unused));
-extern OVERLAY_GRAPHIC *func_52dfd0(int type);
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
+extern OVERLAY_GRAPHIC *get_hud_bonus_graphic(int type);
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_530950(int text, float time, int a);
 extern void func_531df0(wchar_t *text, void (*function)(void));
@@ -112,7 +112,7 @@ void initialise_driving_skills_gameplay(float unused1, float unused2)
 	set_gameplay_drafting_function_ptr(driving_skills_pass_gate);
 	set_gameplay_per_lap_function_ptr(driving_skills_per_lap);
 	set_gameplay_end_race_function_ptr(driving_skills_end_race);
-	func_52dac0(driving_skills_overlay);
+	set_hud_gameplay_function_ptr(driving_skills_overlay);
 	driving_skills_icon_data.next_icon = 0;
 	driving_skills_icon_data.colour.r = 255;
 	driving_skills_icon_data.colour.g = 255;
@@ -125,7 +125,7 @@ void initialise_driving_skills_gameplay(float unused1, float unused2)
 		driving_skills_bonus_icons[loop].start_x = 0.0f;
 		driving_skills_bonus_icons[loop].end_x = 0.0f;
 	}
-	driving_skills_icon_data.colour = data_8fc30c;
+	driving_skills_icon_data.colour = hud_col_green;
 	driving_skills_icon_delay = 0.0f;
 }
 
@@ -375,7 +375,7 @@ void draw_driving_skills_icons(void)
 		aspect_ratio = 16.0f / 9.0f;
 	else
 		aspect_ratio = 4.0f / 3.0f;
-	graphic = func_52dfd0(1);
+	graphic = get_hud_bonus_graphic(1);
 	for (loop = 0; loop < NUMBER_OF_BONUS_ICONS; loop++)
 	{
 		BONUS_ICON *icon = &driving_skills_bonus_icons[loop];

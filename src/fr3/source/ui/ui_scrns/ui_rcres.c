@@ -51,7 +51,7 @@ extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
 extern RACE_RESULTS *func_49c7d0(void);
 extern RGB_COLOUR ui_difficulty_level_colour[];
 extern int get_game_skill_level(void);												/* difficulty level */
-extern void func_52e010(float time, wchar_t *buffer);
+extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
 
 void race_results_notify_function(UI_OBJECT *obj, int arg);
 void race_results_highlighted_function(UI_OBJECT *obj, int arg);
@@ -382,7 +382,7 @@ void game_mode_race_results(void)
 			case GAME_TYPE_DRAFTING:
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x21e));
 				add_race_results_list_item(text, race_results_list_box_1);
-				func_52e010(results->time_remaining, text);
+				get_formatted_time_from_float_seconds(results->time_remaining, text);
 				add_race_results_list_item(text, race_results_list_box_2);
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x209));
 				add_race_results_list_item(text, race_results_list_box_1);
@@ -392,7 +392,7 @@ void game_mode_race_results(void)
 			case GAME_TYPE_DRIVING_SKILLS:
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x21e));
 				add_race_results_list_item(text, race_results_list_box_1);
-				func_52e010(results->time_remaining, text);
+				get_formatted_time_from_float_seconds(results->time_remaining, text);
 				add_race_results_list_item(text, race_results_list_box_2);
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x206));
 				add_race_results_list_item(text, race_results_list_box_1);
@@ -421,7 +421,7 @@ void game_mode_race_results(void)
 				{
 					safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x1fc));
 					add_race_results_list_item(text, race_results_list_box_1);
-					func_52e010(best_lap_time, text);
+					get_formatted_time_from_float_seconds(best_lap_time, text);
 					add_race_results_list_item(text, race_results_list_box_2);
 				}
 				break;
@@ -455,7 +455,7 @@ void game_mode_race_results(void)
 				{
 					safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x1fc));
 					add_race_results_list_item(text, race_results_list_box_1);
-					func_52e010(best_lap_time, text);
+					get_formatted_time_from_float_seconds(best_lap_time, text);
 					add_race_results_list_item(text, race_results_list_box_2);
 				}
 				break;
@@ -470,7 +470,7 @@ void game_mode_race_results(void)
 				add_race_results_list_item(text, race_results_list_box_2);
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x202));
 				add_race_results_list_item(text, race_results_list_box_1);
-				func_52e010(results->time_remaining, text);
+				get_formatted_time_from_float_seconds(results->time_remaining, text);
 				add_race_results_list_item(text, race_results_list_box_2);
 				break;
 			case GAME_TYPE_RACELINE:
@@ -495,7 +495,7 @@ void game_mode_race_results(void)
 				{
 					safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x1fc));
 					add_race_results_list_item(text, race_results_list_box_1);
-					func_52e010(best_lap_time, text);
+					get_formatted_time_from_float_seconds(best_lap_time, text);
 					add_race_results_list_item(text, race_results_list_box_2);
 				}
 				break;
@@ -525,7 +525,7 @@ void game_mode_race_results(void)
 				{
 					safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x1fc));
 					add_race_results_list_item(text, race_results_list_box_1);
-					func_52e010(best_lap_time, text);
+					get_formatted_time_from_float_seconds(best_lap_time, text);
 					add_race_results_list_item(text, race_results_list_box_2);
 				}
 				break;
@@ -551,14 +551,14 @@ void game_mode_race_results(void)
 				{
 					safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x1fc));
 					add_race_results_list_item(text, race_results_list_box_1);
-					func_52e010(results->players_best_lap_time[i], text);
+					get_formatted_time_from_float_seconds(results->players_best_lap_time[i], text);
 					add_race_results_list_item(text, race_results_list_box_2);
 				}
 				break;
 			case GAME_TYPE_SECONDS_OUT:
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x21e));
 				add_race_results_list_item(text, race_results_list_box_1);
-				func_52e010(results->time_remaining, text);
+				get_formatted_time_from_float_seconds(results->time_remaining, text);
 				add_race_results_list_item(text, race_results_list_box_2);
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x565));
 				add_race_results_list_item(text, race_results_list_box_1);
@@ -572,11 +572,11 @@ void game_mode_race_results(void)
 			case GAME_TYPE_TIMEATTACK:
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x219));
 				add_race_results_list_item(text, race_results_list_box_1);
-				func_52e010(results->time_on_the_line, text);
+				get_formatted_time_from_float_seconds(results->time_on_the_line, text);
 				add_race_results_list_item(text, race_results_list_box_2);
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s:", get_text(0x1fc));
 				add_race_results_list_item(text, race_results_list_box_1);
-				func_52e010(results->players_best_lap_time[i], text);
+				get_formatted_time_from_float_seconds(results->players_best_lap_time[i], text);
 				add_race_results_list_item(text, race_results_list_box_2);
 				break;
 			default:

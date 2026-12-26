@@ -153,7 +153,7 @@ extern void initialise_debug_3d_database_system(void);
 extern void func_51a820(void);
 extern void get_director_camera_positions(ENTITY *session, VECTOR **positions, int number);
 extern void scan_entity_3d_objects(void);
-extern void func_52bf50(void);
+extern void draw_hud(void);
 extern long __stdcall RegFlushKey(void *key);
 
 void *data_594b0c = 0;
@@ -850,7 +850,7 @@ void draw_application_2d_scene(void)
 	if (func_428ec0())
 	{
 		draw_application_mirror_textures();
-		func_52bf50();
+		draw_hud();
 		func_428fa0();
 	}
 }

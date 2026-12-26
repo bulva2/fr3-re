@@ -63,7 +63,7 @@ extern void func_49c860(float time);
 extern int get_game_skill_level(void);
 extern int get_replay_mode(void);
 extern float get_drafting_time_limits_tuning_value(char *name, int car_group, int index);
-extern void func_52dac0(void (*function)(ENTITY *car, int unused));
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void func_52fe30(int text, int number);
 extern void func_5307f0(wchar_t *text);
 extern void func_530850(float value, float maximum);
@@ -137,7 +137,7 @@ void initialise_drafting_gameplay(void)
 	set_gameplay_per_car_collision_function_ptr(drafting_car_collision);
 	set_gameplay_per_obstacle_collision_function_ptr(drafting_draft_car);
 	set_gameplay_end_race_function_ptr(drafting_end_race);
-	func_52dac0(drafting_overlay);
+	set_hud_gameplay_function_ptr(drafting_overlay);
 }
 
 // FUNCTION: 0x4f1bb0

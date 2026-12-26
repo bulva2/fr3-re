@@ -100,9 +100,9 @@ extern void set_car_model_performance_tuning_value(CAR_MODEL *model, int type, f
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
-extern void func_52da90(int player);
-extern void func_52dac0(void (*function)(ENTITY *car, int player));
-extern void func_52e010(float time, wchar_t *buffer);
+extern void set_current_hud_layout(int player);
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
+extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_52fee0(int text, int lap, int number_of_laps);
 extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
@@ -172,7 +172,7 @@ void func_4f44d0(void)
 	set_gameplay_per_lap_function_ptr(relay_per_lap);
 	set_gameplay_per_obstacle_collision_function_ptr(relay_cars_touch);
 	set_gameplay_end_race_function_ptr(relay_end_race);
-	func_52dac0(relay_overlay);
+	set_hud_gameplay_function_ptr(relay_overlay);
 }
 
 // FUNCTION: 0x4f4630
@@ -198,7 +198,7 @@ void relay_per_frame(void)
 
 				if (control_type == CONTROL_TYPE_PLAYER_ACTIVE)
 				{
-					func_52da90(CAR_PLAYER_ID(relay_data.current_car[team]));
+					set_current_hud_layout(CAR_PLAYER_ID(relay_data.current_car[team]));
 					func_5320f0(get_text(0x317));
 					play_application_ingame_speech(0x6b, 0);
 				}
@@ -257,7 +257,7 @@ void relay_partner_start(ENTITY *sender, ENTITY *target)
 			lap = ((CAR_ENTITY *)sender->data)->number_of_laps;
 			if (lap != 3)
 			{
-				func_52da90(CAR_PLAYER_ID(sender));
+				set_current_hud_layout(CAR_PLAYER_ID(sender));
 				func_5320f0(get_text(0x318));
 				play_application_ingame_speech(0x6c, 0);
 			}
@@ -647,7 +647,7 @@ void relay_overlay(ENTITY *car_en, int player)
 		wchar_t time[OVERLAY_TEXT_LENGTH];
 		wchar_t text[OVERLAY_TEXT_LENGTH];
 
-		func_52e010(relay_data.time_remaining[team], time);
+		get_formatted_time_from_float_seconds(relay_data.time_remaining[team], time);
 		safe_wcscpy(text, OVERLAY_TEXT_LENGTH, get_text(0x319));
 		safe_wcscat(text, OVERLAY_TEXT_LENGTH, L" ");
 		safe_wcscat(text, OVERLAY_TEXT_LENGTH, time);

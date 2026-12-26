@@ -50,7 +50,7 @@ extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
 extern void func_4ec8b0(ENTITY *session);
-extern void func_52dac0(void (*function)(ENTITY *car, int player));
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_52fee0(int text, int lap, int number_of_laps);
 extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
@@ -90,7 +90,7 @@ void func_4f3e90(int boost)
 	}
 	set_gameplay_per_lap_function_ptr(racing_per_lap);
 	set_gameplay_end_race_function_ptr(racing_end_race);
-	func_52dac0(racing_overlay);
+	set_hud_gameplay_function_ptr(racing_overlay);
 }
 
 // FUNCTION: 0x4f3f40

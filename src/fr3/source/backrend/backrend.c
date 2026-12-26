@@ -17,7 +17,7 @@ extern void draw_application_3d_scene(void);
 extern void remove_expired_debug_lines(void);
 extern void remove_expired_debug_objects(void);
 extern void ui_repaint(void);
-extern void func_52c700(void);
+extern void draw_paused_hud(void);
 
 char *render_type_names[NUM_RENDER_TYPES] =
 {
@@ -136,7 +136,7 @@ void update_background(RENDER_LIST_TYPES render_list)
 				ui_repaint();
 				break;
 			case RENDER_TYPE_MINIMAL_HUD:
-				func_52c700();
+				draw_paused_hud();
 				break;
 			default:
 #line 306 "\fr3\source\backrend\backrend.c"

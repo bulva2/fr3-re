@@ -383,7 +383,7 @@ extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern int func_49c660(void);
 extern LINKED_LIST_ELEMENT *func_49c790(void);
-extern void func_52dbf0(int controller, int sound);
+extern void set_hud_super_start_text(int controller, int sound);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void func_42aec0(VECTOR *out, float angle);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
@@ -1260,25 +1260,25 @@ void update_super_start(CAR_MODEL *car_model)
 				{
 					start_car_model_super_start(car_model, 4);
 					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-						func_52dbf0(car->controller, 0x32f);
+						set_hud_super_start_text(car->controller, 0x32f);
 				}
 				else if (difference <= data_594aa4)
 				{
 					start_car_model_super_start(car_model, 1);
 					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-							func_52dbf0(car->controller, 0x330);
+							set_hud_super_start_text(car->controller, 0x330);
 				}
 				else if (rpm < -data_594aa4)
 				{
 					start_car_model_super_start(car_model, 3);
 					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-							func_52dbf0(car->controller, 0x332);
+							set_hud_super_start_text(car->controller, 0x332);
 				}
 				else
 				{
 					start_car_model_super_start(car_model, 2);
 					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-							func_52dbf0(car->controller, 0x331);
+							set_hud_super_start_text(car->controller, 0x331);
 				}
 			}
 			if (car_model->super_start_type > 0 && car_model->super_start_type < 5)

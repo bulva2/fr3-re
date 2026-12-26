@@ -62,7 +62,7 @@ extern int func_5019e0(void);
 extern void func_505c70(void);
 extern void func_506790(void);
 extern void func_5151e0(float delta_time);
-extern void func_52bf40(void);
+extern void update_hud(void);
 extern void gameflow_manager(void);
 
 int gameloop_exit_flag = 0;
@@ -196,7 +196,7 @@ void game_inner_loop(int update_visual, int update_entity)
 			func_506790();
 		}
 		update_object_fader_list();
-		func_52bf40();
+		update_hud();
 		func_5151e0(game_delta_time);
 		if (func_49c660() != RACE_STATE_TYPE_PAUSED)
 			update_ingame_once_per_frame();

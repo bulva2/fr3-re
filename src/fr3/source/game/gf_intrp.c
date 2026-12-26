@@ -180,8 +180,8 @@ extern int get_user_defined_mapping_index(int player);
 extern int get_joystick_list_count(void);
 extern GUID *get_joystick_list_guid(int index);
 extern void debug_printf(const char *format, ...);
-extern void func_52db30(int mirror_enabled);
-extern void func_52db40(int speed_units);
+extern void set_hud_rear_view_mirror_state(int mirror_enabled);
+extern void set_hud_speed_units(int speed_units);
 extern void set_local_network_race_machine_car(int a, int b);
 extern void set_local_network_race_machine_state(int state);
 extern NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool);
@@ -1406,7 +1406,7 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				}
 				race_state = func_49c660();
 				if (race_state == RACE_STATE_TYPE_RUNNING || race_state == RACE_STATE_TYPE_WAITING_TO_START)
-					func_52db40(data_value);
+					set_hud_speed_units(data_value);
 				break;
 
 			case UI_OPTION_TRACK_MAP:
@@ -1427,7 +1427,7 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				}
 				race_state = func_49c660();
 				if (race_state == RACE_STATE_TYPE_RUNNING || race_state == RACE_STATE_TYPE_WAITING_TO_START)
-					func_52db30(data_value);
+					set_hud_rear_view_mirror_state(data_value);
 				break;
 
 			case UI_OPTION_DEFAULT_CAMERA:

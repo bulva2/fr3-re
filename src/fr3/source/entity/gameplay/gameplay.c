@@ -47,7 +47,7 @@ typedef struct GAMEPLAY
 extern int func_49c660(void);
 extern void func_49c7e0(void);
 extern void initialise_ai_gameplay_ptr(int game_type);
-extern void func_52dac0(void *function);
+extern void set_hud_gameplay_function_ptr(void *function);
 extern void func_4f3e90(int a);
 extern int func_492a30(void);
 extern void initialise_network_race(void);
@@ -399,7 +399,7 @@ void set_all_gameplay_function_ptrs_to_null(void)
 	set_gameplay_per_lap_function_ptr(NULL);
 	set_gameplay_per_checkpoint_function_ptr(NULL);
 	set_gameplay_end_race_function_ptr(NULL);
-	func_52dac0(NULL);
+	set_hud_gameplay_function_ptr(NULL);
 	set_gameplay_function_ptr_360(NULL);
 	set_gameplay_end_of_messages_function_ptr(NULL);
 }

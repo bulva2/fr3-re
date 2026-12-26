@@ -41,8 +41,8 @@ extern int func_49c5c0(void);
 extern int func_49c5e0(void);
 extern int get_driver_profile_screen_mode(void);
 extern void func_4ec8b0(ENTITY *session);
-extern void func_52da90(int player);
-extern void func_52dac0(void (*function)(ENTITY *car, int player));
+extern void set_current_hud_layout(int player);
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_52fee0(int text, int lap, int number_of_laps);
 extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
@@ -90,7 +90,7 @@ void initialise_elimination_gameplay(void)
 	set_gameplay_per_lap_function_ptr(elimination_per_lap);
 	set_gameplay_end_race_function_ptr(elimination_end_race);
 	set_gameplay_end_of_messages_function_ptr(elimination_end_of_messages);
-	func_52dac0(elimination_overlay);
+	set_hud_gameplay_function_ptr(elimination_overlay);
 }
 
 // FUNCTION: 0x4f28c0
@@ -141,7 +141,7 @@ void elimination_per_lap(ENTITY *sender)
 			{
 				for (loop = 0; loop < elimination_data.number_of_players; loop++)
 				{
-					func_52da90(loop);
+					set_current_hud_layout(loop);
 					func_5320f0(get_text(0x229));
 				}
 				notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());

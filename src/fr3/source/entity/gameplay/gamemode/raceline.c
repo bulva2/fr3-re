@@ -58,8 +58,8 @@ typedef struct
 	ENTITY *player_one;
 } RACELINE_DATA;
 
-extern RGB_COLOUR data_8fc2ec;
-extern RGB_COLOUR data_8fc30c;
+extern RGB_COLOUR hud_col_red;
+extern RGB_COLOUR hud_col_green;
 
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
@@ -74,7 +74,7 @@ extern int get_game_skill_level(void);
 extern void give_car_to_player(ENTITY *car);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
-extern void func_52dac0(void (*function)(ENTITY *car, int unused));
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void func_52fd80(int text, int position, int count, int a);
 extern void func_52fee0(int text, int lap, int number_of_laps);
 extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
@@ -107,7 +107,7 @@ void initialise_raceline_gameplay(void)
 	raceline_data.number_of_laps = func_49c5b0();
 	raceline_data.number_of_players = func_49c5c0();
 	raceline_data.number_of_cars = func_49c5e0();
-	set_track_racing_line_colour(data_8fc2ec);
+	set_track_racing_line_colour(hud_col_red);
 	((SESSION_ENTITY *)get_session_entity()->data)->data_54 = 1;
 	raceline_data.player_one = gameplay_get_player(0);
 	car_data = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208;
@@ -139,7 +139,7 @@ void initialise_raceline_gameplay(void)
 	set_boost_start_function(raceline_start_boost);
 	set_boost_use_function(raceline_use_boost);
 	set_boost_stop_function(raceline_stop_boost);
-	func_52dac0(raceline_overlay);
+	set_hud_gameplay_function_ptr(raceline_overlay);
 }
 
 // FUNCTION: 0x4f3840
@@ -203,9 +203,9 @@ void raceline_per_frame(void)
 		line_time = CLAMP(raceline_data.line_colour_time, 0, LINE_COLOUR_TIME);
 		raceline_data.line_colour_time = line_time;
 		t = raceline_data.line_colour_time / LINE_COLOUR_TIME;
-		colour.r = data_8fc2ec.r - (data_8fc2ec.r - data_8fc30c.r) * t;
-		colour.g = data_8fc2ec.g - (data_8fc2ec.g - data_8fc30c.g) * t;
-		colour.b = data_8fc2ec.b - (data_8fc2ec.b - data_8fc30c.b) * t;
+		colour.r = hud_col_red.r - (hud_col_red.r - hud_col_green.r) * t;
+		colour.g = hud_col_red.g - (hud_col_red.g - hud_col_green.g) * t;
+		colour.b = hud_col_red.b - (hud_col_red.b - hud_col_green.b) * t;
 		colour.a = 255;
 		set_track_racing_line_colour(colour);
 	}

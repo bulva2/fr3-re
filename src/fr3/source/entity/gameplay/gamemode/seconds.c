@@ -43,8 +43,8 @@ typedef struct
 	ENTITY *player_one;
 } SECONDS_OUT_DATA;
 
-extern RGB_COLOUR data_8fc2ec;
-extern RGB_COLOUR data_8fc30c;
+extern RGB_COLOUR hud_col_red;
+extern RGB_COLOUR hud_col_green;
 
 extern int func_49c5c0(void);
 extern void func_49c820(int player, int won);
@@ -56,8 +56,8 @@ extern int get_game_skill_level(void);
 extern int get_number_of_bonus_entities(int bonus_type);
 extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
 extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void func_52dac0(void (*function)(ENTITY *car, int unused));
-extern OVERLAY_GRAPHIC *func_52dfd0(int type);
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
+extern OVERLAY_GRAPHIC *get_hud_bonus_graphic(int type);
 extern void func_52fe30(int text, int number);
 extern void func_530950(int text, float time, int a);
 extern void func_5320f0(wchar_t *text);
@@ -119,7 +119,7 @@ void initialise_seconds_out_gameplay(void)
 	set_gameplay_per_lap_function_ptr(seconds_out_per_lap);
 	set_gameplay_end_race_function_ptr(seconds_out_end_race);
 	set_gameplay_ai_function_ptr(seconds_out_hit_bonus);
-	func_52dac0(seconds_out_overlay);
+	set_hud_gameplay_function_ptr(seconds_out_overlay);
 	for (type = 0; type < NUMBER_OF_BONUS_ICON_TYPES; type++)
 	{
 		int loop;
@@ -137,8 +137,8 @@ void initialise_seconds_out_gameplay(void)
 			seconds_out_bonus_icons[type][loop].end_x = 0.0f;
 		}
 	}
-	seconds_out_icon_data[0].colour = data_8fc30c;
-	seconds_out_icon_data[1].colour = data_8fc2ec;
+	seconds_out_icon_data[0].colour = hud_col_green;
+	seconds_out_icon_data[1].colour = hud_col_red;
 	seconds_out_icon_delay = 0.0f;
 }
 
@@ -308,7 +308,7 @@ void draw_seconds_out_icons(void)
 		aspect_ratio = 4.0f / 3.0f;
 	for (type = 0; type < NUMBER_OF_BONUS_ICON_TYPES; type++)
 	{
-		OVERLAY_GRAPHIC *graphic = func_52dfd0(type);
+		OVERLAY_GRAPHIC *graphic = get_hud_bonus_graphic(type);
 		int loop;
 
 		for (loop = 0; loop < NUMBER_OF_BONUS_ICONS; loop++)

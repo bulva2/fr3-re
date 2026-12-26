@@ -85,7 +85,7 @@ extern void set_application_car_object_translucency_value(ENTITY *en, int player
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
-extern void func_52e0e0(float time, int *minutes, int *seconds, int *hundredths);
+extern void get_time_components_from_float_seconds(float time, int *minutes, int *seconds, int *hundredths);
 extern void func_532310(wchar_t *text, wchar_t *buffer);
 
 // FUNCTION: 0x4f0980
@@ -302,8 +302,8 @@ void gameplay_display_time_difference(float time, float target_time)
 	int minutes, seconds, target_minutes, target_seconds, target_hundredths, hundredths;
 	int minutes_behind, seconds_behind;
 
-	func_52e0e0(time, &minutes, &seconds, &hundredths);
-	func_52e0e0(target_time, &target_minutes, &target_seconds, &target_hundredths);
+	get_time_components_from_float_seconds(time, &minutes, &seconds, &hundredths);
+	get_time_components_from_float_seconds(target_time, &target_minutes, &target_seconds, &target_hundredths);
 	hundredths += seconds * 100 + minutes * 6000;
 	target_hundredths += target_seconds * 100 + target_minutes * 6000;
 	hundredths -= target_hundredths;

@@ -36,8 +36,8 @@ extern void func_49c8c0(float time);
 extern void func_49c940(int car);
 extern int get_game_skill_level(void);
 extern void func_4ec8b0(ENTITY *session);
-extern void func_52dac0(void (*function)(ENTITY *car, int unused));
-extern void func_52e010(float time, wchar_t *buffer);
+extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
+extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
 extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
 extern void func_530950(int text, float time, int a);
 extern void func_530af0(int lap, int number_of_laps);
@@ -73,7 +73,7 @@ void initialise_timeattack_gameplay(void)
 		timeattack_data.continue_until_end_flag = 1;
 	set_gameplay_per_lap_function_ptr(timeattack_per_lap);
 	set_gameplay_end_race_function_ptr(timeattack_end_race);
-	func_52dac0(timeattack_overlay);
+	set_hud_gameplay_function_ptr(timeattack_overlay);
 }
 
 // FUNCTION: 0x4f6640
@@ -100,7 +100,7 @@ void timeattack_per_lap(ENTITY *sender)
 		{
 			wchar_t buffer[32];
 
-			func_52e010(previous_lap_time, buffer);
+			get_formatted_time_from_float_seconds(previous_lap_time, buffer);
 			func_532310(get_text(0x313), buffer);
 			timeattack_data.required_time = previous_lap_time;
 			new_record = 1;
