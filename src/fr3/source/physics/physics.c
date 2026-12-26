@@ -1619,12 +1619,12 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 // FUNCTION: 0x4ff300
 void integrate_quantities(RIGID_BODY *rb, float delta_time)
 {
-	VECTOR translation;
-	float half_delta_time = delta_time * 0.5f;
-	VECTOR angular_momentum;
-	VECTOR translation2;
 	float sixth_delta_time = delta_time * (1.0f / 6.0f);
+	VECTOR angular_momentum;
+	VECTOR translation;
 	BODY_DATA *body_data = rb->body_data;
+	VECTOR translation2;
+	float half_delta_time = delta_time * 0.5f;
 	int loop;
 	int axel_index;
 
@@ -1678,9 +1678,9 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	body_data->position_cm[0].w = 0.0f;
 	{
 		VIEWPOINT *source4;
+		VIEWPOINT *source1;
 		VIEWPOINT *source2;
 		VIEWPOINT *source3;
-		VIEWPOINT *source1;
 
 		source1 = &body_data->delta_attitude[1];
 		source2 = &body_data->delta_attitude[2];
@@ -1701,16 +1701,17 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
 		int spring_stopped = 0;
+		DATABASE_SETUP *car_setup_data;
 		DATABASE_TYRE *tyre_data;
 		float max_correction = 0.0f;
 
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		{
-			float max_position;
-			DATABASE_SETUP *car_setup_data;
-			float position = rb->collision_points[loop].position[0].y;
-			float min_position;
 			float correction;
+			float max_position;
+			float min_position;
+			float position = rb->collision_points[loop].position[0].y;
+			int axel_index;
 
 			integrate_value(&position, rb->collision_points[loop].wheel_data->spring_velocity[0], rb->collision_points[loop].wheel_data->spring_velocity[1],
 				rb->collision_points[loop].wheel_data->spring_velocity[2], rb->collision_points[loop].wheel_data->spring_velocity[3], sixth_delta_time);
@@ -1719,7 +1720,7 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 				rb->collision_points[loop].wheel_data->spring_acceleration[3], sixth_delta_time);
 			car_setup_data = car_states[rb->id].car_setup_data;
 			tyre_data = car_states[rb->id].tyre_data[loop];
-			axel_index = (loop >= 2) + 1;
+			axel_index = loop >= 2 ? 2 : 1;
 			max_position = SETUP(car_setup_data->suspension_min_extension, axel_index) + tyre_data->radius * 2.0f;
 			min_position = SETUP(car_setup_data->suspension_max_extension, axel_index) + tyre_data->radius * 2.0f;
 			correction = 0.0f;
