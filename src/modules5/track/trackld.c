@@ -1787,38 +1787,43 @@ void initialise_track_animated_textures(void)
 // FUNCTION: 0x463000
 void initialise_track_light_flares(void)
 {
-	int count;
-	TRACK_SECTOR *this_sector;
 	TRACK_LIGHT *lights;
+	int sector;
+	TRACK_SECTOR *this_sector;
+	int number_of_lights;
+	TRACK_OBJECT_PLACEMENT *placement;
+	int count;
+	int light;
 
 	if (!track_data.light_flares_scene)
 	{
 		track_lights.flare_texture = NULL;
 		return;
 	}
-	track_lights.number_of_lights = track_data.light_flares_scene->number_of_placements;
+	number_of_lights = track_data.light_flares_scene->number_of_placements;
+	track_lights.number_of_lights = number_of_lights;
 	track_lights.lights = safe_malloc_aligned_memory(track_data.memory_pool, track_lights.number_of_lights * 32, 0);
 	for (count = 0; count < track_data.light_flares_scene->number_of_placements; count++)
 	{
-		this_sector = get_track_sector_from_position(track_data.light_flares_scene->placements[count].x, track_data.light_flares_scene->placements[count].z);
+		placement = &track_data.light_flares_scene->placements[count];
+		this_sector = get_track_sector_from_position(placement->x, placement->z);
 		if (this_sector)
 			this_sector->number_of_lights++;
 	}
 	lights = track_lights.lights;
-	for (count = 0; count < track_data.number_of_sectors; count++)
+	for (sector = 0; sector < track_data.number_of_sectors; sector++)
 	{
-		this_sector = &track_data.sectors[count];
-		if (this_sector->number_of_lights)
+		if (track_data.sectors[sector].number_of_lights)
 		{
+			this_sector = &track_data.sectors[sector];
 			this_sector->lights = lights;
 			lights += this_sector->number_of_lights;
 			this_sector->number_of_lights = 0;
 		}
 	}
-	for (count = 0; count < track_data.light_flares_scene->number_of_placements; count++)
+	for (light = 0; light < track_data.light_flares_scene->number_of_placements; light++)
 	{
-		TRACK_OBJECT_PLACEMENT *placement = &track_data.light_flares_scene->placements[count];
-
+		placement = &track_data.light_flares_scene->placements[light];
 		this_sector = get_track_sector_from_position(placement->x, placement->z);
 		if (this_sector)
 		{
