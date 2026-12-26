@@ -107,15 +107,16 @@ static int font_loading_system_started = 0;
 
 static char font_data_filename[256];
 static char font_header_filename[256];
-static int font_character_set_size;
 static wchar_t *font_character_set;
+static int font_character_set_size;
+
 
 
 // FUNCTION: 0x41e5a0
 void initialise_font_system_platform(void)
 {
-	font_character_set = NULL;
 	font_character_set_size = 0;
+	font_character_set = NULL;
 	font_system_memory_pool = create_memory_pool("Font System (PC)");
 }
 
@@ -150,26 +151,26 @@ void end_font_loading_system(void)
 // FUNCTION: 0x41e680
 void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int width, int height, float weight, int italics)
 {
-	int character_count;
-	int count;
-	FONT_TYPE *new_font;
+	FILE *data_file;
 	int texture_height;
-	int y;
-	int number_of_characters;
+	int screen_index;
+	RGB_COLOUR colour;
+	int finished;
+	int character_count;
 	int found;
 	int font_offset;
-	SCREEN *previous_screen;
-	int texture_width;
+	int y;
 	int x;
 	int character_x;
-	int character_y;
-	FONT_DATABASE_HEADER *headers;
 	FONT_DATABASE_HEADER *header;
-	FILE *data_file;
-	int finished;
-	RGB_COLOUR colour;
-	int screen_index;
+	FONT_DATABASE_HEADER *headers;
+	FONT_TYPE *new_font;
+	SCREEN *previous_screen;
 	int number_of_screens;
+	int character_y;
+	int texture_width;
+	int number_of_characters;
+	int count;
 
 	number_of_characters = 0;
 	if (!get_font_system_initialised())
@@ -275,15 +276,15 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	safe_fseek(data_file, headers[font_offset].graphic_data_offset, SEEK_SET);
 	for (character_count = 0; character_count < number_of_characters; character_count++)
 	{
-		int hash_value;
-		FONT_CHARACTER *new_char;
 		int unicode_value;
-		int character_width;
-		int character_height;
 		float u;
-		float v;
+		int character_width;
 		int kerning_found;
+		int hash_value;
+		float v;
 		int kerning_count;
+		FONT_CHARACTER *new_char;
+		int character_height;
 
 		safe_fread(&unicode_value, sizeof(int), 1, data_file);
 		safe_fread(&character_width, sizeof(int), 1, data_file);
@@ -398,31 +399,29 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 	float rotation_angle, int scale_text, float scale_origin_x, float scale_origin_y, float scale_value)
 {
 	RGB_COLOUR colour;
-	int loop_string;
-	VIEWPOINT translation2;
-	FONT_CHARACTER *character;
+	RGB_COLOUR shadow_colour;
+	VIEWPOINT scale_matrix;
+	float text_yaxis_x;
 	float char_start_y;
 	float text_xaxis_y;
 	float current_text_length;
-	VIEWPOINT translation1;
-	VIEWPOINT transform;
-	float text_yaxis_x;
-	float x_offset;
-	RGB_COLOUR shadow_colour;
-	RGB_COLOUR specular;
-	VIEWPOINT scale_matrix;
-	FONT_TYPE *current_font;
-	float shadow_offset;
-	float char_y;
 	float text_xaxis_x;
-	float char_start_x;
-	VIEWPOINT rotation;
-	float y_offset;
 	float text_yaxis_y;
-	wchar_t *text_ptr;
+	RGB_COLOUR specular;
+	VIEWPOINT translation2;
+	FONT_TYPE *current_font;
+	VIEWPOINT translation1;
 	RGB_COLOUR dark_colour;
-	VERTEX quad[4];
+	float char_y;
+	float y_offset;
 	RGB_COLOUR light_colour;
+	VERTEX quad[4];
+	float char_start_x;
+	FONT_CHARACTER *character;
+	VIEWPOINT rotation;
+	wchar_t *text_ptr;
+	VIEWPOINT transform;
+	int loop_string;
 
 	if (data_58c968)
 	{
@@ -554,13 +553,12 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 		set_d3d_sampler_state(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 		for (loop_string = wcslen(text); loop_string > 0; loop_string--)
 		{
-			float x_axis_x;
 			float char_x;
-			float y_axis_y;
-			float font_height;
-			float x_axis_y;
 			float y_axis_x;
+			float font_height;
+			float y_axis_y;
 			VECTOR position;
+			float x_offset;
 
 			if (*text_ptr == '\n' || *text_ptr == '\t')
 				break;
@@ -591,30 +589,25 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 			quad[3].z = 100.0f;
 			SET_VECTOR(position, char_x, char_y, 0.0f, 1.0f);
 			multiply_4d_matrix_vector(&position, &transform, &position);
-			x_axis_x = char_x + text_xaxis_x * x_offset;
-			x_axis_y = char_y + text_xaxis_y * x_offset;
 			quad[0].i = position.x;
 			quad[0].j = position.y;
-			SET_VECTOR(position, x_axis_x, x_axis_y, 0.0f, 1.0f);
+			SET_VECTOR(position, char_x + text_xaxis_x * x_offset, char_y + text_xaxis_y * x_offset, 0.0f, 1.0f);
 			multiply_4d_matrix_vector(&position, &transform, &position);
-			y_axis_x = text_yaxis_x * y_offset;
 			quad[1].i = position.x;
 			quad[1].j = position.y;
+			y_axis_x = text_yaxis_x * y_offset;
 			y_axis_y = text_yaxis_y * y_offset;
-			SET_VECTOR(position, x_axis_x + y_axis_x, x_axis_y + y_axis_y, 0.0f, 1.0f);
+			SET_VECTOR(position, char_x + text_xaxis_x * x_offset + y_axis_x, char_y + text_xaxis_y * x_offset + y_axis_y, 0.0f, 1.0f);
 			multiply_4d_matrix_vector(&position, &transform, &position);
 			quad[2].i = position.x;
 			quad[2].j = position.y;
-			SET_VECTOR(position, y_axis_x + char_x, y_axis_y + char_y, 0.0f, 1.0f);
+			SET_VECTOR(position, char_x + y_axis_x, char_y + y_axis_y, 0.0f, 1.0f);
 			multiply_4d_matrix_vector(&position, &transform, &position);
 			quad[3].i = position.x;
 			quad[3].j = position.y;
 			set_d3d_gouraud_texture_shading(func_4244c0(current_font->screens[character->screen_index]));
 			if (render_mode == TEXT_RENDER_DROP_SHADOW)
-			{
-				shadow_offset = font_height * 0.06f;
-				draw_character(quad, shadow_offset, shadow_offset, shadow_colour, specular);
-			}
+				draw_character(quad, font_height * 0.06f, font_height * 0.06f, shadow_colour, specular);
 			if (render_mode == TEXT_RENDER_BEVEL)
 			{
 				draw_character(quad, y_offset * 0.04f, y_offset * 0.05f, light_colour, specular);
