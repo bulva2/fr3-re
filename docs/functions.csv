@@ -674,7 +674,7 @@ address,size,name,status,score
 0x0041e680,2369,func_41e680,todo,
 0x0041efd0,2166,draw_text_function,todo,
 0x0041f850,434,FUN_0041f850,todo,
-0x0041fa10,3137,FUN_0041fa10,todo,
+0x0041fa10,3151,FUN_0041fa10,todo,
 0x00420660,379,FUN_00420660,todo,
 0x004207e0,102,FUN_004207e0,todo,
 0x00420850,28,FUN_00420850,todo,
