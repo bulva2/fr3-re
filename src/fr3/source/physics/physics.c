@@ -48,8 +48,6 @@
 #define AXEL_TYPE(wheel) ((wheel) < 2 ? 1 : 2)
 #define SETUP(pair, axel) (((float *)&(pair))[axel])
 #define CAR_TYRES(car) ((DATABASE_TYRE **)&(car)->unknown)
-#define CAR_BODY(rb) ((BODY_DATA *)(rb)->body_data)
-#define SIMPLE_BODY(rb) ((SIMPLE_BODY_DATA *)(rb)->body_data)
 
 #define VECTOR_SET(v, a, b, c, d) ((v).x = (a), (v).y = (b), (v).z = (c), (v).w = (d))
 #define VECTOR_COPY(v, a) ((v).x = (a).x, (v).y = (a).y, (v).z = (a).z, (v).w = (a).w)
@@ -169,7 +167,7 @@ extern void func_508550(RIGID_BODY *rb);
 void clear_physics_input_data(int physics_id, int full_clear);
 void update_gameplay_physics_modifications(RIGID_BODY *rb);
 void apply_forces(RIGID_BODY *rb);
-void resolve_forces(RIGID_BODY *rb, int initial_index, int source_index, int target_index);
+void resolve_forces(RIGID_BODY *rb, int target_index, int source_index);
 void euler_integrator(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time);
 void euler_integrator_simple(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time);
 void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time);
@@ -250,14 +248,14 @@ void integrate_value(float *result, float source1, float source2, float source3,
 // FUNCTION: 0x4f9e50
 void integrate_vector(VECTOR *result, VECTOR *source1, VECTOR *source2, VECTOR *source3, VECTOR *source4, float time)
 {
+	VECTOR total;
 	VECTOR sum;
+	VECTOR middle;
 
-	VECTOR_ADD(sum, *source2, *source3);
-	VECTOR_SCALE(sum, sum, 2.0f);
-	VECTOR_ADD(sum, sum, *source1);
-	VECTOR_ADD(sum, sum, *source4);
-	VECTOR_SCALE(sum, sum, time);
-	VECTOR_ADD(*result, *result, sum);
+	VECTOR_ADD(middle, *source2, *source3);
+	VECTOR_SCALE_ADD(sum, middle, 2.0f, *source1);
+	VECTOR_ADD(total, sum, *source4);
+	VECTOR_ADD_SCALED(*result, total, time);
 	result->w = 0.0f;
 }
 
@@ -327,14 +325,15 @@ void func_4fa0c0(void)
 // FUNCTION: 0x4fa0d0
 void destroy_all_rigid_bodies(void)
 {
+	LINKED_LIST_ELEMENT *list_element;
 	int loop;
 
-	while (inactive_rigid_body_list->first_element)
-		destroy_linked_list_element(inactive_rigid_body_list->first_element);
+	for (list_element = inactive_rigid_body_list->first_element; list_element; list_element = inactive_rigid_body_list->first_element)
+		destroy_linked_list_element(list_element);
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
-		while (rigid_body_list[loop]->first_element)
-			destroy_linked_list_element(rigid_body_list[loop]->first_element);
+		for (list_element = rigid_body_list[loop]->first_element; list_element; list_element = rigid_body_list[loop]->first_element)
+			destroy_linked_list_element(list_element);
 	}
 }
 
@@ -438,9 +437,9 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 			VECTOR_SET(new_rb->physics_angular_damping, 1.0f, 1.0f, 1.0f, 0.0f);
 			new_rb->body_data = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL), sizeof(SIMPLE_BODY_DATA), 0);
 			memset(new_rb->body_data, 0, sizeof(SIMPLE_BODY_DATA));
-			new_rb->position = &SIMPLE_BODY(new_rb)->position_cm;
-			new_rb->velocity = &SIMPLE_BODY(new_rb)->velocity_cm;
-			new_rb->attitude = &SIMPLE_BODY(new_rb)->attitude;
+			new_rb->position = &new_rb->simple_body_data->position_cm;
+			new_rb->velocity = &new_rb->simple_body_data->velocity_cm;
+			new_rb->attitude = &new_rb->simple_body_data->attitude;
 			new_rb->number_of_collision_points = NUMBER_OF_BOX_POINTS;
 			new_rb->collision_points = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL),
 				new_rb->number_of_collision_points * sizeof(COLLISION_POINT), 0);
@@ -473,9 +472,9 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 			new_rb->physics_linear_damping = 0.02f;
 			new_rb->body_data = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL), sizeof(BODY_DATA), 0);
 			memset(new_rb->body_data, 0, sizeof(BODY_DATA));
-			new_rb->position = CAR_BODY(new_rb)->position_cm;
-			new_rb->velocity = CAR_BODY(new_rb)->velocity_cm;
-			new_rb->attitude = CAR_BODY(new_rb)->attitude;
+			new_rb->position = new_rb->body_data->position_cm;
+			new_rb->velocity = new_rb->body_data->velocity_cm;
+			new_rb->attitude = new_rb->body_data->attitude;
 			new_rb->number_of_collision_points = NUMBER_OF_CAR_POINTS;
 			new_rb->collision_points = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL),
 				new_rb->number_of_collision_points * sizeof(COLLISION_POINT), 0);
@@ -537,11 +536,11 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 					{
 						new_rb->collision_points[body_loop].terrain_cache = create_3d_ground_elevation_cache(get_game_memory_pool(PHYSICS_POOL));
 						VECTOR_SET(new_rb->collision_points[body_loop].terrain_normal, 0.0f, 1.0f, 0.0f, 0.0f);
-						VECTOR_COPY(new_rb->collision_points[body_loop].terrain_direction, CAR_BODY(new_rb)->attitude[0].zv);
-						VECTOR_COPY(new_rb->collision_points[body_loop].terrain_elevation_point, CAR_BODY(new_rb)->position_cm[0]);
-						VECTOR_ADD(new_rb->collision_points[body_loop].terrain_look_ahead_point, CAR_BODY(new_rb)->position_cm[0],
-							CAR_BODY(new_rb)->attitude[0].zv);
-						VECTOR_COPY(new_rb->collision_points[body_loop].terrain_look_behind_point, CAR_BODY(new_rb)->position_cm[0]);
+						VECTOR_COPY(new_rb->collision_points[body_loop].terrain_direction, new_rb->body_data->attitude[0].zv);
+						VECTOR_COPY(new_rb->collision_points[body_loop].terrain_elevation_point, new_rb->body_data->position_cm[0]);
+						VECTOR_ADD(new_rb->collision_points[body_loop].terrain_look_ahead_point, new_rb->body_data->position_cm[0],
+							new_rb->body_data->attitude[0].zv);
+						VECTOR_COPY(new_rb->collision_points[body_loop].terrain_look_behind_point, new_rb->body_data->position_cm[0]);
 						VECTOR_SET(new_rb->collision_points[body_loop].terrain_look_ahead_normal, 0.0f, 1.0f, 0.0f, 0.0f);
 						VECTOR_SET(new_rb->collision_points[body_loop].terrain_look_behind_normal, 0.0f, 1.0f, 0.0f, 0.0f);
 						new_rb->collision_points[body_loop].terrain_amplitude = 0.0f;
@@ -585,11 +584,11 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 						{
 							new_rb->collision_points[wheel_loop].terrain_cache = create_3d_ground_elevation_cache(get_game_memory_pool(PHYSICS_POOL));
 							VECTOR_SET(new_rb->collision_points[wheel_loop].terrain_normal, 0.0f, 1.0f, 0.0f, 0.0f);
-							VECTOR_COPY(new_rb->collision_points[wheel_loop].terrain_direction, CAR_BODY(new_rb)->attitude[0].zv);
-							VECTOR_COPY(new_rb->collision_points[wheel_loop].terrain_elevation_point, CAR_BODY(new_rb)->position_cm[0]);
-							VECTOR_COPY(new_rb->collision_points[wheel_loop].terrain_look_behind_point, CAR_BODY(new_rb)->position_cm[0]);
-							VECTOR_ADD(new_rb->collision_points[wheel_loop].terrain_look_ahead_point, CAR_BODY(new_rb)->position_cm[0],
-								CAR_BODY(new_rb)->attitude[0].zv);
+							VECTOR_COPY(new_rb->collision_points[wheel_loop].terrain_direction, new_rb->body_data->attitude[0].zv);
+							VECTOR_COPY(new_rb->collision_points[wheel_loop].terrain_elevation_point, new_rb->body_data->position_cm[0]);
+							VECTOR_COPY(new_rb->collision_points[wheel_loop].terrain_look_behind_point, new_rb->body_data->position_cm[0]);
+							VECTOR_ADD(new_rb->collision_points[wheel_loop].terrain_look_ahead_point, new_rb->body_data->position_cm[0],
+								new_rb->body_data->attitude[0].zv);
 							VECTOR_SET(new_rb->collision_points[wheel_loop].terrain_look_ahead_normal, 0.0f, 1.0f, 0.0f, 0.0f);
 							VECTOR_SET(new_rb->collision_points[wheel_loop].terrain_look_behind_normal, 0.0f, 1.0f, 0.0f, 0.0f);
 							new_rb->collision_points[wheel_loop].terrain_amplitude = 0.0f;
@@ -669,26 +668,26 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	{
 		for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 		{
-			VECTOR_COPY(CAR_BODY(rb)->position_cm[depth_loop], pos);
-			VECTOR_COPY(CAR_BODY(rb)->attitude[depth_loop].xv, attitude.xv);
-			VECTOR_COPY(CAR_BODY(rb)->attitude[depth_loop].yv, attitude.yv);
-			VECTOR_COPY(CAR_BODY(rb)->attitude[depth_loop].zv, attitude.zv);
-			CAR_BODY(rb)->attitude[depth_loop].xv.w = 0.0f;
-			CAR_BODY(rb)->attitude[depth_loop].yv.w = 0.0f;
-			CAR_BODY(rb)->attitude[depth_loop].zv.w = 0.0f;
-			set_zero_matrix(&CAR_BODY(rb)->delta_attitude[depth_loop]);
+			VECTOR_COPY(rb->body_data->position_cm[depth_loop], pos);
+			VECTOR_COPY(rb->body_data->attitude[depth_loop].xv, attitude.xv);
+			VECTOR_COPY(rb->body_data->attitude[depth_loop].yv, attitude.yv);
+			VECTOR_COPY(rb->body_data->attitude[depth_loop].zv, attitude.zv);
+			rb->body_data->attitude[depth_loop].xv.w = 0.0f;
+			rb->body_data->attitude[depth_loop].yv.w = 0.0f;
+			rb->body_data->attitude[depth_loop].zv.w = 0.0f;
+			set_zero_matrix(&rb->body_data->delta_attitude[depth_loop]);
 		}
 	}
 	else
 	{
-		VECTOR_COPY(SIMPLE_BODY(rb)->position_cm, pos);
-		VECTOR_COPY(SIMPLE_BODY(rb)->attitude.xv, attitude.xv);
-		VECTOR_COPY(SIMPLE_BODY(rb)->attitude.yv, attitude.yv);
-		VECTOR_COPY(SIMPLE_BODY(rb)->attitude.zv, attitude.zv);
-		SIMPLE_BODY(rb)->attitude.xv.w = 0.0f;
-		SIMPLE_BODY(rb)->attitude.yv.w = 0.0f;
-		SIMPLE_BODY(rb)->attitude.zv.w = 0.0f;
-		set_zero_matrix(&SIMPLE_BODY(rb)->delta_attitude);
+		VECTOR_COPY(rb->simple_body_data->position_cm, pos);
+		VECTOR_COPY(rb->simple_body_data->attitude.xv, attitude.xv);
+		VECTOR_COPY(rb->simple_body_data->attitude.yv, attitude.yv);
+		VECTOR_COPY(rb->simple_body_data->attitude.zv, attitude.zv);
+		rb->simple_body_data->attitude.xv.w = 0.0f;
+		rb->simple_body_data->attitude.yv.w = 0.0f;
+		rb->simple_body_data->attitude.zv.w = 0.0f;
+		set_zero_matrix(&rb->simple_body_data->delta_attitude);
 	}
 	VECTOR_SET(rb->body_data_scaling_vector, 1.0f, 1.0f, 1.0f, 1.0f);
 	if (en && en->type == ENTITY_TYPE_OBSTACLE)
@@ -716,28 +715,28 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	switch (rb->type)
 	{
 		case RIGID_BODY_TYPE_CONE:
-			body = en ? ((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CONE");
+			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CONE");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
 				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_CUBE:
-			body = en ? ((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CUBE");
+			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CUBE");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
 				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_CYLINDER:
-			body = en ? ((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CYLINDER");
+			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CYLINDER");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
 				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_SPHERE:
-			body = en ? ((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("SPHERE");
+			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("SPHERE");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
@@ -789,22 +788,22 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 				SET_POINT_POSITION(rb, 7, depth_loop, 0.0f, rb->y_max, 0.0f);
 			}
 			VECTOR_SET(rb->physics_angular_damping, 0.15f, 0.15f, 0.15f, 0.0f);
-			VECTOR_SET(SIMPLE_BODY(rb)->torque, 0.0f, 0.0f, 0.0f, 0.0f);
-			VECTOR_SET(SIMPLE_BODY(rb)->linear_force, 0.0f, 0.0f, 0.0f, 0.0f);
-			VECTOR_SET(SIMPLE_BODY(rb)->velocity_cm, 0.0f, 0.0f, 0.0f, 0.0f);
-			VECTOR_SET(SIMPLE_BODY(rb)->acceleration_cm, 0.0f, 0.0f, 0.0f, 0.0f);
-			VECTOR_SET(SIMPLE_BODY(rb)->angular_momentum, 0.0f, 0.0f, 0.0f, 0.0f);
-			VECTOR_SET(SIMPLE_BODY(rb)->angular_velocity, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->simple_body_data->torque, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->simple_body_data->linear_force, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->simple_body_data->velocity_cm, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->simple_body_data->acceleration_cm, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->simple_body_data->angular_momentum, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->simple_body_data->angular_velocity, 0.0f, 0.0f, 0.0f, 0.0f);
 			break;
 		case RIGID_BODY_TYPE_CAR:
 		default:
 			VECTOR_COPY(rb->physics_angular_damping, physics_vehicle_min_damping);
-			memset(CAR_BODY(rb)->torque, 0, sizeof(CAR_BODY(rb)->torque));
-			memset(CAR_BODY(rb)->linear_force, 0, sizeof(CAR_BODY(rb)->linear_force));
-			memset(CAR_BODY(rb)->velocity_cm, 0, sizeof(CAR_BODY(rb)->velocity_cm));
-			memset(CAR_BODY(rb)->acceleration_cm, 0, sizeof(CAR_BODY(rb)->acceleration_cm));
-			memset(CAR_BODY(rb)->angular_momentum, 0, sizeof(CAR_BODY(rb)->angular_momentum));
-			memset(CAR_BODY(rb)->angular_velocity, 0, sizeof(CAR_BODY(rb)->angular_velocity));
+			memset(rb->body_data->torque, 0, sizeof(rb->body_data->torque));
+			memset(rb->body_data->linear_force, 0, sizeof(rb->body_data->linear_force));
+			memset(rb->body_data->velocity_cm, 0, sizeof(rb->body_data->velocity_cm));
+			memset(rb->body_data->acceleration_cm, 0, sizeof(rb->body_data->acceleration_cm));
+			memset(rb->body_data->angular_momentum, 0, sizeof(rb->body_data->angular_momentum));
+			memset(rb->body_data->angular_velocity, 0, sizeof(rb->body_data->angular_velocity));
 			break;
 	}
 	for (loop = 1; loop < NUM_GAMEPLAY_MODIFICATION_TYPES; loop++)
@@ -908,12 +907,12 @@ void destroy_rigid_body(void *rb_data)
 	func_501870(destroy_rb, 0);
 	if (destroy_rb->name)
 		safe_free(get_game_memory_pool(PHYSICS_POOL), destroy_rb->name);
-	if (destroy_rb->body_data)
+	if (destroy_rb->body_data || destroy_rb->simple_body_data)
 	{
 		if (destroy_rb->type == RIGID_BODY_TYPE_CAR)
-			safe_free(get_game_memory_pool(PHYSICS_POOL), CAR_BODY(destroy_rb));
+			safe_free(get_game_memory_pool(PHYSICS_POOL), destroy_rb->body_data);
 		else
-			safe_free(get_game_memory_pool(PHYSICS_POOL), SIMPLE_BODY(destroy_rb));
+			safe_free(get_game_memory_pool(PHYSICS_POOL), destroy_rb->simple_body_data);
 		destroy_rb->body_data = NULL;
 	}
 	if (destroy_rb->collision_points)
@@ -956,15 +955,15 @@ void destroy_rigid_body(void *rb_data)
 \
 		if ((rb)->type == RIGID_BODY_TYPE_CAR) \
 		{ \
-			x = CAR_BODY(rb)->member[0].x; \
-			y = CAR_BODY(rb)->member[0].y; \
-			z = CAR_BODY(rb)->member[0].z; \
+			x = (rb)->body_data->member[0].x; \
+			y = (rb)->body_data->member[0].y; \
+			z = (rb)->body_data->member[0].z; \
 		} \
 		else \
 		{ \
-			x = SIMPLE_BODY(rb)->member.x; \
-			y = SIMPLE_BODY(rb)->member.y; \
-			z = SIMPLE_BODY(rb)->member.z; \
+			x = (rb)->simple_body_data->member.x; \
+			y = (rb)->simple_body_data->member.y; \
+			z = (rb)->simple_body_data->member.z; \
 		} \
 		VERIFY_COMPONENT(x, limit, reset) \
 		VERIFY_COMPONENT(y, limit, reset) \
@@ -973,9 +972,9 @@ void destroy_rigid_body(void *rb_data)
 		{ \
 			func_501870(rb, 0); \
 			if ((rb)->type == RIGID_BODY_TYPE_CAR) \
-				VECTOR_SET(CAR_BODY(rb)->member[0], x, y, z, 0.0f); \
+				VECTOR_SET((rb)->body_data->member[0], x, y, z, 0.0f); \
 			else \
-				VECTOR_SET(SIMPLE_BODY(rb)->member, x, y, z, 0.0f); \
+				VECTOR_SET((rb)->simple_body_data->member, x, y, z, 0.0f); \
 		} \
 	}
 
@@ -1025,22 +1024,24 @@ void func_4fd2e0(int iteration)
 			VECTOR normalised_velocity;
 			VECTOR velocity;
 			VECTOR angular_velocity;
+			PHYSICS_DATA *physics_data;
 			int loop;
 
 			if (rb->type == RIGID_BODY_TYPE_CAR)
 			{
-				copy_matrix(&attitude, &CAR_BODY(rb)->attitude[0]);
-				VECTOR_COPY(velocity, CAR_BODY(rb)->velocity_cm[0]);
-				VECTOR_COPY(angular_velocity, CAR_BODY(rb)->angular_velocity[0]);
+				copy_matrix(&attitude, &rb->body_data->attitude[0]);
+				VECTOR_COPY(velocity, rb->body_data->velocity_cm[0]);
+				VECTOR_COPY(angular_velocity, rb->body_data->angular_velocity[0]);
 			}
 			else
 			{
-				copy_matrix(&attitude, &SIMPLE_BODY(rb)->attitude);
-				VECTOR_COPY(velocity, SIMPLE_BODY(rb)->velocity_cm);
-				VECTOR_COPY(angular_velocity, SIMPLE_BODY(rb)->angular_velocity);
+				copy_matrix(&attitude, &rb->simple_body_data->attitude);
+				VECTOR_COPY(velocity, rb->simple_body_data->velocity_cm);
+				VECTOR_COPY(angular_velocity, rb->simple_body_data->angular_velocity);
 				((OBSTACLE_ENTITY *)rb->en->data)->data_b4 = MAX_FLOAT;
 			}
-			PHYSICS_DATA_PTR(rb->id)->data_2c8 = 0;
+			physics_data = PHYSICS_DATA_PTR(rb->id);
+			physics_data->data_2c8 = 0;
 			multiply_3d_matrix_vector(&rb->world_centre_of_gravity, &attitude, &rb->centre_of_gravity);
 			multiply_3d_matrix_vector(&rb->world_angular_velocity_zero_depth, &attitude, &angular_velocity);
 			rb->heading = (float)atan2(attitude.zv.x, attitude.zv.z);
@@ -1085,8 +1086,7 @@ void func_4fd2e0(int iteration)
 			}
 			if (!iteration)
 			{
-				PHYSICS_DATA *physics_data = PHYSICS_DATA_PTR(rb->id);
-
+				physics_data = PHYSICS_DATA_PTR(rb->id);
 				for (loop = 0; loop < 9; loop++)
 					physics_data->events[loop] = 0;
 			}
@@ -1097,10 +1097,10 @@ void func_4fd2e0(int iteration)
 // FUNCTION: 0x4fd850
 void func_4fd850(int iteration, int number_of_iterations)
 {
-	int loop;
 	LINKED_LIST_ELEMENT *list_element;
 	RIGID_BODY *rb;
 	float delta_time;
+	int loop;
 
 	func_49c790();
 	delta_time = data_5948a4;
@@ -1145,14 +1145,14 @@ void func_4fd850(int iteration, int number_of_iterations)
 			{
 				integrate_quantities(rb, delta_time);
 				update_gameplay_physics_modifications(rb);
-				VECTOR_SET(CAR_BODY(rb)->linear_force[0], 0.0f, 0.0f, 0.0f, 0.0f);
-				VECTOR_SET(CAR_BODY(rb)->torque[0], 0.0f, 0.0f, 0.0f, 0.0f);
+				VECTOR_SET(rb->body_data->linear_force[0], 0.0f, 0.0f, 0.0f, 0.0f);
+				VECTOR_SET(rb->body_data->torque[0], 0.0f, 0.0f, 0.0f, 0.0f);
 			}
 			else
 			{
 				integrate_quantities_simple(rb, delta_time);
-				VECTOR_SET(SIMPLE_BODY(rb)->linear_force, 0.0f, 0.0f, 0.0f, 0.0f);
-				VECTOR_SET(SIMPLE_BODY(rb)->torque, 0.0f, 0.0f, 0.0f, 0.0f);
+				VECTOR_SET(rb->simple_body_data->linear_force, 0.0f, 0.0f, 0.0f, 0.0f);
+				VECTOR_SET(rb->simple_body_data->torque, 0.0f, 0.0f, 0.0f, 0.0f);
 				rb->energy = get_rigid_body_energy(rb);
 			}
 		}
@@ -1172,18 +1172,18 @@ void func_4fd850(int iteration, int number_of_iterations)
 // FUNCTION: 0x4fdad0
 void func_4fdad0(ENTITY *car_en, int physics_id)
 {
-	int wheel_loop;
-	int axel_type;
-	ENTITY *driver_en;
-	DATABASE_CAR *car_data;
-	DATABASE_SETUP *car_setup_data;
-	struct DATABASE_CONTROL_STRUCT *control_data;
-	struct DATABASE_BRAKE_STRUCT *brake_data;
-	DATABASE_BODY *body_data;
-	DATABASE_ENGINE *engine_data;
-	DATABASE_GEARBOX *gearbox_data;
 	DATABASE_MATERIAL *material_data;
+	ENTITY *driver_en;
+	struct DATABASE_CONTROL_STRUCT *control_data;
+	DATABASE_GEARBOX *gearbox_data;
+	DATABASE_ENGINE *engine_data;
+	DATABASE_CAR *car_data;
+	struct DATABASE_BRAKE_STRUCT *brake_data;
+	int wheel_loop;
+	DATABASE_BODY *body_data;
 	int player_id;
+	int axel_type;
+	DATABASE_SETUP *car_setup_data;
 
 	memset(&car_states[physics_id], 0, sizeof(PHYSICS_DATA));
 	driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
@@ -1199,7 +1199,10 @@ void func_4fdad0(ENTITY *car_en, int physics_id)
 	car_states[physics_id].data_1f8 = 1;
 	car_states[physics_id].flag = 1;
 	car_states[physics_id].control_type = ((CAR_ENTITY *)car_en->data)->control_type;
-	car_states[physics_id].controller = car_states[physics_id].control_type == CONTROL_TYPE_PLAYER ? player_id : 0;
+	if (car_states[physics_id].control_type == CONTROL_TYPE_PLAYER)
+		car_states[physics_id].controller = player_id;
+	else
+		car_states[physics_id].controller = 0;
 	car_states[physics_id].object_id = ((CAR_ENTITY *)car_en->data)->object_id;
 	car_states[physics_id].events[5] = 0;
 	car_states[physics_id].data_204 = 0;
@@ -1207,15 +1210,18 @@ void func_4fdad0(ENTITY *car_en, int physics_id)
 	car_states[physics_id].gear = 2;
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 		car_states[physics_id].skid_status[wheel_loop] = 0;
-	car_states[physics_id].total_interpolant = 0.0f;
 	car_states[physics_id].interpolant = 0.0f;
-	car_states[physics_id].car_data = car_data;
+	car_states[physics_id].total_interpolant = 0.0f;
 	car_states[physics_id].flywheel_rpm = 1500.0f;
-	car_states[physics_id].speed = 0.0f;
-	VECTOR_SET(car_states[physics_id].slip_stream_wind, 0.0f, 0.0f, 0.0f, 0.0f);
 	car_states[physics_id].data_230 = 1000.0f;
+	car_states[physics_id].speed = 0.0f;
 	car_states[physics_id].data_238 = 100.0f;
 	car_states[physics_id].average_speed = 100.0f;
+	car_states[physics_id].slip_stream_wind.x = 0.0f;
+	car_states[physics_id].slip_stream_wind.y = 0.0f;
+	car_states[physics_id].slip_stream_wind.z = 0.0f;
+	car_states[physics_id].slip_stream_wind.w = 0.0f;
+	car_states[physics_id].car_data = car_data;
 	car_states[physics_id].car_setup_data = car_setup_data;
 	car_states[physics_id].control_data = control_data;
 	car_states[physics_id].body_data = body_data;
@@ -1248,37 +1254,40 @@ void clear_physics_input_data(int physics_id, int full_clear)
 		car_states[physics_id].gearbox_data = NULL;
 		car_states[physics_id].engine_data = NULL;
 		car_states[physics_id].brake_data = NULL;
-		car_states[physics_id].body_data = NULL;
-		car_states[physics_id].point_mass_list = NULL;
-		car_states[physics_id].collision_sphere_list = NULL;
 		car_states[physics_id].flag = 0;
+		car_states[physics_id].body_data = NULL;
 		car_states[physics_id].object_id = INVALID_OBJECT_3D_ID;
 		car_states[physics_id].control_type = 1;
+		car_states[physics_id].point_mass_list = NULL;
+		car_states[physics_id].collision_sphere_list = NULL;
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 			car_states[physics_id].tyre_data[wheel_loop] = NULL;
 	}
 	car_states[physics_id].data_1f8 = 1;
-	car_states[physics_id].gear = 2;
 	car_states[physics_id].events[5] = 0;
 	car_states[physics_id].data_204 = 0;
 	car_states[physics_id].current_vertex = 0;
+	car_states[physics_id].gear = 2;
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
+		car_states[physics_id].skid_status[wheel_loop] = 0;
 		car_states[physics_id].wheel_height[wheel_loop] = 0.0f;
 		car_states[physics_id].wheel_heading[wheel_loop] = 0.0f;
 		car_states[physics_id].wheel_camber[wheel_loop] = 0.0f;
 		car_states[physics_id].wheel_rpm[wheel_loop] = 0.0f;
 		car_states[physics_id].brake_temperature[wheel_loop] = 0.0f;
-		car_states[physics_id].skid_status[wheel_loop] = 0;
 	}
-	car_states[physics_id].interpolant = 0.0f;
 	car_states[physics_id].total_interpolant = 0.0f;
+	car_states[physics_id].interpolant = 0.0f;
+	car_states[physics_id].flywheel_rpm = 1500.0f;
 	car_states[physics_id].data_230 = 1000.0f;
 	car_states[physics_id].speed = 0.0f;
-	VECTOR_SET(car_states[physics_id].slip_stream_wind, 0.0f, 0.0f, 0.0f, 0.0f);
-	car_states[physics_id].flywheel_rpm = 1500.0f;
 	car_states[physics_id].data_238 = 100.0f;
 	car_states[physics_id].average_speed = 100.0f;
+	car_states[physics_id].slip_stream_wind.x = 0.0f;
+	car_states[physics_id].slip_stream_wind.y = 0.0f;
+	car_states[physics_id].slip_stream_wind.z = 0.0f;
+	car_states[physics_id].slip_stream_wind.w = 0.0f;
 }
 
 /* How the water of a body's surface pushes it: down the slope until it moves at the given speed. */
@@ -1297,10 +1306,10 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 		float speed_factor = CLAMP(speed, 0.0f, 1.0f);
 		VECTOR damping;
 
-		damping.x = (float)fabs(CAR_BODY(rb)->angular_velocity[0].x);
-		damping.y = (float)fabs(CAR_BODY(rb)->angular_velocity[0].y);
-		damping.z = (float)fabs(CAR_BODY(rb)->angular_velocity[0].z);
-		damping.w = (float)fabs(CAR_BODY(rb)->angular_velocity[0].w);
+		damping.x = (float)fabs(rb->body_data->angular_velocity[0].x);
+		damping.y = (float)fabs(rb->body_data->angular_velocity[0].y);
+		damping.z = (float)fabs(rb->body_data->angular_velocity[0].z);
+		damping.w = (float)fabs(rb->body_data->angular_velocity[0].w);
 		VECTOR_SCALE(damping, damping, speed_factor);
 		vector_xyzw_interpolate_function(&rb->physics_angular_damping, &physics_vehicle_min_damping, &physics_vehicle_max_damping, speed_factor);
 		VECTOR_ADD(rb->physics_angular_damping, rb->physics_angular_damping, damping);
@@ -1331,7 +1340,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 
 							VECTOR_SUBTRACT(offset, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 							vector_xyz_cross_product_function(&rotation, &offset, &rb->world_angular_velocity_zero_depth);
-							VECTOR_ADD(velocity, CAR_BODY(rb)->velocity_cm[0], rotation);
+							VECTOR_ADD(velocity, rb->body_data->velocity_cm[0], rotation);
 							VECTOR_SET(down, 0.0f, -1.0f, 0.0f, 0.0f);
 							vector_xyz_cross_product_function(&rotation, &rb->collision_points[loop].terrain_normal, &down);
 							vector_xyz_cross_product_function(&direction, &rotation, &rb->collision_points[loop].terrain_normal);
@@ -1355,7 +1364,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 
 						VECTOR_SUBTRACT(offset, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 						vector_xyz_cross_product_function(&rotation, &offset, &rb->world_angular_velocity_zero_depth);
-						VECTOR_ADD(velocity, CAR_BODY(rb)->velocity_cm[0], rotation);
+						VECTOR_ADD(velocity, rb->body_data->velocity_cm[0], rotation);
 						VECTOR_SET(down, 0.0f, -1.0f, 0.0f, 0.0f);
 						vector_xyz_cross_product_function(&rotation, &rb->collision_points[loop].terrain_normal, &down);
 						vector_xyz_cross_product_function(&direction, &rotation, &rb->collision_points[loop].terrain_normal);
@@ -1376,7 +1385,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 
 							VECTOR_SUBTRACT(offset, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 							vector_xyz_cross_product_function(&rotation, &offset, &rb->world_angular_velocity_zero_depth);
-							VECTOR_ADD(velocity, CAR_BODY(rb)->velocity_cm[0], rotation);
+							VECTOR_ADD(velocity, rb->body_data->velocity_cm[0], rotation);
 							VECTOR_SET(down, 0.0f, -1.0f, 0.0f, 0.0f);
 							vector_xyz_cross_product_function(&rotation, &rb->collision_points[loop].terrain_normal, &down);
 							vector_xyz_cross_product_function(&direction, &rotation, &rb->collision_points[loop].terrain_normal);
@@ -1398,7 +1407,11 @@ void apply_forces(RIGID_BODY *rb)
 {
 	VECTOR position;
 	VECTOR direction;
+	VECTOR application_point;
 	int loop;
+	float total_spring_force;
+	float spring_damping;
+	float cosine;
 
 	VECTOR_COPY(position, rb->world_centre_of_gravity);
 	VECTOR_SET(direction, 0.0f, -1.0f, 0.0f, 0.0f);
@@ -1407,18 +1420,18 @@ void apply_forces(RIGID_BODY *rb)
 	{
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		{
-			VECTOR application_point;
-			float total_spring_force = rb->collision_points[loop].wheel_data->spring_tension[0];
+			float spring_tension;
 
-			total_spring_force += rb->collision_points[loop].wheel_data->spring_damping[0];
-			if (rb->collision_points[loop].terrain_collision || total_spring_force > 0.0f)
+			spring_tension = rb->collision_points[loop].wheel_data->spring_tension[0];
+			spring_damping = rb->collision_points[loop].wheel_data->spring_damping[0];
+			total_spring_force = spring_damping + spring_tension;
+			if (rb->collision_points[loop].terrain_collision || total_spring_force < 0.0f)
 			{
 				VECTOR_COPY(application_point, rb->collision_points[loop].position[0]);
 				application_point.x = rb->collision_points[loop].wheel_data->original_position.x;
-				multiply_3d_matrix_vector(&application_point, &CAR_BODY(rb)->attitude[0], &application_point);
-				func_4fe5c0(&application_point, &rb->attitude->yv,
-					vector_xyz_dot_product_function(&rb->attitude->yv, &rb->collision_points[loop].terrain_normal) * total_spring_force,
-					PHYSICS_FORCE_SPRING_TENSION, rb);
+				multiply_3d_matrix_vector(&application_point, &rb->body_data->attitude[0], &application_point);
+				cosine = vector_xyz_dot_product_function(&rb->attitude->yv, &rb->collision_points[loop].terrain_normal);
+				func_4fe5c0(&application_point, &rb->attitude->yv, cosine * total_spring_force, PHYSICS_FORCE_SPRING_TENSION, rb);
 			}
 		}
 	}
@@ -1429,8 +1442,8 @@ void apply_forces(RIGID_BODY *rb)
 void func_4fe5c0(VECTOR *position, VECTOR *direction, float force, int type, RIGID_BODY *rb)
 {
 	VECTOR torque;
-	VECTOR application_point;
 	VECTOR force_direction;
+	VECTOR application_point;
 
 	VECTOR_SUBTRACT(application_point, *position, rb->world_centre_of_gravity);
 	application_point.w = 0.0f;
@@ -1438,37 +1451,37 @@ void func_4fe5c0(VECTOR *position, VECTOR *direction, float force, int type, RIG
 	force_direction.w = 0.0f;
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		VECTOR_ADD_SCALED(CAR_BODY(rb)->linear_force[0], force_direction, force);
+		VECTOR_ADD_SCALED(rb->body_data->linear_force[0], force_direction, force);
 		vector_xyz_cross_product_function(&torque, &force_direction, &application_point);
-		VECTOR_ADD_SCALED(CAR_BODY(rb)->torque[0], torque, force);
+		VECTOR_ADD_SCALED(rb->body_data->torque[0], torque, force);
 	}
 	else
 	{
-		VECTOR_ADD_SCALED(SIMPLE_BODY(rb)->linear_force, force_direction, force);
+		VECTOR_ADD_SCALED(rb->simple_body_data->linear_force, force_direction, force);
 		vector_xyz_cross_product_function(&torque, &force_direction, &application_point);
-		VECTOR_ADD_SCALED(SIMPLE_BODY(rb)->torque, torque, force);
+		VECTOR_ADD_SCALED(rb->simple_body_data->torque, torque, force);
 	}
 }
 
 /* Slows a body down: forces against its velocity and its rotation. */
 // FUNCTION: 0x4fe790
-void resolve_forces(RIGID_BODY *rb, int initial_index, int source_index, int target_index)
+void resolve_forces(RIGID_BODY *rb, int target_index, int source_index)
 {
 	VECTOR damping_vector;
 
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		VECTOR_ADD_SCALED(CAR_BODY(rb)->linear_force[initial_index], CAR_BODY(rb)->velocity_cm[source_index], -(rb->physics_linear_damping * rb->mass));
+		VECTOR_SCALE_ADD(rb->body_data->linear_force[target_index], rb->body_data->velocity_cm[source_index], -(rb->physics_linear_damping * rb->mass), rb->body_data->linear_force[target_index]);
 		VECTOR_SCALE(damping_vector, rb->physics_angular_damping, rb->mass);
 		VECTOR_MULTIPLY(damping_vector, damping_vector, rb->world_angular_velocity_zero_depth);
-		VECTOR_SUBTRACT(CAR_BODY(rb)->torque[initial_index], CAR_BODY(rb)->torque[initial_index], damping_vector);
+		VECTOR_SUBTRACT(rb->body_data->torque[target_index], rb->body_data->torque[target_index], damping_vector);
 	}
 	else
 	{
-		VECTOR_ADD_SCALED(SIMPLE_BODY(rb)->linear_force, SIMPLE_BODY(rb)->velocity_cm, -(rb->physics_linear_damping * rb->mass));
+		VECTOR_SCALE_ADD(rb->simple_body_data->linear_force, rb->simple_body_data->velocity_cm, -(rb->physics_linear_damping * rb->mass), rb->simple_body_data->linear_force);
 		VECTOR_SCALE(damping_vector, rb->physics_angular_damping, rb->mass);
 		VECTOR_MULTIPLY(damping_vector, damping_vector, rb->world_angular_velocity_zero_depth);
-		VECTOR_SUBTRACT(SIMPLE_BODY(rb)->torque, SIMPLE_BODY(rb)->torque, damping_vector);
+		VECTOR_SUBTRACT(rb->simple_body_data->torque, rb->simple_body_data->torque, damping_vector);
 	}
 }
 
@@ -1476,7 +1489,7 @@ void resolve_forces(RIGID_BODY *rb, int initial_index, int source_index, int tar
 // FUNCTION: 0x4fea10
 void euler_integrator(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time)
 {
-	BODY_DATA *body_data = CAR_BODY(rb);
+	BODY_DATA *body_data = rb->body_data;
 	VIEWPOINT *target_attitude = &body_data->attitude[target_index];
 	VIEWPOINT *source_attitude = &body_data->attitude[source_index];
 	VIEWPOINT *initial_attitude = &body_data->attitude[initial_index];
@@ -1503,24 +1516,32 @@ void euler_integrator(RIGID_BODY *rb, int initial_index, int source_index, int t
 // FUNCTION: 0x4fed50
 void euler_integrator_simple(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time)
 {
-	SIMPLE_BODY_DATA *body_data = SIMPLE_BODY(rb);
-	VIEWPOINT skew_angular;
+	VECTOR x_axis;
 	VECTOR torque;
+	VECTOR momentum;
+	VIEWPOINT skew_angular;
+	VECTOR z_axis;
+	VECTOR y_axis;
+	SIMPLE_BODY_DATA *body_data = rb->simple_body_data;
 
 	VECTOR_SCALE(body_data->acceleration_cm, body_data->linear_force, rb->inverse_mass);
 	VECTOR_ADD_SCALED(body_data->velocity_cm, body_data->acceleration_cm, delta_time);
 	VECTOR_ADD_SCALED(body_data->position_cm, body_data->velocity_cm, delta_time);
 	get_3d_skew_matrix(&skew_angular, &body_data->angular_velocity);
 	multiply_3d_matrix_matrix(&body_data->delta_attitude, &skew_angular, &body_data->attitude);
-	VECTOR_SCALE_ADD(body_data->attitude.xv, body_data->delta_attitude.xv, delta_time, body_data->attitude.xv);
-	VECTOR_SCALE_ADD(body_data->attitude.yv, body_data->delta_attitude.yv, delta_time, body_data->attitude.yv);
-	VECTOR_SCALE_ADD(body_data->attitude.zv, body_data->delta_attitude.zv, delta_time, body_data->attitude.zv);
-	body_data->attitude.xv.w = 0.0f;
-	body_data->attitude.yv.w = 0.0f;
-	body_data->attitude.zv.w = 0.0f;
+	VECTOR_SCALE_ADD(x_axis, body_data->delta_attitude.xv, delta_time, body_data->attitude.xv);
+	VECTOR_SCALE_ADD(y_axis, body_data->delta_attitude.yv, delta_time, body_data->attitude.yv);
+	VECTOR_SCALE_ADD(z_axis, body_data->delta_attitude.zv, delta_time, body_data->attitude.zv);
+	x_axis.w = 0.0f;
+	y_axis.w = 0.0f;
+	z_axis.w = 0.0f;
+	VECTOR_COPY(body_data->attitude.xv, x_axis);
+	VECTOR_COPY(body_data->attitude.yv, y_axis);
+	VECTOR_COPY(body_data->attitude.zv, z_axis);
 	multiply_3d_transpose_matrix_vector(&torque, &body_data->attitude, &body_data->torque);
-	VECTOR_SCALE_ADD(body_data->angular_momentum, torque, delta_time, body_data->angular_momentum);
-	body_data->angular_momentum.w = 0.0f;
+	VECTOR_SCALE_ADD(momentum, torque, delta_time, body_data->angular_momentum);
+	momentum.w = 0.0f;
+	VECTOR_COPY(body_data->angular_momentum, momentum);
 }
 
 /* The suspension of a car: two estimates of a spring's force after a third of the step, and their average. */
@@ -1573,7 +1594,7 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 // FUNCTION: 0x4ff300
 void integrate_quantities(RIGID_BODY *rb, float delta_time)
 {
-	BODY_DATA *body_data = CAR_BODY(rb);
+	BODY_DATA *body_data = rb->body_data;
 	float half_delta_time = delta_time * 0.5f;
 	float sixth_delta_time = delta_time * (1.0f / 6.0f);
 	VECTOR translation;
@@ -1588,22 +1609,22 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 		VECTOR_COPY(body_data->linear_force[loop], body_data->linear_force[0]);
 		VECTOR_COPY(body_data->torque[loop], body_data->torque[0]);
 	}
-	resolve_forces(rb, 0, 0, 1);
+	resolve_forces(rb, 0, 0);
 	integrate_springs(rb, 0, 0, 1, half_delta_time);
 	euler_integrator(rb, 0, 0, 1, half_delta_time);
 	calculate_inverse_world_inertia_tensor(rb, 1, 0, &body_data->attitude[1]);
 	calculate_spring_forces(rb, 0, 1, 2, half_delta_time);
-	resolve_forces(rb, 1, 1, 2);
+	resolve_forces(rb, 1, 1);
 	integrate_springs(rb, 0, 1, 2, half_delta_time);
 	euler_integrator(rb, 0, 1, 2, half_delta_time);
 	calculate_inverse_world_inertia_tensor(rb, 2, 0, &body_data->attitude[2]);
 	calculate_spring_forces(rb, 0, 2, 3, delta_time);
-	resolve_forces(rb, 2, 2, 3);
+	resolve_forces(rb, 2, 2);
 	integrate_springs(rb, 0, 2, 3, delta_time);
 	euler_integrator(rb, 0, 2, 3, delta_time);
 	calculate_inverse_world_inertia_tensor(rb, 3, 0, &body_data->attitude[3]);
 	calculate_spring_forces(rb, 0, 3, 4, delta_time);
-	resolve_forces(rb, 3, 3, 4);
+	resolve_forces(rb, 3, 3);
 	integrate_springs(rb, 0, 3, 4, delta_time);
 	euler_integrator(rb, 0, 3, 4, delta_time);
 	calculate_inverse_world_inertia_tensor(rb, 4, 0, &body_data->attitude[4]);
@@ -1704,13 +1725,13 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 // FUNCTION: 0x4ffa40
 void integrate_quantities_simple(RIGID_BODY *rb, float delta_time)
 {
-	SIMPLE_BODY_DATA *body_data = SIMPLE_BODY(rb);
+	SIMPLE_BODY_DATA *body_data = rb->simple_body_data;
 	VECTOR translation;
 	VECTOR translation2;
 
 	VECTOR_COPY(translation, rb->world_centre_of_gravity);
 	apply_forces(rb);
-	resolve_forces(rb, 0, 0, 0);
+	resolve_forces(rb, 0, 0);
 	euler_integrator_simple(rb, 0, 0, 0, delta_time);
 	rb->next_free_force = 0;
 	VECTOR_COPY(rb->delta_velocity_cm, body_data->velocity_cm);
@@ -1729,16 +1750,16 @@ void calculate_inverse_world_inertia_tensor(RIGID_BODY *rb, int target_index, in
 
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		multiply_3d_matrix_matrix(&result, &CAR_BODY(rb)->inverse_body_inertia_tensor, attitude);
-		multiply_3d_matrix_transpose_matrix(&CAR_BODY(rb)->inverse_world_inertia_tensor[target_index], attitude, &result);
-		multiply_3d_matrix_vector(&CAR_BODY(rb)->angular_velocity[target_index], &CAR_BODY(rb)->inverse_world_inertia_tensor[initial_index],
-			&CAR_BODY(rb)->angular_momentum[target_index]);
+		multiply_3d_matrix_matrix(&result, &rb->body_data->inverse_body_inertia_tensor, attitude);
+		multiply_3d_matrix_transpose_matrix(&rb->body_data->inverse_world_inertia_tensor[target_index], attitude, &result);
+		multiply_3d_matrix_vector(&rb->body_data->angular_velocity[target_index], &rb->body_data->inverse_world_inertia_tensor[initial_index],
+			&rb->body_data->angular_momentum[target_index]);
 	}
 	else
 	{
-		multiply_3d_matrix_matrix(&result, &SIMPLE_BODY(rb)->inverse_body_inertia_tensor, attitude);
-		multiply_3d_matrix_transpose_matrix(&SIMPLE_BODY(rb)->inverse_world_inertia_tensor, attitude, &result);
-		multiply_3d_matrix_vector(&SIMPLE_BODY(rb)->angular_velocity, &SIMPLE_BODY(rb)->inverse_world_inertia_tensor, &SIMPLE_BODY(rb)->angular_momentum);
+		multiply_3d_matrix_matrix(&result, &rb->simple_body_data->inverse_body_inertia_tensor, attitude);
+		multiply_3d_matrix_transpose_matrix(&rb->simple_body_data->inverse_world_inertia_tensor, attitude, &result);
+		multiply_3d_matrix_vector(&rb->simple_body_data->angular_velocity, &rb->simple_body_data->inverse_world_inertia_tensor, &rb->simple_body_data->angular_momentum);
 	}
 }
 
@@ -1765,7 +1786,7 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 	else
 	{
 		VECTOR_COPY(collision_point->wheel_data->world_friction_attitude.yv, collision_point->terrain_normal);
-		VECTOR_COPY(collision_point->wheel_data->world_friction_attitude.zv, CAR_BODY(rb)->attitude[0].zv);
+		VECTOR_COPY(collision_point->wheel_data->world_friction_attitude.zv, rb->body_data->attitude[0].zv);
 		vector_xyz_cross_product_function(&collision_point->wheel_data->world_friction_attitude.xv,
 			&collision_point->wheel_data->world_friction_attitude.yv, &collision_point->wheel_data->world_friction_attitude.zv);
 		vector_xyz_cross_product_function(&collision_point->wheel_data->world_friction_attitude.zv,
@@ -1809,7 +1830,7 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		float speed_factor;
 
 		vector_xyz_cross_product_function(&cross_result, &collision_point->world_position, &rb->world_angular_velocity_zero_depth);
-		VECTOR_ADD(body_velocity, CAR_BODY(rb)->velocity_cm[0], cross_result);
+		VECTOR_ADD(body_velocity, rb->body_data->velocity_cm[0], cross_result);
 		VECTOR_COPY(normalised_velocity, body_velocity);
 		normalised_velocity_magnitude = vector_xyz_magnitude(&normalised_velocity);
 		if (normalised_velocity_magnitude > 0.0f)
@@ -2010,13 +2031,13 @@ void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *ca
 
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		copy_matrix(&attitude, &CAR_BODY(rb)->attitude[0]);
-		copy_matrix(&body_inertia_tensor, &CAR_BODY(rb)->body_inertia_tensor);
+		copy_matrix(&attitude, &rb->body_data->attitude[0]);
+		copy_matrix(&body_inertia_tensor, &rb->body_data->body_inertia_tensor);
 	}
 	else
 	{
-		copy_matrix(&attitude, &SIMPLE_BODY(rb)->attitude);
-		copy_matrix(&body_inertia_tensor, &SIMPLE_BODY(rb)->body_inertia_tensor);
+		copy_matrix(&attitude, &rb->simple_body_data->attitude);
+		copy_matrix(&body_inertia_tensor, &rb->simple_body_data->body_inertia_tensor);
 	}
 	physics_data = PHYSICS_DATA_PTR(rb->id);
 	set_zero_matrix(&body_inertia_tensor);
@@ -2064,15 +2085,15 @@ void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *ca
 	multiply_3d_matrix_vector(&rb->world_centre_of_gravity, &attitude, &rb->centre_of_gravity);
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		copy_matrix(&CAR_BODY(rb)->body_inertia_tensor, &body_inertia_tensor);
-		get_3d_inverse_matrix(&CAR_BODY(rb)->inverse_body_inertia_tensor, &body_inertia_tensor);
+		copy_matrix(&rb->body_data->body_inertia_tensor, &body_inertia_tensor);
+		get_3d_inverse_matrix(&rb->body_data->inverse_body_inertia_tensor, &body_inertia_tensor);
 		for (loop = 0; loop < NUMBER_OF_DEPTHS; loop++)
-			calculate_inverse_world_inertia_tensor(rb, loop, 0, &CAR_BODY(rb)->attitude[loop]);
+			calculate_inverse_world_inertia_tensor(rb, loop, 0, &rb->body_data->attitude[loop]);
 	}
 	else
 	{
-		copy_matrix(&SIMPLE_BODY(rb)->body_inertia_tensor, &body_inertia_tensor);
-		get_3d_inverse_matrix(&SIMPLE_BODY(rb)->inverse_body_inertia_tensor, &body_inertia_tensor);
+		copy_matrix(&rb->simple_body_data->body_inertia_tensor, &body_inertia_tensor);
+		get_3d_inverse_matrix(&rb->simple_body_data->inverse_body_inertia_tensor, &body_inertia_tensor);
 		calculate_inverse_world_inertia_tensor(rb, 0, 0, &attitude);
 	}
 	log_printf(LOG_FILENAME, "%s MASS: total %f, COG [%f, %f, %f]", rb->name, rb->mass, rb->centre_of_gravity.x, rb->centre_of_gravity.y,
@@ -2183,15 +2204,16 @@ float get_lateral_combined_value(float slip_ratio, float slip_angle, DATABASE_TY
 float get_rigid_body_energy(RIGID_BODY *rb)
 {
 	VECTOR energy_vector;
-	float smallest_elevation = MAX_FLOAT;
+	float smallest_elevation;
 	float rotational_energy;
 	float kinetic_energy;
 	float potential_energy;
 	int loop;
 
-	multiply_3d_matrix_vector(&energy_vector, &SIMPLE_BODY(rb)->inverse_body_inertia_tensor, &SIMPLE_BODY(rb)->angular_velocity);
+	multiply_3d_matrix_vector(&energy_vector, &rb->simple_body_data->inverse_body_inertia_tensor, &rb->simple_body_data->angular_velocity);
 	rotational_energy = vector_xyz_magnitude(&energy_vector) * 0.5f;
-	kinetic_energy = vector_xyz_magnitude(&SIMPLE_BODY(rb)->velocity_cm) * (rb->mass * 0.5f);
+	kinetic_energy = vector_xyz_magnitude(&rb->simple_body_data->velocity_cm) * (rb->mass * 0.5f);
+	smallest_elevation = MAX_FLOAT;
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		if (rb->collision_points[loop].do_terrain_check)
@@ -2199,7 +2221,7 @@ float get_rigid_body_energy(RIGID_BODY *rb)
 			VECTOR position;
 			float elevation;
 
-			VECTOR_ADD(position, rb->collision_points[loop].world_position, SIMPLE_BODY(rb)->position_cm);
+			VECTOR_ADD(position, rb->collision_points[loop].world_position, rb->simple_body_data->position_cm);
 			elevation = position.y - rb->collision_points[loop].terrain_elevation_point.y;
 			if (elevation < smallest_elevation)
 				smallest_elevation = elevation;
@@ -2214,7 +2236,8 @@ float get_rigid_body_energy(RIGID_BODY *rb)
 // FUNCTION: 0x501790
 int get_rigid_body_list_index(RIGID_BODY *rb)
 {
-	int index = (float)fabs(PHYSICS_DATA_PTR(rb->id)->interpolant) * NUMBER_OF_RIGID_BODY_LISTS;
+	PHYSICS_DATA *physics_data = PHYSICS_DATA_PTR(rb->id);
+	int index = (float)fabs(physics_data->interpolant) * NUMBER_OF_RIGID_BODY_LISTS;
 
 	return CLAMP(index, 0, NUMBER_OF_RIGID_BODY_LISTS - 1);
 }
@@ -2249,7 +2272,8 @@ PHYSICS_SYSTEM_STATE func_501860(void)
 // FUNCTION: 0x501870
 void func_501870(RIGID_BODY *rb, int flag)
 {
-	int index = PHYSICS_DATA_PTR(rb->id)->rigid_body_list_index;
+	PHYSICS_DATA *physics_data = PHYSICS_DATA_PTR(rb->id);
+	int index = physics_data->rigid_body_list_index;
 	LINKED_LIST_ELEMENT *list_element;
 
 	if (flag)
@@ -2344,9 +2368,10 @@ float func_501a10(float *graph_array, float value, int number_of_indices)
 {
 	int index = value;
 	float interpolant;
+	float lower;
 
 	index = CLAMP(index, 0, number_of_indices - 1);
-	interpolant = value - index;
-	interpolant = CLAMP(interpolant, 0.0f, 1.0f);
+	lower = index;
+	interpolant = CLAMP(value - lower, 0.0f, 1.0f);
 	return graph_array[index] + (graph_array[index + 1] - graph_array[index]) * interpolant;
 }

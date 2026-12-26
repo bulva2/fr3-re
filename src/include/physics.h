@@ -204,7 +204,11 @@ typedef struct
 	int collision_type;							/* 0x20 */
 	float collision_dot_product;				/* 0x24 */
 	float collision_type_range;					/* 0x28 */
-	void *body_data;							/* 0x2c, a BODY_DATA for cars, a SIMPLE_BODY_DATA for the others */
+	union										/* 0x2c */
+	{
+		BODY_DATA *body_data;					/* of a car */
+		SIMPLE_BODY_DATA *simple_body_data;		/* of any other body */
+	};
 	VECTOR *velocity;							/* 0x30, these three point into body_data */
 	VECTOR *position;							/* 0x34 */
 	VIEWPOINT *attitude;						/* 0x38 */
