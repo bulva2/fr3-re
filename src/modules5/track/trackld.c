@@ -165,11 +165,12 @@ void func_45e840(char *trackname, int single_player)
 	int z;
 	int count;
 	int size;
-	int track_objects_memory_required = 0;
+	int track_objects_memory_required;
 	int huge_objects_memory_required;
 	int moveable_objects_memory_required;
 	int animating_objects_memory_required;
 	int track_headers_memory_required;
+	int sector_index;
 	char *track_memory_ptr;
 	char *huge_objects_ptr;
 	char *animating_objects_ptr;
@@ -179,7 +180,7 @@ void func_45e840(char *trackname, int single_player)
 	float world_x_max;
 	float world_z_min;
 	float world_z_max;
-	float detail_objects_maximum_view_distance;
+	float detail_objects_maximum_view_distance = 0.0f;
 
 	reset_3d_ground_elevation_system();
 	func_4619d0();
@@ -204,26 +205,26 @@ void func_45e840(char *trackname, int single_player)
 	track_data.base_scene = func_4386b0(track_data.base_id);
 	if (track_data.base_scene)
 	{
-		TRACK_BOUNDARY_LINE *line;
+		TRACK_BOUNDARY_LINE *lines;
 
 		track_occlusion_info.number_of_occluders = get_object_3d_number_of_boundary_lines(track_data.base_id);
-		line = get_object_3d_boundary_lines(track_data.base_id);
+		lines = get_object_3d_boundary_lines(track_data.base_id);
 		for (count = 0; count < track_occlusion_info.number_of_occluders; count++)
 		{
 			VECTOR direction;
 			VECTOR up;
 
-			track_occlusion_info.occluders[count].point1.x = line->x;
+			track_occlusion_info.occluders[count].point1.x = lines[count].x;
 			track_occlusion_info.occluders[count].point1.y = 0.0f;
-			track_occlusion_info.occluders[count].point1.z = line->z;
+			track_occlusion_info.occluders[count].point1.z = lines[count].z;
 			track_occlusion_info.occluders[count].point1.w = 0.0f;
-			track_occlusion_info.occluders[count].point2.x = line->x + line->x_direction * line->length;
+			track_occlusion_info.occluders[count].point2.x = lines[count].x + lines[count].x_direction * lines[count].length;
 			track_occlusion_info.occluders[count].point2.y = 0.0f;
-			track_occlusion_info.occluders[count].point2.z = line->z + line->z_direction * line->length;
+			track_occlusion_info.occluders[count].point2.z = lines[count].z + lines[count].z_direction * lines[count].length;
 			track_occlusion_info.occluders[count].point2.w = 0.0f;
-			direction.x = line->x_direction;
+			direction.x = lines[count].x_direction;
 			direction.y = 0.0f;
-			direction.z = line->z_direction;
+			direction.z = lines[count].z_direction;
 			direction.w = 0.0f;
 			up.x = 0.0f;
 			up.y = 1.0f;
@@ -235,7 +236,6 @@ void func_45e840(char *trackname, int single_player)
 				&track_occlusion_info.occluders[count].normal);
 			track_occlusion_info.occluders[count].radius = vector_xyz_range(&track_occlusion_info.occluders[count].point1,
 				&track_occlusion_info.occluders[count].point2) * 0.5f;
-			line++;
 		}
 	}
 	safe_sprintf(name, sizeof(name), "%s_REFLECTION", trackname);
@@ -307,15 +307,13 @@ void func_45e840(char *trackname, int single_player)
 	track_data.falling_leaves_scene = NULL;
 	if (OBJECT_3D_ID_VALID(track_data.falling_leaves_id))
 		track_data.falling_leaves_scene = func_4386b0(track_data.falling_leaves_id);
+	track_objects_memory_required = 0;
 	{
-		int sector_objects_memory_required = 0;
-		TRACK_SECTOR **ptr;
-
 		for (count = 0; count < track_data.base_scene->number_of_placements; count++)
 		{
 			construct_3d_object_using_memory(track_data.base_scene->placements[count].object, NULL, &size);
 			size = ALIGN_16(size);
-			sector_objects_memory_required += size;
+			track_objects_memory_required += size;
 		}
 		if (track_data.reflection_scene)
 		{
@@ -323,13 +321,13 @@ void func_45e840(char *trackname, int single_player)
 			{
 				construct_3d_object_using_memory(track_data.reflection_scene->placements[count].object, NULL, &size);
 				size = ALIGN_16(size);
-				sector_objects_memory_required += size;
+				track_objects_memory_required += size;
 			}
 		}
 		track_headers_memory_required = track_data.number_of_sectors * sizeof(TRACK_SECTOR) + track_data.sector_grid_height * sizeof(TRACK_SECTOR **) +
-			track_data.sector_grid_width * sizeof(TRACK_SECTOR *) * track_data.sector_grid_height;
+			track_data.sector_grid_width * track_data.sector_grid_height * sizeof(TRACK_SECTOR *);
 		track_headers_memory_required = ALIGN_16(track_headers_memory_required);
-		track_memory_ptr = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_headers_memory_required + sector_objects_memory_required, 0);
+		track_memory_ptr = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_headers_memory_required + track_objects_memory_required, 0);
 		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
 		track_data.sector_grid = (TRACK_SECTOR ***)track_memory_ptr;
 		track_memory_ptr += track_data.sector_grid_height * sizeof(TRACK_SECTOR **);
@@ -341,42 +339,45 @@ void func_45e840(char *trackname, int single_player)
 		track_data.sectors = (TRACK_SECTOR *)track_memory_ptr;
 		track_memory_ptr += track_data.number_of_sectors * sizeof(TRACK_SECTOR);
 		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
-		count = 0;
+		sector_index = 0;
 		for (z = 0; z < track_data.sector_grid_height; z++)
 		{
-			ptr = track_data.sector_grid[z];
+			TRACK_SECTOR **ptr = track_data.sector_grid[z];
+
 			for (x = 0; x < track_data.sector_grid_width; x++)
 			{
-				ptr[x] = &track_data.sectors[count];
-				track_data.sectors[count].radius = 0.0f;
-				track_data.sectors[count].occlusion_radius = 0.0f;
-				track_data.sectors[count].number_of_objects = 0;
-				track_data.sectors[count].number_of_shared_objects = 0;
-				track_data.sectors[count].number_of_light_areas = 0;
-				track_data.sectors[count].number_of_lights = 0;
-				track_data.sectors[count].occlude_objects = 0;
-				track_data.sectors[count].objects = NULL;
-				track_data.sectors[count].shared_objects = NULL;
-				track_data.sectors[count].tyremarks = NULL;
-				track_data.sectors[count].moveable_objects = NULL;
-				track_data.sectors[count].base_object = NULL;
-				track_data.sectors[count].camera_flashes = NULL;
-				track_data.sectors[count].reflection_object = NULL;
-				track_data.sectors[count].light_areas = NULL;
-				track_data.sectors[count].quadtree = NULL;
-				track_data.sectors[count].lights = NULL;
-				count++;
+				ptr[x] = &track_data.sectors[sector_index];
+				track_data.sectors[sector_index].radius = 0.0f;
+				track_data.sectors[sector_index].occlusion_radius = 0.0f;
+				track_data.sectors[sector_index].number_of_objects = 0;
+				track_data.sectors[sector_index].number_of_shared_objects = 0;
+				track_data.sectors[sector_index].number_of_light_areas = 0;
+				track_data.sectors[sector_index].number_of_lights = 0;
+				track_data.sectors[sector_index].occlude_objects = 0;
+				track_data.sectors[sector_index].objects = NULL;
+				track_data.sectors[sector_index].shared_objects = NULL;
+				track_data.sectors[sector_index].tyremarks = NULL;
+				track_data.sectors[sector_index].moveable_objects = NULL;
+				track_data.sectors[sector_index].base_object = NULL;
+				track_data.sectors[sector_index].camera_flashes = NULL;
+				track_data.sectors[sector_index].reflection_object = NULL;
+				track_data.sectors[sector_index].light_areas = NULL;
+				track_data.sectors[sector_index].quadtree = NULL;
+				track_data.sectors[sector_index].lights = NULL;
+				sector_index++;
 			}
 		}
 		if (track_data.base_scene || track_data.reflection_scene)
 		{
+			TRACK_SECTOR *this_sector;
+
 			if (track_data.base_scene)
 			{
 				for (count = 0; count < track_data.base_scene->number_of_placements; count++)
 				{
 					TRACK_OBJECT_PLACEMENT *link = &track_data.base_scene->placements[count];
-					TRACK_SECTOR *this_sector = get_track_sector_from_position(link->x, link->z);
 
+					this_sector = get_track_sector_from_position(link->x, link->z);
 					if (this_sector)
 					{
 						if ((*(object_3d_id_number *)&link->sub_object & 0xffff0000) == 0xffff0000)
@@ -389,8 +390,8 @@ void func_45e840(char *trackname, int single_player)
 				for (count = 0; count < track_data.reflection_scene->number_of_placements; count++)
 				{
 					TRACK_OBJECT_PLACEMENT *link = &track_data.reflection_scene->placements[count];
-					TRACK_SECTOR *this_sector = get_track_sector_from_position(link->x, link->z);
 
+					this_sector = get_track_sector_from_position(link->x, link->z);
 					if (this_sector)
 						this_sector->reflection_object = (TRACK_OBJECT_INSTANCE *)link;
 				}
@@ -399,9 +400,9 @@ void func_45e840(char *trackname, int single_player)
 			{
 				for (x = 0; x < track_data.sector_grid_width; x++)
 				{
-					TRACK_SECTOR *this_sector = get_track_sector_from_sector_indices(x, z);
 					TRACK_OBJECT_PLACEMENT *link;
 
+					this_sector = get_track_sector_from_sector_indices(x, z);
 					link = (TRACK_OBJECT_PLACEMENT *)this_sector->base_object;
 					if (link)
 					{
@@ -428,6 +429,8 @@ void func_45e840(char *trackname, int single_player)
 	track_data.number_of_huge_objects = 0;
 	if (track_data.objects_scene)
 	{
+		TRACK_OBJECT_INSTANCE *instance;
+
 		huge_objects_memory_required = 0;
 		moveable_objects_memory_required = 0;
 		animating_objects_memory_required = 0;
@@ -639,8 +642,7 @@ void func_45e840(char *trackname, int single_player)
 					lod_max_distance = get_object_3d_maximum_lod_distance(link->object);
 					if (lod_max_distance == 0.0f || lod_max_distance > HUGE_OBJECT_DISTANCE)
 					{
-						TRACK_OBJECT_INSTANCE *instance = construct_3d_object_using_memory(link->object, huge_objects_ptr, &size);
-
+						instance = construct_3d_object_using_memory(link->object, huge_objects_ptr, &size);
 						track_data.huge_objects[track_data.number_of_huge_objects] = instance;
 						huge_objects_ptr += size;
 						huge_objects_ptr = (char *)ALIGN_16((unsigned int)huge_objects_ptr);
@@ -682,7 +684,6 @@ void func_45e840(char *trackname, int single_player)
 					TRACK_OBJECT_PLACEMENT *fragment = NULL;
 					object_3d_id_number fragment_id;
 					VIEWPOINT vp;
-					TRACK_OBJECT_INSTANCE *instance;
 
 					if (number_of_fragments == 1)
 						fragment_id = link->object;
@@ -734,7 +735,6 @@ void func_45e840(char *trackname, int single_player)
 				object_3d_id_number scene_id = get_object_3d_id_from_name(track_data.database_id, camera_name);
 				TRACK_OBJECT_3D_DATABASE *db;
 				OBJECT_3D_CAMERA *camera;
-				TRACK_OBJECT_INSTANCE *instance;
 
 				if (!OBJECT_3D_ID_VALID(scene_id))
 				{
@@ -853,8 +853,7 @@ void func_45e840(char *trackname, int single_player)
 		{
 			TRACK_SECTOR *this_sector = track_data.sector_grid[z][x];
 			OBJECT_3D_BOUNDS sector_boundary;
-			float centre_x;
-			float centre_z;
+			POINT_2D sector_centre;
 			float xmin_squared;
 			float xmax_squared;
 			float ymin_squared;
@@ -862,7 +861,6 @@ void func_45e840(char *trackname, int single_player)
 			float zmin_squared;
 			float zmax_squared;
 			float radius;
-			float distance;
 
 			sector_boundary.xmin = FLT_MAX;
 			sector_boundary.xmax = FLT_MIN;
@@ -890,8 +888,8 @@ void func_45e840(char *trackname, int single_player)
 				sector_boundary.zmin = -track_data.sector_size;
 				sector_boundary.zmax = track_data.sector_size;
 			}
-			centre_x = x * track_data.sector_size + track_data.sector_position_x + track_data.sector_size * 0.5f;
-			centre_z = z * track_data.sector_size + track_data.sector_position_z + track_data.sector_size * 0.5f;
+			sector_centre.x = x * track_data.sector_size + track_data.sector_position_x + track_data.sector_size * 0.5f;
+			sector_centre.z = z * track_data.sector_size + track_data.sector_position_z + track_data.sector_size * 0.5f;
 			for (count = 0; count < this_sector->number_of_objects; count++)
 			{
 				OBJECT_3D_BOUNDS *object_boundaries = get_object_3d_bounding_box(this_sector->objects[count].instance->object);
@@ -901,9 +899,9 @@ void func_45e840(char *trackname, int single_player)
 				int cube_count;
 
 				copy_matrix(&attitude, &this_sector->objects[count].instance->vp);
-				attitude.position.x = this_sector->objects[count].instance->vp.position.x - centre_x;
+				attitude.position.x = this_sector->objects[count].instance->vp.position.x - sector_centre.x;
 				attitude.position.y = this_sector->objects[count].instance->vp.position.y;
-				attitude.position.z = this_sector->objects[count].instance->vp.position.z - centre_z;
+				attitude.position.z = this_sector->objects[count].instance->vp.position.z - sector_centre.z;
 				attitude.position.w = this_sector->objects[count].instance->vp.position.w;
 				adjusted_sector_bounds = sector_boundary;
 				SET_VECTOR(cube[0], object_boundaries->xmin, object_boundaries->ymin, object_boundaries->zmin);
@@ -933,36 +931,26 @@ void func_45e840(char *trackname, int single_player)
 			zmax_squared = sector_boundary.zmax * sector_boundary.zmax;
 			zmin_squared = sector_boundary.zmin * sector_boundary.zmin;
 			radius = xmax_squared + ymax_squared + zmax_squared;
-			distance = xmax_squared + ymax_squared + zmin_squared;
-			radius = MAX(radius, distance);
-			distance = xmax_squared + ymin_squared + zmax_squared;
-			radius = MAX(radius, distance);
-			distance = xmax_squared + ymin_squared + zmin_squared;
-			radius = MAX(radius, distance);
-			distance = xmin_squared + ymax_squared + zmax_squared;
-			radius = MAX(radius, distance);
-			distance = xmin_squared + ymax_squared + zmin_squared;
-			radius = MAX(radius, distance);
-			distance = xmin_squared + ymin_squared + zmax_squared;
-			radius = MAX(radius, distance);
-			distance = xmin_squared + ymin_squared + zmin_squared;
-			radius = MAX(radius, distance);
+			radius = MAX(radius, xmax_squared + ymax_squared + zmin_squared);
+			radius = MAX(radius, xmax_squared + ymin_squared + zmax_squared);
+			radius = MAX(radius, xmax_squared + ymin_squared + zmin_squared);
+			radius = MAX(radius, xmin_squared + ymax_squared + zmax_squared);
+			radius = MAX(radius, xmin_squared + ymax_squared + zmin_squared);
+			radius = MAX(radius, xmin_squared + ymin_squared + zmax_squared);
+			radius = MAX(radius, xmin_squared + ymin_squared + zmin_squared);
 			this_sector->radius = (float)sqrt(radius);
 			radius = xmax_squared + zmax_squared;
-			distance = xmax_squared + zmin_squared;
-			radius = MAX(radius, distance);
-			distance = xmin_squared + zmax_squared;
-			radius = MAX(radius, distance);
-			distance = xmin_squared + zmin_squared;
-			radius = MAX(radius, distance);
+			radius = MAX(radius, xmax_squared + zmin_squared);
+			radius = MAX(radius, xmin_squared + zmax_squared);
+			radius = MAX(radius, xmin_squared + zmin_squared);
 			this_sector->occlusion_radius = (float)sqrt(radius);
 			if (this_sector->base_object || this_sector->number_of_objects || this_sector->camera_flashes || this_sector->number_of_shared_objects ||
 				this_sector->reflection_object || this_sector->moveable_objects || this_sector->lights)
 			{
-				float xmin = centre_x - this_sector->occlusion_radius;
-				float xmax = centre_x + this_sector->occlusion_radius;
-				float zmin = centre_z - this_sector->occlusion_radius;
-				float zmax = centre_z + this_sector->occlusion_radius;
+				float xmin = sector_centre.x - this_sector->occlusion_radius;
+				float xmax = sector_centre.x + this_sector->occlusion_radius;
+				float zmin = sector_centre.z - this_sector->occlusion_radius;
+				float zmax = sector_centre.z + this_sector->occlusion_radius;
 
 				for (count = 0; count < track_occlusion_info.number_of_occluders; count++)
 				{
