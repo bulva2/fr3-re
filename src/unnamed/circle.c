@@ -104,7 +104,7 @@ extern void func_415450(void);
 	{ \
 		int left = centre_x - (a); \
 		int right = centre_x + (a); \
-		if (right >= ui_pixel_viewport.x1 && left <= ui_pixel_viewport.x2) \
+		if (!(right < ui_pixel_viewport.x1 || left > ui_pixel_viewport.x2)) \
 		{ \
 			left = CLAMP(left, ui_pixel_viewport.x1, ui_pixel_viewport.x2); \
 			right = CLAMP(right, ui_pixel_viewport.x1, ui_pixel_viewport.x2); \
@@ -119,25 +119,34 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 	int centre_x;
 	int centre_y;
 	int radius;
+	int xmin;
+	int ymin;
+	int xmax;
+	int ymax;
+	int pitch;
+	int x;
+	int y;
+	int error;
+	char *bits;
 
 	if (func_417d80(data_58cf68) == 2)
 	{
 		unsigned short pixel;
-		char *bits;
-		int pitch;
-		int x;
-		int y;
-		int error;
-		int xmin;
-		int ymin;
-		int xmax;
-		int ymax;
 
 		float_to_int(fx, &centre_x);
 		float_to_int(fy, &centre_y);
 		float_to_int(fradius, &radius);
-		if ((xmin = centre_x - radius) > ui_pixel_viewport.x2 || (ymin = centre_y - radius) > ui_pixel_viewport.y2
-			|| (xmax = centre_x + radius) < ui_pixel_viewport.x1 || (ymax = centre_y + radius) < ui_pixel_viewport.y1)
+		xmin = centre_x - radius;
+		if (xmin > ui_pixel_viewport.x2)
+			return;
+		ymin = centre_y - radius;
+		if (ymin > ui_pixel_viewport.y2)
+			return;
+		xmax = centre_x + radius;
+		if (xmax < ui_pixel_viewport.x1)
+			return;
+		ymax = centre_y + radius;
+		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
 		bits = func_417fb0(data_58cf68);
@@ -145,15 +154,7 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
-		if (xmin < ui_pixel_viewport.x1 || ymin < ui_pixel_viewport.y1 || xmax > ui_pixel_viewport.x2 || ymax > ui_pixel_viewport.y2)
-		{
-			while (x <= y)
-			{
-				PLOT_CIRCLE(PLOT_CLIPPED, unsigned short);
-				STEP_CIRCLE;
-			}
-		}
-		else
+		if (xmin >= ui_pixel_viewport.x1 && ymin >= ui_pixel_viewport.y1 && xmax <= ui_pixel_viewport.x2 && ymax <= ui_pixel_viewport.y2)
 		{
 			while (x <= y)
 			{
@@ -161,25 +162,33 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 				STEP_CIRCLE;
 			}
 		}
+		else
+		{
+			while (x <= y)
+			{
+				PLOT_CIRCLE(PLOT_CLIPPED, unsigned short);
+				STEP_CIRCLE;
+			}
+		}
 	}
 	else
 	{
 		unsigned int pixel;
-		char *bits;
-		int pitch;
-		int x;
-		int y;
-		int error;
-		int xmin;
-		int ymin;
-		int xmax;
-		int ymax;
 
 		float_to_int(fx, &centre_x);
 		float_to_int(fy, &centre_y);
 		float_to_int(fradius, &radius);
-		if ((xmin = centre_x - radius) > ui_pixel_viewport.x2 || (ymin = centre_y - radius) > ui_pixel_viewport.y2
-			|| (xmax = centre_x + radius) < ui_pixel_viewport.x1 || (ymax = centre_y + radius) < ui_pixel_viewport.y1)
+		xmin = centre_x - radius;
+		if (xmin > ui_pixel_viewport.x2)
+			return;
+		ymin = centre_y - radius;
+		if (ymin > ui_pixel_viewport.y2)
+			return;
+		xmax = centre_x + radius;
+		if (xmax < ui_pixel_viewport.x1)
+			return;
+		ymax = centre_y + radius;
+		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
 		bits = func_417fb0(data_58cf68);
@@ -187,11 +196,11 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
-		if (xmin < ui_pixel_viewport.x1 || ymin < ui_pixel_viewport.y1 || xmax > ui_pixel_viewport.x2 || ymax > ui_pixel_viewport.y2)
+		if (xmin >= ui_pixel_viewport.x1 && ymin >= ui_pixel_viewport.y1 && xmax <= ui_pixel_viewport.x2 && ymax <= ui_pixel_viewport.y2)
 		{
 			while (x <= y)
 			{
-				PLOT_CIRCLE(PLOT_CLIPPED, unsigned int);
+				PLOT_CIRCLE(PLOT, unsigned int);
 				STEP_CIRCLE;
 			}
 		}
@@ -199,7 +208,7 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		{
 			while (x <= y)
 			{
-				PLOT_CIRCLE(PLOT, unsigned int);
+				PLOT_CIRCLE(PLOT_CLIPPED, unsigned int);
 				STEP_CIRCLE;
 			}
 		}
@@ -212,25 +221,34 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 	int centre_x;
 	int centre_y;
 	int radius;
+	int xmin;
+	int ymin;
+	int xmax;
+	int ymax;
+	int pitch;
+	int x;
+	int y;
+	int error;
+	char *bits;
 
 	if (func_417d80(data_58cf68) == 2)
 	{
 		unsigned short pixel;
-		char *bits;
-		int pitch;
-		int x;
-		int y;
-		int error;
-		int xmin;
-		int ymin;
-		int xmax;
-		int ymax;
 
 		float_to_int(fx, &centre_x);
 		float_to_int(fy, &centre_y);
 		float_to_int(fradius, &radius);
-		if ((xmin = centre_x - radius) > ui_pixel_viewport.x2 || (ymin = centre_y - radius) > ui_pixel_viewport.y2
-			|| (xmax = centre_x + radius) < ui_pixel_viewport.x1 || (ymax = centre_y + radius) < ui_pixel_viewport.y1)
+		xmin = centre_x - radius;
+		if (xmin > ui_pixel_viewport.x2)
+			return;
+		ymin = centre_y - radius;
+		if (ymin > ui_pixel_viewport.y2)
+			return;
+		xmax = centre_x + radius;
+		if (xmax < ui_pixel_viewport.x1)
+			return;
+		ymax = centre_y + radius;
+		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
 		bits = func_417fb0(data_58cf68);
@@ -238,16 +256,7 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
-		if (xmin < ui_pixel_viewport.x1 || ymin < ui_pixel_viewport.y1 || xmax > ui_pixel_viewport.x2 || ymax > ui_pixel_viewport.y2)
-		{
-			while (x <= y)
-			{
-				FILL_ROWS_CLIPPED(unsigned short, x, y)
-				FILL_ROWS_CLIPPED(unsigned short, y, x)
-				STEP_CIRCLE;
-			}
-		}
-		else
+		if (xmin >= ui_pixel_viewport.x1 && ymin >= ui_pixel_viewport.y1 && xmax <= ui_pixel_viewport.x2 && ymax <= ui_pixel_viewport.y2)
 		{
 			while (x <= y)
 			{
@@ -256,25 +265,34 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 				STEP_CIRCLE;
 			}
 		}
+		else
+		{
+			while (x <= y)
+			{
+				FILL_ROWS_CLIPPED(unsigned short, x, y)
+				FILL_ROWS_CLIPPED(unsigned short, y, x)
+				STEP_CIRCLE;
+			}
+		}
 	}
 	else
 	{
 		unsigned int pixel;
-		char *bits;
-		int pitch;
-		int x;
-		int y;
-		int error;
-		int xmin;
-		int ymin;
-		int xmax;
-		int ymax;
 
 		float_to_int(fx, &centre_x);
 		float_to_int(fy, &centre_y);
 		float_to_int(fradius, &radius);
-		if ((xmin = centre_x - radius) > ui_pixel_viewport.x2 || (ymin = centre_y - radius) > ui_pixel_viewport.y2
-			|| (xmax = centre_x + radius) < ui_pixel_viewport.x1 || (ymax = centre_y + radius) < ui_pixel_viewport.y1)
+		xmin = centre_x - radius;
+		if (xmin > ui_pixel_viewport.x2)
+			return;
+		ymin = centre_y - radius;
+		if (ymin > ui_pixel_viewport.y2)
+			return;
+		xmax = centre_x + radius;
+		if (xmax < ui_pixel_viewport.x1)
+			return;
+		ymax = centre_y + radius;
+		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
 		bits = func_417fb0(data_58cf68);
@@ -282,12 +300,12 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
-		if (xmin < ui_pixel_viewport.x1 || ymin < ui_pixel_viewport.y1 || xmax > ui_pixel_viewport.x2 || ymax > ui_pixel_viewport.y2)
+		if (xmin >= ui_pixel_viewport.x1 && ymin >= ui_pixel_viewport.y1 && xmax <= ui_pixel_viewport.x2 && ymax <= ui_pixel_viewport.y2)
 		{
 			while (x <= y)
 			{
-				FILL_ROWS_CLIPPED(unsigned int, x, y)
-				FILL_ROWS_CLIPPED(unsigned int, y, x)
+				FILL_ROWS(unsigned int, x, y)
+				FILL_ROWS(unsigned int, y, x)
 				STEP_CIRCLE;
 			}
 		}
@@ -295,8 +313,8 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		{
 			while (x <= y)
 			{
-				FILL_ROWS(unsigned int, x, y)
-				FILL_ROWS(unsigned int, y, x)
+				FILL_ROWS_CLIPPED(unsigned int, x, y)
+				FILL_ROWS_CLIPPED(unsigned int, y, x)
 				STEP_CIRCLE;
 			}
 		}
