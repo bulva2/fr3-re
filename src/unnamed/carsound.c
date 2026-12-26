@@ -346,21 +346,16 @@ int get_car_sounds_initialised(void)
 // FUNCTION: 0x494430
 CAR_SOUND *func_494430(ENTITY *car_en)
 {
-	int player;
-	int loop;
-	int type;
+	DATABASE_CAR_SOUND *car_sound_data = CAR_DATABASE_DATA(car_en)->sound;
 	CAR_SOUND *sound;
-	int bank;
-	SOUND_LISTENER *listener;
-	unsigned char found;
-	SOUND_ID sample_id;
 	CAR_SOUND_SAMPLE *sample;
 	char bank_name[ENGINE_SOUND_BANK_NAME_LENGTH];
-	int balance_type;
-	DATABASE_CAR_SOUND *car_sound_data;
+	int bank;
+	unsigned char found = 0;
+	int type;
+	int player;
+	SOUND_LISTENER *listener;
 
-	car_sound_data = CAR_DATABASE_DATA(car_en)->sound;
-	found = 0;
 	safe_sprintf(bank_name, ENGINE_SOUND_BANK_NAME_LENGTH, car_sound_data->bank);
 	for (bank = 0; bank < car_sounds.number_of_engine_banks; bank++)
 	{
@@ -382,13 +377,15 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 	sound->car_en = car_en;
 	for (type = 0; type < NUM_TYRE_SAMPLE_TYPES; type++)
 	{
+		SOUND_ID sample_id;
+
 		for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
 			sound->tyre_groups[type][player] = NULL;
-		for (loop = 0; loop < car_sounds.number_of_players; loop++)
+		for (player = 0; player < car_sounds.number_of_players; player++)
 		{
-			listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), loop))->listener;
-			sound->tyre_groups[type][loop] = create_sound_group(car_sounds.pool, 0, 0);
-			set_sound_group_listener(sound->tyre_groups[type][loop], listener);
+			listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), player))->listener;
+			sound->tyre_groups[type][player] = create_sound_group(car_sounds.pool, 0, 0);
+			set_sound_group_listener(sound->tyre_groups[type][player], listener);
 		}
 		if (CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_PLAYER && CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_6 &&
 			(type == TYRE_SAMPLE_TYPE_SKID_GRAVEL || type == TYRE_SAMPLE_TYPE_SQUEAK || type == TYRE_SAMPLE_TYPE_SQUEAL ||
@@ -397,14 +394,14 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 		sample_id = find_sound_sample(car_sounds.tyre_bank, tyre_sample_type_names[type]);
 		if (get_sound_id_valid(sample_id))
 		{
-			for (loop = 0; loop < MAXIMUM_SOUND_PLAYERS; loop++)
-				sound->tyre_instances[type][loop] = NULL;
+			for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
+				sound->tyre_instances[type][player] = NULL;
 			sound->tyre_samples[type] = sample_id;
-			for (loop = 0; loop < car_sounds.number_of_players; loop++)
+			for (player = 0; player < car_sounds.number_of_players; player++)
 			{
-				sound->tyre_instances[type][loop] = create_sound_instance(car_sounds.pool, sound->tyre_groups[type][loop],
+				sound->tyre_instances[type][player] = create_sound_instance(car_sounds.pool, sound->tyre_groups[type][player],
 					sample_id);
-				set_sound_instance_user_data(sound->tyre_instances[type][loop], (void *)SOUND_BALANCE_TYPE_TYRE);
+				set_sound_instance_user_data(sound->tyre_instances[type][player], (void *)SOUND_BALANCE_TYPE_TYRE);
 			}
 		}
 		for (player = 0; player < car_sounds.number_of_players; player++)
@@ -414,18 +411,21 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 			play_sound_group(sound->tyre_groups[type][player], 1);
 		}
 	}
-	for (loop = 0; loop < MAXIMUM_SOUND_PLAYERS; loop++)
-		sound->engine_groups[loop] = NULL;
-	for (loop = 0; loop < car_sounds.number_of_players; loop++)
+	for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
+		sound->engine_groups[player] = NULL;
+	for (player = 0; player < car_sounds.number_of_players; player++)
 	{
-		listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), loop))->listener;
-		sound->engine_groups[loop] = create_sound_group(car_sounds.pool, 0, 0);
-		set_sound_group_volume_range(sound->engine_groups[loop], 5.0f, 125.0f);
-		set_sound_group_listener(sound->engine_groups[loop], listener);
+		listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), player))->listener;
+		sound->engine_groups[player] = create_sound_group(car_sounds.pool, 0, 0);
+		set_sound_group_volume_range(sound->engine_groups[player], 5.0f, 125.0f);
+		set_sound_group_listener(sound->engine_groups[player], listener);
 	}
 	sample = car_sound_data->samples;
 	while (sample)
 	{
+		int balance_type;
+		SOUND_ID sample_id;
+
 		switch (sample->type)
 		{
 			case ENGINE_SAMPLE_TYPE_HIGH_LOADED:
