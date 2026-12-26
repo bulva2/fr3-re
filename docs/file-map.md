@@ -437,7 +437,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 389 | `4df760-4dfa54` | 4 | 4 | ? | fr3/source/entity/mobile/vehicle/car/cr_init.c |
 | 390 | `4dfa60-4dfebb` | 11 | 11 | ? | unnamed/cr_list.c |
 | 391 | `4dfec0-4dfeca` | 1 | 1 | ? | unnamed/cr_msgs.c |
-| 391b | `4dfef0-4e0d70` | 12 |  | \fr3\source\entity\mobile\vehicle\car\cr_updt.c |  |
+| 391b | `4dfef0-4e0d70` | 12 | 12 | \fr3\source\entity\mobile\vehicle\car\cr_updt.c | fr3/source/entity/mobile/vehicle/car/cr_updt.c |
 | 391c | `4e0d70-4e19d0` | 5 | 5 | ? | unnamed/cr_ai.c |
 | 391d | `4e19d0-4e2093` | 6 | 6 | ? | unnamed/ghost.c |
 | 392 | `4e20a0-4e210b` | 2 | 2 | ? | unnamed/gh_creat.c |

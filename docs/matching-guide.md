@@ -211,3 +211,11 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - **A long block that ends a few steps too early:** the four stores of a vector were one statement (a macro written with commas). `position` in draw_text_function; it replaced an artificial empty `if`.
 - **Two constants in each other's registers in a run of stores:** the order of the stores in the exe gave the source's order (length, x axis, y axis), and an independent `text_ptr = text;` belonged right behind them, not after the next call.
 - A variable that has both its lives in one slot is one variable; an empty `if` on it adds a reference and changes its rank.
+
+## cr_updt.c `update_car_entity_fn` (Dec 26 2026): only stack slots, solved
+
+- **A vector whose address is never taken may be four `float` locals.** `VECTOR new_position` had 12 differing instructions in 45,000 variants of order, scope and spelling; as `float new_w, new_z, new_y, new_x` (one declaration each, in that order,
+  behind the block's vectors) it went to 0 in 25 seconds, with many neighbouring orders at 0 too. A struct adds an entry of its own to the compiler's list and gives its parts other ranks. Try `VECTOR`, `float[4]` and four floats before spellings.
+- **Four or eight free floats can reach almost any slot layout**, so a first 0 with scattered declarations proves little. Keep the four together as one block, in x..w or w..x order, and climb over the other declarations.
+- The clue came from the slot model (`Fit` in `fit.py`, with `KEEP=1` for the source's scopes): climb over *changes to the ranks* instead of source text and see what all solutions have in common. Here `position` had to rank below `new_position` in every one.
+- `autotool.py` stopped (12 of 16 orders predicted), but `fj` from `fit.py` still works on such a function when each result is compiled: 700 spellings with fitted declaration order in 15 seconds.
