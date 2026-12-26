@@ -525,32 +525,27 @@ model gives the original's order. Ruled out with the model: about 130 forms of t
 of 1,010 triples of 26. Of 4,188 variants with one more statement using `vertex`, about 850 were traced and none keeps a third use. The model's other
 solution is one more 8-byte temporary, created last (deceleration part, `max_offset = CLAMP(...) - 10.0f; max_offset /= 20.0f;`): 45 forms, none right.
 
-## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): work in progress (Dec 24 2026)
+## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 75/82 (Dec 26 2026)
 
-All 82 functions are written; 68 have no differing instruction by objdis.py (jump targets and relocations not checked yet). match.py's own
-score for the file is low because functions of the wrong length shift everything behind them. Differing instructions, stack slots included:
+The seven open functions have every instruction right and only stack slots wrong (their length is right too, so they no longer spoil the functions behind them):
 
-| Address | Function | Differs |
+| Address | Function | Wrong slots |
 | --- | --- | --- |
-| `0x50d160` | update_super_start | 49 of 440 |
-| `0x50d7a0` | model_input_system | 104 of 479 |
-| `0x50e450` | model_clutch_system | 45 of 259 |
-| `0x50ebb0` | model_suspension_system | 128 of 479 |
-| `0x50f370` | model_anti_roll_and_dive_system | 13 of 154 |
-| `0x50f590` | model_steering_input_system | 81 of 401 |
-| `0x510440` | model_tyre_contact_patch | 3 of 47 |
-| `0x5104e0` | model_tyre_system | 124 of 559 |
-| `0x510ee0` | model_traction_system | 61 of 428 |
-| `0x511de0` | model_calculate_wheel_spacing | 8 of 33 |
-| `0x511fb0` | update_car_model_grip | 3 of 192 |
-| `0x512b80` | set_body_mounting_angle | 49 of 142 |
-| `0x513000` | model_update_force_feedback | 63 of 398 |
+| `0x50d160` | update_super_start | 15 of 26 |
+| `0x50d7a0` | model_input_system | 27 of 35 |
+| `0x50ebb0` | model_suspension_system | 36 of 63 |
+| `0x50f370` | model_anti_roll_and_dive_system | 3 of 13 |
+| `0x50f590` | model_steering_input_system | 21 of 33 |
+| `0x510ee0` | model_traction_system | 19 of 33 |
+| `0x513000` | model_update_force_feedback | 13 of 21 |
 
-- Only stack slots left: 50cb80, 50d160, 50d7a0, 50e450, 50e780, 50ebb0, 50f370 (2 pairs), 510140 (1 pair), 510ee0, 513000.
+- **model.c is edited directly since Dec 26 2026.** ref/model-search/gen.py writes an older version over it.
+- 5104e0 (tyre system, solved Dec 26 2026): see "a variable used again in a later block" in CLAUDE.md for the first half. The rest: FR2's second `circ` inside the `else`, `delta_angle` written inline (its slot is
+  shared with two compiler temps, so it has no name), and the limited force in a variable of its own (`drag_force`, then `force`). In the `default:` case `left_wheel` is used twice, for wheel 0 and then for wheel 2. With that shape the slot solver found the order.
+- The offline solver (slotc.c) stops too early on functions with 30 locals: 6,000 steps gave 30 where 150,000 steps from temperature 2.5 to 0.4 gave 12, so good shapes were thrown away. It also has to count an array listed only by its elements
+  as one slot, else it never predicts our own compile. Worth trying on the seven above.
 - 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
   because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
-- 5104e0 (tyre system): all instructions are right, only slots left. `average_drag` collects both halves (`average_drag = front; average_drag += rear; drag_value = -average_drag;`) before the `fabs` lines, the rpm step has its own local, the
-  last test is a `switch`, and in the `default:` case **one pointer variable is used twice**, for wheel 0 and then for wheel 2 (EDX loaded twice, each time read at once; two variables take two registers). `ref/model-search/top_5104e0.c` has better slots.
 - 50fdb0 (differential, solved): `shift = data_594b00 * sign * diff;` in the first `case 2` as in its twin (written out twice it made the frame 4 bytes too large). For the slots `cat.py` said that one variable, the second clamp's result, needs one more
   reference: two statements without effect on it after its last use (`result_21 = diff;` twice) gave that. What the original really had there is unknown. `noop.py` / `noopc.py <secs> <address>...` search for such statements.
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the

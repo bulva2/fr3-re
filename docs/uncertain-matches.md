@@ -20,6 +20,7 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | model.c `model_clutch_system` (0x50e450) | `position = limited_position;` written in both branches of a limit | medium: a macro could do this |
 | model.c `model_limited_slip_differential` (0x50fdb0) | `result_21 = diff;` twice after its last use | high |
 | model.c `model_brake_system` (0x510140) | `if (!tyre) sign = 0.0f;`, with `sign` set again before it is read | high |
+| model.c `model_tyre_system` (0x5104e0) | `circ` also holds the front wheels' average rpm in the drive type `switch`: some second use of it in a later block is certain, this one is a guess. Three limits written out as `if`/`else` with named results, and the declaration order, come from a search | medium |
 | bh_game.c `follow_car_ahead` (0x4ea5d0) | `if (max_offset > limit) limit = ...;`: the test is in the exe, what it assigned isn't | high for the assignment, none for the test |
 | textscrn.c `func_424310` (0x424310) | `managed = format;`, never read. `__LINE__` shows that the original has one more line there | medium |
 | d3d.c `func_4145c0` (0x4145c0) | `result = (long)data_5b36f4;`, overwritten by the next line | high |
@@ -30,9 +31,6 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | 3dsubobj.c `rotate_sub_scene_boundaries` | `cube_points[count].w = point.w;` right before `.w = 1.0f` | low: looks like a struct copied member by member |
 | appnet.c `func_492020` (0x492020) | `message_data = 0;` at the end of the loop over a packet's messages is never read. Without it only three stack slots differ, and about 20,000 other shapes gave the same three | medium |
 | d3dstate.c `set_d3d_alpha_fog_zbuffer` (0x415b30), `set_d3d_material` (0x415ee0), `set_d3d_emissive_material` (0x416040) | each copies a parameter into a local first (`zbuffer_value`, `diffuse_value` ...). Without the copy only registers differ | medium: the copy may have been a macro or a parameter of another type |
-
-model.c's functions only show as `matching` in functions.csv once every function before them has the right length;
-`tools/objdis.py` shows 0 differing instructions for them.
 
 ## Checked, not uncertain
 

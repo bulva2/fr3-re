@@ -1115,5 +1115,13 @@ Worked:
 - **Wrong slots or FPU order around vectors: write the calculation as whole-vector steps before searching orders** (Dec 24 2026, four functions at once). `VECTOR_SUBTRACT(difference, last, first)` in a vector of its own
   (camera.c `func_4d5a50`, 27 to 0), `movement = direction * speed + velocity; position += movement * age;` for all four components (partemit.c, 92 to 0), copy then `*=` (car.c `animate_exhaust_emitter`), `fade = MIN(..); fade *= x; alpha = fade;`
   (leafdraw.c, the missing instruction before a block edge). A full match.py run without the file that names a function shows callers that still use a placeholder.
+- **model.c, Dec 26 2026 (12 to 75 of 82):**
+  - **A variable used again in a later block.** One local in the wrong *group* of slots (used in several blocks against used in one) although it is written and read in the same places: the compiler sets that flag before `SplitVars` (OW `splitvar.c`)
+    splits a variable into its separate uses, and the first piece keeps it. So the source used the same variable for something else further down (`circ` in model_tyre_system). It also moved a slot past `[ebp-0x80]`, which made the function
+    16 bytes longer and unblocked 31 functions behind it. Print where each function starts against the original before anything else.
+  - **CONST off by 4 from some place on:** a `double` without the padding ours has means that the file's constants start earlier. The strings in front were three name tables of the file's `_DATA` that only car.c reads.
+  - **objdis.py's 0 hides wrong constants and wrong calls:** `-1.0` for `-5.0`, `* 0.0001904f` for `/ 5252.0f`, and two calls in swapped order all showed as equal. Read match.py's `data:` line and relocations.
+  - The imul/shift edge can't be tested in a scratch folder (its longer path moves the edge). The file up to the function in question is enough, compiled at the real path.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

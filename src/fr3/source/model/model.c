@@ -9,6 +9,7 @@
 #include <obj3d.h>
 #include <ent_data.h>
 #include <linklist.h>
+#include <hud.h>
 #include <vector.h>
 #include <matrix.h>
 #include <gd_funcs.h>
@@ -18,7 +19,7 @@
 #include "../database/db_car.h"
 #include "../database/surface.h"
 
-#define PI 3.1415926535f
+#define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
 #define CAMERA_FOV(en) (*(float *)((char *)(en)->data + 0x10c))
 #define VECTOR_COPY(a, b) (a).x = (b).x, (a).y = (b).y, (a).z = (b).z, (a).w = (b).w
@@ -369,8 +370,6 @@ extern float get_car_offset_from_centre_line(ENTITY *car_en);
 extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en);
 extern void func_4fe5c0(VECTOR *point, VECTOR *direction, float force, int flags, CAR_PHYSICS *physics);
 extern float data_5948c0;
-extern float data_594b00;
-extern float data_594b04;
 extern float data_5948ac;
 extern int func_49c610(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
@@ -383,7 +382,6 @@ extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern int func_49c660(void);
 extern LINKED_LIST_ELEMENT *func_49c790(void);
-extern void set_hud_super_start_text(int controller, int sound);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void func_42aec0(VECTOR *out, float angle);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
@@ -466,6 +464,29 @@ float data_594ac0 = 0.0f;
 float data_594ac4 = 0.0f;
 float data_594ac8 = 2.5f;
 LINKED_LIST *car_model_list = NULL;
+char *car_hub_names[NUM_WHEELS] =
+{
+	"HUB_FRONT_LEFT",
+	"HUB_FRONT_RIGHT",
+	"HUB_BACK_LEFT",
+	"HUB_BACK_RIGHT",
+};
+char *car_suspension_names[NUM_WHEELS] =
+{
+	"SUSPENSION_FRONT_LEFT",
+	"SUSPENSION_FRONT_RIGHT",
+	"SUSPENSION_BACK_LEFT",
+	"SUSPENSION_BACK_RIGHT",
+};
+char *car_suspension_support_names[NUM_WHEELS] =
+{
+	"SUSPENSION_SUPPORT_LEFT",
+	"SUSPENSION_SUPPORT_RIGHT",
+	"INVALID",
+	"INVALID",
+};
+float data_594b00 = 0.1f;
+float data_594b04 = 0.1f;
 
 /* the parts and the state of the car being updated */
 struct
@@ -2446,27 +2467,32 @@ void model_tyre_contact_patch(CAR_MODEL *car_model)
 	}
 }
 
+/* source uncertain (docs/uncertain-matches.md): circ also holds the front wheels' average rpm, and three limits are written out */
 // FUNCTION: 0x5104e0
 void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox_rpm, float *braking_force, float *wheel_resistance)
 {
-	float delta_angle;
-	DATABASE_GEARBOX *gearbox;
-	DATABASE_ENGINE *engine;
-	float average_drag;
-	float max_surface_amplitude;
-	float delta_rpm;
-	float rpm_sign;
-	SURFACE_STRUCT *left_surface_info;
-	float surface_amplitude_value[NUM_WHEELS];
-	float this_wheel_resistance;
-	float surface_drag_value[NUM_WHEELS];
-	float circ;
-	float rear_rpm;
 	DATABASE_TYRE *tyre;
+	float drag_value;
 	float accel;
-	int loop;
-	SURFACE_STRUCT *right_surface_info;
+	DATABASE_GEARBOX *gearbox;
+	float surface_amplitude_value[NUM_WHEELS];
 	float highest_rpm;
+	float circ;
+	float force_limit;
+	float average_drag;
+	float rpm_sign;
+	float rear_rpm;
+	float surface_drag_value[NUM_WHEELS];
+	CAR_WHEEL *right_wheel;
+	float resistance;
+	float torque;
+	float direction;
+	int loop;
+	float this_wheel_resistance;
+	DATABASE_ENGINE *engine;
+	float max_surface_amplitude;
+	SURFACE_STRUCT *left_surface_info;
+	SURFACE_STRUCT *right_surface_info;
 
 	highest_rpm = 0.0f;
 	*wheel_resistance = 0.0f;
@@ -2493,7 +2519,6 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 	if (max_surface_amplitude > 0.0f)
 	{
 		VECTOR surface_amplitude_drag;
-		float drag_value;
 
 		average_drag = (surface_drag_value[0] + surface_drag_value[1]) * 0.5f;
 		average_drag += (surface_drag_value[2] + surface_drag_value[3]) * 0.5f;
@@ -2514,10 +2539,12 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 	}
 	for (loop = 0; loop <= 3; loop++)
 	{
+		float delta_rpm;
 		float steady_load;
-		float delta_rpm_load;
-		float max_rpm;
-		float torque;
+		float wheel_velocity;
+		float max_resistance_force;
+		float new_rpm;
+		float delta_time;
 
 		tyre = current_model.tyre_data[AXLE(loop)];
 		torque = wheel_torque[loop] * tyre->one_over_radius;
@@ -2530,47 +2557,64 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 		}
 		else
 		{
-			float wheel_velocity;
+			float delta_rpm_load;
+			float drag_force;
+			float slope_load;
+			float circ;
 			float force;
-			float max_resistance_force;
-			float slope_load = model_calculate_slope_load(car_model);
 
 			steady_load = model_calculate_steady_state_load(car_model);
+			slope_load = model_calculate_slope_load(car_model);
 			delta_rpm_load = model_calculate_delta_rpm_load(car_model);
 			car_model->engine_load += (steady_load + slope_load + delta_rpm_load - car_model->engine_load) * data_594a60;
 			car_model->engine_load = CLAMP(car_model->engine_load, -1.0f, 1.0f);
 			torque += car_model->physics->wheels[loop].wheel->ground_force;
-			rpm_sign = SIGN(car_model->physics->wheels[loop].wheel->rpm);
+			if (car_model->physics->wheels[loop].wheel->rpm >= 0.0f)
+				direction = 1.0f;
+			else
+				direction = -1.0f;
+			rpm_sign = direction;
 			wheel_velocity = (float)fabs(car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * (car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f)) * (car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f)));
-			force = tyre->rolling_resistance * wheel_velocity;
-			force += surface_drag_value[loop] * 0.1f * wheel_velocity;
-			force = MAX(data_594a7c, force) * rpm_sign;
-			force = CLAMP(force, -data_594a80, data_594a80);
-			max_resistance_force = (float)fabs(-(car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * (tyre->radius * TWO_PI)) * data_5948ac * tyre->mass - torque);
-			this_wheel_resistance = CLAMP(force, -max_resistance_force, max_resistance_force);
+			drag_force = tyre->rolling_resistance * wheel_velocity;
+			drag_force += surface_drag_value[loop] * 0.1f * wheel_velocity;
+			drag_force = MAX(data_594a7c, drag_force);
+			drag_force *= rpm_sign;
+			if (drag_force < -data_594a80)
+				force_limit = -data_594a80;
+			else
+				force_limit = drag_force > data_594a80 ? data_594a80 : drag_force;
+			force = force_limit;
+			circ = tyre->radius * TWO_PI;
+			max_resistance_force = (float)fabs(-(car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * circ) * data_5948ac * tyre->mass - torque);
+			if (force < -max_resistance_force)
+				resistance = -max_resistance_force;
+			else
+				resistance = force > max_resistance_force ? max_resistance_force : force;
+			this_wheel_resistance = resistance;
 		}
 		torque -= braking_force[loop];
 		accel = torque / ((float)fabs(car_model->gearbox_current_gearing * engine->flywheel_mass * engine->flywheel_radius) + tyre->mass);
 		circ = tyre->radius * TWO_PI;
-		delta_angle = get_model_delta_time();
-		delta_angle = car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * TWO_PI;
-		car_model->physics->wheels[loop].wheel->delta_angle = get_model_delta_time() * delta_angle;
+		delta_time = get_model_delta_time();
+		car_model->physics->wheels[loop].wheel->delta_angle = get_model_delta_time() * (car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * TWO_PI);
 		car_model->physics->wheels[loop].wheel->angle += car_model->physics->wheels[loop].wheel->delta_angle;
 		delta_rpm = get_model_delta_time() * accel * 60.0f / circ;
 		car_model->physics->wheels[loop].wheel->rpm += delta_rpm;
 		if (car_model->physics->wheels[loop].wheel->powered)
 		{
-			max_rpm = (float)fabs(engine->max_rpm / car_model->gearbox_current_gearing);
+			float max_rpm = (float)fabs(engine->max_rpm / car_model->gearbox_current_gearing);
 			*wheel_resistance += this_wheel_resistance;
-			car_model->physics->wheels[loop].wheel->rpm = CLAMP(car_model->physics->wheels[loop].wheel->rpm, -max_rpm, max_rpm);
+			if (car_model->physics->wheels[loop].wheel->rpm < -max_rpm)
+				new_rpm = -max_rpm;
+			else
+				new_rpm = car_model->physics->wheels[loop].wheel->rpm > max_rpm ? max_rpm : car_model->physics->wheels[loop].wheel->rpm;
+			car_model->physics->wheels[loop].wheel->rpm = new_rpm;
 		}
 		else
 			car_model->physics->wheels[loop].wheel->rpm = CLAMP(car_model->physics->wheels[loop].wheel->rpm, -5000.0f, 5000.0f);
 	}
 	if (car_model->gear)
 	{
-		CAR_WHEEL *c;
-
 		switch (gearbox->diff_type)
 		{
 			case 1:
@@ -2578,28 +2622,25 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 			case 3:
 				switch (gearbox->drive_type)
 				{
-					CAR_WHEEL *b;
-					CAR_WHEEL *d;
-
 					case 1:
-						highest_rpm = (car_model->physics->wheels[0].wheel->rpm + car_model->physics->wheels[1].wheel->rpm) * 0.5f;
+						highest_rpm = car_model->physics->wheels[0].wheel->rpm + car_model->physics->wheels[1].wheel->rpm;
+						highest_rpm *= 0.5f;
 						break;
 					case 2:
-						highest_rpm = (car_model->physics->wheels[2].wheel->rpm + car_model->physics->wheels[3].wheel->rpm) * 0.5f;
+						highest_rpm = car_model->physics->wheels[2].wheel->rpm + car_model->physics->wheels[3].wheel->rpm;
+						highest_rpm *= 0.5f;
 						break;
 					case 3:
 					default:
 					{
 						CAR_WHEEL *left_wheel;
-						CAR_WHEEL *right_wheel;
-						float front_rpm;
 
 						left_wheel = car_model->physics->wheels[0].wheel;
 						right_wheel = car_model->physics->wheels[1].wheel;
-						front_rpm = (left_wheel->rpm + right_wheel->rpm) * 0.5f;
+						circ = (left_wheel->rpm + right_wheel->rpm) * 0.5f;
 						left_wheel = car_model->physics->wheels[2].wheel;
 						rear_rpm = (left_wheel->rpm + car_model->physics->wheels[3].wheel->rpm) * 0.5f;
-						highest_rpm = MAX(front_rpm, rear_rpm);
+						highest_rpm = MAX(circ, rear_rpm);
 						break;
 					}
 				}
@@ -2736,7 +2777,7 @@ void model_traction_system(CAR_MODEL *car_model)
 				}
 			}
 		}
-		else if (wheel_speed < 0.0f && ground_speed < -1.0 && wheel_speed > ground_speed)
+		else if (wheel_speed < 0.0f && ground_speed < -5.0 && wheel_speed > ground_speed)
 		{
 			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > abs_cut_in)
 			{
@@ -2879,20 +2920,20 @@ int car_model_automatic_gearbox(CAR_MODEL *car_model, int model_inputs, float th
 	this_gearing = car_setup->gearing[current_gear];
 	upper_gearing = car_setup->gearing[current_gear + 1];
 	this_power = get_model_engine_power(engine, this_rpm);
-	this_power = this_power * this_rpm * 0.0001904f;
+	this_power = this_power * this_rpm / 5252.0f;
 	if (car_model->clutch_position > 0.99f || car_model->hand_brake_position > 0.0f)
 	{
 		if (current_gear - 1 > 1)
 		{
 			lower_rpm = this_rpm / this_gearing * lower_gearing;
 			lower_power = get_model_engine_power(engine, lower_rpm);
-			lower_power = lower_power * lower_rpm * 0.0001904f;
+			lower_power = lower_power * lower_rpm / 5252.0f;
 		}
 		if (current_gear >= 2 && current_gear < car_setup->number_of_gears - 1)
 		{
 			upper_rpm = this_rpm / this_gearing * upper_gearing;
 			upper_power = get_model_engine_power(engine, upper_rpm);
-			upper_power = upper_power * upper_rpm * 0.0001904f;
+			upper_power = upper_power * upper_rpm / 5252.0f;
 		}
 	}
 	if (current_model.car_attitude.zv.y > 0.0f)
