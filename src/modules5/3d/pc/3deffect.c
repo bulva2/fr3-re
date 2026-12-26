@@ -280,11 +280,10 @@ void func_44ade0(float delta_time)
 // FUNCTION: 0x44ae50
 void func_44ae50(int effects)
 {
-	if (data_5b36f4.simultaneous_textures && data_5b36f4.hardware_transform)
-	{
-		active_3d_effects |= effects;
-		active_3d_effects &= ~disabled_3d_effects;
-	}
+	if (!data_5b36f4.simultaneous_textures || !data_5b36f4.hardware_transform)
+		return;
+	active_3d_effects |= effects;
+	active_3d_effects &= ~disabled_3d_effects;
 }
 
 /* Switches effects off. */
@@ -363,21 +362,18 @@ void create_heat_haze_textures(void)
 		heat_haze_width = roundup_pow2(application_video_width);
 		heat_haze_height = roundup_pow2(application_video_height);
 	}
-	if (create_d3d_texture(heat_haze_width, heat_haze_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_R5G6B5, 0, &heat_haze_texture))
-	{
-		if (heat_haze_texture->lpVtbl->GetSurfaceLevel(heat_haze_texture, 0, &heat_haze_surface) < 0)
-		{
-			heat_haze_texture = NULL;
-			heat_haze_surface = NULL;
-		}
-	}
-	else
+	if (!create_d3d_texture(heat_haze_width, heat_haze_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_R5G6B5, 0, &heat_haze_texture))
 	{
 #line 555 "\modules5\3d\pc\3deffect.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to create render target texture for special effects");
 		heat_haze_surface = NULL;
 		heat_haze_texture = NULL;
+	}
+	else if (heat_haze_texture->lpVtbl->GetSurfaceLevel(heat_haze_texture, 0, &heat_haze_surface) < 0)
+	{
+		heat_haze_texture = NULL;
+		heat_haze_surface = NULL;
 	}
 }
 
@@ -722,15 +718,12 @@ void create_depth_of_field_textures(void)
 	format = D3DFMT_R5G6B5;
 	if (data_5b36f4.number_of_bits > 16)
 		format = D3DFMT_X8R8G8B8;
-	if (create_d3d_texture(depth_of_field_width, depth_of_field_height, 1, D3DUSAGE_RENDERTARGET, format, 0, &depth_of_field_texture))
+	if (!create_d3d_texture(depth_of_field_width, depth_of_field_height, 1, D3DUSAGE_RENDERTARGET, format, 0, &depth_of_field_texture))
 	{
-		if (depth_of_field_texture->lpVtbl->GetSurfaceLevel(depth_of_field_texture, 0, &depth_of_field_surface) < 0)
-		{
-			depth_of_field_texture = NULL;
-			depth_of_field_surface = NULL;
-		}
+		depth_of_field_texture = NULL;
+		depth_of_field_surface = NULL;
 	}
-	else
+	else if (depth_of_field_texture->lpVtbl->GetSurfaceLevel(depth_of_field_texture, 0, &depth_of_field_surface) < 0)
 	{
 		depth_of_field_texture = NULL;
 		depth_of_field_surface = NULL;
@@ -778,6 +771,8 @@ void draw_depth_of_field(float depth)
 	TEXTURE *screen;
 	float width;
 	float height;
+	float half_width;
+	float half_height;
 	float rhw;
 	float offset;
 	float u;
@@ -824,20 +819,22 @@ void draw_depth_of_field(float depth)
 	specular.b = 0;
 	specular.a = 0xff;
 	offset = -0.5f;
+	half_width = width * 0.5f;
+	half_height = height * 0.5f;
 	polygon[0].i = offset;
 	polygon[0].j = offset;
 	polygon[0].q = rhw;
 	polygon[0].u = 0.0f;
 	polygon[0].v = 0.0f;
 	polygon[0].next_vertex = &polygon[1];
-	polygon[1].i = width * 0.5f + offset;
+	polygon[1].i = half_width + offset;
 	polygon[1].j = offset;
 	polygon[1].q = rhw;
 	polygon[1].u = 1.0f;
 	polygon[1].v = 0.0f;
 	polygon[1].next_vertex = &polygon[2];
 	polygon[2].i = polygon[1].i;
-	polygon[2].j = height * 0.5f + offset;
+	polygon[2].j = half_height + offset;
 	polygon[2].q = rhw;
 	polygon[2].u = 1.0f;
 	polygon[2].v = 1.0f;
@@ -890,18 +887,18 @@ void draw_depth_of_field(float depth)
 	}
 	else if (!set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer))
 		return;
+	polygon[1].i = width + offset;
+	polygon[2].i = polygon[1].i;
+	polygon[2].j = height + offset;
+	polygon[3].j = polygon[2].j;
 	u = width * 0.5f / depth_of_field_width;
 	v = height * 0.5f / depth_of_field_height;
 	polygon[0].u = 0.0f;
 	polygon[0].v = 0.0f;
-	polygon[1].i = width + offset;
 	polygon[1].u = u;
 	polygon[1].v = 0.0f;
-	polygon[2].i = polygon[1].i;
-	polygon[2].j = height + offset;
 	polygon[2].u = u;
 	polygon[2].v = v;
-	polygon[3].j = polygon[2].j;
 	polygon[3].u = 0.0f;
 	polygon[3].v = v;
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
@@ -920,12 +917,12 @@ void draw_depth_of_field(float depth)
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
 	func_414f20();
 	polygon[0].x += 0.2f;
-	polygon[0].y += 0.2f;
 	polygon[1].x += 0.2f;
-	polygon[1].y += 0.2f;
 	polygon[2].x += 0.2f;
-	polygon[2].y += 0.2f;
 	polygon[3].x += 0.2f;
+	polygon[0].y += 0.2f;
+	polygon[1].y += 0.2f;
+	polygon[2].y += 0.2f;
 	polygon[3].y += 0.2f;
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
 	func_414f20();
@@ -964,23 +961,23 @@ void draw_shader_effect(float strength)
 // FUNCTION: 0x44c560
 void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour)
 {
-	VERTEX polygon[4];
-	void *surface;
-	void *texture;
+	float u1;
 	RGB_COLOUR specular;
-	TEXTURE *screen;
-	int alpha_blend = colour.a < 0xff;
+	float y2;
 	float width;
-	float height;
-	float rhw;
-	float x1;
+	TEXTURE *screen;
+	void *surface;
+	float v1;
+	int alpha_blend = colour.a < 0xff;
 	float y1;
 	float x2;
-	float y2;
-	float u1;
-	float v1;
-	float u2;
+	float x1;
+	void *texture;
 	float v2;
+	float u2;
+	float rhw;
+	float height;
+	VERTEX polygon[4];
 
 	get_fullscreen_effect_surface(screen_effect, EFFECT_SURFACE_1, &surface, &texture);
 	screen = func_4182f0();
@@ -1031,14 +1028,18 @@ void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECT
 	if (destination)
 	{
 		x1 = destination->x1;
-		y1 = destination->y1;
 		x2 = destination->x2;
+		y1 = destination->y1;
 		y2 = destination->y2;
 		u1 = x1 * (1.0f / width);
-		v1 = y1 * (1.0f / height);
 		u2 = x2 * (1.0f / width);
+		v1 = y1 * (1.0f / height);
 		v2 = y2 * (1.0f / height);
 	}
+	specular.r = 0;
+	specular.g = 0;
+	specular.b = 0;
+	specular.a = 0xff;
 	polygon[0].i = x1 + -0.5f;
 	polygon[0].j = y1 + -0.5f;
 	polygon[0].q = rhw;
@@ -1063,10 +1064,6 @@ void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECT
 	polygon[3].u = u1;
 	polygon[3].v = v2;
 	polygon[3].next_vertex = NULL;
-	specular.r = 0;
-	specular.g = 0;
-	specular.b = 0;
-	specular.a = 0xff;
 	if (screen)
 		set_d3d_texture(0, screen->texture);
 	else if (data_5b36f4.screen_texture)
@@ -1167,14 +1164,17 @@ void create_bloom_textures(void)
 			bloom_height = BLOOM_TEXTURE_SIZE;
 			for (level = 0; level < NUMBER_OF_BLOOM_LEVELS; level++)
 			{
-				if (create_d3d_texture(bloom_width >> level, bloom_height >> level, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, 0, &bloom_textures[level]))
-					bloom_textures[level]->lpVtbl->GetSurfaceLevel(bloom_textures[level], 0, &bloom_surfaces[level]);
-				else
+				int width = bloom_width >> level;
+				int height = bloom_height >> level;
+
+				if (!create_d3d_texture(width, height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, 0, &bloom_textures[level]))
 				{
 #line 2044 "\modules5\3d\pc\3deffect.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("Failed to create render target texture for specular bloom effect");
 				}
+				else
+					bloom_textures[level]->lpVtbl->GetSurfaceLevel(bloom_textures[level], 0, &bloom_surfaces[level]);
 			}
 			bloom_buffer = 0;
 			for (level = 0; level < NUMBER_OF_BLOOM_BUFFERS; level++)
@@ -1219,24 +1219,24 @@ void release_bloom_textures(void)
 // FUNCTION: 0x44cc40
 void func_44cc40(RGB_COLOUR bloom_colour)
 {
-	int up_quads[NUMBER_OF_BLOOM_LEVELS];
-	int down_quads[NUMBER_OF_BLOOM_LEVELS];
 	int last_quad;
-	int vertex;
-	int level;
-	int stage;
-	BLOOM_VERTEX *vertices;
-	TEXTURE *screen;
 	RGB_COLOUR colour;
+	TEXTURE *screen;
+	int up_quads[NUMBER_OF_BLOOM_LEVELS];
 	RGB_COLOUR specular;
-	float width;
-	float height;
-	float source_width;
-	float source_height;
 	float target_width;
+	int level;
 	float target_height;
+	float height;
+	BLOOM_VERTEX *vertices;
+	float source_height;
+	int down_quads[NUMBER_OF_BLOOM_LEVELS];
+	float width;
 	float u;
+	int vertex;
 	float v;
+	float source_width;
+	int stage;
 
 	screen = func_4182f0();
 	if (!bloom_enabled || !bloom_surfaces[0] || (!screen && !data_5b36f4.screen_texture))
@@ -1271,8 +1271,8 @@ void func_44cc40(RGB_COLOUR bloom_colour)
 			source_height = bloom_height >> (level - 1);
 		}
 		u = 1.0f / source_width;
-		v = 1.0f / source_height;
 		target_width = bloom_width >> level;
+		v = 1.0f / source_height;
 		target_height = bloom_height >> level;
 		colour.r = 0x40;
 		colour.g = 0x40;
@@ -1315,7 +1315,7 @@ void func_44cc40(RGB_COLOUR bloom_colour)
 	specular.b = 0;
 	specular.a = 0xff;
 	last_quad = vertex;
-	set_bloom_quad(&vertices[vertex], width, height, -0.5f, 0.0f, 0.0f, colour, specular);
+	set_bloom_quad(&vertices[last_quad], width, height, -0.5f, 0.0f, 0.0f, colour, specular);
 	unlock_d3d_vertex_buffer(bloom_vertices[bloom_buffer]);
 	set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
 	set_d3d_render_state_without_flush(D3DRS_CLIPPING, 0);
@@ -1475,14 +1475,22 @@ void func_44cc40(RGB_COLOUR bloom_colour)
 void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offset, float u, float v, RGB_COLOUR colour, RGB_COLOUR specular)
 {
 	int loop;
-	float x1 = offset;
-	float y1 = offset;
-	float x2 = width + offset;
-	float y2 = height + offset;
-	float left_u = 1.0f - u;
-	float right_u = 1.0f + u;
-	float top_v = 1.0f - v;
+	float top_v;
+	float y2;
+	float y1;
+	float x1;
+	float left_u;
+	float x2;
+	float right_u;
+	float negative;
 
+	x1 = offset;
+	y1 = offset;
+	x2 = width + offset;
+	y2 = height + offset;
+	top_v = 1.0f - v;
+	left_u = 1.0f - u;
+	right_u = 1.0f + u;
 	for (loop = 0; loop < 4; loop++, vertex++)
 	{
 		vertex->z = 10.0f;
@@ -1500,9 +1508,10 @@ void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offse
 		else
 		{
 			vertex->x = x1;
-			vertex->uv[0].u = -u;
+			negative = -u;
+			vertex->uv[0].u = negative;
 			vertex->uv[1].u = u;
-			vertex->uv[2].u = -u;
+			vertex->uv[2].u = negative;
 			vertex->uv[3].u = u;
 		}
 		if (loop & 2)
@@ -1516,8 +1525,9 @@ void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offse
 		else
 		{
 			vertex->y = y1;
-			vertex->uv[0].v = -v;
-			vertex->uv[1].v = -v;
+			negative = -v;
+			vertex->uv[0].v = negative;
+			vertex->uv[1].v = negative;
 			vertex->uv[2].v = v;
 			vertex->uv[3].v = v;
 		}
