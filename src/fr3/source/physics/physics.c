@@ -636,15 +636,19 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	VIEWPOINT attitude;
 	int loop;
 	int depth_loop;
+	int point_loop;
 
 	physics_data->rb = rb;
 	rb->inertial_mass_type = inertial_mass_type;
 	rb->en = en;
 	if (en)
 	{
+		VIEWPOINT *viewpoint;
+
 		((CAR_ENTITY *)en->data)->physics = (struct CAR_PHYSICS_STRUCT *)rb;
-		pos = ((CAR_ENTITY *)en->data)->viewpoint.position;
-		copy_matrix(&attitude, &((CAR_ENTITY *)en->data)->viewpoint);
+		viewpoint = &((CAR_ENTITY *)en->data)->viewpoint;
+		pos = viewpoint->position;
+		copy_matrix(&attitude, viewpoint);
 	}
 	else
 	{
@@ -681,7 +685,12 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	}
 	VECTOR_SET(rb->body_data_scaling_vector, 1.0f, 1.0f, 1.0f, 1.0f);
 	if (en && en->type == ENTITY_TYPE_OBSTACLE)
-		VECTOR_COPY(rb->body_data_scaling_vector, ((OBSTACLE_ENTITY *)en->data)->scale);
+	{
+		OBSTACLE_ENTITY *raw;
+
+		raw = en->data;
+		VECTOR_COPY(rb->body_data_scaling_vector, raw->scale);
+	}
 	if (OBJECT_3D_ID_VALID(object_id))
 	{
 		OBJECT_3D_BOUNDS *bounding_box = get_object_3d_collision_bounds(object_id);
@@ -705,28 +714,40 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	switch (rb->type)
 	{
 		case RIGID_BODY_TYPE_CONE:
-			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CONE");
+			if (en)
+				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
+			else
+				body = get_database_body_data("CONE");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
 				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_CUBE:
-			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CUBE");
+			if (en)
+				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
+			else
+				body = get_database_body_data("CUBE");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
 				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_CYLINDER:
-			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("CYLINDER");
+			if (en)
+				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
+			else
+				body = get_database_body_data("CYLINDER");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
 				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_SPHERE:
-			body = en ? (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body : get_database_body_data("SPHERE");
+			if (en)
+				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
+			else
+				body = get_database_body_data("SPHERE");
 			if (!car_states[rb->id].point_mass_list)
 				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
 			if (!car_states[rb->id].collision_sphere_list)
@@ -756,8 +777,8 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 			{
 				SET_BOX_POINTS(rb, depth_loop);
 			}
-			VECTOR_COPY(rb->physics_angular_damping, physics_vehicle_base_damping);
 			rb->physics_linear_damping = physics_linear_damping;
+			VECTOR_COPY(rb->physics_angular_damping, physics_vehicle_base_damping);
 			break;
 		case RIGID_BODY_TYPE_SPHERE:
 			for (loop = 0; loop < rb->number_of_collision_points; loop++)
@@ -796,10 +817,10 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 			memset(rb->body_data->angular_velocity, 0, sizeof(rb->body_data->angular_velocity));
 			break;
 	}
-	for (loop = 1; loop < NUM_GAMEPLAY_MODIFICATION_TYPES; loop++)
-		physics_data->use_gameplay_modification[loop] = 1;
-	physics_data->gameplay_low_speed_grip_multiplier = 1.0f;
+	for (depth_loop = 1; depth_loop < NUM_GAMEPLAY_MODIFICATION_TYPES; depth_loop++)
+		physics_data->use_gameplay_modification[depth_loop] = 1;
 	physics_data->gameplay_low_speed_grip_max_speed = 3.0f;
+	physics_data->gameplay_low_speed_grip_multiplier = 1.0f;
 	if (en)
 	{
 		physics_data->interpolant = ((CAR_ENTITY *)en->data)->interpolant;
@@ -809,77 +830,76 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	rb->collided_count = 0;
 	rb->next_free_force = 0;
 	VECTOR_SET(rb->delta_velocity_cm, 0.0f, 0.0f, 0.0f, 0.0f);
-	for (loop = 0; loop < rb->number_of_collision_points; loop++)
+	for (point_loop = 0; point_loop < rb->number_of_collision_points; point_loop++)
 	{
 		VECTOR point;
 		float ground_elevation;
 
-		multiply_3d_matrix_vector(&rb->collision_points[loop].world_position, &attitude, &rb->collision_points[loop].position[0]);
-		if (rb->collision_points[loop].wheel_data)
-			multiply_3d_matrix_vector(&rb->collision_points[loop].wheel_data->world_original_position, &attitude,
-				&rb->collision_points[loop].wheel_data->original_position);
-		VECTOR_ADD(point, rb->collision_points[loop].world_position, pos);
-		get_3d_ground_elevation(point, 0, &ground_elevation, &rb->collision_points[loop].terrain_normal, rb->collision_points[loop].terrain_cache);
+		multiply_3d_matrix_vector(&rb->collision_points[point_loop].world_position, &attitude, &rb->collision_points[point_loop].position[0]);
+		if (rb->collision_points[point_loop].wheel_data)
+			multiply_3d_matrix_vector(&rb->collision_points[point_loop].wheel_data->world_original_position, &attitude,
+				&rb->collision_points[point_loop].wheel_data->original_position);
+		VECTOR_ADD(point, pos, rb->collision_points[point_loop].world_position);
+		get_3d_ground_elevation(point, 0, &ground_elevation, &rb->collision_points[point_loop].terrain_normal, rb->collision_points[point_loop].terrain_cache);
 		point.y = ground_elevation;
-		VECTOR_COPY(rb->collision_points[loop].terrain_elevation_point, point);
-		rb->collision_points[loop].terrain_normal.w = 0.0f;
-		VECTOR_COPY(rb->collision_points[loop].terrain_look_behind_point, rb->collision_points[loop].terrain_elevation_point);
-		VECTOR_ADD(rb->collision_points[loop].terrain_look_ahead_point, rb->collision_points[loop].terrain_elevation_point, attitude.zv);
-		rb->collision_points[loop].terrain_look_ahead_point.y = rb->collision_points[loop].terrain_elevation_point.y;
-		VECTOR_COPY(rb->collision_points[loop].terrain_look_ahead_normal, rb->collision_points[loop].terrain_normal);
-		VECTOR_COPY(rb->collision_points[loop].terrain_look_behind_normal, rb->collision_points[loop].terrain_normal);
-		VECTOR_COPY(rb->collision_points[loop].terrain_direction, attitude.zv);
-		rb->collision_points[loop].texture_id = get_3d_ground_last_elevation_system_texture(rb->collision_points[loop].terrain_cache);
-		if (OBJECT_3D_ID_VALID(rb->collision_points[loop].texture_id))
-			rb->collision_points[loop].texture_index = (unsigned int)rb->collision_points[loop].texture_id >> 16;
-		rb->collision_points[loop].surface_type = track_surface->type;
-		rb->collision_points[loop].sliding = 0;
-		rb->collision_points[loop].terrain_collision = 0;
-		rb->collision_points[loop].terrain_amplitude = 0.0f;
-		rb->collision_points[loop].on_surface_timer = 0.0f;
-		rb->collision_points[loop].terrain_gap = 1.0f;
-		rb->collision_points[loop].terrain_t_value = 0.0f;
-		if (rb->collision_points[loop].wheel_data)
+		VECTOR_COPY(rb->collision_points[point_loop].terrain_elevation_point, point);
+		rb->collision_points[point_loop].terrain_normal.w = 0.0f;
+		VECTOR_COPY(rb->collision_points[point_loop].terrain_look_behind_point, rb->collision_points[point_loop].terrain_elevation_point);
+		VECTOR_ADD(rb->collision_points[point_loop].terrain_look_ahead_point, rb->collision_points[point_loop].terrain_elevation_point, attitude.zv);
+		rb->collision_points[point_loop].terrain_look_ahead_point.y = rb->collision_points[point_loop].terrain_elevation_point.y;
+		VECTOR_COPY(rb->collision_points[point_loop].terrain_look_ahead_normal, rb->collision_points[point_loop].terrain_normal);
+		VECTOR_COPY(rb->collision_points[point_loop].terrain_look_behind_normal, rb->collision_points[point_loop].terrain_normal);
+		VECTOR_COPY(rb->collision_points[point_loop].terrain_direction, attitude.zv);
+		rb->collision_points[point_loop].texture_id = get_3d_ground_last_elevation_system_texture(rb->collision_points[point_loop].terrain_cache);
+		if (OBJECT_3D_ID_VALID(rb->collision_points[point_loop].texture_id))
+			rb->collision_points[point_loop].texture_index = (unsigned int)rb->collision_points[point_loop].texture_id >> 16;
+		rb->collision_points[point_loop].surface_type = track_surface->type;
+		rb->collision_points[point_loop].sliding = 0;
+		rb->collision_points[point_loop].terrain_collision = 0;
+		rb->collision_points[point_loop].terrain_amplitude = 0.0f;
+		rb->collision_points[point_loop].on_surface_timer = 0.0f;
+		rb->collision_points[point_loop].terrain_gap = 1.0f;
+		rb->collision_points[point_loop].terrain_t_value = 0.0f;
+		if (rb->collision_points[point_loop].wheel_data)
 		{
 			VECTOR world_friction_vector;
 			float roll;
-			int axel_type;
+			int axel_type = (point_loop >= 2) + 1;
 
-			VECTOR_SET(rb->collision_points[loop].wheel_data->friction_vector, 0.0f, 0.0f, 1.0f, 0.0f);
+			VECTOR_SET(rb->collision_points[point_loop].wheel_data->friction_vector, 0.0f, 0.0f, 1.0f, 0.0f);
 			roll = (float)atan2(-attitude.xv.y, attitude.yv.y);
-			axel_type = (loop >= 2) + 1;
-			multiply_3d_matrix_vector(&world_friction_vector, &attitude, &rb->collision_points[loop].wheel_data->friction_vector);
-			get_3d_matrix_from_unit_vector_and_roll(&rb->collision_points[loop].wheel_data->world_friction_attitude, &world_friction_vector, roll);
-			VECTOR_SET(rb->collision_points[loop].wheel_data->raw_applied_force, 0.0f, 0.0f, 0.0f, 0.0f);
-			VECTOR_SET(rb->collision_points[loop].wheel_data->actual_applied_force, 0.0f, 0.0f, 0.0f, 0.0f);
-			VECTOR_SET(rb->collision_points[loop].wheel_data->dynamic_actual_applied_force, 0.0f, 0.0f, 0.0f, 0.0f);
-			rb->collision_points[loop].wheel_data->x_fmax = 0.0f;
-			rb->collision_points[loop].wheel_data->z_fmax = 0.0f;
-			rb->collision_points[loop].wheel_data->world_camber_angle_cosine = 0.0f;
-			rb->collision_points[loop].wheel_data->model_camber_angle = 0.0f;
-			rb->collision_points[loop].wheel_data->delta_wheel_angle = 0.0f;
-			rb->collision_points[loop].wheel_data->wheel_angle = 0.0f;
-			rb->collision_points[loop].wheel_data->friction_max = 0.0f;
-			rb->collision_points[loop].wheel_data->friction_value = 0.0f;
-			rb->collision_points[loop].wheel_data->gameplay_friction_value_addition = 0.0f;
-			rb->collision_points[loop].wheel_data->rpm = 0.0f;
-			rb->collision_points[loop].wheel_data->wheel_heading = 0.0f;
-			rb->collision_points[loop].wheel_data->raw_slip_angle = 0.0f;
-			rb->collision_points[loop].wheel_data->slip_angle = 0.0f;
-			rb->collision_points[loop].wheel_data->slip_ratio = 0.0f;
-			rb->collision_points[loop].wheel_data->lateral_wheel_slip_angle = 0.0f;
-			rb->collision_points[loop].wheel_data->longitudinal_wheel_slip_ratio = 0.0f;
-			rb->collision_points[loop].wheel_data->delta_extension = 0.0f;
+			multiply_3d_matrix_vector(&world_friction_vector, &attitude, &rb->collision_points[point_loop].wheel_data->friction_vector);
+			get_3d_matrix_from_unit_vector_and_roll(&rb->collision_points[point_loop].wheel_data->world_friction_attitude, &world_friction_vector, roll);
+			VECTOR_SET(rb->collision_points[point_loop].wheel_data->raw_applied_force, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->collision_points[point_loop].wheel_data->actual_applied_force, 0.0f, 0.0f, 0.0f, 0.0f);
+			VECTOR_SET(rb->collision_points[point_loop].wheel_data->dynamic_actual_applied_force, 0.0f, 0.0f, 0.0f, 0.0f);
+			rb->collision_points[point_loop].wheel_data->x_fmax = 0.0f;
+			rb->collision_points[point_loop].wheel_data->z_fmax = 0.0f;
+			rb->collision_points[point_loop].wheel_data->world_camber_angle_cosine = 0.0f;
+			rb->collision_points[point_loop].wheel_data->model_camber_angle = 0.0f;
+			rb->collision_points[point_loop].wheel_data->delta_wheel_angle = 0.0f;
+			rb->collision_points[point_loop].wheel_data->wheel_angle = 0.0f;
+			rb->collision_points[point_loop].wheel_data->friction_max = 0.0f;
+			rb->collision_points[point_loop].wheel_data->friction_value = 0.0f;
+			rb->collision_points[point_loop].wheel_data->gameplay_friction_value_addition = 0.0f;
+			rb->collision_points[point_loop].wheel_data->rpm = 0.0f;
+			rb->collision_points[point_loop].wheel_data->wheel_heading = 0.0f;
+			rb->collision_points[point_loop].wheel_data->raw_slip_angle = 0.0f;
+			rb->collision_points[point_loop].wheel_data->slip_angle = 0.0f;
+			rb->collision_points[point_loop].wheel_data->slip_ratio = 0.0f;
+			rb->collision_points[point_loop].wheel_data->lateral_wheel_slip_angle = 0.0f;
+			rb->collision_points[point_loop].wheel_data->longitudinal_wheel_slip_ratio = 0.0f;
+			rb->collision_points[point_loop].wheel_data->delta_extension = 0.0f;
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
-				rb->collision_points[loop].position[depth_loop].y = 0.0f;
-				rb->collision_points[loop].wheel_data->spring_tension[depth_loop] = 0.0f;
-				rb->collision_points[loop].wheel_data->spring_acceleration[depth_loop] = 0.0f;
-				rb->collision_points[loop].wheel_data->spring_damping[depth_loop] = 0.0f;
-				rb->collision_points[loop].wheel_data->spring_velocity[depth_loop] = 0.0f;
-				rb->collision_points[loop].wheel_data->spring_extension[depth_loop] = 0.0f;
-				rb->collision_points[loop].wheel_data->spring_extension[depth_loop] = rb->collision_points[loop].wheel_data->original_position.y -
-					rb->collision_points[loop].position[depth_loop].y - SETUP(car_setup_data->suspension_natural_length, axel_type);
+				rb->collision_points[point_loop].position[depth_loop].y = 0.0f;
+				rb->collision_points[point_loop].wheel_data->spring_tension[depth_loop] = 0.0f;
+				rb->collision_points[point_loop].wheel_data->spring_acceleration[depth_loop] = 0.0f;
+				rb->collision_points[point_loop].wheel_data->spring_damping[depth_loop] = 0.0f;
+				rb->collision_points[point_loop].wheel_data->spring_velocity[depth_loop] = 0.0f;
+				rb->collision_points[point_loop].wheel_data->spring_extension[depth_loop] = 0.0f;
+				rb->collision_points[point_loop].wheel_data->spring_extension[depth_loop] = rb->collision_points[point_loop].wheel_data->original_position.y -
+					rb->collision_points[point_loop].position[depth_loop].y - SETUP(car_setup_data->suspension_natural_length, axel_type);
 			}
 		}
 	}
