@@ -389,11 +389,14 @@ void func_4fa120(void)
 RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_id_number object_id, int inertial_mass_type,
 	object_3d_id_number new_object_3d_id)
 {
-	DATABASE_MATERIAL *material_data = NULL;
-	PHYSICS_DATA *physics_data = PHYSICS_DATA_PTR(index);
-	LINKED_LIST_ELEMENT *new_element;
+	PHYSICS_DATA *physics_data;
 	RIGID_BODY *new_rb;
+	DATABASE_MATERIAL *material_data;
+	int body_loop;
+	LINKED_LIST_ELEMENT *new_element;
 
+	material_data = NULL;
+	physics_data = PHYSICS_DATA_PTR(index);
 	rigid_body_count++;
 	new_element = create_linked_list_element(inactive_rigid_body_list, index, 0, 0);
 	insert_linked_list_element_into_linked_list(new_element, inactive_rigid_body_list, 0);
@@ -401,8 +404,10 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 	memset(new_rb, 0, sizeof(RIGID_BODY));
 	if (name)
 	{
-		new_rb->name = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL), strlen(name) + 1, 0);
-		safe_sprintf(new_rb->name, strlen(name) + 1, "%s", name);
+		int length = strlen(name) + 1;
+
+		new_rb->name = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL), length, 0);
+		safe_sprintf(new_rb->name, length, "%s", name);
 	}
 	new_rb->id = index;
 	new_rb->inertial_mass_type = inertial_mass_type;
@@ -462,10 +467,10 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 		}
 		case RIGID_BODY_TYPE_CAR:
 		{
-			int depth_loop;
-			int body_loop;
-			int wheel_loop;
 			OBJECT_3D_SUB_OBJECT_SEARCH_DATA search;
+			int wheel_loop;
+			object_3d_id_number sub_index;
+			int depth_loop;
 
 			material_data = get_database_material_data("METAL");
 			VECTOR_COPY(new_rb->physics_angular_damping, physics_vehicle_min_damping);
@@ -498,26 +503,12 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 					switch (body_loop)
 					{
 						case 4:
-							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
-							break;
 						case 5:
-							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
-							break;
 						case 6:
-							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
-							break;
 						case 7:
-							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
-							break;
 						case 8:
-							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
-							break;
 						case 9:
-							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
-							break;
 						case 10:
-							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
-							break;
 						case 11:
 							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
 							break;
@@ -551,7 +542,6 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 				}
 				for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 				{
-					object_3d_id_number sub_index;
 					INSTANCE_3D *inst3d;
 
 					new_rb->collision_points[wheel_loop].do_terrain_check = 1;
@@ -605,17 +595,17 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 			}
 			/* the right wheels mirror the left ones */
 			VECTOR_COPY(new_rb->collision_points[1].wheel_data->original_position, new_rb->collision_points[0].wheel_data->original_position);
-			new_rb->collision_points[1].wheel_data->original_position.x *= -1.0f;
+			new_rb->collision_points[1].wheel_data->original_position.x = new_rb->collision_points[1].wheel_data->original_position.x * -1.0f;
 			new_rb->collision_points[1].wheel_data->original_position.w = 0.0f;
 			VECTOR_COPY(new_rb->collision_points[3].wheel_data->original_position, new_rb->collision_points[2].wheel_data->original_position);
-			new_rb->collision_points[3].wheel_data->original_position.x *= -1.0f;
+			new_rb->collision_points[3].wheel_data->original_position.x = new_rb->collision_points[3].wheel_data->original_position.x * -1.0f;
 			new_rb->collision_points[3].wheel_data->original_position.w = 0.0f;
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
 				VECTOR_COPY(new_rb->collision_points[1].position[depth_loop], new_rb->collision_points[0].position[depth_loop]);
-				new_rb->collision_points[1].position[depth_loop].x *= -1.0f;
+				new_rb->collision_points[1].position[depth_loop].x = new_rb->collision_points[1].position[depth_loop].x * -1.0f;
 				VECTOR_COPY(new_rb->collision_points[3].position[depth_loop], new_rb->collision_points[2].position[depth_loop]);
-				new_rb->collision_points[3].position[depth_loop].x *= -1.0f;
+				new_rb->collision_points[3].position[depth_loop].x = new_rb->collision_points[3].position[depth_loop].x * -1.0f;
 			}
 			new_rb->collision_points[0].force_type = PHYSICS_FORCE_FRICTION_FRONT_LEFT;
 			new_rb->collision_points[1].force_type = PHYSICS_FORCE_FRICTION_FRONT_RIGHT;
