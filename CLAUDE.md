@@ -29,11 +29,15 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 
 ## macOS
 
-This section and its tools (`wccemu.py`, `binja_*.py`, `requirements.txt`) are only needed on macOS.
+This section and its tools (`wccemu.py`, `wcchost.c`, `binja_*.py`, `requirements.txt`) are only needed on macOS.
 
 - Every tool runs with `tools/.venv/bin/python` (setup in README.md); there is no `python` without that venv activated.
 - `tools/wccemu.py` runs `wcc386.exe` in Unicorn; `match.py`, the search tools and the breakpoint tools (`cgtrace.py`,
   `cgtemps.py`, `mulwatch.py`) use it by themselves. No Wine, no `.venv-mcp`. Start the compiler through `match.run_compiler`.
+- Plain compiles don't go through Unicorn any more but through `tools/wcchost.c`, which runs `wcc386.exe` under Rosetta 2 (some 30 times faster: a full match.py
+  took 3 s instead of 48 with 4 workers, Dec 26 2026). `wccemu.py` builds it by itself (Xcode command line tools) and falls back to Unicorn without Rosetta or clang, or when it
+  fails; `FR3_UNICORN=1` forces that. The breakpoint tools still need Unicorn. Both have the same KERNEL32 functions and heap: after changing one, change the
+  other and run `python tools/wccemu.py --check` (all 609 objects identical on Dec 26 2026).
 - The compiler always sees the repo as `Z:\fr3-re`, the same length as on Windows, and its heap is laid out as Windows does it
   (`VirtualAlloc` gives the lowest free address). Without that second part `ui_track.c` and `model.c` fell on the other side of
   the `imul`/shift edge. Checked Dec 26 2026: functions.csv and symbols.csv of a full run are identical to those from Windows.

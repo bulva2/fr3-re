@@ -72,8 +72,9 @@ Not committed: the compiler (`3rdparty/`), Ghidra and its project (`tools/ghidra
 
 Only needed on macOS; nothing changes on Windows and Linux.
 
-No Windows, Wine or virtual machine needed: `tools/wccemu.py` runs the original `wcc386.exe` in a CPU emulator (Unicorn),
-and `match.py` uses it by itself. A full run gives the same `docs/functions.csv` as on Windows. After steps 1 and 2:
+No Windows, Wine or virtual machine needed: `tools/wccemu.py` runs the original `wcc386.exe` through Rosetta 2 (with the Xcode command line
+tools installed) or, some 30 times slower, in a CPU emulator (Unicorn), and `match.py` uses it by itself. A full run gives the same
+`docs/functions.csv` as on Windows. After steps 1 and 2:
 
 ```sh
 uv venv --python 3.13 tools/.venv
