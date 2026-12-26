@@ -151,26 +151,36 @@ void end_font_loading_system(void)
 // FUNCTION: 0x41e680
 void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int width, int height, float weight, int italics)
 {
-	FILE *data_file;
-	int texture_height;
 	int screen_index;
-	RGB_COLOUR colour;
-	int finished;
+	unsigned char pixel;
 	int character_count;
-	int found;
-	int font_offset;
-	int y;
-	int x;
-	int character_x;
-	FONT_DATABASE_HEADER *header;
-	FONT_DATABASE_HEADER *headers;
-	FONT_TYPE *new_font;
-	SCREEN *previous_screen;
+	SCREEN *screen;
 	int number_of_screens;
 	int character_y;
+	int kerning_found;
+	RGB_COLOUR colour;
+	FONT_DATABASE_HEADER *headers;
+	int unicode_value;
+	FONT_DATABASE_HEADER *header;
+	SCREEN *previous_screen;
+	int x;
 	int texture_width;
+	FILE *data_file;
+	int hash_value;
+	int y;
+	int font_offset;
+	int texture_height;
+	int character_width;
 	int number_of_characters;
+	int kerning_count;
+	FONT_CHARACTER *new_char;
+	int found;
+	FONT_TYPE *new_font;
 	int count;
+	int character_x;
+	int character_height;
+	int limited;
+	int finished;
 
 	number_of_characters = 0;
 	if (!get_font_system_initialised())
@@ -189,8 +199,8 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	new_font->font_source_weight = weight;
 	new_font->font_italics = italics;
 	new_font->font_style = font_style;
-	for (count = 0; count < FONT_CHARACTER_HASH_TABLE_SIZE; count++)
-		new_font->character_hash_table[count] = NULL;
+	for (character_count = 0; character_count < FONT_CHARACTER_HASH_TABLE_SIZE; character_count++)
+		new_font->character_hash_table[character_count] = NULL;
 
 	found = 0;
 	font_offset = -1;
@@ -202,18 +212,18 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		headers = load_file_to_memory(font_system_memory_pool, font_header_filename, NULL, 0, 0);
 		for (count = 0; count < number_of_fonts; count++)
 		{
-			if (!stricmp(headers[count].typename, typename) && headers[count].font_source_height == height &&
-				headers[count].font_source_width == width && (float)fabs(headers[count].font_source_weight - weight) < 0.001 &&
-				headers[count].font_style == font_style && headers[count].font_italics == italics)
+			header = &headers[count];
+			if (!stricmp(header->typename, typename) && header->font_source_height == height &&
+				header->font_source_width == width && (float)fabs(header->font_source_weight - weight) < 0.001 &&
+				header->font_style == font_style && header->font_italics == italics)
 			{
 				found = 1;
 				font_offset = count;
-				number_of_characters = headers[count].number_of_characters;
+				number_of_characters = header->number_of_characters;
 				break;
 			}
 		}
 		free_file_memory(font_system_memory_pool, headers);
-		headers = NULL;
 	}
 	if (!found)
 	{
@@ -225,7 +235,8 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	headers = load_file_to_memory(font_system_memory_pool, font_header_filename, NULL, 0, 0);
 	data_file = safe_fopen(font_data_filename, "rb");
 	previous_screen = func_417f90();
-	header = &headers[font_offset];
+	header = headers;
+	header += font_offset;
 	new_font->font_width = header->font_character_maximum_width;
 	new_font->font_height = header->font_character_maximum_height;
 	new_font->number_of_kerning_pairs = header->number_of_kerning_pairs;
@@ -248,12 +259,13 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		else if (texture_width > texture_height)
 			texture_height *= 2;
 		else
-			texture_width *= 2;
+			texture_width += texture_width;
 	}
 	number_of_screens = 1;
 	if (texture_width > data_5b6698 || texture_height > data_5b6694)
 	{
-		texture_width = CLAMP(texture_width, 0, data_5b6698);
+		limited = CLAMP(texture_width, 0, data_5b6698);
+		texture_width = limited;
 		texture_height = CLAMP(texture_height, 0, data_5b6694);
 		number_of_screens = number_of_characters / ((texture_width / new_font->font_width) * (texture_height / new_font->font_height)) + 1;
 	}
@@ -276,15 +288,8 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	safe_fseek(data_file, headers[font_offset].graphic_data_offset, SEEK_SET);
 	for (character_count = 0; character_count < number_of_characters; character_count++)
 	{
-		int unicode_value;
 		float u;
-		int character_width;
-		int kerning_found;
-		int hash_value;
 		float v;
-		int kerning_count;
-		FONT_CHARACTER *new_char;
-		int character_height;
 
 		safe_fread(&unicode_value, sizeof(int), 1, data_file);
 		safe_fread(&character_width, sizeof(int), 1, data_file);
@@ -312,14 +317,15 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		}
 		if (kerning_found)
 		{
-			while (kerning_count < new_font->number_of_kerning_pairs && new_font->kerning_pairs[kerning_count].first == unicode_value)
-				kerning_count++;
+			for (; kerning_count < new_font->number_of_kerning_pairs && new_font->kerning_pairs[kerning_count].first == unicode_value; kerning_count++)
+				;
 			while (kerning_count < new_font->number_of_kerning_pairs)
 				kerning_count++;
 		}
 		if (unicode_value != ' ')
 		{
-			func_417f70(new_font->screens[screen_index]);
+			screen = new_font->screens[screen_index];
+			func_417f70(screen);
 			func_417dc0(data_58cf68, 0);
 			for (character_y = 0; character_y < character_height; character_y++)
 			{
@@ -327,7 +333,6 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 				{
 					if (font_style == FONT_STYLE_OUTLINE)
 					{
-						unsigned char pixel;
 
 						safe_fread(&pixel, 1, 1, data_file);
 						if (pixel >= 0x80)
@@ -359,8 +364,8 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		}
 		u = (float)x / (float)texture_width;
 		v = (float)y / (float)texture_height;
-		u -= 1.0f / (texture_width * 2);
-		v -= 1.0f / (texture_width * 2);
+		u = u - 1.0f / (texture_width * 2);
+		v = v - 1.0f / (texture_width * 2);
 		new_char->width = character_width;
 		new_char->height = character_height;
 		new_char->screen_index = screen_index;
@@ -369,7 +374,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		new_char->valid = 1;
 		if (data_5b6684)
 		{
-			new_char->u2 = u + (float)character_width / (float)texture_width;
+			new_char->u2 = (float)character_width / (float)texture_width + u;
 			new_char->v2 = v + (float)character_height / (float)texture_height;
 		}
 		else
