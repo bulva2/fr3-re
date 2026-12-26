@@ -44,7 +44,7 @@ typedef struct
 } NEW_PARTICLE;
 
 extern float data_58fec4;
-extern void FUN_0042ae70(VECTOR *v, float a, float b);
+extern void func_42ae70(VECTOR *v, float a, float b);
 
 PARTICLE_EMITTER *first_particle_emitter = NULL;
 
@@ -520,7 +520,7 @@ void create_particle(PARTICLE_EMITTER_TYPE *type, NEW_PARTICLE *new_particle, fl
 		attitude.position.y = 0.0f;
 		attitude.position.z = 0.0f;
 		attitude.position.w = 1.0f;
-		FUN_0042ae70(&velocity, heading, pitch);
+		func_42ae70(&velocity, heading, pitch);
 		VECTOR_SCALE(velocity, new_particle->speed);
 		multiply_4d_matrix_vector(&particle->velocity, &attitude, &velocity);
 	}
