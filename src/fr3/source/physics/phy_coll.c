@@ -302,10 +302,11 @@ void collision_check_with_ground(RIGID_BODY *rb, float delta_time)
 // FUNCTION: 0x501be0
 void collision_check_sphere_with_ground(RIGID_BODY *rb, float delta_time)
 {
-	int loop;
-	int point;
 	int lowest_index = 0;
 	float greatest_penetration = LARGEST_FLOAT;
+	VECTOR world_point;
+	int loop;
+	float sphere_penetration_depth;
 	unsigned char collision_flags[NUMBER_OF_COLLISION_POINTS];
 
 	rb->collided_count = 0;
@@ -313,26 +314,24 @@ void collision_check_sphere_with_ground(RIGID_BODY *rb, float delta_time)
 		collision_flags[loop] = 0;
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
-		VECTOR world_point;
-		float sphere_penetration_depth;
-
 		VECTOR_ADD(world_point, *rb->position, rb->collision_points[loop].world_position);
 		rb->collision_points[loop].terrain_elevation_point.x = world_point.x;
 		rb->collision_points[loop].terrain_elevation_point.z = world_point.z;
 		sphere_penetration_depth = world_point.y - rb->collision_points[loop].terrain_elevation_point.y;
 		collision_flags[loop] = 0;
-		if (sphere_penetration_depth > 0.02f)
-			continue;
-		if (sphere_penetration_depth > 0.02f)
-			collision_flags[loop] = 0;
-		else
+		if (sphere_penetration_depth <= 0.02f)
 		{
-			collision_flags[loop] = 1;
-			rb->collided_count++;
-			if (sphere_penetration_depth < greatest_penetration)
+			if (sphere_penetration_depth > 0.02f)
+				collision_flags[loop] = 0;
+			else
 			{
-				greatest_penetration = sphere_penetration_depth;
-				lowest_index = loop;
+				collision_flags[loop] = 1;
+				rb->collided_count++;
+				if (sphere_penetration_depth < greatest_penetration)
+				{
+					greatest_penetration = sphere_penetration_depth;
+					lowest_index = loop;
+				}
 			}
 		}
 	}
@@ -340,10 +339,10 @@ void collision_check_sphere_with_ground(RIGID_BODY *rb, float delta_time)
 		VECTOR_SCALE_ADD(*rb->position, rb->collision_points[lowest_index].terrain_normal, -greatest_penetration, *rb->position);
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 		rb->collision_points[loop].terrain_collision = 0;
-	for (point = 0; point < rb->number_of_collision_points; point++)
+	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
-		if (collision_flags[point])
-			resolve_ground_collision(rb, &rb->collision_points[point], &rb->collision_points[point].world_position);
+		if (collision_flags[loop])
+			resolve_ground_collision(rb, &rb->collision_points[loop], &rb->collision_points[loop].world_position);
 	}
 }
 
@@ -2179,24 +2178,39 @@ int func_507de0(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *new_position)
 // FUNCTION: 0x507eb0
 void play_rigid_body_collision_effects(RIGID_BODY *rb1, RIGID_BODY *rb2, VECTOR entry_point, VECTOR normal)
 {
-	float force = vector_xyz_dot_product_function(&normal, rb1->velocity);
+	float force;
+	float volume;
+	CAR_STATE *rb_data;
 
-	force = (float)fabs(force - vector_xyz_dot_product_function(&normal, rb2->velocity));
+	force = vector_xyz_dot_product_function(&normal, rb1->velocity);
+	force -= vector_xyz_dot_product_function(&normal, rb2->velocity);
+	force = (float)fabs(force);
 	if (rb1->en->type == ENTITY_TYPE_CAR)
 	{
-		CAR_STATE *rb_data = RB_DATA_PTR(rb1->id);
-
+		rb_data = RB_DATA_PTR(rb1->id);
 		rb_data->car_collision = 1;
 		if (rb2->en->type == ENTITY_TYPE_CAR)
 		{
 			if (!rb_data->collision_timer)
 			{
 				if (force < 3.0f)
-					play_any_sound(RANDOM_NUMBER() % 2 + 14, &entry_point, rb1->velocity, CLAMP(force / 3.0f, 0, 1.0f));
+				{
+					volume = force / 3.0f;
+					volume = CLAMP(volume, 0, 1.0f);
+					play_any_sound(RANDOM_NUMBER() % 2 + 14, &entry_point, rb1->velocity, volume);
+				}
 				else if (force < 10.0f)
-					play_any_sound(RANDOM_NUMBER() % 2 + 16, &entry_point, rb1->velocity, CLAMP(force / 10.0f, 0.8f, 1.0f));
+				{
+					volume = force / 10.0f;
+					volume = CLAMP(volume, 0.8f, 1.0f);
+					play_any_sound(RANDOM_NUMBER() % 2 + 16, &entry_point, rb1->velocity, volume);
+				}
 				else
-					play_any_sound(RANDOM_NUMBER() % 2 + 12, &entry_point, rb1->velocity, CLAMP(force / 17.0f, 1.0f, 1.0f));
+				{
+					volume = force / 17.0f;
+					volume = CLAMP(volume, 1.0f, 1.0f);
+					play_any_sound(RANDOM_NUMBER() % 2 + 12, &entry_point, rb1->velocity, volume);
+				}
 				start_car_collision_vibration(rb1, rb2, force);
 				start_car_collision_vibration(rb2, rb1, force);
 				rb_data->collision_timer = 0.5f;
@@ -2209,11 +2223,12 @@ void play_rigid_body_collision_effects(RIGID_BODY *rb1, RIGID_BODY *rb2, VECTOR 
 	if (rb2->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)rb2->en->data)->control_type == CONTROL_TYPE_PLAYER &&
 		rb1->en->type == ENTITY_TYPE_OBSTACLE)
 	{
-		CAR_STATE *rb_data = RB_DATA_PTR(rb2->id);
-
+		rb_data = RB_DATA_PTR(rb2->id);
 		if (!rb_data->collision_timer)
 		{
-			play_any_sound(RANDOM_NUMBER() % 3 + 9, &entry_point, rb1->velocity, CLAMP(force * 0.1f, 0, 1.0f));
+			volume = force / 10.0f;
+			volume = CLAMP(volume, 0, 1.0f);
+			play_any_sound(RANDOM_NUMBER() % 3 + 9, &entry_point, rb1->velocity, volume);
 			start_car_collision_vibration(rb1, rb2, force);
 			rb_data->collision_timer = 0.2f;
 		}
