@@ -158,9 +158,33 @@ typedef struct
 	TEXTURE_COORDINATE uv[4];
 } BLOOM_VERTEX;
 
+FULLSCREEN_EFFECT_HANDLE screen_effect;
+int screen_target_released;
+float heat_haze_sine_table[HAZE_SINE_STEPS];
+int heat_haze_texture_width;
+int heat_haze_texture_height;
+D3D_TEXTURE *haze_render_target_texture;
+D3D_TEXTURE *haze_render_target_surface;
+unsigned char heat_haze_alpha;
+
+int active_3d_effects = 0;
+int disabled_3d_effects = 0;
+D3D_BUFFER *heat_haze_vertices = NULL;
+int heat_haze_sine_index = 0;
+int heat_haze_cosine_index = 0;
+float heat_haze_sine_time = 0.0f;
+float heat_haze_cosine_time = 0.0f;
+float heat_haze_strength = 2.0f;
+float heat_haze_depth = 25.0f;
+D3D_TEXTURE *depth_of_field_surface = NULL;
+D3D_TEXTURE *depth_of_field_texture = NULL;
+float depth_of_field_depth = 150.0f;
+int bloom_enabled = 1;
+int bloom_width = 0;
+int bloom_height = 0;
+
 extern D3D_STATE data_5b36f4;
 extern VECTOR pixel_shader_constants[];
-
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern int func_4144f0(void);
 extern void create_screen_target(void);
@@ -185,6 +209,18 @@ extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuff
 extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 extern void multiply_4d_matrix_vector(VECTOR *result, VIEWPOINT *m, VECTOR *v);
 
+D3D_TEXTURE *bloom_textures[NUMBER_OF_BLOOM_LEVELS];
+D3D_TEXTURE *bloom_surfaces[NUMBER_OF_BLOOM_LEVELS];
+D3D_BUFFER *bloom_vertices[NUMBER_OF_BLOOM_BUFFERS];
+float heat_haze_u_offsets[HAZE_ROWS + 1];
+float heat_haze_v_offsets[HAZE_ROWS + 1];
+float heat_haze_cosine_table[HAZE_COSINE_STEPS];
+float depth_of_field_strength;
+int depth_of_field_texture_width;
+int depth_of_field_texture_height;
+FULLSCREEN_EFFECT_HANDLE pixel_shader_effect;
+int bloom_vertex_buffer_index;
+
 void release_3d_effect_textures(void);
 void restore_3d_effect_textures(void);
 void create_heat_haze_textures(void);
@@ -197,42 +233,6 @@ void draw_depth_of_field(float depth);
 void create_bloom_textures(void);
 void release_bloom_textures(void);
 void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offset, float u, float v, RGB_COLOUR colour, RGB_COLOUR specular);
-
-int active_3d_effects = 0;
-int disabled_3d_effects = 0;
-D3D_BUFFER *heat_haze_vertices = NULL;
-int heat_haze_sine_index = 0;
-int heat_haze_cosine_index = 0;
-float heat_haze_sine_time = 0.0f;
-float heat_haze_cosine_time = 0.0f;
-float heat_haze_strength = 2.0f;
-float heat_haze_depth = 25.0f;
-D3D_TEXTURE *depth_of_field_surface = NULL;
-D3D_TEXTURE *depth_of_field_texture = NULL;
-float depth_of_field_depth = 150.0f;
-int bloom_enabled = 1;
-int bloom_width = 0;
-int bloom_height = 0;
-
-D3D_TEXTURE *bloom_textures[NUMBER_OF_BLOOM_LEVELS];
-D3D_TEXTURE *bloom_surfaces[NUMBER_OF_BLOOM_LEVELS];
-D3D_BUFFER *bloom_vertices[NUMBER_OF_BLOOM_BUFFERS];
-float heat_haze_x_offsets[HAZE_ROWS + 1];
-float depth_of_field_strength;
-int depth_of_field_width;
-FULLSCREEN_EFFECT_HANDLE shader_effect;
-int depth_of_field_height;
-int bloom_buffer;
-float heat_haze_cosine[HAZE_COSINE_STEPS];
-float heat_haze_y_offsets[HAZE_ROWS + 1];
-D3D_TEXTURE *heat_haze_surface;
-int screen_target_released;
-FULLSCREEN_EFFECT_HANDLE screen_effect;
-float heat_haze_sine[HAZE_SINE_STEPS];
-int heat_haze_width;
-int heat_haze_height;
-D3D_TEXTURE *heat_haze_texture;
-unsigned char heat_haze_alpha;
 
 // FUNCTION: 0x44ad50
 void func_44ad50(void)
@@ -342,39 +342,39 @@ void create_heat_haze_textures(void)
 	angle = 0.0f;
 	for (loop = 0; loop < HAZE_SINE_STEPS; loop++)
 	{
-		heat_haze_sine[loop] = (float)sin(angle);
+		heat_haze_sine_table[loop] = (float)sin(angle);
 		angle += (float)(2.0 * PI / HAZE_SINE_STEPS);
 	}
 	angle = 0.0f;
 	for (loop = 0; loop < HAZE_COSINE_STEPS; loop++)
 	{
-		heat_haze_cosine[loop] = (float)cos(angle);
+		heat_haze_cosine_table[loop] = (float)cos(angle);
 		angle += (float)(2.0 * PI / HAZE_COSINE_STEPS);
 	}
 	heat_haze_vertices = create_d3d_vertex_buffer((application_video_width + HAZE_COLUMN_WIDTH - 1) / HAZE_COLUMN_WIDTH * (HAZE_ROWS + 1) * 6 * sizeof(HAZE_VERTEX),
 		D3DUSAGE_DYNAMIC_WRITEONLY, HAZE_VERTEX_FORMAT, 0);
 	if (data_5b36f4.odd_sized_textures)
 	{
-		heat_haze_width = application_video_width;
-		heat_haze_height = application_video_height;
+		heat_haze_texture_width = application_video_width;
+		heat_haze_texture_height = application_video_height;
 	}
 	else
 	{
-		heat_haze_width = roundup_pow2(application_video_width);
-		heat_haze_height = roundup_pow2(application_video_height);
+		heat_haze_texture_width = roundup_pow2(application_video_width);
+		heat_haze_texture_height = roundup_pow2(application_video_height);
 	}
-	if (!create_d3d_texture(heat_haze_width, heat_haze_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_R5G6B5, 0, &heat_haze_texture))
+	if (!create_d3d_texture(heat_haze_texture_width, heat_haze_texture_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_R5G6B5, 0, &haze_render_target_texture))
 	{
 #line 555 "\modules5\3d\pc\3deffect.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to create render target texture for special effects");
-		heat_haze_surface = NULL;
-		heat_haze_texture = NULL;
+		haze_render_target_texture = NULL;
+		haze_render_target_surface = NULL;
 	}
-	else if (heat_haze_texture->lpVtbl->GetSurfaceLevel(heat_haze_texture, 0, &heat_haze_surface) < 0)
+	else if (haze_render_target_texture->lpVtbl->GetSurfaceLevel(haze_render_target_texture, 0, &haze_render_target_surface) < 0)
 	{
-		heat_haze_texture = NULL;
-		heat_haze_surface = NULL;
+		haze_render_target_texture = NULL;
+		haze_render_target_surface = NULL;
 	}
 }
 
@@ -386,15 +386,15 @@ void release_heat_haze_textures(void)
 		release_d3d_vertex_buffer(heat_haze_vertices);
 		heat_haze_vertices = NULL;
 	}
-	if (heat_haze_texture)
+	if (haze_render_target_texture)
 	{
-		release_d3d_texture(heat_haze_texture);
-		heat_haze_texture = NULL;
+		release_d3d_texture(haze_render_target_texture);
+		haze_render_target_texture = NULL;
 	}
-	if (heat_haze_surface)
+	if (haze_render_target_surface)
 	{
-		release_d3d_surface(heat_haze_surface);
-		heat_haze_surface = NULL;
+		release_d3d_surface(haze_render_target_surface);
+		haze_render_target_surface = NULL;
 	}
 }
 
@@ -469,7 +469,7 @@ void draw_heat_haze(void)
 	float texture_u;
 	float texture_v;
 
-	if (!heat_haze_surface)
+	if (!haze_render_target_surface)
 		return;
 	position.x = 0.0f;
 	position.y = 0.0f;
@@ -498,7 +498,7 @@ void draw_heat_haze(void)
 	set_d3d_render_state_without_flush(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 	set_d3d_render_state_without_flush(D3DRS_ALPHATESTENABLE, 0);
 	set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
-	if (!set_d3d_render_target(heat_haze_surface, NULL))
+	if (!set_d3d_render_target(haze_render_target_surface, NULL))
 		return;
 	if (screen)
 		set_d3d_texture(0, screen->texture);
@@ -539,8 +539,8 @@ void draw_heat_haze(void)
 	cosine_index = heat_haze_cosine_index;
 	for (row = 0; row <= HAZE_ROWS; row++)
 	{
-		heat_haze_x_offsets[row] = heat_haze_sine[sine_index];
-		heat_haze_y_offsets[row] = heat_haze_cosine[sine_index];
+		heat_haze_u_offsets[row] = heat_haze_sine_table[sine_index];
+		heat_haze_v_offsets[row] = heat_haze_cosine_table[sine_index];
 		sine_index++;
 		if (sine_index >= HAZE_SINE_STEPS)
 			sine_index = 0;
@@ -563,15 +563,15 @@ void draw_heat_haze(void)
 		{
 			time = row * 3.0f / HAZE_ROWS;
 			fade = *(int *)&time < 0x3f800000 ? time : 1.0f;
-			previous_x = heat_haze_x_offsets[row];
-			next_x = (RANDOM_NUMBER() - 0x4000) / 16384.0f * 0.5f + heat_haze_sine[sine_index];
+			previous_x = heat_haze_u_offsets[row];
+			next_x = (RANDOM_NUMBER() - 0x4000) / 16384.0f * 0.5f + heat_haze_sine_table[sine_index];
 			left_x_offset = fade * previous_x * heat_haze_strength * 0.8f;
 			right_x_offset = fade * next_x * heat_haze_strength * 0.8f;
 			sine_index++;
 			if (sine_index >= HAZE_SINE_STEPS)
 				sine_index = 0;
-			previous_y = heat_haze_y_offsets[row];
-			next_y = (RANDOM_NUMBER() - 0x4000) / 16384.0f * 0.5f + heat_haze_cosine[cosine_index];
+			previous_y = heat_haze_v_offsets[row];
+			next_y = (RANDOM_NUMBER() - 0x4000) / 16384.0f * 0.5f + heat_haze_cosine_table[cosine_index];
 			left_y_offset = fade * previous_y * heat_haze_strength * 0.8f;
 			right_y_offset = fade * next_y * heat_haze_strength * 0.8f;
 			cosine_index++;
@@ -603,8 +603,8 @@ void draw_heat_haze(void)
 			vertex++;
 			y1 += row_height;
 			v1 += row_v;
-			heat_haze_y_offsets[row] = next_y;
-			heat_haze_x_offsets[row] = next_x;
+			heat_haze_v_offsets[row] = next_y;
+			heat_haze_u_offsets[row] = next_x;
 		}
 		x += column_width;
 		u += column_u;
@@ -676,8 +676,8 @@ void draw_heat_haze(void)
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
 	set_d3d_render_state_without_flush(D3DRS_ZENABLE, 1);
-	texture_u = float_width / heat_haze_width;
-	texture_v = float_height / heat_haze_height;
+	texture_u = float_width / heat_haze_texture_width;
+	texture_v = float_height / heat_haze_texture_height;
 	polygon[0].u = 0.0f;
 	polygon[0].v = 0.0f;
 	polygon[1].u = texture_u;
@@ -687,7 +687,7 @@ void draw_heat_haze(void)
 	polygon[3].u = 0.0f;
 	polygon[3].v = texture_v;
 	colour.a = heat_haze_alpha;
-	set_d3d_texture(0, heat_haze_texture);
+	set_d3d_texture(0, haze_render_target_texture);
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
 	func_414f20();
 }
@@ -713,18 +713,18 @@ void create_depth_of_field_textures(void)
 
 	if (data_5b36f4.odd_sized_textures)
 	{
-		depth_of_field_width = application_video_width / 2;
-		depth_of_field_height = application_video_height / 2;
+		depth_of_field_texture_width = application_video_width / 2;
+		depth_of_field_texture_height = application_video_height / 2;
 	}
 	else
 	{
-		depth_of_field_width = roundup_pow2(application_video_width / 2);
-		depth_of_field_height = roundup_pow2(application_video_height / 2);
+		depth_of_field_texture_width = roundup_pow2(application_video_width / 2);
+		depth_of_field_texture_height = roundup_pow2(application_video_height / 2);
 	}
 	format = D3DFMT_R5G6B5;
 	if (data_5b36f4.number_of_bits > 16)
 		format = D3DFMT_X8R8G8B8;
-	if (!create_d3d_texture(depth_of_field_width, depth_of_field_height, 1, D3DUSAGE_RENDERTARGET, format, 0, &depth_of_field_texture))
+	if (!create_d3d_texture(depth_of_field_texture_width, depth_of_field_texture_height, 1, D3DUSAGE_RENDERTARGET, format, 0, &depth_of_field_texture))
 	{
 		depth_of_field_texture = NULL;
 		depth_of_field_surface = NULL;
@@ -897,8 +897,8 @@ void draw_depth_of_field(float depth)
 	polygon[2].i = polygon[1].i;
 	polygon[2].j = height + offset;
 	polygon[3].j = polygon[2].j;
-	u = width * 0.5f / depth_of_field_width;
-	v = height * 0.5f / depth_of_field_height;
+	u = width * 0.5f / depth_of_field_texture_width;
+	v = height * 0.5f / depth_of_field_texture_height;
 	polygon[0].u = 0.0f;
 	polygon[0].v = 0.0f;
 	polygon[1].u = u;
@@ -941,9 +941,9 @@ void create_shader_effect(void)
 {
 	if (data_5b36f4.pixel_shaders && data_5b36f4.odd_sized_textures)
 	{
-		shader_effect = create_fullscreen_effect(640, 480, 1, 4, 0x80, 3);
-		set_fullscreen_effect_vertex_shader(shader_effect, 14, 6);
-		set_fullscreen_effect_pixel_shader(shader_effect, 0);
+		pixel_shader_effect = create_fullscreen_effect(640, 480, 1, 4, 0x80, 3);
+		set_fullscreen_effect_vertex_shader(pixel_shader_effect, 14, 6);
+		set_fullscreen_effect_pixel_shader(pixel_shader_effect, 0);
 		pixel_shader_constants[2].x = 0.0f;
 		pixel_shader_constants[2].y = 0.0f;
 		pixel_shader_constants[2].z = 0.0f;
@@ -1182,7 +1182,7 @@ void create_bloom_textures(void)
 				else
 					bloom_textures[level]->lpVtbl->GetSurfaceLevel(bloom_textures[level], 0, &bloom_surfaces[level]);
 			}
-			bloom_buffer = 0;
+			bloom_vertex_buffer_index = 0;
 			for (level = 0; level < NUMBER_OF_BLOOM_BUFFERS; level++)
 				bloom_vertices[level] = create_d3d_vertex_buffer(BLOOM_QUADS * 4 * sizeof(BLOOM_VERTEX), D3DUSAGE_DYNAMIC_WRITEONLY, BLOOM_VERTEX_FORMAT, 0);
 			break;
@@ -1262,7 +1262,7 @@ void func_44cc40(RGB_COLOUR bloom_colour)
 		width = roundup_pow2(application_video_width);
 		height = roundup_pow2(application_video_height);
 	}
-	vertices = lock_d3d_vertex_buffer(bloom_vertices[bloom_buffer], 0, 0, 1);
+	vertices = lock_d3d_vertex_buffer(bloom_vertices[bloom_vertex_buffer_index], 0, 0, 1);
 	vertex = 0;
 	for (level = 0; level < NUMBER_OF_BLOOM_LEVELS; level++)
 	{
@@ -1322,7 +1322,7 @@ void func_44cc40(RGB_COLOUR bloom_colour)
 	specular.a = 0xff;
 	last_quad = vertex;
 	set_bloom_quad(&vertices[last_quad], width, height, -0.5f, 0.0f, 0.0f, colour, specular);
-	unlock_d3d_vertex_buffer(bloom_vertices[bloom_buffer]);
+	unlock_d3d_vertex_buffer(bloom_vertices[bloom_vertex_buffer_index]);
 	set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
 	set_d3d_render_state_without_flush(D3DRS_CLIPPING, 0);
 	set_d3d_render_state_without_flush(D3DRS_SHADEMODE, 2);
@@ -1331,7 +1331,7 @@ void func_44cc40(RGB_COLOUR bloom_colour)
 	set_d3d_render_state_without_flush(D3DRS_ZWRITEENABLE, 0);
 	set_d3d_render_state_without_flush(D3DRS_SPECULARENABLE, 0);
 	set_d3d_render_state_without_flush(D3DRS_ALPHATESTENABLE, 0);
-	set_d3d_stream(0, bloom_vertices[bloom_buffer], sizeof(BLOOM_VERTEX));
+	set_d3d_stream(0, bloom_vertices[bloom_vertex_buffer_index], sizeof(BLOOM_VERTEX));
 	set_d3d_indices(NULL, 0);
 	func_416a90(1);
 	set_d3d_vertex_format(BLOOM_VERTEX_FORMAT);
@@ -1471,9 +1471,9 @@ void func_44cc40(RGB_COLOUR bloom_colour)
 	set_d3d_render_state_without_flush(D3DRS_ALPHATESTENABLE, 1);
 	set_d3d_render_state_without_flush(D3DRS_ALPHABLENDENABLE, 0);
 	set_d3d_texture(0, NULL);
-	bloom_buffer++;
-	while (bloom_buffer >= NUMBER_OF_BLOOM_BUFFERS)
-		bloom_buffer -= NUMBER_OF_BLOOM_BUFFERS;
+	bloom_vertex_buffer_index++;
+	while (bloom_vertex_buffer_index >= NUMBER_OF_BLOOM_BUFFERS)
+		bloom_vertex_buffer_index -= NUMBER_OF_BLOOM_BUFFERS;
 }
 
 /* A square over the whole target, with the four texture coordinates one step (u, v) away from each corner. */
