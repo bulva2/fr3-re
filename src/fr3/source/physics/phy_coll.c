@@ -1521,9 +1521,10 @@ void func_505c70(void)
 		{
 			current_rb = (RIGID_BODY *)(list_element + 1);
 			current_rb_data = RB_DATA_PTR(current_rb->id);
-			sector = -1;
 			current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
-			sector_en = func_4eaeb0(interpolant = current_rb_data->interpolant, sector);
+			interpolant = current_rb_data->interpolant;
+			sector_en = func_4eaeb0(interpolant, -1);
+			sector = -1;
 			while (sector_en && sector <= 1)
 			{
 				obstacle_en = fn_get_entity_first_child[sector_en->type][LIST_TYPE_OBSTACLE](sector_en, LIST_TYPE_OBSTACLE);
@@ -2224,9 +2225,10 @@ void play_rigid_body_collision_effects(RIGID_BODY *rb1, RIGID_BODY *rb2, VECTOR 
 // FUNCTION: 0x508280
 void play_wall_collision_effects(RIGID_BODY *rb, VECTOR collision_point, VECTOR normal, int boundary_type)
 {
-	struct CAR_CONTROL_STRUCT *car_model;
 	float force;
+	float speed;
 	CAR_STATE *rb_data;
+	struct CAR_CONTROL_STRUCT *car_model;
 	float volume;
 
 	if (rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)rb->en->data)->control_type == CONTROL_TYPE_PLAYER)
@@ -2241,7 +2243,8 @@ void play_wall_collision_effects(RIGID_BODY *rb, VECTOR collision_point, VECTOR 
 				if (force < 1.0f)
 				{
 					volume = force * 1.0f;
-					play_any_sound(RANDOM_NUMBER() % 2 + 14, &collision_point, rb->velocity, CLAMP(volume, 0, 1.0f));
+					volume = CLAMP(volume, 0, 1.0f);
+					play_any_sound(RANDOM_NUMBER() % 2 + 14, &collision_point, rb->velocity, volume);
 				}
 				else if (force < 3.0f)
 				{
@@ -2252,7 +2255,8 @@ void play_wall_collision_effects(RIGID_BODY *rb, VECTOR collision_point, VECTOR 
 				else
 				{
 					volume = force / 5.0f;
-					play_any_sound(RANDOM_NUMBER() % 2 + 12, &collision_point, rb->velocity, CLAMP(volume, 1.0f, 1.0f));
+					volume = CLAMP(volume, 1.0f, 1.0f);
+					play_any_sound(RANDOM_NUMBER() % 2 + 12, &collision_point, rb->velocity, volume);
 				}
 				rb_data->collision_timer = 0.5f;
 				if (get_replay_mode() != REPLAY_MODE_PLAYING)
@@ -2260,7 +2264,8 @@ void play_wall_collision_effects(RIGID_BODY *rb, VECTOR collision_point, VECTOR 
 					int player_id;
 
 					player_id = gameplay_get_car_player_id(rb->en);
-					if ((float)fabs(((CAR_ENTITY *)rb->en->data)->speed) > 2.0f)
+					speed = (float)fabs(((CAR_ENTITY *)rb->en->data)->speed);
+					if (speed > 2.0f)
 					{
 						player_id = gameplay_get_car_player_id(rb->en);
 						if (force < 1.0f)
