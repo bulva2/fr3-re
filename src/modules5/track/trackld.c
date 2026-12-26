@@ -23,10 +23,37 @@
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
 #define MINIMUM_SUN_FLARE_SIZE 0.0001f
+#define HUGE_OBJECT_DISTANCE 768.0f			/* an object seen from further away belongs to no sector */
+#define MAXIMUM_DETAIL_OBJECTS_VIEW_DISTANCE 200.0f
 
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
+
+#define ALIGN_16(value) (((value) + 15) & ~15)
+#define SET_VECTOR(v, x_value, y_value, z_value) \
+	(v).x = x_value; \
+	(v).y = y_value; \
+	(v).z = z_value; \
+	(v).w = 1.0f
+
+/* sides of a sector that a point lies outside of */
+#define OUTCODE_X_MIN 1
+#define OUTCODE_Z_MIN 2
+#define OUTCODE_X_MAX 4
+#define OUTCODE_Z_MAX 8
+
+#define GET_OUTCODE(outcode, x, z) \
+	outcode = 0; \
+	if (x < xmin) \
+		outcode |= OUTCODE_X_MIN; \
+	if (x > xmax) \
+		outcode |= OUTCODE_X_MAX; \
+	if (z < zmin) \
+		outcode |= OUTCODE_Z_MIN; \
+	if (z > zmax) \
+		outcode |= OUTCODE_Z_MAX
 
 typedef struct
 {
@@ -59,34 +86,64 @@ typedef struct
 	float zmax;
 } OBJECT_3D_BOUNDS;
 
-/* sides of a sector that a point lies outside of */
-#define OUTCODE_X_MIN 1
-#define OUTCODE_Z_MIN 2
-#define OUTCODE_X_MAX 4
-#define OUTCODE_Z_MAX 8
+/* one of the lines that hide what is behind them */
+struct TRACK_BOUNDARY_LINE
+{
+	object_3d_id_number type_id;
+	float x;
+	float z;
+	float x_direction;
+	float z_direction;
+	float length;
+	float reciprocal_length;
+};
 
 extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
 extern TRACK_OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
+extern char *get_object_3d_name_from_id(object_3d_id_number id);
+extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
+extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
+extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
+extern float get_object_3d_maximum_lod_distance(object_3d_id_number id);
+extern TRACK_OBJECT_INSTANCE *construct_3d_object_using_memory(object_3d_id_number id, char *memory, int *memory_size_used);
+extern int func_434510(object_3d_id_number object);
+extern float func_434530(object_3d_id_number object);
+extern void func_434670(TRACK_OBJECT_INSTANCE *instance, float time);
 extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number database_id, char *name);
 extern SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1,
 	float *distance2);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
+extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void reset_texture_list(TEXTURE_LIST *list);
 extern int get_texture_in_texture_list(TEXTURE_LIST *list, TEXTURE *texture);
 extern void add_texture_to_texture_list(TEXTURE_LIST *list, TEXTURE *texture);
+extern void reset_3d_ground_elevation_system(void);
+extern void build_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void destroy_track_sector_quadtree(TRACK_SECTOR *sector);
+extern void find_track_particle_effects(void);
+extern void create_track_particle_emitters(void);
 extern void destroy_track_particle_emitters(void);
 extern void initialise_leaf_areas(int number);
 extern void deinitialise_leaf_areas(void);
 extern void reset_leaf_area(int area);
 extern void set_leaf_area(int area, VECTOR *position, VECTOR *width, VECTOR *height, VECTOR *length);
 extern void set_number_of_leaf_areas(int number);
+extern void set_snow_density(float density);
 extern unsigned int func_4144f0(void);
 
+void func_4619d0(void);
+void func_461960(void);
+void initialise_track_light_areas(void);
 int is_light_triangle_in_sector(int outcode, float *x, float *z, float xmin, float zmin, float xmax, float zmax);
+void initialise_track_lighting_conditions(void);
+void initialise_track_environment_configuration(char *trackname);
+void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene);
+void initialise_track_objects_texture_transforms(void);
 void initialise_track_animated_textures(void);
+void initialise_track_light_flares(void);
+void initialise_track_leaf_areas(void);
 
 int track_particle_effects_enabled = 1;
 
@@ -94,6 +151,912 @@ int track_particle_effects_enabled = 1;
 void set_track_particle_effects_enabled(int enabled)
 {
 	track_particle_effects_enabled = enabled;
+}
+
+// FUNCTION: 0x45e840
+void func_45e840(char *trackname, int single_player)
+{
+	int x;
+	int z;
+	int count;
+	int size;
+	int track_objects_memory_required = 0;
+	int huge_objects_memory_required;
+	int moveable_objects_memory_required;
+	int animating_objects_memory_required;
+	int track_headers_memory_required;
+	char *track_memory_ptr;
+	char *huge_objects_ptr;
+	char *animating_objects_ptr;
+	char *moveable_objects_ptr;
+	char name[256];
+	float world_x_min;
+	float world_x_max;
+	float world_z_min;
+	float world_z_max;
+	float detail_objects_maximum_view_distance;
+
+	reset_3d_ground_elevation_system();
+	func_4619d0();
+	if (!trackname)
+	{
+#line 137 "\modules5\track\trackld.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("TRACKINI: Load Track called with NULL Track Parameter");
+	}
+	safe_strcpy(track_data.track_name, sizeof(track_data.track_name), trackname);
+	track_data.single_player = single_player;
+	safe_sprintf(name, sizeof(name), "%s\\%s", get_track_base_directory(), trackname);
+	track_data.database_id = func_438740(track_data.database_memory_pool, name);
+	track_data.horizon_id = get_object_3d_id_from_name(track_data.database_id, "SKYDOME");
+	track_data.mini_horizon_id = get_object_3d_id_from_name(track_data.database_id, "MINI_SKYDOME");
+	safe_sprintf(name, sizeof(name), "%s_CUT_UP", trackname);
+	track_data.base_id = get_object_3d_id_from_name(track_data.database_id, name);
+	if (!OBJECT_3D_ID_VALID(track_data.base_id))
+	{
+#line 176 "\modules5\track\trackld.c"
+		set_error_location(__FILE__, __LINE__, 0); error_printf("Track %s does not have the correct track name in the export", trackname);
+	}
+	track_data.base_scene = func_4386b0(track_data.base_id);
+	if (track_data.base_scene)
+	{
+		TRACK_BOUNDARY_LINE *line;
+
+		track_occlusion_info.number_of_occluders = get_object_3d_number_of_boundary_lines(track_data.base_id);
+		line = get_object_3d_boundary_lines(track_data.base_id);
+		for (count = 0; count < track_occlusion_info.number_of_occluders; count++)
+		{
+			VECTOR direction;
+			VECTOR up;
+
+			track_occlusion_info.occluders[count].point1.x = line->x;
+			track_occlusion_info.occluders[count].point1.y = 0.0f;
+			track_occlusion_info.occluders[count].point1.z = line->z;
+			track_occlusion_info.occluders[count].point1.w = 0.0f;
+			track_occlusion_info.occluders[count].point2.x = line->x + line->x_direction * line->length;
+			track_occlusion_info.occluders[count].point2.y = 0.0f;
+			track_occlusion_info.occluders[count].point2.z = line->z + line->z_direction * line->length;
+			track_occlusion_info.occluders[count].point2.w = 0.0f;
+			direction.x = line->x_direction;
+			direction.y = 0.0f;
+			direction.z = line->z_direction;
+			direction.w = 0.0f;
+			up.x = 0.0f;
+			up.y = 1.0f;
+			up.z = 0.0f;
+			up.w = 0.0f;
+			vector_xyz_cross_product_function(&track_occlusion_info.occluders[count].normal, &direction, &up);
+			vector_xyz_normalise_function(&track_occlusion_info.occluders[count].normal, &track_occlusion_info.occluders[count].normal);
+			track_occlusion_info.occluders[count].normal_dot_point1 = vector_xyz_dot_product_function(&track_occlusion_info.occluders[count].point1,
+				&track_occlusion_info.occluders[count].normal);
+			track_occlusion_info.occluders[count].radius = vector_xyz_range(&track_occlusion_info.occluders[count].point1,
+				&track_occlusion_info.occluders[count].point2) * 0.5f;
+			line++;
+		}
+	}
+	safe_sprintf(name, sizeof(name), "%s_REFLECTION", trackname);
+	track_data.reflection_scene = NULL;
+	track_data.reflection_id = get_object_3d_id_from_name(track_data.database_id, name);
+	if (OBJECT_3D_ID_VALID(track_data.reflection_id))
+		track_data.reflection_scene = func_4386b0(track_data.reflection_id);
+	track_data.sector_size = 64.0f;
+	world_x_min = 0.0f;
+	world_x_max = 0.0f;
+	world_z_min = 0.0f;
+	world_z_max = 0.0f;
+	for (count = 0; count < track_data.base_scene->number_of_placements; count++)
+	{
+		if (count == 0)
+		{
+			world_x_min = track_data.base_scene->placements[count].x;
+			world_x_max = track_data.base_scene->placements[count].x;
+			world_z_min = track_data.base_scene->placements[count].z;
+			world_z_max = track_data.base_scene->placements[count].z;
+		}
+		get_object_3d_bounding_box(track_data.base_scene->placements[count].object);
+		if (track_data.base_scene->placements[count].y != 0.0f)
+			track_data.sector_size = track_data.base_scene->placements[count].y;
+		world_x_min = MIN(world_x_min, track_data.base_scene->placements[count].x);
+		world_x_max = MAX(world_x_max, track_data.base_scene->placements[count].x);
+		world_z_min = MIN(world_z_min, track_data.base_scene->placements[count].z);
+		world_z_max = MAX(world_z_max, track_data.base_scene->placements[count].z);
+	}
+	if (track_data.reflection_scene)
+	{
+		for (count = 0; count < track_data.reflection_scene->number_of_placements; count++)
+		{
+			world_x_min = MIN(world_x_min, track_data.reflection_scene->placements[count].x);
+			world_x_max = MAX(world_x_max, track_data.reflection_scene->placements[count].x);
+			world_z_min = MIN(world_z_min, track_data.reflection_scene->placements[count].z);
+			world_z_max = MAX(world_z_max, track_data.reflection_scene->placements[count].z);
+		}
+	}
+	track_data.sector_grid_width = (int)((world_x_max - world_x_min) / track_data.sector_size) + 1;
+	track_data.sector_grid_height = (int)((world_z_max - world_z_min) / track_data.sector_size) + 1;
+	world_x_min -= track_data.sector_size * 0.5f;
+	world_z_min -= track_data.sector_size * 0.5f;
+	track_data.sector_position_x = world_x_min;
+	track_data.sector_position_z = world_z_min;
+	track_data.number_of_sectors = track_data.sector_grid_width * track_data.sector_grid_height;
+	safe_sprintf(name, sizeof(name), "%s_OBJECTS", trackname);
+	track_data.objects_id = get_object_3d_id_from_name(track_data.database_id, name);
+	track_data.objects_scene = NULL;
+	if (OBJECT_3D_ID_VALID(track_data.objects_id))
+		track_data.objects_scene = func_4386b0(track_data.objects_id);
+	safe_sprintf(name, sizeof(name), "%s_ANIMATIONS", trackname);
+	track_data.animations_id = get_object_3d_id_from_name(track_data.database_id, name);
+	track_data.animations_scene = NULL;
+	if (OBJECT_3D_ID_VALID(track_data.animations_id))
+		track_data.animations_scene = func_4386b0(track_data.animations_id);
+	safe_sprintf(name, sizeof(name), "%s_PARTICLES", trackname);
+	*(object_3d_id_number *)&track_data.particles.id = get_object_3d_id_from_name(track_data.database_id, name);
+	track_data.particles.scene = NULL;
+	if (OBJECT_3D_ID_VALID(*(object_3d_id_number *)&track_data.particles.id))
+		track_data.particles.scene = (struct SCENE *)func_4386b0(*(object_3d_id_number *)&track_data.particles.id);
+	safe_sprintf(name, sizeof(name), "%s_LIGHT_FLARES", trackname);
+	track_data.light_flares_id = get_object_3d_id_from_name(track_data.database_id, name);
+	track_data.light_flares_scene = NULL;
+	if (OBJECT_3D_ID_VALID(track_data.light_flares_id))
+		track_data.light_flares_scene = func_4386b0(track_data.light_flares_id);
+	safe_sprintf(name, sizeof(name), "%s_FALLING_LEAVES", trackname);
+	track_data.falling_leaves_id = get_object_3d_id_from_name(track_data.database_id, name);
+	track_data.falling_leaves_scene = NULL;
+	if (OBJECT_3D_ID_VALID(track_data.falling_leaves_id))
+		track_data.falling_leaves_scene = func_4386b0(track_data.falling_leaves_id);
+	{
+		int sector_objects_memory_required = 0;
+		TRACK_SECTOR **ptr;
+
+		for (count = 0; count < track_data.base_scene->number_of_placements; count++)
+		{
+			construct_3d_object_using_memory(track_data.base_scene->placements[count].object, NULL, &size);
+			size = ALIGN_16(size);
+			sector_objects_memory_required += size;
+		}
+		if (track_data.reflection_scene)
+		{
+			for (count = 0; count < track_data.reflection_scene->number_of_placements; count++)
+			{
+				construct_3d_object_using_memory(track_data.reflection_scene->placements[count].object, NULL, &size);
+				size = ALIGN_16(size);
+				sector_objects_memory_required += size;
+			}
+		}
+		track_headers_memory_required = track_data.number_of_sectors * sizeof(TRACK_SECTOR);
+		track_headers_memory_required += track_data.sector_grid_height * sizeof(TRACK_SECTOR **);
+		track_headers_memory_required += track_data.sector_grid_width * sizeof(TRACK_SECTOR *) * track_data.sector_grid_height;
+		track_headers_memory_required = ALIGN_16(track_headers_memory_required);
+		track_memory_ptr = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_headers_memory_required + sector_objects_memory_required, 0);
+		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+		track_data.sector_grid = (TRACK_SECTOR ***)track_memory_ptr;
+		track_memory_ptr += track_data.sector_grid_height * sizeof(TRACK_SECTOR **);
+		for (count = 0; count < track_data.sector_grid_height; count++)
+		{
+			track_data.sector_grid[count] = (TRACK_SECTOR **)track_memory_ptr;
+			track_memory_ptr += track_data.sector_grid_width * sizeof(TRACK_SECTOR *);
+		}
+		track_data.sectors = (TRACK_SECTOR *)track_memory_ptr;
+		track_memory_ptr += track_data.number_of_sectors * sizeof(TRACK_SECTOR);
+		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+		count = 0;
+		for (z = 0; z < track_data.sector_grid_height; z++)
+		{
+			ptr = track_data.sector_grid[z];
+			for (x = 0; x < track_data.sector_grid_width; x++)
+			{
+				ptr[x] = &track_data.sectors[count];
+				track_data.sectors[count].radius = 0.0f;
+				track_data.sectors[count].occlusion_radius = 0.0f;
+				track_data.sectors[count].number_of_objects = 0;
+				track_data.sectors[count].number_of_shared_objects = 0;
+				track_data.sectors[count].number_of_light_areas = 0;
+				track_data.sectors[count].number_of_lights = 0;
+				track_data.sectors[count].occlude_objects = 0;
+				track_data.sectors[count].objects = NULL;
+				track_data.sectors[count].shared_objects = NULL;
+				track_data.sectors[count].tyremarks = NULL;
+				track_data.sectors[count].moveable_objects = NULL;
+				track_data.sectors[count].base_object = NULL;
+				track_data.sectors[count].camera_flashes = NULL;
+				track_data.sectors[count].reflection_object = NULL;
+				track_data.sectors[count].light_areas = NULL;
+				track_data.sectors[count].quadtree = NULL;
+				track_data.sectors[count].lights = NULL;
+				count++;
+			}
+		}
+		if (track_data.base_scene || track_data.reflection_scene)
+		{
+			if (track_data.base_scene)
+			{
+				for (count = 0; count < track_data.base_scene->number_of_placements; count++)
+				{
+					TRACK_OBJECT_PLACEMENT *link = &track_data.base_scene->placements[count];
+					TRACK_SECTOR *this_sector = get_track_sector_from_position(link->x, link->z);
+
+					if (this_sector)
+					{
+						if ((*(object_3d_id_number *)&link->sub_object & 0xffff0000) == 0xffff0000)
+							this_sector->base_object = (TRACK_OBJECT_INSTANCE *)link;
+					}
+				}
+			}
+			if (track_data.reflection_scene)
+			{
+				for (count = 0; count < track_data.reflection_scene->number_of_placements; count++)
+				{
+					TRACK_OBJECT_PLACEMENT *link = &track_data.reflection_scene->placements[count];
+					TRACK_SECTOR *this_sector = get_track_sector_from_position(link->x, link->z);
+
+					if (this_sector)
+						this_sector->reflection_object = (TRACK_OBJECT_INSTANCE *)link;
+				}
+			}
+			for (z = 0; z < track_data.sector_grid_height; z++)
+			{
+				for (x = 0; x < track_data.sector_grid_width; x++)
+				{
+					TRACK_SECTOR *this_sector = get_track_sector_from_sector_indices(x, z);
+					TRACK_OBJECT_PLACEMENT *link;
+
+					link = (TRACK_OBJECT_PLACEMENT *)this_sector->base_object;
+					if (link)
+					{
+						this_sector->base_object = construct_3d_object_using_memory(link->object, track_memory_ptr, &size);
+						track_memory_ptr += size;
+						get_4d_transformation_matrix(&this_sector->base_object->vp, link->heading, 0.0f, 0.0f, link->x, 0.0f, link->z);
+						track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+						build_track_sector_quadtree(this_sector);
+					}
+					link = (TRACK_OBJECT_PLACEMENT *)this_sector->reflection_object;
+					if (link)
+					{
+						this_sector->reflection_object = construct_3d_object_using_memory(link->object, track_memory_ptr, &size);
+						track_memory_ptr += size;
+						get_4d_transformation_matrix(&this_sector->reflection_object->vp, link->heading, 0.0f, 0.0f, link->x, 0.0f, link->z);
+						track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+					}
+				}
+			}
+		}
+	}
+	track_data.number_of_detail_objects = 0;
+	track_data.number_of_moveable_objects = 0;
+	track_data.number_of_huge_objects = 0;
+	if (track_data.objects_scene)
+	{
+		huge_objects_memory_required = 0;
+		moveable_objects_memory_required = 0;
+		animating_objects_memory_required = 0;
+		track_objects_memory_required = 0;
+		if (track_data.objects_scene)
+		{
+			for (count = 0; count < track_data.objects_scene->number_of_placements; count++)
+			{
+				TRACK_OBJECT_PLACEMENT *link = &track_data.objects_scene->placements[count];
+				TRACK_SECTOR *this_sector;
+
+				if (link->single_player && !track_data.single_player)
+					continue;
+				this_sector = get_track_sector_from_position(link->x, link->z);
+				switch (get_track_object_type(link->sub_object.number))
+				{
+					case TRACK_OBJECT_TYPE_MOVEABLE:
+					{
+						int number_of_fragments = get_track_object_number_of_fragments(link->object);
+						int fragment_index;
+
+						for (fragment_index = 0; fragment_index < number_of_fragments; fragment_index++)
+						{
+							object_3d_id_number fragment_id;
+
+							if (number_of_fragments == 1)
+								fragment_id = link->object;
+							else
+								fragment_id = get_track_object_fragment(link->object, fragment_index)->object;
+							construct_3d_object_using_memory(fragment_id, NULL, &size);
+							size = ALIGN_16(size);
+							moveable_objects_memory_required += size;
+							track_data.number_of_moveable_objects++;
+						}
+						break;
+					}
+
+					case TRACK_OBJECT_TYPE_DETAIL:
+						if (this_sector)
+						{
+							construct_3d_object_using_memory(link->object, NULL, &size);
+							this_sector->number_of_shared_objects++;
+							track_objects_memory_required += size;
+							track_data.number_of_detail_objects++;
+						}
+						else
+						{
+#line 698 "\modules5\track\trackld.c"
+							set_error_location(__FILE__, __LINE__, 0); error_printf(" ---- Artist error:\n\nTrack: %s\n\nTrack detailed proxy object has been placed outside the whole of the track\n\nObject name: %s\n\nPosition in Maya: %f, %f\n\nTrack bounds: X: %f to %f Z: %f to %f", trackname, get_object_3d_name_from_id(link->object), -link->x, link->z, track_data.sector_position_x, track_data.sector_position_x + track_data.sector_grid_width * track_data.sector_size, track_data.sector_position_z, track_data.sector_position_z + track_data.sector_grid_height * track_data.sector_size);
+						}
+						break;
+
+					case TRACK_OBJECT_TYPE_NORMAL:
+					case TRACK_OBJECT_TYPE_4:
+					case TRACK_OBJECT_TYPE_5:
+					{
+						float lod_max_distance;
+
+						construct_3d_object_using_memory(link->object, NULL, &size);
+						lod_max_distance = get_object_3d_maximum_lod_distance(link->object);
+						if (lod_max_distance == 0.0f || lod_max_distance > HUGE_OBJECT_DISTANCE)
+						{
+							size = ALIGN_16(size);
+							huge_objects_memory_required += size;
+							track_data.number_of_huge_objects++;
+						}
+						else if (this_sector)
+						{
+							this_sector->number_of_objects++;
+							track_objects_memory_required += size;
+						}
+						else
+						{
+#line 744 "\modules5\track\trackld.c"
+							set_error_location(__FILE__, __LINE__, 0); error_printf(" ---- Artist error:\n\nTrack: %s\n\nTrack side object has been placed outside the whole of the track\n\nObject name: %s\n\nPosition in Maya: %f, %f\n\nTrack bounds: X: %f to %f, Z: %f to %f", trackname, get_object_3d_name_from_id(link->object), -link->x, link->z, track_data.sector_position_x, track_data.sector_position_x + track_data.sector_grid_width * track_data.sector_size, track_data.sector_position_z, track_data.sector_position_z + track_data.sector_grid_height * track_data.sector_size);
+							track_objects_memory_required += size;
+						}
+						break;
+					}
+
+					default:
+#line 767 "\modules5\track\trackld.c"
+						set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown type of track side object");
+						break;
+				}
+			}
+			for (count = 0; count < track_data.number_of_sectors; count++)
+			{
+				if (track_data.sectors[count].number_of_objects)
+					track_headers_memory_required += track_data.sectors[count].number_of_objects * sizeof(TRACK_SECTOR_OBJECT);
+				if (track_data.sectors[count].number_of_shared_objects)
+					track_headers_memory_required += track_data.sectors[count].number_of_shared_objects * sizeof(TRACK_SECTOR_OBJECT);
+			}
+		}
+		if (track_data.animations_scene)
+		{
+			int camera_index;
+
+			for (camera_index = 0; camera_index < track_data.animations_scene->number_of_cameras; camera_index++)
+			{
+				char *camera_name = get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[camera_index].name_id);
+				object_3d_id_number scene_id = get_object_3d_id_from_name(track_data.database_id, camera_name);
+				OBJECT_3D_CAMERA *camera;
+
+				if (!OBJECT_3D_ID_VALID(scene_id))
+				{
+#line 818 "\modules5\track\trackld.c"
+					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error:\n\nThere is an animated object, which is supposed to be constructed as\n\n'%s'\n\nBut this object does not exist", camera_name);
+				}
+				camera = &func_438680(scene_id)->cameras[track_data.animations_scene->cameras[camera_index].index];
+				if (!camera->animation)
+				{
+#line 826 "\modules5\track\trackld.c"
+					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error\n\nAnimated track object with no keyframes\n\nObject name: %s\n\n", camera_name);
+				}
+				if (get_object_3d_camera_animation_timelength(camera) < 0.01f)
+				{
+#line 831 "\modules5\track\trackld.c"
+					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error\n\nAnimated track object with a very short animation time length\n\nObject name: %s\n\nTime length: %f\n\n", camera_name, get_object_3d_camera_animation_timelength(camera));
+				}
+				construct_3d_object_using_memory(scene_id, NULL, &size);
+				size = ALIGN_16(size);
+				animating_objects_memory_required += size;
+				track_data.number_of_animating_objects++;
+			}
+		}
+		track_headers_memory_required = ALIGN_16(track_headers_memory_required);
+		track_data.objects_memory_allocated = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_headers_memory_required + track_objects_memory_required, 0);
+		track_memory_ptr = track_data.objects_memory_allocated;
+		huge_objects_ptr = NULL;
+		if (track_data.number_of_huge_objects)
+		{
+			track_data.huge_objects = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_data.number_of_huge_objects * sizeof(TRACK_OBJECT_INSTANCE *) + huge_objects_memory_required + 16, 0);
+			huge_objects_ptr = (char *)(track_data.huge_objects + track_data.number_of_huge_objects);
+			huge_objects_ptr = (char *)ALIGN_16((unsigned int)huge_objects_ptr);
+			track_data.number_of_huge_objects = 0;
+		}
+		animating_objects_ptr = NULL;
+		if (track_data.number_of_animating_objects)
+		{
+			track_data.animating_objects = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_data.number_of_animating_objects * sizeof(TRACK_ANIMATING_OBJECT) + animating_objects_memory_required + 16, 0);
+			animating_objects_ptr = (char *)(track_data.animating_objects + track_data.number_of_animating_objects);
+			animating_objects_ptr = (char *)ALIGN_16((unsigned int)animating_objects_ptr);
+			track_data.number_of_animating_objects = 0;
+		}
+		moveable_objects_ptr = NULL;
+		if (track_data.number_of_moveable_objects)
+		{
+			track_data.moveable_objects = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_data.number_of_moveable_objects * sizeof(TRACK_MOVEABLE_OBJECT) + moveable_objects_memory_required + 16, 0);
+			moveable_objects_ptr = (char *)(track_data.moveable_objects + track_data.number_of_moveable_objects);
+			moveable_objects_ptr = (char *)ALIGN_16((unsigned int)moveable_objects_ptr);
+			track_data.number_of_moveable_objects = 0;
+		}
+		for (count = 0; count < track_data.number_of_sectors; count++)
+		{
+			if (track_data.sectors[count].number_of_objects)
+			{
+				track_data.sectors[count].objects = (TRACK_SECTOR_OBJECT *)track_memory_ptr;
+				track_memory_ptr += track_data.sectors[count].number_of_objects * sizeof(TRACK_SECTOR_OBJECT);
+				track_data.sectors[count].number_of_objects = 0;
+			}
+		}
+		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+		for (count = 0; count < track_data.number_of_sectors; count++)
+		{
+			if (track_data.sectors[count].number_of_shared_objects)
+			{
+				track_data.sectors[count].shared_objects = (TRACK_SECTOR_OBJECT *)track_memory_ptr;
+				track_memory_ptr += track_data.sectors[count].number_of_shared_objects * sizeof(TRACK_SECTOR_OBJECT);
+				track_data.sectors[count].number_of_shared_objects = 0;
+			}
+		}
+		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+		for (count = 0; count < track_data.objects_scene->number_of_placements; count++)
+		{
+			TRACK_OBJECT_PLACEMENT *link = &track_data.objects_scene->placements[count];
+
+			if (link->single_player && !track_data.single_player)
+				continue;
+			switch (get_track_object_type(link->sub_object.number))
+			{
+				case TRACK_OBJECT_TYPE_DETAIL:
+				{
+					TRACK_SECTOR *this_sector = get_track_sector_from_position(link->x, link->z);
+
+					if (this_sector)
+					{
+						this_sector->shared_objects[this_sector->number_of_shared_objects].instance = (TRACK_OBJECT_INSTANCE *)link;
+						this_sector->shared_objects[this_sector->number_of_shared_objects].essential = 0;
+						this_sector->number_of_shared_objects++;
+					}
+					break;
+				}
+
+				case TRACK_OBJECT_TYPE_NORMAL:
+				case TRACK_OBJECT_TYPE_4:
+				case TRACK_OBJECT_TYPE_5:
+				{
+					int type_4 = 0;
+					int type_5 = 0;
+					float lod_max_distance;
+
+					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_4)
+						type_4 = 1;
+					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_5)
+						type_5 = 1;
+					lod_max_distance = get_object_3d_maximum_lod_distance(link->object);
+					if (lod_max_distance == 0.0f || lod_max_distance > HUGE_OBJECT_DISTANCE)
+					{
+						TRACK_OBJECT_INSTANCE *instance = construct_3d_object_using_memory(link->object, huge_objects_ptr, &size);
+
+						track_data.huge_objects[track_data.number_of_huge_objects] = instance;
+						huge_objects_ptr += size;
+						huge_objects_ptr = (char *)ALIGN_16((unsigned int)huge_objects_ptr);
+						get_4d_transformation_matrix(&instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
+						instance->data_70_5 = type_4;
+						instance->data_70_7 = type_5;
+						track_data.number_of_huge_objects++;
+					}
+					else if (lod_max_distance != 0.0f && lod_max_distance <= HUGE_OBJECT_DISTANCE)
+					{
+						TRACK_SECTOR *this_sector = get_track_sector_from_position(link->x, link->z);
+
+						if (this_sector)
+						{
+							this_sector->objects[this_sector->number_of_objects].instance = (TRACK_OBJECT_INSTANCE *)link;
+							this_sector->objects[this_sector->number_of_objects].essential = 0;
+							if (link->essential)
+								this_sector->objects[this_sector->number_of_objects].essential = 1;
+							this_sector->number_of_objects++;
+						}
+					}
+					break;
+				}
+			}
+		}
+		for (count = 0; count < track_data.objects_scene->number_of_placements; count++)
+		{
+			TRACK_OBJECT_PLACEMENT *link = &track_data.objects_scene->placements[count];
+
+			if (link->single_player && !track_data.single_player)
+				continue;
+			if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_MOVEABLE)
+			{
+				int number_of_fragments = get_track_object_number_of_fragments(link->object);
+				int fragment_index;
+
+				for (fragment_index = 0; fragment_index < number_of_fragments; fragment_index++)
+				{
+					TRACK_OBJECT_PLACEMENT *fragment = NULL;
+					object_3d_id_number fragment_id;
+					VIEWPOINT vp;
+					TRACK_OBJECT_INSTANCE *instance;
+
+					if (number_of_fragments == 1)
+						fragment_id = link->object;
+					else
+					{
+						fragment = get_track_object_fragment(link->object, fragment_index);
+						fragment_id = fragment->object;
+					}
+					get_4d_transformation_matrix(&vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
+					track_data.moveable_objects[track_data.number_of_moveable_objects].id = *(OBJECT_3D_ID_BITS *)&track_data.database_id;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].id.database = 10;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].id.number = link->sub_object.number;
+					instance = construct_3d_object_using_memory(fragment_id, moveable_objects_ptr, &size);
+					moveable_objects_ptr += size;
+					moveable_objects_ptr = (char *)ALIGN_16((unsigned int)moveable_objects_ptr);
+					track_data.moveable_objects[track_data.number_of_moveable_objects].instance = instance;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].index = count;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].prev = NULL;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].next = NULL;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].sector = NULL;
+					if (number_of_fragments == 1)
+					{
+						copy_matrix(&instance->vp, &vp);
+						track_data.moveable_objects[track_data.number_of_moveable_objects].has_parent = 0;
+						track_data.moveable_objects[track_data.number_of_moveable_objects].parent_index = 0;
+						track_data.moveable_objects[track_data.number_of_moveable_objects].number_of_fragments = 0;
+					}
+					else
+					{
+						VIEWPOINT fragment_vp;
+
+						get_4d_transformation_matrix(&fragment_vp, -fragment->heading, -fragment->pitch, fragment->roll, fragment->x, fragment->y, fragment->z);
+						multiply_4d_matrix_matrix(&instance->vp, &fragment_vp, &vp);
+						track_data.moveable_objects[track_data.number_of_moveable_objects].has_parent = 1;
+						track_data.moveable_objects[track_data.number_of_moveable_objects].parent_index = fragment_index;
+						track_data.moveable_objects[track_data.number_of_moveable_objects].number_of_fragments = number_of_fragments;
+					}
+					track_data.number_of_moveable_objects++;
+				}
+			}
+		}
+		if (track_data.animations_scene)
+		{
+			int scene_camera_index;
+
+			for (scene_camera_index = 0; scene_camera_index < track_data.animations_scene->number_of_cameras; scene_camera_index++)
+			{
+				char *camera_name = get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[scene_camera_index].name_id);
+				object_3d_id_number scene_id = get_object_3d_id_from_name(track_data.database_id, camera_name);
+				OBJECT_3D_CAMERA *camera;
+				TRACK_OBJECT_INSTANCE *instance;
+
+				if (!OBJECT_3D_ID_VALID(scene_id))
+				{
+#line 1173 "\modules5\track\trackld.c"
+					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error:\n\nThere is an animated object, which is supposed to be constructed as\n\n'%s'\n\nBut this object does not exist", camera_name);
+				}
+				camera = &func_438680(scene_id)->cameras[track_data.animations_scene->cameras[scene_camera_index].index];
+				instance = construct_3d_object_using_memory(scene_id, animating_objects_ptr, &size);
+				animating_objects_ptr += size;
+				animating_objects_ptr = (char *)ALIGN_16((unsigned int)animating_objects_ptr);
+				track_data.animating_objects[track_data.number_of_animating_objects].type = get_track_animating_object_type_from_name(camera_name);
+				track_data.animating_objects[track_data.number_of_animating_objects].instance = instance;
+				track_data.animating_objects[track_data.number_of_animating_objects].t = 0.0f;
+				track_data.animating_objects[track_data.number_of_animating_objects].animation_time = 0.0f;
+				track_data.animating_objects[track_data.number_of_animating_objects].animation_period = 0.0f;
+				track_data.animating_objects[track_data.number_of_animating_objects].camera = (TRACK_ANIMATION *)camera;
+				if (func_434510(scene_id))
+				{
+					func_434670(instance, 0.0f);
+					instance->data_71_0 = 0;
+					track_data.animating_objects[track_data.number_of_animating_objects].animation_period = func_434530(scene_id);
+				}
+				if (OBJECT_3D_ID_VALID(((TRACK_ANIMATION *)camera)->id))
+				{
+					track_data.animating_objects[track_data.number_of_animating_objects].continuous = 0;
+					track_data.animating_objects[track_data.number_of_animating_objects].currently_animating = 0;
+					instance->visible = 0;
+				}
+				else
+				{
+					track_data.animating_objects[track_data.number_of_animating_objects].continuous = 1;
+					track_data.animating_objects[track_data.number_of_animating_objects].currently_animating = 1;
+					instance->visible = 1;
+				}
+				track_data.animating_objects[track_data.number_of_animating_objects].last_update_in_trigger_area = 0;
+				track_data.animating_objects[track_data.number_of_animating_objects].time_elapsed_since_last_trigger = 60.0f;
+				get_object_3d_camera_viewpoint(camera, 0.0f, &instance->vp);
+				track_data.number_of_animating_objects++;
+			}
+		}
+		for (z = 0; z < track_data.sector_grid_height; z++)
+		{
+			for (x = 0; x < track_data.sector_grid_width; x++)
+			{
+				TRACK_SECTOR *this_sector = track_data.sector_grid[z][x];
+
+				for (count = 0; count < this_sector->number_of_objects; count++)
+				{
+					TRACK_OBJECT_PLACEMENT *link = (TRACK_OBJECT_PLACEMENT *)this_sector->objects[count].instance;
+					int sector_int_x;
+					int sector_int_z;
+					OBJECT_3D_BOUNDS *bounds;
+
+					get_track_sector_indices_from_position(link->x, link->z, &sector_int_x, &sector_int_z);
+					bounds = get_object_3d_bounding_box(link->object);
+					if (!bounds)
+					{
+#line 1254 "\modules5\track\trackld.c"
+						set_error_location(__FILE__, __LINE__, 0); error_printf(" ---- Artist error:\n\nTrack: %s\n\nTrack side object has no bounding box\n\nObject name: %s\n\nPosition in Maya: %f, %f\n\nThis happens when there is a complex hierarchy in the object\nrather than just an LOD node with a single mesh node for each LOD\n\n", trackname, get_object_3d_name_from_id(link->object), -link->x, link->z);
+					}
+					this_sector->objects[count].instance = construct_3d_object_using_memory(link->object, track_memory_ptr, &size);
+					track_memory_ptr += size;
+					track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+					get_4d_transformation_matrix(&this_sector->objects[count].instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
+					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_4)
+						this_sector->objects[count].instance->data_70_5 = 1;
+					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_5)
+						this_sector->objects[count].instance->data_70_7 = 1;
+					if (func_434510(this_sector->objects[count].instance->object))
+					{
+						this_sector->objects[count].time = 0.0f;
+						this_sector->objects[count].period = func_434530(this_sector->objects[count].instance->object);
+						this_sector->objects[count].next_animated_object = track_data.animated_objects;
+						track_data.animated_objects = &this_sector->objects[count];
+					}
+				}
+			}
+		}
+		detail_objects_maximum_view_distance = 0.0f;
+		for (z = 0; z < track_data.sector_grid_height; z++)
+		{
+			for (x = 0; x < track_data.sector_grid_width; x++)
+			{
+				TRACK_SECTOR *this_sector = track_data.sector_grid[z][x];
+
+				for (count = 0; count < this_sector->number_of_shared_objects; count++)
+				{
+					TRACK_OBJECT_PLACEMENT *link = (TRACK_OBJECT_PLACEMENT *)this_sector->shared_objects[count].instance;
+					float lod_distance;
+
+					this_sector->shared_objects[count].instance = construct_3d_object_using_memory(link->object, track_memory_ptr, &size);
+					track_memory_ptr += size;
+					track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+					this_sector->shared_objects[count].instance->data_70_5 = 1;
+					this_sector->shared_objects[count].instance->is_shared = 1;
+					get_4d_transformation_matrix(&this_sector->shared_objects[count].instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
+					lod_distance = get_object_3d_maximum_lod_distance(link->object);
+					detail_objects_maximum_view_distance = MAX(detail_objects_maximum_view_distance, lod_distance);
+				}
+			}
+		}
+		if (detail_objects_maximum_view_distance > MAXIMUM_DETAIL_OBJECTS_VIEW_DISTANCE)
+		{
+#line 1330 "\modules5\track\trackld.c"
+			set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error\n\nDetail objects max view distance is %f\n\nThe maximum allowed is %f", detail_objects_maximum_view_distance, MAXIMUM_DETAIL_OBJECTS_VIEW_DISTANCE);
+		}
+		track_data.detail_objects_maximum_view_distance = detail_objects_maximum_view_distance;
+	}
+	track_lights.flare_texture = NULL;
+	if (OBJECT_3D_ID_VALID(track_data.light_flares_id))
+		initialise_track_light_flares();
+	for (z = 0; z < track_data.sector_grid_height; z++)
+	{
+		for (x = 0; x < track_data.sector_grid_width; x++)
+		{
+			TRACK_SECTOR *this_sector = track_data.sector_grid[z][x];
+			OBJECT_3D_BOUNDS sector_boundary;
+			float centre_x;
+			float centre_z;
+			float xmin_squared;
+			float xmax_squared;
+			float ymin_squared;
+			float ymax_squared;
+			float zmin_squared;
+			float zmax_squared;
+			float radius;
+			float distance;
+
+			sector_boundary.xmin = FLT_MAX;
+			sector_boundary.xmax = FLT_MIN;
+			sector_boundary.ymin = FLT_MAX;
+			sector_boundary.ymax = FLT_MIN;
+			sector_boundary.zmin = FLT_MAX;
+			sector_boundary.zmax = FLT_MIN;
+			if (this_sector->base_object)
+			{
+				OBJECT_3D_BOUNDS *boundary = get_object_3d_bounding_box(this_sector->base_object->object);
+
+				sector_boundary.xmin = MIN(sector_boundary.xmin, boundary->xmin);
+				sector_boundary.xmax = MAX(sector_boundary.xmax, boundary->xmax);
+				sector_boundary.ymin = MIN(sector_boundary.ymin, boundary->ymin);
+				sector_boundary.ymax = MAX(sector_boundary.ymax, boundary->ymax);
+				sector_boundary.zmin = MIN(sector_boundary.zmin, boundary->zmin);
+				sector_boundary.zmax = MAX(sector_boundary.zmax, boundary->zmax);
+			}
+			else
+			{
+				sector_boundary.xmin = -track_data.sector_size;
+				sector_boundary.xmax = track_data.sector_size;
+				sector_boundary.ymin = 0.0f;
+				sector_boundary.ymax = 0.0f;
+				sector_boundary.zmin = -track_data.sector_size;
+				sector_boundary.zmax = track_data.sector_size;
+			}
+			centre_x = x * track_data.sector_size + track_data.sector_position_x + track_data.sector_size * 0.5f;
+			centre_z = z * track_data.sector_size + track_data.sector_position_z + track_data.sector_size * 0.5f;
+			for (count = 0; count < this_sector->number_of_objects; count++)
+			{
+				OBJECT_3D_BOUNDS *object_boundaries = get_object_3d_bounding_box(this_sector->objects[count].instance->object);
+				OBJECT_3D_BOUNDS adjusted_sector_bounds;
+				VIEWPOINT attitude;
+				VECTOR cube[8];
+				int cube_count;
+
+				copy_matrix(&attitude, &this_sector->objects[count].instance->vp);
+				attitude.position.x = this_sector->objects[count].instance->vp.position.x - centre_x;
+				attitude.position.y = this_sector->objects[count].instance->vp.position.y;
+				attitude.position.z = this_sector->objects[count].instance->vp.position.z - centre_z;
+				attitude.position.w = this_sector->objects[count].instance->vp.position.w;
+				adjusted_sector_bounds = sector_boundary;
+				SET_VECTOR(cube[0], object_boundaries->xmin, object_boundaries->ymin, object_boundaries->zmin);
+				SET_VECTOR(cube[1], object_boundaries->xmax, object_boundaries->ymin, object_boundaries->zmin);
+				SET_VECTOR(cube[2], object_boundaries->xmin, object_boundaries->ymax, object_boundaries->zmin);
+				SET_VECTOR(cube[3], object_boundaries->xmax, object_boundaries->ymax, object_boundaries->zmin);
+				SET_VECTOR(cube[4], object_boundaries->xmin, object_boundaries->ymin, object_boundaries->zmax);
+				SET_VECTOR(cube[5], object_boundaries->xmax, object_boundaries->ymin, object_boundaries->zmax);
+				SET_VECTOR(cube[6], object_boundaries->xmin, object_boundaries->ymax, object_boundaries->zmax);
+				SET_VECTOR(cube[7], object_boundaries->xmax, object_boundaries->ymax, object_boundaries->zmax);
+				for (cube_count = 0; cube_count < 8; cube_count++)
+				{
+					multiply_4d_matrix_vector(&cube[cube_count], &attitude, &cube[cube_count]);
+					adjusted_sector_bounds.xmin = MIN(adjusted_sector_bounds.xmin, cube[cube_count].x);
+					adjusted_sector_bounds.xmax = MAX(adjusted_sector_bounds.xmax, cube[cube_count].x);
+					adjusted_sector_bounds.ymin = MIN(adjusted_sector_bounds.ymin, cube[cube_count].y);
+					adjusted_sector_bounds.ymax = MAX(adjusted_sector_bounds.ymax, cube[cube_count].y);
+					adjusted_sector_bounds.zmin = MIN(adjusted_sector_bounds.zmin, cube[cube_count].z);
+					adjusted_sector_bounds.zmax = MAX(adjusted_sector_bounds.zmax, cube[cube_count].z);
+				}
+				sector_boundary = adjusted_sector_bounds;
+			}
+			xmax_squared = sector_boundary.xmax * sector_boundary.xmax;
+			xmin_squared = sector_boundary.xmin * sector_boundary.xmin;
+			ymax_squared = sector_boundary.ymax * sector_boundary.ymax;
+			ymin_squared = sector_boundary.ymin * sector_boundary.ymin;
+			zmax_squared = sector_boundary.zmax * sector_boundary.zmax;
+			zmin_squared = sector_boundary.zmin * sector_boundary.zmin;
+			radius = xmax_squared + ymax_squared + zmax_squared;
+			distance = xmax_squared + ymax_squared + zmin_squared;
+			radius = MAX(radius, distance);
+			distance = xmax_squared + ymin_squared + zmax_squared;
+			radius = MAX(radius, distance);
+			distance = xmax_squared + ymin_squared + zmin_squared;
+			radius = MAX(radius, distance);
+			distance = xmin_squared + ymax_squared + zmax_squared;
+			radius = MAX(radius, distance);
+			distance = xmin_squared + ymax_squared + zmin_squared;
+			radius = MAX(radius, distance);
+			distance = xmin_squared + ymin_squared + zmax_squared;
+			radius = MAX(radius, distance);
+			distance = xmin_squared + ymin_squared + zmin_squared;
+			radius = MAX(radius, distance);
+			this_sector->radius = (float)sqrt(radius);
+			radius = xmax_squared + zmax_squared;
+			distance = xmax_squared + zmin_squared;
+			radius = MAX(radius, distance);
+			distance = xmin_squared + zmax_squared;
+			radius = MAX(radius, distance);
+			distance = xmin_squared + zmin_squared;
+			radius = MAX(radius, distance);
+			this_sector->occlusion_radius = (float)sqrt(radius);
+			if (!this_sector->base_object && !this_sector->number_of_objects && !this_sector->camera_flashes && !this_sector->number_of_shared_objects &&
+				!this_sector->reflection_object && !this_sector->moveable_objects && !this_sector->lights)
+				track_data.sector_grid[z][x] = NULL;
+			else
+			{
+				float xmin = centre_x - this_sector->occlusion_radius;
+				float xmax = centre_x + this_sector->occlusion_radius;
+				float zmin = centre_z - this_sector->occlusion_radius;
+				float zmax = centre_z + this_sector->occlusion_radius;
+
+				for (count = 0; count < track_occlusion_info.number_of_occluders; count++)
+				{
+					float x1 = track_occlusion_info.occluders[count].point1.x;
+					float z1 = track_occlusion_info.occluders[count].point1.z;
+					float x2 = track_occlusion_info.occluders[count].point2.x;
+					float z2 = track_occlusion_info.occluders[count].point2.z;
+					int outcode1;
+					int outcode2;
+
+					GET_OUTCODE(outcode1, x1, z1);
+					GET_OUTCODE(outcode2, x2, z2);
+					if (!(outcode1 & outcode2))
+					{
+						if (outcode1 | outcode2)
+						{
+							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_X_MIN)
+							{
+								if (outcode1 & OUTCODE_X_MIN)
+								{
+									z1 = z2 + (xmin - x2) / (x2 - x1) * (z2 - z1);
+									x1 = xmin;
+									GET_OUTCODE(outcode1, x1, z1);
+								}
+								else if (outcode2 & OUTCODE_X_MIN)
+								{
+									z2 = z1 + (xmin - x1) / (x1 - x2) * (z1 - z2);
+									x2 = xmin;
+									GET_OUTCODE(outcode2, x2, z2);
+								}
+							}
+							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_X_MAX)
+							{
+								if (outcode1 & OUTCODE_X_MAX)
+								{
+									z1 = z2 + (xmax - x2) / (x2 - x1) * (z2 - z1);
+									x1 = xmax;
+									GET_OUTCODE(outcode1, x1, z1);
+								}
+								else if (outcode2 & OUTCODE_X_MAX)
+								{
+									z2 = z1 + (xmax - x1) / (x1 - x2) * (z1 - z2);
+									x2 = xmax;
+									GET_OUTCODE(outcode2, x2, z2);
+								}
+							}
+							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_Z_MIN)
+							{
+								if (outcode1 & OUTCODE_Z_MIN)
+								{
+									x1 = x2 + (zmin - z2) / (z2 - z1) * (x2 - x1);
+									z1 = zmin;
+									GET_OUTCODE(outcode1, x1, z1);
+								}
+								else if (outcode2 & OUTCODE_Z_MIN)
+								{
+									x2 = x1 + (zmin - z1) / (z1 - z2) * (x1 - x2);
+									z2 = zmin;
+									GET_OUTCODE(outcode2, x2, z2);
+								}
+							}
+							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_Z_MAX)
+							{
+								if (outcode1 & OUTCODE_Z_MAX)
+								{
+									x1 = x2 + (zmax - z2) / (z2 - z1) * (x2 - x1);
+									z1 = zmax;
+									GET_OUTCODE(outcode1, x1, z1);
+								}
+								else if (outcode2 & OUTCODE_Z_MAX)
+								{
+									x2 = x1 + (zmax - z1) / (z1 - z2) * (x1 - x2);
+									z2 = zmax;
+									GET_OUTCODE(outcode2, x2, z2);
+								}
+							}
+						}
+						if (!(outcode1 & outcode2) || !(outcode1 | outcode2))
+							this_sector->occlude_objects = 1;
+					}
+				}
+			}
+		}
+	}
+	initialise_track_leaf_areas();
+	if (OBJECT_3D_ID_VALID(track_data.objects_id))
+		initialise_track_light_areas();
+	reset_track_moveable_objects();
+	initialise_track_camera_flashes(track_data.base_scene);
+	func_461960();
+	initialise_track_objects_texture_transforms();
+	if (track_particle_effects_enabled)
+		find_track_particle_effects();
+	initialise_track_boundary_types();
+	initialise_track_lighting_conditions();
+	check_track_unused_objects();
+	initialise_track_environment_configuration(trackname);
+	set_snow_density(track_data.snow_density);
+	track_system_track_loaded = 1;
+	create_track_particle_emitters();
 }
 
 // FUNCTION: 0x461960

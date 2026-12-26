@@ -276,9 +276,9 @@ void update_track_animated_textures(float delta_time)
 			func_438120((OBJECT_3D_CAMERA *)anim->camera, anim->t, &anim->instance->vp);
 			if (func_434510(anim->instance->object))
 			{
-				anim->data_c += delta_time;
-				while (anim->data_c > anim->data_10)
-					anim->data_c -= anim->data_10;
+				anim->animation_time += delta_time;
+				while (anim->animation_time > anim->animation_period)
+					anim->animation_time -= anim->animation_period;
 				anim->instance->data_71_0 = 1;
 			}
 		}

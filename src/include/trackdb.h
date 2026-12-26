@@ -94,7 +94,9 @@ typedef struct
 	unsigned int lit : 1;
 	unsigned int has_shadow : 1;
 	unsigned int translucent : 1;
-	unsigned int data_70_5 : 3;
+	unsigned int data_70_5 : 1;					/* TRACK_OBJECT_TYPE_4 and the shared objects */
+	unsigned int is_shared : 1;
+	unsigned int data_70_7 : 1;					/* TRACK_OBJECT_TYPE_5 */
 	unsigned int data_71_0 : 1;
 	unsigned int data_71_1 : 7;
 	unsigned int translucency : 8;
@@ -115,8 +117,9 @@ typedef struct TRACK_MOVEABLE_OBJECT
 	unsigned int has_parent : 1;
 	unsigned int data_8_1 : 7;
 	unsigned int parent_index : 8;
-	unsigned int data_a : 16;
-	int data_c;
+	unsigned int number_of_fragments : 8;
+	unsigned int data_b : 8;
+	OBJECT_3D_ID_BITS id;
 	TRACK_SECTOR *sector;
 	struct TRACK_MOVEABLE_OBJECT *next;
 	struct TRACK_MOVEABLE_OBJECT *prev;
@@ -206,8 +209,8 @@ typedef struct
 	int type;
 	TRACK_OBJECT_INSTANCE *instance;
 	float t;
-	float data_c;
-	float data_10;
+	float animation_time;							/* of the object's own animation */
+	float animation_period;
 	float time_elapsed_since_last_trigger;
 	TRACK_ANIMATION *camera;
 	int continuous;
@@ -220,7 +223,9 @@ typedef struct
 {
 	object_3d_id_number object;
 	OBJECT_3D_ID_BITS sub_object;
-	int data_8;
+	unsigned int single_player : 1;					/* not there in multiplayer races */
+	unsigned int essential : 1;
+	unsigned int data_8_2 : 30;
 	float x;
 	float y;
 	float z;

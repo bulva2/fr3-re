@@ -506,7 +506,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 					{
 						if (animating_objects[count].instance->data_71_0)
 						{
-							func_434670(animating_objects[count].instance, animating_objects[count].data_c);
+							func_434670(animating_objects[count].instance, animating_objects[count].animation_time);
 							animating_objects[count].instance->data_71_0 = 0;
 						}
 					}
