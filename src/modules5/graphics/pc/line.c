@@ -43,6 +43,7 @@ typedef struct
 #define VECTOR_ADD_SCALED(result, a, b, scale) ((result).x = (a).x + (b).x * (scale), (result).y = (a).y + (b).y * (scale), \
 	(result).z = (a).z + (b).z * (scale), (result).w = (a).w + (b).w * (scale))
 
+/* uses the caller's bits, pitch and pixel */
 #define PUT_PIXEL(type, x, y) (((type *)((y) * pitch + bits))[x] = pixel)
 
 extern int data_58c968;
@@ -429,6 +430,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				RGB_COLOUR specular;
 				D3D_VERTEX *line;
 				VERTEX *next;
+
 				colour.r = col.r;
 				colour.g = col.g;
 				colour.b = col.b;
@@ -474,7 +476,7 @@ void draw_line_virtual(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	draw_line(vx1, vy1, vx2, vy2, col);
 }
 
-/* draw_thick_line in FR2 */
+/* FR2's draw_thick_line: a rectangle, fitted to the viewport; its callers still use the address */
 // FUNCTION: 0x419590
 void func_419590(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col, float thickness)
 {
@@ -554,6 +556,7 @@ void func_419590(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col, flo
 	}
 }
 
+/* Each pixel twice: a line that is wider than high gets the pixel above as well, the others the one to the left. */
 // FUNCTION: 0x419800
 void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 {
@@ -917,6 +920,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	}
 }
 
+/* A point's z is the width of the line there, its w the opacity. */
 // FUNCTION: 0x41a190
 void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB_COLOUR col, struct TEXTURE *texture)
 {
@@ -1025,6 +1029,7 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 	set_d3d_render_state_without_flush(D3DRS_ZWRITEENABLE, 1);
 }
 
+/* 0 when nothing of the line is inside the viewport. The coordinates are compared as integers. */
 // FUNCTION: 0x41a5c0
 int clip_2d_line(float *x1, float *y1, float *x2, float *y2)
 {
