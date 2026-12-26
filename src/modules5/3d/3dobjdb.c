@@ -24,6 +24,26 @@
 #define READ_BYTE(p) ((p) += 1, *(unsigned char *)((p) - 1))
 #define ALIGN(p) (p) = (char *)(((unsigned int)(p) + 3) & ~3)
 
+#define RESET_MEMORY_POOL(p) \
+	(p).magic = 0xf; \
+	(p).index = 0xfff; \
+	(p).child = 0; \
+	(p).has_children = 0; \
+	(p).parent = 0xfff; \
+	(p).tag = 3;
+
+#define INVALIDATE_ID(id) \
+	ID_DATABASE_ID(id) = 0xff; \
+	ID_DATABASE_INDEX(id) = 0xf; \
+	ID_TYPE(id) = 0xf; \
+	ID_INDEX(id) = 0xffff;
+
+#define CLEAR_ID(id) \
+	ID_DATABASE_ID(id) = 0; \
+	ID_DATABASE_INDEX(id) = 0; \
+	ID_TYPE(id) = 0; \
+	ID_INDEX(id) = 0;
+
 typedef enum
 {
 	OBJECT_3D_DATABASE_LOAD_UNUSED,
@@ -182,8 +202,9 @@ void func_438480(void)
 	{
 		if (data_751b40[count].in_use)
 		{
-			object_3d_id_number database_id = 0;
+			object_3d_id_number database_id;
 
+			CLEAR_ID(database_id)
 			ID_DATABASE_INDEX(database_id) = count;
 			ID_DATABASE_ID(database_id) = data_751b40[count].database_counter;
 			func_43aaa0(data_751b40[count].pool, database_id, 0);
@@ -1221,10 +1242,7 @@ char *recursive_read_scene_joints(OBJECT_3D_SCENE_JOINT *joint, char *fp_mem_ptr
 	joint->orientation[2].w = rotation.zv.w;
 	if (name_index == -1)
 	{
-		ID_DATABASE_ID(joint->joint_name_id) = 0xff;
-		ID_DATABASE_INDEX(joint->joint_name_id) = 0xf;
-		ID_TYPE(joint->joint_name_id) = 0xf;
-		ID_INDEX(joint->joint_name_id) = 0xffff;
+		INVALIDATE_ID(joint->joint_name_id)
 	}
 	else
 	{
@@ -1278,11 +1296,12 @@ char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *paren
 	OBJECT_3D_SUB_OBJECT_FLAGS flags;
 
 	sub_object->parent = parent;
+	index = READ_INT(fp_mem_ptr);
+	flags.value = READ_INT(fp_mem_ptr);
 	id = current_object_3d_database_id;
 	ID_TYPE(id) = OBJECT_3D_ID_TYPE_GEOMETRY;
-	ID_INDEX(id) = READ_INT(fp_mem_ptr);
+	ID_INDEX(id) = index;
 	sub_object->geometry_id = id;
-	flags.value = READ_INT(fp_mem_ptr);
 	sub_object->collision_contribution = flags.flags.contributes_to_collisions;
 	sub_object->is_sprite = flags.flags.is_sprite;
 	sub_object->x = READ_FLOAT(fp_mem_ptr);
@@ -1297,15 +1316,17 @@ char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *paren
 	sub_object->number_of_sub_object_indices = number_of_sub_object_indices;
 	if (number_of_sub_object_indices)
 	{
+		int index_count;
+
 		sub_object->sub_object_indices = current_scene_sub_object_index_array;
 		current_scene_sub_object_index_array += sub_object->number_of_sub_object_indices;
-		for (index = 0; index < sub_object->number_of_sub_object_indices; index++)
+		for (index_count = 0; index_count < sub_object->number_of_sub_object_indices; index_count++)
 		{
 			int sub_object_index = READ_INT(fp_mem_ptr);
 			int object_index = READ_INT(fp_mem_ptr);
 
-			sub_object->sub_object_indices[index].sub_object_index = sub_object_index;
-			sub_object->sub_object_indices[index].object_index = object_index;
+			sub_object->sub_object_indices[index_count].sub_object_index = sub_object_index;
+			sub_object->sub_object_indices[index_count].object_index = object_index;
 		}
 	}
 
@@ -1761,20 +1782,6 @@ int func_43b370(OBJECT_3D_DATABASE_LOAD *load)
 	return result;
 }
 
-#define RESET_MEMORY_POOL(p) \
-	(p).magic = 0xf; \
-	(p).index = 0xfff; \
-	(p).child = 0; \
-	(p).has_children = 0; \
-	(p).parent = 0xfff; \
-	(p).tag = 3;
-
-#define INVALIDATE_ID(id) \
-	ID_DATABASE_ID(id) = 0xff; \
-	ID_DATABASE_INDEX(id) = 0xf; \
-	ID_TYPE(id) = 0xf; \
-	ID_INDEX(id) = 0xffff;
-
 /* finishes the databases whose files have all been loaded, and unloads the ones that aren't wanted any more */
 // FUNCTION: 0x43b540
 void func_43b540(void *data)
@@ -1798,7 +1805,6 @@ void func_43b540(void *data)
 				safe_free(load->pool, load->database_data);
 				load->database_data = NULL;
 				load->database->loaded = 1;
-				INVALIDATE_ID(load->database_id)
 				load->database = NULL;
 				load->information_data = NULL;
 				load->texture_data = NULL;
@@ -1806,6 +1812,7 @@ void func_43b540(void *data)
 				load->geometry_points_data = NULL;
 				load->database_data = NULL;
 				RESET_MEMORY_POOL(load->pool)
+				INVALIDATE_ID(load->database_id)
 				load->status = OBJECT_3D_DATABASE_LOAD_UNUSED;
 				load->in_use = 0;
 			}
@@ -1815,8 +1822,9 @@ void func_43b540(void *data)
 	{
 		if (data_751b40[count].in_use && data_751b40[count].loaded && data_751b40[count].unload)
 		{
-			object_3d_id_number database_id = 0;
+			object_3d_id_number database_id;
 
+			CLEAR_ID(database_id)
 			ID_DATABASE_ID(database_id) = data_751b40[count].database_counter;
 			ID_DATABASE_INDEX(database_id) = count;
 			func_43aaa0(data_751b40[count].pool, database_id, 0);
