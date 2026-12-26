@@ -27,6 +27,22 @@ typedef struct
 	int y2;
 } UI_PIXEL_VIEWPORT;
 
+#define D3DRS_ZWRITEENABLE 0xe
+#define D3DRS_SRCBLEND 0x13
+#define D3DRS_DESTBLEND 0x14
+#define D3DRS_ALPHABLENDENABLE 0x1b
+#define D3DRS_SPECULARENABLE 0x1d
+
+#define D3DCOLOR_ARGB(a, r, g, b) ((unsigned long)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
+
+#define VECTOR_COPY(result, a) ((result).x = (a).x, (result).y = (a).y, (result).z = (a).z, (result).w = (a).w)
+#define VECTOR_ADD(result, a, b) ((result).x = (a).x + (b).x, (result).y = (a).y + (b).y, (result).z = (a).z + (b).z, \
+	(result).w = (a).w + (b).w)
+#define VECTOR_SUBTRACT(result, a, b) ((result).x = (a).x - (b).x, (result).y = (a).y - (b).y, (result).z = (a).z - (b).z, \
+	(result).w = (a).w - (b).w)
+#define VECTOR_ADD_SCALED(result, a, b, scale) ((result).x = (a).x + (b).x * (scale), (result).y = (a).y + (b).y * (scale), \
+	(result).z = (a).z + (b).z * (scale), (result).w = (a).w + (b).w * (scale))
+
 #define PUT_PIXEL(type, x, y) (((type *)((y) * pitch + bits))[x] = pixel)
 
 extern int data_58c968;
@@ -428,7 +444,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
 				else
 					set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
-				set_d3d_render_state(0x1d, 0);
+				set_d3d_render_state(D3DRS_SPECULARENABLE, 0);
 				set_d3d_texture_stage_state(0, 1, 1);
 				line = func_416b60();
 				next = polygon->next_vertex;
@@ -533,7 +549,7 @@ void func_419590(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col, flo
 				set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
 			else
 				set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
-			set_d3d_render_state(0x1d, 0);
+			set_d3d_render_state(D3DRS_SPECULARENABLE, 0);
 			set_d3d_texture_stage_state(0, 1, 1);
 			draw_flat_polygon(polygon, *(unsigned long *)&col, *(unsigned long *)&specular);
 			depth_add = depth_centre;
@@ -915,11 +931,21 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 	VERTEX vertices[MAXIMUM_LINE_VERTICES];
 	VERTEX *vertex;
 	int loop;
+	VECTOR tangent;
+	VECTOR vec2;
+	VECTOR normal;
+	VECTOR last_point;
+	float ny;
+	VECTOR current_point;
+	VECTOR vec1;
+	VECTOR next_point;
+	float radius;
+	float alpha;
 
 	if (!data_58c968)
 		return;
-	set_d3d_render_state_without_flush(0x1b, 1);
-	set_d3d_render_state_without_flush(0xe, 0);
+	set_d3d_render_state_without_flush(D3DRS_ALPHABLENDENABLE, 1);
+	set_d3d_render_state_without_flush(D3DRS_ZWRITEENABLE, 0);
 	set_d3d_sampler_state_without_flush(0, 7, 0);
 	set_d3d_sampler_state_without_flush(0, 6, 2);
 	set_d3d_sampler_state_without_flush(0, 5, 2);
@@ -932,22 +958,11 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 	set_d3d_texture_stage_state_without_flush(0, 6, 0);
 	set_d3d_texture_stage_state_without_flush(1, 1, 1);
 	set_d3d_texture_stage_state_without_flush(1, 4, 1);
-	set_d3d_render_state_without_flush(0x13, 5);
-	set_d3d_render_state_without_flush(0x14, 6);
+	set_d3d_render_state_without_flush(D3DRS_SRCBLEND, 5);
+	set_d3d_render_state_without_flush(D3DRS_DESTBLEND, 6);
 	vertex = vertices;
 	for (loop = 0; loop < number_of_points; loop++)
 	{
-		VECTOR current_point;
-		VECTOR next_point;
-		VECTOR last_point;
-		VECTOR tangent;
-		VECTOR normal;
-		VECTOR vec1;
-		VECTOR vec2;
-		float radius;
-		float alpha;
-		unsigned char a;
-
 		radius = point_data[loop].z;
 		radius *= 0.5f;
 		alpha = point_data[loop].w * 255.0f;
@@ -957,67 +972,49 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 		current_point.w = 0.0f;
 		if (loop == 0)
 		{
-			next_point.x = point_data[1].x;
-			next_point.y = point_data[1].y;
-			vec1.x = next_point.x - current_point.x;
-			vec1.y = next_point.y - current_point.y;
+			VECTOR_COPY(next_point, point_data[1]);
+			VECTOR_SUBTRACT(vec1, next_point, current_point);
 			vec1.z = 0.0f;
 			vec1.w = 0.0f;
 			vector_xyz_safe_normalise_function(&tangent, &vec1);
 		}
 		else if (loop == number_of_points - 1)
 		{
-			last_point.x = point_data[loop - 1].x;
-			last_point.y = point_data[loop - 1].y;
-			vec1.x = current_point.x - last_point.x;
-			vec1.y = current_point.y - last_point.y;
+			VECTOR_COPY(last_point, point_data[loop - 1]);
+			VECTOR_SUBTRACT(vec1, current_point, last_point);
 			vec1.z = 0.0f;
 			vec1.w = 0.0f;
 			vector_xyz_safe_normalise_function(&tangent, &vec1);
 		}
 		else
 		{
-			next_point = point_data[loop + 1];
-			last_point.x = point_data[loop - 1].x;
-			last_point.y = point_data[loop - 1].y;
-			vec2.x = next_point.x - current_point.x;
-			vec2.y = next_point.y - current_point.y;
-			vec2.z = next_point.z;
-			vec2.w = next_point.w;
-			vec1.x = current_point.x - last_point.x;
-			vec1.y = current_point.y - last_point.y;
+			VECTOR_COPY(next_point, point_data[loop + 1]);
+			VECTOR_COPY(last_point, point_data[loop - 1]);
+			VECTOR_SUBTRACT(vec1, current_point, last_point);
 			vec1.z = 0.0f;
 			vec1.w = 0.0f;
+			VECTOR_SUBTRACT(vec2, next_point, current_point);
 			vector_xyz_safe_normalise_function(&vec1, &vec1);
 			vec2.z = 0.0f;
 			vec2.w = 0.0f;
 			vector_xyz_safe_normalise_function(&vec2, &vec2);
-			tangent.x = vec1.x + vec2.x;
-			tangent.y = vec1.y + vec2.y;
-			tangent.z = vec1.z + vec2.z;
-			tangent.w = vec1.w + vec2.w;
+			VECTOR_ADD(tangent, vec1, vec2);
 			vector_xyz_safe_normalise_function(&tangent, &tangent);
 		}
+		ny = -tangent.x;
 		normal.x = tangent.y;
-		normal.y = -tangent.x;
+		normal.y = ny;
 		normal.z = 0.0f;
 		normal.w = 0.0f;
-		vec1.x = normal.x * radius + current_point.x;
-		vec1.y = normal.y * radius + current_point.y;
-		vec1.z = normal.z * radius + current_point.z;
-		vec1.w = normal.w * radius + current_point.w;
-		vec2.x = normal.x * -radius + current_point.x;
-		vec2.y = normal.y * -radius + current_point.y;
-		vec2.z = normal.z * -radius + current_point.z;
-		vec2.w = normal.w * -radius + current_point.w;
-		a = (unsigned char)alpha;
+		VECTOR_ADD_SCALED(vec1, current_point, normal, -radius);
+		VECTOR_ADD_SCALED(vec2, current_point, normal, radius);
 		vertex->i = vec1.x;
 		vertex->j = vec1.y;
 		vertex->z = 10.0f;
 		vertex->q = 0.1f;
 		vertex->u = 0.0f;
 		vertex->v = 0.0f;
-		*(unsigned long *)&vertex->colour1 = (col.r << 16) | (a << 24) | (col.g << 8) | col.b;
+		*(unsigned long *)&vertex->colour1 = D3DCOLOR_ARGB((unsigned char)alpha, col.r, col.g, col.b);
 		vertex->next_vertex = vertex + 1;
 		vertex++;
 		vertex->i = vec2.x;
@@ -1026,14 +1023,14 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 		vertex->q = 0.1f;
 		vertex->u = 1.0f;
 		vertex->v = 0.0f;
-		*(unsigned long *)&vertex->colour1 = (col.r << 16) | (a << 24) | (col.g << 8) | col.b;
+		*(unsigned long *)&vertex->colour1 = D3DCOLOR_ARGB((unsigned char)alpha, col.r, col.g, col.b);
 		vertex->next_vertex = vertex + 1;
 		vertex++;
 	}
 	vertex--;
 	vertex->next_vertex = NULL;
 	draw_vertex_list(vertices);
-	set_d3d_render_state_without_flush(0xe, 1);
+	set_d3d_render_state_without_flush(D3DRS_ZWRITEENABLE, 1);
 }
 
 // FUNCTION: 0x41a5c0
