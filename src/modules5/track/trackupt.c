@@ -321,9 +321,9 @@ void update_track_animated_textures(float delta_time)
 			flash->delta_time = RANDOM_NUMBER() * (1.0f / 32767.0f) * 5.0f + 3.1f;
 	}
 	{
-		TRACK_TIMED_OBJECT *object;
+		TRACK_SECTOR_OBJECT *object;
 
-		for (object = track_data.timed_objects; object; object = object->next)
+		for (object = track_data.animated_objects; object; object = object->next_animated_object)
 		{
 			object->instance->data_71_0 = 1;
 			object->time += delta_time;

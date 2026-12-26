@@ -348,7 +348,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 					TRACK_CAMERA_FLASH_LIST *flashes;
 					base_object = this_sector->base_object;
 					relative_position = get_position_3d_view_position(sector_centre);
-					if (base_object || this_sector->number_of_objects || this_sector->data_20)
+					if (base_object || this_sector->number_of_objects || this_sector->number_of_lights)
 					{
 						if (is_3d_sphere_visible(relative_position, this_sector->radius))
 						{

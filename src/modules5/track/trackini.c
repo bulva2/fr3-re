@@ -113,7 +113,7 @@ void initialise_track_system(char *base_directory, float far_distance)
 	track_data.number_of_camera_flashes = 0;
 	track_data.camera_flashes_info_array = NULL;
 	track_data.camera_flashes_array = NULL;
-	track_data.number_of_timed_objects = 0;
+	track_data.light_areas = NULL;
 	track_data.database_id = INVALID_OBJECT_3D_ID;
 	track_data.horizon_id = INVALID_OBJECT_3D_ID;
 	track_data.mini_horizon_id = INVALID_OBJECT_3D_ID;
