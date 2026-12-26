@@ -45,7 +45,6 @@
 #define OUTCODE_Z_MAX 8
 
 #define GET_OUTCODE(outcode, x, z) \
-	outcode = 0; \
 	if (x < xmin) \
 		outcode |= OUTCODE_X_MIN; \
 	if (x > xmax) \
@@ -62,6 +61,12 @@ typedef struct
 	float b;
 	float a;
 } FLOAT_COLOUR;
+
+typedef struct
+{
+	float x;
+	float z;
+} POINT_2D;
 
 /* a light of a scene */
 typedef struct SCENE_LIGHT
@@ -321,9 +326,8 @@ void func_45e840(char *trackname, int single_player)
 				sector_objects_memory_required += size;
 			}
 		}
-		track_headers_memory_required = track_data.number_of_sectors * sizeof(TRACK_SECTOR);
-		track_headers_memory_required += track_data.sector_grid_height * sizeof(TRACK_SECTOR **);
-		track_headers_memory_required += track_data.sector_grid_width * sizeof(TRACK_SECTOR *) * track_data.sector_grid_height;
+		track_headers_memory_required = track_data.number_of_sectors * sizeof(TRACK_SECTOR) + track_data.sector_grid_height * sizeof(TRACK_SECTOR **) +
+			track_data.sector_grid_width * sizeof(TRACK_SECTOR *) * track_data.sector_grid_height;
 		track_headers_memory_required = ALIGN_16(track_headers_memory_required);
 		track_memory_ptr = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_headers_memory_required + sector_objects_memory_required, 0);
 		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
@@ -526,6 +530,7 @@ void func_45e840(char *trackname, int single_player)
 			{
 				char *camera_name = get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[camera_index].name_id);
 				object_3d_id_number scene_id = get_object_3d_id_from_name(track_data.database_id, camera_name);
+				TRACK_OBJECT_3D_DATABASE *db;
 				OBJECT_3D_CAMERA *camera;
 
 				if (!OBJECT_3D_ID_VALID(scene_id))
@@ -533,7 +538,8 @@ void func_45e840(char *trackname, int single_player)
 #line 818 "\modules5\track\trackld.c"
 					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error:\n\nThere is an animated object, which is supposed to be constructed as\n\n'%s'\n\nBut this object does not exist", camera_name);
 				}
-				camera = &func_438680(scene_id)->cameras[track_data.animations_scene->cameras[camera_index].index];
+				db = func_438680(scene_id);
+				camera = &db->cameras[track_data.animations_scene->cameras[camera_index].index];
 				if (!camera->animation)
 				{
 #line 826 "\modules5\track\trackld.c"
@@ -726,6 +732,7 @@ void func_45e840(char *trackname, int single_player)
 			{
 				char *camera_name = get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[scene_camera_index].name_id);
 				object_3d_id_number scene_id = get_object_3d_id_from_name(track_data.database_id, camera_name);
+				TRACK_OBJECT_3D_DATABASE *db;
 				OBJECT_3D_CAMERA *camera;
 				TRACK_OBJECT_INSTANCE *instance;
 
@@ -734,7 +741,8 @@ void func_45e840(char *trackname, int single_player)
 #line 1173 "\modules5\track\trackld.c"
 					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error:\n\nThere is an animated object, which is supposed to be constructed as\n\n'%s'\n\nBut this object does not exist", camera_name);
 				}
-				camera = &func_438680(scene_id)->cameras[track_data.animations_scene->cameras[scene_camera_index].index];
+				db = func_438680(scene_id);
+				camera = &db->cameras[track_data.animations_scene->cameras[scene_camera_index].index];
 				instance = construct_3d_object_using_memory(scene_id, animating_objects_ptr, &size);
 				animating_objects_ptr += size;
 				animating_objects_ptr = (char *)ALIGN_16((unsigned int)animating_objects_ptr);
@@ -948,10 +956,8 @@ void func_45e840(char *trackname, int single_player)
 			distance = xmin_squared + zmin_squared;
 			radius = MAX(radius, distance);
 			this_sector->occlusion_radius = (float)sqrt(radius);
-			if (!this_sector->base_object && !this_sector->number_of_objects && !this_sector->camera_flashes && !this_sector->number_of_shared_objects &&
-				!this_sector->reflection_object && !this_sector->moveable_objects && !this_sector->lights)
-				track_data.sector_grid[z][x] = NULL;
-			else
+			if (this_sector->base_object || this_sector->number_of_objects || this_sector->camera_flashes || this_sector->number_of_shared_objects ||
+				this_sector->reflection_object || this_sector->moveable_objects || this_sector->lights)
 			{
 				float xmin = centre_x - this_sector->occlusion_radius;
 				float xmax = centre_x + this_sector->occlusion_radius;
@@ -960,85 +966,108 @@ void func_45e840(char *trackname, int single_player)
 
 				for (count = 0; count < track_occlusion_info.number_of_occluders; count++)
 				{
-					float x1 = track_occlusion_info.occluders[count].point1.x;
-					float z1 = track_occlusion_info.occluders[count].point1.z;
-					float x2 = track_occlusion_info.occluders[count].point2.x;
-					float z2 = track_occlusion_info.occluders[count].point2.z;
-					int outcode1;
-					int outcode2;
+					POINT_2D point1;
+					POINT_2D point2;
+					int outcode1 = 0;
+					int outcode2 = 0;
+					float t;
 
-					GET_OUTCODE(outcode1, x1, z1);
-					GET_OUTCODE(outcode2, x2, z2);
+					point1.x = track_occlusion_info.occluders[count].point1.x;
+					point1.z = track_occlusion_info.occluders[count].point1.z;
+					point2.x = track_occlusion_info.occluders[count].point2.x;
+					point2.z = track_occlusion_info.occluders[count].point2.z;
+					GET_OUTCODE(outcode1, point1.x, point1.z);
+					GET_OUTCODE(outcode2, point2.x, point2.z);
 					if (!(outcode1 & outcode2))
 					{
-						if (outcode1 | outcode2)
+						if (!(outcode1 | outcode2))
+							this_sector->occlude_objects = 1;
+						else
 						{
 							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_X_MIN)
 							{
 								if (outcode1 & OUTCODE_X_MIN)
 								{
-									z1 = z2 + (xmin - x2) / (x2 - x1) * (z2 - z1);
-									x1 = xmin;
-									GET_OUTCODE(outcode1, x1, z1);
+									t = (xmin - point2.x) / (point2.x - point1.x);
+									point1.z = point2.z + t * (point2.z - point1.z);
+									point1.x = xmin;
+									outcode1 = 0;
+									GET_OUTCODE(outcode1, point1.x, point1.z);
 								}
 								else if (outcode2 & OUTCODE_X_MIN)
 								{
-									z2 = z1 + (xmin - x1) / (x1 - x2) * (z1 - z2);
-									x2 = xmin;
-									GET_OUTCODE(outcode2, x2, z2);
+									t = (xmin - point1.x) / (point1.x - point2.x);
+									point2.z = point1.z + t * (point1.z - point2.z);
+									point2.x = xmin;
+									outcode2 = 0;
+									GET_OUTCODE(outcode2, point2.x, point2.z);
 								}
 							}
 							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_X_MAX)
 							{
 								if (outcode1 & OUTCODE_X_MAX)
 								{
-									z1 = z2 + (xmax - x2) / (x2 - x1) * (z2 - z1);
-									x1 = xmax;
-									GET_OUTCODE(outcode1, x1, z1);
+									t = (xmax - point2.x) / (point2.x - point1.x);
+									point1.z = point2.z + t * (point2.z - point1.z);
+									point1.x = xmax;
+									outcode1 = 0;
+									GET_OUTCODE(outcode1, point1.x, point1.z);
 								}
 								else if (outcode2 & OUTCODE_X_MAX)
 								{
-									z2 = z1 + (xmax - x1) / (x1 - x2) * (z1 - z2);
-									x2 = xmax;
-									GET_OUTCODE(outcode2, x2, z2);
+									t = (xmax - point1.x) / (point1.x - point2.x);
+									point2.z = point1.z + t * (point1.z - point2.z);
+									point2.x = xmax;
+									outcode2 = 0;
+									GET_OUTCODE(outcode2, point2.x, point2.z);
 								}
 							}
 							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_Z_MIN)
 							{
 								if (outcode1 & OUTCODE_Z_MIN)
 								{
-									x1 = x2 + (zmin - z2) / (z2 - z1) * (x2 - x1);
-									z1 = zmin;
-									GET_OUTCODE(outcode1, x1, z1);
+									t = (zmin - point2.z) / (point2.z - point1.z);
+									point1.x = point2.x + t * (point2.x - point1.x);
+									point1.z = zmin;
+									outcode1 = 0;
+									GET_OUTCODE(outcode1, point1.x, point1.z);
 								}
 								else if (outcode2 & OUTCODE_Z_MIN)
 								{
-									x2 = x1 + (zmin - z1) / (z1 - z2) * (x1 - x2);
-									z2 = zmin;
-									GET_OUTCODE(outcode2, x2, z2);
+									t = (zmin - point1.z) / (point1.z - point2.z);
+									point2.x = point1.x + t * (point1.x - point2.x);
+									point2.z = zmin;
+									outcode2 = 0;
+									GET_OUTCODE(outcode2, point2.x, point2.z);
 								}
 							}
 							if (!(outcode1 & outcode2) && (outcode1 | outcode2) & OUTCODE_Z_MAX)
 							{
 								if (outcode1 & OUTCODE_Z_MAX)
 								{
-									x1 = x2 + (zmax - z2) / (z2 - z1) * (x2 - x1);
-									z1 = zmax;
-									GET_OUTCODE(outcode1, x1, z1);
+									t = (zmax - point2.z) / (point2.z - point1.z);
+									point1.x = point2.x + t * (point2.x - point1.x);
+									point1.z = zmax;
+									outcode1 = 0;
+									GET_OUTCODE(outcode1, point1.x, point1.z);
 								}
 								else if (outcode2 & OUTCODE_Z_MAX)
 								{
-									x2 = x1 + (zmax - z1) / (z1 - z2) * (x1 - x2);
-									z2 = zmax;
-									GET_OUTCODE(outcode2, x2, z2);
+									t = (zmax - point1.z) / (point1.z - point2.z);
+									point2.x = point1.x + t * (point1.x - point2.x);
+									point2.z = zmax;
+									outcode2 = 0;
+									GET_OUTCODE(outcode2, point2.x, point2.z);
 								}
 							}
+								if (!(outcode1 & outcode2) || !(outcode1 | outcode2))
+								this_sector->occlude_objects = 1;
 						}
-						if (!(outcode1 & outcode2) || !(outcode1 | outcode2))
-							this_sector->occlude_objects = 1;
 					}
 				}
 			}
+			else
+				track_data.sector_grid[z][x] = NULL;
 		}
 	}
 	initialise_track_leaf_areas();
