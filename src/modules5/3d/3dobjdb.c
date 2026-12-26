@@ -118,15 +118,6 @@ OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
 char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *parent, OBJECT_3D_DATABASE_ENTRY *sub_object);
 void func_43aaa0(MEMORY_POOL pool, object_3d_id_number database_id, int unload_when_loaded);
 void func_43ab60(MEMORY_POOL pool, object_3d_id_number database_id);
-void initialise_object_3d_database_scene_texture_animations(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db, int total_number_of_scenes);
-void recurse_get_object_3d_texture_transformation_list(OBJECT_3D_DATABASE_ENTRY *scene, object_3d_id_number *list, int *number_of_entries);
-void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number geometry_id, object_3d_id_number *list, int *number_of_entries);
-void add_object_3d_texture_transformation_to_list(object_3d_id_number *list, int *number_of_entries, object_3d_id_number transformation_id);
-OBJECT_3D_DATABASE_LOAD *func_43b2b0(void);
-OBJECT_3D_DATABASE_LOAD *func_43b2e0(object_3d_id_number database_id);
-int func_43b370(OBJECT_3D_DATABASE_LOAD *load);
-void func_43b540(void *data);
-void func_43b640(OBJECT_3D_DATABASE_LOAD *load);
 
 int object_3d_system_initialised = 0;
 int number_of_3d_scene_joints = 0;
@@ -152,6 +143,17 @@ static OBJECT_3D_SCENE_SKELETAL_ANIMATION *scene_skeletal_anim_ptr;
 static OBJECT_3D_SUB_OBJECT_INDEX *current_scene_sub_object_index_array;
 static OBJECT_3D_DATABASE_ENTRY *current_scene_sub_object_array;
 static OBJECT_3D_DATABASE_LOAD object_3d_databases_load_requests_array[MAXIMUM_3D_OBJECT_DATABASE_LOADS];
+
+/* down here because the number of declarations in front decides the order of the uninitialised globals */
+void initialise_object_3d_database_scene_texture_animations(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db, int total_number_of_scenes);
+void recurse_get_object_3d_texture_transformation_list(OBJECT_3D_DATABASE_ENTRY *scene, object_3d_id_number *list, int *number_of_entries);
+void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number geometry_id, object_3d_id_number *list, int *number_of_entries);
+void add_object_3d_texture_transformation_to_list(object_3d_id_number *list, int *number_of_entries, object_3d_id_number transformation_id);
+OBJECT_3D_DATABASE_LOAD *func_43b2b0(void);
+OBJECT_3D_DATABASE_LOAD *func_43b2e0(object_3d_id_number database_id);
+int func_43b370(OBJECT_3D_DATABASE_LOAD *load);
+void func_43b540(void *data);
+void func_43b640(OBJECT_3D_DATABASE_LOAD *load);
 
 /* initialise_3d_object_system */
 // FUNCTION: 0x438400
