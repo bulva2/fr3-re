@@ -398,30 +398,28 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 float draw_text_function(wchar_t *text, float x, float y, int render_mode, int rotate_text, float rotation_origin_x, float rotation_origin_y,
 	float rotation_angle, int scale_text, float scale_origin_x, float scale_origin_y, float scale_value)
 {
-	RGB_COLOUR colour;
-	RGB_COLOUR shadow_colour;
-	VIEWPOINT scale_matrix;
-	float text_yaxis_x;
-	float char_start_y;
-	float text_xaxis_y;
-	float current_text_length;
-	float text_xaxis_x;
-	float text_yaxis_y;
-	RGB_COLOUR specular;
-	VIEWPOINT translation2;
-	FONT_TYPE *current_font;
-	VIEWPOINT translation1;
-	RGB_COLOUR dark_colour;
-	float char_y;
-	float y_offset;
-	RGB_COLOUR light_colour;
-	VERTEX quad[4];
-	float char_start_x;
-	FONT_CHARACTER *character;
-	VIEWPOINT rotation;
-	wchar_t *text_ptr;
 	VIEWPOINT transform;
+	float char_start_x;
+	float char_start_y;
+	VIEWPOINT translation1;
+	FONT_CHARACTER *character;
+	RGB_COLOUR dark_colour;
+	float text_yaxis_x;
+	float text_yaxis_y;
+	wchar_t *text_ptr;
+	VIEWPOINT scale_matrix;
+	VIEWPOINT rotation;
+	VERTEX quad[4];
+	float current_text_length;
 	int loop_string;
+	FONT_TYPE *current_font;
+	float text_xaxis_x;
+	float text_xaxis_y;
+	RGB_COLOUR light_colour;
+	VIEWPOINT translation2;
+	RGB_COLOUR shadow_colour;
+	RGB_COLOUR colour;
+	RGB_COLOUR specular;
 
 	if (data_58c968)
 	{
@@ -553,12 +551,14 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 		set_d3d_sampler_state(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 		for (loop_string = wcslen(text); loop_string > 0; loop_string--)
 		{
-			float char_x;
-			float y_axis_x;
-			float font_height;
-			float y_axis_y;
 			VECTOR position;
+			float char_x;
+			float char_y;
 			float x_offset;
+			float y_offset;
+			float y_axis_x;
+			float y_axis_y;
+			float font_height;
 
 			if (*text_ptr == '\n' || *text_ptr == '\t')
 				break;
