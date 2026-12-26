@@ -555,18 +555,28 @@ void collision_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 // FUNCTION: 0x5029d0
 void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 {
-	float greatest_penetration;
-	VECTOR penetration_vector;
-	int loop;
-	unsigned char collision_flags[NUMBER_OF_COLLISION_POINTS];
-	CAR_STATE *rb_data;
-	VECTOR world_point;
-	float radius;
-	float biggest_wheel_penetration;
-	float penetration_dot;
+	int depth_loop;
 	int lowest_index;
+	VECTOR point_velocity;
+	unsigned char collision_flags[NUMBER_OF_COLLISION_POINTS];
+	float greatest_penetration;
+	float wheel_penetration;
+	VECTOR penetration_vector;
+	float penetration_dot;
+	VECTOR local_normal;
+	float max_extension;
+	float spring_velocity;
 	int body_collided;
-	float velocity;
+	CAR_STATE *rb_data;
+	DATABASE_TYRE *tyre_data;
+	DATABASE_SETUP *car_setup_data;
+	VECTOR relative_point;
+	float biggest_wheel_penetration;
+	float body_penetration;
+	int axle_index;
+	int loop;
+	VECTOR world_point;
+	float min_extension;
 
 	for (loop = 0; loop < NUMBER_OF_COLLISION_POINTS; loop++)
 		collision_flags[loop] = 0;
@@ -603,8 +613,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 			VEHICLE_DATA(rb)->position_cm[0]);
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
-		DATABASE_TYRE *tyre_data = rb_data->tyres[loop];
-
+		tyre_data = rb_data->tyres[loop];
 		rb->collision_points[loop].terrain_collision = 0;
 		VECTOR_SET(rb->collision_points[loop].wheel_data->raw_applied_force, 0, 0, 0, 0);
 		VECTOR_ADD(world_point, VEHICLE_DATA(rb)->position_cm[0], rb->collision_points[loop].world_position);
@@ -626,15 +635,13 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 				resolve_vehicle_ground_collision(rb, &rb->collision_points[loop], &rb->collision_points[loop].world_position);
 				if (rb->collision_points[loop].friction_coe > 0)
 				{
-					VECTOR point_velocity;
-					float dot;
 					VECTOR cross_result;
 
 					vector_xyz_cross_product_function(&cross_result, &rb->collision_points[loop].world_position,
 						&rb->world_angular_velocity_zero_depth);
 					VECTOR_ADD(point_velocity, VEHICLE_DATA(rb)->velocity_cm[0], cross_result);
-					dot = vector_xyz_dot_product_function(&point_velocity, &rb->collision_points[loop].terrain_normal);
-					VECTOR_SCALE_ADD(point_velocity, rb->collision_points[loop].terrain_normal, -dot, point_velocity);
+					penetration_dot = vector_xyz_dot_product_function(&point_velocity, &rb->collision_points[loop].terrain_normal);
+					VECTOR_SCALE_ADD(point_velocity, rb->collision_points[loop].terrain_normal, -penetration_dot, point_velocity);
 					VECTOR_SCALE(point_velocity, point_velocity, -rb->collision_points[loop].friction_coe);
 					func_4fe5c0(&rb->collision_points[loop].world_position, &point_velocity, data_5948ac * rb->mass,
 						FORCE_TYPE_VEHICLE_COLLISION, rb);
@@ -649,60 +656,49 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 	{
 		if (collision_flags[loop])
 		{
-			VECTOR local_normal;
 			DATABASE_TYRE *tyre_data = rb_data->tyres[loop];
-			float penetration;
-			float wheel_penetration;
-			float body_penetration;
 
 			VECTOR_ADD(world_point, VEHICLE_DATA(rb)->position_cm[0], rb->collision_points[loop].world_position);
 			VECTOR_SUBTRACT(penetration_vector, rb->collision_points[loop].terrain_elevation_point, world_point);
-			penetration = vector_xyz_dot_product_function(&penetration_vector, &rb->collision_points[loop].terrain_normal);
+			penetration_dot = vector_xyz_dot_product_function(&penetration_vector, &rb->collision_points[loop].terrain_normal);
 			multiply_3d_transpose_matrix_vector(&local_normal, &VEHICLE_DATA(rb)->attitude[0], &rb->collision_points[loop].terrain_normal);
-			penetration *= 1.0f - (float)fabs(local_normal.x);
-			wheel_penetration = penetration;
-			if (penetration > 0)
+			penetration_dot *= 1.0f - (float)fabs(local_normal.x);
+			wheel_penetration = penetration_dot;
+			if (penetration_dot > 0)
 			{
-				int axle_index = 1 + (loop >= 2);
-				DATABASE_SETUP *car_setup_data = ((DATABASE_CAR *)((CAR_ENTITY *)rb->en->data)->data_208)->setup;
-				VECTOR relative_point;
-				VECTOR cross_result;
+				float wheel_penetration_max;
+				float wheel_penetration_min;
 				VECTOR point_velocity;
-				float spring_velocity;
-				float min_extension;
-				float max_extension;
-				int depth_loop;
+				VECTOR cross_result;
 
+				axle_index = loop < 2 ? 1 : 2;
+				car_setup_data = ((DATABASE_CAR *)((CAR_ENTITY *)rb->en->data)->data_208)->setup;
 				VECTOR_SUBTRACT(relative_point, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 				vector_xyz_cross_product_function(&cross_result, &relative_point, &rb->world_angular_velocity_zero_depth);
 				VECTOR_ADD(point_velocity, VEHICLE_DATA(rb)->velocity_cm[0], cross_result);
-				velocity = penetration * data_5948ac;
-				spring_velocity = velocity - vector_xyz_dot_product_function(&rb->attitude->yv, &point_velocity);
-				radius = tyre_data->radius * 2.0f;
-				max_extension = (&car_setup_data->suspension_min_extension.unknown)[axle_index] + radius +
-					rb->collision_points[loop].wheel_data->spring_extension[0];
-				min_extension = (&car_setup_data->suspension_max_extension.unknown)[axle_index] + radius -
-					rb->collision_points[loop].wheel_data->spring_extension[0];
-				if (penetration < min_extension)
-					wheel_penetration = min_extension;
-				else
-					wheel_penetration = MIN(penetration, max_extension);
+				spring_velocity = penetration_dot * data_5948ac;
+				spring_velocity -= vector_xyz_dot_product_function(&rb->attitude->yv, &point_velocity);
+				min_extension = SETUP(car_setup_data->suspension_min_extension, axle_index) + 2.0f * tyre_data->radius;
+				max_extension = SETUP(car_setup_data->suspension_max_extension, axle_index) + 2.0f * tyre_data->radius;
+				wheel_penetration_max = min_extension + rb->collision_points[loop].wheel_data->spring_extension[0];
+				wheel_penetration_min = max_extension - rb->collision_points[loop].wheel_data->spring_extension[0];
+				wheel_penetration = CLAMP(penetration_dot, wheel_penetration_min, wheel_penetration_max);
 				for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 				{
-					rb->collision_points[loop].position[depth_loop].y += penetration;
+					rb->collision_points[loop].position[depth_loop].y += penetration_dot;
 					rb->collision_points[loop].wheel_data->spring_velocity[depth_loop] = MAX(spring_velocity,
 						rb->collision_points[loop].wheel_data->spring_velocity[depth_loop]);
 					rb->collision_points[loop].wheel_data->spring_acceleration[depth_loop] = 0;
 					rb->collision_points[loop].wheel_data->spring_damping[depth_loop] =
-						(&car_setup_data->suspension_damping.unknown)[axle_index] *
+						SETUP(car_setup_data->suspension_damping, axle_index) *
 						rb->collision_points[loop].wheel_data->spring_velocity[depth_loop];
 					rb->collision_points[loop].wheel_data->spring_tension[depth_loop] =
-						-((rb->collision_points[loop].wheel_data->spring_extension[depth_loop] + penetration) *
-						(&car_setup_data->suspension_moe.unknown)[axle_index]) *
-						(&car_setup_data->suspension_natural_length_reciprocal.unknown)[axle_index];
+						-((rb->collision_points[loop].wheel_data->spring_extension[depth_loop] + penetration_dot) *
+						SETUP(car_setup_data->suspension_moe, axle_index)) *
+						SETUP(car_setup_data->suspension_natural_length_reciprocal, axle_index);
 				}
 			}
-			body_penetration = penetration - wheel_penetration;
+			body_penetration = penetration_dot - wheel_penetration;
 			if (body_penetration > 0 && body_penetration > biggest_wheel_penetration)
 				biggest_wheel_penetration = body_penetration;
 			func_4ffc40(rb, &rb->collision_points[loop]);
@@ -1525,10 +1521,9 @@ void func_505c70(void)
 		{
 			current_rb = (RIGID_BODY *)(list_element + 1);
 			current_rb_data = RB_DATA_PTR(current_rb->id);
-			current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
-			interpolant = current_rb_data->interpolant;
-			sector_en = func_4eaeb0(interpolant, -1);
 			sector = -1;
+			current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
+			sector_en = func_4eaeb0(interpolant = current_rb_data->interpolant, sector);
 			while (sector_en && sector <= 1)
 			{
 				obstacle_en = fn_get_entity_first_child[sector_en->type][LIST_TYPE_OBSTACLE](sector_en, LIST_TYPE_OBSTACLE);
@@ -2072,16 +2067,23 @@ float get_terrain_elevation_bump(COLLISION_POINT *collision_point)
 	SURFACE_STRUCT *surface_info = get_database_track_surface_info_data(collision_point->surface_type);
 	float on_surface_timer;
 	float sink_factor;
+	float sink_depth;
 
-	collision_point->on_surface_timer += data_5948a4;
 	sink_factor = surface_info->surface_ai_grip_modifier;
-	on_surface_timer = CLAMP(collision_point->on_surface_timer, 0, 0.5f);
+	collision_point->on_surface_timer += data_5948a4;
+	if (collision_point->on_surface_timer < 0)
+		on_surface_timer = 0;
+	else
+		on_surface_timer = collision_point->on_surface_timer > 0.5f ? 0.5f : collision_point->on_surface_timer;
 	if (sink_factor)
 		sink_factor = on_surface_timer * 2.0f * sink_factor;
-	sink_factor = CLAMP(sink_factor, -surface_info->bump_amplitude, surface_info->bump_amplitude);
+	if (sink_factor < -surface_info->bump_amplitude)
+		sink_depth = -surface_info->bump_amplitude;
+	else
+		sink_depth = sink_factor > surface_info->bump_amplitude ? surface_info->bump_amplitude : sink_factor;
 	collision_point->terrain_amplitude = (float)sin(surface_info->bump_frequency * collision_point->wheel_data->wheel_angle) *
 		surface_info->bump_amplitude;
-	return collision_point->terrain_amplitude - sink_factor;
+	return collision_point->terrain_amplitude - sink_depth;
 }
 
 // FUNCTION: 0x507b40
