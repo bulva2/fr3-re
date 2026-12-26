@@ -1594,12 +1594,14 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 // FUNCTION: 0x4ff300
 void integrate_quantities(RIGID_BODY *rb, float delta_time)
 {
-	BODY_DATA *body_data = rb->body_data;
-	float half_delta_time = delta_time * 0.5f;
-	float sixth_delta_time = delta_time * (1.0f / 6.0f);
 	VECTOR translation;
+	float half_delta_time = delta_time * 0.5f;
+	VECTOR angular_momentum;
 	VECTOR translation2;
+	float sixth_delta_time = delta_time * (1.0f / 6.0f);
+	BODY_DATA *body_data = rb->body_data;
 	int loop;
+	int axel_index;
 
 	VECTOR_COPY(translation, rb->world_centre_of_gravity);
 	apply_forces(rb);
@@ -1650,18 +1652,20 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	}
 	body_data->position_cm[0].w = 0.0f;
 	{
-		VIEWPOINT *source1 = &body_data->delta_attitude[1];
-		VIEWPOINT *source2 = &body_data->delta_attitude[2];
-		VIEWPOINT *source3 = &body_data->delta_attitude[3];
-		VIEWPOINT *source4 = &body_data->delta_attitude[4];
+		VIEWPOINT *source4;
+		VIEWPOINT *source2;
+		VIEWPOINT *source3;
+		VIEWPOINT *source1;
 
+		source1 = &body_data->delta_attitude[1];
+		source2 = &body_data->delta_attitude[2];
+		source3 = &body_data->delta_attitude[3];
+		source4 = &body_data->delta_attitude[4];
 		integrate_vector(&body_data->attitude[0].xv, &source1->xv, &source2->xv, &source3->xv, &source4->xv, sixth_delta_time);
 		integrate_vector(&body_data->attitude[0].yv, &source1->yv, &source2->yv, &source3->yv, &source4->yv, sixth_delta_time);
 		integrate_vector(&body_data->attitude[0].zv, &source1->zv, &source2->zv, &source3->zv, &source4->zv, sixth_delta_time);
 	}
 	{
-		VECTOR angular_momentum;
-
 		multiply_3d_matrix_vector(&angular_momentum, &body_data->attitude[0], &body_data->angular_momentum[0]);
 		integrate_vector(&angular_momentum, &body_data->torque[0], &body_data->torque[1], &body_data->torque[2], &body_data->torque[3], sixth_delta_time);
 		multiply_3d_transpose_matrix_vector(&body_data->angular_momentum[0], &body_data->attitude[0], &angular_momentum);
@@ -1672,17 +1676,16 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
 		int spring_stopped = 0;
+		DATABASE_TYRE *tyre_data;
 		float max_correction = 0.0f;
 
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		{
-			float position = rb->collision_points[loop].position[0].y;
-			float correction;
-			float min_position;
 			float max_position;
 			DATABASE_SETUP *car_setup_data;
-			DATABASE_TYRE *tyre_data;
-			int axel_index;
+			float position = rb->collision_points[loop].position[0].y;
+			float min_position;
+			float correction;
 
 			integrate_value(&position, rb->collision_points[loop].wheel_data->spring_velocity[0], rb->collision_points[loop].wheel_data->spring_velocity[1],
 				rb->collision_points[loop].wheel_data->spring_velocity[2], rb->collision_points[loop].wheel_data->spring_velocity[3], sixth_delta_time);
@@ -1692,8 +1695,8 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 			car_setup_data = car_states[rb->id].car_setup_data;
 			tyre_data = car_states[rb->id].tyre_data[loop];
 			axel_index = (loop >= 2) + 1;
-			max_position = tyre_data->radius * 2.0f + SETUP(car_setup_data->suspension_min_extension, axel_index);
-			min_position = tyre_data->radius * 2.0f + SETUP(car_setup_data->suspension_max_extension, axel_index);
+			max_position = SETUP(car_setup_data->suspension_min_extension, axel_index) + tyre_data->radius * 2.0f;
+			min_position = SETUP(car_setup_data->suspension_max_extension, axel_index) + tyre_data->radius * 2.0f;
 			correction = 0.0f;
 			if (position > max_position)
 			{
@@ -1712,7 +1715,7 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 			rb->collision_points[loop].position[0].y = position;
 			rb->collision_points[loop].position[0].w = 0.0f;
 		}
-		VECTOR_ADD_SCALED(*rb->position, rb->attitude->yv, max_correction);
+		VECTOR_SCALE_ADD(*rb->position, rb->attitude->yv, max_correction, *rb->position);
 		if (spring_stopped)
 			func_508550(rb);
 	}
@@ -2024,14 +2027,15 @@ void calculate_spring_forces(RIGID_BODY *rb, int initial_index, int source_index
 // FUNCTION: 0x500dd0
 void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *car_en)
 {
-	VIEWPOINT attitude;
-	VIEWPOINT body_inertia_tensor;
-	PHYSICS_DATA *physics_data;
-	PHYSICS_POINT_MASS *point_mass;
-	float x_axis;
 	float y_axis;
+	VIEWPOINT attitude;
+	float x_axis;
+	int index;
+	PHYSICS_POINT_MASS *point_mass;
+	VIEWPOINT body_inertia_tensor;
 	float z_axis;
 	int loop;
+	PHYSICS_DATA *physics_data;
 
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
@@ -2043,16 +2047,20 @@ void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *ca
 		copy_matrix(&attitude, &rb->simple_body_data->attitude);
 		copy_matrix(&body_inertia_tensor, &rb->simple_body_data->body_inertia_tensor);
 	}
-	physics_data = PHYSICS_DATA_PTR(rb->id);
+	index = rb->id;
+	physics_data = PHYSICS_DATA_PTR(index);
 	set_zero_matrix(&body_inertia_tensor);
+	rb->mass = 0.0f;
 	x_axis = 0.0f;
 	y_axis = 0.0f;
 	z_axis = 0.0f;
-	rb->mass = 0.0f;
 	for (point_mass = point_mass_list; point_mass; point_mass = point_mass->next)
 	{
-		VECTOR position;
 		float mass;
+		VECTOR position;
+		float x;
+		float y;
+		float z;
 
 		VECTOR_MULTIPLY(position, point_mass->position, rb->body_data_scaling_vector);
 		mass = point_mass->mass * rb->body_data_scaling_vector.w;
@@ -2067,18 +2075,21 @@ void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *ca
 		}
 		if (physics_data->body_data)
 			mass *= physics_data->body_data->mass_scaling_factor;
-		body_inertia_tensor.xv.x += (position.y * position.y + position.z * position.z) * (physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.xv.y += position.x * position.y * (-physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.xv.z += position.x * position.z * (-physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.yv.x += position.x * position.y * (-physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.yv.y += (position.x * position.x + position.z * position.z) * (physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.yv.z += position.y * position.z * (-physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.zv.x += position.x * position.z * (-physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.zv.y += position.y * position.z * (-physics_inertia_tensor_multiplier * mass);
-		body_inertia_tensor.zv.z += (position.x * position.x + position.y * position.y) * (physics_inertia_tensor_multiplier * mass);
-		x_axis += mass * position.x;
-		y_axis += mass * position.y;
-		z_axis += mass * position.z;
+		x = position.x;
+		y = position.y;
+		z = position.z;
+		body_inertia_tensor.xv.x += physics_inertia_tensor_multiplier * mass * (y * y + z * z);
+		body_inertia_tensor.yv.y += physics_inertia_tensor_multiplier * mass * (x * x + z * z);
+		body_inertia_tensor.zv.z += physics_inertia_tensor_multiplier * mass * (x * x + y * y);
+		body_inertia_tensor.xv.y += x * y * (-physics_inertia_tensor_multiplier * mass);
+		body_inertia_tensor.xv.z += x * z * (-physics_inertia_tensor_multiplier * mass);
+		body_inertia_tensor.yv.x += x * y * (-physics_inertia_tensor_multiplier * mass);
+		body_inertia_tensor.yv.z += y * z * (-physics_inertia_tensor_multiplier * mass);
+		body_inertia_tensor.zv.x += x * z * (-physics_inertia_tensor_multiplier * mass);
+		body_inertia_tensor.zv.y += y * z * (-physics_inertia_tensor_multiplier * mass);
+		x_axis += mass * x;
+		y_axis += mass * y;
+		z_axis += mass * z;
 		rb->mass += mass;
 	}
 	rb->inverse_mass = 1.0f / rb->mass;
