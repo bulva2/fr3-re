@@ -2135,9 +2135,9 @@ void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *ca
 		rb->mass += mass;
 	}
 	rb->inverse_mass = 1.0f / rb->mass;
-	rb->centre_of_gravity.x = rb->inverse_mass * x_axis;
-	rb->centre_of_gravity.y = rb->inverse_mass * y_axis;
-	rb->centre_of_gravity.z = rb->inverse_mass * z_axis;
+	rb->centre_of_gravity.x = x_axis * rb->inverse_mass;
+	rb->centre_of_gravity.y = y_axis * rb->inverse_mass;
+	rb->centre_of_gravity.z = z_axis * rb->inverse_mass;
 	rb->centre_of_gravity.w = 0.0f;
 	multiply_3d_matrix_vector(&rb->world_centre_of_gravity, &attitude, &rb->centre_of_gravity);
 	if (rb->type == RIGID_BODY_TYPE_CAR)
