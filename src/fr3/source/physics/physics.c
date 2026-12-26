@@ -946,44 +946,48 @@ void destroy_rigid_body(void *rb_data)
 		value = reset; \
 		changed = 1; \
 	}
-#define VERIFY_BODY_VECTOR(rb, member, limit, reset) \
+#define VERIFY_BODY_VECTOR(rb, member, x_, y_, z_, limit, reset) \
+	changed = 0; \
+	if ((rb)->type == RIGID_BODY_TYPE_CAR) \
 	{ \
-		int changed = 0; \
-		float x; \
-		float y; \
-		float z; \
-\
+		x_ = (rb)->body_data->member[0].x; \
+		y_ = (rb)->body_data->member[0].y; \
+		z_ = (rb)->body_data->member[0].z; \
+	} \
+	else \
+	{ \
+		x_ = (rb)->simple_body_data->member.x; \
+		y_ = (rb)->simple_body_data->member.y; \
+		z_ = (rb)->simple_body_data->member.z; \
+	} \
+	VERIFY_COMPONENT(x_, limit, reset) \
+	VERIFY_COMPONENT(y_, limit, reset) \
+	VERIFY_COMPONENT(z_, limit, reset) \
+	if (changed) \
+	{ \
+		func_501870(rb, 0); \
 		if ((rb)->type == RIGID_BODY_TYPE_CAR) \
-		{ \
-			x = (rb)->body_data->member[0].x; \
-			y = (rb)->body_data->member[0].y; \
-			z = (rb)->body_data->member[0].z; \
-		} \
+			VECTOR_SET((rb)->body_data->member[0], x_, y_, z_, 0.0f); \
 		else \
-		{ \
-			x = (rb)->simple_body_data->member.x; \
-			y = (rb)->simple_body_data->member.y; \
-			z = (rb)->simple_body_data->member.z; \
-		} \
-		VERIFY_COMPONENT(x, limit, reset) \
-		VERIFY_COMPONENT(y, limit, reset) \
-		VERIFY_COMPONENT(z, limit, reset) \
-		if (changed) \
-		{ \
-			func_501870(rb, 0); \
-			if ((rb)->type == RIGID_BODY_TYPE_CAR) \
-				VECTOR_SET((rb)->body_data->member[0], x, y, z, 0.0f); \
-			else \
-				VECTOR_SET((rb)->simple_body_data->member, x, y, z, 0.0f); \
-		} \
+			VECTOR_SET((rb)->simple_body_data->member, x_, y_, z_, 0.0f); \
 	}
 
 /* Stops the bodies whose numbers have run away. */
 // FUNCTION: 0x4fce00
 void verify_rigid_bodies(void)
 {
-	int loop;
+	float angular_velocity_y;
+	float velocity_x;
+	float position_y;
+	float velocity_y;
+	float position_x;
 	LINKED_LIST_ELEMENT *list_element;
+	float angular_velocity_x;
+	float position_z;
+	float velocity_z;
+	int changed;
+	float angular_velocity_z;
+	int loop;
 
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
@@ -993,9 +997,9 @@ void verify_rigid_bodies(void)
 
 			if (rb->active_flag)
 			{
-				VERIFY_BODY_VECTOR(rb, position_cm, MAX_POSITION, MAX_POSITION);
-				VERIFY_BODY_VECTOR(rb, velocity_cm, MAX_VELOCITY, 0.0f);
-				VERIFY_BODY_VECTOR(rb, angular_velocity, MAX_VELOCITY, 0.0f);
+				VERIFY_BODY_VECTOR(rb, position_cm, position_x, position_y, position_z, MAX_POSITION, MAX_POSITION);
+				VERIFY_BODY_VECTOR(rb, velocity_cm, velocity_x, velocity_y, velocity_z, MAX_VELOCITY, 0.0f);
+				VERIFY_BODY_VECTOR(rb, angular_velocity, angular_velocity_x, angular_velocity_y, angular_velocity_z, MAX_VELOCITY, 0.0f);
 			}
 		}
 	}
