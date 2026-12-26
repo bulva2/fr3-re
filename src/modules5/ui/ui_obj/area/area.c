@@ -328,9 +328,9 @@ void autosize_object(UI_OBJECT *obj)
 	graphic = fn_get_ui_object_texture_graphic[obj->type](obj);
 	if (!graphic)
 		graphic = get_texture_graphic_from_enum(obj);
-	if (!graphic || !func_4235d0(graphic))
+	if (!graphic || !is_texture_graphic_currently_loaded(graphic))
 		return;
-	func_423470(graphic, &width, &height);
+	get_texture_graphic_source_dimensions(graphic, &width, &height);
 	if (fn_get_ui_object_x_size[parent->type](parent))
 	{
 		if (fn_get_ui_object_virtual_coords[obj->type](obj))

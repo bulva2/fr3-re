@@ -55,7 +55,7 @@ void deinitialise_ui_graphics(void)
 	{
 		if (texture_graphic_array[i])
 		{
-			func_423410(texture_graphic_array[i]);
+			destroy_texture_graphic(texture_graphic_array[i]);
 			texture_graphic_array[i] = 0;
 		}
 	}
@@ -63,7 +63,7 @@ void deinitialise_ui_graphics(void)
 	{
 		if (texture_graphic_collection_array[i])
 		{
-			func_423b90(texture_graphic_collection_array[i]);
+			destroy_texture_graphic_collection(texture_graphic_collection_array[i]);
 			texture_graphic_collection_array[i] = 0;
 		}
 	}
@@ -87,7 +87,7 @@ void *create_ui_texture_graphic_collection(char *filename, int load_type, int us
 	void *collection;
 
 	if (strlen(filename) > 0)
-		collection = func_4238c0(ui_memory_pool, filename, load_type, usage_flags);
+		collection = create_texture_graphic_collection(ui_memory_pool, filename, load_type, usage_flags);
 	else
 		collection = 0;
 	if (texture_graphic_collection_count >= MAX_TEXTURE_GRAPHIC_COLLECTIONS)
@@ -130,7 +130,7 @@ void *create_ui_texture_graphic(char *filename, int load_type, int usage_flags)
 		strncpy(collection_filename, filename, name - filename);
 		safe_strcat(collection_filename, 128, "GRAPHICS");
 		collection = get_texture_graphic_collection_from_filename(collection_filename);
-		texture = func_423c40(ui_memory_pool, collection, name);
+		texture = create_texture_graphic_from_collection(ui_memory_pool, collection, name);
 	}
 	else
 		texture = 0;

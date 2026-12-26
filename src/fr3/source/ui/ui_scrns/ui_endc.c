@@ -139,13 +139,13 @@ void endc_bar_select_function(UI_OBJECT *obj, int arg)
 	texture = fn_get_ui_object_texture_graphic[graphic->type](graphic);
 	if (texture)
 	{
-		func_423410(texture);
+		destroy_texture_graphic(texture);
 		fn_set_ui_object_texture_graphic[graphic->type](graphic, 0);
 	}
 	fn_set_ui_object_drawable[graphic->type](graphic, 0);
 	if (endc_graphics)
 	{
-		func_423b90(endc_graphics);
+		destroy_texture_graphic_collection(endc_graphics);
 		endc_graphics = 0;
 	}
 	set_game_flow_ui_module_state(2);
@@ -249,7 +249,7 @@ void endc_set_up_graphics(UI_OBJECT *obj)
 	wchar_t name[32];
 
 	competition = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()) + 1);
-	endc_graphics = func_4238c0(get_game_memory_pool(0x46), "GRAPHICS\\GAME\\CMPICON\\GRAPHICS", -1, 2);
+	endc_graphics = create_texture_graphic_collection(get_game_memory_pool(0x46), "GRAPHICS\\GAME\\CMPICON\\GRAPHICS", -1, 2);
 	graphic = get_ui_object(obj, L"COMPETITION_CENTRE_GRAPHIC_1");
 	fn_set_ui_object_draw_function[graphic->type](graphic, endc_graphic_draw_function);
 	fn_set_ui_object_texture_graphic[graphic->type](graphic, 0);
@@ -279,7 +279,7 @@ void endc_graphic_draw_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_draw_function[obj->type](obj, 0);
 	filename = (char *)fn_get_ui_object_item_number2[obj->type](obj);
 	fn_set_ui_object_item_number2[obj->type](obj, 0);
-	texture = func_423c40(get_game_memory_pool(0x46), endc_graphics, filename);
+	texture = create_texture_graphic_from_collection(get_game_memory_pool(0x46), endc_graphics, filename);
 	for (i = 0; i < 3; i++)
 	{
 		UI_OBJECT *graphic;

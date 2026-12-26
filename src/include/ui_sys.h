@@ -79,13 +79,13 @@ extern UI_VIEWPORT ui_viewport;
 extern void get_ui_viewport(UI_VIEWPORT *viewport);
 extern void set_ui_viewport(float x1, float y1, float x2, float y2);
 extern void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
-extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void func_420bc0(void (*callback)(void *texture_graphic));
-extern void func_423410(void *graphic);
-extern void *func_4238c0(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
-extern void func_423b90(void *collection);
-extern void *func_423c40(MEMORY_POOL pool, void *collection, char *name);
-extern int func_4235d0(void *graphic);
-extern void func_423470(void *graphic, int *width, int *height);
+extern void draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void set_texture_graphic_destroyed_function(void (*callback)(void *texture_graphic));
+extern void destroy_texture_graphic(void *graphic);
+extern void *create_texture_graphic_collection(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
+extern void destroy_texture_graphic_collection(void *collection);
+extern void *create_texture_graphic_from_collection(MEMORY_POOL pool, void *collection, char *name);
+extern int is_texture_graphic_currently_loaded(void *graphic);
+extern void get_texture_graphic_source_dimensions(void *graphic, int *width, int *height);
 
 #endif

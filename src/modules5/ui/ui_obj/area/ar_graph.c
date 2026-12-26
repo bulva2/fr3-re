@@ -14,7 +14,7 @@ void set_area_ui_object_texture_graphic(UI_OBJECT *obj, void *graphic)
 		fn_set_ui_object_graphic_type[obj->type](obj, 1);
 	else
 		fn_set_ui_object_graphic_type[obj->type](obj, 0);
-	if (graphic && func_4235d0(graphic) && area->autosize)
+	if (graphic && is_texture_graphic_currently_loaded(graphic) && area->autosize)
 		autosize_object(obj);
 }
 
@@ -36,7 +36,7 @@ void set_area_ui_object_texture_graphic_enum(UI_OBJECT *obj, int graphic_enum)
 		fn_set_ui_object_graphic_type[obj->type](obj, 1);
 	else
 		fn_set_ui_object_graphic_type[obj->type](obj, 0);
-	if (graphic && func_4235d0(graphic) && area->autosize)
+	if (graphic && is_texture_graphic_currently_loaded(graphic) && area->autosize)
 		autosize_object(obj);
 }
 

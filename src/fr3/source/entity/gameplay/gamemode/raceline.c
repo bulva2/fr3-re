@@ -75,10 +75,10 @@ extern void give_car_to_player(ENTITY *car);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_52fee0(int text, int lap, int number_of_laps);
-extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
-extern void func_530500(float boost_time, float maximum_boost_time, float flash, int boost_state);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_lap(int text, int lap, int number_of_laps);
+extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
+extern void hud_draw_boosting(float boost_time, float maximum_boost_time, float flash, int boost_state);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
@@ -337,19 +337,19 @@ void raceline_overlay(ENTITY *car_en, int unused)
 	float best_lap_time;
 	float flash;
 
-	func_52fd80(0x30a, position, raceline_data.number_of_cars, 0);
+	hud_draw_position(0x30a, position, raceline_data.number_of_cars, 0);
 	lap = ((CAR_ENTITY *)car_en->data)->number_of_laps;
 	lap = CLAMP(lap, 1, raceline_data.number_of_laps);
-	func_52fee0(0x306, lap, raceline_data.number_of_laps);
+	hud_draw_lap(0x306, lap, raceline_data.number_of_laps);
 	lap_time = ((CAR_ENTITY *)car_en->data)->lap_time;
 	last_lap_time = ((CAR_ENTITY *)car_en->data)->last_lap_time;
 	best_lap_time = ((CAR_ENTITY *)car_en->data)->best_lap_time;
-	func_52ff80(lap_time, last_lap_time, best_lap_time);
+	hud_draw_lap_times(lap_time, last_lap_time, best_lap_time);
 	flash = 0.0f;
 	if (raceline_data.boost_state == BOOST_STATE_CHARGING)
 	{
 		flash = raceline_data.boost_time * 2.0f;
 		flash = frac(flash);
 	}
-	func_530500(raceline_data.boost_time, MAXIMUM_BOOST_TIME, flash, raceline_data.boost_state);
+	hud_draw_boosting(raceline_data.boost_time, MAXIMUM_BOOST_TIME, flash, raceline_data.boost_state);
 }

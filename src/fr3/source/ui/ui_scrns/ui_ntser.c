@@ -17,8 +17,8 @@ extern int get_gameflow_current_ui_module_type(void);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
 extern void *func_4929f0(void);
 extern void *func_4f79c0(int pool, void *collection, char *name);
-extern void func_421490(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
-extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void reset_net_menu_current_button(void);
 
 void net_search_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -135,7 +135,7 @@ void net_search_draw_loading_bar(void)
 	int height;
 	RGB_COLOUR colour;
 
-	func_423470(net_search_loading_bar2, &width, &height);
+	get_texture_graphic_source_dimensions(net_search_loading_bar2, &width, &height);
 	bar_width = (float)width / (float)get_screen_width(main_screen);
 	bar_height = (float)height / (float)get_screen_height(main_screen);
 	x = (1.0f - bar_width * 6.0f) * 0.5f;
@@ -159,11 +159,11 @@ void net_search_draw_loading_bar(void)
 		value = (int)(alpha * 255.0f);
 		value = 255 - value;
 		if (value > 100)
-			func_421490(x, 0.558709f, x2, bar_height, 5, value, net_search_loading_bar, colour);
+			draw_texture_graphic_alpha_test_virtual(x, 0.558709f, x2, bar_height, 5, value, net_search_loading_bar, colour);
 		else
 		{
 			colour.a = value * 2;
-			func_4213b0(x, 0.558709f, x2, bar_height, net_search_loading_bar2, colour);
+			draw_texture_graphic_virtual(x, 0.558709f, x2, bar_height, net_search_loading_bar2, colour);
 		}
 		x += bar_width;
 	}
@@ -175,7 +175,7 @@ void net_search_draw_loading_bar(void)
 // FUNCTION: 0x4cd670
 void net_search_load_graphics(void)
 {
-	net_search_graphics = func_4238c0(get_game_memory_pool(0x46), "graphics\\loading\\graphics", -1, 1);
+	net_search_graphics = create_texture_graphic_collection(get_game_memory_pool(0x46), "graphics\\loading\\graphics", -1, 1);
 	net_search_loading_bar = func_4f79c0(0x46, net_search_graphics, "_LOADBAR");
 	net_search_loading_bar2 = func_4f79c0(0x46, net_search_graphics, "_LOADBR2");
 }
@@ -185,17 +185,17 @@ void net_search_free_graphics(void)
 {
 	if (net_search_loading_bar)
 	{
-		func_423410(net_search_loading_bar);
+		destroy_texture_graphic(net_search_loading_bar);
 		net_search_loading_bar = 0;
 	}
 	if (net_search_loading_bar2)
 	{
-		func_423410(net_search_loading_bar2);
+		destroy_texture_graphic(net_search_loading_bar2);
 		net_search_loading_bar2 = 0;
 	}
 	if (net_search_graphics)
 	{
-		func_423b90(net_search_graphics);
+		destroy_texture_graphic_collection(net_search_graphics);
 		net_search_graphics = 0;
 	}
 }

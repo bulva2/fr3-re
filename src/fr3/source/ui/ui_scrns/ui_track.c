@@ -38,8 +38,8 @@ extern int get_car_short_text_enum(int car_name_enum);
 extern int get_reward_unlocked(int type, int index);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void get_time_wstring(float time, wchar_t *string);
-extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void func_423510(void *graphic, float *x_size, float *y_size, int virtual_size);
+extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *x_size, float *y_size, int virtual_size);
 extern void func_49c500(void);
 extern int func_49c6a0(void);
 extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
@@ -684,11 +684,11 @@ void track_draw_function(UI_OBJECT *obj, int arg)
 		return;
 	if (fn_get_ui_object_drawable[track_unlock_text->type](track_unlock_text))
 		return;
-	func_423510(track_ribbon_back, &back_x_size, &back_y_size, 1);
-	func_423510(track_ribbon, &x_size, &y_size, 1);
+	get_texture_graphic_source_virtual_dimensions(track_ribbon_back, &back_x_size, &back_y_size, 1);
+	get_texture_graphic_source_virtual_dimensions(track_ribbon, &x_size, &y_size, 1);
 	x = (back_x_size - x_size) * 0.5f + 0.082f;
 	y = (back_y_size - y_size) * 0.5f + 0.216667f;
-	func_4213b0(x, y, x + x_size, y + y_size, track_ribbon, highlighted_ribbon_col);
+	draw_texture_graphic_virtual(x, y, x + x_size, y + y_size, track_ribbon, highlighted_ribbon_col);
 }
 
 // FUNCTION: 0x4c5840

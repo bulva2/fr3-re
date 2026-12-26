@@ -24,16 +24,16 @@ void func_428fe0(float screen_x, float screen_y)
 	int width;
 	int height;
 
-	if (!data_58f3a0 || !func_4235d0(data_58f3a0))
+	if (!data_58f3a0 || !is_texture_graphic_currently_loaded(data_58f3a0))
 		return;
-	func_423470(data_58f3a0, &width, &height);
-	func_421370(x, y, width + x, height + y, data_58f3a0, sys_col_white);
+	get_texture_graphic_source_dimensions(data_58f3a0, &width, &height);
+	draw_texture_graphic(x, y, width + x, height + y, data_58f3a0, sys_col_white);
 }
 
 // FUNCTION: 0x429080
 int func_429080(void)
 {
-	if (!data_58f3a0 || !func_4235d0(data_58f3a0))
+	if (!data_58f3a0 || !is_texture_graphic_currently_loaded(data_58f3a0))
 		return 0;
 	return 1;
 }

@@ -54,7 +54,7 @@ void initialise_ui_system(int num_ui_objects)
 	initialise_ui_global_functions();
 	initialise_ui_graphics();
 	add_activateapp_callback(ui_activateapp_callback);
-	func_420bc0(check_no_ui_objects_use_dying_texture_graphic);
+	set_texture_graphic_destroyed_function(check_no_ui_objects_use_dying_texture_graphic);
 	default_ui_area_object = create_ui_object(UI_TYPE_AREA,
 		ui_attr_clear, 0,
 		ui_attr_colour, 255, 255, 255, 255,

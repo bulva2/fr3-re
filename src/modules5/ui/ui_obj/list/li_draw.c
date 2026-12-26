@@ -42,7 +42,7 @@ void draw_list_ui_object(UI_OBJECT *obj)
 			graphic = get_texture_graphic_from_enum(obj);
 		if (graphic)
 		{
-			func_423470(graphic, &w, &h);
+			get_texture_graphic_source_dimensions(graphic, &w, &h);
 			colour = fn_get_ui_object_colour[obj->type](obj);
 			temp_x1 = x1;
 			temp_x2 = x2;

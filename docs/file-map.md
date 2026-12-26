@@ -74,7 +74,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 61 | `41c5f0-41d68b` | 7 | 7 | ? | unnamed/psdwrite.c |
 | 62 | `41d690-41e598` | 48 | 48 | \modules5\graphics\pc\d3dwrap.c | modules5/graphics/pc/d3dwrap.c |
 | 63 | `41e5a0-420bb8` | 16 |  | \modules5\graphics\pc\texfont.c | modules5/graphics/pc/texfont.c |
-| 64 | `420bc0-423d5c` | 34 |  | ? |  |
+| 64 | `420bc0-423d5c` | 34 | 34 | ? | modules5/graphics/pc/texgraph.c |
 | 65 | `423d60-424038` | 3 | 3 | \modules5\graphics\pc\textsys.c | modules5/graphics/pc/textsys.c |
 | 66 | `424040-4244c1` | 5 | 5 | \modules5\graphics\pc\textscrn.c | modules5/graphics/pc/textscrn.c |
 | 67 | `4244d0-4253fc` | 11 | 11 | ? | modules5/graphics/pc/textuser.c |
@@ -622,7 +622,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 559 | `527c10-52a648` | 32 | 32 | \fr3\source\ai_track\ai_track.c | fr3/source/ai_track/ai_track.c |
 | 560 | `52a650-52ae85` | 4 | 4 | ? | unnamed/hudpos.c |
 | 561 | `52ae90-52f5a1` | 93 | 93 | \fr3\source\overlay\hud.c | fr3/source/overlay/hud.c |
-| 562 | `52f5b0-5325ba` | 35 |  | ? |  |
+| 562 | `52f5b0-5325ba` | 35 | 35 | ? | fr3/source/overlay/huditems.c, unnamed/trackmap.c |
 | 563 | `5325c0-532bf5` | 15 | 15 | ? | fr3/source/hscore/hscore.c |
 | 564 | `532c00-532ced` | 1 |  | ? |  |
 | 565 | `532cf0-532d08` | 1 |  | ? |  |

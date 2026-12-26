@@ -76,8 +76,8 @@ extern void func_44ca60(void);
 extern void func_44ca70(void);
 extern void func_44aeb0(int flags);
 extern void initialise_game_memory_pools(void);
-extern void *func_4238c0(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
-extern void func_421650(int x);
+extern void *create_texture_graphic_collection(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
+extern void set_texture_graphic_current_usage(int x);
 extern void display_boot_screen(void *directory, char *name);
 extern void wait_boot_screen(float minimum_time, float maximum_time);
 extern void initialise_application_fonts(void);
@@ -449,9 +449,9 @@ void game_main(int argc, char **argv)
 	initialise_game_memory_pools();
 
 	{
-		void *directory = func_4238c0(get_game_memory_pool(0x38), "graphics\\boot\\graphics", 16, 1);
+		void *directory = create_texture_graphic_collection(get_game_memory_pool(0x38), "graphics\\boot\\graphics", 16, 1);
 
-		func_421650(16);
+		set_texture_graphic_current_usage(16);
 		display_boot_screen(directory, "pclegleu");
 	}
 	wait_boot_screen(0.0f, 5.0f);

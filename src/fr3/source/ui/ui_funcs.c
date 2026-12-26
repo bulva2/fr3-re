@@ -23,7 +23,7 @@
 
 extern void *get_enter_graphic(void);
 extern void *get_escape_graphic(void);
-extern void func_421490(float x1, float y1, float x2, float y2, int draw_type, int alpha, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int draw_type, int alpha, void *graphic, RGB_COLOUR colour);
 extern void func_49ca70(int x);
 extern void reset_gameflow_previous_ui_modules(void);
 extern void set_next_ui_module(int state);
@@ -1058,7 +1058,7 @@ void connection_indicator_draw_function(UI_OBJECT *obj, int arg)
 	y = y * (1.0f / height);
 	x_size = x_size * (1.0f / width);
 	y_size = y_size * (1.0f / height);
-	func_421490(x, y, x + x_size, y + y_size, 5, 0x7f, graphic, off_colour);
+	draw_texture_graphic_alpha_test_virtual(x, y, x + x_size, y + y_size, 5, 0x7f, graphic, off_colour);
 	ping = fn_get_ui_object_item_number[obj->type](obj);
 
 	if (ping <= 100)
@@ -1091,7 +1091,7 @@ void connection_indicator_draw_function(UI_OBJECT *obj, int arg)
 		alpha = 0xff;
 		colour = &bad_colour;
 	}
-	func_421490(x, y, x + x_size, y + y_size, 5, alpha, graphic, *colour);
+	draw_texture_graphic_alpha_test_virtual(x, y, x + x_size, y + y_size, 5, alpha, graphic, *colour);
 }
 
 // FUNCTION: 0x4a4a50

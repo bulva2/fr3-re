@@ -154,14 +154,14 @@ extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int check_powered_wheels_have_traction(CAR_MODEL *car_model);
 extern int get_car_model_traction_control_enabled(CAR_MODEL *car_model);
 extern float draw_rotated_text(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x, float rotation_origin_y, float angle);
-extern void func_421530(float x1, float y1, float x2, float y2, float centre_x, float centre_y, float angle, float aspect_ratio, void *graphic,
+extern void draw_texture_graphic_rotated(float x1, float y1, float x2, float y2, float centre_x, float centre_y, float angle, float aspect_ratio, void *graphic,
 	RGB_COLOUR colour);
-extern void func_52f5b0(float x, float y);
-extern void func_52f9c0(float x, float y);
-extern void func_52fb00(void);
-extern void func_52fb30(ENTITY *car);
-extern void func_52fd70(HUD_LAYOUT *layout);
-extern void func_5320f0(wchar_t *text);
+extern void initialise_track_map(float x, float y);
+extern void set_track_map_position(float x, float y);
+extern void deinitialise_track_map(void);
+extern void draw_track_map_overlay(ENTITY *car);
+extern void set_hud_items_layout(HUD_LAYOUT *layout);
+extern void hud_show_message(wchar_t *text);
 
 void create_hud_graphic(HUD_GRAPHIC *graphic, char *filename, void *collection);
 void hud_draw_dials_out_car(ENTITY *car_en, CAR_MODEL *car_model, DATABASE_ENGINE *engine);
@@ -324,10 +324,10 @@ void initialise_hud_system(void)
 	SET_COLOUR(hud_col_icon_grey, 0xcc, 0xcc, 0xcc, 0xff);
 	SET_COLOUR(hud_col_black_semi_transparent, 0, 0, 0, 0x80);
 	SET_COLOUR(hud_col_white_semi_transparent, 0xdc, 0xdc, 0xdc, 0x80);
-	hud_numbers_collection = func_4238c0(hud_system_pool, "graphics\\hud\\numbers\\graphics", 8, 1);
-	hud_misc_collection = func_4238c0(hud_system_pool, "graphics\\hud\\generic\\graphics", 8, 1);
-	hud_panels_graphics_collection = func_4238c0(hud_system_pool, "graphics\\hud\\panel\\graphics", 8, 1);
-	hud_attract_texture_graphics = func_4238c0(hud_system_pool, "graphics\\hud\\attract\\graphics", 32, 1);
+	hud_numbers_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\numbers\\graphics", 8, 1);
+	hud_misc_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\generic\\graphics", 8, 1);
+	hud_panels_graphics_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\panel\\graphics", 8, 1);
+	hud_attract_texture_graphics = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\attract\\graphics", 32, 1);
 	hud_rev_x = 627.0f;
 	hud_rev_y_position = 466.0f;
 	hud_rev_needle_position_x = 627.0f;
@@ -345,10 +345,10 @@ void initialise_hud_system(void)
 // FUNCTION: 0x52b0e0
 void deinitialise_hud_system(void)
 {
-	func_423b90(hud_panels_graphics_collection);
-	func_423b90(hud_misc_collection);
-	func_423b90(hud_numbers_collection);
-	func_423b90(hud_attract_texture_graphics);
+	destroy_texture_graphic_collection(hud_panels_graphics_collection);
+	destroy_texture_graphic_collection(hud_misc_collection);
+	destroy_texture_graphic_collection(hud_numbers_collection);
+	destroy_texture_graphic_collection(hud_attract_texture_graphics);
 }
 
 // FUNCTION: 0x52b110
@@ -400,7 +400,7 @@ void initialise_hud(void)
 		hud.widescreen = 0;
 		hud_aspect = 1.33333f;
 	}
-	func_52f5b0(0.0f, 0.0f);
+	initialise_track_map(0.0f, 0.0f);
 	hud.number_of_players = func_49c5c0();
 	speed_units = get_driver_profile_speed_units();
 	set_hud_speed_units(speed_units);
@@ -460,7 +460,7 @@ void initialise_hud(void)
 		create_hud_graphic(&hud_message_background_graphic, "colpan", hud_panels_graphics_collection);
 		if (hud.split_screen)
 		{
-			hud_split_screen_rev_collection = func_4238c0(hud_system_pool, "graphics\\hud\\revm\\graphics", 8, 1);
+			hud_split_screen_rev_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\revm\\graphics", 8, 1);
 			create_hud_graphic(&hud_needles_texture_graphic, "needlem", hud_split_screen_rev_collection);
 			create_hud_graphic(&hud_rev_dial_out_car_texture_graphic, "spdm", hud_split_screen_rev_collection);
 			create_hud_graphic(&hud_main_rev_counter_4000_graphic, "spdmn4", hud_split_screen_rev_collection);
@@ -474,17 +474,17 @@ void initialise_hud(void)
 		{
 			if (speed_units == SPEED_UNITS_KPH)
 			{
-				hud_kph_collection = func_4238c0(hud_system_pool, "graphics\\hud\\kph\\graphics", 8, 1);
+				hud_kph_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\kph\\graphics", 8, 1);
 				for (loop = 0; loop < NUMBER_OF_HUD_SPEEDOS; loop++)
 					create_hud_graphic(&hud_speedo_graphics[loop], hud_speedos[loop].kph_filename, hud_kph_collection);
 			}
 			else
 			{
-				hud_mph_collection = func_4238c0(hud_system_pool, "graphics\\hud\\mph\\graphics", 8, 1);
+				hud_mph_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\mph\\graphics", 8, 1);
 				for (loop = 0; loop < NUMBER_OF_HUD_SPEEDOS; loop++)
 					create_hud_graphic(&hud_speedo_graphics[loop], hud_speedos[loop].mph_filename, hud_mph_collection);
 			}
-			hud_rev_collection = func_4238c0(hud_system_pool, "graphics\\hud\\rev\\graphics", 8, 1);
+			hud_rev_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\rev\\graphics", 8, 1);
 			create_hud_graphic(&hud_needles_texture_graphic, "needle", hud_rev_collection);
 			create_hud_graphic(&hud_speedo_graphic, "spd", hud_rev_collection);
 			create_hud_graphic(&hud_rev_dial_out_car_texture_graphic, "revc", hud_rev_collection);
@@ -534,14 +534,14 @@ void reset_hud(void)
 #define DESTROY_HUD_GRAPHIC(x) \
 	if ((x).graphic) \
 	{ \
-		func_423410((x).graphic); \
+		destroy_texture_graphic((x).graphic); \
 		(x).graphic = NULL; \
 	}
 
 #define DESTROY_HUD_COLLECTION(collection) \
 	if (collection) \
 	{ \
-		func_423b90(collection); \
+		destroy_texture_graphic_collection(collection); \
 		(collection) = NULL; \
 	}
 
@@ -550,7 +550,7 @@ void deinitialise_hud(void)
 {
 	int loop;
 
-	func_52fb00();
+	deinitialise_track_map();
 	safe_free(hud_system_pool, hud.items);
 	safe_free(hud_system_pool, hud.texts);
 	safe_free(hud_system_pool, hud.scales);
@@ -658,7 +658,7 @@ void draw_hud(void)
 				continue;
 			}
 			layout = get_hud_layout(hud.split_screen, hud.widescreen, player);
-			func_52fd70(layout);
+			set_hud_items_layout(layout);
 			car_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 			if (car_en && car_en->type == ENTITY_TYPE_CAR)
 			{
@@ -813,11 +813,11 @@ void set_hud_track_map_position(int player, int camera_type)
 		switch (camera_type)
 		{
 			case 1:
-				func_52f9c0(85.0f, 310.0f);
+				set_track_map_position(85.0f, 310.0f);
 				break;
 			case 2:
 			case 3:
-				func_52f9c0(85.0f, 390.0f);
+				set_track_map_position(85.0f, 390.0f);
 				break;
 			default:
 				return;
@@ -837,7 +837,7 @@ void draw_paused_hud(void)
 	int width; \
 	int height; \
 	\
-	func_423470((graphic)->graphic, &width, &height); \
+	get_texture_graphic_source_dimensions((graphic)->graphic, &width, &height); \
 	(graphic)->width = (float)width; \
 	(graphic)->height = (float)height; \
 	(graphic)->half_width = (graphic)->width * 0.5f; \
@@ -849,7 +849,7 @@ void draw_paused_hud(void)
 // FUNCTION: 0x52c710
 void create_hud_graphic(HUD_GRAPHIC *graphic, char *filename, void *collection)
 {
-	graphic->graphic = func_423c40(hud_system_pool, collection, filename);
+	graphic->graphic = create_texture_graphic_from_collection(hud_system_pool, collection, filename);
 	if (!graphic->graphic)
 	{
 #line 1912 "\fr3\source\overlay\hud.c"
@@ -1654,7 +1654,7 @@ void set_show_hud_player_flag(int player, int show)
 // FUNCTION: 0x52da90
 void set_current_hud_layout(int player)
 {
-	func_52fd70(get_hud_layout(hud.split_screen, hud.widescreen, player));
+	set_hud_items_layout(get_hud_layout(hud.split_screen, hud.widescreen, player));
 }
 
 // FUNCTION: 0x52dac0
@@ -1737,7 +1737,7 @@ void update_hud_super_start_text(int player)
 
 	if (text > 0)
 	{
-		func_5320f0(get_text(text));
+		hud_show_message(get_text(text));
 		switch (text)
 		{
 			case 0x32f:
@@ -2121,9 +2121,9 @@ void hud_draw_formatted_texture_graphic(float x, float y, float angle, int scale
 			break;
 	}
 	if (angle > 0.0f)
-		func_421530(x1, y1, x2, y2, centre_x, centre_y, angle, hud_aspect, graphic->graphic, *colour);
+		draw_texture_graphic_rotated(x1, y1, x2, y2, centre_x, centre_y, angle, hud_aspect, graphic->graphic, *colour);
 	else
-		func_421370(x1, y1, x2, y2, graphic->graphic, *colour);
+		draw_texture_graphic(x1, y1, x2, y2, graphic->graphic, *colour);
 }
 
 /* source uncertain: the order of the locals was searched */
@@ -2151,7 +2151,7 @@ void hud_draw_needle(float x, float y, float value, float maximum_value, float s
 	y1 = centre_y;
 	x2 = centre_x + half_width;
 	y2 = centre_y + height;
-	func_421530(x1, y1, x2, y2, centre_x, centre_y, angle, hud_aspect, graphic->graphic, hud_col_white);
+	draw_texture_graphic_rotated(x1, y1, x2, y2, centre_x, centre_y, angle, hud_aspect, graphic->graphic, hud_col_white);
 }
 
 // FUNCTION: 0x52e610
@@ -2196,7 +2196,7 @@ int hud_draw_wrong_way(float x, float y, ENTITY *car_en, HUD_GRAPHIC *graphic)
 void hud_draw_track_map(ENTITY *car_en)
 {
 	if (get_driver_profile_track_map_enabled())
-		func_52fb30(car_en);
+		draw_track_map_overlay(car_en);
 }
 
 /* source uncertain: the order of the locals was searched */

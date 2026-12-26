@@ -192,3 +192,13 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - List variables cleared on every pass: `= NULL` before the loop and reset at the end of its body, not declared inside it.
 - Seven loops in one function shared one counter. A constant one bit off was a quotient (`1.0f / 1609.0f`).
 - The order of the includes never moves the imul/shift edge; one more include does.
+
+## texgraph.c (Dec 26 2026)
+
+- **Eight equal loops with different registers each** (0x421c10): all their variables had the same savings, so the order came from the sort of the whole function's list. One entry more or less anywhere changes
+  all of them. `cgtrace.Target(...).trace().created[0]` with `cgtemps.shell_sort` on `-savings` reproduces the order offline; ask it which insertion gives the original's order, then test spellings of the *rest* of the function.
+  Here it was `texture_height = texture_width = MAX(texture_width, texture_height);` for `if (w > h) h = w; w = h;` (154 differing instructions to 0).
+- **Read the original's stack layout by variable name** (`cgtrace.py`, the slot in brackets): variables grouped over all loops (`x`, `y`, `i`, `line`) are at function scope, those that come loop by loop are in the block.
+  Written that way, 217 wrong slots became 47 at once. Helper variables of an `if` block or a loop body (matrices, corner vectors, `tile`) belong in that block.
+- Before scoring loops one by one, check that the exe has them in the source's order: the third loop in the code was the seventh in the source.
+- A climb needs a pool of different shapes (24, at most two per spelling), not only the best few.

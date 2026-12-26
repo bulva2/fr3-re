@@ -64,13 +64,13 @@ extern int get_game_skill_level(void);
 extern int get_replay_mode(void);
 extern float get_drafting_time_limits_tuning_value(char *name, int car_group, int index);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void func_52fe30(int text, int number);
-extern void func_5307f0(wchar_t *text);
-extern void func_530850(float value, float maximum);
-extern void func_530950(int text, float time, int a);
-extern void func_530b70(int a);
-extern void func_5320f0(wchar_t *text);
-extern void func_532310(wchar_t *text, wchar_t *buffer);
+extern void hud_draw_cars_left(int text, int number);
+extern void hud_draw_position_text(wchar_t *text);
+extern void hud_draw_drafting_power(float value, float maximum);
+extern void hud_draw_time_remaining(int text, float time, int a);
+extern void hud_draw_target_car(int a);
+extern void hud_show_message(wchar_t *text);
+extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_per_obstacle_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target, float force));
@@ -162,7 +162,7 @@ void drafting_per_frame(void)
 	drafting_data.time_remaining = CLAMP(drafting_data.time_remaining, 0.0f, 100000.0f);
 	if (drafting_data.time_remaining <= 0.0f)
 	{
-		func_5320f0(get_text(0x22a));
+		hud_show_message(get_text(0x22a));
 		drafting_data.time_remaining = 0.0f;
 		drafting_data.won = 1;
 		notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
@@ -252,7 +252,7 @@ void drafting_car_drafted(void)
 	{
 		float_to_int(drafting_data.bonus_time, &time);
 		safe_swprintf(buffer, 32, L"+%d %s", time, get_text(0x30f));
-		func_532310(get_text(0x312), buffer);
+		hud_show_two_messages(get_text(0x312), buffer);
 		play_application_ingame_speech(0x5d, 0);
 		drafting_data.time_remaining += drafting_data.bonus_time;
 		drafting_data.drafting_time = DRAFTING_TIME;
@@ -312,15 +312,15 @@ ENTITY *get_drafting_target(void)
 // FUNCTION: 0x4f2250
 void drafting_overlay(ENTITY *car_en, int unused)
 {
-	func_52fe30(0x2fe, drafting_data.number_of_ai_cars - drafting_data.number_of_cars_drafted);
-	func_530b70(((CAR_ENTITY *)drafting_data.target->data)->data_208->data_4c);
+	hud_draw_cars_left(0x2fe, drafting_data.number_of_ai_cars - drafting_data.number_of_cars_drafted);
+	hud_draw_target_car(((CAR_ENTITY *)drafting_data.target->data)->data_208->data_4c);
 	if (drafting_data.player_one && drafting_data.target && drafting_data.position_time <= 0.0f)
 	{
 		gameplay_display_range(drafting_data.position_text, 32, drafting_data.player_one, drafting_data.target, drafting_data.track_length);
 		drafting_data.position_time = 1.0f;
 	}
-	func_5307f0(drafting_data.position_text);
+	hud_draw_position_text(drafting_data.position_text);
 	drafting_data.position_time -= game_delta_time;
-	func_530850(drafting_data.drafting_time, DRAFTING_TIME);
-	func_530950(0x32e, drafting_data.time_remaining, 1);
+	hud_draw_drafting_power(drafting_data.drafting_time, DRAFTING_TIME);
+	hud_draw_time_remaining(0x32e, drafting_data.time_remaining, 1);
 }

@@ -51,11 +51,11 @@ extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, f
 extern void *stop_any_sound(void *sound);
 extern void func_4ec8b0(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_52fee0(int text, int lap, int number_of_laps);
-extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
-extern void FUN_005301c0(float time, float maximum, int number_of_boosts, int new_boosts);
-extern void FUN_00530e10(int player, int position);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_lap(int text, int lap, int number_of_laps);
+extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
+extern void hud_draw_boosts(float time, float maximum, int number_of_boosts, int new_boosts);
+extern void hud_draw_player_finished(int player, int position);
 extern void give_car_to_player(ENTITY *car);
 extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
@@ -256,14 +256,14 @@ void racing_overlay(ENTITY *car_en, int player)
 	int lap;
 
 	position = ((CAR_ENTITY *)car_en->data)->position;
-	func_52fd80(0x30a, position, racing_data.number_of_cars, 0);
+	hud_draw_position(0x30a, position, racing_data.number_of_cars, 0);
 	lap = ((CAR_ENTITY *)car_en->data)->number_of_laps;
 	lap = CLAMP(lap, 1, racing_data.number_of_laps);
-	func_52fee0(0x306, lap, racing_data.number_of_laps);
+	hud_draw_lap(0x306, lap, racing_data.number_of_laps);
 	lap_time = ((CAR_ENTITY *)car_en->data)->lap_time;
 	last_lap_time = ((CAR_ENTITY *)car_en->data)->last_lap_time;
 	best_lap_time = ((CAR_ENTITY *)car_en->data)->best_lap_time;
-	func_52ff80(lap_time, last_lap_time, best_lap_time);
+	hud_draw_lap_times(lap_time, last_lap_time, best_lap_time);
 	if (racing_data.boost)
 	{
 		driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
@@ -272,7 +272,7 @@ void racing_overlay(ENTITY *car_en, int player)
 		{
 			if (racing_data.new_boosts[player])
 			{
-				FUN_005301c0(racing_data.new_boosts_time[player], 1.0f, NUMBER_OF_BOOSTS, 1);
+				hud_draw_boosts(racing_data.new_boosts_time[player], 1.0f, NUMBER_OF_BOOSTS, 1);
 				racing_data.new_boosts_time[player] += game_delta_time;
 				racing_data.new_boosts_time[player] = CLAMP(racing_data.new_boosts_time[player], 0.0f, 1.0f);
 				if (racing_data.new_boosts_time[player] == 1.0f)
@@ -286,10 +286,10 @@ void racing_overlay(ENTITY *car_en, int player)
 			{
 				boost_time = ((CAR_ENTITY *)car_en->data)->boost_time;
 				number_of_boosts = ((CAR_ENTITY *)car_en->data)->data_1d9;
-				FUN_005301c0(boost_time, BOOST_TIME, number_of_boosts, 0);
+				hud_draw_boosts(boost_time, BOOST_TIME, number_of_boosts, 0);
 			}
 		}
 	}
 	if (racing_data.number_of_players > 1 && racing_data.player_finished[player])
-		FUN_00530e10(player, position);
+		hud_draw_player_finished(player, position);
 }

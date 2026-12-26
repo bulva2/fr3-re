@@ -59,7 +59,7 @@ void display_boot_screen(char *directory, char *name)
 				alpha = CLAMP(alpha, 0.0f, 255.0f);
 				colour.a = (unsigned char)alpha;
 			}
-			func_421370(0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen), graphic, colour);
+			draw_texture_graphic(0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen), graphic, colour);
 			func_428fa0();
 		}
 		func_41bd70();
@@ -67,7 +67,7 @@ void display_boot_screen(char *directory, char *name)
 		update_frame_time();
 	}
 	while (!finished);
-	func_423410(graphic);
+	destroy_texture_graphic(graphic);
 }
 
 // FUNCTION: 0x51cd60

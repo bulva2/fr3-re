@@ -47,9 +47,9 @@ extern void func_4ec8b0(ENTITY *session);
 extern void give_car_to_player(ENTITY *car);
 extern void func_4f9b70(void *data, int count, int size, int (*compare)(STANDING *a, STANDING *b));
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_52fee0(int text, int lap, int number_of_laps);
-extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_lap(int text, int lap, int number_of_laps);
+extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
@@ -575,12 +575,12 @@ void draw_network_race(ENTITY *car, int unused)
 	if (finished == 1)
 		return;
 	position = ((CAR_ENTITY *)car->data)->position;
-	func_52fd80(0x30a, network_race.x18 + position, network_race.number_of_machines + network_race.number_retired, 0);
+	hud_draw_position(0x30a, network_race.x18 + position, network_race.number_of_machines + network_race.number_retired, 0);
 	lap = ((CAR_ENTITY *)car->data)->number_of_laps;
 	lap = lap < 1 ? 1 : lap > network_race.number_of_laps ? network_race.number_of_laps : lap;
-	func_52fee0(0x306, lap, network_race.number_of_laps);
+	hud_draw_lap(0x306, lap, network_race.number_of_laps);
 	lap_time = ((CAR_ENTITY *)car->data)->lap_time;
 	last_lap_time = ((CAR_ENTITY *)car->data)->last_lap_time;
 	best_lap_time = ((CAR_ENTITY *)car->data)->best_lap_time;
-	func_52ff80(lap_time, last_lap_time, best_lap_time);
+	hud_draw_lap_times(lap_time, last_lap_time, best_lap_time);
 }

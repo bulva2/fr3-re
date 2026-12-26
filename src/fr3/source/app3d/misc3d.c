@@ -29,8 +29,8 @@ extern void set_spark_texture(TEXTURE *texture);
 extern void func_46ca40(TEXTURE *texture);
 extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
 extern void insert_sector_tyremarks(void *object);
-extern void func_52fb10(TEXTURE *texture);
-extern void func_52fb20(TEXTURE *texture);
+extern void set_track_map_track_texture(TEXTURE *texture);
+extern void set_track_map_object_texture(TEXTURE *texture);
 
 void *misc_icon_textures = 0;
 object_3d_id_number misc_3d_database_id = INVALID_OBJECT_3D_ID;
@@ -96,7 +96,7 @@ void load_misc_3d_database(void)
 	set_track_racing_line_texture(texture);
 	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "MAP_TRACK");
 	if (OBJECT_3D_ID_VALID(id))
-		func_52fb10(get_object_3d_texture_ptr_from_id(id));
+		set_track_map_track_texture(get_object_3d_texture_ptr_from_id(id));
 	else
 	{
 #line 170 "\fr3\source\app3d\misc3d.c"
@@ -104,7 +104,7 @@ void load_misc_3d_database(void)
 	}
 	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "MAP_DOT");
 	if (OBJECT_3D_ID_VALID(id))
-		func_52fb20(get_object_3d_texture_ptr_from_id(id));
+		set_track_map_object_texture(get_object_3d_texture_ptr_from_id(id));
 	else
 	{
 #line 183 "\fr3\source\app3d\misc3d.c"

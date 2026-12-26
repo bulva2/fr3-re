@@ -57,10 +57,10 @@ void draw_area_ui_object(UI_OBJECT *obj)
 				graphic = fn_get_ui_object_texture_graphic[obj->type](obj);
 			if (!graphic)
 				graphic = get_texture_graphic_from_enum(obj);
-			if (graphic && func_4235d0(graphic))
+			if (graphic && is_texture_graphic_currently_loaded(graphic))
 			{
 				colour = fn_get_ui_object_colour[obj->type](obj);
-				func_423470(graphic, &width, &height);
+				get_texture_graphic_source_dimensions(graphic, &width, &height);
 				temp_x1 = x1;
 				temp_x2 = x2;
 				temp_y1 = y1;

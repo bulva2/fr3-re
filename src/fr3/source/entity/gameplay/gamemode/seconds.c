@@ -55,12 +55,12 @@ extern void func_49c900(int number_hit);
 extern int get_game_skill_level(void);
 extern int get_number_of_bonus_entities(int bonus_type);
 extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
-extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern OVERLAY_GRAPHIC *get_hud_bonus_graphic(int type);
-extern void func_52fe30(int text, int number);
-extern void func_530950(int text, float time, int a);
-extern void func_5320f0(wchar_t *text);
+extern void hud_draw_cars_left(int text, int number);
+extern void hud_draw_time_remaining(int text, float time, int a);
+extern void hud_show_message(wchar_t *text);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
@@ -159,7 +159,7 @@ void seconds_out_per_frame(void)
 	}
 	if (seconds_out_data.time_remaining == 0.0f)
 	{
-		func_5320f0(get_text(0x22a));
+		hud_show_message(get_text(0x22a));
 		seconds_out_data.won = 1;
 		notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 	}
@@ -248,8 +248,8 @@ void seconds_out_generate_results(void)
 // FUNCTION: 0x4f58a0
 void seconds_out_overlay(ENTITY *car_en, int unused)
 {
-	func_52fe30(0x485, seconds_out_data.number_left);
-	func_530950(0x32e, seconds_out_data.time_remaining, 1);
+	hud_draw_cars_left(0x485, seconds_out_data.number_left);
+	hud_draw_time_remaining(0x32e, seconds_out_data.time_remaining, 1);
 	draw_seconds_out_icons();
 }
 
@@ -343,7 +343,7 @@ void draw_seconds_out_icons(void)
 				colour.g = seconds_out_icon_data[type].colour.g;
 				colour.b = seconds_out_icon_data[type].colour.b;
 				colour.a = colour_alpha;
-				func_4213b0(x - width, BONUS_ICON_Y - height, x + width, BONUS_ICON_Y + height, graphic->graphic, colour);
+				draw_texture_graphic_virtual(x - width, BONUS_ICON_Y - height, x + width, BONUS_ICON_Y + height, graphic->graphic, colour);
 			}
 		}
 	}

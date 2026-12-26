@@ -8,8 +8,8 @@
 
 #define NUMBER_OF_GAME_MEMORY_POOLS 75
 
-extern int func_4217d0(MEMORY_POOL pool, void *a, void *b, void *c);
-extern int func_423c40(MEMORY_POOL pool, void *a, void *b);
+extern int create_texture_graphic(MEMORY_POOL pool, void *a, void *b, void *c);
+extern int create_texture_graphic_from_collection(MEMORY_POOL pool, void *a, void *b);
 extern int construct_3d_object(MEMORY_POOL pool, void *a);
 extern int destruct_3d_object(MEMORY_POOL pool, void *a, void *b, void *c);
 
@@ -133,13 +133,13 @@ MEMORY_POOL get_game_memory_pool(int pool)
 // FUNCTION: 0x4f79b0
 int func_4f79b0(int pool, void *a, void *b, void *c)
 {
-	return func_4217d0(get_game_memory_pool(pool), a, b, c);
+	return create_texture_graphic(get_game_memory_pool(pool), a, b, c);
 }
 
 // FUNCTION: 0x4f79c0
 int func_4f79c0(int pool, void *a, void *b)
 {
-	return func_423c40(get_game_memory_pool(pool), a, b);
+	return create_texture_graphic_from_collection(get_game_memory_pool(pool), a, b);
 }
 
 // FUNCTION: 0x4f79d0

@@ -45,9 +45,9 @@ void draw_button_ui_object(UI_OBJECT *obj)
 				graphic = fn_get_ui_object_texture_graphic[obj->type](obj);
 			if (!graphic)
 				graphic = get_texture_graphic_from_enum(obj);
-			if (graphic && func_4235d0(graphic))
+			if (graphic && is_texture_graphic_currently_loaded(graphic))
 			{
-				func_423470(graphic, &w, &h);
+				get_texture_graphic_source_dimensions(graphic, &w, &h);
 				if (state == 2)
 					colour = fn_get_ui_object_highlighted_colour[obj->type](obj);
 				else

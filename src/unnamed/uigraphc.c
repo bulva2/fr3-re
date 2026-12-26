@@ -29,8 +29,8 @@ typedef void *CAR_LIVERY_GRAPHICS[NUMBER_OF_CAR_LIVERIES];
 
 extern LINKED_LIST *get_car_database(void);
 extern int get_number_of_items_in_car_database(void);
-extern void func_421630(int flag);
-extern void *func_423c40(MEMORY_POOL pool, void *collection, char *name);
+extern void set_texture_graphic_load_enabled(int flag);
+extern void *create_texture_graphic_from_collection(MEMORY_POOL pool, void *collection, char *name);
 extern int get_driver_profile_selected_car_livery(int livery, int car_id);
 extern int get_valid_car_livery_index_from_car_livery_type(UI_CAR_DATA *car, int livery_type);
 
@@ -49,17 +49,17 @@ void load_ui_graphics(void)
 	LINKED_LIST_ELEMENT *element = get_car_database()->first_element;
 	char name[64];
 
-	func_421630(0);
+	set_texture_graphic_load_enabled(0);
 	read_ui_script_file("ui\\common.ui");
-	func_421630(1);
-	pc_graphics = func_4238c0(pool, "GRAPHICS\\GAME\\COMMON\\PC\\GRAPHICS", -1, 1);
-	enter_graphic = func_423c40(pool, pc_graphics, "PCENTER");
-	escape_graphic = func_423c40(pool, pc_graphics, "PCESCAPE");
-	pc_key_c_graphic = func_423c40(pool, pc_graphics, "PCKEYC");
+	set_texture_graphic_load_enabled(1);
+	pc_graphics = create_texture_graphic_collection(pool, "GRAPHICS\\GAME\\COMMON\\PC\\GRAPHICS", -1, 1);
+	enter_graphic = create_texture_graphic_from_collection(pool, pc_graphics, "PCENTER");
+	escape_graphic = create_texture_graphic_from_collection(pool, pc_graphics, "PCESCAPE");
+	pc_key_c_graphic = create_texture_graphic_from_collection(pool, pc_graphics, "PCKEYC");
 	car_livery_graphics = safe_malloc_aligned_memory(get_game_memory_pool(CAR_GRAPHICS_POOL),
 		number_of_cars * sizeof(CAR_LIVERY_GRAPHICS), 0);
 	memset(car_livery_graphics, 0, number_of_cars * sizeof(CAR_LIVERY_GRAPHICS));
-	car_matrix_collection = func_4238c0(pool, "GRAPHICS\\GAME\\MATRIX\\GRAPHICS", 1, 1);
+	car_matrix_collection = create_texture_graphic_collection(pool, "GRAPHICS\\GAME\\MATRIX\\GRAPHICS", 1, 1);
 	while (element)
 	{
 		UI_CAR_DATA *car = ELEMENT_DATA(element);
@@ -68,14 +68,14 @@ void load_ui_graphics(void)
 		for (livery = 0; livery < car->number_of_liveries; livery++)
 		{
 			safe_sprintf(name, sizeof(name), "%s", car->livery_names[livery]);
-			car_livery_graphics[car->id][livery] = func_423c40(pool, car_matrix_collection, name);
+			car_livery_graphics[car->id][livery] = create_texture_graphic_from_collection(pool, car_matrix_collection, name);
 		}
 		element = element->next;
 	}
-	func_421630(0);
+	set_texture_graphic_load_enabled(0);
 	read_ui_script_file("ui\\graphics.ui");
 	read_ui_script_file("ui\\netbkg.ui");
-	func_421630(1);
+	set_texture_graphic_load_enabled(1);
 }
 
 // FUNCTION: 0x4a5070
@@ -93,7 +93,7 @@ void destroy_ui_graphics(void)
 			{
 				if (car_livery_graphics[car][livery])
 				{
-					func_423410(car_livery_graphics[car][livery]);
+					destroy_texture_graphic(car_livery_graphics[car][livery]);
 					car_livery_graphics[car][livery] = 0;
 				}
 			}
@@ -101,25 +101,25 @@ void destroy_ui_graphics(void)
 		safe_free(get_game_memory_pool(CAR_GRAPHICS_POOL), car_livery_graphics);
 		car_livery_graphics = 0;
 	}
-	func_423b90(car_matrix_collection);
+	destroy_texture_graphic_collection(car_matrix_collection);
 	if (enter_graphic)
 	{
-		func_423410(enter_graphic);
+		destroy_texture_graphic(enter_graphic);
 		enter_graphic = 0;
 	}
 	if (escape_graphic)
 	{
-		func_423410(escape_graphic);
+		destroy_texture_graphic(escape_graphic);
 		escape_graphic = 0;
 	}
 	if (pc_key_c_graphic)
 	{
-		func_423410(pc_key_c_graphic);
+		destroy_texture_graphic(pc_key_c_graphic);
 		pc_key_c_graphic = 0;
 	}
 	if (pc_graphics)
 	{
-		func_423b90(pc_graphics);
+		destroy_texture_graphic_collection(pc_graphics);
 		pc_graphics = 0;
 	}
 }

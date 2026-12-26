@@ -146,9 +146,9 @@ extern void stop_replay_recording(void);
 extern int stop_replay_playback(void);
 extern void set_local_network_race_machine_state(int state);
 extern void func_527400(void);
-extern void func_420c00(void (*function)(float time));
-extern void func_420c10(void (*function)(void));
-extern void func_421650(int x);
+extern void set_texture_graphic_time_function(void (*function)(float time));
+extern void set_texture_graphic_update_function(void (*function)(void));
+extern void set_texture_graphic_current_usage(int x);
 extern void func_430130(float time);
 extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
 extern void func_491b30(void);
@@ -240,9 +240,9 @@ void gameflow_manager(void)
 		case GAMEFLOW_STAGE_RACE_LOAD:
 			start_ui_module(UI_MODULE_LOADING_RACE, 0);
 			if (func_4929f0())
-				func_420c00(func_430130);
-			func_421650(8);
-			func_420c00(0);
+				set_texture_graphic_time_function(func_430130);
+			set_texture_graphic_current_usage(8);
+			set_texture_graphic_time_function(0);
 			if (func_4929f0())
 				set_asynchronous_file_mode(func_430130);
 			initialise_race_components(race_restart);
@@ -1206,13 +1206,13 @@ void exit_race_to_frontend(void)
 	deinitialise_game_events();
 	if (func_4929f0())
 	{
-		func_420c00(func_430130);
+		set_texture_graphic_time_function(func_430130);
 		if (func_492a30() == 1)
-			func_420c10(func_491b80);
+			set_texture_graphic_update_function(func_491b80);
 	}
-	func_421650(1);
-	func_420c00(0);
-	func_420c10(0);
+	set_texture_graphic_current_usage(1);
+	set_texture_graphic_time_function(0);
+	set_texture_graphic_update_function(0);
 	stop_ui_module(UI_MODULE_LOADING_RACE);
 	func_49c550();
 	load_frontend_sounds();

@@ -43,12 +43,12 @@ extern int get_driver_profile_screen_mode(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void set_current_hud_layout(int player);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_52fee0(int text, int lap, int number_of_laps);
-extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
-extern void func_530f70(ENTITY **cars, int number_of_cars);
-extern void func_5311d0(ENTITY **cars, int number_of_cars);
-extern void func_5320f0(wchar_t *text);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_lap(int text, int lap, int number_of_laps);
+extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
+extern void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars);
+extern void hud_show_elimination_cars_right(ENTITY **cars, int number_of_cars);
+extern void hud_show_message(wchar_t *text);
 extern void give_car_to_player(ENTITY *car);
 extern void play_application_ingame_speech(int speech, int always);
 extern void set_joystick_force(int i, float force);
@@ -142,7 +142,7 @@ void elimination_per_lap(ENTITY *sender)
 				for (loop = 0; loop < elimination_data.number_of_players; loop++)
 				{
 					set_current_hud_layout(loop);
-					func_5320f0(get_text(0x229));
+					hud_show_message(get_text(0x229));
 				}
 				notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 			}
@@ -262,7 +262,7 @@ void elimination_overlay(ENTITY *car_en, int player)
 	int position;
 	int number_of_cars_left;
 
-	func_52fee0(0x306, ((CAR_ENTITY *)car_en->data)->number_of_laps, ELIMINATION_LAPS);
+	hud_draw_lap(0x306, ((CAR_ENTITY *)car_en->data)->number_of_laps, ELIMINATION_LAPS);
 	position = ((CAR_ENTITY *)car_en->data)->position;
 	number_of_cars_left = elimination_data.number_of_cars - elimination_data.number_of_eliminated_cars;
 	if (position <= number_of_cars_left)
@@ -276,20 +276,20 @@ void elimination_overlay(ENTITY *car_en, int player)
 			colour = 1;
 		if (number_of_cars_left == 2 && position == 1)
 			colour = 0;
-		func_52fd80(0x30a, position, number_of_cars_left, colour);
+		hud_draw_position(0x30a, position, number_of_cars_left, colour);
 		lap_time = ((CAR_ENTITY *)car_en->data)->lap_time;
 		last_lap_time = ((CAR_ENTITY *)car_en->data)->last_lap_time;
 		best_lap_time = ((CAR_ENTITY *)car_en->data)->best_lap_time;
-		func_52ff80(lap_time, last_lap_time, best_lap_time);
+		hud_draw_lap_times(lap_time, last_lap_time, best_lap_time);
 		if (elimination_data.number_of_lists_to_show)
 		{
 			int split_screen = get_driver_profile_screen_mode();
 			int number_of_cars = elimination_data.previous_number_of_cars - elimination_data.previous_number_of_eliminated_cars;
 
 			if (split_screen == 1 || player == 0)
-				func_530f70(elimination_data.car_ptr_array, number_of_cars);
+				hud_show_elimination_cars_left(elimination_data.car_ptr_array, number_of_cars);
 			else if (player == 1)
-				func_5311d0(elimination_data.car_ptr_array, number_of_cars);
+				hud_show_elimination_cars_right(elimination_data.car_ptr_array, number_of_cars);
 			elimination_data.number_of_lists_to_show--;
 		}
 	}

@@ -42,7 +42,7 @@ extern void load_frontend_sounds(void);
 extern void set_event_stack_debug_output(int active);
 extern int func_40f380(void);
 extern void hide_screen_border(void);
-extern void func_421650(int x);
+extern void set_texture_graphic_current_usage(int x);
 extern void func_491ab0(void);
 extern void func_491b00(void);
 extern void reset_sound_bank_cache(void);
@@ -79,7 +79,7 @@ extern float find_interpolant_on_track_for_point(VECTOR *position, int first_ver
 void initialise_game_systems(void)
 {
 	hide_screen_border();
-	func_421650(1);
+	set_texture_graphic_current_usage(1);
 	create_loading_screen_graphics();
 	func_4f8000();
 	initialise_linked_list_system();

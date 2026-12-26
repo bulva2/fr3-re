@@ -48,12 +48,12 @@ extern int func_49c5c0(void);
 extern void func_49c900(int number_of_cars_beaten);
 extern void func_4ec8b0(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_52fee0(int text, int lap, int number_of_laps);
-extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
-extern void func_531430(ENTITY **cars, int number_of_cars);
-extern void func_531730(ENTITY **cars, int number_of_cars);
-extern void func_5320f0(wchar_t *text);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_lap(int text, int lap, int number_of_laps);
+extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
+extern void hud_show_duel_cars(ENTITY **cars, int number_of_cars);
+extern void hud_show_duel_opponents(ENTITY **cars, int number_of_cars);
+extern void hud_show_message(wchar_t *text);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 extern void set_all_gameplay_function_ptrs_to_null(void);
@@ -133,7 +133,7 @@ void duel_per_lap(ENTITY *sender)
 				duel_data.number_of_cars_beaten++;
 			}
 			qsort(duel_data.cars, duel_data.number_of_cars, sizeof(ENTITY *), gameplay_sort_by_position);
-			func_531430(duel_data.cars, duel_data.number_of_opponents + 1);
+			hud_show_duel_cars(duel_data.cars, duel_data.number_of_opponents + 1);
 			distance = 100.0f;
 			track_length = do_not_use_externd_ai_track->length;
 			duel_data.number_of_opponents++;
@@ -162,7 +162,7 @@ void duel_per_lap(ENTITY *sender)
 		}
 		else
 		{
-			func_5320f0(get_text(0x229));
+			hud_show_message(get_text(0x229));
 			duel_data.won = 1;
 			notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 		}
@@ -209,17 +209,17 @@ void duel_overlay(ENTITY *car_en, int unused)
 	not_first = 0;
 	if (position > 1)
 		not_first = 1;
-	func_52fd80(0x30a, position, duel_data.number_of_opponents + 1, not_first);
+	hud_draw_position(0x30a, position, duel_data.number_of_opponents + 1, not_first);
 	lap = ((CAR_ENTITY *)car_en->data)->number_of_laps;
 	lap = CLAMP(lap, 1, MAXIMUM_DUEL_LAPS);
-	func_52fee0(0x306, lap, MAXIMUM_DUEL_LAPS);
+	hud_draw_lap(0x306, lap, MAXIMUM_DUEL_LAPS);
 	lap_time = ((CAR_ENTITY *)car_en->data)->lap_time;
 	last_lap_time = ((CAR_ENTITY *)car_en->data)->last_lap_time;
 	best_lap_time = ((CAR_ENTITY *)car_en->data)->best_lap_time;
-	func_52ff80(lap_time, last_lap_time, best_lap_time);
+	hud_draw_lap_times(lap_time, last_lap_time, best_lap_time);
 	if (duel_data.show_opponents)
 	{
-		func_531730(duel_data.opponents, duel_data.number_of_opponents);
+		hud_show_duel_opponents(duel_data.opponents, duel_data.number_of_opponents);
 		duel_data.show_opponents = 0;
 	}
 }

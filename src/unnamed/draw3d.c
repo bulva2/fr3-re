@@ -48,7 +48,7 @@ extern void func_418050(RGB_COLOUR colour);
 extern void func_4180d0(RGB_COLOUR colour);
 extern void func_418280(void *target);
 extern void func_418660(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colour, TEXTURE *texture);
-extern void func_421370(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_4259e0(void);
 extern void func_425a20(float distance);
 extern void draw_debug_lines(void);
@@ -1083,7 +1083,7 @@ void func_51bda0(void)
 													box_y1 = y + scale * 2.5f - 1.0f;
 													box_x2 = 1.0f + (length * scale + (x + scale * 3.0f));
 													shadow_colour.a = (unsigned char)(alpha * 192.0f);
-													func_421370(box_x1, box_y1, box_x2, box_y2, data_594b0c, shadow_colour);
+													draw_texture_graphic(box_x1, box_y1, box_x2, box_y2, data_594b0c, shadow_colour);
 													draw_scaled_text(name, x, y, 1, x, y, scale);
 												}
 											}

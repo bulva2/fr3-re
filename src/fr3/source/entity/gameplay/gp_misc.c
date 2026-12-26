@@ -86,7 +86,7 @@ extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern void get_time_components_from_float_seconds(float time, int *minutes, int *seconds, int *hundredths);
-extern void func_532310(wchar_t *text, wchar_t *buffer);
+extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
 
 // FUNCTION: 0x4f0980
 int gameplay_count_cars(void)
@@ -312,7 +312,7 @@ void gameplay_display_time_difference(float time, float target_time)
 	seconds_behind = hundredths / 100;
 	hundredths -= seconds_behind * 100;
 	safe_swprintf(buffer, 32, L"+%02d:%02d.%02d", minutes_behind, seconds_behind, hundredths);
-	func_532310(get_text(0x314), buffer);
+	hud_show_two_messages(get_text(0x314), buffer);
 }
 
 // FUNCTION: 0x4f0fb0

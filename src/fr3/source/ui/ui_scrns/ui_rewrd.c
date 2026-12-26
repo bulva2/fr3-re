@@ -51,7 +51,7 @@ extern int all_asynchronous_file_loading_finished(void);
 extern void update_asynchronous_file_system(int allow_new_file_load);
 extern void get_reward(REWARD *reward, int *index, int *type);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
-extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void *get_object_3d_shadow_bounds(object_3d_id_number id);
 extern REWARD *func_49c6e0(void);											/* the first reward won, if any */
@@ -260,7 +260,7 @@ void reset_rewards_screen(void)
 			void *graphic = fn_get_ui_object_texture_graphic[graphics[i]->type](graphics[i]);
 
 			if (graphic)
-				func_423410(graphic);
+				destroy_texture_graphic(graphic);
 		}
 	}
 	for (i = 0; i < NUM_REWARD_GRAPHICS; i++)
@@ -273,22 +273,22 @@ void reset_rewards_screen(void)
 	fn_set_ui_object_texture_graphic[reward_graphic6->type](reward_graphic6, 0);
 	if (reward_ribbon_back)
 	{
-		func_423410(reward_ribbon_back);
+		destroy_texture_graphic(reward_ribbon_back);
 		reward_ribbon_back = 0;
 	}
 	if (reward_ribbon)
 	{
-		func_423410(reward_ribbon);
+		destroy_texture_graphic(reward_ribbon);
 		reward_ribbon = 0;
 	}
 	if (reward_graphics)
 	{
-		func_423b90(reward_graphics);
+		destroy_texture_graphic_collection(reward_graphics);
 		reward_graphics = 0;
 	}
 	if (reward_track_graphics)
 	{
-		func_423b90(reward_track_graphics);
+		destroy_texture_graphic_collection(reward_track_graphics);
 		reward_track_graphics = 0;
 	}
 	fn_set_ui_object_draw_function[reward_graphic1->type](reward_graphic1, 0);
@@ -450,8 +450,8 @@ void show_track_reward(int slot, int only_one, int index)
 	reward_ribbon_back = 0;
 	reward_ribbon = 0;
 	update_asynchronous_file_system(0);
-	reward_graphics = func_4238c0(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\RIBBONS\\GRAPHICS", -1, 2);
-	reward_track_graphics = func_4238c0(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\TRACKS\\GRAPHICS", -1, 2);
+	reward_graphics = create_texture_graphic_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\RIBBONS\\GRAPHICS", -1, 2);
+	reward_track_graphics = create_texture_graphic_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\TRACKS\\GRAPHICS", -1, 2);
 	reward_data1 = track;
 	fn_set_ui_object_virtual_x[reward_graphic1->type](reward_graphic1, positions[0][0]);
 	fn_set_ui_object_virtual_y[reward_graphic1->type](reward_graphic1, positions[0][1]);
@@ -522,7 +522,7 @@ void show_competition_reward(int slot, int only_one, int index)
 	competition = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), index) + 1);
 	fn_set_ui_object_text[reward_name->type](reward_name, get_text(competition->text));
 	fn_set_ui_object_autosize[reward_graphic1->type](reward_graphic1, 1);
-	reward_graphics = func_4238c0(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\CMPICON\\GRAPHICS", -1, 2);
+	reward_graphics = create_texture_graphic_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\CMPICON\\GRAPHICS", -1, 2);
 	fn_set_ui_object_draw_function[reward_graphic1->type](reward_graphic1, competition_reward_draw_function);
 	fn_set_ui_object_item_number2[reward_graphic1->type](reward_graphic1, (int)competition->icon_filename);
 	fn_set_ui_object_virtual_x_size[reward_graphic1->type](reward_graphic1, size[0]);
@@ -598,8 +598,8 @@ void show_challenge_reward(int slot, int only_one, int index)
 		}
 		update_asynchronous_file_system(0);
 		get_challenge_reward_graphics_filename(get_number_of_challenges_won(1), filename);
-		reward_graphics = func_4238c0(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), filename, -1, 2);
-		reward_track_graphics = func_4238c0(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\TRACKS\\GRAPHICS", -1, 2);
+		reward_graphics = create_texture_graphic_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), filename, -1, 2);
+		reward_track_graphics = create_texture_graphic_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), "GRAPHICS\\GAME\\TRACKS\\GRAPHICS", -1, 2);
 		fn_set_ui_object_draw_function[reward_graphic1->type](reward_graphic1, challenge_reward_draw_function);
 		reward_data1 = car;
 		fn_set_ui_object_drawable[reward_name->type](reward_name, 0);
@@ -785,12 +785,12 @@ int load_track_reward_graphics(void)
 			void *graphic;
 			DATABASE_TRACK *track = reward_data1;
 
-			reward_ribbon_back = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, "RIBBAK");
+			reward_ribbon_back = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, "RIBBAK");
 			get_ribbon_graphic_filename(track, filename, &track_ribbon_colour);
 			safe_sprintf(name, sizeof(name), "%s", strrchr(filename, '\\') + 1);
 			name[strlen(name) - 4] = 0;
-			reward_ribbon = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, name);
-			graphic = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_track_graphics, track->icon_filename);
+			reward_ribbon = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, name);
+			graphic = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_track_graphics, track->icon_filename);
 			fn_set_ui_object_texture_graphic[reward_graphic2->type](reward_graphic2, graphic);
 			reward_graphic_loaded[1] = 1;
 			fn_set_ui_object_drawable[reward_graphic2->type](reward_graphic2, 1);
@@ -822,7 +822,7 @@ void track_reward_draw_function(UI_OBJECT *obj, int arg)
 	y_size = fn_get_ui_object_virtual_y_size[obj->type](obj);
 	x = fn_get_ui_object_virtual_x[obj->type](obj);
 	y = fn_get_ui_object_virtual_y[obj->type](obj);
-	func_4213b0(x, y, x + x_size, y + y_size, reward_ribbon, track_ribbon_colour);
+	draw_texture_graphic_virtual(x, y, x + x_size, y + y_size, reward_ribbon, track_ribbon_colour);
 	reward_ribbon_time += frame_time;
 	reward_ribbon_time = CLAMP(reward_ribbon_time, 0.0f, MAX_RIBBON_TIME);
 }
@@ -854,11 +854,11 @@ void challenge_reward_draw_function(UI_OBJECT *obj, int arg)
 	car1 = reward_data1;
 	car2 = reward_data2;
 	info = get_challenge_info_array_ptr(car1->car_id);
-	graphic = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, car1->liveries[0].name);
+	graphic = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, car1->liveries[0].name);
 	fn_set_ui_object_texture_graphic[reward_graphic1->type](reward_graphic1, graphic);
 	reward_graphic_loaded[0] = 1;
 	track = info->track_data;
-	graphic = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_track_graphics, track->icon_filename);
+	graphic = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_track_graphics, track->icon_filename);
 	fn_set_ui_object_texture_graphic[reward_graphic2->type](reward_graphic2, graphic);
 	reward_graphic_loaded[1] = 1;
 	gameplay_data = info->gameplay_data;
@@ -874,11 +874,11 @@ void challenge_reward_draw_function(UI_OBJECT *obj, int arg)
 	if (car2)
 	{
 		info = get_challenge_info_array_ptr(car2->car_id);
-		graphic = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, car2->liveries[0].name);
+		graphic = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, car2->liveries[0].name);
 		fn_set_ui_object_texture_graphic[reward_graphic4->type](reward_graphic4, graphic);
 		reward_graphic_loaded[3] = 1;
 		track = info->track_data;
-		graphic = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_track_graphics, track->icon_filename);
+		graphic = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_track_graphics, track->icon_filename);
 		fn_set_ui_object_texture_graphic[reward_graphic5->type](reward_graphic5, graphic);
 		reward_graphic_loaded[4] = 1;
 		gameplay_data = info->gameplay_data;
@@ -912,7 +912,7 @@ void competition_reward_draw_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_draw_function[obj->type](obj, 0);
 	filename = (char *)fn_get_ui_object_item_number2[reward_graphic1->type](reward_graphic1);
 	fn_set_ui_object_item_number2[reward_graphic1->type](reward_graphic1, 0);
-	graphic = func_423c40(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, filename);
+	graphic = create_texture_graphic_from_collection(get_game_memory_pool(REWARD_GRAPHICS_MEMORY_POOL), reward_graphics, filename);
 	fn_set_ui_object_texture_graphic[reward_graphic1->type](reward_graphic1, graphic);
 	fn_set_ui_object_clear[reward_graphic1->type](reward_graphic1, 0);
 	reward_graphic_loaded[0] = 1;

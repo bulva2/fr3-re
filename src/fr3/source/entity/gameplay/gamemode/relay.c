@@ -103,13 +103,13 @@ extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, V
 extern void set_current_hud_layout(int player);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
 extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_52fee0(int text, int lap, int number_of_laps);
-extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
-extern void func_5307f0(wchar_t *text);
-extern void func_530850(float value, float maximum);
-extern void FUN_00530e10(int player, int position);
-extern void func_5320f0(wchar_t *text);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_lap(int text, int lap, int number_of_laps);
+extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
+extern void hud_draw_position_text(wchar_t *text);
+extern void hud_draw_drafting_power(float value, float maximum);
+extern void hud_draw_player_finished(int player, int position);
+extern void hud_show_message(wchar_t *text);
 extern void update_player_drafting_effect(ENTITY *car);
 extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
@@ -199,7 +199,7 @@ void relay_per_frame(void)
 				if (control_type == CONTROL_TYPE_PLAYER_ACTIVE)
 				{
 					set_current_hud_layout(CAR_PLAYER_ID(relay_data.current_car[team]));
-					func_5320f0(get_text(0x317));
+					hud_show_message(get_text(0x317));
 					play_application_ingame_speech(0x6b, 0);
 				}
 				relay_hand_over(team);
@@ -258,7 +258,7 @@ void relay_partner_start(ENTITY *sender, ENTITY *target)
 			if (lap != 3)
 			{
 				set_current_hud_layout(CAR_PLAYER_ID(sender));
-				func_5320f0(get_text(0x318));
+				hud_show_message(get_text(0x318));
 				play_application_ingame_speech(0x6c, 0);
 			}
 		}
@@ -630,18 +630,18 @@ void relay_overlay(ENTITY *car_en, int player)
 	float best_lap_time;
 	int lap = ((CAR_ENTITY *)car_en->data)->number_of_laps;
 
-	func_52fee0(0x306, lap, relay_data.number_of_laps);
+	hud_draw_lap(0x306, lap, relay_data.number_of_laps);
 	if (team != -1 && relay_data.next_car_on_track[team])
-		func_530850(relay_data.handover_time[team], HANDOVER_TIME);
+		hud_draw_drafting_power(relay_data.handover_time[team], HANDOVER_TIME);
 	position = ((CAR_ENTITY *)car_en->data)->position;
 	position = CLAMP(position, 1, NUMBER_OF_TEAMS);
-	func_52fd80(0x30a, position, NUMBER_OF_TEAMS, 0);
+	hud_draw_position(0x30a, position, NUMBER_OF_TEAMS, 0);
 	lap_time = ((CAR_ENTITY *)car_en->data)->lap_time;
 	last_lap_time = ((CAR_ENTITY *)car_en->data)->last_lap_time;
 	best_lap_time = ((CAR_ENTITY *)car_en->data)->best_lap_time;
-	func_52ff80(lap_time, last_lap_time, best_lap_time);
+	hud_draw_lap_times(lap_time, last_lap_time, best_lap_time);
 	if (relay_data.number_of_players > 1 && relay_data.player_finished[player])
-		FUN_00530e10(player, position);
+		hud_draw_player_finished(player, position);
 	if (relay_data.time_remaining[team] > 0.0f)
 	{
 		wchar_t time[OVERLAY_TEXT_LENGTH];
@@ -651,6 +651,6 @@ void relay_overlay(ENTITY *car_en, int player)
 		safe_wcscpy(text, OVERLAY_TEXT_LENGTH, get_text(0x319));
 		safe_wcscat(text, OVERLAY_TEXT_LENGTH, L" ");
 		safe_wcscat(text, OVERLAY_TEXT_LENGTH, time);
-		func_5307f0(text);
+		hud_draw_position_text(text);
 	}
 }

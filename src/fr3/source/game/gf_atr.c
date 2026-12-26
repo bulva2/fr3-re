@@ -48,7 +48,7 @@ extern void notify_gameplay_entity_to_end_race(void);
 extern void func_4ebca0(ENTITY *session, int a, int b);
 extern int get_ui_error_screen_drawable(void);
 extern void hide_ui_error_screen(void);
-extern void func_421650(int x);
+extern void set_texture_graphic_current_usage(int x);
 extern void func_4fa120(void);
 extern void func_525da0(void);
 extern void func_526c10(GAME_SETUP *setup, char *script, int x);
@@ -192,7 +192,7 @@ void start_attract_mode(int race_state)
 	func_49c550();
 	safe_sprintf(script, sizeof(script), "gameplay\\%s", get_next_attract_mode_script());
 	func_526c10(setup, script, 0);
-	func_421650(0x20);
+	set_texture_graphic_current_usage(0x20);
 	set_volume_balancing_mode(1);
 	initialise_next_race_setup();
 	initialise_race_components(0);
@@ -218,7 +218,7 @@ void exit_attract_mode(EVENT *ev)
 	notify_gameplay_entity_to_end_race();
 	func_49c550();
 	deinitialise_race_components(0);
-	func_421650(1);
+	set_texture_graphic_current_usage(1);
 	set_gameflow_new_render_set_type(8);
 	set_current_driver_profile_index(attract_mode_driver_profile_index);
 	stop_music_track();
@@ -267,7 +267,7 @@ void abort_attract_mode(void)
 	func_49c550();
 	deinitialise_race_components(0);
 	deinitialise_game_events();
-	func_421650(1);
+	set_texture_graphic_current_usage(1);
 	stop_ui_module(UI_MODULE_LOADING_RACE);
 }
 

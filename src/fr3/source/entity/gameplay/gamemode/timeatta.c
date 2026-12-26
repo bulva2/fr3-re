@@ -38,11 +38,11 @@ extern int get_game_skill_level(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
-extern void func_52ff80(float lap_time, float last_lap_time, float best_lap_time);
-extern void func_530950(int text, float time, int a);
-extern void func_530af0(int lap, int number_of_laps);
-extern void func_530bd0(float time);
-extern void func_532310(wchar_t *text, wchar_t *buffer);
+extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
+extern void hud_draw_time_remaining(int text, float time, int a);
+extern void hud_draw_laps_left(int lap, int number_of_laps);
+extern void hud_draw_target_time(float time);
+extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 extern void set_all_gameplay_function_ptrs_to_null(void);
@@ -101,7 +101,7 @@ void timeattack_per_lap(ENTITY *sender)
 			wchar_t buffer[32];
 
 			get_formatted_time_from_float_seconds(previous_lap_time, buffer);
-			func_532310(get_text(0x313), buffer);
+			hud_show_two_messages(get_text(0x313), buffer);
 			timeattack_data.required_time = previous_lap_time;
 			new_record = 1;
 		}
@@ -189,11 +189,11 @@ void timeattack_overlay(ENTITY *car_en, int unused)
 	float lap_time;
 	float last_lap_time;
 
-	func_530bd0(timeattack_data.required_time);
+	hud_draw_target_time(timeattack_data.required_time);
 	lap = ((CAR_ENTITY *)car_en->data)->number_of_laps;
-	func_530af0(lap, timeattack_data.number_of_laps);
+	hud_draw_laps_left(lap, timeattack_data.number_of_laps);
 	lap_time = ((CAR_ENTITY *)car_en->data)->lap_time;
-	func_530950(0x311, lap_time, 0);
+	hud_draw_time_remaining(0x311, lap_time, 0);
 	last_lap_time = ((CAR_ENTITY *)car_en->data)->last_lap_time;
-	func_52ff80(-1.0f, last_lap_time, timeattack_data.best_lap_time);
+	hud_draw_lap_times(-1.0f, last_lap_time, timeattack_data.best_lap_time);
 }

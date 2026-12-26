@@ -22,7 +22,7 @@ extern void func_501a00(int a);
 extern void start_replay_playback(void);
 extern int get_replay_state(void);
 extern void start_replay_recording(void);
-extern void func_5318f0(void);
+extern void hud_show_countdown(void);
 
 void update_session_race_timer(ENTITY *session);
 void start_race_from_ui(ENTITY *session);
@@ -178,7 +178,7 @@ void start_race_from_ui(ENTITY *session)
 	}
 	else
 		initialise_game_events();
-	func_5318f0();
+	hud_show_countdown();
 	((SESSION_ENTITY *)session->data)->race_started = 1;
 }
 
@@ -189,6 +189,6 @@ void start_race(ENTITY *session)
 	func_5019d0(0);
 	pop_session_sequence_events();
 	initialise_game_events();
-	func_5318f0();
+	hud_show_countdown();
 	((SESSION_ENTITY *)session->data)->race_started = 1;
 }

@@ -56,14 +56,14 @@ extern void func_49c910(int number_of_bonuses);
 extern int get_game_skill_level(void);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
-extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern OVERLAY_GRAPHIC *get_hud_bonus_graphic(int type);
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_530950(int text, float time, int a);
-extern void func_531df0(wchar_t *text, void (*function)(void));
-extern void func_532050(void);
-extern void func_5320f0(wchar_t *text);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_time_remaining(int text, float time, int a);
+extern void hud_show_bonus(wchar_t *text, void (*function)(void));
+extern void hud_show_driving_skills_bonus_time(void);
+extern void hud_show_message(wchar_t *text);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_drafting_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
@@ -146,7 +146,7 @@ void driving_skills_per_frame(void)
 	}
 	if (driving_skills_data.time_remaining == 0.0f)
 	{
-		func_5320f0(get_text(0x22a));
+		hud_show_message(get_text(0x22a));
 		driving_skills_data.won = 1;
 		notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 	}
@@ -232,67 +232,67 @@ void add_driving_skills_bonus(void)
 	switch (driving_skills_data.number_in_a_row)
 	{
 		case 5:
-			func_531df0(get_text(0x325), func_532050);
+			hud_show_bonus(get_text(0x325), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x49, 0);
 			break;
 		case 10:
-			func_531df0(get_text(0x31c), func_532050);
+			hud_show_bonus(get_text(0x31c), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x41, 0);
 			break;
 		case 15:
-			func_531df0(get_text(0x326), func_532050);
+			hud_show_bonus(get_text(0x326), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x42, 0);
 			break;
 		case 20:
-			func_531df0(get_text(0x31d), func_532050);
+			hud_show_bonus(get_text(0x31d), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x43, 0);
 			break;
 		case 25:
-			func_531df0(get_text(0x327), func_532050);
+			hud_show_bonus(get_text(0x327), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x44, 0);
 			break;
 		case 30:
-			func_531df0(get_text(0x31e), func_532050);
+			hud_show_bonus(get_text(0x31e), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x45, 0);
 			break;
 		case 35:
-			func_531df0(get_text(0x328), func_532050);
+			hud_show_bonus(get_text(0x328), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x46, 0);
 			break;
 		case 40:
-			func_531df0(get_text(0x31f), func_532050);
+			hud_show_bonus(get_text(0x31f), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x47, 0);
 			break;
 		case 45:
-			func_531df0(get_text(0x329), func_532050);
+			hud_show_bonus(get_text(0x329), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x48, 0);
 			break;
 		case 50:
-			func_531df0(get_text(0x320), func_532050);
+			hud_show_bonus(get_text(0x320), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x4a, 0);
 			break;
 		case 55:
-			func_531df0(get_text(0x586), func_532050);
+			hud_show_bonus(get_text(0x586), hud_show_driving_skills_bonus_time);
 			time = 3.0f;
 			driving_skills_data.number_of_bonuses++;
 			play_application_ingame_speech(0x4b, 0);
@@ -320,9 +320,9 @@ void driving_skills_generate_results(void)
 // FUNCTION: 0x4f62b0
 void driving_skills_overlay(ENTITY *car_en, int unused)
 {
-	func_52fd80(0x304, driving_skills_data.number_passed,
+	hud_draw_position(0x304, driving_skills_data.number_passed,
 		driving_skills_data.number_passed + driving_skills_data.number_missed + driving_skills_data.number_hit, 0);
-	func_530950(0x32e, driving_skills_data.time_remaining, 1);
+	hud_draw_time_remaining(0x32e, driving_skills_data.time_remaining, 1);
 	draw_driving_skills_icons();
 }
 
@@ -409,7 +409,7 @@ void draw_driving_skills_icons(void)
 			colour.g = driving_skills_icon_data.colour.g;
 			colour.b = driving_skills_icon_data.colour.b;
 			colour.a = colour_alpha;
-			func_4213b0(x - width, BONUS_ICON_Y - height, x + width, BONUS_ICON_Y + height, graphic->graphic, colour);
+			draw_texture_graphic_virtual(x - width, BONUS_ICON_Y - height, x + width, BONUS_ICON_Y + height, graphic->graphic, colour);
 		}
 	}
 }

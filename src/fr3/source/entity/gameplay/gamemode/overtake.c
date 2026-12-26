@@ -68,12 +68,12 @@ extern float get_overtake_start_spacing_tuning_value(char *name, int car_group, 
 extern float get_overtake_inrace_spacing_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_opponents_limits_tuning_value(char *name, int car_group, int index);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void func_52fd80(int text, int position, int count, int a);
-extern void func_530950(int text, float time, int a);
-extern void func_530ca0(int number_of_cars);
-extern void func_531df0(wchar_t *text, void (*function)(void));
-extern void func_531fb0(void);
-extern void func_5320f0(wchar_t *text);
+extern void hud_draw_position(int text, int position, int count, int a);
+extern void hud_draw_time_remaining(int text, float time, int a);
+extern void hud_draw_combo(int number_of_cars);
+extern void hud_show_bonus(wchar_t *text, void (*function)(void));
+extern void hud_show_overtake_bonus_time(void);
+extern void hud_show_message(wchar_t *text);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
@@ -226,7 +226,7 @@ void overtake_car_collision(ENTITY *sender, ENTITY *target)
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Difficulty level type invalid");
 	}
 	overtake_data.time_remaining -= penalty;
-	func_5320f0(text);
+	hud_show_message(text);
 	overtake_data.combo_time = COMBO_TIME;
 	play_application_ingame_2d_sound_effect(10);
 }
@@ -262,37 +262,37 @@ void overtake_cars_passed(void)
 			overtake_data.number_of_cars_in_combo++;
 			if (overtake_data.number_of_cars_in_combo == 4)
 			{
-				func_531df0(get_text(0x31c), func_531fb0);
+				hud_show_bonus(get_text(0x31c), hud_show_overtake_bonus_time);
 				overtake_data.time_remaining += COMBO_BONUS_TIME;
 				play_application_ingame_speech(0x41, 0);
 			}
 			else if (overtake_data.number_of_cars_in_combo == 8)
 			{
-				func_531df0(get_text(0x31d), func_531fb0);
+				hud_show_bonus(get_text(0x31d), hud_show_overtake_bonus_time);
 				overtake_data.time_remaining += COMBO_BONUS_TIME;
 				play_application_ingame_speech(0x43, 0);
 			}
 			else if (overtake_data.number_of_cars_in_combo == 12)
 			{
-				func_531df0(get_text(0x31e), func_531fb0);
+				hud_show_bonus(get_text(0x31e), hud_show_overtake_bonus_time);
 				overtake_data.time_remaining += COMBO_BONUS_TIME;
 				play_application_ingame_speech(0x45, 0);
 			}
 			else if (overtake_data.number_of_cars_in_combo == 16)
 			{
-				func_531df0(get_text(0x31f), func_531fb0);
+				hud_show_bonus(get_text(0x31f), hud_show_overtake_bonus_time);
 				overtake_data.time_remaining += COMBO_BONUS_TIME;
 				play_application_ingame_speech(0x47, 0);
 			}
 			else if (overtake_data.number_of_cars_in_combo == 20)
 			{
-				func_531df0(get_text(0x320), func_531fb0);
+				hud_show_bonus(get_text(0x320), hud_show_overtake_bonus_time);
 				overtake_data.time_remaining += COMBO_BONUS_TIME;
 				play_application_ingame_speech(0x4a, 0);
 			}
 			else if (overtake_data.number_of_cars_in_combo == 24)
 			{
-				func_531df0(get_text(0x586), func_531fb0);
+				hud_show_bonus(get_text(0x586), hud_show_overtake_bonus_time);
 				overtake_data.time_remaining += COMBO_BONUS_TIME;
 				play_application_ingame_speech(0x4b, 0);
 			}
@@ -350,7 +350,7 @@ void overtake_generate_results(void)
 // FUNCTION: 0x4f3690
 void overtake_overlay(ENTITY *car_en, int unused)
 {
-	func_52fd80(0x2ff, overtake_data.number_of_cars_overtaken, overtake_data.number_of_cars_to_overtake, 0);
-	func_530ca0(overtake_data.number_of_cars_in_combo);
-	func_530950(0x32e, overtake_data.time_remaining, 1);
+	hud_draw_position(0x2ff, overtake_data.number_of_cars_overtaken, overtake_data.number_of_cars_to_overtake, 0);
+	hud_draw_combo(overtake_data.number_of_cars_in_combo);
+	hud_draw_time_remaining(0x32e, overtake_data.time_remaining, 1);
 }

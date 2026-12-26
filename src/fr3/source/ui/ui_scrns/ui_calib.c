@@ -307,7 +307,7 @@ void draw_calibration_slider_background(UI_OBJECT *obj, int arg)
 	float width = get_screen_width(main_screen) * (1.0f / 640.0f) * graphic->width;
 
 	height = get_screen_height(main_screen) * (1.0f / 480.0f) * graphic->height;
-	func_421370(x, y, x + width, y + height, graphic, fn_get_ui_object_colour[obj->type](obj));
+	draw_texture_graphic(x, y, x + width, y + height, graphic, fn_get_ui_object_colour[obj->type](obj));
 }
 
 // FUNCTION: 0x4a94e0

@@ -47,7 +47,7 @@ extern int func_40f390(void);
 extern void func_41bd60(void);
 extern void func_41bd70(void);
 extern void func_41bd80(void);
-extern void func_423710(void);
+extern void update_asynchronous_texture_graphic_system(void);
 extern void func_430130(float time);
 extern void func_491b80(void);
 extern void func_494910(void);
@@ -98,7 +98,7 @@ void gameloop(void)
 		begin_gameloop();
 		asynchronous_file_system_idle();
 		update_asynchronous_file_system(1);
-		func_423710();
+		update_asynchronous_texture_graphic_system();
 		memory_card_begin_batch_processing();
 		update_input_system();
 		update_vibrations();

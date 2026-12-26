@@ -80,7 +80,7 @@ extern LINKED_LIST *get_car_database(void);
 extern int get_reward_unlocked(int type, int index);
 extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
-extern void func_4213b0(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern int func_49c6a0(void);
 extern int get_driver_profile_item_used_before(int type);
 extern int get_challenge_result(int id);
@@ -912,7 +912,7 @@ void challenge_map_draw_function(UI_OBJECT *obj, int arg)
 	y_size = fn_get_ui_object_virtual_y_size[obj->type](obj);
 	x = fn_get_ui_object_virtual_x[obj->type](obj);
 	y = fn_get_ui_object_virtual_y[obj->type](obj);
-	func_4213b0(x, y, x + x_size, y + y_size, challenge_ribbon, ribbon_colour);
+	draw_texture_graphic_virtual(x, y, x + x_size, y + y_size, challenge_ribbon, ribbon_colour);
 	challenge_ribbon_time += frame_time;
 	challenge_ribbon_time = CLAMP(challenge_ribbon_time, 0.0f, MAX_RIBBON_TIME);
 }
