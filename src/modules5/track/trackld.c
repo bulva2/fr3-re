@@ -222,17 +222,17 @@ void func_4619d0(void)
 // FUNCTION: 0x461c70
 void initialise_track_light_areas(void)
 {
+	int pass;
 	object_3d_id_number id = track_data.objects_id;
 	TRACK_OBJECT_3D_SCENE *scene = func_4386b0(id);
 	TRACK_OBJECT_3D_DATABASE *db = func_438680(id);
 	int number_of_light_areas = 0;
-	int pass;
 
 	for (pass = 0; pass < NUMBER_OF_LIGHT_AREA_PASSES; pass++)
 	{
-		TRACK_LIGHT_AREA *light_areas_ptr = NULL;
-		int z;
 		int x;
+		int z;
+		TRACK_LIGHT_AREA *light_areas_ptr = NULL;
 
 		if (pass == 1 && number_of_light_areas)
 		{
@@ -263,30 +263,34 @@ void initialise_track_light_areas(void)
 					}
 					if (has_light_areas)
 					{
-						float xmin = x * track_data.sector_size + track_data.sector_position_x;
-						float zmin = z * track_data.sector_size + track_data.sector_position_z;
-						float xmax = xmin + track_data.sector_size;
-						float zmax = zmin + track_data.sector_size;
+						float xmax;
 						int light;
+						float zmin;
+						float xmin = x * track_data.sector_size + track_data.sector_position_x;
+						float zmax;
 
+						zmin = z * track_data.sector_size + track_data.sector_position_z;
+						xmax = xmin + track_data.sector_size;
+						zmax = zmin + track_data.sector_size;
 						this_sector->number_of_light_areas = 0;
 						for (light = 0; light < scene->number_of_lights; light++)
 						{
-							int coverage_mesh_index = scene->lights[light].coverage_mesh_index;
-
-							if (coverage_mesh_index != -1)
+							if (scene->lights[light].coverage_mesh_index != -1)
 							{
-								TRACK_COVERAGE_MESH *mesh = &db->coverage_meshes[coverage_mesh_index];
 								int count;
+								TRACK_COVERAGE_MESH *mesh = &db->coverage_meshes[scene->lights[light].coverage_mesh_index];
 
 								for (count = 0; count < mesh->number_of_triangles; count++)
 								{
-									float triangle_x[3];
+									int combined_outcode;
 									float triangle_z[3];
-									int common_outcode = 0xf;
-									int combined_outcode = 0;
+									float triangle_x[3];
 									int point;
+									int common_outcode;
 
+
+									combined_outcode = 0;
+									common_outcode = 0xf;
 									triangle_x[0] = ((TRACK_LIGHT_TRIANGLE *)mesh->triangles)[count].x1;
 									triangle_x[1] = ((TRACK_LIGHT_TRIANGLE *)mesh->triangles)[count].x2;
 									triangle_x[2] = ((TRACK_LIGHT_TRIANGLE *)mesh->triangles)[count].x3;
@@ -577,13 +581,13 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 	{
 		struct TRACK_SCENE_CAMERA_FLASHES *camera_flashes = base_scene->camera_flashes;
 		int count;
-		int total_flash_sectors;
 		int total_flashes;
-		TRACK_SECTOR *this_sector;
+		int total_flash_sectors;
 
 		for (count = 0; count < camera_flashes->number_of_flashes; count++)
 		{
-			this_sector = get_track_sector_from_position(camera_flashes->flashes[count].x, camera_flashes->flashes[count].z);
+			TRACK_SECTOR *this_sector = get_track_sector_from_position(camera_flashes->flashes[count].x, camera_flashes->flashes[count].z);
+
 			if (this_sector)
 				((int)this_sector->camera_flashes)++;
 			else
@@ -596,7 +600,8 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 		total_flashes = 0;
 		for (count = 0; count < track_data.number_of_sectors; count++)
 		{
-			this_sector = &track_data.sectors[count];
+			TRACK_SECTOR *this_sector = &track_data.sectors[count];
+
 			if (this_sector->camera_flashes)
 			{
 				total_flash_sectors++;
@@ -610,27 +615,32 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 		total_flashes = 0;
 		for (count = 0; count < track_data.number_of_sectors; count++)
 		{
-			this_sector = &track_data.sectors[count];
+			TRACK_SECTOR *this_sector = &track_data.sectors[count];
+
 			if (this_sector->camera_flashes)
 			{
 				TRACK_CAMERA_FLASH_LIST *flash_info = &((TRACK_CAMERA_FLASH_LIST *)track_data.camera_flashes_info_array)[total_flash_sectors];
 				int flash_index;
-				int sector_flash_index = 0;
+				int sector_flash_index;
+				TRACK_CAMERA_FLASH *flashes;
 
 				flash_info->number_of_flashes = (int)this_sector->camera_flashes;
-				flash_info->flashes = &track_data.camera_flashes_array[total_flashes];
+				flashes = &track_data.camera_flashes_array[total_flashes];
+				flash_info->flashes = flashes;
 				this_sector->camera_flashes = flash_info;
-				total_flash_sectors++;
 				total_flashes += flash_info->number_of_flashes;
+				total_flash_sectors++;
+				sector_flash_index = 0;
 				for (flash_index = 0; flash_index < camera_flashes->number_of_flashes; flash_index++)
 				{
-					this_sector = get_track_sector_from_position(camera_flashes->flashes[flash_index].x, camera_flashes->flashes[flash_index].z);
-					if (this_sector == &track_data.sectors[count])
+					TRACK_SECTOR *flash_sector = get_track_sector_from_position(camera_flashes->flashes[flash_index].x, camera_flashes->flashes[flash_index].z);
+
+					if (flash_sector == &track_data.sectors[count])
 					{
-						this_sector->camera_flashes->flashes[sector_flash_index].x = camera_flashes->flashes[flash_index].x;
-						this_sector->camera_flashes->flashes[sector_flash_index].y = camera_flashes->flashes[flash_index].y;
-						this_sector->camera_flashes->flashes[sector_flash_index].z = camera_flashes->flashes[flash_index].z;
-						this_sector->camera_flashes->flashes[sector_flash_index].delta_time = RANDOM_NUMBER() * (1.0f / 32767.0f) * 8.1f;
+						flash_sector->camera_flashes->flashes[sector_flash_index].x = camera_flashes->flashes[flash_index].x;
+						flash_sector->camera_flashes->flashes[sector_flash_index].y = camera_flashes->flashes[flash_index].y;
+						flash_sector->camera_flashes->flashes[sector_flash_index].z = camera_flashes->flashes[flash_index].z;
+						flash_sector->camera_flashes->flashes[sector_flash_index].delta_time = RANDOM_NUMBER() * (1.0f / 32767.0f) * 8.1f;
 						sector_flash_index++;
 					}
 				}
@@ -678,15 +688,16 @@ void initialise_track_animated_textures(void)
 
 	for (count = 0; count < NUMBER_OF_TRACK_ANIMATED_TEXTURES; count++)
 	{
-		char buffer[MAXIMUM_LINE_LENGTH];
 		object_3d_id_number id;
 		int texture_count;
+		TEXTURE *texture;
+		char buffer[MAXIMUM_LINE_LENGTH];
 
-		track_data.animated_textures[count].target_texture_index = -1;
 		track_data.animated_textures[count].db = func_438680(track_data.database_id);
+		track_data.animated_textures[count].target_texture_index = -1;
+		track_data.animated_textures[count].current_index = 0;
 		track_data.animated_textures[count].number_of_source_textures = 0;
 		track_data.animated_textures[count].delta_time_counter = 0.0f;
-		track_data.animated_textures[count].current_index = 0;
 		switch (count)
 		{
 			case 0:
@@ -707,7 +718,13 @@ void initialise_track_animated_textures(void)
 				break;
 
 			case 4:
+				track_data.animated_textures[count].time_period = 0.06f;
+				break;
+
 			case 5:
+				track_data.animated_textures[count].time_period = 0.06f;
+				break;
+
 			case 6:
 				track_data.animated_textures[count].time_period = 0.06f;
 				break;
@@ -726,11 +743,16 @@ void initialise_track_animated_textures(void)
 		id = get_object_3d_texture_id_from_name(track_data.database_id, buffer);
 		if (OBJECT_3D_ID_VALID(id))
 		{
-			TEXTURE *texture = get_object_3d_texture_ptr_from_id(id);
-			int add_to_objects_texture_list = 0;
-			int add_to_translucent_texture_list = 0;
+			int add_to_objects_texture_list;
+			int add_to_translucent_texture_list;
 
-			if (get_texture_in_texture_list(track_data.track_objects_textures, texture))
+			int in_list;
+
+			texture = get_object_3d_texture_ptr_from_id(id);
+			add_to_translucent_texture_list = 0;
+			in_list = get_texture_in_texture_list(track_data.track_objects_textures, texture);
+			add_to_objects_texture_list = 0;
+			if (in_list)
 				add_to_objects_texture_list = 1;
 			if (get_texture_in_texture_list(track_data.track_translucent_textures, texture))
 				add_to_translucent_texture_list = 1;
