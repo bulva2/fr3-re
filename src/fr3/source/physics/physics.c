@@ -1994,24 +1994,28 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 // FUNCTION: 0x500c00
 void calculate_spring_forces(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time)
 {
-	DATABASE_SETUP *car_setup_data = car_states[rb->id].car_setup_data;
-	float one_over_delta_time = 1.0f / delta_time;
 	int loop;
+	float one_over_delta_time = 1.0f / delta_time;
+	DATABASE_SETUP *car_setup_data = car_states[rb->id].car_setup_data;
 
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
 		DATABASE_TYRE *tyre_data = car_states[rb->id].tyre_data[loop];
-		int axel_index = (loop >= 2) + 1;
+		float extension;
+		int axel_index;
 		VECTOR direction;
+		int axel_type;
 
+		axel_type = (loop >= 2) + 1;
+		axel_index = axel_type;
 		VECTOR_SUBTRACT(direction, rb->collision_points[loop].wheel_data->original_position, rb->collision_points[loop].position[source_index]);
 		rb->collision_points[loop].wheel_data->delta_extension = rb->collision_points[loop].wheel_data->spring_extension[source_index];
-		rb->collision_points[loop].wheel_data->spring_extension[source_index] = direction.y - SETUP(car_setup_data->suspension_natural_length, axel_index);
+		extension = direction.y - SETUP(car_setup_data->suspension_natural_length, axel_type);
+		rb->collision_points[loop].wheel_data->spring_extension[source_index] = extension;
 		rb->collision_points[loop].wheel_data->delta_extension -= rb->collision_points[loop].wheel_data->spring_extension[source_index];
-		rb->collision_points[loop].wheel_data->spring_tension[source_index] = -(SETUP(car_setup_data->suspension_moe, axel_index) *
-			rb->collision_points[loop].wheel_data->spring_extension[source_index]) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_index);
+		rb->collision_points[loop].wheel_data->spring_tension[source_index] = -(SETUP(car_setup_data->suspension_moe, axel_type) * rb->collision_points[loop].wheel_data->spring_extension[source_index]) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
 		if (!rb->collision_points[loop].terrain_collision)
-			rb->collision_points[loop].wheel_data->spring_tension[source_index] += tyre_data->mass * physics_gravity * rb->attitude->yv.y;
+			rb->collision_points[loop].wheel_data->spring_tension[source_index] += rb->attitude->yv.y * (tyre_data->mass * physics_gravity);
 		rb->collision_points[loop].wheel_data->spring_damping[source_index] = rb->collision_points[loop].wheel_data->delta_extension * one_over_delta_time *
 			SETUP(car_setup_data->suspension_damping, axel_index);
 	}
@@ -2221,33 +2225,39 @@ float get_lateral_combined_value(float slip_ratio, float slip_angle, DATABASE_TY
 // FUNCTION: 0x501650
 float get_rigid_body_energy(RIGID_BODY *rb)
 {
+	float potential_energy;
 	VECTOR energy_vector;
 	float smallest_elevation;
 	float rotational_energy;
 	float kinetic_energy;
-	float potential_energy;
+	float half_mass;
+	float energy;
 	int loop;
 
 	multiply_3d_matrix_vector(&energy_vector, &rb->simple_body_data->inverse_body_inertia_tensor, &rb->simple_body_data->angular_velocity);
 	rotational_energy = vector_xyz_magnitude(&energy_vector) * 0.5f;
-	kinetic_energy = vector_xyz_magnitude(&rb->simple_body_data->velocity_cm) * (rb->mass * 0.5f);
+	half_mass = rb->mass * 0.5f;
+	energy = vector_xyz_magnitude(&rb->simple_body_data->velocity_cm);
+	kinetic_energy = energy * half_mass;
 	smallest_elevation = MAX_FLOAT;
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		if (rb->collision_points[loop].do_terrain_check)
 		{
-			VECTOR position;
 			float elevation;
+			VECTOR position;
 
 			VECTOR_ADD(position, rb->collision_points[loop].world_position, rb->simple_body_data->position_cm);
-			elevation = position.y - rb->collision_points[loop].terrain_elevation_point.y;
+			elevation = position.y;
+			elevation -= rb->collision_points[loop].terrain_elevation_point.y;
 			if (elevation < smallest_elevation)
 				smallest_elevation = elevation;
 		}
 	}
 	potential_energy = rb->mass * smallest_elevation * 9.81f;
 	potential_energy = MAX(potential_energy, 0.0f);
-	return rotational_energy + kinetic_energy + potential_energy;
+	energy = rotational_energy + kinetic_energy + potential_energy;
+	return energy;
 }
 
 /* The part of the track a body is in. */
