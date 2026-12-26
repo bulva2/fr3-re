@@ -94,7 +94,9 @@ typedef struct
 	unsigned int lit : 1;
 	unsigned int has_shadow : 1;
 	unsigned int translucent : 1;
-	unsigned int data_70_5 : 3;
+	unsigned int data_70_5 : 1;					/* TRACK_OBJECT_TYPE_4 and the shared objects */
+	unsigned int is_shared : 1;
+	unsigned int data_70_7 : 1;					/* TRACK_OBJECT_TYPE_5 */
 	unsigned int data_71_0 : 1;
 	unsigned int data_71_1 : 7;
 	unsigned int translucency : 8;
@@ -115,8 +117,9 @@ typedef struct TRACK_MOVEABLE_OBJECT
 	unsigned int has_parent : 1;
 	unsigned int data_8_1 : 7;
 	unsigned int parent_index : 8;
-	unsigned int data_a : 16;
-	int data_c;
+	unsigned int number_of_fragments : 8;
+	unsigned int data_b : 8;
+	OBJECT_3D_ID_BITS id;
 	TRACK_SECTOR *sector;
 	struct TRACK_MOVEABLE_OBJECT *next;
 	struct TRACK_MOVEABLE_OBJECT *prev;
@@ -137,13 +140,14 @@ typedef struct
 } TRACK_CAMERA_FLASH_LIST;
 
 /* an object that stands in a sector */
-typedef struct
+typedef struct TRACK_SECTOR_OBJECT
 {
 	unsigned int essential : 1;						/* drawn even when the details are not */
 	unsigned int data_0_1 : 31;
 	TRACK_OBJECT_INSTANCE *instance;
 	float time;
-	int data_c[2];
+	float period;
+	struct TRACK_SECTOR_OBJECT *next_animated_object;
 } TRACK_SECTOR_OBJECT;
 
 /* a triangle of the ground and the light that falls on it */
@@ -163,6 +167,15 @@ typedef struct
 	struct SCENE_LIGHT *light;
 } TRACK_LIGHT_AREA;
 
+/* a light in the scenery that has a flare */
+typedef struct
+{
+	float x;
+	float y;
+	float z;
+	float data_c;
+} TRACK_LIGHT;
+
 struct TRACK_SECTOR
 {
 	int number_of_objects;
@@ -174,13 +187,14 @@ struct TRACK_SECTOR
 	unsigned short number_of_shared_objects;
 	unsigned short number_of_light_areas;
 	int occlude_objects;
-	int data_20;
+	int number_of_lights;
 	TRACK_OBJECT_INSTANCE *reflection_object;
 	TRACK_SECTOR_OBJECT *objects;
 	TRACK_SECTOR_OBJECT *shared_objects;
 	TRACK_MOVEABLE_OBJECT *moveable_objects;
 	void *quadtree;
 	TRACK_LIGHT_AREA *light_areas;
+	TRACK_LIGHT *lights;
 };
 
 /* an animated camera that moves an object */
@@ -195,8 +209,8 @@ typedef struct
 	int type;
 	TRACK_OBJECT_INSTANCE *instance;
 	float t;
-	float data_c;
-	float data_10;
+	float animation_time;							/* of the object's own animation */
+	float animation_period;
 	float time_elapsed_since_last_trigger;
 	TRACK_ANIMATION *camera;
 	int continuous;
@@ -204,21 +218,14 @@ typedef struct
 	int last_update_in_trigger_area;
 } TRACK_ANIMATING_OBJECT;
 
-typedef struct TRACK_TIMED_OBJECT
-{
-	int data_0;
-	TRACK_OBJECT_INSTANCE *instance;
-	float time;
-	float period;
-	struct TRACK_TIMED_OBJECT *next;
-} TRACK_TIMED_OBJECT;
-
 /* where an object of the scene stands */
 typedef struct
 {
 	object_3d_id_number object;
 	OBJECT_3D_ID_BITS sub_object;
-	int data_8;
+	unsigned int single_player : 1;					/* not there in multiplayer races */
+	unsigned int essential : 1;
+	unsigned int data_8_2 : 30;
 	float x;
 	float y;
 	float z;
@@ -233,24 +240,46 @@ typedef struct
 	void *triangles;
 } TRACK_COVERAGE_MESH;
 
-/* known members only */
 typedef struct
 {
-	void *camera;
-	int data_4;
-} TRACK_OBJECT_CAMERA;
+	object_3d_id_number name_id;
+	int index;										/* in the database */
+} TRACK_SCENE_CAMERA;
 
+/* one scene of the track's database; known members only */
 typedef struct
 {
 	char data_0[8];
 	short number_of_placements;
 	char data_a[6];
 	unsigned char number_of_cameras;
-	char data_11[0x17];
-	TRACK_COVERAGE_MESH *coverage_meshes;
-	TRACK_OBJECT_CAMERA *cameras;
+	char data_11[6];
+	unsigned char number_of_lights : 6;
+	unsigned char data_17_6 : 2;
+	char data_18[0x10];
+	struct TRACK_SCENE_CAMERA_FLASHES
+	{
+		int number_of_flashes;
+		struct TRACK_SCENE_CAMERA_FLASH
+		{
+			float x;
+			float y;
+			float z;
+		} *flashes;
+	} *camera_flashes;
+	TRACK_SCENE_CAMERA *cameras;
 	TRACK_OBJECT_PLACEMENT *placements;
-	char data_34[0x88];
+	char data_34[4];
+	struct SCENE_LIGHT *lights;
+} TRACK_OBJECT_3D_SCENE;
+
+/* known members only */
+typedef struct
+{
+	char data_0[0x24];
+	struct CAMERA_DATA_STRUCT *cameras;
+	TRACK_COVERAGE_MESH *coverage_meshes;
+	char data_2c[0x90];
 	int number_of_objects;
 	char data_c0[0x38];
 	void **textures;
@@ -293,15 +322,6 @@ typedef struct
 	TRACK_BOUNDARY_TYPE types[NUM_TRACK_BOUNDARY_TYPES];
 } TRACK_BOUNDARY_TYPE_LIST;
 
-/* a light in the scenery that has a flare */
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-	float data_c;
-} TRACK_LIGHT;
-
 typedef struct
 {
 	int number_of_lights;
@@ -315,7 +335,7 @@ typedef struct
 	VECTOR point2;
 	VECTOR normal;
 	float normal_dot_point1;
-	int data_34;
+	float radius;
 } TRACK_OCCLUDER;
 
 /* an occluder as seen from a viewpoint: the planes through its sides and the viewpoint */
@@ -340,7 +360,7 @@ typedef struct TRACK_BOUNDARY_LINE TRACK_BOUNDARY_LINE;
 typedef struct
 {
 	char track_name[256];
-	int data_100;
+	int single_player;
 	MEMORY_POOL memory_pool;
 	MEMORY_POOL database_memory_pool;
 	MEMORY_POOL instance_memory_pool;
@@ -350,8 +370,8 @@ typedef struct
 	void *detail_objects;
 	TRACK_MOVEABLE_OBJECT *moveable_objects;
 	TRACK_ANIMATING_OBJECT *animating_objects;
-	TRACK_TIMED_OBJECT *timed_objects;
-	int number_of_timed_objects;
+	TRACK_SECTOR_OBJECT *animated_objects;			/* the sectors' objects that have an animation of their own */
+	TRACK_LIGHT_AREA *light_areas;
 	int number_of_sectors;
 	int sector_grid_width;
 	int sector_grid_height;
@@ -365,12 +385,12 @@ typedef struct
 	float detail_objects_maximum_view_distance;
 	float far_distance;
 	void *objects_memory_allocated;
-	TRACK_OBJECT_3D_DATABASE *base_scene;
-	TRACK_OBJECT_3D_DATABASE *reflection_scene;
-	TRACK_OBJECT_3D_DATABASE *objects_scene;
-	TRACK_OBJECT_3D_DATABASE *animations_scene;
-	int data_174;
-	int data_178;
+	TRACK_OBJECT_3D_SCENE *base_scene;
+	TRACK_OBJECT_3D_SCENE *reflection_scene;
+	TRACK_OBJECT_3D_SCENE *objects_scene;
+	TRACK_OBJECT_3D_SCENE *animations_scene;
+	TRACK_OBJECT_3D_SCENE *light_flares_scene;
+	TRACK_OBJECT_3D_SCENE *falling_leaves_scene;
 	TEXTURE_LIST *horizon_textures;
 	TEXTURE_LIST *track_textures;
 	TEXTURE_LIST *track_objects_textures;
@@ -388,8 +408,8 @@ typedef struct
 	object_3d_id_number reflection_id;
 	object_3d_id_number objects_id;
 	object_3d_id_number animations_id;
-	int data_1d0;
-	int data_1d4;
+	object_3d_id_number light_flares_id;
+	object_3d_id_number falling_leaves_id;
 	object_3d_id_number shadow_texture_id;
 	object_3d_id_number headlight_texture_id;
 	int sun_flare_type;
@@ -398,7 +418,7 @@ typedef struct
 	RGB_COLOUR light_ambient_colour;
 	RGB_COLOUR light_diffuse_colour;
 	RGB_COLOUR light_flare_colour;
-	RGB_COLOUR data_1f8;
+	RGB_COLOUR light_specular_colour;
 	int sun_flare_visible;
 	VECTOR sun_position;
 	VECTOR light_direction;
@@ -408,7 +428,7 @@ typedef struct
 	float car_headlight_strength;
 	float wetness;
 	float heathaze_strength;
-	int data_244;
+	float snow_density;
 	float sun_flare_size;
 	RGB_COLOUR fog_colour;
 	int pc_full_fog_flag;

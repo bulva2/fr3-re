@@ -38,7 +38,7 @@ extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
 extern int get_object_3d_number_of_scene_links(object_3d_id_number id);
 extern TRACK_OBJECT_PLACEMENT *get_object_3d_scene_links(object_3d_id_number id);
 extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name);
-extern char *get_object_3d_camera_name_from_id(void *camera);
+extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
 extern int get_object_3d_number_of_texture_transformations(object_3d_id_number id);
 extern object_3d_id_number *get_object_3d_texture_transformation_ids(object_3d_id_number id);
 extern TEXTURE **get_object_3d_opaque_texture_list(TRACK_OBJECT_INSTANCE *instance, object_3d_id_number id, int *count);
@@ -381,7 +381,7 @@ void set_track_light_settings(ENV_3D *env)
 {
 	set_3d_ambient_light(env, track_data.light_ambient_colour, 1.0f);
 	set_3d_main_light_with_vector(env, track_data.light_diffuse_colour, 1.0f, (VECTOR4 *)&track_data.light_direction);
-	func_441ef0(track_data.data_1f8);
+	func_441ef0(track_data.light_specular_colour);
 	set_3d_active_environment(env);
 }
 
@@ -468,15 +468,15 @@ void check_track_unused_objects(void)
 		object_used[OBJECT_3D_ID_NUMBER(track_data.animations_id)] = 1;
 		for (loop = 0; loop < track_data.animations_scene->number_of_cameras; loop++)
 		{
-			id = get_object_3d_id_from_name(track_data.database_id, get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[loop].camera));
+			id = get_object_3d_id_from_name(track_data.database_id, get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[loop].name_id));
 			object_used[OBJECT_3D_ID_NUMBER(id)] = 1;
 		}
 	}
 	if (OBJECT_3D_ID_VALID(*(object_3d_id_number *)&track_data.particles.id))
 	{
 		object_used[OBJECT_3D_ID_NUMBER(*(object_3d_id_number *)&track_data.particles.id)] = 1;
-		for (loop = 0; loop < ((TRACK_OBJECT_3D_DATABASE *)track_data.particles.scene)->number_of_placements; loop++)
-			object_used[OBJECT_3D_ID_NUMBER(((TRACK_OBJECT_3D_DATABASE *)track_data.particles.scene)->placements[loop].object)] = 1;
+		for (loop = 0; loop < ((TRACK_OBJECT_3D_SCENE *)track_data.particles.scene)->number_of_placements; loop++)
+			object_used[OBJECT_3D_ID_NUMBER(((TRACK_OBJECT_3D_SCENE *)track_data.particles.scene)->placements[loop].object)] = 1;
 	}
 	id = get_object_3d_id_from_name(track_data.database_id, "EFFECTS");
 	if (OBJECT_3D_ID_VALID(id))
