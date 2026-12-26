@@ -6,8 +6,11 @@ program sees them on two drives:
     Y:\\...          everything else, Y:\\ is /
 The same program with the same arguments always finds its heap at the same addresses, so the output never varies.
 trace() is cgtemps.trace() for this emulator: it calls Python at given addresses of wccd386.dll.
-Usage: python tools/wccemu.py <wcc386 arguments, Unix paths under -i=, -fo= and the source not translated>"""
-import calendar, functools, os, pathlib, struct, subprocess, time
+run() has a shortcut some 40 times faster: wcchost.c does the same as this file, but the processor runs the program (through
+Rosetta 2). It's built when first needed. Without Rosetta or clang, when it fails, or with FR3_UNICORN=1, the emulator does the work.
+Usage: python tools/wccemu.py <wcc386 arguments, Unix paths under -i=, -fo= and the source not translated>
+       python tools/wccemu.py --check [files]   compile every source both ways and compare the objects"""
+import calendar, functools, hashlib, os, pathlib, struct, subprocess, sys, tempfile, threading, time
 import pefile
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_INTR, UC_HOOK_MEM_INVALID
 from unicorn import x86_const as x86
@@ -532,8 +535,105 @@ class Process:
         return self.exit_code
 
 
+HOST_SOURCE = pathlib.Path(__file__).resolve().parent / 'wcchost.c'
+# Linked high up, with everything below 2 GB reserved: that's where the program and its heap have to be.
+HOST_BUILD = ['clang', '-arch', 'x86_64', '-O2', '-w', '-Wl,-pagezero_size,0x1000', '-Wl,-no_pie', '-Wl,-image_base,0x200000000',
+              '-Wl,-segaddr,LOW,0x1000']
+
+
+@functools.lru_cache(None)
+def host_program():
+    """The built wcchost.c, or None where that can't be had."""
+    if sys.platform != 'darwin' or os.environ.get('FR3_UNICORN'):
+        return None
+    name = 'wcchost-' + hashlib.md5(HOST_SOURCE.read_bytes() + repr(HOST_BUILD).encode()).hexdigest()[:12]
+    program = HOST_SOURCE.parent / '__pycache__' / name
+    if not program.exists():
+        try:
+            if subprocess.run(['xcode-select', '-p'], capture_output=True).returncode:
+                return None  # calling clang without the command line tools opens a window
+            program.parent.mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=program.parent) as d:
+                built = pathlib.Path(d) / name
+                if subprocess.run([*HOST_BUILD, '-o', built, HOST_SOURCE], capture_output=True).returncode:
+                    return None
+                os.replace(built, program)
+        except OSError:
+            return None
+    return program
+
+
+def number(x):
+    return struct.pack('<I', x)
+
+
+def packed(s):
+    s = s if isinstance(s, bytes) else s.encode('latin-1')
+    return number(len(s)) + s
+
+
+@functools.lru_cache(None)
+def host_setup(program):
+    """What a new host has to know: the API's stubs and the images of the program and its DLL (see wcchost.c)."""
+    names = list(API)
+    out = packed(str(ROOT).encode()) + number(len(names))
+    for name in names:
+        count, body = API[name]
+        out += packed(name) + number(count) + packed(body if isinstance(body, bytes) else b'')
+    folder = program.rsplit('\\', 1)[0]
+    files = [program, *(f'{folder}\\{f}' for f in os.listdir(to_unix(folder, '')) if f.lower() == 'wccd386.dll')]
+    out += number(len(files))
+    for file in files:
+        path = to_unix(file, '')
+        base, image, entry, exports, imports = load(path)
+        sections = [(base + s.VirtualAddress, (max(s.Misc_VirtualSize, s.SizeOfRawData) + 0xfff) & ~0xfff, s.Characteristics)
+                    for s in pefile.PE(path, fast_load=True).sections]
+        out += packed(file) + number(base) + number(entry) + packed(image)
+        out += number(len(sections)) + b''.join(struct.pack('<3I', *s) for s in sections)
+        out += number(len(imports)) + b''.join(struct.pack('<2I', at, names.index(name)) for at, name in imports)
+        out += number(len(exports)) + b''.join(packed(name) + number(at) for name, at in exports.items())
+    return out
+
+
+hosts, hosts_lock = {}, threading.Lock()  # (process id, program): idle hosts. A forked child must not talk to its parent's.
+
+
+def run_native(command, cwd, env):
+    """(exit code, output) from a host, or None: then it's the emulator's turn."""
+    if not host_program():
+        return None
+    with hosts_lock:
+        idle = hosts.setdefault((os.getpid(), command[0]), [])
+        host = idle.pop() if idle else None
+    try:
+        if not host:
+            setup = host_setup(command[0])
+            host = subprocess.Popen([host_program()], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=None if os.environ.get('FR3_HOST_DEBUG') else subprocess.DEVNULL)
+            host.stdin.write(setup)
+        variables = ''.join(f'{k}={v}\0' for k, v in sorted(env.items(), key=lambda x: x[0].upper()))
+        host.stdin.write(packed(subprocess.list2cmdline(command)) + packed(command[0]) + packed(str(cwd)) + packed(variables))
+        host.stdin.flush()
+        reply = host.stdout.read(8)
+        if len(reply) == 8:
+            code, size = struct.unpack('<2I', reply)
+            output = host.stdout.read(size)
+            with hosts_lock:
+                idle.append(host)
+            return code, output
+    except (OSError, ValueError):  # no Rosetta, or the host is gone
+        pass
+    if host:
+        host.kill()
+        host.wait()
+    return None
+
+
 def run(command, cwd, env):
     """subprocess.run() for a Windows command line whose paths come from to_windows()."""
+    native = run_native(command, cwd, env)
+    if native:
+        return subprocess.CompletedProcess(command, native[0], native[1].decode('latin-1').replace('\r\n', '\n'), '')
     p = Process(command, cwd, env)
     code = p.run()
     return subprocess.CompletedProcess(command, code, p.output.decode('latin-1').replace('\r\n', '\n'), '')
@@ -544,9 +644,41 @@ def trace(command, cwd, env, breakpoints):
     Process(command, cwd, env, breakpoints).run()
 
 
-if __name__ == '__main__':
-    import sys
+def check(files):
+    """Compile files natively and in the emulator; the objects and messages have to be the same."""
     import match
+
+    def both(src):
+        folder, results = to_windows(src.parent), []
+        with tempfile.TemporaryDirectory() as d:
+            obj = pathlib.Path(d) / 'o.obj'
+            command = [to_windows(match.W / 'binnt' / 'wcc386.exe'), *match.flags_for(src), '-e=1000', f'-fo={to_windows(obj)}', to_windows(src)]
+            for native in (True, False):
+                start = time.perf_counter()
+                if native:
+                    code, output = run_native(command, folder, match.ENV) or (None, b'')
+                else:
+                    p = Process(command, folder, match.ENV)
+                    code, output = p.run(), p.output
+                seconds = time.perf_counter() - start
+                results.append(((code, output, obj.read_bytes() if obj.exists() else None), seconds))
+                obj.unlink(missing_ok=True)
+        if results[0][0] != results[1][0]:
+            print(f'{src.relative_to(ROOT)}: DIFFERENT' if results[0][0][0] is not None else f'{src.relative_to(ROOT)}: not compiled natively')
+        return results[0][0] == results[1][0], results[0][1], results[1][1]
+
+    results = match.parallel(both, files)
+    print(f'{sum(r[0] for r in results)} of {len(results)} objects identical; '
+          f'{sum(r[1] for r in results):.1f} s natively, {sum(r[2] for r in results):.1f} s in the emulator')
+    return all(r[0] for r in results)
+
+
+if __name__ == '__main__':
+    import match
+    if sys.argv[1:2] == ['--check']:
+        sources = [pathlib.Path(f).resolve() for f in sys.argv[2:]] or \
+            sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp'))
+        sys.exit(not check(sources))
     result = run([to_windows(match.W / 'binnt' / 'wcc386.exe'), *sys.argv[1:]], to_windows(os.getcwd()), match.ENV)
     print(result.stdout, end='')
     sys.exit(result.returncode)
