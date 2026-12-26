@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <fpu.h>
-#include <3denvset.h>
+#include <3dview.h>
 #include <clip.h>
 
 #define OUTCODE_YONDER 0x10
@@ -16,18 +16,20 @@
 
 extern VERTEX clip_vertices[];
 
-VERTEX *plane_clipped_first_vertex;
-VERTEX *plane_clipped_last_vertex;
-VERTEX *plane_clipped_current_vertex;
-VERTEX *plane_clipped_next_vertex;
 int number_of_polygons_hither_clipped;
 int number_of_polygons_yonder_clipped;
+int number_of_polygons_ground_clipped;
 
 void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2);
 void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2);
 void insert_hither_specular_vertex(VERTEX *vertex1, VERTEX *vertex2);
 void insert_yonder_specular_vertex(VERTEX *vertex1, VERTEX *vertex2);
 void insert_ground_vertex(VERTEX *vertex1, VERTEX *vertex2);
+
+VERTEX *hither_first_vertex;
+VERTEX *hither_last_vertex;
+VERTEX *hither_current_vertex;
+VERTEX *hither_next_vertex;
 
 // FUNCTION: 0x4493b0
 VERTEX *hither_clip_3d_polygon(VERTEX *polygon, int *outcode)
@@ -36,66 +38,66 @@ VERTEX *hither_clip_3d_polygon(VERTEX *polygon, int *outcode)
 	int and_outcode;
 
 	number_of_polygons_hither_clipped++;
-	plane_clipped_first_vertex = NULL;
-	plane_clipped_last_vertex = NULL;
-	plane_clipped_current_vertex = polygon;
-	plane_clipped_next_vertex = polygon->next_vertex;
+	hither_first_vertex = NULL;
+	hither_last_vertex = NULL;
+	hither_current_vertex = polygon;
+	hither_next_vertex = polygon->next_vertex;
 	or_outcode = 0;
 	and_outcode = ALL_OUTCODES;
 	if (polygon->z >= clip_hither)
 	{
-		plane_clipped_first_vertex = polygon;
-		plane_clipped_last_vertex = polygon;
+		hither_first_vertex = polygon;
+		hither_last_vertex = polygon;
 		polygon->next_vertex = NULL;
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
-	while (plane_clipped_next_vertex)
+	while (hither_next_vertex)
 	{
-		if (!(plane_clipped_next_vertex->outcode & OUTCODE_HITHER))
+		if (!(hither_next_vertex->outcode & OUTCODE_HITHER))
 		{
-			or_outcode |= plane_clipped_next_vertex->outcode;
-			and_outcode &= plane_clipped_next_vertex->outcode;
-			if (plane_clipped_current_vertex->outcode & OUTCODE_HITHER)
+			or_outcode |= hither_next_vertex->outcode;
+			and_outcode &= hither_next_vertex->outcode;
+			if (hither_current_vertex->outcode & OUTCODE_HITHER)
 			{
-				insert_hither_vertex(plane_clipped_current_vertex, plane_clipped_next_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_hither_vertex(hither_current_vertex, hither_next_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
-			plane_clipped_last_vertex->next_vertex = plane_clipped_next_vertex;
-			plane_clipped_last_vertex = plane_clipped_next_vertex;
+			hither_last_vertex->next_vertex = hither_next_vertex;
+			hither_last_vertex = hither_next_vertex;
 		}
 		else
 		{
-			if (!(plane_clipped_current_vertex->outcode & OUTCODE_HITHER))
+			if (!(hither_current_vertex->outcode & OUTCODE_HITHER))
 			{
-				insert_hither_vertex(plane_clipped_next_vertex, plane_clipped_current_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_hither_vertex(hither_next_vertex, hither_current_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
 		}
-		plane_clipped_current_vertex = plane_clipped_next_vertex;
-		plane_clipped_next_vertex = plane_clipped_next_vertex->next_vertex;
+		hither_current_vertex = hither_next_vertex;
+		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
-	if ((plane_clipped_current_vertex->outcode & OUTCODE_HITHER) ^ (polygon->outcode & OUTCODE_HITHER))
+	if ((hither_current_vertex->outcode & OUTCODE_HITHER) ^ (polygon->outcode & OUTCODE_HITHER))
 	{
-		if (plane_clipped_current_vertex->outcode & OUTCODE_HITHER)
-			insert_hither_vertex(plane_clipped_current_vertex, polygon);
+		if (hither_current_vertex->outcode & OUTCODE_HITHER)
+			insert_hither_vertex(hither_current_vertex, polygon);
 		else
-			insert_hither_vertex(polygon, plane_clipped_current_vertex);
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+			insert_hither_vertex(polygon, hither_current_vertex);
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (plane_clipped_last_vertex)
+	if (hither_last_vertex)
 	{
-		plane_clipped_last_vertex->next_vertex = NULL;
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+		hither_last_vertex->next_vertex = NULL;
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (and_outcode || !plane_clipped_first_vertex)
+	if (and_outcode || !hither_first_vertex)
 		return NULL;
 	*outcode = or_outcode;
-	return plane_clipped_first_vertex;
+	return hither_first_vertex;
 }
 
 // FUNCTION: 0x449580
@@ -105,66 +107,66 @@ VERTEX *yonder_clip_3d_polygon(VERTEX *polygon, int *outcode)
 	int and_outcode;
 
 	number_of_polygons_yonder_clipped++;
-	plane_clipped_first_vertex = NULL;
-	plane_clipped_last_vertex = NULL;
-	plane_clipped_current_vertex = polygon;
-	plane_clipped_next_vertex = polygon->next_vertex;
+	hither_first_vertex = NULL;
+	hither_last_vertex = NULL;
+	hither_current_vertex = polygon;
+	hither_next_vertex = polygon->next_vertex;
 	or_outcode = 0;
 	and_outcode = ALL_OUTCODES;
 	if (polygon->z <= clip_yonder)
 	{
-		plane_clipped_first_vertex = polygon;
-		plane_clipped_last_vertex = polygon;
+		hither_first_vertex = polygon;
+		hither_last_vertex = polygon;
 		polygon->next_vertex = NULL;
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
-	while (plane_clipped_next_vertex)
+	while (hither_next_vertex)
 	{
-		if (!(plane_clipped_next_vertex->outcode & OUTCODE_YONDER))
+		if (!(hither_next_vertex->outcode & OUTCODE_YONDER))
 		{
-			or_outcode |= plane_clipped_next_vertex->outcode;
-			and_outcode &= plane_clipped_next_vertex->outcode;
-			if (plane_clipped_current_vertex->outcode & OUTCODE_YONDER)
+			or_outcode |= hither_next_vertex->outcode;
+			and_outcode &= hither_next_vertex->outcode;
+			if (hither_current_vertex->outcode & OUTCODE_YONDER)
 			{
-				insert_yonder_vertex(plane_clipped_current_vertex, plane_clipped_next_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_yonder_vertex(hither_current_vertex, hither_next_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
-			plane_clipped_last_vertex->next_vertex = plane_clipped_next_vertex;
-			plane_clipped_last_vertex = plane_clipped_next_vertex;
+			hither_last_vertex->next_vertex = hither_next_vertex;
+			hither_last_vertex = hither_next_vertex;
 		}
 		else
 		{
-			if (!(plane_clipped_current_vertex->outcode & OUTCODE_YONDER))
+			if (!(hither_current_vertex->outcode & OUTCODE_YONDER))
 			{
-				insert_yonder_vertex(plane_clipped_next_vertex, plane_clipped_current_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_yonder_vertex(hither_next_vertex, hither_current_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
 		}
-		plane_clipped_current_vertex = plane_clipped_next_vertex;
-		plane_clipped_next_vertex = plane_clipped_next_vertex->next_vertex;
+		hither_current_vertex = hither_next_vertex;
+		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
-	if ((plane_clipped_current_vertex->outcode & OUTCODE_YONDER) ^ (polygon->outcode & OUTCODE_YONDER))
+	if ((hither_current_vertex->outcode & OUTCODE_YONDER) ^ (polygon->outcode & OUTCODE_YONDER))
 	{
-		if (plane_clipped_current_vertex->outcode & OUTCODE_YONDER)
-			insert_yonder_vertex(plane_clipped_current_vertex, polygon);
+		if (hither_current_vertex->outcode & OUTCODE_YONDER)
+			insert_yonder_vertex(hither_current_vertex, polygon);
 		else
-			insert_yonder_vertex(polygon, plane_clipped_current_vertex);
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+			insert_yonder_vertex(polygon, hither_current_vertex);
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (plane_clipped_last_vertex)
+	if (hither_last_vertex)
 	{
-		plane_clipped_last_vertex->next_vertex = NULL;
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+		hither_last_vertex->next_vertex = NULL;
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (and_outcode || !plane_clipped_first_vertex)
+	if (and_outcode || !hither_first_vertex)
 		return NULL;
 	*outcode = or_outcode;
-	return plane_clipped_first_vertex;
+	return hither_first_vertex;
 }
 
 // FUNCTION: 0x449750
@@ -174,66 +176,66 @@ VERTEX *hither_clip_3d_specular_polygon(VERTEX *polygon, int *outcode)
 	int and_outcode;
 
 	number_of_polygons_hither_clipped++;
-	plane_clipped_first_vertex = NULL;
-	plane_clipped_last_vertex = NULL;
-	plane_clipped_current_vertex = polygon;
-	plane_clipped_next_vertex = polygon->next_vertex;
+	hither_first_vertex = NULL;
+	hither_last_vertex = NULL;
+	hither_current_vertex = polygon;
+	hither_next_vertex = polygon->next_vertex;
 	or_outcode = 0;
 	and_outcode = ALL_OUTCODES;
 	if (polygon->z >= clip_hither)
 	{
-		plane_clipped_first_vertex = polygon;
-		plane_clipped_last_vertex = polygon;
+		hither_first_vertex = polygon;
+		hither_last_vertex = polygon;
 		polygon->next_vertex = NULL;
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
-	while (plane_clipped_next_vertex)
+	while (hither_next_vertex)
 	{
-		if (!(plane_clipped_next_vertex->outcode & OUTCODE_HITHER))
+		if (!(hither_next_vertex->outcode & OUTCODE_HITHER))
 		{
-			or_outcode |= plane_clipped_next_vertex->outcode;
-			and_outcode &= plane_clipped_next_vertex->outcode;
-			if (plane_clipped_current_vertex->outcode & OUTCODE_HITHER)
+			or_outcode |= hither_next_vertex->outcode;
+			and_outcode &= hither_next_vertex->outcode;
+			if (hither_current_vertex->outcode & OUTCODE_HITHER)
 			{
-				insert_hither_specular_vertex(plane_clipped_current_vertex, plane_clipped_next_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_hither_specular_vertex(hither_current_vertex, hither_next_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
-			plane_clipped_last_vertex->next_vertex = plane_clipped_next_vertex;
-			plane_clipped_last_vertex = plane_clipped_next_vertex;
+			hither_last_vertex->next_vertex = hither_next_vertex;
+			hither_last_vertex = hither_next_vertex;
 		}
 		else
 		{
-			if (!(plane_clipped_current_vertex->outcode & OUTCODE_HITHER))
+			if (!(hither_current_vertex->outcode & OUTCODE_HITHER))
 			{
-				insert_hither_specular_vertex(plane_clipped_next_vertex, plane_clipped_current_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_hither_specular_vertex(hither_next_vertex, hither_current_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
 		}
-		plane_clipped_current_vertex = plane_clipped_next_vertex;
-		plane_clipped_next_vertex = plane_clipped_next_vertex->next_vertex;
+		hither_current_vertex = hither_next_vertex;
+		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
-	if ((plane_clipped_current_vertex->outcode & OUTCODE_HITHER) ^ (polygon->outcode & OUTCODE_HITHER))
+	if ((hither_current_vertex->outcode & OUTCODE_HITHER) ^ (polygon->outcode & OUTCODE_HITHER))
 	{
-		if (plane_clipped_current_vertex->outcode & OUTCODE_HITHER)
-			insert_hither_specular_vertex(plane_clipped_current_vertex, polygon);
+		if (hither_current_vertex->outcode & OUTCODE_HITHER)
+			insert_hither_specular_vertex(hither_current_vertex, polygon);
 		else
-			insert_hither_specular_vertex(polygon, plane_clipped_current_vertex);
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+			insert_hither_specular_vertex(polygon, hither_current_vertex);
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (plane_clipped_last_vertex)
+	if (hither_last_vertex)
 	{
-		plane_clipped_last_vertex->next_vertex = NULL;
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+		hither_last_vertex->next_vertex = NULL;
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (and_outcode || !plane_clipped_first_vertex)
+	if (and_outcode || !hither_first_vertex)
 		return NULL;
 	*outcode = or_outcode;
-	return plane_clipped_first_vertex;
+	return hither_first_vertex;
 }
 
 // FUNCTION: 0x449920
@@ -243,110 +245,110 @@ VERTEX *yonder_clip_3d_specular_polygon(VERTEX *polygon, int *outcode)
 	int and_outcode;
 
 	number_of_polygons_yonder_clipped++;
-	plane_clipped_first_vertex = NULL;
-	plane_clipped_last_vertex = NULL;
-	plane_clipped_current_vertex = polygon;
-	plane_clipped_next_vertex = polygon->next_vertex;
+	hither_first_vertex = NULL;
+	hither_last_vertex = NULL;
+	hither_current_vertex = polygon;
+	hither_next_vertex = polygon->next_vertex;
 	or_outcode = 0;
 	and_outcode = ALL_OUTCODES;
 	if (polygon->z <= clip_yonder)
 	{
-		plane_clipped_first_vertex = polygon;
-		plane_clipped_last_vertex = polygon;
+		hither_first_vertex = polygon;
+		hither_last_vertex = polygon;
 		polygon->next_vertex = NULL;
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
-	while (plane_clipped_next_vertex)
+	while (hither_next_vertex)
 	{
-		if (!(plane_clipped_next_vertex->outcode & OUTCODE_YONDER))
+		if (!(hither_next_vertex->outcode & OUTCODE_YONDER))
 		{
-			or_outcode |= plane_clipped_next_vertex->outcode;
-			and_outcode &= plane_clipped_next_vertex->outcode;
-			if (plane_clipped_current_vertex->outcode & OUTCODE_YONDER)
+			or_outcode |= hither_next_vertex->outcode;
+			and_outcode &= hither_next_vertex->outcode;
+			if (hither_current_vertex->outcode & OUTCODE_YONDER)
 			{
-				insert_yonder_specular_vertex(plane_clipped_current_vertex, plane_clipped_next_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_yonder_specular_vertex(hither_current_vertex, hither_next_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
-			plane_clipped_last_vertex->next_vertex = plane_clipped_next_vertex;
-			plane_clipped_last_vertex = plane_clipped_next_vertex;
+			hither_last_vertex->next_vertex = hither_next_vertex;
+			hither_last_vertex = hither_next_vertex;
 		}
 		else
 		{
-			if (!(plane_clipped_current_vertex->outcode & OUTCODE_YONDER))
+			if (!(hither_current_vertex->outcode & OUTCODE_YONDER))
 			{
-				insert_yonder_specular_vertex(plane_clipped_next_vertex, plane_clipped_current_vertex);
-				or_outcode |= plane_clipped_last_vertex->outcode;
-				and_outcode &= plane_clipped_last_vertex->outcode;
+				insert_yonder_specular_vertex(hither_next_vertex, hither_current_vertex);
+				or_outcode |= hither_last_vertex->outcode;
+				and_outcode &= hither_last_vertex->outcode;
 			}
 		}
-		plane_clipped_current_vertex = plane_clipped_next_vertex;
-		plane_clipped_next_vertex = plane_clipped_next_vertex->next_vertex;
+		hither_current_vertex = hither_next_vertex;
+		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
-	if ((plane_clipped_current_vertex->outcode & OUTCODE_YONDER) ^ (polygon->outcode & OUTCODE_YONDER))
+	if ((hither_current_vertex->outcode & OUTCODE_YONDER) ^ (polygon->outcode & OUTCODE_YONDER))
 	{
-		if (plane_clipped_current_vertex->outcode & OUTCODE_YONDER)
-			insert_yonder_specular_vertex(plane_clipped_current_vertex, polygon);
+		if (hither_current_vertex->outcode & OUTCODE_YONDER)
+			insert_yonder_specular_vertex(hither_current_vertex, polygon);
 		else
-			insert_yonder_specular_vertex(polygon, plane_clipped_current_vertex);
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+			insert_yonder_specular_vertex(polygon, hither_current_vertex);
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (plane_clipped_last_vertex)
+	if (hither_last_vertex)
 	{
-		plane_clipped_last_vertex->next_vertex = NULL;
-		or_outcode |= plane_clipped_last_vertex->outcode;
-		and_outcode &= plane_clipped_last_vertex->outcode;
+		hither_last_vertex->next_vertex = NULL;
+		or_outcode |= hither_last_vertex->outcode;
+		and_outcode &= hither_last_vertex->outcode;
 	}
-	if (and_outcode || !plane_clipped_first_vertex)
+	if (and_outcode || !hither_first_vertex)
 		return NULL;
 	*outcode = or_outcode;
-	return plane_clipped_first_vertex;
+	return hither_first_vertex;
 }
 
 // FUNCTION: 0x449af0
 VERTEX *ground_clip_3d_polygon(VERTEX *polygon)
 {
-	plane_clipped_first_vertex = NULL;
-	plane_clipped_last_vertex = NULL;
-	plane_clipped_current_vertex = polygon;
-	plane_clipped_next_vertex = polygon->next_vertex;
+	hither_first_vertex = NULL;
+	hither_last_vertex = NULL;
+	hither_current_vertex = polygon;
+	hither_next_vertex = polygon->next_vertex;
 	if (!(polygon->y < 0.0f))
 	{
-		plane_clipped_first_vertex = polygon;
-		plane_clipped_last_vertex = polygon;
+		hither_first_vertex = polygon;
+		hither_last_vertex = polygon;
 		polygon->next_vertex = NULL;
 	}
-	while (plane_clipped_next_vertex)
+	while (hither_next_vertex)
 	{
-		if (!(plane_clipped_next_vertex->y < 0.0f))
+		if (!(hither_next_vertex->y < 0.0f))
 		{
-			if (plane_clipped_current_vertex->y < 0.0f)
-				insert_ground_vertex(plane_clipped_current_vertex, plane_clipped_next_vertex);
-			plane_clipped_last_vertex->next_vertex = plane_clipped_next_vertex;
-			plane_clipped_last_vertex = plane_clipped_next_vertex;
+			if (hither_current_vertex->y < 0.0f)
+				insert_ground_vertex(hither_current_vertex, hither_next_vertex);
+			hither_last_vertex->next_vertex = hither_next_vertex;
+			hither_last_vertex = hither_next_vertex;
 		}
 		else
 		{
-			if (!(plane_clipped_current_vertex->y < 0.0f))
-				insert_ground_vertex(plane_clipped_next_vertex, plane_clipped_current_vertex);
+			if (!(hither_current_vertex->y < 0.0f))
+				insert_ground_vertex(hither_next_vertex, hither_current_vertex);
 		}
-		plane_clipped_current_vertex = plane_clipped_next_vertex;
-		plane_clipped_next_vertex = plane_clipped_next_vertex->next_vertex;
+		hither_current_vertex = hither_next_vertex;
+		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
-	if ((plane_clipped_current_vertex->y < 0.0f) ^ (polygon->y < 0.0f))
+	if ((hither_current_vertex->y < 0.0f) ^ (polygon->y < 0.0f))
 	{
-		if (plane_clipped_current_vertex->y < 0.0f)
-			insert_ground_vertex(plane_clipped_current_vertex, polygon);
+		if (hither_current_vertex->y < 0.0f)
+			insert_ground_vertex(hither_current_vertex, polygon);
 		else
-			insert_ground_vertex(polygon, plane_clipped_current_vertex);
+			insert_ground_vertex(polygon, hither_current_vertex);
 	}
-	if (plane_clipped_last_vertex)
-		plane_clipped_last_vertex->next_vertex = NULL;
-	if (!plane_clipped_first_vertex)
+	if (hither_last_vertex)
+		hither_last_vertex->next_vertex = NULL;
+	if (!hither_first_vertex)
 		return NULL;
-	return plane_clipped_first_vertex;
+	return hither_first_vertex;
 }
 
 // FUNCTION: 0x449c40
@@ -391,16 +393,16 @@ void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	green_delta = vertex2->colour1.g - vertex1->colour1.g;
 	blue = vertex2->colour1.b;
 	blue_delta = vertex2->colour1.b - vertex1->colour1.b;
-	last = plane_clipped_last_vertex;
+	last = hither_last_vertex;
 	if (!last)
 	{
-		plane_clipped_first_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_first_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	else
 	{
 		last->next_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	vertex->x = (float)((vertex2->x - vertex1->x) * t) + vertex2->x;
 	vertex->y = (float)((vertex2->y - vertex1->y) * t) + vertex2->y;
@@ -479,16 +481,16 @@ void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	green_delta = vertex2->colour1.g - vertex1->colour1.g;
 	blue = vertex2->colour1.b;
 	blue_delta = vertex2->colour1.b - vertex1->colour1.b;
-	last = plane_clipped_last_vertex;
+	last = hither_last_vertex;
 	if (!last)
 	{
-		plane_clipped_first_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_first_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	else
 	{
 		last->next_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	vertex->x = (float)((vertex2->x - vertex1->x) * t) + vertex2->x;
 	vertex->y = (float)((vertex2->y - vertex1->y) * t) + vertex2->y;
@@ -587,16 +589,16 @@ void insert_hither_specular_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	red2_delta = red2 - vertex1->colour2.r;
 	green2_delta = green2 - vertex1->colour2.g;
 	blue2_delta = blue2 - vertex1->colour2.b;
-	last = plane_clipped_last_vertex;
+	last = hither_last_vertex;
 	if (!last)
 	{
-		plane_clipped_first_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_first_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	else
 	{
 		last->next_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	vertex->x = (float)((vertex2->x - vertex1->x) * t) + vertex2->x;
 	vertex->y = (float)((vertex2->y - vertex1->y) * t) + vertex2->y;
@@ -713,16 +715,16 @@ void insert_yonder_specular_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	red2_delta = red2 - vertex1->colour2.r;
 	green2_delta = green2 - vertex1->colour2.g;
 	blue2_delta = blue2 - vertex1->colour2.b;
-	last = plane_clipped_last_vertex;
+	last = hither_last_vertex;
 	if (!last)
 	{
-		plane_clipped_first_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_first_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	else
 	{
 		last->next_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	vertex->x = (float)((vertex2->x - vertex1->x) * t) + vertex2->x;
 	vertex->y = (float)((vertex2->y - vertex1->y) * t) + vertex2->y;
@@ -787,15 +789,15 @@ void insert_ground_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	float end;
 	float start;
 
-	if (!plane_clipped_last_vertex)
+	if (!hither_last_vertex)
 	{
-		plane_clipped_first_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_first_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	else
 	{
-		plane_clipped_last_vertex->next_vertex = vertex;
-		plane_clipped_last_vertex = vertex;
+		hither_last_vertex->next_vertex = vertex;
+		hither_last_vertex = vertex;
 	}
 	clip_3d_coord++;
 	vertex->x = (vertex2->x - vertex1->x) * t + vertex2->x;
