@@ -5,7 +5,7 @@
 #include <matrix.h>
 
 // FUNCTION: 0x42ac90
-void FUN_0042ac90(VECTOR *v, float angle)
+void func_42ac90(VECTOR *v, float angle)
 {
 	float c;
 	float s;
@@ -20,7 +20,7 @@ void FUN_0042ac90(VECTOR *v, float angle)
 }
 
 // FUNCTION: 0x42acf0
-void FUN_0042acf0(VECTOR *v, float angle)
+void func_42acf0(VECTOR *v, float angle)
 {
 	float c;
 	float s;
@@ -35,7 +35,7 @@ void FUN_0042acf0(VECTOR *v, float angle)
 }
 
 // FUNCTION: 0x42ad50
-void FUN_0042ad50(VECTOR *v, float *angle1, float *angle2)
+void func_42ad50(VECTOR *v, float *angle1, float *angle2)
 {
 	float x;
 	float y;
@@ -51,7 +51,7 @@ void FUN_0042ad50(VECTOR *v, float *angle1, float *angle2)
 }
 
 // FUNCTION: 0x42add0
-float FUN_0042add0(VECTOR *v)
+float func_42add0(VECTOR *v)
 {
 	float x;
 	float z;
@@ -62,7 +62,7 @@ float FUN_0042add0(VECTOR *v)
 }
 
 // FUNCTION: 0x42ae00
-float FUN_0042ae00(VECTOR *v)
+float func_42ae00(VECTOR *v)
 {
 	float y;
 
@@ -72,7 +72,7 @@ float FUN_0042ae00(VECTOR *v)
 }
 
 // FUNCTION: 0x42ae70
-void FUN_0042ae70(VECTOR *out, float angle1, float angle2)
+void func_42ae70(VECTOR *out, float angle1, float angle2)
 {
 	float s1;
 	float c1;

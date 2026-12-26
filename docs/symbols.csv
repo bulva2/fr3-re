@@ -822,12 +822,12 @@ address,name,kind,first seen
 0x0042ac50,initialise_random_number_generator_,code,src\modules5\maths\random.c
 0x0042ac70,set_random_number_seed_,code,src\modules5\maths\random.c
 0x0042ac80,get_random_number_seed_,code,src\modules5\maths\random.c
-0x0042ac90,FUN_0042ac90_,code,src\unnamed\obj081.c
-0x0042acf0,FUN_0042acf0_,code,src\unnamed\obj081.c
-0x0042ad50,FUN_0042ad50_,code,src\unnamed\obj081.c
-0x0042add0,FUN_0042add0_,code,src\unnamed\obj081.c
-0x0042ae00,FUN_0042ae00_,code,src\unnamed\obj081.c
-0x0042ae70,FUN_0042ae70_,code,src\unnamed\obj081.c
+0x0042ac90,func_42ac90_,code,src\unnamed\obj081.c
+0x0042acf0,func_42acf0_,code,src\unnamed\obj081.c
+0x0042ad50,func_42ad50_,code,src\unnamed\obj081.c
+0x0042add0,func_42add0_,code,src\unnamed\obj081.c
+0x0042ae00,func_42ae00_,code,src\unnamed\obj081.c
+0x0042ae70,func_42ae70_,code,src\unnamed\obj081.c
 0x0042aec0,func_42aec0_,code,src\unnamed\obj081.c
 0x0042af00,normalise_interpolant_,code,src\unnamed\spline.c
 0x0042af50,get_spline_indices_from_base_index_,code,src\unnamed\spline.c
@@ -5879,6 +5879,7 @@ address,name,kind,first seen
 0x005019e0,func_5019e0_,code,src\fr3\source\game\gameloop.c
 0x005019f0,func_5019f0_,code,src\fr3\source\physics\phy_dbg.c
 0x00501a00,func_501a00_,code,src\fr3\source\entity\session\ss_updt.c
+0x00501a10,func_501a10_,code,src\fr3\source\model\model.c
 0x00501ae0,func_501ae0_,code,src\fr3\source\game\gf_main.c
 0x00505c70,func_505c70_,code,src\fr3\source\game\gameloop.c
 0x00506790,func_506790_,code,src\fr3\source\game\gameloop.c
@@ -7618,6 +7619,7 @@ address,name,kind,first seen
 0x00594888,_data_594888,data,src\fr3\source\misc\timeaccl.c
 0x005948a4,_data_5948a4,data,src\fr3\source\entity\gameplay\gamemode\racing.c
 0x005948ac,_data_5948ac,data,src\fr3\source\model\model.c
+0x005948c0,_data_5948c0,data,src\fr3\source\model\model.c
 0x00594a10,_physics_constraints_active,data,src\unnamed\phy_cons.c
 0x00594a14,_physics_constraints,data,src\unnamed\phy_cons.c
 0x00594a18,_printed_body_id,data,src\fr3\source\physics\phy_dbg.c
