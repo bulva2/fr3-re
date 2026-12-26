@@ -338,16 +338,17 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 // FUNCTION: 0x411900
 void draw_filled_circle(float x, float y, float radius, int number_of_segments, RGB_COLOUR colour)
 {
-	float step = 2.0f * PI / number_of_segments;
+	float step;
 	float angle;
 	float dy;
-	float dx;
 	float x1;
 	float y1;
-	RGB_COLOUR specular;
 	float x2;
 	float y2;
+	RGB_COLOUR specular;
+	VERTEX vertices[3];
 
+	step = 2.0f * PI / number_of_segments;
 	if (colour.a != 0xff)
 		set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
 	else
@@ -362,7 +363,6 @@ void draw_filled_circle(float x, float y, float radius, int number_of_segments, 
 	y2 = y + radius;
 	for (angle = step; angle < 2.0f * PI; angle += step)
 	{
-		VERTEX vertices[3];
 		VERTEX *polygon;
 		int and_code;
 		int or_code;
@@ -370,19 +370,18 @@ void draw_filled_circle(float x, float y, float radius, int number_of_segments, 
 		x1 = x2;
 		y1 = y2;
 		dy = (float)cos(angle) * radius;
-		dx = (float)sin(angle) * radius;
-		x2 = x + dx;
+		x2 = x + (float)sin(angle) * radius;
 		y2 = y + dy;
 		vertices[0].i = x;
 		vertices[0].j = y;
-		vertices[0].q = 0.1f;
-		vertices[0].z = 10.0f;
 		vertices[1].i = x2;
 		vertices[1].j = y2;
-		vertices[1].q = 0.1f;
-		vertices[1].z = 10.0f;
 		vertices[2].i = x1;
 		vertices[2].j = y1;
+		vertices[0].q = 0.1f;
+		vertices[0].z = 10.0f;
+		vertices[1].q = 0.1f;
+		vertices[1].z = 10.0f;
 		vertices[2].q = 0.1f;
 		vertices[2].z = 10.0f;
 		vertices[0].next_vertex = &vertices[1];
@@ -413,14 +412,17 @@ void draw_filled_circle(float x, float y, float radius, int number_of_segments, 
 // FUNCTION: 0x411ae0
 void draw_circle(float x, float y, float radius, int number_of_segments, RGB_COLOUR colour)
 {
-	float step = 2.0f * PI / number_of_segments;
-	RGB_COLOUR specular;
-	float angle;
-	float y1;
 	float x1;
-	float y2;
+	float y1;
 	float x2;
+	float y2;
+	float dy;
+	float angle;
+	float step;
+	RGB_COLOUR specular;
+	VERTEX vertices[2];
 
+	step = 2.0f * PI / number_of_segments;
 	if (colour.a != 0xff)
 		set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
 	else
@@ -435,25 +437,21 @@ void draw_circle(float x, float y, float radius, int number_of_segments, RGB_COL
 	y2 = y + radius;
 	for (angle = step; angle < 2.0f * PI; angle += step)
 	{
-		VERTEX vertices[2];
 		VERTEX *polygon;
 		int and_code;
 		int or_code;
-		float dy;
-		float dx;
 
 		x1 = x2;
 		y1 = y2;
 		dy = (float)cos(angle) * radius;
-		dx = (float)sin(angle) * radius;
-		x2 = x + dx;
+		x2 = x + (float)sin(angle) * radius;
 		y2 = y + dy;
 		vertices[0].i = x2;
 		vertices[0].j = y2;
-		vertices[0].q = 0.1f;
-		vertices[0].z = 10.0f;
 		vertices[1].i = x1;
 		vertices[1].j = y1;
+		vertices[0].q = 0.1f;
+		vertices[0].z = 10.0f;
 		vertices[1].q = 0.1f;
 		vertices[1].z = 10.0f;
 		vertices[0].next_vertex = &vertices[1];
@@ -495,7 +493,9 @@ void draw_circle(float x, float y, float radius, int number_of_segments, RGB_COL
 }
 
 /* The elliptical arc inside a parallelogram: start and end are the points where it touches two sides, corner is the one between them.
-   Each step turns by step radians (Van Aken and Simar's parametric elliptical arc algorithm). */
+   Each step turns by step radians, sweep is the length of the arc and offset where on the ellipse it begins. This looks like Van Aken and
+   Simar's parametric elliptical arc algorithm, but there the terms with vx and vy are subtracted from the scaled ux and uy, here they
+   stand inside the root (the original does this too). At least one line is drawn. */
 // FUNCTION: 0x411cc0
 void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float step, float sweep, float offset, RGB_COLOUR colour)
 {
