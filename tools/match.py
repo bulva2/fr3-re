@@ -19,6 +19,11 @@ import jobs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
+# macOS can't start wcc386.exe, a 32-bit Windows program: there it runs in a CPU emulator (wccemu.py). FR3_EMULATE=1 does the
+# same on Linux, without Wine.
+EMULATE = sys.platform == 'darwin' or os.name != 'nt' and bool(os.environ.get('FR3_EMULATE'))
+if EMULATE:
+    import wccemu
 
 
 def win(path):
@@ -27,6 +32,8 @@ def win(path):
     (FR3_WINE_ROOT, default F: when ~/.wine/dosdevices/f: points at ROOT), paths in the repo go through it: a long
     Z: path changes the code of some functions (en_list.c)."""
     path = str(path)
+    if EMULATE:
+        return wccemu.to_windows(path)
     if os.name == 'nt':
         return BUILD_ROOT + path[len(str(ROOT)):] if path == str(ROOT) or path.startswith(str(ROOT) + '\\') else path
     if WINE_ROOT and (path == str(ROOT) or path.startswith(str(ROOT) + '/')):
@@ -73,13 +80,13 @@ def _build_root():
     sys.exit('match.py: no free drive letter for the build path (see _build_root)')
 
 
-WINE_ROOT = _wine_root()
+WINE_ROOT = None if EMULATE else _wine_root()
 BUILD_ROOT = _build_root() if os.name == 'nt' else None
 
 
 def watcom_env(w):
     """The environment for running the compiler in w (on Linux, PATH stays a Unix one: the exe is given by its path)."""
-    env = dict(os.environ, WATCOM=win(w), INCLUDE=f'{win(w / "h")};{win(w / "h" / "nt")}')
+    env = dict({} if EMULATE else os.environ, WATCOM=win(w), INCLUDE=f'{win(w / "h")};{win(w / "h" / "nt")}')
     if os.name == 'nt':
         env['PATH'] = f'{win(w / "binnt")};{win(w / "binw")};{os.environ["PATH"]}'
     return env
@@ -238,17 +245,24 @@ def write_temp(path, data):
     path.write_bytes(data)
 
 
+def run_compiler(args, cwd, env=None):
+    """wcc386 with args (paths in them already through win()), as subprocess.run() would return it."""
+    exe, env = W / 'binnt' / 'wcc386.exe', env or ENV
+    if EMULATE:
+        return wccemu.run([win(exe), *args], win(cwd), env)
+    return subprocess.run([win(exe) if os.name == 'nt' else str(exe), *args], env=env, capture_output=True, text=True,
+                          cwd=win(cwd) if os.name == 'nt' else cwd,
+                          creationflags=0x08000000 if os.name == 'nt' else 0)  # CREATE_NO_WINDOW: no console flashes from pythonw
+
+
 def compile_c(src, home=None):
     """The object for src. `home` is where its #include "..." headers live, if not next to it."""
     if b'\n' in src.read_bytes().replace(b'\r\n', b''):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        exe = W / 'binnt' / 'wcc386.exe'
-        r = subprocess.run([win(exe) if os.name == 'nt' else str(exe), *([f'-i={win(home)}'] if home else []), *flags_for(src),
-                            '-e=1000', f'-fo={win(obj)}', win(src)],  # -e: don't stop at 20 errors (compile_variants)
-                           env=ENV, capture_output=True, text=True, cwd=win(src.parent) if os.name == 'nt' else src.parent,
-                           creationflags=0x08000000 if os.name == 'nt' else 0)  # CREATE_NO_WINDOW: no console flashes from pythonw
+        r = run_compiler([*([f'-i={win(home)}'] if home else []), *flags_for(src), '-e=1000', f'-fo={win(obj)}', win(src)],
+                         src.parent)  # -e: don't stop at 20 errors (compile_variants)
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')
         return obj.read_bytes()

@@ -1,7 +1,7 @@
 """A window with a progress bar for every tool that is running (match.py, trysrc.py, searchsrc.py, ...), started by
 anyone, in any terminal. It only reads the files tools/jobs.py writes, on this computer: it talks to no one, so it costs
 no tokens. Usage: pythonw tools/monitor.py"""
-import csv, ctypes, json, pathlib, sys, time, tkinter as tk
+import csv, ctypes, json, os, pathlib, sys, time, tkinter as tk
 from tkinter import ttk
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import jobs
@@ -11,10 +11,16 @@ KEEP = 600  # seconds a finished job stays in the list
 NAMES = {'match': 'Compare with the original', 'trysrc': 'Try source variants', 'searchsrc': 'Random search',
          'slotscore': 'Try stack slot orders', 'tidylocals': 'Tidy local variables', 'flagsweep': 'Try compiler flags',
          'flagsearch': 'Try compiler flags', 'compilers': 'Try compiler versions', 'jobs': 'Demonstration'}
-kernel32 = ctypes.windll.kernel32
+kernel32 = ctypes.windll.kernel32 if os.name == 'nt' else None
 
 
 def running(pid):
+    if not kernel32:
+        try:
+            os.kill(pid, 0)  # signal 0 only asks, outside Windows
+            return True
+        except OSError:
+            return False
     handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION; os.kill would end it
     if not handle:
         return False

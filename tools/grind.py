@@ -14,7 +14,7 @@ Strategies:
     solve   cgtrace.py --solve: does not change anything, records how close a different register or stack order
             would get and what creation order it would need
 """
-import ast, collections, csv, hashlib, itertools, json, math, os, pathlib, random, re, subprocess, sys, tempfile, threading, time
+import ast, collections, csv, hashlib, itertools, json, math, os, pathlib, random, re, signal, subprocess, sys, tempfile, threading, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LEDGER = ROOT / 'ref' / 'grind.json'
@@ -22,6 +22,8 @@ MARK = re.compile(r'// FUNCTION: (0x[0-9a-f]+)')
 MARK_NAME = re.compile(r'// FUNCTION: (0x[0-9a-f]+)\n[^(\n]*?(\w+)\s*\(')
 PYTHON = sys.executable
 CGPYTHON = ROOT / 'tools' / '.venv-mcp' / 'Scripts' / 'python.exe'   # cgtrace needs the debug-API venv
+if sys.platform == 'darwin':  # there the compiler runs in wccemu.py, which needs no debug API
+    CGPYTHON = pathlib.Path(sys.executable)
 STRATEGIES = ('smart', 'decl', 'auto', 'solve')
 VERIFY_VERSION = 2
 SMART_NEAR_MISS = 5               # at or below this many differing instructions, a function is a near miss
@@ -107,7 +109,7 @@ def run(args, cwd=ROOT, timeout=3600, progress=None, extra_env=None):
                                  text=True, cwd=str(cwd), env=env, creationflags=0x08000000)  # CREATE_NO_WINDOW
     else:
         child = subprocess.Popen([str(a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                 text=True, cwd=str(cwd), env=env)
+                                 text=True, cwd=str(cwd), env=env, start_new_session=True)  # a group of its own, for kill_child()
     CHILD['process'] = child
     out, deadline = None, time.time() + timeout
     try:
@@ -141,8 +143,10 @@ def kill_child():
     CHILD['stop'] = CHILD['killed'] = True
     child = CHILD.get('process')
     if child and child.poll() is None:
-        kw = {'creationflags': 0x08000000} if os.name == 'nt' else {}
-        subprocess.run(['taskkill', '/T', '/F', '/PID', str(child.pid)], capture_output=True, **kw)
+        if os.name == 'nt':
+            subprocess.run(['taskkill', '/T', '/F', '/PID', str(child.pid)], capture_output=True, creationflags=0x08000000)
+        else:
+            os.killpg(child.pid, signal.SIGKILL)
 
 
 def differences(path):

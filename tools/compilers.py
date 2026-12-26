@@ -17,7 +17,7 @@ for d in dirs:
     match.ENV = match.watcom_env(match.W)
     per = {}
     for src, obj in zip(files, match.parallel(match.compile_c, files)):
-        text = src.read_text()
+        text = src.read_text(errors='replace')
         addrs = [int(a, 16) for a, _ in match.MARK.findall(text)]
         code, fix = match.text_segment(obj)
         for a in addrs:

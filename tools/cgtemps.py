@@ -6,7 +6,6 @@ import collections, ctypes as C, ctypes.wintypes as W, os, pathlib, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import match
 
-K = C.WinDLL('kernel32', use_last_error=True)
 BASE = 0x69400000  # wccd386.dll of 11.0c; addresses below are from its disassembly
 SORT, SORTED = 0x6946f0c2, 0x6946f12a  # the SortList call; after the loop that allocates
 LAST_TEMP, NAMES_TEMP = 0x6949fd00, 0x6949fd0c
@@ -30,16 +29,20 @@ class CONTEXT(C.Structure):  # WOW64_CONTEXT
         'gs fs es ds edi esi ebx edx ecx eax ebp eip cs eflags esp ss'.split()] + [('ext', C.c_ubyte * 512)]
 
 
-K.OpenThread.restype = W.HANDLE
-K.ReadProcessMemory.argtypes = [W.HANDLE, C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]
-K.WriteProcessMemory.argtypes = [W.HANDLE, C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]
-K.FlushInstructionCache.argtypes = [W.HANDLE, C.c_void_p, C.c_size_t]
-K.Wow64GetThreadContext.argtypes = K.Wow64SetThreadContext.argtypes = [W.HANDLE, C.c_void_p]
+if os.name == 'nt':
+    K = C.WinDLL('kernel32', use_last_error=True)
+    K.OpenThread.restype = W.HANDLE
+    K.ReadProcessMemory.argtypes = [W.HANDLE, C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]
+    K.WriteProcessMemory.argtypes = [W.HANDLE, C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]
+    K.FlushInstructionCache.argtypes = [W.HANDLE, C.c_void_p, C.c_size_t]
+    K.Wow64GetThreadContext.argtypes = K.Wow64SetThreadContext.argtypes = [W.HANDLE, C.c_void_p]
 
 
 def trace(command, cwd, env, breakpoints):
     """Run `command`; at every address of breakpoints call breakpoints[address](read, context, slide). It can change the
     registers in context, and memory through read.write(address, bytes)."""
+    if match.EMULATE:
+        return match.wccemu.trace(command, cwd, env, breakpoints)
     si, pi = STARTUPINFO(cb=C.sizeof(STARTUPINFO)), PROCESS_INFORMATION()
     block = C.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in env.items()) + '\0')
     import subprocess

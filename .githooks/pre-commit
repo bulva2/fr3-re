@@ -1,3 +1,5 @@
 #!/bin/sh
 # Keep the README progress chart and file-map.md in step with docs/functions.csv.
-python tools/progress.py >/dev/null && git add docs/progress/files.svg docs/file-map.md
+python=tools/.venv/bin/python  # macOS has no `python` of its own
+[ -x "$python" ] || python=python
+"$python" tools/progress.py >/dev/null && git add docs/progress/files.svg docs/file-map.md

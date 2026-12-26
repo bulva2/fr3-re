@@ -1,18 +1,16 @@
 """Compile a one-function C file with many wcc386 flag sets and score its code against the original exe.
 Usage: python tools/flagsearch.py <file.c> <exe> <hex address> [extra flag sets...]"""
-import itertools, os, pathlib, subprocess, sys, tempfile
+import itertools, os, pathlib, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
-from match import parallel, watcom_env, win  # noqa: E402
+from match import parallel, run_compiler, win  # noqa: E402
 from omfmatch import modules  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-W = ROOT / '3rdparty' / 'watcom11c'
-ENV = watcom_env(W)
 
 def code(src, flags):
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = subprocess.run([str(W / 'binnt' / 'wcc386.exe'), '-zq', *flags, f'-fo={win(obj)}', win(os.path.abspath(src))], env=ENV, capture_output=True, text=True)
+        r = run_compiler(['-zq', *flags, f'-fo={win(obj)}', win(os.path.abspath(src))], pathlib.Path(src).resolve().parent)
         if r.returncode:
             return None
         return b''.join(next(modules(obj.read_bytes()))[1][:1])  # first LEDATA = _TEXT of the first function

@@ -23,7 +23,7 @@ def run(src, text):
     folder = src.parent / f'_tmpm{os.getpid()}'; folder.mkdir(exist_ok=True)
     try:
         tmp = folder / src.name; tmp.write_bytes(text.replace('\n', '\r\n').encode('latin-1'))
-        cgtemps.trace([str(match.W / 'binnt' / 'wcc386.exe'), f'-i={src.parent}', *match.flags_for(tmp), '-e=1000', f'-fo={folder / "o.obj"}', str(tmp)], folder, match.ENV, {0x69483a64: entry, 0x69483a99: leave, cgtrace.TEMPS_DONE: done})
+        cgtemps.trace([match.win(match.W / 'binnt' / 'wcc386.exe'), f'-i={match.win(src.parent)}', *match.flags_for(tmp), '-e=1000', f'-fo={match.win(folder / "o.obj")}', match.win(tmp)], match.win(folder), match.ENV, {0x69483a64: entry, 0x69483a99: leave, cgtrace.TEMPS_DONE: done})
     finally: shutil.rmtree(folder, ignore_errors=True)
     m = max(x[0] for x in st['all']); return [x[2:] for x in st['all'] if x[0] == m]
 key = lambda e: (e[2] >> 8 & 1, 1 if e[1] is None else 0, -(e[1] or 0) if e[1] is not None else -e[0])

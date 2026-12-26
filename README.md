@@ -68,6 +68,24 @@ Not committed: the compiler (`3rdparty/`), Ghidra and its project (`tools/ghidra
    `tools/ghidra_baseline.py` and `tools/ghidra_fixup.py`.
 4. **Progress hook:** `git config core.hooksPath .githooks` redraws the progress images on each commit.
 
+### macOS
+
+Only needed on macOS; nothing changes on Windows and Linux.
+
+No Windows, Wine or virtual machine needed: `tools/wccemu.py` runs the original `wcc386.exe` in a CPU emulator (Unicorn),
+and `match.py` uses it by itself. A full run gives the same `docs/functions.csv` as on Windows. After steps 1 and 2:
+
+```sh
+uv venv --python 3.13 tools/.venv
+uv pip install --python tools/.venv/bin/python -r tools/requirements.txt
+source tools/.venv/bin/activate        # gives the `python` of the commands below
+python tools/match.py
+```
+
+For analysis with Binary Ninja instead of step 3 (any edition with a Python console): `python tools/binja_export.py` collects the
+types, prototypes and names of our sources, then run `tools/binja_import.py` inside Binary Ninja (File > Run Script...). Put a link to
+`tools/binja_watcall.py` into its plugins folder, so that it knows Watcom's calling convention after a restart too.
+
 ## Workflow
 
 ```sh

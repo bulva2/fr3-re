@@ -18,7 +18,7 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
   `switch` braces, no braces around a single statement, continuation lines one tab deeper than the statement.
 - Per-file flags: a `// FLAGS: ...` line in a source file replaces the default flags (everything between `-zq` and
   `-i=`). Use it only with evidence. No file needs one at the moment.
-- Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`.
+- Ghidra-side scripts run with `tools/.venv-mcp/Scripts/python`; plain tools with system `python`. On macOS see the next section.
 - Tools that compile more than once go through `match.parallel` (threads, all cores) and `match.compile_text` (a source
   variant in its own scratch folder, safe to run side by side); Python-heavy loops use a process pool (searchsrc.py).
 - **Use `tools/searchsrc.py` for anything over a few variants**: it puts many spellings of the function into one file
@@ -26,6 +26,24 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
   `variants = {label: text}` (generate them with itertools from `OLD`).
 - `pythonw tools/monitor.py` is a window with a progress bar for every running tool (they report through `tools/jobs.py`).
 - Commit with the attribution line from the session instructions. The pre-commit hook redraws the progress card.
+
+## macOS
+
+This section and its tools (`wccemu.py`, `binja_*.py`, `requirements.txt`) are only needed on macOS.
+
+- Every tool runs with `tools/.venv/bin/python` (setup in README.md); there is no `python` without that venv activated.
+- `tools/wccemu.py` runs `wcc386.exe` in Unicorn; `match.py`, the search tools and the breakpoint tools (`cgtrace.py`,
+  `cgtemps.py`, `mulwatch.py`) use it by themselves. No Wine, no `.venv-mcp`. Start the compiler through `match.run_compiler`.
+- The compiler always sees the repo as `Z:\fr3-re`, the same length as on Windows, and its heap is laid out as Windows does it
+  (`VirtualAlloc` gives the lowest free address). Without that second part `ui_track.c` and `model.c` fell on the other side of
+  the `imul`/shift edge. Checked Dec 26 2026: functions.csv and symbols.csv of a full run are identical to those from Windows.
+- **Use Binary Ninja, not Ghidra**, through the app only (its MCP tools in place of `ghidra_decomp.py`), never its headless API.
+  `python tools/binja_export.py --check` writes our types, prototypes and names to `scratch/binja`; the user runs
+  `tools/binja_import.py` in the app to apply them (again after decompiling more). It also types the 4237 calls through function tables and
+  marks float constants. `tools/binja_watcall.py`, linked into Binary Ninja's plugins folder, defines Watcom's convention: without it calls
+  through tables seem to destroy ECX and EDX. `--check` compares the stack parameters with each function's `ret N`: all 6322 agreed
+  on Dec 26 2026.
+- Unpacking an archive over the checkout: use `ditto <folder> .` or `unzip`. Finder's "Replace" deletes the tracked files of `src/`.
 
 ## FR2 debug symbols (names and types)
 
