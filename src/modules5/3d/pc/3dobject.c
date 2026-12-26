@@ -135,8 +135,8 @@ extern D3D_STATE data_5b36f4;
 extern float data_5b66e4;
 extern float data_5b66f0;
 extern VECTOR vertex_shader_constants[];
-extern VECTOR data_751a1c;
-extern OBJECT_3D_LIGHT *data_58faac;
+extern VECTOR data_751a1c;						/* the colour of ambient_3d_light (3dlight.c) */
+extern OBJECT_3D_LIGHT *current_3d_lights;
 extern float data_58f68c[256];
 extern float data_79d2fc;
 extern VIEWPOINT data_79d300;
@@ -352,10 +352,10 @@ void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position
 void func_441390(void)
 {
 	data_7ba434 = data_751a1c;
-	if (data_58faac)
+	if (current_3d_lights)
 	{
-		data_7ba404 = data_58faac->colour;
-		data_7ba424 = data_58faac->direction;
+		data_7ba404 = current_3d_lights->colour;
+		data_7ba424 = current_3d_lights->direction;
 	}
 }
 
@@ -401,7 +401,7 @@ void func_441410(int perspective)
 	}
 	else
 	{
-		data_58faac = NULL;
+		current_3d_lights = NULL;
 		get_4d_transpose_matrix(&view, visual_3d_vp);
 		view.xv.w = 0.0f;
 		view.yv.w = 0.0f;

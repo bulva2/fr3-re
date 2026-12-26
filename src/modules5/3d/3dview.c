@@ -18,8 +18,8 @@ extern void set_3d_clip_extents(float yonder, float hither, float xmin, float ym
 	float zbuffer_zmax);
 extern void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
 extern void get_4d_projection_matrix(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
-extern void func_438390(float r, float g, float b, float a);
-extern void func_4383c0(void);
+extern void set_3d_ambient_light_level(float r, float g, float b, float a);
+extern void reset_light_3d_sources_in_3d_scene(void);
 extern void initialise_3d_visibility_viewcone(void);
 extern void setup_environment_lights_in_scene(ENV_3D *env);
 
@@ -207,8 +207,8 @@ void realise_3d_clip_extents(ENV_3D *env)
 // FUNCTION: 0x435b50
 void realise_3d_lightmode(ENV_3D *env)
 {
-	func_4383c0();
-	func_438390(env->ambient_light.r, env->ambient_light.g, env->ambient_light.b, env->ambient_light.a);
+	reset_light_3d_sources_in_3d_scene();
+	set_3d_ambient_light_level(env->ambient_light.r, env->ambient_light.g, env->ambient_light.b, env->ambient_light.a);
 	setup_environment_lights_in_scene(env);
 	data_7519f8 = env->data_b4;
 	data_751a40 = env->data_b0;

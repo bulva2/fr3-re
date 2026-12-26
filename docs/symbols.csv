@@ -1297,10 +1297,10 @@ address,name,kind,first seen
 0x004382e0,get_object_3d_camera_min_field_of_view_in_radians_,code,src\modules5\3d\3dcamera.c
 0x004382f0,get_object_3d_camera_max_field_of_view_in_radians_,code,src\modules5\3d\3dcamera.c
 0x00438300,get_object_3d_camera_text_,code,src\modules5\3d\3dcamera.c
-0x00438310,func_438310_,code,src\unnamed\at436120.c
-0x00438390,func_438390_,code,src\modules5\3d\3dview.c
-0x004383c0,func_4383c0_,code,src\modules5\3d\3dview.c
-0x004383d0,func_4383d0_,code,src\unnamed\3dscene.c
+0x00438310,initialise_3d_lights_,code,src\modules5\3d\3dlight.c
+0x00438390,set_3d_ambient_light_level_,code,src\modules5\3d\3dlight.c
+0x004383c0,reset_light_3d_sources_in_3d_scene_,code,src\modules5\3d\3dlight.c
+0x004383d0,insert_main_3d_light_into_3d_scene_,code,src\modules5\3d\3dlight.c
 0x00438400,func_438400_,code,src\fr3\source\project.c
 0x00438480,func_438480_,code,src\fr3\source\project.c
 0x00438680,func_438680_,code,src\fr3\source\database\db_track.c
@@ -6942,7 +6942,7 @@ address,name,kind,first seen
 0x0058faa0,_current_3d_render_list,data,src\modules5\3d\3drelist.c
 0x0058faa4,_free_scene_slot_list,data,src\modules5\3d\3drelist.c
 0x0058faa8,_global_scene_slot_array,data,src\modules5\3d\3drelist.c
-0x0058faac,_data_58faac,data,src\modules5\3d\pc\3dobject.c
+0x0058faac,_current_3d_lights,data,src\modules5\3d\3dlight.c
 0x0058fab8,_current_sub_object_table,data,src\modules5\3d\3dsubobj.c
 0x0058fabc,_data_58fabc,data,src\unnamed\3dscene.c
 0x0058fac0,_data_58fac0,data,src\modules5\3d\pc\3dobjbuf.c
@@ -8127,6 +8127,7 @@ address,name,kind,first seen
 0x007518a0,_global_scene_render_list_array,data,src\modules5\3d\3drelist.c
 0x00751968,_current_global_scene_render_list_index,data,src\modules5\3d\3drelist.c
 0x007519f8,_data_7519f8,data,src\modules5\3d\3dview.c
+0x007519fc,_ambient_3d_light,data,src\modules5\3d\3dlight.c
 0x00751a1c,_data_751a1c,data,src\modules5\3d\pc\3dobject.c
 0x00751a40,_data_751a40,data,src\modules5\3d\3dview.c
 0x00751b40,_data_751b40,data,src\modules5\3d\3dobjid.c

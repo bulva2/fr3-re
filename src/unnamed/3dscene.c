@@ -36,8 +36,8 @@ extern void func_415eb0(int flag);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void reset_clip_statistics(void);
 extern void report_clip_statistics(void);
-extern void func_4383c0(void);
-extern void func_4383d0(VECTOR4 *direction);
+extern void reset_light_3d_sources_in_3d_scene(void);
+extern void insert_main_3d_light_into_3d_scene(VECTOR4 *direction);
 extern void initialise_3d_visibility_viewcone(void);
 extern void func_43f420(void);
 extern void func_441410(int system);
@@ -65,7 +65,7 @@ int begin_rendering_system(void)
 		set_d3d_world_matrix(&view);
 		func_415e80(1);
 		reset_clip_statistics();
-		func_4383c0();
+		reset_light_3d_sources_in_3d_scene();
 		reset_scene_shadows();
 		if (active_3d_environment)
 		{
@@ -175,9 +175,9 @@ void set_render_system_object_interrupt_mode(int flag)
 // FUNCTION: 0x43f7b0
 void setup_environment_lights_in_scene(ENV_3D *env)
 {
-	func_4383c0();
+	reset_light_3d_sources_in_3d_scene();
 	if (env->lightmode == 1)
-		func_4383d0(&env->main_light_direction);
+		insert_main_3d_light_into_3d_scene(&env->main_light_direction);
 }
 
 // FUNCTION: 0x43f7d0

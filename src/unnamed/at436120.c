@@ -10,7 +10,7 @@
 extern int data_58f688;
 extern void initialise_3d_clip_system(void);
 extern void func_43f410(void);
-extern void func_438310(void);
+extern void initialise_3d_lights(void);
 extern void func_44ad50(void);
 extern void initialise_boost_effect(void);
 extern void release_vertex_shaders(void);
@@ -24,7 +24,7 @@ void func_436120(void)
 	initialise_3d_lines();
 	initialise_3d_render_list_system();
 	func_43f410();
-	func_438310();
+	initialise_3d_lights();
 	initialise_fullscreen_effects();
 	func_44ad50();
 	initialise_speed_streaks();

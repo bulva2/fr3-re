@@ -202,3 +202,12 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
   Written that way, 217 wrong slots became 47 at once. Helper variables of an `if` block or a loop body (matrices, corner vectors, `tile`) belong in that block.
 - Before scoring loops one by one, check that the exe has them in the source's order: the third loop in the code was the seventh in the source.
 - A climb needs a pool of different shapes (24, at most two per spelling), not only the best few.
+
+## texfont.c so far (Dec 26 2026)
+
+- **Two rewordings that each change nothing can solve it together** (load_font: `headers = NULL;` after the free and `else found = 0;`). A swapped slot pair that no single spelling moves: combine 2 to 5 neutral ones at random.
+- **The entries of the compiler's stack list can be counted.** `cgtrace.Target(...).trace().unsorted` is the list before the last sort, whose result depends only on the sizes, so inserting or removing entries offline says how many
+  are missing and where. One entry comes from every `&local`, every used call result, every struct member that is accessed and every named local.
+- **A long block that ends a few steps too early:** the four stores of a vector were one statement (a macro written with commas). `position` in draw_text_function; it replaced an artificial empty `if`.
+- **Two constants in each other's registers in a run of stores:** the order of the stores in the exe gave the source's order (length, x axis, y axis), and an independent `text_ptr = text;` belonged right behind them, not after the next call.
+- A variable that has both its lives in one slot is one variable; an empty `if` on it adds a reference and changes its rank.

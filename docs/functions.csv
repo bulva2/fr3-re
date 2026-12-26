@@ -1321,10 +1321,10 @@ address,size,name,status,score
 0x004382e0,4,get_object_3d_camera_min_field_of_view_in_radians,matching,100.00
 0x004382f0,4,get_object_3d_camera_max_field_of_view_in_radians,matching,100.00
 0x00438300,4,get_object_3d_camera_text,matching,100.00
-0x00438310,114,func_438310,todo,
-0x00438390,39,func_438390,todo,
-0x004383c0,11,func_4383c0,todo,
-0x004383d0,20,func_4383d0,todo,
+0x00438310,114,initialise_3d_lights,matching,100.00
+0x00438390,39,set_3d_ambient_light_level,matching,100.00
+0x004383c0,11,reset_light_3d_sources_in_3d_scene,matching,100.00
+0x004383d0,20,insert_main_3d_light_into_3d_scene,matching,100.00
 0x00438400,122,func_438400,todo,
 0x00438480,94,func_438480,todo,
 0x004384e0,54,FUN_004384e0,todo,

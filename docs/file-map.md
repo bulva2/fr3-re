@@ -131,7 +131,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
-| 114 | `438310-43b77c` | 31 |  | ? |  |
+| 114 | `438310-43b77c` | 31 | 4 | ? | modules5/3d/3dlight.c, modules5/3d/3dobjdb.c |
 | 115 | `43b780-43cc01` | 15 | 14 | \modules5\3d\3dsubobj.c | modules5/3d/3dsubobj.c |
 | 116 | `43cc20-43ebbd` | 50 | 50 | \modules5\3d\3dobjid.c | modules5/3d/3dobjid.c |
 | 117 | `43ebc0-43f40f` | 11 | 11 | ? | modules5/3d/3dobjvis.c |
@@ -282,7 +282,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 250 | `493240-49375f` | 28 | 28 | \fr3\source\appnet\netmem.c | fr3/source/appnet/netmem.c |
 | 251 | `493760-493c36` | 12 | 12 | ? | unnamed/netvar.c |
 | 252 | `493c40-4941b3` | 9 | 9 | ? | unnamed/anysound.c |
-| 253 | `4941c0-495a29` | 8 |  | ? |  |
+| 253 | `4941c0-495a29` | 8 |  | ? | unnamed/carsound.c |
 | 254 | `495a30-497967` | 74 | 74 | \fr3\source\controls\controls.c | fr3/source/controls/controls.c |
 | 255 | `497970-498565` | 18 | 17 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
 | 256 | `498570-498c3d` | 12 | 12 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
