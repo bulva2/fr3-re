@@ -417,81 +417,84 @@ int is_light_triangle_in_sector(int outcode, float *x, float *z, float xmin, flo
 // FUNCTION: 0x4621b0
 void initialise_track_lighting_conditions(void)
 {
-	object_3d_id_number light_id;
-	SCENE_LIGHT *track_light;
-
 	track_data.sun_flare_visible = 0;
-	if (!OBJECT_3D_ID_VALID(track_data.objects_id))
-		return;
-	light_id = get_object_3d_light_id_from_name(track_data.objects_id, "SUNLIGHT");
-	track_data.light_ambient_colour.r = 0x80;
-	track_data.light_ambient_colour.g = 0;
-	track_data.light_ambient_colour.b = 0x80;
-	track_data.light_ambient_colour.a = 0x80;
-	track_data.light_diffuse_colour.r = 0x80;
-	track_data.light_diffuse_colour.g = 0;
-	track_data.light_diffuse_colour.b = 0x80;
-	track_data.light_diffuse_colour.a = 0;
-	track_data.light_direction.x = 0.0f;
-	track_data.light_direction.y = -1.0f;
-	track_data.light_direction.z = 0.0f;
-	track_data.light_direction.w = 0.0f;
-	track_data.light_flare_direction = track_data.light_direction;
-	if (!OBJECT_3D_ID_VALID(light_id))
-		return;
-	track_light = get_3d_scene_light(track_data.objects_id, light_id, 0);
-	if (track_light)
+	if (OBJECT_3D_ID_VALID(track_data.objects_id))
 	{
-		track_data.light_ambient_colour.r = (int)(track_light->ambient.r * 255.0f);
-		track_data.light_ambient_colour.g = (int)(track_light->ambient.g * 255.0f);
-		track_data.light_ambient_colour.b = (int)(track_light->ambient.b * 255.0f);
-		track_data.light_ambient_colour.a = (int)(track_light->ambient.a * 255.0f);
-		track_data.light_diffuse_colour.r = (int)(track_light->diffuse.r * 255.0f);
-		track_data.light_diffuse_colour.g = (int)(track_light->diffuse.g * 255.0f);
-		track_data.light_diffuse_colour.b = (int)(track_light->diffuse.b * 255.0f);
-		track_data.light_diffuse_colour.a = (int)(track_light->diffuse.a * 255.0f);
-		track_data.light_direction.x = track_light->direction.x;
-		track_data.light_direction.y = track_light->direction.y;
-		track_data.light_direction.z = track_light->direction.z;
-		track_data.light_direction.w = track_light->direction.w;
-		track_data.light_specular_colour = track_data.light_diffuse_colour;
-	}
-	track_data.light_flare_direction = track_data.light_direction;
-	if (!OBJECT_3D_ID_VALID(track_data.horizon_id))
-		return;
-	track_light = get_3d_scene_light(track_data.horizon_id, light_id, 0);
-	if (track_light)
-	{
-		VECTOR new_direction;
-		float dot_product;
+		SCENE_LIGHT *track_light;
+		object_3d_id_number light_id = get_object_3d_light_id_from_name(track_data.objects_id, "SUNLIGHT");
 
-		new_direction.x = -track_light->position.x;
-		new_direction.y = -track_light->position.y;
-		new_direction.z = -track_light->position.z;
-		new_direction.w = 0.0f;
-		vector_xyz_normalise_function(&new_direction, &new_direction);
-		dot_product = vector_xyz_dot_product_function(&new_direction, &track_light->direction);
-		dot_product = CLAMP(dot_product, -1.0f, 1.0f);
-		track_data.light_flare_direction.x = new_direction.x;
-		track_data.light_flare_direction.y = new_direction.y;
-		track_data.light_flare_direction.z = new_direction.z;
-		track_data.light_flare_direction.w = new_direction.w;
-		track_data.light_flare_colour.r = (int)(track_light->diffuse.r * 255.0f);
-		track_data.light_flare_colour.g = (int)(track_light->diffuse.g * 255.0f);
-		track_data.light_flare_colour.b = (int)(track_light->diffuse.b * 255.0f);
-		track_data.light_flare_colour.a = 0xff;
-		track_data.sun_flare_visible = 1;
-	}
-	light_id = get_object_3d_light_id_from_name(track_data.objects_id, "SPECULAR_REFLECTION");
-	if (!OBJECT_3D_ID_VALID(light_id))
-		return;
-	track_light = get_3d_scene_light(track_data.horizon_id, light_id, 0);
-	if (track_light)
-	{
-		track_data.light_specular_colour.r = (int)(track_light->diffuse.r * 255.0f);
-		track_data.light_specular_colour.g = (int)(track_light->diffuse.g * 255.0f);
-		track_data.light_specular_colour.b = (int)(track_light->diffuse.b * 255.0f);
-		track_data.light_specular_colour.a = (int)(track_light->diffuse.a * 255.0f);
+		track_data.light_ambient_colour.r = 0x80;
+		track_data.light_ambient_colour.g = 0;
+		track_data.light_ambient_colour.b = 0x80;
+		track_data.light_ambient_colour.a = 0x80;
+		track_data.light_diffuse_colour.r = 0x80;
+		track_data.light_diffuse_colour.g = 0;
+		track_data.light_diffuse_colour.b = 0x80;
+		track_data.light_diffuse_colour.a = 0;
+		track_data.light_direction.x = 0.0f;
+		track_data.light_direction.y = -1.0f;
+		track_data.light_direction.z = 0.0f;
+		track_data.light_direction.w = 0.0f;
+		track_data.light_flare_direction = track_data.light_direction;
+		if (OBJECT_3D_ID_VALID(light_id))
+		{
+			track_light = get_3d_scene_light(track_data.objects_id, light_id, 0);
+			if (track_light)
+			{
+				track_data.light_ambient_colour.r = (unsigned char)(track_light->ambient.r * 255.0f);
+				track_data.light_ambient_colour.g = (unsigned char)(track_light->ambient.g * 255.0f);
+				track_data.light_ambient_colour.b = (unsigned char)(track_light->ambient.b * 255.0f);
+				track_data.light_ambient_colour.a = (unsigned char)(track_light->ambient.a * 255.0f);
+				track_data.light_diffuse_colour.r = (unsigned char)(track_light->diffuse.r * 255.0f);
+				track_data.light_diffuse_colour.g = (unsigned char)(track_light->diffuse.g * 255.0f);
+				track_data.light_diffuse_colour.b = (unsigned char)(track_light->diffuse.b * 255.0f);
+				track_data.light_diffuse_colour.a = (unsigned char)(track_light->diffuse.a * 255.0f);
+				track_data.light_direction.x = track_light->direction.x;
+				track_data.light_direction.y = track_light->direction.y;
+				track_data.light_direction.z = track_light->direction.z;
+				track_data.light_direction.w = track_light->direction.w;
+				track_data.light_specular_colour = track_data.light_diffuse_colour;
+			}
+			track_data.light_flare_direction = track_data.light_direction;
+			if (OBJECT_3D_ID_VALID(track_data.horizon_id))
+			{
+				track_light = get_3d_scene_light(track_data.horizon_id, light_id, 0);
+				if (track_light)
+				{
+					VECTOR new_direction;
+					float dot_product;
+
+					new_direction.x = -track_light->position.x;
+					new_direction.y = -track_light->position.y;
+					new_direction.z = -track_light->position.z;
+					new_direction.w = 0.0f;
+					vector_xyz_normalise_function(&new_direction, &new_direction);
+					dot_product = vector_xyz_dot_product_function(&new_direction, &track_light->direction);
+					dot_product = CLAMP(dot_product, -1.0f, 1.0f);
+					track_data.light_flare_direction.x = new_direction.x;
+					track_data.light_flare_direction.y = new_direction.y;
+					track_data.light_flare_direction.z = new_direction.z;
+					track_data.light_flare_direction.w = new_direction.w;
+					track_data.light_flare_colour.r = (unsigned char)(track_light->diffuse.r * 255.0f);
+					track_data.light_flare_colour.g = (unsigned char)(track_light->diffuse.g * 255.0f);
+					track_data.light_flare_colour.b = (unsigned char)(track_light->diffuse.b * 255.0f);
+					track_data.light_flare_colour.a = 0xff;
+					track_data.sun_flare_visible = 1;
+				}
+				light_id = get_object_3d_light_id_from_name(track_data.objects_id, "SPECULAR_REFLECTION");
+				if (OBJECT_3D_ID_VALID(light_id))
+				{
+					track_light = get_3d_scene_light(track_data.horizon_id, light_id, 0);
+					if (track_light)
+					{
+						track_data.light_specular_colour.r = (unsigned char)(track_light->diffuse.r * 255.0f);
+						track_data.light_specular_colour.g = (unsigned char)(track_light->diffuse.g * 255.0f);
+						track_data.light_specular_colour.b = (unsigned char)(track_light->diffuse.b * 255.0f);
+						track_data.light_specular_colour.a = (unsigned char)(track_light->diffuse.a * 255.0f);
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -506,17 +509,17 @@ void initialise_track_environment_configuration(char *trackname)
 	float density;
 	MEMORY_FILE *fp;
 
+	track_data.sun_flare_size = 0.25f;
+	track_data.fog_start = 45.0f;
+	track_data.fog_end = 550.0f;
+	track_data.snow_density = 0.0f;
 	track_data.fog_colour.r = 0;
 	track_data.fog_colour.g = 0;
 	track_data.fog_colour.b = 0;
 	track_data.fog_colour.a = 0;
-	track_data.fog_start = 45.0f;
-	track_data.fog_end = 550.0f;
 	track_data.car_headlight_strength = 1.0f;
 	track_data.wetness = 0.0f;
 	track_data.heathaze_strength = 0.0f;
-	track_data.snow_density = 0.0f;
-	track_data.sun_flare_size = 0.25f;
 	switch (func_4144f0())
 	{
 		case 1:
@@ -574,8 +577,8 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 	{
 		struct TRACK_SCENE_CAMERA_FLASHES *camera_flashes = base_scene->camera_flashes;
 		int count;
-		int total_flash_sectors = 0;
-		int total_flashes = 0;
+		int total_flash_sectors;
+		int total_flashes;
 		TRACK_SECTOR *this_sector;
 
 		for (count = 0; count < camera_flashes->number_of_flashes; count++)
@@ -589,6 +592,8 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find a track sector to put camera flashes");
 			}
 		}
+		total_flash_sectors = 0;
+		total_flashes = 0;
 		for (count = 0; count < track_data.number_of_sectors; count++)
 		{
 			this_sector = &track_data.sectors[count];
@@ -684,16 +689,35 @@ void initialise_track_animated_textures(void)
 		track_data.animated_textures[count].current_index = 0;
 		switch (count)
 		{
-			case 7:
+			case 0:
+			default:
+				track_data.animated_textures[count].time_period = 0.25f;
+				break;
+
+			case 1:
 				track_data.animated_textures[count].time_period = 0.125f;
+				break;
+
+			case 2:
+				track_data.animated_textures[count].time_period = 0.375f;
+				break;
+
+			case 3:
+				track_data.animated_textures[count].time_period = 0.1f;
+				break;
+
+			case 4:
+			case 5:
+			case 6:
+				track_data.animated_textures[count].time_period = 0.06f;
+				break;
+
+			case 7:
+				track_data.animated_textures[count].time_period = 3.0f;
 				break;
 
 			case 8:
-				track_data.animated_textures[count].time_period = 0.125f;
-				break;
-
-			default:
-				track_data.animated_textures[count].time_period = 0.25f;
+				track_data.animated_textures[count].time_period = 0.1875f;
 				break;
 		}
 		for (texture_count = 0; texture_count < TRACK_ANIMATED_TEXTURE_SOURCES; texture_count++)
@@ -715,15 +739,18 @@ void initialise_track_animated_textures(void)
 			{
 				safe_sprintf(buffer, sizeof(buffer), "ANIMATED%d_%d", count + 1, texture_count + 1);
 				id = get_object_3d_texture_id_from_name(track_data.database_id, buffer);
-				if (!OBJECT_3D_ID_VALID(id))
-					break;
-				track_data.animated_textures[count].number_of_source_textures = texture_count + 1;
-				track_data.animated_textures[count].source_texture_indices[texture_count] = (unsigned int)id >> 16;
-				texture = get_object_3d_texture_ptr_from_id(id);
-				if (add_to_objects_texture_list)
-					add_texture_to_texture_list(track_data.track_objects_textures, texture);
-				if (add_to_translucent_texture_list)
-					add_texture_to_texture_list(track_data.track_translucent_textures, texture);
+				if (OBJECT_3D_ID_VALID(id))
+				{
+					track_data.animated_textures[count].number_of_source_textures = texture_count + 1;
+					track_data.animated_textures[count].source_texture_indices[texture_count] = (unsigned int)id >> 16;
+					texture = get_object_3d_texture_ptr_from_id(id);
+					if (add_to_objects_texture_list)
+						add_texture_to_texture_list(track_data.track_objects_textures, texture);
+					if (add_to_translucent_texture_list)
+						add_texture_to_texture_list(track_data.track_translucent_textures, texture);
+				}
+				else
+					track_data.animated_textures[count].source_texture_indices[texture_count] = -1;
 			}
 		}
 	}
