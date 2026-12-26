@@ -1548,45 +1548,57 @@ void euler_integrator_simple(RIGID_BODY *rb, int initial_index, int source_index
 // FUNCTION: 0x4ff000
 void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time)
 {
+	float min_extension;
+	float new_y;
+	float third_delta_time;
 	PHYSICS_DATA *physics_data = PHYSICS_DATA_PTR(rb->id);
+	float new_acceleration;
 	DATABASE_SETUP *car_setup_data = physics_data->car_setup_data;
-	float third_delta_time = delta_time * 0.333f;
 	int wheel_loop;
 
+	third_delta_time = delta_time * 0.333f;
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
-		int axel_type = AXEL_TYPE(wheel_loop);
-		DATABASE_TYRE *tyre_data = physics_data->tyre_data[wheel_loop];
-		float acceleration;
-		float velocity;
 		float position;
+		VECTOR new_position;
+		int axel_type = AXEL_TYPE(wheel_loop);
+		float velocity;
 		float tension;
+		DATABASE_TYRE *tyre_data = physics_data->tyre_data[wheel_loop];
+		float max_extension;
 		float damping;
+		float new_velocity;
+		float acceleration;
 
-		acceleration = (-rb->collision_points[wheel_loop].wheel_data->spring_tension[initial_index] -
-			rb->collision_points[wheel_loop].wheel_data->spring_damping[initial_index]) * tyre_data->one_over_mass;
+		min_extension = SETUP(car_setup_data->suspension_min_extension, axel_type) + tyre_data->radius * 2.0f;
+		max_extension = SETUP(car_setup_data->suspension_max_extension, axel_type) + tyre_data->radius * 2.0f;
+		acceleration = -rb->collision_points[wheel_loop].wheel_data->spring_tension[initial_index];
+		acceleration -= rb->collision_points[wheel_loop].wheel_data->spring_damping[initial_index];
+		acceleration *= tyre_data->one_over_mass;
 		velocity = rb->collision_points[wheel_loop].wheel_data->spring_velocity[initial_index] + acceleration * third_delta_time;
 		position = velocity * third_delta_time;
-		tension = -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] + position) * SETUP(car_setup_data->suspension_moe, axel_type)) *
-			SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
+		tension = -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] + position) * SETUP(car_setup_data->suspension_moe, axel_type)) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
 		damping = SETUP(car_setup_data->suspension_damping, axel_type) * velocity;
 		rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] = tension;
 		rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index] = damping;
-		acceleration = (-tension - damping) * tyre_data->one_over_mass;
-		velocity += acceleration * third_delta_time;
-		position += velocity * third_delta_time;
-		rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] += -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] +
-			position) * SETUP(car_setup_data->suspension_moe, axel_type)) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
-		rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index] += SETUP(car_setup_data->suspension_damping, axel_type) * velocity;
+		acceleration = -tension;
+		acceleration -= damping;
+		acceleration *= tyre_data->one_over_mass;
+		velocity = acceleration * third_delta_time + velocity;
+		position = velocity * third_delta_time + position;
+		tension = -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] + position) * SETUP(car_setup_data->suspension_moe, axel_type)) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
+		damping = SETUP(car_setup_data->suspension_damping, axel_type) * velocity;
+		rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] += tension;
+		rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index] += damping;
 		rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] *= 0.5f;
 		rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index] *= 0.5f;
-		rb->collision_points[wheel_loop].wheel_data->spring_acceleration[source_index] = (-rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] -
-			rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index]) * tyre_data->one_over_mass;
-		rb->collision_points[wheel_loop].position[target_index].y = rb->collision_points[wheel_loop].position[initial_index].y +
-			rb->collision_points[wheel_loop].wheel_data->spring_velocity[source_index] * delta_time;
-		rb->collision_points[wheel_loop].position[target_index].w = 0.0f;
-		rb->collision_points[wheel_loop].wheel_data->spring_velocity[target_index] = rb->collision_points[wheel_loop].wheel_data->spring_velocity[initial_index] +
-			rb->collision_points[wheel_loop].wheel_data->spring_acceleration[source_index] * delta_time;
+		new_acceleration = (-rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] - rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index]) * tyre_data->one_over_mass;
+		rb->collision_points[wheel_loop].wheel_data->spring_acceleration[source_index] = new_acceleration;
+		new_velocity = new_acceleration * delta_time + rb->collision_points[wheel_loop].wheel_data->spring_velocity[initial_index];
+		new_y = rb->collision_points[wheel_loop].wheel_data->spring_velocity[source_index] * delta_time + rb->collision_points[wheel_loop].position[initial_index].y;
+		VECTOR_SET(new_position, rb->collision_points[wheel_loop].position[target_index].x, new_y, rb->collision_points[wheel_loop].position[target_index].z, 0.0f);
+		VECTOR_COPY(rb->collision_points[wheel_loop].position[target_index], new_position);
+		rb->collision_points[wheel_loop].wheel_data->spring_velocity[target_index] = new_velocity;
 	}
 }
 
