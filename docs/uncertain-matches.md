@@ -31,6 +31,8 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | 3dsubobj.c `rotate_sub_scene_boundaries` | `cube_points[count].w = point.w;` right before `.w = 1.0f` | low: looks like a struct copied member by member |
 | appnet.c `func_492020` (0x492020) | `message_data = 0;` at the end of the loop over a packet's messages is never read. Without it only three stack slots differ, and about 20,000 other shapes gave the same three | medium |
 | d3dstate.c `set_d3d_alpha_fog_zbuffer` (0x415b30), `set_d3d_material` (0x415ee0), `set_d3d_emissive_material` (0x416040) | each copies a parameter into a local first (`zbuffer_value`, `diffuse_value` ...). Without the copy only registers differ | medium: the copy may have been a macro or a parameter of another type |
+| trackld.c `load_track` (0x45e840) | `= 0.0f` in the declaration of `detail_objects_maximum_view_distance`, which is set to 0 again before its loop. 7,102 variants without it found no match | medium: a dead store |
+| trackld.c `load_track` (0x45e840) | the include `windows.h`: only there for the `imul`/shift edge | high for the include, none for the code |
 
 ## Checked, not uncertain
 

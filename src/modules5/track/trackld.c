@@ -139,7 +139,7 @@ extern void set_number_of_leaf_areas(int number);
 extern void set_snow_density(float density);
 extern unsigned int func_4144f0(void);
 
-void func_4619d0(void);
+void unload_current_track(void);
 void func_461960(void);
 void initialise_track_light_areas(void);
 int is_light_triangle_in_sector(int outcode, float *x, float *z, float xmin, float zmin, float xmax, float zmax);
@@ -160,7 +160,7 @@ void set_track_particle_effects_enabled(int enabled)
 }
 
 // FUNCTION: 0x45e840
-void func_45e840(char *trackname, int single_player)
+void load_track(char *trackname, int single_player)
 {
 	int x;
 	int z;
@@ -183,7 +183,7 @@ void func_45e840(char *trackname, int single_player)
 	float world_z_max;
 
 	reset_3d_ground_elevation_system();
-	func_4619d0();
+	unload_current_track();
 	if (!trackname)
 	{
 #line 137 "\modules5\track\trackld.c"
@@ -1104,7 +1104,7 @@ void func_461960(void)
 }
 
 // FUNCTION: 0x4619d0
-void func_4619d0(void)
+void unload_current_track(void)
 {
 	if (track_data.number_of_sectors)
 	{

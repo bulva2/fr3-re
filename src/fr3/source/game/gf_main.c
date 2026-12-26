@@ -162,9 +162,9 @@ extern void walk_body_database(void);
 extern void initialise_material_database_sub_object_ids(int database_id);
 extern void walk_material_database(void);
 extern int get_track_database_id(void);
-extern void func_45e840(char *track_name, int single_player);
+extern void load_track(char *track_name, int single_player);
 extern void func_461960(void);
-extern void func_4619d0(void);
+extern void unload_current_track(void);
 extern void preload_track_texture_lists(void);
 extern void validate_3d_ground_elevation_cache_system(void);
 extern void func_469880(void);
@@ -409,9 +409,9 @@ void application_load_track(void)
 
 	func_49c790();
 	if (func_49c5c0() <= 1)
-		func_45e840(track_name, 1);
+		load_track(track_name, 1);
 	else
-		func_45e840(track_name, 0);
+		load_track(track_name, 0);
 	initialise_track_surface_database();
 	load_ai_track(track_name);
 	initialise_body_database_sub_object_ids(get_track_database_id());
@@ -426,7 +426,7 @@ void application_unload_track(void)
 	walk_material_database();
 	walk_body_database();
 	deinitialise_track_racing_line();
-	func_4619d0();
+	unload_current_track();
 	deinitialise_track_surface_database();
 	validate_3d_ground_elevation_cache_system();
 }
