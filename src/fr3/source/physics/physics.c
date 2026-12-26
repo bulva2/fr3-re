@@ -1298,18 +1298,22 @@ void clear_physics_input_data(int physics_id, int full_clear)
 // FUNCTION: 0x4fde60
 void update_gameplay_physics_modifications(RIGID_BODY *rb)
 {
-	PHYSICS_DATA *physics_data = PHYSICS_DATA_PTR(rb->id);
+	VECTOR direction;
+	CAR_ENTITY *raw;
+	VECTOR offset;
 	int in_water;
-	int loop;
+	PHYSICS_DATA *physics_data;
 
+	physics_data = PHYSICS_DATA_PTR(rb->id);
 	if (physics_data->use_gameplay_modification[GAMEPLAY_MODIFICATION_INCREASE_DAMPING] && rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		CAR_ENTITY *raw = rb->en->data;
-		float speed = raw->speed / physics_max_damping_speed;
-		CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
-		float speed_factor = CLAMP(speed, 0.0f, 1.0f);
 		VECTOR damping;
+		CAR_MODEL *car_model;
+		float speed_factor;
 
+		raw = rb->en->data;
+		car_model = (CAR_MODEL *)raw->data_c0;
+		speed_factor = CLAMP(raw->speed / physics_max_damping_speed, 0.0f, 1.0f);
 		damping.x = (float)fabs(rb->body_data->angular_velocity[0].x);
 		damping.y = (float)fabs(rb->body_data->angular_velocity[0].y);
 		damping.z = (float)fabs(rb->body_data->angular_velocity[0].z);
@@ -1318,30 +1322,30 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 		vector_xyzw_interpolate_function(&rb->physics_angular_damping, &physics_vehicle_min_damping, &physics_vehicle_max_damping, speed_factor);
 		VECTOR_ADD(rb->physics_angular_damping, rb->physics_angular_damping, damping);
 		if (car_model->slide && rb->world_angular_velocity_zero_depth.y != 0.0f)
-			rb->physics_angular_damping.y += CLAMP(rb->physics_angular_damping.y, -physics_max_slide_damping, physics_max_slide_damping);
+			rb->physics_angular_damping.y = rb->physics_angular_damping.y + CLAMP(rb->physics_angular_damping.y, -physics_max_slide_damping, physics_max_slide_damping);
 	}
 	in_water = 0;
 	if (rb->en && rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)rb->en->data)->control_type != CONTROL_TYPE_AI)
 		in_water = 1;
 	if (in_water)
 	{
+		int loop;
+
 		for (loop = 0; loop < rb->number_of_collision_points; loop++)
 		{
 			if (rb->collision_points[loop].do_terrain_check)
 			{
+				VECTOR velocity;
+				float force;
+				VECTOR rotation;
+				VECTOR down;
+
 				switch (get_database_track_surface_info_data(rb->collision_points[loop].surface_type)->type)
 				{
 					case TRACK_SURFACE_TYPE_SEA_BED_PACIFIC:
 					case TRACK_SURFACE_TYPE_SEA_SHORE_PACIFIC:
 						if (rb->type != RIGID_BODY_TYPE_CAR || loop <= 1)
 						{
-							VECTOR direction;
-							VECTOR velocity;
-							VECTOR rotation;
-							VECTOR offset;
-							VECTOR down;
-							float force;
-
 							VECTOR_SUBTRACT(offset, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 							vector_xyz_cross_product_function(&rotation, &offset, &rb->world_angular_velocity_zero_depth);
 							VECTOR_ADD(velocity, rb->body_data->velocity_cm[0], rotation);
@@ -1358,14 +1362,6 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 						}
 						break;
 					case TRACK_SURFACE_TYPE_STREAM_PACIFIC:
-					{
-						VECTOR direction;
-						VECTOR velocity;
-						VECTOR rotation;
-						VECTOR offset;
-						VECTOR down;
-						float force;
-
 						VECTOR_SUBTRACT(offset, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 						vector_xyz_cross_product_function(&rotation, &offset, &rb->world_angular_velocity_zero_depth);
 						VECTOR_ADD(velocity, rb->body_data->velocity_cm[0], rotation);
@@ -1376,17 +1372,9 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 						force = (physics_stream_speed - vector_xyz_dot_product_function(&velocity, &direction)) * physics_stream_strength * rb->mass;
 						func_4fe5c0(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
 						break;
-					}
 					case TRACK_SURFACE_TYPE_STREAM_FAST_PACIFIC:
 						if (rb->type != RIGID_BODY_TYPE_CAR || loop <= 1)
 						{
-							VECTOR direction;
-							VECTOR velocity;
-							VECTOR rotation;
-							VECTOR offset;
-							VECTOR down;
-							float force;
-
 							VECTOR_SUBTRACT(offset, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 							vector_xyz_cross_product_function(&rotation, &offset, &rb->world_angular_velocity_zero_depth);
 							VECTOR_ADD(velocity, rb->body_data->velocity_cm[0], rotation);
