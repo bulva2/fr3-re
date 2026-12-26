@@ -18,6 +18,7 @@
 #include <clip.h>
 #include <undxtc.h>
 #include <mpegsimp.h>
+#include <line.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_CULLMODE 0x16
@@ -226,7 +227,6 @@ extern SCREEN *create_dxt3_texture_map(int width, int height, int type, int leve
 extern SCREEN *create_paletted_texture_map(int width, int height, int type, int levels);
 extern void install_rgbx_image(unsigned char *image, int width, int height, SCREEN *texture);
 extern void install_alpha_image(unsigned char *image, int width, int height, SCREEN *texture);
-extern int generate_2d_outcode(float i, float j);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
 extern void set_d3d_flat_texture_shading(SCREEN *texture);
 extern void set_d3d_render_state(int state, unsigned long value);

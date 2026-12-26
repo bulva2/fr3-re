@@ -15,8 +15,8 @@
 #include <network.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <line.h>
 
-extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 extern int func_431d10(NETWORK_SESSION *session, int index);
 extern int func_431d70(NETWORK_SESSION *session);
 extern int func_431d80(NETWORK_SESSION *session);
@@ -157,7 +157,7 @@ void quick_match_draw_function(UI_OBJECT *obj, int arg)
 	colour.a = 0xff;
 	thickness = get_screen_height(main_screen) * 0.001041f;
 	for (loop = 0; loop < NUM_QUICK_MATCH_LINES; loop++)
-		func_419590(0.0f, quick_match_line_y[loop], width, quick_match_line_y[loop], colour, thickness);
+		draw_thick_line(0.0f, quick_match_line_y[loop], width, quick_match_line_y[loop], colour, thickness);
 }
 
 // FUNCTION: 0x4cdc30

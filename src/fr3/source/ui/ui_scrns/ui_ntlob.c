@@ -22,7 +22,7 @@
 
 #define NUMBER_OF_LOBBY_PLAYERS 6
 
-extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
+extern void draw_thick_line(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 extern void func_4308b0(int tell_others);
 extern int func_431d10(NETWORK_SESSION *session, int index);
 extern int func_431d80(NETWORK_SESSION *session);
@@ -256,7 +256,7 @@ void ui_net_lobby_draw_lines(UI_OBJECT *obj, int arg)
 	colour.a = 50;
 	thickness = get_screen_height(main_screen) * 0.001041f;
 	for (i = 0; i < NUMBER_OF_LOBBY_PLAYERS; i++)
-		func_419590(0.0f, ui_net_lobby_line_y[i], width, ui_net_lobby_line_y[i], colour, thickness);
+		draw_thick_line(0.0f, ui_net_lobby_line_y[i], width, ui_net_lobby_line_y[i], colour, thickness);
 }
 
 // FUNCTION: 0x4bac80

@@ -476,9 +476,9 @@ void draw_line_virtual(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	draw_line(vx1, vy1, vx2, vy2, col);
 }
 
-/* FR2's draw_thick_line: a rectangle, fitted to the viewport; its callers still use the address */
+/* A rectangle, fitted to the viewport */
 // FUNCTION: 0x419590
-void func_419590(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col, float thickness)
+void draw_thick_line(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col, float thickness)
 {
 	VERTEX vertices[4];
 	VERTEX *polygon;

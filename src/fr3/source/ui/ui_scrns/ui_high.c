@@ -52,7 +52,7 @@ extern ENTITY *get_session_entity(void);
 extern LINKED_LIST *get_track_database(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
-extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
+extern void draw_thick_line(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 
 void setup_high_score_list_boxes(void);
 void setup_high_score_buttons(void);
@@ -423,7 +423,7 @@ void high_score_draw_function(UI_OBJECT *obj, int arg)
 		float y1 = y + (i + 1) * y_size;
 
 		if (x1 != x2 && y1 != y1)
-			func_419590(x1, y1, x2, y1, colour, 0.5f);
+			draw_thick_line(x1, y1, x2, y1, colour, 0.5f);
 	}
 }
 

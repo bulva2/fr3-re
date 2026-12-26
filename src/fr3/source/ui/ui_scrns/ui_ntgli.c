@@ -15,6 +15,7 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_funcs.h>
+#include <line.h>
 
 #define NUM_GAMES 10
 #define NUM_LINES 11
@@ -27,7 +28,6 @@ extern int func_431d80(NETWORK_SESSION *session);
 extern wchar_t *func_431da0(NETWORK_SESSION *session);
 extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
 extern NETWORK_SESSION *func_433fa0(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
-extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 extern void func_491b30(void);
 extern void func_4929e0(NETWORK_SESSION *session);
 extern NETWORK_SESSION_SEARCH *func_492a10(void);
@@ -167,7 +167,7 @@ void net_game_list_draw_function(UI_OBJECT *obj, int arg)
 	colour.a = 255;
 	thickness = get_screen_height(main_screen) * LINE_THICKNESS;
 	for (i = 0; i < NUM_LINES; i++)
-		func_419590(0.0f, game_list_lines[i], width, game_list_lines[i], colour, thickness);
+		draw_thick_line(0.0f, game_list_lines[i], width, game_list_lines[i], colour, thickness);
 }
 
 // FUNCTION: 0x4ce8a0

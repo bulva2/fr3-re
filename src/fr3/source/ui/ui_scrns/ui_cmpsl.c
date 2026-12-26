@@ -17,6 +17,7 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <line.h>
 
 #define NUM_COMPETITIONS 14
 #define REWARD_TYPE_COMPETITION 3
@@ -28,7 +29,6 @@
 
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
-extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 extern int get_reward_unlocked(int type, int index);
 extern int func_49c6a0(void);
 extern int func_49c7b0(void);
@@ -515,7 +515,7 @@ void competition_select_draw_function(UI_OBJECT *obj, int arg)
 			{
 				RGB_COLOUR *line_colour = fn_get_ui_object_item_number2[competition_select_icon[link]->type](competition_select_icon[link]) ? &open_colour : &locked_colour;
 
-				func_419590(x1, y1, x2, y2, *line_colour, thickness);
+				draw_thick_line(x1, y1, x2, y2, *line_colour, thickness);
 			}
 		}
 	}

@@ -27,7 +27,7 @@
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
-extern void func_419590(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
+extern void draw_thick_line(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 extern float get_driver_profile_best_drifting_distance(void);
 extern float get_driver_profile_best_wheel_spin_time(void);
 extern float get_driver_profile_best_air_distance(void);
@@ -489,12 +489,12 @@ void driver_highscores_draw_function(UI_OBJECT *obj, int arg)
 	x2 = get_screen_width(main_screen) * x_end + x_size;
 	x1 = fn_get_ui_object_x[skill->type](skill);
 	for (i = 0; i < 2; i++)
-		func_419590(x1, driver_highscores_record_lines[i], x2, driver_highscores_record_lines[i], colour, thickness);
+		draw_thick_line(x1, driver_highscores_record_lines[i], x2, driver_highscores_record_lines[i], colour, thickness);
 	skill = driver_highscores_entries[0];
 	x_size = fn_get_ui_object_x_size[skill->type](skill);
 	x_end = fn_get_ui_object_virtual_x_end[skill->type](skill);
 	table_x2 = get_screen_width(main_screen) * x_end + x_size;
 	table_x1 = fn_get_ui_object_x[skill->type](skill);
 	for (i = 0; i < 4; i++)
-		func_419590(table_x1, driver_highscores_entry_lines[i], table_x2, driver_highscores_entry_lines[i], colour, thickness);
+		draw_thick_line(table_x1, driver_highscores_entry_lines[i], table_x2, driver_highscores_entry_lines[i], colour, thickness);
 }
