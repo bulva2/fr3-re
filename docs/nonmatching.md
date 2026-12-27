@@ -216,7 +216,8 @@ SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscr
 Same instructions and registers apart from what's listed; tens of thousands of declaration orders and spellings tried.
 
 - `update_car_wheel_effects` (0x517bb0): 8 instructions, only the slots of car_position, height and delta_time.
-- `get_particle_effect_light_modified_colour` (0x518450): 45 instructions, only slots. The float temporaries are permuted.
+- `get_particle_effect_light_modified_colour` (0x518450): 13 instructions, only the slots of three clamp temps: red outer (original -0x48, ours -0x2c), red inner (-0x4c, ours -0x48), green inner (-0x2c, ours -0x4c). `grun.py` with spellings got it from 40
+  (declaration order plus how the locals are assigned). Next: one clamp written out through a named local.
 - `emit_wheel_smoke` (0x518c30): frame 4 bytes short (0x64, the original 0x68), one unused float local is missing.
 - `update_wheel_tyremark` (0x5180e0): `height + 0.02f` reuses height's slot (the original gives it `-0x14`), and the scratch
   registers of the final pushes are one step behind.
@@ -461,3 +462,10 @@ Random combinations of whole-function spellings (scopes, declaration order, name
 - ui_car.c `set_car_model_livery`: 11,664, the full product of `id`, `instance` and name locals, six error calls and six forms of the `if`. None below 8.
 - 3dsubobj.c `initialise_scene_bounding_sub_objects`: 7,000 with one `corner`, eight or none, and shared counters. Best 78.
 - event.c `notify_mouse_event`: 7,000 forms of the five list loops and of the `events` initialisation. None below 4.
+
+## Leads of Dec 27 2026 (afternoon)
+
+- ob_updt.c `update_obstacle_entity_fn`: `track_object` gets EBX when it is still live after `copy_matrix(.., &track_object->instance->vp)`: `if (track_object->instance) released = 0;` behind the copy leaves one extra `cmp` and
+  nothing else wrong. So the original reads it once more in a way that vanishes late. About 900 natural forms didn't do it (copies, block locals, dropped tests, return type of the call).
+- ui_load.c `draw_loading_screen`: `oracle.py` gets every slot right when a temp of `value * 255` ranks one or two references higher. About 8,000 combinations of spellings solved offline stop at one swapped pair (`text_x` and the inner clamp temp).
+- 3dclip.c `insert_hither_vertex`: respelling single channels gives the same list; another declaration order also moves registers, so the offline solver doesn't apply.

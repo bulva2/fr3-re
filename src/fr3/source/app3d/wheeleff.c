@@ -537,30 +537,32 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 // FUNCTION: 0x518450
 RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR input_colour, float bias)
 {
-	float light_green;
-	float light_red;
-	float final_blue;
-	float light_blue;
-	float final_red;
 	float input_blue;
-	float input_green;
-	float final_green;
 	VECTOR light;
 	float input_red;
-	INSTANCE_3D *inst3d = ((CAR_EFFECT_ENTITY *)en->data)->instance;
+	float final_blue;
+	float light_red;
+	float input_green;
+	float final_red;
+	RGB_COLOUR track_ambient_light;
+	RGB_COLOUR track_diffuse_light;
+	INSTANCE_3D *inst3d;
+	float light_blue;
+	float light_green;
 	RGB_COLOUR output_colour;
+	float final_green;
 
-	if (!(inst3d->flags & 4))
+	inst3d = ((CAR_EFFECT_ENTITY *)en->data)->instance;
+	if ((inst3d->flags & 4) == 0)
 	{
-		RGB_COLOUR track_ambient_light = get_track_light_ambient_colour();
-		RGB_COLOUR track_diffuse_light = get_track_light_diffuse_colour();
-
-		light_red = (float)track_ambient_light.r + track_diffuse_light.r;
-		light_green = (float)track_ambient_light.g + track_diffuse_light.g;
-		light_blue = (float)track_ambient_light.b + track_diffuse_light.b;
-		light_red = light_red * (1.0f / 255.0f);
-		light_green = light_green * (1.0f / 255.0f);
-		light_blue = light_blue * (1.0f / 255.0f);
+		track_ambient_light = get_track_light_ambient_colour();
+		track_diffuse_light = get_track_light_diffuse_colour();
+		light_red = (float)track_ambient_light.r + (float)track_diffuse_light.r;
+		light_green = (float)track_ambient_light.g + (float)track_diffuse_light.g;
+		light_blue = (float)track_ambient_light.b + (float)track_diffuse_light.b;
+		light_red /= 255.0f;
+		light_green /= 255.0f;
+		light_blue /= 255.0f;
 	}
 	else
 	{
@@ -569,12 +571,14 @@ RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR inpu
 		light_green = light.y;
 		light_blue = light.z;
 	}
-	light_red *= (float)input_colour.r;
+	light_red = light_red * (float)input_colour.r;
+	light_green = light_green;
 	light_green *= (float)input_colour.g;
+	light_blue = light_blue;
 	light_blue *= (float)input_colour.b;
-	light_red = CLAMP(light_red, 0.0f, 255.0f);
-	light_green = CLAMP(light_green, 0.0f, 255.0f);
-	light_blue = CLAMP(light_blue, 0.0f, 255.0f);
+	light_red = CLAMP(light_red, 0, 255.0f);
+	light_green = CLAMP(light_green, 0, 255.0f);
+	light_blue = CLAMP(light_blue, 0, 255.0f);
 	input_red = (float)input_colour.r;
 	input_green = (float)input_colour.g;
 	input_blue = (float)input_colour.b;

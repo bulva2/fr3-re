@@ -37,7 +37,7 @@ void *loading_screen_background = 0;
 unsigned int loading_screen_start_time = 0;
 unsigned int loading_screen_minimum_time = 0;
 float loading_screen_bar_value = 0.0f;
-int loading_screen_show_text = 1;
+volatile int loading_screen_show_text = 1;
 
 // FUNCTION: 0x4b7390
 void initialise_ui_loading_screens(void)
