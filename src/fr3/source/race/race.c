@@ -161,7 +161,7 @@ extern void destroy_script_positioned_obstacle_entities(void);
 extern void destroy_obstacle_entities(void);
 extern void clear_network_race_machine_cars(void);
 extern void FUN_004e2030(void);
-extern void FUN_004fa0d0(void);
+extern void destroy_all_rigid_bodies(void);
 
 extern char *bonus_type_names[];
 extern char *trigs_type_names[];
@@ -554,7 +554,7 @@ void func_5263e0(void)
 	FUN_004e2030();
 	destroy_car_entities();
 	destroy_all_car_models();
-	FUN_004fa0d0();
+	destroy_all_rigid_bodies();
 	destroy_physics_constraints();
 	if (func_49c610() == 6)
 		clear_network_race_machine_cars();

@@ -35,6 +35,7 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | trackld.c `load_track` (0x45e840) | the include `windows.h`: only there for the `imul`/shift edge | high for the include, none for the code |
 | carsound.c `update_car_sounds` (0x494910) | `double loading = engine_loading;` in the supercharger case. A NULL test of `sample` keeps the original's copy as well | medium |
 | carsound.c `update_car_sounds` (0x494910) | `hz_per_rpm` reused for the slipstream factor in the wind noise case. With six other variables one stack slot stayed wrong | medium |
+| physics.c `integrate_springs` (0x4ff000) | `min_extension` and `max_extension` are calculated and never used | low: FR2 has both locals |
 
 ## Checked, not uncertain
 
