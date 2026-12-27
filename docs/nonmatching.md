@@ -298,6 +298,8 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   (2 bytes longer, inside the padding). In the allocator's fourth pass the sum has to come before the pointer, both with savings 40. A model of all four passes says: one entry fewer among the constants and named locals, or in the point loop's blocks.
   A later model of the passes (ref/irb/sim.py) says what would fix it: 2 more entries between the copies of `.z` and `.w`, 4 between `.y` and `.z`, or 7 in the `get_3d_ground_elevation` line, so something there leaves no code. Declaration order,
   scopes and the choice of loop counters (1,800 variants) don't touch this tie.
+  Also without any effect on it (Dec 27 2026, ref/irb/e1.py and e2.py): an empty `if`, a doubled statement, `0` for `0.0f`, vector macros split or joined, and swapped neighbours at every plain statement of the function (896 variants), and
+  5,352 random combinations of 1 to 7 of these (without the swaps). None got below the current 3 instructions.
   Ruled out: about 13,000 variants (scopes, orders, one local per case, `?:` for the axle, struct locals, dead statements at every place, all groupings of the two switches, spellings of the copy).
 - **`euler_integrator`** 0x4fea10: 21. Eight slots of the axes' components exchanged. No declaration order gives fewer than three displaced variables, for eleven orders of the `w = 0` statements, both operand orders of the macros, arrays,
   a matrix or one shared vector instead of the four vectors.
