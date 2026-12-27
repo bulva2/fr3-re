@@ -1308,18 +1308,21 @@ void clear_physics_input_data(int physics_id, int full_clear)
 // FUNCTION: 0x4fde60
 void update_gameplay_physics_modifications(RIGID_BODY *rb)
 {
-	VECTOR direction;
+	float force;
 	CAR_ENTITY *raw;
-	VECTOR offset;
+	VECTOR damping;
+	VECTOR rotation;
+	VECTOR direction;
 	int in_water;
+	VECTOR velocity;
+	VECTOR offset;
 	PHYSICS_DATA *physics_data;
 
 	physics_data = PHYSICS_DATA_PTR(rb->id);
 	if (physics_data->use_gameplay_modification[GAMEPLAY_MODIFICATION_INCREASE_DAMPING] && rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		VECTOR damping;
-		CAR_MODEL *car_model;
 		float speed_factor;
+		CAR_MODEL *car_model;
 
 		raw = rb->en->data;
 		car_model = (CAR_MODEL *)raw->data_c0;
@@ -1345,9 +1348,6 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 		{
 			if (rb->collision_points[loop].do_terrain_check)
 			{
-				VECTOR velocity;
-				float force;
-				VECTOR rotation;
 				VECTOR down;
 
 				switch (get_database_track_surface_info_data(rb->collision_points[loop].surface_type)->type)
@@ -1367,7 +1367,8 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 							direction.y = -direction.y;
 							direction.z = -direction.z;
 							direction.w = -direction.w;
-							force = (physics_sea_speed - vector_xyz_dot_product_function(&velocity, &direction)) * rb->mass;
+							force = physics_sea_speed - vector_xyz_dot_product_function(&velocity, &direction);
+							force *= rb->mass;
 							func_4fe5c0(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
 						}
 						break;
@@ -1379,7 +1380,8 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 						vector_xyz_cross_product_function(&rotation, &rb->collision_points[loop].terrain_normal, &down);
 						vector_xyz_cross_product_function(&direction, &rotation, &rb->collision_points[loop].terrain_normal);
 						vector_xyz_safe_normalise_function(&direction, &direction);
-						force = (physics_stream_speed - vector_xyz_dot_product_function(&velocity, &direction)) * physics_stream_strength * rb->mass;
+						force = physics_stream_speed - vector_xyz_dot_product_function(&velocity, &direction);
+						force = force * physics_stream_strength * rb->mass;
 						func_4fe5c0(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
 						break;
 					case TRACK_SURFACE_TYPE_STREAM_FAST_PACIFIC:
@@ -1392,8 +1394,8 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 							vector_xyz_cross_product_function(&rotation, &rb->collision_points[loop].terrain_normal, &down);
 							vector_xyz_cross_product_function(&direction, &rotation, &rb->collision_points[loop].terrain_normal);
 							vector_xyz_safe_normalise_function(&direction, &direction);
-							force = (physics_fast_stream_speed - vector_xyz_dot_product_function(&velocity, &direction)) * physics_fast_stream_strength *
-								rb->mass;
+							force = physics_fast_stream_speed - vector_xyz_dot_product_function(&velocity, &direction);
+							force = force * physics_fast_stream_strength * rb->mass;
 							func_4fe5c0(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
 						}
 						break;
