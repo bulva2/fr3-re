@@ -108,7 +108,6 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | ar_txt.c/tx_txt.c `set_X_ui_object_text` | 2 bytes short: the NULL-text path lacks a `je` right over a `jne` on the same value | the test is nested twice (`if (x->text) { if (x->text) memset(...); }`), and the allocation is written in both branches of `if (x->text) { if (too short) { free; alloc; } } else alloc;` |
 | ar_txt.c/tx_txt.c `set_X_ui_object_add_text` | the text parameter on the stack instead of EDI, the length the other way round | two length locals and their sum written out at every use (`text_length + length + 1`) instead of one total |
 | set_ui_object_attributes (0x47ec70): only stack slots wrong | declaration order and scope of the locals; `tools/cgtemps.py` reads the compiler's own list of temps, which the slots follow exactly |
-| uiscript.c `read_ui_designer_script_file` | every register differs, each case alone looks right | FR2's `eof` loop flag (`while (!eof)`, `eof = 1` on FILE_TAG_END), found by dumping the register allocator's conflict list and searching list edits offline; then 7 slots -> 2 by declaration order alone |
 | frametime.c `get_time_in_milliseconds`, `get_time_in_tenths_of_milliseconds` | 64-bit difference in the wrong 8-byte slot (or sharing one), EBX/ESI swapped, fallback loads `count` before `fild elapsed`; 24 declaration orders and many spellings ruled out | one function-scope `double` reused for the fallback (`time = elapsed * 0.001; ... - time * freq`), and the counter value built in three statements: `time = count - base; time *= counter_tick_period; time *= 1000.0;`. Mechanism (cg temps.c `AllocNewLocal`/`ReUsableStack`): block-local temps reuse the first stack entry whose live range they don't overlap, in sorted-list order, so the difference temp only takes the fallback double's slot when it is sorted before the fallback's own 64-bit temps |
 | tracklin.c `initialise_track_racing_line` (0x467f90) | two 16-byte vectors in each other's slots; 30,000 compiles of orders, scopes and spellings around the best version stayed there | the scopes were wrong: a new start from 4,000 random scope assignments, scored by the number of variables in a wrong slot; then the offline slot model gave the declaration order. Final form: counters, `interpolant` and `cos_angle` at function scope, the second loop's four vectors in its own block, `do { ... } while (!finished);` |
 | psdread.c `load_psd_file_from_memory` (0x41be00) | EBX/ECX tie in the pixel loop and the slot order (26 instructions) | the parameter itself is the running pointer and a local keeps the start (16 -> 4), `&data[i]` instead of `data + i`, `unsigned char pixel_data = *p++; *ptr = pixel_data;`, a counter of its own for each channel loop |
@@ -128,6 +127,8 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | draw3d.c `func_51bda0` (0x51bda0) | 9 instructions, slots; over 150,000 variants | the car loop inside `if (render_info->first_car)`, a plain `while (car->next)` for the last car, `scale -= 0.025f;` as its own step, `view_position` at function scope |
 | ob_updt.c `update_obstacle_entity_fn` (0x4d9e80) | `track_object` in EDX, the original has EBX; 20,000 variants, `cgtrace.py --solve` "not an ordering problem" | far away from it: the tilt test as `if (a) hide = 1; else if (b) hide = 1; else if (c) hide = 1; else hide = 0;` and `hide` passed on, not the three tests joined by \|\| in the call |
 | phy_coll.c `resolve_rigid_body_rigid_body_collision` (0x504aa0) | 41 instructions, six parts of two vectors in each other's slots | everything at function scope (`interpolant`, both impulse forces, magnitudes and denominators too), and each impulse limited in one statement, `m = SIGN(m) * max * (1.0f - (float)exp(-(float)fabs(m) / max));`, without locals for the sign and the limit |
+| uiscript.c `read_ui_designer_script_file` (0x47db00) | first every register, later 2 stack slots; over 30,000 orders | registers: FR2's `eof` loop flag, and INHERIT as `if (prototype) ... else error`. Slots: FR2's scopes and orders in *every* case at once, `if`/`else` for `usage_flags`, then an offline search for the smallest edit of the allocator's list, which named the case (SIZE_START) and the place (between `x` and `y`). Two inner blocks (`y`, `wenum_string`) are `source uncertain` |
+| ui_car.c `set_car_model_livery` (0x4abe70) | 8 instructions, registers only; 40,000 variants | a wrong prototype: `get_object_3d_scene_references_livery_id` returns `int`, our extern said `unsigned char`. Its result goes into an `unsigned char` local |
 
 ## BSS layout model (Watcom C front end)
 
@@ -144,31 +145,6 @@ form two rotated runs (first-written last in each) split by `add eax, 4`: the or
 Our split doesn't follow the statement count (82 statements: still 38; 62: no split, `add` first). Suspects: cg
 `INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
 real-colour group (7,900 variants), loop counter types.
-
-## read_ui_designer_script_file (0x47db00, src/modules5/ui/ui_sys/uiscript.c): 2 stack slots
-
-All registers and instructions match; 2 four-byte stack slots are wrong: `tag` (ours -0x3c, original -0x30) and the spill
-temp of TEXT's `text_array_size` (ours -0x30, original -0x44). What fixed the registers (do not undo):
-- FR2's `eof` local: `while (!eof)`, `case FILE_TAG_END: eof = 1; break;` and the file closed after the loop. Found by dumping
-  the register allocator's conflict list (breakpoint at 0x694720ea in wccd386.dll, the SortList call of SortConflicts; node:
-  next@0, name@8, start_block@0xc, savings@0x14) and searching offline for the list edit that gives the original's order.
-- INHERIT as `if (prototype) ... else error`; `text_enum = 0;` before the text array calls; `parent_object`,
-  `current_parent_index` and `current_object` scoped to the `if (tag_file.file)` block; OFFSET_TIME and TIME_LENGTH through
-  a `float value` local; `usage_flags = get_next_file_int(&tag_file) ? 2 : 1`. Together these also put every array of the
-  other cases on its slot.
-
-Slots 7 -> 2, by declaration order only: `current_object`, `current_parent_index`, `parent_object` in the `if` block, `i`
-last in the function's list, CONNECTION's pointers declared up, left, down, right, this (between the arrays, as in the
-source), and `load_type` before `usage_flags` in CREATE_TEXTURE_GRAPHIC. Of the earlier 4-slot
-climb (unused colour `char`s, casts, `!= 0` tests, `x`/`y`, separate `break`s, `usage_index`, `enum` tag) nothing else
-mattered. The zeros at the start are `object_count = 0; screen = 0; first_object = 0;` (the original's store order; the slot
-score can't see it, checked on the bytes).
-
-Why 4-byte slots move with declaration order: the symbol temps near the head of the temp list are in the order the register
-allocator gave up on them (the conflict list sorted by savings, ties broken by an unstable shell sort), so moving a declaration
-moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the text_array_size spill, an unused float of a
-SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
-30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
 
 ## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 21/22
 
@@ -246,13 +222,6 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
 - Tried by climbing over spellings: both products as `*=` or in one expression, `spark_position = origin; spark_position += offset`,
   RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
   model (7 seconds each in C) instead of compiling random orders.
-
-## ui_car.c `set_car_model_livery` (0x4abe70, 8 of 42 instructions)
-
-Registers only: the original keeps `instance` in ESI and `id` in ECX (ours the other way round) and loads `body` for the error message into EAX (ours EDX).
-`cgtrace.py --solve` gets 0 by moving `instance` in front of `id`, both with savings 5. About 7,000 variants: `id` as a local, written out or both, `name`
-and `body` locals, `void *` parameters, the `if` in all four shapes, dead statements at every place. Best is 3: a dead `livery_id = id;` before the lookup
-turns ESI and ECX round, and leaves EAX/EDX. `set_car_livery` in cr_creat.c, the same code for a car entity, matches as written there.
 
 ## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
 
@@ -364,7 +333,6 @@ Random combinations of whole-function spellings (scopes, declaration order, name
 
 - snow.c `update_snow`: 12,000 with every run of x/y/z/w lines as four statements or one comma expression (vector macros), without the two uncertain statements. Best 24.
 - bh_game.c 0x4eab80: 16,000 over the speed clamp (own local, split steps), the half width and the scope of the outer locals. Best 14 (13 in the source).
-- ui_car.c `set_car_model_livery`: 11,664, the full product of `id`, `instance` and name locals, six error calls and six forms of the `if`. None below 8.
 
 ## Leads of Dec 27 2026 (afternoon)
 

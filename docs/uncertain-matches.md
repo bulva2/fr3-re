@@ -126,3 +126,4 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 - `src/unnamed/ss_creat.c` 0x4eb430 create_session_entity_fn: `if (en) en->type = type;` inside a block that tested `en` already (without the test two registers are swapped).
 - `src/fr3/source/entity/mobile/soundeff/soundeff.c` 0x4dae10 get_sound_effect_listener_active: `if (director) active = 0;` after `director` was used, and every `case` sets `active` again (without it 7 instructions differ).
 - `src/modules5/tool/tool.c` 0x48fce0 tool_game_window_procedure: `(unsigned char)(msg == ...)` in three of the four button tests, not in the fourth (`right` of button up). Without the casts, or with four, registers differ.
+- `src/modules5/ui/ui_sys/uiscript.c` 0x47db00 read_ui_designer_script_file: `y` (SIZE_START) and `wenum_string` (TEXT) each stand in an inner block that only moves stack slots. FR2 has `wenum_string` inside the `if`.

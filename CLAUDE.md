@@ -1172,6 +1172,9 @@ Worked:
 - **3dsubobj.c, event.c, Dec 27 2026:** every seed of a climb stopping at the same number of displaced slots means the *shape* is wrong: go back to FR2's locals and line numbers and look for a statement ours has merged. There it was
   `radius = sqrt(radius); scene->radius = (float)radius;`: 12 displaced to 0 at once, and twelve invented locals went. A tie in one of several equal loops can come from the top of the function: a pointer's member read through the global
   again (`mouse_control_object[index]->events`) instead of the local. A scorer of your own must give the known count on the unchanged source before its results mean anything.
+- **ui_car.c, uiscript.c, Dec 27 2026:** a register tie that 40,000 variants didn't move was the **return type of a callee in our own extern** (`unsigned char` for `int`): the allocator prefers registers it has already given out, and a
+  value used only as AL doesn't count as EAX. Compare a file's externs with the definitions before searching. Last slots of a huge function: take FR2's scopes and orders in all blocks at once, then search offline for the smallest edit of the allocator's
+  list (delete, insert, move, one or two at a time); it names the statement to change.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

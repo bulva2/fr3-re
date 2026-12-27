@@ -132,12 +132,9 @@ UI_OBJECT *get_common_ui_object(void)
 UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_object, int add_to_separate_script_file_objects)
 {
 	int object_count;
-	int tag;
-	int eof;
-	TAG_MEMORY_FILE tag_file;
 	UI_OBJECT *screen;
+	TAG_MEMORY_FILE tag_file;
 	UI_OBJECT *first_object;
-	int i;
 
 	tag_file.type = TAG_FILE_ASCII;
 	tag_file.file = safe_memory_file_open(ui_memory_pool, filename);
@@ -148,14 +145,20 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 	{
 		UI_OBJECT *current_object;
 		int current_parent_index;
+		int tag;
 		UI_OBJECT *parent_object[20];
+		int eof;
 
-		for (i = 0; i < 20; i++)
 		{
-			if (!i)
-				parent_object[i] = main_parent_object;
-			else
-				parent_object[i] = 0;
+			int i;
+
+			for (i = 0; i < 20; i++)
+			{
+				if (!i)
+					parent_object[i] = main_parent_object;
+				else
+					parent_object[i] = 0;
+			}
 		}
 		current_parent_index = 0;
 		current_object = 0;
@@ -261,16 +264,16 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 					char connect_right_id[128];
 					char connect_down_id[128];
 					char connect_up_id[128];
-					UI_OBJECT *connect_up_obj;
 					wchar_t wthis_id[128];
 					wchar_t wconnect_left_id[128];
-					UI_OBJECT *connect_left_obj;
 					wchar_t wconnect_right_id[128];
 					wchar_t wconnect_down_id[128];
-					UI_OBJECT *connect_down_obj;
-					UI_OBJECT *connect_right_obj;
-					UI_OBJECT *this_obj;
 					wchar_t wconnect_up_id[128];
+					UI_OBJECT *this_obj;
+					UI_OBJECT *connect_left_obj;
+					UI_OBJECT *connect_right_obj;
+					UI_OBJECT *connect_down_obj;
+					UI_OBJECT *connect_up_obj;
 
 					get_next_file_string(&tag_file, this_id, 128);
 					get_next_file_string(&tag_file, connect_up_id, 128);
@@ -311,7 +314,10 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 
 					get_next_file_string(&tag_file, texture_filename, 128);
 					load_type = get_next_file_int(&tag_file);
-					usage_flags = get_next_file_int(&tag_file) ? 2 : 1;
+					if (get_next_file_int(&tag_file))
+						usage_flags = 2;
+					else
+						usage_flags = 1;
 					if (tag == UI_FILE_TAG_CREATE_TEXTURE_GRAPHIC_COLLECTION)
 						create_ui_texture_graphic_collection(texture_filename, load_type, usage_flags);
 					else
@@ -360,10 +366,10 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 				case UI_FILE_TAG_FONT_COLOUR_START:
 				{
-					unsigned char alpha;
+					unsigned char red;
 					unsigned char green;
 					unsigned char blue;
-					unsigned char red;
+					unsigned char alpha;
 
 					red = get_next_file_int(&tag_file);
 					green = get_next_file_int(&tag_file);
@@ -374,10 +380,10 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 				case UI_FILE_TAG_HIGHLIGHTED_COLOUR:
 				{
-					unsigned char alpha;
+					unsigned char red;
 					unsigned char green;
 					unsigned char blue;
-					unsigned char red;
+					unsigned char alpha;
 
 					red = get_next_file_int(&tag_file);
 					green = get_next_file_int(&tag_file);
@@ -456,8 +462,13 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 					break;
 				}
 				case UI_FILE_TAG_OFFSET_TIME:
-					{ float value; value = get_next_file_float_quantized(&tag_file); set_ui_object_offset_time(current_object, value); }
+				{
+					float value;
+
+					value = get_next_file_float_quantized(&tag_file);
+					set_ui_object_offset_time(current_object, value);
 					break;
+				}
 				case UI_FILE_TAG_OPEN_BRACKET:
 					current_parent_index++;
 					parent_object[current_parent_index] = current_object;
@@ -505,12 +516,16 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 				case UI_FILE_TAG_SIZE_START:
 				{
-					float y;
 					float x;
 
 					x = get_next_file_float_quantized(&tag_file);
-					y = get_next_file_float_quantized(&tag_file);
-					set_object_attributes(current_object, ui_attr_size_start, x, y, ui_attr_end);
+					/* source uncertain: the inner block only gives y its stack slot */
+					{
+						float y;
+
+						y = get_next_file_float_quantized(&tag_file);
+						set_object_attributes(current_object, ui_attr_size_start, x, y, ui_attr_end);
+					}
 					break;
 				}
 				case UI_FILE_TAG_SIZE_END:
@@ -535,19 +550,23 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				case UI_FILE_TAG_TEXT:
 				{
 					char enum_string[128];
-					int text_array_size;
 					int text_enum;
+					int text_array_size;
 					wchar_t **text_array_tags;
-					wchar_t wenum_string[128];
 
-					text_enum = 0;
 					text_array_tags = get_ui_system_text_array_tags();
+					text_enum = 0;
 					text_array_size = get_ui_system_text_array_size();
 					get_next_file_string(&tag_file, enum_string, 128);
-					if (strcmp(enum_string, "0") && text_array_tags)
+					/* source uncertain: this block too, FR2 has the array inside the if */
 					{
-						char_to_wchar(wenum_string, enum_string);
-						text_enum = get_enum_from_unicode_string(wenum_string, text_array_tags, text_array_size);
+						wchar_t wenum_string[128];
+
+						if (strcmp(enum_string, "0") && text_array_tags)
+						{
+							char_to_wchar(wenum_string, enum_string);
+							text_enum = get_enum_from_unicode_string(wenum_string, text_array_tags, text_array_size);
+						}
 					}
 					fn_set_ui_object_text_enum[current_object->type](current_object, text_enum);
 					break;
@@ -578,8 +597,13 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 					break;
 				}
 				case UI_FILE_TAG_TIME_LENGTH:
-					{ float value; value = get_next_file_float_quantized(&tag_file); set_ui_object_time_length(current_object, value); }
+				{
+					float value;
+
+					value = get_next_file_float_quantized(&tag_file);
+					set_ui_object_time_length(current_object, value);
 					break;
+				}
 				case UI_FILE_TAG_WORD_WRAP:
 				{
 					int word_wrap;

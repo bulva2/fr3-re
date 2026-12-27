@@ -201,7 +201,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 173 | `47c600-47c856` | 9 | 9 | ? | modules5/ui/ui_man.c |
 | 174 | `47c860-47c993` | 1 | 1 | ? | modules5/ui/ui_paint.c |
 | 175 | `47c9a0-47d9f7` | 27 | 27 | \modules5\ui\ui_sys\ui_sys.c | modules5/ui/ui_sys/ui_sys.c |
-| 176 | `47da00-47e610` | 6 | 5 | \modules5\ui\ui_sys\uiscript.c | modules5/ui/ui_sys/uiscript.c |
+| 176 | `47da00-47e610` | 6 | 6 | \modules5\ui\ui_sys\uiscript.c | modules5/ui/ui_sys/uiscript.c |
 | 176b | `47e610-47ea2b` | 10 | 10 | \modules5\ui\ui_sys\uigfx.c | modules5/ui/ui_sys/uigfx.c |
 | 176c | `47ec70-480e72` | 2 | 2 | \modules5\ui\ui_sys\ui_attrs\ui_attrs.c | modules5/ui/ui_sys/ui_attrs/ui_attrs.c |
 | 177 | `480e80-480f35` | 5 | 5 | ? | modules5/ui/ui_sys/ui_funcs/ui_creat.c |
@@ -310,7 +310,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 276 | `4a7780-4a7b18` | 6 | 6 | ? | unnamed/textbox.c |
 | 277 | `4a7b20-4a8c28` | 18 | 18 | ? | fr3/source/ui/ui_scrns/ui_audio.c |
 | 278 | `4a8c30-4a9688` | 22 | 22 | ? | fr3/source/ui/ui_scrns/ui_calib.c |
-| 279 | `4a9690-4abf40` | 30 | 29 | ? | fr3/source/ui/ui_scrns/ui_car.c |
+| 279 | `4a9690-4abf40` | 30 | 30 | ? | fr3/source/ui/ui_scrns/ui_car.c |
 | 279b | `4abfa0-4ad8ef` | 37 | 37 | ? | fr3/source/ui/ui_scrns/ui_chall.c |
 | 280 | `4ad8f0-4adf1b` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmode.c |
 | 281 | `4adf20-4aefd3` | 28 | 28 | \fr3\source\ui\ui_scrns\ui_cmpds.c | fr3/source/ui/ui_scrns/ui_cmpds.c |

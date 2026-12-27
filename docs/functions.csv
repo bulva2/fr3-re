@@ -2398,7 +2398,7 @@ address,size,name,status,score
 0x0047d9a0,87,copy_ui_object,matching,100.00
 0x0047da00,24,read_common_ui_script_file,matching,100.00
 0x0047da20,6,get_common_ui_object,matching,100.00
-0x0047db00,2734,read_ui_designer_script_file,nonmatching,93.65
+0x0047db00,2734,read_ui_designer_script_file,matching,100.00
 0x0047e5b0,14,read_ui_script_file,matching,100.00
 0x0047e5c0,34,get_next_file_float_quantized,matching,100.00
 0x0047e5f0,32,get_file_line_number,matching,100.00
@@ -3930,7 +3930,7 @@ address,size,name,status,score
 0x004abb30,559,set_car_model_parts,matching,100.00
 0x004abd60,125,set_car_model_part_visible,matching,100.00
 0x004abde0,144,destroy_ui_car_model,matching,100.00
-0x004abe70,102,set_car_model_livery,nonmatching,73.81
+0x004abe70,102,set_car_model_livery,matching,100.00
 0x004abee0,41,get_car_unlocked,matching,100.00
 0x004abf10,48,get_car_group_available,matching,100.00
 0x004abfa0,94,initialise_ui_challenge_screens,matching,100.00

@@ -132,7 +132,7 @@ extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
-extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
+extern int get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
@@ -1314,8 +1314,9 @@ void set_car_model_livery(INSTANCE_3D *instance, DATABASE_BODY *body, int livery
 {
 	object_3d_id_number id = instance->id;
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(id, car_livery_type_names[livery]);
+	unsigned char has_livery = get_object_3d_scene_references_livery_id(id, livery_id);
 
-	if (get_object_3d_scene_references_livery_id(id, livery_id))
+	if (has_livery)
 		set_object_3d_livery_id(instance, livery_id);
 	else
 		func_4f8020("No livery %s for %s", car_livery_type_names[livery], body->name);
