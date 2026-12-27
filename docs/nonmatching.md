@@ -40,6 +40,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| wheeleff.c `emit_wheel_smoke` | frame 4 bytes short, 12 slots wrong, tens of thousands of declaration orders | early return `if (!(0.0f < x)) return;` as in its siblings, `strength = alpha * alpha * 96.0f;` (the unused slot) and `variation = PARTICLE_RANDOM * (size * 0.4f); size += variation;`, then the declaration order; `-spin * 3.0f` stays inline |
 | physics.c `update_gameplay_physics_modifications` | two slots exchanged (a vector component and a clamp's argument), some 70,000 variants | FR2 has a `speed` local and does the division and the limit on two lines (1857, 1858): `speed = raw->speed; normalised_speed = speed / max; speed_factor = CLAMP(normalised_speed, 0.0f, 1.0f);`, each in a block-scoped local. Then the declaration order had to be found again, because the big vectors move with it |
 | 3dsubobj.c `initialise_scene_bounding_sub_objects` | six ternary slots wrong, some 52,000 variants with twelve locals FR2 doesn't have | FR2's locals, order and scopes, and `radius = sqrt(radius); scene->radius = (float)radius;` in two statements, as FR2's line numbers show (458 and 460) |
 | event.c `notify_mouse_event` | EBX and EDX swapped in one of five equal loops, thousands of forms of the loops | far away, at the top: `if (control) events = mouse_control_object[index]->events;`, not `control->events` |
@@ -147,12 +148,6 @@ form two rotated runs (first-written last in each) split by `add eax, 4`: the or
 Our split doesn't follow the statement count (82 statements: still 38; 62: no split, `add` first). Suspects: cg
 `INS_PER_BLOCK` 75 (makeblk.c `BlkTooBig`) and inssched.c `DEPS_IN_BLOCK` 20. Ruled out: every position of the id pair and the
 real-colour group (7,900 variants), loop counter types.
-
-## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 21/22
-
-Same instructions and registers apart from what's listed; tens of thousands of declaration orders and spellings tried.
-
-- `emit_wheel_smoke` (0x518c30): frame 4 bytes short (0x64, the original 0x68), one unused float local is missing.
 
 ## draw3d.c (object 530, src/unnamed/draw3d.c): 22/22, one of them uncertain
 

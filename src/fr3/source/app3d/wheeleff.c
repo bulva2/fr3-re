@@ -745,95 +745,97 @@ void emit_wheel_smoke(WHEEL_EFFECT_WORK *wheel)
 {
 	WHEEL_EFFECT_DATA *wheel_effect_info = wheel->wheel_effect_info;
 	ENTITY *en = wheel->en;
+	RGB_COLOUR colour;
+	VECTOR velocity;	/* only used in the block below, but the stack slots need it here */
+	VECTOR position;
+	float spin;
+	float alpha;
+	float strength;
+	void *emitter;
 
-	if (0.0f < wheel_effect_info->smoke_strength)
+	if (!(0.0f < wheel_effect_info->smoke_strength))
+		return;
+	emitter = wheel_effect_info->rubber_emitter;
+	spin = wheel->spin * 0.001f;
+	alpha = CLAMP(wheel_effect_info->smoke_strength, 0.0f, 1.0f);
+	strength = alpha * alpha * 96.0f;
+	colour.r = 220;
+	colour.g = 226;
+	colour.b = 238;
+	colour.a = (unsigned char)strength;
+	if (colour.a > 0)
 	{
-		void *emitter = wheel_effect_info->rubber_emitter;
-		float spin = wheel->spin * 0.001f;
-		float alpha = CLAMP(wheel_effect_info->smoke_strength, 0.0f, 1.0f);
-		VECTOR position;
-		RGB_COLOUR colour;
+		VECTOR side;
+		VECTOR direction;
+		VECTOR offset;
+		float variation;
+		float size;
+		float rate;
+		RGB_COLOUR end_colour;
+		RGB_COLOUR start_colour;
 
-		colour.r = 220;
-		colour.g = 226;
-		colour.b = 238;
-		colour.a = (unsigned char)(alpha * alpha * 96.0f);
-		if (colour.a > 0)
+		end_colour = get_particle_effect_light_modified_colour(en, colour, 0.75f);
+		start_colour = end_colour;
+		start_colour.a = 0;
+		VECTOR_SCALE2(direction, wheel->direction, wheel->speed);
+		VECTOR_SCALE2(velocity, car_attitude->zv, -spin * 3.0f);
+		velocity.x += 0.2f * direction.x;
+		velocity.y += 0.2f * direction.y;
+		velocity.z += 0.2f * direction.z;
+		velocity.w += 0.2f * direction.w;
+		if (wheel->index == 0 || wheel->index == 2)
 		{
-			RGB_COLOUR end_colour;
-			RGB_COLOUR light_colour;
-			float width;
-			float size;
-			VECTOR side;
-			VECTOR offset;
-			VECTOR velocity;
-			VECTOR direction;
-			float rate;
-
-			end_colour = light_colour = get_particle_effect_light_modified_colour(en, colour, 0.75f);
-			end_colour.a = 0;
-			VECTOR_SCALE2(direction, wheel->direction, wheel->speed);
-			VECTOR_SCALE2(velocity, car_attitude->zv, -spin * 3.0f);
-			velocity.x = velocity.x + 0.2f * direction.x;
-			velocity.y = velocity.y + 0.2f * direction.y;
-			velocity.z = velocity.z + 0.2f * direction.z;
-			velocity.w = velocity.w + 0.2f * direction.w;
-			if (wheel->index == 0 || wheel->index == 2)
-			{
-				velocity.x += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.x;
-				velocity.y += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.y;
-				velocity.z += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.z;
-				velocity.w += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.w;
-			}
-			else
-			{
-				velocity.x += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.x;
-				velocity.y += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.y;
-				velocity.z += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.z;
-				velocity.w += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.w;
-			}
-			velocity.x += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.x;
-			velocity.y += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.y;
-			velocity.z += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.z;
-			velocity.w += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.w;
-			velocity.y = 0.0f;
-			VECTOR_COPY(position, wheel->position);
-			position.y += 0.08f;
-			if (wheel->speed <= 7.5f)
-			{
-				rate = 8.0f;
-				size = 2.0f;
-			}
-			else if (wheel->speed >= 45.0f)
-			{
-				rate = 100.0f;
-				size = 1.0f;
-			}
-			else
-			{
-				float t = (wheel->speed - 7.5f) * (1.0f / 37.5f);
-
-				rate = t * 92.0f + 8.0f;
-				size = t * -1.0f + 2.0f;
-			}
-			size += PARTICLE_RANDOM * (size * 0.4f);
-			offset.x = PARTICLE_RANDOM * wheel->tyre_data->width * car_attitude->xv.x;
-			offset.y = PARTICLE_RANDOM * wheel->tyre_data->width * car_attitude->xv.y;
-			offset.z = PARTICLE_RANDOM * wheel->tyre_data->width * car_attitude->xv.z;
-			offset.w = PARTICLE_RANDOM * wheel->tyre_data->width * car_attitude->xv.w;
-			VECTOR_ADD(position, position, offset);
-			VECTOR_SCALE2(side, car_attitude->xv, wheel->tyre_data->width * 0.5f);
-			position.x -= side.x;
-			position.y -= side.y;
-			position.z -= side.z;
-			position.w -= side.w;
-			particle_emitter_enable(emitter);
-			particle_emitter_set_position(emitter, &position);
-			particle_emitter_set_velocity(emitter, &velocity);
-			particle_emitter_set_colour(emitter, 0, end_colour, light_colour, 1);
-			particle_emitter_set_rate(emitter, rate);
-			particle_emitter_set_life(emitter, 0, size);
+			velocity.x += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.x;
+			velocity.y += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.y;
+			velocity.z += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.z;
+			velocity.w += (0.5f - PARTICLE_RANDOM * 1.375f) * car_attitude->xv.w;
 		}
+		else
+		{
+			velocity.x += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.x;
+			velocity.y += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.y;
+			velocity.z += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.z;
+			velocity.w += (PARTICLE_RANDOM * 1.375f - 0.5f) * car_attitude->xv.w;
+		}
+		velocity.x += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.x;
+		velocity.y += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.y;
+		velocity.z += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.z;
+		velocity.w += (PARTICLE_RANDOM - 0.5f) * 2.0f * car_attitude->zv.w;
+		velocity.y = 0.0f;
+		VECTOR_COPY(position, wheel->position);
+		position.y += 0.08f;
+		if (wheel->speed <= 7.5f)
+		{
+			rate = 8.0f;
+			size = 2.0f;
+		}
+		else if (wheel->speed >= 45.0f)
+		{
+			rate = 100.0f;
+			size = 1.0f;
+		}
+		else
+		{
+			float t = (wheel->speed - 7.5f) / (45.0f - 7.5f);
+
+			rate = 8.0f + (100.0f - 8.0f) * t;
+			size = 2.0f + (1.0f - 2.0f) * t;
+		}
+		variation = PARTICLE_RANDOM * (size * 0.4f);
+		size += variation;
+		VECTOR_SCALE2(offset, car_attitude->xv, PARTICLE_RANDOM * wheel->tyre_data->width);
+		VECTOR_ADD(position, position, offset);
+		VECTOR_SCALE2(side, car_attitude->xv, wheel->tyre_data->width * 0.5f);
+		position.x -= side.x;
+		position.y -= side.y;
+		position.z -= side.z;
+		position.w -= side.w;
+		particle_emitter_enable(emitter);
+		particle_emitter_set_position(emitter, &position);
+		particle_emitter_set_velocity(emitter, &velocity);
+		particle_emitter_set_colour(emitter, 0, start_colour, end_colour, 1);
+		particle_emitter_set_rate(emitter, rate);
+		particle_emitter_set_life(emitter, 0, size);
 	}
 }
 

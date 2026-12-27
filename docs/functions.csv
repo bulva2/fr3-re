@@ -6213,7 +6213,7 @@ address,size,name,status,score
 0x00518830,75,destroy_car_wheel_effect_data,matching,100.00
 0x00518880,47,reset_car_wheel_effect_data,matching,100.00
 0x005188b0,891,update_wheel_smoke_strength,matching,100.00
-0x00518c30,1678,emit_wheel_smoke,nonmatching,72.75
+0x00518c30,1678,emit_wheel_smoke,matching,100.00
 0x005192c0,185,emit_wheel_grass,matching,100.00
 0x00519380,504,emit_wheel_snow,matching,100.00
 0x00519580,690,emit_wheel_mud,matching,100.00

@@ -1178,6 +1178,10 @@ Worked:
 - **bh_game.c `func_4eab80`, Dec 27 2026:** **a comparison that is always true (`x >= 0` or `x < 0` on an `unsigned int`) counts as a use of `x` and leaves no code**; the same test on a signed variable leaves a `test`. Try it when a slot model asks for "one
   more use of x". How it was found: (1) change the count of every entry by one in the model with the order left free, until only one answer remains; (2) simulate *both* sorting passes from the declaration order (ids run in declaration order, scope by scope) and solve the
   scopes offline; (3) try dead statements on *that* source, where the right one gives 0 at once. Trying them on a source with the wrong scopes had shown nothing in 100,000 variants.
+- **wheeleff.c `emit_wheel_smoke`, Dec 27 2026** (74 differing instructions to 0, after tens of thousands of declaration orders): the frame was 4 bytes short, and several named floats could fill the unused slot
+  (velocity scale, half width, alpha strength). Each gives the right frame, only one the right order. What solved it: (1) look for spellings that keep *every instruction* but change the slots (`x = f(); size += x;`, `if (!(0.0f < x)) return;`
+  for a nested `if`, a product in its own local), ignoring all that change nothing; (2) climb the declaration order again after each one, scored by frame size and displaced slots; (3) take named floats *out* again: without the
+  velocity scale all used slots were right and only the unused one was missing. `if (0.0f >= x) return;` and `if (!(0.0f < x)) return;` give the same code but other slots.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
