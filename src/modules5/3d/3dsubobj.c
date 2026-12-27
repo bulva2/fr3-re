@@ -310,27 +310,8 @@ int recurse_set_scene_sub_object_visibility(OBJECT_3D_SCENE_OBJECT *sub_object)
 // FUNCTION: 0x43bb70
 void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id)
 {
-	double corner7;
-	double corner6;
-	double corner5;
 	int count;
-	double corner2;
-	double corner3;
-	double dymax;
-	double dxmax;
-	double dzmax;
-	object_3d_id_number first_id;
 	OBJECT_3D_SCENE *scene;
-	double dxmin;
-	object_3d_id_number id;
-	double dzmin;
-	OBJECT_3D_SCENE_OBJECT *sub_object;
-	double corner4;
-	double corner1;
-	double corner0;
-	double dymin;
-	int loop;
-	double radius;
 
 	if (!OBJECT_3D_ID_VALID(scene_id))
 	{
@@ -347,8 +328,7 @@ void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id)
 	get_3d_transformation_matrix(&scene_rotation, 0.0f, 0.0f, 0.0f);
 	if (((OBJECT_3D_ID_BITS *)&scene->geometry_id)->number)
 	{
-		first_id = scene->geometry_id;
-		rotate_sub_scene_boundaries(&rotated_bounds, first_id);
+		rotate_sub_scene_boundaries(&rotated_bounds, scene->geometry_id);
 		scene_bounds.xmin = rotated_bounds.xmin;
 		scene_bounds.ymin = rotated_bounds.ymin;
 		scene_bounds.zmin = rotated_bounds.zmin;
@@ -360,17 +340,13 @@ void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id)
 	if (!scene->no_hierarchy)
 	{
 		for (count = 0; count < scene->number_of_approximations; count++)
-		{
-			sub_object = &scene->hierarchy.sub_objects[count];
-			recurse_initialise_sub_scene_bounding_box(sub_object);
-		}
+			recurse_initialise_sub_scene_bounding_box(&scene->hierarchy.sub_objects[count]);
 	}
 	else
 	{
-		for (loop = 0; loop < scene->number_of_approximations; loop++)
+		for (count = 0; count < scene->number_of_approximations; count++)
 		{
-			id = scene->hierarchy.geometry_ids[loop];
-			rotate_sub_scene_boundaries(&rotated_bounds, id);
+			rotate_sub_scene_boundaries(&rotated_bounds, scene->hierarchy.geometry_ids[count]);
 			scene_bounds.xmin = MIN(rotated_bounds.xmin, scene_bounds.xmin);
 			scene_bounds.ymin = MIN(rotated_bounds.ymin, scene_bounds.ymin);
 			scene_bounds.zmin = MIN(rotated_bounds.zmin, scene_bounds.zmin);
@@ -379,30 +355,33 @@ void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id)
 			scene_bounds.zmax = MAX(rotated_bounds.zmax, scene_bounds.zmax);
 		}
 	}
-	dxmax = (double)scene_bounds.xmax * (double)scene_bounds.xmax;
-	dxmin = (double)scene_bounds.xmin * (double)scene_bounds.xmin;
-	dymax = (double)scene_bounds.ymax * (double)scene_bounds.ymax;
-	dymin = (double)scene_bounds.ymin * (double)scene_bounds.ymin;
-	dzmax = (double)scene_bounds.zmax * (double)scene_bounds.zmax;
-	dzmin = (double)scene_bounds.zmin * (double)scene_bounds.zmin;
-	radius = 0.0;
-	corner0 = dxmax + dymax + dzmax;
-	radius = MAX(radius, corner0);
-	corner1 = dxmax + dymax + dzmin;
-	radius = MAX(radius, corner1);
-	corner2 = dxmax + dymin + dzmax;
-	radius = MAX(radius, corner2);
-	corner3 = dxmax + dymin + dzmin;
-	radius = MAX(radius, corner3);
-	corner4 = dxmin + dymax + dzmax;
-	radius = MAX(radius, corner4);
-	corner5 = dxmin + dymax + dzmin;
-	radius = MAX(radius, corner5);
-	corner6 = dxmin + dymin + dzmax;
-	radius = MAX(radius, corner6);
-	corner7 = dxmin + dymin + dzmin;
-	radius = MAX(radius, corner7);
-	scene->radius = (float)sqrt(radius);
+	{
+		double dxmin;
+		double dxmax;
+		double dymin;
+		double dymax;
+		double dzmin;
+		double dzmax;
+		double radius;
+
+		dxmax = (double)scene_bounds.xmax * (double)scene_bounds.xmax;
+		dxmin = (double)scene_bounds.xmin * (double)scene_bounds.xmin;
+		dymax = (double)scene_bounds.ymax * (double)scene_bounds.ymax;
+		dymin = (double)scene_bounds.ymin * (double)scene_bounds.ymin;
+		dzmax = (double)scene_bounds.zmax * (double)scene_bounds.zmax;
+		dzmin = (double)scene_bounds.zmin * (double)scene_bounds.zmin;
+		radius = 0.0;
+		radius = MAX(radius, dxmax + dymax + dzmax);
+		radius = MAX(radius, dxmax + dymax + dzmin);
+		radius = MAX(radius, dxmax + dymin + dzmax);
+		radius = MAX(radius, dxmax + dymin + dzmin);
+		radius = MAX(radius, dxmin + dymax + dzmax);
+		radius = MAX(radius, dxmin + dymax + dzmin);
+		radius = MAX(radius, dxmin + dymin + dzmax);
+		radius = MAX(radius, dxmin + dymin + dzmin);
+		radius = sqrt(radius);
+		scene->radius = (float)radius;
+	}
 }
 
 // FUNCTION: 0x43c0e0

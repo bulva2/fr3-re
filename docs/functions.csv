@@ -1355,7 +1355,7 @@ address,size,name,status,score
 0x0043b780,633,initialise_scene_quick_sub_object_search,matching,100.00
 0x0043ba00,271,initialise_scene_visible_sub_objects,matching,100.00
 0x0043bb10,95,recurse_set_scene_sub_object_visibility,matching,100.00
-0x0043bb70,1387,initialise_scene_bounding_sub_objects,nonmatching,81.46
+0x0043bb70,1387,initialise_scene_bounding_sub_objects,matching,100.00
 0x0043c0e0,778,recurse_initialise_sub_scene_bounding_box,matching,100.00
 0x0043c3f0,808,rotate_sub_scene_boundaries,matching,100.00
 0x0043c720,179,count_named_sub_objects,matching,100.00
@@ -2343,7 +2343,7 @@ address,size,name,status,score
 0x0047aab0,141,activate_global_input_event,matching,100.00
 0x0047ab40,26,deactivate_global_input_event,matching,100.00
 0x0047ab70,1188,notify_keyboard_event,matching,100.00
-0x0047b030,1283,notify_mouse_event,nonmatching,68.29
+0x0047b030,1283,notify_mouse_event,matching,100.00
 0x0047b550,1790,notify_joystick_event,matching,100.00
 0x0047bc50,11,disable_events,matching,100.00
 0x0047bc60,6,func_47bc60,matching,100.00

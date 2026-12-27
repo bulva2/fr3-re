@@ -132,7 +132,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
 | 114 | `438310-43b77c` | 31 | 31 | ? | modules5/3d/3dlight.c, modules5/3d/3dobjdb.c |
-| 115 | `43b780-43cc01` | 15 | 14 | \modules5\3d\3dsubobj.c | modules5/3d/3dsubobj.c |
+| 115 | `43b780-43cc01` | 15 | 15 | \modules5\3d\3dsubobj.c | modules5/3d/3dsubobj.c |
 | 116 | `43cc20-43ebbd` | 50 | 50 | \modules5\3d\3dobjid.c | modules5/3d/3dobjid.c |
 | 117 | `43ebc0-43f40f` | 11 | 11 | ? | modules5/3d/3dobjvis.c |
 | 118 | `43f410-43f4d1` | 3 | 3 | ? | unnamed/objinst.c |
@@ -196,7 +196,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 169 | `4784d0-479b47` | 24 | 24 | \modules5\input\pc\joystick.c | modules5/input/pc/joystick.c |
 | 170 | `479b50-47a232` | 12 | 12 | \modules5\input\pc\control.c | modules5/input/pc/control.c |
 | 171 | `47a240-47a963` | 8 | 8 | \modules5\input\pc\mouse.c | modules5/input/pc/mouse.c |
-| 171b | `47a970-47bc66` | 11 | 10 | \modules5\input\pc\event.c | modules5/input/pc/event.c |
+| 171b | `47a970-47bc66` | 11 | 11 | \modules5\input\pc\event.c | modules5/input/pc/event.c |
 | 172 | `47bc70-47c5f4` | 12 | 12 | \modules5\input\pc\ctrl_db.c | modules5/input/pc/ctrl_db.c |
 | 173 | `47c600-47c856` | 9 | 9 | ? | modules5/ui/ui_man.c |
 | 174 | `47c860-47c993` | 1 | 1 | ? | modules5/ui/ui_paint.c |

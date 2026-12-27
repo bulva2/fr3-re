@@ -1169,6 +1169,9 @@ Worked:
 - **vector.c, Dec 27 2026:** **the members of a `VECTOR` whose address isn't taken get separate slots**, w first, and other variables can lie in between (144 of 181 compiled). Scattered slots are no proof of separate floats,
   and a dead store of `y` or `w` that stays in the exe is proof of a `VECTOR`. Notes that said otherwise had led to a stand-in test. TIR's and FR2's disassembly (line numbers included) showed the step that was missing: the result is
   written back into the vector. With the right shape, six climbs of 45 seconds all reached 0; before it, nothing did.
+- **3dsubobj.c, event.c, Dec 27 2026:** every seed of a climb stopping at the same number of displaced slots means the *shape* is wrong: go back to FR2's locals and line numbers and look for a statement ours has merged. There it was
+  `radius = sqrt(radius); scene->radius = (float)radius;`: 12 displaced to 0 at once, and twelve invented locals went. A tie in one of several equal loops can come from the top of the function: a pointer's member read through the global
+  again (`mouse_control_object[index]->events`) instead of the local. A scorer of your own must give the known count on the unchanged source before its results mean anything.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

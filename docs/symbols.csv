@@ -7270,9 +7270,9 @@ address,name,kind,first seen
 0x005907c4,_mouse_event,data,src\modules5\input\pc\mouse.c
 0x005907c8,_left_button_down,data,src\modules5\input\pc\mouse.c
 0x005907cc,_right_button_down,data,src\modules5\input\pc\mouse.c
-0x005907d0,_mouse_x,data,src\modules5\input\pc\mouse.c
-0x005907d4,_mouse_y,data,src\modules5\input\pc\mouse.c
-0x005907d8,_mouse_wheel,data,src\modules5\input\pc\mouse.c
+0x005907d0,_mouse_x,data,src\modules5\input\pc\event.c
+0x005907d4,_mouse_y,data,src\modules5\input\pc\event.c
+0x005907d8,_mouse_wheel,data,src\modules5\input\pc\event.c
 0x005907dc,_input_capture_mode,data,src\modules5\input\pc\event.c
 0x005907e0,_event_system_initialised,data,src\modules5\input\pc\event.c
 0x005907e4,_events_enabled,data,src\modules5\input\pc\event.c

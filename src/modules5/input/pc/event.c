@@ -268,7 +268,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 		return;
 	control = mouse_control_object[index];
 	if (control)
-		events = control->events;
+		events = mouse_control_object[index]->events;
 	else
 		events = 0;
 	switch (event_type)

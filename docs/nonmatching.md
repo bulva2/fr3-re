@@ -40,6 +40,8 @@ list, compiler temps included, which we can't see; empirically, statements that 
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| 3dsubobj.c `initialise_scene_bounding_sub_objects` | six ternary slots wrong, some 52,000 variants with twelve locals FR2 doesn't have | FR2's locals, order and scopes, and `radius = sqrt(radius); scene->radius = (float)radius;` in two statements, as FR2's line numbers show (458 and 460) |
+| event.c `notify_mouse_event` | EBX and EDX swapped in one of five equal loops, thousands of forms of the loops | far away, at the top: `if (control) events = mouse_control_object[index]->events;`, not `control->events` |
 | maths/vector.c `get_2d_distance_and_intercept_of_point_and_line` | two stores nothing reads, FPU order, every slot | the rotated point is stored back into its `VECTOR` (`pt.x = result_x; pt.z = result_z;`) before `PTx`/`PTz` are read from it, by a macro that TIR has as an inline function. `pt` and FR2's `displacement` are `VECTOR`s although their slots aren't next to each other |
 | zlib trees.c `compress_block` | two pairs of stack slots swapped, open since the start (some 90,000 variants) | stock code, with the test of its trace message left in: `if (isgraph(lc)) { }` behind `send_code(s, lc, ltree)`. Found from FR2's line numbers (tools/mdebug.py: the index of a `$LM` label is the source line): FR2 has more lines than stock zlib in that branch only |
 | db_tyre.c `initialise_tyre_database` | one loop with `lea r,[x*4]` where its twin has a scaled index, a register tie decided by the whole function | the *other* case's `if (tag != FILE_TAG_VALUE) ... else` is a `switch` with `default:` first; with flat indexing in both row loops, SOUND_INFO as the last case and `new_element` at function scope |
@@ -131,12 +133,6 @@ list, compiler temps included, which we can't see; empirically, statements that 
 
 The symbol hash, checked against 600 compiles (snd_init.c): `h = 0; for each c: h = (h<<4)+c; h = (h ^ (h>>12)) & 0xfff;`
 then `h % 241`, ascending within a block.
-
-## notify_mouse_event (0x47b030, src/modules5/input/pc/event.c)
-
-4 bytes: the EVENT_TYPE_UP loop keeps &current_event in EDX and the 0 it compares with in EBX; ours swaps them (the other
-four loops match). Looks like a global register tie. Ruled out: every order of the assignments in each block, case orders,
-loop and condition spellings, scopes of x/y/width/height, the function's opening tests.
 
 ## set_ui_object_flags_default_functions (0x4812f0, src/modules5/ui/ui_sys/ui_funcs/ui_flags.c): store scheduling
 
@@ -324,12 +320,6 @@ The six open functions have every instruction right and only stack slots wrong (
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-## 3dsubobj.c: initialise_scene_bounding_sub_objects (0x43bb70), 6 of 356 instructions, stack slots only (Dec 24 2026)
-
-Three temps of the `MIN` expressions sit in each other's slots (a 3-cycle; +0x18f, +0x192, +0x1b4, +0x1b7, +0x21f, +0x222). FR2's locals plus one sum per corner (`corner0`-`corner7`), `sub_object`, `id`, `first_id` and `loop` gave the best version;
-FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out: FR2's nine locals alone (at best 8 entries misplaced in the slot model), `MAX`/sum/square spellings, empty `if`s, dead assignments, 242 `if`s with a dead body, more locals,
-1,114 statements without effect and some 52,000 combinations of them with declaration swaps. Scripts in `ref/subobj-search`. Probably something structural is missing, not a reference count.
-
 ## New files of Dec 27 2026: what is still open (10 functions)
 
 In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
@@ -375,8 +365,6 @@ Random combinations of whole-function spellings (scopes, declaration order, name
 - snow.c `update_snow`: 12,000 with every run of x/y/z/w lines as four statements or one comma expression (vector macros), without the two uncertain statements. Best 24.
 - bh_game.c 0x4eab80: 16,000 over the speed clamp (own local, split steps), the half width and the scope of the outer locals. Best 14 (13 in the source).
 - ui_car.c `set_car_model_livery`: 11,664, the full product of `id`, `instance` and name locals, six error calls and six forms of the `if`. None below 8.
-- 3dsubobj.c `initialise_scene_bounding_sub_objects`: 7,000 with one `corner`, eight or none, and shared counters. Best 78.
-- event.c `notify_mouse_event`: 7,000 forms of the five list loops and of the `events` initialisation. None below 4.
 
 ## Leads of Dec 27 2026 (afternoon)
 
