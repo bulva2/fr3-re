@@ -129,6 +129,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | phy_coll.c `resolve_rigid_body_rigid_body_collision` (0x504aa0) | 41 instructions, six parts of two vectors in each other's slots | everything at function scope (`interpolant`, both impulse forces, magnitudes and denominators too), and each impulse limited in one statement, `m = SIGN(m) * max * (1.0f - (float)exp(-(float)fabs(m) / max));`, without locals for the sign and the limit |
 | uiscript.c `read_ui_designer_script_file` (0x47db00) | first every register, later 2 stack slots; over 30,000 orders | registers: FR2's `eof` loop flag, and INHERIT as `if (prototype) ... else error`. Slots: FR2's scopes and orders in *every* case at once, `if`/`else` for `usage_flags`, then an offline search for the smallest edit of the allocator's list, which named the case (SIZE_START) and the place (between `x` and `y`). Two inner blocks (`y`, `wenum_string`) are `source uncertain` |
 | ui_car.c `set_car_model_livery` (0x4abe70) | 8 instructions, registers only; 40,000 variants | a wrong prototype: `get_object_3d_scene_references_livery_id` returns `int`, our extern said `unsigned char`. Its result goes into an `unsigned char` local |
+| bh_game.c `func_4eab80` (0x4eab80) | 13 instructions, slots only; over 100,000 variants | `vertex` needed exactly one more use that leaves no code: `unsigned int vertex` and `if (max_offset > limit && vertex >= 0)`, an always true test that the compiler folds only after the slots are sorted. Then the scopes and orders were solved offline with a model of both sorting passes. The dropped `if` is `source uncertain` |
 
 ## BSS layout model (Watcom C front end)
 
@@ -230,16 +231,6 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   temp or a scope is missing.
 - `get_3d_ground_last_elevation_vertex_colour` (0x466f60): the right instructions, slots and some registers wrong. `vertex_colour` has to come after `blue`, `green` and `red`.
 
-## bh_game.c `func_4eab80` (0x4eab80, src/fr3/source/entity/people/driver/ai/behave/bh_game.c): 13 of 166 instructions, slots only
-
-The other ten functions match. In `follow_car_ahead` the body of the dropped `if (max_offset > limit)` is a guess: the exe keeps only its compare.
-
-The best variant has 3 variables in the wrong slot (2 pairs): the speed clamp written as `if`/`else`, and `vertex = vertex_behind;` as the dropped line.
-The compiler sorts the variables by number of uses twice, the second time without the dropped code. `vertex` has two uses there; with a third, the slot
-model gives the original's order. Ruled out with the model: about 130 forms of the dropped line with the 7 best spellings, pairs of 17 spellings and 597
-of 1,010 triples of 26. Of 4,188 variants with one more statement using `vertex`, about 850 were traced and none keeps a third use. The model's other
-solution is one more 8-byte temporary, created last (deceleration part, `max_offset = CLAMP(...) - 10.0f; max_offset /= 20.0f;`): 45 forms, none right.
-
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 76/82 (Dec 27 2026)
 
 The six open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address.
@@ -332,7 +323,6 @@ Found while writing these files, not applied yet:
 Random combinations of whole-function spellings (scopes, declaration order, named and unnamed intermediate values), each scored with stack slots:
 
 - snow.c `update_snow`: 12,000 with every run of x/y/z/w lines as four statements or one comma expression (vector macros), without the two uncertain statements. Best 24.
-- bh_game.c 0x4eab80: 16,000 over the speed clamp (own local, split steps), the half width and the scope of the outer locals. Best 14 (13 in the source).
 
 ## Leads of Dec 27 2026 (afternoon)
 

@@ -1175,6 +1175,9 @@ Worked:
 - **ui_car.c, uiscript.c, Dec 27 2026:** a register tie that 40,000 variants didn't move was the **return type of a callee in our own extern** (`unsigned char` for `int`): the allocator prefers registers it has already given out, and a
   value used only as AL doesn't count as EAX. Compare a file's externs with the definitions before searching. Last slots of a huge function: take FR2's scopes and orders in all blocks at once, then search offline for the smallest edit of the allocator's
   list (delete, insert, move, one or two at a time); it names the statement to change.
+- **bh_game.c `func_4eab80`, Dec 27 2026:** **a comparison that is always true (`x >= 0` or `x < 0` on an `unsigned int`) counts as a use of `x` and leaves no code**; the same test on a signed variable leaves a `test`. Try it when a slot model asks for "one
+  more use of x". How it was found: (1) change the count of every entry by one in the model with the order left free, until only one answer remains; (2) simulate *both* sorting passes from the declaration order (ids run in declaration order, scope by scope) and solve the
+  scopes offline; (3) try dead statements on *that* source, where the right one gives 0 at once. Trying them on a source with the wrong scopes had shown nothing in 100,000 variants.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -416,28 +416,32 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 // FUNCTION: 0x4eab80
 void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
+	float max_offset;
+	ENTITY *car_behind;
+	float limit;
 	float car_behind_offset;
-	float deceleration;
-	float distance;
 	float car_offset;
 	float factor;
-	float old_offset;
 	float track_width;
-	ENTITY *car_behind;
-	ENTITY *session = get_session_entity();
-	float max_offset;
-	float new_deceleration;
+	float deceleration;
+	float distance;
+	ENTITY *session;
 
+	session = get_session_entity();
 	car_behind = get_nearest_car_to_car(car_en, 2);
 	if (((CAR_ENTITY *)car_behind->data)->control_type == 5 && (distance = (float)fabs((((CAR_ENTITY *)car_en->data)->total_interpolant
 		- ((CAR_ENTITY *)car_behind->data)->total_interpolant) * do_not_use_externd_ai_track->length)) < 200.0f)
 	{
+		float old_offset;
+		float car_width;
+		unsigned int vertex;
+		unsigned int vertex_behind;
+		float speed;
 		float half_width;
-		int vertex_behind = ((CAR_ENTITY *)car_behind->data)->current_vertex;
-		float limit;
-		int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
-		float car_width = CAR_WIDTH(car_en);
 
+		vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
+		vertex_behind = ((CAR_ENTITY *)car_behind->data)->current_vertex;
+		car_width = CAR_WIDTH(car_en);
 		car_offset = get_car_offset_from_centre_line(car_en);
 		car_behind_offset = get_car_offset_from_centre_line(car_behind);
 		track_width = MIN(do_not_use_externd_ai_track->track_width[vertex_behind], do_not_use_externd_ai_track->track_width[vertex]);
@@ -447,12 +451,17 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 		limit -= half_width;
 		if ((float)fabs(car_behind_offset) < limit)
 		{
-
 			action->desired_offset = car_behind_offset - car_offset;
-			max_offset = (CLAMP(((CAR_ENTITY *)car_en->data)->speed, 10.0f, 30.0f) - 10.0f) * 0.05f;
+			if (((CAR_ENTITY *)car_en->data)->speed < 10.0f)
+				speed = 10.0f;
+			else
+				speed = ((CAR_ENTITY *)car_en->data)->speed > 30.0f ? 30.0f : ((CAR_ENTITY *)car_en->data)->speed;
+			max_offset = (speed - 10.0f) * 0.05f;
 			max_offset = (float)fabs(max_offset * max_offset * ((SESSION_ENTITY *)session->data)->ai_tuning_value
 				* action->desired_offset);
-			if (max_offset > limit)
+			/* source uncertain: never used again, only the first test is left in the exe. The second one is always true (unsigned) and leaves
+			   no code; as a use of `vertex` it decides the stack slots. */
+			if (max_offset > limit && vertex >= 0)
 				limit = max_offset;
 			action->desired_offset = CLAMP(action->desired_offset, -max_offset, max_offset);
 		}
@@ -462,8 +471,7 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 	action->speed_limit = 30.0f;
 	factor = ((SESSION_ENTITY *)session->data)->difficulty[((SESSION_ENTITY *)session->data)->difficulty_level][15];
 	deceleration = ((CAR_ENTITY *)car_en->data)->maximum_deceleration * factor;
-	new_deceleration = MAX(deceleration, 7.0f);
-	((CAR_ENTITY *)car_en->data)->maximum_deceleration = new_deceleration;
+	((CAR_ENTITY *)car_en->data)->maximum_deceleration = MAX(deceleration, 7.0f);
 }
 
 // FUNCTION: 0x4eada0

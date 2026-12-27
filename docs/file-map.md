@@ -477,7 +477,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 421 | `4e6e50-4e86f1` | 17 | 17 | ? | fr3/source/entity/people/driver/ai/behave/bh_highl.c |
 | 422 | `4e8700-4e9e84` | 22 | 22 | ? | fr3/source/entity/people/driver/ai/behave/bh_prcv.c |
 | 423 | `4e9e90-4ea114` | 3 | 3 | ? | fr3/source/entity/people/driver/ai/behave/bh_race.c |
-| 424 | `4ea120-4eada5` | 11 | 10 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c |
+| 424 | `4ea120-4eada5` | 11 | 11 | ? | fr3/source/entity/people/driver/ai/behave/bh_game.c |
 | 424b | `4eadb0-4eb1b1` | 7 | 7 | ? | unnamed/sector.c |
 | 425 | `4eb1c0-4eb22b` | 2 | 2 | ? | unnamed/sc_creat.c |
 | 426 | `4eb230-4eb27a` | 2 | 2 | ? | unnamed/sc_dstry.c |

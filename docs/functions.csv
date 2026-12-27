@@ -5341,7 +5341,7 @@ address,size,name,status,score
 0x004ea560,97,get_offset_from_racing_line_ahead,matching,100.00
 0x004ea5d0,842,follow_car_ahead,matching,100.00
 0x004ea920,593,func_4ea920,matching,100.00
-0x004eab80,533,func_4eab80,nonmatching,89.16
+0x004eab80,533,func_4eab80,matching,100.00
 0x004eada0,5,func_4eada0,matching,100.00
 0x004eadb0,196,func_4eadb0,matching,100.00
 0x004eae80,40,func_4eae80,matching,100.00
