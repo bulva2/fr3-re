@@ -134,6 +134,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | bh_game.c `func_4eab80` (0x4eab80) | 13 instructions, slots only; over 100,000 variants | `vertex` needed exactly one more use that leaves no code: `unsigned int vertex` and `if (max_offset > limit && vertex >= 0)`, an always true test that the compiler folds only after the slots are sorted. Then the scopes and orders were solved offline with a model of both sorting passes. The dropped `if` is `source uncertain` |
 | snow.c `update_snow` (0x46b4e0) | `movement.x` and `movement.y` in each other's slots, and only with a stand-in `if` and a doubled store; 12,000 declaration orders | every x/y/z/w run is one comma statement (vector macros), which ends the block at the right place without the `if`; `velocity` is a whole-vector difference, then scaled; `position` and `radius` are declared in the player loop, `angle` and `loop` at function scope. `*(int *)&y = ...` is still `source uncertain` |
 | physics.c `euler_integrator` (0x4fea10) | 21 instructions, eight slots of the axes' components exchanged | the locals in logical order (three attitude pointers, `skew_angular`, `torque`, the x, y and z axis, `momentum`), the three `w = 0.0f;` together after the third axis, `momentum.w = 0.0f;` before the copy instead of clearing the target, and `&body_data->attitude[source_index]` written out in the torque call |
+| model.c `model_update_force_feedback` (0x513000) | 13 of 21 variables in the wrong slot; days of declaration orders and dead statements | locals with one meaning each: `max_slip` for the loop's maximum instead of `max_speed` again, `left_surface` and `right_surface` instead of one `surface`. Also `surface_scale_bumps = MIN(right_surface->surface_scale_bumps, surface_scale_bumps);`, `value` and `car` at function scope (`car` assigned in the body), and `rl_offset` in three steps on itself (ratio, `*= 3.0f`, `CLAMP`), without a separate result |
 
 ## BSS layout model (Watcom C front end)
 
@@ -218,9 +219,9 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   temp or a scope is missing.
 - `get_3d_ground_last_elevation_vertex_colour` (0x466f60): the right instructions, slots and some registers wrong. `vertex_colour` has to come after `blue`, `green` and `red`.
 
-## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 76/82 (Dec 27 2026)
+## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 77/82 (Dec 27 2026)
 
-The six open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address.
+The five open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address.
 `model_steering_input_system` is still about 9 bytes short, which the padding after it hides; the other five have the right length):
 
 | Address | Function | Wrong slots |
@@ -230,7 +231,6 @@ The six open functions have every instruction right and only stack slots wrong (
 | `0x50ebb0` | model_suspension_system | 36 of 63 |
 | `0x50f590` | model_steering_input_system | 21 of 33 |
 | `0x510ee0` | model_traction_system | 19 of 33 |
-| `0x513000` | model_update_force_feedback | 13 of 21 |
 
 - **model.c is edited directly since Dec 26 2026.** ref/model-search/gen.py writes an older version over it.
 - 5104e0 (tyre system, solved Dec 26 2026): see "a variable used again in a later block" in CLAUDE.md for the first half. The rest: FR2's second `circ` inside the `else`, `delta_angle` written inline (its slot is

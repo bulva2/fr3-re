@@ -3635,20 +3635,23 @@ void start_car_model_super_start(CAR_MODEL *car_model, int type)
 // FUNCTION: 0x513000
 void model_update_force_feedback(CAR_MODEL *car_model)
 {
-	int surface_scale_bumps;
-	DATABASE_ENGINE *engine;
-	float speed_value;
 	int wheel_loop;
-	SURFACE_STRUCT *surface;
-	float feedback_force;
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
-	float right_feedback_force;
-	float left_feedback_force;
-	float surface_drag;
-	int rumble;
 	float max_speed;
-	float result_34;
+	float right_feedback_force;
+	float feedback_force;
+	int surface_scale_bumps;
+	float max_slip;
+	CAR_STATE *car;
+	DATABASE_ENGINE *engine;
+	float left_feedback_force;
+	float speed_value;
+	float surface_drag;
+	SURFACE_STRUCT *left_surface;
+	int rumble;
+	SURFACE_STRUCT *right_surface;
+	float value;
 
+	car = CAR_STATE_PTR(car_model->physics->index);
 	engine = car->engine;
 	max_speed = 100.0f;
 	speed_value = (float)fabs(car_model->speed) / max_speed;
@@ -3658,18 +3661,16 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 		if (car_model->physics->wheels[0].contact)
 			feedback_force += car_model->physics->wheels[0].wheel->lateral_force * SIGN(car_model->physics->wheels[0].wheel->lateral_velocity);
 		if (car_model->physics->wheels[1].contact)
-			feedback_force = feedback_force + (car_model->physics->wheels[1].wheel->lateral_force * SIGN(car_model->physics->wheels[1].wheel->lateral_velocity));
+			feedback_force += car_model->physics->wheels[1].wheel->lateral_force * SIGN(car_model->physics->wheels[1].wheel->lateral_velocity);
 		feedback_force *= 0.5f;
 		add_force_feedback_force(car_model, feedback_force, feedback_force, 4);
 	}
-	max_speed = 0.0f;
+	max_slip = 0.0f;
 	if ((float)fabs(car_model->speed) > 2.0f)
-	{
 		for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
 			if (car_model->physics->wheels[wheel_loop].contact)
-				max_speed = MAX(max_speed, car_model->physics->wheels[wheel_loop].wheel->longitudinal_slip);
-	}
-	if (max_speed > 50.0f)
+				max_slip = MAX(max_slip, car_model->physics->wheels[wheel_loop].wheel->longitudinal_slip);
+	if (max_slip > 50.0f)
 	{
 		left_feedback_force = 0.0f;
 		right_feedback_force = 0.0f;
@@ -3693,8 +3694,6 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 		add_force_feedback_force(car_model, feedback_force, feedback_force, 7);
 	if (car_model->gear == 0)
 	{
-		float value;
-
 		value = car_model->flywheel_rpm / engine->max_rpm;
 		value = (float)sin(car_model->flywheel_angle) * value;
 		if ((float)fabs(value) > 0.25f)
@@ -3727,26 +3726,27 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 			right_feedback_force *= 15.0f;
 	}
 	rumble = 0;
-	surface = get_database_track_surface_info_data(car_model->physics->wheels[0].surface_type);
-	surface_scale_bumps = surface->surface_scale_bumps;
-	if (surface->type == TRACK_SURFACE_TYPE_KERB_OVAL)
+	left_surface = get_database_track_surface_info_data(car_model->physics->wheels[0].surface_type);
+	surface_scale_bumps = left_surface->surface_scale_bumps;
+	if (left_surface->type == TRACK_SURFACE_TYPE_KERB_OVAL)
 		rumble = 1;
-	surface = get_database_track_surface_info_data(car_model->physics->wheels[1].surface_type);
-	if (surface->surface_scale_bumps < surface_scale_bumps)
-		surface_scale_bumps = surface->surface_scale_bumps;
-	if (surface->type == TRACK_SURFACE_TYPE_KERB_OVAL)
+	right_surface = get_database_track_surface_info_data(car_model->physics->wheels[1].surface_type);
+	surface_scale_bumps = MIN(right_surface->surface_scale_bumps, surface_scale_bumps);
+	if (right_surface->type == TRACK_SURFACE_TYPE_KERB_OVAL)
 		rumble = 1;
 	if (surface_scale_bumps)
 	{
-		int current_vertex = CAR_DATA(car_model)->current_vertex;
-		float offset = CAR_DATA(car_model)->offset;
+		int current_vertex;
+		float offset;
 		float rl_offset;
 
-		rl_offset = (float)fabs(offset / do_not_use_externd_ai_track->widths[current_vertex]) * 3.0f;
-		result_34 = CLAMP(rl_offset, 0.0f, 1.0f);
-		rl_offset = result_34;
-		right_feedback_force *= rl_offset;
+		current_vertex = CAR_DATA(car_model)->current_vertex;
+		offset = CAR_DATA(car_model)->offset;
+		rl_offset = (float)fabs(offset / do_not_use_externd_ai_track->widths[current_vertex]);
+		rl_offset *= 3.0f;
+		rl_offset = CLAMP(rl_offset, 0.0f, 1.0f);
 		left_feedback_force *= rl_offset;
+		right_feedback_force *= rl_offset;
 	}
 	if (rumble)
 		add_force_feedback_force(car_model, left_feedback_force, right_feedback_force, 3);

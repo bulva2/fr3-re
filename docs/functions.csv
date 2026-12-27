@@ -6124,7 +6124,7 @@ address,size,name,status,score
 0x00512d10,51,get_body_mounting_angle,matching,100.00
 0x00512d50,510,output_model_values_to_entity,matching,100.00
 0x00512f60,147,start_car_model_super_start,matching,100.00
-0x00513000,1428,model_update_force_feedback,nonmatching,80.15
+0x00513000,1428,model_update_force_feedback,matching,100.00
 0x005135a0,191,add_force_feedback_force,matching,100.00
 0x00513660,234,update_force_feedback_force,matching,100.00
 0x00513750,61,get_car_model_moving,matching,100.00
