@@ -671,36 +671,40 @@ void draw_character(VERTEX *quad, float dx, float dy, RGB_COLOUR colour, RGB_COL
 // FUNCTION: 0x41fa10
 void create_font(char *typename, int font_style, int width, int height, float weight, int italics, int border)
 {
-	int total;
-	char font_name[32];
-	TEXTMETRICA text_metrics;
-	int font_weight;
-	MAT2 matrix;
-	unsigned char *image;
-	wchar_t wide_typename[32];
-	int x_offset;
-	ABC abc;
-	FILE *data_file;
-	unsigned char *temporary_image;
-	int maximum_height;
-	int found;
-	unsigned char *glyph_ptr;
-	int column;
-	int x;
-	SCREEN *previous_screen;
-	int number_of_kerning_pairs;
-	int dy;
-	unsigned char *glyph_data;
-	int row;
-	int loop;
-	int y_offset;
-	FONT_DATABASE_HEADER header;
-	int dx;
-	int maximum_width;
-	HGDIOBJ font;
 	GLYPHMETRICS glyph_metrics;
-	FILE *header_file;
+	int found;
+	int font_weight;
+	int row;
+	unsigned char *temporary_image;
 	unsigned char *outline_image;
+	int column;
+	MAT2 matrix;
+	FILE *data_file;
+	int y_offset;
+	int total;
+	int maximum_height;
+	FILE *header_file;
+	SCREEN *previous_screen;
+	int maximum_width;
+	int number_of_kerning_pairs;
+	TEXTMETRICA text_metrics;
+	HGDIOBJ font;
+	int kerning_data_size;
+	ABC abc;
+	unsigned char *glyph_data;
+	FONT_DATABASE_HEADER header;
+	unsigned char *glyph_ptr;
+	int loop;
+	char font_name[32];
+	int x;
+	int offset;
+	unsigned char *image;
+	unsigned char *image_ptr;
+	int kerning_size;
+	int x_offset;
+	int dx;
+	wchar_t wide_typename[32];
+	int dy;
 	int y;
 	HDC dc;
 
@@ -770,8 +774,10 @@ void create_font(char *typename, int font_style, int width, int height, float we
 	header.number_of_kerning_pairs = number_of_kerning_pairs;
 	if (number_of_kerning_pairs)
 	{
-		KERNINGPAIR *kerning_pairs = safe_malloc_aligned_memory(font_system_memory_pool, number_of_kerning_pairs * sizeof(KERNINGPAIR), 0);
+		KERNINGPAIR *kerning_pairs;
 
+		kerning_size = number_of_kerning_pairs * sizeof(KERNINGPAIR);
+		kerning_pairs = safe_malloc_aligned_memory(font_system_memory_pool, kerning_size, 0);
 		GetKerningPairsA(dc, number_of_kerning_pairs, kerning_pairs);
 		safe_fwrite(kerning_pairs, sizeof(KERNINGPAIR), number_of_kerning_pairs, data_file);
 		safe_free(font_system_memory_pool, kerning_pairs);
@@ -792,8 +798,6 @@ void create_font(char *typename, int font_style, int width, int height, float we
 		memset(outline_image, 0, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE);
 		if (font_character_set[loop] != ' ')
 		{
-			IMAGE_FILTER filter;
-
 			character = font_character_set[loop];
 			dc = GetDC(main_window);
 			SelectObject(dc, font);
@@ -861,7 +865,9 @@ void create_font(char *typename, int font_style, int width, int height, float we
 							value = *glyph_ptr;
 							value *= 255.0 / 65.0;
 							float_to_int(value, &pixel);
-							image[y * FONT_IMAGE_SIZE + x] = pixel;
+							offset = y * FONT_IMAGE_SIZE + x;
+							image_ptr = &image[offset];
+							*image_ptr = pixel;
 							glyph_ptr++;
 						}
 					}
@@ -869,6 +875,8 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			}
 			if (font_style == FONT_STYLE_OUTLINE)
 			{
+				IMAGE_FILTER filter;
+
 				memset(outline_image, 0, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE);
 				move_image(outline_image, image, FONT_IMAGE_SIZE, FONT_IMAGE_SIZE, border + 1, border);
 				threshold_image(outline_image, outline_image, FONT_IMAGE_SIZE, FONT_IMAGE_SIZE, 0x7f);
@@ -981,7 +989,8 @@ void create_font(char *typename, int font_style, int width, int height, float we
 
 	header.font_character_maximum_width = maximum_width + 1;
 	header.font_character_maximum_height = maximum_height + 1;
-	header.graphic_data_offset = header.kerning_data_offset + number_of_kerning_pairs * sizeof(KERNINGPAIR);
+	kerning_data_size = number_of_kerning_pairs * sizeof(KERNINGPAIR);
+	header.graphic_data_offset = header.kerning_data_offset + kerning_data_size;
 	safe_fwrite(&header, sizeof(FONT_DATABASE_HEADER), 1, header_file);
 	fflush(header_file);
 	fflush(data_file);
