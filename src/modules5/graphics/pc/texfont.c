@@ -671,44 +671,42 @@ void draw_character(VERTEX *quad, float dx, float dy, RGB_COLOUR colour, RGB_COL
 // FUNCTION: 0x41fa10
 void create_font(char *typename, int font_style, int width, int height, float weight, int italics, int border)
 {
-	GLYPHMETRICS glyph_metrics;
-	unsigned char *outline_image;
-	int x_offset;
-	unsigned char *temporary_image;
-	MAT2 matrix;
-	unsigned char *glyph_ptr;
-	wchar_t wide_typename[32];
-	int found;
-	int loop;
-	FILE *data_file;
-	int number_of_kerning_pairs;
-	ABC abc;
-	FILE *header_file;
-	int character_width;
-	int maximum_height;
-	int character_height;
-	unsigned char *glyph_data;
-	int maximum_width;
-	int character;
-	int x;
-	int y;
-	int font_weight;
+	int total;
 	char font_name[32];
-	int y_offset;
-	float value;
-	unsigned char *image;
 	TEXTMETRICA text_metrics;
-	int pixel;
-	HGDIOBJ font;
+	int font_weight;
+	MAT2 matrix;
+	unsigned char *image;
+	wchar_t wide_typename[32];
+	int x_offset;
+	ABC abc;
+	FILE *data_file;
+	unsigned char *temporary_image;
+	int maximum_height;
+	int found;
+	unsigned char *glyph_ptr;
+	int column;
+	int x;
 	SCREEN *previous_screen;
+	int number_of_kerning_pairs;
+	int dy;
+	unsigned char *glyph_data;
+	int row;
+	int loop;
+	int y_offset;
 	FONT_DATABASE_HEADER header;
-	int image_x;
-	int image_y;
+	int dx;
+	int maximum_width;
+	HGDIOBJ font;
+	GLYPHMETRICS glyph_metrics;
+	FILE *header_file;
+	unsigned char *outline_image;
+	int y;
 	HDC dc;
 
 	font_weight = weight * 1000.0f;
 	for (loop = 0; loop < (int)strlen(typename); loop++)
-		wide_typename[loop] = (unsigned char)typename[loop];
+		wide_typename[loop] = typename[loop];
 	wide_typename[loop] = 0;
 
 	safe_strcpy(header.typename, sizeof(header.typename), typename);
@@ -718,13 +716,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 	header.font_italics = italics;
 	header.font_style = font_style;
 	header.number_of_characters = font_character_set_size;
-	if (!file_exists(font_header_filename))
-	{
-		header.kerning_data_offset = 0;
-		header_file = safe_fopen(font_header_filename, "wb");
-		data_file = safe_fopen(font_data_filename, "wb");
-	}
-	else
+	if (file_exists(font_header_filename))
 	{
 		int number_of_fonts = file_size(font_header_filename) / sizeof(FONT_DATABASE_HEADER);
 		FONT_DATABASE_HEADER *headers = load_file_to_memory(font_system_memory_pool, font_header_filename, NULL, 0, 0);
@@ -749,6 +741,13 @@ void create_font(char *typename, int font_style, int width, int height, float we
 		header_file = safe_fopen(font_header_filename, "ab");
 		data_file = safe_fopen(font_data_filename, "ab");
 	}
+	else
+	{
+		header.kerning_data_offset = 0;
+		header_file = safe_fopen(font_header_filename, "wb");
+		data_file = safe_fopen(font_data_filename, "wb");
+	}
+
 
 	image = safe_malloc_aligned_memory(font_system_memory_pool, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE, 0);
 	temporary_image = safe_malloc_aligned_memory(font_system_memory_pool, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE, 0);
@@ -782,14 +781,18 @@ void create_font(char *typename, int font_style, int width, int height, float we
 	maximum_height = 0;
 	for (loop = 0; loop < font_character_set_size; loop++)
 	{
+		int character_width;
+		int character_height;
+		int character;
+		float value;
+		int pixel;
+
 		memset(image, 0, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE);
 		memset(temporary_image, 0, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE);
 		memset(outline_image, 0, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE);
 		if (font_character_set[loop] != ' ')
 		{
-			int abcA;
-			int abcB;
-			int abcC;
+			IMAGE_FILTER filter;
 
 			character = font_character_set[loop];
 			dc = GetDC(main_window);
@@ -826,9 +829,9 @@ void create_font(char *typename, int font_style, int width, int height, float we
 
 			while (!found)
 			{
-				for (y = 0; y < character_height; y++)
+				for (x = 0; x < character_height; x++)
 				{
-					if (glyph_data[y * character_width + x_offset])
+					if (glyph_data[x * character_width + x_offset])
 					{
 						found = 1;
 						break;
@@ -845,20 +848,20 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			}
 			x_offset--;
 			x_offset = -x_offset;
-			for (y = 0; y < character_height; y++)
+			for (row = 0; row < character_height; row++)
 			{
-				image_y = y + y_offset;
-				if (image_y >= 0 && image_y < FONT_IMAGE_SIZE)
+				y = row + y_offset;
+				if (y >= 0 && y < FONT_IMAGE_SIZE)
 				{
-					for (x = 0; x < character_width; x++)
+					for (column = 0; column < character_width; column++)
 					{
-						image_x = x + x_offset;
-						if (image_x >= 0 && image_x < FONT_IMAGE_SIZE)
+						x = column + x_offset;
+						if (x >= 0 && x < FONT_IMAGE_SIZE)
 						{
 							value = *glyph_ptr;
 							value *= 255.0 / 65.0;
 							float_to_int(value, &pixel);
-							image[image_y * FONT_IMAGE_SIZE + image_x] = pixel;
+							image[y * FONT_IMAGE_SIZE + x] = pixel;
 							glyph_ptr++;
 						}
 					}
@@ -866,8 +869,6 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			}
 			if (font_style == FONT_STYLE_OUTLINE)
 			{
-				IMAGE_FILTER filter;
-
 				memset(outline_image, 0, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE);
 				move_image(outline_image, image, FONT_IMAGE_SIZE, FONT_IMAGE_SIZE, border + 1, border);
 				threshold_image(outline_image, outline_image, FONT_IMAGE_SIZE, FONT_IMAGE_SIZE, 0x7f);
@@ -903,7 +904,8 @@ void create_font(char *typename, int font_style, int width, int height, float we
 				filter_image(image, temporary_image, FONT_IMAGE_SIZE, FONT_IMAGE_SIZE, &filter);
 			}
 			character_width = glyph_metrics.gmBlackBoxX;
-			character_height += y_offset + 1;
+			total = y_offset + 1;
+			character_height += total;
 			if (font_style == FONT_STYLE_OUTLINE)
 			{
 				character_width = glyph_metrics.gmBlackBoxX + (border * 2 + 1);
@@ -912,20 +914,26 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			safe_fwrite(&character, sizeof(int), 1, data_file);
 			safe_fwrite(&character_width, sizeof(int), 1, data_file);
 			safe_fwrite(&character_height, sizeof(int), 1, data_file);
-			abcA = abc.abcA;
-			abcB = abc.abcB;
-			abcC = abc.abcC;
-			if (font_style == FONT_STYLE_OUTLINE)
-				abcB = abc.abcB + ((border + 1) >> 1);
-			safe_fwrite(&abcA, sizeof(int), 1, data_file);
-			safe_fwrite(&abcB, sizeof(int), 1, data_file);
-			safe_fwrite(&abcC, sizeof(int), 1, data_file);
+			{
+				int abcA;
+				int abcB;
+				int abcC;
+
+				abcA = abc.abcA;
+				abcB = abc.abcB;
+				abcC = abc.abcC;
+				if (font_style == FONT_STYLE_OUTLINE)
+					abcB = abc.abcB + ((border + 1) >> 1);
+				safe_fwrite(&abcA, sizeof(int), 1, data_file);
+				safe_fwrite(&abcB, sizeof(int), 1, data_file);
+				safe_fwrite(&abcC, sizeof(int), 1, data_file);
+			}
 			maximum_width = MAX(maximum_width, character_width);
 			maximum_height = MAX(maximum_height, character_height);
-			for (y = 0; y < character_height; y++)
+			for (dy = 0; dy < character_height; dy++)
 			{
-				for (x = 0; x < character_width; x++)
-					safe_fwrite(&image[y * FONT_IMAGE_SIZE + x], 1, 1, data_file);
+				for (dx = 0; dx < character_width; dx++)
+					safe_fwrite(&image[dy * FONT_IMAGE_SIZE + dx], 1, 1, data_file);
 			}
 		}
 		else
