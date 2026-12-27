@@ -1150,6 +1150,9 @@ Worked:
   - The strings in CONST tell which branch was written first ("ab" before "wb": create_font).
   - **An open function only needs the right padded length** for the functions behind it to be checked. Look at the whole file's count after each commit: 32 bytes missing in one function made 17 finished ones "wrong".
   - **After merging files written side by side, placeholders and real names clash** (`0x.. is already X, but this code calls it func_..` in a full `match.py -v`): replace the placeholders by whole word everywhere, then run it again.
+- **d3dvert.c, line16.c, Dec 27 2026:** one pointer copied between registers for no reason (`mov edx,eax; ...; mov eax,edx`) is a global read again after a block boundary that vanished later: a NULL test the compiler drops, because the pointer
+  was just dereferenced (`if (slot) slot->x = 0;`). The test must have a body that rejoins; an empty `if` or `return` did nothing. Use `RANGE=` to find a condition that fixes one part, then combine. put_pixel: `int colour` *and*
+  `pixels = (unsigned short *)((char *)pixels + pitch * y);` together, after 2,000 variants of either alone.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

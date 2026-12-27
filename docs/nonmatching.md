@@ -65,34 +65,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## d3dvert.c func_416bb0 / func_416d60 (twins): 5 instructions each
-
-`index_count = vertex_count = 0;` (one chained statement) fixed the index-buffer half (10 -> 5): the lock result is now pushed
-straight from EAX. Left: the slot pointer. The original keeps it in EAX for the counts, then `mov edx,eax`, the two key dwords
-through EAX, `mov eax,edx` before `->vertices`. Ours copies it to EDX right after the address computation (and stores the global
-before loading `vertex_data`). The key copies come out of the code generator with a hard EAX scratch before register allocation
-(`cgtrace --ir`), so our pointer temp can't have EAX; the original looks like a temp that kept EAX and was moved out of the way
-afterwards. `data_5b6660->key = key;` gives the original everywhere except the copy itself (movsd through ESI/EDI): every 8-byte
-struct type tried (int pairs, `__int64`, `double`, floats, char/short arrays, 4-byte struct halves, packing 1/2, volatile, an
-array `key[1]`) and `memcpy`/`memmove` with `<string.h>` copy with movsd. Also ruled out this time: 2,187 mixes of
-global/`data_5b37a0[index]`/`slot` for each of the seven references, a pointer local introduced mid-block, `k = &key` spellings,
-`int key[2]`, key field types (`void *`, unsigned), defining the globals in this file, a `static` helper (not inlined with our
-flags), 40,000 `auto` + hand toggles. Pointer stores never make Watcom reload the global here (probe), so separate temps don't
-come from aliasing. The original's `__LINE__`s (221/230 and 335/344) put the twins 114 lines apart: the source had ~40 more lines
-per function than ours (comments or dead code).
-
-## line16.c (object 58): put_pixel 2 instructions
-
-func_41ba30 (Bresenham) matches: test `dx < 0` first, then `dy < 0`, each written-first branch the negative one; `ady = dy;` at the
-start of each dx branch and `ndy = -dy;` in each dy<0 branch as function-scope locals (Watcom splits them into the four slots);
-`error += ady; x1--;` order in the steep loops; colour through a local `unsigned short pixel = colour;` (otherwise the parameter
-move lands at the top instead of before the fourth `float_to_int`).
-func_41ba00: `pitch * y + (int)bits` fixed the x/y registers; the original then adds into EAX (`add eax,edx`), ours into EDX. It
-is a savings tie between the multiply's temp and the sum's (`cgtrace --solve` gets 0 by swapping them). Ruled out (~2,000
-variants): every order of the sum and the `x * 2` index, casts on each operand, parameter and local types, named
-intermediates (`offset`, `row`, `pixel` pointers) in every declaration order, fillpat.c's style (`row += pitch * y`), parameter
-reuse (`y *= pitch`, `bits += ...`), a colour local, dead stores of 0/other locals at three places.
-
 ## ui_load.c (object 296, 0x4b7390-0x4b779f): 5/7
 
 - `draw_loading_screen` (6 of 191 instructions): only two stack slots, `text_x` (-0x4c) and the inner temp of the `CLAMP` (-0x48), are

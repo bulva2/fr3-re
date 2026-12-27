@@ -521,8 +521,8 @@ address,size,name,status,score
 0x00416aa0,93,func_416aa0,matching,100.00
 0x00416b00,93,func_416b00,matching,100.00
 0x00416b60,66,func_416b60,matching,100.00
-0x00416bb0,420,func_416bb0,nonmatching,86.79
-0x00416d60,420,func_416d60,nonmatching,86.79
+0x00416bb0,420,func_416bb0,matching,100.00
+0x00416d60,420,func_416d60,matching,100.00
 0x00416f10,226,func_416f10,matching,100.00
 0x00417000,40,func_417000,matching,100.00
 0x00417030,134,func_417030,matching,100.00
@@ -602,7 +602,7 @@ address,size,name,status,score
 0x0041b860,127,draw_vertex_list,matching,100.00
 0x0041b8e0,120,draw_textured_flat_polygon,matching,100.00
 0x0041b960,145,draw_shaded_textured_polygon,matching,100.00
-0x0041ba00,40,func_41ba00,nonmatching,73.33
+0x0041ba00,40,func_41ba00,matching,100.00
 0x0041ba30,758,func_41ba30,matching,100.00
 0x0041bd30,7,func_41bd30,matching,100.00
 0x0041bd40,21,func_41bd40,matching,100.00

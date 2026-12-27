@@ -63,12 +63,12 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 50 | `414bc0-414e8f` | 7 | 7 | ? | unnamed/fog.c |
 | 51 | `414e90-4154a1` | 14 | 14 | ? | unnamed/d3dflush.c |
 | 52 | `4154b0-416a96` | 49 | 49 | ? | modules5/graphics/pc/d3dstate.c |
-| 53 | `416aa0-416ff2` | 6 | 4 | ? | modules5/graphics/pc/d3dvert.c |
+| 53 | `416aa0-416ff2` | 6 | 6 | ? | modules5/graphics/pc/d3dvert.c |
 | 54 | `417000-418c41` | 42 | 42 | \modules5\graphics\pc\screens.c | modules5/graphics/pc/screens.c |
 | 55 | `418c50-41a84c` | 11 | 11 | ? | modules5/graphics/pc/line.c |
 | 56 | `41a850-41ad0c` | 9 | 9 | ? | unnamed/pixel.c |
 | 57 | `41ad10-41b9f1` | 16 | 16 | ? | unnamed/textpix.c |
-| 58 | `41ba00-41bd37` | 3 | 2 | ? | unnamed/line16.c |
+| 58 | `41ba00-41bd37` | 3 | 3 | ? | unnamed/line16.c |
 | 59 | `41bd40-41bd85` | 4 | 4 | ? | unnamed/obj059.c |
 | 60 | `41bd90-41c5ee` | 3 | 3 | \modules5\graphics\pc\psdread.c | modules5/graphics/pc/psdread.c |
 | 61 | `41c5f0-41d68b` | 7 | 7 | ? | unnamed/psdwrite.c |
