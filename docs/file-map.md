@@ -354,7 +354,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 311b | `4c5c20-4c7f4c` | 36 | 36 | \fr3\source\ui\ui_scrns\ui_troph.c | fr3/source/ui/ui_scrns/ui_troph.c |
 | 312 | `4c7f50-4c9bb3` | 28 | 28 | \fr3\source\ui\ui_scrns\ui_wheel.c | fr3/source/ui/ui_scrns/ui_wheel.c |
 | 313 | `4c9bc0-4cb385` | 12 | 12 | \fr3\source\ui\ui_scrns\ui_pccon.c | fr3/source/ui/ui_scrns/ui_pccon.c |
-| 314 | `4cb390-4cbaa1` | 14 | 13 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |
+| 314 | `4cb390-4cbaa1` | 14 | 14 | \fr3\source\ui\ui_scrns\ui_cmpr.c | fr3/source/ui/ui_scrns/ui_cmpr.c |
 | 315 | `4cbab0-4cbe61` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_cmpin.c |
 | 316 | `4cbe70-4cc441` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_rndin.c |
 | 317 | `4cc450-4cc821` | 8 | 8 | ? | fr3/source/ui/ui_scrns/ui_ernd.c |

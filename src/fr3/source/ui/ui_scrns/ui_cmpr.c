@@ -20,8 +20,8 @@ typedef struct
 extern int get_gameflow_current_ui_module_type(void);
 extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_current_stage(void);
-extern int func_527660(int car);
-extern int func_5276c0(int position);
+extern int get_competition_position(int car);
+extern int get_competition_points_for_position(int position);
 extern void func_5278b0(void);
 extern void func_527930(int *car, int *points, int position);
 extern int func_527bf0(int car);
@@ -149,14 +149,15 @@ void cmpr_fill_position_list(void)
 void cmpr_fill_race_results(void)
 {
 	UI_OBJECT *points_list;
-	int count;
-	UI_OBJECT *position_list;
-	wchar_t *names[NUM_CMPR_POSITIONS];
 	int i;
 	int player;
-	wchar_t text[32];
 	RGB_COLOUR colour;
+	wchar_t text[32];
+	wchar_t *names[NUM_CMPR_POSITIONS];
+	UI_OBJECT *position_list;
 	UI_OBJECT *name_list;
+	int j;
+	int count;
 
 	count = get_current_competition()->last_car;
 	for (i = 0; i < NUM_CMPR_POSITIONS; i++)
@@ -166,7 +167,7 @@ void cmpr_fill_race_results(void)
 	{
 		do
 		{
-			int position = func_527660(i);
+			int position = get_competition_position(i);
 
 			names[position - 1] = get_text(func_527bf0(i));
 			i++;
@@ -176,33 +177,29 @@ void cmpr_fill_race_results(void)
 	name_list = get_ui_object(cmpr_screen, L"CAR_NAME_LIST");
 	points_list = get_ui_object(cmpr_screen, L"POINTS_LIST");
 	cmpr_clear_lists();
-	player = func_527660(0) - 1;
-	i = 0;
-	if (i < count + 1)
+	player = get_competition_position(0);
+	player--;
+	for (j = 0; j < count + 1; j++)
 	{
-		do
+		if (j == player)
 		{
-			if (i == player)
-			{
-				colour.r = 0xff;
-				colour.g = 0xff;
-				colour.b = 0x99;
-				colour.a = 0xff;
-			}
-			else
-			{
-				colour.r = 0xcc;
-				colour.g = 0xcc;
-				colour.b = 0xcc;
-				colour.a = 0xff;
-			}
-			safe_swprintf(text, 32, L"%d", i + 1);
-			add_to_pop_up_list(text, position_list, 0, 0, 2, colour);
-			add_to_pop_up_list(names[i], name_list, 0, 0, 2, colour);
-			safe_swprintf(text, 32, L"%d", func_5276c0(1 + i));
-			add_to_pop_up_list(text, points_list, 0, 0, 2, colour);
-			i++;
-		} while (i < count + 1);
+			colour.r = 0xff;
+			colour.g = 0xff;
+			colour.b = 0x99;
+			colour.a = 0xff;
+		}
+		else
+		{
+			colour.r = 0xcc;
+			colour.g = 0xcc;
+			colour.b = 0xcc;
+			colour.a = 0xff;
+		}
+		safe_swprintf(text, 32, L"%d", j + 1);
+		add_to_pop_up_list(text, position_list, 0, 0, 2, colour);
+		add_to_pop_up_list(names[j], name_list, 0, 0, 2, colour);
+		safe_swprintf(text, 32, L"%d", get_competition_points_for_position(1 + j));
+		add_to_pop_up_list(text, points_list, 0, 0, 2, colour);
 	}
 }
 

@@ -4491,7 +4491,7 @@ address,size,name,status,score
 0x004cb4a0,342,cmpr_set_up_screen,matching,100.00
 0x004cb600,6,get_ui_cmpr_screen,matching,100.00
 0x004cb610,76,cmpr_fill_position_list,matching,100.00
-0x004cb660,358,cmpr_fill_race_results,nonmatching,88.89
+0x004cb660,358,cmpr_fill_race_results,matching,100.00
 0x004cb7d0,330,cmpr_fill_standings,matching,100.00
 0x004cb920,1,cmpr_set_up_event_screen,matching,100.00
 0x004cb930,79,cmpr_clear_lists,matching,100.00
