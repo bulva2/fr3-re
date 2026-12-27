@@ -4546,7 +4546,7 @@ address,size,name,status,score
 0x004cd330,9,net_search_sign_select_function,matching,100.00
 0x004cd340,1,net_search_update,matching,100.00
 0x004cd350,322,net_search_set_up_screen,matching,100.00
-0x004cd4a0,453,net_search_draw_loading_bar,nonmatching,68.67
+0x004cd4a0,453,net_search_draw_loading_bar,matching,100.00
 0x004cd670,90,net_search_load_graphics,matching,100.00
 0x004cd6d0,93,net_search_free_graphics,matching,100.00
 0x004cd730,108,net_search_draw_function,matching,100.00

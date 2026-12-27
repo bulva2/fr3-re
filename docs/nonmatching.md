@@ -258,15 +258,6 @@ Ruled out (Dec 2026, all 339 committed files, 19 open functions) as the cause of
 
 `FR3_WCGMEMORY=<KB>` sets the variable for every tool that compiles through match.py (no effect without `-oo`).
 
-## `net_search_draw_loading_bar` (0x4cd4a0, ui_ntser.c): float slots and colour store order
-
-Code shape identical after `float x2` was added and the conversion split (`value = (int)(alpha * 255.0f); value = 255 - value;`,
-which puts the `fistp` into value's slot). 30 instructions still differ: stack slots of bar_width/bar_height/t/alpha, the
-ternary temp and the int->float temp (original order: bar_width, bar_height, width, height, t, temp, x2, alpha, x, value,
-colour, conversion temps), and the colour byte stores (original r, g, a, b). All 720 float declaration orders at function
-scope, inner/outer scope mixes and the 24 colour store orders (rgba/argb score worse than a,g,b,r) give the same 30;
-cgtrace `--solve` finds no ordering fix.
-
 ## `state_screen_notify_function` (0x4c38d0, ui_state.c): 18 instructions, list registers swapped
 The two list boxes (`LISTBOX1` names, `LISTBOX2` values) sit in EDI/ESI the other way round, and `driver_name`/`rating` swap
 ECX and the `[ebp-0x1c]` slot. Swapping the two outer declarations gets from 32 to 18 instructions (searchsrc auto); all 120

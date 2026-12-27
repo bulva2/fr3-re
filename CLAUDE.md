@@ -1160,6 +1160,8 @@ Worked:
   its own, then the declaration order. A `push 0` that ours emits before a call and the original after the last load: one of the globals stored in between is `volatile` (try each global, all 16 combinations take seconds).
 - **ui_outpt.c, Dec 27 2026:** an array's address kept in a slot next to a loop that steps a pointer: no `array` local, the output pointer itself is set in the loop (`data_item = &x->a[i]; if (data_item->id == id) index = i;`) and again after it.
 - **ui_cmpr.c, Dec 27 2026:** `n = f(); n--;` for `n = f() - 1;` together with a counter of its own for the second loop, written as a plain `for`: 8 differing instructions to 0 (each alone had failed; `count + 1` stays written out in both loops).
+- **ui_ntser.c, Dec 27 2026:** a value calculated once in front of a loop can be calculated *inside* it in the source (`y2 = bar_height + 0.558709f;` next to `x2`): the compiler moves it out, and its slot tells (one swapped pair to 0, with
+  logical declarations). Look at the twin function in another file first (ui_load.c has the same bar). Colour bytes in plain r, g, b, a order.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

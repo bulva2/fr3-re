@@ -127,43 +127,43 @@ void net_search_set_up_screen(void)
 // FUNCTION: 0x4cd4a0
 void net_search_draw_loading_bar(void)
 {
-	float x;
-	float bar_width;
-	int width;
-	float bar_height;
 	int i;
+	int width;
 	int height;
+	float bar_width;
+	float bar_height;
 	RGB_COLOUR colour;
+	float x;
 
 	get_texture_graphic_source_dimensions(net_search_loading_bar2, &width, &height);
 	bar_width = (float)width / (float)get_screen_width(main_screen);
 	bar_height = (float)height / (float)get_screen_height(main_screen);
 	x = (1.0f - bar_width * 6.0f) * 0.5f;
-	bar_height += 0.558709f;
 	for (i = 0; i < 6; i++)
 	{
 		float t = net_search_fade - (float)i * 0.05f;
 		float x2;
+		float y2;
 		int value;
-		float alpha;
 
-		colour.a = 0xff;
+		colour.r = 0x80;
 		colour.g = 0x0a;
 		colour.b = 0;
-		colour.r = 0x80;
+		colour.a = 0xff;
 		if (t < 0)
 			t = 0;
 		t *= 2.2222223f;
-		alpha = t < 0 ? 0 : t > 1.0f ? 1.0f : t;
+		t = t < 0 ? 0 : t > 1.0f ? 1.0f : t;
 		x2 = x + bar_width;
-		value = (int)(alpha * 255.0f);
+		y2 = bar_height + 0.558709f;
+		value = (int)(t * 255.0f);
 		value = 255 - value;
 		if (value > 100)
-			draw_texture_graphic_alpha_test_virtual(x, 0.558709f, x2, bar_height, 5, value, net_search_loading_bar, colour);
+			draw_texture_graphic_alpha_test_virtual(x, 0.558709f, x2, y2, 5, value, net_search_loading_bar, colour);
 		else
 		{
 			colour.a = value * 2;
-			draw_texture_graphic_virtual(x, 0.558709f, x2, bar_height, net_search_loading_bar2, colour);
+			draw_texture_graphic_virtual(x, 0.558709f, x2, y2, net_search_loading_bar2, colour);
 		}
 		x += bar_width;
 	}
