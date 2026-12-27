@@ -88,7 +88,7 @@ extern void func_4ebba0(void);
 extern int calculate_fixed_frame_rate_index(float seconds);
 extern void set_fixed_frame_rate_index(int index);
 extern void set_game_delta_time(float delta_time);
-extern void func_501930(float delta_time);
+extern void set_rigid_body_delta_time(float delta_time);
 extern float game_delta_time;
 
 typedef struct FIXED_FRAME_RATE	/* as in timeaccl.c */
@@ -253,7 +253,7 @@ int start_replay_recording(void)
 	add_replay_frame_rate_index(index);
 	set_fixed_frame_rate_index(index);
 	set_game_delta_time(fixed_frame_rates[index].delta_time);
-	func_501930(fixed_frame_rates[index].iteration_delta_time);
+	set_rigid_body_delta_time(fixed_frame_rates[index].iteration_delta_time);
 	return 1;
 }
 
@@ -302,7 +302,7 @@ int start_replay_playback(void)
 	index = get_next_replay_frame_rate_index();
 	set_fixed_frame_rate_index(index);
 	set_game_delta_time(fixed_frame_rates[index].delta_time);
-	func_501930(fixed_frame_rates[index].iteration_delta_time);
+	set_rigid_body_delta_time(fixed_frame_rates[index].iteration_delta_time);
 	push_events(replay_events, "Replay button mapping events");
 	return 1;
 }

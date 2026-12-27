@@ -75,8 +75,8 @@ extern TRACK_DATA *do_not_use_externd_ai_track;
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern VECTOR func_4e50e0(ENTITY *subject);
-extern LINKED_LIST *func_5019c0(int list);
-extern int func_507de0(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *position);
+extern LINKED_LIST *get_rigid_body_list(int list);
+extern int collision_check_sphere_with_rigid_body(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *position);
 
 void update_mounting(ENTITY *mounting_en, int force);
 void update_mounting_control(ENTITY *mounting_en);
@@ -530,7 +530,7 @@ void update_mounting_collision_with_cars(ENTITY *mounting_en, VECTOR *desired_mo
 
 	for (loop = 0; loop < 10; loop++)
 	{
-		LINKED_LIST *rigid_body_list = func_5019c0(loop);
+		LINKED_LIST *rigid_body_list = get_rigid_body_list(loop);
 		LINKED_LIST_ELEMENT *list_element = rigid_body_list->first_element;
 
 		while (list_element)
@@ -560,7 +560,7 @@ void update_mounting_collision_with_car(int player_index, RIGID_BODY *rb, VECTOR
 	sphere.position.y = position->y;
 	sphere.position.z = position->z;
 	sphere.position.w = position->w;
-	if (func_507de0(&sphere, rb, &new_position) == 1)
+	if (collision_check_sphere_with_rigid_body(&sphere, rb, &new_position) == 1)
 		set_mounting_car_translucency(player_index, rb, position, &new_position);
 }
 

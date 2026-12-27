@@ -60,7 +60,7 @@ typedef struct
 } REPLAY;
 
 extern REPLAY *replay;
-extern float data_5948a4;
+extern float rigid_body_delta_time;
 extern float time_acceleration;
 extern void record_model_user_inputs(CAR_MODEL_INPUT *car_model);
 extern void replay_model_user_inputs(CAR_MODEL_INPUT *car_model);
@@ -97,7 +97,7 @@ void func_5144e0(CAR_MODEL_INPUT *car_model)
 			}
 		}
 	}
-	replay->players[physics_id].time -= data_5948a4;
+	replay->players[physics_id].time -= rigid_body_delta_time;
 	suppress_debug_log_timing_info(0);
 }
 
@@ -119,7 +119,7 @@ void func_514630(CAR_MODEL_INPUT *car_model)
 		else
 			replay->players[physics_id].flags = car_model->flags;
 	}
-	replay->players[physics_id].time -= data_5948a4 * time_acceleration;
+	replay->players[physics_id].time -= rigid_body_delta_time * time_acceleration;
 	suppress_debug_log_timing_info(0);
 }
 

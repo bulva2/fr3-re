@@ -296,44 +296,43 @@ typedef struct
 
 extern char *gameplay_modification_type_names[];
 extern char *physics_system_state_names[];
-extern int data_594888;							/* steps a second */
-extern float data_5948a4;						/* the length of a step */
-extern float data_5948ac;						/* and its reciprocal */
-extern float data_5948c0;						/* air density */
+extern int rigid_body_simulation_frequency;							/* steps a second */
+extern float rigid_body_delta_time;						/* the length of a step */
+extern float one_over_rigid_body_delta_time;						/* and its reciprocal */
+extern float physics_air_density;						/* air density */
 extern PHYSICS_DATA car_states[MAX_RIGID_BODIES];
 
-/* The func_ names are the ones other files call these by; FR2's names stand behind them. */
-extern void func_4f9f00(void);					/* initialise_rigid_body_system */
-extern void func_4fa070(void);					/* deinitialise_rigid_body_system */
+extern void initialise_rigid_body_system(void);
+extern void deinitialise_rigid_body_system(void);
 extern void func_4fa0c0(void);
 extern void destroy_all_rigid_bodies(void);
-extern void func_4fa120(void);					/* pre_iterate_physics */
-extern RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_id_number object_id, int inertial_mass_type,
+extern void pre_iterate_physics(void);
+extern RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, object_3d_id_number object_id, int inertial_mass_type,
 	object_3d_id_number new_object_3d_id);		/* create_rigid_body */
 extern void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number object_id, int inertial_mass_type,
 	struct DATABASE_MATERIAL_STRUCT *material_data);
 extern void destroy_rigid_body(void *rb_data);
-extern void func_4fd2e0(int iteration);			/* update_physics_pre_stage */
-extern void func_4fd850(int iteration, int number_of_iterations);	/* update_rigid_bodies */
-extern void func_4fdad0(ENTITY *car_en, int physics_id);	/* set_physics_input_data */
-extern void func_4fe5c0(VECTOR *position, VECTOR *direction, float force, int type, RIGID_BODY *rb);	/* add_dynamic_force */
+extern void update_physics_pre_stage(int iteration);
+extern void update_rigid_bodies(int iteration, int number_of_iterations);
+extern void set_physics_input_data(ENTITY *car_en, int physics_id);
+extern void add_dynamic_force(VECTOR *position, VECTOR *direction, float force, int type, RIGID_BODY *rb);
 extern void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point);
-extern void func_500dd0(RIGID_BODY *rb, struct PHYSICS_POINT_MASS_STRUCT *point_mass_list, ENTITY *car_en);	/* calculate_centre_of_mass_and_inertia_tensor */
+extern void calculate_centre_of_mass_and_inertia_tensor(RIGID_BODY *rb, struct PHYSICS_POINT_MASS_STRUCT *point_mass_list, ENTITY *car_en);
 extern float get_rigid_body_energy(RIGID_BODY *rb);
 extern int get_rigid_body_list_index(RIGID_BODY *rb);
 extern void set_physics_system_state(PHYSICS_SYSTEM_STATE state);
-extern PHYSICS_SYSTEM_STATE func_501860(void);	/* get_physics_system_state */
-extern void func_501870(RIGID_BODY *rb, int flag);	/* set_rigid_body_active */
+extern PHYSICS_SYSTEM_STATE get_physics_system_state(void);
+extern void set_rigid_body_active(RIGID_BODY *rb, int flag);
 extern void func_501920(RIGID_BODY *rb, int flag);
-extern void func_501930(float time);			/* set_rigid_body_delta_time */
+extern void set_rigid_body_delta_time(float time);
 extern void set_physics_gravity(float new_gravity);
 extern void set_physics_input_data_flag(int physics_id, int flag);
 extern int get_physics_input_data_flag(int physics_id);
-extern LINKED_LIST *func_5019c0(int index);		/* get_rigid_body_list */
-extern void func_5019d0(int flag);				/* set_disable_all_physics_flag */
-extern int func_5019e0(void);					/* get_disable_all_physics_flag */
-extern int func_5019f0(void);					/* get_rigid_body_frame_count */
-extern void func_501a00(int count);				/* set_rigid_body_frame_count */
-extern float func_501a10(float *graph_array, float value, int number_of_indices);	/* get_interpolated_graph_value */
+extern LINKED_LIST *get_rigid_body_list(int index);
+extern void set_disable_all_physics_flag(int flag);
+extern int get_disable_all_physics_flag(void);
+extern int get_rigid_body_frame_count(void);
+extern void set_rigid_body_frame_count(int count);
+extern float get_interpolated_graph_value(float *graph_array, float value, int number_of_indices);
 
 #endif

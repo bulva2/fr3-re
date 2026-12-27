@@ -61,7 +61,7 @@ typedef struct
 
 extern TRACK_DATA *do_not_use_externd_ai_track;
 
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void func_4984f0(int player_index, int computer);
 extern void func_49c810(int won);
@@ -77,7 +77,7 @@ extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *ptr), void *user_variable);
-extern void func_501870(void *cube, int a);
+extern void set_rigid_body_active(void *cube, int a);
 extern void initialise_car_model(CAR_MODEL *model, float total_interpolant, float offset, VECTOR *direction, VECTOR *motion);
 extern void stop_car_model(CAR_MODEL *model);
 extern void start_car_model_super_start(CAR_MODEL *model, int gear);
@@ -199,7 +199,7 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 
 	instance->visible = 1;
 	((CAR_ENTITY *)car_en->data)->control_type = 1;
-	func_501870(((CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0)->cube, 1);
+	set_rigid_body_active(((CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0)->cube, 1);
 	((CAR_ENTITY *)car_en->data)->data_1f4 = 0;
 	if (fade)
 		assign_object_fader(car_en, 2, 2.0f, 1.0f, 0.0f, translucency, NULL, NULL);
@@ -219,7 +219,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 	OBJECT_3D_INSTANCE *instance;
 	int control_type;
 
-	func_501870(model->cube, 0);
+	set_rigid_body_active(model->cube, 0);
 	stop_car_model(model);
 	control_type = ((CAR_ENTITY *)car_en->data)->control_type;
 	switch (control_type)
@@ -263,7 +263,7 @@ void gameplay_park_car(void *ptr)
 	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0;
 	int control_type;
 
-	func_501870(model->cube, 0);
+	set_rigid_body_active(model->cube, 0);
 	stop_car_model(model);
 	control_type = ((CAR_ENTITY *)car_en->data)->control_type;
 	switch (control_type)

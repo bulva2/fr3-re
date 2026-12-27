@@ -157,9 +157,9 @@ extern void create_car_sounds(ENTITY *car_en);
 extern void animate_car_object(ENTITY *car_en, float time);
 extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
 extern void func_4ea120(ENTITY *car_en);
-extern void func_4fdad0(ENTITY *car_en, int position);
+extern void set_physics_input_data(ENTITY *car_en, int position);
 extern struct CAR_CONTROL_STRUCT *create_car_model(ENTITY *car_en, void *physics_object);
-extern void *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_id_number id, int a, object_3d_id_number database_id);
+extern void *create_rigid_body(char *name, ENTITY *en, int type, int index, object_3d_id_number id, int a, object_3d_id_number database_id);
 extern void integrate_car_model(void *control, VECTOR *position, VECTOR *velocity, VECTOR *momentum, VECTOR *angular_momentum,
 	VIEWPOINT *rotation, float time);
 extern void initialise_car_entity(ENTITY *en);
@@ -178,7 +178,7 @@ extern struct CAR_LIGHT_STRUCT *init_light_flare_list(INSTANCE_3D *instance, cha
 extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_racing_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
@@ -450,7 +450,7 @@ void initialise_car_physics(ENTITY *car_en, int position)
 
 	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->body;
 	((CAR_ENTITY *)car_en->data)->data_10 = position;
-	func_4fdad0(car_en, position);
+	set_physics_input_data(car_en, position);
 	id = ((CAR_ENTITY *)car_en->data)->object_id;
 	switch (((CAR_ENTITY *)car_en->data)->control_type)
 	{
@@ -461,7 +461,7 @@ void initialise_car_physics(ENTITY *car_en, int position)
 			safe_sprintf(name, sizeof(name), "AI Controlled Car");
 			break;
 	}
-	((CAR_ENTITY *)car_en->data)->data_c0 = create_car_model(car_en, func_4fa250(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
+	((CAR_ENTITY *)car_en->data)->data_c0 = create_car_model(car_en, create_rigid_body(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
 }
 
 // FUNCTION: 0x4decc0

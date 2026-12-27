@@ -95,10 +95,10 @@ typedef struct
 } CAR_BODY;
 
 extern TRACK_DATA *do_not_use_externd_ai_track;
-extern float data_5948a4;							/* the physics time step */
+extern float rigid_body_delta_time;							/* the physics time step */
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
+extern float normalise_interpolant(float interpolant);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
@@ -793,7 +793,7 @@ int behave_reverse(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action
 		tangent.y = do_not_use_externd_ai_track->tangents[current_vertex].y;
 		tangent.z = do_not_use_externd_ai_track->tangents[current_vertex].z;
 		tangent.w = do_not_use_externd_ai_track->tangents[current_vertex].w;
-		timer -= data_5948a4;
+		timer -= rigid_body_delta_time;
 		if (!(vector_xyz_dot_product_function(car_zv, &tangent) > 0.92f))
 		{
 			float scale;

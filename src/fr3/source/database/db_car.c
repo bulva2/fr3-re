@@ -21,8 +21,8 @@
 
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
-extern int data_594888;
-extern float data_5948c0;
+extern int rigid_body_simulation_frequency;
+extern float physics_air_density;
 extern struct DATABASE_BRAKE_STRUCT *get_database_brake_data(char *name);
 extern struct DATABASE_CAR_SOUND_STRUCT *get_database_car_sound_data(char *name);
 extern struct DATABASE_CONTROL_STRUCT *get_database_control_data(char *name);
@@ -409,7 +409,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 		tyre_data = car_data->front_tyre;
 	else
 		tyre_data = car_data->back_tyre;
-	wind_force = 0.5f * data_5948c0 * (top_speed * top_speed);
+	wind_force = 0.5f * physics_air_density * (top_speed * top_speed);
 	car_mass = car_data->body->overall_mass;
 	car_mass += car_data->setup->mass.mass;
 	model_relative_wind_direction.x = 0.0f;
@@ -475,7 +475,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	slip_value += slip_index - 2;
 	tyre_rpm = top_speed * 60.0f / (tyre_data->radius * TWO_PI);
 	delta_tyre_rpm = slip_value * 0.1f * tyre_rpm;
-	delta_time = 1.0f / data_594888;
+	delta_time = 1.0f / rigid_body_simulation_frequency;
 	angular_accel = delta_tyre_rpm * (1.0f / 60.0f) / delta_time;
 	wheel_power = angular_accel * tyre_data->mass;
 	switch (car_data->gearbox->drive_type)

@@ -108,7 +108,7 @@ typedef struct
 } NETWORK_CONTROL;
 
 extern CAR_STATE car_states[];
-extern float data_5948a4;					/* the physics time step */
+extern float rigid_body_delta_time;					/* the physics time step */
 extern int data_5925e8;						/* the seed of a second random number generator, see random.h */
 
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
@@ -124,7 +124,7 @@ extern float get_racing_line_offset_from_interpolant(float interpolant, int vert
 extern float get_offset_from_racing_line(float interpolant, int vertex, VECTOR *position);
 extern float get_model_max_steering_angle(struct DATABASE_CONTROL_STRUCT *control, float speed);
 extern void stop_car_model(CAR_MODEL_CONTROL *model);
-extern void func_501870(void *cube, int a);
+extern void set_rigid_body_active(void *cube, int a);
 extern float func_492ae0(void);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(ENTITY *en), void *user_variable);
@@ -175,7 +175,7 @@ void update_car_entity_fn(ENTITY *en)
 		return;
 	}
 	if (CAR_DATA(en)->data_1f4 != 1 && func_49c660() == 3)
-		raw->race_time += data_5948a4;
+		raw->race_time += rigid_body_delta_time;
 	if (raw->update_function)
 		raw->update_function(en);
 	update_car_boost_strength(en);
@@ -204,7 +204,7 @@ void update_car_entity_fn(ENTITY *en)
 			position.z = viewpoint.position.z;
 			position.w = viewpoint.position.w;
 			if (raw->network_time_length > 0.0f)
-				time = data_5948a4 / raw->network_time_length;
+				time = rigid_body_delta_time / raw->network_time_length;
 			else
 				time = 0.0f;
 			raw->network_time += time;
@@ -212,7 +212,7 @@ void update_car_entity_fn(ENTITY *en)
 			slerp_quaternion(&rotation, &raw->network_start_rotation, &raw->network_rotation, raw->network_time);
 			convert_quaternion_to_matrix(&viewpoint, &rotation);
 			copy_matrix(&instance->vp, &viewpoint);
-			*(float *)&raw->data_128 += data_5948a4;
+			*(float *)&raw->data_128 += rigid_body_delta_time;
 			if (*(float *)&raw->data_128 >= 2.0f)
 			{
 				if (control->model->engine_running)
@@ -232,10 +232,10 @@ void update_car_entity_fn(ENTITY *en)
 				}
 				else
 				{
-					movement.x = raw->network_position_error.x * -(data_5948a4 * 2.0f);
-					movement.y = raw->network_position_error.y * -(data_5948a4 * 2.0f);
-					movement.z = raw->network_position_error.z * -(data_5948a4 * 2.0f);
-					movement.w = raw->network_position_error.w * -(data_5948a4 * 2.0f);
+					movement.x = raw->network_position_error.x * -(rigid_body_delta_time * 2.0f);
+					movement.y = raw->network_position_error.y * -(rigid_body_delta_time * 2.0f);
+					movement.z = raw->network_position_error.z * -(rigid_body_delta_time * 2.0f);
+					movement.w = raw->network_position_error.w * -(rigid_body_delta_time * 2.0f);
 					raw->network_position_correction.x += movement.x;
 					raw->network_position_correction.y += movement.y;
 					raw->network_position_correction.z += movement.z;
@@ -280,7 +280,7 @@ void update_car_entity_fn(ENTITY *en)
 	update_car_offsets(en);
 	if (CAR_DATA(en)->data_1f4 == 0 && func_49c660() == 3)
 	{
-		raw->lap_time += data_5948a4;
+		raw->lap_time += rigid_body_delta_time;
 		check_next_trigger(en, 0);
 		if (fn_get_entity_first_child[en->type][LIST_TYPE_GHOST](en, LIST_TYPE_GHOST) && get_car_passed_interpolant(en, 0.0f))
 			compare_and_set_current_ghost_record_with_best_ghost_record(en);
@@ -385,12 +385,12 @@ void update_car_boost_strength(ENTITY *car_en)
 	{
 		percentage = (speed - 15.0f) / 30.0f;
 		percentage = CLAMP(percentage, 0.0f, 1.0f);
-		strength += data_5948a4 * 4.0f;
+		strength += rigid_body_delta_time * 4.0f;
 		strength = MIN(strength, 1.0f);
 	}
 	else
 	{
-		strength -= data_5948a4;
+		strength -= rigid_body_delta_time;
 		strength = MAX(strength, 0.0f);
 	}
 	CAR_DATA(car_en)->data_220 = strength;
@@ -543,7 +543,7 @@ void func_4e0ca0(ENTITY *car_en)
 {
 	CAR_MODEL_CONTROL *control = CAR_CONTROL_DATA(car_en);
 
-	func_501870(control->model, 0);
+	set_rigid_body_active(control->model, 0);
 	stop_car_model(control);
 	assign_object_fader(car_en, 4, 1.0f, 1.0f, 0.5f, 1.0f, 0, 0);
 }
@@ -551,7 +551,7 @@ void func_4e0ca0(ENTITY *car_en)
 // FUNCTION: 0x4e0cf0
 void func_4e0cf0(ENTITY *car_en)
 {
-	func_501870(CAR_CONTROL_DATA(car_en)->model, 1);
+	set_rigid_body_active(CAR_CONTROL_DATA(car_en)->model, 1);
 	assign_object_fader(car_en, 2, 1.0f, 1.0f, 0.5f, 1.0f, func_4e0d40, car_en);
 }
 

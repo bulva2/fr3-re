@@ -39,7 +39,7 @@ typedef struct
 	float boost_power;
 } CAR_MODEL;
 
-extern float data_5948a4;							/* the physics time step */
+extern float rigid_body_delta_time;							/* the physics time step */
 
 extern int func_49c5b0(void);
 extern int func_49c5c0(void);
@@ -213,7 +213,7 @@ void racing_update_boost(ENTITY *car_en)
 				raw->boost_sound = update_any_sound(sound, position, velocity, 1.0f);
 		}
 		model->boost_power = BOOST_POWER;
-		boost_time -= data_5948a4;
+		boost_time -= rigid_body_delta_time;
 		((CAR_ENTITY *)car_en->data)->boost_time = MAX(boost_time, 0.0f);
 	}
 	else

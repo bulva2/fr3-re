@@ -235,7 +235,7 @@ void release_bloom_textures(void);
 void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offset, float u, float v, RGB_COLOUR colour, RGB_COLOUR specular);
 
 // FUNCTION: 0x44ad50
-void func_44ad50(void)
+void initialise_3d_special_effects_system(void)
 {
 	if (data_5b36f4.simultaneous_textures && data_5b36f4.hardware_transform && data_5b36f4.screen_surface)
 	{
@@ -247,13 +247,13 @@ void func_44ad50(void)
 	}
 	else
 	{
-		func_44aeb0(EFFECT_3D_HEAT_HAZE);
-		func_44aeb0(EFFECT_3D_DEPTH_OF_FIELD);
+		disable_3d_effects(EFFECT_3D_HEAT_HAZE);
+		disable_3d_effects(EFFECT_3D_DEPTH_OF_FIELD);
 	}
 }
 
 // FUNCTION: 0x44add0
-void func_44add0(void)
+void deinitialise_3d_special_effects_system(void)
 {
 	release_heat_haze_textures();
 	release_depth_of_field_textures();
@@ -261,7 +261,7 @@ void func_44add0(void)
 
 /* Draws the active effects and, last, a screen transition. */
 // FUNCTION: 0x44ade0
-void func_44ade0(float delta_time)
+void draw_3d_special_effects(float delta_time)
 {
 	if (data_5b36f4.screen_surface)
 	{
@@ -277,9 +277,9 @@ void func_44ade0(float delta_time)
 	}
 }
 
-/* Switches effects on, but not those that func_44aeb0 has disabled. */
+/* Switches effects on, but not those that disable_3d_effects has disabled. */
 // FUNCTION: 0x44ae50
-void func_44ae50(int effects)
+void set_3d_effects_active(int effects)
 {
 	if (!data_5b36f4.simultaneous_textures || !data_5b36f4.hardware_transform)
 		return;
@@ -289,17 +289,17 @@ void func_44ae50(int effects)
 
 /* Switches effects off. */
 // FUNCTION: 0x44ae90
-void func_44ae90(int effects)
+void set_3d_effects_inactive(int effects)
 {
 	active_3d_effects &= ~effects;
 }
 
 /* Disables effects for good: the player's graphics options, or the card can't draw them. */
 // FUNCTION: 0x44aeb0
-void func_44aeb0(int effects)
+void disable_3d_effects(int effects)
 {
 	disabled_3d_effects |= effects;
-	func_44ae90(effects);
+	set_3d_effects_inactive(effects);
 }
 
 // FUNCTION: 0x44aec0
@@ -325,8 +325,8 @@ void restore_3d_effect_textures(void)
 	create_bloom_textures();
 	if (screen_target_released)
 		create_screen_target();
-	func_44ae90(EFFECT_3D_HEAT_HAZE);
-	func_44ae90(EFFECT_3D_DEPTH_OF_FIELD);
+	set_3d_effects_inactive(EFFECT_3D_HEAT_HAZE);
+	set_3d_effects_inactive(EFFECT_3D_DEPTH_OF_FIELD);
 }
 
 // FUNCTION: 0x44af50
@@ -696,14 +696,14 @@ void draw_heat_haze(void)
 
 /* The strength of the heat haze. */
 // FUNCTION: 0x44bd00
-void func_44bd00(float strength)
+void set_heat_haze_strength(float strength)
 {
 	heat_haze_strength = strength;
 }
 
 /* The distance behind which the heat haze is seen. */
 // FUNCTION: 0x44bd10
-void func_44bd10(float depth)
+void set_heat_haze_depth(float depth)
 {
 	heat_haze_depth = depth;
 }
@@ -755,14 +755,14 @@ void release_depth_of_field_textures(void)
 
 /* The strength of the depth of field; the parameter isn't used. */
 // FUNCTION: 0x44be30
-void func_44be30(float strength)
+void set_depth_of_field_strength(float strength)
 {
 	depth_of_field_strength = 1.0f;
 }
 
 /* The distance from which the picture is blurred; the parameter isn't used. */
 // FUNCTION: 0x44be50
-void func_44be50(float depth)
+void set_depth_of_field_depth(float depth)
 {
 	depth_of_field_depth = 30.0f;
 }
@@ -967,7 +967,7 @@ void draw_shader_effect(float strength)
 /* Draws the screen on itself in a colour. Without rectangles it stays as it is; `source` is the part that is stretched over the whole
    screen, `offset` where the whole picture is drawn, `destination` a part that is drawn in its own place. */
 // FUNCTION: 0x44c560
-void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour)
+void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour)
 {
 	float u1;
 	RGB_COLOUR specular;
@@ -1110,9 +1110,9 @@ void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECT
 	draw_fullscreen_effect(screen_effect, 0, 1, 1, 0, EFFECT_SURFACE_1, EFFECT_SURFACE_SCREEN, 0);
 }
 
-/* Clears the copy of the screen that func_44c560 draws with. */
+/* Clears the copy of the screen that draw_screen_copy draws with. */
 // FUNCTION: 0x44c990
-void func_44c990(RGB_COLOUR colour)
+void clear_screen_copy(RGB_COLOUR colour)
 {
 	void *surface;
 	void *texture;
@@ -1144,14 +1144,14 @@ void func_44c990(RGB_COLOUR colour)
 
 /* Switches the bloom on; it takes effect when the textures are created. */
 // FUNCTION: 0x44ca60
-void func_44ca60(void)
+void enable_bloom(void)
 {
 	bloom_enabled = 1;
 }
 
 /* Switches the bloom off. */
 // FUNCTION: 0x44ca70
-void func_44ca70(void)
+void disable_bloom(void)
 {
 	bloom_enabled = 0;
 }
@@ -1225,7 +1225,7 @@ void release_bloom_textures(void)
 
 /* The bloom of bright surfaces: the picture, scaled by its alpha, is made smaller in four steps and added up again on the way back. */
 // FUNCTION: 0x44cc40
-void func_44cc40(RGB_COLOUR bloom_colour)
+void draw_bloom(RGB_COLOUR bloom_colour)
 {
 	int last_quad;
 	RGB_COLOUR colour;

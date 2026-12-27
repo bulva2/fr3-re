@@ -1,6 +1,6 @@
 /* \fr3\source\physics\physics.c: the rigid body system: the cars and the cubes obstacles borrow while they are knocked about. Works out the
    forces on every body, integrates them and calculates the grip of the tyres. Original range 0x4f9e30-0x501a94. Function names are FR2's or
-   TIR's where they have them; physics.h lists the ones other files call by address. */
+   TIR's where they have them. */
 
 #include <stddef.h>
 #include <string.h>
@@ -208,21 +208,21 @@ int rigid_body_created_count = 0;
 int rigid_body_count = 0;
 int rigid_body_frame_count = 0;
 int disable_all_physics_flag = 0;
-int data_594888 = 50;							/* rigid_body_simulation_frequency */
+int rigid_body_simulation_frequency = 50;
 float physics_sea_speed = 3.0f;					/* how fast the water carries bodies along, and how quickly they reach that speed */
 float physics_stream_speed = 18.0f;
 float physics_stream_strength = 0.02f;
 float physics_fast_stream_speed = 50.0f;
 float physics_fast_stream_strength = 0.1f;
 float one_over_physics_gravity = 0.0f;
-float data_5948a4 = 0.0f;						/* rigid_body_delta_time */
+float rigid_body_delta_time = 0.0f;
 float rigid_body_slow_motion = 1.0f;
-float data_5948ac = 0.0f;						/* one_over_rigid_body_delta_time */
+float one_over_rigid_body_delta_time = 0.0f;
 float physics_inertia_tensor_multiplier = 1.0f;
 float physics_friction_height = 0.9f;			/* where the tyres push the car: how far up to its centre of gravity, */
 float physics_friction_height_speed = 70.0f;	/* and the speed at which it is reached */
 float physics_gravity = 0.0f;
-float data_5948c0 = 1.0f;						/* physics_air_density */
+float physics_air_density = 1.0f;
 float physics_max_damping_speed = 60.0f;
 float data_5948c8 = 0.65f;						/* never used */
 float physics_max_slide_damping = 100.0f;
@@ -259,7 +259,7 @@ void integrate_vector(VECTOR *result, VECTOR *source1, VECTOR *source2, VECTOR *
 }
 
 // FUNCTION: 0x4f9f00
-void func_4f9f00(void)
+void initialise_rigid_body_system(void)
 {
 	char name[32];
 	int loop;
@@ -276,11 +276,11 @@ void func_4f9f00(void)
 	rigid_body_active_count = 0;
 	rigid_body_created_count = 0;
 	rigid_body_count = 0;
-	func_501a00(0);
+	set_rigid_body_frame_count(0);
 	set_physics_gravity(12.753f);
 	rigid_body_frame_count = 0;
-	data_5948c0 = 1.0f;
-	func_501930(1.0f / data_594888);
+	physics_air_density = 1.0f;
+	set_rigid_body_delta_time(1.0f / rigid_body_simulation_frequency);
 	initialise_physics_collision_system();
 	initialise_physics_constraints();
 	physics_vehicle_min_damping.x = 0.85f;
@@ -300,7 +300,7 @@ void func_4f9f00(void)
 }
 
 // FUNCTION: 0x4fa070
-void func_4fa070(void)
+void deinitialise_rigid_body_system(void)
 {
 	int loop;
 
@@ -318,7 +318,7 @@ void func_4fa070(void)
 // FUNCTION: 0x4fa0c0
 void func_4fa0c0(void)
 {
-	func_5019d0(0);
+	set_disable_all_physics_flag(0);
 }
 
 // FUNCTION: 0x4fa0d0
@@ -338,7 +338,7 @@ void destroy_all_rigid_bodies(void)
 
 /* Lets the cars settle on their wheels before a race, for three seconds. */
 // FUNCTION: 0x4fa120
-void func_4fa120(void)
+void pre_iterate_physics(void)
 {
 	float wheel_position[NUMBER_OF_WHEELS];
 	float pre_iterations;
@@ -348,11 +348,11 @@ void func_4fa120(void)
 
 	set_physics_system_state(PHYSICS_SYSTEM_STATE_PRE_ITERATING);
 	set_game_delta_time(1.0f / 30.0f);
-	func_501930(1.0f / data_594888);
-	for (pre_iterations = 3.0f / data_5948a4; pre_iterations > 0.0f; pre_iterations -= 1.0f)
+	set_rigid_body_delta_time(1.0f / rigid_body_simulation_frequency);
+	for (pre_iterations = 3.0f / rigid_body_delta_time; pre_iterations > 0.0f; pre_iterations -= 1.0f)
 	{
-		func_4fd2e0(0);
-		func_4fd850(0, 0);
+		update_physics_pre_stage(0);
+		update_rigid_bodies(0, 0);
 		update_car_model(0);
 	}
 	for (player_loop = 0; player_loop < NUMBER_OF_PLAYERS; player_loop++)
@@ -390,7 +390,7 @@ void func_4fa120(void)
 	SET_POINT_POSITION(rb, 7, depth, (rb)->x_max, (rb)->y_max, (rb)->z_min)
 
 // FUNCTION: 0x4fa250
-RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_id_number object_id, int inertial_mass_type,
+RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, object_3d_id_number object_id, int inertial_mass_type,
 	object_3d_id_number new_object_3d_id)
 {
 	PHYSICS_DATA *physics_data;
@@ -625,7 +625,7 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 	initialise_rigid_body(new_rb, en, object_id, inertial_mass_type, material_data);
 	physics_data->rigid_body_list_index = get_rigid_body_list_index(new_rb);
 	rigid_body_created_count++;
-	func_501870(new_rb, 1);
+	set_rigid_body_active(new_rb, 1);
 	return new_rb;
 }
 
@@ -761,7 +761,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 		case RIGID_BODY_TYPE_CAR:
 			break;
 	}
-	func_500dd0(rb, car_states[rb->id].point_mass_list, en);
+	calculate_centre_of_mass_and_inertia_tensor(rb, car_states[rb->id].point_mass_list, en);
 	switch (rb->type)
 	{
 		case RIGID_BODY_TYPE_CONE:
@@ -919,7 +919,7 @@ void destroy_rigid_body(void *rb_data)
 	rigid_body_count--;
 	set_physics_input_data_flag(destroy_rb->id, 0);
 	clear_physics_input_data(destroy_rb->id, 1);
-	func_501870(destroy_rb, 0);
+	set_rigid_body_active(destroy_rb, 0);
 	if (destroy_rb->name)
 		safe_free(get_game_memory_pool(PHYSICS_POOL), destroy_rb->name);
 	if (destroy_rb->body_data || destroy_rb->simple_body_data)
@@ -980,7 +980,7 @@ void destroy_rigid_body(void *rb_data)
 	VERIFY_COMPONENT(z_, limit, reset) \
 	if (changed) \
 	{ \
-		func_501870(rb, 0); \
+		set_rigid_body_active(rb, 0); \
 		if ((rb)->type == RIGID_BODY_TYPE_CAR) \
 			VECTOR_SET((rb)->body_data->member[0], x_, y_, z_, 0.0f); \
 		else \
@@ -1022,7 +1022,7 @@ void verify_rigid_bodies(void)
 
 /* Turns what depends on the bodies' attitudes for the next step. */
 // FUNCTION: 0x4fd2e0
-void func_4fd2e0(int iteration)
+void update_physics_pre_stage(int iteration)
 {
 	int list_loop;
 	LINKED_LIST_ELEMENT *list_element;
@@ -1074,7 +1074,7 @@ void func_4fd2e0(int iteration)
 			switch (rb->type)
 			{
 				case RIGID_BODY_TYPE_CUBE:
-					pre_check_cube_with_ground(rb, data_5948a4);
+					pre_check_cube_with_ground(rb, rigid_body_delta_time);
 					break;
 				case RIGID_BODY_TYPE_SPHERE:
 				{
@@ -1095,7 +1095,7 @@ void func_4fd2e0(int iteration)
 					break;
 				}
 				case RIGID_BODY_TYPE_CAR:
-					pre_check_vehicle_with_ground(rb, data_5948a4);
+					pre_check_vehicle_with_ground(rb, rigid_body_delta_time);
 					break;
 			}
 			if (!iteration)
@@ -1109,7 +1109,7 @@ void func_4fd2e0(int iteration)
 }
 
 // FUNCTION: 0x4fd850
-void func_4fd850(int iteration, int number_of_iterations)
+void update_rigid_bodies(int iteration, int number_of_iterations)
 {
 	LINKED_LIST_ELEMENT *list_element;
 	RIGID_BODY *rb;
@@ -1117,7 +1117,7 @@ void func_4fd850(int iteration, int number_of_iterations)
 	int loop;
 
 	func_49c790();
-	delta_time = data_5948a4;
+	delta_time = rigid_body_delta_time;
 	rigid_body_frame_count++;
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
@@ -1184,7 +1184,7 @@ void func_4fd850(int iteration, int number_of_iterations)
 }
 
 // FUNCTION: 0x4fdad0
-void func_4fdad0(ENTITY *car_en, int physics_id)
+void set_physics_input_data(ENTITY *car_en, int physics_id)
 {
 	DATABASE_MATERIAL *material_data;
 	ENTITY *driver_en;
@@ -1371,7 +1371,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 							direction.w = -direction.w;
 							force = physics_sea_speed - vector_xyz_dot_product_function(&velocity, &direction);
 							force *= rb->mass;
-							func_4fe5c0(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
+							add_dynamic_force(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
 						}
 						break;
 					case TRACK_SURFACE_TYPE_STREAM_PACIFIC:
@@ -1384,7 +1384,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 						vector_xyz_safe_normalise_function(&direction, &direction);
 						force = physics_stream_speed - vector_xyz_dot_product_function(&velocity, &direction);
 						force = force * physics_stream_strength * rb->mass;
-						func_4fe5c0(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
+						add_dynamic_force(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
 						break;
 					case TRACK_SURFACE_TYPE_STREAM_FAST_PACIFIC:
 						if (rb->type != RIGID_BODY_TYPE_CAR || loop <= 1)
@@ -1398,7 +1398,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 							vector_xyz_safe_normalise_function(&direction, &direction);
 							force = physics_fast_stream_speed - vector_xyz_dot_product_function(&velocity, &direction);
 							force = force * physics_fast_stream_strength * rb->mass;
-							func_4fe5c0(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
+							add_dynamic_force(&rb->collision_points[loop].world_position, &direction, force, PHYSICS_FORCE_GAMEPLAY, rb);
 						}
 						break;
 				}
@@ -1421,7 +1421,7 @@ void apply_forces(RIGID_BODY *rb)
 
 	VECTOR_COPY(position, rb->world_centre_of_gravity);
 	VECTOR_SET(direction, 0.0f, -1.0f, 0.0f, 0.0f);
-	func_4fe5c0(&position, &direction, physics_gravity * rb->mass, PHYSICS_FORCE_GRAVITY, rb);
+	add_dynamic_force(&position, &direction, physics_gravity * rb->mass, PHYSICS_FORCE_GRAVITY, rb);
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
@@ -1437,7 +1437,7 @@ void apply_forces(RIGID_BODY *rb)
 				application_point.x = rb->collision_points[loop].wheel_data->original_position.x;
 				multiply_3d_matrix_vector(&application_point, &rb->body_data->attitude[0], &application_point);
 				cosine = vector_xyz_dot_product_function(&rb->attitude->yv, &rb->collision_points[loop].terrain_normal);
-				func_4fe5c0(&application_point, &rb->attitude->yv, cosine * total_spring_force, PHYSICS_FORCE_SPRING_TENSION, rb);
+				add_dynamic_force(&application_point, &rb->attitude->yv, cosine * total_spring_force, PHYSICS_FORCE_SPRING_TENSION, rb);
 			}
 		}
 	}
@@ -1445,7 +1445,7 @@ void apply_forces(RIGID_BODY *rb)
 
 /* Pushes a body at a point, given relative to its position. */
 // FUNCTION: 0x4fe5c0
-void func_4fe5c0(VECTOR *position, VECTOR *direction, float force, int type, RIGID_BODY *rb)
+void add_dynamic_force(VECTOR *position, VECTOR *direction, float force, int type, RIGID_BODY *rb)
 {
 	VECTOR torque;
 	VECTOR force_direction;
@@ -1976,7 +1976,7 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		{
 			static_z_fmax = angular_velocity - forward_velocity;
 			static_z_fmax = (float)fabs(static_z_fmax);
-			static_z_fmax *= data_5948ac;
+			static_z_fmax *= one_over_rigid_body_delta_time;
 			static_slip_ratio = collision_point->wheel_data->slip_ratio;
 			static_raw_slip_ratio = z_sign * static_slip_ratio;
 			static_raw_slip_angle = 0.0f;
@@ -1984,7 +1984,7 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 			static_combined_slip_angle = 0.0f;
 			static_z_fmax *= rb->mass;
 			static_combined_slip_ratio = get_longitudinal_combined_value(static_slip_ratio, 0.0f, physics_data->tyre_data[collision_point->id]);
-			force = vector_xyz_dot_product_function(&body_velocity, &collision_point->wheel_data->world_friction_attitude.xv) * data_5948ac *
+			force = vector_xyz_dot_product_function(&body_velocity, &collision_point->wheel_data->world_friction_attitude.xv) * one_over_rigid_body_delta_time *
 				rb->mass * 0.25f;
 			static_model_total_force.x = force;
 			static_model_total_force.y = 0.0f;
@@ -2025,11 +2025,11 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		rpm_factor = (float)fabs(collision_point->wheel_data->rpm) * (1.0f / 300.0f);
 		rpm_factor = CLAMP(rpm_factor, 0.0f, 1.0f);
 		max_lat_force = (float)fabs(vector_xyz_dot_product_function(&collision_point->wheel_data->world_friction_attitude.xv, &body_velocity) * mass *
-			data_5948ac);
+			one_over_rigid_body_delta_time);
 		max_lat_force = MIN(x_fmax, max_lat_force);
-		max_long_force = (float)fabs((angular_velocity - forward_velocity) * mass * data_5948ac);
+		max_long_force = (float)fabs((angular_velocity - forward_velocity) * mass * one_over_rigid_body_delta_time);
 		max_long_force = MIN(z_fmax, max_long_force);
-		min_long_force = (float)fabs((angular_velocity - forward_velocity) * tyre_data->mass * data_5948ac);
+		min_long_force = (float)fabs((angular_velocity - forward_velocity) * tyre_data->mass * one_over_rigid_body_delta_time);
 		min_long_force = (rpm_factor * 2.0f + 1.0f) * min_long_force;
 		min_long_force *= tyre_data->radius;
 		min_long_force = MIN(max_long_force, min_long_force);
@@ -2049,7 +2049,7 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		VECTOR_SCALE_ADD(application_point, rb->attitude->yv, height, collision_point->world_position);
 		side *= speed_factor;
 		VECTOR_ADD_SCALED(application_point, rb->attitude->xv, -side);
-		func_4fe5c0(&application_point, &world_force, -1.0f, collision_point->force_type, rb);
+		add_dynamic_force(&application_point, &world_force, -1.0f, collision_point->force_type, rb);
 	}
 }
 
@@ -2086,7 +2086,7 @@ void calculate_spring_forces(RIGID_BODY *rb, int initial_index, int source_index
 }
 
 // FUNCTION: 0x500dd0
-void func_500dd0(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *car_en)
+void calculate_centre_of_mass_and_inertia_tensor(RIGID_BODY *rb, PHYSICS_POINT_MASS *point_mass_list, ENTITY *car_en)
 {
 	float y_axis;
 	VIEWPOINT attitude;
@@ -2201,7 +2201,7 @@ float calculate_tyre_friction_max(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 	overall_area_effect = (1.0f - area_factor) * max_width + (1.0f - max_width);
 	load_array = get_tyre_vertical_load(tyre_data);
 	load_index = mass * 0.01f;
-	vertical_load = func_501a10(load_array, load_index, NUMBER_OF_VERTICAL_LOADS);
+	vertical_load = get_interpolated_graph_value(load_array, load_index, NUMBER_OF_VERTICAL_LOADS);
 	vertical_load *= 100.0f;
 	friction_max = collision_point->wheel_data->magic_grip_number * collision_point->terrain_normal.y * (area * 5.4f + 0.8f);
 	if (physics_friction_degrade_value > 0.0f)
@@ -2364,13 +2364,13 @@ void set_physics_system_state(PHYSICS_SYSTEM_STATE state)
 }
 
 // FUNCTION: 0x501860
-PHYSICS_SYSTEM_STATE func_501860(void)
+PHYSICS_SYSTEM_STATE get_physics_system_state(void)
 {
 	return physics_system_state;
 }
 
 // FUNCTION: 0x501870
-void func_501870(RIGID_BODY *rb, int flag)
+void set_rigid_body_active(RIGID_BODY *rb, int flag)
 {
 	PHYSICS_DATA *physics_data = PHYSICS_DATA_PTR(rb->id);
 	int index = physics_data->rigid_body_list_index;
@@ -2404,13 +2404,13 @@ void func_501920(RIGID_BODY *rb, int flag)
 }
 
 // FUNCTION: 0x501930
-void func_501930(float time)
+void set_rigid_body_delta_time(float time)
 {
-	data_5948a4 = time / rigid_body_slow_motion;
-	if (data_5948a4 != 0.0f)
-		data_5948ac = 1.0f / data_5948a4;
+	rigid_body_delta_time = time / rigid_body_slow_motion;
+	if (rigid_body_delta_time != 0.0f)
+		one_over_rigid_body_delta_time = 1.0f / rigid_body_delta_time;
 	else
-		data_5948ac = MAX_FLOAT;
+		one_over_rigid_body_delta_time = MAX_FLOAT;
 }
 
 // FUNCTION: 0x501970
@@ -2433,38 +2433,38 @@ int get_physics_input_data_flag(int physics_id)
 }
 
 // FUNCTION: 0x5019c0
-LINKED_LIST *func_5019c0(int index)
+LINKED_LIST *get_rigid_body_list(int index)
 {
 	return rigid_body_list[index];
 }
 
 // FUNCTION: 0x5019d0
-void func_5019d0(int flag)
+void set_disable_all_physics_flag(int flag)
 {
 	disable_all_physics_flag = flag;
 }
 
 // FUNCTION: 0x5019e0
-int func_5019e0(void)
+int get_disable_all_physics_flag(void)
 {
 	return disable_all_physics_flag;
 }
 
 // FUNCTION: 0x5019f0
-int func_5019f0(void)
+int get_rigid_body_frame_count(void)
 {
 	return rigid_body_frame_count;
 }
 
 // FUNCTION: 0x501a00
-void func_501a00(int count)
+void set_rigid_body_frame_count(int count)
 {
 	rigid_body_frame_count = count;
 }
 
 /* The value between two entries of a table. */
 // FUNCTION: 0x501a10
-float func_501a10(float *graph_array, float value, int number_of_indices)
+float get_interpolated_graph_value(float *graph_array, float value, int number_of_indices)
 {
 	int index = value;
 	float interpolant;

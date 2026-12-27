@@ -61,8 +61,8 @@ extern void destroy_loading_screen_graphics(void);
 extern void start_loading_screen(float a, int b);
 extern void func_4f8000(void);
 extern void func_4f8010(void);
-extern void func_4f9f00(void);
-extern void func_4fa070(void);
+extern void initialise_rigid_body_system(void);
+extern void deinitialise_rigid_body_system(void);
 extern void initialise_car_model_system(void);
 extern void deinitialise_car_model_system(void);
 extern void initialise_replay_system(void);
@@ -113,7 +113,7 @@ void initialise_game_systems(void)
 	initialise_ui_system(1710);
 	ui_set_master_viewport(0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
 	initialise_game_render_set(GAME_RENDER_SET_TYPE_EMPTY);
-	func_4f9f00();
+	initialise_rigid_body_system();
 	initialise_car_model_system();
 	initialise_unlocking_list();
 	initialise_objective_list();
@@ -141,7 +141,7 @@ void deinitialise_game_systems(void)
 	deinitialise_unlocking_list();
 	deinitialise_objective_list();
 	deinitialise_car_model_system();
-	func_4fa070();
+	deinitialise_rigid_body_system();
 	destroy_render_lists();
 	deinitialise_ui_objects();
 	deinitialise_application_ui_system();

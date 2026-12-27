@@ -98,10 +98,10 @@ typedef struct
 	int unknown_158[2];
 } CAR_MODEL;
 
-extern float data_5948a4;
+extern float rigid_body_delta_time;
 extern float get_game_loop_time(void);
 extern char *func_49c580(void);
-extern int func_5019f0(void);
+extern int get_rigid_body_frame_count(void);
 
 static char model_buffer_offset[32];
 int model_buffer_index = 0;
@@ -115,11 +115,11 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	int loop;
 	int wheel_loop;
 
-	log_printf(filename, "Dumping Model %d, game_time %f, rb_delta_time %f", car_model, get_game_loop_time(), data_5948a4);
-	log_printf(filename, "Frame %d : Dumping MODEL %d [%s : car %s], game_time %.20f, rb_delta_time %.20f", func_5019f0(), car_model,
+	log_printf(filename, "Dumping Model %d, game_time %f, rb_delta_time %f", car_model, get_game_loop_time(), rigid_body_delta_time);
+	log_printf(filename, "Frame %d : Dumping MODEL %d [%s : car %s], game_time %.20f, rb_delta_time %.20f", get_rigid_body_frame_count(), car_model,
 		car_model->physics ? car_model->physics->name : "No Physics",
 		car_model->physics && car_model->physics->entity ? entity_type_database[car_model->physics->entity->type].name : "NONE", get_game_loop_time(),
-		data_5948a4);
+		rigid_body_delta_time);
 	log_printf(filename, "Track %s, No_of_cars %d, No_of_players %d, position %d", func_49c580(), get_entity_list_size(get_session_entity(), LIST_TYPE_SESSION_CAR),
 		((SESSION_ENTITY *)get_session_entity()->data)->number_of_players,
 		car_model->physics && car_model->physics->entity ? ((CAR_ENTITY *)car_model->physics->entity->data)->position : 0);

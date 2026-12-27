@@ -28,8 +28,8 @@ extern void set_transition_speed(float speed);
 extern void set_transition_value(float value);
 extern int update_transition(int next_state);
 extern void set_d3d_texture_stage_state(int a, int b, int c);
-extern void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour);
-extern void func_44c990(RGB_COLOUR colour);
+extern void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour);
+extern void clear_screen_copy(RGB_COLOUR colour);
 
 void draw_transition_value_fade(void);
 void draw_transition_pulse(void);
@@ -154,7 +154,7 @@ void draw_transition_value_fade(void)
 	colour.g = 255;
 	colour.b = 255;
 	colour.a = alpha;
-	func_44c560(NULL, NULL, NULL, colour);
+	draw_screen_copy(NULL, NULL, NULL, colour);
 }
 
 // FUNCTION: 0x429390
@@ -170,7 +170,7 @@ void draw_transition_pulse(void)
 	colour.b = 255;
 	alpha = level * 255.0f;
 	colour.a = alpha;
-	func_44c560(NULL, NULL, NULL, colour);
+	draw_screen_copy(NULL, NULL, NULL, colour);
 }
 
 // FUNCTION: 0x429400
@@ -186,7 +186,7 @@ void draw_transition_fade(int white)
 		colour.g = level;
 		colour.b = level;
 		colour.a = 255;
-		func_44c560(NULL, NULL, NULL, colour);
+		draw_screen_copy(NULL, NULL, NULL, colour);
 	}
 	else
 	{
@@ -194,7 +194,7 @@ void draw_transition_fade(int white)
 		colour.g = 0;
 		colour.b = 0;
 		colour.a = level;
-		func_44c560(NULL, NULL, NULL, colour);
+		draw_screen_copy(NULL, NULL, NULL, colour);
 	}
 }
 
@@ -220,7 +220,7 @@ void draw_transition_slide(float x_direction, float y_direction)
 	rectangle.y1 = y;
 	rectangle.x2 = x + application_video_width;
 	rectangle.y2 = y + application_video_height;
-	func_44c560(NULL, &rectangle, NULL, colour);
+	draw_screen_copy(NULL, &rectangle, NULL, colour);
 }
 
 // FUNCTION: 0x429520
@@ -253,7 +253,7 @@ void draw_transition_wipe(int x_direction, int y_direction)
 	rectangle.y1 = y1;
 	rectangle.x2 = x2;
 	rectangle.y2 = y2;
-	func_44c560(NULL, NULL, &rectangle, colour);
+	draw_screen_copy(NULL, NULL, &rectangle, colour);
 }
 
 // FUNCTION: 0x4295f0
@@ -281,7 +281,7 @@ void draw_transition_zoom(void)
 	rectangle.y1 = y1;
 	rectangle.x2 = x2;
 	rectangle.y2 = y2;
-	func_44c560(NULL, NULL, &rectangle, colour);
+	draw_screen_copy(NULL, NULL, &rectangle, colour);
 }
 
 // FUNCTION: 0x4296b0
@@ -309,7 +309,7 @@ void draw_transition_open(void)
 	rectangle.y1 = y1;
 	rectangle.x2 = x2;
 	rectangle.y2 = y2;
-	func_44c560(NULL, NULL, &rectangle, colour);
+	draw_screen_copy(NULL, NULL, &rectangle, colour);
 }
 
 // FUNCTION: 0x429740
@@ -336,12 +336,12 @@ void draw_transition_close(void)
 	rectangle.y1 = y1;
 	rectangle.x2 = x2;
 	rectangle.y2 = y2;
-	func_44c560(NULL, NULL, &rectangle, colour);
+	draw_screen_copy(NULL, NULL, &rectangle, colour);
 	x1 = application_video_width - x2;
 	x2 = application_video_width;
 	rectangle.x1 = x1;
 	rectangle.x2 = x2;
-	func_44c560(NULL, NULL, &rectangle, colour);
+	draw_screen_copy(NULL, NULL, &rectangle, colour);
 }
 
 // FUNCTION: 0x4297d0
@@ -357,7 +357,7 @@ void draw_transition_source_rectangle(void)
 
 	get_transition_screen_rectangle(&x1, &y1, &x2, &y2, &clear);
 	if (clear)
-		func_44c990(sys_col_black);
+		clear_screen_copy(sys_col_black);
 	colour.r = 255;
 	colour.g = 255;
 	colour.b = 255;
@@ -368,7 +368,7 @@ void draw_transition_source_rectangle(void)
 	rectangle.y2 = y2;
 	set_d3d_texture_stage_state(0, 5, 2);
 	set_d3d_texture_stage_state(0, 6, 2);
-	func_44c560(&rectangle, NULL, NULL, colour);
+	draw_screen_copy(&rectangle, NULL, NULL, colour);
 }
 
 // FUNCTION: 0x429860
@@ -388,10 +388,10 @@ void draw_transition_destination_rectangle(void)
 	colour.a = 255;
 	get_transition_screen_rectangle(&x1, &y1, &x2, &y2, &clear);
 	if (clear)
-		func_44c990(sys_col_black);
+		clear_screen_copy(sys_col_black);
 	rectangle.x1 = x1;
 	rectangle.y1 = y1;
 	rectangle.x2 = x2;
 	rectangle.y2 = y2;
-	func_44c560(NULL, NULL, &rectangle, colour);
+	draw_screen_copy(NULL, NULL, &rectangle, colour);
 }

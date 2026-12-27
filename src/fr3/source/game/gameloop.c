@@ -56,10 +56,10 @@ extern void sort_session_cars(void);
 extern void update_session_car_translucencies(void);
 extern void fade_network_cars(void);
 extern void calculate_ai_car_catchup_values(void);
-extern void func_4fd2e0(int iteration);
-extern void func_4fd850(int iteration, int number_of_iterations);
-extern int func_5019e0(void);
-extern void func_505c70(void);
+extern void update_physics_pre_stage(int iteration);
+extern void update_rigid_bodies(int iteration, int number_of_iterations);
+extern int get_disable_all_physics_flag(void);
+extern void collision_check_rigid_body_and_obstacle_entities(void);
 extern void func_506790(void);
 extern void func_5151e0(float delta_time);
 extern void update_hud(void);
@@ -175,11 +175,11 @@ void game_inner_loop(int update_visual, int update_entity)
 		int gameloop_rb_iterations = gameloop_get_rigid_body_iterations();
 		int gameloop_rb_count = 0;
 
-		if (!func_5019e0())
+		if (!get_disable_all_physics_flag())
 			while (gameloop_rb_count < gameloop_rb_iterations)
 			{
-				func_4fd2e0(gameloop_rb_count);
-				func_4fd850(gameloop_rb_count, gameloop_rb_iterations);
+				update_physics_pre_stage(gameloop_rb_count);
+				update_rigid_bodies(gameloop_rb_count, gameloop_rb_iterations);
 				update_car_model(gameloop_rb_count);
 				update_entities(ENTITY_SUB_TYPE_UPDATE_CAR);
 				update_entities(ENTITY_SUB_TYPE_UPDATE_DRIVER);
@@ -188,10 +188,10 @@ void game_inner_loop(int update_visual, int update_entity)
 		game_loop_time = game_delta_time + game_loop_time;
 		update_entities(ENTITY_SUB_TYPE_UPDATE_GHOST);
 		update_entities(ENTITY_SUB_TYPE_UPDATE_MISC);
-		if (!func_5019e0())
+		if (!get_disable_all_physics_flag())
 		{
 			update_entities(ENTITY_SUB_TYPE_UPDATE_OBSTACLE);
-			func_505c70();
+			collision_check_rigid_body_and_obstacle_entities();
 			update_entities(ENTITY_SUB_TYPE_UPDATE_BONUS);
 			func_506790();
 		}

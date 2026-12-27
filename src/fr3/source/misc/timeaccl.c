@@ -29,13 +29,13 @@ typedef struct REPLAY_STATE
 	int mode;
 } REPLAY_STATE;
 
-extern int data_594888;
+extern int rigid_body_simulation_frequency;
 extern float frame_time;
 extern REPLAY_STATE *replay;
 extern int get_display_refresh_rate(void);
 extern int func_49c5c0(void);
 extern void gameflow_unpause_race(void);
-extern void func_501930(float delta_time);
+extern void set_rigid_body_delta_time(float delta_time);
 extern int get_replay_mode(void);
 extern void set_replay_state(int mode);
 extern int get_replay_state(void);
@@ -109,7 +109,7 @@ void initialise_time_acceleration_system(void)
 	{
 		if (fixed_frame_rates[loop].frame_rate != 0.0f)
 		{
-			int iterations = ceil(data_594888 / fixed_frame_rates[loop].frame_rate);
+			int iterations = ceil(rigid_body_simulation_frequency / fixed_frame_rates[loop].frame_rate);
 			float delta_time;
 			int ticks;
 
@@ -230,13 +230,13 @@ void set_time_acceleration(float time_accel)
 		one_over_time_acceleration = 0.0f;
 		set_game_delta_time(0.0f);
 		stop_time_acceleration_forces();
-		func_501930(0.0f);
+		set_rigid_body_delta_time(0.0f);
 	}
 	else
 	{
 		one_over_time_acceleration = 1.0f / t;
 		set_game_delta_time(frame_time);
-		func_501930(1.0f / data_594888);
+		set_rigid_body_delta_time(1.0f / rigid_body_simulation_frequency);
 		time_acceleration_events();
 	}
 }
@@ -365,12 +365,12 @@ void game_delta_time_end_frame(void)
 	if (time_acceleration < 1.0f)
 	{
 		set_game_delta_time(fixed_frame_rates[fixed_frame_rate_index].delta_time * time_acceleration);
-		func_501930(fixed_frame_rates[fixed_frame_rate_index].iteration_delta_time * time_acceleration);
+		set_rigid_body_delta_time(fixed_frame_rates[fixed_frame_rate_index].iteration_delta_time * time_acceleration);
 	}
 	else
 	{
 		set_game_delta_time(fixed_frame_rates[fixed_frame_rate_index].delta_time);
-		func_501930(fixed_frame_rates[fixed_frame_rate_index].iteration_delta_time);
+		set_rigid_body_delta_time(fixed_frame_rates[fixed_frame_rate_index].iteration_delta_time);
 	}
 }
 

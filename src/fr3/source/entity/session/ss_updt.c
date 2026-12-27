@@ -17,8 +17,8 @@ extern int func_493660(int *data);
 extern void func_492fd0(void);
 extern void error_screen_events(void);
 extern int get_ui_error_screen_drawable(void);
-extern void func_5019d0(int a);
-extern void func_501a00(int a);
+extern void set_disable_all_physics_flag(int a);
+extern void set_rigid_body_frame_count(int a);
 extern void start_replay_playback(void);
 extern int get_replay_state(void);
 extern void start_replay_recording(void);
@@ -119,7 +119,7 @@ void give_session_cars_to_computer(ENTITY *session)
 		control->data_12 = 1;
 		model_hand_brake_on(control, 0);
 		control->data_38 = 1.0f;
-		func_501a00(0);
+		set_rigid_body_frame_count(0);
 		driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
 		if (((DRIVER_ENTITY *)driver->data)->player_index != -1)
 			func_4984f0(((DRIVER_ENTITY *)driver->data)->player_index, 1);
@@ -167,7 +167,7 @@ void func_4ecc80(void)
 void start_race_from_ui(ENTITY *session)
 {
 	give_session_cars_to_computer(session);
-	func_5019d0(0);
+	set_disable_all_physics_flag(0);
 	if (get_ui_error_screen_drawable())
 	{
 		pop_to_stop_events();
@@ -186,7 +186,7 @@ void start_race_from_ui(ENTITY *session)
 void start_race(ENTITY *session)
 {
 	give_session_cars_to_computer(session);
-	func_5019d0(0);
+	set_disable_all_physics_flag(0);
 	pop_session_sequence_events();
 	initialise_game_events();
 	hud_show_countdown();

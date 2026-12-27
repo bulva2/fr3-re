@@ -49,7 +49,7 @@ extern void func_4ebca0(ENTITY *session, int a, int b);
 extern int get_ui_error_screen_drawable(void);
 extern void hide_ui_error_screen(void);
 extern void set_texture_graphic_current_usage(int x);
-extern void func_4fa120(void);
+extern void pre_iterate_physics(void);
 extern void func_525da0(void);
 extern void func_526c10(GAME_SETUP *setup, char *script, int x);
 extern void func_5271d0(GAME_SETUP *setup);
@@ -203,7 +203,7 @@ void start_attract_mode(int race_state)
 	insert_entity_into_parents_child_list(fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR),
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT, director, 0);
 	((DIRECTOR_ENTITY *)director->data)->data_f4 = 1;
-	func_4fa120();
+	pre_iterate_physics();
 	set_gameflow_new_render_set_type(4);
 	stop_ui_module(UI_MODULE_LOADING_ATTRACT_MODE);
 	reset_gameloop();

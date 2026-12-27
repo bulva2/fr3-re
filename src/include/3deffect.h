@@ -19,20 +19,20 @@ typedef struct
 	int y2;
 } SCREEN_RECTANGLE;
 
-extern void func_44ad50(void);
-extern void func_44add0(void);
-extern void func_44ade0(float delta_time);
-extern void func_44ae50(int effects);
-extern void func_44ae90(int effects);
-extern void func_44aeb0(int effects);
-extern void func_44bd00(float strength);
-extern void func_44bd10(float depth);
-extern void func_44be30(float strength);
-extern void func_44be50(float depth);
-extern void func_44c560(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour);
-extern void func_44c990(RGB_COLOUR colour);
-extern void func_44ca60(void);
-extern void func_44ca70(void);
-extern void func_44cc40(RGB_COLOUR bloom_colour);
+extern void initialise_3d_special_effects_system(void);
+extern void deinitialise_3d_special_effects_system(void);
+extern void draw_3d_special_effects(float delta_time);
+extern void set_3d_effects_active(int effects);
+extern void set_3d_effects_inactive(int effects);
+extern void disable_3d_effects(int effects);
+extern void set_heat_haze_strength(float strength);
+extern void set_heat_haze_depth(float depth);
+extern void set_depth_of_field_strength(float strength);
+extern void set_depth_of_field_depth(float depth);
+extern void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour);
+extern void clear_screen_copy(RGB_COLOUR colour);
+extern void enable_bloom(void);
+extern void disable_bloom(void);
+extern void draw_bloom(RGB_COLOUR bloom_colour);
 
 #endif

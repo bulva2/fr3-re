@@ -209,7 +209,7 @@ extern char *car_suspension_names[];
 extern char *car_suspension_support_names[];
 extern int data_5925ec;
 extern float game_delta_time;
-extern float data_5948a4;
+extern float rigid_body_delta_time;
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
 	OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
@@ -912,7 +912,7 @@ void update_car_boost(ENTITY *car_en)
 
 		if (boost_time > 0.0f)
 		{
-			boost_time -= data_5948a4;
+			boost_time -= rigid_body_delta_time;
 			boost_time = boost_time < 0.0f ? 0.0f : boost_time;
 			CAR_DATA(car_en)->boost_time = boost_time;
 			if (boost_time == 0.0f)

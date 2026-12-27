@@ -16,8 +16,8 @@ typedef struct
 #define NUMBER_OF_PHYSICS_CUBES 20
 #define FIRST_PHYSICS_CUBE_INDEX 6
 
-extern PHYSICS_CUBE *func_4fa250(char *name, int a, int b, int index, int c, int d, int e);
-extern void func_501870(PHYSICS_CUBE *cube, int a);
+extern PHYSICS_CUBE *create_rigid_body(char *name, int a, int b, int index, int c, int d, int e);
+extern void set_rigid_body_active(PHYSICS_CUBE *cube, int a);
 extern float get_game_loop_time(void);
 extern ENTITY *func_4eaeb0(float interpolant, int a);
 
@@ -36,8 +36,8 @@ void initialise_physics_cubes(void)
 	for (i = 0; i < NUMBER_OF_PHYSICS_CUBES; i++)
 	{
 		physics_cube_times[i] = 0;
-		physics_cubes[i] = func_4fa250("CUBE", 0, 2, i + FIRST_PHYSICS_CUBE_INDEX, -1, 2, -1);
-		func_501870(physics_cubes[i], 0);
+		physics_cubes[i] = create_rigid_body("CUBE", 0, 2, i + FIRST_PHYSICS_CUBE_INDEX, -1, 2, -1);
+		set_rigid_body_active(physics_cubes[i], 0);
 	}
 }
 
@@ -113,7 +113,7 @@ void release_physics_cube(PHYSICS_CUBE *cube)
 
 	((OBSTACLE_ENTITY *)en->data)->data_78 = 0;
 	cube->obstacle = 0;
-	func_501870(cube, 0);
+	set_rigid_body_active(cube, 0);
 	released_physics_cube = cube;
 	interpolant = ((OBSTACLE_ENTITY *)en->data)->interpolant;
 	parent = func_4eaeb0(interpolant, 0);

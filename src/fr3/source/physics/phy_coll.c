@@ -126,8 +126,8 @@ typedef struct
 } TEXTURE_SURFACE;
 
 extern CAR_STATE car_states[];
-extern float data_5948a4;							/* the physics time step */
-extern float data_5948ac;							/* 1 / the time step */
+extern float rigid_body_delta_time;							/* the physics time step */
+extern float one_over_rigid_body_delta_time;							/* 1 / the time step */
 
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
 extern int get_number_of_track_surfaces(void);
@@ -153,11 +153,11 @@ extern RIGID_BODY *get_physics_cube(RIGID_BODY *current);
 
 /* physics.c */
 extern void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, int object_id, int inertial_mass_type, struct DATABASE_MATERIAL_STRUCT *material);
-extern void func_4fe5c0(VECTOR *point, VECTOR *direction, float force, int flags, RIGID_BODY *rb);
+extern void add_dynamic_force(VECTOR *point, VECTOR *direction, float force, int flags, RIGID_BODY *rb);
 extern void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point);
-extern int func_501860(void);
-extern void func_501870(RIGID_BODY *rb, int active);
-extern LINKED_LIST *func_5019c0(int list);
+extern int get_physics_system_state(void);
+extern void set_rigid_body_active(RIGID_BODY *rb, int active);
+extern LINKED_LIST *get_rigid_body_list(int list);
 
 void collision_check_sphere_with_ground(RIGID_BODY *rb, float delta_time);
 void collision_check_cube_with_ground(RIGID_BODY *rb, float delta_time);
@@ -542,7 +542,7 @@ void collision_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 			dot = vector_xyz_dot_product_function(&point_velocity, &rb->collision_points[loop].terrain_normal);
 			VECTOR_SCALE_ADD(point_velocity, rb->collision_points[loop].terrain_normal, -dot, point_velocity);
 			VECTOR_SCALE(point_velocity, point_velocity, -rb->collision_points[loop].friction_coe);
-			func_4fe5c0(&rb->collision_points[loop].world_position, &point_velocity, data_5948ac * 0.25f * rb->mass,
+			add_dynamic_force(&rb->collision_points[loop].world_position, &point_velocity, one_over_rigid_body_delta_time * 0.25f * rb->mass,
 				FORCE_TYPE_COLLISION, rb);
 			rb->collision_points[loop].terrain_collision = collision_flags[loop];
 		}
@@ -642,10 +642,10 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 					dot = vector_xyz_dot_product_function(&point_velocity, &rb->collision_points[loop].terrain_normal);
 					VECTOR_SCALE_ADD(point_velocity, rb->collision_points[loop].terrain_normal, -dot, point_velocity);
 					VECTOR_SCALE(point_velocity, point_velocity, -rb->collision_points[loop].friction_coe);
-					func_4fe5c0(&rb->collision_points[loop].world_position, &point_velocity, data_5948ac * rb->mass,
+					add_dynamic_force(&rb->collision_points[loop].world_position, &point_velocity, one_over_rigid_body_delta_time * rb->mass,
 						FORCE_TYPE_VEHICLE_COLLISION, rb);
 					rb->collision_points[loop].terrain_collision = collision_flags[loop];
-					if (func_501860() != 5)
+					if (get_physics_system_state() != 5)
 						rb_data->ground_collision = 1;
 				}
 			}
@@ -674,7 +674,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 				VECTOR_SUBTRACT(relative_point, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 				vector_xyz_cross_product_function(&cross_result, &relative_point, &rb->world_angular_velocity_zero_depth);
 				VECTOR_ADD(point_velocity, VEHICLE_DATA(rb)->velocity_cm[0], cross_result);
-				spring_velocity = penetration_dot * data_5948ac - vector_xyz_dot_product_function(&rb->attitude->yv, &point_velocity);
+				spring_velocity = penetration_dot * one_over_rigid_body_delta_time - vector_xyz_dot_product_function(&rb->attitude->yv, &point_velocity);
 				min_extension = SETUP(car_setup_data->suspension_min_extension, axle_index) + 2.0f * tyre_data->radius;
 				max_extension = SETUP(car_setup_data->suspension_max_extension, axle_index) + 2.0f * tyre_data->radius;
 				wheel_penetration_max = min_extension + rb->collision_points[loop].wheel_data->spring_extension[0];
@@ -1265,7 +1265,7 @@ void resolve_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, V
 				VECTOR_ADD(point1, rb1->world_centre_of_gravity, temp);
 			}
 			if (push_rb1)
-				func_4fe5c0(&point1, &impulse_force1, one_over_delta_time, FORCE_TYPE_VEHICLE_COLLISION, rb1);
+				add_dynamic_force(&point1, &impulse_force1, one_over_delta_time, FORCE_TYPE_VEHICLE_COLLISION, rb1);
 		}
 		impulse_magnitude2 = one_over_impulse_denominator * impulse_numerator2;
 		limited = 1.0f - (float)exp(-(float)fabs(impulse_magnitude2) / physics_max_car_collision_force);
@@ -1285,7 +1285,7 @@ void resolve_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, V
 			VECTOR_ADD(point2, rb2->world_centre_of_gravity, temp);
 		}
 		if (push_rb2)
-			func_4fe5c0(&point2, &impulse_force2, -one_over_delta_time, FORCE_TYPE_VEHICLE_COLLISION, rb2);
+			add_dynamic_force(&point2, &impulse_force2, -one_over_delta_time, FORCE_TYPE_VEHICLE_COLLISION, rb2);
 	}
 }
 
@@ -1478,7 +1478,7 @@ void resolve_line_rigid_body_collision(COLLISION_LINE *line, RIGID_BODY *rb, VEC
 			if (!rb_data->wall_collision)
 				friction_scaling_factor *= 2.0f;
 			VECTOR_SCALE_ADD(position, rb->attitude->zv, -2.0f, rb->world_centre_of_gravity);
-			func_4fe5c0(&position, &friction_force, sign * one_over_delta_time * friction_scaling_factor, FORCE_TYPE_VEHICLE_COLLISION, rb);
+			add_dynamic_force(&position, &friction_force, sign * one_over_delta_time * friction_scaling_factor, FORCE_TYPE_VEHICLE_COLLISION, rb);
 		}
 		rb_data->wall_collision = 1;
 	}
@@ -1486,7 +1486,7 @@ void resolve_line_rigid_body_collision(COLLISION_LINE *line, RIGID_BODY *rb, VEC
 
 /* The obstacles that stand in the sectors around each body. */
 // FUNCTION: 0x505c70
-void func_505c70(void)
+void collision_check_rigid_body_and_obstacle_entities(void)
 {
 	int sector;
 	CAR_STATE *current_rb_data;
@@ -1520,12 +1520,12 @@ void func_505c70(void)
 	COLLISION_SPHERE test_sphere;
 	VECTOR *obstacle_position;
 
-	delta_time = data_5948a4;
+	delta_time = rigid_body_delta_time;
 	if (!get_track_entity())
 		return;
 	for (list = 0; list < NUMBER_OF_RIGID_BODY_LISTS; list++)
 	{
-		list_element = func_5019c0(list)->first_element;
+		list_element = get_rigid_body_list(list)->first_element;
 		if (list_element)
 			do
 			{
@@ -1707,7 +1707,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 			obstacle_rb_data->point_mass_list = obstacle_rb_data->body->point_mass_list;
 			obstacle_rb_data->collision_sphere_list = obstacle_rb_data->body->collision_sphere_list;
 			obstacle_rb_data->interpolant = ((OBSTACLE_ENTITY *)obstacle_en->data)->interpolant;
-			func_501870(*obstacle_rb, 1);
+			set_rigid_body_active(*obstacle_rb, 1);
 			rb_id = (*obstacle_rb)->id;
 			((OBSTACLE_ENTITY *)obstacle_en->data)->data_10 = rb_id;
 			(*obstacle_rb)->type = RIGID_BODY_TYPE_CUBE;
@@ -1730,7 +1730,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 					fragment_rb_data->point_mass_list = fragment_rb_data->body->point_mass_list;
 					fragment_rb_data->collision_sphere_list = fragment_rb_data->body->collision_sphere_list;
 					fragment_rb_data->interpolant = ((OBSTACLE_ENTITY *)en->data)->interpolant;
-					func_501870(fragment_rb, 1);
+					set_rigid_body_active(fragment_rb, 1);
 					((OBSTACLE_ENTITY *)en->data)->data_10 = fragment_rb->id;
 					fragment_rb->type = RIGID_BODY_TYPE_CUBE;
 					initialise_rigid_body(fragment_rb, en, fragment_rb_data->object_id, 2, material);
@@ -1800,7 +1800,7 @@ void func_506790(void)
 			copy_matrix(&bonus_attitude, &((BONUS_ENTITY *)bonus_en->data)->viewpoint);
 			for (list = 0; list < NUMBER_OF_RIGID_BODY_LISTS; list++)
 			{
-				list_element = func_5019c0(list)->first_element;
+				list_element = get_rigid_body_list(list)->first_element;
 				while (list_element)
 				{
 					current_rb = (RIGID_BODY *)(list_element + 1);
@@ -1985,7 +1985,7 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 		vector_xyz_cross_product_function(&cross_result, &relative_point, &VEHICLE_DATA(rb)->angular_velocity[0]);
 	else
 		vector_xyz_cross_product_function(&cross_result, &relative_point, &CUBE_DATA(rb)->angular_velocity);
-	VECTOR_SCALE_ADD(*look_ahead_point, cross_result, data_5948a4, *look_ahead_point);
+	VECTOR_SCALE_ADD(*look_ahead_point, cross_result, rigid_body_delta_time, *look_ahead_point);
 	if (rb->type == RIGID_BODY_TYPE_VEHICLE)
 	{
 		VECTOR_SET(line_start, 0, 0, 0, 0);
@@ -2101,7 +2101,7 @@ float get_terrain_elevation_bump(COLLISION_POINT *collision_point)
 	float sink_depth;
 
 	sink_factor = surface_info->surface_ai_grip_modifier;
-	collision_point->on_surface_timer += data_5948a4;
+	collision_point->on_surface_timer += rigid_body_delta_time;
 	if (collision_point->on_surface_timer < 0)
 		on_surface_timer = 0;
 	else
@@ -2183,7 +2183,7 @@ void physics_set_collision_type(RIGID_BODY *rb, VECTOR *centre_position, VECTOR 
 
 /* For a camera's sphere against a car's: where the camera has to go instead. */
 // FUNCTION: 0x507de0
-int func_507de0(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *new_position)
+int collision_check_sphere_with_rigid_body(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *new_position)
 {
 	if (rb->active_flag)
 	{

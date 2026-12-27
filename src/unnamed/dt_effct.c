@@ -61,15 +61,15 @@ float get_director_camera_subject_distance(ENTITY *director)
 }
 
 // FUNCTION: 0x4e3aa0
-int get_director_camera_heat_haze(ENTITY *director, float *intensity, float *depth)
+int get_director_camera_depth_of_field(ENTITY *director, float *intensity, float *depth)
 {
 	int active = 0;
 
 	if (func_4eb5d0(get_session_entity()) == 1)
 	{
-		int heat_haze = ((DIRECTOR_ENTITY *)director->data)->data_44;
+		int depth_of_field = ((DIRECTOR_ENTITY *)director->data)->data_44;
 
-		if (heat_haze == 1)
+		if (depth_of_field == 1)
 		{
 			ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 				LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
@@ -90,15 +90,15 @@ int get_director_camera_heat_haze(ENTITY *director, float *intensity, float *dep
 }
 
 // FUNCTION: 0x4e3b80
-int get_director_camera_depth_of_field(ENTITY *director, float *intensity)
+int get_director_camera_heat_haze(ENTITY *director, float *intensity)
 {
 	int active = 0;
 
 	if (func_4eb5f0(fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR)) == 1)
 	{
-		int depth_of_field = ((DIRECTOR_ENTITY *)director->data)->data_48;
+		int heat_haze = ((DIRECTOR_ENTITY *)director->data)->data_48;
 
-		if (depth_of_field == 1)
+		if (heat_haze == 1)
 		{
 			ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 				LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);

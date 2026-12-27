@@ -80,14 +80,14 @@ extern void set_current_3d_flare_list(void *flare_list);
 extern void render_3d_light_flares(void);
 extern void render_3d_track_specular(void *x, VECTOR *position, RGB_COLOUR *colour, float strength);
 extern void set_lens_reflections_enabled(int x);
-extern void func_44ade0(float delta_time);
-extern void func_44ae50(int effect);
-extern void func_44ae90(int effect);
-extern void func_44bd00(float x);
-extern void func_44bd10(float x);
-extern void func_44be30(float x);
-extern void func_44be50(float x);
-extern void func_44cc40(RGB_COLOUR colour);
+extern void draw_3d_special_effects(float delta_time);
+extern void set_3d_effects_active(int effect);
+extern void set_3d_effects_inactive(int effect);
+extern void set_heat_haze_strength(float x);
+extern void set_heat_haze_depth(float x);
+extern void set_depth_of_field_strength(float x);
+extern void set_depth_of_field_depth(float x);
+extern void draw_bloom(RGB_COLOUR colour);
 extern void draw_speed_streaks(float x1, float y1, float x2, float y2, float centre_x, float centre_y, RGB_COLOUR centre_colour,
 	RGB_COLOUR colour, float strength);
 extern void draw_boost_effect(float x, float strength);
@@ -111,8 +111,8 @@ extern int func_4dd7e0(void);
 extern wchar_t *func_4dd820(ENTITY *en);
 extern int func_4dd840(ENTITY *camera_en, ENTITY *en);
 extern int func_4dd900(ENTITY *camera_en, ENTITY *en);
-extern int get_director_camera_heat_haze(ENTITY *director, float *depth, float *intensity);
-extern int get_director_camera_depth_of_field(ENTITY *director, float *intensity);
+extern int get_director_camera_depth_of_field(ENTITY *director, float *depth, float *intensity);
+extern int get_director_camera_heat_haze(ENTITY *director, float *intensity);
 extern ENTITY *get_session_entity(void);
 extern void visual_update_entity_3d_objects(void);
 extern int get_time_acceleration_loop_iterations(void);
@@ -616,7 +616,7 @@ void draw_application_3d_fog_effect(void)
 		func_51a920(render_info, 0, 0, 0);
 		if (begin_rendering_system())
 		{
-			func_44cc40(get_track_light_diffuse_colour());
+			draw_bloom(get_track_light_diffuse_colour());
 			end_rendering_system();
 		}
 	}
@@ -662,13 +662,13 @@ void draw_application_light_flare_systems(void)
 // FUNCTION: 0x51b6c0
 void draw_application_3d_special_effect_layers(void)
 {
-	float dof_intensity;
 	float heat_haze_intensity;
-	int dof_active;
-	float heat_haze_depth;
+	float dof_intensity;
+	int heat_haze_active;
+	float dof_depth;
 	APPLICATION_RENDER_SETTINGS *render_info;
 	ENTITY *session = get_session_entity();
-	int heat_haze_active;
+	int dof_active;
 	int player_index;
 
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
@@ -676,42 +676,42 @@ void draw_application_3d_special_effect_layers(void)
 		ENTITY *director = get_director_entity(session, player_index);
 
 		render_info = &application_render_setting_table[player_index][RENDER_TARGET_MIRROR];
-		heat_haze_active = 0;
 		dof_active = 0;
+		heat_haze_active = 0;
 		if (render_info->valid && render_info->drawable)
 		{
 			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
 			if (director)
-				dof_active = get_director_camera_depth_of_field(director, &dof_intensity);
-			if (dof_active == 1)
-			{
-				func_44ae50(1);
-				func_44bd00(dof_intensity);
-				func_44bd10(25.0f);
-			}
-			else
-				func_44ae90(1);
-			if (director)
-				heat_haze_active = get_director_camera_heat_haze(director, &heat_haze_intensity, &heat_haze_depth);
+				heat_haze_active = get_director_camera_heat_haze(director, &heat_haze_intensity);
 			if (heat_haze_active == 1)
 			{
-				func_44ae50(2);
-				func_44be30(heat_haze_intensity);
-				func_44be50(heat_haze_depth);
+				set_3d_effects_active(1);
+				set_heat_haze_strength(heat_haze_intensity);
+				set_heat_haze_depth(25.0f);
 			}
 			else
-				func_44ae90(2);
+				set_3d_effects_inactive(1);
+			if (director)
+				dof_active = get_director_camera_depth_of_field(director, &dof_intensity, &dof_depth);
+			if (dof_active == 1)
+			{
+				set_3d_effects_active(2);
+				set_depth_of_field_strength(dof_intensity);
+				set_depth_of_field_depth(dof_depth);
+			}
+			else
+				set_3d_effects_inactive(2);
 			if (begin_rendering_system())
 			{
-				func_44ade0(game_delta_time);
+				draw_3d_special_effects(game_delta_time);
 				end_rendering_system();
 			}
 		}
 	}
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
-		int heat_haze_active = 0;
+		int dof_active = 0;
 		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
 		ENTITY *director = get_director_entity(session, player_index);
 
@@ -719,20 +719,20 @@ void draw_application_3d_special_effect_layers(void)
 		{
 			set_application_3d_environment_settings(render_info, 4);
 			func_51a920(render_info, 0, 0, 0);
-			func_44ae90(1);
+			set_3d_effects_inactive(1);
 			if (director)
-				heat_haze_active = get_director_camera_heat_haze(director, &heat_haze_intensity, &heat_haze_depth);
-			if (heat_haze_active == 1)
+				dof_active = get_director_camera_depth_of_field(director, &dof_intensity, &dof_depth);
+			if (dof_active == 1)
 			{
-				func_44ae50(2);
-				func_44be30(heat_haze_intensity);
-				func_44be50(heat_haze_depth);
+				set_3d_effects_active(2);
+				set_depth_of_field_strength(dof_intensity);
+				set_depth_of_field_depth(dof_depth);
 			}
 			else
-				func_44ae90(2);
+				set_3d_effects_inactive(2);
 			if (begin_rendering_system())
 			{
-				func_44ade0(game_delta_time);
+				draw_3d_special_effects(game_delta_time);
 				end_rendering_system();
 			}
 		}

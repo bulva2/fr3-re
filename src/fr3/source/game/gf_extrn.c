@@ -62,7 +62,7 @@ extern int func_49c5c0(void);
 extern int func_49c630(void);
 extern RACE_SETUP *func_49c500(void);
 extern LINKED_LIST_ELEMENT *func_49c750(void);
-extern void func_5019d0(int a);
+extern void set_disable_all_physics_flag(int a);
 extern void func_4ebca0(ENTITY *session, int a, int b);
 extern void func_4eb840(ENTITY *session);
 extern void func_4ecc80(void);
@@ -128,12 +128,12 @@ void start_race_intro(void)
 			((SESSION_ENTITY *)session->data)->race_started = 0;
 			play_application_speech_current_gamemode_intro();
 		}
-		func_5019d0(1);
+		set_disable_all_physics_flag(1);
 	}
 	else
 	{
 		func_49c670(3);
-		func_5019d0(1);
+		set_disable_all_physics_flag(1);
 	}
 }
 

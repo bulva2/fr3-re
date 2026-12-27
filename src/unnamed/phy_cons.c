@@ -72,8 +72,8 @@ typedef struct
 } PHYSICS_CONSTRAINT;
 
 extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *vector, float magnitude);
-extern LINKED_LIST *func_5019c0(int a);
-extern void func_4fe5c0(VECTOR *point, VECTOR *direction, float force, int flags, PHYSICS_BODY *body);
+extern LINKED_LIST *get_rigid_body_list(int a);
+extern void add_dynamic_force(VECTOR *point, VECTOR *direction, float force, int flags, PHYSICS_BODY *body);
 
 int physics_constraints_active = 0;
 LINKED_LIST *physics_constraints = 0;
@@ -226,8 +226,8 @@ void apply_physics_constraints(int unused1, int index, int unused2, float time)
 		point_b.y = constraint->point_b.y - constraint->body_b->position->y;
 		point_b.z = constraint->point_b.z - constraint->body_b->position->z;
 		point_b.w = constraint->point_b.w - constraint->body_b->position->w;
-		func_4fe5c0(&point_a, &constraint->direction, -force, 8, constraint->body_a);
-		func_4fe5c0(&point_b, &constraint->direction, force, 8, constraint->body_b);
+		add_dynamic_force(&point_a, &constraint->direction, -force, 8, constraint->body_a);
+		add_dynamic_force(&point_b, &constraint->direction, force, 8, constraint->body_b);
 		element = element->next;
 	}
 }
@@ -249,7 +249,7 @@ void create_physics_constraints(void)
 		next = next->next;
 		destroy_linked_list_element(element);
 	}
-	element = func_5019c0(0)->first_element;
+	element = get_rigid_body_list(0)->first_element;
 	body_a = (PHYSICS_BODY *)(element + 1);
 	body_b = (PHYSICS_BODY *)(element->next + 1);
 	constraint = create_physics_constraint(1, body_a, body_b);

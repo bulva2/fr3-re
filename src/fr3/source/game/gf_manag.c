@@ -160,7 +160,7 @@ extern void func_492b50(void);
 extern void func_493160(int a);
 extern void consume_events(void);
 extern void func_4fa0c0(void);
-extern void func_4fa120(void);
+extern void pre_iterate_physics(void);
 
 int data_59179c = 0;
 int race_restart = 0;
@@ -249,7 +249,7 @@ void gameflow_manager(void)
 			set_asynchronous_file_mode(0);
 			set_linked_list_system_allowed_to_traverse_flag(0);
 			stop_ui_module(UI_MODULE_LOADING_RACE);
-			func_4fa120();
+			pre_iterate_physics();
 			set_volume_balancing_mode(2);
 			start_ingame_music();
 			start_race_intro();

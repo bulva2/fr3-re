@@ -138,7 +138,7 @@ extern RACE_SETUP *func_49c500(void);
 extern void func_49caa0(int x);
 extern void func_4e0ca0(ENTITY *car);
 extern void func_4e0cf0(ENTITY *car);
-extern void func_501870(PHYSICS_CUBE *cube, int a);
+extern void set_rigid_body_active(PHYSICS_CUBE *cube, int a);
 extern void func_525d60(RACE_SETUP *setup, char *track_name);
 extern void func_525d70(RACE_SETUP *setup, int gameplay_type);
 extern void func_525d90(RACE_SETUP *setup, int number_of_laps);
@@ -969,7 +969,7 @@ void func_4928b0(NETWORK_MACHINE *machine)
 // FUNCTION: 0x492900
 void func_492900(ENTITY *car, int x)
 {
-	func_501870(*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0, x);
+	set_rigid_body_active(*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0, x);
 	((CAR_INSTANCE *)((CAR_ENTITY *)car->data)->instance)->data_70_0 = x;
 	if (x)
 	{

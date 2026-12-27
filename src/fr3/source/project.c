@@ -67,14 +67,14 @@ extern int func_430050(int unused, float unused_time);
 extern void initialise_dirdraw(int a);
 extern void set_display_resolution(int width, int height, int colour_depth, int mode);
 extern void func_426210(void);
-extern void func_44be50(float x);
+extern void set_depth_of_field_depth(float x);
 extern int func_41bd40(void);
 extern void func_438400(void);
 extern void func_438480(void);
 extern void func_442ce0(int environment_maps, int shadows);
-extern void func_44ca60(void);
-extern void func_44ca70(void);
-extern void func_44aeb0(int flags);
+extern void enable_bloom(void);
+extern void disable_bloom(void);
+extern void disable_3d_effects(int flags);
 extern void initialise_game_memory_pools(void);
 extern void *create_texture_graphic_collection(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
 extern void set_texture_graphic_current_usage(int x);
@@ -407,7 +407,7 @@ void game_main(int argc, char **argv)
 		set_display_resolution(application_settings.width, application_settings.height, application_colour_depth, 1);
 
 	func_426210();
-	func_44be50(50.0f);
+	set_depth_of_field_depth(50.0f);
 	func_41bd40();
 	func_438400();
 
@@ -435,15 +435,15 @@ void game_main(int argc, char **argv)
 	}
 
 	if (graphics_options & GRAPHICS_OPTION_SPECULAR_BLOOM)
-		func_44ca60();
+		enable_bloom();
 	else
-		func_44ca70();
+		disable_bloom();
 
 	if (!(graphics_options & GRAPHICS_OPTION_DEPTH_OF_FIELD))
-		func_44aeb0(2);
+		disable_3d_effects(2);
 
 	if (!(graphics_options & GRAPHICS_OPTION_HEATHAZE))
-		func_44aeb0(1);
+		disable_3d_effects(1);
 
 	data_5b3730 = no_gpu_sync;
 	initialise_game_memory_pools();

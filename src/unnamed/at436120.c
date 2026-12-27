@@ -11,10 +11,10 @@ extern int data_58f688;
 extern void initialise_3d_clip_system(void);
 extern void func_43f410(void);
 extern void initialise_3d_lights(void);
-extern void func_44ad50(void);
+extern void initialise_3d_special_effects_system(void);
 extern void initialise_boost_effect(void);
 extern void release_vertex_shaders(void);
-extern void func_44add0(void);
+extern void deinitialise_3d_special_effects_system(void);
 void func_436170(void);
 
 // FUNCTION: 0x436120
@@ -26,7 +26,7 @@ void func_436120(void)
 	func_43f410();
 	initialise_3d_lights();
 	initialise_fullscreen_effects();
-	func_44ad50();
+	initialise_3d_special_effects_system();
 	initialise_speed_streaks();
 	initialise_boost_effect();
 	data_58f688 = 1;
@@ -39,5 +39,5 @@ void func_436170(void)
 	deinitialise_3d_lines();
 	release_vertex_shaders();
 	release_pixel_shaders();
-	func_44add0();
+	deinitialise_3d_special_effects_system();
 }

@@ -173,7 +173,7 @@ extern void func_491ad0(void);
 extern int func_492a30(void);
 extern void set_show_static_wheels_flag(int x);
 extern void func_4de830(void);
-extern void func_5019d0(int x);
+extern void set_disable_all_physics_flag(int x);
 extern void func_501ae0(void);
 extern void func_514d30(void);
 extern void func_516170(void);
@@ -293,7 +293,7 @@ void initialise_race_components(int restart)
 	build_application_dynamic_object_lists();
 	set_show_static_wheels_flag(0);
 	set_session_data_64(session, 200.0f);
-	func_5019d0(0);
+	set_disable_all_physics_flag(0);
 	memset(func_49c7d0(), 0, SESSION_CLEAR_SIZE);
 	preload_track_texture_lists();
 	clear_highscore_flags();
