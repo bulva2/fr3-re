@@ -50,7 +50,7 @@ extern void func_41bd80(void);
 extern void update_asynchronous_texture_graphic_system(void);
 extern void func_430130(float time);
 extern void func_491b80(void);
-extern void func_494910(void);
+extern void update_car_sounds(void);
 extern int func_49c660(void);
 extern void sort_session_cars(void);
 extern void update_session_car_translucencies(void);
@@ -139,7 +139,7 @@ void gameloop(void)
 					game_inner_loop(0, data_591798);
 			}
 			update_entities(ENTITY_SUB_TYPE_UPDATE_SOUND_EFFECT);
-			func_494910();
+			update_car_sounds();
 			func_41bd70();
 			end_gameloop();
 		}

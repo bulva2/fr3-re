@@ -14,9 +14,9 @@ extern void initialise_any_sounds(int players);
 extern void deinitialise_any_sounds(void);
 extern int get_cached_sound_bank(char *name);
 extern void reset_sound_bank_cache(void);
-extern void func_4941c0(int players);
-extern void func_494240(void);
-extern void func_494270(void);
+extern void initialise_car_sounds(int players);
+extern void deinitialise_car_sounds(void);
+extern void destroy_car_sounds(void);
 extern int func_49c5c0(void);
 
 int application_sounds_loaded = 0;
@@ -54,7 +54,7 @@ void load_ingame_sounds(void)
 	reset_sound_bank_system();
 	initialise_any_sounds(players);
 	reset_sound_bank_cache();
-	func_4941c0(players);
+	initialise_car_sounds(players);
 	load_sound_effect_banks();
 	initialise_application_2d_sounds();
 	misc_sound_bank = get_cached_sound_bank("MISC");
@@ -67,8 +67,8 @@ void load_ingame_sounds(void)
 void unload_ingame_sounds(void)
 {
 	stop_music();
-	func_494270();
-	func_494240();
+	destroy_car_sounds();
+	deinitialise_car_sounds();
 	deinitialise_any_sounds();
 	deinitialise_application_2d_sounds();
 	misc_sound_bank = 0;

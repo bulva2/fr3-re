@@ -153,7 +153,7 @@ extern NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *
 extern void set_network_variable_pack_function(NETWORK_VARIABLE *variable, void (*pack)(NETWORK_VARIABLE *variable));
 extern void set_network_variable_update_function(NETWORK_VARIABLE *variable, void (*update)(NETWORK_VARIABLE *variable), int type);
 extern int func_492a30(void);
-extern void func_494430(ENTITY *car_en);
+extern void create_car_sounds(ENTITY *car_en);
 extern void animate_car_object(ENTITY *car_en, float time);
 extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
 extern void func_4ea120(ENTITY *car_en);
@@ -214,7 +214,7 @@ ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery,
 	raw = car_en->data;
 	if (raw->control_type == CAR_CONTROL_TYPE_PLAYER && func_49c5a0() == 11)
 		create_ghost_entity(car_en, *(int *)&car_data->body->database_id);
-	func_494430(car_en);
+	create_car_sounds(car_en);
 	animate_car_object(car_en, 0.0f);
 	initialise_car_network_variable(car_en, control_type);
 	((CAR_ENTITY *)car_en->data)->player_translucency[0] = 1.0f;

@@ -283,7 +283,7 @@ CAR_SOUNDS car_sounds;
 VECTOR car_sound_positions[MAXIMUM_SOUND_PLAYERS];			/* only ever cleared */
 
 // FUNCTION: 0x4941c0
-void func_4941c0(int number_of_players)
+void initialise_car_sounds(int number_of_players)
 {
 	memset(&car_sounds, 0, sizeof(car_sounds));
 	car_sounds.pool = get_game_memory_pool(GAME_POOL_SOUND);
@@ -294,15 +294,15 @@ void func_4941c0(int number_of_players)
 }
 
 // FUNCTION: 0x494240
-void func_494240(void)
+void deinitialise_car_sounds(void)
 {
-	func_494270();
+	destroy_car_sounds();
 	memset(&car_sounds, 0, sizeof(car_sounds));
 	car_sounds_initialised = 0;
 }
 
 // FUNCTION: 0x494270
-void func_494270(void)
+void destroy_car_sounds(void)
 {
 	int car;
 
@@ -357,7 +357,7 @@ int get_car_sounds_initialised(void)
 }
 
 // FUNCTION: 0x494430
-CAR_SOUND *func_494430(ENTITY *car_en)
+CAR_SOUND *create_car_sounds(ENTITY *car_en)
 {
 	DATABASE_CAR_SOUND *car_sound_data = CAR_DATABASE_DATA(car_en)->sound;
 	CAR_SOUND *sound;
@@ -486,7 +486,7 @@ CAR_SOUND *func_494430(ENTITY *car_en)
 }
 
 // FUNCTION: 0x494910
-void func_494910(void)
+void update_car_sounds(void)
 {
 	VECTOR *velocity;
 	CAR_SOUND *sound;

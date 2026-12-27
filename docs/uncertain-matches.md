@@ -33,6 +33,8 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | d3dstate.c `set_d3d_alpha_fog_zbuffer` (0x415b30), `set_d3d_material` (0x415ee0), `set_d3d_emissive_material` (0x416040) | each copies a parameter into a local first (`zbuffer_value`, `diffuse_value` ...). Without the copy only registers differ | medium: the copy may have been a macro or a parameter of another type |
 | trackld.c `load_track` (0x45e840) | `= 0.0f` in the declaration of `detail_objects_maximum_view_distance`, which is set to 0 again before its loop. 7,102 variants without it found no match | medium: a dead store |
 | trackld.c `load_track` (0x45e840) | the include `windows.h`: only there for the `imul`/shift edge | high for the include, none for the code |
+| carsound.c `update_car_sounds` (0x494910) | `double loading = engine_loading;` in the supercharger case. A NULL test of `sample` keeps the original's copy as well | medium |
+| carsound.c `update_car_sounds` (0x494910) | `hz_per_rpm` reused for the slipstream factor in the wind noise case. With six other variables one stack slot stayed wrong | medium |
 
 ## Checked, not uncertain
 
