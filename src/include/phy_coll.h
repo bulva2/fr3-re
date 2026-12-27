@@ -176,4 +176,22 @@ typedef struct
 	float physics_linear_damping;
 } RIGID_BODY;
 
+struct COLLISION_SPHERE_STRUCT;
+
+/* phy_coll.c for the other files. FR2's names: func_505c70 is collision_check_rigid_body_and_obstacle_entities, func_507de0
+   collision_check_sphere_with_rigid_body. */
+void initialise_physics_collision_system(void);
+void deinitialise_physics_collision_system(void);
+void func_501ae0(void);
+void collision_check_with_ground(RIGID_BODY *rb, float delta_time);
+void pre_check_cube_with_ground(RIGID_BODY *rb, float delta_time);
+void pre_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time);
+void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_ELEMENT *current_element, LINKED_LIST *test_list,
+	float delta_time);
+void collision_check_rigid_body_wall(RIGID_BODY *rb, float delta_time);
+void func_505c70(void);
+void func_506790(void);
+int func_507de0(struct COLLISION_SPHERE_STRUCT *sphere, RIGID_BODY *rb, VECTOR *new_position);
+void start_car_vibration(RIGID_BODY *rb);
+
 #endif
