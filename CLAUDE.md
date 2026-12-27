@@ -1162,6 +1162,8 @@ Worked:
 - **ui_cmpr.c, Dec 27 2026:** `n = f(); n--;` for `n = f() - 1;` together with a counter of its own for the second loop, written as a plain `for`: 8 differing instructions to 0 (each alone had failed; `count + 1` stays written out in both loops).
 - **ui_ntser.c, Dec 27 2026:** a value calculated once in front of a loop can be calculated *inside* it in the source (`y2 = bar_height + 0.558709f;` next to `x2`): the compiler moves it out, and its slot tells (one swapped pair to 0, with
   logical declarations). Look at the twin function in another file first (ui_load.c has the same bar). Colour bytes in plain r, g, b, a order.
+- **tool.c, Dec 27 2026:** `int flag = a == b;` gives `and ebx, 0xff`, `(unsigned char)(a == b)` gives `xor ebx, ebx; mov bl, cl`; each choice also moves registers far away. Two good variants that are wrong in *different* cases of a
+  `switch`: combine their cases (12 and 12 to 3 to 0, after 200,000 blind ones).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

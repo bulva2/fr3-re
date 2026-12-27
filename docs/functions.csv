@@ -3101,7 +3101,7 @@ address,size,name,status,score
 0x0048f790,568,initialise_tool,matching,100.00
 0x0048f9d0,69,deinitialise_tool,matching,100.00
 0x0048fa20,698,run_tool_thread,matching,100.00
-0x0048fce0,429,tool_game_window_procedure,nonmatching,88.46
+0x0048fce0,429,tool_game_window_procedure,matching,100.00
 0x0048feb0,720,tool_tab_window_procedure,matching,100.00
 0x00490180,56,get_tool_tab_control,matching,100.00
 0x004901c0,1,func_4901c0,matching,100.00

@@ -211,15 +211,6 @@ moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the 
 SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
 30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
 
-## tool_game_window_procedure (0x48fce0, src/modules5/tool/tool.c): registers, 14 instructions (8 at best)
-Left at 8: `hwnd` is in EBX in the original (ours ESI), and the button-down case widens `left` with `xor ebx,ebx; mov bl,cl` (ours
-`mov ebx,ecx; and ebx,0xff`). That is with WM_MOUSEMOVE written before the buttons and `left = 0; right = 0;`
-before the button-down comparisons; the source keeps the 14-instruction version, whose length is right (the other one shifts
-the next function). Each half was seen alone: the
-`xor`/`mov bl` pair with `left = (unsigned char)(msg == ...)` and the locals at function scope, `hwnd` in EBX with `char` locals.
-Tried (about 200,000 variants): case order, local types, scopes and order, `?:`, zero first, casts, early outs, `return 0;`
-against `break;`, the calls' parameter types.
-
 ## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 18/22
 
 Same instructions and registers apart from what's listed; tens of thousands of declaration orders and spellings tried.

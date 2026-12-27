@@ -248,6 +248,7 @@ void run_tool_thread(void)
 	}
 }
 
+/* source uncertain: only three of the four button tests are cast, which gives the original's registers */
 // FUNCTION: 0x48fce0
 LRESULT CALLBACK tool_game_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
@@ -261,8 +262,8 @@ LRESULT CALLBACK tool_game_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, 
 			{
 				int x = LOWORD(lparam);
 				int y = HIWORD(lparam);
-				int left = msg == WM_LBUTTONDOWN;
-				int right = msg == WM_RBUTTONDOWN;
+				int left = (unsigned char)(msg == WM_LBUTTONDOWN);
+				int right = (unsigned char)(msg == WM_RBUTTONDOWN);
 
 				if (tool_mouse_button_function)
 					tool_mouse_button_function(x, y, left, right, 0, 0, wparam & MK_CONTROL, wparam & MK_SHIFT);
@@ -273,7 +274,7 @@ LRESULT CALLBACK tool_game_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, 
 			{
 				int x = LOWORD(lparam);
 				int y = HIWORD(lparam);
-				int left = msg == WM_LBUTTONUP;
+				int left = (unsigned char)(msg == WM_LBUTTONUP);
 				int right = msg == WM_RBUTTONUP;
 
 				if (tool_mouse_button_function)
@@ -293,7 +294,7 @@ LRESULT CALLBACK tool_game_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, 
 			return DefWindowProcA(hwnd, msg, wparam, lparam);
 		case WM_MOUSEMOVE:
 			{
-				short x = LOWORD(lparam);
+				int x = LOWORD(lparam);
 				int y = HIWORD(lparam);
 
 				if (tool_mouse_move_function)
