@@ -585,11 +585,11 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
 | 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |
 | 526 | `5179c0-517b42` | 4 | 4 | ? | fr3/source/app3d/debug3d.c |
-| 526b | `517bb0-51a193` | 22 | 20 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/wheeleff.c |
+| 526b | `517bb0-51a193` | 22 | 21 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/wheeleff.c |
 | 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
 | 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |
-| 530 | `51a920-51c6e8` | 22 | 21 | ? | unnamed/draw3d.c |
+| 530 | `51a920-51c6e8` | 22 | 22 | ? | unnamed/draw3d.c |
 | 531 | `51c6f0-51c7e9` | 1 | 1 | ? | unnamed/appfonts.c |
 | 532 | `51c7f0-51c9c7` | 6 | 6 | ? | unnamed/joynames.c |
 | 533 | `51c9d0-51c9d1` | 1 | 1 | ? | unnamed/breakout.c |

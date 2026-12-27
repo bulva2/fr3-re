@@ -974,8 +974,9 @@ void draw_application_particle_systems(void)
 // FUNCTION: 0x51bda0
 void func_51bda0(void)
 {
-	int render_target;
+	VECTOR view_position;
 	wchar_t *name;
+	int render_target;
 
 	if (func_4dd7e0())
 	{
@@ -984,6 +985,7 @@ void func_51bda0(void)
 		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 			for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 			{
+				VIEW_CAR *car;
 				APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
 
 				if (render_info->valid && render_info->drawable)
@@ -997,99 +999,94 @@ void func_51bda0(void)
 							func_51a920(render_info, 0, 0, 0);
 							if (begin_rendering_system())
 							{
-								VIEW_CAR *car;
-
 								set_font_type(3);
 								set_font_colour(sys_col_white);
 								if (render_info->first_car)
 								{
 									car = render_info->first_car;
-									if (car->next)
-										do
-											car = car->next;
-										while (car->next);
-								}
-								else
-									car = 0;
-								while (car)
-								{
-									name = func_4dd820(car->state->en);
-									if (name)
+									while (car->next)
+										car = car->next;
+									while (car)
 									{
-										OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->id);
-										VECTOR right_screen_position;
-										float x;
-										float y;
-										VECTOR offset;
-										VECTOR position;
-										float width;
-										VECTOR screen_position;
-										RGB_COLOUR colour;
-										VECTOR view_position;
-										float length;
-										VECTOR right_position;
-
-										offset.x = 0.0f;
-										offset.y = bounds->height * 1.05f;
-										offset.z = 0.0f;
-										offset.w = 0.0f;
-										multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);
-										VECTOR_ADD(position, car->inst3d->vp.position, offset);
-										view_position = get_position_3d_view_position(position);
-										if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
+										name = func_4dd820(car->state->en);
+										if (name)
 										{
-											offset.x = bounds->width * 1.5f;
-											offset.y = 0.0f;
+											VECTOR offset;
+											VECTOR right_screen_position;
+											VECTOR screen_position;
+											VECTOR right_position;
+											VECTOR position;
+											RGB_COLOUR colour;
+											float width;
+											float length;
+											float y;
+											float x;
+											OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->id);
+
+											offset.x = 0.0f;
+											offset.y = bounds->height * 1.05f;
 											offset.z = 0.0f;
 											offset.w = 0.0f;
-											right_position.x = view_position.x + offset.x;
-											right_position.y = view_position.y;
-											right_position.z = view_position.z;
-											right_position.w = view_position.w;
-											get_2d_screen_coordinates_from_3d_view_position(&right_screen_position, right_position);
-											x = screen_position.x;
-											y = screen_position.y;
-											width = (float)fabs(right_screen_position.x - screen_position.x);
-											width = width > 1.0f ? width : 1.0f;
-											length = get_font_string_length(name);
-											if (length >= 1.0f)
+											multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);
+											VECTOR_ADD(position, car->inst3d->vp.position, offset);
+											view_position = get_position_3d_view_position(position);
+											if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
 											{
-												float scale = width / length - 0.025f;
-												float alpha = (float)(scale / 0.075);
-												RGB_COLOUR shadow_colour;
-
-												alpha = CLAMP(alpha, 0.0f, 1.0f);
-												scale = CLAMP(scale, 1.0f, 5.0f);
-												colour.r = 224;
-												colour.g = 224;
-												colour.b = 224;
-												colour.a = (unsigned char)(alpha * 255.0f);
-												set_font_colour(colour);
-												if (colour.a >= 1)
+												offset.x = bounds->width * 1.5f;
+												offset.y = 0.0f;
+												offset.z = 0.0f;
+												offset.w = 0.0f;
+												right_position.x = view_position.x + offset.x;
+												right_position.y = view_position.y;
+												right_position.z = view_position.z;
+												right_position.w = view_position.w;
+												get_2d_screen_coordinates_from_3d_view_position(&right_screen_position, right_position);
+												x = screen_position.x;
+												y = screen_position.y;
+												width = (float)fabs(right_screen_position.x - screen_position.x);
+												width = width > 1.0f ? width : 1.0f;
+												length = get_font_string_length(name);
+												if (length >= 1.0f)
 												{
-													float box_x1;
-													float box_x2;
-													float box_y1;
-													float box_y2;
-													float height = get_font_height();
+													float alpha;
+													RGB_COLOUR shadow_colour;
+													float scale = width / length;
 
-													shadow_colour.r = 0;
-													shadow_colour.g = 0;
-													shadow_colour.b = 0;
-													y = y - height * scale;
-													x = x - length * 0.5f * scale;
-													box_y2 = height * scale + (y - scale * 3.0f) + 1.0f;
-													box_x1 = x - scale * 3.0f - 1.0f;
-													box_y1 = y + scale * 2.5f - 1.0f;
-													box_x2 = 1.0f + (length * scale + (x + scale * 3.0f));
-													shadow_colour.a = (unsigned char)(alpha * 192.0f);
-													draw_texture_graphic(box_x1, box_y1, box_x2, box_y2, data_594b0c, shadow_colour);
-													draw_scaled_text(name, x, y, 1, x, y, scale);
+													scale -= 0.025f;
+													alpha = (float)(scale / 0.075);
+													alpha = CLAMP(alpha, 0.0f, 1.0f);
+													scale = CLAMP(scale, 1.0f, 5.0f);
+													colour.r = 224;
+													colour.g = 224;
+													colour.b = 224;
+													colour.a = (unsigned char)(alpha * 255.0f);
+													set_font_colour(colour);
+													if (colour.a >= 1)
+													{
+														float box_x1;
+														float box_x2;
+														float box_y1;
+														float box_y2;
+														float height = get_font_height();
+
+														shadow_colour.r = 0;
+														shadow_colour.g = 0;
+														shadow_colour.b = 0;
+														y -= height * scale;
+														x -= length * 0.5f * scale;
+														box_y2 = height * scale + (y - scale * 3.0f) + 1.0f;
+														box_x1 = x - scale * 3.0f - 1.0f;
+														box_y1 = y + scale * 2.5f - 1.0f;
+														box_x2 = 1.0f + (length * scale + (x + scale * 3.0f));
+														shadow_colour.a = (unsigned char)(alpha * 192.0f);
+														draw_texture_graphic(box_x1, box_y1, box_x2, box_y2, data_594b0c, shadow_colour);
+														draw_scaled_text(name, x, y, 1, x, y, scale);
+													}
 												}
 											}
 										}
+										car = car->prev;
 									}
-									car = car->prev;
 								}
 								draw_3d_scene(0);
 								end_rendering_system();

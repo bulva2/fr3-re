@@ -458,20 +458,19 @@ void update_car_wheel_effects(ENTITY *car_en)
 void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 {
 	WHEEL_EFFECT_DATA *wheel_effect_info = wheel->wheel_effect_info;
-	CAR_MODEL *model;
-	VECTOR forward;
-	float strength;
-	VECTOR left;
 	VECTOR axle;
-	float y;
-	int index;
-	CAR_MODEL_STATE *car;
-	float width_scale;
-	float height;
+	VECTOR left;
 	VECTOR normal;
-	float width;
-	VECTOR side;
 	VECTOR right;
+	float height;
+	VECTOR forward;
+	VECTOR side;
+	float width;
+	float width_scale;
+	float strength;
+	CAR_MODEL_STATE *car;
+	int index;
+	RGB_COLOUR colour;
 
 	if (effect_id || wheel_effect_info->status)
 	{
@@ -493,20 +492,20 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 		index = wheel->index;
 		width = width_scale * wheel->tyre_data->width;
 		VECTOR_COPY(axle, car->model->wheels[index].contact->axle);
-		strength = (float)fabs(vector_xyz_dot_product_function(&wheel->direction, &car->model->wheels[index].contact->forward));
+		strength = vector_xyz_dot_product_function(&wheel->direction, &car->model->wheels[index].contact->forward);
+		strength = (float)fabs(strength);
 		height = wheel_effect_info->terrain_cache->height;
 		VECTOR_COPY(normal, wheel_effect_info->terrain_cache->normal);
 		vector_xyz_cross_product_function(&forward, &normal, &axle);
 		vector_xyz_cross_product_function(&side, &forward, &normal);
 		VECTOR_COPY(right, wheel->position);
-		height += 0.02f;
-		right.y = height;
+		right.y = height + 0.02f;
 		right.x += side.x * -(width * normal.y);
 		right.y += side.y * -(width * normal.y);
 		right.z += side.z * -(width * normal.y);
 		right.w += side.w * -(width * normal.y);
 		VECTOR_COPY(left, wheel->position);
-		left.y = height;
+		left.y = height + 0.02f;
 		left.x += side.x * (width * normal.y);
 		left.y += side.y * (width * normal.y);
 		left.z += side.z * (width * normal.y);
@@ -521,9 +520,8 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 			}
 			else
 			{
-				RGB_COLOUR colour = wheel_effect_info->skid->colour;
-
-				if (effect_id == TYREMARK_TYPE_SKID)
+				colour = wheel_effect_info->skid->colour;
+				if (wheel_effect_info->status == TYREMARK_TYPE_SKID)
 					colour.a = (unsigned char)((PARTICLE_RANDOM * 64.0f + 96.0f) * strength);
 				else
 					colour.a = (unsigned char)(strength * 64.0f);

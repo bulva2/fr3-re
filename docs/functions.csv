@@ -6207,7 +6207,7 @@ address,size,name,status,score
 0x00517a60,107,unload_debug_3d_database,matching,100.00
 0x00517ad0,114,get_debug_3d_database_id,matching,100.00
 0x00517bb0,1317,update_car_wheel_effects,matching,100.00
-0x005180e0,879,update_wheel_tyremark,nonmatching,83.81
+0x005180e0,879,update_wheel_tyremark,matching,100.00
 0x00518450,612,get_particle_effect_light_modified_colour,matching,100.00
 0x005186c0,353,create_car_wheel_effect_data,matching,100.00
 0x00518830,75,destroy_car_wheel_effect_data,matching,100.00
@@ -6272,7 +6272,7 @@ address,size,name,status,score
 0x0051b9c0,354,func_51b9c0,matching,100.00
 0x0051bb30,374,func_51bb30,matching,100.00
 0x0051bcb0,232,draw_application_particle_systems,matching,100.00
-0x0051bda0,1190,func_51bda0,nonmatching,93.33
+0x0051bda0,1190,func_51bda0,matching,100.00
 0x0051c250,1046,func_51c250,matching,100.00
 0x0051c670,120,func_51c670,matching,100.00
 0x0051c6f0,249,initialise_application_fonts,matching,100.00

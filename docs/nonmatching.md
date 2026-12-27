@@ -132,6 +132,8 @@ search's declaration orders.
 | wheeleff.c `update_car_wheel_effects` (0x517bb0) | the slots of `car_position`, `height` and `delta_time`; tens of thousands of declaration orders | scopes: `position`, `collision` and `wheel_effect_info` at function scope instead of in the wheel loop, then the declaration order |
 | ui_load.c `draw_loading_screen` (0x4b74a0) | `text_x` and a clamp's inner temp in each other's slots; about 22,000 combinations | these together: the body inside `if (f()) { ... } return 1;` instead of an early return, the text's width in a local, `alpha` and `value` declared in the loop, `t /= 0.9f` for `t *= 1.1111112f` |
 | ui_load.c `start_loading_screen` (0x4b7700) | 4 instructions | `volatile int loading_screen_show_text` |
+| wheeleff.c `update_wheel_tyremark` (0x5180e0) | 49 instructions, slots and the scratch registers of the last pushes | `height + 0.02f` written out for each side, not `height += 0.02f`; `wheel_effect_info->status` tested instead of the equal `effect_id`; `strength = f(); strength = (float)fabs(strength);`; `colour` at function scope |
+| draw3d.c `func_51bda0` (0x51bda0) | 9 instructions, slots; over 150,000 variants | the car loop inside `if (render_info->first_car)`, a plain `while (car->next)` for the last car, `scale -= 0.025f;` as its own step, `view_position` at function scope |
 
 ## BSS layout model (Watcom C front end)
 
@@ -180,23 +182,13 @@ moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the 
 SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
 30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
 
-## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 20/22
+## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 21/22
 
 Same instructions and registers apart from what's listed; tens of thousands of declaration orders and spellings tried.
 
 - `emit_wheel_smoke` (0x518c30): frame 4 bytes short (0x64, the original 0x68), one unused float local is missing.
-- `update_wheel_tyremark` (0x5180e0): `height + 0.02f` reuses height's slot (the original gives it `-0x14`), and the scratch
-  registers of the final pushes are one step behind.
 
-## draw3d.c (object 530, src/unnamed/draw3d.c): 21/22 (Dec 23 2026)
-
-`func_51bda0` (0x51bda0, names above the cars): 9 of 330 instructions, stack slots. The best variant has 6: only `[ebp-0x3c]` and `[ebp-0x40]` are exchanged. It needs the car loop
-nested in `if (render_info->first_car) { ... }` (as in func_51c250) and `scale = width / length; scale = scale - 0.025f;` as two statements. Reordering the stack list inside the compiler (cgtrace.py)
-gives 0, so no expression is wrong. Ruled out, over 150,000 variants of declaration order, scope and spellings together:
-- CLAMP of alpha and scale as a ternary, `if`/`else`, with MIN, with a separate `scale2`, with the division inside the macro; alpha in one or two steps, `/= 0.075`;
-- locals for the visibility result, `car->inst3d->vp`, the entity and the render list; the string length through `scale` or cast to float; both loop forms for the last car;
-- `alpha *= 192.0f` before the store (114 instructions off) and scale clamped before alpha (62) are clearly wrong.
-Not tried: inverting the slot permutation (trackqd.c), strictly logical declarations in the nested form. An operand given a local of its own (ui_drrat.c): 13 places, no gain in ten minutes on 9 cores.
+## draw3d.c (object 530, src/unnamed/draw3d.c): 22/22, one of them uncertain
 
 `func_51adb0` (0x51adb0) matches, but only with dead stores (`car = NULL; shadow_count = 0;` at the top and at the end of the player loop). With `-ol+` the operands of the adds in a loop are swapped only
 while its body has at most about 32 IR instructions; the original's had at least 4 more that vanished later. The code is right, the source shape a guess.
