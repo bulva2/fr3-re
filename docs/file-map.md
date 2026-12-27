@@ -127,7 +127,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
 | 109 | `436120-436184` | 2 | 2 | ? | unnamed/at436120.c |
 | 109b | `436190-436196` | 1 | 1 | ? | unnamed/obj109.c |
-| 110 | `4361a0-436f5f` | 21 | 20 | ? | modules5/3d/3dconstr.c |
+| 110 | `4361a0-436f5f` | 21 | 21 | ? | modules5/3d/3dconstr.c |
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
@@ -578,14 +578,14 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 | 5 | ? | fr3/source/physics/phy_dbg.c |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
-| 520 | `50b3f0-51378d` | 82 | 75 | ? | fr3/source/model/model.c |
+| 520 | `50b3f0-51378d` | 82 | 76 | ? | fr3/source/model/model.c |
 | 521 | `513790-5144d9` | 5 | 5 | ? | unnamed/modeldbg.c |
 | 522 | `5144e0-514767` | 3 | 3 | ? | unnamed/inputrec.c |
 | 523 | `514770-5165fe` | 33 | 33 | ? | fr3/source/app3d/app3d.c |
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
 | 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |
 | 526 | `5179c0-517b42` | 4 | 4 | ? | fr3/source/app3d/debug3d.c |
-| 526b | `517bb0-51a193` | 22 | 18 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/wheeleff.c |
+| 526b | `517bb0-51a193` | 22 | 19 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/wheeleff.c |
 | 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
 | 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |

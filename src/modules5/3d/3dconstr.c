@@ -537,15 +537,18 @@ int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned i
 	number_of_cameras = 0;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (!OBJECT_3D_ID_VALID(camera_id) || camera_id >> 16 == scene->cameras[count].id.number)
+		if (!OBJECT_3D_ID_VALID(camera_id) || scene->cameras[count].id.number == camera_id >> 16)
 		{
 			if (OBJECT_3D_ID_VALID(db->cameras[scene->cameras[count].index].coverage_mesh_id))
 			{
 				if (point_is_in_coverage_mesh(point,
-					&db->coverage_meshes[db->cameras[scene->cameras[count].index].coverage_mesh_id >> 16]))
+					&db->coverage_meshes[((OBJECT_3D_ID_BITS *)&db->cameras[scene->cameras[count].index].coverage_mesh_id)->number]))
 				{
 					if (number_of_cameras < array_size - 1)
-						{ *array++ = &db->cameras[scene->cameras[count].index]; number_of_cameras++; }
+					{
+						array[number_of_cameras] = &db->cameras[scene->cameras[count].index];
+						number_of_cameras++;
+					}
 				}
 			}
 		}

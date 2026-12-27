@@ -163,6 +163,9 @@ search's declaration orders.
 | d3dwrap.c `create_d3d_index_buffer` | a flag tested in a register instead of in memory (12 instructions) | the flag is `volatile` (another thread sets it) |
 | cr_creat.c `update_car_network_data` | a pointer's `lea` in EDI right before its use, ours in EDX (59 instructions) | the pointer is assigned before the three calls in front of it |
 | parteff.c `load_particle_effect_file` (0x469bd0) | `test edx,eax` against `test eax,edx`, and `mov eax,ecx; lea ecx,[line]; add` against `lea eax,[line]; add eax,ecx`; 45,000 variants stayed at 3 instructions | the mask written first with a local copy of the flags: `unsigned int properties = ...; if ((1 << property) & ~properties)`. The mask first *without* the local scored worse (7), so every climb left it. `buffer` at function scope gave the slots |
+| 3dconstr.c `get_3d_scene_cameras_covering_point` (0x436840) | 8 instructions, slots; a model of the slot list asked for two more temps in the coverage mesh lookup; 90,000 variants | the mesh id's number read through its bit field (`((OBJECT_3D_ID_BITS *)&id)->number`, not `id >> 16`), `array[number_of_cameras] = ...` instead of `*array++`, and the id test with its operands the other way round |
+| model.c `model_anti_roll_and_dive_system` (0x50f370) | frame 4 bytes too large, slots; two pointers that share slots with other values | the pointers have no names: `car_model->physics->wheels[n].wheel` is written out at each use. The second wheel's index is a local (`other_wheel`), and each loop declares its own `force`, `other_force`, `difference`, `axle` |
+| wheeleff.c `get_particle_effect_light_modified_colour` (0x518450) | 13 instructions, the slots of three clamp temps | `if (flags & 4)` first instead of the `== 0` branch, `light` declared in that branch, every other local in plain r, g, b order at function scope, `x *= y` without the dead `x = x;` |
 
 ## BSS layout model (Watcom C front end)
 
@@ -211,13 +214,11 @@ moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the 
 SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
 30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
 
-## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 18/22
+## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 19/22
 
 Same instructions and registers apart from what's listed; tens of thousands of declaration orders and spellings tried.
 
 - `update_car_wheel_effects` (0x517bb0): 8 instructions, only the slots of car_position, height and delta_time.
-- `get_particle_effect_light_modified_colour` (0x518450): 13 instructions, only the slots of three clamp temps: red outer (original -0x48, ours -0x2c), red inner (-0x4c, ours -0x48), green inner (-0x2c, ours -0x4c). `grun.py` with spellings got it from 40
-  (declaration order plus how the locals are assigned). Next: one clamp written out through a named local.
 - `emit_wheel_smoke` (0x518c30): frame 4 bytes short (0x64, the original 0x68), one unused float local is missing.
 - `update_wheel_tyremark` (0x5180e0): `height + 0.02f` reuses height's slot (the original gives it `-0x14`), and the scratch
   registers of the final pushes are one step behind.
@@ -301,16 +302,6 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
   model (7 seconds each in C) instead of compiling random orders.
 
-## 3dconstr.c (object 110, \modules5\3d\3dconstr.c, 0x4361a0-0x436f5f): 20/21 (Dec 23 2026)
-
-Names are FR2's (unit 100 of ref/fr2). `get_3d_scene_cameras_covering_point` (0x436840) has 8 of 115 instructions different, only slots: the original has `array_size - 1`,
-`camera_id & 0xf00` and `& 0xff` before `point`, ours `point` first.
-- The order comes from the list sorted by reference count. A model of it says that two more temps in the coverage mesh lookup give the original's order, and compiling agrees:
-  `scene->cameras[count].id.number == camera_id >> 16` with `coverage_meshes[(unsigned short)((OBJECT_3D_ID_BITS *)&id)->number]` has every slot right and one
-  instruction too many (`and eax, 0xffff`; `cwde` with a `short`). `~~(id >> 16)` has the slots too (two `not`s too many). Wanted: a spelling with those temps and no code.
-- Ruled out: about 90,000 older variants (see git), 16 spellings of an id's number on both sides of the test and in the lookup, all combinations; address arithmetic that adds 0; locals for the
-  camera, record, id, index, mesh and result at every block level; the validity test's spellings.
-
 ## ui_car.c `set_car_model_livery` (0x4abe70, 8 of 42 instructions)
 
 Registers only: the original keeps `instance` in ESI and `id` in ECX (ours the other way round) and loads `body` for the error message into EAX (ours EDX).
@@ -344,17 +335,16 @@ model gives the original's order. Ruled out with the model: about 130 forms of t
 of 1,010 triples of 26. Of 4,188 variants with one more statement using `vertex`, about 850 were traced and none keeps a third use. The model's other
 solution is one more 8-byte temporary, created last (deceleration part, `max_offset = CLAMP(...) - 10.0f; max_offset /= 20.0f;`): 45 forms, none right.
 
-## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 75/82 (Dec 26 2026)
+## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 76/82 (Dec 27 2026)
 
-The seven open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address.
-`model_steering_input_system` is still about 9 bytes short, which the padding after it hides; the other six have the right length):
+The six open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address.
+`model_steering_input_system` is still about 9 bytes short, which the padding after it hides; the other five have the right length):
 
 | Address | Function | Wrong slots |
 | --- | --- | --- |
 | `0x50d160` | update_super_start | 15 of 26 |
 | `0x50d7a0` | model_input_system | 27 of 35 |
 | `0x50ebb0` | model_suspension_system | 36 of 63 |
-| `0x50f370` | model_anti_roll_and_dive_system | 3 of 13 |
 | `0x50f590` | model_steering_input_system | 21 of 33 |
 | `0x510ee0` | model_traction_system | 19 of 33 |
 | `0x513000` | model_update_force_feedback | 13 of 21 |
@@ -374,7 +364,6 @@ The seven open functions have every instruction right and only stack slots wrong
   read, gives no code but makes `tyre` live across a block edge (an *empty* body doesn't). `axle_index` had too many references: a second variable `axle` holds the value for the test. Order alone, 39,000 variants, had failed.
 - **The globals of the car being updated (0x8f2570-0x8f260f) are one struct**, `current_model`: their order in memory is a plain sequence that no names give by hash. As separate globals 50d160 had
   2 wrong instructions, now only slots. After the change a function tuned to the old globals needs a new climb (50fae0: back to 0 in seconds; 50e780: from 98 to slots only). 0x8f2598 and 0x8f25a8 are unknown members.
-- 50f370: the two loops' wheel pointers share two slots in the original, in swapped roles. 30,000 mixes of named and written-out pointers give either 2 wrong pairs or a frame 8 bytes too large.
 - `ref/model-search/autoc.py <address> <seconds> [-b]` makes the spelling choices for clm.py from the statements themselves.
 - The part pointers of `CAR_STATE` (0x290-0x2b4) need checking: `model_aerodynamics_system` reads the one named `control` (0x2a0) as the car body.
 - **Stack slots can be computed without compiling** (checked against real compiles, Dec 24 2026). The compiler runs `RoughSortTemps` two or three times (`cgtemps.shell_sort`, key: constant, no conflict, -savings).
@@ -385,28 +374,21 @@ The seven open functions have every instruction right and only stack slots wrong
 - 50dfd0 (fuelling, solved that way): `result_30`, a named result for the last clamp, and the outer `?:` of two clamps as `if`/`else`. 50cb80 (solved): the player index goes through a local.
 - `cgtemps.trace` lost a breakpoint when a single step ended on another one, so in a file with several variants only the first had its unsorted list (fixed Dec 24 2026).
 - More of these tools: `rank.py` (rank, usage flag, our and the original's slot of every variable), `cat.py` (which variables have to rank elsewhere to give the original's slots: run it first, it says what to change in the source),
-  `ins.py` (dead tests at every statement). `FR3SRC=<path>` makes them work on another file. For 50f370 `cat.py` wants `wheel` and `wheels` of the second loop to be used in several blocks (10 -> 4); one variable for both loops isn't it.
+  `ins.py` (dead tests at every statement). `FR3SRC=<path>` makes them work on another file.
 - **The frame offset was guessed until Dec 24 2026** (`cgtrace.frame`), one or two slots wrong for 50dfd0, 50e450, 50e780, 50d000 and 511fb0, so `--solve`, `ord.py` and the slot searches aimed at wrong slots there. It is now read from
   the epilogue's pops. Any function given up on because of slots alone, in any file, is worth one more run.
 - 50e780 (gearbox, solved with that): `disengaged_gearbox_resistance = (float)fabs(*clutch_rpm * resistance);` in one statement gives the slots, then `many.py` (every near-perfect layout compiled) found an order that keeps the registers too.
 - The slot climb is in C now (`slotc.c`, gcc, `gcc -O3 -march=native -shared -static-libgcc -o slotc.dll slotc.c`): 100,000 layouts a second, declaration order and scope annealed together. `afc.py <secs> <workers> <address>...` does spellings, layouts and
   `many.py` in one go; `NEWL=1` also gives every subexpression a local of its own. `ord.py` counts missing locals: one more in 511500 (22 -> 7 wrong places) and 513000 (13 -> 9), three or four fewer in 510ee0.
-- 50f370: a test that makes `wheel` or `wheels` of the second loop live across blocks only makes the frame 4 bytes larger, so one variable fewer has to go with it.
 - Variables used in one block only (usage flag 149, structs too) are sorted by their *internal number*, highest first, and that number follows the declaration order; everything else by references. `fit.py` predicts most random layouts exactly since it
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
-- 50f370: `wheel` and `wheels` want the same original slot, so no declaration order can work for the present set of variables (`floor.py`).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
 ## 3dsubobj.c: initialise_scene_bounding_sub_objects (0x43bb70), 6 of 356 instructions, stack slots only (Dec 24 2026)
 
 Three temps of the `MIN` expressions sit in each other's slots (a 3-cycle; +0x18f, +0x192, +0x1b4, +0x1b7, +0x21f, +0x222). FR2's locals plus one sum per corner (`corner0`-`corner7`), `sub_object`, `id`, `first_id` and `loop` gave the best version;
 FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out: FR2's nine locals alone (at best 8 entries misplaced in the slot model), `MAX`/sum/square spellings, empty `if`s, dead assignments, 242 `if`s with a dead body, more locals,
 1,114 statements without effect and some 52,000 combinations of them with declaration swaps. Scripts in `ref/subobj-search`. Probably something structural is missing, not a reference count.
-
-## New files of Dec 24 2026 (evening): what is still open
-
-- **model.c `model_anti_roll_and_dive_system`** 0x50f370 (Dec 25 2026): one instruction, the frame (0x3c for 0x38), plus slots. The original has 14 slots; the `wheels` and `wheel` pointers of both loops share two of them, and only
-  compiler temps share slots, so both have to be written out, not named. Written out, the `wheel` temp gets EDI instead of memory. A named `wheel` gives 15 slots, two named pointers 16. About 8,000 variants.
 
 ## New files of Dec 27 2026: what is still open (10 functions)
 

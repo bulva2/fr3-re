@@ -1279,7 +1279,7 @@ address,size,name,status,score
 0x00436710,59,get_number_of_3d_scene_cameras,matching,100.00
 0x00436750,124,get_3d_scene_camera,matching,100.00
 0x004367d0,112,get_3d_scene_camera_name,matching,100.00
-0x00436840,359,get_3d_scene_cameras_covering_point,nonmatching,93.04
+0x00436840,359,get_3d_scene_cameras_covering_point,matching,100.00
 0x004369b0,186,get_3d_scene_light_covering_point,matching,100.00
 0x00436a70,195,point_is_in_coverage_mesh,matching,100.00
 0x00436b40,342,get_object_3d_number_of_lod_distances,matching,100.00
@@ -6071,7 +6071,7 @@ address,size,name,status,score
 0x0050e450,814,model_clutch_system,matching,100.00
 0x0050e780,1058,model_gearbox_system,matching,100.00
 0x0050ebb0,1969,model_suspension_system,nonmatching,70.56
-0x0050f370,534,model_anti_roll_and_dive_system,nonmatching,87.66
+0x0050f370,534,model_anti_roll_and_dive_system,matching,100.00
 0x0050f590,1356,model_steering_input_system,nonmatching,73.97
 0x0050fae0,710,model_steering_system,matching,100.00
 0x0050fdb0,897,model_limited_slip_differential,matching,100.00
@@ -6208,7 +6208,7 @@ address,size,name,status,score
 0x00517ad0,114,get_debug_3d_database_id,matching,100.00
 0x00517bb0,1317,update_car_wheel_effects,nonmatching,94.03
 0x005180e0,879,update_wheel_tyremark,nonmatching,83.81
-0x00518450,612,get_particle_effect_light_modified_colour,nonmatching,89.81
+0x00518450,612,get_particle_effect_light_modified_colour,matching,100.00
 0x005186c0,353,create_car_wheel_effect_data,matching,100.00
 0x00518830,75,destroy_car_wheel_effect_data,matching,100.00
 0x00518880,47,reset_car_wheel_effect_data,matching,100.00
