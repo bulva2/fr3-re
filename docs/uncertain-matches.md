@@ -36,6 +36,8 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | carsound.c `update_car_sounds` (0x494910) | `double loading = engine_loading;` in the supercharger case. A NULL test of `sample` keeps the original's copy as well | medium |
 | carsound.c `update_car_sounds` (0x494910) | `hz_per_rpm` reused for the slipstream factor in the wind noise case. With six other variables one stack slot stayed wrong | medium |
 | physics.c `integrate_springs` (0x4ff000) | `min_extension` and `max_extension` are calculated and never used | low: FR2 has both locals |
+| texfont.c `create_font` (0x41fa10) | in the branch for the space character: an empty `if (!GetCharABCWidthsA(...)) { }` and a `y_offset` that is never read. Without them 33 and 12 instructions differ | medium for the test (error checks were compiled out elsewhere), low for `y_offset`: nothing else uses the text metrics read there |
+| texfont.c `load_font` (0x41e680) | `texture_width += texture_width;` next to `texture_height *= 2;` | medium: it does the same, but reads oddly |
 
 ## Checked, not uncertain
 
