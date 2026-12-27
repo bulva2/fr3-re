@@ -7330,7 +7330,7 @@ address,name,kind,first seen
 0x00590b6c,_challenge_theme_type_names,data,src\fr3\source\database\db_car.c
 0x00590b8c,_challenge_theme_info,data,src\fr3\source\gamedata\gd_funcs.c
 0x00590cec,_driver_rating_type_names,data,src\fr3\source\entity\general\world\wo_init.c
-0x00590d08,_driver_rating_info,data,src\fr3\source\ui\ui_scrns\ui_stats.c
+0x00590d08,_driver_rating_info,data,src\fr3\source\ui\ui_scrns\ui_state.c
 0x00590db0,_race_state_type_names,data,src\fr3\source\game\gf_atr.c
 0x00590dcc,_trophy_type_names,data,src\fr3\source\unlock\reward.c
 0x00590de0,_challenge_trophy_type_names,data,src\fr3\source\gamedata\gd_funcs.c
@@ -8010,10 +8010,10 @@ address,name,kind,first seen
 0x005969f4,_IID_IDirectSound3DBuffer8,data,src\modules5\sound\pc\soundsys.c
 0x00596a04,_IID_IDirectSound3DListener8,data,src\modules5\sound\pc\soundsys.c
 0x00596a24,_IID_IDirectSoundBuffer8,data,src\modules5\sound\pc\soundsys.c
-0x00596e54,_data_596e54,data,src\modules5\input\pc\joystick.c
-0x00596eb4,_data_596eb4,data,src\modules5\input\pc\keyboard.c
-0x00596ec4,_data_596ec4,data,src\modules5\input\pc\mouse.c
-0x00597024,_data_597024,data,src\modules5\input\pc\inputsys.c
+0x00596e54,_GUID_ConstantForce,data,src\modules5\input\pc\joystick.c
+0x00596eb4,_GUID_SysKeyboard,data,src\modules5\input\pc\keyboard.c
+0x00596ec4,_GUID_SysMouse,data,src\modules5\input\pc\mouse.c
+0x00597024,_IID_IDirectInput8A,data,src\modules5\input\pc\inputsys.c
 0x00598f24,_IID_IGraphConfig,data,src\modules5\sound\pc\wma.c
 0x00599474,_IID_IGraphBuilder,data,src\modules5\graphics\pc\playmov.c
 0x005994a4,_IID_IFileSourceFilter,data,src\modules5\sound\pc\wma.c
@@ -8032,9 +8032,9 @@ address,name,kind,first seen
 0x0059ab24,_CLSID_AviSplitter,data,src\modules5\graphics\pc\playmov.c
 0x0059abc4,_CLSID_FilterGraph,data,src\modules5\graphics\pc\playmov.c
 0x0059b2d4,_MEDIATYPE_Video,data,src\modules5\graphics\pc\playmov.c
-0x0059b2f4,_data_59b2f4,data,src\modules5\input\pc\keyboard.c
-0x0059b30c,_data_59b30c,data,src\modules5\input\pc\joystick.c
-0x0059b324,_data_59b324,data,src\modules5\input\pc\mouse.c
+0x0059b2f4,_c_dfDIKeyboard,data,src\modules5\input\pc\keyboard.c
+0x0059b30c,_c_dfDIJoystick2,data,src\modules5\input\pc\joystick.c
+0x0059b324,_c_dfDIMouse,data,src\modules5\input\pc\mouse.c
 0x0059c010,_asynchronous_file_updates,data,src\modules5\system\asyncfc.c
 0x0059c090,_memory_pools,data,src\modules5\system\memalloc.c
 0x005a0890,_memory_pools_total,data,src\modules5\system\memalloc.c
@@ -8346,7 +8346,6 @@ address,name,kind,first seen
 0x00751968,_current_global_scene_render_list_index,data,src\modules5\3d\3drelist.c
 0x007519f8,_data_7519f8,data,src\modules5\3d\3dview.c
 0x007519fc,_ambient_3d_light,data,src\modules5\3d\3dlight.c
-0x00751a1c,_data_751a1c,data,src\modules5\3d\pc\3dobject.c
 0x00751a40,_data_751a40,data,src\modules5\3d\3dview.c
 0x00751a50,_object_3d_databases_load_requests_array,data,src\modules5\3d\3dobjdb.c
 0x00751b40,_object_3d_databases_array,data,src\modules5\3d\3dobjdb.c

@@ -135,7 +135,7 @@ extern D3D_STATE data_5b36f4;
 extern float data_5b66e4;
 extern float data_5b66f0;
 extern VECTOR vertex_shader_constants[];
-extern VECTOR data_751a1c;						/* the colour of ambient_3d_light (3dlight.c) */
+extern VECTOR ambient_3d_light[];				/* a LIGHT_3D_SOURCE (3dlight.c): direction, position, colour */
 extern OBJECT_3D_LIGHT *current_3d_lights;
 extern float data_58f68c[256];
 extern float data_79d2fc;
@@ -351,7 +351,7 @@ void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position
 // FUNCTION: 0x441390
 void func_441390(void)
 {
-	data_7ba434 = data_751a1c;
+	data_7ba434 = ambient_3d_light[2];
 	if (current_3d_lights)
 	{
 		data_7ba404 = current_3d_lights->colour;

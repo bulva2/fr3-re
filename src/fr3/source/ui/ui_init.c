@@ -267,7 +267,7 @@ void ui_back(EVENT *ev)
 }
 
 // FUNCTION: 0x4a5520
-static void ui_up(EVENT *ev)
+void ui_up(EVENT *ev)
 {
 	if (ui_update_repeat_timer(ev))
 		select_up_ui_object(ev);
@@ -295,7 +295,7 @@ static void select_up_ui_object(EVENT *ev)
 }
 
 // FUNCTION: 0x4a55e0
-static void ui_down(EVENT *ev)
+void ui_down(EVENT *ev)
 {
 	if (ui_update_repeat_timer(ev))
 		select_down_ui_object(ev);
@@ -323,7 +323,7 @@ static void select_down_ui_object(EVENT *ev)
 }
 
 // FUNCTION: 0x4a56a0
-static void ui_left(EVENT *ev)
+void ui_left(EVENT *ev)
 {
 	if (ui_update_repeat_timer(ev))
 		select_left_ui_object(ev);
@@ -351,7 +351,7 @@ static void select_left_ui_object(EVENT *ev)
 }
 
 // FUNCTION: 0x4a5760
-static void ui_right(EVENT *ev)
+void ui_right(EVENT *ev)
 {
 	if (ui_update_repeat_timer(ev))
 		select_right_ui_object(ev);

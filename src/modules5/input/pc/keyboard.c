@@ -12,8 +12,8 @@
 
 #define NUM_KEYS 256
 
-extern const char data_596eb4[];
-extern const char data_59b2f4[];
+extern const char GUID_SysKeyboard[];
+extern const char c_dfDIKeyboard[];
 
 void keyboard_activate_callback(int active);
 
@@ -27,14 +27,14 @@ void func_478040(void)
 	HWND window = get_input_window();
 	HRESULT result;
 
-	result = direct_input->lpVtbl->CreateDevice(direct_input, data_596eb4, &keyboard_device, 0);
+	result = direct_input->lpVtbl->CreateDevice(direct_input, GUID_SysKeyboard, &keyboard_device, 0);
 	if (result < 0)
 	{
 #line 46 "\modules5\input\pc\keyboard.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to create keyboard device (0x%lx)", result);
 	}
-	result = keyboard_device->lpVtbl->SetDataFormat(keyboard_device, data_59b2f4);
+	result = keyboard_device->lpVtbl->SetDataFormat(keyboard_device, c_dfDIKeyboard);
 	if (result < 0)
 	{
 #line 56 "\modules5\input\pc\keyboard.c"

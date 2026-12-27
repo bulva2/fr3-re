@@ -19,7 +19,7 @@ extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void animate_ghost_object(ENTITY *ghost, float progress);
 
 static void start_ghost_playback_key(ENTITY *en);
-static void record_ghost_key(ENTITY *en);
+void record_ghost_key(ENTITY *en);
 static void update_ghost_playback(ENTITY *en);
 static void update_ghost_translucency(ENTITY *en);
 
@@ -148,7 +148,7 @@ static void start_ghost_playback_key(ENTITY *en)
 }
 
 // FUNCTION: 0x4e2ad0
-static void record_ghost_key(ENTITY *en)
+void record_ghost_key(ENTITY *en)
 {
 	ENTITY *car_en = fn_get_entity_parent[en->type][LIST_TYPE_GHOST](en, LIST_TYPE_GHOST);
 	GHOST_ENTITY *raw = en->data;

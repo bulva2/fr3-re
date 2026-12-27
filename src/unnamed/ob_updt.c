@@ -60,7 +60,7 @@ typedef struct
 } TRACK_LENGTH_DATA;
 
 extern float game_delta_time;
-extern PHYSICS_OBJECT data_8ecfa8[];
+extern PHYSICS_OBJECT car_states[];
 extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern void update_track_moveable_object_sector(OBSTACLE_TRACK_OBJECT *track_object);
@@ -106,7 +106,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 			if (!(((PHYSICS_CUBE *)raw->data_78)->index > -1))
 				object = 0;
 			else
-				object = &data_8ecfa8[((PHYSICS_CUBE *)raw->data_78)->index];
+				object = &car_states[((PHYSICS_CUBE *)raw->data_78)->index];
 			cube = (PHYSICS_CUBE *)raw->data_78;
 			pos.x = cube->position->x;
 			pos.y = cube->position->y;

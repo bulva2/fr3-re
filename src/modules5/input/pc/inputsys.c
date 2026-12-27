@@ -12,7 +12,7 @@
 #define INPUT_MOUSE 4
 
 extern HRESULT (__stdcall *DirectInput8Create_function)(HANDLE instance, DWORD version, const void *iid, void **object, void *outer);
-extern const char data_597024[];
+extern const char IID_IDirectInput8A[];
 
 void deinitialise_input_system(void);
 
@@ -35,7 +35,7 @@ void initialise_input_system(int devices)
 		error_printf("Input System already initialised");
 	}
 	input_devices = devices;
-	result = DirectInput8Create_function(application_instance, DIRECTINPUT_VERSION, data_597024, (void **)&direct_input, 0);
+	result = DirectInput8Create_function(application_instance, DIRECTINPUT_VERSION, IID_IDirectInput8A, (void **)&direct_input, 0);
 	if (result < 0)
 	{
 #line 69 "\modules5\input\pc\inputsys.c"

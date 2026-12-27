@@ -13,8 +13,8 @@
 #define MOUSE_BUFFER_SIZE 16
 
 extern int data_59075c;
-extern const char data_596ec4[];
-extern const char data_59b324[];
+extern const char GUID_SysMouse[];
+extern const char c_dfDIMouse[];
 
 extern void func_428fe0(float x, float y);
 
@@ -33,7 +33,7 @@ float mouse_wheel = 0.0f;
 void func_47a240(void)
 {
 	HWND window = get_input_window();
-	HRESULT result = direct_input->lpVtbl->CreateDevice(direct_input, data_596ec4, &mouse_device, 0);
+	HRESULT result = direct_input->lpVtbl->CreateDevice(direct_input, GUID_SysMouse, &mouse_device, 0);
 	DIPROPDWORD property;
 
 	if (result < 0)
@@ -42,7 +42,7 @@ void func_47a240(void)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to create mouse device (0x%lx)", result);
 	}
-	result = mouse_device->lpVtbl->SetDataFormat(mouse_device, data_59b324);
+	result = mouse_device->lpVtbl->SetDataFormat(mouse_device, c_dfDIMouse);
 	if (result < 0)
 	{
 		mouse_device = 0;

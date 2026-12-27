@@ -276,11 +276,11 @@ typedef struct
 	float wheel_camber[NUM_WHEELS];
 	float wheel_rpm[NUM_WHEELS];
 	char unknown_280[0x10];
-	DATABASE_BODY *body;
+	struct DATABASE_CAR_STRUCT *car_data;
 	DATABASE_SETUP *setup;
-	void *sound;
-	struct DATABASE_BRAKE_STRUCT *brake;
 	struct DATABASE_CONTROL_STRUCT *control;
+	struct DATABASE_BRAKE_STRUCT *brake;
+	DATABASE_BODY *body;
 	DATABASE_ENGINE *engine;
 	DATABASE_GEARBOX *gearbox;
 	int unknown_2ac;
@@ -494,11 +494,11 @@ struct
 	int driver_player_index;
 	int car_player_index;
 	ENTITY *car_en;
-	DATABASE_BODY *body_data;
+	struct DATABASE_CAR_STRUCT *car_data;
 	DATABASE_SETUP *setup_data;
-	void *sound_data;
-	DATABASE_BRAKE *brake_data;
 	DATABASE_CONTROL *control_data;
+	DATABASE_BRAKE *brake_data;
+	DATABASE_BODY *body_data;
 	DATABASE_ENGINE *engine_data;
 	DATABASE_GEARBOX *gearbox_data;
 	int unknown_28;
@@ -1123,13 +1123,13 @@ void update_car_model(int iteration)
 			current_model.car_velocity.z = car_model->physics->state->velocity[0].z;
 			current_model.car_velocity.w = car_model->physics->state->velocity[0].w;
 			copy_matrix(&current_model.car_attitude, &car_model->physics->state->attitude[0]);
-			current_model.body_data = car->body;
+			current_model.car_data = car->car_data;
 			current_model.engine_data = car->engine;
 			current_model.gearbox_data = car->gearbox;
 			current_model.setup_data = car->setup;
-			current_model.control_data = (DATABASE_CONTROL *)car->control;
+			current_model.body_data = car->body;
 			current_model.brake_data = (DATABASE_BRAKE *)car->brake;
-			current_model.sound_data = car->sound;
+			current_model.control_data = (DATABASE_CONTROL *)car->control;
 			current_model.tyre_data[1] = car->tyres[1];
 			current_model.tyre_data[2] = car->tyres[2];
 			current_model.car_speed = car->speed;
@@ -2828,7 +2828,7 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	float offset;
 
 	car = CAR_STATE_PTR(car_model->physics->index);
-	body = (DATABASE_BODY *)car->control;
+	body = car->body;
 	car_model->slip_streaming_effect = 0.0f;
 	en = fn_get_entity_child_pred[car_model->physics->en->type][LIST_TYPE_SESSION_CAR](car_model->physics->en, LIST_TYPE_SESSION_CAR);
 	total_interpolant = CAR_DATA(car_model)->total_interpolant;

@@ -87,6 +87,10 @@ For analysis with Binary Ninja instead of step 3 (any edition with a Python cons
 types, prototypes and names of our sources, then run `tools/binja_import.py` inside Binary Ninja (File > Run Script...). Put a link to
 `tools/binja_watcall.py` into its plugins folder, so that it knows Watcom's calling convention after a restart too.
 
+## Building the game
+
+`build.bat` compiles and links everything into `build\fr3.exe`: see [BUILDING.md](BUILDING.md).
+
 ## Workflow
 
 ```sh

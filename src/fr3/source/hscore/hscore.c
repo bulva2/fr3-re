@@ -49,7 +49,7 @@ void create_highscore_table(HIGHSCORE_TRACK *track);
 void move_highscores_down(TRACK_HIGHSCORES *highscores, int index);
 int get_new_highscore_index(TRACK_HIGHSCORES *highscores, int score);
 
-int number_of_tracks;
+static int number_of_tracks;
 
 // FUNCTION: 0x5325c0
 void initialise_highscore_tables(void)

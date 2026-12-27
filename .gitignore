@@ -20,3 +20,6 @@ ref/
 
 # Scratch folders of a running variant search (match.compile_variants)
 _tmp*/
+
+# Output of build.bat
+/build/

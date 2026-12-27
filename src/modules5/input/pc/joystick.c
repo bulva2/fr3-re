@@ -52,8 +52,8 @@ typedef struct
 	int state_offset;
 } JOYSTICK_AXIS;
 
-extern const char data_596e54[];
-extern const char data_59b30c[];
+extern const char GUID_ConstantForce[];
+extern const char c_dfDIJoystick2[];
 
 BOOL __stdcall add_joystick(const DIDEVICEINSTANCE *instance, void *ref);
 BOOL __stdcall get_axis_range(const DIDEVICEOBJECTINSTANCE *object, void *ref);
@@ -104,7 +104,7 @@ void func_4784d0(void)
 			DIDEVCAPS caps;
 			int j;
 
-			result = joysticks[i].device->lpVtbl->SetDataFormat(joysticks[i].device, data_59b30c);
+			result = joysticks[i].device->lpVtbl->SetDataFormat(joysticks[i].device, c_dfDIJoystick2);
 			if (result < 0)
 			{
 #line 220 "\modules5\input\pc\joystick.c"
@@ -478,7 +478,7 @@ void create_force_effect(JOYSTICK *joystick)
 	effect.lpEnvelope = 0;
 	effect.cbTypeSpecificParams = sizeof(DICONSTANTFORCE);
 	effect.lpvTypeSpecificParams = &force;
-	if (joystick->device->lpVtbl->CreateEffect(joystick->device, data_596e54, &effect, (void **)&joystick->effect, 0) < 0)
+	if (joystick->device->lpVtbl->CreateEffect(joystick->device, GUID_ConstantForce, &effect, (void **)&joystick->effect, 0) < 0)
 		return;
 	joystick->effect->lpVtbl->Start(joystick->effect, INFINITE, DIES_SOLO);
 	joystick->force_feedback_enabled = 1;
