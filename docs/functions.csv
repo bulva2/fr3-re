@@ -4170,7 +4170,7 @@ address,size,name,status,score
 0x004b73d0,6,get_ui_loading_screen,matching,100.00
 0x004b73e0,116,create_loading_screen_graphics,matching,100.00
 0x004b7460,63,destroy_loading_screen_graphics,matching,100.00
-0x004b74a0,603,draw_loading_screen,nonmatching,87.96
+0x004b74a0,603,draw_loading_screen,matching,100.00
 0x004b7700,83,start_loading_screen,matching,100.00
 0x004b7760,63,stop_loading_screen,matching,100.00
 0x004b77a0,1491,initialise_ui_message_box,matching,100.00
@@ -6206,7 +6206,7 @@ address,size,name,status,score
 0x005179d0,143,load_debug_3d_database,matching,100.00
 0x00517a60,107,unload_debug_3d_database,matching,100.00
 0x00517ad0,114,get_debug_3d_database_id,matching,100.00
-0x00517bb0,1317,update_car_wheel_effects,nonmatching,94.03
+0x00517bb0,1317,update_car_wheel_effects,matching,100.00
 0x005180e0,879,update_wheel_tyremark,nonmatching,83.81
 0x00518450,612,get_particle_effect_light_modified_colour,matching,100.00
 0x005186c0,353,create_car_wheel_effect_data,matching,100.00

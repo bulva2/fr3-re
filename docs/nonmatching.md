@@ -65,15 +65,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## ui_load.c (object 296, 0x4b7390-0x4b779f): 5/7
-
-- `draw_loading_screen` (6 of 191 instructions): only two stack slots, `text_x` (-0x4c) and the inner temp of the `CLAMP` (-0x48), are
-  swapped. Declaration orders and scopes were climbed from several starts (all end at 6), also a width local, the inline
-  expression (another push sequence), and other spellings of the clamps.
-  Dec 27 2026: the text position in a reused variable (`x`, `x2`, `y2` or `t`) puts every other slot right, but its own is then shared (-0x18) and
-  the frame 4 bytes short (3 instructions). It needs a slot of its own behind the clamp's temp; tests and assignments without effect around it did nothing.
-- `start_loading_screen` (4 of 24): solved by `volatile int loading_screen_show_text` (the file isn't finished, so this may not be in the source yet).
-
 ## ob_updt.c (object 372, 0x4d9e80-0x4da43b): update_obstacle_entity_fn, 6 instructions
 
 The reset branch keeps the track object in EDX (raw in ECX) where the original has EBX (raw in EDX); everything else
@@ -166,6 +157,9 @@ search's declaration orders.
 | 3dconstr.c `get_3d_scene_cameras_covering_point` (0x436840) | 8 instructions, slots; a model of the slot list asked for two more temps in the coverage mesh lookup; 90,000 variants | the mesh id's number read through its bit field (`((OBJECT_3D_ID_BITS *)&id)->number`, not `id >> 16`), `array[number_of_cameras] = ...` instead of `*array++`, and the id test with its operands the other way round |
 | model.c `model_anti_roll_and_dive_system` (0x50f370) | frame 4 bytes too large, slots; two pointers that share slots with other values | the pointers have no names: `car_model->physics->wheels[n].wheel` is written out at each use. The second wheel's index is a local (`other_wheel`), and each loop declares its own `force`, `other_force`, `difference`, `axle` |
 | wheeleff.c `get_particle_effect_light_modified_colour` (0x518450) | 13 instructions, the slots of three clamp temps | `if (flags & 4)` first instead of the `== 0` branch, `light` declared in that branch, every other local in plain r, g, b order at function scope, `x *= y` without the dead `x = x;` |
+| wheeleff.c `update_car_wheel_effects` (0x517bb0) | the slots of `car_position`, `height` and `delta_time`; tens of thousands of declaration orders | scopes: `position`, `collision` and `wheel_effect_info` at function scope instead of in the wheel loop, then the declaration order |
+| ui_load.c `draw_loading_screen` (0x4b74a0) | `text_x` and a clamp's inner temp in each other's slots; about 22,000 combinations | these together: the body inside `if (f()) { ... } return 1;` instead of an early return, the text's width in a local, `alpha` and `value` declared in the loop, `t /= 0.9f` for `t *= 1.1111112f` |
+| ui_load.c `start_loading_screen` (0x4b7700) | 4 instructions | `volatile int loading_screen_show_text` |
 
 ## BSS layout model (Watcom C front end)
 
@@ -214,11 +208,10 @@ moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the 
 SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
 30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
 
-## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 19/22
+## wheeleff.c (object 526, src/fr3/source/app3d/wheeleff.c): 20/22
 
 Same instructions and registers apart from what's listed; tens of thousands of declaration orders and spellings tried.
 
-- `update_car_wheel_effects` (0x517bb0): 8 instructions, only the slots of car_position, height and delta_time.
 - `emit_wheel_smoke` (0x518c30): frame 4 bytes short (0x64, the original 0x68), one unused float local is missing.
 - `update_wheel_tyremark` (0x5180e0): `height + 0.02f` reuses height's slot (the original gives it `-0x14`), and the scratch
   registers of the final pushes are one step behind.
@@ -440,7 +433,6 @@ Random combinations of whole-function spellings (scopes, declaration order, name
 
 - snow.c `update_snow`: 12,000 with every run of x/y/z/w lines as four statements or one comma expression (vector macros), without the two uncertain statements. Best 24.
 - bh_game.c 0x4eab80: 16,000 over the speed clamp (own local, split steps), the half width and the scope of the outer locals. Best 14 (13 in the source).
-- ui_load.c `draw_loading_screen`: 14,000 with the text position written in the call, or only the text length in a local. Best 8 (6 in the source).
 - ui_car.c `set_car_model_livery`: 11,664, the full product of `id`, `instance` and name locals, six error calls and six forms of the `if`. None below 8.
 - 3dsubobj.c `initialise_scene_bounding_sub_objects`: 7,000 with one `corner`, eight or none, and shared counters. Best 78.
 - event.c `notify_mouse_event`: 7,000 forms of the five list loops and of the `events` initialisation. None below 4.
@@ -449,5 +441,4 @@ Random combinations of whole-function spellings (scopes, declaration order, name
 
 - ob_updt.c `update_obstacle_entity_fn`: `track_object` gets EBX when it is still live after `copy_matrix(.., &track_object->instance->vp)`: `if (track_object->instance) released = 0;` behind the copy leaves one extra `cmp` and
   nothing else wrong. So the original reads it once more in a way that vanishes late. About 900 natural forms didn't do it (copies, block locals, dropped tests, return type of the call).
-- ui_load.c `draw_loading_screen`: `oracle.py` gets every slot right when a temp of `value * 255` ranks one or two references higher. About 8,000 combinations of spellings solved offline stop at one swapped pair (`text_x` and the inner clamp temp).
 - 3dclip.c `insert_hither_vertex`: respelling single channels gives the same list; another declaration order also moves registers, so the offline solver doesn't apply.

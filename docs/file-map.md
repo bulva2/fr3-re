@@ -331,7 +331,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 294 | `4b5cd0-4b6878` | 9 | 9 | ? | fr3/source/ui/ui_scrns/ui_instr.c |
 | 295 | `4b6880-4b7155` | 10 | 10 | ? | fr3/source/ui/ui_scrns/ui_keybd.c |
 | 295b | `4b7180-4b7381` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_lang.c | fr3/source/ui/ui_scrns/ui_lang.c |
-| 296 | `4b7390-4b779f` | 7 | 6 | ? | fr3/source/ui/ui_scrns/ui_load.c |
+| 296 | `4b7390-4b779f` | 7 | 7 | ? | fr3/source/ui/ui_scrns/ui_load.c |
 | 297 | `4b77a0-4b8b01` | 25 | 25 | ? | fr3/source/ui/ui_scrns/ui_msgbx.c |
 | 298 | `4b8b10-4b8e11` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_multi.c |
 | 299 | `4b8e20-4ba1fd` | 13 | 13 | \fr3\source\ui\ui_scrns\ui_ntcre.c | fr3/source/ui/ui_scrns/ui_ntcre.c |
@@ -585,7 +585,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 524 | `516600-5170de` | 20 | 20 | \fr3\source\app3d\rendtarg.c | fr3/source/app3d/rendtarg.c |
 | 525 | `5170e0-5179b6` | 13 | 13 | \fr3\source\app3d\misc3d.c | fr3/source/app3d/misc3d.c |
 | 526 | `5179c0-517b42` | 4 | 4 | ? | fr3/source/app3d/debug3d.c |
-| 526b | `517bb0-51a193` | 22 | 19 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/wheeleff.c |
+| 526b | `517bb0-51a193` | 22 | 20 | \fr3\source\app3d\wheeleff.c | fr3/source/app3d/wheeleff.c |
 | 527 | `51a1a0-51a6bd` | 2 | 2 | \fr3\source\app3d\efftex.c | fr3/source/app3d/efftex.c |
 | 528 | `51a6c0-51a817` | 10 | 10 | ? | unnamed/drafting.c |
 | 529 | `51a820-51a916` | 13 | 13 | ? | unnamed/at51a820.c |

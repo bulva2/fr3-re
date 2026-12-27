@@ -285,19 +285,22 @@ int get_mud_height(CAR_MODEL_STATE *car);
 // FUNCTION: 0x517bb0
 void update_car_wheel_effects(ENTITY *car_en)
 {
-	CAR_EFFECT_ENTITY *raw;
-	int count;
-	VECTOR direction;
-	VECTOR *car_position;
-	int particles_enabled;
-	CAR_MODEL_STATE *car;
-	VECTOR velocity;
-	void *sound;
 	int surface_type;
+	WHEEL_EFFECT_DATA *wheel_effect_info;
 	float speed;
-	int main_wheel;
 	float delta_time;
+	CAR_EFFECT_ENTITY *raw;
+	VECTOR direction;
+	int count;
+	VECTOR velocity;
+	CAR_MODEL_STATE *car;
+	int particles_enabled;
+	void *sound;
+	VECTOR *car_position;
+	int main_wheel;
 	int axle;
+	int collision;
+	VECTOR position;
 
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 		wheels[count].active = 0;
@@ -314,16 +317,14 @@ void update_car_wheel_effects(ENTITY *car_en)
 	sound = ((CAR_EFFECT_ENTITY *)car->model->en->data)->parts->sound;
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
-		WHEEL_EFFECT_WORK *current_wheel = &wheels[count];
-		WHEEL_EFFECT_DATA *wheel_effect_info = &raw->wheel_effects[count];
 		RGB_COLOUR texture_colour;
 		RGB_COLOUR vertex_colour;
-		float height;
 		TERRAIN_CACHE *terrain_cache;
+		float height;
 		VECTOR normal;
-		VECTOR position;
-		int collision;
+		WHEEL_EFFECT_WORK *current_wheel = &wheels[count];
 
+		wheel_effect_info = &raw->wheel_effects[count];
 		terrain_cache = wheel_effect_info->terrain_cache;
 		multiply_3d_matrix_vector(&position, car_attitude, &raw->wheel_parts[count].part->object->position);
 		VECTOR_ADD(position, position, *car_position);
@@ -363,8 +364,8 @@ void update_car_wheel_effects(ENTITY *car_en)
 
 			if (current_wheel->active)
 			{
-				int skidding = 0;
 				int effect_id;
+				int skidding = 0;
 
 				if (current_wheel->speed > 0.3f && (current_wheel->slip_long > 0.9f || current_wheel->slip_lat > 0.25f))
 					skidding = 1;
