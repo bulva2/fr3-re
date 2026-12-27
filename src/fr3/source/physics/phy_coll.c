@@ -321,6 +321,7 @@ void collision_check_sphere_with_ground(RIGID_BODY *rb, float delta_time)
 		collision_flags[loop] = 0;
 		if (sphere_penetration_depth <= 0.02f)
 		{
+			/* never true: the original tests the depth a second time (0x501d36) and has this branch too */
 			if (sphere_penetration_depth > 0.02f)
 				collision_flags[loop] = 0;
 			else
@@ -554,28 +555,27 @@ void collision_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 // FUNCTION: 0x5029d0
 void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 {
-	int depth_loop;
-	int lowest_index;
-	VECTOR point_velocity;
-	unsigned char collision_flags[NUMBER_OF_COLLISION_POINTS];
-	float greatest_penetration;
-	float wheel_penetration;
-	VECTOR penetration_vector;
 	float penetration_dot;
-	VECTOR local_normal;
-	float max_extension;
-	float spring_velocity;
-	int body_collided;
+	int lowest_index;
+	float greatest_penetration;
+	int depth_loop;
+	VECTOR penetration_vector;
 	CAR_STATE *rb_data;
-	DATABASE_TYRE *tyre_data;
-	DATABASE_SETUP *car_setup_data;
-	VECTOR relative_point;
-	float biggest_wheel_penetration;
-	float body_penetration;
-	int axle_index;
-	int loop;
-	VECTOR world_point;
+	float wheel_penetration_min;
 	float min_extension;
+	int axle_index;
+	VECTOR world_point;
+	float max_extension;
+	DATABASE_SETUP *car_setup_data;
+	int loop;
+	DATABASE_TYRE *tyre_data = NULL;
+	float biggest_wheel_penetration;
+	float wheel_penetration;
+	VECTOR relative_point;
+	VECTOR local_normal;
+	int body_collided;
+	float spring_velocity;
+	unsigned char collision_flags[NUMBER_OF_COLLISION_POINTS];
 
 	for (loop = 0; loop < NUMBER_OF_COLLISION_POINTS; loop++)
 		collision_flags[loop] = 0;
@@ -617,7 +617,8 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 		VECTOR_SET(rb->collision_points[loop].wheel_data->raw_applied_force, 0, 0, 0, 0);
 		VECTOR_ADD(world_point, VEHICLE_DATA(rb)->position_cm[0], rb->collision_points[loop].world_position);
 		VECTOR_SUBTRACT(penetration_vector, world_point, rb->collision_points[loop].terrain_elevation_point);
-		if (vector_xyz_dot_product_function(&penetration_vector, &rb->collision_points[loop].terrain_normal) <= tyre_data->tyre_grip_depth)
+		penetration_dot = vector_xyz_dot_product_function(&penetration_vector, &rb->collision_points[loop].terrain_normal);
+		if (penetration_dot <= tyre_data->tyre_grip_depth)
 		{
 			rb->collided_count++;
 			collision_flags[loop] = 1;
@@ -629,18 +630,20 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 	{
 		for (loop = FIRST_BODY_POINT; loop <= NUMBER_OF_COLLISION_POINTS - 1; loop++)
 		{
+			VECTOR point_velocity;
+			VECTOR cross_result;
+			float dot;
+
 			if (collision_flags[loop])
 			{
 				resolve_vehicle_ground_collision(rb, &rb->collision_points[loop], &rb->collision_points[loop].world_position);
 				if (rb->collision_points[loop].friction_coe > 0)
 				{
-					VECTOR cross_result;
-
 					vector_xyz_cross_product_function(&cross_result, &rb->collision_points[loop].world_position,
 						&rb->world_angular_velocity_zero_depth);
 					VECTOR_ADD(point_velocity, VEHICLE_DATA(rb)->velocity_cm[0], cross_result);
-					penetration_dot = vector_xyz_dot_product_function(&point_velocity, &rb->collision_points[loop].terrain_normal);
-					VECTOR_SCALE_ADD(point_velocity, rb->collision_points[loop].terrain_normal, -penetration_dot, point_velocity);
+					dot = vector_xyz_dot_product_function(&point_velocity, &rb->collision_points[loop].terrain_normal);
+					VECTOR_SCALE_ADD(point_velocity, rb->collision_points[loop].terrain_normal, -dot, point_velocity);
 					VECTOR_SCALE(point_velocity, point_velocity, -rb->collision_points[loop].friction_coe);
 					func_4fe5c0(&rb->collision_points[loop].world_position, &point_velocity, data_5948ac * rb->mass,
 						FORCE_TYPE_VEHICLE_COLLISION, rb);
@@ -653,10 +656,14 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 	}
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
+		VECTOR point_velocity;
+		VECTOR cross_result;
+		float body_penetration;
+		float wheel_penetration_max;
+
 		if (collision_flags[loop])
 		{
-			DATABASE_TYRE *tyre_data = rb_data->tyres[loop];
-
+			tyre_data = rb_data->tyres[loop];
 			VECTOR_ADD(world_point, VEHICLE_DATA(rb)->position_cm[0], rb->collision_points[loop].world_position);
 			VECTOR_SUBTRACT(penetration_vector, rb->collision_points[loop].terrain_elevation_point, world_point);
 			penetration_dot = vector_xyz_dot_product_function(&penetration_vector, &rb->collision_points[loop].terrain_normal);
@@ -665,18 +672,12 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 			wheel_penetration = penetration_dot;
 			if (penetration_dot > 0)
 			{
-				float wheel_penetration_max;
-				float wheel_penetration_min;
-				VECTOR point_velocity;
-				VECTOR cross_result;
-
 				axle_index = loop < 2 ? 1 : 2;
 				car_setup_data = ((DATABASE_CAR *)((CAR_ENTITY *)rb->en->data)->data_208)->setup;
 				VECTOR_SUBTRACT(relative_point, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 				vector_xyz_cross_product_function(&cross_result, &relative_point, &rb->world_angular_velocity_zero_depth);
 				VECTOR_ADD(point_velocity, VEHICLE_DATA(rb)->velocity_cm[0], cross_result);
-				spring_velocity = penetration_dot * data_5948ac;
-				spring_velocity -= vector_xyz_dot_product_function(&rb->attitude->yv, &point_velocity);
+				spring_velocity = penetration_dot * data_5948ac - vector_xyz_dot_product_function(&rb->attitude->yv, &point_velocity);
 				min_extension = SETUP(car_setup_data->suspension_min_extension, axle_index) + 2.0f * tyre_data->radius;
 				max_extension = SETUP(car_setup_data->suspension_max_extension, axle_index) + 2.0f * tyre_data->radius;
 				wheel_penetration_max = min_extension + rb->collision_points[loop].wheel_data->spring_extension[0];
@@ -821,19 +822,25 @@ void physics_vehicle_collision_impulse(RIGID_BODY *rb, VECTOR *impulse_force, VE
 // FUNCTION: 0x503aa0
 void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_ELEMENT *current_element, LINKED_LIST *test_list, float delta_time)
 {
-	VIEWPOINT current_attitude;
+	ENTITY *en;
+	ENTITY *test_en;
+	ENTITY *obstacle_en;
 	VIEWPOINT test_attitude;
 	CAR_STATE *current_rb_data;
-	LINKED_LIST_ELEMENT *list_element;
 	float current_rb_radius;
+	CAR_INSTANCE *instance;
+	float test_rb_radius;
+	LINKED_LIST_ELEMENT *list_element;
+	VIEWPOINT current_attitude;
+	int collision_flag;
 
 	if (!current_rb->collision_flag)
 		return;
 	/* a car from the network collides where it is drawn */
-	if (current_rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)current_rb->en->data)->control_type == CONTROL_TYPE_NETWORK)
+	en = current_rb->en;
+	if (en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)en->data)->control_type == CONTROL_TYPE_NETWORK)
 	{
-		CAR_INSTANCE *instance = ((CAR_ENTITY *)current_rb->en->data)->instance;
-
+		instance = ((CAR_ENTITY *)en->data)->instance;
 		copy_matrix(&current_attitude, current_rb->attitude);
 		VECTOR_COPY(current_attitude.position, *current_rb->position);
 		copy_matrix(current_rb->attitude, &instance->vp);
@@ -848,18 +855,19 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 		list_element = current_element->next;
 	while (list_element)
 	{
-		RIGID_BODY *test_rb = (RIGID_BODY *)(list_element + 1);
+		RIGID_BODY *test_rb;
 
+		test_rb = (RIGID_BODY *)(list_element + 1);
 		if (test_rb->collision_flag)
 		{
 			CAR_STATE *test_rb_data;
-			float test_rb_radius;
 			float min_sqr_range;
 			float sqr_range;
 
-			if (test_rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)test_rb->en->data)->control_type == CONTROL_TYPE_NETWORK)
+			test_en = test_rb->en;
+			if (test_en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)test_en->data)->control_type == CONTROL_TYPE_NETWORK)
 			{
-				CAR_INSTANCE *instance = ((CAR_ENTITY *)test_rb->en->data)->instance;
+				CAR_INSTANCE *instance = ((CAR_ENTITY *)test_en->data)->instance;
 
 				copy_matrix(&test_attitude, test_rb->attitude);
 				VECTOR_COPY(test_attitude.position, *test_rb->position);
@@ -873,34 +881,34 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 			sqr_range = vector_xyz_sqr_range(current_rb->position, test_rb->position);
 			if (test_rb->type == RIGID_BODY_TYPE_VEHICLE)
 			{
-				ENTITY *obstacle_en = current_rb->en;
-
+				obstacle_en = current_rb->en;
 				if (obstacle_en->type == ENTITY_TYPE_OBSTACLE)
 				{
-					OBSTACLE_ENTITY *raw = obstacle_en->data;
+					OBSTACLE_ENTITY *obstacle;
 
-					if (sqr_range < raw->data_b4)
-						raw->data_b4 = sqr_range;
+					obstacle = obstacle_en->data;
+					if (sqr_range < obstacle->data_b4)
+						obstacle->data_b4 = sqr_range;
 				}
 			}
 			else if (current_rb->type == RIGID_BODY_TYPE_VEHICLE)
 			{
-				ENTITY *obstacle_en = test_rb->en;
-
+				obstacle_en = test_rb->en;
 				if (obstacle_en->type == ENTITY_TYPE_OBSTACLE)
 				{
-					OBSTACLE_ENTITY *raw = obstacle_en->data;
+					OBSTACLE_ENTITY *obstacle;
 
-					if (sqr_range < raw->data_b4)
-						raw->data_b4 = sqr_range;
+					obstacle = obstacle_en->data;
+					if (sqr_range < obstacle->data_b4)
+						obstacle->data_b4 = sqr_range;
 				}
 			}
 			if (sqr_range < min_sqr_range)
 			{
-				int check_right = 1;
-				int check_left = 1;
 				COLLISION_SPHERE *current_sphere_data;
+				int check_right;
 				int current_loop;
+				int check_left;
 
 				physics_set_collision_type(current_rb, current_rb->position, test_rb->position, test_rb_radius, 0, COLLISION_TYPE_NEAR_BODY);
 				physics_set_collision_type(test_rb, test_rb->position, current_rb->position, current_rb_radius, 0, COLLISION_TYPE_NEAR_BODY);
@@ -908,6 +916,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 					calculate_collision_spheres(current_rb_data, current_rb->attitude, current_rb->position);
 				if (!test_rb_data->collision_spheres_valid)
 					calculate_collision_spheres(test_rb_data, test_rb->attitude, test_rb->position);
+				check_left = check_right = 1;
 				if (current_rb->type == RIGID_BODY_TYPE_VEHICLE)
 				{
 					VECTOR delta_position;
@@ -915,7 +924,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 
 					VECTOR_SUBTRACT(delta_position, *test_rb->position, *current_rb->position);
 					dot_product = vector_xyz_dot_product_function(&delta_position, &current_rb->attitude->xv);
-					if (dot_product > current_rb->x_max + test_rb->x_max)
+					if (current_rb->x_max + test_rb->x_max < dot_product)
 						check_right = 0;
 					else if (dot_product < current_rb->x_min + test_rb->x_min)
 						check_left = 0;
@@ -924,9 +933,9 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 				current_sphere_data = current_rb_data->collision_sphere_list;
 				while (current_sphere_data)
 				{
+					int test_loop;
 					COLLISION_SPHERE current_sphere;
 					COLLISION_SPHERE *test_sphere_data;
-					int test_loop;
 
 					VECTOR_COPY(current_sphere.position, current_rb_data->collision_spheres[current_loop]);
 					current_sphere.radius = current_rb_data->collision_spheres[current_loop].w;
@@ -935,10 +944,9 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 					while (test_sphere_data)
 					{
 						COLLISION_SPHERE test_sphere;
-						VECTOR entry_point;
 						VECTOR normal;
+						VECTOR entry_point;
 						float penetration_depth;
-						int collision_flag;
 
 						VECTOR_COPY(test_sphere.position, test_rb_data->collision_spheres[test_loop]);
 						test_sphere.radius = test_rb_data->collision_spheres[test_loop].w;
@@ -1854,6 +1862,7 @@ void calculate_terrain_elevation(RIGID_BODY *rb, COLLISION_POINT *collision_poin
 	else
 		vector_xyz_cross_product_function(&cross_result, &collision_point->world_position, &CUBE_DATA(rb)->angular_velocity);
 	VECTOR_ADD(point_velocity, *rb->velocity, cross_result);
+	/* the original makes both calls and uses neither result */
 	vel_mag = vector_xyz_dot_product_function(&point_velocity, &collision_point->terrain_direction);
 	vel_mag = vector_xyz_dot_product_function(&rb->attitude->zv, &collision_point->terrain_direction);
 	VECTOR_SET(sideways, collision_point->terrain_direction.z, 0, -collision_point->terrain_direction.x, 0);
@@ -1879,30 +1888,28 @@ void calculate_terrain_elevation(RIGID_BODY *rb, COLLISION_POINT *collision_poin
 		VECTOR_SCALE_ADD(*elevation_point, *normal, amplitude, *elevation_point);
 	}
 	/* the surface changes when the wheel is no longer deep in the last one */
+	sink_factor = get_database_track_surface_info_data(collision_point->surface_type)->surface_ai_grip_modifier;
+	if ((float)fabs(amplitude) - sink_factor < 0.01f)
 	{
-		sink_factor = get_database_track_surface_info_data(collision_point->surface_type)->surface_ai_grip_modifier;
-		if ((float)fabs(amplitude) - sink_factor < 0.01f)
+		texture_id = get_3d_ground_last_elevation_system_texture(collision_point->terrain_cache);
+		if (OBJECT_3D_ID_VALID(texture_id) && !OBJECT_3D_IDS_EQUAL(texture_id, collision_point->texture_id))
 		{
-			texture_id = get_3d_ground_last_elevation_system_texture(collision_point->terrain_cache);
-			if (OBJECT_3D_ID_VALID(texture_id) && !OBJECT_3D_IDS_EQUAL(texture_id, collision_point->texture_id))
-			{
-				int new_surface_type;
+			int new_surface_type;
 
-				texture_index = ((OBJECT_3D_ID *)&texture_id)->number;
-				new_surface_type = data_8f20b0[texture_index];
-				if (collision_point->surface_type != new_surface_type)
+			texture_index = ((OBJECT_3D_ID *)&texture_id)->number;
+			new_surface_type = data_8f20b0[texture_index];
+			if (collision_point->surface_type != new_surface_type)
+			{
+				collision_point->on_surface_timer = 0;
+				collision_point->texture_id = texture_id;
+				collision_point->texture_index = texture_index;
+				if (collision_point->wheel_data)
 				{
-					collision_point->on_surface_timer = 0;
-					collision_point->texture_id = texture_id;
-					collision_point->texture_index = texture_index;
-					if (collision_point->wheel_data)
-					{
-						collision_point->wheel_data->delta_wheel_angle = 0;
-						collision_point->wheel_data->wheel_angle = 0;
-					}
+					collision_point->wheel_data->delta_wheel_angle = 0;
+					collision_point->wheel_data->wheel_angle = 0;
 				}
-				collision_point->surface_type = new_surface_type;
 			}
+			collision_point->surface_type = new_surface_type;
 		}
 	}
 }
