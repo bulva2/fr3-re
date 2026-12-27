@@ -177,7 +177,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 153 | `46f960-470907` | 7 | 7 | \modules5\effects\pc\3dpartr.c | modules5/effects/pc/3dpartr.c |
 | 153b | `470910-470f5f` | 5 | 5 | ? | unnamed/snowdraw.c |
 | 153c | `470f60-4717d2` | 5 | 5 | ? | unnamed/leafdraw.c |
-| 154 | `4717e0-471f19` | 5 | 4 | ? | unnamed/streak.c |
+| 154 | `4717e0-471f19` | 5 | 5 | ? | unnamed/streak.c |
 | 155 | `471f20-472174` | 9 | 9 | ? | unnamed/playlist.c |
 | 156 | `472190-472658` | 29 | 29 | ? | unnamed/soundgrp.c |
 | 156b | `472660-4726c4` | 1 | 1 | ? | modules5/sound/soundtag.c |

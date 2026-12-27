@@ -2063,7 +2063,7 @@ address,size,name,status,score
 0x00471800,5,deinitialise_streak_renderer,matching,100.00
 0x00471810,55,create_streak_buffers,matching,100.00
 0x00471850,54,destroy_streak_buffers,matching,100.00
-0x00471890,1673,draw_streaks,nonmatching,74.20
+0x00471890,1673,draw_streaks,matching,100.00
 0x00471f20,57,initialise_music_playlist_system,matching,100.00
 0x00471f60,11,deinitialise_music_playlist_system,matching,100.00
 0x00471f70,53,create_music_playlist,matching,100.00

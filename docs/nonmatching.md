@@ -188,16 +188,6 @@ Evening of Dec 27 2026: the source is probably right, only the compiler's memory
 addresses through one sum only, so more header sets don't help (95,000 compiles); named locals for call results in the *earlier* functions move them independently and leave the bytes alone. Compile whole files at the real path: batch scores are
 wrong for this function. The casts are real members (`get_database_car_data(name)->car_id`, `get_database_track_data(name)->track_id`, `[0x17c / 4]` is the car's `challenge_theme_type`), not applied, because `get_next_goal_reward` would be lost.
 
-## streak.c `draw_streaks` (0x471890): two unnamed products in each other's slots (Dec 27 2026)
-
-**The old question (both float to int conversions in `[ebp-0x18]`) is answered:** `centre`, `stretch` and `half_width` are plain floats, nine of them, not `VECTOR`s. A `VECTOR` local whose address is never taken makes the compiler
-sort its temps once more after the conversions are expanded, and their temp then gets the last slot instead of the first. With floats the line is simply `alpha = 128 - (unsigned char)(MIN(1.0f, age) * 128.0f);`.
-Best version, 6 of 453 instructions (not in src/ yet): `age = particle.age * 0.6f;`, `x, y, z = position - view_position; stretch_x.. = velocity; direction.xyz = x, y, z; direction.w = position.w - view_position.w;`,
-`width_x.. = side`, vertices as `x - width_x * width + stretch_x * length`.
-- Left: `width_x * width` (0x78) and `stretch_y * length` (0x74) are exchanged. The slot model says the number of temps is right, and that it would be 0 if `width_x * width` ranked last among its 14 equals or the MIN's result were created four temps later.
-- Ruled out, because the code changes: named corners or products, scaling in place, texture coordinates or colours in locals, another order than x, y, z.
-- Still possible: a `particle` pointer for the `active` test and the two copies, as in leafdraw.c, keeps every instruction.
-
 ## `add_sparks` (0x46bd90, src/unnamed/spark.c, object 147): 12 stack slots
 
 8 of the file's 9 functions match. Here every instruction is right; 12 slots are permuted, all members of four vectors (ours -> original, `[ebp-x]`):
@@ -219,7 +209,7 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   model (7 seconds each in C) instead of compiling random orders.
 
 - Evening of Dec 27 2026: 5 displaced variables at best (8 in src/), over about 180 forms with the right code. By the slot model no single temp more or fewer, no other weight of one value and no move of one vector's components
-  gives 0, so at least two things are off. `origin` as four floats keeps the code (see draw_streaks: `VECTOR`s whose address isn't taken); the other vectors as floats change it with the present declaration order.
+  gives 0, so at least two things are off. `origin` as four floats keeps the code (as in streak.c, see CLAUDE.md: `VECTOR`s whose address isn't taken); the other vectors as floats change it with the present declaration order.
 
 ## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
 

@@ -1182,6 +1182,11 @@ Worked:
   (velocity scale, half width, alpha strength). Each gives the right frame, only one the right order. What solved it: (1) look for spellings that keep *every instruction* but change the slots (`x = f(); size += x;`, `if (!(0.0f < x)) return;`
   for a nested `if`, a product in its own local), ignoring all that change nothing; (2) climb the declaration order again after each one, scored by frame size and displaced slots; (3) take named floats *out* again: without the
   velocity scale all used slots were right and only the unused one was missing. `if (0.0f >= x) return;` and `if (!(0.0f < x)) return;` give the same code but other slots.
+- **streak.c `draw_streaks`, Dec 27 2026** (90 differing instructions to 0; open since Dec 21): **a `VECTOR` used only member by member makes the allocator sort once more** (`SplitConflicts` in OW `regalloc.c`), and the
+  float to int temps (`fistp [ebp-0x18]`) then get the last slot instead of the first. As plain floats (`centre_x`, all three vectors, two weren't enough) they were first with every spelling.
+  The rest was a slot model with simulated annealing over the declarations. What made it work: (1) **plant a target**: lay the locals out at random, take that as the wanted order and see if the search finds it. When it does in seconds,
+  a real shape that stays at 1 is wrong, not unlucky; (2) model **every scope** (function, loop body, `if` block, nested block: each has its own place in the list, between the temps made before and after it);
+  (3) the list's length is a cheap filter: one entry more or less was 3 to 6 slots worse; (4) compare a simulated list with the real one field by field before believing it.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

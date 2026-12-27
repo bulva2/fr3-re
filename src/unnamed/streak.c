@@ -82,14 +82,19 @@ void destroy_streak_buffers(void)
 		}
 }
 
-/* not matching: the instructions are right, but one float to int temporary gets the last stack slot instead of the first
-   (docs/nonmatching.md) */
+/* source uncertain: which scope each local is in, the nested block and the particle pointer were found by a search over stack slots
+   (docs/uncertain-matches.md) */
 // FUNCTION: 0x471890
 void draw_streaks(STREAK_SYSTEM *system)
 {
-	int number_of_quads;
+	unsigned char alpha;
+	float centre_y;
 	VECTOR view_position;
+	float centre_x;
+	unsigned char brightness;
+	float centre_z;
 	int loop;
+	int number_of_quads;
 
 	func_416a90(1);
 	set_d3d_vertex_format(STREAK_VERTEX_FORMAT);
@@ -128,115 +133,125 @@ void draw_streaks(STREAK_SYSTEM *system)
 	number_of_quads = 0;
 	for (loop = 0; loop < system->number_of_particles; loop++)
 	{
+		VECTOR position;
+		int faded_alpha;
+		VECTOR direction;
+		float length;
+
 		if (system->particles[loop].active == 1)
 		{
 			VECTOR velocity;
-			VECTOR side;
-			VECTOR direction;
-			VECTOR half_width;
-			VECTOR centre;
-			VECTOR stretch;
-			VECTOR position;
-			int faded_alpha;
-			unsigned char alpha;
-			unsigned char brightness;
+			STREAK_PARTICLE *particle;
+			float age;
+			float side_x;
+			float fade;
+			float stretch_x;
+			float side_y;
+			float side_z;
 			float width;
-			int fade;
-			float length;
+			float stretch_y;
+			float stretch_z;
 
 			position = system->particles[loop].position;
 			velocity = system->particles[loop].stretch;
-			fade = (unsigned char)(MIN(1.0f, system->particles[loop].age * 0.6f) * 128.0f);
-			faded_alpha = 128 - (unsigned char)fade;
+			age = system->particles[loop].age * 0.6f;
+			fade = MIN(1.0f, age) * 128.0f;
+			faded_alpha = (unsigned char)fade;
+			faded_alpha = 128 - faded_alpha;
 			alpha = faded_alpha;
-			brightness = system->particles[loop].brightness * 255.0f;
-			centre.x = position.x - view_position.x;
-			centre.y = position.y - view_position.y;
-			centre.z = position.z - view_position.z;
-			direction.w = position.w - view_position.w;
-			stretch.x = velocity.x;
-			stretch.y = velocity.y;
-			stretch.z = velocity.z;
-			direction.x = centre.x;
-			direction.y = centre.y;
-			direction.z = centre.z;
-			vector_xyz_safe_normalise_function(&direction, &direction);
-			vector_xyz_safe_normalise_function(&velocity, &velocity);
-			vector_xyz_cross_product_function(&side, &velocity, &direction);
-			half_width.x = side.x;
-			half_width.y = side.y;
-			half_width.z = side.z;
-			width = 0.25f;
-			length = 1.8f - system->particles[loop].brightness;
-			if (!(loop & 0x10))
 			{
-				width = 0.3f;
-				length = 0.3f;
+				VECTOR side;
+
+				particle = &system->particles[loop];
+				brightness = particle->brightness * 255.0f;
+				centre_x = position.x - view_position.x;
+				centre_y = position.y - view_position.y;
+				centre_z = position.z - view_position.z;
+				stretch_x = velocity.x;
+				stretch_y = velocity.y;
+				stretch_z = velocity.z;
+				direction.x = centre_x;
+				direction.y = centre_y;
+				direction.z = centre_z;
+				direction.w = position.w - view_position.w;
+				vector_xyz_safe_normalise_function(&direction, &direction);
+				vector_xyz_safe_normalise_function(&velocity, &velocity);
+				vector_xyz_cross_product_function(&side, &velocity, &direction);
+				side_x = side.x;
+				side_y = side.y;
+				side_z = side.z;
+				width = 0.25f;
+				length = 1.8f - system->particles[loop].brightness;
+				if (!(loop & 0x10))
+				{
+					width = 0.3f;
+					length = 0.3f;
+				}
+				if (!(loop & 0x20))
+					alpha <<= 2;
+				length *= 0.8f;
+				streak_vertex->x = centre_x + side_x * width;
+				streak_vertex->y = centre_y + side_y * width;
+				streak_vertex->z = centre_z + side_z * width;
+				streak_vertex->colour.r = 255;
+				streak_vertex->colour.g = brightness;
+				streak_vertex->colour.b = brightness;
+				streak_vertex->colour.a = alpha;
+				streak_vertex->u = 0.0f;
+				streak_vertex->v = 0.0f;
+				streak_vertex++;
+				streak_vertex->x = centre_x + side_x * width + stretch_x * length;
+				streak_vertex->y = centre_y + side_y * width + stretch_y * length;
+				streak_vertex->z = centre_z + side_z * width + stretch_z * length;
+				streak_vertex->colour.r = 255;
+				streak_vertex->colour.g = brightness;
+				streak_vertex->colour.b = brightness;
+				streak_vertex->colour.a = alpha;
+				streak_vertex->u = 1.0f;
+				streak_vertex->v = 0.0f;
+				streak_vertex++;
+				streak_vertex->x = centre_x - side_x * width + stretch_x * length;
+				streak_vertex->y = centre_y - side_y * width + stretch_y * length;
+				streak_vertex->z = centre_z - side_z * width + stretch_z * length;
+				streak_vertex->colour.r = 255;
+				streak_vertex->colour.g = brightness;
+				streak_vertex->colour.b = brightness;
+				streak_vertex->colour.a = alpha;
+				streak_vertex->u = 1.0f;
+				streak_vertex->v = 1.0f;
+				streak_vertex++;
+				streak_vertex->x = centre_x + side_x * width;
+				streak_vertex->y = centre_y + side_y * width;
+				streak_vertex->z = centre_z + side_z * width;
+				streak_vertex->colour.r = 255;
+				streak_vertex->colour.g = brightness;
+				streak_vertex->colour.b = brightness;
+				streak_vertex->colour.a = alpha;
+				streak_vertex->u = 0.0f;
+				streak_vertex->v = 0.0f;
+				streak_vertex++;
+				streak_vertex->x = centre_x - side_x * width + stretch_x * length;
+				streak_vertex->y = centre_y - side_y * width + stretch_y * length;
+				streak_vertex->z = centre_z - side_z * width + stretch_z * length;
+				streak_vertex->colour.r = 255;
+				streak_vertex->colour.g = brightness;
+				streak_vertex->colour.b = brightness;
+				streak_vertex->colour.a = alpha;
+				streak_vertex->u = 1.0f;
+				streak_vertex->v = 1.0f;
+				streak_vertex++;
+				streak_vertex->x = centre_x - side_x * width;
+				streak_vertex->y = centre_y - side_y * width;
+				streak_vertex->z = centre_z - side_z * width;
+				streak_vertex->colour.r = 255;
+				streak_vertex->colour.g = brightness;
+				streak_vertex->colour.b = brightness;
+				streak_vertex->colour.a = alpha;
+				streak_vertex->u = 0.0f;
+				streak_vertex->v = 1.0f;
+				streak_vertex++;
+				number_of_quads++;
 			}
-			if (!(loop & 0x20))
-				alpha <<= 2;
-			length *= 0.8f;
-			streak_vertex->x = centre.x + half_width.x * width;
-			streak_vertex->y = centre.y + half_width.y * width;
-			streak_vertex->z = centre.z + half_width.z * width;
-			streak_vertex->colour.r = 255;
-			streak_vertex->colour.g = brightness;
-			streak_vertex->colour.b = brightness;
-			streak_vertex->colour.a = alpha;
-			streak_vertex->u = 0.0f;
-			streak_vertex->v = 0.0f;
-			streak_vertex++;
-			streak_vertex->x = centre.x + half_width.x * width + stretch.x * length;
-			streak_vertex->y = centre.y + half_width.y * width + stretch.y * length;
-			streak_vertex->z = centre.z + half_width.z * width + stretch.z * length;
-			streak_vertex->colour.r = 255;
-			streak_vertex->colour.g = brightness;
-			streak_vertex->colour.b = brightness;
-			streak_vertex->colour.a = alpha;
-			streak_vertex->u = 1.0f;
-			streak_vertex->v = 0.0f;
-			streak_vertex++;
-			streak_vertex->x = centre.x - half_width.x * width + stretch.x * length;
-			streak_vertex->y = centre.y - half_width.y * width + stretch.y * length;
-			streak_vertex->z = centre.z - half_width.z * width + stretch.z * length;
-			streak_vertex->colour.r = 255;
-			streak_vertex->colour.g = brightness;
-			streak_vertex->colour.b = brightness;
-			streak_vertex->colour.a = alpha;
-			streak_vertex->u = 1.0f;
-			streak_vertex->v = 1.0f;
-			streak_vertex++;
-			streak_vertex->x = centre.x + half_width.x * width;
-			streak_vertex->y = centre.y + half_width.y * width;
-			streak_vertex->z = centre.z + half_width.z * width;
-			streak_vertex->colour.r = 255;
-			streak_vertex->colour.g = brightness;
-			streak_vertex->colour.b = brightness;
-			streak_vertex->colour.a = alpha;
-			streak_vertex->u = 0.0f;
-			streak_vertex->v = 0.0f;
-			streak_vertex++;
-			streak_vertex->x = centre.x - half_width.x * width + stretch.x * length;
-			streak_vertex->y = centre.y - half_width.y * width + stretch.y * length;
-			streak_vertex->z = centre.z - half_width.z * width + stretch.z * length;
-			streak_vertex->colour.r = 255;
-			streak_vertex->colour.g = brightness;
-			streak_vertex->colour.b = brightness;
-			streak_vertex->colour.a = alpha;
-			streak_vertex->u = 1.0f;
-			streak_vertex->v = 1.0f;
-			streak_vertex++;
-			streak_vertex->x = centre.x - half_width.x * width;
-			streak_vertex->y = centre.y - half_width.y * width;
-			streak_vertex->z = centre.z - half_width.z * width;
-			streak_vertex->colour.r = 255;
-			streak_vertex->colour.g = brightness;
-			streak_vertex->colour.b = brightness;
-			streak_vertex->colour.a = alpha;
-			streak_vertex->u = 0.0f;
-			streak_vertex->v = 1.0f;
-			streak_vertex++;
-			number_of_quads++;
 		}
 	}
 	unlock_d3d_vertex_buffer(streak_buffers[streak_buffer_index]);
