@@ -8127,12 +8127,12 @@ address,name,kind,first seen
 0x005b2d20,_number_of_polygons_screen_clipped,data,src\modules5\graphics\pc\clip.c
 0x005b2d24,_clip_hither,data,src\modules5\3d\3dobjvis.c
 0x005b2d28,_clip_yonder,data,src\modules5\3d\pc\3dclip.c
-0x005b2d2c,_clip_hither_reciprocal,data,src\modules5\graphics\pc\clip.c
+0x005b2d2c,_clip_hither_reciprocal,data,src\modules5\3d\pc\3dclip.c
 0x005b2d30,_number_of_xmin_coordinates_inserted,data,src\modules5\graphics\pc\clip.c
 0x005b2d34,_number_of_ymax_coordinates_inserted,data,src\modules5\graphics\pc\clip.c
 0x005b2d38,_number_of_xmax_coordinates_inserted,data,src\modules5\graphics\pc\clip.c
 0x005b2d3c,_number_of_ymin_coordinates_inserted,data,src\modules5\graphics\pc\clip.c
-0x005b2d40,_clip_yonder_reciprocal,data,src\modules5\graphics\pc\clip.c
+0x005b2d40,_clip_yonder_reciprocal,data,src\modules5\3d\pc\3dclip.c
 0x005b2d44,_clip_3d_coord,data,src\modules5\3d\pc\3dclip.c
 0x005b2d50,_gamma_ramp,data,src\modules5\graphics\pc\dirdraw.c
 0x005b3350,_device_callback_functions,data,src\modules5\graphics\pc\dirdraw.c

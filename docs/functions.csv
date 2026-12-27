@@ -1602,8 +1602,8 @@ address,size,name,status,score
 0x00449750,462,hither_clip_3d_specular_polygon,matching,100.00
 0x00449920,462,yonder_clip_3d_specular_polygon,matching,100.00
 0x00449af0,332,ground_clip_3d_polygon,matching,100.00
-0x00449c40,752,insert_hither_vertex,nonmatching,85.50
-0x00449f30,752,insert_yonder_vertex,nonmatching,85.50
+0x00449c40,752,insert_hither_vertex,matching,100.00
+0x00449f30,752,insert_yonder_vertex,matching,100.00
 0x0044a220,1259,insert_hither_specular_vertex,nonmatching,75.38
 0x0044a710,1259,insert_yonder_specular_vertex,nonmatching,75.38
 0x0044ac00,336,insert_ground_vertex,matching,100.00

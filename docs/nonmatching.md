@@ -137,6 +137,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | model.c `model_update_force_feedback` (0x513000) | 13 of 21 variables in the wrong slot; days of declaration orders and dead statements | locals with one meaning each: `max_slip` for the loop's maximum instead of `max_speed` again, `left_surface` and `right_surface` instead of one `surface`. Also `surface_scale_bumps = MIN(right_surface->surface_scale_bumps, surface_scale_bumps);`, `value` and `car` at function scope (`car` assigned in the body), and `rl_offset` in three steps on itself (ratio, `*= 3.0f`, `CLAMP`), without a separate result |
 | model.c `model_traction_system` (0x510ee0) | 19 of 33 variables in the wrong slot | FR2's steps in all six branches: `wheel_speed` is used again for the adjusted speed, `delta_rpm = MIN(rpm, delta_rpm); rpm = delta_rpm;` on two lines, `* 0.01f` written at each use without `adjusted_` locals, plain `CLAMP(speed_value, 4.0f, abs_cut_in)` without `result_` locals, nested `if`s; `ground_speed` and `wheel_speed` at function scope, `delta_rpm` in the loop. The `(unsigned char)` cast on one of the two flags is `source uncertain` |
 | model.c `model_steering_input_system` (0x50f590) | 21 of 33 variables in the wrong slot, 9 bytes short behind the padding | FR2's locals, one per meaning, without the `result_` and `limited_` ones: plain `CLAMP`, `MIN` and `MAX` on the variable itself (also `*wheel_heading = CLAMP(*wheel_heading, -2.0f * steering_max, 2.0f * steering_max);`), `motion_vector`, `interpolant`, `wheel_input` and `t_value` at function scope, the others in a block of each `case`, `temp_steering` in the `slide` branch, and `else if` for the three ways of returning |
+| 3dclip.c `insert_hither_vertex`, `insert_yonder_vertex` (0x449c40, 0x449f30) | 28 instructions each, the conversion of `alpha` in the wrong slot; no declaration order could give it | the deltas from the values already read (`fog_delta = fog - vertex1->fog;`), `vertex->x = vertex2->x + (float)((vertex2->x - vertex1->x) * t);` with the start value first (the same for y, u, v), `t` assigned in the body. `alpha_value` is calculated between x and y, and the last biases are added after `specular`; that order and the declaration order come from a search |
 
 ## BSS layout model (Watcom C front end)
 
@@ -264,7 +265,7 @@ The three open functions have every instruction right and only stack slots wrong
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-## New files of Dec 27 2026: what is still open (7 functions)
+## New files of Dec 27 2026: what is still open (5 functions)
 
 In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
 create_font and 3dobjdb.c's loader came after most of these had been given up.
@@ -287,11 +288,8 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   Ruled out: `x_fmax = MIN(x_fmax, max_lat_force)` and `z_fmax = MIN(z_fmax, max_long_force)` with the limits taken from them (FR2's registers say so, and the instructions stay right; 24 combinations), zeroes for the `dynamic_` values at the
   top (FR2's line numbers have gaps there), one temp more or less anywhere (with and without savings), locals moved between function and `else` scope, macro forms and casts, and the splits of the forces, limits and products into several statements.
 
-### 3dclip.c and 3deffect.c (object 127, two files, the border is at 0x44ad50): 6/10 and 28/29
+### 3dclip.c and 3deffect.c (object 127, two files, the border is at 0x44ad50): 8/10 and 28/29
 
-- **`insert_hither_vertex`** 0x449c40, **`insert_yonder_vertex`** 0x449f30 (twins): 28 each. One temp displaced: the conversion of `alpha` has slot 0x34 in the original and 0x24 in ours. No declaration order can do it with the present list; four
-  4-byte or four 1-byte temps fewer could. Ruled out: 20 spellings of the interpolation of x, y, u, v, the order of products, bias and conversion, `t` in doubles or steps, and the differences taken from the values already read
-  (`alpha_delta = alpha - vertex1->colour1.a;`, as the specular twins have it: the same object).
 - **`insert_hither_specular_vertex`** 0x44a220, **`insert_yonder_specular_vertex`** 0x44a710 (twins): 94 each. Four or five displaced. The original has two 8-byte slots for the `+= bias` temps (green alone, the others together), ours one. No neutral
   rewriting, alone or in pairs, gives two.
 - **`draw_heat_haze`** 0x44b1d0: 189. Eleven displaced (eight at best). In the original `u2` is in the group of the last slots (0x100), `time` and the temp of the first clamp are further in front; in ours it's the reverse. Neutral shapes that were no
@@ -310,4 +308,3 @@ Found while writing these files, not applied yet:
 
 ## Leads of Dec 27 2026 (afternoon)
 
-- 3dclip.c `insert_hither_vertex`: respelling single channels gives the same list; another declaration order also moves registers, so the offline solver doesn't apply.

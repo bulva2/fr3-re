@@ -356,44 +356,45 @@ VERTEX *ground_clip_3d_polygon(VERTEX *polygon)
 // FUNCTION: 0x449c40
 void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 {
-	int fog;
 	float red_value;
-	float alpha_value;
-	int alpha;
+	int blue;
 	float fog_value;
-	int green_delta;
-	int specular_delta;
-	VERTEX *vertex;
-	int specular;
-	double t = (clip_hither - vertex2->z) / (vertex2->z - vertex1->z);
 	float specular_value;
 	int fog_delta;
-	int alpha_delta;
-	int blue;
-	int red;
 	float green_value;
-	VERTEX *last;
-	int green;
-	int blue_delta;
+	int fog;
 	float blue_value;
+	double t;
+	int specular;
+	VERTEX *vertex;
+	int alpha_delta;
+	int red;
+	int alpha;
+	int green_delta;
+	int specular_delta;
+	VERTEX *last;
 	int red_delta;
+	float alpha_value;
+	int blue_delta;
+	int green;
 
+	t = (clip_hither - vertex2->z) / (vertex2->z - vertex1->z);
 	vertex = &clip_vertices[clip_3d_coord];
 	*(int *)&vertex->z = *(int *)&clip_hither;
 	*(int *)&vertex->q = *(int *)&clip_hither_reciprocal;
 	clip_3d_coord++;
 	fog = vertex2->fog;
-	fog_delta = vertex2->fog - vertex1->fog;
+	fog_delta = fog - vertex1->fog;
 	specular = vertex2->specular;
-	specular_delta = vertex2->specular - vertex1->specular;
+	specular_delta = specular - vertex1->specular;
 	alpha = vertex2->colour1.a;
-	alpha_delta = vertex2->colour1.a - vertex1->colour1.a;
+	alpha_delta = alpha - vertex1->colour1.a;
 	red = vertex2->colour1.r;
-	red_delta = vertex2->colour1.r - vertex1->colour1.r;
+	red_delta = red - vertex1->colour1.r;
 	green = vertex2->colour1.g;
-	green_delta = vertex2->colour1.g - vertex1->colour1.g;
+	green_delta = green - vertex1->colour1.g;
 	blue = vertex2->colour1.b;
-	blue_delta = vertex2->colour1.b - vertex1->colour1.b;
+	blue_delta = blue - vertex1->colour1.b;
 	last = hither_last_vertex;
 	if (!last)
 	{
@@ -405,9 +406,9 @@ void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 		last->next_vertex = vertex;
 		hither_last_vertex = vertex;
 	}
-	vertex->x = (float)((vertex2->x - vertex1->x) * t) + vertex2->x;
-	vertex->y = (float)((vertex2->y - vertex1->y) * t) + vertex2->y;
+	vertex->x = vertex2->x + (float)((vertex2->x - vertex1->x) * t);
 	alpha_value = (float)(alpha_delta * t) + alpha;
+	vertex->y = vertex2->y + (float)((vertex2->y - vertex1->y) * t);
 	fog_value = (float)(fog_delta * t) + fog;
 	specular_value = (float)(specular_delta * t) + specular;
 	red_value = (float)(red_delta * t) + red;
@@ -415,11 +416,11 @@ void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	blue_value = (float)(blue_delta * t) + blue;
 	alpha_value += FLOAT_TO_INT_BIAS;
 	fog_value += FLOAT_TO_INT_BIAS;
-	specular_value += FLOAT_TO_INT_BIAS;
 	red_value += FLOAT_TO_INT_BIAS;
 	green_value += FLOAT_TO_INT_BIAS;
-	blue_value += FLOAT_TO_INT_BIAS;
+	specular_value += FLOAT_TO_INT_BIAS;
 	alpha = FLOAT_BITS_TO_INT(alpha_value);
+	blue_value += FLOAT_TO_INT_BIAS;
 	fog = FLOAT_BITS_TO_INT(fog_value);
 	specular = FLOAT_BITS_TO_INT(specular_value);
 	red = FLOAT_BITS_TO_INT(red_value);
@@ -431,8 +432,8 @@ void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	vertex->colour1.r = red;
 	vertex->colour1.g = green;
 	vertex->colour1.b = blue;
-	vertex->u = (float)((vertex2->u - vertex1->u) * t) + vertex2->u;
-	vertex->v = (float)((vertex2->v - vertex1->v) * t) + vertex2->v;
+	vertex->u = vertex2->u + (float)((vertex2->u - vertex1->u) * t);
+	vertex->v = vertex2->v + (float)((vertex2->v - vertex1->v) * t);
 	vertex->j = active_3d_environment->yorigin;
 	vertex->i = vertex->x * vertex->q;
 	vertex->j -= vertex->y * vertex->q;
@@ -443,44 +444,45 @@ void insert_hither_vertex(VERTEX *vertex1, VERTEX *vertex2)
 // FUNCTION: 0x449f30
 void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 {
-	int fog;
 	float red_value;
-	float alpha_value;
-	int alpha;
+	int blue;
 	float fog_value;
-	int green_delta;
-	int specular_delta;
-	VERTEX *vertex;
-	int specular;
-	double t = (clip_yonder - vertex2->z) / (vertex2->z - vertex1->z);
 	float specular_value;
 	int fog_delta;
-	int alpha_delta;
-	int blue;
-	int red;
 	float green_value;
-	VERTEX *last;
-	int green;
-	int blue_delta;
+	int fog;
 	float blue_value;
+	double t;
+	int specular;
+	VERTEX *vertex;
+	int alpha_delta;
+	int red;
+	int alpha;
+	int green_delta;
+	int specular_delta;
+	VERTEX *last;
 	int red_delta;
+	float alpha_value;
+	int blue_delta;
+	int green;
 
+	t = (clip_yonder - vertex2->z) / (vertex2->z - vertex1->z);
 	vertex = &clip_vertices[clip_3d_coord];
 	*(int *)&vertex->z = *(int *)&clip_yonder;
 	*(int *)&vertex->q = *(int *)&clip_yonder_reciprocal;
 	clip_3d_coord++;
 	fog = vertex2->fog;
-	fog_delta = vertex2->fog - vertex1->fog;
+	fog_delta = fog - vertex1->fog;
 	specular = vertex2->specular;
-	specular_delta = vertex2->specular - vertex1->specular;
+	specular_delta = specular - vertex1->specular;
 	alpha = vertex2->colour1.a;
-	alpha_delta = vertex2->colour1.a - vertex1->colour1.a;
+	alpha_delta = alpha - vertex1->colour1.a;
 	red = vertex2->colour1.r;
-	red_delta = vertex2->colour1.r - vertex1->colour1.r;
+	red_delta = red - vertex1->colour1.r;
 	green = vertex2->colour1.g;
-	green_delta = vertex2->colour1.g - vertex1->colour1.g;
+	green_delta = green - vertex1->colour1.g;
 	blue = vertex2->colour1.b;
-	blue_delta = vertex2->colour1.b - vertex1->colour1.b;
+	blue_delta = blue - vertex1->colour1.b;
 	last = hither_last_vertex;
 	if (!last)
 	{
@@ -492,9 +494,9 @@ void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 		last->next_vertex = vertex;
 		hither_last_vertex = vertex;
 	}
-	vertex->x = (float)((vertex2->x - vertex1->x) * t) + vertex2->x;
-	vertex->y = (float)((vertex2->y - vertex1->y) * t) + vertex2->y;
+	vertex->x = vertex2->x + (float)((vertex2->x - vertex1->x) * t);
 	alpha_value = (float)(alpha_delta * t) + alpha;
+	vertex->y = vertex2->y + (float)((vertex2->y - vertex1->y) * t);
 	fog_value = (float)(fog_delta * t) + fog;
 	specular_value = (float)(specular_delta * t) + specular;
 	red_value = (float)(red_delta * t) + red;
@@ -502,11 +504,11 @@ void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	blue_value = (float)(blue_delta * t) + blue;
 	alpha_value += FLOAT_TO_INT_BIAS;
 	fog_value += FLOAT_TO_INT_BIAS;
-	specular_value += FLOAT_TO_INT_BIAS;
 	red_value += FLOAT_TO_INT_BIAS;
 	green_value += FLOAT_TO_INT_BIAS;
-	blue_value += FLOAT_TO_INT_BIAS;
+	specular_value += FLOAT_TO_INT_BIAS;
 	alpha = FLOAT_BITS_TO_INT(alpha_value);
+	blue_value += FLOAT_TO_INT_BIAS;
 	fog = FLOAT_BITS_TO_INT(fog_value);
 	specular = FLOAT_BITS_TO_INT(specular_value);
 	red = FLOAT_BITS_TO_INT(red_value);
@@ -518,8 +520,8 @@ void insert_yonder_vertex(VERTEX *vertex1, VERTEX *vertex2)
 	vertex->colour1.r = red;
 	vertex->colour1.g = green;
 	vertex->colour1.b = blue;
-	vertex->u = (float)((vertex2->u - vertex1->u) * t) + vertex2->u;
-	vertex->v = (float)((vertex2->v - vertex1->v) * t) + vertex2->v;
+	vertex->u = vertex2->u + (float)((vertex2->u - vertex1->u) * t);
+	vertex->v = vertex2->v + (float)((vertex2->v - vertex1->v) * t);
 	vertex->j = active_3d_environment->yorigin;
 	vertex->i = vertex->x * vertex->q;
 	vertex->j -= vertex->y * vertex->q;
