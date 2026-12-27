@@ -69,8 +69,8 @@ extern void set_display_resolution(int width, int height, int colour_depth, int 
 extern void func_426210(void);
 extern void set_depth_of_field_depth(float x);
 extern int func_41bd40(void);
-extern void func_438400(void);
-extern void func_438480(void);
+extern void initialise_3d_object_system(void);
+extern void deinitialise_3d_object_system(void);
 extern void func_442ce0(int environment_maps, int shadows);
 extern void enable_bloom(void);
 extern void disable_bloom(void);
@@ -409,7 +409,7 @@ void game_main(int argc, char **argv)
 	func_426210();
 	set_depth_of_field_depth(50.0f);
 	func_41bd40();
-	func_438400();
+	initialise_3d_object_system();
 
 	if (sound_enabled)
 	{
@@ -467,6 +467,6 @@ void game_main(int argc, char **argv)
 	game_finished = 1;
 	deinitialise_game_systems();
 	func_4300c0();
-	func_438480();
+	deinitialise_3d_object_system();
 	exit_application();
 }

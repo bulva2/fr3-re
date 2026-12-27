@@ -34,7 +34,7 @@ struct TEXTURE_LIST
 extern void reset_texture_list(TEXTURE_LIST *list);
 extern void add_texture_to_texture_list(TEXTURE_LIST *list, TEXTURE *texture);
 extern void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source);
-extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
+extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 extern int get_object_3d_number_of_scene_links(object_3d_id_number id);
 extern TRACK_OBJECT_PLACEMENT *get_object_3d_scene_links(object_3d_id_number id);
 extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name);
@@ -444,7 +444,7 @@ void add_texture_to_mini_horizon_textures(TEXTURE *texture)
 // FUNCTION: 0x4656c0
 void check_track_unused_objects(void)
 {
-	TRACK_OBJECT_3D_DATABASE *db = func_438680(track_data.database_id);
+	TRACK_OBJECT_3D_DATABASE *db = get_object_3d_database(track_data.database_id);
 	int *object_used = safe_malloc_aligned_memory(track_data.memory_pool, db->number_of_objects * sizeof(int), 0);
 	object_3d_id_number id;
 	int count;

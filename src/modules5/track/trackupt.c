@@ -16,7 +16,7 @@
 
 extern int func_434510(object_3d_id_number object);
 extern int point_is_in_coverage_mesh(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
-extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
+extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 
 // FUNCTION: 0x464080
 void reset_track_moveable_objects(void)
@@ -343,7 +343,7 @@ void update_track_animated_objects(int number_of_trigger_positions, VECTOR *posi
 	int in_trigger_area;
 	int trigger_position_index;
 
-	db = func_438680(track_data.database_id);
+	db = get_object_3d_database(track_data.database_id);
 	for (animated_object_index = 0; animated_object_index < track_data.number_of_animating_objects; animated_object_index++)
 	{
 		anim = &track_data.animating_objects[animated_object_index];

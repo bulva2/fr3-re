@@ -229,10 +229,10 @@ extern ENVIRONMENT_3D *active_3d_environment;
 extern MEMORY_POOL data_58fa8c;
 extern OBJECT_3D_SURFACE *data_7ba4ec;
 
-extern OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
-extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
-extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
+extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
+extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern void destroy_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *object);
 
 OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_id, char *memory, int *memory_size_used);
@@ -313,7 +313,7 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Invalid object id passed to construct_3d_object");
 	}
-	scene = func_4386b0(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
 	number_of_named_sub_objects = 0;
 	number_of_unnamed_sub_objects = 0;
 	if (!scene->no_hierarchy)
@@ -430,7 +430,7 @@ void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DA
 void destruct_3d_object(MEMORY_POOL pool, OBJECT_3D_INSTANCE *object)
 {
 	destroy_object_3d_texture_cache_information(pool, object);
-	func_4386b0(object->scene_id);
+	get_object_3d_scene_ptr(object->scene_id);
 	safe_free(pool, object);
 }
 
@@ -443,7 +443,7 @@ void *construct_3d_object_texture_transforms(OBJECT_3D_INSTANCE *instance, int n
 // FUNCTION: 0x436690
 void set_object_3d_livery_id(OBJECT_3D_INSTANCE *object, object_3d_id_number livery_id)
 {
-	func_438680(livery_id);
+	get_object_3d_database(livery_id);
 	object->livery_id = livery_id;
 }
 
@@ -455,8 +455,8 @@ SCENE_LIGHT_DATA *get_3d_scene_light(object_3d_id_number scene_id, unsigned int 
 	unsigned int light_index;
 	OBJECT_3D_SCENE *scene;
 
-	scene = func_4386b0(scene_id);
-	func_438680(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
+	get_object_3d_database(scene_id);
 	light_index = light_id >> 16;
 	for (count = 0; count < scene->number_of_lights; count++)
 	{
@@ -475,7 +475,7 @@ int get_number_of_3d_scene_cameras(object_3d_id_number scene_id, unsigned int ca
 {
 	int total;
 	int count;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	camera_id >>= 16;
 	total = 0;
@@ -496,8 +496,8 @@ SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsigned int cam
 	unsigned int camera_index;
 	OBJECT_3D_SCENE *scene;
 
-	scene = func_4386b0(scene_id);
-	db = func_438680(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
+	db = get_object_3d_database(scene_id);
 	camera_index = camera_id >> 16;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
@@ -515,8 +515,8 @@ SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsigned int cam
 char *get_3d_scene_camera_name(SCENE_CAMERA *camera, object_3d_id_number scene_id)
 {
 	int count;
-	OBJECT_3D_DATABASE *db = func_438680(scene_id);
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
@@ -531,8 +531,8 @@ int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned i
 {
 	int number_of_cameras;
 	int count;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
-	OBJECT_3D_DATABASE *db = func_438680(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
 
 	number_of_cameras = 0;
 	for (count = 0; count < scene->number_of_cameras; count++)
@@ -557,8 +557,8 @@ int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned i
 SCENE_LIGHT_DATA *get_3d_scene_light_covering_point(object_3d_id_number scene_id, VECTOR *point)
 {
 	unsigned int count;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
-	OBJECT_3D_DATABASE *db = func_438680(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
 
 	for (count = 0; count < scene->number_of_lights; count++)
 	{
@@ -624,7 +624,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 	int count;
 	int number_of_lod_distances = 0;
 	float *sorted_distances;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene->number_of_lod_thresholds)
 	{
@@ -685,7 +685,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 // FUNCTION: 0x436ca0
 float get_object_3d_maximum_lod_distance(object_3d_id_number scene_id)
 {
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene->number_of_lod_thresholds)
 		return scene->lod_thresholds[scene->number_of_lod_thresholds - 1];
@@ -695,7 +695,7 @@ float get_object_3d_maximum_lod_distance(object_3d_id_number scene_id)
 // FUNCTION: 0x436ce0
 void get_object_3d_statistics(object_3d_id_number scene_id, float distance, OBJECT_3D_STATISTICS *statistics)
 {
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	memset(statistics, 0, sizeof(OBJECT_3D_STATISTICS));
 	if (scene->number_of_lod_thresholds)
@@ -720,11 +720,11 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 	statistics->number_of_objects++;
 	if (((OBJECT_3D_ID_BITS *)&sub_object->geometry_id)->number)
 	{
-		OBJECT_3D_GEOMETRY *geometry = func_4386f0(sub_object->geometry_id);
+		OBJECT_3D_GEOMETRY *geometry = get_object_3d_geometry_ptr(sub_object->geometry_id);
 
 		if (geometry)
 		{
-			func_438680(sub_object->geometry_id);
+			get_object_3d_database(sub_object->geometry_id);
 			data_7ba4ec = geometry->surfaces;
 			for (count = geometry->number_of_surfaces; count > 0; count--)
 			{
@@ -734,7 +734,7 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 					statistics->number_of_two_sided_triangles += data_7ba4ec->number_of_indices / 3;
 				if (data_7ba4ec->flags & SURFACE_ENVIRONMENT)
 					statistics->number_of_environment_triangles += data_7ba4ec->number_of_indices / 3;
-				data_7ba4ec = func_43a8a0(data_7ba4ec);
+				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 			}
 			data_7ba4ec = geometry->translucent_surfaces;
 			for (count = geometry->number_of_translucent_surfaces; count > 0; count--)
@@ -745,7 +745,7 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 					statistics->number_of_translucent_two_sided_triangles += data_7ba4ec->number_of_indices / 3;
 				if (data_7ba4ec->flags & SURFACE_ENVIRONMENT)
 					statistics->number_of_translucent_environment_triangles += data_7ba4ec->number_of_indices / 3;
-				data_7ba4ec = func_43a8a0(data_7ba4ec);
+				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 			}
 		}
 	}
@@ -759,7 +759,7 @@ int get_object_3d_locators_in_scene(SCENE_LOCATOR **locators, int maximum_number
 	int count;
 	int total = 0;
 	unsigned int locator_index;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	locator_index = locator_id >> 16;
 	for (count = 0; count < scene->number_of_locators; count++)

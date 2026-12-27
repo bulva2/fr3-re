@@ -224,7 +224,7 @@ extern void set_vertex_shader(int a);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_indices(struct D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_size);
-extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
 extern void func_441130(int has_colours, char **points);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
@@ -637,7 +637,7 @@ int add_geometry_surface_keys(OBJECT_3D_GEOMETRY *geometry, SURFACE_KEY *keys, i
 					keys[number_of_keys] = key;
 					number_of_keys++;
 				}
-			data_7ba4ec = func_43a8a0(data_7ba4ec);
+			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 		}
 	}
 	return number_of_keys;
@@ -684,7 +684,7 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int 
 				total_vertices += surface_vertices;
 				total_indices += surface_indices;
 			}
-			data_7ba4ec = func_43a8a0(data_7ba4ec);
+			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 		}
 	}
 	*number_of_indices = total_indices;
@@ -1116,7 +1116,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 			}
 			else
 				surface_indices = strips_to_triangle_list(NULL, 0, first_index, first_vertex);
-			data_7ba4ec = func_43a8a0(data_7ba4ec);
+			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 		}
 	}
 }

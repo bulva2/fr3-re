@@ -33,8 +33,8 @@ typedef struct
 	int state;
 } BODY_MODEL_LIST;
 
-extern int func_438740(MEMORY_POOL pool, char *filename);
-extern void func_43aaa0(MEMORY_POOL pool, int object, int flags);
+extern int load_object_3d_database(MEMORY_POOL pool, char *filename);
+extern void unload_object_3d_database(MEMORY_POOL pool, int object, int flags);
 extern int get_object_3d_id_from_name(int object, char *name);
 extern char *get_database_body_data_from_database_name(char *name);
 extern void set_body_database_dimensions(char *body, int data);
@@ -170,7 +170,7 @@ void load_body_models(BODY_MODEL_LIST *list)
 
 	sort_body_models(list);
 	for (i = 0; i < number; i++)
-		set_body_model_object(list, i, func_438740(get_game_memory_pool(BODY_MODEL_MEMORY_POOL), get_body_model_filename(list, i)));
+		set_body_model_object(list, i, load_object_3d_database(get_game_memory_pool(BODY_MODEL_MEMORY_POOL), get_body_model_filename(list, i)));
 	set_body_model_list_state(list, BODY_MODEL_LIST_LOADED);
 	attach_body_models(list);
 }
@@ -181,7 +181,7 @@ void unload_body_models(BODY_MODEL_LIST *list)
 	int i;
 
 	for (i = get_number_of_body_models(list) - 1; i >= 0; i--)
-		func_43aaa0(get_game_memory_pool(BODY_MODEL_MEMORY_POOL), get_body_model_object(list, i), 0);
+		unload_object_3d_database(get_game_memory_pool(BODY_MODEL_MEMORY_POOL), get_body_model_object(list, i), 0);
 	clear_body_model_list(list);
 }
 

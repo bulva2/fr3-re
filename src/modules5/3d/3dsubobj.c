@@ -147,8 +147,8 @@ typedef enum
 	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_PRESENT
 } SUB_OBJECT_SEARCH_RESULT_TYPES;
 
-extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
+extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 
 int recurse_set_scene_sub_object_visibility(OBJECT_3D_SCENE_OBJECT *sub_object);
@@ -196,7 +196,7 @@ char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, cha
 		*unique_indices_mem = 0;
 		*total_indices_mem = 0;
 	}
-	scene = func_4386b0(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
 	if (scene->no_hierarchy)
 		return memory_ptr;
 	for (count = 0; count < MAXIMUM_SUB_OBJECT_INDICES; count++)
@@ -274,7 +274,7 @@ void initialise_scene_visible_sub_objects(object_3d_id_number scene_id)
 		error_printf("Invalid scene id passed to initialise_scene_visible_sub_objects");
 	}
 	maximum_sub_object_approximation_distance = 0.0f;
-	scene = func_4386b0(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
 	if (scene->number_of_lod_thresholds)
 	{
 		for (count = 0; count < scene->number_of_lod_thresholds; count++)
@@ -338,7 +338,7 @@ void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Invalid scene id passed to initialise_scene_bounding_sub_objects");
 	}
-	scene = func_4386b0(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
 	memset(&scene_bounds, 0, sizeof(scene_bounds));
 	scene_position.x = 0.0f;
 	scene_position.y = 0.0f;
@@ -463,7 +463,7 @@ void rotate_sub_scene_boundaries(OBJECT_3D_BOUNDS *results, object_3d_id_number 
 	OBJECT_3D_BOUNDS *source;
 	OBJECT_3D_GEOMETRY *geometry;
 
-	geometry = func_4386f0(geometry_id);
+	geometry = get_object_3d_geometry_ptr(geometry_id);
 	if (!geometry)
 	{
 		results->xmin = 0.0f;
@@ -618,7 +618,7 @@ SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SE
 	sub_object_search_minimum_depth = search->search_depth;
 	search_index = (unsigned int)search->sub_object_id >> 16;
 	scene_result = NULL;
-	scene = func_4386b0(search->search_object->scene_id);
+	scene = get_object_3d_scene_ptr(search->search_object->scene_id);
 	table = scene->sub_object_table;
 	for (table_index = 0; table_index < scene->number_of_sub_object_table_entries; table_index++)
 	{
@@ -662,7 +662,7 @@ SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_
 	while (tmp_object->parent)
 		tmp_object = tmp_object->parent;
 	object = (OBJECT_3D_INSTANCE *)tmp_object;
-	scene = func_4386b0(object->scene_id);
+	scene = get_object_3d_scene_ptr(object->scene_id);
 	scene_parent = parent_search->object_scene;
 	table = scene->sub_object_table;
 	scene_result = NULL;
@@ -728,7 +728,7 @@ OBJECT_3D_SUB_INSTANCE *get_sub_object_from_sub_scene(object_3d_id_number scene_
 	char *sub_objects_ptr;
 	OBJECT_3D_SCENE_OBJECT *sub_scenes[MAXIMUM_SUB_SCENE_DEPTH];
 
-	scene = func_4386b0(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
 	this_scene = sub_scene;
 	number_of_sub_scenes = 0;
 	while (this_scene)

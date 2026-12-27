@@ -90,7 +90,7 @@ extern void set_3d_fog_distances(void *env, float near_distance, float far_dista
 extern void func_436120(void);
 extern void set_minimum_scene_approximation_number(int x);
 extern int get_scene_approximation_number(int object, float distance);
-extern int func_4386b0(int id);
+extern int get_object_3d_scene_ptr(int id);
 extern int get_object_3d_opaque_texture_list(INSTANCE_3D *instance, int id, int *count);
 extern int get_object_3d_translucent_texture_list(INSTANCE_3D *instance, int id, int *count);
 extern int get_object_3d_shadow_texture_list(INSTANCE_3D *instance, int id, int *count);
@@ -587,7 +587,7 @@ void func_515610(APPLICATION_RENDER_SETTINGS *render_info)
 
 			insert_object_into_3d_scene(car->inst3d);
 			car->inst3d->shadowed = 0;
-			object = func_4386b0(car->inst3d->id);
+			object = get_object_3d_scene_ptr(car->inst3d->id);
 			size = get_scene_approximation_number(object, car->inst3d->unknown_c);
 			if (size < NUM_SHADOW_TEXTURES)
 			{
@@ -646,7 +646,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 			INSTANCE_3D *instance = application_car_objects[count].inst3d;
 
 			set_object_3d_instance_relative_position(instance);
-			func_4386b0(instance->id);
+			get_object_3d_scene_ptr(instance->id);
 			if (get_object_3d_instance_visibility(instance) != 3)
 			{
 				int visible_from_camera = 1;

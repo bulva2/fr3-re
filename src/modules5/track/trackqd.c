@@ -152,9 +152,9 @@ extern float *data_7ba488;
 extern float *data_7ba450;
 extern unsigned short *data_7ba4bc;
 
-extern OBJECT_3D_ENTRY *func_4386b0(int id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(int id);
-extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
+extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 
 void convert_quadtree_node(QUADTREE *quadtree, QUADTREE_NODE *node, BUILD_NODE *build_node);
@@ -199,7 +199,7 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 	quadtree_build_data->number_of_triangles = 0;
 	if (!sector->base_object)
 		return;
-	geometry = func_4386f0(func_4386b0(sector->base_object->object)->geometry);
+	geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(sector->base_object->object)->geometry);
 	if (!geometry)
 		return;
 	if (geometry && !geometry->number_of_surfaces)
@@ -247,7 +247,7 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 			data_7ba484 += *data_7ba484 + 1;
 			number_of_strips--;
 		}
-		data_7ba4ec = func_43a8a0(data_7ba4ec);
+		data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 	}
 	object_bounds = get_object_3d_bounding_box(sector->base_object->object);
 	quadtree_build_data->root.depth = 0;

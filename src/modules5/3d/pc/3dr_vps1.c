@@ -233,9 +233,9 @@ extern void func_416a90(int a);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void set_vertex_shader(int a);
 extern void set_vertex_declaration(int a);
-extern OBJECT_3D_DATABASE *func_438680(int id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(int id);
-extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_DATABASE *get_object_3d_database(int id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
+extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
 extern void func_441870(void);
 extern void func_4418f0(void);
@@ -658,7 +658,7 @@ void func_457550(TRANSLUCENT_SURFACE *surface)
 	bias.position.y = 0.0f;
 	bias.position.z = 0.0f;
 	bias.position.w = 1.0f;
-	geometry = func_4386f0(surface->geometry_id);
+	geometry = get_object_3d_geometry_ptr(surface->geometry_id);
 	switch (set_geometry_shader_buffers(geometry))
 	{
 		case VERTEX_SIZE_ONE_TEXTURE:
@@ -731,7 +731,7 @@ void func_457550(TRANSLUCENT_SURFACE *surface)
 		{
 			if (data_7ba4ec->flags & SURFACE_RECEIVES_PROJECTION)
 				func_445120(data_7ba4ec->first_vertex, data_7ba4ec->number_of_vertices, data_7ba4ec->first_index, data_7ba4ec->number_of_indices);
-			data_7ba4ec = func_43a8a0(data_7ba4ec);
+			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 		}
 	}
 	set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
@@ -1337,8 +1337,8 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 	VECTOR fog;
 	OBJECT_3D_SURFACES *surfaces;
 
-	database = func_438680(instance->id);
-	geometry = func_4386f0(instance->id);
+	database = get_object_3d_database(instance->id);
+	geometry = get_object_3d_geometry_ptr(instance->id);
 	fog.w = data_5b66e8.a / 255.0f;
 	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
 	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;

@@ -32,8 +32,8 @@ typedef struct
 	char *camera_data;
 } OBJECT_CAMERA_DATABASE;
 
-extern OBJECT_CAMERAS *func_4386b0(int object);
-extern OBJECT_CAMERA_DATABASE *func_438680(int object);
+extern OBJECT_CAMERAS *get_object_3d_scene_ptr(int object);
+extern OBJECT_CAMERA_DATABASE *get_object_3d_database(int object);
 extern void initialise_director_entity(ENTITY *director, int player_index, int type);
 extern ENTITY *create_director_camera_entity(ENTITY *director, struct CAMERA_DATA_STRUCT *camera_data, int sub_type, int data_ac,
 	int data_c0, int data_c4, int data_bc);
@@ -87,8 +87,8 @@ void create_director_object_cameras(ENTITY *director, int object, int sub_type, 
 	OBJECT_CAMERA_DATABASE *db;
 	OBJECT_CAMERAS *cameras;
 
-	cameras = func_4386b0(object);
-	db = func_438680(object);
+	cameras = get_object_3d_scene_ptr(object);
+	db = get_object_3d_database(object);
 	for (i = 0; i < cameras->number_of_cameras; i++)
 	{
 		int index = cameras->cameras[i].index;

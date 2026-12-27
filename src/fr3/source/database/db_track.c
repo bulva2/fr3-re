@@ -36,7 +36,7 @@ typedef struct
 	char **texture_names;
 } TRACK_OBJECT_DATABASE;
 
-extern TRACK_OBJECT_DATABASE *func_438680(int id);
+extern TRACK_OBJECT_DATABASE *get_object_3d_database(int id);
 extern char *func_49c790(void);
 extern int strnicmp(const char *s1, const char *s2, size_t len);
 
@@ -284,7 +284,7 @@ void initialise_track_surface_database(void)
 {
 	int count;
 	int total;
-	TRACK_OBJECT_DATABASE *db = func_438680(get_track_database_id());
+	TRACK_OBJECT_DATABASE *db = get_object_3d_database(get_track_database_id());
 
 	if (!db)
 	{

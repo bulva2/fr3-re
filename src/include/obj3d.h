@@ -23,8 +23,8 @@ typedef struct
 	unsigned char field_b_7 : 1;
 } TEXTURE;
 
-extern object_3d_id_number func_438740(MEMORY_POOL pool, char *filename);		/* load a database */
-extern void func_43aaa0(MEMORY_POOL pool, object_3d_id_number id, int flags);		/* unload one */
+extern object_3d_id_number load_object_3d_database(MEMORY_POOL pool, char *filename);		/* load a database */
+extern void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number id, int flags);		/* unload one */
 extern object_3d_id_number get_object_3d_id_from_name(object_3d_id_number id, char *name);			/* an object's id from its name */
 extern object_3d_id_number get_object_3d_texture_id_from_name(object_3d_id_number id, char *name);			/* a texture's id from its name */
 extern TEXTURE *get_object_3d_texture_ptr_from_id(object_3d_id_number id);								/* a texture from its id */

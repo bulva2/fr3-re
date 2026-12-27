@@ -73,7 +73,7 @@ typedef struct
 	VIEWPOINT *joint_matrices;
 } OBJECT_3D_INSTANCE;
 
-extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
+extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern float get_object_3d_animation_channel_value(OBJECT_3D_ANIMATION_CHANNEL *channel, float t);
 
 void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint,
@@ -92,7 +92,7 @@ float determinant_2x2(float a, float b, float c, float d);
 // FUNCTION: 0x434510
 int func_434510(object_3d_id_number scene_id)
 {
-	return func_4386b0(scene_id)->number_of_joints != 0;
+	return get_object_3d_scene_ptr(scene_id)->number_of_joints != 0;
 }
 
 /* the length of a scene's joint animation: the time of the last keyframe */
@@ -102,7 +102,7 @@ float func_434530(object_3d_id_number scene_id)
 	float timelength = 0.0f;
 	int count;
 	int loop;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (!scene->number_of_joints)
 		return 0;
@@ -152,7 +152,7 @@ void set_scene_3d_joint_bind_pose(SCENE_3D_JOINT *joint)
 void func_434670(OBJECT_3D_INSTANCE *instance, float t)
 {
 	int root_joint_index;
-	OBJECT_3D_SCENE *scene = func_4386b0(instance->scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(instance->scene_id);
 
 	if (!scene->number_of_joints)
 		return;
@@ -178,7 +178,7 @@ void func_434670(OBJECT_3D_INSTANCE *instance, float t)
 void func_4347b0(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, float t)
 {
 	int root_joint_index;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (!scene->number_of_joints)
 		return;
@@ -204,8 +204,8 @@ void func_4348f0(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, flo
 	float relative_t)
 {
 	int root_joint_index;
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
-	OBJECT_3D_SCENE *relative_scene = func_4386b0(relative_scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE *relative_scene = get_object_3d_scene_ptr(relative_scene_id);
 
 	if (!scene->number_of_joints)
 		return;

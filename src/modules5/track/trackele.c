@@ -86,8 +86,8 @@ extern OBJECT_3D_SURFACE *data_7ba4ec;
 extern float *data_7ba488;
 extern unsigned short *data_7ba4bc;
 
-extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
+extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
@@ -219,7 +219,7 @@ RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *ca
 	vertex_colour.a = 255;
 	if (!cache->object || !cache->surface)
 		return vertex_colour;
-	geometry = func_4386f0(func_4386b0(cache->object->object)->geometry);
+	geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->object)->geometry);
 	if (!(geometry->flags & GEOMETRY_HAS_COLOURS))
 		return vertex_colour;
 	data_7ba4ec = cache->surface;
@@ -447,7 +447,7 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("TRACKELE: elevation cache from a different track?");
 				}
-				func_4386f0(func_4386b0(cache->object->object)->geometry);
+				get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->object)->geometry);
 				{
 				float *triangle_points = cache->points;
 				int triangle_index = cache->index;

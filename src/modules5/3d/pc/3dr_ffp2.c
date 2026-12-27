@@ -223,9 +223,9 @@ extern void func_416a90(int a);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void set_vertex_shader(int a);
 extern void set_vertex_declaration(int a);
-extern OBJECT_3D_DATABASE *func_438680(int id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(int id);
-extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_DATABASE *get_object_3d_database(int id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
+extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
 extern void func_441870(void);
 extern void func_4418f0(void);
@@ -708,7 +708,7 @@ void func_453de0(TRANSLUCENT_SURFACE *surface)
 	bias.position.y = 0.0f;
 	bias.position.z = 0.0f;
 	bias.position.w = 1.0f;
-	geometry = func_4386f0(surface->geometry_id);
+	geometry = get_object_3d_geometry_ptr(surface->geometry_id);
 	set_geometry_buffers(NULL, geometry, NULL, NULL);
 	for (projector = surface->projectors; projector; projector = projector->succ)
 	{
@@ -769,7 +769,7 @@ void func_453de0(TRANSLUCENT_SURFACE *surface)
 
 			if (data_7ba4ec->flags & SURFACE_RECEIVES_PROJECTION)
 				func_445120(first_vertex, number_of_vertices, first_index, number_of_indices);
-			data_7ba4ec = func_43a8a0(data_7ba4ec);
+			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 		}
 	}
 	set_d3d_texture_stage_state_without_flush(0, 11, 0);
@@ -1197,7 +1197,7 @@ void func_454e50(TEXTURE_GROUP *group)
 // FUNCTION: 0x455290
 void func_455290(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATABASE *database)
 {
-	OBJECT_3D_GEOMETRY *geometry = func_4386f0(instance->id);
+	OBJECT_3D_GEOMETRY *geometry = get_object_3d_geometry_ptr(instance->id);
 
 	if (!geometry->opaque.has_colours)
 	{
@@ -1227,8 +1227,8 @@ void func_4552e0(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 	int specular;
 	VIEWPOINT world;
 
-	database = func_438680(instance->id);
-	geometry = func_4386f0(instance->id);
+	database = get_object_3d_database(instance->id);
+	geometry = get_object_3d_geometry_ptr(instance->id);
 	set_d3d_texture_stage_state_without_flush(0, 1, 4);
 	set_d3d_texture_stage_state_without_flush(0, 2, 2);
 	set_d3d_texture_stage_state_without_flush(0, 3, 0);
@@ -1419,8 +1419,8 @@ void func_455ad0(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 	int pass;
 	OBJECT_3D_SURFACE *succ;
 
-	database = func_438680(instance->id);
-	geometry = func_4386f0(instance->id);
+	database = get_object_3d_database(instance->id);
+	geometry = get_object_3d_geometry_ptr(instance->id);
 	set_d3d_texture_stage_state_without_flush(0, 1, 4);
 	set_d3d_texture_stage_state_without_flush(0, 2, 2);
 	set_d3d_texture_stage_state_without_flush(0, 3, 0);
@@ -1549,8 +1549,8 @@ void func_455fd0(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 	OBJECT_3D_SURFACES *surfaces;
 	VIEWPOINT world;
 
-	database = func_438680(instance->id);
-	geometry = func_4386f0(instance->id);
+	database = get_object_3d_database(instance->id);
+	geometry = get_object_3d_geometry_ptr(instance->id);
 	set_d3d_texture_stage_state_without_flush(0, 1, 4);
 	set_d3d_texture_stage_state_without_flush(0, 2, 2);
 	set_d3d_texture_stage_state_without_flush(0, 3, 0);
@@ -1686,8 +1686,8 @@ void func_456440(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 	int pass;
 	int loop;
 
-	database = func_438680(instance->id);
-	geometry = func_4386f0(instance->id);
+	database = get_object_3d_database(instance->id);
+	geometry = get_object_3d_geometry_ptr(instance->id);
 	set_d3d_texture_stage_state_without_flush(0, 1, 4);
 	set_d3d_texture_stage_state_without_flush(0, 2, 2);
 	set_d3d_texture_stage_state_without_flush(0, 3, 0);

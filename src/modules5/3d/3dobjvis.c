@@ -87,8 +87,8 @@ typedef struct
 
 extern float clip_hither;
 
-extern OBJECT_3D_ENTRY *func_4386b0(int id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(int id);
+extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
 
 int get_3d_visibility_sphere(VECTOR *position, float radius);
 
@@ -153,7 +153,7 @@ VECTOR get_position_3d_view_position(VECTOR position)
 // FUNCTION: 0x43ed40
 OBJECT_3D_VISIBILITY get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *obj)
 {
-	float radius = func_4386b0(obj->id)->radius;
+	float radius = get_object_3d_scene_ptr(obj->id)->radius;
 
 	if (get_3d_visibility_sphere(&obj->view_position, radius))
 		return OBJECT_3D_COMPLETELY_VISIBLE;
@@ -279,22 +279,22 @@ int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *p
 // FUNCTION: 0x43f0e0
 OBJECT_3D_BOUNDS *get_object_3d_bounding_box(int scene_id)
 {
-	OBJECT_3D_ENTRY *scene = func_4386b0(scene_id);
+	OBJECT_3D_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 	OBJECT_3D_GEOMETRY *geometry = NULL;
 
 	if (scene->geometry.bits.number)
 	{
-		geometry = func_4386f0(scene->geometry.id);
+		geometry = get_object_3d_geometry_ptr(scene->geometry.id);
 		return &geometry->bounds;
 	}
 	if (scene->use_last_sub_object)
 	{
-		geometry = func_4386f0(scene->sub_objects[0]);
+		geometry = get_object_3d_geometry_ptr(scene->sub_objects[0]);
 		if (!geometry)
-			geometry = func_4386f0(scene->sub_objects[scene->number_of_sub_objects - 1]);
+			geometry = get_object_3d_geometry_ptr(scene->sub_objects[scene->number_of_sub_objects - 1]);
 	}
 	else if (scene->number_of_sub_objects)
-		geometry = func_4386f0(scene->sub_objects[0]);
+		geometry = get_object_3d_geometry_ptr(scene->sub_objects[0]);
 	if (geometry)
 		return &geometry->bounds;
 	return NULL;
@@ -303,20 +303,20 @@ OBJECT_3D_BOUNDS *get_object_3d_bounding_box(int scene_id)
 // FUNCTION: 0x43f150
 float get_object_3d_radius(int scene_id)
 {
-	return func_4386b0(scene_id)->radius;
+	return get_object_3d_scene_ptr(scene_id)->radius;
 }
 
 // FUNCTION: 0x43f160
 OBJECT_3D_BOUNDS *get_object_3d_shadow_bounding_box(int scene_id)
 {
-	OBJECT_3D_ENTRY *scene = func_4386b0(scene_id);
+	OBJECT_3D_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 	GEOMETRY_ID id;
 
 	if (!scene->shadow_geometry)
 		return NULL;
 	*(int *)&id = scene_id;
 	id.number = scene->shadow_geometry;
-	return &func_4386f0(*(int *)&id)->bounds;
+	return &get_object_3d_geometry_ptr(*(int *)&id)->bounds;
 }
 
 // FUNCTION: 0x43f1a0

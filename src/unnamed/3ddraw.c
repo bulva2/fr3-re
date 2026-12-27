@@ -180,9 +180,9 @@ extern OBJECT_3D_SURFACE *data_7ba4ec;
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern int get_scene_approximation_number(OBJECT_3D_SCENE *scene, float distance);
-extern void *func_438680(object_3d_id_number id);
-extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
+extern void *get_object_3d_database(object_3d_id_number id);
+extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
 extern void insert_nonzbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
@@ -220,7 +220,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 	set_d3d_render_state_without_flush(0x91, 0);
 	set_d3d_render_state_without_flush(0x93, 0);
 	set_d3d_render_state_without_flush(0x92, 0);
-	scene = func_4386b0(obj->scene_id);
+	scene = get_object_3d_scene_ptr(obj->scene_id);
 	data_7ba4b0 = &obj->view_position;
 	data_7ba3c0.x = obj->scale.x;
 	data_7ba3c0.y = obj->scale.y;
@@ -257,7 +257,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 	}
 	else
 		geometry_id = scene->geometry_id;
-	geometry = func_4386f0(geometry_id);
+	geometry = get_object_3d_geometry_ptr(geometry_id);
 	{
 		VIEWPOINT *vp = &obj->vp;
 
@@ -275,7 +275,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 			data_7ba4cc = 1.0f;
 			if (geometry->number_of_surfaces && !data_79d2f8)
 			{
-				void *db = func_438680(geometry_id);
+				void *db = get_object_3d_database(geometry_id);
 				SOLID_OBJECT *solid_object = add_geometry_slot(db, geometry, outcode);
 
 				if (solid_object)
@@ -425,7 +425,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 		data_7ba4cc = obj->unknown_2c;
 	}
 	geometry_id = scene->geometry_id;
-	geometry = func_4386f0(geometry_id);
+	geometry = get_object_3d_geometry_ptr(geometry_id);
 	multiply_4d_matrix_vector(&position, &data_7ba380, &position);
 	previous_position = data_7ba4b0;
 	data_7ba4b0 = &position;
@@ -458,7 +458,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 		{
 			if (geometry->number_of_surfaces && !data_79d2f8)
 			{
-				void *db = func_438680(geometry_id);
+				void *db = get_object_3d_database(geometry_id);
 				SOLID_OBJECT *solid_object = add_geometry_slot(db, geometry, outcode);
 
 				if (solid_object)
@@ -596,7 +596,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		float factor;
 		float level;
 
-		scene = func_4386b0(instance->scene_id);
+		scene = get_object_3d_scene_ptr(instance->scene_id);
 		factor = active_3d_environment ? (float)fabs(active_3d_environment->approximation_factor) : 1.0f;
 		level = factor * eye_distance;
 		level /= scene->fade_distance;

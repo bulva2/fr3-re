@@ -104,8 +104,8 @@ struct TRACK_BOUNDARY_LINE
 	float reciprocal_length;
 };
 
-extern TRACK_OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
-extern TRACK_OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
+extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
+extern TRACK_OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern char *get_object_3d_name_from_id(object_3d_id_number id);
 extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
@@ -192,7 +192,7 @@ void load_track(char *trackname, int single_player)
 	safe_strcpy(track_data.track_name, sizeof(track_data.track_name), trackname);
 	track_data.single_player = single_player;
 	safe_sprintf(name, sizeof(name), "%s\\%s", get_track_base_directory(), trackname);
-	track_data.database_id = func_438740(track_data.database_memory_pool, name);
+	track_data.database_id = load_object_3d_database(track_data.database_memory_pool, name);
 	track_data.horizon_id = get_object_3d_id_from_name(track_data.database_id, "SKYDOME");
 	track_data.mini_horizon_id = get_object_3d_id_from_name(track_data.database_id, "MINI_SKYDOME");
 	safe_sprintf(name, sizeof(name), "%s_CUT_UP", trackname);
@@ -202,7 +202,7 @@ void load_track(char *trackname, int single_player)
 #line 176 "\modules5\track\trackld.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Track %s does not have the correct track name in the export", trackname);
 	}
-	track_data.base_scene = func_4386b0(track_data.base_id);
+	track_data.base_scene = get_object_3d_scene_ptr(track_data.base_id);
 	if (track_data.base_scene)
 	{
 		TRACK_BOUNDARY_LINE *lines;
@@ -242,7 +242,7 @@ void load_track(char *trackname, int single_player)
 	track_data.reflection_scene = NULL;
 	track_data.reflection_id = get_object_3d_id_from_name(track_data.database_id, name);
 	if (OBJECT_3D_ID_VALID(track_data.reflection_id))
-		track_data.reflection_scene = func_4386b0(track_data.reflection_id);
+		track_data.reflection_scene = get_object_3d_scene_ptr(track_data.reflection_id);
 	track_data.sector_size = 64.0f;
 	world_x_max = 0.0f;
 	world_x_min = 0.0f;
@@ -286,27 +286,27 @@ void load_track(char *trackname, int single_player)
 	track_data.objects_id = get_object_3d_id_from_name(track_data.database_id, name);
 	track_data.objects_scene = NULL;
 	if (OBJECT_3D_ID_VALID(track_data.objects_id))
-		track_data.objects_scene = func_4386b0(track_data.objects_id);
+		track_data.objects_scene = get_object_3d_scene_ptr(track_data.objects_id);
 	safe_sprintf(name, sizeof(name), "%s_ANIMATIONS", trackname);
 	track_data.animations_id = get_object_3d_id_from_name(track_data.database_id, name);
 	track_data.animations_scene = NULL;
 	if (OBJECT_3D_ID_VALID(track_data.animations_id))
-		track_data.animations_scene = func_4386b0(track_data.animations_id);
+		track_data.animations_scene = get_object_3d_scene_ptr(track_data.animations_id);
 	safe_sprintf(name, sizeof(name), "%s_PARTICLES", trackname);
 	*(object_3d_id_number *)&track_data.particles.id = get_object_3d_id_from_name(track_data.database_id, name);
 	track_data.particles.scene = NULL;
 	if (OBJECT_3D_ID_VALID(*(object_3d_id_number *)&track_data.particles.id))
-		track_data.particles.scene = (struct SCENE *)func_4386b0(*(object_3d_id_number *)&track_data.particles.id);
+		track_data.particles.scene = (struct SCENE *)get_object_3d_scene_ptr(*(object_3d_id_number *)&track_data.particles.id);
 	safe_sprintf(name, sizeof(name), "%s_LIGHT_FLARES", trackname);
 	track_data.light_flares_id = get_object_3d_id_from_name(track_data.database_id, name);
 	track_data.light_flares_scene = NULL;
 	if (OBJECT_3D_ID_VALID(track_data.light_flares_id))
-		track_data.light_flares_scene = func_4386b0(track_data.light_flares_id);
+		track_data.light_flares_scene = get_object_3d_scene_ptr(track_data.light_flares_id);
 	safe_sprintf(name, sizeof(name), "%s_FALLING_LEAVES", trackname);
 	track_data.falling_leaves_id = get_object_3d_id_from_name(track_data.database_id, name);
 	track_data.falling_leaves_scene = NULL;
 	if (OBJECT_3D_ID_VALID(track_data.falling_leaves_id))
-		track_data.falling_leaves_scene = func_4386b0(track_data.falling_leaves_id);
+		track_data.falling_leaves_scene = get_object_3d_scene_ptr(track_data.falling_leaves_id);
 	track_objects_memory_required = 0;
 	for (count = 0; count < track_data.base_scene->number_of_placements; count++)
 	{
@@ -540,7 +540,7 @@ void load_track(char *trackname, int single_player)
 #line 818 "\modules5\track\trackld.c"
 					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error:\n\nThere is an animated object, which is supposed to be constructed as\n\n'%s'\n\nBut this object does not exist", camera_name);
 				}
-				db = func_438680(scene_id);
+				db = get_object_3d_database(scene_id);
 				camera = &db->cameras[track_data.animations_scene->cameras[camera_index].index];
 				if (!camera->animation)
 				{
@@ -741,7 +741,7 @@ void load_track(char *trackname, int single_player)
 #line 1173 "\modules5\track\trackld.c"
 					set_error_location(__FILE__, __LINE__, 0); error_printf("Artist error:\n\nThere is an animated object, which is supposed to be constructed as\n\n'%s'\n\nBut this object does not exist", camera_name);
 				}
-				db = func_438680(scene_id);
+				db = get_object_3d_database(scene_id);
 				camera = &db->cameras[track_data.animations_scene->cameras[scene_camera_index].index];
 				instance = construct_3d_object_using_memory(scene_id, animating_objects_ptr, &size);
 				animating_objects_ptr += size;
@@ -1161,7 +1161,7 @@ void unload_current_track(void)
 	}
 	track_data.number_of_detail_objects = 0;
 	if (OBJECT_3D_ID_VALID(track_data.database_id))
-		func_43aaa0(track_data.database_memory_pool, track_data.database_id, 0);
+		unload_object_3d_database(track_data.database_memory_pool, track_data.database_id, 0);
 	if (track_lights.number_of_lights)
 	{
 		safe_free(track_data.memory_pool, track_lights.lights);
@@ -1209,8 +1209,8 @@ void initialise_track_light_areas(void)
 {
 	int pass;
 	object_3d_id_number id = track_data.objects_id;
-	TRACK_OBJECT_3D_SCENE *scene = func_4386b0(id);
-	TRACK_OBJECT_3D_DATABASE *db = func_438680(id);
+	TRACK_OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(id);
+	TRACK_OBJECT_3D_DATABASE *db = get_object_3d_database(id);
 	int number_of_light_areas = 0;
 
 	for (pass = 0; pass < NUMBER_OF_LIGHT_AREA_PASSES; pass++)
@@ -1680,7 +1680,7 @@ void initialise_track_animated_textures(void)
 		TEXTURE *texture;
 		char buffer[MAXIMUM_LINE_LENGTH];
 
-		track_data.animated_textures[count].db = func_438680(track_data.database_id);
+		track_data.animated_textures[count].db = get_object_3d_database(track_data.database_id);
 		track_data.animated_textures[count].target_texture_index = -1;
 		track_data.animated_textures[count].current_index = 0;
 		track_data.animated_textures[count].number_of_source_textures = 0;

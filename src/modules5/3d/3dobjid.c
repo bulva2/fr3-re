@@ -216,16 +216,16 @@ typedef struct
 	OBJECT_TEXTURES *translucent_textures;
 } OBJECT_3D_INSTANCE;
 
-extern OBJECT_3D_DATABASE data_751b40[MAXIMUM_3D_OBJECT_DATABASES];
+extern OBJECT_3D_DATABASE object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 extern TEXTURE *data_7ba4a8;
 extern OBJECT_3D_SURFACE data_7ba4c8;
 extern OBJECT_3D_SURFACE data_7ba4d0;
 extern OBJECT_3D_SURFACE *data_7ba4ec;
 
-extern OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
-extern OBJECT_3D_SCENE *func_4386b0(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *func_4386f0(object_3d_id_number id);
-extern OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
+extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
+extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
+extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern void func_440ec0(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number scene_id);
@@ -414,7 +414,7 @@ int validate_object_3d_id_number(object_3d_id_number id)
 		return 0;
 	}
 
-	if (!data_751b40[ID_DATABASE_INDEX(id)].loaded)
+	if (!object_3d_databases_array[ID_DATABASE_INDEX(id)].loaded)
 	{
 #line 345
 		set_error_location(__FILE__, __LINE__, 0);
@@ -422,7 +422,7 @@ int validate_object_3d_id_number(object_3d_id_number id)
 		return 0;
 	}
 
-	if (data_751b40[ID_DATABASE_INDEX(id)].id != ID_DATABASE_ID(id))
+	if (object_3d_databases_array[ID_DATABASE_INDEX(id)].id != ID_DATABASE_ID(id))
 	{
 #line 356
 		set_error_location(__FILE__, __LINE__, 0);
@@ -430,7 +430,7 @@ int validate_object_3d_id_number(object_3d_id_number id)
 		return 0;
 	}
 
-	db = func_438680(id);
+	db = get_object_3d_database(id);
 
 	switch (ID_TYPE(id))
 	{
@@ -594,13 +594,13 @@ int validate_object_3d_id_number(object_3d_id_number id)
 // FUNCTION: 0x43d4f0
 int get_object_3d_number_of_scenes(object_3d_id_number database_id)
 {
-	return func_438680(database_id)->number_of_scene_names;
+	return get_object_3d_database(database_id)->number_of_scene_names;
 }
 
 // FUNCTION: 0x43d500
 object_3d_id_number get_object_3d_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID object_id;
 	int count;
 
@@ -621,25 +621,25 @@ object_3d_id_number get_object_3d_id_from_name(object_3d_id_number database_id, 
 // FUNCTION: 0x43d580
 char *get_object_3d_name_from_id(object_3d_id_number id)
 {
-	return func_438680(id)->scene_names[ID_INDEX(id)];
+	return get_object_3d_database(id)->scene_names[ID_INDEX(id)];
 }
 
 // FUNCTION: 0x43d5a0
 int get_object_3d_number_of_scene_links(object_3d_id_number scene_id)
 {
-	return func_4386b0(scene_id)->number_of_scene_links;
+	return get_object_3d_scene_ptr(scene_id)->number_of_scene_links;
 }
 
 // FUNCTION: 0x43d5b0
 void *get_object_3d_scene_links(object_3d_id_number scene_id)
 {
-	return func_4386b0(scene_id)->scene_links;
+	return get_object_3d_scene_ptr(scene_id)->scene_links;
 }
 
 // FUNCTION: 0x43d5c0
 object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID sub_object_id;
 	int count;
 
@@ -667,7 +667,7 @@ object_3d_id_number get_object_3d_texture_id_from_name(object_3d_id_number datab
 	int hash;
 	int length;
 	TEXTURE_NAME_HASH *entry;
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 
 	texture_id.number = database_id;
 	texture_id.bits.type = OBJECT_3D_ID_TYPE_TEXTURE;
@@ -703,7 +703,7 @@ TEXTURE *get_object_3d_texture_ptr_from_id(object_3d_id_number texture_id)
 	if (!OBJECT_3D_ID_VALID(texture_id))
 		return NULL;
 
-	return func_438680(texture_id)->textures[ID_INDEX(texture_id)];
+	return get_object_3d_database(texture_id)->textures[ID_INDEX(texture_id)];
 }
 
 // FUNCTION: 0x43d760
@@ -722,7 +722,7 @@ TEXTURE *get_object_3d_texture_from_name(object_3d_id_number database_id, char *
 char *get_object_3d_texture_name_from_id(object_3d_id_number texture_id)
 {
 	int index = ID_INDEX(texture_id);
-	OBJECT_3D_DATABASE *db = func_438680(texture_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(texture_id);
 
 	if (index >= 0 && index < db->number_of_textures)
 		return db->texture_names[index];
@@ -738,9 +738,9 @@ char *get_object_3d_texture_name_from_texture_ptr(TEXTURE *texture)
 
 	for (db_index = 0; db_index < MAXIMUM_3D_OBJECT_DATABASES; db_index++)
 	{
-		if (data_751b40[db_index].loaded)
+		if (object_3d_databases_array[db_index].loaded)
 		{
-			OBJECT_3D_DATABASE *db = &data_751b40[db_index];
+			OBJECT_3D_DATABASE *db = &object_3d_databases_array[db_index];
 
 			for (texture_index = 0; texture_index < db->number_of_textures; texture_index++)
 			{
@@ -764,9 +764,9 @@ object_3d_id_number get_object_3d_texture_id_from_texture_ptr(TEXTURE *texture)
 
 	for (db_index = 0; db_index < MAXIMUM_3D_OBJECT_DATABASES; db_index++)
 	{
-		if (data_751b40[db_index].loaded)
+		if (object_3d_databases_array[db_index].loaded)
 		{
-			OBJECT_3D_DATABASE *db = &data_751b40[db_index];
+			OBJECT_3D_DATABASE *db = &object_3d_databases_array[db_index];
 
 			for (texture_index = 0; texture_index < db->number_of_textures; texture_index++)
 			{
@@ -788,7 +788,7 @@ object_3d_id_number get_object_3d_texture_id_from_texture_ptr(TEXTURE *texture)
 // FUNCTION: 0x43d920
 object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID livery_id;
 	int count;
 
@@ -810,8 +810,8 @@ object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number databa
 // FUNCTION: 0x43d9b0
 int get_object_3d_scene_references_livery_id(object_3d_id_number scene_id, object_3d_id_number livery_id)
 {
-	OBJECT_3D_DATABASE *db = func_438680(scene_id);
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 	int livery_index = ID_INDEX(livery_id);
 	int count;
 
@@ -833,7 +833,7 @@ int get_object_3d_scene_references_livery_id(object_3d_id_number scene_id, objec
 // FUNCTION: 0x43da60
 object_3d_id_number get_object_3d_texture_transform_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID texture_transform_id;
 	int count;
 
@@ -855,13 +855,13 @@ object_3d_id_number get_object_3d_texture_transform_id_from_name(object_3d_id_nu
 // FUNCTION: 0x43daf0
 char *get_object_3d_texture_transform_name_from_id(object_3d_id_number id)
 {
-	return func_438680(id)->texture_transform_names[ID_INDEX(id)];
+	return get_object_3d_database(id)->texture_transform_names[ID_INDEX(id)];
 }
 
 // FUNCTION: 0x43db10
 object_3d_id_number get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID scene_link_type_id;
 	int count;
 
@@ -883,7 +883,7 @@ object_3d_id_number get_object_3d_scene_link_type_id_from_name(object_3d_id_numb
 // FUNCTION: 0x43dba0
 object_3d_id_number get_object_3d_camera_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID camera_id;
 	int count;
 
@@ -906,7 +906,7 @@ object_3d_id_number get_object_3d_camera_id_from_name(object_3d_id_number databa
 char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id)
 {
 	int index = ID_INDEX(camera_id);
-	OBJECT_3D_DATABASE *db = func_438680(camera_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(camera_id);
 
 	if (index >= 0 && index < db->number_of_camera_names)
 		return db->camera_names[index];
@@ -917,7 +917,7 @@ char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id)
 // FUNCTION: 0x43dc60
 object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID light_id;
 	int count;
 
@@ -939,7 +939,7 @@ object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number databas
 // FUNCTION: 0x43dcf0
 object_3d_id_number get_object_3d_joint_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID joint_id;
 	int count;
 
@@ -961,7 +961,7 @@ object_3d_id_number get_object_3d_joint_id_from_name(object_3d_id_number databas
 // FUNCTION: 0x43dd80
 object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID locator_id;
 	int count;
 
@@ -983,7 +983,7 @@ object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number datab
 // FUNCTION: 0x43de10
 object_3d_id_number get_object_3d_skeletal_animation_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID skeletal_animation_id;
 	int count;
 
@@ -1009,7 +1009,7 @@ int get_object_3d_number_of_locators(object_3d_id_number scene_id, object_3d_id_
 	OBJECT_3D_SCENE *scene;
 	int count;
 	int number_of_locators;
-	scene = func_4386b0(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
 
 	number_of_locators = 0;
 	for (count = 0; count < scene->number_of_locators; count++)
@@ -1029,7 +1029,7 @@ OBJECT_3D_ID_BITS get_object_3d_locator(object_3d_id_number scene_id, OBJECT_3D_
 	OBJECT_3D_ID_BITS invalid_id = { 0xff, 0xf, 0xf, 0xffff };
 	int count;
 	int number_of_locators;
-	scene = func_4386b0(scene_id);
+	scene = get_object_3d_scene_ptr(scene_id);
 
 	number_of_locators = 0;
 	for (count = 0; count < scene->number_of_locators; count++)
@@ -1052,7 +1052,7 @@ OBJECT_3D_ID_BITS get_object_3d_locator(object_3d_id_number scene_id, OBJECT_3D_
 // FUNCTION: 0x43dff0
 object_3d_id_number get_object_3d_shadow_geometry_id_from_scene_id(object_3d_id_number scene_id)
 {
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 	OBJECT_3D_ID id;
 
 	id.number = scene_id;
@@ -1064,7 +1064,7 @@ object_3d_id_number get_object_3d_shadow_geometry_id_from_scene_id(object_3d_id_
 // FUNCTION: 0x43e020
 object_3d_id_number get_object_3d_boundary_type_id_from_name(object_3d_id_number database_id, char *name)
 {
-	OBJECT_3D_DATABASE *db = func_438680(database_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID boundary_type_id;
 	int count;
 
@@ -1085,19 +1085,19 @@ object_3d_id_number get_object_3d_boundary_type_id_from_name(object_3d_id_number
 // FUNCTION: 0x43e0a0
 char *get_object_3d_boundary_type_name_from_id(object_3d_id_number id)
 {
-	return func_438680(id)->boundary_type_names[ID_INDEX(id)];
+	return get_object_3d_database(id)->boundary_type_names[ID_INDEX(id)];
 }
 
 // FUNCTION: 0x43e0c0
 int get_object_3d_number_of_texture_transformations(object_3d_id_number scene_id)
 {
-	return func_4386b0(scene_id)->number_of_texture_transformations;
+	return get_object_3d_scene_ptr(scene_id)->number_of_texture_transformations;
 }
 
 // FUNCTION: 0x43e0d0
 void *get_object_3d_texture_transformation_ids(object_3d_id_number scene_id)
 {
-	return func_4386b0(scene_id)->texture_transformation_ids;
+	return get_object_3d_scene_ptr(scene_id)->texture_transformation_ids;
 }
 
 // FUNCTION: 0x43e0e0
@@ -1117,8 +1117,8 @@ OBJECT_3D_INSTANCE *construct_3d_object_by_name(MEMORY_POOL pool, object_3d_id_n
 // FUNCTION: 0x43e130
 void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object)
 {
-	OBJECT_3D_DATABASE *db = func_438680(object->scene_id);
-	OBJECT_3D_SCENE *scene = func_4386b0(object->scene_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(object->scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(object->scene_id);
 	int livery_index = object->livery_id.index;
 	int count;
 
@@ -1145,8 +1145,8 @@ void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object)
 // FUNCTION: 0x43e200
 OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number scene_id)
 {
-	OBJECT_3D_DATABASE *db = func_438680(scene_id);
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (!scene)
 		return NULL;
@@ -1163,8 +1163,8 @@ OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number scene_id)
 // FUNCTION: 0x43e260
 OBJECT_3D_BOUNDS *get_object_3d_shadow_bounds(object_3d_id_number scene_id)
 {
-	OBJECT_3D_DATABASE *db = func_438680(scene_id);
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene && scene->shadow_geometry)
 		return &db->geometries[scene->shadow_geometry].bounds;
@@ -1175,7 +1175,7 @@ OBJECT_3D_BOUNDS *get_object_3d_shadow_bounds(object_3d_id_number scene_id)
 // FUNCTION: 0x43e2b0
 int get_object_3d_number_of_boundary_lines(object_3d_id_number scene_id)
 {
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene && scene->has_boundary)
 		return scene->boundary->number_of_lines;
@@ -1186,7 +1186,7 @@ int get_object_3d_number_of_boundary_lines(object_3d_id_number scene_id)
 // FUNCTION: 0x43e2d0
 void *get_object_3d_boundary_lines(object_3d_id_number scene_id)
 {
-	OBJECT_3D_SCENE *scene = func_4386b0(scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene && scene->has_boundary)
 		return scene->boundary->lines;
@@ -1202,7 +1202,7 @@ void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANC
 	int number_of_textures;
 
 	set_object_3d_texture_livery(obj);
-	scene = func_4386b0(obj->scene_id);
+	scene = get_object_3d_scene_ptr(obj->scene_id);
 
 	if (scene->number_of_lod_thresholds)
 	{
@@ -1255,7 +1255,7 @@ void set_object_3d_translucent_texture_cache_information(MEMORY_POOL pool, OBJEC
 	int count;
 
 	set_object_3d_texture_livery(obj);
-	scene = func_4386b0(obj->scene_id);
+	scene = get_object_3d_scene_ptr(obj->scene_id);
 
 	if (scene->number_of_lod_thresholds)
 	{
@@ -1314,7 +1314,7 @@ void set_object_3d_translucent_texture_cache_information(MEMORY_POOL pool, OBJEC
 // FUNCTION: 0x43e710
 void destroy_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *obj)
 {
-	OBJECT_3D_SCENE *scene = func_4386b0(obj->scene_id);
+	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(obj->scene_id);
 	int count;
 
 	if (obj->textures)
@@ -1362,11 +1362,11 @@ TEXTURE **get_object_3d_opaque_texture_list(OBJECT_3D_INSTANCE *obj, object_3d_i
 
 	if (obj)
 	{
-		scene = func_4386b0(obj->scene_id);
+		scene = get_object_3d_scene_ptr(obj->scene_id);
 		set_object_3d_texture_livery(obj);
 	}
 	else
-		scene = func_4386b0(scene_id);
+		scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene->no_hierarchy)
 	{
@@ -1395,11 +1395,11 @@ TEXTURE **get_object_3d_translucent_texture_list(OBJECT_3D_INSTANCE *obj, object
 
 	if (obj)
 	{
-		scene = func_4386b0(obj->scene_id);
+		scene = get_object_3d_scene_ptr(obj->scene_id);
 		set_object_3d_texture_livery(obj);
 	}
 	else
-		scene = func_4386b0(scene_id);
+		scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene->no_hierarchy)
 	{
@@ -1461,11 +1461,11 @@ void recurse_get_object_3d_translucent_texture_list(SUB_OBJECT_DATA *scene)
 // FUNCTION: 0x43e9e0
 void add_object_3d_opaque_geometry_to_texture_list(object_3d_id_number geometry_id)
 {
-	OBJECT_3D_GEOMETRY *geometry = func_4386f0(geometry_id);
+	OBJECT_3D_GEOMETRY *geometry = get_object_3d_geometry_ptr(geometry_id);
 
 	if (geometry)
 	{
-		OBJECT_3D_DATABASE *db = func_438680(geometry_id);
+		OBJECT_3D_DATABASE *db = get_object_3d_database(geometry_id);
 		int surfaces_left = geometry->number_of_surfaces;
 
 		data_7ba4ec = geometry->surfaces;
@@ -1492,7 +1492,7 @@ void add_object_3d_opaque_geometry_to_texture_list(object_3d_id_number geometry_
 				add_object_3d_texture_to_texture_list(data_7ba4a8);
 			}
 
-			data_7ba4ec = func_43a8a0(data_7ba4ec);
+			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 			surfaces_left--;
 		}
 	}
@@ -1501,11 +1501,11 @@ void add_object_3d_opaque_geometry_to_texture_list(object_3d_id_number geometry_
 // FUNCTION: 0x43eab0
 void add_object_3d_translucent_geometry_to_texture_list(object_3d_id_number geometry_id)
 {
-	OBJECT_3D_GEOMETRY *geometry = func_4386f0(geometry_id);
+	OBJECT_3D_GEOMETRY *geometry = get_object_3d_geometry_ptr(geometry_id);
 
 	if (geometry)
 	{
-		OBJECT_3D_DATABASE *db = func_438680(geometry_id);
+		OBJECT_3D_DATABASE *db = get_object_3d_database(geometry_id);
 		int surfaces_left = geometry->number_of_translucent_surfaces;
 
 		data_7ba4ec = geometry->translucent_surfaces;
@@ -1532,7 +1532,7 @@ void add_object_3d_translucent_geometry_to_texture_list(object_3d_id_number geom
 				add_object_3d_texture_to_texture_list(data_7ba4a8);
 			}
 
-			data_7ba4ec = func_43a8a0(data_7ba4ec);
+			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 			surfaces_left--;
 		}
 	}

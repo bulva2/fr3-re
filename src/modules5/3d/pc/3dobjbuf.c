@@ -56,7 +56,7 @@ extern VIEWPOINT billboard_viewpoint;
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void func_415cc0(int a);
 extern void set_d3d_render_state(int a, int b);
-extern OBJECT_3D_ENTRY *func_4386b0(int id);
+extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
 extern void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
 extern int get_3d_visibility_sphere(VECTOR *position, float radius);
@@ -106,7 +106,7 @@ int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object)
 		object->vp.zv.w = billboard_viewpoint.zv.w;
 	}
 	set_object_3d_instance_relative_position(object);
-	entry = func_4386b0(object->id);
+	entry = get_object_3d_scene_ptr(object->id);
 	if (active_3d_environment)
 		factor = active_3d_environment->approximation_factor;
 	else

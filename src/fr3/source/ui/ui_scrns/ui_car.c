@@ -794,7 +794,7 @@ void car_highlighted_function(UI_OBJECT *obj, int arg)
 			func_4f7a30(GAME_POOL_UI_3D, car_shadow_model);
 			car_shadow_model = 0;
 		}
-		func_43aaa0(get_game_memory_pool(GAME_POOL_UI_3D_DATABASE), car_database_id, 1);
+		unload_object_3d_database(get_game_memory_pool(GAME_POOL_UI_3D_DATABASE), car_database_id, 1);
 		car_database_id = INVALID_OBJECT_3D_ID;
 		car_database_loading = 0;
 		car_database_loaded = 0;
@@ -1301,7 +1301,7 @@ void destroy_ui_car_model(void)
 	}
 	if (car_database_loading)
 	{
-		func_43aaa0(get_game_memory_pool(GAME_POOL_UI_3D_DATABASE), car_database_id, 1);
+		unload_object_3d_database(get_game_memory_pool(GAME_POOL_UI_3D_DATABASE), car_database_id, 1);
 		car_database_id = INVALID_OBJECT_3D_ID;
 		car_database_loading = 0;
 		car_database_loaded = 0;

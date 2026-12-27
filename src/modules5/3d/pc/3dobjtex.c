@@ -172,7 +172,7 @@ extern int data_5b6694;
 extern int data_5b6698;
 extern int data_5b66a0;
 extern unsigned char data_63a070[];
-extern OBJECT_3D_DATABASE data_751b40[MAXIMUM_3D_OBJECT_DATABASES];
+extern OBJECT_3D_DATABASE object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 
 extern void debug_printf(const char *format, ...);
 extern int FUN_0040f2f0(int bpp, int width, int height);
@@ -195,7 +195,7 @@ extern void install_one_bit_alpha_image(unsigned char *image, int width, int hei
 extern void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *texture);
 extern TEXTURE *create_texture_map(int width, int height, int format, int levels, int unused, RGB_COLOUR *palette);
 extern TEXTURE *create_dxt_texture_map(int width, int height, int format, int levels);
-extern OBJECT_3D_DATABASE *func_438680(object_3d_id_number id);
+extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 extern char *get_object_3d_texture_name_from_texture_ptr(TEXTURE *texture);
 extern object_3d_id_number get_object_3d_texture_id_from_texture_ptr(TEXTURE *texture);
 extern void initialise_3d_shadows(void);
@@ -615,10 +615,10 @@ int func_442c60(object_3d_id_number database_id, TEXTURE *texture)
 
 	for (loop = 0; loop < MAXIMUM_3D_OBJECT_DATABASES; loop++)
 	{
-		if (data_751b40[loop].loaded)
+		if (object_3d_databases_array[loop].loaded)
 		{
 			int count;
-			OBJECT_3D_DATABASE *database = &data_751b40[loop];
+			OBJECT_3D_DATABASE *database = &object_3d_databases_array[loop];
 
 			for (count = 0; count < database->number_of_textures; count++)
 			{
@@ -846,7 +846,7 @@ void func_443120(void)
 
 	for (loop = 0; loop < MAXIMUM_3D_OBJECT_DATABASES; loop++)
 	{
-		OBJECT_3D_DATABASE *database = &data_751b40[loop];
+		OBJECT_3D_DATABASE *database = &object_3d_databases_array[loop];
 
 		if (database->loaded)
 		{
@@ -907,7 +907,7 @@ void func_4431c0(TEXTURE_LIST *list, char *name, int offset)
 			id = get_object_3d_texture_id_from_texture_ptr(texture);
 			if (OBJECT_3D_ID_VALID(id))
 			{
-				database = func_438680(id);
+				database = get_object_3d_database(id);
 				index = (unsigned int)id >> 16;
 			}
 			texture_name = get_object_3d_texture_name_from_texture_ptr(texture);

@@ -128,22 +128,22 @@ void func_4384e0(void);
 void func_438520(void);
 OBJECT_3D_DATABASE_INFO *get_free_object_3d_database(object_3d_id_number *database_id);
 void release_object_3d_database(OBJECT_3D_DATABASE_INFO *db);
-OBJECT_3D_DATABASE_INFO *func_438680(object_3d_id_number database_id);
-OBJECT_3D *func_4386f0(object_3d_id_number geometry_id);
+OBJECT_3D_DATABASE_INFO *get_object_3d_database(object_3d_id_number database_id);
+OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number geometry_id);
 object_3d_id_number func_4387a0(MEMORY_POOL pool, char *directory);
 int func_438950(object_3d_id_number database_id);
 object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load);
 char *recursive_read_scene_joints(OBJECT_3D_SCENE_JOINT *joint, char *fp_mem_ptr);
-OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface);
+OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *parent, OBJECT_3D_DATABASE_ENTRY *sub_object);
-void func_43aaa0(MEMORY_POOL pool, object_3d_id_number database_id, int unload_when_loaded);
+void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id, int unload_when_loaded);
 void func_43ab60(MEMORY_POOL pool, object_3d_id_number database_id);
 
 int object_3d_system_initialised = 0;
 int number_of_3d_scene_joints = 0;
 
 OBJECT_3D_DATABASE_INFO *current_object_3d_database;
-OBJECT_3D_DATABASE_INFO data_751b40[MAXIMUM_3D_OBJECT_DATABASES];
+OBJECT_3D_DATABASE_INFO object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 object_3d_id_number current_object_3d_database_id;
 static int current_object_3d_database_counter;
 static OBJECT_3D_SCENE_LINK_OBJECT *objects_3d_scene_link_ptr;
@@ -175,15 +175,14 @@ int func_43b370(OBJECT_3D_DATABASE_LOAD *load);
 void func_43b540(void *data);
 void func_43b640(OBJECT_3D_DATABASE_LOAD *load);
 
-/* initialise_3d_object_system */
 // FUNCTION: 0x438400
-void func_438400(void)
+void initialise_3d_object_system(void)
 {
 	int count;
 
 	current_object_3d_database_counter = 0;
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASES; count++)
-		memset(&data_751b40[count], 0, sizeof(OBJECT_3D_DATABASE_INFO));
+		memset(&object_3d_databases_array[count], 0, sizeof(OBJECT_3D_DATABASE_INFO));
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASE_LOADS; count++)
 		memset(&object_3d_databases_load_requests_array[count], 0, sizeof(OBJECT_3D_DATABASE_LOAD));
 	add_asynchronous_file_update(func_43b540, NULL);
@@ -191,23 +190,22 @@ void func_438400(void)
 	object_3d_system_initialised = 1;
 }
 
-/* deinitialise_3d_object_system */
 // FUNCTION: 0x438480
-void func_438480(void)
+void deinitialise_3d_object_system(void)
 {
 	int count;
 
 	remove_asynchronous_file_update(func_43b540);
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASES; count++)
 	{
-		if (data_751b40[count].in_use)
+		if (object_3d_databases_array[count].in_use)
 		{
 			object_3d_id_number database_id;
 
 			CLEAR_ID(database_id)
 			ID_DATABASE_INDEX(database_id) = count;
-			ID_DATABASE_ID(database_id) = data_751b40[count].database_counter;
-			func_43aaa0(data_751b40[count].pool, database_id, 0);
+			ID_DATABASE_ID(database_id) = object_3d_databases_array[count].database_counter;
+			unload_object_3d_database(object_3d_databases_array[count].pool, database_id, 0);
 		}
 	}
 	object_3d_system_initialised = 0;
@@ -222,8 +220,8 @@ void func_4384e0(void)
 
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASES; count++)
 	{
-		if (data_751b40[count].in_use)
-			destroy_object_3d_database_buffers(pool, &data_751b40[count]);
+		if (object_3d_databases_array[count].in_use)
+			destroy_object_3d_database_buffers(pool, &object_3d_databases_array[count]);
 	}
 }
 
@@ -235,8 +233,8 @@ void func_438520(void)
 
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASES; count++)
 	{
-		if (data_751b40[count].in_use)
-			create_object_3d_database_buffers(data_751b40[count].pool, &data_751b40[count]);
+		if (object_3d_databases_array[count].in_use)
+			create_object_3d_database_buffers(object_3d_databases_array[count].pool, &object_3d_databases_array[count]);
 	}
 }
 
@@ -245,7 +243,7 @@ OBJECT_3D_DATABASE_INFO *get_free_object_3d_database(object_3d_id_number *databa
 {
 	int count = 0;
 
-	while (data_751b40[count].in_use)
+	while (object_3d_databases_array[count].in_use)
 	{
 		count++;
 		if (count >= MAXIMUM_3D_OBJECT_DATABASES)
@@ -256,17 +254,17 @@ OBJECT_3D_DATABASE_INFO *get_free_object_3d_database(object_3d_id_number *databa
 			return NULL;
 		}
 	}
-	data_751b40[count].in_use = 1;
-	data_751b40[count].loaded = 0;
-	data_751b40[count].unload = 0;
-	data_751b40[count].database_counter = current_object_3d_database_counter;
+	object_3d_databases_array[count].in_use = 1;
+	object_3d_databases_array[count].loaded = 0;
+	object_3d_databases_array[count].unload = 0;
+	object_3d_databases_array[count].database_counter = current_object_3d_database_counter;
 	current_object_3d_database_counter++;
 	while (current_object_3d_database_counter >= MAXIMUM_DATABASE_ID)
 		current_object_3d_database_counter -= MAXIMUM_DATABASE_ID;
 	*database_id = 0;
-	ID_DATABASE_ID(*database_id) = data_751b40[count].database_counter;
+	ID_DATABASE_ID(*database_id) = object_3d_databases_array[count].database_counter;
 	ID_DATABASE_INDEX(*database_id) = count;
-	return &data_751b40[count];
+	return &object_3d_databases_array[count];
 }
 
 // FUNCTION: 0x438660
@@ -275,32 +273,29 @@ void release_object_3d_database(OBJECT_3D_DATABASE_INFO *db)
 	memset(db, 0, sizeof(OBJECT_3D_DATABASE_INFO));
 }
 
-/* get_object_3d_database */
 // FUNCTION: 0x438680
-OBJECT_3D_DATABASE_INFO *func_438680(object_3d_id_number database_id)
+OBJECT_3D_DATABASE_INFO *get_object_3d_database(object_3d_id_number database_id)
 {
-	return &data_751b40[ID_DATABASE_INDEX(database_id)];
+	return &object_3d_databases_array[ID_DATABASE_INDEX(database_id)];
 }
 
-/* get_object_3d_scene_ptr */
 // FUNCTION: 0x4386b0
-OBJECT_3D_SCENE_DATABASE_ENTRY *func_4386b0(object_3d_id_number scene_id)
+OBJECT_3D_SCENE_DATABASE_ENTRY *get_object_3d_scene_ptr(object_3d_id_number scene_id)
 {
-	return &data_751b40[ID_DATABASE_INDEX(scene_id)].scenes[ID_INDEX(scene_id)];
+	return &object_3d_databases_array[ID_DATABASE_INDEX(scene_id)].scenes[ID_INDEX(scene_id)];
 }
 
-/* get_object_3d_geometry_ptr */
 // FUNCTION: 0x4386f0
-OBJECT_3D *func_4386f0(object_3d_id_number geometry_id)
+OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number geometry_id)
 {
 	if (!ID_INDEX(geometry_id))
 		return NULL;
-	return &data_751b40[ID_DATABASE_INDEX(geometry_id)].geometry[ID_INDEX(geometry_id)];
+	return &object_3d_databases_array[ID_DATABASE_INDEX(geometry_id)].geometry[ID_INDEX(geometry_id)];
 }
 
-/* load_object_3d_database: loads a database and waits for it */
+/* Loads a database and waits for it */
 // FUNCTION: 0x438740
-object_3d_id_number func_438740(MEMORY_POOL pool, char *directory)
+object_3d_id_number load_object_3d_database(MEMORY_POOL pool, char *directory)
 {
 	object_3d_id_number database_id;
 
@@ -356,7 +351,7 @@ object_3d_id_number func_4387a0(MEMORY_POOL pool, char *directory)
 // FUNCTION: 0x438950
 int func_438950(object_3d_id_number database_id)
 {
-	return func_438680(database_id)->loaded != 0;
+	return get_object_3d_database(database_id)->loaded != 0;
 }
 
 /* makes a database of the files that have been loaded */
@@ -419,7 +414,7 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 		total_number_of_surfaces += current_object_3d_database->geometry[count].translucent.number_of_surfaces;
 	}
 	for (count = 0; count < total_number_of_surfaces; count++)
-		fp_mem_ptr = (char *)func_43a8a0((OBJECT_3D_SURFACE *)fp_mem_ptr);
+		fp_mem_ptr = (char *)get_object_3d_next_surface((OBJECT_3D_SURFACE *)fp_mem_ptr);
 	current_object_3d_database->object_database_surface_indices = (unsigned short *)fp_mem_ptr;
 	current_object_3d_database->object_database_surface_points = load->geometry_points_data;
 	current_surface_indices = current_object_3d_database->object_database_surface_indices;
@@ -463,7 +458,7 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 					current_object_surface_points += surface->number_of_points * 4;
 					ALIGN(current_object_surface_points);
 				}
-				current_surfaces = func_43a8a0(current_surfaces);
+				current_surfaces = get_object_3d_next_surface(current_surfaces);
 			}
 		}
 		else
@@ -508,7 +503,7 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 					current_object_surface_points += surface->number_of_points * 4;
 					ALIGN(current_object_surface_points);
 				}
-				current_surfaces = func_43a8a0(current_surfaces);
+				current_surfaces = get_object_3d_next_surface(current_surfaces);
 			}
 		}
 		else
@@ -1264,7 +1259,7 @@ char *recursive_read_scene_joints(OBJECT_3D_SCENE_JOINT *joint, char *fp_mem_ptr
 
 /* get_object_3d_next_surface: steps over a surface's header and the optional parts that follow it */
 // FUNCTION: 0x43a8a0
-OBJECT_3D_SURFACE *func_43a8a0(OBJECT_3D_SURFACE *surface)
+OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface)
 {
 	char *ptr = (char *)surface;
 
@@ -1349,9 +1344,9 @@ char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *paren
 
 /* unload_object_3d_database. A database that is in use can be left to be unloaded at the next update, one that is still being loaded isn't loaded any further. */
 // FUNCTION: 0x43aaa0
-void func_43aaa0(MEMORY_POOL pool, object_3d_id_number database_id, int unload_later)
+void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id, int unload_later)
 {
-	current_object_3d_database = func_438680(database_id);
+	current_object_3d_database = get_object_3d_database(database_id);
 	if (current_object_3d_database->loaded)
 	{
 		if (unload_later)
@@ -1394,7 +1389,7 @@ void func_43aaa0(MEMORY_POOL pool, object_3d_id_number database_id, int unload_l
 // FUNCTION: 0x43ab60
 void func_43ab60(MEMORY_POOL pool, object_3d_id_number database_id)
 {
-	current_object_3d_database = func_438680(database_id);
+	current_object_3d_database = get_object_3d_database(database_id);
 	abort_rendering_system();
 	destroy_object_3d_database_buffers(pool, current_object_3d_database);
 	if (current_object_3d_database->texture_transformation_id_array)
@@ -1613,13 +1608,13 @@ void recurse_get_object_3d_texture_transformation_list(OBJECT_3D_DATABASE_ENTRY 
 // FUNCTION: 0x43b150
 void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number geometry_id, object_3d_id_number *list, int *number_of_entries)
 {
-	OBJECT_3D *geometry = func_4386f0(geometry_id);
+	OBJECT_3D *geometry = get_object_3d_geometry_ptr(geometry_id);
 	int surfaces_left;
 	object_3d_id_number transformation_id;
 
 	if (!geometry)
 		return;
-	func_438680(geometry_id);
+	get_object_3d_database(geometry_id);
 	data_7ba4ec = geometry->opaque.surfaces;
 	for (surfaces_left = geometry->opaque.number_of_surfaces; surfaces_left > 0; surfaces_left--)
 	{
@@ -1631,7 +1626,7 @@ void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number g
 			ID_INDEX(transformation_id) = data_7ba4b8;
 			add_object_3d_texture_transformation_to_list(list, number_of_entries, transformation_id);
 		}
-		data_7ba4ec = func_43a8a0(data_7ba4ec);
+		data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 	}
 	data_7ba4ec = geometry->translucent.surfaces;
 	for (surfaces_left = geometry->translucent.number_of_surfaces; surfaces_left > 0; surfaces_left--)
@@ -1644,7 +1639,7 @@ void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number g
 			ID_INDEX(transformation_id) = data_7ba4b8;
 			add_object_3d_texture_transformation_to_list(list, number_of_entries, transformation_id);
 		}
-		data_7ba4ec = func_43a8a0(data_7ba4ec);
+		data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
 	}
 }
 
@@ -1818,14 +1813,14 @@ void func_43b540(void *data)
 	}
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASES; count++)
 	{
-		if (data_751b40[count].in_use && data_751b40[count].loaded && data_751b40[count].unload)
+		if (object_3d_databases_array[count].in_use && object_3d_databases_array[count].loaded && object_3d_databases_array[count].unload)
 		{
 			object_3d_id_number database_id;
 
 			CLEAR_ID(database_id)
-			ID_DATABASE_ID(database_id) = data_751b40[count].database_counter;
+			ID_DATABASE_ID(database_id) = object_3d_databases_array[count].database_counter;
 			ID_DATABASE_INDEX(database_id) = count;
-			func_43aaa0(data_751b40[count].pool, database_id, 0);
+			unload_object_3d_database(object_3d_databases_array[count].pool, database_id, 0);
 		}
 	}
 }

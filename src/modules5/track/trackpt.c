@@ -63,7 +63,7 @@ typedef struct
 } SCRIPT_COMMAND;
 
 extern object_3d_id_number get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
-extern SCENE *func_4386b0(int id);
+extern SCENE *get_object_3d_scene_ptr(int id);
 extern int func_469890(void);
 extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
@@ -179,7 +179,7 @@ void create_track_particle_emitters(void)
 		track_particles->number_of_emitters = 0;
 		for (loop = 0; loop < track_particles->scene->number_of_objects; loop++)
 		{
-			SCENE *object = func_4386b0(track_particles->scene->objects[loop].id);
+			SCENE *object = get_object_3d_scene_ptr(track_particles->scene->objects[loop].id);
 
 			track_particles->number_of_emitters += object->number_of_objects;
 		}
@@ -190,7 +190,7 @@ void create_track_particle_emitters(void)
 		track_particles->number_of_emitters = 0;
 		for (index = 0; index < track_particles->scene->number_of_objects; index++)
 		{
-			SCENE *object = func_4386b0(track_particles->scene->objects[index].id);
+			SCENE *object = get_object_3d_scene_ptr(track_particles->scene->objects[index].id);
 
 			for (count = 0; count < object->number_of_objects; count++)
 			{

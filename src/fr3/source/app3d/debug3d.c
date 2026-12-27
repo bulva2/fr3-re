@@ -23,7 +23,7 @@ void load_debug_3d_database(void)
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to load a debug 3d database, there is already one loaded");
 	}
 	func_443550(1);
-	debug_3d_database_id = func_438740(get_game_memory_pool(DEBUG_3D_MEMORY_POOL), "3ddata\\debug");
+	debug_3d_database_id = load_object_3d_database(get_game_memory_pool(DEBUG_3D_MEMORY_POOL), "3ddata\\debug");
 	func_443550(0);
 }
 
@@ -32,7 +32,7 @@ void unload_debug_3d_database(void)
 {
 	if (OBJECT_3D_ID_VALID(debug_3d_database_id))
 	{
-		func_43aaa0(get_game_memory_pool(DEBUG_3D_MEMORY_POOL), debug_3d_database_id, 0);
+		unload_object_3d_database(get_game_memory_pool(DEBUG_3D_MEMORY_POOL), debug_3d_database_id, 0);
 		debug_3d_database_id = INVALID_OBJECT_3D_ID;
 	}
 }

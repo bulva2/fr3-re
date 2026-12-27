@@ -68,7 +68,7 @@ void load_misc_3d_database(void)
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to load a 3d misc database, there is already one loaded");
 	}
 	func_443550(1);
-	misc_3d_database_id = func_438740(get_game_memory_pool(MISC_3D_MEMORY_POOL), "3ddata\\misc");
+	misc_3d_database_id = load_object_3d_database(get_game_memory_pool(MISC_3D_MEMORY_POOL), "3ddata\\misc");
 	func_443550(0);
 	misc_generic_car_id = get_object_3d_id_from_name(misc_3d_database_id, "GENERIC_CAR");
 	blur_texture = 0;
@@ -145,7 +145,7 @@ void unload_misc_3d_database(void)
 {
 	if (OBJECT_3D_ID_VALID(misc_3d_database_id))
 	{
-		func_43aaa0(get_game_memory_pool(MISC_3D_MEMORY_POOL), misc_3d_database_id, 0);
+		unload_object_3d_database(get_game_memory_pool(MISC_3D_MEMORY_POOL), misc_3d_database_id, 0);
 		misc_3d_database_id = INVALID_OBJECT_3D_ID;
 	}
 }

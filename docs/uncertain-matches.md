@@ -40,6 +40,7 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | texfont.c `load_font` (0x41e680) | `texture_width += texture_width;` next to `texture_height *= 2;` | medium: it does the same, but reads oddly |
 | phy_coll.c `collision_check_vehicle_with_ground` (0x5029d0) | `= NULL` in the declaration of `tyre_data`, never read | medium: a dead store |
 | phy_coll.c `collision_check_rigid_body_rigid_body` (0x503aa0) | the include `camera.h`: only there for the `imul`/shift edge (`mounting.h` and `safemem.h` work too) | high for the include, none for the code |
+| 3dobjdb.c `func_438970` (0x438970) | `memory_ptr = initialise_scene_quick_sub_object_search(...)` in the first of the two search loops: nothing reads the result | low: the second loop has the same line, and there it is read |
 
 ## Checked, not uncertain
 

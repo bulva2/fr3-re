@@ -26,7 +26,7 @@ typedef struct
 	char data_84[0xc];
 } OBJECT_INSTANCE;
 
-extern int func_4386b0(int object);
+extern int get_object_3d_scene_ptr(int object);
 
 OBJECT_INSTANCE object_instances[MAX_OBJECT_INSTANCES];
 int number_of_object_instances;
@@ -52,7 +52,7 @@ OBJECT_INSTANCE *func_43f430(int object)
 	{
 		instance = &object_instances[number_of_object_instances];
 		number_of_object_instances++;
-		func_4386b0(object);
+		get_object_3d_scene_ptr(object);
 		get_4d_transformation_matrix(&instance->viewpoint, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		instance->data_0 = 0;
 		instance->data_78 = 0;

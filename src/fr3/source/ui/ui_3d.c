@@ -166,7 +166,7 @@ void unload_ui_3d_object(UI_3D_OBJECT *object)
 	{
 		MEMORY_POOL pool = get_game_memory_pool(GAME_POOL_UI_3D_DATABASE);
 
-		func_43aaa0(pool, object->database_id.number, 1);
+		unload_object_3d_database(pool, object->database_id.number, 1);
 		object->database_id.parts.database = 0xff;
 		object->database_id.parts.type = 0xf;
 		object->database_id.parts.scene = 0xf;

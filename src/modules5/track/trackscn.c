@@ -73,7 +73,7 @@ typedef struct SCENE_SHADOW
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
 extern void func_434670(TRACK_OBJECT_INSTANCE *instance, float time);
-extern OBJECT_3D_ENTRY *func_4386b0(object_3d_id_number id);
+extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern OBJECT_3D_BOUNDS *get_object_3d_shadow_bounding_box(object_3d_id_number id);
@@ -359,7 +359,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 								visible_offset++;
 								if (base_object)
 								{
-									if (!get_track_sector_occluded(player_index, base_object->vp.position, func_4386b0(base_object->object)->radius))
+									if (!get_track_sector_occluded(player_index, base_object->vp.position, get_object_3d_scene_ptr(base_object->object)->radius))
 									{
 										if (insert_object_into_3d_scene(base_object))
 										{
@@ -445,7 +445,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 						draw = 1;
 					if (draw)
 					{
-						entry = func_4386b0(this_sector->objects[object_count].instance->object);
+						entry = get_object_3d_scene_ptr(this_sector->objects[object_count].instance->object);
 						{
 							int visible = 0;
 							if (!this_sector->occlude_objects)
