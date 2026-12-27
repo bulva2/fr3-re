@@ -90,7 +90,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 75 | `428fc0-4290a1` | 3 | 3 | ? | unnamed/at428fc0.c |
 | 76 | `4290b0-4298cd` | 12 | 12 | ? | modules5/graphics/pc/dispanim.c |
 | 77 | `4298d0-4298d5` | 1 | 1 | ? | unnamed/obj077.c |
-| 78 | `4298e0-429e9f` | 3 | 2 | ? | modules5/maths/vector.c |
+| 78 | `4298e0-429e9f` | 3 | 3 | ? | modules5/maths/vector.c |
 | 78b | `429eb0-42aaf2` | 16 | 16 | ? | modules5/maths/matrix.c |
 | 79 | `42ab00-42ac47` | 7 | 7 | ? | modules5/maths/miscmath.c |
 | 80 | `42ac50-42ac86` | 3 | 3 | ? | modules5/maths/random.c |

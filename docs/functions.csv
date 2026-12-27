@@ -817,7 +817,7 @@ address,size,name,status,score
 0x004297d0,143,draw_transition_source_rectangle,matching,100.00
 0x00429860,109,draw_transition_destination_rectangle,matching,100.00
 0x004298d0,5,func_4298d0,matching,100.00
-0x004298e0,596,get_2d_distance_and_intercept_of_point_and_line,nonmatching,66.37
+0x004298e0,596,get_2d_distance_and_intercept_of_point_and_line,matching,100.00
 0x00429b40,377,infinite_line_line_2d_intercept,matching,100.00
 0x00429cc0,479,get_2d_plane_plane_intersection,matching,100.00
 0x00429eb0,148,debug_log_matrix,matching,100.00

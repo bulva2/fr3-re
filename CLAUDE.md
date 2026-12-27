@@ -1166,6 +1166,9 @@ Worked:
   `switch`: combine their cases (12 and 12 to 3 to 0, after 200,000 blind ones).
 - **trees.c `compress_block`, Dec 27 2026:** FR2's stabs have **line numbers**: the index of a `$LM` label in `.mdebug` is its source line (st 5, `index & 0xfffff`). Compare the gaps between statements with ours:
   extra lines show where the source had something that left no code. There it was one branch, and the test of a trace message without its body (`if (isgraph(lc)) { }`) fixed the slots after 90,000 blind variants.
+- **vector.c, Dec 27 2026:** **the members of a `VECTOR` whose address isn't taken get separate slots**, w first, and other variables can lie in between (144 of 181 compiled). Scattered slots are no proof of separate floats,
+  and a dead store of `y` or `w` that stays in the exe is proof of a `VECTOR`. Notes that said otherwise had led to a stand-in test. TIR's and FR2's disassembly (line numbers included) showed the step that was missing: the result is
+  written back into the vector. With the right shape, six climbs of 45 seconds all reached 0; before it, nothing did.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

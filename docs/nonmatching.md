@@ -40,6 +40,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| maths/vector.c `get_2d_distance_and_intercept_of_point_and_line` | two stores nothing reads, FPU order, every slot | the rotated point is stored back into its `VECTOR` (`pt.x = result_x; pt.z = result_z;`) before `PTx`/`PTz` are read from it, by a macro that TIR has as an inline function. `pt` and FR2's `displacement` are `VECTOR`s although their slots aren't next to each other |
 | zlib trees.c `compress_block` | two pairs of stack slots swapped, open since the start (some 90,000 variants) | stock code, with the test of its trace message left in: `if (isgraph(lc)) { }` behind `send_code(s, lc, ltree)`. Found from FR2's line numbers (tools/mdebug.py: the index of a `$LM` label is the source line): FR2 has more lines than stock zlib in that branch only |
 | db_tyre.c `initialise_tyre_database` | one loop with `lea r,[x*4]` where its twin has a scaled index, a register tie decided by the whole function | the *other* case's `if (tag != FILE_TAG_VALUE) ... else` is a `switch` with `default:` first; with flat indexing in both row loops, SOUND_INFO as the last case and `new_element` at function scope |
 | ui_ntgli.c `update_net_game_list` | one register, 4 instructions | `if (search) { ... } else ...` instead of the early return, `i` declared before `number` |
@@ -255,15 +256,6 @@ Registers only: the original keeps `instance` in ESI and `id` in ECX (ours the o
 `cgtrace.py --solve` gets 0 by moving `instance` in front of `id`, both with savings 5. About 7,000 variants: `id` as a local, written out or both, `name`
 and `body` locals, `void *` parameters, the `if` in all four shapes, dead statements at every place. Best is 3: a dead `livery_id = id;` before the lookup
 turns ESI and ECX round, and leaves EAX/EDX. `set_car_livery` in cr_creat.c, the same code for a car entity, matches as written there.
-
-## get_2d_distance_and_intercept_of_point_and_line (0x4298e0, src/modules5/maths/vector.c): 15 instructions without slots
-
-The original keeps two stores nothing reads (y at -44, w at -38; x is at -48, z at -3c, `result_x` between them, so these are four floats and no VECTOR). The unused slot (-54) is a float
-that only passes through the FPU: `angle = (float)atan2(dx, dz); get_sin_cos_pair(-angle, ...)`.
-x, y, z, w are used once more in a branch the compiler drops late. `if (distance < 0) { intercept->x = x; ... }` (a pointer or unsigned value, never below 0) in the branches gives **all 223
-instructions**, only slots differ (best 14 variables wrong). Not in the source: it is a stand-in, no such test is known. Any test of the values themselves leaves its compare behind
-(`test [y], 0x7fffffff`, `fcomp`). By the reference counts (RoughSortTemps) the dropped code uses y and w about three times, x and z once, and dw twice more than ours.
-Ruled out: `volatile`, `*(&x)`, `(void)&x`, pointers to them, empty `if`s, plain dead assignments, constant conditions, code after the return, loops and switches on a constant.
 
 ## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
 

@@ -8,80 +8,72 @@
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
 #define SAFE_DIVIDE(a, b) ((b) != 0.0f ? (a) / (b) : (a))
+#define VECTOR_ADD(result, a, b) \
+	(result).x = (a).x + (b).x, (result).y = (a).y + (b).y, (result).z = (a).z + (b).z, (result).w = (a).w + (b).w
+#define VECTOR_SUBTRACT(result, a, b) \
+	(result).x = (a).x - (b).x, (result).y = (a).y - (b).y, (result).z = (a).z - (b).z, (result).w = (a).w - (b).w
+#define VECTOR_SCALE(result, v, scale) \
+	(result).x = (v).x * (scale), (result).y = (v).y * (scale), (result).z = (v).z * (scale), (result).w = (v).w * (scale)
+/* Rotates a point on the ground in place. TIR has the same steps in an inline function. */
+#define ROTATE_2D(point_x, point_z) \
+	x = point_x; \
+	z = point_z; \
+	result_x = x * cosine + z * sine; \
+	result_z = -x * sine + z * cosine; \
+	point_x = result_x; \
+	point_z = result_z
 
 // FUNCTION: 0x4298e0
 int get_2d_distance_and_intercept_of_point_and_line(VECTOR *A, VECTOR *B, VECTOR *point, VECTOR *intercept, float *distance)
 {
-	float dx;
-	float dy;
-	float dz;
-	float dw;
-	float sine;
-	float cosine;
-	float BTz;
+	float BTx;
 	float PTx;
+	float BTz;
 	float PTz;
 	VECTOR pt;
+	VECTOR displacement;
+	float angle;
+	float cosine;
+	float sine;
+	float x;
+	float z;
 	float result_x;
 	float result_z;
 	float interpolant;
 	int return_flag;
 
-	dx = B->x - A->x;
-	dy = B->y - A->y;
-	dz = B->z - A->z;
-	dw = B->w - A->w;
-	get_sin_cos_pair(-(float)atan2(dx, dz), &sine, &cosine);
-	result_z = -dx * sine + dz * cosine;
-	BTz = result_z;
-	pt.x = point->x - A->x;
-	pt.y = point->y - A->y;
-	pt.z = point->z - A->z;
-	pt.w = point->w - A->w;
-	result_x = pt.x * cosine + pt.z * sine;
-	result_z = -pt.x * sine + pt.z * cosine;
-	PTx = result_x;
-	PTz = result_z;
+	VECTOR_SUBTRACT(displacement, *B, *A);
+	angle = (float)atan2(displacement.x, displacement.z);
+	get_sin_cos_pair(-angle, &sine, &cosine);
+	BTx = displacement.x;
+	BTz = displacement.z;
+	ROTATE_2D(BTx, BTz);
+	VECTOR_SUBTRACT(pt, *point, *A);
+	ROTATE_2D(pt.x, pt.z);
+	PTx = pt.x;
+	PTz = pt.z;
 	if (PTz >= 0.0f && PTz <= BTz)
 	{
 		*distance = (float)fabs(PTx);
 		interpolant = SAFE_DIVIDE(PTz, BTz);
-		intercept->x = dx * interpolant;
-		intercept->y = dy * interpolant;
-		intercept->z = dz * interpolant;
-		intercept->w = dw * interpolant;
-		intercept->x = A->x + intercept->x;
-		intercept->y = A->y + intercept->y;
-		intercept->z = A->z + intercept->z;
-		intercept->w = A->w + intercept->w;
+		VECTOR_SCALE(*intercept, displacement, interpolant);
+		VECTOR_ADD(*intercept, *A, *intercept);
 		return_flag = 0;
 	}
 	else if (PTz < 0.0f)
 	{
 		*distance = (float)fabs(PTx);
 		interpolant = SAFE_DIVIDE(PTz, BTz);
-		intercept->x = dx * interpolant;
-		intercept->y = dy * interpolant;
-		intercept->z = dz * interpolant;
-		intercept->w = dw * interpolant;
-		intercept->x = A->x + intercept->x;
-		intercept->y = A->y + intercept->y;
-		intercept->z = A->z + intercept->z;
-		intercept->w = A->w + intercept->w;
+		VECTOR_SCALE(*intercept, displacement, interpolant);
+		VECTOR_ADD(*intercept, *A, *intercept);
 		return_flag = -1;
 	}
 	else
 	{
 		*distance = (float)fabs(PTx);
 		interpolant = SAFE_DIVIDE(PTz, BTz);
-		intercept->x = dx * interpolant;
-		intercept->y = dy * interpolant;
-		intercept->z = dz * interpolant;
-		intercept->w = dw * interpolant;
-		intercept->x = A->x + intercept->x;
-		intercept->y = A->y + intercept->y;
-		intercept->z = A->z + intercept->z;
-		intercept->w = A->w + intercept->w;
+		VECTOR_SCALE(*intercept, displacement, interpolant);
+		VECTOR_ADD(*intercept, *A, *intercept);
 		return_flag = 1;
 	}
 	*distance = (float)fabs(PTx);
