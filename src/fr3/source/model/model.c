@@ -2057,26 +2057,18 @@ void model_anti_roll_and_dive_system(CAR_MODEL *car_model)
 // FUNCTION: 0x50f590
 void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wheel_heading)
 {
-	float result_37;
 	float steering_max;
-	int end;
-	float steering_speed;
-	float limited_37;
-	double steer;
-	int limited_25;
-	float steering_input;
-	float temp_steering;
-	int limited_29;
-	int controller_type;
-	int limited_24;
-	float start_value;
-	DATABASE_CONTROL *control = current_model.control_data;
-	int start;
+	float wheel_input;
+	VECTOR motion_vector;
+	float *wheel_input_array;
+	float interpolant;
 	int player_id;
-	float result_27;
-	float delta_heading;
-	float linearity;
+	int controller_type;
+	DATABASE_CONTROL *control;
+	float steering_input;
+	float t_value;
 
+	control = current_model.control_data;
 	steering_max = 0.0f;
 	player_id = current_model.driver_player_index;
 	if (((CAR_ENTITY *)current_model.car_en->data)->control_type == CONTROL_TYPE_PLAYER)
@@ -2085,100 +2077,85 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 		controller_type = 1;
 	switch (controller_type)
 	{
-		float heading;
-		float new_steering_max;
-		float slide_heading;
-		float t_value;
-
 		case 1:
 		case 2:
+		{
+			float steering_speed;
+			float delta_heading;
+			double steering_magnitude;
+			float heading;
+			float new_steering_max;
+			float slide_heading;
+			float pitch;
+
 			if (((CAR_ENTITY *)current_model.car_en->data)->control_type == 1)
 				steering_max = get_model_max_steering_angle(control, 0.0f);
 			else
 				steering_max = get_model_max_steering_angle(control, current_model.car_speed);
-			steering_input = steering_max;
-			steering_input *= steering;
+			steering_input = steering_max * steering;
 			steering_speed = get_model_max_steering_speed(control, current_model.car_speed);
 			if (car_model->slide)
 			{
-				VECTOR motion_vector;
-				float pitch;
+				float temp_steering;
 
 				multiply_3d_transpose_matrix_vector(&motion_vector, &current_model.car_attitude, &current_model.car_velocity);
 				vector_xyz_safe_normalise_function(&motion_vector, &motion_vector);
 				func_42ad50(&motion_vector, &slide_heading, &pitch);
 				t_value = (float)fabs(car_model->physics->state->angular_velocity[0].y) / data_594a54;
 				heading = (float)fabs(slide_heading) / data_594a50;
-				steer = fabs(steering);
 				heading *= heading;
-				t_value += heading;
-				new_steering_max = ((data_594a74 - data_594a70) * (t_value * 0.5f) + data_594a70) * steer;
-				new_steering_max *= slide_heading;
+				temp_steering = t_value + heading;
+				steering_magnitude = fabs(steering);
+				new_steering_max = (float)(((data_594a74 - data_594a70) * (temp_steering * 0.5f) + data_594a70) * steering_magnitude) * slide_heading;
 				t_value = (float)fabs(car_model->physics->state->angular_velocity[0].y) / data_594a4c;
-				temp_steering = (1.0f - CLAMP(t_value, 0.0f, 1.0f)) * data_594a48 * steering_input;
+				t_value = CLAMP(t_value, 0.0f, 1.0f);
+				temp_steering = (1.0f - t_value) * data_594a48 * steering_input;
 				if (steering > 0.0f)
-					steering_input = temp_steering > new_steering_max ? temp_steering : new_steering_max;
+					steering_input = MAX(temp_steering, new_steering_max);
 				else
-					steering_input = temp_steering < new_steering_max ? temp_steering : new_steering_max;
+					steering_input = MIN(temp_steering, new_steering_max);
 				if (!(*wheel_heading * new_steering_max > 0.0f && (float)fabs(*wheel_heading) > (float)fabs(new_steering_max)))
 					steering_speed *= control->steering_return_speed;
 			}
-			else
-			{
-				if (car_model->slide_fast)
-					steering_speed *= control->steering_return_speed;
-				else
-				{
-					if (steering_input * *wheel_heading < 0.0f)
-						steering_speed *= control->steering_return_speed;
-					else if ((float)fabs(steering_input) < (float)fabs(*wheel_heading))
-						steering_speed *= control->steering_return_speed;
-				}
-			}
+			else if (car_model->slide_fast)
+				steering_speed *= control->steering_return_speed;
+			else if (steering_input * *wheel_heading < 0.0f)
+				steering_speed *= control->steering_return_speed;
+			else if ((float)fabs(steering_input) < (float)fabs(*wheel_heading))
+				steering_speed *= control->steering_return_speed;
 			if (((CAR_ENTITY *)current_model.car_en->data)->control_type == 1)
-				steering_speed = steering_speed * 10.0f;
+				steering_speed *= 10.0f;
 			move_steering_towards(car_model, steering_input, wheel_heading, &delta_heading, get_model_delta_time(), current_model.car_speed, steering_speed);
 			break;
+		}
 		case 3:
 		{
-			float value;
-			float *wheel_input_array;
-			float t_value;
+			float array_position;
 			float end_value;
+			int end;
+			float start_value;
+			float linearity;
+			int start;
 
 			steering_max = get_model_max_wheel_angle(control, current_model.car_speed);
 			wheel_input_array = get_database_control_wheel_input_array(control);
 			linearity = get_driver_profile_steering_wheel_linearity(player_id) + 0.5f;
-			value = (float)fabs(steering) * 10.0f;
-			start = (int)value;
-			end = (int)(value + 1.0f);
-			if (start < 0)
-				limited_24 = 0;
-			else
-				limited_24 = start > 9 ? 9 : start;
-			start = limited_24;
-			limited_25 = CLAMP(end, 1, 10);
-			end = limited_25;
-			t_value = value - start;
-			if (t_value < 0.0f)
-				result_27 = 0.0f;
-			else
-				result_27 = t_value > 1.0f ? 1.0f : t_value;
-			t_value = result_27;
+			array_position = (float)fabs(steering) * 10.0f;
+			start = (int)array_position;
+			end = (int)(array_position + 1.0f);
+			start = CLAMP(start, 0, 9);
+			end = CLAMP(end, 1, 10);
+			interpolant = array_position - start;
+			interpolant = CLAMP(interpolant, 0.0f, 1.0f);
 			start = CLAMP(start, 0, 8);
-			if (end < 0)
-				limited_29 = 0;
-			else
-				limited_29 = end > 9 ? 9 : end;
-			end = limited_29;
+			end = CLAMP(end, 0, 9);
 			start_value = wheel_input_array[start];
 			end_value = wheel_input_array[end];
 			start_value = (float)pow(start_value, linearity);
 			end_value = (float)pow(end_value, linearity);
-			value = (end_value - start_value) * t_value;
-			value += start_value;
-			value *= SIGN(steering);
-			*wheel_heading = steering_max * value;
+			wheel_input = (end_value - start_value) * interpolant + start_value;
+			wheel_input *= SIGN(steering);
+			*wheel_heading = steering_max * wheel_input;
 			break;
 		}
 		default:
@@ -2187,14 +2164,7 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 			error_printf("Unknown controller type %d", controller_type);
 			break;
 	}
-	if (*wheel_heading < steering_max * -2.0f)
-		result_37 = steering_max * -2.0f;
-	else
-	{
-		limited_37 = *wheel_heading > steering_max * 2.0f ? steering_max * 2.0f : *wheel_heading;
-		result_37 = limited_37;
-	}
-	*wheel_heading = result_37;
+	*wheel_heading = CLAMP(*wheel_heading, -2.0f * steering_max, 2.0f * steering_max);
 }
 
 // FUNCTION: 0x50fae0

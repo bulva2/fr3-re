@@ -136,6 +136,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | physics.c `euler_integrator` (0x4fea10) | 21 instructions, eight slots of the axes' components exchanged | the locals in logical order (three attitude pointers, `skew_angular`, `torque`, the x, y and z axis, `momentum`), the three `w = 0.0f;` together after the third axis, `momentum.w = 0.0f;` before the copy instead of clearing the target, and `&body_data->attitude[source_index]` written out in the torque call |
 | model.c `model_update_force_feedback` (0x513000) | 13 of 21 variables in the wrong slot; days of declaration orders and dead statements | locals with one meaning each: `max_slip` for the loop's maximum instead of `max_speed` again, `left_surface` and `right_surface` instead of one `surface`. Also `surface_scale_bumps = MIN(right_surface->surface_scale_bumps, surface_scale_bumps);`, `value` and `car` at function scope (`car` assigned in the body), and `rl_offset` in three steps on itself (ratio, `*= 3.0f`, `CLAMP`), without a separate result |
 | model.c `model_traction_system` (0x510ee0) | 19 of 33 variables in the wrong slot | FR2's steps in all six branches: `wheel_speed` is used again for the adjusted speed, `delta_rpm = MIN(rpm, delta_rpm); rpm = delta_rpm;` on two lines, `* 0.01f` written at each use without `adjusted_` locals, plain `CLAMP(speed_value, 4.0f, abs_cut_in)` without `result_` locals, nested `if`s; `ground_speed` and `wheel_speed` at function scope, `delta_rpm` in the loop. The `(unsigned char)` cast on one of the two flags is `source uncertain` |
+| model.c `model_steering_input_system` (0x50f590) | 21 of 33 variables in the wrong slot, 9 bytes short behind the padding | FR2's locals, one per meaning, without the `result_` and `limited_` ones: plain `CLAMP`, `MIN` and `MAX` on the variable itself (also `*wheel_heading = CLAMP(*wheel_heading, -2.0f * steering_max, 2.0f * steering_max);`), `motion_vector`, `interpolant`, `wheel_input` and `t_value` at function scope, the others in a block of each `case`, `temp_steering` in the `slide` branch, and `else if` for the three ways of returning |
 
 ## BSS layout model (Watcom C front end)
 
@@ -220,25 +221,21 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   temp or a scope is missing.
 - `get_3d_ground_last_elevation_vertex_colour` (0x466f60): the right instructions, slots and some registers wrong. `vertex_colour` has to come after `blue`, `green` and `red`.
 
-## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 78/82 (Dec 27 2026)
+## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 79/82 (Dec 27 2026)
 
-The four open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address.
-`model_steering_input_system` is still about 9 bytes short, which the padding after it hides; the other three have the right length):
+The three open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address):
 
 | Address | Function | Wrong slots |
 | --- | --- | --- |
 | `0x50d160` | update_super_start | 15 of 26 |
 | `0x50d7a0` | model_input_system | 27 of 35 |
 | `0x50ebb0` | model_suspension_system | 36 of 63 |
-| `0x50f590` | model_steering_input_system | 21 of 33 |
 
 - **model.c is edited directly since Dec 26 2026.** ref/model-search/gen.py writes an older version over it.
 - 5104e0 (tyre system, solved Dec 26 2026): see "a variable used again in a later block" in CLAUDE.md for the first half. The rest: FR2's second `circ` inside the `else`, `delta_angle` written inline (its slot is
   shared with two compiler temps, so it has no name), and the limited force in a variable of its own (`drag_force`, then `force`). In the `default:` case `left_wheel` is used twice, for wheel 0 and then for wheel 2. With that shape the slot solver found the order.
 - The offline solver (slotc.c) stops too early on functions with 30 locals: 6,000 steps gave 30 where 150,000 steps from temperature 2.5 to 0.4 gave 12, so good shapes were thrown away. It also has to count an array listed only by its elements
   as one slot, else it never predicts our own compile. Worth trying on the seven above.
-- 50f590 (steering input): solved except the slots. The squared heading is added to `t_value` (`t_value += heading;`), and the first index is clamped with a full `CLAMP`. The clamp alone looked worse,
-  because it tips a register tie at the top of the function; the joint climb over spellings, scope and declaration order settled both.
 - 50fdb0 (differential, solved): `shift = data_594b00 * sign * diff;` in the first `case 2` as in its twin (written out twice it made the frame 4 bytes too large). For the slots `cat.py` said that one variable, the second clamp's result, needs one more
   reference: two statements without effect on it after its last use (`result_21 = diff;` twice) gave that. What the original really had there is unknown. `noop.py` / `noopc.py <secs> <address>...` search for such statements.
 - `ref/model-search/clm.py` climbs over declaration order, scope, split initialisers and spellings together. When every seed stops at the same score the spelling is wrong, not the

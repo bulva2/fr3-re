@@ -6072,7 +6072,7 @@ address,size,name,status,score
 0x0050e780,1058,model_gearbox_system,matching,100.00
 0x0050ebb0,1969,model_suspension_system,nonmatching,70.56
 0x0050f370,534,model_anti_roll_and_dive_system,matching,100.00
-0x0050f590,1356,model_steering_input_system,nonmatching,73.97
+0x0050f590,1356,model_steering_input_system,matching,100.00
 0x0050fae0,710,model_steering_system,matching,100.00
 0x0050fdb0,897,model_limited_slip_differential,matching,100.00
 0x00510140,753,model_brake_system,matching,100.00
