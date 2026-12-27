@@ -138,6 +138,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | model.c `model_traction_system` (0x510ee0) | 19 of 33 variables in the wrong slot | FR2's steps in all six branches: `wheel_speed` is used again for the adjusted speed, `delta_rpm = MIN(rpm, delta_rpm); rpm = delta_rpm;` on two lines, `* 0.01f` written at each use without `adjusted_` locals, plain `CLAMP(speed_value, 4.0f, abs_cut_in)` without `result_` locals, nested `if`s; `ground_speed` and `wheel_speed` at function scope, `delta_rpm` in the loop. The `(unsigned char)` cast on one of the two flags is `source uncertain` |
 | model.c `model_steering_input_system` (0x50f590) | 21 of 33 variables in the wrong slot, 9 bytes short behind the padding | FR2's locals, one per meaning, without the `result_` and `limited_` ones: plain `CLAMP`, `MIN` and `MAX` on the variable itself (also `*wheel_heading = CLAMP(*wheel_heading, -2.0f * steering_max, 2.0f * steering_max);`), `motion_vector`, `interpolant`, `wheel_input` and `t_value` at function scope, the others in a block of each `case`, `temp_steering` in the `slide` branch, and `else if` for the three ways of returning |
 | 3dclip.c `insert_hither_vertex`, `insert_yonder_vertex` (0x449c40, 0x449f30) | 28 instructions each, the conversion of `alpha` in the wrong slot; no declaration order could give it | the deltas from the values already read (`fog_delta = fog - vertex1->fog;`), `vertex->x = vertex2->x + (float)((vertex2->x - vertex1->x) * t);` with the start value first (the same for y, u, v), `t` assigned in the body. `alpha_value` is calculated between x and y, and the last biases are added after `specular`; that order and the declaration order come from a search |
+| model.c `model_input_system` (0x50d7a0) | 27 of 35 variables in the wrong slot | plain `CLAMP` and `MAX` stored straight through the pointer or member (`*gear = CLAMP(*gear, -1, ...)`, `*accelerator = MAX(...)`) without `result_` locals; the clutch test joined with `\|\|`, working branch first; `inc` and `temp` in their blocks; FR2's `signed_resolution` and `unsigned_resolution` for 127 and 255, and each position scaled in place (`accelerator_position *= unsigned_resolution;`) |
 
 ## BSS layout model (Watcom C front end)
 
@@ -183,17 +184,19 @@ award_goal and shifts in get_next_goal_reward and in this one. `driver.h` and `s
 fails because of the length. Ruled out: about 10,000 header sets (all single headers, pairs and up to four of the plausible ones, with and
 without db_comp.h and db_track.h). Many give this function its shifts, but then not get_next_goal_reward. Spellings of
 reset_completed_goals and of this function don't move its address.
+Evening of Dec 27 2026: the source is probably right, only the compiler's memory addresses are off. All 22 functions match with artificial types or with `network.h` included, neither of which the file would have. Headers and unused types move the
+addresses through one sum only, so more header sets don't help (95,000 compiles); named locals for call results in the *earlier* functions move them independently and leave the bytes alone. Compile whole files at the real path: batch scores are
+wrong for this function. The casts are real members (`get_database_car_data(name)->car_id`, `get_database_track_data(name)->track_id`, `[0x17c / 4]` is the car's `challenge_theme_type`), not applied, because `get_next_goal_reward` would be lost.
 
-## streak.c `draw_streaks` (0x471890): one stack slot (Dec 21 2026)
+## streak.c `draw_streaks` (0x471890): two unnamed products in each other's slots (Dec 27 2026)
 
-All 453 instructions and the frame size (0xd4) agree with the stack slots masked. The two float to int conversions (alpha, brightness)
-share `[ebp-0x18]`, the first slot, in the original; ours puts them at `[ebp-0x98]`, the last, and every slot between moves by 4 (90
-instructions in objdis.py). `cgtrace.py --solve` reaches 0 by reordering alone, so nothing is missing from the code.
-The slot list runs in the order the register allocator gives values up, so the original's temporary is given up before `length`
-(savings 301; ours has 221), or an earlier small or FPU-only temporary owned the slot and the conversions reused it (`ReUsableStack`, OW temps.c).
-Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/`short`/`char`/`float` intermediates, one or two locals,
-unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
-order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
+**The old question (both float to int conversions in `[ebp-0x18]`) is answered:** `centre`, `stretch` and `half_width` are plain floats, nine of them, not `VECTOR`s. A `VECTOR` local whose address is never taken makes the compiler
+sort its temps once more after the conversions are expanded, and their temp then gets the last slot instead of the first. With floats the line is simply `alpha = 128 - (unsigned char)(MIN(1.0f, age) * 128.0f);`.
+Best version, 6 of 453 instructions (not in src/ yet): `age = particle.age * 0.6f;`, `x, y, z = position - view_position; stretch_x.. = velocity; direction.xyz = x, y, z; direction.w = position.w - view_position.w;`,
+`width_x.. = side`, vertices as `x - width_x * width + stretch_x * length`.
+- Left: `width_x * width` (0x78) and `stretch_y * length` (0x74) are exchanged. The slot model says the number of temps is right, and that it would be 0 if `width_x * width` ranked last among its 14 equals or the MIN's result were created four temps later.
+- Ruled out, because the code changes: named corners or products, scaling in place, texture coordinates or colours in locals, another order than x, y, z.
+- Still possible: a `particle` pointer for the `active` test and the two copies, as in leafdraw.c, keeps every instruction.
 
 ## `add_sparks` (0x46bd90, src/unnamed/spark.c, object 147): 12 stack slots
 
@@ -215,23 +218,36 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
   RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
   model (7 seconds each in C) instead of compiling random orders.
 
+- Evening of Dec 27 2026: 5 displaced variables at best (8 in src/), over about 180 forms with the right code. By the slot model no single temp more or fewer, no other weight of one value and no move of one vector's components
+  gives 0, so at least two things are off. `origin` as four floats keeps the code (see draw_streaks: `VECTOR`s whose address isn't taken); the other vectors as floats change it with the present declaration order.
+
 ## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
 
 - `get_3d_ground_elevation` (0x4676f0): 29 of 473 instructions, slots and two registers (`x_step`, `z_step` swapped). `cgtrace.py --solve` gives 0 with another order of the
   stack temps, but no single change does. The offline model (validated) finds no order of the declarations better than 6 pairs in the wrong order in a million tries, so a
   temp or a scope is missing.
 - `get_3d_ground_last_elevation_vertex_colour` (0x466f60): the right instructions, slots and some registers wrong. `vertex_colour` has to come after `blue`, `green` and `red`.
+- Evening of Dec 27 2026, `get_3d_ground_last_elevation_vertex_colour`: every instruction and register right, two variables in the wrong slots, with FR2's structure and one return: `if (cache->object && cache->surface) { ...;
+  if (geometry->flags & GEOMETRY_HAS_COLOURS) { everything } } return vertex_colour;`. That gives `vertex_colour` one use less than `blue`, `green` and `red`, so it comes after them. The three sections are equal, each with its own
+  distances, interpolant, r, g and b. Left: the order of the distances against the clamps' temps (all with equal savings). Worse in the model: section variables shared at function scope, locals inside the `if`s, early returns, other clamp forms.
+- `get_3d_ground_elevation`: `colours` needs exactly one more use that leaves no code; with it all slots can be right (found only with a dead `colours = NULL;`). A second register tie remains at the end of the loop and in the
+  `*height` copy behind it (9 instructions).
 
-## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 79/82 (Dec 27 2026)
+## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 80/82 (Dec 27 2026)
 
-The three open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address):
+The two open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address):
 
 | Address | Function | Wrong slots |
 | --- | --- | --- |
 | `0x50d160` | update_super_start | 15 of 26 |
-| `0x50d7a0` | model_input_system | 27 of 35 |
 | `0x50ebb0` | model_suspension_system | 36 of 63 |
 
+- 50d160 (super start), Dec 27 2026: read the camera data through a pointer local in both branches (`raw = camera->data;`, then the angle stored through `raw`). That removes two unnamed temps at 0x70 that the original doesn't have; then only
+  slots differ and the frame is 4 bytes short (0x70, original 0x74). The missing local is the original's first slot (0x18), which no instruction uses: a float with 4 or more references, used in several blocks. Ruled out as its source: 286 forms of the
+  first `if`, 72 of the two forces, about 230 of the camera angle.
+- 50ebb0 (suspension), Dec 27 2026: FR2's structure without `result_`/`limited_` locals has every instruction right, and the numbers of uses fit; only the order inside groups of equal ones is wrong. The original never uses slot 0xc8, and 0xc4 is
+  the graph index: so either `-dot` is a named local declared before the index, or the index is a reused variable and there is one more local that only passes through the FPU. The same slots stay wrong in every solution: `wheel_position.z`/`.y`
+  (0x54, 0x58), `inner_upper_tie_position.x` (0x5c) or the outer clamp of `camber_vector.y` (0x6c).
 - **model.c is edited directly since Dec 26 2026.** ref/model-search/gen.py writes an older version over it.
 - 5104e0 (tyre system, solved Dec 26 2026): see "a variable used again in a later block" in CLAUDE.md for the first half. The rest: FR2's second `circ` inside the `else`, `delta_angle` written inline (its slot is
   shared with two compiler temps, so it has no name), and the limited force in a variable of its own (`drag_force`, then `force`). In the `default:` case `left_wheel` is used twice, for wheel 0 and then for wheel 2. With that shape the slot solver found the order.
@@ -279,6 +295,10 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   Also without any effect on it (Dec 27 2026, ref/irb/e1.py and e2.py): an empty `if`, a doubled statement, `0` for `0.0f`, vector macros split or joined, and swapped neighbours at every plain statement of the function (896 variants), and
   5,352 random combinations of 1 to 7 of these (without the swaps). None got below the current 3 instructions.
   Ruled out: about 13,000 variants (scopes, orders, one local per case, `?:` for the axle, struct locals, dead statements at every place, all groupings of the two switches, spellings of the copy).
+  Evening of Dec 27 2026, about 30,000 more compiles without a match: block cuts at and inside every statement, loop and index forms, counter types, counters shared among the 8 loops (2,520), pointer locals (`COLLISION_POINT`, `WHEEL_DATA`,
+  `VECTOR`) in the last inner loop and the point loop, each vector statement in its own form (1,800), and random combinations of the ten changes that move the ties (5,760).
+  Clue (compiled): with `VECTOR_COPY` as four statements and `VECTOR_SET`/`VECTOR_ADD` as one, leaving out any one of the five zero stores in the last inner loop puts every tie right; only that store is missing then, and the original has all five.
+  Lead (model only): the ties also come right with exactly 5 entries fewer among the last 79 of the allocator's first list, mostly the loops' hoisted constants. So look for loop spellings that hoist five constants fewer.
 - **`calculate_friction`** 0x4ffc40 (4,032 bytes): 360, slots only. The version in src was chosen for its length, which the functions behind it need. The numbers of references agree with the original's order for every variable; what is
   left is the order inside groups of equal ones (20 to 23 displaced of 69). In the original `static_z_fmax` and `force` have the first two slots, and the unused temp of `-side` the one behind.
   A model of the slot sort (ref/climb2, checked against 40 compiles without an error) says: with FR2's scopes the instructions come out right and every variable's number of references fits, but no declaration order does (21 or more
@@ -287,6 +307,8 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   they always get a slot of their own (OW `temps.c`, `AllocNewLocal`). The slot at -0x120 is used by no instruction and must belong to a dropped temp.
   Ruled out: `x_fmax = MIN(x_fmax, max_lat_force)` and `z_fmax = MIN(z_fmax, max_long_force)` with the limits taken from them (FR2's registers say so, and the instructions stay right; 24 combinations), zeroes for the `dynamic_` values at the
   top (FR2's line numbers have gaps there), one temp more or less anywhere (with and without savings), locals moved between function and `else` scope, macro forms and casts, and the splits of the forces, limits and products into several statements.
+  Evening of Dec 27 2026: 19 displaced variables at best (offline), with FR2's scopes. 900 single changes to the allocator's list, 2,699 single source changes (each judged by 250 natural declaration orders) and some 350 natural shapes gave no signal.
+  Probable order of the declarations: FR2's, with the `static_` locals in the order of the `dynamic_` ones (slip_angle, slip_ratio, raw_slip_ratio, raw_slip_angle, combined_slip_ratio, combined_slip_angle), as in the zero initialisations.
 
 ### 3dclip.c and 3deffect.c (object 127, two files, the border is at 0x44ad50): 8/10 and 28/29
 

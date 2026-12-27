@@ -1374,27 +1374,17 @@ void update_super_start(CAR_MODEL *car_model)
 // FUNCTION: 0x50d7a0
 void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *accelerator, float *clutch, signed char *gear, float *brake, float *hand_brake, float *steering)
 {
-	float result_12;
-	DATABASE_ENGINE *engine;
-	float result_19;
-	float result_35;
-	float temp;
-	DATABASE_GEARBOX *gearbox;
-	DATABASE_SETUP *car_setup;
-	float inc;
-	DATABASE_BRAKE *brakes;
-	float result_10;
-	float temp_brake_position;
-	float result_4;
-	float result_8;
-	int current_gear;
-	float result_16;
+	DATABASE_GEARBOX *gearbox_data;
+	DATABASE_ENGINE *engine_data;
+	DATABASE_BRAKE *brake_data;
+	DATABASE_SETUP *car_setup_data;
 	float temp_accelerator_position;
+	float temp_brake_position;
 
-	brakes = current_model.brake_data;
-	car_setup = current_model.setup_data;
-	gearbox = current_model.gearbox_data;
-	engine = current_model.engine_data;
+	gearbox_data = current_model.gearbox_data;
+	engine_data = current_model.engine_data;
+	brake_data = current_model.brake_data;
+	car_setup_data = current_model.setup_data;
 	if (inputs->flags & 0x80)
 	{
 		(*gear)++;
@@ -1407,62 +1397,48 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 		if (get_car_model_automatic_gearbox_enabled(car_model) && *gear == 0)
 			(*gear)--;
 	}
-	{
-		current_gear = *gear;
-		result_4 = CLAMP(current_gear, -1, car_setup->number_of_gears - 2);
-		*gear = result_4;
-	}
-	if (inputs->flags & 0x40)
+	*gear = CLAMP(*gear, -1, car_setup_data->number_of_gears - 2);
+	if (inputs->flags & 0x40 || car_model->clutch_disabled)
 		*clutch = 0.0f;
-	else if (!car_model->clutch_disabled)
+	else
 	{
-		inc = get_model_delta_time() / gearbox->clutch_speed;
-		if (!(*accelerator > 0.0f) && !(*brake > 0.0f) && !((float)fabs(car_model->speed) > 2.5f))
-			*clutch = 0.0f;
-		else
+		float inc = get_model_delta_time() / gearbox_data->clutch_speed;
+
+		if (*accelerator > 0.0f || *brake > 0.0f || (float)fabs(car_model->speed) > 2.5f)
 			*clutch += inc;
-		result_8 = CLAMP(*clutch, 0.0f, 1.0f);
-		*clutch = result_8;
+		else
+			*clutch = 0.0f;
+		*clutch = CLAMP(*clutch, 0.0f, 1.0f);
 	}
 	if (inputs->flags & 8)
 	{
-		car_model->digital_accelerator_position += get_model_delta_time() * engine->accelerator_speed;
-		if (car_model->digital_accelerator_position < 0.0f)
-			result_10 = 0.0f;
-		else
-			result_10 = car_model->digital_accelerator_position > car_model->digital_accelerator_max ? car_model->digital_accelerator_max : car_model->digital_accelerator_position;
-		car_model->digital_accelerator_position = result_10;
+		car_model->digital_accelerator_position += get_model_delta_time() * engine_data->accelerator_speed;
+		car_model->digital_accelerator_position = CLAMP(car_model->digital_accelerator_position, 0.0f, car_model->digital_accelerator_max);
 	}
 	temp_accelerator_position = MAX(car_model->combined_accelerator_brake_position, car_model->seperate_accelerator_position);
 	if (CAR_DATA(car_model)->control_type != 3)
 	{
-		result_12 = MAX(temp_accelerator_position, car_model->digital_accelerator_position);
-		*accelerator = result_12;
+		*accelerator = MAX(temp_accelerator_position, car_model->digital_accelerator_position);
 		*accelerator = CLAMP(*accelerator, 0.0f, 1.0f);
 		*accelerator = CLAMP(*accelerator, 0.0f, 1.0f);
 	}
 	if (inputs->flags & 0x10)
 	{
-		car_model->digital_brake_position += get_model_delta_time() * brakes->brake_speed;
+		car_model->digital_brake_position += get_model_delta_time() * brake_data->brake_speed;
 		car_model->digital_brake_position = CLAMP(car_model->digital_brake_position, 0.0f, car_model->digital_brake_max);
 	}
 	temp_brake_position = MAX(-car_model->combined_accelerator_brake_position, car_model->seperate_brake_position);
 	if (CAR_DATA(car_model)->control_type != 3)
 	{
-		result_16 = MAX(temp_brake_position, car_model->digital_brake_position);
-		*brake = result_16;
+		*brake = MAX(temp_brake_position, car_model->digital_brake_position);
 		*brake = CLAMP(*brake, 0.0f, 1.0f);
 		*brake = CLAMP(*brake, 0.0f, 1.0f);
 	}
 	if (inputs->flags & 0x20)
-		*hand_brake += get_model_delta_time() * brakes->brake_speed;
+		*hand_brake += get_model_delta_time() * brake_data->brake_speed;
 	else
 		*hand_brake = 0.0f;
-	if (*hand_brake < 0.0f)
-		result_19 = 0.0f;
-	else
-		result_19 = *hand_brake > 1.0f ? 1.0f : *hand_brake;
-	*hand_brake = result_19;
+	*hand_brake = CLAMP(*hand_brake, 0.0f, 1.0f);
 	if (*brake > 0.0f || *hand_brake > 0.0f)
 		CAR_DATA(car_model)->data_20c[4] = 1;
 	else
@@ -1480,7 +1456,8 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 	if (get_car_model_automatic_gearbox_enabled(car_model) && (car_model->gear == -1
 		|| vector_xyz_dot_product_function(&car_model->physics->state->attitude[0].zv, &car_model->physics->state->velocity[0]) < -2.0))
 	{
-		temp = *accelerator;
+		float temp = *accelerator;
+
 		*accelerator = *brake;
 		*brake = temp;
 		car_model->accelerator_and_brake_reversed = 1;
@@ -1489,20 +1466,22 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 	{
 		if (replay->mode != REPLAY_MODE_PLAYING)
 		{
-			float steering_position;
+			float signed_resolution;
 			float accelerator_position;
 			float brake_position;
+			float steering_position;
+			float unsigned_resolution = 255.0f;
 
+			signed_resolution = 127.0f;
 			accelerator_position = car_model->accelerator_position;
-			accelerator_position = accelerator_position * 255.0f;
+			accelerator_position *= unsigned_resolution;
 			car_model->quantized_accelerator_position = (int)(accelerator_position + 0.5f);
 			brake_position = car_model->brake_position;
-			brake_position = brake_position * 255.0f;
+			brake_position *= unsigned_resolution;
 			car_model->quantized_brake_position = (int)(brake_position + 0.5f);
 			steering_position = car_model->steering_position;
-			steering_position = steering_position * 127.0f;
-			result_35 = SIGN(car_model->steering_position);
-			car_model->quantized_steering_position = (int)(result_35 * 0.5f + steering_position);
+			steering_position *= signed_resolution;
+			car_model->quantized_steering_position = (int)(steering_position + SIGN(car_model->steering_position) * 0.5f);
 			set_model_user_unquantized_inputs(car_model, 0);
 		}
 		else
