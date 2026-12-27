@@ -219,3 +219,22 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - **Four or eight free floats can reach almost any slot layout**, so a first 0 with scattered declarations proves little. Keep the four together as one block, in x..w or w..x order, and climb over the other declarations.
 - The clue came from the slot model (`Fit` in `fit.py`, with `KEEP=1` for the source's scopes): climb over *changes to the ranks* instead of source text and see what all solutions have in common. Here `position` had to rank below `new_position` in every one.
 - `autotool.py` stopped (12 of 16 orders predicted), but `fj` from `fit.py` still works on such a function when each result is compiled: 700 spellings with fitted declaration order in 15 seconds.
+
+## db_tyre.c `initialise_tyre_database` (Dec 27 2026): a register tie, solved
+
+- **An `if`/`else` on a tag was a `switch` with `default:` written first.** Same instructions, but the allocator's queue changes, and a loop in a *different* case got its registers right. `case` first and `if (tag == ...)` were 51 instructions off.
+  Try it on every two-way test of a call's result before anything else.
+- **Tens of thousands of variants can be five.** 856 of 900 variants with the best score had the same allocator queue (`Function.created` in cgtrace.py): count the distinct queues before searching on. The order of the `case`s didn't change the queue at all.
+- **`cgtrace.py --solve` only tries near moves in a big function.** Forcing the one suspected move (`('conflicts', 0, from, to)`) gave 0 at once, which proved that nothing else was wrong.
+- Any entry added to the queue reshuffled at least 68 ties, so with one tie left the original has the *same* entries: vary the structure (branches, `switch`, scopes), not the number of locals.
+- The queue's values that live across blocks come from an earlier sort by weighted reference counts (`mylog.py` prints them). It showed which value was in the wrong place; the fix came from varying the structure of the case that value belongs to.
+
+## db_body.c (Dec 27 2026): three functions, solved
+
+- **A value the original stores and reloads although it's only used once more right away** (`fstp [x]; fsub [x]`) is used in another block too. Watcom keeps a block-local float in an FPU register. Here the later
+  use was a test whose body the compiler drops (`get_closest_database_body`); an empty `if (x) { }` wasn't enough, the body had to assign something.
+- **A frame 4 bytes too large: count the locals, and take some away.** `scale = 1.0f / height; a = w * scale; b = l * scale;` and `a = w / height; b = l / height;` give the same instructions, because the compiler
+  shares the reciprocal itself. The second has one slot less. This had blocked every declaration order before.
+- The area block of `initialise_body_database` was the 75-instruction limit: `tag = get_next_file_tag(...)` for the ignored results (as in ss_init.c) moved the block's end, and the statements could go back to x, y, z, w order.
+- Its last register tie: one entry more or less at every place in the allocator's queue, forced inside the compiler, showed that one more temp was missing. It was a local for the list's old head (`first_mass`).
+- Six pieces of one reused `value` in rotated slots: six locals, one per side (`low_x`, `high_x`, ...).

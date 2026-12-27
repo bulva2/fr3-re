@@ -372,38 +372,38 @@ float get_car_data_final_drive_ratio_for_given_top_speed(DATABASE_CAR *car_data,
 // FUNCTION: 0x51f9f0
 float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_speed)
 {
-	int drive_type = car_data->gearbox->drive_type;
-	int slip_index;
-	float vertical_force;
-	int mass_index;
-	PHYSICS_AEROFOIL *aerofoil;
-	float angular_accel;
-	float *vertical_load_vs_lateral_force;
-	float wheel_power;
-	float fmax;
-	float fade_value;
-	DATABASE_TYRE *tyre_data;
-	float area;
-	float drag;
-	float wind_force;
-	float car_mass;
-	float downforce;
-	float max_width;
-	float tyre_rpm;
-	float delta_tyre_rpm;
-	VECTOR model_relative_wind_direction;
-	float delta;
-	float load;
 	float area_factor;
+	float load;
+	PHYSICS_AEROFOIL *aerofoil;
 	float delta_time;
-	float *longitudinal_combined_values;
 	float overall_area_effect;
-	float max_length;
-	float slip_value;
-	float mass_fraction;
-	float max_area;
-	float magic_grip_number;
+	float wheel_power;
+	DATABASE_TYRE *tyre_data;
 	float vertical_load;
+	VECTOR model_relative_wind_direction;
+	float angular_accel;
+	float downforce;
+	float tyre_rpm;
+	float mass_fraction;
+	float drag;
+	float vertical_force;
+	float delta;
+	float area;
+	float fmax;
+	float car_mass;
+	float wind_force;
+	int slip_index;
+	float slip_value;
+	float delta_tyre_rpm;
+	float *vertical_load_vs_lateral_force;
+	int drive_type = car_data->gearbox->drive_type;
+	float magic_grip_number;
+	float *longitudinal_combined_values;
+	int mass_index;
+	float fade_value;
+	float max_width;
+	float max_length;
+	float max_area;
 
 	if (drive_type == DRIVE_TYPE_FRONT_WHEELS)
 		tyre_data = car_data->front_tyre;
@@ -428,7 +428,8 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 			downforce += car_data->body->model_downforce_factor * wind_force * gap * aerofoil->area * aerofoil->normal.y;
 		}
 	}
-	vertical_load = (downforce * (1.0f / 9.81f) + car_mass) * 0.25f;
+	vertical_load = downforce * (1.0f / 9.81f) + car_mass;
+	vertical_load *= 0.25f;
 	vertical_load += tyre_data->mass;
 	vertical_load_vs_lateral_force = get_tyre_vertical_load(tyre_data);
 	mass_index = CLAMP((int)(vertical_load * 0.01f), 0, 8);

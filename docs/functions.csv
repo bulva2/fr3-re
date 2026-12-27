@@ -6349,7 +6349,7 @@ address,size,name,status,score
 0x0051de30,46,play_application_speech_welcome,matching,100.00
 0x0051de60,75,initialise_application_databases,matching,100.00
 0x0051deb0,70,deinitialise_application_databases,matching,100.00
-0x0051df00,1882,initialise_body_database,nonmatching,77.96
+0x0051df00,1882,initialise_body_database,matching,100.00
 0x0051e660,42,deinitialise_body_database,matching,100.00
 0x0051e690,45,destroy_body_database_element,matching,100.00
 0x0051e6c0,541,copy_body_data,matching,100.00
@@ -6361,8 +6361,8 @@ address,size,name,status,score
 0x0051ea60,19,get_database_body_collision_sphere_list,matching,100.00
 0x0051ea80,122,initialise_body_database_sub_object_ids,matching,100.00
 0x0051eb00,20,walk_body_database,matching,100.00
-0x0051eb20,510,get_closest_database_body,nonmatching,73.33
-0x0051ed20,293,calculate_body_dimensions_from_collision_spheres,nonmatching,93.04
+0x0051eb20,510,get_closest_database_body,matching,100.00
+0x0051ed20,293,calculate_body_dimensions_from_collision_spheres,matching,100.00
 0x0051ee50,398,initialise_brake_database,matching,100.00
 0x0051efe0,10,deinitialise_brake_database,matching,100.00
 0x0051eff0,1,destroy_brake_database_element,matching,100.00
@@ -6379,7 +6379,7 @@ address,size,name,status,score
 0x0051f960,22,check_car_group_type_from_name,matching,100.00
 0x0051f980,8,get_car_database_car_performance,matching,100.00
 0x0051f990,84,get_car_data_final_drive_ratio_for_given_top_speed,matching,100.00
-0x0051f9f0,846,calculate_power_for_given_top_speed,nonmatching,89.93
+0x0051f9f0,846,calculate_power_for_given_top_speed,matching,100.00
 0x0051fd40,9,get_car_short_text_enum,matching,100.00
 0x0051fd50,750,initialise_competition_database,matching,100.00
 0x00520040,10,deinitialise_competition_database,matching,100.00
@@ -6433,7 +6433,7 @@ address,size,name,status,score
 0x00521d40,6,get_material_database,matching,100.00
 0x00521d50,55,get_database_material_data,matching,100.00
 0x00521d90,182,get_database_material_data_from_sub_object_id,matching,100.00
-0x00521e50,1422,initialise_tyre_database,nonmatching,79.32
+0x00521e50,1422,initialise_tyre_database,matching,100.00
 0x005223e0,10,deinitialise_tyre_database,matching,100.00
 0x005223f0,139,destroy_tyre_database_element,matching,100.00
 0x00522480,31,get_tyre_vertical_load,matching,100.00

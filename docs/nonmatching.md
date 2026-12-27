@@ -65,84 +65,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## initialise_tyre_database (0x521e50, src/fr3/source/database/db_tyre.c)
-
-The rest of db_tyre.c matches. Three changes bring the init to one differing loop, but that loop makes it 7 bytes
-too long, which pushes every later function past a 16-byte boundary (0/14 instead of 13/14), so they're not applied:
-
-1. Both row loops with flat indexing: `lateral_combined_values[0][index * NUMBER_OF_LATERAL_COLUMNS + column]`,
-   and the same for longitudinal (`[0][index * N]` for column 0, `[0][index * N + column]` in the inner loop).
-   That gives the original's strength reduction (row start/end offsets, counter in `[ebp-0x20]`) exactly.
-2. The SOUND_INFO case moved to the end of the switch, after WIDTH, keeping TYPE/END first and the rest
-   alphabetical. That fixes the TYPE case (`index` in ESI), the sound registers (type in EDI and
-   `[ebp-0x24]`, count in `[ebp-0x28]`), the frame size and the camber loop.
-3. Then only VERTICAL_LOAD's loop is left: ours computes `lea eax,[edx*4]` after the float call and loads the
-   counter late; the original loads `[ebp-0x20]` into EDI before the call and stores `fstp [eax+edx*4]`. CAMBER_THRUST,
-   with identical source, matches. Ruled out: moving VERTICAL_LOAD to every case position, function-scope `point`
-   (for one, two or all three loops), `unsigned point`, a pointer local (right length but loads too early), an
-   index expression in the subscript, a float temp, `do`/`while` loops, `!=`/`<=`/`++index`, a separate counter.
-4. Why (Open Watcom cg source, `bld/cg`): the subscript is an explicit `SHL point,2 => T` until after register
-   allocation; `BuildIndex` (sib.c, in `PostOptimize`) folds it into `[base+edx*4]` only if EDX survives to the
-   store. In the camber loop `point` is allocated before `T` (T takes EDX too, the base gets EAX, fold works). In the
-   vertical loop `T` comes first and takes EAX, so the base gets EDX and the fold fails. The order comes from
-   `AssignConflicts` sorting conflicts by savings with `ShellSort` (cgsrtlst.c), which is unstable: tied conflicts
-   are ordered by the size and order of the whole list, not by anything local to the loop. Also limited global bits
-   (`AssignGlobalBits`) put conflicts ON_HOLD by a savings-sorted temp list. Removing any one of a dozen unrelated
-   cases flips it; no code-neutral rewrite found does. Ruled out as well (Dec 2026): 12,779 case and
-   declaration orders (annealing), merging loop locals into shared function-scope ones (63 combinations), every
-   spelling of the TYPE case and of the malloc/memset sizes, `register`, casts on `point`, int locals in other
-   cases, adding extra cases, 8 single-flag changes, Open Watcom 1.0/1.1 (same output). Next step if resumed: build
-   a cg that prints the sorted conflict list (savings, names) and see what the original's list must have been.
-
-   Dec 21 2026, with cgtrace.py: after changes 1 and 2 as reconstructed then (56 instructions differ: TYPE case index
-   ESI/EDI, the vertical loop, both row loops' strength reduction), `cgtrace.py --solve` reaches 0 by reordering the
-   register queue and asks for "one more temp" of savings 100520 or 92920 near the END/CAMBER_THRUST cases. Not found
-   yet: dead stores there (index/tag/new_element), FR2's function-scope locals (`value` for every `point`, `slip_loop`
-   for `column`, `new_element`/`inherit_tyre` at function scope; ~3,000 searchsrc.py combinations). FR2's locals are
-   file_ptr, tag, current_tyre, value, index, slip_loop, new_element, inherit_tyre, inherit_name, and block-scoped
-   sample_index, index, number. Next: reproduce the exact one-loop state first, then dead stores near the hinted lines.
-
-## db_body.c (object 539, 0x51df00-0x51ee45): 11/14
-
-Names and structs from FR2's db_body.c; FR3-only functions have our names. Left: `initialise_body_database`,
-`get_closest_database_body` (slots only, see below), and `calculate_body_dimensions_from_collision_spheres` (only the
-slots of `value`'s split pieces differ). The init is 7 bytes short (ends 0x51e653, original 0x51e65a). Alignment
-padding hides that, so the later functions sit at the right addresses. Sphere append solved: one
-`new_sphere->next = NULL;` after the if/else (the compiler duplicates it into both branches as a constant store;
-written in each branch, it reused EDI, known to be zero). Still open in the init: the area block (8 bytes, below),
-`tag` in ECX where the original has ESI, and stack slots. Found earlier: `new_mass = &database_point_mass[n]; n++;`
-as two statements, `inherit_name` declared before `name`, `(float)(fabs(a) + fabs(b)) * 0.5f`.
-
-`get_closest_database_body`: code identical except stack slots (21 of 25 wrong) and the frame (0x68 vs 0x64).
-Found: `ratio1 = fabs(ratio1 * ratio2 * ratio3); error = fabs(1.0f - ratio1);` (the float product goes through
-memory; a fresh `float product` or a reused dead float stays in an FPU register). All locals at function scope
-fixed the parameter registers (x_scale in EDI). The original gives the product its own slot (ebp-0x48, ratio1 at
--0x34); ours shares ratio1's. Ours is one 4-byte slot short, so the `double` compare temp gets padded to -0x70
-(original -0x6c). Any other variable for the product (scale, unused, body_*_to_*, ratio2) is cached in the FPU.
-Orders of the four `best_*` assignments: all 24 tried, none moves the slots.
-
-`calculate_body_dimensions_from_collision_spheres`: only the four y/z pieces of `value` sit in rotated slots
-(original y- -0x1c, y+ -0x18, z- -0x14, z+ -0x24). `value` at function scope (any declaration position) is no better; nor are the unused `x`/`y`/`z` locals for the per-axis pieces (any subset), nor a block-scoped `float value` per piece.
-
-Area block, ruled out (Dec 14): `(float)sqrt`, `width*width` split into statements, no casts (0.5 turns into a qword),
-width/depth at function scope or reusing x/y/z, `#pragma aux` fsqrt (float/double, any `modify`), `-fpr`, `-fp3`,
-`-fpi87`. Closest so far: width/depth as `float size[2]` or VECTOR members. That reproduces the early
-`fstp [width]`, but depth is still CSE'd (`fst [d]; fmul [d]`) where the original flushes rh, then d, and
-reloads both (`fld [w]; fmul st,st; fld [d]; fmul st,st`). In OW i87sched.c `CacheTemps`, a user variable stays
-in memory only if it is USE_ADDRESS, killed by a non-x87 access in the block, used in another block while defined
-here, or fails `StackBetween`. One of those must apply to width, depth and rh in the original.
-
-## calculate_power_for_given_top_speed (0x51f9f0, src/fr3/source/database/db_car.c): stack slots
-
-All 268 instructions are the same; only stack slots differ. `vertical_load` and `wheel_power` swap `[ebp-0x30]` and
-`[ebp-0x34]`, and the frame is 0x64 bytes or less where the original has 0x68, which moves the wind vector. So the
-original has one or two more locals that live in FPU registers (or are set and never read). An unused `float x = 1.0f;`
-does take a slot and gives the right frame, but then other slots rotate. Declaration order does move slots here.
-Found: `mass_index = CLAMP((int)(...), 0, 8)` in one expression, `vertical_force *= 100.0f;` and `slip_value /= ...;`
-as updates of the same local, `delta = area * 5.4f + 0.8f; fmax *= delta;`, and 0.1 as the product of two locals
-(a plain `/ 0.1f` becomes `* 10`). Tried: about 40,000 combinations of declaration order, split and merged locals.
-FR2's stabs list the locals (ref/fr2, `calculate_power_for_given_top_speed`); about ten of them have no use here yet.
-
 ## netsys.c (src/modules5/network/pc/netsys.c): 16/18, two with swapped stack slots
 
 - `func_4331e0` (0x4331e0, 7 bytes): the first socket and the result machine swap `[ebp-0x10]` and `[ebp-0x14]`; all
@@ -207,6 +129,7 @@ search's declaration orders.
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| db_tyre.c `initialise_tyre_database` | one loop with `lea r,[x*4]` where its twin has a scaled index, a register tie decided by the whole function | the *other* case's `if (tag != FILE_TAG_VALUE) ... else` is a `switch` with `default:` first; with flat indexing in both row loops, SOUND_INFO as the last case and `new_element` at function scope |
 | ui_ntgli.c `update_net_game_list` | one register, 4 instructions | `if (search) { ... } else ...` instead of the early return, `i` declared before `number` |
 | viewport.c `get_ui_viewport_outcode` | 9 instructions | each float's bits in an `unsigned int` of its own, shifted and masked in place |
 | replay.c `record_model_user_inputs` | 12 stack slots | declarations separate from the assignments, one flag at function scope, then the declaration order |
@@ -259,6 +182,7 @@ search's declaration orders.
 | file_bin.c tag readers | only stack slots differ | FR2's types: `char current_char;` passed as `&current_char` in two functions, `char current_char[2]` in another |
 | file_uni.c `get_next_unicode_file_string` | the code after the loop belongs before the loop body | `while (1) { if (done) break; ...` instead of `while (!done)` |
 | db_car.c `initialise_car_database` | two stack slots swapped (`index`, `prev_list_element`); 12,000 declaration orders, scopes and spellings fail | shuffle the `case` order, scored by slot order: found in 144 compiles (`AI_LATERAL_GRIP_MODIFIER` near the end) |
+| db_car.c `calculate_power_for_given_top_speed` | two stack slots swapped and the frame 4 bytes short; 40,000 declaration orders and split or merged locals fail | the average load in two statements (`vertical_load = downforce * (1.0f / 9.81f) + car_mass; vertical_load *= 0.25f;`) together with another declaration order, found by `autotool.py` |
 | ctrl_db.c `load_controller_database` | only stack slots differ (12 bytes), 150 random declaration orders fail | hill climb over order **and** scope: `action` and `end` scoped to the loop (12 -> 2), then `in_controller = 0; controller = 0;` swapped (2 -> 0) |
 | db_crsnd.c `calculate_crossfade_volume` | only stack slots differ (10 lines); orders, scopes and shared variables each ruled out alone | search scope, order and spelling together, each branch on its own: `if`/`else` around the clamp, own `t2`/`c2`/`range2` in the second branch, `if (!(range > 0.0f))` in the first only |
 | `get_text_tab_limited_sub_string` | an early `return 1` in a loop got its own `mov eax,1` block | `goto done;` to the label before the final `return 1;` |

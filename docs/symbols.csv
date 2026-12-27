@@ -7319,8 +7319,8 @@ address,name,kind,first seen
 0x005909b4,_tool_mouse_wheel_function,data,src\modules5\tool\tool.c
 0x005909b8,_data_5909b8,data,src\modules5\tool\tool.c
 0x005909bc,_ai_behaviour_type_names,data,src\unnamed\gametype.c
-0x005909f8,_mass_type_names,data,src\fr3\source\database\db_setup.c
-0x00590a18,_aerofoil_type_names,data,src\fr3\source\database\db_setup.c
+0x005909f8,_mass_type_names,data,src\fr3\source\database\db_body.c
+0x00590a18,_aerofoil_type_names,data,src\fr3\source\database\db_body.c
 0x00590a50,_car_control_type_names,data,src\fr3\source\race\race.c
 0x00590a6c,_car_group_type_names,data,src\fr3\source\database\db_car.c
 0x00590a84,_car_livery_type_names,data,src\fr3\source\database\db_car.c
@@ -7370,7 +7370,7 @@ address,name,kind,first seen
 0x00591340,_network_variables_initialised,data,src\unnamed\netvar.c
 0x00591344,_any_sample_type_names,data,src\unnamed\anysound.c
 0x0059138c,_engine_sample_type_names,data,src\fr3\source\database\db_crsnd.c
-0x005913b4,_tyre_sample_type_names,data,src\unnamed\carsound.c
+0x005913b4,_tyre_sample_type_names,data,src\fr3\source\database\db_tyre.c
 0x005913f0,_tyre_sample_max_volumes,data,src\unnamed\carsound.c
 0x0059142c,_surface_sounds,data,src\unnamed\carsound.c
 0x00591648,_car_sounds_initialised,data,src\unnamed\carsound.c
@@ -7791,7 +7791,7 @@ address,name,kind,first seen
 0x0059487c,_rigid_body_count,data,src\fr3\source\physics\physics.c
 0x00594880,_rigid_body_frame_count,data,src\fr3\source\physics\physics.c
 0x00594884,_disable_all_physics_flag,data,src\fr3\source\physics\physics.c
-0x00594888,_rigid_body_simulation_frequency,data,src\fr3\source\misc\timeaccl.c
+0x00594888,_rigid_body_simulation_frequency,data,src\fr3\source\database\db_car.c
 0x0059488c,_physics_sea_speed,data,src\fr3\source\physics\physics.c
 0x00594890,_physics_stream_speed,data,src\fr3\source\physics\physics.c
 0x00594894,_physics_stream_strength,data,src\fr3\source\physics\physics.c
@@ -7805,7 +7805,7 @@ address,name,kind,first seen
 0x005948b4,_physics_friction_height,data,src\fr3\source\physics\physics.c
 0x005948b8,_physics_friction_height_speed,data,src\fr3\source\physics\physics.c
 0x005948bc,_physics_gravity,data,src\fr3\source\physics\physics.c
-0x005948c0,_physics_air_density,data,src\fr3\source\model\model.c
+0x005948c0,_physics_air_density,data,src\fr3\source\database\db_car.c
 0x005948c4,_physics_max_damping_speed,data,src\fr3\source\physics\physics.c
 0x005948c8,_data_5948c8,data,src\fr3\source\physics\physics.c
 0x005948cc,_physics_max_slide_damping,data,src\fr3\source\physics\physics.c
