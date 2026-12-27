@@ -1619,15 +1619,17 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 // FUNCTION: 0x4ff300
 void integrate_quantities(RIGID_BODY *rb, float delta_time)
 {
-	float sixth_delta_time = delta_time * (1.0f / 6.0f);
-	VECTOR angular_momentum;
 	VECTOR translation;
-	BODY_DATA *body_data = rb->body_data;
+	VECTOR angular_momentum;
+	float sixth_delta_time;
+	BODY_DATA *body_data;
 	VECTOR translation2;
-	float half_delta_time = delta_time * 0.5f;
+	float half_delta_time;
 	int loop;
-	int axel_index;
 
+	half_delta_time = delta_time * 0.5f;
+	sixth_delta_time = delta_time * (1.0f / 6.0f);
+	body_data = rb->body_data;
 	VECTOR_COPY(translation, rb->world_centre_of_gravity);
 	apply_forces(rb);
 	calculate_spring_forces(rb, 0, 0, 1, half_delta_time);
@@ -1700,17 +1702,17 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	calculate_inverse_world_inertia_tensor(rb, 0, 0, &body_data->attitude[0]);
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		int spring_stopped = 0;
-		DATABASE_SETUP *car_setup_data;
 		DATABASE_TYRE *tyre_data;
 		float max_correction = 0.0f;
+		int spring_stopped = 0;
+		float max_position;
 
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		{
-			float correction;
-			float max_position;
-			float min_position;
 			float position = rb->collision_points[loop].position[0].y;
+			float correction;
+			float min_position;
+			DATABASE_SETUP *car_setup_data;
 			int axel_index;
 
 			integrate_value(&position, rb->collision_points[loop].wheel_data->spring_velocity[0], rb->collision_points[loop].wheel_data->spring_velocity[1],

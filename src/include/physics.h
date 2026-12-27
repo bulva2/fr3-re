@@ -240,6 +240,10 @@ struct DATABASE_TYRE_STRUCT;
 struct PHYSICS_POINT_MASS_STRUCT;
 struct COLLISION_SPHERE_STRUCT;
 
+/* how much a car's rotation is damped, at rest and at physics_max_damping_speed; declared up here for the order of physics.c's globals */
+extern VECTOR physics_vehicle_max_damping;
+extern VECTOR physics_vehicle_min_damping;
+
 /* What the physics needs to know about a body and the game reads back, one for every id (FR2's physics_input_data). */
 typedef struct
 {
