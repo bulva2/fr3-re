@@ -6379,7 +6379,7 @@ address,size,name,status,score
 0x0051f960,22,check_car_group_type_from_name,matching,100.00
 0x0051f980,8,get_car_database_car_performance,matching,100.00
 0x0051f990,84,get_car_data_final_drive_ratio_for_given_top_speed,matching,100.00
-0x0051f9f0,846,calculate_power_for_given_top_speed,nonmatching,89.93
+0x0051f9f0,846,calculate_power_for_given_top_speed,matching,100.00
 0x0051fd40,9,get_car_short_text_enum,matching,100.00
 0x0051fd50,750,initialise_competition_database,matching,100.00
 0x00520040,10,deinitialise_competition_database,matching,100.00
