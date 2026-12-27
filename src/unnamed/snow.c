@@ -13,6 +13,10 @@
 #define NUMBER_OF_SNOWFLAKES 600
 #define PI 3.14159265f
 
+#define VECTOR_COPY(a, b) ((a).x = (b).x, (a).y = (b).y, (a).z = (b).z, (a).w = (b).w)
+#define VECTOR_ADD(a, b) ((a).x += (b).x, (a).y += (b).y, (a).z += (b).z, (a).w += (b).w)
+#define VECTOR_SCALE(a, b, s) ((a).x = (b).x * (s), (a).y = (b).y * (s), (a).z = (b).z * (s), (a).w = (b).w * (s))
+#define VECTOR_SUBTRACT(a, b, c) ((a).x = (b).x - (c).x, (a).y = (b).y - (c).y, (a).z = (b).z - (c).z, (a).w = (b).w - (c).w)
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 #define RANDOM_FLOAT() (RANDOM_NUMBER() * (1.0f / 32767.0f))
 #define RANDOM_SIGNED_FLOAT() ((RANDOM_NUMBER() - 0x4000) * (1.0f / 16384.0f))
@@ -152,35 +156,25 @@ void set_snow_density(float density)
 // FUNCTION: 0x46b4e0
 void update_snow(int number_of_players, VECTOR **positions, float delta_time)
 {
-	float ground_height;
+	float angle;
+	int loop;
 	VECTOR velocity;
-	float height;
+	float ground_height;
 	int player;
 
 	for (player = 0; player < number_of_players; player++)
 	{
+		VECTOR position;
+		float radius;
 		SNOW_SYSTEM *snow = snow_systems[player];
 
 		if (snow->number_of_particles > 0 && positions[player])
 		{
-			float angle;
-			float s;
-			float c;
-			int loop;
-
-			velocity.x = (positions[player]->x - snow->position.x) * 45.0f;
-			velocity.y = (positions[player]->y - snow->position.y) * 45.0f;
+			VECTOR_SUBTRACT(velocity, *positions[player], snow->position);
+			VECTOR_SCALE(velocity, velocity, 45.0f);
 			velocity.y = velocity.y * 0.15f;
-			velocity.z = (positions[player]->z - snow->position.z) * 45.0f;
-			velocity.w = (positions[player]->w - snow->position.w) * 45.0f;
-			snow->velocity.x = velocity.x;
-			snow->velocity.y = velocity.y;
-			snow->velocity.z = velocity.z;
-			snow->velocity.w = velocity.w;
-			snow->position.x = positions[player]->x;
-			snow->position.y = positions[player]->y;
-			snow->position.z = positions[player]->z;
-			snow->position.w = positions[player]->w;
+			VECTOR_COPY(snow->velocity, velocity);
+			VECTOR_COPY(snow->position, *positions[player]);
 			if (velocity.y < 0.0f)
 				ground_height = positions[player]->y - 3.0f + velocity.y * delta_time * 50.0f * 32.0f;
 			else
@@ -188,24 +182,20 @@ void update_snow(int number_of_players, VECTOR **positions, float delta_time)
 			for (loop = 0; loop < snow->number_of_particles; loop++)
 			{
 				SNOW_PARTICLE *particle = snow->particles + loop;
+				float s;
+				float c;
+				float height;
 				VECTOR movement;
-				float radius;
 				float y;
 
-				movement.x = particle->velocity.x * delta_time;
-				movement.y = particle->velocity.y * delta_time;
-				movement.z = particle->velocity.z * delta_time;
-				movement.w = particle->velocity.w * delta_time;
-				particle->position.x += movement.x;
-				particle->position.y += movement.y;
-				particle->position.z += movement.z;
-				particle->position.w += movement.w;
+				VECTOR_SCALE(movement, particle->velocity, delta_time);
+				VECTOR_ADD(particle->position, movement);
 				particle->age += delta_time;
+				/* source uncertain (docs/uncertain-matches.md): the integer copy */
 				*(int *)&y = *(int *)&particle->position.y;
 				if (y < particle->ground_height)
 				{
 					VECTOR drift;
-					VECTOR position;
 
 					angle = RANDOM_FLOAT() * (2.0f * PI);
 					get_sin_cos_pair(angle, &s, &c);
@@ -219,28 +209,12 @@ void update_snow(int number_of_players, VECTOR **positions, float delta_time)
 					drift.y = -(RANDOM_FLOAT() * 8.5f + 7.5f);
 					drift.z = RANDOM_SIGNED_FLOAT() * 2.1f;
 					drift.w = 0.0f;
-					drift.w = 0.0f;
-					position.x += snow->position.x;
-					position.y += snow->position.y;
-					position.z += snow->position.z;
-					position.w += snow->position.w;
-					position.x += snow->velocity.x;
-					position.y += snow->velocity.y;
-					position.z += snow->velocity.z;
-					position.w += snow->velocity.w;
-					particle->position.x = position.x;
-					particle->position.y = position.y;
-					particle->position.z = position.z;
-					particle->position.w = position.w;
-					particle->velocity.x = drift.x;
-					particle->velocity.y = drift.y;
-					particle->velocity.z = drift.z;
-					particle->velocity.w = drift.w;
-					if (particle != 0)
-					{
-						particle->ground_height = ground_height;
-						particle->age = 0.0f;
-					}
+					VECTOR_ADD(position, snow->position);
+					VECTOR_ADD(position, snow->velocity);
+					VECTOR_COPY(particle->position, position);
+					VECTOR_COPY(particle->velocity, drift);
+					particle->ground_height = ground_height;
+					particle->age = 0.0f;
 				}
 			}
 		}

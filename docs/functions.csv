@@ -1945,7 +1945,7 @@ address,size,name,status,score
 0x0046b120,86,deinitialise_snow,matching,100.00
 0x0046b180,772,initialise_snow_particles,matching,100.00
 0x0046b490,77,set_snow_density,matching,100.00
-0x0046b4e0,902,update_snow,nonmatching,90.28
+0x0046b4e0,902,update_snow,matching,100.00
 0x0046b870,18,draw_player_snow,matching,100.00
 0x0046b890,6,get_snow_texture,matching,100.00
 0x0046b8a0,17,set_spark_texture,matching,100.00

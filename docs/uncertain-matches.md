@@ -128,3 +128,4 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 - `src/modules5/tool/tool.c` 0x48fce0 tool_game_window_procedure: `(unsigned char)(msg == ...)` in three of the four button tests, not in the fourth (`right` of button up). Without the casts, or with four, registers differ.
 - `src/modules5/ui/ui_sys/uiscript.c` 0x47db00 read_ui_designer_script_file: `y` (SIZE_START) and `wenum_string` (TEXT) each stand in an inner block that only moves stack slots. FR2 has `wenum_string` inside the `if`.
 - `src/fr3/source/entity/people/driver/ai/behave/bh_game.c` 0x4eab80 func_4eab80: `if (max_offset > limit && vertex >= 0) limit = max_offset;`: the first test is in the exe, the second (always true) and the assignment aren't.
+- `src/unnamed/snow.c` 0x46b4e0 update_snow: `*(int *)&y = *(int *)&particle->position.y;`. The integer load and store are in the exe, but the source may have had a plain copy and a second use of `y` that keeps it in memory.

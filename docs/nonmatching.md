@@ -132,6 +132,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | uiscript.c `read_ui_designer_script_file` (0x47db00) | first every register, later 2 stack slots; over 30,000 orders | registers: FR2's `eof` loop flag, and INHERIT as `if (prototype) ... else error`. Slots: FR2's scopes and orders in *every* case at once, `if`/`else` for `usage_flags`, then an offline search for the smallest edit of the allocator's list, which named the case (SIZE_START) and the place (between `x` and `y`). Two inner blocks (`y`, `wenum_string`) are `source uncertain` |
 | ui_car.c `set_car_model_livery` (0x4abe70) | 8 instructions, registers only; 40,000 variants | a wrong prototype: `get_object_3d_scene_references_livery_id` returns `int`, our extern said `unsigned char`. Its result goes into an `unsigned char` local |
 | bh_game.c `func_4eab80` (0x4eab80) | 13 instructions, slots only; over 100,000 variants | `vertex` needed exactly one more use that leaves no code: `unsigned int vertex` and `if (max_offset > limit && vertex >= 0)`, an always true test that the compiler folds only after the slots are sorted. Then the scopes and orders were solved offline with a model of both sorting passes. The dropped `if` is `source uncertain` |
+| snow.c `update_snow` (0x46b4e0) | `movement.x` and `movement.y` in each other's slots, and only with a stand-in `if` and a doubled store; 12,000 declaration orders | every x/y/z/w run is one comma statement (vector macros), which ends the block at the right place without the `if`; `velocity` is a whole-vector difference, then scaled; `position` and `radius` are declared in the player loop, `angle` and `loop` at function scope. `*(int *)&y = ...` is still `source uncertain` |
 
 ## BSS layout model (Watcom C front end)
 
@@ -188,28 +189,6 @@ The slot list runs in the order the register allocator gives values up, so the o
 Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/`short`/`char`/`float` intermediates, one or two locals,
 unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
 order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
-
-## snow.c (object 146, src/unnamed/snow.c): 7/8 (Dec 27 2026)
-
-update_snow (0x46b4e0): the version in src/ has every instruction right and two stack slots swapped (movement.x and movement.y), but needs three stand-ins:
-`*(int *)&y = *(int *)&particle->position.y;`, `if (particle != 0)` and the doubled `drift.w = 0.0f;`.
-
-**Best lead (not in src/ yet): no stand-ins, every instruction and every used slot right, only the frame is 4 bytes short (0x6c, original 0x70).** Changes to the version in src/:
-- `y` is used again further down, which is what keeps it in memory: `y = particle->position.y; if (y < particle->ground_height)`, then `y = (RANDOM_FLOAT() + 0.3f) * 9.0f; ... position.y = y;`
-  (no `height` local), and at the end `y = ground_height; particle->ground_height = y; particle->age = 0.0f;` without the `if`. One `drift.w = 0.0f;`.
-- Vector steps as one statement each, with commas: `position += snow->position`, `position += snow->velocity`, and *one* statement for both copies (`particle->position = position`, `particle->velocity = drift`, 8 members).
-- Declarations. Function: `float y; float angle; int player; VECTOR velocity; float ground_height; VECTOR position;`. Player loop: `SNOW_SYSTEM *snow; int loop;`. Particle loop: `particle; VECTOR movement;`.
-  Innermost block: `VECTOR drift; float s; float c; float radius;`.
-- Missing: one float local that gets a slot nothing uses. The original's unused slots are [ebp-0x70] and [ebp-0x80]; `radius` is one of them, probably `height` the other. Next step: put a local back
-  (`height`, or one for `y = ground_height`, which is the least natural line) and climb the declaration order again. A version with both `height` and `y` once had the right frame, so frame size depends on the order too.
-
-Why (measured with the real compiler):
-- The last two stores are in a block of their own because of the 75-instruction limit: that needs the two vector copies in one statement and 1 to 3 extra instructions before them, or the velocity copy in one statement and
-  the extra one behind it. A second use of `y` is such an instruction. Named constants don't count, they are folded too early.
-- `velocity.y` through `y` gives the right instructions, but three slots near [ebp-0x44] are then always wrong. Copying the whole `particle->position` into a vector also gives the right instructions, but `y` then lands among
-  the vectors' slots instead of at [ebp-0x6c].
-- Ruled out before: movement as four floats (76 differ), macro spellings of the random numbers, 26 tests that are always true around the last two stores, 12,000 declaration orders of the version in src/.
-- Tool: `python tools/climb/slotclimb.py src/unnamed/snow.c 0x46b4e0 probe|<seconds> <choices.py>`; 0 still has to pass match.py. Nothing has been checked with match.py yet for the lead above.
 
 ## `add_sparks` (0x46bd90, src/unnamed/spark.c, object 147): 12 stack slots
 
@@ -332,12 +311,6 @@ Found while writing these files, not applied yet:
 - `TYRE_SOUND_INFO.volume` (car_parts.h) is a frequency. `CAR_ENTITY.data_dc` is the flywheel's rpm, `data_d8` the car's maximum speed.
 - `func_4244c0` (textscrn.c) returns its parameter (`SCREEN *f(SCREEN *screen)`), `func_418b40` (screens.c) is the y twin of `scale_x_to_screen`, `data_58c968` (d3d.c) looks like FR2's `global_draw_text_flag`.
 - draw3d.c's `draw_application_3d_fog_effect` draws the bloom.
-
-## Shape searches of Dec 27 2026 that found nothing better
-
-Random combinations of whole-function spellings (scopes, declaration order, named and unnamed intermediate values), each scored with stack slots:
-
-- snow.c `update_snow`: 12,000 with every run of x/y/z/w lines as four statements or one comma expression (vector macros), without the two uncertain statements. Best 24.
 
 ## Leads of Dec 27 2026 (afternoon)
 
