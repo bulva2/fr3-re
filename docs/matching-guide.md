@@ -203,7 +203,7 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - Before scoring loops one by one, check that the exe has them in the source's order: the third loop in the code was the seventh in the source.
 - A climb needs a pool of different shapes (24, at most two per spelling), not only the best few.
 
-## texfont.c so far (Dec 26 2026)
+## texfont.c so far (Dec 26 2026; all 16 functions match since Dec 27, see "Ten new files")
 
 - **Two rewordings that each change nothing can solve it together** (load_font: `headers = NULL;` after the free and `else found = 0;`). A swapped slot pair that no single spelling moves: combine 2 to 5 neutral ones at random.
 - **The entries of the compiler's stack list can be counted.** `cgtrace.Target(...).trace().unsorted` is the list before the last sort, whose result depends only on the sizes, so inserting or removing entries offline says how many
@@ -244,3 +244,60 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - cgtrace.py asked for one more 4-byte name of the struct `packet`. An empty `if` on any 4-byte member creates it without code, but only together with the declaration order (`address` before `packet`) and `data` at function
   scope. 20,000 spellings of either alone had failed.
 - The tools in tools/climb cut a function out without a `#define` that stands between two functions, and then report dozens of false differences: put the macro above the first function in the search text.
+
+## Ten new files (Dec 27 2026)
+
+Written in one night by nine agents, each with one object file in a git worktree of its own. 193 of 203 functions match. What follows is from their notes; numbers are theirs.
+
+### Only stack slots wrong: the order that worked
+
+1. **FR2's list of locals first**: names, order and scopes. Missing or merged locals can't be found by moving declarations.
+2. **Force the allocator's order inside the compiler** (`cgtrace.Target.compile` with `('conflicts', pass, from, to)`). 0 differences: the code is right and only the list is wrong; stop searching expressions.
+3. **Search scopes together with orders**: hoist a local to function scope, merge it with its namesake in a twin block, sink it into the block, split or join its initialiser. Include names that are declared twice (clm.py and fit.py skip them).
+4. **Score displaced variables** (length minus the longest ascending run), not wrong slots or instructions. One displaced variable shifts many slots.
+5. **Model says impossible?** Insert or remove one or two entries of 1, 4 or 8 bytes at every place of the list, or change single savings. Size and place name the construct: 1 byte = a colour's bytes, an outcode or a constant; 8 bytes = a
+   double or a struct; one 4-byte entry nearly anywhere = a missing local; four among the named ones = named arithmetic results.
+6. **Then only natural variants**, each compiled for real: FR2's order plus the few open questions. When the shape is right, natural declarations match; a strange order is a sign that it isn't.
+7. **Undo the search**: put every changed place back to the plain text while the result stays 0. In load_track 49 of 51 went back.
+8. Compare bytes at the end. A slot score misses two stores into exchanged slots.
+
+### Facts about the slot model
+
+- The last sort goes by size (`TempAllocBefore`, OW x86temps.c). Among parts of one variable the larger offset comes first. The byte parts of a negated vector (`xor byte [x+3], 0x80`) appear only in the last pass and move with it. fit.py and
+  perm.py don't know the last two rules; with them the predictions were exact (calculate_terrain_look_ahead: 53 to 0 in minutes).
+- Ids follow the declaration order and are the last key: a model that moves entries without renumbering predicts wrong orders.
+- Variables whose address is taken are sorted among themselves and can be exchanged in a solution without moving anything else.
+- Only a later piece of a split variable can share a slot with a temp. A pointer that does was used for something else before.
+- Slots that no declaration order moves (values with unique savings, `x = a / b; x = CLAMP(x, ..)`) tell from one normal compile whether a shape can be right at all: 200 shapes a second.
+- Scratch registers: breakpoint 0x6947f64b in wccd386.dll (ECX the instruction, EAX the register) lists each one handed out, in the order EDX, ECX, EBX, ESI, EDI, EAX.
+
+### Solved functions
+
+| Function | Symptom | What it was |
+|---|---|---|
+| line.c `draw_double_line` | 20 slots | everything at function scope, only `dy` and `pixel` in the two format branches; one variable for both signs of dy |
+| circle.c `draw_pixel_circle` | 32 slots | the two format halves share x, y, error, pitch, bits and the bounds |
+| circle.c `draw_parallelogram_arc` | 69 | vertices at function scope, `(float)` on both `floor()` results |
+| texfont.c `load_font` | 41 points, three climbs stuck | all but three locals at function scope |
+| texfont.c `create_font` | 33 registers, then slots | a compiled-out error check (block edge), abcA to abcC declared in a block after the pixel loop, five named arithmetic results |
+| trackld.c `load_track` (12,573 bytes) | one displaced variable | a climb over scopes, 65 seconds |
+| trackld.c `initialise_track_light_flares` | a register tie, 300,000 variants | the test on the member in front of the pointer |
+| 3dobjdb.c `func_438970` (7,382 bytes) | 43 to 64 | FR2's locals, order and scopes; a local for the number checked in front of each scene |
+| 3deffect.c `insert_hither_specular_vertex` (slots still open) | 162 | a named copy of a global pointer |
+| carsound.c `create_car_sounds` | 100 | `while` with the step at the early exit too |
+| carsound.c `update_car_sounds` | 54 | everything at function scope; `hz_per_rpm` reused (uncertain) |
+| physics.c `calculate_centre_of_mass_and_inertia_tensor` | 2 slots | operand order in three lines *after* the loop |
+| physics.c `create_rigid_body` | 20 | equal `case` bodies merged against written out |
+| phy_coll.c `collision_check_rigid_body_and_obstacle_entities` | 20, 35,000 variants | guarded `do ... while` for all five loops |
+| phy_coll.c `collision_check_rigid_body_rigid_body` | 2 registers | `en = test_rb->en;` reused at the end, 400 instructions later |
+
+### Working side by side
+
+- One worktree per file with its own copy of 3rdparty, ref, ghidra/fr3.exe and tools/.venv (`cp -Rc` on macOS takes no space). `NO_CSV=1` for all of them; one full match.py run after the merge writes the lists.
+- Headers of its own per file; a shared header only if it must be, followed by a full run. `trackdb.h` must keep its number of typedefs (trackini.c, draw3d.c and trackpt.c depend on it).
+- `PYTHON_CPU_COUNT` counts per process: two searches side by side take twice as many cores. A killed search leaves its workers running; stop them by the worktree's path.
+- Compile time grows faster than the batch: 12 copies of a 2,440-byte function 0.2 s, 96 copies 5.4 s. Keep batches of long functions at 5 to 24.
+- A macro or typedef right in front of a function is lost or doubled in batch compiles: put it at the top of the file.
+- "Right in the batch, thousands of bytes wrong in the file" is the `imul`/shift edge. incsweep.py needs a file without other open functions; otherwise list the wrong functions for each include. Files that carry an include only for this:
+  trackld.c (`windows.h`), phy_coll.c (`camera.h`).
+- tools/climb/fit.py can't build slotc.c with clang. This does: `clang -O3 -shared -fdeclspec -o ref/climb/slotc.dll tools/climb/slotc.c`.

@@ -500,3 +500,47 @@ FR2's MIPS code confirms the `double` products and the sum per corner. Ruled out
 
 - **model.c `model_anti_roll_and_dive_system`** 0x50f370 (Dec 25 2026): one instruction, the frame (0x3c for 0x38), plus slots. The original has 14 slots; the `wheels` and `wheel` pointers of both loops share two of them, and only
   compiler temps share slots, so both have to be written out, not named. Written out, the `wheel` temp gets EDI instead of memory. A named `wheel` gives 15 slots, two named pointers 16. About 8,000 variants.
+
+## New files of Dec 27 2026: what is still open (10 functions)
+
+In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
+create_font and 3dobjdb.c's loader came after most of these had been given up.
+
+### physics.c (object 515, 0x4f9e30-0x501a94): 44/48
+
+- **`initialise_rigid_body`** 0x4fb640 (5,751 bytes): 3. One register tie: `position_cm[depth_loop].z = pos.z` in the first loop is `mov ebx,[eax+2c] ... mov [ecx+ebx+588]` in the original and goes through `lea ebx,[eax+ecx]` in ours
+  (2 bytes longer, inside the padding). In the allocator's fourth pass the sum has to come before the pointer, both with savings 40. A model of all four passes says: one entry fewer among the constants and named locals, or in the point loop's blocks.
+  Ruled out: about 13,000 variants (scopes, orders, one local per case, `?:` for the axle, struct locals, dead statements at every place, all groupings of the two switches, spellings of the copy).
+- **`update_gameplay_physics_modifications`** 0x4fde60: 7. Two slots exchanged: `damping.x` (-0x30) and the clamp's argument (-0x2c). `damping.x` needs three references in the last sort instead of four. Ruled out: some 70,000 variants, two
+  entries more or less at every pair of places.
+- **`euler_integrator`** 0x4fea10: 21. Eight slots of the axes' components exchanged. No declaration order gives fewer than three displaced variables, for eleven orders of the `w = 0` statements, both operand orders of the macros, arrays,
+  a matrix or one shared vector instead of the four vectors.
+- **`calculate_friction`** 0x4ffc40 (4,032 bytes): 360, slots only. The version in src was chosen for its length, which the functions behind it need. The numbers of references agree with the original's order for every variable; what is
+  left is the order inside groups of equal ones (20 to 23 displaced of 69). In the original `static_z_fmax` and `force` have the first two slots, and the unused temp of `-side` the one behind.
+
+### phy_coll.c (object 516, 0x501aa0-0x508671): 34/35
+
+- **`resolve_rigid_body_rigid_body_collision`** 0x504aa0: 41. Four parts of `temp` and two of `interpolant` are exchanged among each other. `interpolant.y` has to come second among the five entries with 8 references instead of last; one more temp
+  in front of the last sort pass would do it. Ruled out: 24 orders of the macros' components, a VECTOR `result` for the product (FR2 has one), all neutral spellings of the limit, sign, magnitude, numerator and denominator (128 combinations),
+  casts, scopes and orders by annealing in each of them.
+
+### 3dclip.c and 3deffect.c (object 127, two files, the border is at 0x44ad50): 6/10 and 28/29
+
+- **`insert_hither_vertex`** 0x449c40, **`insert_yonder_vertex`** 0x449f30 (twins): 28 each. One temp displaced: the conversion of `alpha` has slot 0x34 in the original and 0x24 in ours. No declaration order can do it with the present list; four
+  4-byte or four 1-byte temps fewer could. Ruled out: 20 spellings of the interpolation of x, y, u, v, the order of products, bias and conversion, `t` in doubles or steps, and the differences taken from the values already read
+  (`alpha_delta = alpha - vertex1->colour1.a;`, as the specular twins have it: the same object).
+- **`insert_hither_specular_vertex`** 0x44a220, **`insert_yonder_specular_vertex`** 0x44a710 (twins): 94 each. Four or five displaced. The original has two 8-byte slots for the `+= bias` temps (green alone, the others together), ours one. No neutral
+  rewriting, alone or in pairs, gives two.
+- **`draw_heat_haze`** 0x44b1d0: 189. Eleven displaced (eight at best). In the original `u2` is in the group of the last slots (0x100), `time` and the temp of the first clamp are further in front; in ours it's the reverse. Neutral shapes that were no
+  better: `u2` in the loop or inline, separate variables for the clamped values, a vertex pointer, `while` for `for`.
+
+### Names and types still to settle
+
+Found while writing these files, not applied yet:
+
+- `car_states` is FR2's `physics_input_data`; with that name the globals of physics.c should fall into order without the two early externs in physics.h. model.c's `CAR_STATE` is the same struct as physics.h's `PHYSICS_DATA` (+0x228 is the interpolant).
+- phy_coll.h and physics.h each have their own version of the rigid body structs, with the same offsets. They belong into one header.
+- `SURFACE_STRUCT.drag` (+0x10) is used as the surface's friction, `surface_ai_grip_modifier` (+0x20) as TIR's `surface_sink_factor`.
+- `TYRE_SOUND_INFO.volume` (car_parts.h) is a frequency. `CAR_ENTITY.data_dc` is the flywheel's rpm, `data_d8` the car's maximum speed.
+- `func_4244c0` (textscrn.c) returns its parameter (`SCREEN *f(SCREEN *screen)`), `func_418b40` (screens.c) is the y twin of `scale_x_to_screen`, `data_58c968` (d3d.c) looks like FR2's `global_draw_text_flag`.
+- draw3d.c's `draw_application_3d_fog_effect` draws the bloom.

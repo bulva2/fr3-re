@@ -1129,6 +1129,27 @@ Worked:
   - **CONST off by 4 from some place on:** a `double` without the padding ours has means that the file's constants start earlier. The strings in front were three name tables of the file's `_DATA` that only car.c reads.
   - **objdis.py's 0 hides wrong constants and wrong calls:** `-1.0` for `-5.0`, `* 0.0001904f` for `/ 5252.0f`, and two calls in swapped order all showed as equal. Read match.py's `data:` line and relocations.
   - The imul/shift edge can't be tested in a scratch folder (its longer path moves the edge). The file up to the function in question is enough, compiled at the real path.
+- **Ten whole files in one night, Dec 27 2026** (line.c, circle.c, texfont.c, 3dobjdb.c, 3dclip.c, 3deffect.c, trackld.c, carsound.c, physics.c, phy_coll.c: 193 of 203 functions). Every lesson comes from one to
+  three functions; the method for stack slots and the table of solved functions are in docs/matching-guide.md ("Ten new files").
+  - **Scopes before orders.** "Instructions right, only slots wrong" was solved at least five times by *where* the locals are declared, after every declaration order had failed: nearly everything once at function scope, also what twin halves
+    (16 and 32 bit pixels) share, and only a few in the block that uses them (draw_double_line, draw_pixel_circle, load_font, update_car_sounds, load_track). A slot model that says "impossible" means wrong scopes or a missing local.
+  - **FR2's locals in FR2's order and scopes, for the structure too.** 3dobjdb.c's 7,382-byte loader sat at 43 to 64 differing instructions for hours, because four of FR2's locals were missing or merged (a count of its own for the
+    camera flashes, `locator_index`, one `scene_id` for two loops). Then a generator of *only natural* variants found 535 exact ones in 100 seconds.
+  - **One missing local looks like many unrelated register ties** (ten wrong orders in ten regions, same loader). Force the order inside the compiler (`cgtrace.Target.compile`): if that gives 0, only an entry of the list is missing.
+  - `if (x) do { ... } while (x);` and `while (x) { ... }`: same instructions, other registers, because the step's block stands elsewhere and the scratch registers go by block order (phy_coll.c, 20 differing instructions to 0 with all five loops).
+  - `while` with the step written at the early exit as well (`sample = sample->next; continue;`): 100 differing instructions to 0 (create_car_sounds).
+  - `x = CLAMP(a * b, 0.0f, 1.0f)` and `x = a * b; x = CLAMP(x, ...)`: same instructions, other slots (an unnamed temp against a piece of `x`). With `a / b` the code differs too.
+  - A dead `CLAMP` that leaves its compares in the exe is clamped into *itself* and never used; assigned to another variable all of it disappears.
+  - `(int)(float)floor(x)`: the cast has no code but adds a temp. `#define PI 3.14159265359f` explains a qword 2*PI in comparisons next to a dword in arithmetic.
+  - `fabs` counts as 69 cycles for the scheduler, and loads into EAX wait for it. A value stored and reloaded behind it was three steps on one variable: `x = a - b; x = (float)fabs(x); x *= c;` (calculate_friction).
+  - A named float constant and a literal give the same instructions but another sort order (update_physics_pre_stage: one literal for four of FR2's locals). `loop < 2 ? 1 : 2` has one temp less than `(loop >= 2) + 1`.
+  - Named *arithmetic* results (`offset = y * 128 + x;`) add an entry to the list of locals, named call results don't. create_font needed five at once; each alone looked useless, so run the full product, not pairs.
+  - A register tie on a base pointer: test the member first, take the pointer after (`if (a[i].n) { p = &a[i]; ...`), which gives the base a third reference (initialise_track_light_flares).
+  - `last = global_pointer; if (!last) ... else last->next = x;`: a named copy of a global pointer decides ties (3dclip.c, 162 to 0).
+  - Integer comparison of floats through a pointer: the pointer's side comes first, `*(int *)x1 < *(int *)&viewport.x1`. Clip points are `struct { float x; float z; }`: an operand with a member offset is evaluated earlier.
+  - The strings in CONST tell which branch was written first ("ab" before "wb": create_font).
+  - **An open function only needs the right padded length** for the functions behind it to be checked. Look at the whole file's count after each commit: 32 bytes missing in one function made 17 finished ones "wrong".
+  - **After merging files written side by side, placeholders and real names clash** (`0x.. is already X, but this code calls it func_..` in a full `match.py -v`): replace the placeholders by whole word everywhere, then run it again.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
