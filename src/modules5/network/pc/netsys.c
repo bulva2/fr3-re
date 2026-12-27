@@ -427,15 +427,17 @@ int *func_433970(void)
 // FUNCTION: 0x433980
 void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
-	NETWORK_PACKET packet;
 	NETWORK_ADDRESS address;
+	char *data;
+	NETWORK_PACKET packet;
 
 	while (func_433860(machine->search_socket, &packet, &address))
 		if (packet.header.type == MESSAGE_SEARCH_REQUEST)
 		{
-			char *data = packet.data;
-
+			data = packet.data;
 			packet.header.system = 1;
+			/* source uncertain (docs/uncertain-matches.md): a test that leaves no code, only the stack slots need it */
+			if (packet.times_sent) { }
 			packet.header.slot = NO_SLOT;
 			packet.header.sequence = 0;
 			packet.header.type = MESSAGE_SEARCH_REPLY;

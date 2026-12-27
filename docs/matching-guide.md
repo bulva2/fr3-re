@@ -238,3 +238,9 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - The area block of `initialise_body_database` was the 75-instruction limit: `tag = get_next_file_tag(...)` for the ignored results (as in ss_init.c) moved the block's end, and the statements could go back to x, y, z, w order.
 - Its last register tie: one entry more or less at every place in the allocator's queue, forced inside the compiler, showed that one more temp was missing. It was a local for the list's old head (`first_mass`).
 - Six pieces of one reused `value` in rotated slots: six locals, one per side (`low_x`, `high_x`, ...).
+
+## netsys.c `func_433980` (Dec 27 2026): two hoisted addresses in each other's slots, solved
+
+- cgtrace.py asked for one more 4-byte name of the struct `packet`. An empty `if` on any 4-byte member creates it without code, but only together with the declaration order (`address` before `packet`) and `data` at function
+  scope. 20,000 spellings of either alone had failed.
+- The tools in tools/climb cut a function out without a `#define` that stands between two functions, and then report dozens of false differences: put the macro above the first function in the search text.
