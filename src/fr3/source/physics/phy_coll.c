@@ -822,16 +822,17 @@ void physics_vehicle_collision_impulse(RIGID_BODY *rb, VECTOR *impulse_force, VE
 // FUNCTION: 0x503aa0
 void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_ELEMENT *current_element, LINKED_LIST *test_list, float delta_time)
 {
-	ENTITY *en;
-	ENTITY *test_en;
-	ENTITY *obstacle_en;
 	VIEWPOINT test_attitude;
-	CAR_STATE *current_rb_data;
+	ENTITY *en;
 	float current_rb_radius;
-	CAR_INSTANCE *instance;
-	float test_rb_radius;
+	ENTITY *test_en;
+	int test_loop;
+	CAR_STATE *current_rb_data;
+	ENTITY *obstacle_en;
 	LINKED_LIST_ELEMENT *list_element;
+	CAR_INSTANCE *instance;
 	VIEWPOINT current_attitude;
+	float test_rb_radius;
 	int collision_flag;
 
 	if (!current_rb->collision_flag)
@@ -856,13 +857,13 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 	while (list_element)
 	{
 		RIGID_BODY *test_rb;
+		float sqr_range;
 
 		test_rb = (RIGID_BODY *)(list_element + 1);
 		if (test_rb->collision_flag)
 		{
-			CAR_STATE *test_rb_data;
 			float min_sqr_range;
-			float sqr_range;
+			CAR_STATE *test_rb_data;
 
 			test_en = test_rb->en;
 			if (test_en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)test_en->data)->control_type == CONTROL_TYPE_NETWORK)
@@ -881,11 +882,11 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 			sqr_range = vector_xyz_sqr_range(current_rb->position, test_rb->position);
 			if (test_rb->type == RIGID_BODY_TYPE_VEHICLE)
 			{
+				OBSTACLE_ENTITY *obstacle;
+
 				obstacle_en = current_rb->en;
 				if (obstacle_en->type == ENTITY_TYPE_OBSTACLE)
 				{
-					OBSTACLE_ENTITY *obstacle;
-
 					obstacle = obstacle_en->data;
 					if (sqr_range < obstacle->data_b4)
 						obstacle->data_b4 = sqr_range;
@@ -893,11 +894,11 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 			}
 			else if (current_rb->type == RIGID_BODY_TYPE_VEHICLE)
 			{
+				OBSTACLE_ENTITY *obstacle;
+
 				obstacle_en = test_rb->en;
 				if (obstacle_en->type == ENTITY_TYPE_OBSTACLE)
 				{
-					OBSTACLE_ENTITY *obstacle;
-
 					obstacle = obstacle_en->data;
 					if (sqr_range < obstacle->data_b4)
 						obstacle->data_b4 = sqr_range;
@@ -905,10 +906,11 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 			}
 			if (sqr_range < min_sqr_range)
 			{
-				COLLISION_SPHERE *current_sphere_data;
-				int check_right;
-				int current_loop;
 				int check_left;
+				int current_loop;
+				COLLISION_SPHERE current_sphere;
+				int check_right;
+				COLLISION_SPHERE *current_sphere_data;
 
 				physics_set_collision_type(current_rb, current_rb->position, test_rb->position, test_rb_radius, 0, COLLISION_TYPE_NEAR_BODY);
 				physics_set_collision_type(test_rb, test_rb->position, current_rb->position, current_rb_radius, 0, COLLISION_TYPE_NEAR_BODY);
@@ -916,7 +918,8 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 					calculate_collision_spheres(current_rb_data, current_rb->attitude, current_rb->position);
 				if (!test_rb_data->collision_spheres_valid)
 					calculate_collision_spheres(test_rb_data, test_rb->attitude, test_rb->position);
-				check_left = check_right = 1;
+				check_left = 1;
+				check_right = 1;
 				if (current_rb->type == RIGID_BODY_TYPE_VEHICLE)
 				{
 					VECTOR delta_position;
@@ -933,8 +936,6 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 				current_sphere_data = current_rb_data->collision_sphere_list;
 				while (current_sphere_data)
 				{
-					int test_loop;
-					COLLISION_SPHERE current_sphere;
 					COLLISION_SPHERE *test_sphere_data;
 
 					VECTOR_COPY(current_sphere.position, current_rb_data->collision_spheres[current_loop]);
@@ -944,8 +945,8 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 					while (test_sphere_data)
 					{
 						COLLISION_SPHERE test_sphere;
-						VECTOR normal;
 						VECTOR entry_point;
+						VECTOR normal;
 						float penetration_depth;
 
 						VECTOR_COPY(test_sphere.position, test_rb_data->collision_spheres[test_loop]);
@@ -981,7 +982,8 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 					current_loop++;
 				}
 			}
-			if (test_rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)test_rb->en->data)->control_type == CONTROL_TYPE_NETWORK)
+			en = test_rb->en;
+			if (en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)en->data)->control_type == CONTROL_TYPE_NETWORK)
 			{
 				copy_matrix(test_rb->attitude, &test_attitude);
 				VECTOR_SET(test_rb->attitude->position, 0, 0, 0, 0);
@@ -1486,37 +1488,37 @@ void resolve_line_rigid_body_collision(COLLISION_LINE *line, RIGID_BODY *rb, VEC
 // FUNCTION: 0x505c70
 void func_505c70(void)
 {
-	float delta_time;
-	int list;
-	RIGID_BODY *current_rb;
+	int sector;
 	CAR_STATE *current_rb_data;
-	float current_rb_radius;
+	int mirror_test;
+	int mirror_current;
+	VECTOR entry_point;
+	RIGID_BODY *obstacle_rb;
 	float interpolant;
-	ENTITY *sector_en;
+	VIEWPOINT obstacle_attitude;
+	COLLISION_SPHERE *current_rb_sphere;
+	COLLISION_SPHERE *obstacle_sphere;
+	DATABASE_BODY *obstacle_body;
+	int object_id;
+	RIGID_BODY *current_rb;
 	LINKED_LIST_ELEMENT *list_element;
 	ENTITY *obstacle_en;
-	int object_id;
-	unsigned char active;
-	RIGID_BODY *obstacle_rb;
-	VECTOR entry_point;
-	VECTOR *obstacle_position;
-	float sqr_range;
-	float obstacle_radius;
-	DATABASE_BODY *obstacle_body;
-	VIEWPOINT obstacle_attitude;
-	COLLISION_SPHERE *obstacle_sphere;
+	float current_rb_radius;
 	VECTOR *scale;
-	VECTOR sphere_position;
-	int mirror_current;
-	COLLISION_SPHERE test_sphere;
-	int sector;
-	COLLISION_SPHERE *current_rb_sphere;
-	int loop;
 	COLLISION_SPHERE current_sphere;
 	float penetration_depth;
+	float delta_time;
+	unsigned char active;
+	int list;
+	int loop;
+	ENTITY *sector_en;
+	float obstacle_radius;
 	VECTOR normal;
+	VECTOR sphere_position;
+	float sqr_range;
 	int cube_created;
-	int mirror_test;
+	COLLISION_SPHERE test_sphere;
+	VECTOR *obstacle_position;
 
 	delta_time = data_5948a4;
 	if (!get_track_entity())
@@ -1524,123 +1526,137 @@ void func_505c70(void)
 	for (list = 0; list < NUMBER_OF_RIGID_BODY_LISTS; list++)
 	{
 		list_element = func_5019c0(list)->first_element;
-		while (list_element)
-		{
-			current_rb = (RIGID_BODY *)(list_element + 1);
-			current_rb_data = RB_DATA_PTR(current_rb->id);
-			current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
-			interpolant = current_rb_data->interpolant;
-			sector_en = func_4eaeb0(interpolant, -1);
-			sector = -1;
-			while (sector_en && sector <= 1)
+		if (list_element)
+			do
 			{
-				obstacle_en = fn_get_entity_first_child[sector_en->type][LIST_TYPE_OBSTACLE](sector_en, LIST_TYPE_OBSTACLE);
-				while (obstacle_en)
-				{
-					if (current_rb->en != obstacle_en)
-					{
-						active = ((OBSTACLE_ENTITY *)obstacle_en->data)->data_a8_0;
-						if (active)
-						{
-						obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->data_78;
-						if (!obstacle_rb)
-						{
-							cube_created = 0;
-							object_id = ((OBSTACLE_ENTITY *)obstacle_en->data)->object_shape;
-							obstacle_position = &((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint.position;
-							obstacle_radius = get_object_3d_radius(object_id);
-							obstacle_body = ((OBSTACLE_ENTITY *)obstacle_en->data)->body;
-							copy_matrix(&obstacle_attitude, &((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint);
-							sqr_range = vector_xyz_sqr_range(obstacle_position, current_rb->position);
-							if (sqr_range <= (current_rb_radius + obstacle_radius) * (current_rb_radius + obstacle_radius))
-							{
-								if (!current_rb_data->collision_spheres_valid)
-									calculate_collision_spheres(current_rb_data, current_rb->attitude, current_rb->position);
-								obstacle_sphere = obstacle_body->collision_sphere_list;
-								while (obstacle_sphere)
-								{
-									scale = &((OBSTACLE_ENTITY *)obstacle_en->data)->scale;
-									VECTOR_MULTIPLY(sphere_position, obstacle_sphere->position, *scale);
-									multiply_3d_matrix_vector(&test_sphere.position, &obstacle_attitude, &sphere_position);
-									VECTOR_ADD(test_sphere.position, test_sphere.position, *obstacle_position);
-									test_sphere.radius = obstacle_sphere->radius * scale->w;
-									loop = 0;
-									current_rb_sphere = current_rb_data->collision_sphere_list;
-									while (current_rb_sphere)
-									{
-										VECTOR_COPY(current_sphere.position, current_rb_data->collision_spheres[loop]);
-										current_sphere.radius = current_rb_data->collision_spheres[loop].w;
-										mirror_current = 1;
-										mirror_test = 1;
-										if (current_rb_sphere->position.x == 0)
-											mirror_current = 0;
-										if (sphere_position.x == 0)
-											mirror_test = 0;
-										if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
-										{
-											collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
-												test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
-											current_rb_data->collision_spheres_valid = 0;
-										}
-										if (mirror_test)
-										{
-											VECTOR_SCALE_ADD(test_sphere.position, obstacle_attitude.xv, sphere_position.x * -2.0f, test_sphere.position);
-											if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
-											{
-												collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
-													test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
-												current_rb_data->collision_spheres_valid = 0;
-											}
-											VECTOR_SCALE_ADD(test_sphere.position, obstacle_attitude.xv, sphere_position.x * 2.0f, test_sphere.position);
-										}
-										if (mirror_test && mirror_current)
-										{
-											VECTOR_SCALE_ADD(current_sphere.position, current_rb->attitude->xv,
-												current_rb_sphere->position.x * -2.0f * current_rb->body_data_scaling_vector.x,
-												current_rb_data->collision_spheres[loop]);
-											if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
-											{
-												collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
-													test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
-												current_rb_data->collision_spheres_valid = 0;
-											}
-											VECTOR_SCALE_ADD(current_sphere.position, current_rb->attitude->xv,
-												current_rb_sphere->position.x * 2.0f * current_rb->body_data_scaling_vector.x,
-												current_rb_data->collision_spheres[loop]);
-										}
-										if (mirror_current)
-										{
-											VECTOR_SCALE_ADD(current_sphere.position, current_rb->attitude->xv,
-												current_rb_sphere->position.x * -2.0f * current_rb->body_data_scaling_vector.x,
-												current_rb_data->collision_spheres[loop]);
-											if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
-											{
-												collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
-													test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
-												current_rb_data->collision_spheres_valid = 0;
-											}
-										}
-										multiply_3d_matrix_vector(&test_sphere.position, &obstacle_attitude, &sphere_position);
-										VECTOR_ADD(test_sphere.position, test_sphere.position, *obstacle_position);
-										loop++;
-										current_rb_sphere = current_rb_sphere->next;
-									}
-									obstacle_sphere = obstacle_sphere->next;
-								}
-							}
-						}
-						}
-					}
-					obstacle_en = fn_get_entity_child_succ[obstacle_en->type][LIST_TYPE_OBSTACLE](obstacle_en, LIST_TYPE_OBSTACLE);
-				}
-				sector++;
+				current_rb = (RIGID_BODY *)(list_element + 1);
+				current_rb_data = RB_DATA_PTR(current_rb->id);
+				current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
+				interpolant = current_rb_data->interpolant;
+				sector = -1;
 				sector_en = func_4eaeb0(interpolant, sector);
+				if (sector_en)
+					do
+					{
+						if (sector <= 1)
+						{
+							obstacle_en = fn_get_entity_first_child[sector_en->type][LIST_TYPE_OBSTACLE](sector_en, LIST_TYPE_OBSTACLE);
+							if (obstacle_en)
+								do
+								{
+									if (current_rb->en != obstacle_en)
+									{
+										active = ((OBSTACLE_ENTITY *)obstacle_en->data)->data_a8_0;
+										if (active)
+										{
+											obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->data_78;
+											if (!obstacle_rb)
+											{
+												cube_created = 0;
+												object_id = ((OBSTACLE_ENTITY *)obstacle_en->data)->object_shape;
+												obstacle_position = &((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint.position;
+												obstacle_radius = get_object_3d_radius(object_id);
+												obstacle_body = ((OBSTACLE_ENTITY *)obstacle_en->data)->body;
+												copy_matrix(&obstacle_attitude, &((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint);
+												sqr_range = vector_xyz_sqr_range(obstacle_position, current_rb->position);
+												if (sqr_range <= (current_rb_radius + obstacle_radius) * (current_rb_radius + obstacle_radius))
+												{
+													if (!current_rb_data->collision_spheres_valid)
+														calculate_collision_spheres(current_rb_data, current_rb->attitude, current_rb->position);
+													obstacle_sphere = obstacle_body->collision_sphere_list;
+													if (obstacle_sphere)
+														do
+														{
+															scale = &((OBSTACLE_ENTITY *)obstacle_en->data)->scale;
+															VECTOR_MULTIPLY(sphere_position, obstacle_sphere->position, *scale);
+															multiply_3d_matrix_vector(&test_sphere.position, &obstacle_attitude, &sphere_position);
+															VECTOR_ADD(test_sphere.position, test_sphere.position, *obstacle_position);
+															test_sphere.radius = obstacle_sphere->radius * scale->w;
+															loop = 0;
+															current_rb_sphere = current_rb_data->collision_sphere_list;
+															if (current_rb_sphere)
+																do
+																{
+																	VECTOR_COPY(current_sphere.position, current_rb_data->collision_spheres[loop]);
+																	current_sphere.radius = current_rb_data->collision_spheres[loop].w;
+																	mirror_current = 1;
+																	mirror_test = 1;
+																	if (current_rb_sphere->position.x == 0)
+																		mirror_current = 0;
+																	if (sphere_position.x == 0)
+																		mirror_test = 0;
+																	if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
+																	{
+																		collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
+																			test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
+																		current_rb_data->collision_spheres_valid = 0;
+																	}
+																	if (mirror_test)
+																	{
+																		VECTOR_SCALE_ADD(test_sphere.position, obstacle_attitude.xv, sphere_position.x * -2.0f, test_sphere.position);
+																		if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
+																		{
+																			collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
+																				test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
+																			current_rb_data->collision_spheres_valid = 0;
+																		}
+																		VECTOR_SCALE_ADD(test_sphere.position, obstacle_attitude.xv, sphere_position.x * 2.0f, test_sphere.position);
+																	}
+																	if (mirror_test && mirror_current)
+																	{
+																		VECTOR_SCALE_ADD(current_sphere.position, current_rb->attitude->xv,
+																			current_rb_sphere->position.x * -2.0f * current_rb->body_data_scaling_vector.x,
+																			current_rb_data->collision_spheres[loop]);
+																		if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
+																		{
+																			collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
+																				test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
+																			current_rb_data->collision_spheres_valid = 0;
+																		}
+																		VECTOR_SCALE_ADD(current_sphere.position, current_rb->attitude->xv,
+																			current_rb_sphere->position.x * 2.0f * current_rb->body_data_scaling_vector.x,
+																			current_rb_data->collision_spheres[loop]);
+																	}
+																	if (mirror_current)
+																	{
+																		VECTOR_SCALE_ADD(current_sphere.position, current_rb->attitude->xv,
+																			current_rb_sphere->position.x * -2.0f * current_rb->body_data_scaling_vector.x,
+																			current_rb_data->collision_spheres[loop]);
+																		if (get_3d_sphere_sphere_intersection(&test_sphere, &current_sphere, &entry_point, &normal, &penetration_depth))
+																		{
+																			collide_rigid_body_with_obstacle(current_rb, &obstacle_rb, &entry_point, &normal, &test_sphere,
+																				test_sphere.radius, penetration_depth, &cube_created, obstacle_en, delta_time);
+																			current_rb_data->collision_spheres_valid = 0;
+																		}
+																	}
+																	multiply_3d_matrix_vector(&test_sphere.position, &obstacle_attitude, &sphere_position);
+																	VECTOR_ADD(test_sphere.position, test_sphere.position, *obstacle_position);
+																	loop++;
+																	current_rb_sphere = current_rb_sphere->next;
+																}
+																while (current_rb_sphere);
+															obstacle_sphere = obstacle_sphere->next;
+														}
+														while (obstacle_sphere);
+												}
+											}
+										}
+									}
+									obstacle_en = fn_get_entity_child_succ[obstacle_en->type][LIST_TYPE_OBSTACLE](obstacle_en, LIST_TYPE_OBSTACLE);
+								}
+								while (obstacle_en);
+							sector++;
+							sector_en = func_4eaeb0(interpolant, sector);
+						}
+						else
+							break;
+					}
+					while (sector_en);
+				list_element = list_element->next;
 			}
-			list_element = list_element->next;
-		}
+			while (list_element);
 	}
 }
-/* An obstacle that is hit hard enough gets a physics cube, and so does everything that hangs together with it. */
 // FUNCTION: 0x506350
 void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, VECTOR *entry_point, VECTOR *normal,
 	COLLISION_SPHERE *sphere, float sphere_radius, float penetration_depth, int *cube_created, ENTITY *obstacle_en, float delta_time)
