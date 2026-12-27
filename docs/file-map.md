@@ -284,7 +284,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 252 | `493c40-4941b3` | 9 | 9 | ? | unnamed/anysound.c |
 | 253 | `4941c0-495a29` | 8 | 8 | ? | unnamed/carsound.c |
 | 254 | `495a30-497967` | 74 | 74 | \fr3\source\controls\controls.c | fr3/source/controls/controls.c |
-| 255 | `497970-498565` | 18 | 17 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
+| 255 | `497970-498565` | 18 | 18 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
 | 256 | `498570-498c3d` | 12 | 12 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
 | 257 | `498c40-499d5d` | 22 | 20 | \fr3\source\unlock\reward.c | fr3/source/unlock/reward.c |
 | 258 | `499d60-499ee5` | 9 | 9 | ? | unnamed/gameevnt.c |
@@ -331,7 +331,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 294 | `4b5cd0-4b6878` | 9 | 9 | ? | fr3/source/ui/ui_scrns/ui_instr.c |
 | 295 | `4b6880-4b7155` | 10 | 10 | ? | fr3/source/ui/ui_scrns/ui_keybd.c |
 | 295b | `4b7180-4b7381` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_lang.c | fr3/source/ui/ui_scrns/ui_lang.c |
-| 296 | `4b7390-4b779f` | 7 | 5 | ? | fr3/source/ui/ui_scrns/ui_load.c |
+| 296 | `4b7390-4b779f` | 7 | 6 | ? | fr3/source/ui/ui_scrns/ui_load.c |
 | 297 | `4b77a0-4b8b01` | 25 | 25 | ? | fr3/source/ui/ui_scrns/ui_msgbx.c |
 | 298 | `4b8b10-4b8e11` | 6 | 6 | ? | fr3/source/ui/ui_scrns/ui_multi.c |
 | 299 | `4b8e20-4ba1fd` | 13 | 13 | \fr3\source\ui\ui_scrns\ui_ntcre.c | fr3/source/ui/ui_scrns/ui_ntcre.c |
@@ -348,7 +348,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 306 | `4c2870-4c3362` | 6 | 6 | \fr3\source\ui\ui_scrns\ui_ropt.c | fr3/source/ui/ui_scrns/ui_ropt.c |
 | 307 | `4c3370-4c368c` | 3 | 3 | \fr3\source\ui\ui_scrns\ui_scrns.c | fr3/source/ui/ui_scrns/ui_scrns.c |
 | 308 | `4c3690-4c3871` | 7 | 7 | ? | fr3/source/ui/ui_scrns/ui_start.c |
-| 309 | `4c3880-4c3c91` | 5 | 4 | ? | fr3/source/ui/ui_scrns/ui_state.c |
+| 309 | `4c3880-4c3c91` | 5 | 5 | ? | fr3/source/ui/ui_scrns/ui_state.c |
 | 310 | `4c3ca0-4c41d6` | 12 | 12 | ? | fr3/source/ui/ui_scrns/ui_stats.c |
 | 311 | `4c41e0-4c5b96` | 24 | 24 | ? | fr3/source/ui/ui_scrns/ui_track.c |
 | 311b | `4c5c20-4c7f4c` | 36 | 36 | \fr3\source\ui\ui_scrns\ui_troph.c | fr3/source/ui/ui_scrns/ui_troph.c |

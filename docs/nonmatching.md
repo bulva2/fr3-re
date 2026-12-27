@@ -464,3 +464,14 @@ Found while writing these files, not applied yet:
 - `TYRE_SOUND_INFO.volume` (car_parts.h) is a frequency. `CAR_ENTITY.data_dc` is the flywheel's rpm, `data_d8` the car's maximum speed.
 - `func_4244c0` (textscrn.c) returns its parameter (`SCREEN *f(SCREEN *screen)`), `func_418b40` (screens.c) is the y twin of `scale_x_to_screen`, `data_58c968` (d3d.c) looks like FR2's `global_draw_text_flag`.
 - draw3d.c's `draw_application_3d_fog_effect` draws the bloom.
+
+## Shape searches of Dec 27 2026 that found nothing better
+
+Random combinations of whole-function spellings (scopes, declaration order, named and unnamed intermediate values), each scored with stack slots:
+
+- snow.c `update_snow`: 12,000 with every run of x/y/z/w lines as four statements or one comma expression (vector macros), without the two uncertain statements. Best 24.
+- bh_game.c 0x4eab80: 16,000 over the speed clamp (own local, split steps), the half width and the scope of the outer locals. Best 14 (13 in the source).
+- ui_load.c `draw_loading_screen`: 14,000 with the text position written in the call, or only the text length in a local. Best 8 (6 in the source).
+- ui_car.c `set_car_model_livery`: 11,664, the full product of `id`, `instance` and name locals, six error calls and six forms of the `if`. None below 8.
+- 3dsubobj.c `initialise_scene_bounding_sub_objects`: 7,000 with one `corner`, eight or none, and shared counters. Best 78.
+- event.c `notify_mouse_event`: 7,000 forms of the five list loops and of the `events` initialisation. None below 4.
