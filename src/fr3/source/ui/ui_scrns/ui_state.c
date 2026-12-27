@@ -10,10 +10,10 @@
 #include <ui_scrns.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <gametype.h>
 
 extern int get_current_driver_profile_index(void);
 extern wchar_t *get_driver_profile_name(int profile);
-extern int data_590d20;
 
 void state_screen_notify_function(UI_OBJECT *obj, int arg);
 void state_button_select_function(UI_OBJECT *obj, int arg);
@@ -65,7 +65,7 @@ void state_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_text[driver_name->type](driver_name, text);
 		safe_swprintf(text, 64, L"");
 		safe_swprintf(percentage, 64, L" (%d%%)", 2);
-		safe_wcscat(text, 64, get_text(data_590d20));
+		safe_wcscat(text, 64, get_text(driver_rating_info[1].text_enum));
 		safe_wcscat(text, 128, percentage);
 		fn_set_ui_object_text[rating->type](rating, text);
 		number_of_cars = 2;

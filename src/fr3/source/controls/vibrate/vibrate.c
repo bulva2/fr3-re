@@ -378,7 +378,7 @@ void update_vibrations(void)
 				&& type->steps[i].strength > force[vibration->controller])
 				force[vibration->controller] = type->steps[i].strength * vibration->strength;
 		}
-		vibration->time -= game_delta_time;
+		vibration->time -= frame_time;
 		if (vibration->time <= 0.0f)
 		{
 			if (vibration->looping)

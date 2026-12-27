@@ -3339,7 +3339,7 @@ address,size,name,status,score
 0x00497e30,84,remove_looping_vibration_from_vibration_list,matching,100.00
 0x00497e90,15,set_vibration_strength,matching,100.00
 0x00497ea0,11,get_surface_vibration,matching,100.00
-0x00497eb0,317,update_vibrations,nonmatching,93.97
+0x00497eb0,317,update_vibrations,matching,100.00
 0x00497ff0,616,update_surface_vibrations,matching,100.00
 0x00498260,565,update_car_vibrations,matching,100.00
 0x004984a0,80,update_controller_force,matching,100.00
@@ -4369,7 +4369,7 @@ address,size,name,status,score
 0x004c3840,45,start_button_time_function,matching,100.00
 0x004c3870,1,start_update,matching,100.00
 0x004c3880,72,initialise_ui_state_screens,matching,100.00
-0x004c38d0,910,state_screen_notify_function,nonmatching,77.31
+0x004c38d0,910,state_screen_notify_function,matching,100.00
 0x004c3c60,6,get_ui_state_screen,matching,100.00
 0x004c3c70,17,state_button_select_function,matching,100.00
 0x004c3c90,1,state_screen_draw_function,matching,100.00
