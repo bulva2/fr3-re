@@ -1,4 +1,4 @@
-/* The 3D object databases (0x438680-0x43d7b0, not decompiled yet). An id packs the kind of thing, the database and the thing's
+/* The 3D object databases (0x438680-0x43d7b0). An id packs the kind of thing, the database and the thing's
    index; a part of it with all bits set means it isn't valid. Header name is ours. */
 #ifndef OBJ3D_H
 #define OBJ3D_H
