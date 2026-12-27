@@ -592,7 +592,8 @@ RIGID_BODY *func_4fa250(char *name, ENTITY *en, int type, int index, object_3d_i
 							new_rb->collision_points[wheel_loop].terrain_t_value = 0.0f;
 						}
 						VECTOR_COPY(new_rb->collision_points[wheel_loop].position[depth_loop], search.result_sub_object->position);
-						VECTOR_COPY(new_rb->collision_points[wheel_loop].wheel_data->original_position, new_rb->collision_points[wheel_loop].position[depth_loop]);
+						VECTOR_COPY(new_rb->collision_points[wheel_loop].wheel_data->original_position,
+							new_rb->collision_points[wheel_loop].position[depth_loop]);
 						new_rb->collision_points[wheel_loop].wheel_data->original_position.w = 0.0f;
 					}
 					func_4f7a30(PHYSICS_POOL, inst3d);
@@ -869,7 +870,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 		{
 			VECTOR world_friction_vector;
 			float roll;
-			int axel_type = (point_loop >= 2) + 1;
+			int axel_type = AXEL_TYPE(point_loop);
 
 			VECTOR_SET(rb->collision_points[point_loop].wheel_data->friction_vector, 0.0f, 0.0f, 1.0f, 0.0f);
 			roll = (float)atan2(-attitude.xv.y, attitude.yv.y);
@@ -1304,7 +1305,8 @@ void clear_physics_input_data(int physics_id, int full_clear)
 	car_states[physics_id].slip_stream_wind.w = 0.0f;
 }
 
-/* How the water of a body's surface pushes it: down the slope until it moves at the given speed. */
+/* Damps the rotation of a car the more the faster it goes. The sea and the streams push the player's car down their slope until it moves as
+   fast as they do. */
 // FUNCTION: 0x4fde60
 void update_gameplay_physics_modifications(RIGID_BODY *rb)
 {
@@ -1335,7 +1337,8 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 		vector_xyzw_interpolate_function(&rb->physics_angular_damping, &physics_vehicle_min_damping, &physics_vehicle_max_damping, speed_factor);
 		VECTOR_ADD(rb->physics_angular_damping, rb->physics_angular_damping, damping);
 		if (car_model->slide && rb->world_angular_velocity_zero_depth.y != 0.0f)
-			rb->physics_angular_damping.y = rb->physics_angular_damping.y + CLAMP(rb->physics_angular_damping.y, -physics_max_slide_damping, physics_max_slide_damping);
+			rb->physics_angular_damping.y = rb->physics_angular_damping.y +
+				CLAMP(rb->physics_angular_damping.y, -physics_max_slide_damping, physics_max_slide_damping);
 	}
 	in_water = 0;
 	if (rb->en && rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)rb->en->data)->control_type != CONTROL_TYPE_AI)
@@ -1475,14 +1478,16 @@ void resolve_forces(RIGID_BODY *rb, int target_index, int source_index)
 
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
-		VECTOR_SCALE_ADD(rb->body_data->linear_force[target_index], rb->body_data->velocity_cm[source_index], -(rb->physics_linear_damping * rb->mass), rb->body_data->linear_force[target_index]);
+		VECTOR_SCALE_ADD(rb->body_data->linear_force[target_index], rb->body_data->velocity_cm[source_index], -(rb->physics_linear_damping * rb->mass),
+			rb->body_data->linear_force[target_index]);
 		VECTOR_SCALE(damping_vector, rb->physics_angular_damping, rb->mass);
 		VECTOR_MULTIPLY(damping_vector, damping_vector, rb->world_angular_velocity_zero_depth);
 		VECTOR_SUBTRACT(rb->body_data->torque[target_index], rb->body_data->torque[target_index], damping_vector);
 	}
 	else
 	{
-		VECTOR_SCALE_ADD(rb->simple_body_data->linear_force, rb->simple_body_data->velocity_cm, -(rb->physics_linear_damping * rb->mass), rb->simple_body_data->linear_force);
+		VECTOR_SCALE_ADD(rb->simple_body_data->linear_force, rb->simple_body_data->velocity_cm, -(rb->physics_linear_damping * rb->mass),
+			rb->simple_body_data->linear_force);
 		VECTOR_SCALE(damping_vector, rb->physics_angular_damping, rb->mass);
 		VECTOR_MULTIPLY(damping_vector, damping_vector, rb->world_angular_velocity_zero_depth);
 		VECTOR_SUBTRACT(rb->simple_body_data->torque, rb->simple_body_data->torque, damping_vector);
@@ -1585,6 +1590,7 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 		float new_velocity;
 		float acceleration;
 
+		/* source uncertain: nothing uses these two, but FR2 has both locals and they move the end of the compiler's block to the right place */
 		min_extension = SETUP(car_setup_data->suspension_min_extension, axel_type) + tyre_data->radius * 2.0f;
 		max_extension = SETUP(car_setup_data->suspension_max_extension, axel_type) + tyre_data->radius * 2.0f;
 		acceleration = -rb->collision_points[wheel_loop].wheel_data->spring_tension[initial_index];
@@ -1592,7 +1598,8 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 		acceleration *= tyre_data->one_over_mass;
 		velocity = rb->collision_points[wheel_loop].wheel_data->spring_velocity[initial_index] + acceleration * third_delta_time;
 		position = velocity * third_delta_time;
-		tension = -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] + position) * SETUP(car_setup_data->suspension_moe, axel_type)) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
+		tension = -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] + position) *
+			SETUP(car_setup_data->suspension_moe, axel_type)) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
 		damping = SETUP(car_setup_data->suspension_damping, axel_type) * velocity;
 		rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] = tension;
 		rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index] = damping;
@@ -1601,17 +1608,21 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 		acceleration *= tyre_data->one_over_mass;
 		velocity = acceleration * third_delta_time + velocity;
 		position = velocity * third_delta_time + position;
-		tension = -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] + position) * SETUP(car_setup_data->suspension_moe, axel_type)) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
+		tension = -((rb->collision_points[wheel_loop].wheel_data->spring_extension[source_index] + position) *
+			SETUP(car_setup_data->suspension_moe, axel_type)) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
 		damping = SETUP(car_setup_data->suspension_damping, axel_type) * velocity;
 		rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] += tension;
 		rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index] += damping;
 		rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] *= 0.5f;
 		rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index] *= 0.5f;
-		new_acceleration = (-rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] - rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index]) * tyre_data->one_over_mass;
+		new_acceleration = (-rb->collision_points[wheel_loop].wheel_data->spring_tension[source_index] -
+			rb->collision_points[wheel_loop].wheel_data->spring_damping[source_index]) * tyre_data->one_over_mass;
 		rb->collision_points[wheel_loop].wheel_data->spring_acceleration[source_index] = new_acceleration;
 		new_velocity = new_acceleration * delta_time + rb->collision_points[wheel_loop].wheel_data->spring_velocity[initial_index];
-		new_y = rb->collision_points[wheel_loop].wheel_data->spring_velocity[source_index] * delta_time + rb->collision_points[wheel_loop].position[initial_index].y;
-		VECTOR_SET(new_position, rb->collision_points[wheel_loop].position[target_index].x, new_y, rb->collision_points[wheel_loop].position[target_index].z, 0.0f);
+		new_y = rb->collision_points[wheel_loop].wheel_data->spring_velocity[source_index] * delta_time +
+			rb->collision_points[wheel_loop].position[initial_index].y;
+		VECTOR_SET(new_position, rb->collision_points[wheel_loop].position[target_index].x, new_y,
+			rb->collision_points[wheel_loop].position[target_index].z, 0.0f);
 		VECTOR_COPY(rb->collision_points[wheel_loop].position[target_index], new_position);
 		rb->collision_points[wheel_loop].wheel_data->spring_velocity[target_index] = new_velocity;
 	}
@@ -1694,11 +1705,9 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 		integrate_vector(&body_data->attitude[0].yv, &source1->yv, &source2->yv, &source3->yv, &source4->yv, sixth_delta_time);
 		integrate_vector(&body_data->attitude[0].zv, &source1->zv, &source2->zv, &source3->zv, &source4->zv, sixth_delta_time);
 	}
-	{
-		multiply_3d_matrix_vector(&angular_momentum, &body_data->attitude[0], &body_data->angular_momentum[0]);
-		integrate_vector(&angular_momentum, &body_data->torque[0], &body_data->torque[1], &body_data->torque[2], &body_data->torque[3], sixth_delta_time);
-		multiply_3d_transpose_matrix_vector(&body_data->angular_momentum[0], &body_data->attitude[0], &angular_momentum);
-	}
+	multiply_3d_matrix_vector(&angular_momentum, &body_data->attitude[0], &body_data->angular_momentum[0]);
+	integrate_vector(&angular_momentum, &body_data->torque[0], &body_data->torque[1], &body_data->torque[2], &body_data->torque[3], sixth_delta_time);
+	multiply_3d_transpose_matrix_vector(&body_data->angular_momentum[0], &body_data->attitude[0], &angular_momentum);
 	body_data->angular_momentum[0].w = 0.0f;
 	orthonormalize_3d_matrix(&body_data->attitude[0]);
 	calculate_inverse_world_inertia_tensor(rb, 0, 0, &body_data->attitude[0]);
@@ -1717,7 +1726,7 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 			float correction;
 			float min_position;
 			DATABASE_SETUP *car_setup_data;
-			int axel_index;
+			int axel_type;
 
 			integrate_value(&position, rb->collision_points[loop].wheel_data->spring_velocity[0], rb->collision_points[loop].wheel_data->spring_velocity[1],
 				rb->collision_points[loop].wheel_data->spring_velocity[2], rb->collision_points[loop].wheel_data->spring_velocity[3], sixth_delta_time);
@@ -1726,9 +1735,9 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 				rb->collision_points[loop].wheel_data->spring_acceleration[3], sixth_delta_time);
 			car_setup_data = car_states[rb->id].car_setup_data;
 			tyre_data = car_states[rb->id].tyre_data[loop];
-			axel_index = loop >= 2 ? 2 : 1;
-			max_position = SETUP(car_setup_data->suspension_min_extension, axel_index) + tyre_data->radius * 2.0f;
-			min_position = SETUP(car_setup_data->suspension_max_extension, axel_index) + tyre_data->radius * 2.0f;
+			axel_type = AXEL_TYPE(loop);
+			max_position = SETUP(car_setup_data->suspension_min_extension, axel_type) + tyre_data->radius * 2.0f;
+			min_position = SETUP(car_setup_data->suspension_max_extension, axel_type) + tyre_data->radius * 2.0f;
 			correction = 0.0f;
 			if (position > max_position)
 			{
@@ -1794,7 +1803,8 @@ void calculate_inverse_world_inertia_tensor(RIGID_BODY *rb, int target_index, in
 	{
 		multiply_3d_matrix_matrix(&result, &rb->simple_body_data->inverse_body_inertia_tensor, attitude);
 		multiply_3d_matrix_transpose_matrix(&rb->simple_body_data->inverse_world_inertia_tensor, attitude, &result);
-		multiply_3d_matrix_vector(&rb->simple_body_data->angular_velocity, &rb->simple_body_data->inverse_world_inertia_tensor, &rb->simple_body_data->angular_momentum);
+		multiply_3d_matrix_vector(&rb->simple_body_data->angular_velocity, &rb->simple_body_data->inverse_world_inertia_tensor,
+			&rb->simple_body_data->angular_momentum);
 	}
 }
 
@@ -2064,7 +2074,8 @@ void calculate_spring_forces(RIGID_BODY *rb, int initial_index, int source_index
 		extension = direction.y - SETUP(car_setup_data->suspension_natural_length, axel_type);
 		rb->collision_points[loop].wheel_data->spring_extension[source_index] = extension;
 		rb->collision_points[loop].wheel_data->delta_extension -= rb->collision_points[loop].wheel_data->spring_extension[source_index];
-		rb->collision_points[loop].wheel_data->spring_tension[source_index] = -(SETUP(car_setup_data->suspension_moe, axel_type) * rb->collision_points[loop].wheel_data->spring_extension[source_index]) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
+		rb->collision_points[loop].wheel_data->spring_tension[source_index] = -(SETUP(car_setup_data->suspension_moe, axel_type) *
+			rb->collision_points[loop].wheel_data->spring_extension[source_index]) * SETUP(car_setup_data->suspension_natural_length_reciprocal, axel_type);
 		if (!rb->collision_points[loop].terrain_collision)
 			rb->collision_points[loop].wheel_data->spring_tension[source_index] += rb->attitude->yv.y * (tyre_data->mass * physics_gravity);
 		rb->collision_points[loop].wheel_data->spring_damping[source_index] = rb->collision_points[loop].wheel_data->delta_extension * one_over_delta_time *
