@@ -189,16 +189,27 @@ Ruled out: about 2,000 spellings of the two conversions (casts, `& 0xff`, `int`/
 unions and `*(unsigned char *)&x`, separate green and blue), 0-12 dead locals, a float local at eleven places, and climbs over the declaration
 order for six spellings. `128 - ((int)(...) & 0xff)` is the most natural one but loads a dword where the original loads a byte.
 
-## snow.c (object 146, src/unnamed/snow.c): 7/8 (Dec 23 2026)
+## snow.c (object 146, src/unnamed/snow.c): 7/8 (Dec 27 2026)
 
-update_snow (0x46b4e0) has 4 of 288 instructions different: the stack slots of movement.x and movement.y are swapped (not x and z, as this said before).
-- The last two stores (ground_height, age) are in a basic block of their own. `if (particle != 0)` around them and the second `drift.w = 0.0f;` are stand-ins: only the
-  block boundary matters, and without the second store the code is still right except for slots.
-- cgtemps.py's list says that one 4-byte temp more, or one fewer, at almost any place gives the original's slots, with either form of the source.
-- The boundary could be Watcom's 75-instruction limit: without the `if` ours is cut three statements too early (after velocity.x), and `BlockTrim` joins the
-  halves again when they have 75 instructions or fewer together. So the original would have about 3 instructions fewer before it and more after it.
-- Ruled out: movement as four floats (76 differ), macro spellings of the random numbers, every assignment split through a local (one and two at a time), dead stores, pointer
-  locals, `double` locals, and 26 tests that are always true around the last two stores (flag, switch, do/while, pointer; best 6), 12,000 declaration orders and scopes.
+update_snow (0x46b4e0): the version in src/ has every instruction right and two stack slots swapped (movement.x and movement.y), but needs three stand-ins:
+`*(int *)&y = *(int *)&particle->position.y;`, `if (particle != 0)` and the doubled `drift.w = 0.0f;`.
+
+**Best lead (not in src/ yet): no stand-ins, every instruction and every used slot right, only the frame is 4 bytes short (0x6c, original 0x70).** Changes to the version in src/:
+- `y` is used again further down, which is what keeps it in memory: `y = particle->position.y; if (y < particle->ground_height)`, then `y = (RANDOM_FLOAT() + 0.3f) * 9.0f; ... position.y = y;`
+  (no `height` local), and at the end `y = ground_height; particle->ground_height = y; particle->age = 0.0f;` without the `if`. One `drift.w = 0.0f;`.
+- Vector steps as one statement each, with commas: `position += snow->position`, `position += snow->velocity`, and *one* statement for both copies (`particle->position = position`, `particle->velocity = drift`, 8 members).
+- Declarations. Function: `float y; float angle; int player; VECTOR velocity; float ground_height; VECTOR position;`. Player loop: `SNOW_SYSTEM *snow; int loop;`. Particle loop: `particle; VECTOR movement;`.
+  Innermost block: `VECTOR drift; float s; float c; float radius;`.
+- Missing: one float local that gets a slot nothing uses. The original's unused slots are [ebp-0x70] and [ebp-0x80]; `radius` is one of them, probably `height` the other. Next step: put a local back
+  (`height`, or one for `y = ground_height`, which is the least natural line) and climb the declaration order again. A version with both `height` and `y` once had the right frame, so frame size depends on the order too.
+
+Why (measured with the real compiler):
+- The last two stores are in a block of their own because of the 75-instruction limit: that needs the two vector copies in one statement and 1 to 3 extra instructions before them, or the velocity copy in one statement and
+  the extra one behind it. A second use of `y` is such an instruction. Named constants don't count, they are folded too early.
+- `velocity.y` through `y` gives the right instructions, but three slots near [ebp-0x44] are then always wrong. Copying the whole `particle->position` into a vector also gives the right instructions, but `y` then lands among
+  the vectors' slots instead of at [ebp-0x6c].
+- Ruled out before: movement as four floats (76 differ), macro spellings of the random numbers, 26 tests that are always true around the last two stores, 12,000 declaration orders of the version in src/.
+- Tool: `python tools/climb/slotclimb.py src/unnamed/snow.c 0x46b4e0 probe|<seconds> <choices.py>`; 0 still has to pass match.py. Nothing has been checked with match.py yet for the lead above.
 
 ## `add_sparks` (0x46bd90, src/unnamed/spark.c, object 147): 12 stack slots
 
