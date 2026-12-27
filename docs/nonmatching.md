@@ -40,6 +40,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| physics.c `update_gameplay_physics_modifications` | two slots exchanged (a vector component and a clamp's argument), some 70,000 variants | FR2 has a `speed` local and does the division and the limit on two lines (1857, 1858): `speed = raw->speed; normalised_speed = speed / max; speed_factor = CLAMP(normalised_speed, 0.0f, 1.0f);`, each in a block-scoped local. Then the declaration order had to be found again, because the big vectors move with it |
 | 3dsubobj.c `initialise_scene_bounding_sub_objects` | six ternary slots wrong, some 52,000 variants with twelve locals FR2 doesn't have | FR2's locals, order and scopes, and `radius = sqrt(radius); scene->radius = (float)radius;` in two statements, as FR2's line numbers show (458 and 460) |
 | event.c `notify_mouse_event` | EBX and EDX swapped in one of five equal loops, thousands of forms of the loops | far away, at the top: `if (control) events = mouse_control_object[index]->events;`, not `control->events` |
 | maths/vector.c `get_2d_distance_and_intercept_of_point_and_line` | two stores nothing reads, FPU order, every slot | the rotated point is stored back into its `VECTOR` (`pt.x = result_x; pt.z = result_z;`) before `PTx`/`PTz` are read from it, by a macro that TIR has as an inline function. `pt` and FR2's `displacement` are `VECTOR`s although their slots aren't next to each other |
@@ -285,17 +286,23 @@ The six open functions have every instruction right and only stack slots wrong (
 In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
 create_font and 3dobjdb.c's loader came after most of these had been given up.
 
-### physics.c (object 515, 0x4f9e30-0x501a94): 44/48
+### physics.c (object 515, 0x4f9e30-0x501a94): 45/48
 
 - **`initialise_rigid_body`** 0x4fb640 (5,751 bytes): 3. One register tie: `position_cm[depth_loop].z = pos.z` in the first loop is `mov ebx,[eax+2c] ... mov [ecx+ebx+588]` in the original and goes through `lea ebx,[eax+ecx]` in ours
   (2 bytes longer, inside the padding). In the allocator's fourth pass the sum has to come before the pointer, both with savings 40. A model of all four passes says: one entry fewer among the constants and named locals, or in the point loop's blocks.
+  A later model of the passes (ref/irb/sim.py) says what would fix it: 2 more entries between the copies of `.z` and `.w`, 4 between `.y` and `.z`, or 7 in the `get_3d_ground_elevation` line, so something there leaves no code. Declaration order,
+  scopes and the choice of loop counters (1,800 variants) don't touch this tie.
   Ruled out: about 13,000 variants (scopes, orders, one local per case, `?:` for the axle, struct locals, dead statements at every place, all groupings of the two switches, spellings of the copy).
-- **`update_gameplay_physics_modifications`** 0x4fde60: 7. Two slots exchanged: `damping.x` (-0x30) and the clamp's argument (-0x2c). `damping.x` needs three references in the last sort instead of four. Ruled out: some 70,000 variants, two
-  entries more or less at every pair of places.
 - **`euler_integrator`** 0x4fea10: 21. Eight slots of the axes' components exchanged. No declaration order gives fewer than three displaced variables, for eleven orders of the `w = 0` statements, both operand orders of the macros, arrays,
   a matrix or one shared vector instead of the four vectors.
 - **`calculate_friction`** 0x4ffc40 (4,032 bytes): 360, slots only. The version in src was chosen for its length, which the functions behind it need. The numbers of references agree with the original's order for every variable; what is
   left is the order inside groups of equal ones (20 to 23 displaced of 69). In the original `static_z_fmax` and `force` have the first two slots, and the unused temp of `-side` the one behind.
+  A model of the slot sort (ref/climb2, checked against 40 compiles without an error) says: with FR2's scopes the instructions come out right and every variable's number of references fits, but no declaration order does (21 or more
+  displaced variables). Two separate things are wrong. (1) `force` and `static_z_fmax` get the first two slots only if they are created 10 to 30 temps earlier; a block opened before the relaxation length's `if` does it, but FR2 has
+  three sibling blocks there and no such one. (2) With all named locals free, 6 to 12 of the 31 unnamed temps still stay out of place, with or without that block. Slot sharing doesn't explain either: these locals have no block recorded, so
+  they always get a slot of their own (OW `temps.c`, `AllocNewLocal`). The slot at -0x120 is used by no instruction and must belong to a dropped temp.
+  Ruled out: `x_fmax = MIN(x_fmax, max_lat_force)` and `z_fmax = MIN(z_fmax, max_long_force)` with the limits taken from them (FR2's registers say so, and the instructions stay right; 24 combinations), zeroes for the `dynamic_` values at the
+  top (FR2's line numbers have gaps there), one temp more or less anywhere (with and without savings), locals moved between function and `else` scope, macro forms and casts, and the splits of the forces, limits and products into several statements.
 
 ### 3dclip.c and 3deffect.c (object 127, two files, the border is at 0x44ad50): 6/10 and 28/29
 

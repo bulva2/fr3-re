@@ -1309,25 +1309,29 @@ void clear_physics_input_data(int physics_id, int full_clear)
 // FUNCTION: 0x4fde60
 void update_gameplay_physics_modifications(RIGID_BODY *rb)
 {
-	float force;
-	CAR_ENTITY *raw;
-	VECTOR damping;
-	VECTOR rotation;
-	VECTOR direction;
-	int in_water;
 	VECTOR velocity;
+	VECTOR direction;
+	VECTOR damping;
+	float force;
+	int in_water;
 	VECTOR offset;
+	VECTOR rotation;
 	PHYSICS_DATA *physics_data;
 
 	physics_data = PHYSICS_DATA_PTR(rb->id);
 	if (physics_data->use_gameplay_modification[GAMEPLAY_MODIFICATION_INCREASE_DAMPING] && rb->type == RIGID_BODY_TYPE_CAR)
 	{
 		float speed_factor;
+		float normalised_speed;
 		CAR_MODEL *car_model;
+		float speed;
+		CAR_ENTITY *raw;
 
 		raw = rb->en->data;
 		car_model = (CAR_MODEL *)raw->data_c0;
-		speed_factor = CLAMP(raw->speed / physics_max_damping_speed, 0.0f, 1.0f);
+		speed = raw->speed;
+		normalised_speed = speed / physics_max_damping_speed;
+		speed_factor = CLAMP(normalised_speed, 0.0f, 1.0f);
 		damping.x = (float)fabs(rb->body_data->angular_velocity[0].x);
 		damping.y = (float)fabs(rb->body_data->angular_velocity[0].y);
 		damping.z = (float)fabs(rb->body_data->angular_velocity[0].z);

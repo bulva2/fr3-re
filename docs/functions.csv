@@ -5959,7 +5959,7 @@ address,size,name,status,score
 0x004fd850,629,update_rigid_bodies,matching,100.00
 0x004fdad0,535,set_physics_input_data,matching,100.00
 0x004fdcf0,338,clear_physics_input_data,matching,100.00
-0x004fde60,1567,update_gameplay_physics_modifications,nonmatching,95.51
+0x004fde60,1567,update_gameplay_physics_modifications,matching,100.00
 0x004fe480,315,apply_forces,matching,100.00
 0x004fe5c0,459,add_dynamic_force,matching,100.00
 0x004fe790,626,resolve_forces,matching,100.00
