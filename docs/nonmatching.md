@@ -65,18 +65,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## netsys.c (src/modules5/network/pc/netsys.c): 16/18, two with swapped stack slots
-
-- `func_4331e0` (0x4331e0, 7 bytes): the first socket and the result machine swap `[ebp-0x10]` and `[ebp-0x14]`; all
-  else is identical. Ruled out: all declaration orders, one or two socket variables, nested/goto/early-return error paths,
-  `if/else` assignment of `server`. The ternary `server = !machine ? func_432330() : machine;` gives the right slots but
-  another block order.
-- `func_433980` (0x433980, 4 bytes): the hoisted `packet.data + 4` and `session->criteria` swap `[ebp-0x18]` and
-  `[ebp-0x20]`. Ruled out: declaration orders and scopes of `data`, locals for the two source pointers, `data += n` before or
-  after the copies, other spellings of the int writes, one shared length temporary.
-
-
-cgtrace.py (Dec 2026): func_433980 is only the slots of two hoisted invariants (`packet.data` -20, `session->name` -18, ours swapped). The slot sort gives the original's order with exactly one more 4-byte name of `packet` created among its 1-byte header fields; `*(int *)&packet.header.id` accesses, `(char)1` and 20,000 auto/hand spellings did not get there.
 ## d3dvert.c func_416bb0 / func_416d60 (twins): 5 instructions each
 
 `index_count = vertex_count = 0;` (one chained statement) fixed the index-buffer half (10 -> 5): the lock result is now pushed
