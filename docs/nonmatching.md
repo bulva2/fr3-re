@@ -139,6 +139,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | model.c `model_steering_input_system` (0x50f590) | 21 of 33 variables in the wrong slot, 9 bytes short behind the padding | FR2's locals, one per meaning, without the `result_` and `limited_` ones: plain `CLAMP`, `MIN` and `MAX` on the variable itself (also `*wheel_heading = CLAMP(*wheel_heading, -2.0f * steering_max, 2.0f * steering_max);`), `motion_vector`, `interpolant`, `wheel_input` and `t_value` at function scope, the others in a block of each `case`, `temp_steering` in the `slide` branch, and `else if` for the three ways of returning |
 | 3dclip.c `insert_hither_vertex`, `insert_yonder_vertex` (0x449c40, 0x449f30) | 28 instructions each, the conversion of `alpha` in the wrong slot; no declaration order could give it | the deltas from the values already read (`fog_delta = fog - vertex1->fog;`), `vertex->x = vertex2->x + (float)((vertex2->x - vertex1->x) * t);` with the start value first (the same for y, u, v), `t` assigned in the body. `alpha_value` is calculated between x and y, and the last biases are added after `specular`; that order and the declaration order come from a search |
 | model.c `model_input_system` (0x50d7a0) | 27 of 35 variables in the wrong slot | plain `CLAMP` and `MAX` stored straight through the pointer or member (`*gear = CLAMP(*gear, -1, ...)`, `*accelerator = MAX(...)`) without `result_` locals; the clutch test joined with `\|\|`, working branch first; `inc` and `temp` in their blocks; FR2's `signed_resolution` and `unsigned_resolution` for 127 and 255, and each position scaled in place (`accelerator_position *= unsigned_resolution;`) |
+| trackele.c `get_3d_ground_last_elevation_vertex_colour` (0x466f60) | 139 instructions, slots and some registers | FR2's structure with a single return: `if (cache->object && cache->surface) { ...; if (geometry->flags & GEOMETRY_HAS_COLOURS) { ... } } return vertex_colour;`, which gives `vertex_colour` one use less than the colours. In all three sections the three colours are read before the interpolant, and the clamped values have locals of their own (`red_limited = CLAMP(red, 0.0f, 255.0f);`). The scopes come from a search (`source uncertain`) |
 
 ## BSS layout model (Watcom C front end)
 
@@ -211,15 +212,11 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
 - Evening of Dec 27 2026: 5 displaced variables at best (8 in src/), over about 180 forms with the right code. By the slot model no single temp more or fewer, no other weight of one value and no move of one vector's components
   gives 0, so at least two things are off. `origin` as four floats keeps the code (as in streak.c, see CLAUDE.md: `VECTOR`s whose address isn't taken); the other vectors as floats change it with the present declaration order.
 
-## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
+## trackele.c (object 140, src/modules5/track/trackele.c): 10/11
 
 - `get_3d_ground_elevation` (0x4676f0): 29 of 473 instructions, slots and two registers (`x_step`, `z_step` swapped). `cgtrace.py --solve` gives 0 with another order of the
   stack temps, but no single change does. The offline model (validated) finds no order of the declarations better than 6 pairs in the wrong order in a million tries, so a
   temp or a scope is missing.
-- `get_3d_ground_last_elevation_vertex_colour` (0x466f60): the right instructions, slots and some registers wrong. `vertex_colour` has to come after `blue`, `green` and `red`.
-- Evening of Dec 27 2026, `get_3d_ground_last_elevation_vertex_colour`: every instruction and register right, two variables in the wrong slots, with FR2's structure and one return: `if (cache->object && cache->surface) { ...;
-  if (geometry->flags & GEOMETRY_HAS_COLOURS) { everything } } return vertex_colour;`. That gives `vertex_colour` one use less than `blue`, `green` and `red`, so it comes after them. The three sections are equal, each with its own
-  distances, interpolant, r, g and b. Left: the order of the distances against the clamps' temps (all with equal savings). Worse in the model: section variables shared at function scope, locals inside the `if`s, early returns, other clamp forms.
 - `get_3d_ground_elevation`: `colours` needs exactly one more use that leaves no code; with it all slots can be right (found only with a dead `colours = NULL;`). A second register tie remains at the end of the loop and in the
   `*height` copy behind it (9 instructions).
 
