@@ -315,15 +315,18 @@ int get_text_tab_limited_sub_string(wchar *sub_string, wchar *string, wchar **ne
 	s = string;
 	d = sub_string;
 	*next_ptr = 0;
-	while (*s != '\t')
+	while (1)
 	{
+		if (*s == '\t')
+		{
+			*next_ptr = s + 1;
+			*d = 0;
+			break;
+		}
 		if (!*s)
-			goto done;
+			break;	/* original bug: the last piece isn't terminated, it keeps the end of a longer earlier one */
 		*d++ = *s++;
 	}
-	*next_ptr = s + 1;
-	*d = 0;
-done:
 	return 1;
 }
 
