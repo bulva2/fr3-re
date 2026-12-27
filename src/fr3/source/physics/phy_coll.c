@@ -1157,35 +1157,36 @@ void rewind_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, VE
 void resolve_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, VECTOR *position, VECTOR *entry_point,
 	VECTOR *collision_normal, float delta_time)
 {
-	int push_rb1 = 1;
-	int push_rb2 = 1;
-	VECTOR relative_point1;
 	VECTOR relative_point2;
-	VECTOR velocity1;
 	VECTOR velocity2;
-	VECTOR delta_velocity;
-	VECTOR point1;
 	VECTOR point2;
-	VECTOR cross_result;
-	VECTOR inertia_result;
-	VECTOR impulse_force1;
 	VECTOR impulse_force2;
-	VIEWPOINT inertia_tensor1;
+	float impulse_numerator2;
+	float one_over_delta_time;
+	VECTOR impulse_force1;
 	VIEWPOINT inertia_tensor2;
 	float impulse_numerator1;
-	float impulse_numerator2;
-	float impulse_denominator1;
-	float impulse_denominator2;
-	float impulse_denominator;
-	float one_over_impulse_denominator;
-	float one_over_delta_time;
-	float normal_test;
-	float impulse_magnitude1;
-	float impulse_magnitude2;
-	float limited;
 	VECTOR interpolant;
+	float limited;
+	float normal_test;
 	VECTOR temp;
-	VECTOR result;
+	VECTOR delta_velocity;
+	VECTOR point1;
+	int push_rb2 = 1;
+	float impulse_denominator1;
+	VIEWPOINT inertia_tensor1;
+	float impulse_denominator2;
+	VECTOR inertia_result;
+	float impulse_denominator;
+	float impulse_magnitude2;
+	int push_rb1 = 1;
+	float one_over_impulse_denominator;
+	VECTOR velocity1;
+	float temp_y;
+	float impulse_magnitude1;
+	VECTOR relative_point1;
+	VECTOR cross_result;
+	float sign;
 
 	if (rb1 && rb1->type == RIGID_BODY_TYPE_VEHICLE && rb2->type != RIGID_BODY_TYPE_VEHICLE && rb2->mass < 2000.0f)
 		push_rb1 = 0;
@@ -1241,15 +1242,16 @@ void resolve_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, V
 		impulse_denominator = 0;
 		if (rb1)
 			impulse_denominator = rb1->inverse_mass;
-		one_over_delta_time = 1.0f / delta_time;
 		impulse_denominator += rb2->inverse_mass;
-		impulse_denominator = impulse_denominator1 + impulse_denominator2 + impulse_denominator;
+		impulse_denominator += impulse_denominator1 + impulse_denominator2;
 		one_over_impulse_denominator = 1.0f / impulse_denominator;
+		one_over_delta_time = 1.0f / delta_time;
 		if (rb1)
 		{
 			impulse_magnitude1 = impulse_numerator1 * one_over_impulse_denominator;
 			limited = 1.0f - (float)exp(-(float)fabs(impulse_magnitude1) / physics_max_car_collision_force);
-			impulse_magnitude1 = SIGN(impulse_magnitude1) * physics_max_car_collision_force * limited;
+			sign = SIGN(impulse_magnitude1);
+			impulse_magnitude1 = sign * physics_max_car_collision_force * limited;
 			VECTOR_SCALE(impulse_force1, *collision_normal, impulse_magnitude1);
 			if (rb1->type == RIGID_BODY_TYPE_VEHICLE)
 			{
@@ -1257,8 +1259,8 @@ void resolve_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, V
 					VECTOR_SET(interpolant, physics_player_spinability_factor[0], physics_player_spinability_factor[1], physics_player_spinability_factor[2], 0);
 				else
 					VECTOR_SET(interpolant, physics_spinability_factor[0], physics_spinability_factor[1], physics_spinability_factor[2], 0);
-				VECTOR_MULTIPLY(result, impulse_force1, interpolant);
-				impulse_force1.y = result.y;
+				temp_y = impulse_force1.y * interpolant.y;
+				impulse_force1.y = temp_y;
 				VECTOR_SUBTRACT(temp, point1, rb1->world_centre_of_gravity);
 				VECTOR_MULTIPLY(temp, temp, interpolant);
 				VECTOR_ADD(point1, rb1->world_centre_of_gravity, temp);
@@ -1267,9 +1269,10 @@ void resolve_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, V
 				func_4fe5c0(&point1, &impulse_force1, one_over_delta_time, FORCE_TYPE_VEHICLE_COLLISION, rb1);
 		}
 		{
-			impulse_magnitude2 = impulse_numerator2 * one_over_impulse_denominator;
+			impulse_magnitude2 = one_over_impulse_denominator * impulse_numerator2;
 			limited = 1.0f - (float)exp(-(float)fabs(impulse_magnitude2) / physics_max_car_collision_force);
-			impulse_magnitude2 = SIGN(impulse_magnitude2) * physics_max_car_collision_force * limited;
+			sign = SIGN(impulse_magnitude2);
+			impulse_magnitude2 = sign * physics_max_car_collision_force * limited;
 			VECTOR_SCALE(impulse_force2, *collision_normal, impulse_magnitude2);
 			if (rb2->type == RIGID_BODY_TYPE_VEHICLE)
 			{
@@ -1277,8 +1280,8 @@ void resolve_rigid_body_rigid_body_collision(RIGID_BODY *rb1, RIGID_BODY *rb2, V
 					VECTOR_SET(interpolant, physics_player_spinability_factor[0], physics_player_spinability_factor[1], physics_player_spinability_factor[2], 0);
 				else
 					VECTOR_SET(interpolant, physics_spinability_factor[0], physics_spinability_factor[1], physics_spinability_factor[2], 0);
-				VECTOR_MULTIPLY(result, impulse_force2, interpolant);
-				impulse_force2.y = result.y;
+				temp_y = impulse_force2.y * interpolant.y;
+				impulse_force2.y = temp_y;
 				VECTOR_SUBTRACT(temp, point2, rb2->world_centre_of_gravity);
 				VECTOR_MULTIPLY(temp, temp, interpolant);
 				VECTOR_ADD(point2, rb2->world_centre_of_gravity, temp);
