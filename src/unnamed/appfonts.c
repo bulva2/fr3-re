@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <gamepool.h>
 #include <fontsys.h>
+#include <texfont.h>
 #include <wstring.h>
 
 #define NUMBER_OF_FONTS 6
@@ -10,9 +11,6 @@
 
 extern void initialise_font_system(int font_count);
 extern void set_ui_system_font_names_array(wchar_t **font_name_array, int size);
-extern void func_41e630(char *base_filename, char *data_filename);
-extern void func_41e670(void);
-extern void func_41e680(MEMORY_POOL pool, int font, char *name, int x, int y, int size, float scale, int z);
 
 wchar_t *application_font_names[NUMBER_OF_FONTS] =
 {
@@ -53,14 +51,14 @@ void initialise_application_fonts(void)
 
 	initialise_font_system(NUMBER_OF_FONTS);
 	set_ui_system_font_names_array(application_font_names, NUMBER_OF_FONTS);
-	func_41e630("fonts\\czech\\fontbase.dat", "fonts\\czech\\fontdata.dat");
+	begin_font_loading_system("fonts\\czech\\fontbase.dat", "fonts\\czech\\fontdata.dat");
 	for (loop = 0; loop < NUMBER_OF_FONTS; loop++)
 	{
 		char name[64];
 
 		wchar_to_char(name, application_font_names[loop]);
-		func_41e680(get_game_memory_pool(FONT_MEMORY_POOL), loop, name, x[loop], 0, sizes[loop], scales[loop], 0);
+		load_font(get_game_memory_pool(FONT_MEMORY_POOL), loop, name, x[loop], 0, sizes[loop], scales[loop], 0);
 	}
-	func_41e670();
+	end_font_loading_system();
 	set_font_type(1);
 }
