@@ -1703,10 +1703,12 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	if (rb->type == RIGID_BODY_TYPE_CAR)
 	{
 		DATABASE_TYRE *tyre_data;
-		float max_correction = 0.0f;
-		int spring_stopped = 0;
+		float max_correction;
+		int spring_stopped;
 		float max_position;
 
+		spring_stopped = 0;
+		max_correction = 0.0f;
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		{
 			float position = rb->collision_points[loop].position[0].y;
