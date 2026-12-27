@@ -219,3 +219,12 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - **Four or eight free floats can reach almost any slot layout**, so a first 0 with scattered declarations proves little. Keep the four together as one block, in x..w or w..x order, and climb over the other declarations.
 - The clue came from the slot model (`Fit` in `fit.py`, with `KEEP=1` for the source's scopes): climb over *changes to the ranks* instead of source text and see what all solutions have in common. Here `position` had to rank below `new_position` in every one.
 - `autotool.py` stopped (12 of 16 orders predicted), but `fj` from `fit.py` still works on such a function when each result is compiled: 700 spellings with fitted declaration order in 15 seconds.
+
+## db_tyre.c `initialise_tyre_database` (Dec 27 2026): a register tie, solved
+
+- **An `if`/`else` on a tag was a `switch` with `default:` written first.** Same instructions, but the allocator's queue changes, and a loop in a *different* case got its registers right. `case` first and `if (tag == ...)` were 51 instructions off.
+  Try it on every two-way test of a call's result before anything else.
+- **Tens of thousands of variants can be five.** 856 of 900 variants with the best score had the same allocator queue (`Function.created` in cgtrace.py): count the distinct queues before searching on. The order of the `case`s didn't change the queue at all.
+- **`cgtrace.py --solve` only tries near moves in a big function.** Forcing the one suspected move (`('conflicts', 0, from, to)`) gave 0 at once, which proved that nothing else was wrong.
+- Any entry added to the queue reshuffled at least 68 ties, so with one tie left the original has the *same* entries: vary the structure (branches, `switch`, scopes), not the number of locals.
+- The queue's values that live across blocks come from an earlier sort by weighted reference counts (`mylog.py` prints them). It showed which value was in the wrong place; the fix came from varying the structure of the case that value belongs to.

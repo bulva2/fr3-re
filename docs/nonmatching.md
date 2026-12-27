@@ -65,43 +65,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## initialise_tyre_database (0x521e50, src/fr3/source/database/db_tyre.c)
-
-The rest of db_tyre.c matches. Three changes bring the init to one differing loop, but that loop makes it 7 bytes
-too long, which pushes every later function past a 16-byte boundary (0/14 instead of 13/14), so they're not applied:
-
-1. Both row loops with flat indexing: `lateral_combined_values[0][index * NUMBER_OF_LATERAL_COLUMNS + column]`,
-   and the same for longitudinal (`[0][index * N]` for column 0, `[0][index * N + column]` in the inner loop).
-   That gives the original's strength reduction (row start/end offsets, counter in `[ebp-0x20]`) exactly.
-2. The SOUND_INFO case moved to the end of the switch, after WIDTH, keeping TYPE/END first and the rest
-   alphabetical. That fixes the TYPE case (`index` in ESI), the sound registers (type in EDI and
-   `[ebp-0x24]`, count in `[ebp-0x28]`), the frame size and the camber loop.
-3. Then only VERTICAL_LOAD's loop is left: ours computes `lea eax,[edx*4]` after the float call and loads the
-   counter late; the original loads `[ebp-0x20]` into EDI before the call and stores `fstp [eax+edx*4]`. CAMBER_THRUST,
-   with identical source, matches. Ruled out: moving VERTICAL_LOAD to every case position, function-scope `point`
-   (for one, two or all three loops), `unsigned point`, a pointer local (right length but loads too early), an
-   index expression in the subscript, a float temp, `do`/`while` loops, `!=`/`<=`/`++index`, a separate counter.
-4. Why (Open Watcom cg source, `bld/cg`): the subscript is an explicit `SHL point,2 => T` until after register
-   allocation; `BuildIndex` (sib.c, in `PostOptimize`) folds it into `[base+edx*4]` only if EDX survives to the
-   store. In the camber loop `point` is allocated before `T` (T takes EDX too, the base gets EAX, fold works). In the
-   vertical loop `T` comes first and takes EAX, so the base gets EDX and the fold fails. The order comes from
-   `AssignConflicts` sorting conflicts by savings with `ShellSort` (cgsrtlst.c), which is unstable: tied conflicts
-   are ordered by the size and order of the whole list, not by anything local to the loop. Also limited global bits
-   (`AssignGlobalBits`) put conflicts ON_HOLD by a savings-sorted temp list. Removing any one of a dozen unrelated
-   cases flips it; no code-neutral rewrite found does. Ruled out as well (Dec 2026): 12,779 case and
-   declaration orders (annealing), merging loop locals into shared function-scope ones (63 combinations), every
-   spelling of the TYPE case and of the malloc/memset sizes, `register`, casts on `point`, int locals in other
-   cases, adding extra cases, 8 single-flag changes, Open Watcom 1.0/1.1 (same output). Next step if resumed: build
-   a cg that prints the sorted conflict list (savings, names) and see what the original's list must have been.
-
-   Dec 21 2026, with cgtrace.py: after changes 1 and 2 as reconstructed then (56 instructions differ: TYPE case index
-   ESI/EDI, the vertical loop, both row loops' strength reduction), `cgtrace.py --solve` reaches 0 by reordering the
-   register queue and asks for "one more temp" of savings 100520 or 92920 near the END/CAMBER_THRUST cases. Not found
-   yet: dead stores there (index/tag/new_element), FR2's function-scope locals (`value` for every `point`, `slip_loop`
-   for `column`, `new_element`/`inherit_tyre` at function scope; ~3,000 searchsrc.py combinations). FR2's locals are
-   file_ptr, tag, current_tyre, value, index, slip_loop, new_element, inherit_tyre, inherit_name, and block-scoped
-   sample_index, index, number. Next: reproduce the exact one-loop state first, then dead stores near the hinted lines.
-
 ## db_body.c (object 539, 0x51df00-0x51ee45): 11/14
 
 Names and structs from FR2's db_body.c; FR3-only functions have our names. Left: `initialise_body_database`,
@@ -196,6 +159,7 @@ search's declaration orders.
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| db_tyre.c `initialise_tyre_database` | one loop with `lea r,[x*4]` where its twin has a scaled index, a register tie decided by the whole function | the *other* case's `if (tag != FILE_TAG_VALUE) ... else` is a `switch` with `default:` first; with flat indexing in both row loops, SOUND_INFO as the last case and `new_element` at function scope |
 | ui_ntgli.c `update_net_game_list` | one register, 4 instructions | `if (search) { ... } else ...` instead of the early return, `i` declared before `number` |
 | viewport.c `get_ui_viewport_outcode` | 9 instructions | each float's bits in an `unsigned int` of its own, shifted and masked in place |
 | replay.c `record_model_user_inputs` | 12 stack slots | declarations separate from the assignments, one flag at function scope, then the declaration order |

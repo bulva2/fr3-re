@@ -6433,7 +6433,7 @@ address,size,name,status,score
 0x00521d40,6,get_material_database,matching,100.00
 0x00521d50,55,get_database_material_data,matching,100.00
 0x00521d90,182,get_database_material_data_from_sub_object_id,matching,100.00
-0x00521e50,1422,initialise_tyre_database,nonmatching,79.32
+0x00521e50,1422,initialise_tyre_database,matching,100.00
 0x005223e0,10,deinitialise_tyre_database,matching,100.00
 0x005223f0,139,destroy_tyre_database_element,matching,100.00
 0x00522480,31,get_tyre_vertical_load,matching,100.00

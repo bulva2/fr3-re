@@ -30,6 +30,7 @@ void initialise_tyre_database(void)
 	TAG_MEMORY_FILE *file_ptr;
 	DATABASE_TYRE *current_tyre;
 	int index;
+	LINKED_LIST_ELEMENT *new_element;
 	char inherit_name[DATABASE_NAME_LENGTH];
 
 	new_tyre_database = create_linked_list("Tyre Database", sizeof(DATABASE_TYRE), destroy_tyre_database_element,
@@ -45,8 +46,6 @@ void initialise_tyre_database(void)
 			int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
-				LINKED_LIST_ELEMENT *new_element;
-
 				case FILE_TAG_TYPE:
 					new_element = create_linked_list_element(new_tyre_database, index, 0, 0);
 					insert_linked_list_element_into_linked_list(new_element, new_tyre_database, NULL);
@@ -89,7 +88,8 @@ void initialise_tyre_database(void)
 						int column;
 
 						for (column = 0; column < NUMBER_OF_LATERAL_COLUMNS; column++)
-							current_tyre->lateral_combined_values[index][column] = get_next_file_float(file_ptr);
+							current_tyre->lateral_combined_values[0][index * NUMBER_OF_LATERAL_COLUMNS + column] =
+								get_next_file_float(file_ptr);
 					}
 					break;
 				case FILE_TAG_LONGITUDINAL_COMBINED_VALUES:
@@ -102,10 +102,11 @@ void initialise_tyre_database(void)
 					{
 						int column;
 
-						current_tyre->longitudinal_combined_values[index][0] = get_next_file_float(file_ptr);
+						current_tyre->longitudinal_combined_values[0][index * NUMBER_OF_LONGITUDINAL_COLUMNS] =
+							get_next_file_float(file_ptr);
 						for (column = 1; column < NUMBER_OF_LONGITUDINAL_COLUMNS; column++)
-							current_tyre->longitudinal_combined_values[index][column] = longitudinal_value =
-								get_next_file_float(file_ptr);
+							current_tyre->longitudinal_combined_values[0][index * NUMBER_OF_LONGITUDINAL_COLUMNS + column] =
+								longitudinal_value = get_next_file_float(file_ptr);
 					}
 					break;
 				case FILE_TAG_MASS:
@@ -127,41 +128,6 @@ void initialise_tyre_database(void)
 				case FILE_TAG_ROLLING_RESISTANCE:
 					current_tyre->rolling_resistance = get_next_file_float(file_ptr);
 					break;
-				case FILE_TAG_SOUND_INFO:
-				{
-					int type;
-
-					if (!current_tyre->sound_info)
-					{
-						TYRE_SOUND_INFO *sound_info = safe_malloc_aligned_memory(get_game_memory_pool(TYRE_MEMORY_POOL),
-							sizeof(TYRE_SOUND_INFO), 0);
-						memset(sound_info, 0, sizeof(TYRE_SOUND_INFO));
-						current_tyre->sound_info = sound_info;
-					}
-					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-					type = get_next_file_enum(file_ptr, tyre_sample_type_names, NUMBER_OF_TYRE_SAMPLE_TYPES);
-					if (get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE) != FILE_TAG_VALUE)
-					{
-						int copy_type = get_next_file_enum(file_ptr, tyre_sample_type_names, NUMBER_OF_TYRE_SAMPLE_TYPES);
-						memcpy(current_tyre->sound_info->curve[type], current_tyre->sound_info->curve[copy_type],
-							sizeof(current_tyre->sound_info->curve[type]));
-						current_tyre->sound_info->volume[type] = current_tyre->sound_info->volume[copy_type];
-					}
-					else
-					{
-						int number_of_points = get_next_file_int(file_ptr);
-						int i;
-
-						for (i = 0; i < number_of_points; i++)
-						{
-							int point = get_next_file_int(file_ptr);
-							current_tyre->sound_info->curve[type][point] = get_next_file_float(file_ptr);
-						}
-						get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
-						current_tyre->sound_info->volume[type] = get_next_file_float(file_ptr);
-					}
-					break;
-				}
 				case FILE_TAG_TYRE_GRIP_DEPTH:
 					current_tyre->tyre_grip_depth = get_next_file_float(file_ptr);
 					break;
@@ -184,6 +150,47 @@ void initialise_tyre_database(void)
 				case FILE_TAG_WIDTH:
 					current_tyre->width = get_next_file_float(file_ptr);
 					break;
+				case FILE_TAG_SOUND_INFO:
+				{
+					int type;
+
+					if (!current_tyre->sound_info)
+					{
+						TYRE_SOUND_INFO *sound_info = safe_malloc_aligned_memory(get_game_memory_pool(TYRE_MEMORY_POOL),
+							sizeof(TYRE_SOUND_INFO), 0);
+						memset(sound_info, 0, sizeof(TYRE_SOUND_INFO));
+						current_tyre->sound_info = sound_info;
+					}
+					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+					type = get_next_file_enum(file_ptr, tyre_sample_type_names, NUMBER_OF_TYRE_SAMPLE_TYPES);
+					switch (get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE))
+					{
+						default:
+						{
+							int copy_type = get_next_file_enum(file_ptr, tyre_sample_type_names, NUMBER_OF_TYRE_SAMPLE_TYPES);
+
+							memcpy(current_tyre->sound_info->curve[type], current_tyre->sound_info->curve[copy_type],
+								sizeof(current_tyre->sound_info->curve[type]));
+							current_tyre->sound_info->volume[type] = current_tyre->sound_info->volume[copy_type];
+							break;
+						}
+						case FILE_TAG_VALUE:
+						{
+							int number_of_points = get_next_file_int(file_ptr);
+							int i;
+
+							for (i = 0; i < number_of_points; i++)
+							{
+								int point = get_next_file_int(file_ptr);
+								current_tyre->sound_info->curve[type][point] = get_next_file_float(file_ptr);
+							}
+							get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+							current_tyre->sound_info->volume[type] = get_next_file_float(file_ptr);
+							break;
+						}
+					}
+					break;
+				}
 				default:
 #line 394 "\fr3\source\database\db_tyre.c"
 					set_error_location(__FILE__, __LINE__, 0); error_printf("DB_TYRE: unknown data file tag %d", tag);

@@ -7327,7 +7327,7 @@ address,name,kind,first seen
 0x00591340,_network_variables_initialised,data,src\unnamed\netvar.c
 0x00591344,_any_sample_type_names,data,src\unnamed\anysound.c
 0x0059138c,_engine_sample_type_names,data,src\fr3\source\database\db_crsnd.c
-0x005913b4,_tyre_sample_type_names,data,src\unnamed\carsound.c
+0x005913b4,_tyre_sample_type_names,data,src\fr3\source\database\db_tyre.c
 0x005913f0,_tyre_sample_max_volumes,data,src\unnamed\carsound.c
 0x0059142c,_surface_sounds,data,src\unnamed\carsound.c
 0x00591648,_car_sounds_initialised,data,src\unnamed\carsound.c
