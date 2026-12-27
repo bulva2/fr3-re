@@ -80,7 +80,7 @@ address,size,name,status,score
 0x00404d60,875,_tr_align,matching,100.00
 0x004050d0,579,_tr_flush_block,matching,100.00
 0x00405320,157,_tr_tally,matching,100.00
-0x004053c0,1441,compress_block,nonmatching,95.50
+0x004053c0,1441,compress_block,matching,100.00
 0x00405970,112,set_data_type,matching,100.00
 0x004059e0,27,bi_reverse,matching,100.00
 0x00405a00,154,bi_flush,matching,100.00

@@ -8,6 +8,7 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 
 | Function | What is uncertain | Doubt |
 |---|---|---|
+| zlib trees.c `compress_block` (0x4053c0) | `if (isgraph(lc)) { }` where stock zlib has `Tracecv(isgraph(lc), ...)`. Any unused `(unsigned char)lc` there gives the same bytes | low: FR2 has extra lines at the same place, but what they said is a guess |
 | 3dgeobuf.c `add_geometry_slot` (0x448cd0) | the order of the four `= 0` statements, and `&object_slots[number_of_geometry_slots - 1]` as the result | low |
 | 3dshadow.c `draw_3d_shadow` (0x447d90) | the second local for the result of SetViewport | low |
 | 3dobjvb.c `create_object_3d_database_buffers` (0x443560) | the includes `gameflow.h` and `camera.h`: only there to put the compiler on the right side of the `imul`/shift edge (tools/incsweep.py) | high: an engine file wouldn't include game headers |

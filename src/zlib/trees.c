@@ -4,7 +4,7 @@
  */
 
 /* ALTERED from the original zlib 1.1.3 for FR3-RE (not the original software; see README.md here):
-   one send_code() call written out; "// FUNCTION:" address markers added. */
+   the test of one trace message kept; "// FUNCTION:" address markers added. */
 
 /*
  *  ALGORITHM
@@ -38,9 +38,7 @@
 
 #include "deflate.h"
 
-#ifdef DEBUG
-#  include <ctype.h>
-#endif
+#include <ctype.h> /* zlib: only #ifdef DEBUG */
 
 /* ===========================================================================
  * Constants
@@ -1100,9 +1098,11 @@ local void compress_block(s, ltree, dtree)
         dist = s->d_buf[lx];
         lc = s->l_buf[lx++];
         if (dist == 0) {
-            /* zlib: send_code(s, lc, ltree); this spelling is 1258 bytes closer to FR3 */
-            { ct_data *t = &ltree[lc]; send_bits(s, t->Code, t->Len); }
-            Tracecv(isgraph(lc), (stderr," '%c' ", lc));
+            send_code(s, lc, ltree); /* send a literal byte */
+            /* zlib: Tracecv(isgraph(lc), (stderr," '%c' ", lc)); which is nothing without DEBUG. FR3 still has the test,
+               without a body (source uncertain, docs/uncertain-matches.md) */
+            if (isgraph(lc)) {
+            }
         } else {
             /* Here, lc is the match length - MIN_MATCH */
             code = _length_code[lc];

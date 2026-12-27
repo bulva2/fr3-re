@@ -5,35 +5,6 @@ Functions that match, but whose source is a guess, are in [uncertain-matches.md]
 Every function must end byte-identical. This lists the ones that don't yet, with what has been ruled out, so nobody
 repeats it.
 
-## `compress_block` (0x4053c0, zlib trees.c): stack slots
-
-Instructions identical; two pairs of 4-byte stack slots swapped: `lx`/`dtree` (original lx at ebp-0x1c, dtree at
--0x18) and the two live ranges of `code` (length code -0x10, distance code -0xc in the original). Getting there:
-the literal `send_code(s, lc, ltree)` must be `{ ct_data *t = &ltree[lc]; send_bits(s, t->Code, t->Len); }`, which
-stops our compiler tail-merging two identical send_bits blocks (0x60 bytes). Ruled out for the slots: all 120
-orders of the five local declarations, renaming `lx`/`dtree`, ANSI vs K&R header, parameter declaration order,
-separate variables for the two `code`/`extra` uses, the same temp pattern on the other send_code calls, `register`,
-`lx` assigned instead of initialised. Moving the temp `t` to function scope does move slots (but breaks other code).
-
-Dec 2026, from cgtemps.py (the ShellSort model is exact for this function, 276 temps): the six 4-byte slots are
-cross-block temps that each get a new location in sorted-list order. Ours: a temp (id167) -8, named `code` -0xc (length
-code), compiler temp id177 -0x10 (distance code), `ltree` -0x14, `lx` -0x18, `dtree` -0x1c; the original needs id177 before
-`code` and `dtree` before `lx`. No list with one temp removed, two removed, one inserted or two inserted (sizes 1/2/4,
-every position) sorts that way, so the original's temp list differs by more than a small edit here. Not tried yet:
-the length code as a compiler temp and the distance code as the named one (inlining `_length_code[lc]` changes code).
-
-Dec 23 2026: 10 of 378 instructions by objdis.py. `cgtrace.py --solve` gives 0 by reordering the stack temps alone. FR2's locals are the stock ones in the stock order
-(dist, lc, lx, code, extra), so what solved huft_build doesn't apply. The offline model of the temp sorting (exact here) says ours lacks temps; any one of these gives the
-original's slots: one more temp with savings of about 120 or more; one more split web created before `code`'s; 6, 15 or 16 temps without savings in one place; 2 more temps in each
-of the three send_code()s of the loop. Removing temps never helps. No source form that creates them was found.
-Ruled out with the current flags (`-ol+` included), nothing below 10: scopes and declaration orders of all five locals (1,344), own variables for the distance half, `len`/`val` at
-function scope; put_short/put_byte spellings (1,680), send_code spellings (3,456), Assert conditions left in as code without effect (5,000), table lookups written again instead of
-`code`/`extra` (16,200); climbs over types, loop forms, d_code forms, buffer reads and send_bits statements (70,000); the branches swapped, `while`/`for`, END_BLOCK written out (3,240);
-about 80 flag changes; declarations, macros or typedefs in front of the function.
-`send_code(s, lc, ltree)` with `int extra;` declared inside the else block also has the right instructions (18 differ, slots only), so the literal's pointer isn't the only way.
-
-Also ruled out for compress_block: 96 send_bits/put_short macro variants (1.1.x/1.2.x spellings, casts, no `len`/`val` temps), 256 combinations of small statement edits (all compile identically), the temp pointer in the send_code macro for every call site, `-d2` (changes code). **The C++ compiler is out:** 11.0c `wpp386` (cpp_binnt.zip, same flags, ANSI-fied source) drops the call to the empty `tr_static_init`, which the original keeps; zlib was compiled as C.
-
 ## Stack-slot search, round 3 (compress_block, and huft_build before it was solved)
 
 Measured with `tools/slotscore.py` (wrong slots, code shape kept identical). huft_build starts at 23/38 wrong slots:
@@ -89,6 +60,7 @@ search's declaration orders.
 
 | Function | Symptom | Fix |
 | --- | --- | --- |
+| zlib trees.c `compress_block` | two pairs of stack slots swapped, open since the start (some 90,000 variants) | stock code, with the test of its trace message left in: `if (isgraph(lc)) { }` behind `send_code(s, lc, ltree)`. Found from FR2's line numbers (tools/mdebug.py: the index of a `$LM` label is the source line): FR2 has more lines than stock zlib in that branch only |
 | db_tyre.c `initialise_tyre_database` | one loop with `lea r,[x*4]` where its twin has a scaled index, a register tie decided by the whole function | the *other* case's `if (tag != FILE_TAG_VALUE) ... else` is a `switch` with `default:` first; with flat indexing in both row loops, SOUND_INFO as the last case and `new_element` at function scope |
 | ui_ntgli.c `update_net_game_list` | one register, 4 instructions | `if (search) { ... } else ...` instead of the early return, `i` declared before `number` |
 | viewport.c `get_ui_viewport_outcode` | 9 instructions | each float's bits in an `unsigned int` of its own, shifted and masked in place |

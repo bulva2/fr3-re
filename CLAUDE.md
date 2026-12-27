@@ -168,7 +168,7 @@ Worked:
 - zlib map: objects 7-18 are adler32, compress (only compress2), crc32, uncompr, deflate, trees, zutil, inflate,
   infblock, inftrees, infcodes, infutil, inffast (src/zlib/). `zutil.h` routes ZALLOC/ZFREE to
   `safe_malloc_aligned_memory`/`safe_free` on `zlib_memory_pool`; `zlib.h` has Razorworks' 44-byte z_stream;
-  allocator-default code and `zfree` checks are removed. Everything matches except trees.c's compress_block (slots only).
+  allocator-default code and `zfree` checks are removed. Everything matches.
 - `tools/addmarkers.py <file> name=0xaddr ...` inserts markers; `tools/flagsweep.py <file> "<flags with {a|b}>"`
   scores a file under many flag sets; `tools/trysrc.py` accepts `@file` snippets for long functions.
 - `?:` and `if`/`else` compile differently in Watcom: a ternary assignment can go through a stack temporary.
@@ -1164,6 +1164,8 @@ Worked:
   logical declarations). Look at the twin function in another file first (ui_load.c has the same bar). Colour bytes in plain r, g, b, a order.
 - **tool.c, Dec 27 2026:** `int flag = a == b;` gives `and ebx, 0xff`, `(unsigned char)(a == b)` gives `xor ebx, ebx; mov bl, cl`; each choice also moves registers far away. Two good variants that are wrong in *different* cases of a
   `switch`: combine their cases (12 and 12 to 3 to 0, after 200,000 blind ones).
+- **trees.c `compress_block`, Dec 27 2026:** FR2's stabs have **line numbers**: the index of a `$LM` label in `.mdebug` is its source line (st 5, `index & 0xfffff`). Compare the gaps between statements with ours:
+  extra lines show where the source had something that left no code. There it was one branch, and the test of a trace message without its body (`if (isgraph(lc)) { }`) fixed the slots after 90,000 blind variants.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

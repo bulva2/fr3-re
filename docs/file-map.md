@@ -20,7 +20,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 8b | `401da0-401eb8` | 2 | 2 | ? | zlib/crc32.c |
 | 9 | `401ec0-401f3b` | 1 | 1 | ? | zlib/uncompr.c |
 | 10 | `401f40-40381b` | 18 | 18 | ? | zlib/deflate.c |
-| 11 | `403820-405bc4` | 21 | 20 | ? | zlib/trees.c |
+| 11 | `403820-405bc4` | 21 | 21 | ? | zlib/trees.c |
 | 12 | `405bd0-405c37` | 5 | 5 | ? | zlib/zutil.c |
 | 13 | `405c40-406408` | 8 | 8 | ? | zlib/inflate.c |
 | 14 | `406410-4073fc` | 6 | 6 | ? | zlib/infblock.c |
