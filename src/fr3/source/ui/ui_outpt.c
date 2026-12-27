@@ -20,18 +20,18 @@ void add_ui_data_item_to_data_output(UI_DATA_OUTPUT_STRUCT *data_output_ptr, int
 	UI_DATA_STRUCT *data_item;
 	int add_index = data_output_ptr->num_data_items;
 	int replace = 0;
-	UI_DATA_STRUCT *array = data_output_ptr->ui_data_array;
 	int item_index;
 
 	for (item_index = 0; item_index < data_output_ptr->num_data_items; item_index++)
 	{
-		if (array[item_index].option_enum == option_enum)
+		data_item = &data_output_ptr->ui_data_array[item_index];
+		if (data_item->option_enum == option_enum)
 		{
 			add_index = item_index;
 			replace = 1;
 		}
 	}
-	data_item = &array[add_index];
+	data_item = &data_output_ptr->ui_data_array[add_index];
 	data_item->option_enum = option_enum;
 	switch (return_type)
 	{

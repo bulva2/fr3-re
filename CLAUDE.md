@@ -1158,6 +1158,7 @@ Worked:
   `if (a <= b)` and `if (!(a > b))` on floats differ. `r = a < b || (...)` into an `unsigned char`, returned as `int`, gives `mov al,1; and eax,0xff`.
 - **director.c, ui_load.c, Dec 27 2026:** a clamp out of line (`jl` to `xor edx,edx; jmp back`) with the value in one register and the result in another: `count = x->n; count--; number = count >= 0 ? count : 0;`, the `--` a statement of
   its own, then the declaration order. A `push 0` that ours emits before a call and the original after the last load: one of the globals stored in between is `volatile` (try each global, all 16 combinations take seconds).
+- **ui_outpt.c, Dec 27 2026:** an array's address kept in a slot next to a loop that steps a pointer: no `array` local, the output pointer itself is set in the loop (`data_item = &x->a[i]; if (data_item->id == id) index = i;`) and again after it.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

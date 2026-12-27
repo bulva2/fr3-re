@@ -3818,7 +3818,7 @@ address,size,name,status,score
 0x004a60b0,6,get_game_flow_ui_module_state,matching,100.00
 0x004a60c0,65,reset_ui_object,matching,100.00
 0x004a6110,25,initialise_ui_data_output,matching,100.00
-0x004a6130,239,add_ui_data_item_to_data_output,nonmatching,91.53
+0x004a6130,239,add_ui_data_item_to_data_output,matching,100.00
 0x004a6220,13,add_ui_data_item_int,matching,100.00
 0x004a6230,21,add_ui_data_item_float,matching,100.00
 0x004a6250,13,add_ui_data_item_string,matching,100.00
