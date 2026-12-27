@@ -285,19 +285,22 @@ int get_mud_height(CAR_MODEL_STATE *car);
 // FUNCTION: 0x517bb0
 void update_car_wheel_effects(ENTITY *car_en)
 {
-	CAR_EFFECT_ENTITY *raw;
-	int count;
-	VECTOR direction;
-	VECTOR *car_position;
-	int particles_enabled;
-	CAR_MODEL_STATE *car;
-	VECTOR velocity;
-	void *sound;
 	int surface_type;
+	WHEEL_EFFECT_DATA *wheel_effect_info;
 	float speed;
-	int main_wheel;
 	float delta_time;
+	CAR_EFFECT_ENTITY *raw;
+	VECTOR direction;
+	int count;
+	VECTOR velocity;
+	CAR_MODEL_STATE *car;
+	int particles_enabled;
+	void *sound;
+	VECTOR *car_position;
+	int main_wheel;
 	int axle;
+	int collision;
+	VECTOR position;
 
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 		wheels[count].active = 0;
@@ -314,16 +317,14 @@ void update_car_wheel_effects(ENTITY *car_en)
 	sound = ((CAR_EFFECT_ENTITY *)car->model->en->data)->parts->sound;
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
-		WHEEL_EFFECT_WORK *current_wheel = &wheels[count];
-		WHEEL_EFFECT_DATA *wheel_effect_info = &raw->wheel_effects[count];
 		RGB_COLOUR texture_colour;
 		RGB_COLOUR vertex_colour;
-		float height;
 		TERRAIN_CACHE *terrain_cache;
+		float height;
 		VECTOR normal;
-		VECTOR position;
-		int collision;
+		WHEEL_EFFECT_WORK *current_wheel = &wheels[count];
 
+		wheel_effect_info = &raw->wheel_effects[count];
 		terrain_cache = wheel_effect_info->terrain_cache;
 		multiply_3d_matrix_vector(&position, car_attitude, &raw->wheel_parts[count].part->object->position);
 		VECTOR_ADD(position, position, *car_position);
@@ -363,8 +364,8 @@ void update_car_wheel_effects(ENTITY *car_en)
 
 			if (current_wheel->active)
 			{
-				int skidding = 0;
 				int effect_id;
+				int skidding = 0;
 
 				if (current_wheel->speed > 0.3f && (current_wheel->slip_long > 0.9f || current_wheel->slip_lat > 0.25f))
 					skidding = 1;
@@ -537,23 +538,31 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 // FUNCTION: 0x518450
 RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR input_colour, float bias)
 {
-	float input_blue;
-	VECTOR light;
-	float input_red;
-	float final_blue;
+	INSTANCE_3D *inst3d;
 	float light_red;
+	float light_green;
+	float light_blue;
+	float input_red;
 	float input_green;
+	float input_blue;
 	float final_red;
+	float final_green;
+	float final_blue;
 	RGB_COLOUR track_ambient_light;
 	RGB_COLOUR track_diffuse_light;
-	INSTANCE_3D *inst3d;
-	float light_blue;
-	float light_green;
 	RGB_COLOUR output_colour;
-	float final_green;
 
 	inst3d = ((CAR_EFFECT_ENTITY *)en->data)->instance;
-	if ((inst3d->flags & 4) == 0)
+	if (inst3d->flags & 4)
+	{
+		VECTOR light;
+
+		VECTOR_ADD(light, inst3d->light->diffuse, inst3d->light->ambient);
+		light_red = light.x;
+		light_green = light.y;
+		light_blue = light.z;
+	}
+	else
 	{
 		track_ambient_light = get_track_light_ambient_colour();
 		track_diffuse_light = get_track_light_diffuse_colour();
@@ -564,21 +573,12 @@ RGB_COLOUR get_particle_effect_light_modified_colour(ENTITY *en, RGB_COLOUR inpu
 		light_green /= 255.0f;
 		light_blue /= 255.0f;
 	}
-	else
-	{
-		VECTOR_ADD(light, inst3d->light->diffuse, inst3d->light->ambient);
-		light_red = light.x;
-		light_green = light.y;
-		light_blue = light.z;
-	}
-	light_red = light_red * (float)input_colour.r;
-	light_green = light_green;
+	light_red *= (float)input_colour.r;
 	light_green *= (float)input_colour.g;
-	light_blue = light_blue;
 	light_blue *= (float)input_colour.b;
-	light_red = CLAMP(light_red, 0, 255.0f);
-	light_green = CLAMP(light_green, 0, 255.0f);
-	light_blue = CLAMP(light_blue, 0, 255.0f);
+	light_red = CLAMP(light_red, 0.0f, 255.0f);
+	light_green = CLAMP(light_green, 0.0f, 255.0f);
+	light_blue = CLAMP(light_blue, 0.0f, 255.0f);
 	input_red = (float)input_colour.r;
 	input_green = (float)input_colour.g;
 	input_blue = (float)input_colour.b;

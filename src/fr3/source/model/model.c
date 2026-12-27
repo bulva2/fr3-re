@@ -2008,52 +2008,49 @@ void model_suspension_system(CAR_MODEL *car_model, float steering, float *wheel_
 // FUNCTION: 0x50f370
 void model_anti_roll_and_dive_system(CAR_MODEL *car_model)
 {
-	float force;
-	float other_force;
-	int axle;
 	float scale;
-	DATABASE_SETUP *car_setup;
 	int wheel_loop;
-	CAR_WHEEL_POINT *wheels;
-	float difference;
-	CAR_WHEEL *wheel;
+	DATABASE_SETUP *car_setup;
 
 	car_setup = current_model.setup_data;
 	scale = get_model_delta_time() / rigid_body_delta_time;
 	for (wheel_loop = 0; wheel_loop < 3; wheel_loop += 2)
 	{
+		float force;
+		float other_force;
+		float difference;
 		int axle;
+		int other_wheel;
 
 		axle = AXLE(wheel_loop);
-		wheels = car_model->physics->wheels;
-		wheel = wheels[wheel_loop].wheel;
-		difference = wheel->compression[0] - wheels[wheel_loop + 1].wheel->compression[0];
+		other_wheel = wheel_loop + 1;
+		difference = car_model->physics->wheels[wheel_loop].wheel->compression[0] - car_model->physics->wheels[other_wheel].wheel->compression[0];
 		difference *= 0.5f;
 		difference *= SETUP(car_setup->anti_rollbar_stiffness, axle) * 0.001f;
 		other_force = -difference;
 		force = difference * scale;
-		add_dynamic_force(&wheel->contact_position, &car_model->physics->attitude->yv, force, 16, car_model->physics);
+		add_dynamic_force(&car_model->physics->wheels[wheel_loop].wheel->contact_position, &car_model->physics->attitude->yv, force, 16, car_model->physics);
 		other_force *= scale;
-		add_dynamic_force(&car_model->physics->wheels[wheel_loop + 1].wheel->contact_position, &car_model->physics->attitude->yv, other_force, 16, car_model->physics);
+		add_dynamic_force(&car_model->physics->wheels[other_wheel].wheel->contact_position, &car_model->physics->attitude->yv, other_force, 16, car_model->physics);
 	}
 	for (wheel_loop = 0; wheel_loop <= 1; wheel_loop++)
 	{
-		int axle;
 		float force;
 		float other_force;
-		CAR_WHEEL *wheel;
+		float difference;
+		int axle;
+		int other_wheel;
 
 		axle = AXLE(wheel_loop);
-		wheels = car_model->physics->wheels;
-		wheel = wheels[wheel_loop].wheel;
-		difference = wheel->compression[0] - wheels[wheel_loop + 2].wheel->compression[0];
+		other_wheel = wheel_loop + 2;
+		difference = car_model->physics->wheels[wheel_loop].wheel->compression[0] - car_model->physics->wheels[other_wheel].wheel->compression[0];
 		difference *= 0.5f;
 		difference *= SETUP(car_setup->anti_dive_stiffness, axle) * 0.001f;
 		other_force = -difference;
 		force = difference * scale;
-		add_dynamic_force(&wheel->contact_position, &car_model->physics->attitude->yv, force, 15, car_model->physics);
+		add_dynamic_force(&car_model->physics->wheels[wheel_loop].wheel->contact_position, &car_model->physics->attitude->yv, force, 15, car_model->physics);
 		other_force *= scale;
-		add_dynamic_force(&car_model->physics->wheels[wheel_loop + 2].wheel->contact_position, &car_model->physics->attitude->yv, other_force, 15, car_model->physics);
+		add_dynamic_force(&car_model->physics->wheels[other_wheel].wheel->contact_position, &car_model->physics->attitude->yv, other_force, 15, car_model->physics);
 	}
 }
 
