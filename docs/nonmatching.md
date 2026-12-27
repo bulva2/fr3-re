@@ -125,6 +125,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | wheeleff.c `update_wheel_tyremark` (0x5180e0) | 49 instructions, slots and the scratch registers of the last pushes | `height + 0.02f` written out for each side, not `height += 0.02f`; `wheel_effect_info->status` tested instead of the equal `effect_id`; `strength = f(); strength = (float)fabs(strength);`; `colour` at function scope |
 | draw3d.c `func_51bda0` (0x51bda0) | 9 instructions, slots; over 150,000 variants | the car loop inside `if (render_info->first_car)`, a plain `while (car->next)` for the last car, `scale -= 0.025f;` as its own step, `view_position` at function scope |
 | ob_updt.c `update_obstacle_entity_fn` (0x4d9e80) | `track_object` in EDX, the original has EBX; 20,000 variants, `cgtrace.py --solve` "not an ordering problem" | far away from it: the tilt test as `if (a) hide = 1; else if (b) hide = 1; else if (c) hide = 1; else hide = 0;` and `hide` passed on, not the three tests joined by \|\| in the call |
+| phy_coll.c `resolve_rigid_body_rigid_body_collision` (0x504aa0) | 41 instructions, six parts of two vectors in each other's slots | everything at function scope (`interpolant`, both impulse forces, magnitudes and denominators too), and each impulse limited in one statement, `m = SIGN(m) * max * (1.0f - (float)exp(-(float)fabs(m) / max));`, without locals for the sign and the limit |
 
 ## BSS layout model (Watcom C front end)
 
@@ -345,12 +346,6 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   a matrix or one shared vector instead of the four vectors.
 - **`calculate_friction`** 0x4ffc40 (4,032 bytes): 360, slots only. The version in src was chosen for its length, which the functions behind it need. The numbers of references agree with the original's order for every variable; what is
   left is the order inside groups of equal ones (20 to 23 displaced of 69). In the original `static_z_fmax` and `force` have the first two slots, and the unused temp of `-side` the one behind.
-
-### phy_coll.c (object 516, 0x501aa0-0x508671): 34/35
-
-- **`resolve_rigid_body_rigid_body_collision`** 0x504aa0: 41. Four parts of `temp` and two of `interpolant` are exchanged among each other. `interpolant.y` has to come second among the five entries with 8 references instead of last; one more temp
-  in front of the last sort pass would do it. Ruled out: 24 orders of the macros' components, a VECTOR `result` for the product (FR2 has one), all neutral spellings of the limit, sign, magnitude, numerator and denominator (128 combinations),
-  casts, scopes and orders by annealing in each of them.
 
 ### 3dclip.c and 3deffect.c (object 127, two files, the border is at 0x44ad50): 6/10 and 28/29
 

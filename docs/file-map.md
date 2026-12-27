@@ -574,7 +574,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 513 | `4f9660-4f9b66` | 12 | 12 | \fr3\source\misc\translat.c | fr3/source/misc/translat.c |
 | 514 | `4f9b70-4f9e2e` | 7 | 7 | ? | unnamed/obj514.c |
 | 515 | `4f9e30-501a94` | 48 | 44 | ? | fr3/source/physics/physics.c |
-| 516 | `501aa0-508671` | 35 | 34 | \fr3\source\physics\phy_coll.c | fr3/source/physics/phy_coll.c |
+| 516 | `501aa0-508671` | 35 | 35 | \fr3\source\physics\phy_coll.c | fr3/source/physics/phy_coll.c |
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 | 5 | ? | fr3/source/physics/phy_dbg.c |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
