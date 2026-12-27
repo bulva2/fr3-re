@@ -56,7 +56,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 44 | `40f350-40f396` | 3 | 3 | ? | unnamed/obj044.c |
 | 45 | `40f3a0-40f506` | 2 | 2 | ? | unnamed/fillpat.c |
 | 46 | `40f510-40fe63` | 13 | 13 | ? | modules5/graphics/pc/clip.c |
-| 47 | `40fe70-4120a9` | 6 |  | ? |  |
+| 47 | `40fe70-4120a9` | 6 | 6 | ? | unnamed/circle.c |
 | 48 | `4120b0-413ee2` | 40 | 40 | \modules5\graphics\pc\dirdraw.c | modules5/graphics/pc/dirdraw.c, unnamed/mipmaps.c |
 | 48b | `413ef0-414576` | 10 | 10 | ? | unnamed/d3dcaps.c |
 | 49 | `414580-414bb2` | 13 | 13 | \modules5\graphics\pc\d3d.c | modules5/graphics/pc/d3d.c |
@@ -65,7 +65,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 52 | `4154b0-416a96` | 49 | 49 | ? | modules5/graphics/pc/d3dstate.c |
 | 53 | `416aa0-416ff2` | 6 | 4 | ? | modules5/graphics/pc/d3dvert.c |
 | 54 | `417000-418c41` | 42 | 42 | \modules5\graphics\pc\screens.c | modules5/graphics/pc/screens.c |
-| 55 | `418c50-41a84c` | 11 |  | ? |  |
+| 55 | `418c50-41a84c` | 11 | 11 | ? | modules5/graphics/pc/line.c |
 | 56 | `41a850-41ad0c` | 9 | 9 | ? | unnamed/pixel.c |
 | 57 | `41ad10-41b9f1` | 16 | 16 | ? | unnamed/textpix.c |
 | 58 | `41ba00-41bd37` | 3 | 2 | ? | unnamed/line16.c |
@@ -146,7 +146,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 125 | `445600-447c5e` | 31 | 31 | ? | modules5/3d/pc/3dflares.c |
 | 126 | `447c60-448c34` | 7 | 7 | ? | modules5/3d/pc/3dshadow.c |
 | 126b | `448c50-4493a9` | 13 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c |
-| 127 | `4493b0-44d6d6` | 39 |  | ? |  |
+| 127 | `4493b0-44d6d6` | 39 | 34 | ? | modules5/3d/pc/3dclip.c, modules5/3d/pc/3deffect.c |
 | 128 | `44d6e0-44dde0` | 8 | 8 | ? | unnamed/speedstr.c |
 | 128b | `44dde0-44e0a6` | 6 | 6 | ? | unnamed/lines3d.c |
 | 129 | `44e0b0-44f772` | 11 | 11 | ? | modules5/3d/pc/effwrap.c |
@@ -156,7 +156,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 133 | `459d10-45ce10` | 14 | 14 | ? | modules5/3d/pc/3dr_vps2.c |
 | 133b | `45ce10-45dabb` | 18 | 18 | ? | unnamed/boosteff.c |
 | 134 | `45dac0-45e806` | 52 | 52 | ? | modules5/track/trackini.c |
-| 135 | `45e810-4632fd` | 13 |  | ? |  |
+| 135 | `45e810-4632fd` | 13 | 13 | ? | modules5/track/trackld.c |
 | 136 | `463300-46407c` | 13 | 13 | \modules5\track\trackqd.c | modules5/track/trackqd.c |
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
@@ -282,7 +282,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 250 | `493240-49375f` | 28 | 28 | \fr3\source\appnet\netmem.c | fr3/source/appnet/netmem.c |
 | 251 | `493760-493c36` | 12 | 12 | ? | unnamed/netvar.c |
 | 252 | `493c40-4941b3` | 9 | 9 | ? | unnamed/anysound.c |
-| 253 | `4941c0-495a29` | 8 |  | ? |  |
+| 253 | `4941c0-495a29` | 8 | 8 | ? | unnamed/carsound.c |
 | 254 | `495a30-497967` | 74 | 74 | \fr3\source\controls\controls.c | fr3/source/controls/controls.c |
 | 255 | `497970-498565` | 18 | 17 | \fr3\source\controls\vibrate\vibrate.c | fr3/source/controls/vibrate/vibrate.c |
 | 256 | `498570-498c3d` | 12 | 12 | \fr3\source\unlock\unlock.c | fr3/source/unlock/unlock.c |
@@ -573,7 +573,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 512 | `4f8eb0-4f9656` | 25 | 25 | ? | fr3/source/misc/timeaccl.c |
 | 513 | `4f9660-4f9b66` | 12 | 12 | \fr3\source\misc\translat.c | fr3/source/misc/translat.c |
 | 514 | `4f9b70-4f9e2e` | 7 | 4 | ? | unnamed/obj514.c |
-| 515 | `4f9e30-501a94` | 48 |  | ? |  |
+| 515 | `4f9e30-501a94` | 48 | 44 | ? | fr3/source/physics/physics.c |
 | 516 | `501aa0-508671` | 35 |  | \fr3\source\physics\phy_coll.c |  |
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 | 5 | ? | fr3/source/physics/phy_dbg.c |
