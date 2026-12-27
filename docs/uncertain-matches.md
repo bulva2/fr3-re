@@ -38,6 +38,8 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | physics.c `integrate_springs` (0x4ff000) | `min_extension` and `max_extension` are calculated and never used | low: FR2 has both locals |
 | texfont.c `create_font` (0x41fa10) | in the branch for the space character: an empty `if (!GetCharABCWidthsA(...)) { }` and a `y_offset` that is never read. Without them 33 and 12 instructions differ | medium for the test (error checks were compiled out elsewhere), low for `y_offset`: nothing else uses the text metrics read there |
 | texfont.c `load_font` (0x41e680) | `texture_width += texture_width;` next to `texture_height *= 2;` | medium: it does the same, but reads oddly |
+| phy_coll.c `collision_check_vehicle_with_ground` (0x5029d0) | `= NULL` in the declaration of `tyre_data`, never read | medium: a dead store |
+| phy_coll.c `collision_check_rigid_body_rigid_body` (0x503aa0) | the include `camera.h`: only there for the `imul`/shift edge (`mounting.h` and `safemem.h` work too) | high for the include, none for the code |
 
 ## Checked, not uncertain
 

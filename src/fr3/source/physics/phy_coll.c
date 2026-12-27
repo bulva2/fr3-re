@@ -152,9 +152,9 @@ extern void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTO
 extern RIGID_BODY *get_physics_cube(RIGID_BODY *current);
 
 /* physics.c */
-extern void func_4fb640(RIGID_BODY *rb, ENTITY *en, int object_id, int inertial_mass_type, struct DATABASE_MATERIAL_STRUCT *material);
+extern void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, int object_id, int inertial_mass_type, struct DATABASE_MATERIAL_STRUCT *material);
 extern void func_4fe5c0(VECTOR *point, VECTOR *direction, float force, int flags, RIGID_BODY *rb);
-extern void func_4ffc40(RIGID_BODY *rb, COLLISION_POINT *collision_point);
+extern void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point);
 extern int func_501860(void);
 extern void func_501870(RIGID_BODY *rb, int active);
 extern LINKED_LIST *func_5019c0(int list);
@@ -698,7 +698,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 			body_penetration = penetration_dot - wheel_penetration;
 			if (body_penetration > 0 && body_penetration > biggest_wheel_penetration)
 				biggest_wheel_penetration = body_penetration;
-			func_4ffc40(rb, &rb->collision_points[loop]);
+			calculate_friction(rb, &rb->collision_points[loop]);
 			rb->collision_points[loop].terrain_collision = collision_flags[loop];
 		}
 		else
@@ -1711,7 +1711,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 			rb_id = (*obstacle_rb)->id;
 			((OBSTACLE_ENTITY *)obstacle_en->data)->data_10 = rb_id;
 			(*obstacle_rb)->type = RIGID_BODY_TYPE_CUBE;
-			func_4fb640(*obstacle_rb, obstacle_en, object_id, 2, material);
+			initialise_rigid_body(*obstacle_rb, obstacle_en, object_id, 2, material);
 			*cube_created = 1;
 			obstacle_rb_data->collision_spheres_valid = 0;
 			en = fn_get_entity_first_child[obstacle_en->type][LIST_TYPE_FRAGMENT](obstacle_en, LIST_TYPE_FRAGMENT);
@@ -1733,7 +1733,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 					func_501870(fragment_rb, 1);
 					((OBSTACLE_ENTITY *)en->data)->data_10 = fragment_rb->id;
 					fragment_rb->type = RIGID_BODY_TYPE_CUBE;
-					func_4fb640(fragment_rb, en, fragment_rb_data->object_id, 2, material);
+					initialise_rigid_body(fragment_rb, en, fragment_rb_data->object_id, 2, material);
 					fragment_rb_data->collision_spheres_valid = 0;
 					delete_entity_from_parents_child_list(en, LIST_TYPE_FRAGMENT);
 				}

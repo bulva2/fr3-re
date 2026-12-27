@@ -119,7 +119,7 @@ typedef struct
 
 extern char *car_hub_names[];
 extern float track_wetness_scale;
-extern float data_5948e0;						/* phy_coll.c: the time its last step took, ... */
+extern float number_of_terrain_checks;						/* phy_coll.c: the time its last step took, ... */
 extern float data_5948e4;						/* the longest so far, */
 extern float data_5948e8;						/* the average */
 extern float data_5948ec;						/* and the number of steps */
@@ -155,13 +155,13 @@ extern void add_joystick_force(int controller, float force);
 extern void memory_stub_2(int controller);
 extern void initialise_physics_constraints(void);
 /* phy_coll.c */
-extern void func_501aa0(void);
-extern void func_501b60(RIGID_BODY *rb, float time);
-extern void func_501dc0(RIGID_BODY *rb, float time);
-extern void func_5020a0(RIGID_BODY *rb, float time);
-extern void func_503aa0(RIGID_BODY *rb, LINKED_LIST *rigid_body_list, LINKED_LIST_ELEMENT *list_element, float time);
-extern void func_505260(RIGID_BODY *rb, float time);
-extern void func_508550(RIGID_BODY *rb);
+extern void initialise_physics_collision_system(void);
+extern void collision_check_with_ground(RIGID_BODY *rb, float time);
+extern void pre_check_cube_with_ground(RIGID_BODY *rb, float time);
+extern void pre_check_vehicle_with_ground(RIGID_BODY *rb, float time);
+extern void collision_check_rigid_body_rigid_body(RIGID_BODY *rb, LINKED_LIST *rigid_body_list, LINKED_LIST_ELEMENT *list_element, float time);
+extern void collision_check_rigid_body_wall(RIGID_BODY *rb, float time);
+extern void start_car_vibration(RIGID_BODY *rb);
 
 void clear_physics_input_data(int physics_id, int full_clear);
 void update_gameplay_physics_modifications(RIGID_BODY *rb);
@@ -281,7 +281,7 @@ void func_4f9f00(void)
 	rigid_body_frame_count = 0;
 	data_5948c0 = 1.0f;
 	func_501930(1.0f / data_594888);
-	func_501aa0();
+	initialise_physics_collision_system();
 	initialise_physics_constraints();
 	physics_vehicle_min_damping.x = 0.85f;
 	physics_vehicle_min_damping.y = 1.5f;
@@ -1029,11 +1029,11 @@ void func_4fd2e0(int iteration)
 
 	data_5948e8 *= data_5948ec;
 	data_5948ec += 1.0f;
-	data_5948e8 += data_5948e0;
+	data_5948e8 += number_of_terrain_checks;
 	data_5948e8 /= data_5948ec;
-	if (data_5948e0 > data_5948e4)
-		data_5948e4 = data_5948e0;
-	data_5948e0 = 0.0f;
+	if (number_of_terrain_checks > data_5948e4)
+		data_5948e4 = number_of_terrain_checks;
+	number_of_terrain_checks = 0.0f;
 	for (list_loop = 0; list_loop < NUMBER_OF_RIGID_BODY_LISTS; list_loop++)
 	{
 		for (list_element = rigid_body_list[list_loop]->first_element; list_element; list_element = list_element->next)
@@ -1074,7 +1074,7 @@ void func_4fd2e0(int iteration)
 			switch (rb->type)
 			{
 				case RIGID_BODY_TYPE_CUBE:
-					func_501dc0(rb, data_5948a4);
+					pre_check_cube_with_ground(rb, data_5948a4);
 					break;
 				case RIGID_BODY_TYPE_SPHERE:
 				{
@@ -1095,7 +1095,7 @@ void func_4fd2e0(int iteration)
 					break;
 				}
 				case RIGID_BODY_TYPE_CAR:
-					func_5020a0(rb, data_5948a4);
+					pre_check_vehicle_with_ground(rb, data_5948a4);
 					break;
 			}
 			if (!iteration)
@@ -1129,7 +1129,7 @@ void func_4fd850(int iteration, int number_of_iterations)
 				rb->collision_type_range = MAX_FLOAT;
 				rb->collision_type = 1;
 			}
-			func_501b60(rb, delta_time);
+			collision_check_with_ground(rb, delta_time);
 		}
 	}
 	/* a body is checked against the others of its list and those of the next one */
@@ -1143,11 +1143,11 @@ void func_4fd850(int iteration, int number_of_iterations)
 		{
 			rb = (RIGID_BODY *)(list_element + 1);
 			if (rb->type == RIGID_BODY_TYPE_CAR)
-				func_505260(rb, delta_time);
+				collision_check_rigid_body_wall(rb, delta_time);
 			if (get_linked_list_number_of_elements(rigid_body_list[loop]) > 1)
-				func_503aa0(rb, NULL, list_element, delta_time);
+				collision_check_rigid_body_rigid_body(rb, NULL, list_element, delta_time);
 			if (get_linked_list_number_of_elements(rigid_body_list[next_loop]) > 0)
-				func_503aa0(rb, rigid_body_list[next_loop], NULL, delta_time);
+				collision_check_rigid_body_rigid_body(rb, rigid_body_list[next_loop], NULL, delta_time);
 		}
 	}
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
@@ -1757,7 +1757,7 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 		}
 		VECTOR_SCALE_ADD(*rb->position, rb->attitude->yv, max_correction, *rb->position);
 		if (spring_stopped)
-			func_508550(rb);
+			start_car_vibration(rb);
 	}
 	VECTOR_SET(translation2, 0.0f, 0.0f, 0.0f, 0.0f);
 	multiply_3d_matrix_vector(&translation2, &body_data->attitude[0], &rb->centre_of_gravity);
