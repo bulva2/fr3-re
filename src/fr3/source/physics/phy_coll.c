@@ -1935,11 +1935,30 @@ void calculate_terrain_elevation(RIGID_BODY *rb, COLLISION_POINT *collision_poin
 void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_point, VECTOR *world_point, VECTOR *point_velocity,
 	VECTOR *look_ahead_point, VECTOR *look_ahead_normal, VECTOR *look_behind_point, VECTOR *look_behind_normal, float scale)
 {
-	VECTOR direction;
-	VECTOR relative_point;
-	VECTOR cross_result;
+	float nearest_w;
+	int number_of_lines;
+	VECTOR delta;
+	int loop;
+	float nearest_z;
+	VECTOR line_start;
+	float distance1;
+	VECTOR second_normal;
+	VECTOR end;
+	VECTOR second_delta;
 	float top;
+	VECTOR intersection;
+	float distance2;
 	float height;
+	float nearest_distance;
+	VECTOR relative_point;
+	VECTOR direction;
+	VECTOR cross_result;
+	VECTOR line_normal;
+	float nearest_x;
+	VECTOR start;
+	float nearest_y;
+	VECTOR line_end;
+	TRACK_BOUNDARY_LINE *lines;
 
 	VECTOR_COPY(direction, *point_velocity);
 	direction.y = 0;
@@ -1962,22 +1981,9 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 	VECTOR_SCALE_ADD(*look_ahead_point, cross_result, data_5948a4, *look_ahead_point);
 	if (rb->type == RIGID_BODY_TYPE_VEHICLE)
 	{
-		VECTOR line_start;
-		VECTOR line_end;
-		VECTOR start;
-		VECTOR end;
-		VECTOR nearest_point;
-		VECTOR intersection;
-		float nearest_distance;
-		float distance1;
-		float distance2;
-		TRACK_BOUNDARY_LINE *lines;
-		int number_of_lines;
-		int loop;
-
 		VECTOR_SET(line_start, 0, 0, 0, 0);
 		VECTOR_SET(line_end, 0, 0, 0, 0);
-		VECTOR_COPY(nearest_point, *look_behind_point);
+		nearest_x = look_behind_point->x, nearest_y = look_behind_point->y, nearest_z = look_behind_point->z, nearest_w = look_behind_point->w;
 		nearest_distance = 1.0f;
 		lines = get_track_boundary_lines(world_point->x, world_point->z, &number_of_lines);
 		VECTOR_COPY(start, *world_point);
@@ -1995,19 +2001,16 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 			if (infinite_line_line_2d_intercept(line_start, line_end, start, end, &intersection, &distance1, &distance2) &&
 				distance1 >= 0 && distance1 <= 1.0f && distance2 >= 0 && distance2 <= 1.0f && distance1 < nearest_distance)
 			{
-				VECTOR line_normal;
-				VECTOR delta;
-
 				delta.x = line_start.x - line_end.x;
 				delta.z = line_start.z - line_end.z;
 				VECTOR_SET(line_normal, delta.z, 0, -delta.x, 0);
 				vector_xyz_safe_normalise_function(&line_normal, &line_normal);
 				nearest_distance = distance1;
-				VECTOR_SCALE_ADD(nearest_point, line_normal, 0.01f, intersection);
+				nearest_x = line_normal.x * 0.01f + intersection.x, nearest_y = line_normal.y * 0.01f + intersection.y, nearest_z = line_normal.z * 0.01f + intersection.z, nearest_w = line_normal.w * 0.01f + intersection.w;
 			}
 		}
 		if (nearest_distance < 1.0f)
-			VECTOR_COPY(start, nearest_point);
+			start.x = nearest_x, start.y = nearest_y, start.z = nearest_z, start.w = nearest_w;
 		VECTOR_COPY(*look_behind_point, start);
 		VECTOR_COPY(*look_behind_normal, *look_ahead_normal);
 		if (get_3d_ground_elevation(*look_behind_point, &top, &height, look_behind_normal, collision_point->terrain_cache))
@@ -2034,15 +2037,12 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 			if (infinite_line_line_2d_intercept(line_start, line_end, start, end, &intersection, &distance1, &distance2) &&
 				distance1 >= 0 && distance1 <= 1.0f && distance2 >= 0 && distance2 <= 1.0f)
 			{
-				VECTOR line_normal;
-				VECTOR delta;
-
-				delta.x = line_start.x - line_end.x;
-				delta.z = line_start.z - line_end.z;
-				VECTOR_SET(line_normal, delta.z, 0, -delta.x, 0);
-				vector_xyz_safe_normalise_function(&line_normal, &line_normal);
+				second_delta.x = line_start.x - line_end.x;
+				second_delta.z = line_start.z - line_end.z;
+				VECTOR_SET(second_normal, second_delta.z, 0, -second_delta.x, 0);
+				vector_xyz_safe_normalise_function(&second_normal, &second_normal);
 				VECTOR_COPY(*look_ahead_point, intersection);
-				VECTOR_SCALE_ADD(*look_ahead_point, line_normal, 0.05f, *look_ahead_point);
+				VECTOR_SCALE_ADD(*look_ahead_point, second_normal, 0.05f, *look_ahead_point);
 				VECTOR_COPY(start, *look_ahead_point);
 				start.y = 0;
 			}
@@ -2058,7 +2058,8 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 		else if (rb->en->type == ENTITY_TYPE_OBSTACLE)
 			func_4da3d0(rb->en, 0, 1);
 	}
-	top = look_ahead_point->y + 1.0f + 10.0f;
+	top = look_ahead_point->y + 1.0f;
+	top += 10.0f;
 	number_of_terrain_checks += 1.0f;
 	if (get_3d_ground_elevation(*look_ahead_point, &top, &height, look_ahead_normal, collision_point->terrain_cache))
 		look_ahead_point->y = height;
@@ -2082,7 +2083,6 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 			collision_point->terrain_gap);
 	}
 }
-
 /* How far the ground's bumps are above the surface a wheel has sunk into. */
 // FUNCTION: 0x507a60
 float get_terrain_elevation_bump(COLLISION_POINT *collision_point)
