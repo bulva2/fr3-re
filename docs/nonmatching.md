@@ -133,6 +133,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | ui_car.c `set_car_model_livery` (0x4abe70) | 8 instructions, registers only; 40,000 variants | a wrong prototype: `get_object_3d_scene_references_livery_id` returns `int`, our extern said `unsigned char`. Its result goes into an `unsigned char` local |
 | bh_game.c `func_4eab80` (0x4eab80) | 13 instructions, slots only; over 100,000 variants | `vertex` needed exactly one more use that leaves no code: `unsigned int vertex` and `if (max_offset > limit && vertex >= 0)`, an always true test that the compiler folds only after the slots are sorted. Then the scopes and orders were solved offline with a model of both sorting passes. The dropped `if` is `source uncertain` |
 | snow.c `update_snow` (0x46b4e0) | `movement.x` and `movement.y` in each other's slots, and only with a stand-in `if` and a doubled store; 12,000 declaration orders | every x/y/z/w run is one comma statement (vector macros), which ends the block at the right place without the `if`; `velocity` is a whole-vector difference, then scaled; `position` and `radius` are declared in the player loop, `angle` and `loop` at function scope. `*(int *)&y = ...` is still `source uncertain` |
+| physics.c `euler_integrator` (0x4fea10) | 21 instructions, eight slots of the axes' components exchanged | the locals in logical order (three attitude pointers, `skew_angular`, `torque`, the x, y and z axis, `momentum`), the three `w = 0.0f;` together after the third axis, `momentum.w = 0.0f;` before the copy instead of clearing the target, and `&body_data->attitude[source_index]` written out in the torque call |
 
 ## BSS layout model (Watcom C front end)
 
@@ -266,12 +267,12 @@ The six open functions have every instruction right and only stack slots wrong (
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-## New files of Dec 27 2026: what is still open (10 functions)
+## New files of Dec 27 2026: what is still open (7 functions)
 
 In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
 create_font and 3dobjdb.c's loader came after most of these had been given up.
 
-### physics.c (object 515, 0x4f9e30-0x501a94): 45/48
+### physics.c (object 515, 0x4f9e30-0x501a94): 46/48
 
 - **`initialise_rigid_body`** 0x4fb640 (5,751 bytes): 3. One register tie: `position_cm[depth_loop].z = pos.z` in the first loop is `mov ebx,[eax+2c] ... mov [ecx+ebx+588]` in the original and goes through `lea ebx,[eax+ecx]` in ours
   (2 bytes longer, inside the padding). In the allocator's fourth pass the sum has to come before the pointer, both with savings 40. A model of all four passes says: one entry fewer among the constants and named locals, or in the point loop's blocks.
@@ -280,8 +281,6 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   Also without any effect on it (Dec 27 2026, ref/irb/e1.py and e2.py): an empty `if`, a doubled statement, `0` for `0.0f`, vector macros split or joined, and swapped neighbours at every plain statement of the function (896 variants), and
   5,352 random combinations of 1 to 7 of these (without the swaps). None got below the current 3 instructions.
   Ruled out: about 13,000 variants (scopes, orders, one local per case, `?:` for the axle, struct locals, dead statements at every place, all groupings of the two switches, spellings of the copy).
-- **`euler_integrator`** 0x4fea10: 21. Eight slots of the axes' components exchanged. No declaration order gives fewer than three displaced variables, for eleven orders of the `w = 0` statements, both operand orders of the macros, arrays,
-  a matrix or one shared vector instead of the four vectors.
 - **`calculate_friction`** 0x4ffc40 (4,032 bytes): 360, slots only. The version in src was chosen for its length, which the functions behind it need. The numbers of references agree with the original's order for every variable; what is
   left is the order inside groups of equal ones (20 to 23 displaced of 69). In the original `static_z_fmax` and `force` have the first two slots, and the unused temp of `-side` the one behind.
   A model of the slot sort (ref/climb2, checked against 40 compiles without an error) says: with FR2's scopes the instructions come out right and every variable's number of references fits, but no declaration order does (21 or more

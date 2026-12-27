@@ -5963,7 +5963,7 @@ address,size,name,status,score
 0x004fe480,315,apply_forces,matching,100.00
 0x004fe5c0,459,add_dynamic_force,matching,100.00
 0x004fe790,626,resolve_forces,matching,100.00
-0x004fea10,825,euler_integrator,nonmatching,93.59
+0x004fea10,825,euler_integrator,matching,100.00
 0x004fed50,686,euler_integrator_simple,matching,100.00
 0x004ff000,753,integrate_springs,matching,100.00
 0x004ff300,1842,integrate_quantities,matching,100.00

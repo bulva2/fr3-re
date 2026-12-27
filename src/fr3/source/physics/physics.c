@@ -1501,16 +1501,16 @@ void resolve_forces(RIGID_BODY *rb, int target_index, int source_index)
 // FUNCTION: 0x4fea10
 void euler_integrator(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time)
 {
-	VECTOR torque;
-	VECTOR z_axis;
-	VECTOR y_axis;
-	VIEWPOINT skew_angular;
+	VIEWPOINT *target_attitude;
 	VIEWPOINT *source_attitude;
 	VIEWPOINT *initial_attitude;
-	BODY_DATA *body_data = rb->body_data;
-	VECTOR momentum;
-	VIEWPOINT *target_attitude;
+	VIEWPOINT skew_angular;
+	VECTOR torque;
 	VECTOR x_axis;
+	VECTOR y_axis;
+	VECTOR z_axis;
+	VECTOR momentum;
+	BODY_DATA *body_data = rb->body_data;
 
 	target_attitude = &body_data->attitude[target_index];
 	source_attitude = &body_data->attitude[source_index];
@@ -1521,18 +1521,18 @@ void euler_integrator(RIGID_BODY *rb, int initial_index, int source_index, int t
 	get_3d_skew_matrix(&skew_angular, &body_data->angular_velocity[source_index]);
 	multiply_3d_matrix_matrix(&body_data->delta_attitude[target_index], &skew_angular, source_attitude);
 	VECTOR_SCALE_ADD(x_axis, body_data->delta_attitude[target_index].xv, delta_time, initial_attitude->xv);
-	x_axis.w = 0.0f;
 	VECTOR_SCALE_ADD(y_axis, body_data->delta_attitude[target_index].yv, delta_time, initial_attitude->yv);
-	y_axis.w = 0.0f;
 	VECTOR_SCALE_ADD(z_axis, body_data->delta_attitude[target_index].zv, delta_time, initial_attitude->zv);
+	x_axis.w = 0.0f;
+	y_axis.w = 0.0f;
 	z_axis.w = 0.0f;
 	VECTOR_COPY(target_attitude->xv, x_axis);
 	VECTOR_COPY(target_attitude->yv, y_axis);
 	VECTOR_COPY(target_attitude->zv, z_axis);
-	multiply_3d_transpose_matrix_vector(&torque, source_attitude, &body_data->torque[source_index]);
+	multiply_3d_transpose_matrix_vector(&torque, &body_data->attitude[source_index], &body_data->torque[source_index]);
 	VECTOR_SCALE_ADD(momentum, torque, delta_time, body_data->angular_momentum[initial_index]);
+	momentum.w = 0.0f;
 	VECTOR_COPY(body_data->angular_momentum[target_index], momentum);
-	body_data->angular_momentum[target_index].w = 0.0f;
 }
 
 /* The same for a body without depths, moved in one step. */
