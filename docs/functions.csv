@@ -6079,7 +6079,7 @@ address,size,name,status,score
 0x00510440,154,model_tyre_contact_patch,matching,100.00
 0x005104e0,2258,model_tyre_system,matching,100.00
 0x00510dc0,274,model_wheel_skid_status,matching,100.00
-0x00510ee0,1567,model_traction_system,nonmatching,81.78
+0x00510ee0,1567,model_traction_system,matching,100.00
 0x00511500,960,model_aerodynamics_system,matching,100.00
 0x005118c0,480,car_model_automatic_gearbox,matching,100.00
 0x00511aa0,98,move_steering_towards,matching,100.00

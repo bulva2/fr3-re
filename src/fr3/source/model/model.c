@@ -2687,43 +2687,31 @@ void model_wheel_skid_status(CAR_MODEL *car_model)
 // FUNCTION: 0x510ee0
 void model_traction_system(CAR_MODEL *car_model)
 {
-	float speed_value;
-	float adjusted_traction_control_cut_in;
-	float adjusted_abs_cut_in;
 	int loop;
-	float delta_rpm;
-	int anti_lock_brakes_flag;
-	float result_6;
-	float abs_cut_in;
+	float ground_speed;
 	int traction_control_flag;
-	float result_5;
+	int anti_lock_brakes_flag;
+	float speed_value;
 	float traction_control_cut_in;
+	float abs_cut_in;
+	float wheel_speed;
 
 	car_model->anti_wheelspin = 0;
 	car_model->anti_wheelskid = 0;
 	abs_cut_in = data_594a88;
-	speed_value = (1.0f - (float)fabs(car_model->speed) * 0.01f);
-	speed_value *= abs_cut_in;
-	if (speed_value < 4.0f)
-		result_6 = 4.0f;
-	else
-		result_6 = speed_value > abs_cut_in ? abs_cut_in : speed_value;
-	result_5 = result_6;
-	traction_control_cut_in = result_5;
+	speed_value = (1.0f - (float)fabs(car_model->speed) * 0.01f) * abs_cut_in;
+	traction_control_cut_in = CLAMP(speed_value, 4.0f, abs_cut_in);
 	traction_control_flag = get_car_model_traction_control_enabled(car_model) != 0;
-	anti_lock_brakes_flag = get_car_model_anti_lock_brakes_enabled(car_model) != 0;
+	/* source uncertain (docs/uncertain-matches.md): the cast */
+	anti_lock_brakes_flag = (unsigned char)(get_car_model_anti_lock_brakes_enabled(car_model) != 0);
 	if (((CAR_ENTITY *)current_model.car_en->data)->control_type == 1)
 		traction_control_flag = 0;
-	adjusted_traction_control_cut_in = traction_control_cut_in * 0.01f;
-	adjusted_abs_cut_in = abs_cut_in;
-	adjusted_abs_cut_in *= 0.01f;
 	for (loop = 0; loop <= 3; loop++)
 	{
-		float wheel_speed;
 		VECTOR angular;
 		DATABASE_TYRE *tyre;
+		float delta_rpm;
 		VECTOR velocity;
-		float ground_speed;
 
 		tyre = current_model.tyre_data[AXLE(loop)];
 		vector_xyz_cross_product_function(&angular, &car_model->physics->wheels[loop].offset, &car_model->physics->state->angular_velocity[0]);
@@ -2733,14 +2721,19 @@ void model_traction_system(CAR_MODEL *car_model)
 		car_model->physics->wheels[loop].traction_type = 0;
 		if (wheel_speed > 0.0f && ground_speed > 0.0f && wheel_speed > ground_speed)
 		{
-			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > traction_control_cut_in && car_model->physics->wheels[loop].wheel->powered)
+			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > traction_control_cut_in)
 			{
-				car_model->physics->wheels[loop].traction_type = 2;
-				if (traction_control_flag)
+				if (car_model->physics->wheels[loop].wheel->powered)
 				{
-					delta_rpm = (1.0f + adjusted_traction_control_cut_in) * ground_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
-					car_model->physics->wheels[loop].wheel->rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-					car_model->anti_wheelspin = 1;
+					car_model->physics->wheels[loop].traction_type = 2;
+					if (traction_control_flag)
+					{
+						wheel_speed = (1.0f + traction_control_cut_in * 0.01f) * ground_speed;
+						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
+						delta_rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
+						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						car_model->anti_wheelspin = 1;
+					}
 				}
 			}
 		}
@@ -2749,14 +2742,16 @@ void model_traction_system(CAR_MODEL *car_model)
 			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > abs_cut_in)
 			{
 				car_model->physics->wheels[loop].traction_type = 3;
-				if (!anti_lock_brakes_flag || (loop > 1 && car_model->hand_brake_position > 0.0f))
-					;
-				else
+				if (anti_lock_brakes_flag)
 				{
-					delta_rpm = (1.0f - adjusted_abs_cut_in) * ground_speed * 60.0f * (1.0f / TWO_PI);
-					delta_rpm *= tyre->one_over_radius;
-					car_model->physics->wheels[loop].wheel->rpm = MAX(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-					car_model->anti_wheelskid = 1;
+					if (!(loop > 1 && 0.0f < car_model->hand_brake_position))
+					{
+						wheel_speed = (1.0f - abs_cut_in * 0.01f) * ground_speed;
+						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
+						delta_rpm = MAX(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
+						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						car_model->anti_wheelskid = 1;
+					}
 				}
 			}
 		}
@@ -2765,26 +2760,34 @@ void model_traction_system(CAR_MODEL *car_model)
 			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > traction_control_cut_in)
 			{
 				car_model->physics->wheels[loop].traction_type = 2;
-				if (car_model->physics->wheels[loop].wheel->powered && traction_control_flag)
+				if (car_model->physics->wheels[loop].wheel->powered)
 				{
-					delta_rpm = (ground_speed - adjusted_traction_control_cut_in * ground_speed) * 60.0f * (1.0f / TWO_PI);
-					delta_rpm *= tyre->one_over_radius;
-					car_model->physics->wheels[loop].wheel->rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-					car_model->anti_wheelspin = 1;
+					if (traction_control_flag)
+					{
+						wheel_speed = ground_speed - traction_control_cut_in * 0.01f * ground_speed;
+						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
+						delta_rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
+						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						car_model->anti_wheelspin = 1;
+					}
 				}
 			}
 		}
-		else if (wheel_speed < 0.0f && ground_speed < -5.0 && wheel_speed > ground_speed)
+		else if (wheel_speed < 0.0f && ground_speed < -5.0f && wheel_speed > ground_speed)
 		{
 			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > abs_cut_in)
 			{
 				car_model->physics->wheels[loop].traction_type = 3;
-				if (anti_lock_brakes_flag && !(loop > 1 && 0.0f < car_model->hand_brake_position))
+				if (anti_lock_brakes_flag)
 				{
-					delta_rpm = (ground_speed - adjusted_abs_cut_in * ground_speed) * 60.0f * (1.0f / TWO_PI);
-					delta_rpm *= tyre->one_over_radius;
-					car_model->physics->wheels[loop].wheel->rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-					car_model->anti_wheelskid = 1;
+					if (!(loop > 1 && 0.0f < car_model->hand_brake_position))
+					{
+						wheel_speed = ground_speed - abs_cut_in * 0.01f * ground_speed;
+						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
+						delta_rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
+						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						car_model->anti_wheelskid = 1;
+					}
 				}
 			}
 		}
@@ -2795,8 +2798,10 @@ void model_traction_system(CAR_MODEL *car_model)
 				car_model->physics->wheels[loop].traction_type = 3;
 				if (traction_control_flag)
 				{
-					delta_rpm = (ground_speed + adjusted_traction_control_cut_in * ground_speed) * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
-					car_model->physics->wheels[loop].wheel->rpm = MAX(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
+					wheel_speed = ground_speed + traction_control_cut_in * 0.01f * ground_speed;
+					delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
+					delta_rpm = MAX(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
+					car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
 					car_model->anti_wheelspin = 1;
 				}
 			}

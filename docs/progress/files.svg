@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1292" viewBox="0 0 900 1292" role="img" aria-label="fr3.exe: 97.32% decompiled, 608 of 615 object files complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1292" viewBox="0 0 900 1292" role="img" aria-label="fr3.exe: 97.45% decompiled, 608 of 615 object files complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -20,11 +20,11 @@
 <rect class="card" x="4.5" y="4.5" width="891" height="1283" rx="6"/>
 <text x="24" y="46" font-size="22" font-weight="600">fr3.exe</text>
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
-<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">97.32%</text>
+<text x="876" y="46" font-size="22" font-weight="600" text-anchor="end">97.45%</text>
 <rect class="track" x="24" y="60" width="852" height="12" rx="6"/>
-<rect class="done" x="24" y="60" width="829.19" height="12" rx="6"/>
+<rect class="done" x="24" y="60" width="830.31" height="12" rx="6"/>
 <rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">100.00% <tspan class="muted" font-size="12" font-weight="400">6,792 / 6,792 fn</tspan></text>
-<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">97.32%</text>
+<rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">97.45%</text>
 <rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">99.95%</text>
 <rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">608 <tspan class="muted" font-size="12" font-weight="400">/ 615</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
@@ -613,7 +613,7 @@
 <rect class="done" x="302" y="576" width="11" height="11" rx="2"><title>#517 unnamed/phy_cons.c: 10 / 10 (1,460 B)</title></rect>
 <rect class="done" x="316" y="576" width="11" height="11" rx="2"><title>#518 fr3/source/physics/phy_dbg.c: 5 / 5 (9,484 B)</title></rect>
 <rect class="done" x="330" y="576" width="11" height="11" rx="2"><title>#519 unnamed/physcube.c: 4 / 4 (514 B)</title></rect>
-<rect class="part" x="344" y="576" width="11" height="11" rx="2"><title>#520 fr3/source/model/model.c: 77 / 82 (32,927 B)</title></rect>
+<rect class="part" x="344" y="576" width="11" height="11" rx="2"><title>#520 fr3/source/model/model.c: 78 / 82 (32,927 B)</title></rect>
 <rect class="done" x="358" y="576" width="11" height="11" rx="2"><title>#521 unnamed/modeldbg.c: 5 / 5 (3,393 B)</title></rect>
 <rect class="done" x="372" y="576" width="11" height="11" rx="2"><title>#522 unnamed/inputrec.c: 3 / 3 (631 B)</title></rect>
 <text class="muted" x="24" y="606" font-size="12">App3D &amp; AppSound (fr3)</text>
@@ -749,11 +749,11 @@
 <rect class="done" x="520" y="974" width="270.0" height="10" rx="5"/>
 <text x="876" y="983" font-size="13" text-anchor="end">100.0%</text>
 <text x="24" y="1005" font-size="13">Physics (fr3)</text>
-<text class="muted" x="508" y="1005" font-size="12" text-anchor="end">9 obj · 192 / 199 fn · 17 KB left</text>
+<text class="muted" x="508" y="1005" font-size="12" text-anchor="end">9 obj · 193 / 199 fn · 16 KB left</text>
 <rect class="track" x="520" y="996" width="270" height="10" rx="5"/>
 <rect class="part" x="520" y="996" width="270.0" height="10" rx="5"/>
-<rect class="done" x="520" y="996" width="225.3" height="10" rx="5"/>
-<text x="876" y="1005" font-size="13" text-anchor="end">83.4%</text>
+<rect class="done" x="520" y="996" width="229.2" height="10" rx="5"/>
+<text x="876" y="1005" font-size="13" text-anchor="end">84.9%</text>
 <text x="24" y="1027" font-size="13">App3D &amp; AppSound (fr3)</text>
 <text class="muted" x="508" y="1027" font-size="12" text-anchor="end">18 obj · 211 / 211 fn</text>
 <rect class="track" x="520" y="1018" width="270" height="10" rx="5"/>
@@ -806,6 +806,6 @@
 <text class="muted" x="56" y="1261" font-size="13" text-anchor="end">520</text>
 <text x="68" y="1261" font-size="13"><title>fr3/source/model/model.c</title>model.c</text>
 <rect class="track" x="520" y="1252" width="270" height="10" rx="5"/>
-<rect class="part" x="520" y="1252" width="253.5" height="10" rx="5"/>
-<text x="876" y="1261" font-size="13" text-anchor="end">77 / 82</text>
+<rect class="part" x="520" y="1252" width="256.8" height="10" rx="5"/>
+<text x="876" y="1261" font-size="13" text-anchor="end">78 / 82</text>
 </svg>
