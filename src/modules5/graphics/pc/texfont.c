@@ -53,7 +53,6 @@
 #define SET_VECTOR(v, a, b, c, d) ((v).x = (a), (v).y = (b), (v).z = (c), (v).w = (d))
 
 /* render_mode of the text functions; names are ours */
-
 #define TEXT_RENDER_DROP_SHADOW 1
 #define TEXT_RENDER_BEVEL 2
 
@@ -65,8 +64,8 @@ typedef struct
 
 extern int main_screen;
 extern SCREEN *data_58cf68;						/* the current screen */
-extern int data_58c968;
-extern int data_5b6684;							/* the card samples textures at the pixels' corners */
+extern int data_58c968;							/* text is drawn at all (FR2: global_draw_text_flag) */
+extern int data_5b6684;							/* set: a character's u2 has no extra pixel (d3d.c) */
 extern int data_5b6694;							/* the largest texture */
 extern int data_5b6698;
 extern RGB_COLOUR current_font_colour;
@@ -109,8 +108,6 @@ static char font_data_filename[256];
 static char font_header_filename[256];
 static wchar_t *font_character_set;
 static int font_character_set_size;
-
-
 
 // FUNCTION: 0x41e5a0
 void initialise_font_system_platform(void)
@@ -329,7 +326,6 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 				{
 					if (font_style == FONT_STYLE_OUTLINE)
 					{
-
 						safe_fread(&pixel, 1, 1, data_file);
 						if (pixel >= 0x80)
 						{
@@ -671,42 +667,42 @@ void draw_character(VERTEX *quad, float dx, float dy, RGB_COLOUR colour, RGB_COL
 // FUNCTION: 0x41fa10
 void create_font(char *typename, int font_style, int width, int height, float weight, int italics, int border)
 {
-	GLYPHMETRICS glyph_metrics;
+	int row;
+	int loop;
+	int column;
+	int x;
+	int y;
+	int image_x;
+	int image_y;
+	int x_offset;
+	int y_offset;
 	int found;
 	int font_weight;
-	int row;
-	unsigned char *temporary_image;
-	unsigned char *outline_image;
-	int column;
+	GLYPHMETRICS glyph_metrics;
 	MAT2 matrix;
-	FILE *data_file;
-	int y_offset;
-	int total;
-	int maximum_height;
-	FILE *header_file;
-	SCREEN *previous_screen;
-	int maximum_width;
-	int number_of_kerning_pairs;
-	TEXTMETRICA text_metrics;
-	HGDIOBJ font;
-	int kerning_data_size;
-	ABC abc;
-	unsigned char *glyph_data;
-	FONT_DATABASE_HEADER header;
-	unsigned char *glyph_ptr;
-	int loop;
-	char font_name[32];
-	int x;
 	int offset;
-	unsigned char *image;
-	unsigned char *image_ptr;
+	int maximum_width;
+	int maximum_height;
+	int extra_height;
+	int number_of_kerning_pairs;
 	int kerning_size;
-	int x_offset;
-	int dx;
-	wchar_t wide_typename[32];
-	int dy;
-	int y;
+	unsigned char *image;
+	unsigned char *temporary_image;
+	int kerning_data_size;
+	unsigned char *outline_image;
+	unsigned char *image_ptr;
+	unsigned char *glyph_data;
+	FILE *header_file;
+	unsigned char *glyph_ptr;
+	FILE *data_file;
+	SCREEN *previous_screen;
 	HDC dc;
+	HGDIOBJ font;
+	FONT_DATABASE_HEADER header;
+	wchar_t wide_typename[32];
+	char font_name[32];
+	TEXTMETRICA text_metrics;
+	ABC abc;
 
 	font_weight = weight * 1000.0f;
 	for (loop = 0; loop < (int)strlen(typename); loop++)
@@ -751,7 +747,6 @@ void create_font(char *typename, int font_style, int width, int height, float we
 		header_file = safe_fopen(font_header_filename, "wb");
 		data_file = safe_fopen(font_data_filename, "wb");
 	}
-
 
 	image = safe_malloc_aligned_memory(font_system_memory_pool, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE, 0);
 	temporary_image = safe_malloc_aligned_memory(font_system_memory_pool, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE, 0);
@@ -802,9 +797,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			dc = GetDC(main_window);
 			SelectObject(dc, font);
 			GetTextMetricsA(dc, &text_metrics);
-			if (!GetCharABCWidthsW(dc, character, character, &abc))
-			{
-			}
+			GetCharABCWidthsW(dc, character, character, &abc);
 			matrix.eM11.fract = 0;
 			matrix.eM11.value = 1;
 			matrix.eM12.fract = 0;
@@ -830,12 +823,11 @@ void create_font(char *typename, int font_style, int width, int height, float we
 				y_offset = 0;
 			found = 0;
 			x_offset = 0;
-
 			while (!found)
 			{
-				for (x = 0; x < character_height; x++)
+				for (row = 0; row < character_height; row++)
 				{
-					if (glyph_data[x * character_width + x_offset])
+					if (glyph_data[row * character_width + x_offset])
 					{
 						found = 1;
 						break;
@@ -848,24 +840,23 @@ void create_font(char *typename, int font_style, int width, int height, float we
 				}
 				else
 					x_offset++;
-
 			}
 			x_offset--;
 			x_offset = -x_offset;
 			for (row = 0; row < character_height; row++)
 			{
-				y = row + y_offset;
-				if (y >= 0 && y < FONT_IMAGE_SIZE)
+				image_y = row + y_offset;
+				if (image_y >= 0 && image_y < FONT_IMAGE_SIZE)
 				{
 					for (column = 0; column < character_width; column++)
 					{
-						x = column + x_offset;
-						if (x >= 0 && x < FONT_IMAGE_SIZE)
+						image_x = column + x_offset;
+						if (image_x >= 0 && image_x < FONT_IMAGE_SIZE)
 						{
 							value = *glyph_ptr;
 							value *= 255.0 / 65.0;
 							float_to_int(value, &pixel);
-							offset = y * FONT_IMAGE_SIZE + x;
+							offset = image_y * FONT_IMAGE_SIZE + image_x;
 							image_ptr = &image[offset];
 							*image_ptr = pixel;
 							glyph_ptr++;
@@ -912,8 +903,8 @@ void create_font(char *typename, int font_style, int width, int height, float we
 				filter_image(image, temporary_image, FONT_IMAGE_SIZE, FONT_IMAGE_SIZE, &filter);
 			}
 			character_width = glyph_metrics.gmBlackBoxX;
-			total = y_offset + 1;
-			character_height += total;
+			extra_height = y_offset + 1;
+			character_height += extra_height;
 			if (font_style == FONT_STYLE_OUTLINE)
 			{
 				character_width = glyph_metrics.gmBlackBoxX + (border * 2 + 1);
@@ -923,36 +914,30 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			safe_fwrite(&character_width, sizeof(int), 1, data_file);
 			safe_fwrite(&character_height, sizeof(int), 1, data_file);
 			{
-				int abcA;
-				int abcB;
-				int abcC;
+				int abcA = abc.abcA;
+				int abcB = abc.abcB;
+				int abcC = abc.abcC;
 
-				abcA = abc.abcA;
-				abcB = abc.abcB;
-				abcC = abc.abcC;
 				if (font_style == FONT_STYLE_OUTLINE)
-					abcB = abc.abcB + ((border + 1) >> 1);
+					abcB += (border + 1) >> 1;
 				safe_fwrite(&abcA, sizeof(int), 1, data_file);
 				safe_fwrite(&abcB, sizeof(int), 1, data_file);
 				safe_fwrite(&abcC, sizeof(int), 1, data_file);
 			}
 			maximum_width = MAX(maximum_width, character_width);
 			maximum_height = MAX(maximum_height, character_height);
-			for (dy = 0; dy < character_height; dy++)
+			for (y = 0; y < character_height; y++)
 			{
-				for (dx = 0; dx < character_width; dx++)
-					safe_fwrite(&image[dy * FONT_IMAGE_SIZE + dx], 1, 1, data_file);
+				for (x = 0; x < character_width; x++)
+					safe_fwrite(&image[y * FONT_IMAGE_SIZE + x], 1, 1, data_file);
 			}
 		}
 		else
 		{
-			int abcA;
-			int abcB;
-			int abcC;
-
 			dc = GetDC(main_window);
 			SelectObject(dc, font);
 			GetTextMetricsA(dc, &text_metrics);
+			/* source uncertain: this test (an error check compiled out?) and the unused y_offset below have no code of their own */
 			if (!GetCharABCWidthsA(dc, font_character_set[loop], font_character_set[loop], &abc))
 			{
 			}
@@ -975,12 +960,15 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			safe_fwrite(&character, sizeof(int), 1, data_file);
 			safe_fwrite(&character_width, sizeof(int), 1, data_file);
 			safe_fwrite(&character_height, sizeof(int), 1, data_file);
-			abcA = abc.abcA;
-			abcB = abc.abcB;
-			abcC = abc.abcC;
-			safe_fwrite(&abcA, sizeof(int), 1, data_file);
-			safe_fwrite(&abcB, sizeof(int), 1, data_file);
-			safe_fwrite(&abcC, sizeof(int), 1, data_file);
+			{
+				int abcA = abc.abcA;
+				int abcB = abc.abcB;
+				int abcC = abc.abcC;
+
+				safe_fwrite(&abcA, sizeof(int), 1, data_file);
+				safe_fwrite(&abcB, sizeof(int), 1, data_file);
+				safe_fwrite(&abcC, sizeof(int), 1, data_file);
+			}
 			maximum_width = MAX(maximum_width, character_width);
 			maximum_height = MAX(maximum_height, character_height);
 		}
@@ -1004,7 +992,6 @@ void create_font(char *typename, int font_style, int width, int height, float we
 	SelectObject(dc, GetStockObject(DEFAULT_GUI_FONT));
 	ReleaseDC(main_window, dc);
 	DeleteObject(font);
-
 }
 
 // FUNCTION: 0x420660
