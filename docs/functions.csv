@@ -5247,7 +5247,7 @@ address,size,name,status,score
 0x004e5d40,10,get_director_function,matching,100.00
 0x004e5d50,10,set_director_function,matching,100.00
 0x004e5d60,112,get_director_default_camera_group,matching,100.00
-0x004e5dd0,153,get_director_viewport,nonmatching,71.93
+0x004e5dd0,153,get_director_viewport,matching,100.00
 0x004e5e70,60,get_director_player_mode,matching,100.00
 0x004e5eb0,127,set_director_viewport_size,matching,100.00
 0x004e5f30,185,set_active_camera_for_director,matching,100.00

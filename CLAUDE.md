@@ -1156,6 +1156,8 @@ Worked:
 - **soundsys.c, soundeff.c, ss_creat.c, obj514.c, Dec 27 2026:** `if (a) { if (b) { ... } else x = 1; } else x = 1;` where `if (a && b) ... else x = 1;` had failed 100,000 times (registers only). A sort's `&base[offset]` and
   `&base[offset - size]` written at every use, no `cur`/`prev` locals: the slots came right at once, after 50,000 orders with them. `if (p) x = 0;` on a pointer that was just used breaks a register tie (try it at each place, but it stays `source uncertain`).
   `if (a <= b)` and `if (!(a > b))` on floats differ. `r = a < b || (...)` into an `unsigned char`, returned as `int`, gives `mov al,1; and eax,0xff`.
+- **director.c, ui_load.c, Dec 27 2026:** a clamp out of line (`jl` to `xor edx,edx; jmp back`) with the value in one register and the result in another: `count = x->n; count--; number = count >= 0 ? count : 0;`, the `--` a statement of
+  its own, then the declaration order. A `push 0` that ours emits before a call and the original after the last load: one of the globals stored in between is `volatile` (try each global, all 16 combinations take seconds).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

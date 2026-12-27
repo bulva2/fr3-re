@@ -81,14 +81,19 @@ int get_director_default_camera_group(ENTITY *director)
 // FUNCTION: 0x4e5dd0
 DIRECTOR_VIEWPORT *get_director_viewport(ENTITY *director)
 {
-	DIRECTOR_VIEWPORT (**viewports)[2][2] = ((DIRECTOR_ENTITY *)director->data)->viewports;
-	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
-	int number = ((SESSION_ENTITY *)session->data)->number_of_players - 1;
-	int player_index = ((DIRECTOR_ENTITY *)director->data)->player_index;
+	ENTITY *session;
+	int player_index;
+	int number;
+	DIRECTOR_VIEWPORT (**viewports)[2][2];
+	int count;
 	DIRECTOR_VIEWPORT (*viewport)[2][2];
 
-	if (number < 0)
-		number = 0;
+	viewports = ((DIRECTOR_ENTITY *)director->data)->viewports;
+	session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
+	player_index = ((DIRECTOR_ENTITY *)director->data)->player_index;
+	count = ((SESSION_ENTITY *)session->data)->number_of_players;
+	count--;
+	number = count >= 0 ? count : 0;
 	viewport = viewports[get_director_player_mode(director)];
 	if (get_driver_profile_screen_mode() == 2)
 		return &viewport[2][number][player_index];

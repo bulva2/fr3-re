@@ -462,7 +462,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 410 | `4e4ce0-4e531d` | 10 | 10 | ? | unnamed/dt_sub.c |
 | 411 | `4e5320-4e5815` | 9 | 9 | ? | fr3/source/entity/people/director/dt_tv.c |
 | 412 | `4e5820-4e5c8b` | 12 | 12 | ? | unnamed/dt_updt.c |
-| 413 | `4e5c90-4e60d0` | 12 | 11 | \fr3\source\entity\people\director\director.c | fr3/source/entity/people/director/director.c |
+| 413 | `4e5c90-4e60d0` | 12 | 12 | \fr3\source\entity\people\director\director.c | fr3/source/entity/people/director/director.c |
 | 413b | `4e60d0-4e6181` | 2 | 2 | ? | fr3/source/entity/people/driver/driver.c |
 | 414 | `4e6190-4e61fb` | 2 | 2 | ? | unnamed/dr_creat.c |
 | 415 | `4e6200-4e6288` | 4 | 4 | ? | unnamed/dr_dstry.c |

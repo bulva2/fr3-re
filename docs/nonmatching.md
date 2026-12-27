@@ -70,9 +70,9 @@ list, compiler temps included, which we can't see; empirically, statements that 
 - `draw_loading_screen` (6 of 191 instructions): only two stack slots, `text_x` (-0x4c) and the inner temp of the `CLAMP` (-0x48), are
   swapped. Declaration orders and scopes were climbed from several starts (all end at 6), also a width local, the inline
   expression (another push sequence), and other spellings of the clamps.
-- `start_loading_screen` (4 of 24): the original emits `push 0` for `set_transition_value(0.0f)` last and clears EDX before the
-  `__CHP` call; ours pushes first. Statement orders, types, chained assignments, locals and folded blocks don't change it, and
-  `cgtrace.py --solve` finds nothing: it is scheduling, not allocation.
+  Dec 27 2026: the text position in a reused variable (`x`, `x2`, `y2` or `t`) puts every other slot right, but its own is then shared (-0x18) and
+  the frame 4 bytes short (3 instructions). It needs a slot of its own behind the clamp's temp; tests and assignments without effect around it did nothing.
+- `start_loading_screen` (4 of 24): solved by `volatile int loading_screen_show_text` (the file isn't finished, so this may not be in the source yet).
 
 ## ob_updt.c (object 372, 0x4d9e80-0x4da43b): update_obstacle_entity_fn, 6 instructions
 
@@ -210,12 +210,6 @@ allocator gave up on them (the conflict list sorted by savings, ties broken by a
 moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the text_array_size spill, an unused float of a
 SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
 30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
-
-## get_director_viewport (0x4e5dd0, src/fr3/source/entity/people/director/director.c): registers, 16 instructions
-The original keeps `&data->viewports` in ESI from the start (a local `viewports` fixed that part) and clamps the player count
-out of line (`jl` to `xor edx,edx; jmp back`), with the count in EAX until the test. Tried: `if (!(n >= 0))`, `if/else`, `?:`,
-`--n`, `MAX`, `<= -1`, separate statements for count and player index, an `aspect` local; searchsrc.py over these (1,500
-variants) got to 10 instructions at best.
 
 ## tool_game_window_procedure (0x48fce0, src/modules5/tool/tool.c): registers, 14 instructions (8 at best)
 Left at 8: `hwnd` is in EBX in the original (ours ESI), and the button-down case widens `left` with `xor ebx,ebx; mov bl,cl` (ours
