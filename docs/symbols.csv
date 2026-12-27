@@ -7276,8 +7276,8 @@ address,name,kind,first seen
 0x005909b4,_tool_mouse_wheel_function,data,src\modules5\tool\tool.c
 0x005909b8,_data_5909b8,data,src\modules5\tool\tool.c
 0x005909bc,_ai_behaviour_type_names,data,src\unnamed\gametype.c
-0x005909f8,_mass_type_names,data,src\fr3\source\database\db_setup.c
-0x00590a18,_aerofoil_type_names,data,src\fr3\source\database\db_setup.c
+0x005909f8,_mass_type_names,data,src\fr3\source\database\db_body.c
+0x00590a18,_aerofoil_type_names,data,src\fr3\source\database\db_body.c
 0x00590a50,_car_control_type_names,data,src\fr3\source\race\race.c
 0x00590a6c,_car_group_type_names,data,src\fr3\source\database\db_car.c
 0x00590a84,_car_livery_type_names,data,src\fr3\source\database\db_car.c

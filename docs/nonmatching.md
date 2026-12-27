@@ -65,36 +65,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## db_body.c (object 539, 0x51df00-0x51ee45): 11/14
-
-Names and structs from FR2's db_body.c; FR3-only functions have our names. Left: `initialise_body_database`,
-`get_closest_database_body` (slots only, see below), and `calculate_body_dimensions_from_collision_spheres` (only the
-slots of `value`'s split pieces differ). The init is 7 bytes short (ends 0x51e653, original 0x51e65a). Alignment
-padding hides that, so the later functions sit at the right addresses. Sphere append solved: one
-`new_sphere->next = NULL;` after the if/else (the compiler duplicates it into both branches as a constant store;
-written in each branch, it reused EDI, known to be zero). Still open in the init: the area block (8 bytes, below),
-`tag` in ECX where the original has ESI, and stack slots. Found earlier: `new_mass = &database_point_mass[n]; n++;`
-as two statements, `inherit_name` declared before `name`, `(float)(fabs(a) + fabs(b)) * 0.5f`.
-
-`get_closest_database_body`: code identical except stack slots (21 of 25 wrong) and the frame (0x68 vs 0x64).
-Found: `ratio1 = fabs(ratio1 * ratio2 * ratio3); error = fabs(1.0f - ratio1);` (the float product goes through
-memory; a fresh `float product` or a reused dead float stays in an FPU register). All locals at function scope
-fixed the parameter registers (x_scale in EDI). The original gives the product its own slot (ebp-0x48, ratio1 at
--0x34); ours shares ratio1's. Ours is one 4-byte slot short, so the `double` compare temp gets padded to -0x70
-(original -0x6c). Any other variable for the product (scale, unused, body_*_to_*, ratio2) is cached in the FPU.
-Orders of the four `best_*` assignments: all 24 tried, none moves the slots.
-
-`calculate_body_dimensions_from_collision_spheres`: only the four y/z pieces of `value` sit in rotated slots
-(original y- -0x1c, y+ -0x18, z- -0x14, z+ -0x24). `value` at function scope (any declaration position) is no better; nor are the unused `x`/`y`/`z` locals for the per-axis pieces (any subset), nor a block-scoped `float value` per piece.
-
-Area block, ruled out (Dec 14): `(float)sqrt`, `width*width` split into statements, no casts (0.5 turns into a qword),
-width/depth at function scope or reusing x/y/z, `#pragma aux` fsqrt (float/double, any `modify`), `-fpr`, `-fp3`,
-`-fpi87`. Closest so far: width/depth as `float size[2]` or VECTOR members. That reproduces the early
-`fstp [width]`, but depth is still CSE'd (`fst [d]; fmul [d]`) where the original flushes rh, then d, and
-reloads both (`fld [w]; fmul st,st; fld [d]; fmul st,st`). In OW i87sched.c `CacheTemps`, a user variable stays
-in memory only if it is USE_ADDRESS, killed by a non-x87 access in the block, used in another block while defined
-here, or fails `StackBetween`. One of those must apply to width, depth and rh in the original.
-
 ## netsys.c (src/modules5/network/pc/netsys.c): 16/18, two with swapped stack slots
 
 - `func_4331e0` (0x4331e0, 7 bytes): the first socket and the result machine swap `[ebp-0x10]` and `[ebp-0x14]`; all

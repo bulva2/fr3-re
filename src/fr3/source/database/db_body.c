@@ -35,13 +35,13 @@ COLLISION_SPHERE *database_sphere = NULL;
 // FUNCTION: 0x51df00
 void initialise_body_database(void)
 {
+	TAG_MEMORY_FILE *file_ptr;
+	DATABASE_BODY *current_body;
 	int index;
 	int tag;
-	DATABASE_BODY *current_body;
 	float x;
 	float y;
 	float z;
-	TAG_MEMORY_FILE *file_ptr;
 	char inherit_name[DATABASE_NAME_LENGTH];
 	LINKED_LIST_ELEMENT *new_element;
 	char name[DATABASE_NAME_LENGTH];
@@ -70,11 +70,9 @@ void initialise_body_database(void)
 			tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 			switch (tag)
 			{
-				PHYSICS_AEROFOIL *new_aerofoil;
-				DATABASE_BODY *inherit_body;
-
 				case FILE_TAG_AEROFOIL:
 				{
+					PHYSICS_AEROFOIL *new_aerofoil;
 					VECTOR across;
 					VECTOR down;
 					float left_height;
@@ -85,9 +83,9 @@ void initialise_body_database(void)
 					new_aerofoil = safe_malloc_aligned_memory(get_game_memory_pool(BODY_MEMORY_POOL),
 						sizeof(PHYSICS_AEROFOIL), 0);
 					memset(new_aerofoil, 0, sizeof(PHYSICS_AEROFOIL));
-					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+					tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					new_aerofoil->type = get_next_file_enum(file_ptr, aerofoil_type_names, NUM_AEROFOIL_TYPES);
-					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+					tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					x = get_next_file_float(file_ptr);
 					y = get_next_file_float(file_ptr);
 					z = get_next_file_float(file_ptr);
@@ -96,7 +94,7 @@ void initialise_body_database(void)
 					new_aerofoil->tl_position.z = z;
 					new_aerofoil->tl_position.w = 0.0f;
 					new_aerofoil->original_tl_position = new_aerofoil->tl_position;
-					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+					tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					x = get_next_file_float(file_ptr);
 					y = get_next_file_float(file_ptr);
 					z = get_next_file_float(file_ptr);
@@ -105,7 +103,7 @@ void initialise_body_database(void)
 					new_aerofoil->tr_position.z = z;
 					new_aerofoil->tr_position.w = 0.0f;
 					new_aerofoil->original_tr_position = new_aerofoil->tr_position;
-					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+					tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					x = get_next_file_float(file_ptr);
 					y = get_next_file_float(file_ptr);
 					z = get_next_file_float(file_ptr);
@@ -113,15 +111,15 @@ void initialise_body_database(void)
 					new_aerofoil->br_position.y = y;
 					new_aerofoil->br_position.z = z;
 					new_aerofoil->br_position.w = 0.0f;
-					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
+					tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					x = get_next_file_float(file_ptr);
 					y = get_next_file_float(file_ptr);
 					z = get_next_file_float(file_ptr);
 					new_aerofoil->bl_position.x = x;
 					new_aerofoil->bl_position.y = y;
 					new_aerofoil->bl_position.z = z;
-					across.x = new_aerofoil->tr_position.x - new_aerofoil->tl_position.x;
 					new_aerofoil->bl_position.w = 0.0f;
+					across.x = new_aerofoil->tr_position.x - new_aerofoil->tl_position.x;
 					across.y = new_aerofoil->tr_position.y - new_aerofoil->tl_position.y;
 					across.z = new_aerofoil->tr_position.z - new_aerofoil->tl_position.z;
 					across.w = new_aerofoil->tr_position.w - new_aerofoil->tl_position.w;
@@ -149,7 +147,7 @@ void initialise_body_database(void)
 					depth = (float)(fabs(new_aerofoil->tr_position.y - new_aerofoil->tl_position.y)
 						+ fabs(new_aerofoil->br_position.y - new_aerofoil->bl_position.y)) * 0.5f;
 					new_aerofoil->area = sqrt(width * width + depth * depth);
-					new_aerofoil->area = (left_height + right_height) * 0.5f * new_aerofoil->area;
+					new_aerofoil->area *= (left_height + right_height) * 0.5f;
 					new_aerofoil->next = current_body->aerofoil_list;
 					current_body->aerofoil_list = new_aerofoil;
 					break;
@@ -198,12 +196,19 @@ void initialise_body_database(void)
 					current_body->generic_body_flag = get_next_file_int(file_ptr);
 					break;
 				case FILE_TAG_INHERIT_TYPE:
+				{
+					DATABASE_BODY *inherit_body;
+
 					get_next_file_word(file_ptr, inherit_name, DATABASE_NAME_LENGTH);
 					inherit_body = get_database_body_data(inherit_name);
 					copy_body_data(current_body, inherit_body);
 					current_body->inherit_data = inherit_body;
 					break;
+				}
 				case FILE_TAG_MASS:
+				{
+					PHYSICS_POINT_MASS *first_mass;
+
 					new_mass = &database_point_mass[next_free_point_mass];
 					next_free_point_mass++;
 					memset(new_mass, 0, sizeof(PHYSICS_POINT_MASS));
@@ -216,10 +221,12 @@ void initialise_body_database(void)
 					new_mass->position.y = y;
 					new_mass->position.z = z;
 					new_mass->position.w = 0.0f;
-					new_mass->next = current_body->point_mass_list;
+					first_mass = current_body->point_mass_list;
+					new_mass->next = first_mass;
 					current_body->point_mass_list = new_mass;
 					current_body->overall_mass += new_mass->mass;
 					break;
+				}
 				case FILE_TAG_MODEL_CD_FACTOR:
 					current_body->model_cd_factor = get_next_file_float(file_ptr);
 					break;
@@ -453,38 +460,40 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 {
 	LINKED_LIST_ELEMENT *list_element;
 	DATABASE_BODY *closest_body;
+	float best_ratio;
 	float width = bounding_box[1] - bounding_box[0];
 	float length = bounding_box[5] - bounding_box[4];
 	float height = bounding_box[3] - bounding_box[2];
-	float scale = 1.0f / height;
+	float width_to_height = width / height;
 	float width_to_length = width / length;
-	float width_to_height = width * scale;
-	float length_to_height = length * scale;
+	float length_to_height = length / height;
 	float best_x_scale;
 	float best_error;
 	float best_z_scale;
 	float best_y_scale;
-	float body_scale;
-	DATABASE_BODY *body_data;
-	float body_width;
-	float body_width_to_height;
 	float unused;
-	float body_width_to_length;
-	float body_height;
-	float body_length;
-	float body_length_to_height;
-	float ratio1;
-	float ratio2;
-	float ratio3;
-	double error;
+	float ratio;
 
 	closest_body = NULL;
+	best_ratio = 0.0f;
 	best_error = 3.4028235e38f;
 	best_x_scale = 0.0f;
 	best_y_scale = 0.0f;
 	best_z_scale = 0.0f;
 	for (list_element = new_body_database->first_element; list_element; list_element = list_element->next)
 	{
+		float body_width;
+		float ratio1;
+		float body_width_to_height;
+		DATABASE_BODY *body_data;
+		float body_height;
+		float body_length_to_height;
+		float body_width_to_length;
+		float ratio2;
+		float body_length;
+		float ratio3;
+		double error;
+
 		body_data = (DATABASE_BODY *)(list_element + 1);
 		if (body_data->generic_body_flag)
 		{
@@ -492,9 +501,8 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 			body_height = body_data->dimensions.y;
 			body_length = body_data->dimensions.z;
 			body_width_to_length = body_width / body_length;
-			body_scale = 1.0f / body_height;
-			body_width_to_height = body_width * body_scale;
-			body_length_to_height = body_length * body_scale;
+			body_width_to_height = body_width / body_height;
+			body_length_to_height = body_length / body_height;
 
 			if (width_to_length < body_width_to_length)
 				ratio1 = width_to_length / body_width_to_length;
@@ -508,18 +516,22 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 				ratio3 = length_to_height / body_length_to_height;
 			else
 				ratio3 = body_length_to_height / length_to_height;
-			ratio1 = fabs(ratio1 * ratio2 * ratio3);
-			error = fabs(1.0f - ratio1);
+			ratio = fabs(ratio1 * ratio2 * ratio3);
+			error = fabs(1.0f - ratio);
 			if (error < best_error)
 			{
-				best_y_scale = height / body_height;
-				best_x_scale = width / body_width;
 				best_z_scale = length / body_length;
+				best_x_scale = width / body_width;
+				best_y_scale = height / body_height;
 				best_error = error;
 				closest_body = body_data;
+				best_ratio = ratio;
 			}
 		}
 	}
+	/* source uncertain (docs/uncertain-matches.md): a test of the best ratio that leaves no code */
+	if (best_ratio < 0.5f)
+		unused = 0.0f;
 	*x_scale = best_x_scale;
 	*y_scale = best_y_scale;
 	*z_scale = best_z_scale;
@@ -534,11 +546,11 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 // FUNCTION: 0x51ed20
 void calculate_body_dimensions_from_collision_spheres(DATABASE_BODY *body_data)
 {
-	COLLISION_SPHERE *sphere;
-	float min_x = 0.0f;
-	float max_x = 0.0f;
 	float max_y;
-	float min_y = 0.0f;
+	float min_x;
+	COLLISION_SPHERE *sphere;
+	float max_x;
+	float min_y;
 	float min_z;
 	float max_z;
 	int symmetric;
@@ -546,34 +558,43 @@ void calculate_body_dimensions_from_collision_spheres(DATABASE_BODY *body_data)
 	float y;
 	float z;
 
+	min_x = 0.0f;
+	max_x = 0.0f;
+	min_y = 0.0f;
 	max_y = 0.0f;
 	min_z = 0.0f;
 	max_z = 0.0f;
 	symmetric = 1;
 	for (sphere = body_data->collision_sphere_list; sphere; sphere = sphere->next)
 	{
-		float value = sphere->position.x;
+		float low_x;
+		float high_x;
+		float low_y;
+		float high_y;
+		float low_z;
+		float high_z;
 
-		if (value < 0.0f)
+		low_x = sphere->position.x;
+		if (low_x < 0.0f)
 			symmetric = 0;
-		value -= sphere->radius;
-		if (value < min_x)
-			min_x = value;
-		value = sphere->position.x + sphere->radius;
-		if (value > max_x)
-			max_x = value;
-		value = sphere->position.y - sphere->radius;
-		if (value < min_y)
-			min_y = value;
-		value = sphere->position.y + sphere->radius;
-		if (value > max_y)
-			max_y = value;
-		value = sphere->position.z - sphere->radius;
-		if (value < min_z)
-			min_z = value;
-		value = sphere->position.z + sphere->radius;
-		if (value > max_z)
-			max_z = value;
+		low_x -= sphere->radius;
+		if (low_x < min_x)
+			min_x = low_x;
+		high_x = sphere->position.x + sphere->radius;
+		if (high_x > max_x)
+			max_x = high_x;
+		low_y = sphere->position.y - sphere->radius;
+		if (low_y < min_y)
+			min_y = low_y;
+		high_y = sphere->position.y + sphere->radius;
+		if (high_y > max_y)
+			max_y = high_y;
+		low_z = sphere->position.z - sphere->radius;
+		if (low_z < min_z)
+			min_z = low_z;
+		high_z = sphere->position.z + sphere->radius;
+		if (high_z > max_z)
+			max_z = high_z;
 	}
 	if (symmetric)
 		min_x = -max_x;

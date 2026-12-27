@@ -228,3 +228,13 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - **`cgtrace.py --solve` only tries near moves in a big function.** Forcing the one suspected move (`('conflicts', 0, from, to)`) gave 0 at once, which proved that nothing else was wrong.
 - Any entry added to the queue reshuffled at least 68 ties, so with one tie left the original has the *same* entries: vary the structure (branches, `switch`, scopes), not the number of locals.
 - The queue's values that live across blocks come from an earlier sort by weighted reference counts (`mylog.py` prints them). It showed which value was in the wrong place; the fix came from varying the structure of the case that value belongs to.
+
+## db_body.c (Dec 27 2026): three functions, solved
+
+- **A value the original stores and reloads although it's only used once more right away** (`fstp [x]; fsub [x]`) is used in another block too. Watcom keeps a block-local float in an FPU register. Here the later
+  use was a test whose body the compiler drops (`get_closest_database_body`); an empty `if (x) { }` wasn't enough, the body had to assign something.
+- **A frame 4 bytes too large: count the locals, and take some away.** `scale = 1.0f / height; a = w * scale; b = l * scale;` and `a = w / height; b = l / height;` give the same instructions, because the compiler
+  shares the reciprocal itself. The second has one slot less. This had blocked every declaration order before.
+- The area block of `initialise_body_database` was the 75-instruction limit: `tag = get_next_file_tag(...)` for the ignored results (as in ss_init.c) moved the block's end, and the statements could go back to x, y, z, w order.
+- Its last register tie: one entry more or less at every place in the allocator's queue, forced inside the compiler, showed that one more temp was missing. It was a local for the list's old head (`first_mass`).
+- Six pieces of one reused `value` in rotated slots: six locals, one per side (`low_x`, `high_x`, ...).
