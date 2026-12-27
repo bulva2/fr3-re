@@ -15,10 +15,10 @@ extern float game_delta_time;
 
 typedef struct FIXED_FRAME_RATE
 {
-	int iterations;
-	float frame_rate;
-	float delta_time;
-	float iteration_delta_time;
+	int iterations;	// physics steps per frame: rigid_body_simulation_frequency (50) / frame_rate, rounded up
+	float frame_rate;	// frames per second; recalculated from delta_time at start-up
+	float delta_time;	// game time per frame in seconds, cut to whole 0.1 ms
+	float iteration_delta_time;	// game time per physics step: delta_time / iterations
 } FIXED_FRAME_RATE;
 
 typedef struct REPLAY_STATE
@@ -54,43 +54,47 @@ int get_number_of_fixed_frame_rates(void);
 int data_592bd8 = 0;
 static int fixed_frame_rate_index = 6;
 int data_592be0 = 0;
+
+/* The frame rates the game can step at. Only frame_rate is written here, initialise_time_acceleration_system fills in the
+   zeros. Each comment gives the entry's index and the values it ends up with: game time per frame, the time
+   wait_for_fixed_frame_rate really waits (0.1 ms less, a rounding error) with the frame rate that gives, and physics steps. */
 FIXED_FRAME_RATE fixed_frame_rates[NUMBER_OF_FIXED_FRAME_RATES] =
 {
-	{0, 0.0f, 0.0f, 0.0f},
-	{0, 120.0f, 0.0f, 0.0f},
-	{0, 115.0f, 0.0f, 0.0f},
-	{0, 110.0f, 0.0f, 0.0f},
-	{0, 105.0f, 0.0f, 0.0f},
-	{0, 100.0f, 0.0f, 0.0f},
-	{0, 95.0f, 0.0f, 0.0f},
-	{0, 90.0f, 0.0f, 0.0f},
-	{0, 85.0f, 0.0f, 0.0f},
-	{0, 80.0f, 0.0f, 0.0f},
-	{0, 75.0f, 0.0f, 0.0f},
-	{0, 70.0f, 0.0f, 0.0f},
-	{0, 65.0f, 0.0f, 0.0f},
-	{0, 60.0f, 0.0f, 0.0f},
-	{0, 55.0f, 0.0f, 0.0f},
-	{0, 50.0f, 0.0f, 0.0f},
-	{0, 47.5f, 0.0f, 0.0f},
-	{0, 45.0f, 0.0f, 0.0f},
-	{0, 42.5f, 0.0f, 0.0f},
-	{0, 40.0f, 0.0f, 0.0f},
-	{0, 37.5f, 0.0f, 0.0f},
-	{0, 35.0f, 0.0f, 0.0f},
-	{0, 32.5f, 0.0f, 0.0f},
-	{0, 30.0f, 0.0f, 0.0f},
-	{0, 27.5f, 0.0f, 0.0f},
-	{0, 25.0f, 0.0f, 0.0f},
-	{0, 22.5f, 0.0f, 0.0f},
-	{0, 20.0f, 0.0f, 0.0f},
-	{0, 16.666f, 0.0f, 0.0f},
-	{0, 15.0f, 0.0f, 0.0f},
-	{0, 12.5f, 0.0f, 0.0f},
-	{0, 10.0f, 0.0f, 0.0f},
-	{0, 5.0f, 0.0f, 0.0f},
-	{0, 2.0f, 0.0f, 0.0f},
-	{0, 1.0f, 0.0f, 0.0f},
+	{0, 0.0f, 0.0f, 0.0f},	// 0: no frame rate, never picked; a replay sets it when it has no frames left
+	{0, 120.0f, 0.0f, 0.0f},	// 1: 8.3 ms game time, waits 8.2 ms (121.95 fps), 1 physics step
+	{0, 115.0f, 0.0f, 0.0f},	// 2: 8.6 ms game time, waits 8.5 ms (117.65 fps), 1 physics step
+	{0, 110.0f, 0.0f, 0.0f},	// 3: 9.0 ms game time, waits 8.9 ms (112.36 fps), 1 physics step
+	{0, 105.0f, 0.0f, 0.0f},	// 4: 9.5 ms game time, waits 9.4 ms (106.38 fps), 1 physics step
+	{0, 100.0f, 0.0f, 0.0f},	// 5: 9.9 ms game time, waits 9.8 ms (102.04 fps), 1 physics step
+	{0, 95.0f, 0.0f, 0.0f},	// 6: 10.5 ms game time, waits 10.4 ms (96.15 fps), 1 physics step
+	{0, 90.0f, 0.0f, 0.0f},	// 7: 11.1 ms game time, waits 11.0 ms (90.91 fps), 1 physics step
+	{0, 85.0f, 0.0f, 0.0f},	// 8: 11.7 ms game time, waits 11.6 ms (86.21 fps), 1 physics step
+	{0, 80.0f, 0.0f, 0.0f},	// 9: 12.4 ms game time, waits 12.3 ms (81.30 fps), 1 physics step
+	{0, 75.0f, 0.0f, 0.0f},	// 10: 13.3 ms game time, waits 13.2 ms (75.76 fps), 1 physics step
+	{0, 70.0f, 0.0f, 0.0f},	// 11: 14.2 ms game time, waits 14.1 ms (70.92 fps), 1 physics step
+	{0, 65.0f, 0.0f, 0.0f},	// 12: 15.3 ms game time, waits 15.2 ms (65.79 fps), 1 physics step
+	{0, 60.0f, 0.0f, 0.0f},	// 13: 16.6 ms game time, waits 16.5 ms (60.61 fps), 1 physics step
+	{0, 55.0f, 0.0f, 0.0f},	// 14: 18.1 ms game time, waits 18.0 ms (55.56 fps), 1 physics step
+	{0, 50.0f, 0.0f, 0.0f},	// 15: 19.9 ms game time, waits 19.8 ms (50.51 fps), 1 physics step
+	{0, 47.5f, 0.0f, 0.0f},	// 16: 21.0 ms game time, waits 20.9 ms (47.85 fps), 2 physics steps
+	{0, 45.0f, 0.0f, 0.0f},	// 17: 22.2 ms game time, waits 22.1 ms (45.25 fps), 2 physics steps
+	{0, 42.5f, 0.0f, 0.0f},	// 18: 23.5 ms game time, waits 23.4 ms (42.74 fps), 2 physics steps
+	{0, 40.0f, 0.0f, 0.0f},	// 19: 24.9 ms game time, waits 24.8 ms (40.32 fps), 2 physics steps
+	{0, 37.5f, 0.0f, 0.0f},	// 20: 26.6 ms game time, waits 26.5 ms (37.74 fps), 2 physics steps
+	{0, 35.0f, 0.0f, 0.0f},	// 21: 28.5 ms game time, waits 28.4 ms (35.21 fps), 2 physics steps
+	{0, 32.5f, 0.0f, 0.0f},	// 22: 30.7 ms game time, waits 30.6 ms (32.68 fps), 2 physics steps
+	{0, 30.0f, 0.0f, 0.0f},	// 23: 33.3 ms game time, waits 33.2 ms (30.12 fps), 2 physics steps
+	{0, 27.5f, 0.0f, 0.0f},	// 24: 36.3 ms game time, waits 36.2 ms (27.62 fps), 2 physics steps
+	{0, 25.0f, 0.0f, 0.0f},	// 25: 39.9 ms game time, waits 39.8 ms (25.13 fps), 2 physics steps
+	{0, 22.5f, 0.0f, 0.0f},	// 26: 44.4 ms game time, waits 44.3 ms (22.57 fps), 3 physics steps
+	{0, 20.0f, 0.0f, 0.0f},	// 27: 49.9 ms game time, waits 49.8 ms (20.08 fps), 3 physics steps
+	{0, 16.666f, 0.0f, 0.0f},	// 28: 60.0 ms game time, waits 59.9 ms (16.69 fps), 4 physics steps
+	{0, 15.0f, 0.0f, 0.0f},	// 29: 66.6 ms game time, waits 66.5 ms (15.04 fps), 4 physics steps
+	{0, 12.5f, 0.0f, 0.0f},	// 30: 79.9 ms game time, waits 79.8 ms (12.53 fps), 4 physics steps
+	{0, 10.0f, 0.0f, 0.0f},	// 31: 99.9 ms game time, waits 99.8 ms (10.02 fps), 5 physics steps
+	{0, 5.0f, 0.0f, 0.0f},	// 32: 199.9 ms game time, waits 199.8 ms (5.01 fps), 10 physics steps
+	{0, 2.0f, 0.0f, 0.0f},	// 33: 500.0 ms game time, waits 499.9 ms (2.00 fps), 25 physics steps
+	{0, 1.0f, 0.0f, 0.0f},	// 34: 1000.0 ms game time, waits 999.9 ms (1.00 fps), 50 physics steps
 };
 
 float one_over_time_acceleration;

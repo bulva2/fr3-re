@@ -2,6 +2,7 @@
    machine has one (the counter is used only while it agrees with timeGetTime to within 2 ms). Original range
    0x40b010-0x40b3e1; file name unknown, names are ours. */
 
+#include <limits.h>
 #include <stdlib.h>
 #include <windows.h>
 #include <mmsystem.h>
@@ -145,14 +146,18 @@ DWORD get_time_in_tenths_of_milliseconds(void)
 		time = count.QuadPart - timer_base.count.QuadPart;
 		time *= counter_tick_period;
 		time *= 1000.0;
-		if (check && abs(elapsed - (int)time) > 2)
+		
+		/* This check causes a bug: when timeGetTime is late, switching to it makes the time go back. If it lands before the last
+		   frame, the frame limiter in timeaccl.c stops working and the game runs too fast (docs/known-bugs/frame-rate-unlock.md). */
+		if (check && abs(elapsed - (int)time) > 2)	// do they differ by more than 2 ms?
 			check = 0;
 		if (check)
-			return time * 10.0;
+			return time * 10.0;	// no: use the precise clock
 	}
+	
 	time = elapsed * 0.001;
 	timer_base.count.QuadPart = count.QuadPart - time * counter_frequency.QuadPart;
-	return elapsed * 10;
+	return elapsed * 10;	// yes: use timeGetTime instead
 }
 
 // FUNCTION: 0x40b380
@@ -169,7 +174,7 @@ DWORD time_difference(DWORD now, DWORD then)
 	{
 		a = now;
 		b = then;
-		b -= 4294967296.0;
+		b -= UINT_MAX + 1.0;	// timeGetTime started again from 0 (every 49.7 days): add one full round
 		a -= b;
 		return a;
 	}
