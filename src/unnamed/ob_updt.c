@@ -76,8 +76,8 @@ void func_4da3d0(ENTITY *en, int a, int b);
 // FUNCTION: 0x4d9e80
 static void update_obstacle_entity_fn(ENTITY *en)
 {
-	float timer;
 	OBSTACLE_ENTITY *raw = en->data;
+	float timer;
 	float update_timer;
 	float sqr_interpolant;
 	VIEWPOINT vp;
@@ -92,8 +92,8 @@ static void update_obstacle_entity_fn(ENTITY *en)
 		update_timer = CLAMP(timer, 0, 10000.0f);
 		if (raw->data_78)
 		{
-			PHYSICS_CUBE *cube;
 			PHYSICS_OBJECT *object;
+			PHYSICS_CUBE *cube;
 			OBSTACLE_TRACK_OBJECT *track;
 			VECTOR pos;
 
@@ -189,8 +189,9 @@ static void update_obstacle_entity_fn(ENTITY *en)
 					{
 						struct DATABASE_BODY *body = ((OBSTACLE_ENTITY *)en->data)->body;
 						VECTOR a;
-						VECTOR c;
 						VECTOR b;
+						VECTOR c;
+						int hide;
 
 						copy_matrix(&vp, &((OBSTACLE_ENTITY *)en->data)->viewpoint);
 						a.x = body->size.x;
@@ -211,7 +212,15 @@ static void update_obstacle_entity_fn(ENTITY *en)
 						multiply_3d_matrix_vector(&b, &vp, &b);
 						multiply_3d_matrix_vector(&c, &vp, &c);
 						((OBSTACLE_OBJECT *)raw->object)->data_70_0 = 1;
-						func_4da3d0(en, 1, (float)fabs(a.y) > 0.3f || (float)fabs(b.y) > 0.3f || (float)fabs(c.y) > 0.3f);
+						if ((float)fabs(a.y) > 0.3f)
+							hide = 1;
+						else if ((float)fabs(b.y) > 0.3f)
+							hide = 1;
+						else if ((float)fabs(c.y) > 0.3f)
+							hide = 1;
+						else
+							hide = 0;
+						func_4da3d0(en, 1, hide);
 						released = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->data_78;
 						if (released)
 						{

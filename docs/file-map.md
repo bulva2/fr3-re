@@ -415,7 +415,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 370 | `4d9a70-4d9ae0` | 2 | 2 | ? | unnamed/ob_init.c |
 | 370b | `4d9ae0-4d9e6f` | 11 | 11 | ? | unnamed/ob_list.c |
 | 371 | `4d9e70-4d9e7a` | 1 | 1 | ? | unnamed/ob_msgs.c |
-| 372 | `4d9e80-4da43b` | 3 | 2 | ? | unnamed/ob_updt.c |
+| 372 | `4d9e80-4da43b` | 3 | 3 | ? | unnamed/ob_updt.c |
 | 373 | `4da440-4da9f6` | 5 | 5 | ? | unnamed/ob_ents.c |
 | 374 | `4daa00-4dae70` | 14 | 14 | \fr3\source\entity\mobile\soundeff\soundeff.c | fr3/source/entity/mobile/soundeff/soundeff.c |
 | 374b | `4dae70-4db2cb` | 11 | 11 | \fr3\source\entity\mobile\soundeff\se_creat.c | fr3/source/entity/mobile/soundeff/se_creat.c |

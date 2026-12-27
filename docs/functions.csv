@@ -4940,7 +4940,7 @@ address,size,name,status,score
 0x004d9d30,36,get_obstacle_root_data,matching,100.00
 0x004d9d60,271,overload_obstacle_list_functions,matching,100.00
 0x004d9e70,10,overload_obstacle_message_responses,matching,100.00
-0x004d9e80,1359,update_obstacle_entity_fn,nonmatching,95.48
+0x004d9e80,1359,update_obstacle_entity_fn,matching,100.00
 0x004da3d0,94,func_4da3d0,matching,100.00
 0x004da430,11,overload_obstacle_update_functions,matching,100.00
 0x004da440,708,initialise_obstacle_entities,matching,100.00

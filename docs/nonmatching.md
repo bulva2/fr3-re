@@ -36,17 +36,6 @@ pass i = 0..length-gap-1, swap when before(a[i+gap], a[i]) } while (swap); } whi
 rebuilt head = a[0], and `SetTempLocation` gives the head the slot nearest EBP. Simulating this needs the full temp
 list, compiler temps included, which we can't see; empirically, statements that add an early first use move slots.
 
-## ob_updt.c (object 372, 0x4d9e80-0x4da43b): update_obstacle_entity_fn, 6 instructions
-
-The reset branch keeps the track object in EDX (raw in ECX) where the original has EBX (raw in EDX); everything else
-matches, func_4da3d0 and the overload match by instructions. `cgtrace.py --solve` finds no creation order that fixes it
-("not an ordering problem"). Ruled out: the track object as a separate block local or reused function-scope local,
-nested/swapped `valid_to_reset && track_object`, valid_to_reset/car_en/flag at function scope, `func_464190(en->data->x)`,
-dead stores, ~20,000 searchsrc.py variants (auto and ref/ob_updt/t1-t5.py). What got it from 162 to 6: a block-scoped
-`track` for the first call, a `released` local for the last release, `VECTOR *position = &car->viewpoint.position;`
-first in the car loop (FR2's register `pos`), member-by-member copies in natural order, `sqr_interpolant` and the
-search's declaration orders.
-
 ## Solved, and how (to recognise the pattern next time)
 
 | Function | Symptom | Fix |
@@ -134,6 +123,7 @@ search's declaration orders.
 | ui_load.c `start_loading_screen` (0x4b7700) | 4 instructions | `volatile int loading_screen_show_text` |
 | wheeleff.c `update_wheel_tyremark` (0x5180e0) | 49 instructions, slots and the scratch registers of the last pushes | `height + 0.02f` written out for each side, not `height += 0.02f`; `wheel_effect_info->status` tested instead of the equal `effect_id`; `strength = f(); strength = (float)fabs(strength);`; `colour` at function scope |
 | draw3d.c `func_51bda0` (0x51bda0) | 9 instructions, slots; over 150,000 variants | the car loop inside `if (render_info->first_car)`, a plain `while (car->next)` for the last car, `scale -= 0.025f;` as its own step, `view_position` at function scope |
+| ob_updt.c `update_obstacle_entity_fn` (0x4d9e80) | `track_object` in EDX, the original has EBX; 20,000 variants, `cgtrace.py --solve` "not an ordering problem" | far away from it: the tilt test as `if (a) hide = 1; else if (b) hide = 1; else if (c) hide = 1; else hide = 0;` and `hide` passed on, not the three tests joined by \|\| in the call |
 
 ## BSS layout model (Watcom C front end)
 
@@ -403,6 +393,4 @@ Random combinations of whole-function spellings (scopes, declaration order, name
 
 ## Leads of Dec 27 2026 (afternoon)
 
-- ob_updt.c `update_obstacle_entity_fn`: `track_object` gets EBX when it is still live after `copy_matrix(.., &track_object->instance->vp)`: `if (track_object->instance) released = 0;` behind the copy leaves one extra `cmp` and
-  nothing else wrong. So the original reads it once more in a way that vanishes late. About 900 natural forms didn't do it (copies, block locals, dropped tests, return type of the call).
 - 3dclip.c `insert_hither_vertex`: respelling single channels gives the same list; another declaration order also moves registers, so the offline solver doesn't apply.
