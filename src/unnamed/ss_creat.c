@@ -19,7 +19,9 @@ ENTITY *create_session_entity_fn(int type, void *data)
 		SESSION_ENTITY *raw = safe_malloc_aligned_memory(get_game_memory_pool(0x2b), sizeof(SESSION_ENTITY), 0);
 
 		en->data = raw;
-		en->type = type;
+		/* source uncertain: the test does nothing (en was just used), but it gives the original's registers */
+		if (en)
+			en->type = type;
 		memset(raw, 0, sizeof(SESSION_ENTITY));
 		initialise_session_entity(en);
 	}

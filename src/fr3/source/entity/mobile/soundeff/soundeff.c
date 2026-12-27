@@ -224,6 +224,9 @@ int get_sound_effect_listener_active(int listener)
 		ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 
+		/* source uncertain: the test does nothing (director was just used), but it gives the original's registers */
+		if (director)
+			active = 0;
 		switch (((CAMERA_ENTITY *)camera->data)->sub_type)
 		{
 			case 2:

@@ -1153,6 +1153,9 @@ Worked:
 - **d3dvert.c, line16.c, Dec 27 2026:** one pointer copied between registers for no reason (`mov edx,eax; ...; mov eax,edx`) is a global read again after a block boundary that vanished later: a NULL test the compiler drops, because the pointer
   was just dereferenced (`if (slot) slot->x = 0;`). The test must have a body that rejoins; an empty `if` or `return` did nothing. Use `RANGE=` to find a condition that fixes one part, then combine. put_pixel: `int colour` *and*
   `pixels = (unsigned short *)((char *)pixels + pitch * y);` together, after 2,000 variants of either alone.
+- **soundsys.c, soundeff.c, ss_creat.c, obj514.c, Dec 27 2026:** `if (a) { if (b) { ... } else x = 1; } else x = 1;` where `if (a && b) ... else x = 1;` had failed 100,000 times (registers only). A sort's `&base[offset]` and
+  `&base[offset - size]` written at every use, no `cur`/`prev` locals: the slots came right at once, after 50,000 orders with them. `if (p) x = 0;` on a pointer that was just used breaks a register tie (try it at each place, but it stays `source uncertain`).
+  `if (a <= b)` and `if (!(a > b))` on floats differ. `r = a < b || (...)` into an `unsigned char`, returned as `int`, gives `mov al,1; and eax,0xff`.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

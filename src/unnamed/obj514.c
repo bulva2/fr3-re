@@ -46,7 +46,7 @@ typedef struct
 } ELEM_8;
 
 typedef ENTITY_514 *(*GET_DATA_FN)(ENTITY_514 *en, int list_type);
-extern GET_DATA_FN data_8de910[];
+extern GET_DATA_FN fn_get_entity_parent[][26];
 
 // FUNCTION: 0x4f9b70
 void func_4f9b70(void *data, int count, int size, char (*compare)(void *, void *))
@@ -55,25 +55,23 @@ void func_4f9b70(void *data, int count, int size, char (*compare)(void *, void *
 	int max_offset;
 	int offset;
 	int i;
-	char *prev;
-	char *cur;
-	int swapped;
+	char *base;
+	char swapped;
 
 	if (count <= 1)
 		return;
+	base = data;
 	max_offset = (count - 1) * size;
 	for (i = 0; i < count - 1; i++)
 	{
 		swapped = 0;
 		for (offset = size; offset <= max_offset; offset += size)
 		{
-			prev = (char *)data + offset - size;
-			cur = (char *)data + offset;
-			if (compare(cur, prev))
+			if (compare(&base[offset], &base[offset - size]))
 			{
-				memcpy(temp, cur, size);
-				memcpy(cur, prev, size);
-				memcpy(prev, temp, size);
+				memcpy(temp, &base[offset], size);
+				memcpy(&base[offset], &base[offset - size], size);
+				memcpy(&base[offset - size], temp, size);
 				swapped = 1;
 			}
 		}
@@ -104,41 +102,44 @@ int FUN_004f9c90(ENTITY_514 **a, ENTITY_514 **b)
 {
 	ENTITY_514 *eb = *b;
 	ENTITY_514 *ea = *a;
+	unsigned char result;
 
-	if (((ENTITY_DATA *)ea->data)->field_1f4 > ((ENTITY_DATA *)eb->data)->field_1f4)
-		return 1;
-	if (((ENTITY_DATA *)ea->data)->field_1f4 == 1 && ((ENTITY_DATA *)eb->data)->field_1f4 == 1)
-		return ((ENTITY_DATA *)ea->data)->field_1d8 < ((ENTITY_DATA *)eb->data)->field_1d8;
-	if (((ENTITY_DATA *)ea->data)->field_1f4 == -2 && ((ENTITY_DATA *)eb->data)->field_1f4 == -2)
-		return ((ENTITY_DATA *)ea->data)->field_1d8 < ((ENTITY_DATA *)eb->data)->field_1d8;
-	if (((ENTITY_DATA *)ea->data)->field_1f4 == 0 && ((ENTITY_DATA *)eb->data)->field_1f4 == 0)
-		return ((ENTITY_DATA *)ea->data)->field_64 > ((ENTITY_DATA *)eb->data)->field_64;
-	return 0;
+	if (ea->data->field_1f4 > eb->data->field_1f4)
+		result = 1;
+	else if ((ea->data->field_1f4 == 1 && eb->data->field_1f4 == 1) || (ea->data->field_1f4 == -2 && eb->data->field_1f4 == -2))
+	{
+		if ((int)ea->data->field_1d8 < (int)eb->data->field_1d8)
+			result = 1;
+		else
+			result = 0;
+	}
+	else if (ea->data->field_1f4 == 0 && eb->data->field_1f4 == 0)
+	{
+		if (!(ea->data->field_64 > eb->data->field_64))
+			result = 0;
+		else
+			result = 1;
+	}
+	else
+		result = 0;
+	return result;
 }
 
 // FUNCTION: 0x4f9d30
 int FUN_004f9d30(ENTITY_514 **a, ENTITY_514 **b)
 {
-	ENTITY_514 *ea = *a;
 	ENTITY_514 *eb = *b;
-	ENTITY_514 *xa = data_8de910[ea->type * 34](ea, 4);
-	ENTITY_514 *xb = data_8de910[eb->type * 34](eb, 4);
-	int va = ((ENTITY_DATA *)xa->data)->field_28;
-	int vb = ((ENTITY_DATA *)xb->data)->field_28;
+	ENTITY_514 *ea = *a;
+	unsigned char result;
+	ENTITY_514 *xa = fn_get_entity_parent[ea->type][4](ea, 4);
+	ENTITY_514 *xb = fn_get_entity_parent[eb->type][4](eb, 4);
+	int va = xa->data->field_28;
+	int vb = xb->data->field_28;
 
-	if (va < 0 || va >= data_582ab0)
-		va = 0;
-	else
-		va = 1;
-	if (vb < 0 || vb >= data_582ab0)
-		vb = 0;
-	else
-		vb = 1;
-	if (va < vb)
-		return 1;
-	if (va > vb)
-		return 0;
-	return ((ENTITY_DATA *)ea->data)->field_1d8 < ((ENTITY_DATA *)eb->data)->field_1d8;
+	va = va >= 0 && va < data_582ab0;
+	vb = vb >= 0 && vb < data_582ab0;
+	result = va < vb || (va <= vb && (int)ea->data->field_1d8 < (int)eb->data->field_1d8);
+	return result;
 }
 
 // FUNCTION: 0x4f9df0

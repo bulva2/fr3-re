@@ -181,7 +181,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 155 | `471f20-472174` | 9 | 9 | ? | unnamed/playlist.c |
 | 156 | `472190-472658` | 29 | 29 | ? | unnamed/soundgrp.c |
 | 156b | `472660-4726c4` | 1 | 1 | ? | modules5/sound/soundtag.c |
-| 157 | `4726d0-474421` | 48 | 47 | \modules5\sound\pc\soundsys.c | modules5/sound/pc/soundsys.c |
+| 157 | `4726d0-474421` | 48 | 48 | \modules5\sound\pc\soundsys.c | modules5/sound/pc/soundsys.c |
 | 158 | `474430-474aff` | 18 | 18 | ? | unnamed/sndbank.c |
 | 159 | `474b00-474c22` | 3 | 3 | ? | unnamed/wavefile.c |
 | 160 | `474c30-47536f` | 5 | 5 | ? | modules5/sound/pc/seffects.c |
@@ -417,7 +417,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 371 | `4d9e70-4d9e7a` | 1 | 1 | ? | unnamed/ob_msgs.c |
 | 372 | `4d9e80-4da43b` | 3 | 2 | ? | unnamed/ob_updt.c |
 | 373 | `4da440-4da9f6` | 5 | 5 | ? | unnamed/ob_ents.c |
-| 374 | `4daa00-4dae70` | 14 | 13 | \fr3\source\entity\mobile\soundeff\soundeff.c | fr3/source/entity/mobile/soundeff/soundeff.c |
+| 374 | `4daa00-4dae70` | 14 | 14 | \fr3\source\entity\mobile\soundeff\soundeff.c | fr3/source/entity/mobile/soundeff/soundeff.c |
 | 374b | `4dae70-4db2cb` | 11 | 11 | \fr3\source\entity\mobile\soundeff\se_creat.c | fr3/source/entity/mobile/soundeff/se_creat.c |
 | 375 | `4db2d0-4db548` | 8 | 8 | \fr3\source\entity\mobile\soundeff\se_dstry.c | fr3/source/entity/mobile/soundeff/se_dstry.c |
 | 376 | `4db550-4db56e` | 1 | 1 | ? | unnamed/se_funcs.c |
@@ -485,7 +485,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 428 | `4eb290-4eb2ba` | 1 | 1 | ? | unnamed/sc_init.c |
 | 429 | `4eb2c0-4eb368` | 4 | 4 | ? | unnamed/sc_list.c |
 | 430 | `4eb370-4eb424` | 5 | 5 | ? | unnamed/session.c |
-| 431 | `4eb430-4eb48b` | 2 | 1 | ? | unnamed/ss_creat.c |
+| 431 | `4eb430-4eb48b` | 2 | 2 | ? | unnamed/ss_creat.c |
 | 432 | `4eb490-4eb598` | 4 | 4 | ? | unnamed/ss_dstry.c |
 | 433 | `4eb5a0-4ebecb` | 26 | 26 | ? | unnamed/ss_dt.c |
 | 434 | `4ebed0-4ebf2c` | 2 | 2 | ? | unnamed/ss_funcs.c |
@@ -572,7 +572,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 511 | `4f8e90-4f8ead` | 1 | 1 | ? | fr3/source/misc/tags.c |
 | 512 | `4f8eb0-4f9656` | 25 | 25 | ? | fr3/source/misc/timeaccl.c |
 | 513 | `4f9660-4f9b66` | 12 | 12 | \fr3\source\misc\translat.c | fr3/source/misc/translat.c |
-| 514 | `4f9b70-4f9e2e` | 7 | 4 | ? | unnamed/obj514.c |
+| 514 | `4f9b70-4f9e2e` | 7 | 7 | ? | unnamed/obj514.c |
 | 515 | `4f9e30-501a94` | 48 | 44 | ? | fr3/source/physics/physics.c |
 | 516 | `501aa0-508671` | 35 | 34 | \fr3\source\physics\phy_coll.c | fr3/source/physics/phy_coll.c |
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |

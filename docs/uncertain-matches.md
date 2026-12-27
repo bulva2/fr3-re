@@ -122,3 +122,5 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 - `src/unnamed/trackmap.c`: 0x52f5b0 initialise_track_map and 0x52f8c0 get_track_map_extents read the vertex through pointers to locals, only for the original's stack slots (FR2 has two address-taken floats, `ox` and `oy`, there).
 - `src/fr3/source/overlay/huditems.c` 0x52ff80 hud_draw_lap_times: the text row is read through an integer-cast address (`LAP_TIME_TEXT_Y`); the plain array form leaves two registers swapped.
 - `src/modules5/graphics/pc/texgraph.c` 0x420c20 and 0x421c10: the order of the declarations came from a search.
+- `src/unnamed/ss_creat.c` 0x4eb430 create_session_entity_fn: `if (en) en->type = type;` inside a block that tested `en` already (without the test two registers are swapped).
+- `src/fr3/source/entity/mobile/soundeff/soundeff.c` 0x4dae10 get_sound_effect_listener_active: `if (director) active = 0;` after `director` was used, and every `case` sets `active` again (without it 7 instructions differ).

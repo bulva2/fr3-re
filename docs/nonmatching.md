@@ -175,14 +175,6 @@ then `h % 241`, ascending within a block.
 four loops match). Looks like a global register tie. Ruled out: every order of the assignments in each block, case orders,
 loop and condition spellings, scopes of x/y/width/height, the function's opening tests.
 
-## calculate_sound_instance_sort_order (0x474270, src/modules5/sound/pc/soundsys.c)
-
-7 bytes, registers only: the listener that is tested and used for the x difference is in EDI (ours: another register) and the 0.0f of the
-clamp in EDX. Ruled out, 100,000 random combinations and 44,800 listed ones: a listener local in every scope, the test's
-spellings and order, the clamp as if/ternary/CLAMP, the distance as a local, every grouping of the final product, the volumes
-as two locals, one or an array, declaration orders. Closest: `(listener = group->listener) != 0` in the test (5 instructions).
-Lead: soundsys.c's other such cases were globals that belonged in a struct.
-
 ## set_ui_object_flags_default_functions (0x4812f0, src/modules5/ui/ui_sys/ui_funcs/ui_flags.c): store scheduling
 
 Bytes and length match; 58 relocations point at other tables because the stores come out in another order. Known: the original
@@ -218,18 +210,6 @@ allocator gave up on them (the conflict list sorted by savings, ties broken by a
 moves its conflict. The 2 left need a 3-way rotation of the temp list (tag, the text_array_size spill, an unused float of a
 SIZE case); no single list move, insertion, deletion or swap gives it (ref/uiscript-search: edit3.py, edit5.py, swap.py).
 30,000 orders of the top-level and `if`-block declarations, every order of the TEXT case and the zero stores stop at 2-4.
-
-## create_session_entity_fn (0x4eb430, src/unnamed/ss_creat.c): registers
-
-Two registers swapped: the original keeps `type` in EDI and the returned entity in ESI, ours the other way round. Known: the data is
-stored before the type, and memset takes the pointer from a local. Ruled out: about 1,700 spellings (a second entity variable, early
-return, parameter types, declaration and statement order).
-
-## get_sound_effect_listener_active (0x4dae10, src/fr3/source/entity/mobile/soundeff/soundeff.c): registers
-
-The index into the function table: the original computes it in EBX and has `active = 0` (EBX) before the NULL test, ours uses EAX while
-EBX is taken. Leaving `active` uninitialised gives the original's code without that `xor ebx, ebx`. Ruled out: about 4,000 spellings
-(early returns, switch order, one variable for session/director/camera, inner result variable).
 
 ## get_director_viewport (0x4e5dd0, src/fr3/source/entity/people/director/director.c): registers, 16 instructions
 The original keeps `&data->viewports` in ESI from the start (a local `viewports` fixed that part) and clamps the player count

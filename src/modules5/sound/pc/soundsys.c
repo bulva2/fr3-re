@@ -1148,17 +1148,22 @@ float calculate_sound_instance_sort_order(SOUND_SAMPLE *instance)
 	float scale;
 	float value;
 
-	if (sound_buffer_capabilities.hardware_3d && group->listener)
+	if (sound_buffer_capabilities.hardware_3d)
 	{
-		VECTOR relative_position;
+		if (group->listener)
+		{
+			VECTOR relative_position;
 
-		relative_position.x = group->position.x - group->listener->viewpoint.position.x;
-		relative_position.y = group->position.y - group->listener->viewpoint.position.y;
-		relative_position.z = group->position.z - group->listener->viewpoint.position.z;
-		relative_position.w = group->position.w - group->listener->viewpoint.position.w;
-		scale = 1.0f - vector_xyz_magnitude(&relative_position) / group->volume_fade_end_distance;
-		if (scale < 0.0f)
-			scale = 0.0f;
+			relative_position.x = group->position.x - group->listener->viewpoint.position.x;
+			relative_position.y = group->position.y - group->listener->viewpoint.position.y;
+			relative_position.z = group->position.z - group->listener->viewpoint.position.z;
+			relative_position.w = group->position.w - group->listener->viewpoint.position.w;
+			scale = 1.0f - vector_xyz_magnitude(&relative_position) / group->volume_fade_end_distance;
+			if (scale < 0.0f)
+				scale = 0.0f;
+		}
+		else
+			scale = 1.0f;
 	}
 	else
 		scale = 1.0f;
