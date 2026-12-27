@@ -371,8 +371,6 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 	unsigned short *current_surface_indices;
 	char *current_object_surface_points;
 	char *fp_mem_ptr;
-	char *database_data;
-	int version;
 	int total_number_of_cameras;
 	int total_number_of_camera_text;
 	int total_number_of_coverage_meshes;
@@ -396,8 +394,10 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 	int total_number_of_scene_locators;
 	int total_number_of_scene_skeletal_animations;
 	object_3d_id_number *scene_simple_sub_objects_array_ptr;
-	int tmp;
 	int surface_count;
+	char *database_data;
+	int tmp;
+	int version;
 
 	current_object_3d_database = load->database;
 	current_object_3d_database_id = load->database_id;
@@ -615,14 +615,17 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 	{
 		int scene_index;
 		int number_of_scene_sub_objects;
+		int number_of_scene_sub_object_indices;
 		int number_of_line_segments;
 		int number_of_camera_flashes;
-		int number_of_scene_sub_object_indices;
 		OBJECT_3D_SCENE_EXPORTED_FLAGS scene_flags;
 		object_3d_id_number scene_id;
 		OBJECT_3D_SCENE_DATABASE_ENTRY *scene;
 		float x;
 		float y;
+		float z;
+		float w;
+		float temp;
 
 		for (tmp = 0; tmp < 4; tmp++)
 		{
@@ -647,10 +650,6 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 			objects_3d_scene_light_ptr += scene->number_of_scene_lights;
 			for (tmp = 0; tmp < scene->number_of_scene_lights; tmp++)
 			{
-				float z;
-				float w;
-				float temp;
-
 				x = READ_FLOAT(fp_mem_ptr);
 				y = READ_FLOAT(fp_mem_ptr);
 				z = READ_FLOAT(fp_mem_ptr);
@@ -770,8 +769,8 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 			scene->scene_link_objects = objects_3d_scene_link_ptr;
 			for (tmp = 0; tmp < scene->number_of_scene_link_objects; tmp++)
 			{
-				object_3d_id_number link_id = current_object_3d_database_id;
 				int link_index = READ_INT(fp_mem_ptr);
+				object_3d_id_number link_id = current_object_3d_database_id;
 
 				ID_TYPE(link_id) = OBJECT_3D_ID_TYPE_SCENE;
 				ID_INDEX(link_id) = link_index;
@@ -798,12 +797,13 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 		{
 			int number_of_locators = READ_INT(fp_mem_ptr);
 			int locator_index;
-			int name_index;
 
 			scene->number_of_locators = number_of_locators;
 			scene->scene_locators = scene_locator_array_ptr;
 			for (locator_index = 0; locator_index < number_of_locators; locator_index++)
 			{
+				int name_index;
+
 				scene_locator_array_ptr->x = READ_FLOAT(fp_mem_ptr);
 				scene_locator_array_ptr->y = READ_FLOAT(fp_mem_ptr);
 				scene_locator_array_ptr->z = READ_FLOAT(fp_mem_ptr);
@@ -918,8 +918,8 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 		scene->number_of_sub_objects = READ_INT(fp_mem_ptr);
 		if (scene->number_of_sub_objects)
 		{
-			int sub_object_count;
 			int sub_object_total = scene->number_of_sub_objects;
+			int sub_object_count;
 
 			if (scene->is_simple_object)
 			{
@@ -952,19 +952,22 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 	}
 
 	{
+		object_3d_id_number scene_id;
 		int total = 0;
 		char *memory_ptr;
 
 		current_object_3d_database->sub_object_quick_search_memory = NULL;
 		for (count = 0; count < total_number_of_scenes; count++)
 		{
-			object_3d_id_number scene_id = current_object_3d_database_id;
 			int unique_indices_mem;
 			int total_indices_mem;
 
+			scene_id = current_object_3d_database_id;
 			ID_TYPE(scene_id) = OBJECT_3D_ID_TYPE_SCENE;
 			ID_INDEX(scene_id) = count;
-			initialise_scene_quick_sub_object_search(scene_id, NULL, &unique_indices_mem, &total_indices_mem);
+			/* source uncertain: nothing reads this result (only the memory's size is wanted here), but without the assignment other
+			   locals get the registers */
+			memory_ptr = initialise_scene_quick_sub_object_search(scene_id, NULL, &unique_indices_mem, &total_indices_mem);
 			total += unique_indices_mem;
 			total += total_indices_mem;
 		}
@@ -974,8 +977,7 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 			current_object_3d_database->sub_object_quick_search_memory = memory_ptr;
 			for (count = 0; count < total_number_of_scenes; count++)
 			{
-				object_3d_id_number scene_id = current_object_3d_database_id;
-
+				scene_id = current_object_3d_database_id;
 				ID_TYPE(scene_id) = OBJECT_3D_ID_TYPE_SCENE;
 				ID_INDEX(scene_id) = count;
 				memory_ptr = initialise_scene_quick_sub_object_search(scene_id, memory_ptr, NULL, NULL);
@@ -986,9 +988,9 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 
 	if (total_number_of_scene_animations)
 	{
-		int channel_index;
-		int animation_index;
 		int keyframe_index;
+		int animation_index;
+		int channel_index;
 
 		total_number_of_scene_animation_channels = READ_INT(fp_mem_ptr);
 		total_number_of_scene_animation_keyframes = READ_INT(fp_mem_ptr);
@@ -1002,7 +1004,8 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 			current_object_3d_database->scene_animations_array[animation_index].channels = &current_object_3d_database->scene_animation_channels_array[channel_index];
 			channel_index += current_object_3d_database->scene_animations_array[animation_index].number_of_channels;
 		}
-		for (channel_index = 0, keyframe_index = 0; channel_index < total_number_of_scene_animation_channels; channel_index++)
+		keyframe_index = 0;
+		for (channel_index = 0; channel_index < total_number_of_scene_animation_channels; channel_index++)
 		{
 			current_object_3d_database->scene_animation_channels_array[channel_index].number_of_keyframes = READ_SHORT(fp_mem_ptr);
 			current_object_3d_database->scene_animation_channels_array[channel_index].current_keyframe = 0;
@@ -1061,11 +1064,11 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 	if (total_number_of_scene_joints)
 	{
 		int joint_index;
+		OBJECT_3D_ANIMATION *animation;
 
 		for (joint_index = 0; joint_index < total_number_of_scene_joints; joint_index++)
 		{
-			OBJECT_3D_ANIMATION *animation = NULL;
-
+			animation = NULL;
 			if (current_object_3d_database->scene_joint_array[joint_index].animation.index != -1)
 				animation = &current_object_3d_database->scene_animations_array[current_object_3d_database->scene_joint_array[joint_index].animation.index];
 			current_object_3d_database->scene_joint_array[joint_index].animation.ptr = animation;
@@ -1109,10 +1112,10 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 	total_number_of_camera_text = READ_INT(fp_mem_ptr);
 	if (total_number_of_cameras)
 	{
-		int animation_index;
+		char *camera_text;
 		int camera_text_length;
 		int character_index;
-		char *camera_text;
+		int animation_index;
 
 		current_object_3d_database->cameras_array = NULL;
 		current_object_3d_database->camera_text_ptr = NULL;
@@ -1141,8 +1144,8 @@ object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 			current_object_3d_database->cameras_array[count].animation_timelength = 0.0f;
 			if (animation_index != -1)
 			{
-				float timelength;
 				OBJECT_3D_ANIMATION *animation;
+				float timelength;
 				int channel;
 
 				current_object_3d_database->cameras_array[count].animation = &current_object_3d_database->scene_animations_array[animation_index];
