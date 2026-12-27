@@ -6009,7 +6009,7 @@ address,size,name,status,score
 0x00504260,691,collide_rigid_bodies,matching,100.00
 0x00504520,182,get_3d_sphere_sphere_intersection,matching,100.00
 0x005045e0,1201,rewind_rigid_body_rigid_body_collision,matching,100.00
-0x00504aa0,1970,resolve_rigid_body_rigid_body_collision,nonmatching,90.72
+0x00504aa0,1970,resolve_rigid_body_rigid_body_collision,matching,100.00
 0x00505260,834,collision_check_rigid_body_wall,matching,100.00
 0x005055b0,251,collide_rigid_body_with_wall,matching,100.00
 0x005056b0,274,line_sphere_collision_check,matching,100.00
