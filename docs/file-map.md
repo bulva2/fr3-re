@@ -131,7 +131,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
 | 113 | `437260-438304` | 22 | 22 | ? | modules5/3d/3dcamera.c |
-| 114 | `438310-43b77c` | 31 | 4 | ? | modules5/3d/3dlight.c |
+| 114 | `438310-43b77c` | 31 | 30 | ? | modules5/3d/3dlight.c, modules5/3d/3dobjdb.c |
 | 115 | `43b780-43cc01` | 15 | 14 | \modules5\3d\3dsubobj.c | modules5/3d/3dsubobj.c |
 | 116 | `43cc20-43ebbd` | 50 | 50 | \modules5\3d\3dobjid.c | modules5/3d/3dobjid.c |
 | 117 | `43ebc0-43f40f` | 11 | 11 | ? | modules5/3d/3dobjvis.c |
@@ -574,7 +574,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 513 | `4f9660-4f9b66` | 12 | 12 | \fr3\source\misc\translat.c | fr3/source/misc/translat.c |
 | 514 | `4f9b70-4f9e2e` | 7 | 4 | ? | unnamed/obj514.c |
 | 515 | `4f9e30-501a94` | 48 | 44 | ? | fr3/source/physics/physics.c |
-| 516 | `501aa0-508671` | 35 |  | \fr3\source\physics\phy_coll.c |  |
+| 516 | `501aa0-508671` | 35 | 34 | \fr3\source\physics\phy_coll.c | fr3/source/physics/phy_coll.c |
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 | 5 | ? | fr3/source/physics/phy_dbg.c |
 | 519 | `50b1c0-50b3e1` | 4 | 4 | ? | unnamed/physcube.c |
