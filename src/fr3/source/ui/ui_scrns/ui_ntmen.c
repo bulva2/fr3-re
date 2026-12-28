@@ -11,6 +11,7 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <gf_manag.h>
+#include <gf_funcs.h>
 
 #define NUM_NET_MENU_BUTTONS 4
 
@@ -19,8 +20,6 @@
 #define NET_MENU_ITEM_SEARCH 0x28
 #define NET_MENU_ITEM_QUICK_MATCH 0x29
 
-extern char get_gameflow_disconnected_message_required(void);
-extern void set_gameflow_disconnected_message_required(int value);
 
 void net_menu_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_menu_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -99,7 +98,7 @@ void net_menu_screen_notify_function(UI_OBJECT *obj, int arg)
 			set_ui_selected_object(net_menu_button[net_menu_current_button]);
 		initialise_screen(obj, 0xc3, 1, 1);
 		set_back_event_function_ptr(net_menu_back_function);
-		if (get_gameflow_disconnected_message_required())
+		if ((unsigned char)get_gameflow_disconnected_message_required())
 		{
 			activate_a_popup_box(get_text(0x40f), 0, net_menu_message_function, 1);
 			set_gameflow_disconnected_message_required(0);

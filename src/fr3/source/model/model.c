@@ -41,6 +41,7 @@
 #include <trackele.h>
 #include <controls.h>
 #include <boosthk.h>
+#include <physics.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -87,11 +88,9 @@ typedef struct AEROFOIL_STRUCT
 
 /* the track's length and its width at every vertex */
 
-extern PHYSICS_DATA car_states[];
 extern int texture_surface_types[];							/* the surface type of each texture */
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
-extern int get_gameflow_gameflow_type(void);
 extern float game_delta_time;
 
 /* Tuning. */

@@ -23,9 +23,6 @@
 #include <unlock.h>
 #include <ui_infst.h>
 #include <3dobjid.h>
-#include <carbase.h>
-#include <gd_funcs.h>
-#include <gf_manag.h>
 
 #define NUM_SHIELDS 7
 #define NUM_TOKENS 28
@@ -63,6 +60,9 @@ typedef struct
 
 extern int main_screen;
 
+extern LINKED_LIST *get_car_database(void);
+extern int get_current_driver_profile_index(void);
+
 UI_OBJECT *trophy_button[NUM_TROPHY_SETS];
 UI_3D_OBJECT *trophy_3d_object;
 
@@ -84,6 +84,7 @@ UI_OBJECT *trophy_icon[NUM_TROPHIES];
 int shield_names[NUM_SHIELDS];
 UI_OBJECT *shield_icon[NUM_SHIELDS];
 
+extern char *get_reward_filename(int reward_type, int index);
 void trophy_notify_function(UI_OBJECT *obj, int arg);
 void trophy_button_highlighted_function(UI_OBJECT *obj, int arg);
 void trophy_button_select_function(UI_OBJECT *obj, int arg);

@@ -38,6 +38,8 @@
 #include <physics.h>
 #include <gf_uimod.h>
 #include <listsys.h>
+#include <gf_race.h>
+#include <ui_init.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -74,8 +76,6 @@
 
 /* see goal_type_names and reward_type_names in reward.c */
 
-extern int ui_allow_back_event_flag;
-
 /* reward.c */
 
 /* unlock.c */
@@ -83,12 +83,6 @@ extern int ui_allow_back_event_flag;
 /* gf_main.c */
 
 /* gf_funcs.c */
-extern int get_gameflow_previous_gameflow_type(void);
-extern void set_gameflow_first_reward(void *reward);
-extern void set_gameflow_second_reward(void *reward);
-extern unsigned char get_gameflow_save_required(void);
-extern unsigned char get_gameflow_auto_save_required(void);
-extern int get_gameflow_pop_events_required(void);
 
 /* competit.c */
 
@@ -662,7 +656,7 @@ void gameflow_stage_ui(int ui_module_type)
 						restore_completed_goals(get_current_driver_profile_index());
 					break;
 				case UI_MODULE_GAME_FLOW:
-					if (get_gameflow_auto_save_required())
+					if ((unsigned char)get_gameflow_auto_save_required())
 						start_autosave();
 					break;
 				case UI_MODULE_OPTIONS_AUDIO:
@@ -942,9 +936,9 @@ void gameflow_stage_ui(int ui_module_type)
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_END_OF_COMPETITION_SEQUENCE, MODULE_MOVE_TYPE_FORWARDS);
 					break;
 				case UI_MODULE_END_OF_ROUND:
-					if (get_gameflow_auto_save_required())
+					if ((unsigned char)get_gameflow_auto_save_required())
 						start_autosave();
-					if (get_gameflow_save_required())
+					if ((unsigned char)get_gameflow_save_required())
 						start_save();
 					break;
 				case UI_MODULE_END_OF_COMPETITION_SEQUENCE:
@@ -1014,7 +1008,7 @@ void gameflow_stage_ui(int ui_module_type)
 				break;
 			case UI_MODULE_OPTIONS:
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_BACKWARDS);
-				if (get_gameflow_auto_save_required())
+				if ((unsigned char)get_gameflow_auto_save_required())
 					start_autosave();
 				set_gameflow_gameflow_type(get_gameflow_previous_gameflow_type());
 				break;

@@ -1115,3 +1115,7 @@ Did not help (for the open cases in docs/nonmatching.md):
 - **A match doesn't prove that a function is declared**: Watcom accepts calls to undeclared functions. After moving prototypes about, compare what each file declares before and after (about 100 prototypes were lost
   that way in one day, and every byte still matched).
 - **A full run that fails writes the wrong addresses into docs/symbols.csv.** Restore it (`git checkout docs/symbols.csv`) before testing anything else, or every later check of the order of uninitialised globals fails too.
+- **What shifts the order of uninitialised globals is names that are new to the file.** Prototypes of the file's own functions add nothing (gd_funcs.c: 12 of them left it as it was, 4 dummies fixed it). When all the right headers together miss the number, add one that neighbouring files include: that gave 3dr_ffp1.c, 3dr_ffp2.c, 3dobject.c, ui_ntsea.c and ui_drrat.c theirs.
+- **`test al, al` after a call whose function returns `int`** is a cast at the caller, `if ((unsigned char)get_...())`, not a header with the wrong type: the definition's code needs the `int` (get_object_3d_scene_references_livery_id, get_gameflow_save_required).
+- **After changing headers, run tools/stability.py on the changed files alone** (`python tools/stability.py 45 <files>`): ui_troph.c passed 11 rounds of the whole set, was committed, and then changed in 3 of 9.
+- **An `extern` removed without its header still matches**, because Watcom accepts undeclared functions: check that a header really declares it.

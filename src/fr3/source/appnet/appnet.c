@@ -39,6 +39,8 @@
 #include <trkbase.h>
 #include <d3dcaps.h>
 #include <carbase.h>
+#include <netpart.h>
+#include <db_game.h>
 
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
@@ -118,8 +120,6 @@ typedef struct
 } PARTICIPANT_MESSAGE;
 
 extern int game_seed;		/* the seed of a second random number generator, see random.h */
-extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
-extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
 
 char *network_connection_type_names[] =
 {

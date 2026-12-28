@@ -12,6 +12,7 @@
 #include <obj505.h>
 #include <vecmath.h>
 #include <3dvisib.h>
+#include <3dobjid.h>
 
 #pragma intrinsic(sqrt, fabs)
 
@@ -19,8 +20,6 @@
 #define MAX_DATABASE_POINT_MASSES 1650
 #define MAX_DATABASE_SPHERES 660
 
-extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
-extern float *get_object_3d_collision_bounds(int object);
 
 void destroy_body_database_element(void *body_data_ptr);
 void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body);
@@ -402,7 +401,7 @@ DATABASE_BODY *get_database_body_data_from_sub_object_id(OBJECT_3D_ID_BITS sub_o
 // FUNCTION: 0x51e9e0
 void set_body_database_dimensions(DATABASE_BODY *body_data, int object_number)
 {
-	float *bounding_box = get_object_3d_collision_bounds(object_number);
+	float *bounding_box = (float *)get_object_3d_collision_bounds(object_number);
 	float x = bounding_box[1] - bounding_box[0];
 	float y = bounding_box[3] - bounding_box[2];
 	float z = bounding_box[5] - bounding_box[4];

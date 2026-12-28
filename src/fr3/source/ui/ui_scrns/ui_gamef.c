@@ -11,13 +11,12 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <gf_funcs.h>
 #include <ui_funcs.h>
 #include <gameflow.h>
 #include <gd_funcs.h>
 #include <gameloop.h>
 
-extern char get_gameflow_disconnected_message_required(void);
-extern void set_gameflow_disconnected_message_required(int value);
 
 #define NUM_GAMEF_BUTTONS 8
 
@@ -85,7 +84,7 @@ void gamef_screen_notify_function(UI_OBJECT *obj, int arg)
 	initialise_screen(obj, 0x1aa, 1, 1);
 	if (!assign_driver_profile_joysticks())
 		a_message_box(get_text(0x46d));
-	if (get_gameflow_disconnected_message_required())
+	if ((unsigned char)get_gameflow_disconnected_message_required())
 	{
 		activate_a_popup_box(get_text(0x40f), 0, gamef_message_function, 1);
 		set_gameflow_disconnected_message_required(0);
