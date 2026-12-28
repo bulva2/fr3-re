@@ -132,8 +132,8 @@ typedef struct
 } OBJECT_3D_INSTANCE_LIGHT;
 
 extern D3D_STATE data_5b36f4;
-extern float data_5b66e4;
-extern float data_5b66f0;
+extern float fog_end;
+extern float fog_minimum;
 extern VECTOR vertex_shader_constants[];
 extern VECTOR ambient_3d_light[];				/* a LIGHT_3D_SOURCE (3dlight.c): direction, position, colour */
 extern OBJECT_3D_LIGHT *current_3d_lights;
@@ -497,13 +497,13 @@ void func_441410(int perspective)
 	vertex_shader_constants[1].w = 1.0f;
 	set_vertex_shader_constants(1, 1);
 	vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].x = 1.0f;
-	fog_range = data_5b66e4 - data_5b66f0;
+	fog_range = fog_end - fog_minimum;
 	vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].w = 0.0f;
 	if (fog_range)
 	{
 		float inverse = 1.0f / fog_range;
 
-		vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].y = data_5b66f0 * inverse + 1.0f;
+		vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].y = fog_minimum * inverse + 1.0f;
 		vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG].z = -inverse;
 	}
 	else

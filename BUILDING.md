@@ -37,7 +37,7 @@ and start it as administrator.
 
 ## Is it identical to the original?
 
-Not yet. A few functions don't match byte for byte (see [docs/nonmatching.md](docs/nonmatching.md)), the variables in
-`link/globals.c` sit at other addresses, and the icon is missing. Those functions can also still contain bugs that the original
-doesn't have. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
+Not yet. Every function and every file's data match on their own, but the linked exe differs: the variables still in
+`link/globals.c` sit at other addresses, the DirectX tables are in another section, the runtime library's modules and the imports
+are in another order, and the icon is missing. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
 the Python packages `pefile` and `capstone`.

@@ -7,34 +7,33 @@
 extern void set_d3d_render_state(int state, int value);
 extern void set_d3d_float_render_state(int state, float value);
 
-extern float data_5828d4;
-extern float data_5828dc;
+const float fog_table[] = { 0.0f, 1.0f, 255.0f };
 
-extern double data_5b66b0;
-extern double data_5b66b8;
-extern double data_5b66c0;
-extern double data_5b66c8;
-extern float data_5b66d0;
-extern float data_5b66d4;
-extern int data_5b66d8;
-extern float data_5b66dc;
-extern float data_5b66e0;
-extern float data_5b66e4;
-extern RGB_COLOUR data_5b66e8;
-extern RGB_COLOUR data_5b66ec;
-extern float data_5b66f0;
-extern float data_5b66f4;
-extern float data_5b66f8;
+float fog_value;					/* first: the edge of a symbol block (BSS order) */
+double fog_end_squared;
+double fog_start_squared;
+double fog_range_squared_reciprocal;
+double fog_range_square;
+float fog_reciprocal_range;
+float fog_slope;
+int fog_enable;
+float fog_length;
+float fog_scale;
+float fog_end;
+RGB_COLOUR fog_colour;
+RGB_COLOUR fog_specular_colour;
+float fog_minimum;
+float fog_intercept;
 
 // FUNCTION: 0x414bc0
 float func_414bc0(float z)
 {
-	float fog = data_5b66f4 - z;
+	float fog = fog_intercept - z;
 
-	if (*(int *)&fog < *(int *)&data_5828d4)
+	if (*(int *)&fog < *(int *)&fog_table[0])
 		return 0;
-	fog *= data_5b66e0;
-	if (*(int *)&fog > *(int *)&data_5828dc)
+	fog *= fog_scale;
+	if (*(int *)&fog > *(int *)&fog_table[2])
 		fog = 255.0f;
 	return fog;
 }
@@ -44,36 +43,36 @@ void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float u
 {
 	float range;
 
-	data_5b66dc = end - start;
-	data_5b66f0 = start;
-	*(int *)&data_5b66e4 = *(int *)&end;
-	data_5b66c8 = data_5b66dc * data_5b66dc;
-	data_5b66c0 = 1.0 / data_5b66c8;
-	data_5b66b8 = start * start;
-	data_5b66d0 = 1.0f / data_5b66dc;
-	data_5b66b0 = end * end;
-	data_5b66d4 = 255.0f / data_5b66dc;
-	data_5b66e0 = 255.0f / data_5b66dc;
-	data_5b66e8 = colour;
-	data_5b66d8 = enabled;
-	data_5b66ec.r = 0;
-	data_5b66ec.g = 0;
-	data_5b66ec.b = 0;
-	data_5b66ec.a = 0xff;
-	data_5b66f4 = data_5b66dc - start;
+	fog_length = end - start;
+	fog_minimum = start;
+	*(int *)&fog_end = *(int *)&end;
+	fog_range_square = fog_length * fog_length;
+	fog_range_squared_reciprocal = 1.0 / fog_range_square;
+	fog_start_squared = start * start;
+	fog_reciprocal_range = 1.0f / fog_length;
+	fog_end_squared = end * end;
+	fog_slope = 255.0f / fog_length;
+	fog_scale = 255.0f / fog_length;
+	fog_colour = colour;
+	fog_enable = enabled;
+	fog_specular_colour.r = 0;
+	fog_specular_colour.g = 0;
+	fog_specular_colour.b = 0;
+	fog_specular_colour.a = 0xff;
+	fog_intercept = fog_length - start;
 }
 
 // FUNCTION: 0x414cf0
 void func_414cf0(void)
 {
-	if (data_5b66d8)
+	if (fog_enable)
 	{
 		set_d3d_render_state(0x1c, 1);
 		set_d3d_render_state(0x23, 0);
 		set_d3d_render_state(0x8c, 3);
-		set_d3d_float_render_state(0x24, data_5b66f0);
-		set_d3d_float_render_state(0x25, data_5b66e4);
-		set_d3d_render_state(0x22, D3DCOLOR_ARGB(0xff, data_5b66e8.r, data_5b66e8.g, data_5b66e8.b));
+		set_d3d_float_render_state(0x24, fog_minimum);
+		set_d3d_float_render_state(0x25, fog_end);
+		set_d3d_render_state(0x22, D3DCOLOR_ARGB(0xff, fog_colour.r, fog_colour.g, fog_colour.b));
 	}
 	else
 		set_d3d_render_state(0x1c, 0);
@@ -82,10 +81,10 @@ void func_414cf0(void)
 // FUNCTION: 0x414da0
 void func_414da0(unsigned char alpha)
 {
-	data_5b66ec.r = 0;
-	data_5b66ec.g = 0;
-	data_5b66ec.b = 0;
-	data_5b66ec.a = alpha;
+	fog_specular_colour.r = 0;
+	fog_specular_colour.g = 0;
+	fog_specular_colour.b = 0;
+	fog_specular_colour.a = alpha;
 }
 
 // FUNCTION: 0x414dc0
@@ -97,14 +96,14 @@ void func_414dc0(void)
 // FUNCTION: 0x414dd0
 void func_414dd0(void)
 {
-	if (data_5b66d8)
+	if (fog_enable)
 	{
 		set_d3d_render_state(0x1c, 1);
 		set_d3d_render_state(0x23, 0);
 		set_d3d_render_state(0x8c, 3);
-		set_d3d_float_render_state(0x24, data_5b66f0);
-		set_d3d_float_render_state(0x25, data_5b66e4);
-		set_d3d_render_state(0x22, D3DCOLOR_ARGB(0xff, data_5b66e8.r, data_5b66e8.g, data_5b66e8.b));
+		set_d3d_float_render_state(0x24, fog_minimum);
+		set_d3d_float_render_state(0x25, fog_end);
+		set_d3d_render_state(0x22, D3DCOLOR_ARGB(0xff, fog_colour.r, fog_colour.g, fog_colour.b));
 	}
 	else
 		set_d3d_render_state(0x1c, 0);
@@ -113,5 +112,5 @@ void func_414dd0(void)
 // FUNCTION: 0x414e80
 void func_414e80(float value)
 {
-	data_5b66f8 = value;
+	fog_value = value;
 }

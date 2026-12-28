@@ -187,14 +187,14 @@ extern int main_screen;
 extern SCREEN *data_58cf68;						/* the current screen */
 extern int data_5b6694;							/* the largest texture */
 extern int data_5b6698;
-extern unsigned int data_637460;				/* the pixel format of the current screen */
-extern unsigned int data_637454;
-extern unsigned int data_637464;
-extern unsigned int data_637468;
-extern int data_63743c;
-extern int data_637440;
-extern int data_63744c;
-extern int data_63745c;
+extern unsigned int active_screen_red_mask;				/* the pixel format of the current screen */
+extern unsigned int active_screen_green_mask;
+extern unsigned int active_screen_blue_mask;
+extern unsigned int active_screen_alpha_mask;
+extern int active_screen_red_shift;
+extern int active_screen_green_shift;
+extern int active_screen_blue_shift;
+extern int active_screen_alpha_shift;
 extern RGB_COLOUR psd_palette[256];
 
 extern int strnicmp(const char *s1, const char *s2, size_t len);
@@ -960,12 +960,12 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					red = psd_palette[*ptr].r << 24;
 					green = psd_palette[*ptr].g << 24;
 					blue = psd_palette[*ptr].b << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
 					ptr++;
 					pixels[pixel_x] = red | green | blue;
 				}
@@ -993,12 +993,12 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					red = psd_palette[*ptr].r << 24;
 					green = psd_palette[*ptr].g << 24;
 					blue = psd_palette[*ptr].b << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
 					ptr++;
 					pixels[pixel_x] = red | green | blue;
 				}
@@ -1032,14 +1032,14 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					green = psd_palette[*ptr].g << 24;
 					blue = psd_palette[*ptr].b << 24;
 					alpha = ptr[1] << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					alpha &= data_637468;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
-					alpha >>= data_63745c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					alpha &= active_screen_alpha_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
+					alpha >>= active_screen_alpha_shift;
 					ptr += 2;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}
@@ -1069,14 +1069,14 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					green = psd_palette[*ptr].g << 24;
 					blue = psd_palette[*ptr].b << 24;
 					alpha = ptr[1] << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					alpha &= data_637468;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
-					alpha >>= data_63745c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					alpha &= active_screen_alpha_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
+					alpha >>= active_screen_alpha_shift;
 					ptr += 2;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}
@@ -1108,12 +1108,12 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					red = ptr[0] << 24;
 					green = ptr[1] << 24;
 					blue = ptr[2] << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
 					ptr += 3;
 					pixels[pixel_x] = red | green | blue;
 				}
@@ -1141,12 +1141,12 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					red = ptr[0] << 24;
 					green = ptr[1] << 24;
 					blue = ptr[2] << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
 					ptr += 3;
 					pixels[pixel_x] = red | green | blue;
 				}
@@ -1180,14 +1180,14 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					green = ptr[1] << 24;
 					blue = ptr[2] << 24;
 					alpha = ptr[3] << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					alpha &= data_637468;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
-					alpha >>= data_63745c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					alpha &= active_screen_alpha_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
+					alpha >>= active_screen_alpha_shift;
 					ptr += 4;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}
@@ -1217,14 +1217,14 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					green = ptr[1] << 24;
 					blue = ptr[2] << 24;
 					alpha = ptr[3] << 24;
-					red &= data_637460;
-					green &= data_637454;
-					blue &= data_637464;
-					alpha &= data_637468;
-					red >>= data_63743c;
-					green >>= data_637440;
-					blue >>= data_63744c;
-					alpha >>= data_63745c;
+					red &= active_screen_red_mask;
+					green &= active_screen_green_mask;
+					blue &= active_screen_blue_mask;
+					alpha &= active_screen_alpha_mask;
+					red >>= active_screen_red_shift;
+					green >>= active_screen_green_shift;
+					blue >>= active_screen_blue_shift;
+					alpha >>= active_screen_alpha_shift;
 					ptr += 4;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}

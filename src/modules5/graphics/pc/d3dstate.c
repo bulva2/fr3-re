@@ -341,10 +341,10 @@ D3D_STATE_NAME d3d_sampler_state_names[] =
 int number_of_d3d_sampler_state_names = sizeof(d3d_sampler_state_names) / sizeof(D3D_STATE_NAME);
 
 extern D3D_STATE data_5b36f4;
-extern float data_5b66e4;
-extern RGB_COLOUR data_5b66e8;
-extern float data_5b66f0;
-extern float data_5b66f8;
+extern float fog_end;
+extern RGB_COLOUR fog_colour;
+extern float fog_minimum;
+extern float fog_value;
 extern int data_58cfd4;
 extern int current_vertex_declaration;
 
@@ -425,7 +425,7 @@ void initialise_d3d_state(void)
 	force_d3d_render_state(D3DRS_FOGTABLEMODE, 0);
 	force_d3d_render_state(D3DRS_FOGVERTEXMODE, 0);
 	force_d3d_render_state(D3DRS_RANGEFOGENABLE, 0);
-	force_d3d_render_state(D3DRS_FOGCOLOR, D3DCOLOR_ARGB(0xff, data_5b66e8.r, data_5b66e8.g, data_5b66e8.b));
+	force_d3d_render_state(D3DRS_FOGCOLOR, D3DCOLOR_ARGB(0xff, fog_colour.r, fog_colour.g, fog_colour.b));
 	force_d3d_float_render_state(D3DRS_FOGSTART, 0.0f);
 	force_d3d_float_render_state(D3DRS_FOGDENSITY, 0.0f);
 	force_d3d_float_render_state(D3DRS_FOGEND, 0.0f);
@@ -556,16 +556,16 @@ void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_writ
 
 	if (fog)
 	{
-		if (data_5b66f8 == 0.0f)
-			data_5b66f8 = 1.0f;
+		if (fog_value == 0.0f)
+			fog_value = 1.0f;
 
 		set_d3d_render_state(D3DRS_FOGENABLE, 1);
 		set_d3d_render_state(D3DRS_FOGTABLEMODE, 0);
 		set_d3d_render_state(D3DRS_FOGVERTEXMODE, 3);
-		set_d3d_float_render_state(D3DRS_FOGSTART, data_5b66f0);
-		set_d3d_float_render_state(D3DRS_FOGEND, data_5b66e4);
-		set_d3d_float_render_state(D3DRS_FOGDENSITY, data_5b66f8);
-		set_d3d_render_state(D3DRS_FOGCOLOR, *(unsigned long *)&data_5b66e8);
+		set_d3d_float_render_state(D3DRS_FOGSTART, fog_minimum);
+		set_d3d_float_render_state(D3DRS_FOGEND, fog_end);
+		set_d3d_float_render_state(D3DRS_FOGDENSITY, fog_value);
+		set_d3d_render_state(D3DRS_FOGCOLOR, *(unsigned long *)&fog_colour);
 	}
 	else
 		set_d3d_render_state(D3DRS_FOGENABLE, 0);

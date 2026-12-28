@@ -35,28 +35,11 @@ int data_5b6694 = 0;
 int data_5b6698[2] = { 0 };
 int data_5b66a0[2] = { 0 };
 int data_5b6680[2] = { 0 };
-double data_5b66b0 = 0;
-double data_5b66b8 = 0;
-double data_5b66c0 = 0;
-double data_5b66c8 = 0;
-float data_5b66d0 = 0;
-float data_5b66d4 = 0;
-int data_5b66d8 = 0;
-float data_5b66dc = 0;
-float data_5b66e0 = 0;
-float data_5b66e4 = 0;
-int data_5b66e8 = 0;
-int data_5b66ec = 0;
-float data_5b66f0 = 0;
-float data_5b66f4 = 0;
-float data_5b66f8[2] = { 0 };
 int data_5b6700[4] = { 0 };
 
 /* Names of enumerators and tags, in the order of their enums */
 
 /* Variables with an initial value */
-float data_5828d4[2] = { 0.0f, 1.0f };
-float data_5828dc = 255.0f;
 int data_58fad4[2] = { 1 };
 /* Large buffers */
 int data_63a070[262144];
@@ -68,23 +51,6 @@ int data_58cfa4[2];
 /* 0x58fabc-0x58fac4. Kept in this order. */
 /* 0x594b50-0x594b64. Kept in this order. */
 /* 0x637438-0x637490. Kept in this order. */
-int data_637438 = 0;
-int data_63743c = 0;
-int data_637440 = 0;
-unsigned int data_637444 = 0;
-unsigned int data_637448 = 0;
-int data_63744c = 0;
-int data_637450 = 0;
-unsigned int data_637454 = 0;
-int data_637458 = 0;
-int data_63745c = 0;
-unsigned int data_637460 = 0;
-unsigned int data_637464 = 0;
-unsigned int data_637468 = 0;
-unsigned int data_63746c = 0;
-unsigned int data_637470 = 0;
-int data_637474[7] = { 0 };
-
 int visual_3d_vp[3];
 
 float data_7519f8;

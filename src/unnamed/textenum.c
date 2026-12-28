@@ -1,6 +1,8 @@
 /* The text types' names, read by the language file loader (translat.c) and the UI scripts. A data-only object linked
    right after translat.c (its strings follow translat.c's in CONST, the table its _DATA). File name is ours. */
 
+// LINK: 0x4f9b6f
+
 #include <stddef.h>
 
 #define NUMBER_OF_TEXT_TYPES 1649

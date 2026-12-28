@@ -51,7 +51,7 @@ enum
 };
 
 extern int texture_formats[11];
-extern RGB_COLOUR data_5b66ec;
+extern RGB_COLOUR fog_specular_colour;
 extern char *func_417fb0(void *surface);
 extern int func_417fa0(void *surface);
 extern D3D_VERTEX *func_416aa0(VERTEX *list, int *count);
@@ -709,7 +709,7 @@ void draw_vertex_list(VERTEX *polygon)
 		destination->v = vertex->v;
 		destination->z = vertex->q * depth_multiplier + depth_add;
 		destination->diffuse = *(unsigned long *)&vertex->colour1;
-		destination->specular = *(unsigned long *)&data_5b66ec;
+		destination->specular = *(unsigned long *)&fog_specular_colour;
 		destination++;
 		vertex = vertex->next_vertex;
 	}
@@ -750,7 +750,7 @@ void draw_shaded_textured_polygon(VERTEX *polygon)
 
 	while (vertex)
 	{
-		RGB_COLOUR specular = data_5b66ec;
+		RGB_COLOUR specular = fog_specular_colour;
 
 		specular.r = vertex->specular;
 		specular.g = vertex->specular;

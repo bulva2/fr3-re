@@ -14,8 +14,8 @@ def imports(objects):
 
 
 def link_order(src):
-    """The original's: by the address of a file's first function."""
-    m = match.MARK.search(src.read_text('latin1'))
+    """The original's: by the address of a file's first function, or a data-only file's `// LINK:` address."""
+    m = re.search(r'// (?:FUNCTION|LINK): 0x([0-9a-fA-F]+)', src.read_text('latin1'))
     return int(m[1], 16) if m else 1 << 32
 
 

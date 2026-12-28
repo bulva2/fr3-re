@@ -136,14 +136,14 @@ int data_58cf70 = 2;
 SCREEN data_5b73f0[MAX_SCREENS + 1];
 unsigned char *lock_data;
 int lock_pitch;
-extern int data_63743c;
-extern int data_637440;
-extern int data_63744c;
-extern unsigned int data_637454;
-extern int data_63745c;
-extern unsigned int data_637460;
-extern unsigned int data_637464;
-extern unsigned int data_637468;
+extern int active_screen_red_shift;
+extern int active_screen_green_shift;
+extern int active_screen_blue_shift;
+extern unsigned int active_screen_green_mask;
+extern int active_screen_alpha_shift;
+extern unsigned int active_screen_red_mask;
+extern unsigned int active_screen_blue_mask;
+extern unsigned int active_screen_alpha_mask;
 
 // FUNCTION: 0x417000
 void func_417000(void)
@@ -455,11 +455,11 @@ int func_417c90(SCREEN *screen)
 void func_417d00(void)
 {
 	if (data_58cf68)
-		get_pixel_format(texture_formats[data_58cf68->format_index], &data_637460, &data_63743c, &data_637454, &data_637440, &data_637464,
-			&data_63744c, &data_637468, &data_63745c, NULL);
+		get_pixel_format(texture_formats[data_58cf68->format_index], &active_screen_red_mask, &active_screen_red_shift, &active_screen_green_mask, &active_screen_green_shift, &active_screen_blue_mask,
+			&active_screen_blue_shift, &active_screen_alpha_mask, &active_screen_alpha_shift, NULL);
 	else
-		get_pixel_format(get_display_format(), &data_637460, &data_63743c, &data_637454, &data_637440, &data_637464, &data_63744c, &data_637468,
-			&data_63745c, NULL);
+		get_pixel_format(get_display_format(), &active_screen_red_mask, &active_screen_red_shift, &active_screen_green_mask, &active_screen_green_shift, &active_screen_blue_mask, &active_screen_blue_shift, &active_screen_alpha_mask,
+			&active_screen_alpha_shift, NULL);
 }
 
 // FUNCTION: 0x417d80

@@ -1,5 +1,6 @@
 /* Object 56 (file name unknown): converting colours to and from the pixel formats of the 2D surface, and single pixels.
-   Names are ours. */
+   Names are ours. The active_screen_ ones fit the BSS order as a set; the second format is only used here and its prefixes
+   differ just to give that order. */
 
 #include <rgb.h>
 
@@ -17,22 +18,22 @@ extern int func_417fa0(void *surface);
 extern int func_417d80(void *surface);
 extern int func_418020(void *surface);
 extern UI_PIXEL_VIEWPORT ui_pixel_viewport;
-extern int data_637438;
-extern int data_63743c;
-extern int data_637440;
-extern unsigned int data_637444;
-extern unsigned int data_637448;
-extern int data_63744c;
-extern int data_637450;
-extern unsigned int data_637454;
-extern int data_637458;
-extern int data_63745c;
-extern unsigned int data_637460;
-extern unsigned int data_637464;
-extern unsigned int data_637468;
-extern unsigned int data_63746c;
-extern unsigned int data_637470;
-extern int data_637474;
+int second_format_alpha_shift;
+int active_screen_red_shift;
+int active_screen_green_shift;
+unsigned int surface_red_mask;
+unsigned int pixel_format_blue_mask;
+int active_screen_blue_shift;
+int second_format_red_shift;
+unsigned int active_screen_green_mask;
+int texture_green_shift;
+int active_screen_alpha_shift;
+unsigned int active_screen_red_mask;
+unsigned int active_screen_blue_mask;
+unsigned int active_screen_alpha_mask;
+unsigned int texture_format_alpha_mask;
+unsigned int second_green_mask;
+int second_blue_shift;
 
 // FUNCTION: 0x41a850
 void func_41a850(int x, int y, RGB_COLOUR colour)
@@ -50,14 +51,14 @@ void func_41a850(int x, int y, RGB_COLOUR colour)
 		green = colour.g << 24;
 		blue = colour.b << 24;
 		alpha = colour.a << 24;
-		red &= data_637460;
-		green &= data_637454;
-		blue &= data_637464;
-		alpha &= data_637468;
-		red >>= data_63743c;
-		green >>= data_637440;
-		blue >>= data_63744c;
-		alpha >>= data_63745c;
+		red &= active_screen_red_mask;
+		green &= active_screen_green_mask;
+		blue &= active_screen_blue_mask;
+		alpha &= active_screen_alpha_mask;
+		red >>= active_screen_red_shift;
+		green >>= active_screen_green_shift;
+		blue >>= active_screen_blue_shift;
+		alpha >>= active_screen_alpha_shift;
 		((unsigned short *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x] = red | green | blue | alpha;
 	}
 	else
@@ -66,14 +67,14 @@ void func_41a850(int x, int y, RGB_COLOUR colour)
 		green = colour.g << 24;
 		blue = colour.b << 24;
 		alpha = colour.a << 24;
-		red &= data_637460;
-		green &= data_637454;
-		blue &= data_637464;
-		alpha &= data_637468;
-		red >>= data_63743c;
-		green >>= data_637440;
-		blue >>= data_63744c;
-		alpha >>= data_63745c;
+		red &= active_screen_red_mask;
+		green &= active_screen_green_mask;
+		blue &= active_screen_blue_mask;
+		alpha &= active_screen_alpha_mask;
+		red >>= active_screen_red_shift;
+		green >>= active_screen_green_shift;
+		blue >>= active_screen_blue_shift;
+		alpha >>= active_screen_alpha_shift;
 		((unsigned int *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x] = red | green | blue | alpha;
 	}
 }
@@ -95,15 +96,15 @@ void func_41a9e0(int x, int y, RGB_COLOUR colour)
 void func_41aa10(int x, int y, RGB_COLOUR *colour)
 {
 	unsigned short pixel = ((unsigned short *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x];
-	unsigned int red = pixel << data_63743c;
-	unsigned int green = pixel << data_637440;
-	unsigned int blue = pixel << data_63744c;
-	unsigned int alpha = pixel << data_63745c;
+	unsigned int red = pixel << active_screen_red_shift;
+	unsigned int green = pixel << active_screen_green_shift;
+	unsigned int blue = pixel << active_screen_blue_shift;
+	unsigned int alpha = pixel << active_screen_alpha_shift;
 
-	red &= data_637460;
-	green &= data_637454;
-	blue &= data_637464;
-	alpha &= data_637468;
+	red &= active_screen_red_mask;
+	green &= active_screen_green_mask;
+	blue &= active_screen_blue_mask;
+	alpha &= active_screen_alpha_mask;
 	colour->r = red >> 24;
 	colour->g = green >> 24;
 	colour->b = blue >> 24;
@@ -126,14 +127,14 @@ int func_41aaf0(RGB_COLOUR colour)
 	unsigned int blue = colour.b << 24;
 	unsigned int alpha = colour.a << 24;
 
-	red &= data_637460;
-	green &= data_637454;
-	blue &= data_637464;
-	alpha &= data_637468;
-	red >>= data_63743c;
-	green >>= data_637440;
-	blue >>= data_63744c;
-	alpha >>= data_63745c;
+	red &= active_screen_red_mask;
+	green &= active_screen_green_mask;
+	blue &= active_screen_blue_mask;
+	alpha &= active_screen_alpha_mask;
+	red >>= active_screen_red_shift;
+	green >>= active_screen_green_shift;
+	blue >>= active_screen_blue_shift;
+	alpha >>= active_screen_alpha_shift;
 	return (unsigned short)(red | green | blue | alpha);
 }
 
@@ -141,15 +142,15 @@ int func_41aaf0(RGB_COLOUR colour)
 RGB_COLOUR func_41ab80(unsigned short pixel)
 {
 	RGB_COLOUR colour;
-	unsigned int red = pixel << data_63743c;
-	unsigned int green = pixel << data_637440;
-	unsigned int blue = pixel << data_63744c;
-	unsigned int alpha = pixel << data_63745c;
+	unsigned int red = pixel << active_screen_red_shift;
+	unsigned int green = pixel << active_screen_green_shift;
+	unsigned int blue = pixel << active_screen_blue_shift;
+	unsigned int alpha = pixel << active_screen_alpha_shift;
 
-	red &= data_637460;
-	green &= data_637454;
-	blue &= data_637464;
-	alpha &= data_637468;
+	red &= active_screen_red_mask;
+	green &= active_screen_green_mask;
+	blue &= active_screen_blue_mask;
+	alpha &= active_screen_alpha_mask;
 	colour.r = red >> 24;
 	colour.g = green >> 24;
 	colour.b = blue >> 24;
@@ -165,14 +166,14 @@ int func_41ac00(RGB_COLOUR colour)
 	unsigned int blue = colour.b << 24;
 	unsigned int alpha = colour.a << 24;
 
-	red &= data_637444;
-	green &= data_637470;
-	blue &= data_637448;
-	alpha &= data_63746c;
-	red >>= data_637450;
-	green >>= data_637458;
-	blue >>= data_637474;
-	alpha >>= data_637438;
+	red &= surface_red_mask;
+	green &= second_green_mask;
+	blue &= pixel_format_blue_mask;
+	alpha &= texture_format_alpha_mask;
+	red >>= second_format_red_shift;
+	green >>= texture_green_shift;
+	blue >>= second_blue_shift;
+	alpha >>= second_format_alpha_shift;
 	return (unsigned short)(red | green | blue | alpha);
 }
 
@@ -180,15 +181,15 @@ int func_41ac00(RGB_COLOUR colour)
 RGB_COLOUR func_41ac90(unsigned short pixel)
 {
 	RGB_COLOUR colour;
-	unsigned int red = pixel << data_637450;
-	unsigned int green = pixel << data_637458;
-	unsigned int blue = pixel << data_637474;
-	unsigned int alpha = pixel << data_637438;
+	unsigned int red = pixel << second_format_red_shift;
+	unsigned int green = pixel << texture_green_shift;
+	unsigned int blue = pixel << second_blue_shift;
+	unsigned int alpha = pixel << second_format_alpha_shift;
 
-	red &= data_637444;
-	green &= data_637470;
-	blue &= data_637448;
-	alpha &= data_63746c;
+	red &= surface_red_mask;
+	green &= second_green_mask;
+	blue &= pixel_format_blue_mask;
+	alpha &= texture_format_alpha_mask;
 	colour.r = red >> 24;
 	colour.g = green >> 24;
 	colour.b = blue >> 24;

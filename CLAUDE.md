@@ -1195,5 +1195,9 @@ Worked:
   were wrong, one of them stopped at "one slot left" for hours. Check that every slot of ours maps to exactly one of the original's. (3) A search has to find planted targets *with the original's order of weights*; mine found 1 in 10, and 4 in 10 once it was scored
   by that order too. **A random number of its own for each component is a macro's argument** (`VECTOR_SCALE(offset, up_part, RANDOM_FLOAT() * 0.1f)`): then the statements around it are macros as well, so write the whole function that way first.
 
+- **Linked exe, Dec 28 2026:** the linker lays CONST, CONST2, _DATA and _BSS out object by object, so `python tools/datamap.py` brackets every variable of `link/globals.c`
+  between two known objects, and `datamap.py <segment>` shows gaps (tables nothing reads) and overlaps (a wrong owner, struct or `const`) that match.py can't see. A data-only file
+  gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
+
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -194,9 +194,9 @@ typedef struct
 
 extern D3D_STATE data_5b36f4;
 extern int data_58fad4;
-extern float data_5b66e4;
-extern RGB_COLOUR data_5b66e8;
-extern float data_5b66f0;
+extern float fog_end;
+extern RGB_COLOUR fog_colour;
+extern float fog_minimum;
 extern VECTOR vertex_shader_constants[];
 extern VIEWPOINT data_79d230;
 extern VIEWPOINT data_79d270;
@@ -349,9 +349,9 @@ void func_459e50(void)
 	ambient = data_7ba434;
 	diffuse = data_7ba424;
 	light_direction = data_7ba404;
-	fog.w = data_5b66e8.a / 255.0f;
-	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
-	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = fog_colour.a / 255.0f;
+	fog.x = -fog.w / (fog_end - fog_minimum);
+	fog.y = fog_minimum * fog.w / (fog_end - fog_minimum) + 1.0f;
 	fog.w = 1.0f - fog.w;
 	memcpy(&vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
 	set_vertex_shader_constants(SHADER_CONSTANTS_CAMERA_FOG, 1);
@@ -463,9 +463,9 @@ void func_45a3a0(void)
 	set_d3d_render_state_without_flush(0x89, 0);
 	set_d3d_render_state_without_flush(0x1d, 0);
 	set_d3d_render_state_without_flush(0x8f, 0);
-	fog.w = data_5b66e8.a / 255.0f;
-	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
-	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = fog_colour.a / 255.0f;
+	fog.x = -fog.w / (fog_end - fog_minimum);
+	fog.y = fog_minimum * fog.w / (fog_end - fog_minimum) + 1.0f;
 	fog.w = 1.0f - fog.w;
 	memcpy(&vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
 	set_vertex_shader_constants(SHADER_CONSTANTS_CAMERA_FOG, 1);
@@ -563,9 +563,9 @@ void func_45a8d0(TRANSLUCENT_SURFACE *surface)
 
 	func_416a90(2);
 	set_pixel_shader(-1);
-	fog.w = data_5b66e8.a / 255.0f;
-	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
-	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = fog_colour.a / 255.0f;
+	fog.x = -fog.w / (fog_end - fog_minimum);
+	fog.y = fog_minimum * fog.w / (fog_end - fog_minimum) + 1.0f;
 	fog.w = 1.0f - fog.w;
 	memcpy(&vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
 	set_vertex_shader_constants(SHADER_CONSTANTS_CAMERA_FOG, 1);
@@ -1303,9 +1303,9 @@ void func_45c3d0(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 
 	database = get_object_3d_database(instance->id);
 	geometry = get_object_3d_geometry_ptr(instance->id);
-	fog.w = data_5b66e8.a / 255.0f;
-	fog.x = -fog.w / (data_5b66e4 - data_5b66f0);
-	fog.y = data_5b66f0 * fog.w / (data_5b66e4 - data_5b66f0) + 1.0f;
+	fog.w = fog_colour.a / 255.0f;
+	fog.x = -fog.w / (fog_end - fog_minimum);
+	fog.y = fog_minimum * fog.w / (fog_end - fog_minimum) + 1.0f;
 	fog.w = 1.0f - fog.w;
 	memcpy(&vertex_shader_constants[SHADER_CONSTANTS_CAMERA_FOG], &fog, sizeof(VECTOR));
 	set_vertex_shader_constants(SHADER_CONSTANTS_CAMERA_FOG, 1);
@@ -1363,7 +1363,7 @@ void func_45c3d0(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 				{
 					set_d3d_render_state_without_flush(0x13, 5);
 					set_d3d_render_state_without_flush(0x14, 6);
-					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&data_5b66e8);
+					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&fog_colour);
 				}
 				if (data_7ba4ec->texture != NO_TEXTURE)
 					data_7ba4a8 = database->textures[data_7ba4ec->texture];
@@ -1563,7 +1563,7 @@ void func_45c3d0(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 				{
 					set_d3d_render_state_without_flush(0x13, 5);
 					set_d3d_render_state_without_flush(0x14, 6);
-					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&data_5b66e8);
+					set_d3d_render_state_without_flush(0x22, *(unsigned long *)&fog_colour);
 				}
 				if (data_7ba4ec->texture != NO_TEXTURE)
 					data_7ba4a8 = database->textures[data_7ba4ec->texture];

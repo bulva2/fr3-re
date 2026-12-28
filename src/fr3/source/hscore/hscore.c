@@ -49,7 +49,7 @@ void create_highscore_table(HIGHSCORE_TRACK *track);
 void move_highscores_down(TRACK_HIGHSCORES *highscores, int index);
 int get_new_highscore_index(TRACK_HIGHSCORES *highscores, int score);
 
-static int number_of_tracks;
+static int number_of_highscore_tracks;
 
 // FUNCTION: 0x5325c0
 void initialise_highscore_tables(void)
@@ -59,18 +59,18 @@ void initialise_highscore_tables(void)
 
 	LINKED_LIST *track_database = get_track_database();
 
-	number_of_tracks = 0;
+	number_of_highscore_tracks = 0;
 	for (list_element = track_database->first_element; list_element; list_element = list_element->next)
-		number_of_tracks++;
+		number_of_highscore_tracks++;
 	for (profile_index = 0; profile_index < NUMBER_OF_PROFILES; profile_index++)
 	{
-		if (number_of_tracks > 0)
+		if (number_of_highscore_tracks > 0)
 		{
 			HIGHSCORE_TRACK *tracks = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_HIGHSCORE),
-				number_of_tracks * sizeof(HIGHSCORE_TRACK), 0);
+				number_of_highscore_tracks * sizeof(HIGHSCORE_TRACK), 0);
 			int loop;
 
-			for (loop = 0; loop < number_of_tracks; loop++)
+			for (loop = 0; loop < number_of_highscore_tracks; loop++)
 				create_highscore_table(&tracks[loop]);
 			set_driver_profile_high_score_database(profile_index, tracks);
 		}
@@ -102,7 +102,7 @@ void reset_highscore_tables(int profile_index)
 	HIGHSCORE_TRACK *tracks = get_driver_profile_high_score_database(profile_index);
 	int loop;
 
-	for (loop = 0; loop < number_of_tracks; loop++)
+	for (loop = 0; loop < number_of_highscore_tracks; loop++)
 		create_highscore_table(&tracks[loop]);
 }
 
@@ -112,7 +112,7 @@ void clear_highscore_flags(void)
 	HIGHSCORE_TRACK *tracks = get_driver_profile_high_score_database(get_current_driver_profile_index());
 	int loop;
 
-	for (loop = 0; loop < number_of_tracks; loop++)
+	for (loop = 0; loop < number_of_highscore_tracks; loop++)
 	{
 		int index;
 
@@ -308,7 +308,7 @@ int get_new_highscore_index(TRACK_HIGHSCORES *highscores, int score)
 // FUNCTION: 0x532b80
 int get_number_of_highscore_tracks(void)
 {
-	return number_of_tracks;
+	return number_of_highscore_tracks;
 }
 
 // FUNCTION: 0x532b90
