@@ -199,6 +199,7 @@ void print_data_location(void *base, void *member);
 
 int printed_body_id = 0;
 int printed_collision_point = 0;
+VECTOR data_594a20 = { 0.0f, 0.0f, 0.0f, 0.0f }; /* nothing reads it; type and file are guesses */
 char data_location[MAX_LOCATION_LENGTH];
 
 /* Writes a body, its data, its collision points and its wheels. */

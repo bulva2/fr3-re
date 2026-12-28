@@ -25,6 +25,7 @@ typedef struct
 extern int is_valid_memory_pool(MEMORY_POOL handle);
 
 MEMORY_POOL tga_memory_pool = NO_MEMORY_POOL;
+int data_58cfb0 = 0; /* nothing reads it; the file is a guess */
 unsigned char tga_palette[256][4];
 
 // FUNCTION: 0x425400

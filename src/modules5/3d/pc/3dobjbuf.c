@@ -78,6 +78,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order);
 void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order);
 
 int orthographic_scene = 0;
+int data_58fad0 = 1; /* nothing reads it; in 3ddraw.c or 3dobject.c it would move their _BSS */
 VIEWPOINT billboard_viewpoint;
 int last_number_of_objects_drawn;
 int current_number_of_objects_drawn;

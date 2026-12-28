@@ -1201,6 +1201,8 @@ Worked:
 - **DirectX data, Dec 28 2026** (`link/dxguid.c`, `strmiids.c`, `dinput8.c`): Microsoft's static libraries, every id in the original's order, byte for byte equal. They must be linked as *libraries* (build.py makes them with
   wlib): as object files their segment comes before the C library's. `#pragma data_seg("X", "DATA")` gives a segment and class of its own; `-zc -nt=X` puts constant tables in a code segment behind `_TEXT`.
   A data-only file gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
+- **Initialised data, Dec 28 2026: byte for byte the original's in the linked exe.** The gaps were variables nothing reads: Watcom keeps unused `const` and `static const` variables, so the source has to have them.
+  `float_value_zero/one/255` (what fog.c compares with) are maths/constant.c, a data-only file FR2 and TIR have too. An added variable that moves a file's _BSS belongs to a neighbour: try each file of the gap.
 - **Imports, Dec 28 2026:** `.idata` is byte for byte the original's. wlink writes the jump stubs in the reverse order of the `import` lines, and the DLLs follow from that; `WS2_32`, `OLEAUT32` and `DSOUND` are
   imported by ordinal (docs/imports.csv; pefile shows names for the first two, check `import_by_ordinal`). The beta's own linker writes the same exe as the final 11.0c's, apart from the link time.
 - **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:

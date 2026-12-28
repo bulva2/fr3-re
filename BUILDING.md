@@ -39,5 +39,5 @@ and start it as administrator.
 ## Is it identical to the original?
 
 Not yet. Every function and every file's data match on their own, but the linked exe differs: all code is where
-the original has it and the imports are identical, but some variables of finished files are a few bytes off (and with them the addresses in the code), and the icon is missing. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
+the original has it, the imports and all initialised data are identical, but some uninitialised variables are a few bytes off (and with them their addresses in the code), and the icon is missing. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
 the Python packages `pefile` and `capstone`.

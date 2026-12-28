@@ -1,13 +1,12 @@
 /* Object 50 (original file name unknown): linear fog, set as Direct3D render states. Names are ours. */
 
+#include <constant.h>
 #include <rgb.h>
 
 #define D3DCOLOR_ARGB(a, r, g, b) ((unsigned long)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
 
 extern void set_d3d_render_state(int state, int value);
 extern void set_d3d_float_render_state(int state, float value);
-
-const float fog_table[] = { 0.0f, 1.0f, 255.0f };
 
 float fog_value;					/* first: the edge of a symbol block (BSS order) */
 double fog_end_squared;
@@ -30,10 +29,10 @@ float func_414bc0(float z)
 {
 	float fog = fog_intercept - z;
 
-	if (*(int *)&fog < *(int *)&fog_table[0])
+	if (*(int *)&fog < *(int *)&float_value_zero)
 		return 0;
 	fog *= fog_scale;
-	if (*(int *)&fog > *(int *)&fog_table[2])
+	if (*(int *)&fog > *(int *)&float_value_255)
 		fog = 255.0f;
 	return fog;
 }

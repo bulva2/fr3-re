@@ -130,8 +130,15 @@ extern const GUID CLSID_SampleGrabber;
 extern const GUID FORMAT_VideoInfo;
 extern const GUID IID_IMediaEvent;
 extern const GUID IID_ISampleGrabber;
-extern const GUID MEDIASUBTYPE_RGB32;
 extern const GUID MEDIATYPE_Video;
+
+/* only movie_subtype_rgb32 is read; names ours */
+static const int data_5828a8 = 14;
+static const int data_5828ac = 5;
+static const int data_5828b0 = 5;
+static const GUID movie_subtype_rgb32 = { 0xe436eb7e, 0x524f, 0x11ce, { 0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
+static const GUID movie_subtype_rgb565 = { 0xe436eb7b, 0x524f, 0x11ce, { 0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
+
 extern int texture_formats[];
 extern int sound_volume_table[256];
 extern LONG WINAPI CoInitialize(LPVOID reserved);
@@ -638,7 +645,7 @@ void create_avi_movie_graph(void)
 	memset(&type, 0, sizeof(type));
 	type.majortype = MEDIATYPE_Video;
 	type.formattype = FORMAT_VideoInfo;
-	type.subtype = MEDIASUBTYPE_RGB32;
+	type.subtype = movie_subtype_rgb32;
 	movie_sample_grabber->lpVtbl->SetMediaType(movie_sample_grabber, &type);
 	((IGraphBuilderVtbl2 *)movie_graph->lpVtbl)->AddSourceFilter(movie_graph, movie_filename, L"SOURCE", &movie_source_filter);
 	movie_graph->lpVtbl->AddFilter(movie_graph, movie_splitter_filter, NULL);
