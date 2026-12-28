@@ -140,6 +140,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | 3dclip.c `insert_hither_vertex`, `insert_yonder_vertex` (0x449c40, 0x449f30) | 28 instructions each, the conversion of `alpha` in the wrong slot; no declaration order could give it | the deltas from the values already read (`fog_delta = fog - vertex1->fog;`), `vertex->x = vertex2->x + (float)((vertex2->x - vertex1->x) * t);` with the start value first (the same for y, u, v), `t` assigned in the body. `alpha_value` is calculated between x and y, and the last biases are added after `specular`; that order and the declaration order come from a search |
 | model.c `model_input_system` (0x50d7a0) | 27 of 35 variables in the wrong slot | plain `CLAMP` and `MAX` stored straight through the pointer or member (`*gear = CLAMP(*gear, -1, ...)`, `*accelerator = MAX(...)`) without `result_` locals; the clutch test joined with `\|\|`, working branch first; `inc` and `temp` in their blocks; FR2's `signed_resolution` and `unsigned_resolution` for 127 and 255, and each position scaled in place (`accelerator_position *= unsigned_resolution;`) |
 | trackele.c `get_3d_ground_last_elevation_vertex_colour` (0x466f60) | 139 instructions, slots and some registers | FR2's structure with a single return: `if (cache->object && cache->surface) { ...; if (geometry->flags & GEOMETRY_HAS_COLOURS) { ... } } return vertex_colour;`, which gives `vertex_colour` one use less than the colours. In all three sections the three colours are read before the interpolant, and the clamped values have locals of their own (`red_limited = CLAMP(red, 0.0f, 255.0f);`). The scopes come from a search (`source uncertain`) |
+| 3dclip.c `insert_hither_specular_vertex`, `insert_yonder_specular_vertex` (0x44a220, 0x44a710) | 94 instructions each; two 8-byte slots for the conversion temps in the wrong places | as their plain twins: the start value first in x, y, u, v and `t` assigned in the body. Then `fog_value = fog_delta * t + fog;` without the `(float)` the others have, `product = vertex->y * vertex->q; vertex->j -= product;`, and the additions of the bias spread between the other lines. The last three are `source uncertain`: they decide the order of the temps, and a regular order doesn't match |
 
 ## BSS layout model (Watcom C front end)
 
@@ -268,7 +269,7 @@ The two open functions have every instruction right and only stack slots wrong (
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-## New files of Dec 27 2026: what is still open (5 functions)
+## New files of Dec 27 2026: what is still open (3 functions)
 
 In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
 create_font and 3dobjdb.c's loader came after most of these had been given up.
@@ -297,10 +298,8 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   Evening of Dec 27 2026: 19 displaced variables at best (offline), with FR2's scopes. 900 single changes to the allocator's list, 2,699 single source changes (each judged by 250 natural declaration orders) and some 350 natural shapes gave no signal.
   Probable order of the declarations: FR2's, with the `static_` locals in the order of the `dynamic_` ones (slip_angle, slip_ratio, raw_slip_ratio, raw_slip_angle, combined_slip_ratio, combined_slip_angle), as in the zero initialisations.
 
-### 3dclip.c and 3deffect.c (object 127, two files, the border is at 0x44ad50): 8/10 and 28/29
+### 3deffect.c (object 127, with 3dclip.c in front of it; the border is at 0x44ad50): 28/29
 
-- **`insert_hither_specular_vertex`** 0x44a220, **`insert_yonder_specular_vertex`** 0x44a710 (twins): 94 each. Four or five displaced. The original has two 8-byte slots for the `+= bias` temps (green alone, the others together), ours one. No neutral
-  rewriting, alone or in pairs, gives two.
 - **`draw_heat_haze`** 0x44b1d0: 189. Eleven displaced (eight at best). In the original `u2` is in the group of the last slots (0x100), `time` and the temp of the first clamp are further in front; in ours it's the reverse. Neutral shapes that were no
   better: `u2` in the loop or inline, separate variables for the clamped values, a vertex pointer, `while` for `for`.
 
