@@ -178,7 +178,7 @@ void seconds_out_hit_bonus(ENTITY *sender, ENTITY *target)
 		{
 			((BONUS_ENTITY *)target->data)->active = 0;
 			((BONUS_ENTITY *)target->data)->collected = 1;
-			((INSTANCE_3D *)((BONUS_ENTITY *)target->data)->object)->visible = 0;
+			((OBJECT_3D_INSTANCE *)((BONUS_ENTITY *)target->data)->object)->visible = 0;
 			switch (((BONUS_ENTITY *)target->data)->bonus_type)
 			{
 				case 1:

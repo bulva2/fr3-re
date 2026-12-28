@@ -10,6 +10,7 @@
 #include <wheeleff.h>
 #include <app3d.h>
 #include <matrix.h>
+#include <model.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_VIEWS 2
@@ -18,12 +19,6 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 /* What the car's controls point to. */
-typedef struct
-{
-	char data_0[0xc];
-	ENTITY *car_en;
-} CONTROL_OWNER;
-
 extern void free_car_entity_data(ENTITY *en);
 extern int destruct_game_3d_object(int pool, void *a);
 
@@ -70,7 +65,7 @@ void deinitialise_car_entity(ENTITY *en)
 		raw->wheel_effects = NULL;
 	}
 	free_car_entity_data(en);
-	(*(CONTROL_OWNER **)((CAR_ENTITY *)en->data)->car_model)->car_en = NULL;
+	(*(RIGID_BODY **)((CAR_ENTITY *)en->data)->car_model)->en = NULL;
 	((CAR_ENTITY *)en->data)->car_data = NULL;
 }
 

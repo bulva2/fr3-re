@@ -8,7 +8,7 @@
 // FUNCTION: 0x4e2110
 void scan_ghost_entity_3d_object_fn(ENTITY *en)
 {
-	insert_car_object_into_application(en, (INSTANCE_3D *)((GHOST_ENTITY *)en->data)->object, 0);
+	insert_car_object_into_application(en, (OBJECT_3D_INSTANCE *)((GHOST_ENTITY *)en->data)->object, 0);
 }
 
 // FUNCTION: 0x4e2130

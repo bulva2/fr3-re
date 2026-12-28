@@ -8,20 +8,12 @@
 #include <ui_object.h>
 #include <vector.h>
 #include <app3d.h>
-
-/* The parts of an object_3d_id_number. */
-typedef struct
-{
-	unsigned int database : 8;
-	unsigned int type : 4;
-	unsigned int scene : 4;
-	unsigned int number : 16;
-} UI_3D_ID_PARTS;
+#include <objectid.h>
 
 typedef union
 {
 	object_3d_id_number number;
-	UI_3D_ID_PARTS parts;
+	OBJECT_3D_ID_BITS parts;
 } UI_3D_ID;
 
 typedef struct UI_3D_OBJECT_STRUCT
@@ -30,8 +22,8 @@ typedef struct UI_3D_OBJECT_STRUCT
 	UI_3D_ID database_id;
 	int loading;
 	int loaded;
-	INSTANCE_3D *instance;
-	INSTANCE_3D *shadow_instance;
+	OBJECT_3D_INSTANCE *instance;
+	OBJECT_3D_INSTANCE *shadow_instance;
 	float x;
 	float y;
 	float z;

@@ -18,6 +18,7 @@
 #include <vector.h>
 #include "../../../../database/db_car.h"
 #include <model.h>
+#include <inst3d.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -42,40 +43,9 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_6
 };
 
-/* a part of a model; known members only */
 typedef struct
 {
-	void *parent;
-	char *sub_objects;
-	unsigned int visible : 1;
-	unsigned int data_8_1 : 3;
-	unsigned int billboard : 1;
-	unsigned int data_8_5 : 27;
-	int data_c;
-	float x;
-	float y;
-	float z;
-	int data_1c;
-	float heading;
-	float pitch;
-	float roll;
-	float intensity;							/* a wheel's brake temperature */
-} OBJECT_3D_SUB_INSTANCE;
-
-typedef struct
-{
-	int data_0;
-	object_3d_id_number scene_id;
-	char data_8[0x68];
-	unsigned int visible : 1;
-	unsigned int data_70_1 : 15;
-	unsigned int alpha : 8;
-	unsigned int data_70_24 : 8;
-} INSTANCE_3D;
-
-typedef struct
-{
-	INSTANCE_3D *search_object;
+	OBJECT_3D_INSTANCE *search_object;
 	OBJECT_3D_SUB_INSTANCE *result_sub_object;
 	int search_depth;
 	object_3d_id_number sub_object_id;
@@ -362,10 +332,10 @@ void animate_hubs(ENTITY *en, int loop, float wheel_heading, float wheel_spacing
 		OBJECT_3D_SUB_INSTANCE *hub = WHEEL_OBJECTS(car_raw, loop)->hubs[depth];
 
 		hub->roll = wheel_camber;
-		hub->y = position;
+		hub->position.y = position;
 		distance_from_car = wheel_spacing;
 		if ((float)fabs(wheel_spacing) > 0.0f)
-			hub->x = distance_from_car;
+			hub->position.x = distance_from_car;
 		hub->heading = wheel_heading;
 	}
 }
@@ -390,7 +360,7 @@ void animate_wheels(ENTITY *en, int loop, float delta_angle, int wheel_moving_st
 			wheel->pitch -= 2.0 * PI;
 		while (wheel->pitch < -PI)
 			wheel->pitch += 2.0 * PI;
-		wheel->x = 0.0f;
+		wheel->position.x = 0.0f;
 		wheel->intensity = brake_temp;
 		moving_wheel = WHEEL_OBJECTS(car_raw, loop)->moving_wheels[depth];
 		static_wheel = WHEEL_OBJECTS(car_raw, loop)->static_wheels[depth];
@@ -468,8 +438,8 @@ void animate_exhaust_emitter(ENTITY *car_en)
 
 	car_raw = car_en->data;
 	car_model = car_raw->car_model;
-	if (car_model->physics->active_flag && (float)fabs(car_raw->speed) < 10.0f && ((INSTANCE_3D *)car_raw->instance)->visible &&
-		((INSTANCE_3D *)car_raw->instance)->alpha > 128.0f && car_raw->visibility_flags)
+	if (car_model->physics->active_flag && (float)fabs(car_raw->speed) < 10.0f && ((OBJECT_3D_INSTANCE *)car_raw->instance)->visible &&
+		((OBJECT_3D_INSTANCE *)car_raw->instance)->translucency > 128.0f && car_raw->visibility_flags)
 	{
 		for (index = 0; index < car_raw->number_of_flares; index++)
 		{
@@ -635,7 +605,7 @@ void set_best_ghost_record(ENTITY *ghost_en)
 
 	ghost_raw->best_lap_time = ghost_raw->lap_time;
 	GHOST_DATA(ghost_en)->number_of_playback_keys = number_of_keys - 1;
-	((INSTANCE_3D *)ghost_raw->object)->visible = 1;
+	((OBJECT_3D_INSTANCE *)ghost_raw->object)->visible = 1;
 	memcpy(ghost_raw->playback_position, ghost_raw->record_position, number_of_keys * sizeof(VECTOR));
 	memcpy(ghost_raw->playback_rotation, ghost_raw->record_rotation, number_of_keys * sizeof(VECTOR));
 	memcpy(ghost_raw->playback_time, ghost_raw->record_time, number_of_keys * sizeof(float));
@@ -942,7 +912,7 @@ int get_car_needs_player_icon(ENTITY *camera_en, ENTITY *en)
 
 /* Finds every copy of a part. */
 // FUNCTION: 0x4dd980
-OBJECT_3D_SUB_INSTANCE **init_sub_object(object_3d_id_number database_id, INSTANCE_3D *inst3d, char *sub_object_name,
+OBJECT_3D_SUB_INSTANCE **init_sub_object(object_3d_id_number database_id, OBJECT_3D_INSTANCE *inst3d, char *sub_object_name,
 	unsigned char *sub_inst3d_depth, int visible)
 {
 	int depth = 0;
@@ -988,7 +958,7 @@ OBJECT_3D_SUB_INSTANCE **init_sub_object(object_3d_id_number database_id, INSTAN
 }
 
 // FUNCTION: 0x4dda90
-void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, INSTANCE_3D *inst3d, CAR_WHEEL_OBJECTS *cached_data)
+void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, OBJECT_3D_INSTANCE *inst3d, CAR_WHEEL_OBJECTS *cached_data)
 {
 	object_3d_id_number sub_index;
 	object_3d_id_number sub_index2;
@@ -1148,7 +1118,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, I
 
 /* Every light of the model with a name, in a list. */
 // FUNCTION: 0x4ddec0
-CAR_LIGHT *init_light_flare_list(INSTANCE_3D *inst3d, char *light_name)
+CAR_LIGHT *init_light_flare_list(OBJECT_3D_INSTANCE *inst3d, char *light_name)
 {
 	int depth;
 	CAR_LIGHT *light_list = NULL;
@@ -1176,7 +1146,7 @@ CAR_LIGHT *init_light_flare_list(INSTANCE_3D *inst3d, char *light_name)
 }
 
 // FUNCTION: 0x4ddf80
-void set_sub_object_visibility(object_3d_id_number database_id, INSTANCE_3D *inst3d, char *sub_object_name, int visible)
+void set_sub_object_visibility(object_3d_id_number database_id, OBJECT_3D_INSTANCE *inst3d, char *sub_object_name, int visible)
 {
 	int depth = 0;
 	int flag;

@@ -191,7 +191,7 @@ All functions match. What follows are notes on the tools and on how single funct
 
 - 50ebb0 is on the `imul`/shift edge: its length, and with it all functions behind it, depends on the locals of the functions in front (update_super_start). Check any change to them in the whole file.
 - **model.c is edited directly since Dec 26 2026.** ref/model-search/gen.py writes an older version over it.
-- 5104e0 (tyre system, solved Dec 26 2026): see "a variable used again in a later block" in CLAUDE.md for the first half. The rest: FR2's second `circ` inside the `else`, `delta_angle` written inline (its slot is
+- 5104e0 (tyre system, solved Dec 26 2026): see "a variable used again in a later block" in matching-lessons.md for the first half. The rest: FR2's second `circ` inside the `else`, `delta_angle` written inline (its slot is
   shared with two compiler temps, so it has no name), and the limited force in a variable of its own (`drag_force`, then `force`). In the `default:` case `left_wheel` is used twice, for wheel 0 and then for wheel 2. With that shape the slot solver found the order.
 - The offline solver (slotc.c) stops too early on functions with 30 locals: 6,000 steps gave 30 where 150,000 steps from temperature 2.5 to 0.4 gave 12, so good shapes were thrown away. It also has to count an array listed only by its elements
   as one slot, else it never predicts our own compile. Worth trying on the seven above.

@@ -10,6 +10,7 @@
 #include <pshader.h>
 #include <d3dwrap.h>
 #include <d3dinfo.h>
+#include <inst3d.h>
 
 #define NO_TEXTURE 0xffff
 #define SHADOW_VERTEX_FORMAT 0x444			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX4 */
@@ -85,15 +86,6 @@ typedef struct
 	D3D_BUFFER *indices;
 } OBJECT_3D_GEOMETRY;
 
-/* known members only */
-typedef struct
-{
-	int unknown_0;
-	int id;
-	int unknown_8[2];
-	VIEWPOINT vp;
-} INSTANCE_3D;
-
 typedef struct
 {
 	float x;
@@ -143,12 +135,12 @@ extern int set_d3d_render_state_without_flush(int state, unsigned long value);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 
-void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_direction, float strength, float fade);
+void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR *light_direction, float strength, float fade);
 void set_shadow_vertices(SHADOW_VERTEX *vertices, float width, float height, float offset, float u, float v, RGB_COLOUR colour);
 
 VIEWPOINT shadow_view_matrix;
 D3D_BUFFER *shadow_vertex_buffer;
-INSTANCE_3D *shadow_instance;
+OBJECT_3D_INSTANCE *shadow_instance;
 
 // FUNCTION: 0x447c60
 void initialise_3d_shadows(void)
@@ -197,7 +189,7 @@ void deinitialise_3d_shadows(void)
 }
 
 // FUNCTION: 0x447d90
-void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direction, float strength, float fade, int visible)
+void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *light_direction, float strength, float fade, int visible)
 {
 	TEXTURE *render_texture;
 	TEXTURE *shadow_texture;
@@ -215,7 +207,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 		case 3:
 		case 4:
 			set_render_target(render_texture = get_3d_shadow_render_texture());
-			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->id);
+			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->scene_id);
 			viewport.x = 0;
 			viewport.y = 0;
 			viewport.width = render_texture->width;
@@ -273,7 +265,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 			break;
 		default:
 			set_render_target(shadow_texture);
-			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->id);
+			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->scene_id);
 			viewport.x = 1;
 			viewport.y = 1;
 			viewport.width = shadow_texture->width - 2;
@@ -386,7 +378,7 @@ void end_3d_shadows(void)
 
 // source uncertain (docs/uncertain-matches.md): which address goes through an existing pointer
 // FUNCTION: 0x448420
-void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_direction, float strength, float fade)
+void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR *light_direction, float strength, float fade)
 {
 	OBJECT_3D_GEOMETRY *geometry;
 	OBJECT_3D_DATABASE *db = get_object_3d_database(geometry_id);
@@ -448,7 +440,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 					current_object_3d_texture = db->textures[current_object_3d_surface->texture];
 #line 507 "\modules5\3d\pc\3dshadow.c"
 					set_error_location(__FILE__, __LINE__, 0);
-					error_printf("Object: %s has shadow geometry with a texture: %s", get_object_3d_name_from_id(shadow_instance->id),
+					error_printf("Object: %s has shadow geometry with a texture: %s", get_object_3d_name_from_id(shadow_instance->scene_id),
 						get_object_3d_texture_name_from_texture_ptr(current_object_3d_texture));
 				}
 				number_of_vertices += current_object_3d_surface->number_of_vertices;
@@ -536,7 +528,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 					current_object_3d_texture = db->textures[current_object_3d_surface->texture];
 #line 648 "\modules5\3d\pc\3dshadow.c"
 					set_error_location(__FILE__, __LINE__, 0);
-					error_printf("Object: %s has shadow geometry with a texture: %s", get_object_3d_name_from_id(shadow_instance->id),
+					error_printf("Object: %s has shadow geometry with a texture: %s", get_object_3d_name_from_id(shadow_instance->scene_id),
 						get_object_3d_texture_name_from_texture_ptr(current_object_3d_texture));
 				}
 				number_of_vertices += current_object_3d_surface->number_of_vertices;

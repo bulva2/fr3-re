@@ -76,7 +76,7 @@ void update_ghost_entity_fn(ENTITY *en)
 		update_ghost_translucency(en);
 	}
 	else
-		((INSTANCE_3D *)((GHOST_ENTITY *)en->data)->object)->visible = 0;
+		((OBJECT_3D_INSTANCE *)((GHOST_ENTITY *)en->data)->object)->visible = 0;
 }
 
 /* the spline from this key to the next */
@@ -228,7 +228,7 @@ static void update_ghost_translucency(ENTITY *en)
 	float playback_timer;
 	int playback_index;
 	float range;
-	INSTANCE_3D *inst3d_ghost;
+	OBJECT_3D_INSTANCE *inst3d_ghost;
 	VECTOR car_position;
 	float progress;
 	float distance_translucency;
@@ -237,7 +237,7 @@ static void update_ghost_translucency(ENTITY *en)
 	float time_translucency;
 	int number_of_keys;
 
-	inst3d_ghost = (INSTANCE_3D *)raw->object;
+	inst3d_ghost = (OBJECT_3D_INSTANCE *)raw->object;
 	translucency = 0.0f;
 	playback_index = raw->playback_index;
 	if (playback_index > 0)

@@ -23,6 +23,7 @@
 #include "../fr3/source/database/db_tyre.h"
 #include "../fr3/source/database/surface.h"
 #include <model.h>
+#include <inst3d.h>
 
 #define GAME_POOL_SOUND 0x43
 #define MAXIMUM_SOUND_PLAYERS 2
@@ -98,21 +99,6 @@ typedef struct
 	SOUND_BANK generic_engine_bank;
 	CAR_SOUND *cars[MAXIMUM_SOUND_CARS];
 } CAR_SOUNDS;
-
-/* A 3D object in the world; known members only. */
-typedef struct
-{
-	char data_0[0x70];
-	unsigned int visible : 1;
-	unsigned int data_70_1 : 31;
-} INSTANCE_3D;
-
-/* a part of a car's model; known members only */
-typedef struct
-{
-	char data_0[0x10];
-	VECTOR position;
-} OBJECT_3D_SUB_INSTANCE;
 
 /* the parts of one corner of the car (CAR_ENTITY.wheel_objects); known members only */
 typedef struct
@@ -457,7 +443,7 @@ void update_car_sounds(void)
 	float one_over_max_rpm;
 	float max_speed;
 	CAR_ENTITY *raw;
-	INSTANCE_3D *instance;
+	OBJECT_3D_INSTANCE *instance;
 	float normalised_gearbox_rpm;
 	float engine_loading;
 	float normalised_speed;
@@ -664,7 +650,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 	ENTITY *car_en;
 	CAR_MODEL *car_model;
 	CAR_ENTITY *raw;
-	INSTANCE_3D *instance;
+	OBJECT_3D_INSTANCE *instance;
 	VECTOR *position;
 	float speed;
 	DATABASE_TYRE *tyre_data;

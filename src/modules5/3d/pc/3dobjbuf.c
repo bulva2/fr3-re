@@ -12,6 +12,7 @@
 #include <matrix.h>
 #include <d3dwrap.h>
 #include <d3dinfo.h>
+#include <inst3d.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -19,28 +20,6 @@
 
 /* below this an object can't be seen at all */
 #define MINIMUM_TRANSPARENCY 12
-
-/* known members only */
-typedef struct
-{
-	int unknown_0;
-	int id;
-	int unknown_8;
-	float distance;
-	VIEWPOINT vp;
-	VECTOR view_position;
-	char unknown_60[0x10];
-	unsigned int unknown_70_0 : 1;
-	unsigned int inside_out : 1;
-	unsigned int data_74_valid : 1;
-	unsigned int unknown_70_3 : 1;
-	unsigned int transparent : 1;
-	unsigned int billboard : 1;
-	unsigned int unknown_70_6 : 10;
-	unsigned int transparency : 8;
-	unsigned int unknown_70_24 : 8;
-	int light;
-} OBJECT_3D_INSTANCE;
 
 /* known members only */
 typedef struct
@@ -91,7 +70,7 @@ int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object)
 	float factor;
 	float distance;
 
-	if (object->transparent && object->transparency < MINIMUM_TRANSPARENCY)
+	if (object->translucent && object->translucency < MINIMUM_TRANSPARENCY)
 		return 0;
 	if (object->billboard)
 	{
@@ -109,13 +88,13 @@ int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object)
 		object->vp.zv.w = billboard_viewpoint.zv.w;
 	}
 	set_object_3d_instance_relative_position(object);
-	entry = get_object_3d_scene_ptr(object->id);
+	entry = get_object_3d_scene_ptr(object->scene_id);
 	if (active_3d_environment)
 		factor = active_3d_environment->approximation_factor;
 	else
 		factor = 1.0f;
 	distance = vector_xyz_magnitude(&object->view_position);
-	object->distance = distance;
+	object->approximation_distance = distance;
 	if (distance * factor > entry->maximum_distance)
 		return 0;
 	if (get_3d_visibility_sphere(&object->view_position, entry->radius))
@@ -309,13 +288,13 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		switch (object_order->type)
 		{
 			case SCENE_SLOT_OBJECT:
-				if (((OBJECT_3D_INSTANCE *)object_order->object)->transparent)
+				if (((OBJECT_3D_INSTANCE *)object_order->object)->translucent)
 					transparent_objects = insert_zsorted_scene_slot_into_list(transparent_objects, object_order);
 				else
 				{
 					set_object_3d_texture_livery(object_order->object);
 					set_d3d_render_state(0x88, 1);
-					if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
+					if (((OBJECT_3D_INSTANCE *)object_order->object)->lit)
 						set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->light);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 					{
@@ -337,7 +316,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 					else
 						set_object_3d_cull_mode(3);
 					set_object_3d_culling_reversed(1);
-					if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
+					if (((OBJECT_3D_INSTANCE *)object_order->object)->lit)
 						reset_object_3d_lights();
 					add_scene_slot_to_free_list(object_order);
 				}
@@ -359,7 +338,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		initialise_geometry_buffers();
 		set_object_3d_texture_livery(object_order->object);
 		set_d3d_render_state(0x88, 1);
-		if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
+		if (((OBJECT_3D_INSTANCE *)object_order->object)->lit)
 			set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->light);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 		{
@@ -378,7 +357,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		else
 			set_object_3d_cull_mode(3);
 		set_object_3d_culling_reversed(1);
-		if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
+		if (((OBJECT_3D_INSTANCE *)object_order->object)->lit)
 			reset_object_3d_lights();
 		succ = object_order->succ;
 		add_scene_slot_to_free_list(object_order);

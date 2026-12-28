@@ -16,9 +16,6 @@
 extern int is_key_down(int key);
 extern object_3d_id_number get_object_3d_texture_transform_id_from_name(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_boundary_type_id_from_name(object_3d_id_number id, char *name);
-extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
-extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
-extern void initialise_track_quadtree_system(void);
 
 void add_track_boundary_type(TRACK_BOUNDARY_TYPES type, char *name);
 void add_track_texture_transform(TRACK_TEXTURE_TRANSFORM_TYPES type, char *name);
@@ -64,6 +61,10 @@ char track_base_directory[256];
 int number_of_track_elevation_frames;
 int previous_number_of_track_elevation_cache_hits;
 int previous_number_of_track_elevation_cache_misses;
+
+extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
+extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
+extern void initialise_track_quadtree_system(void);
 
 // FUNCTION: 0x45dac0
 void initialise_track_system(char *base_directory, float far_distance)
@@ -423,8 +424,8 @@ TRACK_BOUNDARY_LINE *get_track_boundary_lines(float x, float z, int *number_of_l
 		*number_of_lines = 0;
 		return NULL;
 	}
-	*number_of_lines = get_object_3d_number_of_boundary_lines(sector->base_object->object);
-	return get_object_3d_boundary_lines(sector->base_object->object);
+	*number_of_lines = get_object_3d_number_of_boundary_lines(sector->base_object->scene_id);
+	return get_object_3d_boundary_lines(sector->base_object->scene_id);
 }
 
 // FUNCTION: 0x45e5f0
@@ -488,7 +489,7 @@ int get_track_number_of_huge_objects(void)
 }
 
 // FUNCTION: 0x45e690
-TRACK_OBJECT_INSTANCE **get_track_huge_objects(void)
+OBJECT_3D_INSTANCE **get_track_huge_objects(void)
 {
 	return track_data.huge_objects;
 }

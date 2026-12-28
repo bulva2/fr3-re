@@ -7,6 +7,8 @@
 #include <safemem.h>
 #include <obj3d.h>
 #include <matrix.h>
+#include <inst3d.h>
+#include <objectid.h>
 
 #define SURFACE_TWO_SIDED 0x8
 #define SURFACE_ENVIRONMENT 0x10
@@ -35,12 +37,6 @@ typedef struct
 
 typedef struct
 {
-	unsigned int unknown : 16;
-	unsigned int number : 16;
-} OBJECT_3D_ID_BITS;
-
-typedef struct
-{
 	float x;
 	float y;
 	float z;
@@ -58,7 +54,9 @@ typedef struct SUB_OBJECT_DATA
 	unsigned char unknown_6_1 : 7;
 	char unknown_7[5];
 	VECTOR3 position;
-	VECTOR3 scale;
+	float heading;
+	float pitch;
+	float roll;
 	int unknown_24;
 	struct SUB_OBJECT_DATA *sub_objects;
 } SUB_OBJECT_DATA;
@@ -161,49 +159,8 @@ typedef struct
 
 typedef struct
 {
-	void *parent;
-	void *sub_objects;
-	unsigned int visible : 1;
-	unsigned int unknown_8_1 : 3;
-	unsigned int billboard : 1;
-	unsigned int unknown_8_5 : 27;
-	int unknown_c;
-	VECTOR position;
-	VECTOR scale;
-} OBJECT_3D_SUB_INSTANCE;
-
-typedef struct
-{
 	char unknown_0[0x40];
 } TEXTURE_TRANSFORM;
-
-typedef struct
-{
-	void *parent;
-	object_3d_id_number scene_id;
-	object_3d_id_number livery_id;
-	int unknown_c;
-	VIEWPOINT vp;
-	int unknown_50[4];
-	VECTOR scale;
-	unsigned int visible : 1;
-	unsigned int inside_out : 1;
-	unsigned int lit : 1;
-	unsigned int has_shadow : 1;
-	unsigned int translucent : 1;
-	unsigned int billboard_flags : 4;
-	unsigned int shadowed : 1;
-	unsigned int shadow_texture : 6;
-	unsigned int translucency : 8;
-	unsigned int number_of_keyframes : 8;
-	void *light;
-	void *sub_objects;
-	int unknown_7c;
-	int unknown_80;
-	float *keyframes;
-	TEXTURE_TRANSFORM *texture_transforms;
-	int unknown_8c;
-} OBJECT_3D_INSTANCE;
 
 typedef struct
 {
@@ -325,7 +282,7 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 	construction_size = sizeof(OBJECT_3D_INSTANCE);
 	construction_size += number_of_named_sub_objects * sizeof(OBJECT_3D_SUB_INSTANCE);
 	construction_size += number_of_unnamed_sub_objects * sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
-	construction_size += scene->number_of_keyframes * sizeof(float);
+	construction_size += scene->number_of_keyframes * sizeof(object_3d_id_number *);
 	if (scene->number_of_texture_transforms)
 		construction_size += scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM);
 	*memory_size_used = construction_size;
@@ -333,18 +290,18 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 		return NULL;
 	object = (OBJECT_3D_INSTANCE *)memory;
 	memory_ptr = memory + sizeof(OBJECT_3D_INSTANCE);
-	object->number_of_keyframes = scene->number_of_keyframes;
+	object->number_of_texture_transforms = scene->number_of_keyframes;
 	if (scene->number_of_keyframes)
 	{
-		object->keyframes = (float *)memory_ptr;
-		memory_ptr += scene->number_of_keyframes * sizeof(float);
-		memset(object->keyframes, 0, scene->number_of_keyframes * sizeof(float));
+		object->texture_transforms = (object_3d_id_number **)memory_ptr;
+		memory_ptr += scene->number_of_keyframes * sizeof(object_3d_id_number *);
+		memset(object->texture_transforms, 0, scene->number_of_keyframes * sizeof(object_3d_id_number *));
 	}
 	if (scene->number_of_texture_transforms)
 	{
-		object->texture_transforms = (TEXTURE_TRANSFORM *)memory_ptr;
+		object->joint_instances = (TEXTURE_TRANSFORM *)memory_ptr;
 		memory_ptr += scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM);
-		memset(object->texture_transforms, 0, scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM));
+		memset(object->joint_instances, 0, scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM));
 	}
 	object_3d_sub_instance_construction_ptr = NULL;
 	if (scene->total_number_of_sub_objects && !scene->no_hierarchy)
@@ -371,15 +328,18 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 	object->light = NULL;
 	object->visible = 1;
 	object->translucency = 255;
-	object->unknown_7c = 0;
-	object->unknown_80 = 0;
+	object->opaque_textures = 0;
+	object->translucent_textures = 0;
 	object->inside_out = 0;
 	object->lit = 0;
 	object->has_shadow = 0;
 	object->translucent = 0;
-	object->billboard_flags = 0;
-	object->shadowed = 0;
-	object->unknown_8c = 0;
+	object->billboard = 0;
+	object->fades = 0;
+	object->double_sided = 0;
+	object->joints_changed = 0;
+	object->fixed_approximation = 0;
+	object->height_above_ground = 0;
 	livery_id = scene_id & 0xffff;
 	object->livery_id = livery_id;
 	return object;
@@ -397,14 +357,14 @@ void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DA
 		sub_object->parent = parent;
 		if (source_objects[temp].named)
 		{
-			sub_object->scale.x = source_objects[temp].scale.x;
-			sub_object->scale.y = source_objects[temp].scale.y;
-			sub_object->scale.z = source_objects[temp].scale.z;
+			sub_object->heading = source_objects[temp].heading;
+			sub_object->pitch = source_objects[temp].pitch;
+			sub_object->roll = source_objects[temp].roll;
 			sub_object->position.x = source_objects[temp].position.x;
 			sub_object->position.y = source_objects[temp].position.y;
 			sub_object->position.z = source_objects[temp].position.z;
 			sub_object->position.w = 1.0f;
-			sub_object->scale.w = 1.0f;
+			sub_object->intensity = 1.0f;
 			sub_object->visible = source_objects[temp].visible;
 			sub_object->billboard = 0;
 			sub_objects_ptr += sizeof(OBJECT_3D_SUB_INSTANCE);
@@ -482,7 +442,7 @@ int get_number_of_3d_scene_cameras(object_3d_id_number scene_id, unsigned int ca
 	total = 0;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (scene->cameras[count].id.number == camera_id)
+		if (scene->cameras[count].id.index == camera_id)
 			total++;
 	}
 	return total;
@@ -502,7 +462,7 @@ SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsigned int cam
 	camera_index = camera_id >> 16;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (scene->cameras[count].id.number == camera_index)
+		if (scene->cameras[count].id.index == camera_index)
 		{
 			if (!depth)
 				return &db->cameras[scene->cameras[count].index];
@@ -522,7 +482,7 @@ char *get_3d_scene_camera_name(SCENE_CAMERA *camera, object_3d_id_number scene_i
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
 		if (&db->cameras[scene->cameras[count].index] == camera)
-			return db->camera_names[scene->cameras[count].id.number];
+			return db->camera_names[scene->cameras[count].id.index];
 	}
 	return NULL;
 }
@@ -538,12 +498,12 @@ int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned i
 	number_of_cameras = 0;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (!OBJECT_3D_ID_VALID(camera_id) || scene->cameras[count].id.number == camera_id >> 16)
+		if (!OBJECT_3D_ID_VALID(camera_id) || scene->cameras[count].id.index == camera_id >> 16)
 		{
 			if (OBJECT_3D_ID_VALID(db->cameras[scene->cameras[count].index].coverage_mesh_id))
 			{
 				if (point_is_in_coverage_mesh(point,
-					&db->coverage_meshes[((OBJECT_3D_ID_BITS *)&db->cameras[scene->cameras[count].index].coverage_mesh_id)->number]))
+					&db->coverage_meshes[((OBJECT_3D_ID_BITS *)&db->cameras[scene->cameras[count].index].coverage_mesh_id)->index]))
 				{
 					if (number_of_cameras < array_size - 1)
 					{
@@ -722,7 +682,7 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 	int count;
 
 	statistics->number_of_objects++;
-	if (((OBJECT_3D_ID_BITS *)&sub_object->geometry_id)->number)
+	if (((OBJECT_3D_ID_BITS *)&sub_object->geometry_id)->index)
 	{
 		OBJECT_3D_GEOMETRY *geometry = get_object_3d_geometry_ptr(sub_object->geometry_id);
 
@@ -768,7 +728,7 @@ int get_object_3d_locators_in_scene(SCENE_LOCATOR **locators, int maximum_number
 	locator_index = locator_id >> 16;
 	for (count = 0; count < scene->number_of_locators; count++)
 	{
-		if (scene->locators[count].id.number == locator_index)
+		if (scene->locators[count].id.index == locator_index)
 		{
 			if (total < maximum_number_of_locators)
 			{

@@ -11,7 +11,7 @@ void scan_obstacle_entity_3d_object_fn(ENTITY *en)
 	unsigned char visible = raw->visible;
 
 	if (visible)
-		insert_misc_object_into_application((INSTANCE_3D *)raw->object);
+		insert_misc_object_into_application((OBJECT_3D_INSTANCE *)raw->object);
 }
 
 // FUNCTION: 0x4d9970

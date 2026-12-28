@@ -1,4 +1,4 @@
-"""For a file on the imul/shift edge (docs: CLAUDE.md, "an accident of heap addresses"): adds up to three harmless includes, compiling at
+"""For a file on the imul/shift edge (docs/matching-lessons.md, "an accident of heap addresses"): adds up to three harmless includes, compiling at
 the real path (its length counts), until every function has the original's bytes. Keeps the first that works, else restores the
 file. Usage: python tools/incsweep.py <file>"""
 import sys,re,itertools; import match,pefile,csv

@@ -4,6 +4,7 @@
 #include <entity.h>
 #include <vector.h>
 #include <ai_track.h>
+#include <physics.h>
 
 typedef struct
 {
@@ -19,17 +20,6 @@ typedef struct
 	float previous_interpolant;
 } MOBILE_ENTITY;
 
-typedef struct
-{
-	char data_0[0x208];
-	int vertex;
-	char data_20c[0x18];
-	float total_interpolant;
-	float interpolant;
-	char data_22c[0xf0];
-} PHYSICS_OBJECT;
-
-extern PHYSICS_OBJECT car_states[];
 extern float normalise_interpolant(float interpolant);
 
 // FUNCTION: 0x4d2810
@@ -45,7 +35,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	int next_vertex;
 	int num_track_vertices = 0;
 	float dot;
-	PHYSICS_OBJECT *object;
+	PHYSICS_DATA *object;
 	float ratio;
 	float delta_interpolant;
 	VECTOR prev_vertex_pos;
@@ -110,7 +100,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 		{
 			object->interpolant = interpolant;
 			object->total_interpolant = total_interpolant;
-			object->vertex = next_vertex;
+			object->current_vertex = next_vertex;
 		}
 	}
 }

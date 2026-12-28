@@ -12,6 +12,7 @@
 #include <3dview.h>
 #include <3dobject.h>
 #include <d3dinfo.h>
+#include <objectid.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -74,16 +75,7 @@ typedef struct
 
 typedef struct
 {
-	unsigned int type : 8;
-	unsigned int database : 4;
-	unsigned int kind : 4;
-	unsigned int index : 16;
-
-} OBJECT_3D_ID;
-
-typedef struct
-{
-	OBJECT_3D_ID id;
+	OBJECT_3D_ID_BITS id;
 	VIEWPOINT matrix;
 
 } OBJECT_3D_TEXTURE_TRANSFORM;
@@ -92,7 +84,7 @@ typedef struct
 typedef struct
 {
 	int loaded;
-	OBJECT_3D_ID id;
+	OBJECT_3D_ID_BITS id;
 	char unknown_8[0x68];
 	unsigned int unknown_70 : 24;
 	unsigned int number_of_texture_transforms : 8;
@@ -171,7 +163,7 @@ int object_3d_unread_flag_d = 0;
 int object_3d_cull_mode = 2;
 float object_3d_unread_half_size = 1.0f;
 
-OBJECT_3D_ID object_3d_geometry_id;
+OBJECT_3D_ID_BITS object_3d_geometry_id;
 VIEWPOINT *current_object_3d_vp_ptr;
 int current_object_3d_unused_1;
 int current_3d_object_number_of_bones;
@@ -205,8 +197,8 @@ extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void get_4d_projection_matrix(VIEWPOINT *m, float hither, float yonder, float width_view_angle, float height_view_angle);
 extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *vp, VIEWPOINT *view);
-extern char *get_object_3d_name_from_id(OBJECT_3D_ID id);
-extern char *get_object_3d_texture_transform_name_from_id(OBJECT_3D_ID id);
+extern char *get_object_3d_name_from_id(OBJECT_3D_ID_BITS id);
+extern char *get_object_3d_texture_transform_name_from_id(OBJECT_3D_ID_BITS id);
 
 // FUNCTION: 0x440ec0
 OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
@@ -653,7 +645,7 @@ void set_shader_specular_constants(void)
 VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int transform)
 {
 	int loop;
-	OBJECT_3D_ID id;
+	OBJECT_3D_ID_BITS id;
 
 	for (loop = 0; loop < (int)database->number_of_texture_transforms; loop++)
 	{
@@ -668,7 +660,7 @@ VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int tra
 		}
 	}
 	id = database->id;
-	id.kind = 9;
+	id.type = 9;
 	id.index = transform;
 #line 927 "\modules5\3d\pc\3dobject.c"
 	set_error_location(__FILE__, __LINE__, 0);

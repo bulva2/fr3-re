@@ -32,6 +32,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <inst3d.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -50,20 +51,9 @@
 #define UI_DATA_PLAYER_TWO_CAR 3
 #define CAR_ZOOM_SPEED 55.500023f
 
-/* A part of an object; known members only. */
 typedef struct
 {
-	int parent;
-	int sub_objects;
-	unsigned int visible : 1;
-	unsigned int unknown_8_1 : 31;
-	int unknown_c[8];
-	float intensity;
-} OBJECT_3D_SUB_INSTANCE;
-
-typedef struct
-{
-	INSTANCE_3D *search_object;
+	OBJECT_3D_INSTANCE *search_object;
 	OBJECT_3D_SUB_INSTANCE *result_sub_object;
 	int search_depth;
 	object_3d_id_number sub_object_id;
@@ -129,20 +119,20 @@ extern object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char 
 extern int get_object_3d_database_loaded(object_3d_id_number id);								/* has it been loaded? */
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
+extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern int get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
+extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
 	OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
-extern INSTANCE_3D *construct_game_3d_object(int pool, object_3d_id_number id);
-extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);
+extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
+extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void problem_log_printf(const char *format, ...);
 extern void end_2d_rendering(void);
 extern int begin_2d_rendering(void);
-extern void draw_application_3d_object_instance(INSTANCE_3D *instance);
+extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
 
 extern UI_OBJECT *car_weight_bar;
 extern UI_OBJECT *car_topspeed_bar;
@@ -178,9 +168,9 @@ void car_glow_notify_function(UI_OBJECT *obj, int arg);
 void car_model_draw_function(UI_OBJECT *obj, int arg);
 void create_ui_car_model(void);
 void set_car_model_parts(object_3d_id_number id);
-void set_car_model_part_visible(INSTANCE_3D *instance, object_3d_id_number id, int visible);
+void set_car_model_part_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible);
 void destroy_ui_car_model(void);
-void set_car_model_livery(INSTANCE_3D *instance, DATABASE_BODY *body, int livery);
+void set_car_model_livery(OBJECT_3D_INSTANCE *instance, DATABASE_BODY *body, int livery);
 int get_car_unlocked(int id);
 int get_car_group_available(int car_group, int game_type);
 
@@ -198,8 +188,8 @@ float car_acceleration_rating = 0.0f;
 unsigned char car_database_loading = 0;
 unsigned char car_database_loaded = 0;
 unsigned char car_locked_colour = 0xff;
-INSTANCE_3D *car_model = 0;
-INSTANCE_3D *car_shadow_model = 0;
+OBJECT_3D_INSTANCE *car_model = 0;
+OBJECT_3D_INSTANCE *car_shadow_model = 0;
 object_3d_id_number car_database_id = INVALID_OBJECT_3D_ID;
 DATABASE_CAR *car_model_data = 0;
 int car_ui_module_type = 0;
@@ -1085,7 +1075,7 @@ void car_model_draw_function(UI_OBJECT *obj, int arg)
 		light_heading = RAD(-30.0f);
 		set_3d_ambient_light(main_3d_env, ambient_colour, ambient_intensity);
 		set_3d_main_light_with_angles(main_3d_env, light_colour, 1.0f, light_heading, light_pitch);
-		bounds = get_object_3d_bounding_box(car_model->id);
+		bounds = get_object_3d_bounding_box(car_model->scene_id);
 		set_4d_identity_matrix(&centre);
 		centre.position.x = -(bounds->xmin + bounds->xmax) * 0.5f;
 		centre.position.y = 0.0f;
@@ -1265,7 +1255,7 @@ void set_car_model_parts(object_3d_id_number id)
 
 /* Shows or hides every copy of a part. */
 // FUNCTION: 0x4abd60
-void set_car_model_part_visible(INSTANCE_3D *instance, object_3d_id_number id, int visible)
+void set_car_model_part_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible)
 {
 	if (OBJECT_3D_ID_VALID(id))
 	{
@@ -1310,9 +1300,9 @@ void destroy_ui_car_model(void)
 }
 
 // FUNCTION: 0x4abe70
-void set_car_model_livery(INSTANCE_3D *instance, DATABASE_BODY *body, int livery)
+void set_car_model_livery(OBJECT_3D_INSTANCE *instance, DATABASE_BODY *body, int livery)
 {
-	object_3d_id_number id = instance->id;
+	object_3d_id_number id = instance->scene_id;
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(id, car_livery_type_names[livery]);
 	unsigned char has_livery = get_object_3d_scene_references_livery_id(id, livery_id);
 

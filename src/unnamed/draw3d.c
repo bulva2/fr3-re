@@ -95,7 +95,7 @@ extern void draw_boost_effect(float x, float strength);
 extern void update_boost_effect_screen(void);
 extern void stop_boost_effect(void);
 extern void set_track_light_settings(void *lights);
-extern void insert_car_projections_into_track(INSTANCE_3D *inst3d, int shadow_index);
+extern void insert_car_projections_into_track(OBJECT_3D_INSTANCE *inst3d, int shadow_index);
 extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
 extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
@@ -1021,7 +1021,7 @@ void draw_application_player_names(void)
 											float length;
 											float y;
 											float x;
-											OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->id);
+											OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->scene_id);
 
 											offset.x = 0.0f;
 											offset.y = bounds->height * 1.05f;
@@ -1152,7 +1152,7 @@ void draw_application_car_icons(void)
 									VECTOR position;
 									float bob;
 
-									bounds = get_object_3d_bounding_box(car->inst3d->id);
+									bounds = get_object_3d_bounding_box(car->inst3d->scene_id);
 									offset.x = 0.0f;
 									offset.y = bounds->height * 1.05f;
 									offset.z = 0.0f;

@@ -1,7 +1,7 @@
 # Matching guide: working on an open function
 
 How one agent session worked on Dec 24 2026, written down for the next one. The scripts named here are in tools/climb. Rules, compiler facts and the long list of
-lessons are in CLAUDE.md and aren't repeated here. Claims marked *not proven* are suspicions.
+lessons are in matching-lessons.md and aren't repeated here. Claims marked *not proven* are suspicions.
 
 ## Checklist
 
@@ -52,7 +52,7 @@ Only what this session did itself. "Differences" are instructions by objdis.py. 
 | mb_intrp.c `update_mobile_...` (uncertain) | 36: registers, slots, order of the division | `delta_vertex_distance`; `prev_vertex + 1` written out; `interpolant` reused for the old value; two initialisers | six climbs in a row, each from the last best, with new choices for what was left | about 300,000, the last two climbs only 2,700 and 3,400 |
 
 **Not mine, or I have no record of how they were found:** competit.c, tga.c, slerp.c and the first version of scrltext.c. They were done
-before this session. What is known about them is in CLAUDE.md and in docs/nonmatching.md ("Solved, and how").
+before this session. What is known about them is in matching-lessons.md and in docs/nonmatching.md ("Solved, and how").
 
 What these have in common: earlier notes had 7,000 to 60,000 failed variants for several of them. Those searches changed one spelling or
 the declaration order of a **fixed** shape. The solutions needed two changes at once, or another variable. That is the main difference in method.
@@ -149,7 +149,7 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - **ui_car.c `set_car_model_livery`**: 40,000 variants of the function, while the mistake was the return type in our extern of a callee. Compare the externs with the
   definitions first.
 - **ob_updt.c `update_obstacle_entity_fn`** (6): 2 with a dead test on `track_object->instance`. Reading `raw->track_object` again puts it in EBX but adds a load.
-- **streak.c `draw_streaks`** (one slot): 300 spellings of the two conversions, no effect as long as three vectors were `VECTOR`s (solved Dec 27 2026, see CLAUDE.md). **spark.c**: only autotool.py (solved Dec 28 2026, see CLAUDE.md).
+- **streak.c `draw_streaks`** (one slot): 300 spellings of the two conversions, no effect as long as three vectors were `VECTOR`s (solved Dec 27 2026, see matching-lessons.md). **spark.c**: only autotool.py (solved Dec 28 2026, see matching-lessons.md).
 - **ui_track.c `show_tracks`**: 23,000 random shapes failed. It was solved by asking why the original has no register for `track`: it is set before the first calls, so it lives across them.
 - **mb_intrp.c cost the most time.** Three climbs stopped at the same five wrong slots while I only added spellings. Reusing a variable got past it.
 - Counting statements to move the 75-instruction edge with dead assignments (ui_gmopt.c, 630 variants): they are removed too early to count.

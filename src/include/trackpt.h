@@ -2,14 +2,7 @@
 #ifndef TRACKPT_H
 #define TRACKPT_H
 
-typedef struct
-{
-	unsigned int type : 8;
-	unsigned int unknown_8 : 4;
-	unsigned int database : 4;
-	unsigned int number : 16;
-} OBJECT_3D_ID_BITS;
-
+#include <objectid.h>
 typedef struct
 {
 	void **types;

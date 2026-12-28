@@ -10,6 +10,7 @@
 #include <gamepool.h>
 #include <db_track.h>
 #include <parser.h>
+#include "../database/db_car.h"
 
 #define GAME_POOL_HIGHSCORE 0x39
 #define NUMBER_OF_PROFILES 3
@@ -24,15 +25,6 @@ typedef struct
 {
 	TRACK_HIGHSCORES table[NUMBER_OF_CAR_GROUPS];
 } HIGHSCORE_TRACK;
-
-/* Known members only, see db_car.c. */
-typedef struct
-{
-	char data_0[0x44];
-	int text_enum;
-	char data_48[0x10c];
-	int car_group_type;
-} DATABASE_CAR;
 
 extern int game_random_number_seed;
 

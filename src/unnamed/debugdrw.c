@@ -4,6 +4,7 @@
 #include <safemem.h>
 #include <frametime.h>
 #include <vector.h>
+#include <inst3d.h>
 
 typedef struct
 {
@@ -33,26 +34,8 @@ typedef struct DEBUG_OBJECT
 	struct DEBUG_OBJECT *next;
 } DEBUG_OBJECT;
 
-/* As much as is used here of an object in the 3D scene. */
-typedef struct
-{
-	char unknown_00[0x10];
-	float orientation[3][4];
-	VECTOR position;
-	char unknown_50[0x10];
-	float scale_x;
-	float scale_y;
-	float scale_z;
-	float unknown_6c;
-	unsigned int unknown_flags : 4;
-	unsigned int transparent : 1;
-	unsigned int unknown_flags_5 : 11;
-	unsigned int alpha : 8;
-	unsigned int unknown_flags_24 : 8;
-} OBJECT_3D_INSTANCE;
-
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void get_4d_matrix_from_unit_vector_and_roll(float orientation[3][4], VECTOR *direction, float roll);
+extern void get_4d_matrix_from_unit_vector_and_roll(VIEWPOINT *result, VECTOR *v, float roll);
 extern int get_object_3d_id_from_name(int object, char *name);
 extern OBJECT_3D_INSTANCE *create_temporary_3d_object_instance(int object);
 extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
@@ -204,22 +187,22 @@ void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float sc
 
 		if (alpha > 0.0f)
 		{
-			instance->transparent = 1;
-			instance->alpha = alpha * 255.0f;
+			instance->translucent = 1;
+			instance->translucency = alpha * 255.0f;
 		}
 		else
 		{
-			instance->transparent = 0;
-			instance->alpha = 0;
+			instance->translucent = 0;
+			instance->translucency = 0;
 		}
 		vector_xyz_safe_normalise_function(&normal, direction);
-		get_4d_matrix_from_unit_vector_and_roll(instance->orientation, &normal, 0.0f);
-		instance->position.x = position->x;
-		instance->position.y = position->y;
-		instance->position.z = position->z;
-		instance->scale_x = scale;
-		instance->scale_y = scale;
-		instance->scale_z = scale;
+		get_4d_matrix_from_unit_vector_and_roll(&instance->vp, &normal, 0.0f);
+		instance->vp.position.x = position->x;
+		instance->vp.position.y = position->y;
+		instance->vp.position.z = position->z;
+		instance->scale.x = scale;
+		instance->scale.y = scale;
+		instance->scale.z = scale;
 		insert_object_into_3d_scene(instance);
 	}
 }

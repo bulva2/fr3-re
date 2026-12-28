@@ -15,6 +15,8 @@
 #include <safestr.h>
 #include <db_track.h>
 #include "../fr3/source/database/db_car.h"
+#include <app3d.h>
+#include <inst3d.h>
 
 #define GAME_POOL_GHOST 0x26
 #define NUMBER_OF_WHEELS 4
@@ -27,37 +29,6 @@
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
 #define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
 #define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
-
-/* a part of a model; known members only */
-typedef struct
-{
-	void *parent;
-	char *sub_objects;
-	unsigned int visible : 1;
-	unsigned int data_8_1 : 31;
-	int data_c;
-	float x;
-	float y;
-	float z;
-	int data_1c;
-	float heading;
-	float pitch;
-	float roll;
-	float data_2c;
-} OBJECT_3D_SUB_INSTANCE;
-
-typedef struct
-{
-	int data_0;
-	object_3d_id_number scene_id;
-	char data_8[0x68];
-	unsigned int visible : 1;
-	unsigned int data_70_1 : 3;
-	unsigned int data_70_4 : 1;
-	unsigned int data_70_5 : 11;
-	unsigned int alpha : 8;
-	unsigned int data_70_24 : 8;
-} INSTANCE_3D;
 
 /* the parts of one corner of the car */
 typedef struct
@@ -74,16 +45,16 @@ typedef struct
 	OBJECT_3D_SUB_INSTANCE **supports;
 } CAR_WHEEL_OBJECTS;
 
-extern INSTANCE_3D *construct_game_3d_object(int pool, object_3d_id_number id);
+extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern int validate_object_3d_id_number(object_3d_id_number id);
 extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
-extern void set_sub_object_visibility(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, int visible);
-extern void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int wheel, INSTANCE_3D *instance, void *data);
-extern void *init_sub_object(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, unsigned char *number, int visible);
+extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
+extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
+extern void set_sub_object_visibility(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, int visible);
+extern void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int wheel, OBJECT_3D_INSTANCE *instance, void *data);
+extern void *init_sub_object(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, unsigned char *number, int visible);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 
 void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_id);
@@ -95,7 +66,7 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 {
 	ENTITY *ghost_en = create_entity(ENTITY_TYPE_GHOST, ENTITY_ATTR_PARENT, LIST_TYPE_GHOST, car_en, ENTITY_ATTR_END);
 	GHOST_ENTITY *ghost_raw = ghost_en->data;
-	INSTANCE_3D *inst3d_ghost = construct_game_3d_object(GAME_POOL_GHOST, CAR_DATA(car_en)->object_id);
+	OBJECT_3D_INSTANCE *inst3d_ghost = construct_game_3d_object(GAME_POOL_GHOST, CAR_DATA(car_en)->object_id);
 	DATABASE_BODY *body_data = CAR_DATA(car_en)->car_data->body;
 	object_3d_id_number livery_id;
 	int livery;
@@ -113,8 +84,8 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 			problem_log_printf("No livery %s while creating ghost", car_livery_type_names[livery]);
 	}
 	set_object_3d_texture_cache_information(get_game_memory_pool(GAME_POOL_GHOST), inst3d_ghost);
-	inst3d_ghost->data_70_4 = 1;
-	inst3d_ghost->alpha = 200;
+	inst3d_ghost->translucent = 1;
+	inst3d_ghost->translucency = 200;
 	inst3d_ghost->visible = 0;
 	GHOST_DATA(ghost_en)->object = (char *)inst3d_ghost;
 	create_ghost_parts_external(ghost_en, database_id);
@@ -126,7 +97,7 @@ void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_
 {
 	int i;
 	GHOST_ENTITY *ghost_raw = ghost_en->data;
-	INSTANCE_3D *inst3d_ghost = (INSTANCE_3D *)ghost_raw->object;
+	OBJECT_3D_INSTANCE *inst3d_ghost = (OBJECT_3D_INSTANCE *)ghost_raw->object;
 	DATABASE_TRACK *track_data = TRACK_DATA();
 	int loop;
 

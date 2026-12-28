@@ -35,15 +35,15 @@ extern SET_UI_OBJECT_INT_FUNCTION fn_set_ui_object_item_number2[];
 extern GET_UI_OBJECT_INT_FUNCTION fn_get_ui_object_item_number2[];
 extern object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *filename);	/* start loading a database in the background */
 extern int get_object_3d_database_loaded(object_3d_id_number id);								/* has it been loaded? */
-extern INSTANCE_3D *construct_game_3d_object(int pool, object_3d_id_number id);
-extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
+extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
+extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
+extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
-extern void set_ui_car_livery(int livery, struct DATABASE_CAR_STRUCT *car, INSTANCE_3D *instance);
-extern void set_ui_car_sub_objects(INSTANCE_3D *instance, object_3d_id_number id);
+extern void set_ui_car_livery(int livery, struct DATABASE_CAR_STRUCT *car, OBJECT_3D_INSTANCE *instance);
+extern void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id);
 extern void end_2d_rendering(void);
 extern int begin_2d_rendering(void);
-extern void draw_application_3d_object_instance(INSTANCE_3D *instance);
+extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
 
 void load_ui_3d_object(UI_3D_OBJECT *object);
 void create_ui_3d_object_instances(UI_3D_OBJECT *object);
@@ -57,10 +57,10 @@ UI_3D_OBJECT *create_ui_3d_object(UI_OBJECT *obj)
 	UI_3D_OBJECT *object = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_UI_3D), sizeof(UI_3D_OBJECT), 0);
 
 	object->obj = obj;
-	object->database_id.parts.database = 0xff;
+	object->database_id.parts.database_id = 0xff;
+	object->database_id.parts.database_index = 0xf;
 	object->database_id.parts.type = 0xf;
-	object->database_id.parts.scene = 0xf;
-	object->database_id.parts.number = 0xffff;
+	object->database_id.parts.index = 0xffff;
 	object->loading = 0;
 	object->loaded = 0;
 	object->instance = 0;
@@ -167,10 +167,10 @@ void unload_ui_3d_object(UI_3D_OBJECT *object)
 		MEMORY_POOL pool = get_game_memory_pool(GAME_POOL_UI_3D_DATABASE);
 
 		unload_object_3d_database(pool, object->database_id.number, 1);
-		object->database_id.parts.database = 0xff;
+		object->database_id.parts.database_id = 0xff;
+		object->database_id.parts.database_index = 0xf;
 		object->database_id.parts.type = 0xf;
-		object->database_id.parts.scene = 0xf;
-		object->database_id.parts.number = 0xffff;
+		object->database_id.parts.index = 0xffff;
 		object->loading = 0;
 		object->loaded = 0;
 	}
@@ -217,7 +217,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 	set_4d_identity_matrix(&centre);
 	if (object->centred)
 	{
-		OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(object->instance->id);
+		OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(object->instance->scene_id);
 
 		centre.position.x = -(bounds->xmin + bounds->xmax) * 0.5f;
 		centre.position.y = 0.0f;
@@ -302,10 +302,10 @@ void ui_3d_object_draw_function(UI_OBJECT *obj, int arg)
 void reset_ui_3d_object(UI_3D_OBJECT *object)
 {
 	unload_ui_3d_object(object);
-	object->database_id.parts.database = 0xff;
+	object->database_id.parts.database_id = 0xff;
+	object->database_id.parts.database_index = 0xf;
 	object->database_id.parts.type = 0xf;
-	object->database_id.parts.scene = 0xf;
-	object->database_id.parts.number = 0xffff;
+	object->database_id.parts.index = 0xffff;
 	object->loading = 0;
 	object->loaded = 0;
 	object->instance = 0;

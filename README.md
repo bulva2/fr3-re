@@ -103,7 +103,7 @@ python tools/match.py                                      # check everything, u
 ```
 
 Sources must use CRLF line endings: Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked
-into the code. The matching lessons collected so far are in [`CLAUDE.md`](CLAUDE.md).
+into the code. The matching lessons collected so far are in [`docs/matching-lessons.md`](docs/matching-lessons.md).
 
 ## Legal
 

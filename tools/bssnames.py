@@ -1,4 +1,4 @@
-"""Find names for a file's uninitialised globals so that the compiler's hash order puts them on the original's addresses (CLAUDE.md, "BSS
+"""Find names for a file's uninitialised globals so that the compiler's hash order puts them on the original's addresses (docs/matching-lessons.md, "BSS
 hash, exact"). The input is a Python file that sets
     want = [('what it is', ['best name', 'next best', ...]), ...]     in address order, one size class and one symbol block
 Lists can be built with combos(['', 'current_'], ['goal', 'reward']), best first. Prints the chains with the best names whose hashes ascend.

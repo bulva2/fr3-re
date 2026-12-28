@@ -22,6 +22,7 @@
 #include "../database/db_car.h"
 #include "../database/surface.h"
 #include <replay.h>
+#include <inst3d.h>
 
 #define LARGEST_FLOAT 3.402823466e+38f
 #define NUMBER_OF_SURFACE_TEXTURES 256
@@ -45,9 +46,7 @@
 #define VECTOR_MULTIPLY(r, a, b) (r).x = (a).x * (b).x, (r).y = (a).y * (b).y, (r).z = (a).z * (b).z, (r).w = (a).w * (b).w
 #define VECTOR_SCALE(r, a, s) (r).x = (a).x * (s), (r).y = (a).y * (s), (r).z = (a).z * (s), (r).w = (a).w * (s)
 #define VECTOR_SCALE_ADD(r, a, s, b) (r).x = (a).x * (s) + (b).x, (r).y = (a).y * (s) + (b).y, (r).z = (a).z * (s) + (b).z, (r).w = (a).w * (s) + (b).w
-#define OBJECT_3D_IDS_EQUAL(a, b) (((OBJECT_3D_ID *)&(a))->database == ((OBJECT_3D_ID *)&(b))->database && \
-	((OBJECT_3D_ID *)&(a))->type == ((OBJECT_3D_ID *)&(b))->type && ((OBJECT_3D_ID *)&(a))->scene == ((OBJECT_3D_ID *)&(b))->scene && \
-	((OBJECT_3D_ID *)&(a))->number == ((OBJECT_3D_ID *)&(b))->number)
+#define OBJECT_3D_ID_NUMBERS_EQUAL(a, b) OBJECT_3D_IDS_EQUAL(*(OBJECT_3D_ID_BITS *)&(a), *(OBJECT_3D_ID_BITS *)&(b))
 #define SETUP(pair, axle) (((float *)&(pair))[axle])		/* 1: the front axle, 2: the rear one */
 #define VEHICLE_DATA(rb) ((VEHICLE_BODY_DATA *)(rb)->body_data)
 #define CUBE_DATA(rb) ((BODY_DATA *)(rb)->body_data)
@@ -114,12 +113,6 @@ typedef struct
 } COLLISION_LINE;
 
 /* the instance of a car's model */
-typedef struct
-{
-	char data_0[0x10];
-	VIEWPOINT vp;
-} CAR_INSTANCE;
-
 typedef struct
 {
 	int id;
@@ -827,7 +820,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 	CAR_STATE *current_rb_data;
 	ENTITY *obstacle_en;
 	LINKED_LIST_ELEMENT *list_element;
-	CAR_INSTANCE *instance;
+	OBJECT_3D_INSTANCE *instance;
 	VIEWPOINT current_attitude;
 	float test_rb_radius;
 	int collision_flag;
@@ -865,7 +858,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 			test_en = test_rb->en;
 			if (test_en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)test_en->data)->control_type == CONTROL_TYPE_NETWORK)
 			{
-				CAR_INSTANCE *instance = ((CAR_ENTITY *)test_en->data)->instance;
+				OBJECT_3D_INSTANCE *instance = ((CAR_ENTITY *)test_en->data)->instance;
 
 				copy_matrix(&test_attitude, test_rb->attitude);
 				VECTOR_COPY(test_attitude.position, *test_rb->position);
@@ -1909,11 +1902,11 @@ void calculate_terrain_elevation(RIGID_BODY *rb, COLLISION_POINT *collision_poin
 	if ((float)fabs(amplitude) - sink_factor < 0.01f)
 	{
 		texture_id = get_3d_ground_last_elevation_system_texture(collision_point->terrain_cache);
-		if (OBJECT_3D_ID_VALID(texture_id) && !OBJECT_3D_IDS_EQUAL(texture_id, collision_point->texture_id))
+		if (OBJECT_3D_ID_VALID(texture_id) && !OBJECT_3D_ID_NUMBERS_EQUAL(texture_id, collision_point->texture_id))
 		{
 			int new_surface_type;
 
-			texture_index = ((OBJECT_3D_ID *)&texture_id)->number;
+			texture_index = ((OBJECT_3D_ID_BITS *)&texture_id)->index;
 			new_surface_type = texture_surface_types[texture_index];
 			if (collision_point->surface_type != new_surface_type)
 			{

@@ -16,6 +16,10 @@
 #include <network.h>
 
 #include "../database/db_car.h"
+#include <physics.h>
+#include <inst3d.h>
+#include <director.h>
+#include <frametime.h>
 
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
@@ -104,25 +108,10 @@ typedef struct
 	int livery;
 } PARTICIPANT_MESSAGE;
 
-/* the known members */
-typedef struct
-{
-	char unknown_0[2];
-	unsigned char active;
-} PHYSICS_CUBE;
-
-typedef struct
-{
-	char unknown_0[0x70];
-	unsigned int visible : 1;
-} CAR_INSTANCE;
-
 typedef struct RACE_SETUP_STRUCT RACE_SETUP;
 typedef struct RACE_PARTICIPANT_STRUCT RACE_PARTICIPANT;
 
-extern float frame_time;
 extern int game_seed;		/* the seed of a second random number generator, see random.h */
-
 extern int get_reward_unlocked(int type, int index);
 extern int get_ui_error_screen_drawable(void);
 extern void set_game_flow_ui_module_state(int state);
@@ -131,22 +120,18 @@ extern LINKED_LIST *get_track_database(void);
 extern wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string);
 extern char *get_network_player_name_setting(void);
 extern void start_race_from_ui(ENTITY *session);
-extern int get_camera_sequence_active(ENTITY *session);
 extern ENTITY *get_session_entity(void);
 extern void initialise_standings(void);
 extern RACE_SETUP *get_gameflow_next_race_setup(void);
 extern void set_gameflow_disconnected_message_required(int x);
 extern void disable_network_car(ENTITY *car);
 extern void enable_network_car(ENTITY *car);
-extern void set_rigid_body_active(PHYSICS_CUBE *cube, int a);
 extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
 extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int gameplay_type);
 extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int number_of_laps);
 extern RACE_PARTICIPANT *add_race_setup_participant(RACE_SETUP *setup, char *car_name, int car_control_type, int player_index, int team_index);
 extern void set_race_participant_car_livery_type(RACE_PARTICIPANT *participant, int livery);
 extern void set_race_participant_machine_id(RACE_PARTICIPANT *participant, int machine_id);
-
-/* net.c, netses.c, netplayer.c and pc\netmat.c */
 extern void close_network_session(void);
 extern int get_network_role(void);
 extern void send_network_data(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system, int type, const char *data, int size,
@@ -163,8 +148,6 @@ extern int *get_unread_network_system_value(void);
 extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
 extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
 extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-
-/* netvar.c */
 extern void initialise_network_variables(void);
 extern void deinitialise_network_variables(void);
 extern void reset_network_variables(void);
@@ -172,8 +155,6 @@ extern int pack_network_variables(char *buffer, int unused);
 extern void unpack_network_variables(NETWORK_MESSAGE *header, char *buffer);
 extern void update_received_network_variables(int machine_id);
 extern void update_remote_network_variables(void);
-
-/* netmem.c */
 extern void clear_network_race_machine_flags(void);
 extern NETWORK_RACE_MACHINE *add_network_race_machine(NETWORK_MACHINE *network_machine, int server);
 extern void remove_network_race_machine(NETWORK_RACE_MACHINE *machine);
@@ -186,8 +167,7 @@ extern void set_network_race_machine_state(int id, int state);
 extern int all_network_race_clients_in_state(int state);
 extern void set_network_race_machine_received(NETWORK_RACE_MACHINE *machine, int x);
 extern int get_network_race_clients_received(int *received);
-extern int local_network_race_machine_in_state(int state);
-extern int server_network_race_machine_in_state(int state);
+
 
 char *network_connection_type_names[] =
 {
@@ -297,6 +277,9 @@ void send_load_network_race(void);
 void create_local_network_machine(void);
 void destroy_network_race_search(void);
 void leave_network_race_session(void);
+
+extern int local_network_race_machine_in_state(int state);
+extern int server_network_race_machine_in_state(int state);
 
 // FUNCTION: 0x491ab0
 void initialise_network_race_system(void)
@@ -699,7 +682,7 @@ void process_network_race_server_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 				{
 					ENTITY *car = race_machine->car;
 
-					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->car_model)->active)
+					if ((*(RIGID_BODY **)((CAR_ENTITY *)car->data)->car_model)->active_flag)
 					{
 						disable_network_car(car);
 						((CAR_ENTITY *)((ENTITY *)race_machine->car)->data)->network_silence_time = 2.0f;
@@ -786,7 +769,7 @@ void process_network_race_client_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 				{
 					ENTITY *car = race_machine->car;
 
-					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->car_model)->active)
+					if ((*(RIGID_BODY **)((CAR_ENTITY *)car->data)->car_model)->active_flag)
 					{
 						disable_network_car(car);
 						((CAR_ENTITY *)((ENTITY *)race_machine->car)->data)->network_silence_time = 2.0f;
@@ -969,8 +952,8 @@ void flush_network_machine_messages(NETWORK_MACHINE *machine)
 // FUNCTION: 0x492900
 void set_network_car_active(ENTITY *car, int x)
 {
-	set_rigid_body_active(*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->car_model, x);
-	((CAR_INSTANCE *)((CAR_ENTITY *)car->data)->instance)->visible = x;
+	set_rigid_body_active(*(RIGID_BODY **)((CAR_ENTITY *)car->data)->car_model, x);
+	((OBJECT_3D_INSTANCE *)((CAR_ENTITY *)car->data)->instance)->visible = x;
 	if (x)
 	{
 		((CAR_ENTITY *)car->data)->control_type = 3;

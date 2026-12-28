@@ -7,7 +7,7 @@
 // FUNCTION: 0x4ed1b0
 void scan_bonus_entity_3d_object_fn(ENTITY *en)
 {
-	insert_misc_object_into_application((INSTANCE_3D *)((BONUS_ENTITY *)en->data)->object);
+	insert_misc_object_into_application((OBJECT_3D_INSTANCE *)((BONUS_ENTITY *)en->data)->object);
 }
 
 // FUNCTION: 0x4ed1c0

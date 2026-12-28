@@ -18,9 +18,9 @@ extern void problem_log_printf(const char *format, ...);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern float vector_xyz_magnitude(VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern OBJECT_3D_ID get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
+extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern float *get_object_3d_collision_bounds(int object);
-extern float get_object_3d_radius(OBJECT_3D_ID id);
+extern float get_object_3d_radius(OBJECT_3D_ID_BITS id);
 
 void destroy_body_database_element(void *body_data_ptr);
 void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body);
@@ -247,10 +247,10 @@ void initialise_body_database(void)
 					get_next_file_word(file_ptr, current_body->name, DATABASE_NAME_LENGTH);
 					current_body->overall_mass = 0.0f;
 					current_body->mass_scaling_factor = 1.0f;
-					current_body->database_id.database = 0xff;
+					current_body->database_id.database_id = 0xff;
+					current_body->database_id.database_index = 0xf;
 					current_body->database_id.type = 0xf;
-					current_body->database_id.scene = 0xf;
-					current_body->database_id.number = 0xffff;
+					current_body->database_id.index = 0xffff;
 					index++;
 					break;
 				case FILE_TAG_END:
@@ -382,7 +382,7 @@ DATABASE_BODY *get_database_body_data_from_database_name(char *name)
 }
 
 // FUNCTION: 0x51e960
-DATABASE_BODY *get_database_body_data_from_sub_object_id(OBJECT_3D_ID sub_object_id)
+DATABASE_BODY *get_database_body_data_from_sub_object_id(OBJECT_3D_ID_BITS sub_object_id)
 {
 	LINKED_LIST_ELEMENT *list_element;
 	DATABASE_BODY *body_data;
@@ -390,10 +390,10 @@ DATABASE_BODY *get_database_body_data_from_sub_object_id(OBJECT_3D_ID sub_object
 	for (list_element = new_body_database->first_element; list_element; list_element = list_element->next)
 	{
 		body_data = (DATABASE_BODY *)(list_element + 1);
-		if (body_data->sub_object_id.database == sub_object_id.database
+		if (body_data->sub_object_id.database_id == sub_object_id.database_id
+			&& body_data->sub_object_id.database_index == sub_object_id.database_index
 			&& body_data->sub_object_id.type == sub_object_id.type
-			&& body_data->sub_object_id.scene == sub_object_id.scene
-			&& body_data->sub_object_id.number == sub_object_id.number)
+			&& body_data->sub_object_id.index == sub_object_id.index)
 			return body_data;
 	}
 	return NULL;
@@ -439,8 +439,8 @@ void initialise_body_database_sub_object_ids(int database_id)
 		float unused;
 		DATABASE_BODY *body_data = (DATABASE_BODY *)(list_element + 1);
 		body_data->sub_object_id = get_object_3d_scene_link_type_id_from_name(database_id, body_data->name);
-		if (body_data->sub_object_id.database != 0xff && body_data->sub_object_id.type != 0xf
-			&& body_data->sub_object_id.scene != 0xf && body_data->sub_object_id.number != 0xffff)
+		if (body_data->sub_object_id.database_id != 0xff && body_data->sub_object_id.database_index != 0xf
+			&& body_data->sub_object_id.type != 0xf && body_data->sub_object_id.index != 0xffff)
 			unused = get_object_3d_radius(body_data->sub_object_id);
 	}
 }
@@ -456,7 +456,7 @@ void walk_body_database(void) /* empty loop, body compiled out */
 
 // FUNCTION: 0x51eb20
 DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
-	float *average_scale, OBJECT_3D_ID sub_object_id)
+	float *average_scale, OBJECT_3D_ID_BITS sub_object_id)
 {
 	LINKED_LIST_ELEMENT *list_element;
 	DATABASE_BODY *closest_body;
@@ -536,8 +536,8 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	*y_scale = best_y_scale;
 	*z_scale = best_z_scale;
 	*average_scale = (*x_scale + *y_scale + *z_scale) * 0.33333334f;
-	if (sub_object_id.database == 0xff || sub_object_id.type == 0xf || sub_object_id.scene == 0xf
-		|| sub_object_id.number == 0xffff)
+	if (sub_object_id.database_id == 0xff || sub_object_id.database_index == 0xf || sub_object_id.type == 0xf
+		|| sub_object_id.index == 0xffff)
 		return closest_body;
 	unused = get_object_3d_radius(sub_object_id);
 	return closest_body;

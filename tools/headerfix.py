@@ -1,11 +1,11 @@
-"""For a file that broke because a header changed (its globals moved, or multiplications turned from shifts into `imul`, see CLAUDE.md): looks
+"""For a file that broke because a header changed (its globals moved, or multiplications turned from shifts into `imul`, see docs/matching-lessons.md): looks
 for a set of includes that repairs it. It prefers headers that declare what the file has as `extern`, and drops those externs; the rest of the
-externs may move below the globals. Scratch compiles on all cores find the sets that put the globals in the original's order, then compiles at the
-real path (its length counts) decide. Keeps the first set that works, else leaves the file as it was.
-Usage: python tools/headerfix.py <file> [seconds, default 50] [seed]"""
+externs may move below the globals. Each set is compiled on all cores and must give the original's code and order of globals. Keeps the set that adds the fewest unrelated headers, else leaves the file as it was.
+Usage: python tools/headerfix.py <file> [seconds, default 50] [seed] [a.h+b.h ...: only these sets, e.g. from edgescan.py]"""
 import csv, itertools, pathlib, random, re, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import match, pefile
+from edgescan import PLATFORM
 
 path = pathlib.Path(sys.argv[1]).resolve()
 seconds = float(sys.argv[2]) if len(sys.argv) > 2 else 50
@@ -28,7 +28,7 @@ if place is None:
     place, externs = first, []
 place = max(at, len(EXTERN.sub('', text[:place])))
 have = set(re.findall(r'#include [<"](?:.*/)?(.*?)[>"]', text))
-headers = {p.name: p.read_bytes().decode('latin-1') for p in (root / 'src/include').glob('*.h') if p.name not in have}
+headers = {p.name: p.read_bytes().decode('latin-1') for p in (root / 'src/include').glob('*.h') if p.name not in have | PLATFORM}
 
 
 def declared(extern):
@@ -67,32 +67,33 @@ def main():
     steps = sorted({*range(min(len(externs), 12) + 1), *range(0, len(externs) + 1, 3)})
     extra = [()] + [(h,) for h in headers if h not in useful]
     sets = [u + x for n in range(min(len(useful), 4) + 1) for u in itertools.combinations(useful, n) for x in extra]
+    if sys.argv[4:]:
+        sets, steps = [s for s in (tuple(a.split('+')) for a in sys.argv[4:]) if all(h in headers for h in s)], range(len(externs) + 1)
     tries = [(k, s) for s in sets for k in steps]
     random.shuffle(tries)
-    tries.sort(key=lambda t: len(t[1]) > 2)
     print(f'{len(externs)} externs, headers that declare some: {useful}; {len(tries)} variants', flush=True)
 
-    def fits(t):
-        if time.time() > end - seconds * 0.4:
+    tries.sort(key=lambda t: (len(t[1]) > 2, sum(h not in useful for h in t[1])))
+    ordered, good = [], []
+
+    def works(t):
+        if time.time() > end or len(good) > 20:
             return None
         obj = match.compile_text(path, build(*t))
-        return bool(obj) and globals_right(match.parse_obj(obj)[2])
-    results = match.parallel(fits, tries)
-    good = [t for t, r in zip(tries, results) if r]
-    print(f'{sum(r is not None for r in results)} tried, {len(good)} with the globals in order', flush=True)
+        if obj and globals_right(match.parse_obj(obj)[2]):
+            ordered.append(t)
+            if not wrong_functions(obj):
+                good.append(t)
+        return True
+    tried = sum(r is not None for r in match.parallel(works, tries))
+    print(f'{tried} tried, {len(ordered)} with the globals in order', flush=True)
     good.sort(key=lambda t: (sum(h not in useful for h in t[1]), -len(t[1]), t[0]))
-    try:
-        for t in good:
-            if time.time() > end:
-                break
-            path.write_bytes(build(*t).replace('\n', '\r\n').encode('latin-1'))
-            if not wrong_functions(match.compile_c(path)):
-                print(f'{path.name}: include {", ".join(t[1]) or "nothing new"}, {t[0]} externs below the globals. Check it with match.py.')
-                return
-    except BaseException:
-        path.write_bytes(original)
-        raise
-    path.write_bytes(original)
+    for k, include in good[:6]:
+        print(f'  works: {", ".join(include) or "nothing new"}, {k} externs below the globals')
+    if good:
+        path.write_bytes(build(*good[0]).replace('\n', '\r\n').encode('latin-1'))
+        print(f'{path.name}: took the first. Check it with match.py.')
+        return
     sys.exit(f'{path.name}: nothing found, file unchanged')
 
 

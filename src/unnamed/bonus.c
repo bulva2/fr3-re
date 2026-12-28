@@ -19,10 +19,10 @@
 	(result).z = (a).z + (b).z * (scale); \
 	(result).w = (a).w + (b).w * (scale)
 
-extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
+extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
-extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);
+extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
 extern int calc_current_vertex(float interpolant, int vertex);
@@ -33,7 +33,7 @@ SCENE_LIGHT red_bonus_light;
 SCENE_LIGHT green_bonus_light;
 
 // FUNCTION: 0x4ecd50
-ENTITY *create_bonus_entity(int bonus_type, VECTOR *position, INSTANCE_3D *object, int update)
+ENTITY *create_bonus_entity(int bonus_type, VECTOR *position, OBJECT_3D_INSTANCE *object, int update)
 {
 	ENTITY *en = create_entity(ENTITY_TYPE_BONUS, ENTITY_ATTR_END);
 	VIEWPOINT viewpoint;
@@ -67,7 +67,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	ENTITY *en;
 	VECTOR scale;
 	object_3d_id_number id;
-	INSTANCE_3D *object;
+	OBJECT_3D_INSTANCE *object;
 	float a;
 
 	index = calc_current_vertex(interpolant, 0);

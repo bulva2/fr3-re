@@ -9,12 +9,7 @@
 #include <vector.h>
 #include <game.h>
 #include <string.h>
-
-typedef struct
-{
-	char data_0[0x70];
-	unsigned int data_70_0 : 1;
-} SUBJECT_OBJECT;
+#include <inst3d.h>
 
 /* A car as a director subject; known members only. */
 typedef struct
@@ -22,7 +17,7 @@ typedef struct
 	char data_0[0x14];
 	VIEWPOINT viewpoint;
 	char data_54[0x70];
-	SUBJECT_OBJECT *data_c4;
+	OBJECT_3D_INSTANCE *data_c4;
 	int object_id;
 	char data_cc[0x50];
 	int data_11c;
@@ -98,7 +93,7 @@ int get_car_allowed_as_director_subject(ENTITY *director, ENTITY *car)
 				result = 0;
 				break;
 			default:
-				result = ((SUBJECT_CAR *)car->data)->data_c4->data_70_0;
+				result = ((SUBJECT_CAR *)car->data)->data_c4->visible;
 		}
 	}
 	return result;

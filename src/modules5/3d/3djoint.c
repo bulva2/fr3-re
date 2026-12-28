@@ -7,6 +7,7 @@
 #include <obj3d.h>
 #include <matrix.h>
 #include <3dcamera.h>
+#include <inst3d.h>
 
 #define DEGREES_TO_RADIANS 0.01745329252f
 
@@ -63,15 +64,6 @@ typedef struct
 	char unknown_14[0x28];
 	SCENE_3D_JOINT *joints;
 } OBJECT_3D_SCENE;
-
-/* known members only */
-typedef struct
-{
-	void *parent;
-	object_3d_id_number scene_id;
-	char unknown_8[0x80];
-	VIEWPOINT *joint_matrices;
-} OBJECT_3D_INSTANCE;
 
 extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern float get_object_3d_animation_channel_value(OBJECT_3D_ANIMATION_CHANNEL *channel, float t);
@@ -156,7 +148,7 @@ void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, floa
 
 	if (!scene->number_of_joints)
 		return;
-	set_4d_identity_matrix(&instance->joint_matrices[0]);
+	set_4d_identity_matrix(&instance->joint_instances[0]);
 	for (root_joint_index = 0; root_joint_index < scene->number_of_root_joints; root_joint_index++)
 	{
 		VIEWPOINT mat;
@@ -164,10 +156,10 @@ void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, floa
 		VIEWPOINT *joint_instance;
 		SCENE_3D_JOINT *scene_joint = &scene->joints[root_joint_index];
 
-		joint_instance = &instance->joint_matrices[scene_joint->index];
+		joint_instance = &instance->joint_instances[scene_joint->index];
 		get_object_3d_scene_joint_attitude(joint_instance, scene_joint, t);
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
-			recurse_set_object_3d_instance_joint_information(instance->joint_matrices, &scene_joint->children[child_index], scene_joint, t);
+			recurse_set_object_3d_instance_joint_information(instance->joint_instances, &scene_joint->children[child_index], scene_joint, t);
 		multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 		COPY_MATRIX(*joint_instance, mat)
 	}
@@ -182,17 +174,17 @@ void set_object_3d_instance_joint_information_from_scene(OBJECT_3D_INSTANCE *ins
 
 	if (!scene->number_of_joints)
 		return;
-	set_4d_identity_matrix(&instance->joint_matrices[0]);
+	set_4d_identity_matrix(&instance->joint_instances[0]);
 	for (root_joint_index = 0; root_joint_index < scene->number_of_root_joints; root_joint_index++)
 	{
 		SCENE_3D_JOINT *scene_joint = &scene->joints[root_joint_index];
-		VIEWPOINT *joint_instance = &instance->joint_matrices[scene_joint->index];
+		VIEWPOINT *joint_instance = &instance->joint_instances[scene_joint->index];
 		VIEWPOINT mat;
 		int child_index;
 
 		get_object_3d_scene_joint_attitude(joint_instance, scene_joint, t);
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
-			recurse_set_object_3d_instance_joint_information(instance->joint_matrices, &scene_joint->children[child_index], scene_joint, t);
+			recurse_set_object_3d_instance_joint_information(instance->joint_instances, &scene_joint->children[child_index], scene_joint, t);
 		multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 		COPY_MATRIX(*joint_instance, mat)
 	}
@@ -209,12 +201,12 @@ void set_object_3d_instance_relative_joint_information(OBJECT_3D_INSTANCE *insta
 
 	if (!scene->number_of_joints)
 		return;
-	set_4d_identity_matrix(&instance->joint_matrices[0]);
+	set_4d_identity_matrix(&instance->joint_instances[0]);
 	for (root_joint_index = 0; root_joint_index < scene->number_of_root_joints; root_joint_index++)
 	{
 		SCENE_3D_JOINT *scene_joint = &scene->joints[root_joint_index];
 		SCENE_3D_JOINT *relative_joint = &relative_scene->joints[root_joint_index];
-		VIEWPOINT *joint_instance = &instance->joint_matrices[scene_joint->index];
+		VIEWPOINT *joint_instance = &instance->joint_instances[scene_joint->index];
 		VIEWPOINT mat;
 		VIEWPOINT joint_mat;
 		VIEWPOINT difference_mat;
@@ -230,7 +222,7 @@ void set_object_3d_instance_relative_joint_information(OBJECT_3D_INSTANCE *insta
 		multiply_4d_matrix_matrix(&difference_mat, &inverse_mat, &relative_mat);
 		multiply_4d_matrix_matrix(joint_instance, &joint_mat, &difference_mat);
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
-			recurse_set_object_3d_instance_relative_joint_information(instance->joint_matrices, &scene_joint->children[child_index], scene_joint, t,
+			recurse_set_object_3d_instance_relative_joint_information(instance->joint_instances, &scene_joint->children[child_index], scene_joint, t,
 				&relative_joint->children[child_index], relative_joint, relative_t);
 		multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 		COPY_MATRIX(*joint_instance, mat)

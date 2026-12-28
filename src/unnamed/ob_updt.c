@@ -8,6 +8,7 @@
 #include <vector.h>
 #include <matrix.h>
 #include <ai_track.h>
+#include <inst3d.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -22,12 +23,6 @@ typedef struct
 	VECTOR *position;
 	float *attitude;						/* 3x4 */
 } PHYSICS_CUBE;
-
-typedef struct
-{
-	char data_0[0x70];
-	unsigned char visible : 1;
-} OBSTACLE_OBJECT;
 
 typedef struct
 {
@@ -205,7 +200,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 						multiply_3d_matrix_vector(&a, &vp, &a);
 						multiply_3d_matrix_vector(&b, &vp, &b);
 						multiply_3d_matrix_vector(&c, &vp, &c);
-						((OBSTACLE_OBJECT *)raw->object)->visible = 1;
+						((OBJECT_3D_INSTANCE *)raw->object)->visible = 1;
 						if ((float)fabs(a.y) > 0.3f)
 							hide = 1;
 						else if ((float)fabs(b.y) > 0.3f)
@@ -232,12 +227,12 @@ static void update_obstacle_entity_fn(ENTITY *en)
 // FUNCTION: 0x4da3d0
 void release_obstacle_physics_cube(ENTITY *en, int a, int b)
 {
-	OBSTACLE_OBJECT *object;
+	OBJECT_3D_INSTANCE *object;
 	PHYSICS_CUBE *cube;
 
 	if (a)
 		((OBSTACLE_ENTITY *)en->data)->active = 0;
-	object = (OBSTACLE_OBJECT *)((OBSTACLE_ENTITY *)en->data)->object;
+	object = (OBJECT_3D_INSTANCE *)((OBSTACLE_ENTITY *)en->data)->object;
 	if (b)
 		object->visible = 0;
 	cube = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->physics_object;

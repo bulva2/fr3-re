@@ -4,6 +4,7 @@
 #define CAR_PARTS_H
 
 #include <vector.h>
+#include <objectid.h>
 
 #define NUMBER_OF_TORQUE_VALUES 18
 #define NUMBER_OF_GEARS 10
@@ -11,15 +12,6 @@
 #define NUMBER_OF_SOUND_CURVE_POINTS 10
 #define NUMBER_OF_LATERAL_COLUMNS 21
 #define NUMBER_OF_LONGITUDINAL_COLUMNS 11
-
-/* FR3's object ids are packed bitfields (as in db_mat.c); field names ours */
-typedef struct
-{
-	unsigned int database : 8;
-	unsigned int type : 4;
-	unsigned int scene : 4;
-	unsigned int number : 16;
-} OBJECT_3D_ID;
 
 typedef struct PHYSICS_POINT_MASS_STRUCT
 {
@@ -67,8 +59,8 @@ typedef struct DATABASE_BODY_STRUCT
 	float mass_scaling_factor;
 	VECTOR dimensions;
 	char object_3d_shape_name[DATABASE_NAME_LENGTH];
-	OBJECT_3D_ID database_id;
-	OBJECT_3D_ID sub_object_id;
+	OBJECT_3D_ID_BITS database_id;
+	OBJECT_3D_ID_BITS sub_object_id;
 } DATABASE_BODY_STRUCT;
 
 typedef DATABASE_BODY_STRUCT DATABASE_BODY;

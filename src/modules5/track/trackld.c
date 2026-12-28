@@ -70,7 +70,7 @@ typedef struct
 } POINT_2D;
 
 /* a light of a scene */
-typedef struct SCENE_LIGHT
+typedef struct SCENE_LIGHT_STRUCT
 {
 	VECTOR position;
 	VECTOR direction;
@@ -112,10 +112,10 @@ extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
 extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
 extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
 extern float get_object_3d_maximum_lod_distance(object_3d_id_number id);
-extern TRACK_OBJECT_INSTANCE *construct_3d_object_using_memory(object_3d_id_number id, char *memory, int *memory_size_used);
+extern OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number id, char *memory, int *memory_size_used);
 extern int get_object_3d_scene_has_joints(object_3d_id_number object);
 extern float get_object_3d_scene_joint_animation_length(object_3d_id_number object);
-extern void set_object_3d_instance_joint_information(TRACK_OBJECT_INSTANCE *instance, float time);
+extern void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float time);
 extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number database_id, char *name);
 extern SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1,
@@ -379,7 +379,7 @@ void load_track(char *trackname, int single_player)
 				if (this_sector)
 				{
 					if ((*(object_3d_id_number *)&link->sub_object & 0xffff0000) == 0xffff0000)
-						this_sector->base_object = (TRACK_OBJECT_INSTANCE *)link;
+						this_sector->base_object = (OBJECT_3D_INSTANCE *)link;
 				}
 			}
 		}
@@ -391,7 +391,7 @@ void load_track(char *trackname, int single_player)
 
 				this_sector = get_track_sector_from_position(link->x, link->z);
 				if (this_sector)
-					this_sector->reflection_object = (TRACK_OBJECT_INSTANCE *)link;
+					this_sector->reflection_object = (OBJECT_3D_INSTANCE *)link;
 			}
 		}
 		for (z = 0; z < track_data.sector_grid_height; z++)
@@ -426,7 +426,7 @@ void load_track(char *trackname, int single_player)
 	track_data.number_of_moveable_objects = 0;
 	if (track_data.objects_scene)
 	{
-		TRACK_OBJECT_INSTANCE *instance;
+		OBJECT_3D_INSTANCE *instance;
 		float lod_max_distance;
 		float detail_objects_maximum_view_distance = 0.0f;	/* source uncertain: set to 0.0f again before its loop, but the slots need this one */
 
@@ -444,7 +444,7 @@ void load_track(char *trackname, int single_player)
 				if (link->single_player && !track_data.single_player)
 					continue;
 				this_sector = get_track_sector_from_position(link->x, link->z);
-				switch (get_track_object_type(link->sub_object.number))
+				switch (get_track_object_type(link->sub_object.index))
 				{
 					case TRACK_OBJECT_TYPE_MOVEABLE:
 					{
@@ -564,9 +564,9 @@ void load_track(char *trackname, int single_player)
 		huge_objects_ptr = NULL;
 		if (track_data.number_of_huge_objects)
 		{
-			track_data.huge_objects = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_data.number_of_huge_objects * sizeof(TRACK_OBJECT_INSTANCE *) + huge_objects_memory_required + 16, 0);
+			track_data.huge_objects = safe_malloc_aligned_memory(track_data.instance_memory_pool, track_data.number_of_huge_objects * sizeof(OBJECT_3D_INSTANCE *) + huge_objects_memory_required + 16, 0);
 			huge_objects_ptr = (char *)track_data.huge_objects;
-			huge_objects_ptr += track_data.number_of_huge_objects * sizeof(TRACK_OBJECT_INSTANCE *);
+			huge_objects_ptr += track_data.number_of_huge_objects * sizeof(OBJECT_3D_INSTANCE *);
 			huge_objects_ptr = (char *)ALIGN_16((unsigned int)huge_objects_ptr);
 			track_data.number_of_huge_objects = 0;
 		}
@@ -615,14 +615,14 @@ void load_track(char *trackname, int single_player)
 
 			if (link->single_player && !track_data.single_player)
 				continue;
-			switch (get_track_object_type(link->sub_object.number))
+			switch (get_track_object_type(link->sub_object.index))
 			{
 				case TRACK_OBJECT_TYPE_DETAIL:
 				{
 					this_sector = get_track_sector_from_position(link->x, link->z);
 					if (this_sector)
 					{
-						this_sector->shared_objects[this_sector->number_of_shared_objects].instance = (TRACK_OBJECT_INSTANCE *)link;
+						this_sector->shared_objects[this_sector->number_of_shared_objects].instance = (OBJECT_3D_INSTANCE *)link;
 						this_sector->shared_objects[this_sector->number_of_shared_objects].essential = 0;
 						this_sector->number_of_shared_objects++;
 					}
@@ -636,9 +636,9 @@ void load_track(char *trackname, int single_player)
 					int type_4 = 0;
 					int type_5 = 0;
 
-					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_4)
+					if (get_track_object_type(link->sub_object.index) == TRACK_OBJECT_TYPE_4)
 						type_4 = 1;
-					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_5)
+					if (get_track_object_type(link->sub_object.index) == TRACK_OBJECT_TYPE_5)
 						type_5 = 1;
 					lod_max_distance = get_object_3d_maximum_lod_distance(link->object);
 					if (lod_max_distance == 0.0f || lod_max_distance > HUGE_OBJECT_DISTANCE)
@@ -657,7 +657,7 @@ void load_track(char *trackname, int single_player)
 						this_sector = get_track_sector_from_position(link->x, link->z);
 						if (this_sector)
 						{
-							this_sector->objects[this_sector->number_of_objects].instance = (TRACK_OBJECT_INSTANCE *)link;
+							this_sector->objects[this_sector->number_of_objects].instance = (OBJECT_3D_INSTANCE *)link;
 							this_sector->objects[this_sector->number_of_objects].essential = 0;
 							if (link->essential)
 								this_sector->objects[this_sector->number_of_objects].essential = 1;
@@ -674,7 +674,7 @@ void load_track(char *trackname, int single_player)
 
 			if (link->single_player && !track_data.single_player)
 				continue;
-			if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_MOVEABLE)
+			if (get_track_object_type(link->sub_object.index) == TRACK_OBJECT_TYPE_MOVEABLE)
 			{
 				int number_of_fragments = get_track_object_number_of_fragments(link->object);
 				int fragment_index;
@@ -694,8 +694,8 @@ void load_track(char *trackname, int single_player)
 					}
 					get_4d_transformation_matrix(&vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
 					track_data.moveable_objects[track_data.number_of_moveable_objects].id = *(OBJECT_3D_ID_BITS *)&track_data.database_id;
-					track_data.moveable_objects[track_data.number_of_moveable_objects].id.database = 10;
-					track_data.moveable_objects[track_data.number_of_moveable_objects].id.number = link->sub_object.number;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].id.type = 10;
+					track_data.moveable_objects[track_data.number_of_moveable_objects].id.index = link->sub_object.index;
 					instance = construct_3d_object_using_memory(fragment_id, moveable_objects_ptr, &size);
 					moveable_objects_ptr += size;
 					moveable_objects_ptr = (char *)ALIGN_16((unsigned int)moveable_objects_ptr);
@@ -800,14 +800,14 @@ void load_track(char *trackname, int single_player)
 					track_memory_ptr += size;
 					track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
 					get_4d_transformation_matrix(&this_sector->objects[count].instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
-					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_4)
+					if (get_track_object_type(link->sub_object.index) == TRACK_OBJECT_TYPE_4)
 						this_sector->objects[count].instance->billboard = 1;
-					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_5)
+					if (get_track_object_type(link->sub_object.index) == TRACK_OBJECT_TYPE_5)
 						this_sector->objects[count].instance->double_sided = 1;
-					if (get_object_3d_scene_has_joints(this_sector->objects[count].instance->object))
+					if (get_object_3d_scene_has_joints(this_sector->objects[count].instance->scene_id))
 					{
 						this_sector->objects[count].time = 0.0f;
-						this_sector->objects[count].period = get_object_3d_scene_joint_animation_length(this_sector->objects[count].instance->object);
+						this_sector->objects[count].period = get_object_3d_scene_joint_animation_length(this_sector->objects[count].instance->scene_id);
 						this_sector->objects[count].next_animated_object = track_data.animated_objects;
 						track_data.animated_objects = &this_sector->objects[count];
 					}
@@ -833,7 +833,7 @@ void load_track(char *trackname, int single_player)
 					track_memory_ptr += size;
 					track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
 					this_sector->shared_objects[count].instance->billboard = 1;
-					this_sector->shared_objects[count].instance->is_shared = 1;
+					this_sector->shared_objects[count].instance->fades = 1;
 					get_4d_transformation_matrix(&this_sector->shared_objects[count].instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
 					lod_distance = get_object_3d_maximum_lod_distance(link->object);
 					detail_objects_maximum_view_distance = MAX(detail_objects_maximum_view_distance, lod_distance);
@@ -867,7 +867,7 @@ void load_track(char *trackname, int single_player)
 			sector_boundary.zmax = FLT_MIN;
 			if (this_sector->base_object)
 			{
-				OBJECT_3D_BOUNDS *boundary = get_object_3d_bounding_box(this_sector->base_object->object);
+				OBJECT_3D_BOUNDS *boundary = get_object_3d_bounding_box(this_sector->base_object->scene_id);
 
 				sector_boundary.xmin = MIN(sector_boundary.xmin, boundary->xmin);
 				sector_boundary.xmax = MAX(sector_boundary.xmax, boundary->xmax);
@@ -890,14 +890,14 @@ void load_track(char *trackname, int single_player)
 			for (count = 0; count < this_sector->number_of_objects; count++)
 			{
 				OBJECT_3D_BOUNDS *object_boundaries;
-				TRACK_OBJECT_INSTANCE *instance;
+				OBJECT_3D_INSTANCE *instance;
 				OBJECT_3D_BOUNDS adjusted_sector_bounds;
 				VIEWPOINT attitude;
 				VECTOR cube[8];
 				int cube_count;
 
 				instance = this_sector->objects[count].instance;
-				object_boundaries = get_object_3d_bounding_box(instance->object);
+				object_boundaries = get_object_3d_bounding_box(instance->scene_id);
 				copy_matrix(&attitude, &this_sector->objects[count].instance->vp);
 				attitude.position.x = this_sector->objects[count].instance->vp.position.x - centre_x;
 				attitude.position.y = this_sector->objects[count].instance->vp.position.y;

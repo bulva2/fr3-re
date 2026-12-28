@@ -21,10 +21,12 @@
 #include "../database/database.h"
 #include "../database/car_parts.h"
 #include "../database/db_car.h"
+#include "../database/db_mat.h"
 #include "../database/surface.h"
 #include <model.h>
 #include <gameflow.h>
 #include <gf_funcs.h>
+#include <inst3d.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -59,21 +61,9 @@
 #define VECTOR_MULTIPLY(v, a, b) ((v).x = (a).x * (b).x, (v).y = (a).y * (b).y, (v).z = (a).z * (b).z, (v).w = (a).w * (b).w)
 #define VECTOR_ADD_SCALED(v, a, s) ((v).x += (a).x * (s), (v).y += (a).y * (s), (v).z += (a).z * (s), (v).w += (a).w * (s))
 
-/* known members only */
 typedef struct
 {
-	void *parent;
-	char *sub_objects;
-	int data_8;
-	int data_c;
-	VECTOR position;
-} OBJECT_3D_SUB_INSTANCE;
-
-typedef struct INSTANCE_3D_STRUCT INSTANCE_3D;
-
-typedef struct
-{
-	INSTANCE_3D *search_object;
+	OBJECT_3D_INSTANCE *search_object;
 	OBJECT_3D_SUB_INSTANCE *result_sub_object;
 	int search_depth;
 	object_3d_id_number sub_object_id;
@@ -101,15 +91,6 @@ typedef struct
 	float z_max;
 } OBJECT_3D_BOUNDS;
 
-/* see db_mat.c */
-typedef struct DATABASE_MATERIAL_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	char sparkable;
-	char moveable;
-	float mass_scaling_factor;
-} DATABASE_MATERIAL;
-
 extern char *car_hub_names[];
 extern float track_wetness_scale;
 extern float number_of_terrain_checks;						/* phy_coll.c: the time its last step took, ... */
@@ -120,8 +101,8 @@ extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern int validate_object_3d_id_number(object_3d_id_number id);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
-extern INSTANCE_3D *construct_game_3d_object(int pool, object_3d_id_number id);	/* get an instance of an object ... */
-extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);	/* and give it back */
+extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);	/* get an instance of an object ... */
+extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);	/* and give it back */
 extern void *create_3d_ground_elevation_cache(MEMORY_POOL pool);
 extern void destroy_3d_ground_elevation_cache(MEMORY_POOL pool, void *terrain_cache);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
@@ -135,7 +116,6 @@ extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
-extern DATABASE_MATERIAL *get_database_material_data(char *name);
 extern PHYSICS_POINT_MASS *get_database_body_point_mass_list(DATABASE_BODY *body);
 extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body);
 extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);
@@ -545,7 +525,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 				}
 				for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 				{
-					INSTANCE_3D *inst3d;
+					OBJECT_3D_INSTANCE *inst3d;
 
 					new_rb->collision_points[wheel_loop].do_terrain_check = 1;
 					new_rb->collision_points[wheel_loop].coefficient_of_restitution = 0.3f;

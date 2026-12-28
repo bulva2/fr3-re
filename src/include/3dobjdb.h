@@ -5,6 +5,7 @@
 
 #include <memalloc.h>
 #include <matrix.h>
+#include <objectid.h>
 
 typedef int object_3d_id_number;
 
@@ -26,14 +27,6 @@ typedef enum
 	OBJECT_3D_ID_TYPE_LOCATOR,
 	OBJECT_3D_ID_TYPE_SKELETAL_ANIMATION
 } OBJECT_3D_ID_TYPES;
-
-typedef struct
-{
-	unsigned int database_id : 8;
-	unsigned int database_index : 4;
-	unsigned int type : 4;
-	unsigned int index : 16;
-} OBJECT_3D_ID_BITS;
 
 #define ID_DATABASE_ID(id) ((*(OBJECT_3D_ID_BITS *)&(id)).database_id)
 #define ID_DATABASE_INDEX(id) ((*(OBJECT_3D_ID_BITS *)&(id)).database_index)

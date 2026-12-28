@@ -13,7 +13,7 @@ The file's initialised data (strings, constants, initialised globals) is compare
 relocations place it; a difference there is reported per file.
 Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
 Usage: python tools/match.py [src/file.c ...] [-v]"""
-import collections, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile
+import collections, contextlib, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jobs
 
@@ -290,27 +290,48 @@ def parallel(f, items):
     return results
 
 
-_folders = itertools.count()
+_folders = itertools.count(os.getpid() % 40 * 1000 + 1)
+
+
+@contextlib.contextmanager
+def scratch_copy(src, text):
+    """A file with `text` (latin-1, \\n line ends) that the compiler treats exactly like src: the same name in a folder of its own whose path has
+    the same length, because both lengths can change the code (tools/mulwatch.py). Any number can exist side by side. Where src's folder has
+    too short a name for that (src/zlib), the path is longer."""
+    src = pathlib.Path(src).resolve()
+    top = ROOT / 'src'
+    length = len(str(src.parent.relative_to(top))) if src.is_relative_to(top) else 0
+    while True:
+        number, name = next(_folders), ''
+        while number:
+            number, digit = divmod(number, 36)
+            name = '0123456789abcdefghijklmnopqrstuvwxyz'[digit] + name
+        folder = top / f'_tmp{name}'.ljust(length, '_')
+        try:
+            folder.mkdir()
+            break
+        except (FileExistsError, PermissionError):  # another run's, or being deleted
+            continue
+    try:
+        copy = folder / src.name
+        write_temp(copy, text.replace('\n', '\r\n').encode('latin-1'))
+        yield copy
+    finally:
+        for _ in range(20):
+            shutil.rmtree(folder, ignore_errors=True)
+            if not folder.exists():
+                break
+            time.sleep(0.05)  # a virus scanner still has it open
 
 
 def compile_text(src, text):
-    """Compile `text` (latin-1, \\n line ends) as if it were in src. Returns the object, or None if it doesn't compile.
-    Each call has its own scratch folder next to src, so calls can run side by side, and the file keeps its name: the
-    length of the name can change the code."""
-    src = pathlib.Path(src).resolve()
-    folder = src.parent / f'_tmp{os.getpid()}_{next(_folders)}'
-    if folder.exists():  # left by a killed run that had the same process id
-        shutil.rmtree(folder, ignore_errors=True)
-    folder.mkdir()
+    """Compile `text` (latin-1, \\n line ends) as if it were in src. Returns the object, or None if it doesn't compile. Calls can run side by side."""
     try:
-        tmp = folder / src.name
-        write_temp(tmp, text.replace('\n', '\r\n').encode('latin-1'))
-        return compile_c(tmp, src.parent)
+        with scratch_copy(src, text) as copy:
+            return compile_c(copy, pathlib.Path(src).resolve().parent)
     except SystemExit as e:
         compile_text.error = str(e)
         return None
-    finally:
-        shutil.rmtree(folder, ignore_errors=True)
 
 
 BODY = re.compile(r'^\{\n.*?^\}\n', re.M | re.S)

@@ -14,6 +14,7 @@
 #include <d3dinfo.h>
 #include <textuser.h>
 #include <math.h>
+#include <inst3d.h>
 
 typedef int object_3d_id_number;
 
@@ -121,22 +122,6 @@ typedef struct
 	int unknown_114;
 
 } OBJECT_3D_DATABASE;
-
-typedef struct
-{
-	int number_of_textures;
-	TEXTURE **textures;
-
-} OBJECT_TEXTURES;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x7c];
-	OBJECT_TEXTURES *textures;
-	OBJECT_TEXTURES *more_textures;
-
-} INSTANCE_3D;
 
 /* known members only */
 typedef struct
@@ -806,19 +791,19 @@ TEXTURE *get_3d_shadow_render_texture(void)
 }
 
 // FUNCTION: 0x4430b0
-void preload_instance_3d_textures(INSTANCE_3D *instance)
+void preload_instance_3d_textures(OBJECT_3D_INSTANCE *instance)
 {
 	int count;
 
-	if (instance->textures)
+	if (instance->opaque_textures)
 	{
-		for (count = 0; count < instance->textures->number_of_textures; count++)
-			preload_d3d_texture(instance->textures->textures[count]);
+		for (count = 0; count < instance->opaque_textures->number_of_textures; count++)
+			preload_d3d_texture(instance->opaque_textures->textures[count]);
 	}
-	if (instance->more_textures)
+	if (instance->translucent_textures)
 	{
-		for (count = 0; count < instance->more_textures->number_of_textures; count++)
-			preload_d3d_texture(instance->more_textures->textures[count]);
+		for (count = 0; count < instance->translucent_textures->number_of_textures; count++)
+			preload_d3d_texture(instance->translucent_textures->textures[count]);
 	}
 }
 

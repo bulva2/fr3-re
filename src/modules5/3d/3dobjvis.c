@@ -6,6 +6,8 @@
 #include <3dview.h>
 #include <obj3d.h>
 #include <matrix.h>
+#include <inst3d.h>
+#include <objectid.h>
 
 typedef enum
 {
@@ -50,19 +52,13 @@ typedef struct
 	OBJECT_3D_BOUNDS bounds;
 } OBJECT_3D_GEOMETRY;
 
-typedef struct
-{
-	unsigned int unknown : 16;
-	unsigned int number : 16;
-} GEOMETRY_ID;
-
 /* known members only */
 typedef struct
 {
 	union
 	{
 		int id;
-		GEOMETRY_ID bits;
+		OBJECT_3D_ID_BITS bits;
 	} geometry;
 	short shadow_geometry;
 	char unknown_6[0xb];
@@ -75,15 +71,6 @@ typedef struct
 	char unknown_4c[0xc];
 	int *sub_objects;
 } OBJECT_3D_ENTRY;
-
-typedef struct
-{
-	int unknown_0;
-	int id;
-	char unknown_8[8];
-	VIEWPOINT vp;
-	VECTOR view_position;
-} OBJECT_3D_INSTANCE;
 
 extern float clip_hither;
 
@@ -153,7 +140,7 @@ VECTOR get_position_3d_view_position(VECTOR position)
 // FUNCTION: 0x43ed40
 OBJECT_3D_VISIBILITY get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *obj)
 {
-	float radius = get_object_3d_scene_ptr(obj->id)->radius;
+	float radius = get_object_3d_scene_ptr(obj->scene_id)->radius;
 
 	if (get_3d_visibility_sphere(&obj->view_position, radius))
 		return OBJECT_3D_COMPLETELY_VISIBLE;
@@ -282,7 +269,7 @@ OBJECT_3D_BOUNDS *get_object_3d_bounding_box(int scene_id)
 	OBJECT_3D_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 	OBJECT_3D_GEOMETRY *geometry = NULL;
 
-	if (scene->geometry.bits.number)
+	if (scene->geometry.bits.index)
 	{
 		geometry = get_object_3d_geometry_ptr(scene->geometry.id);
 		return &geometry->bounds;
@@ -310,12 +297,12 @@ float get_object_3d_radius(int scene_id)
 OBJECT_3D_BOUNDS *get_object_3d_shadow_bounding_box(int scene_id)
 {
 	OBJECT_3D_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
-	GEOMETRY_ID id;
+	OBJECT_3D_ID_BITS id;
 
 	if (!scene->shadow_geometry)
 		return NULL;
 	*(int *)&id = scene_id;
-	id.number = scene->shadow_geometry;
+	id.index = scene->shadow_geometry;
 	return &get_object_3d_geometry_ptr(*(int *)&id)->bounds;
 }
 

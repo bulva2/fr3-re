@@ -20,21 +20,12 @@
 #include <ai_track.h>
 #include <model.h>
 #include "../../database/db_car.h"
+#include <inst3d.h>
 
 #define FEET_PER_METRE 3.28084f
 
 #define CAR_PLAYER_ID(car_en) \
 	(((DRIVER_ENTITY *)fn_get_entity_parent[(car_en)->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR)->data)->player_index)
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x10];
-	VIEWPOINT vp;
-	char unknown_50[0x20];
-	unsigned int visible : 1;
-	unsigned int unknown_70_1 : 31;
-} OBJECT_3D_INSTANCE;
 
 extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);

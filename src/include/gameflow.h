@@ -12,7 +12,7 @@ extern char *get_gameflow_current_track_element(void);
 extern void end_race_intro(void);
 extern void end_race_outro_and_events(void);
 extern void initialise_game_events(void);
-extern int get_driver_profile_high_score_name(void);
+extern unsigned short *get_driver_profile_high_score_name(void);
 extern int get_driver_profile_screen_mode(void);
 extern int get_driver_profile_default_camera(int player_index);
 

@@ -29,9 +29,15 @@
 #include <model.h>
 #include <trackmap.h>
 #include <ui_3d.h>
+#include <huditems.h>
+#include <replay.h>
+#include <bh_prcv.h>
+#include <gp_misc.h>
 
 extern float game_delta_time;
 extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_gameflow_type(void);
+extern int get_gameflow_race_state(void);
 
 #define NUMBER_OF_HUD_ITEMS 80
 #define NUMBER_OF_HUD_TEXT_ITEMS 32
@@ -251,15 +257,9 @@ void hud_draw_car_tricks(CAR_MODEL *car_model, float drift_x, float drift_y, flo
 	(colour).a = (alpha); \
 }
 
-extern int get_gameflow_gameflow_type(void);
-extern int get_gameflow_race_state(void);
-extern int get_replay_mode(void);
-extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float draw_rotated_text(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x, float rotation_origin_y, float angle);
 extern void draw_texture_graphic_rotated(float x1, float y1, float x2, float y2, float centre_x, float centre_y, float angle, float aspect_ratio, void *graphic,
 	RGB_COLOUR colour);
-extern void set_hud_items_layout(HUD_LAYOUT *layout);
-extern void hud_show_message(wchar_t *text);
 
 // FUNCTION: 0x52ae90
 void initialise_hud_system(void)

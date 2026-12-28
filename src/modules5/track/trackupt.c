@@ -274,7 +274,7 @@ void update_track_animated_textures(float delta_time)
 				}
 			}
 			get_object_3d_camera_animated_viewpoint((OBJECT_3D_CAMERA *)anim->camera, anim->t, &anim->instance->vp);
-			if (get_object_3d_scene_has_joints(anim->instance->object))
+			if (get_object_3d_scene_has_joints(anim->instance->scene_id))
 			{
 				anim->animation_time += delta_time;
 				while (anim->animation_time > anim->animation_period)
@@ -377,7 +377,7 @@ void update_track_animated_objects(int number_of_trigger_positions, VECTOR *posi
 }
 
 // FUNCTION: 0x464a40
-void set_track_object_light(TRACK_OBJECT_INSTANCE *instance)
+void set_track_object_light(OBJECT_3D_INSTANCE *instance)
 {
 	instance->lit = 0;
 	instance->light = NULL;

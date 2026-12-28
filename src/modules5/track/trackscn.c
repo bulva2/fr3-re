@@ -32,7 +32,7 @@
 #define SHADOW_HEIGHT 1000.0f
 
 /* app3d.h's */
-struct SCENE_LIGHT
+struct SCENE_LIGHT_STRUCT
 {
 	int data_0[4];
 	VECTOR direction;
@@ -72,24 +72,24 @@ typedef struct SCENE_SHADOW
 } SCENE_SHADOW;
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
-extern void set_object_3d_instance_joint_information(TRACK_OBJECT_INSTANCE *instance, float time);
+extern void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float time);
 extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern OBJECT_3D_BOUNDS *get_object_3d_shadow_bounding_box(object_3d_id_number id);
 extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern SCENE_SHADOW *get_object_3d_shadow(void);
-extern int insert_object_into_3d_scene(TRACK_OBJECT_INSTANCE *object);
+extern int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object);
 extern TEXTURE *get_3d_shadow_texture(int shadow_index);
 
-extern float get_car_track_shadow_strength(TRACK_OBJECT_INSTANCE *car);
-extern float get_car_track_shadow_height_strength_factor(TRACK_OBJECT_INSTANCE *car);
-extern int get_car_track_shadow_dimensions(TRACK_OBJECT_INSTANCE *car, float *return_xmax, float *return_zmax, float *return_x, float *return_z);
+extern float get_car_track_shadow_strength(OBJECT_3D_INSTANCE *car);
+extern float get_car_track_shadow_height_strength_factor(OBJECT_3D_INSTANCE *car);
+extern int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *car, float *return_xmax, float *return_zmax, float *return_x, float *return_z);
 extern float vector_xz_plane_distance_function(VECTOR *v, VECTOR *plane);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *v1, VECTOR *v2);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 
-void construct_track_sector_shadows(TRACK_OBJECT_INSTANCE *sector_object, TRACK_OBJECT_INSTANCE *shadow_caster, float heading, int count);
+void construct_track_sector_shadows(OBJECT_3D_INSTANCE *sector_object, OBJECT_3D_INSTANCE *shadow_caster, float heading, int count);
 void initialise_track_sector_occlusion(int player_index);
 int get_track_sector_occluded(int player_index, VECTOR sector_position, float sector_radius);
 
@@ -124,7 +124,7 @@ void set_render_static_shadow_textures(int flag)
 }
 
 // FUNCTION: 0x465970
-void insert_car_projections_into_track(TRACK_OBJECT_INSTANCE *instance, int shadow_index)
+void insert_car_projections_into_track(OBJECT_3D_INSTANCE *instance, int shadow_index)
 {
 	VIEWPOINT mat;
 	VECTOR relative;
@@ -146,7 +146,7 @@ void insert_car_projections_into_track(TRACK_OBJECT_INSTANCE *instance, int shad
 	float heading;
 	if (!track_render_static_shadow_textures && shadow_index == -1)
 		return;
-	if (!get_object_3d_shadow_bounding_box(instance->object))
+	if (!get_object_3d_shadow_bounding_box(instance->scene_id))
 		return;
 	heading = (float)atan2(instance->vp.zv.x, instance->vp.zv.z);
 	get_3d_transformation_heading_matrix(&mat, heading);
@@ -209,7 +209,7 @@ void insert_car_projections_into_track(TRACK_OBJECT_INSTANCE *instance, int shad
 				int index;
 				float sector_xmin;
 				float sector_zmin;
-				bounds = get_object_3d_bounding_box(this_sector->base_object->object);
+				bounds = get_object_3d_bounding_box(this_sector->base_object->scene_id);
 				sector_xmin = bounds->xmin + this_sector->base_object->vp.position.x;
 				sector_xmax = bounds->xmax + this_sector->base_object->vp.position.x;
 				sector_zmin = bounds->zmin + this_sector->base_object->vp.position.z;
@@ -342,7 +342,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 				}
 				else
 				{
-					TRACK_OBJECT_INSTANCE *base_object;
+					OBJECT_3D_INSTANCE *base_object;
 					void *tyremarks;
 					VECTOR relative_position;
 					TRACK_CAMERA_FLASH_LIST *flashes;
@@ -359,7 +359,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 								visible_offset++;
 								if (base_object)
 								{
-									if (!get_track_sector_occluded(player_index, base_object->vp.position, get_object_3d_scene_ptr(base_object->object)->radius))
+									if (!get_track_sector_occluded(player_index, base_object->vp.position, get_object_3d_scene_ptr(base_object->scene_id)->radius))
 									{
 										if (insert_object_into_3d_scene(base_object))
 										{
@@ -416,7 +416,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 	int count;
 	TRACK_MOVEABLE_OBJECT *moveable_object_list;
 	int number_of_huge_objects;
-	TRACK_OBJECT_INSTANCE **huge_objects;
+	OBJECT_3D_INSTANCE **huge_objects;
 	int number_of_animating_objects;
 	float track_detail_sqr_maximum_view_distance;
 	int count_2;
@@ -445,7 +445,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 						draw = 1;
 					if (draw)
 					{
-						entry = get_object_3d_scene_ptr(this_sector->objects[object_count].instance->object);
+						entry = get_object_3d_scene_ptr(this_sector->objects[object_count].instance->scene_id);
 						{
 							int visible = 0;
 							if (!this_sector->occlude_objects)
@@ -517,7 +517,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 }
 
 // FUNCTION: 0x466460
-void construct_track_sector_shadows(TRACK_OBJECT_INSTANCE *sector_object, TRACK_OBJECT_INSTANCE *shadow_caster, float heading, int count)
+void construct_track_sector_shadows(OBJECT_3D_INSTANCE *sector_object, OBJECT_3D_INSTANCE *shadow_caster, float heading, int count)
 {
 	SCENE_SHADOW *shadow;
 	OBJECT_3D_BOUNDS *shadow_bounds;
@@ -540,7 +540,7 @@ void construct_track_sector_shadows(TRACK_OBJECT_INSTANCE *sector_object, TRACK_
 	if (count != -1)
 		shadow->texture = get_3d_shadow_texture(count);
 	get_4d_transformation_matrix(&shadow->vp, heading, -PI / 2, 0.0f, shadow_caster->vp.position.x, shadow_caster->vp.position.y + SHADOW_HEIGHT, shadow_caster->vp.position.z);
-	shadow_bounds = get_object_3d_shadow_bounding_box(shadow_caster->object);
+	shadow_bounds = get_object_3d_shadow_bounding_box(shadow_caster->scene_id);
 	x = 0.0f;
 	z = 0.0f;
 	if (shadow->texture)
@@ -584,12 +584,12 @@ void construct_track_sector_shadows(TRACK_OBJECT_INSTANCE *sector_object, TRACK_
 		shadow->colour.a = strength * 255.0f;
 	}
 	shadow->next = (SCENE_SHADOW *)sector_object->light;
-	sector_object->light = (struct SCENE_LIGHT *)shadow;
+	sector_object->light = (struct SCENE_LIGHT_STRUCT *)shadow;
 	sector_object->has_shadow = 1;
 }
 
 // FUNCTION: 0x466720
-float get_car_track_shadow_strength(TRACK_OBJECT_INSTANCE *car)
+float get_car_track_shadow_strength(OBJECT_3D_INSTANCE *car)
 {
 	float strength;
 
@@ -605,7 +605,7 @@ float get_car_track_shadow_strength(TRACK_OBJECT_INSTANCE *car)
 }
 
 // FUNCTION: 0x466770
-float get_car_track_shadow_height_strength_factor(TRACK_OBJECT_INSTANCE *car)
+float get_car_track_shadow_height_strength_factor(OBJECT_3D_INSTANCE *car)
 {
 	float strength = (3.0f - car->height_above_ground) * 0.5f;
 
@@ -620,7 +620,7 @@ float get_car_track_shadow_height_strength_factor(TRACK_OBJECT_INSTANCE *car)
 }
 
 // FUNCTION: 0x466810
-int get_car_track_shadow_dimensions(TRACK_OBJECT_INSTANCE *car, float *return_xmax, float *return_zmax, float *return_x, float *return_z)
+int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *car, float *return_xmax, float *return_zmax, float *return_x, float *return_z)
 {
 	VECTOR direction;
 	float width;
@@ -633,7 +633,7 @@ int get_car_track_shadow_dimensions(TRACK_OBJECT_INSTANCE *car, float *return_xm
 	int count;
 	float depth;
 	float xmin;
-	if (!get_object_3d_shadow_bounding_box(car->object))
+	if (!get_object_3d_shadow_bounding_box(car->scene_id))
 		return 0;
 	if (car->lit)
 		direction = car->light->direction;
@@ -641,7 +641,7 @@ int get_car_track_shadow_dimensions(TRACK_OBJECT_INSTANCE *car, float *return_xm
 		direction = get_track_light_direction();
 	direction.w = 0.0f;
 	multiply_4d_transpose_matrix_vector(&direction, &car->vp, &direction);
-	shadow_bounds = get_object_3d_shadow_bounding_box(car->object);
+	shadow_bounds = get_object_3d_shadow_bounding_box(car->scene_id);
 	xmax = 0.0f;
 	xmin = 0.0f;
 	zmax = 0.0f;

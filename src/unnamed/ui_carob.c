@@ -3,26 +3,10 @@
 
 #include <safestr.h>
 #include <obj3d.h>
+#include <inst3d.h>
 
 #define NUMBER_OF_EXHAUSTS 4
 #define NUMBER_OF_WHEELS 4
-
-/* A part of an object; known members only. */
-typedef struct
-{
-	int parent;
-	int sub_objects;
-	unsigned int visible : 1;
-	unsigned int unknown_8_1 : 31;
-	int unknown_c[8];
-	float intensity;
-} OBJECT_3D_SUB_INSTANCE;
-
-typedef struct
-{
-	OBJECT_3D_SUB_INSTANCE *parent;
-	object_3d_id_number scene_id;
-} OBJECT_3D_INSTANCE;
 
 typedef struct
 {

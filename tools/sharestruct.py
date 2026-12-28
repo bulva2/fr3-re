@@ -1,7 +1,8 @@
 """Replaces a file's own partial copies of structs by the shared ones from headers. Members are matched by offset (layouts from the preprocessed
 sources), the compiler's "Name 'x' not found" errors tell which uses belong to which struct, and the result is kept only if match.py finds as
 much as before; otherwise the file is put back and the attempt saved in scratch/share.
-Usage: python tools/sharestruct.py <src/file.c> [-n] <LOCAL>=<SHARED>@<header.h>[+header2.h] ...   (-n: only print the member map)"""
+Usage: python tools/sharestruct.py <src/file.c> [-n] <LOCAL>=<SHARED>@<header.h>[+header2.h] ...   (-n: only print the member map)
+A header outside src/include is given by its path below src (fr3/source/database/db_car.h)."""
 import os, pathlib, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import match
@@ -133,6 +134,13 @@ def struct_span(text, name):
     sys.exit(f'no struct {name}')
 
 
+def include(path, header):
+    """A header of src/include by its name, any other by its path below src."""
+    if '/' not in header:
+        return f'<{header}>'
+    return '"' + os.path.relpath(match.ROOT / 'src' / header, path.resolve().parent).replace('\\', '/') + '"'
+
+
 def score(path):
     r = subprocess.run([sys.executable, str(match.ROOT / 'tools/match.py'), str(path)], capture_output=True, text=True,
                        env=dict(os.environ, NO_CSV='1')).stdout
@@ -188,7 +196,7 @@ def main():
         pairs.append((local, shared))
         headers += [h for h in hs.split('+') if h and h not in headers]
     local_types = Types(preprocess(path, text))
-    shared_types = Types(preprocess(path, ''.join(f'#include <{h}>\n' for h in headers)))
+    shared_types = Types(preprocess(path, ''.join(f'#include "{(match.ROOT / "src" / h).as_posix()}"\n' if '/' in h else f'#include <{h}>\n' for h in headers)))
     number, final, problems = 0, {}, []
     for local, shared in pairs:
         a, s, e, body = struct_span(text, local)
@@ -261,7 +269,7 @@ def main():
         text = re.sub(r'\b%s\b' % z, p or 'NO_' + n.split('.')[1], text)
     names = set()
     for h in headers:
-        ht = (match.ROOT / 'src/include' / h).read_text('latin-1')
+        ht = (match.ROOT / ('src' if '/' in h else 'src/include') / h).read_text('latin-1')
         names |= set(re.findall(r'(?m)^extern [^;(]*?\*?(\w+)(?:\[[^\]]*\])*(?:\(|;)', ht)) | set(re.findall(r'(?m)^\w[\w \t]*?\**(\w+)\([^;{]*\);', ht))
         defs = set(re.findall(r'(?m)^#define (\w+)', ht))
         for d in defs:
@@ -269,8 +277,8 @@ def main():
     for n in names:
         text = re.sub(r'(?m)^extern [^;(\n]*?\b%s\b(?:\[[^\]]*\])*(?:\([^;]*\))?;[^\n]*\n' % n, '', text)
     k = [m.end() for m in re.finditer(r'(?m)^#include[^\n]*\n', text)][-1]
-    new = [h for h in headers if f'<{h}>' not in text]
-    text = text[:k] + ''.join(f'#include <{h}>\n' for h in new) + text[k:]
+    new = [h for h in headers if include(path, h) not in text]
+    text = text[:k] + ''.join(f'#include {include(path, h)}\n' for h in new) + text[k:]
     text = re.sub(r'\n{3,}', '\n\n', text)
     before = score(path)
     path.write_bytes(text.replace('\n', '\r\n').encode('latin-1'))

@@ -130,12 +130,12 @@ extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list,
 extern float get_interpolant_from_distance_along_track(float distance, int wrap);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern int calc_current_vertex(float interpolant, int vertex);
-extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
+extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
 extern struct DATABASE_MATERIAL_STRUCT *get_database_material_data(char *name);
-extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, INSTANCE_3D *object, int update, int on_ground);
+extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, OBJECT_3D_INSTANCE *object, int update, int on_ground);
 extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 extern ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, float interpolant, float offset, int update);
 extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
@@ -474,7 +474,7 @@ void create_race_obstacles(RACE_OBSTACLE *obstacle)
 
 	while (obstacle)
 	{
-		INSTANCE_3D *instance = construct_3d_object(get_game_memory_pool(GAME_POOL_OBSTACLE_OBJECTS), id);
+		OBJECT_3D_INSTANCE *instance = construct_3d_object(get_game_memory_pool(GAME_POOL_OBSTACLE_OBJECTS), id);
 		ENTITY *en = create_obstacle_entity(2, obstacle->interpolant, &obstacle->position, instance, 1, 1);
 		float *bounding_box = get_object_3d_collision_bounds(id);
 		float x_scale;

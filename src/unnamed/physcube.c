@@ -3,28 +3,18 @@
 
 #include <entity.h>
 #include <ent_data.h>
-
-typedef struct
-{
-	signed char index;
-	char data_1[0xb];
-	ENTITY *obstacle;
-	char data_10[0x8];
-	float energy;
-} PHYSICS_CUBE;
+#include <physics.h>
 
 #define NUMBER_OF_PHYSICS_CUBES 20
 #define FIRST_PHYSICS_CUBE_INDEX 6
 
-extern PHYSICS_CUBE *create_rigid_body(char *name, int a, int b, int index, int c, int d, int e);
-extern void set_rigid_body_active(PHYSICS_CUBE *cube, int a);
 extern float get_game_loop_time(void);
 extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 
-void release_physics_cube(PHYSICS_CUBE *cube);
+void release_physics_cube(RIGID_BODY *cube);
 
-PHYSICS_CUBE *released_physics_cube = 0;
-PHYSICS_CUBE *physics_cubes[NUMBER_OF_PHYSICS_CUBES];
+RIGID_BODY *released_physics_cube = 0;
+RIGID_BODY *physics_cubes[NUMBER_OF_PHYSICS_CUBES];
 float physics_cube_times[NUMBER_OF_PHYSICS_CUBES];
 
 // FUNCTION: 0x50b1c0
@@ -54,17 +44,17 @@ void free_physics_cubes(void)
 }
 
 // FUNCTION: 0x50b250
-PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
+RIGID_BODY *get_physics_cube(RIGID_BODY *current)
 {
 	int i;
 	int best = -1;
 	float best_value = 3.402823466e+38f;
-	PHYSICS_CUBE *cube;
+	RIGID_BODY *cube;
 
 	if (released_physics_cube)
 	{
 		cube = released_physics_cube;
-		physics_cube_times[cube->index - FIRST_PHYSICS_CUBE_INDEX] = get_game_loop_time();
+		physics_cube_times[cube->id - FIRST_PHYSICS_CUBE_INDEX] = get_game_loop_time();
 		released_physics_cube = 0;
 		return cube;
 	}
@@ -96,7 +86,7 @@ PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
 		}
 	}
 	cube = physics_cubes[best];
-	if (cube->obstacle)
+	if (cube->en)
 		release_physics_cube(cube);
 	if (cube == released_physics_cube)
 		released_physics_cube = 0;
@@ -105,14 +95,14 @@ PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
 }
 
 // FUNCTION: 0x50b360
-void release_physics_cube(PHYSICS_CUBE *cube)
+void release_physics_cube(RIGID_BODY *cube)
 {
-	ENTITY *en = cube->obstacle;
+	ENTITY *en = cube->en;
 	ENTITY *parent;
 	float interpolant;
 
 	((OBSTACLE_ENTITY *)en->data)->physics_object = 0;
-	cube->obstacle = 0;
+	cube->en = 0;
 	set_rigid_body_active(cube, 0);
 	released_physics_cube = cube;
 	interpolant = ((OBSTACLE_ENTITY *)en->data)->interpolant;

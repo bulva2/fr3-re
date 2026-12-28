@@ -10,6 +10,7 @@
 #include <obj3d.h>
 #include <matrix.h>
 #include <3dobject.h>
+#include <inst3d.h>
 
 #define MAXIMUM_TRANSLUCENT_OBJECTS 1024
 
@@ -86,48 +87,6 @@ typedef struct
 	int unknown_c;
 } OBJECT_3D_UNNAMED_SUB_INSTANCE;
 
-typedef struct
-{
-	void *parent;
-	char *sub_objects;
-	unsigned int visible : 1;
-	unsigned int unknown_8_1 : 3;
-	unsigned int billboard : 1;
-	unsigned int unknown_8_5 : 27;
-	int unknown_c;
-	VECTOR position;
-	float heading;
-	float pitch;
-	float roll;
-	float intensity;
-} OBJECT_3D_SUB_INSTANCE;
-
-typedef struct
-{
-	void *parent;
-	object_3d_id_number scene_id;
-	object_3d_id_number livery_id;
-	int unknown_c;
-	VIEWPOINT vp;
-	VECTOR view_position;
-	VECTOR scale;
-	unsigned int visible : 1;
-	unsigned int inside_out : 1;
-	unsigned int lit : 1;
-	unsigned int environment_lit : 1;
-	unsigned int translucent : 1;
-	unsigned int billboard : 1;
-	unsigned int fades : 1;
-	unsigned int double_sided : 1;
-	unsigned int unknown_70_8 : 1;
-	unsigned int fixed_approximation : 1;
-	unsigned int approximation : 6;
-	unsigned int translucency : 8;
-	unsigned int unknown_70_24 : 8;
-	void *light;
-	char *sub_objects;
-} OBJECT_3D_INSTANCE;
-
 /* an object with translucent surfaces that waits for being drawn */
 typedef struct TRANSLUCENT_OBJECT
 {
@@ -171,7 +130,6 @@ extern float current_object_3d_intensity;
 extern float current_object_3d_surface_translucency;
 extern TRANSLUCENT_OBJECT *current_object_3d_translucent_surfaces;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
-
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern int get_scene_approximation_number(OBJECT_3D_SCENE *scene, float distance);
@@ -188,7 +146,7 @@ extern void set_object_3d_culling_reversed(int flag);
 extern SOLID_OBJECT *add_geometry_slot(void *db, OBJECT_3D_GEOMETRY *geometry, int outcode);
 extern void add_geometry_slot_surfaces(SOLID_OBJECT *solid_object);
 extern void add_geometry_slot_translucent_surfaces(SOLID_OBJECT *solid_object);
-extern void add_translucent_surface(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, SOLID_OBJECT *solid_object);
+
 
 void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position);
 void add_translucent_object(int outcode);
@@ -201,6 +159,8 @@ int current_object_3d_billboard;
 int object_3d_unused_1;
 int object_3d_fading;
 float object_3d_fade;
+
+extern void add_translucent_surface(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, SOLID_OBJECT *solid_object);
 extern void draw_geometry_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3D_INSTANCE *instance);
 
 // FUNCTION: 0x4400c0
@@ -303,7 +263,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 					solid_object->translucency = current_object_3d_surface_translucency;
 					solid_object->object = object_3d_slot;
 					add_solid_object_surfaces(geometry, solid_object);
-					if (obj->environment_lit)
+					if (obj->has_shadow)
 						add_translucent_surface(&obj->vp, geometry_id, obj->light, solid_object);
 				}
 			}

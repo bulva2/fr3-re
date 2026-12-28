@@ -13,20 +13,12 @@
 #include <file_tag.h>
 #include <gametype.h>
 #include <parser.h>
+#include "../database/db_car.h"
 
 #define GAME_POOL_DIFFICULTY 0x24
 #define GAME_POOL_PARSER 0x35
 #define NAME_LENGTH 32
 #define TRACK_NAME_LENGTH 16
-
-/* Known members only, see db_car.c. */
-typedef struct
-{
-	char data_0[0x33];
-	char challenge_filename[16];
-	char data_43[0x119];
-	int challenge_theme_type;
-} DATABASE_CAR;
 
 extern LINKED_LIST *get_car_database(void);
 

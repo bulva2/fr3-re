@@ -4,6 +4,7 @@
 #define APP3D_H
 
 #include <vector.h>
+#include <inst3d.h>
 
 #define MAX_PLAYERS 2
 #define MAX_APPLICATION_CAR_OBJECTS 32
@@ -36,7 +37,7 @@ typedef struct
 #endif
 
 /* The light that falls on a place on the track; known members only, original size. */
-typedef struct
+typedef struct SCENE_LIGHT_STRUCT
 {
 	int unknown_0[4];
 	VECTOR direction;
@@ -46,34 +47,10 @@ typedef struct
 	int unknown_50[3];
 } SCENE_LIGHT;
 
-/* A 3D object in the world; known members only. */
-typedef struct
-{
-	int unknown_0;
-	int id;
-	int unknown_8;
-	float approximation_distance;
-	VIEWPOINT vp;
-	int unknown_50[2];
-	float distance;
-	int unknown_5c[5];
-	unsigned int visible : 1;
-	unsigned int inside_out : 1;
-	unsigned int lit : 1;
-	unsigned int has_shadow : 1;
-	unsigned int translucent : 1;
-	unsigned int unknown_70_5 : 4;
-	unsigned int shadowed : 1;
-	unsigned int shadow_texture : 6;
-	unsigned int translucency : 8;
-	unsigned int unknown_70_24 : 8;
-	SCENE_LIGHT *light;
-} INSTANCE_3D;
-
 /* What drawing a car needs, one for each car of the race. */
 typedef struct
 {
-	INSTANCE_3D *inst3d;
+	OBJECT_3D_INSTANCE *inst3d;
 	int shadow_bounding_box;
 	struct ENTITY *en;
 	SCENE_LIGHT previous_light;
@@ -93,7 +70,7 @@ extern VIEWPOINT vis_vp;
 /* A car in one of the views. */
 typedef struct VIEW_CAR_STRUCT
 {
-	INSTANCE_3D *inst3d;
+	OBJECT_3D_INSTANCE *inst3d;
 	CAR_3D_STATE *state;
 	struct VIEW_CAR_STRUCT *prev;
 	struct VIEW_CAR_STRUCT *next;
@@ -176,8 +153,8 @@ extern void deinitialise_application_3d_system(void);
 extern void update_application_dynamic_objects(float delta_time);
 extern void initialise_application_effects(void);
 extern void deinitialise_application_effects(void);
-extern void insert_car_object_into_application(struct ENTITY *en, INSTANCE_3D *instance, int cockpit_instance);
-extern void insert_misc_object_into_application(INSTANCE_3D *instance);
+extern void insert_car_object_into_application(struct ENTITY *en, OBJECT_3D_INSTANCE *instance, int cockpit_instance);
+extern void insert_misc_object_into_application(OBJECT_3D_INSTANCE *instance);
 extern void set_application_car_objects_translucency(int player_index);
 extern void assign_car_shadow_textures(APPLICATION_RENDER_SETTINGS *render_info);
 extern void update_render_target_system(void);

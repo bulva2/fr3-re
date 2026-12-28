@@ -7,6 +7,8 @@
 #include <safemem.h>
 #include <files.h>
 #include <obj3d.h>
+#include <inst3d.h>
+#include <objectid.h>
 
 #define MAXIMUM_3D_OBJECT_DATABASES 16
 #define MAXIMUM_NUMBER_OF_LISTED_TEXTURES 256
@@ -31,14 +33,6 @@ typedef enum
 	OBJECT_3D_ID_TYPE_LOCATOR,
 	OBJECT_3D_ID_TYPE_SKELETAL_ANIMATION
 } OBJECT_3D_ID_TYPES;
-
-typedef struct
-{
-	unsigned int database_id : 8;
-	unsigned int database_index : 4;
-	unsigned int type : 4;
-	unsigned int index : 16;
-} OBJECT_3D_ID_BITS;
 
 typedef union
 {
@@ -198,23 +192,6 @@ typedef struct
 	TEXTURE_NAME_HASH **texture_hash_table;
 	int unknown_114;
 } OBJECT_3D_DATABASE;
-
-typedef struct
-{
-	int number_of_textures;
-	TEXTURE **textures;
-} OBJECT_TEXTURES;
-
-/* known members only */
-typedef struct
-{
-	void *parent;
-	object_3d_id_number scene_id;
-	OBJECT_3D_ID_BITS livery_id;
-	char unknown_c[0x70];
-	OBJECT_TEXTURES *textures;
-	OBJECT_TEXTURES *translucent_textures;
-} OBJECT_3D_INSTANCE;
 
 extern OBJECT_3D_DATABASE object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 extern TEXTURE *current_object_3d_texture;
@@ -1119,7 +1096,7 @@ void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object)
 {
 	OBJECT_3D_DATABASE *db = get_object_3d_database(object->scene_id);
 	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(object->scene_id);
-	int livery_index = object->livery_id.index;
+	int livery_index = ((OBJECT_3D_ID_BITS *)&object->livery_id)->index;
 	int count;
 
 	for (count = 0; count < scene->number_of_texture_liveries; count++)
@@ -1206,7 +1183,7 @@ void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANC
 
 	if (scene->number_of_lod_thresholds)
 	{
-		obj->textures = safe_malloc_aligned_memory(pool, scene->number_of_lod_thresholds * sizeof(OBJECT_TEXTURES), 0);
+		obj->opaque_textures = safe_malloc_aligned_memory(pool, scene->number_of_lod_thresholds * sizeof(OBJECT_3D_TEXTURE_INFORMATION), 0);
 
 		for (count = 0; count < scene->number_of_lod_thresholds; count++)
 		{
@@ -1217,31 +1194,31 @@ void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANC
 			else
 				recurse_get_object_3d_opaque_texture_list(&scene->hierarchy.sub_objects[count]);
 
-			obj->textures[count].number_of_textures = number_of_listed_textures;
+			obj->opaque_textures[count].number_of_textures = number_of_listed_textures;
 
 			if (number_of_listed_textures)
 			{
-				obj->textures[count].textures = safe_malloc_aligned_memory(pool, number_of_listed_textures * sizeof(TEXTURE *), 0);
-				memcpy(obj->textures[count].textures, listed_textures, number_of_listed_textures * sizeof(TEXTURE *));
+				obj->opaque_textures[count].textures = safe_malloc_aligned_memory(pool, number_of_listed_textures * sizeof(TEXTURE *), 0);
+				memcpy(obj->opaque_textures[count].textures, listed_textures, number_of_listed_textures * sizeof(TEXTURE *));
 			}
 			else
-				obj->textures[count].textures = NULL;
+				obj->opaque_textures[count].textures = NULL;
 		}
 	}
 	else
 	{
 		number_of_listed_textures = 0;
 		get_object_3d_opaque_texture_list(obj, obj->scene_id, &number_of_textures);
-		obj->textures = safe_malloc_aligned_memory(pool, sizeof(OBJECT_TEXTURES), 0);
-		obj->textures->number_of_textures = number_of_listed_textures;
+		obj->opaque_textures = safe_malloc_aligned_memory(pool, sizeof(OBJECT_3D_TEXTURE_INFORMATION), 0);
+		obj->opaque_textures->number_of_textures = number_of_listed_textures;
 
 		if (number_of_listed_textures)
 		{
-			obj->textures->textures = safe_malloc_aligned_memory(pool, number_of_listed_textures * sizeof(TEXTURE *), 0);
-			memcpy(obj->textures->textures, listed_textures, number_of_listed_textures * sizeof(TEXTURE *));
+			obj->opaque_textures->textures = safe_malloc_aligned_memory(pool, number_of_listed_textures * sizeof(TEXTURE *), 0);
+			memcpy(obj->opaque_textures->textures, listed_textures, number_of_listed_textures * sizeof(TEXTURE *));
 		}
 		else
-			obj->textures->textures = NULL;
+			obj->opaque_textures->textures = NULL;
 	}
 
 	set_object_3d_translucent_texture_cache_information(pool, obj);
@@ -1261,7 +1238,7 @@ void set_object_3d_translucent_texture_cache_information(MEMORY_POOL pool, OBJEC
 	{
 		int recorded_texture_cache = 0;
 
-		obj->translucent_textures = safe_malloc_aligned_memory(pool, scene->number_of_lod_thresholds * sizeof(OBJECT_TEXTURES), 0);
+		obj->translucent_textures = safe_malloc_aligned_memory(pool, scene->number_of_lod_thresholds * sizeof(OBJECT_3D_TEXTURE_INFORMATION), 0);
 
 		for (count = 0; count < scene->number_of_lod_thresholds; count++)
 		{
@@ -1297,7 +1274,7 @@ void set_object_3d_translucent_texture_cache_information(MEMORY_POOL pool, OBJEC
 
 		if (number_of_listed_textures)
 		{
-			obj->translucent_textures = safe_malloc_aligned_memory(pool, sizeof(OBJECT_TEXTURES), 0);
+			obj->translucent_textures = safe_malloc_aligned_memory(pool, sizeof(OBJECT_3D_TEXTURE_INFORMATION), 0);
 			obj->translucent_textures->number_of_textures = number_of_listed_textures;
 
 			if (number_of_listed_textures)
@@ -1317,21 +1294,21 @@ void destroy_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INS
 	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(obj->scene_id);
 	int count;
 
-	if (obj->textures)
+	if (obj->opaque_textures)
 	{
 		if (scene->number_of_lod_thresholds)
 		{
 			for (count = 0; count < scene->number_of_lod_thresholds; count++)
 			{
-				if (obj->textures[count].textures)
-					safe_free(pool, obj->textures[count].textures);
+				if (obj->opaque_textures[count].textures)
+					safe_free(pool, obj->opaque_textures[count].textures);
 			}
 		}
-		else if (obj->textures->textures)
-			safe_free(pool, obj->textures->textures);
+		else if (obj->opaque_textures->textures)
+			safe_free(pool, obj->opaque_textures->textures);
 
-		safe_free(pool, obj->textures);
-		obj->textures = NULL;
+		safe_free(pool, obj->opaque_textures);
+		obj->opaque_textures = NULL;
 	}
 
 	if (obj->translucent_textures)

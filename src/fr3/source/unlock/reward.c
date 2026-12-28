@@ -20,6 +20,8 @@
 #include <string.h>
 #include <unlock.h>
 #include "../database/db_car.h"
+#include <driver.h>
+#include <trackmap.h>
 
 #define MAX_DRIVER_PROFILES 3
 #define MAX_GOAL_LEVELS 5

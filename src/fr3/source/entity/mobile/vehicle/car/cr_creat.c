@@ -17,6 +17,7 @@
 #include "../../../../database/db_car.h"
 #include <ai_track.h>
 #include <model.h>
+#include <inst3d.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -40,15 +41,6 @@ typedef struct
 	unsigned int valid : 1;
 	unsigned int index : 31;
 } PARTICLE_TYPE;
-
-/* A 3D object in the world; known members only. */
-typedef struct
-{
-	int unknown_0;
-	object_3d_id_number scene_id;
-	int unknown_8[2];
-	VIEWPOINT vp;
-} INSTANCE_3D;
 
 /* The controls of a car driven on another machine. */
 typedef struct
@@ -109,15 +101,15 @@ extern void initialise_car_entity(ENTITY *en);
 extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
-extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
+extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
+extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
+extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 extern object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number id, char *name);
 extern int get_object_3d_locators_in_scene(void *objects, int size, object_3d_id_number scene_id, object_3d_id_number id);
-extern void set_sub_object_visibility(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, int visible);
-extern void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int wheel, INSTANCE_3D *instance, void *data);
-extern void *init_sub_object(object_3d_id_number database_id, INSTANCE_3D *instance, char *name, unsigned char *number, int visible);
-extern struct CAR_LIGHT_STRUCT *init_light_flare_list(INSTANCE_3D *instance, char *name);
+extern void set_sub_object_visibility(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, int visible);
+extern void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int wheel, OBJECT_3D_INSTANCE *instance, void *data);
+extern void *init_sub_object(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, unsigned char *number, int visible);
+extern struct CAR_LIGHT_STRUCT *init_light_flare_list(OBJECT_3D_INSTANCE *instance, char *name);
 extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
@@ -211,7 +203,7 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 	object_3d_id_number id;
 	int loop;
 	CAR_ENTITY *raw = car_en->data;
-	INSTANCE_3D *instance = raw->instance;
+	OBJECT_3D_INSTANCE *instance = raw->instance;
 
 	track_data = TRACK_DATA();
 	set_sub_object_visibility(database_id, instance, "HEADLIGHTS_ON", track_data->car_headlights_required);
@@ -508,7 +500,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	VECTOR angular_momentum;
 	float total_interpolant = latest->total_interpolant;
 	CAR_MODEL *control;
-	INSTANCE_3D *instance;
+	OBJECT_3D_INSTANCE *instance;
 
 	raw->total_interpolant = total_interpolant;
 	interpolant = normalise_interpolant(total_interpolant);

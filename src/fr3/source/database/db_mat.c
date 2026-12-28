@@ -1,41 +1,11 @@
 /* \fr3\source\database\db_mat.c - material database, read from cars\matdata.
    Original range 0x521b20-0x521e46. Not in FR2: names ours, in the style of db_gearb.c. */
 
-#include "database.h"
+#include "db_mat.h"
 
 #define MATERIAL_MEMORY_POOL 16
 
-/* FR3's object ids are packed bitfields (FR2 used a plain int); field names ours */
-typedef struct
-{
-	unsigned int database : 8;
-	unsigned int type : 4;
-	unsigned int scene : 4;
-	unsigned int number : 16;
-} OBJECT_3D_ID;
-
-typedef struct
-{
-	unsigned char b;
-	unsigned char g;
-	unsigned char r;
-	unsigned char a;
-} RGB_COLOUR;
-
-typedef struct DATABASE_MATERIAL_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	char sparkable;
-	char moveable;
-	float mass_scaling_factor;
-	OBJECT_3D_ID sub_object_id;
-	OBJECT_3D_ID resettable_sub_object_id;
-	RGB_COLOUR colour;
-} DATABASE_MATERIAL_STRUCT;
-
-typedef DATABASE_MATERIAL_STRUCT DATABASE_MATERIAL;
-
-extern OBJECT_3D_ID get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
+extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 
 void destroy_material_database_element(void *material_data_ptr);
 
@@ -161,7 +131,7 @@ DATABASE_MATERIAL *get_database_material_data(char *name)
 }
 
 // FUNCTION: 0x521d90
-DATABASE_MATERIAL *get_database_material_data_from_sub_object_id(OBJECT_3D_ID sub_object_id)
+DATABASE_MATERIAL *get_database_material_data_from_sub_object_id(OBJECT_3D_ID_BITS sub_object_id)
 {
 	LINKED_LIST_ELEMENT *list_element;
 	DATABASE_MATERIAL *material_data;
@@ -169,15 +139,15 @@ DATABASE_MATERIAL *get_database_material_data_from_sub_object_id(OBJECT_3D_ID su
 	for (list_element = new_material_database->first_element; list_element; list_element = list_element->next)
 	{
 		material_data = (DATABASE_MATERIAL *)(list_element + 1);
-		if (material_data->sub_object_id.database == sub_object_id.database
+		if (material_data->sub_object_id.database_id == sub_object_id.database_id
+			&& material_data->sub_object_id.database_index == sub_object_id.database_index
 			&& material_data->sub_object_id.type == sub_object_id.type
-			&& material_data->sub_object_id.scene == sub_object_id.scene
-			&& material_data->sub_object_id.number == sub_object_id.number)
+			&& material_data->sub_object_id.index == sub_object_id.index)
 			return material_data;
-		if (material_data->resettable_sub_object_id.database == sub_object_id.database
+		if (material_data->resettable_sub_object_id.database_id == sub_object_id.database_id
+			&& material_data->resettable_sub_object_id.database_index == sub_object_id.database_index
 			&& material_data->resettable_sub_object_id.type == sub_object_id.type
-			&& material_data->resettable_sub_object_id.scene == sub_object_id.scene
-			&& material_data->resettable_sub_object_id.number == sub_object_id.number)
+			&& material_data->resettable_sub_object_id.index == sub_object_id.index)
 			return material_data;
 	}
 	return NULL;

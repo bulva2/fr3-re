@@ -39,12 +39,6 @@ typedef enum
 	HANDBRAKE_TURN_4							/* turns to the right too */
 } HANDBRAKE_TURN_TYPES;
 
-typedef struct
-{
-	char unknown_0[0x4c];
-	float width;
-} CAR_BODY;
-
 extern float rigid_body_delta_time;							/* the physics time step */
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
@@ -115,7 +109,7 @@ int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *acti
 			float radius;
 			float tightest_radius_of_travel;
 			float evasion_cornering_limit;
-			CAR_BODY *car_body_data = CAR_DATA(car_en)->car_data->body;
+			DATABASE_BODY *car_body_data = CAR_DATA(car_en)->car_data->body;
 			float half_car_width;
 			float time_required_to_obtain_offset;
 			float target_offset;
@@ -123,7 +117,7 @@ int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *acti
 			float arc_length;
 
 			evasion_cornering_limit = 1.0f * CAR_DATA(car_en)->maximum_deceleration;
-			half_car_width = 0.5f * car_body_data->width;
+			half_car_width = 0.5f * car_body_data->dimensions.x;
 			if (evasion_cornering_limit > 0.0f)
 				tightest_radius_of_travel = car_speed * car_speed / evasion_cornering_limit;
 			else

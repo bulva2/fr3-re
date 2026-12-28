@@ -14,6 +14,7 @@
 #include <wheeleff.h>
 #include "../../../../database/db_car.h"
 #include <model.h>
+#include <inst3d.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -35,18 +36,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_PLAYER,
 	CAR_CONTROL_TYPE_6
 };
-
-/* A 3D object in the world; known members only. */
-typedef struct
-{
-	int data_0;
-	int scene_id;
-	int data_8[2];
-	VIEWPOINT vp;
-	char data_50[0x20];
-	unsigned int visible : 1;
-	unsigned int data_70_1 : 31;
-} INSTANCE_3D;
 
 /* The controls of a car driven on another machine: the last two received, and when. */
 typedef struct
@@ -105,7 +94,7 @@ void update_car_entity_fn(ENTITY *en)
 	VECTOR *correction;
 	int control_type;
 	float time;
-	INSTANCE_3D *instance;
+	OBJECT_3D_INSTANCE *instance;
 
 	fn_get_entity_parent[en->type][LIST_TYPE_CAR](en, LIST_TYPE_CAR);
 	CAR_DATA(en)->mounting_translucency[0] = 1.0f;

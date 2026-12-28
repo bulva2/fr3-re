@@ -70,7 +70,7 @@ typedef struct
 typedef struct
 {
 	int id;
-	TRACK_OBJECT_INSTANCE *object;
+	OBJECT_3D_INSTANCE *object;
 	OBJECT_3D_SURFACE *surface;
 	POINT_COLOUR *colours;
 	unsigned short *indices;
@@ -167,7 +167,7 @@ object_3d_id_number get_3d_ground_last_elevation_system_texture(GROUND_ELEVATION
 	{
 		if (cache->surface->texture != NO_TEXTURE)
 		{
-			texture_id = cache->object->object;
+			texture_id = cache->object->scene_id;
 			texture_id = (texture_id & 0xffff) | (((int)cache->surface->texture & 0xffff) << 16);
 			texture_id &= ~0xf000;
 			texture_id |= TEXTURE_3D_ID_TYPE;
@@ -225,7 +225,7 @@ RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *ca
 	vertex_colour.a = 255;
 	if (cache->object && cache->surface)
 	{
-		geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->object)->geometry);
+		geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->scene_id)->geometry);
 		if (geometry->flags & GEOMETRY_HAS_COLOURS)
 		{
 			current_object_3d_surface = cache->surface;
@@ -454,7 +454,7 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("TRACKELE: elevation cache from a different track?");
 				}
-				get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->object)->geometry);
+				get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->scene_id)->geometry);
 				{
 				float *triangle_points = cache->points;
 				int triangle_index = cache->index;

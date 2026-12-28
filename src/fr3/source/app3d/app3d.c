@@ -56,7 +56,7 @@ typedef struct CAR_LIGHT_STRUCT
 typedef struct
 {
 	int number_of_objects;
-	INSTANCE_3D ***objects;
+	OBJECT_3D_INSTANCE ***objects;
 } MISC_OBJECT_SECTOR;
 
 extern int main_screen;
@@ -91,15 +91,15 @@ extern void initialise_3d_system(void);
 extern void set_minimum_scene_approximation_number(int x);
 extern int get_scene_approximation_number(int object, float distance);
 extern int get_object_3d_scene_ptr(int id);
-extern int get_object_3d_opaque_texture_list(INSTANCE_3D *instance, int id, int *count);
-extern int get_object_3d_translucent_texture_list(INSTANCE_3D *instance, int id, int *count);
-extern int get_object_3d_shadow_texture_list(INSTANCE_3D *instance, int id, int *count);
-extern void set_object_3d_instance_relative_position(INSTANCE_3D *instance);
-extern int get_object_3d_instance_visibility(INSTANCE_3D *instance);
+extern int get_object_3d_opaque_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
+extern int get_object_3d_translucent_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
+extern int get_object_3d_shadow_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
+extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *instance);
+extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
 extern int get_object_3d_shadow_bounding_box(int id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
-extern void insert_object_into_3d_scene(INSTANCE_3D *instance);
+extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
 extern void draw_3d_scene(int x);
 extern void initialise_3d_environment_map_textures(int a, int width, int height);
 extern void initialise_3d_shadow_textures(int a, int width, int height);
@@ -108,10 +108,10 @@ extern void begin_3d_render_textures_stub(void);
 extern void end_3d_render_textures_stub(void);
 extern void *get_3d_mirror_texture(int player_index);
 extern int get_3d_shadow_texture(int x);
-extern void preload_instance_3d_textures(INSTANCE_3D *instance);
+extern void preload_instance_3d_textures(OBJECT_3D_INSTANCE *instance);
 extern void reset_3d_flare_list_system(void);
 extern void set_current_3d_flare_list(void *flare_list);
-extern void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
+extern void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
 extern void begin_3d_shadows(VIEWPOINT *vp);
 extern void end_3d_shadows(void);
 extern int get_track_system_track_loaded(void);
@@ -128,9 +128,9 @@ extern RGB_COLOUR get_track_light_diffuse_colour(void);
 extern float get_track_car_headlight_strength(void);
 extern void track_texture_list_stub_464bb0(void *list);
 extern SCENE_LIGHT *get_track_light_from_position(VECTOR *position);
-extern float get_car_track_shadow_strength(INSTANCE_3D *instance);
-extern float get_car_track_shadow_height_strength_factor(INSTANCE_3D *instance);
-extern int get_car_track_shadow_dimensions(INSTANCE_3D *instance, float *radius, float *height, float *x, float *y);
+extern float get_car_track_shadow_strength(OBJECT_3D_INSTANCE *instance);
+extern float get_car_track_shadow_height_strength_factor(OBJECT_3D_INSTANCE *instance);
+extern int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *instance, float *radius, float *height, float *x, float *y);
 extern void initialise_particle_system(void);
 extern void deinitialise_particle_system(void);
 extern void update_particle_system(float delta_time, VECTOR *a, VECTOR *b);
@@ -147,8 +147,8 @@ extern void initialise_tyremark_system(int x);
 extern void reset_tyremark_system(int x);
 extern int get_subject_body_visible_with_camera(ENTITY *camera_en, ENTITY *en);
 extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
-extern INSTANCE_3D *construct_game_3d_object(int pool, int id);
-extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);
+extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, int id);
+extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void initialise_debug_3d_database_system(void);
 extern void reset_unused_draw_settings(void);
 extern void get_director_camera_positions(ENTITY *session, VECTOR **positions, int number);
@@ -159,13 +159,13 @@ extern long __stdcall RegFlushKey(void *key);
 void *application_name_box_graphic = 0;
 TEXTURE *application_unread_texture = 0;
 
-INSTANCE_3D *application_misc_objects[MAX_APPLICATION_MISC_OBJECTS];
+OBJECT_3D_INSTANCE *application_misc_objects[MAX_APPLICATION_MISC_OBJECTS];
 CAR_3D_STATE application_car_objects[MAX_APPLICATION_CAR_OBJECTS];
 VIEWPOINT vis_vp;
 APPLICATION_RENDER_SETTINGS application_render_setting_table[MAX_PLAYERS][NUM_APPLICATION_RENDER_TARGETS];
 int application_misc_object_sector_height;
 int application_misc_object_sector_width;
-INSTANCE_3D ***application_misc_object_sector_objects;
+OBJECT_3D_INSTANCE ***application_misc_object_sector_objects;
 float application_misc_sector_size;
 MISC_OBJECT_SECTOR *misc_object_sectors;
 void *application_car_shadows;
@@ -181,7 +181,7 @@ void destroy_misc_object_sectors(void);
 MISC_OBJECT_SECTOR *get_misc_object_sector(float x, float z);
 void set_application_render_states(void *env, float x, float y, float width, float height, float original_width,
 	float original_height, float width_viewangle, float height_viewangle);
-void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *render_info, ENTITY *en, INSTANCE_3D *inst3d);
+void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *render_info, ENTITY *en, OBJECT_3D_INSTANCE *inst3d);
 void draw_application_mirror_textures(void);
 void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx);
 
@@ -265,7 +265,7 @@ void build_application_dynamic_object_lists(void)
 	LIST_REQUEST misc_request;
 	LIST_REQUEST car_request;
 	int misc;
-	INSTANCE_3D **instances;
+	OBJECT_3D_INSTANCE **instances;
 
 	application_name_box_graphic = get_texture_graphic_from_filename("GRAPHICS\\GAME\\COMMON\\BUTTON.PSD");
 	number_of_application_car_objects = 0;
@@ -277,16 +277,16 @@ void build_application_dynamic_object_lists(void)
 	reset_texture_list(application_car_shadows);
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
-		car_request.size = get_object_3d_translucent_texture_list(application_car_objects[count].inst3d, application_car_objects[count].inst3d->id,
+		car_request.size = get_object_3d_translucent_texture_list(application_car_objects[count].inst3d, application_car_objects[count].inst3d->scene_id,
 			&car_request.count);
 		merge_texture_lists(application_translucent_textures, &car_request);
 	}
 	for (misc = 0; misc < number_of_application_misc_objects; misc++)
 	{
-		misc_request.size = get_object_3d_opaque_texture_list(application_misc_objects[misc], application_misc_objects[misc]->id,
+		misc_request.size = get_object_3d_opaque_texture_list(application_misc_objects[misc], application_misc_objects[misc]->scene_id,
 			&misc_request.count);
 		merge_texture_lists(application_misc_object_textures, &misc_request);
-		misc_request.size = get_object_3d_translucent_texture_list(application_misc_objects[misc], application_misc_objects[misc]->id,
+		misc_request.size = get_object_3d_translucent_texture_list(application_misc_objects[misc], application_misc_objects[misc]->scene_id,
 			&misc_request.count);
 		merge_texture_lists(application_translucent_textures, &misc_request);
 	}
@@ -294,7 +294,7 @@ void build_application_dynamic_object_lists(void)
 	merge_texture_lists(application_translucent_textures, get_track_translucent_texture_list());
 	for (car = 0; car < number_of_application_car_objects; car++)
 	{
-		shadow_request.size = get_object_3d_shadow_texture_list(application_car_objects[car].inst3d, application_car_objects[car].inst3d->id,
+		shadow_request.size = get_object_3d_shadow_texture_list(application_car_objects[car].inst3d, application_car_objects[car].inst3d->scene_id,
 			&shadow_request.count);
 		for (loop = 0; loop < shadow_request.count; loop++)
 			merge_texture_lists(application_car_shadows, &shadow_request);
@@ -304,11 +304,11 @@ void build_application_dynamic_object_lists(void)
 	height_viewangle = (float)atan((float)tan(RAD(width_viewangle) * 0.5) * 0.75f) * 2.0f;
 	width_viewangle = (float)RAD(width_viewangle);
 	instances = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D),
-		number_of_application_car_objects * sizeof(INSTANCE_3D *), 0);
-	memset(instances, 0, number_of_application_car_objects * sizeof(INSTANCE_3D *));
+		number_of_application_car_objects * sizeof(OBJECT_3D_INSTANCE *), 0);
+	memset(instances, 0, number_of_application_car_objects * sizeof(OBJECT_3D_INSTANCE *));
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
-		instances[count] = construct_game_3d_object(GAME_POOL_3D, application_car_objects[count].inst3d->id);
+		instances[count] = construct_game_3d_object(GAME_POOL_3D, application_car_objects[count].inst3d->scene_id);
 		instances[count]->vp.position.x = 0.0f;
 		instances[count]->vp.position.y = 0.0f;
 		instances[count]->vp.position.z = 2.0f;
@@ -490,13 +490,13 @@ void set_application_render_states(void *env, float x, float y, float width, flo
 }
 
 // FUNCTION: 0x515360
-void insert_car_object_into_application(ENTITY *en, INSTANCE_3D *instance, int cockpit_instance)
+void insert_car_object_into_application(ENTITY *en, OBJECT_3D_INSTANCE *instance, int cockpit_instance)
 {
 	int count;
 
 	application_car_objects[number_of_application_car_objects].en = en;
 	application_car_objects[number_of_application_car_objects].inst3d = instance;
-	application_car_objects[number_of_application_car_objects].shadow_bounding_box = get_object_3d_shadow_bounding_box(instance->id);
+	application_car_objects[number_of_application_car_objects].shadow_bounding_box = get_object_3d_shadow_bounding_box(instance->scene_id);
 	application_car_objects[number_of_application_car_objects].light_blend = 0.0f;
 	application_car_objects[number_of_application_car_objects].track_light = 0;
 	application_car_objects[number_of_application_car_objects].phase = 0.0f;
@@ -516,7 +516,7 @@ void insert_car_object_into_application(ENTITY *en, INSTANCE_3D *instance, int c
 }
 
 // FUNCTION: 0x5154e0
-void insert_misc_object_into_application(INSTANCE_3D *instance)
+void insert_misc_object_into_application(OBJECT_3D_INSTANCE *instance)
 {
 	application_misc_objects[number_of_application_misc_objects] = instance;
 	preload_instance_3d_textures(instance);
@@ -586,8 +586,8 @@ void assign_car_shadow_textures(APPLICATION_RENDER_SETTINGS *render_info)
 			int size;
 
 			insert_object_into_3d_scene(car->inst3d);
-			car->inst3d->shadowed = 0;
-			object = get_object_3d_scene_ptr(car->inst3d->id);
+			car->inst3d->fixed_approximation = 0;
+			object = get_object_3d_scene_ptr(car->inst3d->scene_id);
 			size = get_scene_approximation_number(object, car->inst3d->approximation_distance);
 			if (size < NUM_SHADOW_TEXTURES)
 			{
@@ -613,8 +613,8 @@ void assign_car_shadow_textures(APPLICATION_RENDER_SETTINGS *render_info)
 							{
 								available[count]--;
 								used[count]++;
-								car->inst3d->shadowed = 1;
-								car->inst3d->shadow_texture = count;
+								car->inst3d->fixed_approximation = 1;
+								car->inst3d->approximation = count;
 								found = 1;
 							}
 				}
@@ -643,10 +643,10 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 		flags &= visibility_flag ^ 0xff;
 		if (application_car_objects[count].inst3d->visible)
 		{
-			INSTANCE_3D *instance = application_car_objects[count].inst3d;
+			OBJECT_3D_INSTANCE *instance = application_car_objects[count].inst3d;
 
 			set_object_3d_instance_relative_position(instance);
-			get_object_3d_scene_ptr(instance->id);
+			get_object_3d_scene_ptr(instance->scene_id);
 			if (get_object_3d_instance_visibility(instance) != 3)
 			{
 				int visible_from_camera = 1;
@@ -674,11 +674,11 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 							car = new_car;
 							first_car = new_car;
 						}
-						else if (new_car->inst3d->distance > car->inst3d->distance)
+						else if (new_car->inst3d->view_position.z > car->inst3d->view_position.z)
 						{
 							while (car->next)
 							{
-								if (new_car->inst3d->distance < car->next->inst3d->distance)
+								if (new_car->inst3d->view_position.z < car->next->inst3d->view_position.z)
 								{
 									new_car->next = car->next;
 									new_car->prev = car;
@@ -701,7 +701,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 						{
 							while (car->prev)
 							{
-								if (new_car->inst3d->distance > car->prev->inst3d->distance)
+								if (new_car->inst3d->view_position.z > car->prev->inst3d->view_position.z)
 								{
 									new_car->next = car;
 									car->prev->next = new_car;
@@ -738,7 +738,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 }
 
 // FUNCTION: 0x515990
-void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *render_info, ENTITY *en, INSTANCE_3D *inst3d)
+void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *render_info, ENTITY *en, OBJECT_3D_INSTANCE *inst3d)
 {
 	VECTOR pos;
 	VECTOR face;
@@ -948,7 +948,7 @@ void process_shadows(void)
 	{
 		float x;
 		float y;
-		INSTANCE_3D *instance;
+		OBJECT_3D_INSTANCE *instance;
 
 		if (application_car_objects[count].shadow_index == -1)
 			continue;
@@ -1051,11 +1051,11 @@ void create_misc_object_sectors(void)
 			number++;
 		}
 	}
-	size2 = number * sizeof(INSTANCE_3D **);
+	size2 = number * sizeof(OBJECT_3D_INSTANCE **);
 	application_misc_object_sector_objects = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D), size2, 0);
 	memset(application_misc_object_sector_objects, 0, size2);
 	{
-		INSTANCE_3D ***objects = application_misc_object_sector_objects;
+		OBJECT_3D_INSTANCE ***objects = application_misc_object_sector_objects;
 
 		for (loop = 0; loop < application_misc_object_sector_width * application_misc_object_sector_height; loop++)
 		{

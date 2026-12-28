@@ -106,10 +106,10 @@ void initialise_track_particles(TRACK_PARTICLES *particles, char *filename)
 	track_particles = particles;
 	track_particle_memory_pool = create_memory_pool("Track Particle Effect Memory");
 	memset(track_particles, 0, sizeof(TRACK_PARTICLES));
-	track_particles->id.type = 0xff;
-	track_particles->id.unknown_8 = 0xf;
-	track_particles->id.database = 0xf;
-	track_particles->id.number = 0xffff;
+	track_particles->id.database_id = 0xff;
+	track_particles->id.database_index = 0xf;
+	track_particles->id.type = 0xf;
+	track_particles->id.index = 0xffff;
 	load_track_particle_effects(filename);
 	track_particles_initialised = 1;
 }
