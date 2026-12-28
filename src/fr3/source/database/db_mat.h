@@ -23,8 +23,5 @@ extern DATABASE_MATERIAL *get_database_material_data_from_sub_object_id(OBJECT_3
 extern void initialise_material_database(void);
 extern void deinitialise_material_database(void);
 extern void initialise_material_database_sub_object_ids(int database_id);
-extern void initialise_material_database(void);
-extern void deinitialise_material_database(void);
-extern void initialise_material_database_sub_object_ids(int database_id);
 
 #endif

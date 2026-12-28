@@ -14,8 +14,8 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <appnet.h>
+#include <gf_uimod.h>
 
-extern int get_gameflow_current_ui_module_type(void);
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 

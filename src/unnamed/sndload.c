@@ -10,8 +10,7 @@
 #include <carsound.h>
 #include <gf_funcs.h>
 #include <initsys.h>
-
-extern void load_sound_effect_banks(void);
+#include <en_parts.h>
 
 int application_sounds_loaded = 0;
 int misc_sound_bank = 0;

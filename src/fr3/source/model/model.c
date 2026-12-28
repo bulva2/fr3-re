@@ -91,16 +91,8 @@ extern int texture_surface_types[];							/* the surface type of each texture */
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
 extern int get_gameflow_gameflow_type(void);
-extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
-extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
-extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern float game_delta_time;
-extern float *get_database_control_wheel_angle_array(DATABASE_CONTROL *control, float *speed);
-extern float *get_database_control_steering_angle_array(DATABASE_CONTROL *control, float *speed);
-extern float *get_database_control_steering_speed_array(DATABASE_CONTROL *control, float *speed);
-extern float *get_database_control_dpad_input_array(DATABASE_CONTROL *control);
-extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control);
 
 /* Tuning. */
 float model_minimum_grip_ratio = 0.5f;

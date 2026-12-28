@@ -19,6 +19,7 @@
 #include "../database/db_car.h"
 #include <ss_updt.h>
 #include <raceutil.h>
+#include <hudbox.h>
 
 #define TEXT_LENGTH 32
 #define BONUS_TEXT_LENGTH 64
@@ -46,8 +47,6 @@ extern RGB_COLOUR hud_col_dark_gray;
 extern RGB_COLOUR hud_col_light_blue;
 extern RGB_COLOUR hud_col_white;
 extern RGB_COLOUR hud_col_green;
-
-extern void hud_draw_filled_box(float x1, float y1, float x2, float y2, RGB_COLOUR colour);
 
 RGB_COLOUR hud_col_boost_second = { 0x37, 0x93, 0xe1, 0xff };
 RGB_COLOUR hud_col_boost_first = { 0x5f, 0xc6, 0xf0, 0xff };

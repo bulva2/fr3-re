@@ -43,8 +43,6 @@
 #include <texgraph.h>
 #include <initsys.h>
 
-extern void start_loading_screen(float a, int b);
-
 // FUNCTION: 0x51c9e0
 void initialise_game_systems(void)
 {

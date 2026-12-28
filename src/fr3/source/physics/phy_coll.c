@@ -34,6 +34,7 @@
 #include <3dvisib.h>
 #include <trackele.h>
 #include <linemath.h>
+#include <en_parts.h>
 
 #define LARGEST_FLOAT 3.402823466e+38f
 #define NUMBER_OF_SURFACE_TEXTURES 256
@@ -134,7 +135,6 @@ extern float one_over_rigid_body_delta_time;							/* 1 / the time step */
 
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
 extern TEXTURE_SURFACE *get_database_track_texture_surface_data(int index);
-extern void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 extern void *start_vibration(int controller, int type, unsigned char looping);
 
 /* physics.c */

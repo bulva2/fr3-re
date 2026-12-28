@@ -20,6 +20,7 @@
 #include <gameplay.h>
 #include <gf_funcs.h>
 #include <raceutil.h>
+#include <gf_uimod.h>
 
 #define TIME_TO_FINISH 90.0f			/* what the others get after the first car */
 
@@ -45,8 +46,6 @@ typedef struct
 	int x20[6];
 	int connection_type;
 } NETWORK_RACE;
-
-extern int get_gameflow_current_ui_module_type(void);
 
 void deinitialise_network_race(void);
 void update_network_race_server(void);

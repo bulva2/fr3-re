@@ -30,10 +30,10 @@
 #include <ui_msgbx.h>
 #include <carbase.h>
 #include <trkbase.h>
+#include <gf_uimod.h>
 
 #define NUMBER_OF_LOBBY_PLAYERS 6
 
-extern int get_gameflow_current_ui_module_type(void);
 extern int get_ui_error_screen_drawable(void);
 
 void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg);

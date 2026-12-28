@@ -19,5 +19,6 @@ extern void overload_track_list_functions(void);
 extern void overload_trigs_list_functions(void);
 extern void overload_update_list_functions(void);
 extern void overload_world_list_functions(void);
+extern void overload_mobile_list_functions(int type);
 
 #endif

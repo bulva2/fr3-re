@@ -8,10 +8,9 @@
 #include <ui_sys.h>
 #include <3dconstr.h>
 #include <texgraph.h>
+#include <texcreat.h>
 
 #define NUMBER_OF_GAME_MEMORY_POOLS 75
-
-extern int create_texture_graphic(MEMORY_POOL pool, void *a, void *b, void *c);
 
 int game_memory_pools_initialised = 0;
 char *game_memory_pool_names[NUMBER_OF_GAME_MEMORY_POOLS] =

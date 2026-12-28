@@ -16,8 +16,7 @@
 #include <texgraph.h>
 #include <gameobj.h>
 #include <ui_sub.h>
-
-extern int get_gameflow_current_ui_module_type(void);
+#include <gf_uimod.h>
 
 void net_search_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_search_sign_select_function(UI_OBJECT *obj, int arg);

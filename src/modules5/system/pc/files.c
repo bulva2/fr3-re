@@ -16,6 +16,7 @@
 #include <debug.h>
 #include <winmain.h>
 #include <mpegsimp.h>
+#include <filesys.h>
 
 HANDLE WINAPI CreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, void *lpSecurityAttributes,
 	DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile);
@@ -26,8 +27,6 @@ void *WINAPI MapViewOfFile(HANDLE hFileMappingObject, DWORD dwDesiredAccess, DWO
 BOOL WINAPI UnmapViewOfFile(void *lpBaseAddress);
 BOOL WINAPI CloseHandle(HANDLE hObject);
 DWORD WINAPI GetFileAttributesA(LPCSTR lpFileName);
-
-extern void initialise_find_files(void);
 
 #define MAX_FILES 1024
 #define COMPRESSED_BUFFER_SIZE 0x4000

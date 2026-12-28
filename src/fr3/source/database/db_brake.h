@@ -17,7 +17,6 @@ typedef DATABASE_BRAKE_STRUCT DATABASE_BRAKE;
 
 extern void initialise_brake_database(void);
 extern void deinitialise_brake_database(void);
-extern void initialise_brake_database(void);
-extern void deinitialise_brake_database(void);
+extern DATABASE_BRAKE *get_database_brake_data(char *name);
 
 #endif

@@ -39,6 +39,8 @@
 #include <trackele.h>
 #include <phy_cons.h>
 #include <gameobj.h>
+#include "../database/bodybase.h"
+#include "../database/db_tyre.h"
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -79,9 +81,6 @@ extern float number_of_terrain_checks;						/* phy_coll.c: the time its last ste
 extern float maximum_number_of_terrain_checks;						/* the longest so far, */
 extern float average_number_of_terrain_checks;						/* the average */
 extern float number_of_terrain_check_frames;						/* and the number of steps */
-extern PHYSICS_POINT_MASS *get_database_body_point_mass_list(DATABASE_BODY *body);
-extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body);
-extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
 /* phy_coll.c */
 

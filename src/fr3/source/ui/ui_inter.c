@@ -9,8 +9,6 @@
 #include <ui_init.h>
 #include <ui_load.h>
 
-extern void start_loading_screen(float a, int b);
-
 char *ui_module_state_names[] =
 {
 	"UI_MODULE_STATE_INVALID",

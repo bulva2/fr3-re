@@ -26,6 +26,7 @@
 #include <cr_ai.h>
 #include <matmath.h>
 #include <mb_intrp.h>
+#include <en_parts.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -53,7 +54,6 @@ extern float rigid_body_delta_time;					/* the physics time step */
 extern int game_seed;						/* the seed of a second random number generator, see random.h */
 
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
-extern int get_car_passed_interpolant(ENTITY *en, float interpolant);
 
 void update_car_offsets(ENTITY *car_en);
 void update_car_boost_strength(ENTITY *car_en);

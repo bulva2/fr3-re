@@ -13,6 +13,7 @@
 #include <mpegsimp.h>
 #include <asyncfc.h>
 #include <asyncsys.h>
+#include <filesys.h>
 
 #define MAX_ASYNCHRONOUS_FILES 32
 #define ASYNCHRONOUS_FILE_DELAY 0
@@ -32,8 +33,6 @@ struct ASYNC_FILE
 	struct ASYNC_FILE *succ;
 	struct ASYNC_FILE *pred;
 };
-
-extern int safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int compressed, int alignment);
 
 static void remove_queued_asynchronous_file(async_file *file);
 static void begin_file_loading(async_file *file);

@@ -11,6 +11,7 @@
 #include <file_tag.h>
 #include <ui_sys.h>
 #include <language.h>
+#include <gamefile.h>
 
 #define TRANSLATION_MEMORY_POOL 69
 #define NUMBER_OF_LANGUAGES 9
@@ -23,9 +24,6 @@ typedef struct language_filename_info
 	int language;
 	char *filename;
 } language_filename_info;
-
-extern MEMORY_FILE *game_memory_file_open(int pool, const char *name);
-extern void game_memory_file_close(int pool, MEMORY_FILE *file);
 
 static void initialise_language_file(void);
 void set_current_language(int language);

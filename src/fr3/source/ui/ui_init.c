@@ -17,6 +17,7 @@
 #include <event.h>
 #include <ui_error.h>
 #include <controls.h>
+#include <gf_uimod.h>
 
 #define MAX_REPEAT_DELAY 0.4f
 #define MIN_REPEAT_DELAY 0.166666f
@@ -24,8 +25,6 @@
 
 #define NUM_UI_PLAYERS 2
 #define UI_PLAYER_VALID(x) ((x) >= 0 && (x) < maximum_local_players)
-
-extern int get_gameflow_current_ui_module_type(void);
 
 int ui_allow_back_event_flag = 1;
 int ui_back_sound_effect = 2;

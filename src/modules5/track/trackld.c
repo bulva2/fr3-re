@@ -35,6 +35,7 @@
 #include <trackele.h>
 #include <linemath.h>
 #include <snow.h>
+#include <trkemit.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -90,7 +91,6 @@ struct TRACK_BOUNDARY_LINE
 
 extern void build_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void destroy_track_sector_quadtree(TRACK_SECTOR *sector);
-extern void create_track_particle_emitters(void);
 
 void unload_current_track(void);
 void initialise_track_sector_textures(void);

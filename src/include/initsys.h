@@ -40,5 +40,6 @@ extern HRESULT GetDXVersion(DWORD *pdwDirectXVersion, char *strDirectXVersion, i
 extern void initialise_memory_status(void);
 extern void seed_random_number_generator(void);
 extern int initialise_system_ticks(void);
+extern void game_main(int argc, char **argv);
 
 #endif

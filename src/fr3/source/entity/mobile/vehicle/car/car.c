@@ -33,6 +33,7 @@
 #include <netses.h>
 #include <drafting.h>
 #include <vecmath.h>
+#include <en_parts.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -76,7 +77,6 @@ extern char *car_suspension_support_names[];
 extern int game_random_number_seed;
 extern float game_delta_time;
 extern float rigid_body_delta_time;
-extern void record_ghost_key(ENTITY *ghost_en);
 extern int compare_car_interpolants(ENTITY **a, ENTITY **b);
 extern int compare_car_race_positions(ENTITY **a, ENTITY **b);
 

@@ -15,6 +15,7 @@
 #include "../../../../../database/db_car.h"
 #include <en_list.h>
 #include <spline.h>
+#include <behave.h>
 
 #define NUMBER_OF_GAP_CARS 6
 #define NUMBER_OF_GAPS 14
@@ -49,8 +50,6 @@ typedef struct
 
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define CAR_DATABASE(en) CAR_DATA(en)->car_data
-
-extern float get_steering_lookahead_distance(ENTITY *car_en);
 
 /* How fast a car can go through a bend. */
 

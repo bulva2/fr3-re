@@ -13,6 +13,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <gd_funcs.h>
+#include <gf_uimod.h>
 
 #define NUM_GAME_OPTIONS 3
 #define GAME_OPTION_SAVE 1
@@ -27,8 +28,6 @@ typedef struct
 	UI_OBJECT *buttons[NUM_GAME_OPTIONS];
 	int gears;
 } GAME_OPTIONS;
-
-extern int get_gameflow_current_ui_module_type(void);
 
 void game_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void game_options_update(void);

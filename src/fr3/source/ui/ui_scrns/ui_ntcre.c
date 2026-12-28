@@ -26,6 +26,7 @@
 #include <ui_funcs.h>
 #include <ui_msgbx.h>
 #include <listsys.h>
+#include <gf_uimod.h>
 
 #define MAXIMUM_NET_SLOTS 6
 #define MAXIMUM_NET_LAPS 9
@@ -54,7 +55,6 @@ enum NET_CREATE_STATES
 };
 
 extern char *get_network_player_name_setting(void);										/* the computer's name */
-extern int get_gameflow_current_ui_module_type(void);
 extern LINKED_LIST *get_car_database(void);
 
 void net_create_screen_notify_function(UI_OBJECT *obj, int arg);

@@ -8,6 +8,7 @@
 #include <files.h>
 #include <rgb.h>
 #include <screen.h>
+#include <iffwrite.h>
 
 #define IMAGE_MODE_GREYSCALE 1
 #define IMAGE_MODE_INDEXED 2
@@ -16,8 +17,6 @@
 extern RGB_COLOUR psd_palette[256];
 extern unsigned char *get_screen_data(int screen);
 extern int get_screen_pitch(int screen);
-extern void write_big_endian_int(int value, FILE *fp);
-extern void write_big_endian_word(unsigned short value, FILE *fp);
 
 MEMORY_POOL psd_writer_memory_pool = NO_MEMORY_POOL;
 unsigned short *red_channel_line_lengths;

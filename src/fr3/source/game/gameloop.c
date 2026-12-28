@@ -31,13 +31,12 @@
 #include <initsys.h>
 #include <texgraph.h>
 #include <app3dsub.h>
+#include <en_updt.h>
 
 #define RACE_STATE_TYPE_PAUSED 4
 
 extern unsigned long last_high_precision_system_timer_value;
 extern float game_delta_time;
-
-extern void update_entities(int list_index);
 
 struct GAMEFLOW *gameflow = 0;
 int gameloop_exit_flag = 0;

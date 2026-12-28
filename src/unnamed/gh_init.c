@@ -6,8 +6,7 @@
 #include <ent_data.h>
 #include <matrix.h>
 #include <gameobj.h>
-
-extern void destroy_ghost_parts(ENTITY *en);
+#include <en_parts.h>
 
 // FUNCTION: 0x4e2430
 void initialise_ghost_entity(ENTITY *en)

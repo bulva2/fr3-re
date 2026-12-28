@@ -16,8 +16,7 @@
 #include <ui_funcs.h>
 #include <gd_funcs.h>
 #include <uigraphc.h>
-
-extern int get_gameflow_current_ui_module_type(void);
+#include <gf_uimod.h>
 
 #define NUM_DRSEL_BUTTONS 3
 

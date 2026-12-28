@@ -18,6 +18,7 @@
 #include <3dobjdrw.h>
 #include <vshader.h>
 #include <d3dlight.h>
+#include <pshconst.h>
 
 #define NO_TEXTURE 0xffff
 #define SOLID_ALPHA 0.99f
@@ -74,7 +75,6 @@ extern TEXTURE *vb_specular_texture;
 extern RGB_COLOUR sys_col_black;
 
 extern VECTOR pixel_shader_constants[];
-extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
 
 void vps2_render_prelit_buffered_surface_list(GEOMETRY_SURFACE *surface);
 void vps2_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SURFACE *surface);

@@ -44,7 +44,6 @@ HINSTANCE application_instance;
 
 extern void initialise_zlib_memory_pool(void);
 extern void initialise_memory_card(void);
-extern void game_main(int argc, char **argv);
 extern int system_language;
 
 void install_crash_handler(void);

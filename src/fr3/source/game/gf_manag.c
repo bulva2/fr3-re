@@ -37,6 +37,7 @@
 #include <netmat.h>
 #include <ui_funcs.h>
 #include <physics.h>
+#include <gf_uimod.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -83,7 +84,6 @@ extern int ui_allow_back_event_flag;
 
 /* gf_funcs.c */
 extern int get_gameflow_previous_gameflow_type(void);
-extern int get_gameflow_current_ui_module_type(void);
 extern void set_gameflow_first_reward(void *reward);
 extern void set_gameflow_second_reward(void *reward);
 extern unsigned char get_gameflow_save_required(void);

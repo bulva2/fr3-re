@@ -38,15 +38,14 @@
 #include <ent_init.h>
 #include <en_heap.h>
 #include <raceutil.h>
+#include <en_parts.h>
+#include <musresum.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-extern void set_show_static_wheels_flag(int a);
-extern int resume_music_track(void);
 
 void start_race_outro(void);
 

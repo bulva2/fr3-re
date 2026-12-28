@@ -5,6 +5,7 @@
 #include <ui_sys.h>
 #include <clip.h>
 #include <at425940.h>
+#include <uiclip.h>
 
 #define NUM_CLIP_VERTICES 64
 
@@ -18,9 +19,6 @@ typedef void (*INSERT_VERTEX_FUNCTION)(VERTEX *vertex1, VERTEX *vertex2);
 #define CLIP_VERTEX_J (*(volatile float *)&clip_vertices[clip_3d_coord].j)
 
 extern UI_VIEWPORT ui_viewport;
-
-extern void set_ui_viewport_with_offset(float x1, float y1, float x2, float y2, float x_offset, float y_offset);
-extern int get_ui_viewport_outcode(float x, float y);
 
 /* Indexed by the sign of a distance to the edge: -1 is outside. */
 extern int left_clip_bit_array[2];

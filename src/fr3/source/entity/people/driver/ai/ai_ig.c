@@ -14,9 +14,8 @@
 #include <bh_prcv.h>
 #include <bh_highl.h>
 #include <bh_game.h>
-
-extern int get_session_race_marshall_allowed(ENTITY *session);
-extern void behave_static_race_start(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+#include <en_parts.h>
+#include <behave.h>
 
 // FUNCTION: 0x4e6820
 void ai_generate_race_marshall_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)

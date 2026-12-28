@@ -28,6 +28,7 @@
 #include <textpix.h>
 #include <d3dcaps.h>
 #include <renderxt.h>
+#include <pshconst.h>
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -149,7 +150,6 @@ int bloom_width = 0;
 int bloom_height = 0;
 
 extern VECTOR pixel_shader_constants[];
-extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
 
 D3D_TEXTURE *bloom_textures[NUMBER_OF_BLOOM_LEVELS];
 D3D_TEXTURE *bloom_surfaces[NUMBER_OF_BLOOM_LEVELS];

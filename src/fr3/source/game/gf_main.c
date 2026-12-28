@@ -54,12 +54,13 @@
 #include <gf_race.h>
 #include <boosthk.h>
 #include "../database/db_mat.h"
+#include <gf_uimod.h>
+#include <en_parts.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern int get_gameflow_current_ui_module_type(void);
 extern void add_body_model(void *list, char *filename, char *name);
 extern void load_body_models(void *list);
 extern void unload_body_models(void *list);
@@ -67,7 +68,6 @@ extern void walk_body_database(void);
 extern void walk_material_database(void);
 extern int get_track_database_id(void);
 extern void preload_track_texture_lists(void);
-extern void set_show_static_wheels_flag(int x);
 
 void create_session_sound_effect_entities(ENTITY *session);
 void initialise_3d_object_data(RACE_PARTICIPANT *participant);
