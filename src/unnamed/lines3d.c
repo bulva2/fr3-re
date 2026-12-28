@@ -9,6 +9,7 @@
 #include <pshader.h>
 #include <matrix.h>
 #include <d3dwrap.h>
+#include <d3dinfo.h>
 
 #define MAXIMUM_3D_LINES 4096
 #define NUMBER_OF_LINE_BUFFERS 8
@@ -43,8 +44,6 @@ struct D3D_DEVICE
 {
 	D3D_DEVICE_VTBL *lpVtbl;
 };
-
-extern D3D_DEVICE *data_5b36f4;
 
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
@@ -148,7 +147,7 @@ void render_3d_lines(void)
 	set_d3d_render_state_without_flush(0xf, 0);
 	set_d3d_indices(NULL, 0);
 	set_d3d_stream(0, line_vertex_buffers[line_buffer_index], 0);
-	data_5b36f4->lpVtbl->DrawPrimitiveUP(data_5b36f4, D3DPT_LINELIST, number_of_3d_lines, list_3d_lines, sizeof(LINE_VERTEX));
+	d3d.device->lpVtbl->DrawPrimitiveUP(d3d.device, D3DPT_LINELIST, number_of_3d_lines, list_3d_lines, sizeof(LINE_VERTEX));
 	line_buffer_index++;
 	while (line_buffer_index >= NUMBER_OF_LINE_BUFFERS)
 		line_buffer_index -= NUMBER_OF_LINE_BUFFERS;

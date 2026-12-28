@@ -9,6 +9,7 @@
 #include <matrix.h>
 #include <pshader.h>
 #include <d3dwrap.h>
+#include <d3dinfo.h>
 
 #define NO_TEXTURE 0xffff
 #define SHADOW_VERTEX_FORMAT 0x444			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX4 */
@@ -38,18 +39,6 @@ struct D3D_DEVICE
 {
 	D3D_DEVICE_VTBL *lpVtbl;
 };
-
-/* known members only */
-typedef struct
-{
-	D3D_DEVICE *device;
-	char unknown_4[0x1c];
-	int software_vertex_processing;
-	char unknown_24[0x2c];
-	int vertex_shaders;
-	char unknown_54[0xc];
-	int colour_write_enable;
-} D3D_STATE;
 
 /* known members only */
 typedef struct
@@ -122,7 +111,6 @@ typedef struct
 	float v3;
 } SHADOW_VERTEX;
 
-extern D3D_STATE data_5b36f4;
 extern VECTOR vertex_shader_constants[];
 extern VIEWPOINT object_3d_projection_matrix;
 extern TEXTURE *current_object_3d_texture;
@@ -234,7 +222,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 			viewport.height = render_texture->height;
 			viewport.minimum_z = 0.0f;
 			viewport.maximum_z = 1.0f;
-			result = data_5b36f4.device->lpVtbl->SetViewport(data_5b36f4.device, &viewport);
+			result = d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 			if (result < 0)
 			{
 #line 203 "\modules5\3d\pc\3dshadow.c"
@@ -292,7 +280,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 			viewport.height = shadow_texture->height - 2;
 			viewport.minimum_z = 0.0f;
 			viewport.maximum_z = 1.0f;
-			result = data_5b36f4.device->lpVtbl->SetViewport(data_5b36f4.device, &viewport);
+			result = d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 			if (result < 0)
 			{
 #line 291 "\modules5\3d\pc\3dshadow.c"
@@ -315,11 +303,11 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 // FUNCTION: 0x448100
 void begin_3d_shadows(VIEWPOINT *vp)
 {
-	if (!data_5b36f4.vertex_shaders)
+	if (!d3d.shaders)
 	{
 		set_d3d_render_state_without_flush(0x89, 1);
 		copy_matrix(&shadow_view_matrix, vp);
-		if (data_5b36f4.software_vertex_processing)
+		if (d3d.rendered_textures)
 			set_d3d_software_vertex_processing(0);
 	}
 	else
@@ -381,7 +369,7 @@ void begin_3d_shadows(VIEWPOINT *vp)
 	set_d3d_render_state_without_flush(0xe, 0);
 	set_d3d_render_state_without_flush(0x16, 1);
 	set_d3d_render_state_without_flush(0x1d, 0);
-	if (data_5b36f4.colour_write_enable)
+	if (d3d.colour_write)
 		set_d3d_render_state_without_flush(0xa8, 0xf);
 	set_d3d_texture(0, NULL);
 	set_d3d_sampler_state_without_flush(0, 7, 0);
@@ -392,7 +380,7 @@ void begin_3d_shadows(VIEWPOINT *vp)
 // FUNCTION: 0x448400
 void end_3d_shadows(void)
 {
-	if (data_5b36f4.colour_write_enable)
+	if (d3d.colour_write)
 		set_d3d_render_state_without_flush(0xa8, 7);
 }
 
@@ -415,7 +403,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 	set_d3d_texture_stage_state_without_flush(0, 6, 0);
 	vp = &instance->vp;
 	alpha = strength * fade;
-	if (!data_5b36f4.vertex_shaders)
+	if (!d3d.shaders)
 	{
 		int number_of_vertices;
 		int number_of_indices;

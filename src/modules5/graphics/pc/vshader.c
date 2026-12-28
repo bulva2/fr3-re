@@ -10,6 +10,7 @@ constants. Names are ours. */
 #include <vector.h>
 #include <d3dwrap.h>
 #include <stddef.h>
+#include <d3dinfo.h>
 
 #define NUMBER_OF_VERTEX_SHADER_CONSTANTS 96
 #define MAXIMUM_VERTEX_ELEMENTS 16
@@ -99,16 +100,6 @@ struct D3D_RESOURCE
 	D3D_RESOURCE_VTBL *lpVtbl;
 };
 
-typedef struct
-{
-	D3D_DEVICE *device;
-	char x_4[0x20 - 0x4];
-	int software_vertex_processing;
-	char x_24[0x50 - 0x24];
-	int shaders;
-} D3D_STATE;
-
-extern D3D_STATE data_5b36f4;
 extern unsigned long d3d_fvf;
 extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
@@ -191,7 +182,7 @@ void initialise_vertex_shaders(void)
 	vertex_shader_memory_pool = create_memory_pool("Vertex Shaders");
 	memset(vertex_shader_constants, 0, sizeof(vertex_shader_constants));
 	memset(vertex_shader_constants_set, 0, sizeof(vertex_shader_constants_set));
-	result = data_5b36f4.device->lpVtbl->SetVertexShaderConstantF(data_5b36f4.device, 0, (float *)vertex_shader_constants, NUMBER_OF_VERTEX_SHADER_CONSTANTS);
+	result = d3d.device->lpVtbl->SetVertexShaderConstantF(d3d.device, 0, (float *)vertex_shader_constants, NUMBER_OF_VERTEX_SHADER_CONSTANTS);
 	if (result < 0)
 	{
 #line 229 "\modules5\graphics\pc\vshader.c"
@@ -234,11 +225,11 @@ void load_vertex_shaders(void)
 	}
 	for (loop = 0; loop < number_of_vertex_declarations; loop++)
 		vertex_declarations[loop].declaration = create_vertex_declaration(vertex_declarations[loop].flags);
-	if (!data_5b36f4.shaders && data_5b36f4.software_vertex_processing)
+	if (!d3d.shaders && d3d.rendered_textures)
 		set_d3d_software_vertex_processing(1);
 	for (loop = 0; loop < NUMBER_OF_VERTEX_SHADER_CONSTANTS; loop++)
-		data_5b36f4.device->lpVtbl->SetVertexShaderConstantF(data_5b36f4.device, loop, (float *)&vertex_shader_constants[loop], 1);
-	if (!data_5b36f4.shaders && data_5b36f4.software_vertex_processing)
+		d3d.device->lpVtbl->SetVertexShaderConstantF(d3d.device, loop, (float *)&vertex_shader_constants[loop], 1);
+	if (!d3d.shaders && d3d.rendered_textures)
 		set_d3d_software_vertex_processing(0);
 }
 
@@ -275,7 +266,7 @@ void *load_vertex_shader(char *filename)
 		return 0;
 	safe_fread(buffer, 1, size, file);
 	safe_fclose(file);
-	result = data_5b36f4.device->lpVtbl->CreateVertexShader(data_5b36f4.device, buffer, &shader);
+	result = d3d.device->lpVtbl->CreateVertexShader(d3d.device, buffer, &shader);
 	if (result < 0)
 	{
 #line 447 "\modules5\graphics\pc\vshader.c"
@@ -335,7 +326,7 @@ void set_vertex_shader_constants(int first, int count)
 	}
 	if (!unchanged)
 	{
-		long result = data_5b36f4.device->lpVtbl->SetVertexShaderConstantF(data_5b36f4.device, first, (float *)&vertex_shader_constants[first], count);
+		long result = d3d.device->lpVtbl->SetVertexShaderConstantF(d3d.device, first, (float *)&vertex_shader_constants[first], count);
 
 		if (result < 0)
 		{
@@ -349,7 +340,7 @@ void set_vertex_shader_constants(int first, int count)
 // FUNCTION: 0x427b30
 void get_vertex_shader_constant(VECTOR *constant, int index)
 {
-	long result = data_5b36f4.device->lpVtbl->GetVertexShaderConstantF(data_5b36f4.device, index, (float *)constant, 1);
+	long result = d3d.device->lpVtbl->GetVertexShaderConstantF(d3d.device, index, (float *)constant, 1);
 
 	if (result < 0)
 	{
@@ -521,7 +512,7 @@ void *create_vertex_declaration(int flags)
 		offset += 16;
 	}
 	memcpy(&elements[number], &end, sizeof(end));
-	result = data_5b36f4.device->lpVtbl->CreateVertexDeclaration(data_5b36f4.device, elements, &declaration);
+	result = d3d.device->lpVtbl->CreateVertexDeclaration(d3d.device, elements, &declaration);
 	if (result < 0)
 	{
 #line 876 "\modules5\graphics\pc\vshader.c"
@@ -539,7 +530,7 @@ void reset_vertex_shader(int shader)
 	current_vertex_shader = shader;
 	if (shader == -1)
 	{
-		data_5b36f4.device->lpVtbl->SetVertexShader(data_5b36f4.device, NULL);
+		d3d.device->lpVtbl->SetVertexShader(d3d.device, NULL);
 		return;
 	}
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_TEXCOORDINDEX, 0);
@@ -550,7 +541,7 @@ void reset_vertex_shader(int shader)
 	set_d3d_texture_stage_state_without_flush(5, D3DTSS_TEXCOORDINDEX, 5);
 	set_d3d_texture_stage_state_without_flush(6, D3DTSS_TEXCOORDINDEX, 6);
 	set_d3d_texture_stage_state_without_flush(7, D3DTSS_TEXCOORDINDEX, 7);
-	data_5b36f4.device->lpVtbl->SetVertexShader(data_5b36f4.device, vertex_shaders[shader].shader);
+	d3d.device->lpVtbl->SetVertexShader(d3d.device, vertex_shaders[shader].shader);
 }
 
 // FUNCTION: 0x428040
@@ -561,7 +552,7 @@ void set_vertex_shader(int shader)
 	current_vertex_shader = shader;
 	if (shader == -1)
 	{
-		data_5b36f4.device->lpVtbl->SetVertexShader(data_5b36f4.device, NULL);
+		d3d.device->lpVtbl->SetVertexShader(d3d.device, NULL);
 		return;
 	}
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_TEXCOORDINDEX, 0);
@@ -572,7 +563,7 @@ void set_vertex_shader(int shader)
 	set_d3d_texture_stage_state_without_flush(5, D3DTSS_TEXCOORDINDEX, 5);
 	set_d3d_texture_stage_state_without_flush(6, D3DTSS_TEXCOORDINDEX, 6);
 	set_d3d_texture_stage_state_without_flush(7, D3DTSS_TEXCOORDINDEX, 7);
-	data_5b36f4.device->lpVtbl->SetVertexShader(data_5b36f4.device, vertex_shaders[shader].shader);
+	d3d.device->lpVtbl->SetVertexShader(d3d.device, vertex_shaders[shader].shader);
 }
 
 // FUNCTION: 0x428120
@@ -585,7 +576,7 @@ void reset_vertex_declaration(int declaration)
 	current_vertex_declaration = declaration;
 	if (declaration == -1)
 	{
-		result = data_5b36f4.device->lpVtbl->SetVertexDeclaration(data_5b36f4.device, NULL);
+		result = d3d.device->lpVtbl->SetVertexDeclaration(d3d.device, NULL);
 		if (result < 0)
 		{
 #line 1030 "\modules5\graphics\pc\vshader.c"
@@ -595,7 +586,7 @@ void reset_vertex_declaration(int declaration)
 	}
 	else
 	{
-		result = data_5b36f4.device->lpVtbl->SetVertexDeclaration(data_5b36f4.device, vertex_declarations[declaration].declaration);
+		result = d3d.device->lpVtbl->SetVertexDeclaration(d3d.device, vertex_declarations[declaration].declaration);
 		if (result < 0)
 		{
 #line 1038 "\modules5\graphics\pc\vshader.c"
@@ -618,7 +609,7 @@ void set_vertex_declaration(int declaration)
 	current_vertex_declaration = declaration;
 	if (declaration == -1)
 	{
-		result = data_5b36f4.device->lpVtbl->SetVertexDeclaration(data_5b36f4.device, NULL);
+		result = d3d.device->lpVtbl->SetVertexDeclaration(d3d.device, NULL);
 		if (result < 0)
 		{
 #line 1080 "\modules5\graphics\pc\vshader.c"
@@ -628,7 +619,7 @@ void set_vertex_declaration(int declaration)
 	}
 	else
 	{
-		result = data_5b36f4.device->lpVtbl->SetVertexDeclaration(data_5b36f4.device, vertex_declarations[declaration].declaration);
+		result = d3d.device->lpVtbl->SetVertexDeclaration(d3d.device, vertex_declarations[declaration].declaration);
 		if (result < 0)
 		{
 #line 1088 "\modules5\graphics\pc\vshader.c"

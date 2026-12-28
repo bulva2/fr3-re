@@ -14,6 +14,7 @@
 #include <d3dwrap.h>
 #include <flares.h>
 #include <3dview.h>
+#include <d3dinfo.h>
 
 #define FLARE_VERTEX_FORMAT 0x144			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
 #define NUMBER_OF_FLARE_TYPES 5
@@ -77,18 +78,6 @@ typedef struct
 	int number_of_pixels;
 } OCCLUSION_SLOT;
 
-/* known members only */
-typedef struct
-{
-	void *device;
-	char unknown_4[0x28];
-	int data_2c;
-	char unknown_30[0x30];
-	int colour_write_enable;
-	char unknown_64[0x44];
-	int occlusion_queries;
-} D3D_STATE;
-
 typedef struct
 {
 	float x1;
@@ -97,7 +86,6 @@ typedef struct
 	float y2;
 } UI_VIEWPORT;
 
-extern D3D_STATE data_5b36f4;
 extern UI_VIEWPORT ui_viewport;
 extern int object_3d_track_speculars_enabled;
 
@@ -178,7 +166,7 @@ void initialise_3d_flare_system(int count)
 	current_3d_flare_list = NULL;
 	used_flare_list_count = 0;
 	lens_reflections_enabled = 0;
-	if (data_5b36f4.occlusion_queries)
+	if (d3d.occlusion_query)
 	{
 		create_flare_occlusion_slots();
 		add_device_functions(destroy_flare_occlusion_slots, create_flare_occlusion_slots);
@@ -390,7 +378,7 @@ void render_3d_flare(LIGHT_FLARE *flare, VECTOR *position, int *count)
 	z = position->z;
 	rhw = position->w;
 	colour = flare->col;
-	if (data_5b36f4.occlusion_queries)
+	if (d3d.occlusion_query)
 		colour.a = colour.a * flare->unknown_38;
 	size = flare->size;
 	view_direction = &visual_3d_vp->zv;
@@ -602,7 +590,7 @@ int get_3d_flare_screen_position(LIGHT_FLARE *flare, VECTOR *world_position, VEC
 		x = screen_position->x / width;
 		y = screen_position->y / height;
 
-		if (data_5b36f4.occlusion_queries)
+		if (d3d.occlusion_query)
 		{
 			x_radius = flare->sample_radius * (1.0f / 640.0f);
 			y_radius = flare->sample_radius * (1.0f / 480.0f);
@@ -683,7 +671,7 @@ void render_3d_light_flares(void)
 			if (get_3d_flare_screen_position(flare, &flare->world_position, &position, 1.5f, 1))
 			{
 				flare->unknown_38 = 1.0f;
-				if (data_5b36f4.occlusion_queries && flare->occlude)
+				if (d3d.occlusion_query && flare->occlude)
 					flare->unknown_38 = get_flare_occlusion(flare, &position, flare->occlusion_slot);
 				if (flare->unknown_38 > 0.0f)
 					render_3d_flare(flare, &position, &counts[type]);
@@ -704,7 +692,7 @@ void render_3d_light_flares(void)
 	set_d3d_render_state_without_flush(0x88, 1);
 	set_d3d_render_state_without_flush(0x89, 0);
 	set_d3d_render_state_without_flush(0x1d, 0);
-	if (data_5b36f4.occlusion_queries)
+	if (d3d.occlusion_query)
 		set_d3d_render_state_without_flush(0x7, 0);
 	else
 		set_d3d_render_state_without_flush(0x7, 1);
@@ -735,7 +723,7 @@ void render_3d_light_flares(void)
 	vertex_buffer_index++;
 	if (vertex_buffer_index == NUMBER_OF_FLARE_BUFFERS)
 		vertex_buffer_index = 0;
-	if (data_5b36f4.occlusion_queries)
+	if (d3d.occlusion_query)
 	{
 		for (loop = 0; loop < NUMBER_OF_LENS_TEXTURES; loop++)
 		{
@@ -979,7 +967,7 @@ void render_3d_track_specular(TEXTURE *texture, VECTOR *light_position, RGB_COLO
 	float size;
 	VECTOR screen_position;
 
-	if (!object_3d_track_speculars_enabled || !data_5b36f4.data_2c || !data_5b36f4.colour_write_enable)
+	if (!object_3d_track_speculars_enabled || !d3d.back_buffer_alpha || !d3d.colour_write)
 		return;
 	viewport_half_width = (ui_viewport.x2 - ui_viewport.x1) * 0.5f;
 	viewport_half_height = (ui_viewport.y2 - ui_viewport.y1) * 0.5f;

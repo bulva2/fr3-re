@@ -7,6 +7,7 @@
 #include <memalloc.h>
 #include <safemem.h>
 #include <pshader.h>
+#include <d3dinfo.h>
 
 #define NUMBER_OF_PIXEL_SHADER_CONSTANTS 32
 
@@ -41,15 +42,6 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 };
 
-typedef struct
-{
-	D3D_DEVICE *device;
-	char pad_4[0x54 - 0x4];
-	int pixel_shaders_supported;
-	int pixel_shaders_2_supported;
-} D3D_STATE;
-
-extern D3D_STATE data_5b36f4;
 extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
 
 MEMORY_POOL pixel_shader_memory_pool = NO_MEMORY_POOL;
@@ -90,15 +82,15 @@ void initialise_pixel_shaders(void)
 	long result;
 	PIXEL_SHADER_CONSTANT constant;
 
-	if (!pixel_shaders_enabled || !data_5b36f4.pixel_shaders_supported)
+	if (!pixel_shaders_enabled || !d3d.pixel_shaders)
 		return;
 	pixel_shaders_initialised = 1;
 	pixel_shader_memory_pool = create_memory_pool("Pixel Shaders");
 	memset(pixel_shader_constants, 0, sizeof(pixel_shader_constants));
 	memset(pixel_shader_constants_set, 0, sizeof(pixel_shader_constants_set));
-	if (data_5b36f4.pixel_shaders_2_supported)
+	if (d3d.pixel_shaders_2)
 	{
-		result = data_5b36f4.device->lpVtbl->SetPixelShaderConstantF(data_5b36f4.device, 0, &pixel_shader_constants[0].x, 32);
+		result = d3d.device->lpVtbl->SetPixelShaderConstantF(d3d.device, 0, &pixel_shader_constants[0].x, 32);
 		if (result < 0)
 		{
 #line 166 "\modules5\graphics\pc\pshader.c"
@@ -108,7 +100,7 @@ void initialise_pixel_shaders(void)
 	}
 	else
 	{
-		result = data_5b36f4.device->lpVtbl->SetPixelShaderConstantF(data_5b36f4.device, 0, &pixel_shader_constants[0].x, 8);
+		result = d3d.device->lpVtbl->SetPixelShaderConstantF(d3d.device, 0, &pixel_shader_constants[0].x, 8);
 		if (result < 0)
 		{
 #line 174 "\modules5\graphics\pc\pshader.c"
@@ -159,9 +151,9 @@ void restore_pixel_shaders(void)
 
 	memset(pixel_shader_constants, 0, sizeof(pixel_shader_constants));
 	memset(pixel_shader_constants_set, 0, sizeof(pixel_shader_constants_set));
-	if (data_5b36f4.pixel_shaders_2_supported)
+	if (d3d.pixel_shaders_2)
 	{
-		result = data_5b36f4.device->lpVtbl->SetPixelShaderConstantF(data_5b36f4.device, 0, &pixel_shader_constants[0].x, 32);
+		result = d3d.device->lpVtbl->SetPixelShaderConstantF(d3d.device, 0, &pixel_shader_constants[0].x, 32);
 		if (result < 0)
 		{
 #line 261 "\modules5\graphics\pc\pshader.c"
@@ -171,7 +163,7 @@ void restore_pixel_shaders(void)
 	}
 	else
 	{
-		result = data_5b36f4.device->lpVtbl->SetPixelShaderConstantF(data_5b36f4.device, 0, &pixel_shader_constants[0].x, 8);
+		result = d3d.device->lpVtbl->SetPixelShaderConstantF(d3d.device, 0, &pixel_shader_constants[0].x, 8);
 		if (result < 0)
 		{
 #line 269 "\modules5\graphics\pc\pshader.c"
@@ -218,7 +210,7 @@ void load_pixel_shaders(void)
 				pixel_shaders[loop].shader = load_pixel_shader(pixel_shaders[loop].filename);
 				break;
 			case 2:
-				if (data_5b36f4.pixel_shaders_2_supported)
+				if (d3d.pixel_shaders_2)
 					pixel_shaders[loop].shader = load_pixel_shader(pixel_shaders[loop].filename);
 				break;
 		}
@@ -243,7 +235,7 @@ void *load_pixel_shader(char *filename)
 		return 0;
 	safe_fread(buffer, 1, size, file);
 	safe_fclose(file);
-	result = data_5b36f4.device->lpVtbl->CreatePixelShader(data_5b36f4.device, buffer, &shader);
+	result = d3d.device->lpVtbl->CreatePixelShader(d3d.device, buffer, &shader);
 	if (result < 0)
 	{
 #line 407 "\modules5\graphics\pc\pshader.c"
@@ -258,26 +250,26 @@ void *load_pixel_shader(char *filename)
 // FUNCTION: 0x428740
 void reset_pixel_shader(int shader)
 {
-	if (data_5b36f4.pixel_shaders_supported && pixel_shaders_enabled)
+	if (d3d.pixel_shaders && pixel_shaders_enabled)
 	{
 		current_pixel_shader = shader;
 		if (shader == -1)
-			data_5b36f4.device->lpVtbl->SetPixelShader(data_5b36f4.device, 0);
+			d3d.device->lpVtbl->SetPixelShader(d3d.device, 0);
 		else
-			data_5b36f4.device->lpVtbl->SetPixelShader(data_5b36f4.device, pixel_shaders[shader].shader);
+			d3d.device->lpVtbl->SetPixelShader(d3d.device, pixel_shaders[shader].shader);
 	}
 }
 
 // FUNCTION: 0x4287a0
 void set_pixel_shader(int shader)
 {
-	if (data_5b36f4.pixel_shaders_supported && pixel_shaders_enabled && shader != current_pixel_shader)
+	if (d3d.pixel_shaders && pixel_shaders_enabled && shader != current_pixel_shader)
 	{
 		current_pixel_shader = shader;
 		if (shader == -1)
-			data_5b36f4.device->lpVtbl->SetPixelShader(data_5b36f4.device, 0);
+			d3d.device->lpVtbl->SetPixelShader(d3d.device, 0);
 		else
-			data_5b36f4.device->lpVtbl->SetPixelShader(data_5b36f4.device, pixel_shaders[shader].shader);
+			d3d.device->lpVtbl->SetPixelShader(d3d.device, pixel_shaders[shader].shader);
 	}
 }
 
@@ -323,7 +315,7 @@ void set_pixel_shader_constants(int first, int count)
 	}
 	if (!unchanged)
 	{
-		long result = data_5b36f4.device->lpVtbl->SetPixelShaderConstantF(data_5b36f4.device, first, (float *)&pixel_shader_constants[first], count);
+		long result = d3d.device->lpVtbl->SetPixelShaderConstantF(d3d.device, first, (float *)&pixel_shader_constants[first], count);
 
 		if (result < 0)
 		{

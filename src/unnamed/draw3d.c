@@ -19,6 +19,7 @@
 #include <matrix.h>
 #include <trackdb.h>
 #include <tracklin.h>
+#include <d3dinfo.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -36,7 +37,6 @@ typedef struct
 	float height;
 } OBJECT_3D_BOUNDS;
 
-extern int data_5b370c;
 extern void *data_594b0c;
 extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
@@ -209,7 +209,7 @@ void draw_application_3d_scene(void)
 	func_51c250();
 	draw_application_3d_special_effect_layers();
 	draw_application_3d_drafting_effect();
-	if (data_5b370c)
+	if (d3d.target_texture)
 		func_51b9c0();
 	else
 		func_51bb30();

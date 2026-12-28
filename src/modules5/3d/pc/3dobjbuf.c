@@ -11,6 +11,7 @@
 #include <lines3d.h>
 #include <matrix.h>
 #include <d3dwrap.h>
+#include <d3dinfo.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -50,7 +51,6 @@ typedef struct
 } OBJECT_3D_ENTRY;
 
 extern int data_58fac0;
-extern int data_5b371c;
 
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void func_415cc0(int a);
@@ -383,7 +383,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		add_scene_slot_to_free_list(object_order);
 		object_order = succ;
 	}
-	if (data_5b371c)
+	if (d3d.mixed_vertex_processing)
 		set_d3d_software_vertex_processing(0);
 }
 
@@ -425,7 +425,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		add_scene_slot_to_free_list(object_order);
 		object_order = succ;
 	}
-	if (data_5b371c)
+	if (d3d.mixed_vertex_processing)
 		set_d3d_software_vertex_processing(0);
 }
 

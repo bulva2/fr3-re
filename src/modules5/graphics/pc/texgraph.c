@@ -19,6 +19,7 @@
 #include <undxtc.h>
 #include <mpegsimp.h>
 #include <line.h>
+#include <d3dinfo.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_CULLMODE 0x16
@@ -171,22 +172,10 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 };
 
-/* the Direct3D objects and what the card can do (dirdraw.c); known members only */
-typedef struct
-{
-	void *d3d;
-	D3D_DEVICE *device;
-	char unknown_8[0x48];
-	int compressed_textures;
-	char unknown_54[0x38];
-	int non_square_textures;
-} D3D_STATE;
-
-extern D3D_STATE data_5b36f0;
 extern int main_screen;
 extern SCREEN *data_58cf68;						/* the current screen */
-extern int data_5b6694;							/* the largest texture */
-extern int data_5b6698;
+extern int d3d_maximum_texture_height;							/* the largest texture */
+extern int d3d_maximum_texture_width;
 extern unsigned int active_screen_red_mask;				/* the pixel format of the current screen */
 extern unsigned int active_screen_green_mask;
 extern unsigned int active_screen_blue_mask;
@@ -408,14 +397,14 @@ void draw_texture_graphic_function(float x1, float y1, float x2, float y2, int r
 	y = start_y;
 	if (graphic->paletted)
 	{
-		result = data_5b36f0.device->lpVtbl->SetPaletteEntries(data_5b36f0.device, 0, graphic->palette);
+		result = d3d.device->lpVtbl->SetPaletteEntries(d3d.device, 0, graphic->palette);
 		if (result < 0)
 		{
 #line 305 "\modules5\graphics\pc\texgraph.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unable to set palette entries: %s", get_dx_error_name(result));
 		}
-		result = data_5b36f0.device->lpVtbl->SetCurrentTexturePalette(data_5b36f0.device, 0);
+		result = d3d.device->lpVtbl->SetCurrentTexturePalette(d3d.device, 0);
 		if (result < 0)
 		{
 #line 312 "\modules5\graphics\pc\texgraph.c"
@@ -829,7 +818,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	texture_height = 16;
 	while (!finished)
 	{
-		if (texture_width >= data_5b6698 || texture_height >= data_5b6694)
+		if (texture_width >= d3d_maximum_texture_width || texture_height >= d3d_maximum_texture_height)
 			break;
 		if (texture_width >= width && texture_height >= height)
 			finished = 1;
@@ -851,7 +840,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 		if (texture_height < height)
 			texture_height *= 2;
 	}
-	if (!data_5b36f0.non_square_textures && texture_width != texture_height)
+	if (!d3d.non_square_textures && texture_width != texture_height)
 	{
 		texture_height = texture_width = texture_width > texture_height ? texture_width : texture_height;
 	}
@@ -1353,7 +1342,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 
 			size = READ_INT(data);
 			pixels = NULL;
-			if (!data_5b36f0.compressed_textures)
+			if (!d3d.compressed_textures)
 				pixels = safe_malloc_aligned_memory(graphic->pool, graphic->texture_width * graphic->texture_height * 4, 0);
 			texture_index = 0;
 			for (y = 0; y < graphic->number_of_textures_high; y++)
@@ -1361,7 +1350,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 				for (x = 0; x < graphic->number_of_textures_wide; x++)
 				{
 					data = ALIGN_POINTER(data);
-					if (data_5b36f0.compressed_textures)
+					if (d3d.compressed_textures)
 					{
 						graphic->textures[texture_index].texture = create_dxt3_texture_map(graphic->texture_width, graphic->texture_height, format, 1);
 						if (func_417dc0(graphic->textures[texture_index].texture, 0))

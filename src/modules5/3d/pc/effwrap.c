@@ -10,6 +10,7 @@
 #include <d3dwrap.h>
 #include <ui_sys.h>
 #include <effwrap.h>
+#include <d3dinfo.h>
 
 #define MAXIMUM_FULLSCREEN_EFFECTS 5
 #define NUMBER_OF_EFFECT_QUADS 15
@@ -46,20 +47,6 @@ struct D3D_TEXTURE
 {
 	D3D_TEXTURE_VTBL *lpVtbl;
 };
-
-/* known members only */
-typedef struct
-{
-	D3D_DEVICE *device;
-	int unknown_4;
-	void *back_buffer;
-	void *zbuffer;
-	void *screen_surface;
-	void *screen_zbuffer;
-	void *screen_texture;
-	char unknown_1c[0x8c - 0x1c];
-	int non_power_of_2_textures;
-} D3D_STATE;
 
 typedef struct
 {
@@ -118,8 +105,6 @@ typedef struct
 	float x2;
 	float y2;
 } EFFECT_RECTANGLE;
-
-extern D3D_STATE data_5b36f4;
 
 extern void create_screen_target(void);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
@@ -204,7 +189,7 @@ void restore_fullscreen_effects(void)
 			int index_length;
 			FULLSCREEN_EFFECT_HANDLE handle;
 
-			if (data_5b36f4.device->lpVtbl->CreateTexture(data_5b36f4.device, width, height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
+			if (d3d.device->lpVtbl->CreateTexture(d3d.device, width, height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
 				&fullscreen_effects[i].textures[0], NULL) < 0)
 			{
 #line 373 "\modules5\3d\pc\effwrap.c"
@@ -217,7 +202,7 @@ void restore_fullscreen_effects(void)
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to get surface level for render target");
 			}
-			if (data_5b36f4.device->lpVtbl->CreateTexture(data_5b36f4.device, width, height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
+			if (d3d.device->lpVtbl->CreateTexture(d3d.device, width, height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
 				&fullscreen_effects[i].textures[1], NULL) < 0)
 			{
 #line 385 "\modules5\3d\pc\effwrap.c"
@@ -275,7 +260,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unk
 	float v_scale;
 	int index_length;
 
-	if (!data_5b36f4.screen_surface)
+	if (!d3d.target)
 		create_screen_target();
 	for (i = 0; i < MAXIMUM_FULLSCREEN_EFFECTS; i++)
 		if (!fullscreen_effects[i].in_use)
@@ -291,7 +276,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unk
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Max number of fullscreen effects reached");
 	}
-	if (data_5b36f4.non_power_of_2_textures)
+	if (d3d.odd_sized_textures)
 	{
 		texture_width = width;
 		texture_height = height;
@@ -315,7 +300,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unk
 	fullscreen_effects[handle.index].alpha = alpha;
 	fullscreen_effects[handle.index].u_scale = u_scale;
 	fullscreen_effects[handle.index].v_scale = v_scale;
-	if (data_5b36f4.device->lpVtbl->CreateTexture(data_5b36f4.device, texture_width, texture_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
+	if (d3d.device->lpVtbl->CreateTexture(d3d.device, texture_width, texture_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
 		&fullscreen_effects[handle.index].textures[0], NULL) < 0)
 	{
 #line 548 "\modules5\3d\pc\effwrap.c"
@@ -329,7 +314,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unk
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to get surface level for render target");
 	}
-	if (data_5b36f4.device->lpVtbl->CreateTexture(data_5b36f4.device, texture_width, texture_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
+	if (d3d.device->lpVtbl->CreateTexture(d3d.device, texture_width, texture_height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, 0,
 		&fullscreen_effects[handle.index].textures[1], NULL) < 0)
 	{
 #line 564 "\modules5\3d\pc\effwrap.c"
@@ -658,9 +643,9 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 			render_target = func_4182f0();
 			if (render_target)
 				func_418280(render_target);
-			else if (data_5b36f4.screen_surface)
+			else if (d3d.target)
 			{
-				if (!set_d3d_render_target(data_5b36f4.screen_surface, data_5b36f4.screen_zbuffer))
+				if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
 				{
 #line 1100 "\modules5\3d\pc\effwrap.c"
 					set_error_location(__FILE__, __LINE__, 0);
@@ -668,7 +653,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 					return 0;
 				}
 			}
-			else if (!set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer))
+			else if (!set_d3d_render_target(d3d.back_buffer, d3d.zbuffer))
 				return 0;
 			break;
 		case EFFECT_SURFACE_1:
@@ -693,12 +678,12 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 				set_d3d_texture(2, render_target->texture);
 				set_d3d_texture(3, render_target->texture);
 			}
-			else if (data_5b36f4.screen_texture)
+			else if (d3d.target_texture)
 			{
-				set_d3d_texture(0, data_5b36f4.screen_texture);
-				set_d3d_texture(1, data_5b36f4.screen_texture);
-				set_d3d_texture(2, data_5b36f4.screen_texture);
-				set_d3d_texture(3, data_5b36f4.screen_texture);
+				set_d3d_texture(0, d3d.target_texture);
+				set_d3d_texture(1, d3d.target_texture);
+				set_d3d_texture(2, d3d.target_texture);
+				set_d3d_texture(3, d3d.target_texture);
 			}
 			else
 			{
@@ -830,9 +815,9 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		render_target = func_4182f0();
 		if (render_target)
 			func_418280(render_target);
-		else if (data_5b36f4.screen_surface)
+		else if (d3d.target)
 		{
-			if (!set_d3d_render_target(data_5b36f4.screen_surface, data_5b36f4.screen_zbuffer))
+			if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
 			{
 #line 1392 "\modules5\3d\pc\effwrap.c"
 				set_error_location(__FILE__, __LINE__, 0);
@@ -840,7 +825,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 				return 0;
 			}
 		}
-		else if (!set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer))
+		else if (!set_d3d_render_target(d3d.back_buffer, d3d.zbuffer))
 			return 0;
 	}
 	return 1;

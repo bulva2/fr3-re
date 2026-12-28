@@ -11,6 +11,7 @@
 #include <pshader.h>
 #include <d3dwrap.h>
 #include <3dobject.h>
+#include <d3dinfo.h>
 
 #define NUMBER_OF_TEXTURE_HASHES 64
 #define MAXIMUM_TEXTURE_GROUPS 0x400
@@ -176,24 +177,6 @@ typedef struct
 	int id;
 } OBJECT_3D_INSTANCE;
 
-/* known members only */
-typedef struct
-{
-	void *device;
-	char unknown_4[0x1c];
-	int software_vertex_processing;
-	char unknown_24[8];
-	int unknown_2c;
-	char unknown_30[0x20];
-	int vertex_shaders;
-	int pixel_shaders;
-	char unknown_58[8];
-	int unknown_60;
-	char unknown_64[0x3c];
-	int unknown_a0;
-} D3D_STATE;
-
-extern D3D_STATE data_5b36f4;
 extern int data_58fad4;
 extern float fog_end;
 extern RGB_COLOUR fog_colour;
@@ -402,7 +385,7 @@ void func_4568b0(void)
 	for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		for (group = vps1_plain_texture_table.groups[loop]; group; group = group->succ)
 			func_457b60(group->head);
-	if (object_3d_track_speculars_enabled && vb_specular_texture && data_5b36f4.unknown_2c && vps1_specular_objects)
+	if (object_3d_track_speculars_enabled && vb_specular_texture && d3d.back_buffer_alpha && vps1_specular_objects)
 	{
 		set_d3d_render_state_without_flush(0xe, 0);
 		set_d3d_render_state_without_flush(0x18, 1);

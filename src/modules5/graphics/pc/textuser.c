@@ -7,6 +7,7 @@
 #include <screen.h>
 #include <textpix.h>
 #include <textsys.h>
+#include <d3dinfo.h>
 
 #define D3DFMT_A8R8G8B8 0x15
 #define D3DFMT_A1R5G5B5 0x19
@@ -37,8 +38,6 @@ typedef struct
 } TEXTURE;
 
 extern volatile int data_58c850;
-extern int data_5b3764;
-extern int data_5b377c;
 extern void wait_for_d3d_device(void);
 extern TEXTURE *func_4170c0(void);
 extern int func_417fa0(TEXTURE *texture);
@@ -51,24 +50,26 @@ void halve_image_height(unsigned char *image, int width, int height, int bytes_p
 // FUNCTION: 0x4244d0
 void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *texture)
 {
-	int texture_width;
-	unsigned int red;
-	int repeat;
-	unsigned int blue;
-	int screen_width;
-	unsigned int green;
-	int texture_height;
+	int x;
 	int y;
+	int i;
+	int repeat;
 	int levels;
+	int texture_width;
+	int texture_height;
+	unsigned int red;
+	unsigned int green;
+	unsigned int blue;
 
-	if (width > height && !data_5b377c)
+	if (width > height && !d3d.non_square_textures)
 		repeat = width / height;
 	else
 		repeat = 1;
 	levels = func_417fc0(texture);
-	screen_width = get_screen_width(texture);
-	texture_height = get_screen_height(texture) >> levels;
-	texture_width = screen_width >> levels;
+	texture_width = get_screen_width(texture);
+	texture_height = get_screen_height(texture);
+	texture_width >>= levels;
+	texture_height >>= levels;
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 3);
@@ -81,15 +82,15 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 	}
 	if (texture_format_5_bytes_per_pixel <= 2)
 	{
-		char *pixels = func_417fb0(texture);
-		int pitch = func_417fa0(texture);
+		char *pixels;
+		int pitch;
+		unsigned short pixel;
 
+		pixels = func_417fb0(texture);
+		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			int i;
 			unsigned short *p = (unsigned short *)pixels;
-			unsigned short pixel;
-			int x;
 
 			for (x = 0; x < width; x++)
 			{
@@ -116,16 +117,14 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 	}
 	else
 	{
-		char *pixels = func_417fb0(texture);
-		int pitch = func_417fa0(texture);
+		char *pixels;
+		int pitch;
+		unsigned int pixel;
 
+		pixels = func_417fb0(texture);
+		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			unsigned int pixel;
-			int i;
-			int x;
-			unsigned int *p;
-
 			for (x = 0; x < width; x++)
 			{
 				red = *image++;
@@ -143,8 +142,7 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 				pixel = red | green | blue;
 				((unsigned int *)pixels)[x] = pixel;
 				for (i = 0; i < repeat; i++)
-					*(unsigned int *)&pixels[i * pitch + x * 4] = pixel;
-				p++;
+					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
 			}
 			pixels += repeat * pitch;
 		}
@@ -154,24 +152,26 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 // FUNCTION: 0x424790
 void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *texture)
 {
-	unsigned int green;
-	unsigned int red;
+	int x;
+	int y;
+	int i;
 	int repeat;
 	int levels;
-	int screen_width;
-	unsigned int blue;
-	int texture_height;
-	int y;
 	int texture_width;
+	int texture_height;
+	unsigned int red;
+	unsigned int green;
+	unsigned int blue;
 
-	if (width > height && !data_5b377c)
+	if (width > height && !d3d.non_square_textures)
 		repeat = width / height;
 	else
 		repeat = 1;
 	levels = func_417fc0(texture);
-	screen_width = get_screen_width(texture);
-	texture_height = get_screen_height(texture) >> levels;
-	texture_width = screen_width >> levels;
+	texture_width = get_screen_width(texture);
+	texture_height = get_screen_height(texture);
+	texture_width >>= levels;
+	texture_height >>= levels;
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 4);
@@ -184,15 +184,15 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 	}
 	if (texture_format_5_bytes_per_pixel <= 2)
 	{
-		char *pixels = func_417fb0(texture);
-		int pitch = func_417fa0(texture);
+		char *pixels;
+		int pitch;
+		unsigned short pixel;
 
+		pixels = func_417fb0(texture);
+		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			int i;
 			unsigned short *p = (unsigned short *)pixels;
-			unsigned short pixel;
-			int x;
 
 			for (x = 0; x < width; x++)
 			{
@@ -220,16 +220,14 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 	}
 	else
 	{
-		char *pixels = func_417fb0(texture);
-		int pitch = func_417fa0(texture);
+		char *pixels;
+		int pitch;
+		unsigned int pixel;
 
+		pixels = func_417fb0(texture);
+		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			unsigned int *p;
-			unsigned int pixel;
-			int i;
-			int x;
-
 			for (x = 0; x < width; x++)
 			{
 				red = *image++;
@@ -248,8 +246,7 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 				pixel = red | green | blue;
 				((unsigned int *)pixels)[x] = pixel;
 				for (i = 0; i < repeat; i++)
-					*(unsigned int *)&pixels[i * pitch + x * 4] = pixel;
-				p++;
+					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
 			}
 			pixels += repeat * pitch;
 		}
@@ -259,28 +256,27 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 // FUNCTION: 0x424a60
 void install_one_bit_alpha_image(unsigned char *image, int width, int height, TEXTURE *texture)
 {
+	int x;
 	int y;
-	int levels;
-	unsigned int alpha;
-	unsigned int red;
-	char *pixels;
-	int pitch;
-	unsigned int blue;
+	int i;
 	int repeat;
-	unsigned int green;
+	int levels;
 	int texture_width;
 	int texture_height;
-	int screen_width;
+	unsigned int red;
+	unsigned int green;
+	unsigned int blue;
+	unsigned int alpha;
 
-	if (width > height && !data_5b377c)
+	if (width > height && !d3d.non_square_textures)
 		repeat = width / height;
 	else
 		repeat = 1;
 	levels = func_417fc0(texture);
-	y = 0;
-	screen_width = get_screen_width(texture);
-	texture_height = get_screen_height(texture) >> levels;
-	texture_width = screen_width >> levels;
+	texture_width = get_screen_width(texture);
+	texture_height = get_screen_height(texture);
+	texture_width >>= levels;
+	texture_height >>= levels;
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 4);
@@ -293,15 +289,14 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 	}
 	if (one_bit_alpha_pixel_bytes <= 2)
 	{
+		char *pixels;
+		int pitch;
 		unsigned short pixel;
-		int x;
 
 		pixels = func_417fb0(texture);
 		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			int i;
-
 			for (x = 0; x < width; x++)
 			{
 				red = *image++;
@@ -321,7 +316,7 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 				green >>= one_bit_alpha_green_bit_shift;
 				blue >>= alpha_1_bit_blue_shift;
 				alpha >>= one_bit_alpha_alpha_shift;
-				pixel = green | red | blue | alpha;
+				pixel = red | green | blue | alpha;
 				((unsigned short *)pixels)[x] = pixel;
 				for (i = 0; i < repeat; i++)
 					*(unsigned short *)&pixels[x * 2 + i * pitch] = pixel;
@@ -331,15 +326,14 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 	}
 	else
 	{
+		char *pixels;
+		int pitch;
 		unsigned int pixel;
-		int x;
 
 		pixels = func_417fb0(texture);
 		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			int i;
-
 			for (x = 0; x < width; x++)
 			{
 				red = *image++;
@@ -359,7 +353,7 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 				green >>= one_bit_alpha_green_bit_shift;
 				blue >>= alpha_1_bit_blue_shift;
 				alpha >>= one_bit_alpha_alpha_shift;
-				pixel = green | red | blue | alpha;
+				pixel = red | green | blue | alpha;
 				((unsigned int *)pixels)[x] = pixel;
 				for (i = 0; i < repeat; i++)
 					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
@@ -372,28 +366,27 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 // FUNCTION: 0x424d70
 void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *texture)
 {
+	int x;
 	int y;
-	int levels;
-	unsigned int alpha;
-	unsigned int red;
-	char *pixels;
-	int pitch;
-	unsigned int blue;
+	int i;
 	int repeat;
-	unsigned int green;
+	int levels;
 	int texture_width;
 	int texture_height;
-	int screen_width;
+	unsigned int red;
+	unsigned int green;
+	unsigned int blue;
+	unsigned int alpha;
 
-	if (width > height && !data_5b377c)
+	if (width > height && !d3d.non_square_textures)
 		repeat = width / height;
 	else
 		repeat = 1;
 	levels = func_417fc0(texture);
-	y = 0;
-	screen_width = get_screen_width(texture);
-	texture_height = get_screen_height(texture) >> levels;
-	texture_width = screen_width >> levels;
+	texture_width = get_screen_width(texture);
+	texture_height = get_screen_height(texture);
+	texture_width >>= levels;
+	texture_height >>= levels;
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 4);
@@ -406,15 +399,14 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 	}
 	if (alpha_bytes <= 2)
 	{
+		char *pixels;
+		int pitch;
 		unsigned short pixel;
-		int x;
 
 		pixels = func_417fb0(texture);
 		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			int i;
-
 			for (x = 0; x < width; x++)
 			{
 				red = *image++;
@@ -434,7 +426,7 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 				green >>= alpha_g_shift;
 				blue >>= alpha_blue_shift;
 				alpha >>= alpha_shift_alpha;
-				pixel = green | red | blue | alpha;
+				pixel = red | green | blue | alpha;
 				((unsigned short *)pixels)[x] = pixel;
 				for (i = 0; i < repeat; i++)
 					*(unsigned short *)&pixels[x * 2 + i * pitch] = pixel;
@@ -444,15 +436,14 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 	}
 	else
 	{
+		char *pixels;
+		int pitch;
 		unsigned int pixel;
-		int x;
 
 		pixels = func_417fb0(texture);
 		pitch = func_417fa0(texture);
 		for (y = 0; y < height; y++)
 		{
-			int i;
-
 			for (x = 0; x < width; x++)
 			{
 				red = *image++;
@@ -472,7 +463,7 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 				green >>= alpha_g_shift;
 				blue >>= alpha_blue_shift;
 				alpha >>= alpha_shift_alpha;
-				pixel = green | red | blue | alpha;
+				pixel = red | green | blue | alpha;
 				((unsigned int *)pixels)[x] = pixel;
 				for (i = 0; i < repeat; i++)
 					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
@@ -553,7 +544,7 @@ TEXTURE *create_texture_map(int width, int height, int type, int levels, int all
 	texture->flag_8 = 0;
 	if (!data_58c850)
 		wait_for_d3d_device();
-	if (!data_5b3764)
+	if (!d3d.mip_filter)
 		levels = 1;
 	create_d3d_texture(width, height, levels, 0, texture_formats[type], 1, &texture->texture);
 	texture->has_alpha = 0;

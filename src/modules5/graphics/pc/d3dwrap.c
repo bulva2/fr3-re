@@ -6,6 +6,7 @@
 #include <dxerror.h>
 #include <matrix.h>
 #include <pshader.h>
+#include <d3dinfo.h>
 
 #define D3DFMT_A8R8G8B8 21
 #define D3DFMT_X8R8G8B8 22
@@ -166,14 +167,6 @@ typedef struct
 	D3D_TEXTURE *texture;
 } TEXTURE;
 
-typedef struct
-{
-	D3D_DEVICE *device;
-	char pad_4[0x34 - 0x4];
-	int software_vertex_processing_only;
-} D3D_STATE;
-
-extern D3D_STATE data_5b36f4;
 extern volatile int data_58c850;		/* the device is ready; the main thread sets it (0x413110) */
 extern int data_58c978;
 extern int data_58c97c;
@@ -290,8 +283,8 @@ void set_d3d_light(D3DCOLORVALUE *ambient, D3DCOLORVALUE *diffuse, D3DCOLORVALUE
 	light.Direction.x = direction->r;
 	light.Direction.y = direction->g;
 	light.Direction.z = direction->b;
-	data_5b36f4.device->lpVtbl->SetLight(data_5b36f4.device, 0, &light);
-	data_5b36f4.device->lpVtbl->LightEnable(data_5b36f4.device, 0, 1);
+	d3d.device->lpVtbl->SetLight(d3d.device, 0, &light);
+	d3d.device->lpVtbl->LightEnable(d3d.device, 0, 1);
 	light_ambient = *ambient;
 	light_diffuse = *diffuse;
 	light_direction = *direction;
@@ -303,10 +296,10 @@ void set_d3d_software_vertex_processing(int software)
 {
 	long result;
 
-	if (software == d3d_software_vertex_processing || data_5b36f4.software_vertex_processing_only)
+	if (software == d3d_software_vertex_processing || d3d.software_vertex_processing)
 		return;
 	d3d_software_vertex_processing = software;
-	result = data_5b36f4.device->lpVtbl->SetSoftwareVertexProcessing(data_5b36f4.device, software);
+	result = d3d.device->lpVtbl->SetSoftwareVertexProcessing(d3d.device, software);
 	if (result < 0)
 	{
 #line 270 "\modules5\graphics\pc\d3dwrap.c"
@@ -319,7 +312,7 @@ void set_d3d_software_vertex_processing(int software)
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_stream(0, NULL, 0);
-	result = data_5b36f4.device->lpVtbl->SetVertexShaderConstantF(data_5b36f4.device, 0, vertex_shader_constants, NUMBER_OF_VERTEX_SHADER_CONSTANTS);
+	result = d3d.device->lpVtbl->SetVertexShaderConstantF(d3d.device, 0, vertex_shader_constants, NUMBER_OF_VERTEX_SHADER_CONSTANTS);
 	if (result < 0)
 	{
 #line 289 "\modules5\graphics\pc\d3dwrap.c"
@@ -337,7 +330,7 @@ int get_d3d_software_vertex_processing(void)
 // FUNCTION: 0x41da80
 void set_d3d_transform(int state, VIEWPOINT *matrix)
 {
-	long result = data_5b36f4.device->lpVtbl->SetTransform(data_5b36f4.device, state, matrix);
+	long result = d3d.device->lpVtbl->SetTransform(d3d.device, state, matrix);
 
 	if (result < 0)
 	{
@@ -356,7 +349,7 @@ void get_d3d_projection_matrix(VIEWPOINT *matrix)
 // FUNCTION: 0x41db00
 void set_d3d_projection_matrix(VIEWPOINT *matrix)
 {
-	long result = data_5b36f4.device->lpVtbl->SetTransform(data_5b36f4.device, D3DTS_PROJECTION, matrix);
+	long result = d3d.device->lpVtbl->SetTransform(d3d.device, D3DTS_PROJECTION, matrix);
 
 	if (result < 0)
 	{
@@ -376,7 +369,7 @@ void get_d3d_view_matrix(VIEWPOINT *matrix)
 // FUNCTION: 0x41dba0
 void set_d3d_view_matrix(VIEWPOINT *matrix)
 {
-	long result = data_5b36f4.device->lpVtbl->SetTransform(data_5b36f4.device, D3DTS_VIEW, matrix);
+	long result = d3d.device->lpVtbl->SetTransform(d3d.device, D3DTS_VIEW, matrix);
 
 	if (result < 0)
 	{
@@ -393,7 +386,7 @@ void set_d3d_world_matrix(VIEWPOINT *matrix)
 	long result;
 
 	d3d_world_is_camera_relative = 0;
-	result = data_5b36f4.device->lpVtbl->SetTransform(data_5b36f4.device, D3DTS_WORLD, matrix);
+	result = d3d.device->lpVtbl->SetTransform(d3d.device, D3DTS_WORLD, matrix);
 	if (result < 0)
 	{
 #line 414 "\modules5\graphics\pc\d3dwrap.c"
@@ -405,7 +398,7 @@ void set_d3d_world_matrix(VIEWPOINT *matrix)
 // FUNCTION: 0x41dc70
 void get_d3d_world_matrix(VIEWPOINT *matrix)
 {
-	long result = data_5b36f4.device->lpVtbl->SetTransform(data_5b36f4.device, D3DTS_WORLD, matrix);
+	long result = d3d.device->lpVtbl->SetTransform(d3d.device, D3DTS_WORLD, matrix);
 
 	if (result < 0)
 	{
@@ -430,7 +423,7 @@ void set_d3d_camera_relative_world_matrix(void)
 	matrix.position.z = -visual_3d_vp->position.z;
 	matrix.position.w = 1.0f;
 	d3d_world_is_camera_relative = 1;
-	result = data_5b36f4.device->lpVtbl->SetTransform(data_5b36f4.device, D3DTS_WORLD, &matrix);
+	result = d3d.device->lpVtbl->SetTransform(d3d.device, D3DTS_WORLD, &matrix);
 	if (result < 0)
 	{
 #line 473 "\modules5\graphics\pc\d3dwrap.c"
@@ -442,7 +435,7 @@ void set_d3d_camera_relative_world_matrix(void)
 // FUNCTION: 0x41dd60
 void draw_d3d_triangle_list(int first_vertex, int number_of_vertices, int first_index, int number_of_indices)
 {
-	data_5b36f4.device->lpVtbl->DrawIndexedPrimitive(data_5b36f4.device, D3DPT_TRIANGLELIST, 0, first_vertex, number_of_vertices, first_index,
+	d3d.device->lpVtbl->DrawIndexedPrimitive(d3d.device, D3DPT_TRIANGLELIST, 0, first_vertex, number_of_vertices, first_index,
 		number_of_indices / 3);
 	number_of_draw_calls_sent++;
 	number_of_vertices_sent += number_of_vertices;
@@ -453,7 +446,7 @@ void draw_d3d_triangle_list(int first_vertex, int number_of_vertices, int first_
 // FUNCTION: 0x41dde0
 void draw_d3d_triangle_strip(int first_vertex, int number_of_vertices, int first_index, int number_of_indices)
 {
-	data_5b36f4.device->lpVtbl->DrawIndexedPrimitive(data_5b36f4.device, D3DPT_TRIANGLESTRIP, 0, first_vertex, number_of_vertices, first_index,
+	d3d.device->lpVtbl->DrawIndexedPrimitive(d3d.device, D3DPT_TRIANGLESTRIP, 0, first_vertex, number_of_vertices, first_index,
 		number_of_indices - 2);
 	number_of_draw_calls_sent++;
 	number_of_vertices_sent += number_of_vertices;
@@ -465,7 +458,7 @@ void draw_d3d_triangle_strip(int first_vertex, int number_of_vertices, int first
 // FUNCTION: 0x41de50
 void draw_d3d_primitives(int type, int first_vertex, int number_of_primitives)
 {
-	data_5b36f4.device->lpVtbl->DrawPrimitive(data_5b36f4.device, type, first_vertex, number_of_primitives);
+	d3d.device->lpVtbl->DrawPrimitive(d3d.device, type, first_vertex, number_of_primitives);
 	number_of_draw_calls_sent++;
 	number_of_vertices_sent += number_of_primitives;
 	number_of_primitives_sent += number_of_primitives / 3;
@@ -475,7 +468,7 @@ void draw_d3d_primitives(int type, int first_vertex, int number_of_primitives)
 // FUNCTION: 0x41deb0
 void draw_d3d_line_list(int first_vertex, int number_of_vertices, int first_index, int number_of_indices)
 {
-	data_5b36f4.device->lpVtbl->DrawIndexedPrimitive(data_5b36f4.device, D3DPT_LINELIST, 0, first_vertex, number_of_vertices, first_index,
+	d3d.device->lpVtbl->DrawIndexedPrimitive(d3d.device, D3DPT_LINELIST, 0, first_vertex, number_of_vertices, first_index,
 		number_of_indices / 2);
 	data_58c980++;
 }
@@ -488,7 +481,7 @@ D3D_BUFFER *create_d3d_index_buffer(int length, int usage, int format, int pool)
 
 	if (!data_58c850)
 		wait_for_d3d_device();
-	result = data_5b36f4.device->lpVtbl->CreateIndexBuffer(data_5b36f4.device, length, usage, format, pool, &buffer, NULL);
+	result = d3d.device->lpVtbl->CreateIndexBuffer(d3d.device, length, usage, format, pool, &buffer, NULL);
 	if (result < 0)
 	{
 #line 618 "\modules5\graphics\pc\d3dwrap.c"
@@ -506,7 +499,7 @@ D3D_BUFFER *create_d3d_vertex_buffer(int length, int usage, int fvf, int pool)
 
 	if (!data_58c850)
 		wait_for_d3d_device();
-	result = data_5b36f4.device->lpVtbl->CreateVertexBuffer(data_5b36f4.device, length, usage, fvf, pool, &buffer, NULL);
+	result = d3d.device->lpVtbl->CreateVertexBuffer(d3d.device, length, usage, fvf, pool, &buffer, NULL);
 	if (result < 0)
 	{
 #line 657 "\modules5\graphics\pc\d3dwrap.c"
@@ -634,7 +627,7 @@ long validate_d3d_device(void)
 {
 	unsigned long number_of_passes;
 
-	return data_5b36f4.device->lpVtbl->ValidateDevice(data_5b36f4.device, &number_of_passes);
+	return d3d.device->lpVtbl->ValidateDevice(d3d.device, &number_of_passes);
 }
 
 // FUNCTION: 0x41e270
@@ -659,9 +652,9 @@ int get_d3d_format_number_of_bits(int format)
 // FUNCTION: 0x41e290
 int set_d3d_render_target(void *surface, void *zbuffer)
 {
-	if (data_5b36f4.device->lpVtbl->SetRenderTarget(data_5b36f4.device, 0, surface) < 0)
+	if (d3d.device->lpVtbl->SetRenderTarget(d3d.device, 0, surface) < 0)
 		return 0;
-	if (data_5b36f4.device->lpVtbl->SetDepthStencilSurface(data_5b36f4.device, zbuffer) < 0)
+	if (d3d.device->lpVtbl->SetDepthStencilSurface(d3d.device, zbuffer) < 0)
 		return 0;
 	return 1;
 }
@@ -669,9 +662,9 @@ int set_d3d_render_target(void *surface, void *zbuffer)
 // FUNCTION: 0x41e2d0
 int get_d3d_render_target(void *surface, void *zbuffer)
 {
-	if (data_5b36f4.device->lpVtbl->GetRenderTarget(data_5b36f4.device, 0, surface) < 0)
+	if (d3d.device->lpVtbl->GetRenderTarget(d3d.device, 0, surface) < 0)
 		return 0;
-	if (data_5b36f4.device->lpVtbl->GetDepthStencilSurface(data_5b36f4.device, zbuffer) < 0)
+	if (d3d.device->lpVtbl->GetDepthStencilSurface(d3d.device, zbuffer) < 0)
 		return 0;
 	return 1;
 }
@@ -679,13 +672,13 @@ int get_d3d_render_target(void *surface, void *zbuffer)
 // FUNCTION: 0x41e310
 int create_d3d_cube_texture(int size, int levels, int usage, int format, int pool, void *texture)
 {
-	return data_5b36f4.device->lpVtbl->CreateCubeTexture(data_5b36f4.device, size, 0, usage, format, pool, texture, NULL) >= 0;
+	return d3d.device->lpVtbl->CreateCubeTexture(d3d.device, size, 0, usage, format, pool, texture, NULL) >= 0;
 }
 
 // FUNCTION: 0x41e350
 int create_d3d_texture(int width, int height, int levels, int usage, int format, int pool, void *texture)
 {
-	return data_5b36f4.device->lpVtbl->CreateTexture(data_5b36f4.device, width, height, levels, usage, format, pool, texture, NULL) >= 0;
+	return d3d.device->lpVtbl->CreateTexture(d3d.device, width, height, levels, usage, format, pool, texture, NULL) >= 0;
 }
 
 // FUNCTION: 0x41e390
@@ -703,19 +696,19 @@ int release_d3d_surface(D3D_TEXTURE *surface)
 // FUNCTION: 0x41e3d0
 int create_d3d_zbuffer(int width, int height, int format, int multisample, void *zbuffer)
 {
-	return data_5b36f4.device->lpVtbl->CreateDepthStencilSurface(data_5b36f4.device, width, height, format, multisample, 0, 0, zbuffer, NULL) >= 0;
+	return d3d.device->lpVtbl->CreateDepthStencilSurface(d3d.device, width, height, format, multisample, 0, 0, zbuffer, NULL) >= 0;
 }
 
 // FUNCTION: 0x41e400
 int create_d3d_render_target(int width, int height, int format, int multisample, int lockable, void *surface)
 {
-	return data_5b36f4.device->lpVtbl->CreateRenderTarget(data_5b36f4.device, width, height, format, multisample, 0, lockable, surface, NULL) >= 0;
+	return d3d.device->lpVtbl->CreateRenderTarget(d3d.device, width, height, format, multisample, 0, lockable, surface, NULL) >= 0;
 }
 
 // FUNCTION: 0x41e430
 int get_d3d_back_buffer(int index, int type, void *surface)
 {
-	return data_5b36f4.device->lpVtbl->GetBackBuffer(data_5b36f4.device, 0, index, type, surface) >= 0;
+	return d3d.device->lpVtbl->GetBackBuffer(d3d.device, 0, index, type, surface) >= 0;
 }
 
 // FUNCTION: 0x41e460
@@ -723,7 +716,7 @@ D3D_QUERY *create_d3d_occlusion_query(void)
 {
 	D3D_QUERY *query;
 
-	if (data_5b36f4.device->lpVtbl->CreateQuery(data_5b36f4.device, D3DQUERYTYPE_OCCLUSION, &query) < 0)
+	if (d3d.device->lpVtbl->CreateQuery(d3d.device, D3DQUERYTYPE_OCCLUSION, &query) < 0)
 	{
 #line 1230 "\modules5\graphics\pc\d3dwrap.c"
 		set_error_location(__FILE__, __LINE__, 0);

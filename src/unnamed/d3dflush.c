@@ -1,16 +1,15 @@
-/* d3dflush.c (our name): drawing and emptying the dynamic vertex and index buffer slots: triangles (data_5b37a0), points
-   (data_5b4da0) and lines (data_5b63a0). Names are ours. Original range 0x414e90-0x4154a1. */
+/* d3dflush.c (our name): drawing and emptying the dynamic vertex and index buffer slots: triangles (triangle_slots), points
+   (point_slots) and lines (line_slots). Names are ours. Original range 0x414e90-0x4154a1. */
 
 #include <d3dvert.h>
 #include <pshader.h>
 #include <d3dwrap.h>
+#include <d3dinfo.h>
 
 #define D3D_VERTEX_FORMAT 0x1c4			/* XYZRHW, diffuse, specular, one texture coordinate pair */
 #define D3DRS_CLIPPING 0x88
 #define D3DRS_LIGHTING 0x89
 
-extern int data_5b371c;
-extern int data_5b6700;
 extern int data_58c978;
 extern int data_58c97c;
 extern int data_58c980;
@@ -24,6 +23,8 @@ extern void func_416960(void);
 extern void func_416970(void);
 extern void func_416a90(int a);
 extern void set_vertex_shader(int a);
+
+int data_5b6700;
 
 void func_414f20(void);
 void func_414f60(D3D_BUFFER_SLOT *slot);
@@ -55,34 +56,34 @@ void func_414eb0(void)
 	func_414e90(0);
 	for (i = 0; i < 128; i++)
 	{
-		data_5b37a0[i].vertex_data = 0;
-		data_5b37a0[i].key.data_0 = 0;
-		data_5b37a0[i].key.data_4 = 0;
-		data_5b37a0[i].vertex_count = 0;
-		data_5b37a0[i].index_count = 0;
+		triangle_slots[i].vertex_data = 0;
+		triangle_slots[i].key.data_0 = 0;
+		triangle_slots[i].key.data_4 = 0;
+		triangle_slots[i].vertex_count = 0;
+		triangle_slots[i].index_count = 0;
 	}
 	for (i = 0; i < 16; i++)
 	{
-		data_5b63a0[i].vertex_data = 0;
-		data_5b63a0[i].key.data_0 = 0;
-		data_5b63a0[i].key.data_4 = 0;
-		data_5b63a0[i].vertex_count = 0;
-		data_5b63a0[i].index_count = 0;
+		line_slots[i].vertex_data = 0;
+		line_slots[i].key.data_0 = 0;
+		line_slots[i].key.data_4 = 0;
+		line_slots[i].vertex_count = 0;
+		line_slots[i].index_count = 0;
 	}
-	data_5b6660 = 0;
-	data_5b6668 = 0;
+	triangle_slot = 0;
+	line_slot = 0;
 }
 
 // FUNCTION: 0x414f20
 void func_414f20(void)
 {
-	if (data_5b6660 && data_5b6660->vertex_count)
+	if (triangle_slot && triangle_slot->vertex_count)
 	{
-		func_414f60(data_5b6660);
-		data_5b6660 = 0;
+		func_414f60(triangle_slot);
+		triangle_slot = 0;
 	}
 	else
-		data_5b6660 = 0;
+		triangle_slot = 0;
 }
 
 // FUNCTION: 0x414f60
@@ -95,7 +96,7 @@ void func_414f60(D3D_BUFFER_SLOT *slot)
 		unlock_d3d_vertex_buffer(slot->vertices);
 		set_d3d_render_state_without_flush(D3DRS_CLIPPING, 1);
 		set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
-		if (data_5b371c)
+		if (d3d.mixed_vertex_processing)
 			set_d3d_software_vertex_processing(0);
 		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
@@ -119,13 +120,13 @@ void func_414f60(D3D_BUFFER_SLOT *slot)
 // FUNCTION: 0x415050
 void func_415050(void)
 {
-	if (data_5b6664 && data_5b6664->vertex_count)
+	if (point_slot && point_slot->vertex_count)
 	{
-		func_415090(data_5b6664);
-		data_5b6664 = 0;
+		func_415090(point_slot);
+		point_slot = 0;
 	}
 	else
-		data_5b6664 = 0;
+		point_slot = 0;
 }
 
 // FUNCTION: 0x415090
@@ -138,7 +139,7 @@ void func_415090(D3D_BUFFER_SLOT *slot)
 		unlock_d3d_vertex_buffer(slot->vertices);
 		set_d3d_render_state_without_flush(D3DRS_CLIPPING, 1);
 		set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
-		if (data_5b371c)
+		if (d3d.mixed_vertex_processing)
 			set_d3d_software_vertex_processing(0);
 		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
@@ -162,15 +163,15 @@ void func_415090(D3D_BUFFER_SLOT *slot)
 // FUNCTION: 0x415180
 void func_415180(void)
 {
-	if (data_5b6668 && data_5b6668->vertex_count)
+	if (line_slot && line_slot->vertex_count)
 	{
 		if (data_58c994)
 		{
 			func_414f20();
 			func_415050();
 		}
-		func_4151c0(data_5b6668);
-		data_5b6668 = 0;
+		func_4151c0(line_slot);
+		line_slot = 0;
 	}
 }
 
@@ -183,7 +184,7 @@ void func_4151c0(D3D_BUFFER_SLOT *slot)
 		unlock_d3d_vertex_buffer(slot->vertices);
 		set_d3d_render_state_without_flush(D3DRS_CLIPPING, 1);
 		set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
-		if (data_5b371c)
+		if (d3d.mixed_vertex_processing)
 			set_d3d_software_vertex_processing(0);
 		set_d3d_indices(slot->indices, 0);
 		func_416a90(1);
@@ -206,11 +207,11 @@ void func_415290(void)
 	int i;
 
 	for (i = 0; i < 128; i++)
-		data_5b37a0[i].priority++;
+		triangle_slots[i].priority++;
 	for (i = 0; i < 128; i++)
-		data_5b4da0[i].priority++;
+		point_slots[i].priority++;
 	for (i = 0; i < 16; i++)
-		data_5b63a0[i].priority++;
+		line_slots[i].priority++;
 }
 
 // FUNCTION: 0x4152f0
@@ -220,35 +221,35 @@ void func_4152f0(void)
 
 	for (i = 0; i < 128; i++)
 	{
-		if (data_5b37a0[i].vertex_data)
-			func_414f60(&data_5b37a0[i]);
+		if (triangle_slots[i].vertex_data)
+			func_414f60(&triangle_slots[i]);
 	}
-	data_5b6660 = 0;
+	triangle_slot = 0;
 	for (i = 0; i < 16; i++)
 	{
-		if (data_5b63a0[i].vertex_data)
-			func_4151c0(&data_5b63a0[i]);
+		if (line_slots[i].vertex_data)
+			func_4151c0(&line_slots[i]);
 	}
-	data_5b6668 = 0;
+	line_slot = 0;
 }
 
 // FUNCTION: 0x415350
 void func_415350(int number_of_vertices, int unused)			/* the indices of a triangle fan */
 {
-	unsigned short *index_data = data_5b6660->index_data;
+	unsigned short *index_data = triangle_slot->index_data;
 	int first_vertex;
-	int index = data_5b6660->index_count;
+	int index = triangle_slot->index_count;
 	int i;
 
-	first_vertex = data_5b6660->vertex_count;
+	first_vertex = triangle_slot->vertex_count;
 	for (i = 1; i < number_of_vertices - 1; i++)
 	{
 		index_data[index++] = first_vertex;
 		index_data[index++] = first_vertex + i;
 		index_data[index++] = first_vertex + i + 1;
 	}
-	data_5b6660->vertex_count += number_of_vertices;
-	data_5b6660->index_count = index;
+	triangle_slot->vertex_count += number_of_vertices;
+	triangle_slot->index_count = index;
 	func_416960();
 	func_415180();
 }
@@ -256,9 +257,9 @@ void func_415350(int number_of_vertices, int unused)			/* the indices of a trian
 // FUNCTION: 0x4153f0
 void func_4153f0(int number_of_vertices, int unused)
 {
-	unsigned short *index_data = data_5b6664->index_data;
-	int index = data_5b6664->index_count;
-	int first_vertex = data_5b6664->vertex_count;
+	unsigned short *index_data = point_slot->index_data;
+	int index = point_slot->index_count;
+	int first_vertex = point_slot->vertex_count;
 	int i;
 
 	for (i = 0; i < number_of_vertices; i++)
@@ -266,8 +267,8 @@ void func_4153f0(int number_of_vertices, int unused)
 		index_data[index] = first_vertex + i;
 		index++;
 	}
-	data_5b6664->index_count = index;
-	data_5b6664->vertex_count += number_of_vertices;
+	point_slot->index_count = index;
+	point_slot->vertex_count += number_of_vertices;
 	func_416970();
 	func_415180();
 }
@@ -275,14 +276,14 @@ void func_4153f0(int number_of_vertices, int unused)
 // FUNCTION: 0x415450
 void func_415450(void)
 {
-	unsigned short *index_data = data_5b6668->index_data;
-	int index = data_5b6668->index_count;
-	int vertex = data_5b6668->vertex_count;
+	unsigned short *index_data = line_slot->index_data;
+	int index = line_slot->index_count;
+	int vertex = line_slot->vertex_count;
 
 	index_data[index++] = vertex++;
 	index_data[index++] = vertex++;
-	data_5b6668->vertex_count = vertex;
-	data_5b6668->index_count = index;
+	line_slot->vertex_count = vertex;
+	line_slot->index_count = index;
 	func_414f20();
 	func_415050();
 }

@@ -52,12 +52,12 @@ typedef struct
 	unsigned short *index_data;
 } D3D_BUFFER_SLOT;
 
-extern D3D_BUFFER_SLOT data_5b37a0[128];
-extern D3D_BUFFER_SLOT data_5b4da0[128];
-extern D3D_BUFFER_SLOT data_5b63a0[16];
-extern D3D_BUFFER_SLOT *data_5b6660;
-extern D3D_BUFFER_SLOT *data_5b6664;
-extern D3D_BUFFER_SLOT *data_5b6668;
-extern D3D_BUFFER *data_5b666c;
+extern D3D_BUFFER_SLOT triangle_slots[128];
+extern D3D_BUFFER_SLOT point_slots[128];
+extern D3D_BUFFER_SLOT line_slots[16];
+extern D3D_BUFFER_SLOT *triangle_slot;
+extern D3D_BUFFER_SLOT *point_slot;
+extern D3D_BUFFER_SLOT *line_slot;
+extern D3D_BUFFER *unused_vertex_buffer;
 
 #endif

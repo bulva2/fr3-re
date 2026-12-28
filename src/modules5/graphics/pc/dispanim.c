@@ -7,6 +7,7 @@
 #include <debug.h>
 #include <frametime.h>
 #include <winsize.h>
+#include <d3dinfo.h>
 
 typedef struct
 {
@@ -15,8 +16,6 @@ typedef struct
 	int x2;
 	int y2;
 } SCREEN_RECTANGLE;
-
-extern int data_5b3704;
 
 extern int get_transition_state(void);
 extern float get_transition_progress(void);
@@ -62,7 +61,7 @@ void draw_frame_buffer_animation(void)
 
 	set_transition_speed(time);
 	get_transition_state();
-	if (!data_5b3704)
+	if (!d3d.target)
 		return;
 	switch (animation)
 	{

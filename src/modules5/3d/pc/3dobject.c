@@ -11,6 +11,7 @@
 #include <d3dwrap.h>
 #include <3dview.h>
 #include <3dobject.h>
+#include <d3dinfo.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -51,17 +52,6 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 
 };
-
-/* what the Direct3D device can do; known members only */
-typedef struct
-{
-	D3D_DEVICE *device;
-	char unknown_4[0x1c];
-	int unknown_20;
-	char unknown_24[0x2c];
-	int unknown_50;
-
-} D3D_STATE;
 
 /* known members only */
 typedef struct
@@ -132,7 +122,6 @@ typedef struct
 
 } OBJECT_3D_INSTANCE_LIGHT;
 
-extern D3D_STATE data_5b36f4;
 extern float fog_end;
 extern float fog_minimum;
 extern VECTOR vertex_shader_constants[];
@@ -508,13 +497,13 @@ void func_441410(int perspective)
 		viewport.minimum_z = 0.0f;
 		viewport.maximum_z = 1.0f;
 		if (!render_target)
-			data_5b36f4.device->lpVtbl->SetViewport(data_5b36f4.device, &viewport);
+			d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 		else if (viewport.x < render_target->width && viewport.x + viewport.width <= render_target->width
 			&& viewport.y < render_target->height && viewport.y + viewport.height <= render_target->height)
-			data_5b36f4.device->lpVtbl->SetViewport(data_5b36f4.device, &viewport);
+			d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 	}
 	old = get_d3d_software_vertex_processing();
-	if (!data_5b36f4.unknown_50 && data_5b36f4.unknown_20)
+	if (!d3d.shaders && d3d.rendered_textures)
 		set_d3d_software_vertex_processing(1);
 	vertex_shader_constants[0].x = 0.0f;
 	vertex_shader_constants[0].y = 0.0f;
@@ -545,7 +534,7 @@ void func_441410(int perspective)
 	get_4d_transpose_matrix(&object_3d_projection_matrix, &projection);
 	copy_matrix((VIEWPOINT *)&vertex_shader_constants[SHADER_CONSTANTS_PROJECTION], &object_3d_projection_matrix);
 	set_vertex_shader_constants(SHADER_CONSTANTS_PROJECTION, 4);
-	if (!data_5b36f4.unknown_50 && data_5b36f4.unknown_20)
+	if (!d3d.shaders && d3d.rendered_textures)
 		set_d3d_software_vertex_processing(old);
 }
 

@@ -11,6 +11,8 @@
 #include <debug.h>
 #include <rgb.h>
 #include <undxtc.h>
+#include <d3dinfo.h>
+#include <math.h>
 
 typedef int object_3d_id_number;
 
@@ -145,32 +147,14 @@ typedef struct
 
 } TEXTURE_LIST;
 
-/* what the Direct3D device can do; known members only */
-typedef struct
-{
-	void *device;
-	char unknown_4[0x1c];
-	int unknown_20;
-	char unknown_24[0x28];
-	int unknown_4c;
-	char unknown_50[0x20];
-	int unknown_70;
-	int unknown_74;
-	int unknown_78;
-	char unknown_7c[0xc];
-	int unknown_88;
-
-} D3D_STATE;
-
 int current_object_3d_envmap_width;
 int current_object_3d_envmap_height;
 
 extern int data_58cfa4;
-extern D3D_STATE data_5b36f4;
-extern int data_5b668c;
-extern int data_5b6694;
-extern int data_5b6698;
-extern int data_5b66a0;
+extern int d3d_minimum_texture_width;
+extern int d3d_maximum_texture_height;
+extern int d3d_maximum_texture_width;
+extern int d3d_minimum_texture_height;
 extern unsigned char data_63a070[];
 extern OBJECT_3D_DATABASE object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 
@@ -392,16 +376,16 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 					break;
 				}
 			}
-			if (data_58cfa4 && flags.reducible && width > data_5b668c && height > data_5b66a0)
+			if (data_58cfa4 && flags.reducible && width > d3d_minimum_texture_width && height > d3d_minimum_texture_height)
 			{
 				data += width * height * bits_per_pixel / 2;
 				width >>= 1;
 				height >>= 1;
 				levels--;
 			}
-			if (flags.reducible && (width > data_5b6698 || height > data_5b6694))
+			if (flags.reducible && (width > d3d_maximum_texture_width || height > d3d_maximum_texture_height))
 			{
-				while (width > data_5b6698 || height > data_5b6694)
+				while (width > d3d_maximum_texture_width || height > d3d_maximum_texture_height)
 				{
 					data += width * height * bits_per_pixel / 2;
 					levels--;
@@ -415,7 +399,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 			{
 				texture_width = width;
 				texture_height = height;
-				while (texture_width > data_5b6698 || texture_height > data_5b6694)
+				while (texture_width > d3d_maximum_texture_width || texture_height > d3d_maximum_texture_height)
 				{
 					texture_width >>= 1;
 					texture_height >>= 1;
@@ -425,16 +409,16 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 			{
 				if (flags.alpha)
 					texture = create_texture_map(texture_width, texture_height, texture_format, levels + 1, 0, database->palettes[0]);
-				else if (data_5b36f4.unknown_4c)
+				else if (d3d.compressed_textures)
 					texture = create_dxt_texture_map(texture_width, texture_height, texture_format, levels + 1);
-				else if (width != height && !data_5b36f4.unknown_88)
+				else if (width != height && !d3d.non_square_textures)
 					texture = create_texture_map(texture_width, texture_width, texture_format, levels + 1, 0, database->palettes[0]);
 				else
 					texture = create_texture_map(texture_width, texture_height, texture_format, levels + 1, 0, database->palettes[0]);
 			}
 			else
 			{
-				if (width != height && !data_5b36f4.unknown_88)
+				if (width != height && !d3d.non_square_textures)
 					texture = create_texture_map(texture_width, texture_width, texture_format, levels + 1, 0, database->palettes[0]);
 				else
 					texture = create_texture_map(texture_width, texture_height, texture_format, levels + 1, 0, database->palettes[0]);
@@ -449,7 +433,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 			texture->unknown_34 = count;
 			for (level = 0; level <= levels; level++)
 			{
-				if (level == 0 || data_5b36f4.unknown_70)
+				if (level == 0 || d3d.mip_filter)
 				{
 					while (!func_417dc0(texture, level))
 						Sleep(100);
@@ -502,7 +486,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 										break;
 								}
 							}
-							else if (data_5b36f4.unknown_4c)
+							else if (d3d.compressed_textures)
 							{
 								memcpy(func_417fb0(texture), data, size);
 								data += size;
@@ -638,10 +622,10 @@ void func_442ce0(int environment_maps, int shadows)
 {
 	environment_maps_allowed = environment_maps;
 	shadows_allowed = shadows;
-	data_5b36f4.unknown_20 = 0;
+	d3d.rendered_textures = 0;
 	if (environment_maps || shadows)
-		data_5b36f4.unknown_20 = 1;
-	if (!data_5b36f4.unknown_78)
+		d3d.rendered_textures = 1;
+	if (!d3d.large_textures)
 	{
 		environment_maps_allowed = 0;
 		shadows_allowed = 0;
@@ -667,7 +651,7 @@ void initialise_3d_environment_map_textures(int number_of_textures, int width, i
 
 	for (count = 0; count < number_of_textures; count++)
 		envmap_texture[count] = NULL;
-	if (data_5b36f4.unknown_20 && environment_maps_allowed && data_5b36f4.unknown_78)
+	if (d3d.rendered_textures && environment_maps_allowed && d3d.large_textures)
 	{
 		for (count = 0; count < number_of_textures; count++)
 		{
@@ -690,7 +674,7 @@ void initialise_3d_mirror_textures(int number_of_textures, int width, int height
 
 	for (count = 0; count < NUMBER_OF_MIRROR_TEXTURES; count++)
 		mirror_texture[count] = NULL;
-	if (data_5b36f4.unknown_78)
+	if (d3d.large_textures)
 	{
 		for (count = 0; count < NUMBER_OF_MIRROR_TEXTURES; count++)
 			mirror_texture[count] = func_417180(width, height, 4);
@@ -706,7 +690,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 
 	for (count = 0; count < number_of_textures; count++)
 		shadow_texture[count] = NULL;
-	if (shadows_allowed && data_5b36f4.unknown_78)
+	if (shadows_allowed && d3d.large_textures)
 	{
 		current_object_3d_shadow_width = width;
 		current_object_3d_shadow_height = height;

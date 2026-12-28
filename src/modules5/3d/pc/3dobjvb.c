@@ -12,6 +12,8 @@
 #include <d3dwrap.h>
 #include <pshader.h>
 #include <obj3d.h>
+#include <d3dinfo.h>
+#include <3denvset.h>
 
 #define MAX_BUFFERS_PER_STREAM 32
 #define MAX_SURFACE_KEYS 256
@@ -119,15 +121,6 @@ typedef struct
 
 } OBJECT_3D_DATABASE;
 
-/* known members only */
-typedef struct
-{
-	void *device;
-	char unknown_4[0x1c];
-	int unknown_20;
-
-} D3D_STATE;
-
 typedef struct
 {
 	unsigned short type : 16;
@@ -201,7 +194,6 @@ typedef struct
 
 } TEXTURE_COORDINATE;
 
-extern D3D_STATE data_5b36f4;
 extern char *object_3d_surface_point_diffuse;
 extern char *current_object_3d_surface_point_shadow_texture_list;
 extern char *current_object_3d_surface_point_dark_texture_list;
@@ -324,7 +316,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 	streams[VERTEX_STREAM_COLOUR].vertex_format = VERTEX_FORMAT_COLOUR;
 	streams[VERTEX_STREAM_COLOUR_2_TEXTURES].vertex_format = VERTEX_FORMAT_COLOUR_2_TEXTURES;
 	streams[VERTEX_STREAM_COLOUR_3_TEXTURES].vertex_format = VERTEX_FORMAT_COLOUR_3_TEXTURES;
-	if (!data_5b36f4.unknown_20)
+	if (!d3d.rendered_textures)
 	{
 		streams[VERTEX_STREAM_NORMAL_SHADER].vertex_format = VERTEX_FORMAT_NORMAL;
 		streams[VERTEX_STREAM_COLOUR_SHADER].vertex_format = VERTEX_FORMAT_COLOUR;

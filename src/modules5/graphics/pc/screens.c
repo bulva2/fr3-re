@@ -12,6 +12,7 @@
 #include <vertex.h>
 #include <winmain.h>
 #include <winsize.h>
+#include <d3dinfo.h>
 
 #define MAX_SCREENS 8192
 #define CUBE_FACES 6
@@ -62,17 +63,6 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 };
 
-/* The Direct3D objects; known members only. */
-typedef struct
-{
-	D3D_DEVICE *device;
-	void *data_4;
-	void *surface;
-	void *zbuffer;
-	void *effect_surface;
-	void *effect_zbuffer;
-} D3D_OBJECTS;
-
 typedef struct
 {
 	float x1;
@@ -83,7 +73,6 @@ typedef struct
 
 #define D3DCOLOR_ARGB(a, r, g, b) ((unsigned long)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
 
-extern D3D_OBJECTS data_5b36f4;
 extern int data_58c850;
 extern int data_58c968;
 extern int data_58cfd4;
@@ -643,7 +632,7 @@ void func_418050(RGB_COLOUR colour)
 {
 	if (!data_58c850 || (!data_58cf6c && data_58cf68))
 		return;
-	data_5b36f4.device->lpVtbl->Clear(data_5b36f4.device, 0, NULL, 1, D3DCOLOR_ARGB(0, colour.r, colour.g, colour.b), 1.0f, 0);
+	d3d.device->lpVtbl->Clear(d3d.device, 0, NULL, 1, D3DCOLOR_ARGB(0, colour.r, colour.g, colour.b), 1.0f, 0);
 }
 
 // FUNCTION: 0x4180d0
@@ -722,10 +711,10 @@ int func_418280(SCREEN *screen)
 	data_58cf6c = screen;
 	if (screen)
 		result = set_d3d_render_target(screen->surface, screen->zbuffer);
-	else if (data_5b36f4.effect_surface)
-		result = set_d3d_render_target(data_5b36f4.effect_surface, data_5b36f4.effect_zbuffer);
+	else if (d3d.target)
+		result = set_d3d_render_target(d3d.target, d3d.target_zbuffer);
 	else
-		result = set_d3d_render_target(data_5b36f4.surface, data_5b36f4.zbuffer);
+		result = set_d3d_render_target(d3d.back_buffer, d3d.zbuffer);
 	if (!result)
 	{
 #line 1062 "\modules5\graphics\pc\screens.c"

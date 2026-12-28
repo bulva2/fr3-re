@@ -15,6 +15,7 @@
 #include <winsize.h>
 #include <wmsdkidl.h>
 #include <wstring.h>
+#include <d3dinfo.h>
 
 #define NUMBER_OF_MOVIE_SCREENS 4
 #define VFW_E_WRONG_STATE 0x80040227
@@ -122,14 +123,6 @@ typedef struct
 	unsigned short height;
 } SCREEN;
 
-typedef struct
-{
-	void *device;
-	char pad_4[0x98 - 0x4];
-	int maximum_texture_width;
-	int maximum_texture_height;
-} D3D_STATE;
-
 extern const GUID CLSID_AviSplitter;
 extern const GUID CLSID_Colour;
 extern const GUID CLSID_NullRenderer;
@@ -139,7 +132,6 @@ extern const GUID IID_IMediaEvent;
 extern const GUID IID_ISampleGrabber;
 extern const GUID MEDIASUBTYPE_RGB32;
 extern const GUID MEDIATYPE_Video;
-extern D3D_STATE data_5b36f4;
 extern int texture_formats[];
 extern int sound_volume_table[256];
 extern LONG WINAPI CoInitialize(LPVOID reserved);
@@ -509,7 +501,7 @@ int func_4262a0(char *filename, int loop)
 	char_to_wchar(movie_filename, (unsigned char *)filename);
 	if (!movie_graph)
 		CoCreateInstance(&CLSID_FilterGraph, NULL, CLSCTX_INPROC_SERVER, &IID_IGraphBuilder, (void **)&movie_graph);
-	if (data_5b36f4.maximum_texture_width == 256 && data_5b36f4.maximum_texture_height == 256)
+	if (d3d.maximum_texture_width == 256 && d3d.maximum_texture_height == 256)
 		movie_screen_split = 1;
 	safe_strcpy(name, sizeof(name), filename);
 	if (strcmp(strlwr(&name[strlen(name) - 3]), "avi") == 0)

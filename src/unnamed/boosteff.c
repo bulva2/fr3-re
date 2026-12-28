@@ -10,6 +10,7 @@
 #include <effwrap.h>
 #include <ui_sys.h>
 #include <winsize.h>
+#include <d3dinfo.h>
 
 #define PI 3.14159265359
 #define NUMBER_OF_RAYS 32
@@ -51,7 +52,6 @@ typedef struct
 } BOOST_VERTEX;
 
 extern int application_video_height;
-extern int data_5b3704;
 extern int func_4144f0(void);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void func_416a90(int a);
@@ -105,8 +105,8 @@ void draw_boost_rays(void);
 // FUNCTION: 0x45ce10
 void initialise_boost_effect(void)
 {
-	unsigned short *indices;
 	unsigned int loop;
+	unsigned short *indices;
 	int index;
 
 	switch (func_4144f0())
@@ -115,7 +115,7 @@ void initialise_boost_effect(void)
 		case 2:
 			return;
 	}
-	if (!data_5b3704)
+	if (!d3d.target)
 		return;
 	boost_effect_pool = create_memory_pool("3D Boost Effect");
 	boost_rays = safe_malloc_aligned_memory(boost_effect_pool, NUMBER_OF_RAYS * sizeof(BOOST_RAY), 128);

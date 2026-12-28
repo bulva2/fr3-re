@@ -65,9 +65,9 @@ typedef struct
 extern int main_screen;
 extern SCREEN *data_58cf68;						/* the current screen */
 extern int data_58c968;							/* text is drawn at all (FR2: global_draw_text_flag) */
-extern int data_5b6684;							/* set: a character's u2 has no extra pixel (d3d.c) */
-extern int data_5b6694;							/* the largest texture */
-extern int data_5b6698;
+extern int d3d_texture_coordinates_exact;							/* set: a character's u2 has no extra pixel (d3d.c) */
+extern int d3d_maximum_texture_height;							/* the largest texture */
+extern int d3d_maximum_texture_width;
 extern RGB_COLOUR current_font_colour;
 
 extern int get_font_system_initialised(void);
@@ -256,10 +256,10 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 			texture_width += texture_width;
 	}
 	number_of_screens = 1;
-	if (texture_width > data_5b6698 || texture_height > data_5b6694)
+	if (texture_width > d3d_maximum_texture_width || texture_height > d3d_maximum_texture_height)
 	{
-		texture_width = CLAMP(texture_width, 0, data_5b6698);
-		texture_height = CLAMP(texture_height, 0, data_5b6694);
+		texture_width = CLAMP(texture_width, 0, d3d_maximum_texture_width);
+		texture_height = CLAMP(texture_height, 0, d3d_maximum_texture_height);
 		number_of_screens = number_of_characters / ((texture_width / new_font->font_width) * (texture_height / new_font->font_height)) + 1;
 	}
 	new_font->screens = safe_malloc_aligned_memory(font_system_memory_pool, number_of_screens * sizeof(SCREEN *), 0);
@@ -364,7 +364,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		new_char->u1 = u;
 		new_char->v1 = v;
 		new_char->valid = 1;
-		if (data_5b6684)
+		if (d3d_texture_coordinates_exact)
 		{
 			new_char->u2 = u + (float)character_width / (float)texture_width;
 			new_char->v2 = v + (float)character_height / (float)texture_height;

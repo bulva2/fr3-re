@@ -6,8 +6,10 @@
 #include <dxerror.h>
 #include <winmain.h>
 #include <winsize.h>
-#include <d3dvert.h>
 #include <d3dwrap.h>
+#include <d3dinfo.h>
+#include <gamepool.h>
+#include <d3dvert.h>
 
 typedef struct
 {
@@ -49,16 +51,32 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 };
 
-extern D3D_DEVICE *data_5b36f4;
+D3D_INFO d3d;
+D3D_BUFFER_SLOT triangle_slots[128];
+D3D_BUFFER_SLOT point_slots[128];
+D3D_BUFFER_SLOT line_slots[16];
+D3D_BUFFER_SLOT *triangle_slot;
+D3D_BUFFER_SLOT *point_slot;
+D3D_BUFFER_SLOT *line_slot;
+D3D_BUFFER *unused_vertex_buffer;
+int unused_d3d_9;		/* nothing uses the variables called unused */
+int unused_d3d_8;
+int unused_d3d_5;
+int unused_d3d_4;
+int points_drawn;		/* cleared for every scene, never read; the names are a guess */
+int d3d_texture_coordinates_exact;		/* no half pixel taken off, texfont.c */
+int d3d_texture_video_memory;
+int d3d_minimum_texture_width;
+int unused_d3d_53;
+int d3d_maximum_texture_height;
+int d3d_maximum_texture_width;
+int unused_d3d_63;
+int d3d_minimum_texture_height;
+int unused_d3d_138;
+int triangles_drawn;
+int unused_d3d_39;
+
 extern int data_58c850;
-extern int data_5b6680;
-extern int data_5b6684;
-extern int data_5b6688;
-extern int data_5b668c;
-extern int data_5b6694;
-extern int data_5b6698;
-extern int data_5b66a0;
-extern int data_5b66a8;
 
 extern void func_414eb0(void);
 extern void func_414f20(void);
@@ -110,9 +128,7 @@ int func_4145c0(void)
 	long result;
 
 	memset(&caps, 0, sizeof(caps));
-	/* a dead store, but it gives the original's registers */
-	result = (long)data_5b36f4;
-	result = data_5b36f4->lpVtbl->GetDeviceCaps(data_5b36f4, &caps);
+	result = d3d.device->lpVtbl->GetDeviceCaps(d3d.device, &caps);
 	if (result < 0)
 	{
 #line 285 "\modules5\graphics\pc\d3d.c"
@@ -126,7 +142,7 @@ int func_4145c0(void)
 	viewport.Height = application_video_height;
 	viewport.MinZ = 0.0f;
 	viewport.MaxZ = 1.0f;
-	result = data_5b36f4->lpVtbl->SetViewport(data_5b36f4, &viewport);
+	result = d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 	if (result < 0)
 		return 0;
 	initialise_d3d_state();
@@ -140,63 +156,63 @@ void func_4146a0(void)
 {
 	int i;
 
-	if (!data_5b36f4)
+	if (!d3d.device)
 		return;
 	for (i = 0; i < 128; i++)
 	{
-		if (data_5b37a0[i].vertex_data)
-			data_5b37a0[i].vertices->lpVtbl->Unlock(data_5b37a0[i].vertices);
-		if (data_5b37a0[i].index_data)
-			data_5b37a0[i].indices->lpVtbl->Unlock(data_5b37a0[i].indices);
-		if (data_5b37a0[i].vertices)
-			release_d3d_vertex_buffer(data_5b37a0[i].vertices);
-		if (data_5b37a0[i].indices)
-			release_d3d_index_buffer(data_5b37a0[i].indices);
-		data_5b37a0[i].vertices = 0;
-		data_5b37a0[i].indices = 0;
-		data_5b37a0[i].vertex_data = 0;
-		data_5b37a0[i].key.data_0 = 0;
-		data_5b37a0[i].key.data_4 = 0;
-		data_5b37a0[i].vertex_count = 0;
-		data_5b37a0[i].index_count = 0;
+		if (triangle_slots[i].vertex_data)
+			triangle_slots[i].vertices->lpVtbl->Unlock(triangle_slots[i].vertices);
+		if (triangle_slots[i].index_data)
+			triangle_slots[i].indices->lpVtbl->Unlock(triangle_slots[i].indices);
+		if (triangle_slots[i].vertices)
+			release_d3d_vertex_buffer(triangle_slots[i].vertices);
+		if (triangle_slots[i].indices)
+			release_d3d_index_buffer(triangle_slots[i].indices);
+		triangle_slots[i].vertices = 0;
+		triangle_slots[i].indices = 0;
+		triangle_slots[i].vertex_data = 0;
+		triangle_slots[i].key.data_0 = 0;
+		triangle_slots[i].key.data_4 = 0;
+		triangle_slots[i].vertex_count = 0;
+		triangle_slots[i].index_count = 0;
 	}
 	for (i = 0; i < 128; i++)
 	{
-		if (data_5b4da0[i].vertex_data)
-			data_5b4da0[i].vertices->lpVtbl->Unlock(data_5b4da0[i].vertices);
-		if (data_5b4da0[i].index_data)
-			data_5b4da0[i].indices->lpVtbl->Unlock(data_5b4da0[i].indices);
-		if (data_5b4da0[i].vertices)
-			release_d3d_vertex_buffer(data_5b4da0[i].vertices);
-		if (data_5b4da0[i].indices)
-			release_d3d_index_buffer(data_5b4da0[i].indices);
-		data_5b4da0[i].vertices = 0;
-		data_5b4da0[i].indices = 0;
-		data_5b4da0[i].vertex_data = 0;
-		data_5b4da0[i].key.data_0 = 0;
-		data_5b4da0[i].key.data_4 = 0;
-		data_5b4da0[i].vertex_count = 0;
-		data_5b4da0[i].index_count = 0;
+		if (point_slots[i].vertex_data)
+			point_slots[i].vertices->lpVtbl->Unlock(point_slots[i].vertices);
+		if (point_slots[i].index_data)
+			point_slots[i].indices->lpVtbl->Unlock(point_slots[i].indices);
+		if (point_slots[i].vertices)
+			release_d3d_vertex_buffer(point_slots[i].vertices);
+		if (point_slots[i].indices)
+			release_d3d_index_buffer(point_slots[i].indices);
+		point_slots[i].vertices = 0;
+		point_slots[i].indices = 0;
+		point_slots[i].vertex_data = 0;
+		point_slots[i].key.data_0 = 0;
+		point_slots[i].key.data_4 = 0;
+		point_slots[i].vertex_count = 0;
+		point_slots[i].index_count = 0;
 	}
 	for (i = 0; i < 16; i++)
 	{
-		if (data_5b63a0[i].vertices)
-			release_d3d_vertex_buffer(data_5b63a0[i].vertices);
+		if (line_slots[i].vertices)
+			release_d3d_vertex_buffer(line_slots[i].vertices);
 		/* Razorworks: tests the vertex buffer again before releasing the index buffer */
-		if (data_5b63a0[i].vertices)
-			release_d3d_index_buffer(data_5b63a0[i].indices);
-		data_5b63a0[i].vertices = 0;
-		data_5b63a0[i].indices = 0;
-		data_5b63a0[i].vertex_data = 0;
-		data_5b63a0[i].key.data_0 = 0;
-		data_5b63a0[i].key.data_4 = 0;
-		data_5b63a0[i].vertex_count = 0;
-		data_5b63a0[i].index_count = 0;
+		if (line_slots[i].vertices)
+			release_d3d_index_buffer(line_slots[i].indices);
+		line_slots[i].vertices = 0;
+		line_slots[i].indices = 0;
+		line_slots[i].vertex_data = 0;
+		line_slots[i].key.data_0 = 0;
+		line_slots[i].key.data_4 = 0;
+		line_slots[i].vertex_count = 0;
+		line_slots[i].index_count = 0;
 	}
-	if (data_5b666c)
+	if (unused_vertex_buffer)
 	{
-		release_d3d_vertex_buffer(data_5b666c);
-		data_5b666c = 0;
+		release_d3d_vertex_buffer(unused_vertex_buffer);
+		unused_vertex_buffer = 0;
 	}
 }
 
@@ -209,51 +225,51 @@ void func_414840(void)
 
 	for (i = 0; i < 128; i++)
 	{
-		data_5b37a0[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
-		data_5b37a0[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
-		data_5b37a0[i].vertex_data = 0;
-		data_5b37a0[i].index_data = 0;
-		data_5b37a0[i].key.data_0 = 0;
-		data_5b37a0[i].vertex_count = 0;
-		data_5b37a0[i].index_count = 0;
+		triangle_slots[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
+		triangle_slots[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
+		triangle_slots[i].vertex_data = 0;
+		triangle_slots[i].index_data = 0;
+		triangle_slots[i].key.data_0 = 0;
+		triangle_slots[i].vertex_count = 0;
+		triangle_slots[i].index_count = 0;
 	}
 	for (i = 0; i < 128; i++)
 	{
-		data_5b4da0[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
-		data_5b4da0[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
-		data_5b4da0[i].vertex_data = 0;
-		data_5b4da0[i].index_data = 0;
-		data_5b4da0[i].key.data_0 = 0;
-		data_5b4da0[i].vertex_count = 0;
-		data_5b4da0[i].index_count = 0;
+		point_slots[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
+		point_slots[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
+		point_slots[i].vertex_data = 0;
+		point_slots[i].index_data = 0;
+		point_slots[i].key.data_0 = 0;
+		point_slots[i].vertex_count = 0;
+		point_slots[i].index_count = 0;
 	}
 	for (i = 0; i < 16; i++)
 	{
-		data_5b63a0[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
-		data_5b63a0[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
-		data_5b63a0[i].vertex_data = 0;
-		data_5b63a0[i].index_data = 0;
-		data_5b63a0[i].key.data_0 = 0;
-		data_5b63a0[i].vertex_count = 0;
-		data_5b63a0[i].index_count = 0;
+		line_slots[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
+		line_slots[i].vertices = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
+		line_slots[i].vertex_data = 0;
+		line_slots[i].index_data = 0;
+		line_slots[i].key.data_0 = 0;
+		line_slots[i].vertex_count = 0;
+		line_slots[i].index_count = 0;
 	}
-	data_5b666c = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
-	data_5b6660 = 0;
-	data_5b6668 = 0;
+	unused_vertex_buffer = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
+	triangle_slot = 0;
+	line_slot = 0;
 }
 
 // FUNCTION: 0x4149d0
 void func_4149d0(D3DCAPS9 *caps)
 {
-	data_5b6688 = (caps->DevCaps & 0x200) != 0;
+	d3d_texture_video_memory = (caps->DevCaps & 0x200) != 0;
 	data_58c970 = (caps->DevCaps & 0x4000) == 0;
 	if (data_58c95c)
 		data_58c970 = 0;
-	data_5b668c = 4;
-	data_5b66a0 = 4;
-	data_5b6698 = caps->MaxTextureWidth;
-	data_5b6684 = 0;
-	data_5b6694 = caps->MaxTextureHeight;
+	d3d_minimum_texture_width = 4;
+	d3d_minimum_texture_height = 4;
+	d3d_maximum_texture_width = caps->MaxTextureWidth;
+	d3d_texture_coordinates_exact = 0;
+	d3d_maximum_texture_height = caps->MaxTextureHeight;
 }
 
 // FUNCTION: 0x414a40
@@ -270,24 +286,24 @@ void func_414a50(void)
 void func_414a60(void)
 {
 	func_4146a0();
-	if (data_5b36f4)
+	if (d3d.device)
 	{
-		data_5b36f4->lpVtbl->Release(data_5b36f4);
-		data_5b36f4 = 0;
+		d3d.device->lpVtbl->Release(d3d.device);
+		d3d.device = 0;
 	}
 }
 
 // FUNCTION: 0x414a90
 int func_414a90(void)
 {
-	data_5b66a8 = 0;
-	data_5b6680 = 0;
-	if (!data_5b36f4 || !data_58c850)
+	points_drawn = 0;
+	triangles_drawn = 0;
+	if (!d3d.device || !data_58c850)
 		return 0;
 	func_414eb0();
-	if (data_5b36f4->lpVtbl->BeginScene(data_5b36f4) < 0)
+	if (d3d.device->lpVtbl->BeginScene(d3d.device) < 0)
 	{
-		data_5b36f4->lpVtbl->EndScene(data_5b36f4);
+		d3d.device->lpVtbl->EndScene(d3d.device);
 		return 0;
 	}
 	set_d3d_alpha_fog_zbuffer(0, 1, 1, 1);
@@ -298,12 +314,12 @@ int func_414a90(void)
 // FUNCTION: 0x414b10
 int func_414b10(void)
 {
-	if (!data_5b36f4)
+	if (!d3d.device)
 		return 0;
 	func_414f20();
 	func_415180();
 	func_4152f0();
-	if (data_5b36f4->lpVtbl->EndScene(data_5b36f4) < 0)
+	if (d3d.device->lpVtbl->EndScene(d3d.device) < 0)
 		return 0;
 	data_58c968 = 0;
 	return 1;
@@ -329,7 +345,7 @@ void func_414b60(void)
 		data_58c974 = 0;
 	}
 	for (i = 0; i < 64; i++)
-		data_5b37a0[i].priority = first;
+		triangle_slots[i].priority = first;
 	for (; i < 128; i++)
-		data_5b37a0[i].priority = second;
+		triangle_slots[i].priority = second;
 }

@@ -7,6 +7,7 @@
 #include <d3dvert.h>
 #include <d3dwrap.h>
 #include <pshader.h>
+#include <d3dinfo.h>
 
 #define NO_LIMIT -999
 #define MAXIMUM_TEXTURE_STAGES 8
@@ -174,14 +175,6 @@ typedef struct D3D_DEVICE
 /* known members only */
 typedef struct
 {
-	D3D_DEVICE *device;
-	char unknown_4[0x5c];
-	int destination_alpha;
-} D3D_STATE;
-
-/* known members only */
-typedef struct
-{
 	char unknown_0[11];
 	unsigned char unknown_b_0 : 3;
 	unsigned char u_clamped : 1;
@@ -340,7 +333,6 @@ D3D_STATE_NAME d3d_sampler_state_names[] =
 };
 int number_of_d3d_sampler_state_names = sizeof(d3d_sampler_state_names) / sizeof(D3D_STATE_NAME);
 
-extern D3D_STATE data_5b36f4;
 extern float fog_end;
 extern RGB_COLOUR fog_colour;
 extern float fog_minimum;
@@ -399,10 +391,10 @@ void initialise_d3d_state(void)
 	float a;
 	D3DMATERIAL9 material;
 
-	if (!data_5b36f4.device)
+	if (!d3d.device)
 		return;
 
-	data_5b36f4.device->lpVtbl->BeginScene(data_5b36f4.device);
+	d3d.device->lpVtbl->BeginScene(d3d.device);
 	reset_d3d_light();
 	force_d3d_render_state(D3DRS_VERTEXBLEND, 0);
 	force_d3d_render_state(D3DRS_CLIPPLANEENABLE, 0);
@@ -490,7 +482,7 @@ void initialise_d3d_state(void)
 	force_d3d_render_state(D3DRS_SPECULARMATERIALSOURCE, 0);
 	force_d3d_render_state(D3DRS_EMISSIVEMATERIALSOURCE, 0);
 
-	if (data_5b36f4.destination_alpha)
+	if (d3d.colour_write)
 		force_d3d_render_state(D3DRS_COLORWRITEENABLE, 7);
 	else
 		force_d3d_render_state(D3DRS_COLORWRITEENABLE, 0xf);
@@ -503,7 +495,7 @@ void initialise_d3d_state(void)
 		force_d3d_stream(count, NULL, 0);
 
 	for (count = 0; count < MAXIMUM_LIGHTS; count++)
-		data_5b36f4.device->lpVtbl->LightEnable(data_5b36f4.device, count, 0);
+		d3d.device->lpVtbl->LightEnable(d3d.device, count, 0);
 
 	r = diffuse_colour.r / 255.0f;
 	g = diffuse_colour.g / 255.0f;
@@ -533,8 +525,8 @@ void initialise_d3d_state(void)
 	material.specular.b = b;
 	material.specular.a = 1.0f;
 	material.power = specular_colour.a;
-	data_5b36f4.device->lpVtbl->SetMaterial(data_5b36f4.device, &material);
-	data_5b36f4.device->lpVtbl->EndScene(data_5b36f4.device);
+	d3d.device->lpVtbl->SetMaterial(d3d.device, &material);
+	d3d.device->lpVtbl->EndScene(d3d.device);
 }
 
 /* source uncertain: the local copy of a parameter (also in the two material functions) only moves registers */
@@ -736,7 +728,7 @@ void set_d3d_material(unsigned long diffuse, unsigned long specular)
 	material.specular.b = b;
 	material.specular.a = 1.0f;
 	material.power = specular_colour.a;
-	data_5b36f4.device->lpVtbl->SetMaterial(data_5b36f4.device, &material);
+	d3d.device->lpVtbl->SetMaterial(d3d.device, &material);
 }
 
 }
@@ -784,7 +776,7 @@ void set_d3d_emissive_material(RGB_COLOUR emissive)
 	material.emissive.b = b;
 	material.emissive.a = a;
 	material.power = 10.0f;
-	data_5b36f4.device->lpVtbl->SetMaterial(data_5b36f4.device, &material);
+	d3d.device->lpVtbl->SetMaterial(d3d.device, &material);
 }
 
 // FUNCTION: 0x416160
@@ -836,7 +828,7 @@ void force_d3d_indices(D3D_BUFFER *indices, int base_vertex)
 {
 	d3d_index_buffer.buffer = indices;
 	d3d_index_buffer.base_vertex = base_vertex;
-	data_5b36f4.device->lpVtbl->SetIndices(data_5b36f4.device, indices);
+	d3d.device->lpVtbl->SetIndices(d3d.device, indices);
 }
 
 // FUNCTION: 0x416300
@@ -844,7 +836,7 @@ void force_d3d_vertex_format(int vertex_format)
 {
 	d3d_fvf = vertex_format;
 	current_vertex_declaration = -1;
-	data_5b36f4.device->lpVtbl->SetFVF(data_5b36f4.device, vertex_format);
+	d3d.device->lpVtbl->SetFVF(d3d.device, vertex_format);
 }
 
 // FUNCTION: 0x416330
@@ -852,7 +844,7 @@ void force_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size)
 {
 	d3d_streams[stream].buffer = vertices;
 	d3d_streams[stream].stride = vertex_size;
-	data_5b36f4.device->lpVtbl->SetStreamSource(data_5b36f4.device, stream, vertices, 0, vertex_size);
+	d3d.device->lpVtbl->SetStreamSource(d3d.device, stream, vertices, 0, vertex_size);
 }
 
 // FUNCTION: 0x416360
@@ -862,7 +854,7 @@ void force_d3d_render_state(int state, unsigned long value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetRenderState(data_5b36f4.device, state, value);
+	d3d.device->lpVtbl->SetRenderState(d3d.device, state, value);
 }
 
 // FUNCTION: 0x416390
@@ -872,7 +864,7 @@ void force_d3d_float_render_state(int state, float value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetRenderState(data_5b36f4.device, state, *(unsigned long *)&value);
+	d3d.device->lpVtbl->SetRenderState(d3d.device, state, *(unsigned long *)&value);
 }
 
 // FUNCTION: 0x4163d0
@@ -882,7 +874,7 @@ void force_d3d_texture(int stage, void *texture)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetTexture(data_5b36f4.device, stage, texture);
+	d3d.device->lpVtbl->SetTexture(d3d.device, stage, texture);
 }
 
 // FUNCTION: 0x416400
@@ -891,7 +883,7 @@ void force_d3d_sampler_state(int stage, int state, unsigned long value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetSamplerState(data_5b36f4.device, stage, state, value);
+	d3d.device->lpVtbl->SetSamplerState(d3d.device, stage, state, value);
 	current_sampler_states[stage][state] = value;
 }
 
@@ -901,7 +893,7 @@ void force_d3d_texture_stage_state(int stage, int state, unsigned long value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetTextureStageState(data_5b36f4.device, stage, state, value);
+	d3d.device->lpVtbl->SetTextureStageState(d3d.device, stage, state, value);
 	d3d_stage_states[stage][state] = value;
 }
 
@@ -913,7 +905,7 @@ void set_d3d_indices(D3D_BUFFER *indices, int base_vertex)
 
 	d3d_index_buffer.buffer = indices;
 	d3d_index_buffer.base_vertex = base_vertex;
-	data_5b36f4.device->lpVtbl->SetIndices(data_5b36f4.device, indices);
+	d3d.device->lpVtbl->SetIndices(d3d.device, indices);
 }
 
 // FUNCTION: 0x4164b0
@@ -924,7 +916,7 @@ void set_d3d_vertex_format(int vertex_format)
 
 	d3d_fvf = vertex_format;
 	current_vertex_declaration = -1;
-	data_5b36f4.device->lpVtbl->SetFVF(data_5b36f4.device, vertex_format);
+	d3d.device->lpVtbl->SetFVF(d3d.device, vertex_format);
 }
 
 // FUNCTION: 0x4164e0
@@ -935,7 +927,7 @@ void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size)
 
 	d3d_streams[stream].buffer = vertices;
 	d3d_streams[stream].stride = vertex_size;
-	data_5b36f4.device->lpVtbl->SetStreamSource(data_5b36f4.device, stream, vertices, 0, vertex_size);
+	d3d.device->lpVtbl->SetStreamSource(d3d.device, stream, vertices, 0, vertex_size);
 }
 
 // FUNCTION: 0x416530
@@ -947,7 +939,7 @@ void set_d3d_render_state(int state, unsigned long value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetRenderState(data_5b36f4.device, state, value);
+	d3d.device->lpVtbl->SetRenderState(d3d.device, state, value);
 	d3d_render_states[state] = value;
 }
 
@@ -960,7 +952,7 @@ void set_d3d_float_render_state(int state, float value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetRenderState(data_5b36f4.device, state, *(unsigned long *)&value);
+	d3d.device->lpVtbl->SetRenderState(d3d.device, state, *(unsigned long *)&value);
 	d3d_render_states[state] = *(unsigned long *)&value;
 }
 
@@ -973,7 +965,7 @@ void set_d3d_texture(int stage, void *texture)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetTexture(data_5b36f4.device, stage, texture);
+	d3d.device->lpVtbl->SetTexture(d3d.device, stage, texture);
 	textures[stage] = texture;
 }
 
@@ -986,7 +978,7 @@ void set_d3d_sampler_state(int stage, int state, unsigned long value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetSamplerState(data_5b36f4.device, stage, state, value);
+	d3d.device->lpVtbl->SetSamplerState(d3d.device, stage, state, value);
 	current_sampler_states[stage][state] = value;
 }
 
@@ -999,7 +991,7 @@ void set_d3d_texture_stage_state(int stage, int state, unsigned long value)
 	func_414f20();
 	func_415050();
 	func_415180();
-	data_5b36f4.device->lpVtbl->SetTextureStageState(data_5b36f4.device, stage, state, value);
+	d3d.device->lpVtbl->SetTextureStageState(d3d.device, stage, state, value);
 	d3d_stage_states[stage][state] = value;
 }
 
@@ -1009,7 +1001,7 @@ int set_d3d_render_state_without_flush(int state, unsigned long value)
 	if (value == d3d_render_states[state])
 		return 0;
 
-	data_5b36f4.device->lpVtbl->SetRenderState(data_5b36f4.device, state, value);
+	d3d.device->lpVtbl->SetRenderState(d3d.device, state, value);
 	d3d_render_states[state] = value;
 	return 1;
 }
@@ -1020,7 +1012,7 @@ void set_d3d_float_render_state_without_flush(int state, float value)
 	if (d3d_render_states[state] == *(unsigned long *)&value)
 		return;
 
-	data_5b36f4.device->lpVtbl->SetRenderState(data_5b36f4.device, state, *(unsigned long *)&value);
+	d3d.device->lpVtbl->SetRenderState(d3d.device, state, *(unsigned long *)&value);
 	d3d_render_states[state] = *(unsigned long *)&value;
 }
 
@@ -1041,7 +1033,7 @@ void set_d3d_texture_without_flush(int stage, TEXTURE *texture)
 		int mipmap_filter;
 		int u_address;
 
-		data_5b36f4.device->lpVtbl->SetTexture(data_5b36f4.device, stage, d3d_texture);
+		d3d.device->lpVtbl->SetTexture(d3d.device, stage, d3d_texture);
 		textures[stage] = d3d_texture;
 		u_address = texture->u_clamped ? 3 : 1;
 		v_address = texture->v_clamped ? 3 : 1;
@@ -1061,7 +1053,7 @@ void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long val
 	if (value == current_sampler_states[stage][state])
 		return;
 
-	data_5b36f4.device->lpVtbl->SetSamplerState(data_5b36f4.device, stage, state, value);
+	d3d.device->lpVtbl->SetSamplerState(d3d.device, stage, state, value);
 	current_sampler_states[stage][state] = value;
 }
 
@@ -1071,7 +1063,7 @@ void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned lo
 	if (value == d3d_stage_states[stage][state])
 		return;
 
-	data_5b36f4.device->lpVtbl->SetTextureStageState(data_5b36f4.device, stage, state, value);
+	d3d.device->lpVtbl->SetTextureStageState(d3d.device, stage, state, value);
 	d3d_stage_states[stage][state] = value;
 }
 
@@ -1080,7 +1072,7 @@ unsigned long get_d3d_render_state(int state)
 {
 	unsigned long value;
 
-	data_5b36f4.device->lpVtbl->GetRenderState(data_5b36f4.device, state, &value);
+	d3d.device->lpVtbl->GetRenderState(d3d.device, state, &value);
 	return value;
 }
 
@@ -1171,7 +1163,7 @@ void read_d3d_states(void)
 		unsigned long value;
 
 		state = d3d_render_state_names[count].state;
-		data_5b36f4.device->lpVtbl->GetRenderState(data_5b36f4.device, state, &value);
+		d3d.device->lpVtbl->GetRenderState(d3d.device, state, &value);
 	}
 
 	for (stage = 0; stage < 4; stage++)
@@ -1181,7 +1173,7 @@ void read_d3d_states(void)
 			unsigned long value;
 
 			state = d3d_texture_stage_state_names[count].state;
-			data_5b36f4.device->lpVtbl->GetTextureStageState(data_5b36f4.device, stage, state, &value);
+			d3d.device->lpVtbl->GetTextureStageState(d3d.device, stage, state, &value);
 		}
 	}
 }

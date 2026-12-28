@@ -30,18 +30,18 @@ D3D_VERTEX *func_416aa0(D3D_DRAW_ITEM *list, int *count)
 	for (number = 0; list; number++)
 		list = list->next;
 	*count = number;
-	if (!data_5b6660)
+	if (!triangle_slot)
 	{
 		func_415180();
 		func_416bb0();
 	}
-	while (data_5b6660->vertex_count + number >= D3D_SLOT_VERTICES)
+	while (triangle_slot->vertex_count + number >= D3D_SLOT_VERTICES)
 	{
-		func_414f60(data_5b6660);
-		data_5b6660 = 0;
+		func_414f60(triangle_slot);
+		triangle_slot = 0;
 		func_416bb0();
 	}
-	return &data_5b6660->vertex_data[data_5b6660->vertex_count];
+	return &triangle_slot->vertex_data[triangle_slot->vertex_count];
 }
 
 // FUNCTION: 0x416b00
@@ -52,34 +52,34 @@ D3D_VERTEX *func_416b00(D3D_DRAW_ITEM *list, int *count)
 	for (number = 0; list; number++)
 		list = list->next;
 	*count = number;
-	if (!data_5b6664)
+	if (!point_slot)
 	{
 		func_415180();
 		func_416d60();
 	}
-	while (data_5b6664->vertex_count + number >= D3D_SLOT_VERTICES)
+	while (point_slot->vertex_count + number >= D3D_SLOT_VERTICES)
 	{
-		func_415090(data_5b6664);
-		data_5b6664 = 0;
+		func_415090(point_slot);
+		point_slot = 0;
 		func_416d60();
 	}
-	return &data_5b6664->vertex_data[data_5b6664->vertex_count];
+	return &point_slot->vertex_data[point_slot->vertex_count];
 }
 
 // FUNCTION: 0x416b60
 D3D_VERTEX *func_416b60(void)
 {
-	if (!data_5b6668)
+	if (!line_slot)
 	{
 		func_414f20();
 		func_416f10();
 	}
-	while (data_5b6668->vertex_count + 2 >= D3D_SLOT_VERTICES)
+	while (line_slot->vertex_count + 2 >= D3D_SLOT_VERTICES)
 	{
 		func_415180();
 		func_416f10();
 	}
-	return &data_5b6668->vertex_data[data_5b6668->vertex_count];
+	return &line_slot->vertex_data[line_slot->vertex_count];
 }
 
 /* source uncertain (docs/uncertain-matches.md): the null tests of the slot after it is found. */
@@ -97,23 +97,23 @@ void func_416bb0(void)
 	get_d3d_texture_key(&key);
 	for (i = 0; i < 128; i++)
 	{
-		if (data_5b37a0[i].vertex_data)
+		if (triangle_slots[i].vertex_data)
 		{
-			if (data_5b37a0[i].key.data_0 == key.data_0)
+			if (triangle_slots[i].key.data_0 == key.data_0)
 			{
 				index = i;
 				found = 1;
 				break;
 			}
-			if (data_5b37a0[i].vertex_count > largest)
+			if (triangle_slots[i].vertex_count > largest)
 			{
 				largest_index = i;
-				largest = data_5b37a0[i].vertex_count;
+				largest = triangle_slots[i].vertex_count;
 			}
 		}
 		else if (candidate == -1)
 			candidate = i;
-		else if (data_5b37a0[i].priority > data_5b37a0[candidate].priority)
+		else if (triangle_slots[i].priority > triangle_slots[candidate].priority)
 			candidate = i;
 	}
 	if (!found)
@@ -122,33 +122,33 @@ void func_416bb0(void)
 			index = candidate;
 		else
 		{
-			func_414f60(&data_5b37a0[largest_index]);
+			func_414f60(&triangle_slots[largest_index]);
 			index = largest_index;
 		}
 	}
-	data_5b6660 = &data_5b37a0[index];
-	if (!data_5b6660->vertex_data)
+	triangle_slot = &triangle_slots[index];
+	if (!triangle_slot->vertex_data)
 	{
-		if (data_5b6660)
-			data_5b6660->vertex_count = 0;
-		data_5b6660->index_count = 0;
-		if (data_5b6660)
+		if (triangle_slot)
+			triangle_slot->vertex_count = 0;
+		triangle_slot->index_count = 0;
+		if (triangle_slot)
 		{
-			data_5b6660->key.data_0 = key.data_0;
-			data_5b6660->key.data_4 = key.data_4;
+			triangle_slot->key.data_0 = key.data_0;
+			triangle_slot->key.data_4 = key.data_4;
 		}
-		data_5b6660->vertex_data = lock_d3d_vertex_buffer(data_5b6660->vertices, 0, 0x2f40, 0);
-		if (data_5b6660)
+		triangle_slot->vertex_data = lock_d3d_vertex_buffer(triangle_slot->vertices, 0, 0x2f40, 0);
+		if (triangle_slot)
 		{
-			if (IsBadHugeWritePtr(data_5b6660->vertex_data, 0x2f40))
+			if (IsBadHugeWritePtr(triangle_slot->vertex_data, 0x2f40))
 			{
 #line 221 "\modules5\graphics\pc\d3dvert.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("d3d returned an invalid pointer to vertices");
 			}
 		}
-		data_5b6660->index_data = lock_d3d_index_buffer(data_5b6660->indices, 0, 0x1000, 0);
-		if (IsBadHugeWritePtr(data_5b6660->index_data, 0x1000))
+		triangle_slot->index_data = lock_d3d_index_buffer(triangle_slot->indices, 0, 0x1000, 0);
+		if (IsBadHugeWritePtr(triangle_slot->index_data, 0x1000))
 		{
 #line 230 "\modules5\graphics\pc\d3dvert.c"
 			set_error_location(__FILE__, __LINE__, 0);
@@ -172,23 +172,23 @@ void func_416d60(void)
 	get_d3d_texture_key(&key);
 	for (i = 0; i < 128; i++)
 	{
-		if (data_5b4da0[i].vertex_data)
+		if (point_slots[i].vertex_data)
 		{
-			if (data_5b4da0[i].key.data_0 == key.data_0)
+			if (point_slots[i].key.data_0 == key.data_0)
 			{
 				index = i;
 				found = 1;
 				break;
 			}
-			if (data_5b4da0[i].vertex_count > largest)
+			if (point_slots[i].vertex_count > largest)
 			{
 				largest_index = i;
-				largest = data_5b4da0[i].vertex_count;
+				largest = point_slots[i].vertex_count;
 			}
 		}
 		else if (candidate == -1)
 			candidate = i;
-		else if (data_5b4da0[i].priority > data_5b4da0[candidate].priority)
+		else if (point_slots[i].priority > point_slots[candidate].priority)
 			candidate = i;
 	}
 	if (!found)
@@ -197,33 +197,33 @@ void func_416d60(void)
 			index = candidate;
 		else
 		{
-			func_415090(&data_5b4da0[largest_index]);
+			func_415090(&point_slots[largest_index]);
 			index = largest_index;
 		}
 	}
-	data_5b6664 = &data_5b4da0[index];
-	if (!data_5b6664->vertex_data)
+	point_slot = &point_slots[index];
+	if (!point_slot->vertex_data)
 	{
-		if (data_5b6664)
-			data_5b6664->vertex_count = 0;
-		data_5b6664->index_count = 0;
-		if (data_5b6664)
+		if (point_slot)
+			point_slot->vertex_count = 0;
+		point_slot->index_count = 0;
+		if (point_slot)
 		{
-			data_5b6664->key.data_0 = key.data_0;
-			data_5b6664->key.data_4 = key.data_4;
+			point_slot->key.data_0 = key.data_0;
+			point_slot->key.data_4 = key.data_4;
 		}
-		data_5b6664->vertex_data = lock_d3d_vertex_buffer(data_5b6664->vertices, 0, 0x2f40, 0);
-		if (data_5b6664)
+		point_slot->vertex_data = lock_d3d_vertex_buffer(point_slot->vertices, 0, 0x2f40, 0);
+		if (point_slot)
 		{
-			if (IsBadHugeWritePtr(data_5b6664->vertex_data, 0x2f40))
+			if (IsBadHugeWritePtr(point_slot->vertex_data, 0x2f40))
 			{
 #line 335 "\modules5\graphics\pc\d3dvert.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("d3d returned an invalid pointer to vertices");
 			}
 		}
-		data_5b6664->index_data = lock_d3d_index_buffer(data_5b6664->indices, 0, 0x1000, 0);
-		if (IsBadHugeWritePtr(data_5b6664->index_data, 0x1000))
+		point_slot->index_data = lock_d3d_index_buffer(point_slot->indices, 0, 0x1000, 0);
+		if (IsBadHugeWritePtr(point_slot->index_data, 0x1000))
 		{
 #line 344 "\modules5\graphics\pc\d3dvert.c"
 			set_error_location(__FILE__, __LINE__, 0);
@@ -243,30 +243,30 @@ void func_416f10(void)
 
 	for (i = 0; i < 16; i++)
 	{
-		if (!data_5b63a0[i].vertex_data)
+		if (!line_slots[i].vertex_data)
 		{
 			index = i;
 			found = 1;
 			break;
 		}
-		if (data_5b63a0[i].vertex_count > largest)
+		if (line_slots[i].vertex_count > largest)
 		{
 			largest_index = i;
-			largest = data_5b63a0[i].vertex_count;
+			largest = line_slots[i].vertex_count;
 		}
 	}
 	if (!found)
 	{
-		data_5b6668 = &data_5b63a0[largest_index];
+		line_slot = &line_slots[largest_index];
 		index = largest_index;
 		func_415180();
 	}
-	data_5b6668 = &data_5b63a0[index];
-	if (!data_5b6668->vertex_data)
+	line_slot = &line_slots[index];
+	if (!line_slot->vertex_data)
 	{
-		data_5b6668->vertex_count = 0;
-		data_5b6668->index_count = 0;
-		data_5b6668->index_data = lock_d3d_index_buffer(data_5b6668->indices, 0, 0x1000, 0);
-		data_5b6668->vertex_data = lock_d3d_vertex_buffer(data_5b6668->vertices, 0, 0x2f40, 0);
+		line_slot->vertex_count = 0;
+		line_slot->index_count = 0;
+		line_slot->index_data = lock_d3d_index_buffer(line_slot->indices, 0, 0x1000, 0);
+		line_slot->vertex_data = lock_d3d_vertex_buffer(line_slot->vertices, 0, 0x2f40, 0);
 	}
 }

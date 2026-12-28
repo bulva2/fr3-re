@@ -3,23 +3,20 @@
 #include <string.h>
 #include <debug.h>
 #include <appset.h>
+#include <d3dinfo.h>
 
-typedef struct TEXSYS_DEVICE TEXSYS_DEVICE;
+typedef struct D3D_OBJECT D3D_OBJECT;
 
 typedef struct
 {
 	void (*unknown[10])(void);
-	int (__stdcall *method_28)(TEXSYS_DEVICE *device, int a, int b, int c, int d, int e, int f);
+	int (__stdcall *CheckDeviceFormat)(D3D_OBJECT *device, int a, int b, int c, int d, int e, int f);
 } TEXSYS_VTABLE;
 
-struct TEXSYS_DEVICE
+struct D3D_OBJECT
 {
-	TEXSYS_VTABLE *vtable;
+	TEXSYS_VTABLE *lpVtbl;
 };
-
-extern int data_5b3738;
-extern int data_5b3734;
-extern TEXSYS_DEVICE *data_5b36f0;
 
 extern void initialise_pixel_formats(void);
 extern void *func_417f90(void);
@@ -43,17 +40,17 @@ int FUN_00423d60(void)
 	int stride2;
 	int i;
 
-	texture_formats[4] = data_5b3738;
+	texture_formats[4] = d3d.back_buffer_format;
 	texture_formats[0] = 0;
 	texture_formats[6] = 0x1a;
 	texture_formats[10] = 0x16;
-	if (data_5b36f0->vtable->method_28(data_5b36f0, application_settings.display_adapter, 1, data_5b3734, 0, 3, 0x16) < 0)
+	if (d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, 1, d3d.adapter_format, 0, 3, 0x16) < 0)
 	{
 		texture_formats[10] = 0x17;
-		if (data_5b36f0->vtable->method_28(data_5b36f0, application_settings.display_adapter, 1, data_5b3734, 0, 3, 0x17) < 0)
-			texture_formats[10] = data_5b3738;
+		if (d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, 1, d3d.adapter_format, 0, 3, 0x17) < 0)
+			texture_formats[10] = d3d.back_buffer_format;
 	}
-	switch (data_5b3738)
+	switch (d3d.back_buffer_format)
 	{
 		case 0x14:
 		case 0x15:

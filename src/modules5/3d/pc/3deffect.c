@@ -15,6 +15,8 @@
 #include <d3dwrap.h>
 #include <effwrap.h>
 #include <3deffect.h>
+#include <d3dinfo.h>
+#include <3dobjdb.h>
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -97,30 +99,6 @@ struct D3D_TEXTURE
 	D3D_TEXTURE_VTBL *lpVtbl;
 };
 
-/* known members only */
-typedef struct
-{
-	void *device;
-	void *front_buffer;
-	void *back_buffer;
-	void *zbuffer;
-	void *screen_surface;
-	void *screen_zbuffer;
-	void *screen_texture;
-	char unknown_1c[0x2c - 0x1c];
-	int back_buffer_alpha;
-	int number_of_bits;
-	char unknown_34[0x54 - 0x34];
-	int pixel_shaders;
-	int pixel_shaders_2;
-	int hardware_transform;
-	int colour_write;
-	char unknown_64[0x78 - 0x64];
-	int simultaneous_textures;
-	char unknown_7c[0x8c - 0x7c];
-	int odd_sized_textures;
-} D3D_STATE;
-
 typedef struct
 {
 	int format_index;
@@ -183,7 +161,6 @@ int bloom_enabled = 1;
 int bloom_width = 0;
 int bloom_height = 0;
 
-extern D3D_STATE data_5b36f4;
 extern VECTOR pixel_shader_constants[];
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern int func_4144f0(void);
@@ -237,7 +214,7 @@ void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offse
 // FUNCTION: 0x44ad50
 void initialise_3d_special_effects_system(void)
 {
-	if (data_5b36f4.simultaneous_textures && data_5b36f4.hardware_transform && data_5b36f4.screen_surface)
+	if (d3d.large_textures && d3d.hardware_transform && d3d.target)
 	{
 		screen_effect = create_fullscreen_effect(application_video_width, application_video_height, 0, 1, 0xff, 1);
 		create_heat_haze_textures();
@@ -263,7 +240,7 @@ void deinitialise_3d_special_effects_system(void)
 // FUNCTION: 0x44ade0
 void draw_3d_special_effects(float delta_time)
 {
-	if (data_5b36f4.screen_surface)
+	if (d3d.target)
 	{
 		if (active_3d_effects & EFFECT_3D_DEPTH_OF_FIELD)
 			draw_depth_of_field(depth_of_field_depth);
@@ -281,7 +258,7 @@ void draw_3d_special_effects(float delta_time)
 // FUNCTION: 0x44ae50
 void set_3d_effects_active(int effects)
 {
-	if (!data_5b36f4.simultaneous_textures || !data_5b36f4.hardware_transform)
+	if (!d3d.large_textures || !d3d.hardware_transform)
 		return;
 	active_3d_effects |= effects;
 	active_3d_effects &= ~disabled_3d_effects;
@@ -308,7 +285,7 @@ void release_3d_effect_textures(void)
 	release_heat_haze_textures();
 	release_depth_of_field_textures();
 	release_bloom_textures();
-	if (!data_5b36f4.screen_surface && !data_5b36f4.screen_texture)
+	if (!d3d.target && !d3d.target_texture)
 		screen_target_released = 0;
 	else
 	{
@@ -353,7 +330,7 @@ void create_heat_haze_textures(void)
 	}
 	heat_haze_vertices = create_d3d_vertex_buffer((application_video_width + HAZE_COLUMN_WIDTH - 1) / HAZE_COLUMN_WIDTH * (HAZE_ROWS + 1) * 6 * sizeof(HAZE_VERTEX),
 		D3DUSAGE_DYNAMIC_WRITEONLY, HAZE_VERTEX_FORMAT, 0);
-	if (data_5b36f4.odd_sized_textures)
+	if (d3d.odd_sized_textures)
 	{
 		heat_haze_texture_width = application_video_width;
 		heat_haze_texture_height = application_video_height;
@@ -506,8 +483,8 @@ void draw_heat_haze(void)
 		return;
 	if (screen)
 		set_d3d_texture(0, screen->texture);
-	else if (data_5b36f4.screen_texture)
-		set_d3d_texture(0, data_5b36f4.screen_texture);
+	else if (d3d.target_texture)
+		set_d3d_texture(0, d3d.target_texture);
 	else
 	{
 #line 760 "\modules5\3d\pc\3deffect.c"
@@ -516,7 +493,7 @@ void draw_heat_haze(void)
 	}
 	x = 0.0f;
 	y = 0.0f;
-	if (data_5b36f4.odd_sized_textures)
+	if (d3d.odd_sized_textures)
 	{
 		width = application_video_width;
 		height = application_video_height;
@@ -622,9 +599,9 @@ void draw_heat_haze(void)
 	func_414f20();
 	if (screen)
 		func_418280(screen);
-	else if (data_5b36f4.screen_surface)
+	else if (d3d.target)
 	{
-		if (!set_d3d_render_target(data_5b36f4.screen_surface, data_5b36f4.screen_zbuffer))
+		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
 		{
 #line 969 "\modules5\3d\pc\3deffect.c"
 			set_error_location(__FILE__, __LINE__, 0);
@@ -632,7 +609,7 @@ void draw_heat_haze(void)
 			return;
 		}
 	}
-	else if (!set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer))
+	else if (!set_d3d_render_target(d3d.back_buffer, d3d.zbuffer))
 		return;
 	set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
 	float_width = width;
@@ -715,7 +692,7 @@ void create_depth_of_field_textures(void)
 {
 	int format;
 
-	if (data_5b36f4.odd_sized_textures)
+	if (d3d.odd_sized_textures)
 	{
 		depth_of_field_texture_width = application_video_width / 2;
 		depth_of_field_texture_height = application_video_height / 2;
@@ -726,7 +703,7 @@ void create_depth_of_field_textures(void)
 		depth_of_field_texture_height = roundup_pow2(application_video_height / 2);
 	}
 	format = D3DFMT_R5G6B5;
-	if (data_5b36f4.number_of_bits > 16)
+	if (d3d.number_of_bits > 16)
 		format = D3DFMT_X8R8G8B8;
 	if (!create_d3d_texture(depth_of_field_texture_width, depth_of_field_texture_height, 1, D3DUSAGE_RENDERTARGET, format, 0, &depth_of_field_texture))
 	{
@@ -803,7 +780,7 @@ void draw_depth_of_field(float depth)
 		width = screen->width;
 		height = screen->height;
 	}
-	else if (data_5b36f4.odd_sized_textures)
+	else if (d3d.odd_sized_textures)
 	{
 		width = application_video_width;
 		height = application_video_height;
@@ -857,11 +834,11 @@ void draw_depth_of_field(float depth)
 	polygon[3].next_vertex = NULL;
 	if (screen)
 		set_d3d_texture(0, screen->texture);
-	else if (data_5b36f4.screen_texture)
-		set_d3d_texture(0, data_5b36f4.screen_texture);
+	else if (d3d.target_texture)
+		set_d3d_texture(0, d3d.target_texture);
 	else
 	{
-		set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer);
+		set_d3d_render_target(d3d.back_buffer, d3d.zbuffer);
 		return;
 	}
 	set_d3d_texture_stage_state_without_flush(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
@@ -885,9 +862,9 @@ void draw_depth_of_field(float depth)
 	func_414f20();
 	if (screen)
 		func_418280(screen);
-	else if (data_5b36f4.screen_surface)
+	else if (d3d.target)
 	{
-		if (!set_d3d_render_target(data_5b36f4.screen_surface, data_5b36f4.screen_zbuffer))
+		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
 		{
 #line 1425 "\modules5\3d\pc\3deffect.c"
 			set_error_location(__FILE__, __LINE__, 0);
@@ -895,7 +872,7 @@ void draw_depth_of_field(float depth)
 			return;
 		}
 	}
-	else if (!set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer))
+	else if (!set_d3d_render_target(d3d.back_buffer, d3d.zbuffer))
 		return;
 	polygon[1].i = width + offset;
 	polygon[2].i = polygon[1].i;
@@ -943,7 +920,7 @@ void draw_depth_of_field(float depth)
 // FUNCTION: 0x44c490
 void create_shader_effect(void)
 {
-	if (data_5b36f4.pixel_shaders && data_5b36f4.odd_sized_textures)
+	if (d3d.pixel_shaders && d3d.odd_sized_textures)
 	{
 		pixel_shader_effect = create_fullscreen_effect(640, 480, 1, 4, 0x80, 3);
 		set_fullscreen_effect_vertex_shader(pixel_shader_effect, 14, 6);
@@ -996,7 +973,7 @@ void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN
 		width = screen->width;
 		height = screen->height;
 	}
-	else if (data_5b36f4.odd_sized_textures)
+	else if (d3d.odd_sized_textures)
 	{
 		width = application_video_width;
 		height = application_video_height;
@@ -1076,8 +1053,8 @@ void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN
 	polygon[3].next_vertex = NULL;
 	if (screen)
 		set_d3d_texture(0, screen->texture);
-	else if (data_5b36f4.screen_texture)
-		set_d3d_texture(0, data_5b36f4.screen_texture);
+	else if (d3d.target_texture)
+		set_d3d_texture(0, d3d.target_texture);
 	else
 	{
 #line 1844 "\modules5\3d\pc\3deffect.c"
@@ -1131,9 +1108,9 @@ void clear_screen_copy(RGB_COLOUR colour)
 	screen = func_4182f0();
 	if (screen)
 		func_418280(screen);
-	else if (data_5b36f4.screen_surface)
+	else if (d3d.target)
 	{
-		if (!set_d3d_render_target(data_5b36f4.screen_surface, data_5b36f4.screen_zbuffer))
+		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
 		{
 #line 1948 "\modules5\3d\pc\3deffect.c"
 			set_error_location(__FILE__, __LINE__, 0);
@@ -1141,7 +1118,7 @@ void clear_screen_copy(RGB_COLOUR colour)
 		}
 	}
 	else
-		set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer);
+		set_d3d_render_target(d3d.back_buffer, d3d.zbuffer);
 }
 
 /* Switches the bloom on; it takes effect when the textures are created. */
@@ -1161,7 +1138,7 @@ void disable_bloom(void)
 // FUNCTION: 0x44ca80
 void create_bloom_textures(void)
 {
-	if (!bloom_enabled || !data_5b36f4.back_buffer_alpha || !data_5b36f4.colour_write)
+	if (!bloom_enabled || !d3d.back_buffer_alpha || !d3d.colour_write)
 		return;
 	switch (func_4144f0())
 	{
@@ -1249,14 +1226,14 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 	int stage;
 
 	screen = func_4182f0();
-	if (!bloom_enabled || !bloom_surfaces[0] || (!screen && !data_5b36f4.screen_texture))
+	if (!bloom_enabled || !bloom_surfaces[0] || (!screen && !d3d.target_texture))
 		return;
 	if (screen)
 	{
 		width = screen->width;
 		height = screen->height;
 	}
-	else if (data_5b36f4.odd_sized_textures)
+	else if (d3d.odd_sized_textures)
 	{
 		width = application_video_width;
 		height = application_video_height;
@@ -1355,10 +1332,10 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 			}
 			else
 			{
-				set_d3d_texture(0, data_5b36f4.screen_texture);
-				set_d3d_texture(1, data_5b36f4.screen_texture);
-				set_d3d_texture(2, data_5b36f4.screen_texture);
-				set_d3d_texture(3, data_5b36f4.screen_texture);
+				set_d3d_texture(0, d3d.target_texture);
+				set_d3d_texture(1, d3d.target_texture);
+				set_d3d_texture(2, d3d.target_texture);
+				set_d3d_texture(3, d3d.target_texture);
 			}
 		}
 		else
@@ -1444,9 +1421,9 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 	}
 	if (screen)
 		func_418280(screen);
-	else if (data_5b36f4.screen_surface)
+	else if (d3d.target)
 	{
-		if (!set_d3d_render_target(data_5b36f4.screen_surface, data_5b36f4.screen_zbuffer))
+		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
 		{
 #line 2502 "\modules5\3d\pc\3deffect.c"
 			set_error_location(__FILE__, __LINE__, 0);
@@ -1454,7 +1431,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 			return;
 		}
 	}
-	else if (!set_d3d_render_target(data_5b36f4.back_buffer, data_5b36f4.zbuffer))
+	else if (!set_d3d_render_target(d3d.back_buffer, d3d.zbuffer))
 		return;
 	set_d3d_texture(0, bloom_textures[0]);
 	set_d3d_texture(1, NULL);

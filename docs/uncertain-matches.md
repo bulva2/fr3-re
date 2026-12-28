@@ -11,7 +11,7 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | zlib trees.c `compress_block` (0x4053c0) | `if (isgraph(lc)) { }` where stock zlib has `Tracecv(isgraph(lc), ...)`. Any unused `(unsigned char)lc` there gives the same bytes | low: FR2 has extra lines at the same place, but what they said is a guess |
 | 3dgeobuf.c `add_geometry_slot` (0x448cd0) | the order of the four `= 0` statements, and `&object_slots[number_of_geometry_slots - 1]` as the result | low |
 | 3dshadow.c `draw_3d_shadow` (0x447d90) | the second local for the result of SetViewport | low |
-| 3dobjvb.c `create_object_3d_database_buffers` (0x443560) | the includes `gameflow.h` and `camera.h`: only there to put the compiler on the right side of the `imul`/shift edge (tools/incsweep.py) | high: an engine file wouldn't include game headers |
+| 3dobjvb.c `create_object_3d_database_buffers` (0x443560) | the includes `gameflow.h`, `camera.h` and `3denvset.h`: only there to put the compiler on the right side of the `imul`/shift edge (tools/incsweep.py) | high: an engine file wouldn't include game headers |
 | 3dobjvb.c `check_surface_points` (0x444380), `get_geometry_size` (0x444120) | a spelling found by search (stack slots) | low |
 | car.c `sort_session_cars` (0x4dd360) | the empty `if (!session_en)` before the next car is read | medium |
 | scrltext.c `draw_ui_scrolling_text` (0x4a6290) | `time_length = 0.0f` and `t = 0.0f` are never read. Other pairs of locals give the same bytes (`height`/`time_length`, `scroll`/`position`) | medium: zeros at the top are normal, which variables had them is a guess |
@@ -23,11 +23,8 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | model.c `model_brake_system` (0x510140) | `if (!tyre) sign = 0.0f;`, with `sign` set again before it is read | high |
 | model.c `model_tyre_system` (0x5104e0) | `circ` also holds the front wheels' average rpm in the drive type `switch`: some second use of it in a later block is certain, this one is a guess. Three limits written out as `if`/`else` with named results, and the declaration order, come from a search | medium |
 | bh_game.c `follow_car_ahead` (0x4ea5d0) | `if (max_offset > limit) limit = ...;`: the test is in the exe, what it assigned isn't | high for the assignment, none for the test |
-| textscrn.c `func_424310` (0x424310) | `managed = format;`, never read. `__LINE__` shows that the original has one more line there | medium |
-| d3d.c `func_4145c0` (0x4145c0) | `result = (long)data_5b36f4;`, overwritten by the next line | high |
 | draw3d.c `func_51adb0` (0x51adb0) | `car = NULL; shadow_count = 0;` at the top and at the end of the player loop. The original's loop body had at least 4 more intermediate instructions that vanished later | medium |
 | vector.c `get_2d_plane_plane_intersection` (0x429cc0) | `inv = 0.0f` at the top, never read | low |
-| textuser.c `install_one_bit_alpha_image` | `y = 0;` early in the function, never read | low |
 | ui_track.c `initialise_ui_track_select_screens` (0x4c41e0) | `if (row) { }`, no compare in the exe. `if (!column) { }` and `if (!track_icon[row][column]) { }` give the same bytes; 15 forms without an empty test failed | high for this test; an error check compiled out is likely |
 | 3dsubobj.c `rotate_sub_scene_boundaries` | `cube_points[count].w = point.w;` right before `.w = 1.0f` | low: looks like a struct copied member by member |
 | appnet.c `func_492020` (0x492020) | `message_data = 0;` at the end of the loop over a packet's messages is never read. Without it only three stack slots differ, and about 20,000 other shapes gave the same three | medium |

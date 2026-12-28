@@ -5,6 +5,7 @@
 #include <dxerror.h>
 #include <textsys.h>
 #include <d3dwrap.h>
+#include <d3dinfo.h>
 
 typedef struct D3D_TEXTURE D3D_TEXTURE;
 
@@ -38,10 +39,6 @@ typedef struct
 
 #define TEXTURE_SCREEN_RENDER_TARGET 0x20
 
-extern int data_5b3768;
-extern int data_5b3774;
-extern int data_5b3778;
-
 extern unsigned short get_texture_format_pixel_size(int format_index);
 
 // FUNCTION: 0x424040
@@ -57,10 +54,10 @@ void func_424040(TEXTURE_SCREEN *screen)
 		error_printf("Unable to recreate texture: (%d, %d)", screen->width, screen->height);
 	}
 	depth_format = 0x50;
-	if (data_5b3778)
+	if (d3d.depth_16)
 	{
 	}
-	else if (data_5b3774)
+	else if (d3d.depth_24_stencil_8)
 		depth_format = 0x4b;
 	else
 	{
@@ -106,7 +103,7 @@ void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index
 				screen->format = 0x15;
 				break;
 		}
-		if (!data_5b3768)
+		if (!d3d.render_to_argb)
 			screen->format = 0x17;
 	}
 	if (!create_d3d_texture(width, height, levels, target, screen->format, managed, &screen->texture))
@@ -122,10 +119,10 @@ void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index
 	if (!render_target)
 		return;
 	depth_format = 0x50;
-	if (data_5b3778)
+	if (d3d.depth_16)
 	{
 	}
-	else if (data_5b3774)
+	else if (d3d.depth_24_stencil_8)
 		depth_format = 0x4b;
 	else
 	{
@@ -152,13 +149,11 @@ void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index
 void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels, int render_target)
 {
 	int depth_format;
-	int format;
 	long result;
 	int target = 0;
 	int managed = 1;
 
-	format = texture_formats[format_index];
-	screen->format = format;
+	screen->format = texture_formats[format_index];
 	if (render_target)
 	{
 		screen->flags |= TEXTURE_SCREEN_RENDER_TARGET;
@@ -172,7 +167,7 @@ void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels,
 				screen->format = 0x15;
 				break;
 		}
-		if (!data_5b3768)
+		if (!d3d.render_to_argb)
 			screen->format = 0x17;
 	}
 	if (!create_d3d_cube_texture(size, levels, target, screen->format, managed, &screen->cube_texture))
@@ -185,15 +180,13 @@ void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels,
 	screen->format_index = format_index;
 	screen->bits_per_pixel = get_texture_format_pixel_size(format_index);
 	screen->flags &= 0xb7;
-	/* a dead store: the original has one more line here (__LINE__), and this matches its registers */
-	managed = format;
 	if (!render_target)
 		return;
 	depth_format = 0x50;
-	if (data_5b3778)
+	if (d3d.depth_16)
 	{
 	}
-	else if (data_5b3774)
+	else if (d3d.depth_24_stencil_8)
 		depth_format = 0x4b;
 	else
 	{

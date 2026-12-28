@@ -11,6 +11,7 @@
 #include <pshader.h>
 #include <d3dwrap.h>
 #include <3dobject.h>
+#include <d3dinfo.h>
 
 #define NUMBER_OF_TEXTURE_HASHES 64
 #define MAXIMUM_TEXTURE_GROUPS 0x400
@@ -170,22 +171,6 @@ typedef struct
 	int id;
 } OBJECT_3D_INSTANCE;
 
-/* known members only */
-typedef struct
-{
-	void *device;
-	char unknown_4[0x1c];
-	int software_vertex_processing;
-	char unknown_24[8];
-	int unknown_2c;
-	char unknown_30[0x20];
-	int vertex_shaders;
-	int pixel_shaders;
-	char unknown_58[8];
-	int unknown_60;
-} D3D_STATE;
-
-extern D3D_STATE data_5b36f4;
 extern int data_58fad4;
 extern float fog_end;
 extern RGB_COLOUR fog_colour;
@@ -315,7 +300,7 @@ void func_453090(GEOMETRY_SLOT *slot)
 	else
 		table = &plain_groups;
 	add_surface_to_texture_group(slot, get_texture_group(slot, table, &texture_group_pool_2));
-	if (current_object_3d_surface->flags & SURFACE_SPECULAR && data_5b36f4.unknown_60)
+	if (current_object_3d_surface->flags & SURFACE_SPECULAR && d3d.colour_write)
 	{
 		GEOMETRY_SURFACE *surface = get_free_geometry_surface();
 
@@ -437,7 +422,7 @@ void func_453270(void)
 				func_4544d0(group->head);
 		set_d3d_texture_stage_state_without_flush(0, 11, 0);
 	}
-	if (data_5b36f4.unknown_2c && object_3d_track_speculars_enabled && vb_specular_texture && specular_slots)
+	if (d3d.back_buffer_alpha && object_3d_track_speculars_enabled && vb_specular_texture && specular_slots)
 	{
 		GEOMETRY_SLOT *slot;
 
@@ -581,7 +566,7 @@ void func_4536b0(void)
 		set_d3d_render_state_without_flush(0x94, 0);
 		if (fading_groups.used || fading_reflection_surfaces.used)
 		{
-			if (!data_5b36f4.vertex_shaders && data_5b36f4.software_vertex_processing)
+			if (!d3d.shaders && d3d.rendered_textures)
 				set_d3d_software_vertex_processing(0);
 			for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			{
@@ -596,7 +581,7 @@ void func_4536b0(void)
 		set_d3d_render_state_without_flush(0x14, 6);
 		if (fading_groups.used || fading_reflection_surfaces.used)
 		{
-			if (!data_5b36f4.vertex_shaders && data_5b36f4.software_vertex_processing)
+			if (!d3d.shaders && d3d.rendered_textures)
 				set_d3d_software_vertex_processing(0);
 			set_d3d_render_state_without_flush(0x89, 1);
 			set_d3d_render_state_without_flush(0x8f, 0);

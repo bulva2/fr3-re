@@ -1,5 +1,8 @@
 /* Original names and file unknown: the depth range used for the z buffer, and clearing it through Direct3D 8. */
 
+#include <d3dinfo.h>
+#include <string.h>
+
 /* declared first: it puts these in the symbol block the original has (BSS order) */
 extern double depth_centre;
 extern double depth_lower;
@@ -21,7 +24,6 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 };
 
-extern D3D_DEVICE *data_5b36f4;
 extern int data_58c850;
 
 int data_58cfd4 = 4;
@@ -50,12 +52,12 @@ void func_425940(float near_z, float far_z, float minimum, float maximum)
 // FUNCTION: 0x4259e0
 void func_4259e0(void)
 {
-	if (data_5b36f4 && data_58c850)
-		data_5b36f4->lpVtbl->Clear(data_5b36f4, 0, 0, 2, -1, 1.0f, 0);
+	if (d3d.device && data_58c850)
+		d3d.device->lpVtbl->Clear(d3d.device, 0, 0, 2, -1, 1.0f, 0);
 }
 
 // FUNCTION: 0x425a20
 void func_425a20(float z)
 {
-	data_5b36f4->lpVtbl->Clear(data_5b36f4, 0, 0, 2, -1, (float)(depth_multiplier / z + depth_add), 0);
+	d3d.device->lpVtbl->Clear(d3d.device, 0, 0, 2, -1, (float)(depth_multiplier / z + depth_add), 0);
 }

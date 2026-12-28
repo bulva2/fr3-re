@@ -1205,6 +1205,10 @@ Worked:
   prototype isn't enough), so `src/include/common.h` is forced into every file (`-fi` in match.py). It has exactly 25 declarations, one symbol block, so no file's order moves. This took the
   linked `_BSS` from 178 places out of step to 20. Nine files changed their includes for it (the imul/shift edge); after changing common.h run the full match.py several times. A shape that
   fixes one file breaks others.
+- **The Direct3D globals (0x5b36f0) are one struct, `d3d` in d3d.c** (`d3dinfo.h`, Dec 28 2026). Files that declared its members as separate `extern int`s matched only with dead stores and
+  searched declaration orders; with the struct, textuser.c's four image functions, textscrn.c and `func_4145c0` match as plain code, locals in logical order. **A dead store or a random-looking
+  declaration order in a finished function can mean a wrong `extern`**: correct the globals first, then try the plainest source again. A scratch test that compares code must mask relocated bytes, the
+  addend of a struct member is in them. The size class shows a struct's real size: `application_settings` (0x234) is alone in d3dcaps.c, a file boundary follows it, not three unknown members.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

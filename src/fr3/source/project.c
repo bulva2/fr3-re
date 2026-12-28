@@ -16,6 +16,7 @@
 #include <mpegsimp.h>
 #include <winmain.h>
 #include <appset.h>
+#include <d3dinfo.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -39,7 +40,6 @@ extern DWORD WINAPI FormatMessageA(DWORD flags, const void *source, DWORD messag
 extern int application_visual_range;
 extern int data_58f644;
 extern int data_58d098;
-extern int data_5b3730;
 extern int music_system_active;
 
 extern void set_speech_system_active(int active);
@@ -445,7 +445,7 @@ void game_main(int argc, char **argv)
 	if (!(graphics_options & GRAPHICS_OPTION_HEATHAZE))
 		disable_3d_effects(1);
 
-	data_5b3730 = no_gpu_sync;
+	d3d.no_gpu_sync = no_gpu_sync;
 	initialise_game_memory_pools();
 
 	{
