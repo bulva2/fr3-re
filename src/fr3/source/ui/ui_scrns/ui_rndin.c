@@ -24,12 +24,11 @@
 #include <playmov.h>
 #include <competit.h>
 #include <gf_funcs.h>
+#include <asyncsys.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
 #define ELEMENT_DATA(element) ((void *)((element) + 1))
-
-extern int all_asynchronous_file_loading_finished(void);
 
 void rndin_screen_notify_function(UI_OBJECT *obj, int arg);
 int rndin_draw_texts(void);

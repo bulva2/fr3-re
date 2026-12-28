@@ -51,13 +51,13 @@ int get_memory_card_system_enabled(void)
 }
 
 // FUNCTION: 0x40c210
-void memory_card_begin_batch_processing(int port)
+void memory_card_begin_batch_processing(void)
 {
 	memory_card_batch_processing = 1;
 }
 
 // FUNCTION: 0x40c220
-void memory_card_end_batch_processing(int port)
+void memory_card_end_batch_processing(void)
 {
 	memory_card_batch_processing = 0;
 }

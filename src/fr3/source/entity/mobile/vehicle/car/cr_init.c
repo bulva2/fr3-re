@@ -12,6 +12,7 @@
 #include <matrix.h>
 #include <model.h>
 #include <cr_dstry.h>
+#include <gameobj.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_VIEWS 2
@@ -20,7 +21,6 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 /* What the car's controls point to. */
-extern int destruct_game_3d_object(int pool, void *a);
 
 void initialise_car_per_player_fader_values(ENTITY *car_en);
 void initialise_car_catchup_values(ENTITY *car_en);

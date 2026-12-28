@@ -387,7 +387,7 @@ void game_main(int argc, char **argv)
 	get_network_port_setting();
 	set_network_default_port();
 	get_network_interface_setting();
-	set_network_interface_address();
+	set_network_interface_address();		/* source uncertain: gets the setting, which is still in eax */
 	initialise_network_system(0, 0.12f);
 	initialise_dirdraw(0);
 

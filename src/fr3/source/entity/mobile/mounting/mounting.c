@@ -16,6 +16,7 @@
 #include <mo_init.h>
 #include <vecmath.h>
 #include <trackele.h>
+#include <3dobjid.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -47,7 +48,6 @@ typedef struct
 	VECTOR position;
 } MOUNTING_SWING;
 
-extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void update_mounting(ENTITY *mounting_en, int force);
 
 VECTOR scale_artist_car_centric_mounting_animation(ENTITY *mounting_en, ENTITY *car_en, VECTOR position);
@@ -126,26 +126,26 @@ VECTOR scale_artist_car_centric_mounting_animation(ENTITY *mounting_en, ENTITY *
 	CAR_ENTITY *car_raw = car_en->data;
 	float x_ratio;
 	float magnitude;
-	float *generic_bounding_box = get_object_3d_collision_bounds(get_object_3d_id_from_name(get_misc_3d_database_id(), "GENERIC_CAR"));
+	OBJECT_3D_BOUNDS *generic_bounding_box = get_object_3d_collision_bounds(get_object_3d_id_from_name(get_misc_3d_database_id(), "GENERIC_CAR"));
 	float y_ratio;
 	float generic_height;
 	float generic_length;
 	float z_ratio;
-	float *this_bounding_box = get_object_3d_collision_bounds(car_raw->object_id);
+	OBJECT_3D_BOUNDS *this_bounding_box = get_object_3d_collision_bounds(car_raw->object_id);
 	ENTITY *camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
 
 	if (((CAMERA_ENTITY *)camera_en->data)->sub_type == 5)
 	{
 		float distance;
 
-		generic_width = generic_bounding_box[1] - generic_bounding_box[0];
-		this_width = this_bounding_box[1] - this_bounding_box[0];
-		this_height = this_bounding_box[3] - this_bounding_box[2];
-		generic_height = generic_bounding_box[3] - generic_bounding_box[2];
+		generic_width = generic_bounding_box->xmax - generic_bounding_box->xmin;
+		this_width = this_bounding_box->xmax - this_bounding_box->xmin;
+		this_height = this_bounding_box->ymax - this_bounding_box->ymin;
+		generic_height = generic_bounding_box->ymax - generic_bounding_box->ymin;
 		scale = ((MOUNTING_ENTITY *)mounting_en->data)->scale;
 		magnitude = vector_xyz_magnitude(&position);
 		distance = this_width * magnitude / generic_width;
-		distance = generic_bounding_box[5] - this_bounding_box[5] + distance;
+		distance = generic_bounding_box->zmax - this_bounding_box->zmax + distance;
 		vector_xyz_safe_normalise_given_magnitude_function(&result, &position, magnitude);
 		y_ratio = this_height / generic_height * scale;
 		x_ratio = (magnitude + distance) * 0.5f * scale;
@@ -163,12 +163,12 @@ VECTOR scale_artist_car_centric_mounting_animation(ENTITY *mounting_en, ENTITY *
 		result.z = 0.0f;
 		result.w = 0.0f;
 		scale = ((MOUNTING_ENTITY *)mounting_en->data)->scale;
-		generic_width = generic_bounding_box[1] - generic_bounding_box[0];
-		x_ratio = (this_bounding_box[1] - this_bounding_box[0]) / generic_width * scale;
-		generic_height = generic_bounding_box[3] - generic_bounding_box[2];
-		y_ratio = (this_bounding_box[3] - this_bounding_box[2]) / generic_height * scale;
-		generic_length = generic_bounding_box[5] - generic_bounding_box[4];
-		z_ratio = (this_bounding_box[5] - this_bounding_box[4]) / generic_length * scale;
+		generic_width = generic_bounding_box->xmax - generic_bounding_box->xmin;
+		x_ratio = (this_bounding_box->xmax - this_bounding_box->xmin) / generic_width * scale;
+		generic_height = generic_bounding_box->ymax - generic_bounding_box->ymin;
+		y_ratio = (this_bounding_box->ymax - this_bounding_box->ymin) / generic_height * scale;
+		generic_length = generic_bounding_box->zmax - generic_bounding_box->zmin;
+		z_ratio = (this_bounding_box->zmax - this_bounding_box->zmin) / generic_length * scale;
 		result.x = position.x * x_ratio;
 		result.y = position.y * y_ratio;
 		result.z = position.z * z_ratio;
@@ -207,7 +207,7 @@ VECTOR get_mounting_bound_position(ENTITY *mounting_en)
 void add_mounting_subject_bound(ENTITY *mounting_en, ENTITY *subject_en, VECTOR *position, int axis, int side)
 {
 	VECTOR offset;
-	float *bounding_box = get_object_3d_collision_bounds(((CAR_ENTITY *)subject_en->data)->object_id);
+	OBJECT_3D_BOUNDS *bounding_box = get_object_3d_collision_bounds(((CAR_ENTITY *)subject_en->data)->object_id);
 
 	switch (axis)
 	{
@@ -215,51 +215,51 @@ void add_mounting_subject_bound(ENTITY *mounting_en, ENTITY *subject_en, VECTOR 
 			offset = ((CAR_ENTITY *)subject_en->data)->viewpoint.xv;
 			if (side == 1)
 			{
-				offset.x *= bounding_box[1];
-				offset.y *= bounding_box[1];
-				offset.z *= bounding_box[1];
-				offset.w *= bounding_box[1];
+				offset.x *= bounding_box->xmax;
+				offset.y *= bounding_box->xmax;
+				offset.z *= bounding_box->xmax;
+				offset.w *= bounding_box->xmax;
 			}
 			if (side == 2)
 			{
-				offset.x *= bounding_box[0];
-				offset.y *= bounding_box[0];
-				offset.z *= bounding_box[0];
-				offset.w *= bounding_box[0];
+				offset.x *= bounding_box->xmin;
+				offset.y *= bounding_box->xmin;
+				offset.z *= bounding_box->xmin;
+				offset.w *= bounding_box->xmin;
 			}
 			break;
 		case 1:
 			offset = ((CAR_ENTITY *)subject_en->data)->viewpoint.yv;
 			if (side == 1)
 			{
-				offset.x *= bounding_box[3];
-				offset.y *= bounding_box[3];
-				offset.z *= bounding_box[3];
-				offset.w *= bounding_box[3];
+				offset.x *= bounding_box->ymax;
+				offset.y *= bounding_box->ymax;
+				offset.z *= bounding_box->ymax;
+				offset.w *= bounding_box->ymax;
 			}
 			if (side == 2)
 			{
-				offset.x *= bounding_box[2];
-				offset.y *= bounding_box[2];
-				offset.z *= bounding_box[2];
-				offset.w *= bounding_box[2];
+				offset.x *= bounding_box->ymin;
+				offset.y *= bounding_box->ymin;
+				offset.z *= bounding_box->ymin;
+				offset.w *= bounding_box->ymin;
 			}
 			break;
 		case 2:
 			offset = ((CAR_ENTITY *)subject_en->data)->viewpoint.zv;
 			if (side == 1)
 			{
-				offset.x *= bounding_box[5];
-				offset.y *= bounding_box[5];
-				offset.z *= bounding_box[5];
-				offset.w *= bounding_box[5];
+				offset.x *= bounding_box->zmax;
+				offset.y *= bounding_box->zmax;
+				offset.z *= bounding_box->zmax;
+				offset.w *= bounding_box->zmax;
 			}
 			if (side == 2)
 			{
-				offset.x *= bounding_box[4];
-				offset.y *= bounding_box[4];
-				offset.z *= bounding_box[4];
-				offset.w *= bounding_box[4];
+				offset.x *= bounding_box->zmin;
+				offset.y *= bounding_box->zmin;
+				offset.z *= bounding_box->zmin;
+				offset.w *= bounding_box->zmin;
 			}
 			break;
 		default:

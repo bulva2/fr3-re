@@ -14,6 +14,7 @@
 #include <matrix.h>
 #include <ss_dt.h>
 #include <en_list.h>
+#include <3dobjid.h>
 
 /* A car as a director subject; known members only. */
 typedef struct
@@ -46,7 +47,6 @@ typedef struct
 	int data_c8;
 } SUBJECT_CAMERA;
 
-extern float *get_object_3d_collision_bounds(int id);
 
 int get_car_allowed_as_director_subject(ENTITY *director, ENTITY *car);
 int get_director_subject_change_allowed(ENTITY *director);
@@ -206,7 +206,7 @@ VECTOR get_director_subject_position(ENTITY *car)
 	VIEWPOINT viewpoint;
 	VECTOR offset;
 	VECTOR position;
-	float *box;
+	OBJECT_3D_BOUNDS *box;
 
 	copy_matrix(&viewpoint, &((SUBJECT_CAR *)car->data)->viewpoint);
 	box = get_object_3d_collision_bounds(((SUBJECT_CAR *)car->data)->object_id);
@@ -214,8 +214,8 @@ VECTOR get_director_subject_position(ENTITY *car)
 	offset.y = 0;
 	offset.z = 0;
 	offset.w = 0;
-	offset.x = (box[1] + box[0]) * 0.5f;
-	offset.z = (box[5] + box[4]) * 0.5f;
+	offset.x = (box->xmax + box->xmin) * 0.5f;
+	offset.z = (box->zmax + box->zmin) * 0.5f;
 	multiply_3d_matrix_vector(&offset, &viewpoint, &offset);
 	position = ((SUBJECT_CAR *)car->data)->viewpoint.position;
 	position.x += offset.x;

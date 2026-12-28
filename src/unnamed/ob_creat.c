@@ -11,29 +11,24 @@
 #include <matmath.h>
 #include <ent_init.h>
 #include <trackele.h>
+#include <inst3d.h>
+#include <trackdb.h>
 
 /* The size of an object, as far as it is known. */
-typedef struct
-{
-	char data_0[0x8];
-	float bottom;
-} OBJECT_BOUNDS;
-
-extern void set_track_object_light(char *object);
 
 void place_obstacle_entity_on_ground(ENTITY *en);
 
 // FUNCTION: 0x4d9710
-ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, char *object, int update, int on_ground)
+ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, OBJECT_3D_INSTANCE *instance, int update, int on_ground)
 {
 	ENTITY *en = create_entity(ENTITY_TYPE_OBSTACLE, ENTITY_ATTR_END);
 
 	((OBSTACLE_ENTITY *)en->data)->active = 1;
 	((OBSTACLE_ENTITY *)en->data)->sub_type = sub_type;
 	((OBSTACLE_ENTITY *)en->data)->physics_id = -1;
-	((OBSTACLE_ENTITY *)en->data)->object_shape = *(int *)(object + 4);
-	((OBSTACLE_ENTITY *)en->data)->object = object;
-	copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, (VIEWPOINT *)(object + 0x10));
+	((OBSTACLE_ENTITY *)en->data)->object_shape = instance->scene_id;
+	((OBSTACLE_ENTITY *)en->data)->object = (char *)instance;
+	copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &instance->vp);
 	((OBSTACLE_ENTITY *)en->data)->viewpoint.position = *position;
 	((OBSTACLE_ENTITY *)en->data)->total_interpolant = interpolant;
 	interpolant = normalise_interpolant(interpolant);
@@ -49,8 +44,8 @@ ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position
 		copy_matrix(&((OBSTACLE_ENTITY *)en->data)->start_viewpoint, viewpoint);
 		((OBSTACLE_ENTITY *)en->data)->start_position = *start_position;
 	}
-	copy_matrix((VIEWPOINT *)(object + 0x10), &((OBSTACLE_ENTITY *)en->data)->viewpoint);
-	set_track_object_light(object);
+	copy_matrix(&instance->vp, &((OBSTACLE_ENTITY *)en->data)->viewpoint);
+	set_track_object_light(instance);
 	if (update)
 		insert_obstacle_entity_into_update_list(en);
 	return en;
@@ -64,7 +59,7 @@ void place_obstacle_entity_on_ground(ENTITY *en)
 	VIEWPOINT viewpoint;
 	VECTOR new_position;
 	VECTOR normal;
-	OBJECT_BOUNDS *bounds = get_object_3d_collision_bounds(((OBSTACLE_ENTITY *)en->data)->object_shape);
+	OBJECT_3D_BOUNDS *bounds = get_object_3d_collision_bounds(((OBSTACLE_ENTITY *)en->data)->object_shape);
 
 	position = ((OBSTACLE_ENTITY *)en->data)->viewpoint.position;
 	get_3d_ground_elevation(position, 0, &height, &normal, 0);
@@ -75,7 +70,7 @@ void place_obstacle_entity_on_ground(ENTITY *en)
 	new_position.y = position.y;
 	new_position.z = position.z;
 	new_position.w = position.w;
-	new_position.y = height - bounds->bottom;
+	new_position.y = height - bounds->ymin;
 	((OBSTACLE_ENTITY *)en->data)->viewpoint.position = new_position;
 }
 

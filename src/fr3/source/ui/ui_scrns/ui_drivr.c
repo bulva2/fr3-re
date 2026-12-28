@@ -10,9 +10,7 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
-
-extern int get_current_driver_profile_index(void);
-extern wchar_t *get_driver_profile_name(void);
+#include <gd_funcs.h>
 
 #define NUM_DRIVER_PROFILE_BUTTONS 4
 
@@ -75,7 +73,7 @@ void driver_profile_screen_notify_function(UI_OBJECT *obj, int arg)
 	driver_index = get_current_driver_profile_index();
 	if (driver_index >= 0)
 	{
-		safe_swprintf(text, 64, L"%s", get_text_with_name(0x152, get_driver_profile_name()));
+		safe_swprintf(text, 64, L"%s", get_text_with_name(0x152, get_driver_profile_name(driver_index)));
 		fn_set_ui_object_text[driver_profile_buttons[1]->type](driver_profile_buttons[1], text);
 		fn_set_ui_object_font_colour[driver_profile_buttons[1]->type](driver_profile_buttons[1], ui_text_colour.r, ui_text_colour.g,
 			ui_text_colour.b, ui_text_colour.a);

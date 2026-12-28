@@ -3,9 +3,10 @@
 #define ASYNCSYS_H
 
 #include <memalloc.h>
-#include <asyncf.h>
 
-extern void set_asynchronous_file_mode(int mode);
+typedef struct ASYNC_FILE async_file;
+
+extern void set_asynchronous_file_mode(void (*mode)(float time));
 extern async_file *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, int memory_file, void *location);
 extern int all_asynchronous_file_loading_finished(void);
 extern int is_asynchronous_file_load_finished(void *void_file);

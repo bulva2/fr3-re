@@ -10,6 +10,7 @@
 #include <d3dinfo.h>
 #include <texture.h>
 #include <d3d9.h>
+#include <textsys.h>
 
 #define NO_LIMIT -999
 #define MAXIMUM_TEXTURE_STAGES 8
@@ -296,7 +297,6 @@ int d3d_fvf;
 extern void flush_current_triangle_slot(void);
 extern void flush_current_point_slot(void);
 extern void flush_current_line_slot(void);
-extern void *get_texture_d3d_texture(TEXTURE *texture);
 extern void set_vertex_shader(int a);
 
 void force_d3d_indices(D3D_BUFFER *indices, int base_vertex);

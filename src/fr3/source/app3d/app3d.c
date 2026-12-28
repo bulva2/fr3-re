@@ -54,8 +54,6 @@ extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void set_current_3d_flare_list(void *flare_list);
 extern void initialise_leaves(void);
-extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, int id);
-extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void initialise_debug_3d_database_system(void);
 extern void reset_unused_draw_settings(void);
 extern long __stdcall RegFlushKey(void *key);
@@ -115,6 +113,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <3dvisib.h>
 #include <trackutl.h>
 #include <en_draw.h>
+#include <gameobj.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

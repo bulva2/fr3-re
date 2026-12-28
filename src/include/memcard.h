@@ -19,7 +19,7 @@ extern int memory_card_get_file_modification_date(int port, const char *pathname
 extern int memory_card_get_system_file_size(void);
 
 extern void initialise_memory_card(void);
-extern void memory_card_begin_batch_processing(int port);
-extern void memory_card_end_batch_processing(int port);
+extern void memory_card_begin_batch_processing(void);
+extern void memory_card_end_batch_processing(void);
 
 #endif

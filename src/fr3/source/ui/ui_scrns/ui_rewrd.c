@@ -30,6 +30,7 @@
 #include <carbase.h>
 #include <trkbase.h>
 #include <db_game.h>
+#include <asyncsys.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -40,8 +41,6 @@
 
 extern int main_screen;
 extern float frame_time;
-extern int all_asynchronous_file_loading_finished(void);
-extern void update_asynchronous_file_system(int allow_new_file_load);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern REWARD *get_gameflow_first_reward(void);											/* the first reward won, if any */
 extern REWARD *get_gameflow_second_reward(void);											/* the second */

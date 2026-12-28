@@ -22,6 +22,7 @@
 #include <3dskid.h>
 #include <vecmath.h>
 #include <trackele.h>
+#include <3dobjid.h>
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
 #define CLAMP(x, min, max) ((min) > (x) ? (min) : (x) > (max) ? (max) : (x))
@@ -156,7 +157,6 @@ typedef struct
 
 extern int texture_surface_types[];		/* the surface type of each texture */
 
-extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
 extern VECTOR get_track_light_direction(void);
 extern RGB_COLOUR get_track_light_ambient_colour(void);
@@ -1158,9 +1158,9 @@ RGB_COLOUR get_smoke_colour(RGB_COLOUR surface_colour)
 int get_mud_height(CAR_MODEL *car)
 {
 	float height = car->physics->collision_points[2].wheel_data->original_position.z;
-	float *object = get_object_3d_collision_bounds(((CAR_EFFECT_ENTITY *)car->physics->en->data)->object_id);
+	OBJECT_3D_BOUNDS *bounds = get_object_3d_collision_bounds(((CAR_EFFECT_ENTITY *)car->physics->en->data)->object_id);
 
-	if (height - object[4] > 0.9f)
+	if (height - bounds->zmin > 0.9f)
 		return 3;
 	return 1;
 }

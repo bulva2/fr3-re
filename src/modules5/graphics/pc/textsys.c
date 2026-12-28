@@ -9,6 +9,7 @@
 #include <screens.h>
 #include <textpix.h>
 #include <textuser.h>
+#include <texture.h>
 
 unsigned int unused_palette[256]; /* nothing reads it */
 int textsys_state_11;
@@ -116,9 +117,9 @@ int initialise_texture_system(void)
 }
 
 // FUNCTION: 0x424030
-int get_texture_d3d_texture(int *p)
+struct D3D_TEXTURE *get_texture_d3d_texture(TEXTURE *texture)
 {
-	if (p)
-		return p[7];
-	return p;
+	if (texture)
+		return texture->texture;
+	return NULL;
 }

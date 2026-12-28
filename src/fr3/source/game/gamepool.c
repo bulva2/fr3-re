@@ -6,12 +6,12 @@
 #include <mfile.h>
 #include <file_tag.h>
 #include <ui_sys.h>
+#include <3dconstr.h>
+#include <texgraph.h>
 
 #define NUMBER_OF_GAME_MEMORY_POOLS 75
 
 extern int create_texture_graphic(MEMORY_POOL pool, void *a, void *b, void *c);
-extern int construct_3d_object(MEMORY_POOL pool, void *a);
-extern int destruct_3d_object(MEMORY_POOL pool, void *a, void *b, void *c);
 
 int game_memory_pools_initialised = 0;
 char *game_memory_pool_names[NUMBER_OF_GAME_MEMORY_POOLS] =
@@ -137,9 +137,9 @@ int create_game_texture_graphic(int pool, void *a, void *b, void *c)
 }
 
 // FUNCTION: 0x4f79c0
-int create_game_texture_graphic_from_collection(int pool, void *a, void *b)
+TEXTURE_GRAPHIC *create_game_texture_graphic_from_collection(int pool, TEXTURE_GRAPHIC_COLLECTION *collection, char *filename)
 {
-	return create_texture_graphic_from_collection(get_game_memory_pool(pool), a, b);
+	return create_texture_graphic_from_collection(get_game_memory_pool(pool), collection, filename);
 }
 
 // FUNCTION: 0x4f79d0
@@ -168,13 +168,13 @@ void game_memory_file_close(int pool, MEMORY_FILE *file)
 }
 
 // FUNCTION: 0x4f7a20
-int construct_game_3d_object(int pool, void *a)
+OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id)
 {
-	return construct_3d_object(get_game_memory_pool(pool), a);
+	return construct_3d_object(get_game_memory_pool(pool), id);
 }
 
 // FUNCTION: 0x4f7a30
-int destruct_game_3d_object(int pool, void *a, void *b, void *c)
+void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance)
 {
-	return destruct_3d_object(get_game_memory_pool(pool), a, b, c);
+	destruct_3d_object(get_game_memory_pool(pool), instance);
 }

@@ -4,8 +4,9 @@
 
 #include <entity.h>
 #include <vector.h>
+#include <inst3d.h>
 
-extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, char *object, int update, int on_ground);
+extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, OBJECT_3D_INSTANCE *instance, int update, int on_ground);
 extern void overload_obstacle_create_functions(void);
 
 #endif

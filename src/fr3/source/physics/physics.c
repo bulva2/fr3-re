@@ -38,6 +38,7 @@
 #include <listsys.h>
 #include <trackele.h>
 #include <phy_cons.h>
+#include <gameobj.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -78,8 +79,6 @@ extern float number_of_terrain_checks;						/* phy_coll.c: the time its last ste
 extern float maximum_number_of_terrain_checks;						/* the longest so far, */
 extern float average_number_of_terrain_checks;						/* the average */
 extern float number_of_terrain_check_frames;						/* and the number of steps */
-extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);	/* get an instance of an object ... */
-extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);	/* and give it back */
 extern PHYSICS_POINT_MASS *get_database_body_point_mass_list(DATABASE_BODY *body);
 extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body);
 extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);

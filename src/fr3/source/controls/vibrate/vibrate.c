@@ -21,6 +21,8 @@
 #include <gd_funcs.h>
 #include <gf_funcs.h>
 #include <trackele.h>
+#include <joystick.h>
+#include <bh_prcv.h>
 
 #define NUMBER_OF_CONTROLLERS 2
 #define NUMBER_OF_VIBRATIONS 10
@@ -56,9 +58,7 @@ typedef struct VIBRATION_STRUCT
 	struct VIBRATION_STRUCT *prev;
 } VIBRATION;
 
-extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int texture_surface_types[];
-extern void set_joystick_force(int i, float force);
 
 int vibrate_enabled[NUMBER_OF_CONTROLLERS];
 VIBRATION *skid_vibrations[NUMBER_OF_CONTROLLERS][4];
@@ -70,8 +70,6 @@ VIBRATION *vibration_pool;
 VIBRATION_TYPE vibration_types[NUM_RUMBLE_TYPES];
 VIBRATION *vibration_free_list;
 VIBRATION *playing_vibrations;
-
-extern void set_force_feedback_enabled(int i, int enabled);
 
 void set_vibration_enabled(int controller, int enabled);
 void reset_vibrations(void);

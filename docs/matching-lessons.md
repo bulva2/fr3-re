@@ -1108,3 +1108,5 @@ Did not help (for the open cases in docs/nonmatching.md):
   other (physics.c: one object in 30). `python tools/stability.py` compiles the 115 files with such constants again and again; run it after changing headers. Fix: leave out an unused include.
 - **A header split flips files too** (Dec 28 2026): moving `FLOAT_COLOUR` out of `app3d.h` into a header of its own broke hud.c and ob_ents.c, with the same declarations in the same order: the `#include` line itself moves the compiler's
   memory. 2,000 include sets for the two files found nothing useful; putting the old header back, one at a time, named the culprit in seconds. Do that first (`git show HEAD:src/include/x.h`), and only then search.
+- **Two calls where the second "takes nothing" are one nested call** (Dec 28 2026): `get_driver_rating_points(6); set_driver_profile_driver_rating_points();` only matched because the value stays in eax, and it bent the
+  code around it: with `set_...(get_...(6))`, unlock.c's `if`/`do` became a plain `for` and a dead `= 0` went away. An `extern` whose parameter count differs from the definition is the sign (project.c still has one).

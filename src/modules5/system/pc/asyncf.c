@@ -12,11 +12,12 @@
 #include <files.h>
 #include <mpegsimp.h>
 #include <asyncfc.h>
+#include <asyncsys.h>
 
 #define MAX_ASYNCHRONOUS_FILES 32
 #define ASYNCHRONOUS_FILE_DELAY 0
 
-typedef struct ASYNC_FILE
+struct ASYNC_FILE
 {
 	char filename[256];
 	MEMORY_POOL pool;
@@ -30,7 +31,7 @@ typedef struct ASYNC_FILE
 	MEMORY_FILE mfile;
 	struct ASYNC_FILE *succ;
 	struct ASYNC_FILE *pred;
-} async_file;
+};
 
 extern int safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int compressed, int alignment);
 
@@ -42,7 +43,7 @@ static async_file queued_files_array[MAX_ASYNCHRONOUS_FILES];
 static async_file *queued_files_tail;
 static async_file *queued_files_head;
 int queued_files_activity;
-static int asynchronous_file_mode = 0;
+static void (*asynchronous_file_mode)(float time) = NULL;
 
 // FUNCTION: 0x408920
 void initialise_asynchronous_file_system(void)
@@ -55,7 +56,7 @@ void initialise_asynchronous_file_system(void)
 }
 
 // FUNCTION: 0x408950
-void set_asynchronous_file_mode(int mode)
+void set_asynchronous_file_mode(void (*mode)(float time))
 {
 	asynchronous_file_mode = mode;
 }

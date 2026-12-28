@@ -18,6 +18,7 @@
 #include <3dobjid.h>
 #include <draw3d.h>
 #include <ui_carob.h>
+#include <gameobj.h>
 
 #define GAME_POOL_UI_3D_DATABASE 6
 #define GAME_POOL_UI_3D 0x46
@@ -29,8 +30,6 @@ extern ENV_3D *main_3d_env;
 extern SET_UI_OBJECT_FUNCTION_FUNCTION fn_set_ui_object_draw_function[];
 extern SET_UI_OBJECT_INT_FUNCTION fn_set_ui_object_item_number2[];
 extern GET_UI_OBJECT_INT_FUNCTION fn_get_ui_object_item_number2[];
-extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
-extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 
 void load_ui_3d_object(UI_3D_OBJECT *object);
 void create_ui_3d_object_instances(UI_3D_OBJECT *object);

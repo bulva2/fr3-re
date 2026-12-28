@@ -12,6 +12,7 @@
 #include <obj059.h>
 #include <at428ec0.h>
 #include <gameobj.h>
+#include <texgraph.h>
 
 #define BOOT_SCREEN_MEMORY_POOL 0x38
 #define BOOT_SCREEN_FADE_TIME 0.25f
@@ -22,7 +23,7 @@ int boot_screen_skipped = 0;
 void set_boot_screen_events(void);
 
 // FUNCTION: 0x51cc10
-void display_boot_screen(char *directory, char *name)
+void display_boot_screen(TEXTURE_GRAPHIC_COLLECTION *directory, char *name)
 {
 	float time;
 	RGB_COLOUR colour;

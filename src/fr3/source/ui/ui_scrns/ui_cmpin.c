@@ -20,12 +20,11 @@
 #include <at428ec0.h>
 #include <gf_funcs.h>
 #include <playmov.h>
+#include <asyncsys.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
 #define ELEMENT_DATA(element) ((void *)((element) + 1))
-
-extern int all_asynchronous_file_loading_finished(void);
 
 void cmpin_screen_notify_function(UI_OBJECT *obj, int arg);
 int cmpin_draw_texts(void);

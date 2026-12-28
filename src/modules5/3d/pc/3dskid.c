@@ -10,6 +10,7 @@
 #include <d3d9.h>
 #include <d3dstate.h>
 #include <vshader.h>
+#include <textsys.h>
 
 #define MAXIMUM_SKID_VERTICES 12800
 #define SKID_VERTEX_FORMAT 0x142				/* D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
@@ -30,8 +31,6 @@ typedef struct TEXTURE_STRUCT TEXTURE;
 
 extern VIEWPOINT *visual_3d_vp;
 extern int depth_compare_function;
-
-extern void *get_texture_d3d_texture(TEXTURE *texture);
 
 void deinitialise_skid_vertices(void);
 

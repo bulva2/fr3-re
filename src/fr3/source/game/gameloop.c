@@ -26,6 +26,8 @@
 #include <cr_ai.h>
 #include <gf_manag.h>
 #include <carsound.h>
+#include <memcard.h>
+#include <asyncsys.h>
 
 #define RACE_STATE_TYPE_PAUSED 4
 
@@ -33,9 +35,6 @@ extern unsigned long last_high_precision_system_timer_value;
 extern float game_delta_time;
 
 extern unsigned long get_time_in_tenths_of_milliseconds(void);
-extern void update_asynchronous_file_system(int allow_new_file_load);
-extern void memory_card_begin_batch_processing();
-extern void memory_card_end_batch_processing();
 extern void update_entities(int list_index);
 extern void update_asynchronous_texture_graphic_system(void);
 extern void update_application_effects(float delta_time);
