@@ -15,6 +15,7 @@
 #include <d3dwrap.h>
 #include <clip.h>
 #include <ui_sys.h>
+#include <d3d9.h>
 
 #define NUMBER_OF_PARTICLE_BUFFERS 16
 #define MAXIMUM_PARTICLE_VERTICES 9000
@@ -53,7 +54,6 @@ typedef enum
 	PARTICLE_BLEND_3
 } PARTICLE_BLEND_TYPES;
 
-typedef struct D3D_BUFFER D3D_BUFFER;
 typedef float (*PARTICLE_ANIM_FUNCTION)(float interpolant);
 
 typedef struct

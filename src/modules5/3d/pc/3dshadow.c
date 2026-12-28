@@ -13,35 +13,11 @@
 #include <inst3d.h>
 #include <3dobjdb.h>
 #include <texture.h>
+#include <d3d9.h>
 
 #define NO_TEXTURE 0xffff
 #define SHADOW_VERTEX_FORMAT 0x444			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX4 */
 #define NUMBER_OF_BLUR_STAGES 4
-
-typedef struct D3D_BUFFER D3D_BUFFER;
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	unsigned long x;
-	unsigned long y;
-	unsigned long width;
-	unsigned long height;
-	float minimum_z;
-	float maximum_z;
-} D3DVIEWPORT9;
-
-/* the slots used here */
-typedef struct
-{
-	char unknown_0[0xbc];
-	long (__stdcall *SetViewport)(D3D_DEVICE *device, D3DVIEWPORT9 *viewport);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
 
 typedef struct
 {
@@ -162,12 +138,12 @@ void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *ligh
 		case 4:
 			set_render_target(render_texture = get_3d_shadow_render_texture());
 			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->scene_id);
-			viewport.x = 0;
-			viewport.y = 0;
-			viewport.width = render_texture->width;
-			viewport.height = render_texture->height;
-			viewport.minimum_z = 0.0f;
-			viewport.maximum_z = 1.0f;
+			viewport.X = 0;
+			viewport.Y = 0;
+			viewport.Width = render_texture->width;
+			viewport.Height = render_texture->height;
+			viewport.MinZ = 0.0f;
+			viewport.MaxZ = 1.0f;
 			result = d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 			if (result < 0)
 			{
@@ -220,12 +196,12 @@ void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *ligh
 		default:
 			set_render_target(shadow_texture);
 			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->scene_id);
-			viewport.x = 1;
-			viewport.y = 1;
-			viewport.width = shadow_texture->width - 2;
-			viewport.height = shadow_texture->height - 2;
-			viewport.minimum_z = 0.0f;
-			viewport.maximum_z = 1.0f;
+			viewport.X = 1;
+			viewport.Y = 1;
+			viewport.Width = shadow_texture->width - 2;
+			viewport.Height = shadow_texture->height - 2;
+			viewport.MinZ = 0.0f;
+			viewport.MaxZ = 1.0f;
 			result = d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 			if (result < 0)
 			{

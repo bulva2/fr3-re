@@ -18,6 +18,7 @@
 #include <d3dinfo.h>
 #include <texture.h>
 #include <3dobjdb.h>
+#include <d3d9.h>
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -84,21 +85,6 @@
 #define D3DTA_CURRENT 1
 #define D3DTA_TEXTURE 2
 #define D3DTA_ALPHAREPLICATE 0x20
-
-typedef struct D3D_BUFFER D3D_BUFFER;
-typedef struct D3D_TEXTURE D3D_TEXTURE;
-
-/* the method this file calls */
-typedef struct
-{
-	void *methods_0[18];
-	long (__stdcall *GetSurfaceLevel)(D3D_TEXTURE *texture, unsigned int level, D3D_TEXTURE **surface);
-} D3D_TEXTURE_VTBL;
-
-struct D3D_TEXTURE
-{
-	D3D_TEXTURE_VTBL *lpVtbl;
-};
 
 typedef struct
 {

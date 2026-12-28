@@ -9,6 +9,7 @@
 #include <d3dwrap.h>
 #include <clip.h>
 #include <ui_sys.h>
+#include <d3d9.h>
 
 #define NUMBER_OF_SNOW_BUFFERS 8
 #define MAXIMUM_SNOW_VERTICES 3600
@@ -46,8 +47,6 @@ typedef struct
 	VECTOR position;
 	void *texture;
 } SNOW_SYSTEM;
-
-typedef struct D3D_BUFFER D3D_BUFFER;
 
 extern double depth_multiplier;
 extern double depth_add;

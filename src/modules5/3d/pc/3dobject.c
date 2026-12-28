@@ -15,6 +15,8 @@
 #include <3dgeobuf.h>
 #include <safemem.h>
 #include <asyncf.h>
+#include <d3d9.h>
+#include <memalloc.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -28,33 +30,6 @@
 #define SHADER_CONSTANTS_TEXTURE_MATRIX 24
 #define SHADER_CONSTANTS_BONES 32
 #define NO_TEXTURE 0xffff
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	unsigned long x;
-	unsigned long y;
-	unsigned long width;
-	unsigned long height;
-	float minimum_z;
-	float maximum_z;
-
-} D3DVIEWPORT9;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0xbc];
-
-	long (__stdcall *SetViewport)(D3D_DEVICE *device, D3DVIEWPORT9 *viewport);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-
-};
 
 typedef struct
 {
@@ -446,21 +421,21 @@ void set_object_3d_projection_matrices(int perspective)
 		D3DVIEWPORT9 viewport;
 		TEXTURE *render_target = get_render_target();
 
-		float_to_int(active_3d_environment->xmin, (int *)&viewport.x);
-		float_to_int(active_3d_environment->ymin, (int *)&viewport.y);
+		float_to_int(active_3d_environment->xmin, (int *)&viewport.X);
+		float_to_int(active_3d_environment->ymin, (int *)&viewport.Y);
 		{
 			float width = active_3d_environment->xmax - active_3d_environment->xmin + 0.99f;
 			float height = active_3d_environment->ymax - active_3d_environment->ymin + 0.99f;
 
-			float_to_int(width, (int *)&viewport.width);
-			float_to_int(height, (int *)&viewport.height);
+			float_to_int(width, (int *)&viewport.Width);
+			float_to_int(height, (int *)&viewport.Height);
 		}
-		viewport.minimum_z = 0.0f;
-		viewport.maximum_z = 1.0f;
+		viewport.MinZ = 0.0f;
+		viewport.MaxZ = 1.0f;
 		if (!render_target)
 			d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
-		else if (viewport.x < render_target->width && viewport.x + viewport.width <= render_target->width
-			&& viewport.y < render_target->height && viewport.y + viewport.height <= render_target->height)
+		else if (viewport.X < render_target->width && viewport.X + viewport.Width <= render_target->width
+			&& viewport.Y < render_target->height && viewport.Y + viewport.Height <= render_target->height)
 			d3d.device->lpVtbl->SetViewport(d3d.device, &viewport);
 	}
 	old = get_d3d_software_vertex_processing();

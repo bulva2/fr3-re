@@ -10,6 +10,7 @@
 #include <matrix.h>
 #include <d3dwrap.h>
 #include <d3dinfo.h>
+#include <d3d9.h>
 
 #define MAXIMUM_3D_LINES 4096
 #define NUMBER_OF_LINE_BUFFERS 8
@@ -31,19 +32,6 @@ typedef struct
 } LINE_3D;
 
 /* Direct3D 9's device; only the slot used here */
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	void *methods[83];
-	long (__stdcall *DrawPrimitiveUP)(D3D_DEVICE *device, int primitive_type, unsigned int number_of_primitives, void *vertices,
-		unsigned int vertex_size);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
 
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);

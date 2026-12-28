@@ -12,6 +12,7 @@
 #include <effwrap.h>
 #include <d3dinfo.h>
 #include <texture.h>
+#include <d3d9.h>
 
 #define MAXIMUM_FULLSCREEN_EFFECTS 5
 #define NUMBER_OF_EFFECT_QUADS 15
@@ -20,34 +21,6 @@
 #define D3DUSAGE_RENDERTARGET 1
 #define D3DFMT_X8R8G8B8 0x16
 #define D3DFMT_INDEX16 0x65
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-typedef struct D3D_BUFFER D3D_BUFFER;
-typedef struct D3D_TEXTURE D3D_TEXTURE;
-
-/* the methods this file calls */
-typedef struct
-{
-	void *methods_0[23];
-	long (__stdcall *CreateTexture)(D3D_DEVICE *device, int width, int height, int levels, int usage, int format, int pool,
-		D3D_TEXTURE **texture, void *handle);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[18];
-	long (__stdcall *GetSurfaceLevel)(D3D_TEXTURE *texture, unsigned int level, D3D_TEXTURE **surface);
-} D3D_TEXTURE_VTBL;
-
-struct D3D_TEXTURE
-{
-	D3D_TEXTURE_VTBL *lpVtbl;
-};
 
 typedef struct
 {

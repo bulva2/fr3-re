@@ -66,8 +66,6 @@ int get_one_bit_alpha_pixel_16(RGB_COLOUR colour);
 int get_one_bit_alpha_pixel_32(RGB_COLOUR colour);
 int get_alpha_pixel_16(RGB_COLOUR colour);
 int get_alpha_pixel_32(RGB_COLOUR colour);
-void get_pixel_format(int format, unsigned int *red_mask, int *red_shift, unsigned int *green_mask, int *green_shift, unsigned int *blue_mask,
-	int *blue_shift, unsigned int *alpha_mask, int *alpha_shift, unsigned int *bytes_per_pixel);
 
 unsigned int opaque_format_r_mask;
 int opaque_red_shift;
@@ -106,6 +104,8 @@ unsigned int palette_pixels_32[256];
 int unused_palette_pixels[4]; /* nothing reads it */
 PIXEL_TEXTURE *palette_texture = NULL;
 
+void get_pixel_format(int format, unsigned int *red_mask, int *red_shift, unsigned int *green_mask, int *green_shift, unsigned int *blue_mask,
+	int *blue_shift, unsigned int *alpha_mask, int *alpha_shift, unsigned int *bytes_per_pixel);
 extern double depth_multiplier;
 extern double depth_add;
 

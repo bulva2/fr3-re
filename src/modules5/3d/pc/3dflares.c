@@ -15,6 +15,7 @@
 #include <flares.h>
 #include <3dview.h>
 #include <d3dinfo.h>
+#include <d3d9.h>
 
 #define FLARE_VERTEX_FORMAT 0x144			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
 #define NUMBER_OF_FLARE_TYPES 5
@@ -26,8 +27,6 @@
 #define MAXIMUM_FLARE_LISTS 16
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-typedef struct D3D_BUFFER D3D_BUFFER;
-typedef struct D3D_QUERY D3D_QUERY;
 typedef struct TEXTURE_STRUCT TEXTURE;
 
 typedef struct

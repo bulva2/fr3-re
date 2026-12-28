@@ -14,23 +14,10 @@
 #include <winsize.h>
 #include <d3dinfo.h>
 #include <texture.h>
+#include <d3d9.h>
 
 #define MAX_SCREENS 8192
 #define CUBE_FACES 6
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	void *methods_0[43];
-	long (__stdcall *Clear)(D3D_DEVICE *device, unsigned long count, void *rectangles, unsigned long flags, unsigned long colour, float z,
-		unsigned long stencil);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
 
 typedef struct
 {

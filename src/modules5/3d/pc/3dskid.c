@@ -7,6 +7,7 @@
 #include <winmain.h>
 #include <pshader.h>
 #include <d3dwrap.h>
+#include <d3d9.h>
 
 #define MAXIMUM_SKID_VERTICES 12800
 #define SKID_VERTEX_FORMAT 0x142				/* D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
@@ -23,7 +24,6 @@ typedef struct
 	float v;
 } SKID_VERTEX;
 
-typedef struct D3D_BUFFER D3D_BUFFER;
 typedef struct TEXTURE_STRUCT TEXTURE;
 
 extern VIEWPOINT *visual_3d_vp;

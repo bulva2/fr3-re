@@ -18,6 +18,8 @@ when the device is lost. Names are ours. */
 #include <pshader.h>
 #include <appset.h>
 #include <d3dinfo.h>
+#include <d3d9.h>
+#include <d3dcaps.h>
 
 #define MAXIMUM_DEVICE_FUNCTIONS 32
 #define MAXIMUM_DISPLAY_FORMATS 256
@@ -32,152 +34,12 @@ when the device is lost. Names are ours. */
 #define DISPLAY_WINDOWED 1
 #define DISPLAY_FULLSCREEN 2
 
-typedef struct D3D_OBJECT D3D_OBJECT;
-typedef struct D3D_DEVICE D3D_DEVICE;
-typedef struct D3D_SURFACE D3D_SURFACE;
-typedef struct D3D_LEVEL_TEXTURE D3D_LEVEL_TEXTURE;
-typedef struct D3D_CUBE_TEXTURE D3D_CUBE_TEXTURE;
-
-typedef struct
-{
-	int width;
-	int height;
-	unsigned int refresh_rate;
-	int format;
-} DISPLAY_MODE;
-
-/* D3DADAPTER_IDENTIFIER9 */
-typedef struct
-{
-	char Driver[512];
-	char Description[512];
-	char x_400[0x4c];
-} D3D_ADAPTER;
-
-/* D3DPRESENT_PARAMETERS */
-typedef struct
-{
-	unsigned int BackBufferWidth;
-	unsigned int BackBufferHeight;
-	int BackBufferFormat;
-	unsigned int BackBufferCount;
-	int MultiSampleType;
-	unsigned int MultiSampleQuality;
-	int SwapEffect;
-	HWND hDeviceWindow;
-	int Windowed;
-	int EnableAutoDepthStencil;
-	int AutoDepthStencilFormat;
-	unsigned int Flags;
-	unsigned int FullScreen_RefreshRateInHz;
-	unsigned int PresentationInterval;
-} D3D_PRESENT_PARAMETERS;
-
-typedef struct
-{
-	int Pitch;
-	unsigned char *pBits;
-} D3D_LOCKED_RECT;
-
-typedef struct
-{
-	int x_0[8];
-} D3D_SURFACE_DESC;
-
-typedef struct
-{
-	void *methods_0[2];
-	long (__stdcall *Release)(D3D_OBJECT *d3d);
-	void *methods_c;
-	int (__stdcall *GetAdapterCount)(D3D_OBJECT *d3d);
-	long (__stdcall *GetAdapterIdentifier)(D3D_OBJECT *d3d, int adapter, int flags, D3D_ADAPTER *identifier);
-	int (__stdcall *GetAdapterModeCount)(D3D_OBJECT *d3d, int adapter, int format);
-	long (__stdcall *EnumAdapterModes)(D3D_OBJECT *d3d, int adapter, int format, int mode, DISPLAY_MODE *display_mode);
-	long (__stdcall *GetAdapterDisplayMode)(D3D_OBJECT *d3d, int adapter, DISPLAY_MODE *mode);
-	void *methods_24[7];
-	long (__stdcall *CreateDevice)(D3D_OBJECT *d3d, int adapter, int type, HWND window, int flags, D3D_PRESENT_PARAMETERS *present, D3D_DEVICE **device);
-} D3D_OBJECT_VTBL;
-
-struct D3D_OBJECT
-{
-	D3D_OBJECT_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[3];
-	long (__stdcall *TestCooperativeLevel)(D3D_DEVICE *device);
-	void *methods_10[12];
-	long (__stdcall *Reset)(D3D_DEVICE *device, D3D_PRESENT_PARAMETERS *present);
-	long (__stdcall *Present)(D3D_DEVICE *device, void *source, void *destination, HWND window, void *region);
-	void *methods_48[3];
-	void (__stdcall *SetGammaRamp)(D3D_DEVICE *device, int swap_chain, int flags, void *ramp);
-	void *methods_58[11];
-	long (__stdcall *GetFrontBufferData)(D3D_DEVICE *device, int swap_chain, D3D_SURFACE *surface);
-	void *methods_88[2];
-	long (__stdcall *CreateOffscreenPlainSurface)(D3D_DEVICE *device, int width, int height, int format, int pool, D3D_SURFACE **surface, void *handle);
-	void *methods_94[3];
-	long (__stdcall *GetDepthStencilSurface)(D3D_DEVICE *device, D3D_SURFACE **surface);
-	long (__stdcall *BeginScene)(D3D_DEVICE *device);
-	long (__stdcall *EndScene)(D3D_DEVICE *device);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[12];
-	long (__stdcall *GetDesc)(D3D_SURFACE *surface, D3D_SURFACE_DESC *description);
-	long (__stdcall *LockRect)(D3D_SURFACE *surface, D3D_LOCKED_RECT *locked, void *rect, int flags);
-	long (__stdcall *UnlockRect)(D3D_SURFACE *surface);
-} D3D_SURFACE_VTBL;
-
-struct D3D_SURFACE
-{
-	D3D_SURFACE_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[18];
-	long (__stdcall *GetSurfaceLevel)(D3D_LEVEL_TEXTURE *texture, int level, D3D_SURFACE **surface);
-	long (__stdcall *LockRect)(D3D_LEVEL_TEXTURE *texture, int level, D3D_LOCKED_RECT *locked, void *rect, int flags);
-	long (__stdcall *UnlockRect)(D3D_LEVEL_TEXTURE *texture, int level);
-} D3D_LEVEL_TEXTURE_VTBL;
-
-struct D3D_LEVEL_TEXTURE
-{
-	D3D_LEVEL_TEXTURE_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[19];
-	long (__stdcall *LockRect)(D3D_CUBE_TEXTURE *texture, int face, int level, D3D_LOCKED_RECT *locked, void *rect, int flags);
-	long (__stdcall *UnlockRect)(D3D_CUBE_TEXTURE *texture, int face, int level);
-} D3D_CUBE_TEXTURE_VTBL;
-
-struct D3D_CUBE_TEXTURE
-{
-	D3D_CUBE_TEXTURE_VTBL *lpVtbl;
-};
-
 typedef struct
 {
 	void (*lost_function)(void);
 	void (*restore_function)(void);
 } DEVICE_FUNCTIONS;
 
-typedef struct
-{
-	int format;
-	char *name;
-} FORMAT_NAME;
-
-extern FORMAT_NAME display_format_names[];
 extern int d3d_scene_begun;
 extern int close_requested;
 extern D3D_OBJECT *(__stdcall *Direct3DCreate9_function)(int version);
@@ -215,15 +77,15 @@ int number_of_device_functions = 0;
 void (*device_lost_function)(void) = 0;
 void (*device_restored_function)(void) = 0;
 volatile int d3d_device_ready = 1;				/* the device is ready */
-D3D_ADAPTER *display_adapters = 0;
-DISPLAY_MODE *display_modes = 0;				/* the display modes */
+D3DADAPTER_IDENTIFIER9 *display_adapters = 0;
+D3DDISPLAYMODE *display_modes = 0;				/* the display modes */
 D3D_SURFACE *synchronise_surfaces[2] = {0, 0};
 int synchronise_index = 0;
 int draw_screen_border = 0;
 int dirdraw_initialised = 0;
 unsigned short gamma_ramp[3][256];
 DEVICE_FUNCTIONS device_callback_functions[MAXIMUM_DEVICE_FUNCTIONS];
-D3D_PRESENT_PARAMETERS present_parameters;
+D3DPRESENT_PARAMETERS present_parameters;
 int refresh_rate;
 int number_of_modes;
 HWND d3d_window;
@@ -309,7 +171,7 @@ int initialise_direct3d(int unused)
 		error_printf("Unable to initialise Direct3d");
 	}
 	number_of_display_adapters = d3d.object->lpVtbl->GetAdapterCount(d3d.object);
-	display_adapters = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_display_adapters * sizeof(D3D_ADAPTER), 0);
+	display_adapters = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_display_adapters * sizeof(D3DADAPTER_IDENTIFIER9), 0);
 	for (loop = 0; loop < number_of_display_adapters; loop++)
 	{
 		if (d3d.object->lpVtbl->GetAdapterIdentifier(d3d.object, loop, 0, &display_adapters[loop]) < 0)
@@ -320,7 +182,7 @@ int initialise_direct3d(int unused)
 		}
 	}
 	{
-		D3D_ADAPTER identifier;
+		D3DADAPTER_IDENTIFIER9 identifier;
 		int number_of_adapters = d3d.object->lpVtbl->GetAdapterCount(d3d.object);
 
 		for (loop = 0; loop < number_of_adapters; loop++)
@@ -357,7 +219,7 @@ int initialise_direct3d(int unused)
 	number_of_modes = 0;
 	for (loop = 0; loop < number_of_formats; loop++)
 		number_of_modes += d3d.object->lpVtbl->GetAdapterModeCount(d3d.object, application_settings.display_adapter, formats[loop]);
-	display_modes = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_modes * sizeof(DISPLAY_MODE), 0);
+	display_modes = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_modes * sizeof(D3DDISPLAYMODE), 0);
 	count = 0;
 	for (loop = 0; loop < number_of_formats; loop++)
 	{
@@ -423,9 +285,9 @@ void set_display_window(HWND window)
 }
 
 // FUNCTION: 0x412550
-int lock_d3d_texture(D3D_LEVEL_TEXTURE *texture, int level, unsigned char **data, int *pitch)
+int lock_d3d_texture(D3D_TEXTURE *texture, int level, unsigned char **data, int *pitch)
 {
-	D3D_LOCKED_RECT locked;
+	D3DLOCKED_RECT locked;
 	long result;
 
 	*data = 0;
@@ -450,7 +312,7 @@ int lock_d3d_texture(D3D_LEVEL_TEXTURE *texture, int level, unsigned char **data
 }
 
 // FUNCTION: 0x4125f0
-int unlock_d3d_texture(D3D_LEVEL_TEXTURE *texture, int level)
+int unlock_d3d_texture(D3D_TEXTURE *texture, int level)
 {
 	long result = texture->lpVtbl->UnlockRect(texture, level);
 
@@ -467,7 +329,7 @@ int unlock_d3d_texture(D3D_LEVEL_TEXTURE *texture, int level)
 // FUNCTION: 0x412640
 int lock_d3d_surface(D3D_SURFACE *surface, unsigned char **data, int *pitch)
 {
-	D3D_LOCKED_RECT locked;
+	D3DLOCKED_RECT locked;
 	long result;
 
 	if (!surface)
@@ -529,7 +391,7 @@ int unlock_d3d_surface(D3D_SURFACE *surface)
 // FUNCTION: 0x4127a0
 int lock_d3d_cube_texture(D3D_CUBE_TEXTURE *texture, int face, unsigned char **data, int *pitch)
 {
-	D3D_LOCKED_RECT locked;
+	D3DLOCKED_RECT locked;
 	long result;
 
 	*data = 0;
@@ -806,7 +668,7 @@ int get_display_format(void)
 {
 	int mode = selected_display_mode;
 
-	return display_modes[mode].format;
+	return display_modes[mode].Format;
 }
 
 // FUNCTION: 0x413030
@@ -895,7 +757,7 @@ int reset_d3d_device(LPARAM arg)
 // FUNCTION: 0x4131e0
 void get_screen_surfaces(void)
 {
-	D3D_SURFACE_DESC description;
+	D3DSURFACE_DESC description;
 
 	if (get_d3d_back_buffer(0, 0, &d3d.back_buffer))
 		d3d.back_buffer->lpVtbl->GetDesc(d3d.back_buffer, &description);
@@ -907,14 +769,14 @@ void get_screen_surfaces(void)
 int set_display_resolution(int width, int height, int number_of_bits, unsigned int window_status)
 {
 	long result;
-	DISPLAY_MODE mode;
+	D3DDISPLAYMODE mode;
 	int found;
 	long style;
 	unsigned int lowest;
 	int windowed;
 	unsigned int highest;
 	int loop;
-	DISPLAY_MODE *current;
+	D3DDISPLAYMODE *current;
 
 	switch (window_status)
 	{
@@ -981,7 +843,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 		found = 0;
 		for (loop = 0; loop < number_of_modes; loop++)
 		{
-			if (display_modes[loop].format == mode.format)
+			if (display_modes[loop].Format == mode.Format)
 			{
 				found = 1;
 				selected_display_mode = loop;
@@ -990,7 +852,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 		}
 		if (found)
 		{
-			number_of_bits = get_d3d_format_number_of_bits(mode.format);
+			number_of_bits = get_d3d_format_number_of_bits(mode.Format);
 			if (!number_of_bits)
 				found = 0;
 		}
@@ -1001,15 +863,15 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 		found = 0;
 		for (loop = 0; loop < number_of_modes; loop++)
 		{
-			if (display_modes[loop].width == width && display_modes[loop].height == height
-				&& get_d3d_format_number_of_bits(display_modes[loop].format) == number_of_bits)
+			if (display_modes[loop].Width == width && display_modes[loop].Height == height
+				&& get_d3d_format_number_of_bits(display_modes[loop].Format) == number_of_bits)
 			{
 				selected_display_mode = loop;
 				found = 1;
-				if (lowest == -1 || (lowest != -1 && lowest > display_modes[loop].refresh_rate))
-					lowest = display_modes[loop].refresh_rate;
-				if (highest == -1 || (highest != -1 && highest < display_modes[loop].refresh_rate))
-					highest = display_modes[loop].refresh_rate;
+				if (lowest == -1 || (lowest != -1 && lowest > display_modes[loop].RefreshRate))
+					lowest = display_modes[loop].RefreshRate;
+				if (highest == -1 || (highest != -1 && highest < display_modes[loop].RefreshRate))
+					highest = display_modes[loop].RefreshRate;
 			}
 		}
 	}
@@ -1024,7 +886,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 	d3d.back_buffer = 0;
 	d3d.zbuffer = 0;
 	d3d.front_buffer = 0;
-	d3d.adapter_format = current->format;
+	d3d.adapter_format = current->Format;
 	d3d.back_buffer_format = d3d.adapter_format;
 	d3d.target = 0;
 	d3d.target_zbuffer = 0;
@@ -1072,7 +934,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 		return 0;
 	}
 	if (windowed)
-		refresh_rate = mode.refresh_rate;
+		refresh_rate = mode.RefreshRate;
 	else
 		refresh_rate = highest;
 	check_d3d_formats();
@@ -1335,7 +1197,7 @@ void synchronise_with_gpu(void)
 {
 	VERTEX polygon[3];
 	RGB_COLOUR colour;
-	D3D_LOCKED_RECT locked;
+	D3DLOCKED_RECT locked;
 	RGB_COLOUR specular;
 	long result;
 	int index;

@@ -7,6 +7,7 @@
 #include <3dview.h>
 #include <pshader.h>
 #include <d3dwrap.h>
+#include <d3d9.h>
 
 #define PI 3.14159265358979323846
 #define NUMBER_OF_LEAF_BUFFERS 8
@@ -58,8 +59,6 @@ typedef struct
 	int first_leaf;
 	void *texture;
 } LEAF_SYSTEM;
-
-typedef struct D3D_BUFFER D3D_BUFFER;
 
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);

@@ -4,19 +4,7 @@
 #include <debug.h>
 #include <appset.h>
 #include <d3dinfo.h>
-
-typedef struct D3D_OBJECT D3D_OBJECT;
-
-typedef struct
-{
-	void (*unknown[10])(void);
-	int (__stdcall *CheckDeviceFormat)(D3D_OBJECT *device, int a, int b, int c, int d, int e, int f);
-} TEXSYS_VTABLE;
-
-struct D3D_OBJECT
-{
-	TEXSYS_VTABLE *lpVtbl;
-};
+#include <d3d9.h>
 
 extern void initialise_pixel_formats(void);
 extern void *get_active_screen(void);

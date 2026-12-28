@@ -32,12 +32,15 @@ typedef struct IDirectSound3DBuffer8 IDirectSound3DBuffer8;
 #define DS3D_DEFERRED 1
 #define DS3DMODE_HEADRELATIVE 1
 
+#ifndef D3DVECTOR_DEFINED
+#define D3DVECTOR_DEFINED
 typedef struct
 {
 	float x;
 	float y;
 	float z;
 } D3DVECTOR;
+#endif
 
 typedef struct
 {

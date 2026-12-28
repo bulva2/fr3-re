@@ -263,6 +263,7 @@ def compile_c(src, home=None):
         obj = pathlib.Path(d) / 'o.obj'
         r = run_compiler([*([f'-i={win(home)}'] if home else []), *flags_for(src), '-e=1000', f'-fo={win(obj)}', win(src)],
                          src.parent)  # -e: don't stop at 20 errors (compile_variants)
+        (src.parent / f'{src.stem}.err').unlink(missing_ok=True)  # the compiler leaves its warnings there; they are in r.stdout too
         if r.returncode:
             sys.exit(f'{src}: compile failed\n{r.stdout}{r.stderr}')
         return obj.read_bytes()

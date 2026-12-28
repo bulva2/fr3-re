@@ -8,6 +8,7 @@
 #include <safemem.h>
 #include <pshader.h>
 #include <d3dinfo.h>
+#include <d3d9.h>
 
 #define NUMBER_OF_PIXEL_SHADER_CONSTANTS 32
 
@@ -25,22 +26,6 @@ typedef struct
 	int version;
 	void *shader;
 } PIXEL_SHADER;
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	void *methods_0[106];
-	long (__stdcall *CreatePixelShader)(D3D_DEVICE *device, void *function, void **shader);
-	long (__stdcall *SetPixelShader)(D3D_DEVICE *device, void *shader);
-	void *methods_108;
-	long (__stdcall *SetPixelShaderConstantF)(D3D_DEVICE *device, int first, float *constants, int count);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
 
 extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
 

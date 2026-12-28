@@ -11,6 +11,7 @@ constants. Names are ours. */
 #include <d3dwrap.h>
 #include <stddef.h>
 #include <d3dinfo.h>
+#include <d3d9.h>
 
 #define NUMBER_OF_VERTEX_SHADER_CONSTANTS 96
 #define MAXIMUM_VERTEX_ELEMENTS 16
@@ -55,50 +56,6 @@ typedef struct
 	void *declaration;
 	int flags;
 } VERTEX_DECLARATION;
-
-/* D3DVERTEXELEMENT9 */
-typedef struct
-{
-	unsigned short Stream;
-	unsigned short Offset;
-	unsigned char Type;
-	unsigned char Method;
-	unsigned char Usage;
-	unsigned char UsageIndex;
-} D3D_VERTEX_ELEMENT;
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	void *methods_0[86];
-	long (__stdcall *CreateVertexDeclaration)(D3D_DEVICE *device, D3D_VERTEX_ELEMENT *elements, void **declaration);
-	long (__stdcall *SetVertexDeclaration)(D3D_DEVICE *device, void *declaration);
-	void *methods_160[3];
-	long (__stdcall *CreateVertexShader)(D3D_DEVICE *device, void *function, void **shader);
-	long (__stdcall *SetVertexShader)(D3D_DEVICE *device, void *shader);
-	void *methods_174;
-	long (__stdcall *SetVertexShaderConstantF)(D3D_DEVICE *device, int first, float *constants, int count);
-	long (__stdcall *GetVertexShaderConstantF)(D3D_DEVICE *device, int first, float *constants, int count);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
-
-typedef struct D3D_RESOURCE D3D_RESOURCE;
-
-typedef struct
-{
-	void *methods_0[2];
-	unsigned long (__stdcall *Release)(D3D_RESOURCE *resource);
-} D3D_RESOURCE_VTBL;
-
-struct D3D_RESOURCE
-{
-	D3D_RESOURCE_VTBL *lpVtbl;
-};
 
 extern unsigned long d3d_fvf;
 extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
@@ -159,7 +116,7 @@ int current_vertex_shader;
 void load_vertex_shaders(void);
 void vertex_shaders_lost(void);
 void *load_vertex_shader(char *filename);
-void release_vertex_shader(D3D_RESOURCE *shader);
+void release_vertex_shader(D3D_SHADER *shader);
 void get_vertex_shader_constant(VECTOR *constant, int index);
 void *create_vertex_declaration(int flags);
 void reset_vertex_shader(int shader);
@@ -279,7 +236,7 @@ void *load_vertex_shader(char *filename)
 }
 
 // FUNCTION: 0x4279f0
-void release_vertex_shader(D3D_RESOURCE *shader)
+void release_vertex_shader(D3D_SHADER *shader)
 {
 	shader->lpVtbl->Release(shader);
 }
@@ -372,8 +329,8 @@ void compare_vertex_shader_constants(void)
 // FUNCTION: 0x427c00
 void *create_vertex_declaration(int flags)
 {
-	D3D_VERTEX_ELEMENT elements[MAXIMUM_VERTEX_ELEMENTS];
-	D3D_VERTEX_ELEMENT end = { 0xff, 0, D3DDECLTYPE_UNUSED, 0, 0, 0 };
+	D3DVERTEXELEMENT9 elements[MAXIMUM_VERTEX_ELEMENTS];
+	D3DVERTEXELEMENT9 end = { 0xff, 0, D3DDECLTYPE_UNUSED, 0, 0, 0 };
 	void *declaration;
 	unsigned short offset = 0;
 	int number = 0;

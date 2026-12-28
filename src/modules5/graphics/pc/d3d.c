@@ -3,53 +3,14 @@
 
 #include <string.h>
 #include <debug.h>
-#include <dxerror.h>
+#include <d3d9.h>
 #include <winmain.h>
 #include <winsize.h>
 #include <d3dwrap.h>
-#include <d3dinfo.h>
 #include <gamepool.h>
+#include <d3dinfo.h>
 #include <d3dvert.h>
-
-typedef struct
-{
-	char pad_0[0x1c];
-	unsigned long DevCaps;
-	char pad_20[0x58 - 0x20];
-	unsigned long MaxTextureWidth;
-	unsigned long MaxTextureHeight;
-	char pad_60[0x130 - 0x60];
-} D3DCAPS9;
-
-typedef struct
-{
-	unsigned long X;
-	unsigned long Y;
-	unsigned long Width;
-	unsigned long Height;
-	float MinZ;
-	float MaxZ;
-} D3DVIEWPORT9;
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	void *methods_0[2];
-	unsigned long (__stdcall *Release)(D3D_DEVICE *device);
-	void *methods_3[4];
-	long (__stdcall *GetDeviceCaps)(D3D_DEVICE *device, D3DCAPS9 *caps);
-	void *methods_8[33];
-	long (__stdcall *BeginScene)(D3D_DEVICE *device);
-	long (__stdcall *EndScene)(D3D_DEVICE *device);
-	void *methods_43[4];
-	long (__stdcall *SetViewport)(D3D_DEVICE *device, D3DVIEWPORT9 *viewport);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
+#include <dxerror.h>
 
 D3D_INFO d3d;
 D3D_BUFFER_SLOT triangle_slots[128];

@@ -2,18 +2,7 @@
 #ifndef D3DVERT_H
 #define D3DVERT_H
 
-typedef struct D3D_BUFFER D3D_BUFFER;
-
-typedef struct
-{
-	void *methods[12];
-	long (__stdcall *Unlock)(D3D_BUFFER *buffer);
-} D3D_BUFFER_VTBL;
-
-struct D3D_BUFFER
-{
-	D3D_BUFFER_VTBL *lpVtbl;
-};
+#include <d3d9.h>
 
 /* Pre-transformed vertex, FVF 0x1c4 (XYZRHW, diffuse, specular, one texture coordinate pair). */
 typedef struct

@@ -8,19 +8,7 @@
 #include <d3dwrap.h>
 #include <d3dinfo.h>
 #include <texture.h>
-
-typedef struct D3D_TEXTURE D3D_TEXTURE;
-
-typedef struct
-{
-	void (*unknown[18])(void);
-	long (__stdcall *GetSurfaceLevel)(D3D_TEXTURE *texture, unsigned int level, void **surface);
-} D3D_TEXTURE_VTBL;
-
-struct D3D_TEXTURE
-{
-	D3D_TEXTURE_VTBL *lpVtbl;
-};
+#include <d3d9.h>
 
 extern unsigned short get_texture_format_pixel_size(int format_index);
 

@@ -8,6 +8,7 @@
 #include <rgb.h>
 #include <d3dwrap.h>
 #include <tracklin.h>
+#include <d3d9.h>
 
 #define NUMBER_OF_MICRO_DIVISIONS 20
 #define MAXIMUM_NUMBER_OF_POINT_PAIRS 10
@@ -47,7 +48,6 @@ typedef struct
 	float v;
 } RACING_LINE_VERTEX;
 
-typedef struct D3D_BUFFER D3D_BUFFER;
 typedef struct TEXTURE_STRUCT TEXTURE;
 
 extern VIEWPOINT *visual_3d_vp;
@@ -68,7 +68,6 @@ void get_racing_line_track_position(float interpolant, float offset, VECTOR *pos
 RGB_COLOUR get_racing_line_colour(RACING_LINE_POINT_PAIR *point_pair, float interpolant);
 float get_racing_line_fade(RACING_LINE_POINT_PAIR *point_pair, float interpolant);
 void create_racing_line_render_buffers(void);
-void destroy_racing_line_render_buffers(void);
 
 int racing_line_initialised = 0;
 MEMORY_POOL racing_line_memory_pool = NO_MEMORY_POOL;
@@ -86,6 +85,8 @@ D3D_BUFFER *racing_line_index_buffer = NULL;
 RGB_COLOUR racing_line_colour;
 float track_racing_line_spline_total_length;
 int track_racing_line_number_of_vertices;
+
+void destroy_racing_line_render_buffers(void);
 
 // FUNCTION: 0x467f10
 void initialise_track_racing_line_system(CALC_VERTEX_FUNCTION calc_vertex_function, POSITION_FUNCTION position_function,

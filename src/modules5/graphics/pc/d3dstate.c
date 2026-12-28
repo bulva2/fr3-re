@@ -9,6 +9,7 @@
 #include <pshader.h>
 #include <d3dinfo.h>
 #include <texture.h>
+#include <d3d9.h>
 
 #define NO_LIMIT -999
 #define MAXIMUM_TEXTURE_STAGES 8
@@ -121,57 +122,6 @@ typedef enum
 	D3DSAMP_MAXMIPLEVEL = 9,
 	D3DSAMP_MAXANISOTROPY = 0xa
 } D3DSAMPLERSTATETYPE;
-
-typedef struct
-{
-	float r;
-	float g;
-	float b;
-	float a;
-} D3DCOLORVALUE;
-
-typedef struct
-{
-	D3DCOLORVALUE diffuse;
-	D3DCOLORVALUE ambient;
-	D3DCOLORVALUE specular;
-	D3DCOLORVALUE emissive;
-	float power;
-} D3DMATERIAL9;
-
-struct D3D_DEVICE;
-
-/* the methods this file calls */
-typedef struct
-{
-	void *unknown_0[41];
-	long (__stdcall *BeginScene)(struct D3D_DEVICE *device);
-	long (__stdcall *EndScene)(struct D3D_DEVICE *device);
-	void *unknown_ac[6];
-	long (__stdcall *SetMaterial)(struct D3D_DEVICE *device, D3DMATERIAL9 *material);
-	void *unknown_c8[3];
-	long (__stdcall *LightEnable)(struct D3D_DEVICE *device, unsigned long light, int enable);
-	void *unknown_d8[3];
-	long (__stdcall *SetRenderState)(struct D3D_DEVICE *device, int state, unsigned long value);
-	long (__stdcall *GetRenderState)(struct D3D_DEVICE *device, int state, unsigned long *value);
-	void *unknown_ec[6];
-	long (__stdcall *SetTexture)(struct D3D_DEVICE *device, unsigned long stage, void *texture);
-	long (__stdcall *GetTextureStageState)(struct D3D_DEVICE *device, unsigned long stage, int state, unsigned long *value);
-	long (__stdcall *SetTextureStageState)(struct D3D_DEVICE *device, unsigned long stage, int state, unsigned long value);
-	void *unknown_110;
-	long (__stdcall *SetSamplerState)(struct D3D_DEVICE *device, unsigned long stage, int state, unsigned long value);
-	void *unknown_118[19];
-	long (__stdcall *SetFVF)(struct D3D_DEVICE *device, unsigned long format);
-	void *unknown_168[10];
-	long (__stdcall *SetStreamSource)(struct D3D_DEVICE *device, unsigned long stream, D3D_BUFFER *buffer, unsigned long offset, unsigned long stride);
-	void *unknown_194[3];
-	long (__stdcall *SetIndices)(struct D3D_DEVICE *device, D3D_BUFFER *indices);
-} D3D_DEVICE_METHODS;
-
-typedef struct D3D_DEVICE
-{
-	D3D_DEVICE_METHODS *lpVtbl;
-} D3D_DEVICE;
 
 typedef struct
 {
@@ -486,30 +436,30 @@ void initialise_d3d_state(void)
 	g = diffuse_colour.g / 255.0f;
 	b = diffuse_colour.b / 255.0f;
 	a = diffuse_colour.a / 255.0f;
-	material.diffuse.r = r;
-	material.diffuse.g = g;
-	material.diffuse.b = b;
-	material.diffuse.a = a;
-	material.ambient.r = r;
-	material.ambient.g = g;
-	material.ambient.b = b;
-	material.ambient.a = a;
+	material.Diffuse.r = r;
+	material.Diffuse.g = g;
+	material.Diffuse.b = b;
+	material.Diffuse.a = a;
+	material.Ambient.r = r;
+	material.Ambient.g = g;
+	material.Ambient.b = b;
+	material.Ambient.a = a;
 	r = emissive_colour.r / 255.0f;
 	g = emissive_colour.g / 255.0f;
 	b = emissive_colour.b / 255.0f;
 	a = emissive_colour.a / 255.0f;
-	material.emissive.r = r;
-	material.emissive.g = g;
-	material.emissive.b = b;
-	material.emissive.a = a;
+	material.Emissive.r = r;
+	material.Emissive.g = g;
+	material.Emissive.b = b;
+	material.Emissive.a = a;
 	r = specular_colour.r / 255.0f;
 	g = specular_colour.g / 255.0f;
 	b = specular_colour.b / 255.0f;
-	material.specular.r = r;
-	material.specular.g = g;
-	material.specular.b = b;
-	material.specular.a = 1.0f;
-	material.power = specular_colour.a;
+	material.Specular.r = r;
+	material.Specular.g = g;
+	material.Specular.b = b;
+	material.Specular.a = 1.0f;
+	material.Power = specular_colour.a;
 	d3d.device->lpVtbl->SetMaterial(d3d.device, &material);
 	d3d.device->lpVtbl->EndScene(d3d.device);
 }
@@ -693,26 +643,26 @@ void set_d3d_material(unsigned long diffuse, unsigned long specular)
 	b = diffuse_colour.b / 255.0f;
 	a = diffuse_colour.a / 255.0f;
 	*(unsigned long *)&specular_colour = specular_value;
-	material.emissive.r = 0.0f;
-	material.emissive.g = 0.0f;
-	material.emissive.b = 0.0f;
-	material.emissive.a = 0.0f;
-	material.diffuse.r = r;
-	material.diffuse.g = g;
-	material.diffuse.b = b;
-	material.diffuse.a = a;
-	material.ambient.r = r;
-	material.ambient.g = g;
-	material.ambient.b = b;
-	material.ambient.a = a;
+	material.Emissive.r = 0.0f;
+	material.Emissive.g = 0.0f;
+	material.Emissive.b = 0.0f;
+	material.Emissive.a = 0.0f;
+	material.Diffuse.r = r;
+	material.Diffuse.g = g;
+	material.Diffuse.b = b;
+	material.Diffuse.a = a;
+	material.Ambient.r = r;
+	material.Ambient.g = g;
+	material.Ambient.b = b;
+	material.Ambient.a = a;
 	r = specular_colour.r / 255.0f;
 	g = specular_colour.g / 255.0f;
 	b = specular_colour.b / 255.0f;
-	material.specular.r = r;
-	material.specular.g = g;
-	material.specular.b = b;
-	material.specular.a = 1.0f;
-	material.power = specular_colour.a;
+	material.Specular.r = r;
+	material.Specular.g = g;
+	material.Specular.b = b;
+	material.Specular.a = 1.0f;
+	material.Power = specular_colour.a;
 	d3d.device->lpVtbl->SetMaterial(d3d.device, &material);
 }
 
@@ -744,23 +694,23 @@ void set_d3d_emissive_material(RGB_COLOUR emissive)
 	g = emissive_colour.g / 255.0f;
 	b = emissive_colour.b / 255.0f;
 	a = emissive_colour.a / 255.0f;
-	material.diffuse.r = 0.0f;
-	material.diffuse.g = 0.0f;
-	material.diffuse.b = 0.0f;
-	material.diffuse.a = a;
-	material.ambient.r = 0.0f;
-	material.ambient.g = 0.0f;
-	material.ambient.b = 0.0f;
-	material.ambient.a = a;
-	material.specular.r = 0.0f;
-	material.specular.g = 0.0f;
-	material.specular.b = 0.0f;
-	material.specular.a = 0.0f;
-	material.emissive.r = r;
-	material.emissive.g = g;
-	material.emissive.b = b;
-	material.emissive.a = a;
-	material.power = 10.0f;
+	material.Diffuse.r = 0.0f;
+	material.Diffuse.g = 0.0f;
+	material.Diffuse.b = 0.0f;
+	material.Diffuse.a = a;
+	material.Ambient.r = 0.0f;
+	material.Ambient.g = 0.0f;
+	material.Ambient.b = 0.0f;
+	material.Ambient.a = a;
+	material.Specular.r = 0.0f;
+	material.Specular.g = 0.0f;
+	material.Specular.b = 0.0f;
+	material.Specular.a = 0.0f;
+	material.Emissive.r = r;
+	material.Emissive.g = g;
+	material.Emissive.b = b;
+	material.Emissive.a = a;
+	material.Power = 10.0f;
 	d3d.device->lpVtbl->SetMaterial(d3d.device, &material);
 }
 

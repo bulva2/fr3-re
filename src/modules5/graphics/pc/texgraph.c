@@ -21,6 +21,7 @@
 #include <line.h>
 #include <d3dinfo.h>
 #include <texture.h>
+#include <d3d9.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_CULLMODE 0x16
@@ -140,21 +141,6 @@ typedef struct TEXTURE_GRAPHIC
 	void *palette;
 	TEXTURE_GRAPHIC_TEXTURE *textures;
 } TEXTURE_GRAPHIC;
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	void *methods_0[71];
-	long (__stdcall *SetPaletteEntries)(D3D_DEVICE *device, unsigned int palette, void *entries);
-	void *GetPaletteEntries;
-	long (__stdcall *SetCurrentTexturePalette)(D3D_DEVICE *device, unsigned int palette);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
 
 extern int main_screen;
 extern SCREEN *active_screen;						/* the current screen */

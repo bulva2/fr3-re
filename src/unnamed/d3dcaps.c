@@ -4,121 +4,8 @@ name and file unknown; names are ours, except Direct3D's. Original range 0x413ef
 #include <d3dwrap.h>
 #include <appset.h>
 #include <d3dinfo.h>
-
-typedef struct D3D_OBJECT D3D_OBJECT;
-typedef struct D3D_DEVICE D3D_DEVICE;
-typedef struct D3D_QUERY D3D_QUERY;
-
-/* D3DCAPS9 */
-typedef struct
-{
-	int DeviceType;
-	unsigned int AdapterOrdinal;
-	unsigned int Caps;
-	unsigned int Caps2;
-	unsigned int Caps3;
-	unsigned int PresentationIntervals;
-	unsigned int CursorCaps;
-	unsigned int DevCaps;
-	unsigned int PrimitiveMiscCaps;
-	unsigned int RasterCaps;
-	unsigned int ZCmpCaps;
-	unsigned int SrcBlendCaps;
-	unsigned int DestBlendCaps;
-	unsigned int AlphaCmpCaps;
-	unsigned int ShadeCaps;
-	unsigned int TextureCaps;
-	unsigned int TextureFilterCaps;
-	unsigned int CubeTextureFilterCaps;
-	unsigned int VolumeTextureFilterCaps;
-	unsigned int TextureAddressCaps;
-	unsigned int VolumeTextureAddressCaps;
-	unsigned int LineCaps;
-	int MaxTextureWidth;
-	int MaxTextureHeight;
-	unsigned int x_60[12];
-	unsigned int TextureOpCaps;
-	unsigned int MaxTextureBlendStages;
-	int MaxSimultaneousTextures;
-	unsigned int x_9c[10];
-	unsigned int VertexShaderVersion;
-	unsigned int MaxVertexShaderConst;
-	unsigned int PixelShaderVersion;
-	unsigned int x_d0[24];
-} D3D_CAPS;
-
-typedef struct
-{
-	unsigned int Width;
-	unsigned int Height;
-	unsigned int RefreshRate;
-	int Format;
-} D3D_DISPLAY_MODE;
-
-typedef struct
-{
-	void *methods_0[8];
-	long (__stdcall *GetAdapterDisplayMode)(D3D_OBJECT *d3d, int adapter, D3D_DISPLAY_MODE *mode);
-	long (__stdcall *CheckDeviceType)(D3D_OBJECT *d3d, int adapter, int device_type, int display_format, int back_buffer_format,
-		int windowed);
-	long (__stdcall *CheckDeviceFormat)(D3D_OBJECT *d3d, int adapter, int device_type, int adapter_format, int usage, int resource_type,
-		int format);
-	void *methods_2c;
-	long (__stdcall *CheckDepthStencilMatch)(D3D_OBJECT *d3d, int adapter, int device_type, int adapter_format, int target_format,
-		int depth_format);
-	void *methods_34;
-	long (__stdcall *GetDeviceCaps)(D3D_OBJECT *d3d, int adapter, int device_type, D3D_CAPS *caps);
-} D3D_OBJECT_VTBL;
-
-struct D3D_OBJECT
-{
-	D3D_OBJECT_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[2];
-	unsigned long (__stdcall *Release)(D3D_QUERY *query);
-} D3D_QUERY_VTBL;
-
-struct D3D_QUERY
-{
-	D3D_QUERY_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[118];
-	long (__stdcall *CreateQuery)(D3D_DEVICE *device, int type, D3D_QUERY **query);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	int width;
-	int height;
-	int refresh_rate;
-	int format;
-} DISPLAY_MODE;
-
-/* D3DPRESENT_PARAMETERS */
-typedef struct
-{
-	unsigned int BackBufferWidth;
-	unsigned int BackBufferHeight;
-	int BackBufferFormat;
-	int x_c[11];
-} D3D_PRESENT_PARAMETERS;
-
-typedef struct
-{
-	int format;
-	char *name;
-} FORMAT_NAME;
+#include <d3d9.h>
+#include <d3dcaps.h>
 
 #define D3DDEVTYPE_HAL 1
 #define D3DRTYPE_TEXTURE 3
@@ -149,9 +36,9 @@ enum
 	RENDERER_SHADERS_2
 };
 
-extern D3D_PRESENT_PARAMETERS present_parameters;
+extern D3DPRESENT_PARAMETERS present_parameters;
 extern int selected_display_mode;
-extern DISPLAY_MODE *display_modes;
+extern D3DDISPLAYMODE *display_modes;
 
 void select_renderer(void);
 
@@ -194,8 +81,8 @@ FORMAT_NAME display_format_names[] =
 // FUNCTION: 0x413ef0
 void read_d3d_capabilities(void)
 {
-	D3D_CAPS caps;
-	D3D_DISPLAY_MODE mode;
+	D3DCAPS9 caps;
+	D3DDISPLAYMODE mode;
 
 	d3d.windowed = 0;
 	d3d.rendered_textures = 0;
@@ -275,7 +162,7 @@ void check_d3d_formats(void)
 {
 	struct D3D_TEXTURE *texture;
 	D3D_QUERY *query;
-	D3D_CAPS caps;
+	D3DCAPS9 caps;
 	long result;
 	int i;
 
@@ -287,16 +174,16 @@ void check_d3d_formats(void)
 		D3DFMT_DXT3) < 0)
 		d3d.compressed_textures = 0;
 	for (i = 0; display_format_names[i].format; i++)
-		d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].format, 0,
+		d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].Format, 0,
 			D3DRTYPE_TEXTURE, display_format_names[i].format);
 	d3d.render_to_argb = d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8,
 		D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8) >= 0;
 	d3d.depth_16 = 0;
 	d3d.depth_24_stencil_8 = 0;
-	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].format, present_parameters.BackBufferFormat,
+	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].Format, present_parameters.BackBufferFormat,
 		D3DFMT_D16) >= 0)
 		d3d.depth_16 = 1;
-	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].format, present_parameters.BackBufferFormat,
+	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].Format, present_parameters.BackBufferFormat,
 		D3DFMT_D24S8) >= 0)
 		d3d.depth_24_stencil_8 = 1;
 	result = d3d.device->lpVtbl->CreateQuery(d3d.device, D3DQUERYTYPE_OCCLUSION, &query);

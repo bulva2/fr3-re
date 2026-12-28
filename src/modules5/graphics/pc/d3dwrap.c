@@ -7,6 +7,7 @@
 #include <matrix.h>
 #include <pshader.h>
 #include <d3dinfo.h>
+#include <d3d9.h>
 
 #define D3DFMT_A8R8G8B8 21
 #define D3DFMT_X8R8G8B8 22
@@ -35,134 +36,6 @@
 
 typedef struct
 {
-	float r;
-	float g;
-	float b;
-	float a;
-} D3DCOLORVALUE;
-
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-} D3DVECTOR;
-
-typedef struct
-{
-	int Type;
-	D3DCOLORVALUE Diffuse;
-	D3DCOLORVALUE Specular;
-	D3DCOLORVALUE Ambient;
-	D3DVECTOR Position;
-	D3DVECTOR Direction;
-	float Range;
-	float Falloff;
-	float Attenuation0;
-	float Attenuation1;
-	float Attenuation2;
-	float Theta;
-	float Phi;
-} D3DLIGHT9;
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-typedef struct D3D_BUFFER D3D_BUFFER;
-typedef struct D3D_TEXTURE D3D_TEXTURE;
-typedef struct D3D_QUERY D3D_QUERY;
-
-/* the methods this file calls */
-typedef struct
-{
-	void *methods_0[18];
-	long (__stdcall *GetBackBuffer)(D3D_DEVICE *device, int swap_chain, int index, int type, void *surface);
-	void *methods_19[4];
-	long (__stdcall *CreateTexture)(D3D_DEVICE *device, int width, int height, int levels, int usage, int format, int pool, void *texture,
-		void *handle);
-	void *methods_24[1];
-	long (__stdcall *CreateCubeTexture)(D3D_DEVICE *device, int size, int levels, int usage, int format, int pool, void *texture, void *handle);
-	long (__stdcall *CreateVertexBuffer)(D3D_DEVICE *device, int length, int usage, int fvf, int pool, D3D_BUFFER **buffer, void *handle);
-	long (__stdcall *CreateIndexBuffer)(D3D_DEVICE *device, int length, int usage, int format, int pool, D3D_BUFFER **buffer, void *handle);
-	long (__stdcall *CreateRenderTarget)(D3D_DEVICE *device, int width, int height, int format, int multisample, int quality, int lockable,
-		void *surface, void *handle);
-	long (__stdcall *CreateDepthStencilSurface)(D3D_DEVICE *device, int width, int height, int format, int multisample, int quality,
-		int discard, void *surface, void *handle);
-	void *methods_30[7];
-	long (__stdcall *SetRenderTarget)(D3D_DEVICE *device, int index, void *surface);
-	long (__stdcall *GetRenderTarget)(D3D_DEVICE *device, int index, void *surface);
-	long (__stdcall *SetDepthStencilSurface)(D3D_DEVICE *device, void *surface);
-	long (__stdcall *GetDepthStencilSurface)(D3D_DEVICE *device, void *surface);
-	void *methods_41[3];
-	long (__stdcall *SetTransform)(D3D_DEVICE *device, int state, VIEWPOINT *matrix);
-	void *methods_45[6];
-	long (__stdcall *SetLight)(D3D_DEVICE *device, int index, D3DLIGHT9 *light);
-	void *methods_52[1];
-	long (__stdcall *LightEnable)(D3D_DEVICE *device, int index, int enable);
-	void *methods_54[16];
-	long (__stdcall *ValidateDevice)(D3D_DEVICE *device, unsigned long *number_of_passes);
-	void *methods_71[6];
-	long (__stdcall *SetSoftwareVertexProcessing)(D3D_DEVICE *device, int software);
-	void *methods_78[3];
-	long (__stdcall *DrawPrimitive)(D3D_DEVICE *device, int type, int first_vertex, int number_of_primitives);
-	long (__stdcall *DrawIndexedPrimitive)(D3D_DEVICE *device, int type, int base_vertex, int first_vertex, int number_of_vertices,
-		int first_index, int number_of_primitives);
-	void *methods_83[11];
-	long (__stdcall *SetVertexShaderConstantF)(D3D_DEVICE *device, int first, VECTOR *constants, int count);
-	void *methods_95[23];
-	long (__stdcall *CreateQuery)(D3D_DEVICE *device, int type, D3D_QUERY **query);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[2];
-	unsigned long (__stdcall *Release)(D3D_BUFFER *buffer);
-	void *methods_3[6];
-	void (__stdcall *PreLoad)(D3D_BUFFER *buffer);
-	void *methods_10[1];
-	long (__stdcall *Lock)(D3D_BUFFER *buffer, int offset, int size, void **data, int flags);
-	long (__stdcall *Unlock)(D3D_BUFFER *buffer);
-} D3D_BUFFER_VTBL;
-
-/* a vertex or an index buffer */
-struct D3D_BUFFER
-{
-	D3D_BUFFER_VTBL *lpVtbl;
-};
-
-/* a texture or a surface */
-typedef struct
-{
-	void *methods_0[2];
-	long (__stdcall *Release)(D3D_TEXTURE *texture);
-	void *methods_3[6];
-	void (__stdcall *PreLoad)(D3D_TEXTURE *texture);
-} D3D_TEXTURE_VTBL;
-
-struct D3D_TEXTURE
-{
-	D3D_TEXTURE_VTBL *lpVtbl;
-};
-
-typedef struct
-{
-	void *methods_0[2];
-	unsigned long (__stdcall *Release)(D3D_QUERY *query);
-	void *methods_3[3];
-	long (__stdcall *Issue)(D3D_QUERY *query, int flags);
-	long (__stdcall *GetData)(D3D_QUERY *query, void *data, int size, int flags);
-} D3D_QUERY_VTBL;
-
-struct D3D_QUERY
-{
-	D3D_QUERY_VTBL *lpVtbl;
-};
-
-typedef struct
-{
 	char pad_0[0x1c];
 	D3D_TEXTURE *texture;
 } TEXTURE;
@@ -178,8 +51,6 @@ extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 extern void set_d3d_pipeline_type(int a);
-extern void get_vertex_shader_constant(VECTOR *constant, int index);
-extern void set_vertex_shader(int a);
 
 int d3d_world_is_camera_relative = 0;
 int d3d_software_vertex_processing = 0;
@@ -198,6 +69,9 @@ int unused_counter_639a00;
 int unused_counter_639a04;
 int number_of_light_changes_sent;
 int unused_counter_639a0c;
+
+extern void get_vertex_shader_constant(VECTOR *constant, int index);
+extern void set_vertex_shader(int a);
 
 // FUNCTION: 0x41d690
 void reset_d3d_counters(void)

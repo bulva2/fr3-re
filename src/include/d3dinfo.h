@@ -12,7 +12,7 @@ typedef struct
 	struct D3D_SURFACE *zbuffer;
 	struct D3D_SURFACE *target;
 	struct D3D_SURFACE *target_zbuffer;
-	struct D3D_LEVEL_TEXTURE *target_texture;
+	struct D3D_TEXTURE *target_texture;
 	int windowed;
 	int rendered_textures;		/* environment maps or shadows are drawn into textures */
 	int x_28;

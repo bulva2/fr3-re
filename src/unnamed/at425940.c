@@ -2,6 +2,7 @@
 
 #include <d3dinfo.h>
 #include <string.h>
+#include <d3d9.h>
 
 /* declared first: it puts these in the symbol block the original has (BSS order) */
 extern double depth_centre;
@@ -9,20 +10,6 @@ extern double depth_lower;
 extern double depth_maximum;
 extern double depth_multiplier;
 extern double depth_add;
-
-typedef struct D3D_DEVICE D3D_DEVICE;
-
-typedef struct
-{
-	void *methods[43];
-	long (__stdcall *Clear)(D3D_DEVICE *device, unsigned long count, void *rects, unsigned long flags, unsigned long colour,
-		float z, unsigned long stencil);
-} D3D_DEVICE_VTBL;
-
-struct D3D_DEVICE
-{
-	D3D_DEVICE_VTBL *lpVtbl;
-};
 
 extern int d3d_device_ready;
 
