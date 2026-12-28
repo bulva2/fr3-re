@@ -32,6 +32,8 @@
 #include <db_game.h>
 #include <asyncsys.h>
 #include <gf_race.h>
+#include <ui_sub.h>
+#include <frametime.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -41,9 +43,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern int main_screen;
-extern float frame_time;
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
-extern void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, int unused);
 
 void rewards_notify_function(UI_OBJECT *obj, int arg);
 void rewards_loaded_time_function(UI_OBJECT *obj, int arg);

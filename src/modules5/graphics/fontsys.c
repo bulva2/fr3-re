@@ -11,6 +11,7 @@
 #include <texfont.h>
 #include <debug.h>
 #include <fontdata.h>
+#include <screens.h>
 
 typedef struct
 {
@@ -25,8 +26,6 @@ extern rgb_colour current_font_shadow_colour;
 
 extern rgb_colour sys_col_white;
 extern rgb_colour sys_col_black;
-extern float scale_x_to_screen(float x);
-extern float get_font_height(void);
 
 int get_font_system_initialised(void);
 int get_number_of_font_types(void);

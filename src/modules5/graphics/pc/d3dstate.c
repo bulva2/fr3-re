@@ -12,6 +12,11 @@
 #include <d3d9.h>
 #include <textsys.h>
 #include <vshader.h>
+#include <d3dflush.h>
+
+void initialise_d3d_state(void);
+void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
+void set_d3d_lines_drawn_last(int a);
 
 #define NO_LIMIT -999
 #define MAXIMUM_TEXTURE_STAGES 8
@@ -285,10 +290,6 @@ RGB_COLOUR diffuse_colour;
 RGB_COLOUR specular_colour;
 int d3d_flushes;
 int d3d_fvf;
-
-extern void flush_current_triangle_slot(void);
-extern void flush_current_point_slot(void);
-extern void flush_current_line_slot(void);
 
 void force_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 void force_d3d_vertex_format(int vertex_format);

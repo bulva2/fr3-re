@@ -27,12 +27,12 @@
 #include <gameloop.h>
 #include <gf_manag.h>
 #include <gameplay.h>
+#include <texgraph.h>
+#include <frametime.h>
 
 #define ATTRACT_MODE_TIME 120.0f
 #define ATTRACT_MODE_IDLE_TIME 60.0f
 #define NUMBER_OF_ATTRACT_MODE_SCRIPTS 7
-
-extern void set_texture_graphic_current_usage(int x);
 
 int attract_mode_runs = 0;
 char *attract_mode_script_names[NUMBER_OF_ATTRACT_MODE_SCRIPTS + 1] =
@@ -58,8 +58,6 @@ RACE_SETUP attract_saved_setup;
 void start_attract_mode(int race_state);
 char *get_next_attract_mode_script(void);
 void abort_attract_mode(void);
-
-extern float frame_time;	/* frametime.h: including it moves this file's BSS */
 
 // FUNCTION: 0x499ef0
 void initialise_attract_mode(void)

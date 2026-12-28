@@ -1,7 +1,6 @@
 /* \modules5\graphics\pc\dirdraw.c: starting Direct3D, setting the display resolution, showing the finished frame, and what happens
 when the device is lost. Names are ours. */
 
-#include <string.h>
 #include <math.h>
 #include <windows.h>
 #include <memalloc.h>
@@ -30,6 +29,7 @@ when the device is lost. Names are ours. */
 #include <safemem.h>
 #include <usermsg.h>
 #include <dirdraw.h>
+#include <pshader.h>
 
 #define MAXIMUM_DEVICE_FUNCTIONS 32
 #define MAXIMUM_DISPLAY_FORMATS 256
@@ -85,7 +85,6 @@ extern int __stdcall AdjustWindowRectEx(RECT *rect, unsigned long style, int men
 extern int __stdcall SystemParametersInfoA(unsigned int action, unsigned int param, void *data, unsigned int flags);
 extern void __stdcall Sleep(unsigned long time);
 extern void *__stdcall SetCursor(void *cursor);
-extern void initialise_pixel_shaders(void);
 
 int initialise_direct3d(int unused);
 void shutdown_dirdraw(void);

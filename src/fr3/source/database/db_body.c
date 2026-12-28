@@ -11,6 +11,7 @@
 #include <vector.h>
 #include <obj505.h>
 #include <vecmath.h>
+#include <3dvisib.h>
 
 #pragma intrinsic(sqrt, fabs)
 
@@ -20,7 +21,6 @@
 
 extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern float *get_object_3d_collision_bounds(int object);
-extern float get_object_3d_radius(int scene_id);
 
 void destroy_body_database_element(void *body_data_ptr);
 void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body);

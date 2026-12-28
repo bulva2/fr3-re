@@ -6,7 +6,6 @@
 #include <linklist.h>
 #include <safemem.h>
 #include <safestr.h>
-#include <string.h>
 #include <unlock.h>
 #include <reward.h>
 #include <carbase.h>
@@ -14,6 +13,7 @@
 #include <savelist.h>
 #include <db_game.h>
 #include <gd_funcs.h>
+#include <compbase.h>
 
 #define NUMBER_OF_SHIELDS 8
 #define NUMBER_OF_TROPHIES 5
@@ -27,8 +27,6 @@ typedef struct
 	int size;
 	unsigned char *unlocking_array;
 } UNLOCKING_ITEM;
-
-extern int get_number_of_competitions(void);
 
 LINKED_LIST *unlocking_list = 0;
 

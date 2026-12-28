@@ -9,14 +9,18 @@
 #include <rgb.h>
 #include <screen.h>
 #include <iffwrite.h>
+#include <screens.h>
+
+void initialise_psd_writer(void);
+void write_screen_to_psd_file(const char *filename);
+void write_24_bit_psd_file(const char *filename, int width, int height, int pitch, unsigned char *data);
+void write_greyscale_psd_file(const char *filename, int width, int height, int pitch, unsigned char *data);
 
 #define IMAGE_MODE_GREYSCALE 1
 #define IMAGE_MODE_INDEXED 2
 #define IMAGE_MODE_RGB 3
 
 extern RGB_COLOUR psd_palette[256];
-extern unsigned char *get_screen_data(int screen);
-extern int get_screen_pitch(int screen);
 
 MEMORY_POOL psd_writer_memory_pool = NO_MEMORY_POOL;
 unsigned short *red_channel_line_lengths;

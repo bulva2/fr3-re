@@ -5,12 +5,14 @@
 #include <rgb.h>
 #include <safemem.h>
 #include <viewport.h>
+#include <screens.h>
+
+void put_pixel_colour(int x, int y, RGB_COLOUR colour);
+void put_pixel_16_bit(int x, int y, unsigned short pixel);
+void put_clipped_pixel_colour(int x, int y, RGB_COLOUR colour);
+void get_pixel_colour(int x, int y, RGB_COLOUR *colour);
 
 extern void *active_screen;
-extern char *get_screen_data(void *surface);
-extern int get_screen_pitch(void *surface);
-extern int get_screen_bytes_per_pixel(void *surface);
-extern int get_screen_locked(void *surface);
 int second_format_alpha_shift;
 int active_screen_red_shift;
 int active_screen_green_shift;

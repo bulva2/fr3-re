@@ -20,13 +20,13 @@
 #include <gd_funcs.h>
 #include <netrac.h>
 #include <uigraphc.h>
+#include <ui_inter.h>
+#include <ui_scrns.h>
 
 #define RACE_RESULTS_TEXT_LENGTH 32
 #define NUM_NETWORK_POSITIONS 6
 
 extern RGB_COLOUR ui_difficulty_level_colour[];
-extern void set_game_flow_ui_module_state(int state);
-extern void reset_ui_object(UI_OBJECT *obj);
 
 void race_results_notify_function(UI_OBJECT *obj, int arg);
 void race_results_highlighted_function(UI_OBJECT *obj, int arg);
