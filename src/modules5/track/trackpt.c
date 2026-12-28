@@ -51,12 +51,6 @@ typedef struct SCENE
 	SCENE_OBJECT *objects;
 } SCENE;
 
-typedef struct
-{
-	char name[0x40];
-	void (*function)(char *text);
-} SCRIPT_COMMAND;
-
 extern object_3d_id_number get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern SCENE *get_object_3d_scene_ptr(int id);
 extern int get_particle_system_initialised(void);

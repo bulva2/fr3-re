@@ -15,6 +15,7 @@
 #include <3dscene.h>
 #include <3dobjvis.h>
 #include <3dobjdb.h>
+#include <app3d.h>
 
 #define PI 3.14159265f
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -33,15 +34,6 @@
 
 #define CAMERA_FLASH_TIME 0.1f
 #define SHADOW_HEIGHT 1000.0f
-
-/* app3d.h's */
-struct SCENE_LIGHT_STRUCT
-{
-	int data_0[4];
-	VECTOR direction;
-	int data_20[4];
-	FLOAT_COLOUR colour;
-};
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
 extern void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float time);
@@ -553,7 +545,7 @@ void construct_track_sector_shadows(OBJECT_3D_INSTANCE *sector_object, OBJECT_3D
 		shadow->colour.a = strength * 255.0f;
 	}
 	shadow->next = (SCENE_SHADOW *)sector_object->light;
-	sector_object->light = (struct SCENE_LIGHT_STRUCT *)shadow;
+	sector_object->light = (SCENE_LIGHT *)shadow;
 	sector_object->has_shadow = 1;
 }
 
@@ -563,7 +555,7 @@ float get_car_track_shadow_strength(OBJECT_3D_INSTANCE *car)
 	float strength;
 
 	if (car->lit)
-		strength = car->light->colour.a * 1.0f;
+		strength = car->light->diffuse.a * 1.0f;
 	else
 	{
 		RGB_COLOUR shadow_colour = get_track_light_diffuse_colour();

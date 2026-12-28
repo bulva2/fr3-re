@@ -17,12 +17,6 @@ typedef struct
 	char name[16];
 } PARTICLE_EFFECT_PROPERTY;
 
-typedef struct
-{
-	char name[0x40];
-	void (*function)(char *text);
-} SCRIPT_COMMAND;
-
 /* the properties an effect in the script has set, in the order of particle_effect_property_names */
 typedef struct
 {

@@ -21,6 +21,7 @@
 #include <inst3d.h>
 #include <3dsubobj.h>
 #include <race.h>
+#include <carlight.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -56,14 +57,6 @@ typedef struct
 	float roll;
 } OBJECT_3D_LOCATOR;
 
-/* one of the lights of a car's model, in a list */
-typedef struct CAR_LIGHT_STRUCT
-{
-	struct SCENE_LIGHT_STRUCT *light;
-	int slot;
-	struct CAR_LIGHT_STRUCT *next;
-} CAR_LIGHT;
-
 extern PHYSICS_DATA car_states[];
 extern char *car_wheel_names[];
 extern char *car_hub_names[];
@@ -74,7 +67,7 @@ extern float game_delta_time;
 extern float rigid_body_delta_time;
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number id, char *name);
-extern struct SCENE_LIGHT_STRUCT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);
+extern SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);
 extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
 extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
 extern void particle_emitter_set_spread(PARTICLE_EMITTER_TYPE *type, float spread);
@@ -1072,7 +1065,7 @@ CAR_LIGHT *init_light_flare_list(OBJECT_3D_INSTANCE *inst3d, char *light_name)
 
 	if (OBJECT_3D_ID_VALID(light_id))
 	{
-		struct SCENE_LIGHT_STRUCT *light;
+		SCENE_LIGHT *light;
 
 		depth = 0;
 		light = get_3d_scene_light(inst3d->scene_id, light_id, depth);
@@ -1081,7 +1074,7 @@ CAR_LIGHT *init_light_flare_list(OBJECT_3D_INSTANCE *inst3d, char *light_name)
 			CAR_LIGHT *new_car_light = (CAR_LIGHT *)get_car_light_slot();
 
 			new_car_light->light = light;
-			new_car_light->slot = get_number_of_car_light_slots();
+			new_car_light->flare = get_number_of_car_light_slots();
 			new_car_light->next = light_list;
 			light_list = new_car_light;
 			depth++;

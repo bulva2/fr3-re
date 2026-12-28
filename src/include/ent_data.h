@@ -7,9 +7,19 @@
 #include <vector.h>
 #include <linklist.h>
 
+/* the start of every mobile entity's data */
 typedef struct
 {
 	LIST_LINK update_link;
+	int sub_type;
+	short physics_id;
+	short current_vertex;
+	VIEWPOINT viewpoint;
+	VECTOR velocity;
+	float total_interpolant;
+	float interpolant;
+	float previous_total_interpolant;
+	float previous_interpolant;
 } MOBILE_ENTITY;
 
 typedef struct

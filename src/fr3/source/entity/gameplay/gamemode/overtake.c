@@ -17,6 +17,7 @@
 #include <ai_track.h>
 #include <model.h>
 #include "../../../database/db_car.h"
+#include <fader.h>
 
 #define MAXIMUM_CARS 10
 #define MAXIMUM_TIME 180.0f
@@ -54,8 +55,6 @@ extern int get_game_skill_level(void);
 extern void network_car_fade_in_finished(ENTITY *car);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
-	void (*function)(ENTITY *en), void *user_variable);
 extern float get_overtake_time_limits_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_start_spacing_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_inrace_spacing_tuning_value(char *name, int car_group, int index);
@@ -242,11 +241,11 @@ void overtake_cars_passed(void)
 
 		set_rigid_body_collision_flag(((CAR_ENTITY *)car->data)->car_model->physics, 0);
 		if (overtake_data.number_of_cars_to_overtake - overtake_data.number_of_cars >= overtake_data.number_of_cars_overtaken)
-			assign_object_fader(car, 4, 1.0f, 1.0f, 0.0f, 1.0f, overtake_reposition_car, car);
+			assign_object_fader(car, FADE_TYPE_OUT, 1.0f, 1.0f, 0.0f, 1.0f, overtake_reposition_car, car);
 		else
 		{
 			((CAR_ENTITY *)car->data)->finished_flag = -2;
-			assign_object_fader(car, 4, 1.0f, 1.0f, 0.0f, 1.0f, gameplay_park_car, car);
+			assign_object_fader(car, FADE_TYPE_OUT, 1.0f, 1.0f, 0.0f, 1.0f, gameplay_park_car, car);
 		}
 		overtake_data.number_of_cars_fading++;
 		overtake_data.number_of_cars_overtaken++;
@@ -324,7 +323,7 @@ void overtake_reposition_car(ENTITY *car)
 		offset = 0.0f;
 	speed = ((CAR_ENTITY *)leader->data)->speed;
 	gameplay_rolling_reset(leader, car, total_interpolant, interpolant, offset, speed);
-	assign_object_fader(car, 2, 1.0f, 1.0f, 0.0f, 1.0f, network_car_fade_in_finished, car);
+	assign_object_fader(car, FADE_TYPE_IN, 1.0f, 1.0f, 0.0f, 1.0f, network_car_fade_in_finished, car);
 	model = ((CAR_ENTITY *)car->data)->car_model->physics;
 	set_rigid_body_collision_flag(model, 1);
 	overtake_data.number_of_cars_fading--;

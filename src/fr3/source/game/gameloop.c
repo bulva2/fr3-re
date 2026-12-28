@@ -11,6 +11,7 @@
 #include <inputsys.h>
 #include <soundsys.h>
 #include <timeaccl.h>
+#include <fader.h>
 
 #define RACE_STATE_TYPE_PAUSED 4
 
@@ -29,7 +30,6 @@ extern void memory_card_begin_batch_processing();
 extern void memory_card_end_batch_processing();
 extern void update_vibrations(void);
 extern void update_entities(int list_index);
-extern void update_object_fader_list(void);
 extern void update_car_model(int iteration);
 extern void update_multiplayer_catchup(void);
 extern int get_loading_screen_displayed(void);

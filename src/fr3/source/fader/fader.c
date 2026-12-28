@@ -6,52 +6,11 @@
 #include <debug.h>
 #include <safemem.h>
 #include <gamepool.h>
+#include <ent_data.h>
+#include <fader.h>
 
 #define NUM_OBJECT_FADERS 15
 #define FADER_MEMORY_POOL 0x33
-
-typedef enum
-{
-	FADE_TYPE_INVALID,
-	FADE_TYPE_CYCLE,
-	FADE_TYPE_IN,
-	FADE_TYPE_MANUAL,
-	FADE_TYPE_OUT,
-	NUM_FADE_TYPES
-} FADE_TYPE;
-
-typedef struct
-{
-	char pad[0x74];
-	float translucency;
-} OBJECT_INSTANCE;
-
-typedef struct
-{
-	int type;
-	OBJECT_INSTANCE *object;
-} ENTITY;
-
-typedef void (*FADER_FUNCTION)(void *user_variable);
-
-typedef struct OBJECT_FADER_STRUCT
-{
-	ENTITY *en;
-	FADE_TYPE type;
-	char in_use;
-	char active;
-	float fader_value;
-	float fader_duration;
-	float fader_cycles;
-	float fader_cycle_count;
-	float fader_cycle_direction;
-	float fader_min;
-	float fader_max;
-	FADER_FUNCTION function_ptr;
-	void *user_variable;
-} OBJECT_FADER_STRUCT;
-
-typedef OBJECT_FADER_STRUCT OBJECT_FADER;
 
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
@@ -61,7 +20,7 @@ OBJECT_FADER *create_object_fader(void);
 void destroy_object_fader(OBJECT_FADER *object_fader);
 void reinitialise_object_fader(OBJECT_FADER *object_fader);
 OBJECT_FADER *get_next_free_fader(void);
-void set_object_fader_in_use(OBJECT_FADER *object_fader, char flag);
+void set_object_fader_in_use(OBJECT_FADER *object_fader, int flag);
 int get_object_fader_in_use(OBJECT_FADER *object_fader);
 void set_object_fader_value(OBJECT_FADER *object_fader, float value);
 
@@ -166,7 +125,7 @@ OBJECT_FADER *get_next_free_fader(void)
 }
 
 // FUNCTION: 0x4f7670
-void set_object_fader_active(OBJECT_FADER *object_fader, char flag)
+void set_object_fader_active(OBJECT_FADER *object_fader, int flag)
 {
 	object_fader->active = flag;
 }
@@ -178,7 +137,7 @@ int get_object_fader_active(OBJECT_FADER *object_fader)
 }
 
 // FUNCTION: 0x4f7690
-void set_object_fader_in_use(OBJECT_FADER *object_fader, char flag)
+void set_object_fader_in_use(OBJECT_FADER *object_fader, int flag)
 {
 	object_fader->in_use = flag;
 }
@@ -207,7 +166,7 @@ void set_object_fader_value(OBJECT_FADER *object_fader, float value)
 			translucency = object_fader->fader_value;
 			break;
 	}
-	object_fader->en->object->translucency = translucency;
+	((CAR_ENTITY *)object_fader->en->data)->translucency = translucency;
 }
 
 // FUNCTION: 0x4f7730

@@ -21,6 +21,7 @@
 #include <model.h>
 #include "../../database/db_car.h"
 #include <inst3d.h>
+#include <fader.h>
 
 #define FEET_PER_METRE 3.28084f
 
@@ -41,8 +42,6 @@ extern float get_ai_car_maximum_acceleration(ENTITY *car);
 extern float get_maximum_corner_speed(ENTITY *car, float curvature, int vertex);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
-extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
-	void (*function)(void *ptr), void *user_variable);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern void get_time_components_from_float_seconds(float time, int *minutes, int *seconds, int *hundredths);
 extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
@@ -161,7 +160,7 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 	set_rigid_body_active(((CAR_ENTITY *)car_en->data)->car_model->physics, 1);
 	((CAR_ENTITY *)car_en->data)->finished_flag = 0;
 	if (fade)
-		assign_object_fader(car_en, 2, 2.0f, 1.0f, 0.0f, translucency, NULL, NULL);
+		assign_object_fader(car_en, FADE_TYPE_IN, 2.0f, 1.0f, 0.0f, translucency, NULL, NULL);
 	else
 	{
 		set_application_car_object_translucency_value(car_en, 0, 255.0f);
@@ -210,7 +209,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 	((CAR_ENTITY *)car_en->data)->finished_flag = -2;
 	instance = ((CAR_ENTITY *)car_en->data)->instance;
 	if (fade_duration > 0.1f)
-		assign_object_fader(car_en, 4, fade_duration, 1.0f, 0.0f, 1.0f, gameplay_make_car_invisible, instance);
+		assign_object_fader(car_en, FADE_TYPE_OUT, fade_duration, 1.0f, 0.0f, 1.0f, gameplay_make_car_invisible, instance);
 	else
 		instance->visible = 0;
 }

@@ -21,6 +21,7 @@
 #include <ai_track.h>
 #include <gf_funcs.h>
 #include "../database/db_car.h"
+#include <fader.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 
@@ -55,8 +56,6 @@ extern void initialise_obstacle_entities(void);
 extern void reset_obstacle_entities(void);
 extern void destroy_director_entities(void);
 extern int report_entities_in_use(void);
-extern void initialise_object_fader_system(void);
-extern void deinitialise_object_fader_system(void);
 extern void set_initial_time_acceleration(float initial_time_acceleration);
 extern void initialise_physics_cubes(void);
 extern void free_physics_cubes(void);

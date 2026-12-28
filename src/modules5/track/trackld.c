@@ -24,6 +24,7 @@
 #include <gametype.h>
 #include <leaves.h>
 #include <textlist.h>
+#include <app3d.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -61,30 +62,9 @@
 
 typedef struct
 {
-	float r;
-	float g;
-	float b;
-	float a;
-} FLOAT_COLOUR;
-
-typedef struct
-{
 	float x;
 	float z;
 } POINT_2D;
-
-/* a light of a scene */
-typedef struct SCENE_LIGHT_STRUCT
-{
-	VECTOR position;
-	VECTOR direction;
-	VECTOR centre;
-	FLOAT_COLOUR diffuse;
-	FLOAT_COLOUR ambient;
-	float squared_radius;
-	int light_name_index;
-	int coverage_mesh_index;
-} SCENE_LIGHT;
 
 /* one of the lines that hide what is behind them */
 struct TRACK_BOUNDARY_LINE

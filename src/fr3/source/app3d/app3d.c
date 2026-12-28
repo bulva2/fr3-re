@@ -27,22 +27,6 @@
 #define MAX_APPLICATION_MISC_OBJECTS 1024
 #define NUM_SHADOW_TEXTURES 4
 
-/* A light of a car, relative to the car. */
-typedef struct
-{
-	VECTOR position;
-	VECTOR face;
-	int unknown_20[4];
-	FLOAT_COLOUR colour;
-} CAR_LIGHT_SOURCE;
-
-typedef struct CAR_LIGHT_STRUCT
-{
-	CAR_LIGHT_SOURCE *light;
-	int flare;
-	struct CAR_LIGHT_STRUCT *next;
-} CAR_LIGHT;
-
 /* The objects in one square of the world. */
 typedef struct
 {
@@ -174,6 +158,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <parteff.h>
 #include <snow.h>
 #include <leaves.h>
+#include <carlight.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)
@@ -363,10 +348,10 @@ void update_application_dynamic_objects(float delta_time)
 			{
 				car->previous_light.direction = get_track_light_direction();
 				colour = get_track_light_diffuse_colour();
-				car->previous_light.colour.r = colour.r / 255.0f;
-				car->previous_light.colour.g = colour.g / 255.0f;
-				car->previous_light.colour.b = colour.b / 255.0f;
-				car->previous_light.colour.a = colour.a / 255.0f;
+				car->previous_light.diffuse.r = colour.r / 255.0f;
+				car->previous_light.diffuse.g = colour.g / 255.0f;
+				car->previous_light.diffuse.b = colour.b / 255.0f;
+				car->previous_light.diffuse.a = colour.a / 255.0f;
 				colour = get_track_light_ambient_colour();
 				car->previous_light.ambient.r = colour.r / 255.0f;
 				car->previous_light.ambient.g = colour.g / 255.0f;
@@ -380,10 +365,10 @@ void update_application_dynamic_objects(float delta_time)
 			{
 				car->next_light.direction = get_track_light_direction();
 				colour = get_track_light_diffuse_colour();
-				car->next_light.colour.r = colour.r / 255.0f;
-				car->next_light.colour.g = colour.g / 255.0f;
-				car->next_light.colour.b = colour.b / 255.0f;
-				car->next_light.colour.a = colour.a / 255.0f;
+				car->next_light.diffuse.r = colour.r / 255.0f;
+				car->next_light.diffuse.g = colour.g / 255.0f;
+				car->next_light.diffuse.b = colour.b / 255.0f;
+				car->next_light.diffuse.a = colour.a / 255.0f;
 				colour = get_track_light_ambient_colour();
 				car->next_light.ambient.r = colour.r / 255.0f;
 				car->next_light.ambient.g = colour.g / 255.0f;
@@ -399,7 +384,7 @@ void update_application_dynamic_objects(float delta_time)
 			{
 				float t = 1.0f - car->light_blend;
 
-				vector_xyzw_interpolate_function(&car->light.colour, &car->previous_light.colour, &car->next_light.colour, t);
+				vector_xyzw_interpolate_function(&car->light.diffuse, &car->previous_light.diffuse, &car->next_light.diffuse, t);
 				vector_xyzw_interpolate_function(&car->light.ambient, &car->previous_light.ambient, &car->next_light.ambient, t);
 				vector_xyzw_interpolate_function(&car->light.direction, &car->previous_light.direction, &car->next_light.direction, t);
 				vector_xyz_normalise_function(&car->light.direction, &car->light.direction);
@@ -735,7 +720,7 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 	CAR_LIGHT *headlight;
 	int g;
 	int b;
-	CAR_LIGHT_SOURCE *light;
+	SCENE_LIGHT *light;
 
 	brake_strength = headlight_strength > 0.2f ? headlight_strength : 0.2f;
 	brake_strength = ((CAR_ENTITY *)en->data)->brake_light_strength * brake_strength;
@@ -755,10 +740,10 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 		pos.y += offset.y;
 		pos.z += offset.z;
 		pos.w += offset.w;
-		multiply_3d_matrix_vector(&face, &inst3d->vp, &light->face);
-		float_to_int(light->colour.r * 255.0f * headlight_strength, &r);
-		float_to_int(light->colour.g * 255.0f * headlight_strength, &g);
-		float_to_int(light->colour.b * 255.0f * headlight_strength, &b);
+		multiply_3d_matrix_vector(&face, &inst3d->vp, &light->direction);
+		float_to_int(light->diffuse.r * 255.0f * headlight_strength, &r);
+		float_to_int(light->diffuse.g * 255.0f * headlight_strength, &g);
+		float_to_int(light->diffuse.b * 255.0f * headlight_strength, &b);
 		col.r = r;
 		col.g = g;
 		col.b = b;
@@ -778,10 +763,10 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 			pos.y += offset.y;
 			pos.z += offset.z;
 			pos.w += offset.w;
-			multiply_3d_matrix_vector(&face, &inst3d->vp, &light->face);
-			float_to_int(light->colour.r * 255.0f * headlight_strength, &r);
-			float_to_int(light->colour.g * 255.0f * headlight_strength, &g);
-			float_to_int(light->colour.b * 255.0f * headlight_strength, &b);
+			multiply_3d_matrix_vector(&face, &inst3d->vp, &light->direction);
+			float_to_int(light->diffuse.r * 255.0f * headlight_strength, &r);
+			float_to_int(light->diffuse.g * 255.0f * headlight_strength, &g);
+			float_to_int(light->diffuse.b * 255.0f * headlight_strength, &b);
 			col.r = r;
 			col.g = g;
 			col.b = b;
@@ -798,10 +783,10 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 		pos.y += offset.y;
 		pos.z += offset.z;
 		pos.w += offset.w;
-		multiply_3d_matrix_vector(&face, &inst3d->vp, &light->face);
-		col.r = (unsigned char)(light->colour.r * 255.0f * brake_strength);
-		col.g = (unsigned char)(light->colour.g * 255.0f * brake_strength);
-		col.b = (unsigned char)(light->colour.b * 255.0f * brake_strength);
+		multiply_3d_matrix_vector(&face, &inst3d->vp, &light->direction);
+		col.r = (unsigned char)(light->diffuse.r * 255.0f * brake_strength);
+		col.g = (unsigned char)(light->diffuse.g * 255.0f * brake_strength);
+		col.b = (unsigned char)(light->diffuse.b * 255.0f * brake_strength);
 		col.a = 255;
 		add_light_flare(3, &pos, &face, col, 0.3f, brake_light->flare);
 	}

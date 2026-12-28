@@ -12,13 +12,6 @@
 #include <3dobjdb.h>
 #include <3dsubobj.h>
 
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-} VECTOR3;
-
 /* a part of a scene, as loaded */
 /* a part of an instance; one without a name ends after the flags */
 typedef struct

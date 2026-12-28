@@ -1,10 +1,9 @@
 /* \modules5\3d\pc\3dobjvb.c: the vertex and index buffers of the 3D objects. The objects of a database are put together into as few
    buffers as possible, sorted by the texture of their surfaces. Names are ours. Original range 0x443550-0x445125. */
 
-#include <gameflow.h>
-#include <camera.h>
 #include <stddef.h>
 #include <string.h>
+#include <camera.h>
 #include <debug.h>
 #include <memalloc.h>
 #include <safemem.h>
@@ -17,6 +16,7 @@
 #include <3dgeobuf.h>
 #include <texture.h>
 #include <ui_attrs.h>
+#include <3dobjdb.h>
 
 #define MAX_BUFFERS_PER_STREAM 32
 #define MAX_SURFACE_KEYS 256
@@ -116,14 +116,6 @@ typedef struct
 
 typedef struct
 {
-	float x;
-	float y;
-	float z;
-
-} VECTOR3;
-
-typedef struct
-{
 	float u;
 	float v;
 
@@ -160,9 +152,9 @@ int add_geometry_surface_keys(OBJECT_3D *geometry, SURFACE_KEY *keys, int number
 void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_of_vertices, int *number_of_indices);
 int strips_to_triangle_list(unsigned short *indices, int number_of_indices, int first_index, int first_vertex);
 void check_surface_points(void);
-void set_vertex_position(VECTOR3 *position, VECTOR3 *point, OBJECT_3D *geometry);
+void set_vertex_position(OBJECT_3D_POINT *position, OBJECT_3D_POINT *point, OBJECT_3D *geometry);
 void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D *geometry);
-void set_vertex_normal(VECTOR3 *vertex_normal, signed char *normal, OBJECT_3D *geometry);
+void set_vertex_normal(OBJECT_3D_POINT *vertex_normal, signed char *normal, OBJECT_3D *geometry);
 void set_vertex_texture(TEXTURE_COORDINATE *vertex_texture, int clear, short *texture, int has_texture);
 void set_vertex_bones(VECTOR *vertex_bones, unsigned char *bones, OBJECT_3D *geometry);
 void set_vertex_weights(VECTOR *vertex_weights, VECTOR *weights, OBJECT_3D *geometry);
@@ -704,7 +696,7 @@ void check_surface_points(void)
 }
 
 // FUNCTION: 0x444490
-void set_vertex_position(VECTOR3 *position, VECTOR3 *point, OBJECT_3D *geometry)
+void set_vertex_position(OBJECT_3D_POINT *position, OBJECT_3D_POINT *point, OBJECT_3D *geometry)
 {
 	position->x = point->x;
 	position->y = point->y;
@@ -736,7 +728,7 @@ void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D
 }
 
 // FUNCTION: 0x444520
-void set_vertex_normal(VECTOR3 *vertex_normal, signed char *normal, OBJECT_3D *geometry)
+void set_vertex_normal(OBJECT_3D_POINT *vertex_normal, signed char *normal, OBJECT_3D *geometry)
 {
 	VECTOR v;
 
@@ -966,7 +958,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *nu
 				{
 					element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_POSITION, vertex_loop);
 					set_vertex_position(element,
-						(VECTOR3 *)(current_object_3d_surface_points + vertex_loop * sizeof(VECTOR3)), geometry);
+						(OBJECT_3D_POINT *)(current_object_3d_surface_points + vertex_loop * sizeof(OBJECT_3D_POINT)), geometry);
 					element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_1, vertex_loop);
 					set_vertex_texture(element, 1,
 						(short *)(current_object_3d_surface_point_texture_list + vertex_loop * 4), current_object_3d_surface->texture_index != NO_TEXTURE);

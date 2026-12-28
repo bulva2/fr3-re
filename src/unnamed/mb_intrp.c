@@ -5,20 +5,7 @@
 #include <vector.h>
 #include <ai_track.h>
 #include <physics.h>
-
-typedef struct
-{
-	LIST_LINK update_link;
-	int sub_type;
-	short physics_index;
-	short vertex;
-	VIEWPOINT viewpoint;
-	char data_54[0x10];
-	float total_interpolant;
-	float interpolant;
-	float previous_total_interpolant;
-	float previous_interpolant;
-} MOBILE_ENTITY;
+#include <ent_data.h>
 
 extern float normalise_interpolant(float interpolant);
 
@@ -55,7 +42,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	start_interpolant = interpolant;
 	data->previous_total_interpolant = total_interpolant;
 	((MOBILE_ENTITY *)en->data)->previous_interpolant = interpolant;
-	prev_vertex = ((MOBILE_ENTITY *)en->data)->vertex;
+	prev_vertex = ((MOBILE_ENTITY *)en->data)->current_vertex;
 	prev_vertex_pos.x = physics_data->positions[prev_vertex].x;
 	prev_vertex_pos.y = physics_data->positions[prev_vertex].y;
 	prev_vertex_pos.z = physics_data->positions[prev_vertex].z;
@@ -92,10 +79,10 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	((MOBILE_ENTITY *)en->data)->total_interpolant = total_interpolant;
 	((MOBILE_ENTITY *)en->data)->interpolant = interpolant;
 	next_vertex = calc_current_vertex(((MOBILE_ENTITY *)en->data)->interpolant, prev_vertex);
-	((MOBILE_ENTITY *)en->data)->vertex = next_vertex;
-	if (((MOBILE_ENTITY *)en->data)->physics_index > -1)
+	((MOBILE_ENTITY *)en->data)->current_vertex = next_vertex;
+	if (((MOBILE_ENTITY *)en->data)->physics_id > -1)
 	{
-		object = &car_states[((MOBILE_ENTITY *)en->data)->physics_index];
+		object = &car_states[((MOBILE_ENTITY *)en->data)->physics_id];
 		if (object)
 		{
 			object->interpolant = interpolant;

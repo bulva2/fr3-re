@@ -28,6 +28,13 @@ typedef struct
 	unsigned int index : 31;
 } PARTICLE_TYPE;
 
+/* a command of the effects' scripts */
+typedef struct
+{
+	char name[0x40];
+	void (*function)(char *text);
+} SCRIPT_COMMAND;
+
 typedef struct
 {
 	char name[0x80];

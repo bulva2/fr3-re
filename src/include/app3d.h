@@ -36,15 +36,17 @@ typedef struct
 } FLOAT_COLOUR;
 #endif
 
-/* The light that falls on a place on the track; known members only, original size. */
+/* a light of a scene */
 typedef struct SCENE_LIGHT_STRUCT
 {
-	int unknown_0[4];
+	VECTOR position;
 	VECTOR direction;
-	int unknown_20[4];
-	FLOAT_COLOUR colour;
+	VECTOR centre;
+	FLOAT_COLOUR diffuse;
 	FLOAT_COLOUR ambient;
-	int unknown_50[3];
+	float squared_radius;
+	int light_name_index;
+	int coverage_mesh_index;
 } SCENE_LIGHT;
 
 /* What drawing a car needs, one for each car of the race. */

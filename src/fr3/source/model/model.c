@@ -23,6 +23,9 @@
 #include "../database/surface.h"
 #include <ai_track.h>
 #include <model.h>
+#include <fader.h>
+#include <director.h>
+#include <gf_funcs.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -104,19 +107,12 @@ extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
-extern int get_gameflow_race_state(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
-extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void get_vector_from_heading(VECTOR *out, float angle);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
-extern int get_object_fader_active(void *fader);
-extern void set_object_fader_active(void *fader, int active);
-extern void reinitialise_object_fader(void *fader);
-extern void set_object_fader_value(void *fader, float value);
-extern void release_object_fader(void *fader);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *v, float length);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
@@ -131,9 +127,10 @@ extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control)
 extern float get_vector_pitch(VECTOR *v);
 extern void get_vector_from_heading_and_pitch(VECTOR *out, float angle1, float angle2);
 extern float normalise_interpolant(float interpolant);
-extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
-	void (*function)(void *data), void *data);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
+extern void set_joystick_force(int controller, float force);
+extern void add_joystick_force(int controller, float force);
+extern void memory_stub_2(int controller);
 
 /* Tuning. */
 float model_minimum_grip_ratio = 0.5f;
@@ -222,10 +219,6 @@ struct
 } current_model;
 float super_start_camera_time[2];
 int super_start_camera_flag[2];
-
-extern void set_joystick_force(int controller, float force);
-extern void add_joystick_force(int controller, float force);
-extern void memory_stub_2(int controller);
 
 // FUNCTION: 0x50b3f0
 void initialise_car_model_system(void)
@@ -851,7 +844,7 @@ void model_update_safety_checks(CAR_MODEL *car_model)
 		{
 			upside_down = 1;
 			if (!car_model->object_fader)
-				car_model->object_fader = assign_object_fader(current_model.car_en, 1, 5.0f, 5.0f, 0.2f, 1.0f, reset_car_model_event, car_model);
+				car_model->object_fader = assign_object_fader(current_model.car_en, FADE_TYPE_CYCLE, 5.0f, 5.0f, 0.2f, 1.0f, reset_car_model_event, car_model);
 			else if (!get_object_fader_active(car_model->object_fader))
 			{
 				reinitialise_object_fader(car_model->object_fader);
@@ -3099,7 +3092,7 @@ void fade_out_car_model(int *index)
 	CAR_MODEL *car_model = ((CAR_ENTITY *)en->data)->car_model;
 
 	if (car_model)
-		assign_object_fader(en, 4, 0.75f, 1.0f, 0.0f, 1.0f, reset_car_model_event, car_model);
+		assign_object_fader(en, FADE_TYPE_OUT, 0.75f, 1.0f, 0.0f, 1.0f, reset_car_model_event, car_model);
 }
 
 // FUNCTION: 0x512a30
@@ -3109,7 +3102,7 @@ void reset_car_model_event(void *data)
 	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
 	reset_car_model(car_model, car->total_interpolant, 0.0f);
-	assign_object_fader(car_model->physics->en, 2, 0.75f, 1.0f, 0.0f, 1.0f, NULL, NULL);
+	assign_object_fader(car_model->physics->en, FADE_TYPE_IN, 0.75f, 1.0f, 0.0f, 1.0f, NULL, NULL);
 }
 
 // FUNCTION: 0x512a90

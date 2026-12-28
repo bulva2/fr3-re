@@ -18,6 +18,7 @@
 #include <replay.h>
 #include <ai_track.h>
 #include <model.h>
+#include <fader.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -70,8 +71,6 @@ extern void set_director_subject(ENTITY *director, ENTITY *car);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void give_car_to_player(ENTITY *car);
 extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
-extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
-	void (*function)(void *ptr), void *user_variable);
 extern void set_rigid_body_collision_flag(void *cube, int enabled);
 extern void set_current_hud_layout(int player);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
@@ -486,7 +485,7 @@ void relay_hand_over(int team)
 	}
 	((CAR_ENTITY *)relay_data.next_car[team]->data)->finished_flag = 0;
 	((CAR_ENTITY *)relay_data.next_car[team]->data)->control_type = control_type;
-	assign_object_fader(relay_data.next_car[team], 2, 2.0f, 1.0f, 0.5f, 1.0f, NULL, NULL);
+	assign_object_fader(relay_data.next_car[team], FADE_TYPE_IN, 2.0f, 1.0f, 0.5f, 1.0f, NULL, NULL);
 	set_rigid_body_collision_flag(model->physics, 1);
 	model->nitro = 0.0f;
 	clear_car_model_inputs(model);

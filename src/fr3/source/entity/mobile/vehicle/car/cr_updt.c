@@ -16,6 +16,7 @@
 #include <model.h>
 #include <inst3d.h>
 #include <netvar.h>
+#include <fader.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -55,8 +56,6 @@ extern float get_racing_line_offset_from_interpolant(float interpolant, int vert
 extern float get_offset_from_racing_line(float interpolant, int vertex, VECTOR *position);
 extern void set_rigid_body_active(void *cube, int a);
 extern float get_network_race_time(void);
-extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
-	void (*function)(ENTITY *en), void *user_variable);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
 extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
@@ -474,14 +473,14 @@ void disable_network_car(ENTITY *car_en)
 
 	set_rigid_body_active(control->physics, 0);
 	stop_car_model(control);
-	assign_object_fader(car_en, 4, 1.0f, 1.0f, 0.5f, 1.0f, 0, 0);
+	assign_object_fader(car_en, FADE_TYPE_OUT, 1.0f, 1.0f, 0.5f, 1.0f, 0, 0);
 }
 
 // FUNCTION: 0x4e0cf0
 void enable_network_car(ENTITY *car_en)
 {
 	set_rigid_body_active(CAR_CONTROL_DATA(car_en)->physics, 1);
-	assign_object_fader(car_en, 2, 1.0f, 1.0f, 0.5f, 1.0f, network_car_fade_in_finished, car_en);
+	assign_object_fader(car_en, FADE_TYPE_IN, 1.0f, 1.0f, 0.5f, 1.0f, network_car_fade_in_finished, car_en);
 }
 
 // FUNCTION: 0x4e0d40

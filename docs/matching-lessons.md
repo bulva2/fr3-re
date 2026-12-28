@@ -1106,3 +1106,5 @@ Did not help (for the open cases in docs/nonmatching.md):
 - **Globals in the wrong order after a header change can be the order of the includes**: d3d.c needed the same headers in another order (d3d9.h early), no extra one.
 - **A full match, but the build isn't always identical** (Dec 28 2026): Windows gives the compiler another heap layout in about 3% of the runs, so a file can match in one layout and flip `imul`/shifts in the
   other (physics.c: one object in 30). `python tools/stability.py` compiles the 115 files with such constants again and again; run it after changing headers. Fix: leave out an unused include.
+- **A header split flips files too** (Dec 28 2026): moving `FLOAT_COLOUR` out of `app3d.h` into a header of its own broke hud.c and ob_ents.c, with the same declarations in the same order: the `#include` line itself moves the compiler's
+  memory. 2,000 include sets for the two files found nothing useful; putting the old header back, one at a time, named the culprit in seconds. Do that first (`git show HEAD:src/include/x.h`), and only then search.
