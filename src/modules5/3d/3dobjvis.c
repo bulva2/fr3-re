@@ -8,6 +8,8 @@
 #include <matrix.h>
 #include <inst3d.h>
 #include <objectid.h>
+#include <3dobjvis.h>
+#include <3dobjdb.h>
 
 typedef enum
 {
@@ -35,47 +37,7 @@ typedef struct
 	float d;
 } CLIP_PLANE;
 
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
-
-typedef struct
-{
-	char unknown_0[0xc];
-	float radius;
-	OBJECT_3D_BOUNDS bounds;
-} OBJECT_3D_GEOMETRY;
-
-/* known members only */
-typedef struct
-{
-	union
-	{
-		int id;
-		OBJECT_3D_ID_BITS bits;
-	} geometry;
-	short shadow_geometry;
-	char unknown_6[0xb];
-	unsigned char number_of_sub_objects;
-	char unknown_12[5];
-	unsigned char unknown_17_0 : 7;
-	unsigned char use_last_sub_object : 1;
-	char unknown_18[0x30];
-	float radius;
-	char unknown_4c[0xc];
-	int *sub_objects;
-} OBJECT_3D_ENTRY;
-
 extern float clip_hither;
-
-extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
-extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
 
 int get_3d_visibility_sphere(VECTOR *position, float radius);
 
@@ -148,7 +110,7 @@ OBJECT_3D_VISIBILITY get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *obj)
 }
 
 // FUNCTION: 0x43ed70
-int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *pos, int *outcode)
+int get_object_3d_outcode(OBJECT_3D *geometry, VIEWPOINT *vp, VECTOR *pos, int *outcode)
 {
 	float x_distance;
 	float plane_x;
@@ -266,22 +228,22 @@ int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *p
 // FUNCTION: 0x43f0e0
 OBJECT_3D_BOUNDS *get_object_3d_bounding_box(int scene_id)
 {
-	OBJECT_3D_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
-	OBJECT_3D_GEOMETRY *geometry = NULL;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D *geometry = NULL;
 
-	if (scene->geometry.bits.index)
+	if (ID_INDEX(scene->geometry_id))
 	{
-		geometry = get_object_3d_geometry_ptr(scene->geometry.id);
+		geometry = get_object_3d_geometry_ptr(scene->geometry_id);
 		return &geometry->bounds;
 	}
-	if (scene->use_last_sub_object)
+	if (scene->is_simple_object)
 	{
-		geometry = get_object_3d_geometry_ptr(scene->sub_objects[0]);
+		geometry = get_object_3d_geometry_ptr(scene->hierarchy.geometry_ids[0]);
 		if (!geometry)
-			geometry = get_object_3d_geometry_ptr(scene->sub_objects[scene->number_of_sub_objects - 1]);
+			geometry = get_object_3d_geometry_ptr(scene->hierarchy.geometry_ids[scene->number_of_sub_objects - 1]);
 	}
 	else if (scene->number_of_sub_objects)
-		geometry = get_object_3d_geometry_ptr(scene->sub_objects[0]);
+		geometry = get_object_3d_geometry_ptr(scene->hierarchy.geometry_ids[0]);
 	if (geometry)
 		return &geometry->bounds;
 	return NULL;
@@ -296,13 +258,13 @@ float get_object_3d_radius(int scene_id)
 // FUNCTION: 0x43f160
 OBJECT_3D_BOUNDS *get_object_3d_shadow_bounding_box(int scene_id)
 {
-	OBJECT_3D_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 	OBJECT_3D_ID_BITS id;
 
-	if (!scene->shadow_geometry)
+	if (!scene->shadow_polygon_object_index)
 		return NULL;
 	*(int *)&id = scene_id;
-	id.index = scene->shadow_geometry;
+	id.index = scene->shadow_polygon_object_index;
 	return &get_object_3d_geometry_ptr(*(int *)&id)->bounds;
 }
 

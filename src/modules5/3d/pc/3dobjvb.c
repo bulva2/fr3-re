@@ -16,8 +16,7 @@
 #include <3denvset.h>
 #include <3dgeobuf.h>
 #include <texture.h>
-#include <db_comp.h>
-#include <filemem.h>
+#include <ui_attrs.h>
 
 #define MAX_BUFFERS_PER_STREAM 32
 #define MAX_SURFACE_KEYS 256
@@ -150,10 +149,7 @@ extern void set_vertex_shader(int a);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_indices(struct D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_size);
-extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
-extern void set_object_3d_surface_streams(int has_colours, char **points);
-
 
 void add_geometry_to_stream(VERTEX_STREAM *stream, GEOMETRY_LINK *link);
 int geometry_fits_in_stream(VERTEX_STREAM *stream, int number_of_vertices, int number_of_indices);
@@ -185,6 +181,7 @@ int vb_degenerate_triangles;
 TEXTURE *vb_specular_texture;
 TEXTURE *vb_reflection_texture;
 
+extern void set_object_3d_surface_streams(int has_colours, char **points);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 
 // FUNCTION: 0x443550

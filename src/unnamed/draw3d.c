@@ -21,6 +21,7 @@
 #include <tracklin.h>
 #include <d3dinfo.h>
 #include <replay.h>
+#include <3dobjvis.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -28,15 +29,6 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define VECTOR_ADD(v, a, b) ((v).x = (a).x + (b).x, (v).y = (a).y + (b).y, (v).z = (a).z + (b).z, (v).w = (a).w + (b).w)
 #define MAX_VISIBLE_SECTORS 1024
-
-/* known members only */
-typedef struct
-{
-	int unknown_0;
-	float width;
-	int unknown_8;
-	float height;
-} OBJECT_3D_BOUNDS;
 
 extern void *application_name_box_graphic;
 extern int number_of_application_car_objects;
@@ -61,7 +53,6 @@ extern void set_minimum_scene_approximation_number(int x);
 extern void set_scene_approximation_number_adjustment(int x);
 extern void draw_3d_horizon_object(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
-extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern float get_object_3d_radius(object_3d_id_number id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
@@ -1024,7 +1015,7 @@ void draw_application_player_names(void)
 											OBJECT_3D_BOUNDS *bounds = get_object_3d_bounding_box(car->inst3d->scene_id);
 
 											offset.x = 0.0f;
-											offset.y = bounds->height * 1.05f;
+											offset.y = bounds->ymax * 1.05f;
 											offset.z = 0.0f;
 											offset.w = 0.0f;
 											multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);
@@ -1032,7 +1023,7 @@ void draw_application_player_names(void)
 											view_position = get_position_3d_view_position(position);
 											if (get_2d_screen_coordinates_from_3d_view_position(&screen_position, view_position))
 											{
-												offset.x = bounds->width * 1.5f;
+												offset.x = bounds->xmax * 1.5f;
 												offset.y = 0.0f;
 												offset.z = 0.0f;
 												offset.w = 0.0f;
@@ -1154,7 +1145,7 @@ void draw_application_car_icons(void)
 
 									bounds = get_object_3d_bounding_box(car->inst3d->scene_id);
 									offset.x = 0.0f;
-									offset.y = bounds->height * 1.05f;
+									offset.y = bounds->ymax * 1.05f;
 									offset.z = 0.0f;
 									offset.w = 0.0f;
 									multiply_4d_matrix_vector(&offset, &car->inst3d->vp, &offset);

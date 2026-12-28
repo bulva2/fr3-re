@@ -6,6 +6,8 @@
 #include <memalloc.h>
 #include <matrix.h>
 #include <objectid.h>
+#include <3dobjvis.h>
+#include <3danim.h>
 
 typedef int object_3d_id_number;
 
@@ -32,6 +34,12 @@ typedef enum
 #define ID_DATABASE_INDEX(id) ((*(OBJECT_3D_ID_BITS *)&(id)).database_index)
 #define ID_TYPE(id) ((*(OBJECT_3D_ID_BITS *)&(id)).type)
 #define ID_INDEX(id) ((*(OBJECT_3D_ID_BITS *)&(id)).index)
+
+typedef union
+{
+	object_3d_id_number number;
+	OBJECT_3D_ID_BITS bits;
+} OBJECT_3D_ID;
 
 typedef struct
 {
@@ -89,9 +97,9 @@ typedef struct
 
 typedef struct
 {
+	float unread_0[3];
 	float radius;
-	float unknown_4[3];
-	float bounding_box[6];
+	OBJECT_3D_BOUNDS bounds;
 	OBJECT_3D_SURFACE_INFORMATION opaque;
 	OBJECT_3D_SURFACE_INFORMATION translucent;
 	void *vertex_buffer;
@@ -109,54 +117,9 @@ typedef struct
 
 typedef struct
 {
-	object_3d_id_number camera_name_id;
+	OBJECT_3D_ID camera_name_id;
 	int camera_index;
 } OBJECT_3D_SCENE_CAMERA_INFO;
-
-/* a curve as Maya's animation code keeps it (3dcamera.c) */
-typedef struct
-{
-	unsigned int is_step : 1;
-	unsigned int is_weighted : 1;
-	unsigned int is_linear : 1;
-	float fX1;
-	float fX4;
-	float fCoeff[4];
-	float fPolyY[4];
-} ANIMATION_CURVE;
-
-/* the file has a keyframe's tangents, the game needs the curve from it to the next keyframe */
-typedef struct
-{
-	float time;
-	float value;
-	union
-	{
-		struct
-		{
-			float tan_in_x;
-			float tan_in_y;
-			float tan_out_x;
-			float tan_out_y;
-		} tangents;
-		ANIMATION_CURVE curve;
-	} data;
-} OBJECT_3D_ANIMATION_KEYFRAME;
-
-typedef struct
-{
-	unsigned short number_of_keyframes;
-	unsigned short current_keyframe;
-	unsigned short weighted_tangents;
-	unsigned short type;
-	OBJECT_3D_ANIMATION_KEYFRAME *keyframes;
-} OBJECT_3D_ANIMATION_CHANNEL;
-
-typedef struct
-{
-	int number_of_channels;
-	OBJECT_3D_ANIMATION_CHANNEL *channels;
-} OBJECT_3D_ANIMATION;
 
 typedef struct
 {
@@ -261,7 +224,7 @@ typedef struct OBJECT_3D_SCENE_JOINT
 
 typedef struct
 {
-	object_3d_id_number id;
+	OBJECT_3D_ID id;
 	float x;
 	float y;
 	float z;
@@ -447,5 +410,14 @@ typedef struct
 	void **system_texture_name_hash_table;
 	object_3d_id_number *texture_transformation_id_array;
 } OBJECT_3D_DATABASE_INFO;
+
+extern void initialise_3d_object_system(void);
+extern void deinitialise_3d_object_system(void);
+extern OBJECT_3D_DATABASE_INFO *get_object_3d_database(object_3d_id_number database_id);
+extern OBJECT_3D_SCENE_DATABASE_ENTRY *get_object_3d_scene_ptr(object_3d_id_number scene_id);
+extern OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number geometry_id);
+extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
+extern object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *directory);
+extern int get_object_3d_database_loaded(object_3d_id_number database_id);
 
 #endif

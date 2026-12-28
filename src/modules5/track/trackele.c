@@ -9,37 +9,14 @@
 #include <vector.h>
 #include <rgb.h>
 #include <obj3d.h>
+#include <3dobjdb.h>
 #include <trackdb.h>
 
 #define MAXIMUM_CACHE_ID 0x4000
 #define NO_TEXTURE 0xffff
 #define TEXTURE_3D_ID_TYPE 0x4000
 
-#define GEOMETRY_HAS_COLOURS 0x1
-#define GEOMETRY_HAS_SPECULAR 0x8
-#define GEOMETRY_HAS_ALPHA 0x10
-
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-/* known members only */
-typedef struct
-{
-	unsigned short flags;
-	unsigned short texture;
-	unsigned short number_of_points;
-	unsigned short number_of_strips;
-} OBJECT_3D_SURFACE;
-
-typedef struct
-{
-	char unknown_0[0x2a];
-	unsigned char flags;
-} OBJECT_3D_GEOMETRY;
-
-typedef struct
-{
-	int geometry;
-} OBJECT_3D_SCENE;
 
 typedef struct
 {
@@ -86,8 +63,6 @@ extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern float *current_object_3d_surface_points;
 extern unsigned short *current_object_3d_strip_data;
 
-extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
@@ -165,10 +140,10 @@ object_3d_id_number get_3d_ground_last_elevation_system_texture(GROUND_ELEVATION
 		cache = &fallback_ground_elevation_cache;
 	if (cache->object && cache->surface)
 	{
-		if (cache->surface->texture != NO_TEXTURE)
+		if (cache->surface->texture_index != NO_TEXTURE)
 		{
 			texture_id = cache->object->scene_id;
-			texture_id = (texture_id & 0xffff) | (((int)cache->surface->texture & 0xffff) << 16);
+			texture_id = (texture_id & 0xffff) | (((int)cache->surface->texture_index & 0xffff) << 16);
 			texture_id &= ~0xf000;
 			texture_id |= TEXTURE_3D_ID_TYPE;
 		}
@@ -214,7 +189,7 @@ RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *ca
 	float total_distance1;
 	POINT_COLOUR *colour2;
 	POINT_COLOUR *colours;
-	OBJECT_3D_GEOMETRY *geometry;
+	OBJECT_3D *geometry;
 	float blue_limited;
 
 	if (!cache)
@@ -225,8 +200,8 @@ RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *ca
 	vertex_colour.a = 255;
 	if (cache->object && cache->surface)
 	{
-		geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->scene_id)->geometry);
-		if (geometry->flags & GEOMETRY_HAS_COLOURS)
+		geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->scene_id)->geometry_id);
+		if (geometry->opaque.flags.coloured_vertices)
 		{
 			current_object_3d_surface = cache->surface;
 			points = cache->points;
@@ -454,7 +429,7 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("TRACKELE: elevation cache from a different track?");
 				}
-				get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->scene_id)->geometry);
+				get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->scene_id)->geometry_id);
 				{
 				float *triangle_points = cache->points;
 				int triangle_index = cache->index;
@@ -556,13 +531,13 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 }
 
 // FUNCTION: 0x467d00
-int get_point_colour_size(OBJECT_3D_GEOMETRY *geometry)
+int get_point_colour_size(OBJECT_3D *geometry)
 {
-	if (!(geometry->flags & GEOMETRY_HAS_COLOURS))
+	if (!geometry->opaque.flags.coloured_vertices)
 		return 8;
-	if (geometry->flags & GEOMETRY_HAS_SPECULAR && geometry->flags & GEOMETRY_HAS_ALPHA)
+	if (geometry->opaque.flags.has_shadow_surfaces && geometry->opaque.flags.has_dark_surfaces)
 		return 10;
-	if (geometry->flags & GEOMETRY_HAS_SPECULAR || geometry->flags & GEOMETRY_HAS_ALPHA)
+	if (geometry->opaque.flags.has_shadow_surfaces || geometry->opaque.flags.has_dark_surfaces)
 		return 8;
 	return 6;
 }

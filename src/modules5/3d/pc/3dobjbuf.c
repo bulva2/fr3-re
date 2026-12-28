@@ -13,6 +13,7 @@
 #include <d3dwrap.h>
 #include <d3dinfo.h>
 #include <inst3d.h>
+#include <3dobjdb.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -21,20 +22,11 @@
 /* below this an object can't be seen at all */
 #define MINIMUM_TRANSPARENCY 12
 
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x48];
-	float radius;
-	float maximum_distance;
-} OBJECT_3D_ENTRY;
-
 extern int scene_mirrored;
 
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_lines_drawn_last(int a);
 extern void set_d3d_render_state(int a, int b);
-extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
 extern void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
 extern int get_3d_visibility_sphere(VECTOR *position, float radius);
@@ -65,7 +57,7 @@ int current_number_of_objects_drawn;
 // FUNCTION: 0x43f830
 int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object)
 {
-	OBJECT_3D_ENTRY *entry;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *entry;
 	SCENE_SLOT_DRAWING_LIST *slot;
 	float factor;
 	float distance;
@@ -95,7 +87,7 @@ int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object)
 		factor = 1.0f;
 	distance = vector_xyz_magnitude(&object->view_position);
 	object->approximation_distance = distance;
-	if (distance * factor > entry->maximum_distance)
+	if (distance * factor > entry->last_approximation_distance)
 		return 0;
 	if (get_3d_visibility_sphere(&object->view_position, entry->radius))
 	{

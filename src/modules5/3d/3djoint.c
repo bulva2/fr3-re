@@ -8,6 +8,7 @@
 #include <matrix.h>
 #include <3dcamera.h>
 #include <inst3d.h>
+#include <3dobjdb.h>
 
 #define DEGREES_TO_RADIANS 0.01745329252f
 
@@ -34,45 +35,13 @@ enum JOINT_ROTATION_ORDERS
 	JOINT_ROTATION_ORDER_ZYX
 };
 
-typedef struct SCENE_3D_JOINT
-{
-	unsigned int unknown_0_0 : 1;
-	unsigned int rotation_order : 4;
-	unsigned int unknown_0_5 : 27;
-	int index;
-	object_3d_id_number id;
-	int number_of_children;
-	OBJECT_3D_ANIMATION *animation;
-	VIEWPOINT bind_pose;
-	VECTOR orientation[3];
-	float x;
-	float y;
-	float z;
-	float orientation_heading;
-	float orientation_pitch;
-	float orientation_roll;
-	struct SCENE_3D_JOINT *children;
-} SCENE_3D_JOINT;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0xc];
-	short number_of_joints;
-	char unknown_e[5];
-	unsigned char number_of_root_joints;
-	char unknown_14[0x28];
-	SCENE_3D_JOINT *joints;
-} OBJECT_3D_SCENE;
-
-extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern float get_object_3d_animation_channel_value(OBJECT_3D_ANIMATION_CHANNEL *channel, float t);
 
-void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint,
-	SCENE_3D_JOINT *scene_joint_parent, float t);
-void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint, SCENE_3D_JOINT *scene_joint_parent, float t,
-	SCENE_3D_JOINT *relative_joint, SCENE_3D_JOINT *relative_joint_parent, float relative_t);
-void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, SCENE_3D_JOINT *joint, float t);
+void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_array, OBJECT_3D_SCENE_JOINT *scene_joint,
+	OBJECT_3D_SCENE_JOINT *scene_joint_parent, float t);
+void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_instance_array, OBJECT_3D_SCENE_JOINT *scene_joint, OBJECT_3D_SCENE_JOINT *scene_joint_parent, float t,
+	OBJECT_3D_SCENE_JOINT *relative_joint, OBJECT_3D_SCENE_JOINT *relative_joint_parent, float relative_t);
+void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, OBJECT_3D_SCENE_JOINT *joint, float t);
 void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
 void get_4d_inverse_matrix(VIEWPOINT *out, VIEWPOINT *in);
 void adjoint_4d_matrix(VIEWPOINT *out, VIEWPOINT *in);
@@ -84,7 +53,7 @@ float determinant_2x2(float a, float b, float c, float d);
 // FUNCTION: 0x434510
 int get_object_3d_scene_has_joints(object_3d_id_number scene_id)
 {
-	return get_object_3d_scene_ptr(scene_id)->number_of_joints != 0;
+	return get_object_3d_scene_ptr(scene_id)->total_number_of_joints != 0;
 }
 
 /* the length of a scene's joint animation: the time of the last keyframe */
@@ -94,17 +63,17 @@ float get_object_3d_scene_joint_animation_length(object_3d_id_number scene_id)
 	float timelength = 0.0f;
 	int count;
 	int loop;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
-	if (!scene->number_of_joints)
+	if (!scene->total_number_of_joints)
 		return 0;
-	for (count = 0; count < scene->number_of_root_joints; count++)
+	for (count = 0; count < scene->number_of_joints; count++)
 	{
-		SCENE_3D_JOINT *joint = &scene->joints[count];
+		OBJECT_3D_SCENE_JOINT *joint = &scene->scene_joints[count];
 
-		if (joint->animation)
+		if (joint->animation.ptr)
 		{
-			OBJECT_3D_ANIMATION *animation = joint->animation;
+			OBJECT_3D_ANIMATION *animation = joint->animation.ptr;
 
 			for (loop = 0; loop < animation->number_of_channels; loop++)
 			{
@@ -120,7 +89,7 @@ float get_object_3d_scene_joint_animation_length(object_3d_id_number scene_id)
 }
 
 // FUNCTION: 0x4345f0
-void set_scene_3d_joint_bind_pose(SCENE_3D_JOINT *joint)
+void set_scene_3d_joint_bind_pose(OBJECT_3D_SCENE_JOINT *joint)
 {
 	VIEWPOINT mat;
 	float y;
@@ -144,19 +113,19 @@ void set_scene_3d_joint_bind_pose(SCENE_3D_JOINT *joint)
 void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float t)
 {
 	int root_joint_index;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(instance->scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(instance->scene_id);
 
-	if (!scene->number_of_joints)
+	if (!scene->total_number_of_joints)
 		return;
 	set_4d_identity_matrix(&instance->joint_instances[0]);
-	for (root_joint_index = 0; root_joint_index < scene->number_of_root_joints; root_joint_index++)
+	for (root_joint_index = 0; root_joint_index < scene->number_of_joints; root_joint_index++)
 	{
 		VIEWPOINT mat;
 		int child_index;
 		VIEWPOINT *joint_instance;
-		SCENE_3D_JOINT *scene_joint = &scene->joints[root_joint_index];
+		OBJECT_3D_SCENE_JOINT *scene_joint = &scene->scene_joints[root_joint_index];
 
-		joint_instance = &instance->joint_instances[scene_joint->index];
+		joint_instance = &instance->joint_instances[scene_joint->scene_joint_index];
 		get_object_3d_scene_joint_attitude(joint_instance, scene_joint, t);
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
 			recurse_set_object_3d_instance_joint_information(instance->joint_instances, &scene_joint->children[child_index], scene_joint, t);
@@ -170,15 +139,15 @@ void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, floa
 void set_object_3d_instance_joint_information_from_scene(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, float t)
 {
 	int root_joint_index;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
-	if (!scene->number_of_joints)
+	if (!scene->total_number_of_joints)
 		return;
 	set_4d_identity_matrix(&instance->joint_instances[0]);
-	for (root_joint_index = 0; root_joint_index < scene->number_of_root_joints; root_joint_index++)
+	for (root_joint_index = 0; root_joint_index < scene->number_of_joints; root_joint_index++)
 	{
-		SCENE_3D_JOINT *scene_joint = &scene->joints[root_joint_index];
-		VIEWPOINT *joint_instance = &instance->joint_instances[scene_joint->index];
+		OBJECT_3D_SCENE_JOINT *scene_joint = &scene->scene_joints[root_joint_index];
+		VIEWPOINT *joint_instance = &instance->joint_instances[scene_joint->scene_joint_index];
 		VIEWPOINT mat;
 		int child_index;
 
@@ -196,17 +165,17 @@ void set_object_3d_instance_relative_joint_information(OBJECT_3D_INSTANCE *insta
 	float relative_t)
 {
 	int root_joint_index;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
-	OBJECT_3D_SCENE *relative_scene = get_object_3d_scene_ptr(relative_scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *relative_scene = get_object_3d_scene_ptr(relative_scene_id);
 
-	if (!scene->number_of_joints)
+	if (!scene->total_number_of_joints)
 		return;
 	set_4d_identity_matrix(&instance->joint_instances[0]);
-	for (root_joint_index = 0; root_joint_index < scene->number_of_root_joints; root_joint_index++)
+	for (root_joint_index = 0; root_joint_index < scene->number_of_joints; root_joint_index++)
 	{
-		SCENE_3D_JOINT *scene_joint = &scene->joints[root_joint_index];
-		SCENE_3D_JOINT *relative_joint = &relative_scene->joints[root_joint_index];
-		VIEWPOINT *joint_instance = &instance->joint_instances[scene_joint->index];
+		OBJECT_3D_SCENE_JOINT *scene_joint = &scene->scene_joints[root_joint_index];
+		OBJECT_3D_SCENE_JOINT *relative_joint = &relative_scene->scene_joints[root_joint_index];
+		VIEWPOINT *joint_instance = &instance->joint_instances[scene_joint->scene_joint_index];
 		VIEWPOINT mat;
 		VIEWPOINT joint_mat;
 		VIEWPOINT difference_mat;
@@ -230,13 +199,13 @@ void set_object_3d_instance_relative_joint_information(OBJECT_3D_INSTANCE *insta
 }
 
 // FUNCTION: 0x434ac0
-void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint,
-	SCENE_3D_JOINT *scene_joint_parent, float t)
+void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_array, OBJECT_3D_SCENE_JOINT *scene_joint,
+	OBJECT_3D_SCENE_JOINT *scene_joint_parent, float t)
 {
 	VIEWPOINT mat;
 	int child_index;
-	VIEWPOINT *joint_instance = &joint_instance_array[scene_joint->index];
-	VIEWPOINT *parent_joint_instance = &joint_instance_array[scene_joint_parent->index];
+	VIEWPOINT *joint_instance = &joint_instance_array[scene_joint->scene_joint_index];
+	VIEWPOINT *parent_joint_instance = &joint_instance_array[scene_joint_parent->scene_joint_index];
 
 	get_object_3d_scene_joint_attitude(&mat, scene_joint, t);
 	multiply_4d_matrix_matrix(joint_instance, &mat, parent_joint_instance);
@@ -247,8 +216,8 @@ void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_
 }
 
 // FUNCTION: 0x434bb0
-void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint, SCENE_3D_JOINT *scene_joint_parent, float t,
-	SCENE_3D_JOINT *relative_joint, SCENE_3D_JOINT *relative_joint_parent, float relative_t)
+void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_instance_array, OBJECT_3D_SCENE_JOINT *scene_joint, OBJECT_3D_SCENE_JOINT *scene_joint_parent, float t,
+	OBJECT_3D_SCENE_JOINT *relative_joint, OBJECT_3D_SCENE_JOINT *relative_joint_parent, float relative_t)
 {
 	VIEWPOINT mat;
 	VIEWPOINT joint_mat;
@@ -257,8 +226,8 @@ void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_
 	VIEWPOINT inverse_mat;
 	VIEWPOINT relative_mat;
 	int child_index;
-	VIEWPOINT *joint_instance = &joint_instance_array[scene_joint->index];
-	VIEWPOINT *parent_joint_instance = &joint_instance_array[scene_joint_parent->index];
+	VIEWPOINT *joint_instance = &joint_instance_array[scene_joint->scene_joint_index];
+	VIEWPOINT *parent_joint_instance = &joint_instance_array[scene_joint_parent->scene_joint_index];
 
 	get_object_3d_scene_joint_attitude(&joint_mat, scene_joint, t);
 	get_object_3d_scene_joint_attitude(&start_mat, relative_joint, 0.0f);
@@ -275,7 +244,7 @@ void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_
 }
 
 // FUNCTION: 0x434d60
-void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, SCENE_3D_JOINT *joint, float t)
+void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, OBJECT_3D_SCENE_JOINT *joint, float t)
 {
 	float x;
 	float y;
@@ -292,9 +261,9 @@ void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, SCENE_3D_JOINT *joint, f
 	heading = 0.0f;
 	pitch = 0.0f;
 	roll = 0.0f;
-	if (joint->animation)
+	if (joint->animation.ptr)
 	{
-		OBJECT_3D_ANIMATION *animation = joint->animation;
+		OBJECT_3D_ANIMATION *animation = joint->animation.ptr;
 		int channel_index;
 
 		for (channel_index = 0; channel_index < animation->number_of_channels; channel_index++)
@@ -339,7 +308,7 @@ void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, SCENE_3D_JOINT *joint, f
 	joint_orientation_mat.position.y = y;
 	joint_orientation_mat.position.z = z;
 	joint_orientation_mat.position.w = 1.0f;
-	get_4d_matrix_from_rotation_order(&joint_mat, joint->rotation_order, heading, pitch, roll, 0.0f, 0.0f, 0.0f);
+	get_4d_matrix_from_rotation_order(&joint_mat, joint->flags.flags.rotation_order, heading, pitch, roll, 0.0f, 0.0f, 0.0f);
 	multiply_4d_matrix_matrix(mat, &joint_mat, &joint_orientation_mat);
 }
 

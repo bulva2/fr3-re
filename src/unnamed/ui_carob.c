@@ -4,29 +4,10 @@
 #include <safestr.h>
 #include <obj3d.h>
 #include <inst3d.h>
+#include <3dsubobj.h>
 
 #define NUMBER_OF_EXHAUSTS 4
 #define NUMBER_OF_WHEELS 4
-
-typedef struct
-{
-	OBJECT_3D_INSTANCE *search_object;
-	OBJECT_3D_SUB_INSTANCE *result_sub_object;
-	int search_depth;
-	object_3d_id_number sub_object_id;
-	void *object_scene;
-	float relative_heading_initial;
-	float relative_pitch_initial;
-	float relative_roll_initial;
-} OBJECT_3D_SUB_OBJECT_SEARCH_DATA;
-
-typedef enum
-{
-	SUB_OBJECT_SEARCH_RESULT_INVALID,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_FOUND,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_PRESENT
-} SUB_OBJECT_SEARCH_RESULT_TYPES;
 
 /* known members only */
 typedef struct
@@ -43,9 +24,6 @@ extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_nu
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
-extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
-extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
-	OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
 extern void problem_log_printf(const char *format, ...);
 
 void set_ui_car_sub_object_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible);

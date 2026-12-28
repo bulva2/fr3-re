@@ -19,6 +19,7 @@
 #include <ui_sys.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <3dobjvis.h>
 
 #define NUM_SHIELDS 7
 #define NUM_TOKENS 28
@@ -58,16 +59,6 @@ typedef struct
 	int car_id;
 	int text;
 } TROPHY_TOKEN;
-
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
 
 extern int main_screen;
 

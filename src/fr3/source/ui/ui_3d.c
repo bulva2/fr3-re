@@ -12,22 +12,13 @@
 #include <ui_3d.h>
 #include <matrix.h>
 #include <ui_funcs.h>
+#include <3dobjvis.h>
 
 #define GAME_POOL_UI_3D_DATABASE 6
 #define GAME_POOL_UI_3D 0x46
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
-
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
 
 extern ENV_3D *main_3d_env;
 extern SET_UI_OBJECT_FUNCTION_FUNCTION fn_set_ui_object_draw_function[];
@@ -38,7 +29,6 @@ extern int get_object_3d_database_loaded(object_3d_id_number id);								/* has 
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
-extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern void set_ui_car_livery(int livery, struct DATABASE_CAR_STRUCT *car, OBJECT_3D_INSTANCE *instance);
 extern void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id);
 extern void end_2d_rendering(void);

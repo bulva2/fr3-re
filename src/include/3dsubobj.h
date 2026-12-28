@@ -1,0 +1,31 @@
+/* \modules5\3d\3dsubobj.c: finds a part of an object by its name's id. Header name is ours. */
+#ifndef _3DSUBOBJ_H
+#define _3DSUBOBJ_H
+
+#include <inst3d.h>
+
+typedef struct
+{
+	OBJECT_3D_INSTANCE *search_object;
+	OBJECT_3D_SUB_INSTANCE *result_sub_object;
+	int search_depth;
+	object_3d_id_number sub_object_id;
+	struct OBJECT_3D_DATABASE_ENTRY *object_scene;
+	float relative_heading_initial;
+	float relative_pitch_initial;
+	float relative_roll_initial;
+} OBJECT_3D_SUB_OBJECT_SEARCH_DATA;
+
+typedef enum
+{
+	SUB_OBJECT_SEARCH_RESULT_INVALID,
+	SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND,
+	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_FOUND,
+	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_PRESENT
+} SUB_OBJECT_SEARCH_RESULT_TYPES;
+
+extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
+extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
+	OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
+
+#endif

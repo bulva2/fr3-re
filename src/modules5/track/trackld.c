@@ -20,6 +20,8 @@
 #include <obj3d.h>
 #include <trackdb.h>
 #include <3dcamera.h>
+#include <3dobjvis.h>
+#include <gametype.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -82,16 +84,6 @@ typedef struct SCENE_LIGHT_STRUCT
 	int coverage_mesh_index;
 } SCENE_LIGHT;
 
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
-
 /* one of the lines that hide what is behind them */
 struct TRACK_BOUNDARY_LINE
 {
@@ -106,7 +98,6 @@ struct TRACK_BOUNDARY_LINE
 
 extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 extern TRACK_OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
-extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern char *get_object_3d_name_from_id(object_3d_id_number id);
 extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
 extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
@@ -137,7 +128,6 @@ extern void reset_leaf_area(int area);
 extern void set_leaf_area(int area, VECTOR *position, VECTOR *width, VECTOR *height, VECTOR *length);
 extern void set_number_of_leaf_areas(int number);
 extern void set_snow_density(float density);
-extern unsigned int get_renderer_type(void);
 
 void unload_current_track(void);
 void initialise_track_sector_textures(void);
@@ -152,6 +142,8 @@ void initialise_track_light_flares(void);
 void initialise_track_leaf_areas(void);
 
 int track_particle_effects_enabled = 1;
+
+extern unsigned int get_renderer_type(void);
 
 // FUNCTION: 0x45e810
 void set_track_particle_effects_enabled(int enabled)

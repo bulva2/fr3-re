@@ -19,6 +19,7 @@
 #include "../../../../database/db_car.h"
 #include <model.h>
 #include <inst3d.h>
+#include <3dsubobj.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -42,26 +43,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_PLAYER = 5,
 	CAR_CONTROL_TYPE_6
 };
-
-typedef struct
-{
-	OBJECT_3D_INSTANCE *search_object;
-	OBJECT_3D_SUB_INSTANCE *result_sub_object;
-	int search_depth;
-	object_3d_id_number sub_object_id;
-	void *object_scene;
-	float relative_heading_initial;
-	float relative_pitch_initial;
-	float relative_roll_initial;
-} OBJECT_3D_SUB_OBJECT_SEARCH_DATA;
-
-typedef enum
-{
-	SUB_OBJECT_SEARCH_RESULT_INVALID,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_FOUND,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_PRESENT
-} SUB_OBJECT_SEARCH_RESULT_TYPES;
 
 /* the parts of one corner of the car: CAR_ENTITY.data_284 */
 typedef struct
@@ -123,9 +104,6 @@ extern char *car_suspension_support_names[];
 extern int game_random_number_seed;
 extern float game_delta_time;
 extern float rigid_body_delta_time;
-extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
-extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
-	OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number id, char *name);
 extern struct SCENE_LIGHT_STRUCT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);

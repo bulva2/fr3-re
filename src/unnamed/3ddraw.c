@@ -45,9 +45,6 @@ extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern int get_scene_approximation_number(OBJECT_3D_SCENE_DATABASE_ENTRY *scene, float distance);
-extern OBJECT_3D_DATABASE_INFO *get_object_3d_database(object_3d_id_number id);
-extern OBJECT_3D_SCENE_DATABASE_ENTRY *get_object_3d_scene_ptr(object_3d_id_number id);
-extern OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern int get_object_3d_outcode(OBJECT_3D *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
 extern void insert_nonzbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
@@ -56,10 +53,8 @@ extern void set_object_3d_instance_lights(void *light);
 extern void reset_object_3d_lights(void);
 extern void set_object_3d_culling_reversed(int flag);
 
-
 void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, OBJECT_3D_DATABASE_ENTRY *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position);
 void add_translucent_object(int outcode);
-void add_solid_object_surfaces(OBJECT_3D *geometry, GEOMETRY_SLOT *solid_object);
 
 VIEWPOINT projector_projection_matrix;
 VIEWPOINT projector_vp;
@@ -69,6 +64,7 @@ int object_3d_unused_1;
 int object_3d_fading;
 float object_3d_fade;
 
+void add_solid_object_surfaces(OBJECT_3D *geometry, GEOMETRY_SLOT *solid_object);
 extern void add_buffered_shadows(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, GEOMETRY_SLOT *solid_object);
 
 // FUNCTION: 0x4400c0

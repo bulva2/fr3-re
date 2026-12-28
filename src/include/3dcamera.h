@@ -3,25 +3,7 @@
 #define OBJECT_3D_CAMERA_H
 
 #include <vector.h>
-
-/* the curve from one keyframe to the next, as Maya's animation code keeps it */
-typedef struct
-{
-	unsigned char is_step : 1;
-	unsigned char is_weighted : 1;
-	unsigned char is_linear : 1;
-	float fX1;
-	float fX4;
-	float fCoeff[4];
-	float fPolyY[4];
-} ANIMATION_CURVE;
-
-typedef struct
-{
-	float time;
-	float value;
-	ANIMATION_CURVE curve;
-} OBJECT_3D_KEYFRAME;
+#include <3danim.h>
 
 enum
 {
@@ -33,21 +15,6 @@ enum
 	OBJECT_3D_ANIMATION_CHANNEL_ROLL,
 	OBJECT_3D_ANIMATION_CHANNEL_FOCAL_LENGTH
 };
-
-typedef struct
-{
-	unsigned short number_of_keyframes;
-	unsigned short current_keyframe;
-	unsigned short data_4;
-	unsigned short type;
-	OBJECT_3D_KEYFRAME *keyframes;
-} OBJECT_3D_ANIMATION_CHANNEL;
-
-typedef struct
-{
-	int number_of_channels;
-	OBJECT_3D_ANIMATION_CHANNEL *channels;
-} OBJECT_3D_ANIMATION;
 
 typedef struct CAMERA_DATA_STRUCT
 {

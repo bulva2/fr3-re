@@ -8,9 +8,11 @@
 #include <matrix.h>
 #include <inst3d.h>
 #include <3dobjdb.h>
-#include <3deffect.h>
-
+#include <safemem.h>
+#include <3denvset.h>
 static int sub_object_search_minimum_depth;
+#include <3deffect.h>
+#include <3dsubobj.h>
 
 #define MAXIMUM_SUB_OBJECT_INDICES 256
 #define MAXIMUM_SUB_SCENE_DEPTH 32
@@ -18,16 +20,6 @@ static int sub_object_search_minimum_depth;
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
 
 /* all parts of a scene with the same name */
 typedef struct
@@ -45,28 +37,6 @@ typedef struct
 	int unknown_8[2];
 } OBJECT_3D_UNNAMED_SUB_INSTANCE;
 
-typedef struct
-{
-	OBJECT_3D_INSTANCE *search_object;
-	OBJECT_3D_SUB_INSTANCE *result_sub_object;
-	int search_depth;
-	object_3d_id_number sub_object_id;
-	OBJECT_3D_DATABASE_ENTRY *object_scene;
-	float relative_heading_initial;
-	float relative_pitch_initial;
-	float relative_roll_initial;
-} OBJECT_3D_SUB_OBJECT_SEARCH_DATA;
-
-typedef enum
-{
-	SUB_OBJECT_SEARCH_RESULT_INVALID,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_FOUND,
-	SUB_OBJECT_SEARCH_RESULT_OBJECT_NOT_PRESENT
-} SUB_OBJECT_SEARCH_RESULT_TYPES;
-
-extern OBJECT_3D_SCENE_DATABASE_ENTRY *get_object_3d_scene_ptr(object_3d_id_number id);
-extern OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 
 char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, char *memory_ptr, int *unique_indices_mem,
@@ -380,7 +350,7 @@ void rotate_sub_scene_boundaries(OBJECT_3D_BOUNDS *results, object_3d_id_number 
 		results->zmax = 0.0f;
 		return;
 	}
-	source = (OBJECT_3D_BOUNDS *)geometry->bounding_box;
+	source = &geometry->bounds;
 	if (source->xmin == 0.0f && source->xmax == 0.0f && source->ymin == 0.0f && source->ymax == 0.0f && source->zmin == 0.0f &&
 		source->zmax == 0.0f)
 	{

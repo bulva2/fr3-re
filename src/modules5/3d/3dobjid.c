@@ -9,6 +9,7 @@
 #include <obj3d.h>
 #include <inst3d.h>
 #include <objectid.h>
+#include <3dobjvis.h>
 
 #define MAXIMUM_3D_OBJECT_DATABASES 16
 #define MAXIMUM_NUMBER_OF_LISTED_TEXTURES 256
@@ -51,12 +52,6 @@ typedef struct
 	unsigned short flags;
 	unsigned short texture;
 } OBJECT_3D_SURFACE;
-
-typedef struct
-{
-	float minimum[3];
-	float maximum[3];
-} OBJECT_3D_BOUNDS;
 
 typedef struct
 {
@@ -203,7 +198,6 @@ extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
-extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern void read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number scene_id);
 

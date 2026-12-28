@@ -8,6 +8,8 @@
 #include <safemem.h>
 #include <vector.h>
 #include <obj3d.h>
+#include <3dobjdb.h>
+#include <3dobjvis.h>
 
 #define MAXIMUM_QUADTREE_SURFACES 128
 #define MAXIMUM_QUADTREE_NODES 2048
@@ -17,43 +19,6 @@
 #define QUADTREE_NO_NODE -1
 
 #define ALIGN_4(p) ((float *)(((unsigned int)(p) + 3) & ~3))
-
-#define SURFACE_HAS_COLOURS 0x40
-#define SURFACE_HAS_SPECULAR 0x80
-#define SURFACE_IS_GROUND 0x200
-
-/* known members only */
-typedef struct
-{
-	unsigned short flags;
-	unsigned short texture;
-	unsigned short number_of_points;
-	unsigned short number_of_strips;
-} OBJECT_3D_SURFACE;
-
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
-
-typedef struct
-{
-	char data_0[0x28];
-	unsigned short number_of_surfaces;
-	unsigned short *indices;
-	OBJECT_3D_SURFACE *surfaces;
-	float *points;
-} OBJECT_3D_GEOMETRY;
-
-typedef struct
-{
-	int geometry;
-} OBJECT_3D_ENTRY;
 
 typedef struct
 {
@@ -152,11 +117,6 @@ extern float *current_object_3d_surface_points;
 extern float *object_3d_surface_point_diffuse;
 extern unsigned short *current_object_3d_strip_data;
 
-extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
-extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
-extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
-extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
-
 void convert_quadtree_node(QUADTREE *quadtree, QUADTREE_NODE *node, BUILD_NODE *build_node);
 void add_quadtree_triangle(BUILD_NODE *node, QUADTREE_BOUNDS *bounds, int surface, unsigned short *indices, int index);
 int is_triangle_in_quadtree_bounds(QUADTREE_BOUNDS *bounds, int surface, unsigned short *indices, int index);
@@ -185,7 +145,7 @@ void initialise_track_quadtree_system(void)
 // FUNCTION: 0x463340
 void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 {
-	OBJECT_3D_GEOMETRY *geometry;
+	OBJECT_3D *geometry;
 	char *ptr;
 	int loop;
 	int size;
@@ -199,16 +159,16 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 	quadtree_build_data->number_of_triangles = 0;
 	if (!sector->base_object)
 		return;
-	geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(sector->base_object->object)->geometry);
+	geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(sector->base_object->object)->geometry_id);
 	if (!geometry)
 		return;
-	if (geometry && !geometry->number_of_surfaces)
+	if (geometry && !geometry->opaque.number_of_surfaces)
 		return;
-	points = geometry->points;
-	current_object_3d_surface = geometry->surfaces;
-	current_object_3d_faces = geometry->indices;
+	points = (float *)geometry->opaque.points_data;
+	current_object_3d_surface = geometry->opaque.surfaces;
+	current_object_3d_faces = geometry->opaque.indices;
 	quadtree_build_data->point_size = QUADTREE_POINT_SIZE;
-	for (loop = 0; loop < geometry->number_of_surfaces; loop++)
+	for (loop = 0; loop < geometry->opaque.number_of_surfaces; loop++)
 	{
 		int number_of_strips;
 
@@ -218,22 +178,22 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 		object_3d_surface_point_diffuse = points;
 		points += current_object_3d_surface->number_of_points;
 		points = ALIGN_4(points);
-		if (current_object_3d_surface->texture != 0xffff)
+		if (current_object_3d_surface->texture_index != 0xffff)
 		{
 			points += current_object_3d_surface->number_of_points;
 			points = ALIGN_4(points);
 		}
-		if (current_object_3d_surface->flags & SURFACE_HAS_COLOURS)
+		if (current_object_3d_surface->flags.shadow_mapped)
 		{
 			points += current_object_3d_surface->number_of_points;
 			points = ALIGN_4(points);
 		}
-		if (current_object_3d_surface->flags & SURFACE_HAS_SPECULAR)
+		if (current_object_3d_surface->flags.dark_mapped)
 		{
 			points += current_object_3d_surface->number_of_points;
 			points = ALIGN_4(points);
 		}
-		if (current_object_3d_surface->flags & SURFACE_IS_GROUND)
+		if (current_object_3d_surface->flags.receives_projected_shadows)
 		{
 			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].surface = current_object_3d_surface;
 			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].normals = object_3d_surface_point_diffuse;

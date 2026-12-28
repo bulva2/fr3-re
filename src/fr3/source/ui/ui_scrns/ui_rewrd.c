@@ -22,6 +22,7 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <3dobjvis.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -29,16 +30,6 @@
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
 
 typedef struct REWARD_STRUCT REWARD;
 

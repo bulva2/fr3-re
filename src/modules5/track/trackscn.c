@@ -13,6 +13,8 @@
 #include <3dview.h>
 #include <flares.h>
 #include <3dscene.h>
+#include <3dobjvis.h>
+#include <3dobjdb.h>
 
 #define PI 3.14159265f
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -41,29 +43,9 @@ struct SCENE_LIGHT_STRUCT
 	FLOAT_COLOUR colour;
 };
 
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float ymin;
-	float ymax;
-	float zmin;
-	float zmax;
-} OBJECT_3D_BOUNDS;
-
-/* known members only */
-typedef struct
-{
-	char data_0[0x48];
-	float radius;
-} OBJECT_3D_ENTRY;
-
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
 extern void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float time);
-extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
-extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
-extern OBJECT_3D_BOUNDS *get_object_3d_shadow_bounding_box(object_3d_id_number id);
 extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern SCENE_SHADOW *get_object_3d_shadow(void);
 extern int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object);
@@ -398,7 +380,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 // FUNCTION: 0x466260
 void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_sectors, int number_of_visible_sectors, int no_details)
 {
-	OBJECT_3D_ENTRY *entry;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *entry;
 	TRACK_ANIMATING_OBJECT *animating_objects;
 	int count;
 	TRACK_MOVEABLE_OBJECT *moveable_object_list;

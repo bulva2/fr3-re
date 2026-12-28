@@ -471,12 +471,12 @@ float get_object_3d_animation_channel_value(OBJECT_3D_ANIMATION_CHANNEL *channel
 		value = channel->keyframes[index].value;
 	else
 	{
-		OBJECT_3D_KEYFRAME *keyframe = &channel->keyframes[index];
+		OBJECT_3D_ANIMATION_KEYFRAME *keyframe = &channel->keyframes[index];
 
-		if (keyframe->curve.is_step)
+		if (keyframe->data.curve.is_step)
 			value = keyframe->value;
 		else
-			value = keyframe->curve.is_weighted ? engine_bezier_evaluate(&keyframe->curve, t) : engine_hermite_evaluate(&keyframe->curve, t);
+			value = keyframe->data.curve.is_weighted ? engine_bezier_evaluate(&keyframe->data.curve, t) : engine_hermite_evaluate(&keyframe->data.curve, t);
 	}
 	return value;
 }

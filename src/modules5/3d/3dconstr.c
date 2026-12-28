@@ -9,31 +9,7 @@
 #include <matrix.h>
 #include <inst3d.h>
 #include <objectid.h>
-
-#define SURFACE_TWO_SIDED 0x8
-#define SURFACE_ENVIRONMENT 0x10
-
-/* known members only */
-typedef struct
-{
-	unsigned short flags;
-	unsigned short texture;
-	unsigned short number_of_points;
-	unsigned short unknown_6[4];
-	unsigned short number_of_indices;
-} OBJECT_3D_SURFACE;
-
-typedef struct
-{
-	char unknown_0[0x28];
-	unsigned short number_of_surfaces;
-	unsigned short *indices;
-	OBJECT_3D_SURFACE *surfaces;
-	float *points;
-	unsigned short number_of_translucent_surfaces;
-	unsigned short *translucent_indices;
-	OBJECT_3D_SURFACE *translucent_surfaces;
-} OBJECT_3D_GEOMETRY;
+#include <3dobjdb.h>
 
 typedef struct
 {
@@ -43,108 +19,6 @@ typedef struct
 } VECTOR3;
 
 /* a part of a scene, as loaded */
-typedef struct SUB_OBJECT_DATA
-{
-	object_3d_id_number geometry_id;
-	unsigned char number_of_sub_objects;
-	unsigned char number_of_named_sub_objects : 6;
-	unsigned char visible : 1;
-	unsigned char unknown_5_7 : 1;
-	unsigned char named : 1;
-	unsigned char unknown_6_1 : 7;
-	char unknown_7[5];
-	VECTOR3 position;
-	float heading;
-	float pitch;
-	float roll;
-	int unknown_24;
-	struct SUB_OBJECT_DATA *sub_objects;
-} SUB_OBJECT_DATA;
-
-typedef struct
-{
-	float x1, z1;
-	float x2, z2;
-	float x3, z3;
-} COVERAGE_TRIANGLE;
-
-typedef struct
-{
-	int number_of_triangles;
-	COVERAGE_TRIANGLE *triangles;
-} COVERAGE_MESH;
-
-typedef struct
-{
-	char unknown_0[0x20];
-	VECTOR position;
-	char unknown_30[0x20];
-	float squared_range;
-	unsigned int light_index;
-	int coverage_mesh;
-} SCENE_LIGHT_DATA;
-
-typedef struct
-{
-	char unknown_0[0x54];
-	unsigned int coverage_mesh_id;
-	char unknown_58[0x10];
-} SCENE_CAMERA;
-
-typedef struct
-{
-	OBJECT_3D_ID_BITS id;
-	int index;
-} SCENE_CAMERA_INDEX;
-
-typedef struct
-{
-	OBJECT_3D_ID_BITS id;
-	int unknown_4[6];
-} SCENE_LOCATOR;
-
-typedef struct
-{
-	object_3d_id_number geometry_id;
-	char unknown_4[6];
-	short total_number_of_sub_objects;
-	short number_of_texture_transforms;
-	char unknown_e;
-	unsigned char number_of_keyframes;
-	unsigned char number_of_cameras;
-	unsigned char number_of_approximations;
-	unsigned char number_of_lod_thresholds;
-	char unknown_13;
-	unsigned char number_of_named_approximations;
-	char unknown_15;
-	unsigned char number_of_named_sub_objects;
-	unsigned char number_of_lights : 6;
-	unsigned char unknown_17_6 : 1;
-	unsigned char no_hierarchy : 1;
-	unsigned char number_of_locators;
-	char unknown_19[0x13];
-	SCENE_CAMERA_INDEX *cameras;
-	char unknown_30[8];
-	SCENE_LIGHT_DATA *lights;
-	int unknown_3c;
-	SCENE_LOCATOR *locators;
-	int unknown_44;
-	float radius;
-	int unknown_4c;
-	float *lod_thresholds;
-	int unknown_54;
-	SUB_OBJECT_DATA *sub_objects;
-} OBJECT_3D_SCENE;
-
-typedef struct
-{
-	char unknown_0[0x24];
-	SCENE_CAMERA *cameras;
-	COVERAGE_MESH *coverage_meshes;
-	char unknown_2c[0x74];
-	char **camera_names;
-} OBJECT_3D_DATABASE;
-
 /* a part of an instance; one without a name ends after the flags */
 typedef struct
 {
@@ -187,16 +61,12 @@ float reflection_blend_table[256] = { 0.042580001056194305f, 1.0f };
 MEMORY_POOL lod_distances_memory_pool = NO_MEMORY_POOL;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
-extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
-extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
-extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern void destroy_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *object);
 
 OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_id, char *memory, int *memory_size_used);
-void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DATA *source_objects, int number_of_sub_objects);
-int point_is_in_coverage_mesh(VECTOR *point, COVERAGE_MESH *mesh);
-void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJECT_3D_STATISTICS *statistics);
+void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, OBJECT_3D_DATABASE_ENTRY *source_objects, int number_of_sub_objects);
+int point_is_in_coverage_mesh(VECTOR *point, OBJECT_3D_COVERAGE_MESH *mesh);
+void add_sub_object_statistics(OBJECT_3D_DATABASE_ENTRY *sub_object, float distance, OBJECT_3D_STATISTICS *statistics);
 
 int object_3d_scene_minimum_approximation_number = 0;
 int object_3d_scene_approximation_number_adjustment = 0;
@@ -215,7 +85,7 @@ void set_scene_approximation_number_adjustment(int number)
 }
 
 // FUNCTION: 0x4361c0
-int get_scene_approximation_number(OBJECT_3D_SCENE *scene, float distance)
+int get_scene_approximation_number(OBJECT_3D_SCENE_DATABASE_ENTRY *scene, float distance)
 {
 	int count;
 
@@ -227,22 +97,22 @@ int get_scene_approximation_number(OBJECT_3D_SCENE *scene, float distance)
 		{
 			int approximation_index = count - 1 + object_3d_scene_approximation_number_adjustment;
 
-			if (approximation_index >= scene->number_of_approximations - 1)
+			if (approximation_index >= scene->number_of_sub_objects - 1)
 			{
-				if (scene->number_of_approximations > 2)
-					return scene->number_of_approximations - 2;
-				return scene->number_of_approximations - 1;
+				if (scene->number_of_sub_objects > 2)
+					return scene->number_of_sub_objects - 2;
+				return scene->number_of_sub_objects - 1;
 			}
 			if (approximation_index < object_3d_scene_minimum_approximation_number)
-				{ if (scene->number_of_approximations - 1 > object_3d_scene_minimum_approximation_number)
+				{ if (scene->number_of_sub_objects - 1 > object_3d_scene_minimum_approximation_number)
 			return object_3d_scene_minimum_approximation_number;
-			if (scene->number_of_approximations > 2)
-				return scene->number_of_approximations - 2;
+			if (scene->number_of_sub_objects > 2)
+				return scene->number_of_sub_objects - 2;
 			return 0; }
 			return approximation_index;
 		}
 	}
-	return scene->number_of_approximations - 1;
+	return scene->number_of_sub_objects - 1;
 }
 
 // FUNCTION: 0x436280
@@ -257,7 +127,7 @@ OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number sc
 // FUNCTION: 0x4362c0
 OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_id, char *memory, int *memory_size_used)
 {
-	OBJECT_3D_SCENE *scene;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene;
 	OBJECT_3D_INSTANCE *object;
 	char *memory_ptr;
 	int number_of_named_sub_objects;
@@ -274,48 +144,48 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 	scene = get_object_3d_scene_ptr(scene_id);
 	number_of_named_sub_objects = 0;
 	number_of_unnamed_sub_objects = 0;
-	if (!scene->no_hierarchy)
+	if (!scene->is_simple_object)
 	{
-		number_of_named_sub_objects = scene->number_of_named_sub_objects;
+		number_of_named_sub_objects = scene->total_number_of_sub_object_indices;
 		number_of_unnamed_sub_objects = scene->total_number_of_sub_objects - number_of_named_sub_objects;
 	}
 	construction_size = sizeof(OBJECT_3D_INSTANCE);
 	construction_size += number_of_named_sub_objects * sizeof(OBJECT_3D_SUB_INSTANCE);
 	construction_size += number_of_unnamed_sub_objects * sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
-	construction_size += scene->number_of_keyframes * sizeof(object_3d_id_number *);
-	if (scene->number_of_texture_transforms)
-		construction_size += scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM);
+	construction_size += scene->number_of_texture_transformations * sizeof(object_3d_id_number *);
+	if (scene->total_number_of_joints)
+		construction_size += scene->total_number_of_joints * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM);
 	*memory_size_used = construction_size;
 	if (!memory)
 		return NULL;
 	object = (OBJECT_3D_INSTANCE *)memory;
 	memory_ptr = memory + sizeof(OBJECT_3D_INSTANCE);
-	object->number_of_texture_transforms = scene->number_of_keyframes;
-	if (scene->number_of_keyframes)
+	object->number_of_texture_transforms = scene->number_of_texture_transformations;
+	if (scene->number_of_texture_transformations)
 	{
 		object->texture_transforms = (object_3d_id_number **)memory_ptr;
-		memory_ptr += scene->number_of_keyframes * sizeof(object_3d_id_number *);
-		memset(object->texture_transforms, 0, scene->number_of_keyframes * sizeof(object_3d_id_number *));
+		memory_ptr += scene->number_of_texture_transformations * sizeof(object_3d_id_number *);
+		memset(object->texture_transforms, 0, scene->number_of_texture_transformations * sizeof(object_3d_id_number *));
 	}
-	if (scene->number_of_texture_transforms)
+	if (scene->total_number_of_joints)
 	{
 		object->joint_instances = (TEXTURE_TRANSFORM *)memory_ptr;
-		memory_ptr += scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM);
-		memset(object->joint_instances, 0, scene->number_of_texture_transforms * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM));
+		memory_ptr += scene->total_number_of_joints * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM);
+		memset(object->joint_instances, 0, scene->total_number_of_joints * sizeof(TEXTURE_TRANSFORM) + sizeof(TEXTURE_TRANSFORM));
 	}
 	object_3d_sub_instance_construction_ptr = NULL;
-	if (scene->total_number_of_sub_objects && !scene->no_hierarchy)
+	if (scene->total_number_of_sub_objects && !scene->is_simple_object)
 		object_3d_sub_instance_construction_ptr = memory_ptr;
 	object->parent = NULL;
 	object->scene_id = scene_id;
-	if (scene->number_of_approximations && !scene->no_hierarchy)
+	if (scene->number_of_sub_objects && !scene->is_simple_object)
 	{
 		object->sub_objects = object_3d_sub_instance_construction_ptr;
-		number_of_named_sub_objects = scene->number_of_named_approximations;
-		number_of_unnamed_sub_objects = scene->number_of_approximations - number_of_named_sub_objects;
+		number_of_named_sub_objects = scene->number_of_sub_object_indices;
+		number_of_unnamed_sub_objects = scene->number_of_sub_objects - number_of_named_sub_objects;
 		object_3d_sub_instance_construction_ptr += number_of_named_sub_objects * sizeof(OBJECT_3D_SUB_INSTANCE);
 		object_3d_sub_instance_construction_ptr += number_of_unnamed_sub_objects * sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
-		construct_3d_sub_objects(object, object->sub_objects, scene->sub_objects, scene->number_of_approximations);
+		construct_3d_sub_objects(object, object->sub_objects, scene->hierarchy.sub_objects, scene->number_of_sub_objects);
 	}
 	else
 		object->sub_objects = NULL;
@@ -346,7 +216,7 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 }
 
 // FUNCTION: 0x436540
-void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DATA *source_objects, int number_of_sub_objects)
+void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, OBJECT_3D_DATABASE_ENTRY *source_objects, int number_of_sub_objects)
 {
 	int temp;
 
@@ -355,17 +225,17 @@ void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DA
 		OBJECT_3D_SUB_INSTANCE *sub_object = (OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr;
 
 		sub_object->parent = parent;
-		if (source_objects[temp].named)
+		if (source_objects[temp].is_static_sub_object)
 		{
 			sub_object->heading = source_objects[temp].heading;
 			sub_object->pitch = source_objects[temp].pitch;
 			sub_object->roll = source_objects[temp].roll;
-			sub_object->position.x = source_objects[temp].position.x;
-			sub_object->position.y = source_objects[temp].position.y;
-			sub_object->position.z = source_objects[temp].position.z;
+			sub_object->position.x = source_objects[temp].x;
+			sub_object->position.y = source_objects[temp].y;
+			sub_object->position.z = source_objects[temp].z;
 			sub_object->position.w = 1.0f;
 			sub_object->intensity = 1.0f;
-			sub_object->visible = source_objects[temp].visible;
+			sub_object->visible = source_objects[temp].default_visibility;
 			sub_object->billboard = 0;
 			sub_objects_ptr += sizeof(OBJECT_3D_SUB_INSTANCE);
 		}
@@ -376,8 +246,8 @@ void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DA
 			int number_of_named_sub_objects;
 			int number_of_unnamed_sub_objects;
 			sub_object->sub_objects = object_3d_sub_instance_construction_ptr;
-			number_of_named_sub_objects = source_objects[temp].number_of_named_sub_objects;
-			number_of_unnamed_sub_objects = source_objects[temp].number_of_sub_objects - source_objects[temp].number_of_named_sub_objects;
+			number_of_named_sub_objects = source_objects[temp].number_of_sub_object_indices;
+			number_of_unnamed_sub_objects = source_objects[temp].number_of_sub_objects - source_objects[temp].number_of_sub_object_indices;
 			object_3d_sub_instance_construction_ptr += number_of_named_sub_objects * sizeof(OBJECT_3D_SUB_INSTANCE);
 			object_3d_sub_instance_construction_ptr += number_of_unnamed_sub_objects * sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
 			construct_3d_sub_objects(sub_object, sub_object->sub_objects, source_objects[temp].sub_objects, source_objects[temp].number_of_sub_objects);
@@ -409,22 +279,22 @@ void set_object_3d_livery_id(OBJECT_3D_INSTANCE *object, object_3d_id_number liv
 }
 
 // FUNCTION: 0x4366a0
-SCENE_LIGHT_DATA *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth)
+OBJECT_3D_SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth)
 {
 	int depth = light_depth;
 	unsigned int count;
 	unsigned int light_index;
-	OBJECT_3D_SCENE *scene;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene;
 
 	scene = get_object_3d_scene_ptr(scene_id);
 	get_object_3d_database(scene_id);
 	light_index = light_id >> 16;
-	for (count = 0; count < scene->number_of_lights; count++)
+	for (count = 0; count < scene->number_of_scene_lights; count++)
 	{
-		if (scene->lights[count].light_index == light_index)
+		if (scene->scene_lights[count].light_name_index == light_index)
 		{
 			if (!depth)
-				return &scene->lights[count];
+				return &scene->scene_lights[count];
 			depth--;
 		}
 	}
@@ -436,36 +306,36 @@ int get_number_of_3d_scene_cameras(object_3d_id_number scene_id, unsigned int ca
 {
 	int total;
 	int count;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
 	camera_id >>= 16;
 	total = 0;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (scene->cameras[count].id.index == camera_id)
+		if (scene->cameras[count].camera_name_id.bits.index == camera_id)
 			total++;
 	}
 	return total;
 }
 
 // FUNCTION: 0x436750
-SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsigned int camera_id, int camera_depth)
+OBJECT_3D_SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsigned int camera_id, int camera_depth)
 {
 	int depth = camera_depth;
 	int count;
-	OBJECT_3D_DATABASE *db;
+	OBJECT_3D_DATABASE_INFO *db;
 	unsigned int camera_index;
-	OBJECT_3D_SCENE *scene;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene;
 
 	scene = get_object_3d_scene_ptr(scene_id);
 	db = get_object_3d_database(scene_id);
 	camera_index = camera_id >> 16;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (scene->cameras[count].id.index == camera_index)
+		if (scene->cameras[count].camera_name_id.bits.index == camera_index)
 		{
 			if (!depth)
-				return &db->cameras[scene->cameras[count].index];
+				return &db->cameras_array[scene->cameras[count].camera_index];
 			depth--;
 		}
 	}
@@ -473,41 +343,41 @@ SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsigned int cam
 }
 
 // FUNCTION: 0x4367d0
-char *get_3d_scene_camera_name(SCENE_CAMERA *camera, object_3d_id_number scene_id)
+char *get_3d_scene_camera_name(OBJECT_3D_SCENE_CAMERA *camera, object_3d_id_number scene_id)
 {
 	int count;
-	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (&db->cameras[scene->cameras[count].index] == camera)
-			return db->camera_names[scene->cameras[count].id.index];
+		if (&db->cameras_array[scene->cameras[count].camera_index] == camera)
+			return db->camera_names[scene->cameras[count].camera_name_id.bits.index];
 	}
 	return NULL;
 }
 
 // FUNCTION: 0x436840
-int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned int camera_id, VECTOR *point, SCENE_CAMERA **array, int array_size)
+int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned int camera_id, VECTOR *point, OBJECT_3D_SCENE_CAMERA **array, int array_size)
 {
 	int number_of_cameras;
 	int count;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
-	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(scene_id);
 
 	number_of_cameras = 0;
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
-		if (!OBJECT_3D_ID_VALID(camera_id) || scene->cameras[count].id.index == camera_id >> 16)
+		if (!OBJECT_3D_ID_VALID(camera_id) || scene->cameras[count].camera_name_id.bits.index == camera_id >> 16)
 		{
-			if (OBJECT_3D_ID_VALID(db->cameras[scene->cameras[count].index].coverage_mesh_id))
+			if (OBJECT_3D_ID_VALID(db->cameras_array[scene->cameras[count].camera_index].coverage_mesh_id))
 			{
 				if (point_is_in_coverage_mesh(point,
-					&db->coverage_meshes[((OBJECT_3D_ID_BITS *)&db->cameras[scene->cameras[count].index].coverage_mesh_id)->index]))
+					&db->coverage_meshes[((OBJECT_3D_ID_BITS *)&db->cameras_array[scene->cameras[count].camera_index].coverage_mesh_id)->index]))
 				{
 					if (number_of_cameras < array_size - 1)
 					{
-						array[number_of_cameras] = &db->cameras[scene->cameras[count].index];
+						array[number_of_cameras] = &db->cameras_array[scene->cameras[count].camera_index];
 						number_of_cameras++;
 					}
 				}
@@ -518,61 +388,61 @@ int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned i
 }
 
 // FUNCTION: 0x4369b0
-SCENE_LIGHT_DATA *get_3d_scene_light_covering_point(object_3d_id_number scene_id, VECTOR *point)
+OBJECT_3D_SCENE_LIGHT *get_3d_scene_light_covering_point(object_3d_id_number scene_id, VECTOR *point)
 {
 	unsigned int count;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
-	OBJECT_3D_DATABASE *db = get_object_3d_database(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(scene_id);
 
-	for (count = 0; count < scene->number_of_lights; count++)
+	for (count = 0; count < scene->number_of_scene_lights; count++)
 	{
 		VECTOR difference;
 		float magnitude;
 
-		difference.x = point->x - scene->lights[count].position.x;
-		difference.y = point->y - scene->lights[count].position.y;
-		difference.z = point->z - scene->lights[count].position.z;
-		difference.w = point->w - scene->lights[count].position.w;
+		difference.x = point->x - scene->scene_lights[count].centre.x;
+		difference.y = point->y - scene->scene_lights[count].centre.y;
+		difference.z = point->z - scene->scene_lights[count].centre.z;
+		difference.w = point->w - scene->scene_lights[count].centre.w;
 		difference.y = 0.0f;
 		magnitude = vector_xyz_sqr_magnitude(&difference);
-		if (magnitude < scene->lights[count].squared_range)
+		if (magnitude < scene->scene_lights[count].squared_radius)
 		{
-			if (point_is_in_coverage_mesh(point, &db->coverage_meshes[scene->lights[count].coverage_mesh]))
-				return &scene->lights[count];
+			if (point_is_in_coverage_mesh(point, &db->coverage_meshes[scene->scene_lights[count].coverage_mesh_index]))
+				return &scene->scene_lights[count];
 		}
 	}
 	return NULL;
 }
 
 // FUNCTION: 0x436a70
-int point_is_in_coverage_mesh(VECTOR *point, COVERAGE_MESH *mesh)
+int point_is_in_coverage_mesh(VECTOR *point, OBJECT_3D_COVERAGE_MESH *mesh)
 {
 	int triangle;
 
 	for (triangle = 0; triangle < mesh->number_of_triangles; triangle++)
 	{
-		COVERAGE_TRIANGLE *t = &mesh->triangles[triangle];
+		OBJECT_3D_COVERAGE_TRIANGLE *t = &mesh->triangles[triangle];
 		float dx1, dz1, dx2, dz2;
 		float cyclic;
 
-		dx2 = t->x1 - t->x2;
-		dz1 = t->z2 - point->z;
-		dz2 = t->z1 - t->z2;
-		dx1 = t->x2 - point->x;
+		dx2 = t->x0 - t->x1;
+		dz1 = t->z1 - point->z;
+		dz2 = t->z0 - t->z1;
+		dx1 = t->x1 - point->x;
 		cyclic = dx1 * dz2 - dz1 * dx2;
 		if (cyclic >= 0.0f)
 		{
-			dx2 = t->x3 - t->x1;
-			dz1 = t->z1 - point->z;
-			dz2 = t->z3 - t->z1;
-			dx1 = t->x1 - point->x;
+			dx2 = t->x2 - t->x0;
+			dz1 = t->z0 - point->z;
+			dz2 = t->z2 - t->z0;
+			dx1 = t->x0 - point->x;
 			cyclic = dx1 * dz2 - dz1 * dx2;
 			if (cyclic >= 0.0f)
 			{
-				dx2 = t->x2 - t->x3;
-				dz1 = t->z3 - point->z;
-				dz2 = t->z2 - t->z3;
-				dx1 = t->x3 - point->x;
+				dx2 = t->x1 - t->x2;
+				dz1 = t->z2 - point->z;
+				dz2 = t->z1 - t->z2;
+				dx1 = t->x2 - point->x;
 				cyclic = dx1 * dz2 - dz1 * dx2;
 				if (cyclic >= 0.0f)
 					return 1;
@@ -588,7 +458,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 	int count;
 	int number_of_lod_distances = 0;
 	float *sorted_distances;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene->number_of_lod_thresholds)
 	{
@@ -649,7 +519,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 // FUNCTION: 0x436ca0
 float get_object_3d_maximum_lod_distance(object_3d_id_number scene_id)
 {
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
 	if (scene->number_of_lod_thresholds)
 		return scene->lod_thresholds[scene->number_of_lod_thresholds - 1];
@@ -659,55 +529,55 @@ float get_object_3d_maximum_lod_distance(object_3d_id_number scene_id)
 // FUNCTION: 0x436ce0
 void get_object_3d_statistics(object_3d_id_number scene_id, float distance, OBJECT_3D_STATISTICS *statistics)
 {
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
 	memset(statistics, 0, sizeof(OBJECT_3D_STATISTICS));
 	if (scene->number_of_lod_thresholds)
 	{
 		int approximation_index = get_scene_approximation_number(scene, distance);
-		add_sub_object_statistics(&scene->sub_objects[approximation_index], distance, statistics);
+		add_sub_object_statistics(&scene->hierarchy.sub_objects[approximation_index], distance, statistics);
 	}
 	else
 	{
 		int count;
 
-		for (count = 0; count < scene->number_of_approximations; count++)
-			add_sub_object_statistics(&scene->sub_objects[count], distance, statistics);
+		for (count = 0; count < scene->number_of_sub_objects; count++)
+			add_sub_object_statistics(&scene->hierarchy.sub_objects[count], distance, statistics);
 	}
 }
 
 // FUNCTION: 0x436d60
-void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJECT_3D_STATISTICS *statistics)
+void add_sub_object_statistics(OBJECT_3D_DATABASE_ENTRY *sub_object, float distance, OBJECT_3D_STATISTICS *statistics)
 {
 	int count;
 
 	statistics->number_of_objects++;
 	if (((OBJECT_3D_ID_BITS *)&sub_object->geometry_id)->index)
 	{
-		OBJECT_3D_GEOMETRY *geometry = get_object_3d_geometry_ptr(sub_object->geometry_id);
+		OBJECT_3D *geometry = get_object_3d_geometry_ptr(sub_object->geometry_id);
 
 		if (geometry)
 		{
 			get_object_3d_database(sub_object->geometry_id);
-			current_object_3d_surface = geometry->surfaces;
-			for (count = geometry->number_of_surfaces; count > 0; count--)
+			current_object_3d_surface = geometry->opaque.surfaces;
+			for (count = geometry->opaque.number_of_surfaces; count > 0; count--)
 			{
 				statistics->number_of_points += current_object_3d_surface->number_of_points;
 				statistics->number_of_triangles += current_object_3d_surface->number_of_indices / 3;
-				if (current_object_3d_surface->flags & SURFACE_TWO_SIDED)
+				if (current_object_3d_surface->flags.specular)
 					statistics->number_of_two_sided_triangles += current_object_3d_surface->number_of_indices / 3;
-				if (current_object_3d_surface->flags & SURFACE_ENVIRONMENT)
+				if (current_object_3d_surface->flags.reflective)
 					statistics->number_of_environment_triangles += current_object_3d_surface->number_of_indices / 3;
 				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
-			current_object_3d_surface = geometry->translucent_surfaces;
-			for (count = geometry->number_of_translucent_surfaces; count > 0; count--)
+			current_object_3d_surface = geometry->translucent.surfaces;
+			for (count = geometry->translucent.number_of_surfaces; count > 0; count--)
 			{
 				statistics->number_of_translucent_points += current_object_3d_surface->number_of_points;
 				statistics->number_of_translucent_triangles += current_object_3d_surface->number_of_indices / 3;
-				if (current_object_3d_surface->flags & SURFACE_TWO_SIDED)
+				if (current_object_3d_surface->flags.specular)
 					statistics->number_of_translucent_two_sided_triangles += current_object_3d_surface->number_of_indices / 3;
-				if (current_object_3d_surface->flags & SURFACE_ENVIRONMENT)
+				if (current_object_3d_surface->flags.reflective)
 					statistics->number_of_translucent_environment_triangles += current_object_3d_surface->number_of_indices / 3;
 				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
@@ -718,21 +588,21 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 }
 
 // FUNCTION: 0x436f00
-int get_object_3d_locators_in_scene(SCENE_LOCATOR **locators, int maximum_number_of_locators, object_3d_id_number scene_id, unsigned int locator_id)
+int get_object_3d_locators_in_scene(OBJECT_3D_SCENE_LOCATOR **locators, int maximum_number_of_locators, object_3d_id_number scene_id, unsigned int locator_id)
 {
 	int count;
 	int total = 0;
 	unsigned int locator_index;
-	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
 	locator_index = locator_id >> 16;
 	for (count = 0; count < scene->number_of_locators; count++)
 	{
-		if (scene->locators[count].id.index == locator_index)
+		if (scene->scene_locators[count].id.bits.index == locator_index)
 		{
 			if (total < maximum_number_of_locators)
 			{
-				locators[total] = &scene->locators[count];
+				locators[total] = &scene->scene_locators[count];
 				total++;
 			}
 		}

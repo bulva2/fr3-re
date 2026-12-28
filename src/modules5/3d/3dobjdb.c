@@ -10,6 +10,7 @@
 #include <debug.h>
 #include <asyncf.h>
 #include <3dobjdb.h>
+#include <filemem.h>
 
 #define MAXIMUM_3D_OBJECT_DATABASES 16
 #define MAXIMUM_DATABASE_ID 255
@@ -97,7 +98,6 @@ typedef union
 
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern int current_object_3d_texture_transform_index;
-
 extern void debug_printf(const char *format, ...);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void add_asynchronous_file_update(void (*fn)(void *data), void *data);
@@ -107,7 +107,6 @@ extern void *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, 
 extern int is_asynchronous_file_load_finished(void *file);
 extern void *get_asynchronous_file_data(void *file);
 extern void cancel_asynchronous_file_load(void *file);
-extern int free_file_memory(MEMORY_POOL pool, void *data);
 extern void abort_rendering_system(void);
 extern char *initialise_3d_objects_info(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db, char *file_mem);
 extern void deinitialise_3d_objects_info(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
@@ -115,29 +114,10 @@ extern void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *d
 extern void unload_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
 extern void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
 extern void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
-extern char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, char *memory_ptr, int *unique_indices_mem, int *total_indices_mem);
-extern void initialise_scene_visible_sub_objects(object_3d_id_number scene_id);
-extern void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id);
-extern void set_scene_3d_joint_bind_pose(OBJECT_3D_SCENE_JOINT *joint);
-extern void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
-extern void engine_bezier_create(ANIMATION_CURVE *curve, float *x, float *y);
-extern void engine_hermite_create(ANIMATION_CURVE *curve, float *x, float *y);
-extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
+
 
 void destroy_all_object_3d_database_buffers(void);
 void create_all_object_3d_database_buffers(void);
-OBJECT_3D_DATABASE_INFO *get_free_object_3d_database(object_3d_id_number *database_id);
-void release_object_3d_database(OBJECT_3D_DATABASE_INFO *db);
-OBJECT_3D_DATABASE_INFO *get_object_3d_database(object_3d_id_number database_id);
-OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number geometry_id);
-object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *directory);
-int get_object_3d_database_loaded(object_3d_id_number database_id);
-object_3d_id_number create_object_3d_database_from_load(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load);
-char *recursive_read_scene_joints(OBJECT_3D_SCENE_JOINT *joint, char *fp_mem_ptr);
-OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
-char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *parent, OBJECT_3D_DATABASE_ENTRY *sub_object);
-void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id, int unload_when_loaded);
-void destroy_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id);
 
 int object_3d_system_initialised = 0;
 int number_of_3d_scene_joints = 0;
@@ -165,6 +145,14 @@ static OBJECT_3D_DATABASE_ENTRY *current_scene_sub_object_array;
 static OBJECT_3D_DATABASE_LOAD object_3d_databases_load_requests_array[MAXIMUM_3D_OBJECT_DATABASE_LOADS];
 
 /* down here because the number of declarations in front decides the order of the uninitialised globals */
+
+OBJECT_3D_DATABASE_INFO *get_free_object_3d_database(object_3d_id_number *database_id);
+void release_object_3d_database(OBJECT_3D_DATABASE_INFO *db);
+object_3d_id_number create_object_3d_database_from_load(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load);
+char *recursive_read_scene_joints(OBJECT_3D_SCENE_JOINT *joint, char *fp_mem_ptr);
+char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *parent, OBJECT_3D_DATABASE_ENTRY *sub_object);
+void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id, int unload_when_loaded);
+void destroy_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id);
 void initialise_object_3d_database_scene_texture_animations(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db, int total_number_of_scenes);
 void recurse_get_object_3d_texture_transformation_list(OBJECT_3D_DATABASE_ENTRY *scene, object_3d_id_number *list, int *number_of_entries);
 void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number geometry_id, object_3d_id_number *list, int *number_of_entries);
@@ -174,6 +162,15 @@ OBJECT_3D_DATABASE_LOAD *get_object_3d_database_load(object_3d_id_number databas
 int update_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load);
 void update_object_3d_database_loads(void *data);
 void cancel_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load);
+
+extern char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, char *memory_ptr, int *unique_indices_mem, int *total_indices_mem);
+extern void initialise_scene_visible_sub_objects(object_3d_id_number scene_id);
+extern void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id);
+extern void set_scene_3d_joint_bind_pose(OBJECT_3D_SCENE_JOINT *joint);
+extern void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
+extern void engine_bezier_create(ANIMATION_CURVE *curve, float *x, float *y);
+extern void engine_hermite_create(ANIMATION_CURVE *curve, float *x, float *y);
+extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 
 // FUNCTION: 0x438400
 void initialise_3d_object_system(void)
@@ -752,7 +749,7 @@ object_3d_id_number create_object_3d_database_from_load(MEMORY_POOL pool, OBJECT
 
 				ID_TYPE(camera_name_id) = OBJECT_3D_ID_TYPE_CAMERA;
 				ID_INDEX(camera_name_id) = camera_name_index;
-				scene->cameras[camera_count].camera_name_id = camera_name_id;
+				scene->cameras[camera_count].camera_name_id.number = camera_name_id;
 				scene->cameras[camera_count].camera_index = READ_INT(fp_mem_ptr);
 			}
 		}
