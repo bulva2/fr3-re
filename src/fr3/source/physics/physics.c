@@ -425,7 +425,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 	new_rb->en = en;
 	new_rb->type = type;
 	new_rb->energy = 1000.0f;
-	new_rb->data_3 = 1;
+	new_rb->collision_flag = 1;
 	if (OBJECT_3D_ID_VALID(object_id))
 	{
 		OBJECT_3D_BOUNDS *bounding_box = get_object_3d_collision_bounds(object_id);
@@ -1069,7 +1069,7 @@ void update_physics_pre_stage(int iteration)
 				((OBSTACLE_ENTITY *)rb->en->data)->nearest_sqr_range = MAX_FLOAT;
 			}
 			physics_data = PHYSICS_DATA_PTR(rb->id);
-			physics_data->data_2c8 = 0;
+			physics_data->unread_flag = 0;
 			multiply_3d_matrix_vector(&rb->world_centre_of_gravity, &attitude, &rb->centre_of_gravity);
 			multiply_3d_matrix_vector(&rb->world_angular_velocity_zero_depth, &attitude, &angular_velocity);
 			rb->heading = (float)atan2(attitude.zv.x, attitude.zv.z);
@@ -1219,16 +1219,16 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	engine_data = car_data->engine;
 	gearbox_data = car_data->gearbox;
 	material_data = get_database_material_data("METAL");
-	car_states[physics_id].data_1f8 = 1;
-	car_states[physics_id].flag = 1;
+	car_states[physics_id].race_state = 1;
+	car_states[physics_id].valid_data_flag = 1;
 	car_states[physics_id].control_type = ((CAR_ENTITY *)car_en->data)->control_type;
 	if (car_states[physics_id].control_type == CONTROL_TYPE_PLAYER)
 		car_states[physics_id].controller = player_id;
 	else
 		car_states[physics_id].controller = 0;
 	car_states[physics_id].object_id = ((CAR_ENTITY *)car_en->data)->object_id;
-	car_states[physics_id].events[5] = 0;
-	car_states[physics_id].data_204 = 0;
+	car_states[physics_id].events[PHYSICS_EVENT_BACKFIRE] = 0;
+	car_states[physics_id].team_index = 0;
 	car_states[physics_id].current_vertex = 0;
 	car_states[physics_id].gear = 2;
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
@@ -1236,9 +1236,9 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	car_states[physics_id].interpolant = 0.0f;
 	car_states[physics_id].total_interpolant = 0.0f;
 	car_states[physics_id].flywheel_rpm = 1500.0f;
-	car_states[physics_id].data_230 = 1000.0f;
+	car_states[physics_id].track_length = 1000.0f;
 	car_states[physics_id].speed = 0.0f;
-	car_states[physics_id].data_238 = 100.0f;
+	car_states[physics_id].max_speed = 100.0f;
 	car_states[physics_id].average_speed = 100.0f;
 	car_states[physics_id].slip_stream_wind.x = 0.0f;
 	car_states[physics_id].slip_stream_wind.y = 0.0f;
@@ -1277,7 +1277,7 @@ void clear_physics_input_data(int physics_id, int full_clear)
 		car_states[physics_id].gearbox_data = NULL;
 		car_states[physics_id].engine_data = NULL;
 		car_states[physics_id].brake_data = NULL;
-		car_states[physics_id].flag = 0;
+		car_states[physics_id].valid_data_flag = 0;
 		car_states[physics_id].body_data = NULL;
 		car_states[physics_id].object_id = INVALID_OBJECT_3D_ID;
 		car_states[physics_id].control_type = 1;
@@ -1286,9 +1286,9 @@ void clear_physics_input_data(int physics_id, int full_clear)
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 			car_states[physics_id].tyre_data[wheel_loop] = NULL;
 	}
-	car_states[physics_id].data_1f8 = 1;
-	car_states[physics_id].events[5] = 0;
-	car_states[physics_id].data_204 = 0;
+	car_states[physics_id].race_state = 1;
+	car_states[physics_id].events[PHYSICS_EVENT_BACKFIRE] = 0;
+	car_states[physics_id].team_index = 0;
 	car_states[physics_id].current_vertex = 0;
 	car_states[physics_id].gear = 2;
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
@@ -1303,9 +1303,9 @@ void clear_physics_input_data(int physics_id, int full_clear)
 	car_states[physics_id].total_interpolant = 0.0f;
 	car_states[physics_id].interpolant = 0.0f;
 	car_states[physics_id].flywheel_rpm = 1500.0f;
-	car_states[physics_id].data_230 = 1000.0f;
+	car_states[physics_id].track_length = 1000.0f;
 	car_states[physics_id].speed = 0.0f;
-	car_states[physics_id].data_238 = 100.0f;
+	car_states[physics_id].max_speed = 100.0f;
 	car_states[physics_id].average_speed = 100.0f;
 	car_states[physics_id].slip_stream_wind.x = 0.0f;
 	car_states[physics_id].slip_stream_wind.y = 0.0f;
@@ -2489,9 +2489,9 @@ void set_rigid_body_active(RIGID_BODY *rb, int flag)
 }
 
 // FUNCTION: 0x501920
-void set_rigid_body_unread_flag(RIGID_BODY *rb, int flag)
+void set_rigid_body_collision_flag(RIGID_BODY *rb, int flag)
 {
-	rb->data_3 = flag;
+	rb->collision_flag = flag;
 }
 
 // FUNCTION: 0x501930
@@ -2514,13 +2514,13 @@ void set_physics_gravity(float new_gravity)
 // FUNCTION: 0x501990
 void set_physics_input_data_flag(int physics_id, int flag)
 {
-	car_states[physics_id].flag = flag;
+	car_states[physics_id].valid_data_flag = flag;
 }
 
 // FUNCTION: 0x5019a0
 int get_physics_input_data_flag(int physics_id)
 {
-	return car_states[physics_id].flag;
+	return car_states[physics_id].valid_data_flag;
 }
 
 // FUNCTION: 0x5019c0

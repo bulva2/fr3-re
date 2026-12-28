@@ -5981,7 +5981,7 @@ address,name,kind,first seen
 0x00501850,set_physics_system_state_,code,src\fr3\source\physics\physics.c
 0x00501860,get_physics_system_state_,code,src\fr3\source\physics\physics.c
 0x00501870,set_rigid_body_active_,code,src\fr3\source\physics\physics.c
-0x00501920,set_rigid_body_unread_flag_,code,src\fr3\source\physics\physics.c
+0x00501920,set_rigid_body_collision_flag_,code,src\fr3\source\physics\physics.c
 0x00501930,set_rigid_body_delta_time_,code,src\fr3\source\physics\physics.c
 0x00501970,set_physics_gravity_,code,src\fr3\source\physics\physics.c
 0x00501990,set_physics_input_data_flag_,code,src\fr3\source\physics\physics.c

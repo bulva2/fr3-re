@@ -15,6 +15,7 @@
 #include <obj3d.h>
 #include <trackdb.h>
 #include <vector.h>
+#include <ai_track.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * 0.0174532924f)
@@ -46,13 +47,6 @@ typedef struct
 	unsigned char turned : 1;
 } CAMERA_FREE_LOOK_FLAGS;
 
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x48];
-	float length;
-} TRACK_LENGTH_DATA;
-
 char *camera_subject_type_names[] =
 {
 	"CAMERA_SUBJECT_TYPE_INVALID",
@@ -69,12 +63,9 @@ char *camera_level_type_names[] =
 };
 
 extern float game_delta_time;
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern char *get_3d_scene_camera_name(struct CAMERA_DATA_STRUCT *camera_data, object_3d_id_number id);
 extern VECTOR get_director_subject_position(ENTITY *subject);
 extern VECTOR get_mounting_offset(ENTITY *mounting_en);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern int get_show_hud_flag(void);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);

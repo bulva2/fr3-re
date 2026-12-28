@@ -15,6 +15,7 @@
 #include <colour.h>
 #include "../database/surface.h"
 #include <matrix.h>
+#include <model.h>
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
 #define CLAMP(x, min, max) ((min) > (x) ? (min) : (x) > (max) ? (max) : (x))
@@ -94,66 +95,10 @@ typedef struct
 /* where a wheel touches the ground */
 typedef struct
 {
-	VECTOR axle;
-	char data_10[0x10];
-	VECTOR forward;
-	char data_30[0x18];
-	float height;
-	char data_4c[0x78];
-	float spin;
-} WHEEL_CONTACT;
-
-typedef struct
-{
-	char data_0[0x98];
-	float ground_height;
-	char data_9c[0x60];
-	unsigned char collision;
-	char data_fd[3];
-	WHEEL_CONTACT *contact;
-	char data_104[8];
-} MODEL_WHEEL;
-
-typedef struct
-{
 	char data_0[0x1ac];
 	void *sound;
 	TYRE_DATA *tyres[3];		/* front at 1, rear at 2 */
 } CAR_PARTS;
-
-typedef struct
-{
-	char data_0[0x5d0];
-	VECTOR velocity;
-} CAR_MODEL_PHYSICS;
-
-typedef struct
-{
-	char data_0[2];
-	unsigned char particles_enabled;
-	char data_3[9];
-	ENTITY *en;
-	char data_10[0x1c];
-	CAR_MODEL_PHYSICS *physics;
-	char data_30[0x6c];
-	MODEL_WHEEL *wheels;
-} CAR_MODEL;
-
-typedef struct
-{
-	CAR_MODEL *model;
-	char data_4[0xd];
-	signed char gear;
-	char data_12[0x22];
-	float brake;
-	float hand_brake;
-	char data_3c[8];
-	float steering;
-	char data_48[0x38];
-	float clutch;
-	char data_84[8];
-	float rpm;
-} CAR_MODEL_STATE;
 
 typedef struct
 {
@@ -191,7 +136,7 @@ typedef struct
 	char data_54[0x2c];
 	int data_80;
 	char data_84[0x3c];
-	CAR_MODEL_STATE *model;
+	CAR_MODEL *model;
 	INSTANCE_3D *instance;
 	object_3d_id_number object_id;
 	char data_cc[0x13c];
@@ -205,7 +150,7 @@ typedef struct
 typedef struct
 {
 	ENTITY *en;
-	CAR_MODEL_STATE *car;
+	CAR_MODEL *car;
 	VECTOR position;
 	VECTOR direction;
 	RGB_COLOUR vertex_colour;
@@ -257,8 +202,6 @@ extern int get_tyremark_surface_wheel_effect(int surface_type, int skidding);
 extern TYREMARK *add_to_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
 extern void move_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right);
 extern TYREMARK *start_tyremark(int type, VECTOR *position, RGB_COLOUR colour, void *list);
-extern float get_car_wheel_longitudinal_slip_value(CAR_MODEL_STATE *car, int wheel);
-extern float get_car_wheel_lateral_slip_value(CAR_MODEL_STATE *car, int wheel);
 
 VIEWPOINT *car_attitude;
 WHEEL_EFFECT_WORK wheels[NUMBER_OF_WHEELS];
@@ -280,7 +223,7 @@ void stop_current_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left
 void add_to_current_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left, VECTOR right, RGB_COLOUR colour);
 RGB_COLOUR get_tyremark_colour(int effect_id, RGB_COLOUR colour);
 RGB_COLOUR get_smoke_colour(RGB_COLOUR colour);
-int get_mud_height(CAR_MODEL_STATE *car);
+int get_mud_height(CAR_MODEL *car);
 
 // FUNCTION: 0x517bb0
 void update_car_wheel_effects(ENTITY *car_en)
@@ -293,7 +236,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 	VECTOR direction;
 	int count;
 	VECTOR velocity;
-	CAR_MODEL_STATE *car;
+	CAR_MODEL *car;
 	int particles_enabled;
 	void *sound;
 	VECTOR *car_position;
@@ -306,15 +249,15 @@ void update_car_wheel_effects(ENTITY *car_en)
 		wheels[count].active = 0;
 	car = ((CAR_EFFECT_ENTITY *)car_en->data)->model;
 	raw = car_en->data;
-	particles_enabled = car->model->particles_enabled;
+	particles_enabled = car->physics->active_flag;
 	car_position = &raw->viewpoint.position;
 	car_attitude = &raw->viewpoint;
-	VECTOR_COPY(velocity, car->model->physics->velocity);
+	VECTOR_COPY(velocity, car->physics->body_data->velocity_cm[0]);
 	speed = vector_xyz_magnitude(&velocity);
 	delta_time = game_delta_time;
 	vector_xyz_safe_normalise_given_magnitude_function(&direction, &velocity, speed);
 	main_wheel = (int)(PARTICLE_RANDOM * 3.0f) + 2;
-	sound = ((CAR_EFFECT_ENTITY *)car->model->en->data)->parts->sound;
+	sound = ((CAR_EFFECT_ENTITY *)car->physics->en->data)->parts->sound;
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
 		RGB_COLOUR texture_colour;
@@ -328,7 +271,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 		terrain_cache = wheel_effect_info->terrain_cache;
 		multiply_3d_matrix_vector(&position, car_attitude, &raw->wheel_parts[count].part->object->position);
 		VECTOR_ADD(position, position, *car_position);
-		position.y = car->model->wheels[count].ground_height;
+		position.y = car->physics->collision_points[count].terrain_elevation_point.y;
 		get_3d_ground_elevation(position, 0, &height, &normal, terrain_cache);
 		surface_type = get_wheel_surface_type_colour(terrain_cache, &texture_colour, &vertex_colour);
 		if (surface_type)
@@ -336,7 +279,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 			vertex_colour.r = (unsigned char)(texture_colour.r * vertex_colour.r * (1.0f / 255.0f));
 			vertex_colour.g = (unsigned char)(texture_colour.g * vertex_colour.g * (1.0f / 255.0f));
 			vertex_colour.b = (unsigned char)(texture_colour.b * vertex_colour.b * (1.0f / 255.0f));
-			collision = car->model->wheels[count].collision;
+			collision = car->physics->collision_points[count].terrain_collision;
 			axle = count >= 2 ? 2 : 1;
 			VECTOR_COPY(current_wheel->position, position);
 			VECTOR_COPY(current_wheel->direction, direction);
@@ -348,7 +291,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 			current_wheel->tyre_data = ((CAR_EFFECT_ENTITY *)car_en->data)->parts->tyres[axle];
 			current_wheel->sound = sound;
 			current_wheel->speed = speed;
-			current_wheel->spin = (float)fabs(car->model->wheels[count].contact->spin);
+			current_wheel->spin = (float)fabs(car->physics->collision_points[count].wheel_data->rpm);
 			current_wheel->slip_lat = get_car_wheel_lateral_slip_value(car, count);
 			current_wheel->slip_long = get_car_wheel_longitudinal_slip_value(car, count);
 			current_wheel->collision = collision;
@@ -468,7 +411,7 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 	float width;
 	float width_scale;
 	float strength;
-	CAR_MODEL_STATE *car;
+	CAR_MODEL *car;
 	int index;
 	RGB_COLOUR colour;
 
@@ -491,8 +434,8 @@ void update_wheel_tyremark(WHEEL_EFFECT_WORK *wheel, int effect_id)
 		car = wheel->car;
 		index = wheel->index;
 		width = width_scale * wheel->tyre_data->width;
-		VECTOR_COPY(axle, car->model->wheels[index].contact->axle);
-		strength = vector_xyz_dot_product_function(&wheel->direction, &car->model->wheels[index].contact->forward);
+		VECTOR_COPY(axle, car->physics->collision_points[index].wheel_data->world_friction_attitude.xv);
+		strength = vector_xyz_dot_product_function(&wheel->direction, &car->physics->collision_points[index].wheel_data->world_friction_attitude.zv);
 		strength = (float)fabs(strength);
 		height = wheel_effect_info->terrain_cache->height;
 		VECTOR_COPY(normal, wheel_effect_info->terrain_cache->normal);
@@ -661,7 +604,7 @@ void reset_car_wheel_effect_data(WHEEL_EFFECT_DATA *wheel_effect_data)
 // FUNCTION: 0x5188b0
 void update_wheel_smoke_strength(WHEEL_EFFECT_WORK *wheel, float delta_time)
 {
-	CAR_MODEL_STATE *car = wheel->car;
+	CAR_MODEL *car = wheel->car;
 	WHEEL_EFFECT_DATA *wheel_effect_info = wheel->wheel_effect_info;
 	float wheelspin = 0.0f;
 	float slide = 0.0f;
@@ -672,7 +615,7 @@ void update_wheel_smoke_strength(WHEEL_EFFECT_WORK *wheel, float delta_time)
 
 	if (wheel->collision)
 	{
-		if (wheel->speed < 7.0f && car->rpm >= 4500.0f && car->clutch <= 0.0f && car->gear > 0 && car->gear <= 2 &&
+		if (wheel->speed < 7.0f && car->flywheel_rpm >= 4500.0f && car->super_start_timer <= 0.0f && car->gear > 0 && car->gear <= 2 &&
 			wheel->slip_long > 0.9f)
 			wheelspin = 0.9f;
 		if (wheel->slip_lat > 0.2f)
@@ -686,15 +629,15 @@ void update_wheel_smoke_strength(WHEEL_EFFECT_WORK *wheel, float delta_time)
 	}
 	if (wheel->speed > 2.0f)
 	{
-		if (car->brake > 0.8f)
+		if (car->brake_position > 0.8f)
 		{
 			if (wheel->index == 0)
-				brake = 1.0f + car->steering;
+				brake = 1.0f + car->steering_position;
 			else if (wheel->index == 1)
-				brake = 1.0f - car->steering;
-			brake = (car->brake - 0.8f) * 5.0f * brake * 0.6f;
+				brake = 1.0f - car->steering_position;
+			brake = (car->brake_position - 0.8f) * 5.0f * brake * 0.6f;
 		}
-		if (car->hand_brake > 0.95f && wheel->index >= 2)
+		if (car->hand_brake_position > 0.95f && wheel->index >= 2)
 			brake = MAX(brake, 0.9f);
 		if (wheel->speed < 10.0f)
 			brake *= (wheel->speed - 2.0f) * 0.125f;
@@ -1241,10 +1184,10 @@ RGB_COLOUR get_smoke_colour(RGB_COLOUR surface_colour)
 }
 
 // FUNCTION: 0x51a140
-int get_mud_height(CAR_MODEL_STATE *car)
+int get_mud_height(CAR_MODEL *car)
 {
-	float height = car->model->wheels[2].contact->height;
-	float *object = get_object_3d_collision_bounds(((CAR_EFFECT_ENTITY *)car->model->en->data)->object_id);
+	float height = car->physics->collision_points[2].wheel_data->original_position.z;
+	float *object = get_object_3d_collision_bounds(((CAR_EFFECT_ENTITY *)car->physics->en->data)->object_id);
 
 	if (height - object[4] > 0.9f)
 		return 3;

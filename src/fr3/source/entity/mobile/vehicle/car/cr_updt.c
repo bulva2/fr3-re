@@ -13,6 +13,7 @@
 #include <vector.h>
 #include <wheeleff.h>
 #include "../../../../database/db_car.h"
+#include <model.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -21,7 +22,7 @@
 #define RANDOM_FLOAT() ((float)RANDOM_NUMBER() / 32767.0f)
 #define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
-#define CAR_CONTROL_DATA(en) ((CAR_MODEL_CONTROL *)CAR_DATA(en)->car_model)
+#define CAR_CONTROL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->car_model)
 
 #define NETWORK_CONTROL_DATA(raw) ((NETWORK_CONTROL *)(raw)->network_control)
 
@@ -47,57 +48,6 @@ typedef struct
 	unsigned int data_70_1 : 31;
 } INSTANCE_3D;
 
-/* known members only */
-typedef struct
-{
-	char data_0[0x580];
-	VECTOR position;
-} CAR_MODEL_BODY;
-
-typedef struct
-{
-	char data_0[0x50];
-	VECTOR position;
-	char data_60[0xac];
-} CAR_WHEEL;
-
-typedef struct
-{
-	signed char state_index;
-	char data_1;
-	unsigned char engine_running;
-	char data_3[0x29];
-	CAR_MODEL_BODY *body;
-	char data_30[0x6c];
-	CAR_WHEEL *wheels;
-} CAR_MODEL;
-
-/* what CAR_ENTITY.data_c0 points to; known members only */
-typedef struct
-{
-	CAR_MODEL *model;
-	char data_4[0x24];
-	float desired_accelerator;
-	float desired_brake;
-	float brake;
-	float accelerator;
-	char data_38[0xc];
-	float steering;
-} CAR_MODEL_CONTROL;
-
-typedef struct
-{
-	char data_0[0x208];
-	int current_vertex;
-	char data_20c[0x18];
-	float total_interpolant;
-	float interpolant;
-	char data_22c[0xe0];
-	char flags[7];
-	char previous_flags[7];
-	char data_31a[0x2];
-} CAR_STATE;
-
 /* The controls of a car driven on another machine: the last two received, and when. */
 typedef struct
 {
@@ -107,7 +57,7 @@ typedef struct
 	float previous[3];
 } NETWORK_CONTROL;
 
-extern CAR_STATE car_states[];
+extern PHYSICS_DATA car_states[];
 extern float rigid_body_delta_time;					/* the physics time step */
 extern int game_seed;						/* the seed of a second random number generator, see random.h */
 
@@ -122,8 +72,6 @@ extern void check_next_trigger(ENTITY *car_en, int force);
 extern int get_car_passed_interpolant(ENTITY *en, float interpolant);
 extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 extern float get_offset_from_racing_line(float interpolant, int vertex, VECTOR *position);
-extern float get_model_max_steering_angle(struct DATABASE_CONTROL_STRUCT *control, float speed);
-extern void stop_car_model(CAR_MODEL_CONTROL *model);
 extern void set_rigid_body_active(void *cube, int a);
 extern float get_network_race_time(void);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
@@ -151,8 +99,8 @@ void network_car_fade_in_finished(ENTITY *car_en);
 // FUNCTION: 0x4dfef0
 void update_car_entity_fn(ENTITY *en)
 {
-	CAR_MODEL_CONTROL *control;
-	CAR_STATE *state;
+	CAR_MODEL *control;
+	PHYSICS_DATA *state;
 	CAR_ENTITY *raw = en->data;
 	VECTOR *correction;
 	int control_type;
@@ -163,8 +111,8 @@ void update_car_entity_fn(ENTITY *en)
 	CAR_DATA(en)->mounting_translucency[0] = 1.0f;
 	CAR_DATA(en)->mounting_translucency[1] = 1.0f;
 	control = CAR_CONTROL_DATA(en);
-	state = CAR_STATE_PTR(control->model->state_index);
-	memcpy(state->previous_flags, state->flags, sizeof(state->flags));
+	state = CAR_STATE_PTR(control->physics->id);
+	memcpy(state->use_gameplay_modification_override, state->use_gameplay_modification, sizeof(state->use_gameplay_modification));
 	state->total_interpolant = CAR_DATA(en)->total_interpolant;
 	state->interpolant = CAR_DATA(en)->interpolant;
 	state->current_vertex = CAR_DATA(en)->current_vertex;
@@ -215,12 +163,12 @@ void update_car_entity_fn(ENTITY *en)
 			raw->network_silence_time += rigid_body_delta_time;
 			if (raw->network_silence_time >= 2.0f)
 			{
-				if (control->model->engine_running)
+				if (control->physics->active_flag)
 					disable_network_car(en);
 			}
 			else
 			{
-				if (!control->model->engine_running && get_gameflow_race_state() == 3)
+				if (!control->physics->active_flag && get_gameflow_race_state() == 3)
 					enable_network_car(en);
 				correction = &raw->network_position_correction;
 				if (vector_xyz_sqr_magnitude(correction) < 0.01f)
@@ -316,7 +264,7 @@ void update_driver_inputs_to_car(ENTITY *car_en, AI_ACTION *action)
 {
 	float max_tyre_acc;
 	VECTOR car_xv;
-	CAR_MODEL_CONTROL *control;
+	CAR_MODEL *control;
 	float brake_value;
 	float steering;
 	float accelerator_value;
@@ -358,15 +306,15 @@ void update_driver_inputs_to_car(ENTITY *car_en, AI_ACTION *action)
 	CAR_DATA(car_en)->steering_input = steering;
 	if (accelerator_value > 0.0f)
 	{
-		control->desired_accelerator = accelerator_value;
-		control->desired_brake = 0.0f;
+		control->seperate_accelerator_position = accelerator_value;
+		control->seperate_brake_position = 0.0f;
 	}
 	else
 	{
-		control->desired_brake = brake_value;
-		control->desired_accelerator = 0.0f;
+		control->seperate_brake_position = brake_value;
+		control->seperate_accelerator_position = 0.0f;
 	}
-	control->steering = steering;
+	control->steering_position = steering;
 }
 
 /* The flames of the boost fade in while it's used at speed. */
@@ -401,7 +349,7 @@ void update_car_boost_strength(ENTITY *car_en)
 void update_car_boost_flames(ENTITY *car_en)
 {
 	CAR_ENTITY *raw = car_en->data;
-	CAR_MODEL_CONTROL *control = (CAR_MODEL_CONTROL *)raw->car_model;
+	CAR_MODEL *control = (CAR_MODEL *)raw->car_model;
 	VECTOR position;
 	RGB_COLOUR start_colour;
 	VECTOR velocity;
@@ -415,19 +363,19 @@ void update_car_boost_flames(ENTITY *car_en)
 	velocity.z = 0.0f;
 	velocity.w = 0.0f;
 	strength = CAR_DATA(car_en)->super_start_strength;
-	if (strength > 0.0f && control->model->engine_running)
+	if (strength > 0.0f && control->physics->active_flag)
 	{
 		particle_emitter_enable(raw->left_boost_emitter);
 		particle_emitter_enable(raw->right_boost_emitter);
-		position.x = control->model->body->position.x + control->model->wheels[2].position.x;
-		position.y = control->model->body->position.y + control->model->wheels[2].position.y;
-		position.z = control->model->body->position.z + control->model->wheels[2].position.z;
-		position.w = control->model->body->position.w + control->model->wheels[2].position.w;
+		position.x = control->physics->body_data->position_cm[0].x + control->physics->collision_points[2].world_position.x;
+		position.y = control->physics->body_data->position_cm[0].y + control->physics->collision_points[2].world_position.y;
+		position.z = control->physics->body_data->position_cm[0].z + control->physics->collision_points[2].world_position.z;
+		position.w = control->physics->body_data->position_cm[0].w + control->physics->collision_points[2].world_position.w;
 		particle_emitter_set_position(raw->left_boost_emitter, &position);
-		position.x = control->model->body->position.x + control->model->wheels[3].position.x;
-		position.y = control->model->body->position.y + control->model->wheels[3].position.y;
-		position.z = control->model->body->position.z + control->model->wheels[3].position.z;
-		position.w = control->model->body->position.w + control->model->wheels[3].position.w;
+		position.x = control->physics->body_data->position_cm[0].x + control->physics->collision_points[3].world_position.x;
+		position.y = control->physics->body_data->position_cm[0].y + control->physics->collision_points[3].world_position.y;
+		position.z = control->physics->body_data->position_cm[0].z + control->physics->collision_points[3].world_position.z;
+		position.w = control->physics->body_data->position_cm[0].w + control->physics->collision_points[3].world_position.w;
 		particle_emitter_set_position(raw->right_boost_emitter, &position);
 		particle_emitter_set_velocity(raw->left_boost_emitter, &velocity);
 		particle_emitter_set_velocity(raw->right_boost_emitter, &velocity);
@@ -492,7 +440,7 @@ void update_network_car_steering(ENTITY *car_en)
 			result = value > 1.0f ? 1.0f : value;
 		steering = result;
 	}
-	((CAR_MODEL_CONTROL *)raw->car_model)->steering = steering;
+	((CAR_MODEL *)raw->car_model)->steering_position = steering;
 }
 
 // FUNCTION: 0x4e0b40
@@ -513,7 +461,7 @@ void update_network_car_brake(ENTITY *car_en)
 	else
 		interpolant = (get_network_race_time() - latest) / time_length;
 	value = latest + (latest - previous) * interpolant;
-	((CAR_MODEL_CONTROL *)raw->car_model)->brake = CLAMP(value, 0.0f, 1.0f);
+	((CAR_MODEL *)raw->car_model)->accelerator_position = CLAMP(value, 0.0f, 1.0f);
 }
 
 // FUNCTION: 0x4e0bf0
@@ -534,16 +482,16 @@ void update_network_car_accelerator(ENTITY *car_en)
 	else
 		interpolant = (get_network_race_time() - latest) / time_length;
 	value = latest + (latest - previous) * interpolant;
-	((CAR_MODEL_CONTROL *)raw->car_model)->accelerator = CLAMP(value, 0.0f, 1.0f);
+	((CAR_MODEL *)raw->car_model)->brake_position = CLAMP(value, 0.0f, 1.0f);
 }
 
 /* stops a car whose machine is silent, and fades it out */
 // FUNCTION: 0x4e0ca0
 void disable_network_car(ENTITY *car_en)
 {
-	CAR_MODEL_CONTROL *control = CAR_CONTROL_DATA(car_en);
+	CAR_MODEL *control = CAR_CONTROL_DATA(car_en);
 
-	set_rigid_body_active(control->model, 0);
+	set_rigid_body_active(control->physics, 0);
 	stop_car_model(control);
 	assign_object_fader(car_en, 4, 1.0f, 1.0f, 0.5f, 1.0f, 0, 0);
 }
@@ -551,7 +499,7 @@ void disable_network_car(ENTITY *car_en)
 // FUNCTION: 0x4e0cf0
 void enable_network_car(ENTITY *car_en)
 {
-	set_rigid_body_active(CAR_CONTROL_DATA(car_en)->model, 1);
+	set_rigid_body_active(CAR_CONTROL_DATA(car_en)->physics, 1);
 	assign_object_fader(car_en, 2, 1.0f, 1.0f, 0.5f, 1.0f, network_car_fade_in_finished, car_en);
 }
 

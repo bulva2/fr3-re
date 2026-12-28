@@ -33,7 +33,7 @@ typedef enum MODEL_INPUT_TYPES
 	INPUT_BOOST_USE = 0x800
 } MODEL_INPUT_TYPES;
 
-typedef struct
+typedef struct REPLAY_CAR_DATA_STRUCT
 {
 	int replay_inputs;					/* MODEL_INPUT_TYPES bits */
 	float timer;

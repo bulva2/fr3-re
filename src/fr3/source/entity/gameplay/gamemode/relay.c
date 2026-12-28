@@ -15,6 +15,8 @@
 #include <vector.h>
 #include <gp_misc.h>
 #include <replay.h>
+#include <ai_track.h>
+#include <model.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -55,28 +57,6 @@ typedef struct
 	ENTITY *next_car[NUMBER_OF_TEAMS];
 } RELAY_DATA;
 
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x30];
-	float *vertex_curvature;
-	char unknown_34[0x14];
-	float vertex_spacing;
-	float track_unit;
-} TRACK_DATA;
-
-/* what CAR_ENTITY.data_c0 points to; known members only */
-typedef struct
-{
-	char *cube;
-	char unknown_4[0x40];
-	int steering_position;
-	char unknown_48[0x2c];
-	float boost_power;
-} CAR_MODEL;
-
-extern TRACK_DATA *do_not_use_externd_ai_track;
-
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern char *get_gameflow_track_name(void);						/* the race's track name */
@@ -91,14 +71,7 @@ extern void give_car_to_player(ENTITY *car);
 extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *ptr), void *user_variable);
-extern void set_rigid_body_unread_flag(void *cube, int enabled);
-extern void initialise_car_model(CAR_MODEL *model, float total_interpolant, float offset, VECTOR *direction, VECTOR *motion);
-extern void clear_car_model_inputs(CAR_MODEL *model);
-extern void start_car_model_super_start(CAR_MODEL *model, int type);
-extern void set_car_model_performance_tuning_value(CAR_MODEL *model, int type, float value);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
-extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
+extern void set_rigid_body_collision_flag(void *cube, int enabled);
 extern void set_current_hud_layout(int player);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
 extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
@@ -143,7 +116,7 @@ void initialise_relay(void)
 	int team;
 
 	memset(&relay_data, 0, sizeof(relay_data));
-	relay_data.track_length = do_not_use_externd_ai_track->vertex_spacing;
+	relay_data.track_length = do_not_use_externd_ai_track->length;
 	relay_data.number_of_players = get_gameflow_number_of_players();
 	relay_data.number_of_cars = get_gameflow_number_of_cars();
 	relay_data.number_of_laps = relay_data.number_of_cars / 2;
@@ -164,7 +137,7 @@ void initialise_relay(void)
 			relay_data.current_car[team++] = car_en;
 	}
 	relay_deactivate_waiting_cars();
-	relay_data.trigger_interpolant = 1.0f - do_not_use_externd_ai_track->track_unit * 75.0f;
+	relay_data.trigger_interpolant = 1.0f - do_not_use_externd_ai_track->one_over_length * 75.0f;
 	create_trigs_entity(3, relay_data.trigger_interpolant, 0.0f, 0.0f, 1);
 	set_gameplay_per_frame_function_ptr(relay_per_frame);
 	set_gameplay_drafting_function_ptr(relay_partner_start);
@@ -247,7 +220,7 @@ void relay_partner_start(ENTITY *sender, ENTITY *target)
 	{
 		next_car = relay_data.next_car[team];
 		model = (CAR_MODEL *)((CAR_ENTITY *)next_car->data)->car_model;
-		model->boost_power = -0.5f;
+		model->nitro = -0.5f;
 		relay_data.next_car_on_track[team] = 1;
 		relay_data.time_remaining[team] = relay_data.handover_time_limit;
 		control_type = ((CAR_ENTITY *)sender->data)->control_type;
@@ -422,18 +395,18 @@ void relay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpolant
 
 	model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	distance = speed * 1.5f;
-	next_interpolant = distance / do_not_use_externd_ai_track->vertex_spacing;
+	next_interpolant = distance / do_not_use_externd_ai_track->length;
 	next_interpolant += interpolant;
 	next_interpolant = normalise_interpolant(next_interpolant);
 	vertex = calc_current_vertex(next_interpolant, 0);
 	get_tangent_on_centre_line_at_param(next_interpolant, vertex, &tangent);
-	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
+	curvature = do_not_use_externd_ai_track->radii[vertex];
 	car_offset = get_ai_car_maximum_acceleration(target);
 	((CAR_ENTITY *)car_en->data)->max_tyre_lateral_acc = car_offset;
 	next_speed = get_maximum_corner_speed(car_en, curvature, vertex);
 	vertex = calc_current_vertex(interpolant, 0);
 	get_tangent_on_centre_line_at_param(interpolant, vertex, &tangent);
-	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
+	curvature = do_not_use_externd_ai_track->radii[vertex];
 	car_offset = get_ai_car_maximum_acceleration(target);
 	((CAR_ENTITY *)car_en->data)->max_tyre_lateral_acc = car_offset;
 	this_speed = get_maximum_corner_speed(car_en, curvature, vertex);
@@ -442,7 +415,7 @@ void relay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpolant
 	speed = new_speed < speed ? new_speed : speed;
 	vertex = calc_current_vertex(interpolant, 0);
 	get_position_on_centre_line_from_param(interpolant, vertex, &position);
-	look_ahead = do_not_use_externd_ai_track->track_unit * 50.0f + interpolant;
+	look_ahead = do_not_use_externd_ai_track->one_over_length * 50.0f + interpolant;
 	look_ahead = normalise_interpolant(look_ahead);
 	vertex = calc_current_vertex(look_ahead, 0);
 	get_position_on_centre_line_from_param(look_ahead, vertex, &next_position);
@@ -461,7 +434,7 @@ void relay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpolant
 	motion_vector.w = direction.w * speed;
 	initialise_car_model(model, total_interpolant, offset, &direction, &motion_vector);
 	start_car_model_super_start(model, 4);
-	set_rigid_body_unread_flag(model->cube, 0);
+	set_rigid_body_collision_flag(model->physics, 0);
 }
 
 // FUNCTION: 0x4f4e30
@@ -482,7 +455,7 @@ void relay_hand_over(int team)
 	player_index = gameplay_get_car_player_id(relay_data.current_car[team]);
 	control_type = ((CAR_ENTITY *)relay_data.current_car[team]->data)->control_type;
 	model = (CAR_MODEL *)((CAR_ENTITY *)relay_data.current_car[team]->data)->car_model;
-	player = *(signed char *)model->cube;
+	player = *(signed char *)model->physics;
 	relay_data.handover_time[team] = HANDOVER_TIME;
 	replay_data = get_replay_player_controller_type(player);
 	gameplay_deactivate_car(relay_data.current_car[team], 0.25f);
@@ -508,13 +481,13 @@ void relay_hand_over(int team)
 		last_lap_time = ((CAR_ENTITY *)relay_data.current_car[team]->data)->last_lap_time;
 		((CAR_ENTITY *)relay_data.next_car[team]->data)->last_lap_time = last_lap_time;
 		relay_data.last_total_interpolant[team] = ((CAR_ENTITY *)relay_data.current_car[team]->data)->total_interpolant;
-		set_replay_player_controller_type(*(signed char *)model->cube, replay_data);
+		set_replay_player_controller_type(*(signed char *)model->physics, replay_data);
 	}
 	((CAR_ENTITY *)relay_data.next_car[team]->data)->finished_flag = 0;
 	((CAR_ENTITY *)relay_data.next_car[team]->data)->control_type = control_type;
 	assign_object_fader(relay_data.next_car[team], 2, 2.0f, 1.0f, 0.5f, 1.0f, NULL, NULL);
-	set_rigid_body_unread_flag(model->cube, 1);
-	model->boost_power = 0.0f;
+	set_rigid_body_collision_flag(model->physics, 1);
+	model->nitro = 0.0f;
 	clear_car_model_inputs(model);
 	relay_data.next_car_on_track[team] = 0;
 	relay_data.time_remaining[team] = 0.0f;

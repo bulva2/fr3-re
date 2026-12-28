@@ -9,6 +9,7 @@
 #include <director.h>
 #include <gameflow.h>
 #include <ai.h>
+#include <ai_track.h>
 
 /* Known members only. */
 typedef struct CAR_PHYSICS_STRUCT
@@ -17,15 +18,6 @@ typedef struct CAR_PHYSICS_STRUCT
 	int contacts;							/* bit 1, and bits 2 and 6 (0x44): what they stand for isn't known */
 	float data_24;
 } CAR_PHYSICS;
-
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char data_0[0x28];
-	float *track_width;						/* at each vertex */
-} TRACK_WIDTH_DATA;
-
-extern TRACK_WIDTH_DATA *do_not_use_externd_ai_track;
 
 extern ENTITY *get_session_entity(void);
 extern int get_session_race_marshall_allowed(ENTITY *session);
@@ -64,7 +56,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 
 	perceptions->direction_dp = bh_calc_direction_dp(car_en);
 	perceptions->offset_from_centre_line = get_car_offset_from_centre_line(car_en);
-	perceptions->half_track_width = do_not_use_externd_ai_track->track_width[vertex] * 0.5f;
+	perceptions->half_track_width = do_not_use_externd_ai_track->widths[vertex] * 0.5f;
 	action->intention_stage = AI_INTENTION_STAGE_RACING;
 	physics = ((CAR_ENTITY *)car_en->data)->physics;
 	contacts = physics->contacts;

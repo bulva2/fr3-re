@@ -11,6 +11,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <vector.h>
+#include <ai_track.h>
 
 #define NUMBER_OF_GAP_CARS 6
 #define NUMBER_OF_GAPS 14
@@ -43,26 +44,6 @@ typedef struct
 	int number_of_cars;
 } GAP_DATA;
 
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x8];
-	VECTOR *tangents;
-	char unknown_c[0x18];
-	float *interpolants;
-	float *widths;
-	char unknown_2c[0x4];
-	float *radii;
-	float *cambers;
-	char unknown_38[0x8];
-	float vertex_distance;
-	char unknown_44[0x4];
-	float length;
-	float one_over_length;
-	char unknown_50[0x44];
-	int number_of_vertices;
-} TRACK_DATA;
-
 /* A car's model and its body; known members only. */
 typedef struct
 {
@@ -83,11 +64,7 @@ typedef struct
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define CAR_MODEL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->car_data)
 
-extern TRACK_DATA *do_not_use_externd_ai_track;
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_normal_on_racing_line_at_param(float interpolant, int vertex, VECTOR *tangent);
-extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 extern ENTITY *get_session_entity(void);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
@@ -172,8 +149,8 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 	*target_distance = FLT_MAX;
 	while (distance_checked < distance_to_check)
 	{
-		if (test_vertex >= do_not_use_externd_ai_track->number_of_vertices)
-			test_vertex -= do_not_use_externd_ai_track->number_of_vertices;
+		if (test_vertex >= do_not_use_externd_ai_track->num_vecs)
+			test_vertex -= do_not_use_externd_ai_track->num_vecs;
 		test_radius = do_not_use_externd_ai_track->radii[test_vertex];
 		test_ipos = do_not_use_externd_ai_track->interpolants[test_vertex];
 		radius = (float)fabs(test_radius * radius_modifier);
@@ -186,7 +163,7 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 				distance_to_radius = (test_ipos - car_interpolant) * do_not_use_externd_ai_track->length;
 			else
 				distance_to_radius = (test_ipos + 1.0f - car_interpolant) * do_not_use_externd_ai_track->length;
-			distance_to_radius -= do_not_use_externd_ai_track->vertex_distance;
+			distance_to_radius -= do_not_use_externd_ai_track->vertex_spacing;
 			if (desired_acc < 0.0f)
 				calc_braking_time_and_distance(car_en, current_speed, target_speed, max_dcc, dcc_avail, time_to_max_braking,
 					&time_required_to_change_speed, &distance_required_to_change_speed);
@@ -196,7 +173,7 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 				*target_vertex = test_vertex;
 			}
 		}
-		distance_checked += do_not_use_externd_ai_track->vertex_distance;
+		distance_checked += do_not_use_externd_ai_track->vertex_spacing;
 		test_vertex++;
 	}
 	if (smallest_acc < 0.0f)

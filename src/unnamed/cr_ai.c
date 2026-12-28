@@ -7,6 +7,8 @@
 #include <gameflow.h>
 #include <db_track.h>
 #include "../fr3/source/database/db_car.h"
+#include <ai_track.h>
+#include <model.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -25,49 +27,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_PLAYER = 5
 };
 
-/* known members only */
-typedef struct
-{
-	char data_0[0xa0];
-	float lateral_force;
-	float longitudinal_force;
-} CAR_TYRE;
-
-typedef struct
-{
-	char data_0[0x100];
-	CAR_TYRE *tyre;
-	char data_104[0x2];
-	unsigned char surface;
-	char data_107[0x5];
-} CAR_WHEEL;
-
-typedef struct
-{
-	char data_0[0x14];
-	float one_over_mass;
-	char data_18[0x84];
-	CAR_WHEEL *wheels;
-} CAR_MODEL;
-
-typedef struct
-{
-	CAR_MODEL *model;
-	char data_4[0x2c];
-	float brake;
-	float accelerator;
-} CAR_MODEL_CONTROL;
-
-typedef struct
-{
-	char data_0[0x48];
-	float length;
-} TRACK_LENGTH_DATA;
-
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
-
-extern int get_car_model_drive_type(CAR_MODEL_CONTROL *car_model);
-extern void set_car_model_performance_tuning_value(CAR_MODEL_CONTROL *car_model, int type, float value);
 extern float get_surface_type_wetness(int index);
 extern int get_game_skill_level(void);
 
@@ -90,9 +49,9 @@ void update_ai_car_model(ENTITY *car_en)
 	float car_speed;
 	float base_value;
 	float modifier;
-	CAR_MODEL_CONTROL *car_model;
+	CAR_MODEL *car_model;
 
-	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->car_model;
+	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	session_en = get_session_entity();
 	difficulty_level = SESSION_DATA(session_en)->difficulty_level;
 	base_value = 0.0f;
@@ -315,7 +274,7 @@ float get_ai_car_maximum_acceleration(ENTITY *car_en)
 	DATABASE_TRACK *track_data;
 	float rear_lateral_force;
 	float front_lateral_force;
-	CAR_MODEL_CONTROL *car_model;
+	CAR_MODEL *car_model;
 	float rear_grip;
 	float front_weight;
 	int difficulty_level;
@@ -323,29 +282,29 @@ float get_ai_car_maximum_acceleration(ENTITY *car_en)
 	float front_accelerator_grip;
 	ENTITY *session_en;
 
-	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->car_model;
+	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	get_car_model_drive_type(car_model);
 	track_data = TRACK_DATA();
-	surface = car_model->model->wheels[0].surface;
+	surface = car_model->physics->collision_points[0].surface_type;
 	session_en = get_session_entity();
 	difficulty_level = SESSION_DATA(session_en)->difficulty_level;
 	wetness = get_surface_type_wetness(surface);
-	acceleration = MIN(car_model->model->wheels[0].tyre->lateral_force, car_model->model->wheels[1].tyre->lateral_force);
-	force_range = MAX(car_model->model->wheels[0].tyre->lateral_force, car_model->model->wheels[1].tyre->lateral_force) - acceleration;
+	acceleration = MIN(car_model->physics->collision_points[0].wheel_data->x_fmax, car_model->physics->collision_points[1].wheel_data->x_fmax);
+	force_range = MAX(car_model->physics->collision_points[0].wheel_data->x_fmax, car_model->physics->collision_points[1].wheel_data->x_fmax) - acceleration;
 	front_lateral_force = (wetness * force_range + acceleration) * 2.0f;
-	force_min = MIN(car_model->model->wheels[2].tyre->lateral_force, car_model->model->wheels[3].tyre->lateral_force);
-	force_range = MAX(car_model->model->wheels[2].tyre->lateral_force, car_model->model->wheels[3].tyre->lateral_force) - force_min;
+	force_min = MIN(car_model->physics->collision_points[2].wheel_data->x_fmax, car_model->physics->collision_points[3].wheel_data->x_fmax);
+	force_range = MAX(car_model->physics->collision_points[2].wheel_data->x_fmax, car_model->physics->collision_points[3].wheel_data->x_fmax) - force_min;
 	rear_lateral_force = (wetness * force_range + force_min) * 2.0f;
-	rear_weight = car_model->brake * 0.66f + 0.33f;
-	front_accelerator_grip = (1.0f - car_model->accelerator) * 0.5f;
+	rear_weight = car_model->accelerator_position * 0.66f + 0.33f;
+	front_accelerator_grip = (1.0f - car_model->brake_position) * 0.5f;
 	if (rear_weight < front_accelerator_grip)
 		front_grip = rear_weight;
 	else
 		front_grip = front_accelerator_grip;
 	front_weight = CLAMP(front_grip, 0.0f, 1.0f);
 	front_weight = 0.66f + front_weight * 0.33f;
-	rear_accelerator_grip = car_model->accelerator * 0.66f + 0.33f;
-	rear_brake_grip = (1.0f - car_model->brake) * 0.5f;
+	rear_accelerator_grip = car_model->brake_position * 0.66f + 0.33f;
+	rear_brake_grip = (1.0f - car_model->accelerator_position) * 0.5f;
 	if (rear_accelerator_grip < rear_brake_grip)
 		rear_grip = rear_accelerator_grip;
 	else
@@ -357,7 +316,7 @@ float get_ai_car_maximum_acceleration(ENTITY *car_en)
 		front_lateral_force = 24000.0f;
 		rear_lateral_force = 24000.0f;
 	}
-	acceleration = (front_weight * front_lateral_force + rear_weight * rear_lateral_force) * car_model->model->one_over_mass;
+	acceleration = (front_weight * front_lateral_force + rear_weight * rear_lateral_force) * car_model->physics->inverse_mass;
 	acceleration *= track_data->difficulty_data[2][difficulty_level] + 1.0f;
 	return acceleration;
 }
@@ -371,23 +330,23 @@ float get_car_max_longitudinal_acceleration(ENTITY *car_en)
 	float force_range;
 	float front_longitudinal_force;
 	int surface;
-	CAR_MODEL_CONTROL *car_model;
+	CAR_MODEL *car_model;
 	float force;
 	float rear_longitudinal_force;
 
-	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->car_model;
+	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	get_car_model_drive_type(car_model);
-	surface = car_model->model->wheels[0].surface;
+	surface = car_model->physics->collision_points[0].surface_type;
 	wetness = get_surface_type_wetness(surface);
-	force_min = MIN(car_model->model->wheels[0].tyre->longitudinal_force, car_model->model->wheels[1].tyre->longitudinal_force);
-	force_range = MAX(car_model->model->wheels[0].tyre->longitudinal_force, car_model->model->wheels[1].tyre->longitudinal_force) - force_min;
+	force_min = MIN(car_model->physics->collision_points[0].wheel_data->z_fmax, car_model->physics->collision_points[1].wheel_data->z_fmax);
+	force_range = MAX(car_model->physics->collision_points[0].wheel_data->z_fmax, car_model->physics->collision_points[1].wheel_data->z_fmax) - force_min;
 	front_longitudinal_force = (wetness * force_range + force_min) * 1.9f;
-	force_min = MIN(car_model->model->wheels[2].tyre->longitudinal_force, car_model->model->wheels[3].tyre->longitudinal_force);
-	force_range = MAX(car_model->model->wheels[2].tyre->longitudinal_force, car_model->model->wheels[3].tyre->longitudinal_force);
+	force_min = MIN(car_model->physics->collision_points[2].wheel_data->z_fmax, car_model->physics->collision_points[3].wheel_data->z_fmax);
+	force_range = MAX(car_model->physics->collision_points[2].wheel_data->z_fmax, car_model->physics->collision_points[3].wheel_data->z_fmax);
 	force_range -= force_min;
 	force = wetness * force_range + force_min;
 	rear_longitudinal_force = force * 1.9f;
 	if (surface == 0x20 || surface == 0x1f)
 		front_longitudinal_force = 24000.0f;
-	return 2.0f * front_longitudinal_force * car_model->model->one_over_mass;
+	return 2.0f * front_longitudinal_force * car_model->physics->inverse_mass;
 }

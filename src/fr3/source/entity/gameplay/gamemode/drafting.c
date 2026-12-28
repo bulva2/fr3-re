@@ -19,16 +19,10 @@
 #include <translat.h>
 #include <gp_misc.h>
 #include <replay.h>
+#include <ai_track.h>
 
 #define DRAFTING_TIME 4.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x48];
-	float length;
-} TRACK_LENGTH_DATA;
 
 typedef struct
 {
@@ -52,8 +46,6 @@ typedef struct
 	ENTITY *target;
 	ENTITY *player_one;
 } DRAFTING_DATA;
-
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);

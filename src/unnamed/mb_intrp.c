@@ -3,6 +3,7 @@
 
 #include <entity.h>
 #include <vector.h>
+#include <ai_track.h>
 
 typedef struct
 {
@@ -20,17 +21,6 @@ typedef struct
 
 typedef struct
 {
-	VECTOR *vertices;
-	char data_4[0x20];
-	float *vertex_interpolants;
-	char data_28[0x18];
-	float vertex_distance;
-	char data_44[0x50];
-	int number_of_vertices;
-} TRACK_PHYSICS_DATA;
-
-typedef struct
-{
 	char data_0[0x208];
 	int vertex;
 	char data_20c[0x18];
@@ -39,11 +29,8 @@ typedef struct
 	char data_22c[0xf0];
 } PHYSICS_OBJECT;
 
-extern TRACK_PHYSICS_DATA *do_not_use_externd_ai_track;
 extern PHYSICS_OBJECT car_states[];
-extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern float normalise_interpolant(float interpolant);
-extern int calc_current_vertex(float interpolant, int vertex);
 
 // FUNCTION: 0x4d2810
 void update_mobile_interpolant_and_vertex(ENTITY *en)
@@ -53,7 +40,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	VECTOR delta;
 	float delta_vertex_distance;
 	float next_vertex_interpolant = 0.0f;
-	TRACK_PHYSICS_DATA *physics_data;
+	AI_TRACK *physics_data;
 	int prev_vertex;
 	int next_vertex;
 	int num_track_vertices = 0;
@@ -73,16 +60,16 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	data = en->data;
 	position = &data->viewpoint.position;
 	total_interpolant = data->total_interpolant;
-	num_track_vertices = physics_data->number_of_vertices;
+	num_track_vertices = physics_data->num_vecs;
 	interpolant = data->interpolant;
 	start_interpolant = interpolant;
 	data->previous_total_interpolant = total_interpolant;
 	((MOBILE_ENTITY *)en->data)->previous_interpolant = interpolant;
 	prev_vertex = ((MOBILE_ENTITY *)en->data)->vertex;
-	prev_vertex_pos.x = physics_data->vertices[prev_vertex].x;
-	prev_vertex_pos.y = physics_data->vertices[prev_vertex].y;
-	prev_vertex_pos.z = physics_data->vertices[prev_vertex].z;
-	prev_vertex_pos.w = physics_data->vertices[prev_vertex].w;
+	prev_vertex_pos.x = physics_data->positions[prev_vertex].x;
+	prev_vertex_pos.y = physics_data->positions[prev_vertex].y;
+	prev_vertex_pos.z = physics_data->positions[prev_vertex].z;
+	prev_vertex_pos.w = physics_data->positions[prev_vertex].w;
 	if (prev_vertex + 1 >= num_track_vertices)
 		next_vertex = prev_vertex + 1 - num_track_vertices;
 	else
@@ -93,11 +80,11 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	delta.z = position->z - prev_vertex_pos.z;
 	delta.w = position->w - prev_vertex_pos.w;
 	dot = vector_xyz_dot_product_function(&delta, &tangent);
-	prev_vertex_interpolant = do_not_use_externd_ai_track->vertex_interpolants[prev_vertex];
-	next_vertex_interpolant = do_not_use_externd_ai_track->vertex_interpolants[next_vertex];
+	prev_vertex_interpolant = do_not_use_externd_ai_track->interpolants[prev_vertex];
+	next_vertex_interpolant = do_not_use_externd_ai_track->interpolants[next_vertex];
 	if (next_vertex_interpolant < prev_vertex_interpolant)
 		next_vertex_interpolant += 1.0f;
-	delta_vertex_distance = do_not_use_externd_ai_track->vertex_distance;
+	delta_vertex_distance = do_not_use_externd_ai_track->vertex_spacing;
 	ratio = dot;
 	ratio /= delta_vertex_distance;
 	if (ratio < -0.001)

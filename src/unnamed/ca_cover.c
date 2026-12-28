@@ -3,14 +3,7 @@
 
 #include <entity.h>
 #include <ent_data.h>
-
-typedef struct
-{
-	char unknown[0x48];
-	float length;
-} TRACK_LENGTH_DATA;
-
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
+#include <ai_track.h>
 
 float get_camera_coverage_start_interpolant(ENTITY *camera);
 float get_camera_coverage_stop_interpolant(ENTITY *camera);

@@ -10,6 +10,7 @@
 #include <gametype.h>
 #include <snd_init.h>
 #include <gp_misc.h>
+#include <model.h>
 
 #define MAXIMUM_PLAYERS 2
 #define NUMBER_OF_BOOSTS 2
@@ -31,13 +32,6 @@ typedef struct
 	ENTITY *winner;
 	ENTITY *player_entity[MAXIMUM_PLAYERS];
 } RACING_DATA;
-
-/* what CAR_ENTITY.data_c0 points to; known members only */
-typedef struct
-{
-	char unknown_0[0x74];
-	float boost_power;
-} CAR_MODEL;
 
 extern float rigid_body_delta_time;							/* the physics time step */
 
@@ -212,7 +206,7 @@ void racing_update_boost(ENTITY *car_en)
 			else
 				raw->boost_sound = update_any_sound(sound, position, velocity, 1.0f);
 		}
-		model->boost_power = BOOST_POWER;
+		model->nitro = BOOST_POWER;
 		boost_time -= rigid_body_delta_time;
 		((CAR_ENTITY *)car_en->data)->boost_time = MAX(boost_time, 0.0f);
 	}
@@ -220,7 +214,7 @@ void racing_update_boost(ENTITY *car_en)
 	{
 		if (raw->boost_sound)
 			raw->boost_sound = stop_any_sound(raw->boost_sound);
-		model->boost_power = 0.0f;
+		model->nitro = 0.0f;
 		car->update_function = NULL;
 	}
 }

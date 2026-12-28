@@ -15,6 +15,8 @@
 #include <matrix.h>
 #include <db_track.h>
 #include "../../../../database/db_car.h"
+#include <ai_track.h>
+#include <model.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -47,54 +49,6 @@ typedef struct
 	int unknown_8[2];
 	VIEWPOINT vp;
 } INSTANCE_3D;
-
-/* known members only */
-typedef struct
-{
-	char data_0[0x4e0];
-	VECTOR angular_momentum;
-	char data_4f0[0x130];
-	VECTOR momentum;
-} CAR_MODEL_BODY;
-
-typedef struct
-{
-	char data_0[0x2c];
-	CAR_MODEL_BODY *body;
-} CAR_MODEL;
-
-typedef struct
-{
-	CAR_MODEL *model;
-	char data_4[0x9];
-	unsigned char brake;
-	unsigned char throttle;
-	char data_f[0x2];
-	unsigned char data_11;
-	char data_12;
-	unsigned char steering;
-	char data_14[0x78];
-	float rpm;
-} CAR_NETWORK_CONTROL;
-
-typedef struct
-{
-	char data_0[0xb0];
-	float magic_grip_number;
-} WHEEL_TYRE;
-
-typedef struct
-{
-	char data_0[0x100];
-	WHEEL_TYRE *tyre;
-	char data_104[0x8];
-} CAR_WHEEL;
-
-typedef struct
-{
-	char data_0[0x9c];
-	CAR_WHEEL *wheels;
-} CAR_WHEELS;
 
 /* The controls of a car driven on another machine. */
 typedef struct
@@ -141,14 +95,6 @@ typedef struct NETWORK_VARIABLE_STRUCT
 	ENTITY *id;
 } NETWORK_VARIABLE;
 
-typedef struct
-{
-	char data_0[0x48];
-	float length;
-} TRACK_LENGTH_DATA;
-
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
-
 extern NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *data, int size, int copy_received);
 extern void set_network_variable_pack_function(NETWORK_VARIABLE *variable, void (*pack)(NETWORK_VARIABLE *variable));
 extern void set_network_variable_update_function(NETWORK_VARIABLE *variable, void (*update)(NETWORK_VARIABLE *variable), int type);
@@ -158,10 +104,7 @@ extern void animate_car_object(ENTITY *car_en, float time);
 extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
 extern void initialise_boost_desire(ENTITY *car_en);
 extern void set_physics_input_data(ENTITY *car_en, int position);
-extern struct CAR_CONTROL_STRUCT *create_car_model(ENTITY *car_en, void *physics_object);
 extern void *create_rigid_body(char *name, ENTITY *en, int type, int index, object_3d_id_number id, int a, object_3d_id_number database_id);
-extern void integrate_car_model(void *control, VECTOR *position, VECTOR *velocity, VECTOR *momentum, VECTOR *angular_momentum,
-	VIEWPOINT *rotation, float time);
 extern void initialise_car_entity(ENTITY *en);
 extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
@@ -179,9 +122,6 @@ extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
 extern float normalise_interpolant(float interpolant);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_on_racing_line_from_param(float interpolant, int vertex, VECTOR *position);
-extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern unsigned int pack_vector_direction(VECTOR vector);
 extern unsigned short pack_vector_magnitude(VECTOR vector, float minimum, float maximum);
@@ -356,7 +296,7 @@ void calculate_player_cars_average_performance(void)
 void initialise_car_tyre_grip(ENTITY *car_en)
 {
 	int loop;
-	CAR_WHEELS *physics = (CAR_WHEELS *)((CAR_ENTITY *)car_en->data)->physics;
+	RIGID_BODY *physics = (RIGID_BODY *)((CAR_ENTITY *)car_en->data)->physics;
 	unsigned int terrain_type = TRACK_DATA()->terrain_type;
 
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
@@ -365,9 +305,9 @@ void initialise_car_tyre_grip(ENTITY *car_en)
 		DATABASE_TYRE *tyre = (&((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->front_tyre)[axle - 1];
 
 		if (terrain_type < 2 && terrain_type == TERRAIN_TYPE_OFFROAD)
-			physics->wheels[loop].tyre->magic_grip_number = tyre->offroad_magic_grip_number;
+			physics->collision_points[loop].wheel_data->magic_grip_number = tyre->offroad_magic_grip_number;
 		else
-			physics->wheels[loop].tyre->magic_grip_number = tyre->road_magic_grip_number;
+			physics->collision_points[loop].wheel_data->magic_grip_number = tyre->road_magic_grip_number;
 	}
 }
 
@@ -521,7 +461,7 @@ void pack_car_network_data(NETWORK_VARIABLE *variable)
 	VECTOR position;
 	VECTOR *angular_momentum;
 	ENTITY *car_en = variable->id;
-	CAR_NETWORK_CONTROL *control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->car_model;
+	CAR_MODEL *control = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	float total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
 	CAR_NETWORK_DATA *data = variable->data;
 
@@ -533,18 +473,18 @@ void pack_car_network_data(NETWORK_VARIABLE *variable)
 	vector = &((CAR_ENTITY *)car_en->data)->velocity;
 	data->velocity = pack_vector_direction(*vector);
 	data->velocity_magnitude = pack_vector_magnitude(*vector, 0.0f, 112.0f);
-	momentum = &control->model->body->momentum;
+	momentum = &control->physics->body_data->acceleration_cm[0];
 	data->momentum = pack_vector_direction(*momentum);
 	data->momentum_magnitude = pack_vector_magnitude(*momentum, 0.0f, 80.0f);
-	angular_momentum = &control->model->body->angular_momentum;
+	angular_momentum = &control->physics->body_data->angular_momentum[0];
 	data->angular_momentum = pack_vector_direction(*angular_momentum);
 	data->angular_momentum_magnitude = pack_vector_magnitude(*angular_momentum, 0.0f, 20000.0f);
 	data->total_interpolant = total_interpolant;
-	data->rpm = (int)control->rpm;
-	data->throttle = control->throttle;
-	data->steering = control->steering;
-	data->brake = control->brake;
-	data->gear = control->data_11;
+	data->rpm = (int)control->flywheel_rpm;
+	data->throttle = control->quantized_brake_position;
+	data->steering = control->quantized_steering_position;
+	data->brake = control->quantized_accelerator_position;
+	data->gear = control->gear;
 }
 
 // FUNCTION: 0x4def20
@@ -567,7 +507,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	VECTOR momentum;
 	VECTOR angular_momentum;
 	float total_interpolant = latest->total_interpolant;
-	CAR_NETWORK_CONTROL *control;
+	CAR_MODEL *control;
 	INSTANCE_3D *instance;
 
 	raw->total_interpolant = total_interpolant;
@@ -590,7 +530,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	network_control->previous[0] = previous->throttle / 255.0f;
 	network_control->previous[1] = previous->steering / 255.0f;
 	network_control->previous[2] = previous->brake / 255.0f;
-	control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->car_model;
+	control = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	instance = ((CAR_ENTITY *)car_en->data)->instance;
 	convert_matrix_to_quaternion(&raw->network_start_rotation, &instance->vp);
 	convert_matrix_to_quaternion(&raw->network_rotation, &rotation);
@@ -607,6 +547,6 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	raw->network_time_length = time_length;
 	raw->network_silence_time = 0;
 	integrate_car_model(control, &position, &velocity, &momentum, &angular_momentum, &rotation, 0.0f);
-	control->data_11 = data_2a;
-	control->rpm = rpm;
+	control->gear = data_2a;
+	control->flywheel_rpm = rpm;
 }

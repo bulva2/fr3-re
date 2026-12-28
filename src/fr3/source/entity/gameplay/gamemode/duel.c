@@ -9,19 +9,12 @@
 #include <gameflow.h>
 #include <translat.h>
 #include <gp_misc.h>
+#include <ai_track.h>
 
 #define MAXIMUM_DUEL_LAPS 3
 #define MAXIMUM_DUEL_CARS 6
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x48];
-	float length;
-	float one_over_length;
-} TRACK_LENGTH_DATA;
 
 typedef struct
 {
@@ -41,8 +34,6 @@ typedef struct
 	ENTITY *opponents[MAXIMUM_DUEL_CARS - 1];
 	ENTITY *cars[MAXIMUM_DUEL_CARS];
 } DUEL_DATA;
-
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern int get_gameflow_number_of_players(void);
 extern void set_gameflow_race_results_number_of_gates_passed(int number_of_cars_beaten);

@@ -12,6 +12,8 @@
 #include <vector.h>
 #include <mounting.h>
 #include <3dcamera.h>
+#include <ai_track.h>
+#include <physics.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -35,13 +37,6 @@ typedef struct
 	VECTOR velocity;
 } MOUNTING_FREE_MOVE;
 
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x48];
-	float vertex_spacing;
-} TRACK_DATA;
-
 /* one of get_track_boundary_lines()'s */
 struct TRACK_BOUNDARY_LINE
 {
@@ -61,21 +56,9 @@ typedef struct
 	int data_14;
 } COLLISION_SPHERE;
 
-/* a rigid body; known members only */
-typedef struct
-{
-	char unknown_0[2];
-	unsigned char data_2;
-	char unknown_3[9];
-	ENTITY *en;
-} RIGID_BODY;
-
-extern TRACK_DATA *do_not_use_externd_ai_track;
-
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern VECTOR get_director_subject_position(ENTITY *subject);
-extern LINKED_LIST *get_rigid_body_list(int list);
 extern int collision_check_sphere_with_rigid_body(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *position);
 
 void update_mounting(ENTITY *mounting_en, int force);
@@ -376,7 +359,7 @@ VECTOR get_updated_mounting_track_position(ENTITY *mounting_en)
 	if (current_state == 3)
 	{
 		MOUNTING_MOVE *move = (MOUNTING_MOVE *)((MOUNTING_ENTITY *)mounting_en->data)->track_move;
-		float vertex_spacing = do_not_use_externd_ai_track->vertex_spacing;
+		float vertex_spacing = do_not_use_externd_ai_track->length;
 		float distance_left = move->distance - move->interpolant * vertex_spacing;
 		float step = move->speed * frame_time;
 
@@ -550,7 +533,7 @@ void update_mounting_collision_with_car(int player_index, RIGID_BODY *rb, VECTOR
 {
 	VECTOR new_position;
 	COLLISION_SPHERE sphere;
-	int data_2 = rb->data_2;
+	int data_2 = rb->active_flag;
 
 	if (data_2 != 1 || !rb->en)
 		return;

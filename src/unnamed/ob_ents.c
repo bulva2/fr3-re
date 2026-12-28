@@ -2,6 +2,9 @@
    database and those a script adds. initialise_obstacle_entities, reset_obstacle_entities, create_script_positioned_obstacle and
    destroy_script_positioned_obstacle_entities are FR2's names. Original range 0x4da440-0x4da9f6. */
 
+#include <string.h>
+#include <rgb.h>
+#include <camera.h>
 #include <gameflow.h>
 #include <debug.h>
 #include <safestr.h>
@@ -11,6 +14,7 @@
 #include <app3d.h>
 #include <misc3d.h>
 #include <obj3d.h>
+#include <ai_track.h>
 
 #define GAME_POOL_OBSTACLE_OBJECTS 0x1f
 
@@ -47,15 +51,6 @@ typedef struct DATABASE_MATERIAL_STRUCT
 	OBJECT_3D_ID resettable_sub_object_id;
 } DATABASE_MATERIAL;
 
-/* The racing line; known members only. */
-typedef struct
-{
-	char data_0[0x94];
-	int number_of_vertices;
-} TRACK_VERTICES;
-
-extern TRACK_VERTICES *do_not_use_externd_ai_track;
-
 extern int get_track_number_of_moveable_objects(void);
 extern TRACK_OBJECT *get_track_moveable_objects(void);
 extern void reset_track_moveable_objects(void);
@@ -67,9 +62,6 @@ extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 extern ENTITY *get_first_sector(void);
 extern ENTITY *get_next_sector(ENTITY *track);
 extern void balance_obstacles_between_sectors(void);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
-extern float find_interpolant_on_track_for_point(VECTOR *position, int first, int last);
 extern ENTITY *get_track_entity(void);
 extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, INSTANCE_3D *object, int update, int on_ground);
 extern DATABASE_MATERIAL *get_database_material_data(char *name);
@@ -126,7 +118,7 @@ void initialise_obstacle_entities(void)
 				else
 					insert_entity_into_parents_child_list(en, LIST_TYPE_FRAGMENT, last_en, 0);
 			}
-			interpolant = find_interpolant_on_track_for_point(&position, 0, do_not_use_externd_ai_track->number_of_vertices - 1);
+			interpolant = find_interpolant_on_track_for_point(&position, 0, do_not_use_externd_ai_track->num_vecs - 1);
 			parent = get_sector_from_interpolant(0.0f, 0);
 			insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, parent, 0);
 			bounding_box = get_object_3d_collision_bounds(object_list[loop].instance->id);

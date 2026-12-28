@@ -22,6 +22,7 @@
 #include <db_comp.h>
 #include <db_game.h>
 #include "../database/db_car.h"
+#include <model.h>
 
 #define GAME_POOL_RACE 0x17
 #define GAME_POOL_OBSTACLE_OBJECTS 0x28
@@ -112,13 +113,6 @@ typedef struct RACE_SETUP_STRUCT
 	RACE_PARTICIPANT *participant_list;
 } RACE_SETUP;
 
-/* what CAR_ENTITY.data_c0 points to; known members only */
-typedef struct
-{
-	char unknown_0[0x50];
-	int super_start_type;
-} CAR_MODEL;
-
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
@@ -149,9 +143,7 @@ extern ENTITY *create_driver_entity(ENTITY *team, int player_index, RACE_PARTICI
 extern ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery, int control_type, float total_interpolant,
 	float offset, int position, int machine_id);
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
-extern void start_car_model_super_start(CAR_MODEL *model, int type);
 extern void destroy_car_entities(void);
-extern void destroy_all_car_models(void);
 extern void destroy_physics_constraints(void);
 extern void destroy_driver_entities(void);
 extern void destroy_trigger_entities(void);

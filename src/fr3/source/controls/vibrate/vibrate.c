@@ -15,6 +15,7 @@
 #include <flag582ab0.h>
 #include "../../database/surface.h"
 #include <replay.h>
+#include <ai_track.h>
 
 #define NUMBER_OF_CONTROLLERS 2
 #define NUMBER_OF_VIBRATIONS 10
@@ -81,12 +82,6 @@ typedef struct
 
 typedef struct
 {
-	char data_0[0x28];
-	float *data_28;
-} VIBRATION_GEAR_TABLE;
-
-typedef struct
-{
 	char data_0[0x30];
 	float maximum_rpm;
 } VIBRATION_ENGINE;
@@ -105,7 +100,6 @@ extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_ca
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_car_model_moving(VIBRATION_CAR *car);
 extern int texture_surface_types[];
-extern VIBRATION_GEAR_TABLE *do_not_use_externd_ai_track;
 extern ENTITY *get_session_entity(void);
 extern void set_joystick_force(int i, float force);
 
@@ -448,7 +442,7 @@ void update_surface_vibrations(int number_of_controllers)
 									{
 										int vertex = ((CAR_ENTITY *)car->data)->current_vertex;
 										float offset = get_car_offset_from_centre_line(car);
-										float width = do_not_use_externd_ai_track->data_28[vertex];
+										float width = do_not_use_externd_ai_track->widths[vertex];
 
 										offset /= width;
 										strength *= offset;

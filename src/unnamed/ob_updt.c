@@ -7,6 +7,7 @@
 #include <ent_data.h>
 #include <vector.h>
 #include <matrix.h>
+#include <ai_track.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -53,15 +54,8 @@ typedef struct
 	char data_22c[0xf0];
 } PHYSICS_OBJECT;
 
-typedef struct
-{
-	char data_0[0x48];
-	float length;
-} TRACK_LENGTH_DATA;
-
 extern float game_delta_time;
 extern PHYSICS_OBJECT car_states[];
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern void update_track_moveable_object_sector(OBSTACLE_TRACK_OBJECT *track_object);
 extern void reset_track_moveable_object(OBSTACLE_TRACK_OBJECT *track_object);

@@ -3,6 +3,7 @@
    gameplay_display_time_difference, gameplay_park_car, gameplay_reset_bonuses, gameplay_set_results, gameplay_set_player_results,
    gameplay_update_best_lap) they are ours. Original range 0x4f0980-0x4f17bf. */
 
+#include <mounting.h>
 #include <stddef.h>
 #include <math.h>
 #include <wchar.h>
@@ -16,31 +17,13 @@
 #include <safestr.h>
 #include <translat.h>
 #include <vector.h>
+#include <ai_track.h>
+#include <model.h>
 
 #define FEET_PER_METRE 3.28084f
 
 #define CAR_PLAYER_ID(car_en) \
 	(((DRIVER_ENTITY *)fn_get_entity_parent[(car_en)->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR)->data)->player_index)
-
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x30];
-	float *vertex_curvature;
-	char unknown_34[0x14];
-	float vertex_spacing;
-	float track_unit;
-} TRACK_DATA;
-
-/* what CAR_ENTITY.data_c0 points to; known members only */
-typedef struct
-{
-	void *cube;
-	char unknown_4[0x40];
-	int steering_position;
-	char unknown_48[8];
-	int gear;
-} CAR_MODEL;
 
 /* known members only */
 typedef struct
@@ -59,8 +42,6 @@ typedef struct
 	float length;
 } CAR_BODY_DATA;
 
-extern TRACK_DATA *do_not_use_externd_ai_track;
-
 extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void set_controller_vibration(int player_index, int computer);
@@ -78,13 +59,7 @@ extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *ptr), void *user_variable);
 extern void set_rigid_body_active(void *cube, int a);
-extern void initialise_car_model(CAR_MODEL *model, float total_interpolant, float offset, VECTOR *direction, VECTOR *motion);
-extern void stop_car_model(CAR_MODEL *model);
-extern void start_car_model_super_start(CAR_MODEL *model, int gear);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
-extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern void get_time_components_from_float_seconds(float time, int *minutes, int *seconds, int *hundredths);
 extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
 
@@ -199,7 +174,7 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 
 	instance->visible = 1;
 	((CAR_ENTITY *)car_en->data)->control_type = 1;
-	set_rigid_body_active(((CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model)->cube, 1);
+	set_rigid_body_active(((CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model)->physics, 1);
 	((CAR_ENTITY *)car_en->data)->finished_flag = 0;
 	if (fade)
 		assign_object_fader(car_en, 2, 2.0f, 1.0f, 0.0f, translucency, NULL, NULL);
@@ -219,7 +194,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 	OBJECT_3D_INSTANCE *instance;
 	int control_type;
 
-	set_rigid_body_active(model->cube, 0);
+	set_rigid_body_active(model->physics, 0);
 	stop_car_model(model);
 	control_type = ((CAR_ENTITY *)car_en->data)->control_type;
 	switch (control_type)
@@ -263,7 +238,7 @@ void gameplay_park_car(void *ptr)
 	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	int control_type;
 
-	set_rigid_body_active(model->cube, 0);
+	set_rigid_body_active(model->physics, 0);
 	stop_car_model(model);
 	control_type = ((CAR_ENTITY *)car_en->data)->control_type;
 	switch (control_type)
@@ -499,7 +474,7 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 			else
 				reset_offset = 0.0f;
 			speed = ((CAR_ENTITY *)player->data)->speed;
-			gear = model->gear;
+			gear = model->super_start_type;
 			gameplay_rolling_reset(player, car_en, reset_interpolant, reset_normalised_interpolant, reset_offset, speed);
 			if (gear)
 				start_car_model_super_start(model, gear);
@@ -532,18 +507,18 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 
 	model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	distance = speed * 1.5f;
-	next_interpolant = distance / do_not_use_externd_ai_track->vertex_spacing;
+	next_interpolant = distance / do_not_use_externd_ai_track->length;
 	next_interpolant += interpolant;
 	next_interpolant = normalise_interpolant(next_interpolant);
 	vertex = calc_current_vertex(next_interpolant, 0);
 	get_tangent_on_centre_line_at_param(next_interpolant, vertex, &tangent);
-	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
+	curvature = do_not_use_externd_ai_track->radii[vertex];
 	car_offset = get_ai_car_maximum_acceleration(target);
 	((CAR_ENTITY *)car_en->data)->max_tyre_lateral_acc = car_offset;
 	next_speed = get_maximum_corner_speed(car_en, curvature, vertex);
 	vertex = calc_current_vertex(interpolant, 0);
 	get_tangent_on_centre_line_at_param(interpolant, vertex, &tangent);
-	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
+	curvature = do_not_use_externd_ai_track->radii[vertex];
 	car_offset = get_ai_car_maximum_acceleration(target);
 	((CAR_ENTITY *)car_en->data)->max_tyre_lateral_acc = car_offset;
 	this_speed = get_maximum_corner_speed(car_en, curvature, vertex);
@@ -552,7 +527,7 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	speed = new_speed < speed ? new_speed : speed;
 	vertex = calc_current_vertex(interpolant, 0);
 	get_position_on_centre_line_from_param(interpolant, vertex, &position);
-	look_ahead = do_not_use_externd_ai_track->track_unit * 50.0f + interpolant;
+	look_ahead = do_not_use_externd_ai_track->one_over_length * 50.0f + interpolant;
 	look_ahead = normalise_interpolant(look_ahead);
 	vertex = calc_current_vertex(look_ahead, 0);
 	get_position_on_centre_line_from_param(look_ahead, vertex, &next_position);

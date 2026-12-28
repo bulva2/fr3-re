@@ -14,6 +14,8 @@
 #define NUMBER_OF_CAR_POINTS 14				/* the four wheels, then the body's corners */
 #define NUMBER_OF_RIGID_BODY_LISTS 10		/* the track is cut into as many parts, each with a list of the bodies in it */
 #define NUMBER_OF_CAR_BODIES 6
+#define PHYSICS_EVENT_BACKFIRE 5			/* the used ones of PHYSICS_DATA's events */
+#define PHYSICS_EVENT_GEAR_CHANGED 6
 #define MAX_RIGID_BODIES 26					/* the cars and the 20 cubes of physcube.c */
 
 typedef enum
@@ -190,7 +192,7 @@ typedef struct
 	signed char id;								/* 0x00, index into car_states */
 	unsigned char type;							/* 0x01, RIGID_BODY_TYPE */
 	unsigned char active_flag;					/* 0x02 */
-	unsigned char data_3;						/* 0x03, 1 from the start; set_rigid_body_unread_flag sets it */
+	unsigned char collision_flag;						/* 0x03, 0: other bodies go through it */
 	unsigned char inertial_mass_type;			/* 0x04 */
 	unsigned char number_of_collision_points;	/* 0x05 */
 	unsigned char collided_count;				/* 0x06 */
@@ -251,10 +253,10 @@ typedef struct
 	char data_10[0x1e0];
 	RIGID_BODY *rb;								/* 0x1f0 */
 	int rigid_body_list_index;					/* 0x1f4 */
-	int data_1f8;								/* 0x1f8 */
+	int race_state;								/* 0x1f8 */
 	int control_type;							/* 0x1fc */
 	int controller;								/* 0x200 */
-	int data_204;								/* 0x204 */
+	int team_index;								/* 0x204 */
 	int current_vertex;							/* 0x208 */
 	int gear;									/* 0x20c */
 	int skid_status[NUMBER_OF_WHEELS];			/* 0x210 */
@@ -262,9 +264,9 @@ typedef struct
 	float total_interpolant;					/* 0x224 */
 	float interpolant;							/* 0x228 */
 	float flywheel_rpm;							/* 0x22c */
-	float data_230;								/* 0x230 */
+	float track_length;								/* 0x230 */
 	float speed;								/* 0x234 */
-	float data_238;								/* 0x238 */
+	float max_speed;								/* 0x238 */
 	float average_speed;						/* 0x23c */
 	float wheel_height[NUMBER_OF_WHEELS];		/* 0x240 */
 	float wheel_heading[NUMBER_OF_WHEELS];		/* 0x250 */
@@ -282,14 +284,17 @@ typedef struct
 	struct DATABASE_TYRE_STRUCT *tyre_data[NUMBER_OF_WHEELS];	/* 0x2b0 */
 	struct PHYSICS_POINT_MASS_STRUCT *point_mass_list;	/* 0x2c0 */
 	struct COLLISION_SPHERE_STRUCT *collision_sphere_list;	/* 0x2c4 */
-	int data_2c8;								/* 0x2c8, cleared every step */
-	int events[9];								/* 0x2cc, cleared before the first step of a frame; [5] backfire, [6] gear change */
-	char data_2f0[0x14];
+	int unread_flag;								/* 0x2c8, cleared every step */
+	int events[9];								/* 0x2cc, cleared before the first step of a frame, see PHYSICS_EVENT_BACKFIRE */
+	float turbo_sound_timer;					/* 0x2f0 */
+	float unread_timer;							/* 0x2f4 */
+	float exhaust_flash_timer;					/* 0x2f8 */
+	char data_2fc[0x8];
 	float gameplay_low_speed_grip_max_speed;	/* 0x304 */
 	float gameplay_low_speed_grip_multiplier;	/* 0x308 */
 	unsigned char use_gameplay_modification[NUM_GAMEPLAY_MODIFICATION_TYPES];	/* 0x30c */
 	unsigned char use_gameplay_modification_override[NUM_GAMEPLAY_MODIFICATION_TYPES];	/* 0x313 */
-	unsigned char flag;							/* 0x31a */
+	unsigned char valid_data_flag;							/* 0x31a */
 } PHYSICS_DATA;									/* 0x31c */
 
 #define PHYSICS_DATA_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
@@ -323,7 +328,7 @@ extern int get_rigid_body_list_index(RIGID_BODY *rb);
 extern void set_physics_system_state(PHYSICS_SYSTEM_STATE state);
 extern PHYSICS_SYSTEM_STATE get_physics_system_state(void);
 extern void set_rigid_body_active(RIGID_BODY *rb, int flag);
-extern void set_rigid_body_unread_flag(RIGID_BODY *rb, int flag);
+extern void set_rigid_body_collision_flag(RIGID_BODY *rb, int flag);
 extern void set_rigid_body_delta_time(float time);
 extern void set_physics_gravity(float new_gravity);
 extern void set_physics_input_data_flag(int physics_id, int flag);

@@ -19,6 +19,7 @@
 #include "../database/car_parts.h"
 #include "../database/db_car.h"
 #include "../database/surface.h"
+#include <ai_track.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -323,14 +324,6 @@ typedef struct
 } DATABASE_BRAKE;
 
 /* the track's length and its width at every vertex */
-typedef struct
-{
-	char unknown_0[0x28];
-	float *widths;
-	char unknown_2c[0x1c];
-	float length;
-} TRACK_LENGTH_DATA;
-
 typedef void (*GAMEPLAY_FUNCTION)(ENTITY *car_en);
 
 extern CAR_STATE car_states[];
@@ -338,14 +331,12 @@ extern int texture_surface_types[];							/* the surface type of each texture */
 extern int get_current_track_surface_type(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *terrain_cache);
-extern void get_position_with_offset_on_centre_line(float interpolant, int vertex, float offset, VECTOR *position);
 extern void get_3d_skew_matrix(VIEWPOINT *result, VECTOR *v);
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern void call_boost_start_function(ENTITY *en);
 extern void call_boost_stop_function(ENTITY *en);
 extern void call_boost_use_function(ENTITY *en);
 extern void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int unused);
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern GAMEPLAY_FUNCTION get_gameplay_per_checkpoint_function_ptr(void);
 extern void update_car_vibrations(CAR_MODEL *car_model);
 extern void playback_quantized_model_user_inputs(CAR_MODEL *car_model);
@@ -396,8 +387,6 @@ extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control)
 extern float get_vector_pitch(VECTOR *v);
 extern void get_vector_from_heading_and_pitch(VECTOR *out, float angle1, float angle2);
 extern float normalise_interpolant(float interpolant);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *data), void *data);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);

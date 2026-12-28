@@ -14,6 +14,7 @@
 #include <soundeff.h>
 #include <translat.h>
 #include <gp_misc.h>
+#include <ai_track.h>
 
 #define MAXIMUM_CARS 10
 #define MAXIMUM_TIME 180.0f
@@ -22,13 +23,6 @@
 #define TEXT_SIZE 64
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x4c];
-	float track_unit;
-} TRACK_LENGTH_DATA;
 
 typedef struct
 {
@@ -48,8 +42,6 @@ typedef struct
 	ENTITY *cars[MAXIMUM_CARS];		/* by race position */
 } OVERTAKE_DATA;
 
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
-
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
 extern void set_gameflow_race_results_race_completed_flag(int player, int won);
@@ -59,7 +51,7 @@ extern void set_gameflow_race_results_time_remaining(float time);
 extern int get_game_skill_level(void);
 extern void network_car_fade_in_finished(ENTITY *car);
 extern float get_car_offset_from_centre_line(ENTITY *car);
-extern void set_rigid_body_unread_flag(void *model, int enabled);
+extern void set_rigid_body_collision_flag(void *model, int enabled);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(ENTITY *en), void *user_variable);
@@ -116,7 +108,7 @@ void initialise_overtake_gameplay(void)
 	distance = 0.0f;
 	overtake_data.player_one = gameplay_get_player(0);
 	gameplay_park_all_ai_cars();
-	track_unit = do_not_use_externd_ai_track->track_unit;
+	track_unit = do_not_use_externd_ai_track->one_over_length;
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 	loop = 0;
 	while (car)
@@ -247,7 +239,7 @@ void overtake_cars_passed(void)
 	{
 		ENTITY *car = overtake_data.cars[position];
 
-		set_rigid_body_unread_flag(*(void **)((CAR_ENTITY *)car->data)->car_model, 0);
+		set_rigid_body_collision_flag(*(void **)((CAR_ENTITY *)car->data)->car_model, 0);
 		if (overtake_data.number_of_cars_to_overtake - overtake_data.number_of_cars >= overtake_data.number_of_cars_overtaken)
 			assign_object_fader(car, 4, 1.0f, 1.0f, 0.0f, 1.0f, overtake_reposition_car, car);
 		else
@@ -305,7 +297,7 @@ void overtake_cars_passed(void)
 void overtake_reposition_car(ENTITY *car)
 {
 	ENTITY *leader = overtake_data.cars[0];
-	float spacing = do_not_use_externd_ai_track->track_unit * overtake_data.inrace_spacing;
+	float spacing = do_not_use_externd_ai_track->one_over_length * overtake_data.inrace_spacing;
 	float interpolant = ((CAR_ENTITY *)leader->data)->interpolant;
 	float total_interpolant;
 	float offset;
@@ -333,7 +325,7 @@ void overtake_reposition_car(ENTITY *car)
 	gameplay_rolling_reset(leader, car, total_interpolant, interpolant, offset, speed);
 	assign_object_fader(car, 2, 1.0f, 1.0f, 0.0f, 1.0f, network_car_fade_in_finished, car);
 	model = *(void **)((CAR_ENTITY *)car->data)->car_model;
-	set_rigid_body_unread_flag(model, 1);
+	set_rigid_body_collision_flag(model, 1);
 	overtake_data.number_of_cars_fading--;
 }
 

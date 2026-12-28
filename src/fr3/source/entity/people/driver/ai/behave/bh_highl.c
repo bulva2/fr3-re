@@ -11,6 +11,8 @@
 #include <gd_funcs.h>
 #include <vector.h>
 #include "../../../../../database/db_car.h"
+#include <ai_track.h>
+#include <model.h>
 
 #define PI 3.1415926535897932f
 #define TWO_PI (2.0f * PI)
@@ -37,74 +39,16 @@ typedef enum
 	HANDBRAKE_TURN_4							/* turns to the right too */
 } HANDBRAKE_TURN_TYPES;
 
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x8];
-	VECTOR *tangents;
-	char unknown_c[0x1c];
-	float *widths;
-	float *racing_line_offsets;
-	float *radii;
-	char unknown_34[0x14];
-	float length;
-	float one_over_length;
-} TRACK_DATA;
-
-/* A car's physical model; known members only. */
-typedef struct
-{
-	VECTOR axle;
-	VECTOR unknown_10;
-	VECTOR forward;
-} CAR_WHEEL;
-
-typedef struct
-{
-	char unknown_0[0x100];
-	CAR_WHEEL *wheel;
-	char unknown_104[0x8];
-} CAR_WHEEL_POINT;
-
-typedef struct
-{
-	VIEWPOINT attitude;
-	char unknown_40[0x4f0];
-	VECTOR angular_velocity;
-} PHYSICS_STATE;
-
-typedef struct
-{
-	char unknown_0[0x2c];
-	PHYSICS_STATE *state;
-	char unknown_30[0x6c];
-	CAR_WHEEL_POINT *wheels;
-} PHYSICS;
-
-typedef struct
-{
-	PHYSICS *physics;
-	char unknown_4[0x8c];
-	float flywheel_angle;
-} CAR_MODEL;
-
 typedef struct
 {
 	char unknown_0[0x4c];
 	float width;
 } CAR_BODY;
 
-extern TRACK_DATA *do_not_use_externd_ai_track;
 extern float rigid_body_delta_time;							/* the physics time step */
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern float normalise_interpolant(float interpolant);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
-extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
-extern void set_car_model_gameplay_modification_override(CAR_MODEL *car_model, int type, int flag);
-extern float get_car_wheel_longitudinal_slip_value(CAR_MODEL *car_model, int wheel);
-extern float get_car_wheel_lateral_slip_value(CAR_MODEL *car_model, int wheel);
 extern void model_hand_brake_on(CAR_MODEL *car_model, void *ev);
 extern void model_hand_brake_off(CAR_MODEL *car_model, void *ev);
 
@@ -504,7 +448,7 @@ int behave_180_donut_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	handbrake_latch = DRIVER_DATA(driver_en)->handbrake_latch;
 	car_speed = CAR_DATA(car_en)->speed;
-	multiply_3d_transpose_matrix_vector(&angular_velocity, &car_model->physics->state->attitude, &car_model->physics->state->angular_velocity);
+	multiply_3d_transpose_matrix_vector(&angular_velocity, &car_model->physics->body_data->attitude[0], &car_model->physics->body_data->angular_velocity[0]);
 	current_vertex = CAR_DATA(car_en)->current_vertex;
 	stop_steering_if_car_rolling_in_direction(car_en, action, -1.0f);
 	if (HANDBRAKE_TURN_OFF == handbrake_latch)
@@ -590,7 +534,7 @@ int behave_handbrake_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	handbrake_latch = DRIVER_DATA(driver_en)->handbrake_latch;
 	car_speed = CAR_DATA(car_en)->speed;
-	multiply_3d_transpose_matrix_vector(&local_angular_velocity, &car_model->physics->state->attitude, &car_model->physics->state->angular_velocity);
+	multiply_3d_transpose_matrix_vector(&local_angular_velocity, &car_model->physics->body_data->attitude[0], &car_model->physics->body_data->angular_velocity[0]);
 	angular_velocity = (float)fabs(local_angular_velocity.y);
 	current_vertex = CAR_DATA(car_en)->current_vertex;
 	stop_steering_if_car_rolling_in_direction(car_en, action, -1.0f);
@@ -861,10 +805,10 @@ int stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action,
 	if (vector_xyz_dot_product_function(car_zv, &CAR_DATA(car_en)->velocity) * direction <= 1.0f)
 		return 0;
 	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
-	action->steering.x = car_model->physics->wheels[0].wheel->forward.x + car_model->physics->wheels[1].wheel->forward.x;
-	action->steering.y = car_model->physics->wheels[0].wheel->forward.y + car_model->physics->wheels[1].wheel->forward.y;
-	action->steering.z = car_model->physics->wheels[0].wheel->forward.z + car_model->physics->wheels[1].wheel->forward.z;
-	action->steering.w = car_model->physics->wheels[0].wheel->forward.w + car_model->physics->wheels[1].wheel->forward.w;
+	action->steering.x = car_model->physics->collision_points[0].wheel_data->world_friction_attitude.zv.x + car_model->physics->collision_points[1].wheel_data->world_friction_attitude.zv.x;
+	action->steering.y = car_model->physics->collision_points[0].wheel_data->world_friction_attitude.zv.y + car_model->physics->collision_points[1].wheel_data->world_friction_attitude.zv.y;
+	action->steering.z = car_model->physics->collision_points[0].wheel_data->world_friction_attitude.zv.z + car_model->physics->collision_points[1].wheel_data->world_friction_attitude.zv.z;
+	action->steering.w = car_model->physics->collision_points[0].wheel_data->world_friction_attitude.zv.w + car_model->physics->collision_points[1].wheel_data->world_friction_attitude.zv.w;
 	vector_xyz_safe_normalise_function(&action->steering, &action->steering);
 	action->behaviour_output_steering_type = AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_DONE;
 	return 1;

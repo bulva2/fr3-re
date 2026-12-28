@@ -18,6 +18,7 @@
 #include <soundeff.h>
 #include <tracklin.h>
 #include <replay.h>
+#include <ai_track.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 #define SESSION_CLEAR_SIZE 0x4c
@@ -86,17 +87,7 @@ typedef struct
 	char unknown_c3c[0x68];
 } GAMEFLOW;
 
-typedef struct
-{
-	char unknown_0[0x48];
-	float data_48;
-	char unknown_4c[0x48];
-	int data_94;
-} TRACK_DATA;
-
 extern GAMEFLOW *gameflow;
-
-extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern RACE_SETUP *get_gameflow_race_setup(void);
 extern RACE_SETUP *get_gameflow_next_race_setup(void);
@@ -177,8 +168,6 @@ extern void set_disable_all_physics_flag(int x);
 extern void initialise_ground_surface_types(void);
 extern void deinitialise_application_misc_objects(void);
 extern void initialise_application_tyremarks(void);
-extern void load_ai_track(char *track_name);
-extern void unload_ai_track(void);
 extern void initialise_hud(void);
 extern void reset_hud(void);
 extern void deinitialise_hud(void);
@@ -416,7 +405,7 @@ void application_load_track(void)
 	load_ai_track(track_name);
 	initialise_body_database_sub_object_ids(get_track_database_id());
 	initialise_material_database_sub_object_ids(get_track_database_id());
-	initialise_track_racing_line(do_not_use_externd_ai_track->data_48, do_not_use_externd_ai_track->data_94);
+	initialise_track_racing_line(do_not_use_externd_ai_track->length, do_not_use_externd_ai_track->num_vecs);
 }
 
 // FUNCTION: 0x49fbe0

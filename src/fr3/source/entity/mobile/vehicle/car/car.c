@@ -17,6 +17,7 @@
 #include <safestr.h>
 #include <vector.h>
 #include "../../../../database/db_car.h"
+#include <model.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -127,64 +128,6 @@ typedef struct CAR_LIGHT_STRUCT
 	struct CAR_LIGHT_STRUCT *next;
 } CAR_LIGHT;
 
-/* known members only */
-typedef struct
-{
-	char data_0[0xc4];
-	float rpm;
-} CAR_TYRE;
-
-typedef struct
-{
-	char data_0[0x100];
-	CAR_TYRE *tyre;
-	char data_104[0x8];
-} CAR_WHEEL;
-
-typedef struct
-{
-	signed char state_index;
-	char data_1;
-	unsigned char engine_running;
-	char data_3[0x99];
-	CAR_WHEEL *wheels;
-} CAR_MODEL;
-
-/* what CAR_ENTITY.data_c0 points to; known members only */
-typedef struct
-{
-	CAR_MODEL *model;
-	char data_4[0xd];
-	signed char gear;
-	char data_12[0x22];
-	float brake_position;
-	float hand_brake_position;
-	char data_3c[0x20];
-	float turbo_pressure;
-	char data_60[0x14];
-	float boost;
-	char data_78[0x1c];
-	float accelerator;
-} CAR_MODEL_CONTROL;
-
-/* known members only, see model.c */
-typedef struct
-{
-	char data_0[0x240];
-	float wheel_height[NUM_WHEELS];
-	float wheel_heading[NUM_WHEELS];
-	float wheel_camber[NUM_WHEELS];
-	float wheel_rpm[NUM_WHEELS];
-	float brake_temperature[NUM_WHEELS];
-	char data_290[0x50];
-	int backfire;
-	char data_2e4[0xc];
-	float turbo_sound_timer;
-	float data_2f4;
-	float exhaust_flash_timer;
-	char data_2fc[0x20];
-} CAR_STATE;
-
 /* a car in a race that is being set up, see race.c */
 typedef struct PARTICIPANT_STRUCT
 {
@@ -202,7 +145,7 @@ typedef struct PARTICIPANT_STRUCT
 	struct PARTICIPANT_STRUCT *next;
 } RACE_PARTICIPANT;
 
-extern CAR_STATE car_states[];
+extern PHYSICS_DATA car_states[];
 extern char *car_wheel_names[];
 extern char *car_hub_names[];
 extern char *car_suspension_names[];
@@ -257,7 +200,7 @@ void animate_car_object(ENTITY *car_en, float time)
 	int wheel_moving_state;
 	float factor;
 	DATABASE_SETUP *car_setup_data;
-	CAR_STATE *physics_data;
+	PHYSICS_DATA *physics_data;
 	int physics_id;
 	DATABASE_TYRE *tyre_data;
 	float wheel_heading[NUM_WHEELS];
@@ -296,7 +239,7 @@ void animate_car_object(ENTITY *car_en, float time)
 	{
 		animate_hubs(car_en, wheel_loop, wheel_heading[wheel_loop], wheel_spacing[wheel_loop], wheel_camber[wheel_loop],
 			position[wheel_loop]);
-		*(int *)&wheel_rpm = *(int *)&((CAR_MODEL_CONTROL *)raw->car_model)->model->wheels[wheel_loop].tyre->rpm;
+		*(int *)&wheel_rpm = *(int *)&((CAR_MODEL *)raw->car_model)->physics->collision_points[wheel_loop].wheel_data->rpm;
 		wheel_moving_state = (float)fabs(wheel_rpm) <= 200.0f;
 		brake_temp[wheel_loop] = CLAMP(brake_temp[wheel_loop], 0.0f, 1.0f);
 		animate_wheels(car_en, wheel_loop, delta_angle[wheel_loop], wheel_moving_state, wheel_heading[wheel_loop], brake_temp[wheel_loop]);
@@ -326,7 +269,7 @@ void animate_car_object(ENTITY *car_en, float time)
 void animate_spoiler(ENTITY *car_en, float time)
 {
 	float delta;
-	CAR_MODEL_CONTROL *control;
+	CAR_MODEL *control;
 	float target_pitch;
 	int depth;
 	CAR_ENTITY *raw;
@@ -335,7 +278,7 @@ void animate_spoiler(ENTITY *car_en, float time)
 	float pitch;
 
 	raw = car_en->data;
-	control = (CAR_MODEL_CONTROL *)raw->car_model;
+	control = (CAR_MODEL *)raw->car_model;
 	speed = raw->speed;
 	if (speed > 25.0f && control->gear > 0)
 		target_pitch = 0.5f;
@@ -474,7 +417,7 @@ void set_show_static_wheels_flag(int flag)
 // FUNCTION: 0x4dc930
 void animate_brake_and_reverse_lights(ENTITY *en, float time)
 {
-	CAR_MODEL_CONTROL *car_model;
+	CAR_MODEL *car_model;
 	CAR_ENTITY *car_raw;
 	int depth;
 	int brake_flag;
@@ -483,7 +426,7 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 	reverse_lights_flag = 0;
 	car_raw = en->data;
 	brake_flag = car_raw->brake_lights_on;
-	car_model = (CAR_MODEL_CONTROL *)car_raw->car_model;
+	car_model = (CAR_MODEL *)car_raw->car_model;
 	if (car_model->gear == -1 || (car_model->hand_brake_position > 0.0f && car_model->brake_position == 0.0f))
 		brake_flag = 0;
 	if (brake_flag)
@@ -493,7 +436,7 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 		car_raw->brake_light_strength -= time * 6.5f;
 		car_raw->brake_light_strength = CLAMP(car_raw->brake_light_strength, 0.0f, 1.0f);
 	}
-	if (((CAR_MODEL_CONTROL *)car_raw->car_model)->gear == -1)
+	if (((CAR_MODEL *)car_raw->car_model)->gear == -1)
 		reverse_lights_flag = 1;
 	for (depth = 0; depth < car_raw->brake_lights_on_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->brake_lights_on_list)[depth]->visible = brake_flag;
@@ -509,7 +452,7 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 void animate_exhaust_emitter(ENTITY *car_en)
 {
 	float velocity_scale_factor;
-	CAR_MODEL_CONTROL *car_model;
+	CAR_MODEL *car_model;
 	VIEWPOINT world_exhaust_matrix;
 	DATABASE_ENGINE *engine_data;
 	float master_scale_factor;
@@ -524,8 +467,8 @@ void animate_exhaust_emitter(ENTITY *car_en)
 	VIEWPOINT model_exhaust_matrix;
 
 	car_raw = car_en->data;
-	car_model = (CAR_MODEL_CONTROL *)car_raw->car_model;
-	if (car_model->model->engine_running && (float)fabs(car_raw->speed) < 10.0f && ((INSTANCE_3D *)car_raw->instance)->visible &&
+	car_model = (CAR_MODEL *)car_raw->car_model;
+	if (car_model->physics->active_flag && (float)fabs(car_raw->speed) < 10.0f && ((INSTANCE_3D *)car_raw->instance)->visible &&
 		((INSTANCE_3D *)car_raw->instance)->alpha > 128.0f && car_raw->visibility_flags)
 	{
 		for (index = 0; index < car_raw->number_of_flares; index++)
@@ -545,7 +488,7 @@ void animate_exhaust_emitter(ENTITY *car_en)
 			velocity.z = 0.0f;
 			velocity.w = 0.0f;
 			velocity_rising = 1.0f - emitter_speed;
-			if (car_model->accelerator > 0.5f)
+			if (car_model->engine_load > 0.5f)
 			{
 				velocity.x = world_exhaust_matrix.zv.x;
 				velocity.y = world_exhaust_matrix.zv.y;
@@ -596,7 +539,7 @@ void animate_exhaust_flash(ENTITY *car_en)
 	int frame_loop;
 	int physics_id;
 	int frame;
-	CAR_STATE *physics_data;
+	PHYSICS_DATA *physics_data;
 	int depth2;
 	CAR_ENTITY *car_raw;
 
@@ -823,22 +766,22 @@ void sort_session_cars(void)
 void update_car_engine_effects(ENTITY *car_en)
 {
 	int control_type;
-	CAR_STATE *physics_data;
+	PHYSICS_DATA *physics_data;
 	float time;
 	DATABASE_CAR *car_data;
 	int physics_id;
-	CAR_MODEL *model;
-	CAR_MODEL_CONTROL *control;
+	RIGID_BODY *model;
+	CAR_MODEL *control;
 
 	car_data = CAR_DATABASE_DATA(car_en);
-	control = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->car_model;
-	model = control->model;
-	physics_id = model->state_index;
+	control = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
+	model = control->physics;
+	physics_id = model->id;
 	physics_data = CAR_STATE_PTR(physics_id);
 	time = game_delta_time;
 	control_type = CAR_DATA(car_en)->control_type;
 	if (control_type == CAR_CONTROL_TYPE_PLAYER && car_data->engine->aspiration_type == 1 && physics_data->turbo_sound_timer == 0.0f &&
-		control->turbo_pressure < -(car_data->engine->max_turbo_pressure * 0.7f))
+		control->delta_turbo_pressure < -(car_data->engine->max_turbo_pressure * 0.7f))
 	{
 		VECTOR *position = &CAR_DATA(car_en)->viewpoint.position;
 		VECTOR *velocity = &CAR_DATA(car_en)->velocity;
@@ -848,7 +791,7 @@ void update_car_engine_effects(ENTITY *car_en)
 	}
 	if (car_has_exhaust_flash(car_en))
 	{
-		if (physics_data->backfire && physics_data->exhaust_flash_timer == 0.0f)
+		if (physics_data->events[5] && physics_data->exhaust_flash_timer == 0.0f)
 		{
 			if (control_type == CAR_CONTROL_TYPE_PLAYER)
 			{
@@ -870,10 +813,10 @@ void update_car_engine_effects(ENTITY *car_en)
 		physics_data->turbo_sound_timer -= time;
 		physics_data->turbo_sound_timer = physics_data->turbo_sound_timer < 0.0f ? 0.0f : physics_data->turbo_sound_timer;
 	}
-	if (physics_data->data_2f4 != 0.0f)
+	if (physics_data->unread_timer != 0.0f)
 	{
-		physics_data->data_2f4 -= time;
-		physics_data->data_2f4 = physics_data->data_2f4 < 0.0f ? 0.0f : physics_data->data_2f4;
+		physics_data->unread_timer -= time;
+		physics_data->unread_timer = physics_data->unread_timer < 0.0f ? 0.0f : physics_data->unread_timer;
 	}
 }
 

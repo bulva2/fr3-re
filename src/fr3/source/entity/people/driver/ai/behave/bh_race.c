@@ -6,6 +6,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <vector.h>
+#include <ai_track.h>
 
 #define TIME_TO_MAX_BRAKING 0.01f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -42,20 +43,9 @@ typedef struct
 	AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPES behaviour_output_acceleration_type;
 } AI_ACTION;
 
-/* The track being raced on; known members only. */
-typedef struct
-{
-	char unknown_0[0x48];
-	float length;
-	float one_over_length;
-} TRACK_LENGTH_DATA;
-
-extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action, float speed);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_with_offset_on_racing_line(float param, int start_vertex, float offset, VECTOR *position, int limiting_flag);
 extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
 	float time_to_max_braking, float *lookahead_time, float *lookahead_distance);
 extern float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, float *target_distance, float lookahead_distance,
