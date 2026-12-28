@@ -456,7 +456,6 @@ void render_3d_flare(LIGHT_FLARE *flare, VECTOR *position, int *count)
 	(*count)++;
 }
 
-/* source uncertain: x1, y1 and y2 named, the fourth corner value not */
 // FUNCTION: 0x445ee0
 void render_3d_track_light(VECTOR *position, float size, int *count)
 {
@@ -932,7 +931,6 @@ void render_3d_reflected_light_flares(void)
 	set_d3d_render_state_without_flush(0xa8, 7);
 }
 
-/* source uncertain: the width, size, vertices and v locals */
 // FUNCTION: 0x446d30
 void render_3d_track_specular(TEXTURE *texture, VECTOR *light_position, RGB_COLOUR *light_colour, float scale)
 {
@@ -1265,7 +1263,6 @@ void destroy_flare_occlusion_slots(void)
 	}
 }
 
-/* source uncertain: the texture coordinates and sample_height as locals */
 // FUNCTION: 0x447620
 int draw_flare_occlusion_quads(LIGHT_FLARE *flare, VECTOR *position)
 {

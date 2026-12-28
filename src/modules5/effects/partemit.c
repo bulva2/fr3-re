@@ -381,7 +381,6 @@ void update_particles(PARTICLE_EMITTER *emitter, float time)
 					particle->velocity.y = -(particle->velocity.y * 0.4f);
 				}
 				clamped = particle->size;
-				half_size = 0.0f;
 				if (effect->growth)
 					size = (particle->type->end_size[particle->size_slot] - particle->type->start_size[particle->size_slot]) * growth +
 						particle->type->start_size[particle->size_slot];

@@ -924,7 +924,6 @@ void hud_draw_text_item(HUD_TEXT_ITEM *item, RGB_COLOUR colour, int render_mode)
 	draw_text(item->text, draw_x, draw_y, render_mode);
 }
 
-/* source uncertain: the order of the locals was searched, and whether the index of a 28-byte HUD_GRAPHIC is a shift depends on the headers included */
 // FUNCTION: 0x52cb70
 void hud_draw_numeral_text_item(HUD_TEXT_ITEM *item)
 {
@@ -1423,7 +1422,6 @@ void hud_draw_items(int draw_all)
 	}
 }
 
-/* source uncertain: the order of the locals was searched */
 // FUNCTION: 0x52d580
 void hud_draw_item(HUD_ITEM *item)
 {
@@ -2086,7 +2084,6 @@ void hud_draw_formatted_texture_graphic(float x, float y, float angle, int scale
 		draw_texture_graphic(x1, y1, x2, y2, graphic->graphic, *colour);
 }
 
-/* source uncertain: the order of the locals was searched */
 // FUNCTION: 0x52e510
 void hud_draw_needle(float x, float y, float value, float maximum_value, float start_angle, float angle_range, HUD_GRAPHIC *graphic)
 {
@@ -2159,7 +2156,6 @@ void hud_draw_track_map(ENTITY *car_en)
 		draw_track_map_overlay(car_en);
 }
 
-/* source uncertain: the order of the locals was searched */
 // FUNCTION: 0x52e740
 void hud_draw_power_bar(float x, float y, float power, int justification, RGB_COLOUR colour, HUD_GRAPHIC *graphics, int index)
 {
@@ -2210,7 +2206,7 @@ void hud_draw_power_bar(float x, float y, float power, int justification, RGB_CO
 	set_ui_viewport(save_vp.x1, save_vp.y1, save_vp.x2, save_vp.y2);
 }
 
-/* source uncertain: the clamped width is never used, only its compares are left in the code */
+/* The clamped width is never used, only its compares are left in the code. */
 // FUNCTION: 0x52e8c0
 void hud_draw_filled_graphic(float x, float y, float value, HUD_GRAPHIC *empty_graphic, HUD_GRAPHIC *full_graphic)
 {
@@ -2299,7 +2295,6 @@ void hud_draw_filled_box(float x1, float y1, float x2, float y2, RGB_COLOUR colo
 	fill_rectangle(left, top, right, bottom, colour);
 }
 
-/* source uncertain: the clamps written out with a local each, and the order of the locals, were searched */
 // FUNCTION: 0x52ebd0
 void hud_draw_car_tricks(CAR_MODEL *car_model, float drift_x, float drift_y, float air_x, float air_y, float wheel_spin_x, float wheel_spin_y)
 {

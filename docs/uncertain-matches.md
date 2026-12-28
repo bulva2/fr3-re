@@ -33,12 +33,12 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 | trackld.c `load_track` (0x45e840) | the include `windows.h`: only there for the `imul`/shift edge | high for the include, none for the code |
 | carsound.c `update_car_sounds` (0x494910) | `double loading = engine_loading;` in the supercharger case. A NULL test of `sample` keeps the original's copy as well | medium |
 | carsound.c `update_car_sounds` (0x494910) | `hz_per_rpm` reused for the slipstream factor in the wind noise case. With six other variables one stack slot stayed wrong | medium |
-| physics.c `integrate_springs` (0x4ff000) | `min_extension` and `max_extension` are calculated and never used | low: FR2 has both locals |
 | texfont.c `create_font` (0x41fa10) | in the branch for the space character: an empty `if (!GetCharABCWidthsA(...)) { }` and a `y_offset` that is never read. Without them 33 and 12 instructions differ | medium for the test (error checks were compiled out elsewhere), low for `y_offset`: nothing else uses the text metrics read there |
 | texfont.c `load_font` (0x41e680) | `texture_width += texture_width;` next to `texture_height *= 2;` | medium: it does the same, but reads oddly |
 | phy_coll.c `collision_check_vehicle_with_ground` (0x5029d0) | `= NULL` in the declaration of `tyre_data`, never read | medium: a dead store |
 | phy_coll.c `collision_check_rigid_body_rigid_body` (0x503aa0) | the include `camera.h`: only there for the `imul`/shift edge (`mounting.h` and `safemem.h` work too) | high for the include, none for the code |
 | 3dobjdb.c `func_438970` (0x438970) | `memory_ptr = initialise_scene_quick_sub_object_search(...)` in the first of the two search loops: nothing reads the result | low: the second loop has the same line, and there it is read |
+| project.c `game_main` | `set_network_interface_address();` without its argument, which is still in EAX from the call before | high: the function takes the address |
 
 ## Checked, not uncertain
 
@@ -46,6 +46,10 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
   are in the exe. They are error checks whose message is compiled out.
 - Values set twice in at46ec90.c, cdaudio.c and save.c: both stores are in the exe.
 - Declaration orders found by search (replay.c, viewport.c and many more): ordinary code, although another order can give the same bytes.
+- For the same reason these lost their mark on Dec 28 2026: which plain local has a name of its own, which block it stands in and the order of plain statements.
+  hud.c, dirdraw.c, 3dflares.c (0x445ee0, 0x446d30, 0x447620), boosteff.c, 3dr_vps1.c, vshader.c, leafdraw.c, cr_ai.c 0x4e1180, trackele.c 0x466f60.
+- physics.c `integrate_springs`: FR2 has both locals that nothing uses. hud.c `hud_draw_car_tricks`: the compares of the unused clamp are in the exe.
+- cr_ai.c 0x4e1890 is solved: with another declaration order the front and rear halves are written alike.
 
 ## How to verify them
 
@@ -59,6 +63,11 @@ else is done.** New cases go into the table, with a comment `source uncertain (d
 - ui_gmopt.c: about 20,000 variants (the forms of its twin in ui_disp.c, locals for y, statement counts, limits.py), none better.
 - model_clutch_system: 1,900 plain forms of its limits, the best 4 instructions off.
 - mb_intrp.c: `interpolant` holds the old value first and the new one later, and `delta_vertex_distance` (FR2's local) puts the divisor first. Keep both.
+
+- Dec 28 2026, the plain form with thousands of declaration orders and scopes each (differing bytes left): mb_intrp.c without its zeros 6 (always the same 6),
+  sort_session_cars 8, scrltext.c 11, uiscript.c `y` 12, bh_game.c 15, project.c 21, animate_car_object 25. ss_creat.c: 41 orders and forms of the four statements.
+  A null test inside the macros for the entity tables (`en ? fn[..](en) : NULL`) isn't what sort_session_cars and get_sound_effect_listener_active are missing.
+- project.c `game_main`: `set_network_interface_address(get_network_interface_setting());` gives every instruction, but one stack slot takes another place.
 
 The notes from before they matched:
 
@@ -95,29 +104,23 @@ The `data:` line is a consequence, not a separate problem: the function's bytes 
 the file's CONST and reports all 32 bytes of the float constants as wrong.
 | partemit.c `update_particles` (0x46e020) | four of the eight MIN/MAX limits go through named locals and `clamped` also keeps the last size; both only move stack slots | medium |
 | car.c `animate_car_object` (0x4dc280) | `if (axel_loop)` in the second loop is always true and leaves no code, only the stack slots need it | medium |
-| bh_prcv.c `get_obstacle_and_best_gap_ahead` (0x4e9a80) | `gap_available = 0` written twice, equal branches for `gap_index == car_current_gap`, `data_38 = -1` | medium |
+| bh_prcv.c `get_obstacle_and_best_gap_ahead` (0x4e9a80) | equal branches for `gap_index == car_current_gap`, `data_38 = -1` | medium |
 | effwrap.c `build_fullscreen_effect_buffers` (0x44e790) | `pixel_width = -1.0f; pixel_width /= width;` in two statements and three locals at function scope, only for the stack slots | low |
-| leafdraw.c `func_471010` (0x471010) | only the order: `w` is the first component of each corner, and `position.x = position.x - ..` next to `position.y -= ..`; both only for the stack slots | low |
 | 3dshadow.c `draw_shadow_geometry` (0x448420) | `light_direction = &light;` (the parameter reused for the transformed direction): one address-of without a new variable is certain, but `vp = &view;` or `vp = &matrix;` give the same bytes | medium |
 | bh_prcv.c 0x4e9180 | `int number_of_cars = 0;` is overwritten by 6 later; without it 4 instructions differ | medium |
 | bh_highl.c `behave_turn_around` (0x4e80b0) | an unreachable `switch` on the drive type after `if (!return_value)`: the string "Illegal Drive Type: %d" is in the exe without any code using it, and FR2 has the locals `gearbox_data` and `drive_type`; what the cases do is a guess | low (the string itself is certain) |
 | 3dr_ffp1.c 0x4527f0, 3dr_ffp2.c 0x455fd0 | the parameter `matrix` is used again as a pointer to `view` and `world` | medium |
 | 3dr_ffp1.c 0x452c60, 3dr_ffp2.c 0x456440 | the surface loop as `if` and `do`, where the other functions have a `for` | medium |
-| 3dr_vps1.c 0x458400 | a render state value goes through a local | medium |
 | phy_dbg.c 0x508e50, 0x50ad80 | which loops share a counter or a pointer pair comes from a search | medium |
 | db_body.c `get_closest_database_body` (0x51eb20) | `best_ratio` and its test after the loop (`if (best_ratio < 0.5f) unused = 0.0f;`) leave no code. Some later use of the ratio must exist: without one it stays in an FPU register. The original's body may have been an error check | medium |
 | db_body.c `initialise_body_database` (0x51df00), `calculate_body_dimensions_from_collision_spheres` (0x51ed20) | the local `first_mass`, and the order of the dimension function's declarations, come from a search | low |
 | netsys.c `func_433980` (0x433980) | the empty `if (packet.times_sent) { }`: some unused read of a 4-byte member of `packet` must be there for the stack slots, but which one is unknown (`time`, `machine_node.next`, `header.id` and the first int of `data` give the same bytes) | medium |
 | d3dvert.c `func_416bb0` (0x416bb0), `func_416d60` (0x416d60) | three NULL tests of the slot (`if (data_5b6660)`) that the compiler drops. Which statements they surround is a guess: 17 groupings of guards give the same bytes, and so does `if (!slot)` with a dead assignment after the counts and the key | high for the placement, low for the tests: without them the slot pointer never gets the original's registers |
 | streak.c `draw_streaks` (0x471890) | which scope each local is declared in, the nested block that holds only `side`, and the `particle` pointer used for one read. That centre, stretch and side are plain floats and that `direction.w` is set last is much better supported | high for the scopes and the block, low for the rest |
-- `src/unnamed/boosteff.c` 0x45d590 draw_boost_effect: only the height has a local of its own. 0x45d150 initialise_boost_ray: the declaration order comes from a search, and which of the vector's steps have a local (`sum`, `length`, `half_width`) is the simplest form that matched.
 - `src/unnamed/d3dcaps.c` 0x413ef0 read_d3d_capabilities: the two alpha flags are cleared by copying `alpha_flip` (0 there). 0x414190 check_d3d_formats: the cast to `unsigned char`, `back_buffer_format` and `result` for CreateQuery came from a search.
 - `src/modules5/graphics/pc/playmov.c` func_426d10, create_movie_screens, draw_movie_rectangle, func_427570: the order of the local declarations came from a search. The names of its uninitialised globals were chosen so that their hashes ascend.
-- `src/unnamed/cr_ai.c`: declaration orders come from searches. 0x4e0d70: `performance_value` also holds the last call's result, and `GAMEPLAY_TYPE_7 == gameplay_type` is written the other way round from the test next to it. 0x4e1180: the exact steps of the four interpolations; an inner `control_type` hides the function's. 0x4e15a0: `acceleration` first holds the front force minimum and `rear_weight` the front brake grip, a cleaner version may exist. 0x4e1890: the front and rear halves are spelled differently, only for the stack slots.
-- `src/modules5/graphics/pc/vshader.c` 0x427c00: `UsageIndex` is written through `elements[number - 1]` after `number++`; written before it, the registers differ. A macro or a pointer in the original is possible.
-- `src/modules5/3d/pc/3dflares.c`: 0x445770 create_3d_flare_buffers sets `count` to the vertices of a flare buffer right before the loop that clears it (without it, 4 instructions differ; other places and constants give the same bytes). 0x447150 render_3d_flare_lens_reflection: an empty test of `index` ends a block, the original statement is unknown; `v1` and the place of `y1` came from a search. 0x445ee0, 0x446d30 and 0x447620: which corner values and sizes have a local of their own.
-- `src/modules5/graphics/pc/dirdraw.c`: 0x4128b0, 0x413230 and 0x413830: the order of the declarations came from a search. 0x413230 set_display_resolution also sets `adapter_format` between the pointers it clears.
-- `src/fr3/source/overlay/hud.c`: 0x52cb70, 0x52d580, 0x52e510, 0x52e740: the order of the declarations came from a search. 0x52e8c0: the last clamp of `width` is never used, only its compares are in the exe. 0x52ebd0: three clamps written out with a local each. Most names of its uninitialised globals are ours, chosen so that their hashes ascend, and one include and the place of 16 prototypes were found by search.
+- `src/unnamed/cr_ai.c`: declaration orders come from searches. 0x4e0d70: `performance_value` also holds the last call's result, and `GAMEPLAY_TYPE_7 == gameplay_type` is written the other way round from the test next to it. 0x4e15a0: `acceleration` first holds the front force minimum and `rear_weight` the front brake grip, a cleaner version may exist.
+- `src/modules5/3d/pc/3dflares.c`: 0x445770 create_3d_flare_buffers sets `count` to the vertices of a flare buffer right before the loop that clears it (without it, 4 instructions differ; other places and constants give the same bytes). 0x447150 render_3d_flare_lens_reflection: an empty test of `index` ends a block, the original statement is unknown; `v1` and the place of `y1` came from a search.
 - `src/unnamed/trackmap.c`: 0x52f5b0 initialise_track_map and 0x52f8c0 get_track_map_extents read the vertex through pointers to locals, only for the original's stack slots (FR2 has two address-taken floats, `ox` and `oy`, there).
 - `src/fr3/source/overlay/huditems.c` 0x52ff80 hud_draw_lap_times: the text row is read through an integer-cast address (`LAP_TIME_TEXT_Y`); the plain array form leaves two registers swapped.
 - `src/modules5/graphics/pc/texgraph.c` 0x420c20 and 0x421c10: the order of the declarations came from a search.
@@ -128,7 +131,6 @@ the file's CONST and reports all 32 bytes of the float constants as wrong.
 - `src/fr3/source/entity/people/driver/ai/behave/bh_game.c` 0x4eab80 func_4eab80: `if (max_offset > limit && vertex >= 0) limit = max_offset;`: the first test is in the exe, the second (always true) and the assignment aren't.
 - `src/unnamed/snow.c` 0x46b4e0 update_snow: `*(int *)&y = *(int *)&particle->position.y;`. The integer load and store are in the exe, but the source may have had a plain copy and a second use of `y` that keeps it in memory.
 - `src/fr3/source/model/model.c` 0x510ee0 model_traction_system: `(unsigned char)(... != 0)` for the anti-lock flag but not for the traction control flag. The exe converts the two in different ways (74 instructions differ without the cast, 80 with both).
-- `src/modules5/track/trackele.c` 0x466f60 get_3d_ground_last_elevation_vertex_colour: which scope each local is in (the three equal sections split theirs differently between function, block and `if`). The statements and the single return are FR2's.
 - `src/modules5/3d/pc/3dclip.c` 0x44a220 insert_hither_specular_vertex and 0x44a710 insert_yonder_specular_vertex: the order of the `+= FLOAT_TO_INT_BIAS` lines, `fog_value` calculated without the cast of its nine siblings, and the `product` local. Each only moves stack slots; the regular order, the cast and the direct form don't match.
 - `src/modules5/track/trackele.c` 0x4676f0 get_3d_ground_elevation: `colours = NULL;` right before `colours = quadtree->surfaces[surface].colours;`. It leaves no code but adds one use of `colours`; without it 17 instructions differ. Something else in that block probably used `colours` once more.
 - `src/fr3/source/physics/physics.c` 0x4fb640 initialise_rigid_body: in the sphere case, commas instead of semicolons between the eight `SET_POINT_MEMBERS` calls, and that macro beside `SET_POINT_POSITION`, which create_rigid_body needs as one expression. A single comma after point 3 in a list of 32 plain statements matches as well (a typo?); without any comma it doesn't.

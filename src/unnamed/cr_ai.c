@@ -130,7 +130,6 @@ float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count)
 	return index;
 }
 
-/* source uncertain: the steps of the four interpolated distances and fades */
 // FUNCTION: 0x4e1180
 void calculate_ai_car_catchup_values(void)
 {
@@ -320,18 +319,16 @@ float get_ai_car_maximum_acceleration(ENTITY *car_en)
 	return acceleration;
 }
 
-/* source uncertain: the front and rear halves are spelled differently, only for the stack slots */
 // FUNCTION: 0x4e1890
 float get_car_max_longitudinal_acceleration(ENTITY *car_en)
 {
-	float wetness;
-	float force_min;
-	float force_range;
 	float front_longitudinal_force;
+	float wetness;
 	int surface;
-	CAR_MODEL *car_model;
-	float force;
+	float force_range;
+	float force_min;
 	float rear_longitudinal_force;
+	CAR_MODEL *car_model;
 
 	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	get_car_model_drive_type(car_model);
@@ -341,10 +338,8 @@ float get_car_max_longitudinal_acceleration(ENTITY *car_en)
 	force_range = MAX(car_model->physics->collision_points[0].wheel_data->z_fmax, car_model->physics->collision_points[1].wheel_data->z_fmax) - force_min;
 	front_longitudinal_force = (wetness * force_range + force_min) * 1.9f;
 	force_min = MIN(car_model->physics->collision_points[2].wheel_data->z_fmax, car_model->physics->collision_points[3].wheel_data->z_fmax);
-	force_range = MAX(car_model->physics->collision_points[2].wheel_data->z_fmax, car_model->physics->collision_points[3].wheel_data->z_fmax);
-	force_range -= force_min;
-	force = wetness * force_range + force_min;
-	rear_longitudinal_force = force * 1.9f;
+	force_range = MAX(car_model->physics->collision_points[2].wheel_data->z_fmax, car_model->physics->collision_points[3].wheel_data->z_fmax) - force_min;
+	rear_longitudinal_force = (wetness * force_range + force_min) * 1.9f;
 	if (surface == 0x20 || surface == 0x1f)
 		front_longitudinal_force = 24000.0f;
 	return 2.0f * front_longitudinal_force * car_model->physics->inverse_mass;

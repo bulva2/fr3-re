@@ -780,7 +780,6 @@ void vps1_render_prelit_specular_buffered_surface_list(GEOMETRY_SURFACE *surface
 	}
 }
 
-/* source uncertain: the local value for a render state */
 // FUNCTION: 0x458400
 void vps1_render_translucent_buffered_group(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
 {

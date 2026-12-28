@@ -380,7 +380,6 @@ void set_boost_render_states(void)
 }
 
 /* Draws the rays of one viewport; time moves them, strength is how strong they are. */
-/* source uncertain: only the height has a local of its own */
 // FUNCTION: 0x45d590
 void draw_boost_effect(float time, float strength)
 {

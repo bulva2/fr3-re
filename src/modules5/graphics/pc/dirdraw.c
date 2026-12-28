@@ -427,7 +427,6 @@ int flip_screen(void)
 	polygon[3].j = y2;	\
 	draw_flat_polygon(polygon, *(unsigned long *)&border, *(unsigned long *)&specular);
 
-/* source uncertain: the order of the declarations came from a search */
 // FUNCTION: 0x4128b0
 int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 {
@@ -743,7 +742,6 @@ void get_screen_surfaces(void)
 	d3d.device->lpVtbl->GetDepthStencilSurface(d3d.device, &d3d.zbuffer);
 }
 
-/* source uncertain: the order of the declarations, and adapter_format set between the pointers that are cleared, came from a search */
 // FUNCTION: 0x413230
 int set_display_resolution(int width, int height, int number_of_bits, unsigned int window_status)
 {
@@ -955,7 +953,6 @@ void resize_display(int width, int height)
 	restore_screen_surfaces();
 }
 
-/* source uncertain: the order of the declarations came from a search */
 // FUNCTION: 0x413830
 void create_screen_target(void)
 {

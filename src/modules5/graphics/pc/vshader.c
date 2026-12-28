@@ -325,7 +325,6 @@ void compare_vertex_shader_constants(void)
 	}
 }
 
-/* source uncertain: UsageIndex is written after number++; where flags and offset change makes no difference */
 // FUNCTION: 0x427c00
 void *create_vertex_declaration(int flags)
 {

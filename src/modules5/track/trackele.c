@@ -110,7 +110,6 @@ object_3d_id_number get_3d_ground_last_elevation_system_texture(GROUND_ELEVATION
 	return texture_id;
 }
 
-/* source uncertain (docs/uncertain-matches.md): which scope each local is in was found by a search over stack slots */
 // FUNCTION: 0x466f60
 RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *cache)
 {

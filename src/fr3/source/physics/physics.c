@@ -1529,7 +1529,7 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 		float new_velocity;
 		float acceleration;
 
-		/* source uncertain: nothing uses these two, but FR2 has both locals and they move the end of the compiler's block to the right place */
+		/* nothing uses these two, but FR2 has both locals and they move the end of the compiler's block to the right place */
 		min_extension = SETUP(car_setup_data->suspension_min_extension, axel_type) + tyre_data->radius * 2.0f;
 		max_extension = SETUP(car_setup_data->suspension_max_extension, axel_type) + tyre_data->radius * 2.0f;
 		acceleration = -rb->collision_points[wheel_loop].wheel_data->spring_tension[initial_index];

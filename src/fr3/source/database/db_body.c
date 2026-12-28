@@ -474,7 +474,6 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	float ratio;
 
 	closest_body = NULL;
-	best_ratio = 0.0f;
 	best_error = 3.4028235e38f;
 	best_x_scale = 0.0f;
 	best_y_scale = 0.0f;

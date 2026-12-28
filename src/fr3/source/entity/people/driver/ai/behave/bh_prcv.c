@@ -833,7 +833,7 @@ void calculate_gaps_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions, float *gap
 	calculate_gap_values(&gap_data, gaps, num_gap_vertices, num_gaps);
 }
 
-/* source uncertain (docs/uncertain-matches.md): gap_available cleared twice, the equal branches for the current gap */
+/* source uncertain (docs/uncertain-matches.md): the equal branches for the current gap */
 // FUNCTION: 0x4e9a80
 int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 {
@@ -872,7 +872,6 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	current_vertex = CAR_DATA(car_en)->current_vertex;
 	car_current_gap = ((DRIVER_ENTITY *)driver_en->data)->chosen_gap;
 	gap_index = 0;
-	gap_available = 0;
 	calculate_gaps_ahead(car_en, perceptions, gaps, 0, &num_gaps, &num_gap_vertices);
 	car_offset = get_car_offset_from_centre_line(car_en);
 	shortest_distance = FLT_MAX;

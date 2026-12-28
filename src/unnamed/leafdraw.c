@@ -75,7 +75,6 @@ void destroy_leaf_buffers(void)
 		}
 }
 
-// source uncertain (docs/uncertain-matches.md): the order of the components
 // FUNCTION: 0x471010
 void draw_leaf_system(LEAF_SYSTEM *system)
 {
