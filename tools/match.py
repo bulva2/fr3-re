@@ -13,7 +13,7 @@ The file's initialised data (strings, constants, initialised globals) is compare
 relocations place it; a difference there is reported per file.
 Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
 --int (or FR3_VERSION=int) compares with the international exe of Oct 6 2004 instead: ghidra/fr3_int.exe, the tables in docs/int, and the
-files in src/int in place of the normal ones. docs/int/files.csv lists the files that differ (they stay listed once they match). The markers keep the Czech addresses; docs/int/functions.csv (tools/versionmap.py) translates them.
+files in src/int in place of the normal ones. docs/int/files.csv lists the files that differ: every copy, and every normal file that still fails. The markers keep the Czech addresses; docs/int/functions.csv (tools/versionmap.py) translates them.
 Usage: python tools/match.py [src/file.c ...] [-v] [--int]"""
 import collections, contextlib, copy, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -591,8 +591,8 @@ def similarity(orig, mine, addr):
 
 
 def write_files(states):
-    """docs/int/files.csv: the source files that don't give the international exe's code as they are, or once didn't. A file that is right by
-    itself, and only disagrees with files that are wrong (a variable's address), isn't one of them."""
+    """docs/int/files.csv: every file with a copy in src/int, and every normal file that doesn't give the international exe's code. A file that
+    is right by itself, and only disagrees with files that are wrong (a variable's address), isn't one of them. Files that this run didn't check keep their rows."""
     wrong = {'src\\' + r['file'].replace('/', '\\') for r in states if not r['alone']}
     for r in states:
         if r['alone'] and r['blamed'] and r['blamed'] <= wrong:
@@ -600,7 +600,8 @@ def write_files(states):
     path, current = TABLES / 'files.csv', set(sources())
     listed = {r['file']: r for r in csv.DictReader(open(path))} if path.exists() else {}
     for r in states:
-        if r['state'] != 'done' or r['file'] in listed:
+        listed.pop(r['file'], None)
+        if r['state'] != 'done' or r['file'].startswith('int/'):
             listed[r['file']] = r
     with open(path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['file', 'functions', 'matching', 'changed', 'state'], extrasaction='ignore')
