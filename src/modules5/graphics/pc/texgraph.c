@@ -24,6 +24,7 @@
 #include <d3d9.h>
 #include <texgraph.h>
 #include <screen.h>
+#include <textpix.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_CULLMODE 0x16
@@ -103,7 +104,6 @@ extern void set_texture_clamp_mode(int stage, int wrap);
 extern void set_d3d_texture_mipmap_filter(int on);
 extern void set_d3d_texture_magnification_filter(int bilinear);
 extern void set_d3d_texture_minification_filter(int bilinear);
-extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 
 void set_texture_graphic_current_usage(unsigned int usage_flags);
 void load_texture_graphic(TEXTURE_GRAPHIC *graphic);

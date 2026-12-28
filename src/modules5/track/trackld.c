@@ -29,6 +29,7 @@
 #include <3dobjid.h>
 #include <3dconstr.h>
 #include <3djoint.h>
+#include <trackpt.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -89,7 +90,6 @@ extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR 
 extern void reset_3d_ground_elevation_system(void);
 extern void build_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void destroy_track_sector_quadtree(TRACK_SECTOR *sector);
-extern void find_track_particle_effects(void);
 extern void create_track_particle_emitters(void);
 extern void destroy_track_particle_emitters(void);
 extern void set_snow_density(float density);

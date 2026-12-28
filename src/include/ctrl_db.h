@@ -23,4 +23,7 @@ typedef struct CONTROLLER_STRUCT
 	struct CONTROLLER_STRUCT *prev;
 } CONTROLLER;
 
+extern int get_controller_action(GUID *guid, const char *name, int *index, int *button);
+extern int find_controller(GUID *guid);
+
 #endif

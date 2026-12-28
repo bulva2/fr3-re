@@ -11,6 +11,7 @@
 #include <random.h>
 #include <vector.h>
 #include <3dcamera.h>
+#include <camera.h>
 
 #define DEG(angle) ((angle) * 57.29578f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -38,11 +39,6 @@ typedef struct
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern void orthonormalize_3d_matrix(VIEWPOINT *attitude);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void calculate_camera_attitude(ENTITY *camera_en, VECTOR *focus, VIEWPOINT *viewpoint);
-extern VECTOR get_camera_focus_position(ENTITY *camera_en);
-extern VECTOR get_camera_position_towards_next_camera(ENTITY *camera_en);
-extern VECTOR get_camera_blend_focus_position(ENTITY *camera_en);
-extern float get_camera_subjects_view_angle(ENTITY *camera_en);
 
 void update_camera(ENTITY *camera_en, float time);
 void update_camera_control(ENTITY *camera_en);

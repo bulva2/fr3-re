@@ -47,4 +47,8 @@ extern float get_object_3d_camera_min_field_of_view_in_radians(OBJECT_3D_CAMERA 
 extern float get_object_3d_camera_max_field_of_view_in_radians(OBJECT_3D_CAMERA *camera);
 extern char *get_object_3d_camera_text(OBJECT_3D_CAMERA *camera);
 
+extern void engine_bezier_create(ANIMATION_CURVE *animCurve, float *x, float *y);
+extern void engine_hermite_create(ANIMATION_CURVE *animCurve, float *x, float *y);
+extern float get_object_3d_animation_channel_value(OBJECT_3D_ANIMATION_CHANNEL *channel, float t);
+
 #endif

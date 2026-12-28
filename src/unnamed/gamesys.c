@@ -32,6 +32,9 @@
 #include <obj044.h>
 #include <dirdraw.h>
 #include <anysound.h>
+#include <save.h>
+#include <controls.h>
+#include <timeaccl.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -39,7 +42,6 @@ extern void deinitialise_entity_system(void);
 extern void deinitialise_game_memory_pools(void);
 extern void deinitialise_language_database(void);
 extern void deinitialise_linked_list_system(void);
-extern void deinitialise_save_game(void);
 extern void deinitialise_ui_objects(void);
 extern void deinitialise_ui_system(void);
 extern void free_language_database(void);
@@ -48,15 +50,11 @@ extern void initialise_application_file_tag_system(void);
 extern void initialise_entity_system(int number_of_entities);
 extern void initialise_language_database(int language);
 extern void initialise_linked_list_system(void);
-extern void initialise_save_game(void);
-extern void initialise_time_acceleration_system(void);
 extern void initialise_ui_objects(void);
 extern void initialise_ui_system(int num_ui_objects);
 extern void load_controller_database(const char *filename);
 extern void set_event_stack_debug_output(int active);
 extern void set_texture_graphic_current_usage(int x);
-extern void initialise_application_controls(void);
-extern void deinitialise_application_controls(void);
 extern void initialise_unlocking_list(void);
 extern void deinitialise_unlocking_list(void);
 extern void start_loading_screen(float a, int b);

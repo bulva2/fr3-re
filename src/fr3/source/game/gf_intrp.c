@@ -39,6 +39,7 @@
 #include <gameloop.h>
 #include <gameplay.h>
 #include <hscore.h>
+#include <mus.h>
 
 #define NAME_LENGTH 32
 
@@ -163,7 +164,6 @@ enum
 
 extern void initialise_language_database(int language);
 extern void deinitialise_language_database(void);
-extern int pause_music_track(void);
 extern void debug_printf(const char *format, ...);
 
 static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr);

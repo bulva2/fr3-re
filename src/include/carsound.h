@@ -41,4 +41,9 @@ enum TYRE_SAMPLE_TYPES
 extern char *engine_sample_type_names[NUM_ENGINE_SAMPLE_TYPES];
 extern char *tyre_sample_type_names[NUM_TYRE_SAMPLE_TYPES];
 
+extern void initialise_car_sounds(int number_of_players);
+extern void deinitialise_car_sounds(void);
+extern void destroy_car_sounds(void);
+extern void update_car_sounds(void);
+
 #endif

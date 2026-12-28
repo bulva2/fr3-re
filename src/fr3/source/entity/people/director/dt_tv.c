@@ -10,11 +10,11 @@
 #include <random.h>
 #include <trackdb.h>
 #include <3dconstr.h>
+#include <camera.h>
 
 #define MAXIMUM_COVERAGE_CAMERAS 10
 #define RANDOM_NUMBER() (game_random_number_seed = game_random_number_seed * 1103515245 + 12345, (game_random_number_seed >> 16) & 0x7fff)
 
-extern int compare_camera_entity_name(ENTITY *camera, char *name);
 extern int check_interpolant_between_interpolant_pair(ENTITY *camera, float interpolant, float *distance);
 
 ENTITY *get_director_car_camera(ENTITY *director, ENTITY *camera);

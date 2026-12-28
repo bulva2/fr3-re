@@ -35,8 +35,6 @@ enum JOINT_ROTATION_ORDERS
 	JOINT_ROTATION_ORDER_ZYX
 };
 
-extern float get_object_3d_animation_channel_value(OBJECT_3D_ANIMATION_CHANNEL *channel, float t);
-
 void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_array, OBJECT_3D_SCENE_JOINT *scene_joint,
 	OBJECT_3D_SCENE_JOINT *scene_joint_parent, float t);
 void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_instance_array, OBJECT_3D_SCENE_JOINT *scene_joint, OBJECT_3D_SCENE_JOINT *scene_joint_parent, float t,

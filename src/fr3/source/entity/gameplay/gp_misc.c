@@ -31,6 +31,7 @@
 #include <spline.h>
 #include <cr_ai.h>
 #include <en_list.h>
+#include <gf_funcs.h>
 
 #define FEET_PER_METRE 3.28084f
 
@@ -38,9 +39,6 @@
 	(((DRIVER_ENTITY *)fn_get_entity_parent[(car_en)->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR)->data)->player_index)
 
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void set_gameflow_race_results_player_won_flag(int won);
-extern void set_gameflow_race_results_race_completed_flag(int player, int won);
-extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
 extern void set_gameflow_race_results_number_of_players(int number_of_players);
 extern void set_gameflow_race_results_positions(int player, int position);
 extern void set_gameflow_race_results_winner_player_type(int player);

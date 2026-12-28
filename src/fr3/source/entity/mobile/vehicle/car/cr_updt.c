@@ -54,13 +54,6 @@ extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 extern void convert_quaternion_to_matrix(VIEWPOINT *result, VECTOR *q);
 extern void update_mobile_interpolant_and_vertex(ENTITY *en);
 extern int get_car_passed_interpolant(ENTITY *en, float interpolant);
-extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
-extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
-extern void particle_emitter_set_velocity(PARTICLE_EMITTER_TYPE *type, VECTOR *velocity);
-extern void particle_emitter_set_size(PARTICLE_EMITTER_TYPE *type, unsigned int slot, float start_size, float end_size);
-extern void particle_emitter_set_colour(PARTICLE_EMITTER_TYPE *type, unsigned int slot, RGB_COLOUR start_colour, RGB_COLOUR end_colour,
-	int set_alpha);
-extern void reset_particle_emitter_type(PARTICLE_EMITTER_TYPE *type);
 
 void update_car_offsets(ENTITY *car_en);
 void update_car_boost_strength(ENTITY *car_en);

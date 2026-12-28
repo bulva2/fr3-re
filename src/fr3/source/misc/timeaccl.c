@@ -10,6 +10,8 @@
 #include <timeaccl.h>
 #include <physics.h>
 #include <stubs40c8f0.h>
+#include <dirdraw.h>
+#include <gf_funcs.h>
 
 /* Declared before the rest, as in a header: this puts them in an earlier symbol block (BSS order). */
 extern float one_over_game_delta_time;
@@ -19,8 +21,6 @@ extern float game_delta_time;
 
 extern int rigid_body_simulation_frequency;
 extern float frame_time;
-extern int get_display_refresh_rate(void);
-extern int get_gameflow_number_of_players(void);
 extern void gameflow_unpause_race(void);
 extern int add_joystick_force(int i, float force);
 

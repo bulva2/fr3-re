@@ -19,6 +19,7 @@
 #include <3dobjid.h>
 #include <screens.h>
 #include <3dobjvb.h>
+#include <3dobjtex.h>
 
 #define NO_TEXTURE 0xffff
 #define SHADOW_VERTEX_FORMAT 0x444			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX4 */
@@ -47,8 +48,6 @@ extern TEXTURE *current_object_3d_texture;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
 extern int get_renderer_type(void);
-extern TEXTURE *get_3d_shadow_texture(int shadow_index);
-extern TEXTURE *get_3d_shadow_render_texture(void);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 
 void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR *light_direction, float strength, float fade);

@@ -9,6 +9,7 @@
 #include <app3d.h>
 #include <3drelist.h>
 #include <matrix.h>
+#include <3dobjtex.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (PI / 180.0))
@@ -20,8 +21,6 @@ extern int current_object_3d_mirror_height[2];
 extern int current_object_3d_envmap_width;
 extern int current_object_3d_envmap_height;
 extern void *get_3d_flare_list(void);
-extern void *get_3d_environment_map_texture(int player_index);
-extern void *get_3d_mirror_texture(int player_index);
 
 const RENDER_TARGET_DATABASE_TYPE render_target_database[NUM_APPLICATION_RENDER_TARGETS] =
 {

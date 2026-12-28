@@ -23,6 +23,7 @@
 #include <at428ec0.h>
 #include <playmov.h>
 #include <competit.h>
+#include <gf_funcs.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
@@ -48,7 +49,6 @@ float rndin_laps_current_x;
 float rndin_track_name_current_x;
 
 /* Below the globals: a declaration more above them moves the buffers to other addresses. */
-extern int get_gameflow_current_competition_id(void);
 
 // FUNCTION: 0x4cbe70
 void initialise_ui_rndin_screens(void)

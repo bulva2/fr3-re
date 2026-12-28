@@ -31,6 +31,9 @@
 #include <netmat.h>
 #include <ui_error.h>
 #include <netsys.h>
+#include <netses.h>
+#include <ss_updt.h>
+#include <netrac.h>
 
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
@@ -122,13 +125,6 @@ extern int game_seed;		/* the seed of a second random number generator, see rand
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
 extern char *get_network_player_name_setting(void);
-extern void start_race_from_ui(ENTITY *session);
-extern void initialise_standings(void);
-extern void set_gameflow_disconnected_message_required(int x);
-extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
-extern NETWORK_MACHINE *get_network_session_local_machine(NETWORK_SESSION *session);
-extern void set_network_session_local_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void set_network_session_server(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
 extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
 extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
 extern void initialise_network_variables(void);

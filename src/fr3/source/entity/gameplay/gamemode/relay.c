@@ -30,6 +30,7 @@
 #include <dr_funcs.h>
 #include <trigs.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -71,10 +72,7 @@ typedef struct
 } RELAY_DATA;
 
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_number_of_cars(void);
 extern ENTITY *change_to_subject_transition_camera(ENTITY *director);
-extern void update_player_drafting_effect(ENTITY *car);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_per_obstacle_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target, float force));

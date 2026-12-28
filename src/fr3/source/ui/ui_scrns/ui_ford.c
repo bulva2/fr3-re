@@ -11,8 +11,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <gd_funcs.h>
-
-extern int get_gameflow_ford_racing_type(void);
+#include <gf_funcs.h>
 
 #define NUM_FORD_BUTTONS 6
 

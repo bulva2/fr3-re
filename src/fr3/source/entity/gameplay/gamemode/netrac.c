@@ -18,6 +18,7 @@
 #include <dr_funcs.h>
 #include <obj514.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
 
 #define TIME_TO_FINISH 90.0f			/* what the others get after the first car */
 
@@ -44,10 +45,7 @@ typedef struct
 	int connection_type;
 } NETWORK_RACE;
 
-extern int get_gameflow_number_of_laps(void);
-extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern void set_gameflow_race_results_player_won_flag(int won);
 extern void update_race_results_standings(void);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));

@@ -24,6 +24,9 @@
 #include <huditems.h>
 #include <bonus.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
+#include <db_tun.h>
+#include <texgraph.h>
 
 #define NUMBER_OF_BONUS_ICON_TYPES 2
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -52,14 +55,6 @@ typedef struct
 extern RGB_COLOUR hud_col_red;
 extern RGB_COLOUR hud_col_green;
 
-extern int get_gameflow_number_of_players(void);
-extern void set_gameflow_race_results_race_completed_flag(int player, int won);
-extern void set_gameflow_race_results_time_remaining(float time);
-extern void set_gameflow_race_results_time_on_the_line(float time);
-extern void set_gameflow_race_results_number_of_gates_missed(int number_to_hit);
-extern void set_gameflow_race_results_number_of_gates_passed(int number_hit);
-extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
-extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));

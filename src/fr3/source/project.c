@@ -27,6 +27,8 @@
 #include <obj059.h>
 #include <screens.h>
 #include <gameloop.h>
+#include <3dobjtex.h>
+#include <partsys.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -72,7 +74,6 @@ extern void get_network_port_setting(void);
 extern void get_network_interface_setting(void);
 extern void set_network_default_port(void);
 extern void set_network_interface_address(void);
-extern void set_rendered_textures_allowed(int environment_maps, int shadows);
 extern void initialise_game_memory_pools(void);
 extern void set_texture_graphic_current_usage(int x);
 extern void display_boot_screen(void *directory, char *name);
@@ -80,7 +81,6 @@ extern void wait_boot_screen(float minimum_time, float maximum_time);
 extern void initialise_application_fonts(void);
 extern void initialise_game_systems(void);
 extern void deinitialise_game_systems(void);
-extern void disable_particle_system(void);
 
 int use_xbox_cars = 0;
 int use_xbox_tracks = 0;

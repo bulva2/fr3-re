@@ -29,6 +29,8 @@
 #include <gameflow.h>
 #include <netmem.h>
 #include <net.h>
+#include <sndload.h>
+#include <gameloop.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -74,19 +76,13 @@ extern int ui_allow_back_event_flag;
 /* gf_main.c */
 
 /* gf_funcs.c */
-extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_previous_gameflow_type(void);
-extern int get_gameflow_ford_racing_type(void);
-extern int get_gameflow_current_stage(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void set_gameflow_first_reward(void *reward);
 extern void set_gameflow_second_reward(void *reward);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player_index);
-extern int get_gameflow_current_competition_id(void);
 extern unsigned char get_gameflow_save_required(void);
 extern unsigned char get_gameflow_auto_save_required(void);
 extern int get_gameflow_pop_events_required(void);
-extern void set_gameflow_pop_events_required(int x);
 
 /* competit.c */
 extern int get_competition_current_stage(void);
@@ -100,12 +96,9 @@ extern void update_competition_stage_positions(void);
 extern void update_competition_table(void);
 extern void set_up_competition_race(void);
 
-extern void reset_gameloop(void);
 extern LINKED_LIST *get_car_database(void);
 extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 extern void set_asynchronous_file_mode(void (*function)(float time));
-extern void load_frontend_sounds(void);
-extern void unload_frontend_sounds(void);
 extern int get_ui_error_screen_drawable(void);
 extern void set_texture_graphic_time_function(void (*function)(float time));
 extern void set_texture_graphic_update_function(void (*function)(void));

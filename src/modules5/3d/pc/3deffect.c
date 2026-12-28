@@ -23,6 +23,9 @@
 #include <d3dstate.h>
 #include <screens.h>
 #include <vshader.h>
+#include <dirdraw.h>
+#include <d3dflush.h>
+#include <textpix.h>
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -144,12 +147,8 @@ int bloom_width = 0;
 int bloom_height = 0;
 
 extern VECTOR pixel_shader_constants[];
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern int get_renderer_type(void);
-extern void create_screen_target(void);
-extern void release_screen_target(void);
 extern void draw_frame_buffer_animation(void);
-extern void flush_current_triangle_slot(void);
 extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
 
 D3D_TEXTURE *bloom_textures[NUMBER_OF_BLOOM_LEVELS];
@@ -164,7 +163,6 @@ int depth_of_field_texture_height;
 FULLSCREEN_EFFECT_HANDLE pixel_shader_effect;
 int bloom_vertex_buffer_index;
 
-extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 void release_3d_effect_textures(void);
 void restore_3d_effect_textures(void);
 void create_heat_haze_textures(void);

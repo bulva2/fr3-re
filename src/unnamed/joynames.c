@@ -16,8 +16,6 @@ typedef struct
 	char name[JOYSTICK_NAME_LENGTH];
 } JOYSTICK_LIST_ENTRY;
 
-extern int get_number_of_joysticks(void);
-
 JOYSTICK_LIST_ENTRY *joystick_list = 0;
 int joystick_list_count = 0;
 

@@ -34,6 +34,16 @@
 #include <3dflares.h>
 #include <d3dstate.h>
 #include <spark.h>
+#include <screens.h>
+#include <3dobjtex.h>
+#include <boosteff.h>
+#include <trackscn.h>
+#include <at425940.h>
+#include <debugdrw.h>
+#include <3dconstr.h>
+#include <camera.h>
+#include <partsys.h>
+#include <timeaccl.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -48,16 +58,6 @@ extern int number_of_application_misc_objects;
 extern void *main_3d_env;
 
 extern unsigned int get_renderer_type(void);
-extern void clear_render_target(RGB_COLOUR colour);
-extern void clear_render_target_alpha(RGB_COLOUR colour);
-extern void set_render_target(void *target);
-extern void draw_3d_texture_rectangle(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colour, TEXTURE *texture);
-extern void clear_depth_buffer(void);
-extern void clear_depth_buffer_to_z(float distance);
-extern void draw_debug_lines(void);
-extern void draw_debug_objects(void);
-extern void set_minimum_scene_approximation_number(int x);
-extern void set_scene_approximation_number_adjustment(int x);
 extern void draw_3d_horizon_object(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern float get_object_3d_radius(object_3d_id_number id);
@@ -69,25 +69,12 @@ extern void set_object_3d_unread_flag_a(int enabled);
 extern void set_object_3d_unread_flag_j(int enabled);
 extern void set_object_3d_track_speculars_enabled(int enabled);
 extern void set_object_3d_unread_flag_b(int enabled);
-extern void set_3d_current_specular_texture(void *texture);
-extern void *get_3d_current_specular_texture(void);
-extern void *get_3d_environment_map_texture(int player_index);
 extern void set_current_3d_flare_list(void *flare_list);
-extern void draw_boost_effect(float x, float strength);
-extern void update_boost_effect_screen(void);
-extern void stop_boost_effect(void);
 extern void set_track_light_settings(void *lights);
-extern void insert_car_projections_into_track(OBJECT_3D_INSTANCE *inst3d, int shadow_index);
-extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
-extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
-extern void draw_particle_system(int flags);
-extern int get_camera_entity_group(ENTITY *en);
-extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
 extern int get_director_camera_depth_of_field(ENTITY *director, float *depth, float *intensity);
 extern int get_director_camera_heat_haze(ENTITY *director, float *intensity);
 extern void visual_update_entity_3d_objects(void);
-extern int get_time_acceleration_loop_iterations(void);
 
 VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
 int number_of_visible_sectors;

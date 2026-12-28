@@ -33,11 +33,7 @@ extern int get_number_of_items_in_car_database(void);
 extern int get_number_of_competitions(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int x);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
-extern int get_gameflow_current_competition_id(void);
-extern int get_gameflow_ford_racing_type(void);
 
 char *goal_type_names[NUM_GOAL_TYPES] =
 {

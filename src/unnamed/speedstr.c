@@ -10,14 +10,13 @@
 #include <obj3d.h>
 #include <speedstr.h>
 #include <d3dstate.h>
+#include <textpix.h>
 
 #define STREAKS_ACROSS 12
 #define STREAKS_DOWN 9
 #define NUMBER_OF_SPEED_STREAKS ((STREAKS_ACROSS + STREAKS_DOWN) * 2)
 
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
-
-extern void draw_shaded_textured_polygon(VERTEX *polygon);
 
 void set_speed_streak_render_state(TEXTURE *texture);
 

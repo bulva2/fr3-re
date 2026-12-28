@@ -26,6 +26,8 @@
 #include <line.h>
 #include <d3dstate.h>
 #include <pixel.h>
+#include <screens.h>
+#include <textpix.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_SRCBLEND 0x13
@@ -80,14 +82,7 @@ extern FONT_TYPE *get_current_font(void);
 extern FONT_TYPE *get_font_header_data(int font);
 extern FONT_CHARACTER *get_font_character(int unicode_value);
 extern int get_kerning_offset(wchar_t *ptr);
-extern float scale_x_to_screen(float x);
-extern float scale_y_to_screen(float y);
-extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
-extern int lock_screen(SCREEN *screen, int level);
-extern int unlock_screen(SCREEN *screen, int level);
-extern int set_active_screen(SCREEN *screen);
 extern SCREEN *textscrn_stub_4244c0(SCREEN *screen);
-extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 
 void draw_character(VERTEX *quad, float dx, float dy, RGB_COLOUR colour, RGB_COLOUR specular);
 void filter_image(unsigned char *dst, unsigned char *src, int width, int height, IMAGE_FILTER *filter);

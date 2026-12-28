@@ -14,6 +14,7 @@
 #include <screens.h>
 #include <d3dstate.h>
 #include <d3dflush.h>
+#include <textpix.h>
 
 #define PI 3.14159265359f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -21,7 +22,6 @@
 extern void *active_screen;
 extern unsigned int fill_pattern[32];
 extern unsigned short get_screen_pixel_from_colour(RGB_COLOUR colour);
-extern void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 extern D3D_VERTEX *allocate_line_vertices(void);
 
 /* One pixel of the locked surface. */

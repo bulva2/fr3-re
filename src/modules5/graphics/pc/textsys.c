@@ -7,9 +7,8 @@
 #include <d3d9.h>
 #include <screen.h>
 #include <screens.h>
-
-extern void initialise_pixel_formats(void);
-extern void *create_texture_map(int a, int b, int c, int d, int e, int f);
+#include <textpix.h>
+#include <textuser.h>
 
 unsigned int unused_palette[256]; /* nothing reads it */
 int textsys_state_11;

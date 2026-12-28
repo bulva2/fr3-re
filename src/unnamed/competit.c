@@ -42,7 +42,6 @@ typedef struct
 
 extern LINKED_LIST *get_car_database(void);
 extern int compare_competition_stage_cars(ENTITY **a, ENTITY **b);
-extern int get_gameflow_current_competition_id(void);
 extern int get_gameflow_race_results_race_completed_flag(int player);
 
 int get_competition_current_comp_id(void);

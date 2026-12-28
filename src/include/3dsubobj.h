@@ -3,6 +3,7 @@
 #define _3DSUBOBJ_H
 
 #include <inst3d.h>
+#include <3dobjdb.h>
 
 /* A part of an instance without a name: the start of an OBJECT_3D_SUB_INSTANCE (inst3d.h). */
 typedef struct
@@ -40,5 +41,9 @@ typedef enum
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
 	OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
+
+extern void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id);
+extern void reset_sub_object_search_statistics(void);
+extern void report_sub_object_search_statistics(void);
 
 #endif

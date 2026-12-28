@@ -82,4 +82,26 @@ typedef struct PARTICLE_EMITTER_STRUCT
 extern PARTICLE *allocate_particle(PARTICLE_EMITTER *emitter, PARTICLE_TYPE type);
 extern void free_particle(PARTICLE *particle);
 
+extern void initialise_particle_emitters(void);
+extern PARTICLE_EMITTER *create_particle_emitter(char *name, int number_of_types);
+extern PARTICLE_EMITTER_TYPE *add_particle_emitter_type(PARTICLE_EMITTER *emitter, PARTICLE_TYPE type);
+extern void deinitialise_particle_emitters(void);
+extern void destroy_particle_emitter(PARTICLE_EMITTER *emitter);
+extern void particle_emitter_disable(PARTICLE_EMITTER_TYPE *type);
+extern void remove_all_particles(void);
+extern void reset_particle_emitter(PARTICLE_EMITTER *emitter);
+extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
+extern void reset_particle_emitter_type(PARTICLE_EMITTER_TYPE *type);
+extern void update_all_particle_emitters(float time, VECTOR *position, int unused);
+extern void particle_emitter_set_velocity(PARTICLE_EMITTER_TYPE *type, VECTOR *velocity);
+extern void particle_emitter_set_size(PARTICLE_EMITTER_TYPE *type, unsigned int slot, float start_size, float end_size);
+extern void particle_emitter_set_spread(PARTICLE_EMITTER_TYPE *type, float spread);
+extern void particle_emitter_set_rate(PARTICLE_EMITTER_TYPE *type, float rate);
+extern void particle_emitter_set_life(PARTICLE_EMITTER_TYPE *type, unsigned int slot, float life);
+extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
+extern void particle_emitter_set_colour(PARTICLE_EMITTER_TYPE *type, unsigned int slot, RGB_COLOUR start_colour, RGB_COLOUR end_colour,
+	int set_alpha);
+extern void particle_emitter_set_growth(PARTICLE_EMITTER_TYPE *type, unsigned char growth);
+extern PARTICLE_EMITTER *get_first_particle_emitter(void);
+
 #endif

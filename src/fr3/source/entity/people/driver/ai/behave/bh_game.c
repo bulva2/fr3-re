@@ -16,6 +16,7 @@
 #include <spline.h>
 #include <car.h>
 #include <bh_highl.h>
+#include <gf_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
@@ -25,8 +26,6 @@
 #define BOOST_DESIRE(car_en) (((CAR_ENTITY *)(car_en)->data)->boost_desire)
 
 #define CAR_WIDTH(car_en) (((CAR_ENTITY *)(car_en)->data)->car_data->body->dimensions.x)
-
-extern int get_gameflow_number_of_laps(void);						/* the race's number of laps */
 
 // FUNCTION: 0x4ea120
 void initialise_boost_desire(ENTITY *car_en)

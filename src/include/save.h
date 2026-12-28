@@ -10,4 +10,7 @@ extern int save_get_free_blocks(int port);
 extern void set_save_game_result_ok(void);
 extern void set_save_game_error(int error);
 
+extern void initialise_save_game(void);
+extern void deinitialise_save_game(void);
+
 #endif

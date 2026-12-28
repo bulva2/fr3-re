@@ -28,6 +28,7 @@
 #include <netses.h>
 #include <spark.h>
 #include <physcube.h>
+#include <anysound.h>
 
 #define LARGEST_FLOAT 3.402823466e+38f
 #define NUMBER_OF_SURFACE_TEXTURES 256
@@ -140,7 +141,6 @@ extern float vector_xz_dot_product_function(VECTOR *a, VECTOR *b);
 extern float get_object_3d_radius(int scene_id);
 extern void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 extern void *start_vibration(int controller, int type, unsigned char looping);
-extern void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume);
 
 /* physics.c */
 

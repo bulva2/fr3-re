@@ -1,8 +1,8 @@
 /* Original names and file unknown (names are addresses). */
 
 #include <string.h>
+#include <gf_funcs.h>
 
-extern void set_gameflow_selected_player_livery(int a, int b);
 char *quick_race_names[] =
 {
 	"INVALID",

@@ -7,14 +7,12 @@
 #include <as_spch.h>
 #include <soundtrk.h>
 #include <anysound.h>
+#include <carsound.h>
+#include <gf_funcs.h>
 
 extern void reset_sound_bank_system(void);
 extern void fade_out_music_and_speech(void);
 extern void load_sound_effect_banks(void);
-extern void initialise_car_sounds(int players);
-extern void deinitialise_car_sounds(void);
-extern void destroy_car_sounds(void);
-extern int get_gameflow_number_of_players(void);
 
 int application_sounds_loaded = 0;
 int misc_sound_bank = 0;

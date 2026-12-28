@@ -34,4 +34,11 @@ extern NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *
 extern void set_network_variable_pack_function(NETWORK_VARIABLE *variable, void (*pack)(NETWORK_VARIABLE *variable));
 extern void set_network_variable_update_function(NETWORK_VARIABLE *variable, void (*update)(NETWORK_VARIABLE *variable), int type);
 
+extern void initialise_network_variables(void);
+extern void reset_network_variables(void);
+extern void deinitialise_network_variables(void);
+extern int pack_network_variables(char *buffer, int unused);
+extern void update_received_network_variables(int machine_id);
+extern void update_remote_network_variables(void);
+
 #endif

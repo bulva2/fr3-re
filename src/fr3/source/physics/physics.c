@@ -31,6 +31,8 @@
 #include <phy_coll.h>
 #include <3dobjid.h>
 #include <stubs40c8f0.h>
+#include <timeaccl.h>
+#include <joystick.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -90,8 +92,6 @@ extern PHYSICS_POINT_MASS *get_database_body_point_mass_list(DATABASE_BODY *body
 extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body);
 extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
-extern void set_game_delta_time(float time);
-extern void add_joystick_force(int controller, float force);
 extern void initialise_physics_constraints(void);
 /* phy_coll.c */
 

@@ -28,6 +28,9 @@
 #include <ghost.h>
 #include <cr_init.h>
 #include <obj505.h>
+#include <partemit.h>
+#include <bh_game.h>
+#include <spline.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -68,14 +71,10 @@ typedef struct
 } CAR_NETWORK_DATA;
 
 extern void create_car_sounds(ENTITY *car_en);
-extern void initialise_boost_desire(ENTITY *car_en);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 extern object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number id, char *name);
-extern void *create_particle_emitter(char *name, int number_of_types);
-extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
-extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern unsigned int pack_vector_direction(VECTOR vector);
 extern unsigned short pack_vector_magnitude(VECTOR vector, float minimum, float maximum);

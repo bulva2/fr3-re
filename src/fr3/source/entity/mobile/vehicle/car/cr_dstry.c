@@ -8,11 +8,9 @@
 #include <ent_data.h>
 #include <flares.h>
 #include <cr_init.h>
+#include <partemit.h>
 
 #define GAME_POOL_CAR 0x21
-
-extern void destroy_particle_emitter(void *a);
-extern void particle_emitter_disable(void *a);
 
 void destroy_car(ENTITY *en);
 

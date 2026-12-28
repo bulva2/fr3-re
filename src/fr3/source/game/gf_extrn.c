@@ -32,6 +32,8 @@
 #include <appnet.h>
 #include <dr_funcs.h>
 #include <gf_manag.h>
+#include <timeaccl.h>
+#include <mus.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
@@ -44,12 +46,7 @@ extern void destroy_world_entity(void);
 extern void check_no_entities_in_use(void);
 extern void create_update_entities(void);
 extern void set_exit_race_outro_event(void);
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_ford_racing_type(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
 extern void set_show_static_wheels_flag(int a);
-extern void set_time_acceleration(float time_accel);
-extern int pause_music_track(void);
 extern int resume_music_track(void);
 extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 

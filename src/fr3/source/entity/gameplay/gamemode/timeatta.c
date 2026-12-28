@@ -19,6 +19,7 @@
 #include <gd_funcs.h>
 #include <obj438.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
 
 typedef struct
 {
@@ -33,12 +34,6 @@ typedef struct
 	ENTITY *player_one;
 } TIMEATTACK_DATA;
 
-extern int get_gameflow_number_of_laps(void);
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_ford_racing_type(void);
-extern void set_gameflow_race_results_race_completed_flag(int player, int won);
-extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
-extern void set_gameflow_race_results_time_on_the_line(float time);
 extern void set_gameflow_race_results_winning_car_name_text_enum(int car);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));

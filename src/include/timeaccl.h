@@ -18,4 +18,14 @@ extern void set_fixed_frame_rate_index(int index);
 extern void reset_fixed_frame_rate_index(void);
 extern int get_number_of_fixed_frame_rates(void);
 
+extern void initialise_time_acceleration_system(void);
+extern void deinitialise_time_acceleration_system(void);
+extern void set_initial_time_acceleration(float initial_time_acceleration);
+extern void set_time_acceleration(float time_accel);
+extern int get_time_acceleration_loop_iterations(void);
+extern void set_game_delta_time(float delta_time);
+extern void game_delta_time_begin_frame(void);
+extern void game_delta_time_end_frame(void);
+extern void time_acceleration_stub_4f9580(void);
+
 #endif

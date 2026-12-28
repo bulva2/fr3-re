@@ -74,8 +74,6 @@ extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linke
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern LINKED_LIST *get_track_database(void);
-extern int get_gameflow_ford_racing_type(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);

@@ -20,6 +20,7 @@
 #include <gf_funcs.h>
 #include <gd_funcs.h>
 #include <event.h>
+#include <joystick.h>
 
 #define NUM_PCCON_BUTTONS 11
 #define BUTTON_BRAKE 3
@@ -31,8 +32,6 @@
 
 extern char *controller_action_names[];
 
-extern void get_joystick_product(int i, GUID *guid);
-extern int find_controller(GUID *guid);
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,
 	int custom_data, int pass_on);
 

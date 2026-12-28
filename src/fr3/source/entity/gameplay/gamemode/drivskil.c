@@ -23,6 +23,9 @@
 #include <bh_prcv.h>
 #include <db_tun.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
+#include <huditems.h>
+#include <texgraph.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -51,20 +54,9 @@ typedef struct
 
 extern RGB_COLOUR hud_col_green;
 
-extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_gates(void);
-extern void set_gameflow_race_results_race_completed_flag(int player, int won);
-extern void set_gameflow_race_results_time_remaining(float time);
 extern void set_gameflow_race_results_number_of_gates_hit(int number_hit);
-extern void set_gameflow_race_results_number_of_gates_missed(int number_missed);
-extern void set_gameflow_race_results_number_of_gates_passed(int number_passed);
 extern void set_gameflow_race_results_number_of_bonuses(int number_of_bonuses);
-extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void hud_draw_position(int text, int position, int count, int a);
-extern void hud_draw_time_remaining(int text, float time, int a);
-extern void hud_show_bonus(wchar_t *text, void (*function)(void));
-extern void hud_show_driving_skills_bonus_time(void);
-extern void hud_show_message(wchar_t *text);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_drafting_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));

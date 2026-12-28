@@ -40,6 +40,10 @@
 #include <ui_funcs.h>
 #include <gd_funcs.h>
 #include <at428ec0.h>
+#include <gf_funcs.h>
+#include <3dobjid.h>
+#include <3dobjdb.h>
+#include <obj505.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -56,23 +60,10 @@
 #define UI_DATA_PLAYER_TWO_CAR 3
 #define CAR_ZOOM_SPEED 55.500023f
 
-extern void get_gameflow_next_race_setup(void);
 extern int get_gameflow_gameflow_type(void);
-extern int get_last_ui_module_move_type(void);
-extern void set_gameflow_selected_player_livery(int player, int livery);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
-extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);						/* selected car */
-extern object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *filename);	/* start loading a database in the background */
-extern int get_object_3d_database_loaded(object_3d_id_number id);								/* has it been loaded? */
-extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
-extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
-extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
-extern int get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
-extern void problem_log_printf(const char *format, ...);
 extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
 
 extern UI_OBJECT *car_weight_bar;

@@ -26,8 +26,6 @@ typedef struct
 	float y;
 } OPTIONS_BUTTON_POSITION;
 
-extern int get_gameflow_number_of_players(void);
-
 void options_screen_notify_function(UI_OBJECT *obj, int arg);
 void options_button_highlighted_function(UI_OBJECT *obj, int arg);
 void options_select_function(UI_OBJECT *obj, int arg);

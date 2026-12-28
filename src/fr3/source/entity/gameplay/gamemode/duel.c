@@ -14,6 +14,7 @@
 #include <hud.h>
 #include <obj438.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
 
 #define MAXIMUM_DUEL_LAPS 3
 #define MAXIMUM_DUEL_CARS 6
@@ -39,8 +40,6 @@ typedef struct
 	ENTITY *cars[MAXIMUM_DUEL_CARS];
 } DUEL_DATA;
 
-extern int get_gameflow_number_of_players(void);
-extern void set_gameflow_race_results_number_of_gates_passed(int number_of_cars_beaten);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 

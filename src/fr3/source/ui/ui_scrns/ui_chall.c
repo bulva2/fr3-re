@@ -23,6 +23,8 @@
 #include <ui_funcs.h>
 #include <unlock.h>
 #include <gd_funcs.h>
+#include <texgraph.h>
+#include <gf_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -80,8 +82,6 @@ typedef struct
 extern LINKED_LIST *get_car_database(void);
 extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
-extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern int get_last_ui_module_move_type(void);
 
 void challenge_notify_function(UI_OBJECT *obj, int arg);
 void challenge_highlighted_function(UI_OBJECT *obj, int arg);

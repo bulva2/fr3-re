@@ -13,11 +13,10 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <appnet.h>
+#include <texgraph.h>
 
 extern int get_gameflow_current_ui_module_type(void);
 extern void *create_game_texture_graphic_from_collection(int pool, void *collection, char *name);
-extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
-extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void reset_net_menu_current_button(void);
 
 void net_search_screen_notify_function(UI_OBJECT *obj, int arg);

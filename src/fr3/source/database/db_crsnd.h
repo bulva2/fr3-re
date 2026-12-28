@@ -32,4 +32,7 @@ typedef DATABASE_CAR_SOUND_STRUCT DATABASE_CAR_SOUND;
 extern float get_car_sound_sample_volume(CAR_SOUND_SAMPLE *sample, float rpm);
 extern float calculate_crossfade_volume(float x, float *points, int squared);
 
+extern void initialise_car_sound_database(void);
+extern void deinitialise_car_sound_database(void);
+
 #endif

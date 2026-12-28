@@ -96,4 +96,12 @@ typedef struct TEXTURE_GRAPHIC
 	TEXTURE_GRAPHIC_TEXTURE *textures;
 } TEXTURE_GRAPHIC;
 
+extern void set_texture_graphic_time_function(void (*function)(float time));
+extern void set_texture_graphic_update_function(void (*function)(void));
+extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, TEXTURE_GRAPHIC *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int alpha_test_function, int alpha_test_value,
+	TEXTURE_GRAPHIC *graphic, RGB_COLOUR colour);
+extern void draw_texture_graphic_rotated(float x1, float y1, float x2, float y2, float rot_pos_x, float rot_pos_y, float angle,
+	float aspect_ratio, TEXTURE_GRAPHIC *graphic, RGB_COLOUR colour);
+
 #endif

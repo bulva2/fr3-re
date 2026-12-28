@@ -25,4 +25,7 @@ typedef struct DATABASE_CONTROL_STRUCT
 
 typedef DATABASE_CONTROL_STRUCT DATABASE_CONTROL;
 
+extern void initialise_control_database(void);
+extern void deinitialise_control_database(void);
+
 #endif

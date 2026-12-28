@@ -31,6 +31,7 @@
 #include <relay.h>
 #include <appnet.h>
 #include <netses.h>
+#include <drafting.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -74,16 +75,9 @@ extern char *car_suspension_support_names[];
 extern int game_random_number_seed;
 extern float game_delta_time;
 extern float rigid_body_delta_time;
-extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
-extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
-extern void particle_emitter_set_spread(PARTICLE_EMITTER_TYPE *type, float spread);
-extern void particle_emitter_set_rate(PARTICLE_EMITTER_TYPE *type, float rate);
-extern void particle_emitter_set_velocity(PARTICLE_EMITTER_TYPE *type, VECTOR *velocity);
-extern void reset_particle_emitter_type(PARTICLE_EMITTER_TYPE *type);
 extern void record_ghost_key(ENTITY *ghost_en);
 extern int compare_car_interpolants(ENTITY **a, ENTITY **b);
 extern int compare_car_race_positions(ENTITY **a, ENTITY **b);
-extern ENTITY *get_drafting_target(void);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
 
 void animate_spoiler(ENTITY *car_en, float time);

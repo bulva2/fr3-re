@@ -12,8 +12,6 @@
 
 #define DEGREES_PER_RADIAN 57.29578f
 
-extern int get_camera_entity_group(ENTITY *en);
-
 void enable_camera_shake(ENTITY *en);
 CAMERA_SHAKE *create_camera_shake(ENTITY *en);
 

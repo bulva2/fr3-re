@@ -6,6 +6,7 @@
 #include <memalloc.h>
 #include <vector.h>
 #include <safestr.h>
+#include <partemit.h>
 
 typedef struct TEXTURE_STRUCT TEXTURE;
 
@@ -17,11 +18,8 @@ typedef struct
 
 extern void initialise_particle_pool(void);
 extern void initialise_particle_renderer(void);
-extern void deinitialise_particle_emitters(void);
 extern void deinitialise_particle_renderer(void);
-extern void update_all_particle_emitters(float delta_time, VECTOR *a, VECTOR *b);
 extern void draw_particles(int flags);
-extern void remove_all_particles(void);
 
 MEMORY_POOL particle_mem_pool;
 int random_number;

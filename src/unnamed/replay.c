@@ -22,13 +22,12 @@
 #include <gd_funcs.h>
 #include <physics.h>
 #include <ss_dt.h>
+#include <gf_funcs.h>
 
 #define REPLAY_POOL 0x3f
 #define REPLAY_PLAYERS 2	/* the session's player cars */
-extern int get_gameflow_number_of_players(void);
 extern void replay_recording_started_stub(PACK_DATA *pack);
 extern void replay_playback_started_stub(PACK_DATA *pack);
-extern void set_game_delta_time(float delta_time);
 extern float game_delta_time;
 
 REPLAY *replay = 0;

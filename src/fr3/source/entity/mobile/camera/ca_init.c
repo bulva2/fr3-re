@@ -13,10 +13,6 @@
 
 #define CAMERA_MEMORY_POOL 0x20
 
-extern void set_camera_viewport(ENTITY *camera, CAMERA_VIEWPORT *viewport);
-extern VECTOR get_camera_focus_position(ENTITY *camera);
-extern void initialise_camera_blend(ENTITY *camera);
-
 void initialise_camera_times(ENTITY *en);
 void initialise_camera_coverage(ENTITY *en);
 void initialise_camera_viewport(ENTITY *en);

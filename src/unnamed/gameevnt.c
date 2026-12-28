@@ -12,10 +12,10 @@
 #include <ss_dt.h>
 #include <dirdraw.h>
 #include <event.h>
+#include <timeaccl.h>
 
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,
 	int custom_data, int pass_on);
-extern void set_time_acceleration(float time_accel);
 
 void exit_attract_mode_event(EVENT *ev);
 void window_focus_lost(void);

@@ -27,6 +27,7 @@
 #include <competit.h>
 #include <savelist.h>
 #include <screens.h>
+#include <netrac.h>
 
 #define GAME_POOL_GAME_DATA 0x35
 #define NUM_ONLINE_RANKING_LEVELS 8
@@ -49,13 +50,7 @@ extern void add_unlocking_list_to_save_list(void);
 extern LINKED_LIST *get_car_database(void);
 extern int get_number_of_items_in_car_database(void);
 extern int get_number_of_competitions(void);
-extern int get_number_of_standings(void);
-extern int get_standing_id(int index);
-extern int get_standing_latency(int index);
-extern int get_standing_position(int index);
-extern wchar_t *get_standing_name(int index);
 extern int get_current_language(void);
-extern void add_user_defined_controls_to_save_list(int profile_index);
 extern void reset_user_defined_controls(int profile_index);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);

@@ -26,13 +26,13 @@
 #include <ss_dt.h>
 #include <gameloop.h>
 #include <gf_manag.h>
+#include <gameplay.h>
 
 #define ATTRACT_MODE_TIME 120.0f
 #define ATTRACT_MODE_IDLE_TIME 60.0f
 #define NUMBER_OF_ATTRACT_MODE_SCRIPTS 7
 
 extern float get_input_system_idle_time(void);
-extern void notify_gameplay_entity_to_end_race(void);
 extern void set_texture_graphic_current_usage(int x);
 
 int attract_mode_runs = 0;

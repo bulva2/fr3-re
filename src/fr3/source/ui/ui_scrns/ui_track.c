@@ -30,6 +30,7 @@
 #include <gf_funcs.h>
 #include <unlock.h>
 #include <miscell.h>
+#include <texgraph.h>
 
 #define NUM_TRACK_ROWS 1
 #define NUM_TRACK_COLUMNS 6
@@ -38,11 +39,7 @@
 extern LINKED_LIST *get_track_database(void);
 extern int get_car_short_text_enum(int car_name_enum);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
-extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *x_size, float *y_size, int virtual_size);
-extern int get_last_ui_module_move_type(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
-extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);						/* selected car */
 
 void track_notify_function(UI_OBJECT *obj, int arg);
 void show_track_groups(void);

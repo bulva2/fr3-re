@@ -14,4 +14,18 @@ extern void reinitialise_camera_entity(ENTITY *en, int store_group);
 extern void initialise_camera_position(ENTITY *en);
 extern void initialise_camera_data(ENTITY *en);
 
+extern int get_camera_entity_group(ENTITY *en);
+extern int compare_camera_entity_name(ENTITY *camera_en, char *name);
+extern void set_camera_viewport(ENTITY *camera_en, CAMERA_VIEWPORT *viewport);
+extern int get_subject_body_visible_with_camera(ENTITY *camera_en, ENTITY *en);
+extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
+extern void calculate_camera_attitude(ENTITY *camera_en, VECTOR *focus, VIEWPOINT *viewpoint);
+extern VECTOR get_camera_focus_position(ENTITY *camera_en);
+extern VECTOR get_camera_position_towards_next_camera(ENTITY *camera_en);
+extern ENTITY *get_default_director_camera(ENTITY *camera_en);
+extern VECTOR get_camera_blend_focus_position(ENTITY *camera_en);
+extern void initialise_camera_blend(ENTITY *camera_en);
+extern float get_camera_subjects_view_angle(ENTITY *camera_en);
+extern int get_camera_covers_sub_objects(ENTITY *camera_en, int *sub_objects, int number_of_sub_objects);
+
 #endif

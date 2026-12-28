@@ -14,6 +14,7 @@
 #include <line.h>
 #include <trackmap.h>
 #include <screens.h>
+#include <gf_funcs.h>
 
 #define MAXIMUM_TRACK_MAP_POINTS 128
 #define MAXIMUM_LINE_POINTS 48
@@ -37,7 +38,6 @@ extern RGB_COLOUR hud_col_white;
 extern RGB_COLOUR hud_col_blue;
 
 extern float vector_xz_range(VECTOR *a, VECTOR *b);
-extern int get_gameflow_number_of_players(void);
 
 void get_track_map_extents(float *min_x, float *min_y, float *max_x, float *max_y, float scale, int num_vecs, int step);
 void draw_track_map_object(ENTITY *en, float size, RGB_COLOUR colour);

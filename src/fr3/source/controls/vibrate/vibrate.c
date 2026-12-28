@@ -19,6 +19,7 @@
 #include <model.h>
 #include "../../database/db_car.h"
 #include <gd_funcs.h>
+#include <gf_funcs.h>
 
 #define NUMBER_OF_CONTROLLERS 2
 #define NUMBER_OF_VIBRATIONS 10
@@ -54,7 +55,6 @@ typedef struct VIBRATION_STRUCT
 	struct VIBRATION_STRUCT *prev;
 } VIBRATION;
 
-extern int get_gameflow_number_of_players(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int texture_surface_types[];

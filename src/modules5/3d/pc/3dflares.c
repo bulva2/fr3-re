@@ -19,6 +19,7 @@
 #include <ui_sys.h>
 #include <matrix.h>
 #include <vshader.h>
+#include <dirdraw.h>
 
 #define FLARE_VERTEX_FORMAT 0x144			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
 #define NUMBER_OF_FLARE_TYPES 5
@@ -82,7 +83,6 @@ typedef struct
 
 extern int object_3d_track_speculars_enabled;
 
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_pipeline_type(int a);
 extern void set_d3d_vertex_format(int vertex_format);

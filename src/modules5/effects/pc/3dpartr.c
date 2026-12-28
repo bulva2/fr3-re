@@ -19,6 +19,7 @@
 #include <d3dstate.h>
 #include <dirdraw.h>
 #include <vshader.h>
+#include <partsys.h>
 
 #define NUMBER_OF_PARTICLE_BUFFERS 16
 #define MAXIMUM_PARTICLE_VERTICES 9000
@@ -98,11 +99,9 @@ extern PARTICLE_ANIM_FUNCTION particle_anim_functions[];
 extern double depth_multiplier;
 extern double depth_add;
 
-extern PARTICLE_EMITTER *get_first_particle_emitter(void);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *a, VECTOR *b, float interpolant);
-extern void *get_particle_texture_slot_texture(int texture_slot);
 
 void create_particle_buffers(void);
 void destroy_particle_buffers(void);

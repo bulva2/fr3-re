@@ -148,4 +148,16 @@ struct IDirectInputEffect
 extern void get_joystick_name(int i, GUID *guid, char *name, int size);
 extern int assign_joystick(int i, const GUID *guid);
 
+extern int get_force_feedback_by_guid(const GUID *guid);
+extern void set_force_feedback_enabled(int i, int enabled);
+extern int add_joystick_force(int i, float force);
+extern void set_joystick_force(int i, float force);
+extern int get_number_of_joysticks(void);
+extern void get_joystick_product(int i, GUID *guid);
+extern int get_device_type(const GUID *guid);
+extern void start_joystick_calibration(int i);
+extern void stop_joystick_calibration(int i);
+extern float calibrate_joystick_axis(int i, int axis, int *minimum, int *maximum, int *position);
+extern void set_joystick_calibration(int i, int axis, int minimum, int maximum, int centre);
+
 #endif

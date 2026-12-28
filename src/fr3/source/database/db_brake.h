@@ -15,4 +15,7 @@ typedef struct DATABASE_BRAKE_STRUCT
 
 typedef DATABASE_BRAKE_STRUCT DATABASE_BRAKE;
 
+extern void initialise_brake_database(void);
+extern void deinitialise_brake_database(void);
+
 #endif

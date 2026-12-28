@@ -17,6 +17,8 @@
 #include <obj438.h>
 #include <dr_funcs.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
+#include <controls.h>
 
 #define MAXIMUM_PLAYERS 2
 #define NUMBER_OF_BOOSTS 2
@@ -41,10 +43,6 @@ typedef struct
 
 extern float rigid_body_delta_time;							/* the physics time step */
 
-extern int get_gameflow_number_of_laps(void);
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_number_of_cars(void);
-extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);

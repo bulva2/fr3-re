@@ -27,6 +27,7 @@
 #include <hud.h>
 #include <db_tun.h>
 #include <gameplay.h>
+#include <gf_funcs.h>
 
 #define DRAFTING_TIME 4.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -54,12 +55,6 @@ typedef struct
 	ENTITY *player_one;
 } DRAFTING_DATA;
 
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_number_of_cars(void);
-extern void set_gameflow_race_results_race_completed_flag(int player, int won);
-extern void set_gameflow_race_results_number_required(int number_of_cars);
-extern void set_gameflow_race_results_number_achieved(int number_of_cars_drafted);
-extern void set_gameflow_race_results_time_remaining(float time);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_per_obstacle_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target, float force));

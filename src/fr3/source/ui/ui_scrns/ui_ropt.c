@@ -47,7 +47,6 @@ typedef struct
 } RACE_OPTIONS;
 
 extern int get_current_driver_profile_index(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
 extern void set_driver_profile_multiplayer_catchup_flag(int profile, int value);
 extern unsigned char get_driver_profile_multiplayer_catchup_flag(int profile);
 extern int get_game_skill_level(void);

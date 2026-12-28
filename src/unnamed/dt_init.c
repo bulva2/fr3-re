@@ -24,7 +24,6 @@ extern void load_director_viewports(ENTITY *director, char *filename);
 extern void load_director_cameras(ENTITY *director, char *filename);
 extern void create_director_object_cameras(ENTITY *director, int object, int a, int b);
 extern int get_3d_scene_cameras_covering_point(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
-extern int get_camera_covers_sub_objects(ENTITY *camera, int *sub_objects, int number_of_sub_objects);
 
 void create_director_sound_listener(ENTITY *director);
 void initialise_director_data(ENTITY *director);

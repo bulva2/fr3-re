@@ -10,6 +10,7 @@
 #include <ent_data.h>
 #include <ob_ents.h>
 #include <obj514.h>
+#include <ai_track.h>
 
 enum
 {
@@ -21,8 +22,6 @@ enum
 	TRIGS_TYPE_TARGET_POINT
 };
 
-extern int calc_current_vertex(float interpolant, int a);
-extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern int compare_trigger_values(ENTITY **a, ENTITY **b);
 extern void insert_trigs_entity_into_update_list(ENTITY *en);

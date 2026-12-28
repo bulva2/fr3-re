@@ -20,4 +20,8 @@ typedef struct DATABASE_MATERIAL_STRUCT
 extern DATABASE_MATERIAL *get_database_material_data(char *name);
 extern DATABASE_MATERIAL *get_database_material_data_from_sub_object_id(OBJECT_3D_ID_BITS sub_object_id);
 
+extern void initialise_material_database(void);
+extern void deinitialise_material_database(void);
+extern void initialise_material_database_sub_object_ids(int database_id);
+
 #endif

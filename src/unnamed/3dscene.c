@@ -17,6 +17,8 @@
 #include <d3d.h>
 #include <objinst.h>
 #include <3dobjbuf.h>
+#include <3dsubobj.h>
+#include <fog.h>
 
 extern VIEWPOINT *visual_3d_vp;
 extern int rendering_mode;
@@ -27,9 +29,6 @@ int scene_unread_value = 0;
 extern int last_number_of_objects_drawn;
 extern int current_number_of_objects_drawn;
 
-extern void reset_sub_object_search_statistics(void);
-extern void report_sub_object_search_statistics(void);
-extern void set_fog_render_states(void);
 extern void initialise_3d_visibility_viewcone(void);
 extern void set_object_3d_projection_matrices(int system);
 extern void set_object_3d_cull_mode(int mode);

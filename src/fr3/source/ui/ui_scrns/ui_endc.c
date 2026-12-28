@@ -17,8 +17,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <competit.h>
-
-extern int get_gameflow_current_competition_id(void);
+#include <gf_funcs.h>
 
 void endc_screen_notify_function(UI_OBJECT *obj, int arg);
 void endc_bar_select_function(UI_OBJECT *obj, int arg);

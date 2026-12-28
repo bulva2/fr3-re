@@ -16,6 +16,8 @@
 #include <parteff.h>
 #include <3dobjdb.h>
 #include <3dobjid.h>
+#include <partemit.h>
+#include <partsys.h>
 
 #define MAX_TRACK_PARTICLE_EFFECTS 32
 #define MAX_LINE_LENGTH 256
@@ -52,14 +54,6 @@ typedef struct SCENE
 	char unknown_a[0x26];
 	SCENE_OBJECT *objects;
 } SCENE;
-
-extern int get_particle_system_initialised(void);
-extern void *create_particle_emitter(char *name, int number_of_types);
-extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
-extern void destroy_particle_emitter(void *emitter);
-extern void particle_emitter_enable(void *emitter);
-extern void particle_emitter_set_velocity(void *emitter, VECTOR *velocity);
-extern void particle_emitter_set_position(void *emitter, VECTOR *position);
 
 static void begin_effect_command(char *text);
 static void end_effect_command(char *text);

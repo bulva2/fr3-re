@@ -26,6 +26,8 @@
 #include <hud.h>
 #include <dr_funcs.h>
 #include <gameplay.h>
+#include <controls.h>
+#include <gf_funcs.h>
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -63,12 +65,6 @@ extern RGB_COLOUR hud_col_green;
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
-extern void set_boost_start_function(void (*function)(ENTITY *car));
-extern void set_boost_stop_function(void (*function)(ENTITY *car));
-extern void set_boost_use_function(void (*function)(ENTITY *car));
-extern int get_gameflow_number_of_laps(void);
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_number_of_cars(void);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));

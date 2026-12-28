@@ -44,25 +44,23 @@
 #include <db_body.h>
 #include <appnet.h>
 #include <cr_creat.h>
+#include <timeaccl.h>
+#include <partsys.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 extern void copy_gameflow_next_race_setup(void);
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_number_of_previous_ui_modules(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void model_events(void);
-extern void deinitialise_time_acceleration_system(void);
 extern ENTITY *create_session_entity(void);
 extern void destroy_session_entity(void);
 extern ENTITY *create_track_entity(void);
 extern void destroy_track_entity(void);
 extern void destroy_director_entities(void);
 extern int report_entities_in_use(void);
-extern void set_initial_time_acceleration(float initial_time_acceleration);
 extern void build_application_dynamic_object_lists(void);
 extern void add_body_model(void *list, char *filename, char *name);
 extern void load_body_models(void *list);
@@ -75,8 +73,6 @@ extern void walk_material_database(void);
 extern int get_track_database_id(void);
 extern void preload_track_texture_lists(void);
 extern void validate_3d_ground_elevation_cache_system(void);
-extern void reset_particle_system(void);
-extern void set_particle_density(float value);
 extern void set_show_static_wheels_flag(int x);
 extern void deinitialise_application_misc_objects(void);
 extern void initialise_application_tyremarks(void);

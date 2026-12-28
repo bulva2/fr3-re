@@ -21,6 +21,7 @@
 #include <reward.h>
 #include <competit.h>
 #include <uigraphc.h>
+#include <gf_funcs.h>
 
 #define TABLE_ROUNDS 1
 #define TABLE_LEADER_BOARD 2
@@ -45,7 +46,6 @@ enum
 
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
-extern int get_gameflow_current_competition_id(void);
 
 void initialise_competition_details_accept(void);
 void hide_competition_details_table(void);

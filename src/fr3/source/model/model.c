@@ -31,6 +31,7 @@
 #include <inputrec.h>
 #include <vibrate.h>
 #include <spline.h>
+#include <joystick.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -119,8 +120,6 @@ extern float *get_database_control_steering_speed_array(DATABASE_CONTROL *contro
 extern float *get_database_control_dpad_input_array(DATABASE_CONTROL *control);
 extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
-extern void set_joystick_force(int controller, float force);
-extern void add_joystick_force(int controller, float force);
 extern void memory_stub_2(int controller);
 
 /* Tuning. */

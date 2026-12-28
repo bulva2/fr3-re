@@ -19,6 +19,7 @@
 #include <trackscn.h>
 #include <3djoint.h>
 #include <3dobjbuf.h>
+#include <3dobjtex.h>
 
 #define PI 3.14159265f
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -42,7 +43,6 @@ extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern SCENE_SHADOW *get_object_3d_shadow(void);
-extern TEXTURE *get_3d_shadow_texture(int shadow_index);
 
 extern float vector_xz_plane_distance_function(VECTOR *v, VECTOR *plane);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *v1, VECTOR *v2);

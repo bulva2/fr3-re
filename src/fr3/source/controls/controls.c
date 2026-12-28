@@ -23,6 +23,8 @@
 #include <ss_dt.h>
 #include <gameloop.h>
 #include <savelist.h>
+#include <joystick.h>
+#include <gf_funcs.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_PLAYERS 2
@@ -89,12 +91,8 @@ typedef struct
 
 extern PHYSICS_DATA car_states[];
 
-extern void get_joystick_product(int player, GUID *guid);
-extern int find_controller(GUID *guid);
 extern void clear_controller_controls(GUID *guid);
 extern int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTION function, EVENT_TYPE event_type, int player);
-extern int get_controller_action(GUID *guid, const char *name, int *index, int *button);
-extern int get_gameflow_number_of_players(void);
 extern void ui_up(EVENT *ev);
 extern void ui_down(EVENT *ev);
 extern void ui_left(EVENT *ev);

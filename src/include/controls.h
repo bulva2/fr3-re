@@ -4,6 +4,7 @@
 
 #include <guid.h>
 #include <control.h>
+#include <entity.h>
 
 /* A key, button or axis set for an action. */
 typedef struct CONTROL_BINDING_STRUCT
@@ -21,5 +22,13 @@ extern void set_user_defined_control(int player, int action, EVENT *ev);
 extern void get_controller_action_binding(int *control_item_index, int *button, GUID *guid, char *name);
 extern int get_user_defined_mapping_count(int player);
 extern int get_user_defined_mapping_index(int player);
+
+extern void add_user_defined_controls_to_save_list(int driver_profile_index);
+extern void initialise_application_controls(void);
+extern void deinitialise_application_controls(void);
+extern void create_application_control_objects(int player, int mapping);
+extern void set_boost_start_function(void (*function)(ENTITY *car));
+extern void set_boost_stop_function(void (*function)(ENTITY *car));
+extern void set_boost_use_function(void (*function)(ENTITY *car));
 
 #endif

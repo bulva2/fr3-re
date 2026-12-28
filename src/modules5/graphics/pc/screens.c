@@ -21,6 +21,8 @@
 #include <textscrn.h>
 #include <d3d.h>
 #include <d3dflush.h>
+#include <textpix.h>
+#include <textuser.h>
 
 #define MAX_SCREENS 8192
 #define CUBE_FACES 6
@@ -30,12 +32,6 @@
 extern int d3d_device_ready;
 extern int d3d_scene_begun;
 extern int depth_compare_function;
-
-extern int install_texture(SCREEN *screen, void *image, int image_width, int image_height, int bw);
-extern void get_pixel_format(int format, unsigned int *red_mask, int *red_shift, unsigned int *green_mask, int *green_shift,
-	unsigned int *blue_mask, int *blue_shift, unsigned int *alpha_mask, int *alpha_shift, unsigned int *bytes_per_pixel);
-extern void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
-extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 
 SCREEN *get_free_screen(void);
 int destroy_screen(SCREEN *screen);

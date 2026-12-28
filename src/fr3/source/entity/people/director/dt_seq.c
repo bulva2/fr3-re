@@ -4,8 +4,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <director.h>
-
-extern ENTITY *get_default_director_camera(ENTITY *camera);
+#include <camera.h>
 
 // FUNCTION: 0x4e4a50
 void start_camera_sequence(ENTITY *director, int sequence_id, int return_camera_group_id, ENTITY *return_camera_id, int loop)

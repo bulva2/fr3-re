@@ -14,6 +14,7 @@
 #include <obj044.h>
 #include <at428ec0.h>
 #include <transit.h>
+#include <texgraph.h>
 
 #define LOADING_SCREEN_MEMORY_POOL 0x46
 #define NUMBER_OF_LOADING_BARS 9
@@ -21,8 +22,6 @@
 #define LOADING_BAR_Y 0.212500006f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
 extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *width, float *height, int screen_type);
 extern void *create_game_texture_graphic_from_collection(int pool, void *collection, char *name);
 extern int get_language_database_initialised(void);

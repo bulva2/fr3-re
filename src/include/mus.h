@@ -16,4 +16,6 @@ extern int update_music_system(void);
 extern void set_sound_system_music_master_volume(float volume);
 extern float get_sound_system_music_master_volume(void);
 
+extern int pause_music_track(void);
+
 #endif

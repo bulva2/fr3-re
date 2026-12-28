@@ -18,6 +18,7 @@
 #include <d3dinfo.h>
 #include <d3dstate.h>
 #include <at428ec0.h>
+#include <textpix.h>
 
 #define NUMBER_OF_MOVIE_SCREENS 4
 #define VFW_E_WRONG_STATE 0x80040227
@@ -153,7 +154,6 @@ extern int lock_screen(SCREEN *screen, int level);
 extern int unlock_screen(SCREEN *screen, int level);
 extern int get_screen_pitch(SCREEN *screen);
 extern unsigned char *get_screen_data(SCREEN *screen);
-extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 
 MEMORY_POOL movie_memory_pool = NO_MEMORY_POOL;
 int movie_sound_enabled = 0;

@@ -20,13 +20,11 @@
 #include <gd_funcs.h>
 #include <hud.h>
 #include <netrac.h>
+#include <uigraphc.h>
 
 #define RACE_RESULTS_TEXT_LENGTH 32
 #define NUM_NETWORK_POSITIONS 6
 
-extern void *get_enter_graphic(void);
-extern int get_gameflow_ford_racing_type(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
 extern RGB_COLOUR ui_difficulty_level_colour[];
 
 void race_results_notify_function(UI_OBJECT *obj, int arg);

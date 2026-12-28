@@ -20,6 +20,7 @@
 #include <gd_funcs.h>
 #include <gf_funcs.h>
 #include <joynames.h>
+#include <joystick.h>
 
 #define NUM_BUTTONS 5
 #define BUTTON_DEVICE 1
@@ -39,8 +40,6 @@
 #define MENU_BAR_X_OFFSET -0.9375f							/* from the right edge of the value */
 #define ARROW_X_OFFSET -0.01094f
 #define ARROW_Y_OFFSET 0.00833f
-
-extern int get_device_type(const GUID *guid);
 
 void ctrls_screen_notify_function(UI_OBJECT *obj, int arg);
 void ctrls_button_highlighted_function(UI_OBJECT *obj, int arg);
