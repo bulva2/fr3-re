@@ -1119,3 +1119,7 @@ Did not help (for the open cases in docs/nonmatching.md):
 - **`test al, al` after a call whose function returns `int`** is a cast at the caller, `if ((unsigned char)get_...())`, not a header with the wrong type: the definition's code needs the `int` (get_object_3d_scene_references_livery_id, get_gameflow_save_required).
 - **After changing headers, run tools/stability.py on the changed files alone** (`python tools/stability.py 45 <files>`): ui_troph.c passed 11 rounds of the whole set, was committed, and then changed in 3 of 9.
 - **An `extern` removed without its header still matches**, because Watcom accepts undeclared functions: check that a header really declares it.
+- **The international exe tests our names** (Dec 28 2026): eight files (en_list.c, hud.c, physics.c, ui_init.c, ui_car.c, ui_chall.c, ui_drrat.c, ui_rewrd.c) have the right code in both versions, but a few of their
+  uninitialised globals are in another order in the international exe. The order comes from the blocks of 25 and the hash of the name, so probably our invented names only fit the Czech blocks: look for names that fit both. Counted with
+  0-49 dummy externs after the includes: no count puts them all right, except 15 (or 40) in ui_rewrd.c.
+- **A slot tie that no declaration order solves can be a scope** (Dec 28 2026): the international effwrap.c stopped at 40 differences in every order, because `pixel_width` was declared inside the `if`; at function level the same climb reached 0.
