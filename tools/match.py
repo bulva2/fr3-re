@@ -234,6 +234,17 @@ def markers(text):
     return [(ADDRESS[int(a, 16)], n) for a, n in marks if int(a, 16) in ADDRESS] if INT else marks
 
 
+def find_function(text, addr):
+    """(row in functions.csv, address in the marker) of the function in this source text that is at addr in the target exe."""
+    marks = [int(a, 16) for a, _ in MARK.findall(text)]
+    marker = next((a for a in marks if (int(ADDRESS.get(a, '0'), 16) if INT else a) == addr), None)
+    row = next((r for r in csv.DictReader(open(TABLES / 'functions.csv')) if int(r['address'], 16) == addr), None)
+    if marker is None or row is None:
+        hint = f'; the Czech 0x{addr:x} is {ADDRESS[addr]} there' if INT and addr in marks and addr in ADDRESS else ''
+        sys.exit(f'0x{addr:x} is not a function of this file in {ORIGINAL.name}{hint}')
+    return row, marker
+
+
 def text_start(text, publics):
     """Original address of our _TEXT: the first marked function's, less what precedes it in the segment (a switch's
     jump table or an initialised local array's contents)."""
@@ -366,7 +377,7 @@ def split_function(text, addr):
     at = next(n for n, part in enumerate(parts) if part.startswith(f'// FUNCTION: 0x{addr:x}\n'))
     prototypes = lambda some: ''.join(OLD_STYLE.sub('', BODY.sub(lambda m: ';\n', part, count=1)) for part in some)
     # a static function without a body is an error
-    public = lambda some: re.sub(r'(?m)^(?:static|local) (?=[^\n={]*\(.*\)\)?;$|[^\n={;]*\([^;={]*\);$)', '', some)
+    public = lambda some: re.sub(r'(?m)^(?:static|local) (?=[^\n={]*\(.*\)\)?;$|[^\n={;]*\([^;={]*\)\n?;$)', '', some)
     return public(parts[0] + prototypes(parts[1:at])), parts[at], public(prototypes(parts[at + 1:]))
 
 

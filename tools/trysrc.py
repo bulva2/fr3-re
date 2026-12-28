@@ -3,13 +3,13 @@ many bytes of the function differ at its original address, and how many instruct
 instruction lists: relocated bytes masked on both sides, branch targets ignored, our function's extent taken from the
 object's symbols). Rank by instructions when a variant changes the function's length: every later byte then differs.
 Snippets may contain \\n, or be `@file` to read them from a file; the file is left untouched.
-Usage: python tools/trysrc.py <src/file.c> <hex function address> "<snippet>" "<alternative>" ["<alternative>" ...]"""
-import csv, difflib, os, pathlib, sys
+--int: compares with the international exe; the address is its own.
+Usage: python tools/trysrc.py <src/file.c> <hex function address> "<snippet>" "<alternative>" ["<alternative>" ...] [--int]"""
+import difflib, os, pathlib, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
 import match
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 src, addr = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2], 16)
 def arg(a):  # `@path` reads the snippet from a file (long snippets don't fit a command line)
     return pathlib.Path(a[1:]).read_text() if a.startswith('@') else a.replace('\\n', '\n')
@@ -19,10 +19,10 @@ old, alts = arg(sys.argv[3]), [arg(a) for a in sys.argv[4:]]
 text = src.read_bytes().decode('latin-1').replace('\r\n', '\n')
 if old not in text:
     sys.exit('snippet not found')
-pe = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'), fast_load=True)
+pe = pefile.PE(str(match.ORIGINAL), fast_load=True)
 pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_BASERELOC']])
 img, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
-row = next(r for r in csv.DictReader(open(ROOT / 'docs' / 'functions.csv')) if int(r['address'], 16) == addr)
+row, _ = match.find_function(text, addr)
 size, name = int(row['size']), row['name']
 based = {base + e.rva + k for b in pe.DIRECTORY_ENTRY_BASERELOC for e in b.entries if e.type == 3 for k in range(4)}
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)

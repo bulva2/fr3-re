@@ -11,9 +11,10 @@ line after the marker): all of them are tried, once each.
 them to its own with `toggles += auto(OLD)`.
 Environment: NOSLOTS=1 counts every [ebp-x] as equal, TOP=n prints n variants, RANGE=<from>-<to> (hex, the original's
 addresses) counts only the differences in that part, so two open spots of one function can be searched separately.
-Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py|auto> [variants, default 100000] [max, default 5]"""
+Usage: python tools/searchsrc.py <src/file.c> <hex address> <toggles.py|auto> [variants, default 100000] [max, default 5] [--int]
+--int: compares with the international exe; the address (and RANGE) is its own."""
 import re
-import concurrent.futures, csv, difflib, functools, os, pathlib, random, runpy, sys
+import concurrent.futures, difflib, functools, os, pathlib, random, runpy, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import capstone, pefile
 import autotoggles, jobs as progress, match
@@ -29,15 +30,16 @@ if os.name == 'nt' and os.environ.get('FR3_NO_WINDOW'):
         return _create_process(*args)
     _winapi.CreateProcess = _hidden_create_process
 
-ROOT = match.ROOT
 src, addr = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2], 16)
 limit = int(sys.argv[4]) if len(sys.argv) > 4 else 100000
 most = int(sys.argv[5]) if len(sys.argv) > 5 else 5
-pe = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'), fast_load=True)
+pe = pefile.PE(str(match.ORIGINAL), fast_load=True)
 pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_BASERELOC']])
 img, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
 based = {base + e.rva + k for b in pe.DIRECTORY_ENTRY_BASERELOC for e in b.entries if e.type == 3 for k in range(4)}
-size = next(int(r['size']) for r in csv.DictReader(open(ROOT / 'docs' / 'functions.csv')) if int(r['address'], 16) == addr)
+text = src.read_bytes().decode('latin-1').replace('\r\n', '\n')
+row, marked = match.find_function(text, addr)
+size = int(row['size'])
 
 
 def instructions(data, start, relocated):
@@ -61,8 +63,7 @@ if os.environ.get('RANGE'):  # RANGE=<from>-<to> (hex addresses): count only the
     a, b = (int(x, 16) for x in os.environ['RANGE'].split('-'))
     starts = [i.address for i in capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm(img[addr - base:addr - base + size], addr)]
     first, last = sum(x < a for x in starts), sum(x < b for x in starts)
-text = src.read_bytes().decode('latin-1').replace('\r\n', '\n')
-start = text.index(f'// FUNCTION: 0x{addr:x}\n')
+start = text.index(f'// FUNCTION: 0x{marked:x}\n')
 end = text.find('// FUNCTION:', start + 5)
 end = len(text) if end < 0 else end
 body = text[start:end]
@@ -79,7 +80,7 @@ def difference(code, relocated):
 
 
 def score(functions):
-    return [9999 if made is None else difference(*made) for made in match.compile_variants(src, text, addr, functions)]
+    return [9999 if made is None else difference(*made) for made in match.compile_variants(src, text, marked, functions)]
 
 
 def apply(changes):

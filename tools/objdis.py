@@ -2,17 +2,17 @@
 lines; relocated bytes and branch targets are ignored). Ours is located by its symbol, so a function whose length differs
 doesn't spoil the ones after it, and the count of differing instructions is what trysrc.py and searchsrc.py report.
 Without addresses: the count for every function of the file.
-Usage: python tools/objdis.py <src/file.c> [<hex address of a function in it> ...]"""
+--int: compares with the international exe; the addresses, given and printed, are its own.
+Usage: python tools/objdis.py <src/file.c> [<hex address of a function in it> ...] [--int]"""
 import csv, difflib, pathlib, sys
 import capstone, pefile
 import match
 
-ROOT = match.ROOT
 src, wanted = pathlib.Path(sys.argv[1]).resolve(), [int(a, 16) for a in sys.argv[2:]]
 code, relocs, publics = match.parse_obj(match.compile_c(src))
 fix = {o + k for o, n, *_ in relocs for k in range(n)}
-img = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'), fast_load=True).get_memory_mapped_image()
-sizes = {int(r['address'], 16): int(r['size']) for r in csv.DictReader(open(ROOT / 'docs' / 'functions.csv'))}
+img = pefile.PE(str(match.ORIGINAL), fast_load=True).get_memory_mapped_image()
+sizes = {int(r['address'], 16): int(r['size']) for r in csv.DictReader(open(match.TABLES / 'functions.csv'))}
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 md.detail = True
 starts = sorted(o for s, o in publics.values() if s == '_TEXT') + [len(code)]
@@ -28,8 +28,11 @@ def key(i, relocated):
     return tuple(None if k in relocated else b for k, b in enumerate(i.bytes))
 
 
-for found in match.MARK.finditer(src.read_bytes().decode('latin-1').replace('\r\n', '\n')):
-    addr, name = int(found.group(1), 16), found.group(2)
+text = src.read_bytes().decode('latin-1').replace('\r\n', '\n')
+for addr in wanted:
+    match.find_function(text, addr)  # stops if it isn't there
+for addr, name in match.markers(text):
+    addr = int(addr, 16)
     if wanted and addr not in wanted or addr not in sizes:
         continue
     start = next(o for p, (_, o) in publics.items() if p == name + '_' or p.startswith(f'_{name}@'))

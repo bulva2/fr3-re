@@ -4,7 +4,8 @@
 
 **A byte-exact decompilation of *Ford Racing 3* (Razorworks / Empire Interactive, 2004) for Windows.**
 
-C source that, built with the original Watcom C/C++ 11.0c compiler, produces a `fr3.exe` identical to the retail game, byte for byte.
+C source that, built with the original Watcom C/C++ 11.0c compiler, produces a `fr3.exe` identical to the Czech retail game, byte for byte.
+The international version is in progress.
 
 </div>
 
@@ -12,8 +13,13 @@ C source that, built with the original Watcom C/C++ 11.0c compiler, produces a `
 
 <img src="docs/progress/files.svg" width="100%" alt="Decompilation progress per object file">
 
-Each square is one object file of the original link, in link order. The chart is redrawn by
-`tools/progress.py` on every commit.
+| Version | State |
+| --- | --- |
+| **Czech**, Dec 20 2004 | Done: all 6,792 game functions match, and the linked exe is identical. |
+| **International**, Oct 6 2004 (also on Steam) | Started: it is built from the same source, and most functions already match. What differs between the two isn't in the source yet. |
+
+The chart shows the Czech version. Each square is one object file of the original link, in link order; `tools/progress.py` redraws it
+on every commit. A few functions match, but how their source was really written is a guess: [docs/uncertain-matches.md](docs/uncertain-matches.md).
 
 ## Motivation 💗
 Ford Racing 3 was the first PC game that I have ever played. I loved it very much and spent more time on it than I should have during my childhood.
@@ -30,17 +36,25 @@ A function counts as done only when **all** of these hold:
 - the object's initialised data (strings, constants, initialised globals) is identical, in the same order.
 
 Close isn't enough: `tools/match.py` checks each source file against the exe and writes a status for every function
-to [`docs/functions.csv`](docs/functions.csv) (`todo` / `matching` / `nonmatching` / `library`).
+to [`docs/functions.csv`](docs/functions.csv), or [`docs/int/functions.csv`](docs/int/functions.csv) for the international version
+(`todo` / `matching` / `nonmatching` / `library`).
 
-## Target
+## Targets
+
+| | Czech (default) | International (`--int`) |
+| --- | --- | --- |
+| **File** | `fr3.exe` of the Czech retail DVD | `fr3.exe` of the EN/FR/ES/DE/IT release and of Steam |
+| **Built** | **Dec 20 2004** | **Oct 6 2004** |
+| **MD5** | `71bfa8232193fa00e275925f6c32566d` | `bc31685b0aced81dc68c23de45036ba6` |
+| **Copy it to** | `ghidra/fr3.exe` | `ghidra/fr3_int.exe` |
+| **DRM** | none | none |
+
+Both come from the same compiler and engine:
 
 | | |
 | --- | --- |
-| **File** | `fr3.exe`, retail DVD build of **Dec 20 2004** |
-| **MD5** | `71bfa8232193fa00e275925f6c32566d` |
 | **Compiler** | Watcom C/C++ 11.0c, plain C, `-5r -s -otexanhl+ -of -fp5 -zw -ei` |
-| **Engine** | Razorworks *modules5* (shared with *Total Immersion Racing*), zlib 1.1.3 |
-| **DRM** | none |
+| **Engine** | Razorworks *modules5* (*Ford Racing 2* and *Total Immersion Racing* use older versions of it), zlib 1.1.3 |
 
 Other known builds and how they differ: [docs/versions.md](docs/versions.md).
 How the compiler and each flag were identified: [docs/toolchain.md](docs/toolchain.md).
@@ -49,11 +63,14 @@ How the compiler and each flag were identified: [docs/toolchain.md](docs/toolcha
 
 | Path | Contents |
 | --- | --- |
-| [`src/`](src) | Decompiled source. `modules5/` and `zlib/` follow the original tree (from `__FILE__` strings); `unnamed/` holds objects whose file name is unknown. |
+| [`src/`](src) | Decompiled source. `modules5/` (the engine), `fr3/source/` (the game) and `zlib/` follow the original tree (from `__FILE__` strings); `unnamed/` holds objects whose file name is unknown. |
+| [`link/`](link) | The data the original took from three DirectX libraries. |
 | [`docs/file-map.md`](docs/file-map.md) | Every object file of the exe: address range, function count, matching count, original and our source file. |
 | [`docs/functions.csv`](docs/functions.csv) | Every function with its status and score. |
 | [`docs/symbols.csv`](docs/symbols.csv) | Every symbol address learned so far. |
-| [`docs/nonmatching.md`](docs/nonmatching.md) | Open differences and everything already ruled out. |
+| [`docs/int/`](docs/int) | The same tables for the international version, with the Czech address of each function. |
+| [`docs/matching-guide.md`](docs/matching-guide.md) | How to work on a function that doesn't match, and what solved which kind of difference. |
+| [`docs/nonmatching.md`](docs/nonmatching.md) | Notes on the hard functions: what was tried and ruled out. |
 | [`tools/`](tools) | Matching, disassembly and Ghidra scripts (see below). |
 
 Not committed: the compiler (`3rdparty/`), Ghidra and its project (`tools/ghidra_*`, `ghidra/`), and **any game files**
@@ -62,11 +79,13 @@ Not committed: the compiler (`3rdparty/`), Ghidra and its project (`tools/ghidra
 ## Setup
 
 1. **Compiler:** `sh tools/get_watcom.sh` fetches Watcom C/C++ 11.0c into `3rdparty/watcom11c`, with the runtime library of its 2001 beta.
-2. **Game exe:** copy your `fr3.exe` (MD5 above) to `ghidra/fr3.exe`: `match.py` compares with it, and the build takes the icon from it.
-3. **Ghidra (optional, for analysis):** Ghidra 12.2 into `tools/ghidra_12.2_PUBLIC` (JDK 25+) with the GhidraMCP 2.0
+2. **Python** 3.10 or newer, with the packages the tools need: `python -m pip install pefile capstone`.
+3. **Game exe:** copy your `fr3.exe` to `ghidra/` under the name given in [Targets](#targets): `match.py` compares with it, and the build
+   takes the icon from it. One version is enough to work on that version.
+4. **Ghidra (optional, for analysis):** Ghidra 12.2 into `tools/ghidra_12.2_PUBLIC` (JDK 25+) with the GhidraMCP 2.0
    extension, a venv at `tools/.venv-mcp` with GhidraMCP and PyGhidra, then run `tools/ghidra_watcom.py`,
    `tools/ghidra_baseline.py` and `tools/ghidra_fixup.py`.
-4. **Progress hook:** `git config core.hooksPath .githooks` redraws the progress images on each commit.
+5. **Progress hook:** `git config core.hooksPath .githooks` redraws the progress chart and `docs/file-map.md` on each commit.
 
 ### macOS
 
@@ -74,7 +93,7 @@ Only needed on macOS; nothing changes on Windows and Linux.
 
 No Windows, Wine or virtual machine needed: `tools/wccemu.py` runs the original `wcc386.exe` through Rosetta 2 (with the Xcode command line
 tools installed) or, some 30 times slower, in a CPU emulator (Unicorn), and `match.py` uses it by itself. A full run gives the same
-`docs/functions.csv` as on Windows. After steps 1 and 2:
+`docs/functions.csv` as on Windows. The game can't be linked there, only checked. In place of step 2:
 
 ```sh
 uv venv --python 3.13 tools/.venv
@@ -83,13 +102,14 @@ source tools/.venv/bin/activate        # gives the `python` of the commands belo
 python tools/match.py
 ```
 
-For analysis with Binary Ninja instead of step 3 (any edition with a Python console): `python tools/binja_export.py` collects the
+For analysis with Binary Ninja instead of step 4 (any edition with a Python console): `python tools/binja_export.py` collects the
 types, prototypes and names of our sources, then run `tools/binja_import.py` inside Binary Ninja (File > Run Script...). Put a link to
 `tools/binja_watcall.py` into its plugins folder, so that it knows Watcom's calling convention after a restart too.
 
 ## Building the game
 
-`build.bat` compiles and links everything into `build\fr3.exe`: see [BUILDING.md](BUILDING.md).
+On Windows, `build.bat` compiles and links everything into `build\fr3.exe`: see [BUILDING.md](BUILDING.md).
+`python tools/build.py --int` builds the international version into `build\int\fr3.exe`; it links, but isn't identical yet.
 
 ## Workflow
 
@@ -100,11 +120,11 @@ python tools/objdis.py src/unnamed/frametime.c 0x40b1b0    # side-by-side diff o
 python tools/trysrc.py <file> <addr> "<old>" "<new>"       # score source variants quickly
 python tools/searchsrc.py <file> <addr> <toggles.py>       # search random combinations of variants
 python tools/match.py                                      # check everything, update docs/functions.csv
-python tools/match.py --int                                # the same for the international version (docs/int)
 ```
 
-`--int` checks the source against the international `fr3.exe` of Oct 6 2004 (md5 `bc31685b0aced81dc68c23de45036ba6`, copied to
-`ghidra/fr3_int.exe`), which isn't finished: most functions match, but its own changes aren't in the source yet.
+With `--int` at the end, each of these works on the international version instead. Addresses are then the international exe's, as
+`match.py --int` prints them. The `// FUNCTION:` markers in `src/` always hold the Czech ones; `disasm.py --int` prints both. Code
+that differs between the versions goes into `#ifdef FR3_INT` blocks.
 
 Sources must use CRLF line endings: Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked
 into the code. The matching lessons collected so far are in [`docs/matching-lessons.md`](docs/matching-lessons.md).

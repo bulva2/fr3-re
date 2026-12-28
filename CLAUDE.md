@@ -35,7 +35,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - One source for both: code that differs goes into `#ifdef FR3_INT` blocks. **Markers always hold the Czech address**; the `czech` column of
   `docs/int/functions.csv` translates it. Functions that only the international exe has can't be marked yet.
 - `tools/versionmap.py` rebuilds `docs/int/` from the two exes (keeps statuses; run it after changing docs/functions.csv's addresses or sizes).
-- objdis.py, trysrc.py, searchsrc.py and disasm.py only know the Czech exe so far.
+- `disasm.py`, `objdis.py`, `trysrc.py` and `searchsrc.py` take `--int` too. Addresses given to them and printed by them (RANGE too) are then the
+  international exe's, as `match.py --int` prints them; `disasm.py --int` shows the Czech one next to it. The other tools only know the Czech exe.
 - match.py lays a file out from its first function, so one function of another length makes all later ones in the file fail too.
 
 ## macOS
