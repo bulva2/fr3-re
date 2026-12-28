@@ -41,3 +41,9 @@ void func_436170(void)
 	release_pixel_shaders();
 	deinitialise_3d_special_effects_system();
 }
+
+// FUNCTION: 0x436190
+int func_436190(void)
+{
+	return data_58f688;
+}

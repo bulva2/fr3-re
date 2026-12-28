@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1138" viewBox="0 0 900 1138" role="img" aria-label="fr3.exe: 100.00% decompiled, 615 of 615 object files complete">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1138" viewBox="0 0 900 1138" role="img" aria-label="fr3.exe: 100.00% decompiled, 614 of 614 object files complete">
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eaeef2; }
@@ -26,9 +26,9 @@
 <rect class="tile" x="24.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="40.0" y="114" font-size="12">Implemented</text><text x="40.0" y="140" font-size="18" font-weight="600">100.00% <tspan class="muted" font-size="12" font-weight="400">6,792 / 6,792 fn</tspan></text>
 <rect class="tile" x="240.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="256.0" y="114" font-size="12">Accuracy, exact (bytes)</text><text x="256.0" y="140" font-size="18" font-weight="600">100.00%</text>
 <rect class="tile" x="456.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="472.0" y="114" font-size="12">Accuracy, average (per fn)</text><text x="472.0" y="140" font-size="18" font-weight="600">100.00%</text>
-<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">615 <tspan class="muted" font-size="12" font-weight="400">/ 615</tspan></text>
+<rect class="tile" x="672.0" y="92" width="204.0" height="60" rx="6"/><text class="muted" x="688.0" y="114" font-size="12">Object files complete</text><text x="688.0" y="140" font-size="18" font-weight="600">614 <tspan class="muted" font-size="12" font-weight="400">/ 614</tspan></text>
 <text x="24" y="184" font-size="14" font-weight="600">Object files</text>
-<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 615   <tspan class="part">■</tspan> in progress 0   <tspan class="track">■</tspan> not started 0</text>
+<text x="876" y="184" font-size="12" text-anchor="end"><tspan class="done">■</tspan> complete 614   <tspan class="part">■</tspan> in progress 0   <tspan class="track">■</tspan> not started 0</text>
 <text class="muted" x="24" y="208" font-size="12">System &amp; Platform</text>
 <rect class="done" x="260" y="198" width="11" height="11" rx="2"><title>#1 modules5/system/asyncfc.c: 4 / 4 (355 B)</title></rect>
 <rect class="done" x="274" y="198" width="11" height="11" rx="2"><title>#2 unnamed/flag582ab0.c: 1 / 1 (6 B)</title></rect>
@@ -151,38 +151,37 @@
 <rect class="done" x="274" y="312" width="11" height="11" rx="2"><title>#106 modules5/3d/3dview.c: 21 / 21 (1,560 B)</title></rect>
 <rect class="done" x="288" y="312" width="11" height="11" rx="2"><title>#107 modules5/3d/3denvset.c: 8 / 8 (537 B)</title></rect>
 <rect class="done" x="302" y="312" width="11" height="11" rx="2"><title>#108 unnamed/at4360e0.c: 4 / 4 (24 B)</title></rect>
-<rect class="done" x="316" y="312" width="11" height="11" rx="2"><title>#109 unnamed/at436120.c: 2 / 2 (89 B)</title></rect>
-<rect class="done" x="330" y="312" width="11" height="11" rx="2"><title>#109b unnamed/obj109.c: 1 / 1 (6 B)</title></rect>
-<rect class="done" x="344" y="312" width="11" height="11" rx="2"><title>#110 modules5/3d/3dconstr.c: 21 / 21 (3,369 B)</title></rect>
-<rect class="done" x="358" y="312" width="11" height="11" rx="2"><title>#111 modules5/3d/3drelist.c: 11 / 11 (502 B)</title></rect>
-<rect class="done" x="372" y="312" width="11" height="11" rx="2"><title>#112 unnamed/at4371a0.c: 1 / 1 (184 B)</title></rect>
-<rect class="done" x="386" y="312" width="11" height="11" rx="2"><title>#113 modules5/3d/3dcamera.c: 22 / 22 (4,028 B)</title></rect>
-<rect class="done" x="400" y="312" width="11" height="11" rx="2"><title>#114 modules5/3d/3dlight.c, modules5/3d/3dobjdb.c: 31 / 31 (13,137 B)</title></rect>
-<rect class="done" x="414" y="312" width="11" height="11" rx="2"><title>#115 modules5/3d/3dsubobj.c: 15 / 15 (5,126 B)</title></rect>
-<rect class="done" x="428" y="312" width="11" height="11" rx="2"><title>#116 modules5/3d/3dobjid.c: 50 / 50 (7,631 B)</title></rect>
-<rect class="done" x="442" y="312" width="11" height="11" rx="2"><title>#117 modules5/3d/3dobjvis.c: 11 / 11 (2,032 B)</title></rect>
-<rect class="done" x="456" y="312" width="11" height="11" rx="2"><title>#118 unnamed/objinst.c: 3 / 3 (183 B)</title></rect>
-<rect class="done" x="470" y="312" width="11" height="11" rx="2"><title>#119 unnamed/3dscene.c: 11 / 11 (759 B)</title></rect>
-<rect class="done" x="484" y="312" width="11" height="11" rx="2"><title>#120 modules5/3d/pc/3dobjbuf.c: 11 / 11 (2,103 B)</title></rect>
-<rect class="done" x="498" y="312" width="11" height="11" rx="2"><title>#121 unnamed/3ddraw.c: 5 / 5 (3,545 B)</title></rect>
-<rect class="done" x="512" y="312" width="11" height="11" rx="2"><title>#122 modules5/3d/pc/3dobject.c: 22 / 22 (3,978 B)</title></rect>
-<rect class="done" x="526" y="312" width="11" height="11" rx="2"><title>#122b modules5/3d/pc/3dobjtex.c: 21 / 21 (5,391 B)</title></rect>
-<rect class="done" x="540" y="312" width="11" height="11" rx="2"><title>#123 modules5/3d/pc/3dobjvb.c: 34 / 34 (6,627 B)</title></rect>
-<rect class="done" x="554" y="312" width="11" height="11" rx="2"><title>#124 modules5/3d/pc/3dskid.c: 11 / 11 (1,123 B)</title></rect>
-<rect class="done" x="568" y="312" width="11" height="11" rx="2"><title>#125 modules5/3d/pc/3dflares.c: 31 / 31 (9,628 B)</title></rect>
-<rect class="done" x="582" y="312" width="11" height="11" rx="2"><title>#126 modules5/3d/pc/3dshadow.c: 7 / 7 (4,006 B)</title></rect>
-<rect class="done" x="596" y="312" width="11" height="11" rx="2"><title>#126b modules5/3d/pc/3dgeobuf.c: 13 / 13 (1,690 B)</title></rect>
-<rect class="done" x="610" y="312" width="11" height="11" rx="2"><title>#127 modules5/3d/pc/3dclip.c, modules5/3d/pc/3deffect.c: 39 / 39 (16,951 B)</title></rect>
-<rect class="done" x="624" y="312" width="11" height="11" rx="2"><title>#128 unnamed/speedstr.c: 8 / 8 (1,724 B)</title></rect>
-<rect class="done" x="638" y="312" width="11" height="11" rx="2"><title>#128b unnamed/lines3d.c: 6 / 6 (683 B)</title></rect>
-<rect class="done" x="652" y="312" width="11" height="11" rx="2"><title>#129 modules5/3d/pc/effwrap.c: 11 / 11 (5,716 B)</title></rect>
-<rect class="done" x="666" y="312" width="11" height="11" rx="2"><title>#130 modules5/3d/pc/3dr_ffp1.c: 20 / 20 (14,253 B)</title></rect>
-<rect class="done" x="680" y="312" width="11" height="11" rx="2"><title>#131 modules5/3d/pc/3dr_ffp2.c: 19 / 19 (14,146 B)</title></rect>
-<rect class="done" x="694" y="312" width="11" height="11" rx="2"><title>#132 modules5/3d/pc/3dr_vps1.c: 14 / 14 (13,638 B)</title></rect>
-<rect class="done" x="708" y="312" width="11" height="11" rx="2"><title>#133 modules5/3d/pc/3dr_vps2.c: 14 / 14 (12,431 B)</title></rect>
-<rect class="done" x="722" y="312" width="11" height="11" rx="2"><title>#133b unnamed/boosteff.c: 18 / 18 (3,134 B)</title></rect>
-<rect class="done" x="736" y="312" width="11" height="11" rx="2"><title>#134 modules5/track/trackini.c: 52 / 52 (2,916 B)</title></rect>
-<rect class="done" x="750" y="312" width="11" height="11" rx="2"><title>#135 modules5/track/trackld.c: 13 / 13 (18,940 B)</title></rect>
+<rect class="done" x="316" y="312" width="11" height="11" rx="2"><title>#109 unnamed/at436120.c: 3 / 3 (95 B)</title></rect>
+<rect class="done" x="330" y="312" width="11" height="11" rx="2"><title>#110 modules5/3d/3dconstr.c: 21 / 21 (3,369 B)</title></rect>
+<rect class="done" x="344" y="312" width="11" height="11" rx="2"><title>#111 modules5/3d/3drelist.c: 11 / 11 (502 B)</title></rect>
+<rect class="done" x="358" y="312" width="11" height="11" rx="2"><title>#112 unnamed/at4371a0.c: 1 / 1 (184 B)</title></rect>
+<rect class="done" x="372" y="312" width="11" height="11" rx="2"><title>#113 modules5/3d/3dcamera.c: 22 / 22 (4,028 B)</title></rect>
+<rect class="done" x="386" y="312" width="11" height="11" rx="2"><title>#114 modules5/3d/3dlight.c, modules5/3d/3dobjdb.c: 31 / 31 (13,137 B)</title></rect>
+<rect class="done" x="400" y="312" width="11" height="11" rx="2"><title>#115 modules5/3d/3dsubobj.c: 15 / 15 (5,126 B)</title></rect>
+<rect class="done" x="414" y="312" width="11" height="11" rx="2"><title>#116 modules5/3d/3dobjid.c: 50 / 50 (7,631 B)</title></rect>
+<rect class="done" x="428" y="312" width="11" height="11" rx="2"><title>#117 modules5/3d/3dobjvis.c: 11 / 11 (2,032 B)</title></rect>
+<rect class="done" x="442" y="312" width="11" height="11" rx="2"><title>#118 unnamed/objinst.c: 3 / 3 (183 B)</title></rect>
+<rect class="done" x="456" y="312" width="11" height="11" rx="2"><title>#119 unnamed/3dscene.c: 11 / 11 (759 B)</title></rect>
+<rect class="done" x="470" y="312" width="11" height="11" rx="2"><title>#120 modules5/3d/pc/3dobjbuf.c: 11 / 11 (2,103 B)</title></rect>
+<rect class="done" x="484" y="312" width="11" height="11" rx="2"><title>#121 unnamed/3ddraw.c: 5 / 5 (3,545 B)</title></rect>
+<rect class="done" x="498" y="312" width="11" height="11" rx="2"><title>#122 modules5/3d/pc/3dobject.c: 22 / 22 (3,978 B)</title></rect>
+<rect class="done" x="512" y="312" width="11" height="11" rx="2"><title>#122b modules5/3d/pc/3dobjtex.c: 21 / 21 (5,391 B)</title></rect>
+<rect class="done" x="526" y="312" width="11" height="11" rx="2"><title>#123 modules5/3d/pc/3dobjvb.c: 34 / 34 (6,627 B)</title></rect>
+<rect class="done" x="540" y="312" width="11" height="11" rx="2"><title>#124 modules5/3d/pc/3dskid.c: 11 / 11 (1,123 B)</title></rect>
+<rect class="done" x="554" y="312" width="11" height="11" rx="2"><title>#125 modules5/3d/pc/3dflares.c: 31 / 31 (9,628 B)</title></rect>
+<rect class="done" x="568" y="312" width="11" height="11" rx="2"><title>#126 modules5/3d/pc/3dshadow.c: 7 / 7 (4,006 B)</title></rect>
+<rect class="done" x="582" y="312" width="11" height="11" rx="2"><title>#126b modules5/3d/pc/3dgeobuf.c: 13 / 13 (1,690 B)</title></rect>
+<rect class="done" x="596" y="312" width="11" height="11" rx="2"><title>#127 modules5/3d/pc/3dclip.c, modules5/3d/pc/3deffect.c: 39 / 39 (16,951 B)</title></rect>
+<rect class="done" x="610" y="312" width="11" height="11" rx="2"><title>#128 unnamed/speedstr.c: 8 / 8 (1,724 B)</title></rect>
+<rect class="done" x="624" y="312" width="11" height="11" rx="2"><title>#128b unnamed/lines3d.c: 6 / 6 (683 B)</title></rect>
+<rect class="done" x="638" y="312" width="11" height="11" rx="2"><title>#129 modules5/3d/pc/effwrap.c: 11 / 11 (5,716 B)</title></rect>
+<rect class="done" x="652" y="312" width="11" height="11" rx="2"><title>#130 modules5/3d/pc/3dr_ffp1.c: 20 / 20 (14,253 B)</title></rect>
+<rect class="done" x="666" y="312" width="11" height="11" rx="2"><title>#131 modules5/3d/pc/3dr_ffp2.c: 19 / 19 (14,146 B)</title></rect>
+<rect class="done" x="680" y="312" width="11" height="11" rx="2"><title>#132 modules5/3d/pc/3dr_vps1.c: 14 / 14 (13,638 B)</title></rect>
+<rect class="done" x="694" y="312" width="11" height="11" rx="2"><title>#133 modules5/3d/pc/3dr_vps2.c: 14 / 14 (12,431 B)</title></rect>
+<rect class="done" x="708" y="312" width="11" height="11" rx="2"><title>#133b unnamed/boosteff.c: 18 / 18 (3,134 B)</title></rect>
+<rect class="done" x="722" y="312" width="11" height="11" rx="2"><title>#134 modules5/track/trackini.c: 52 / 52 (2,916 B)</title></rect>
+<rect class="done" x="736" y="312" width="11" height="11" rx="2"><title>#135 modules5/track/trackld.c: 13 / 13 (18,940 B)</title></rect>
 <text class="muted" x="24" y="342" font-size="12">Track &amp; Effects (modules5)</text>
 <rect class="done" x="260" y="332" width="11" height="11" rx="2"><title>#136 modules5/track/trackqd.c: 13 / 13 (3,352 B)</title></rect>
 <rect class="done" x="274" y="332" width="11" height="11" rx="2"><title>#137 modules5/track/trackupt.c: 6 / 6 (2,523 B)</title></rect>
@@ -552,7 +551,7 @@
 <rect class="done" x="484" y="522" width="11" height="11" rx="2"><title>#461 unnamed/tm_team.c: 1 / 1 (83 B)</title></rect>
 <rect class="done" x="498" y="522" width="11" height="11" rx="2"><title>#462 unnamed/tm_creat.c: 2 / 2 (101 B)</title></rect>
 <rect class="done" x="512" y="522" width="11" height="11" rx="2"><title>#463 unnamed/tm_dstry.c: 4 / 4 (147 B)</title></rect>
-<rect class="done" x="526" y="522" width="11" height="11" rx="2"><title>#464 unnamed/tm_funcs.c: 4 / 4 (55 B)</title></rect>
+<rect class="done" x="526" y="522" width="11" height="11" rx="2"><title>#464 unnamed/obj464.c: 4 / 4 (55 B)</title></rect>
 <rect class="done" x="540" y="522" width="11" height="11" rx="2"><title>#465 unnamed/tm_funcs.c: 1 / 1 (20 B)</title></rect>
 <rect class="done" x="554" y="522" width="11" height="11" rx="2"><title>#466 unnamed/tm_init.c: 1 / 1 (108 B)</title></rect>
 <rect class="done" x="568" y="522" width="11" height="11" rx="2"><title>#467 unnamed/tm_list.c: 11 / 11 (770 B)</title></rect>
@@ -695,7 +694,7 @@
 <rect class="done" x="520" y="776" width="270.0" height="10" rx="5"/>
 <text x="876" y="785" font-size="13" text-anchor="end">100.0%</text>
 <text x="24" y="807" font-size="13">3D Engine (modules5)</text>
-<text class="muted" x="508" y="807" font-size="12" text-anchor="end">36 obj · 596 / 596 fn</text>
+<text class="muted" x="508" y="807" font-size="12" text-anchor="end">35 obj · 596 / 596 fn</text>
 <rect class="track" x="520" y="798" width="270" height="10" rx="5"/>
 <rect class="part" x="520" y="798" width="270.0" height="10" rx="5"/>
 <rect class="done" x="520" y="798" width="270.0" height="10" rx="5"/>

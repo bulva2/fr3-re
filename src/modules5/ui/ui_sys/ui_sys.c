@@ -603,7 +603,7 @@ UI_OBJECT *internal_get_ui_object(UI_OBJECT *obj, wchar_t *id)
 	{
 		wchar_t *obj_id = fn_get_ui_object_id[obj->type](obj);
 
-		if (obj_id && !wcscoll(obj_id, id))
+		if (obj_id && !wcscmp(obj_id, id))
 			ret_object = obj;
 	}
 	if (!ret_object && child)
@@ -626,7 +626,7 @@ UI_OBJECT *get_screen_ui_object(wchar_t *id)
 		{
 			wchar_t *obj_id = fn_get_ui_object_id[obj->type](obj);
 
-			if (obj_id && !wcscoll(obj_id, id))
+			if (obj_id && !wcscmp(obj_id, id))
 			{
 				ret_object = obj;
 				break;

@@ -514,7 +514,7 @@ void set_screen_direction(UI_OBJECT *obj, int forwards)
 	{
 		if (obj != get_ui_selected_object() || forwards)
 		{
-			if (id && !wcscoll(id, L"MENUBAR"))
+			if (id && !wcscmp(id, L"MENUBAR"))
 			{
 				if (forwards)
 					fn_set_ui_object_colour_t_value_increment_type[obj->type](obj, 0);

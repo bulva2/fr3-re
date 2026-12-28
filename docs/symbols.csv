@@ -1265,7 +1265,7 @@ address,name,kind,first seen
 0x00436110,func_436110_,code,src\unnamed\at4360e0.c
 0x00436120,func_436120_,code,src\unnamed\at436120.c
 0x00436170,func_436170_,code,src\unnamed\at436120.c
-0x00436190,func_436190_,code,src\unnamed\obj109.c
+0x00436190,func_436190_,code,src\unnamed\at436120.c
 0x004361a0,set_minimum_scene_approximation_number_,code,src\modules5\3d\3dconstr.c
 0x004361b0,set_scene_approximation_number_adjustment_,code,src\modules5\3d\3dconstr.c
 0x004361c0,get_scene_approximation_number_,code,src\modules5\3d\3dconstr.c
@@ -5530,10 +5530,10 @@ address,name,kind,first seen
 0x004eeac0,destroy_team_entity_family_fn_,code,src\unnamed\tm_dstry.c
 0x004eeae0,kill_team_entity_fn_,code,src\unnamed\tm_dstry.c
 0x004eeaf0,overload_team_destroy_functions_,code,src\unnamed\tm_dstry.c
-0x004eeb20,func_4eeb20_,code,src\unnamed\tm_funcs.c
-0x004eeb30,func_4eeb30_,code,src\unnamed\tm_funcs.c
-0x004eeb50,func_4eeb50_,code,src\unnamed\tm_funcs.c
-0x004eeb70,func_4eeb70_,code,src\unnamed\tm_funcs.c
+0x004eeb20,func_4eeb20_,code,src\unnamed\obj464.c
+0x004eeb30,func_4eeb30_,code,src\unnamed\obj464.c
+0x004eeb50,func_4eeb50_,code,src\unnamed\obj464.c
+0x004eeb70,func_4eeb70_,code,src\unnamed\obj464.c
 0x004eeb80,overload_team_functions_,code,src\unnamed\tm_funcs.c
 0x004eeba0,initialise_team_entity_,code,src\unnamed\tm_init.c
 0x004eec10,set_team_first_child_,code,src\unnamed\tm_list.c
@@ -9533,7 +9533,7 @@ address,name,kind,first seen
 0x008e07f0,_fn_update_entity,data,src\fr3\source\entity\mobile\soundeff\se_updt.c
 0x008e0840,_message_responses,data,src\fr3\source\entity\system\en_msgs\en_msgs.c
 0x008e1090,_entity_type_names,data,src\unnamed\en_type.c
-0x008e10a0,_data_8e10a0,data,src\unnamed\tm_funcs.c
+0x008e10a0,_data_8e10a0,data,src\unnamed\obj464.c
 0x008e10b0,_track_entity,data,src\unnamed\track.c
 0x008e10c0,_drafting_data,data,src\fr3\source\entity\gameplay\gamemode\drafting.c
 0x008e1150,_duel_data,data,src\fr3\source\entity\gameplay\gamemode\duel.c

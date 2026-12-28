@@ -165,7 +165,7 @@ int get_texture_graphic_enum_from_filename(char *filename)
 	char_to_wchar(wfilename, filename);
 	for (i = 0; i < texture_graphic_count; i++)
 	{
-		if (!wcscoll(wfilename, texture_graphic_filenames[i]))
+		if (!wcscmp(wfilename, texture_graphic_filenames[i]))
 			return i;
 	}
 	return 0;

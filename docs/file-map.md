@@ -125,8 +125,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 106 | `4357a0-435e67` | 21 | 21 | ? | modules5/3d/3dview.c |
 | 107 | `435e70-4360d6` | 8 | 8 | ? | modules5/3d/3denvset.c |
 | 108 | `4360e0-436114` | 4 | 4 | ? | unnamed/at4360e0.c |
-| 109 | `436120-436184` | 2 | 2 | ? | unnamed/at436120.c |
-| 109b | `436190-436196` | 1 | 1 | ? | unnamed/obj109.c |
+| 109 | `436120-436196` | 3 | 3 | ? | unnamed/at436120.c |
 | 110 | `4361a0-436f5f` | 21 | 21 | ? | modules5/3d/3dconstr.c |
 | 111 | `436f60-437193` | 11 | 11 | \modules5\3d\3drelist.c | modules5/3d/3drelist.c |
 | 112 | `4371a0-437258` | 1 | 1 | ? | unnamed/at4371a0.c |
@@ -519,7 +518,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 461 | `4ee990-4ee9e3` | 1 | 1 | ? | unnamed/tm_team.c |
 | 462 | `4ee9f0-4eea5b` | 2 | 2 | ? | unnamed/tm_creat.c |
 | 463 | `4eea60-4eeb18` | 4 | 4 | ? | unnamed/tm_dstry.c |
-| 464 | `4eeb20-4eeb72` | 4 | 4 | ? | unnamed/tm_funcs.c |
+| 464 | `4eeb20-4eeb72` | 4 | 4 | ? | unnamed/obj464.c |
 | 465 | `4eeb80-4eeb94` | 1 | 1 | ? | unnamed/tm_funcs.c |
 | 466 | `4eeba0-4eec0c` | 1 | 1 | ? | unnamed/tm_init.c |
 | 467 | `4eec10-4eef5f` | 11 | 11 | ? | unnamed/tm_list.c |
