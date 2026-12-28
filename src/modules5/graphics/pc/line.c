@@ -15,6 +15,7 @@
 #include <screens.h>
 #include <d3dflush.h>
 #include <textpix.h>
+#include <vecmath.h>
 
 #define MAXIMUM_LINE_VERTICES 96
 
@@ -45,7 +46,6 @@ extern double depth_maximum;
 
 extern unsigned short get_screen_pixel_from_colour(RGB_COLOUR colour);
 extern D3D_VERTEX *allocate_line_vertices(void);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 
 // FUNCTION: 0x418c50
 void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)

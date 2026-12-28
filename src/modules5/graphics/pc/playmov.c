@@ -19,6 +19,7 @@
 #include <d3dstate.h>
 #include <at428ec0.h>
 #include <textpix.h>
+#include <dirdraw.h>
 
 #define NUMBER_OF_MOVIE_SCREENS 4
 #define VFW_E_WRONG_STATE 0x80040227
@@ -146,8 +147,6 @@ extern int texture_formats[];
 extern int sound_volume_table[256];
 extern LONG WINAPI CoInitialize(LPVOID reserved);
 extern char *strlwr(char *string);
-extern void flip_screen(void);
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
 extern int destroy_screen(SCREEN *screen);
 extern int lock_screen(SCREEN *screen, int level);

@@ -7,8 +7,7 @@
 #include <ui_sys.h>
 #include <ui_scrns.h>
 #include <ui_init.h>
-
-extern void debug_printf(const char *format, ...);
+#include <debugsys.h>
 
 // FUNCTION: 0x4c3370
 void initialise_ui_screens(void)

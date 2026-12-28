@@ -2,8 +2,6 @@
 
 extern void initialise_brake_database(void);
 extern void deinitialise_brake_database(void);
-extern void initialise_car_database(void);
-extern void deinitialise_car_database(void);
 extern void initialise_competition_database(void);
 extern void deinitialise_competition_database(void);
 extern void initialise_car_sound_database(void);
@@ -12,8 +10,6 @@ extern void initialise_control_database(void);
 extern void deinitialise_control_database(void);
 extern void initialise_engine_database(void);
 extern void deinitialise_engine_database(void);
-extern void initialise_gameplay_database(void);
-extern void deinitialise_gameplay_database(void);
 extern void initialise_gearbox_database(void);
 extern void deinitialise_gearbox_database(void);
 extern void initialise_material_database(void);
@@ -22,9 +18,6 @@ extern void initialise_tyre_database(void);
 extern void deinitialise_tyre_database(void);
 extern void initialise_setup_database(void);
 extern void deinitialise_setup_database(void);
-extern void initialise_track_database(void);
-extern void deinitialise_track_database(void);
-extern void initialise_track_surface_types(void);
 
 // FUNCTION: 0x51de60
 void initialise_application_databases(void)

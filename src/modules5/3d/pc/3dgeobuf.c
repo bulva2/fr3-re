@@ -5,6 +5,8 @@
 #include <debug.h>
 #include <d3dwrap.h>
 #include <3dgeobuf.h>
+#include <d3dstate.h>
+#include <d3dcaps.h>
 
 #define MAXIMUM_GEOMETRY_SURFACES 0x2000
 #define MAXIMUM_TRANSLUCENT_SURFACES 256
@@ -23,10 +25,6 @@ int number_of_geometry_slots;
 int number_of_geometry_surfaces;
 TEXTURE_GROUP_POOL texture_group_pool_1;
 TEXTURE_GROUP_POOL texture_group_pool_2;
-
-extern int get_renderer_type(void);
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 
 // FUNCTION: 0x448c50
 void initialise_geometry_buffers(void)

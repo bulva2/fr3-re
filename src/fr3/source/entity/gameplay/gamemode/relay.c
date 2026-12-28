@@ -31,6 +31,7 @@
 #include <trigs.h>
 #include <gameplay.h>
 #include <gf_funcs.h>
+#include <vecmath.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -71,7 +72,6 @@ typedef struct
 	ENTITY *next_car[NUMBER_OF_TEAMS];
 } RELAY_DATA;
 
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern ENTITY *change_to_subject_transition_camera(ENTITY *director);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));

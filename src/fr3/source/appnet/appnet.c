@@ -34,6 +34,9 @@
 #include <netses.h>
 #include <ss_updt.h>
 #include <netrac.h>
+#include <netvar.h>
+#include <trkbase.h>
+#include <d3dcaps.h>
 
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
@@ -123,17 +126,9 @@ typedef struct
 
 extern int game_seed;		/* the seed of a second random number generator, see random.h */
 extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_track_database(void);
-extern char *get_network_player_name_setting(void);
 extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
 extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
-extern void initialise_network_variables(void);
-extern void deinitialise_network_variables(void);
-extern void reset_network_variables(void);
-extern int pack_network_variables(char *buffer, int unused);
 extern void unpack_network_variables(NETWORK_MESSAGE *header, char *buffer);
-extern void update_received_network_variables(int machine_id);
-extern void update_remote_network_variables(void);
 
 char *network_connection_type_names[] =
 {

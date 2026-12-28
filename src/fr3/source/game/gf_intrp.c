@@ -40,6 +40,8 @@
 #include <gameplay.h>
 #include <hscore.h>
 #include <mus.h>
+#include <langbase.h>
+#include <debugsys.h>
 
 #define NAME_LENGTH 32
 
@@ -161,10 +163,6 @@ enum
 	UI_OPTION_UNLOCKING_CHOICE,
 	UI_OPTION_ROUND_END_VIEW_REPLAY
 };
-
-extern void initialise_language_database(int language);
-extern void deinitialise_language_database(void);
-extern void debug_printf(const char *format, ...);
 
 static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr);
 static void interpret_ui_track_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr);

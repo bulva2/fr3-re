@@ -20,6 +20,9 @@
 #include <3djoint.h>
 #include <3dobjbuf.h>
 #include <3dobjtex.h>
+#include <vecmath.h>
+#include <3dvisib.h>
+#include <matmath.h>
 
 #define PI 3.14159265f
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -39,14 +42,7 @@
 #define CAMERA_FLASH_TIME 0.1f
 #define SHADOW_HEIGHT 1000.0f
 
-extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
-extern VECTOR get_position_3d_view_position(VECTOR position);
-extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern SCENE_SHADOW *get_object_3d_shadow(void);
-
-extern float vector_xz_plane_distance_function(VECTOR *v, VECTOR *plane);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *v1, VECTOR *v2);
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 
 void construct_track_sector_shadows(OBJECT_3D_INSTANCE *sector_object, OBJECT_3D_INSTANCE *shadow_caster, float heading, int count);
 void initialise_track_sector_occlusion(int player_index);

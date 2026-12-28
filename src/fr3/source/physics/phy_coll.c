@@ -29,6 +29,9 @@
 #include <spark.h>
 #include <physcube.h>
 #include <anysound.h>
+#include <vecmath.h>
+#include <trkbase.h>
+#include <3dvisib.h>
 
 #define LARGEST_FLOAT 3.402823466e+38f
 #define NUMBER_OF_SURFACE_TEXTURES 256
@@ -128,17 +131,10 @@ extern float rigid_body_delta_time;							/* the physics time step */
 extern float one_over_rigid_body_delta_time;							/* 1 / the time step */
 
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
-extern int get_number_of_track_surfaces(void);
 extern TEXTURE_SURFACE *get_database_track_texture_surface_data(int index);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern int get_3d_ground_elevation(VECTOR position, float *top, float *height, VECTOR *normal, void *terrain_cache);
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *v, float length);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern float vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
-extern float vector_xz_dot_product_function(VECTOR *a, VECTOR *b);
-extern float get_object_3d_radius(int scene_id);
 extern void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 extern void *start_vibration(int controller, int type, unsigned char looping);
 

@@ -14,9 +14,9 @@
 #include <ui_msgbx.h>
 #include <appnet.h>
 #include <texgraph.h>
+#include <gameobj.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern void *create_game_texture_graphic_from_collection(int pool, void *collection, char *name);
 extern void reset_net_menu_current_button(void);
 
 void net_search_screen_notify_function(UI_OBJECT *obj, int arg);

@@ -2,6 +2,8 @@
 #ifndef DB_GAME_H
 #define DB_GAME_H
 
+#include <linklist.h>
+
 #define GAMEPLAY_NAME_LENGTH 32
 
 typedef struct DATABASE_GAMEPLAY_STRUCT
@@ -25,5 +27,9 @@ typedef struct DATABASE_GAMEPLAY_STRUCT
 typedef DATABASE_GAMEPLAY_STRUCT DATABASE_GAMEPLAY;
 
 extern DATABASE_GAMEPLAY *get_database_gameplay_data(char *name);
+
+extern void initialise_gameplay_database(void);
+extern void deinitialise_gameplay_database(void);
+extern LINKED_LIST *get_gameplay_database(void);
 
 #endif

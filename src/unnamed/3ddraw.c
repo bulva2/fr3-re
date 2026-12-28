@@ -16,6 +16,7 @@
 #include <d3dstate.h>
 #include <3dobjbuf.h>
 #include <3dconstr.h>
+#include <3dobjdrw.h>
 
 #define MAXIMUM_TRANSLUCENT_OBJECTS 1024
 
@@ -35,11 +36,7 @@ extern float current_object_3d_surface_translucency;
 extern TRANSLUCENT_OBJECT *current_object_3d_translucent_surfaces;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern int get_object_3d_outcode(OBJECT_3D *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
-extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
-extern void set_3d_world_view_matrix(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position);
 extern void set_object_3d_instance_lights(void *light);
-extern void reset_object_3d_lights(void);
-extern void set_object_3d_culling_reversed(int flag);
 
 void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, OBJECT_3D_DATABASE_ENTRY *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position);
 void add_translucent_object(int outcode);

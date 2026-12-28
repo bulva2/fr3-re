@@ -15,6 +15,7 @@
 #include <gf_funcs.h>
 #include <savelist.h>
 #include <obj514.h>
+#include <carbase.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_COMPETITION_DRIVERS 6
@@ -40,7 +41,6 @@ typedef struct
 	int points;
 } COMPETITION_TABLE_ENTRY;
 
-extern LINKED_LIST *get_car_database(void);
 extern int compare_competition_stage_cars(ENTITY **a, ENTITY **b);
 extern int get_gameflow_race_results_race_completed_flag(int player);
 

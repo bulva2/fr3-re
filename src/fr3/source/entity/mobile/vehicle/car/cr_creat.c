@@ -31,6 +31,8 @@
 #include <partemit.h>
 #include <bh_game.h>
 #include <spline.h>
+#include <vecmath.h>
+#include <matmath.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -75,11 +77,6 @@ extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 extern object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number id, char *name);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern unsigned int pack_vector_direction(VECTOR vector);
-extern unsigned short pack_vector_magnitude(VECTOR vector, float minimum, float maximum);
-extern VECTOR unpack_vector(unsigned int direction, unsigned short magnitude, float minimum, float maximum);
-extern void convert_matrix_to_quaternion(VECTOR *rotation, VIEWPOINT *viewpoint);
 
 void initialise_car_tyre_grip(ENTITY *car_en);
 void initialise_car_features(ENTITY *car_en, int livery);

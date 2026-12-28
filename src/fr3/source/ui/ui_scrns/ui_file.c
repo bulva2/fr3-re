@@ -19,10 +19,10 @@
 #include <gf_funcs.h>
 #include <dirdraw.h>
 #include <competit.h>
+#include <debugsys.h>
+#include <langbase.h>
 
-extern void debug_printf(const char *format, ...);
 extern int get_gameflow_current_ui_module_type(void);
-extern wchar_t *get_text_with_number(int type, int number);
 extern void ui_repaint(void);
 
 void file_screen_notify_function(UI_OBJECT *obj, int arg);

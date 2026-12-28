@@ -10,6 +10,7 @@
 #include <ai_track.h>
 #include <model.h>
 #include <gd_funcs.h>
+#include <trkbase.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -27,8 +28,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_2,
 	CAR_CONTROL_TYPE_PLAYER = 5
 };
-
-extern float get_surface_type_wetness(int index);
 
 float get_ai_car_maximum_acceleration(ENTITY *car_en);
 float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count);

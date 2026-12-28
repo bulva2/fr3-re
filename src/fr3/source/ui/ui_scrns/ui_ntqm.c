@@ -20,8 +20,7 @@
 #include <netmat.h>
 #include <appnet.h>
 #include <gf_manag.h>
-
-extern LINKED_LIST *get_track_database(void);
+#include <trkbase.h>
 
 #define QUICK_MATCH_TEXT_LENGTH 256
 #define NUM_QUICK_MATCH_LINES 4

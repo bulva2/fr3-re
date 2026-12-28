@@ -4,4 +4,7 @@
 
 extern int texture_formats[11];		/* the Direct3D format of each texture format index */
 
+extern int initialise_texture_system(void);
+extern int get_texture_d3d_texture(int *p);
+
 #endif

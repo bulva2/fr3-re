@@ -13,6 +13,7 @@
 #include <ui_inter.h>
 #include <gf_funcs.h>
 #include <gd_funcs.h>
+#include <debugsys.h>
 
 #define CHEAT_CODE_LENGTH 10
 #define MAX_DRIVER_PROFILES 3
@@ -32,7 +33,6 @@ typedef struct CHEAT_DATA_STRUCT
 } cheat_data_struct;
 
 extern int get_gameflow_current_ui_module_type(void);
-extern void debug_printf(const char *format, ...);
 
 void game_cheat_events(void);
 void game_cheat_function(EVENT *ev);

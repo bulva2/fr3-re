@@ -20,6 +20,7 @@
 #include <tyremark.h>
 #include <screens.h>
 #include <3dskid.h>
+#include <vecmath.h>
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
 #define CLAMP(x, min, max) ((min) > (x) ? (min) : (x) > (max) ? (max) : (x))
@@ -161,9 +162,6 @@ typedef struct
 
 extern int texture_surface_types[];		/* the surface type of each texture */
 
-extern VECTOR *vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
 extern VECTOR get_track_light_direction(void);

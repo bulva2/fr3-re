@@ -8,14 +8,11 @@
 #include <debug.h>
 #include <rgb.h>
 #include <screen.h>
-#include <linklist.h>
 #include <gametype.h>
 #include <gamepool.h>
 #include <db_game.h>
-#include "../../database/db_car.h"
 #include <control.h>
 #include <dinput.h>
-#include <ev_push.h>
 #include <obj3d.h>
 #include <app3d.h>
 #include <matrix.h>
@@ -32,6 +29,7 @@
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
+#include <linklist.h>
 #include <inst3d.h>
 #include <3dobjvis.h>
 #include <3dsubobj.h>
@@ -44,6 +42,9 @@
 #include <3dobjid.h>
 #include <3dobjdb.h>
 #include <obj505.h>
+#include "../../database/db_car.h"
+#include <carbase.h>
+#include <uigraphc.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -158,13 +159,8 @@ UI_OBJECT *carname_object;
 
 extern ENV_3D *main_3d_env;
 
-extern LINKED_LIST *get_car_database(void);
-
-extern float get_car_database_car_performance(DATABASE_CAR *car_data, int type);
 extern DATABASE_CAR *get_competition_player_car(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
-extern void *get_key_c_graphic(void);
 extern void ui_player_two_events(void);
 extern NETWORK_SESSION *get_network_race_session(void);
 

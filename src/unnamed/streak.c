@@ -12,6 +12,7 @@
 #include <d3dstate.h>
 #include <dirdraw.h>
 #include <vshader.h>
+#include <vecmath.h>
 
 #define NUMBER_OF_STREAK_BUFFERS 8
 #define MAXIMUM_STREAK_VERTICES 3600
@@ -27,9 +28,6 @@ typedef struct
 	float u;
 	float v;
 } STREAK_VERTEX;
-
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
 void create_streak_buffers(void);
 void destroy_streak_buffers(void);

@@ -21,6 +21,8 @@
 #include <unlock.h>
 #include <gd_funcs.h>
 #include <competit.h>
+#include <listsys.h>
+#include <gf_funcs.h>
 
 #define NUM_COMPETITIONS 14
 #define UI_DATA_COMPETITION 7
@@ -28,11 +30,6 @@
 #define POPUP_BOX_NO 0x65
 #define HALO_BORDER 2.0f
 #define LINE_THICKNESS 0.004882f
-
-extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
-extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
-extern int get_last_ui_module_move_type(void);
-extern int get_gameflow_current_competition_id(void);
 
 void competition_select_notify_function(UI_OBJECT *obj, int arg);
 void competition_select_highlighted_function(UI_OBJECT *obj, int arg);

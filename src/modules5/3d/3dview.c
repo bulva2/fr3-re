@@ -9,13 +9,13 @@
 #include <matrix.h>
 #include <clip.h>
 #include <fog.h>
+#include <matmath.h>
+#include <3dvisib.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * PI / 180.0)
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern void get_4d_projection_matrix(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
-extern void initialise_3d_visibility_viewcone(void);
 extern void setup_environment_lights_in_scene(ENV_3D *env);
 
 float current_3d_viewangle_distance_conversion_factor;		/* never used; FR2's file has it */

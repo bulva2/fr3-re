@@ -12,6 +12,8 @@
 #include <vector.h>
 #include <3dcamera.h>
 #include <camera.h>
+#include <matmath.h>
+#include <vecmath.h>
 
 #define DEG(angle) ((angle) * 57.29578f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -35,10 +37,6 @@ typedef struct
 	float time_limit;
 	float time;
 } CAMERA_FOCUS_TIMER;
-
-extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
-extern void orthonormalize_3d_matrix(VIEWPOINT *attitude);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 
 void update_camera(ENTITY *camera_en, float time);
 void update_camera_control(ENTITY *camera_en);

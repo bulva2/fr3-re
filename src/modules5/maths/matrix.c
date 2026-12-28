@@ -5,11 +5,8 @@
 #include <debug.h>
 #include <vector.h>
 #include <matrix.h>
-
-extern void debug_printf(const char *format, ...);
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
+#include <vecmath.h>
+#include <debugsys.h>
 
 // FUNCTION: 0x429eb0
 void debug_log_matrix(char *string, VIEWPOINT *mat)

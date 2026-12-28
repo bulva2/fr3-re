@@ -31,13 +31,13 @@
 #include <unlock.h>
 #include <miscell.h>
 #include <texgraph.h>
+#include <trkbase.h>
+#include <carbase.h>
 
 #define NUM_TRACK_ROWS 1
 #define NUM_TRACK_COLUMNS 6
 #define UI_DATA_TRACK 0x44
 
-extern LINKED_LIST *get_track_database(void);
-extern int get_car_short_text_enum(int car_name_enum);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *x_size, float *y_size, int virtual_size);
 

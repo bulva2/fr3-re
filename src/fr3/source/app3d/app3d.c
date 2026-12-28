@@ -48,11 +48,7 @@ extern int application_model_detail;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
-extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, float t);
-extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void initialise_3d_system(void);
-extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *instance);
 extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
@@ -117,6 +113,8 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <ss_dt.h>
 #include <partsys.h>
 #include <camera.h>
+#include <vecmath.h>
+#include <3dvisib.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

@@ -21,6 +21,8 @@
 #include <soundeff.h>
 #include <line.h>
 #include <miscell.h>
+#include <trkbase.h>
+#include <listsys.h>
 
 #define TABLE_TEXT_LENGTH 64
 
@@ -49,9 +51,6 @@ typedef struct
 	UI_OBJECT *left_arrow;
 	UI_OBJECT *right_arrow;
 } FACTOR_BUTTON;
-
-extern LINKED_LIST *get_track_database(void);
-extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 
 void setup_high_score_list_boxes(void);
 void setup_high_score_buttons(void);

@@ -11,6 +11,7 @@
 #include <lines3d.h>
 #include <objinst.h>
 #include <3dobjbuf.h>
+#include <vecmath.h>
 
 typedef struct DEBUG_LINE
 {
@@ -31,8 +32,6 @@ typedef struct DEBUG_OBJECT
 	float alpha;
 	struct DEBUG_OBJECT *next;
 } DEBUG_OBJECT;
-
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 
 void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha);
 

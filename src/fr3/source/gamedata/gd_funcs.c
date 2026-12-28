@@ -28,6 +28,8 @@
 #include <savelist.h>
 #include <screens.h>
 #include <netrac.h>
+#include <carbase.h>
+#include <langbase.h>
 
 #define GAME_POOL_GAME_DATA 0x35
 #define NUM_ONLINE_RANKING_LEVELS 8
@@ -47,10 +49,7 @@ typedef struct ONLINE_STANDING_STRUCT
 } ONLINE_STANDING;
 
 extern void add_unlocking_list_to_save_list(void);
-extern LINKED_LIST *get_car_database(void);
-extern int get_number_of_items_in_car_database(void);
 extern int get_number_of_competitions(void);
-extern int get_current_language(void);
 extern void reset_user_defined_controls(int profile_index);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);

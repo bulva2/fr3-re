@@ -9,6 +9,9 @@
 #include <string.h>
 #include <unlock.h>
 #include <reward.h>
+#include <carbase.h>
+#include <trkbase.h>
+#include <savelist.h>
 
 #define NUMBER_OF_SHIELDS 8
 #define NUMBER_OF_TROPHIES 5
@@ -23,12 +26,9 @@ typedef struct
 	unsigned char *unlocking_array;
 } UNLOCKING_ITEM;
 
-extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_track_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern int get_number_of_competitions(void);
 extern int get_current_driver_profile_index(void);
-extern void add_to_save_list(void *data, char *name, int size, int instance);
 extern void set_driver_profile_driver_rating_points(void);
 extern void set_driver_profile_driver_rating(int x);
 extern void get_driver_rating_points(int x);

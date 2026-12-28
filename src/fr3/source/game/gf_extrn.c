@@ -34,6 +34,7 @@
 #include <gf_manag.h>
 #include <timeaccl.h>
 #include <mus.h>
+#include <listsys.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
@@ -48,7 +49,6 @@ extern void create_update_entities(void);
 extern void set_exit_race_outro_event(void);
 extern void set_show_static_wheels_flag(int a);
 extern int resume_music_track(void);
-extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 
 void start_race_outro(void);
 

@@ -11,14 +11,13 @@
 #include <ui_sys.h>
 #include "../fr3/source/database/db_car.h"
 #include <gd_funcs.h>
+#include <carbase.h>
 
 #define SHARED_GRAPHICS_POOL 0x38
 #define CAR_GRAPHICS_POOL 0x46
 #define ELEMENT_DATA(element) ((void *)((element) + 1))
 
 typedef void *CAR_LIVERY_GRAPHICS[MAX_CAR_LIVERIES];
-
-extern LINKED_LIST *get_car_database(void);
 
 CAR_LIVERY_GRAPHICS *car_livery_graphics;
 void *pc_key_c_graphic;
@@ -27,7 +26,6 @@ void *escape_graphic;
 void *car_matrix_collection;
 void *pc_graphics;
 
-extern int get_number_of_items_in_car_database(void);
 extern void set_texture_graphic_load_enabled(int flag);
 
 // FUNCTION: 0x4a4ed0

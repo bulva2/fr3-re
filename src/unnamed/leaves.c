@@ -8,6 +8,7 @@
 #include <vector.h>
 #include <3dview.h>
 #include <leaves.h>
+#include <vecmath.h>
 
 #define MAX_LEAF_AREAS 32
 #define NUMBER_OF_LEAVES 128
@@ -20,11 +21,6 @@
 /* adds a vector with an expression for each component; one statement */
 #define ADD_COMPONENTS(v, x_, y_, z_, w_) ((v).x += (x_), (v).y += (y_), (v).z += (z_), (v).w += (w_))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern float vector_xz_range(VECTOR *a, VECTOR *b);
-extern float vector_xz_sqr_range(VECTOR *a, VECTOR *b);
 
 void initialise_leaf_trail(void);
 void deinitialise_leaf_trail(void);

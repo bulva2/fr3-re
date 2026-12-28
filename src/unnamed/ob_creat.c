@@ -8,6 +8,7 @@
 #include <gamepool.h>
 #include <3dobjid.h>
 #include <spline.h>
+#include <matmath.h>
 
 /* The size of an object, as far as it is known. */
 typedef struct
@@ -16,7 +17,6 @@ typedef struct
 	float bottom;
 } OBJECT_BOUNDS;
 
-extern void get_3d_transformation_matrix_from_face_normal_and_heading_function(VIEWPOINT *result, VECTOR *normal, float heading);
 extern void set_track_object_light(char *object);
 extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, int unused2);
 extern void initialise_obstacle_entity(ENTITY *en);

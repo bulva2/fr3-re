@@ -75,7 +75,6 @@ extern void set_shader_bone_constants(OBJECT_3D_INSTANCE *instance);
 extern void set_object_3d_culling_reversed(int enabled);
 extern void draw_object_3d_triangles(int first_vertex, int number_of_vertices, int first_index, int number_of_indices);
 extern int geometry_uses_fixed_pipeline(OBJECT_3D *geometry);
-extern GEOMETRY_SURFACE *get_free_geometry_surface(void);
 extern void set_geometry_buffers(OBJECT_3D_DATABASE_INFO *database, OBJECT_3D *geometry, int *second_texture_stage, int *third_texture_stage);
 extern int set_geometry_shader_buffers(OBJECT_3D *geometry);
 extern void set_d3d_emissive_material(RGB_COLOUR emissive);

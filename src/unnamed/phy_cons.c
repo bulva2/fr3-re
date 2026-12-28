@@ -7,6 +7,7 @@
 #include <vector.h>
 #include <matrix.h>
 #include <physics.h>
+#include <vecmath.h>
 
 typedef struct
 {
@@ -71,8 +72,6 @@ typedef struct
 	float damping[10];
 	float extension[5];
 } PHYSICS_CONSTRAINT;
-
-extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *vector, float magnitude);
 
 int physics_constraints_active = 0;
 LINKED_LIST *physics_constraints = 0;

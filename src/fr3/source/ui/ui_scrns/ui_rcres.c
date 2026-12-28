@@ -13,12 +13,11 @@
 #include <ui_object.h>
 #include <ui_attrs.h>
 #include <ui_sys.h>
-#include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <hud.h>
 #include <gf_funcs.h>
 #include <gd_funcs.h>
-#include <hud.h>
 #include <netrac.h>
 #include <uigraphc.h>
 

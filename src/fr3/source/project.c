@@ -29,6 +29,9 @@
 #include <gameloop.h>
 #include <3dobjtex.h>
 #include <partsys.h>
+#include <debugsys.h>
+#include <d3dcaps.h>
+#include <gameobj.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -56,10 +59,6 @@ extern int music_system_active;
 
 extern void set_speech_system_active(int active);
 extern void initialise_speech_system(void);
-extern void set_debug_box_mode(int mode);
-extern void set_debug_overlay_mode(int mode);
-extern void initialise_debug_system(int log_enabled);
-extern void suppress_debug_log_timing_info(int flag);
 extern void deinitialise_timer(void);
 extern void seed_random_number_generator(void);
 extern void initialise_game_seed(void);
@@ -70,11 +69,8 @@ extern void set_maximum_local_players(int value);
 extern void initialise_input_system(int devices);
 extern void set_fpu_precision_53(void);
 extern void initialise_floating_point(void);
-extern void get_network_port_setting(void);
-extern void get_network_interface_setting(void);
 extern void set_network_default_port(void);
 extern void set_network_interface_address(void);
-extern void initialise_game_memory_pools(void);
 extern void set_texture_graphic_current_usage(int x);
 extern void display_boot_screen(void *directory, char *name);
 extern void wait_boot_screen(float minimum_time, float maximum_time);

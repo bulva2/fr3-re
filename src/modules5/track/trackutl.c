@@ -17,6 +17,7 @@
 #include <3dobjdb.h>
 #include <3dobjvb.h>
 #include <3dobjtex.h>
+#include <3dobjdrw.h>
 
 #define NUMBER_OF_TRACK_TEXTURE_COUNTERS 8
 #define OBJECT_3D_ID_NUMBER(id) ((unsigned int)(id) >> 16)
@@ -29,7 +30,6 @@ extern int get_object_3d_number_of_texture_transformations(object_3d_id_number i
 extern object_3d_id_number *get_object_3d_texture_transformation_ids(object_3d_id_number id);
 extern TEXTURE **get_object_3d_opaque_texture_list(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int *count);
 extern TEXTURE **get_object_3d_translucent_texture_list(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int *count);
-extern void set_object_3d_track_specular_colour(RGB_COLOUR colour);
 
 void preload_texture_list(TEXTURE_LIST *list, char *name);
 void preload_track_textures(void);

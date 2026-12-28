@@ -13,8 +13,8 @@
 #include <hud.h>
 #include <debugdrw.h>
 #include <draw3d.h>
+#include <listsys.h>
 
-extern void set_linked_list_allowed_to_traverse_flag(LINKED_LIST *linked_list, int flag);
 extern void draw_application_2d_scene(void);
 extern void ui_repaint(void);
 

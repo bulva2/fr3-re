@@ -20,6 +20,8 @@
 #include <dirdraw.h>
 #include <vshader.h>
 #include <partsys.h>
+#include <3dvisib.h>
+#include <vecmath.h>
 
 #define NUMBER_OF_PARTICLE_BUFFERS 16
 #define MAXIMUM_PARTICLE_VERTICES 9000
@@ -98,10 +100,6 @@ typedef struct RENDER_EMITTER
 extern PARTICLE_ANIM_FUNCTION particle_anim_functions[];
 extern double depth_multiplier;
 extern double depth_add;
-
-extern VECTOR get_position_3d_view_position(VECTOR position);
-extern int is_3d_sphere_visible(VECTOR position, float radius);
-extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *a, VECTOR *b, float interpolant);
 
 void create_particle_buffers(void);
 void destroy_particle_buffers(void);

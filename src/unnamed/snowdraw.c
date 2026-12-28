@@ -14,6 +14,7 @@
 #include <d3dstate.h>
 #include <dirdraw.h>
 #include <vshader.h>
+#include <3dvisib.h>
 
 #define NUMBER_OF_SNOW_BUFFERS 8
 #define MAXIMUM_SNOW_VERTICES 3600
@@ -34,8 +35,6 @@ typedef struct
 
 extern double depth_multiplier;
 extern double depth_add;
-
-extern VECTOR get_position_3d_view_position(VECTOR position);
 
 void create_snow_buffers(void);
 void destroy_snow_buffers(void);

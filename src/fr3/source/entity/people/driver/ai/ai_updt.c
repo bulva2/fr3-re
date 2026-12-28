@@ -10,8 +10,7 @@
 #include <bh_highl.h>
 #include <bh_game.h>
 #include <cr_updt.h>
-
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
+#include <vecmath.h>
 
 void combine_and_finalise_ai_input(ENTITY *car_en, AI_ACTION *actions);
 

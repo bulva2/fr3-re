@@ -4,10 +4,9 @@ when the device is lost. Names are ours. */
 #include <string.h>
 #include <math.h>
 #include <windows.h>
+#include <memalloc.h>
 #include <debug.h>
 #include <dxerror.h>
-#include <memalloc.h>
-#include <safemem.h>
 #include <maths.h>
 #include <fpu.h>
 #include <colour.h>
@@ -15,14 +14,13 @@ when the device is lost. Names are ours. */
 #include <vertex.h>
 #include <d3dwrap.h>
 #include <textsys.h>
-#include <pshader.h>
+#include <d3dflush.h>
 #include <appset.h>
 #include <d3dinfo.h>
 #include <d3d9.h>
 #include <d3dcaps.h>
 #include <dialog.h>
 #include <d3d.h>
-#include <d3dflush.h>
 #include <vshader.h>
 #include <ui_sys.h>
 
@@ -52,9 +50,6 @@ extern D3D_OBJECT *(__stdcall *Direct3DCreate9_function)(int version);
 extern int call_in_main_thread(int (*function)(LPARAM arg), LPARAM arg);
 extern void initialise_screens(void);
 extern void clear_psd_layers(void);
-extern void read_d3d_capabilities(void);
-extern void check_d3d_formats(void);
-extern unsigned int get_renderer_type(void);
 extern void begin_d3d_statistics(int a);
 extern void end_d3d_statistics(int a);
 extern void clear_render_target(RGB_COLOUR colour);

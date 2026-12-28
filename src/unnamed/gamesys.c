@@ -35,21 +35,17 @@
 #include <save.h>
 #include <controls.h>
 #include <timeaccl.h>
+#include <langbase.h>
+#include <listsys.h>
+#include <gameobj.h>
 
-extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
 extern void deinitialise_entity_system(void);
-extern void deinitialise_game_memory_pools(void);
-extern void deinitialise_language_database(void);
-extern void deinitialise_linked_list_system(void);
 extern void deinitialise_ui_objects(void);
 extern void deinitialise_ui_system(void);
-extern void free_language_database(void);
 extern void initialise_application_databases(void);
 extern void initialise_application_file_tag_system(void);
 extern void initialise_entity_system(int number_of_entities);
-extern void initialise_language_database(int language);
-extern void initialise_linked_list_system(void);
 extern void initialise_ui_objects(void);
 extern void initialise_ui_system(int num_ui_objects);
 extern void load_controller_database(const char *filename);

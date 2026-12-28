@@ -9,14 +9,13 @@
 #include <vector.h>
 #include <matrix.h>
 #include <ghost.h>
+#include <matmath.h>
+#include <vecmath.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-extern void convert_quaternion_to_matrix(VIEWPOINT *viewpoint, VECTOR *rotation);
-extern void convert_matrix_to_quaternion(VECTOR *rotation, VIEWPOINT *viewpoint);
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
-extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 
 static void start_ghost_playback_key(ENTITY *en);
 void record_ghost_key(ENTITY *en);

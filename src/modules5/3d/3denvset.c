@@ -3,8 +3,7 @@
 #include <string.h>
 #include <rgb.h>
 #include <3dview.h>
-
-extern void get_3d_transformation_heading_pitch_matrix(MATRIX4 *matrix, float heading, float pitch);
+#include <matmath.h>
 
 ENV_3D *active_3d_environment = 0;
 

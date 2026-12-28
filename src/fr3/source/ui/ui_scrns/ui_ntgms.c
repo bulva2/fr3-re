@@ -16,8 +16,8 @@
 #include <netmat.h>
 #include <netses.h>
 #include <ui_init.h>
+#include <trkbase.h>
 
-extern LINKED_LIST *get_track_database(void);
 extern RGB_COLOUR ui_text_colour;
 
 #define NUM_NET_GAMES_BUTTONS 5

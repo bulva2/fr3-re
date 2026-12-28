@@ -17,6 +17,7 @@
 #include <gd_funcs.h>
 #include <line.h>
 #include <miscell.h>
+#include <trkbase.h>
 
 #define NUM_SKILLS 4
 #define NUM_POSITIONS 5
@@ -26,9 +27,6 @@
 #define SKILL_WHEEL_SPIN 3
 #define LINE_THICKNESS 0.001041f
 #define FEET_PER_METRE 3.28084f
-
-extern LINKED_LIST *get_track_database(void);
-extern int get_number_of_items_in_track_database(void);
 
 void driver_highscores_notify_function(UI_OBJECT *obj, int arg);
 void driver_highscores_highlighted_function(UI_OBJECT *obj, int arg);

@@ -18,7 +18,6 @@
 #include <gd_funcs.h>
 #include <gf_funcs.h>
 
-extern LINKED_LIST *get_gameplay_database(void);
 extern void a_message_box_with_function(wchar_t *text, void (*function)(void));
 
 #define NUM_CMODE_BUTTONS 12

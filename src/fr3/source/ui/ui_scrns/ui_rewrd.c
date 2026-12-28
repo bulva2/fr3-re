@@ -27,6 +27,9 @@
 #include <gd_funcs.h>
 #include <3dobjid.h>
 #include <texgraph.h>
+#include <carbase.h>
+#include <trkbase.h>
+#include <db_game.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -37,9 +40,6 @@
 
 extern int main_screen;
 extern float frame_time;
-extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_track_database(void);
-extern LINKED_LIST *get_gameplay_database(void);
 extern int all_asynchronous_file_loading_finished(void);
 extern void update_asynchronous_file_system(int allow_new_file_load);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);

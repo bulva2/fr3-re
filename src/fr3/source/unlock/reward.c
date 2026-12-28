@@ -28,7 +28,6 @@
 extern DATABASE_CAR *get_database_car_data(char *name);
 extern DATABASE_COMPETITION *get_database_competition_data(char *name);
 extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_gameplay_database(void);
 extern int get_number_of_items_in_car_database(void);
 extern int get_number_of_competitions(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);

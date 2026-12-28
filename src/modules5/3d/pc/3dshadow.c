@@ -20,6 +20,8 @@
 #include <screens.h>
 #include <3dobjvb.h>
 #include <3dobjtex.h>
+#include <d3dcaps.h>
+#include <3dobjdrw.h>
 
 #define NO_TEXTURE 0xffff
 #define SHADOW_VERTEX_FORMAT 0x444			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX4 */
@@ -46,9 +48,6 @@ extern VECTOR vertex_shader_constants[];
 extern VIEWPOINT object_3d_projection_matrix;
 extern TEXTURE *current_object_3d_texture;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
-
-extern int get_renderer_type(void);
-extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 
 void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR *light_direction, float strength, float fade);
 void set_shadow_vertices(SHADOW_VERTEX *vertices, float width, float height, float offset, float u, float v, RGB_COLOUR colour);

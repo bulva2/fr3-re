@@ -30,6 +30,8 @@
 #include <3dconstr.h>
 #include <3djoint.h>
 #include <trackpt.h>
+#include <vecmath.h>
+#include <d3dcaps.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -85,8 +87,6 @@ struct TRACK_BOUNDARY_LINE
 
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1,
 	float *distance2);
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void reset_3d_ground_elevation_system(void);
 extern void build_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void destroy_track_sector_quadtree(TRACK_SECTOR *sector);
@@ -107,8 +107,6 @@ void initialise_track_light_flares(void);
 void initialise_track_leaf_areas(void);
 
 int track_particle_effects_enabled = 1;
-
-extern unsigned int get_renderer_type(void);
 
 // FUNCTION: 0x45e810
 void set_track_particle_effects_enabled(int enabled)

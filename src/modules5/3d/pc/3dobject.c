@@ -9,12 +9,11 @@
 #include <rgb.h>
 #include <3denvset.h>
 #include <d3dwrap.h>
+#include <d3dinfo.h>
 #include <3dview.h>
 #include <3dobject.h>
-#include <d3dinfo.h>
 #include <3dgeobuf.h>
 #include <safemem.h>
-#include <asyncf.h>
 #include <d3d9.h>
 #include <memalloc.h>
 

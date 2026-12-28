@@ -11,6 +11,7 @@
 #include <ob_ents.h>
 #include <obj514.h>
 #include <ai_track.h>
+#include <vecmath.h>
 
 enum
 {
@@ -22,7 +23,6 @@ enum
 	TRIGS_TYPE_TARGET_POINT
 };
 
-extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern int compare_trigger_values(ENTITY **a, ENTITY **b);
 extern void insert_trigs_entity_into_update_list(ENTITY *en);
 

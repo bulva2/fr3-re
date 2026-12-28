@@ -14,13 +14,12 @@
 #include <gametype.h>
 #include <parser.h>
 #include "../database/db_car.h"
+#include <carbase.h>
 
 #define GAME_POOL_DIFFICULTY 0x24
 #define GAME_POOL_PARSER 0x35
 #define NAME_LENGTH 32
 #define TRACK_NAME_LENGTH 16
-
-extern LINKED_LIST *get_car_database(void);
 
 void round_time(float *time);
 float scale_time(float time, int difficulty);

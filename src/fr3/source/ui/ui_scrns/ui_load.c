@@ -15,6 +15,8 @@
 #include <at428ec0.h>
 #include <transit.h>
 #include <texgraph.h>
+#include <gameobj.h>
+#include <langbase.h>
 
 #define LOADING_SCREEN_MEMORY_POOL 0x46
 #define NUMBER_OF_LOADING_BARS 9
@@ -23,8 +25,6 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *width, float *height, int screen_type);
-extern void *create_game_texture_graphic_from_collection(int pool, void *collection, char *name);
-extern int get_language_database_initialised(void);
 
 UI_OBJECT *loading_screen = 0;
 void *loading_screen_graphics = 0;

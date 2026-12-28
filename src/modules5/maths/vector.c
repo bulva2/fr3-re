@@ -4,8 +4,7 @@
 #include <math.h>
 #include <vector.h>
 #include <matrix.h>
-
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
+#include <vecmath.h>
 
 #define SAFE_DIVIDE(a, b) ((b) != 0.0f ? (a) / (b) : (a))
 #define VECTOR_ADD(result, a, b) \

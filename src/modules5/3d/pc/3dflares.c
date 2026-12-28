@@ -20,6 +20,7 @@
 #include <matrix.h>
 #include <vshader.h>
 #include <dirdraw.h>
+#include <3dvisib.h>
 
 #define FLARE_VERTEX_FORMAT 0x144			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
 #define NUMBER_OF_FLARE_TYPES 5
@@ -92,7 +93,6 @@ extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
 extern int set_d3d_render_state_without_flush(int state, unsigned long value);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
-extern void get_position_3d_relative_position(VECTOR *position, VECTOR *relative_position);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 
 void create_3d_flare_buffers(void);

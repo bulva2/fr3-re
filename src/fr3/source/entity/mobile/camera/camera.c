@@ -20,6 +20,7 @@
 #include <hud.h>
 #include <3dconstr.h>
 #include <dt_sub.h>
+#include <vecmath.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * 0.0174532924f)
@@ -67,8 +68,6 @@ char *camera_level_type_names[] =
 };
 
 extern float game_delta_time;
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
 CAMERA_VIEWPORT get_camera_viewport(ENTITY *camera_en);
 VECTOR get_camera_focus_position(ENTITY *camera_en);

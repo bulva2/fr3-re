@@ -11,6 +11,7 @@
 #include <d3dwrap.h>
 #include <3dskid.h>
 #include <matrix.h>
+#include <3dvisib.h>
 
 #define MAXIMUM_TYREMARKS 800
 #define MAXIMUM_TYREMARK_SECTORS 100
@@ -37,8 +38,6 @@ MATRIX4 outcode_vp;
 TYREMARK *tyremark_sector_list[MAXIMUM_TYREMARK_SECTORS];
 
 extern MATRIX4 visibility_view_vp;
-
-extern void get_position_3d_relative_position(VECTOR *position, VECTOR *r);
 
 void prepare_tyremark_outcode_matrix(void);
 int get_tyremark_outcode(TYREMARK *bounds, int *outcode);

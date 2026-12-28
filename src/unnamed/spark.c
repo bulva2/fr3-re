@@ -8,6 +8,7 @@
 #include <vector.h>
 #include <streak.h>
 #include <matrix.h>
+#include <vecmath.h>
 
 #define NUMBER_OF_SPARKS 600
 #define SPARK_LIFETIME 2.0f
@@ -24,9 +25,6 @@
 #define RANDOM_FLOAT() (RANDOM_NUMBER() * (1.0f / 32767.0f))
 #define RANDOM_SIGNED_FLOAT() ((RANDOM_NUMBER() - 0x4000) * (1.0f / 16384.0f))
 #define RANDOM_RANGE(from, to) (RANDOM_FLOAT() * ((to) - (from)) + (from))
-
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
 void reset_sparks(void);
 

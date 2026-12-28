@@ -14,6 +14,7 @@
 #include <ai_track.h>
 #include <spline.h>
 #include <obj081.h>
+#include <vecmath.h>
 
 #define GAME_POOL_TRACK 2
 #define MAX_FILENAME_LENGTH 256
@@ -38,10 +39,6 @@
 	VECTOR_SCALE(p, do_not_use_externd_ai_track->normals[index], offset); \
 	VECTOR_ADD(p, do_not_use_externd_ai_track->positions[index])
 
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern float vector_xz_range(VECTOR *a, VECTOR *b);
-extern float vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern int get_2d_distance_and_intercept_of_point_and_line(VECTOR *a, VECTOR *b, VECTOR *point, VECTOR *intercept, float *distance);
 extern int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *ground_cache);
 

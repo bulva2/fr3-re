@@ -11,6 +11,8 @@
 #include <memcard.h>
 #include <pack.h>
 #include <savelist.h>
+#include <langbase.h>
+#include <debugsys.h>
 
 #define SAVE_MEMORY_POOL 65
 #define NUMBER_OF_SAVE_TYPES 2
@@ -34,9 +36,6 @@ typedef struct SAVE_STRUCT
 	int file_size;
 	PACK_DATA pack_data;
 } SAVE_STRUCT;
-
-extern wchar_t *get_text_with_number(int type, int number);
-extern void debug_printf(const char *format, ...);
 
 int save_get_free_blocks(int port);
 int calculate_game_save_size(int save_type);

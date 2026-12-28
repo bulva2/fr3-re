@@ -44,6 +44,9 @@
 #include <camera.h>
 #include <partsys.h>
 #include <timeaccl.h>
+#include <3dobjdrw.h>
+#include <3dvisib.h>
+#include <d3dcaps.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -57,18 +60,11 @@ extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
 extern void *main_3d_env;
 
-extern unsigned int get_renderer_type(void);
 extern void draw_3d_horizon_object(object_3d_id_number id);
-extern VECTOR get_position_3d_view_position(VECTOR position);
-extern float get_object_3d_radius(object_3d_id_number id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void flush_rendering_system(void);
 extern void wait_rendering_system(void);
-extern void set_object_3d_unread_flag_a(int enabled);
-extern void set_object_3d_unread_flag_j(int enabled);
-extern void set_object_3d_track_speculars_enabled(int enabled);
-extern void set_object_3d_unread_flag_b(int enabled);
 extern void set_current_3d_flare_list(void *flare_list);
 extern void set_track_light_settings(void *lights);
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);

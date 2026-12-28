@@ -32,6 +32,10 @@
 #include <vibrate.h>
 #include <spline.h>
 #include <joystick.h>
+#include <vecmath.h>
+#include <matmath.h>
+#include <trkbase.h>
+#include <stubs40c8f0.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -88,7 +92,6 @@ typedef void (*GAMEPLAY_FUNCTION)(ENTITY *car_en);
 
 extern PHYSICS_DATA car_states[];
 extern int texture_surface_types[];							/* the surface type of each texture */
-extern int get_current_track_surface_type(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *terrain_cache);
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
@@ -108,19 +111,12 @@ extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *v, float length);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
-extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern float game_delta_time;
 extern float *get_database_control_wheel_angle_array(DATABASE_CONTROL *control, float *speed);
 extern float *get_database_control_steering_angle_array(DATABASE_CONTROL *control, float *speed);
 extern float *get_database_control_steering_speed_array(DATABASE_CONTROL *control, float *speed);
 extern float *get_database_control_dpad_input_array(DATABASE_CONTROL *control);
 extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control);
-extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
-extern void memory_stub_2(int controller);
 
 /* Tuning. */
 float model_minimum_grip_ratio = 0.5f;

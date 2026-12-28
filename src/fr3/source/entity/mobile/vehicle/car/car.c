@@ -32,6 +32,7 @@
 #include <appnet.h>
 #include <netses.h>
 #include <drafting.h>
+#include <vecmath.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -78,7 +79,6 @@ extern float rigid_body_delta_time;
 extern void record_ghost_key(ENTITY *ghost_en);
 extern int compare_car_interpolants(ENTITY **a, ENTITY **b);
 extern int compare_car_race_positions(ENTITY **a, ENTITY **b);
-extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
 
 void animate_spoiler(ENTITY *car_en, float time);
 void animate_suspension(ENTITY *en, int loop, float wheel_heading, float wheel_camber, float position, DATABASE_TYRE *tyre_data);

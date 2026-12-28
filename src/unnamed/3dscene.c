@@ -19,6 +19,8 @@
 #include <3dobjbuf.h>
 #include <3dsubobj.h>
 #include <fog.h>
+#include <3dobjdrw.h>
+#include <3dvisib.h>
 
 extern VIEWPOINT *visual_3d_vp;
 extern int rendering_mode;
@@ -28,10 +30,6 @@ int perspective_projection = 1;
 int scene_unread_value = 0;
 extern int last_number_of_objects_drawn;
 extern int current_number_of_objects_drawn;
-
-extern void initialise_3d_visibility_viewcone(void);
-extern void set_object_3d_projection_matrices(int system);
-extern void set_object_3d_cull_mode(int mode);
 
 SCENE_SHADOW scene_shadows[64];
 VIEWPOINT start_3d_vp;

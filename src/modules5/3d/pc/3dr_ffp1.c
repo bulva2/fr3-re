@@ -15,6 +15,7 @@
 #include <3dgeobuf.h>
 #include <3dobjvb.h>
 #include <vshader.h>
+#include <3dobjdrw.h>
 
 #define NO_TEXTURE 0xffff
 #define SOLID_ALPHA 0.99f
@@ -63,16 +64,6 @@ extern TEXTURE *vb_specular_texture;
 extern RGB_COLOUR sys_col_black;
 
 extern void set_d3d_pipeline_type(int a);
-extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
-extern void set_shader_colour_constants(void);
-extern void set_shader_reflection_constants(void);
-extern void set_d3d_reflection_material(void);
-extern void set_shader_specular_constants(void);
-extern VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_INSTANCE *instance, int transform);
-extern void set_object_3d_texture_transforms(OBJECT_3D_INSTANCE *instance, int fixed_function);
-extern void set_shader_bone_constants(OBJECT_3D_INSTANCE *instance);
-extern void set_object_3d_culling_reversed(int enabled);
-extern GEOMETRY_SURFACE *get_free_geometry_surface(void);
 extern void set_d3d_emissive_material(RGB_COLOUR emissive);
 extern void set_d3d_material(RGB_COLOUR diffuse, RGB_COLOUR specular);
 extern void set_d3d_light(VECTOR *ambient, VECTOR *diffuse, VECTOR *direction);

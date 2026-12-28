@@ -33,6 +33,9 @@
 #include <stubs40c8f0.h>
 #include <timeaccl.h>
 #include <joystick.h>
+#include <matmath.h>
+#include <vecmath.h>
+#include <listsys.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -79,15 +82,6 @@ extern void *create_3d_ground_elevation_cache(MEMORY_POOL pool);
 extern void destroy_3d_ground_elevation_cache(MEMORY_POOL pool, void *terrain_cache);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *terrain_cache);
-extern void get_3d_transformation_matrix_from_face_normal_and_heading_function(VIEWPOINT *result, VECTOR *normal, float heading);
-extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
-extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
-extern void orthonormalize_3d_matrix(VIEWPOINT *attitude);
-extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *v, float length);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
-extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern PHYSICS_POINT_MASS *get_database_body_point_mass_list(DATABASE_BODY *body);
 extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body);
 extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);

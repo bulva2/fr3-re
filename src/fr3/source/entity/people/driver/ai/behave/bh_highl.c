@@ -15,6 +15,7 @@
 #include <model.h>
 #include <director.h>
 #include <spline.h>
+#include <vecmath.h>
 
 #define PI 3.1415926535897932f
 #define TWO_PI (2.0f * PI)
@@ -42,8 +43,6 @@ typedef enum
 } HANDBRAKE_TURN_TYPES;
 
 extern float rigid_body_delta_time;							/* the physics time step */
-
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 
 int behave_pullback(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 int behave_return_to_racing_line(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);

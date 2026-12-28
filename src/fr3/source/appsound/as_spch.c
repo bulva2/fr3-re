@@ -12,6 +12,7 @@
 #include <ui_msgbx.h>
 #include <replay.h>
 #include <gd_funcs.h>
+#include <langbase.h>
 
 #define SPEECH_FILENAME_LENGTH 256
 
@@ -65,8 +66,6 @@ typedef struct
 	int language;
 	char *name;
 } SPEECH_LANGUAGE;
-
-extern int get_current_language(void);
 
 SPEECH_LANGUAGE speech_languages[] =
 {

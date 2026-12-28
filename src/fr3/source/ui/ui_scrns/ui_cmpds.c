@@ -45,7 +45,6 @@ enum
 };
 
 extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_gameplay_database(void);
 
 void initialise_competition_details_accept(void);
 void hide_competition_details_table(void);

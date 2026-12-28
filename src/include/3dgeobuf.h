@@ -135,4 +135,6 @@ extern void ffp2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3
 extern void vps1_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3D_INSTANCE *instance);
 extern void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3D_INSTANCE *instance);
 
+extern GEOMETRY_SURFACE *get_free_geometry_surface(void);
+
 #endif

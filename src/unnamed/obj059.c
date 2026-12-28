@@ -3,8 +3,7 @@
 #include <fpu.h>
 #include <d3d.h>
 #include <dirdraw.h>
-
-extern void initialise_texture_system(void);
+#include <textsys.h>
 
 // FUNCTION: 0x41bd40
 int initialise_graphics_system(void)

@@ -24,6 +24,7 @@
 #include "../fr3/source/database/surface.h"
 #include <model.h>
 #include <inst3d.h>
+#include <listsys.h>
 
 #define GAME_POOL_SOUND 0x43
 #define MAXIMUM_SOUND_PLAYERS 2
@@ -98,8 +99,6 @@ typedef struct
 	SOUND_BANK generic_engine_bank;
 	CAR_SOUND *cars[MAXIMUM_SOUND_CARS];
 } CAR_SOUNDS;
-
-extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 
 SURFACE_SOUND *get_surface_sound(int surface_type);
 void update_car_tyre_sounds(CAR_SOUND *sound);

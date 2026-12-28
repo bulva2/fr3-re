@@ -7,10 +7,8 @@
 #include <debug.h>
 #include <ev_push.h>
 #include <game.h>
-#include <gd_funcs.h>
 #include <gf_extrn.h>
 #include <gf_funcs.h>
-#include <linklist.h>
 #include <mus.h>
 #include <netgame.h>
 #include <network.h>
@@ -18,19 +16,20 @@
 #include <soundgrp.h>
 #include <soundtrk.h>
 #include <ui_inter.h>
-
-#include "../database/db_car.h"
 #include <replay.h>
 #include <reward.h>
 #include <physics.h>
 #include <ui_funcs.h>
 #include <gf_main.h>
 #include <appnet.h>
+#include <linklist.h>
 #include <gameflow.h>
 #include <netmem.h>
 #include <net.h>
 #include <sndload.h>
 #include <gameloop.h>
+#include "../database/db_car.h"
+#include <listsys.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -97,7 +96,6 @@ extern void update_competition_table(void);
 extern void set_up_competition_race(void);
 
 extern LINKED_LIST *get_car_database(void);
-extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 extern void set_asynchronous_file_mode(void (*function)(float time));
 extern int get_ui_error_screen_drawable(void);
 extern void set_texture_graphic_time_function(void (*function)(float time));

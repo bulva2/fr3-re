@@ -41,6 +41,9 @@
 #include <cr_dstry.h>
 #include <netmem.h>
 #include <ghost.h>
+#include <listsys.h>
+#include <carbase.h>
+#include <trkbase.h>
 
 #define GAME_POOL_RACE 0x17
 #define GAME_POOL_OBSTACLE_OBJECTS 0x28
@@ -70,10 +73,6 @@ enum
 	TRIGS_TYPE_GATE_MAIN
 };
 
-extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
-extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_gameplay_database(void);
-extern LINKED_LIST *get_track_database(void);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);

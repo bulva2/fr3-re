@@ -7,24 +7,23 @@
 #include <rgb.h>
 #include <screen.h>
 #include <linklist.h>
-#include "../../database/db_car.h"
 #include <parser.h>
 #include <as_spch.h>
 #include <snd_init.h>
 #include <translat.h>
 #include <frametime.h>
 #include <ui_object.h>
-#include <ui_attrs.h>
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
-#include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <unlock.h>
 #include <gd_funcs.h>
+#include <ui_attrs.h>
 #include <texgraph.h>
 #include <gf_funcs.h>
+#include "../../database/db_car.h"
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 

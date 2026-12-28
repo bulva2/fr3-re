@@ -18,6 +18,7 @@
 #include <gd_funcs.h>
 #include <gf_funcs.h>
 #include <joystick.h>
+#include <debugsys.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -43,8 +44,6 @@ typedef struct
 	UI_OBJECT *level_background;
 	UI_OBJECT *marker;
 } WHEEL_SLIDER;
-
-extern void debug_printf(const char *format, ...);
 
 void wheel_screen_notify_function(UI_OBJECT *obj, int arg);
 void wheel_button_highlighted_function(UI_OBJECT *obj, int arg);
