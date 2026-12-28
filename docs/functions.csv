@@ -1871,7 +1871,7 @@ address,size,name,status,score
 0x00466f10,79,get_3d_ground_last_elevation_system_texture,matching,100.00
 0x00466f60,1869,get_3d_ground_last_elevation_vertex_colour,matching,100.00
 0x004676b0,57,validate_3d_ground_elevation_cache_system,matching,100.00
-0x004676f0,1538,get_3d_ground_elevation,nonmatching,87.74
+0x004676f0,1538,get_3d_ground_elevation,matching,100.00
 0x00467d00,57,get_point_colour_size,matching,100.00
 0x00467d40,461,point_inside_xz_triangle_strip_top,matching,100.00
 0x00467f10,38,initialise_track_racing_line_system,matching,100.00

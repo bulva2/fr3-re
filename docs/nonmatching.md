@@ -141,6 +141,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | model.c `model_input_system` (0x50d7a0) | 27 of 35 variables in the wrong slot | plain `CLAMP` and `MAX` stored straight through the pointer or member (`*gear = CLAMP(*gear, -1, ...)`, `*accelerator = MAX(...)`) without `result_` locals; the clutch test joined with `\|\|`, working branch first; `inc` and `temp` in their blocks; FR2's `signed_resolution` and `unsigned_resolution` for 127 and 255, and each position scaled in place (`accelerator_position *= unsigned_resolution;`) |
 | trackele.c `get_3d_ground_last_elevation_vertex_colour` (0x466f60) | 139 instructions, slots and some registers | FR2's structure with a single return: `if (cache->object && cache->surface) { ...; if (geometry->flags & GEOMETRY_HAS_COLOURS) { ... } } return vertex_colour;`, which gives `vertex_colour` one use less than the colours. In all three sections the three colours are read before the interpolant, and the clamped values have locals of their own (`red_limited = CLAMP(red, 0.0f, 255.0f);`). The scopes come from a search (`source uncertain`) |
 | 3dclip.c `insert_hither_specular_vertex`, `insert_yonder_specular_vertex` (0x44a220, 0x44a710) | 94 instructions each; two 8-byte slots for the conversion temps in the wrong places | as their plain twins: the start value first in x, y, u, v and `t` assigned in the body. Then `fog_value = fog_delta * t + fog;` without the `(float)` the others have, `product = vertex->y * vertex->q; vertex->j -= product;`, and the additions of the bias spread between the other lines. The last three are `source uncertain`: they decide the order of the temps, and a regular order doesn't match |
+| trackele.c `get_3d_ground_elevation` (0x4676f0) | 29 instructions: slots, and `x_step`/`z_step` in each other's registers | all locals of the triangle part at function scope except `quadtree`, a new declaration order, and one more use of `colours` that leaves no code. Only a dead `colours = NULL;` right before its assignment gives that (`source uncertain`): in the declaration, or at any of 60 other places, it doesn't match |
 
 ## BSS layout model (Watcom C front end)
 
@@ -212,14 +213,6 @@ w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
 
 - Evening of Dec 27 2026: 5 displaced variables at best (8 in src/), over about 180 forms with the right code. By the slot model no single temp more or fewer, no other weight of one value and no move of one vector's components
   gives 0, so at least two things are off. `origin` as four floats keeps the code (as in streak.c, see CLAUDE.md: `VECTOR`s whose address isn't taken); the other vectors as floats change it with the present declaration order.
-
-## trackele.c (object 140, src/modules5/track/trackele.c): 10/11
-
-- `get_3d_ground_elevation` (0x4676f0): 29 of 473 instructions, slots and two registers (`x_step`, `z_step` swapped). `cgtrace.py --solve` gives 0 with another order of the
-  stack temps, but no single change does. The offline model (validated) finds no order of the declarations better than 6 pairs in the wrong order in a million tries, so a
-  temp or a scope is missing.
-- `get_3d_ground_elevation`: `colours` needs exactly one more use that leaves no code; with it all slots can be right (found only with a dead `colours = NULL;`). A second register tie remains at the end of the loop and in the
-  `*height` copy behind it (9 instructions).
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 80/82 (Dec 27 2026)
 

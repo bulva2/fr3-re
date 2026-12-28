@@ -370,34 +370,42 @@ void validate_3d_ground_elevation_cache_system(void)
 // FUNCTION: 0x4676f0
 int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, GROUND_ELEVATION_CACHE *ground_cache)
 {
-	VECTOR vec1;
-	float gh;
+	int x_index;
 	float x_offset;
-	int z_step;
-	int x_step;
-	float y3;
-	float z;
-	int number_of_sectors;
-	int loop;
-	float *point;
+	float *points;
 	float x;
-	unsigned short *triangle;
-	unsigned short *indices;
-	int z_index;
-	TRACK_SECTOR *sectors[4];
+	float z;
+	VECTOR vec1;
+	int surface;
 	int point_size;
+	float z2;
 	float x1;
+	float y1;
+	int z_step;
+	float z1;
+	int x_step;
+	TRACK_SECTOR *sectors[4];
+	int z_index;
+	float y2;
+	float x3;
 	float dy;
 	float z_offset;
-	float *points;
-	int index;
-	float z1;
+	unsigned short *triangle;
+	POINT_COLOUR *colours;
+	float x2;
+	int number_of_sectors;
 	float vx;
-	int x_index;
 	float vy;
-	GROUND_ELEVATION_CACHE *cache = ground_cache;
+	float z3;
 	float vz;
-	int surface;
+	VECTOR n;
+	VECTOR vec2;
+	float *point;
+	int index;
+	unsigned short *indices;
+	float y3;
+	int loop;
+	GROUND_ELEVATION_CACHE *cache = ground_cache;
 
 	if (!cache)
 		cache = &fallback_ground_elevation_cache;
@@ -478,18 +486,11 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 			normal->w = 0.0f;
 			if (get_track_sector_quadtree_triangle(sector, test_position, &surface, &indices, &index))
 			{
-				float z3;
-				float x3;
-				POINT_COLOUR *colours;
-				float y1;
-				VECTOR n;
-				VECTOR vec2;
-				float y2;
-				float x2;
-				float z2;
 				QUADTREE *quadtree = sector->quadtree;
 
 				points = quadtree->surfaces[surface].points;
+				/* source uncertain (docs/uncertain-matches.md): this store leaves no code, but is needed for the stack slots */
+				colours = NULL;
 				colours = quadtree->surfaces[surface].colours;
 				data_7ba4ec = quadtree->surfaces[surface].surface;
 				point_size = quadtree->point_size;
