@@ -64,6 +64,7 @@ void initialise_ui_race_end_screens(void)
 					error_printf("unhandled case in race end");
 					break;
 			}
+
 			fn_set_ui_object_function[race_end_buttons[i]->type](race_end_buttons[i], race_end_select_function);
 			fn_set_ui_object_highlighted_function[race_end_buttons[i]->type](race_end_buttons[i],
 				race_end_button_highlighted_function);

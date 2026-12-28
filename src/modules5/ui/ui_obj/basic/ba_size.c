@@ -686,6 +686,7 @@ float get_ui_object_x_size_wrt_state(UI_OBJECT *obj)
 				x_size = fn_get_ui_object_x_size[obj->type](obj);
 			break;
 	}
+
 	return x_size;
 }
 
@@ -712,5 +713,6 @@ float get_ui_object_y_size_wrt_state(UI_OBJECT *obj)
 				y_size = fn_get_ui_object_y_size[obj->type](obj);
 			break;
 	}
+
 	return y_size;
 }

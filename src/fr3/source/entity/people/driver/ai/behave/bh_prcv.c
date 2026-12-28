@@ -306,6 +306,7 @@ ENTITY *get_nearest_car_to_car(ENTITY *car_en, NEAREST_CAR_SEARCH_TYPES search_t
 			error_printf("get_nearest_car_to_car: Invalid search type: %d", search_type);
 			break;
 	}
+
 	return nearest_en;
 }
 

@@ -308,6 +308,7 @@ void challenge_select_time_function(void)
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("NOT A VALID SCREEN STATE");
 	}
+
 	set_screen_direction(challenge_screen, 1);
 	update_challenge_screen();
 	reset_challenge_screen_time();
@@ -377,6 +378,7 @@ void update_challenge_screen(void)
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("NOT A VALID SCREEN STATE");
 	}
+
 	set_challenge_car_positions();
 	if (challenge_screen_state == CHALLENGE_SCREEN_STATE_CAR)
 		select_challenge_car();
@@ -565,6 +567,7 @@ void set_challenge_car_positions(void)
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("NOT VALID SCREEN STATE");
 	}
+
 	for (i = 0; i < NUM_THEME_CARS; i++)
 	{
 		fn_set_ui_object_y_start[challenge_cars[i].icon->type](challenge_cars[i].icon,

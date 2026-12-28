@@ -125,6 +125,7 @@ int get_static_sound_lap_play(STATIC_SOUND *sound, int lap)
 			error_printf("Invalid Sound Effect Lap Play Type %d", sound->lap_play_type);
 			break;
 	}
+
 	return play;
 }
 

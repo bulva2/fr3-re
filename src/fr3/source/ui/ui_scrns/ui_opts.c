@@ -83,6 +83,7 @@ void initialise_ui_options_screens(void)
 					error_printf("unhandled case in ui_options");
 					break;
 			}
+
 			fn_set_ui_object_drawable[options_button[i]->type](options_button[i], 1);
 			fn_set_ui_object_function[options_button[i]->type](options_button[i], options_select_function);
 			fn_set_ui_object_highlighted_function[options_button[i]->type](options_button[i], options_button_highlighted_function);

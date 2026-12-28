@@ -510,6 +510,7 @@ int get_d3d_format_number_of_bits(int format)
 		case D3DFMT_X4R4G4B4:
 			return 16;
 	}
+
 	return 0;
 }
 

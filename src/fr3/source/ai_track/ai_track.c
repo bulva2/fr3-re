@@ -122,6 +122,7 @@ int ai_track_load_header(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 				error_printf("AI_TRACK: load header encountered an unknown data file tag %d", tag);
 				break;
 		}
+
 		next_tag = check_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
 	}
 	return 1;
@@ -1028,6 +1029,7 @@ int get_track_reverse_flag_from_track_file(char *track_name)
 				error_printf("AI_TRACK: load header encountered an unknown data file tag %d", tag);
 				break;
 		}
+
 		next_tag = check_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
 	}
 	close_tag_memory_file(get_game_memory_pool(GAME_POOL_TRACK), tag_file_ptr);

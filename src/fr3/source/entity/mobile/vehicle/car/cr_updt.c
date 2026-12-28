@@ -191,6 +191,7 @@ void update_car_entity_fn(ENTITY *en)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Illegal car_control_type: %d", control_type);
 			break;
 	}
+
 	update_mobile_interpolant_and_vertex(en);
 	if (CAR_DATA(en)->finished_flag == -1 && CAR_DATA(en)->total_interpolant > 0.0f)
 		CAR_DATA(en)->finished_flag = 0;

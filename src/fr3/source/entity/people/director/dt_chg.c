@@ -122,6 +122,7 @@ ENTITY *toggle_reverse_camera(ENTITY *director)
 		default:
 			return NULL;
 	}
+
 	set_active_camera_for_director(director, next, 0, 0);
 	return next;
 }
@@ -208,6 +209,7 @@ static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera)
 			error_printf("DT_CHG: Invalid Camera Group Type %d", type);
 			break;
 	}
+
 	return next;
 }
 
@@ -277,5 +279,6 @@ static int get_reverse_camera_active(ENTITY *director)
 			result = 1;
 			break;
 	}
+
 	return result;
 }

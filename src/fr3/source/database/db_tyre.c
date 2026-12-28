@@ -189,6 +189,7 @@ void initialise_tyre_database(void)
 							break;
 						}
 					}
+
 					break;
 				}
 				default:

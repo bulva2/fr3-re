@@ -115,6 +115,7 @@ void net_search_set_up_screen(void)
 			error_printf("ui_ntser.c : Not a valid UI State to enter this screen.");
 			break;
 	}
+
 	obj = get_ui_object(net_search_screen, L"SEARCHING_TXT");
 	fn_set_ui_object_font_colour_end[obj->type](obj, 0xff, 0xf9, 0x87, 0xff);
 	fn_set_ui_object_colour_t_value_increment_type[obj->type](obj, 2);

@@ -206,6 +206,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 						case 4:
 							break;
 					}
+
 					break;
 				}
 				case TEXTURE_DATA_COMPRESSED:
@@ -245,6 +246,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 					break;
 				}
 			}
+
 			if (halve_reducible_textures && flags.reducible && width > d3d_minimum_texture_width && height > d3d_minimum_texture_height)
 			{
 				data += width * height * bits_per_pixel / 2;
@@ -330,6 +332,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 								case 4:
 									break;
 							}
+
 							break;
 						}
 						case TEXTURE_DATA_COMPRESSED:
@@ -385,11 +388,13 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 									case 4:
 										break;
 								}
+
 								safe_free(pool, pixels);
 							}
 							break;
 						}
 					}
+
 					unlock_screen(texture, level);
 				}
 				else
@@ -577,6 +582,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 				break;
 			}
 		}
+
 		for (count = 0; count < number_of_textures; count++)
 		{
 			shadow_texture[count] = create_render_target_screen(width, height, 9);
@@ -809,6 +815,7 @@ void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset)
 					break;
 				}
 			}
+
 			width = texture->width;
 			height = texture->height;
 			size = compute_texture_page_size(bits_per_pixel, width, height);

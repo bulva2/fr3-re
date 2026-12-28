@@ -153,6 +153,7 @@ void file_show_message(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function)
 			error_printf("Invalid UI_MODULE for file operations (%d)", type);
 			break;
 	}
+
 	file_set_texts(0, 0, 0);
 }
 

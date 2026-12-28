@@ -588,6 +588,7 @@ void model_initialise_car_from_database(CAR_MODEL *car_model)
 			error_printf("MODEL: invalid drive type");
 			break;
 	}
+
 	calculate_centre_of_mass_and_inertia_tensor(car_model->physics, car->point_mass_list, car_model->physics->en);
 }
 
@@ -1268,6 +1269,7 @@ void model_engine_system(CAR_MODEL *car_model, DATABASE_ENGINE *engine, float mi
 			*flywheel_power *= car_model->turbo_pressure * 0.1f * engine->number_of_turbos + 1.0f;
 			break;
 	}
+
 	instant_torque = *flywheel_power;
 	if (instant_torque > 0.0f)
 		instant_torque *= mixture;
@@ -1791,6 +1793,7 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 			error_printf("Unknown controller type %d", controller_type);
 			break;
 	}
+
 	*wheel_heading = CLAMP(*wheel_heading, -2.0f * steering_max, 2.0f * steering_max);
 }
 
@@ -2238,6 +2241,7 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 						break;
 					}
 				}
+
 				break;
 		}
 	}
@@ -2251,6 +2255,7 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 			tyre = current_model.tyre_data[2];
 			break;
 	}
+
 	car_model->speed = tyre->radius * TWO_PI * *gearbox_rpm * (1.0f / 60.0f);
 }
 
@@ -2747,6 +2752,7 @@ void update_car_model_grip(CAR_MODEL *car_model)
 			grip *= (1.0f + car_model->physics->collision_points[wheel_loop].wheel_data->gameplay_friction_value_addition);
 			break;
 	}
+
 	current_grip = car_model->physics->collision_points[wheel_loop].wheel_data->magic_grip_number;
 	minimum_grip = model_minimum_grip_ratio * grip;
 	steering = (float)fabs(car_model->steering_position);
@@ -2893,6 +2899,7 @@ int check_powered_wheels_have_traction(CAR_MODEL *car_model)
 			error_printf("Unknown gearbox drive type %d", drive_type);
 			break;
 	}
+
 	if (contact)
 	{
 		if (spinning)

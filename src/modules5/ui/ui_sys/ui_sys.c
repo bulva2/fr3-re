@@ -404,6 +404,7 @@ UI_OBJECT *get_ui_default_object(int type)
 		case UI_TYPE_LIST_BOX:
 			return default_ui_listbox_object;
 	}
+
 	return 0;
 }
 
@@ -435,6 +436,7 @@ void copy_ui_defaults(int type, UI_OBJECT *obj)
 			default_ui_object = default_ui_area_object;
 			break;
 	}
+
 	if (default_ui_object)
 		memcpy(obj->data.basic, default_ui_object->data.basic, sizeof(BASIC_UI_OBJECT));
 	switch (type)
@@ -466,6 +468,7 @@ void copy_ui_defaults(int type, UI_OBJECT *obj)
 				memcpy(obj->data.list, default_ui_object->data.list, sizeof(LIST_UI_OBJECT));
 			break;
 	}
+
 	obj->data.basic->parent = 0;
 	obj->data.basic->child = 0;
 	obj->data.basic->next = 0;

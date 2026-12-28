@@ -505,6 +505,7 @@ LRESULT handle_syscommand(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		case SC_MONITORPOWER:
 			return 0;
 	}
+
 	return DefWindowProcA(main_window, msg, wparam, lparam);
 }
 
@@ -611,6 +612,7 @@ LONG WINAPI crash_handler(EXCEPTION_POINTERS *info)
 				}
 				break;
 		}
+
 		fprintf(fp, "\n\n");
 		fprintf(fp, "Register dump:\n");
 		fprintf(fp, "EAX: 0x%08x\n", context->Eax);
@@ -731,6 +733,7 @@ int display_message(char *text, char *extra, UINT type, int separate)
 			offset = 0;
 			break;
 	}
+
 	for (i = 0; i < sizeof(startup_messages) / sizeof(startup_messages[0]); i++)
 	{
 		if (!strcmp(text, startup_messages[i][0]))

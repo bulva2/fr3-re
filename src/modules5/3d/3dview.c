@@ -110,6 +110,7 @@ void set_3d_lightmode(ENV_3D *env, int mode)
 			error_printf("Trying to set an unknown light mode for 3d environment");
 			break;
 	}
+
 	env->lightmode = mode;
 }
 

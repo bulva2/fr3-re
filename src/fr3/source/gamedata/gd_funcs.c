@@ -1421,6 +1421,7 @@ char *get_reward_filename(int reward_type, int index)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Item type %d is not supported", reward_type);
 			break;
 	}
+
 	return filename;
 }
 

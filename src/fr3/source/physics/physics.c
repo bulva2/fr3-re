@@ -450,6 +450,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 							new_rb->collision_points[body_loop].coefficient_of_restitution = 0.0f;
 							break;
 					}
+
 					if (body_loop < 10)
 						new_rb->collision_points[body_loop].friction_coe = 0.0f;
 					else
@@ -552,6 +553,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 			log_printf(LOG_FILENAME, "WARNING: Unknown physics type %d", type);
 			break;
 	}
+
 	initialise_rigid_body(new_rb, en, object_id, inertial_mass_type, material_data);
 	physics_data->rigid_body_list_index = get_rigid_body_list_index(new_rb);
 	rigid_body_created_count++;
@@ -691,6 +693,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 		case RIGID_BODY_TYPE_CAR:
 			break;
 	}
+
 	calculate_centre_of_mass_and_inertia_tensor(rb, car_states[rb->id].point_mass_list, en);
 	switch (rb->type)
 	{
@@ -754,6 +757,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 			memset(rb->body_data->angular_velocity, 0, sizeof(rb->body_data->angular_velocity));
 			break;
 	}
+
 	for (depth_loop = 1; depth_loop < NUM_GAMEPLAY_MODIFICATION_TYPES; depth_loop++)
 		physics_data->use_gameplay_modification[depth_loop] = 1;
 	physics_data->gameplay_low_speed_grip_max_speed = 3.0f;
@@ -1030,6 +1034,7 @@ void update_physics_pre_stage(int iteration)
 					pre_check_vehicle_with_ground(rb, rigid_body_delta_time);
 					break;
 			}
+
 			if (!iteration)
 			{
 				physics_data = PHYSICS_DATA_PTR(rb->id);

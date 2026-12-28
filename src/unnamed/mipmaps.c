@@ -23,5 +23,6 @@ int get_number_of_mipmaps(int type, int width, int height)
 			}
 			break;
 	}
+
 	return levels;
 }

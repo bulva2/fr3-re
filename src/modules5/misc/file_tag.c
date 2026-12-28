@@ -181,6 +181,7 @@ int get_next_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database)
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return tag;
 }
 
@@ -204,6 +205,7 @@ int skip_to_next_file_tag(TAG_MEMORY_FILE *file_ptr, int search_tag_enum, int fi
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return tag;
 }
 
@@ -226,6 +228,7 @@ int get_next_file_int(TAG_MEMORY_FILE *file_ptr)
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return value;
 }
 
@@ -248,6 +251,7 @@ float get_next_file_float(TAG_MEMORY_FILE *file_ptr)
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return value;
 }
 
@@ -270,6 +274,7 @@ int get_next_file_paragraph(TAG_MEMORY_FILE *file_ptr, char *buffer, int size)
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return value;
 }
 
@@ -292,6 +297,7 @@ int get_next_file_string(TAG_MEMORY_FILE *file_ptr, char *buffer, int size)
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return value;
 }
 
@@ -314,6 +320,7 @@ int get_next_file_word(TAG_MEMORY_FILE *file_ptr, char *buffer, int size)
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return value;
 }
 
@@ -336,6 +343,7 @@ int get_next_file_enum(TAG_MEMORY_FILE *file_ptr, char **enum_strings, int last_
 			ERROR1("FILE_TAG: Invalid Tag File Type - %d", file_ptr->type);
 			break;
 	}
+
 	return value;
 }
 

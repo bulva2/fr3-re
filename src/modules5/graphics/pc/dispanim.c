@@ -131,6 +131,7 @@ void draw_frame_buffer_animation(void)
 			error_printf("Invalid Frame Buffer Animation %d", animation);
 			break;
 	}
+
 	transition_drawn = 0;
 }
 

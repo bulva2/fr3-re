@@ -190,6 +190,7 @@ void start_ui_module(int type, UI_DATA_OUTPUT_STRUCT *current_ui_data_output_ptr
 			push_events(ui_events, "UI Events");
 			break;
 	}
+
 	ui_data_output_ptr = current_ui_data_output_ptr;
 	if (current_ui_data_output_ptr)
 		initialise_ui_data_output(current_ui_data_output_ptr, type);

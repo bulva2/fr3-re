@@ -118,6 +118,7 @@ void draw_area_ui_object(UI_OBJECT *obj)
 			}
 			break;
 	}
+
 	if ((fn_get_ui_object_text[obj->type](obj) || fn_get_ui_object_text_enum[obj->type](obj) > 0)
 			&& ui_draw_text(obj, x1, y1, x2, y2))
 		set_ui_repaint_area((int)x1, (int)y1, (int)(x2 + 1.0f), (int)(y2 + 1.0f));

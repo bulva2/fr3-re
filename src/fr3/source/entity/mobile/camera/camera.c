@@ -134,6 +134,7 @@ int compare_camera_entity_name(ENTITY *camera_en, char *name)
 			break;
 		}
 	}
+
 	return result;
 }
 
@@ -269,6 +270,7 @@ VECTOR get_camera_focus_position(ENTITY *camera_en)
 			break;
 		}
 	}
+
 	return position;
 }
 
@@ -346,6 +348,7 @@ ENTITY *get_default_director_camera(ENTITY *camera_en)
 			groups = 2;
 			break;
 	}
+
 	return get_next_director_camera_in_groups(director_en, 0, &groups, 1);
 }
 

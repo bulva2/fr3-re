@@ -63,6 +63,7 @@ void initialise_mouse(void)
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unknown input system mode");
 	}
+
 	if (result < 0)
 	{
 #line 106 "\modules5\input\pc\mouse.c"
@@ -295,6 +296,7 @@ void set_mouse_control(MOUSE_CONTROL index, float value)
 			notify_mouse_event(MOUSE_WHEEL, EVENT_TYPE_ALWAYS);
 			break;
 	}
+
 	if (left_button_down)
 		notify_mouse_event(MOUSE_LEFT_BUTTON, EVENT_TYPE_DOWN);
 	else

@@ -110,6 +110,7 @@ int get_director_default_camera_group(ENTITY *director)
 			error_printf("Invalid Default Camera Group Type %d", type);
 			break;
 	}
+
 	return group;
 }
 
@@ -167,6 +168,7 @@ void set_director_viewport_size(DIRECTOR_VIEWPORT *viewport, int aspect_ratio)
 			error_printf("Invalid Director Viewport Aspect Ratio Type %d", aspect_ratio);
 			break;
 	}
+
 	viewport->width = (viewport->x2 - viewport->x1) * viewport->width;
 	viewport->height = (viewport->y2 - viewport->y1) * viewport->height;
 }

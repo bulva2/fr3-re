@@ -107,6 +107,7 @@ void update_attract_mode(int stage)
 						error_printf("Demo is timing in for race state %s, which is unhandled", race_state_type_names[state]);
 						break;
 				}
+
 				attract_mode_driver_profile_index = get_current_driver_profile_index();
 				set_current_driver_profile_index(0);
 				attract_mode_race_running = 1;

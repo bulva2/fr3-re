@@ -38,6 +38,7 @@ void draw_basic_ui_object(UI_OBJECT *obj)
 			}
 			break;
 	}
+
 	if (redraw_flag)
 		set_ui_repaint_area((int)x1, (int)y1, (int)(x2 + 1.0f), (int)(y2 + 1.0f));
 	fn_call_ui_object_draw_function[obj->type](obj, 0);

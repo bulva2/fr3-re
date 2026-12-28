@@ -355,6 +355,7 @@ void draw_buffered_shadows(void)
 			}
 			break;
 	}
+
 	set_d3d_texture_stage_state_without_flush(0, 11, 0);
 	set_d3d_texture_stage_state_without_flush(0, 24, 0);
 	set_d3d_render_state_without_flush(0x1b, 0);

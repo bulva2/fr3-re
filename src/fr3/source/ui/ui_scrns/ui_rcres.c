@@ -174,6 +174,7 @@ void race_results_notify_function(UI_OBJECT *obj, int arg)
 					fn_set_ui_object_text[race_results_button1->type](race_results_button1, get_text(0x21a));
 				break;
 		}
+
 		game_mode_race_results();
 		reset_time_values(obj);
 		set_back_event_function_ptr(race_results_back_function);
@@ -222,6 +223,7 @@ void race_results_select_function(UI_OBJECT *obj, int arg)
 			start_race_results_outro();
 			break;
 	}
+
 	race_results_stage++;
 }
 
@@ -329,6 +331,7 @@ void game_mode_race_results(void)
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Invalid skill level to get text for %d", difficulty_level);
 		}
+
 		item = add_race_results_list_item(get_text(text_enum), race_results_list_box_2);
 		fn_set_ui_object_font_colour_start[item->type](item, colour.r, colour.g, colour.b, 0);
 		fn_set_ui_object_font_colour_end[item->type](item, colour.r, colour.g, colour.b, colour.a);
@@ -557,6 +560,7 @@ void game_mode_race_results(void)
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Unknown gameplay type");
 		}
+
 		if (mode == 3)
 		{
 			add_race_results_list_item(L"", race_results_list_box_1);

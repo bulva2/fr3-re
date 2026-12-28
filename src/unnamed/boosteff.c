@@ -115,6 +115,7 @@ void initialise_boost_effect(void)
 		case 2:
 			return;
 	}
+
 	if (!d3d.target)
 		return;
 	boost_effect_pool = create_memory_pool("3D Boost Effect");

@@ -198,6 +198,7 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 				}
 				break;
 		}
+
 		destroy_network_race_search();
 		switch (net_create_module)
 		{
@@ -245,6 +246,7 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 					ui_module_type_names[net_create_module]);
 				break;
 		}
+
 		net_create_role = get_network_connection_type();
 		for (i = 1; i < NUM_NET_CREATE_BUTTONS; i++)
 		{
@@ -624,6 +626,7 @@ void net_create_screen_draw_function(UI_OBJECT *obj, int arg)
 			}
 			break;
 	}
+
 	if (!get_ui_error_screen_drawable() && !net_create_cancelled)
 	{
 		if (net_create_finished)

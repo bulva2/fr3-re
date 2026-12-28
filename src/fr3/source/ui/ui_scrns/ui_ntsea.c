@@ -169,6 +169,7 @@ void net_search_options_update(void)
 				error_printf("unhandled button id");
 				break;
 		}
+
 		set_ui_object_in_sync_with_button(net_search_options_right_arrow[i], net_search_options_button[i]);
 		set_ui_object_in_sync_with_button(net_search_options_left_arrow[i], net_search_options_button[i]);
 		set_ui_object_in_sync_with_button(net_search_options_value[i], net_search_options_button[i]);

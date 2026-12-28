@@ -141,6 +141,7 @@ void create_application_render_target(int player_index, int render_target)
 					render_info->shadow_textures[3] = 6;
 					break;
 			}
+
 			break;
 		case RENDER_TARGET_MIRROR:
 			render_info->shadow_textures[0] = 0;
@@ -215,6 +216,7 @@ void update_application_render_target_view_angles(APPLICATION_RENDER_SETTINGS *r
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Invalid View Angle Mode %d", render_info->view_angle_mode);
 			break;
 	}
+
 	render_info->distance_factor = (float)tan(RAD(54.43) * 0.5) / tan_view_angle;
 }
 
@@ -273,6 +275,7 @@ void update_application_render_targets(void)
 						render_info->valid = 0;
 						break;
 				}
+
 				switch (render_info->render_type)
 				{
 					case RENDER_TARGET_MAIN:

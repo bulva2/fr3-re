@@ -187,6 +187,7 @@ void game_options_update(void)
 				error_printf("unhandled button id");
 				break;
 		}
+
 		if (get_ui_selected_object() == game_options.buttons[i])
 		{
 			float x = fn_get_ui_object_x_end[game_options_right_arrow->type](game_options_right_arrow);

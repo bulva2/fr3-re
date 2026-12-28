@@ -106,6 +106,7 @@ void initialise_network_race(void)
 			error_printf("Invalid NETWORK_CONNECTION_TYPE %d", network_race.connection_type);
 			break;
 	}
+
 	set_hud_gameplay_function_ptr(draw_network_race);
 }
 
@@ -271,6 +272,7 @@ void network_race_lap(ENTITY *car)
 				receive_network_race_lap(0, lap - 2, lap_time, race_time, finished);
 				break;
 		}
+
 		((CAR_ENTITY *)car->data)->lap_time = 0.0f;
 	}
 }

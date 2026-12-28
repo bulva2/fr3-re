@@ -98,6 +98,7 @@ void initialise_next_race_setup(void)
 			load_race_setup_script(setup, filename, 0);
 			break;
 	}
+
 	set_race_setup_participant_liveries(setup);
 	copy_gameflow_next_race_setup();
 	set_gameflow_race_state(4);

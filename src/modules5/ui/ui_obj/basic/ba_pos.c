@@ -1254,6 +1254,7 @@ float get_ui_object_x_wrt_state(UI_OBJECT *obj)
 				x = fn_get_ui_object_x[obj->type](obj);
 			break;
 	}
+
 	return x;
 }
 
@@ -1280,5 +1281,6 @@ float get_ui_object_y_wrt_state(UI_OBJECT *obj)
 				y = fn_get_ui_object_y[obj->type](obj);
 			break;
 	}
+
 	return y;
 }

@@ -89,11 +89,13 @@ BOOL CALLBACK sound_dialog_procedure(HWND dialog, UINT msg, WPARAM wparam, LPARA
 					PostQuitMessage(0);
 					break;
 			}
+
 			return 1;
 		case WM_INITDIALOG:
 			position_sound_dialog(dialog);
 			initialise_sound_dialog(dialog);
 			break;
 	}
+
 	return 0;
 }

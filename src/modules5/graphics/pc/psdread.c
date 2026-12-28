@@ -130,6 +130,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unsupported image mode: (%d) %s", image_mode, filename);
 	}
+
 	length = read_memory_big_endian_int(&current_ptr);
 	if (image_mode == IMAGE_MODE_INDEXED)
 	{

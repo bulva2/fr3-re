@@ -761,6 +761,7 @@ void get_joystick_axis_text(int axis, int direction, wchar_t *buffer, int size)
 			error_printf("unhandled axis type to get text %d", axis);
 			break;
 	}
+
 	if (direction < 0)
 		safe_swprintf(buffer, MAX_TEXT_LENGTH, L"%s %s", text, L"-");
 	else if (direction > 0)

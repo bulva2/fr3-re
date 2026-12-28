@@ -144,6 +144,7 @@ void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg)
 					error_printf("ui_ntlob.c : Not a valid network connection type");
 					break;
 			}
+
 			set_ui_selected_object(ui_net_lobby_start_button);
 			initialise_screen(obj, 0x387, 1, 1);
 			set_ui_selected_object(ui_net_lobby_start_button);

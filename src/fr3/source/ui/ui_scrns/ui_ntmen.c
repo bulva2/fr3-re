@@ -76,6 +76,7 @@ void initialise_ui_net_menu_screens(void)
 					error_printf("unhandled case in ui_ntmen");
 					break;
 			}
+
 			fn_set_ui_object_drawable[net_menu_button[i]->type](net_menu_button[i], 1);
 			fn_set_ui_object_function[net_menu_button[i]->type](net_menu_button[i], net_menu_select_function);
 			fn_set_ui_object_highlighted_function[net_menu_button[i]->type](net_menu_button[i], net_menu_button_highlighted_function);

@@ -289,6 +289,7 @@ void update_competition_details(void)
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("ui_cmpds.c : Not a valid difficulty level");
 	}
+
 	fn_set_ui_object_text[difficulty->type](difficulty, text);
 }
 
@@ -553,6 +554,7 @@ void set_competition_details_rewards(int type, DATABASE_COMPETITION *competition
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("ui_cmpds.c : invalid reward type");
 			}
+
 			reward = get_next_goal_reward(objective, reward, goal, 0);
 		}
 		if (!count)

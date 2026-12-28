@@ -686,6 +686,7 @@ void drrat_set_ranking_text(void)
 			error_printf("Not a valid driver rating");
 			break;
 	}
+
 	safe_swprintf(text, 256, L"%s: %s", get_text(0x48d), get_text(name));
 	fn_set_ui_object_text[ui_drrat_rank_string->type](ui_drrat_rank_string, text);
 }

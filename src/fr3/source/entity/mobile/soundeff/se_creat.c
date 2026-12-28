@@ -63,6 +63,7 @@ void create_sound_effect_list(ENTITY *en)
 			error_printf("Invalid Sound Effect Sub Type %d", sub_type);
 			break;
 	}
+
 	((SOUND_EFFECT_ENTITY *)en->data)->sound_list = list;
 }
 
@@ -173,6 +174,7 @@ SOUND_SAMPLE *create_sound_effect_sample_instance(ENTITY *en, SOUND_EFFECT_SAMPL
 			set_sound_instance_user_data(instance, (void *)6);
 			break;
 	}
+
 	set_sound_instance_frequency(instance, get_system_sound_sample_default_frequency(sample->sound));
 	return instance;
 }

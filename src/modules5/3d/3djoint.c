@@ -296,6 +296,7 @@ void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, OBJECT_3D_SCENE_JOINT *j
 					error_printf("Unknown channel in object animation: %d", channel->type);
 					break;
 			}
+
 			*target_value = value;
 		}
 	}

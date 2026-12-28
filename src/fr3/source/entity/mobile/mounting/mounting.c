@@ -269,6 +269,7 @@ void add_mounting_subject_bound(ENTITY *mounting_en, ENTITY *subject_en, VECTOR 
 			offset.w = 0.0f;
 			break;
 	}
+
 	position->x += offset.x;
 	position->y += offset.y;
 	position->z += offset.z;
@@ -494,6 +495,7 @@ ENTITY *get_mounting_default_camera(ENTITY *mounting_en)
 			error_printf("MOUNTING: Invalid GAMEDATA_DEFAULT_CAMERA_TYPE %d", group);
 			break;
 	}
+
 	return get_next_director_camera_in_groups(director_en, NULL, &camera_type, 1);
 }
 

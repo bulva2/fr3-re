@@ -301,6 +301,7 @@ LRESULT CALLBACK tool_game_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, 
 				break;
 			}
 	}
+
 	return 0;
 }
 
@@ -342,6 +343,7 @@ LRESULT CALLBACK tool_tab_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, L
 							scroll_info.nPos = scroll_info.nTrackPos;
 							break;
 					}
+
 					scroll_info.fMask = SIF_POS;
 					SetScrollInfo(window, SB_CTL, &scroll_info, 1);
 					GetScrollInfo(window, SB_CTL, &scroll_info);
@@ -411,6 +413,7 @@ LRESULT CALLBACK tool_tab_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, L
 				break;
 			}
 	}
+
 	return 0;
 }
 

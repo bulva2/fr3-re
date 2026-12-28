@@ -473,6 +473,7 @@ int behave_180_donut_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Illegal handbrake turn type: %d!", handbrake_latch);
 				break;
 		}
+
 		set_car_model_gameplay_modification_override(car_model, 6, 0);
 		set_car_model_gameplay_modification_override(car_model, 1, 0);
 		car_xv = &CAR_DATA(car_en)->viewpoint.xv;
@@ -550,6 +551,7 @@ int behave_handbrake_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Illegal handbrake turn type: %d!", handbrake_latch);
 				break;
 		}
+
 		set_car_model_gameplay_modification_override(car_model, 6, 0);
 		set_car_model_gameplay_modification_override(car_model, 1, 0);
 		car_xv = &CAR_DATA(car_en)->viewpoint.xv;

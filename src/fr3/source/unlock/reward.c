@@ -296,6 +296,7 @@ void load_objectives(void)
 								error_printf("Unknown goal type %d", type);
 								break;
 						}
+
 						goal = add_goal(objective, type, a, b, c);
 						level = 0;
 					}
@@ -371,6 +372,7 @@ void load_objectives(void)
 									error_printf("Unknown reward type %d", type);
 									break;
 							}
+
 							reward = add_reward(objective, type, value);
 							add_goal_rewards(goal, level, reward, 0);
 							tag = get_next_file_tag(file_ptr, 2);

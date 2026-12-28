@@ -390,6 +390,7 @@ void set_palette_texture(PIXEL_TEXTURE *texture)
 				}
 				break;
 		}
+
 		palette_texture = texture;
 	}
 }
@@ -571,6 +572,7 @@ void get_pixel_format(int format, unsigned int *red_mask, int *red_shift, unsign
 			bytes = 4;
 			break;
 	}
+
 	if (alpha_mask)
 		*alpha_mask = a_mask;
 	if (alpha_shift)
@@ -651,6 +653,7 @@ int get_texture_format_pixel_size(int format_index)
 		case D3DFMT_D16:
 			return 2;
 	}
+
 	return 0;
 }
 

@@ -247,6 +247,7 @@ void leave_trophy_icons(UI_OBJECT *obj, int arg)
 			error_printf("ui_troph.c : Not a valid display mode");
 			break;
 	}
+
 	set_ui_object_time_function(icon, 0);
 	if (trophy_3d_object->draw_function)
 		set_ui_3d_object_draw_function(trophy_3d_object, 0);
@@ -982,6 +983,7 @@ void start_trophy_icons_intro(void)
 			error_printf("ui_troph.c : Not a valid display mode");
 			break;
 	}
+
 	set_ui_selected_object(first);
 	set_ui_object_time_function(last, trophy_icons_intro_finished);
 }
@@ -1203,6 +1205,7 @@ void initialise_trophy_tokens(void)
 					error_printf("Not valid theme type");
 					break;
 			}
+
 			tokens[index].car_id = car_id;
 			tokens[index].filename = car->token_filename;
 			tokens[index].text = car->token_text_enum;
@@ -1279,6 +1282,7 @@ int get_trophy_icon_index(UI_OBJECT *obj)
 			error_printf("ui_troph.c : Not a valid display mode");
 			break;
 	}
+
 	return i;
 }
 
@@ -1303,5 +1307,6 @@ int get_trophy_icon_text(UI_OBJECT *obj)
 			error_printf("ui_troph.c : Not a valid display mode");
 			break;
 	}
+
 	return 0;
 }

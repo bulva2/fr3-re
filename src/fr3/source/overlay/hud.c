@@ -776,6 +776,7 @@ void set_hud_track_map_position(int player, int camera_type)
 			default:
 				return;
 		}
+
 		hud.camera_type[player] = camera_type;
 	}
 }
@@ -919,6 +920,7 @@ void hud_draw_text_item(HUD_TEXT_ITEM *item, RGB_COLOUR colour, int render_mode)
 			error_printf("hud_draw_text_item (): Invalid hud justification type");
 			break;
 	}
+
 	draw_text(item->text, draw_x, draw_y, render_mode);
 }
 
@@ -1038,6 +1040,7 @@ void hud_draw_numeral_text_item(HUD_TEXT_ITEM *item)
 			error_printf("Invalid hud justification type");
 			break;
 	}
+
 	number[1] = L'\n';
 	scale = NUMERAL_SCALE;
 	colour = hud_col_white;
@@ -1577,6 +1580,7 @@ void hud_draw_formatted_text(float x, float y, wchar_t *text, int font, int rend
 			error_printf("hud_draw_formatted_text (): Invalid hud justification type");
 			break;
 	}
+
 	if (rotating && scaling)
 		draw_rotated_scaled_text(text, draw_x, draw_y, render_mode, text_x, text_y, angle, text_x, text_y, scale);
 	else if (rotating)
@@ -1657,6 +1661,7 @@ void set_hud_speed_units(int speed_units)
 			error_printf("Unknown speed units type in driver profile");
 			break;
 	}
+
 	hud.speed_units = speed_units;
 }
 
@@ -2074,6 +2079,7 @@ void hud_draw_formatted_texture_graphic(float x, float y, float angle, int scale
 			error_printf("hud_draw_formatted_texture_graphic (): Invalid hud justification type");
 			break;
 	}
+
 	if (angle > 0.0f)
 		draw_texture_graphic_rotated(x1, y1, x2, y2, centre_x, centre_y, angle, hud_aspect, graphic->graphic, *colour);
 	else
@@ -2198,6 +2204,7 @@ void hud_draw_power_bar(float x, float y, float power, int justification, RGB_CO
 			error_printf("Illegal hud justification type for power bar");
 			break;
 	}
+
 	set_hud_viewport(x1, y1, x2, y2);
 	hud_draw_formatted_texture_graphic(x, y, 0.0f, 0, 0.0f, 0.0f, justification, &graphics[index], &colour, 0);
 	set_ui_viewport(save_vp.x1, save_vp.y1, save_vp.x2, save_vp.y2);
@@ -2273,6 +2280,7 @@ void hud_draw_box(float x, float y, float height, float width, int justification
 			error_printf("Invalid hud justification type %d");
 			break;
 	}
+
 	hud_draw_filled_box(x1, y1, x2, y2, hud_col_black);
 }
 

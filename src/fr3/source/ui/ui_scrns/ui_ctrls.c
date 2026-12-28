@@ -380,6 +380,7 @@ void ctrls_screen_update(void)
 						error_printf("Invalid controller type to get text for %d", ctrls_controller_type);
 						break;
 				}
+
 				safe_swprintf(buffer, 128, L"%s", get_text(text_enum));
 				fn_set_ui_object_text[ctrls_button_value[button_index]->type](ctrls_button_value[button_index], buffer);
 				fn_set_ui_object_drawable[ctrls_button[BUTTON_CONTROLLER_SETTINGS]->type](
@@ -391,6 +392,7 @@ void ctrls_screen_update(void)
 			default:
 				break;
 		}
+
 		if (ctrls_button_value[button_index])
 			set_ui_object_in_sync_with_button(ctrls_button_value[button_index], ctrls_button[button_index]);
 	}

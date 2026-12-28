@@ -327,6 +327,7 @@ void endc_set_position(UI_OBJECT *obj)
 			error_printf("UI_END: Competition End Position Invalid");
 			break;
 	}
+
 	endc_set_position_colour(obj, 1);
 	fn_set_ui_object_text[flashing->type](flashing, text);
 	fn_set_ui_object_text[moving->type](moving, text);

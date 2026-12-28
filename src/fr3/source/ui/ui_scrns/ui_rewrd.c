@@ -637,6 +637,7 @@ void show_trophy_reward(int slot, int only_one, unsigned int index)
 			error_printf("Not a valid trophy id (%d)", index);
 			break;
 	}
+
 	fn_set_ui_object_text[reward_name->type](reward_name, get_text(text_enum));
 	name = get_reward_filename(12, index);
 	set_ui_3d_object_path(reward_3d_object, "3ddata\\ui\\");

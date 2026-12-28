@@ -78,6 +78,7 @@ void player_button_highlighted_function(UI_OBJECT *obj, int arg)
 			error_printf("unhandled player index to set help text %d", button_id);
 			break;
 	}
+
 	move_menubar(ui_player_screen, obj, 0, 0, 0);
 }
 

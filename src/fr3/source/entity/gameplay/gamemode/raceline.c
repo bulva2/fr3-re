@@ -112,6 +112,7 @@ void initialise_raceline_gameplay(void)
 			error_printf("Difficulty level not valid");
 			break;
 	}
+
 	body = ((CAR_ENTITY *)raceline_data.player_one->data)->car_data->body;
 	raceline_data.car_width = body->dimensions.x;
 	raceline_data.car_length = body->dimensions.z;

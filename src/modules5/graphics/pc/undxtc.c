@@ -103,6 +103,7 @@ void decode_colour_block(unsigned long *pixel, DXT_COLOUR_BLOCK *block, int widt
 					error_printf("Your logic is jacked! bits == 0x%x\n", bits);
 					break;
 			}
+
 			pixel++;
 		}
 	}

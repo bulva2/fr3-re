@@ -212,6 +212,7 @@ int get_sound_id_valid(SOUND_ID sound)
 				return 0;
 			return 1;
 	}
+
 	return 0;
 }
 
@@ -236,6 +237,7 @@ int get_sound_id_current(SOUND_ID sound)
 			else
 				return 0;
 	}
+
 	return 0;
 }
 

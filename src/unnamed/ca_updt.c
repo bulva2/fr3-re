@@ -137,6 +137,7 @@ void update_camera_fov_angle(ENTITY *camera_en)
 			field_of_view = ((CAMERA_ENTITY *)camera_en->data)->field_of_view;
 			break;
 	}
+
 	field_of_view = MAX(5.0f, field_of_view);
 	result = field_of_view;
 	camera_data = ((CAMERA_ENTITY *)camera_en->data)->camera_data;
@@ -317,6 +318,7 @@ VECTOR get_updated_camera_focus_position(ENTITY *camera_en, VECTOR position)
 			focus.w = position.w;
 			break;
 	}
+
 	((CAMERA_ENTITY *)camera_en->data)->focus = focus;
 	return focus;
 }

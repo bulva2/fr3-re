@@ -919,6 +919,7 @@ void initialise_application_render_textures(void)
 			initialise_3d_environment_map_textures(2, 256, 256);
 			break;
 	}
+
 	initialise_3d_shadow_textures(4, 128, 128);
 	end_3d_render_textures_stub();
 }

@@ -113,6 +113,7 @@ void update_mounting_control(ENTITY *mounting_en)
 			update_mounting_programmed_position(mounting_en);
 			break;
 	}
+
 	if (sub_type != 3 && sub_type != 12)
 		update_mounting_collision_with_cars(mounting_en, position);
 }
@@ -243,6 +244,7 @@ void update_mounting_programmed_position(ENTITY *mounting_en)
 			break;
 		}
 	}
+
 	velocity = ((CAR_ENTITY *)target_en->data)->velocity;
 	((MOUNTING_ENTITY *)mounting_en->data)->velocity = velocity;
 	update_mounting_collision_with_barriers(mounting_en, &position);

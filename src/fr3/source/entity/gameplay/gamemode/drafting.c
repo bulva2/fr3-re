@@ -111,6 +111,7 @@ void initialise_drafting_gameplay(void)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Difficulty level not found");
 			break;
 	}
+
 	set_gameplay_per_frame_function_ptr(drafting_per_frame);
 	set_gameplay_per_car_collision_function_ptr(drafting_car_collision);
 	set_gameplay_per_obstacle_collision_function_ptr(drafting_draft_car);

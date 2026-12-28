@@ -220,6 +220,7 @@ void set_net_game_setting_value(int index, int value)
 				safe_swprintf(text, 64, L"%s", get_text(0x2ba));
 			break;
 	}
+
 	fn_set_ui_object_text[net_game_settings_values[index]->type](net_game_settings_values[index], text);
 	fn_set_ui_object_item_number[net_game_settings_values[index]->type](net_game_settings_values[index], value);
 }
@@ -300,6 +301,7 @@ void previous_net_game_setting_value(UI_OBJECT *obj)
 			error_printf("ui_ntgse.c : NOT VALID BUTTON INDEX");
 			break;
 	}
+
 	set_net_game_setting_value(index, new_value);
 }
 
@@ -347,6 +349,7 @@ void next_net_game_setting_value(UI_OBJECT *obj)
 			error_printf("ui_ntgse.c : NOT VALID BUTTON INDEX");
 			break;
 	}
+
 	set_net_game_setting_value(index, new_value);
 }
 

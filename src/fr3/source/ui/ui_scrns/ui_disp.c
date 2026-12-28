@@ -282,6 +282,7 @@ void display_options_screen_update(void)
 						error_printf("unhandled GAMEDATA_SCREEN_TYPE");
 						break;
 				}
+
 				fn_set_ui_object_text[display_options_button_value[button_id]->type](display_options_button_value[button_id],
 					text);
 				break;
@@ -294,6 +295,7 @@ void display_options_screen_update(void)
 				error_printf("unhandled button id");
 				break;
 		}
+
 		if (get_ui_selected_object() == display_options_button[button_id])
 		{
 			if (button_id == DISPLAY_OPTION_POSITION_SCREEN)

@@ -114,6 +114,7 @@ void initialise_ui_pause_screens(void)
 					error_printf("unhandled case in ui_options");
 					break;
 			}
+
 			fn_set_ui_object_function[pause_button[i]->type](pause_button[i], pause_select_function);
 			fn_set_ui_object_highlighted_function[pause_button[i]->type](pause_button[i], pause_button_highlighted_function);
 		}

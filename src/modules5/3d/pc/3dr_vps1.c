@@ -488,6 +488,7 @@ void vps1_render_object_3d_buffered_shadows(BUFFERED_SHADOWS *surface)
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unknown vertex size for render_vs_object_3d_buffered_shadows");
 	}
+
 	for (shadow = surface->shadows; shadow; shadow = shadow->next)
 	{
 		VIEWPOINT projected;
@@ -603,6 +604,7 @@ void vps1_render_prelit_buffered_surface_list(GEOMETRY_SURFACE *surface)
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Unknown vertex size for render_prelit_buffered_surface_list");
 		}
+
 		stage = 0;
 		if (current_object_3d_surface->texture_index != NO_TEXTURE)
 			current_object_3d_texture = surface->slot->database->system_textures[current_object_3d_surface->texture_index];
@@ -697,6 +699,7 @@ void vps1_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SUR
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Unknown vertex size for render_prelit_reflective_reflection_buffered_surface_list");
 		}
+
 		current_object_3d_surface = surface->surface;
 		read_object_3d_surface_header(current_object_3d_surface);
 		set_d3d_render_state_without_flush(0x88, surface->slot->outcode != 0);
@@ -767,6 +770,7 @@ void vps1_render_prelit_specular_buffered_surface_list(GEOMETRY_SURFACE *surface
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Unknown vertex size for render_prelit_specular_buffered_surface_list");
 		}
+
 		if (surface->slot->geometry->opaque.flags.world_coordinates)
 		{
 			set_4d_identity_matrix(&view);

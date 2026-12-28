@@ -207,6 +207,7 @@ void calibration_accept_function(UI_OBJECT *obj, int arg)
 		default:
 			break;
 	}
+
 	set_joystick_calibration(joystick, 0, axis_values_min[1], axis_values_max[1], axis_values_centre[1]);
 	set_joystick_calibration(joystick, 1, axis_values_min[2], axis_values_max[2], axis_values_centre[2]);
 	set_joystick_calibration(joystick, 2, axis_values_min[3], axis_values_max[3], axis_values_centre[3]);

@@ -1131,6 +1131,7 @@ RGB_COLOUR get_tyremark_colour(int effect_id, RGB_COLOUR surface_colour)
 			colour.a = 0;
 			break;
 	}
+
 	return colour;
 }
 

@@ -166,6 +166,7 @@ void set_object_fader_value(OBJECT_FADER *object_fader, float value)
 			translucency = object_fader->fader_value;
 			break;
 	}
+
 	((CAR_ENTITY *)object_fader->en->data)->translucency = translucency;
 }
 
@@ -230,6 +231,7 @@ void update_object_fader_list(void)
 					ERROR1("Unknown fader type %d", object_fader->type);
 					break;
 			}
+
 			object_fader->fader_value = object_fader->fader_value < 0.0f ? 0.0f
 				: (object_fader->fader_value > 1.0f ? 1.0f : object_fader->fader_value);
 			set_object_fader_value(object_fader, object_fader->fader_value);

@@ -494,6 +494,7 @@ void draw_render_particles(void)
 				error_printf("Unknown render type - %d", blend);
 				break;
 		}
+
 		vertex = lock_d3d_vertex_buffer(particle_buffers[particle_buffer_index], 0, 0, 1);
 		for (particle = list->head; particle; particle = particle->succ)
 		{

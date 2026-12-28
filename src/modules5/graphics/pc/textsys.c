@@ -57,6 +57,7 @@ int find_texture_formats(void)
 			texture_formats[9] = 0x15;
 			break;
 	}
+
 	initialise_pixel_formats();
 	context = get_active_screen();
 	textsys_state_11 = (int)create_texture_map(8, 8, 1, 1, 0, 0);

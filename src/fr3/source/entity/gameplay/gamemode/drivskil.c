@@ -290,6 +290,7 @@ void add_driving_skills_bonus(void)
 			time = 1.0f;
 			break;
 	}
+
 	driving_skills_data.time_remaining += time;
 }
 

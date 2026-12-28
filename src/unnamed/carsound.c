@@ -386,6 +386,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 				sample_id = find_sound_sample(car_sounds.generic_engine_bank, engine_sample_type_names[sample->type]);
 				break;
 		}
+
 		if (get_sound_id_valid(sample_id))
 		{
 			for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
@@ -600,6 +601,7 @@ void update_car_sounds(void)
 							volume *= sample->max_volume;
 							break;
 					}
+
 					rate = CLAMP(rate, MINIMUM_SOUND_FREQUENCY, MAXIMUM_SOUND_FREQUENCY);
 					instance_volume = CLAMP(volume, 0.0f, 1.0f);
 					for (player = 0; player < car_sounds.number_of_players; player++)

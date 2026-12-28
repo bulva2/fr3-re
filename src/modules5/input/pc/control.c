@@ -110,6 +110,7 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 			}
 			return control;
 	}
+
 	return 0;
 }
 
@@ -137,6 +138,7 @@ CONTROL_OBJECT *get_control_object(CONTROL_TYPE control_type, int index, int key
 		case CONTROL_TYPE_JOYSTICK:
 			return joystick_control_object[player][index + key];
 	}
+
 	return 0;
 }
 

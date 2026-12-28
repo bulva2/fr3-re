@@ -52,6 +52,7 @@ void combine_and_finalise_ai_input(ENTITY *car_en, AI_ACTION *actions)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Illegal ai_behaviour_output_steering_type %d!", actions->behaviour_output_steering_type);
 			break;
 	}
+
 	switch (actions->behaviour_output_acceleration_type)
 	{
 		case AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_DONE:
@@ -67,6 +68,7 @@ void combine_and_finalise_ai_input(ENTITY *car_en, AI_ACTION *actions)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Illegal ai_behaviour_output_accceleration_type %d!", actions->behaviour_output_acceleration_type);
 			break;
 	}
+
 	if (actions->behaviour_output_acceleration_type == AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_2)
 		actions->behaviour_output_acceleration_type = AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_DONE;
 	if (get_gameflow_gameplay_type() == GAME_TYPE_OVERTAKE)

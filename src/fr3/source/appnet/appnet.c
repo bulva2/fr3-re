@@ -303,6 +303,7 @@ void update_network_race_system(void)
 				update_network_client_state();
 				break;
 		}
+
 		check_network_race_connection();
 		flush_network_messages();
 	}

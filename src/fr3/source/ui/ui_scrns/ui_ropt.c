@@ -186,6 +186,7 @@ void race_options_update(void)
 						safe_swprintf(text, 32, get_text(0x2b7));
 						break;
 				}
+
 				break;
 			case RACE_OPTION_OPPONENTS:
 				safe_swprintf(text, 32, L"%d", race_options.opponents);
@@ -205,6 +206,7 @@ void race_options_update(void)
 						safe_swprintf(text, 32, L"6");
 						break;
 				}
+
 				break;
 			case RACE_OPTION_FIELD:
 				if (!race_options.opponents)
@@ -226,6 +228,7 @@ void race_options_update(void)
 						safe_swprintf(text, 32, get_text(0x2b7));
 						break;
 				}
+
 				break;
 			case RACE_OPTION_DIFFICULTY:
 				if ((!race_options.opponents && game_type == 1) || (mode == 3 && game_type == 8))
@@ -249,6 +252,7 @@ void race_options_update(void)
 							error_printf("invalid skill level to get text for %d", race_options.difficulty);
 							break;
 					}
+
 					disabled = 0;
 				}
 				break;
@@ -266,6 +270,7 @@ void race_options_update(void)
 				error_printf("unhandled button id");
 				break;
 		}
+
 		fn_set_ui_object_text[race_option_values[i]->type](race_option_values[i], text);
 		if (disabled)
 		{

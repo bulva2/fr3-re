@@ -238,6 +238,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 			streams[VERTEX_STREAM_COLOUR_SHADER].vertex_usage |= D3DUSAGE_SOFTWAREPROCESSING;
 			break;
 	}
+
 	streams[VERTEX_STREAM_NORMAL].vertex_format = VERTEX_FORMAT_NORMAL;
 	streams[VERTEX_STREAM_COLOUR].vertex_format = VERTEX_FORMAT_COLOUR;
 	streams[VERTEX_STREAM_COLOUR_2_TEXTURES].vertex_format = VERTEX_FORMAT_COLOUR_2_TEXTURES;
@@ -800,6 +801,7 @@ void *get_vertex_element(char *vertices, int type, int element, int vertex)
 					error_printf("Illegal element type on vertex stream");
 					break;
 			}
+
 			break;
 		case VERTEX_STREAM_COLOUR_2_TEXTURES:
 		case VERTEX_STREAM_COLOUR_2_TEXTURES_SHADER:
@@ -820,6 +822,7 @@ void *get_vertex_element(char *vertices, int type, int element, int vertex)
 					error_printf("Illegal element type on vertex stream");
 					break;
 			}
+
 			break;
 		case VERTEX_STREAM_COLOUR_3_TEXTURES:
 		case VERTEX_STREAM_COLOUR_3_TEXTURES_SHADER:
@@ -842,6 +845,7 @@ void *get_vertex_element(char *vertices, int type, int element, int vertex)
 					error_printf("Illegal element type on vertex stream");
 					break;
 			}
+
 			break;
 		case VERTEX_STREAM_NORMAL:
 		case VERTEX_STREAM_NORMAL_SHADER:
@@ -860,6 +864,7 @@ void *get_vertex_element(char *vertices, int type, int element, int vertex)
 					error_printf("Illegal element type on vertex stream");
 					break;
 			}
+
 			break;
 		case VERTEX_STREAM_NORMAL_BONES:
 			element_ptr = get_vertex_size(type) * vertex + vertices;
@@ -905,6 +910,7 @@ void *get_vertex_element(char *vertices, int type, int element, int vertex)
 			error_printf("Unknown vertex stream type: %d", type);
 			break;
 	}
+
 	return NULL;
 }
 

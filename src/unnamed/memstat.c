@@ -73,6 +73,7 @@ void dump_heap_to_log(void)
 				fprintf(fp, "ERROR - bad node in heap\n");
 				break;
 		}
+
 		fprintf(fp, "Total memory_allocated = %d", total);
 		fclose(fp);
 	}

@@ -36,6 +36,7 @@ TAG_MEMORY_FILE *load_tag_memory_file(MEMORY_POOL pool, const char *filename, in
 			ERROR1("FILE_TAG: Load Of source file \"%s\" not permitted", filename);
 			break;
 	}
+
 	tag_file_ptr->file = safe_memory_file_open(pool, filename_with_extension);
 	if (!tag_file_ptr->file)
 #line 158 "\modules5\misc\file_man.c"

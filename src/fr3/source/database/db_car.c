@@ -463,6 +463,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 			fmax *= 4.0f;
 			break;
 	}
+
 	longitudinal_combined_values = (float *)get_tyre_longitudinal_combined_values(tyre_data);
 	slip_index = 1;
 	slip_value = 0.0f;
@@ -489,6 +490,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 			wheel_power *= 4.0f;
 			break;
 	}
+
 	return wheel_power * tyre_data->radius /
 		(car_data->setup->gearing[car_data->setup->number_of_gears - 1] * car_data->setup->gearing[1]);
 }

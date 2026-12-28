@@ -389,6 +389,7 @@ void create_race_bonuses(RACE_BONUS *bonus)
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown entity sub type");
 				break;
 		}
+
 		bonus = bonus->next;
 	}
 }
@@ -887,6 +888,7 @@ void load_race_setup_script(RACE_SETUP *setup, char *script_name, int reset)
 						set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown file tag");
 						break;
 				}
+
 				safe_strcat(sub_script_name, SCRIPT_NAME_LENGTH, setup->track_name);
 				previous_file_ptr = file_ptr;
 				file_ptr = load_game_tag_memory_file(GAME_POOL_RACE, sub_script_name, TAG_FILE_ASCII, application_file_tags,

@@ -207,6 +207,7 @@ void play_application_speech_car_group(int type)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid theme type %d", type);
 			break;
 	}
+
 	play_application_direct_speech(speech);
 }
 
@@ -237,6 +238,7 @@ void play_application_speech_track_group(int type)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid theme type %d", type);
 			break;
 	}
+
 	play_application_direct_speech(speech);
 }
 
@@ -273,6 +275,7 @@ void play_application_speech_theme(int type)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid theme type %d", type);
 			break;
 	}
+
 	play_application_direct_speech(speech);
 }
 
@@ -324,6 +327,7 @@ void play_application_speech_reward(int type)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("REWRDS.C : Not a valid reward type");
 			break;
 	}
+
 	play_application_direct_speech(speech);
 }
 
@@ -416,6 +420,7 @@ void play_application_speech_start(int type)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid Super Start type %d", type);
 			break;
 	}
+
 	play_application_ingame_speech(speech, 0);
 }
 
@@ -447,6 +452,7 @@ void play_application_speech_driver_rating(void)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid Driver Rating type %d", type);
 			break;
 	}
+
 	play_application_ingame_speech(speech, 0);
 }
 

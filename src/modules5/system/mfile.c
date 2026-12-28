@@ -87,6 +87,7 @@ int safe_memory_file_seek(MEMORY_FILE *file, int offset, unsigned int origin)
 			ERROR1("Invalid Seek Origin (%d)", origin);
 			break;
 	}
+
 	return 0;
 }
 

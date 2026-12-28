@@ -87,6 +87,7 @@ ENTITY *create_trigs_entity(int type, float interpolant, float offset, float rad
 			error_printf("Unknown trigs type");
 			break;
 	}
+
 	sort_and_insert_trigger_into_trigger_list(en);
 	if (update)
 		insert_trigs_entity_into_update_list(en);
@@ -215,6 +216,7 @@ void check_next_trigger(ENTITY *car_en, int force)
 			error_printf("Unknown trigs type");
 			break;
 	}
+
 	car_raw->next_trigger = get_entity_child_succ_circular(trigger_en, LIST_TYPE_TRIGS);
 }
 

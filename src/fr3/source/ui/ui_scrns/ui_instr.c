@@ -249,6 +249,7 @@ void instructions_button_highlighted_function(UI_OBJECT *obj, int arg)
 			error_printf("invalid skill level to get text for %d", difficulty_level);
 			break;
 	}
+
 	car = get_selected_challenge_car();
 	if (car && car->number_of_liveries <= 1)
 		set_ui_3d_object_translucency(ui_spray_can_model, 1, 0);

@@ -181,6 +181,7 @@ int get_number_of_unlocked_rewards(int type)
 			first = 0;
 			break;
 	}
+
 	number = get_number_of_rewards(type);
 	count = 0;
 	for (i = first; i < number; i++)
@@ -238,6 +239,7 @@ int get_number_of_rewards(int type)
 			error_printf("Unhandled reward type %d", type);
 			break;
 	}
+
 	return number;
 }
 
@@ -286,6 +288,7 @@ void unlock_all_rewards(int type, int driver_profile_index)
 			first = 0;
 			break;
 	}
+
 	item = (UNLOCKING_ITEM *)(element + 1);
 	for (i = first; i < item->number_of_rewards; i++)
 	{

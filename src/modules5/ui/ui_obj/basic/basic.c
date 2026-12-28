@@ -432,6 +432,7 @@ float get_ui_object_start_t_value(UI_OBJECT *obj, int time_type)
 			error_printf("unknown t_value_increment_type %d", type);
 			break;
 	}
+
 	return t;
 }
 
@@ -458,6 +459,7 @@ float get_ui_object_end_t_value(UI_OBJECT *obj, int time_type)
 			error_printf("unknown t_value_increment_type %d", type);
 			break;
 	}
+
 	return t;
 }
 

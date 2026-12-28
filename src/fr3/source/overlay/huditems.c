@@ -317,6 +317,7 @@ void hud_draw_boosting(float time, float maximum_time, float flash, int boosting
 		case 4:
 			break;
 	}
+
 	bits = time / maximum_time * BOOST_BITS;
 	float_to_int(bits, &whole);
 	fraction = frac(bits);
@@ -539,6 +540,7 @@ void hud_draw_player_finished(int player, int position)
 			safe_wcscat(buffer, TEXT_LENGTH, get_text(0x2ce));
 			break;
 	}
+
 	if (get_hud_widescreen_flag())
 	{
 		text_y = 240.0f;

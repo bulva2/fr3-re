@@ -55,6 +55,7 @@ void initialise_ui_driver_profile_screens(void)
 					error_printf("unhandled case to set item number: %d", i);
 					break;
 			}
+
 			fn_set_ui_object_function[driver_profile_buttons[i]->type](driver_profile_buttons[i], driver_profile_select_function);
 			fn_set_ui_object_highlighted_function[driver_profile_buttons[i]->type](driver_profile_buttons[i],
 				driver_profile_button_highlighted_function);

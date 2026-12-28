@@ -140,6 +140,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 							wheel_button_value[i] = (int)floor(get_driver_profile_joystick_deadzone(wheel_player) * 10.0f + 0.5f);
 							break;
 					}
+
 					break;
 				case WHEEL_BUTTON_LINEARITY:
 					switch (wheel_controller_type)
@@ -152,6 +153,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 							wheel_button_value[i] = (int)floor(get_driver_profile_joystick_linearity(wheel_player) * 10.0f + 0.5f);
 							break;
 					}
+
 					break;
 				case WHEEL_BUTTON_CALIBRATE:
 					wheel_button_value[i] = 0;

@@ -59,6 +59,7 @@ void deinitialise_sound_effect_entity(ENTITY *en)
 			error_printf("SE_INIT: Invalid Sound Effect Entity Sub Type %d", sub_type);
 			break;
 	}
+
 	destroy_linked_list(((SOUND_EFFECT_ENTITY *)en->data)->sound_list);
 	((SOUND_EFFECT_ENTITY *)en->data)->sound_list = NULL;
 }

@@ -57,6 +57,7 @@ void initialise_ui_language_screens(void)
 					error_printf("unhandled case in ui_options");
 					break;
 			}
+
 			fn_set_ui_object_function[button[i]->type](button[i], language_select_function);
 			fn_set_ui_object_highlighted_function[button[i]->type](button[i], language_button_highlighted_function);
 		}

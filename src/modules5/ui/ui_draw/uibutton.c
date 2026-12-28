@@ -41,6 +41,7 @@ void ui_draw_button(float x1, float y1, float x2, float y2, int state, UI_OBJECT
 			background_colour = fn_get_ui_object_highlighted_colour[obj->type](obj);
 			break;
 	}
+
 	if (x1 != new_x1)
 	{
 		if (y1 != new_y1)

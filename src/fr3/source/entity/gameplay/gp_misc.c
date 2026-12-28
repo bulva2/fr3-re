@@ -202,6 +202,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 			error_printf("Unknown car control type");
 			break;
 	}
+
 	((CAR_ENTITY *)car_en->data)->control_type = control_type;
 	((CAR_ENTITY *)car_en->data)->finished_flag = -2;
 	instance = ((CAR_ENTITY *)car_en->data)->instance;
@@ -246,6 +247,7 @@ void gameplay_park_car(void *ptr)
 			error_printf("Unknown car control type");
 			break;
 	}
+
 	((CAR_ENTITY *)car_en->data)->control_type = control_type;
 	((OBJECT_3D_INSTANCE *)((CAR_ENTITY *)car_en->data)->instance)->visible = 0;
 }

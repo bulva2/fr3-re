@@ -288,6 +288,7 @@ int check_end_of_raw_bin_file_tag_value(int char_val)
 		case -1:
 			return 1;
 	}
+
 	return 0;
 }
 

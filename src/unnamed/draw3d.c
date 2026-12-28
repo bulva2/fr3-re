@@ -253,6 +253,7 @@ void draw_application_horizon_objects(void)
 								draw_3d_horizon_object(get_track_horizon_id());
 							break;
 					}
+
 					end_rendering_system();
 				}
 			}
@@ -385,6 +386,7 @@ void draw_application_track_sectors(void)
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
 							break;
 					}
+
 					render_info->visible_sector_offset = number_of_visible_sectors;
 					render_info->number_of_visible_sectors = number_of_sectors;
 					number_of_visible_sectors += number_of_sectors;
@@ -446,6 +448,7 @@ void draw_application_track_objects(void)
 							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 0);
 							break;
 					}
+
 					draw_3d_scene(0);
 					end_rendering_system();
 				}
@@ -481,6 +484,7 @@ void draw_application_misc_3d_objects(void)
 								scan_misc_object_sectors(render_info);
 								break;
 						}
+
 						draw_3d_scene(0);
 						end_rendering_system();
 					}

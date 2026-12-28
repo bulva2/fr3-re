@@ -770,6 +770,7 @@ void ffp1_render_prelit_skinned_buffered_surface_list(GEOMETRY_SURFACE *surface)
 					set_vertex_shader(0x11);
 				break;
 		}
+
 		if (current_object_3d_surface->texture_index != NO_TEXTURE)
 		current_object_3d_texture = surface->slot->database->system_textures[current_object_3d_surface->texture_index];
 		else

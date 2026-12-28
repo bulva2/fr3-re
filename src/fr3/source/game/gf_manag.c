@@ -546,6 +546,7 @@ void gameflow_manager(void)
 					error_printf("Illegal gameflow_type at race end: %d", get_gameflow_gameflow_type());
 					break;
 			}
+
 			break;
 		case GAMEFLOW_STAGE_TITLE:
 			update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_START, MODULE_MOVE_TYPE_FORWARDS);
@@ -559,6 +560,7 @@ void gameflow_manager(void)
 			error_printf("GF_MANAGER: Unknown stage type %d", get_gameflow_current_stage());
 			break;
 	}
+
 	update_gameflow_render_set_type();
 	if (freq_test_finished)
 		freq_test_finished = 0;
@@ -651,6 +653,7 @@ void gameflow_stage_ui(int ui_module_type)
 							error_printf("Unhandled ford racing type %d");
 							break;
 					}
+
 					break;
 				case UI_MODULE_DRIVER_SETTINGS:
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_GAME_FLOW, MODULE_MOVE_TYPE_FORWARDS);
@@ -791,6 +794,7 @@ void gameflow_stage_ui(int ui_module_type)
 										error_printf("Unhandled ford racing type");
 										break;
 								}
+
 								break;
 						}
 					}
@@ -920,6 +924,7 @@ void gameflow_stage_ui(int ui_module_type)
 							update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_LOBBY, MODULE_MOVE_TYPE_FORWARDS);
 							break;
 					}
+
 					break;
 				case UI_MODULE_ROUND_RESULTS:
 					start_round_goals();

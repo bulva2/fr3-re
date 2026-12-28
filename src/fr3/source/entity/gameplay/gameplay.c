@@ -143,6 +143,7 @@ void initialise_gameplay_system(int game_type)
 			ERROR1("GAMEFLOW: Unknown game type %d", game_type);
 			break;
 	}
+
 	initialise_ai_gameplay_ptr(game_type);
 	reset_gameplay_message_list();
 }

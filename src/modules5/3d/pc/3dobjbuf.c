@@ -309,6 +309,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown object type in draw_3d_objects");
 				break;
 		}
+
 		object_order = succ;
 	}
 	draw_geometry_buffers();
@@ -383,6 +384,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown object type in draw_3d_objects");
 				break;
 		}
+
 		succ = object_order->succ;
 		add_scene_slot_to_free_list(object_order);
 		object_order = succ;

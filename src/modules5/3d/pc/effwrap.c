@@ -544,6 +544,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		default:
 			return 0;
 	}
+
 	if (set_states)
 	{
 		set_d3d_texture_stage_state_without_flush(0, 1, 4);
@@ -622,6 +623,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 				return 0;
 			break;
 	}
+
 	switch (source)
 	{
 		case EFFECT_SURFACE_NONE:
@@ -664,6 +666,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		default:
 			return 0;
 	}
+
 	if (uses_shaders)
 	{
 		switch (pass)

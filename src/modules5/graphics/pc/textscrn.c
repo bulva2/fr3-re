@@ -74,6 +74,7 @@ void initialise_texture_screen(SCREEN *screen, int width, int height, int format
 				screen->format = 0x15;
 				break;
 		}
+
 		if (!d3d.render_to_argb)
 			screen->format = 0x17;
 	}
@@ -139,6 +140,7 @@ void initialise_cube_map_texture_screen(SCREEN *screen, int size, int format_ind
 				screen->format = 0x15;
 				break;
 		}
+
 		if (!d3d.render_to_argb)
 			screen->format = 0x17;
 	}

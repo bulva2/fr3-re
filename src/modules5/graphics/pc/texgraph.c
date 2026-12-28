@@ -1401,6 +1401,7 @@ void get_texture_graphic_source_virtual_dimensions(TEXTURE_GRAPHIC *graphic, flo
 			h = 480.0f;
 			break;
 	}
+
 	*width = graphic->graphic_width / w;
 	*height = graphic->graphic_height / h;
 }
@@ -1513,6 +1514,7 @@ void update_asynchronous_texture_graphic_system(void)
 					build_texture_graphic_from_collection(graphic);
 				break;
 		}
+
 		graphic = graphic->succ;
 	}
 	collection = texture_graphic_collection_list_head;

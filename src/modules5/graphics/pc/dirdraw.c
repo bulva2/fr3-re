@@ -783,6 +783,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 			error_printf("Unknown window status passed to set_display_resolution");
 			break;
 	}
+
 	application_video_height = height;
 	application_video_width = width;
 	display_colour_depth = number_of_bits;

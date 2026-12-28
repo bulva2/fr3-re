@@ -82,5 +82,6 @@ float calculate_predicted_time_to_end_of_zone(ENTITY *camera, ENTITY *subject)
 			}
 			break;
 	}
+
 	return 0.0f;
 }

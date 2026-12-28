@@ -43,6 +43,7 @@ void update_director(ENTITY *director, float time)
 					update_director_tv_mode(director);
 					break;
 			}
+
 			update_director_slow_motion(director, time);
 			update_director_camera_change(director, time);
 			update_director_camera_effects(director);
@@ -102,6 +103,7 @@ void update_director_camera_change(ENTITY *director, float time)
 			update_director_end_camera(director);
 			break;
 	}
+
 	camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	switch (((CAMERA_ENTITY *)camera->data)->group)

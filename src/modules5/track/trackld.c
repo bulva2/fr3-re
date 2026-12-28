@@ -1475,6 +1475,7 @@ void initialise_track_environment_configuration(char *trackname)
 			track_data.pc_full_fog_flag = 1;
 			break;
 	}
+
 	safe_sprintf(name, sizeof(name), "%s\\configs\\%s.cfg", get_track_base_directory(), trackname);
 	fp = safe_memory_file_open(track_data.memory_pool, name);
 	if (fp)
@@ -1679,6 +1680,7 @@ void initialise_track_animated_textures(void)
 				break;
 
 		}
+
 		for (texture_count = 0; texture_count < TRACK_ANIMATED_TEXTURE_SOURCES; texture_count++)
 			track_data.animated_textures[count].source_texture_indices[texture_count] = -1;
 		safe_sprintf(buffer, sizeof(buffer), "ANIMATED%d", count + 1);

@@ -539,6 +539,7 @@ TEXTURE *create_texture_map(int width, int height, int type, int levels, int all
 			texture->has_alpha = 1;
 			break;
 	}
+
 	texture->loaded = 1;
 	texture->palette = palette;
 	texture->flag_6 = 0;
@@ -566,6 +567,7 @@ TEXTURE *create_dxt3_texture_map(int width, int height, int type, int levels)
 			texture->has_alpha = 1;
 			break;
 	}
+
 	texture->loaded = 1;
 	texture->palette = NULL;
 	texture->flag_6 = 0;
@@ -596,6 +598,7 @@ TEXTURE *create_dxt_texture_map(int width, int height, int type, int levels)
 			format = D3DFMT_DXT1;
 			break;
 	}
+
 	create_d3d_texture(width, height, levels, 0, format, 1, &texture->texture);
 	texture->has_alpha = 0;
 	switch (texture_formats[type])
@@ -607,6 +610,7 @@ TEXTURE *create_dxt_texture_map(int width, int height, int type, int levels)
 			texture->has_alpha = 1;
 			break;
 	}
+
 	texture->loaded = 1;
 	texture->palette = NULL;
 	texture->flag_6 = 0;
@@ -634,6 +638,7 @@ TEXTURE *create_paletted_texture_map(int width, int height, int type, int levels
 			texture->has_alpha = 1;
 			break;
 	}
+
 	texture->loaded = 1;
 	texture->palette = NULL;
 	texture->flag_6 = 0;

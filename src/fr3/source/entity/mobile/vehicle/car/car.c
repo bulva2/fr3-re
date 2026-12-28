@@ -223,6 +223,7 @@ void animate_suspension(ENTITY *en, int loop, float wheel_heading, float wheel_c
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Car wheel not found %d", loop);
 			break;
 	}
+
 	position -= tyre_data->radius;
 	roll = (float)atan(position / distance_from_car);
 	number_of_objects = car_raw->wheel_objects[loop].number_of_suspensions;

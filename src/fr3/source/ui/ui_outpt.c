@@ -56,6 +56,7 @@ void add_ui_data_item_to_data_output(UI_DATA_OUTPUT_STRUCT *data_output_ptr, int
 			error_printf("add_ui_data_item_to_data_output - Illegal ui_return_type %d", return_type);
 			break;
 	}
+
 	if (!replace)
 		data_output_ptr->num_data_items++;
 }

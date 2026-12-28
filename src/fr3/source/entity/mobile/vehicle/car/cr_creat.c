@@ -351,6 +351,7 @@ void initialise_car_physics(ENTITY *car_en, int position)
 			safe_sprintf(name, sizeof(name), "AI Controlled Car");
 			break;
 	}
+
 	((CAR_ENTITY *)car_en->data)->car_model = create_car_model(car_en, create_rigid_body(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
 }
 
@@ -375,6 +376,7 @@ void initialise_car_control(ENTITY *car_en, int player_index, int control_type)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown CAR_CONTROL_TYPE");
 			break;
 	}
+
 	initialise_boost_desire(car_en);
 	((CAR_ENTITY *)car_en->data)->control_type = control_type;
 	((CAR_ENTITY *)car_en->data)->accelerator_input = 0;

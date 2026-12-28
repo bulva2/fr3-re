@@ -122,6 +122,7 @@ void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, i
 			error_printf("ui_sbar.c : Not a valid position");
 			break;
 	}
+
 	obj = get_ui_object(bar, L"BAR_PULSE_BG");
 	fn_set_ui_object_virtual_x[obj->type](obj, x);
 	fn_set_ui_object_virtual_y[obj->type](obj, y);

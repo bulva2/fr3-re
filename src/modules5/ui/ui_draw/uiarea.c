@@ -30,5 +30,6 @@ void ui_draw_area(float x1, float y1, float x2, float y2, UI_OBJECT *obj)
 			background_colour = fn_get_ui_object_colour[obj->type](obj);
 			break;
 	}
+
 	fill_rectangle(int_x1, int_y1, int_x2, int_y2, background_colour);
 }

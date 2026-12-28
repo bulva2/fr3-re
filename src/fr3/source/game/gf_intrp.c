@@ -725,6 +725,7 @@ static void interpret_ui_ford_racing_screen_data(UI_DATA_OUTPUT_STRUCT *ui_data_
 						error_printf("interpret_ui_ford_racing_screen_data: Illegal ui_option_type %d", ford_racing_type);
 						break;
 				}
+
 				break;
 
 			default:
@@ -783,6 +784,7 @@ static void interpret_ui_game_flow_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_pt
 						error_printf("gameflow_manager: Illegal gameflow type %d!", gameflow->gameflow_type);
 						break;
 				}
+
 				break;
 
 			default:
@@ -825,6 +827,7 @@ static void interpret_ui_game_flow_multiplayer_data(UI_DATA_OUTPUT_STRUCT *ui_da
 						error_printf("gameflow_manager: Illegal gameflow type %d!", gameflow->gameflow_type);
 						break;
 				}
+
 				break;
 
 			default:
@@ -946,6 +949,7 @@ static void interpret_ui_race_end_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr
 						error_printf("interpret_ui_options_data: illegal gameflow_race_end_option_type %d", data_value);
 						break;
 				}
+
 				break;
 
 			default:
@@ -1057,6 +1061,7 @@ static void interpret_ui_pause_options_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 						error_printf("interpret_ui_options_data: illegal gameflow_pause_option_type %d", data_value);
 						break;
 				}
+
 				break;
 
 			default:
@@ -1106,6 +1111,7 @@ static void interpret_ui_driver_details_data(UI_DATA_OUTPUT_STRUCT *ui_data_outp
 						error_printf("interpret_ui_driver_details_data: illegal option_type %d", data_value);
 						break;
 				}
+
 				break;
 
 			default:
@@ -1230,6 +1236,7 @@ static void interpret_ui_options_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr)
 						error_printf("interpret_ui_options_data: illegal gameflow_option_type %d", data_value);
 						break;
 				}
+
 				break;
 
 			default:
@@ -1723,6 +1730,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 						}
 						break;
 				}
+
 				break;
 
 			case UI_OPTION_CONTROLLER_FORCE_FEEDBACK_ENABLED:
@@ -1764,6 +1772,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 						}
 						break;
 				}
+
 				break;
 
 			default:

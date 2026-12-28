@@ -146,6 +146,7 @@ int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2)
 				error_printf("Invalid Text Justify Type %d", justify_type);
 				break;
 		}
+
 		ok = get_text_width_limited_sub_string(sub_string, text_ptr, max_width, &next_string);
 		while (ok)
 		{
@@ -444,6 +445,7 @@ void get_text_position(UI_OBJECT *obj, float *x, float *y, float x1, float y1, f
 			*y_origin = height * 0.5f * font_size;
 			break;
 	}
+
 	float_to_int(x_position, &int_x);
 	float_to_int(y_position, &int_y);
 	if (x)

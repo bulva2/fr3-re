@@ -139,6 +139,7 @@ int load_sound_effect(ENTITY *en, TAG_MEMORY_FILE *file_ptr)
 			error_printf("Invalid Sound Effect Entity Sub Type %d", sub_type);
 			break;
 	}
+
 	return loaded;
 }
 
@@ -271,6 +272,7 @@ int get_sound_effect_sub_type_has_bank(int sub_type)
 		case SOUND_EFFECT_SUB_TYPE_STATIC:
 			return 1;
 	}
+
 	return 0;
 }
 

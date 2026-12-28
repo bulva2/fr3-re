@@ -437,6 +437,7 @@ BOOL __stdcall get_axis_range(const DIDEVICEOBJECTINSTANCE *object, void *ref)
 			axis = 5;
 			break;
 	}
+
 	range.diph.dwSize = sizeof(DIPROPRANGE);
 	range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
 	range.diph.dwObj = 0;

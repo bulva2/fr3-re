@@ -85,6 +85,7 @@ static LINKED_LIST *get_render_list(RENDER_LIST_TYPES render_list)
 			error_printf("BACKREND: Unknown render list type %d", render_list);
 			break;
 	}
+
 	return linked_list;
 }
 
@@ -143,6 +144,7 @@ void update_background(RENDER_LIST_TYPES render_list)
 				error_printf("BACKREND: Unknown render type %d", element_id);
 				break;
 		}
+
 		an_element = an_element->next;
 	}
 }

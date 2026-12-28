@@ -414,6 +414,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 					current_event.input_data = mouse_wheel;
 					break;
 			}
+
 			if (global_event_active[0][event_type])
 			{
 				global_event_data[0][event_type].player_index = 0;

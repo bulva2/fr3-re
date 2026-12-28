@@ -235,6 +235,7 @@ void create_popup_button(UI_OBJECT *parent, int index, int item_number, float y,
 			error_printf("Invalid Button Icon Position (%d)", icon_position);
 			break;
 	}
+
 	a_popup_button[index] = create_ui_object(UI_TYPE_BUTTON,
 		ui_attr_object_id, L"MSGBX_BUTTON_OBJECT",
 		ui_attr_parent, parent,

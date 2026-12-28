@@ -201,6 +201,7 @@ void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *ligh
 			draw_shadow_geometry(instance, geometry_id, light_direction, strength, fade);
 			break;
 	}
+
 	set_d3d_texture_stage_state_without_flush(1, 1, 1);
 	set_d3d_texture_stage_state_without_flush(1, 4, 1);
 	set_d3d_render_state_without_flush(0x1b, 0);
