@@ -21,6 +21,7 @@
 #include <replay.h>
 #include <ai_track.h>
 #include <model.h>
+#include "../../../database/db_car.h"
 
 #define DRAFTING_TIME 4.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -306,7 +307,7 @@ ENTITY *get_drafting_target(void)
 void drafting_overlay(ENTITY *car_en, int unused)
 {
 	hud_draw_cars_left(0x2fe, drafting_data.number_of_ai_cars - drafting_data.number_of_cars_drafted);
-	hud_draw_target_car(((CAR_ENTITY *)drafting_data.target->data)->car_data->token_text_enum);
+	hud_draw_target_car(((CAR_ENTITY *)drafting_data.target->data)->car_data->short_text_enum);
 	if (drafting_data.player_one && drafting_data.target && drafting_data.position_time <= 0.0f)
 	{
 		gameplay_display_range(drafting_data.position_text, 32, drafting_data.player_one, drafting_data.target, drafting_data.track_length);

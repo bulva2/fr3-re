@@ -19,6 +19,7 @@
 #include <gp_misc.h>
 #include <tracklin.h>
 #include <model.h>
+#include "../../../database/db_car.h"
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -30,15 +31,6 @@
 #define BOOST_STATE_ACTIVE 2
 #define BOOST_STATE_EMPTY 3
 #define BOOST_STATE_CHARGING 4
-
-/* The car's body; known members only. */
-typedef struct
-{
-	char unknown_0[0x4c];
-	float width;
-	float unknown_50;
-	float length;
-} CAR_SIZE;
 
 typedef struct
 {
@@ -100,9 +92,9 @@ RACELINE_DATA raceline_data;
 // FUNCTION: 0x4f36d0
 void initialise_raceline_gameplay(void)
 {
-	CAR_DATA_208 *car_data;
+	DATABASE_CAR *car_data;
 	DATABASE_TRACK *track;
-	CAR_SIZE *size;
+	DATABASE_BODY *body;
 
 	memset(&raceline_data, 0, sizeof(raceline_data));
 	raceline_data.number_of_laps = get_gameflow_number_of_laps();
@@ -131,9 +123,9 @@ void initialise_raceline_gameplay(void)
 			error_printf("Difficulty level not valid");
 			break;
 	}
-	size = ((CAR_ENTITY *)raceline_data.player_one->data)->car_data->body;
-	raceline_data.car_width = size->width;
-	raceline_data.car_length = size->length;
+	body = ((CAR_ENTITY *)raceline_data.player_one->data)->car_data->body;
+	raceline_data.car_width = body->dimensions.x;
+	raceline_data.car_length = body->dimensions.z;
 	set_gameplay_per_frame_function_ptr(raceline_per_frame);
 	set_gameplay_per_lap_function_ptr(raceline_per_lap);
 	set_gameplay_end_race_function_ptr(raceline_end_race);

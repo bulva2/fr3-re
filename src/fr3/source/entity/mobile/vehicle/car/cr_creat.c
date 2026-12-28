@@ -145,7 +145,7 @@ ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery,
 	ENTITY *car_en = create_entity(ENTITY_TYPE_CAR, ENTITY_ATTR_PARENT, LIST_TYPE_CAR, driver_en, ENTITY_ATTR_END);
 
 	((CAR_ENTITY *)car_en->data)->machine_id = machine_id;
-	((CAR_ENTITY *)car_en->data)->car_data = (CAR_DATA_208 *)car_data;
+	((CAR_ENTITY *)car_en->data)->car_data = car_data;
 	initialise_car_features(car_en, livery);
 	initialise_car_position(car_en, total_interpolant, offset);
 	initialise_car_control(car_en, ((DRIVER_ENTITY *)driver_en->data)->player_index, control_type);
@@ -191,14 +191,14 @@ void overload_car_create_functions(void)
 // FUNCTION: 0x4de430
 void set_car_livery(ENTITY *car_en, int livery)
 {
-	DATABASE_BODY *body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->body;
+	DATABASE_BODY *body = ((CAR_ENTITY *)car_en->data)->car_data->body;
 	object_3d_id_number id = get_object_3d_id_from_name(*(int *)&body->database_id, body->object_3d_shape_name);
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(*(int *)&body->database_id, car_livery_type_names[livery]);
 
 	if (get_object_3d_scene_references_livery_id(id, livery_id))
 		set_object_3d_livery_id(((CAR_ENTITY *)car_en->data)->instance, livery_id);
 	else
-		problem_log_printf("No livery %s for %s", car_livery_type_names[livery], ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->name);
+		problem_log_printf("No livery %s for %s", car_livery_type_names[livery], ((CAR_ENTITY *)car_en->data)->car_data->name);
 }
 
 /* The parts of the model that are shown and hidden, the lights and the particles of the exhausts. */
@@ -274,7 +274,7 @@ void calculate_player_cars_average_performance(void)
 	{
 		if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_PLAYER || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_6)
 		{
-			DATABASE_CAR *car_data = (DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data;
+			DATABASE_CAR *car_data = ((CAR_ENTITY *)car_en->data)->car_data;
 
 			number_of_players += 1.0f;
 			performance += car_data->performance[4];
@@ -287,7 +287,7 @@ void calculate_player_cars_average_performance(void)
 		for (car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR); car_en; car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
 		{
 			if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_1 || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_2)
-				((CAR_ENTITY *)car_en->data)->catchup_biasing = (performance - ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->performance[4]) * 100.0f;
+				((CAR_ENTITY *)car_en->data)->catchup_biasing = (performance - ((CAR_ENTITY *)car_en->data)->car_data->performance[4]) * 100.0f;
 		}
 	}
 }
@@ -302,7 +302,7 @@ void initialise_car_tyre_grip(ENTITY *car_en)
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
 		int axle = loop < 2 ? 1 : 2;
-		DATABASE_TYRE *tyre = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->tyre[axle];
+		DATABASE_TYRE *tyre = ((CAR_ENTITY *)car_en->data)->car_data->tyre[axle];
 
 		if (terrain_type < 2 && terrain_type == TERRAIN_TYPE_OFFROAD)
 			physics->collision_points[loop].wheel_data->magic_grip_number = tyre->offroad_magic_grip_number;
@@ -319,7 +319,7 @@ void initialise_car_features(ENTITY *car_en, int livery)
 	CAR_ENTITY *raw = car_en->data;
 
 	set_4d_identity_matrix(&raw->viewpoint);
-	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->body;
+	body = ((CAR_ENTITY *)car_en->data)->car_data->body;
 	id = get_object_3d_id_from_name(*(int *)&body->database_id, body->object_3d_shape_name);
 	if (OBJECT_3D_ID_VALID(id))
 	{
@@ -388,7 +388,7 @@ void initialise_car_physics(ENTITY *car_en, int position)
 	DATABASE_BODY *body;
 	char name[32];
 
-	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->body;
+	body = ((CAR_ENTITY *)car_en->data)->car_data->body;
 	((CAR_ENTITY *)car_en->data)->physics_id = position;
 	set_physics_input_data(car_en, position);
 	id = ((CAR_ENTITY *)car_en->data)->object_id;

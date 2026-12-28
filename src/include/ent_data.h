@@ -124,18 +124,7 @@ typedef struct
 	void *supports;
 } WHEEL_OBJECT_LISTS;
 
-typedef struct CAR_DATA_208_STRUCT
-{
-	char data_0[0x44];
-	int text_enum;
-	char data_48[0x4];
-	int token_text_enum;
-	char data_50[0x104];
-	int car_group_type;
-	int time_car_group_type;
-	char data_15c[0x38];
-	void *body;
-} CAR_DATA_208;
+typedef struct DATABASE_CAR_STRUCT DATABASE_CAR;		/* db_car.h */
 
 typedef struct
 {
@@ -206,7 +195,7 @@ typedef struct
 	ENTITY *next_trigger;
 	float boost_desire;
 	float catchup_value;
-	struct CAR_DATA_208_STRUCT *car_data;
+	DATABASE_CAR *car_data;
 	unsigned char spoiler_depth;			/* the numbers of sub objects in the lists at the end */
 	unsigned char data_20d;
 	unsigned char brake_lights_on_depth;

@@ -17,6 +17,7 @@
 #include <snd_init.h>
 #include <translat.h>
 #include <gp_misc.h>
+#include "../../../database/db_car.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))

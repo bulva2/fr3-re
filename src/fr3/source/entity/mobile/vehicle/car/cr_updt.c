@@ -274,7 +274,7 @@ void update_driver_inputs_to_car(ENTITY *car_en, AI_ACTION *action)
 
 	steering = 0.0f;
 	control = CAR_CONTROL_DATA(car_en);
-	car_data = (DATABASE_CAR *)CAR_DATA(car_en)->car_data;
+	car_data = CAR_DATA(car_en)->car_data;
 	max_tyre_acc = CAR_DATA(car_en)->maximum_deceleration;
 	if (max_tyre_acc > 0.0f)
 	{

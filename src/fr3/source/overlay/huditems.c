@@ -16,6 +16,7 @@
 #include <ui_sys.h>
 #include <hud.h>
 #include <huditems.h>
+#include "../database/db_car.h"
 
 #define TEXT_LENGTH 32
 #define BONUS_TEXT_LENGTH 64
@@ -595,7 +596,7 @@ void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars)
 		float height = loop * ROW_HEIGHT;
 		float y;
 		HUD_ITEM *next;
-		CAR_DATA_208 *car;
+		DATABASE_CAR *car;
 		HUD_ITEM *next_text;
 		HUD_ITEM *text_item;
 		float text_y = hud_items_layout->cars_left_y + height;
@@ -611,7 +612,7 @@ void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars)
 		if (loop == 0)
 			set_hud_item_sound_effect(item, 0xe);
 		offset += hud_items_layout->cars_left_x;
-		text_item = add_hud_text(text_x, text_y, get_text(car->token_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
+		text_item = add_hud_text(text_x, text_y, get_text(car->short_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
 		set_hud_item_start_offset(text_item, offset, 0.0f);
 		set_hud_item_fade(text_item, 0, 0);
 		set_hud_item_widescreen(text_item, 0);
@@ -662,7 +663,7 @@ void hud_show_elimination_cars_right(ENTITY **cars, int number_of_cars)
 		float text_y;
 		HUD_ITEM *item;
 		HUD_ITEM *next_text;
-		CAR_DATA_208 *car;
+		DATABASE_CAR *car;
 		HUD_ITEM *next;
 		HUD_ITEM *text_item;
 
@@ -677,7 +678,7 @@ void hud_show_elimination_cars_right(ENTITY **cars, int number_of_cars)
 		if (loop == 0)
 			set_hud_item_sound_effect(item, 0xe);
 		offset += 36.0f;
-		text_item = add_hud_text(604.0f, text_y, get_text(car->token_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_RIGHT, ITEM_TIME);
+		text_item = add_hud_text(604.0f, text_y, get_text(car->short_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_RIGHT, ITEM_TIME);
 		set_hud_item_start_offset(text_item, offset, 0.0f);
 		set_hud_item_fade(text_item, 0, 0);
 		set_hud_item_widescreen(text_item, 0);
@@ -723,7 +724,7 @@ void hud_show_duel_cars(ENTITY **cars, int number_of_cars)
 		float spacing;
 		float text_y;
 		HUD_ITEM *next;
-		CAR_DATA_208 *car;
+		DATABASE_CAR *car;
 		float x;
 		HUD_ITEM *item;
 		float distance;
@@ -749,7 +750,7 @@ void hud_show_duel_cars(ENTITY **cars, int number_of_cars)
 				set_hud_item_speech(item, 0x4e, 0);
 		}
 		text_x = x + hud_items_layout->cars_left_x;
-		text_item = add_hud_text(text_x, text_y, get_text(car->token_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
+		text_item = add_hud_text(text_x, text_y, get_text(car->short_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
 		set_hud_item_movement(text_item, -x, 0.0f);
 		set_hud_item_fade(text_item, 0, 0);
 		set_hud_item_widescreen(text_item, 0);
@@ -811,7 +812,7 @@ void hud_show_duel_opponents(ENTITY **cars, int number_of_cars)
 		HUD_ITEM *next_text;
 		HUD_ITEM *text_item;
 		HUD_ITEM *next;
-		CAR_DATA_208 *car;
+		DATABASE_CAR *car;
 		float x;
 		float text_y;
 
@@ -831,7 +832,7 @@ void hud_show_duel_opponents(ENTITY **cars, int number_of_cars)
 			set_hud_item_speech(item, 0x4d, 0);
 		}
 		text_x = x + hud_items_layout->cars_left_x;
-		text_item = add_hud_text(text_x, text_y, get_text(car->token_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
+		text_item = add_hud_text(text_x, text_y, get_text(car->short_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
 		set_hud_item_movement(text_item, -x, 0.0f);
 		set_hud_item_fade(text_item, 0, 0);
 		set_hud_item_widescreen(text_item, 0);

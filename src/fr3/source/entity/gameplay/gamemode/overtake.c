@@ -16,6 +16,7 @@
 #include <gp_misc.h>
 #include <ai_track.h>
 #include <model.h>
+#include "../../../database/db_car.h"
 
 #define MAXIMUM_CARS 10
 #define MAXIMUM_TIME 180.0f

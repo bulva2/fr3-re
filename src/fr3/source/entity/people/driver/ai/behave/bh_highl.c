@@ -27,7 +27,7 @@
 
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define DRIVER_DATA(en) ((DRIVER_ENTITY *)(en)->data)
-#define CAR_DATABASE_DATA(en) ((DATABASE_CAR *)CAR_DATA(en)->car_data)
+#define CAR_DATABASE_DATA(en) CAR_DATA(en)->car_data
 #define SESSION_DATA(en) ((SESSION_ENTITY *)(en)->data)
 
 typedef enum

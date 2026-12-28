@@ -18,6 +18,7 @@
 #include <snd_init.h>
 #include <translat.h>
 #include <gp_misc.h>
+#include "../../../database/db_car.h"
 
 #define NUMBER_OF_BONUS_ICON_TYPES 2
 #define MIN(a, b) ((a) < (b) ? (a) : (b))

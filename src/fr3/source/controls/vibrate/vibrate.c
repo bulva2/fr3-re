@@ -17,6 +17,7 @@
 #include <replay.h>
 #include <ai_track.h>
 #include <model.h>
+#include "../../database/db_car.h"
 
 #define NUMBER_OF_CONTROLLERS 2
 #define NUMBER_OF_VIBRATIONS 10
@@ -51,18 +52,6 @@ typedef struct VIBRATION_STRUCT
 	struct VIBRATION_STRUCT *next;
 	struct VIBRATION_STRUCT *prev;
 } VIBRATION;
-
-typedef struct
-{
-	char data_0[0x30];
-	float maximum_rpm;
-} VIBRATION_ENGINE;
-
-typedef struct
-{
-	char data_0[0x1a8];
-	VIBRATION_ENGINE *engine;
-} VIBRATION_CAR_DATA_208;
 
 extern int get_driver_profile_controller_vibration(int controller);
 extern int get_driver_profile_force_feedback_enabled(int controller);
@@ -452,7 +441,7 @@ void update_car_vibrations(CAR_MODEL *state)
 		fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
 	}
 	raw = state->physics->en->data;
-	rpm = ((VIBRATION_CAR_DATA_208 *)raw->car_data)->engine->maximum_rpm;
+	rpm = raw->car_data->engine->max_rpm;
 	strength = (state->flywheel_rpm - rpm * 0.99f) / (rpm * 0.01f);
 	strength = strength < 0 ? 0 : strength > 1.0f ? 1.0f : strength;
 	if (strength > 0)

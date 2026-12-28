@@ -10,6 +10,7 @@
 #include <ai.h>
 #include <ai_track.h>
 #include <model.h>
+#include "../../../../../database/db_car.h"
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
@@ -18,14 +19,7 @@
 /* How much a computer driver wants to use a boost: it does at 1. */
 #define BOOST_DESIRE(car_en) (((CAR_ENTITY *)(car_en)->data)->boost_desire)
 
-#define CAR_WIDTH(car_en) (((CAR_BODY_DATA *)((CAR_ENTITY *)(car_en)->data)->car_data->body)->width)
-
-/* Known members only. */
-typedef struct
-{
-	char data_0[0x4c];
-	float width;
-} CAR_BODY_DATA;
+#define CAR_WIDTH(car_en) (((CAR_ENTITY *)(car_en)->data)->car_data->body->dimensions.x)
 
 extern int get_gameflow_number_of_laps(void);						/* the race's number of laps */
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */

@@ -33,7 +33,7 @@
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
 #define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
-#define CAR_DATABASE_DATA(en) ((DATABASE_CAR *)CAR_DATA(en)->car_data)
+#define CAR_DATABASE_DATA(en) CAR_DATA(en)->car_data
 
 enum CAR_CONTROL_TYPES
 {

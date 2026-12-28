@@ -46,7 +46,7 @@ typedef struct
 } GAP_DATA;
 
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
-#define CAR_DATABASE(en) ((DATABASE_CAR *)CAR_DATA(en)->car_data)
+#define CAR_DATABASE(en) CAR_DATA(en)->car_data
 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern ENTITY *get_session_entity(void);

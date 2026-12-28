@@ -19,6 +19,7 @@
 #include <vector.h>
 #include <ai_track.h>
 #include <model.h>
+#include "../../database/db_car.h"
 
 #define FEET_PER_METRE 3.28084f
 
@@ -34,13 +35,6 @@ typedef struct
 	unsigned int visible : 1;
 	unsigned int unknown_70_1 : 31;
 } OBJECT_3D_INSTANCE;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x54];
-	float length;
-} CAR_BODY_DATA;
 
 extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
@@ -58,7 +52,6 @@ extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *ptr), void *user_variable);
-extern void set_rigid_body_active(void *cube, int a);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern void get_time_components_from_float_seconds(float time, int *minutes, int *seconds, int *hundredths);
 extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
@@ -174,7 +167,7 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 
 	instance->visible = 1;
 	((CAR_ENTITY *)car_en->data)->control_type = 1;
-	set_rigid_body_active((((CAR_ENTITY *)car_en->data)->car_model)->physics, 1);
+	set_rigid_body_active(((CAR_ENTITY *)car_en->data)->car_model->physics, 1);
 	((CAR_ENTITY *)car_en->data)->finished_flag = 0;
 	if (fade)
 		assign_object_fader(car_en, 2, 2.0f, 1.0f, 0.0f, translucency, NULL, NULL);
@@ -295,11 +288,11 @@ void gameplay_display_range(wchar_t *text, int size, ENTITY *player, ENTITY *opp
 {
 	int range_negative_flag;
 	float opponent_interpolant;
-	CAR_BODY_DATA *opponent_body_data;
+	DATABASE_BODY *opponent_body_data;
 	int range;
 	float player_interpolant;
 	float interpolant_range;
-	CAR_BODY_DATA *player_body_data;
+	DATABASE_BODY *player_body_data;
 	float player_length;
 	float range_in_feet;
 	wchar_t buffer[32];
@@ -316,9 +309,9 @@ void gameplay_display_range(wchar_t *text, int size, ENTITY *player, ENTITY *opp
 		range_negative_flag = 0;
 	player_body_data = ((CAR_ENTITY *)player->data)->car_data->body;
 	opponent_body_data = ((CAR_ENTITY *)opponent->data)->car_data->body;
-	player_length = player_body_data->length;
+	player_length = player_body_data->dimensions.z;
 	interpolant_range *= track_length;
-	interpolant_range -= (opponent_body_data->length + player_length) * 0.5f;
+	interpolant_range -= (opponent_body_data->dimensions.z + player_length) * 0.5f;
 	if (interpolant_range < 0.0f)
 		interpolant_range = 0.0f;
 	range_in_feet = interpolant_range * FEET_PER_METRE;

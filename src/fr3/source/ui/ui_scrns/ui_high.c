@@ -502,7 +502,7 @@ int get_high_score_car_group(void)
 		SESSION_ENTITY *session = get_session_entity()->data;
 		CAR_ENTITY *car = session->player_cars[0]->data;
 
-		return ((DATABASE_CAR *)car->car_data)->car_group_type;
+		return car->car_data->car_group_type;
 	}
 	return car_group_type;
 }

@@ -13,6 +13,7 @@
 #include <translat.h>
 #include <parser.h>
 #include <gp_misc.h>
+#include "../../../database/db_car.h"
 
 typedef struct
 {
@@ -58,7 +59,7 @@ TIMEATTACK_DATA timeattack_data;
 // FUNCTION: 0x4f6590
 void initialise_timeattack_gameplay(void)
 {
-	CAR_DATA_208 *car_data;
+	DATABASE_CAR *car_data;
 	char *track_name;
 
 	memset(&timeattack_data, 0, sizeof(timeattack_data));
@@ -171,7 +172,7 @@ float get_timeattack_required_time(int car_group, char *track_name, int difficul
 // FUNCTION: 0x4f68e0
 void timeattack_generate_results(void)
 {
-	CAR_DATA_208 *car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->car_data;
+	DATABASE_CAR *car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->car_data;
 
 	gameplay_set_results(timeattack_data.winner, timeattack_data.number_of_players);
 	set_gameflow_race_results_race_completed_flag(0, timeattack_data.won);

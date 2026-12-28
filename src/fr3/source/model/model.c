@@ -45,7 +45,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CAR_DATA(m) ((CAR_ENTITY *)(m)->physics->en->data)
-#define CAR_DATABASE(m) ((DATABASE_CAR *)CAR_DATA(m)->car_data)
+#define CAR_DATABASE(m) CAR_DATA(m)->car_data
 #define NUM_WHEELS 4
 #define NUM_DEPTHS 5
 #define LOG_FILE "logfile\\model.log"

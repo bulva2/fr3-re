@@ -670,7 +670,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 			if (penetration_dot > 0)
 			{
 				axle_index = loop < 2 ? 1 : 2;
-				car_setup_data = ((DATABASE_CAR *)((CAR_ENTITY *)rb->en->data)->car_data)->setup;
+				car_setup_data = ((CAR_ENTITY *)rb->en->data)->car_data->setup;
 				VECTOR_SUBTRACT(relative_point, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 				vector_xyz_cross_product_function(&cross_result, &relative_point, &rb->world_angular_velocity_zero_depth);
 				VECTOR_ADD(point_velocity, VEHICLE_DATA(rb)->velocity_cm[0], cross_result);

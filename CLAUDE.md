@@ -1223,6 +1223,7 @@ Worked:
 - **Shared structs, Dec 28 2026:** `python tools/sharestruct.py <file> LOCAL=SHARED@header.h ...` replaces a file's partial copy of a struct by the shared one (members mapped by offset). `CAR_ENTITY.car_model` is a
   `CAR_MODEL` (model.h), `physics` a `RIGID_BODY` (physics.h). Watcom accepts the same typedef twice, so a header can declare `typedef struct X_STRUCT X;` in advance: it also keeps the number of declarations, and with it every
   file's `_BSS`. Before searching a function that only "breaks" after a header change, look for `imul` against `shl` in its last differences: one of them moves all the stack slots, and only includes fix it, not declaration orders (hud.c).
+  `python tools/headerfix.py <file>` does that search: headers that declare what the file has as `extern` first, the globals' order filtered in scratch compiles, `imul` decided at the real path.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

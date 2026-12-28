@@ -23,6 +23,8 @@
 #include "../database/db_car.h"
 #include "../database/surface.h"
 #include <model.h>
+#include <gameflow.h>
+#include <gf_funcs.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -139,19 +141,14 @@ extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *
 extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
 extern void set_game_delta_time(float time);
-extern int get_gameflow_race_state(void);					/* the race's state */
-extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);	/* the race's track */
 extern void add_joystick_force(int controller, float force);
 extern void memory_stub_2(int controller);
 extern void initialise_physics_constraints(void);
-/* phy_coll.c */
 extern void initialise_physics_collision_system(void);
 extern void collision_check_with_ground(RIGID_BODY *rb, float time);
 extern void pre_check_cube_with_ground(RIGID_BODY *rb, float time);
 extern void pre_check_vehicle_with_ground(RIGID_BODY *rb, float time);
-extern void collision_check_rigid_body_rigid_body(RIGID_BODY *rb, LINKED_LIST *rigid_body_list, LINKED_LIST_ELEMENT *list_element, float time);
-extern void collision_check_rigid_body_wall(RIGID_BODY *rb, float time);
-extern void start_car_vibration(RIGID_BODY *rb);
+/* phy_coll.c */
 
 void clear_physics_input_data(int physics_id, int full_clear);
 void update_gameplay_physics_modifications(RIGID_BODY *rb);
@@ -228,6 +225,11 @@ VECTOR physics_vehicle_min_damping;
 PHYSICS_SYSTEM_STATE physics_system_state;
 
 /* The last step of the Runge-Kutta integration: the weighted average of the four slopes. */
+
+extern void collision_check_rigid_body_rigid_body(RIGID_BODY *rb, LINKED_LIST *rigid_body_list, LINKED_LIST_ELEMENT *list_element, float time);
+extern void collision_check_rigid_body_wall(RIGID_BODY *rb, float time);
+extern void start_car_vibration(RIGID_BODY *rb);
+
 // FUNCTION: 0x4f9e30
 void integrate_value(float *result, float source1, float source2, float source3, float source4, float time)
 {
@@ -1201,7 +1203,7 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	memset(&car_states[physics_id], 0, sizeof(PHYSICS_DATA));
 	driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	player_id = ((DRIVER_ENTITY *)driver_en->data)->player_index;
-	car_data = (DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data;
+	car_data = ((CAR_ENTITY *)car_en->data)->car_data;
 	car_setup_data = car_data->setup;
 	control_data = car_data->control;
 	brake_data = car_data->brake;
@@ -1245,7 +1247,7 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		axel_type = AXEL_TYPE(wheel_loop);
-		car_states[physics_id].tyre_data[wheel_loop] = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->tyre[axel_type];
+		car_states[physics_id].tyre_data[wheel_loop] = ((CAR_ENTITY *)car_en->data)->car_data->tyre[axel_type];
 	}
 	car_states[physics_id].point_mass_list = get_database_body_point_mass_list(body_data);
 	car_states[physics_id].collision_sphere_list = get_database_body_collision_sphere_list(body_data);

@@ -96,7 +96,7 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 	ENTITY *ghost_en = create_entity(ENTITY_TYPE_GHOST, ENTITY_ATTR_PARENT, LIST_TYPE_GHOST, car_en, ENTITY_ATTR_END);
 	GHOST_ENTITY *ghost_raw = ghost_en->data;
 	INSTANCE_3D *inst3d_ghost = construct_game_3d_object(GAME_POOL_GHOST, CAR_DATA(car_en)->object_id);
-	DATABASE_BODY *body_data = ((DATABASE_CAR *)CAR_DATA(car_en)->car_data)->body;
+	DATABASE_BODY *body_data = CAR_DATA(car_en)->car_data->body;
 	object_3d_id_number livery_id;
 	int livery;
 

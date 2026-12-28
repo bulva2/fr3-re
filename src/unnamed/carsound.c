@@ -35,7 +35,7 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
-#define CAR_DATABASE_DATA(en) ((DATABASE_CAR *)CAR_DATA(en)->car_data)
+#define CAR_DATABASE_DATA(en) CAR_DATA(en)->car_data
 /* the gear whose speed the gearbox whine follows; one below the last (db_car.c takes number_of_gears - 1 for the top speed) */
 #define WHINE_GEARING(setup) ((setup)->gearing[(setup)->number_of_gears - 2])
 #define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
@@ -487,10 +487,10 @@ void update_car_sounds(void)
 		velocity = &raw->velocity;
 		instance = raw->instance;
 		car_model = raw->car_model;
-		engine_data = ((DATABASE_CAR *)raw->car_data)->engine;
-		car_setup_data = ((DATABASE_CAR *)raw->car_data)->setup;
+		engine_data = raw->car_data->engine;
+		car_setup_data = raw->car_data->setup;
 		set_linked_list_system_allowed_to_traverse_flag(1);
-		car_sound_data = ((DATABASE_CAR *)raw->car_data)->sound;
+		car_sound_data = raw->car_data->sound;
 		one_over_max_rpm = 1.0f / engine_data->max_rpm;
 		engine_rpm = CAR_DATA(car_en)->engine_rpm;
 		normalised_engine_rpm = CLAMP(engine_rpm * one_over_max_rpm, 0.0f, 1.0f);
@@ -679,7 +679,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 	car_en = sound->car_en;
 	raw = car_en->data;
 	car_model = raw->car_model;
-	tyre_data = ((DATABASE_CAR *)raw->car_data)->tyre[1];
+	tyre_data = raw->car_data->tyre[1];
 	instance = raw->instance;
 	position = &raw->viewpoint.position;
 	viewpoint = &raw->viewpoint;
