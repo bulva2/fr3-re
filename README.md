@@ -21,6 +21,14 @@ The international version is in progress.
 The chart shows the Czech version. Each square is one object file of the original link, in link order; `tools/progress.py` redraws it
 on every commit. A few functions match, but how their source was really written is a guess: [docs/uncertain-matches.md](docs/uncertain-matches.md).
 
+### International version
+
+<img src="docs/progress/int.svg" width="100%" alt="Progress of the files that differ in the international version">
+
+Only the files that differ from the Czech version are listed; all others are right as they are. "To fix" counts the functions whose own code
+differs or that the international version doesn't have. The other functions that don't match yet were only moved by one of those, or use a variable or string that sits elsewhere.
+A finished file stays in the list. The data is in [`docs/int/files.csv`](docs/int/files.csv), written by `python tools/match.py --int`.
+
 ## Motivation 💗
 Ford Racing 3 was the first PC game that I have ever played. I loved it very much and spent more time on it than I should have during my childhood.
 I truly believe that everyone involved in the development process did an amazing job, and I encourage you to read the names in the credits of the amazing people who were involved.

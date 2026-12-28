@@ -37,6 +37,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - `tools/versionmap.py` rebuilds `docs/int/` from the two exes (keeps statuses; run it after changing docs/functions.csv's addresses or sizes).
 - `disasm.py`, `objdis.py`, `trysrc.py` and `searchsrc.py` take `--int` too. Addresses given to them and printed by them (RANGE too) are then the
   international exe's, as `match.py --int` prints them; `disasm.py --int` shows the Czech one next to it. The other tools only know the Czech exe.
+- `docs/int/files.csv` (written by `match.py --int`, drawn as `docs/progress/int.svg`) lists the files that differ: start there. `changed` = functions whose
+  own code differs. Files that only disagree with a wrong file about a variable's address aren't listed.
 - match.py lays a file out from its first function, so one function of another length makes all later ones in the file fail too.
 
 ## macOS

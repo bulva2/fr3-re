@@ -8,7 +8,8 @@ reccmp-style instruction similarity otherwise), like mafia-re's Accuracy: partia
 Also rewrites the Functions/Matching/Source columns of docs/file-map.md (nobody edits those by hand; Source is found
 by `// FUNCTION:` markers, as tools/filemap_ranges.py does).
 The chart: overall bar and stat tiles, code objects as squares grouped by subsystem, one bar per group and per object
-still in progress."""
+still in progress.
+A second chart, docs/progress/int.svg, has the files that differ in the international version (docs/int/files.csv)."""
 import collections, csv, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -95,6 +96,24 @@ def state(o):
 classes = collections.Counter(state(o) for o in code_objects)
 in_progress = [o for o in code_objects if (o[4] and o[2] < o[1]) or o[5]]
 
+STYLE = '''<style>
+  .card { fill: #ffffff; stroke: #d0d7de; }
+  .track { fill: #eaeef2; }
+  .done { fill: #1a7f37; }
+  .part { fill: #bf8700; }
+  .tile { fill: #f6f8fa; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-variant-numeric: tabular-nums; }
+  .muted { fill: #59636e; }
+  @media (prefers-color-scheme: dark) {
+    .card { fill: #0d1117; stroke: #3d444d; }
+    .track { fill: #262c36; }
+    .done { fill: #3fb950; }
+    .part { fill: #d29922; }
+    .tile { fill: #151b23; }
+    text { fill: #f0f6fc; }
+    .muted { fill: #9198a1; }
+  }
+</style>'''
 W, CELL, GRID_X = 900, 14, 260
 COLS = (W - 24 - GRID_X) // CELL
 HEAD = 198  # overall bar and stat tiles above the grid
@@ -122,24 +141,7 @@ tiles = '\n'.join(
         ('Object files complete', f'{complete:,} <tspan class="muted" font-size="12" font-weight="400">/ {len(code_objects):,}</tspan>'),
     ]))
 parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="fr3.exe: {done:.2f}% decompiled, {complete} of {len(code_objects)} object files complete">
-<style>
-  .card {{ fill: #ffffff; stroke: #d0d7de; }}
-  .track {{ fill: #eaeef2; }}
-  .done {{ fill: #1a7f37; }}
-  .part {{ fill: #bf8700; }}
-  .tile {{ fill: #f6f8fa; }}
-  text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; font-variant-numeric: tabular-nums; }}
-  .muted {{ fill: #59636e; }}
-  @media (prefers-color-scheme: dark) {{
-    .card {{ fill: #0d1117; stroke: #3d444d; }}
-    .track {{ fill: #262c36; }}
-    .done {{ fill: #3fb950; }}
-    .part {{ fill: #d29922; }}
-    .tile {{ fill: #151b23; }}
-    text {{ fill: #f0f6fc; }}
-    .muted {{ fill: #9198a1; }}
-  }}
-</style>
+{STYLE}
 <rect class="card" x="4.5" y="4.5" width="{W - 9}" height="{height - 9}" rx="6"/>
 <text x="24" y="46" font-size="22" font-weight="600">fr3.exe</text>
 <text class="muted" x="112" y="46" font-size="13">matching bytes with 💚 in total:</text>
@@ -186,3 +188,30 @@ parts.append('</svg>')
 files_svg = ROOT / 'docs' / 'progress' / 'files.svg'
 files_svg.write_text('\n'.join(parts) + '\n', encoding='utf-8')
 print('wrote', files_svg.relative_to(ROOT))
+
+# The international version: only the files that differ from the Czech one.
+listed = list(csv.DictReader(open(ROOT / 'docs' / 'int' / 'files.csv')))
+finished = sum(r['state'] == 'done' for r in listed)
+share = finished / len(listed)
+TOP = 118
+height = TOP + 22 * len(listed) + 16
+parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="International fr3.exe: {finished} of {len(listed)} differing files done">
+{STYLE}
+<rect class="card" x="4.5" y="4.5" width="{W - 9}" height="{height - 9}" rx="6"/>
+<text x="24" y="46" font-size="22" font-weight="600">International fr3.exe</text>
+<text class="muted" x="256" y="46" font-size="13">files that differ from the Czech version:</text>
+<text x="{W - 24}" y="46" font-size="22" font-weight="600" text-anchor="end">{finished} / {len(listed)} done</text>''']
+parts += stacked(24, 60, W - 48, [('done', share)])
+parts.append(f'<text class="muted" x="24" y="{TOP - 14}" font-size="12">File · functions whose own code still differs</text>')
+parts.append(f'<text class="muted" x="{W - 24}" y="{TOP - 14}" font-size="12" text-anchor="end">matching functions</text>')
+for i, r in enumerate(listed):
+    y, n, ok, done = TOP + 22 * i, int(r['functions']), int(r['matching']), r['state'] == 'done'
+    parts.append(f'<text x="24" y="{y + 11}" font-size="13"><title>{escape(r["file"])}</title>{escape(r["file"].rsplit("/", 1)[-1])}</text>')
+    left = 'done' if done else f'{r["changed"]} to fix' if r['changed'] != '0' else 'only addresses or data'
+    parts.append(f'<text class="muted" x="{BAR_X - 12}" y="{y + 11}" font-size="12" text-anchor="end">{left}</text>')
+    parts += stacked(BAR_X, y + 2, BAR_W, [('done' if done else 'part', ok / n)])
+    parts.append(f'<text x="{W - 24}" y="{y + 11}" font-size="13" text-anchor="end">{ok} / {n}</text>')
+parts.append('</svg>')
+int_svg = ROOT / 'docs' / 'progress' / 'int.svg'
+int_svg.write_text('\n'.join(parts) + '\n', encoding='utf-8')
+print(f'international: {finished} of {len(listed)} differing files done, wrote {int_svg.relative_to(ROOT)}')

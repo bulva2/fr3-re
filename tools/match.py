@@ -13,9 +13,9 @@ The file's initialised data (strings, constants, initialised globals) is compare
 relocations place it; a difference there is reported per file.
 Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
 --int (or FR3_VERSION=int) compares with the international exe of Oct 6 2004 instead: ghidra/fr3_int.exe, the tables in docs/int, and FR3_INT
-defined for the compiler. The markers keep the Czech addresses; docs/int/functions.csv (tools/versionmap.py) translates them.
+defined for the compiler. docs/int/files.csv lists the files that differ (they stay listed once they match). The markers keep the Czech addresses; docs/int/functions.csv (tools/versionmap.py) translates them.
 Usage: python tools/match.py [src/file.c ...] [-v] [--int]"""
-import collections, contextlib, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import collections, contextlib, copy, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jobs
 
@@ -569,6 +569,24 @@ def similarity(orig, mine, addr):
     return 100 * difflib.SequenceMatcher(None, asm(orig), asm(mine), autojunk=False).ratio()
 
 
+def write_files(states):
+    """docs/int/files.csv: the source files that don't give the international exe's code as they are, or once didn't. A file that is right by
+    itself, and only disagrees with files that are wrong (a variable's address), isn't one of them."""
+    wrong = {'src\\' + r['file'].replace('/', '\\') for r in states if not r['alone']}
+    for r in states:
+        if r['alone'] and r['blamed'] and r['blamed'] <= wrong:
+            r['state'] = 'done'
+    path = TABLES / 'files.csv'
+    listed = {r['file']: r for r in csv.DictReader(open(path))} if path.exists() else {}
+    for r in states:
+        if r['state'] != 'done' or r['file'] in listed:
+            listed[r['file']] = r
+    with open(path, 'w', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=['file', 'functions', 'matching', 'changed', 'state'], extrasaction='ignore')
+        w.writeheader()
+        w.writerows(listed[name] for name in sorted(listed) if (ROOT / 'src' / name).exists())
+
+
 def main():
     import pefile
     pe = pefile.PE(str(ORIGINAL))
@@ -598,6 +616,7 @@ def main():
                 print(f'  marker conflict: {e}')
 
     total = good = data_bad = 0
+    states, markers_only = [], copy.deepcopy(syms)  # for write_files
     work, again = list(zip(files, parallel(compile_c, files))), set()
     for src, obj in work:
         marks = marks_by_file.get(src) or markers(src.read_text(errors='replace'))
@@ -626,6 +645,7 @@ def main():
         bad = [k for k in range(addrs[0] - start) if k not in fix and code[k] != img[start - base + k]]
         if bad:
             data_errors.append(f'_TEXT before the first function: {len(bad)}/{addrs[0] - start} bytes differ')
+        good_before, changed = good, 0
         for a in addrs:
             row = by_addr.get(a)
             if not row:
@@ -642,6 +662,9 @@ def main():
             row['name'] = fname[a]
             total += 1
             good += ok
+            if INT and not ok:  # does its own code differ, or did an earlier function only move it?
+                own = publics.get(fname[a] + '_', ('_TEXT', off))[1]
+                changed += any(own + k not in fix and code[own + k:own + k + 1] != orig[k:k + 1] for k in range(size))
             if verbose or not ok:
                 print(f'  {"OK " if ok else "   "}{100 * same / size:6.2f}%  0x{a:08x} {size:5}  {row["name"]}  ({src.relative_to(ROOT)})')
                 for m in bad_relocs:
@@ -654,6 +677,20 @@ def main():
         for m in data_errors:
             print(f'  data: {m}')
         data_bad += bool(data_errors)
+        if INT:
+            here = {n for _, n in marks}  # a function the target doesn't have must not be compiled for it
+            extra = [n for _, n in MARK.findall(src.read_text(errors='replace')) if n not in here and n + '_' in publics]
+            for n in extra:
+                print(f'  {src.name}: {n} is not in {ORIGINAL.name}')
+            errors = [*reloc_errors.values(), *data_errors]
+            done = good - good_before == len(addrs) and not (extra or errors)
+            alone = done
+            if not (done or extra or changed):  # right by itself, and only at odds with what another file said before?
+                alone = not check_relocs(src, code, relocs, publics, start, img, base, copy.deepcopy(markers_only)) and not [
+                    m for m in check_data(segments, check_relocs.seg_base, img, base, len(img), publics, init_end) if 'no code reference' not in m]
+            blamed = {f for m in errors for f in re.findall(r'\((src[^)]*)\)', m) + [syms.where[n] for n in re.findall(r'is already (\w+)', m)]}
+            states.append({'file': src.relative_to(ROOT / 'src').as_posix(), 'functions': len(addrs), 'matching': good - good_before,
+                           'changed': changed + len(extra), 'state': 'done' if done else 'open', 'alone': alone, 'blamed': blamed})
         print(f'{src.relative_to(ROOT)}: {len(addrs)} functions, _TEXT 0x{start:x}-0x{start + len(code):x}, '
               f'{len(relocs)} relocations, {len(reloc_errors)} wrong')
 
@@ -671,6 +708,8 @@ def main():
     print(f'{good}/{total} functions matching; data differs in {data_bad} of {len(files)} files')
     if os.environ.get('NO_CSV'):  # several of us run at once (useheader.py): their writes would cut the lists short
         return
+    if INT:
+        write_files(states)
     with open(csv_path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['address', 'size', 'name', 'status', 'score', *(['czech'] if INT else [])], restval='')
         w.writeheader()
