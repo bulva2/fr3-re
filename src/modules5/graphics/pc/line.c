@@ -9,15 +9,9 @@
 #include <screen.h>
 #include <d3dvert.h>
 #include <line.h>
+#include <texture.h>
 
 #define MAXIMUM_LINE_VERTICES 96
-
-/* known members only */
-struct TEXTURE
-{
-	char unknown_0[0x1c];
-	void *d3d_texture;
-};
 
 typedef struct
 {
@@ -922,7 +916,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 
 /* A point's z is the width of the line there, its w the opacity. */
 // FUNCTION: 0x41a190
-void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB_COLOUR col, struct TEXTURE *texture)
+void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB_COLOUR col, TEXTURE *texture)
 {
 	VERTEX vertices[MAXIMUM_LINE_VERTICES];
 	VERTEX *vertex;
@@ -945,7 +939,7 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 	set_d3d_sampler_state_without_flush(0, 7, 0);
 	set_d3d_sampler_state_without_flush(0, 6, 2);
 	set_d3d_sampler_state_without_flush(0, 5, 2);
-	set_d3d_texture(0, texture->d3d_texture);
+	set_d3d_texture(0, texture->texture);
 	set_d3d_texture_stage_state_without_flush(0, 1, 4);
 	set_d3d_texture_stage_state_without_flush(0, 2, 2);
 	set_d3d_texture_stage_state_without_flush(0, 3, 0);

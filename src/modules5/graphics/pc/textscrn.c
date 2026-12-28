@@ -1,11 +1,13 @@
 /* \modules5\graphics\pc\textscrn.c: textures that can be rendered to (screens), with their own depth buffers.
    Names are ours. */
 
+#include <stddef.h>
 #include <debug.h>
 #include <dxerror.h>
 #include <textsys.h>
 #include <d3dwrap.h>
 #include <d3dinfo.h>
+#include <texture.h>
 
 typedef struct D3D_TEXTURE D3D_TEXTURE;
 
@@ -20,29 +22,10 @@ struct D3D_TEXTURE
 	D3D_TEXTURE_VTBL *lpVtbl;
 };
 
-typedef struct
-{
-	int format_index;
-	unsigned short width;
-	unsigned short height;
-	unsigned short bits_per_pixel;
-	unsigned char flags;
-	char pad_b[0x10 - 0xb];
-	int data_10;
-	int format;
-	int data_18;
-	D3D_TEXTURE *texture;
-	void *surface;
-	void *zbuffer;
-	void *cube_texture;
-} TEXTURE_SCREEN;
-
-#define TEXTURE_SCREEN_RENDER_TARGET 0x20
-
 extern unsigned short get_texture_format_pixel_size(int format_index);
 
 // FUNCTION: 0x424040
-void restore_texture_screen(TEXTURE_SCREEN *screen)
+void restore_texture_screen(SCREEN *screen)
 {
 	int depth_format;
 	long result;
@@ -81,7 +64,7 @@ void restore_texture_screen(TEXTURE_SCREEN *screen)
 }
 
 // FUNCTION: 0x424170
-void initialise_texture_screen(TEXTURE_SCREEN *screen, int width, int height, int format_index, int levels, int render_target)
+void initialise_texture_screen(SCREEN *screen, int width, int height, int format_index, int levels, int render_target)
 {
 	int depth_format;
 	long result;
@@ -92,7 +75,7 @@ void initialise_texture_screen(TEXTURE_SCREEN *screen, int width, int height, in
 	screen->format = format;
 	if (render_target)
 	{
-		screen->flags |= TEXTURE_SCREEN_RENDER_TARGET;
+		screen->render_target = 1;
 		target = 1;
 		managed = 0;
 		switch (screen->format)
@@ -112,10 +95,11 @@ void initialise_texture_screen(TEXTURE_SCREEN *screen, int width, int height, in
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to create texture: (%d, %d)", width, height);
 	}
-	screen->data_10 = 0;
+	screen->list_palette = NULL;
 	screen->format_index = format_index;
 	screen->bits_per_pixel = get_texture_format_pixel_size(format_index);
-	screen->flags &= 0xb7;
+	screen->flag_6 = 0;
+	screen->flag_3 = 0;
 	if (!render_target)
 		return;
 	depth_format = 0x50;
@@ -146,7 +130,7 @@ void initialise_texture_screen(TEXTURE_SCREEN *screen, int width, int height, in
 }
 
 // FUNCTION: 0x424310
-void initialise_cube_map_texture_screen(TEXTURE_SCREEN *screen, int size, int format_index, int levels, int render_target)
+void initialise_cube_map_texture_screen(SCREEN *screen, int size, int format_index, int levels, int render_target)
 {
 	int depth_format;
 	long result;
@@ -156,7 +140,7 @@ void initialise_cube_map_texture_screen(TEXTURE_SCREEN *screen, int size, int fo
 	screen->format = texture_formats[format_index];
 	if (render_target)
 	{
-		screen->flags |= TEXTURE_SCREEN_RENDER_TARGET;
+		screen->render_target = 1;
 		target = 1;
 		managed = 0;
 		switch (screen->format)
@@ -176,10 +160,11 @@ void initialise_cube_map_texture_screen(TEXTURE_SCREEN *screen, int size, int fo
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to create cubemap texture: (%d)", size);
 	}
-	screen->data_10 = 0;
+	screen->list_palette = NULL;
 	screen->format_index = format_index;
 	screen->bits_per_pixel = get_texture_format_pixel_size(format_index);
-	screen->flags &= 0xb7;
+	screen->flag_6 = 0;
+	screen->flag_3 = 0;
 	if (!render_target)
 		return;
 	depth_format = 0x50;

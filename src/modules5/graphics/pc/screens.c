@@ -13,41 +13,10 @@
 #include <winmain.h>
 #include <winsize.h>
 #include <d3dinfo.h>
+#include <texture.h>
 
 #define MAX_SCREENS 8192
 #define CUBE_FACES 6
-
-typedef struct
-{
-	int format_index;
-	unsigned short width;
-	unsigned short height;
-	unsigned short bits_per_pixel;
-	unsigned short locked : 1;
-	unsigned short loaded : 1;
-	unsigned short flag_2 : 1;
-	unsigned short flag_3 : 1;
-	unsigned short flag_4 : 1;
-	unsigned short render_target : 1;
-	unsigned short flag_6 : 1;
-	unsigned short has_alpha : 1;
-	unsigned short is_surface : 1;
-	unsigned short unused : 6;
-	unsigned short cube_map : 1;
-	int data_c;
-	int data_10;
-	int format;
-	void *palette;
-	struct D3D_TEXTURE *texture;
-	struct D3D_TEXTURE *surface;
-	struct D3D_TEXTURE *zbuffer;
-	void *cube_texture;
-	int lock_level;
-	int recreate;
-	RGB_COLOUR colour;
-	int pitch;
-	unsigned char *data;
-} SCREEN;
 
 typedef struct D3D_DEVICE D3D_DEVICE;
 
@@ -625,7 +594,7 @@ int get_screen_locked(SCREEN *screen)
 // FUNCTION: 0x418040
 RGB_COLOUR get_screen_colour(SCREEN *screen)
 {
-	return screen->colour;
+	return screen->id.colour;
 }
 
 // FUNCTION: 0x418050

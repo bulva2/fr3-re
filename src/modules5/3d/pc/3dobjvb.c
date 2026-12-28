@@ -14,6 +14,10 @@
 #include <obj3d.h>
 #include <d3dinfo.h>
 #include <3denvset.h>
+#include <3dgeobuf.h>
+#include <texture.h>
+#include <db_comp.h>
+#include <filemem.h>
 
 #define MAX_BUFFERS_PER_STREAM 32
 #define MAX_SURFACE_KEYS 256
@@ -60,88 +64,20 @@ typedef enum
 
 } VERTEX_ELEMENT_TYPE;
 
-/* the optional parts of the header follow */
-typedef struct
-{
-	unsigned short unknown_0 : 3;
-	unsigned short translucent : 1;
-	unsigned short additive : 1;
-	unsigned short unknown_5 : 1;
-	unsigned short third_texture : 1;
-	unsigned short second_texture : 1;
-	unsigned short unknown_8 : 8;
-	unsigned short texture;
-	unsigned short number_of_points;
-	unsigned short number_of_strips;
-	unsigned short first_vertex;
-	unsigned short number_of_vertices;
-	unsigned short first_index;
-	unsigned short number_of_indices;
-
-} OBJECT_3D_SURFACE;
-
-/* the opaque or the translucent surfaces of an object */
-typedef struct
-{
-	unsigned short number_of_surfaces;
-	unsigned short has_colours : 1;
-	unsigned short unknown_1 : 2;
-	unsigned short has_second_texture : 1;
-	unsigned short has_third_texture : 1;
-	unsigned short unknown_5 : 2;
-	unsigned short has_offset : 1;
-	unsigned short has_bones : 1;
-	unsigned short unknown_9 : 7;
-	unsigned short *indices;
-	OBJECT_3D_SURFACE *surfaces;
-	char *points;
-
-} OBJECT_3D_SURFACES;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x28];
-	OBJECT_3D_SURFACES opaque;
-	OBJECT_3D_SURFACES translucent;
-	struct D3D_BUFFER *vertex_buffer;
-	struct D3D_BUFFER *index_buffer;
-	float x_offset;
-	float z_offset;
-
-} OBJECT_3D_GEOMETRY;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x20];
-	OBJECT_3D_GEOMETRY *geometry;
-	char unknown_24[0x54];
-	int number_of_geometry;
-
-} OBJECT_3D_DATABASE;
-
-typedef struct
-{
-	unsigned short type : 16;
-	unsigned short index;
-
-} OBJECT_3D_TEXTURE_ID;
-
 /* what makes two surfaces draw the same way */
 typedef struct
 {
-	int translucent;
-	int additive;
+	int specular;
+	int reflective;
 	int texture;
-	int second_texture;
-	int third_texture;
+	int dark_texture;
+	int shadow_texture;
 
 } SURFACE_KEY;
 
 typedef struct GEOMETRY_LINK
 {
-	OBJECT_3D_GEOMETRY *geometry;
+	OBJECT_3D *geometry;
 	int unknown_4;
 	struct GEOMETRY_LINK *next;
 	struct GEOMETRY_LINK *previous;
@@ -208,7 +144,6 @@ extern unsigned short *current_object_3d_strip_data;
 extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
 extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
-
 extern int get_renderer_type(void);
 extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
@@ -218,30 +153,30 @@ extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_s
 extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 extern void set_object_3d_surface_streams(int has_colours, char **points);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
+
 
 void add_geometry_to_stream(VERTEX_STREAM *stream, GEOMETRY_LINK *link);
 int geometry_fits_in_stream(VERTEX_STREAM *stream, int number_of_vertices, int number_of_indices);
 void create_stream_buffers(VERTEX_STREAM *stream);
 void get_surface_key(SURFACE_KEY *key, OBJECT_3D_SURFACE *surface);
 int surface_keys_equal(SURFACE_KEY *key1, SURFACE_KEY *key2);
-int add_geometry_surface_keys(OBJECT_3D_GEOMETRY *geometry, SURFACE_KEY *keys, int number_of_keys, int maximum_keys);
-void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int *number_of_vertices, int *number_of_indices);
+int add_geometry_surface_keys(OBJECT_3D *geometry, SURFACE_KEY *keys, int number_of_keys, int maximum_keys);
+void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_of_vertices, int *number_of_indices);
 int strips_to_triangle_list(unsigned short *indices, int number_of_indices, int first_index, int first_vertex);
 void check_surface_points(void);
-void set_vertex_position(VECTOR3 *position, VECTOR3 *point, OBJECT_3D_GEOMETRY *geometry);
-void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D_GEOMETRY *geometry);
-void set_vertex_normal(VECTOR3 *vertex_normal, signed char *normal, OBJECT_3D_GEOMETRY *geometry);
+void set_vertex_position(VECTOR3 *position, VECTOR3 *point, OBJECT_3D *geometry);
+void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D *geometry);
+void set_vertex_normal(VECTOR3 *vertex_normal, signed char *normal, OBJECT_3D *geometry);
 void set_vertex_texture(TEXTURE_COORDINATE *vertex_texture, int clear, short *texture, int has_texture);
-void set_vertex_bones(VECTOR *vertex_bones, unsigned char *bones, OBJECT_3D_GEOMETRY *geometry);
-void set_vertex_weights(VECTOR *vertex_weights, VECTOR *weights, OBJECT_3D_GEOMETRY *geometry);
+void set_vertex_bones(VECTOR *vertex_bones, unsigned char *bones, OBJECT_3D *geometry);
+void set_vertex_weights(VECTOR *vertex_weights, VECTOR *weights, OBJECT_3D *geometry);
 void *get_vertex_element(char *vertices, int type, int element, int vertex);
-void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int *number_of_vertices, int *number_of_indices);
+void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_of_vertices, int *number_of_indices);
 int get_index_size(int type);
 int get_vertex_size(int type);
-int get_geometry_stream_type(OBJECT_3D_GEOMETRY *geometry);
-int geometry_uses_fixed_pipeline(OBJECT_3D_GEOMETRY *geometry);
-int geometry_has_bones(OBJECT_3D_GEOMETRY *geometry);
+int get_geometry_stream_type(OBJECT_3D *geometry);
+int geometry_uses_fixed_pipeline(OBJECT_3D *geometry);
+int geometry_has_bones(OBJECT_3D *geometry);
 
 int vb_unread_value = 0;
 
@@ -249,6 +184,8 @@ int number_of_vb_triangles;
 int vb_degenerate_triangles;
 TEXTURE *vb_specular_texture;
 TEXTURE *vb_reflection_texture;
+
+extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 
 // FUNCTION: 0x443550
 void set_vb_unread_value(int x)
@@ -258,7 +195,7 @@ void set_vb_unread_value(int x)
 
 /* Puts the geometry of a database into vertex and index buffers. */
 // FUNCTION: 0x443560
-void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *database)
+void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database)
 {
 	VERTEX_STREAM streams[NUMBER_OF_VERTEX_STREAMS];
 	int type;
@@ -332,8 +269,8 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 	vb_degenerate_triangles = 0;
 	number_of_vb_triangles = 0;
 	number_of_keys = 0;
-	links = safe_malloc_aligned_memory(pool, database->number_of_geometry * sizeof(GEOMETRY_LINK), 0);
-	for (loop = 0; loop < database->number_of_geometry; loop++)
+	links = safe_malloc_aligned_memory(pool, database->total_number_of_raw_3d_objects * sizeof(GEOMETRY_LINK), 0);
+	for (loop = 0; loop < database->total_number_of_raw_3d_objects; loop++)
 	{
 		links[loop].geometry = &database->geometry[loop];
 		links[loop].next = NULL;
@@ -347,7 +284,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 	}
 	if (!number_of_keys)
 		number_of_keys++;
-	for (loop = 0; loop < database->number_of_geometry; loop++)
+	for (loop = 0; loop < database->total_number_of_raw_3d_objects; loop++)
 	{
 		stream = &streams[0] + get_geometry_stream_type(&database->geometry[loop]);
 		stream->key = NULL;
@@ -394,7 +331,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 						link = stream->buffers[loop2].head;
 						while (link)
 						{
-							OBJECT_3D_GEOMETRY *geometry = link->geometry;
+							OBJECT_3D *geometry = link->geometry;
 
 							get_geometry_size(stream, geometry, &number_of_vertices, &number_of_indices);
 							if (number_of_vertices)
@@ -415,7 +352,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 
 					while (link)
 					{
-						OBJECT_3D_GEOMETRY *geometry = link->geometry;
+						OBJECT_3D *geometry = link->geometry;
 
 						stream->key = NULL;
 						get_geometry_size(stream, geometry, &number_of_vertices, &number_of_indices);
@@ -517,7 +454,7 @@ void create_stream_buffers(VERTEX_STREAM *stream)
 
 /* Several objects share a buffer, so the buffers are collected first. */
 // FUNCTION: 0x443dc0
-void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *database)
+void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database)
 {
 	struct D3D_BUFFER *index_buffers[MAX_DATABASE_BUFFERS];
 	struct D3D_BUFFER *vertex_buffers[MAX_DATABASE_BUFFERS];
@@ -535,9 +472,9 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *da
 	set_d3d_stream(0, NULL, 0);
 	number_of_index_buffers = 0;
 	number_of_vertex_buffers = 0;
-	for (loop = database->number_of_geometry - 1; loop >= 0; loop--)
+	for (loop = database->total_number_of_raw_3d_objects - 1; loop >= 0; loop--)
 	{
-		OBJECT_3D_GEOMETRY *geometry = &database->geometry[loop];
+		OBJECT_3D *geometry = &database->geometry[loop];
 
 		if (geometry->index_buffer)
 		{
@@ -579,15 +516,15 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *da
 // FUNCTION: 0x443f60
 void get_surface_key(SURFACE_KEY *key, OBJECT_3D_SURFACE *surface)
 {
-	key->translucent = surface->translucent;
-	key->additive = surface->additive;
-	key->texture = surface->texture;
-	key->second_texture = -1;
-	if (surface->second_texture)
-		key->second_texture = current_object_3d_surface_dark_texture.index;
-	key->third_texture = -1;
-	if (surface->third_texture)
-		key->third_texture = current_object_3d_surface_shadow_texture.index;
+	key->specular = surface->flags.specular;
+	key->reflective = surface->flags.reflective;
+	key->texture = surface->texture_index;
+	key->dark_texture = -1;
+	if (surface->flags.dark_mapped)
+		key->dark_texture = current_object_3d_surface_dark_texture.index;
+	key->shadow_texture = -1;
+	if (surface->flags.shadow_mapped)
+		key->shadow_texture = current_object_3d_surface_shadow_texture.index;
 }
 
 // FUNCTION: 0x443fd0
@@ -598,13 +535,13 @@ int surface_keys_equal(SURFACE_KEY *key1, SURFACE_KEY *key2)
 
 /* Adds the kinds of surface of an object that aren't in the list yet. */
 // FUNCTION: 0x444000
-int add_geometry_surface_keys(OBJECT_3D_GEOMETRY *geometry, SURFACE_KEY *keys, int number_of_keys, int maximum_keys)
+int add_geometry_surface_keys(OBJECT_3D *geometry, SURFACE_KEY *keys, int number_of_keys, int maximum_keys)
 {
 	int key_loop;
 	int found;
 	int surface_loop;
 	int loop;
-	OBJECT_3D_SURFACES *surfaces;
+	OBJECT_3D_SURFACE_INFORMATION *surfaces;
 	SURFACE_KEY key;
 
 	for (loop = 0; loop < 2; loop++)
@@ -635,7 +572,7 @@ int add_geometry_surface_keys(OBJECT_3D_GEOMETRY *geometry, SURFACE_KEY *keys, i
 }
 
 // FUNCTION: 0x444120
-void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int *number_of_vertices, int *number_of_indices)
+void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_of_vertices, int *number_of_indices)
 {
 	int surface_vertices;
 	int loop;
@@ -645,7 +582,7 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int 
 	SURFACE_KEY key;
 	int total_indices;
 	int surface_loop;
-	OBJECT_3D_SURFACES *surfaces;
+	OBJECT_3D_SURFACE_INFORMATION *surfaces;
 
 	total_indices = 0;
 	total_vertices = 0;
@@ -770,12 +707,12 @@ void check_surface_points(void)
 }
 
 // FUNCTION: 0x444490
-void set_vertex_position(VECTOR3 *position, VECTOR3 *point, OBJECT_3D_GEOMETRY *geometry)
+void set_vertex_position(VECTOR3 *position, VECTOR3 *point, OBJECT_3D *geometry)
 {
 	position->x = point->x;
 	position->y = point->y;
 	position->z = point->z;
-	if (geometry->opaque.has_offset)
+	if (geometry->opaque.flags.world_coordinates)
 	{
 		position->x += geometry->x_offset;
 		position->z += geometry->z_offset;
@@ -783,7 +720,7 @@ void set_vertex_position(VECTOR3 *position, VECTOR3 *point, OBJECT_3D_GEOMETRY *
 }
 
 // FUNCTION: 0x4444c0
-void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D_GEOMETRY *geometry)
+void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D *geometry)
 {
 	int r = colour[0];
 	int g = colour[1];
@@ -802,7 +739,7 @@ void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D
 }
 
 // FUNCTION: 0x444520
-void set_vertex_normal(VECTOR3 *vertex_normal, signed char *normal, OBJECT_3D_GEOMETRY *geometry)
+void set_vertex_normal(VECTOR3 *vertex_normal, signed char *normal, OBJECT_3D *geometry)
 {
 	VECTOR v;
 
@@ -832,7 +769,7 @@ void set_vertex_texture(TEXTURE_COORDINATE *vertex_texture, int clear, short *te
 }
 
 // FUNCTION: 0x4445c0
-void set_vertex_bones(VECTOR *vertex_bones, unsigned char *bones, OBJECT_3D_GEOMETRY *geometry)
+void set_vertex_bones(VECTOR *vertex_bones, unsigned char *bones, OBJECT_3D *geometry)
 {
 	vertex_bones->x = (float)(bones[0] * 4);
 	vertex_bones->y = (float)(bones[1] * 4);
@@ -841,7 +778,7 @@ void set_vertex_bones(VECTOR *vertex_bones, unsigned char *bones, OBJECT_3D_GEOM
 }
 
 // FUNCTION: 0x444610
-void set_vertex_weights(VECTOR *vertex_weights, VECTOR *weights, OBJECT_3D_GEOMETRY *geometry)
+void set_vertex_weights(VECTOR *vertex_weights, VECTOR *weights, OBJECT_3D *geometry)
 {
 	vertex_weights->x = weights->x;
 	vertex_weights->y = weights->y;
@@ -984,12 +921,12 @@ void *get_vertex_element(char *vertices, int type, int element, int vertex)
 
 /* Writes the surfaces of an object into the buffers and tells the surfaces where they are. */
 // FUNCTION: 0x4448a0
-void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int *number_of_vertices, int *number_of_indices)
+void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_of_vertices, int *number_of_indices)
 {
 	void *element;
 	int first_vertex;
 	int first_index;
-	OBJECT_3D_SURFACES *surfaces;
+	OBJECT_3D_SURFACE_INFORMATION *surfaces;
 	int surface_vertices;
 	int surface_loop;
 	int surface_indices;
@@ -1010,7 +947,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 			surfaces = &geometry->translucent;
 		current_object_3d_faces = surfaces->indices;
 		current_object_3d_surface = surfaces->surfaces;
-		points = surfaces->points;
+		points = surfaces->points_data;
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
 			use_surface = 1;
@@ -1023,7 +960,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 				if (!surface_keys_equal(stream->key, &key))
 					use_surface = 0;
 			}
-			set_object_3d_surface_streams(surfaces->has_colours, &points);
+			set_object_3d_surface_streams(surfaces->flags.coloured_vertices, &points);
 			if (use_surface)
 			{
 				surface_vertices = current_object_3d_surface->number_of_points;
@@ -1035,7 +972,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 						(VECTOR3 *)(current_object_3d_surface_points + vertex_loop * sizeof(VECTOR3)), geometry);
 					element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_1, vertex_loop);
 					set_vertex_texture(element, 1,
-						(short *)(current_object_3d_surface_point_texture_list + vertex_loop * 4), current_object_3d_surface->texture != NO_TEXTURE);
+						(short *)(current_object_3d_surface_point_texture_list + vertex_loop * 4), current_object_3d_surface->texture_index != NO_TEXTURE);
 					switch (stream->type)
 					{
 						case VERTEX_STREAM_COLOUR:
@@ -1050,8 +987,8 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 							set_vertex_colour(element,
 								(signed char *)(current_object_3d_surface_point_normals + vertex_loop * 4), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_2, vertex_loop);
-							set_vertex_texture(element, 1, (short *)(current_object_3d_surface_point_dark_texture_list + vertex_loop * 4), current_object_3d_surface->second_texture);
-							set_vertex_texture(element, 0, (short *)(current_object_3d_surface_point_shadow_texture_list + vertex_loop * 4), current_object_3d_surface->third_texture);
+							set_vertex_texture(element, 1, (short *)(current_object_3d_surface_point_dark_texture_list + vertex_loop * 4), current_object_3d_surface->flags.dark_mapped);
+							set_vertex_texture(element, 0, (short *)(current_object_3d_surface_point_shadow_texture_list + vertex_loop * 4), current_object_3d_surface->flags.shadow_mapped);
 							break;
 						case VERTEX_STREAM_COLOUR_3_TEXTURES:
 						case VERTEX_STREAM_COLOUR_3_TEXTURES_SHADER:
@@ -1060,10 +997,10 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 								(signed char *)(current_object_3d_surface_point_normals + vertex_loop * 4), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_2, vertex_loop);
 							set_vertex_texture(element, 1,
-								(short *)(current_object_3d_surface_point_dark_texture_list + vertex_loop * 4), current_object_3d_surface->second_texture);
+								(short *)(current_object_3d_surface_point_dark_texture_list + vertex_loop * 4), current_object_3d_surface->flags.dark_mapped);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_3, vertex_loop);
 							set_vertex_texture(element, 1,
-								(short *)(current_object_3d_surface_point_shadow_texture_list + vertex_loop * 4), current_object_3d_surface->third_texture);
+								(short *)(current_object_3d_surface_point_shadow_texture_list + vertex_loop * 4), current_object_3d_surface->flags.shadow_mapped);
 							break;
 						case VERTEX_STREAM_NORMAL:
 						case VERTEX_STREAM_NORMAL_SHADER:
@@ -1123,13 +1060,13 @@ void vb_stub_444d90(void)
 }
 
 // FUNCTION: 0x444da0
-void *lock_geometry_vertex_buffer(OBJECT_3D_GEOMETRY *geometry)
+void *lock_geometry_vertex_buffer(OBJECT_3D *geometry)
 {
 	return lock_d3d_vertex_buffer(geometry->vertex_buffer, 0, 0, 0);
 }
 
 // FUNCTION: 0x444dc0
-void unlock_geometry_vertex_buffer(OBJECT_3D_GEOMETRY *geometry)
+void unlock_geometry_vertex_buffer(OBJECT_3D *geometry)
 {
 	unlock_d3d_vertex_buffer(geometry->vertex_buffer);
 }
@@ -1170,26 +1107,26 @@ int get_vertex_size(int type)
 }
 
 // FUNCTION: 0x444e70
-int get_geometry_stream_type(OBJECT_3D_GEOMETRY *geometry)
+int get_geometry_stream_type(OBJECT_3D *geometry)
 {
-	if (geometry->opaque.has_colours)
+	if (geometry->opaque.flags.coloured_vertices)
 	{
 		if (!geometry_uses_fixed_pipeline(geometry))
 		{
 			if (geometry_has_bones(geometry))
 				return VERTEX_STREAM_COLOUR_BONES;
-			if (geometry->opaque.has_second_texture && geometry->opaque.has_third_texture)
+			if (geometry->opaque.flags.has_shadow_surfaces && geometry->opaque.flags.has_dark_surfaces)
 				return VERTEX_STREAM_COLOUR_3_TEXTURES_SHADER;
-			else if (geometry->opaque.has_second_texture || geometry->opaque.has_third_texture)
+			else if (geometry->opaque.flags.has_shadow_surfaces || geometry->opaque.flags.has_dark_surfaces)
 				return VERTEX_STREAM_COLOUR_2_TEXTURES_SHADER;
 			else
 				return VERTEX_STREAM_COLOUR_SHADER;
 		}
 		else
 		{
-			if (geometry->opaque.has_second_texture && geometry->opaque.has_third_texture)
+			if (geometry->opaque.flags.has_shadow_surfaces && geometry->opaque.flags.has_dark_surfaces)
 				return VERTEX_STREAM_COLOUR_3_TEXTURES;
-			else if (geometry->opaque.has_second_texture || geometry->opaque.has_third_texture)
+			else if (geometry->opaque.flags.has_shadow_surfaces || geometry->opaque.flags.has_dark_surfaces)
 				return VERTEX_STREAM_COLOUR_2_TEXTURES;
 			else
 				return VERTEX_STREAM_COLOUR;
@@ -1207,9 +1144,9 @@ int get_geometry_stream_type(OBJECT_3D_GEOMETRY *geometry)
 }
 
 // FUNCTION: 0x444f50
-int geometry_uses_fixed_pipeline(OBJECT_3D_GEOMETRY *geometry)
+int geometry_uses_fixed_pipeline(OBJECT_3D *geometry)
 {
-	if (geometry->opaque.has_bones)
+	if (geometry->opaque.flags.skinned_geometry)
 		return 0;
 	switch (get_renderer_type())
 	{
@@ -1228,22 +1165,22 @@ int geometry_uses_fixed_pipeline(OBJECT_3D_GEOMETRY *geometry)
 }
 
 // FUNCTION: 0x444fa0
-int geometry_has_bones(OBJECT_3D_GEOMETRY *geometry)
+int geometry_has_bones(OBJECT_3D *geometry)
 {
-	return geometry->opaque.has_bones != 0;
+	return geometry->opaque.flags.skinned_geometry != 0;
 }
 
 /* Sets the buffers of an object for the fixed pipeline. */
 // FUNCTION: 0x444fb0
-void set_geometry_buffers(int unused, OBJECT_3D_GEOMETRY *geometry, int *second_texture_stage, int *third_texture_stage)
+void set_geometry_buffers(int unused, OBJECT_3D *geometry, int *second_texture_stage, int *third_texture_stage)
 {
 	int vertex_format;
 	int vertex_size;
 
 	set_d3d_indices(geometry->index_buffer, 0);
-	if (geometry->opaque.has_colours)
+	if (geometry->opaque.flags.coloured_vertices)
 	{
-		if (geometry->opaque.has_second_texture && geometry->opaque.has_third_texture)
+		if (geometry->opaque.flags.has_shadow_surfaces && geometry->opaque.flags.has_dark_surfaces)
 		{
 			if (second_texture_stage)
 				*second_texture_stage = 1;
@@ -1252,7 +1189,7 @@ void set_geometry_buffers(int unused, OBJECT_3D_GEOMETRY *geometry, int *second_
 			vertex_size = 0x28;
 			vertex_format = VERTEX_FORMAT_COLOUR_3_TEXTURES;
 		}
-		else if (geometry->opaque.has_second_texture || geometry->opaque.has_third_texture)
+		else if (geometry->opaque.flags.has_shadow_surfaces || geometry->opaque.flags.has_dark_surfaces)
 		{
 			if (second_texture_stage)
 				*second_texture_stage = 1;
@@ -1281,25 +1218,25 @@ void set_geometry_buffers(int unused, OBJECT_3D_GEOMETRY *geometry, int *second_
 
 /* Sets the buffers of an object for a vertex shader. */
 // FUNCTION: 0x445070
-int set_geometry_shader_buffers(OBJECT_3D_GEOMETRY *geometry)
+int set_geometry_shader_buffers(OBJECT_3D *geometry)
 {
 	int vertex_size;
 
 	set_d3d_indices(geometry->index_buffer, 0);
-	if (geometry->opaque.has_colours)
+	if (geometry->opaque.flags.coloured_vertices)
 	{
-		if (geometry->opaque.has_bones)
+		if (geometry->opaque.flags.skinned_geometry)
 			vertex_size = 0x38;
-		else if (geometry->opaque.has_second_texture && geometry->opaque.has_third_texture)
+		else if (geometry->opaque.flags.has_shadow_surfaces && geometry->opaque.flags.has_dark_surfaces)
 			vertex_size = 0x28;
-		else if (geometry->opaque.has_second_texture || geometry->opaque.has_third_texture)
+		else if (geometry->opaque.flags.has_shadow_surfaces || geometry->opaque.flags.has_dark_surfaces)
 			vertex_size = 0x20;
 		else
 			vertex_size = 0x18;
 	}
 	else
 	{
-		if (geometry->opaque.has_bones)
+		if (geometry->opaque.flags.skinned_geometry)
 			vertex_size = 0x40;
 		else
 			vertex_size = 0x20;
@@ -1313,8 +1250,10 @@ void set_vb_reflection_texture(TEXTURE *texture)
 {
 	vb_reflection_texture = texture;
 	texture->unread_flag = 0;
-	texture->clamped = 0;
-	texture->filtered = 3;
+	texture->u_clamped = 0;
+	texture->v_clamped = 0;
+	texture->bilinear = 1;
+	texture->mipmapped = 1;
 }
 
 // FUNCTION: 0x445110

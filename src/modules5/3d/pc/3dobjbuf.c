@@ -48,7 +48,7 @@ extern void set_object_3d_culling_reversed(int a);
 extern void initialise_geometry_buffers(void);
 extern void draw_geometry_buffers(void);
 extern void draw_translucent_geometry_buffers(void);
-extern void draw_translucent_surfaces(void);
+extern void draw_buffered_shadows(void);
 
 void insert_zbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 void draw_3d_translucent_scene(void);
@@ -308,7 +308,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 					{
 						draw_geometry_buffers();
-						draw_translucent_surfaces();
+						draw_buffered_shadows();
 						draw_translucent_geometry_buffers();
 					}
 					if (scene_mirrored)
@@ -330,7 +330,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		object_order = succ;
 	}
 	draw_geometry_buffers();
-	draw_translucent_surfaces();
+	draw_buffered_shadows();
 	draw_translucent_geometry_buffers();
 	object_order = transparent_objects;
 	while (object_order)
@@ -350,7 +350,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		set_object_3d_culling_reversed(1);
 		draw_3d_object(object_order->object, object_order->z);
 		draw_geometry_buffers();
-		draw_translucent_surfaces();
+		draw_buffered_shadows();
 		draw_translucent_geometry_buffers();
 		if (scene_mirrored)
 			set_object_3d_cull_mode(2);

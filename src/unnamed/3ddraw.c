@@ -11,69 +11,9 @@
 #include <matrix.h>
 #include <3dobject.h>
 #include <inst3d.h>
+#include <3dgeobuf.h>
 
 #define MAXIMUM_TRANSLUCENT_OBJECTS 1024
-
-/* known members only */
-typedef struct
-{
-	unsigned short flags;
-	unsigned short texture;
-} OBJECT_3D_SURFACE;
-
-typedef struct
-{
-	char unknown_0[0x28];
-	unsigned short number_of_surfaces;
-	unsigned char lit : 1;
-	unsigned char unknown_2a_1 : 7;
-	unsigned short *indices;
-	OBJECT_3D_SURFACE *surfaces;
-	float *points;
-	unsigned short number_of_translucent_surfaces;
-} OBJECT_3D_GEOMETRY;
-
-/* a part of a scene, as loaded */
-typedef struct SUB_OBJECT_DATA
-{
-	object_3d_id_number geometry_id;
-	unsigned char number_of_sub_objects;
-	unsigned char number_of_named_sub_objects : 6;
-	unsigned char visible : 1;
-	unsigned char unknown_5_7 : 1;
-	unsigned char named : 1;
-	unsigned char unknown_6_1 : 7;
-	unsigned char billboard : 1;
-	unsigned char unknown_7_1 : 7;
-	int unknown_8;
-	float x;
-	float y;
-	float z;
-	float heading;
-	float pitch;
-	float roll;
-	int unknown_24;
-	struct SUB_OBJECT_DATA *sub_objects;
-} SUB_OBJECT_DATA;
-
-typedef struct
-{
-	object_3d_id_number geometry_id;
-	char unknown_4[0xd];
-	unsigned char number_of_approximations;
-	unsigned char number_of_lod_thresholds;
-	char unknown_13[4];
-	unsigned char unknown_17_0 : 7;
-	unsigned char no_hierarchy : 1;
-	char unknown_18[0x34];
-	float fade_distance;
-	char unknown_50[8];
-	union
-	{
-		SUB_OBJECT_DATA *sub_objects;
-		object_3d_id_number *geometry_ids;
-	} hierarchy;
-} OBJECT_3D_SCENE;
 
 /* a part of an instance; one without a name ends after the flags */
 typedef struct
@@ -86,34 +26,6 @@ typedef struct
 	unsigned int unknown_8_5 : 27;
 	int unknown_c;
 } OBJECT_3D_UNNAMED_SUB_INSTANCE;
-
-/* an object with translucent surfaces that waits for being drawn */
-typedef struct TRANSLUCENT_OBJECT
-{
-	VIEWPOINT vp;
-	VECTOR position;
-	object_3d_id_number geometry_id;
-	VECTOR scale;
-	unsigned int clipped : 1;
-	unsigned int unknown_64_1 : 31;
-	float intensity;
-	void *light;
-	struct TRANSLUCENT_OBJECT *succ;
-} TRANSLUCENT_OBJECT;
-
-/* an object whose solid surfaces are drawn sorted by texture; known members only */
-typedef struct
-{
-	VIEWPOINT world;
-	VECTOR ambient;
-	VECTOR diffuse;
-	VECTOR light_direction;
-	char unknown_70[0x14];
-	float intensity;
-	float translucency;
-	int unknown_8c;
-	OBJECT_3D_INSTANCE *object;
-} SOLID_OBJECT;
 
 extern int orthographic_scene;
 extern OBJECT_3D_ENVIRONMENT_LIGHT object_3d_environment_light;
@@ -132,25 +44,22 @@ extern TRANSLUCENT_OBJECT *current_object_3d_translucent_surfaces;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern int get_scene_approximation_number(OBJECT_3D_SCENE *scene, float distance);
-extern void *get_object_3d_database(object_3d_id_number id);
-extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
-extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
-extern int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
+extern int get_scene_approximation_number(OBJECT_3D_SCENE_DATABASE_ENTRY *scene, float distance);
+extern OBJECT_3D_DATABASE_INFO *get_object_3d_database(object_3d_id_number id);
+extern OBJECT_3D_SCENE_DATABASE_ENTRY *get_object_3d_scene_ptr(object_3d_id_number id);
+extern OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number id);
+extern int get_object_3d_outcode(OBJECT_3D *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
 extern void insert_nonzbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 extern void set_3d_world_view_matrix(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position);
 extern void set_object_3d_instance_lights(void *light);
 extern void reset_object_3d_lights(void);
 extern void set_object_3d_culling_reversed(int flag);
-extern SOLID_OBJECT *add_geometry_slot(void *db, OBJECT_3D_GEOMETRY *geometry, int outcode);
-extern void add_geometry_slot_surfaces(SOLID_OBJECT *solid_object);
-extern void add_geometry_slot_translucent_surfaces(SOLID_OBJECT *solid_object);
 
 
-void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position);
+void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, OBJECT_3D_DATABASE_ENTRY *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position);
 void add_translucent_object(int outcode);
-void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid_object);
+void add_solid_object_surfaces(OBJECT_3D *geometry, GEOMETRY_SLOT *solid_object);
 
 VIEWPOINT projector_projection_matrix;
 VIEWPOINT projector_vp;
@@ -160,16 +69,15 @@ int object_3d_unused_1;
 int object_3d_fading;
 float object_3d_fade;
 
-extern void add_translucent_surface(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, SOLID_OBJECT *solid_object);
-extern void draw_geometry_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3D_INSTANCE *instance);
+extern void add_buffered_shadows(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, GEOMETRY_SLOT *solid_object);
 
 // FUNCTION: 0x4400c0
 void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 {
 	int outcode;
 	object_3d_id_number geometry_id;
-	OBJECT_3D_SCENE *scene;
-	OBJECT_3D_GEOMETRY *geometry;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene;
+	OBJECT_3D *geometry;
 
 	object_3d_slot = obj;
 	memcpy(&object_3d_viewpoint, &obj->vp, sizeof(VIEWPOINT));
@@ -198,18 +106,18 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 		float factor = active_3d_environment ? (float)fabs(active_3d_environment->approximation_factor) : 1.0f;
 
 		factor *= eye_distance;
-		factor /= scene->fade_distance;
+		factor /= scene->last_approximation_distance;
 		if (factor >= 0.5f)
 		{
 			object_3d_fading = 1;
 			object_3d_fade = 1.0f;
 		}
 	}
-	if (scene->no_hierarchy)
+	if (scene->is_simple_object)
 	{
 		int approximation = obj->fixed_approximation ? obj->approximation : get_scene_approximation_number(scene, eye_distance);
 
-		approximation = approximation > scene->number_of_approximations ? 0 : approximation;
+		approximation = approximation > scene->number_of_sub_objects ? 0 : approximation;
 		{
 			int index = approximation * sizeof(object_3d_id_number);
 			char *geometry_ids = (char *)scene->hierarchy.geometry_ids;
@@ -236,10 +144,10 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 		if (orthographic_scene || !get_object_3d_outcode(geometry, &obj->vp, current_object_3d_relative_position, &outcode))
 		{
 			current_object_3d_intensity = 1.0f;
-			if (geometry->number_of_surfaces && !object_3d_fading)
+			if (geometry->opaque.number_of_surfaces && !object_3d_fading)
 			{
-				void *db = get_object_3d_database(geometry_id);
-				SOLID_OBJECT *solid_object = add_geometry_slot(db, geometry, outcode);
+				OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(geometry_id);
+				GEOMETRY_SLOT *solid_object = add_geometry_slot(db, geometry, outcode);
 
 				if (solid_object)
 				{
@@ -261,17 +169,17 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 					solid_object->world.position.w = 1.0f;
 					solid_object->intensity = current_object_3d_intensity;
 					solid_object->translucency = current_object_3d_surface_translucency;
-					solid_object->object = object_3d_slot;
+					solid_object->instance = object_3d_slot;
 					add_solid_object_surfaces(geometry, solid_object);
 					if (obj->has_shadow)
-						add_translucent_surface(&obj->vp, geometry_id, obj->light, solid_object);
+						add_buffered_shadows(&obj->vp, geometry_id, obj->light, solid_object);
 				}
 			}
-			if (object_3d_fading || geometry->number_of_translucent_surfaces)
+			if (object_3d_fading || geometry->translucent.number_of_surfaces)
 				add_translucent_object(outcode);
 		}
 	}
-	if (!geometry && !scene->no_hierarchy)
+	if (!geometry && !scene->is_simple_object)
 	{
 		if (scene->number_of_lod_thresholds)
 		{
@@ -280,30 +188,30 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 			if (obj->sub_objects)
 			{
 				OBJECT_3D_UNNAMED_SUB_INSTANCE *sub_object = (OBJECT_3D_UNNAMED_SUB_INSTANCE *)obj->sub_objects;
-				SUB_OBJECT_DATA *sub_scene = &scene->hierarchy.sub_objects[approximation];
+				OBJECT_3D_DATABASE_ENTRY *sub_scene = &scene->hierarchy.sub_objects[approximation];
 
 				draw_sub_object((OBJECT_3D_SUB_INSTANCE *)&sub_object[approximation], sub_scene, &obj->vp, current_object_3d_relative_position);
 			}
 			else
 			{
-				SUB_OBJECT_DATA *sub_scene = scene->hierarchy.sub_objects;
+				OBJECT_3D_DATABASE_ENTRY *sub_scene = scene->hierarchy.sub_objects;
 
 				sub_scene += approximation;
 				draw_sub_object(NULL, sub_scene, &obj->vp, current_object_3d_relative_position);
 			}
 		}
-		else if (scene->number_of_approximations)
+		else if (scene->number_of_sub_objects)
 		{
 			if (obj->sub_objects)
 			{
 				char *sub_objects_ptr = obj->sub_objects;
 				int count;
 
-				for (count = 0; count < scene->number_of_approximations; count++)
+				for (count = 0; count < scene->number_of_sub_objects; count++)
 				{
-					SUB_OBJECT_DATA *sub_scene = &scene->hierarchy.sub_objects[count];
+					OBJECT_3D_DATABASE_ENTRY *sub_scene = &scene->hierarchy.sub_objects[count];
 
-					if (sub_scene->named)
+					if (sub_scene->is_static_sub_object)
 					{
 						if (((OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr)->visible)
 							draw_sub_object((OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr, sub_scene, &obj->vp, current_object_3d_relative_position);
@@ -311,7 +219,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 					}
 					else
 					{
-						if (sub_scene->visible)
+						if (sub_scene->default_visibility)
 							draw_sub_object((OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr, sub_scene, &obj->vp, current_object_3d_relative_position);
 						sub_objects_ptr += sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
 					}
@@ -321,12 +229,12 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 			{
 				int count;
 
-				for (count = scene->number_of_approximations - 1; count >= 0; count--)
+				for (count = scene->number_of_sub_objects - 1; count >= 0; count--)
 				{
-					SUB_OBJECT_DATA *sub_scene = scene->hierarchy.sub_objects;
+					OBJECT_3D_DATABASE_ENTRY *sub_scene = scene->hierarchy.sub_objects;
 
 					sub_scene += count;
-					if (sub_scene->visible)
+					if (sub_scene->default_visibility)
 						draw_sub_object(NULL, sub_scene, &obj->vp, current_object_3d_relative_position);
 				}
 			}
@@ -356,19 +264,19 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 }
 
 // FUNCTION: 0x440650
-void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position)
+void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, OBJECT_3D_DATABASE_ENTRY *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position)
 {
 	VIEWPOINT rotation;
 	VIEWPOINT vp;
 	VECTOR position;
-	OBJECT_3D_GEOMETRY *geometry;
+	OBJECT_3D *geometry;
 	object_3d_id_number geometry_id;
 	float heading;
 	float roll;
 	float pitch;
 	VECTOR *previous_position;
 
-	if (!obj || !scene->named)
+	if (!obj || !scene->is_static_sub_object)
 	{
 		position.x = scene->x;
 		position.y = scene->y;
@@ -394,7 +302,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 	current_object_3d_relative_position = &position;
 	get_3d_transformation_matrix(&rotation, heading, -pitch, -roll);
 	multiply_4d_matrix_matrix(&vp, &rotation, parent_viewpoint);
-	if ((scene->named && obj && obj->billboard) || scene->billboard || current_object_3d_billboard)
+	if ((scene->is_static_sub_object && obj && obj->billboard) || scene->is_sprite || current_object_3d_billboard)
 	{
 		vp.xv.x = billboard_viewpoint.xv.x;
 		vp.xv.y = billboard_viewpoint.xv.y;
@@ -419,10 +327,10 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 		current_object_3d_vp_ptr = &vp;
 		if (orthographic_scene || !get_object_3d_outcode(geometry, &vp, &position, &outcode))
 		{
-			if (geometry->number_of_surfaces && !object_3d_fading)
+			if (geometry->opaque.number_of_surfaces && !object_3d_fading)
 			{
-				void *db = get_object_3d_database(geometry_id);
-				SOLID_OBJECT *solid_object = add_geometry_slot(db, geometry, outcode);
+				OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(geometry_id);
+				GEOMETRY_SLOT *solid_object = add_geometry_slot(db, geometry, outcode);
 
 				if (solid_object)
 				{
@@ -442,11 +350,11 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 					solid_object->world.position.w = 1.0f;
 					solid_object->intensity = current_object_3d_intensity;
 					solid_object->translucency = current_object_3d_surface_translucency;
-					solid_object->object = object_3d_slot;
+					solid_object->instance = object_3d_slot;
 					add_solid_object_surfaces(geometry, solid_object);
 				}
 			}
-			if (geometry->number_of_translucent_surfaces || object_3d_fading)
+			if (geometry->translucent.number_of_surfaces || object_3d_fading)
 				add_translucent_object(outcode);
 		}
 	}
@@ -459,9 +367,9 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 
 			for (count = 0; count < scene->number_of_sub_objects; count++)
 			{
-				SUB_OBJECT_DATA *sub_scene = &scene->sub_objects[count];
+				OBJECT_3D_DATABASE_ENTRY *sub_scene = &scene->sub_objects[count];
 
-				if (sub_scene->named)
+				if (sub_scene->is_static_sub_object)
 				{
 					if (((OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr)->visible)
 						draw_sub_object((OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr, sub_scene, &vp, current_object_3d_relative_position);
@@ -469,7 +377,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 				}
 				else
 				{
-					if (sub_scene->visible)
+					if (sub_scene->default_visibility)
 						draw_sub_object((OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr, sub_scene, &vp, current_object_3d_relative_position);
 					sub_objects_ptr += sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
 				}
@@ -481,7 +389,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 
 			for (count = scene->number_of_sub_objects - 1; count >= 0; count--)
 			{
-				if (scene->sub_objects[count].visible)
+				if (scene->sub_objects[count].default_visibility)
 					draw_sub_object(NULL, &scene->sub_objects[count], &vp, current_object_3d_relative_position);
 			}
 		}
@@ -507,14 +415,14 @@ void add_translucent_object(int outcode)
 }
 
 // FUNCTION: 0x440ba0
-void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid_object)
+void add_solid_object_surfaces(OBJECT_3D *geometry, GEOMETRY_SLOT *solid_object)
 {
 	int count;
 
-	current_object_3d_surface = geometry->surfaces;
-	if (geometry->lit)
+	current_object_3d_surface = geometry->opaque.surfaces;
+	if (geometry->opaque.flags.coloured_vertices)
 	{
-		for (count = geometry->number_of_surfaces; count > 0; count--)
+		for (count = geometry->opaque.number_of_surfaces; count > 0; count--)
 		{
 			OBJECT_3D_SURFACE *next_surface = read_object_3d_surface_header(current_object_3d_surface);
 
@@ -527,7 +435,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 		solid_object->ambient = object_3d_environment_light.ambient;
 		solid_object->diffuse = object_3d_environment_light.diffuse;
 		solid_object->light_direction = object_3d_environment_light.direction;
-		for (count = geometry->number_of_surfaces; count > 0; count--)
+		for (count = geometry->opaque.number_of_surfaces; count > 0; count--)
 		{
 			OBJECT_3D_SURFACE *next_surface = read_object_3d_surface_header(current_object_3d_surface);
 
@@ -540,7 +448,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 // FUNCTION: 0x440c40
 void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *instance, float eye_distance)
 {
-	OBJECT_3D_SCENE *scene;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene;
 	TRANSLUCENT_OBJECT *object = list;
 
 	set_d3d_render_state_without_flush(0xf, 0);
@@ -562,7 +470,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		scene = get_object_3d_scene_ptr(instance->scene_id);
 		factor = active_3d_environment ? (float)fabs(active_3d_environment->approximation_factor) : 1.0f;
 		level = factor * eye_distance;
-		level /= scene->fade_distance;
+		level /= scene->last_approximation_distance;
 		if (level >= 0.5f)
 		{
 			object_3d_fading = 1;

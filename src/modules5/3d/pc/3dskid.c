@@ -24,7 +24,7 @@ typedef struct
 } SKID_VERTEX;
 
 typedef struct D3D_BUFFER D3D_BUFFER;
-typedef struct TEXTURE TEXTURE;
+typedef struct TEXTURE_STRUCT TEXTURE;
 
 extern VIEWPOINT *visual_3d_vp;
 extern int depth_compare_function;

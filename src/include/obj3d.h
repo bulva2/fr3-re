@@ -11,17 +11,7 @@ typedef int object_3d_id_number;
 #define OBJECT_3D_ID_VALID(id) (((id) & 0xff) != 0xff && ((id) & 0xf00) != 0xf00 && ((id) & 0xf000) != 0xf000 && \
 	((id) & 0xffff0000) != 0xffff0000)
 
-/* known members only */
-typedef struct
-{
-	char unknown_0[11];
-	unsigned char field_b_0 : 1;
-	unsigned char unread_flag : 1;
-	unsigned char field_b_2 : 1;
-	unsigned char clamped : 2;
-	unsigned char filtered : 2;
-	unsigned char field_b_7 : 1;
-} TEXTURE;
+typedef struct TEXTURE_STRUCT TEXTURE;		/* texture.h */
 
 extern object_3d_id_number load_object_3d_database(MEMORY_POOL pool, char *filename);		/* load a database */
 extern void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number id, int flags);		/* unload one */

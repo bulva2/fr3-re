@@ -20,6 +20,7 @@
 #include <mpegsimp.h>
 #include <line.h>
 #include <d3dinfo.h>
+#include <texture.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_CULLMODE 0x16
@@ -66,23 +67,6 @@ typedef enum
 	SOURCE_RESOLUTION_640_448,
 	SOURCE_RESOLUTION_SCREEN
 } SOURCE_RESOLUTION;
-
-typedef struct
-{
-	int format_index;
-	unsigned short width;
-	unsigned short height;
-	unsigned short bits_per_pixel;
-	unsigned short locked : 1;
-	unsigned short loaded : 1;
-	unsigned short flag_2 : 1;
-	unsigned short flag_3 : 1;
-	unsigned short flag_4 : 1;
-	unsigned short render_target : 1;
-	unsigned short flag_6 : 1;
-	unsigned short has_alpha : 1;
-	unsigned short flags_8 : 8;
-} SCREEN;
 
 typedef struct
 {

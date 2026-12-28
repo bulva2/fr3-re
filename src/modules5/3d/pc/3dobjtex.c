@@ -12,6 +12,7 @@
 #include <rgb.h>
 #include <undxtc.h>
 #include <d3dinfo.h>
+#include <texture.h>
 #include <textuser.h>
 #include <math.h>
 #include <inst3d.h>
@@ -32,29 +33,6 @@ typedef int object_3d_id_number;
 #define TEXTURE_DATA_COMPRESSED 2
 
 #define READ_INT(p) ((p) += 4, *(int *)((p) - 4))
-
-/* known members only */
-typedef struct
-{
-	int format;
-	unsigned short width;
-	unsigned short height;
-	short unknown_8;
-	unsigned short locked : 1;
-	unsigned short unknown_a_1 : 8;
-	unsigned short unread_flag : 1;
-	unsigned short unknown_a_10 : 1;
-	unsigned short u_clamped : 1;
-	unsigned short v_clamped : 1;
-	unsigned short bilinear : 1;
-	unsigned short mipmapped : 1;
-	unsigned short cube_map : 1;
-	char unknown_c[0x28];
-	int index;
-	int pitch;
-	unsigned char *pixels;
-
-} TEXTURE;
 
 typedef struct
 {
@@ -414,7 +392,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 			texture->v_clamped = flags.v_clamped;
 			texture->bilinear = flags.bilinear;
 			texture->mipmapped = flags.reducible;
-			texture->index = count;
+			texture->id.index = count;
 			for (level = 0; level <= levels; level++)
 			{
 				if (level == 0 || d3d.mip_filter)
@@ -879,7 +857,7 @@ void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset)
 				index = (unsigned int)id >> 16;
 			}
 			texture_name = get_object_3d_texture_name_from_texture_ptr(texture);
-			switch (texture->format)
+			switch (texture->format_index)
 			{
 				case 1:
 				case 2:
@@ -908,7 +886,7 @@ void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset)
 				case 6:
 				{
 					bits_per_pixel = 32;
-					if (texture->format == 6)
+					if (texture->format_index == 6)
 						bits_per_pixel = 16;
 					if (database)
 					{

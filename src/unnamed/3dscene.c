@@ -9,11 +9,7 @@
 #include <lines3d.h>
 #include <matrix.h>
 #include <d3dwrap.h>
-
-typedef struct
-{
-	char data_0[0xd8];
-} SCENE_SHADOW;
+#include <3dscene.h>
 
 extern VIEWPOINT *visual_3d_vp;
 extern int rendering_mode;

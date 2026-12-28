@@ -28,7 +28,7 @@
 
 typedef struct D3D_BUFFER D3D_BUFFER;
 typedef struct D3D_QUERY D3D_QUERY;
-typedef struct TEXTURE TEXTURE;
+typedef struct TEXTURE_STRUCT TEXTURE;
 
 typedef struct
 {

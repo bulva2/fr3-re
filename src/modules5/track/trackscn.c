@@ -12,6 +12,7 @@
 #include <3denvset.h>
 #include <3dview.h>
 #include <flares.h>
+#include <3dscene.h>
 
 #define PI 3.14159265f
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -56,20 +57,6 @@ typedef struct
 	char data_0[0x48];
 	float radius;
 } OBJECT_3D_ENTRY;
-
-/* a shadow that falls on a track object */
-typedef struct SCENE_SHADOW
-{
-	VIEWPOINT vp;
-	VIEWPOINT texture_transform;
-	char data_80[0x40];
-	object_3d_id_number texture_id;
-	TEXTURE *texture;
-	int data_c8;
-	int data_cc;
-	RGB_COLOUR colour;
-	struct SCENE_SHADOW *next;
-} SCENE_SHADOW;
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
 extern void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float time);
@@ -558,17 +545,17 @@ void construct_track_sector_shadows(OBJECT_3D_INSTANCE *sector_object, OBJECT_3D
 		h = SHADOW_HEIGHT;
 		h /= zmax;
 	}
-	VECTOR_SET(shadow->texture_transform.xv, w, 0.0f, 0.0f, 0.0f);
-	VECTOR_SET(shadow->texture_transform.yv, 0.0f, h, 0.0f, 0.0f);
-	VECTOR_SET(shadow->texture_transform.zv, 0.0f, 0.0f, 1.0f, 0.0f);
-	VECTOR_SET(shadow->texture_transform.position, 0.0f, 0.0f, 0.0f, 1.0f);
+	VECTOR_SET(shadow->projection.xv, w, 0.0f, 0.0f, 0.0f);
+	VECTOR_SET(shadow->projection.yv, 0.0f, h, 0.0f, 0.0f);
+	VECTOR_SET(shadow->projection.zv, 0.0f, 0.0f, 1.0f, 0.0f);
+	VECTOR_SET(shadow->projection.position, 0.0f, 0.0f, 0.0f, 1.0f);
 	get_4d_transformation_matrix(&mat, heading, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 	VECTOR_SET(offset, -x, 0.0f, -z, 0.0f);
 	multiply_4d_matrix_vector(&relative, &mat, &offset);
 	relative.y = 0.0f;
 	VECTOR_SUBTRACT(shadow->vp.position, shadow->vp.position, relative);
 	shadow->texture_id = get_track_shadow_texture_id();
-	shadow->data_c8 = 0;
+	shadow->additive = 0;
 	strength = get_car_track_shadow_strength(shadow_caster);
 	if (shadow->texture)
 	{

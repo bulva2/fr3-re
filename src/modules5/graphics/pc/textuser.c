@@ -9,6 +9,7 @@
 #include <textsys.h>
 #include <d3dinfo.h>
 #include <textuser.h>
+#include <texture.h>
 
 #define D3DFMT_A8R8G8B8 0x15
 #define D3DFMT_A1R5G5B5 0x19
@@ -16,27 +17,6 @@
 #define D3DFMT_P8 0x29
 #define D3DFMT_DXT1 0x31545844
 #define D3DFMT_DXT3 0x33545844
-
-typedef struct
-{
-	int type;
-	unsigned short width;
-	unsigned short height;
-	unsigned short bits_per_pixel;
-	unsigned char flag_0:1;
-	unsigned char loaded:1;
-	unsigned char flag_2:1;
-	unsigned char flag_3:1;
-	unsigned char flag_4:1;
-	unsigned char flag_5:1;
-	unsigned char flag_6:1;
-	unsigned char has_alpha:1;
-	unsigned char flag_8:1;
-	unsigned char pad_b:7;
-	char pad_c[0x18 - 0xc];
-	RGB_COLOUR *palette;
-	void *texture;
-} TEXTURE;
 
 extern volatile int d3d_device_ready;
 extern void wait_for_d3d_device(void);
@@ -544,10 +524,10 @@ TEXTURE *create_texture_map(int width, int height, int type, int levels, int all
 {
 	TEXTURE *texture = get_free_screen();
 
-	texture->type = type;
+	texture->format_index = type;
 	texture->width = width;
 	texture->height = height;
-	texture->flag_8 = 0;
+	texture->is_surface = 0;
 	if (!d3d_device_ready)
 		wait_for_d3d_device();
 	if (!d3d.mip_filter)
@@ -574,10 +554,10 @@ TEXTURE *create_dxt3_texture_map(int width, int height, int type, int levels)
 {
 	TEXTURE *texture = get_free_screen();
 
-	texture->type = type;
+	texture->format_index = type;
 	texture->width = width;
 	texture->height = height;
-	texture->flag_8 = 0;
+	texture->is_surface = 0;
 	create_d3d_texture(width, height, levels, 0, D3DFMT_DXT3, 1, &texture->texture);
 	texture->has_alpha = 0;
 	switch (texture_formats[type])
@@ -602,10 +582,10 @@ TEXTURE *create_dxt_texture_map(int width, int height, int type, int levels)
 	TEXTURE *texture = get_free_screen();
 	int format;
 
-	texture->type = type;
+	texture->format_index = type;
 	texture->width = width;
 	texture->height = height;
-	texture->flag_8 = 0;
+	texture->is_surface = 0;
 	switch (type)
 	{
 		case 1:
@@ -642,10 +622,10 @@ TEXTURE *create_paletted_texture_map(int width, int height, int type, int levels
 {
 	TEXTURE *texture = get_free_screen();
 
-	texture->type = type;
+	texture->format_index = type;
 	texture->width = width;
 	texture->height = height;
-	texture->flag_8 = 0;
+	texture->is_surface = 0;
 	create_d3d_texture(width, height, levels, 0, D3DFMT_P8, 1, &texture->texture);
 	texture->has_alpha = 0;
 	switch (texture_formats[type])

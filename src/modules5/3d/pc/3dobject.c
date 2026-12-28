@@ -12,7 +12,7 @@
 #include <3dview.h>
 #include <3dobject.h>
 #include <d3dinfo.h>
-#include <objectid.h>
+#include <3dgeobuf.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -54,45 +54,12 @@ struct D3D_DEVICE
 
 };
 
-/* known members only */
-typedef struct
-{
-	int format;
-	unsigned short width;
-	unsigned short height;
-
-} TEXTURE;
-
-/* the optional parts of the header follow */
-typedef struct
-{
-	unsigned short flags;
-	unsigned short texture;
-	unsigned short number_of_points;
-	char unknown_6[0xa];
-
-} OBJECT_3D_SURFACE;
-
 typedef struct
 {
 	OBJECT_3D_ID_BITS id;
 	VIEWPOINT matrix;
 
 } OBJECT_3D_TEXTURE_TRANSFORM;
-
-/* known members only */
-typedef struct
-{
-	int loaded;
-	OBJECT_3D_ID_BITS id;
-	char unknown_8[0x68];
-	unsigned int unknown_70 : 24;
-	unsigned int number_of_texture_transforms : 8;
-	char unknown_74[0x10];
-	OBJECT_3D_TEXTURE_TRANSFORM **texture_transforms;
-	VIEWPOINT *bones;
-
-} OBJECT_3D_DATABASE;
 
 /* a light as the renderer wants it */
 typedef struct
@@ -121,9 +88,6 @@ extern VECTOR ambient_3d_light[];				/* a LIGHT_3D_SOURCE (3dlight.c): direction
 extern OBJECT_3D_LIGHT *current_3d_lights;
 extern float reflection_blend_table[256];
 extern float object_3d_fade;
-
-void set_object_3d_scene_lights(void);
-VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int transform);
 
 /* What the renderers (3ddraw.c, 3dr_*.c) share about the object and the surface being drawn. current_object_3d_surface_points and its
    normals, texture, shadow and dark texture lists, relative_position, intensity, texture, surface and the shadow and dark textures are FR2's
@@ -187,6 +151,8 @@ char *current_object_3d_surface_points;
 char *current_object_3d_surface_point_texture_list;
 char *object_3d_surface_point_bone_list;
 
+void set_object_3d_scene_lights(void);
+VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_INSTANCE *instance, int transform);
 extern void flush_current_triangle_slot(void);
 extern void flush_current_line_slot(void);
 extern void set_d3d_material(RGB_COLOUR colour, RGB_COLOUR emissive);
@@ -197,8 +163,8 @@ extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void get_4d_projection_matrix(VIEWPOINT *m, float hither, float yonder, float width_view_angle, float height_view_angle);
 extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *vp, VIEWPOINT *view);
-extern char *get_object_3d_name_from_id(OBJECT_3D_ID_BITS id);
-extern char *get_object_3d_texture_transform_name_from_id(OBJECT_3D_ID_BITS id);
+extern char *get_object_3d_name_from_id(object_3d_id_number id);
+extern char *get_object_3d_texture_transform_name_from_id(object_3d_id_number id);
 
 // FUNCTION: 0x440ec0
 OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
@@ -207,19 +173,19 @@ OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
 
 	object_3d_bone_index = NULL;
 	current_3d_object_number_of_bones = 0;
-	if (surface->flags & 0x800)
+	if (surface->flags.skinned_surface)
 	{
 		current_3d_object_number_of_bones = *data++;
 		object_3d_bone_index = (unsigned char *)data;
 		data += 4;
 	}
-	if (surface->flags & 0x100)
+	if (surface->flags.texture_transform)
 		current_object_3d_texture_transform_index = *data++;
-	if (surface->texture == NO_TEXTURE || surface->flags & 2 || surface->flags & 4)
+	if (surface->texture_index == NO_TEXTURE || surface->flags.translucent || surface->flags.luminous)
 	{
 		RGB_COLOUR colour = *(RGB_COLOUR *)data++;
 
-		if (surface->flags & 1)
+		if (surface->flags.additive)
 		{
 			object_3d_surface_rgba.r = colour.r * current_object_3d_intensity * object_3d_fade * current_object_3d_surface_translucency;
 			object_3d_surface_rgba.g = colour.g * current_object_3d_intensity * object_3d_fade * current_object_3d_surface_translucency;
@@ -234,7 +200,7 @@ OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
 			object_3d_surface_rgba.a = colour.a;
 		}
 	}
-	else if (surface->flags & 1)
+	else if (surface->flags.additive)
 	{
 		object_3d_surface_rgba.b = object_3d_surface_rgba.g = object_3d_surface_rgba.r = current_object_3d_intensity * 255.0f * current_object_3d_surface_translucency;
 		object_3d_surface_rgba.a = 255;
@@ -246,7 +212,7 @@ OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
 		object_3d_surface_rgba.b = 255;
 		object_3d_surface_rgba.a = 255;
 	}
-	if (surface->flags & 8)
+	if (surface->flags.specular)
 	{
 		RGB_COLOUR colour = *(RGB_COLOUR *)data++;
 
@@ -262,7 +228,7 @@ OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
 		current_object_3d_surface_specular_colour.b = 0;
 		current_object_3d_surface_specular_colour.a = 1;
 	}
-	if (surface->flags & 0x10)
+	if (surface->flags.reflective)
 		current_object_3d_reflection_strength = *(RGB_COLOUR *)data++;
 	else
 	{
@@ -271,9 +237,9 @@ OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
 		current_object_3d_reflection_strength.b = 0;
 		current_object_3d_reflection_strength.a = 0;
 	}
-	if (surface->flags & 0x80)
+	if (surface->flags.dark_mapped)
 		current_object_3d_surface_dark_texture = *data++;
-	if (surface->flags & 0x40)
+	if (surface->flags.shadow_mapped)
 		current_object_3d_surface_shadow_texture = *data++;
 	return (OBJECT_3D_SURFACE *)data;
 }
@@ -288,7 +254,7 @@ void set_object_3d_surface_streams(int lit, char **data)
 	*data = ALIGN_POINTER(*data);
 	object_3d_surface_point_bone_list = NULL;
 	current_object_3d_surface_blend_factor_list = NULL;
-	if (current_object_3d_surface->flags & 0x800)
+	if (current_object_3d_surface->flags.skinned_surface)
 	{
 		object_3d_surface_point_bone_list = *data;
 		*data += number_of_points * 4;
@@ -314,19 +280,19 @@ void set_object_3d_surface_streams(int lit, char **data)
 	current_object_3d_surface_point_texture_list = NULL;
 	current_object_3d_surface_point_shadow_texture_list = NULL;
 	current_object_3d_surface_point_dark_texture_list = NULL;
-	if (current_object_3d_surface->texture != NO_TEXTURE)
+	if (current_object_3d_surface->texture_index != NO_TEXTURE)
 	{
 		current_object_3d_surface_point_texture_list = *data;
 		*data += number_of_points * 4;
 		*data = ALIGN_POINTER(*data);
 	}
-	if (current_object_3d_surface->flags & 0x80)
+	if (current_object_3d_surface->flags.dark_mapped)
 	{
 		current_object_3d_surface_point_dark_texture_list = *data;
 		*data += number_of_points * 4;
 		*data = ALIGN_POINTER(*data);
 	}
-	if (current_object_3d_surface->flags & 0x40)
+	if (current_object_3d_surface->flags.shadow_mapped)
 	{
 		current_object_3d_surface_point_shadow_texture_list = *data;
 		*data += number_of_points * 4;
@@ -642,14 +608,14 @@ void set_shader_specular_constants(void)
 }
 
 // FUNCTION: 0x441c40
-VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int transform)
+VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_INSTANCE *instance, int transform)
 {
 	int loop;
-	OBJECT_3D_ID_BITS id;
+	object_3d_id_number id;
 
-	for (loop = 0; loop < (int)database->number_of_texture_transforms; loop++)
+	for (loop = 0; loop < (int)instance->number_of_texture_transforms; loop++)
 	{
-		OBJECT_3D_TEXTURE_TRANSFORM **transforms = database->texture_transforms;
+		OBJECT_3D_TEXTURE_TRANSFORM **transforms = (OBJECT_3D_TEXTURE_TRANSFORM **)instance->texture_transforms;
 
 		if (transforms[loop])
 		{
@@ -659,26 +625,26 @@ VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int tra
 				return &texture_transform->matrix;
 		}
 	}
-	id = database->id;
-	id.type = 9;
-	id.index = transform;
+	id = instance->scene_id;
+	ID_TYPE(id) = OBJECT_3D_ID_TYPE_TEXTURE_TRANSFORM;
+	ID_INDEX(id) = transform;
 #line 927 "\modules5\3d\pc\3dobject.c"
 	set_error_location(__FILE__, __LINE__, 0);
-	error_printf("Unable to find texture transform\n\nObject: %s\n\nTransform name: %s", get_object_3d_name_from_id(database->id), get_object_3d_texture_transform_name_from_id(id));
+	error_printf("Unable to find texture transform\n\nObject: %s\n\nTransform name: %s", get_object_3d_name_from_id(instance->scene_id), get_object_3d_texture_transform_name_from_id(id));
 	return NULL;
 }
 
 // FUNCTION: 0x441cd0
-void set_object_3d_texture_transforms(OBJECT_3D_DATABASE *database, int fixed_function)
+void set_object_3d_texture_transforms(OBJECT_3D_INSTANCE *instance, int fixed_function)
 {
 	int coordinates = 0;
 
-	if (current_object_3d_surface->flags & 0x100)
+	if (current_object_3d_surface->flags.texture_transform)
 	{
 		VIEWPOINT *matrix;
 
 		coordinates = 2;
-		matrix = get_object_3d_texture_transform(database, current_object_3d_texture_transform_index);
+		matrix = get_object_3d_texture_transform(instance, current_object_3d_texture_transform_index);
 		if (matrix)
 		{
 			if (fixed_function)
@@ -703,7 +669,7 @@ void set_object_3d_texture_transforms(OBJECT_3D_DATABASE *database, int fixed_fu
 }
 
 // FUNCTION: 0x441d80
-void set_shader_bone_constants(OBJECT_3D_DATABASE *database)
+void set_shader_bone_constants(OBJECT_3D_INSTANCE *instance)
 {
 	if (object_3d_bone_index)
 	{
@@ -713,7 +679,7 @@ void set_shader_bone_constants(OBJECT_3D_DATABASE *database)
 		{
 			VIEWPOINT m;
 
-			get_4d_transpose_matrix(&m, &database->bones[object_3d_bone_index[loop]]);
+			get_4d_transpose_matrix(&m, &instance->joint_instances[object_3d_bone_index[loop]]);
 			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4].x = m.xv.x;
 			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4].y = m.xv.y;
 			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4].z = m.xv.z;

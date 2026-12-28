@@ -4,137 +4,29 @@
 #include <stddef.h>
 #include <debug.h>
 #include <d3dwrap.h>
+#include <3dgeobuf.h>
 
 #define MAXIMUM_GEOMETRY_SURFACES 0x2000
 #define MAXIMUM_TRANSLUCENT_SURFACES 256
 #define MAXIMUM_GEOMETRY_SLOTS 0x400
-#define MAXIMUM_TEXTURE_GROUPS 0x400
-#define NUMBER_OF_TEXTURE_HASHES 64
-
-#define SURFACE_LUMINOUS 0x40
-#define SURFACE_SPECULAR 0x80
-
-typedef struct TEXTURE TEXTURE;
-
-/* known members only */
-typedef struct
-{
-	unsigned char flags;
-	unsigned char unknown_1;
-	unsigned short texture;
-	int unknown_4;
-	unsigned short first_point;
-	unsigned short first_index;
-	unsigned short number_of_points;
-	unsigned short number_of_indices;
-} OBJECT_3D_SURFACE;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0xf8];
-	TEXTURE **textures;
-} OBJECT_3D_DATABASE;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x70];
-	OBJECT_3D_DATABASE *database;
-	void *geometry;
-	void *object;
-	int data_7c;
-	int data_80;
-	char unknown_84[8];
-	int data_8c;
-	int data_90;
-	int data_94;
-} GEOMETRY_SLOT;
-
-typedef struct GEOMETRY_SURFACE
-{
-	OBJECT_3D_SURFACE *surface;
-	GEOMETRY_SLOT *slot;
-	struct GEOMETRY_SURFACE *succ;
-	struct GEOMETRY_SURFACE *pred;
-} GEOMETRY_SURFACE;
-
-typedef struct TEXTURE_GROUP
-{
-	TEXTURE *texture;
-	TEXTURE *specular_texture;
-	TEXTURE *luminous_texture;
-	GEOMETRY_SURFACE *head;
-	GEOMETRY_SURFACE *tail;
-	struct TEXTURE_GROUP *succ;
-} TEXTURE_GROUP;
-
-typedef struct
-{
-	int number_of_groups;
-	TEXTURE_GROUP groups[MAXIMUM_TEXTURE_GROUPS];
-} TEXTURE_GROUP_POOL;
-
-typedef struct
-{
-	int used;
-	TEXTURE_GROUP *groups[NUMBER_OF_TEXTURE_HASHES];
-} TEXTURE_GROUP_TABLE;
-
-typedef struct TRANSLUCENT_SURFACE
-{
-	void *data_0;
-	void *data_4;
-	void *data_8;
-	int data_c;
-	struct TRANSLUCENT_SURFACE *succ;
-} TRANSLUCENT_SURFACE;
 
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
-extern OBJECT_3D_SURFACE current_object_3d_surface_dark_texture;
-extern OBJECT_3D_SURFACE current_object_3d_surface_shadow_texture;
-
-extern int get_renderer_type(void);
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void ffp1_initialise_buffered_surfaces(void);
-extern void ffp2_initialise_buffered_surfaces(void);
-extern void vps1_initialise_buffered_surfaces(void);
-extern void vps2_initialise_buffered_surfaces(void);
-extern void ffp1_add_buffered_surface(GEOMETRY_SLOT *slot);
-extern void ffp2_add_buffered_surface(GEOMETRY_SLOT *slot);
-extern void vps1_add_buffered_surface(GEOMETRY_SLOT *slot);
-extern void vps2_add_buffered_surface(GEOMETRY_SLOT *slot);
-extern void ffp1_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
-extern void ffp2_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
-extern void vps1_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
-extern void vps2_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
-extern void ffp1_render_buffered_surfaces(void);
-extern void ffp2_render_buffered_surfaces(void);
-extern void vps1_render_buffered_surfaces(void);
-extern void vps2_render_buffered_surfaces(void);
-extern void ffp1_render_buffered_translucent_surfaces(void);
-extern void ffp2_render_buffered_translucent_surfaces(void);
-extern void vps1_render_buffered_translucent_surfaces(void);
-extern void vps2_render_buffered_translucent_surfaces(void);
-extern void ffp1_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
-extern void ffp2_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
-extern void vps1_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
-extern void vps2_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
-extern void ffp1_draw_object(void *data, void *geometry, int type);
-extern void ffp2_draw_object(void *data, void *geometry, int type);
-extern void vps1_draw_object(void *data, void *geometry, int type);
-extern void vps2_draw_object(void *data, void *geometry, int type);
 
 GEOMETRY_SURFACE geometry_surfaces[MAXIMUM_GEOMETRY_SURFACES];
-TRANSLUCENT_SURFACE translucent_surface_buffer[MAXIMUM_TRANSLUCENT_SURFACES];
+BUFFERED_SHADOWS translucent_surface_buffer[MAXIMUM_TRANSLUCENT_SURFACES];
 GEOMETRY_SLOT object_slots[MAXIMUM_GEOMETRY_SLOTS];
-TRANSLUCENT_SURFACE *translucent_list_head;
+BUFFERED_SHADOWS *translucent_list_head;
 int number_of_translucent_surfaces;
 int number_of_geometry_slots;
 int number_of_geometry_surfaces;
 TEXTURE_GROUP_POOL texture_group_pool_1;
 TEXTURE_GROUP_POOL texture_group_pool_2;
+
+extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
+extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
+extern int get_renderer_type(void);
+extern void set_d3d_render_state_without_flush(int state, int value);
+extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 
 // FUNCTION: 0x448c50
 void initialise_geometry_buffers(void)
@@ -168,7 +60,7 @@ void initialise_geometry_buffers(void)
 }
 
 // FUNCTION: 0x448cd0
-GEOMETRY_SLOT *add_geometry_slot(OBJECT_3D_DATABASE *database, void *geometry, void *object)
+GEOMETRY_SLOT *add_geometry_slot(OBJECT_3D_DATABASE_INFO *database, OBJECT_3D *geometry, int outcode)
 {
 	int index;
 
@@ -176,12 +68,12 @@ GEOMETRY_SLOT *add_geometry_slot(OBJECT_3D_DATABASE *database, void *geometry, v
 		return NULL;
 	index = number_of_geometry_slots;
 	object_slots[index].database = database;
-	object_slots[index].object = object;
+	object_slots[index].outcode = outcode;
 	object_slots[index].geometry = geometry;
-	object_slots[index].data_94 = 0;
-	object_slots[index].data_8c = 0;
-	object_slots[index].data_7c = 0;
-	object_slots[index].data_80 = 0;
+	object_slots[index].succ = NULL;
+	object_slots[index].surfaces = NULL;
+	object_slots[index].unread_7c = 0;
+	object_slots[index].reflective = 0;
 	number_of_geometry_slots++;
 	return &object_slots[number_of_geometry_slots - 1];
 }
@@ -196,29 +88,29 @@ int get_texture_hash(TEXTURE *texture)
 // FUNCTION: 0x448d50
 TEXTURE_GROUP *get_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP_TABLE *table, TEXTURE_GROUP_POOL *pool)
 {
-	OBJECT_3D_DATABASE *database;
+	OBJECT_3D_DATABASE_INFO *database;
 	TEXTURE *texture;
-	TEXTURE *specular_texture;
-	TEXTURE *luminous_texture;
+	TEXTURE *dark_texture;
+	TEXTURE *shadow_texture;
 	TEXTURE_GROUP *group;
 	int hash;
 
 	table->used = 1;
 	database = slot->database;
 	texture = NULL;
-	specular_texture = NULL;
-	luminous_texture = NULL;
-	if (current_object_3d_surface->texture != 0xffff)
-		texture = database->textures[current_object_3d_surface->texture];
-	if (current_object_3d_surface->flags & SURFACE_LUMINOUS)
-		luminous_texture = database->textures[current_object_3d_surface_shadow_texture.texture];
-	if (current_object_3d_surface->flags & SURFACE_SPECULAR)
-		specular_texture = database->textures[current_object_3d_surface_dark_texture.texture];
+	dark_texture = NULL;
+	shadow_texture = NULL;
+	if (current_object_3d_surface->texture_index != 0xffff)
+		texture = database->system_textures[current_object_3d_surface->texture_index];
+	if (current_object_3d_surface->flags.shadow_mapped)
+		shadow_texture = database->system_textures[current_object_3d_surface_shadow_texture.index];
+	if (current_object_3d_surface->flags.dark_mapped)
+		dark_texture = database->system_textures[current_object_3d_surface_dark_texture.index];
 	hash = get_texture_hash(texture);
 	group = table->groups[hash];
 	while (group)
 	{
-		if (texture == group->texture && specular_texture == group->specular_texture && luminous_texture == group->luminous_texture)
+		if (texture == group->texture && dark_texture == group->dark_texture && shadow_texture == group->shadow_texture)
 			return group;
 		group = group->succ;
 	}
@@ -226,8 +118,8 @@ TEXTURE_GROUP *get_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP_TABLE *table
 	group->head = NULL;
 	group->tail = NULL;
 	group->texture = texture;
-	group->specular_texture = specular_texture;
-	group->luminous_texture = luminous_texture;
+	group->dark_texture = dark_texture;
+	group->shadow_texture = shadow_texture;
 	pool->number_of_groups++;
 	group->succ = table->groups[hash];
 	table->groups[hash] = group;
@@ -246,7 +138,7 @@ GEOMETRY_SURFACE *get_free_geometry_surface(void)
 	return surface;
 }
 
-/* Adds the current surface to a group, sorted by its first point. */
+/* Adds the current surface to a group, sorted by its first vertex. */
 // FUNCTION: 0x448e90
 GEOMETRY_SURFACE *add_surface_to_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP *group)
 {
@@ -261,7 +153,7 @@ GEOMETRY_SURFACE *add_surface_to_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROU
 		current = group->head;
 		while (current)
 		{
-			if (current->surface->first_point > current_object_3d_surface->first_point)
+			if (current->surface->first_vertex > current_object_3d_surface->first_vertex)
 				break;
 			current = current->succ;
 		}
@@ -340,15 +232,15 @@ void add_geometry_slot_translucent_surfaces(GEOMETRY_SLOT *slot)
 }
 
 // FUNCTION: 0x449020
-void add_translucent_surface(void *data_4, void *data_0, void *data_8, int data_c)
+void add_buffered_shadows(VIEWPOINT *vp, object_3d_id_number geometry_id, SCENE_SHADOW *shadows, GEOMETRY_SLOT *slot)
 {
-	TRANSLUCENT_SURFACE *surface;
+	BUFFERED_SHADOWS *surface;
 
 	surface = &translucent_surface_buffer[number_of_translucent_surfaces];
-	surface->data_0 = data_0;
-	surface->data_4 = data_4;
-	surface->data_8 = data_8;
-	surface->data_c = data_c;
+	surface->geometry_id = geometry_id;
+	surface->vp = vp;
+	surface->shadows = shadows;
+	surface->slot = slot;
 	surface->succ = translucent_list_head;
 	translucent_list_head = surface;
 	number_of_translucent_surfaces++;
@@ -405,9 +297,9 @@ void draw_translucent_geometry_buffers(void)
 }
 
 // FUNCTION: 0x449160
-void draw_translucent_surfaces(void)
+void draw_buffered_shadows(void)
 {
-	TRANSLUCENT_SURFACE *surface;
+	BUFFERED_SHADOWS *surface;
 
 	if (!translucent_list_head)
 		return;
@@ -473,12 +365,12 @@ void draw_translucent_surfaces(void)
 }
 
 // FUNCTION: 0x449350
-void draw_geometry_object(void *data, void *geometry, int type)
+void draw_geometry_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *vp, OBJECT_3D_INSTANCE *instance)
 {
 	switch (get_renderer_type())
 	{
 		case 1:
-			ffp1_draw_object(data, geometry, type);
+			ffp1_draw_object(object, vp, instance);
 			break;
 		default:
 #line 655 "\modules5\3d\pc\3dgeobuf.c"
@@ -486,13 +378,13 @@ void draw_geometry_object(void *data, void *geometry, int type)
 			error_printf("Invalid pipeline");
 			break;
 		case 3:
-			vps1_draw_object(data, geometry, type);
+			vps1_draw_object(object, vp, instance);
 			break;
 		case 4:
-			vps2_draw_object(data, geometry, type);
+			vps2_draw_object(object, vp, instance);
 			break;
 		case 2:
-			ffp2_draw_object(data, geometry, type);
+			ffp2_draw_object(object, vp, instance);
 			break;
 	}
 }

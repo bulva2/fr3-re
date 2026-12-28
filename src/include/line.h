@@ -10,7 +10,7 @@ extern void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col);
 extern void draw_line_virtual(float x1, float y1, float x2, float y2, RGB_COLOUR col);
 extern void draw_thick_line(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col, float thickness);
 extern void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col);
-extern void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB_COLOUR col, struct TEXTURE *texture);
+extern void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB_COLOUR col, struct TEXTURE_STRUCT *texture);
 extern int clip_2d_line(float *x1, float *y1, float *x2, float *y2);
 extern void clip_2d_line_xmin(float *x1, float *y1, float *x2, float *y2);
 extern void clip_2d_line_xmax(float *x1, float *y1, float *x2, float *y2);

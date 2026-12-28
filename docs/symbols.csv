@@ -1592,10 +1592,10 @@ address,name,kind,first seen
 0x00448e90,add_surface_to_texture_group_,code,src\modules5\3d\pc\3dgeobuf.c
 0x00448f50,add_geometry_slot_surfaces_,code,src\modules5\3d\pc\3dgeobuf.c
 0x00448fc0,add_geometry_slot_translucent_surfaces_,code,src\modules5\3d\pc\3dgeobuf.c
-0x00449020,add_translucent_surface_,code,src\modules5\3d\pc\3dgeobuf.c
+0x00449020,add_buffered_shadows_,code,src\modules5\3d\pc\3dgeobuf.c
 0x00449080,draw_geometry_buffers_,code,src\modules5\3d\pc\3dgeobuf.c
 0x004490f0,draw_translucent_geometry_buffers_,code,src\modules5\3d\pc\3dgeobuf.c
-0x00449160,draw_translucent_surfaces_,code,src\modules5\3d\pc\3dgeobuf.c
+0x00449160,draw_buffered_shadows_,code,src\modules5\3d\pc\3dgeobuf.c
 0x00449350,draw_geometry_object_,code,src\modules5\3d\pc\3dgeobuf.c
 0x004493b0,hither_clip_3d_polygon_,code,src\modules5\3d\pc\3dclip.c
 0x00449580,yonder_clip_3d_polygon_,code,src\modules5\3d\pc\3dclip.c

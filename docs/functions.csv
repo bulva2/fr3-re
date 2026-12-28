@@ -1592,10 +1592,10 @@ address,size,name,status,score
 0x00448e90,163,add_surface_to_texture_group,matching,100.00
 0x00448f50,95,add_geometry_slot_surfaces,matching,100.00
 0x00448fc0,95,add_geometry_slot_translucent_surfaces,matching,100.00
-0x00449020,66,add_translucent_surface,matching,100.00
+0x00449020,66,add_buffered_shadows,matching,100.00
 0x00449080,85,draw_geometry_buffers,matching,100.00
 0x004490f0,85,draw_translucent_geometry_buffers,matching,100.00
-0x00449160,473,draw_translucent_surfaces,matching,100.00
+0x00449160,473,draw_buffered_shadows,matching,100.00
 0x00449350,89,draw_geometry_object,matching,100.00
 0x004493b0,462,hither_clip_3d_polygon,matching,100.00
 0x00449580,462,yonder_clip_3d_polygon,matching,100.00

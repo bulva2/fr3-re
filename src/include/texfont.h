@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <memalloc.h>
 
-typedef struct SCREEN SCREEN;
+typedef struct TEXTURE_STRUCT SCREEN;
 
 typedef struct
 {

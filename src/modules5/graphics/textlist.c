@@ -2,13 +2,7 @@
    except the two func_ ones, which FR2 doesn't have. Original range 0x40ed20-0x40f0a2. */
 
 #include <safemem.h>
-
-/* known members only */
-typedef struct
-{
-	int unknown_0[4];
-	void *palette;
-} TEXTURE;
+#include <texture.h>
 
 typedef struct
 {
@@ -96,12 +90,12 @@ void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source)
 		{
 			destination->textures[destination->number_of_textures] = source->textures[source_index];
 			destination->number_of_textures++;
-			if (source->textures[source_index]->palette)
+			if (source->textures[source_index]->list_palette)
 			{
 				found = 0;
 				for (palette_index = 0; palette_index < destination->number_of_palettes; palette_index++)
 				{
-					if (destination->palettes[palette_index] == source->textures[source_index]->palette)
+					if (destination->palettes[palette_index] == source->textures[source_index]->list_palette)
 					{
 						found = 1;
 						break;
@@ -113,7 +107,7 @@ void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source)
 					void **palettes = destination->palettes;
 					int index = destination->number_of_palettes;
 
-					palettes[index] = texture->palette;
+					palettes[index] = texture->list_palette;
 					destination->number_of_palettes++;
 				}
 			}

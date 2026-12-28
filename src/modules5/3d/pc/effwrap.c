@@ -11,6 +11,7 @@
 #include <ui_sys.h>
 #include <effwrap.h>
 #include <d3dinfo.h>
+#include <texture.h>
 
 #define MAXIMUM_FULLSCREEN_EFFECTS 5
 #define NUMBER_OF_EFFECT_QUADS 15
@@ -47,12 +48,6 @@ struct D3D_TEXTURE
 {
 	D3D_TEXTURE_VTBL *lpVtbl;
 };
-
-typedef struct
-{
-	char unknown_0[0x1c];
-	D3D_TEXTURE *texture;
-} TEXTURE;
 
 typedef struct
 {

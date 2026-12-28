@@ -9,6 +9,7 @@
 #include <speedstr.h>
 #include <trackdb.h>
 #include <tracklin.h>
+#include <texture.h>
 
 #define MISC_3D_MEMORY_POOL 3
 
@@ -90,8 +91,10 @@ void load_misc_3d_database(void)
 	}
 	texture = get_object_3d_texture_ptr_from_id(misc_racing_line_texture_id);
 	texture->unread_flag = 0;
-	texture->clamped = 0;
-	texture->filtered = 1;
+	texture->u_clamped = 0;
+	texture->v_clamped = 0;
+	texture->bilinear = 1;
+	texture->mipmapped = 0;
 	texture->unread_flag = 1;
 	set_track_racing_line_texture(texture);
 	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "MAP_TRACK");

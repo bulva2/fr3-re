@@ -16,6 +16,7 @@
 #include <effwrap.h>
 #include <3deffect.h>
 #include <d3dinfo.h>
+#include <texture.h>
 #include <3dobjdb.h>
 
 #define PI 3.14159265358979323846
@@ -98,15 +99,6 @@ struct D3D_TEXTURE
 {
 	D3D_TEXTURE_VTBL *lpVtbl;
 };
-
-typedef struct
-{
-	int format_index;
-	unsigned short width;
-	unsigned short height;
-	char unknown_8[0x1c - 8];
-	D3D_TEXTURE *texture;
-} TEXTURE;
 
 typedef struct
 {

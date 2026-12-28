@@ -6,7 +6,7 @@
 #include <memalloc.h>
 #include <vector.h>
 
-typedef struct TEXTURE TEXTURE;
+typedef struct TEXTURE_STRUCT TEXTURE;
 
 typedef struct
 {

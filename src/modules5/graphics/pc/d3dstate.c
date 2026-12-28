@@ -8,6 +8,7 @@
 #include <d3dwrap.h>
 #include <pshader.h>
 #include <d3dinfo.h>
+#include <texture.h>
 
 #define NO_LIMIT -999
 #define MAXIMUM_TEXTURE_STAGES 8
@@ -171,22 +172,6 @@ typedef struct D3D_DEVICE
 {
 	D3D_DEVICE_METHODS *lpVtbl;
 } D3D_DEVICE;
-
-/* known members only */
-typedef struct
-{
-	char unknown_0[11];
-	unsigned char unknown_b_0 : 3;
-	unsigned char u_clamped : 1;
-	unsigned char v_clamped : 1;
-	unsigned char bilinear : 1;
-	unsigned char mipmapped : 1;
-	unsigned char cube_map : 1;
-	char unknown_c[0x10];
-	void *d3d_texture;
-	int unknown_20[2];
-	void *d3d_cube_texture;
-} TEXTURE;
 
 typedef struct
 {
@@ -1022,9 +1007,9 @@ void set_d3d_texture_without_flush(int stage, TEXTURE *texture)
 	void *d3d_texture;
 
 	if (texture->cube_map)
-		d3d_texture = texture->d3d_cube_texture;
+		d3d_texture = texture->cube_texture;
 	else
-		d3d_texture = texture->d3d_texture;
+		d3d_texture = texture->texture;
 
 	if (d3d_texture != textures[stage])
 	{

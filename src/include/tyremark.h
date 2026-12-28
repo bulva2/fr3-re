@@ -4,8 +4,8 @@
 
 #include <rgb.h>
 #include <vector.h>
+#include <texture.h>
 
-typedef struct TEXTURE TEXTURE;
 
 enum TYREMARK_TYPES
 {
