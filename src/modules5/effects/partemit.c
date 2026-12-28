@@ -610,7 +610,7 @@ void particle_emitter_set_colour(PARTICLE_EMITTER_TYPE *type, unsigned int slot,
 }
 
 // FUNCTION: 0x46ea30
-void particle_emitter_set_growth(PARTICLE_EMITTER_TYPE *type, unsigned char growth)
+void particle_emitter_set_growth(PARTICLE_EMITTER_TYPE *type, int growth)
 {
 	type->animation.growth = growth;
 }

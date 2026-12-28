@@ -24,7 +24,7 @@ extern void wait_boot_screen(float minimum_time, float maximum_time);
 extern void initialise_application_databases(void);
 extern void deinitialise_application_databases(void);
 extern void initialise_entity_system(int num_entities);
-extern void deinitialise_entity_system(int num_entities);
+extern void deinitialise_entity_system(void);
 extern DWORD get_time_in_tenths_of_milliseconds(void);
 extern void deinitialise_timer(void);
 extern void initialise_game_systems(void);

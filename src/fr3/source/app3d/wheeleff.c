@@ -10,6 +10,7 @@
 #include <rgb.h>
 #include <obj3d.h>
 #include <gameflow.h>
+#include <partemit.h>
 #include <wheeleff.h>
 #include <partsys.h>
 #include <colour.h>
@@ -21,6 +22,7 @@
 #include <screens.h>
 #include <3dskid.h>
 #include <vecmath.h>
+#include <trackdb.h>
 #include <trackele.h>
 #include <3dobjid.h>
 
@@ -66,12 +68,6 @@ enum SURFACE_MATERIALS
 	SURFACE_MATERIAL_WATERFALL,
 	SURFACE_MATERIAL_WOOD
 };
-
-typedef struct
-{
-	char data_0[0x14];
-	void *tyremark_list;
-} TRACK_SECTOR;
 
 typedef struct
 {
@@ -156,23 +152,6 @@ typedef struct
 } WHEEL_EFFECT_WORK;
 
 extern int texture_surface_types[];		/* the surface type of each texture */
-
-extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
-extern VECTOR get_track_light_direction(void);
-extern RGB_COLOUR get_track_light_ambient_colour(void);
-extern RGB_COLOUR get_track_light_diffuse_colour(void);
-extern void *get_particle_effect_type(char *name);
-extern void *create_particle_emitter(char *name, int number_of_types);
-extern void *add_particle_emitter_type(void *emitter, void *type);
-extern void destroy_particle_emitter(void *emitter);
-extern void reset_particle_emitter(void *emitter);
-extern void particle_emitter_enable(void *emitter);
-extern void particle_emitter_set_velocity(void *emitter, VECTOR *velocity);
-extern void particle_emitter_set_rate(void *emitter, float rate);
-extern void particle_emitter_set_life(void *emitter, int index, float size);
-extern void particle_emitter_set_position(void *emitter, VECTOR *position);
-extern void particle_emitter_set_colour(void *emitter, int index, RGB_COLOUR start_colour, RGB_COLOUR end_colour, int x);
-extern void particle_emitter_set_growth(void *emitter, int height);
 
 VIEWPOINT *car_attitude;
 WHEEL_EFFECT_WORK wheels[NUMBER_OF_WHEELS];
@@ -514,15 +493,15 @@ WHEEL_EFFECT_DATA *create_car_wheel_effect_data(void)
 	memset(effect_data, 0, sizeof(WHEEL_EFFECT_DATA) * NUMBER_OF_WHEELS);
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
-		void *grass_type;
-		void *sand_type;
-		void *sand_low_type;
-		void *snow_type;
-		void *snow_low_type;
-		void *mud_type;
-		void *mud_low_type;
-		void *stream_type;
-		void *rubber_type;
+		PARTICLE_TYPE grass_type;
+		PARTICLE_TYPE sand_type;
+		PARTICLE_TYPE sand_low_type;
+		PARTICLE_TYPE snow_type;
+		PARTICLE_TYPE snow_low_type;
+		PARTICLE_TYPE mud_type;
+		PARTICLE_TYPE mud_low_type;
+		PARTICLE_TYPE stream_type;
+		PARTICLE_TYPE rubber_type;
 
 		effect_data[count].terrain_cache = create_3d_ground_elevation_cache(pool);
 		effect_data[count].emitter = create_particle_emitter("Car Wheel Emitter", 9);
@@ -665,7 +644,7 @@ void emit_wheel_smoke(WHEEL_EFFECT_WORK *wheel)
 	float spin;
 	float alpha;
 	float strength;
-	void *emitter;
+	PARTICLE_EMITTER_TYPE *emitter;
 
 	if (!(0.0f < wheel_effect_info->smoke_strength))
 		return;
@@ -757,7 +736,7 @@ void emit_wheel_smoke(WHEEL_EFFECT_WORK *wheel)
 void emit_wheel_grass(WHEEL_EFFECT_WORK *wheel)
 {
 	WHEEL_EFFECT_DATA *wheel_effect_info = wheel->wheel_effect_info;
-	void *emitter;
+	PARTICLE_EMITTER_TYPE *emitter;
 	RGB_COLOUR colour;
 	VECTOR position;
 	VECTOR velocity;
@@ -788,7 +767,7 @@ void emit_wheel_snow(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		return;
 	if (main_wheel == wheel->index)
 	{
-		void *emitter = wheel_effect_info->snow_emitter;
+		PARTICLE_EMITTER_TYPE *emitter = wheel_effect_info->snow_emitter;
 		RGB_COLOUR colour;
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
@@ -805,7 +784,7 @@ void emit_wheel_snow(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 	}
 	else
 	{
-		void *emitter = wheel_effect_info->snow_low_emitter;
+		PARTICLE_EMITTER_TYPE *emitter = wheel_effect_info->snow_low_emitter;
 		RGB_COLOUR colour;
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
@@ -843,7 +822,7 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		return;
 	if (main_wheel == wheel->index)
 	{
-		void *emitter = wheel_effect_info->mud_emitter;
+		PARTICLE_EMITTER_TYPE *emitter = wheel_effect_info->mud_emitter;
 		RGB_COLOUR start_colour3;
 		RGB_COLOUR end_colour;
 		RGB_COLOUR start_colour;
@@ -875,7 +854,7 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 	}
 	else
 	{
-		void *emitter = wheel_effect_info->mud_low_emitter;
+		PARTICLE_EMITTER_TYPE *emitter = wheel_effect_info->mud_low_emitter;
 		RGB_COLOUR start_colour3;
 		RGB_COLOUR end_colour3;
 		RGB_COLOUR end_colour;
@@ -926,7 +905,7 @@ void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 		return;
 	if (main_wheel == wheel->index)
 	{
-		void *emitter = wheel_effect_info->sand_emitter;
+		PARTICLE_EMITTER_TYPE *emitter = wheel_effect_info->sand_emitter;
 		RGB_COLOUR colour;
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
@@ -943,7 +922,7 @@ void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel)
 	}
 	else
 	{
-		void *emitter = wheel_effect_info->sand_low_emitter;
+		PARTICLE_EMITTER_TYPE *emitter = wheel_effect_info->sand_low_emitter;
 		RGB_COLOUR colour;
 		RGB_COLOUR start_colour;
 		RGB_COLOUR end_colour;
@@ -975,7 +954,7 @@ void emit_wheel_stream(WHEEL_EFFECT_WORK *wheel)
 	WHEEL_EFFECT_DATA *wheel_effect_info = wheel->wheel_effect_info;
 	VECTOR position;
 	VECTOR side;
-	void *emitter;
+	PARTICLE_EMITTER_TYPE *emitter;
 	VECTOR velocity;
 
 	if (wheel->speed < 4.0f || wheel->spin < 20.0f)
@@ -1060,7 +1039,7 @@ void start_new_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left, V
 
 	if (sector)
 	{
-		wheel_effect_info->skid = start_tyremark(effect_id, &left, colour, &sector->tyremark_list);
+		wheel_effect_info->skid = start_tyremark(effect_id, &left, colour, (TYREMARK **)&sector->tyremarks);
 		wheel_effect_info->skid = add_to_tyremark(wheel_effect_info->skid, &left, &right, colour);
 		wheel_effect_info->skid_delay = 0.0f;
 		wheel_effect_info->status = effect_id;

@@ -101,7 +101,7 @@ extern void particle_emitter_set_life(PARTICLE_EMITTER_TYPE *type, unsigned int 
 extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
 extern void particle_emitter_set_colour(PARTICLE_EMITTER_TYPE *type, unsigned int slot, RGB_COLOUR start_colour, RGB_COLOUR end_colour,
 	int set_alpha);
-extern void particle_emitter_set_growth(PARTICLE_EMITTER_TYPE *type, unsigned char growth);
+extern void particle_emitter_set_growth(PARTICLE_EMITTER_TYPE *type, int growth);
 extern PARTICLE_EMITTER *get_first_particle_emitter(void);
 
 #endif

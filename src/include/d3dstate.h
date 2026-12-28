@@ -16,7 +16,7 @@ extern void set_d3d_texture_minification_filter(int bilinear);
 extern void set_d3d_texture_mipmap_filter(int on);
 extern void begin_d3d_statistics(int flag);
 extern void end_d3d_statistics(int flag);
-extern void set_d3d_material(unsigned long diffuse, unsigned long specular);
+extern void set_d3d_material(RGB_COLOUR diffuse, RGB_COLOUR specular);
 extern void set_d3d_emissive_material(RGB_COLOUR emissive);
 extern void set_d3d_flat_shading(void);
 extern void set_d3d_gouraud_shading(void);

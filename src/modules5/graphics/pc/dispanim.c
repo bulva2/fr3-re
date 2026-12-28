@@ -10,16 +10,7 @@
 #include <d3dinfo.h>
 #include <3deffect.h>
 #include <d3dstate.h>
-
-extern int get_transition_state(void);
-extern float get_transition_progress(void);
-extern float get_transition_value(void);
-extern void get_transition_screen_rectangle(int *x1, int *y1, int *x2, int *y2, int *clear);
-extern void reset_transition(void);
-extern void set_transition_rectangle(float x1, float y1, float x2, float y2, int clear);
-extern void set_transition_speed(float speed);
-extern void set_transition_value(float value);
-extern int update_transition(int next_state);
+#include <transit.h>
 
 void draw_transition_value_fade(void);
 void draw_transition_pulse(void);

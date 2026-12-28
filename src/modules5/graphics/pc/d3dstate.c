@@ -620,10 +620,10 @@ void end_d3d_statistics(int flag)
 }
 
 // FUNCTION: 0x415ee0
-void set_d3d_material(unsigned long diffuse, unsigned long specular)
+void set_d3d_material(RGB_COLOUR diffuse, RGB_COLOUR specular)
 {
-	unsigned long diffuse_value = diffuse;
-	unsigned long specular_value = specular;
+	unsigned long diffuse_value = *(unsigned long *)&diffuse;
+	unsigned long specular_value = *(unsigned long *)&specular;
 	float r;
 	float g;
 	float b;

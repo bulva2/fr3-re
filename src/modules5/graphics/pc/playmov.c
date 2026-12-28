@@ -9,6 +9,7 @@
 #include <rgb.h>
 #include <safemem.h>
 #include <safestr.h>
+#include <screens.h>
 #include <screen.h>
 #include <vertex.h>
 #include <winmain.h>
@@ -20,6 +21,7 @@
 #include <at428ec0.h>
 #include <textpix.h>
 #include <dirdraw.h>
+#include <texture.h>
 
 #define NUMBER_OF_MOVIE_SCREENS 4
 #define VFW_E_WRONG_STATE 0x80040227
@@ -120,13 +122,6 @@ typedef struct
 	HRESULT (__stdcall *AddSourceFilter)(IGraphBuilder *self, const wchar_t *filename, const wchar_t *name, IBaseFilter **filter);
 } IGraphBuilderVtbl2;
 
-typedef struct
-{
-	int format_index;
-	unsigned short width;
-	unsigned short height;
-} SCREEN;
-
 extern const GUID CLSID_AviSplitter;
 extern const GUID CLSID_Colour;
 extern const GUID CLSID_NullRenderer;
@@ -147,12 +142,6 @@ extern int texture_formats[];
 extern int sound_volume_table[256];
 extern LONG WINAPI CoInitialize(LPVOID reserved);
 extern char *strlwr(char *string);
-extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
-extern int destroy_screen(SCREEN *screen);
-extern int lock_screen(SCREEN *screen, int level);
-extern int unlock_screen(SCREEN *screen, int level);
-extern int get_screen_pitch(SCREEN *screen);
-extern unsigned char *get_screen_data(SCREEN *screen);
 
 MEMORY_POOL movie_memory_pool = NO_MEMORY_POOL;
 int movie_sound_enabled = 0;
