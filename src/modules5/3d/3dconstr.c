@@ -228,7 +228,7 @@ typedef struct
 extern ENVIRONMENT_3D *active_3d_environment;
 float data_58f68c[256] = { 0.042580001056194305f, 1.0f };
 MEMORY_POOL data_58fa8c = NO_MEMORY_POOL;
-extern OBJECT_3D_SURFACE *data_7ba4ec;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
 extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
@@ -729,27 +729,27 @@ void add_sub_object_statistics(SUB_OBJECT_DATA *sub_object, float distance, OBJE
 		if (geometry)
 		{
 			get_object_3d_database(sub_object->geometry_id);
-			data_7ba4ec = geometry->surfaces;
+			current_object_3d_surface = geometry->surfaces;
 			for (count = geometry->number_of_surfaces; count > 0; count--)
 			{
-				statistics->number_of_points += data_7ba4ec->number_of_points;
-				statistics->number_of_triangles += data_7ba4ec->number_of_indices / 3;
-				if (data_7ba4ec->flags & SURFACE_TWO_SIDED)
-					statistics->number_of_two_sided_triangles += data_7ba4ec->number_of_indices / 3;
-				if (data_7ba4ec->flags & SURFACE_ENVIRONMENT)
-					statistics->number_of_environment_triangles += data_7ba4ec->number_of_indices / 3;
-				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+				statistics->number_of_points += current_object_3d_surface->number_of_points;
+				statistics->number_of_triangles += current_object_3d_surface->number_of_indices / 3;
+				if (current_object_3d_surface->flags & SURFACE_TWO_SIDED)
+					statistics->number_of_two_sided_triangles += current_object_3d_surface->number_of_indices / 3;
+				if (current_object_3d_surface->flags & SURFACE_ENVIRONMENT)
+					statistics->number_of_environment_triangles += current_object_3d_surface->number_of_indices / 3;
+				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
-			data_7ba4ec = geometry->translucent_surfaces;
+			current_object_3d_surface = geometry->translucent_surfaces;
 			for (count = geometry->number_of_translucent_surfaces; count > 0; count--)
 			{
-				statistics->number_of_translucent_points += data_7ba4ec->number_of_points;
-				statistics->number_of_translucent_triangles += data_7ba4ec->number_of_indices / 3;
-				if (data_7ba4ec->flags & SURFACE_TWO_SIDED)
-					statistics->number_of_translucent_two_sided_triangles += data_7ba4ec->number_of_indices / 3;
-				if (data_7ba4ec->flags & SURFACE_ENVIRONMENT)
-					statistics->number_of_translucent_environment_triangles += data_7ba4ec->number_of_indices / 3;
-				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+				statistics->number_of_translucent_points += current_object_3d_surface->number_of_points;
+				statistics->number_of_translucent_triangles += current_object_3d_surface->number_of_indices / 3;
+				if (current_object_3d_surface->flags & SURFACE_TWO_SIDED)
+					statistics->number_of_translucent_two_sided_triangles += current_object_3d_surface->number_of_indices / 3;
+				if (current_object_3d_surface->flags & SURFACE_ENVIRONMENT)
+					statistics->number_of_translucent_environment_triangles += current_object_3d_surface->number_of_indices / 3;
+				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
 		}
 	}

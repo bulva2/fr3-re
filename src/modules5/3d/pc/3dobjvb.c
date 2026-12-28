@@ -203,20 +203,20 @@ typedef struct
 } TEXTURE_COORDINATE;
 
 extern D3D_STATE data_5b36f4;
-extern char *data_7ba450;
-extern char *data_7ba464;
-extern char *data_7ba478;
-extern char *data_7ba480;
-extern unsigned short *data_7ba484;
-extern char *data_7ba488;
-extern char *data_7ba48c;
-extern char *data_7ba490;
-extern char *data_7ba494;
-extern RGB_COLOUR data_7ba498;
-extern unsigned short *data_7ba4bc;
-extern OBJECT_3D_TEXTURE_ID data_7ba4c8;
-extern OBJECT_3D_TEXTURE_ID data_7ba4d0;
-extern OBJECT_3D_SURFACE *data_7ba4ec;
+extern char *object_3d_surface_point_diffuse;
+extern char *current_object_3d_surface_point_shadow_texture_list;
+extern char *current_object_3d_surface_point_dark_texture_list;
+extern char *current_object_3d_surface_blend_factor_list;
+extern unsigned short *current_object_3d_faces;
+extern char *current_object_3d_surface_points;
+extern char *current_object_3d_surface_point_texture_list;
+extern char *object_3d_surface_point_bone_list;
+extern char *current_object_3d_surface_point_normals;
+extern RGB_COLOUR object_3d_surface_rgba;
+extern unsigned short *current_object_3d_strip_data;
+extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
+extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
 extern int func_4144f0(void);
 extern void func_416a90(int a);
@@ -593,10 +593,10 @@ void get_surface_key(SURFACE_KEY *key, OBJECT_3D_SURFACE *surface)
 	key->texture = surface->texture;
 	key->second_texture = -1;
 	if (surface->second_texture)
-		key->second_texture = data_7ba4c8.index;
+		key->second_texture = current_object_3d_surface_dark_texture.index;
 	key->third_texture = -1;
 	if (surface->third_texture)
-		key->third_texture = data_7ba4d0.index;
+		key->third_texture = current_object_3d_surface_shadow_texture.index;
 }
 
 // FUNCTION: 0x443fd0
@@ -621,12 +621,12 @@ int add_geometry_surface_keys(OBJECT_3D_GEOMETRY *geometry, SURFACE_KEY *keys, i
 		surfaces = &geometry->opaque;
 		if (loop == 1)
 			surfaces = &geometry->translucent;
-		data_7ba4ec = surfaces->surfaces;
+		current_object_3d_surface = surfaces->surfaces;
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
-			func_440ec0(data_7ba4ec);
+			func_440ec0(current_object_3d_surface);
 			found = 0;
-			get_surface_key(&key, data_7ba4ec);
+			get_surface_key(&key, current_object_3d_surface);
 			for (key_loop = 0; key_loop < number_of_keys; key_loop++)
 			{
 				if (memcmp(&keys[key_loop], &key, sizeof(SURFACE_KEY)) == 0)
@@ -637,7 +637,7 @@ int add_geometry_surface_keys(OBJECT_3D_GEOMETRY *geometry, SURFACE_KEY *keys, i
 					keys[number_of_keys] = key;
 					number_of_keys++;
 				}
-			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
 	return number_of_keys;
@@ -663,19 +663,19 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int 
 		surfaces = &geometry->opaque;
 		if (loop == 1)
 			surfaces = &geometry->translucent;
-		data_7ba484 = surfaces->indices;
-		data_7ba4ec = surfaces->surfaces;
+		current_object_3d_faces = surfaces->indices;
+		current_object_3d_surface = surfaces->surfaces;
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
 			check_surface_points();
 			surface_indices = strips_to_triangle_list(NULL, 0, 0, 0);
 			use_surface = 1;
-			surface_vertices = data_7ba4ec->number_of_points;
+			surface_vertices = current_object_3d_surface->number_of_points;
 			use_surface = 1;
 			if (stream->key)
 			{
-				func_440ec0(data_7ba4ec);
-				get_surface_key(&key, data_7ba4ec);
+				func_440ec0(current_object_3d_surface);
+				get_surface_key(&key, current_object_3d_surface);
 				if (!surface_keys_equal(stream->key, &key))
 					use_surface = 0;
 			}
@@ -684,7 +684,7 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int 
 				total_vertices += surface_vertices;
 				total_indices += surface_indices;
 			}
-			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
 	*number_of_indices = total_indices;
@@ -702,15 +702,15 @@ int strips_to_triangle_list(unsigned short *indices, int number_of_indices, int 
 	int loop;
 	unsigned short a;
 
-	for (strip_loop = 0; strip_loop < data_7ba4ec->number_of_strips; strip_loop++)
+	for (strip_loop = 0; strip_loop < current_object_3d_surface->number_of_strips; strip_loop++)
 	{
 		clockwise = 1;
-		data_7ba4bc = data_7ba484 + 1;
-		a = data_7ba4bc[0];
-		b = data_7ba4bc[1];
-		for (loop = 0; loop < *data_7ba484 - 2; loop++)
+		current_object_3d_strip_data = current_object_3d_faces + 1;
+		a = current_object_3d_strip_data[0];
+		b = current_object_3d_strip_data[1];
+		for (loop = 0; loop < *current_object_3d_faces - 2; loop++)
 		{
-			c = data_7ba4bc[loop + 2];
+			c = current_object_3d_strip_data[loop + 2];
 			if (a == b || a == c || b == c)
 				vb_degenerate_triangles++;
 			else
@@ -736,7 +736,7 @@ int strips_to_triangle_list(unsigned short *indices, int number_of_indices, int 
 			a = b;
 			b = c;
 		}
-		data_7ba484 += *data_7ba484 + 1;
+		current_object_3d_faces += *current_object_3d_faces + 1;
 	}
 	return number_of_indices;
 }
@@ -752,21 +752,21 @@ void check_surface_points(void)
 	int strip_loop;
 	unsigned short *strips;
 
-	strips = data_7ba484;
+	strips = current_object_3d_faces;
 	memset(used, 0, sizeof(used));
-	for (strip_loop = 0; strip_loop < data_7ba4ec->number_of_strips; strip_loop++)
+	for (strip_loop = 0; strip_loop < current_object_3d_surface->number_of_strips; strip_loop++)
 	{
-		data_7ba4bc = data_7ba484 + 1;
-		for (loop = 0; loop < *data_7ba484; loop++)
+		current_object_3d_strip_data = current_object_3d_faces + 1;
+		for (loop = 0; loop < *current_object_3d_faces; loop++)
 		{
-			int index = data_7ba4bc[loop];
+			int index = current_object_3d_strip_data[loop];
 
 			used[index] = 1;
 		}
-		length = *data_7ba484;
-		data_7ba484 += length + 1;
+		length = *current_object_3d_faces;
+		current_object_3d_faces += length + 1;
 	}
-	for (point = 0; point < data_7ba4ec->number_of_points; point++)
+	for (point = 0; point < current_object_3d_surface->number_of_points; point++)
 	{
 		if (!used[point])
 		{
@@ -775,7 +775,7 @@ void check_surface_points(void)
 			error_printf("Surface point not referenced");
 		}
 	}
-	data_7ba484 = strips;
+	current_object_3d_faces = strips;
 }
 
 // FUNCTION: 0x444490
@@ -807,7 +807,7 @@ void set_vertex_colour(RGB_COLOUR *vertex_colour, signed char *colour, OBJECT_3D
 	vertex_colour->r = r;
 	vertex_colour->g = g;
 	vertex_colour->b = b;
-	vertex_colour->a = data_7ba498.a;
+	vertex_colour->a = object_3d_surface_rgba.a;
 }
 
 // FUNCTION: 0x444520
@@ -1017,8 +1017,8 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 		surfaces = &geometry->opaque;
 		if (loop == 1)
 			surfaces = &geometry->translucent;
-		data_7ba484 = surfaces->indices;
-		data_7ba4ec = surfaces->surfaces;
+		current_object_3d_faces = surfaces->indices;
+		current_object_3d_surface = surfaces->surfaces;
 		points = surfaces->points;
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
@@ -1027,88 +1027,88 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 			{
 				SURFACE_KEY key;
 
-				func_440ec0(data_7ba4ec);
-				get_surface_key(&key, data_7ba4ec);
+				func_440ec0(current_object_3d_surface);
+				get_surface_key(&key, current_object_3d_surface);
 				if (!surface_keys_equal(stream->key, &key))
 					use_surface = 0;
 			}
 			func_441130(surfaces->has_colours, &points);
 			if (use_surface)
 			{
-				surface_vertices = data_7ba4ec->number_of_points;
+				surface_vertices = current_object_3d_surface->number_of_points;
 				vertices = stream->vertex_ptr + get_vertex_size(stream->type) * first_vertex;
 				for (vertex_loop = 0; vertex_loop < surface_vertices; vertex_loop++)
 				{
 					element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_POSITION, vertex_loop);
 					set_vertex_position(element,
-						(VECTOR3 *)(data_7ba488 + vertex_loop * sizeof(VECTOR3)), geometry);
+						(VECTOR3 *)(current_object_3d_surface_points + vertex_loop * sizeof(VECTOR3)), geometry);
 					element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_1, vertex_loop);
 					set_vertex_texture(element, 1,
-						(short *)(data_7ba48c + vertex_loop * 4), data_7ba4ec->texture != NO_TEXTURE);
+						(short *)(current_object_3d_surface_point_texture_list + vertex_loop * 4), current_object_3d_surface->texture != NO_TEXTURE);
 					switch (stream->type)
 					{
 						case VERTEX_STREAM_COLOUR:
 						case VERTEX_STREAM_COLOUR_SHADER:
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_COLOUR, vertex_loop);
 							set_vertex_colour(element,
-								(signed char *)(data_7ba494 + vertex_loop * 4), geometry);
+								(signed char *)(current_object_3d_surface_point_normals + vertex_loop * 4), geometry);
 							break;
 						case VERTEX_STREAM_COLOUR_2_TEXTURES:
 						case VERTEX_STREAM_COLOUR_2_TEXTURES_SHADER:
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_COLOUR, vertex_loop);
 							set_vertex_colour(element,
-								(signed char *)(data_7ba494 + vertex_loop * 4), geometry);
+								(signed char *)(current_object_3d_surface_point_normals + vertex_loop * 4), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_2, vertex_loop);
-							set_vertex_texture(element, 1, (short *)(data_7ba478 + vertex_loop * 4), data_7ba4ec->second_texture);
-							set_vertex_texture(element, 0, (short *)(data_7ba464 + vertex_loop * 4), data_7ba4ec->third_texture);
+							set_vertex_texture(element, 1, (short *)(current_object_3d_surface_point_dark_texture_list + vertex_loop * 4), current_object_3d_surface->second_texture);
+							set_vertex_texture(element, 0, (short *)(current_object_3d_surface_point_shadow_texture_list + vertex_loop * 4), current_object_3d_surface->third_texture);
 							break;
 						case VERTEX_STREAM_COLOUR_3_TEXTURES:
 						case VERTEX_STREAM_COLOUR_3_TEXTURES_SHADER:
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_COLOUR, vertex_loop);
 							set_vertex_colour(element,
-								(signed char *)(data_7ba494 + vertex_loop * 4), geometry);
+								(signed char *)(current_object_3d_surface_point_normals + vertex_loop * 4), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_2, vertex_loop);
 							set_vertex_texture(element, 1,
-								(short *)(data_7ba478 + vertex_loop * 4), data_7ba4ec->second_texture);
+								(short *)(current_object_3d_surface_point_dark_texture_list + vertex_loop * 4), current_object_3d_surface->second_texture);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_TEXTURE_3, vertex_loop);
 							set_vertex_texture(element, 1,
-								(short *)(data_7ba464 + vertex_loop * 4), data_7ba4ec->third_texture);
+								(short *)(current_object_3d_surface_point_shadow_texture_list + vertex_loop * 4), current_object_3d_surface->third_texture);
 							break;
 						case VERTEX_STREAM_NORMAL:
 						case VERTEX_STREAM_NORMAL_SHADER:
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_NORMAL, vertex_loop);
 							set_vertex_normal(element,
-								(signed char *)(data_7ba450 + vertex_loop * 4), geometry);
+								(signed char *)(object_3d_surface_point_diffuse + vertex_loop * 4), geometry);
 							break;
 						case VERTEX_STREAM_NORMAL_BONES:
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_BONES, vertex_loop);
 							set_vertex_bones(element,
-								(unsigned char *)(data_7ba490 + vertex_loop * 4), geometry);
+								(unsigned char *)(object_3d_surface_point_bone_list + vertex_loop * 4), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_WEIGHTS, vertex_loop);
 							set_vertex_weights(element,
-								(VECTOR *)(data_7ba480 + vertex_loop * sizeof(VECTOR)), geometry);
+								(VECTOR *)(current_object_3d_surface_blend_factor_list + vertex_loop * sizeof(VECTOR)), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_NORMAL, vertex_loop);
 							set_vertex_normal(element,
-								(signed char *)(data_7ba450 + vertex_loop * 4), geometry);
+								(signed char *)(object_3d_surface_point_diffuse + vertex_loop * 4), geometry);
 							break;
 						case VERTEX_STREAM_COLOUR_BONES:
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_BONES, vertex_loop);
 							set_vertex_bones(element,
-								(unsigned char *)(data_7ba490 + vertex_loop * 4), geometry);
+								(unsigned char *)(object_3d_surface_point_bone_list + vertex_loop * 4), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_WEIGHTS, vertex_loop);
 							set_vertex_weights(element,
-								(VECTOR *)(data_7ba480 + vertex_loop * sizeof(VECTOR)), geometry);
+								(VECTOR *)(current_object_3d_surface_blend_factor_list + vertex_loop * sizeof(VECTOR)), geometry);
 							element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_COLOUR, vertex_loop);
 							set_vertex_colour(element,
-								(signed char *)(data_7ba494 + vertex_loop * 4), geometry);
+								(signed char *)(current_object_3d_surface_point_normals + vertex_loop * 4), geometry);
 							break;
 					}
 				}
 				surface_indices = strips_to_triangle_list(stream->index_ptr, 0, first_index, first_vertex);
-				data_7ba4ec->first_vertex = first_vertex;
-				data_7ba4ec->number_of_vertices = surface_vertices;
-				data_7ba4ec->first_index = first_index;
-				data_7ba4ec->number_of_indices = surface_indices;
+				current_object_3d_surface->first_vertex = first_vertex;
+				current_object_3d_surface->number_of_vertices = surface_vertices;
+				current_object_3d_surface->first_index = first_index;
+				current_object_3d_surface->number_of_indices = surface_indices;
 				first_vertex += surface_vertices;
 				first_index += surface_indices;
 				*number_of_indices += surface_indices;
@@ -1116,7 +1116,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 			}
 			else
 				surface_indices = strips_to_triangle_list(NULL, 0, first_index, first_vertex);
-			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
 }

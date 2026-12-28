@@ -90,9 +90,9 @@ typedef struct TRANSLUCENT_SURFACE
 	struct TRANSLUCENT_SURFACE *succ;
 } TRANSLUCENT_SURFACE;
 
-extern OBJECT_3D_SURFACE *data_7ba4ec;
-extern OBJECT_3D_SURFACE data_7ba4c8;
-extern OBJECT_3D_SURFACE data_7ba4d0;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
+extern OBJECT_3D_SURFACE current_object_3d_surface_dark_texture;
+extern OBJECT_3D_SURFACE current_object_3d_surface_shadow_texture;
 
 extern int func_4144f0(void);
 extern void set_d3d_render_state_without_flush(int state, int value);
@@ -208,12 +208,12 @@ TEXTURE_GROUP *get_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP_TABLE *table
 	texture = NULL;
 	specular_texture = NULL;
 	luminous_texture = NULL;
-	if (data_7ba4ec->texture != 0xffff)
-		texture = database->textures[data_7ba4ec->texture];
-	if (data_7ba4ec->flags & SURFACE_LUMINOUS)
-		luminous_texture = database->textures[data_7ba4d0.texture];
-	if (data_7ba4ec->flags & SURFACE_SPECULAR)
-		specular_texture = database->textures[data_7ba4c8.texture];
+	if (current_object_3d_surface->texture != 0xffff)
+		texture = database->textures[current_object_3d_surface->texture];
+	if (current_object_3d_surface->flags & SURFACE_LUMINOUS)
+		luminous_texture = database->textures[current_object_3d_surface_shadow_texture.texture];
+	if (current_object_3d_surface->flags & SURFACE_SPECULAR)
+		specular_texture = database->textures[current_object_3d_surface_dark_texture.texture];
 	hash = get_texture_hash(texture);
 	group = table->groups[hash];
 	while (group)
@@ -256,12 +256,12 @@ GEOMETRY_SURFACE *add_surface_to_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROU
 	new_surface = get_free_geometry_surface();
 	if (new_surface)
 	{
-		new_surface->surface = data_7ba4ec;
+		new_surface->surface = current_object_3d_surface;
 		new_surface->slot = slot;
 		current = group->head;
 		while (current)
 		{
-			if (current->surface->first_point > data_7ba4ec->first_point)
+			if (current->surface->first_point > current_object_3d_surface->first_point)
 				break;
 			current = current->succ;
 		}

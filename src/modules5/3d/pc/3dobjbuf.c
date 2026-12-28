@@ -51,7 +51,6 @@ typedef struct
 
 extern int data_58fac0;
 extern int data_5b371c;
-extern VIEWPOINT billboard_viewpoint;
 
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void func_415cc0(int a);
@@ -79,6 +78,9 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order);
 void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order);
 
 int orthographic_scene = 0;
+VIEWPOINT billboard_viewpoint;
+int last_number_of_objects_drawn;
+int current_number_of_objects_drawn;
 
 // FUNCTION: 0x43f830
 int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object)

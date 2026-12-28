@@ -99,7 +99,7 @@ typedef struct
 
 extern D3D_STATE data_5b36f4;
 extern UI_VIEWPORT ui_viewport;
-extern int data_7ba4ac;
+extern int object_3d_track_speculars_enabled;
 
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
@@ -979,7 +979,7 @@ void render_3d_track_specular(TEXTURE *texture, VECTOR *light_position, RGB_COLO
 	float size;
 	VECTOR screen_position;
 
-	if (!data_7ba4ac || !data_5b36f4.data_2c || !data_5b36f4.colour_write_enable)
+	if (!object_3d_track_speculars_enabled || !data_5b36f4.data_2c || !data_5b36f4.colour_write_enable)
 		return;
 	viewport_half_width = (ui_viewport.x2 - ui_viewport.x1) * 0.5f;
 	viewport_half_height = (ui_viewport.y2 - ui_viewport.y1) * 0.5f;

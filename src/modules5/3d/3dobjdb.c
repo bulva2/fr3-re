@@ -95,8 +95,8 @@ typedef union
 	unsigned int value;
 } OBJECT_3D_SUB_OBJECT_FLAGS;
 
-extern OBJECT_3D_SURFACE *data_7ba4ec;
-extern int data_7ba4b8;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
+extern int current_object_3d_texture_transform_index;
 
 extern void debug_printf(const char *format, ...);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
@@ -1615,31 +1615,31 @@ void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number g
 	if (!geometry)
 		return;
 	get_object_3d_database(geometry_id);
-	data_7ba4ec = geometry->opaque.surfaces;
+	current_object_3d_surface = geometry->opaque.surfaces;
 	for (surfaces_left = geometry->opaque.number_of_surfaces; surfaces_left > 0; surfaces_left--)
 	{
-		func_440ec0(data_7ba4ec);
-		if (data_7ba4ec->flags.texture_transform)
+		func_440ec0(current_object_3d_surface);
+		if (current_object_3d_surface->flags.texture_transform)
 		{
 			transformation_id = geometry_id;
 			ID_TYPE(transformation_id) = OBJECT_3D_ID_TYPE_TEXTURE_TRANSFORM;
-			ID_INDEX(transformation_id) = data_7ba4b8;
+			ID_INDEX(transformation_id) = current_object_3d_texture_transform_index;
 			add_object_3d_texture_transformation_to_list(list, number_of_entries, transformation_id);
 		}
-		data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+		current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 	}
-	data_7ba4ec = geometry->translucent.surfaces;
+	current_object_3d_surface = geometry->translucent.surfaces;
 	for (surfaces_left = geometry->translucent.number_of_surfaces; surfaces_left > 0; surfaces_left--)
 	{
-		func_440ec0(data_7ba4ec);
-		if (data_7ba4ec->flags.texture_transform)
+		func_440ec0(current_object_3d_surface);
+		if (current_object_3d_surface->flags.texture_transform)
 		{
 			transformation_id = geometry_id;
 			ID_TYPE(transformation_id) = OBJECT_3D_ID_TYPE_TEXTURE_TRANSFORM;
-			ID_INDEX(transformation_id) = data_7ba4b8;
+			ID_INDEX(transformation_id) = current_object_3d_texture_transform_index;
 			add_object_3d_texture_transformation_to_list(list, number_of_entries, transformation_id);
 		}
-		data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+		current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 	}
 }
 

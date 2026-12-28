@@ -146,11 +146,11 @@ typedef struct
 	QUADTREE *quadtree;
 } QUADTREE_SECTOR;
 
-extern OBJECT_3D_SURFACE *data_7ba4ec;
-extern unsigned short *data_7ba484;
-extern float *data_7ba488;
-extern float *data_7ba450;
-extern unsigned short *data_7ba4bc;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
+extern unsigned short *current_object_3d_faces;
+extern float *current_object_3d_surface_points;
+extern float *object_3d_surface_point_diffuse;
+extern unsigned short *current_object_3d_strip_data;
 
 extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
 extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
@@ -205,49 +205,49 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 	if (geometry && !geometry->number_of_surfaces)
 		return;
 	points = geometry->points;
-	data_7ba4ec = geometry->surfaces;
-	data_7ba484 = geometry->indices;
+	current_object_3d_surface = geometry->surfaces;
+	current_object_3d_faces = geometry->indices;
 	quadtree_build_data->point_size = QUADTREE_POINT_SIZE;
 	for (loop = 0; loop < geometry->number_of_surfaces; loop++)
 	{
 		int number_of_strips;
 
-		data_7ba488 = points;
-		points += data_7ba4ec->number_of_points * 3;
+		current_object_3d_surface_points = points;
+		points += current_object_3d_surface->number_of_points * 3;
 		points = ALIGN_4(points);
-		data_7ba450 = points;
-		points += data_7ba4ec->number_of_points;
+		object_3d_surface_point_diffuse = points;
+		points += current_object_3d_surface->number_of_points;
 		points = ALIGN_4(points);
-		if (data_7ba4ec->texture != 0xffff)
+		if (current_object_3d_surface->texture != 0xffff)
 		{
-			points += data_7ba4ec->number_of_points;
+			points += current_object_3d_surface->number_of_points;
 			points = ALIGN_4(points);
 		}
-		if (data_7ba4ec->flags & SURFACE_HAS_COLOURS)
+		if (current_object_3d_surface->flags & SURFACE_HAS_COLOURS)
 		{
-			points += data_7ba4ec->number_of_points;
+			points += current_object_3d_surface->number_of_points;
 			points = ALIGN_4(points);
 		}
-		if (data_7ba4ec->flags & SURFACE_HAS_SPECULAR)
+		if (current_object_3d_surface->flags & SURFACE_HAS_SPECULAR)
 		{
-			points += data_7ba4ec->number_of_points;
+			points += current_object_3d_surface->number_of_points;
 			points = ALIGN_4(points);
 		}
-		if (data_7ba4ec->flags & SURFACE_IS_GROUND)
+		if (current_object_3d_surface->flags & SURFACE_IS_GROUND)
 		{
-			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].surface = data_7ba4ec;
-			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].normals = data_7ba450;
-			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].points = data_7ba488;
-			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].indices = data_7ba484;
+			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].surface = current_object_3d_surface;
+			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].normals = object_3d_surface_point_diffuse;
+			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].points = current_object_3d_surface_points;
+			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].indices = current_object_3d_faces;
 			quadtree_build_data->number_of_surfaces++;
 		}
-		number_of_strips = data_7ba4ec->number_of_strips;
+		number_of_strips = current_object_3d_surface->number_of_strips;
 		while (number_of_strips > 0)
 		{
-			data_7ba484 += *data_7ba484 + 1;
+			current_object_3d_faces += *current_object_3d_faces + 1;
 			number_of_strips--;
 		}
-		data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+		current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 	}
 	object_bounds = get_object_3d_bounding_box(sector->base_object->object);
 	quadtree_build_data->root.depth = 0;
@@ -265,19 +265,19 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 	{
 		int strip;
 
-		data_7ba484 = quadtree_build_data->surfaces[loop].indices;
+		current_object_3d_faces = quadtree_build_data->surfaces[loop].indices;
 		for (strip = 0; strip < quadtree_build_data->surfaces[loop].surface->number_of_strips; strip++)
 		{
 			int index;
 
-			data_7ba4bc = data_7ba484 + 1;
-			for (index = 0; index < *data_7ba484 - 2; index++)
+			current_object_3d_strip_data = current_object_3d_faces + 1;
+			for (index = 0; index < *current_object_3d_faces - 2; index++)
 			{
-				if (data_7ba4bc[index] != data_7ba4bc[index + 1] && data_7ba4bc[index] != data_7ba4bc[index + 2] &&
-					data_7ba4bc[index + 1] != data_7ba4bc[index + 2])
-					add_quadtree_triangle(&quadtree_build_data->root, &quadtree_build_data->bounds, loop, data_7ba4bc, index);
+				if (current_object_3d_strip_data[index] != current_object_3d_strip_data[index + 1] && current_object_3d_strip_data[index] != current_object_3d_strip_data[index + 2] &&
+					current_object_3d_strip_data[index + 1] != current_object_3d_strip_data[index + 2])
+					add_quadtree_triangle(&quadtree_build_data->root, &quadtree_build_data->bounds, loop, current_object_3d_strip_data, index);
 			}
-			data_7ba484 += *data_7ba484 + 1;
+			current_object_3d_faces += *current_object_3d_faces + 1;
 		}
 	}
 	size = sizeof(QUADTREE) + quadtree_build_data->number_of_nodes * sizeof(QUADTREE_NODE);

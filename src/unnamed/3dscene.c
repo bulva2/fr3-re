@@ -21,11 +21,8 @@ int data_58fabc = 0;
 int data_58fac0 = 0;
 int data_58fac4 = 1;
 int data_58fac8 = 0;
-extern VIEWPOINT data_79d190;
-extern int data_79d1d0;
-extern int data_79d220;
-extern int data_79d224;
-extern SCENE_SHADOW data_799b90[];
+extern int last_number_of_objects_drawn;
+extern int current_number_of_objects_drawn;
 
 extern void reset_sub_object_search_statistics(void);
 extern void report_sub_object_search_statistics(void);
@@ -45,6 +42,10 @@ extern void func_441410(int system);
 extern void func_441e90(int mode);
 extern void set_billboard_viewpoint(void);
 extern void clear_3d_scene_zbuffered_objects(void);
+
+SCENE_SHADOW scene_shadows[64];
+VIEWPOINT start_3d_vp;
+int number_of_scene_shadows_used;
 
 // FUNCTION: 0x43f4e0
 int begin_rendering_system(void)
@@ -76,14 +77,14 @@ int begin_rendering_system(void)
 		clear_3d_scene_zbuffered_objects();
 		func_43f420();
 		func_414cf0();
-		data_79d224 = 0;
+		current_number_of_objects_drawn = 0;
 		if (active_3d_environment)
 			set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		else
 			set_d3d_alpha_fog_zbuffer(0, 0, 1, 1);
 		func_441410(data_58fac4);
 		if (visual_3d_vp)
-				data_79d190 = *visual_3d_vp;
+				start_3d_vp = *visual_3d_vp;
 		if (visual_3d_vp)
 		{
 			float dot;
@@ -135,14 +136,14 @@ void end_rendering_system(void)
 	report_clip_statistics();
 	if (visual_3d_vp)
 	{
-		if (memcmp(visual_3d_vp, &data_79d190, sizeof(VIEWPOINT)))
+		if (memcmp(visual_3d_vp, &start_3d_vp, sizeof(VIEWPOINT)))
 		{
 #line 237 "\modules5\3d\pc\3dscene.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Viewpoint changed from beginning of 3d scene to end");
 		}
 	}
 	func_43f420();
-	data_79d220 = data_79d224;
+	last_number_of_objects_drawn = current_number_of_objects_drawn;
 	report_sub_object_search_statistics();
 	data_58f394 = 0;
 }
@@ -184,16 +185,16 @@ void setup_environment_lights_in_scene(ENV_3D *env)
 // FUNCTION: 0x43f7d0
 void reset_scene_shadows(void)
 {
-	data_79d1d0 = 0;
+	number_of_scene_shadows_used = 0;
 }
 
 // FUNCTION: 0x43f7e0
 SCENE_SHADOW *get_object_3d_shadow(void)
 {
-	int index = data_79d1d0;
-	SCENE_SHADOW *shadow = &data_799b90[index];
+	int index = number_of_scene_shadows_used;
+	SCENE_SHADOW *shadow = &scene_shadows[index];
 
-	data_79d1d0 = index + 1;
+	number_of_scene_shadows_used = index + 1;
 	return shadow;
 }
 

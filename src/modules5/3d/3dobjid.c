@@ -217,10 +217,10 @@ typedef struct
 } OBJECT_3D_INSTANCE;
 
 extern OBJECT_3D_DATABASE object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
-extern TEXTURE *data_7ba4a8;
-extern OBJECT_3D_SURFACE data_7ba4c8;
-extern OBJECT_3D_SURFACE data_7ba4d0;
-extern OBJECT_3D_SURFACE *data_7ba4ec;
+extern TEXTURE *current_object_3d_texture;
+extern OBJECT_3D_SURFACE current_object_3d_surface_dark_texture;
+extern OBJECT_3D_SURFACE current_object_3d_surface_shadow_texture;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
 extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
@@ -1468,31 +1468,31 @@ void add_object_3d_opaque_geometry_to_texture_list(object_3d_id_number geometry_
 		OBJECT_3D_DATABASE *db = get_object_3d_database(geometry_id);
 		int surfaces_left = geometry->number_of_surfaces;
 
-		data_7ba4ec = geometry->surfaces;
+		current_object_3d_surface = geometry->surfaces;
 
 		while (surfaces_left > 0)
 		{
-			func_440ec0(data_7ba4ec);
+			func_440ec0(current_object_3d_surface);
 
-			if (data_7ba4ec->texture != 0xffff)
+			if (current_object_3d_surface->texture != 0xffff)
 			{
-				data_7ba4a8 = db->textures[data_7ba4ec->texture];
-				add_object_3d_texture_to_texture_list(data_7ba4a8);
+				current_object_3d_texture = db->textures[current_object_3d_surface->texture];
+				add_object_3d_texture_to_texture_list(current_object_3d_texture);
 			}
 
-			if (data_7ba4ec->flags & SURFACE_SECOND_TEXTURE)
+			if (current_object_3d_surface->flags & SURFACE_SECOND_TEXTURE)
 			{
-				data_7ba4a8 = db->textures[data_7ba4c8.texture];
-				add_object_3d_texture_to_texture_list(data_7ba4a8);
+				current_object_3d_texture = db->textures[current_object_3d_surface_dark_texture.texture];
+				add_object_3d_texture_to_texture_list(current_object_3d_texture);
 			}
 
-			if (data_7ba4ec->flags & SURFACE_THIRD_TEXTURE)
+			if (current_object_3d_surface->flags & SURFACE_THIRD_TEXTURE)
 			{
-				data_7ba4a8 = db->textures[data_7ba4d0.texture];
-				add_object_3d_texture_to_texture_list(data_7ba4a8);
+				current_object_3d_texture = db->textures[current_object_3d_surface_shadow_texture.texture];
+				add_object_3d_texture_to_texture_list(current_object_3d_texture);
 			}
 
-			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			surfaces_left--;
 		}
 	}
@@ -1508,31 +1508,31 @@ void add_object_3d_translucent_geometry_to_texture_list(object_3d_id_number geom
 		OBJECT_3D_DATABASE *db = get_object_3d_database(geometry_id);
 		int surfaces_left = geometry->number_of_translucent_surfaces;
 
-		data_7ba4ec = geometry->translucent_surfaces;
+		current_object_3d_surface = geometry->translucent_surfaces;
 
 		while (surfaces_left > 0)
 		{
-			func_440ec0(data_7ba4ec);
+			func_440ec0(current_object_3d_surface);
 
-			if (data_7ba4ec->texture != 0xffff)
+			if (current_object_3d_surface->texture != 0xffff)
 			{
-				data_7ba4a8 = db->textures[data_7ba4ec->texture];
-				add_object_3d_texture_to_texture_list(data_7ba4a8);
+				current_object_3d_texture = db->textures[current_object_3d_surface->texture];
+				add_object_3d_texture_to_texture_list(current_object_3d_texture);
 			}
 
-			if (data_7ba4ec->flags & SURFACE_SECOND_TEXTURE)
+			if (current_object_3d_surface->flags & SURFACE_SECOND_TEXTURE)
 			{
-				data_7ba4a8 = db->textures[data_7ba4c8.texture];
-				add_object_3d_texture_to_texture_list(data_7ba4a8);
+				current_object_3d_texture = db->textures[current_object_3d_surface_dark_texture.texture];
+				add_object_3d_texture_to_texture_list(current_object_3d_texture);
 			}
 
-			if (data_7ba4ec->flags & SURFACE_THIRD_TEXTURE)
+			if (current_object_3d_surface->flags & SURFACE_THIRD_TEXTURE)
 			{
-				data_7ba4a8 = db->textures[data_7ba4d0.texture];
-				add_object_3d_texture_to_texture_list(data_7ba4a8);
+				current_object_3d_texture = db->textures[current_object_3d_surface_shadow_texture.texture];
+				add_object_3d_texture_to_texture_list(current_object_3d_texture);
 			}
 
-			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			surfaces_left--;
 		}
 	}

@@ -6,7 +6,7 @@
 #define MAXIMUM_SCENE_SLOTS 2048
 #define MAXIMUM_RENDER_LISTS 10
 
-extern int data_7ba47c;
+extern int object_3d_transparent_surface_index;
 
 int render_list_system_initialised = 0;
 MEMORY_POOL render_list_memory_pool = NO_MEMORY_POOL;
@@ -70,7 +70,7 @@ SCENE_SLOT_DRAWING_LIST *get_3d_scene_slot(void)
 void reset_3d_scene_render_list_system(void)
 {
 	current_global_scene_render_list_index = 0;
-	data_7ba47c = 0;
+	object_3d_transparent_surface_index = 0;
 }
 
 // FUNCTION: 0x437060

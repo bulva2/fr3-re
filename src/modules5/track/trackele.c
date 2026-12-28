@@ -82,9 +82,9 @@ typedef struct
 	VECTOR normal;
 } GROUND_ELEVATION_CACHE;
 
-extern OBJECT_3D_SURFACE *data_7ba4ec;
-extern float *data_7ba488;
-extern unsigned short *data_7ba4bc;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
+extern float *current_object_3d_surface_points;
+extern unsigned short *current_object_3d_strip_data;
 
 extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
@@ -228,7 +228,7 @@ RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *ca
 		geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->object)->geometry);
 		if (geometry->flags & GEOMETRY_HAS_COLOURS)
 		{
-			data_7ba4ec = cache->surface;
+			current_object_3d_surface = cache->surface;
 			points = cache->points;
 			colours = cache->colours;
 			index = cache->index;
@@ -459,12 +459,12 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 				float *triangle_points = cache->points;
 				int triangle_index = cache->index;
 
-				data_7ba4ec = cache->surface;
-				data_7ba4bc = cache->indices;
-				data_7ba488 = triangle_points;
-				if (point_inside_xz_triangle_strip_top(test_position, triangle_points, 3, data_7ba4bc, triangle_index))
+				current_object_3d_surface = cache->surface;
+				current_object_3d_strip_data = cache->indices;
+				current_object_3d_surface_points = triangle_points;
+				if (point_inside_xz_triangle_strip_top(test_position, triangle_points, 3, current_object_3d_strip_data, triangle_index))
 				{
-					float *point = &triangle_points[data_7ba4bc[triangle_index] * 3];
+					float *point = &triangle_points[current_object_3d_strip_data[triangle_index] * 3];
 
 					vx = point[0];
 					vy = point[1];
@@ -492,7 +492,7 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 				/* source uncertain (docs/uncertain-matches.md): this store leaves no code, but is needed for the stack slots */
 				colours = NULL;
 				colours = quadtree->surfaces[surface].colours;
-				data_7ba4ec = quadtree->surfaces[surface].surface;
+				current_object_3d_surface = quadtree->surfaces[surface].surface;
 				point_size = quadtree->point_size;
 				triangle = &indices[index];
 				point = &points[triangle[0] * point_size];
@@ -535,7 +535,7 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 				*normal = n;
 				*height = y1 - dy;
 				cache->normal = n;
-				cache->surface = data_7ba4ec;
+				cache->surface = current_object_3d_surface;
 				cache->points = points;
 				cache->colours = colours;
 				cache->index = index;

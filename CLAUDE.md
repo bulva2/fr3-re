@@ -1198,6 +1198,9 @@ Worked:
 - **Linked exe, Dec 28 2026:** the linker lays CONST, CONST2, _DATA and _BSS out object by object, so `python tools/datamap.py` brackets every variable of `link/globals.c`
   between two known objects, and `datamap.py <segment>` shows gaps (tables nothing reads) and overlaps (a wrong owner, struct or `const`) that match.py can't see. A data-only file
   gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
+- **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:
+  move externs from above the globals to below them until every address fits. A gap of several unused ints is several variables, not an array (8 and 16 bytes are another size class),
+  and an `extern` in a header gives a variable its symbol number there, so it leaves its block.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

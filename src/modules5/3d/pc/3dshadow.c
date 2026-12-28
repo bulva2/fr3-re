@@ -124,9 +124,9 @@ typedef struct
 
 extern D3D_STATE data_5b36f4;
 extern VECTOR vertex_shader_constants[];
-extern VIEWPOINT data_79d300;
-extern TEXTURE *data_7ba4a8;
-extern OBJECT_3D_SURFACE *data_7ba4ec;
+extern VIEWPOINT object_3d_projection_matrix;
+extern TEXTURE *current_object_3d_texture;
+extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
 extern int func_4144f0(void);
 extern TEXTURE *get_3d_shadow_texture(int shadow_index);
@@ -336,22 +336,22 @@ void begin_3d_shadows(VIEWPOINT *vp)
 		vertex_shader_constants[1].z = 2.0f;
 		vertex_shader_constants[1].w = 1.0f;
 		set_vertex_shader_constants(0, 2);
-		vertex_shader_constants[3].x = data_79d300.xv.x;
-		vertex_shader_constants[3].y = data_79d300.xv.y;
-		vertex_shader_constants[3].z = data_79d300.xv.z;
-		vertex_shader_constants[3].w = data_79d300.xv.w;
-		vertex_shader_constants[4].x = data_79d300.yv.x;
-		vertex_shader_constants[4].y = data_79d300.yv.y;
-		vertex_shader_constants[4].z = data_79d300.yv.z;
-		vertex_shader_constants[4].w = data_79d300.yv.w;
-		vertex_shader_constants[5].x = data_79d300.zv.x;
-		vertex_shader_constants[5].y = data_79d300.zv.y;
-		vertex_shader_constants[5].z = data_79d300.zv.z;
-		vertex_shader_constants[5].w = data_79d300.zv.w;
-		vertex_shader_constants[6].x = data_79d300.position.x;
-		vertex_shader_constants[6].y = data_79d300.position.y;
-		vertex_shader_constants[6].z = data_79d300.position.z;
-		vertex_shader_constants[6].w = data_79d300.position.w;
+		vertex_shader_constants[3].x = object_3d_projection_matrix.xv.x;
+		vertex_shader_constants[3].y = object_3d_projection_matrix.xv.y;
+		vertex_shader_constants[3].z = object_3d_projection_matrix.xv.z;
+		vertex_shader_constants[3].w = object_3d_projection_matrix.xv.w;
+		vertex_shader_constants[4].x = object_3d_projection_matrix.yv.x;
+		vertex_shader_constants[4].y = object_3d_projection_matrix.yv.y;
+		vertex_shader_constants[4].z = object_3d_projection_matrix.yv.z;
+		vertex_shader_constants[4].w = object_3d_projection_matrix.yv.w;
+		vertex_shader_constants[5].x = object_3d_projection_matrix.zv.x;
+		vertex_shader_constants[5].y = object_3d_projection_matrix.zv.y;
+		vertex_shader_constants[5].z = object_3d_projection_matrix.zv.z;
+		vertex_shader_constants[5].w = object_3d_projection_matrix.zv.w;
+		vertex_shader_constants[6].x = object_3d_projection_matrix.position.x;
+		vertex_shader_constants[6].y = object_3d_projection_matrix.position.y;
+		vertex_shader_constants[6].z = object_3d_projection_matrix.position.z;
+		vertex_shader_constants[6].w = object_3d_projection_matrix.position.w;
 		set_vertex_shader_constants(3, 4);
 		get_4d_transpose_matrix(&matrix, vp);
 		vertex_shader_constants[7].x = matrix.xv.x;
@@ -406,7 +406,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 	OBJECT_3D_GEOMETRY *translucent_geometry = geometry = get_object_3d_geometry_ptr(geometry_id);
 	float alpha;
 
-	data_7ba4ec = translucent_geometry->surfaces;
+	current_object_3d_surface = translucent_geometry->surfaces;
 	set_d3d_render_state_without_flush(0xf, 0);
 	set_d3d_render_state_without_flush(0x88, 1);
 	set_d3d_texture_stage_state_without_flush(0, 1, 3);
@@ -448,24 +448,24 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 		set_d3d_emissive_material(colour);
 		if (geometry->number_of_surfaces)
 		{
-			first_vertex = data_7ba4ec->first_vertex;
-			number_of_vertices = data_7ba4ec->number_of_vertices;
-			first_index = data_7ba4ec->first_index;
-			number_of_indices = data_7ba4ec->number_of_indices;
-			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+			first_vertex = current_object_3d_surface->first_vertex;
+			number_of_vertices = current_object_3d_surface->number_of_vertices;
+			first_index = current_object_3d_surface->first_index;
+			number_of_indices = current_object_3d_surface->number_of_indices;
+			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			for (loop = geometry->number_of_surfaces - 1; loop > 0; loop--)
 			{
-				if (data_7ba4ec->texture != NO_TEXTURE)
+				if (current_object_3d_surface->texture != NO_TEXTURE)
 				{
-					data_7ba4a8 = db->textures[data_7ba4ec->texture];
+					current_object_3d_texture = db->textures[current_object_3d_surface->texture];
 #line 507 "\modules5\3d\pc\3dshadow.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("Object: %s has shadow geometry with a texture: %s", get_object_3d_name_from_id(shadow_instance->id),
-						get_object_3d_texture_name_from_texture_ptr(data_7ba4a8));
+						get_object_3d_texture_name_from_texture_ptr(current_object_3d_texture));
 				}
-				number_of_vertices += data_7ba4ec->number_of_vertices;
-				number_of_indices += data_7ba4ec->number_of_indices;
-				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+				number_of_vertices += current_object_3d_surface->number_of_vertices;
+				number_of_indices += current_object_3d_surface->number_of_indices;
+				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
 			draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
 		}
@@ -484,19 +484,19 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 			colour.b = 0;
 			colour.a = translucent_alpha * 255.0f;
 			set_d3d_emissive_material(colour);
-			data_7ba4ec = translucent_geometry->translucent_surfaces;
+			current_object_3d_surface = translucent_geometry->translucent_surfaces;
 			for (loop = translucent_geometry->number_of_translucent_surfaces - 1; loop >= 0; loop--)
 			{
-				first_vertex = data_7ba4ec->first_vertex;
-				number_of_vertices = data_7ba4ec->number_of_vertices;
-				first_index = data_7ba4ec->first_index;
-				number_of_indices = data_7ba4ec->number_of_indices;
+				first_vertex = current_object_3d_surface->first_vertex;
+				number_of_vertices = current_object_3d_surface->number_of_vertices;
+				first_index = current_object_3d_surface->first_index;
+				number_of_indices = current_object_3d_surface->number_of_indices;
 
-				func_440ec0(data_7ba4ec);
-				if (data_7ba4ec->texture != NO_TEXTURE)
+				func_440ec0(current_object_3d_surface);
+				if (current_object_3d_surface->texture != NO_TEXTURE)
 				{
-					data_7ba4a8 = db->textures[data_7ba4ec->texture];
-					set_d3d_texture_without_flush(0, data_7ba4a8);
+					current_object_3d_texture = db->textures[current_object_3d_surface->texture];
+					set_d3d_texture_without_flush(0, current_object_3d_texture);
 					set_d3d_texture_stage_state_without_flush(0, 1, 4);
 					set_d3d_texture_stage_state_without_flush(0, 4, 4);
 				}
@@ -506,7 +506,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 					set_d3d_texture_stage_state_without_flush(0, 4, 3);
 				}
 				draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
-				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
 			set_d3d_render_state_without_flush(0x1b, 0);
 		}
@@ -536,24 +536,24 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 		set_vertex_shader_constants(14, 1);
 		if (geometry->number_of_surfaces)
 		{
-			first_vertex = data_7ba4ec->first_vertex;
-			number_of_vertices = data_7ba4ec->number_of_vertices;
-			first_index = data_7ba4ec->first_index;
-			number_of_indices = data_7ba4ec->number_of_indices;
-			data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+			first_vertex = current_object_3d_surface->first_vertex;
+			number_of_vertices = current_object_3d_surface->number_of_vertices;
+			first_index = current_object_3d_surface->first_index;
+			number_of_indices = current_object_3d_surface->number_of_indices;
+			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			for (loop = geometry->number_of_surfaces - 1; loop > 0; loop--)
 			{
-				if (data_7ba4ec->texture != NO_TEXTURE)
+				if (current_object_3d_surface->texture != NO_TEXTURE)
 				{
-					data_7ba4a8 = db->textures[data_7ba4ec->texture];
+					current_object_3d_texture = db->textures[current_object_3d_surface->texture];
 #line 648 "\modules5\3d\pc\3dshadow.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("Object: %s has shadow geometry with a texture: %s", get_object_3d_name_from_id(shadow_instance->id),
-						get_object_3d_texture_name_from_texture_ptr(data_7ba4a8));
+						get_object_3d_texture_name_from_texture_ptr(current_object_3d_texture));
 				}
-				number_of_vertices += data_7ba4ec->number_of_vertices;
-				number_of_indices += data_7ba4ec->number_of_indices;
-				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+				number_of_vertices += current_object_3d_surface->number_of_vertices;
+				number_of_indices += current_object_3d_surface->number_of_indices;
+				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
 			draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
 		}
@@ -572,19 +572,19 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 			vertex_shader_constants[14].z = 0.0f;
 			vertex_shader_constants[14].w = translucent_alpha;
 			set_vertex_shader_constants(14, 1);
-			data_7ba4ec = translucent_geometry->translucent_surfaces;
+			current_object_3d_surface = translucent_geometry->translucent_surfaces;
 			for (loop = translucent_geometry->number_of_translucent_surfaces - 1; loop >= 0; loop--)
 			{
-				first_vertex = data_7ba4ec->first_vertex;
-				number_of_vertices = data_7ba4ec->number_of_vertices;
-				first_index = data_7ba4ec->first_index;
-				number_of_indices = data_7ba4ec->number_of_indices;
+				first_vertex = current_object_3d_surface->first_vertex;
+				number_of_vertices = current_object_3d_surface->number_of_vertices;
+				first_index = current_object_3d_surface->first_index;
+				number_of_indices = current_object_3d_surface->number_of_indices;
 
-				func_440ec0(data_7ba4ec);
-				if (data_7ba4ec->texture != NO_TEXTURE)
+				func_440ec0(current_object_3d_surface);
+				if (current_object_3d_surface->texture != NO_TEXTURE)
 				{
-					data_7ba4a8 = db->textures[data_7ba4ec->texture];
-					set_d3d_texture_without_flush(0, data_7ba4a8);
+					current_object_3d_texture = db->textures[current_object_3d_surface->texture];
+					set_d3d_texture_without_flush(0, current_object_3d_texture);
 					set_d3d_texture_stage_state_without_flush(0, 1, 4);
 					set_d3d_texture_stage_state_without_flush(0, 4, 4);
 				}
@@ -594,7 +594,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 					set_d3d_texture_stage_state_without_flush(0, 4, 3);
 				}
 				draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
-				data_7ba4ec = get_object_3d_next_surface(data_7ba4ec);
+				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
 			set_d3d_render_state_without_flush(0x1b, 0);
 		}
