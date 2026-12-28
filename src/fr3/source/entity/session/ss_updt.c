@@ -11,6 +11,7 @@
 #include <gameflow.h>
 #include <director.h>
 #include <ui_init.h>
+#include <replay.h>
 
 extern int get_network_connection_type(void);
 extern int get_network_race_clients_received(int *data);
@@ -19,9 +20,6 @@ extern void error_screen_events(void);
 extern int get_ui_error_screen_drawable(void);
 extern void set_disable_all_physics_flag(int a);
 extern void set_rigid_body_frame_count(int a);
-extern void start_replay_playback(void);
-extern int get_replay_state(void);
-extern void start_replay_recording(void);
 extern void hud_show_countdown(void);
 
 void update_session_race_timer(ENTITY *session);

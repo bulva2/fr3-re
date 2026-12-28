@@ -14,6 +14,7 @@
 #include <translat.h>
 #include <vector.h>
 #include <gp_misc.h>
+#include <replay.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -81,8 +82,6 @@ extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern char *get_gameflow_track_name(void);						/* the race's track name */
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
-extern int get_replay_player_data_b4(int player);
-extern void set_replay_player_data_b4(int player, int value);
 extern float get_ai_car_maximum_acceleration(ENTITY *car);
 extern float get_maximum_corner_speed(ENTITY *car, float curvature, int vertex);
 extern ENTITY *change_to_subject_transition_camera(ENTITY *director);
@@ -485,7 +484,7 @@ void relay_hand_over(int team)
 	model = (CAR_MODEL *)((CAR_ENTITY *)relay_data.current_car[team]->data)->car_model;
 	player = *(signed char *)model->cube;
 	relay_data.handover_time[team] = HANDOVER_TIME;
-	replay_data = get_replay_player_data_b4(player);
+	replay_data = get_replay_player_controller_type(player);
 	gameplay_deactivate_car(relay_data.current_car[team], 0.25f);
 	((CAR_ENTITY *)relay_data.current_car[team]->data)->control_type = CONTROL_TYPE_NONE;
 	CAR_PLAYER_ID(relay_data.current_car[team]) = -1;
@@ -509,7 +508,7 @@ void relay_hand_over(int team)
 		last_lap_time = ((CAR_ENTITY *)relay_data.current_car[team]->data)->last_lap_time;
 		((CAR_ENTITY *)relay_data.next_car[team]->data)->last_lap_time = last_lap_time;
 		relay_data.last_total_interpolant[team] = ((CAR_ENTITY *)relay_data.current_car[team]->data)->total_interpolant;
-		set_replay_player_data_b4(*(signed char *)model->cube, replay_data);
+		set_replay_player_controller_type(*(signed char *)model->cube, replay_data);
 	}
 	((CAR_ENTITY *)relay_data.next_car[team]->data)->finished_flag = 0;
 	((CAR_ENTITY *)relay_data.next_car[team]->data)->control_type = control_type;

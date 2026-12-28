@@ -6,6 +6,7 @@
 #include <debug.h>
 #include <frametime.h>
 #include <entity.h>
+#include <replay.h>
 
 /* Declared before the rest, as in a header: this puts them in an earlier symbol block (BSS order). */
 extern float one_over_game_delta_time;
@@ -21,26 +22,12 @@ typedef struct FIXED_FRAME_RATE
 	float iteration_delta_time;	// game time per physics step: delta_time / iterations
 } FIXED_FRAME_RATE;
 
-typedef struct REPLAY_STATE
-{
-	int unknown_0;
-	unsigned char finished;
-	unsigned char unknown_5[7];
-	int mode;
-} REPLAY_STATE;
-
 extern int rigid_body_simulation_frequency;
 extern float frame_time;
-extern REPLAY_STATE *replay;
 extern int get_display_refresh_rate(void);
 extern int get_gameflow_number_of_players(void);
 extern void gameflow_unpause_race(void);
 extern void set_rigid_body_delta_time(float delta_time);
-extern int get_replay_mode(void);
-extern void set_replay_state(int mode);
-extern int get_replay_state(void);
-extern void add_replay_frame_rate_index(int index);
-extern int get_next_replay_frame_rate_index(void);
 extern void memory_stub_2(int a);
 extern int add_joystick_force(int i, float force);
 
@@ -400,7 +387,7 @@ void update_replay_delta_time(void)
 				if (index == -1 || index == 0)
 				{
 					set_fixed_frame_rate_index(0);
-					replay->finished = 1;
+					replay->restart_playing = 1;
 					set_replay_state(2);
 					gameflow_unpause_race();
 					notify_entity(5, get_gameplay_entity(), get_gameplay_entity());
@@ -414,7 +401,7 @@ void update_replay_delta_time(void)
 			break;
 		default:
 #line 939 "\fr3\source\misc\timeaccl.c"
-			set_error_location(__FILE__, __LINE__, 0); error_printf("TIMEACCL: illegal replay mode %d", replay->mode);
+			set_error_location(__FILE__, __LINE__, 0); error_printf("TIMEACCL: illegal replay mode %d", replay->replay_mode);
 			break;
 	}
 }

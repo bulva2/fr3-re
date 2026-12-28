@@ -108,13 +108,17 @@ typedef struct
 
 typedef struct CAR_CONTROL_STRUCT
 {
-	char data_0[0x4];
+	signed char *physics;					/* a RIGID_BODY, which starts with its number */
 	unsigned char data_4_0 : 7;
 	unsigned char gear_up : 1;
-	char data_5[0xc];
+	char data_5[0x8];
+	unsigned char quantized_accelerator_position;
+	unsigned char quantized_brake_position;
+	char data_f[0x2];
 	unsigned char gear;
 	unsigned char clutch_disabled;
-	char data_13[0x25];
+	signed char quantized_steering_position;
+	char data_14[0x24];
 	float hand_brake_position;
 	char data_3c[0x38];
 	float boost;

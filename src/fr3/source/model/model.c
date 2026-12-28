@@ -14,6 +14,7 @@
 #include <matrix.h>
 #include <gd_funcs.h>
 #include <gp_misc.h>
+#include <replay.h>
 #include "../database/database.h"
 #include "../database/car_parts.h"
 #include "../database/db_car.h"
@@ -46,7 +47,6 @@
 #define NUM_DEPTHS 5
 #define LOG_FILE "logfile\\model.log"
 #define CONTROL_TYPE_PLAYER 5
-#define REPLAY_MODE_PLAYING 3
 #define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
 
 typedef struct
@@ -296,20 +296,6 @@ typedef struct
 	char unknown_31a[0x2];
 } CAR_STATE;
 
-typedef struct
-{
-	int flags;
-	float time;
-	char unknown_8[0xb0];
-} REPLAY_PLAYER;
-
-typedef struct
-{
-	int unknown_0[3];
-	int mode;
-	REPLAY_PLAYER players[6];
-} REPLAY;
-
 /* the session's cars, one per player */
 typedef struct
 {
@@ -398,7 +384,6 @@ extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
-extern REPLAY *replay;
 extern float game_delta_time;
 extern float rigid_body_delta_time;							/* the physics time step */
 extern float get_interpolated_graph_value(float *array, float index, int last);	/* interpolates between two entries */
@@ -416,13 +401,6 @@ extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, V
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(void *data), void *data);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
-extern int get_replay_mode(void);
-extern int get_replay_state(void);
-extern int get_replay_player_data_b4(int player);
-extern void reset_replay_player(int player);
-extern void set_joystick_force(int controller, float force);
-extern void add_joystick_force(int controller, float force);
-extern void memory_stub_2(int controller);
 
 /* Tuning. */
 float model_minimum_grip_ratio = 0.5f;
@@ -528,7 +506,7 @@ void destroy_all_car_models(void);
 void update_car_model(int iteration);
 void model_update_safety_checks(CAR_MODEL *car_model);
 void update_super_start(CAR_MODEL *car_model);
-void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *accelerator, float *clutch, signed char *gear, float *brake, float *hand_brake, float *steering);
+void model_input_system(CAR_MODEL *car_model, REPLAY_CAR_DATA *inputs, float *accelerator, float *clutch, signed char *gear, float *brake, float *hand_brake, float *steering);
 void model_ignition_system(float fuel_mass, float *flywheel_rpm, float *accelerator, unsigned char *ignition);
 void model_aspiration_system(CAR_MODEL *car_model, float flywheel_rpm, float *air_flow, float *turbo_rpm, float *turbo_pressure, float engine_load);
 void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywheel_rpm, float air_flow, int current_gear, float clutch_position, float *fuel_mass, float *fuel_flow, float *fuel_pipe, float *mixture, VECTOR *position, VECTOR *velocity);
@@ -594,6 +572,9 @@ void add_force_feedback_force(CAR_MODEL *car_model, float left, float right, int
 void update_force_feedback_force(CAR_MODEL *car_model);
 int get_car_model_moving(CAR_MODEL *car_model);
 
+extern void set_joystick_force(int controller, float force);
+extern void add_joystick_force(int controller, float force);
+extern void memory_stub_2(int controller);
 
 // FUNCTION: 0x50b3f0
 void initialise_car_model_system(void)
@@ -718,7 +699,7 @@ void reset_car_model_values(CAR_MODEL *car_model)
 	DATABASE_GEARBOX *gearbox;
 
 	gearbox = CAR_DATABASE(car_model)->gearbox;
-	car_model->inputs = 1;
+	car_model->inputs = INPUT_NONE;
 	car_model->accelerator_and_brake_reversed = 0;
 	car_model->quantized_accelerator_position = 0;
 	car_model->quantized_brake_position = 0;
@@ -1023,7 +1004,7 @@ void clear_car_model_inputs(CAR_MODEL *car_model)
 {
 	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
 
-	car_model->inputs = 1;
+	car_model->inputs = INPUT_NONE;
 	car_model->steering_position = 0.0f;
 	car_model->accelerator_position = 0.0f;
 	car_model->brake_position = 0.0f;
@@ -1137,7 +1118,7 @@ void update_car_model(int iteration)
 			{
 				model_update_safety_checks(car_model);
 				playback_quantized_model_user_inputs(car_model);
-				model_input_system(car_model, (REPLAY_PLAYER *)(current_model.car_player_index * sizeof(REPLAY_PLAYER) + (char *)replay->players), &car_model->accelerator_position, &car_model->clutch_position,
+				model_input_system(car_model, (REPLAY_CAR_DATA *)(current_model.car_player_index * sizeof(REPLAY_CAR_DATA) + (char *)replay->car_data), &car_model->accelerator_position, &car_model->clutch_position,
 					&car_model->gear, &car_model->brake_position, &car_model->hand_brake_position, &car_model->steering_position);
 				record_quantized_model_user_inputs(car_model);
 				update_super_start(car_model);
@@ -1394,7 +1375,7 @@ void update_super_start(CAR_MODEL *car_model)
 }
 
 // FUNCTION: 0x50d7a0
-void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *accelerator, float *clutch, signed char *gear, float *brake, float *hand_brake, float *steering)
+void model_input_system(CAR_MODEL *car_model, REPLAY_CAR_DATA *inputs, float *accelerator, float *clutch, signed char *gear, float *brake, float *hand_brake, float *steering)
 {
 	DATABASE_GEARBOX *gearbox_data;
 	DATABASE_ENGINE *engine_data;
@@ -1407,20 +1388,20 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 	engine_data = current_model.engine_data;
 	brake_data = current_model.brake_data;
 	car_setup_data = current_model.setup_data;
-	if (inputs->flags & 0x80)
+	if (inputs->replay_inputs & INPUT_GEARUP)
 	{
 		(*gear)++;
 		if (get_car_model_automatic_gearbox_enabled(car_model) && *gear == 0)
 			(*gear)++;
 	}
-	else if (inputs->flags & 0x100)
+	else if (inputs->replay_inputs & INPUT_GEARDOWN)
 	{
 		(*gear)--;
 		if (get_car_model_automatic_gearbox_enabled(car_model) && *gear == 0)
 			(*gear)--;
 	}
 	*gear = CLAMP(*gear, -1, car_setup_data->number_of_gears - 2);
-	if (inputs->flags & 0x40 || car_model->clutch_disabled)
+	if (inputs->replay_inputs & INPUT_CLUTCH || car_model->clutch_disabled)
 		*clutch = 0.0f;
 	else
 	{
@@ -1432,7 +1413,7 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 			*clutch = 0.0f;
 		*clutch = CLAMP(*clutch, 0.0f, 1.0f);
 	}
-	if (inputs->flags & 8)
+	if (inputs->replay_inputs & INPUT_ACCELERATE)
 	{
 		car_model->digital_accelerator_position += get_model_delta_time() * engine_data->accelerator_speed;
 		car_model->digital_accelerator_position = CLAMP(car_model->digital_accelerator_position, 0.0f, car_model->digital_accelerator_max);
@@ -1444,7 +1425,7 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 		*accelerator = CLAMP(*accelerator, 0.0f, 1.0f);
 		*accelerator = CLAMP(*accelerator, 0.0f, 1.0f);
 	}
-	if (inputs->flags & 0x10)
+	if (inputs->replay_inputs & INPUT_BRAKE)
 	{
 		car_model->digital_brake_position += get_model_delta_time() * brake_data->brake_speed;
 		car_model->digital_brake_position = CLAMP(car_model->digital_brake_position, 0.0f, car_model->digital_brake_max);
@@ -1456,7 +1437,7 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 		*brake = CLAMP(*brake, 0.0f, 1.0f);
 		*brake = CLAMP(*brake, 0.0f, 1.0f);
 	}
-	if (inputs->flags & 0x20)
+	if (inputs->replay_inputs & INPUT_HAND_BRAKE)
 		*hand_brake += get_model_delta_time() * brake_data->brake_speed;
 	else
 		*hand_brake = 0.0f;
@@ -1467,9 +1448,9 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 		CAR_DATA(car_model)->brake_lights_on = 0;
 	if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
 	{
-		if (inputs->flags & 0x400)
+		if (inputs->replay_inputs & INPUT_BOOST_START)
 			call_boost_start_function(car_model->physics->en);
-		else if (inputs->flags & 0x800)
+		else if (inputs->replay_inputs & INPUT_BOOST_USE)
 			call_boost_use_function(car_model->physics->en);
 		else
 			call_boost_stop_function(car_model->physics->en);
@@ -1486,7 +1467,7 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 	}
 	if (CAR_DATA(car_model)->control_type != 1 && CAR_DATA(car_model)->control_type != 2)
 	{
-		if (replay->mode != REPLAY_MODE_PLAYING)
+		if (replay->replay_mode != REPLAY_REPLAYING)
 		{
 			float signed_resolution;
 			float accelerator_position;
@@ -1839,36 +1820,36 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 	car_model->gearbox_current_gearing /= car_model->nitro * 0.2f + 1.0f;
 	result_20 = MAX(*clutch_rpm, 0.0f);
 	*clutch_rpm = result_20;
-	if (!(replay->mode != REPLAY_MODE_PLAYING || ((CAR_ENTITY *)current_model.car_en->data)->control_type == 1 || ((CAR_ENTITY *)current_model.car_en->data)->control_type == 2))
+	if (!(replay->replay_mode != REPLAY_REPLAYING || ((CAR_ENTITY *)current_model.car_en->data)->control_type == 1 || ((CAR_ENTITY *)current_model.car_en->data)->control_type == 2))
 		return;
-	if ((car_model->clutch_position == 0.0f || car_model->inputs & 0x40) && car_model->gear_change_timer >= gearbox->clutch_speed)
+	if ((car_model->clutch_position == 0.0f || car_model->inputs & INPUT_CLUTCH) && car_model->gear_change_timer >= gearbox->clutch_speed)
 		model_clutch_off(car_model, 0);
-	if (*(unsigned short *)&car_model->inputs & 0x380)
+	if (car_model->inputs & (INPUT_GEARUP | INPUT_GEARDOWN | INPUT_REVERSE))
 	{
-		*(unsigned short *)&car_model->inputs = *(unsigned short *)&car_model->inputs & ~0x180;
+		car_model->inputs &= ~(INPUT_GEARUP | INPUT_GEARDOWN);
 		return;
 	}
 	if (car_model->clutch_disabled)
 		return;
 	this_rpm = (float)fabs(car_model->gearbox_rpm) * car_model->gearbox_current_gearing;
 	if (((CAR_ENTITY *)current_model.car_en->data)->control_type == 3)
-		input = 1;
+		input = INPUT_NONE;
 	else
 		input = car_model_automatic_gearbox(car_model, car_model->inputs, this_rpm, car_model->gear);
 	traction_type = check_powered_wheels_have_traction(car_model);
-	if (input & 0x80)
+	if (input & INPUT_GEARUP)
 	{
 		if (car_model->clutch_position < 1.0f)
-			input = 1;
+			input = INPUT_NONE;
 		delay_timer = gearbox->clutch_speed * 2.0f;
 		if (car_model->gear != 0 && traction_type != 3)
-			input = 1;
+			input = INPUT_NONE;
 	}
 	else
 	{
 		delay_timer = gearbox->clutch_speed * 2.0f;
 		if (traction_type == 2)
-			input = 1;
+			input = INPUT_NONE;
 	}
 	if (!get_car_model_automatic_gearbox_enabled(car_model))
 		return;
@@ -1880,17 +1861,17 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 			{
 				if (car_model->brake_position > 0.1f)
 				{
-					input &= ~0x180;
-					input |= 0x100;
+					input &= ~(INPUT_GEARUP | INPUT_GEARDOWN);
+					input |= INPUT_GEARDOWN;
 				}
 			}
 			else if (car_model->brake_position > 0.1f)
-				input |= 0x80;
+				input |= INPUT_GEARUP;
 			if (car_model->clutch_position < 1.0f)
-				input = 1;
+				input = INPUT_NONE;
 		}
 		car_model->inputs |= input;
-		if (input != 1)
+		if (input != INPUT_NONE)
 		{
 			car->gear_changed = 1;
 			model_clutch_on(car_model, 0);
@@ -2906,7 +2887,7 @@ int car_model_automatic_gearbox(CAR_MODEL *car_model, int model_inputs, float th
 
 	current_gear++;
 	if (current_gear == 1)
-		return 0x80;
+		return INPUT_GEARUP;
 	lower_rpm = 3.402823466e+38f;
 	lower_power = -10000.0f;
 	upper_power = -10000.0f;
@@ -2942,12 +2923,12 @@ int car_model_automatic_gearbox(CAR_MODEL *car_model, int model_inputs, float th
 	if (lower_power > this_power)
 	{
 		if (lower_rpm < engine->peak_power_rpm && current_gear - 1 > 1)
-			return 0x100;
+			return INPUT_GEARDOWN;
 	}
 	else if (upper_power > this_power || this_rpm > engine->max_rpm * 0.95f)
 	{
 		if (current_gear >= 2 && current_gear < car_setup->number_of_gears - 1)
-			return 0x80;
+			return INPUT_GEARUP;
 	}
 	return 1;
 }
@@ -2983,8 +2964,8 @@ int get_car_controller_type(ENTITY *en)
 
 	if (((CAR_ENTITY *)en->data)->control_type != CONTROL_TYPE_PLAYER)
 		return 2;
-	if (get_replay_mode() == REPLAY_MODE_PLAYING || get_replay_state() == 1)
-		return get_replay_player_data_b4(((CAR_MODEL *)((CAR_ENTITY *)en->data)->car_model)->physics->index);
+	if (get_replay_mode() == REPLAY_REPLAYING || get_replay_state() == 1)
+		return get_replay_player_controller_type(((CAR_MODEL *)((CAR_ENTITY *)en->data)->car_model)->physics->index);
 	return get_driver_profile_controller_type(player_index);
 }
 
@@ -3758,7 +3739,7 @@ void add_force_feedback_force(CAR_MODEL *car_model, float left, float right, int
 	CAR_STATE *car;
 	int controller;
 
-	if (replay->mode == REPLAY_MODE_PLAYING)
+	if (replay->replay_mode == REPLAY_REPLAYING)
 		return;
 	car = CAR_STATE_PTR(car_model->physics->index);
 	controller = car->controller;
@@ -3787,7 +3768,7 @@ void update_force_feedback_force(CAR_MODEL *car_model)
 				result = car_model->feedback_force > 1.0f ? 1.0f : car_model->feedback_force;
 			}
 			car_model->feedback_force = result;
-			if (replay->mode != REPLAY_MODE_PLAYING)
+			if (replay->replay_mode != REPLAY_REPLAYING)
 			{
 				double strength = get_driver_profile_force_feedback_strength(car->controller) * car_model->feedback_force;
 

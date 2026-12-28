@@ -18,6 +18,7 @@
 #include <snd_init.h>
 #include <translat.h>
 #include <gp_misc.h>
+#include <replay.h>
 
 #define DRAFTING_TIME 4.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -61,7 +62,6 @@ extern void set_gameflow_race_results_number_required(int number_of_cars);
 extern void set_gameflow_race_results_number_achieved(int number_of_cars_drafted);
 extern void set_gameflow_race_results_time_remaining(float time);
 extern int get_game_skill_level(void);
-extern int get_replay_mode(void);
 extern float get_drafting_time_limits_tuning_value(char *name, int car_group, int index);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void hud_draw_cars_left(int text, int number);

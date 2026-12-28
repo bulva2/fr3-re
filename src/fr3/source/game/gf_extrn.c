@@ -20,6 +20,7 @@
 #include <speech.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <replay.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
@@ -76,7 +77,6 @@ extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int laps);
 extern void add_race_setup_participant(RACE_SETUP *setup, char *car_name, int a, int b, int c);
 extern void add_race_setup_opponents(RACE_SETUP *setup, int ai_drivers, int a);
 extern void give_cars_to_players(void);
-extern int get_replay_state(void);
 extern void set_time_acceleration(float time_accel);
 extern int pause_music_track(void);
 extern int resume_music_track(void);

@@ -6532,8 +6532,8 @@ address,name,kind,first seen
 0x00525820,set_replay_frame_index_,code,src\unnamed\replay.c
 0x00525830,get_replay_frame_index_,code,src\unnamed\replay.c
 0x00525840,replay_events_,code,src\unnamed\replay.c
-0x005258c0,get_replay_player_data_b4_,code,src\unnamed\replay.c
-0x005258e0,set_replay_player_data_b4_,code,src\unnamed\replay.c
+0x005258c0,get_replay_player_controller_type_,code,src\unnamed\replay.c
+0x005258e0,set_replay_player_controller_type_,code,src\unnamed\replay.c
 0x00525900,create_render_lists_,code,src\fr3\source\backrend\backrend.c
 0x00525980,destroy_render_lists_,code,src\fr3\source\backrend\backrend.c
 0x005259d0,get_render_list_,code,src\fr3\source\backrend\backrend.c

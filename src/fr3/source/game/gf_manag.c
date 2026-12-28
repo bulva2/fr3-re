@@ -20,6 +20,7 @@
 #include <ui_inter.h>
 
 #include "../database/db_car.h"
+#include <replay.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -139,11 +140,6 @@ extern void set_asynchronous_file_mode(void (*function)(float time));
 extern void load_frontend_sounds(void);
 extern void unload_frontend_sounds(void);
 extern int get_ui_error_screen_drawable(void);
-extern int get_replay_mode(void);
-extern int get_replay_state(void);
-extern void set_replay_state(int state);
-extern void stop_replay_recording(void);
-extern int stop_replay_playback(void);
 extern void set_local_network_race_machine_state(int state);
 extern void store_challenge_result(void);
 extern void set_texture_graphic_time_function(void (*function)(float time));

@@ -21,6 +21,7 @@
 #include <db_track.h>
 #include "../database/db_car.h"
 #include "../database/surface.h"
+#include <replay.h>
 
 #define LARGEST_FLOAT 3.402823466e+38f
 #define NUMBER_OF_SURFACE_TEXTURES 256
@@ -28,7 +29,6 @@
 #define NUMBER_OF_CUBE_FACES 6
 #define FIRST_BODY_POINT 4						/* the points before are a vehicle's wheels */
 #define FIRST_UPPER_BODY_POINT 10
-#define REPLAY_MODE_PLAYING 3
 #define CONTROL_TYPE_NETWORK 3
 #define CONTROL_TYPE_PLAYER 5
 
@@ -146,7 +146,6 @@ extern void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 extern ENTITY *get_sector_from_interpolant(float interpolant, int offset);
 extern void *get_network_race_session(void);
 extern int get_network_session_criteria(void *session, int index);
-extern int get_replay_mode(void);
 extern void *start_vibration(int controller, int type, unsigned char looping);
 extern void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume);
 extern void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTOR *ground, float unused);
@@ -2300,7 +2299,7 @@ void play_wall_collision_effects(RIGID_BODY *rb, VECTOR collision_point, VECTOR 
 					play_any_sound(RANDOM_NUMBER() % 2 + 12, &collision_point, rb->velocity, volume);
 				}
 				rb_data->collision_timer = 0.5f;
-				if (get_replay_mode() != REPLAY_MODE_PLAYING)
+				if (get_replay_mode() != REPLAY_REPLAYING)
 				{
 					int player_id;
 
@@ -2353,7 +2352,7 @@ void start_car_vibration(RIGID_BODY *rb)
 // FUNCTION: 0x5085d0
 void start_car_collision_vibration(RIGID_BODY *other_rb, RIGID_BODY *rb, float force)
 {
-	if (get_replay_mode() != REPLAY_MODE_PLAYING && rb->en->type == ENTITY_TYPE_CAR &&
+	if (get_replay_mode() != REPLAY_REPLAYING && rb->en->type == ENTITY_TYPE_CAR &&
 		((CAR_ENTITY *)rb->en->data)->control_type == CONTROL_TYPE_PLAYER)
 	{
 		int player_id = gameplay_get_car_player_id(rb->en);

@@ -14,6 +14,7 @@
 #include <frametime.h>
 #include <flag582ab0.h>
 #include "../../database/surface.h"
+#include <replay.h>
 
 #define NUMBER_OF_CONTROLLERS 2
 #define NUMBER_OF_VIBRATIONS 10
@@ -100,7 +101,6 @@ extern int get_driver_profile_controller_vibration(int controller);
 extern int get_driver_profile_force_feedback_enabled(int controller);
 extern int get_driver_profile_controller_type(int controller);
 extern int get_gameflow_number_of_players(void);
-extern int get_replay_mode(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_car_model_moving(VIBRATION_CAR *car);

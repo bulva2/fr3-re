@@ -10,10 +10,9 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <replay.h>
 
 extern int competition_has_more_stages(void);
-extern int get_replay_finished(void);
-extern int get_replay_frame_index(void);
 
 enum ERND_BUTTONS
 {

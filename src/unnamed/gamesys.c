@@ -14,6 +14,7 @@
 #include <ui_init.h>
 #include <trackdb.h>
 #include <tracklin.h>
+#include <replay.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -65,8 +66,6 @@ extern void initialise_rigid_body_system(void);
 extern void deinitialise_rigid_body_system(void);
 extern void initialise_car_model_system(void);
 extern void deinitialise_car_model_system(void);
-extern void initialise_replay_system(void);
-extern void deinitialise_replay_system(void);
 extern void initialise_race_system(void);
 extern void deinitialise_race_system(void);
 extern void initialise_hud_system(void);

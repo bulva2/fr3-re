@@ -6532,8 +6532,8 @@ address,size,name,status,score
 0x00525820,6,set_replay_frame_index,matching,100.00
 0x00525830,6,get_replay_frame_index,matching,100.00
 0x00525840,121,replay_events,matching,100.00
-0x005258c0,30,get_replay_player_data_b4,matching,100.00
-0x005258e0,32,set_replay_player_data_b4,matching,100.00
+0x005258c0,30,get_replay_player_controller_type,matching,100.00
+0x005258e0,32,set_replay_player_controller_type,matching,100.00
 0x00525900,117,create_render_lists,matching,100.00
 0x00525980,79,destroy_render_lists,matching,100.00
 0x005259d0,79,get_render_list,matching,100.00

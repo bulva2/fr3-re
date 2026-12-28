@@ -17,6 +17,7 @@
 #include <sndbank.h>
 #include <soundeff.h>
 #include <tracklin.h>
+#include <replay.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 #define SESSION_CLEAR_SIZE 0x4c
@@ -120,7 +121,6 @@ extern void load_race_setup_script(RACE_SETUP *setup, char *filename, int x);
 extern void set_gameflow_elements_from_race_setup(RACE_SETUP *setup);
 extern void set_race_setup_participant_liveries(RACE_SETUP *setup);
 extern void destroy_race_entities(void);
-extern void reset_replay(void);
 extern ENTITY *create_session_entity(void);
 extern void destroy_session_entity(void);
 extern void initialise_session_data(ENTITY *session_en, int number_of_players, int car_group);

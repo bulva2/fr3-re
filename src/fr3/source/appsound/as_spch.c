@@ -10,6 +10,7 @@
 #include <gameflow.h>
 #include <as_spch.h>
 #include <ui_msgbx.h>
+#include <replay.h>
 
 #define SPEECH_FILENAME_LENGTH 256
 
@@ -66,7 +67,6 @@ typedef struct
 
 extern int get_current_language(void);
 extern int get_driver_profile_driver_rating(void);
-extern int get_replay_mode(void);
 
 SPEECH_LANGUAGE speech_languages[] =
 {

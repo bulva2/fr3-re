@@ -3,8 +3,8 @@
    set_model_user_unquantized_inputs comes from. Original range 0x5144e0-0x514767. */
 
 #include <debug.h>
+#include <replay.h>
 
-#define REPLAY_MODE_PLAYING 3
 #define REPLAY_SAMPLE_TIME (1.0f / 9999.0f)
 
 /* the car model's control part: the same object as replay.c's CAR_CONTROL */
@@ -30,7 +30,7 @@ typedef struct
 typedef struct
 {
 	INPUT_PHYSICS_DATA *physics_data;
-	int flags;
+	int inputs;
 	char unknown_8[5];
 	unsigned char accelerator;
 	unsigned char brake;
@@ -45,21 +45,6 @@ typedef struct
 	float steering_position;
 } CAR_MODEL_INPUT;
 
-typedef struct
-{
-	int flags;
-	float time;
-	char unknown_8[0xb0];
-} REPLAY_PLAYER;
-
-typedef struct
-{
-	int unknown_0[3];
-	int mode;
-	REPLAY_PLAYER players[6];
-} REPLAY;
-
-extern REPLAY *replay;
 extern float rigid_body_delta_time;
 extern float time_acceleration;
 extern void record_model_user_inputs(CAR_MODEL_INPUT *car_model);
@@ -73,10 +58,10 @@ void record_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 	int physics_id = car_model->physics_data->physics_id;
 
 	suppress_debug_log_timing_info(1);
-	if (replay->players[physics_id].time <= 0.0f)
+	if (replay->car_data[physics_id].timer <= 0.0f)
 	{
-		replay->players[physics_id].time = REPLAY_SAMPLE_TIME;
-		if (replay->mode != REPLAY_MODE_PLAYING)
+		replay->car_data[physics_id].timer = REPLAY_SAMPLE_TIME;
+		if (replay->replay_mode != REPLAY_REPLAYING)
 		{
 			if (car_model->physics_data->entity->data->state != 1 && car_model->physics_data->entity->data->state != 2)
 			{
@@ -97,7 +82,7 @@ void record_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 			}
 		}
 	}
-	replay->players[physics_id].time -= rigid_body_delta_time;
+	replay->car_data[physics_id].timer -= rigid_body_delta_time;
 	suppress_debug_log_timing_info(0);
 }
 
@@ -107,19 +92,19 @@ void playback_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 	int physics_id = car_model->physics_data->physics_id;
 
 	suppress_debug_log_timing_info(1);
-	if (replay->players[physics_id].time <= 0.0f)
+	if (replay->car_data[physics_id].timer <= 0.0f)
 	{
-		replay->players[physics_id].time = REPLAY_SAMPLE_TIME;
-		if (replay->mode == REPLAY_MODE_PLAYING && car_model->physics_data->entity->data->state != 1
+		replay->car_data[physics_id].timer = REPLAY_SAMPLE_TIME;
+		if (replay->replay_mode == REPLAY_REPLAYING && car_model->physics_data->entity->data->state != 1
 			&& car_model->physics_data->entity->data->state != 2)
 		{
 			replay_model_user_inputs(car_model);
 			set_model_user_unquantized_inputs(car_model, 1);
 		}
 		else
-			replay->players[physics_id].flags = car_model->flags;
+			replay->car_data[physics_id].replay_inputs = car_model->inputs;
 	}
-	replay->players[physics_id].time -= rigid_body_delta_time * time_acceleration;
+	replay->car_data[physics_id].timer -= rigid_body_delta_time * time_acceleration;
 	suppress_debug_log_timing_info(0);
 }
 

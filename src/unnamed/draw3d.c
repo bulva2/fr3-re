@@ -20,6 +20,7 @@
 #include <trackdb.h>
 #include <tracklin.h>
 #include <d3dinfo.h>
+#include <replay.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -116,7 +117,6 @@ extern int get_director_camera_heat_haze(ENTITY *director, float *intensity);
 extern ENTITY *get_session_entity(void);
 extern void visual_update_entity_3d_objects(void);
 extern int get_time_acceleration_loop_iterations(void);
-extern int get_replay_mode(void);
 
 VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
 int number_of_visible_sectors;

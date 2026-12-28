@@ -11,9 +11,8 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <replay.h>
 
-extern int get_replay_finished(void);
-extern int get_replay_frame_index(void);
 extern void *get_network_race_session(void);
 
 #define NUM_RACE_END_BUTTONS 4
