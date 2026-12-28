@@ -7,14 +7,11 @@
 #include <3dgeobuf.h>
 #include <d3dstate.h>
 #include <d3dcaps.h>
+#include <3dobjcur.h>
 
 #define MAXIMUM_GEOMETRY_SURFACES 0x2000
 #define MAXIMUM_TRANSLUCENT_SURFACES 256
 #define MAXIMUM_GEOMETRY_SLOTS 0x400
-
-extern OBJECT_3D_SURFACE *current_object_3d_surface;
-extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
-extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
 
 GEOMETRY_SURFACE geometry_surfaces[MAXIMUM_GEOMETRY_SURFACES];
 BUFFERED_SHADOWS translucent_surface_buffer[MAXIMUM_TRANSLUCENT_SURFACES];

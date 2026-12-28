@@ -2,11 +2,10 @@
 #include <memalloc.h>
 #include <safemem.h>
 #include <3drelist.h>
+#include <3dobjcur.h>
 
 #define MAXIMUM_SCENE_SLOTS 2048
 #define MAXIMUM_RENDER_LISTS 10
-
-extern int object_3d_transparent_surface_index;
 
 int render_list_system_initialised = 0;
 MEMORY_POOL render_list_memory_pool = NO_MEMORY_POOL;
@@ -15,7 +14,6 @@ static SCENE_SLOT_DRAWING_LIST *free_scene_slot_list = 0;
 static SCENE_SLOT_DRAWING_LIST *global_scene_slot_array = 0;
 static D_RENDER_LIST global_scene_render_list_array[MAXIMUM_RENDER_LISTS];
 static int current_global_scene_render_list_index;
-
 
 // FUNCTION: 0x436f60
 void initialise_3d_render_list_system(void)

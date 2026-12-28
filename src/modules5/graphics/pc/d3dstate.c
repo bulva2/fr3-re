@@ -13,6 +13,7 @@
 #include <textsys.h>
 #include <vshader.h>
 #include <d3dflush.h>
+#include <fog.h>
 
 void initialise_d3d_state(void);
 void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
@@ -266,10 +267,6 @@ D3D_STATE_NAME d3d_sampler_state_names[] =
 };
 int number_of_d3d_sampler_state_names = sizeof(d3d_sampler_state_names) / sizeof(D3D_STATE_NAME);
 
-extern float fog_end;
-extern RGB_COLOUR fog_colour;
-extern float fog_minimum;
-extern float fog_value;
 extern int depth_compare_function;
 extern int current_vertex_declaration;
 

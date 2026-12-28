@@ -10,12 +10,12 @@
 #include <trackdb.h>
 #include <3dobjid.h>
 #include <trackqd.h>
+#include <inputact.h>
+#include <soundeff.h>
 
 #define DIK_SPACE 0x39
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-extern int is_key_down(int key);
 
 void add_track_boundary_type(TRACK_BOUNDARY_TYPES type, char *name);
 void add_track_texture_transform(TRACK_TEXTURE_TRANSFORM_TYPES type, char *name);

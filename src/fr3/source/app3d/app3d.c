@@ -46,9 +46,6 @@ extern int application_video_height;
 extern int current_object_3d_shadow_height;
 extern int current_object_3d_shadow_width;
 extern int application_model_detail;
-extern RGB_COLOUR sys_col_white;
-extern RGB_COLOUR sys_col_black;
-
 
 void *application_name_box_graphic = 0;
 TEXTURE *application_unread_texture = 0;
@@ -110,6 +107,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <rendsys.h>
 #include <instvis.h>
 #include <flarelst.h>
+#include <colour.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

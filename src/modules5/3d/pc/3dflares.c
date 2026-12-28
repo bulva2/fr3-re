@@ -23,6 +23,7 @@
 #include <3dvisib.h>
 #include <d3dstate.h>
 #include <vecmath.h>
+#include <3dobjcur.h>
 
 #define FLARE_VERTEX_FORMAT 0x144			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
 #define NUMBER_OF_FLARE_TYPES 5
@@ -83,8 +84,6 @@ typedef struct
 	unsigned long number_of_visible_pixels;
 	int number_of_pixels;
 } OCCLUSION_SLOT;
-
-extern int object_3d_track_speculars_enabled;
 
 void create_3d_flare_buffers(void);
 void destroy_3d_flare_buffers(void);

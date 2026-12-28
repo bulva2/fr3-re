@@ -18,25 +18,14 @@
 #include <3dconstr.h>
 #include <3dobjdrw.h>
 #include <3dvisib.h>
-#include <3ddraw.h>
+#include <3dobjcur.h>
+
+void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance);
 
 #define MAXIMUM_TRANSLUCENT_OBJECTS 1024
 
 extern int orthographic_scene;
-extern OBJECT_3D_ENVIRONMENT_LIGHT object_3d_environment_light;
 extern VIEWPOINT billboard_viewpoint;
-extern TRANSLUCENT_OBJECT object_3d_translucent_surfaces[];
-extern VIEWPOINT current_3d_world_view_matrix;
-extern VECTOR current_object_3d_scale_vector;
-extern object_3d_id_number object_3d_geometry_id;
-extern VIEWPOINT *current_object_3d_vp_ptr;
-extern int object_3d_transparent_surface_index;
-extern OBJECT_3D_INSTANCE *object_3d_slot;
-extern VECTOR *current_object_3d_relative_position;
-extern float current_object_3d_intensity;
-extern float current_object_3d_surface_translucency;
-extern TRANSLUCENT_OBJECT *current_object_3d_translucent_surfaces;
-extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern void set_object_3d_instance_lights(void *light);
 
 void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, OBJECT_3D_DATABASE_ENTRY *scene, VIEWPOINT *parent_viewpoint, VECTOR *parent_position);

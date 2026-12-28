@@ -18,6 +18,9 @@
 #include <vshader.h>
 #include <3dobjdrw.h>
 #include <d3dlight.h>
+#include <3dobjcur.h>
+#include <fog.h>
+#include <colour.h>
 
 #define NO_TEXTURE 0xffff
 #define SOLID_ALPHA 0.99f
@@ -39,30 +42,11 @@
 #define SHADER_CONSTANTS_SPECULAR 17
 #define SHADER_CONSTANTS_TEXTURE_MATRIX 24
 
-extern int object_3d_specular_enabled;
-extern float fog_end;
-extern RGB_COLOUR fog_colour;
-extern float fog_minimum;
 extern VECTOR vertex_shader_constants[];
-extern OBJECT_3D_ENVIRONMENT_LIGHT object_3d_environment_light;
 extern VIEWPOINT projector_projection_matrix;
 extern VIEWPOINT projector_vp;
 extern int object_3d_fading;
 extern float object_3d_fade;
-extern VIEWPOINT object_3d_projection_matrix;
-extern VIEWPOINT current_3d_viewing_matrix;
-extern int object_3d_specular_active;
-extern RGB_COLOUR object_3d_surface_rgba;
-extern TEXTURE *current_object_3d_texture;
-extern int object_3d_track_speculars_enabled;
-extern RGB_COLOUR current_object_3d_surface_specular_colour;
-extern int current_object_3d_texture_transform_index;
-extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
-extern float current_object_3d_intensity;
-extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
-extern float current_object_3d_surface_translucency;
-extern RGB_COLOUR object_3d_track_specular_colour;
-extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern TEXTURE_GROUP_POOL texture_group_pool_1;
 extern TEXTURE_GROUP_POOL texture_group_pool_2;
 extern TEXTURE *textsys_state_10;
@@ -71,7 +55,6 @@ extern int environment_maps_allowed;
 extern TEXTURE *current_object_3d_specular_texture;
 extern TEXTURE *vb_reflection_texture;
 extern TEXTURE *vb_specular_texture;
-extern RGB_COLOUR sys_col_black;
 
 void vps1_render_prelit_buffered_surface_list(GEOMETRY_SURFACE *surface);
 void vps1_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SURFACE *surface);

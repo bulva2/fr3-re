@@ -78,13 +78,13 @@ extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
    that the compiler's order (a hash of the names) is the original's; nothing reads the unused and unread ones. */
 VIEWPOINT object_3d_projection_matrix;
 VIEWPOINT current_3d_viewing_matrix;
-int object_3d_translucent_surfaces[1024][29];	/* TRANSLUCENT_OBJECT (3ddraw.c) */
+TRANSLUCENT_OBJECT object_3d_translucent_surfaces[1024];
 VIEWPOINT current_3d_world_view_matrix;
 VECTOR current_object_3d_scale_vector;
 char *current_object_3d_surface_point_normals;
 RGB_COLOUR object_3d_surface_rgba;
 int unused_object_3d_flag_j;
-void *object_3d_slot;
+OBJECT_3D_INSTANCE *object_3d_slot;
 int unused_object_3d_flag_f;
 TEXTURE *current_object_3d_texture;
 int object_3d_track_speculars_enabled;
@@ -94,14 +94,14 @@ int current_object_3d_texture_transform_index;
 unsigned short *current_object_3d_strip_data;
 int object_3d_unread_flag_a;
 int object_3d_unread_flag_b;
-int current_object_3d_surface_dark_texture;
+OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
 float current_object_3d_intensity;
-int current_object_3d_surface_shadow_texture;
+OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
 float current_object_3d_surface_translucency;
 TEXTURE *current_object_3d_track_specular_texture;
 RGB_COLOUR object_3d_track_specular_colour;
 RGB_COLOUR current_object_3d_reflection_strength;
-void *current_object_3d_translucent_surfaces;
+TRANSLUCENT_OBJECT *current_object_3d_translucent_surfaces;
 TEXTURE *current_object_3d_reflection_texture;
 OBJECT_3D_SURFACE *current_object_3d_surface;
 
@@ -110,7 +110,7 @@ int object_3d_unread_flag_d = 0;
 int object_3d_cull_mode = 2;
 float object_3d_unread_half_size = 1.0f;
 
-OBJECT_3D_ID_BITS object_3d_geometry_id;
+object_3d_id_number object_3d_geometry_id;
 VIEWPOINT *current_object_3d_vp_ptr;
 int current_object_3d_unused_1;
 int current_3d_object_number_of_bones;
@@ -209,9 +209,9 @@ OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
 		current_object_3d_reflection_strength.a = 0;
 	}
 	if (surface->flags.dark_mapped)
-		current_object_3d_surface_dark_texture = *data++;
+		current_object_3d_surface_dark_texture = *(OBJECT_3D_TEXTURE_ID *)data++;
 	if (surface->flags.shadow_mapped)
-		current_object_3d_surface_shadow_texture = *data++;
+		current_object_3d_surface_shadow_texture = *(OBJECT_3D_TEXTURE_ID *)data++;
 	return (OBJECT_3D_SURFACE *)data;
 }
 

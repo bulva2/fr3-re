@@ -17,6 +17,11 @@
 #include <texture.h>
 #include <ui_attrs.h>
 #include <3dobjdb.h>
+#include <d3dstate.h>
+#include <vshader.h>
+#include <3dobjdrw.h>
+#include <vecmath.h>
+#include <3dobjcur.h>
 
 #define MAX_BUFFERS_PER_STREAM 32
 #define MAX_SURFACE_KEYS 256
@@ -121,27 +126,7 @@ typedef struct
 
 } TEXTURE_COORDINATE;
 
-extern char *object_3d_surface_point_diffuse;
-extern char *current_object_3d_surface_point_shadow_texture_list;
-extern char *current_object_3d_surface_point_dark_texture_list;
-extern char *current_object_3d_surface_blend_factor_list;
-extern unsigned short *current_object_3d_faces;
-extern char *current_object_3d_surface_points;
-extern char *current_object_3d_surface_point_texture_list;
-extern char *object_3d_surface_point_bone_list;
-extern char *current_object_3d_surface_point_normals;
-extern RGB_COLOUR object_3d_surface_rgba;
-extern unsigned short *current_object_3d_strip_data;
-extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
-extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
-extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern int get_renderer_type(void);
-extern void set_d3d_pipeline_type(int a);
-extern void set_vertex_shader(int a);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_indices(struct D3D_BUFFER *indices, int base_vertex);
-extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_size);
-extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 
 void add_geometry_to_stream(VERTEX_STREAM *stream, GEOMETRY_LINK *link);
 int geometry_fits_in_stream(VERTEX_STREAM *stream, int number_of_vertices, int number_of_indices);
@@ -172,9 +157,6 @@ int number_of_vb_triangles;
 int vb_degenerate_triangles;
 TEXTURE *vb_specular_texture;
 TEXTURE *vb_reflection_texture;
-
-extern void set_object_3d_surface_streams(int has_colours, char **points);
-extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 
 // FUNCTION: 0x443550
 void set_vb_unread_value(int x)
