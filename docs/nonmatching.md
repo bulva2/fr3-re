@@ -145,6 +145,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | physics.c `initialise_rigid_body` (0x4fb640) | 3 instructions, one register tie in the first loop; some 60,000 variants | the cause is far away, in the `RIGID_BODY_TYPE_SPHERE` case: the compiler's block must end after the 17th of the loop's 32 stores (point 4's `x`), and there alone. The members of a point are separate statements and the macro calls end in commas, so `w = 0.0f, x = 0.0f` is one statement and crosses the limit of 75 instructions there (`source uncertain`; a single comma after point 3 among plain statements gives the same). With semicolons the block ends after the 16th store |
 | reward.c `restore_completed_goals`, `check_all_goals` (0x499ae0, 0x499c80) | `imul` where the original has shifts, decided by the addresses of the compiler's temps; some 100,000 header sets and spellings | almost only headers and *named call results* move those addresses. Traced each spelling alone with mulwatch.py's breakpoint, then searched whole groups of the effective ones with plausible headers: `int number_of_goals = get_linked_list_number_of_elements(...);` in all three add functions, a local for the element in each `case` of get_reward, and the real members (`car_id`, `track_id`, `challenge_theme_type`) instead of casts. Hundreds of such combinations match, so the exact one is `source uncertain` |
 | model.c `update_super_start` (0x50d160) | 49 instructions, 15 of 26 variables in the wrong slot, the first slot of the frame used by nothing | a pointer to the camera's angle (`float *camera_fov = &CAMERA_FOV(camera);`) and FPU-only locals: `fov = t_value * 30.0f;`, `offset` for the difference of the rpms, `abs_dot`. `start_type` and `index` are locals, `force *= accelerator_position;` its own step. Masked slots had hidden that `dot * SIGN(x)` and `SIGN(x) * dot` differ. In the merged file it first broke 69 functions: extra call-argument locals moved model_suspension_system over the `imul`/shift edge; without them all is right |
+| 3deffect.c `draw_heat_haze` (0x44b1d0) | 189 instructions, eleven variables displaced | `u2 = u1 + column_u;` and `x2 = x1 + column_width;` inside the inner loop, at their first use; `time = time < 1.0f ? time : 1.0f;` on `time` itself, no `fade`; one counter for the first loop and the columns; `offset = -0.5f;` as a local in the polygon; the random number of `next_x` in a local (`source uncertain`: `next_y` has none). The slot model had to create the pieces of split variables in the order of the *declarations* before it found the order; results from before that were wrong |
 
 ## BSS layout model (Watcom C front end)
 
@@ -227,7 +228,7 @@ The open function has every instruction right and only stack slots wrong (the fu
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-## New files of Dec 27 2026: what is still open (2 functions)
+## New files of Dec 27 2026: what is still open (1 function)
 
 In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
 create_font and 3dobjdb.c's loader came after most of these had been given up.
@@ -244,11 +245,6 @@ create_font and 3dobjdb.c's loader came after most of these had been given up.
   top (FR2's line numbers have gaps there), one temp more or less anywhere (with and without savings), locals moved between function and `else` scope, macro forms and casts, and the splits of the forces, limits and products into several statements.
   Evening of Dec 27 2026: 19 displaced variables at best (offline), with FR2's scopes. 900 single changes to the allocator's list, 2,699 single source changes (each judged by 250 natural declaration orders) and some 350 natural shapes gave no signal.
   Probable order of the declarations: FR2's, with the `static_` locals in the order of the `dynamic_` ones (slip_angle, slip_ratio, raw_slip_ratio, raw_slip_angle, combined_slip_ratio, combined_slip_angle), as in the zero initialisations.
-
-### 3deffect.c (object 127, with 3dclip.c in front of it; the border is at 0x44ad50): 28/29
-
-- **`draw_heat_haze`** 0x44b1d0: 189. Eleven displaced (eight at best). In the original `u2` is in the group of the last slots (0x100), `time` and the temp of the first clamp are further in front; in ours it's the reverse. Neutral shapes that were no
-  better: `u2` in the loop or inline, separate variables for the clamped values, a vertex pointer, `while` for `for`.
 
 ### Names and types still to settle
 

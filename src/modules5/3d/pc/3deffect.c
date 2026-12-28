@@ -419,58 +419,59 @@ void update_heat_haze(float delta_time)
 // FUNCTION: 0x44b1d0
 void draw_heat_haze(void)
 {
-	float right_y_offset;
-	RGB_COLOUR vertex_colour;
-	VECTOR screen_position;
-	VECTOR position;
-	float u1;
 	float column_width;
-	RGB_COLOUR specular;
-	float y1;
-	HAZE_VERTEX *vertices;
-	float row_v;
 	VIEWPOINT projection;
-	float column_u;
-	float rhw;
-	float next_x;
-	float v1;
-	float right_v;
-	VERTEX polygon[4];
-	float x;
-	float u;
-	int cosine_index;
-	float time;
-	int column;
-	int columns;
-	int sine_index;
-	float left_u;
-	int row;
-	float x2;
-	RGB_COLOUR colour;
-	float next_y;
-	float left_y_offset;
-	float previous_x;
-	int width;
-	TEXTURE *screen;
-	float right_x_offset;
 	int vertex;
-	float float_width;
-	float previous_y;
-	int height;
-	float u2;
-	float right_u;
-	float left_v;
-	float fade;
-	float y;
-	float left_x_offset;
-	float z;
-	float row_height;
-	float float_height;
+	float previous_x;
 	float x1;
-	float v;
+	float next_y;
+	float right_y_offset;
+	float y1;
+	float z;
+	float float_height;
+	float time;
+	int height;
+	RGB_COLOUR specular;
+	float u2;
+	float row_v;
+	float left_u;
+	float left_v;
+	float previous_y;
+	int cosine_index;
+	TEXTURE *screen;
+	float x2;
+	float x;
+	float row_height;
+	int columns;
 	int alpha;
+	RGB_COLOUR colour;
+	VECTOR position;
+	HAZE_VERTEX *vertices;
+	float left_x_offset;
+	RGB_COLOUR vertex_colour;
+	int row;
+	float u;
 	float texture_u;
+	float column_u;
+	float y;
+	float rhw;
+	int number_x;
+	float u1;
+	int sine_index;
+	VECTOR screen_position;
+	float v1;
 	float texture_v;
+	float v;
+	float right_v;
+	float left_y_offset;
+	float right_u;
+	VERTEX polygon[4];
+	int loop;
+	float right_x_offset;
+	float next_x;
+	float float_width;
+	int width;
+	float offset;
 
 	if (!haze_render_target_surface)
 		return;
@@ -539,10 +540,10 @@ void draw_heat_haze(void)
 	vertex_colour.a = alpha;
 	sine_index = heat_haze_sine_index;
 	cosine_index = heat_haze_cosine_index;
-	for (row = 0; row <= HAZE_ROWS; row++)
+	for (loop = 0; loop <= HAZE_ROWS; loop++)
 	{
-		heat_haze_u_offsets[row] = heat_haze_sine_table[sine_index];
-		heat_haze_v_offsets[row] = heat_haze_cosine_table[sine_index];		/* the original uses the wrong index here */
+		heat_haze_u_offsets[loop] = heat_haze_sine_table[sine_index];
+		heat_haze_v_offsets[loop] = heat_haze_cosine_table[sine_index];		/* the original uses the wrong index here */
 		sine_index++;
 		if (sine_index >= HAZE_SINE_STEPS)
 			sine_index = 0;
@@ -552,35 +553,34 @@ void draw_heat_haze(void)
 	}
 	vertices = lock_d3d_vertex_buffer(heat_haze_vertices, 0, 0, 1);
 	vertex = 0;
-	for (column = 0; column < columns; column++)
+	for (loop = 0; loop < columns; loop++)
 	{
 		x1 = x;
-		row = 0;
-		x2 = x + column_width;
 		y1 = y;
 		u1 = u;
-		u2 = u + column_u;
 		v1 = v;
-		for (; row <= HAZE_ROWS; row++)
+		for (row = 0; row <= HAZE_ROWS; row++)
 		{
 			time = row * 3.0f / HAZE_ROWS;
-			fade = *(int *)&time < 0x3f800000 ? time : 1.0f;
+			time = time < 1.0f ? time : 1.0f;
 			previous_x = heat_haze_u_offsets[row];
-			next_x = (RANDOM_NUMBER() - 0x4000) / 16384.0f * 0.5f + heat_haze_sine_table[sine_index];
-			left_x_offset = fade * previous_x * heat_haze_strength * 0.8f;
-			right_x_offset = fade * next_x * heat_haze_strength * 0.8f;
+			number_x = RANDOM_NUMBER();		/* source uncertain (docs/uncertain-matches.md): next_y below has no such local */
+			next_x = (number_x - 0x4000) / 16384.0f * 0.5f + heat_haze_sine_table[sine_index];
+			left_x_offset = time * previous_x * heat_haze_strength * 0.8f;
+			right_x_offset = time * next_x * heat_haze_strength * 0.8f;
 			sine_index++;
 			if (sine_index >= HAZE_SINE_STEPS)
 				sine_index = 0;
 			previous_y = heat_haze_v_offsets[row];
 			next_y = (RANDOM_NUMBER() - 0x4000) / 16384.0f * 0.5f + heat_haze_cosine_table[cosine_index];
-			left_y_offset = fade * previous_y * heat_haze_strength * 0.8f;
-			right_y_offset = fade * next_y * heat_haze_strength * 0.8f;
+			left_y_offset = time * previous_y * heat_haze_strength * 0.8f;
+			right_y_offset = time * next_y * heat_haze_strength * 0.8f;
 			cosine_index++;
 			if (cosine_index >= HAZE_COSINE_STEPS)
 				cosine_index = 0;
 			left_u = u1 + left_x_offset;
 			left_v = v1 + left_y_offset;
+			u2 = u1 + column_u;
 			right_u = u2 + right_x_offset;
 			right_v = v1 + right_y_offset;
 			left_u = MAX(left_u, 0.0f);
@@ -595,6 +595,7 @@ void draw_heat_haze(void)
 			vertices[vertex].v = left_v / height;
 			vertices[vertex].colour = vertex_colour;
 			vertex++;
+			x2 = x1 + column_width;
 			vertices[vertex].x = x2;
 			vertices[vertex].y = y1;
 			vertices[vertex].z = z;
@@ -603,10 +604,10 @@ void draw_heat_haze(void)
 			vertices[vertex].v = right_v / height;
 			vertices[vertex].colour = vertex_colour;
 			vertex++;
-			y1 += row_height;
-			v1 += row_v;
 			heat_haze_u_offsets[row] = next_x;
 			heat_haze_v_offsets[row] = next_y;
+			y1 += row_height;
+			v1 += row_v;
 		}
 		x += column_width;
 		u += column_u;
@@ -644,25 +645,26 @@ void draw_heat_haze(void)
 	specular.g = 0;
 	specular.b = 0;
 	specular.a = 0xff;
-	polygon[0].i = -0.5f;
-	polygon[0].j = -0.5f;
+	offset = -0.5f;
+	polygon[0].i = offset;
+	polygon[0].j = offset;
 	polygon[0].q = rhw;
 	polygon[0].u = 0.0f;
 	polygon[0].v = 0.0f;
 	polygon[0].next_vertex = &polygon[1];
-	polygon[1].i = float_width + -0.5f;
-	polygon[1].j = -0.5f;
+	polygon[1].i = float_width + offset;
+	polygon[1].j = offset;
 	polygon[1].q = rhw;
 	polygon[1].u = 1.0f;
 	polygon[1].v = 0.0f;
 	polygon[1].next_vertex = &polygon[2];
 	polygon[2].i = polygon[1].i;
-	polygon[2].j = float_height + -0.5f;
+	polygon[2].j = float_height + offset;
 	polygon[2].q = rhw;
 	polygon[2].u = 1.0f;
 	polygon[2].v = 1.0f;
 	polygon[2].next_vertex = &polygon[3];
-	polygon[3].i = -0.5f;
+	polygon[3].i = offset;
 	polygon[3].j = polygon[2].j;
 	polygon[3].q = rhw;
 	polygon[3].u = 0.0f;

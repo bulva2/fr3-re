@@ -7051,7 +7051,7 @@ address,name,kind,first seen
 0x0058f39c,_data_58f39c,data,src\unnamed\at428fc0.c
 0x0058f3a0,_data_58f3a0,data,src\unnamed\at428fc0.c
 0x0058f3a4,_transition_drawn,data,src\modules5\graphics\pc\dispanim.c
-0x0058f3a8,_random_number_seed,data,src\modules5\maths\random.c
+0x0058f3a8,_random_number_seed,data,src\modules5\3d\pc\3deffect.c
 0x0058f3ac,_file_tag_system_initialised,data,src\modules5\misc\file_tag.c
 0x0058f3b0,_file_tag_memory_pool,data,src\modules5\misc\file_tag.c
 0x0058f3b4,_system_tag_strings,data,src\modules5\misc\file_tag.c

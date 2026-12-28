@@ -1618,7 +1618,7 @@ address,size,name,status,score
 0x0044af50,381,create_heat_haze_textures,matching,100.00
 0x0044b0d0,93,release_heat_haze_textures,matching,100.00
 0x0044b130,145,update_heat_haze,matching,100.00
-0x0044b1d0,2857,draw_heat_haze,nonmatching,70.46
+0x0044b1d0,2857,draw_heat_haze,matching,100.00
 0x0044bd00,15,set_heat_haze_strength,matching,100.00
 0x0044bd10,15,set_heat_haze_depth,matching,100.00
 0x0044bd20,192,create_depth_of_field_textures,matching,100.00

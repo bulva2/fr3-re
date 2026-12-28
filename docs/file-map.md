@@ -146,7 +146,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 125 | `445600-447c5e` | 31 | 31 | ? | modules5/3d/pc/3dflares.c |
 | 126 | `447c60-448c34` | 7 | 7 | ? | modules5/3d/pc/3dshadow.c |
 | 126b | `448c50-4493a9` | 13 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c |
-| 127 | `4493b0-44d6d6` | 39 | 38 | ? | modules5/3d/pc/3dclip.c, modules5/3d/pc/3deffect.c |
+| 127 | `4493b0-44d6d6` | 39 | 39 | ? | modules5/3d/pc/3dclip.c, modules5/3d/pc/3deffect.c |
 | 128 | `44d6e0-44dde0` | 8 | 8 | ? | unnamed/speedstr.c |
 | 128b | `44dde0-44e0a6` | 6 | 6 | ? | unnamed/lines3d.c |
 | 129 | `44e0b0-44f772` | 11 | 11 | ? | modules5/3d/pc/effwrap.c |
