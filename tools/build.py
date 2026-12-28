@@ -1,9 +1,11 @@
-"""Build build/fr3.exe from source: compile src/**/*.c and link/*.c, link with Watcom's wlink. The original exe isn't used.
+"""Build build/fr3.exe from source: compile src/**/*.c and link/*.c (as libraries), link with Watcom's wlink. The original exe isn't used.
 Usage: python tools/build.py"""
 import csv, os, re, shutil, subprocess, sys, time
 import match
 
 ROOT, W, OUT = match.ROOT, match.W, match.ROOT / 'build'
+# Libraries, as in the original: an object file would put its data in front of the C library's
+DIRECTX = ['dxguid', 'strmiids', 'dinput8']
 
 
 def imports(objects):
@@ -31,11 +33,16 @@ def main():
     (OUT / 'fr3.exe').unlink(missing_ok=True)
 
     sources = [p for p in (ROOT / 'src').rglob('*.c') if not any(x.startswith('_tmp') for x in p.parts)]
-    sources = sorted(sources, key=link_order) + sorted((ROOT / 'link').glob('*.c'))
-    print(f'Compiling {len(sources)} files...')
-    objects = match.parallel(match.compile_c, sources)
+    sources = sorted(sources, key=link_order)
+    directx = [ROOT / 'link' / f'{name}.c' for name in DIRECTX]
+    print(f'Compiling {len(sources) + len(directx)} files...')
+    objects = match.parallel(match.compile_c, sources + directx)
     for i, (src, obj) in enumerate(zip(sources, objects)):
         (OUT / 'obj' / f'{i:03}_{src.stem}.obj').write_bytes(obj)
+    for name, obj in zip(DIRECTX, objects[len(sources):]):
+        (OUT / 'obj' / f'{name}.obj').write_bytes(obj)
+        subprocess.run([str(W / 'binnt' / 'wlib.exe'), '-q', '-b', '-c', '-n', f'{name}.lib', f'+{name}.obj'], cwd=OUT / 'obj',
+                       stdin=subprocess.DEVNULL, check=True)
 
     print('Linking...')
     libs = [W / 'lib386' / 'nt' / 'clib3r.lib', W / 'lib386' / 'math387r.lib']
@@ -43,7 +50,7 @@ def main():
         'format windows nt', 'runtime windows=4.0', 'name fr3.exe',
         'option quiet, caseexact, nodefaultlibs, stack=128000, map=fr3.map',
         *(f"file 'obj\\{i:03}_{src.stem}.obj'" for i, src in enumerate(sources)),
-        *(f"library '{lib}'" for lib in libs), *imports([*objects, *(lib.read_bytes() for lib in libs)]), '']))
+        *(f"library '{lib}'" for lib in libs), *(f"library 'obj\\{name}.lib'" for name in DIRECTX), *imports([*objects, *(lib.read_bytes() for lib in libs)]), '']))
     r = subprocess.run([str(wlink), '@fr3.lnk'], cwd=OUT, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors='replace')
     print((r.stdout + r.stderr).strip(), end='\n' if (r.stdout + r.stderr).strip() else '')
     if r.returncode or not (OUT / 'fr3.exe').exists():

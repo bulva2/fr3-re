@@ -1196,7 +1196,11 @@ Worked:
   by that order too. **A random number of its own for each component is a macro's argument** (`VECTOR_SCALE(offset, up_part, RANDOM_FLOAT() * 0.1f)`): then the statements around it are macros as well, so write the whole function that way first.
 
 - **Linked exe, Dec 28 2026:** the linker lays CONST, CONST2, _DATA and _BSS out object by object, so `python tools/datamap.py [segment]`
-  shows gaps (variables nothing reads, or of an unknown owner: one of the two neighbours or an object between them) and overlaps (a wrong owner, struct or `const`) that match.py can't see. Run it after moving a variable: a wrong array size shows only there. A data-only file
+  shows gaps (variables nothing reads, or of an unknown owner: one of the two neighbours or an object between them) and overlaps (a wrong owner, struct or `const`) that match.py can't see. Run it after moving a variable: a wrong array size shows only there.
+- **DirectX data, Dec 28 2026** (`link/dxguid.c`, `strmiids.c`, `dinput8.c`): Microsoft's static libraries, every id in the original's order, byte for byte equal. They must be linked as *libraries* (build.py makes them with
+  wlib): as object files their segment comes before the C library's. `#pragma data_seg("X", "DATA")` gives a segment and class of its own; `-zc -nt=X` puts constant tables in a code segment behind `_TEXT`.
+  The runtime library links in the original's module order up to 0x53b370, then `excptwnt` differs: the original's is 0x540 bytes and loads `GetActiveWindow` from USER32.DLL by name, 11.0c's `clib3r.lib` has
+  a longer one. So the original's `clib3r.lib` isn't exactly ours; it shifts the code behind it by 0x280 and DGROUP's end by 0x114. A data-only file
   gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
 - **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:
   move externs from above the globals to below them until every address fits. A gap of several unused ints is several variables, not an array (8 and 16 bytes are another size class),
