@@ -43,6 +43,7 @@ void add_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn, void *data)
 			ERROR("Unable to add an asynchronous file update function - it already exists");
 		}
 	}
+
 	i = 0;
 	while (asynchronous_file_updates[i].fn != NULL)
 	{
@@ -73,6 +74,7 @@ void remove_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn)
 			removed++;
 		}
 	}
+
 	if (removed < 1)
 	{
 #line 122

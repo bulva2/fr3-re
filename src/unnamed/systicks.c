@@ -56,11 +56,13 @@ int initialise_system_ticks(void)
 
 	system_ticks = 0;
 	number_of_system_timers = 0;
+
 	for (i = 0; i < MAX_SYSTEM_TIMERS; i++)
 	{
 		system_timers[i].used = 0;
 		system_timers[i].id = 0;
 	}
+
 	add_shutdown_function(deinitialise_system_ticks);
 	add_message_handler(WM_TIMER, system_ticks_message_handler);
 	timeGetDevCaps(&caps, sizeof(caps));
@@ -85,6 +87,7 @@ void deinitialise_system_ticks(void)
 			system_timers[i].id = 0;
 		}
 	}
+
 	timeEndPeriod(10);
 	if (tick_timer)
 	{
@@ -99,11 +102,13 @@ UINT create_system_timer(UINT delay, UINT resolution, SYSTEM_TIMER_FUNCTION func
 	int i, found;
 
 	found = 0;
+
 	for (i = 0; i < MAX_SYSTEM_TIMERS && !found; i++)
 	{
 		if (!system_timers[i].used)
 			found = 1;
 	}
+
 	if (!found)
 		return 0;
 	system_timers[i].id = timeSetEvent(delay, resolution, system_timer_callback, (DWORD)function, TIME_PERIODIC);
@@ -120,11 +125,13 @@ int destroy_system_timer(void)
 	int i, found;
 
 	found = 0;
+
 	for (i = 0; i < number_of_system_timers && !found; i++)
 	{
 		if (system_timers[i].used && system_timers[i].id)
 			found = 1;
 	}
+
 	if (!found)
 		return 0;
 	timeKillEvent(system_timers[i].id);

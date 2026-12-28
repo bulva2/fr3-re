@@ -87,24 +87,32 @@ char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, cha
 	scene = get_object_3d_scene_ptr(scene_id);
 	if (scene->is_simple_object)
 		return memory_ptr;
+
 	for (count = 0; count < MAXIMUM_SUB_OBJECT_INDICES; count++)
 		sub_object_index_count[count] = 0;
+
 	for (index = 0; index < scene->number_of_sub_object_indices; index++)
 		sub_object_index_count[scene->sub_object_indices[index].sub_object_index]++;
+
 	for (count = 0; count < scene->number_of_sub_objects; count++)
 		scene->hierarchy.sub_objects[count].is_static_sub_object = 0;
+
 	for (index = 0; index < scene->number_of_sub_object_indices; index++)
 		scene->hierarchy.sub_objects[index].is_static_sub_object = 1;
+
 	for (count = 0; count < scene->number_of_sub_objects; count++)
 		count_named_sub_objects(&scene->hierarchy.sub_objects[count]);
+
 	total_sub_object_indices = 0;
 	number_of_unique_indices = 0;
+
 	for (index = 0; index < MAXIMUM_SUB_OBJECT_INDICES; index++)
 	{
 		total_sub_object_indices += sub_object_index_count[index];
 		if (sub_object_index_count[index])
 			number_of_unique_indices++;
 	}
+
 	if (number_of_unique_indices && memory_ptr)
 	{
 		number_of_sub_object_table_entries = number_of_unique_indices;
@@ -115,6 +123,7 @@ char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, cha
 		scene->number_of_sub_object_table_entries = number_of_unique_indices;
 		memory_ptr += total_sub_object_indices * sizeof(OBJECT_3D_DATABASE_ENTRY *);
 		scene->sub_object_indices_table = current_sub_object_table;
+
 		for (index = 0; index < MAXIMUM_SUB_OBJECT_INDICES; index++)
 		{
 			if (sub_object_index_count[index])
@@ -127,12 +136,14 @@ char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, cha
 				offset++;
 			}
 		}
+
 		for (index = 0; index < scene->number_of_sub_object_indices; index++)
 		{
 			int idx = scene->sub_object_indices[index].sub_object_index;
 
 			add_sub_object_index_to_table(idx, &scene->hierarchy.sub_objects[scene->sub_object_indices[index].object_index]);
 		}
+
 		for (count = 0; count < scene->number_of_sub_objects; count++)
 			populate_table_with_named_sub_objects(&scene->hierarchy.sub_objects[count]);
 	}
@@ -188,6 +199,7 @@ int recurse_set_scene_sub_object_visibility(OBJECT_3D_DATABASE_ENTRY *sub_object
 
 	for (count = 0; count < sub_object->number_of_sub_objects; count++)
 		visibility += recurse_set_scene_sub_object_visibility(&sub_object->sub_objects[count]);
+
 	if (visibility || ((OBJECT_3D_ID_BITS *)&sub_object->geometry_id)->index)
 		sub_object->default_visibility = 1;
 	else
@@ -314,8 +326,10 @@ void recurse_initialise_sub_scene_bounding_box(OBJECT_3D_DATABASE_ENTRY *sub_obj
 	scene_bounds.xmax = MAX(scene_bounds.xmax, rotated_bounds.xmax);
 	scene_bounds.ymax = MAX(scene_bounds.ymax, rotated_bounds.ymax);
 	scene_bounds.zmax = MAX(scene_bounds.zmax, rotated_bounds.zmax);
+
 	for (count = 0; count < sub_object->number_of_sub_objects; count++)
 		recurse_initialise_sub_scene_bounding_box(&sub_object->sub_objects[count]);
+
 	scene_position = old_scene_position;
 	memcpy(&scene_rotation, &old_scene_rotation, sizeof(VIEWPOINT));
 	contributes_to_collision = old_contributes_to_collision;
@@ -385,6 +399,7 @@ void rotate_sub_scene_boundaries(OBJECT_3D_BOUNDS *results, object_3d_id_number 
 	cube_points[7].y = source->ymax;
 	cube_points[7].z = source->zmax;
 	cube_points[7].w = 1.0f;
+
 	for (count = 0; count < 8; count++)
 	{
 		VECTOR point;
@@ -396,12 +411,14 @@ void rotate_sub_scene_boundaries(OBJECT_3D_BOUNDS *results, object_3d_id_number 
 		cube_points[count].w = point.w;
 		cube_points[count].w = 1.0f;
 	}
+
 	results->xmin = cube_points[0].x;
 	results->xmax = cube_points[0].x;
 	results->ymin = cube_points[0].y;
 	results->ymax = cube_points[0].y;
 	results->zmin = cube_points[0].z;
 	results->zmax = cube_points[0].z;
+
 	for (count = 1; count < 8; count++)
 	{
 		results->xmin = MIN(results->xmin, cube_points[count].x);
@@ -420,10 +437,13 @@ void count_named_sub_objects(OBJECT_3D_DATABASE_ENTRY *sub_scene)
 
 	for (count = 0; count < sub_scene->number_of_sub_objects; count++)
 		sub_scene->sub_objects[count].is_static_sub_object = 0;
+
 	for (count = 0; count < sub_scene->number_of_sub_object_indices; count++)
 		sub_scene->sub_objects[count].is_static_sub_object = 1;
+
 	for (count = 0; count < sub_scene->number_of_sub_object_indices; count++)
 		sub_object_index_count[sub_scene->sub_object_indices[count].sub_object_index]++;
+
 	for (count = 0; count < sub_scene->number_of_sub_objects; count++)
 		count_named_sub_objects(&sub_scene->sub_objects[count]);
 }
@@ -439,6 +459,7 @@ void populate_table_with_named_sub_objects(OBJECT_3D_DATABASE_ENTRY *object)
 
 		add_sub_object_index_to_table(index, &object->sub_objects[object->sub_object_indices[count].object_index]);
 	}
+
 	for (count = 0; count < object->number_of_sub_objects; count++)
 		populate_table_with_named_sub_objects(&object->sub_objects[count]);
 }
@@ -457,6 +478,7 @@ void add_sub_object_index_to_table(int index, OBJECT_3D_DATABASE_ENTRY *object)
 			return;
 		}
 	}
+
 #line 765 "\modules5\3d\3dsubobj.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	error_printf("Unable to find sub object index in table");
@@ -487,6 +509,7 @@ SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SE
 	scene_result = NULL;
 	scene = get_object_3d_scene_ptr(search->search_object->scene_id);
 	table = scene->sub_object_indices_table;
+
 	for (table_index = 0; table_index < scene->number_of_sub_object_table_entries; table_index++)
 	{
 		if (table[table_index].index == search_index)
@@ -496,6 +519,7 @@ SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SE
 			break;
 		}
 	}
+
 	if (!scene_result)
 	{
 		search->object_scene = NULL;
@@ -533,6 +557,7 @@ SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_
 	scene_parent = parent_search->object_scene;
 	table = scene->sub_object_indices_table;
 	scene_result = NULL;
+
 	for (table_index = 0; table_index < scene->number_of_sub_object_table_entries && !scene_result; table_index++)
 	{
 		if ((unsigned int)search->sub_object_id >> 16 == table[table_index].index)
@@ -550,10 +575,12 @@ SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_
 					search_depth--;
 				}
 			}
+
 			if (search_depth)
 				scene_result = NULL;
 		}
 	}
+
 	if (!scene_result)
 	{
 		search->object_scene = NULL;
@@ -606,6 +633,7 @@ OBJECT_3D_SUB_INSTANCE *get_sub_object_from_sub_scene(object_3d_id_number scene_
 	}
 	offset = sub_scenes[number_of_sub_scenes - 1] - scene->hierarchy.sub_objects;
 	sub_objects_ptr = object->sub_objects;
+
 	for (count = 0; count < offset; count++)
 	{
 		if (scene->hierarchy.sub_objects[count].is_static_sub_object)
@@ -613,12 +641,15 @@ OBJECT_3D_SUB_INSTANCE *get_sub_object_from_sub_scene(object_3d_id_number scene_
 		else
 			sub_objects_ptr += sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
 	}
+
 	sub_object = (OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr;
 	this_scene = sub_scenes[number_of_sub_scenes - 1];
+
 	for (sub_count = number_of_sub_scenes - 2; sub_count >= 0; sub_count--)
 	{
 		offset = sub_scenes[sub_count] - this_scene->sub_objects;
 		sub_objects_ptr = sub_object->sub_objects;
+
 		for (count = 0; count < offset; count++)
 		{
 			if (this_scene->sub_objects[count].is_static_sub_object)
@@ -626,8 +657,10 @@ OBJECT_3D_SUB_INSTANCE *get_sub_object_from_sub_scene(object_3d_id_number scene_
 			else
 				sub_objects_ptr += sizeof(OBJECT_3D_UNNAMED_SUB_INSTANCE);
 		}
+
 		sub_object = (OBJECT_3D_SUB_INSTANCE *)sub_objects_ptr;
 		this_scene = sub_scenes[sub_count];
 	}
+
 	return (OBJECT_3D_SUB_INSTANCE *)sub_object;
 }

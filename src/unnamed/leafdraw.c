@@ -58,6 +58,7 @@ void create_leaf_buffers(void)
 	int loop;
 
 	leaf_buffer_index = 0;
+
 	for (loop = 0; loop < NUMBER_OF_LEAF_BUFFERS; loop++)
 		leaf_buffers[loop] = create_d3d_vertex_buffer(MAXIMUM_LEAF_VERTICES * sizeof(LEAF_VERTEX), 0x208, LEAF_VERTEX_FORMAT, 0);
 }
@@ -129,6 +130,7 @@ void draw_leaf_system(LEAF_SYSTEM *system)
 	leaf_vertex = lock_d3d_vertex_buffer(leaf_buffers[leaf_buffer_index], 0, 0, 1);
 	view_position = visual_3d_vp->position;
 	number_of_quads = 0;
+
 	for (loop = 0; loop < NUMBER_OF_LEAF_PHASES; loop++)
 	{
 		angle = loop * 0.5f + system->time * 2.0f;
@@ -157,7 +159,9 @@ void draw_leaf_system(LEAF_SYSTEM *system)
 		corners_3[loop].y += -sine * LEAF_SIZE;
 		corners_4[loop].y = corners_4[loop].y + -sine * LEAF_SIZE;
 	}
+
 	system_alpha = system->alpha;
+
 	for (loop = 0; loop < system->number_of_leaves; loop++)
 	{
 		if (system->leaves[loop].active == 1)
@@ -282,6 +286,7 @@ void draw_leaf_system(LEAF_SYSTEM *system)
 			number_of_quads++;
 		}
 	}
+
 	unlock_d3d_vertex_buffer(leaf_buffers[leaf_buffer_index]);
 	leaf_vertex = NULL;
 	if (number_of_quads > 0)

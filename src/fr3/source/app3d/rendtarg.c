@@ -46,6 +46,7 @@ void initialise_application_sector_scan_table(void)
 		for (visual_range = 0; visual_range < NUM_VISUAL_RANGES; visual_range++)
 			for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 				application_sector_scan_table[num_players][visual_range][render_target] = 0;
+
 	application_sector_scan_table[0][0][RENDER_TARGET_MAIN] = 6;
 	application_sector_scan_table[0][0][RENDER_TARGET_MIRROR] = 2;
 	application_sector_scan_table[0][0][RENDER_TARGET_ENVMAP] = 2;
@@ -227,6 +228,7 @@ void update_application_render_targets(void)
 	int render_target;
 
 	application_main_render_target_count = 0;
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
@@ -234,6 +236,7 @@ void update_application_render_targets(void)
 		if (render_info->valid && render_info->drawable)
 			application_main_render_target_count++;
 	}
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{

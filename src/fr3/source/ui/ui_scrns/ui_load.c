@@ -84,6 +84,7 @@ int draw_loading_screen(void)
 		draw_texture_graphic_virtual(0.0f, 0.0f, 1.0f, 1.0f, loading_screen_background, sys_col_white);
 		get_texture_graphic_source_virtual_dimensions(loading_screen_lit_bar, &bar_width, &bar_height, 1);
 		x = LOADING_BAR_X;
+
 		for (i = 0; i < NUMBER_OF_LOADING_BARS; i++)
 		{
 			float t;
@@ -113,6 +114,7 @@ int draw_loading_screen(void)
 			}
 			x += bar_width;
 		}
+
 		if (loading_screen_show_text && get_font_type_loaded(2) && get_language_database_initialised())
 		{
 			wchar_t *text;

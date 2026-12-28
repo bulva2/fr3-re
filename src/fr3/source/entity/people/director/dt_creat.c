@@ -66,6 +66,7 @@ void create_director_object_cameras(ENTITY *director, int object, int sub_type, 
 
 	scene = get_object_3d_scene_ptr(object);
 	db = get_object_3d_database(object);
+
 	for (i = 0; i < scene->number_of_cameras; i++)
 	{
 		int index = scene->cameras[i].camera_index;

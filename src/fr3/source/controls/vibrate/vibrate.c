@@ -84,6 +84,7 @@ void initialise_vibration_system(void)
 
 	for (i = 0; i < NUMBER_OF_CONTROLLERS; i++)
 		set_vibration_enabled(i, 1);
+
 	vibration_pool = safe_malloc_aligned_memory(get_game_memory_pool(0x4a), sizeof(VIBRATION) * NUMBER_OF_VIBRATIONS, 0);
 	memset(vibration_pool, 0, sizeof(VIBRATION) * NUMBER_OF_VIBRATIONS);
 	vibration_free_list = vibration_pool;
@@ -127,6 +128,7 @@ void reset_vibrations(void)
 	memset(skid_vibrations, 0, sizeof(skid_vibrations));
 	memset(surface_vibrations, 0, sizeof(surface_vibrations));
 	vibration_free_list = vibration_pool;
+
 	for (i = 0; i < NUMBER_OF_VIBRATIONS; i++)
 	{
 		if (i < NUMBER_OF_VIBRATIONS - 1)
@@ -134,7 +136,9 @@ void reset_vibrations(void)
 		if (i > 1)
 			vibration_free_list[i].prev = &vibration_free_list[i - 1];
 	}
+
 	playing_vibrations = 0;
+
 	for (i = 0; i < NUM_RUMBLE_TYPES; i++)
 		for (j = 0; j < NUMBER_OF_CONTROLLERS; j++)
 			vibration_types[i].active[j] = 0;
@@ -327,6 +331,7 @@ void update_vibrations(void)
 				&& type->steps[i].strength > force[vibration->controller])
 				force[vibration->controller] = type->steps[i].strength * vibration->strength;
 		}
+
 		vibration->time -= frame_time;
 		if (vibration->time <= 0.0f)
 		{
@@ -448,6 +453,7 @@ void update_car_vibrations(CAR_MODEL *state)
 	}
 	else
 		high_rpm_vibrations[controller] = remove_looping_vibration_from_vibration_list(high_rpm_vibrations[controller]);
+
 	for (wheel = 0; wheel < 4; wheel++)
 	{
 		if (state->gear <= 2)

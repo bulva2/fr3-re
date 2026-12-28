@@ -59,8 +59,10 @@ void draw_ui_scrolling_text(UI_OBJECT *obj, int arg)
 		scroll = text_length * t;
 		position = x - scroll;
 		set_ui_viewport(x, y, x2, y2);
+
 		for (; position < x2; position += text_length + gap_length)
 			draw_text(text, position, y, 0);
+
 		set_ui_viewport(old_x1, old_y1, old_x2, old_y2);
 	}
 }

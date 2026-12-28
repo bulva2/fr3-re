@@ -31,6 +31,7 @@ void add_ui_data_item_to_data_output(UI_DATA_OUTPUT_STRUCT *data_output_ptr, int
 			replace = 1;
 		}
 	}
+
 	data_item = &data_output_ptr->ui_data_array[add_index];
 	data_item->option_enum = option_enum;
 	switch (return_type)

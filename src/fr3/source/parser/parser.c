@@ -39,20 +39,26 @@ void load_difficulty_multipliers(void)
 
 	tag_file_ptr = load_game_tag_memory_file(GAME_POOL_DIFFICULTY, "diffmult\\seconds", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	for (difficulty = 1; difficulty < 4; difficulty++)
 		for (index = 0; index < 2; index++)
 			seconds_out_multipliers[difficulty - 1][index] = get_next_file_float(tag_file_ptr);
+
 	close_game_tag_memory_file(GAME_POOL_DIFFICULTY, tag_file_ptr);
 	tag_file_ptr = load_game_tag_memory_file(GAME_POOL_DIFFICULTY, "diffmult\\skills", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	for (difficulty = 1; difficulty < 4; difficulty++)
 		for (index = 0; index < 3; index++)
 			driving_skills_multipliers[difficulty - 1][index] = get_next_file_float(tag_file_ptr);
+
 	close_game_tag_memory_file(GAME_POOL_DIFFICULTY, tag_file_ptr);
 	tag_file_ptr = load_game_tag_memory_file(GAME_POOL_DIFFICULTY, "diffmult\\timeatta", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	for (difficulty = 1; difficulty < 4; difficulty++)
 		timeattack_multipliers[difficulty - 1] = get_next_file_float(tag_file_ptr);
+
 	close_game_tag_memory_file(GAME_POOL_DIFFICULTY, tag_file_ptr);
 }
 
@@ -179,6 +185,7 @@ float parser_get_time_limit(char *file_name, char *track_name, int difficulty)
 						set_error_location(__FILE__, __LINE__, 0);
 						error_printf("Found two track entries %s with the same name in %s", track_name, file_name);
 					}
+
 					for (loop = 1; loop < 4; loop++)
 					{
 						found = 1;

@@ -82,6 +82,7 @@ void load_director_viewport_config(ENTITY *director, TAG_MEMORY_FILE *file_ptr, 
 		int number;
 
 		get_next_file_enum(file_ptr, director_viewport_aspect_ratio_type_names, 3);
+
 		for (number = 0; number < 2; number++)
 		{
 			int player;

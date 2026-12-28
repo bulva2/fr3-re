@@ -68,12 +68,15 @@ void destroy_linked_list(LINKED_LIST *linked_list)
 	LINKED_LIST_ELEMENT *list_element;
 
 	set_linked_list_allowed_to_edit_flag(linked_list, 1);
+
 	for (list_element = linked_list->first_element; list_element; list_element = linked_list->first_element)
 		destroy_linked_list_element(list_element);
+
 	if (linked_list->number_of_premalloced_elements > 0)
 	{
 		int loop;
 		int element_size = linked_list->element_size + sizeof(LINKED_LIST_ELEMENT);
+
 		for (loop = 0; loop < linked_list->number_of_premalloced_elements; loop++)
 		{
 			if (linked_list->premalloced_elements[loop * element_size])
@@ -82,6 +85,7 @@ void destroy_linked_list(LINKED_LIST *linked_list)
 				ERROR1("Premalloced element %d still in use in list", loop);
 			}
 		}
+
 		linked_list->number_of_premalloced_elements = 0;
 		safe_free(linked_list_memory_pool, linked_list->premalloced_elements);
 		linked_list->premalloced_elements = NULL;
@@ -261,6 +265,7 @@ LINKED_LIST_ELEMENT *get_linked_list_element_from_id(LINKED_LIST *linked_list, i
 		if (element_id == list_element->element_id)
 			return list_element;
 	}
+
 	return NULL;
 }
 
@@ -274,6 +279,7 @@ LINKED_LIST_ELEMENT *get_safe_linked_list_element_from_id(LINKED_LIST *linked_li
 		if (element_id == list_element->element_id)
 			return list_element;
 	}
+
 	return NULL;
 }
 
@@ -287,6 +293,7 @@ LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list,
 		if ((void *)(list_element + 1) == data_ptr)
 			return list_element;
 	}
+
 	return NULL;
 }
 

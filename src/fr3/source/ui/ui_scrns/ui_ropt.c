@@ -84,6 +84,7 @@ void initialise_ui_race_options_screens(void)
 		race_options_highlighted_function);
 	fn_set_ui_object_font_colour_start[race_options_race_button->type](race_options_race_button, 0xd8, 0xea, 0xf2, 0xa4);
 	fn_set_ui_object_font_colour_end[race_options_race_button->type](race_options_race_button, 0xd8, 0xea, 0xf2, 0xff);
+
 	for (i = 1; i < NUM_RACE_OPTIONS; i++)
 	{
 		race_option_buttons[i] = get_ui_object(race_options_screen, race_option_names[i]);
@@ -162,6 +163,7 @@ void race_options_update(void)
 
 	game_type = get_gameflow_next_race_setup()->gameplay_type;
 	mode = get_gameflow_gameflow_type();
+
 	for (i = 1; i < NUM_RACE_OPTIONS; i++)
 	{
 		int disabled = 1;

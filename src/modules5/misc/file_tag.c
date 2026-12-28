@@ -55,6 +55,7 @@ void initialise_file_tag_system(void)
 	int loop;
 
 	file_tag_memory_pool = create_memory_pool("File tag system");
+
 	for (loop = 0; loop < NUM_FILE_TAG_DATABASE_TYPES; loop++)
 	{
 		file_tag_database_array[loop].database_enum = loop;
@@ -62,6 +63,7 @@ void initialise_file_tag_system(void)
 		file_tag_database_array[loop].last_valid_index = 0;
 		file_tag_database_array[loop].tag_strings = NULL;
 	}
+
 	file_tag_system_initialised = 1;
 	initialise_file_tag_database(FILE_TAG_SYSTEM_DATABASE, FILE_TAG_INVALID, FILE_TAG_UNKNOWN, system_tag_strings);
 }
@@ -73,6 +75,7 @@ void deinitialise_file_tag_system(void)
 
 	for (database_loop = 0; database_loop < NUM_FILE_TAG_DATABASE_TYPES; database_loop++)
 		deinitialise_file_tag_database(database_loop);
+
 	file_tag_system_initialised = 0;
 }
 

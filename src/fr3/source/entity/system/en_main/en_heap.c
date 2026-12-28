@@ -19,6 +19,7 @@ void reset_entity_heap(void)
 	int i;
 
 	memset(entities, 0, number_of_entities * sizeof(ENTITY));
+
 	for (i = 0; i < number_of_entities; i++)
 	{
 		if (i < number_of_entities - 1)
@@ -26,6 +27,7 @@ void reset_entity_heap(void)
 		if (i > 0)
 			entities[i].pred = &entities[i - 1];
 	}
+
 	first_free_entity = entities;
 	first_used_entity = 0;
 }

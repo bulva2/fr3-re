@@ -105,5 +105,6 @@ DATABASE_BRAKE *get_database_brake_data(char *name)
 		if (!stricmp(brake_data->name, name))
 			return brake_data;
 	}
+
 	return NULL;
 }

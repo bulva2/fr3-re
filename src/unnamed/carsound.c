@@ -249,12 +249,14 @@ void destroy_car_sounds(void)
 					sound->tyre_instances[type][player] = NULL;
 				}
 			}
+
 			for (player = 0; player < car_sounds.number_of_players; player++)
 			{
 				destroy_sound_group(car_sounds.pool, sound->tyre_groups[type][player]);
 				sound->tyre_groups[type][player] = NULL;
 			}
 		}
+
 		for (type = ENGINE_SAMPLE_TYPE_INVALID + 1; type < NUM_ENGINE_SAMPLE_TYPES; type++)
 		{
 			for (player = 0; player < car_sounds.number_of_players; player++)
@@ -266,14 +268,17 @@ void destroy_car_sounds(void)
 				}
 			}
 		}
+
 		for (player = 0; player < car_sounds.number_of_players; player++)
 		{
 			destroy_sound_group(car_sounds.pool, sound->engine_groups[player]);
 			sound->engine_groups[player] = NULL;
 		}
+
 		safe_free(car_sounds.pool, sound);
 		car_sounds.cars[car] = NULL;
 	}
+
 	car_sounds.number_of_cars = 0;
 }
 
@@ -297,6 +302,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 	SOUND_LISTENER *listener;
 
 	safe_sprintf(bank_name, ENGINE_SOUND_BANK_NAME_LENGTH, car_sound_data->bank);
+
 	for (bank = 0; bank < car_sounds.number_of_engine_banks; bank++)
 	{
 		if (!stricmp(car_sounds.engine_bank_names[bank], bank_name))
@@ -305,6 +311,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 			break;
 		}
 	}
+
 	if (!found)
 	{
 		safe_sprintf(car_sounds.engine_bank_names[car_sounds.number_of_engine_banks], SOUND_NAME_LENGTH, bank_name);
@@ -315,18 +322,21 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 	sound = safe_malloc_aligned_memory(car_sounds.pool, sizeof(CAR_SOUND), 0);
 	memset(sound, 0, sizeof(CAR_SOUND));
 	sound->car_en = car_en;
+
 	for (type = 0; type < NUM_TYRE_SAMPLE_TYPES; type++)
 	{
 		SOUND_ID sample_id;
 
 		for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
 			sound->tyre_groups[type][player] = NULL;
+
 		for (player = 0; player < car_sounds.number_of_players; player++)
 		{
 			listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), player))->listener;
 			sound->tyre_groups[type][player] = create_sound_group(car_sounds.pool, 0, 0);
 			set_sound_group_listener(sound->tyre_groups[type][player], listener);
 		}
+
 		if (CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_PLAYER && CAR_DATA(car_en)->control_type != CAR_CONTROL_TYPE_6 &&
 			(type == TYRE_SAMPLE_TYPE_SKID_GRAVEL || type == TYRE_SAMPLE_TYPE_SQUEAK || type == TYRE_SAMPLE_TYPE_SQUEAL ||
 			type == TYRE_SAMPLE_TYPE_SQUALL))
@@ -336,7 +346,9 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 		{
 			for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
 				sound->tyre_instances[type][player] = NULL;
+
 			sound->tyre_samples[type] = sample_id;
+
 			for (player = 0; player < car_sounds.number_of_players; player++)
 			{
 				sound->tyre_instances[type][player] = create_sound_instance(car_sounds.pool, sound->tyre_groups[type][player],
@@ -344,6 +356,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 				set_sound_instance_user_data(sound->tyre_instances[type][player], (void *)SOUND_BALANCE_TYPE_TYRE);
 			}
 		}
+
 		for (player = 0; player < car_sounds.number_of_players; player++)
 		{
 			set_sound_group_volume(sound->tyre_groups[type][player], 0.0f);
@@ -351,8 +364,10 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 			play_sound_group(sound->tyre_groups[type][player], 1);
 		}
 	}
+
 	for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
 		sound->engine_groups[player] = NULL;
+
 	for (player = 0; player < car_sounds.number_of_players; player++)
 	{
 		listener = DIRECTOR_DATA(get_director_entity(get_session_entity(), player))->listener;
@@ -360,6 +375,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 		set_sound_group_volume_range(sound->engine_groups[player], 5.0f, 125.0f);
 		set_sound_group_listener(sound->engine_groups[player], listener);
 	}
+
 	sample = car_sound_data->samples;
 	while (sample)
 	{
@@ -391,7 +407,9 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 		{
 			for (player = 0; player < MAXIMUM_SOUND_PLAYERS; player++)
 				sound->engine_instances[sample->type][player] = NULL;
+
 			sound->engine_samples[sample->type] = sample_id;
+
 			for (player = 0; player < car_sounds.number_of_players; player++)
 			{
 				sound->engine_instances[sample->type][player] = create_sound_instance(car_sounds.pool, sound->engine_groups[player],
@@ -401,6 +419,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 		}
 		sample = sample->next;
 	}
+
 	for (player = 0; player < car_sounds.number_of_players; player++)
 	{
 		set_sound_group_volume(sound->engine_groups[player], 0.0f);
@@ -408,6 +427,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 		set_sound_group_priority(sound->engine_groups[player], 1.0f);
 		play_sound_group(sound->engine_groups[player], 1);
 	}
+
 	car_sounds.cars[car_sounds.number_of_cars] = sound;
 	car_sounds.number_of_cars++;
 	return sound;
@@ -452,6 +472,7 @@ void update_car_sounds(void)
 		game_type = get_gameflow_gameplay_type();
 	else
 		game_type = 0;
+
 	for (loop = 0; loop < car_sounds.number_of_cars; loop++)
 	{
 		sound = car_sounds.cars[loop];
@@ -604,6 +625,7 @@ void update_car_sounds(void)
 
 					rate = CLAMP(rate, MINIMUM_SOUND_FREQUENCY, MAXIMUM_SOUND_FREQUENCY);
 					instance_volume = CLAMP(volume, 0.0f, 1.0f);
+
 					for (player = 0; player < car_sounds.number_of_players; player++)
 					{
 						if (sound->engine_instances[type][player])
@@ -617,6 +639,7 @@ void update_car_sounds(void)
 				}
 				sample = sample->next;
 			}
+
 			for (i = 0; i < car_sounds.number_of_players; i++)
 			{
 				set_sound_group_position(sound->engine_groups[i], position);
@@ -698,6 +721,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 			rates[type] = 0;
 			counts[type] = 0;
 		}
+
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 		{
 			float slip_rate;
@@ -722,6 +746,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 				surface_type = car_model->physics->collision_points[wheel_loop].surface_type;
 			}
 			slip_rate = slip * 6000.0f;
+
 			for (type = TYRE_SAMPLE_TYPE_INVALID + 1; type < NUM_TYRE_SAMPLE_TYPES; type++)
 			{
 				if (get_sound_id_valid(sound->tyre_samples[type]))
@@ -761,6 +786,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 				}
 			}
 		}
+
 		for (type = TYRE_SAMPLE_TYPE_INVALID + 1; type < NUM_TYRE_SAMPLE_TYPES; type++)
 		{
 			if (get_sound_id_valid(sound->tyre_samples[type]))
@@ -792,6 +818,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 				}
 				if (!get_car_model_moving(car_model))
 					volume = 0.0f;
+
 				for (player = 0; player < car_sounds.number_of_players; player++)
 				{
 					if (sound->tyre_instances[type][player])

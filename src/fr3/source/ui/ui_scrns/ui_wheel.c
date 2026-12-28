@@ -91,6 +91,7 @@ void initialise_ui_wheel_screens(void)
 	fn_set_ui_object_function[wheel_screen->type](wheel_screen, wheel_screen_notify_function);
 	wheel_arrow_left = get_ui_object(wheel_screen, L"LEFT_ARROW");
 	wheel_arrow_right = get_ui_object(wheel_screen, L"RIGHT_ARROW");
+
 	for (i = 1; i < NUM_WHEEL_BUTTONS; i++)
 	{
 		wheel_button_value[i] = 0;
@@ -99,6 +100,7 @@ void initialise_ui_wheel_screens(void)
 		fn_set_ui_object_function[wheel_button[i]->type](wheel_button[i], wheel_select_function);
 		fn_set_ui_object_highlighted_function[wheel_button[i]->type](wheel_button[i], wheel_button_highlighted_function);
 	}
+
 	create_wheel_sliders();
 }
 
@@ -113,6 +115,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 		current_wheel_slider = 0;
 		wheel_player = get_gameflow_controller_options_player_index();
 		wheel_controller_type = get_driver_profile_controller_type(wheel_player);
+
 		for (i = 1; i < NUM_WHEEL_BUTTONS; i++)
 		{
 			switch (i)
@@ -165,6 +168,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 					break;
 			}
 		}
+
 		for (i = 1; i < NUM_WHEEL_BUTTONS; i++)
 		{
 			if (i == WHEEL_BUTTON_VIBRATION || i == WHEEL_BUTTON_PRESSURE)
@@ -178,6 +182,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 			if (is_wheel_slider_button(wheel_button[i]) == 1)
 				update_wheel_slider(&wheel_slider[i], wheel_button_value[i]);
 		}
+
 		set_ui_selected_object(wheel_button[WHEEL_BUTTON_FFENABLED]);
 		if (get_force_feedback_by_guid(get_driver_profile_device_guid(wheel_player)))
 		{
@@ -357,6 +362,7 @@ void update_wheel_screen(void)
 		fn_set_ui_object_drawable[vibration->type](vibration, 0);
 		fn_set_ui_object_drawable[pressure->type](pressure, 0);
 	}
+
 	for (i = 1; i < NUM_WHEEL_BUTTONS; i++)
 	{
 		get_ui_selected_object();
@@ -408,6 +414,7 @@ void update_wheel_screen(void)
 			}
 		}
 	}
+
 	if (!is_wheel_slider_button(get_ui_selected_object()))
 	{
 		set_wheel_arrows(fn_get_ui_object_item_number[get_ui_selected_object()->type](get_ui_selected_object()), 0);
@@ -581,6 +588,7 @@ void create_wheel_sliders(void)
 	int i;
 
 	current_wheel_slider = 0;
+
 	for (i = 1; i < NUM_WHEEL_BUTTONS; i++)
 	{
 		if (i == WHEEL_BUTTON_FFENABLED || i == WHEEL_BUTTON_CALIBRATE || i == WHEEL_BUTTON_PRESSURE || i == WHEEL_BUTTON_VIBRATION)
@@ -591,6 +599,7 @@ void create_wheel_sliders(void)
 		create_wheel_slider_marker(i);
 		update_wheel_slider(&wheel_slider[i], wheel_button_value[i]);
 	}
+
 	current_wheel_slider = 0;
 }
 
@@ -731,6 +740,7 @@ int is_wheel_slider_button(UI_OBJECT *obj)
 			break;
 		}
 	}
+
 	return result;
 }
 

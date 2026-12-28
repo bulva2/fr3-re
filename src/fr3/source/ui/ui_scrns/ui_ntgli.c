@@ -107,8 +107,10 @@ void net_game_list_notify_function(UI_OBJECT *obj, int arg)
 	fn_set_ui_object_text_enum[title->type](title, 0x375);
 	reset_net_game_list_bar();
 	update_net_game_list();
+
 	for (i = 0; i < NUM_GAMES; i++)
 		set_net_game_list_colours(game_list_info[i], 0);
+
 	game_list_selection = 0;
 	set_net_game_list_colours(game_list_info[0], 1);
 	update_net_game_list_info(game_list_info[0]);
@@ -157,6 +159,7 @@ void net_game_list_draw_function(UI_OBJECT *obj, int arg)
 	colour.b = 0;
 	colour.a = 255;
 	thickness = get_screen_height(main_screen) * LINE_THICKNESS;
+
 	for (i = 0; i < NUM_LINES; i++)
 		draw_thick_line(0.0f, game_list_lines[i], width, game_list_lines[i], colour, thickness);
 }
@@ -229,6 +232,7 @@ void set_net_game_list_positions(void)
 		fn_set_ui_object_virtual_y[game_list_info[i]->type](game_list_info[i], y);
 		fn_set_ui_object_colour[game_list_info[i]->type](game_list_info[i], 255, 0, 0, 255);
 	}
+
 	background = get_ui_object(net_game_list_screen, L"MATCH_INFO_BG");
 	fn_set_ui_object_clear[background->type](background, 1);
 	fn_set_ui_object_clear[background->type](background, 0);
@@ -277,9 +281,12 @@ void update_net_game_list(void)
 		number = get_network_session_search_number_of_sessions(search);
 		if (number > NUM_GAMES)
 			number = NUM_GAMES;
+
 		for (i = 0; i < NUM_GAMES; i++)
 			clear_net_game_list_game(game_list_info[i]);
+
 		session = get_network_session_search_first_session(search);
+
 		for (i = 0; i < number; i++)
 		{
 			set_net_game_list_game(i, session);

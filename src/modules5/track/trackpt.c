@@ -140,6 +140,7 @@ void destroy_track_particle_emitters(void)
 			track_particles->emitters[loop] = 0;
 			track_particles->types[loop] = 0;
 		}
+
 		safe_free(track_particle_memory_pool, track_particles->emitters);
 		safe_free(track_particle_memory_pool, track_particles->types);
 		track_particles->emitters = 0;
@@ -160,17 +161,20 @@ void create_track_particle_emitters(void)
 	if (get_particle_system_initialised() && track_particles->scene)
 	{
 		track_particles->number_of_emitters = 0;
+
 		for (loop = 0; loop < track_particles->scene->number_of_objects; loop++)
 		{
 			SCENE *object = get_object_3d_scene_ptr(track_particles->scene->objects[loop].id);
 
 			track_particles->number_of_emitters += object->number_of_objects;
 		}
+
 		track_particles->emitters = safe_malloc_aligned_memory(track_particle_memory_pool, track_particles->number_of_emitters * sizeof(void *), 0);
 		track_particles->types = safe_malloc_aligned_memory(track_particle_memory_pool, track_particles->number_of_emitters * sizeof(void *), 0);
 		memset(track_particles->emitters, 0, track_particles->number_of_emitters * sizeof(void *));
 		memset(track_particles->types, 0, track_particles->number_of_emitters * sizeof(void *));
 		track_particles->number_of_emitters = 0;
+
 		for (index = 0; index < track_particles->scene->number_of_objects; index++)
 		{
 			SCENE *object = get_object_3d_scene_ptr(track_particles->scene->objects[index].id);
@@ -214,6 +218,7 @@ TRACK_PARTICLE_EFFECT *get_track_particle_effect(unsigned int object_number)
 		if (object_number == (unsigned int)track_particle_effects[loop].object_id.number >> 16)
 			return &track_particle_effects[loop];
 	}
+
 	return 0;
 }
 
@@ -252,6 +257,7 @@ void load_track_particle_effects(char *filename)
 			*text = 0;
 		if (!line[0])
 			continue;
+
 		for (loop = 0; loop < number_of_track_particle_commands; loop++)
 		{
 			if (!strncmp(track_particle_commands[loop].name, line, strlen(track_particle_commands[loop].name)))
@@ -260,6 +266,7 @@ void load_track_particle_effects(char *filename)
 				break;
 			}
 		}
+
 		if (loop == number_of_track_particle_commands)
 		{
 #line 466 "\modules5\track\trackpt.c"

@@ -55,6 +55,7 @@ void initialise_ui_net_games_screens(void)
 	net_games_up_arrow = get_ui_object(net_games_screen, L"UPARROW");
 	net_games_arrow_down = get_ui_object(net_games_screen, L"DOWNARROW");
 	net_games_info = get_ui_object(net_games_screen, L"SERVERINFO");
+
 	for (loop = 0; loop < NUM_NET_GAMES_BUTTONS; loop++)
 	{
 		safe_swprintf(text, 32, L"BUTTON%d", loop + 1);
@@ -67,6 +68,7 @@ void initialise_ui_net_games_screens(void)
 				net_games_button_highlighted_function);
 		}
 	}
+
 	net_games_first_session = 0;
 }
 
@@ -125,11 +127,13 @@ void net_games_button_highlighted_function(UI_OBJECT *obj, int arg)
 	int loop;
 
 	fn_get_ui_object_item_number[obj->type](obj);
+
 	for (loop = 0; loop < NUM_NET_GAMES_BUTTONS; loop++)
 	{
 		if (obj == net_games_button[loop])
 			net_games_selected_button = loop;
 	}
+
 	if (arg)
 	{
 		int *direction = (int *)arg;
@@ -179,6 +183,7 @@ void net_games_update_list(void)
 		session = get_network_session_search_next_session(net_games_search, session);
 		count--;
 	}
+
 	for (loop = 0; loop < NUM_NET_GAMES_BUTTONS; loop++)
 	{
 		if (loop + net_games_first_session < net_games_count)

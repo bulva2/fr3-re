@@ -78,6 +78,7 @@ int get_next_unicode_file_tag(TAG_MEMORY_FILE *file_ptr, wchar_t **enum_strings,
 
 		for (i = 1; i < UNICODE_TEXT_LENGTH; i++)
 			text[i - 1] = text[i];
+
 		enum_type = get_enum_from_unicode_string(text, enum_strings, max_enum);
 	}
 	return enum_type;
@@ -103,6 +104,7 @@ int get_enum_from_unicode_string(wchar_t *enum_str, wchar_t **enums_list, int ma
 	for (i = 0; i < max_enum; i++)
 		if (enums_list[i] && !wcscmp(enum_str, enums_list[i]))
 			return i;
+
 	return -1;
 }
 

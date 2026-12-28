@@ -36,6 +36,7 @@ void set_snow_texture(void *texture)
 	int loop;
 
 	snow_texture = texture;
+
 	for (loop = 0; loop < number_of_snow_systems; loop++)
 		snow_systems[loop]->texture = texture;
 }
@@ -47,11 +48,13 @@ void initialise_snow(int number)
 
 	snow_memory_pool = create_memory_pool("Snow effect");
 	number_of_snow_systems = number;
+
 	for (loop = 0; loop < number_of_snow_systems; loop++)
 	{
 		snow_systems[loop] = safe_malloc_aligned_memory(snow_memory_pool, sizeof(SNOW_SYSTEM), 0);
 		snow_systems[loop]->particles = safe_malloc_aligned_memory(snow_memory_pool, NUMBER_OF_SNOWFLAKES * sizeof(SNOW_PARTICLE), 128);
 	}
+
 	snow_initialised = 1;
 	initialise_snow_renderer();
 	initialise_snow_particles();
@@ -63,11 +66,13 @@ void deinitialise_snow(void)
 	int loop;
 
 	deinitialise_snow_renderer();
+
 	for (loop = 0; loop < number_of_snow_systems; loop++)
 	{
 		safe_free(snow_memory_pool, snow_systems[loop]->particles);
 		safe_free(snow_memory_pool, snow_systems[loop]);
 	}
+
 	snow_initialised = 0;
 }
 
@@ -97,6 +102,7 @@ void initialise_snow_particles(void)
 		snow_systems[system]->position.y = 0.0f;
 		snow_systems[system]->position.z = 0.0f;
 		snow_systems[system]->position.w = 0.0f;
+
 		for (loop = 0; loop < NUMBER_OF_SNOWFLAKES; loop++)
 		{
 			angle = RANDOM_FLOAT() * (2.0f * PI);
@@ -156,6 +162,7 @@ void update_snow(int number_of_players, VECTOR **positions, float delta_time)
 				ground_height = positions[player]->y - 3.0f + velocity.y * delta_time * 50.0f * 32.0f;
 			else
 				ground_height = positions[player]->y;
+
 			for (loop = 0; loop < snow->number_of_particles; loop++)
 			{
 				SNOW_PARTICLE *particle = snow->particles + loop;

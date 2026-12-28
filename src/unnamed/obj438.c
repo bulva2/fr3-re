@@ -21,6 +21,7 @@ void insert_session_lap_times_into_highscores(ENTITY *session)
 	if (get_replay_state() == 1 || get_replay_mode() == 3)
 		return;
 	track = (DATABASE_TRACK *)(get_gameflow_current_track_element() + 1);
+
 	for (loop = 0; loop < NUMBER_OF_SESSION_PLAYER_CARS; loop++)
 	{
 		ENTITY *car = ((SESSION_ENTITY *)session->data)->player_cars[loop];

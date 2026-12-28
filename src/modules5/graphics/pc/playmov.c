@@ -571,6 +571,7 @@ void destroy_movie(void)
 			movie_screens[loop] = NULL;
 		}
 	}
+
 	if (movie_media_control)
 		movie_media_control->lpVtbl->Stop(movie_media_control);
 	if (movie_library && movie_graph)
@@ -813,30 +814,37 @@ int update_movie(void)
 		{
 			source = movie_buffer;
 			source += pitch[0] * height[0] * 2;
+
 			for (row = 0; row < height[0]; row++)
 			{
 				memcpy(data[0], source, pitch[0]);
 				data[0] += pitch[0];
 				source += movie_file_pitch;
 			}
+
 			source = movie_buffer;
 			source += pitch[1];
 			source += pitch[1] * height[1] * 2;
+
 			for (row = 0; row < height[1]; row++)
 			{
 				memcpy(data[1], source, pitch[1]);
 				data[1] += pitch[1];
 				source += movie_file_pitch;
 			}
+
 			source = movie_buffer;
+
 			for (row = 0; row < height[2]; row++)
 			{
 				memcpy(data[2], source, pitch[2]);
 				data[2] += pitch[2];
 				source += movie_file_pitch;
 			}
+
 			source = movie_buffer;
 			source += pitch[3];
+
 			for (row = 0; row < height[3]; row++)
 			{
 				memcpy(data[3], source, pitch[3]);
@@ -847,6 +855,7 @@ int update_movie(void)
 		else
 		{
 			source = movie_buffer;
+
 			for (row = 0; row < movie_y_size; row++)
 			{
 				memcpy(data[0], source, movie_file_pitch);

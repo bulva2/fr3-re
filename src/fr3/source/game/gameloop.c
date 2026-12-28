@@ -109,6 +109,7 @@ void gameloop(void)
 
 				gameloop_draw_flag = 1;
 				game_inner_loop(1, 1);
+
 				for (loop = 1; loop < iterations; loop++)
 					game_inner_loop(0, gameloop_draw_flag);
 			}

@@ -44,6 +44,7 @@ void create_sector_entities(void)
 		start = stop;
 		sector_entities[loop] = sector;
 	}
+
 	sectors_initialised = 1;
 }
 
@@ -57,6 +58,7 @@ void destroy_sector_entities(void)
 		destroy_entity(sector_entities[loop]);
 		sector_entities[loop] = 0;
 	}
+
 	sectors_initialised = 0;
 }
 
@@ -80,6 +82,7 @@ ENTITY *get_sector_from_interpolant(float interpolant, int offset)
 			return sector_entities[loop];
 		}
 	}
+
 	return 0;
 }
 
@@ -115,16 +118,19 @@ void balance_obstacles_between_sectors(void)
 		int sector;
 
 		en = fn_get_entity_first_child[sector_entities[0]->type][LIST_TYPE_OBSTACLE](sector_entities[0], LIST_TYPE_OBSTACLE);
+
 		for (loop = 0; en; loop++)
 		{
 			obstacles[loop] = en;
 			en = fn_get_entity_child_succ[en->type][LIST_TYPE_OBSTACLE](en, LIST_TYPE_OBSTACLE);
 		}
+
 		qsort(obstacles, number_of_obstacles, sizeof(ENTITY *), compare_obstacle_interpolants);
 		obstacles_per_sector = number_of_obstacles * 0.1f;
 		remaining = obstacles_per_sector;
 		sector = 0;
 		((SECTOR_DATA *)sector_entities[0]->data)->start_interpolant = 0.0f;
+
 		for (loop = 0; loop < number_of_obstacles; loop++)
 		{
 			delete_entity_from_parents_child_list(obstacles[loop], LIST_TYPE_OBSTACLE);
@@ -144,6 +150,7 @@ void balance_obstacles_between_sectors(void)
 				sector++;
 			}
 		}
+
 		((SECTOR_DATA *)sector_entities[NUMBER_OF_SECTORS - 1]->data)->stop_interpolant = 0.999999f;
 		safe_free(get_game_memory_pool(GAME_POOL_SECTORS), obstacles);
 	}

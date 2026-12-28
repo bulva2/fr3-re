@@ -75,21 +75,25 @@ void deinitialise_audio_stream_system(void)
 
 	if (!audio_stream_system_initialised)
 		return;
+
 	for (stream = audio_streams; stream; stream = next_stream)
 	{
 		AUDIO_STREAM_SEGMENT *segment;
 		AUDIO_STREAM_SEGMENT *next_segment;
 
 		next_stream = stream->next;
+
 		for (segment = stream->segments; segment; segment = next_segment)
 		{
 			next_segment = segment->next;
 			release_audio_stream_segment(stream, segment);
 			safe_free(audio_stream_memory_pool, segment);
 		}
+
 		deinitialise_audio_stream_performance(stream);
 		safe_free(audio_stream_memory_pool, stream);
 	}
+
 	audio_streams = 0;
 	audio_stream_system_initialised = 0;
 }
@@ -129,12 +133,14 @@ void destroy_audio_stream(void *void_stream)
 	if (!audio_stream_system_initialised)
 		return;
 	stream = void_stream;
+
 	for (segment = stream->segments; segment; segment = next_segment)
 	{
 		next_segment = segment->next;
 		release_audio_stream_segment(void_stream, segment);
 		safe_free(audio_stream_memory_pool, segment);
 	}
+
 	deinitialise_audio_stream_performance(stream);
 	if (stream->prev)
 		stream->prev->next = stream->next;
@@ -588,5 +594,6 @@ void free_audio_stream_segments(AUDIO_STREAM *stream)
 		next_segment = segment->next;
 		safe_free(audio_stream_memory_pool, segment);
 	}
+
 	stream->segments = 0;
 }

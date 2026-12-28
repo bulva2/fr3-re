@@ -89,9 +89,11 @@ unsigned char *load_tga_file(char *filename, int *width, int *height, int *bytes
 		{
 			for (i = 0; i < header.pixel_depth * header.width / 8; i++)
 				dst[i] = src[i];
+
 			dst -= header.width * (header.pixel_depth / 8);
 			src += header.width * (header.pixel_depth / 8);
 		}
+
 		safe_free(tga_memory_pool, data);
 		data = flipped;
 	}

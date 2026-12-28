@@ -47,6 +47,7 @@ void reset_d3d_buffer_slots(void)
 	int i;
 
 	set_d3d_buffer_slots_held(0);
+
 	for (i = 0; i < 128; i++)
 	{
 		triangle_slots[i].vertex_data = 0;
@@ -55,6 +56,7 @@ void reset_d3d_buffer_slots(void)
 		triangle_slots[i].vertex_count = 0;
 		triangle_slots[i].index_count = 0;
 	}
+
 	for (i = 0; i < 16; i++)
 	{
 		line_slots[i].vertex_data = 0;
@@ -63,6 +65,7 @@ void reset_d3d_buffer_slots(void)
 		line_slots[i].vertex_count = 0;
 		line_slots[i].index_count = 0;
 	}
+
 	triangle_slot = 0;
 	line_slot = 0;
 }
@@ -201,8 +204,10 @@ void age_d3d_buffer_slots(void)
 
 	for (i = 0; i < 128; i++)
 		triangle_slots[i].priority++;
+
 	for (i = 0; i < 128; i++)
 		point_slots[i].priority++;
+
 	for (i = 0; i < 16; i++)
 		line_slots[i].priority++;
 }
@@ -217,12 +222,15 @@ void flush_all_d3d_buffer_slots(void)
 		if (triangle_slots[i].vertex_data)
 			flush_triangle_slot(&triangle_slots[i]);
 	}
+
 	triangle_slot = 0;
+
 	for (i = 0; i < 16; i++)
 	{
 		if (line_slots[i].vertex_data)
 			flush_line_slot(&line_slots[i]);
 	}
+
 	line_slot = 0;
 }
 
@@ -235,12 +243,14 @@ void add_triangle_fan_indices(int number_of_vertices, D3D_VERTEX *vertices)			/*
 	int i;
 
 	first_vertex = triangle_slot->vertex_count;
+
 	for (i = 1; i < number_of_vertices - 1; i++)
 	{
 		index_data[index++] = first_vertex;
 		index_data[index++] = first_vertex + i;
 		index_data[index++] = first_vertex + i + 1;
 	}
+
 	triangle_slot->vertex_count += number_of_vertices;
 	triangle_slot->index_count = index;
 	triangle_indices_added_stub();
@@ -260,6 +270,7 @@ void add_point_indices(int number_of_vertices, D3D_VERTEX *vertices)
 		index_data[index] = first_vertex + i;
 		index++;
 	}
+
 	point_slot->index_count = index;
 	point_slot->vertex_count += number_of_vertices;
 	point_indices_added_stub();

@@ -82,11 +82,13 @@ void load_mounting_subject_scales(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 
 	((MOUNTING_ENTITY *)mounting->data)->number_of_subject_scales = count;
 	scales = safe_malloc_aligned_memory(get_game_memory_pool(0x27), count * sizeof(MOUNTING_SUBJECT_SCALE), 0);
+
 	for (index = 0; index < count; index++)
 	{
 		get_next_file_string(file_ptr, scales[index].name, sizeof(scales[index].name));
 		scales[index].scale = get_next_file_float(file_ptr);
 	}
+
 	((MOUNTING_ENTITY *)mounting->data)->subject_scales = scales;
 }
 

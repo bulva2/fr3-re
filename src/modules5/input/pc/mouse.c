@@ -146,6 +146,7 @@ void update_mouse(void)
 		if (result < 0)
 			return;
 	}
+
 	for (i = 0; i < count; i++)
 	{
 		switch (data[i].dwOfs)
@@ -191,6 +192,7 @@ void update_mouse(void)
 				break;
 		}
 	}
+
 	if (left_button_down)
 		notify_mouse_event(MOUSE_LEFT_BUTTON, EVENT_TYPE_DOWN);
 	else

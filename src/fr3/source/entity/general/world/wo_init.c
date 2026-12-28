@@ -42,6 +42,7 @@ void read_world_entity_data(ENTITY *en)
 					index = get_next_file_enum(file_ptr, difficulty_level_type_names, 4);
 					((WORLD_ENTITY *)en->data)->difficulty_level_points[index] = get_next_file_int(file_ptr);
 				}
+
 				break;
 			case FILE_TAG_DRIVER_RATING_SCORES:
 				for (loop = 1; loop < 7; loop++)
@@ -50,6 +51,7 @@ void read_world_entity_data(ENTITY *en)
 					index = get_next_file_enum(file_ptr, driver_rating_type_names, 7);
 					((WORLD_ENTITY *)en->data)->driver_rating_score[index] = get_next_file_int(file_ptr);
 				}
+
 				break;
 			case FILE_TAG_END:
 				close_game_tag_memory_file(0x32, file_ptr);

@@ -25,9 +25,11 @@ void bubble_sort(void *data, int count, int size, char (*compare)(void *, void *
 		return;
 	base = data;
 	max_offset = (count - 1) * size;
+
 	for (i = 0; i < count - 1; i++)
 	{
 		swapped = 0;
+
 		for (offset = size; offset <= max_offset; offset += size)
 		{
 			if (compare(&base[offset], &base[offset - size]))
@@ -38,6 +40,7 @@ void bubble_sort(void *data, int count, int size, char (*compare)(void *, void *
 				swapped = 1;
 			}
 		}
+
 		if (!swapped)
 			break;
 	}

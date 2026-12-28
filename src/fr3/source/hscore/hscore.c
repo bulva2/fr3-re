@@ -49,8 +49,10 @@ void initialise_highscore_tables(void)
 	LINKED_LIST *track_database = get_track_database();
 
 	number_of_highscore_tracks = 0;
+
 	for (list_element = track_database->first_element; list_element; list_element = list_element->next)
 		number_of_highscore_tracks++;
+
 	for (profile_index = 0; profile_index < NUMBER_OF_PROFILES; profile_index++)
 	{
 		if (number_of_highscore_tracks > 0)
@@ -61,6 +63,7 @@ void initialise_highscore_tables(void)
 
 			for (loop = 0; loop < number_of_highscore_tracks; loop++)
 				create_highscore_table(&tracks[loop]);
+
 			set_driver_profile_high_score_database(profile_index, tracks);
 		}
 		else
@@ -135,6 +138,7 @@ void set_default_highscores(void)
 
 				for (index = 0; index < NUMBER_OF_HIGHSCORES; index++)
 					set_default_highscore(track_data->highscores, car_group, index, cars, time);
+
 				destroy_linked_list(cars);
 			}
 		}
@@ -198,6 +202,7 @@ LINKED_LIST *create_highscore_car_list(int car_group)
 			*(int *)(new_element + 1) = car_data->text_enum;
 		}
 	}
+
 	return cars;
 }
 
@@ -326,5 +331,6 @@ HIGHSCORE_ITEM *get_best_latest_highscore(TRACK_HIGHSCORES *highscores, int trac
 			}
 		}
 	}
+
 	return best;
 }

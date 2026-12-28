@@ -80,6 +80,7 @@ void write_32_bit_psd_file(const char *filename, int width, int height, int pitc
 	line_lengths_position = ftell(fp);
 	safe_fseek(fp, height * 4 * sizeof(unsigned short), SEEK_CUR);
 	source_line = data;
+
 	for (y = 0; y < height; y++)
 	{
 		for (x = 0; x < width; x++)
@@ -88,12 +89,15 @@ void write_32_bit_psd_file(const char *filename, int width, int height, int pitc
 
 			channel_line_data[x] = pixel.r;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		red_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	source_line = data;
+
 	for (y = 0; y < height; y++)
 	{
 		for (x = 0; x < width; x++)
@@ -102,12 +106,15 @@ void write_32_bit_psd_file(const char *filename, int width, int height, int pitc
 
 			channel_line_data[x] = pixel.g;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		green_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	source_line = data;
+
 	for (y = 0; y < height; y++)
 	{
 		for (x = 0; x < width; x++)
@@ -116,12 +123,15 @@ void write_32_bit_psd_file(const char *filename, int width, int height, int pitc
 
 			channel_line_data[x] = pixel.b;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		blue_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	source_line = data;
+
 	for (y = 0; y < height; y++)
 	{
 		for (x = 0; x < width; x++)
@@ -130,20 +140,27 @@ void write_32_bit_psd_file(const char *filename, int width, int height, int pitc
 
 			channel_line_data[x] = pixel.a;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		alpha_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	safe_fseek(fp, line_lengths_position, SEEK_SET);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(red_channel_line_lengths[y], fp);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(green_channel_line_lengths[y], fp);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(blue_channel_line_lengths[y], fp);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(alpha_channel_line_lengths[y], fp);
+
 	safe_fclose(fp);
 	safe_free(psd_writer_memory_pool, red_channel_line_lengths);
 	safe_free(psd_writer_memory_pool, green_channel_line_lengths);
@@ -186,54 +203,70 @@ void write_24_bit_psd_file(const char *filename, int width, int height, int pitc
 	line_lengths_position = ftell(fp);
 	safe_fseek(fp, height * sizeof(unsigned short) * 3, SEEK_CUR);
 	source_line = data;
+
 	for (y = 0; y < height; y++)
 	{
 		graphic_data = source_line;
+
 		for (x = 0; x < width; x++)
 		{
 			channel_line_data[x] = *graphic_data;
 			graphic_data += 3;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		red_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	source_line = data + 1;
+
 	for (y = 0; y < height; y++)
 	{
 		graphic_data = source_line;
+
 		for (x = 0; x < width; x++)
 		{
 			channel_line_data[x] = *graphic_data;
 			graphic_data += 3;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		green_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	source_line = data + 2;
+
 	for (y = 0; y < height; y++)
 	{
 		graphic_data = source_line;
+
 		for (x = 0; x < width; x++)
 		{
 			channel_line_data[x] = *graphic_data;
 			graphic_data += 3;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		blue_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	safe_fseek(fp, line_lengths_position, SEEK_SET);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(red_channel_line_lengths[y], fp);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(green_channel_line_lengths[y], fp);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(blue_channel_line_lengths[y], fp);
+
 	safe_fclose(fp);
 	safe_free(psd_writer_memory_pool, red_channel_line_lengths);
 	safe_free(psd_writer_memory_pool, green_channel_line_lengths);
@@ -270,20 +303,25 @@ void write_greyscale_psd_file(const char *filename, int width, int height, int p
 	write_big_endian_word(1, fp);
 	line_lengths_position = ftell(fp);
 	safe_fseek(fp, height * sizeof(unsigned short), SEEK_CUR);
+
 	for (y = 0; y < height; y++)
 	{
 		int x;
 
 		for (x = 0; x < width; x++)
 			channel_line_data[x] = data[x];
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		red_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		data += pitch;
 	}
+
 	safe_fseek(fp, line_lengths_position, SEEK_SET);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(red_channel_line_lengths[y], fp);
+
 	safe_fclose(fp);
 	safe_free(psd_writer_memory_pool, red_channel_line_lengths);
 	safe_free(psd_writer_memory_pool, channel_compressed_data);
@@ -317,18 +355,23 @@ void write_palettised_psd_file(const char *filename, int width, int height, int 
 	write_big_endian_word(8, fp);
 	write_big_endian_word(IMAGE_MODE_INDEXED, fp);
 	write_big_endian_int(256 * 3, fp);
+
 	for (count = 0; count < 256; count++)
 		safe_fwrite(&psd_palette[count].r, 1, 1, fp);
+
 	for (count = 0; count < 256; count++)
 		safe_fwrite(&psd_palette[count].g, 1, 1, fp);
+
 	for (count = 0; count < 256; count++)
 		safe_fwrite(&psd_palette[count].b, 1, 1, fp);
+
 	write_big_endian_int(0, fp);
 	write_big_endian_int(0, fp);
 	write_big_endian_word(1, fp);
 	line_lengths_position = ftell(fp);
 	safe_fseek(fp, height * 2 * sizeof(unsigned short), SEEK_CUR);
 	source_line = data;
+
 	for (y = 0; y < height; y++)
 	{
 		unsigned char *graphic_data = source_line;
@@ -338,12 +381,15 @@ void write_palettised_psd_file(const char *filename, int width, int height, int 
 			channel_line_data[x] = *graphic_data;
 			graphic_data += 2;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		red_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	source_line = data + 1;
+
 	for (y = 0; y < height; y++)
 	{
 		unsigned char *graphic_data = source_line;
@@ -353,16 +399,21 @@ void write_palettised_psd_file(const char *filename, int width, int height, int 
 			channel_line_data[x] = *graphic_data;
 			graphic_data += 2;
 		}
+
 		length = run_length_encode_data(channel_line_data, channel_compressed_data, width);
 		green_channel_line_lengths[y] = length;
 		safe_fwrite(channel_compressed_data, length, 1, fp);
 		source_line += pitch;
 	}
+
 	safe_fseek(fp, line_lengths_position, SEEK_SET);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(red_channel_line_lengths[y], fp);
+
 	for (y = 0; y < height; y++)
 		write_big_endian_word(green_channel_line_lengths[y], fp);
+
 	safe_fclose(fp);
 	safe_free(psd_writer_memory_pool, red_channel_line_lengths);
 	safe_free(psd_writer_memory_pool, green_channel_line_lengths);
@@ -443,8 +494,10 @@ int run_length_encode_data(unsigned char *source_data, unsigned char *result, in
 				}
 			}
 			*result++ = run_length - 1;
+
 			for (count = 0; count < run_length; count++)
 				*result++ = source_data[count];
+
 			source_data += run_length;
 			data_written += run_length + 1;
 			length -= run_length;

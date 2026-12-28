@@ -316,5 +316,6 @@ char *get_dx_error_name(long code)
 		if (code == dx_errors[i].code)
 			return dx_errors[i].name;
 	}
+
 	return dx_unknown_error;
 }

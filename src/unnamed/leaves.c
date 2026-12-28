@@ -76,6 +76,7 @@ void initialise_leaf_areas(int number)
 
 	leaf_areas_initialised = 1;
 	number_of_leaf_areas = number;
+
 	for (loop = 0; loop < number_of_leaf_areas; loop++)
 	{
 		LEAF_SYSTEM *system = &leaf_areas[loop];
@@ -83,8 +84,10 @@ void initialise_leaf_areas(int number)
 		system->leaves = safe_malloc_aligned_memory(leaf_memory_pool, NUMBER_OF_LEAVES * sizeof(LEAF), 128);
 		reset_leaf_area(loop);
 	}
+
 	for (loop = 0; loop < number_of_leaf_areas; loop++)
 		leaf_areas[loop].texture = leaf_texture;
+
 	set_leaf_area_density(1.0f);
 }
 
@@ -130,6 +133,7 @@ void reset_leaf_area(int area)
 	system->data_0.y = 0.0f;
 	system->data_0.z = 0.0f;
 	system->data_0.w = 0.0f;
+
 	for (loop = 0; loop < NUMBER_OF_LEAVES; loop++)
 	{
 		RANDOM_NUMBER();
@@ -182,6 +186,7 @@ void reset_leaf_trail(void)
 	leaf_trail.data_0.y = 0.0f;
 	leaf_trail.data_0.z = 0.0f;
 	leaf_trail.data_0.w = 0.0f;
+
 	for (loop = 0; loop < NUMBER_OF_LEAVES; loop++)
 	{
 		RANDOM_NUMBER();
@@ -289,6 +294,7 @@ void update_leaf_areas(VECTOR **positions, int number, float delta_time)
 		system->visible = 0;
 		system->frame_time += delta_time;
 		system->time += delta_time;
+
 		for (loop = 0; loop < number; loop++)
 		{
 			if (positions[loop] && vector_xz_sqr_range(&system->position, positions[loop]) < 14400.0)
@@ -297,11 +303,13 @@ void update_leaf_areas(VECTOR **positions, int number, float delta_time)
 				break;
 			}
 		}
+
 		if (system->visible)
 		{
 			system->number_of_leaves = system->max_leaves;
 			system->number_of_active_leaves = system->max_leaves;
 			ground = system->position.y;
+
 			for (index = 0; index < system->number_of_leaves; index++)
 			{
 				LEAF *leaf = &system->leaves[index];
@@ -360,6 +368,7 @@ void update_leaf_trail(float delta_time)
 		}
 		if (system->first_leaf > NUMBER_OF_LEAVES - NUMBER_OF_NEW_LEAVES)
 			system->first_leaf = 0;
+
 		for (loop = 0; loop < system->number_of_leaves; loop++)
 		{
 			LEAF *leaf = &system->leaves[loop];
@@ -429,6 +438,7 @@ void emit_leaf_trail(VECTOR *position, VECTOR *velocity)
 		direction.y *= speed * 0.7f;
 		direction.z *= speed * 0.7f;
 		direction.w *= speed * 0.7f;
+
 		for (loop = leaf_trail.first_leaf; loop < leaf_trail.first_leaf + NUMBER_OF_NEW_LEAVES; loop++)
 		{
 			LEAF *leaf = &leaf_trail.leaves[loop];
@@ -466,6 +476,7 @@ void draw_leaf_areas(void)
 	position.y = visual_3d_vp->position.y;
 	position.z = visual_3d_vp->position.z;
 	position.w = visual_3d_vp->position.w;
+
 	for (loop = 0; loop < number_of_leaf_areas; loop++)
 	{
 		LEAF_SYSTEM *system = &leaf_areas[loop];

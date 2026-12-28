@@ -110,5 +110,6 @@ int driver_details_get_button_index(UI_OBJECT *obj)
 		if (obj == driver_details_buttons[i])
 			button_index = i;
 	}
+
 	return button_index;
 }

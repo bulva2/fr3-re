@@ -44,10 +44,13 @@ void destroy_director_entity_fn(ENTITY *en)
 		session->number_of_directors = count;
 	}
 	destroy_sound_listener(get_game_memory_pool(0x22), data->listener);
+
 	for (loop = 0; loop < 2; loop++)
 		destroy_application_render_target(loop, 0);
+
 	for (loop = 0; loop < 2; loop++)
 		destroy_application_render_target(loop, 1);
+
 	destroy_director_viewports(en);
 	deinitialise_director_entity(en);
 	unlink_entity_children(en, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);

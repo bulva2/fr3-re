@@ -163,5 +163,6 @@ DATABASE_GAMEPLAY *get_database_gameplay_data(char *name)
 		if (!stricmp(gameplay_data->name, name))
 			return gameplay_data;
 	}
+
 	return NULL;
 }

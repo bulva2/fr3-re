@@ -44,6 +44,7 @@ void initialise_ui_keyboard_screens(void)
 	keyboard_screen = get_screen_ui_object(L"UI\\KEYBD.UI");
 	fn_set_ui_object_function[keyboard_screen->type](keyboard_screen, keyboard_screen_notify_function);
 	fn_set_ui_object_notify_on[keyboard_screen->type](keyboard_screen, 3);
+
 	for (i = 0; i < NUMBER_OF_LETTERS; i++)
 	{
 		safe_wcscpy(letters[i], 2, L"A");
@@ -57,6 +58,7 @@ void initialise_ui_keyboard_screens(void)
 		fn_set_ui_object_function[ui_keyboard_button[i]->type](ui_keyboard_button[i], keyboard_select_function);
 		fn_set_ui_object_highlighted_function[ui_keyboard_button[i]->type](ui_keyboard_button[i], keyboard_button_highlighted_function);
 	}
+
 	ok_button = get_ui_object(keyboard_screen, L"OK");
 	fn_set_ui_object_item_number[ok_button->type](ok_button, 3);
 	fn_set_ui_object_function[ok_button->type](ok_button, keyboard_select_function);
@@ -92,8 +94,10 @@ void keyboard_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_colour_t_value_increment_type[pulse->type](pulse, 2);
 		fn_set_ui_object_colour_time_length[pulse->type](pulse, 0.266667f);
 		fn_set_ui_object_time_colour_function[pulse->type](pulse, menubar_pulse_function);
+
 		for (i = 0; i < NUMBER_OF_LETTERS; i++)
 			safe_wcscpy(letters[i], 2, L"A");
+
 		set_ui_selected_object(ok_button);
 		initialise_screen(obj, 0x1a7, 1, 0);
 		fn_set_ui_object_font_type[ok_button->type](ok_button, 2);
@@ -155,8 +159,10 @@ void keyboard_button_highlighted_function(UI_OBJECT *obj, int arg)
 			play_application_2d_sound_effect(0x10);
 		}
 	}
+
 	for (i = 0; i < NUMBER_OF_LETTERS; i++)
 		fn_set_ui_object_text[ui_keyboard_button[i]->type](ui_keyboard_button[i], letters[i]);
+
 	set_keyboard_arrow_graphics();
 	if (obj != ok_button)
 	{
@@ -200,8 +206,10 @@ void keyboard_select_function(UI_OBJECT *obj, int arg)
 		char name[64];
 
 		safe_wcscpy(name_string, 64, L"");
+
 		for (i = 0; i < NUMBER_OF_LETTERS; i++)
 			safe_wcscat(name_string, 64, letters[i]);
+
 		wchar_to_char(name, name_string);
 		add_ui_data_item_string(get_ui_data_output_ptr(), 0x17, name);
 		set_game_flow_ui_module_state(2);
@@ -233,12 +241,14 @@ LRESULT keyboard_character_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
 	if (character[0] < 'A' || character[0] > 'Z')
 		return 0;
 	letters[button_index][0] = character[0];
+
 	for (i = 0; i < NUMBER_OF_LETTERS; i++)
 	{
 		fn_set_ui_object_text[ui_keyboard_button[i]->type](ui_keyboard_button[i], letters[i]);
 		set_ui_object_in_sync_with_button(ui_up_arrow[i], ui_keyboard_button[i]);
 		set_ui_object_in_sync_with_button(ui_down_arrow[i], ui_keyboard_button[i]);
 	}
+
 	if (button_index == 2)
 		set_ui_selected_object(ok_button);
 	else

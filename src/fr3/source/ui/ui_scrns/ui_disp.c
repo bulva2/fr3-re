@@ -55,6 +55,7 @@ void initialise_ui_display_options_screens(void)
 	display_options_right_arrow = get_ui_object(display_options_screen, L"RIGHTARROW");
 	display_options_menu_bar = get_ui_object(display_options_screen, L"MENUBAR");
 	display_options_menu_bar_icons = get_ui_object(display_options_screen, L"MENUBAR_ICONS");
+
 	for (button_index = 1; button_index < NUM_DISPLAY_OPTIONS; button_index++)
 	{
 		display_options_data_value[button_index] = 1;
@@ -81,6 +82,7 @@ void initialise_ui_display_options_screens(void)
 				display_options_button_value[button_index], 0);
 		}
 	}
+
 	moving_window = get_ui_object(display_options_screen, L"MOVINGWINDOW");
 	fn_set_ui_object_virtual_y[moving_window->type](moving_window, 0.075f);
 }
@@ -359,6 +361,7 @@ void display_options_set_background(void)
 		fn_set_ui_object_clear[display_options_screen->type](display_options_screen, 1);
 		fn_set_ui_object_drawable[title->type](title, 0);
 		fn_set_ui_object_drawable[dark_strip->type](dark_strip, 1);
+
 		for (i = 1; i < NUM_DISPLAY_OPTIONS; i++)
 		{
 			fn_set_ui_object_font_colour[display_options_button[i]->type](display_options_button[i],
@@ -368,6 +371,7 @@ void display_options_set_background(void)
 				ui_highlighted_text_colour.r, ui_highlighted_text_colour.g, ui_highlighted_text_colour.b,
 				ui_highlighted_text_colour.a);
 		}
+
 		fn_set_ui_object_virtual_y[back_icon->type](back_icon, 0.364518f);
 		fn_set_ui_object_virtual_y[back_text->type](back_text, 0.34585f);
 		fn_set_ui_object_font_colour[back_text->type](back_text, 0xcc, 0xcc, 0xcc, 0xff);

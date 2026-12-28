@@ -140,6 +140,7 @@ int initialise_sound_system(void)
 		error_printf("Failed to set cooperative level (%s)", get_dx_error_name(result));
 	}
 	initialise_sound_system_caps();
+
 	for (loop = 0; loop <= 255; loop++)
 	{
 		if (!loop)
@@ -151,6 +152,7 @@ int initialise_sound_system(void)
 			sound_volume_table[loop] = CLAMP(volume, -10000.0, 0.0);
 		}
 	}
+
 	if (sound_buffer_capabilities.hardware_3d)
 	{
 		create_primary_sound_buffer();
@@ -254,6 +256,7 @@ int update_sound_system(void)
 		channels = sound_buffer_capabilities.hardware_channels - 4;
 	else
 		channels = MAX_CHANNELS;
+
 	for (item = get_sound_system_group_list(); item; item = item->next)
 	{
 		SOUND_SAMPLE *instance;
@@ -307,8 +310,10 @@ int update_sound_system(void)
 			}
 		}
 	}
+
 	quicksort_sound_instance_list(system_sound_instance_play_list, system_sound_instance_play_count,
 		system_sound_instance_play_sort_order);
+
 	for (loop = system_sound_instance_play_count - 1; loop >= 0; loop--)
 	{
 		if (loop < channels)
@@ -400,6 +405,7 @@ int update_sound_system(void)
 				break;
 		}
 	}
+
 	if (sound_3d_listener)
 	{
 		if (sound_3d_listener->lpVtbl->CommitDeferredSettings(sound_3d_listener) < 0)
@@ -446,6 +452,7 @@ SOUND_BANK load_sound_bank_file(char *directory, char *name)
 	number_of_samples = *data++;
 	file_samples = (SOUND_BANK_FILE_SAMPLE *)data;
 	bank = create_sample_bank(number_of_samples);
+
 	for (loop = 0; loop < number_of_samples; loop++)
 	{
 		SOUND_SAMPLE *sample = add_sample_to_bank(bank);
@@ -456,6 +463,7 @@ SOUND_BANK load_sound_bank_file(char *directory, char *name)
 		sample->flags = file_samples->flags;
 		file_samples++;
 	}
+
 	{
 		SOUND_SAMPLE *samples;
 		int count;
@@ -465,6 +473,7 @@ SOUND_BANK load_sound_bank_file(char *directory, char *name)
 
 		samples = get_bank_samples(bank, &count);
 		wave_data = (char *)file_samples;
+
 		for (loop = 0; loop < (unsigned int)count; loop++)
 		{
 			SOUND_SAMPLE *sample = &samples[loop];
@@ -487,6 +496,7 @@ SOUND_ID find_sound_sample(SOUND_BANK bank, char *name)
 	if (!sound_system_active || !sound_system_initialised)
 		return invalid_sound_id;
 	samples = get_bank_samples(bank, &number_of_samples);
+
 	for (loop = 0; loop < (unsigned int)number_of_samples; loop++)
 	{
 		if (stricmp(name, samples[loop].name) == 0)
@@ -500,6 +510,7 @@ SOUND_ID find_sound_sample(SOUND_BANK bank, char *name)
 			return id;
 		}
 	}
+
 	return invalid_sound_id;
 }
 
@@ -763,8 +774,10 @@ void initialise_sound_system_caps(void)
 			break;
 		sound_buffer_capabilities.hardware_channels++;
 	} while (sound_buffer_capabilities.hardware_channels < sizeof(buffers) / sizeof(buffers[0]));
+
 	for (loop = 0; loop < sound_buffer_capabilities.hardware_channels; loop++)
 		buffers[loop]->lpVtbl->Release(buffers[loop]);
+
 	sound_buffer_capabilities.hardware_3d = 0;
 	sound_buffer_capabilities.min_frequency += (int)(sound_buffer_capabilities.min_frequency * 0.2f);
 	sound_buffer_capabilities.max_frequency -= (int)(sound_buffer_capabilities.max_frequency * 0.05f);

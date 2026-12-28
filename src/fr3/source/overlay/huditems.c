@@ -218,6 +218,7 @@ void hud_draw_boosts(float time, float maximum_time, int number_of_boosts, int n
 		top = 0;
 		bottom = partial;
 	}
+
 	for (loop = 0; loop < NUMBER_OF_BOOST_BITS; loop++)
 	{
 		float offset;
@@ -279,6 +280,7 @@ void hud_draw_boosts(float time, float maximum_time, int number_of_boosts, int n
 		y2 = y1 + graphic->height;
 		draw_texture_graphic(x1, y1, x2, y2, graphic->graphic, bottom_colour);
 	}
+
 	add_hud_text_item(hud_items_layout->boosts_label_x, hud_items_layout->boosts_label_y, get_text(0x32c), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 }
 
@@ -319,6 +321,7 @@ void hud_draw_boosting(float time, float maximum_time, float flash, int boosting
 	bits = time / maximum_time * BOOST_BITS;
 	float_to_int(bits, &whole);
 	fraction = frac(bits);
+
 	for (loop = 0; loop < NUMBER_OF_BOOST_BITS; loop++)
 	{
 		float x1;
@@ -380,6 +383,7 @@ void hud_draw_boosting(float time, float maximum_time, float flash, int boosting
 		y2 = y1 + graphic->height;
 		draw_texture_graphic(x1, y1, x2, y2, graphic->graphic, colour);
 	}
+
 	add_hud_text_item(hud_items_layout->boosts_label_x, hud_items_layout->boosts_y, get_text(0x1f3), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 }
 
@@ -590,6 +594,7 @@ void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars)
 
 	text_x = hud_items_layout->cars_left_x;
 	x = hud_items_layout->cars_left_panel_x;
+
 	for (loop = 0; loop < number_of_cars; loop++)
 	{
 		float offset;
@@ -655,6 +660,7 @@ void hud_show_elimination_cars_right(ENTITY **cars, int number_of_cars)
 		number_left = number_of_cars - 2;
 	else
 		number_left = number_of_cars - 1;
+
 	for (loop = 0; loop < number_of_cars; loop++)
 	{
 		float offset;

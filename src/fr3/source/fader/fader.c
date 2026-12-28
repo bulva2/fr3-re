@@ -121,6 +121,7 @@ OBJECT_FADER *get_next_free_fader(void)
 		if (!get_object_fader_in_use(object_fader_list[loop]))
 			return object_fader_list[loop];
 	}
+
 	return NULL;
 }
 
@@ -180,6 +181,7 @@ OBJECT_FADER *find_object_fader(ENTITY *en)
 		if (object_fader_list[loop] && en == object_fader_list[loop]->en)
 			return object_fader_list[loop];
 	}
+
 	return NULL;
 }
 

@@ -432,6 +432,7 @@ int get_ui_module_already_in_previous_ui_modules(int ui_module)
 	for (index = last_index; index >= 0; index--)
 		if (gameflow->previous_ui_modules[index] == ui_module)
 			return_value = 1;
+
 	return return_value;
 }
 

@@ -399,10 +399,12 @@ void create_trophy_icons(UI_OBJECT *icon, int number, int row_length, wchar_t *i
 	index = 1;
 	fn_set_ui_object_function[icon->type](icon, trophy_icon_select_function);
 	icons[0] = icon;
+
 	for (row = 0; row < rows; row++)
 	{
 		x = fn_get_ui_object_virtual_x[icon->type](icon);
 		offset_time = fn_get_ui_object_position_offset_time[icon->type](icon);
+
 		for (i = first; i <= last; i++)
 		{
 			UI_OBJECT *copy = copy_ui_object(icon);
@@ -430,6 +432,7 @@ void create_trophy_icons(UI_OBJECT *icon, int number, int row_length, wchar_t *i
 			x = new_x;
 			offset_time = new_offset_time;
 		}
+
 		first = last + 1;
 		if (row == rows - 2 && remainder)
 			last = first + (remainder - 1);
@@ -437,6 +440,7 @@ void create_trophy_icons(UI_OBJECT *icon, int number, int row_length, wchar_t *i
 			last = first + (row_length - 1);
 		y += y_offset;
 	}
+
 	connect_trophy_icons(icons, rows, row_length, remainder);
 }
 
@@ -645,6 +649,7 @@ void connect_trophy_icons(UI_OBJECT **icons, int rows, int row_length, int remai
 		last = first + row_length;
 		if (row == rows - 1 && remainder)
 			last = first + remainder;
+
 		for (i = first; i < last; i++)
 		{
 			if (i == first)
@@ -764,6 +769,7 @@ void set_trophy_icon_graphics(void)
 			fn_set_ui_object_texture_graphic[icon->type](icon, graphic);
 		fn_set_ui_object_item_number[icon->type](icon, (int)name);
 	}
+
 	for (i = 0; i < NUM_SHIELDS; i++)
 	{
 		char *name = get_reward_filename(REWARD_TYPE_SHIELD, shield_types[i]);
@@ -779,6 +785,7 @@ void set_trophy_icon_graphics(void)
 		fn_set_ui_object_item_number[icon->type](icon, (int)name);
 		shield_names[i] = challenge_theme_info[shield_types[i]].challenge_theme_enum;
 	}
+
 	for (i = 0; i < NUM_CUPS; i++)
 	{
 		char *name = get_reward_filename(REWARD_TYPE_CUP, i + 1);
@@ -794,6 +801,7 @@ void set_trophy_icon_graphics(void)
 		fn_set_ui_object_item_number[icon->type](icon, (int)name);
 		cup_names[i] = ((DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), i + 1) + 1))->text;
 	}
+
 	for (i = 0; i < NUM_TROPHIES; i++)
 	{
 		char *name = get_reward_filename(REWARD_TYPE_TROPHY, trophy_types[i]);
@@ -833,6 +841,7 @@ void set_trophy_icon_colours(void)
 	b = 150;
 	a = 0xff;
 	profile = get_current_driver_profile_index();
+
 	for (i = 0; i < NUM_TOKENS; i++)
 	{
 		int unlocked;
@@ -853,6 +862,7 @@ void set_trophy_icon_colours(void)
 		}
 		fn_set_ui_object_item_number2[icon->type](icon, unlocked);
 	}
+
 	for (shield = 0; shield < NUM_SHIELDS; shield++)
 	{
 		int unlocked;
@@ -873,6 +883,7 @@ void set_trophy_icon_colours(void)
 		}
 		fn_set_ui_object_item_number2[icon->type](icon, unlocked);
 	}
+
 	for (cup = 0; cup < NUM_CUPS; cup++)
 	{
 		int unlocked;
@@ -893,6 +904,7 @@ void set_trophy_icon_colours(void)
 		}
 		fn_set_ui_object_item_number2[icon->type](icon, unlocked);
 	}
+
 	for (trophy = 0; trophy < NUM_TROPHIES; trophy++)
 	{
 		int unlocked;
@@ -1161,6 +1173,7 @@ void initialise_trophy_tokens(void)
 	count5 = 0;
 	count6 = 0;
 	index = 0;
+
 	for (; element; element = element->next)
 	{
 		DATABASE_CAR *car = (DATABASE_CAR *)(element + 1);
@@ -1223,16 +1236,19 @@ void find_trophy_icons(void)
 		safe_swprintf(name, 64, L"TOKEN_ICON_%d", i + 1);
 		token_icon[i] = get_ui_object(trophy_screen, name);
 	}
+
 	for (i = 0; i < NUM_SHIELDS; i++)
 	{
 		safe_swprintf(name, 64, L"SHIELD_ICON_%d", i + 1);
 		shield_icon[i] = get_ui_object(trophy_screen, name);
 	}
+
 	for (i = 0; i < NUM_CUPS; i++)
 	{
 		safe_swprintf(name, 64, L"CUP_ICON_%d", i + 1);
 		cup_icon[i] = get_ui_object(trophy_screen, name);
 	}
+
 	for (i = 0; i < NUM_TROPHIES; i++)
 	{
 		safe_swprintf(name, 64, L"TROPHY_ICON_%d", i + 1);
@@ -1253,6 +1269,7 @@ int get_trophy_icon_index(UI_OBJECT *obj)
 				if (obj == shield_icon[i])
 					break;
 			}
+
 			break;
 		case TROPHY_SET_TOKENS:
 			for (i = 0; i < NUM_TOKENS; i++)
@@ -1260,6 +1277,7 @@ int get_trophy_icon_index(UI_OBJECT *obj)
 				if (obj == token_icon[i])
 					break;
 			}
+
 			break;
 		case TROPHY_SET_CUPS:
 			for (i = 0; i < NUM_CUPS; i++)
@@ -1267,6 +1285,7 @@ int get_trophy_icon_index(UI_OBJECT *obj)
 				if (obj == cup_icon[i])
 					break;
 			}
+
 			break;
 		case TROPHY_SET_TROPHIES:
 			for (i = 0; i < NUM_TROPHIES; i++)
@@ -1274,6 +1293,7 @@ int get_trophy_icon_index(UI_OBJECT *obj)
 				if (obj == trophy_icon[i])
 					break;
 			}
+
 			break;
 		default:
 #line 2390 "\fr3\source\ui\ui_scrns\ui_troph.c"

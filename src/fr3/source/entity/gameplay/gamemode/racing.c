@@ -64,8 +64,10 @@ void initialise_racing(int boost)
 	racing_data.number_of_laps = get_gameflow_number_of_laps();
 	racing_data.number_of_players = get_gameflow_number_of_players();
 	racing_data.number_of_cars = get_gameflow_number_of_cars();
+
 	for (loop = 0; loop < racing_data.number_of_players; loop++)
 		racing_data.player_entity[loop] = gameplay_get_player(loop);
+
 	if (boost)
 	{
 		set_boost_start_function(racing_start_boost);
@@ -114,12 +116,14 @@ void racing_per_lap(ENTITY *sender)
 			if (!racing_data.winner)
 				racing_data.winner = sender;
 			give_car_to_player(sender);
+
 			for (loop = 0; loop < racing_data.number_of_players; loop++)
 			{
 				car_finished = ((CAR_ENTITY *)racing_data.player_entity[loop]->data)->finished_flag;
 				if (car_finished == -1 || car_finished == 0)
 					return;
 			}
+
 			notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 		}
 		else if (player_index == 0)
@@ -214,6 +218,7 @@ void racing_generate_results(void)
 	int loop;
 
 	gameplay_set_results(racing_data.winner, racing_data.number_of_players);
+
 	for (loop = 0; loop < racing_data.number_of_players; loop++)
 	{
 		float best_lap_time = ((CAR_ENTITY *)racing_data.player_entity[loop]->data)->best_lap_time;
@@ -221,6 +226,7 @@ void racing_generate_results(void)
 
 		gameplay_set_player_results(loop, racing_data.player_finished[loop], position, best_lap_time);
 	}
+
 	if (!racing_data.boost)
 		insert_session_lap_times_into_highscores(get_session_entity());
 }

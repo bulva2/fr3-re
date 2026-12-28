@@ -33,6 +33,7 @@ void initialise_joystick_list(void)
 		joystick_list = safe_malloc_aligned_memory(get_game_memory_pool(JOYSTICK_LIST_MEMORY_POOL),
 			joystick_list_count * sizeof(JOYSTICK_LIST_ENTRY), 0);
 		memset(joystick_list, 0, joystick_list_count * sizeof(JOYSTICK_LIST_ENTRY));
+
 		for (loop = 0; loop < joystick_list_count; loop++)
 		{
 			GUID guid;
@@ -87,5 +88,6 @@ int find_joystick_in_list(GUID *guid)
 	for (loop = 0; loop < get_joystick_list_count(); loop++)
 		if (memcmp(get_joystick_list_guid(loop), guid, sizeof(GUID)) == 0)
 			return loop;
+
 	return -1;
 }

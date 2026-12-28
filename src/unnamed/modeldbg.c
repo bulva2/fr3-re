@@ -134,20 +134,24 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	log_printf(filename, "%s\tgear_change_timer : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->gear_change_timer);
 	set_model_buffer_offset(car_model, &car_model->brake_resistance);
 	log_printf(filename, "%s\tbrake_resistance : %#08x", model_buffer_offset, *(int *)&car_model->brake_resistance);
+
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		set_model_buffer_offset(car_model, &car_model->brake_force[wheel_loop]);
 		log_printf(filename, "%s\tbrake_force [%d] : %#08x", model_buffer_offset, wheel_loop, *(int *)&car_model->brake_force[wheel_loop]);
 	}
+
 	set_model_buffer_offset(car_model, &car_model->wheel_heading);
 	log_printf(filename, "%s\twheel_heading : %#08x", model_buffer_offset, *(int *)&car_model->wheel_heading);
 	set_model_buffer_offset(car_model, &car_model->wheel_resistance);
 	log_printf(filename, "%s\twheel_resistance : %#08x", model_buffer_offset, *(int *)&car_model->wheel_resistance);
+
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		set_model_buffer_offset(car_model, &car_model->wheel_torque[wheel_loop]);
 		log_printf(filename, "%s\twheel_torque [%d] : %#08x", model_buffer_offset, wheel_loop, *(int *)&car_model->wheel_torque[wheel_loop]);
 	}
+
 	set_model_buffer_offset(car_model, &car_model->speed);
 	log_printf(filename, "%s\tspeed : %#08x", model_buffer_offset, *(int *)&car_model->speed);
 	set_model_buffer_offset(car_model, &car_model->slip_streaming_effect);
@@ -160,6 +164,7 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	log_printf(filename, "%s\tfeedback_force : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->feedback_force);
 	set_model_buffer_offset(car_model, &car_model->object_fader);
 	log_printf(filename, "%s\tobject_fader : %08x - IGNORED", model_buffer_offset, car_model->object_fader);
+
 	for (loop = 0; loop < 3; loop++)
 	{
 		set_model_buffer_offset(car_model, &car_model->performance_tuning_values[loop]);
@@ -213,6 +218,7 @@ int model_debug_compare_structure_dump_to_car_model(int index, int count, CAR_MO
 	set_ignore_model_variables(&car_model2);
 	ptr1 = (char *)&car_model1;
 	ptr2 = (char *)&car_model2;
+
 	for (compare_loop = 0; compare_loop < sizeof(CAR_MODEL); compare_loop++)
 	{
 		if (*ptr1 != *ptr2)
@@ -220,6 +226,7 @@ int model_debug_compare_structure_dump_to_car_model(int index, int count, CAR_MO
 		ptr1++;
 		ptr2++;
 	}
+
 	if (!flag)
 	{
 		safe_sprintf(filename, sizeof(filename), "physics\\cm%d1.map", index);

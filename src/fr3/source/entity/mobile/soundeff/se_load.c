@@ -213,6 +213,7 @@ int load_animated_sounds(ENTITY *en, TAG_MEMORY_FILE *file_ptr)
 		sound = find_sound_effect_sample(en, name);
 		get_sound_id_valid(sound);
 		load_sound_effect_sample_volume(&sample, file_ptr);
+
 		for (loop = 0; loop < number_of_objects; loop++)
 		{
 			if (objects[loop].type == type)
@@ -244,6 +245,7 @@ int get_track_has_sound_effects(char *track_name)
 			break;
 		}
 	}
+
 	close_tag_memory_file(pool, file_ptr);
 	return found;
 }

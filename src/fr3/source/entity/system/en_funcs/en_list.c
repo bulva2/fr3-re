@@ -65,8 +65,10 @@ void initialise_list_type_names(void)
 	int loop;
 
 	list_type_names = safe_malloc_aligned_memory(get_game_memory_pool(0x2d), (NUM_LIST_TYPES + 1) * sizeof(char *), 0);
+
 	for (loop = 0; loop < NUM_LIST_TYPES; loop++)
 		list_type_names[loop] = list_type_database[loop].name;
+
 	list_type_names[NUM_LIST_TYPES] = "NUM_LIST_TYPES";
 }
 

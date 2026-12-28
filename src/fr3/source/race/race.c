@@ -129,6 +129,7 @@ RACE_PARTICIPANT *get_race_setup_participant(RACE_SETUP *setup, int machine_id)
 	for (participant = setup->participant_list; participant; participant = participant->next)
 		if (participant->machine_id == machine_id)
 			break;
+
 	return participant;
 }
 
@@ -244,6 +245,7 @@ RACE_PARTICIPANT *set_race_setup_participant_car(RACE_SETUP *setup, int machine_
 			participant->car_data = get_database_car_data(car_name);
 			break;
 		}
+
 	return participant;
 }
 
@@ -495,6 +497,7 @@ void sort_race_setup_participants(RACE_SETUP *setup)
 	if (get_gameflow_ford_racing_type() == 1)
 		competition = get_current_competition();
 	count = 0;
+
 	for (participant = setup->participant_list; participant; participant = participant->next)
 	{
 		participants[count] = participant;
@@ -502,11 +505,15 @@ void sort_race_setup_participants(RACE_SETUP *setup)
 			participants[count]->competition_points = competition->number_of_cars - count;
 		count++;
 	}
+
 	if (count > 1)
 		qsort(participants, count, sizeof(RACE_PARTICIPANT *), compare_race_participants);
+
 	for (loop = 0; loop < count; loop++)
 		participants[loop]->participant_index = loop;
+
 	setup->participant_list = participants[count - 1];
+
 	for (loop = count - 1; loop >= 0; loop--)
 	{
 		if (loop > 0)
@@ -540,6 +547,7 @@ void position_race_setup_participants(RACE_SETUP *setup)
 		sort_race_setup_participants(setup);
 	connection = get_network_connection_type();
 	gameflow_type = get_gameflow_gameflow_type();
+
 	for (participant = setup->participant_list; participant; participant = participant->next)
 	{
 		if (connection && gameflow_type == 6)
@@ -575,9 +583,11 @@ void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int op
 	participant = setup->participant_list;
 	if (participant)
 		car_group_type = participant->car_data->car_group_type;
+
 	for (; participant; participant = participant->next)
 		if (participant->car_control_type == CAR_CONTROL_TYPE_PLAYER_ACTIVE)
 			player_cars[participant->player_index] = participant->car_data;
+
 	gameplay_type = setup->gameplay_type;
 	if (gameplay_type == GAME_TYPE_RELAY)
 	{
@@ -632,6 +642,7 @@ void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int op
 			memset(times_used, 0, sizeof(times_used));
 			memset(cars, 0, sizeof(cars));
 			number_of_cars = 0;
+
 			for (element = car_database->first_element; element; element = element->next)
 			{
 				DATABASE_CAR *car_data = (DATABASE_CAR *)(element + 1);
@@ -641,13 +652,17 @@ void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int op
 					int loop;
 
 					cars[number_of_cars] = car_data;
+
 					for (loop = 0; loop < MAX_PLAYERS; loop++)
 						if (car_data == player_cars[loop])
 							times_used[number_of_cars]++;
+
 					number_of_cars++;
 				}
 			}
+
 			car_livery_mode = 3;
+
 			for (participant = setup->participant_list; participant; participant = participant->next)
 				if (participant->car_control_type == CAR_CONTROL_TYPE_AI_ACTIVE
 					|| participant->car_control_type == CAR_CONTROL_TYPE_AI_INACTIVE
@@ -660,6 +675,7 @@ void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int op
 					for (loop = 0; loop < number_of_cars; loop++)
 						if (minimum > times_used[loop])
 							minimum = times_used[loop];
+
 					index = RANDOM_NUMBER() % number_of_cars;
 					while (times_used[index] != minimum)
 						index = RANDOM_NUMBER() % number_of_cars;
@@ -671,11 +687,13 @@ void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int op
 					if (car_livery_mode == 3)
 						car_livery_mode = 1;
 				}
+
 			break;
 		}
 		case 2:
 		{
 			livery_mode = 3;
+
 			for (participant = setup->participant_list; participant; participant = participant->next)
 				if (participant->car_control_type == CAR_CONTROL_TYPE_AI_ACTIVE)
 				{
@@ -684,6 +702,7 @@ void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int op
 					if (livery_mode == 3)
 						livery_mode = 1;
 				}
+
 			break;
 		}
 		default:
@@ -994,6 +1013,7 @@ void set_race_setup_participant_liveries(RACE_SETUP *setup)
 			if (livery_mode == 3)
 				livery_mode = 1;
 		}
+
 	for (participant = setup->participant_list; participant; participant = participant->next)
 		;
 }
@@ -1047,6 +1067,7 @@ void initialise_race_super_starts(void)
 				break;
 		}
 	}
+
 	for (car_en = get_entity_last_child(get_session_entity(), LIST_TYPE_SESSION_CAR); car_en;
 		car_en = fn_get_entity_child_pred[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
 	{

@@ -439,6 +439,7 @@ CONTROL_BINDING *find_control_binding(int player, int index, int mapping, int ac
 	if (mapping == CONTROL_MAPPING_CUSTOM)
 	{
 		int profile = get_current_driver_profile_index();
+
 for (i = 0; i < NUM_USER_DEFINED_BINDINGS; i++)
 {
 binding = &user_defined_controls_array[profile][player][index].bindings[i];
@@ -567,6 +568,7 @@ int i;
 
 for (i = 0; i < NUM_USER_DEFINED_BINDINGS; i++)
 user_defined_controls_array[driver_profile_index][player][index].bindings[i].action = 0;
+
 if (mapping != CONTROL_MAPPING_CUSTOM)
 {
 get_joystick_product(player, &guid);
@@ -575,6 +577,7 @@ controller_type = get_driver_profile_controller_type(player);
 if (!found && (controller_type == CONTROLLER_TYPE_JOYPAD || controller_type == CONTROLLER_TYPE_WHEEL))
 {
 count = 0;
+
 for (action = 0; action < NUM_CONTROL_ACTIONS; action++)
 {
 control_item_index = -1;

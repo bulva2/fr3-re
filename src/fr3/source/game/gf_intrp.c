@@ -400,6 +400,7 @@ static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_p
 	int data_item_index;
 
 	race_setup_ptr = get_gameflow_next_race_setup();
+
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -451,6 +452,7 @@ static void interpret_ui_track_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 	int data_item_index;
 
 	race_setup_ptr = get_gameflow_next_race_setup();
+
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -493,11 +495,13 @@ static void interpret_ui_collection_mode_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				list_element = (LINKED_LIST_ELEMENT *)get_ui_data_item_int(ui_data_item);
 				set_gameflow_current_mode_element(list_element);
 				gameplay_data = (DATABASE_GAMEPLAY *)(list_element + 1);
+
 				for (game_type = 0; game_type < NUM_GAME_TYPES; game_type++)
 				{
 					if (!strcmp(game_type_names[game_type], gameplay_data->name))
 						break;
 				}
+
 				race_setup_ptr = get_gameflow_next_race_setup();
 				reset_race_setup(race_setup_ptr);
 				set_race_setup_gameplay_type(race_setup_ptr, game_type);
@@ -880,6 +884,7 @@ static void interpret_ui_race_options_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 	number_of_opponents = 0;
 	opponent_car_type = 1;
 	race_setup_ptr = get_gameflow_next_race_setup();
+
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -910,6 +915,7 @@ static void interpret_ui_race_options_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				break;
 		}
 	}
+
 	add_race_setup_opponents(race_setup_ptr, number_of_opponents, opponent_car_type);
 }
 
@@ -1352,6 +1358,7 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 	int data_item_index;
 
 	next_module = UI_MODULE_OPTIONS;
+
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -1420,6 +1427,7 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				break;
 		}
 	}
+
 	update_gameflow_current_stage(GAMEFLOW_STAGE_UI, next_module, MODULE_MOVE_TYPE_FORWARDS);
 }
 
@@ -1516,6 +1524,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 	show_settings = 0;
 	show_calibration = 0;
 	show_button_config = 0;
+
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -1624,6 +1633,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 				break;
 		}
 	}
+
 	if (show_button_config)
 		update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_OPTIONS_CONTROLS_BUTTON_CONFIG, MODULE_MOVE_TYPE_FORWARDS);
 	else if (show_settings)
@@ -1672,6 +1682,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 
 	show_calibration_screen = 0;
 	player_index = get_gameflow_controller_options_player_index();
+
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -1782,6 +1793,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 				break;
 		}
 	}
+
 	if (show_calibration_screen)
 		update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_OPTIONS_CONTROLS_CALIBRATION, MODULE_MOVE_TYPE_FORWARDS);
 	else
@@ -1795,6 +1807,7 @@ static void interpret_ui_net_menu_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr
 	int data_item_index;
 
 	reset_race_setup(get_gameflow_next_race_setup());
+
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];

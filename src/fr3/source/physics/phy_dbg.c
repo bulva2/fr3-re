@@ -91,6 +91,7 @@ int write_rigid_body(RIGID_BODY *body, char *name, int number)
 	file_body.attitude = NULL;
 	safe_fwrite(&file_body, sizeof(RIGID_BODY), 1, fp);
 	safe_fwrite(&file_data, sizeof(BODY_DATA), 1, fp);
+
 	for (loop = 0; loop < body->number_of_collision_points; loop++)
 	{
 		memcpy(&point, &body->collision_points[loop], sizeof(COLLISION_POINT));
@@ -100,6 +101,7 @@ int write_rigid_body(RIGID_BODY *body, char *name, int number)
 		if (body->collision_points[loop].wheel_data)
 			safe_fwrite(body->collision_points[loop].wheel_data, sizeof(WHEEL_DATA), 1, fp);
 	}
+
 	safe_fclose(fp);
 	return number;
 }
@@ -137,25 +139,30 @@ int compare_rigid_body_files(int id, int number1, int number2)
 	body1.velocity = body1.body_data->velocity_cm;
 	body1.position = body1.body_data->position_cm;
 	body1.attitude = body1.body_data->attitude;
+
 	for (loop = 0; loop < body1.number_of_collision_points; loop++)
 	{
 		safe_fread(&points1[loop], sizeof(COLLISION_POINT), 1, fp1);
 		if (points1[loop].wheel_data)
 			safe_fread(&wheels1[loop], sizeof(WHEEL_DATA), 1, fp1);
 	}
+
 	safe_fclose(fp1);
 	safe_sprintf(filename2, MAX_FILENAME_LENGTH, "physics\\rb_%d%d.dmp", id, number2);
 	fp2 = safe_fopen(filename2, "rb");
 	safe_fread(&body2, sizeof(RIGID_BODY), 1, fp2);
+
 	for (loop2 = 0; loop2 < body2.number_of_collision_points; loop2++)
 	{
 		safe_fread(&points2[loop2], sizeof(COLLISION_POINT), 1, fp2);
 		if (points2[loop2].wheel_data)
 			safe_fread(&wheels2[loop2], sizeof(WHEEL_DATA), 1, fp2);
 	}
+
 	safe_fclose(fp2);
 	data1 = (unsigned char *)&body1;
 	data2 = (unsigned char *)&body2;
+
 	for (loop = 0; loop < sizeof(RIGID_BODY); data1++, data2++, loop++)
 	{
 		if (*data1 != *data2)
@@ -167,8 +174,10 @@ int compare_rigid_body_files(int id, int number1, int number2)
 			return 0;
 		}
 	}
+
 	data1 = (unsigned char *)points1;
 	data2 = (unsigned char *)points2;
+
 	for (loop = 0; loop < NUMBER_OF_CAR_POINTS; data1++, data2++, loop++)
 	{
 		for (byte = 0; byte < sizeof(COLLISION_POINT); byte++)
@@ -183,8 +192,10 @@ int compare_rigid_body_files(int id, int number1, int number2)
 			}
 		}
 	}
+
 	data1 = (unsigned char *)wheels1;
 	data2 = (unsigned char *)wheels2;
+
 	for (loop2 = 0; loop2 < NUMBER_OF_WHEELS; data1++, data2++, loop2++)
 	{
 		for (byte = 0; byte < sizeof(WHEEL_DATA); byte++)
@@ -199,6 +210,7 @@ int compare_rigid_body_files(int id, int number1, int number2)
 			}
 		}
 	}
+
 	return 1;
 }
 
@@ -234,25 +246,30 @@ void print_rigid_body(RIGID_BODY *body, char *filename)
 	PRINT_INT("\t", body, collision_type);
 	PRINT_FLOAT("\t", body, collision_dot_product);
 	PRINT_FLOAT("\t", body, collision_type_range);
+
 	for (depth = 0; depth < NUMBER_OF_DEPTHS; depth++)
 	{
 		print_data_location(body, &body->body_data->attitude[depth]);
 		log_printf(filename, "%s\tattitude depth %d: " MATRIX_FORMAT, data_location, depth, MATRIX_BITS(body->body_data->attitude[depth]));
 	}
+
 	for (depth = 0; depth < NUMBER_OF_DEPTHS; depth++)
 	{
 		print_data_location(body, &body->body_data->delta_attitude[depth]);
 		log_printf(filename, "%s\tdelta_attitude depth %d: " MATRIX_FORMAT, data_location, depth, MATRIX_BITS(body->body_data->delta_attitude[depth]));
 	}
+
 	print_data_location(body, &body->body_data->body_inertia_tensor);
 	log_printf(filename, "%s\tbody_inertia_tensor: " MATRIX_FORMAT, data_location, MATRIX_BITS(body->body_data->body_inertia_tensor));
 	print_data_location(body, &body->body_data->inverse_body_inertia_tensor);
 	log_printf(filename, "%s\tinverse_body_inertia_tensor: " MATRIX_FORMAT, data_location, MATRIX_BITS(body->body_data->inverse_body_inertia_tensor));
+
 	for (depth = 0; depth < NUMBER_OF_DEPTHS; depth++)
 	{
 		print_data_location(body, &body->body_data->inverse_world_inertia_tensor[depth]);
 		log_printf(filename, "%s\tinverse_world_inertia_tensor: depth %d : " MATRIX_FORMAT, data_location, depth, MATRIX_BITS(body->body_data->inverse_world_inertia_tensor[depth]));
 	}
+
 	PRINT_BODY_VECTORS(torque);
 	PRINT_BODY_VECTORS(linear_force);
 	PRINT_BODY_VECTORS(angular_momentum);
@@ -268,6 +285,7 @@ void print_rigid_body(RIGID_BODY *body, char *filename)
 	PRINT_VECTOR("\t", body, world_angular_velocity_zero_depth);
 	print_data_location(&body->collision_points, &body->collision_points);
 	log_printf(filename, "%s\tCollision Points...", data_location);
+
 	for (loop = 0; loop < body->number_of_collision_points; loop++)
 	{
 		printed_collision_point = loop + 1;
@@ -275,11 +293,13 @@ void print_rigid_body(RIGID_BODY *body, char *filename)
 		print_data_location(POINT, POINT);
 		log_printf(filename, "%s\t\tCollision Point %d [%s]", data_location, loop,
 			loop < NUMBER_OF_WHEELS ? car_wheel_names[loop] : car_body_position_names[loop - NUMBER_OF_WHEELS]);
+
 		for (depth = 0; depth < NUMBER_OF_DEPTHS; depth++)
 		{
 			print_data_location(POINT, &POINT->position[depth]);
 			log_printf(filename, "%s\t\t\tposition depth %d : " VECTOR_FORMAT, data_location, loop, VECTOR_BITS(POINT->position[depth]));
 		}
+
 		PRINT_VECTOR("\t\t\t", POINT, world_position);
 		PRINT_INT("\t\t\t", POINT, collision_type);
 		PRINT_INT("\t\t\t", POINT, texture_index);
@@ -348,6 +368,7 @@ void print_rigid_body(RIGID_BODY *body, char *filename)
 		PRINT_INT("\t\t\t", POINT, force_type);
 		PRINT_INT("\t\t\t", POINT, sliding);
 	}
+
 	printed_collision_point = 0;
 	PRINT_FLOAT("\t", body, x_min);
 	PRINT_FLOAT("\t", body, y_min);
@@ -404,12 +425,14 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 		return 1;
 	safe_fread(&body1, sizeof(RIGID_BODY), 1, fp);
 	safe_fread(&data1, sizeof(BODY_DATA), 1, fp);
+
 	for (loop = 0; loop < body1.number_of_collision_points; loop++)
 	{
 		safe_fread(&points1[loop], sizeof(COLLISION_POINT), 1, fp);
 		if (points1[loop].wheel_data)
 			safe_fread(&wheels1[loop], sizeof(WHEEL_DATA), 1, fp);
 	}
+
 	safe_fclose(fp);
 	memcpy(&body2, body, sizeof(RIGID_BODY));
 	body2.en = NULL;
@@ -420,6 +443,7 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 	body2.position = NULL;
 	body2.attitude = NULL;
 	memcpy(&data2, body->body_data, sizeof(BODY_DATA));
+
 	for (loop2 = 0; loop2 < body2.number_of_collision_points; loop2++)
 	{
 		memcpy(&points2[loop2], &body->collision_points[loop2], sizeof(COLLISION_POINT));
@@ -431,22 +455,28 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 			memcpy(&wheels2[loop2], body->collision_points[loop2].wheel_data, sizeof(WHEEL_DATA));
 		}
 	}
+
 	body1_ptr = (unsigned char *)&body1;
 	body2_ptr = (unsigned char *)&body2;
+
 	for (loop = 0; loop < sizeof(RIGID_BODY); loop++, body2_ptr++, body1_ptr++)
 	{
 		if (*body1_ptr != *body2_ptr)
 			equal = 0;
 	}
+
 	data1_ptr = (unsigned char *)&data1;
 	data2_ptr = (unsigned char *)&data2;
+
 	for (loop3 = 0; loop3 < sizeof(BODY_DATA); loop3++, data2_ptr++, data1_ptr++)
 	{
 		if (*data1_ptr != *data2_ptr)
 			equal = 0;
 	}
+
 	points1_ptr = (unsigned char *)points1;
 	points2_ptr = (unsigned char *)points2;
+
 	for (loop = 0; loop < NUMBER_OF_CAR_POINTS; loop++)
 	{
 		for (loop2 = 0; loop2 < sizeof(COLLISION_POINT); loop2++, points2_ptr++, points1_ptr++)
@@ -455,8 +485,10 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 				equal = 0;
 		}
 	}
+
 	wheels1_ptr = (unsigned char *)wheels1;
 	wheels2_ptr = (unsigned char *)wheels2;
+
 	for (loop3 = 0; loop3 < NUMBER_OF_WHEELS; loop3++)
 	{
 		for (loop2 = 0; loop2 < sizeof(WHEEL_DATA); loop2++, wheels2_ptr++, wheels1_ptr++)
@@ -465,14 +497,19 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 				equal = 0;
 		}
 	}
+
 	if (!equal)
 	{
 		body1.collision_points = points1;
+
 		for (loop3 = 0; loop3 < NUMBER_OF_WHEELS; loop3++)
 			body1.collision_points[loop3].wheel_data = &wheels1[loop3];
+
 		body2.collision_points = points2;
+
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 			body2.collision_points[loop].wheel_data = &wheels2[loop];
+
 		body1.body_data = &data1;
 		body2.body_data = &data2;
 		safe_sprintf(filename, MAX_FILENAME_LENGTH, "physics\\%s%d1.map", name, id);

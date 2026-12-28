@@ -99,8 +99,10 @@ void initialise_application_speech(void)
 		safe_strcat(directory, SPEECH_FILENAME_LENGTH, "\\");
 		safe_strcat(directory, SPEECH_FILENAME_LENGTH, name);
 		application_speech_bank = load_speech_bank_file(directory, name);
+
 		for (loop = SPEECH_SAMPLE_INVALID + 1; loop < NUM_SPEECH_EVENTS; loop++)
 			application_speech[loop] = find_speech(application_speech_bank, speech_event_type_names[loop]);
+
 		application_speech_loaded = 1;
 	}
 	else

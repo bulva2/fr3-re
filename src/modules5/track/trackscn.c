@@ -122,6 +122,7 @@ void insert_car_projections_into_track(OBJECT_3D_INSTANCE *instance, int shadow_
 	VECTOR_SET(point[3], x_radius, 0.0f, z_radius, 1.0f);
 	zmin = zmax = 0;
 	xmin = xmax = 0;
+
 	for (count = 0; count < 4; count++)
 	{
 		multiply_4d_matrix_vector(&point[count], &mat, &point[count]);
@@ -145,10 +146,12 @@ void insert_car_projections_into_track(OBJECT_3D_INSTANCE *instance, int shadow_
 				zmax = index_z;
 		}
 	}
+
 	xmin--;
 	xmax++;
 	zmin--;
 	zmax++;
+
 	for (z = zmin; z <= zmax; z++)
 	{
 		for (x = xmin; x <= xmax; x++)
@@ -169,6 +172,7 @@ void insert_car_projections_into_track(OBJECT_3D_INSTANCE *instance, int shadow_
 				sector_zmin = bounds->zmin + this_sector->base_object->vp.position.z;
 				sector_zmax = bounds->zmax + this_sector->base_object->vp.position.z;
 				outside = OUTSIDE_ALL;
+
 				for (index = 0; index < 4; index++)
 				{
 					int outcode = 0;
@@ -182,6 +186,7 @@ void insert_car_projections_into_track(OBJECT_3D_INSTANCE *instance, int shadow_
 						outcode |= OUTSIDE_ZMAX;
 					outside &= outcode;
 				}
+
 				if (!outside)
 					construct_track_sector_shadows(this_sector->base_object, instance, heading, shadow_index);
 			}
@@ -203,6 +208,7 @@ void scan_track_reflection_sectors_into_3d_scene(int visible_scan_sector_distanc
 	max_distance *= max_distance;
 	float_to_int(max_distance, &scan_distance);
 	get_track_sector_indices_from_position(scan_origin->x, scan_origin->z, &x_index, &z_index);
+
 	for (z = -visible_scan_sector_distance; z <= visible_scan_sector_distance; z++)
 	{
 		for (x = -visible_scan_sector_distance; x <= visible_scan_sector_distance; x++)
@@ -275,6 +281,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 	row_centre.y += z_step.y * row;
 	row_centre.z += z_step.z * row;
 	row_centre.w += z_step.w * row;
+
 	for (z = zmin; z <= zmax; z++)
 	{
 		TRACK_SECTOR **sector_row = track_data.sector_grid[z_index + z];
@@ -283,6 +290,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 		sector_centre.y = row_centre.y + x_step.y * (x_index + xmin);
 		sector_centre.z = row_centre.z + x_step.z * (x_index + xmin);
 		sector_centre.w = row_centre.w + x_step.w * (x_index + xmin);
+
 		for (x = xmin; x <= xmax; x++)
 		{
 			TRACK_SECTOR *this_sector = sector_row[x_index + x];
@@ -328,6 +336,7 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 								{
 									int light_flare_index = this_sector->camera_flashes->number_of_flashes;
 									TRACK_CAMERA_FLASH *this_flash = this_sector->camera_flashes->flashes;
+
 									for (; light_flare_index > 0; light_flare_index--, this_flash++)
 									{
 										if (this_flash->delta_time <= CAMERA_FLASH_TIME)
@@ -357,8 +366,10 @@ int scan_track_sectors_into_3d_scene(int player_index, int visible_scan_sector_d
 			}
 			VECTOR_ADD(sector_centre, x_step);
 		}
+
 		VECTOR_ADD(row_centre, z_step);
 	}
+
 	return visible_offset;
 }
 
@@ -432,6 +443,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 					}
 				}
 			}
+
 			for (moveable_object_list = this_sector->moveable_objects; moveable_object_list; moveable_object_list = moveable_object_list->next)
 			{
 				if (moveable_object_list->instance->visible)
@@ -443,6 +455,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 	if (number_of_huge_objects)
 	{
 		huge_objects = track_data.huge_objects;
+
 		for (count = 0; count < number_of_huge_objects; count++)
 			insert_object_into_3d_scene(huge_objects[count]);
 	}
@@ -452,6 +465,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 		if (number_of_animating_objects)
 		{
 			animating_objects = track_data.animating_objects;
+
 			for (count = 0; count < number_of_animating_objects; count++)
 			{
 				if (animating_objects[count].instance->visible)
@@ -602,6 +616,7 @@ int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *car, float *return_xmax,
 	zmin = 0.0f;
 	set_4d_identity_matrix(&mat);
 	VECTOR_SET(mat.yv, direction.x, 0.0f, direction.z, 0.0f);
+
 	for (count = 0; count < 8; count++)
 	{
 		VECTOR_SET(point[count], 0.0f, 0.0f, 0.0f, 1.0f);
@@ -624,6 +639,7 @@ int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *car, float *return_xmax,
 			zmin = MIN(zmin, point[count].z);
 		}
 	}
+
 	width = (xmax - xmin) * 0.5f;
 	depth = (zmax - zmin) * 0.5f;
 	*return_xmax = width * (129.0f / 128.0f);
@@ -647,6 +663,7 @@ void initialise_track_sector_occlusion(int player_index)
 	number_of_visible_occluders = 0;
 	occluder = track_occlusion_info.occluders;
 	visible_occluder = track_occlusion_info.visible_occluders[player_index];
+
 	for (count = 0; count < number_of_occluders; count++)
 	{
 		VECTOR centre;
@@ -689,6 +706,7 @@ void initialise_track_sector_occlusion(int player_index)
 		VECTOR_COPY(visible_occluder[count].normal, normal);
 		number_of_visible_occluders += 1;
 	}
+
 	track_occlusion_info.number_of_visible_occluders[player_index] = number_of_visible_occluders;
 }
 
@@ -723,5 +741,6 @@ int get_track_sector_occluded(int player_index, VECTOR sector_position, float se
 			}
 		}
 	}
+
 	return 0;
 }

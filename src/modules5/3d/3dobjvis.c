@@ -186,6 +186,7 @@ int get_object_3d_outcode(OBJECT_3D *geometry, VIEWPOINT *vp, VECTOR *pos, int *
 	combined_viewing_matrix.m[3][1] = pos->y;
 	combined_viewing_matrix.m[3][2] = pos->z;
 	combined_viewing_matrix.m[3][3] = 1.0f;
+
 	for (bound_count = 0; bound_count < 8; bound_count++)
 	{
 		multiply_4d_matrix_vector(&rel, &combined_viewing_matrix, &box[bound_count]);
@@ -207,6 +208,7 @@ int get_object_3d_outcode(OBJECT_3D *geometry, VIEWPOINT *vp, VECTOR *pos, int *
 		object_outcode2 |= this_outcode;
 		object_outcode &= this_outcode;
 	}
+
 	*outcode = object_outcode2;
 	return object_outcode;
 }

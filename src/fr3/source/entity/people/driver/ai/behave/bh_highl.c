@@ -826,6 +826,7 @@ void limit_acceleration_of_slipping_wheels(ENTITY *car_en, AI_ACTION *action)
 		if (lateral_slip > maximum_lateral_slip)
 			maximum_lateral_slip = lateral_slip;
 	}
+
 	if (maximum_lateral_slip >= maximum_longitudinal_slip && maximum_longitudinal_slip > 0.5f)
 		action->acceleration = 0.5f;
 }

@@ -117,6 +117,7 @@ void initialise_application_2d_sounds(void)
 	sound_bank_2d = load_sound_bank_file("SND", "UI");
 	if (!get_sound_bank_valid(sound_bank_2d))
 		return;
+
 	for (loop = SOUND_EFFECT_2D_TYPE_INVALID + 1; loop < NUM_SOUND_EFFECT_2D_TYPES; loop++)
 	{
 		SOUND_ID id;
@@ -133,6 +134,7 @@ void initialise_application_2d_sounds(void)
 		set_sound_group_priority(sound_group_2d[loop], 1.0f);
 		set_sound_group_volume(sound_group_2d[loop], 1.0f);
 	}
+
 	sound_effects_2d_loaded = 1;
 }
 
@@ -147,6 +149,7 @@ void deinitialise_application_2d_sounds(void)
 			destroy_sound_group(sound_memory_pool, sound_group_2d[loop]);
 			sound_group_2d[loop] = 0;
 		}
+
 	sound_effects_2d_loaded = 0;
 }
 
@@ -288,6 +291,7 @@ void initialise_volume_balance_data(void)
 
 			case FILE_TAG_TYPE:
 				mode = get_next_file_enum(file_ptr, volume_balance_mode_type_names, NUM_VOLUME_BALANCE_MODE_TYPES);
+
 				for (balance_index = 0; balance_index < NUM_VOLUME_BALANCE_TYPES - 1; balance_index++)
 				{
 					int type = get_next_file_enum(file_ptr, volume_balance_types_names, NUM_VOLUME_BALANCE_TYPES);
@@ -295,6 +299,7 @@ void initialise_volume_balance_data(void)
 
 					global_balance_max_volumes[mode][type] = volume;
 				}
+
 				break;
 			case FILE_TAG_END:
 				close_tag_memory_file(get_game_memory_pool(SOUND_MEMORY_POOL), file_ptr);
@@ -313,6 +318,7 @@ void set_volume_balancing_mode(int balance_type)
 	int loop;
 
 	global_volume_balance_mode = balance_type;
+
 	for (loop = SOUND_EFFECT_2D_TYPE_INVALID + 1; loop < NUM_SOUND_EFFECT_2D_TYPES; loop++)
 		if (sound_group_2d[loop])
 			set_sound_group_balanced_volumes_from_desired_volume(sound_group_2d[loop], 1.0f);

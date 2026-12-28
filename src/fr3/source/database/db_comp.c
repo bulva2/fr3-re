@@ -129,5 +129,6 @@ DATABASE_COMPETITION *get_database_competition_data(char *name)
 		if (!stricmp(competition_data->name, name))
 			return competition_data;
 	}
+
 	return NULL;
 }

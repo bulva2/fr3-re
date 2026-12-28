@@ -297,6 +297,7 @@ DATABASE_CAR *get_database_car_data(char *name)
 		if (!stricmp(car_data->name, name))
 			return car_data;
 	}
+
 	return NULL;
 }
 
@@ -311,6 +312,7 @@ DATABASE_CAR *get_database_car_data_from_text_enum(int text_enum)
 		if (car_data->text_enum == text_enum)
 			return car_data;
 	}
+
 	return NULL;
 }
 
@@ -338,6 +340,7 @@ int get_number_of_challenges_in_car_database(void)
 		if (car_data->challenge_theme_type)
 			count++;
 	}
+
 	return count;
 }
 
@@ -418,6 +421,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	model_relative_wind_direction.w = 0.0f;
 	drag = 0.0f;
 	downforce = 0.0f;
+
 	for (aerofoil = car_data->body->aerofoil_list; aerofoil; aerofoil = aerofoil->next)
 	{
 		float gap = vector_xyz_dot_product_function(&aerofoil->normal, &model_relative_wind_direction);
@@ -428,6 +432,7 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 			downforce += car_data->body->model_downforce_factor * wind_force * gap * aerofoil->area * aerofoil->normal.y;
 		}
 	}
+
 	vertical_load = downforce * (1.0f / 9.81f) + car_mass;
 	vertical_load *= 0.25f;
 	vertical_load += tyre_data->mass;

@@ -13,12 +13,14 @@ void create_update_entities(void)
 	int i;
 
 	set_update_entity(0, NULL);
+
 	for (i = 1; i < 14; i++)
 	{
 		ENTITY *en = create_entity(ENTITY_TYPE_UPDATE, 2);
 		FIELD(en->data, 0x14, int) = i;
 		set_update_entity(i, en);
 	}
+
 	update_succ = 0;
 }
 

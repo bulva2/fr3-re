@@ -89,6 +89,7 @@ void initialise_ui_controls_screens(void)
 	fn_set_ui_object_function[ctrls_vibration_button->type](ctrls_vibration_button, ctrls_select_function);
 	fn_set_ui_object_highlighted_function[ctrls_vibration_button->type](ctrls_vibration_button,
 		ctrls_button_highlighted_function);
+
 	for (i = 1; i < NUM_BUTTONS; i++)
 	{
 		ctrls_button[i] = get_ui_object(ctrls_screen, ctrls_button_ids[i]);

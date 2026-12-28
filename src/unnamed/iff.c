@@ -139,6 +139,7 @@ int get_iff_chunk_id_from_name(char *name)
 			break;
 		}
 	}
+
 	return id;
 }
 
@@ -154,6 +155,7 @@ void write_iff_chunk_name(FILE *fp, int id)
 		if (id == iff_chunk_names[i].id)
 			break;
 	}
+
 	if (id == iff_chunk_names[i].id)
 		safe_fwrite(iff_chunk_names[i].name, 4, 1, fp);
 }

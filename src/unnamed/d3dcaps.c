@@ -173,9 +173,11 @@ void check_d3d_formats(void)
 	if (d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, d3d.adapter_format, 0, D3DRTYPE_TEXTURE,
 		D3DFMT_DXT3) < 0)
 		d3d.compressed_textures = 0;
+
 	for (i = 0; display_format_names[i].format; i++)
 		d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].Format, 0,
 			D3DRTYPE_TEXTURE, display_format_names[i].format);
+
 	d3d.render_to_argb = d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8,
 		D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8) >= 0;
 	d3d.depth_16 = 0;
@@ -255,6 +257,7 @@ char *get_d3d_format_name(int format)
 	for (i = 0; display_format_names[i].format; i++)
 		if (format == display_format_names[i].format)
 			return display_format_names[i].name;
+
 	return display_format_names[i].name;
 }
 

@@ -219,6 +219,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unr
 
 	if (!d3d.target)
 		create_screen_target();
+
 	for (i = 0; i < MAXIMUM_FULLSCREEN_EFFECTS; i++)
 		if (!fullscreen_effects[i].in_use)
 		{
@@ -227,6 +228,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unr
 			fullscreen_effects[handle.index].in_use = 1;
 			break;
 		}
+
 	if (i == MAXIMUM_FULLSCREEN_EFFECTS)
 	{
 #line 498 "\modules5\3d\pc\effwrap.c"
@@ -340,10 +342,13 @@ void build_fullscreen_effect_buffers(FULLSCREEN_EFFECT_HANDLE handle)
 		uses_shaders = 1;
 	else
 		uses_shaders = 0;
+
 	for (i = 0; i < 6; i++)
 		positions[i].valid = 0;
+
 	for (i = 0; i < 4; i++)
 		uvs[i].valid = 0;
+
 	if (uses_shaders)
 	{
 		float pixel_width;
@@ -408,6 +413,7 @@ void build_fullscreen_effect_buffers(FULLSCREEN_EFFECT_HANDLE handle)
 	uvs[3].y2 = 1.0f / (float)fullscreen_effects[handle.index].blur_size;
 	uvs[3].valid = 1;
 	number_of_vertices = 0;
+
 	for (i = 0; i < NUMBER_OF_EFFECT_QUADS; i++)
 		if (effect_quads[i].uses_shaders == uses_shaders)
 		{
@@ -456,8 +462,10 @@ void build_fullscreen_effect_buffers(FULLSCREEN_EFFECT_HANDLE handle)
 			vertices[number_of_vertices].v = uvs[effect_quads[i].uv].y2;
 			number_of_vertices++;
 		}
+
 	vertex = 0;
 	number_of_indices = 0;
+
 	for (i = 0; i < NUMBER_OF_EFFECT_QUADS; i++)
 	{
 		indices[number_of_indices++] = vertex;
@@ -468,6 +476,7 @@ void build_fullscreen_effect_buffers(FULLSCREEN_EFFECT_HANDLE handle)
 		indices[number_of_indices++] = vertex + 3;
 		vertex += 4;
 	}
+
 	unlock_d3d_vertex_buffer(fullscreen_effects[handle.index].vertices);
 	unlock_d3d_index_buffer(fullscreen_effects[handle.index].indices);
 }

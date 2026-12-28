@@ -45,6 +45,7 @@ void initialise_ui_ernd_screens(void)
 	ernd_screen = get_screen_ui_object(L"UI\\ERND.UI");
 	initialise_race_screen(ernd_screen, 0, 1);
 	fn_set_ui_object_function[ernd_screen->type](ernd_screen, ernd_screen_notify_function);
+
 	for (i = 1; i < NUM_ERND_BUTTONS; i++)
 	{
 		ernd_buttons[i] = get_ui_object(ernd_screen, ernd_button_names[i]);
@@ -72,6 +73,7 @@ void ernd_screen_notify_function(UI_OBJECT *obj, int arg)
 			fn_set_ui_object_font_type[ernd_buttons[i]->type](ernd_buttons[i], 2);
 			fn_set_ui_object_highlighted_font_type[ernd_buttons[i]->type](ernd_buttons[i], 2);
 		}
+
 		set_ui_selected_object(get_ui_object(ernd_screen, ernd_button_names[ERND_NEXT_ROUND]));
 		fn_set_ui_object_drawable[ernd_buttons[ERND_MAIN_MENU]->type](ernd_buttons[ERND_MAIN_MENU], 1);
 		fn_set_ui_object_drawable[ernd_buttons[ERND_SAVE_GAME]->type](ernd_buttons[ERND_SAVE_GAME], 1);

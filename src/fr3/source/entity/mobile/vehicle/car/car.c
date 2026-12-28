@@ -119,6 +119,7 @@ void animate_car_object(ENTITY *car_en, float time)
 	physics_id = CAR_DATA(car_en)->physics_id;
 	physics_data = CAR_STATE_PTR(physics_id);
 	factor = time * (float)(2.0 * PI / 60.0);
+
 	for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
 	{
 		axel_loop = wheel_loop < 2 ? 1 : 2;
@@ -134,7 +135,9 @@ void animate_car_object(ENTITY *car_en, float time)
 			wheel_spacing[wheel_loop] *= -1.0;
 		brake_temp[wheel_loop] = physics_data->brake_temperature[wheel_loop];
 	}
+
 	raw = car_en->data;
+
 	for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
 	{
 		animate_hubs(car_en, wheel_loop, wheel_heading[wheel_loop], wheel_spacing[wheel_loop], wheel_camber[wheel_loop],
@@ -156,6 +159,7 @@ void animate_car_object(ENTITY *car_en, float time)
 				tyre_data);
 		}
 	}
+
 	animate_brake_and_reverse_lights(car_en, time);
 	animate_exhaust_emitter(car_en);
 	if (car_has_exhaust_flash(car_en))
@@ -188,6 +192,7 @@ void animate_spoiler(ENTITY *car_en, float time)
 	difference = target_pitch - pitch;
 	delta = MIN(time, (float)fabs(difference));
 	delta = delta * (difference >= 0.0f ? 1.0f : -1.0f);
+
 	for (depth = 0; depth < raw->spoiler_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)raw->spoilers)[depth]->pitch += delta;
 }
@@ -226,6 +231,7 @@ void animate_suspension(ENTITY *en, int loop, float wheel_heading, float wheel_c
 	position -= tyre_data->radius;
 	roll = (float)atan(position / distance_from_car);
 	number_of_objects = car_raw->wheel_objects[loop].number_of_suspensions;
+
 	for (depth = 0; depth < number_of_objects; depth++)
 	{
 		OBJECT_3D_SUB_INSTANCE *suspension = car_raw->wheel_objects[loop].suspensions[depth];
@@ -258,6 +264,7 @@ void animate_hubs(ENTITY *en, int loop, float wheel_heading, float wheel_spacing
 
 	car_raw = en->data;
 	number_of_objects = car_raw->wheel_objects[loop].number_of_hubs;
+
 	for (depth = 0; depth < number_of_objects; depth++)
 	{
 		OBJECT_3D_SUB_INSTANCE *hub = car_raw->wheel_objects[loop].hubs[depth];
@@ -279,6 +286,7 @@ void animate_wheels(ENTITY *en, int loop, float delta_angle, int wheel_moving_st
 	CAR_ENTITY *car_raw = en->data;
 
 	number_of_objects = car_raw->wheel_objects[loop].number_of_wheels;
+
 	for (depth = 0; depth < number_of_objects; depth++)
 	{
 		OBJECT_3D_SUB_INSTANCE *wheel = car_raw->wheel_objects[loop].wheels[depth];
@@ -339,12 +347,16 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 	}
 	if ((car_raw->car_model)->gear == -1)
 		reverse_lights_flag = 1;
+
 	for (depth = 0; depth < car_raw->brake_lights_on_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->brake_lights_on_list)[depth]->visible = brake_flag;
+
 	for (depth = 0; depth < car_raw->brake_lights_off_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->brake_lights_off_list)[depth]->visible = ~brake_flag;
+
 	for (depth = 0; depth < car_raw->reverse_lights_on_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->reverse_lights_on_list)[depth]->visible = reverse_lights_flag;
+
 	for (depth = 0; depth < car_raw->reverse_lights_off_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->reverse_lights_off_list)[depth]->visible = ~reverse_lights_flag;
 }
@@ -461,16 +473,19 @@ void animate_exhaust_flash(ENTITY *car_en)
 		else if (time < 4.0 / 30.0)
 			frame = 3;
 	}
+
 	for (frame_loop = 0; frame_loop < NUM_EXHAUSTS; frame_loop += 1)
 	{
 		exhaust_flag = 0;
 		if (frame == frame_loop)
 			exhaust_flag = 1;
+
 		for (depth = 0; depth < car_raw->left_exhaust_flash_depth[frame_loop]; depth++)
 		{
 			((OBJECT_3D_SUB_INSTANCE **)car_raw->left_exhaust_flash[frame_loop])[depth]->visible = exhaust_flag;
 			((OBJECT_3D_SUB_INSTANCE **)car_raw->left_exhaust_flash[frame_loop])[depth]->billboard = 1;
 		}
+
 		for (depth2 = 0; depth2 < car_raw->right_exhaust_flash_depth[frame_loop]; depth2++)
 		{
 			((OBJECT_3D_SUB_INSTANCE **)car_raw->right_exhaust_flash[frame_loop])[depth2]->visible = exhaust_flag;
@@ -491,6 +506,7 @@ void reset_car_effects(ENTITY *car_en)
 		reset_car_wheel_effect_data(raw->wheel_effects);
 	reset_particle_emitter_type(raw->left_boost_emitter);
 	reset_particle_emitter_type(raw->right_boost_emitter);
+
 	for (loop = 0; loop < raw->number_of_flares; loop++)
 		reset_particle_emitter_type(raw->flares[loop]);
 }
@@ -562,6 +578,7 @@ int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int nu
 		int car_liveries[MAX_CAR_LIVERIES];
 
 		memset(available_liveries, 0, sizeof(available_liveries));
+
 		for (livery_loop = 0; livery_loop < car_data->number_of_liveries; livery_loop++)
 		{
 			car_livery_type = car_data->liveries[livery_loop].type;
@@ -570,6 +587,7 @@ int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int nu
 			number_available++;
 			number_of_liveries++;
 		}
+
 		for (participant = participant_list; participant; participant = participant->next)
 		{
 			if (participant->car_control_type == CAR_CONTROL_TYPE_PLAYER || participant->car_control_type == CAR_CONTROL_TYPE_6)
@@ -581,6 +599,7 @@ int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int nu
 				}
 			}
 		}
+
 		if (mode == 3)
 			random = RANDOM_NUMBER();
 		else
@@ -591,6 +610,7 @@ int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int nu
 			random %= number_of_liveries;
 		selected = random;
 		index = 0;
+
 		for (livery_loop = 0; livery_loop < MAX_CAR_LIVERIES; livery_loop++)
 		{
 			if (available_liveries[livery_loop])
@@ -603,6 +623,7 @@ int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int nu
 				index++;
 			}
 		}
+
 		car_livery_type = selected;
 	}
 	else
@@ -649,12 +670,15 @@ void sort_session_cars(void)
 	}
 	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_car_interpolants);
 	pred = NULL;
+
 	for (loop = 0; loop < number_of_cars; loop++)
 	{
 		insert_entity_into_parents_child_list(cars[loop], LIST_TYPE_SESSION_CAR, session_en, pred);
 		pred = cars[loop];
 	}
+
 	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_car_race_positions);
+
 	for (loop = 0; loop < number_of_cars; loop++)
 	{
 		if (cars[loop])

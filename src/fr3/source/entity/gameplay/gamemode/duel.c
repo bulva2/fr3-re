@@ -114,11 +114,13 @@ void duel_per_lap(ENTITY *sender)
 				gameplay_deactivate_car(duel_data.opponents[loop], 2.0f);
 				duel_data.number_of_cars_beaten++;
 			}
+
 			qsort(duel_data.cars, duel_data.number_of_cars, sizeof(ENTITY *), gameplay_sort_by_position);
 			hud_show_duel_cars(duel_data.cars, duel_data.number_of_opponents + 1);
 			distance = 100.0f;
 			track_length = do_not_use_externd_ai_track->length;
 			duel_data.number_of_opponents++;
+
 			for (opponent = 0; opponent < duel_data.number_of_opponents; opponent++)
 			{
 				duel_data.next_opponent++;
@@ -129,6 +131,7 @@ void duel_per_lap(ENTITY *sender)
 					duel_data.opponent_ids[duel_data.next_opponent], distance / track_length, 1);
 				distance += 25.0f;
 			}
+
 			best_lap_time = ((CAR_ENTITY *)sender->data)->best_lap_time;
 			lap_time = ((CAR_ENTITY *)sender->data)->lap_time;
 			if (best_lap_time == 0.0f || lap_time < best_lap_time)

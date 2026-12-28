@@ -121,6 +121,7 @@ void update_keyboard(void)
 	keyboard_state[DIK_LMENU] = 0;
 	keyboard_state[DIK_LSHIFT] = 0;
 	keyboard_state[DIK_LCONTROL] = 0;
+
 	for (key = 0; key < NUM_KEYS; key++)
 	{
 		if (keyboard_state[key] != previous_keyboard_state[key])
@@ -147,9 +148,11 @@ void update_keyboard(void)
 					notify_keyboard_event(player, EVENT_TYPE_UP, key, modifiers, 0);
 			}
 		}
+
 		for (player = 0; player < maximum_local_players; player++)
 			notify_keyboard_event(player, EVENT_TYPE_ALWAYS, key, modifiers, keyboard_state[key] != 0);
 	}
+
 	memcpy(previous_keyboard_state, keyboard_state, sizeof(previous_keyboard_state));
 }
 

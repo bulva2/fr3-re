@@ -227,12 +227,15 @@ void ffp1_render_buffered_surfaces(void)
 	set_d3d_render_state_without_flush(0x93, 2);
 	set_d3d_render_state_without_flush(0x92, 2);
 	set_d3d_render_state_without_flush(0x94, 1);
+
 	for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		for (group = ffp1_plain_groups.groups[loop]; group; group = group->succ)
 			ffp1_render_prelit_buffered_surface_list(group->head);
+
 	for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		for (group = ffp1_multi_texture_surfaces.groups[loop]; group; group = group->succ)
 			ffp1_render_prelit_buffered_surface_list(group->head);
+
 	set_d3d_render_state_without_flush(0xf, 0);
 	set_d3d_render_state_without_flush(0x1b, 1);
 	if (d3d.blend_operation)
@@ -241,16 +244,20 @@ void ffp1_render_buffered_surfaces(void)
 		set_d3d_render_state_without_flush(0x14, 2);
 		set_d3d_render_state_without_flush(0xab, 3);
 		set_d3d_render_state_without_flush(0xe, 0);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = ffp1_multi_texture_surfaces.groups[loop]; group; group = group->succ)
 				ffp1_render_prelit_second_texture_buffered_surface_list(group->head);
+
 		set_d3d_render_state_without_flush(0xab, 1);
 	}
 	set_d3d_render_state_without_flush(0x13, 5);
 	set_d3d_render_state_without_flush(0x14, 6);
+
 	for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		for (group = ffp1_multi_texture_surfaces.groups[loop]; group; group = group->succ)
 			ffp1_render_prelit_third_texture_buffered_surface_list(group->head);
+
 	set_d3d_texture_stage_state_without_flush(0, 11, 0);
 	if (d3d.back_buffer_alpha && object_3d_track_speculars_enabled && vb_specular_texture && ffp1_specular_slots)
 	{
@@ -277,8 +284,10 @@ void ffp1_render_buffered_surfaces(void)
 		set_d3d_texture_stage_state_without_flush(1, 4, 1);
 		set_d3d_emissive_material(object_3d_track_specular_colour);
 		set_d3d_render_state_without_flush(0x18, 1);
+
 		for (slot = ffp1_specular_slots; slot; slot = slot->succ)
 			ffp1_render_prelit_specular_buffered_surface_list(slot->surfaces);
+
 		ffp1_specular_slots = NULL;
 	}
 	set_d3d_render_state_without_flush(0xe, 1);
@@ -294,9 +303,11 @@ void ffp1_render_buffered_surfaces(void)
 		set_d3d_render_state_without_flush(0x93, 2);
 		set_d3d_render_state_without_flush(0x92, 2);
 		set_d3d_render_state_without_flush(0x94, 1);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = ffp1_skinned_groups.groups[loop]; group; group = group->succ)
 				ffp1_render_prelit_skinned_buffered_surface_list(group->head);
+
 		set_d3d_software_vertex_processing(0);
 	}
 	object_3d_environment_light.ambient = ambient;
@@ -342,15 +353,20 @@ void ffp1_render_buffered_translucent_surfaces(void)
 		set_d3d_texture_stage_state_without_flush(0, 6, 0);
 		set_d3d_texture_stage_state_without_flush(1, 1, 1);
 		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		{
 			for (group = ffp1_translucent_table.groups[loop]; group; group = group->succ)
 				ffp1_render_translucent_buffered_group(group);
+
 			ffp1_translucent_table.groups[loop] = NULL;
+
 			for (group = ffp1_translucent_reflection_group_table.groups[loop]; group; group = group->succ)
 				ffp1_render_translucent_buffered_group(group);
+
 			ffp1_translucent_reflection_group_table.groups[loop] = NULL;
 		}
+
 		if (ffp1_translucent_reflection_group_table.used && environment_maps_allowed && current_object_3d_specular_texture)
 		{
 			GEOMETRY_SLOT *slot;
@@ -371,9 +387,11 @@ void ffp1_render_buffered_translucent_surfaces(void)
 			set_d3d_render_state_without_flush(0x14, 2);
 			set_d3d_texture_stage_state_without_flush(0, 11, 0x30000);
 			set_d3d_texture_stage_state_without_flush(0, 24, 2);
+
 			for (slot = ffp1_translucent_reflection_slots; slot; slot = slot->succ)
 				if (slot->reflective)
 					ffp1_render_prelit_reflective_reflection_buffered_surface_list(slot->surfaces);
+
 			set_d3d_render_state_without_flush(0xf, 1);
 			set_d3d_render_state_without_flush(0x1b, 0);
 			set_d3d_texture_stage_state_without_flush(0, 11, 0);
@@ -398,10 +416,12 @@ void ffp1_render_buffered_translucent_surfaces(void)
 		{
 			if (!d3d.shaders && d3d.rendered_textures)
 				set_d3d_software_vertex_processing(0);
+
 			for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			{
 				for (group = ffp1_fading_texture_table.groups[loop]; group; group = group->succ)
 					ffp1_render_depth_only_buffered_surface_list(group->head);
+
 				for (group = ffp1_fading_reflective_surfaces.groups[loop]; group; group = group->succ)
 					ffp1_render_depth_only_buffered_surface_list(group->head);
 			}
@@ -426,13 +446,17 @@ void ffp1_render_buffered_translucent_surfaces(void)
 			set_d3d_texture_stage_state_without_flush(1, 1, 1);
 			set_d3d_texture_stage_state_without_flush(1, 4, 1);
 			set_d3d_render_state_without_flush(0x94, 0);
+
 			for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			{
 				for (group = ffp1_fading_texture_table.groups[loop]; group; group = group->succ)
 					ffp1_render_translucent_buffered_group(group);
+
 				ffp1_fading_texture_table.groups[loop] = NULL;
+
 				for (group = ffp1_fading_reflective_surfaces.groups[loop]; group; group = group->succ)
 					ffp1_render_translucent_buffered_group(group);
+
 				ffp1_fading_reflective_surfaces.groups[loop] = NULL;
 			}
 		}
@@ -454,12 +478,15 @@ void ffp1_render_buffered_translucent_surfaces(void)
 		set_d3d_texture_stage_state_without_flush(0, 6, 0);
 		set_d3d_texture_stage_state_without_flush(1, 1, 1);
 		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		{
 			for (group = ffp1_skinned_translucent_texture_groups.groups[loop]; group; group = group->succ)
 				ffp1_render_translucent_skinned_buffered_group(group);
+
 			ffp1_skinned_translucent_texture_groups.groups[loop] = NULL;
 		}
+
 		set_d3d_software_vertex_processing(0);
 	}
 	object_3d_environment_light.ambient = ambient;
@@ -524,6 +551,7 @@ void ffp1_render_object_3d_buffered_shadows(BUFFERED_SHADOWS *surface)
 	bias.position.w = 1.0f;
 	geometry = get_object_3d_geometry_ptr(surface->geometry_id);
 	set_geometry_buffers(NULL, geometry, NULL, NULL);
+
 	for (shadow = surface->shadows; shadow; shadow = shadow->next)
 	{
 		int loop;
@@ -569,6 +597,7 @@ void ffp1_render_object_3d_buffered_shadows(BUFFERED_SHADOWS *surface)
 		set_d3d_sampler_state_without_flush(0, 6, 2);
 		set_d3d_sampler_state_without_flush(0, 7, 0);
 		current_object_3d_surface = geometry->opaque.surfaces;
+
 		for (loop = geometry->opaque.number_of_surfaces; loop > 0; loop--)
 		{
 			int first_vertex;
@@ -586,6 +615,7 @@ void ffp1_render_object_3d_buffered_shadows(BUFFERED_SHADOWS *surface)
 			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
+
 	set_d3d_texture_stage_state_without_flush(0, 11, 0);
 	set_d3d_texture_stage_state_without_flush(0, 24, 0);
 }
@@ -930,6 +960,7 @@ void ffp1_render_translucent_skinned_buffered_group(TEXTURE_GROUP *group)
 	set_vertex_shader_constants(SHADER_CONSTANTS_CAMERA_FOG, 1);
 	set_d3d_render_state_without_flush(0x23, 0);
 	set_d3d_render_state_without_flush(0x8c, 0);
+
 	for (surface = group->head; surface; surface = surface->succ)
 	{
 		VIEWPOINT world;
@@ -1088,6 +1119,7 @@ void ffp1_draw_prelit_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJE
 		pass = 0;
 	else
 		pass = 1;
+
 	for (; pass < 2; pass++)
 	{
 		int loop;
@@ -1098,6 +1130,7 @@ void ffp1_draw_prelit_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJE
 		else
 			surfaces = &geometry->translucent;
 		current_object_3d_surface = surfaces->surfaces;
+
 		for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 		{
 			succ = read_object_3d_surface_header(current_object_3d_surface);
@@ -1158,6 +1191,7 @@ void ffp1_draw_prelit_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJE
 			draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 			current_object_3d_surface = succ;
 		}
+
 		set_d3d_texture_stage_state_without_flush(0, 24, 0);
 		if (specular)
 		{
@@ -1177,6 +1211,7 @@ void ffp1_draw_prelit_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJE
 			set_d3d_texture_stage_state_without_flush(1, 1, 1);
 			set_d3d_texture_stage_state_without_flush(1, 4, 1);
 			current_object_3d_surface = surfaces->surfaces;
+
 			for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 			{
 				succ = read_object_3d_surface_header(current_object_3d_surface);
@@ -1210,6 +1245,7 @@ void ffp1_draw_prelit_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJE
 			set_d3d_texture_stage_state_without_flush(0, 5, 2);
 			set_d3d_texture_stage_state_without_flush(0, 6, 0);
 			current_object_3d_surface = geometry->translucent.surfaces;
+
 			for (loop = geometry->translucent.number_of_surfaces; loop > 0; loop--)
 			{
 				succ = read_object_3d_surface_header(current_object_3d_surface);
@@ -1265,6 +1301,7 @@ void ffp1_draw_lit_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_
 		pass = 0;
 	else
 		pass = 1;
+
 	for (; pass < 2; pass++)
 	{
 		int loop;
@@ -1274,6 +1311,7 @@ void ffp1_draw_lit_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_
 		else
 			surfaces = &geometry->translucent;
 		current_object_3d_surface = surfaces->surfaces;
+
 		for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 		{
 			RGB_COLOUR colour;
@@ -1418,6 +1456,7 @@ void ffp1_draw_prelit_skinned_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matr
 		pass = 1;
 	set_d3d_pipeline_type(2);
 	set_pixel_shader(-1);
+
 	for (; pass < 2; pass++)
 	{
 		if (pass == 0)
@@ -1425,6 +1464,7 @@ void ffp1_draw_prelit_skinned_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matr
 		else
 			surfaces = &geometry->translucent;
 		current_object_3d_surface = surfaces->surfaces;
+
 		for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 		{
 			OBJECT_3D_SURFACE *succ;
@@ -1539,6 +1579,7 @@ void ffp1_draw_lit_skinned_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix,
 		pass = 0;
 	else
 		pass = 1;
+
 	for (; pass < 2; pass++)
 	{
 		if (pass == 0)

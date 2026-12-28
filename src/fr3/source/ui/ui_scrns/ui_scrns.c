@@ -16,12 +16,14 @@ void initialise_ui_screens(void)
 	UI_OBJECT *default_obj;
 
 	get_ui_default_object(3);
+
 	for (i = 0; i < 8; i++)
 	{
 		default_obj = get_ui_default_object(i);
 		if (default_obj)
 			fn_set_ui_object_item_number2[default_obj->type](default_obj, 0);
 	}
+
 	read_common_ui_script_file();
 	initialise_select_bar();
 	initialise_select_bar_2();
@@ -108,8 +110,10 @@ int check_all_enums_exist_in_array(int first_enum, int enum_count, int *array, i
 	}
 	return_value = 1;
 	found_flags = safe_malloc_aligned_memory(get_game_memory_pool(0x46), enum_count * sizeof(int), 0);
+
 	for (enum_index = first_enum; enum_index < enum_count; enum_index++)
 		found_flags[enum_index] = 0;
+
 	for (enum_index = first_enum; enum_index < enum_count; enum_index++)
 	{
 		for (array_index = 0; array_index < array_size; array_index++)
@@ -121,6 +125,7 @@ int check_all_enums_exist_in_array(int first_enum, int enum_count, int *array, i
 			}
 		}
 	}
+
 	for (enum_index = first_enum; enum_index < enum_count; enum_index++)
 	{
 		if (!found_flags[enum_index])
@@ -129,6 +134,7 @@ int check_all_enums_exist_in_array(int first_enum, int enum_count, int *array, i
 			break;
 		}
 	}
+
 	safe_free(get_game_memory_pool(0x46), found_flags);
 	if (!return_value)
 	{
@@ -149,5 +155,6 @@ int get_index_into_array_for_enum(int enum_id, int *array, int array_size)
 		if (array[i] == enum_id)
 			return i;
 	}
+
 	return -1;
 }

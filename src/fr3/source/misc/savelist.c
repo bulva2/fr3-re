@@ -30,6 +30,7 @@ void add_to_save_list(void *data, char *name, int size, int instance)
 	save_list[number_of_save_list_entries].size = size;
 	save_list[number_of_save_list_entries].id = generate_save_list_id(name, size, instance);
 	length = strlen(name);
+
 	for (i = 0; i < length; i++)
 	{
 		if (number_of_save_list_entries % 2)
@@ -37,6 +38,7 @@ void add_to_save_list(void *data, char *name, int size, int instance)
 		else
 			save_list_checksum -= (unsigned char)name[i] - size;
 	}
+
 	number_of_save_list_entries++;
 }
 
@@ -57,6 +59,7 @@ int pack_save_list(PACK_DATA *pack_data, int pack)
 		total += 8;
 		total += save_list[i].size;
 	}
+
 	return total;
 }
 
@@ -116,7 +119,9 @@ static int generate_save_list_id(char *name, int size, int instance)
 
 	for (i = 0; i < length; i++)
 		id += (unsigned char)name[i] * (i + 1);
+
 	id -= size * length * (instance + 1);
+
 	for (i = 0; i < number_of_save_list_entries; i++)
 	{
 		if (id == save_list[i].id)
@@ -125,5 +130,6 @@ static int generate_save_list_id(char *name, int size, int instance)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("non unique id has been generated %s %d", name, size);
 		}
 	}
+
 	return id;
 }

@@ -185,6 +185,7 @@ void check_next_trigger(ENTITY *car_en, int force)
 			session_en = get_session_entity();
 			car_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR);
 			next = get_entity_child_succ_circular(trigger_en, LIST_TYPE_TRIGS);
+
 			for (; car_en; car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
 				((CAR_ENTITY *)car_en->data)->next_trigger = next;
 		}
@@ -262,6 +263,7 @@ void sort_trigger_list(void)
 	}
 	bubble_sort(triggers, number, sizeof(ENTITY *), compare_trigger_values);
 	previous = NULL;
+
 	for (i = 0; i < number; i++)
 	{
 		insert_entity_into_parents_child_list(triggers[i], LIST_TYPE_TRIGS, track_en, previous);

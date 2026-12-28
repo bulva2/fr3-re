@@ -137,6 +137,7 @@ void setup_high_score_list_boxes(void)
 
 	set_high_score_table_drawable(0);
 	set_high_score_titles_drawable(0);
+
 	for (i = 1; i < NUM_HIGH_SCORE_TABLE_COLUMN_TYPES; i++)
 	{
 		safe_swprintf(id, 64, L"%s_LIST_BOX", high_score_table_column_type_names[i]);
@@ -321,6 +322,7 @@ void fill_high_score_table(void)
 	update_high_score_titles();
 	track_data = get_high_score_track();
 	car_group = get_high_score_car_group();
+
 	for (i = 0; i < NUMBER_OF_HIGHSCORES; i++)
 	{
 		RGB_COLOUR colour;
@@ -383,6 +385,7 @@ void update_high_score_buttons(void)
 
 	fn_set_ui_object_text_enum[factor_buttons[HIGH_SCORE_TABLE_DISPLAY_FACTOR_TYPE_CAR_GROUP].button->type](factor_buttons[HIGH_SCORE_TABLE_DISPLAY_FACTOR_TYPE_CAR_GROUP].button, car_group_info[car_group_type].car_group_enum);
 	fn_set_ui_object_text_enum[factor_buttons[HIGH_SCORE_TABLE_DISPLAY_FACTOR_TYPE_TRACK].button->type](factor_buttons[HIGH_SCORE_TABLE_DISPLAY_FACTOR_TYPE_TRACK].button, track_data->text_enum);
+
 	for (i = 1; i < NUM_HIGH_SCORE_TABLE_DISPLAY_FACTOR_TYPES; i++)
 	{
 		fn_get_ui_object_text_enum[factor_buttons[i].button->type](factor_buttons[i].button);
@@ -416,6 +419,7 @@ void high_score_draw_function(UI_OBJECT *obj, int arg)
 	x_size = fn_get_ui_object_x_size[background->type](background);
 	y_size = fn_get_ui_object_y_size[background->type](background) * 0.2f;
 	x2 = x1 + x_size;
+
 	for (i = 0; i < 4; i++)
 	{
 		float y1 = y + (i + 1) * y_size;
@@ -445,6 +449,7 @@ int get_high_score_button_index(UI_OBJECT *obj)
 			break;
 		}
 	}
+
 	return index;
 }
 
@@ -471,6 +476,7 @@ void set_high_score_table_drawable(int drawable)
 	fn_set_ui_object_drawable[obj->type](obj, drawable);
 	obj = get_ui_object(ui_high_score_screen, L"TABLE_HEADER_LAP_TIME_TEXT");
 	fn_set_ui_object_drawable[obj->type](obj, drawable);
+
 	for (i = 1; i < NUM_HIGH_SCORE_TABLE_COLUMN_TYPES; i++)
 	{
 		safe_swprintf(id, 64, L"%s_LIST_BOX", high_score_table_column_type_names[i]);

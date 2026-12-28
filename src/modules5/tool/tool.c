@@ -427,6 +427,7 @@ TOOL_TAB_CONTROL *get_tool_tab_control(HWND window, int tab)
 		if (tool_tabs[tab].controls[control].window == window)
 			return &tool_tabs[tab].controls[control];
 	}
+
 	return 0;
 }
 
@@ -469,6 +470,7 @@ void add_tool_tab(char *name, TOOL_CONTROL *controls, int number_of_controls, TO
 	tab->number_of_controls = number_of_controls;
 	tab->function = function;
 	tab->controls = safe_malloc_aligned_memory(tool_memory_pool, number_of_controls * sizeof(TOOL_TAB_CONTROL), 0);
+
 	for (control = 0; control < tab->number_of_controls; control++)
 	{
 		TOOL_CONTROL_TYPE type;

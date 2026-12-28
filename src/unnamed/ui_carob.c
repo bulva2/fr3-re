@@ -47,6 +47,7 @@ void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id
 	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_OFF"), 1);
 	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_ON"), 0);
 	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_OFF"), 1);
+
 	for (i = 0; i < NUMBER_OF_EXHAUSTS; i++)
 	{
 		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", i + 1);
@@ -54,6 +55,7 @@ void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", i + 1);
 		set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, name), 0);
 	}
+
 	for (i = 0; i < NUMBER_OF_WHEELS; i++)
 	{
 		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_wheel_names[i]);

@@ -410,17 +410,21 @@ void initialise_gap_data(GAP_DATA *gap_data, ENTITY *car_en)
 	gap_data->x_max = gap_data->track_width * 0.5f;
 	gap_data->x_min = -gap_data->track_width * 0.5f;
 	gap_data->number_of_cars = NUMBER_OF_GAP_CARS;
+
 	for (loop = 0; loop < gap_data->number_of_cars; loop++)
 		gap_data->sorted_cars[loop] = &gap_data->cars[loop];
+
 	memset(gap_data->cars, 0, gap_data->number_of_cars * sizeof(CAR_GAP_DATA));
 	total_car_count = get_entity_list_size(session_en, LIST_TYPE_SESSION_CAR);
 	if (total_car_count < gap_data->number_of_cars)
 	{
 		for (loop = total_car_count; loop < gap_data->number_of_cars; loop++)
 			gap_data->cars[loop].used = 1;
+
 		gap_data->number_of_cars = total_car_count;
 	}
 	target_car_en = fn_get_entity_child_pred[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
+
 	for (car_loop_index = 0; car_loop_index < total_car_count; car_loop_index++)
 	{
 		CAR_GAP_DATA *car_gap_data = &gap_data->cars[car_loop_index];
@@ -475,6 +479,7 @@ void calculate_preliminary_obstacles(GAP_DATA *gap_data, ENTITY *car_en)
 	alongside_flag = 0;
 	number_of_cars = NUMBER_OF_GAP_CARS;
 	car_offset = get_car_offset_from_centre_line(car_en);
+
 	for (car_loop_index = 0; car_loop_index < number_of_cars; car_loop_index++)
 	{
 		CAR_GAP_DATA *car_gap_data = &gap_data->cars[car_loop_index];
@@ -542,6 +547,7 @@ void calculate_preliminary_obstacles(GAP_DATA *gap_data, ENTITY *car_en)
 			}
 		}
 	}
+
 	if (alongside_flag)
 	{
 		for (car_loop_index = 0; car_loop_index < number_of_cars; car_loop_index++)
@@ -572,6 +578,7 @@ void calculate_approach_times_and_nearest_obstacle(GAP_DATA *gap_data, ENTITY *c
 	shortest_time_to_approach = FLT_MAX;
 	target_relative_speed = 0.0f;
 	intercept_flag = 0;
+
 	for (car_loop_index = 0; car_loop_index < NUMBER_OF_GAP_CARS; car_loop_index++)
 	{
 		CAR_GAP_DATA *car_gap_data = &gap_data->cars[car_loop_index];
@@ -626,6 +633,7 @@ void calculate_approach_times_and_nearest_obstacle(GAP_DATA *gap_data, ENTITY *c
 			}
 		}
 	}
+
 	perceptions->relative_speed = target_relative_speed;
 	if (nearest_index > -1 && shortest_time_to_approach < FLT_MAX)
 	{
@@ -654,6 +662,7 @@ void get_car_predictive_offsets(GAP_DATA *gap_data, ENTITY *car_en, AI_PERCEPTIO
 
 	session_en = get_session_entity();
 	clearance = ((SESSION_ENTITY *)session_en->data)->difficulty[((SESSION_ENTITY *)session_en->data)->difficulty_level][12];
+
 	for (car_loop_index = 0; car_loop_index < NUMBER_OF_GAP_CARS; car_loop_index++)
 	{
 		CAR_GAP_DATA *car_gap_data = &gap_data->cars[car_loop_index];
@@ -796,6 +805,7 @@ void calculate_gap_values(GAP_DATA *gap_data, float *gaps, int *num_gap_vertices
 				else
 					car_has_been_used = 0;
 			}
+
 			if (gap_is_open)
 			{
 				gaps[*num_gap_vertices] = gap_data->x_max;
@@ -866,6 +876,7 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 
 	for (i = 0; i < NUMBER_OF_GAPS; i++)
 		gaps[i] = 0.0f;
+
 	num_gaps = NUMBER_OF_GAPS;
 	perceptions->obstacle = NULL;
 	car_interpolant = CAR_DATA(car_en)->interpolant;
@@ -879,6 +890,7 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	get_car_dimensions_on_track(car_en, &car_width, NULL);
 	width = car_width;
 	gap_available = 0;
+
 	for (i = 0; i < num_gaps; i++, gap_index += 2)
 	{
 		gap_width = gaps[i * 2 + 1] - gaps[i * 2];
@@ -938,6 +950,7 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 				gap_available = 1;
 		}
 	}
+
 	if (target_gap_index > -1)
 	{
 		gap_available = 1;

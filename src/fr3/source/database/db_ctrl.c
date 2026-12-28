@@ -39,6 +39,7 @@ void initialise_control_database(void)
 						float value = get_next_file_float(file_ptr);
 						current_control->dpad_input_array[index] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_INHERIT_TYPE:
 				{
@@ -57,6 +58,7 @@ void initialise_control_database(void)
 						float value = get_next_file_float(file_ptr);
 						current_control->joypad_input_array[index] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_JOYPAD_PS2_INPUT_ARRAY:
 				case FILE_TAG_JOYPAD_XBOX_INPUT_ARRAY:
@@ -65,6 +67,7 @@ void initialise_control_database(void)
 						float value = get_next_file_float(file_ptr);
 						value = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_STEERING_ANGLE_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
@@ -72,6 +75,7 @@ void initialise_control_database(void)
 						float value = get_next_file_float(file_ptr);
 						current_control->steering_angle_array[index] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_STEERING_ANGLE_MAX_SPEED:
 					current_control->steering_angle_max_speed = get_next_file_float(file_ptr);
@@ -85,6 +89,7 @@ void initialise_control_database(void)
 						float value = get_next_file_float(file_ptr);
 						current_control->steering_speed_array[index] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_STEERING_SPEED_MAX_SPEED:
 					current_control->steering_speed_max_speed = get_next_file_float(file_ptr);
@@ -95,6 +100,7 @@ void initialise_control_database(void)
 						float value = get_next_file_float(file_ptr);
 						current_control->wheel_angle_array[index] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_WHEEL_INPUT_ARRAY:
 					for (index = 0; index < CONTROL_ARRAY_SIZE; index++)
@@ -102,6 +108,7 @@ void initialise_control_database(void)
 						float value = get_next_file_float(file_ptr);
 						current_control->wheel_input_array[index] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_TYPE:
 				{
@@ -225,5 +232,6 @@ DATABASE_CONTROL *get_database_control_data(char *name)
 		if (!stricmp(control_data->name, name))
 			return control_data;
 	}
+
 	return NULL;
 }

@@ -71,6 +71,7 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			unsigned short *p = (unsigned short *)pixels;
@@ -91,10 +92,13 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 				blue >>= format5_texture_blue_shift;
 				pixel = red | green | blue;
 				*p = pixel;
+
 				for (i = 0; i < repeat; i++)
 					p[i * pitch / 2] = pixel;
+
 				p++;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -106,6 +110,7 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -124,9 +129,11 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 				blue >>= format5_texture_blue_shift;
 				pixel = red | green | blue;
 				((unsigned int *)pixels)[x] = pixel;
+
 				for (i = 0; i < repeat; i++)
 					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -173,6 +180,7 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			unsigned short *p = (unsigned short *)pixels;
@@ -194,10 +202,13 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 				blue >>= format5_texture_blue_shift;
 				pixel = red | green | blue;
 				*p = pixel;
+
 				for (i = 0; i < repeat; i++)
 					p[i * pitch / 2] = pixel;
+
 				p++;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -209,6 +220,7 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -228,9 +240,11 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 				blue >>= format5_texture_blue_shift;
 				pixel = red | green | blue;
 				((unsigned int *)pixels)[x] = pixel;
+
 				for (i = 0; i < repeat; i++)
 					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -278,6 +292,7 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -301,9 +316,11 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 				alpha >>= one_bit_alpha_alpha_shift;
 				pixel = red | green | blue | alpha;
 				((unsigned short *)pixels)[x] = pixel;
+
 				for (i = 0; i < repeat; i++)
 					*(unsigned short *)&pixels[x * 2 + i * pitch] = pixel;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -315,6 +332,7 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -338,9 +356,11 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 				alpha >>= one_bit_alpha_alpha_shift;
 				pixel = red | green | blue | alpha;
 				((unsigned int *)pixels)[x] = pixel;
+
 				for (i = 0; i < repeat; i++)
 					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -388,6 +408,7 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -411,9 +432,11 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 				alpha >>= alpha_shift_alpha;
 				pixel = red | green | blue | alpha;
 				((unsigned short *)pixels)[x] = pixel;
+
 				for (i = 0; i < repeat; i++)
 					*(unsigned short *)&pixels[x * 2 + i * pitch] = pixel;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -425,6 +448,7 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 
 		pixels = get_screen_data(texture);
 		pitch = get_screen_pitch(texture);
+
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -448,9 +472,11 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 				alpha >>= alpha_shift_alpha;
 				pixel = red | green | blue | alpha;
 				((unsigned int *)pixels)[x] = pixel;
+
 				for (i = 0; i < repeat; i++)
 					*(unsigned int *)&pixels[x * 4 + i * pitch] = pixel;
 			}
+
 			pixels += repeat * pitch;
 		}
 	}
@@ -479,6 +505,7 @@ void halve_image_width(unsigned char *image, int width, int height, int bytes_pe
 
 					destination[i] = c;
 				}
+
 				destination += bytes_per_pixel;
 			}
 			image += bytes_per_pixel;
@@ -509,6 +536,7 @@ void halve_image_height(unsigned char *image, int width, int height, int bytes_p
 
 					destination[i] = c;
 				}
+
 				destination += bytes_per_pixel;
 			}
 			image += bytes_per_pixel;

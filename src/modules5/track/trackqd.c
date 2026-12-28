@@ -110,6 +110,7 @@ void build_track_sector_quadtree(TRACK_SECTOR *sector)
 	current_object_3d_surface = geometry->opaque.surfaces;
 	current_object_3d_faces = geometry->opaque.indices;
 	quadtree_build_data->point_size = QUADTREE_POINT_SIZE;
+
 	for (loop = 0; loop < geometry->opaque.number_of_surfaces; loop++)
 	{
 		int number_of_strips;
@@ -151,6 +152,7 @@ void build_track_sector_quadtree(TRACK_SECTOR *sector)
 		}
 		current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 	}
+
 	object_bounds = get_object_3d_bounding_box(sector->base_object->scene_id);
 	quadtree_build_data->root.depth = 0;
 	quadtree_build_data->bounds.xmin = object_bounds->xmin;
@@ -163,25 +165,30 @@ void build_track_sector_quadtree(TRACK_SECTOR *sector)
 	quadtree_build_data->root.children[1] = NULL;
 	quadtree_build_data->root.children[2] = NULL;
 	quadtree_build_data->root.children[3] = NULL;
+
 	for (loop = 0; loop < quadtree_build_data->number_of_surfaces; loop++)
 	{
 		int strip;
 
 		current_object_3d_faces = quadtree_build_data->surfaces[loop].indices;
+
 		for (strip = 0; strip < quadtree_build_data->surfaces[loop].surface->number_of_strips; strip++)
 		{
 			int index;
 
 			current_object_3d_strip_data = current_object_3d_faces + 1;
+
 			for (index = 0; index < *current_object_3d_faces - 2; index++)
 			{
 				if (current_object_3d_strip_data[index] != current_object_3d_strip_data[index + 1] && current_object_3d_strip_data[index] != current_object_3d_strip_data[index + 2] &&
 					current_object_3d_strip_data[index + 1] != current_object_3d_strip_data[index + 2])
 					add_quadtree_triangle(&quadtree_build_data->root, &quadtree_build_data->bounds, loop, current_object_3d_strip_data, index);
 			}
+
 			current_object_3d_faces += *current_object_3d_faces + 1;
 		}
 	}
+
 	size = sizeof(QUADTREE) + quadtree_build_data->number_of_nodes * sizeof(QUADTREE_NODE);
 	size += quadtree_build_data->number_of_surfaces * sizeof(QUADTREE_SURFACE);
 	size += quadtree_build_data->number_of_triangles * sizeof(QUADTREE_TRIANGLE);
@@ -259,6 +266,7 @@ void convert_quadtree_node(QUADTREE *quadtree, QUADTREE_NODE *node, BUILD_NODE *
 			triangle = triangle->next;
 		}
 	}
+
 	for (child = 0; child < 4; child++)
 	{
 		node->children[child] = QUADTREE_NO_NODE;
@@ -332,6 +340,7 @@ int is_triangle_in_quadtree_bounds(QUADTREE_BOUNDS *bounds, int surface, unsigne
 			point_outcode |= 8;
 		outcode &= point_outcode;
 	}
+
 	return !outcode;
 }
 
@@ -406,9 +415,11 @@ int should_divide_quadtree_node(QUADTREE_BOUNDS *bounds, int surface, unsigned s
 		if (is_triangle_in_quadtree_bounds(&child_bounds, surface, indices, index))
 			count++;
 	}
+
 	if (count < 4)
 		return 1;
 	count = 0;
+
 	for (loop = 0; loop < 4; loop++)
 	{
 		get_quadtree_child_bounds(&child_bounds, loop, bounds);
@@ -426,6 +437,7 @@ int should_divide_quadtree_node(QUADTREE_BOUNDS *bounds, int surface, unsigned s
 			}
 		}
 	}
+
 	if (count < 5)
 		return 1;
 	return 0;

@@ -52,6 +52,7 @@ void initialise_entity_message_responses(void)
 			message_responses[i][j].function = default_message_response;
 			message_responses[i][j].succ = NULL;
 		}
+
 	overload_bonus_message_responses();
 	overload_camera_message_responses();
 	overload_car_message_responses();

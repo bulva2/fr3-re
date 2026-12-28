@@ -23,8 +23,10 @@ void initialise_3d_render_list_system(void)
 	render_list_memory_pool = create_memory_pool("Render List System");
 	free_scene_slot_list = 0;
 	global_scene_slot_array = safe_malloc_aligned_memory(render_list_memory_pool, MAXIMUM_SCENE_SLOTS * sizeof(SCENE_SLOT_DRAWING_LIST), 0);
+
 	for (loop = 0; loop < MAXIMUM_SCENE_SLOTS; loop++)
 		add_scene_slot_to_free_list(&global_scene_slot_array[loop]);
+
 	render_list_system_initialised = 1;
 }
 

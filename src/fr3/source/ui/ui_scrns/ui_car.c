@@ -193,8 +193,10 @@ void initialise_ui_car_screens(void)
 	car_acceleration_bar = get_ui_object(car_screen, L"ACCELERATION");
 	car_weight_bar = get_ui_object(car_screen, L"WEIGHT");
 	car_wrong_car = get_ui_object(car_screen, L"WRONGCAR");
+
 	for (i = 0; i < NUM_CAR_GROUPS; i++)
 		car_group_button[i] = 0;
+
 	glow = create_ui_object(UI_TYPE_BUTTON,
 		ui_attr_parent, car_matrixwindow,
 		ui_attr_object_id, L"GLOWBUTTON",
@@ -209,11 +211,13 @@ void initialise_ui_car_screens(void)
 		ui_attr_end);
 	fn_set_ui_object_function[glow->type](glow, car_glow_notify_function);
 	y = 0.62f;
+
 	for (row = 0; row < NUM_CAR_ROWS; row++)
 	{
 		float y_size;
 
 		x = 0.064131f;
+
 		for (column = 0; column < NUM_CAR_COLUMNS; column++)
 		{
 			car_icon[row][column] = create_ui_object(UI_TYPE_BUTTON,
@@ -242,6 +246,7 @@ void initialise_ui_car_screens(void)
 				fn_set_ui_object_left_connection[car_icon[row][column]->type](car_icon[row][column], car_icon[row][column - 1]);
 			}
 		}
+
 		fn_set_ui_object_right_connection[car_icon[row][column - 1]->type](car_icon[row][column - 1], car_icon[row][0]);
 		fn_set_ui_object_left_connection[car_icon[row][0]->type](car_icon[row][0], car_icon[row][column - 1]);
 		if (row >= 1)
@@ -256,11 +261,13 @@ void initialise_ui_car_screens(void)
 		y_size /= get_screen_height(main_screen);
 		y += y_size;
 	}
+
 	for (column = 0; column < NUM_CAR_COLUMNS; column++)
 	{
 		fn_set_ui_object_down_connection[car_icon[row - 1][column]->type](car_icon[row - 1][column], car_icon[0][column]);
 		fn_set_ui_object_up_connection[car_icon[0][column]->type](car_icon[0][column], car_icon[row - 1][column]);
 	}
+
 	fn_set_ui_object_texture_graphic[car_colour_icon->type](car_colour_icon, get_key_c_graphic());
 	model_t_id = get_database_car_data("MODEL_T")->car_id;
 }
@@ -290,6 +297,7 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 		else
 			selected_car_group = 1;
 		memset(found, 0, sizeof(found));
+
 		for (element = get_car_database()->first_element; element; element = element->next)
 		{
 			DATABASE_CAR *car = (DATABASE_CAR *)(element + 1);
@@ -321,11 +329,13 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 				}
 			}
 		}
+
 		for (row = 0; row < NUM_CAR_GROUPS; row++)
 		{
 			if (!found[car_group])	/* not found[row] */
 				fn_set_ui_object_drawable[car_group_button[row]->type](car_group_button[row], 0);
 		}
+
 		for (row = 0; row < NUM_CAR_ROWS; row++)
 		{
 			int column;
@@ -333,6 +343,7 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 			for (column = 0; column < NUM_CAR_COLUMNS; column++)
 				fn_set_ui_object_position_t_value_increment_type[car_icon[row][column]->type](car_icon[row][column], 0);
 		}
+
 		if (get_last_ui_module_move_type() == 1)
 			start_car_selection();
 		else if (car_ui_module_type == UI_MODULE_COMPETITION_CAR_SELECT)
@@ -417,6 +428,7 @@ void car_group_highlighted_function(UI_OBJECT *obj, int arg)
 	row = 0;
 	column = 0;
 	element = get_car_database()->first_element;
+
 	for (; element; element = element->next)
 	{
 		DATABASE_CAR *car = (DATABASE_CAR *)(element + 1);
@@ -446,6 +458,7 @@ void car_group_highlighted_function(UI_OBJECT *obj, int arg)
 			}
 		}
 	}
+
 	if (!car_groups_unlocked[car_group])
 	{
 		fn_set_ui_object_drawable[car_wrong_car->type](car_wrong_car, 1);
@@ -574,6 +587,7 @@ void show_cars(void)
 		if (car_unlocked && selected_car_group == car->car_group_type)
 			selected_car_valid = 1;
 	}
+
 	for (row = 0; row < NUM_CAR_ROWS; row++)
 	{
 		int column;
@@ -610,6 +624,7 @@ void show_cars(void)
 			}
 		}
 	}
+
 	if (!selected)
 		set_ui_selected_object(car_icon[0][0]);
 	fn_set_ui_object_colour_offset_time[glow->type](glow, fn_get_ui_object_position_offset_time[get_ui_selected_object()->type](get_ui_selected_object()));
@@ -629,6 +644,7 @@ void finish_car_selection(void)
 	int column;
 
 	fn_set_ui_object_virtual_y[car_matrixwindow->type](car_matrixwindow, 0.5f);
+
 	for (row = 0; row < NUM_CAR_ROWS; row++)
 	{
 		for (column = 0; column < NUM_CAR_COLUMNS; column++)
@@ -644,6 +660,7 @@ void finish_car_selection(void)
 			}
 		}
 	}
+
 	set_ui_selected_object(glow);
 	fn_set_ui_object_colour[car_topspeed_bar->type](car_topspeed_bar, 0xff, 0xff, 0xff, 0);
 	fn_set_ui_object_colour[agility_rating_bar->type](agility_rating_bar, 0xff, 0xff, 0xff, 0);
@@ -652,7 +669,9 @@ void finish_car_selection(void)
 	start_screen_select_animation(car_info_window);
 	set_screen_animation_callback(car_outro_finished);
 	car_model_target_x = 10.0f;
+
 	for (column = 0; column < NUM_CAR_COLUMNS && fn_get_ui_object_drawable[car_icon[0][column]->type](car_icon[0][column]); column++);
+
 	set_ui_object_time_function(car_icon[0][column - 1], car_icon_outro_time_function);
 	car_outro_finished_flag = 0;
 	car_icon_outro_finished_flag = 0;
@@ -1149,6 +1168,7 @@ void set_car_model_parts(object_3d_id_number id)
 	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_OFF"), 1);
 	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_ON"), 0);
 	set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_OFF"), 1);
+
 	for (i = 0; i < NUM_EXHAUSTS; i++)
 	{
 		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", i + 1);
@@ -1156,6 +1176,7 @@ void set_car_model_parts(object_3d_id_number id)
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", i + 1);
 		set_car_model_part_visible(car_model, get_object_3d_sub_object_id_from_name(id, name), 0);
 	}
+
 	for (i = 0; i < NUM_WHEELS; i++)
 	{
 		object_3d_id_number wheel_id = get_object_3d_sub_object_id_from_name(id, car_wheel_names[i]);

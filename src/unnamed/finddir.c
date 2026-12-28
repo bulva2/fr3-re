@@ -94,9 +94,12 @@ int file_extension_is(char *name, char *extension)
 		p++;
 	if (*p == '.')
 		p++;
+
 	for (c = p; *c; c++)
 		*c = toupper(*c);
+
 	for (c = extension; *c; c++)
 		*c = toupper(*c);
+
 	return strcmp(p, extension) == 0;
 }

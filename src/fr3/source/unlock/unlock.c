@@ -182,9 +182,11 @@ int get_number_of_unlocked_rewards(int type)
 
 	number = get_number_of_rewards(type);
 	count = 0;
+
 	for (i = first; i < number; i++)
 		if (get_reward_unlocked(type, i))
 			count++;
+
 	return count;
 }
 
@@ -288,17 +290,21 @@ void unlock_all_rewards(int type, int driver_profile_index)
 	}
 
 	item = (UNLOCKING_ITEM *)(element + 1);
+
 	for (i = first; i < item->number_of_rewards; i++)
 	{
 		if (!(type == REWARD_TYPE_TROPHY && i == 2))
 			set_reward_unlocked(type, driver_profile_index, i, 1);
 	}
+
 	set_driver_profile_driver_rating(6);
 	set_driver_profile_driver_rating_points(get_driver_rating_points(6));
 	challenges = get_number_of_rewards(REWARD_TYPE_CHALLENGE);
 	competitions = get_number_of_rewards(REWARD_TYPE_COMPETITION);
+
 	for (i = 0; i < challenges; i++)
 		set_challenge_result(i, 3);
+
 	for (i = 1; i < competitions; i++)
 		set_competition_result(i, 1);
 }
@@ -316,5 +322,6 @@ void lock_all_rewards(int driver_profile_index)
 		for (i = 0; i < item->number_of_rewards; i++)
 			set_reward_unlocked(type, driver_profile_index, i, 0);
 	}
+
 	reset_completed_goals(driver_profile_index);
 }

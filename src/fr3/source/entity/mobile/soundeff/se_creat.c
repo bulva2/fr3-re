@@ -129,6 +129,7 @@ void create_sound_effect_sample_groups(ENTITY *en, SOUND_EFFECT_SAMPLE *sample)
 	int loop;
 
 	number_of_listeners = MAX(number_of_listeners, 1);
+
 	for (loop = 0; loop < MAX_SOUND_EFFECT_LISTENERS; loop++)
 	{
 		if (loop < number_of_listeners)

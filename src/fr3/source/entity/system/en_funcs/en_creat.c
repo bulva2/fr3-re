@@ -20,6 +20,7 @@ void initialise_entity_create_default_functions(void)
 	int i;
 
 	reset_log_file("logfile\\entity.log");
+
 	for (i = 0; i < NUM_ENTITY_TYPES; i++)
 		fn_create_entity[i] = default_create_entity;
 }

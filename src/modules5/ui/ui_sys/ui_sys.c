@@ -311,6 +311,7 @@ void initialise_system_ui_objects(int num_ui_objects)
 
 	ui_objects = safe_malloc_aligned_memory(ui_memory_pool, size, 0);
 	memset(ui_objects, 0, size);
+
 	for (i = 0; i < num_ui_objects; i++)
 	{
 		if (i < num_ui_objects - 1)
@@ -318,6 +319,7 @@ void initialise_system_ui_objects(int num_ui_objects)
 		if (i > 0)
 			ui_objects[i].pred = &ui_objects[i - 1];
 	}
+
 	first_used_ui_object = 0;
 	first_free_ui_object = ui_objects;
 }

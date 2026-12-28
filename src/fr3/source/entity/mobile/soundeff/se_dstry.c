@@ -49,6 +49,7 @@ void destroy_sound_effect_samples(ENTITY *en)
 				destroy_sound_effect_sample_data(en, sample);
 			}
 		}
+
 		element = element->next;
 	}
 }
@@ -74,6 +75,7 @@ void destroy_sound_effect_sample(ENTITY *en, SOUND_EFFECT_SAMPLE *sample)
 				if (sample->groups[loop])
 					destroy_sound_group(pool, sample->groups[loop]);
 			}
+
 			destroy_linked_list_element(element);
 		}
 		element = next;

@@ -245,6 +245,7 @@ UI_OBJECT *get_net_game_setting_value_object(UI_OBJECT *obj)
 			break;
 		}
 	}
+
 	return value;
 }
 
@@ -254,6 +255,7 @@ int get_net_game_setting_index(UI_OBJECT *obj)
 	int i;
 
 	for (i = 1; i < NUM_NET_GAME_SETTINGS && obj != net_game_settings_buttons[i]; i++);
+
 	return i;
 }
 
@@ -361,7 +363,9 @@ LINKED_LIST_ELEMENT *get_linked_list_element(LINKED_LIST *list, int index)
 
 	get_linked_list_number_of_elements(list);
 	element = list->first_element;
+
 	for (i = 0; i < index; i++)
 		element = element->next;
+
 	return element;
 }

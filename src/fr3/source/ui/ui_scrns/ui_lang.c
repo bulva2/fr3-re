@@ -26,6 +26,7 @@ void initialise_ui_language_screens(void)
 	language_screen = get_screen_ui_object(L"UI\\LANG.UI");
 	fn_set_ui_object_function[language_screen->type](language_screen, language_screen_notify_function);
 	fn_set_ui_object_notify_on[language_screen->type](language_screen, 3);
+
 	for (i = 1; i < 6; i++)
 	{
 		safe_swprintf(id, 32, L"BUTTON%d", i);

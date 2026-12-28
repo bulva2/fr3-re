@@ -119,13 +119,16 @@ void initialise_engine_database(void)
 					memset(current_engine->torque_array, 0, sizeof(current_engine->torque_array));
 					number_of_torque_values = (current_engine->max_rpm + 250.0f) * 0.001f;
 					number_of_torque_values++;
+
 					for (loop = 0; loop < number_of_torque_values; loop++)
 					{
 						torque_rpm = get_next_file_float(file_ptr); /* the rpm column is skipped */
 						torque_rpm = get_next_file_float(file_ptr);
 						current_engine->torque_array[loop] = torque_rpm;
 					}
+
 					max_power = 0;
+
 					for (rpm = 0.0f; rpm < current_engine->max_rpm; rpm += 500.0f)
 					{
 						power = rpm * current_engine->torque_array[(int)((rpm + 5.0f) * 0.001f)] * 0.00019040366f;
@@ -135,6 +138,7 @@ void initialise_engine_database(void)
 							current_engine->peak_power_rpm = rpm;
 						}
 					}
+
 					if ((float)fabs(current_engine->peak_power_rpm - current_engine->max_rpm) < 1500.0f)
 						current_engine->peak_power_rpm = current_engine->max_rpm - 1500.0f;
 					break;
@@ -217,5 +221,6 @@ DATABASE_ENGINE *get_database_engine_data(char *name)
 		if (!stricmp(engine_data->name, name))
 			return engine_data;
 	}
+
 	return NULL;
 }

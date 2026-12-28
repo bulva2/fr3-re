@@ -339,11 +339,13 @@ void initialise_hud(void)
 	ratio = 4.0f / 3.0f;
 	screen_ratio = screen_width / screen_height;
 	hud_screen_ratio_scale = screen_ratio / ratio;
+
 	for (loop = 0; loop < NUMBER_OF_HUD_FONTS; loop++)
 	{
 		set_font_type(loop);
 		hud_font_heights[loop] = get_font_height();
 	}
+
 	if (get_driver_profile_screen_mode() == 2)
 	{
 		hud.widescreen = 1;
@@ -361,17 +363,21 @@ void initialise_hud(void)
 	hud.items = safe_malloc_aligned_memory(hud_system_pool, NUMBER_OF_HUD_ITEMS * sizeof(HUD_ITEM), 0);
 	memset(hud.items, 0, NUMBER_OF_HUD_ITEMS * sizeof(HUD_ITEM));
 	hud.free_item = hud.items;
+
 	for (loop = 0; loop < NUMBER_OF_HUD_ITEMS - 1; loop++)
 		hud.items[loop].succ = &hud.items[loop + 1];
+
 	hud.texts = safe_malloc_aligned_memory(hud_system_pool, NUMBER_OF_HUD_ITEMS * sizeof(HUD_TEXT), 0);
 	memset(hud.texts, 0, NUMBER_OF_HUD_ITEMS * sizeof(HUD_TEXT));
 	hud.scales = safe_malloc_aligned_memory(hud_system_pool, NUMBER_OF_HUD_ITEMS * sizeof(HUD_SCALE), 0);
 	memset(hud.scales, 0, NUMBER_OF_HUD_ITEMS * sizeof(HUD_SCALE));
+
 	for (loop = 0; loop < NUMBER_OF_HUD_ITEMS; loop++)
 	{
 		hud.items[loop].text = &hud.texts[loop];
 		hud.items[loop].scale = &hud.scales[loop];
 	}
+
 	if (hud.attract_mode)
 		create_hud_graphic(&hud_ford_racing_logo_graphic, "fordrace.psd", hud_attract_texture_graphics);
 	else
@@ -381,17 +387,20 @@ void initialise_hud(void)
 			safe_sprintf(filename, sizeof(filename), "%d", loop);
 			create_hud_graphic(&hud_number_graphics[loop], filename, hud_numbers_collection);
 		}
+
 		create_hud_graphic(&hud_number_n_graphic, "N", hud_numbers_collection);
 		create_hud_graphic(&hud_reverse_texture_graphic, "R", hud_numbers_collection);
 		create_hud_graphic(&hud_number_colon_texture_graphic, "colon", hud_numbers_collection);
 		create_hud_graphic(&hud_number_slash_graphic, "slash", hud_numbers_collection);
 		create_hud_graphic(&hud_dot_texture, "fullstop", hud_numbers_collection);
 		create_hud_graphic(&hud_turnaround_graphic, "turnrnd", hud_misc_collection);
+
 		for (loop = 0; loop < 4; loop++)
 		{
 			safe_sprintf(filename, sizeof(filename), "start%d", loop);
 			create_hud_graphic(&hud_start_graphics[loop], filename, hud_misc_collection);
 		}
+
 		create_hud_graphic(&hud_icon_air_graphic, "air", hud_misc_collection);
 		create_hud_graphic(&hud_slide_icon_texture, "drift", hud_misc_collection);
 		create_hud_graphic(&hud_icon_speed_graphic, "speed", hud_misc_collection);
@@ -429,12 +438,14 @@ void initialise_hud(void)
 			if (speed_units == SPEED_UNITS_KPH)
 			{
 				hud_kph_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\kph\\graphics", 8, 1);
+
 				for (loop = 0; loop < NUMBER_OF_HUD_SPEEDOS; loop++)
 					create_hud_graphic(&hud_speedo_graphics[loop], hud_speedos[loop].kph_filename, hud_kph_collection);
 			}
 			else
 			{
 				hud_mph_collection = create_texture_graphic_collection(hud_system_pool, "graphics\\hud\\mph\\graphics", 8, 1);
+
 				for (loop = 0; loop < NUMBER_OF_HUD_SPEEDOS; loop++)
 					create_hud_graphic(&hud_speedo_graphics[loop], hud_speedos[loop].mph_filename, hud_mph_collection);
 			}
@@ -467,15 +478,19 @@ void reset_hud(void)
 	clear_hud_text_items(hud.text_items);
 	memset(hud.items, 0, NUMBER_OF_HUD_ITEMS * sizeof(HUD_ITEM));
 	hud.free_item = hud.items;
+
 	for (loop = 0; loop < NUMBER_OF_HUD_ITEMS - 1; loop++)
 		hud.items[loop].succ = &hud.items[loop + 1];
+
 	memset(hud.texts, 0, NUMBER_OF_HUD_ITEMS * sizeof(HUD_TEXT));
 	memset(hud.scales, 0, NUMBER_OF_HUD_ITEMS * sizeof(HUD_SCALE));
+
 	for (loop = 0; loop < NUMBER_OF_HUD_ITEMS; loop++)
 	{
 		hud.items[loop].text = &hud.texts[loop];
 		hud.items[loop].scale = &hud.scales[loop];
 	}
+
 	hud.text_list = NULL;
 	hud.graphic_list = NULL;
 	hud.super_start_text[0] = 0;
@@ -517,8 +532,10 @@ void deinitialise_hud(void)
 	DESTROY_HUD_GRAPHIC(hud_number_n_graphic);
 	DESTROY_HUD_GRAPHIC(hud_reverse_texture_graphic);
 	DESTROY_HUD_GRAPHIC(hud_dot_texture);
+
 	for (loop = 0; loop < 4; loop++)
 		DESTROY_HUD_GRAPHIC(hud_start_graphics[loop]);
+
 	DESTROY_HUD_GRAPHIC(hud_boost_bits_graphic);
 	DESTROY_HUD_GRAPHIC(hud_rev_dial_out_car_texture_graphic);
 	DESTROY_HUD_GRAPHIC(hud_laps_panel_graphic);
@@ -539,11 +556,15 @@ void deinitialise_hud(void)
 	DESTROY_HUD_GRAPHIC(hud_timer_background_texture_graphic);
 	DESTROY_HUD_GRAPHIC(hud_bonus_background_graphic);
 	DESTROY_HUD_GRAPHIC(hud_target_background_texture_graphic);
+
 	for (loop = 0; loop < 10; loop++)
 		DESTROY_HUD_GRAPHIC(hud_number_graphics[loop]);
+
 	DESTROY_HUD_GRAPHIC(hud_speedo_graphic);
+
 	for (loop = 0; loop < NUMBER_OF_HUD_SPEEDOS; loop++)
 		DESTROY_HUD_GRAPHIC(hud_speedo_graphics[loop]);
+
 	DESTROY_HUD_GRAPHIC(hud_panel_power_over_texture_graphic);
 	DESTROY_HUD_GRAPHIC(hud_position_panel_graphic);
 	DESTROY_HUD_GRAPHIC(hud_message_background_graphic);
@@ -853,6 +874,7 @@ void hud_draw_text_items(HUD_TEXT_ITEM *items, int count)
 		else
 			hud_draw_text_item(&items[loop], items[loop].colour, items[loop].render_mode);
 	}
+
 	hud.number_of_text_items = 0;
 }
 
@@ -944,6 +966,7 @@ void hud_draw_numeral_text_item(HUD_TEXT_ITEM *item)
 	height = 0.0f;
 	width = 0.0f;
 	scale = NUMERAL_SCALE;
+
 	for (loop = 0, character = item->text[0]; character; character = item->text[++loop])
 	{
 		graphic = NULL;
@@ -991,6 +1014,7 @@ void hud_draw_numeral_text_item(HUD_TEXT_ITEM *item)
 				height = graphic->height * hud_one_over_y_scale;
 		}
 	}
+
 	x = item->x;
 	y = item->y;
 	draw_x = 0.0f;
@@ -1043,6 +1067,7 @@ void hud_draw_numeral_text_item(HUD_TEXT_ITEM *item)
 	number[1] = L'\n';
 	scale = NUMERAL_SCALE;
 	colour = hud_col_white;
+
 	for (loop = 0, character = item->text[0]; character; character = item->text[++loop])
 	{
 		graphic = NULL;
@@ -1356,6 +1381,7 @@ void update_hud_items(void)
 
 	lists[0] = &hud.graphic_list;
 	lists[1] = &hud.text_list;
+
 	for (loop = 0; loop < 2; loop++)
 	{
 		HUD_ITEM *item = *lists[loop];
@@ -1409,6 +1435,7 @@ void hud_draw_items(int draw_all)
 
 	lists[0] = &hud.graphic_list;
 	lists[1] = &hud.text_list;
+
 	for (loop = 0; loop < 2; loop++)
 	{
 		HUD_ITEM *item = *lists[loop];
@@ -1793,6 +1820,7 @@ void get_hud_speedo_graphic(HUD_GRAPHIC **graphic, float *maximum_speed, CAR_DAT
 	if (hud.speed_units == SPEED_UNITS_MPH)
 	{
 		top_speed = (int)(car->top_speed + 5.0f);
+
 		for (loop = 0; loop < NUMBER_OF_HUD_SPEEDOS; loop++)
 		{
 			if (top_speed <= hud_speedos[loop].mph)
@@ -1806,6 +1834,7 @@ void get_hud_speedo_graphic(HUD_GRAPHIC **graphic, float *maximum_speed, CAR_DAT
 	else if (hud.speed_units == SPEED_UNITS_KPH)
 	{
 		top_speed = (int)((car->top_speed + 5.0f) * KILOMETRES_PER_MILE);
+
 		for (loop = 0; loop < NUMBER_OF_HUD_SPEEDOS; loop++)
 		{
 			if (top_speed <= hud_speedos[loop].kph)

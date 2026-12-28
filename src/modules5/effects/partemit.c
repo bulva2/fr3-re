@@ -120,18 +120,22 @@ PARTICLE_EMITTER_TYPE *add_particle_emitter_type(PARTICLE_EMITTER *emitter, PART
 	emitter->types[emitter->number_of_types].life_slot = 0;
 	emitter->types[emitter->number_of_types].animation = *(PARTICLE_ANIMATION *)&particle_effects[type.index].growth;
 	emitter->types[emitter->number_of_types].moved = 0;
+
 	for (count = 0; count < particle_effects[type.index].number_of_sizes; count++)
 	{
 		emitter->types[emitter->number_of_types].start_size[count] = particle_effects[type.index].start_size[count];
 		emitter->types[emitter->number_of_types].end_size[count] = particle_effects[type.index].end_size[count];
 	}
+
 	for (count = 0; count < particle_effects[type.index].number_of_colours; count++)
 	{
 		emitter->types[emitter->number_of_types].start_colour[count] = particle_effects[type.index].start_colour[count];
 		emitter->types[emitter->number_of_types].end_colour[count] = particle_effects[type.index].end_colour[count];
 	}
+
 	for (count = 0; count < particle_effects[type.index].number_of_lives; count++)
 		emitter->types[emitter->number_of_types].life[count] = particle_effects[type.index].life[count];
+
 	return &emitter->types[emitter->number_of_types++];
 }
 
@@ -147,6 +151,7 @@ void remove_particle_emitter_types(PARTICLE_EMITTER *emitter)
 
 	for (count = 0; count < emitter->number_of_types; count++)
 		particle_emitter_disable(&emitter->types[count]);
+
 	emitter->number_of_types = 0;
 }
 
@@ -229,6 +234,7 @@ void update_all_particle_emitters(float time, VECTOR *position, int unused)
 
 		for (count = 0; count < emitter->number_of_types; count++)
 			update_particle_emitter(&emitter->types[count], time, position, unused);
+
 		update_particles(emitter, time);
 		emitter = emitter->succ;
 	}

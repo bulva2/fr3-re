@@ -182,14 +182,17 @@ void vps2_render_buffered_surfaces(void)
 		set_d3d_sampler_state_without_flush(0, 7, 0);
 		set_d3d_texture_stage_state_without_flush(1, 1, 1);
 		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps2_reflective_groups.groups[loop]; group; group = group->succ)
 				vps2_render_prelit_reflective_reflection_buffered_surface_list(group->head);
+
 		set_d3d_render_state_without_flush(0x1b, 1);
 		set_d3d_render_state_without_flush(0x13, 2);
 		set_d3d_render_state_without_flush(0x14, 2);
 		set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
 		set_d3d_texture_stage_state_without_flush(0, 0xb, 0);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps2_reflective_groups.groups[loop]; group; group = group->succ)
 				vps2_render_prelit_buffered_surface_list(group->head);
@@ -198,9 +201,11 @@ void vps2_render_buffered_surfaces(void)
 	set_d3d_render_state_without_flush(0x1b, 0);
 	set_d3d_render_state_without_flush(0xf, 1);
 	set_d3d_render_state_without_flush(0x18, 0x7f);
+
 	for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		for (group = vps2_plain_texture_groups.groups[loop]; group; group = group->succ)
 			vps2_render_prelit_buffered_surface_list(group->head);
+
 	if (object_3d_track_speculars_enabled && vb_specular_texture && d3d.back_buffer_alpha && vps2_specular_slots)
 	{
 		set_d3d_render_state_without_flush(0xe, 0);
@@ -224,8 +229,10 @@ void vps2_render_buffered_surfaces(void)
 		vertex_shader_constants[SHADER_CONSTANTS_AMBIENT].z = object_3d_track_specular_colour.b / 255.0f;
 		vertex_shader_constants[SHADER_CONSTANTS_AMBIENT].w = object_3d_track_specular_colour.a / 255.0f;
 		set_vertex_shader_constants(SHADER_CONSTANTS_AMBIENT, 1);
+
 		for (slot = vps2_specular_slots; slot; slot = slot->succ)
 			vps2_render_prelit_specular_buffered_surface_list(slot->surfaces);
+
 		vps2_specular_slots = NULL;
 	}
 	set_d3d_render_state_without_flush(0xe, 1);
@@ -300,6 +307,7 @@ void vps2_render_buffered_translucent_surfaces(void)
 		set_d3d_texture_stage_state_without_flush(2, 6, 1);
 		set_d3d_texture_stage_state_without_flush(3, 1, 1);
 		set_d3d_texture_stage_state_without_flush(3, 4, 1);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps2_translucent_texture_groups.groups[loop]; group; group = group->succ)
 				vps2_render_translucent_buffered_group(group, colour_write_all, colour_write_rgb);
@@ -314,27 +322,34 @@ void vps2_render_buffered_translucent_surfaces(void)
 		set_pixel_shader(7);
 		set_vertex_shader(3);
 		set_vertex_declaration(0);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps2_faded_groups.groups[loop]; group; group = group->succ)
 				vps2_render_depth_only_buffered_surface_list(group->head);
+
 		set_d3d_render_state_without_flush(0x1b, 1);
 		set_d3d_render_state_without_flush(0x13, 5);
 		set_d3d_render_state_without_flush(0x14, 6);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps2_faded_groups.groups[loop]; group; group = group->succ)
 				vps2_render_fading_buffered_group(group, colour_write_all, colour_write_rgb);
+
 		set_d3d_render_state_without_flush(0x1b, 1);
 		set_d3d_render_state_without_flush(0x13, 2);
 		set_d3d_render_state_without_flush(0x14, 2);
 		set_d3d_texture_without_flush(0, textsys_state_10);
 		set_d3d_texture_without_flush(1, textsys_state_10);
 		set_d3d_texture_without_flush(2, current_object_3d_specular_texture ? current_object_3d_specular_texture : textsys_state_10);
+
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		{
 			for (group = vps2_faded_groups.groups[loop]; group; group = group->succ)
 				vps2_render_fading_reflection_buffered_group(group, colour_write_all, colour_write_rgb);
+
 			vps2_faded_groups.groups[loop] = NULL;
 		}
+
 		set_d3d_render_state_without_flush(0x1b, 0);
 	}
 	set_d3d_texture(1, NULL);
@@ -491,6 +506,7 @@ void vps2_render_object_3d_buffered_shadows(BUFFERED_SHADOWS *surface)
 		vertex_shader_constants[SHADER_CONSTANTS_COLOUR].w = 0.0f;
 		set_vertex_shader_constants(SHADER_CONSTANTS_COLOUR, 1);
 		current_object_3d_surface = geometry->opaque.surfaces;
+
 		for (loop = geometry->opaque.number_of_surfaces; loop > 0; loop--)
 		{
 			if (current_object_3d_surface->flags.receives_projected_shadows)
@@ -498,6 +514,7 @@ void vps2_render_object_3d_buffered_shadows(BUFFERED_SHADOWS *surface)
 			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
+
 	set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
 }
 
@@ -1140,6 +1157,7 @@ void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_3D_I
 			pass = 0;
 		else
 			pass = 1;
+
 		for (; pass < 2; pass++)
 		{
 			if (pass == 0)
@@ -1147,6 +1165,7 @@ void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_3D_I
 			else
 				surfaces = &geometry->translucent;
 			current_object_3d_surface = surfaces->surfaces;
+
 			for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 			{
 				succ = read_object_3d_surface_header(current_object_3d_surface);
@@ -1207,6 +1226,7 @@ void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_3D_I
 				draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 				current_object_3d_surface = succ;
 			}
+
 			set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
 			if (specular || (reflective && environment_maps_allowed && current_object_3d_specular_texture))
 			{
@@ -1220,6 +1240,7 @@ void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_3D_I
 				set_d3d_texture_without_flush(1, textsys_state_10);
 				set_d3d_texture_without_flush(2, current_object_3d_specular_texture ? current_object_3d_specular_texture : textsys_state_10);
 				current_object_3d_surface = surfaces->surfaces;
+
 				for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 				{
 					succ = read_object_3d_surface_header(current_object_3d_surface);
@@ -1258,6 +1279,7 @@ void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_3D_I
 					}
 					current_object_3d_surface = succ;
 				}
+
 				set_d3d_render_state_without_flush(0xa8, 7);
 			}
 		}
@@ -1301,6 +1323,7 @@ void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_3D_I
 		set_d3d_texture_stage_state_without_flush(0, 6, 0);
 		set_d3d_texture_stage_state_without_flush(1, 1, 1);
 		set_d3d_texture_stage_state_without_flush(1, 4, 1);
+
 		for (; pass < 2; pass++)
 		{
 			if (pass == 0)
@@ -1310,6 +1333,7 @@ void vps2_draw_object(TRANSLUCENT_OBJECT *object, VIEWPOINT *matrix, OBJECT_3D_I
 			{
 				current_object_3d_surface = surfaces->surfaces;
 			}
+
 			for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 			{
 				succ = read_object_3d_surface_header(current_object_3d_surface);

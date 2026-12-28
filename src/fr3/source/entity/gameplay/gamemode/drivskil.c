@@ -103,6 +103,7 @@ void initialise_driving_skills_gameplay(float unused1, float unused2)
 	driving_skills_icon_data.colour.g = 255;
 	driving_skills_icon_data.colour.b = 255;
 	driving_skills_icon_data.colour.a = 255;
+
 	for (loop = 0; loop < NUMBER_OF_BONUS_ICONS; loop++)
 	{
 		driving_skills_bonus_icons[loop].active = 0;
@@ -110,6 +111,7 @@ void initialise_driving_skills_gameplay(float unused1, float unused2)
 		driving_skills_bonus_icons[loop].start_x = 0.0f;
 		driving_skills_bonus_icons[loop].end_x = 0.0f;
 	}
+
 	driving_skills_icon_data.colour = hud_col_green;
 	driving_skills_icon_delay = 0.0f;
 }
@@ -335,6 +337,7 @@ void update_driving_skills_icons(float time)
 
 	driving_skills_icon_delay -= time;
 	driving_skills_icon_delay = MAX(driving_skills_icon_delay, 0.0f);
+
 	for (loop = 0; loop < NUMBER_OF_BONUS_ICONS; loop++)
 	{
 		driving_skills_bonus_icons[loop].time += time;
@@ -362,6 +365,7 @@ void draw_driving_skills_icons(void)
 	else
 		aspect_ratio = 4.0f / 3.0f;
 	graphic = get_hud_bonus_graphic(1);
+
 	for (loop = 0; loop < NUMBER_OF_BONUS_ICONS; loop++)
 	{
 		BONUS_ICON *icon = &driving_skills_bonus_icons[loop];

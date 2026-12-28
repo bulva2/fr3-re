@@ -121,6 +121,7 @@ void initialise_boost_effect(void)
 	boost_effect_index_buffer = create_d3d_index_buffer(NUMBER_OF_QUADS * 6 * sizeof(unsigned short), 8, 0x65, 1);
 	indices = lock_d3d_index_buffer(boost_effect_index_buffer, 0, 0, 0);
 	index = 0;
+
 	for (loop = 0; loop < NUMBER_OF_QUADS; loop++)
 	{
 		*indices++ = index;
@@ -131,6 +132,7 @@ void initialise_boost_effect(void)
 		*indices++ = index + 3;
 		index += 4;
 	}
+
 	unlock_d3d_index_buffer(boost_effect_index_buffer);
 	add_device_functions(release_boost_surfaces, restore_boost_surfaces);
 }
@@ -193,6 +195,7 @@ void initialise_boost_rays(void)
 
 	for (loop = 0; loop < NUMBER_OF_RAYS; loop++)
 		initialise_boost_ray(loop, loop * (1.0f / 31.0f) * 0.760854483f + 0.0122718466f);
+
 	shuffle_boost_rays();
 }
 
@@ -406,12 +409,14 @@ void draw_boost_effect(float time, float strength)
 	boost_texture_v_scale = height * (1.0f / application_video_height);
 	boost_vertices = lock_d3d_vertex_buffer(boost_vertex_buffers[boost_buffer_index], 0, 0, 1);
 	boost_number_of_vertices = 0;
+
 	for (loop = 0; loop < NUMBER_OF_RAYS; loop++)
 	{
 		float alpha = frac(loop * 0.03125f + time);
 
 		add_boost_ray(loop, half_width, half_height, alpha * strength);
 	}
+
 	unlock_d3d_vertex_buffer(boost_vertex_buffers[boost_buffer_index]);
 	boost_vertices = 0;
 	if (boost_number_of_vertices && boost_effect_active)

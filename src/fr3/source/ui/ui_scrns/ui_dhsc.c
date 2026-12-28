@@ -181,11 +181,13 @@ void set_driver_highscores_positions(void)
 	fn_set_ui_object_virtual_y[background->type](background, y);
 	fn_set_ui_object_virtual_x_size[background->type](background, width);
 	fn_set_ui_object_virtual_y_size[background->type](background, height);
+
 	for (i = 0; i < NUM_POSITIONS; i++)
 	{
 		safe_swprintf(id, 128, L"HSCORE_POS_%d", i + 1);
 		list[i] = driver_highscores_entries[i] = get_ui_object(driver_highscores_screen, id);
 	}
+
 	list[NUM_POSITIONS] = 0;
 	driver_highscores_entry_lines[4] = -1.0f;
 	stack_ui_objects(list, driver_highscores_entry_lines);
@@ -236,6 +238,7 @@ void update_driver_highscores_skills(void)
 	values[0] = get_driver_profile_best_air_distance();
 	values[1] = get_driver_profile_best_drifting_distance();
 	values[2] = get_driver_profile_best_wheel_spin_time();
+
 	for (i = 1; i < NUM_SKILLS; i++)
 	{
 		obj = get_ui_object(driver_highscores_skill[i], L"RECORD_NAME");
@@ -366,9 +369,12 @@ void update_driver_highscores_table(void)
 	car_group = fn_get_ui_object_item_number[driver_highscores_button_values[BUTTON_CAR_TYPE]->type](driver_highscores_button_values[BUTTON_CAR_TYPE]);
 	highscores = track->highscores;
 	table = &highscores[car_group];
+
 	for (i = 0; i < NUM_POSITIONS; i++)
 		clear_driver_highscores_entry(i);
+
 	item = table->items;
+
 	for (i = 0; i < NUM_POSITIONS && item[i].valid; i++)
 		set_driver_highscores_entry(i, &item[i]);
 }
@@ -444,6 +450,7 @@ void driver_highscores_time_function(UI_OBJECT *obj, int arg)
 
 	set_ui_object_time_function(obj, 0);
 	set_driver_highscores_titles_drawable(1);
+
 	for (i = 0; i < NUM_POSITIONS; i++)
 		set_driver_highscores_entry_drawable(i, 1);
 }
@@ -455,6 +462,7 @@ void hide_driver_highscores_table(void)
 
 	set_ui_object_time_function(get_ui_object(driver_highscores_screen, L"INFO_BAR_TYPE_2"), driver_highscores_time_function);
 	set_driver_highscores_titles_drawable(0);
+
 	for (i = 0; i < NUM_POSITIONS; i++)
 		set_driver_highscores_entry_drawable(i, 0);
 }
@@ -483,13 +491,16 @@ void driver_highscores_draw_function(UI_OBJECT *obj, int arg)
 	x_end = fn_get_ui_object_virtual_x_end[skill->type](skill);
 	x2 = get_screen_width(main_screen) * x_end + x_size;
 	x1 = fn_get_ui_object_x[skill->type](skill);
+
 	for (i = 0; i < 2; i++)
 		draw_thick_line(x1, driver_highscores_record_lines[i], x2, driver_highscores_record_lines[i], colour, thickness);
+
 	skill = driver_highscores_entries[0];
 	x_size = fn_get_ui_object_x_size[skill->type](skill);
 	x_end = fn_get_ui_object_virtual_x_end[skill->type](skill);
 	table_x2 = get_screen_width(main_screen) * x_end + x_size;
 	table_x1 = fn_get_ui_object_x[skill->type](skill);
+
 	for (i = 0; i < 4; i++)
 		draw_thick_line(table_x1, driver_highscores_entry_lines[i], table_x2, driver_highscores_entry_lines[i], colour, thickness);
 }

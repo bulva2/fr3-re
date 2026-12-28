@@ -57,6 +57,7 @@ void load_ui_graphics(void)
 			safe_sprintf(name, sizeof(name), "%s", car->liveries[livery].name);
 			car_livery_graphics[car->car_id][livery] = create_texture_graphic_from_collection(pool, car_matrix_collection, name);
 		}
+
 		element = element->next;
 	}
 	set_texture_graphic_load_enabled(0);
@@ -85,6 +86,7 @@ void destroy_ui_graphics(void)
 				}
 			}
 		}
+
 		safe_free(get_game_memory_pool(CAR_GRAPHICS_POOL), car_livery_graphics);
 		car_livery_graphics = 0;
 	}

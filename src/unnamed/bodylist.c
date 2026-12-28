@@ -45,6 +45,7 @@ int find_body_model(BODY_MODEL_LIST *list, char *filename)
 			break;
 		}
 	}
+
 	return found;
 }
 
@@ -85,6 +86,7 @@ int count_body_models(BODY_MODEL_LIST *list)
 		if (strlen(list->models[i].filename) > 0)
 			number++;
 	}
+
 	set_number_of_body_models(list, number);
 	return number;
 }
@@ -151,8 +153,10 @@ void load_body_models(BODY_MODEL_LIST *list)
 	int i;
 
 	sort_body_models(list);
+
 	for (i = 0; i < number; i++)
 		set_body_model_object(list, i, load_object_3d_database(get_game_memory_pool(BODY_MODEL_MEMORY_POOL), get_body_model_filename(list, i)));
+
 	set_body_model_list_state(list, BODY_MODEL_LIST_LOADED);
 	attach_body_models(list);
 }
@@ -164,6 +168,7 @@ void unload_body_models(BODY_MODEL_LIST *list)
 
 	for (i = get_number_of_body_models(list) - 1; i >= 0; i--)
 		unload_object_3d_database(get_game_memory_pool(BODY_MODEL_MEMORY_POOL), get_body_model_object(list, i), 0);
+
 	clear_body_model_list(list);
 }
 

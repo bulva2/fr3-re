@@ -62,6 +62,7 @@ void create_snow_buffers(void)
 	int loop;
 
 	snow_buffer_index = 0;
+
 	for (loop = 0; loop < NUMBER_OF_SNOW_BUFFERS; loop++)
 		snow_buffers[loop] = create_d3d_vertex_buffer(MAXIMUM_SNOW_VERTICES * sizeof(SNOW_VERTEX), 0x208, SNOW_VERTEX_FORMAT, 0);
 }
@@ -124,6 +125,7 @@ void draw_snow(SNOW_SYSTEM *snow)
 	set_d3d_render_state_without_flush(0x14, 6);
 	snow_vertex = lock_d3d_vertex_buffer(snow_buffers[snow_buffer_index], 0, 0, 1);
 	number_of_quads = 0;
+
 	for (loop = 0; loop < snow->number_of_particles; loop++)
 	{
 		float sine;
@@ -230,6 +232,7 @@ void draw_snow(SNOW_SYSTEM *snow)
 		snow_vertex++;
 		number_of_quads++;
 	}
+
 	unlock_d3d_vertex_buffer(snow_buffers[snow_buffer_index]);
 	snow_vertex = NULL;
 	if (number_of_quads)

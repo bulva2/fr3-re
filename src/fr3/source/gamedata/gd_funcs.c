@@ -90,6 +90,7 @@ void add_game_data_to_save_list(void)
 	ADD_TO_SAVE_LIST(&game_settings.screen_mode_type, sizeof(int), 0);
 	ADD_TO_SAVE_LIST(&game_settings.screen_position_offset_x, sizeof(int), 0);
 	ADD_TO_SAVE_LIST(&game_settings.screen_position_offset_y, sizeof(int), 0);
+
 	for (profile_index = 0; profile_index < NUM_DRIVER_PROFILES; profile_index++)
 	{
 		int size;
@@ -140,6 +141,7 @@ void add_game_data_to_save_list(void)
 			sizeof(driver_profiles[profile_index].model_automatic_gearbox_enabled), profile_index);
 		size = get_number_of_highscore_tracks() * HIGHSCORE_TRACK_SIZE;
 		ADD_TO_SAVE_LIST(driver_profiles [profile_index].high_score_database, size, profile_index);
+
 		for (player_index = 0; player_index < NUM_PROFILE_PLAYERS; player_index++)
 		{
 			int slot = SAVE_SLOT(profile_index, 3, player_index);
@@ -171,12 +173,15 @@ void add_game_data_to_save_list(void)
 			ADD_TO_SAVE_LIST(&driver_profiles [profile_index].device_guid [player_index],
 				sizeof(driver_profiles[profile_index].device_guid[player_index]), slot);
 		}
+
 		for (volume_type_index = 0; volume_type_index < NUM_PROFILE_VOLUMES; volume_type_index++)
 			ADD_TO_SAVE_LIST(&driver_profiles [profile_index].volumes [volume_type_index],
 				sizeof(float), SAVE_SLOT(profile_index, NUM_PROFILE_VOLUMES, volume_type_index));
+
 		add_user_defined_controls_to_save_list(profile_index);
 		add_competition_to_save_list(profile_index, profile_index);
 	}
+
 	add_unlocking_list_to_save_list();
 }
 
@@ -200,8 +205,10 @@ void set_driver_profile_to_default_values(int profile_index)
 	safe_wcscpy(driver_profiles[profile_index].name, DRIVER_PROFILE_NAME_LENGTH, L"");
 	safe_wcscpy(driver_profiles[profile_index].high_score_name, DRIVER_PROFILE_NAME_LENGTH, driver_profiles[profile_index].name);
 	driver_profiles[profile_index].skill_level = 1;
+
 	for (i = 0; i < NUM_PROFILE_ITEMS; i++)
 		driver_profiles[profile_index].item_used_before[i] = 0;
+
 	driver_profiles[profile_index].best_drifting_distance = 0.0f;
 	driver_profiles[profile_index].best_wheel_spin_time = 0.0f;
 	driver_profiles[profile_index].best_air_distance = 0.0f;
@@ -217,6 +224,7 @@ void set_driver_profile_to_default_values(int profile_index)
 	else
 		driver_profiles[profile_index].speed_units = 1;
 	driver_profiles[profile_index].audio_output_type = 0;
+
 	for (i = 0; i < NUM_PROFILE_PLAYERS; i++)
 	{
 		driver_profiles[profile_index].default_camera[i] = 3;
@@ -238,6 +246,7 @@ void set_driver_profile_to_default_values(int profile_index)
 			safe_free(get_game_memory_pool(GAME_POOL_GAME_DATA), driver_profiles[profile_index].car_liveries[i]);
 		driver_profiles[profile_index].car_liveries[i] = build_car_database_car_livery_array();
 	}
+
 	driver_profiles[profile_index].music_group_type = 2;
 	safe_swprintf(driver_profiles[profile_index].soundtrack_name, DRIVER_PROFILE_NAME_LENGTH, L"DEFAULT");
 	driver_profiles[profile_index].volumes[1] = 0.7f;
@@ -1060,12 +1069,14 @@ int *build_car_database_car_livery_array(void)
 	LINKED_LIST_ELEMENT *element;
 
 	memset(car_liveries, 0, size);
+
 	for (element = get_car_database()->first_element; element; element = element->next)
 	{
 		DATABASE_CAR *car = (DATABASE_CAR *)(element + 1);
 
 		car_liveries[(unsigned char)car->car_id] = car->liveries[0].type;
 	}
+
 	return car_liveries;
 }
 
@@ -1088,6 +1099,7 @@ int get_valid_car_livery_index_from_car_livery_type(DATABASE_CAR *car, int car_l
 
 	for (i = 0; i < (unsigned char)car->number_of_liveries && car_livery_type != car->liveries[i].type; i++)
 		;
+
 	return i;
 }
 
@@ -1168,6 +1180,7 @@ void calculate_online_result(void)
 	local_id = get_local_network_race_machine_id();
 	number_of_online_standings = get_number_of_standings();
 	online_results.number_of_opponents = 0;
+
 	for (i = 0; i < number_of_online_standings; i++)
 	{
 		if (get_standing_id(i) == local_id)
@@ -1180,11 +1193,13 @@ void calculate_online_result(void)
 		online_standings[i].ranking_points = get_standing_latency(i);
 		online_standings[i].position = get_standing_position(i);
 	}
+
 	online_results.race_points = 0;
 	reward = 0;
 	if (online_results.position > -1)
 	{
 		online_results.race_points = 1;
+
 		for (i = 0; i < number_of_online_standings; i++)
 			if (i != local_index && online_standings[i].ranking_points >= 0)
 				if (online_results.position < online_standings[i].position || online_standings[i].position == -1)
@@ -1198,12 +1213,15 @@ void calculate_online_result(void)
 					online_results.opponents[opponent].position = get_standing_position(i);
 					online_results.opponents[opponent].ranking_points = get_standing_latency(i);
 					difference = online_results.opponents[opponent].ranking_points - online_results.old_ranking_points;
+
 					for (level = NUM_ONLINE_RANKING_LEVELS - 1; level >= 0 && difference < online_ranking_differences[level]; level--)
 						;
+
 					reward += online_ranking_rewards[level];
 					online_results.opponents[opponent].reward = online_ranking_rewards[level];
 					online_results.number_of_opponents++;
 				}
+
 		online_results.new_ranking_points = reward + (online_results.old_ranking_points + online_results.race_points);
 		if (online_results.position >= 1 && online_results.position <= 3)
 			increment_online_position_wins(online_results.position);
@@ -1283,6 +1301,7 @@ int calculate_challenge_points(void)
 
 	for (i = 0; i < rating_data->num_challenges; i++)
 		points += challenge_trophy_points[rating_data->challenge_results[i]];
+
 	return points;
 }
 
@@ -1295,6 +1314,7 @@ int calculate_competition_points(void)
 
 	for (i = 1; i < rating_data->num_competitions; i++)
 		points += competition_position_points[rating_data->competition_results[i]];
+
 	return points;
 }
 
@@ -1358,6 +1378,7 @@ int get_number_of_challenges_won(int difficulty_level)
 	for (i = 0; i < number_of_cars; i++)
 		if (get_challenge_result(i) >= difficulty_level)
 			number++;
+
 	return number;
 }
 

@@ -30,6 +30,7 @@ void initialise_ui_graphics(void)
 
 	texture_graphic_count = 1;
 	set_ui_system_texture_graphic_array(texture_graphic_array, texture_graphic_filename_ptrs, texture_graphic_count);
+
 	for (i = 0; i < MAX_TEXTURE_GRAPHICS; i++)
 	{
 		texture_graphic_array[i] = 0;
@@ -39,6 +40,7 @@ void initialise_ui_graphics(void)
 			safe_wcscpy(texture_graphic_filenames[i], 128, L"");
 		texture_graphic_filename_ptrs[i] = texture_graphic_filenames[i];
 	}
+
 	for (i = 0; i < MAX_TEXTURE_GRAPHIC_COLLECTIONS; i++)
 	{
 		texture_graphic_collection_array[i] = 0;
@@ -59,6 +61,7 @@ void deinitialise_ui_graphics(void)
 			texture_graphic_array[i] = 0;
 		}
 	}
+
 	for (i = 0; i < MAX_TEXTURE_GRAPHIC_COLLECTIONS; i++)
 	{
 		if (texture_graphic_collection_array[i])
@@ -163,11 +166,13 @@ int get_texture_graphic_enum_from_filename(char *filename)
 	wchar_t wfilename[128];
 
 	char_to_wchar(wfilename, filename);
+
 	for (i = 0; i < texture_graphic_count; i++)
 	{
 		if (!wcscmp(wfilename, texture_graphic_filenames[i]))
 			return i;
 	}
+
 	return 0;
 }
 
@@ -205,5 +210,6 @@ void *get_texture_graphic_collection_from_filename(char *filename)
 		if (!strcmp(filename, texture_graphic_collection_filenames[i]))
 			collection = texture_graphic_collection_array[i];
 	}
+
 	return collection;
 }

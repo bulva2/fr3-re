@@ -160,6 +160,7 @@ void load_track(char *trackname, int single_player)
 
 		track_occlusion_info.number_of_occluders = get_object_3d_number_of_boundary_lines(track_data.base_id);
 		lines = get_object_3d_boundary_lines(track_data.base_id);
+
 		for (count = 0; count < track_occlusion_info.number_of_occluders; count++)
 		{
 			VECTOR up;
@@ -199,6 +200,7 @@ void load_track(char *trackname, int single_player)
 	world_x_min = 0.0f;
 	world_z_max = 0.0f;
 	world_z_min = 0.0f;
+
 	for (count = 0; count < track_data.base_scene->number_of_placements; count++)
 	{
 		if (count == 0)
@@ -216,6 +218,7 @@ void load_track(char *trackname, int single_player)
 		world_z_min = MIN(world_z_min, track_data.base_scene->placements[count].z);
 		world_z_max = MAX(world_z_max, track_data.base_scene->placements[count].z);
 	}
+
 	if (track_data.reflection_scene)
 	{
 		for (count = 0; count < track_data.reflection_scene->number_of_placements; count++)
@@ -259,12 +262,14 @@ void load_track(char *trackname, int single_player)
 	if (OBJECT_3D_ID_VALID(track_data.falling_leaves_id))
 		track_data.falling_leaves_scene = get_object_3d_scene_ptr(track_data.falling_leaves_id);
 	track_objects_memory_required = 0;
+
 	for (count = 0; count < track_data.base_scene->number_of_placements; count++)
 	{
 		construct_3d_object_using_memory(track_data.base_scene->placements[count].object, NULL, &size);
 		size = ALIGN_16(size);
 		track_objects_memory_required += size;
 	}
+
 	if (track_data.reflection_scene)
 	{
 		for (count = 0; count < track_data.reflection_scene->number_of_placements; count++)
@@ -280,15 +285,18 @@ void load_track(char *trackname, int single_player)
 	track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
 	track_data.sector_grid = (TRACK_SECTOR ***)track_memory_ptr;
 	track_memory_ptr += track_data.sector_grid_height * sizeof(TRACK_SECTOR **);
+
 	for (count = 0; count < track_data.sector_grid_height; count++)
 	{
 		track_data.sector_grid[count] = (TRACK_SECTOR **)track_memory_ptr;
 		track_memory_ptr += track_data.sector_grid_width * sizeof(TRACK_SECTOR *);
 	}
+
 	track_data.sectors = (TRACK_SECTOR *)track_memory_ptr;
 	track_memory_ptr += track_data.number_of_sectors * sizeof(TRACK_SECTOR);
 	track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
 	sector_index = 0;
+
 	for (z = 0; z < track_data.sector_grid_height; z++)
 	{
 		TRACK_SECTOR **ptr = track_data.sector_grid[z];
@@ -316,6 +324,7 @@ void load_track(char *trackname, int single_player)
 			sector_index++;
 		}
 	}
+
 	if (track_data.base_scene || track_data.reflection_scene)
 	{
 		TRACK_SECTOR *this_sector;
@@ -345,6 +354,7 @@ void load_track(char *trackname, int single_player)
 					this_sector->reflection_object = (OBJECT_3D_INSTANCE *)link;
 			}
 		}
+
 		for (z = 0; z < track_data.sector_grid_height; z++)
 		{
 			TRACK_OBJECT_PLACEMENT *link;
@@ -415,6 +425,7 @@ void load_track(char *trackname, int single_player)
 							size = ALIGN_16(size);
 							moveable_objects_memory_required += size;
 						}
+
 						break;
 					}
 
@@ -467,6 +478,7 @@ void load_track(char *trackname, int single_player)
 						break;
 				}
 			}
+
 			for (count = 0; count < track_data.number_of_sectors; count++)
 			{
 				if (track_data.sectors[count].number_of_objects)
@@ -539,6 +551,7 @@ void load_track(char *trackname, int single_player)
 			moveable_objects_ptr = (char *)ALIGN_16((unsigned int)moveable_objects_ptr);
 			track_data.number_of_moveable_objects = 0;
 		}
+
 		for (count = 0; count < track_data.number_of_sectors; count++)
 		{
 			if (track_data.sectors[count].number_of_objects)
@@ -548,7 +561,9 @@ void load_track(char *trackname, int single_player)
 				track_data.sectors[count].number_of_objects = 0;
 			}
 		}
+
 		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+
 		for (count = 0; count < track_data.number_of_sectors; count++)
 		{
 			if (track_data.sectors[count].number_of_shared_objects)
@@ -558,7 +573,9 @@ void load_track(char *trackname, int single_player)
 				track_data.sectors[count].number_of_shared_objects = 0;
 			}
 		}
+
 		track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
+
 		for (count = 0; count < track_data.objects_scene->number_of_placements; count++)
 		{
 			TRACK_SECTOR *this_sector;
@@ -619,6 +636,7 @@ void load_track(char *trackname, int single_player)
 				}
 			}
 		}
+
 		for (count = 0; count < track_data.objects_scene->number_of_placements; count++)
 		{
 			TRACK_OBJECT_PLACEMENT *link = &track_data.objects_scene->placements[count];
@@ -676,6 +694,7 @@ void load_track(char *trackname, int single_player)
 				}
 			}
 		}
+
 		if (track_data.animations_scene)
 		{
 			int scene_camera_index;
@@ -727,6 +746,7 @@ void load_track(char *trackname, int single_player)
 				track_data.number_of_animating_objects++;
 			}
 		}
+
 		for (z = 0; z < track_data.sector_grid_height; z++)
 		{
 			for (x = 0; x < track_data.sector_grid_width; x++)
@@ -765,7 +785,9 @@ void load_track(char *trackname, int single_player)
 				}
 			}
 		}
+
 		detail_objects_maximum_view_distance = 0.0f;
+
 		for (z = 0; z < track_data.sector_grid_height; z++)
 		{
 			for (x = 0; x < track_data.sector_grid_width; x++)
@@ -775,6 +797,7 @@ void load_track(char *trackname, int single_player)
 				float lod_distance;
 
 				this_sector = ptr[x];
+
 				for (count = 0; count < this_sector->number_of_shared_objects; count++)
 				{
 					TRACK_OBJECT_PLACEMENT *link = (TRACK_OBJECT_PLACEMENT *)this_sector->shared_objects[count].instance;
@@ -791,6 +814,7 @@ void load_track(char *trackname, int single_player)
 				}
 			}
 		}
+
 		if (detail_objects_maximum_view_distance > MAXIMUM_DETAIL_OBJECTS_VIEW_DISTANCE)
 		{
 #line 1330 "\modules5\track\trackld.c"
@@ -801,6 +825,7 @@ void load_track(char *trackname, int single_player)
 	track_lights.flare_texture = NULL;
 	if (OBJECT_3D_ID_VALID(track_data.light_flares_id))
 		initialise_track_light_flares();
+
 	for (z = 0; z < track_data.sector_grid_height; z++)
 	{
 		for (x = 0; x < track_data.sector_grid_width; x++)
@@ -838,6 +863,7 @@ void load_track(char *trackname, int single_player)
 			}
 			centre_x = x * track_data.sector_size + track_data.sector_position_x + track_data.sector_size * 0.5f;
 			centre_z = z * track_data.sector_size + track_data.sector_position_z + track_data.sector_size * 0.5f;
+
 			for (count = 0; count < this_sector->number_of_objects; count++)
 			{
 				OBJECT_3D_BOUNDS *object_boundaries;
@@ -863,6 +889,7 @@ void load_track(char *trackname, int single_player)
 				SET_VECTOR(cube[5], object_boundaries->xmax, object_boundaries->ymin, object_boundaries->zmax);
 				SET_VECTOR(cube[6], object_boundaries->xmin, object_boundaries->ymax, object_boundaries->zmax);
 				SET_VECTOR(cube[7], object_boundaries->xmax, object_boundaries->ymax, object_boundaries->zmax);
+
 				for (cube_count = 0; cube_count < 8; cube_count++)
 				{
 					multiply_4d_matrix_vector(&cube[cube_count], &attitude, &cube[cube_count]);
@@ -873,8 +900,10 @@ void load_track(char *trackname, int single_player)
 					adjusted_sector_bounds.zmin = MIN(adjusted_sector_bounds.zmin, cube[cube_count].z);
 					adjusted_sector_bounds.zmax = MAX(adjusted_sector_bounds.zmax, cube[cube_count].z);
 				}
+
 				sector_boundary = adjusted_sector_bounds;
 			}
+
 			{
 				float radius;
 				float xmax_squared = sector_boundary.xmax * sector_boundary.xmax;
@@ -1013,6 +1042,7 @@ void load_track(char *trackname, int single_player)
 			}
 		}
 	}
+
 	initialise_track_leaf_areas();
 	if (OBJECT_3D_ID_VALID(track_data.objects_id))
 		initialise_track_light_areas();
@@ -1039,6 +1069,7 @@ void initialise_track_sector_textures(void)
 
 	initialise_track_texture_lists();
 	initialise_track_animated_textures();
+
 	for (z = 0; z < track_data.sector_grid_height; z++)
 	{
 		TRACK_SECTOR **sector_row = track_data.sector_grid[z];
@@ -1073,6 +1104,7 @@ void unload_current_track(void)
 					destroy_track_sector_quadtree(this_sector);
 			}
 		}
+
 		if (track_data.objects_memory_allocated)
 		{
 			safe_free(track_data.instance_memory_pool, track_data.objects_memory_allocated);
@@ -1176,6 +1208,7 @@ void initialise_track_light_areas(void)
 			light_areas_ptr = track_data.light_areas;
 		}
 		number_of_light_areas = 0;
+
 		for (z = 0; z < track_data.sector_grid_height; z++)
 		{
 			for (x = 0; x < track_data.sector_grid_width; x++)
@@ -1209,6 +1242,7 @@ void initialise_track_light_areas(void)
 						xmax = xmin + track_data.sector_size;
 						zmax = zmin + track_data.sector_size;
 						this_sector->number_of_light_areas = 0;
+
 						for (light = 0; light < scene->number_of_lights; light++)
 						{
 							if (scene->lights[light].coverage_mesh_index != -1)
@@ -1232,6 +1266,7 @@ void initialise_track_light_areas(void)
 									triangle_z[0] = ((TRACK_LIGHT_TRIANGLE *)mesh->triangles)[count].z1;
 									triangle_z[1] = ((TRACK_LIGHT_TRIANGLE *)mesh->triangles)[count].z2;
 									triangle_z[2] = ((TRACK_LIGHT_TRIANGLE *)mesh->triangles)[count].z3;
+
 									for (point = 0; point < 3; point++)
 									{
 										int outcode = 0;
@@ -1247,6 +1282,7 @@ void initialise_track_light_areas(void)
 										combined_outcode |= outcode;
 										common_outcode &= outcode;
 									}
+
 									if (!common_outcode && is_light_triangle_in_sector(combined_outcode, triangle_x, triangle_z, xmin, zmin, xmax, zmax))
 									{
 										if (pass == 1)
@@ -1332,6 +1368,7 @@ int is_light_triangle_in_sector(int outcode, float *x, float *z, float xmin, flo
 		triangle_lines[2][1].y = 0.0f;
 		triangle_lines[2][1].z = z[0];
 		triangle_lines[2][1].w = 0.0f;
+
 		for (triangle_line = 0; triangle_line < 3; triangle_line++)
 		{
 			int sector_line;
@@ -1350,6 +1387,7 @@ int is_light_triangle_in_sector(int outcode, float *x, float *z, float xmin, flo
 				}
 			}
 		}
+
 		return 0;
 	}
 	return 1;
@@ -1482,8 +1520,10 @@ void initialise_track_environment_configuration(char *trackname)
 
 			if (!strncmp(buffer, "//", 2))
 				continue;
+
 			for (ptr = buffer; *ptr; ptr++)
 				*ptr = toupper(*ptr);
+
 			if (!strncmp(buffer, "FOG", strlen("FOG")))
 			{
 				int blue;
@@ -1535,8 +1575,10 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find a track sector to put camera flashes");
 			}
 		}
+
 		total_flashes = 0;
 		total_flash_sectors = 0;
+
 		for (count = 0; count < track_data.number_of_sectors; count++)
 		{
 			TRACK_SECTOR *this_sector = &track_data.sectors[count];
@@ -1547,11 +1589,13 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 				total_flashes += (int)this_sector->camera_flashes;
 			}
 		}
+
 		track_data.camera_flashes_info_array = safe_malloc_aligned_memory(track_data.memory_pool, total_flash_sectors * sizeof(TRACK_CAMERA_FLASH_LIST), 0);
 		track_data.camera_flashes_array = safe_malloc_aligned_memory(track_data.memory_pool, total_flashes * sizeof(TRACK_CAMERA_FLASH), 0);
 		track_data.number_of_camera_flashes = total_flashes;
 		total_flash_sectors = 0;
 		total_flashes = 0;
+
 		for (count = 0; count < track_data.number_of_sectors; count++)
 		{
 			TRACK_SECTOR *this_sector = &track_data.sectors[count];
@@ -1570,6 +1614,7 @@ void initialise_track_camera_flashes(TRACK_OBJECT_3D_SCENE *base_scene)
 				total_flashes += flash_info->number_of_flashes;
 				total_flash_sectors++;
 				sector_flash_index = 0;
+
 				for (flash_index = 0; flash_index < camera_flashes->number_of_flashes; flash_index++)
 				{
 					TRACK_SECTOR *flash_sector = get_track_sector_from_position(camera_flashes->flashes[flash_index].x, camera_flashes->flashes[flash_index].z);
@@ -1595,10 +1640,13 @@ void initialise_track_objects_texture_transforms(void)
 	int z;
 
 	initialise_track_texture_transformations();
+
 	for (count = 0; count < track_data.number_of_huge_objects; count++)
 		set_track_object_texture_transforms(track_data.huge_objects[count]);
+
 	for (count = 0; count < track_data.number_of_animating_objects; count++)
 		set_track_object_texture_transforms(track_data.animating_objects[count].instance);
+
 	for (z = 0; z < track_data.sector_grid_height; z++)
 	{
 		int x;
@@ -1613,6 +1661,7 @@ void initialise_track_objects_texture_transforms(void)
 
 				for (count = 0; count < this_sector->number_of_objects; count++)
 					set_track_object_texture_transforms(this_sector->objects[count].instance);
+
 				for (moveable_object = this_sector->moveable_objects; moveable_object; moveable_object = moveable_object->next)
 					set_track_object_texture_transforms(moveable_object->instance);
 			}
@@ -1679,6 +1728,7 @@ void initialise_track_animated_textures(void)
 
 		for (texture_count = 0; texture_count < TRACK_ANIMATED_TEXTURE_SOURCES; texture_count++)
 			track_data.animated_textures[count].source_texture_indices[texture_count] = -1;
+
 		safe_sprintf(buffer, sizeof(buffer), "ANIMATED%d", count + 1);
 		id = get_object_3d_texture_id_from_name(track_data.database_id, buffer);
 		if (OBJECT_3D_ID_VALID(id))
@@ -1697,6 +1747,7 @@ void initialise_track_animated_textures(void)
 			if (get_texture_in_texture_list(track_data.track_translucent_textures, texture))
 				add_to_translucent_texture_list = 1;
 			track_data.animated_textures[count].target_texture_index = (unsigned int)id >> 16;
+
 			for (texture_count = 0; texture_count < TRACK_ANIMATED_TEXTURE_SOURCES; texture_count++)
 			{
 				safe_sprintf(buffer, sizeof(buffer), "ANIMATED%d_%d", count + 1, texture_count + 1);
@@ -1737,6 +1788,7 @@ void initialise_track_light_flares(void)
 	number_of_lights = track_data.light_flares_scene->number_of_placements;
 	track_lights.number_of_lights = number_of_lights;
 	track_lights.lights = safe_malloc_aligned_memory(track_data.memory_pool, track_lights.number_of_lights * 32, 0);
+
 	for (count = 0; count < track_data.light_flares_scene->number_of_placements; count++)
 	{
 		placement = &track_data.light_flares_scene->placements[count];
@@ -1744,7 +1796,9 @@ void initialise_track_light_flares(void)
 		if (this_sector)
 			this_sector->number_of_lights++;
 	}
+
 	lights = track_lights.lights;
+
 	for (sector = 0; sector < track_data.number_of_sectors; sector++)
 	{
 		if (track_data.sectors[sector].number_of_lights)
@@ -1755,6 +1809,7 @@ void initialise_track_light_flares(void)
 			this_sector->number_of_lights = 0;
 		}
 	}
+
 	for (light = 0; light < track_data.light_flares_scene->number_of_placements; light++)
 	{
 		placement = &track_data.light_flares_scene->placements[light];
@@ -1768,6 +1823,7 @@ void initialise_track_light_flares(void)
 			this_sector->number_of_lights++;
 		}
 	}
+
 	track_lights.flare_texture = get_object_3d_texture_from_name(track_data.database_id, "TRACK_LIGHT_FLARE");
 }
 
@@ -1781,6 +1837,7 @@ void initialise_track_leaf_areas(void)
 
 		initialise_leaf_areas(number_of_areas);
 		set_number_of_leaf_areas(number_of_areas);
+
 		for (count = 0; count < number_of_areas; count++)
 		{
 			TRACK_OBJECT_PLACEMENT *placement = &track_data.falling_leaves_scene->placements[count];

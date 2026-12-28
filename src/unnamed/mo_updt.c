@@ -453,6 +453,7 @@ int update_mounting_collision_with_barriers(ENTITY *mounting_en, VECTOR *desired
 	end.w = 0.0f;
 	position.y = 0.0f;
 	new_position.y = 0.0f;
+
 	for (loop = 0; loop < number_of_lines; loop++)
 	{
 		start.x = lines[loop].x;
@@ -495,6 +496,7 @@ int update_mounting_collision_with_barriers(ENTITY *mounting_en, VECTOR *desired
 			}
 		}
 	}
+
 	return collision_detected;
 }
 

@@ -55,6 +55,7 @@ static void quicksort_sub_array(void *array, int number_of_elements, int element
 				x = p;
 			a = p;
 			b = q;
+
 			for (loop = 0; loop < element_size; loop++)
 			{
 				y = *a;
@@ -63,6 +64,7 @@ static void quicksort_sub_array(void *array, int number_of_elements, int element
 				a++;
 				b++;
 			}
+
 			i++;
 			j--;
 		}

@@ -34,6 +34,7 @@ void initialise_ui_ford_screens(void)
 	fn_set_ui_object_function[ford_screen->type](ford_screen, ford_screen_notify_function);
 	fn_set_ui_object_notify_on[ford_screen->type](ford_screen, 3);
 	ford_menu_bar = get_ui_object(ford_screen, L"MENUBAR");
+
 	for (i = 1; i < NUM_FORD_BUTTONS; i++)
 	{
 		safe_swprintf(name, 32, L"BUTTON%d", i);

@@ -82,12 +82,15 @@ void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_
 
 	set_sub_object_visibility(database_id, inst3d_ghost, "HEADLIGHTS_ON", track_data->car_headlights_required);
 	set_sub_object_visibility(database_id, inst3d_ghost, "HEADLIGHTS_OFF", !track_data->car_headlights_required);
+
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		init_wheel_and_hub_sub_objects(database_id, loop, inst3d_ghost, &ghost_raw->wheel_objects[loop]);
+
 	ghost_raw->brake_lights_on_list = init_sub_object(database_id, inst3d_ghost, "BRAKE_LIGHTS_ON", &ghost_raw->brake_lights_on_depth, 0);
 	ghost_raw->brake_lights_off_list = init_sub_object(database_id, inst3d_ghost, "BRAKE_LIGHTS_OFF", &ghost_raw->brake_lights_off_depth, 1);
 	ghost_raw->reverse_lights_on_list = init_sub_object(database_id, inst3d_ghost, "REVERSE_LIGHTS_ON", &ghost_raw->reverse_lights_on_depth, 0);
 	ghost_raw->reverse_lights_off_list = init_sub_object(database_id, inst3d_ghost, "REVERSE_LIGHTS_OFF", &ghost_raw->reverse_lights_off_depth, 1);
+
 	for (i = 0; i < NUMBER_OF_EXHAUSTS; i++)
 	{
 		char buffer[32];
@@ -153,6 +156,7 @@ void animate_ghost_object(ENTITY *ghost_en, float progress)
 	wheel_heading[1] = final;
 	wheel_heading[2] = 0.0f;
 	wheel_heading[3] = 0.0f;
+
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		animate_ghost_hubs(ghost_en, wheel_loop, wheel_heading[wheel_loop]);

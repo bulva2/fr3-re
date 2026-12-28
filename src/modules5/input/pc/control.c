@@ -163,11 +163,13 @@ void clear_input_events(void)
 
 	control_objects_changed = 1;
 	destroy_all_control_objects();
+
 	for (player = 0; player < MAX_INPUT_PLAYERS; player++)
 	{
 		memset(keys_control_object[player], 0, sizeof(keys_control_object[player]));
 		memset(joystick_control_object[player], 0, sizeof(joystick_control_object[player]));
 	}
+
 	memset(mouse_control_object, 0, sizeof(mouse_control_object));
 }
 

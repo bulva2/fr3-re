@@ -111,6 +111,7 @@ void initialise_relay(void)
 		relay_data.handover_time_limit = 30.0f;
 	session = get_session_entity();
 	team = 0;
+
 	for (car_en = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 		car_en; car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
 	{
@@ -119,6 +120,7 @@ void initialise_relay(void)
 		if (control_type == CONTROL_TYPE_PLAYER_ACTIVE || control_type == CONTROL_TYPE_AI_ACTIVE)
 			relay_data.current_car[team++] = car_en;
 	}
+
 	relay_deactivate_waiting_cars();
 	relay_data.trigger_interpolant = 1.0f - do_not_use_externd_ai_track->one_over_length * 75.0f;
 	create_trigs_entity(3, relay_data.trigger_interpolant, 0.0f, 0.0f, 1);
@@ -334,6 +336,7 @@ ENTITY *relay_setup_next_car(ENTITY *car_en)
 	}
 	team_index = ((CAR_ENTITY *)car_en->data)->team_index;
 	session = get_session_entity();
+
 	for (next_car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 		next_car; next_car = fn_get_entity_child_succ[next_car->type][LIST_TYPE_SESSION_CAR](next_car, LIST_TYPE_SESSION_CAR))
 	{
@@ -354,6 +357,7 @@ ENTITY *relay_setup_next_car(ENTITY *car_en)
 			return next_car;
 		}
 	}
+
 	return next_car;
 }
 
@@ -486,6 +490,7 @@ int relay_get_current_car_team(ENTITY *car_en)
 	for (team = 0; team < NUMBER_OF_TEAMS; team++)
 		if (car_en == relay_data.current_car[team])
 			return team;
+
 	return -1;
 }
 
@@ -497,6 +502,7 @@ int relay_get_next_car_team(ENTITY *car_en)
 	for (team = 0; team < NUMBER_OF_TEAMS; team++)
 		if (car_en == relay_data.next_car[team])
 			return team;
+
 	return -1;
 }
 
@@ -560,6 +566,7 @@ void relay_generate_results(void)
 	int team;
 
 	gameplay_set_results(relay_data.winner, relay_data.number_of_players);
+
 	for (team = 0; team < NUMBER_OF_TEAMS; team++)
 	{
 		ENTITY *car_en = relay_data.current_car[team];

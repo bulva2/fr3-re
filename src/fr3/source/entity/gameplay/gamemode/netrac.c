@@ -151,11 +151,13 @@ void update_network_race_client(void)
 	NETWORK_RACE_MACHINE *machine;
 
 	network_race.number_of_machines = 0;
+
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		if (machine->state == 2)
 			network_race.number_of_machines++;
 	}
+
 	count_network_race_cars();
 }
 
@@ -204,6 +206,7 @@ int get_network_race_machine_finished(int id)
 			break;
 		}
 	}
+
 	return 0;
 }
 
@@ -348,6 +351,7 @@ void receive_network_race_results(RESULTS_MESSAGE *results)
 
 	if (!number_of_standings)
 		number_of_standings = results->count;
+
 	for (i = 0; i < results->count; i++)
 	{
 		int id = results->ids[i];
@@ -358,6 +362,7 @@ void receive_network_race_results(RESULTS_MESSAGE *results)
 			time = -position;
 		set_standing(id, position, time);
 	}
+
 	set_network_race_winner();
 	update_race_results_standings();
 }
@@ -387,6 +392,7 @@ void receive_network_race_latencies(LATENCIES_MESSAGE *latencies)
 
 	if (!number_of_standings)
 		number_of_standings = latencies->count;
+
 	for (i = 0; i < latencies->count; i++)
 	{
 		int id = latencies->ids[i];
@@ -442,6 +448,7 @@ void check_network_race_finished(void)
 
 	network_race.everyone_finished = 1;
 	network_race.number_of_machines = 0;
+
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		if (machine->state == 2)
@@ -451,6 +458,7 @@ void check_network_race_finished(void)
 			network_race.number_of_machines++;
 		}
 	}
+
 	count_network_race_cars();
 }
 
@@ -462,6 +470,7 @@ void initialise_standings(void)
 
 	memset(standings, 0, sizeof(STANDING));
 	i = 0;
+
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		int id = machine->machine->id;
@@ -473,6 +482,7 @@ void initialise_standings(void)
 		standings[i].time = 0.0f;
 		i++;
 	}
+
 	number_of_standings = i;
 }
 
@@ -497,12 +507,14 @@ void sort_standings(void)
 	int i;
 
 	bubble_sort(standings, number_of_standings, sizeof(STANDING), compare_standings);
+
 	for (i = 0; i < number_of_standings; i++)
 	{
 		if (i == 0)
 			network_race.winner = standings[i].id;
 		standings[i].position = i + 1;
 	}
+
 	set_network_race_winner();
 	update_race_results_standings();
 }
@@ -525,6 +537,7 @@ void send_network_race_results(void)
 
 	memset(&message, 0, sizeof(message));
 	message.count = number_of_standings;
+
 	for (i = 0; i < number_of_standings; i++)
 	{
 		message.ids[i] = standings[i].id;
@@ -533,6 +546,7 @@ void send_network_race_results(void)
 		if (message.times[i] == 0.0f)
 			message.times[i] = -message.positions[i];
 	}
+
 	id = get_local_network_race_machine_id();
 	send_network_race_message(NULL, NETWORK_RACE_MESSAGE_RESULTS, id, &message, sizeof(message));
 }
@@ -546,11 +560,13 @@ void send_network_race_latencies(void)
 
 	memset(&message, 0, sizeof(message));
 	message.count = number_of_standings;
+
 	for (i = 0; i < number_of_standings; i++)
 	{
 		message.ids[i] = standings[i].id;
 		message.latencies[i] = standings[i].latency > 0 ? standings[i].latency : 0;
 	}
+
 	id = get_local_network_race_machine_id();
 	send_network_race_message(NULL, NETWORK_RACE_MESSAGE_LATENCIES, id, &message, sizeof(message));
 }

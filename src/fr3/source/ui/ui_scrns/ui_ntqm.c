@@ -90,6 +90,7 @@ void quick_match_set_bar_positions(void)
 	quick_match_line_y[0] = get_screen_height(main_screen) * y;
 	line = 1;
 	y = fn_get_ui_object_virtual_y_end[bars[5]->type](bars[5]);
+
 	for (loop = 5; loop < 8; loop++)
 	{
 		fn_set_ui_object_virtual_y[bars[loop]->type](bars[loop], y);
@@ -152,6 +153,7 @@ void quick_match_draw_function(UI_OBJECT *obj, int arg)
 	colour.b = 0;
 	colour.a = 0xff;
 	thickness = get_screen_height(main_screen) * 0.001041f;
+
 	for (loop = 0; loop < NUM_QUICK_MATCH_LINES; loop++)
 		draw_thick_line(0.0f, quick_match_line_y[loop], width, quick_match_line_y[loop], colour, thickness);
 }

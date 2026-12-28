@@ -196,6 +196,7 @@ void drsel_update_texts(void)
 		fn_set_ui_object_text[drsel_select_label->type](drsel_select_label, get_text(0x480));
 		initialise_help_bar_system(drsel_screen, 0x64c);
 	}
+
 	for (i = 0; i < NUM_DRSEL_BUTTONS; i++)
 	{
 		if (get_driver_profile_used_flag(i))
@@ -204,6 +205,7 @@ void drsel_update_texts(void)
 			safe_swprintf(name, 32, L"%d: %s", i + 1, get_text(0x14d));
 		fn_set_ui_object_text[drsel_slot_array[i]->type](drsel_slot_array[i], name);
 	}
+
 	if (used)
 	{
 		wchar_t *profile = get_driver_profile_name(index);
@@ -250,6 +252,7 @@ void drsel_create_buttons(void)
 		fn_set_ui_object_function[drsel_slot_array[i]->type](drsel_slot_array[i], drsel_select_function);
 		fn_set_ui_object_highlighted_function[drsel_slot_array[i]->type](drsel_slot_array[i], drsel_button_highlighted_function);
 	}
+
 	drsel_load_button = get_ui_object(drsel_screen, L"LOAD");
 	drsel_save = get_ui_object(drsel_screen, L"SAVE");
 	fn_set_ui_object_drawable[drsel_load_button->type](drsel_load_button, 0);

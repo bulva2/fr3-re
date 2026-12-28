@@ -118,9 +118,11 @@ void decode_alpha_explicit(unsigned long *pixel, DXT_ALPHA_BLOCK_EXPLICIT *block
 	COLOUR_8888 colour;
 
 	colour.b = colour.g = colour.r = 0;
+
 	for (row = 0; row < 4; row++, pixel += width - 4)
 	{
 		alpha = block->row[row];
+
 		for (n = 0; n < 4; n++)
 		{
 			*pixel &= alpha_zero;
@@ -145,6 +147,7 @@ void decompress_dxt1_texture(int width, int height, void *data, void *pixels)
 
 	x_blocks = width / 4;
 	y_blocks = height / 4;
+
 	for (j = 0; j < y_blocks; j++)
 	{
 		DXT_COLOUR_BLOCK *block = (DXT_COLOUR_BLOCK *)((unsigned long)data + j * x_blocks * 8);
@@ -181,9 +184,11 @@ void decompress_dxt3_texture(int width, int height, void *data, void *pixels)
 	colours[0].a = 0;
 	alpha_zero = *(unsigned long *)&colours[0];
 	image = (unsigned long)pixels;
+
 	for (j = 0; j < y_blocks; j++)
 	{
 		block = (DXT_COLOUR_BLOCK *)((unsigned long)data + j * x_blocks * 16);
+
 		for (i = 0; i < x_blocks; i++)
 		{
 			unsigned long *pixel;

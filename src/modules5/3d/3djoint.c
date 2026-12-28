@@ -65,6 +65,7 @@ float get_object_3d_scene_joint_animation_length(object_3d_id_number scene_id)
 
 	if (!scene->total_number_of_joints)
 		return 0;
+
 	for (count = 0; count < scene->number_of_joints; count++)
 	{
 		OBJECT_3D_SCENE_JOINT *joint = &scene->scene_joints[count];
@@ -83,6 +84,7 @@ float get_object_3d_scene_joint_animation_length(object_3d_id_number scene_id)
 			}
 		}
 	}
+
 	return timelength;
 }
 
@@ -116,6 +118,7 @@ void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, floa
 	if (!scene->total_number_of_joints)
 		return;
 	set_4d_identity_matrix(&instance->joint_instances[0]);
+
 	for (root_joint_index = 0; root_joint_index < scene->number_of_joints; root_joint_index++)
 	{
 		VIEWPOINT mat;
@@ -125,8 +128,10 @@ void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, floa
 
 		joint_instance = &instance->joint_instances[scene_joint->scene_joint_index];
 		get_object_3d_scene_joint_attitude(joint_instance, scene_joint, t);
+
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
 			recurse_set_object_3d_instance_joint_information(instance->joint_instances, &scene_joint->children[child_index], scene_joint, t);
+
 		multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 		COPY_MATRIX(*joint_instance, mat)
 	}
@@ -142,6 +147,7 @@ void set_object_3d_instance_joint_information_from_scene(OBJECT_3D_INSTANCE *ins
 	if (!scene->total_number_of_joints)
 		return;
 	set_4d_identity_matrix(&instance->joint_instances[0]);
+
 	for (root_joint_index = 0; root_joint_index < scene->number_of_joints; root_joint_index++)
 	{
 		OBJECT_3D_SCENE_JOINT *scene_joint = &scene->scene_joints[root_joint_index];
@@ -150,8 +156,10 @@ void set_object_3d_instance_joint_information_from_scene(OBJECT_3D_INSTANCE *ins
 		int child_index;
 
 		get_object_3d_scene_joint_attitude(joint_instance, scene_joint, t);
+
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
 			recurse_set_object_3d_instance_joint_information(instance->joint_instances, &scene_joint->children[child_index], scene_joint, t);
+
 		multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 		COPY_MATRIX(*joint_instance, mat)
 	}
@@ -169,6 +177,7 @@ void set_object_3d_instance_relative_joint_information(OBJECT_3D_INSTANCE *insta
 	if (!scene->total_number_of_joints)
 		return;
 	set_4d_identity_matrix(&instance->joint_instances[0]);
+
 	for (root_joint_index = 0; root_joint_index < scene->number_of_joints; root_joint_index++)
 	{
 		OBJECT_3D_SCENE_JOINT *scene_joint = &scene->scene_joints[root_joint_index];
@@ -188,9 +197,11 @@ void set_object_3d_instance_relative_joint_information(OBJECT_3D_INSTANCE *insta
 		get_4d_inverse_matrix(&inverse_mat, &start_mat);
 		multiply_4d_matrix_matrix(&difference_mat, &inverse_mat, &relative_mat);
 		multiply_4d_matrix_matrix(joint_instance, &joint_mat, &difference_mat);
+
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
 			recurse_set_object_3d_instance_relative_joint_information(instance->joint_instances, &scene_joint->children[child_index], scene_joint, t,
 				&relative_joint->children[child_index], relative_joint, relative_t);
+
 		multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 		COPY_MATRIX(*joint_instance, mat)
 	}
@@ -207,8 +218,10 @@ void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_
 
 	get_object_3d_scene_joint_attitude(&mat, scene_joint, t);
 	multiply_4d_matrix_matrix(joint_instance, &mat, parent_joint_instance);
+
 	for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
 		recurse_set_object_3d_instance_joint_information(joint_instance_array, &scene_joint->children[child_index], scene_joint, t);
+
 	multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 	COPY_MATRIX(*joint_instance, mat)
 }
@@ -234,9 +247,11 @@ void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_
 	multiply_4d_matrix_matrix(&difference_mat, &inverse_mat, &relative_mat);
 	multiply_4d_matrix_matrix(&mat, &joint_mat, &difference_mat);
 	multiply_4d_matrix_matrix(joint_instance, &mat, parent_joint_instance);
+
 	for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
 		recurse_set_object_3d_instance_relative_joint_information(joint_instance_array, &scene_joint->children[child_index], scene_joint, t,
 			&relative_joint->children[child_index], relative_joint, relative_t);
+
 	multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 	COPY_MATRIX(*joint_instance, mat)
 }
@@ -437,6 +452,7 @@ void get_4d_inverse_matrix(VIEWPOINT *out, VIEWPOINT *in)
 
 	adjoint_4d_matrix(out, in);
 	determinant = determinant_4d_matrix(in);
+
 	for (i = 0; i < 4; i++)
 	{
 		((VECTOR *)out)[i].x *= 1.0f / determinant;

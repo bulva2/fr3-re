@@ -108,6 +108,7 @@ void initialise_seconds_out_gameplay(void)
 	set_gameplay_end_race_function_ptr(seconds_out_end_race);
 	set_gameplay_ai_function_ptr(seconds_out_hit_bonus);
 	set_hud_gameplay_function_ptr(seconds_out_overlay);
+
 	for (type = 0; type < NUMBER_OF_BONUS_ICON_TYPES; type++)
 	{
 		int loop;
@@ -117,6 +118,7 @@ void initialise_seconds_out_gameplay(void)
 		seconds_out_icon_data[type].colour.g = 255;
 		seconds_out_icon_data[type].colour.b = 255;
 		seconds_out_icon_data[type].colour.a = 255;
+
 		for (loop = 0; loop < NUMBER_OF_BONUS_ICONS; loop++)
 		{
 			seconds_out_bonus_icons[type][loop].active = 0;
@@ -125,6 +127,7 @@ void initialise_seconds_out_gameplay(void)
 			seconds_out_bonus_icons[type][loop].end_x = 0.0f;
 		}
 	}
+
 	seconds_out_icon_data[0].colour = hud_col_green;
 	seconds_out_icon_data[1].colour = hud_col_red;
 	seconds_out_icon_delay = 0.0f;
@@ -264,6 +267,7 @@ void update_seconds_out_icons(float time)
 
 	seconds_out_icon_delay -= time;
 	seconds_out_icon_delay = MAX(seconds_out_icon_delay, 0.0f);
+
 	for (type = 0; type < NUMBER_OF_BONUS_ICON_TYPES; type++)
 	{
 		int loop;
@@ -294,6 +298,7 @@ void draw_seconds_out_icons(void)
 		aspect_ratio = 16.0f / 9.0f;
 	else
 		aspect_ratio = 4.0f / 3.0f;
+
 	for (type = 0; type < NUMBER_OF_BONUS_ICON_TYPES; type++)
 	{
 		OVERLAY_GRAPHIC *graphic = get_hud_bonus_graphic(type);

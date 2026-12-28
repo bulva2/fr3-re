@@ -50,6 +50,7 @@ void update_static_sounds(ENTITY *en)
 
 		if (sample->static_sound->play_type == STATIC_SOUND_PLAY_ONCE)
 			update_static_sound(en, sample);
+
 		for (loop = 0; loop < MAX_SOUND_EFFECT_LISTENERS; loop++)
 		{
 			if (sample->groups[loop])
@@ -60,6 +61,7 @@ void update_static_sounds(ENTITY *en)
 					set_sound_group_volume(sample->groups[loop], 0.0f);
 			}
 		}
+
 		element = element->next;
 	}
 }
@@ -120,6 +122,7 @@ void update_animated_sounds(ENTITY *en)
 			position.y = instance->vp.position.y;
 			position.z = instance->vp.position.z;
 			position.w = instance->vp.position.w;
+
 			for (loop = 0; loop < MAX_SOUND_EFFECT_LISTENERS; loop++)
 			{
 				if (sample->groups[loop])
@@ -131,6 +134,7 @@ void update_animated_sounds(ENTITY *en)
 						set_sound_group_volume(sample->groups[loop], 0.0f);
 				}
 			}
+
 			element = element->next;
 		}
 	}

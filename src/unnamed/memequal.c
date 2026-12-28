@@ -11,5 +11,6 @@ int memory_equal(const char *a, const char *b, int length)
 		if (a[loop] != b[loop])
 			return 0;
 	}
+
 	return 1;
 }

@@ -97,11 +97,13 @@ int add_particle_texture_slot(char *name)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Maximum number of particle system texture slots reached");
 	}
+
 	for (i = 0; i < number_of_particle_texture_slots; i++)
 	{
 		if (!strcmp(particle_texture_slots[i].name, name))
 			return -1;
 	}
+
 	safe_strcpy(particle_texture_slots[number_of_particle_texture_slots].name, 0x40, name);
 	return number_of_particle_texture_slots++;
 }
@@ -116,6 +118,7 @@ int get_particle_texture_slot_index(char *name)
 		if (!strcmp(particle_texture_slots[i].name, name))
 			return i;
 	}
+
 	return -1;
 }
 

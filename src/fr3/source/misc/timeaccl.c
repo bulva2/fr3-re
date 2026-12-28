@@ -239,6 +239,7 @@ int calculate_fixed_frame_rate_index(float delta_time)
 	nearest_frame_rate_index = -1;
 	nearest_frame_rate_difference = 64000.0f;
 	found = 0;
+
 	for (loop = 1; loop < NUMBER_OF_FIXED_FRAME_RATES; loop++)
 	{
 		int allowable_frame_rate = 1;
@@ -265,6 +266,7 @@ int calculate_fixed_frame_rate_index(float delta_time)
 			}
 		}
 	}
+
 	if (found)
 		return nearest_frame_rate_index;
 #line 598 "\fr3\source\misc\timeaccl.c"

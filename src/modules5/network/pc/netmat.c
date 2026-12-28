@@ -24,8 +24,10 @@ NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool)
 	}
 	search = safe_malloc_aligned_memory(pool, sizeof(NETWORK_SESSION_SEARCH), 0);
 	memset(search, 0, sizeof(NETWORK_SESSION_SEARCH));
+
 	for (i = 0; i < 10; i++)
 		search->criteria[i] = -1;
+
 	search->use_address_name = 0;
 	safe_sprintf(search->address_name, sizeof(search->address_name), "");
 	initialise_list(&search->sessions);
@@ -47,6 +49,7 @@ void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *sear
 	LIST_NODE *node;
 
 	search->state = 1;
+
 	for (node = get_list_first_node(sessions); node; node = get_list_first_node(sessions))
 	{
 		remove_list_node(sessions, node);
@@ -116,8 +119,10 @@ int get_network_session_search_number_of_sessions(NETWORK_SESSION_SEARCH *search
 		error_printf("Trying to get number of sessions from a network session search, but the search has not got the resuls ready yet");
 	}
 	count = 0;
+
 	for (node = get_list_first_node(&search->sessions); node; node = get_list_next_node(node))
 		count++;
+
 	return count;
 }
 

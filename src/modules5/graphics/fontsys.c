@@ -188,11 +188,13 @@ int get_kerning_offset(wchar_t *ptr)
 
 	if (!character || !character->kerning_pairs)
 		return 0;
+
 	for (i = 0; character->kerning_pairs[i].first == ptr[0]; i++)
 	{
 		if (character->kerning_pairs[i].second == ptr[1])
 			return character->kerning_pairs[i].offset;
 	}
+
 	return 0;
 }
 

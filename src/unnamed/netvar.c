@@ -26,6 +26,7 @@ void initialise_network_variables(void)
 	network_variable_pool = safe_malloc_aligned_memory(get_game_memory_pool(0x3c), sizeof(NETWORK_VARIABLE) * NUMBER_OF_NETWORK_VARIABLES, 0);
 	memset(network_variable_pool, 0, sizeof(NETWORK_VARIABLE) * NUMBER_OF_NETWORK_VARIABLES);
 	free_network_variables = network_variable_pool;
+
 	for (i = 0; i < NUMBER_OF_NETWORK_VARIABLES; i++)
 	{
 		if (i > 0)
@@ -33,6 +34,7 @@ void initialise_network_variables(void)
 		if (i < NUMBER_OF_NETWORK_VARIABLES - 1)
 			network_variable_pool[i].next = &network_variable_pool[i + 1];
 	}
+
 	network_variables_initialised = 1;
 }
 
@@ -55,6 +57,7 @@ void reset_network_variables(void)
 			if (i < NUMBER_OF_NETWORK_VARIABLES - 1)
 				network_variable_pool[i].next = &network_variable_pool[i + 1];
 		}
+
 		free_network_variables = network_variable_pool;
 	}
 }
@@ -156,6 +159,7 @@ int pack_network_variables(char *buffer, int unused)
 		memcpy(buffer + size, data, variable->size);
 		size += variable->size;
 	}
+
 	return size;
 }
 

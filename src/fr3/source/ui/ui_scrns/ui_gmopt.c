@@ -59,6 +59,7 @@ void initialise_ui_game_options_screens(void)
 	game_options_left_arrow = get_ui_object(game_options_screen, L"LEFTARROW");
 	game_options_right_arrow = get_ui_object(game_options_screen, L"RIGHTARROW");
 	game_options_bottom_bar = get_ui_object(game_options_screen, L"VERTICAL_BOTTOM_BAR");
+
 	for (i = 1; i < NUM_GAME_OPTIONS; i++)
 	{
 		game_options.buttons[i] = get_ui_object(game_options_screen, game_option_names[i]);
@@ -147,6 +148,7 @@ void game_options_update(void)
 		ui_text_colour.r, ui_text_colour.g, ui_text_colour.b, ui_text_colour.a);
 	fn_set_ui_object_highlighted_font_colour[game_options.buttons[GAME_OPTION_GEARS]->type](
 		game_options.buttons[GAME_OPTION_GEARS], ui_black_colour.r, ui_black_colour.g, ui_black_colour.b, ui_black_colour.a);
+
 	for (i = 1; i < NUM_GAME_OPTIONS; i++)
 	{
 		set_ui_object_in_sync_with_button(game_options.values[i], game_options.buttons[i]);

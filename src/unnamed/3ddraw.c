@@ -405,6 +405,7 @@ void add_solid_object_surfaces(OBJECT_3D *geometry, GEOMETRY_SLOT *solid_object)
 		solid_object->ambient = object_3d_environment_light.ambient;
 		solid_object->diffuse = object_3d_environment_light.diffuse;
 		solid_object->light_direction = object_3d_environment_light.direction;
+
 		for (count = geometry->opaque.number_of_surfaces; count > 0; count--)
 		{
 			OBJECT_3D_SURFACE *next_surface = read_object_3d_surface_header(current_object_3d_surface);

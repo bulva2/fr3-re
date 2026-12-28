@@ -41,6 +41,7 @@ int find_cd_drive(char *filename)
 
 	if (!cd_drives_scanned)
 		scan_cd_drives();
+
 	for (i = 0; i < num_cd_drives; i++)
 	{
 		safe_sprintf(path, sizeof(path), "%c:\\%s", cd_drive_letters[i], filename);
@@ -50,6 +51,7 @@ int find_cd_drive(char *filename)
 			return cd_drive_letters[i];
 		}
 	}
+
 	return 0;
 }
 
@@ -60,6 +62,7 @@ void scan_cd_drives(void)
 	int letter;
 
 	num_cd_drives = 0;
+
 	for (letter = 'A'; letter <= 'Z'; letter++)
 	{
 		safe_sprintf(root, sizeof(root), "%c:\\", letter);
@@ -69,6 +72,7 @@ void scan_cd_drives(void)
 			cd_drive_letters[num_cd_drives - 1] = letter;
 		}
 	}
+
 	cd_drives_scanned = 1;
 }
 

@@ -76,6 +76,7 @@ int find_texture_formats(void)
 			memset(pixels, 0xff, height);
 			pixels += stride;
 		}
+
 		unlock_screen((void *)textsys_state_11, 0);
 	}
 	textsys_state_10 = (int)create_texture_map(8, 8, 1, 1, 0, 0);
@@ -94,6 +95,7 @@ int find_texture_formats(void)
 			memset(pixels2, 0, height2);
 			pixels2 += stride2;
 		}
+
 		unlock_screen((void *)textsys_state_10, 0);
 	}
 	set_active_screen(context);
@@ -109,6 +111,7 @@ int initialise_texture_system(void)
 	{
 		for (i = 1; i < 11; i++)
 			;
+
 		return 1;
 	}
 #line 243 "\modules5\graphics\pc\textsys.c"

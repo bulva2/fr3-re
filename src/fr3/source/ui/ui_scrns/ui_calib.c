@@ -76,6 +76,7 @@ void initialise_ui_calibration_screens(void)
 	fn_set_ui_object_function[ui_calibration_screen->type](ui_calibration_screen, calibration_screen_notify_function);
 	fn_set_ui_object_notify_on[ui_calibration_screen->type](ui_calibration_screen, 3);
 	fn_set_ui_object_draw_function[ui_calibration_screen->type](ui_calibration_screen, calibration_draw_function);
+
 	for (i = 1; i < NUMBER_OF_AXES + 1; i++)
 	{
 		axis_values[i] = 0.5f;
@@ -92,6 +93,7 @@ void initialise_ui_calibration_screens(void)
 		fn_set_ui_object_item_number[axis_button[i]->type](axis_button[i], i);
 		fn_set_ui_object_function[axis_button[i]->type](axis_button[i], calibration_select_function);
 	}
+
 	create_calibration_sliders();
 }
 
@@ -111,6 +113,7 @@ void calibration_screen_notify_function(UI_OBJECT *obj, int arg)
 			axis_values_max[i] = -99999;
 			axis_values_centre[i] = 99999;
 		}
+
 		start_joystick_calibration(joystick);
 		initialise_screen(obj, 0x1b3, 0, 1);
 		set_back_event_function_ptr(calibration_back_function);
@@ -163,6 +166,7 @@ void calibration_draw_function(UI_OBJECT *obj, int arg)
 	axis_values[6] = calibrate_joystick_axis(joystick, 5, &axis_values_min[6], &axis_values_max[6], &axis_values_centre[6]);
 	update_calibration_texts();
 	update_calibration_text_colours();
+
 	for (i = 1; i < NUMBER_OF_AXES + 1; i++)
 	{
 		sliders[i].value = (int)floor(axis_values[i] * 10.0f + 0.5f);

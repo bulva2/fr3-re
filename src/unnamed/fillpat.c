@@ -34,6 +34,7 @@ void fill_pattern_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour)
 			for (x = x1; x < x2; x++)
 				if ((1 << (31 - (x & 31))) & bits)
 					((unsigned short *)row)[x] = pixel;
+
 			row += pitch;
 		}
 	}
@@ -50,6 +51,7 @@ void fill_pattern_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour)
 			for (x = x1; x < x2; x++)
 				if ((1 << (31 - (x & 31))) & bits)
 					((int *)row)[x] = pixel;
+
 			row += pitch;
 		}
 	}

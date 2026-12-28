@@ -14,6 +14,7 @@ void pack_network_machine(NETWORK_MACHINE *machine, MACHINE_DATA *data)
 
 	data->id = machine->id;
 	data->number_of_players = machine->number_of_players;
+
 	for (player = get_network_machine_first_player(machine); player; player = get_network_machine_next_player(player))
 	{
 		data->players[i].id = player->id;
@@ -31,6 +32,7 @@ MACHINE_DATA *pack_local_network_machine(NETWORK_MACHINE *machine)
 
 	network_session_data.machines[0].id = machine->id;
 	network_session_data.machines[0].number_of_players = machine->number_of_players;
+
 	for (player = get_network_machine_first_player(machine); player; player = get_network_machine_next_player(player))
 	{
 		network_session_data.machines[0].players[i].id = player->id;
@@ -38,6 +40,7 @@ MACHINE_DATA *pack_local_network_machine(NETWORK_MACHINE *machine)
 		safe_wcscpy(network_session_data.machines[0].players[i].name, 16, player->name);
 		i++;
 	}
+
 	return &network_session_data.machines[0];
 }
 
@@ -53,6 +56,7 @@ SESSION_DATA *pack_network_session(NETWORK_SESSION *session, int id)
 	machine = get_network_session_first_machine(session);
 	data++;
 	network_session_data.number_of_machines++;
+
 	for (; machine; machine = get_network_session_next_machine(session, machine))
 		if (machine->state == MACHINE_STATE_CONNECTED)
 		{
@@ -60,6 +64,7 @@ SESSION_DATA *pack_network_session(NETWORK_SESSION *session, int id)
 			data++;
 			network_session_data.number_of_machines++;
 		}
+
 	return &network_session_data;
 }
 
@@ -70,6 +75,7 @@ void unpack_network_machine(NETWORK_MACHINE *machine, void *void_data)
 	MACHINE_DATA *data = void_data;
 
 	machine->id = data->id;
+
 	for (i = 0; i < data->number_of_players; i++)
 	{
 		NETWORK_PLAYER *player = create_network_player(network_memory_pool);
@@ -95,6 +101,7 @@ void unpack_network_session(NETWORK_SESSION *session, void *void_data)
 	add_network_session_machine(session, machine);
 	add_network_session_players(session, machine, 0);
 	machine_data++;
+
 	for (i = 1; i < data->number_of_machines; i++)
 	{
 		machine = create_network_machine();

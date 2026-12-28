@@ -92,26 +92,34 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 	database->system_texture_palettes = safe_malloc_aligned_memory(pool, database->number_of_system_texture_palettes * sizeof(RGB_COLOUR *), 0);
 	memset(database->system_texture_palettes, 0, database->number_of_system_texture_palettes * sizeof(RGB_COLOUR *));
 	current_palette = 0;
+
 	for (count = 0; count < number_of_large_palettes; count++)
 	{
 		database->system_texture_palettes[current_palette] = safe_malloc_aligned_memory(pool, 256 * sizeof(RGB_COLOUR), 0);
 		memcpy(database->system_texture_palettes[current_palette], data, 256 * sizeof(RGB_COLOUR));
 		data += 256 * sizeof(RGB_COLOUR);
+
 		for (loop = 0; loop < 256; loop++)
 			database->system_texture_palettes[current_palette][loop].a = 4;
+
 		current_palette++;
 	}
+
 	for (count = 0; count < number_of_small_palettes; count++)
 	{
 		database->system_texture_palettes[current_palette] = safe_malloc_aligned_memory(pool, 16 * sizeof(RGB_COLOUR), 0);
 		memcpy(database->system_texture_palettes[current_palette], data, 16 * sizeof(RGB_COLOUR));
 		data += 16 * sizeof(RGB_COLOUR);
+
 		for (loop = 0; loop < 16; loop++)
 			database->system_texture_palettes[current_palette][loop].a = 4;
+
 		current_palette++;
 	}
+
 	for (count = 0; count < number_of_other_palettes; count++)
 		data += 256 * sizeof(RGB_COLOUR);
+
 	database->number_of_system_textures = READ_INT(data);
 	texture_names_size = READ_INT(data);
 	database->system_textures = NULL;
@@ -128,6 +136,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 	database->system_texture_name_hashes = safe_malloc_aligned_memory(pool, database->number_of_system_textures * sizeof(TEXTURE_NAME_HASH), 0);
 	database->system_texture_name_hash_table = safe_malloc_aligned_memory(pool, TEXTURE_HASH_SIZE * sizeof(TEXTURE_NAME_HASH *), 0);
 	memset(database->system_texture_name_hash_table, 0, TEXTURE_HASH_SIZE * sizeof(TEXTURE_NAME_HASH *));
+
 	for (current_texture = 0; current_texture < database->number_of_system_textures; current_texture++)
 	{
 		int f;
@@ -145,14 +154,18 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 		memcpy(database->system_texture_names[current_texture], data, length);
 		data += length;
 		texture_names += length;
+
 		for (count = 0; count < length; count++)
 			database->system_texture_names[current_texture][count] = toupper(database->system_texture_names[current_texture][count]);
+
 		hash = strlen(database->system_texture_names[current_texture]);
+
 		for (count = 0; count < (int)strlen(database->system_texture_names[current_texture]); count++)
 		{
 			hash += database->system_texture_names[current_texture][count];
 			hash *= 2;
 		}
+
 		index = hash & 0xff;
 		database->system_texture_name_hashes[current_texture].hash = hash;
 		database->system_texture_name_hashes[current_texture].index = current_texture;
@@ -300,6 +313,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 			texture->bilinear = flags.bilinear;
 			texture->mipmapped = flags.reducible;
 			texture->id.index = count;
+
 			for (level = 0; level <= levels; level++)
 			{
 				if (level == 0 || d3d.mip_filter)
@@ -423,6 +437,7 @@ void unload_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *databa
 			safe_free(pool, database->system_texture_names[count]);
 		database->system_texture_names[count] = NULL;
 	}
+
 	if (database->system_texture_name_hash_table)
 	{
 		safe_free(pool, database->system_texture_name_hash_table);
@@ -458,6 +473,7 @@ void unload_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *databa
 				database->system_texture_palettes[count] = NULL;
 			}
 		}
+
 		safe_free(pool, database->system_texture_palettes);
 		database->system_texture_palettes = NULL;
 		database->number_of_system_texture_palettes = 0;
@@ -483,6 +499,7 @@ int get_object_3d_texture_has_small_palette(object_3d_id_number database_id, TEX
 			}
 		}
 	}
+
 #line 747 "\modules5\3d\pc\3dobjtex.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	error_printf("Unable to find texture in 3d database");
@@ -523,6 +540,7 @@ void initialise_3d_environment_map_textures(int number_of_textures, int width, i
 
 	for (count = 0; count < number_of_textures; count++)
 		envmap_texture[count] = NULL;
+
 	if (d3d.rendered_textures && environment_maps_allowed && d3d.large_textures)
 	{
 		for (count = 0; count < number_of_textures; count++)
@@ -546,6 +564,7 @@ void initialise_3d_mirror_textures(int number_of_textures, int width, int height
 
 	for (count = 0; count < NUMBER_OF_MIRROR_TEXTURES; count++)
 		mirror_texture[count] = NULL;
+
 	if (d3d.large_textures)
 	{
 		for (count = 0; count < NUMBER_OF_MIRROR_TEXTURES; count++)
@@ -562,6 +581,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 
 	for (count = 0; count < number_of_textures; count++)
 		shadow_texture[count] = NULL;
+
 	if (shadows_allowed && d3d.large_textures)
 	{
 		current_object_3d_shadow_width = width;
@@ -590,6 +610,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 			shadow_texture[count]->mipmapped = 0;
 			shadow_texture[count]->unread_flag = 0;
 		}
+
 		clear_3d_shadow_textures();
 		add_device_functions(NULL, clear_3d_shadow_textures);
 		initialise_3d_shadows();
@@ -609,6 +630,7 @@ void deinitialise_3d_shadow_textures(void)
 			shadow_texture[count] = NULL;
 		}
 	}
+
 	if (shadow_render_texture)
 	{
 		destroy_screen(shadow_render_texture);
@@ -634,6 +656,7 @@ void clear_3d_shadow_textures(void)
 		set_render_target(shadow_render_texture);
 		clear_render_target(colour);
 	}
+
 	for (count = 0; count < NUMBER_OF_SHADOW_TEXTURES; count++)
 	{
 		if (shadow_texture[count])
@@ -642,6 +665,7 @@ void clear_3d_shadow_textures(void)
 			clear_render_target(colour);
 		}
 	}
+
 	set_render_target(render_target);
 }
 
@@ -742,6 +766,7 @@ void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset)
 	total = 0x4000 - (usage + offset);
 	total *= 256;
 	limit = total / 1024;
+
 	for (pass = 0; pass < 2; pass++)
 	{
 		int count;
@@ -840,6 +865,7 @@ void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset)
 			if (pass == 1 && texture_usage_file)
 				fprintf(texture_usage_file, "%s\n", line);
 		}
+
 		if (pass == 0)
 		{
 			int total = usage - 0x2dc0;

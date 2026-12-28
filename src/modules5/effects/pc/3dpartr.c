@@ -127,11 +127,13 @@ void initialise_particle_renderer(void)
 	number_of_render_emitters = 0;
 	render_emitters = safe_malloc_aligned_memory(particle_render_pool, MAXIMUM_RENDER_EMITTERS * sizeof(RENDER_EMITTER), 0x80);
 	create_particle_buffers();
+
 	for (loop = 0; loop < NUMBER_OF_PARTICLE_BLENDS; loop++)
 	{
 		particle_lists[loop].head = NULL;
 		particle_lists[loop].tail = NULL;
 	}
+
 	add_device_functions(destroy_particle_buffers, create_particle_buffers);
 	particle_renderer_initialised = 1;
 }
@@ -193,6 +195,7 @@ void sort_render_particles(void)
 	VECTOR fade_colour;
 
 	number_of_render_emitters = 0;
+
 	for (emitter = get_first_particle_emitter(); emitter; emitter = emitter->succ)
 	{
 		emitter_position = get_position_3d_view_position(emitter->centre);
@@ -270,13 +273,16 @@ void sort_render_particles(void)
 			current = new_emitter;
 		}
 	}
+
 	number_of_render_particles = 0;
+
 	for (loop = 0; loop < NUMBER_OF_PARTICLE_BLENDS; loop++)
 	{
 		particle_lists[loop].head = NULL;
 		particle_lists[loop].tail = NULL;
 		last_inserted[loop] = NULL;
 	}
+
 	for (entry = first; entry; entry = entry->succ)
 	{
 		PARTICLE *particle;
@@ -458,6 +464,7 @@ void draw_render_particles(void)
 	set_d3d_texture_stage_state_without_flush(1, 4, 1);
 	centre_x = ui_viewport.x1 + (ui_viewport.x2 - ui_viewport.x1) * 0.5f;
 	centre_y = ui_viewport.y1 + (ui_viewport.y2 - ui_viewport.y1) * 0.5f;
+
 	for (blend = 0; blend < NUMBER_OF_PARTICLE_BLENDS; blend++)
 	{
 		RENDER_PARTICLE *particle;
@@ -496,6 +503,7 @@ void draw_render_particles(void)
 		}
 
 		vertex = lock_d3d_vertex_buffer(particle_buffers[particle_buffer_index], 0, 0, 1);
+
 		for (particle = list->head; particle; particle = particle->succ)
 		{
 			VECTOR *position = &particle->position;
@@ -589,11 +597,13 @@ void draw_render_particles(void)
 				vertex++;
 			}
 		}
+
 		unlock_d3d_vertex_buffer(particle_buffers[particle_buffer_index]);
 		first = 0;
 		texture_slot = -1;
 		set_d3d_stream(0, particle_buffers[particle_buffer_index], sizeof(PARTICLE_VERTEX));
 		count = 0;
+
 		for (particle = list->head; particle; particle = particle->succ)
 		{
 			if (particle->visible)
@@ -611,12 +621,14 @@ void draw_render_particles(void)
 				count++;
 			}
 		}
+
 		if (first < count)
 			draw_d3d_primitives(4, first * 6, (count - first) * 2);
 		particle_buffer_index++;
 		if (particle_buffer_index == NUMBER_OF_PARTICLE_BUFFERS)
 			particle_buffer_index = 0;
 	}
+
 	if (drawn)
 		set_d3d_render_state_without_flush(8, 3);
 }

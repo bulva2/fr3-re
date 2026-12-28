@@ -297,6 +297,7 @@ void set_pixel_shader_constants(int first, int count)
 			*(unsigned int *)&pixel_shader_constants_set[first + loop].w = new_w;
 		}
 	}
+
 	if (!unchanged)
 	{
 		long result = d3d.device->lpVtbl->SetPixelShaderConstantF(d3d.device, first, (float *)&pixel_shader_constants[first], count);

@@ -58,6 +58,7 @@ void initialise_tyremark_system(int number_of_track_surface_types)
 	int count;
 
 	tyremark_memory_pool = create_memory_pool("Tyremark System");
+
 	for (count = 0; count < MAXIMUM_TYREMARKS; count++)
 	{
 		tyremarks[count].pred = NULL;
@@ -66,8 +67,10 @@ void initialise_tyremark_system(int number_of_track_surface_types)
 		tyremarks[count].sector_list = NULL;
 		tyremarks[count].succ = NULL;
 	}
+
 	for (count = 0; count < NUMBER_OF_TYREMARK_TYPES; count++)
 		tyremark_textures[count] = NULL;
+
 	next_segment = 0;
 	track_sectors_added = 0;
 	surface_wheel_effect = safe_malloc_aligned_memory(tyremark_memory_pool, sizeof(TYREMARK_WHEEL_EFFECT) * number_of_track_surface_types, 0);
@@ -103,6 +106,7 @@ void reset_tyremark_system(int max_segments)
 		tyremarks[count].succ = NULL;
 		tyremarks[count].pred = NULL;
 	}
+
 	next_segment = 0;
 	current_max_segments = max_segments;
 	track_sectors_added = 0;
@@ -240,8 +244,10 @@ void render_tyremarks(void)
 	set_d3d_world_matrix(&vp);
 	prepare_tyremark_outcode_matrix();
 	skid_system_initialise_pipeline();
+
 	for (count = 0; count < NUMBER_OF_TYREMARK_TYPES; count++)
 		tyremark_type_list[count] = NULL;
+
 	for (count = 0; count < track_sectors_added; count++)
 	{
 		segment = tyremark_sector_list[count];
@@ -258,7 +264,9 @@ void render_tyremarks(void)
 			segment = segment->succ;
 		}
 	}
+
 	skid_system_finalise_transfer();
+
 	for (count = 1; count < NUMBER_OF_TYREMARK_TYPES; count++)
 	{
 		segment = tyremark_type_list[count];
@@ -342,6 +350,7 @@ int get_tyremark_outcode(TYREMARK *bounds, int *outcode)
 	box[7].w = 1.0f;
 	object_outcode = CLIP_ALL;
 	object_outcode2 = 0;
+
 	for (bound_count = 0; bound_count < 8; bound_count++)
 	{
 		int this_outcode;
@@ -367,6 +376,7 @@ int get_tyremark_outcode(TYREMARK *bounds, int *outcode)
 		object_outcode2 |= this_outcode;
 		object_outcode &= this_outcode;
 	}
+
 	*outcode = object_outcode2;
 	return object_outcode;
 }

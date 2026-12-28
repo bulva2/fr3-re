@@ -83,6 +83,7 @@ void endc_screen_notify_function(UI_OBJECT *obj, int arg)
 		count = get_current_competition()->number_of_cars + 1;
 		car = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(),
 			LIST_TYPE_SESSION_CAR);
+
 		for (i = 0; i < count; i++)
 		{
 			ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
@@ -248,6 +249,7 @@ void endc_set_up_graphics(UI_OBJECT *obj)
 	fn_set_ui_object_clear[graphic->type](graphic, 1);
 	fn_set_ui_object_drawable[graphic->type](graphic, 1);
 	fn_set_ui_object_item_number2[graphic->type](graphic, (int)competition->icon_filename);
+
 	for (i = 0; i < 3; i++)
 	{
 		safe_swprintf(name, 32, L"COMPETITION_CENTRE_GRAPHIC_%d", i + 1);
@@ -272,6 +274,7 @@ void endc_graphic_draw_function(UI_OBJECT *obj, int arg)
 	filename = (char *)fn_get_ui_object_item_number2[obj->type](obj);
 	fn_set_ui_object_item_number2[obj->type](obj, 0);
 	texture = create_texture_graphic_from_collection(get_game_memory_pool(0x46), endc_graphics, filename);
+
 	for (i = 0; i < 3; i++)
 	{
 		UI_OBJECT *graphic;

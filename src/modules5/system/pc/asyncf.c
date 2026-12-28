@@ -77,6 +77,7 @@ async_file *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, i
 			error_printf("Trying to asynchronously load the same file more than once!\n\nFilename: %s\n\n", filename);
 		}
 	}
+
 	for (count = 0; count < MAX_ASYNCHRONOUS_FILES; count++)
 	{
 		if (!queued_files_array[count].in_use)
@@ -85,6 +86,7 @@ async_file *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, i
 			break;
 		}
 	}
+
 	if (file_index == -1)
 	{
 #line 171 "\modules5\system\pc\asyncf.c"

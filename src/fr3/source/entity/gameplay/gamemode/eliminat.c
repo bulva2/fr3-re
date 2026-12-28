@@ -68,13 +68,16 @@ void initialise_elimination_gameplay(void)
 	elimination_data.car_ptr_array = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_ELIMINATION),
 		elimination_data.number_of_cars * sizeof(ENTITY *), 0);
 	car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR);
+
 	for (loop = 0; loop < elimination_data.number_of_cars; loop++)
 	{
 		elimination_data.car_ptr_array[loop] = car_en;
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
+
 	for (loop = 0; loop < elimination_data.number_of_players; loop++)
 		elimination_data.player_entity[loop] = gameplay_get_player(loop);
+
 	set_gameplay_per_lap_function_ptr(elimination_per_lap);
 	set_gameplay_end_race_function_ptr(elimination_end_race);
 	set_gameplay_end_of_messages_function_ptr(elimination_end_of_messages);
@@ -117,6 +120,7 @@ void elimination_per_lap(ENTITY *sender)
 		else
 		{
 			all_players_eliminated_flag = 1;
+
 			for (loop = 0; loop < elimination_data.number_of_players; loop++)
 			{
 				if (!elimination_data.player_eliminated[loop])
@@ -125,6 +129,7 @@ void elimination_per_lap(ENTITY *sender)
 					break;
 				}
 			}
+
 			if (all_players_eliminated_flag)
 			{
 				for (loop = 0; loop < elimination_data.number_of_players; loop++)
@@ -132,6 +137,7 @@ void elimination_per_lap(ENTITY *sender)
 					set_current_hud_layout(loop);
 					hud_show_message(get_text(0x229));
 				}
+
 				notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 			}
 			else
@@ -155,12 +161,14 @@ void elimination_per_lap(ENTITY *sender)
 		if (((CAR_ENTITY *)sender->data)->control_type == 5)
 			set_joystick_force(player_index, 0.0f);
 		give_car_to_player(sender);
+
 		for (loop = 0; loop < elimination_data.number_of_players; loop++)
 		{
 			car_finished = ((CAR_ENTITY *)elimination_data.player_entity[loop]->data)->finished_flag;
 			if (car_finished == -1 || car_finished == 0)
 				return;
 		}
+
 		notify_entity(MESSAGE_TYPE_GAMEPLAY_END_RACE, get_gameplay_entity(), get_gameplay_entity());
 	}
 }
@@ -184,6 +192,7 @@ void elimination_generate_results(void)
 	int loop;
 
 	gameplay_set_results(elimination_data.winner, elimination_data.number_of_players);
+
 	for (loop = 0; loop < elimination_data.number_of_players; loop++)
 	{
 		float best_lap_time = ((CAR_ENTITY *)elimination_data.player_entity[loop]->data)->best_lap_time;
@@ -191,6 +200,7 @@ void elimination_generate_results(void)
 
 		gameplay_set_player_results(loop, elimination_data.player_finished[loop], position, best_lap_time);
 	}
+
 	insert_session_lap_times_into_highscores(get_session_entity());
 }
 

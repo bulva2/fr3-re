@@ -15,6 +15,7 @@ void debug_log_matrix(char *string, VIEWPOINT *mat)
 
 #line 21 "\modules5\maths\matrix.c"
 	set_error_location(__FILE__, __LINE__, 0); debug_printf(string);
+
 	for (i = 0; i < 4; i++)
 	{
 		float x = ((float (*)[4])mat)[i][0];

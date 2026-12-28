@@ -158,5 +158,6 @@ DATABASE_GEARBOX *get_database_gearbox_data(char *name)
 		if (!stricmp(gearbox_data->name, name))
 			return gearbox_data;
 	}
+
 	return NULL;
 }

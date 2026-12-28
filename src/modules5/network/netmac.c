@@ -20,8 +20,10 @@ void initialise_network_machines(void)
 	int i;
 
 	memset(network_machines, 0, sizeof(network_machines));
+
 	for (i = 0; i < 10; i++)
 		initialise_list_node(&network_machines[i].node, &network_machines[i]);
+
 	number_of_network_machines = 0;
 }
 
@@ -33,6 +35,7 @@ NETWORK_MACHINE *get_unused_network_machine(void)
 	for (i = 0; i < 10; i++)
 		if (!network_machines[i].in_use)
 			return &network_machines[i];
+
 	return 0;
 }
 
@@ -126,6 +129,7 @@ NETWORK_MACHINE *get_network_machine_from_id(NETWORK_SESSION *session, int id)
 		if (id == machine->id)
 			return machine;
 	}
+
 	return 0;
 }
 
@@ -221,6 +225,7 @@ int get_network_packet_received(NETWORK_MACHINE *machine, NETWORK_PACKET *packet
 	for (i = 0; i < 32; i++)
 		if (packet == machine->received_packets[i])
 			return 1;
+
 	return 0;
 }
 
@@ -233,6 +238,7 @@ NETWORK_PACKET *get_received_network_packet(NETWORK_MACHINE *machine, int sequen
 		if (machine->received_packets[i] && machine->received_packets[i]->header.sequence == sequence &&
 			machine->received_packets[i]->header.sub_sequence == sub_sequence)
 			return machine->received_packets[i];
+
 	return 0;
 }
 
@@ -257,6 +263,7 @@ void remove_sent_network_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *packet
 				removed = 1;
 			}
 		}
+
 	if (!removed)
 	{
 #line 507 "\modules5\network\netmac.c"
@@ -286,6 +293,7 @@ void remove_received_network_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *pa
 				removed = 1;
 			}
 		}
+
 	if (!removed)
 	{
 #line 545 "\modules5\network\netmac.c"
@@ -325,9 +333,11 @@ int get_network_machine_has_joined_player(NETWORK_MACHINE *machine)
 
 	if (!machine->id)
 		return 1;
+
 	for (player = get_network_machine_first_player(machine); player; player = get_network_machine_next_player(player))
 		if (player->machine_id)
 			return 1;
+
 	return 0;
 }
 
@@ -343,9 +353,11 @@ void free_network_machine_packets(NETWORK_MACHINE *machine)
 
 		for (i = 0; i < 32; i++)
 			;
+
 		destroy_network_packet(packet);
 		remove_list_node(&machine->unsent_packets, node);
 	}
+
 	for (i = 0; i < 32; i++)
 	{
 		NETWORK_PACKET *packet = machine->sent_packets[i];
@@ -356,6 +368,7 @@ void free_network_machine_packets(NETWORK_MACHINE *machine)
 			destroy_network_packet(packet);
 		}
 	}
+
 	for (node = get_list_first_node(&machine->ordered_packets); node; node = get_list_first_node(&machine->ordered_packets))
 	{
 		NETWORK_PACKET *packet = get_list_node_data(node);
@@ -365,6 +378,7 @@ void free_network_machine_packets(NETWORK_MACHINE *machine)
 		destroy_network_packet(packet);
 		remove_list_node(&machine->ordered_packets, node);
 	}
+
 	for (i = 0; i < 32; i++)
 	{
 		NETWORK_PACKET *packet = machine->received_packets[i];
@@ -375,11 +389,13 @@ void free_network_machine_packets(NETWORK_MACHINE *machine)
 			destroy_network_packet(packet);
 		}
 	}
+
 	for (node = get_list_first_node(&machine->unordered_packets); node; node = get_list_first_node(&machine->unordered_packets))
 	{
 		destroy_network_packet(get_list_node_data(node));
 		remove_list_node(&machine->unordered_packets, node);
 	}
+
 	for (node = get_list_first_node(&machine->local_packets); node; node = get_list_first_node(&machine->local_packets))
 	{
 		destroy_network_packet(get_list_node_data(node));
@@ -427,6 +443,7 @@ int get_number_of_sent_network_packets(NETWORK_MACHINE *machine)
 	for (i = 0; i < 32; i++)
 		if (machine->sent_packets[i])
 			count++;
+
 	return count;
 }
 
@@ -438,6 +455,7 @@ int get_number_of_unsent_network_packets(NETWORK_MACHINE *machine)
 
 	for (node = get_list_first_node(&machine->unsent_packets); node; node = get_list_next_node(node))
 		count++;
+
 	return count;
 }
 
@@ -449,6 +467,7 @@ int get_network_machine_average_statistic_3(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[3];
+
 	return total / 5;
 }
 
@@ -460,6 +479,7 @@ int get_network_machine_average_statistic_2(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[2];
+
 	return total / 5;
 }
 
@@ -471,6 +491,7 @@ int get_network_machine_average_statistic_7(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[7];
+
 	return total / 5;
 }
 
@@ -482,6 +503,7 @@ int get_network_machine_average_statistic_6(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[6];
+
 	return total / 5;
 }
 
@@ -493,6 +515,7 @@ int get_network_machine_average_keep_alives_received(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[9];
+
 	return total / 5;
 }
 
@@ -504,6 +527,7 @@ int get_network_machine_average_statistic_1(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[1];
+
 	return total / 5;
 }
 
@@ -515,6 +539,7 @@ int get_network_machine_average_statistic_0(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[0];
+
 	return total / 5;
 }
 
@@ -526,6 +551,7 @@ int get_network_machine_average_statistic_5(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[5];
+
 	return total / 5;
 }
 
@@ -537,6 +563,7 @@ int get_network_machine_average_statistic_4(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[4];
+
 	return total / 5;
 }
 
@@ -548,5 +575,6 @@ int get_network_machine_average_keep_alives_sent(NETWORK_MACHINE *machine)
 
 	for (i = 0; i < 5; i++)
 		total += machine->statistics_history[i].counters[8];
+
 	return total / 5;
 }

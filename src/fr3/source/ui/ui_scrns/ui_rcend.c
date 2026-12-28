@@ -42,6 +42,7 @@ void initialise_ui_race_end_screens(void)
 	race_end_menu_bar = get_ui_object(race_end_screen, L"MENUBAR");
 	race_end_buttons_window = get_ui_object(race_end_screen, L"BUTTONSWINDOW");
 	race_end_white_background = get_ui_object(race_end_screen, L"WHITEBKG");
+
 	for (i = 1; i < NUM_RACE_END_BUTTONS; i++)
 	{
 		race_end_buttons[i] = get_ui_object(race_end_screen, race_end_button_names[i]);
@@ -85,6 +86,7 @@ void race_end_screen_notify_function(UI_OBJECT *obj, int arg)
 	set_ui_selected_object(race_end_buttons[3]);
 	initialise_overlay_screen(obj, 1, 0);
 	reset_time_values(obj);
+
 	for (i = 1; i < NUM_RACE_END_BUTTONS; i++)
 	{
 		if ((!get_replay_finished() || get_replay_frame_index()) && i == 1)
@@ -109,6 +111,7 @@ void race_end_screen_notify_function(UI_OBJECT *obj, int arg)
 		else if (i == 1)
 			fn_set_ui_object_drawable[race_end_buttons[i]->type](race_end_buttons[i], 1);
 	}
+
 	fn_set_ui_object_drawable[race_end_buttons_window->type](race_end_buttons_window, 0);
 	set_ui_object_time_function(race_end_white_background, race_end_white_background_time_function);
 	set_back_event_function_ptr(race_end_screen_update);

@@ -82,6 +82,7 @@ void initialise_ui_pause_screens(void)
 	pause_dark_background = get_ui_object(ui_pause_screen, L"DARKBKG");
 	pause_buttons_window = get_ui_object(ui_pause_screen, L"BUTTONSWINDOW");
 	pause_icon = get_ui_object(ui_pause_screen, L"PAUSEICON");
+
 	for (i = 1; i < NUM_PAUSE_BUTTONS; i++)
 	{
 		pause_button[i] = get_ui_object(ui_pause_screen, pause_button_ids[i]);
@@ -118,6 +119,7 @@ void initialise_ui_pause_screens(void)
 			fn_set_ui_object_highlighted_function[pause_button[i]->type](pause_button[i], pause_button_highlighted_function);
 		}
 	}
+
 	store_pause_button_positions();
 }
 
@@ -147,6 +149,7 @@ void pause_screen_notify_function(UI_OBJECT *obj, int arg)
 			ui_attr_size_start, 0.166, 0.404, ui_attr_size_end, 0.166, 0.15, ui_attr_time_length, 0.166667,
 			ui_attr_time_function, pause_icon_shrink_function, ui_attr_end);
 		reset_time_values(pause_icon);
+
 		for (i = 1; i < NUM_PAUSE_BUTTONS; i++)
 		{
 			if (module != 0x35 && (i == PAUSE_BUTTON_RULES || i == PAUSE_BUTTON_OPTIONS))
@@ -164,6 +167,7 @@ void pause_screen_notify_function(UI_OBJECT *obj, int arg)
 				fn_set_ui_object_disabled[pause_button[i]->type](pause_button[i], 0);
 			}
 		}
+
 		if (pause_player_two_events)
 			push_events(ui_player_two_events, "PLAYER 2 Pause Events");
 		set_back_event_function_ptr(pause_back_function);
@@ -193,6 +197,7 @@ void pause_button_highlighted_function(UI_OBJECT *obj, int arg)
 		if (obj == pause_button[i])
 			pause_current_button = i;
 	}
+
 	if (arg)
 		return;
 	fn_set_ui_object_x_start[pause_menu_bar->type](pause_menu_bar, fn_get_ui_object_x_end[pause_menu_bar->type](pause_menu_bar));
@@ -339,12 +344,14 @@ void set_pause_button_positions(void)
 		fn_set_ui_object_virtual_x[pause_button[i]->type](pause_button[i], pause_button_position[i].x);
 		fn_set_ui_object_virtual_y[pause_button[i]->type](pause_button[i], pause_button_position[i].y);
 	}
+
 	if (pause_restart_disabled())
 	{
 		float y;
 
 		fn_set_ui_object_drawable[pause_button[PAUSE_BUTTON_RESTART]->type](pause_button[PAUSE_BUTTON_RESTART], 0);
 		y = fn_get_ui_object_virtual_y[pause_button[PAUSE_BUTTON_RESTART]->type](pause_button[PAUSE_BUTTON_RESTART]);
+
 		for (i = PAUSE_BUTTON_RESTART + 1; i < NUM_PAUSE_BUTTONS; i++)
 		{
 			float next_y = fn_get_ui_object_virtual_y[pause_button[i]->type](pause_button[i]);
@@ -405,6 +412,7 @@ void set_pause_background_size(void)
 			last = i;
 		}
 	}
+
 	top = fn_get_ui_object_virtual_y[pause_button[first]->type](pause_button[first]) -
 		DARK_BACKGROUND_BORDER / get_screen_height(main_screen);
 	bottom = fn_get_ui_object_virtual_y[pause_button[last]->type](pause_button[last]) +

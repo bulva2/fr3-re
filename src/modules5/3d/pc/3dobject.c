@@ -594,6 +594,7 @@ VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_INSTANCE *instance, int tra
 				return &texture_transform->matrix;
 		}
 	}
+
 	id = instance->scene_id;
 	ID_TYPE(id) = OBJECT_3D_ID_TYPE_TEXTURE_TRANSFORM;
 	ID_INDEX(id) = transform;
@@ -666,6 +667,7 @@ void set_shader_bone_constants(OBJECT_3D_INSTANCE *instance)
 			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 3].z = m.position.z;
 			vertex_shader_constants[SHADER_CONSTANTS_BONES + loop * 4 + 3].w = m.position.w;
 		}
+
 		set_vertex_shader_constants(SHADER_CONSTANTS_BONES, current_3d_object_number_of_bones * 4);
 	}
 }

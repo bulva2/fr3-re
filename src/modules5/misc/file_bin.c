@@ -34,6 +34,7 @@ int get_next_bin_file_tag(TAG_MEMORY_FILE *bin_file_ptr)
 
 		for (i = 0; i < 2; i++)
 			check_tag_buffer[i] = check_tag_buffer[i + 1];
+
 		check_tag_buffer[2] = current_char;
 		check_tag = atoi(check_tag_buffer);
 		if (check_tag == FILE_TAG_BIN_VAR_MARK)
@@ -101,6 +102,7 @@ float get_next_bin_file_float(TAG_MEMORY_FILE *bin_file_ptr)
 	data_frac_value = 0.0f;
 	negate = 0;
 	decimal_point_found = 0;
+
 	for (str_count = 0; str_count < str_length; str_count++)
 	{
 		char check_char = data_str[str_count];
@@ -124,6 +126,7 @@ float get_next_bin_file_float(TAG_MEMORY_FILE *bin_file_ptr)
 			data_frac_value += temp;
 		}
 	}
+
 	if (negate)
 		return -(data_float_value + data_frac_value);
 	return data_float_value + data_frac_value;
@@ -168,6 +171,7 @@ int get_next_bin_file_enum(TAG_MEMORY_FILE *bin_file_ptr, char **enum_strings, i
 		unsigned int string_length;
 
 		string_length = strlen(data_str); /* never used */
+
 		for (current_enum = 0; current_enum < last_enum; current_enum++)
 			if (!strcmpi(data_str, enum_strings[current_enum]))
 				break;
@@ -202,6 +206,7 @@ int get_bin_file_tag_associated_data(TAG_MEMORY_FILE *bin_file_ptr, char *tag_va
 
 		for (i = 0; i < 2; i++)
 			check_tag_buffer[i] = check_tag_buffer[i + 1];
+
 		check_tag_buffer[2] = current_char;
 		if (atoi(check_tag_buffer) == FILE_TAG_BIN_VAL_MARK)
 		{
@@ -209,6 +214,7 @@ int get_bin_file_tag_associated_data(TAG_MEMORY_FILE *bin_file_ptr, char *tag_va
 
 			for (clear_buffer_count = 0; clear_buffer_count < 3; clear_buffer_count++)
 				tag_val_buffer[tag_char_count - clear_buffer_count] = '\0';
+
 			if (strlen(tag_val_buffer) > 0)
 				return 1;
 		}

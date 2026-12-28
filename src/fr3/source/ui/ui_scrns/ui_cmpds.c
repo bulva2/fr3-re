@@ -320,6 +320,7 @@ void fill_competition_details_rounds(DATABASE_COMPETITION *competition)
 	int points;
 
 	stage = get_competition_current_stage();
+
 	for (i = 0; i < competition->number_of_tracks; i++)
 	{
 		safe_swprintf(text, 64, L"%d:", i + 1);
@@ -337,6 +338,7 @@ void fill_competition_details_rounds(DATABASE_COMPETITION *competition)
 		safe_swprintf(text, 64, L"%d", points);
 		add_to_pop_up_list(text, competition_table_column[COMPETITION_TABLE_COLUMN_TYPE_POINTS], 0, 0, 2, comp_details_text_colour);
 	}
+
 	set_competition_details_round_titles();
 }
 
@@ -352,6 +354,7 @@ void fill_competition_details_leader_board(DATABASE_CAR *player_car, DATABASE_CO
 	wchar_t *name;
 
 	get_competition_current_stage();
+
 	for (i = 1; i <= competition->number_of_cars + 1; i++)
 	{
 		points = 0;
@@ -374,6 +377,7 @@ void fill_competition_details_leader_board(DATABASE_CAR *player_car, DATABASE_CO
 		safe_swprintf(text, 64, L"%d", points);
 		add_to_pop_up_list(text, competition_table_column[COMPETITION_TABLE_COLUMN_TYPE_POINTS], 0, 0, 2, colour);
 	}
+
 	set_competition_details_leader_board_titles();
 }
 
@@ -652,6 +656,7 @@ void start_competition_details_animation(int forward)
 	area[0] = get_ui_object(comp_details_screen_ptr, L"TABLE_HEADER_TEXT_AREA");
 	area[1] = get_ui_object(comp_details_screen_ptr, L"TABLE_LIST_BOX_AREA");
 	area[2] = get_ui_object(comp_details_screen_ptr, L"TABLE_FOOTER_TEXT_AREA");
+
 	for (i = 0; i < 3; i++)
 	{
 		set_ui_object_t_value_increment_type(area[i], increment_type);

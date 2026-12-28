@@ -508,6 +508,7 @@ GOAL *find_next_goal(LINKED_LIST_ELEMENT **objective_out, GOAL *after, GOAL_TYPE
 		LINKED_LIST_ELEMENT *goal_element;
 
 		*objective_out = objective_element;
+
 		for (goal_element = objective->goals->first_element; goal_element; goal_element = goal_element->next)
 		{
 			GOAL *goal = ELEMENT_DATA(goal_element);
@@ -561,6 +562,7 @@ GOAL *find_next_goal(LINKED_LIST_ELEMENT **objective_out, GOAL *after, GOAL_TYPE
 				found = 1;
 		}
 	}
+
 	return 0;
 }
 
@@ -593,6 +595,7 @@ REWARD *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, REWARD *aft
 		if (reward == after)
 			found = 1;
 	}
+
 	return 0;
 }
 
@@ -688,6 +691,7 @@ void restore_completed_goals(int driver_profile_index)
 				LINKED_LIST_ELEMENT *goal_element;
 
 				objective = ELEMENT_DATA(objective_element);
+
 				for (goal_element = objective->goals->first_element; goal_element && !done; goal_element = goal_element->next)
 				{
 					GOAL *goal = ELEMENT_DATA(goal_element);
@@ -711,6 +715,7 @@ void restore_completed_goals(int driver_profile_index)
 									int word = id / 32;
 
 									id -= word * 32;
+
 									for (level = 0; level < goal->number_of_levels; level++)
 										if (goal->rewards[word][level] & 1 << id && reward->value != -1)
 										{
@@ -742,6 +747,7 @@ void check_all_goals(void)
 		int competition;
 
 		check_goals(profile, GOAL_TYPE_INITIALISATION, 0, 0, 0, 0);
+
 		for (car = 0; car < number_of_cars; car++)
 		{
 			if (((DATABASE_CAR *)(get_linked_list_element_from_id(cars, car) + 1))->challenge_theme_type)
@@ -757,6 +763,7 @@ void check_all_goals(void)
 				}
 			}
 		}
+
 		for (competition = 0; competition < number_of_competitions; competition++)
 		{
 			int position;

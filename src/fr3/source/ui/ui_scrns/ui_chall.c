@@ -432,6 +432,7 @@ int get_challenge_theme_index(UI_OBJECT *obj)
 			break;
 		}
 	}
+
 	return index;
 }
 
@@ -454,9 +455,11 @@ void set_challenge_theme_cars(int theme)
 		challenge_cars[i].car = 0;
 		challenge_cars[i].unlocked = 0;
 	}
+
 	count = 0;
 	first_challenge_car = -1;
 	number_of_challenge_cars = 0;
+
 	for (element = car_database->first_element; element; element = element->next)
 	{
 		DATABASE_CAR *car = (DATABASE_CAR *)(element + 1);
@@ -469,6 +472,7 @@ void set_challenge_theme_cars(int theme)
 			count++;
 		}
 	}
+
 	number_of_challenge_cars = count;
 }
 
@@ -503,6 +507,7 @@ void set_challenge_themes_drawable(int drawable)
 	fn_set_ui_object_drawable[obj->type](obj, drawable);
 	obj = get_ui_object(challenge_screen, L"FORD_RACING_LOGO");
 	fn_set_ui_object_drawable[obj->type](obj, drawable);
+
 	for (i = 1; i < NUM_THEMES + 1; i++)
 		fn_set_ui_object_drawable[challenge_button[i]->type](challenge_button[i], drawable);
 }
@@ -630,6 +635,7 @@ int get_challenge_car_index(UI_OBJECT *obj)
 	for (i = 0; i < number_of_challenge_cars; i++)
 		if (obj == challenge_cars[i].icon)
 			return i;
+
 	return -1;
 }
 
@@ -757,9 +763,11 @@ void set_challenge_theme_links(void)
 	{
 		set_challenge_theme_cars(i);
 		available[i] = 0;
+
 		for (j = 0; j < number_of_challenge_cars; j++)
 			if (challenge_cars[j].unlocked == 1)
 				available[i] = 1;
+
 		available[i] = 1;						/* every theme can be opened after all */
 		if (available[i] == 1)
 		{
@@ -776,6 +784,7 @@ void set_challenge_theme_links(void)
 				ui_disabled_colour.g, ui_disabled_colour.b, 0x7f);
 		}
 	}
+
 	for (i = 1; i < NUM_THEMES + 1; i++)
 	{
 		if (available[i] == 1)
@@ -969,6 +978,7 @@ void set_challenge_theme_positions(void)
 	y2 = fn_get_ui_object_virtual_y[challenge_button[2]->type](challenge_button[2]);
 	spacing = y2 - y1;
 	y = y2;
+
 	for (i = 3; i < NUM_THEMES + 1; i++)
 	{
 		float new_y = y + spacing;

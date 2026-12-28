@@ -67,6 +67,7 @@ void initialise_ui_pc_controls_screens(void)
 	pccon_screen = get_screen_ui_object(L"UI\\PCCON.UI");
 	fn_set_ui_object_function[pccon_screen->type](pccon_screen, pccon_screen_notify_function);
 	fn_set_ui_object_notify_on[pccon_screen->type](pccon_screen, 3);
+
 	for (i = 1; i < NUM_PCCON_BUTTONS; i++)
 	{
 		pccon_button[i] = get_ui_object(pccon_screen, pccon_button_ids[i]);
@@ -133,8 +134,10 @@ void pccon_select_function(UI_OBJECT *obj, int arg)
 	player = get_gameflow_controller_options_player_index();
 	pccon_selected_button_index = fn_get_ui_object_item_number[obj->type](obj);
 	a_message_box_without_ok_button(get_text(0x413));
+
 	for (i = 0; i < 150; i++)
 		pccon_axis_unread[i] = 1;
+
 	activate_global_input_event(player, EVENT_TYPE_ALWAYS, pccon_input_event, 0, 0);
 	activate_global_input_event(player, EVENT_TYPE_PRESSED, pccon_input_event, 0, 0);
 	push_events(consume_events, "Consume Events");
@@ -214,6 +217,7 @@ void update_pccon_screen(void)
 	controller = find_controller(&guid);
 	if (set == -1)
 		set = get_user_defined_mapping_count(player);
+
 	for (i = 1; i < NUM_PCCON_BUTTONS; i++)
 	{
 		int action;
@@ -262,6 +266,7 @@ void update_pccon_screen(void)
 		}
 		set_ui_object_in_sync_with_button(pccon_value_object[i], pccon_button[i]);
 	}
+
 	if (pccon_mapping == CONTROLLER_MAPPING_CUSTOM)
 		check_control_conflicts(player, set, pccon_mapping);
 }
@@ -272,6 +277,7 @@ void check_control_conflicts(int player, int set, int mapping)
 	int i;
 
 	pccon_conflict = 0;
+
 	for (i = 1; i < NUM_PCCON_BUTTONS; i++)
 	{
 		fn_set_ui_object_font_colour[pccon_value_object[i]->type](pccon_value_object[i], ui_text_colour.r, ui_text_colour.g,

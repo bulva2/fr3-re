@@ -387,6 +387,7 @@ void get_director_camera_positions(ENTITY *session, VECTOR **positions, int numb
 	int loop;
 
 	get_director_entity(session, 0);
+
 	for (loop = 0; loop < number; loop++)
 	{
 		ENTITY *director = get_director_entity(session, loop);

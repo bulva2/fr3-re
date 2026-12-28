@@ -24,6 +24,7 @@ void reset_track_moveable_objects(void)
 
 	if (!track_data.objects_scene)
 		return;
+
 	for (count = 0; count < track_data.number_of_moveable_objects; count++)
 	{
 		TRACK_OBJECT_PLACEMENT *placement = &track_data.objects_scene->placements[track_data.moveable_objects[count].index];
@@ -117,6 +118,7 @@ void update_track_animated_textures(float delta_time)
 
 	if (!track_system_track_loaded)
 		return;
+
 	for (count = 0; count < track_texture_transforms.number_of_transforms; count++)
 	{
 		TRACK_TEXTURE_TRANSFORM *transform = &track_texture_transforms.transforms[count];
@@ -244,6 +246,7 @@ void update_track_animated_textures(float delta_time)
 				break;
 		}
 	}
+
 	for (i = 0; i < track_data.number_of_animating_objects; i++)
 	{
 		TRACK_ANIMATING_OBJECT *anim = &track_data.animating_objects[i];
@@ -282,6 +285,7 @@ void update_track_animated_textures(float delta_time)
 			}
 		}
 	}
+
 	for (count = 0; count < NUMBER_OF_TRACK_ANIMATED_TEXTURES; count++)
 	{
 		void **source_texture_ptr;
@@ -311,6 +315,7 @@ void update_track_animated_textures(float delta_time)
 			}
 		}
 	}
+
 	for (j = 0; j < track_data.number_of_camera_flashes; j++)
 	{
 		TRACK_CAMERA_FLASH *flash = &track_data.camera_flashes_array[j];
@@ -319,6 +324,7 @@ void update_track_animated_textures(float delta_time)
 		if (flash->delta_time < 0.0f)
 			flash->delta_time = RANDOM_NUMBER() * (1.0f / 32767.0f) * 5.0f + 3.1f;
 	}
+
 	{
 		TRACK_SECTOR_OBJECT *object;
 
@@ -343,6 +349,7 @@ void update_track_animated_objects(int number_of_trigger_positions, VECTOR *posi
 	int trigger_position_index;
 
 	db = get_object_3d_database(track_data.database_id);
+
 	for (animated_object_index = 0; animated_object_index < track_data.number_of_animating_objects; animated_object_index++)
 	{
 		anim = &track_data.animating_objects[animated_object_index];
@@ -350,11 +357,13 @@ void update_track_animated_objects(int number_of_trigger_positions, VECTOR *posi
 		{
 			coverage_mesh_index = (unsigned int)anim->camera->id >> 16;
 			in_trigger_area = 0;
+
 			for (trigger_position_index = 0; trigger_position_index < number_of_trigger_positions; trigger_position_index++)
 			{
 				if (point_is_in_coverage_mesh(&positions[trigger_position_index], &db->coverage_meshes[coverage_mesh_index]))
 					in_trigger_area = 1;
 			}
+
 			if (in_trigger_area)
 			{
 				if (!anim->last_update_in_trigger_area)

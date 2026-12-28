@@ -126,6 +126,7 @@ void cmpr_fill_position_list(void)
 	wchar_t text[16];
 
 	list = get_ui_object(cmpr_screen, L"POSITION_LIST");
+
 	for (i = 0; i < NUM_CMPR_POSITIONS; i++)
 	{
 		safe_swprintf(text, 16, L"%d", i + 1);
@@ -148,8 +149,10 @@ void cmpr_fill_race_results(void)
 	int count;
 
 	count = get_current_competition()->number_of_cars;
+
 	for (i = 0; i < NUM_CMPR_POSITIONS; i++)
 		names[i] = 0;
+
 	i = 0;
 	if (i < count + 1)
 	{
@@ -167,6 +170,7 @@ void cmpr_fill_race_results(void)
 	cmpr_clear_lists();
 	player = get_competition_position(0);
 	player--;
+
 	for (j = 0; j < count + 1; j++)
 	{
 		if (j == player)
@@ -211,6 +215,7 @@ void cmpr_fill_standings(void)
 	name_list = get_ui_object(cmpr_screen, L"CAR_NAME_LIST");
 	points_list = get_ui_object(cmpr_screen, L"POINTS_LIST");
 	cmpr_clear_lists();
+
 	for (i = 1; i <= count + 1; i++)
 	{
 		get_competition_table_entry(&car, &points, i);

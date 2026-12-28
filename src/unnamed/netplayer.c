@@ -14,6 +14,7 @@ void initialise_network_players(void)
 	int i;
 
 	memset(network_players, 0, sizeof(network_players));
+
 	for (i = 0; i < 16; i++)
 	{
 		initialise_list_node(&network_players[i].session_node, &network_players[i]);
@@ -29,6 +30,7 @@ NETWORK_PLAYER *get_unused_network_player(void)
 	for (i = 0; i < 16; i++)
 		if (!network_players[i].in_use)
 			return &network_players[i];
+
 	return 0;
 }
 
@@ -74,5 +76,6 @@ int get_number_of_unused_network_players(void)
 	for (i = 0; i < 16; i++)
 		if (!network_players[i].in_use)
 			count++;
+
 	return count;
 }

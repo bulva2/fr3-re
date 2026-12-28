@@ -66,6 +66,7 @@ int get_scene_approximation_number(OBJECT_3D_SCENE_DATABASE_ENTRY *scene, float 
 
 	if (active_3d_environment)
 		distance *= active_3d_environment->lod_distance_factor;
+
 	for (count = 1; count < scene->number_of_lod_thresholds; count++)
 	{
 		if (distance <= scene->lod_thresholds[count])
@@ -87,6 +88,7 @@ int get_scene_approximation_number(OBJECT_3D_SCENE_DATABASE_ENTRY *scene, float 
 			return approximation_index;
 		}
 	}
+
 	return scene->number_of_sub_objects - 1;
 }
 
@@ -264,6 +266,7 @@ OBJECT_3D_SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned
 	scene = get_object_3d_scene_ptr(scene_id);
 	get_object_3d_database(scene_id);
 	light_index = light_id >> 16;
+
 	for (count = 0; count < scene->number_of_scene_lights; count++)
 	{
 		if (scene->scene_lights[count].light_name_index == light_index)
@@ -273,6 +276,7 @@ OBJECT_3D_SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned
 			depth--;
 		}
 	}
+
 	return NULL;
 }
 
@@ -285,11 +289,13 @@ int get_number_of_3d_scene_cameras(object_3d_id_number scene_id, unsigned int ca
 
 	camera_id >>= 16;
 	total = 0;
+
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
 		if (scene->cameras[count].camera_name_id.bits.index == camera_id)
 			total++;
 	}
+
 	return total;
 }
 
@@ -305,6 +311,7 @@ OBJECT_3D_SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsign
 	scene = get_object_3d_scene_ptr(scene_id);
 	db = get_object_3d_database(scene_id);
 	camera_index = camera_id >> 16;
+
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
 		if (scene->cameras[count].camera_name_id.bits.index == camera_index)
@@ -314,6 +321,7 @@ OBJECT_3D_SCENE_CAMERA *get_3d_scene_camera(object_3d_id_number scene_id, unsign
 			depth--;
 		}
 	}
+
 	return NULL;
 }
 
@@ -329,6 +337,7 @@ char *get_3d_scene_camera_name(OBJECT_3D_SCENE_CAMERA *camera, object_3d_id_numb
 		if (&db->cameras_array[scene->cameras[count].camera_index] == camera)
 			return db->camera_names[scene->cameras[count].camera_name_id.bits.index];
 	}
+
 	return NULL;
 }
 
@@ -341,6 +350,7 @@ int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned i
 	OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(scene_id);
 
 	number_of_cameras = 0;
+
 	for (count = 0; count < scene->number_of_cameras; count++)
 	{
 		if (!OBJECT_3D_ID_VALID(camera_id) || scene->cameras[count].camera_name_id.bits.index == camera_id >> 16)
@@ -359,6 +369,7 @@ int get_3d_scene_cameras_covering_point(object_3d_id_number scene_id, unsigned i
 			}
 		}
 	}
+
 	return number_of_cameras;
 }
 
@@ -386,6 +397,7 @@ OBJECT_3D_SCENE_LIGHT *get_3d_scene_light_covering_point(object_3d_id_number sce
 				return &scene->scene_lights[count];
 		}
 	}
+
 	return NULL;
 }
 
@@ -424,6 +436,7 @@ int point_is_in_coverage_mesh(VECTOR *point, OBJECT_3D_COVERAGE_MESH *mesh)
 			}
 		}
 	}
+
 	return 0;
 }
 
@@ -447,6 +460,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 
 				distance = scene->lod_thresholds[count];
 				found = 0;
+
 				for (array_count = 0; array_count < number_of_lod_distances; array_count++)
 				{
 					if (array[array_count] == distance)
@@ -455,6 +469,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 						break;
 					}
 				}
+
 				if (!found)
 				{
 					array[number_of_lod_distances] = distance;
@@ -468,6 +483,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 	if (number_of_lod_distances && array)
 	{
 		sorted_distances = safe_malloc_aligned_memory(lod_distances_memory_pool, number_of_lod_distances * sizeof(float), 0);
+
 		for (count = 0; count < number_of_lod_distances; count++)
 		{
 			float minimum = 3.402823466e+38f;
@@ -482,9 +498,11 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 					minimum_index = comparison;
 				}
 			}
+
 			array[minimum_index] = 3.402823466e+38f;
 			sorted_distances[count] = minimum;
 		}
+
 		memcpy(array, sorted_distances, number_of_lod_distances * sizeof(float));
 		safe_free(lod_distances_memory_pool, sorted_distances);
 	}
@@ -535,6 +553,7 @@ void add_sub_object_statistics(OBJECT_3D_DATABASE_ENTRY *sub_object, float dista
 		{
 			get_object_3d_database(sub_object->geometry_id);
 			current_object_3d_surface = geometry->opaque.surfaces;
+
 			for (count = geometry->opaque.number_of_surfaces; count > 0; count--)
 			{
 				statistics->number_of_points += current_object_3d_surface->number_of_points;
@@ -545,7 +564,9 @@ void add_sub_object_statistics(OBJECT_3D_DATABASE_ENTRY *sub_object, float dista
 					statistics->number_of_environment_triangles += current_object_3d_surface->number_of_indices / 3;
 				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
+
 			current_object_3d_surface = geometry->translucent.surfaces;
+
 			for (count = geometry->translucent.number_of_surfaces; count > 0; count--)
 			{
 				statistics->number_of_translucent_points += current_object_3d_surface->number_of_points;
@@ -558,6 +579,7 @@ void add_sub_object_statistics(OBJECT_3D_DATABASE_ENTRY *sub_object, float dista
 			}
 		}
 	}
+
 	for (count = 0; count < sub_object->number_of_sub_objects; count++)
 		add_sub_object_statistics(&sub_object->sub_objects[count], distance, statistics);
 }
@@ -571,6 +593,7 @@ int get_object_3d_locators_in_scene(OBJECT_3D_SCENE_LOCATOR **locators, int maxi
 	OBJECT_3D_SCENE_DATABASE_ENTRY *scene = get_object_3d_scene_ptr(scene_id);
 
 	locator_index = locator_id >> 16;
+
 	for (count = 0; count < scene->number_of_locators; count++)
 	{
 		if (scene->scene_locators[count].id.bits.index == locator_index)
@@ -582,5 +605,6 @@ int get_object_3d_locators_in_scene(OBJECT_3D_SCENE_LOCATOR **locators, int maxi
 			}
 		}
 	}
+
 	return total;
 }

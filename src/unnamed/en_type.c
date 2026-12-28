@@ -122,6 +122,7 @@ void initialise_entity_type_names(void)
 	int loop;
 
 	entity_type_names = safe_malloc_aligned_memory(get_game_memory_pool(0x2d), NUM_ENTITY_TYPES * sizeof(char *) + 1, 0);
+
 	for (loop = 0; loop < NUM_ENTITY_TYPES; loop++)
 		entity_type_names[loop] = entity_type_database[loop].name;
 }

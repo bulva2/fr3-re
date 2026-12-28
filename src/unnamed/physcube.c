@@ -22,6 +22,7 @@ void initialise_physics_cubes(void)
 	int i;
 
 	released_physics_cube = 0;
+
 	for (i = 0; i < NUMBER_OF_PHYSICS_CUBES; i++)
 	{
 		physics_cube_times[i] = 0;
@@ -57,6 +58,7 @@ RIGID_BODY *get_physics_cube(RIGID_BODY *current)
 		released_physics_cube = 0;
 		return cube;
 	}
+
 	for (i = 0; i < NUMBER_OF_PHYSICS_CUBES; i++)
 	{
 		cube = physics_cubes[i];
@@ -84,6 +86,7 @@ RIGID_BODY *get_physics_cube(RIGID_BODY *current)
 			}
 		}
 	}
+
 	cube = physics_cubes[best];
 	if (cube->en)
 		release_physics_cube(cube);

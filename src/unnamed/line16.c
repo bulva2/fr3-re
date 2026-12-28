@@ -54,6 +54,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			if (dx > ndy)
 			{
 				error = (dx + 1) >> 1;
+
 				for (; x1 > x2; x1--)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);
@@ -68,6 +69,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			else
 			{
 				error = (ndy + 1) >> 1;
+
 				for (; y1 > y2; y1--)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);
@@ -85,6 +87,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			if (dx > ady)
 			{
 				error = (dx + 1) >> 1;
+
 				for (; x1 > x2; x1--)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);
@@ -99,6 +102,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			else
 			{
 				error = (ady + 1) >> 1;
+
 				for (; y1 < y2; y1++)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);
@@ -121,6 +125,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			if (dx > ndy)
 			{
 				error = (dx + 1) >> 1;
+
 				for (; x1 < x2; x1++)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);
@@ -135,6 +140,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			else
 			{
 				error = (ndy + 1) >> 1;
+
 				for (; y1 > y2; y1--)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);
@@ -152,6 +158,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			if (dx > ady)
 			{
 				error = (dx + 1) >> 1;
+
 				for (; x1 < x2; x1++)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);
@@ -166,6 +173,7 @@ void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, f
 			else
 			{
 				error = (ady + 1) >> 1;
+
 				for (; y1 < y2; y1++)
 				{
 					put_line_pixel_16_bit(x1, y1, pixel);

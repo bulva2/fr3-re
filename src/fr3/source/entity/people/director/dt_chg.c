@@ -41,6 +41,7 @@ ENTITY *get_next_director_camera_in_groups(ENTITY *director, ENTITY *camera, int
 				found = next;
 				break;
 			}
+
 		next = fn_get_entity_child_succ[next->type][LIST_TYPE_DIRECTOR_CAMERA](next, LIST_TYPE_DIRECTOR_CAMERA);
 		if (!next && camera)
 			next = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);

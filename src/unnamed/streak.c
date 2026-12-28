@@ -55,6 +55,7 @@ void create_streak_buffers(void)
 	int loop;
 
 	streak_buffer_index = 0;
+
 	for (loop = 0; loop < NUMBER_OF_STREAK_BUFFERS; loop++)
 		streak_buffers[loop] = create_d3d_vertex_buffer(MAXIMUM_STREAK_VERTICES * sizeof(STREAK_VERTEX), 0x208, STREAK_VERTEX_FORMAT, 0);
 }
@@ -121,6 +122,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 	set_d3d_render_state_without_flush(0x14, 2);
 	streak_vertex = lock_d3d_vertex_buffer(streak_buffers[streak_buffer_index], 0, 0, 1);
 	number_of_quads = 0;
+
 	for (loop = 0; loop < system->number_of_particles; loop++)
 	{
 		VECTOR position;
@@ -244,6 +246,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 			}
 		}
 	}
+
 	unlock_d3d_vertex_buffer(streak_buffers[streak_buffer_index]);
 	streak_vertex = NULL;
 	if (number_of_quads > 0)

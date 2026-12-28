@@ -20,6 +20,7 @@ void initialise_network_packets(void)
 	memset(network_packets, 0, NUMBER_OF_PACKETS * sizeof(NETWORK_PACKET));
 	initialise_list(&unused_network_packets);
 	initialise_list(&used_network_packets);
+
 	for (i = 0; i < NUMBER_OF_PACKETS; i++)
 	{
 		initialise_list_node(&network_packets[i].machine_node, &network_packets[i]);

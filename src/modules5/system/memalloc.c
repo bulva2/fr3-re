@@ -137,6 +137,7 @@ void log_memory_pools(int children)
 
 	memory_pools_total = 0;
 	log_printf("memory.log", "Number_of_allocations\tTotal_amount_of_memory_allocated(kb)\tName");
+
 	for (i = 0; i < number_of_memory_pools; i++)
 	{
 		if (!memory_pools[i].handle.child)
@@ -147,6 +148,7 @@ void log_memory_pools(int children)
 				log_memory_pool_children(i);
 		}
 	}
+
 	log_printf("memory.log", "Total memory allocated: %u", memory_pools_total);
 }
 

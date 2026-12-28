@@ -163,13 +163,16 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 	track_data = TRACK_DATA();
 	set_sub_object_visibility(database_id, instance, "HEADLIGHTS_ON", track_data->car_headlights_required);
 	set_sub_object_visibility(database_id, instance, "HEADLIGHTS_OFF", !track_data->car_headlights_required);
+
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		init_wheel_and_hub_sub_objects(database_id, loop, instance, &raw->wheel_objects[loop]);
+
 	raw->spoilers = init_sub_object(database_id, instance, "SPOILER", &raw->spoiler_depth, 1);
 	raw->brake_lights_on_list = init_sub_object(database_id, instance, "BRAKE_LIGHTS_ON", &raw->brake_lights_on_depth, 0);
 	raw->brake_lights_off_list = init_sub_object(database_id, instance, "BRAKE_LIGHTS_OFF", &raw->brake_lights_off_depth, 1);
 	raw->reverse_lights_on_list = init_sub_object(database_id, instance, "REVERSE_LIGHTS_ON", &raw->reverse_lights_on_depth, 0);
 	raw->reverse_lights_off_list = init_sub_object(database_id, instance, "REVERSE_LIGHTS_OFF", &raw->reverse_lights_off_depth, 1);
+
 	for (loop = 0; loop < NUMBER_OF_EXHAUSTS; loop++)
 	{
 		char name[32];
@@ -179,12 +182,14 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", loop + 1);
 		raw->right_exhaust_flash[loop] = init_sub_object(database_id, instance, name, &raw->right_exhaust_flash_depth[loop], 0);
 	}
+
 	raw->boost_particle_emitter = create_particle_emitter("Boost Emitter", 2);
 	id = get_object_3d_locator_id_from_name(instance->scene_id, "EXHAUST");
 	if (OBJECT_3D_ID_VALID(id))
 	{
 		raw->number_of_flares = get_object_3d_locators_in_scene(raw->exhausts, MAX_EXHAUST_PARTICLES, instance->scene_id, id);
 		raw->exhaust_particle_emitter = create_particle_emitter("Exhaust Emitter", raw->number_of_flares);
+
 		for (flare = 0; flare < raw->number_of_flares; flare++)
 		{
 			type = get_particle_effect_type("EXHAUST");
@@ -231,6 +236,7 @@ void calculate_player_cars_average_performance(void)
 	if (number_of_players > 0.0f)
 	{
 		performance /= number_of_players;
+
 		for (car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR); car_en; car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
 		{
 			if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_1 || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_2)

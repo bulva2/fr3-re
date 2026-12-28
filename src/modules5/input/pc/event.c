@@ -44,12 +44,14 @@ void initialise_event_system(void)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Event System already initialised");
 	}
+
 	for (player = 0; player < MAX_INPUT_PLAYERS; player++)
 	{
 		memset(keys_control_object[player], 0, sizeof(keys_control_object[player]));
 		memset(joystick_control_object[player], 0, sizeof(joystick_control_object[player]));
 		memset(global_event_active[player], 0, sizeof(global_event_active[player]));
 	}
+
 	memset(mouse_control_object, 0, sizeof(mouse_control_object));
 	initialise_event_stack();
 	events_enabled = 1;

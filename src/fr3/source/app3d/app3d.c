@@ -193,12 +193,14 @@ void build_application_dynamic_object_lists(void)
 	reset_texture_list(application_misc_object_textures);
 	reset_texture_list(application_translucent_textures);
 	reset_texture_list(application_car_shadows);
+
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		car_textures.textures = get_object_3d_translucent_texture_list(application_car_objects[count].inst3d, application_car_objects[count].inst3d->scene_id,
 			&car_textures.number_of_textures);
 		merge_texture_lists(application_translucent_textures, &car_textures);
 	}
+
 	for (misc = 0; misc < number_of_application_misc_objects; misc++)
 	{
 		misc_textures.textures = get_object_3d_opaque_texture_list(application_misc_objects[misc], application_misc_objects[misc]->scene_id,
@@ -208,15 +210,19 @@ void build_application_dynamic_object_lists(void)
 			&misc_textures.number_of_textures);
 		merge_texture_lists(application_translucent_textures, &misc_textures);
 	}
+
 	track_texture_list_stub_464bb0(application_misc_object_textures);
 	merge_texture_lists(application_translucent_textures, get_track_translucent_texture_list());
+
 	for (car = 0; car < number_of_application_car_objects; car++)
 	{
 		shadow_textures.textures = get_object_3d_shadow_texture_list(application_car_objects[car].inst3d, application_car_objects[car].inst3d->scene_id,
 			&shadow_textures.number_of_textures);
+
 		for (loop = 0; loop < shadow_textures.number_of_textures; loop++)
 			merge_texture_lists(application_car_shadows, &shadow_textures);
 	}
+
 	d3dwrap_stub_41e210();
 	width_viewangle = 70.0f;
 	height_viewangle = (float)atan((float)tan(RAD(width_viewangle) * 0.5) * 0.75f) * 2.0f;
@@ -224,6 +230,7 @@ void build_application_dynamic_object_lists(void)
 	instances = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D),
 		number_of_application_car_objects * sizeof(OBJECT_3D_INSTANCE *), 0);
 	memset(instances, 0, number_of_application_car_objects * sizeof(OBJECT_3D_INSTANCE *));
+
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		instances[count] = construct_game_3d_object(GAME_POOL_3D, application_car_objects[count].inst3d->scene_id);
@@ -232,12 +239,14 @@ void build_application_dynamic_object_lists(void)
 		instances[count]->vp.position.z = 2.0f;
 		instances[count]->vp.position.w = 0.0f;
 	}
+
 	set_3d_viewpoint(main_3d_env, &vis_vp);
 	set_3d_view_distances(main_3d_env, 100.0f, 1.0f, 1.0f, 0.0f);
 	get_4d_transformation_matrix(&vis_vp, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 	set_3d_active_environment(main_3d_env);
 	set_application_render_states(main_3d_env, 0.0f, 0.0f, (float)application_video_width, (float)application_video_height, (float)application_video_width,
 		(float)application_video_height, width_viewangle, height_viewangle);
+
 	for (loop = 0; loop < 10; loop++)
 	{
 		reset_3d_scene_render_list_system();
@@ -247,15 +256,18 @@ void build_application_dynamic_object_lists(void)
 		{
 			for (count = 0; count < number_of_application_car_objects; count++)
 				insert_object_into_3d_scene(instances[count]);
+
 			draw_3d_scene(1);
 			end_rendering_system();
 		}
 	}
+
 	for (loop = 0; loop < number_of_application_car_objects; loop++)
 	{
 		destruct_game_3d_object(GAME_POOL_3D, instances[loop]);
 		instances[loop] = 0;
 	}
+
 	safe_free(get_game_memory_pool(GAME_POOL_3D), instances);
 	clear_render_target(sys_col_black);
 	set_minimum_scene_approximation_number(0);
@@ -280,6 +292,7 @@ void update_application_dynamic_objects(float delta_time)
 	delta_time = (float)blend_time;
 	if (!OBJECT_3D_ID_VALID(get_track_objects_id()))
 		return;
+
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		CAR_3D_STATE *car = &application_car_objects[count];
@@ -381,6 +394,7 @@ void update_application_effects(float delta_time)
 
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		positions[player_index] = 0;
+
 	session = get_session_entity();
 	if (session)
 		get_director_camera_positions(session, positions, MAX_PLAYERS);
@@ -427,8 +441,10 @@ void insert_car_object_into_application(ENTITY *en, OBJECT_3D_INSTANCE *instance
 		application_car_objects[number_of_application_car_objects].light =
 		*application_car_objects[number_of_application_car_objects].track_light;
 	}
+
 	for (count = 0; count < MAX_PLAYERS; count++)
 		application_car_objects[number_of_application_car_objects].translucency[count] = 1.0f;
+
 	preload_instance_3d_textures(instance);
 	number_of_application_car_objects++;
 }
@@ -498,6 +514,7 @@ void assign_car_shadow_textures(APPLICATION_RENDER_SETTINGS *render_info)
 			used[count] = 0;
 			available[count] = render_info->shadow_textures[count];
 		}
+
 		for (car = render_info->first_car; car; car = car->next)
 		{
 			int object;
@@ -525,6 +542,7 @@ void assign_car_shadow_textures(APPLICATION_RENDER_SETTINGS *render_info)
 							available[count]--;
 							used[count]++;
 						}
+
 					if (!found)
 						for (count = size + 1; count < NUM_SHADOW_TEXTURES; count++)
 							if (!found && available[count] > 0)
@@ -553,6 +571,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 	render_info->first_car = 0;
 	number_of_cars = 0;
 	last_car = 0;
+
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		int visibility_flag = 1 << (player * 2 + render_target);
@@ -646,6 +665,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 		}
 		((CAR_ENTITY *)application_car_objects[count].en->data)->visibility_flags = flags;
 	}
+
 	if (last_car)
 	{
 		last_car->next = render_info->first_car;
@@ -680,6 +700,7 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 		headlight_strength *= factor;
 		brake_strength *= factor;
 	}
+
 	for (headlight = ((CAR_ENTITY *)en->data)->headlights; headlight; headlight = headlight->next)
 	{
 		light = headlight->light;
@@ -723,6 +744,7 @@ void scan_application_car_object_light_flares(APPLICATION_RENDER_SETTINGS *rende
 			add_light_flare(3, &pos, &face, col, 0.3f, rear_light->flare);
 		}
 	}
+
 	for (brake_light = ((CAR_ENTITY *)en->data)->brake_lights; brake_light; brake_light = brake_light->next)
 	{
 		light = brake_light->light;
@@ -829,6 +851,7 @@ void draw_application_create_car_lists(void)
 		int render_target;
 
 		set_application_car_objects_translucency(player_index);
+
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
 			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
@@ -862,6 +885,7 @@ void process_shadows(void)
 	if (!get_3d_shadow_texture(0))
 		return;
 	light_direction = get_track_light_direction();
+
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
 		float x;
@@ -958,6 +982,7 @@ void create_misc_object_sectors(void)
 	misc_object_sectors = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D), size, 0);
 	memset(misc_object_sectors, 0, size);
 	number = 0;
+
 	for (count = 0; count < number_of_application_misc_objects; count++)
 	{
 		float x1 = application_misc_objects[count]->vp.position.x;
@@ -970,6 +995,7 @@ void create_misc_object_sectors(void)
 			number++;
 		}
 	}
+
 	size2 = number * sizeof(OBJECT_3D_INSTANCE **);
 	application_misc_object_sector_objects = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_3D), size2, 0);
 	memset(application_misc_object_sector_objects, 0, size2);
@@ -986,6 +1012,7 @@ void create_misc_object_sectors(void)
 			}
 		}
 	}
+
 	for (loop = 0; loop < number_of_application_misc_objects; loop++)
 	{
 		float x2 = application_misc_objects[loop]->vp.position.x;
@@ -1029,6 +1056,7 @@ void scan_misc_object_sectors(APPLICATION_RENDER_SETTINGS *render_info)
 	scan_origin = get_render_target_scan_origin(render_info);
 	if (!get_track_sector_indices_from_position(scan_origin->x, scan_origin->z, &column, &row))
 		return;
+
 	for (z = -render_info->sector_scan_radius / 4; z <= render_info->sector_scan_radius / 4; z++)
 		for (x = -render_info->sector_scan_radius / 4; x <= render_info->sector_scan_radius / 4; x++)
 		{

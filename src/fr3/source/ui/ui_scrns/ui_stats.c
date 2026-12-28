@@ -73,6 +73,7 @@ void initialise_stats_objects(void)
 
 	stats_text_objects[DRIVER_STAT_TYPE_INVALID] = 0;
 	stats_value_objects[DRIVER_STAT_TYPE_INVALID] = 0;
+
 	for (type = DRIVER_STAT_TYPE_INVALID + 1; type < NUM_DRIVER_STAT_TYPES; type++)
 	{
 		wchar_t text_name[64];

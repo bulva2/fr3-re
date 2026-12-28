@@ -282,17 +282,21 @@ void create_heat_haze_textures(void)
 	heat_haze_sine_time = 0.0f;
 	heat_haze_cosine_time = 0.0f;
 	angle = 0.0f;
+
 	for (loop = 0; loop < HAZE_SINE_STEPS; loop++)
 	{
 		heat_haze_sine_table[loop] = (float)sin(angle);
 		angle += (float)(2.0 * PI / HAZE_SINE_STEPS);
 	}
+
 	angle = 0.0f;
+
 	for (loop = 0; loop < HAZE_COSINE_STEPS; loop++)
 	{
 		heat_haze_cosine_table[loop] = (float)cos(angle);
 		angle += (float)(2.0 * PI / HAZE_COSINE_STEPS);
 	}
+
 	heat_haze_vertices = create_d3d_vertex_buffer((application_video_width + HAZE_COLUMN_WIDTH - 1) / HAZE_COLUMN_WIDTH * (HAZE_ROWS + 1) * 6 * sizeof(HAZE_VERTEX),
 		D3DUSAGE_DYNAMIC_WRITEONLY, HAZE_VERTEX_FORMAT, 0);
 	if (d3d.odd_sized_textures)
@@ -482,6 +486,7 @@ void draw_heat_haze(void)
 	vertex_colour.a = alpha;
 	sine_index = heat_haze_sine_index;
 	cosine_index = heat_haze_cosine_index;
+
 	for (loop = 0; loop <= HAZE_ROWS; loop++)
 	{
 		heat_haze_u_offsets[loop] = heat_haze_sine_table[sine_index];
@@ -493,14 +498,17 @@ void draw_heat_haze(void)
 		if (cosine_index >= HAZE_COSINE_STEPS)
 			cosine_index = 0;
 	}
+
 	vertices = lock_d3d_vertex_buffer(heat_haze_vertices, 0, 0, 1);
 	vertex = 0;
+
 	for (loop = 0; loop < columns; loop++)
 	{
 		x1 = x;
 		y1 = y;
 		u1 = u;
 		v1 = v;
+
 		for (row = 0; row <= HAZE_ROWS; row++)
 		{
 			time = row * 3.0f / HAZE_ROWS;
@@ -551,9 +559,11 @@ void draw_heat_haze(void)
 			y1 += row_height;
 			v1 += row_v;
 		}
+
 		x += column_width;
 		u += column_u;
 	}
+
 	unlock_d3d_vertex_buffer(heat_haze_vertices);
 	force_d3d_stream(0, heat_haze_vertices, sizeof(HAZE_VERTEX));
 	set_d3d_pipeline_type(1);
@@ -1114,6 +1124,7 @@ void create_bloom_textures(void)
 			bloom_enabled = 1;
 			bloom_width = BLOOM_TEXTURE_SIZE;
 			bloom_height = BLOOM_TEXTURE_SIZE;
+
 			for (level = 0; level < NUMBER_OF_BLOOM_LEVELS; level++)
 			{
 				int width = bloom_width >> level;
@@ -1128,9 +1139,12 @@ void create_bloom_textures(void)
 				else
 					bloom_textures[level]->lpVtbl->GetSurfaceLevel(bloom_textures[level], 0, &bloom_surfaces[level]);
 			}
+
 			bloom_vertex_buffer_index = 0;
+
 			for (level = 0; level < NUMBER_OF_BLOOM_BUFFERS; level++)
 				bloom_vertices[level] = create_d3d_vertex_buffer(BLOOM_QUADS * 4 * sizeof(BLOOM_VERTEX), D3DUSAGE_DYNAMIC_WRITEONLY, BLOOM_VERTEX_FORMAT, 0);
+
 			break;
 		default:
 			bloom_enabled = 0;
@@ -1158,6 +1172,7 @@ void release_bloom_textures(void)
 				bloom_surfaces[level] = NULL;
 			}
 		}
+
 		for (level = 0; level < NUMBER_OF_BLOOM_BUFFERS; level++)
 			if (bloom_vertices[level])
 			{
@@ -1210,6 +1225,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 	}
 	vertices = lock_d3d_vertex_buffer(bloom_vertices[bloom_vertex_buffer_index], 0, 0, 1);
 	vertex = 0;
+
 	for (level = 0; level < NUMBER_OF_BLOOM_LEVELS; level++)
 	{
 		if (level == 0)
@@ -1238,6 +1254,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 		set_bloom_quad(&vertices[vertex], target_width, target_height, -0.5f, u, v, colour, specular);
 		vertex += 4;
 	}
+
 	for (level = NUMBER_OF_BLOOM_LEVELS - 1; level > 0; level--)
 	{
 		source_width = bloom_width >> level;
@@ -1258,6 +1275,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 		set_bloom_quad(&vertices[vertex], target_width, target_height, -0.5f, u, v, colour, specular);
 		vertex += 4;
 	}
+
 	colour.r = bloom_colour.r;
 	colour.g = bloom_colour.g;
 	colour.b = bloom_colour.b;
@@ -1284,6 +1302,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	set_d3d_render_state_without_flush(D3DRS_ALPHABLENDENABLE, 0);
+
 	for (level = 0; level < NUMBER_OF_BLOOM_LEVELS; level++)
 	{
 		if (level == 0)
@@ -1317,6 +1336,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 			error_printf("Unable to SetRenderTarget to effects render target surface");
 			return;
 		}
+
 		for (stage = 0; stage < 4; stage++)
 		{
 			set_d3d_texture_stage_state_without_flush(stage, D3DTSS_TEXCOORDINDEX, stage);
@@ -1341,13 +1361,16 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 			set_d3d_sampler_state_without_flush(stage, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
 			set_d3d_sampler_state_without_flush(stage, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 		}
+
 		set_d3d_texture_stage_state_without_flush(4, D3DTSS_COLOROP, D3DTOP_DISABLE);
 		set_d3d_texture_stage_state_without_flush(4, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 		draw_d3d_primitives(D3DPT_TRIANGLESTRIP, down_quads[level], 2);
 	}
+
 	set_d3d_render_state_without_flush(D3DRS_ALPHABLENDENABLE, 1);
 	set_d3d_render_state_without_flush(D3DRS_SRCBLEND, D3DBLEND_ONE);
 	set_d3d_render_state_without_flush(D3DRS_DESTBLEND, D3DBLEND_SRCALPHA);
+
 	for (level = NUMBER_OF_BLOOM_LEVELS - 1; level > 0; level--)
 	{
 		set_d3d_texture(0, bloom_textures[level]);
@@ -1361,6 +1384,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 			error_printf("Unable to SetRenderTarget to effects render target surface");
 			return;
 		}
+
 		for (stage = 0; stage < 4; stage++)
 		{
 			set_d3d_texture_stage_state_without_flush(stage, D3DTSS_TEXCOORDINDEX, stage);
@@ -1380,10 +1404,12 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 			set_d3d_sampler_state_without_flush(stage, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
 			set_d3d_sampler_state_without_flush(stage, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 		}
+
 		set_d3d_texture_stage_state_without_flush(4, D3DTSS_COLOROP, D3DTOP_DISABLE);
 		set_d3d_texture_stage_state_without_flush(4, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 		draw_d3d_primitives(D3DPT_TRIANGLESTRIP, up_quads[level], 2);
 	}
+
 	if (screen)
 		set_render_target(screen);
 	else if (d3d.target)
@@ -1441,6 +1467,7 @@ void set_bloom_quad(BLOOM_VERTEX *vertex, float width, float height, float offse
 	top_v = 1.0f - v;
 	left_u = 1.0f - u;
 	right_u = 1.0f + u;
+
 	for (loop = 0; loop < 4; loop++, vertex++)
 	{
 		float negative;

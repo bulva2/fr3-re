@@ -264,6 +264,7 @@ int ai_track_load_data(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 					current_track->racing_line_offsets[i] = get_next_file_float(tag_file_ptr);
 					current_track->radii[i] = get_next_file_float(tag_file_ptr);
 				}
+
 				get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
 				break;
 			case FILE_TAG_TRACK_TOOL_PITLANE_POINTS_START:
@@ -277,6 +278,7 @@ int ai_track_load_data(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 					get_3d_ground_elevation(current_track->pitlane_positions[i], 0, &elevation, &normal, NULL);
 					current_track->pitlane_positions[i].y = elevation;
 				}
+
 				get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
 				break;
 			case FILE_TAG_TRACK_TOOL_GARAGE_LINE_POINTS_START:
@@ -290,6 +292,7 @@ int ai_track_load_data(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 					get_3d_ground_elevation(current_track->garage_line_positions[i], 0, &elevation, &normal, NULL);
 					current_track->garage_line_positions[i].y = elevation;
 				}
+
 				get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
 				break;
 			case FILE_TAG_TRACK_TOOL_PIT_SPHERE_RADIUS:
@@ -308,8 +311,10 @@ int ai_track_load_data(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 	}
 	current_track->vertex_spacing = current_track->length / (float)current_track->num_vecs;
 	current_track->number_of_vertices = (float)current_track->num_vecs;
+
 	for (i = 0; i < current_track->num_vecs; i++)
 		current_track->interpolants[i] = 1.0f / (float)current_track->num_vecs * (float)i;
+
 	return 1;
 }
 
@@ -855,6 +860,7 @@ void calculate_attitude_corrected_widths_and_camber(void)
 	normal.y = 1.0f;
 	normal.z = 0.0f;
 	normal.w = 0.0f;
+
 	for (vertex_loop = 0; vertex_loop < do_not_use_externd_ai_track->num_vecs; vertex_loop++)
 	{
 		int start_vertex;

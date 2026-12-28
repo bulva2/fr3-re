@@ -54,6 +54,7 @@ void initialise_ui_options_screens(void)
 	options_button[3] = get_ui_object(ui_options_screen, L"BUTTON3");
 	options_button[4] = get_ui_object(ui_options_screen, L"BUTTON4");
 	options_button[5] = get_ui_object(ui_options_screen, L"BUTTON5");
+
 	for (i = 1; i < NUM_OPTIONS_BUTTONS; i++)
 	{
 		if (options_button[i])
@@ -89,6 +90,7 @@ void initialise_ui_options_screens(void)
 			fn_set_ui_object_highlighted_function[options_button[i]->type](options_button[i], options_button_highlighted_function);
 		}
 	}
+
 	store_options_button_positions();
 }
 
@@ -118,6 +120,7 @@ void options_button_highlighted_function(UI_OBJECT *obj, int arg)
 	if (arg)
 		return;
 	fn_get_ui_object_item_number[obj->type](obj);
+
 	for (i = 1; i < NUM_OPTIONS_BUTTONS; i++)
 	{
 		if (obj == options_button[i])
@@ -126,6 +129,7 @@ void options_button_highlighted_function(UI_OBJECT *obj, int arg)
 			break;
 		}
 	}
+
 	fn_set_ui_object_x_start[options_menu_bar->type](options_menu_bar,
 		fn_get_ui_object_x_end[options_menu_bar->type](options_menu_bar));
 	fn_set_ui_object_y_start[options_menu_bar->type](options_menu_bar,
@@ -230,6 +234,7 @@ void set_options_screen_layout(void)
 			get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\BKGNDS\\49.PSD"));
 		fn_set_ui_object_drawable[title->type](title, 1);
 		fn_set_ui_object_drawable[strip->type](strip, 0);
+
 		for (i = 1; i < NUM_OPTIONS_BUTTONS; i++)
 		{
 			fn_set_ui_object_font_colour[options_button[i]->type](options_button[i], ui_text_colour.r, ui_text_colour.g,
@@ -239,6 +244,7 @@ void set_options_screen_layout(void)
 			fn_set_ui_object_disabled[options_button[i]->type](options_button[i], 0);
 			fn_set_ui_object_drawable[options_button[i]->type](options_button[i], 1);
 		}
+
 		x = options_position[0].x + 1.0f;
 		fn_set_ui_object_virtual_x_start[options_button[2]->type](options_button[2], x);
 		fn_set_ui_object_virtual_x_end[options_button[2]->type](options_button[2], options_position[0].x);

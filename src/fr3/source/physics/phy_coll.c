@@ -230,6 +230,7 @@ void initialise_ground_surface_types(void)
 
 	for (loop = 0; loop < NUMBER_OF_SURFACE_TEXTURES; loop++)
 		texture_surface_types[loop] = surface->type;
+
 	if (do_surface_types)
 	{
 		int number_of_surfaces = get_number_of_track_surfaces();
@@ -278,8 +279,10 @@ void collision_check_sphere_with_ground(RIGID_BODY *rb, float delta_time)
 	unsigned char collision_flags[NUMBER_OF_CAR_POINTS];
 
 	rb->collided_count = 0;
+
 	for (loop = 0; loop < NUMBER_OF_CAR_POINTS; loop++)
 		collision_flags[loop] = 0;
+
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		VECTOR_ADD(world_point, *rb->position, rb->collision_points[loop].world_position);
@@ -304,10 +307,13 @@ void collision_check_sphere_with_ground(RIGID_BODY *rb, float delta_time)
 			}
 		}
 	}
+
 	if (rb->collided_count > 0)
 		VECTOR_SCALE_ADD(*rb->position, rb->collision_points[lowest_index].terrain_normal, -greatest_penetration, *rb->position);
+
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 		rb->collision_points[loop].terrain_collision = 0;
+
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		if (collision_flags[loop])
@@ -323,6 +329,7 @@ void pre_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 		rb->collision_points[loop].do_terrain_check = 1;
+
 	if (rb->collided_count >= 1)
 	{
 		int points_on_ground[NUMBER_OF_CUBE_FACES];
@@ -344,6 +351,7 @@ void pre_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 		points_on_ground[3] = 0;
 		points_on_ground[4] = 0;
 		points_on_ground[5] = 0;
+
 		for (loop = 0; loop < NUMBER_OF_CUBE_POINTS; loop++)
 		{
 			float height = rb->simple_body_data->position_cm.y + rb->collision_points[loop].world_position.y -
@@ -356,6 +364,7 @@ void pre_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 				points_on_ground[cube_point_faces[loop][2]]++;
 			}
 		}
+
 		for (loop = 0; loop < NUMBER_OF_CUBE_FACES; loop++)
 		{
 			if (points_on_ground[loop] >= 3)
@@ -364,10 +373,12 @@ void pre_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 
 				for (point = 0; point < 4; point++)
 					rb->collision_points[cube_face_points[cube_opposite_faces[loop]][point]].do_terrain_check = 0;
+
 				break;
 			}
 		}
 	}
+
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		if (rb->collision_points[loop].do_terrain_check)
@@ -469,6 +480,7 @@ void collision_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 	float greatest_penetration = LARGEST_FLOAT;
 	unsigned char collision_flags[NUMBER_OF_CAR_POINTS];
 	rb->collided_count = 0;
+
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		rb->collision_points[loop].terrain_collision = 0;
@@ -494,9 +506,11 @@ void collision_check_cube_with_ground(RIGID_BODY *rb, float delta_time)
 			}
 		}
 	}
+
 	if (rb->collided_count > 0)
 		VECTOR_SCALE_ADD(rb->simple_body_data->position_cm, rb->collision_points[lowest_index].terrain_normal, -greatest_penetration,
 			rb->simple_body_data->position_cm);
+
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		if (collision_flags[loop])
@@ -547,12 +561,14 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 
 	for (loop = 0; loop < NUMBER_OF_CAR_POINTS; loop++)
 		collision_flags[loop] = 0;
+
 	rb_data = RB_DATA_PTR(rb->id);
 	rb->collided_count = 0;
 	lowest_index = 0;
 	biggest_wheel_penetration = 0;
 	greatest_penetration = LARGEST_FLOAT;
 	body_collided = 0;
+
 	for (loop = FIRST_BODY_POINT; loop <= NUMBER_OF_CAR_POINTS - 1; loop++)
 	{
 		rb->collision_points[loop].terrain_collision = 0;
@@ -575,9 +591,11 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 			}
 		}
 	}
+
 	if (rb->collided_count > 0)
 		VECTOR_SCALE_ADD(rb->body_data->position_cm[0], rb->collision_points[lowest_index].terrain_normal, -greatest_penetration,
 			rb->body_data->position_cm[0]);
+
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
 		tyre_data = rb_data->tyres[loop];
@@ -594,6 +612,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 		else
 			collision_flags[loop] = 0;
 	}
+
 	if (body_collided)
 	{
 		for (loop = FIRST_BODY_POINT; loop <= NUMBER_OF_CAR_POINTS - 1; loop++)
@@ -622,6 +641,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 			}
 		}
 	}
+
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
 		VECTOR point_velocity;
@@ -651,6 +671,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 				wheel_penetration_max = min_extension + rb->collision_points[loop].wheel_data->spring_extension[0];
 				wheel_penetration_min = max_extension - rb->collision_points[loop].wheel_data->spring_extension[0];
 				wheel_penetration = CLAMP(penetration_dot, wheel_penetration_min, wheel_penetration_max);
+
 				for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 				{
 					rb->collision_points[loop].position[depth_loop].y += penetration_dot;
@@ -1268,6 +1289,7 @@ void collision_check_rigid_body_wall(RIGID_BODY *rb, float delta_time)
 	lines = get_track_boundary_lines(position->x, position->z, &number_of_lines);
 	rb_data = RB_DATA_PTR(rb->id);
 	rb_radius = get_object_3d_radius(rb_data->object_id) * 1.5f;
+
 	for (loop = 0; loop < number_of_lines; loop++)
 	{
 		COLLISION_SPHERE *sphere;
@@ -1488,6 +1510,7 @@ void collision_check_rigid_body_and_obstacle_entities(void)
 	delta_time = rigid_body_delta_time;
 	if (!get_track_entity())
 		return;
+
 	for (list = 0; list < NUMBER_OF_RIGID_BODY_LISTS; list++)
 	{
 		list_element = get_rigid_body_list(list)->first_element;
@@ -1763,6 +1786,7 @@ void check_cars_with_bonuses(void)
 			bonus_radius = get_object_3d_radius(object_id);
 			bonus_body = ((BONUS_ENTITY *)bonus_en->data)->body;
 			copy_matrix(&bonus_attitude, &((BONUS_ENTITY *)bonus_en->data)->viewpoint);
+
 			for (list = 0; list < NUMBER_OF_RIGID_BODY_LISTS; list++)
 			{
 				list_element = get_rigid_body_list(list)->first_element;
@@ -1962,6 +1986,7 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 		VECTOR_COPY(end, *look_behind_point);
 		start.y = 0;
 		end.y = 0;
+
 		for (loop = 0; loop < number_of_lines; loop++)
 		{
 			line_start.x = lines[loop].x;
@@ -1982,6 +2007,7 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 					nearest_z = line_normal.z * 0.01f + intersection.z, nearest_w = line_normal.w * 0.01f + intersection.w;
 			}
 		}
+
 		if (nearest_distance < 1.0f)
 			start.x = nearest_x, start.y = nearest_y, start.z = nearest_z, start.w = nearest_w;
 		VECTOR_COPY(*look_behind_point, start);
@@ -1999,6 +2025,7 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 		VECTOR_COPY(end, *look_behind_point);
 		start.y = 0;
 		end.y = 0;
+
 		for (loop = 0; loop < number_of_lines; loop++)
 		{
 			line_start.x = lines[loop].x;

@@ -331,6 +331,7 @@ TRACK_TEXTURE_TRANSFORM *get_track_texture_transform_from_id(object_3d_id_number
 		if ((unsigned int)track_texture_transforms.transforms[count].id >> 16 == (unsigned int)id >> 16)
 			return &track_texture_transforms.transforms[count];
 	}
+
 	return NULL;
 }
 

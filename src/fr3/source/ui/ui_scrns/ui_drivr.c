@@ -34,6 +34,7 @@ void initialise_ui_driver_profile_screens(void)
 	driver_profile_buttons[1] = get_ui_object(driver_profile_screen, L"CONTINUE");
 	driver_profile_buttons[2] = get_ui_object(driver_profile_screen, L"NEW");
 	driver_profile_buttons[3] = get_ui_object(driver_profile_screen, L"LOAD");
+
 	for (i = 1; i < NUM_DRIVER_PROFILE_BUTTONS; i++)
 	{
 		if (driver_profile_buttons[i])
@@ -110,11 +111,13 @@ void driver_profile_button_highlighted_function(UI_OBJECT *obj, int arg)
 	if (arg)
 		return;
 	selected_id = fn_get_ui_object_item_number[obj->type](obj);
+
 	for (i = 0; i < NUM_DRIVER_PROFILE_BUTTONS; i++)
 	{
 		if (obj == driver_profile_buttons[i])
 			driver_profile_current_button = i;
 	}
+
 	switch (selected_id)
 	{
 		case 1:

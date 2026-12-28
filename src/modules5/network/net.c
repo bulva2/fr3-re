@@ -113,9 +113,11 @@ int get_free_network_machine_id(void)
 		for (machine = get_network_session_first_machine(current_session); machine && !found; machine = get_network_session_next_machine(current_session, machine))
 			if (id == machine->id)
 				found = 1;
+
 		if (!found)
 			return id;
 	}
+
 #line 348 "\modules5\network\net.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	error_printf("Run out of connection IDs");
@@ -349,8 +351,10 @@ int join_network_session(NETWORK_SESSION *session, int id)
 			session->server = connect_to_network_server(0, &session->address, session->port);
 	}
 	session->local_machine->id = id;
+
 	for (player = get_network_machine_first_player(session->local_machine); player; player = get_network_machine_next_player(player))
 		player->machine_id = id;
+
 	data = pack_local_network_machine(session->local_machine);
 	send_network_data(current_session, session->server, 1, MESSAGE_JOIN_REQUEST, data, sizeof(MACHINE_DATA), 1);
 	return 1;
@@ -435,6 +439,7 @@ void update_network_session(float time)
 
 		for (i = 3; i >= 0; i--)
 			memcpy(&server->statistics_history[i + 1], &server->statistics_history[i], sizeof(NETWORK_STATISTICS));
+
 		memcpy(&server->statistics_history[0], &server->statistics, sizeof(NETWORK_STATISTICS));
 		memset(&server->statistics, 0, sizeof(NETWORK_STATISTICS));
 		if (current_session->role == NETWORK_ROLE_SERVER)
@@ -443,6 +448,7 @@ void update_network_session(float time)
 				for (i = 3; i >= 0; i--)
 					memcpy(&machine->statistics_history[i + 1], &machine->statistics_history[i],
 						sizeof(NETWORK_STATISTICS));
+
 				memcpy(&machine->statistics_history[0], &machine->statistics, sizeof(NETWORK_STATISTICS));
 				memset(&machine->statistics, 0, sizeof(NETWORK_STATISTICS));
 			}
@@ -454,6 +460,7 @@ void update_network_session(float time)
 
 		case NETWORK_ROLE_SERVER:
 			receive_network_server_packets(current_session->server);
+
 			for (machine = get_network_session_first_machine(current_session); machine; machine = next)
 			{
 				int number_of_bytes;
@@ -499,20 +506,26 @@ void update_network_session(float time)
 						remove_list_node(&machine->players, &player->machine_node);
 						player->in_use = 0;
 					}
+
 					destroy_network_machine(machine);
 				}
 			}
+
 			current_session->criteria_changed = 0;
+
 			for (result = 0; result != RECEIVED_NOTHING; result = RECEIVED_NOTHING)
 				while (receive_network_data(current_session, 0, 1, receive_buffer, &size) != RECEIVED_NOTHING);
+
 			if (get_network_state() == NETWORK_STATE_LEAVING)
 				set_network_state(NETWORK_STATE_LEFT);
 			answer_network_session_searches(current_session->server);
 			break;
 		case NETWORK_ROLE_CLIENT:
 			receive_network_client_packets(current_session->server);
+
 			for (result = 0; result != RECEIVED_NOTHING; result = RECEIVED_NOTHING)
 				while (receive_network_data(current_session, 0, 1, receive_buffer, &size) != RECEIVED_NOTHING);
+
 			resend_network_machine_packets(current_session->server, time);
 			{
 				int number_of_bytes;
@@ -546,6 +559,7 @@ void update_network_session(float time)
 					add_local_network_message(current_session, current_session->local_machine, LOCAL_MESSAGE_SESSION_LOST, 0, 0);
 				}
 			}
+
 			for (machine = get_network_session_first_machine(current_session); machine; machine = next)
 			{
 				next = get_network_session_next_machine(current_session, machine);
@@ -557,6 +571,7 @@ void update_network_session(float time)
 				if (get_network_machine_state(machine) == MACHINE_STATE_LEFT)
 					destroy_network_machine(machine);
 			}
+
 			break;
 		default:
 #line 1644 "\modules5\network\net.c"
@@ -594,13 +609,16 @@ int send_unsent_network_packets(NETWORK_MACHINE *machine, int *number_of_packets
 		else
 			break;
 	}
+
 	if (number_of_packets)
 		*number_of_packets = packets;
 	if (number_of_bytes)
 		*number_of_bytes = bytes;
 	count = 0;
+
 	for (node = get_list_first_node(&machine->unsent_packets); node; node = get_list_next_node(node))
 		count++;
+
 	return count;
 }
 
@@ -660,6 +678,7 @@ int allocate_network_packet_slot(int *sent, int *received, int *slot)
 	int mask;
 
 	*slot = 0;
+
 	for (mask = 1; mask; mask <<= 1)
 	{
 		if ((*sent & mask) || (*received & mask))
@@ -670,6 +689,7 @@ int allocate_network_packet_slot(int *sent, int *received, int *slot)
 			return 1;
 		}
 	}
+
 	return 0;
 }
 
@@ -763,6 +783,7 @@ int process_network_packet_id(NETWORK_MACHINE *machine, NETWORK_PACKET_ID *id, N
 		else if ((packet_id->released & mask) && (id->acknowledged & mask))
 			id->acknowledged &= ~mask;
 	}
+
 	return result;
 }
 
@@ -886,9 +907,11 @@ int process_network_join_request(NETWORK_MACHINE *machine, void *data, int size)
 
 		machine->id = id;
 		pack_network_machine_id(machine, data);
+
 		for (other = get_network_session_first_machine(current_session); other; other = get_network_session_next_machine(current_session, other))
 			if (other->state == MACHINE_STATE_CONNECTED)
 				send_network_data(current_session, other, 1, MESSAGE_MACHINE_JOINED, data, size, 1);
+
 		buffer = send_buffer;
 		memcpy(buffer, pack_network_session(current_session, id), sizeof(SESSION_DATA));
 		buffer_size = pack_network_session_criteria(current_session, buffer + sizeof(SESSION_DATA)) + sizeof(SESSION_DATA);
@@ -901,9 +924,11 @@ int process_network_join_request(NETWORK_MACHINE *machine, void *data, int size)
 		WRITE_INT(buffer, session->used_slots);
 		WRITE_INT(buffer, session->open_private_slots);
 		WRITE_INT(buffer, session->used_private_slots);
+
 		for (other = get_network_session_first_machine(current_session); other; other = get_network_session_next_machine(current_session, other))
 			if (other->state == MACHINE_STATE_CONNECTED)
 				send_network_data(current_session, other, 1, MESSAGE_SLOTS, send_buffer, 16, 1);
+
 		add_local_network_message(current_session, current_session->local_machine, LOCAL_MESSAGE_SLOTS_CHANGED, 0, 0);
 		return 1;
 	}
@@ -926,9 +951,11 @@ void process_network_machine_left(NETWORK_MACHINE *machine, unsigned char *data,
 
 		if (!get_network_session_machine(current_session, *data))
 			return;
+
 		for (other = get_network_session_first_machine(current_session); other; other = get_network_session_next_machine(current_session, other))
 			if (other->state == MACHINE_STATE_CONNECTED)
 				send_network_data(current_session, other, 1, MESSAGE_MACHINE_LEFT, data, size, 1);
+
 		remove_network_session_players(current_session, machine);
 		add_local_network_message(current_session, current_session->local_machine, LOCAL_MESSAGE_MACHINE_LEFT, data, 4);
 	}
@@ -960,6 +987,7 @@ void drop_network_machine(NETWORK_MACHINE *machine)
 	for (other = get_network_session_first_machine(current_session); other; other = get_network_session_next_machine(current_session, other))
 		if (other->state == MACHINE_STATE_CONNECTED)
 			send_network_data(current_session, other, 1, MESSAGE_MACHINE_LEFT, (char *)&machine->id, sizeof(machine->id), 1);
+
 	remove_network_session_players(current_session, machine);
 }
 

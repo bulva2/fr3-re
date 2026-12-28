@@ -151,6 +151,7 @@ void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *ligh
 			set_d3d_texture(1, render_texture->texture);
 			set_d3d_texture(2, render_texture->texture);
 			set_d3d_texture(3, render_texture->texture);
+
 			for (loop = 0; loop < NUMBER_OF_BLUR_STAGES; loop++)
 			{
 				set_d3d_texture_stage_state_without_flush(loop, 11, loop);
@@ -171,6 +172,7 @@ void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *ligh
 				set_d3d_sampler_state_without_flush(loop, 6, 2);
 				set_d3d_sampler_state_without_flush(loop, 7, 0);
 			}
+
 			set_d3d_texture_stage_state_without_flush(4, 1, 1);
 			set_d3d_texture_stage_state_without_flush(4, 4, 1);
 			draw_d3d_primitives(5, 0, 2);
@@ -346,6 +348,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 			first_index = current_object_3d_surface->first_index;
 			number_of_indices = current_object_3d_surface->number_of_indices;
 			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
+
 			for (loop = geometry->opaque.number_of_surfaces - 1; loop > 0; loop--)
 			{
 				if (current_object_3d_surface->texture_index != NO_TEXTURE)
@@ -360,6 +363,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 				number_of_indices += current_object_3d_surface->number_of_indices;
 				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
+
 			draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
 		}
 		if (translucent_geometry->translucent.number_of_surfaces)
@@ -378,6 +382,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 			colour.a = translucent_alpha * 255.0f;
 			set_d3d_emissive_material(colour);
 			current_object_3d_surface = translucent_geometry->translucent.surfaces;
+
 			for (loop = translucent_geometry->translucent.number_of_surfaces - 1; loop >= 0; loop--)
 			{
 				first_vertex = current_object_3d_surface->first_vertex;
@@ -401,6 +406,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 				draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
 				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
+
 			set_d3d_render_state_without_flush(0x1b, 0);
 		}
 	}
@@ -434,6 +440,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 			first_index = current_object_3d_surface->first_index;
 			number_of_indices = current_object_3d_surface->number_of_indices;
 			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
+
 			for (loop = geometry->opaque.number_of_surfaces - 1; loop > 0; loop--)
 			{
 				if (current_object_3d_surface->texture_index != NO_TEXTURE)
@@ -448,6 +455,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 				number_of_indices += current_object_3d_surface->number_of_indices;
 				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
+
 			draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
 		}
 		if (translucent_geometry->translucent.number_of_surfaces)
@@ -466,6 +474,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 			vertex_shader_constants[14].w = translucent_alpha;
 			set_vertex_shader_constants(14, 1);
 			current_object_3d_surface = translucent_geometry->translucent.surfaces;
+
 			for (loop = translucent_geometry->translucent.number_of_surfaces - 1; loop >= 0; loop--)
 			{
 				first_vertex = current_object_3d_surface->first_vertex;
@@ -489,6 +498,7 @@ void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR 
 				draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
 				current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 			}
+
 			set_d3d_render_state_without_flush(0x1b, 0);
 		}
 	}
@@ -514,6 +524,7 @@ void set_shadow_vertices(SHADOW_VERTEX *vertices, float width, float height, flo
 	v1 = 1.0f - v;
 	u1 = 1.0f - u;
 	u2 = 1.0f + u;
+
 	for (loop = 0; loop < 4; loop++)
 	{
 		vertices->z = 10.0f;

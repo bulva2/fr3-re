@@ -127,6 +127,7 @@ void deinitialise_any_sounds(void)
 					destroy_sound_group(any_sound_data.pool, sound->groups[player]);
 					sound->groups[player] = NULL;
 				}
+
 				old_sound = sound;
 				sound = sound->next;
 				safe_free(any_sound_data.pool, old_sound->groups);
@@ -136,6 +137,7 @@ void deinitialise_any_sounds(void)
 			}
 		}
 	}
+
 	any_sounds_initialised = 0;
 }
 
@@ -149,6 +151,7 @@ SOUND_BANK *get_cached_sound_bank(char *name)
 		if (!strcmp(cached_sound_banks.names[loop], name))
 			return &cached_sound_banks.banks[loop];
 	}
+
 	cached_sound_banks.banks[cached_sound_banks.number_of_banks] = load_sound_bank_file("SND", name);
 	safe_sprintf(cached_sound_banks.names[cached_sound_banks.number_of_banks], SOUND_NAME_LENGTH, name);
 	cached_sound_banks.number_of_banks++;
@@ -184,6 +187,7 @@ void load_any_sound(int type, SOUND_BANK bank, int number_of_sounds)
 			size = any_sound_data.number_of_players * sizeof(SOUND_GROUP *);
 			sound->groups = safe_malloc_aligned_memory(any_sound_data.pool, size, 0);
 			memset(sound->groups, 0, size);
+
 			for (player = 0; player < any_sound_data.number_of_players; player++)
 			{
 				sound->groups[player] = create_sound_group(any_sound_data.pool, 0, 0);
@@ -193,6 +197,7 @@ void load_any_sound(int type, SOUND_BANK bank, int number_of_sounds)
 				set_sound_group_priority(sound->groups[player], 1.0f);
 				set_sound_group_volume(sound->groups[player], 0.0f);
 			}
+
 			any_sound_data.last[type]->next = sound;
 			any_sound_data.number_of_sounds[type]++;
 		}
@@ -214,6 +219,7 @@ void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume)
 			set_sound_group_balanced_volumes_from_desired_volume(sound->groups[player], volume);
 			play_sound_group(sound->groups[player], 2);
 		}
+
 		any_sound_data.current[type] = any_sound_data.current[type]->next;
 	}
 }
@@ -228,11 +234,13 @@ ANY_SOUND *start_any_sound(int type)
 		int player;
 
 		sound = any_sound_data.current[type];
+
 		for (player = 0; player < any_sound_data.number_of_players; player++)
 		{
 			set_sound_group_volume(sound->groups[player], 0.0f);
 			play_sound_group(sound->groups[player], 1);
 		}
+
 		any_sound_data.current[type] = any_sound_data.current[type]->next;
 	}
 	return sound;
@@ -251,6 +259,7 @@ ANY_SOUND *update_any_sound(ANY_SOUND *sound, VECTOR *position, VECTOR *velocity
 			set_sound_group_position(sound->groups[player], position);
 			set_sound_group_balanced_volumes_from_desired_volume(sound->groups[player], volume);
 		}
+
 		if (volume == 0.0f)
 		{
 			/* the original's mistake: this is one past the last player's group */

@@ -99,6 +99,7 @@ UI_OBJECT *initialise_ui_message_box(UI_OBJECT *parent)
 	a = 0xff;
 	popup_question_texture = get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\COMMON\\QUESTION.PSD");
 	popup_warning_texture = get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\COMMON\\EXCLA.PSD");
+
 	for (i = 0; i < NUM_POPUP_BUTTONS; i++)
 	{
 		a_popup_button[i] = 0;
@@ -107,6 +108,7 @@ UI_OBJECT *initialise_ui_message_box(UI_OBJECT *parent)
 		popup_button_ring[i] = 0;
 		popup_button_icon[i] = 0;
 	}
+
 	popup_fade_layer = create_ui_object(UI_TYPE_GRAPHIC,
 		ui_attr_object_id, L"MSGBOX_BG",
 		ui_attr_parent, parent,

@@ -99,8 +99,10 @@ void initialise_game_memory_pools(void)
 	int i;
 
 	memset(game_memory_pools, 0, sizeof(MEMORY_POOL));
+
 	for (i = 1; i < NUMBER_OF_GAME_MEMORY_POOLS; i++)
 		game_memory_pools[i] = create_memory_pool(game_memory_pool_names[i]);
+
 	game_memory_pools_initialised = 1;
 }
 
@@ -110,6 +112,7 @@ void deinitialise_game_memory_pools(void)
 	int i;
 
 	memset(game_memory_pools, 0, sizeof(MEMORY_POOL));
+
 	for (i = 1; i < NUMBER_OF_GAME_MEMORY_POOLS; i++)
 	{
 		/* NO_MEMORY_POOL */
@@ -120,6 +123,7 @@ void deinitialise_game_memory_pools(void)
 		game_memory_pools[i].parent = 0xfff;
 		game_memory_pools[i].tag = 3;
 	}
+
 	game_memory_pools_initialised = 0;
 }
 

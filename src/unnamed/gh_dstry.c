@@ -47,6 +47,7 @@ void destroy_ghost_parts(ENTITY *en)
 			raw->wheel_objects[loop].supports = NULL;
 		}
 	}
+
 	if (raw->brake_lights_on_list)
 	{
 		safe_free(get_game_memory_pool(0x26), raw->brake_lights_on_list);

@@ -368,6 +368,7 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index + x_step, z_index + z_step);
 		sectors[number_of_sectors++] = get_track_sector_from_sector_indices(x_index + x_step, z_index);
 	}
+
 	for (loop = 0; loop < number_of_sectors; loop++)
 	{
 		TRACK_SECTOR *sector = sectors[loop];
@@ -481,6 +482,7 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 			}
 		}
 	}
+
 	*normal = cache->normal;
 	*height = cache->height;
 	cache->object = NULL;

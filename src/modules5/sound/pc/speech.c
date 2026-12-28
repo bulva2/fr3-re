@@ -80,6 +80,7 @@ SOUND_BANK load_speech_bank_file(char *directory, char *name)
 	number_of_speeches = *data;
 	entries = (SPEECH_BANK_FILE_ENTRY *)(data + 1);
 	bank = create_speech_bank(number_of_speeches);
+
 	for (loop = 0, entry = entries; loop < number_of_speeches; loop++, entry++)
 	{
 		SOUND_SPEECH *speech = add_speech_to_bank(bank);
@@ -87,6 +88,7 @@ SOUND_BANK load_speech_bank_file(char *directory, char *name)
 		safe_sprintf(speech->filename, sizeof(speech->filename), "%s\\%s.wav", directory, entry->filename);
 		safe_sprintf(speech->name, sizeof(speech->name), entry->name);
 	}
+
 	safe_free(pool, data);
 	return bank;
 }
@@ -111,6 +113,7 @@ SOUND_ID find_speech(SOUND_BANK bank, char *name)
 			return speech;
 		}
 	}
+
 	return invalid_sound_id;
 }
 

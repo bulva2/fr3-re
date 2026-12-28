@@ -52,6 +52,7 @@ int get_texture_in_texture_list(TEXTURE_LIST *list, TEXTURE *texture)
 	for (list_index = 0; list_index < list->number_of_textures; list_index++)
 		if (list->textures[list_index] == texture)
 			return 1;
+
 	return 0;
 }
 
@@ -66,6 +67,7 @@ void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source)
 	for (source_index = 0; source_index < source->number_of_textures; source_index++)
 	{
 		found = 0;
+
 		for (destination_index = 0; destination_index < destination->number_of_textures; destination_index++)
 		{
 			if (source->textures[source_index] == destination->textures[destination_index])
@@ -74,6 +76,7 @@ void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source)
 				break;
 			}
 		}
+
 		if (!found)
 		{
 			destination->textures[destination->number_of_textures] = source->textures[source_index];
@@ -81,6 +84,7 @@ void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source)
 			if (source->textures[source_index]->list_palette)
 			{
 				found = 0;
+
 				for (palette_index = 0; palette_index < destination->number_of_palettes; palette_index++)
 				{
 					if (destination->palettes[palette_index] == source->textures[source_index]->list_palette)
@@ -89,6 +93,7 @@ void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source)
 						break;
 					}
 				}
+
 				if (!found)
 				{
 					TEXTURE *texture = source->textures[source_index];
@@ -125,6 +130,7 @@ void move_shared_textures_to_texture_list(TEXTURE_LIST *destination, TEXTURE_LIS
 			{
 				source->textures[source_index] = 0;
 				found = 0;
+
 				for (destination_index = 0; destination_index < destination->number_of_textures; destination_index++)
 				{
 					if (destination->textures[destination_index] == texture)
@@ -133,6 +139,7 @@ void move_shared_textures_to_texture_list(TEXTURE_LIST *destination, TEXTURE_LIS
 						break;
 					}
 				}
+
 				if (!found)
 				{
 					destination->textures[destination->number_of_textures] = texture;
@@ -141,7 +148,9 @@ void move_shared_textures_to_texture_list(TEXTURE_LIST *destination, TEXTURE_LIS
 			}
 		}
 	}
+
 	count = 0;
+
 	for (source_index = 0; source_index < source->number_of_textures; source_index++)
 	{
 		if (source->textures[source_index])
@@ -150,6 +159,7 @@ void move_shared_textures_to_texture_list(TEXTURE_LIST *destination, TEXTURE_LIS
 			count++;
 		}
 	}
+
 	source->number_of_textures = count;
 }
 

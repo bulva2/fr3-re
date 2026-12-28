@@ -263,8 +263,10 @@ void destroy_sample_banks(void)
 				sound_system_sample_banks[bank].samples[sample].buffer_3d = 0;
 			}
 		}
+
 		safe_free(sound_system_memory_pool, sound_system_sample_banks[bank].samples);
 	}
+
 	sample_banks_count = 0;
 }
 
@@ -275,6 +277,7 @@ void destroy_speech_banks(void)
 
 	for (bank = 0; bank < speech_banks_count; bank++)
 		safe_free(sound_system_memory_pool, sound_system_speech_banks[bank].speeches);
+
 	speech_banks_count = 0;
 }
 
@@ -286,5 +289,6 @@ void destroy_music_banks(void)
 	/* Bug in the original: counts the sample banks. */
 	for (bank = 0; bank < sample_banks_count; bank++)
 		safe_free(sound_system_memory_pool, sound_system_music_banks[bank].music);
+
 	music_banks_count = 0;
 }

@@ -29,6 +29,7 @@ void play_sound_effect_samples(ENTITY *en)
 					play_sound_effect_sample(sample, loop, sub_type);
 			}
 		}
+
 		element = element->next;
 	}
 }

@@ -47,6 +47,7 @@ void initialise_3d_lines(void)
 
 	for (i = 0; i < NUMBER_OF_LINE_BUFFERS; i++)
 		line_vertex_buffers[i] = create_d3d_vertex_buffer(sizeof(list_3d_lines), 8, LINE_VERTEX_FORMAT, 1);
+
 	line_buffer_index = 0;
 }
 

@@ -234,6 +234,7 @@ void process_gameplay_message_list(void)
 		}
 	}
 	sort_gameplay_message_list();
+
 	for (process_loop = 0; process_loop < raw->gameplay_message_list_counter; process_loop++)
 	{
 		switch (raw->gameplay_message_list[process_loop].message)
@@ -297,6 +298,7 @@ void process_gameplay_message_list(void)
 				break;
 		}
 	}
+
 	reset_gameplay_message_list();
 	function = raw->gameplay_end_of_messages_function_ptr;
 	if (function)

@@ -69,6 +69,7 @@ SOUND_BANK load_music_bank_file(char *directory, char *name)
 		error_printf("Music Bank %s\\%s Contains No Tracks", directory, name);
 	}
 	bank = create_music_bank(number_of_tracks);
+
 	for (loop = 0; loop < number_of_tracks; loop++)
 	{
 		SOUND_MUSIC *track = add_music_to_bank(bank);
@@ -77,6 +78,7 @@ SOUND_BANK load_music_bank_file(char *directory, char *name)
 		safe_strcpy(track->name, sizeof(track->name), track_name);
 		safe_sprintf(track->filename, sizeof(track->filename), "%s\\%s.WMA", directory, track_name);
 	}
+
 	safe_fclose(fp);
 	return bank;
 }
@@ -110,6 +112,7 @@ SOUND_ID find_music_track(SOUND_BANK bank, char *name)
 			return track;
 		}
 	}
+
 	return invalid_sound_id;
 }
 

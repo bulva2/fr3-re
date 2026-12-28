@@ -46,6 +46,7 @@ void initialise_ui_net_menu_screens(void)
 	net_menu_button[2] = get_ui_object(net_menu_screen, L"BUTTON2");
 	net_menu_button[3] = get_ui_object(net_menu_screen, L"BUTTON3");
 	net_menu_menu_bar = get_ui_object(net_menu_screen, L"MENUBAR");
+
 	for (i = 1; i < NUM_NET_MENU_BUTTONS; i++)
 	{
 		if (net_menu_button[i])
@@ -127,11 +128,13 @@ void net_menu_button_highlighted_function(UI_OBJECT *obj, int arg)
 	if (arg)
 		return;
 	item = fn_get_ui_object_item_number[obj->type](obj);
+
 	for (i = 0; i < NUM_NET_MENU_BUTTONS; i++)
 	{
 		if (obj == net_menu_button[i])
 			net_menu_current_button = i;
 	}
+
 	fn_set_ui_object_x_start[net_menu_menu_bar->type](net_menu_menu_bar,
 		fn_get_ui_object_x_end[net_menu_menu_bar->type](net_menu_menu_bar));
 	fn_set_ui_object_y_start[net_menu_menu_bar->type](net_menu_menu_bar,

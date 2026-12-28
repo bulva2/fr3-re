@@ -322,5 +322,6 @@ DATABASE_SETUP *get_database_setup_data(char *name)
 		if (!stricmp(setup_data->name, name))
 			return setup_data;
 	}
+
 	return NULL;
 }

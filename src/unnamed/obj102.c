@@ -21,6 +21,7 @@ void destroy_pc_network_machine(NETWORK_MACHINE *machine)
 	safe_free(network_memory_pool, machine->buffer);
 	machine->buffer = 0;
 	close_network_machine_sockets(machine);
+
 	for (i = 0; i < 32; i++)
 	{
 		packet = machine->sent_packets[i];
@@ -36,6 +37,7 @@ void destroy_pc_network_machine(NETWORK_MACHINE *machine)
 			destroy_network_packet(packet);
 		}
 	}
+
 	for (node = get_list_first_node(&machine->unsent_packets); node; node = next)
 	{
 		next = get_list_next_node(node);
@@ -43,6 +45,7 @@ void destroy_pc_network_machine(NETWORK_MACHINE *machine)
 		remove_list_node(&machine->unsent_packets, node);
 		destroy_network_packet(packet);
 	}
+
 	for (node = get_list_first_node(&machine->ordered_packets); node; node = next)
 	{
 		next = get_list_next_node(node);
@@ -50,6 +53,7 @@ void destroy_pc_network_machine(NETWORK_MACHINE *machine)
 		remove_list_node(&machine->ordered_packets, node);
 		destroy_network_packet(packet);
 	}
+
 	for (node = get_list_first_node(&machine->local_packets); node; node = next)
 	{
 		next = get_list_next_node(node);
@@ -57,6 +61,7 @@ void destroy_pc_network_machine(NETWORK_MACHINE *machine)
 		remove_list_node(&machine->local_packets, node);
 		destroy_network_packet(packet);
 	}
+
 	safe_free(network_memory_pool, machine);
 }
 

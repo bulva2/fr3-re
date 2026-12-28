@@ -180,6 +180,7 @@ void destroy_3d_flare_buffers(void)
 			flare_vertex_buffer[loop] = NULL;
 		}
 	}
+
 	if (sprite_vertex_buffer)
 	{
 		release_d3d_vertex_buffer(sprite_vertex_buffer);
@@ -190,6 +191,7 @@ void destroy_3d_flare_buffers(void)
 		release_d3d_index_buffer(sprite_index_buffer);
 		sprite_index_buffer = NULL;
 	}
+
 	for (loop = 0; loop < NUMBER_OF_LENS_TEXTURES; loop++)
 	{
 		if (lens_buffer[loop].vertex_buffer)
@@ -219,13 +221,16 @@ void create_3d_flare_buffers(void)
 
 	sprite_vertex_buffer = create_d3d_vertex_buffer(4 * sizeof(FLARE_VERTEX), 8, FLARE_VERTEX_FORMAT, 1);
 	sprite_index_buffer = create_d3d_index_buffer(6 * sizeof(unsigned short), 0x48, 0x65, 1);
+
 	for (type = 0; type < NUMBER_OF_LENS_TEXTURES; type++)
 	{
 		vertices_size = 0;
 		indices_size = 0;
+
 		for (loop = 0; loop < NUMBER_OF_FLARE_TYPES; loop++)
 		{
 			count = MAXIMUM_LIGHT_FLARES * 6;
+
 			for (count = 0; count < NUMBER_OF_LENS_REFLECTIONS; count++)
 			{
 				if (lens_reflections[count].type == type)
@@ -235,25 +240,31 @@ void create_3d_flare_buffers(void)
 				}
 			}
 		}
+
 		lens_buffer[type].vertex_buffer = create_d3d_vertex_buffer(vertices_size, 8, FLARE_VERTEX_FORMAT, 1);
 		lens_buffer[type].index_buffer = create_d3d_index_buffer(indices_size, 0x48, 0x65, 1);
 		lens_buffer[type].vertices_size = vertices_size;
 		lens_buffer[type].indices_size = indices_size;
 	}
+
 	indices = lock_d3d_index_buffer(sprite_index_buffer, 0, 0, 0);
+
 	for (count = 0; count < NUMBER_OF_LENS_TEXTURES; count++)
 		lens_buffer[count].indices = lock_d3d_index_buffer(lens_buffer[count].index_buffer, 0, 0, 0);
+
 	indices[0] = 0;
 	indices[1] = 1;
 	indices[2] = 2;
 	indices[3] = 0;
 	indices[4] = 2;
 	indices[5] = 3;
+
 	for (type = 0; type < NUMBER_OF_LENS_TEXTURES; type++)
 	{
 		first = 0;
 		indices = lens_buffer[type].indices;
 		count = lens_buffer[type].vertices_size / sizeof(FLARE_VERTEX);
+
 		for (loop = 0; loop < count; loop++)
 		{
 			*indices++ = first;
@@ -265,11 +276,15 @@ void create_3d_flare_buffers(void)
 			first += 4;
 		}
 	}
+
 	unlock_d3d_index_buffer(sprite_index_buffer);
+
 	for (type = 0; type < NUMBER_OF_LENS_TEXTURES; type++)
 		unlock_d3d_index_buffer(lens_buffer[type].index_buffer);
+
 	for (type = 0; type < NUMBER_OF_FLARE_BUFFERS; type++)
 		flare_vertex_buffer[type] = create_d3d_vertex_buffer(MAXIMUM_LIGHT_FLARES * 6 * sizeof(FLARE_VERTEX), 8, FLARE_VERTEX_FORMAT, 1);
+
 	vertex_buffer_index = 0;
 	flare_vertex_buffer_locked = 0;
 	light_vertices = NULL;
@@ -643,10 +658,12 @@ void render_3d_light_flares(void)
 	set_pixel_shader(-1);
 	viewport_half_width = (ui_viewport.x2 - ui_viewport.x1) * 0.5f;
 	viewport_half_height = (ui_viewport.y2 - ui_viewport.y1) * 0.5f;
+
 	for (type = 0; type < NUMBER_OF_FLARE_TYPES; type++)
 	{
 		flare = current_3d_flare_list->flares[type];
 		counts[type] = 0;
+
 		for (; flare; flare = flare->next)
 		{
 			if (get_3d_flare_screen_position(flare, &flare->world_position, &position, 1.5f, 1))
@@ -659,6 +676,7 @@ void render_3d_light_flares(void)
 			}
 		}
 	}
+
 	if (flare_vertex_buffer_locked)
 	{
 		flare_vertex_buffer_locked = 0;
@@ -679,6 +697,7 @@ void render_3d_light_flares(void)
 		set_d3d_render_state_without_flush(0x7, 1);
 	set_d3d_render_state_without_flush(0xe, 0);
 	set_d3d_stream(0, flare_vertex_buffer[vertex_buffer_index], sizeof(FLARE_VERTEX));
+
 	for (type = 0; type < NUMBER_OF_FLARE_TYPES; type++)
 	{
 		if (counts[type] > 0)
@@ -700,6 +719,7 @@ void render_3d_light_flares(void)
 			first_flare += counts[type];
 		}
 	}
+
 	set_d3d_render_state_without_flush(0x7, 0);
 	vertex_buffer_index++;
 	if (vertex_buffer_index == NUMBER_OF_FLARE_BUFFERS)
@@ -713,10 +733,12 @@ void render_3d_light_flares(void)
 			lens_buffer[loop].number_of_indices = 0;
 			lens_reflections_added = 0;
 		}
+
 		for (type = 0; type < NUMBER_OF_FLARE_TYPES; type++)
 		{
 			flare = current_3d_flare_list->flares[type];
 			counts[type] = 0;
+
 			for (; flare; flare = flare->next)
 			{
 				if (get_3d_flare_screen_position(flare, &flare->world_position, &position, 1.5f, 1) && flare->intensity > 0.0f && flare->bit5)
@@ -729,11 +751,13 @@ void render_3d_light_flares(void)
 				}
 			}
 		}
+
 		for (loop = 0; loop < NUMBER_OF_LENS_TEXTURES; loop++)
 		{
 			unlock_d3d_vertex_buffer(lens_buffer[loop].vertex_buffer);
 			lens_buffer[loop].vertices = NULL;
 		}
+
 		if (lens_reflections_added)
 			draw_3d_flare_lens_reflections();
 	}
@@ -886,10 +910,12 @@ void render_3d_reflected_light_flares(void)
 	set_pixel_shader(-1);
 	viewport_half_width = (ui_viewport.x2 - ui_viewport.x1) * 0.5f;
 	viewport_half_height = (ui_viewport.y2 - ui_viewport.y1) * 0.5f;
+
 	for (type = 0; type < NUMBER_OF_FLARE_TYPES; type++)
 	{
 		flare = current_3d_flare_list->flares[type];
 		counts[type] = 0;
+
 		for (; flare; flare = flare->next)
 		{
 			position = flare->world_position;
@@ -898,6 +924,7 @@ void render_3d_reflected_light_flares(void)
 				render_3d_reflected_flare(flare, &screen_position, &counts[type]);
 		}
 	}
+
 	if (flare_vertex_buffer_locked)
 	{
 		flare_vertex_buffer_locked = 0;
@@ -916,6 +943,7 @@ void render_3d_reflected_light_flares(void)
 	set_d3d_texture_stage_state_without_flush(0, 4, 2);
 	set_d3d_texture_stage_state_without_flush(1, 1, 1);
 	set_d3d_stream(0, flare_vertex_buffer[vertex_buffer_index], sizeof(FLARE_VERTEX));
+
 	for (type = 0; type < NUMBER_OF_FLARE_TYPES; type++)
 	{
 		if (counts[type] > 0)
@@ -925,6 +953,7 @@ void render_3d_reflected_light_flares(void)
 			first_flare += counts[type];
 		}
 	}
+
 	vertex_buffer_index++;
 	if (vertex_buffer_index == NUMBER_OF_FLARE_BUFFERS)
 		vertex_buffer_index = 0;
@@ -1063,6 +1092,7 @@ void render_3d_flare_lens_reflections(VECTOR *position, float size, float streng
 	if (!lens_reflections_enabled)
 		return;
 	set_d3d_render_state_without_flush(0x7, 0);
+
 	for (loop = 0; loop < NUMBER_OF_LENS_REFLECTIONS; loop++)
 		render_3d_flare_lens_reflection(loop, position, size, strength);
 }
@@ -1194,6 +1224,7 @@ void draw_3d_flare_lens_reflections(void)
 	set_d3d_texture_stage_state_without_flush(0, 6, 0);
 	set_d3d_texture_stage_state_without_flush(1, 1, 1);
 	set_d3d_texture_stage_state_without_flush(1, 4, 1);
+
 	for (loop = 0; loop < NUMBER_OF_LENS_TEXTURES; loop++)
 	{
 		TEXTURE *texture;
@@ -1239,6 +1270,7 @@ void create_flare_occlusion_slots(void)
 
 	memset(occlusion_query_slots, 0, sizeof(occlusion_query_slots));
 	occlusion_vertex_buffer = create_d3d_vertex_buffer(6 * sizeof(FLARE_VERTEX), 0x208, FLARE_VERTEX_FORMAT, 0);
+
 	for (loop = 0; loop < NUMBER_OF_OCCLUSION_SLOTS; loop++)
 		occlusion_query_slots[loop].query = create_d3d_occlusion_query();
 }
@@ -1253,6 +1285,7 @@ void destroy_flare_occlusion_slots(void)
 		release_d3d_vertex_buffer(occlusion_vertex_buffer);
 		occlusion_vertex_buffer = NULL;
 	}
+
 	for (loop = 0; loop < NUMBER_OF_OCCLUSION_SLOTS; loop++)
 	{
 		if (occlusion_query_slots[loop].query)
@@ -1391,6 +1424,7 @@ int get_free_flare_occlusion_slot(void)
 			return loop;
 		}
 	}
+
 #line 2205 "\modules5\3d\pc\3dflares.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	error_printf("Not enough free flare occlusion slots");

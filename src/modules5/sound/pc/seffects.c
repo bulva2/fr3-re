@@ -157,8 +157,10 @@ void apply_sound_effects(SOUND_SAMPLE *instance)
 		}
 		return;
 	}
+
 	for (loop = 0; loop < number_of_sound_effects; loop++)
 		memcpy(&descs[loop], &sound_effects[loop].desc, sizeof(DSEFFECTDESC));
+
 	result = instance->buffer->lpVtbl->SetFX(instance->buffer, number_of_sound_effects, descs, results);
 	if (result < 0)
 	{
@@ -179,6 +181,7 @@ void apply_sound_effects(SOUND_SAMPLE *instance)
 			error_printf("Failed to play sound buffer (%s)", get_dx_error_name(result));
 		}
 	}
+
 	for (effect = 0; effect < number_of_sound_effects; effect++)
 	{
 		switch (sound_effects[effect].type)

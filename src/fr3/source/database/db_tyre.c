@@ -61,11 +61,13 @@ void initialise_tyre_database(void)
 					current_tyre->camber_thrust = safe_malloc_aligned_memory(get_game_memory_pool(TYRE_MEMORY_POOL),
 						NUMBER_OF_LOAD_POINTS * sizeof(float), 0);
 					memset(current_tyre->camber_thrust, 0, NUMBER_OF_LOAD_POINTS * sizeof(float));
+
 					for (index = 0; index < NUMBER_OF_LOAD_POINTS; index++)
 					{
 						int point = get_next_file_int(file_ptr);
 						current_tyre->camber_thrust[point] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_INHERIT_TYPE:
 				{
@@ -83,6 +85,7 @@ void initialise_tyre_database(void)
 						NUMBER_OF_LATERAL_ROWS * NUMBER_OF_LATERAL_COLUMNS * sizeof(float), 0);
 					memset(current_tyre->lateral_combined_values, 0,
 						NUMBER_OF_LATERAL_ROWS * NUMBER_OF_LATERAL_COLUMNS * sizeof(float));
+
 					for (index = 0; index < NUMBER_OF_LATERAL_ROWS; index++)
 					{
 						int column;
@@ -91,6 +94,7 @@ void initialise_tyre_database(void)
 							current_tyre->lateral_combined_values[0][index * NUMBER_OF_LATERAL_COLUMNS + column] =
 								get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_LONGITUDINAL_COMBINED_VALUES:
 					current_tyre->longitudinal_combined_values = safe_malloc_aligned_memory(
@@ -98,16 +102,19 @@ void initialise_tyre_database(void)
 						NUMBER_OF_LONGITUDINAL_ROWS * NUMBER_OF_LONGITUDINAL_COLUMNS * sizeof(float), 0);
 					memset(current_tyre->longitudinal_combined_values, 0,
 						NUMBER_OF_LONGITUDINAL_ROWS * NUMBER_OF_LONGITUDINAL_COLUMNS * sizeof(float));
+
 					for (index = 0; index < NUMBER_OF_LONGITUDINAL_ROWS; index++)
 					{
 						int column;
 
 						current_tyre->longitudinal_combined_values[0][index * NUMBER_OF_LONGITUDINAL_COLUMNS] =
 							get_next_file_float(file_ptr);
+
 						for (column = 1; column < NUMBER_OF_LONGITUDINAL_COLUMNS; column++)
 							current_tyre->longitudinal_combined_values[0][index * NUMBER_OF_LONGITUDINAL_COLUMNS + column] =
 								longitudinal_value = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_MASS:
 					current_tyre->mass = get_next_file_float(file_ptr);
@@ -138,11 +145,13 @@ void initialise_tyre_database(void)
 					current_tyre->vertical_load = safe_malloc_aligned_memory(get_game_memory_pool(TYRE_MEMORY_POOL),
 						NUMBER_OF_LOAD_POINTS * sizeof(float), 0);
 					memset(current_tyre->vertical_load, 0, NUMBER_OF_LOAD_POINTS * sizeof(float));
+
 					for (index = 0; index < NUMBER_OF_LOAD_POINTS; index++)
 					{
 						int point = get_next_file_int(file_ptr);
 						current_tyre->vertical_load[point] = get_next_file_float(file_ptr);
 					}
+
 					break;
 				case FILE_TAG_WET_MAGIC_GRIP_PERCENTAGE:
 					current_tyre->wet_magic_grip_percentage = get_next_file_float(file_ptr);
@@ -184,6 +193,7 @@ void initialise_tyre_database(void)
 								int point = get_next_file_int(file_ptr);
 								current_tyre->sound_info->curve[type][point] = get_next_file_float(file_ptr);
 							}
+
 							get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 							current_tyre->sound_info->volume[type] = get_next_file_float(file_ptr);
 							break;
@@ -361,6 +371,7 @@ DATABASE_TYRE *get_database_tyre_data(char *name)
 		if (!stricmp(tyre_data->name, name))
 			return tyre_data;
 	}
+
 	return NULL;
 }
 

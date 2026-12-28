@@ -20,6 +20,7 @@ void initialise_particle_pool(void)
 	free_particles = 0;
 	number_of_free_particles = 0;
 	particle_pool = safe_malloc_aligned_memory(particle_mem_pool, NUMBER_OF_PARTICLES * sizeof(PARTICLE), 0);
+
 	for (i = 0; i < NUMBER_OF_PARTICLES; i++)
 	{
 		memset(&particle_pool[i], 0, sizeof(PARTICLE));
@@ -28,6 +29,7 @@ void initialise_particle_pool(void)
 		free_particles = particle;
 		number_of_free_particles++;
 	}
+
 	do
 		particle = particle->succ;
 	while (particle);

@@ -151,6 +151,7 @@ int initialise_direct3d(int unused)
 	}
 	number_of_display_adapters = d3d.object->lpVtbl->GetAdapterCount(d3d.object);
 	display_adapters = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_display_adapters * sizeof(D3DADAPTER_IDENTIFIER9), 0);
+
 	for (loop = 0; loop < number_of_display_adapters; loop++)
 	{
 		if (d3d.object->lpVtbl->GetAdapterIdentifier(d3d.object, loop, 0, &display_adapters[loop]) < 0)
@@ -160,6 +161,7 @@ int initialise_direct3d(int unused)
 			error_printf("Unable to get info on an adapter");
 		}
 	}
+
 	{
 		D3DADAPTER_IDENTIFIER9 identifier;
 		int number_of_adapters = d3d.object->lpVtbl->GetAdapterCount(d3d.object);
@@ -177,6 +179,7 @@ int initialise_direct3d(int unused)
 				break;
 			}
 		}
+
 		if (loop == number_of_adapters)
 			application_settings.display_adapter = 0;
 	}
@@ -196,10 +199,13 @@ int initialise_direct3d(int unused)
 	formats[number_of_formats++] = 35;
 	formats[number_of_formats++] = 36;
 	number_of_modes = 0;
+
 	for (loop = 0; loop < number_of_formats; loop++)
 		number_of_modes += d3d.object->lpVtbl->GetAdapterModeCount(d3d.object, application_settings.display_adapter, formats[loop]);
+
 	display_modes = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_modes * sizeof(D3DDISPLAYMODE), 0);
 	count = 0;
+
 	for (loop = 0; loop < number_of_formats; loop++)
 	{
 		int adapter_modes = d3d.object->lpVtbl->GetAdapterModeCount(d3d.object, application_settings.display_adapter, formats[loop]);
@@ -215,6 +221,7 @@ int initialise_direct3d(int unused)
 			count++;
 		}
 	}
+
 	return 1;
 }
 
@@ -819,6 +826,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 	if (windowed)
 	{
 		found = 0;
+
 		for (loop = 0; loop < number_of_modes; loop++)
 		{
 			if (display_modes[loop].Format == mode.Format)
@@ -828,6 +836,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 				break;
 			}
 		}
+
 		if (found)
 		{
 			number_of_bits = get_d3d_format_number_of_bits(mode.Format);
@@ -839,6 +848,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 	else
 	{
 		found = 0;
+
 		for (loop = 0; loop < number_of_modes; loop++)
 		{
 			if (display_modes[loop].Width == width && display_modes[loop].Height == height
@@ -1051,6 +1061,7 @@ void set_gamma_ramp(void)
 		gamma_ramp[1][loop] = value;
 		gamma_ramp[2][loop] = value;
 	}
+
 	d3d.device->lpVtbl->SetGammaRamp(d3d.device, 0, 0, gamma_ramp);
 }
 
@@ -1086,6 +1097,7 @@ void add_device_functions(void (*lost_function)(void), void (*restore_function)(
 			return;
 		}
 	}
+
 	device_callback_functions[number_of_device_functions].lost_function = lost_function;
 	device_callback_functions[number_of_device_functions].restore_function = restore_function;
 	number_of_device_functions++;
@@ -1131,6 +1143,7 @@ char *get_d3d_format_type_name(int format)
 	for (i = 0; display_format_names[i].format; i++)
 		if (format == display_format_names[i].format)
 			return display_format_names[i].name;
+
 	return display_format_names[i].name;
 }
 

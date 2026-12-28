@@ -84,6 +84,7 @@ ENTITY *get_nearest_player_car(ENTITY *car_en)
 			}
 		}
 	}
+
 	return nearest_car;
 }
 

@@ -188,13 +188,16 @@ void initialise_rigid_body_system(void)
 
 	set_physics_system_state(PHYSICS_SYSTEM_STATE_INITIALISING);
 	inactive_rigid_body_list = create_linked_list("Dead Rigid Bodies", sizeof(RIGID_BODY), destroy_rigid_body, 1, 0, 0, 0);
+
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
 		safe_sprintf(name, 32, "Active Rigid Body list %d", loop);
 		rigid_body_list[loop] = create_linked_list(name, sizeof(RIGID_BODY), destroy_rigid_body, 1, 0, 0, 0);
 	}
+
 	for (loop = 0; loop < MAX_RIGID_BODIES; loop++)
 		set_physics_input_data_flag(loop, 0);
+
 	rigid_body_active_count = 0;
 	rigid_body_created_count = 0;
 	rigid_body_count = 0;
@@ -229,11 +232,13 @@ void deinitialise_rigid_body_system(void)
 	set_physics_system_state(PHYSICS_SYSTEM_STATE_DEINITIALISING);
 	destroy_linked_list(inactive_rigid_body_list);
 	inactive_rigid_body_list = NULL;
+
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
 		destroy_linked_list(rigid_body_list[loop]);
 		rigid_body_list[loop] = NULL;
 	}
+
 	set_physics_system_state(PHYSICS_SYSTEM_STATE_DEINITIALISED);
 }
 
@@ -251,6 +256,7 @@ void destroy_all_rigid_bodies(void)
 
 	for (list_element = inactive_rigid_body_list->first_element; list_element; list_element = inactive_rigid_body_list->first_element)
 		destroy_linked_list_element(list_element);
+
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
 		for (list_element = rigid_body_list[loop]->first_element; list_element; list_element = rigid_body_list[loop]->first_element)
@@ -271,25 +277,31 @@ void pre_iterate_physics(void)
 	set_physics_system_state(PHYSICS_SYSTEM_STATE_PRE_ITERATING);
 	set_game_delta_time(1.0f / 30.0f);
 	set_rigid_body_delta_time(1.0f / rigid_body_simulation_frequency);
+
 	for (pre_iterations = 3.0f / rigid_body_delta_time; pre_iterations > 0.0f; pre_iterations -= 1.0f)
 	{
 		update_physics_pre_stage(0);
 		update_rigid_bodies(0, 0);
 		update_car_model(0);
 	}
+
 	for (player_loop = 0; player_loop < NUMBER_OF_PLAYERS; player_loop++)
 	{
 		memory_stub_2(player_loop);
 		add_joystick_force(player_loop, 0.0f);
 	}
+
 	for (physics_loop = 0; physics_loop < NUMBER_OF_CAR_BODIES; physics_loop++)
 	{
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 			wheel_position[wheel_loop] = car_states[physics_loop].wheel_height[wheel_loop];
+
 		clear_physics_input_data(physics_loop, 0);
+
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 			car_states[physics_loop].wheel_height[wheel_loop] = wheel_position[wheel_loop];
 	}
+
 	set_physics_system_state(PHYSICS_SYSTEM_STATE_RUNNING);
 }
 
@@ -382,9 +394,11 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 			new_rb->collision_points = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL),
 				new_rb->number_of_collision_points * sizeof(COLLISION_POINT), 0);
 			memset(new_rb->collision_points, 0, new_rb->number_of_collision_points * sizeof(COLLISION_POINT));
+
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
 				SET_BOX_POINTS(new_rb, depth_loop);
+
 				for (loop = 0; loop < new_rb->number_of_collision_points; loop++)
 				{
 					new_rb->collision_points[loop].coefficient_of_restitution = 0.05f;
@@ -396,6 +410,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 						new_rb->collision_points[loop].terrain_cache = create_3d_ground_elevation_cache(get_game_memory_pool(PHYSICS_POOL));
 				}
 			}
+
 			break;
 		}
 		case RIGID_BODY_TYPE_CAR:
@@ -417,6 +432,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 			new_rb->collision_points = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL),
 				new_rb->number_of_collision_points * sizeof(COLLISION_POINT), 0);
 			memset(new_rb->collision_points, 0, new_rb->number_of_collision_points * sizeof(COLLISION_POINT));
+
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
 				float y_min = MAX(new_rb->y_min, 0.34f);
@@ -431,6 +447,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 				SET_POINT_POSITION(new_rb, 11, depth_loop, new_rb->x_max, new_rb->y_max, new_rb->z_max);
 				SET_POINT_POSITION(new_rb, 12, depth_loop, new_rb->x_min, new_rb->y_max, new_rb->z_min);
 				SET_POINT_POSITION(new_rb, 13, depth_loop, new_rb->x_max, new_rb->y_max, new_rb->z_min);
+
 				for (body_loop = NUMBER_OF_WHEELS; body_loop < NUMBER_OF_CAR_POINTS; body_loop++)
 				{
 					switch (body_loop)
@@ -474,6 +491,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 						new_rb->collision_points[body_loop].terrain_t_value = 0.0f;
 					}
 				}
+
 				for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 				{
 					OBJECT_3D_INSTANCE *inst3d;
@@ -528,6 +546,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 					destruct_game_3d_object(PHYSICS_POOL, inst3d);
 				}
 			}
+
 			/* the right wheels mirror the left ones */
 			VECTOR_COPY(new_rb->collision_points[1].wheel_data->original_position, new_rb->collision_points[0].wheel_data->original_position);
 			new_rb->collision_points[1].wheel_data->original_position.x = new_rb->collision_points[1].wheel_data->original_position.x * -1.0f;
@@ -535,6 +554,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 			VECTOR_COPY(new_rb->collision_points[3].wheel_data->original_position, new_rb->collision_points[2].wheel_data->original_position);
 			new_rb->collision_points[3].wheel_data->original_position.x = new_rb->collision_points[3].wheel_data->original_position.x * -1.0f;
 			new_rb->collision_points[3].wheel_data->original_position.w = 0.0f;
+
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
 				VECTOR_COPY(new_rb->collision_points[1].position[depth_loop], new_rb->collision_points[0].position[depth_loop]);
@@ -542,6 +562,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 				VECTOR_COPY(new_rb->collision_points[3].position[depth_loop], new_rb->collision_points[2].position[depth_loop]);
 				new_rb->collision_points[3].position[depth_loop].x = new_rb->collision_points[3].position[depth_loop].x * -1.0f;
 			}
+
 			new_rb->collision_points[0].force_type = PHYSICS_FORCE_FRICTION_FRONT_LEFT;
 			new_rb->collision_points[1].force_type = PHYSICS_FORCE_FRICTION_FRONT_RIGHT;
 			new_rb->collision_points[2].force_type = PHYSICS_FORCE_FRICTION_BACK_LEFT;
@@ -710,10 +731,12 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 				}
 				rb->collision_points[loop].collision_type = COLLISION_POINT_TYPE_BODY;
 			}
+
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
 				SET_BOX_POINTS(rb, depth_loop);
 			}
+
 			rb->physics_linear_damping = physics_linear_damping;
 			VECTOR_COPY(rb->physics_angular_damping, physics_vehicle_base_damping);
 			break;
@@ -724,6 +747,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 				rb->collision_points[loop].friction_coe = 0.3f;
 				rb->collision_points[loop].collision_type = COLLISION_POINT_TYPE_SPHERE;
 			}
+
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
 				/* source uncertain (docs/uncertain-matches.md): the commas between the calls. The compiler's block has to end after point 4's x,
@@ -737,6 +761,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 				SET_POINT_MEMBERS(rb, 6, depth_loop, rb->x_max, 0.0f, 0.0f),
 				SET_POINT_MEMBERS(rb, 7, depth_loop, 0.0f, rb->y_max, 0.0f);
 			}
+
 			VECTOR_SET(rb->physics_angular_damping, 0.15f, 0.15f, 0.15f, 0.0f);
 			VECTOR_SET(rb->simple_body_data->torque, 0.0f, 0.0f, 0.0f, 0.0f);
 			VECTOR_SET(rb->simple_body_data->linear_force, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -759,6 +784,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 
 	for (depth_loop = 1; depth_loop < NUM_GAMEPLAY_MODIFICATION_TYPES; depth_loop++)
 		physics_data->use_gameplay_modification[depth_loop] = 1;
+
 	physics_data->gameplay_low_speed_grip_max_speed = 3.0f;
 	physics_data->gameplay_low_speed_grip_multiplier = 1.0f;
 	if (en)
@@ -770,6 +796,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	rb->collided_count = 0;
 	rb->next_free_force = 0;
 	VECTOR_SET(rb->delta_velocity_cm, 0.0f, 0.0f, 0.0f, 0.0f);
+
 	for (point_loop = 0; point_loop < rb->number_of_collision_points; point_loop++)
 	{
 		VECTOR point;
@@ -830,6 +857,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 			rb->collision_points[point_loop].wheel_data->lateral_wheel_slip_angle = 0.0f;
 			rb->collision_points[point_loop].wheel_data->longitudinal_wheel_slip_ratio = 0.0f;
 			rb->collision_points[point_loop].wheel_data->delta_extension = 0.0f;
+
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
 				rb->collision_points[point_loop].position[depth_loop].y = 0.0f;
@@ -880,6 +908,7 @@ void destroy_rigid_body(void *rb_data)
 				destroy_rb->collision_points[collision_loop].wheel_data = NULL;
 			}
 		}
+
 		safe_free(get_game_memory_pool(PHYSICS_POOL), destroy_rb->collision_points);
 	}
 }
@@ -969,6 +998,7 @@ void update_physics_pre_stage(int iteration)
 	if (number_of_terrain_checks > maximum_number_of_terrain_checks)
 		maximum_number_of_terrain_checks = number_of_terrain_checks;
 	number_of_terrain_checks = 0.0f;
+
 	for (list_loop = 0; list_loop < NUMBER_OF_RIGID_BODY_LISTS; list_loop++)
 	{
 		for (list_element = rigid_body_list[list_loop]->first_element; list_element; list_element = list_element->next)
@@ -999,6 +1029,7 @@ void update_physics_pre_stage(int iteration)
 			multiply_3d_matrix_vector(&rb->world_centre_of_gravity, &attitude, &rb->centre_of_gravity);
 			multiply_3d_matrix_vector(&rb->world_angular_velocity_zero_depth, &attitude, &angular_velocity);
 			rb->heading = (float)atan2(attitude.zv.x, attitude.zv.z);
+
 			for (loop = 0; loop < rb->number_of_collision_points; loop++)
 			{
 				multiply_3d_matrix_vector(&rb->collision_points[loop].world_position, &attitude, &rb->collision_points[loop].position[0]);
@@ -1006,6 +1037,7 @@ void update_physics_pre_stage(int iteration)
 					multiply_3d_matrix_vector(&rb->collision_points[loop].wheel_data->world_original_position, &attitude,
 						&rb->collision_points[loop].wheel_data->original_position);
 			}
+
 			switch (rb->type)
 			{
 				case RIGID_BODY_TYPE_CUBE:
@@ -1025,8 +1057,10 @@ void update_physics_pre_stage(int iteration)
 					SET_POINT_POSITION(rb, 5, 0, rb->x_min, 0.0f, 0.0f);
 					SET_POINT_POSITION(rb, 6, 0, rb->x_max, 0.0f, 0.0f);
 					SET_POINT_POSITION(rb, 7, 0, 0.0f, rb->y_max, 0.0f);
+
 					for (loop = 0; loop < rb->number_of_collision_points; loop++)
 						multiply_3d_transpose_matrix_vector(&rb->collision_points[loop].position[0], &attitude, &rb->collision_points[loop].position[0]);
+
 					break;
 				}
 				case RIGID_BODY_TYPE_CAR:
@@ -1037,6 +1071,7 @@ void update_physics_pre_stage(int iteration)
 			if (!iteration)
 			{
 				physics_data = PHYSICS_DATA_PTR(rb->id);
+
 				for (loop = 0; loop < 9; loop++)
 					physics_data->events[loop] = 0;
 			}
@@ -1055,6 +1090,7 @@ void update_rigid_bodies(int iteration, int number_of_iterations)
 	get_gameflow_current_track_element();
 	delta_time = rigid_body_delta_time;
 	rigid_body_frame_count++;
+
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
 		for (list_element = rigid_body_list[loop]->first_element; list_element; list_element = list_element->next)
@@ -1068,6 +1104,7 @@ void update_rigid_bodies(int iteration, int number_of_iterations)
 			collision_check_with_ground(rb, delta_time);
 		}
 	}
+
 	/* a body is checked against the others of its list and those of the next one */
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
@@ -1075,6 +1112,7 @@ void update_rigid_bodies(int iteration, int number_of_iterations)
 
 		if (next_loop >= NUMBER_OF_RIGID_BODY_LISTS)
 			next_loop -= NUMBER_OF_RIGID_BODY_LISTS;
+
 		for (list_element = rigid_body_list[loop]->first_element; list_element; list_element = list_element->next)
 		{
 			rb = (RIGID_BODY *)(list_element + 1);
@@ -1086,6 +1124,7 @@ void update_rigid_bodies(int iteration, int number_of_iterations)
 				collision_check_rigid_body_rigid_body(rb, rigid_body_list[next_loop], NULL, delta_time);
 		}
 	}
+
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
 		for (list_element = rigid_body_list[loop]->first_element; list_element; list_element = list_element->next)
@@ -1107,6 +1146,7 @@ void update_rigid_bodies(int iteration, int number_of_iterations)
 			}
 		}
 	}
+
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
 	{
 		for (list_element = rigid_body_list[loop]->first_element; list_element; list_element = list_element->next)
@@ -1115,6 +1155,7 @@ void update_rigid_bodies(int iteration, int number_of_iterations)
 			update_rigid_body_list_index(rb, list_element);
 		}
 	}
+
 	verify_rigid_bodies();
 	rigid_body_frame_count++;
 }
@@ -1158,8 +1199,10 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	car_states[physics_id].team_index = 0;
 	car_states[physics_id].current_vertex = 0;
 	car_states[physics_id].gear = 2;
+
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 		car_states[physics_id].skid_status[wheel_loop] = 0;
+
 	car_states[physics_id].interpolant = 0.0f;
 	car_states[physics_id].total_interpolant = 0.0f;
 	car_states[physics_id].flywheel_rpm = 1500.0f;
@@ -1179,11 +1222,13 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	car_states[physics_id].engine_data = engine_data;
 	car_states[physics_id].brake_data = brake_data;
 	car_states[physics_id].material_data = material_data;
+
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		axel_type = AXEL_TYPE(wheel_loop);
 		car_states[physics_id].tyre_data[wheel_loop] = ((CAR_ENTITY *)car_en->data)->car_data->tyre[axel_type];
 	}
+
 	car_states[physics_id].point_mass_list = get_database_body_point_mass_list(body_data);
 	car_states[physics_id].collision_sphere_list = get_database_body_collision_sphere_list(body_data);
 }
@@ -1210,6 +1255,7 @@ void clear_physics_input_data(int physics_id, int full_clear)
 		car_states[physics_id].control_type = 1;
 		car_states[physics_id].point_mass_list = NULL;
 		car_states[physics_id].collision_sphere_list = NULL;
+
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 			car_states[physics_id].tyre_data[wheel_loop] = NULL;
 	}
@@ -1218,6 +1264,7 @@ void clear_physics_input_data(int physics_id, int full_clear)
 	car_states[physics_id].team_index = 0;
 	car_states[physics_id].current_vertex = 0;
 	car_states[physics_id].gear = 2;
+
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		car_states[physics_id].skid_status[wheel_loop] = 0;
@@ -1227,6 +1274,7 @@ void clear_physics_input_data(int physics_id, int full_clear)
 		car_states[physics_id].wheel_rpm[wheel_loop] = 0.0f;
 		car_states[physics_id].brake_temperature[wheel_loop] = 0.0f;
 	}
+
 	car_states[physics_id].total_interpolant = 0.0f;
 	car_states[physics_id].interpolant = 0.0f;
 	car_states[physics_id].flywheel_rpm = 1500.0f;
@@ -1516,6 +1564,7 @@ void integrate_springs(RIGID_BODY *rb, int initial_index, int source_index, int 
 	int wheel_loop;
 
 	third_delta_time = delta_time * 0.333f;
+
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		float position;
@@ -1585,11 +1634,13 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	VECTOR_COPY(translation, rb->world_centre_of_gravity);
 	apply_forces(rb);
 	calculate_spring_forces(rb, 0, 0, 1, half_delta_time);
+
 	for (loop = 1; loop < NUMBER_OF_DEPTHS; loop++)
 	{
 		VECTOR_COPY(body_data->linear_force[loop], body_data->linear_force[0]);
 		VECTOR_COPY(body_data->torque[loop], body_data->torque[0]);
 	}
+
 	resolve_forces(rb, 0, 0);
 	integrate_springs(rb, 0, 0, 1, half_delta_time);
 	euler_integrator(rb, 0, 0, 1, half_delta_time);
@@ -1659,6 +1710,7 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 
 		spring_stopped = 0;
 		max_correction = 0.0f;
+
 		for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		{
 			float position = rb->collision_points[loop].position[0].y;
@@ -1695,6 +1747,7 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 			rb->collision_points[loop].position[0].y = position;
 			rb->collision_points[loop].position[0].w = 0.0f;
 		}
+
 		VECTOR_SCALE_ADD(*rb->position, rb->attitude->yv, max_correction, *rb->position);
 		if (spring_stopped)
 			start_car_vibration(rb);
@@ -2133,6 +2186,7 @@ void calculate_centre_of_mass_and_inertia_tensor(RIGID_BODY *rb, PHYSICS_POINT_M
 	x_axis = 0.0f;
 	y_axis = 0.0f;
 	z_axis = 0.0f;
+
 	for (point_mass = point_mass_list; point_mass; point_mass = point_mass->next)
 	{
 		float mass;
@@ -2171,6 +2225,7 @@ void calculate_centre_of_mass_and_inertia_tensor(RIGID_BODY *rb, PHYSICS_POINT_M
 		z_axis += mass * z;
 		rb->mass += mass;
 	}
+
 	rb->inverse_mass = 1.0f / rb->mass;
 	rb->centre_of_gravity.x = x_axis * rb->inverse_mass;
 	rb->centre_of_gravity.y = y_axis * rb->inverse_mass;
@@ -2181,6 +2236,7 @@ void calculate_centre_of_mass_and_inertia_tensor(RIGID_BODY *rb, PHYSICS_POINT_M
 	{
 		copy_matrix(&rb->body_data->body_inertia_tensor, &body_inertia_tensor);
 		get_3d_inverse_matrix(&rb->body_data->inverse_body_inertia_tensor, &body_inertia_tensor);
+
 		for (loop = 0; loop < NUMBER_OF_DEPTHS; loop++)
 			calculate_inverse_world_inertia_tensor(rb, loop, 0, &rb->body_data->attitude[loop]);
 	}
@@ -2330,6 +2386,7 @@ float get_rigid_body_energy(RIGID_BODY *rb)
 	energy = vector_xyz_magnitude(&rb->simple_body_data->velocity_cm);
 	kinetic_energy = energy * half_mass;
 	smallest_elevation = MAX_FLOAT;
+
 	for (loop = 0; loop < rb->number_of_collision_points; loop++)
 	{
 		if (rb->collision_points[loop].do_terrain_check)
@@ -2344,6 +2401,7 @@ float get_rigid_body_energy(RIGID_BODY *rb)
 				smallest_elevation = elevation;
 		}
 	}
+
 	potential_energy = rb->mass * smallest_elevation * 9.81f;
 	potential_energy = MAX(potential_energy, 0.0f);
 	energy = rotational_energy + kinetic_energy + potential_energy;

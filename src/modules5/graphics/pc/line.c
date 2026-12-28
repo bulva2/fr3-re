@@ -85,6 +85,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 >= ix2; ix1--)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -99,6 +100,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 >= iy2; iy1--)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -116,6 +118,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 >= ix2; ix1--)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -130,6 +133,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 <= iy2; iy1++)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -152,6 +156,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 <= ix2; ix1++)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -166,6 +171,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 >= iy2; iy1--)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -183,6 +189,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 <= ix2; ix1++)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -197,6 +204,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 <= iy2; iy1++)
 						{
 							PUT_PIXEL(unsigned short, ix1, iy1);
@@ -234,6 +242,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 >= ix2; ix1--)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -248,6 +257,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 >= iy2; iy1--)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -265,6 +275,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 >= ix2; ix1--)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -279,6 +290,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 <= iy2; iy1++)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -301,6 +313,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 <= ix2; ix1++)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -315,6 +328,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 >= iy2; iy1--)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -332,6 +346,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					if (dx > ady)
 					{
 						error = (dx + 1) >> 1;
+
 						for (; ix1 <= ix2; ix1++)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -346,6 +361,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					else
 					{
 						error = (ady + 1) >> 1;
+
 						for (; iy1 <= iy2; iy1++)
 						{
 							PUT_PIXEL(unsigned int, ix1, iy1);
@@ -571,6 +587,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 >= ix2; ix1--)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -588,6 +605,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 >= iy2; iy1--)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -608,6 +626,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 >= ix2; ix1--)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -625,6 +644,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 <= iy2; iy1++)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -650,6 +670,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 <= ix2; ix1++)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -667,6 +688,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 >= iy2; iy1--)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -687,6 +709,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 <= ix2; ix1++)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -704,6 +727,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 <= iy2; iy1++)
 					{
 						PUT_PIXEL(unsigned short, ix1, iy1);
@@ -744,6 +768,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 >= ix2; ix1--)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -761,6 +786,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 >= iy2; iy1--)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -781,6 +807,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 >= ix2; ix1--)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -798,6 +825,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 <= iy2; iy1++)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -823,6 +851,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 <= ix2; ix1++)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -840,6 +869,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 >= iy2; iy1--)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -860,6 +890,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				if (dx > ady)
 				{
 					error = (dx + 1) >> 1;
+
 					for (; ix1 <= ix2; ix1++)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -877,6 +908,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				else
 				{
 					error = (ady + 1) >> 1;
+
 					for (; iy1 <= iy2; iy1++)
 					{
 						PUT_PIXEL(unsigned int, ix1, iy1);
@@ -933,6 +965,7 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 	set_d3d_render_state_without_flush(D3DRS_SRCBLEND, 5);
 	set_d3d_render_state_without_flush(D3DRS_DESTBLEND, 6);
 	vertex = vertices;
+
 	for (loop = 0; loop < number_of_points; loop++)
 	{
 		radius = point_data[loop].z;
@@ -999,6 +1032,7 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 		vertex->next_vertex = vertex + 1;
 		vertex++;
 	}
+
 	vertex--;
 	vertex->next_vertex = NULL;
 	draw_vertex_list(vertices);

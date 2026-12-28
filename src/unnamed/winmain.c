@@ -359,6 +359,7 @@ int add_message_handler(UINT msg, MESSAGE_HANDLER handler)
 		if (msg == message_handler_table[i].msg)
 			return 0;
 	}
+
 	message_handler_table[num_message_handlers].handler = handler;
 	message_handler_table[num_message_handlers].msg = msg;
 	num_message_handlers++;
@@ -392,6 +393,7 @@ int add_user_message_handler(int id, USER_MESSAGE_HANDLER handler)
 		if (id == user_message_handlers[i].id)
 			return 0;
 	}
+
 	user_message_handlers[num_user_message_handlers].handler = handler;
 	user_message_handlers[num_user_message_handlers].id = id;
 	num_user_message_handlers++;
@@ -408,6 +410,7 @@ int add_activate_callback(ACTIVATE_CALLBACK callback)
 		if (callback == activate_callbacks[i])
 			return 0;
 	}
+
 	activate_callbacks[num_activate_callbacks] = callback;
 	num_activate_callbacks++;
 	return 1;
@@ -423,6 +426,7 @@ int add_activateapp_callback(ACTIVATE_CALLBACK callback)
 		if (callback == activateapp_callbacks[i])
 			return 0;
 	}
+
 	activateapp_callbacks[num_activateapp_callbacks] = callback;
 	num_activateapp_callbacks++;
 	return 1;
@@ -438,6 +442,7 @@ void add_shutdown_function(SHUTDOWN_FUNCTION function)
 		if (function == exit_functions[i].function)
 			return;
 	}
+
 	exit_functions[num_shutdown_functions].function = function;
 	exit_functions[num_shutdown_functions].done = 0;
 	num_shutdown_functions++;
@@ -453,6 +458,7 @@ LRESULT handle_user_message(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		if (wparam == user_message_handlers[i].id)
 			return user_message_handlers[i].handler(lparam);
 	}
+
 	return 0;
 }
 
@@ -513,6 +519,7 @@ LRESULT handle_activate(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		if (activate_callbacks[i])
 			activate_callbacks[i](active);
 	}
+
 	application_active = active;
 	if (active)
 		SetActiveWindow(main_window);
@@ -530,6 +537,7 @@ LRESULT handle_activateapp(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		if (activateapp_callbacks[i])
 			activateapp_callbacks[i](active);
 	}
+
 	if (active)
 		application_active = 1;
 	return 0;
@@ -553,6 +561,7 @@ void run_shutdown_functions(void)
 
 	application_quitting = 1;
 	SetThreadPriority(game_thread_handle, THREAD_PRIORITY_IDLE);
+
 	for (i = num_shutdown_functions - 1; i >= 0; i--)
 	{
 		if (!exit_functions[i].done)
@@ -588,11 +597,13 @@ LONG WINAPI crash_handler(EXCEPTION_POINTERS *info)
 		record = info->ExceptionRecord;
 		context = info->ContextRecord;
 		fprintf(fp, "Location: %08x\n", record->ExceptionAddress);
+
 		for (i = 0; i < 20; i++)
 		{
 			if (exception_names[i].code == record->ExceptionCode)
 				fprintf(fp, "Reason: %s\n", exception_names[i].name);
 		}
+
 		switch (record->ExceptionCode)
 		{
 			case EXCEPTION_ACCESS_VIOLATION:
@@ -621,6 +632,7 @@ LONG WINAPI crash_handler(EXCEPTION_POINTERS *info)
 		fprintf(fp, "Floating point details:\n");
 		fprintf(fp, "Control word: 0x%08x\n", context->FloatSave.ControlWord);
 		fprintf(fp, "Status word: 0x%08x\n", context->FloatSave.StatusWord);
+
 		for (i = 0; i < 8; i++)
 			fprintf(fp, "ST(%d): %02x%02x%02x%02x%02x%02x%02x%02x%02x%02x\n", i,
 				context->FloatSave.RegisterArea[i * 10 + 0], context->FloatSave.RegisterArea[i * 10 + 1],
@@ -628,8 +640,10 @@ LONG WINAPI crash_handler(EXCEPTION_POINTERS *info)
 				context->FloatSave.RegisterArea[i * 10 + 4], context->FloatSave.RegisterArea[i * 10 + 5],
 				context->FloatSave.RegisterArea[i * 10 + 6], context->FloatSave.RegisterArea[i * 10 + 7],
 				context->FloatSave.RegisterArea[i * 10 + 8], context->FloatSave.RegisterArea[i * 10 + 9]);
+
 		fprintf(fp, "\n\nStack dump:\n");
 		stack = (DWORD *)context->Esp;
+
 		for (i = 0; i < 16; i++)
 		{
 			if (!IsBadReadPtr(stack, 4))
@@ -638,6 +652,7 @@ LONG WINAPI crash_handler(EXCEPTION_POINTERS *info)
 				fprintf(fp, "Invalid\n");
 			stack++;
 		}
+
 		fflush(fp);
 		safe_fclose(fp);
 	}
@@ -735,6 +750,7 @@ int display_message(char *text, char *extra, UINT type, int separate)
 			break;
 		}
 	}
+
 	if (i == sizeof(startup_messages) / sizeof(startup_messages[0]))
 		safe_strcpy(buffer, sizeof(buffer), text);
 	if (extra)

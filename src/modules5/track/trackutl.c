@@ -79,14 +79,17 @@ void initialise_track_texture_lists(void)
 
 	track_textures_preloaded = 0;
 	track_texture_counter = 0;
+
 	for (count = 0; count < NUMBER_OF_TRACK_TEXTURE_COUNTERS; count++)
 		track_texture_counters[count] = 0;
+
 	reset_texture_list(track_data.horizon_textures);
 	reset_texture_list(track_data.track_textures);
 	reset_texture_list(track_data.track_objects_textures);
 	reset_texture_list(track_data.mini_horizon_textures);
 	reset_texture_list(track_data.track_reflection_textures);
 	reset_texture_list(track_data.track_translucent_textures);
+
 	for (z = 0; z < track_data.sector_grid_height; z++)
 	{
 		int x;
@@ -115,6 +118,7 @@ void initialise_track_texture_lists(void)
 						set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to have translucent textures on a track sector reflection object");
 					}
 				}
+
 				for (count = 0; count < this_sector->number_of_objects; count++)
 				{
 					texture_list.textures = get_object_3d_opaque_texture_list(NULL, this_sector->objects[count].instance->scene_id, &texture_list.number_of_textures);
@@ -122,6 +126,7 @@ void initialise_track_texture_lists(void)
 					texture_list.textures = get_object_3d_translucent_texture_list(NULL, this_sector->objects[count].instance->scene_id, &texture_list.number_of_textures);
 					merge_texture_lists(track_data.track_translucent_textures, &texture_list);
 				}
+
 				for (count = 0; count < this_sector->number_of_shared_objects; count++)
 				{
 					texture_list.textures = get_object_3d_opaque_texture_list(NULL, this_sector->shared_objects[count].instance->scene_id, &texture_list.number_of_textures);
@@ -133,6 +138,7 @@ void initialise_track_texture_lists(void)
 			}
 		}
 	}
+
 	if (track_data.number_of_huge_objects)
 	{
 		int count;
@@ -241,11 +247,13 @@ int get_track_object_number_of_fragments(object_3d_id_number object)
 	placements = get_object_3d_scene_links(object);
 	number_of_fragments = 0;
 	number_of_placements = get_object_3d_number_of_scene_links(object);
+
 	for (count = 0; count < number_of_placements; count++)
 	{
 		if (OBJECT_3D_IDS_EQUAL(placements[count].sub_object, fragment_id))
 			number_of_fragments++;
 	}
+
 	if (!number_of_fragments)
 		return 1;
 	return number_of_fragments;
@@ -262,6 +270,7 @@ TRACK_OBJECT_PLACEMENT *get_track_object_fragment(object_3d_id_number object, in
 
 	number_of_placements = get_object_3d_number_of_scene_links(object);
 	fragment = 0;
+
 	for (count = 0; count < number_of_placements; count++)
 	{
 		if (OBJECT_3D_IDS_EQUAL(placements[count].sub_object, fragment_id))
@@ -271,6 +280,7 @@ TRACK_OBJECT_PLACEMENT *get_track_object_fragment(object_3d_id_number object, in
 			fragment++;
 		}
 	}
+
 	return NULL;
 }
 
@@ -284,6 +294,7 @@ TRACK_BOUNDARY_TYPES get_track_boundary_type(object_3d_id_number *id)
 		if (OBJECT_3D_ID_NUMBER(track_boundary_table.types[count].id) == OBJECT_3D_ID_NUMBER(*id))
 			return track_boundary_table.types[count].type;
 	}
+
 	return TRACK_BOUNDARY_DEFAULT;
 }
 
@@ -369,6 +380,7 @@ struct SCENE_LIGHT_STRUCT *get_track_light_from_position(VECTOR *position)
 		return NULL;
 	if (!sector->light_areas)
 		return NULL;
+
 	for (count = 0; count < sector->number_of_light_areas; count++)
 	{
 		float dot;
@@ -400,6 +412,7 @@ struct SCENE_LIGHT_STRUCT *get_track_light_from_position(VECTOR *position)
 			continue;
 		return area->light;
 	}
+
 	return NULL;
 }
 
@@ -429,17 +442,21 @@ void check_track_unused_objects(void)
 	object_used[OBJECT_3D_ID_NUMBER(track_data.horizon_id)] = 1;
 	object_used[OBJECT_3D_ID_NUMBER(track_data.mini_horizon_id)] = 1;
 	object_used[OBJECT_3D_ID_NUMBER(track_data.base_id)] = 1;
+
 	for (count = 0; count < track_data.base_scene->number_of_placements; count++)
 		object_used[OBJECT_3D_ID_NUMBER(track_data.base_scene->placements[count].object)] = 1;
+
 	if (track_data.objects_scene)
 	{
 		object_used[OBJECT_3D_ID_NUMBER(track_data.objects_id)] = 1;
+
 		for (loop = 0; loop < track_data.objects_scene->number_of_placements; loop++)
 			object_used[OBJECT_3D_ID_NUMBER(track_data.objects_scene->placements[loop].object)] = 1;
 	}
 	if (OBJECT_3D_ID_VALID(track_data.animations_id))
 	{
 		object_used[OBJECT_3D_ID_NUMBER(track_data.animations_id)] = 1;
+
 		for (loop = 0; loop < track_data.animations_scene->number_of_cameras; loop++)
 		{
 			id = get_object_3d_id_from_name(track_data.database_id, get_object_3d_camera_name_from_id(track_data.animations_scene->cameras[loop].name_id));
@@ -449,17 +466,20 @@ void check_track_unused_objects(void)
 	if (OBJECT_3D_ID_VALID(*(object_3d_id_number *)&track_data.particles.id))
 	{
 		object_used[OBJECT_3D_ID_NUMBER(*(object_3d_id_number *)&track_data.particles.id)] = 1;
+
 		for (loop = 0; loop < ((TRACK_OBJECT_3D_SCENE *)track_data.particles.scene)->number_of_placements; loop++)
 			object_used[OBJECT_3D_ID_NUMBER(((TRACK_OBJECT_3D_SCENE *)track_data.particles.scene)->placements[loop].object)] = 1;
 	}
 	id = get_object_3d_id_from_name(track_data.database_id, "EFFECTS");
 	if (OBJECT_3D_ID_VALID(id))
 		object_used[OBJECT_3D_ID_NUMBER(id)] = 1;
+
 	for (object = 0; object < db->number_of_objects; object++)
 	{
 		if (!object_used[object])
 		{
 		}
 	}
+
 	safe_free(track_data.memory_pool, object_used);
 }

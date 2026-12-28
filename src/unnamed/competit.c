@@ -225,6 +225,7 @@ void update_competition_stage_positions(void)
 	if (get_gameflow_race_results_race_completed_flag(0))
 		return;
 	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_competition_stage_cars);
+
 	for (i = 0; i < number_of_cars; i++)
 	{
 		int index = ((DRIVER_ENTITY *)fn_get_entity_parent[cars[i]->type][LIST_TYPE_CAR](cars[i], LIST_TYPE_CAR)->data)->competition_points;
@@ -261,11 +262,13 @@ void update_competition_table(void)
 
 	get_current_driver_profile_index();
 	number_of_drivers = get_competition_number_of_drivers();
+
 	for (i = 0; i < number_of_drivers; i++)
 	{
 		competition_table[i].driver = i;
 		competition_table[i].points = get_competition_total_points(i);
 	}
+
 	bubble_sort(competition_table, number_of_drivers, sizeof(COMPETITION_TABLE_ENTRY), compare_competition_points);
 	competition_table_sorted = 1;
 }
@@ -291,6 +294,7 @@ int get_competition_table_position(int driver)
 	for (i = 0; i < NUM_COMPETITION_DRIVERS; i++)
 		if (competition_table[i].driver == driver)
 			return i + 1;
+
 	return -1;
 }
 
@@ -337,8 +341,10 @@ void set_up_competition_race(void)
 	set_race_participant_car_livery_type(setup_car, competition[index].player_car_livery);
 	car_database = get_car_database();
 	set_gameflow_current_car_element(get_linked_list_element_from_id(car_database, car->car_id), 0);
+
 	for (i = 0; i < data->number_of_cars; i++)
 		add_race_setup_participant(setup, data->cars[i]->name, 1, -1, 0);
+
 	set_driver_profile_skill_level(data->difficulty_level);
 }
 

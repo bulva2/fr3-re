@@ -73,6 +73,7 @@ int initialise_winsock(void)
 		return 0;
 	number_of_interfaces = size / sizeof(INTERFACE_INFO);
 	found = 0;
+
 	for (i = 0; i < number_of_interfaces; i++)
 	{
 		unsigned long flags = interfaces[i].iiFlags;
@@ -91,6 +92,7 @@ int initialise_winsock(void)
 				found = 1;
 			}
 	}
+
 	if (!found)
 		return 0;
 	if (gethostname(computer_name, sizeof(computer_name)) == SOCKET_ERROR)
@@ -337,12 +339,14 @@ NETWORK_MACHINE *receive_network_server_packet(NETWORK_MACHINE *server, NETWORK_
 	if (size == SOCKET_ERROR || size == 0)
 		return 0;
 	session = get_current_network_session();
+
 	for (machine = get_network_session_first_machine(session); machine; machine = get_network_session_next_machine(session, machine))
 		if (!memcmp(&machine->address, &address, sizeof(address)))
 		{
 			machine->time_since_received = 0.0f;
 			return machine;
 		}
+
 	machine = create_network_machine();
 	machine->state = MACHINE_STATE_NEW;
 	machine->is_server = 0;

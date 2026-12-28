@@ -53,8 +53,10 @@ void initialise_car_sound_database(void)
 
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					mode = get_next_file_enum(file_ptr, car_crossfade_type_names, NUM_CAR_CROSSFADE_TYPES);
+
 					for (i = 1; i < NUM_CAR_CROSSFADE_TYPES; i++)
 						current_sound->crossfade[mode][i] = get_next_file_float(file_ptr);
+
 					break;
 				}
 				case FILE_TAG_ENGINE_PITCH_MODIFIER:
@@ -91,6 +93,7 @@ void initialise_car_sound_database(void)
 					{
 						for (i = 1; i < NUMBER_OF_EDIT_POINTS; i++)
 							sample->edit_points[i] = get_next_file_float(file_ptr);
+
 						get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					}
 					else
@@ -148,6 +151,7 @@ DATABASE_CAR_SOUND *get_database_car_sound_data(char *name)
 		if (!stricmp(car_sound_data->name, name))
 			return car_sound_data;
 	}
+
 	return NULL;
 }
 
@@ -238,6 +242,7 @@ CAR_SOUND_SAMPLE *get_car_sound_sample(DATABASE_CAR_SOUND *car_sound_data, int t
 		if (sample->type == type)
 			return sample;
 	}
+
 	return NULL;
 }
 
@@ -251,6 +256,7 @@ float *get_car_sound_sample_edit_points(DATABASE_CAR_SOUND *car_sound_data, int 
 		if (sample->type == type)
 			return sample->edit_points;
 	}
+
 	return NULL;
 }
 
@@ -264,6 +270,7 @@ float get_car_sound_sample_max_volume(DATABASE_CAR_SOUND *car_sound_data, int ty
 		if (sample->type == type)
 			return sample->max_volume;
 	}
+
 	return 0.0f;
 }
 
@@ -305,6 +312,7 @@ void save_car_sound_database(void)
 		write_file_newlines(fp, 2);
 		write_file_tag(fp, application_file_tags, FILE_TAG_ENGINE_PITCH_MODIFIER);
 		write_file_float(fp, car_sound_data->engine_pitch_modifier);
+
 		for (sample = car_sound_data->samples; sample; sample = sample->next)
 		{
 			write_file_newlines(fp, 2);
@@ -318,6 +326,7 @@ void save_car_sound_database(void)
 
 				write_file_newlines(fp, 1);
 				write_file_tag(fp, application_file_tags, FILE_TAG_SOUND_SAMPLE_EDIT_POINTS);
+
 				for (i = 1; i < NUMBER_OF_EDIT_POINTS; i++)
 				{
 					write_file_newlines(fp, 1);
@@ -334,6 +343,7 @@ void save_car_sound_database(void)
 			write_file_tag(fp, application_file_tags, FILE_TAG_SOUND_SAMPLE_MAX_VOLUME);
 			write_file_float(fp, sample->max_volume);
 		}
+
 		for (mode = 1; mode < NUM_CAR_CROSSFADE_TYPES; mode++)
 		{
 			int i;
@@ -343,14 +353,17 @@ void save_car_sound_database(void)
 			write_file_newlines(fp, 1);
 			write_file_tag(fp, application_file_tags, FILE_TAG_TYPE);
 			write_file_enum(fp, car_crossfade_type_names, mode);
+
 			for (i = 1; i < NUM_CAR_CROSSFADE_TYPES; i++)
 			{
 				write_file_newlines(fp, 1);
 				write_file_float(fp, car_sound_data->crossfade[mode][i]);
 			}
 		}
+
 		write_file_newlines(fp, 2);
 	}
+
 	write_file_separator(fp);
 	write_file_tag(fp, application_file_tags, FILE_TAG_END);
 	write_file_newlines(fp, 1);

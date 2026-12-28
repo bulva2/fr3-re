@@ -197,6 +197,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 		wheels[count].active = 0;
+
 	car = ((CAR_EFFECT_ENTITY *)car_en->data)->model;
 	raw = car_en->data;
 	particles_enabled = car->physics->active_flag;
@@ -208,6 +209,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 	vector_xyz_safe_normalise_given_magnitude_function(&direction, &velocity, speed);
 	main_wheel = (int)(PARTICLE_RANDOM * 3.0f) + 2;
 	sound = ((CAR_EFFECT_ENTITY *)car->physics->en->data)->parts->sound;
+
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
 		RGB_COLOUR texture_colour;
@@ -250,6 +252,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 			current_wheel->active = 1;
 		}
 	}
+
 	if (particles_enabled)
 		for (count = 0; count < NUMBER_OF_WHEELS; count++)
 		{
@@ -268,6 +271,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 				update_wheel_tyremark(current_wheel, current_wheel->collision ? effect_id : TYREMARK_TYPE_NONE);
 			}
 		}
+
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
 		WHEEL_EFFECT_WORK *current_wheel = &wheels[count];
@@ -279,6 +283,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 			reset_particle_emitter(current_wheel->wheel_effect_info->emitter);
 		}
 	}
+
 	if (particles_enabled)
 		for (count = 0; count < NUMBER_OF_WHEELS; count++)
 		{
@@ -339,6 +344,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 				}
 			}
 		}
+
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
 		WHEEL_EFFECT_WORK *current_wheel = &wheels[count];
@@ -491,6 +497,7 @@ WHEEL_EFFECT_DATA *create_car_wheel_effect_data(void)
 	int count;
 
 	memset(effect_data, 0, sizeof(WHEEL_EFFECT_DATA) * NUMBER_OF_WHEELS);
+
 	for (count = 0; count < NUMBER_OF_WHEELS; count++)
 	{
 		PARTICLE_TYPE grass_type;
@@ -524,6 +531,7 @@ WHEEL_EFFECT_DATA *create_car_wheel_effect_data(void)
 		effect_data[count].stream_emitter = add_particle_emitter_type(effect_data[count].emitter, stream_type);
 		effect_data[count].rubber_emitter = add_particle_emitter_type(effect_data[count].emitter, rubber_type);
 	}
+
 	return effect_data;
 }
 
@@ -538,6 +546,7 @@ void destroy_car_wheel_effect_data(WHEEL_EFFECT_DATA *wheel_effect_data)
 		destroy_3d_ground_elevation_cache(pool, wheel_effect_data[count].terrain_cache);
 		destroy_particle_emitter(wheel_effect_data[count].emitter);
 	}
+
 	safe_free(get_game_memory_pool(WHEEL_EFFECT_MEMORY_POOL), wheel_effect_data);
 }
 

@@ -126,6 +126,7 @@ DATABASE_MATERIAL *get_database_material_data(char *name)
 		if (!stricmp(material_data->name, name))
 			return material_data;
 	}
+
 	return NULL;
 }
 
@@ -149,5 +150,6 @@ DATABASE_MATERIAL *get_database_material_data_from_sub_object_id(OBJECT_3D_ID_BI
 			&& material_data->resettable_sub_object_id.index == sub_object_id.index)
 			return material_data;
 	}
+
 	return NULL;
 }

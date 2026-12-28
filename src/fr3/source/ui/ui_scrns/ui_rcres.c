@@ -247,6 +247,7 @@ void update_race_results_standings(void)
 	else
 		fn_set_ui_object_text[race_results_button1->type](race_results_button1, get_text(0x215));
 	number_of_standings = get_number_of_standings();
+
 	for (position = 1; position <= NUM_NETWORK_POSITIONS; position++)
 	{
 		int i;
@@ -338,6 +339,7 @@ void game_mode_race_results(void)
 		fn_set_ui_object_font_colour_start[item->type](item, colour.r, colour.g, colour.b, 0);
 		fn_set_ui_object_font_colour_end[item->type](item, colour.r, colour.g, colour.b, colour.a);
 	}
+
 	for (i = 0; i < results->number_of_players; i++)
 	{
 		if (mode == 3)
@@ -569,6 +571,7 @@ void game_mode_race_results(void)
 			add_race_results_list_item(L"", race_results_list_box_2);
 		}
 	}
+
 	position = get_next_list_position(race_results_list_box_1);
 	position /= fn_get_ui_object_y_size[race_results_list_box_1->type](race_results_list_box_1);
 	if (position < 1.0f)

@@ -84,6 +84,7 @@ void load_tuning_database(char *filename, LINKED_LIST *database)
 
 					for (i = 1; i < 4; i++)
 						current_tuning->values[car_group - 1][i - 1] = get_next_file_float(file_ptr);
+
 					break;
 				}
 				case FILE_TAG_TRACK:
@@ -211,5 +212,6 @@ DATABASE_TUNING *get_database_tuning_data(char *name, LINKED_LIST *database)
 		if (!stricmp(tuning_data->name, name))
 			return tuning_data;
 	}
+
 	return NULL;
 }

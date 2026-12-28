@@ -543,8 +543,10 @@ int receive_network_race_messages(int message_type)
 						add_network_race_machine(get_network_session_server(network_session), 1);
 						get_network_role();
 						set_local_network_race_machine(add_network_race_machine(get_network_session_local_machine(network_session), 0));
+
 						for (other = get_network_session_first_machine(network_session); other; other = get_network_session_next_machine(network_session, other))
 							add_network_race_machine(other, 0);
+
 						update_network_race_settings();
 						set_network_client_state(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
 					}
@@ -978,6 +980,7 @@ NETWORK_MACHINE *get_network_race_session_machine(int id)
 	for (machine = get_network_session_first_machine(network_session); machine; machine = get_network_session_next_machine(network_session, machine))
 		if (id == machine->id)
 			return machine;
+
 	return 0;
 }
 
@@ -1033,6 +1036,7 @@ ENTITY *get_network_race_car(int machine_id)
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR))
 		if (machine_id == ((CAR_ENTITY *)car->data)->machine_id)
 			return car;
+
 	return 0;
 }
 
@@ -1202,7 +1206,9 @@ void send_network_race_start_positions(void)
 		positions[i] = positions[other];
 		positions[other] = position;
 	}
+
 	i = 0;
+
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		machine->start_position = positions[i];
@@ -1220,6 +1226,7 @@ void send_load_network_race(void)
 
 	get_gameflow_next_race_setup();
 	local_machine = get_local_network_race_machine();
+
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		if (machine->state == RACE_MACHINE_STATE_READY && !machine->is_server)
 		{
@@ -1236,6 +1243,7 @@ void send_start_network_race_countdown(void)
 
 	get_gameflow_next_race_setup();
 	local_machine = get_local_network_race_machine();
+
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		if (machine->state == RACE_MACHINE_STATE_INGAME && !machine->is_server)
 			send_network_race_message(machine->machine, RACE_MESSAGE_START_COUNTDOWN, local_machine->machine->id, 0, 0);

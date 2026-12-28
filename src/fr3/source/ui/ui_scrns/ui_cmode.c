@@ -110,6 +110,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 	}
 	if (!highlighted)
 		set_ui_selected_object(get_ui_object(cmode_screen, L"BUTTON1"));
+
 	for (loop = i + 1; loop < NUM_CMODE_BUTTONS; loop++)
 	{
 		UI_OBJECT *button;
@@ -118,6 +119,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 		button = get_ui_object(cmode_screen, name);
 		fn_set_ui_object_drawable[button->type](button, 0);
 	}
+
 	initialise_screen(obj, 0x1b9, 1, 1);
 	if (get_last_ui_module_move_type() == 1)
 		return;

@@ -45,6 +45,7 @@ void dump_heap_to_log(void)
 		struct _heapinfo h_info;
 
 		h_info._pentry = NULL;
+
 		for (;;)
 		{
 			heap_status = _heapwalk(&h_info);
@@ -55,6 +56,7 @@ void dump_heap_to_log(void)
 			if (h_info._useflag == _USEDENTRY)
 				total += h_info._size;
 		}
+
 		switch (heap_status)
 		{
 			case _HEAPEND:

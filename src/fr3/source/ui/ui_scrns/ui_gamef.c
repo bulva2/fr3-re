@@ -53,6 +53,7 @@ void initialise_ui_gamef_screens(void)
 	version_info = get_ui_object(gamef_screen, L"GAME_VERSION_INFO");
 	fn_set_ui_object_drawable[version_info->type](version_info, 0);
 	number = 1;
+
 	for (i = 1; i < NUM_GAMEF_BUTTONS; i++)
 	{
 		gamef_buttons[i] = 0;

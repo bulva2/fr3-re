@@ -238,6 +238,7 @@ void reset_rewards_screen(void)
 	graphics[3] = reward_graphic4;
 	graphics[4] = reward_graphic5;
 	graphics[5] = reward_graphic6;
+
 	for (i = 0; i < NUM_REWARD_GRAPHICS; i++)
 	{
 		if (reward_graphic_loaded[i] == 1)
@@ -248,8 +249,10 @@ void reset_rewards_screen(void)
 				destroy_texture_graphic(graphic);
 		}
 	}
+
 	for (i = 0; i < NUM_REWARD_GRAPHICS; i++)
 		reward_graphic_loaded[i] = 0;
+
 	fn_set_ui_object_texture_graphic[reward_graphic1->type](reward_graphic1, 0);
 	fn_set_ui_object_texture_graphic[reward_graphic2->type](reward_graphic2, 0);
 	fn_set_ui_object_texture_graphic[reward_graphic3->type](reward_graphic3, 0);

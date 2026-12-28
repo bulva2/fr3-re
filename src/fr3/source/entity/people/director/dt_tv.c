@@ -131,8 +131,10 @@ ENTITY *choose_director_coverage_camera(ENTITY *director, ENTITY *subject)
 
 	for (loop = 0; loop < MAXIMUM_COVERAGE_CAMERAS; loop++)
 		cameras[loop] = NULL;
+
 	number_of_cameras = get_director_coverage_cameras(director, interpolant, cameras, MAXIMUM_COVERAGE_CAMERAS);
 	active_camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
+
 	for (loop = 0; loop < number_of_cameras; loop++)
 	{
 		if (cameras[loop] == active_camera)
@@ -141,6 +143,7 @@ ENTITY *choose_director_coverage_camera(ENTITY *director, ENTITY *subject)
 			break;
 		}
 	}
+
 	if (!result)
 	{
 		if (number_of_cameras > 0)

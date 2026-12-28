@@ -62,6 +62,7 @@ int initialise_file_system(void)
 
 	filesys_memory_pool = create_memory_pool("File System");
 	file_mappings = safe_malloc_aligned_memory(filesys_memory_pool, MAX_FILES * sizeof(FILE_ENTRY), 0);
+
 	for (i = 0; i < MAX_FILES; i++)
 	{
 		file_mappings[i].used = 0;
@@ -70,7 +71,9 @@ int initialise_file_system(void)
 		file_mappings[i].fp = 0;
 		file_mappings[i].view = 0;
 	}
+
 	open_files = safe_malloc_aligned_memory(filesys_memory_pool, MAX_FILES * sizeof(FILE_ENTRY), 0);
+
 	for (i = 0; i < MAX_FILES; i++)
 	{
 		open_files[i].used = 0;
@@ -79,6 +82,7 @@ int initialise_file_system(void)
 		open_files[i].mapping = 0;
 		open_files[i].view = 0;
 	}
+
 	add_shutdown_function(deinitialise_file_system);
 	initialise_find_files();
 	return 1;
@@ -270,6 +274,7 @@ void *memory_map_file(const char *filename)
 
 	for (i = 0; i < MAX_FILES && file_mappings[i].used; i++)
 		;
+
 	if (i == MAX_FILES)
 	{
 #line 486
@@ -320,6 +325,7 @@ int unmap_memory_mapped_file(void *view)
 
 	for (i = 0; i < MAX_FILES && view != file_mappings[i].view; i++)
 		;
+
 	if (i == MAX_FILES)
 	{
 #line 558
@@ -346,6 +352,7 @@ FILE *safe_fopen(const char *filename, const char *mode)
 
 	for (i = 0; i < MAX_FILES && open_files[i].used; i++)
 		;
+
 	if (i == MAX_FILES)
 		return 0;
 	if (get_movie_streaming_in_progress())
@@ -394,6 +401,7 @@ int safe_fclose(FILE *fp)
 		if (open_files[i].used && open_files[i].fp == fp)
 			break;
 	}
+
 	if (i == MAX_FILES)
 	{
 #line 663

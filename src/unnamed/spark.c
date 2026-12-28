@@ -74,6 +74,7 @@ void reset_sparks(void)
 	sparks->new_particles = 0.0f;
 	sparks->first_new_particle = 0;
 	sparks->last_new_particle = 0;
+
 	for (loop = 0; loop < NUMBER_OF_SPARKS; loop++)
 	{
 		float sine;
@@ -133,6 +134,7 @@ void update_sparks(float delta_time)
 	}
 	distance = delta_time * 13.0f;
 	gravity = delta_time * 3.0f;
+
 	for (loop = 0; loop < NUMBER_OF_SPARKS; loop++)
 	{
 		STREAK_PARTICLE *spark = &sparks->particles[loop];
@@ -207,6 +209,7 @@ void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTOR *grou
 	strength = MIN(30.0f, strength);
 	last = sparks->last_new_particle;
 	first = sparks->first_new_particle;
+
 	for (loop = first; loop < last; loop++)
 	{
 		spark = &sparks->particles[loop];
@@ -230,6 +233,7 @@ void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTOR *grou
 		spark->age = 0.0f;
 		spark->active = strength > 5.0f;
 	}
+
 	sparks->first_new_particle = sparks->last_new_particle;
 }
 // FUNCTION: 0x46c300

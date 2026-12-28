@@ -49,6 +49,7 @@ void initialise_replay_system(void)
 	replay->restart_playing = 0;
 	set_replay_mode(REPLAY_NOTHING);
 	reset_replay_players();
+
 	for (i = 0; i < REPLAY_PLAYERS; i++)
 	{
 		replay->car_data[i].initial_gear = 1;
@@ -65,6 +66,7 @@ void initialise_replay_system(void)
 		replay->car_data[i].initial_position_w = 0.0f;
 		set_zero_matrix(&replay->car_data[i].initial_attitude);
 	}
+
 	*(int *)&replay->last_index = -999;
 	replay->replay_data_count = 0;
 	set_replay_frame_count(0);
@@ -78,6 +80,7 @@ void reset_replay_players(void)
 	int i;
 
 	replay->last_index = -999;
+
 	for (i = 0; i < REPLAY_PLAYERS; i++)
 		reset_replay_player(i);
 }
@@ -160,9 +163,11 @@ int start_replay_recording(void)
 	replay->last_frame_rate_index = -1;
 	replay->valid_replay = 0;
 	replay->start_of_input_data = replay->pack_data.ptr - replay->pack_data.buffer;
+
 	for (i = 0; i < get_gameflow_number_of_players(); i++)
 		set_replay_player_controller_type(((CAR_ENTITY *)((SESSION_ENTITY *)get_session_entity()->data)->player_cars[i]->data)->car_model->physics->id,
 			get_driver_profile_controller_type(i));
+
 	index = calculate_fixed_frame_rate_index(game_delta_time);
 	add_replay_frame_rate_index(index);
 	set_fixed_frame_rate_index(index);
@@ -190,8 +195,10 @@ void stop_replay_recording(void)
 			replay->replay_data_count = get_replay_frame_count();
 			replay->file_size = 4;
 			set_replay_mode(REPLAY_NOTHING);
+
 			for (i = 0; i < REPLAY_PLAYERS; i++)
 				replay->car_data[i].replay_inputs = 1;
+
 			header_size = replay->start_of_input_data;
 			input_size = (replay->pack_data.ptr - replay->pack_data.buffer) - header_size;
 			log_printf("logfile\\replay.log", "Stopped recording. File sizes:");

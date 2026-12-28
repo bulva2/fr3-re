@@ -87,6 +87,7 @@ static void initialise_language_file(void)
 
 	for (i = 0; i < NUMBER_OF_TEXT_TYPES; i++)
 		text_array[i] = 0;
+
 	filename = get_current_language_filename(get_current_language());
 	file_ptr.file = game_memory_file_open(TRANSLATION_MEMORY_POOL, filename);
 	text = safe_malloc_aligned_memory(get_game_memory_pool(TRANSLATION_MEMORY_POOL), MAX_TEXT_LENGTH * sizeof(wchar_t), 0);
@@ -135,6 +136,7 @@ void deinitialise_language_database(void)
 	int i;
 
 	language_database_initialised = 0;
+
 	for (i = 0; i < NUMBER_OF_TEXT_TYPES; i++)
 		text_array[i] = 0;
 }

@@ -222,16 +222,20 @@ int poly_zeroes(float *Poly, int deg, float a, int a_closed, float b, int b_clos
 	e = 0.0f;
 	pe = 0.0f;
 	f = 0.0f;
+
 	for (i = 0; i < deg + 1; i++)
 		f += (float)fabs(Poly[i]);
+
 	tol = 0.0f;
 	if (f <= tol)
 		return -1;
 	p = p_x;
 	d = d_x;
 	dr = dr_x;
+
 	for (i = 0; i < deg + 1; i++)
 		p[i] = 1.0f / f * Poly[i];
+
 	while ((float)fabs(p[deg]) < tol)
 		deg--;
 	nr = 0;
@@ -258,11 +262,14 @@ int poly_zeroes(float *Poly, int deg, float a, int a_closed, float b, int b_clos
 	{
 		ply.p = p;
 		ply.deg = deg;
+
 		for (i = 1; i <= deg; i++)
 			d[i - 1] = i * p[i];
+
 		ndr = poly_zeroes(d, deg - 1, a, 0, b, 0, dr);
 		if (ndr == -1)
 			return 0;
+
 		for (i = skip = 0; i <= ndr; i++)
 		{
 			if (nr > deg)
@@ -446,6 +453,7 @@ int get_object_3d_animation_channel_keyframe_index(OBJECT_3D_ANIMATION_CHANNEL *
 	if (channel->keyframes[index].time > t)
 		index = 0;
 	count = channel->number_of_keyframes;
+
 	for (loop = index; loop < count; loop++)
 	{
 		if (channel->keyframes[loop + 1].time > t)
@@ -454,6 +462,7 @@ int get_object_3d_animation_channel_keyframe_index(OBJECT_3D_ANIMATION_CHANNEL *
 			return loop;
 		}
 	}
+
 	channel->current_keyframe = channel->number_of_keyframes - 1;
 	return channel->number_of_keyframes - 1;
 }

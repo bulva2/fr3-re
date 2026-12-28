@@ -97,6 +97,7 @@ void initialise_joysticks(void)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to enumerate joystick devices (0x%lx)", result);
 	}
+
 	for (i = 0; i < MAX_JOYSTICKS; i++)
 	{
 		if (joysticks[i].device)
@@ -133,14 +134,18 @@ void initialise_joysticks(void)
 			joysticks[i].number_of_buttons = caps.dwButtons;
 			joysticks[i].number_of_povs = caps.dwPOVs;
 			joysticks[i].force_feedback = caps.dwFlags & DIDC_FORCEFEEDBACK;
+
 			for (j = 0; j < NUM_BUTTONS; j++)
 				joysticks[i].state.rgbButtons[j] = 0;
+
 			joysticks[i].range = safe_malloc_aligned_memory(joystick_pool, NUM_JOYSTICK_AXES * sizeof(AXIS_RANGE), 0);
+
 			for (j = 0; j < NUM_JOYSTICK_AXES; j++)
 			{
 				joysticks[i].range[j].minimum = 0;
 				joysticks[i].range[j].maximum = 0xffff;
 			}
+
 			if (joysticks[i].device->lpVtbl->EnumObjects(joysticks[i].device, get_axis_range, &i, DIDFT_AXIS) < 0)
 			{
 #line 273 "\modules5\input\pc\joystick.c"
@@ -194,6 +199,7 @@ void update_joysticks(void)
 
 	if (calibrating)
 		return;
+
 	for (i = 0; i < maximum_local_players; i++)
 	{
 		int button;
@@ -347,6 +353,7 @@ void update_joysticks(void)
 			value = (int)state.rgdwPOV[0];
 			notify_joystick_event(i, JOYSTICK_POV, EVENT_TYPE_PRESSED, value);
 		}
+
 		for (button = 0; button < NUM_BUTTONS; button++)
 		{
 			if (state.rgbButtons[button] != joysticks[i].state.rgbButtons[button])
@@ -362,6 +369,7 @@ void update_joysticks(void)
 			else
 				notify_joystick_event(i, JOYSTICK_BUTTONS, EVENT_TYPE_UP, button);
 		}
+
 		memcpy(&joysticks[i].state, &state, sizeof(DIJOYSTATE2));
 	}
 }
@@ -501,6 +509,7 @@ int get_force_feedback_by_guid(const GUID *guid)
 		if (joysticks[i].device && memcmp(&joysticks[i].instance, guid, sizeof(GUID)) == 0)
 			return joysticks[i].force_feedback;
 	}
+
 #line 976 "\modules5\input\pc\joystick.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	error_printf("Input device not found with that GUID");
@@ -655,6 +664,7 @@ int get_device_type(const GUID *guid)
 
 	if (!guid)
 		return 0;
+
 	for (i = 0; i < number_of_joysticks; i++)
 	{
 		if (memcmp(guid, &joysticks[i].instance, sizeof(GUID)) == 0)
@@ -682,6 +692,7 @@ int get_device_type(const GUID *guid)
 			}
 		}
 	}
+
 	return 2;
 }
 
@@ -695,6 +706,7 @@ int assign_joystick(int i, const GUID *guid)
 		joysticks[i].enabled = 0;
 		return 1;
 	}
+
 	for (j = 0; j < number_of_joysticks || j < maximum_local_players; j++)
 	{
 		if (memcmp(guid, &joysticks[j].instance, sizeof(GUID)) == 0)
@@ -711,6 +723,7 @@ int assign_joystick(int i, const GUID *guid)
 			return 1;
 		}
 	}
+
 	return 0;
 }
 

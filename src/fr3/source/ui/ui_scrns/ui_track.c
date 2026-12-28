@@ -112,8 +112,10 @@ void initialise_ui_track_select_screens(void)
 	track_info_menu_bar = get_ui_object(track_info_window, L"MENUBAR");
 	track_unlock_text = get_ui_object(track_screen, L"UNLOCKTEXT");
 	track_name = get_ui_object(track_screen, L"TRACKNAME");
+
 	for (i = 0; i < NUM_TRACK_GROUP_TYPES; i++)
 		track_group_button[i] = 0;
+
 	track_glow = create_ui_object(UI_TYPE_BUTTON,
 		ui_attr_parent, track_matrix_window,
 		ui_attr_object_id, L"GLOWBUTTON",
@@ -128,12 +130,14 @@ void initialise_ui_track_select_screens(void)
 		ui_attr_end);
 	fn_set_ui_object_function[track_glow->type](track_glow, track_glow_notify_function);
 	y = 0.552083f;
+
 	for (row = 0; row < NUM_TRACK_ROWS; row++)
 	{
 		float x_size;
 		float y_size;
 
 		x = 0.073437f;
+
 		for (column = 0; column < NUM_TRACK_COLUMNS; column++)
 		{
 			track_icon[row][column] = create_ui_object(UI_TYPE_BUTTON,
@@ -163,6 +167,7 @@ void initialise_ui_track_select_screens(void)
 				fn_set_ui_object_left_connection[track_icon[row][column]->type](track_icon[row][column], track_icon[row][column - 1]);
 			}
 		}
+
 		y_size = (float)floor(fn_get_ui_object_y_size[track_icon[row][0]->type](track_icon[row][0])) + 5.0f;
 		y_size /= get_screen_height(main_screen);
 		y += y_size;
@@ -177,11 +182,13 @@ void initialise_ui_track_select_screens(void)
 			}
 		}
 	}
+
 	for (number = 0; number < NUM_TRACK_COLUMNS; number++)
 	{
 		fn_set_ui_object_down_connection[track_icon[row - 1][number]->type](track_icon[row - 1][number], track_icon[0][number]);
 		fn_set_ui_object_up_connection[track_icon[0][number]->type](track_icon[0][number], track_icon[row - 1][number]);
 	}
+
 	track_high_score_area = get_ui_object(track_screen, L"HSC_TABLE_AREA");
 	track_high_score_timer = get_ui_object(track_screen, L"HSC_TABLE_TIMER");
 }
@@ -263,11 +270,13 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 		element = element->next;
 	}
 	set_ui_selected_object(track_group_button[selected_track_group]);
+
 	for (row = 0; row < NUM_TRACK_ROWS; row++)
 	{
 		for (column = 0; column < NUM_TRACK_COLUMNS; column++)
 			fn_set_ui_object_position_t_value_increment_type[track_icon[row][column]->type](track_icon[row][column], 0);
 	}
+
 	if (get_last_ui_module_move_type() == 1)
 		start_track_selection();
 	else
@@ -328,6 +337,7 @@ void track_group_highlighted_function(UI_OBJECT *obj, int arg)
 	element = get_track_database()->first_element;
 	row = 0;
 	column = 0;
+
 	for (; element; element = element->next)
 	{
 		DATABASE_TRACK *track = (DATABASE_TRACK *)(element + 1);
@@ -359,6 +369,7 @@ void track_group_highlighted_function(UI_OBJECT *obj, int arg)
 			}
 		}
 	}
+
 	while (column < NUM_TRACK_COLUMNS)
 	{
 		fn_set_ui_object_texture_graphic_enum[track_icon[row][column]->type](track_icon[row][column], 0);
@@ -465,6 +476,7 @@ void show_tracks(void)
 	selected_track_valid = 0;
 	if (old_track && get_reward_unlocked(REWARD_TYPE_TRACK, old_track->element_id) && selected_track_group == track->track_group_type)
 		selected_track_valid = 1;
+
 	for (row = 0; row < NUM_TRACK_ROWS; row++)
 	{
 		int column;
@@ -491,6 +503,7 @@ void show_tracks(void)
 			}
 		}
 	}
+
 	if (!selected)
 		set_ui_selected_object(track_icon[0][0]);
 	fn_set_ui_object_colour_offset_time[track_glow->type](track_glow, fn_get_ui_object_position_offset_time[get_ui_selected_object()->type](get_ui_selected_object()));
@@ -508,6 +521,7 @@ void finish_track_selection(void)
 	int column;
 
 	fn_set_ui_object_virtual_y[track_matrix_window->type](track_matrix_window, 0.4f);
+
 	for (row = 0; row < NUM_TRACK_ROWS; row++)
 	{
 		for (column = 0; column < NUM_TRACK_COLUMNS; column++)
@@ -527,10 +541,13 @@ void finish_track_selection(void)
 			}
 		}
 	}
+
 	set_ui_selected_object(track_glow);
 	start_screen_select_animation(track_info_window);
 	set_screen_animation_callback(track_outro_finished);
+
 	for (column = 0; column < NUM_TRACK_COLUMNS && fn_get_ui_object_drawable[track_icon[0][column]->type](track_icon[0][column]); column++);
+
 	set_ui_object_time_function(track_icon[0][column - 1], track_icon_outro_time_function);
 	track_outro_finished_flag = 0;
 	track_icon_outro_finished_flag = 0;
@@ -740,6 +757,7 @@ void show_track_high_scores(int car_group)
 	colour.g = 0xcc;
 	colour.b = 0xcc;
 	colour.a = 0xff;
+
 	for (i = 0; i < NUMBER_OF_HIGHSCORES; i++)
 	{
 		HIGHSCORE_ITEM *item;

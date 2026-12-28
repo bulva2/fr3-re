@@ -94,6 +94,7 @@ char *initialise_3d_objects_info(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db, 
 
 	{
 	int i;
+
 	for (i = 0; i < db->number_of_texture_transform_names; i++)
 	{
 		offset = (int)db->texture_transform_names[i];
@@ -806,6 +807,7 @@ int get_object_3d_number_of_skeletal_animations(object_3d_id_number scene_id, ob
 	scene = get_object_3d_scene_ptr(scene_id);
 
 	number_of_skeletal_animations = 0;
+
 	for (count = 0; count < scene->number_of_skeletal_animations; count++)
 	{
 		if (scene->skeletal_animations[count].animation_id.bits.database_id == skeletal_animation_id.database_id && scene->skeletal_animations[count].animation_id.bits.database_index == skeletal_animation_id.database_index
@@ -826,6 +828,7 @@ OBJECT_3D_ID_BITS get_object_3d_skeletal_animation_scene_id(object_3d_id_number 
 	scene = get_object_3d_scene_ptr(scene_id);
 
 	number_of_skeletal_animations = 0;
+
 	for (count = 0; count < scene->number_of_skeletal_animations; count++)
 	{
 		OBJECT_3D_SCENE_SKELETAL_ANIMATION *animation = &scene->skeletal_animations[count];

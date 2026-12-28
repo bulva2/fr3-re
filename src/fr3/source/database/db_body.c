@@ -363,6 +363,7 @@ DATABASE_BODY *get_database_body_data(char *name)
 		if (!stricmp(body_data->name, name))
 			return body_data;
 	}
+
 	return NULL;
 }
 
@@ -377,6 +378,7 @@ DATABASE_BODY *get_database_body_data_from_database_name(char *name)
 		if (!stricmp(body_data->object_3d_shape_name, name))
 			return body_data;
 	}
+
 	return NULL;
 }
 
@@ -395,6 +397,7 @@ DATABASE_BODY *get_database_body_data_from_sub_object_id(OBJECT_3D_ID_BITS sub_o
 			&& body_data->sub_object_id.index == sub_object_id.index)
 			return body_data;
 	}
+
 	return NULL;
 }
 
@@ -478,6 +481,7 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	best_x_scale = 0.0f;
 	best_y_scale = 0.0f;
 	best_z_scale = 0.0f;
+
 	for (list_element = new_body_database->first_element; list_element; list_element = list_element->next)
 	{
 		float body_width;
@@ -527,6 +531,7 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 			}
 		}
 	}
+
 	/* source uncertain (docs/uncertain-matches.md): a test of the best ratio that leaves no code */
 	if (best_ratio < 0.5f)
 		unused = 0.0f;
@@ -562,6 +567,7 @@ void calculate_body_dimensions_from_collision_spheres(DATABASE_BODY *body_data)
 	min_z = 0.0f;
 	max_z = 0.0f;
 	symmetric = 1;
+
 	for (sphere = body_data->collision_sphere_list; sphere; sphere = sphere->next)
 	{
 		float low_x;
@@ -593,6 +599,7 @@ void calculate_body_dimensions_from_collision_spheres(DATABASE_BODY *body_data)
 		if (high_z > max_z)
 			max_z = high_z;
 	}
+
 	if (symmetric)
 		min_x = -max_x;
 	x = max_x - min_x;

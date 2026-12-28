@@ -210,6 +210,7 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 			*text = 0;
 		if (!line[0])
 			continue;
+
 		for (loop = 0; loop < number_of_particle_effect_commands; loop++)
 		{
 			if (!strncmp(particle_effect_commands[loop].name, line, strlen(particle_effect_commands[loop].name)))
@@ -218,6 +219,7 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 				break;
 			}
 		}
+
 		if (loop == number_of_particle_effect_commands)
 		{
 #line 402 "\modules5\effects\parteff.c"
@@ -225,6 +227,7 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 		}
 	}
 	safe_memory_file_close(particle_mem_pool, file);
+
 	for (property = 0; property < number_of_particle_effect_properties; property++)
 	{
 		unsigned int properties = *(unsigned int *)&particle_effect_properties;
@@ -235,6 +238,7 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("ERROR IN PARTICLE EFFECT SCRIPT (%s) - Missing mandatory property (%s)", particle_effect_file_name, particle_effect_property_names[property].name);
 		}
 	}
+
 	type.index = number_of_particle_effects++;
 	return type;
 }
@@ -254,6 +258,7 @@ PARTICLE_TYPE get_particle_effect_type(char *name)
 			return type;
 		}
 	}
+
 	type.valid = 0;
 	return type;
 }

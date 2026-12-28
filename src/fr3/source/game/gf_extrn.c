@@ -172,8 +172,10 @@ void gameflow_pause_race(int player_index)
 	update_sound_system();
 	set_linked_list_system_allowed_to_traverse_flag(1);
 	number_of_players = get_gameflow_number_of_players();
+
 	for (loop = 0; loop < number_of_players; loop++)
 		set_controller_vibration(loop, 0);
+
 	((SESSION_ENTITY *)session->data)->ingame_paused_flag = 1;
 }
 
@@ -192,6 +194,7 @@ void gameflow_unpause_race_for_exit(void)
 	else
 		gameflow_unpause_local_race();
 	number_of_players = get_gameflow_number_of_players();
+
 	for (loop = 0; loop < number_of_players; loop++)
 		set_controller_vibration(loop, 1);
 }
@@ -276,6 +279,7 @@ void gameflow_pause_network_race(int local)
 		if (player_index == 0)
 			break;
 	}
+
 	if (car)
 	{
 		int paused = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
@@ -314,6 +318,7 @@ void gameflow_unpause_network_race(void)
 		if (player_index == 0)
 			break;
 	}
+
 	if (!car)
 		return;
 	((SESSION_ENTITY *)session->data)->ingame_paused_flag = 0;

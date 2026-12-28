@@ -263,9 +263,11 @@ void draw_texture_graphic_function(float x1, float y1, float x2, float y2, int r
 			error_printf("Unable to set texture palette index: %s", get_dx_error_name(result));
 		}
 	}
+
 	for (texture_y = 0; texture_y < graphic->number_of_textures_high; texture_y++)
 	{
 		x = start_x;
+
 		for (texture_x = 0; texture_x < graphic->number_of_textures_wide; texture_x++)
 		{
 			int or_code;
@@ -353,8 +355,10 @@ void draw_texture_graphic_function(float x1, float y1, float x2, float y2, int r
 			texture_index++;
 			x += dx;
 		}
+
 		y += dy;
 	}
+
 	set_d3d_render_state(D3DRS_CULLMODE, D3DCULL_CCW);
 }
 
@@ -733,6 +737,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	graphic->number_of_textures = graphic->number_of_textures_wide * graphic->number_of_textures_high;
 	graphic->textures = safe_malloc_aligned_memory(graphic->pool, graphic->number_of_textures * sizeof(TEXTURE_GRAPHIC_TEXTURE), 0);
 	texture_index = 0;
+
 	for (y_index = 0; y_index < graphic->number_of_textures_high; y_index++)
 	{
 		for (x_index = 0; x_index < graphic->number_of_textures_wide; x_index++)
@@ -763,9 +768,11 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			texture_index++;
 		}
 	}
+
 	set_active_screen(graphic->textures[0].texture);
 	lines = safe_malloc_aligned_memory(graphic->pool, graphic->number_of_textures * sizeof(unsigned char *), 0);
 	pitches = safe_malloc_aligned_memory(graphic->pool, graphic->number_of_textures * sizeof(int), 0);
+
 	for (i = 0; i < graphic->number_of_textures; i++)
 	{
 		if (!lock_screen(graphic->textures[i].texture, 0))
@@ -777,6 +784,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 		lines[i] = get_screen_data(graphic->textures[i].texture);
 		pitches[i] = get_screen_pitch(graphic->textures[i].texture);
 	}
+
 	if (number_of_channels == 1)
 	{
 		ptr = data;
@@ -785,6 +793,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					int tile;
@@ -809,6 +818,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr++;
 					pixels[pixel_x] = red | green | blue;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -818,6 +828,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					unsigned int red;
@@ -842,6 +853,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr++;
 					pixels[pixel_x] = red | green | blue;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -855,6 +867,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					unsigned int red;
@@ -883,6 +896,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr += 2;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -892,6 +906,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					unsigned int red;
@@ -920,6 +935,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr += 2;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -933,6 +949,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					int tile;
@@ -957,6 +974,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr += 3;
 					pixels[pixel_x] = red | green | blue;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -966,6 +984,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					int tile;
@@ -990,6 +1009,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr += 3;
 					pixels[pixel_x] = red | green | blue;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -1003,6 +1023,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					int tile;
@@ -1031,6 +1052,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr += 4;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -1040,6 +1062,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			for (y = 0; y < height; y++)
 			{
 				line = graphic->number_of_textures_wide * (y >> y_shift);
+
 				for (x = 0; x < width; x++)
 				{
 					int tile;
@@ -1068,6 +1091,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 					ptr += 4;
 					pixels[pixel_x] = red | green | blue | alpha;
 				}
+
 				for (i = 0; i < graphic->number_of_textures_wide; i++)
 					lines[line + i] += pitches[line + i];
 			}
@@ -1079,8 +1103,10 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to load a texture graphic: %s with %d channels", graphic->filename, number_of_channels);
 	}
+
 	for (i = 0; i < graphic->number_of_textures; i++)
 		unlock_screen(graphic->textures[i].texture, 0);
+
 	safe_free(graphic->pool, lines);
 	safe_free(graphic->pool, pitches);
 	set_active_screen(old_screen);
@@ -1115,6 +1141,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 	graphic->number_of_textures = graphic->number_of_textures_wide * graphic->number_of_textures_high;
 	graphic->textures = safe_malloc_aligned_memory(graphic->pool, graphic->number_of_textures * sizeof(TEXTURE_GRAPHIC_TEXTURE), 0);
 	texture_index = 0;
+
 	for (y = 0; y < graphic->number_of_textures_high; y++)
 	{
 		float remaining_height;
@@ -1144,6 +1171,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 			texture_index++;
 		}
 	}
+
 	if (graphic->paletted)
 	{
 		data = ALIGN_POINTER(data);
@@ -1151,6 +1179,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 		memcpy(graphic->palette, data, 0x400);
 		data += 0x400;
 		texture_index = 0;
+
 		for (y = 0; y < graphic->number_of_textures_high; y++)
 		{
 			int row;
@@ -1168,12 +1197,14 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 
 					destination = get_screen_data(graphic->textures[texture_index].texture);
 					pitch = get_screen_pitch(graphic->textures[texture_index].texture);
+
 					for (row = 0; row < graphic->texture_height; row++)
 					{
 						memcpy(destination, data, graphic->texture_width);
 						destination += pitch;
 						data += graphic->texture_width;
 					}
+
 					unlock_screen(graphic->textures[texture_index].texture, 0);
 				}
 				else
@@ -1196,6 +1227,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 			if (!d3d.compressed_textures)
 				pixels = safe_malloc_aligned_memory(graphic->pool, graphic->texture_width * graphic->texture_height * 4, 0);
 			texture_index = 0;
+
 			for (y = 0; y < graphic->number_of_textures_high; y++)
 			{
 				for (x = 0; x < graphic->number_of_textures_wide; x++)
@@ -1233,6 +1265,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 					texture_index++;
 				}
 			}
+
 			if (pixels)
 				safe_free(graphic->pool, pixels);
 		}
@@ -1240,6 +1273,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 		{
 			size = READ_INT(data);
 			texture_index = 0;
+
 			for (y = 0; y < graphic->number_of_textures_high; y++)
 			{
 				for (x = 0; x < graphic->number_of_textures_wide; x++)
@@ -1275,6 +1309,7 @@ void unload_texture_graphic(TEXTURE_GRAPHIC *graphic)
 			if (graphic->textures[count].texture)
 				destroy_screen(graphic->textures[count].texture);
 		}
+
 		safe_free(graphic->pool, graphic->textures);
 		graphic->textures = NULL;
 		if (graphic->palette)
@@ -1650,6 +1685,7 @@ TEXTURE_GRAPHIC_COLLECTION_ENTRY *find_texture_graphic_collection_entry(TEXTURE_
 		if (strnicmp(name, entry->name, sizeof(entry->name)) == 0)
 			return entry;
 	}
+
 	return NULL;
 }
 

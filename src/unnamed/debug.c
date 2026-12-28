@@ -116,6 +116,7 @@ static void format_debug_line(char *message, char *line)
 
 		sprintf(line, "%s%d: ", error_file, error_line);
 		tabs = 6 - strlen(line) / 3;
+
 		for (i = 0; i < tabs; i++)
 			strcat(line, "\t");
 	}
@@ -124,6 +125,7 @@ static void format_debug_line(char *message, char *line)
 		sprintf(time, "%s ", error_timestamp);
 		strcat(line, time);
 		time_tabs = 4 - strlen(time) / 3;
+
 		for (i = 0; i < time_tabs; i++)
 			strcat(line, "\t");
 	}
@@ -161,6 +163,7 @@ void set_error_location(char *file, int line, int extra)
 	if (*p == '\\')
 		p++;
 	strcpy(error_file, p);
+
 	for (p = error_file; *p; p++)
 	{
 		*p = toupper(*p);
@@ -170,6 +173,7 @@ void set_error_location(char *file, int line, int extra)
 			p[1] = '\0';
 		}
 	}
+
 	error_line = line;
 	error_extra = extra;
 	sprintf(error_timestamp, "%.2f:", system_ticks * 0.01);

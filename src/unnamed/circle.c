@@ -349,6 +349,7 @@ void draw_filled_circle(float x, float y, float radius, int number_of_segments, 
 	specular.a = 0xff;
 	x2 = x;
 	y2 = y + radius;
+
 	for (angle = step; angle < 2.0f * PI; angle += step)
 	{
 		VERTEX *polygon;
@@ -423,6 +424,7 @@ void draw_circle(float x, float y, float radius, int number_of_segments, RGB_COL
 	specular.a = 0xff;
 	x2 = x;
 	y2 = y + radius;
+
 	for (angle = step; angle < 2.0f * PI; angle += step)
 	{
 		VERTEX *polygon;
@@ -524,6 +526,7 @@ void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float st
 	sweep = CLAMP(sweep, 0.0f, 2.0f * PI);
 	number_of_steps = (int)(float)floor(sweep / step);
 	first_step = (int)(float)floor((offset + 1.5f * PI) / step);
+
 	for (i = 0; i < first_step; i++)
 	{
 		ux -= vx * step;
@@ -531,6 +534,7 @@ void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float st
 		vx += ux * step;
 		vy += uy * step;
 	}
+
 	i = 0;
 	do
 	{

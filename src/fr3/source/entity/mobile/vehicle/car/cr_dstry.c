@@ -78,11 +78,13 @@ void destroy_car(ENTITY *en)
 		if (player_car == en)
 			((SESSION_ENTITY *)get_session_entity()->data)->player_cars[player] = NULL;
 	}
+
 	destroy_entity_children(en, LIST_TYPE_GHOST);
 	if (raw->exhaust_particle_emitter)
 	{
 		for (loop = 0; loop < raw->number_of_flares; loop++)
 			particle_emitter_disable(raw->flares[loop]);
+
 		destroy_particle_emitter(raw->exhaust_particle_emitter);
 	}
 	if (raw->boost_particle_emitter)
@@ -121,6 +123,7 @@ void free_car_entity_data(ENTITY *en)
 			raw->wheel_objects[loop].supports = NULL;
 		}
 	}
+
 	if (raw->spoilers)
 	{
 		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->spoilers);

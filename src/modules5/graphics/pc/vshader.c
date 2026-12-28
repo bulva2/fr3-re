@@ -158,6 +158,7 @@ void release_vertex_shaders(void)
 	int loop;
 
 	vertex_shaders_initialised = 0;
+
 	for (loop = 0; loop < number_of_vertex_shaders; loop++)
 	{
 		if (vertex_shaders[loop].shader)
@@ -180,12 +181,16 @@ void load_vertex_shaders(void)
 		}
 		vertex_shaders[loop].shader = load_vertex_shader(vertex_shaders[loop].filename);
 	}
+
 	for (loop = 0; loop < number_of_vertex_declarations; loop++)
 		vertex_declarations[loop].declaration = create_vertex_declaration(vertex_declarations[loop].flags);
+
 	if (!d3d.shaders && d3d.rendered_textures)
 		set_d3d_software_vertex_processing(1);
+
 	for (loop = 0; loop < NUMBER_OF_VERTEX_SHADER_CONSTANTS; loop++)
 		d3d.device->lpVtbl->SetVertexShaderConstantF(d3d.device, loop, (float *)&vertex_shader_constants[loop], 1);
+
 	if (!d3d.shaders && d3d.rendered_textures)
 		set_d3d_software_vertex_processing(0);
 }
@@ -281,6 +286,7 @@ void set_vertex_shader_constants(int first, int count)
 			*(unsigned int *)&vertex_shader_constants_set[first + loop].w = new_w;
 		}
 	}
+
 	if (!unchanged)
 	{
 		long result = d3d.device->lpVtbl->SetVertexShaderConstantF(d3d.device, first, (float *)&vertex_shader_constants[first], count);

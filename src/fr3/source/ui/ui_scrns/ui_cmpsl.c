@@ -341,6 +341,7 @@ void set_competition_select_icons(void)
 	int current = get_gameflow_current_competition_id();
 
 	current_competition = !current ? 0 : current - 1;
+
 	for (element = get_competition_database()->first_element; element; element = element->next)
 	{
 		DATABASE_COMPETITION *competition = (DATABASE_COMPETITION *)(element + 1);
@@ -481,6 +482,7 @@ void competition_select_draw_function(UI_OBJECT *obj, int arg)
 	locked_colour.b = 0x66;
 	locked_colour.a = 0xff;
 	thickness = get_screen_height(main_screen) * LINE_THICKNESS;
+
 	for (i = 0; i < NUM_COMPETITIONS; i++)
 	{
 		for (j = 0; j < 2; j++)

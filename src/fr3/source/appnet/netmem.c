@@ -50,6 +50,7 @@ NETWORK_RACE_MACHINE *add_network_race_machine(NETWORK_MACHINE *network_machine,
 	for (machine = network_race_machines; machine; machine = machine->next)
 		if (network_machine == machine->machine)
 			return 0;
+
 	machine = safe_malloc_aligned_memory(get_game_memory_pool(0x17), sizeof(NETWORK_RACE_MACHINE), 0);
 	memset(machine, 0, sizeof(NETWORK_RACE_MACHINE));
 	machine->state = 5;
@@ -110,6 +111,7 @@ NETWORK_RACE_MACHINE *get_network_race_machine_from_id(int id)
 	for (machine = network_race_machines; machine; machine = machine->next)
 		if (id == machine->machine->id)
 			break;
+
 	return machine;
 }
 
@@ -121,6 +123,7 @@ NETWORK_RACE_MACHINE *find_network_race_machine(NETWORK_MACHINE *network_machine
 	for (machine = network_race_machines; machine; machine = machine->next)
 		if (network_machine == machine->machine)
 			break;
+
 	return machine;
 }
 
@@ -250,6 +253,7 @@ int all_network_race_clients_in_state(int state)
 	for (machine = network_race_machines; machine; machine = machine->next)
 		if (state == machine->state && !machine->is_server)
 			count++;
+
 	if (count && count == number_of_network_race_machines - 1)
 		return 1;
 	return 0;
@@ -285,6 +289,7 @@ int get_network_race_clients_received(int *received)
 			if (machine->variables_received)
 				count++;
 		}
+
 	*received = count;
 	return count == ready;
 }
@@ -323,6 +328,7 @@ void reset_network_race_machine_states(void)
 	NETWORK_RACE_MACHINE *machine;
 
 	get_gameflow_next_race_setup();
+
 	for (machine = network_race_machines; machine; machine = machine->next)
 	{
 		machine->car_id = -1;
@@ -330,5 +336,6 @@ void reset_network_race_machine_states(void)
 		if (machine->state == 3)
 			machine->state = 5;
 	}
+
 	set_local_network_race_machine_state(5);
 }

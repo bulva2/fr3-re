@@ -38,6 +38,7 @@ void initialise_ui_freq_screens(void)
 	freq_test_screen = get_ui_object(freq_screen, L"TESTSCREEN");
 	fn_set_ui_object_draw_function[freq_test_screen->type](freq_test_screen, freq_test_screen_draw_function);
 	freq_timer = get_ui_object(freq_screen, L"TESTSCREENTIMER");
+
 	for (i = 1; i < NUM_FREQ_BUTTONS; i++)
 	{
 		safe_swprintf(name, 32, L"BUTTON%d", i);

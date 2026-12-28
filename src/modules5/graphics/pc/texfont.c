@@ -182,6 +182,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	new_font->font_source_weight = weight;
 	new_font->font_italics = italics;
 	new_font->font_style = font_style;
+
 	for (character_count = 0; character_count < FONT_CHARACTER_HASH_TABLE_SIZE; character_count++)
 		new_font->character_hash_table[character_count] = NULL;
 
@@ -193,6 +194,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 
 		number_of_fonts = file_size(font_header_filename) / sizeof(FONT_DATABASE_HEADER);
 		headers = load_file_to_memory(font_system_memory_pool, font_header_filename, NULL, 0, 0);
+
 		for (count = 0; count < number_of_fonts; count++)
 		{
 			if (!stricmp(headers[count].typename, typename) && headers[count].font_source_height == height &&
@@ -205,6 +207,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 				break;
 			}
 		}
+
 		free_file_memory(font_system_memory_pool, headers);
 	}
 	if (!found)
@@ -255,6 +258,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	colour.g = 0xff;
 	colour.b = 0xff;
 	colour.a = 0;
+
 	for (count = 0; count < number_of_screens; count++)
 	{
 		new_font->screens[count] = create_texture_screen(texture_width, texture_height, TEXTURE_FORMAT_RGBA, 0);
@@ -266,6 +270,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	y = 0;
 	screen_index = 0;
 	safe_fseek(data_file, headers[font_offset].graphic_data_offset, SEEK_SET);
+
 	for (character_count = 0; character_count < number_of_characters; character_count++)
 	{
 		float u;
@@ -307,6 +312,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 			screen = new_font->screens[screen_index];
 			set_active_screen(screen);
 			lock_screen(active_screen, 0);
+
 			for (character_y = 0; character_y < character_height; character_y++)
 			{
 				for (character_x = 0; character_x < character_width; character_x++)
@@ -339,6 +345,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 					put_pixel_colour(x + character_x, y + character_y, colour);
 				}
 			}
+
 			unlock_screen(active_screen, 0);
 		}
 		u = (float)x / (float)texture_width;
@@ -373,6 +380,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 			}
 		}
 	}
+
 	set_active_screen(previous_screen);
 	free_file_memory(font_system_memory_pool, headers);
 	safe_fclose(data_file);
@@ -533,6 +541,7 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 			set_d3d_sampler_state(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
 		}
 		set_d3d_sampler_state(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+
 		for (loop_string = wcslen(text); loop_string > 0; loop_string--)
 		{
 			VECTOR position;
@@ -601,6 +610,7 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 			current_text_length += scale_x_to_screen(character->abcA + character->abcB + character->abcC + get_kerning_offset(text_ptr));
 			text_ptr++;
 		}
+
 		return current_text_length;
 	}
 	return 0;
@@ -692,8 +702,10 @@ void create_font(char *typename, int font_style, int width, int height, float we
 	ABC abc;
 
 	font_weight = weight * 1000.0f;
+
 	for (loop = 0; loop < (int)strlen(typename); loop++)
 		wide_typename[loop] = typename[loop];
+
 	wide_typename[loop] = 0;
 
 	safe_strcpy(header.typename, sizeof(header.typename), typename);
@@ -722,6 +734,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 				return;
 			}
 		}
+
 		free_file_memory(font_system_memory_pool, headers);
 		file_size(font_header_filename);
 		header.kerning_data_offset = file_size(font_data_filename);
@@ -767,6 +780,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 
 	maximum_width = 0;
 	maximum_height = 0;
+
 	for (loop = 0; loop < font_character_set_size; loop++)
 	{
 		int character_width;
@@ -820,6 +834,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 						break;
 					}
 				}
+
 				if (x_offset >= character_width)
 				{
 					x_offset = 1;
@@ -830,6 +845,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			}
 			x_offset--;
 			x_offset = -x_offset;
+
 			for (row = 0; row < character_height; row++)
 			{
 				image_y = row + y_offset;
@@ -851,6 +867,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 					}
 				}
 			}
+
 			if (font_style == FONT_STYLE_OUTLINE)
 			{
 				IMAGE_FILTER filter;
@@ -913,6 +930,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 			}
 			maximum_width = MAX(maximum_width, character_width);
 			maximum_height = MAX(maximum_height, character_height);
+
 			for (y = 0; y < character_height; y++)
 			{
 				for (x = 0; x < character_width; x++)

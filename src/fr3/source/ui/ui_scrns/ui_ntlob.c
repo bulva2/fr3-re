@@ -246,6 +246,7 @@ void ui_net_lobby_draw_lines(UI_OBJECT *obj, int arg)
 	colour.b = 0;
 	colour.a = 50;
 	thickness = get_screen_height(main_screen) * 0.001041f;
+
 	for (i = 0; i < NUMBER_OF_LOBBY_PLAYERS; i++)
 		draw_thick_line(0.0f, ui_net_lobby_line_y[i], width, ui_net_lobby_line_y[i], colour, thickness);
 }
@@ -277,6 +278,7 @@ void ui_net_lobby_position_player_bars(void)
 	obj = get_ui_object(ui_net_lobby_screen, L"PLAYER_INFO_BAR_1");
 	line = 1;
 	y = fn_get_ui_object_virtual_y_end[obj->type](obj);
+
 	for (i = 0; i < NUMBER_OF_LOBBY_PLAYERS; i++)
 	{
 		safe_swprintf(name, 64, L"PLAYER_INFO_BAR_%d", i + 1);
@@ -287,6 +289,7 @@ void ui_net_lobby_position_player_bars(void)
 			ui_net_lobby_line_y[line++] = get_screen_height(main_screen) * y;
 		ui_net_lobby_set_player_number(i);
 	}
+
 	ui_net_lobby_hide_communicator_icons();
 }
 
@@ -315,13 +318,18 @@ void ui_net_lobby_update(void)
 		return;
 	ui_net_lobby_clear_info();
 	ui_net_lobby_update_info();
+
 	for (i = 0; i < NUMBER_OF_LOBBY_PLAYERS; i++)
 		ui_net_lobby_clear_player_bar(i);
+
 	count = get_network_session_maximum_players(ui_net_lobby_session);
+
 	for (i = 0; i < count; i++)
 		ui_net_lobby_set_player_number_drawable(i, 1);
+
 	number = get_network_session_player_count(ui_net_lobby_session);
 	player = get_network_session_first_player(ui_net_lobby_session);
+
 	for (i = 0; i < number; i++)
 	{
 		ui_net_lobby_update_player_bar(i, player);

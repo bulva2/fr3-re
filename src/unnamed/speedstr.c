@@ -220,18 +220,21 @@ void draw_speed_streaks(float x1, float y1, float x2, float y2, float centre_x, 
 	y_step = height * (1.0f / STREAKS_DOWN);
 	length = width * 0.125f;
 	streak = 0;
+
 	for (i = 0; i < STREAKS_ACROSS; i++)
 	{
 		x = i * x_step;
 		x_end = x + x_step;
 		draw_speed_streak(streak++, x, y1, x_end, y1, centre_x, centre_y, centre_colour, colour, strength, length);
 	}
+
 	for (i = 0; i < STREAKS_DOWN; i++)
 	{
 		y = i * y_step;
 		y_end = y + y_step;
 		draw_speed_streak(streak++, x2, y, x2, y_end, centre_x, centre_y, centre_colour, colour, strength, length);
 	}
+
 	for (i = 0; i < STREAKS_ACROSS; i++)
 	{
 		float middle = 6.0f;
@@ -242,6 +245,7 @@ void draw_speed_streaks(float x1, float y1, float x2, float y2, float centre_x, 
 		x_end = x + x_step;
 		draw_speed_streak(streak++, x, y2, x_end, y2, centre_x, centre_y, centre_colour, colour, strength * fade, length);
 	}
+
 	for (i = 0; i < STREAKS_DOWN; i++)
 	{
 		y = i * y_step;

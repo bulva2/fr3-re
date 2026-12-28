@@ -107,6 +107,7 @@ void initialise_track_map(float x, float y)
 	width = track_map_screen_width * TRACK_MAP_WIDTH;
 	width /= 640.0f;
 	more = 1;
+
 	for (track_map_number_of_points = 0; more; track_map_number_of_points++)
 	{
 		float *p;
@@ -135,6 +136,7 @@ void initialise_track_map(float x, float y)
 		track_map_point_data[track_map_number_of_points].z = width;
 		track_map_point_data[track_map_number_of_points].w = 1.0f;
 	}
+
 	point_x = track_map_point_data[0].x;
 	point_y = track_map_point_data[0].y;
 	start_width = SCREEN_X(START_LINE_SIZE);
@@ -169,6 +171,7 @@ void get_track_map_extents(float *min_x, float *min_y, float *max_x, float *max_
 	map_scale = scale * TRACK_MAP_SCALE;
 	more = 1;
 	first = 1;
+
 	for (loop = 0; more; loop++)
 	{
 		float minus_scale;
@@ -209,6 +212,7 @@ void get_track_map_extents(float *min_x, float *min_y, float *max_x, float *max_
 		else if (y > largest_y)
 			largest_y = y;
 	}
+
 	*min_x = smallest_x;
 	*min_y = smallest_y;
 	*max_x = largest_x;
@@ -228,11 +232,13 @@ void set_track_map_position(float x, float y)
 
 	old_x = SCREEN_X(track_map_x);
 	old_y = SCREEN_Y(track_map_y);
+
 	for (loop = 0; loop < track_map_number_of_points; loop++)
 	{
 		track_map_point_data[loop].x = track_map_point_data[loop].x - old_x + new_x;
 		track_map_point_data[loop].y = track_map_point_data[loop].y - old_y + new_y;
 	}
+
 	start_x = track_map_point_data[0].x;
 	start_y = track_map_point_data[0].y;
 	track_map_start_x1 = start_x - SCREEN_X(START_LINE_SIZE);

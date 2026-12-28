@@ -68,6 +68,7 @@ void initialise_ui_net_search_options_screens(void)
 	fn_set_ui_object_notify_on[net_search_options_screen->type](net_search_options_screen, 3);
 	fn_set_ui_object_function[net_search_options_screen->type](net_search_options_screen, net_search_options_screen_notify_function);
 	fn_set_ui_object_draw_function[net_search_options_screen->type](net_search_options_screen, net_search_options_draw_function);
+
 	for (i = 1; i < NUM_SEARCH_OPTIONS; i++)
 	{
 		net_search_options_button[i] = get_ui_object(net_search_options_screen, net_search_options_names[i]);
@@ -88,6 +89,7 @@ void initialise_ui_net_search_options_screens(void)
 			fn_set_ui_object_text[net_search_options_button[i]->type](net_search_options_button[i], net_search_options_names[i]);
 		}
 	}
+
 	net_search_options_track_database = get_track_database();
 	net_search_options_track = 0;
 	net_search_options_car_database = get_car_database();

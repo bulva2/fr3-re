@@ -119,6 +119,7 @@ void destroy_d3d_buffer_slots(void)
 
 	if (!d3d.device)
 		return;
+
 	for (i = 0; i < 128; i++)
 	{
 		if (triangle_slots[i].vertex_data)
@@ -137,6 +138,7 @@ void destroy_d3d_buffer_slots(void)
 		triangle_slots[i].vertex_count = 0;
 		triangle_slots[i].index_count = 0;
 	}
+
 	for (i = 0; i < 128; i++)
 	{
 		if (point_slots[i].vertex_data)
@@ -155,6 +157,7 @@ void destroy_d3d_buffer_slots(void)
 		point_slots[i].vertex_count = 0;
 		point_slots[i].index_count = 0;
 	}
+
 	for (i = 0; i < 16; i++)
 	{
 		if (line_slots[i].vertices)
@@ -170,6 +173,7 @@ void destroy_d3d_buffer_slots(void)
 		line_slots[i].vertex_count = 0;
 		line_slots[i].index_count = 0;
 	}
+
 	if (unused_vertex_buffer)
 	{
 		release_d3d_vertex_buffer(unused_vertex_buffer);
@@ -194,6 +198,7 @@ void create_d3d_buffer_slots(void)
 		triangle_slots[i].vertex_count = 0;
 		triangle_slots[i].index_count = 0;
 	}
+
 	for (i = 0; i < 128; i++)
 	{
 		point_slots[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
@@ -204,6 +209,7 @@ void create_d3d_buffer_slots(void)
 		point_slots[i].vertex_count = 0;
 		point_slots[i].index_count = 0;
 	}
+
 	for (i = 0; i < 16; i++)
 	{
 		line_slots[i].indices = create_d3d_index_buffer(index_length, 8, 0x65, 1);
@@ -214,6 +220,7 @@ void create_d3d_buffer_slots(void)
 		line_slots[i].vertex_count = 0;
 		line_slots[i].index_count = 0;
 	}
+
 	unused_vertex_buffer = create_d3d_vertex_buffer(vertex_length, 8, 0x1c4, 1);
 	triangle_slot = 0;
 	line_slot = 0;
@@ -305,8 +312,10 @@ void swap_d3d_triangle_slot_priorities(void)
 		second = 0;
 		d3d_triangle_slot_halves_swapped = 0;
 	}
+
 	for (i = 0; i < 64; i++)
 		triangle_slots[i].priority = first;
+
 	for (; i < 128; i++)
 		triangle_slots[i].priority = second;
 }

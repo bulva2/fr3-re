@@ -161,6 +161,7 @@ void initialise_track_database(void)
 						current_track->difficulty_data[0][difficulty] = 0.0f;
 						current_track->difficulty_data[1][difficulty] = 0.0f;
 					}
+
 					break;
 				}
 				case FILE_TAG_ICON_FILENAME:
@@ -249,6 +250,7 @@ int check_valid_track_name(char *track_name)
 		if (!stricmp(current_track->name, track_name))
 			return_value = 1;
 	}
+
 	return return_value;
 }
 
@@ -263,6 +265,7 @@ DATABASE_TRACK *get_database_track_data(char *name)
 		if (!stricmp(track_data->name, name))
 			return track_data;
 	}
+
 	return NULL;
 }
 
@@ -284,16 +287,19 @@ void initialise_track_surface_database(void)
 		return;
 	}
 	total = 0;
+
 	for (count = 0; count < db->number_of_system_textures; count++)
 	{
 		if (get_track_surface_texture_type(db->system_texture_names[count]) != TRACK_SURFACE_UNKNOWN)
 			total++;
 	}
+
 	track_surface_database.number_of_entries = total;
 	track_surface_database.texture_surface = safe_malloc_aligned_memory(get_game_memory_pool(TRACK_MEMORY_POOL),
 		track_surface_database.number_of_entries * sizeof(TEXTURE_SURFACE_STRUCT), 0);
 	memset(track_surface_database.texture_surface, 0, track_surface_database.number_of_entries * sizeof(TEXTURE_SURFACE_STRUCT));
 	total = 0;
+
 	for (count = 0; count < db->number_of_system_textures; count++)
 	{
 		int type = get_track_surface_texture_type(db->system_texture_names[count]);
@@ -325,6 +331,7 @@ int get_track_surface_texture_type(char *texture_name)
 			}
 		}
 	}
+
 	return count_match;
 }
 

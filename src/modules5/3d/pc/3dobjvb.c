@@ -187,6 +187,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 		streams[loop].sort_surfaces = 0;
 		streams[loop].current_buffer = 0;
 		streams[loop].number_of_buffers = 1;
+
 		for (loop2 = 0; loop2 < MAX_BUFFERS_PER_STREAM; loop2++)
 		{
 			streams[loop].buffers[loop2].total_indices = 0;
@@ -197,6 +198,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 			streams[loop].buffers[loop2].head = NULL;
 			streams[loop].buffers[loop2].tail = NULL;
 		}
+
 		streams[loop].index_format = D3DFMT_INDEX16;
 		streams[loop].vertex_format = 0;
 		streams[loop].index_buffer = NULL;
@@ -206,6 +208,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 		streams[loop].index_ptr = NULL;
 		streams[loop].vertex_ptr = NULL;
 	}
+
 	switch (get_renderer_type())
 	{
 		case 1:
@@ -242,6 +245,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 	number_of_vb_triangles = 0;
 	number_of_keys = 0;
 	links = safe_malloc_aligned_memory(pool, database->total_number_of_raw_3d_objects * sizeof(GEOMETRY_LINK), 0);
+
 	for (loop = 0; loop < database->total_number_of_raw_3d_objects; loop++)
 	{
 		links[loop].geometry = &database->geometry[loop];
@@ -254,8 +258,10 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 		database->geometry[loop].index_buffer = NULL;
 		database->geometry[loop].vertex_buffer = NULL;
 	}
+
 	if (!number_of_keys)
 		number_of_keys++;
+
 	for (loop = 0; loop < database->total_number_of_raw_3d_objects; loop++)
 	{
 		stream = &streams[0] + get_geometry_stream_type(&database->geometry[loop]);
@@ -275,6 +281,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 			stream->buffers[stream->current_buffer].total_vertices += number_of_vertices;
 		}
 	}
+
 	for (loop = 0; loop < NUMBER_OF_VERTEX_STREAMS; loop++)
 	{
 		stream = &streams[loop];
@@ -285,6 +292,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 		stream->vertex_buffer = NULL;
 		stream->index_ptr = NULL;
 		stream->vertex_ptr = NULL;
+
 		for (loop2 = 0; loop2 < stream->number_of_buffers; loop2++)
 		{
 			stream->current_buffer = loop2;
@@ -354,6 +362,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 			}
 		}
 	}
+
 	if (links)
 		safe_free(pool, links);
 	set_d3d_indices(NULL, 0);
@@ -444,6 +453,7 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INF
 	set_d3d_stream(0, NULL, 0);
 	number_of_index_buffers = 0;
 	number_of_vertex_buffers = 0;
+
 	for (loop = database->total_number_of_raw_3d_objects - 1; loop >= 0; loop--)
 	{
 		OBJECT_3D *geometry = &database->geometry[loop];
@@ -451,6 +461,7 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INF
 		if (geometry->index_buffer)
 		{
 			found = 0;
+
 			for (loop2 = 0; loop2 < number_of_index_buffers; loop2++)
 			{
 				if (index_buffers[loop2] == geometry->index_buffer)
@@ -459,12 +470,14 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INF
 					break;
 				}
 			}
+
 			if (!found)
 				index_buffers[number_of_index_buffers++] = geometry->index_buffer;
 		}
 		if (geometry->vertex_buffer)
 		{
 			found = 0;
+
 			for (loop2 = 0; loop2 < number_of_vertex_buffers; loop2++)
 			{
 				if (vertex_buffers[loop2] == geometry->vertex_buffer)
@@ -473,14 +486,17 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INF
 					break;
 				}
 			}
+
 			if (!found)
 				vertex_buffers[number_of_vertex_buffers++] = geometry->vertex_buffer;
 		}
 		geometry->index_buffer = NULL;
 		geometry->vertex_buffer = NULL;
 	}
+
 	for (loop = 0; loop < number_of_index_buffers; loop++)
 		release_d3d_index_buffer(index_buffers[loop]);
+
 	for (loop = 0; loop < number_of_vertex_buffers; loop++)
 		release_d3d_vertex_buffer(vertex_buffers[loop]);
 }
@@ -522,16 +538,19 @@ int add_geometry_surface_keys(OBJECT_3D *geometry, SURFACE_KEY *keys, int number
 		if (loop == 1)
 			surfaces = &geometry->translucent;
 		current_object_3d_surface = surfaces->surfaces;
+
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
 			read_object_3d_surface_header(current_object_3d_surface);
 			found = 0;
 			get_surface_key(&key, current_object_3d_surface);
+
 			for (key_loop = 0; key_loop < number_of_keys; key_loop++)
 			{
 				if (memcmp(&keys[key_loop], &key, sizeof(SURFACE_KEY)) == 0)
 					found = 1;
 			}
+
 			if (!found)
 				{
 					keys[number_of_keys] = key;
@@ -540,6 +559,7 @@ int add_geometry_surface_keys(OBJECT_3D *geometry, SURFACE_KEY *keys, int number
 			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
+
 	return number_of_keys;
 }
 
@@ -558,6 +578,7 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_o
 
 	total_indices = 0;
 	total_vertices = 0;
+
 	for (loop = 0; loop < 2; loop++)
 	{
 		surfaces = &geometry->opaque;
@@ -565,6 +586,7 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_o
 			surfaces = &geometry->translucent;
 		current_object_3d_faces = surfaces->indices;
 		current_object_3d_surface = surfaces->surfaces;
+
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
 			check_surface_points();
@@ -587,6 +609,7 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *number_o
 			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
+
 	*number_of_indices = total_indices;
 	*number_of_vertices = total_vertices;
 }
@@ -608,6 +631,7 @@ int strips_to_triangle_list(unsigned short *indices, int number_of_indices, int 
 		current_object_3d_strip_data = current_object_3d_faces + 1;
 		a = current_object_3d_strip_data[0];
 		b = current_object_3d_strip_data[1];
+
 		for (loop = 0; loop < *current_object_3d_faces - 2; loop++)
 		{
 			c = current_object_3d_strip_data[loop + 2];
@@ -636,8 +660,10 @@ int strips_to_triangle_list(unsigned short *indices, int number_of_indices, int 
 			a = b;
 			b = c;
 		}
+
 		current_object_3d_faces += *current_object_3d_faces + 1;
 	}
+
 	return number_of_indices;
 }
 
@@ -654,18 +680,22 @@ void check_surface_points(void)
 
 	strips = current_object_3d_faces;
 	memset(used, 0, sizeof(used));
+
 	for (strip_loop = 0; strip_loop < current_object_3d_surface->number_of_strips; strip_loop++)
 	{
 		current_object_3d_strip_data = current_object_3d_faces + 1;
+
 		for (loop = 0; loop < *current_object_3d_faces; loop++)
 		{
 			int index = current_object_3d_strip_data[loop];
 
 			used[index] = 1;
 		}
+
 		length = *current_object_3d_faces;
 		current_object_3d_faces += length + 1;
 	}
+
 	for (point = 0; point < current_object_3d_surface->number_of_points; point++)
 	{
 		if (!used[point])
@@ -675,6 +705,7 @@ void check_surface_points(void)
 			error_printf("Surface point not referenced");
 		}
 	}
+
 	current_object_3d_faces = strips;
 }
 
@@ -917,6 +948,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *nu
 	*number_of_vertices = 0;
 	first_vertex = stream->buffers[stream->current_buffer].vertices;
 	first_index = stream->buffers[stream->current_buffer].indices;
+
 	for (loop = 0; loop < 2; loop++)
 	{
 		surfaces = &geometry->opaque;
@@ -925,6 +957,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *nu
 		current_object_3d_faces = surfaces->indices;
 		current_object_3d_surface = surfaces->surfaces;
 		points = surfaces->points_data;
+
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
 			use_surface = 1;
@@ -942,6 +975,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *nu
 			{
 				surface_vertices = current_object_3d_surface->number_of_points;
 				vertices = stream->vertex_ptr + get_vertex_size(stream->type) * first_vertex;
+
 				for (vertex_loop = 0; vertex_loop < surface_vertices; vertex_loop++)
 				{
 					element = get_vertex_element(vertices, stream->type, VERTEX_ELEMENT_POSITION, vertex_loop);
@@ -1009,6 +1043,7 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D *geometry, int *nu
 							break;
 					}
 				}
+
 				surface_indices = strips_to_triangle_list(stream->index_ptr, 0, first_index, first_vertex);
 				current_object_3d_surface->first_vertex = first_vertex;
 				current_object_3d_surface->number_of_vertices = surface_vertices;

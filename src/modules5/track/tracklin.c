@@ -129,6 +129,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 	racing_line_number_of_segments = spline_total_length * 0.1f;
 	racing_line_segment_length = spline_total_length / racing_line_number_of_segments;
 	racing_line_segments = safe_malloc_aligned_memory(racing_line_memory_pool, racing_line_number_of_segments * sizeof(RACING_LINE_SEGMENT), 0);
+
 	for (count = 0; count < racing_line_number_of_segments; count++)
 	{
 		VECTOR normal;
@@ -140,7 +141,9 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 		racing_line_segments[count].z = position.z;
 		get_3d_ground_elevation(position, 0, &racing_line_segments[count].y, &normal, NULL);
 	}
+
 	total_number_of_point_pairs = 0;
+
 	for (count = 0; count < racing_line_number_of_segments; count++)
 	{
 		VECTOR end_position;
@@ -193,6 +196,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 			interpolant = (float)count / racing_line_number_of_segments;
 			interpolant_increment = 1.0f / racing_line_number_of_segments;
 			interpolant_increment /= racing_line_segments[count].number_of_point_pairs;
+
 			for (sub_division_index = 0; sub_division_index < racing_line_segments[count].number_of_point_pairs; sub_division_index++)
 			{
 				VECTOR position;
@@ -214,6 +218,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 				start_position.y = start_y + 0.02f;
 				end_position.y = end_y + 0.02f;
 				interpolant += interpolant_increment;
+
 				for (micro_division = 0; micro_division < NUMBER_OF_MICRO_DIVISIONS; micro_division++)
 				{
 					t = micro_division * 0.05f;
@@ -237,9 +242,11 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 						break;
 					}
 				}
+
 				if (!finished)
 					break;
 			}
+
 			if (!finished)
 			{
 				if (racing_line_segments[count].number_of_point_pairs >= MAXIMUM_NUMBER_OF_POINT_PAIRS)
@@ -250,8 +257,10 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 		} while (!finished);
 		total_number_of_point_pairs += racing_line_segments[count].number_of_point_pairs;
 	}
+
 	racing_line_point_pairs = safe_malloc_aligned_memory(racing_line_memory_pool, total_number_of_point_pairs * sizeof(RACING_LINE_POINT_PAIR), 0);
 	total_number_of_point_pairs = 0;
+
 	for (count = 0; count < racing_line_number_of_segments; count++)
 	{
 		float interpolant_increment;
@@ -266,6 +275,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 		interpolant_increment = 1.0f / racing_line_number_of_segments;
 		racing_line_segments[count].point_pairs = &racing_line_point_pairs[total_number_of_point_pairs];
 		interpolant_increment /= racing_line_segments[count].number_of_point_pairs;
+
 		for (sub_division_index = 0; sub_division_index < racing_line_segments[count].number_of_point_pairs; sub_division_index++)
 		{
 			this_interpolant = CLAMP(interpolant, 0.0f, 1.0f);
@@ -284,6 +294,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 			total_number_of_point_pairs++;
 		}
 	}
+
 	create_racing_line_render_buffers();
 	racing_line_colour.r = 207;
 	racing_line_colour.g = 30;
@@ -378,6 +389,7 @@ void create_racing_line_render_buffers(void)
 	racing_line_index_buffer = create_d3d_index_buffer(size, 8, D3DFMT_INDEX16, 1);
 	index = lock_d3d_index_buffer(racing_line_index_buffer, 0, size, 0);
 	vertex = 0;
+
 	for (loop = 0; loop < racing_line_number_of_segments; loop++)
 	{
 		*index++ = vertex;
@@ -388,6 +400,7 @@ void create_racing_line_render_buffers(void)
 		*index++ = vertex + 1;
 		vertex += 2;
 	}
+
 	unlock_d3d_index_buffer(racing_line_index_buffer);
 }
 
@@ -484,6 +497,7 @@ void draw_track_racing_line(VECTOR *position)
 		}
 		texture_v = 0.0f;
 		texture_v_increment = 4.0f / number_of_point_pairs;
+
 		for (point_pair_index = 0; point_pair_index < number_of_point_pairs && number_of_vertices < racing_line_number_of_segments * 2; point_pair_index++)
 		{
 			RGB_COLOUR colour = get_racing_line_colour(point_pairs, interpolant);
@@ -505,8 +519,10 @@ void draw_track_racing_line(VECTOR *position)
 			number_of_vertices += 2;
 			texture_v += texture_v_increment;
 		}
+
 		segment_index++;
 	}
+
 	unlock_d3d_vertex_buffer(racing_line_vertex_buffer);
 	set_d3d_indices(racing_line_index_buffer, 0);
 	set_d3d_stream(0, racing_line_vertex_buffer, sizeof(RACING_LINE_VERTEX));

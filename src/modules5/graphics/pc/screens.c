@@ -66,6 +66,7 @@ void initialise_screens(void)
 
 	for (i = 0; i < MAX_SCREENS; i++)
 		screens_array[i].loaded = 0;
+
 	add_shutdown_function(deinitialise_screens);
 }
 
@@ -103,6 +104,7 @@ SCREEN *get_free_screen(void)
 		if (!screens_array[i].loaded)
 			return &screens_array[i];
 	}
+
 #line 146 "\modules5\graphics\pc\screens.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	error_printf("Unable to create a free screen");
@@ -192,6 +194,7 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 	one = 1.0f;
 	lock_cube_map_screen(screen, 3, 0);
 	pixels = (RGB_COLOUR *)get_screen_data(screen);
+
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -213,9 +216,11 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
+
 	unlock_cube_map_screen(screen, 3, 0);
 	lock_cube_map_screen(screen, 2, 0);
 	pixels = (RGB_COLOUR *)get_screen_data(screen);
+
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -237,9 +242,11 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
+
 	unlock_cube_map_screen(screen, 2, 0);
 	lock_cube_map_screen(screen, 0, 0);
 	pixels = (RGB_COLOUR *)get_screen_data(screen);
+
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -261,9 +268,11 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
+
 	unlock_cube_map_screen(screen, 0, 0);
 	lock_cube_map_screen(screen, 1, 0);
 	pixels = (RGB_COLOUR *)get_screen_data(screen);
+
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -285,9 +294,11 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
+
 	unlock_cube_map_screen(screen, 1, 0);
 	lock_cube_map_screen(screen, 4, 0);
 	pixels = (RGB_COLOUR *)get_screen_data(screen);
+
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -309,9 +320,11 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
+
 	unlock_cube_map_screen(screen, 4, 0);
 	lock_cube_map_screen(screen, 5, 0);
 	pixels = (RGB_COLOUR *)get_screen_data(screen);
+
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -333,6 +346,7 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
+
 	unlock_cube_map_screen(screen, 5, 0);
 	return screen;
 }
@@ -793,6 +807,7 @@ void draw_3d_texture_rectangle(VECTOR *top_left, VECTOR *bottom_right, VECTOR *d
 	position[0] = *top_left;
 	position[1] = *bottom_right;
 	position[2] = *depth;
+
 	for (i = 0; i < 3; i++)
 	{
 		VECTOR result;
@@ -818,6 +833,7 @@ void draw_3d_texture_rectangle(VECTOR *top_left, VECTOR *bottom_right, VECTOR *d
 		result.y += half_size[1] + ui_viewport.y1;
 		position[i] = result;
 	}
+
 	vertices[0].i = position[0].x;
 	vertices[0].u = 0.0f;
 	vertices[0].j = position[0].y;

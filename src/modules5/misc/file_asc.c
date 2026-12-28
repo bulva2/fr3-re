@@ -308,6 +308,7 @@ int get_next_text_file_string(TAG_MEMORY_FILE *file_ptr, char *buffer, int size)
 				break;
 			}
 		}
+
 		return 1;
 	}
 	return 0;

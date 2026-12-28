@@ -90,6 +90,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 			psd_layers[current_layer].data = NULL;
 		}
 	}
+
 	number_of_psd_layers = 0;
 	id_buffer[4] = 0;
 	memcpy(id_buffer, current_ptr, 4);
@@ -135,10 +136,13 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 	if (image_mode == IMAGE_MODE_INDEXED)
 	{
 		memset(psd_palette, 0, sizeof(psd_palette));
+
 		for (count = 0; count < 256; count++)
 			psd_palette[count].r = *current_ptr++;
+
 		for (count = 0; count < 256; count++)
 			psd_palette[count].g = *current_ptr++;
+
 		for (count = 0; count < 256; count++)
 			psd_palette[count].b = *current_ptr++;
 	}
@@ -155,6 +159,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 			number_of_psd_layers = read_memory_big_endian_short(&current_ptr);
 			if (number_of_psd_layers < 0)
 				number_of_psd_layers = -number_of_psd_layers;
+
 			for (current_layer = 0; current_layer < number_of_psd_layers; current_layer++)
 			{
 				int extra_data_length;
@@ -166,11 +171,13 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 				psd_layers[current_layer].bottom = read_memory_big_endian_int(&current_ptr);
 				psd_layers[current_layer].right = read_memory_big_endian_int(&current_ptr);
 				psd_layers[current_layer].number_of_saved_channels = read_memory_big_endian_short(&current_ptr);
+
 				for (current_channel = 0; current_channel < psd_layers[current_layer].number_of_saved_channels; current_channel++)
 				{
 					psd_layers[current_layer].channel_info[current_channel].id = read_memory_big_endian_short(&current_ptr);
 					psd_layers[current_layer].channel_info[current_channel].length = read_memory_big_endian_int(&current_ptr);
 				}
+
 				memcpy(id_buffer, current_ptr, 4);
 				current_ptr += 4;
 				if (strcmp(id_buffer, "8BIM"))
@@ -201,6 +208,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 				if (extra_data_length)
 					current_ptr += extra_data_length;
 			}
+
 			for (current_layer = 0; current_layer < number_of_psd_layers; current_layer++)
 			{
 				int layer_channel;
@@ -212,8 +220,10 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 					if (psd_layers[current_layer].channel_info[channel].id >= 0)
 						number_of_real_channels++;
 				}
+
 				psd_layers[current_layer].number_of_channels = number_of_real_channels;
 				data = safe_malloc_aligned_memory(pool, height * width * psd_layers[current_layer].number_of_channels, 0);
+
 				for (layer_channel = 0; layer_channel < psd_layers[current_layer].number_of_saved_channels; layer_channel++)
 				{
 					int x;
@@ -225,6 +235,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 					if (compression)
 					{
 						current_channel_data_length = 0;
+
 						for (y = 0; y < height; y++)
 							current_channel_data_length += read_memory_big_endian_short(&current_ptr);
 					}
@@ -259,6 +270,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 											*ptr = pixel_data;
 											ptr += psd_layers[current_layer].number_of_channels;
 										}
+
 										number_of_pixels_left -= number_of_pixels_in_run + 1;
 									}
 									else if (number_of_pixels_in_run != -128)
@@ -267,11 +279,13 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 
 										number_of_pixels_in_run = -number_of_pixels_in_run;
 										pixel_data = *current_ptr++;
+
 										for (count = 0; count <= number_of_pixels_in_run; count++)
 										{
 											*ptr = pixel_data;
 											ptr += psd_layers[current_layer].number_of_channels;
 										}
+
 										number_of_pixels_left -= number_of_pixels_in_run + 1;
 									}
 								}
@@ -289,6 +303,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 						}
 					}
 				}
+
 				psd_layers[current_layer].data = data;
 			}
 		}
@@ -301,6 +316,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 	image_data = safe_malloc_aligned_memory(pool, width * height * number_of_channels, 0);
 	if (compression)
 		current_ptr += height * 2 * number_of_channels;
+
 	for (current_channel = 0; current_channel < number_of_channels; current_channel++)
 	{
 		int x;
@@ -327,6 +343,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 							*ptr = pixel_data;
 							ptr += number_of_channels;
 						}
+
 						number_of_pixels_left -= number_of_pixels_in_run + 1;
 					}
 					else if (number_of_pixels_in_run != -128)
@@ -335,11 +352,13 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 
 						number_of_pixels_in_run = -number_of_pixels_in_run;
 						pixel_data = *current_ptr++;
+
 						for (count = 0; count <= number_of_pixels_in_run; count++)
 						{
 							*ptr = pixel_data;
 							ptr += number_of_channels;
 						}
+
 						number_of_pixels_left -= number_of_pixels_in_run + 1;
 					}
 				}
@@ -356,6 +375,7 @@ unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *curren
 			}
 		}
 	}
+
 	*width_return = width;
 	*height_return = height;
 	*number_of_channels_return = number_of_channels;

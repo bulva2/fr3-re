@@ -111,6 +111,7 @@ void reset_obstacle_entities(void)
 	ENTITY *track;
 
 	reset_track_moveable_objects();
+
 	for (track = get_first_sector(); track; track = get_next_sector(track))
 	{
 		ENTITY *en;

@@ -52,6 +52,7 @@ void initialise_application_fonts(void)
 	initialise_font_system(NUMBER_OF_FONTS);
 	set_ui_system_font_names_array(application_font_names, NUMBER_OF_FONTS);
 	begin_font_loading_system("fonts\\czech\\fontbase.dat", "fonts\\czech\\fontdata.dat");
+
 	for (loop = 0; loop < NUMBER_OF_FONTS; loop++)
 	{
 		char name[64];
@@ -59,6 +60,7 @@ void initialise_application_fonts(void)
 		wchar_to_char(name, application_font_names[loop]);
 		load_font(get_game_memory_pool(FONT_MEMORY_POOL), loop, name, x[loop], 0, sizes[loop], scales[loop], 0);
 	}
+
 	end_font_loading_system();
 	set_font_type(1);
 }

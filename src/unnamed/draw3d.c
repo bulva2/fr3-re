@@ -208,6 +208,7 @@ void draw_application_horizon_objects(void)
 		set_3d_fog_distances(main_3d_env, get_track_fog_start(), get_object_3d_radius(get_track_horizon_id()) / fog);
 	else
 		set_3d_fog_distances(main_3d_env, get_track_fog_start(), 4000.0f / fog);
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
@@ -254,6 +255,7 @@ void draw_application_horizon_objects(void)
 				}
 			}
 		}
+
 	set_3d_current_specular_texture(texture);
 }
 
@@ -272,11 +274,13 @@ void assign_application_car_shadows(void)
 		application_car_objects[loop].shadow_index = -1;
 		application_car_objects[loop].visible = 0;
 	}
+
 	if (get_application_main_render_target_count() > 1)
 		max_shadows = 2;
 	else
 		max_shadows = 4;
 	shadow_index = 0;
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
@@ -304,6 +308,7 @@ void assign_application_car_shadows(void)
 			shadow_count = 0;
 		}
 	}
+
 	process_shadows();
 }
 
@@ -328,6 +333,7 @@ void draw_application_track_sectors(void)
 		set_3d_fog_distances(main_3d_env, get_track_fog_start(), 1000.0f / fog);
 	bias = -1.0f;
 	set_d3d_sampler_state_without_flush(0, 8, *(unsigned int *)&bias);
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
@@ -369,8 +375,10 @@ void draw_application_track_sectors(void)
 							scan_origin = get_render_target_scan_origin(render_info);
 							number_of_sectors = scan_track_sectors_into_3d_scene(player_index, render_info->sector_scan_radius, scan_origin,
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
+
 							for (car = render_info->first_car; car; car = car->next)
 								insert_car_projections_into_track(car->inst3d, car->state->shadow_index);
+
 							break;
 						case RENDER_TARGET_ENVMAP:
 							set_object_3d_unread_flag_b(0);
@@ -402,6 +410,7 @@ void draw_application_track_sectors(void)
 				}
 			}
 		}
+
 	set_3d_current_specular_texture(texture);
 }
 
@@ -416,6 +425,7 @@ void draw_application_track_objects(void)
 	set_3d_current_specular_texture(0);
 	bias = -1.0f;
 	set_d3d_sampler_state_without_flush(0, 8, *(unsigned int *)&bias);
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
@@ -450,6 +460,7 @@ void draw_application_track_objects(void)
 				}
 			}
 		}
+
 	set_3d_current_specular_texture(texture);
 }
 
@@ -499,6 +510,7 @@ void draw_application_3d_objects(void)
 		int render_target;
 
 		set_application_car_objects_translucency(player_index);
+
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
 			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
@@ -532,11 +544,13 @@ void draw_application_translucent_lists(void)
 	int player_index;
 
 	set_3d_fogmode(main_3d_env, 2);
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		int render_target;
 
 		set_application_car_objects_translucency(player_index);
+
 		for (render_target = 0; render_target < NUM_APPLICATION_RENDER_TARGETS; render_target++)
 		{
 			APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][render_target];
@@ -662,6 +676,7 @@ void draw_application_3d_special_effect_layers(void)
 			}
 		}
 	}
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		int dof_active = 0;
@@ -704,8 +719,10 @@ void draw_application_3d_drafting_effect(void)
 			effect_enabled = 1;
 			break;
 		}
+
 	if (!effect_enabled)
 		return;
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
@@ -780,11 +797,13 @@ void draw_application_boost_effects(void)
 				}
 			}
 		}
+
 		if (!active)
 		{
 			stop_boost_effect();
 			return;
 		}
+
 		for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 		{
 			render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
@@ -804,6 +823,7 @@ void draw_application_boost_effects(void)
 				}
 			}
 		}
+
 		if (begin_rendering_system())
 		{
 			update_boost_effect_screen();
@@ -1066,6 +1086,7 @@ void draw_application_car_icons(void)
 		return;
 	player_texture = get_misc_3d_player_icon_texture();
 	draft_texture = get_misc_3d_draft_icon_texture();
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		APPLICATION_RENDER_SETTINGS *render_info;
@@ -1098,6 +1119,7 @@ void draw_application_car_icons(void)
 								car = render_info->first_car;
 								while (car->next)
 									car = car->next;
+
 								for (; car; car = car->prev)
 								{
 									OBJECT_3D_BOUNDS *bounds;
@@ -1180,6 +1202,7 @@ void draw_application_debug_objects(void)
 	int player_index;
 
 	wait_rendering_system();
+
 	for (player_index = 0; player_index < MAX_PLAYERS; player_index++)
 	{
 		APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
@@ -1198,5 +1221,6 @@ void draw_application_debug_objects(void)
 			}
 		}
 	}
+
 	flush_rendering_system();
 }

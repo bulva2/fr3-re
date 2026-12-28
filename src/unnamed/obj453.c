@@ -7,5 +7,6 @@ int check_entity_data_initialised(void *p, int n)
 
 	for (i = 0; i < n; i++)
 		;
+
 	return i;
 }

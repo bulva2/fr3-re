@@ -19,6 +19,7 @@ D3D_VERTEX *allocate_triangle_vertices(VERTEX *list, int *count)
 
 	for (number = 0; list; number++)
 		list = list->next_vertex;
+
 	*count = number;
 	if (!triangle_slot)
 	{
@@ -41,6 +42,7 @@ D3D_VERTEX *allocate_point_vertices(VERTEX *list, int *count)
 
 	for (number = 0; list; number++)
 		list = list->next_vertex;
+
 	*count = number;
 	if (!point_slot)
 	{
@@ -85,6 +87,7 @@ void find_triangle_slot(void)
 	int largest = 0;
 
 	get_d3d_texture_key(&key);
+
 	for (i = 0; i < 128; i++)
 	{
 		if (triangle_slots[i].vertex_data)
@@ -106,6 +109,7 @@ void find_triangle_slot(void)
 		else if (triangle_slots[i].priority > triangle_slots[candidate].priority)
 			candidate = i;
 	}
+
 	if (!found)
 	{
 		if (candidate != -1)
@@ -160,6 +164,7 @@ void find_point_slot(void)
 	int largest = 0;
 
 	get_d3d_texture_key(&key);
+
 	for (i = 0; i < 128; i++)
 	{
 		if (point_slots[i].vertex_data)
@@ -181,6 +186,7 @@ void find_point_slot(void)
 		else if (point_slots[i].priority > point_slots[candidate].priority)
 			candidate = i;
 	}
+
 	if (!found)
 	{
 		if (candidate != -1)
@@ -245,6 +251,7 @@ void find_line_slot(void)
 			largest = line_slots[i].vertex_count;
 		}
 	}
+
 	if (!found)
 	{
 		line_slot = &line_slots[largest_index];

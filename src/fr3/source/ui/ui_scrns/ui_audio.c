@@ -73,6 +73,7 @@ void initialise_ui_audio_options_screens(void)
 	audio_menu_bar = get_ui_object(ui_audio_options_screen, L"MENUBAR");
 	audio_left_arrow = get_ui_object(ui_audio_options_screen, L"LEFTARROW");
 	audio_right_arrow = get_ui_object(ui_audio_options_screen, L"RIGHTARROW");
+
 	for (i = 1; i < NUM_AUDIO_BUTTONS; i++)
 	{
 		audio_button_values[i] = 0;
@@ -82,6 +83,7 @@ void initialise_ui_audio_options_screens(void)
 		fn_set_ui_object_function[audio_option_button[i]->type](audio_option_button[i], audio_select_function);
 		fn_set_ui_object_highlighted_function[audio_option_button[i]->type](audio_option_button[i], audio_button_highlighted_function);
 	}
+
 	initialise_audio_sliders();
 }
 
@@ -94,8 +96,10 @@ void audio_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		initialise_audio_sliders();
 		get_ui_object(ui_audio_options_screen, L"MOVINGWINDOW");
+
 		for (i = 1; i < NUM_AUDIO_BUTTONS; i++)
 			get_audio_button_value(i);
+
 		fn_set_ui_object_drawable[audio_option_button[AUDIO_BUTTON_AUDIO_OUTPUT]->type](audio_option_button[AUDIO_BUTTON_AUDIO_OUTPUT], 0);
 		fn_set_ui_object_drawable[audio_button_slider[AUDIO_BUTTON_AUDIO_OUTPUT]->type](audio_button_slider[AUDIO_BUTTON_AUDIO_OUTPUT], 0);
 		fn_set_ui_object_drawable[audio_option_button[AUDIO_BUTTON_SOUNDTRACK]->type](audio_option_button[AUDIO_BUTTON_SOUNDTRACK], 0);
@@ -494,11 +498,13 @@ void set_audio_screen_layout(void)
 		fn_set_ui_object_texture_graphic_enum[ui_audio_options_screen->type](ui_audio_options_screen, 0);
 		fn_set_ui_object_drawable[title->type](title, 0);
 		fn_set_ui_object_drawable[strip->type](strip, 1);
+
 		for (i = 1; i < NUM_AUDIO_BUTTONS; i++)
 		{
 			fn_set_ui_object_font_colour[audio_option_button[i]->type](audio_option_button[i], 0x9b, 0x9b, 0x9b, 0xff);
 			fn_set_ui_object_highlighted_font_colour[audio_option_button[i]->type](audio_option_button[i], 0xce, 0xce, 0xce, 0xff);
 		}
+
 		for (i = 0; i < NUM_AUDIO_SLIDERS; i++)
 		{
 			safe_swprintf(name, 128, L"%s_SLIDER_BAR_VALUE", fn_get_ui_object_id[audio_option_button[i + 1]->type](audio_option_button[i + 1]));
@@ -508,6 +514,7 @@ void set_audio_screen_layout(void)
 			obj = get_ui_object(ui_audio_options_screen, name);
 			fn_set_ui_object_colour[obj->type](obj, 0x9b, 0x9b, 0x9b, 0xff);
 		}
+
 		fn_set_ui_object_virtual_y[back_icon->type](back_icon, 0.627573f);
 		fn_set_ui_object_virtual_y[back_text->type](back_text, 0.606297f);
 		fn_set_ui_object_font_colour[back_text->type](back_text, 0xcc, 0xcc, 0xcc, 0xff);
@@ -519,6 +526,7 @@ void set_audio_screen_layout(void)
 			get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\BKGNDS\\FAIRLAN4.PSD"));
 		fn_set_ui_object_drawable[title->type](title, 1);
 		fn_set_ui_object_drawable[strip->type](strip, 0);
+
 		for (i = 0; i < NUM_AUDIO_SLIDERS; i++)
 		{
 			safe_swprintf(name, 128, L"%s_SLIDER_BAR_VALUE", fn_get_ui_object_id[audio_option_button[i + 1]->type](audio_option_button[i + 1]));
@@ -528,6 +536,7 @@ void set_audio_screen_layout(void)
 			obj = get_ui_object(ui_audio_options_screen, name);
 			fn_set_ui_object_colour[obj->type](obj, 0x32, 0x32, 0x32, 0x66);
 		}
+
 		fn_set_ui_object_virtual_y[back_icon->type](back_icon, 0.70625f);
 		fn_set_ui_object_virtual_y[back_text->type](back_text, 0.685417f);
 		fn_set_ui_object_font_colour[back_text->type](back_text, 0, 0, 0, 0xff);

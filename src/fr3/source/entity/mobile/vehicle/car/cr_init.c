@@ -80,6 +80,7 @@ void initialise_car_per_player_fader_values(ENTITY *car_en)
 		raw->player_translucency[player_loop] = 1.0f;
 		set_application_car_object_translucency_value(car_en, player_loop, 1.0f);
 	}
+
 	((CAR_ENTITY *)car_en->data)->translucency = 1.0f;
 }
 

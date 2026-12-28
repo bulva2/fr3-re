@@ -111,6 +111,7 @@ void initialise_ui_net_create_screens(void)
 	net_create_menu_bar = get_ui_object(net_create_screen, L"MENUBAR");
 	net_create_arrow_left = get_ui_object(net_create_screen, L"LEFTARROW");
 	net_create_arrow_right = get_ui_object(net_create_screen, L"RIGHTARROW");
+
 	for (i = 1; i < NUM_NET_CREATE_BUTTONS; i++)
 	{
 		net_create_button[i] = get_ui_object(net_create_screen, net_create_button_names[i]);
@@ -124,6 +125,7 @@ void initialise_ui_net_create_screens(void)
 				net_create_button_highlighted_function);
 		}
 	}
+
 	net_create_track_database = get_track_database();
 	net_create_track = net_create_track_database->first_element;
 	net_create_car_database = get_car_database();
@@ -227,6 +229,7 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 		}
 
 		net_create_role = get_network_connection_type();
+
 		for (i = 1; i < NUM_NET_CREATE_BUTTONS; i++)
 		{
 			if (net_create_role == 2)
@@ -234,6 +237,7 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 			else
 				fn_set_ui_object_disabled[net_create_button[i]->type](net_create_button[i], 0);
 		}
+
 		if (net_create_module == UI_MODULE_NET_CREATE)
 		{
 			set_ui_selected_object(net_create_button[NET_CREATE_START]);
@@ -263,6 +267,7 @@ void net_create_update_buttons(void)
 	int i;
 
 	net_create_update_values();
+
 	for (i = 1; i < NUM_NET_CREATE_BUTTONS; i++)
 	{
 		set_ui_object_in_sync_with_button(net_create_value[i], net_create_button[i]);

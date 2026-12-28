@@ -137,6 +137,7 @@ void net_search_draw_loading_bar(void)
 	bar_width = (float)width / (float)get_screen_width(main_screen);
 	bar_height = (float)height / (float)get_screen_height(main_screen);
 	x = (1.0f - bar_width * 6.0f) * 0.5f;
+
 	for (i = 0; i < 6; i++)
 	{
 		float t = net_search_fade - (float)i * 0.05f;
@@ -165,6 +166,7 @@ void net_search_draw_loading_bar(void)
 		}
 		x += bar_width;
 	}
+
 	net_search_fade += 0.016666668f;
 	if (net_search_fade > 0.75)
 		net_search_fade = -0.05f;

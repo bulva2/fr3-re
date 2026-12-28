@@ -21,6 +21,7 @@ void initialise_network_sessions(void)
 
 	memset(network_sessions, 0, sizeof(network_sessions));
 	initialise_list(&unused_network_sessions);
+
 	for (i = 0; i < 16; i++)
 	{
 		initialise_list_node(&network_sessions[i].node, &network_sessions[i]);
@@ -61,8 +62,10 @@ NETWORK_SESSION *create_network_session(void)
 
 		initialise_pc_network_session(session);
 		session->in_use = 1;
+
 		for (i = 0; i < 10; i++)
 			session->criteria[i] = 0;
+
 		session->open_slots = 4;
 		session->used_slots = 0;
 		session->open_private_slots = 0;
@@ -186,6 +189,7 @@ NETWORK_MACHINE *get_network_session_machine(NETWORK_SESSION *session, int id)
 	for (machine = get_network_session_first_machine(session); machine; machine = get_network_session_next_machine(session, machine))
 		if (id == machine->id)
 			return machine;
+
 	return 0;
 }
 
@@ -212,6 +216,7 @@ void add_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *mach
 	machine->time_since_received = 0.0f;
 	set_network_machine_state(machine, MACHINE_STATE_CONNECTED);
 	last = get_list_last_node(&session->players);
+
 	for (player = get_network_machine_first_player(machine); player; player = next)
 	{
 		if (private_slot)
@@ -236,6 +241,7 @@ void remove_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *m
 	NETWORK_PLAYER *next;
 
 	set_network_machine_state(machine, MACHINE_STATE_LEAVING);
+
 	for (player = get_network_machine_first_player(machine); player; player = next)
 	{
 		next = get_network_machine_next_player(player);
@@ -357,6 +363,7 @@ void remove_all_network_session_players(NETWORK_SESSION *session)
 		remove_list_node(&session->old_players, &player->session_node);
 		player->in_use = 0;
 	}
+
 	for (player = get_network_session_first_player(session); player; player = next)
 	{
 		next = get_network_session_next_player(session, player);
@@ -377,12 +384,14 @@ void destroy_network_session_machines(NETWORK_SESSION *session)
 		NETWORK_PLAYER *next;
 
 		next_machine = get_network_session_next_machine(session, machine);
+
 		for (player = get_network_machine_first_player(machine); player; player = next)
 		{
 			next = get_network_machine_next_player(player);
 			remove_list_node(&machine->players, &player->machine_node);
 			player->in_use = 0;
 		}
+
 		remove_list_node(&session->machines, &machine->node);
 		destroy_network_machine(machine);
 	}
