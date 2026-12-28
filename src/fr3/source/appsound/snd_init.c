@@ -11,9 +11,11 @@
 #include <speech.h>
 #include <mus.h>
 #include <gametype.h>
-#include <gameflow.h>
 #include <snd_init.h>
 #include <soundtrk.h>
+#include <gd_funcs.h>
+#include <gf_funcs.h>
+#include <replay.h>
 
 #define SOUND_MEMORY_POOL 0x43
 
@@ -41,10 +43,6 @@ enum VOLUME_BALANCE_TYPES
 	VOLUME_BALANCE_TYPE_UI,
 	NUM_VOLUME_BALANCE_TYPES
 };
-
-extern int get_current_driver_profile_index(void);
-extern int get_player_race_running(void);
-extern int get_replay_mode(void);
 
 char *sound_effect_2d_names[NUM_SOUND_EFFECT_2D_TYPES] =
 {

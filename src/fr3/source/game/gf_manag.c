@@ -3,7 +3,6 @@
    update_gameflow_current_stage are FR2's names, the rest is ours. */
 
 #include <stddef.h>
-#include <db_game.h>
 #include <debug.h>
 #include <ev_push.h>
 #include <game.h>
@@ -38,6 +37,7 @@
 #include <ui_funcs.h>
 #include <physics.h>
 #include <gf_uimod.h>
+#include <listsys.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -91,8 +91,6 @@ extern unsigned char get_gameflow_auto_save_required(void);
 extern int get_gameflow_pop_events_required(void);
 
 /* competit.c */
-
-extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 
 int freq_test_finished = 0;
 int race_restart = 0;

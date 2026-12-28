@@ -28,6 +28,8 @@ when the device is lost. Names are ours. */
 #include <d3dstate.h>
 #include <textpix.h>
 #include <safemem.h>
+#include <usermsg.h>
+#include <dirdraw.h>
 
 #define MAXIMUM_DEVICE_FUNCTIONS 32
 #define MAXIMUM_DISPLAY_FORMATS 256
@@ -51,8 +53,6 @@ typedef struct
 extern int d3d_scene_begun;
 extern int close_requested;
 extern D3D_OBJECT *(__stdcall *Direct3DCreate9_function)(int version);
-
-extern int call_in_main_thread(int (*function)(LPARAM arg), LPARAM arg);
 
 MEMORY_POOL dirdraw_memory_pool = NO_MEMORY_POOL;
 int number_of_device_functions = 0;

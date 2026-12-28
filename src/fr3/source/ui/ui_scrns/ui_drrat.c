@@ -15,23 +15,18 @@
 #include <ui_init.h>
 #include <race.h>
 #include <db_comp.h>
+#include <gf_funcs.h>
+#include <gd_funcs.h>
 
 #define MAX_DRIVER_RATING 5
 #define DRRAT_EPSILON 0.0001f
 #define DRRAT_SOUND_EFFECT 0xf
 
-extern int get_gameflow_ford_racing_type(void);										/* type of the Ford challenge */
-extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
-extern int get_driver_profile_driver_rating(void);
-extern int get_driver_rating_level_percentage(void);
-extern int get_competition_position_points(int position);
-extern int get_challenge_trophy_points(int difficulty);
-extern int get_driver_rating_points_difference(int from_rating, int to_rating);
-extern int get_competition_result(int id);
-extern int get_challenge_result(int id);
 extern void initialise_race_screen(UI_OBJECT *obj, int a, int b);
 extern void start_screen_back_animation(UI_OBJECT *obj, int a);
 
+void initialise_ui_drrat_screens(void);
+UI_OBJECT *get_ui_drrat_screen(void);
 void drrat_screen_notify_function(UI_OBJECT *obj, int arg);
 void drrat_bottom_bar_function(UI_OBJECT *obj, int arg);
 void drrat_next_stage_time_function(UI_OBJECT *obj, int arg);

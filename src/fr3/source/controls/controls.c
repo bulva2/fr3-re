@@ -26,6 +26,7 @@
 #include <joystick.h>
 #include <gf_funcs.h>
 #include <ctrl_act.h>
+#include <ui_keys.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_PLAYERS 2
@@ -92,15 +93,9 @@ typedef struct
 
 extern PHYSICS_DATA car_states[];
 
-extern void ui_up(EVENT *ev);
-extern void ui_down(EVENT *ev);
-extern void ui_left(EVENT *ev);
-extern void ui_right(EVENT *ev);
-
 void initialise_application_control_mappings(void);
 void add_control_binding(int mapping, int action, CONTROL_TYPE control_type, int control_item_index, int key);
 CONTROL_BINDING *get_first_control_binding(int player, int index, int mapping);
-CONTROL_BINDING *find_next_control_binding(CONTROL_BINDING *binding);
 INPUT_EVENT_FUNCTION *get_control_action_functions(int action);
 void create_and_bind_application_control_object(int player, CONTROL_BINDING *binding, INPUT_EVENT_FUNCTION *functions);
 void get_controller_action_binding(int *control_item_index, int *button, GUID *guid, char *name);

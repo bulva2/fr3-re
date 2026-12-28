@@ -15,15 +15,15 @@
 #include <ui_funcs.h>
 #include <appnet.h>
 #include <gf_uimod.h>
-
-extern LINKED_LIST *get_track_database(void);
-extern int get_number_of_items_in_track_database(void);
+#include <trkbase.h>
 
 #define NUM_NET_GAME_SETTINGS 7
 #define NET_GAME_SETTING_CAR_TYPE 1
 #define NET_GAME_SETTING_TRACK_TYPE 2
 #define NET_GAME_SETTING_COLLISION 3
 
+void initialise_ui_net_game_settings_screens(void);
+UI_OBJECT *get_ui_net_game_settings_screen(void);
 void net_game_settings_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_game_settings_button_highlighted_function(UI_OBJECT *obj, int arg);
 void net_game_settings_select_function(UI_OBJECT *obj, int arg);

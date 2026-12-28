@@ -27,6 +27,9 @@
 #include <ui_msgbx.h>
 #include <listsys.h>
 #include <gf_uimod.h>
+#include <d3dcaps.h>
+#include <carbase.h>
+#include <trkbase.h>
 
 #define MAXIMUM_NET_SLOTS 6
 #define MAXIMUM_NET_LAPS 9
@@ -54,11 +57,7 @@ enum NET_CREATE_STATES
 	NET_CREATE_STATE_SEARCHED
 };
 
-extern char *get_network_player_name_setting(void);										/* the computer's name */
-extern LINKED_LIST *get_car_database(void);
-
 void net_create_screen_notify_function(UI_OBJECT *obj, int arg);
-void net_create_update_buttons(void);
 void net_create_button_highlighted_function(UI_OBJECT *obj, int arg);
 void net_create_next_track(void);
 void net_create_previous_track(void);
@@ -96,8 +95,6 @@ int net_create_count;
 UI_OBJECT *net_create_value[NUM_NET_CREATE_BUTTONS];
 int net_create_role;
 NETWORK_SESSION_SEARCH *net_create_search;
-
-extern LINKED_LIST *get_track_database(void);
 
 // FUNCTION: 0x4b8e20
 void initialise_ui_net_create_screens(void)

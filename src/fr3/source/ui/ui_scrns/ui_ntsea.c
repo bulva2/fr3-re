@@ -15,6 +15,10 @@
 #include <ui_inter.h>
 #include <network.h>
 #include <ui_init.h>
+#include <listsys.h>
+#include <appnet.h>
+#include <ui_funcs.h>
+#include <ui_msgbx.h>
 
 #define NUM_SEARCH_OPTIONS 6
 #define SEARCH_OPTION_TRACK_TYPE 1
@@ -25,20 +29,12 @@
 
 #define NUM_SEARCH_CAR_TYPES 6
 
-extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
 extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void set_network_race_search(NETWORK_SESSION_SEARCH *search);
-extern void destroy_network_race_search(void);
-extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
-extern void set_ui_object_in_sync_with_button(UI_OBJECT *value, UI_OBJECT *button);
-extern void reposition_arrows_around_text(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void deactivate_a_popup_box(void);
-extern void a_message_box_without_ok_button(wchar_t *text);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
 
+void initialise_ui_net_search_options_screens(void);
 void net_search_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void net_search_options_update(void);
 void net_search_options_highlighted_function(UI_OBJECT *obj, int arg);

@@ -5,6 +5,8 @@
 #include <rgb.h>
 #include <vertex.h>
 #include <d3dvert.h>
+#include <screens.h>
+#include <dynvert.h>
 
 typedef struct
 {
@@ -52,13 +54,9 @@ enum
 
 extern int texture_formats[11];
 extern RGB_COLOUR fog_specular_colour;
-extern char *get_screen_data(void *surface);
-extern int get_screen_pitch(void *surface);
-extern D3D_VERTEX *allocate_triangle_vertices(VERTEX *list, int *count);
-extern D3D_VERTEX *allocate_point_vertices(VERTEX *list, int *count);
-extern void add_triangle_fan_indices(int number_of_vertices, D3D_VERTEX *vertices);
 extern void add_point_indices(int number_of_vertices, D3D_VERTEX *vertices);
 
+void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigned int alpha);
 void set_palette_texture(PIXEL_TEXTURE *texture);
 int get_opaque_pixel_16(RGB_COLOUR colour);
 int get_opaque_pixel_32(RGB_COLOUR colour);

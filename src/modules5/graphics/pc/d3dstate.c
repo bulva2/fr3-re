@@ -4,7 +4,6 @@
 
 #include <stddef.h>
 #include <rgb.h>
-#include <d3dvert.h>
 #include <d3dwrap.h>
 #include <pshader.h>
 #include <d3dkey.h>
@@ -12,6 +11,7 @@
 #include <texture.h>
 #include <d3d9.h>
 #include <textsys.h>
+#include <vshader.h>
 
 #define NO_LIMIT -999
 #define MAXIMUM_TEXTURE_STAGES 8
@@ -289,7 +289,6 @@ int d3d_fvf;
 extern void flush_current_triangle_slot(void);
 extern void flush_current_point_slot(void);
 extern void flush_current_line_slot(void);
-extern void set_vertex_shader(int a);
 
 void force_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 void force_d3d_vertex_format(int vertex_format);

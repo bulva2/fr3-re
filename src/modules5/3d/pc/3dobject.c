@@ -13,12 +13,13 @@
 #include <3dview.h>
 #include <3dobject.h>
 #include <3dgeobuf.h>
-#include <safemem.h>
 #include <d3d9.h>
 #include <memalloc.h>
 #include <vshader.h>
 #include <matmath.h>
 #include <3dobjid.h>
+#include <d3dflush.h>
+#include <screens.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -66,12 +67,9 @@ extern VECTOR ambient_3d_light[];				/* a LIGHT_3D_SOURCE (3dlight.c): direction
 extern OBJECT_3D_LIGHT *current_3d_lights;
 extern float reflection_blend_table[256];
 extern float object_3d_fade;
-extern void flush_current_triangle_slot(void);
-extern void flush_current_line_slot(void);
 extern void set_d3d_material(RGB_COLOUR colour, RGB_COLOUR emissive);
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern TEXTURE *get_render_target(void);
 extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
 
 /* What the renderers (3ddraw.c, 3dr_*.c) share about the object and the surface being drawn. current_object_3d_surface_points and its

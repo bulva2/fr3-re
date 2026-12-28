@@ -53,6 +53,8 @@
 #include <appnet.h>
 #include <netses.h>
 #include <ev_push.h>
+#include <draw3d.h>
+#include <gf_uimod.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -69,8 +71,6 @@
 #define UI_DATA_PLAYER_TWO_CAR 3
 #define CAR_ZOOM_SPEED 55.500023f
 
-extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
-
 extern UI_OBJECT *car_weight_bar;
 extern UI_OBJECT *car_topspeed_bar;
 extern UI_OBJECT *glow;
@@ -85,10 +85,8 @@ extern UI_OBJECT *carname_object;
 
 void car_notify_function(UI_OBJECT *obj, int arg);
 void show_car_groups(void);
-void leave_car_groups(void);
 void car_group_highlighted_function(UI_OBJECT *obj, int arg);
 void car_group_select_function(UI_OBJECT *obj, int arg);
-void update_car_icon_graphics(void);
 void start_car_selection(void);
 void car_matrix_time_function(UI_OBJECT *obj, int arg);
 void show_cars(void);
@@ -162,8 +160,6 @@ UI_OBJECT *group_window;
 UI_OBJECT *carname_object;
 
 extern ENV_3D *main_3d_env;
-
-extern int get_gameflow_current_ui_module_type(void);
 
 // FUNCTION: 0x4a9690
 void initialise_ui_car_screens(void)
