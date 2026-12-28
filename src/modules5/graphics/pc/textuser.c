@@ -10,6 +10,8 @@
 #include <d3dinfo.h>
 #include <textuser.h>
 #include <texture.h>
+#include <screens.h>
+#include <dirdraw.h>
 
 #define D3DFMT_A8R8G8B8 0x15
 #define D3DFMT_A1R5G5B5 0x19
@@ -19,11 +21,6 @@
 #define D3DFMT_DXT3 0x33545844
 
 extern volatile int d3d_device_ready;
-extern void wait_for_d3d_device(void);
-extern TEXTURE *get_free_screen(void);
-extern int get_screen_pitch(TEXTURE *texture);
-extern char *get_screen_data(TEXTURE *texture);
-extern int get_screen_lock_level(TEXTURE *texture);
 
 /* These three lie between textsys.c's and tga.c's variables; textscrn.c could own them too. The names are ours. */
 int halve_reducible_textures = 0;		/* 3dobjtex.c leaves out the largest level; nothing sets it */

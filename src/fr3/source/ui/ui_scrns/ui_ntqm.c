@@ -16,14 +16,11 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <line.h>
+#include <netses.h>
+#include <netmat.h>
+#include <appnet.h>
+#include <gf_manag.h>
 
-extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
-extern int get_network_session_number_of_players(NETWORK_SESSION *session);
-extern int get_network_session_maximum_players(NETWORK_SESSION *session);
-extern wchar_t *get_network_session_name(NETWORK_SESSION *session);
-extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void set_next_ui_module(int module);
 extern LINKED_LIST *get_track_database(void);
 
 #define QUICK_MATCH_TEXT_LENGTH 256

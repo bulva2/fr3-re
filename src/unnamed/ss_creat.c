@@ -6,8 +6,7 @@
 #include <ent_data.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void initialise_session_entity(ENTITY *en);
+#include <ss_init.h>
 
 // FUNCTION: 0x4eb430
 ENTITY *create_session_entity_fn(int type, void *data)

@@ -12,6 +12,8 @@
 #include <file_tag.h>
 #include <vector.h>
 #include <ai_track.h>
+#include <spline.h>
+#include <obj081.h>
 
 #define GAME_POOL_TRACK 2
 #define MAX_FILENAME_LENGTH 256
@@ -36,16 +38,11 @@
 	VECTOR_SCALE(p, do_not_use_externd_ai_track->normals[index], offset); \
 	VECTOR_ADD(p, do_not_use_externd_ai_track->positions[index])
 
-extern float normalise_interpolant(float interpolant);
-extern void get_spline_indices_from_base_index(int *indices, int max_index);
-extern void get_1d_float_from_catmull_rom_spline(float *value, float p1, float p2, float p3, float p4, float u);
-extern void get_3d_vector_from_catmull_rom_spline(VECTOR *vertex, VECTOR *p1, VECTOR *p2, VECTOR *p3, VECTOR *p4, float u);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern float vector_xz_range(VECTOR *a, VECTOR *b);
 extern float vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern int get_2d_distance_and_intercept_of_point_and_line(VECTOR *a, VECTOR *b, VECTOR *point, VECTOR *intercept, float *distance);
-extern void rotate_vector_in_xz_plane(VECTOR *vector, float angle);
 extern int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *ground_cache);
 
 void calculate_attitude_corrected_widths_and_camber(void);

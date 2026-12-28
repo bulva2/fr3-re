@@ -3,16 +3,14 @@
 
 #include <debug.h>
 #include <tyremark.h>
+#include <trackdb.h>
 #include <obj3d.h>
 #include <misc3d.h>
 #include <efftex.h>
 
-extern object_3d_id_number get_track_database_id(void);
-extern TEXTURE *get_track_lights_texture(void);
 extern void reset_3d_flare_textures(void);
 extern void set_3d_flare_textures(int flare_type, TEXTURE *texture, TEXTURE *specular_texture);
 extern void set_3d_flare_lens_texture(int reflection, TEXTURE *texture);
-extern void add_texture_to_track_textures(TEXTURE *texture);
 extern int add_particle_texture_slot(char *name);
 extern void set_particle_texture_slot_texture(int slot, TEXTURE *texture);
 

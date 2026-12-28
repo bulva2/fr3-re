@@ -6,6 +6,8 @@
 #include <ent_data.h>
 #include <safemem.h>
 #include <gamepool.h>
+#include <3dobjid.h>
+#include <spline.h>
 
 /* The size of an object, as far as it is known. */
 typedef struct
@@ -14,8 +16,6 @@ typedef struct
 	float bottom;
 } OBJECT_BOUNDS;
 
-extern OBJECT_BOUNDS *get_object_3d_collision_bounds(int object_shape);
-extern float normalise_interpolant(float interpolant);
 extern void get_3d_transformation_matrix_from_face_normal_and_heading_function(VIEWPOINT *result, VECTOR *normal, float heading);
 extern void set_track_object_light(char *object);
 extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, int unused2);

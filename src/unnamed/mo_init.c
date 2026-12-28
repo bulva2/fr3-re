@@ -8,6 +8,7 @@
 #include <gamepool.h>
 #include <safemem.h>
 #include <mounting.h>
+#include <dt_sub.h>
 
 #define MOUNTING_MEMORY_POOL 0x27
 
@@ -17,8 +18,6 @@ typedef struct
 	float data_4;
 	VECTOR position;
 } MOUNTING_DATA_C4;
-
-extern VECTOR get_director_subject_position(ENTITY *subject);
 
 void create_mounting_data(ENTITY *en, int sub_type);
 void free_mounting_data(ENTITY *en);

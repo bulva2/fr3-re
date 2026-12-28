@@ -4,6 +4,7 @@
 
 #include <ui_sys.h>
 #include <clip.h>
+#include <at425940.h>
 
 #define NUM_CLIP_VERTICES 64
 
@@ -20,7 +21,6 @@ extern UI_VIEWPORT ui_viewport;
 
 extern void set_ui_viewport_with_offset(float x1, float y1, float x2, float y2, float x_offset, float y_offset);
 extern int get_ui_viewport_outcode(float x, float y);
-extern void set_depth_buffer_range(float hither, float yonder, float zbuffer_zmin, float zbuffer_zmax);
 
 /* Indexed by the sign of a distance to the edge: -1 is outside. */
 extern int left_clip_bit_array[2];

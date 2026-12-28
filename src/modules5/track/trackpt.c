@@ -15,6 +15,7 @@
 #include <matrix.h>
 #include <parteff.h>
 #include <3dobjdb.h>
+#include <3dobjid.h>
 
 #define MAX_TRACK_PARTICLE_EFFECTS 32
 #define MAX_LINE_LENGTH 256
@@ -52,7 +53,6 @@ typedef struct SCENE
 	SCENE_OBJECT *objects;
 } SCENE;
 
-extern object_3d_id_number get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern int get_particle_system_initialised(void);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);

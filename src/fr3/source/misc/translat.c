@@ -10,6 +10,7 @@
 #include <mfile.h>
 #include <file_tag.h>
 #include <ui_sys.h>
+#include <language.h>
 
 #define TRANSLATION_MEMORY_POOL 69
 #define NUMBER_OF_LANGUAGES 9
@@ -23,7 +24,6 @@ typedef struct language_filename_info
 	char *filename;
 } language_filename_info;
 
-extern int initialise_language(void);
 extern MEMORY_FILE *game_memory_file_open(int pool, const char *name);
 extern void game_memory_file_close(int pool, MEMORY_FILE *file);
 

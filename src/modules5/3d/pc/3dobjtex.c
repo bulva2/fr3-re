@@ -19,6 +19,9 @@
 #include <3dobjdb.h>
 #include <3dobjtex.h>
 #include <textlist.h>
+#include <screens.h>
+#include <3dshadow.h>
+#include <dirdraw.h>
 
 #define OBJECT_3D_ID_VALID(id) (((id) & 0xff) != 0xff && ((id) & 0xf00) != 0xf00 && ((id) & 0xf000) != 0xf000 && \
 	((id) & 0xffff0000) != 0xffff0000)
@@ -46,16 +49,7 @@ extern OBJECT_3D_DATABASE_INFO object_3d_databases_array[MAXIMUM_3D_OBJECT_DATAB
 
 extern void debug_printf(const char *format, ...);
 extern int compute_texture_page_size(int bpp, int width, int height);
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern unsigned int get_renderer_type(void);
-extern TEXTURE *create_render_target_screen(int width, int height, int format);
-extern void destroy_screen(TEXTURE *texture);
-extern int lock_screen(TEXTURE *texture, int level);
-extern void unlock_screen(TEXTURE *texture, int level);
-extern unsigned char *get_screen_data(TEXTURE *texture);
-extern void clear_render_target(RGB_COLOUR colour);
-extern void set_render_target(TEXTURE *texture);
-extern TEXTURE *get_render_target(void);
 extern void preload_d3d_texture(TEXTURE *texture);
 extern void preload_d3d_index_buffer(void *indices);
 extern void preload_d3d_vertex_buffer(void *vertices);
@@ -67,8 +61,6 @@ extern TEXTURE *create_texture_map(int width, int height, int format, int levels
 extern TEXTURE *create_dxt_texture_map(int width, int height, int format, int levels);
 extern char *get_object_3d_texture_name_from_texture_ptr(TEXTURE *texture);
 extern object_3d_id_number get_object_3d_texture_id_from_texture_ptr(TEXTURE *texture);
-extern void initialise_3d_shadows(void);
-extern void deinitialise_3d_shadows(void);
 
 void clear_3d_shadow_textures(void);
 

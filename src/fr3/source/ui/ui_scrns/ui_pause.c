@@ -15,6 +15,7 @@
 #include <ui_funcs.h>
 #include <replay.h>
 #include <gameflow.h>
+#include <appnet.h>
 
 #define NUM_PAUSE_BUTTONS 7
 #define PAUSE_BUTTON_RESUME 1
@@ -39,7 +40,6 @@ typedef struct
 	float y;
 } PAUSE_BUTTON_POSITION;
 
-extern void *get_network_race_session(void);
 extern int get_gameflow_ford_racing_type(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern int get_last_ui_module_move_type(void);

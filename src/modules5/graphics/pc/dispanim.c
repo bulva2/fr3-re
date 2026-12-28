@@ -9,6 +9,7 @@
 #include <winsize.h>
 #include <d3dinfo.h>
 #include <3deffect.h>
+#include <d3dstate.h>
 
 extern int get_transition_state(void);
 extern float get_transition_progress(void);
@@ -19,7 +20,6 @@ extern void set_transition_rectangle(float x1, float y1, float x2, float y2, int
 extern void set_transition_speed(float speed);
 extern void set_transition_value(float value);
 extern int update_transition(int next_state);
-extern void set_d3d_texture_stage_state(int a, int b, int c);
 
 void draw_transition_value_fade(void);
 void draw_transition_pulse(void);

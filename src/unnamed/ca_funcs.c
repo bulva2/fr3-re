@@ -1,8 +1,8 @@
 /* Object 347: small function(s) at 0x4d2cc0; original names and file unknown (names are addresses). */
 
 #include <entity.h>
+#include <ca_creat.h>
 
-extern void overload_camera_create_functions(void);
 extern void overload_camera_destroy_functions(void);
 extern void overload_camera_list_functions(void);
 extern void overload_camera_update_functions(void);

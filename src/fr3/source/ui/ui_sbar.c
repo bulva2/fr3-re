@@ -5,6 +5,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_funcs.h>
+#include <uigraphc.h>
 
 #define BAR_PULSE_TIME 0.266667f
 
@@ -15,8 +16,6 @@ enum SELECT_BAR_POSITIONS
 	SELECT_BAR_POSITION_RIGHT,
 	SELECT_BAR_POSITION_BOTTOM
 };
-
-extern void *get_enter_graphic(void);
 
 UI_OBJECT *select_bar_2;
 

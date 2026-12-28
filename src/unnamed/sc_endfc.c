@@ -6,10 +6,9 @@
 #include <fontsys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <at428ec0.h>
 
 extern int all_asynchronous_file_loading_finished(void);
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
 
 void endfc_screen_notify_function(UI_OBJECT *obj, int state);
 void endfc_title_function(UI_OBJECT *obj, int state);

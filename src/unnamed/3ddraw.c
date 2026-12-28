@@ -13,6 +13,8 @@
 #include <inst3d.h>
 #include <3dgeobuf.h>
 #include <3dsubobj.h>
+#include <d3dstate.h>
+#include <3dobjbuf.h>
 
 #define MAXIMUM_TRANSLUCENT_OBJECTS 1024
 
@@ -31,11 +33,8 @@ extern float current_object_3d_intensity;
 extern float current_object_3d_surface_translucency;
 extern TRANSLUCENT_OBJECT *current_object_3d_translucent_surfaces;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern int get_scene_approximation_number(OBJECT_3D_SCENE_DATABASE_ENTRY *scene, float distance);
 extern int get_object_3d_outcode(OBJECT_3D *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
-extern void insert_nonzbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 extern void set_3d_world_view_matrix(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position);
 extern void set_object_3d_instance_lights(void *light);

@@ -14,6 +14,10 @@
 #include <safestr.h>
 #include <winsize.h>
 #include <rgb.h>
+#include <playmov.h>
+#include <at428ec0.h>
+#include <dirdraw.h>
+#include <screens.h>
 
 #define ERROR(msg) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg); }
 
@@ -23,18 +27,6 @@ extern int queued_files_activity;
 extern float input_system_idle_time;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
-
-extern int flip_screen(void);
-extern void clear_render_target(RGB_COLOUR colour);
-extern int open_movie(char *filename, int loop);
-extern void close_movie(void);
-extern void destroy_movie(void);
-extern void reopen_movie(void);
-extern int update_movie(void);
-extern int draw_movie(float x1, float y1, float x2, float y2, RGB_COLOUR colour);
-extern void draw_movie_fade_out(float time, float length);
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
 
 void full_movie_events(void);
 

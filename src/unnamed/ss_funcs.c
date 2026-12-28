@@ -3,11 +3,11 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <gameflow.h>
+#include <ss_updt.h>
 
 extern void overload_session_create_functions(void);
 extern void overload_session_destroy_functions(void);
 extern void overload_session_list_functions(void);
-extern void overload_session_update_functions(void);
 
 // FUNCTION: 0x4ebed0
 void overload_session_functions(void)

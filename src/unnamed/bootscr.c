@@ -9,17 +9,14 @@
 #include <gamepool.h>
 #include <ui_sys.h>
 #include <colour.h>
+#include <obj059.h>
+#include <at428ec0.h>
 
 #define BOOT_SCREEN_MEMORY_POOL 0x38
 #define BOOT_SCREEN_FADE_TIME 0.25f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 extern void *create_game_texture_graphic_from_collection(int pool, char *directory, char *name);
-extern void begin_graphics_frame(void);
-extern void end_graphics_frame(void);
-extern void flip_graphics_frame(void);
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
 
 int boot_screen_skipped = 0;
 

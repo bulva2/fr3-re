@@ -15,6 +15,7 @@
 #include <flares.h>
 #include <tracklin.h>
 #include <3dobjdb.h>
+#include <3dobjvb.h>
 
 #define NUMBER_OF_TRACK_TEXTURE_COUNTERS 8
 #define OBJECT_3D_ID_NUMBER(id) ((unsigned int)(id) >> 16)
@@ -30,8 +31,6 @@ extern TEXTURE **get_object_3d_translucent_texture_list(OBJECT_3D_INSTANCE *inst
 extern void set_object_3d_track_specular_colour(RGB_COLOUR colour);
 extern void get_object_3d_texture_has_small_palette(object_3d_id_number database_id, TEXTURE *texture);
 extern void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset);
-extern void set_vb_reflection_texture(TEXTURE *texture);
-extern void set_vb_specular_texture(TEXTURE *texture);
 
 void preload_texture_list(TEXTURE_LIST *list, char *name);
 void preload_track_textures(void);

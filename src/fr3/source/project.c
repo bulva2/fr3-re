@@ -20,6 +20,13 @@
 #include <3deffect.h>
 #include <3dobjdb.h>
 #include <ui_sys.h>
+#include <net.h>
+#include <dirdraw.h>
+#include <debugdrw.h>
+#include <playmov.h>
+#include <obj059.h>
+#include <screens.h>
+#include <gameloop.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -47,7 +54,6 @@ extern int music_system_active;
 
 extern void set_speech_system_active(int active);
 extern void initialise_speech_system(void);
-extern void initialise_debug_drawing_system(void);
 extern void set_debug_box_mode(int mode);
 extern void set_debug_overlay_mode(int mode);
 extern void initialise_debug_system(int log_enabled);
@@ -66,22 +72,14 @@ extern void get_network_port_setting(void);
 extern void get_network_interface_setting(void);
 extern void set_network_default_port(void);
 extern void set_network_interface_address(void);
-extern int initialise_network_system(int unused, float unused_time);
-extern void initialise_dirdraw(int a);
-extern void set_display_resolution(int width, int height, int colour_depth, int mode);
-extern void initialise_movie_system(void);
-extern int initialise_graphics_system(void);
 extern void set_rendered_textures_allowed(int environment_maps, int shadows);
 extern void initialise_game_memory_pools(void);
 extern void set_texture_graphic_current_usage(int x);
 extern void display_boot_screen(void *directory, char *name);
 extern void wait_boot_screen(float minimum_time, float maximum_time);
 extern void initialise_application_fonts(void);
-extern void set_active_screen(int screen);
 extern void initialise_game_systems(void);
 extern void deinitialise_game_systems(void);
-extern void start_gameloop(void);
-extern void deinitialise_network_system(void);
 extern void disable_particle_system(void);
 
 int use_xbox_cars = 0;

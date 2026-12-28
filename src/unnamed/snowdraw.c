@@ -11,6 +11,9 @@
 #include <ui_sys.h>
 #include <d3d9.h>
 #include <snow.h>
+#include <d3dstate.h>
+#include <dirdraw.h>
+#include <vshader.h>
 
 #define NUMBER_OF_SNOW_BUFFERS 8
 #define MAXIMUM_SNOW_VERTICES 3600
@@ -32,16 +35,6 @@ typedef struct
 extern double depth_multiplier;
 extern double depth_add;
 
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void set_d3d_texture_without_flush(int stage, void *texture);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void set_d3d_pipeline_type(int a);
-extern void set_vertex_shader(int a);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 
 void create_snow_buffers(void);

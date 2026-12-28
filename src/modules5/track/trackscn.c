@@ -16,6 +16,9 @@
 #include <3dobjvis.h>
 #include <3dobjdb.h>
 #include <app3d.h>
+#include <trackscn.h>
+#include <3djoint.h>
+#include <3dobjbuf.h>
 
 #define PI 3.14159265f
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -36,16 +39,11 @@
 #define SHADOW_HEIGHT 1000.0f
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
-extern void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float time);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern SCENE_SHADOW *get_object_3d_shadow(void);
-extern int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object);
 extern TEXTURE *get_3d_shadow_texture(int shadow_index);
 
-extern float get_car_track_shadow_strength(OBJECT_3D_INSTANCE *car);
-extern float get_car_track_shadow_height_strength_factor(OBJECT_3D_INSTANCE *car);
-extern int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *car, float *return_xmax, float *return_zmax, float *return_x, float *return_z);
 extern float vector_xz_plane_distance_function(VECTOR *v, VECTOR *plane);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *v1, VECTOR *v2);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);

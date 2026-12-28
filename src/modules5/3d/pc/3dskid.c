@@ -8,6 +8,8 @@
 #include <pshader.h>
 #include <d3dwrap.h>
 #include <d3d9.h>
+#include <d3dstate.h>
+#include <vshader.h>
 
 #define MAXIMUM_SKID_VERTICES 12800
 #define SKID_VERTEX_FORMAT 0x142				/* D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
@@ -29,15 +31,7 @@ typedef struct TEXTURE_STRUCT TEXTURE;
 extern VIEWPOINT *visual_3d_vp;
 extern int depth_compare_function;
 
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_texture(int stage, void *texture);
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void set_d3d_pipeline_type(int a);
 extern void *get_texture_d3d_texture(TEXTURE *texture);
-extern void set_vertex_shader(int a);
 
 void deinitialise_skid_vertices(void);
 

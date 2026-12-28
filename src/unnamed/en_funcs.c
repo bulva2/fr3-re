@@ -4,7 +4,6 @@ extern void overload_bonus_functions(void);
 extern void overload_camera_functions(void);
 extern void overload_car_functions(void);
 extern void overload_director_functions(void);
-extern void overload_driver_functions(void);
 extern void overload_gameplay_functions(void);
 extern void overload_ghost_functions(void);
 extern void overload_mounting_functions(void);

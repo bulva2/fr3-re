@@ -26,6 +26,9 @@
 #include <textlist.h>
 #include <app3d.h>
 #include <3dobjdb.h>
+#include <3dobjid.h>
+#include <3dconstr.h>
+#include <3djoint.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -79,17 +82,6 @@ struct TRACK_BOUNDARY_LINE
 	float reciprocal_length;
 };
 
-extern char *get_object_3d_name_from_id(object_3d_id_number id);
-extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
-extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
-extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
-extern float get_object_3d_maximum_lod_distance(object_3d_id_number id);
-extern OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number id, char *memory, int *memory_size_used);
-extern int get_object_3d_scene_has_joints(object_3d_id_number object);
-extern float get_object_3d_scene_joint_animation_length(object_3d_id_number object);
-extern void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float time);
-extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number database_id, char *name);
-extern SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1,
 	float *distance2);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);

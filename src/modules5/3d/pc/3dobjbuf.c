@@ -15,6 +15,9 @@
 #include <inst3d.h>
 #include <3dobjdb.h>
 #include <3dgeobuf.h>
+#include <d3dstate.h>
+#include <3ddraw.h>
+#include <3dobjid.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -25,14 +28,8 @@
 
 extern int scene_mirrored;
 
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_lines_drawn_last(int a);
-extern void set_d3d_render_state(int a, int b);
-extern void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
 extern int get_3d_visibility_sphere(VECTOR *position, float radius);
-extern void draw_3d_object(OBJECT_3D_INSTANCE *object, float distance);
-extern void draw_translucent_objects(void *data, OBJECT_3D_INSTANCE *object, float distance);
 extern void set_object_3d_instance_lights(int a);
 extern void reset_object_3d_lights(void);
 extern void set_object_3d_projection_matrices(int system);

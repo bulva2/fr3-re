@@ -7,10 +7,10 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <flares.h>
+#include <cr_init.h>
 
 #define GAME_POOL_CAR 0x21
 
-extern void deinitialise_car_entity(ENTITY *en);
 extern void destroy_particle_emitter(void *a);
 extern void particle_emitter_disable(void *a);
 

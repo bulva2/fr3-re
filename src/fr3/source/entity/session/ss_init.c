@@ -10,12 +10,8 @@
 #include <gametype.h>
 #include <soundeff.h>
 #include <gd_funcs.h>
-
-extern void initialise_car_catchup_values(ENTITY *car);
-extern float get_standard_ai_mod_tuning_value(char *name, int car_group, int index);
-extern float get_racing_line_ai_mod_tuning_value(char *name, int car_group, int index);
-extern float get_drafting_ai_mod_tuning_value(char *name, int car_group, int index);
-extern float get_overtake_ai_mod_tuning_value(char *name, int car_group, int index);
+#include <db_tun.h>
+#include <cr_init.h>
 
 void initialise_session_cars(void);
 

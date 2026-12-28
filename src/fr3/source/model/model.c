@@ -27,6 +27,10 @@
 #include <director.h>
 #include <gf_funcs.h>
 #include <bh_prcv.h>
+#include <obj081.h>
+#include <inputrec.h>
+#include <vibrate.h>
+#include <spline.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -90,26 +94,18 @@ extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern void call_boost_start_function(ENTITY *en);
 extern void call_boost_stop_function(ENTITY *en);
 extern void call_boost_use_function(ENTITY *en);
-extern void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int unused);
 extern GAMEPLAY_FUNCTION get_gameplay_per_checkpoint_function_ptr(void);
-extern void update_car_vibrations(CAR_MODEL *car_model);
-extern void playback_quantized_model_user_inputs(CAR_MODEL *car_model);
-extern void record_quantized_model_user_inputs(CAR_MODEL *car_model);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
 extern int get_gameflow_gameflow_type(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
-extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
-extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
-extern void get_vector_from_heading(VECTOR *out, float angle);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
-extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *v, float length);
@@ -122,9 +118,6 @@ extern float *get_database_control_steering_angle_array(DATABASE_CONTROL *contro
 extern float *get_database_control_steering_speed_array(DATABASE_CONTROL *control, float *speed);
 extern float *get_database_control_dpad_input_array(DATABASE_CONTROL *control);
 extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control);
-extern float get_vector_pitch(VECTOR *v);
-extern void get_vector_from_heading_and_pitch(VECTOR *out, float angle1, float angle2);
-extern float normalise_interpolant(float interpolant);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *v1, VECTOR *v2, float interpolant);
 extern void set_joystick_force(int controller, float force);
 extern void add_joystick_force(int controller, float force);

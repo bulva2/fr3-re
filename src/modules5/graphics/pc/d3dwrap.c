@@ -9,6 +9,8 @@
 #include <d3dinfo.h>
 #include <d3d9.h>
 #include <texture.h>
+#include <vshader.h>
+#include <dirdraw.h>
 
 #define D3DFMT_A8R8G8B8 21
 #define D3DFMT_X8R8G8B8 22
@@ -41,7 +43,6 @@ extern int d3d_number_of_point_draws;
 extern int d3d_number_of_line_draws;
 extern VECTOR vertex_shader_constants[NUMBER_OF_VERTEX_SHADER_CONSTANTS];
 extern VIEWPOINT *visual_3d_vp;
-extern void wait_for_d3d_device(void);
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_vertex_format(int vertex_format);
 
@@ -65,8 +66,6 @@ int unused_counter_639a0c;
 
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 extern void set_d3d_pipeline_type(int a);
-extern void get_vertex_shader_constant(VECTOR *constant, int index);
-extern void set_vertex_shader(int a);
 
 // FUNCTION: 0x41d690
 void reset_d3d_counters(void)

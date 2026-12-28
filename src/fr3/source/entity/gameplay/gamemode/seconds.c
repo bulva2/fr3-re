@@ -21,6 +21,9 @@
 #include "../../../database/db_car.h"
 #include <hud.h>
 #include <gd_funcs.h>
+#include <huditems.h>
+#include <bonus.h>
+#include <gameplay.h>
 
 #define NUMBER_OF_BONUS_ICON_TYPES 2
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -55,17 +58,12 @@ extern void set_gameflow_race_results_time_remaining(float time);
 extern void set_gameflow_race_results_time_on_the_line(float time);
 extern void set_gameflow_race_results_number_of_gates_missed(int number_to_hit);
 extern void set_gameflow_race_results_number_of_gates_passed(int number_hit);
-extern int get_number_of_bonus_entities(int bonus_type);
 extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void hud_draw_cars_left(int text, int number);
-extern void hud_draw_time_remaining(int text, float time, int a);
-extern void hud_show_message(wchar_t *text);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 extern void set_gameplay_ai_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
-extern void set_all_gameplay_function_ptrs_to_null(void);
 
 void seconds_out_per_frame(void);
 void seconds_out_hit_bonus(ENTITY *sender, ENTITY *target);

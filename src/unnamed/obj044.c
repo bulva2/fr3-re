@@ -1,7 +1,6 @@
 /* Object 44: original names and file unknown (names are addresses). */
 
 int loading_screen_displayed = 0;
-extern void flip_screen(void);
 
 // FUNCTION: 0x40f350
 int begin_loading_screen_display(int (*fn)(void))

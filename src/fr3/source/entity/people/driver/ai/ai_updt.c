@@ -7,12 +7,10 @@
 #include <gameflow.h>
 #include <vector.h>
 #include <ai.h>
+#include <bh_highl.h>
+#include <bh_game.h>
+#include <cr_updt.h>
 
-extern void update_driver_inputs_to_car(ENTITY *car_en, AI_ACTION *action);
-extern void limit_acceleration_of_slipping_wheels(ENTITY *car_en, AI_ACTION *action);
-extern void steer_against_slide(ENTITY *car_en, AI_ACTION *action);
-extern void update_relay_car_behaviour(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void block_overtaking_car(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 
 void combine_and_finalise_ai_input(ENTITY *car_en, AI_ACTION *actions);

@@ -5,6 +5,8 @@
 #include <pshader.h>
 #include <d3dwrap.h>
 #include <d3dinfo.h>
+#include <d3dstate.h>
+#include <vshader.h>
 
 #define D3D_VERTEX_FORMAT 0x1c4			/* XYZRHW, diffuse, specular, one texture coordinate pair */
 #define D3DRS_CLIPPING 0x88
@@ -14,15 +16,6 @@ extern int d3d_number_of_triangle_draws;
 extern int d3d_number_of_point_draws;
 extern int d3d_number_of_line_draws;
 extern int d3d_lines_drawn_last;
-
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void triangle_indices_added_stub(void);
-extern void point_indices_added_stub(void);
-extern void set_d3d_pipeline_type(int a);
-extern void set_vertex_shader(int a);
 
 int d3d_buffer_slots_held;
 

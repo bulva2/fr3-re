@@ -19,29 +19,21 @@
 #include <gf_funcs.h>
 #include <gd_funcs.h>
 #include <physics.h>
+#include <gf_main.h>
+#include <sndload.h>
+#include <ui_error.h>
+#include <event.h>
+#include <ss_dt.h>
+#include <gameloop.h>
+#include <gf_manag.h>
 
 #define ATTRACT_MODE_TIME 120.0f
 #define ATTRACT_MODE_IDLE_TIME 60.0f
 #define NUMBER_OF_ATTRACT_MODE_SCRIPTS 7
 
 extern float get_input_system_idle_time(void);
-extern void deactivate_global_input_event(int player_index, int event_type);
-extern void unload_frontend_sounds(void);
-extern void load_frontend_sounds(void);
 extern void notify_gameplay_entity_to_end_race(void);
-extern void set_session_directors_tv_mode(ENTITY *session, int a, int b);
-extern int get_ui_error_screen_drawable(void);
-extern void hide_ui_error_screen(void);
 extern void set_texture_graphic_current_usage(int x);
-extern void reset_gameloop(void);
-extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
-extern void initialise_next_race_setup(void);
-extern void initialise_race_components(int x);
-extern void deinitialise_race_components(int x);
-extern void deinitialise_game_events(void);
-extern void set_gameflow_new_render_set_type(int x);
-extern void set_gameflow_gameflow_type(int x);
-extern void set_gameflow_current_ui_module(int x);
 
 int attract_mode_runs = 0;
 char *attract_mode_script_names[NUMBER_OF_ATTRACT_MODE_SCRIPTS + 1] =

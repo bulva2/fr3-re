@@ -10,6 +10,7 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <gf_manag.h>
 
 #define NUM_NET_MENU_BUTTONS 4
 
@@ -18,7 +19,6 @@
 #define NET_MENU_ITEM_SEARCH 0x28
 #define NET_MENU_ITEM_QUICK_MATCH 0x29
 
-extern void set_next_ui_module(int module);
 extern char get_gameflow_disconnected_message_required(void);
 extern void set_gameflow_disconnected_message_required(int value);
 

@@ -14,6 +14,11 @@
 #include <3dobjdb.h>
 #include <texture.h>
 #include <d3d9.h>
+#include <d3dstate.h>
+#include <vshader.h>
+#include <3dobjid.h>
+#include <screens.h>
+#include <3dobjvb.h>
 
 #define NO_TEXTURE 0xffff
 #define SHADOW_VERTEX_FORMAT 0x444			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX4 */
@@ -44,26 +49,7 @@ extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern int get_renderer_type(void);
 extern TEXTURE *get_3d_shadow_texture(int shadow_index);
 extern TEXTURE *get_3d_shadow_render_texture(void);
-extern void set_d3d_pipeline_type(int a);
-extern void clear_render_target(RGB_COLOUR colour);
-extern void set_render_target(TEXTURE *texture);
-extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
-extern void set_vertex_shader(int a);
-extern void set_vertex_declaration(int a);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
-extern int get_object_3d_shadow_geometry_id_from_scene_id(int id);
-extern char *get_object_3d_name_from_id(int id);
-extern char *get_object_3d_texture_name_from_texture_ptr(TEXTURE *texture);
-extern void set_geometry_buffers(OBJECT_3D_DATABASE_INFO *db, OBJECT_3D *geometry, int a, int b);
-extern void set_d3d_emissive_material(RGB_COLOUR colour);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_indices(D3D_BUFFER *indices, int base);
-extern void set_d3d_texture(int stage, void *texture);
-extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
-extern int set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 
 void draw_shadow_geometry(OBJECT_3D_INSTANCE *instance, int geometry_id, VECTOR *light_direction, float strength, float fade);
 void set_shadow_vertices(SHADOW_VERTEX *vertices, float width, float height, float offset, float u, float v, RGB_COLOUR colour);

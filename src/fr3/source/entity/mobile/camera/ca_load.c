@@ -7,6 +7,7 @@
 #include <file_tag.h>
 #include <mounting.h>
 #include <safestr.h>
+#include <ca_creat.h>
 
 #define NUM_ENTITY_SUB_TYPE_CAMERA 15
 #define NUM_DIRECTOR_CAMERA_GROUP_TYPES 16
@@ -15,8 +16,6 @@
 extern char *entity_sub_type_camera_names[];
 extern char *director_camera_group_type_names[];
 extern char *camera_level_type_names[];
-extern ENTITY *create_camera_entity(ENTITY *director, int sub_type);
-extern CAMERA_SHAKE *create_camera_shake(ENTITY *en);
 extern void set_camera_viewport(ENTITY *camera, CAMERA_VIEWPORT *viewport);
 
 void load_camera_group(ENTITY *camera, TAG_MEMORY_FILE *file_ptr);

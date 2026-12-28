@@ -29,6 +29,8 @@
 #include <3dobjvis.h>
 #include <3dsubobj.h>
 #include <phy_coll.h>
+#include <3dobjid.h>
+#include <stubs40c8f0.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -69,9 +71,6 @@ extern float number_of_terrain_checks;						/* phy_coll.c: the time its last ste
 extern float maximum_number_of_terrain_checks;						/* the longest so far, */
 extern float average_number_of_terrain_checks;						/* the average */
 extern float number_of_terrain_check_frames;						/* and the number of steps */
-extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
-extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
-extern int validate_object_3d_id_number(object_3d_id_number id);
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);	/* get an instance of an object ... */
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);	/* and give it back */
 extern void *create_3d_ground_elevation_cache(MEMORY_POOL pool);
@@ -93,7 +92,6 @@ extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
 extern void set_game_delta_time(float time);
 extern void add_joystick_force(int controller, float force);
-extern void memory_stub_2(int controller);
 extern void initialise_physics_constraints(void);
 /* phy_coll.c */
 
@@ -172,7 +170,6 @@ VECTOR physics_vehicle_min_damping;
 PHYSICS_SYSTEM_STATE physics_system_state;
 
 /* The last step of the Runge-Kutta integration: the weighted average of the four slopes. */
-
 
 // FUNCTION: 0x4f9e30
 void integrate_value(float *result, float source1, float source2, float source3, float source4, float time)

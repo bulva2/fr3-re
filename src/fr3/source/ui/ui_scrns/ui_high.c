@@ -20,6 +20,7 @@
 #include <ui_funcs.h>
 #include <soundeff.h>
 #include <line.h>
+#include <miscell.h>
 
 #define TABLE_TEXT_LENGTH 64
 
@@ -51,7 +52,6 @@ typedef struct
 
 extern LINKED_LIST *get_track_database(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
-extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
 
 void setup_high_score_list_boxes(void);
 void setup_high_score_buttons(void);

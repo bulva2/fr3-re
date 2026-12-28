@@ -13,6 +13,9 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <gf_funcs.h>
+#include <uigraphc.h>
+#include <event.h>
+#include <ui_error.h>
 
 #define MAX_REPEAT_DELAY 0.4f
 #define MIN_REPEAT_DELAY 0.166666f
@@ -21,11 +24,7 @@
 #define NUM_UI_PLAYERS 2
 #define UI_PLAYER_VALID(x) ((x) >= 0 && (x) < maximum_local_players)
 
-extern void load_ui_graphics(void);
-extern void destroy_ui_graphics(void);
 extern void create_application_control_objects(int player_enum, int event_set);
-extern void disable_events(void);
-extern int get_ui_error_screen_drawable(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_current_stage(void);
 extern int get_gameflow_current_ui_module_type(void);

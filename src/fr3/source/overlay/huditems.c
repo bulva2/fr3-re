@@ -17,6 +17,7 @@
 #include <hud.h>
 #include <huditems.h>
 #include "../database/db_car.h"
+#include <ss_updt.h>
 
 #define TEXT_LENGTH 32
 #define BONUS_TEXT_LENGTH 64
@@ -45,7 +46,6 @@ extern RGB_COLOUR hud_col_light_blue;
 extern RGB_COLOUR hud_col_white;
 extern RGB_COLOUR hud_col_green;
 
-extern void release_session_cars(void);
 extern void show_duel_opponents(void);
 extern void set_hud_item_graphic(HUD_ITEM *item, HUD_GRAPHIC *graphic);
 extern void hud_draw_filled_box(float x1, float y1, float x2, float y2, RGB_COLOUR colour);

@@ -9,11 +9,11 @@
 #include <3deffect.h>
 #include <clip.h>
 #include <3dlight.h>
+#include <objinst.h>
+#include <boosteff.h>
+#include <vshader.h>
 
 int initialised_3d_system = 0;
-extern void initialise_3d_object_instance_pool(void);
-extern void initialise_boost_effect(void);
-extern void release_vertex_shaders(void);
 void deinitialise_3d_system(void);
 
 // FUNCTION: 0x436120

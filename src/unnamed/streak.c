@@ -9,6 +9,9 @@
 #include <pshader.h>
 #include <d3dwrap.h>
 #include <d3d9.h>
+#include <d3dstate.h>
+#include <dirdraw.h>
+#include <vshader.h>
 
 #define NUMBER_OF_STREAK_BUFFERS 8
 #define MAXIMUM_STREAK_VERTICES 3600
@@ -25,16 +28,6 @@ typedef struct
 	float v;
 } STREAK_VERTEX;
 
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_render_state_without_flush(int state, int fade);
-extern void set_d3d_texture_without_flush(int stage, void *texture);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int fade);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int fade);
-extern void set_d3d_pipeline_type(int a);
-extern void set_vertex_shader(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 

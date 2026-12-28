@@ -13,6 +13,10 @@
 #include <d3dinfo.h>
 #include <texture.h>
 #include <d3d9.h>
+#include <d3dstate.h>
+#include <dirdraw.h>
+#include <screens.h>
+#include <vshader.h>
 
 #define MAXIMUM_FULLSCREEN_EFFECTS 5
 #define NUMBER_OF_EFFECT_QUADS 15
@@ -73,21 +77,6 @@ typedef struct
 	float x2;
 	float y2;
 } EFFECT_RECTANGLE;
-
-extern void create_screen_target(void);
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern TEXTURE *get_render_target(void);
-extern void set_render_target(TEXTURE *texture);
-extern void set_vertex_declaration(int a);
-extern void set_vertex_shader(int a);
-extern void set_d3d_pipeline_type(int a);
-extern void force_d3d_indices(D3D_BUFFER *indices, int base_vertex);
-extern void force_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_texture(int stage, void *texture);
-extern int set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 
 void release_fullscreen_effects(void);
 void restore_fullscreen_effects(void);

@@ -12,6 +12,8 @@
 #include <ai_track.h>
 #include <huditems.h>
 #include <hud.h>
+#include <obj438.h>
+#include <gameplay.h>
 
 #define MAXIMUM_DUEL_LAPS 3
 #define MAXIMUM_DUEL_CARS 6
@@ -39,10 +41,8 @@ typedef struct
 
 extern int get_gameflow_number_of_players(void);
 extern void set_gameflow_race_results_number_of_gates_passed(int number_of_cars_beaten);
-extern void insert_session_lap_times_into_highscores(ENTITY *session);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_all_gameplay_function_ptrs_to_null(void);
 
 void duel_per_lap(ENTITY *sender);
 void duel_end_race(void);

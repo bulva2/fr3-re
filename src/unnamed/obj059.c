@@ -1,10 +1,10 @@
 /* Object 59: original names and file unknown (names are addresses). */
 
 #include <fpu.h>
+#include <d3d.h>
+#include <dirdraw.h>
 
-extern void initialise_d3d(void);
 extern void initialise_texture_system(void);
-extern void flip_screen(void);
 
 // FUNCTION: 0x41bd40
 int initialise_graphics_system(void)

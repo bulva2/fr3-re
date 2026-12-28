@@ -13,6 +13,8 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <ui_error.h>
+#include <uigraphc.h>
 
 #define BOX_TIME 0.166667
 #define LOADING_ICON_TIME 0.166667f
@@ -35,10 +37,6 @@ enum POPUP_ICON_POSITIONS
 	POPUP_ICON_POSITION_RIGHT
 };
 
-extern void *get_enter_graphic(void);
-extern int get_ui_error_screen_drawable(void);
-extern void error_screen_events(void);
-extern void add_error_screen_to_current_module(UI_OBJECT *parent);
 extern void net_search_load_graphics(void);
 extern void net_search_free_graphics(void);
 extern void net_search_draw_loading_bar(UI_OBJECT *obj, int arg);

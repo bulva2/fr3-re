@@ -7,6 +7,7 @@
 #include <gamepool.h>
 #include <netgame.h>
 #include <netvar.h>
+#include <appnet.h>
 
 #define NUMBER_OF_NETWORK_VARIABLES 16
 
@@ -17,8 +18,6 @@ typedef struct
 	char x4;
 	unsigned char machine_id;
 } NETWORK_VARIABLES_HEADER;
-
-extern void set_network_car_active(void *x, int y);
 
 int network_variables_initialised = 0;
 NETWORK_VARIABLE *free_network_variables;

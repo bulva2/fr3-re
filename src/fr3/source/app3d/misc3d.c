@@ -13,14 +13,12 @@
 #include <tyremark.h>
 #include <textlist.h>
 #include <trackmap.h>
+#include <trackscn.h>
+#include <spark.h>
 
 #define MISC_3D_MEMORY_POOL 3
 
-extern void set_track_number_of_shadow_textures(int x);
-extern void set_track_insert_tyremark_function(void (*function)(void *object));
-extern void set_track_camera_light_flare_type(int x);
 extern void set_snow_texture(TEXTURE *texture);
-extern void set_spark_texture(TEXTURE *texture);
 extern void set_leaf_texture(TEXTURE *texture);
 
 void *misc_icon_textures = 0;

@@ -9,6 +9,8 @@
 #include <matrix.h>
 #include <obj3d.h>
 #include <lines3d.h>
+#include <objinst.h>
+#include <3dobjbuf.h>
 
 typedef struct DEBUG_LINE
 {
@@ -31,8 +33,6 @@ typedef struct DEBUG_OBJECT
 } DEBUG_OBJECT;
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern OBJECT_3D_INSTANCE *create_temporary_3d_object_instance(int object);
-extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
 
 void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha);
 

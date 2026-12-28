@@ -13,6 +13,8 @@
 #include <3dobject.h>
 #include <d3dinfo.h>
 #include <3dgeobuf.h>
+#include <d3dstate.h>
+#include <3dobjvb.h>
 
 #define NO_TEXTURE 0xffff
 #define SOLID_ALPHA 0.99f
@@ -68,7 +70,6 @@ extern TEXTURE *vb_reflection_texture;
 extern TEXTURE *vb_specular_texture;
 extern RGB_COLOUR sys_col_black;
 
-extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void set_vertex_shader(int a);
 extern void set_vertex_declaration(int a);
@@ -81,21 +82,10 @@ extern VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_INSTANCE *instance, 
 extern void set_object_3d_texture_transforms(OBJECT_3D_INSTANCE *instance, int fixed_function);
 extern void set_shader_bone_constants(OBJECT_3D_INSTANCE *instance);
 extern void set_object_3d_culling_reversed(int enabled);
-extern void draw_object_3d_triangles(int first_vertex, int number_of_vertices, int first_index, int number_of_indices);
-extern int geometry_uses_fixed_pipeline(OBJECT_3D *geometry);
 extern GEOMETRY_SURFACE *get_free_geometry_surface(void);
-extern void set_geometry_buffers(OBJECT_3D_DATABASE_INFO *database, OBJECT_3D *geometry, int *second_texture_stage, int *third_texture_stage);
-extern int set_geometry_shader_buffers(OBJECT_3D *geometry);
-extern void set_d3d_emissive_material(RGB_COLOUR emissive);
-extern void set_d3d_material(RGB_COLOUR diffuse, RGB_COLOUR specular);
 extern void set_d3d_light(VECTOR *ambient, VECTOR *diffuse, VECTOR *direction);
-extern void set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 extern VECTOR pixel_shader_constants[];
 extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
-extern void set_d3d_texture(int stage, void *texture);
 
 void vps2_render_prelit_buffered_surface_list(GEOMETRY_SURFACE *surface);
 void vps2_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SURFACE *surface);

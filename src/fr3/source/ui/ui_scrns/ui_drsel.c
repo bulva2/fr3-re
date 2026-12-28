@@ -15,10 +15,9 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <gd_funcs.h>
+#include <uigraphc.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern void *get_enter_graphic(void);
-extern void *get_key_c_graphic(void);
 
 #define NUM_DRSEL_BUTTONS 3
 

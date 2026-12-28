@@ -1,4 +1,5 @@
 #include <flares.h>
+#include <3dflares.h>
 
 #define MAXIMUM_LIGHT_FLARES 1024
 #define MAXIMUM_CAR_LIGHT_SLOTS 1024
@@ -13,8 +14,6 @@ const FLARE_DATA flare_database[] =
 	{ 4, 1, 1, 0, 1, 0, 0, 100.0f, 120.0f },
 	{ 0, 0, 1, 0, 0, 1, 0, 40.0f, 200.0f }
 };
-extern void initialise_3d_flare_system(int number);
-extern void deinitialise_3d_flare_system(void);
 
 static int car_lights_used = 1;
 static CAR_LIGHT_SLOT car_light_array[MAXIMUM_CAR_LIGHT_SLOTS];

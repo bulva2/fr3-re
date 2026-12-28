@@ -24,6 +24,11 @@
 #include <reward.h>
 #include <physics.h>
 #include <ui_funcs.h>
+#include <gf_main.h>
+#include <appnet.h>
+#include <gameflow.h>
+#include <netmem.h>
+#include <net.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -67,28 +72,9 @@ extern int ui_allow_back_event_flag;
 /* unlock.c */
 
 /* gf_main.c */
-extern void initialise_next_race_setup(void);
-extern void initialise_race_components(int restart);
-extern void deinitialise_race_components(int restart);
-extern void deinitialise_game_events(void);
-extern void prepare_race_setup_for_next_race(void);
-extern void set_gameflow_render_set_type_invalid(void);
-extern void set_gameflow_new_render_set_type(int type);
-extern void update_gameflow_render_set_type(void);
-extern void set_gameflow_current_stage(int stage);
-extern void set_gameflow_gameflow_type(int gameflow_type);
-extern void set_gameflow_previous_gameflow_type(int gameflow_type);
-extern void initialise_gameflow_previous_ui_modules(void);
-extern void set_gameflow_current_ui_module(int module_type);
-extern void set_gameflow_current_ui_module_to_previous(void);
-extern int get_ui_module_already_in_previous_ui_modules(int ui_module);
-extern void set_gameflow_current_ui_module_to_previous_instance(int ui_module);
-extern void add_gameflow_previous_ui_module(int module_type);
 
 /* gf_funcs.c */
-extern int get_gameflow_gameplay_type(void);
 extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_gameflow_type(void);
 extern int get_gameflow_previous_gameflow_type(void);
 extern int get_gameflow_ford_racing_type(void);
 extern int get_gameflow_current_stage(void);
@@ -121,11 +107,9 @@ extern void set_asynchronous_file_mode(void (*function)(float time));
 extern void load_frontend_sounds(void);
 extern void unload_frontend_sounds(void);
 extern int get_ui_error_screen_drawable(void);
-extern void set_local_network_race_machine_state(int state);
 extern void set_texture_graphic_time_function(void (*function)(float time));
 extern void set_texture_graphic_update_function(void (*function)(void));
 extern void set_texture_graphic_current_usage(int x);
-extern void update_network_system(float time);
 extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
 
 int freq_test_finished = 0;
@@ -146,13 +130,6 @@ void *reward_2;
 int goal_selection;
 int goal_event_id;
 
-extern void start_network_race(void);
-extern void update_network_race_system(void);
-extern void set_network_race_session(NETWORK_SESSION *session);
-extern NETWORK_SESSION *get_network_race_session(void);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void update_network_race_settings(void);
-extern void join_network_race_session(int a);
 void gameflow_stage_ui(int ui_module_type);
 void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 void start_challenge_goals(void);

@@ -11,6 +11,7 @@
 #include <objectid.h>
 #include <3dobjdb.h>
 #include <3dsubobj.h>
+#include <3dobjid.h>
 
 /* a part of a scene, as loaded */
 /* a part of an instance; one without a name ends after the flags */
@@ -43,8 +44,6 @@ extern ENVIRONMENT_3D *active_3d_environment;
 float reflection_blend_table[256] = { 0.042580001056194305f, 1.0f };
 MEMORY_POOL lod_distances_memory_pool = NO_MEMORY_POOL;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
-
-extern void destroy_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *object);
 
 OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_id, char *memory, int *memory_size_used);
 void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, OBJECT_3D_DATABASE_ENTRY *source_objects, int number_of_sub_objects);

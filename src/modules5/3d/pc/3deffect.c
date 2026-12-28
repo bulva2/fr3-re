@@ -20,6 +20,9 @@
 #include <3dobjdb.h>
 #include <d3d9.h>
 #include <matrix.h>
+#include <d3dstate.h>
+#include <screens.h>
+#include <vshader.h>
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -146,16 +149,8 @@ extern int get_renderer_type(void);
 extern void create_screen_target(void);
 extern void release_screen_target(void);
 extern void draw_frame_buffer_animation(void);
-extern TEXTURE *get_render_target(void);
-extern int set_render_target(TEXTURE *screen);
-extern void clear_render_target(RGB_COLOUR colour);
 extern void flush_current_triangle_slot(void);
-extern void set_d3d_pipeline_type(int a);
-extern void set_vertex_shader(int shader);
 extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void force_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 
 D3D_TEXTURE *bloom_textures[NUMBER_OF_BLOOM_LEVELS];
 D3D_TEXTURE *bloom_surfaces[NUMBER_OF_BLOOM_LEVELS];
@@ -169,12 +164,6 @@ int depth_of_field_texture_height;
 FULLSCREEN_EFFECT_HANDLE pixel_shader_effect;
 int bloom_vertex_buffer_index;
 
-extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
-extern void set_d3d_texture(int stage, void *texture);
-extern int set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
 extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 void release_3d_effect_textures(void);
 void restore_3d_effect_textures(void);

@@ -1,16 +1,6 @@
 /* Entity system start-up and shut-down, en_main.c (our names; FR3-only file name unknown).
    Each one ends in the matching en_msgs.c function (FR2 names). */
 
-extern void initialise_entity_databases(void);
-extern void initialise_entity_functions(void);
-extern void initialise_entity_message_responses(void);
-extern void reinitialise_entity_databases(void);
-extern void deinitialise_entity_databases(void);
-extern void reinitialise_entity_functions(void);
-extern void reinitialise_entity_message_responses(void);
-extern void deinitialise_entity_functions(void);
-extern void deinitialise_entity_message_responses(void);
-
 // FUNCTION: 0x4ee680
 void initialise_entity_system(void)
 {

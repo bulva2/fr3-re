@@ -3,6 +3,10 @@
 #include <3drelist.h>
 #include <3denvset.h>
 #include <3dgeobuf.h>
+#include <d3dstate.h>
+#include <objinst.h>
+#include <3dobjbuf.h>
+#include <3ddraw.h>
 
 typedef struct
 {
@@ -12,12 +16,6 @@ typedef struct
 	int data_58;
 	int data_5c;
 } INSTANCE_4371A0;
-
-extern INSTANCE_4371A0 *create_temporary_3d_object_instance(int object);
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_render_state(int a, int b);
-extern void draw_3d_translucent_scene(void);
-extern void draw_3d_object(INSTANCE_4371A0 *instance, float time);
 
 // FUNCTION: 0x4371a0
 void draw_3d_horizon_object(int object)

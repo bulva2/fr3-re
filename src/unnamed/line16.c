@@ -1,6 +1,7 @@
 /* Object 58 (original file name unknown): drawing a one-pixel line into a locked 16-bit surface. Names are ours. */
 
 #include <fpu.h>
+#include <screens.h>
 
 typedef struct LINE_POINT
 {
@@ -12,8 +13,6 @@ typedef struct LINE_POINT
 } LINE_POINT;
 
 extern void *active_screen;
-extern char *get_screen_data(void *surface);
-extern int get_screen_pitch(void *surface);
 
 // FUNCTION: 0x41ba00
 void put_line_pixel_16_bit(int x, int y, int colour)

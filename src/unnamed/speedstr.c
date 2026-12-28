@@ -9,6 +9,7 @@
 #include <vertex.h>
 #include <obj3d.h>
 #include <speedstr.h>
+#include <d3dstate.h>
 
 #define STREAKS_ACROSS 12
 #define STREAKS_DOWN 9
@@ -16,9 +17,6 @@
 
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_gouraud_texture_shading(TEXTURE *texture);
-extern void set_d3d_render_state(int state, int value);
 extern void draw_shaded_textured_polygon(VERTEX *polygon);
 
 void set_speed_streak_render_state(TEXTURE *texture);

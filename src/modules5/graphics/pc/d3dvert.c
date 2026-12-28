@@ -4,6 +4,7 @@
 #include <debug.h>
 #include <d3dvert.h>
 #include <d3dwrap.h>
+#include <d3dflush.h>
 
 /* Whatever is drawn: only the link is known. */
 typedef struct D3D_DRAW_ITEM
@@ -12,10 +13,6 @@ typedef struct D3D_DRAW_ITEM
 	struct D3D_DRAW_ITEM *next;
 } D3D_DRAW_ITEM;
 
-extern void flush_current_triangle_slot(void);
-extern void flush_triangle_slot(D3D_BUFFER_SLOT *slot);
-extern void flush_point_slot(D3D_BUFFER_SLOT *slot);
-extern void flush_current_line_slot(void);
 extern void get_d3d_texture_key(D3D_SLOT_KEY *key);
 
 void find_triangle_slot(void);

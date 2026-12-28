@@ -15,6 +15,7 @@
 #include <ai_track.h>
 #include <misc3d.h>
 #include <obj3d.h>
+#include <dt_sub.h>
 
 #define CAMERA_POSITION_STEP 0.0025f
 #define MAX_POSITION_SUB_OBJECTS 128
@@ -22,7 +23,6 @@
 extern void load_director_viewports(ENTITY *director, char *filename);
 extern void load_director_cameras(ENTITY *director, char *filename);
 extern void create_director_object_cameras(ENTITY *director, int object, int a, int b);
-extern ENTITY *get_director_default_subject(ENTITY *director);
 extern int get_3d_scene_cameras_covering_point(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
 extern int get_camera_covers_sub_objects(ENTITY *camera, int *sub_objects, int number_of_sub_objects);
 

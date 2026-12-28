@@ -39,6 +39,7 @@
 #include <unlock.h>
 #include <ui_funcs.h>
 #include <gd_funcs.h>
+#include <at428ec0.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -72,8 +73,6 @@ extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_n
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void problem_log_printf(const char *format, ...);
-extern void end_2d_rendering(void);
-extern int begin_2d_rendering(void);
 extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
 
 extern UI_OBJECT *car_weight_bar;

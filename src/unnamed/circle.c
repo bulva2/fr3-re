@@ -11,22 +11,18 @@
 #include <d3dvert.h>
 #include <line.h>
 #include <viewport.h>
+#include <screens.h>
+#include <d3dstate.h>
+#include <d3dflush.h>
 
 #define PI 3.14159265359f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 extern void *active_screen;
 extern unsigned int fill_pattern[32];
-extern char *get_screen_data(void *surface);
-extern int get_screen_pitch(void *surface);
-extern int get_screen_bytes_per_pixel(void *surface);
 extern unsigned short get_screen_pixel_from_colour(RGB_COLOUR colour);
-extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
-extern void set_d3d_flat_shading(void);
-extern void set_d3d_zbuffer_test(int function);
 extern void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 extern D3D_VERTEX *allocate_line_vertices(void);
-extern void add_line_indices(void);
 
 /* One pixel of the locked surface. */
 #define PLOT(type, i, j) (((type *)((j) * pitch + bits))[i] = pixel)

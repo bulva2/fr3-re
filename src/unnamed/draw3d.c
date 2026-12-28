@@ -29,6 +29,11 @@
 #include <tyremark.h>
 #include <ui_sys.h>
 #include <speedstr.h>
+#include <car.h>
+#include <3dobjbuf.h>
+#include <3dflares.h>
+#include <d3dstate.h>
+#include <spark.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -43,7 +48,6 @@ extern int number_of_application_misc_objects;
 extern void *main_3d_env;
 
 extern unsigned int get_renderer_type(void);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
 extern void clear_render_target(RGB_COLOUR colour);
 extern void clear_render_target_alpha(RGB_COLOUR colour);
 extern void set_render_target(void *target);
@@ -61,9 +65,6 @@ extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void flush_rendering_system(void);
 extern void wait_rendering_system(void);
-extern void insert_object_into_3d_scene(void *instance);
-extern void draw_3d_scene(int x);
-extern void draw_3d_translucent_scene(void);
 extern void set_object_3d_unread_flag_a(int enabled);
 extern void set_object_3d_unread_flag_j(int enabled);
 extern void set_object_3d_track_speculars_enabled(int enabled);
@@ -72,9 +73,6 @@ extern void set_3d_current_specular_texture(void *texture);
 extern void *get_3d_current_specular_texture(void);
 extern void *get_3d_environment_map_texture(int player_index);
 extern void set_current_3d_flare_list(void *flare_list);
-extern void render_3d_light_flares(void);
-extern void render_3d_track_specular(void *x, VECTOR *position, RGB_COLOUR *colour, float strength);
-extern void set_lens_reflections_enabled(int x);
 extern void draw_boost_effect(float x, float strength);
 extern void update_boost_effect_screen(void);
 extern void stop_boost_effect(void);
@@ -84,13 +82,8 @@ extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR
 extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
 extern void draw_particle_system(int flags);
-extern void draw_sparks(void);
 extern int get_camera_entity_group(ENTITY *en);
 extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
-extern int get_car_player_names_visible(void);
-extern wchar_t *get_car_player_name(ENTITY *en);
-extern int get_car_needs_target_icon(ENTITY *camera_en, ENTITY *en);
-extern int get_car_needs_player_icon(ENTITY *camera_en, ENTITY *en);
 extern int get_director_camera_depth_of_field(ENTITY *director, float *depth, float *intensity);
 extern int get_director_camera_heat_haze(ENTITY *director, float *intensity);
 extern void visual_update_entity_3d_objects(void);

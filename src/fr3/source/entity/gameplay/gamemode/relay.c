@@ -25,6 +25,11 @@
 #include <soundeff.h>
 #include <bh_prcv.h>
 #include <physics.h>
+#include <spline.h>
+#include <cr_ai.h>
+#include <dr_funcs.h>
+#include <trigs.h>
+#include <gameplay.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -65,16 +70,11 @@ typedef struct
 	ENTITY *next_car[NUMBER_OF_TEAMS];
 } RELAY_DATA;
 
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
-extern float get_ai_car_maximum_acceleration(ENTITY *car);
 extern ENTITY *change_to_subject_transition_camera(ENTITY *director);
-extern void give_car_to_player(ENTITY *car);
-extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
 extern void update_player_drafting_effect(ENTITY *car);
-extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_per_obstacle_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target, float force));

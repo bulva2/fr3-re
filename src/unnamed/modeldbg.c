@@ -11,8 +11,7 @@
 #include <model.h>
 #include <soundeff.h>
 #include <physics.h>
-
-extern float get_game_loop_time(void);
+#include <gameloop.h>
 
 static char model_buffer_offset[32];
 int model_buffer_index = 0;

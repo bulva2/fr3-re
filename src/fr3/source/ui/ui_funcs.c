@@ -18,15 +18,14 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <uigraphc.h>
+#include <gf_main.h>
+#include <gf_manag.h>
 
 #define PULSE_TIME_LENGTH 0.266667f
 
-extern void *get_enter_graphic(void);
-extern void *get_escape_graphic(void);
 extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int draw_type, int alpha, void *graphic, RGB_COLOUR colour);
 extern void set_gameflow_pop_events_required(int x);
-extern void reset_gameflow_previous_ui_modules(void);
-extern void set_next_ui_module(int state);
 
 void (*screen_animation_callback)(void) = NULL;
 int screen_animation_active = 0;

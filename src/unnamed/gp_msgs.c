@@ -4,8 +4,7 @@
 #include <stddef.h>
 #include <math.h>
 #include <entity.h>
-
-extern void add_to_gameplay_message_list(message_types message_type, ENTITY *sender, ENTITY *target, float force);
+#include <gameplay.h>
 
 // FUNCTION: 0x4f17c0
 int response_to_per_frame(int message_type, ENTITY *receiver, ENTITY *sender, va_list *pargs)

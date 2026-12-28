@@ -9,6 +9,7 @@
 #include <replay.h>
 #include <timeaccl.h>
 #include <physics.h>
+#include <stubs40c8f0.h>
 
 /* Declared before the rest, as in a header: this puts them in an earlier symbol block (BSS order). */
 extern float one_over_game_delta_time;
@@ -21,7 +22,6 @@ extern float frame_time;
 extern int get_display_refresh_rate(void);
 extern int get_gameflow_number_of_players(void);
 extern void gameflow_unpause_race(void);
-extern void memory_stub_2(int a);
 extern int add_joystick_force(int i, float force);
 
 void set_time_acceleration(float time_accel);

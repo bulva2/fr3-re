@@ -1,11 +1,9 @@
 /* Object 45: a patterned rectangle fill on the current 2D surface. Original names and file unknown. */
 
 #include <string.h>
+#include <screens.h>
 
 extern void *active_screen;
-extern char *get_screen_data(void *surface);
-extern int get_screen_pitch(void *surface);
-extern int get_screen_bytes_per_pixel(void *surface);
 extern unsigned short get_screen_pixel_from_colour(int colour);
 
 unsigned int fill_pattern[32] = {0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555};

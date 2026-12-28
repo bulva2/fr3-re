@@ -13,14 +13,10 @@
 #include <wstring.h>
 #include <ui_init.h>
 #include <gd_funcs.h>
+#include <ui_funcs.h>
+#include <uigraphc.h>
 
 #define NUMBER_OF_LETTERS 3
-
-extern void *get_enter_graphic(void);
-extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
-extern void set_ui_object_in_sync_with_button(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void position_ui_object_centred_on_another_ui_object(UI_OBJECT *obj, UI_OBJECT *parent);
-extern void menubar_pulse_function(UI_OBJECT *obj, int arg);
 
 void keyboard_screen_notify_function(UI_OBJECT *obj, int arg);
 void keyboard_button_highlighted_function(UI_OBJECT *obj, int arg);

@@ -3,8 +3,7 @@
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void deinitialise_mounting_entity(ENTITY *en);
+#include <mo_init.h>
 
 // FUNCTION: 0x4d6390
 void destroy_mounting_entity_fn(ENTITY *en)

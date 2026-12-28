@@ -6,14 +6,11 @@
 #include <snd_init.h>
 #include <as_spch.h>
 #include <soundtrk.h>
+#include <anysound.h>
 
 extern void reset_sound_bank_system(void);
 extern void fade_out_music_and_speech(void);
 extern void load_sound_effect_banks(void);
-extern void initialise_any_sounds(int players);
-extern void deinitialise_any_sounds(void);
-extern int get_cached_sound_bank(char *name);
-extern void reset_sound_bank_cache(void);
 extern void initialise_car_sounds(int players);
 extern void deinitialise_car_sounds(void);
 extern void destroy_car_sounds(void);

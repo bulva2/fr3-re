@@ -11,14 +11,9 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <db_comp.h>
+#include <competit.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern int get_competition_current_stage(void);
-extern int get_competition_position(int car);
-extern int get_competition_points_for_position(int position);
-extern void update_competition_table(void);
-extern void get_competition_table_entry(int *car, int *points, int position);
-extern int get_competition_driver_car_text_enum(int car);
 
 #define NUM_CMPR_POSITIONS 6
 

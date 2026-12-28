@@ -10,6 +10,7 @@
 #include <safemem.h>
 #include <memcard.h>
 #include <pack.h>
+#include <savelist.h>
 
 #define SAVE_MEMORY_POOL 65
 #define NUMBER_OF_SAVE_TYPES 2
@@ -34,9 +35,6 @@ typedef struct SAVE_STRUCT
 	PACK_DATA pack_data;
 } SAVE_STRUCT;
 
-extern int pack_save_list(PACK_DATA *pack_data, int pack);
-extern int unpack_save_list(PACK_DATA *pack_data);
-extern int get_save_list_checksum(void);
 extern wchar_t *get_text_with_number(int type, int number);
 extern void debug_printf(const char *format, ...);
 

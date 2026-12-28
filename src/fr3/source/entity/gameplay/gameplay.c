@@ -11,6 +11,8 @@
 #include <ai.h>
 #include <hud.h>
 #include <netgame.h>
+#include <netrac.h>
+#include <relay.h>
 
 #define MAX_GAMEPLAY_MESSAGES 50
 #define GAMEFLOW_STATE_6 6
@@ -50,14 +52,12 @@ typedef struct GAMEPLAY
 
 extern void reset_gameflow_race_results(void);
 extern void initialise_racing(int a);
-extern void initialise_network_race(void);
 extern void initialise_drafting_gameplay(void);
 extern void initialise_driving_skills_gameplay(float a, float b);
 extern void initialise_duel_gameplay(void);
 extern void initialise_elimination_gameplay(void);
 extern void initialise_overtake_gameplay(void);
 extern void initialise_raceline_gameplay(void);
-extern void initialise_relay(void);
 extern void initialise_seconds_out_gameplay(void);
 extern void initialise_timeattack_gameplay(void);
 

@@ -19,6 +19,7 @@
 #include <ui_init.h>
 #include <network.h>
 #include <netgame.h>
+#include <appnet.h>
 
 #define NUMBER_OF_LOBBY_PLAYERS 6
 
@@ -29,7 +30,6 @@ extern int get_network_session_maximum_players(NETWORK_SESSION *session);
 extern int get_network_session_player_count(NETWORK_SESSION *session);
 extern NETWORK_PLAYER *get_network_session_first_player(NETWORK_SESSION *session);
 extern NETWORK_PLAYER *get_network_session_next_player(NETWORK_SESSION *session, NETWORK_PLAYER *player);
-extern NETWORK_SESSION *get_network_race_session(void);
 extern NETWORK_RACE_MACHINE *find_network_race_machine(NETWORK_MACHINE *network_machine);
 extern void set_next_ui_module(int module);
 extern int get_gameflow_current_ui_module_type(void);

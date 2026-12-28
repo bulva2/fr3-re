@@ -14,6 +14,9 @@
 #include <huditems.h>
 #include <game.h>
 #include <hud.h>
+#include <obj438.h>
+#include <dr_funcs.h>
+#include <gameplay.h>
 
 #define MAXIMUM_PLAYERS 2
 #define NUMBER_OF_BOOSTS 2
@@ -45,9 +48,6 @@ extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
-extern void insert_session_lap_times_into_highscores(ENTITY *session);
-extern void give_car_to_player(ENTITY *car);
-extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 

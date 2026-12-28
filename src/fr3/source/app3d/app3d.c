@@ -7,9 +7,11 @@
 #include <app3d.h>
 #include <drafting.h>
 #include <efftex.h>
+#include <screens.h>
 #include <ent_data.h>
 #include <entity.h>
 #include <fontsys.h>
+#include <spark.h>
 #include <fpu.h>
 #include <frametime.h>
 #include <gamepool.h>
@@ -43,18 +45,12 @@ extern int application_model_detail;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
-extern void set_active_screen(int screen);
-extern void clear_render_target(RGB_COLOUR colour);
-extern void draw_texture_rectangle(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
 extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, float t);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void initialise_3d_system(void);
 extern void set_minimum_scene_approximation_number(int x);
 extern int get_scene_approximation_number(int object, float distance);
-extern int get_object_3d_scene_ptr(int id);
 extern struct TEXTURE_STRUCT **get_object_3d_opaque_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
 extern struct TEXTURE_STRUCT **get_object_3d_translucent_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
 extern struct TEXTURE_STRUCT **get_object_3d_shadow_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
@@ -62,8 +58,6 @@ extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *instanc
 extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
-extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
-extern void draw_3d_scene(int x);
 extern void initialise_3d_environment_map_textures(int a, int width, int height);
 extern void initialise_3d_shadow_textures(int a, int width, int height);
 extern void deinitialise_3d_shadow_textures(void);
@@ -72,20 +66,11 @@ extern void end_3d_render_textures_stub(void);
 extern void *get_3d_mirror_texture(int player_index);
 extern int get_3d_shadow_texture(int x);
 extern void preload_instance_3d_textures(OBJECT_3D_INSTANCE *instance);
-extern void reset_3d_flare_list_system(void);
 extern void set_current_3d_flare_list(void *flare_list);
-extern void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
-extern void begin_3d_shadows(VIEWPOINT *vp);
-extern void end_3d_shadows(void);
 extern void track_texture_list_stub_464bb0(void *list);
-extern float get_car_track_shadow_strength(OBJECT_3D_INSTANCE *instance);
-extern float get_car_track_shadow_height_strength_factor(OBJECT_3D_INSTANCE *instance);
-extern int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *instance, float *radius, float *height, float *x, float *y);
 extern void initialise_particle_system(void);
 extern void deinitialise_particle_system(void);
 extern void update_particle_system(float delta_time, VECTOR *a, VECTOR *b);
-extern void initialise_sparks(void);
-extern void update_sparks(float delta_time);
 extern void initialise_leaves(void);
 extern int get_subject_body_visible_with_camera(ENTITY *camera_en, ENTITY *en);
 extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
@@ -93,7 +78,6 @@ extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, int id);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void initialise_debug_3d_database_system(void);
 extern void reset_unused_draw_settings(void);
-extern void get_director_camera_positions(ENTITY *session, VECTOR **positions, int number);
 extern void scan_entity_3d_objects(void);
 extern long __stdcall RegFlushKey(void *key);
 
@@ -139,6 +123,13 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <tyremark.h>
 #include <3dobjvis.h>
 #include <hud.h>
+#include <3dshadow.h>
+#include <trackscn.h>
+#include <at428ec0.h>
+#include <3dobjbuf.h>
+#include <3dobjdb.h>
+#include <3dflares.h>
+#include <ss_dt.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

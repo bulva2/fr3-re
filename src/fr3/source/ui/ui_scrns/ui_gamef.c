@@ -14,8 +14,8 @@
 #include <ui_funcs.h>
 #include <gameflow.h>
 #include <gd_funcs.h>
+#include <gameloop.h>
 
-extern void exit_gameloop(int value);
 extern char get_gameflow_disconnected_message_required(void);
 extern void set_gameflow_disconnected_message_required(int value);
 

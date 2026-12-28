@@ -9,14 +9,14 @@
 #include <ai_track.h>
 #include <ai.h>
 #include <bh_prcv.h>
+#include <spline.h>
+#include <bh_highl.h>
 
 #define TIME_TO_MAX_BRAKING 0.01f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern void stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action, float speed);
 
 // FUNCTION: 0x4e9e90
 float get_steering_lookahead_distance(ENTITY *car_en)

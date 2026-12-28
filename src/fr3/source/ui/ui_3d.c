@@ -14,6 +14,9 @@
 #include <ui_funcs.h>
 #include <3dobjvis.h>
 #include <3dobjdb.h>
+#include <at428ec0.h>
+#include <3dobjid.h>
+#include <draw3d.h>
 
 #define GAME_POOL_UI_3D_DATABASE 6
 #define GAME_POOL_UI_3D 0x46
@@ -27,12 +30,8 @@ extern SET_UI_OBJECT_INT_FUNCTION fn_set_ui_object_item_number2[];
 extern GET_UI_OBJECT_INT_FUNCTION fn_get_ui_object_item_number2[];
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 extern void set_ui_car_livery(int livery, struct DATABASE_CAR_STRUCT *car, OBJECT_3D_INSTANCE *instance);
 extern void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id);
-extern void end_2d_rendering(void);
-extern int begin_2d_rendering(void);
-extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
 
 void load_ui_3d_object(UI_3D_OBJECT *object);
 void create_ui_3d_object_instances(UI_3D_OBJECT *object);

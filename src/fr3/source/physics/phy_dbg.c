@@ -11,6 +11,8 @@
 #include <vector.h>
 #include <physics.h>
 #include <soundeff.h>
+#include <gameloop.h>
+#include <en_list.h>
 
 #define NUMBER_OF_WHEELS 4
 #define MAX_FILENAME_LENGTH 64
@@ -56,8 +58,6 @@
 extern char *car_wheel_names[];
 extern char *car_body_position_names[];
 extern float rigid_body_delta_time;							/* the physics time step */
-extern float get_game_loop_time(void);
-extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 
 void print_rigid_body(RIGID_BODY *body, char *filename);
 void print_data_location(void *base, void *member);

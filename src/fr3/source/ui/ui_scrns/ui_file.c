@@ -17,13 +17,13 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <gf_funcs.h>
+#include <dirdraw.h>
+#include <competit.h>
 
 extern void debug_printf(const char *format, ...);
 extern int get_gameflow_current_ui_module_type(void);
 extern wchar_t *get_text_with_number(int type, int number);
 extern void ui_repaint(void);
-extern void flip_screen(void);
-extern void restore_competition_database_pointers(void);
 
 void file_screen_notify_function(UI_OBJECT *obj, int arg);
 void file_set_texts_for_module(int unused);

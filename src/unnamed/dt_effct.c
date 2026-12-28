@@ -7,15 +7,12 @@
 #include <gameflow.h>
 #include <director.h>
 #include <trackdb.h>
+#include <ss_dt.h>
+#include <dt_sub.h>
+#include <transit.h>
 
 #define MAX_FIELD_OF_VIEW 45.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-extern int get_session_depth_of_field_allowed(ENTITY *session);
-extern int get_session_heat_haze_allowed(ENTITY *session);
-extern int get_session_motion_blur_allowed(ENTITY *session);
-extern VECTOR get_director_subject_position(ENTITY *subject);
-extern void set_transition_state(int state);
 
 void update_director_camera_motion_blur(ENTITY *director);
 

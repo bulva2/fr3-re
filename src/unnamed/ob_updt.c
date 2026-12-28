@@ -9,6 +9,7 @@
 #include <matrix.h>
 #include <ai_track.h>
 #include <inst3d.h>
+#include <physcube.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -56,7 +57,6 @@ extern void update_track_moveable_object_sector(OBSTACLE_TRACK_OBJECT *track_obj
 extern void reset_track_moveable_object(OBSTACLE_TRACK_OBJECT *track_object);
 extern void set_track_object_light(char *object);
 extern void update_mobile_interpolant_and_vertex(ENTITY *en);
-extern void release_physics_cube(PHYSICS_CUBE *cube);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
 
 void release_obstacle_physics_cube(ENTITY *en, int a, int b);

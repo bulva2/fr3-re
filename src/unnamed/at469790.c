@@ -1,6 +1,7 @@
 /* Original names and file unknown (names are addresses). */
 
 #include <trackdb.h>
+#include <3dflares.h>
 
 typedef struct
 {
@@ -15,10 +16,6 @@ typedef struct
 	ITEM_469790 *item;
 	int data_4;
 } ENTRY_469790;
-
-extern void begin_3d_track_lights(void *p);
-extern void render_3d_track_lights(int a, int b);
-extern void end_3d_track_lights(void);
 
 // FUNCTION: 0x469790
 void draw_3d_track_light_flares(ENTRY_469790 *entries, int count)

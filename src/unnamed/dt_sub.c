@@ -12,6 +12,8 @@
 #include <inst3d.h>
 #include <camera.h>
 #include <matrix.h>
+#include <ss_dt.h>
+#include <en_list.h>
 
 /* A car as a director subject; known members only. */
 typedef struct
@@ -44,9 +46,6 @@ typedef struct
 	int data_c8;
 } SUBJECT_CAMERA;
 
-extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
-extern int get_car_is_active_subject(ENTITY *session, ENTITY *car);
-extern int get_number_of_directors_with_finished_subject(ENTITY *session);
 extern float *get_object_3d_collision_bounds(int id);
 
 int get_car_allowed_as_director_subject(ENTITY *director, ENTITY *car);

@@ -8,6 +8,7 @@
 #include "database.h"
 #include "car_parts.h"
 #include <vector.h>
+#include <obj505.h>
 
 #pragma intrinsic(sqrt, fabs)
 
@@ -15,7 +16,6 @@
 #define MAX_DATABASE_POINT_MASSES 1650
 #define MAX_DATABASE_SPHERES 660
 
-extern void problem_log_printf(const char *format, ...);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);

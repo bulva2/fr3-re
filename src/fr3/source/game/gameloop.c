@@ -17,6 +17,14 @@
 #include <phy_coll.h>
 #include <gameflow.h>
 #include <hud.h>
+#include <obj059.h>
+#include <car.h>
+#include <vibrate.h>
+#include <obj044.h>
+#include <net.h>
+#include <appnet.h>
+#include <cr_ai.h>
+#include <gf_manag.h>
 
 #define RACE_STATE_TYPE_PAUSED 4
 
@@ -33,22 +41,10 @@ extern unsigned long get_time_in_tenths_of_milliseconds(void);
 extern void update_asynchronous_file_system(int allow_new_file_load);
 extern void memory_card_begin_batch_processing();
 extern void memory_card_end_batch_processing();
-extern void update_vibrations(void);
 extern void update_entities(int list_index);
-extern int get_loading_screen_displayed(void);
-extern void begin_graphics_frame(void);
-extern void end_graphics_frame(void);
-extern void flip_graphics_frame(void);
 extern void update_asynchronous_texture_graphic_system(void);
-extern void update_network_system(float time);
-extern void update_network_race_system(void);
 extern void update_car_sounds(void);
-extern void sort_session_cars(void);
-extern void update_session_car_translucencies(void);
-extern void fade_network_cars(void);
-extern void calculate_ai_car_catchup_values(void);
 extern void update_application_effects(float delta_time);
-extern void gameflow_manager(void);
 
 struct GAMEFLOW *gameflow = 0;
 int gameloop_exit_flag = 0;

@@ -2,11 +2,9 @@
 
 #include <constant.h>
 #include <rgb.h>
+#include <d3dstate.h>
 
 #define D3DCOLOR_ARGB(a, r, g, b) ((unsigned long)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
-
-extern void set_d3d_render_state(int state, int value);
-extern void set_d3d_float_render_state(int state, float value);
 
 float fog_value;					/* first: the edge of a symbol block (BSS order) */
 double fog_end_squared;

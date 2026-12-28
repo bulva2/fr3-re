@@ -7,9 +7,9 @@
 #include <ui_scrns.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <ui_load.h>
 
 extern void start_loading_screen(float a, int b);
-extern void stop_loading_screen(void);
 
 char *ui_module_state_names[] =
 {

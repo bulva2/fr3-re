@@ -13,6 +13,9 @@
 #include <huditems.h>
 #include <hud.h>
 #include <as_spch.h>
+#include <obj438.h>
+#include <dr_funcs.h>
+#include <gameplay.h>
 
 #define GAME_POOL_ELIMINATION 0x36
 #define MAXIMUM_PLAYERS 2
@@ -42,10 +45,7 @@ extern int maximum_local_players;
 
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
-extern void insert_session_lap_times_into_highscores(ENTITY *session);
-extern void give_car_to_player(ENTITY *car);
 extern void set_joystick_force(int i, float force);
-extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 extern void set_gameplay_end_of_messages_function_ptr(void (*function)(void));

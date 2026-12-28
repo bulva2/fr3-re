@@ -13,18 +13,11 @@
 #include <wstring.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
-
-extern void disable_events(void);
-extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
-extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void set_network_race_search(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void set_next_ui_module(int module);
-extern void initialise_text_box(UI_OBJECT *obj);
-extern void delete_text_box_character(UI_OBJECT *obj);
-extern void add_text_to_text_box(UI_OBJECT *obj, wchar_t *text);
-extern void get_text_box_text(UI_OBJECT *obj, char *text);
+#include <textbox.h>
+#include <netmat.h>
+#include <appnet.h>
+#include <event.h>
+#include <gf_manag.h>
 
 void servr_screen_notify_function(UI_OBJECT *obj, int arg);
 void servr_button_highlighted_function(UI_OBJECT *obj, int arg);

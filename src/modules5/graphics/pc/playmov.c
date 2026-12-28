@@ -16,6 +16,8 @@
 #include <wmsdkidl.h>
 #include <wstring.h>
 #include <d3dinfo.h>
+#include <d3dstate.h>
+#include <at428ec0.h>
 
 #define NUMBER_OF_MOVIE_SCREENS 4
 #define VFW_E_WRONG_STATE 0x80040227
@@ -151,12 +153,7 @@ extern int lock_screen(SCREEN *screen, int level);
 extern int unlock_screen(SCREEN *screen, int level);
 extern int get_screen_pitch(SCREEN *screen);
 extern unsigned char *get_screen_data(SCREEN *screen);
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
 extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
-extern void set_d3d_flat_texture_shading(SCREEN *texture);
-extern void set_d3d_sampler_state(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 
 MEMORY_POOL movie_memory_pool = NO_MEMORY_POOL;
 int movie_sound_enabled = 0;

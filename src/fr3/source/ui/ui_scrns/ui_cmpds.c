@@ -19,6 +19,8 @@
 #include "../../database/db_car.h"
 #include <ui_funcs.h>
 #include <reward.h>
+#include <competit.h>
+#include <uigraphc.h>
 
 #define TABLE_ROUNDS 1
 #define TABLE_LEADER_BOARD 2
@@ -41,18 +43,9 @@ enum
 	NUM_COMPETITION_DETAIL_TYPES
 };
 
-extern void *get_key_c_graphic(void);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern int get_gameflow_current_competition_id(void);
-extern DATABASE_CAR *get_competition_player_car(void);
-extern int get_competition_current_stage(void);
-extern int get_competition_stage_position(int index, int stage);
-extern int get_competition_points_for_position(int position);
-extern int get_competition_table_position(int car);
-extern void update_competition_table(void);
-extern void get_competition_table_entry(int *car, int *points, int position);
-extern int get_competition_driver_car_text_enum(int car);
 
 void initialise_competition_details_accept(void);
 void hide_competition_details_table(void);

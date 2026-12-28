@@ -8,9 +8,9 @@
 #include <gd_funcs.h>
 #include <replay.h>
 #include "../fr3/source/database/db_car.h"
+#include <hscore.h>
 
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
-extern int insert_highscore_into_highscore_table(TRACK_HIGHSCORES *highscores, wchar_t *name, int car_name_enum, int car_group, int score);
 
 // FUNCTION: 0x4ec8b0
 void insert_session_lap_times_into_highscores(ENTITY *session)

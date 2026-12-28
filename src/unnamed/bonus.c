@@ -10,6 +10,7 @@
 #include <obj3d.h>
 #include <matrix.h>
 #include <ai_track.h>
+#include <3dconstr.h>
 
 #define GAME_POOL_BONUS 0x1f
 #define PI 3.14159265358979323846
@@ -20,7 +21,6 @@
 	(result).z = (a).z + (b).z * (scale); \
 	(result).w = (a).w + (b).w * (scale)
 
-extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);

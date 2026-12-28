@@ -25,6 +25,12 @@
 #include <ui_inter.h>
 #include <wstring.h>
 #include <gf_funcs.h>
+#include <netmem.h>
+#include <net.h>
+#include <cr_updt.h>
+#include <netmat.h>
+#include <ui_error.h>
+#include <netsys.h>
 
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
@@ -113,31 +119,18 @@ typedef struct
 } PARTICIPANT_MESSAGE;
 
 extern int game_seed;		/* the seed of a second random number generator, see random.h */
-extern int get_ui_error_screen_drawable(void);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
 extern char *get_network_player_name_setting(void);
 extern void start_race_from_ui(ENTITY *session);
 extern void initialise_standings(void);
 extern void set_gameflow_disconnected_message_required(int x);
-extern void disable_network_car(ENTITY *car);
-extern void enable_network_car(ENTITY *car);
-extern void close_network_session(void);
-extern int get_network_role(void);
-extern void send_network_data(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system, int type, const char *data, int size,
-	int guaranteed);
-extern int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int system_only, char *buffer, int *size);
-extern int join_network_session(NETWORK_SESSION *session, int id);
-extern void leave_network_session(int tell_others);
 extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
 extern NETWORK_MACHINE *get_network_session_local_machine(NETWORK_SESSION *session);
 extern void set_network_session_local_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
 extern void set_network_session_server(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
 extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
-extern int *get_unread_network_system_value(void);
 extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
-extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
 extern void initialise_network_variables(void);
 extern void deinitialise_network_variables(void);
 extern void reset_network_variables(void);
@@ -145,17 +138,6 @@ extern int pack_network_variables(char *buffer, int unused);
 extern void unpack_network_variables(NETWORK_MESSAGE *header, char *buffer);
 extern void update_received_network_variables(int machine_id);
 extern void update_remote_network_variables(void);
-extern void clear_network_race_machine_flags(void);
-extern NETWORK_RACE_MACHINE *add_network_race_machine(NETWORK_MACHINE *network_machine, int server);
-extern void remove_network_race_machine(NETWORK_RACE_MACHINE *machine);
-extern void remove_all_network_race_machines(void);
-extern int get_number_of_network_race_machines(void);
-extern void set_local_network_race_machine(NETWORK_RACE_MACHINE *machine);
-extern NETWORK_RACE_MACHINE *get_server_network_race_machine(void);
-extern void set_local_network_race_machine_state(int state);
-extern void set_network_race_machine_state(int id, int state);
-extern int all_network_race_clients_in_state(int state);
-extern void set_network_race_machine_received(NETWORK_RACE_MACHINE *machine, int x);
 
 char *network_connection_type_names[] =
 {
@@ -227,7 +209,6 @@ NETWORK_BUFFER network_incoming_buffer;
 float time_since_last_send;
 float network_race_time;
 
-extern int get_network_race_clients_received(int *received);
 void (*network_race_finishing_positions_function)(RESULTS_MESSAGE *results);
 void (*network_race_end_race_callback)(void);
 void (*network_race_player_rankings_callback)(LATENCIES_MESSAGE *latencies);
@@ -266,8 +247,6 @@ void send_load_network_race(void);
 void create_local_network_machine(void);
 void destroy_network_race_search(void);
 void leave_network_race_session(void);
-extern int local_network_race_machine_in_state(int state);
-extern int server_network_race_machine_in_state(int state);
 
 // FUNCTION: 0x491ab0
 void initialise_network_race_system(void)

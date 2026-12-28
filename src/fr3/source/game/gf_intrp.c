@@ -29,6 +29,16 @@
 #include <hud.h>
 #include <snd_init.h>
 #include <controls.h>
+#include <appnet.h>
+#include <competit.h>
+#include <gf_manag.h>
+#include <netmat.h>
+#include <gf_main.h>
+#include <joynames.h>
+#include <netmem.h>
+#include <gameloop.h>
+#include <gameplay.h>
+#include <hscore.h>
 
 #define NAME_LENGTH 32
 
@@ -151,42 +161,10 @@ enum
 	UI_OPTION_ROUND_END_VIEW_REPLAY
 };
 
-extern void reset_gameloop(void);
-extern void set_goal_selection(int reward);
-extern void exit_race_to_frontend(void);
-extern void start_save(void);
-extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
-extern void set_gameflow_gameflow_type(int gameflow_type);
-extern void set_gameflow_ford_racing_type(int ford_racing_type);
-extern void set_competition_player_car(DATABASE_CAR *car);
-extern void set_competition_player_car_livery(int livery);
-extern int get_competition_setup_valid(void);
-extern int get_competition_current_comp_id(void);
-extern int competition_has_more_stages(void);
-extern void set_up_competition(void);
-extern void set_up_competition_race(void);
 extern void initialise_language_database(int language);
 extern void deinitialise_language_database(void);
-extern void call_gameplay_end_race_function(void);
-extern void set_track_database_highscores(int profile_index);
 extern int pause_music_track(void);
-extern int get_joystick_list_count(void);
-extern GUID *get_joystick_list_guid(int index);
 extern void debug_printf(const char *format, ...);
-extern void set_local_network_race_machine_car(int a, int b);
-extern void set_local_network_race_machine_state(int state);
-extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
-extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
-extern void start_network_race(void);
-extern void set_network_race_session(NETWORK_SESSION *session);
-extern void set_network_race_search(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void update_network_race_settings(void);
-extern void set_network_race_machine_car(int a, int b, NETWORK_RACE_MACHINE *machine);
-extern void send_invalidate_network_race_participants(void);
-extern void join_network_race_session(int a);
 
 static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr);
 static void interpret_ui_track_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr);

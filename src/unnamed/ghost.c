@@ -17,6 +17,9 @@
 #include "../fr3/source/database/db_car.h"
 #include <app3d.h>
 #include <inst3d.h>
+#include <car.h>
+#include <obj505.h>
+#include <3dconstr.h>
 
 #define GAME_POOL_GHOST 0x26
 #define NUMBER_OF_WHEELS 4
@@ -31,14 +34,9 @@
 
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern int validate_object_3d_id_number(object_3d_id_number id);
-extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
-extern void set_sub_object_visibility(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, int visible);
-extern void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int wheel, OBJECT_3D_INSTANCE *instance, void *data);
-extern void *init_sub_object(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, unsigned char *number, int visible);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 
 void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_id);

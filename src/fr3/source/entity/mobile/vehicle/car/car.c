@@ -24,6 +24,13 @@
 #include <carlight.h>
 #include <wheeleff.h>
 #include <app3d.h>
+#include <3dobjid.h>
+#include <3dconstr.h>
+#include <obj514.h>
+#include <anysound.h>
+#include <relay.h>
+#include <appnet.h>
+#include <netses.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -67,9 +74,6 @@ extern char *car_suspension_support_names[];
 extern int game_random_number_seed;
 extern float game_delta_time;
 extern float rigid_body_delta_time;
-extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
-extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number id, char *name);
-extern SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);
 extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
 extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
 extern void particle_emitter_set_spread(PARTICLE_EMITTER_TYPE *type, float spread);
@@ -77,15 +81,10 @@ extern void particle_emitter_set_rate(PARTICLE_EMITTER_TYPE *type, float rate);
 extern void particle_emitter_set_velocity(PARTICLE_EMITTER_TYPE *type, VECTOR *velocity);
 extern void reset_particle_emitter_type(PARTICLE_EMITTER_TYPE *type);
 extern void record_ghost_key(ENTITY *ghost_en);
-extern void bubble_sort(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
 extern int compare_car_interpolants(ENTITY **a, ENTITY **b);
 extern int compare_car_race_positions(ENTITY **a, ENTITY **b);
-extern void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume);
 extern ENTITY *get_drafting_target(void);
-extern ENTITY *relay_get_next_car(ENTITY *car_en);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
-extern void *get_network_race_session(void);
-extern int get_network_session_criteria(void *session, int index);
 
 void animate_spoiler(ENTITY *car_en, float time);
 void animate_suspension(ENTITY *en, int loop, float wheel_heading, float wheel_camber, float position, DATABASE_TYRE *tyre_data);

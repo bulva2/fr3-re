@@ -23,6 +23,10 @@
 #include <netgame.h>
 #include <controls.h>
 #include <gameflow.h>
+#include <hscore.h>
+#include <competit.h>
+#include <savelist.h>
+#include <screens.h>
 
 #define GAME_POOL_GAME_DATA 0x35
 #define NUM_ONLINE_RANKING_LEVELS 8
@@ -41,16 +45,7 @@ typedef struct ONLINE_STANDING_STRUCT
 	int pad;
 } ONLINE_STANDING;
 
-extern void add_to_save_list(void *data, const char *name, int size, int slot);
 extern void add_unlocking_list_to_save_list(void);
-extern void initialise_highscore_tables(void);
-extern void deinitialise_highscore_tables(void);
-extern void reset_highscore_tables(int profile_index);
-extern void set_default_highscores(void);
-extern void set_track_database_highscores(int profile_index);
-extern int get_number_of_highscore_tracks(void);
-extern void initialise_competition(int driver_profile_index);
-extern int get_competition_table_position(int driver);
 extern LINKED_LIST *get_car_database(void);
 extern int get_number_of_items_in_car_database(void);
 extern int get_number_of_competitions(void);
@@ -60,14 +55,11 @@ extern int get_standing_latency(int index);
 extern int get_standing_position(int index);
 extern wchar_t *get_standing_name(int index);
 extern int get_current_language(void);
-extern int get_default_widescreen_mode(void);
 extern void add_user_defined_controls_to_save_list(int profile_index);
 extern void reset_user_defined_controls(int profile_index);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
 extern int *get_gameflow_race_results_ptr(void);
-extern int get_competition_difficulty_level(void);
-extern void add_competition_to_save_list(int driver_profile_index, int slot);
 
 int game_data_initialised = 0;
 

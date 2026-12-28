@@ -21,6 +21,10 @@ when the device is lost. Names are ours. */
 #include <d3d9.h>
 #include <d3dcaps.h>
 #include <dialog.h>
+#include <d3d.h>
+#include <d3dflush.h>
+#include <vshader.h>
+#include <ui_sys.h>
 
 #define MAXIMUM_DEVICE_FUNCTIONS 32
 #define MAXIMUM_DISPLAY_FORMATS 256
@@ -51,18 +55,12 @@ extern void clear_psd_layers(void);
 extern void read_d3d_capabilities(void);
 extern void check_d3d_formats(void);
 extern unsigned int get_renderer_type(void);
-extern int begin_d3d_scene(void);
-extern void end_d3d_scene(void);
-extern void swap_d3d_triangle_slot_priorities(void);
-extern void flush_current_triangle_slot(void);
 extern void begin_d3d_statistics(int a);
 extern void end_d3d_statistics(int a);
 extern void clear_render_target(RGB_COLOUR colour);
 extern void release_render_target_screens(void);
 extern void restore_render_target_screens(void);
 extern void initialise_d3d_state(void);
-extern void initialise_vertex_shaders(void);
-extern void set_ui_viewport(float x1, float y1, float x2, float y2);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
 extern void set_d3d_flat_shading(void);
 extern void set_d3d_texture(int stage, void *texture);

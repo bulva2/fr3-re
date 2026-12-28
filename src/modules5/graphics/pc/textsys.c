@@ -6,15 +6,10 @@
 #include <d3dinfo.h>
 #include <d3d9.h>
 #include <screen.h>
+#include <screens.h>
 
 extern void initialise_pixel_formats(void);
 extern void *create_texture_map(int a, int b, int c, int d, int e, int f);
-extern void set_active_screen(void *p);
-extern int lock_screen(void *p, int flag);
-extern int get_screen_pitch(void *p);
-extern char *get_screen_data(void *p);
-extern int get_screen_bytes_per_pixel(void *p);
-extern void unlock_screen(void *p, int flag);
 
 unsigned int unused_palette[256]; /* nothing reads it */
 int textsys_state_11;

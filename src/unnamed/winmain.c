@@ -8,6 +8,7 @@
 #include <safestr.h>
 #include <files.h>
 #include <fpu.h>
+#include <language.h>
 
 #define MAX_HANDLERS 256
 #define NUM_LANGUAGES 5
@@ -40,7 +41,6 @@ HINSTANCE application_instance;
 
 extern void initialise_memory_pools(void);
 extern void initialise_zlib_memory_pool(void);
-extern int initialise_language(void);
 extern void initialise_memory_status(void);
 extern int GetDXVersion(DWORD *version, char *version_string, int size);
 extern void initialise_cd_audio(void);

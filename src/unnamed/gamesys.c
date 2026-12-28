@@ -22,12 +22,21 @@
 #include <model.h>
 #include <hud.h>
 #include <game.h>
+#include <joynames.h>
+#include <appnet.h>
+#include <vibrate.h>
+#include <ui_load.h>
+#include <obj505.h>
+#include <language.h>
+#include <sndload.h>
+#include <obj044.h>
+#include <dirdraw.h>
+#include <anysound.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
 extern void deinitialise_entity_system(void);
 extern void deinitialise_game_memory_pools(void);
-extern void deinitialise_joystick_list(void);
 extern void deinitialise_language_database(void);
 extern void deinitialise_linked_list_system(void);
 extern void deinitialise_save_game(void);
@@ -37,8 +46,6 @@ extern void free_language_database(void);
 extern void initialise_application_databases(void);
 extern void initialise_application_file_tag_system(void);
 extern void initialise_entity_system(int number_of_entities);
-extern void initialise_joystick_list(void);
-extern int initialise_language(void);
 extern void initialise_language_database(int language);
 extern void initialise_linked_list_system(void);
 extern void initialise_save_game(void);
@@ -46,25 +53,13 @@ extern void initialise_time_acceleration_system(void);
 extern void initialise_ui_objects(void);
 extern void initialise_ui_system(int num_ui_objects);
 extern void load_controller_database(const char *filename);
-extern void load_frontend_sounds(void);
 extern void set_event_stack_debug_output(int active);
-extern int end_loading_screen_display(void);
-extern void hide_screen_border(void);
 extern void set_texture_graphic_current_usage(int x);
-extern void initialise_network_race_system(void);
-extern void deinitialise_network_race_system(void);
-extern void reset_sound_bank_cache(void);
 extern void initialise_application_controls(void);
 extern void deinitialise_application_controls(void);
-extern void initialise_vibration_system(void);
-extern void deinitialise_vibration_system(void);
 extern void initialise_unlocking_list(void);
 extern void deinitialise_unlocking_list(void);
-extern void create_loading_screen_graphics(void);
-extern void destroy_loading_screen_graphics(void);
 extern void start_loading_screen(float a, int b);
-extern void initialise_problem_log(void);
-extern void deinitialise_problem_log(void);
 
 // FUNCTION: 0x51c9e0
 void initialise_game_systems(void)

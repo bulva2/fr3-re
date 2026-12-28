@@ -5,8 +5,7 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <gameflow.h>
-
-extern void animate_car_object(ENTITY *en, float time);
+#include <car.h>
 
 // FUNCTION: 0x4df150
 void scan_car_entity_3d_object_fn(ENTITY *en)

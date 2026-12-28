@@ -5,11 +5,9 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <3denvset.h>
-
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
-extern void clear_depth_buffer(void);
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
+#include <at428ec0.h>
+#include <at425940.h>
+#include <d3dstate.h>
 
 void (*ui_user_function)(void) = 0;
 int exit_ui = 0;

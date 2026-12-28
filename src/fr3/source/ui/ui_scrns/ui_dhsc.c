@@ -16,6 +16,7 @@
 #include <ui_funcs.h>
 #include <gd_funcs.h>
 #include <line.h>
+#include <miscell.h>
 
 #define NUM_SKILLS 4
 #define NUM_POSITIONS 5
@@ -28,7 +29,6 @@
 
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
-extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
 
 void driver_highscores_notify_function(UI_OBJECT *obj, int arg);
 void driver_highscores_highlighted_function(UI_OBJECT *obj, int arg);

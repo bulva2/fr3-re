@@ -12,6 +12,10 @@
 #include <model.h>
 #include "../../../../../database/db_car.h"
 #include <bh_prcv.h>
+#include <relay.h>
+#include <spline.h>
+#include <car.h>
+#include <bh_highl.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
@@ -23,12 +27,6 @@
 #define CAR_WIDTH(car_en) (((CAR_ENTITY *)(car_en)->data)->car_data->body->dimensions.x)
 
 extern int get_gameflow_number_of_laps(void);						/* the race's number of laps */
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern void use_car_boost(ENTITY *car_en);			/* use_car_boost */
-extern int behave_stop(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern ENTITY *relay_get_next_car(ENTITY *car_en);
-extern ENTITY *relay_get_current_car(ENTITY *car_en);
-extern float relay_get_handover_offset(ENTITY *car_en);
 
 // FUNCTION: 0x4ea120
 void initialise_boost_desire(ENTITY *car_en)

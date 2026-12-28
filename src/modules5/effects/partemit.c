@@ -10,6 +10,7 @@
 #include <safemem.h>
 #include <vector.h>
 #include <partemit.h>
+#include <obj081.h>
 
 #define PI 3.14159265358979323846
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -44,7 +45,6 @@ typedef struct
 } NEW_PARTICLE;
 
 extern float particle_density;
-extern void get_vector_from_heading_and_pitch(VECTOR *v, float a, float b);
 
 PARTICLE_EMITTER *first_particle_emitter = NULL;
 

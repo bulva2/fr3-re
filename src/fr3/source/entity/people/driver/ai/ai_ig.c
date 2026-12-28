@@ -12,16 +12,11 @@
 #include <ai_track.h>
 #include <model.h>
 #include <bh_prcv.h>
+#include <bh_highl.h>
+#include <bh_game.h>
 
 extern int get_session_race_marshall_allowed(ENTITY *session);
-extern int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void behave_return_to_racing_line(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern int behave_maintain_offset(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern int behave_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void behave_return_to_track(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void behave_reverse(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void behave_static_race_start(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void update_ai_boost_use(ENTITY *car_en, AI_PERCEPTION *perceptions);
 
 // FUNCTION: 0x4e6820
 void ai_generate_race_marshall_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)

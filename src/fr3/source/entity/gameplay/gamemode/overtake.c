@@ -22,6 +22,10 @@
 #include <gd_funcs.h>
 #include <bh_prcv.h>
 #include <hud.h>
+#include <db_tun.h>
+#include <cr_updt.h>
+#include <spline.h>
+#include <gameplay.h>
 
 #define MAXIMUM_CARS 10
 #define MAXIMUM_TIME 180.0f
@@ -55,16 +59,9 @@ extern void set_gameflow_race_results_race_completed_flag(int player, int won);
 extern void set_gameflow_race_results_number_required(int number_of_cars);
 extern void set_gameflow_race_results_number_achieved(int number_of_cars_overtaken);
 extern void set_gameflow_race_results_time_remaining(float time);
-extern void network_car_fade_in_finished(ENTITY *car);
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern float get_overtake_time_limits_tuning_value(char *name, int car_group, int index);
-extern float get_overtake_start_spacing_tuning_value(char *name, int car_group, int index);
-extern float get_overtake_inrace_spacing_tuning_value(char *name, int car_group, int index);
-extern float get_overtake_opponents_limits_tuning_value(char *name, int car_group, int index);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_all_gameplay_function_ptrs_to_null(void);
 
 void overtake_per_frame(void);
 void overtake_car_collision(ENTITY *sender, ENTITY *target);

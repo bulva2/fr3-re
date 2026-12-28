@@ -17,6 +17,7 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <at428ec0.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
@@ -24,8 +25,6 @@
 
 extern int all_asynchronous_file_loading_finished(void);
 extern void set_movie_playback_volume(float volume);
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
 extern int get_gameflow_current_competition_id(void);
 
 void cmpin_screen_notify_function(UI_OBJECT *obj, int arg);

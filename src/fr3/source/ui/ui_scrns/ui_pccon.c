@@ -19,6 +19,7 @@
 #include <controls.h>
 #include <gf_funcs.h>
 #include <gd_funcs.h>
+#include <event.h>
 
 #define NUM_PCCON_BUTTONS 11
 #define BUTTON_BRAKE 3
@@ -34,7 +35,6 @@ extern void get_joystick_product(int i, GUID *guid);
 extern int find_controller(GUID *guid);
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,
 	int custom_data, int pass_on);
-extern void deactivate_global_input_event(int player_index, EVENT_TYPE event_type);
 
 void pccon_screen_notify_function(UI_OBJECT *obj, int arg);
 void pccon_button_highlighted_function(UI_OBJECT *obj, int arg);

@@ -9,6 +9,8 @@
 #include <d3dwrap.h>
 #include <tracklin.h>
 #include <d3d9.h>
+#include <d3dstate.h>
+#include <vshader.h>
 
 #define NUMBER_OF_MICRO_DIVISIONS 20
 #define MAXIMUM_NUMBER_OF_POINT_PAIRS 10
@@ -53,14 +55,6 @@ typedef struct TEXTURE_STRUCT TEXTURE;
 extern VIEWPOINT *visual_3d_vp;
 extern int depth_compare_function;
 
-extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void set_d3d_pipeline_type(int a);
-extern void set_vertex_shader(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, void *terrain_cache);
 

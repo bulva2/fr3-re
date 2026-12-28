@@ -4,6 +4,7 @@
 #include <debug.h>
 #include <matrix.h>
 #include <3dcamera.h>
+#include <3djoint.h>
 
 #define PI 3.1415927f
 #define ONE_THIRD 0.33333333f
@@ -19,7 +20,6 @@ typedef struct
 } AG_POLYNOMIAL;
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float angle);
-extern void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
 
 /* keeps the two inner points of a curve inside the ellipse where time can't run backwards */
 // FUNCTION: 0x437260

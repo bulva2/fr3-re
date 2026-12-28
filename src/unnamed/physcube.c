@@ -4,12 +4,11 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <physics.h>
+#include <gameloop.h>
+#include <sector.h>
 
 #define NUMBER_OF_PHYSICS_CUBES 20
 #define FIRST_PHYSICS_CUBE_INDEX 6
-
-extern float get_game_loop_time(void);
-extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 
 void release_physics_cube(RIGID_BODY *cube);
 

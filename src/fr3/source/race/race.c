@@ -29,6 +29,18 @@
 #include <ai_track.h>
 #include <driver.h>
 #include <physics.h>
+#include <bonus.h>
+#include <trigs.h>
+#include <ob_ents.h>
+#include <car.h>
+#include <spline.h>
+#include <3dconstr.h>
+#include <sector.h>
+#include <cr_creat.h>
+#include <en_list.h>
+#include <cr_dstry.h>
+#include <netmem.h>
+#include <ghost.h>
 
 #define GAME_POOL_RACE 0x17
 #define GAME_POOL_OBSTACLE_OBJECTS 0x28
@@ -64,29 +76,13 @@ extern LINKED_LIST *get_gameplay_database(void);
 extern LINKED_LIST *get_track_database(void);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
-extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
 extern struct DATABASE_MATERIAL_STRUCT *get_database_material_data(char *name);
 extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, OBJECT_3D_INSTANCE *object, int update, int on_ground);
-extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
-extern ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, float interpolant, float offset, int update);
-extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
-extern ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery, int control_type, float total_interpolant,
-	float offset, int position, int machine_id);
-extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
-extern void destroy_car_entities(void);
 extern void destroy_physics_constraints(void);
-extern void destroy_trigger_entities(void);
-extern void destroy_bonus_entities(void);
 extern void destroy_team_entities(void);
-extern void destroy_script_positioned_obstacle_entities(void);
-extern void destroy_obstacle_entities(void);
-extern void clear_network_race_machine_cars(void);
-extern void destroy_session_car_ghosts(void);
 
 extern char *bonus_type_names[];
 extern char *trigs_type_names[];

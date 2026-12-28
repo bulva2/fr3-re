@@ -14,6 +14,10 @@
 #include <gp_misc.h>
 #include <huditems.h>
 #include <hud.h>
+#include <obj438.h>
+#include <dr_funcs.h>
+#include <obj514.h>
+#include <gameplay.h>
 
 #define TIME_TO_FINISH 90.0f			/* what the others get after the first car */
 
@@ -45,13 +49,9 @@ extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void set_gameflow_race_results_player_won_flag(int won);
 extern void update_race_results_standings(void);
-extern void insert_session_lap_times_into_highscores(ENTITY *session);
-extern void give_car_to_player(ENTITY *car);
-extern void bubble_sort(void *data, int count, int size, int (*compare)(STANDING *a, STANDING *b));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_all_gameplay_function_ptrs_to_null(void);
 
 void deinitialise_network_race(void);
 void update_network_race_server(void);

@@ -9,6 +9,8 @@
 #include <tyremark.h>
 #include <clipplan.h>
 #include <d3dwrap.h>
+#include <3dskid.h>
+#include <matrix.h>
 
 #define MAXIMUM_TYREMARKS 800
 #define MAXIMUM_TYREMARK_SECTORS 100
@@ -37,16 +39,6 @@ TYREMARK *tyremark_sector_list[MAXIMUM_TYREMARK_SECTORS];
 extern MATRIX4 visibility_view_vp;
 
 extern void get_position_3d_relative_position(VECTOR *position, VECTOR *r);
-extern void set_4d_identity_matrix(VIEWPOINT *view);
-extern void multiply_4d_matrix_vector(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
-extern void initialise_skid_vertices(void);
-extern void set_skid_vertices(int first_vertex, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
-extern void move_skid_vertices(int first_vertex, VECTOR *left, VECTOR *right);
-extern void skid_system_initialise_pipeline(void);
-extern void skid_system_finalise_transfer(void);
-extern void set_skid_system_texture(TEXTURE *texture);
-extern void skid_system_transfer_points(int first_vertex, int number_of_vertices, float fade_start, float fade_end);
-extern void render_skid(int first_vertex, int number_of_triangles);
 
 void prepare_tyremark_outcode_matrix(void);
 int get_tyremark_outcode(TYREMARK *bounds, int *outcode);

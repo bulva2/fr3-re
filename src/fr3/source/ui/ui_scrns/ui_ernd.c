@@ -11,8 +11,7 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <replay.h>
-
-extern int competition_has_more_stages(void);
+#include <competit.h>
 
 enum ERND_BUTTONS
 {

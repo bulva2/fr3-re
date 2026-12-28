@@ -8,12 +8,10 @@
 #include <memalloc.h>
 #include <debug.h>
 #include <winbase.h>
+#include <pcstubs.h>
 
 extern void add_memory_pool_allocation(MEMORY_POOL handle, int size);
 extern void remove_memory_pool_allocation(MEMORY_POOL handle, int size);
-extern void *aligned_malloc(int size, unsigned int align);
-extern void aligned_free(void *p);
-extern int aligned_size(void *p);
 
 int total_memory_count = 0;
 int memory_track_active = 1;

@@ -12,10 +12,9 @@
 #include <network.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <appnet.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void *get_network_race_session(void);
 extern void *create_game_texture_graphic_from_collection(int pool, void *collection, char *name);
 extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);

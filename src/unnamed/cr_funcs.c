@@ -3,12 +3,12 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <physics.h>
+#include <cr_creat.h>
+#include <cr_dstry.h>
+#include <cr_updt.h>
 
-extern void overload_car_create_functions(void);
-extern void overload_car_destroy_functions(void);
 extern void overload_car_draw_functions(void);
 extern void overload_car_list_functions(void);
-extern void overload_car_update_functions(void);
 
 // FUNCTION: 0x4df600
 void overload_car_functions(void)

@@ -12,6 +12,7 @@
 #include <3dobjdb.h>
 #include <3dobjtex.h>
 #include <3dgeobuf.h>
+#include <3dconstr.h>
 
 #define MAXIMUM_3D_OBJECT_DATABASES 16
 #define MAXIMUM_NUMBER_OF_LISTED_TEXTURES 256
@@ -25,7 +26,6 @@ extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
 extern void read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
-extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number scene_id);
 
 void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object);
 void set_object_3d_translucent_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *obj);

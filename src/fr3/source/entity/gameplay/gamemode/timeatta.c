@@ -17,6 +17,8 @@
 #include <huditems.h>
 #include <hud.h>
 #include <gd_funcs.h>
+#include <obj438.h>
+#include <gameplay.h>
 
 typedef struct
 {
@@ -38,10 +40,8 @@ extern void set_gameflow_race_results_race_completed_flag(int player, int won);
 extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
 extern void set_gameflow_race_results_time_on_the_line(float time);
 extern void set_gameflow_race_results_winning_car_name_text_enum(int car);
-extern void insert_session_lap_times_into_highscores(ENTITY *session);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_all_gameplay_function_ptrs_to_null(void);
 
 void timeattack_per_lap(ENTITY *sender);
 void timeattack_end_race(void);

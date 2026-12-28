@@ -19,6 +19,10 @@
 #include <ga_cheat.h>
 #include <snd_init.h>
 #include <gf_extrn.h>
+#include <ui_init.h>
+#include <ss_dt.h>
+#include <gameloop.h>
+#include <savelist.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_PLAYERS 2
@@ -91,16 +95,10 @@ extern void clear_controller_controls(GUID *guid);
 extern int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTION function, EVENT_TYPE event_type, int player);
 extern int get_controller_action(GUID *guid, const char *name, int *index, int *button);
 extern int get_gameflow_number_of_players(void);
-extern void reverse_camera_event(EVENT *ev);
-extern void change_camera_event(EVENT *ev);
-extern void ui_back(EVENT *ev);
-extern void ui_select(EVENT *ev);
 extern void ui_up(EVENT *ev);
 extern void ui_down(EVENT *ev);
 extern void ui_left(EVENT *ev);
 extern void ui_right(EVENT *ev);
-extern void ui_analogue_up_down_function(EVENT *ev);
-extern void ui_analogue_left_right_function(EVENT *ev);
 
 void initialise_application_control_mappings(void);
 void add_control_binding(int mapping, int action, CONTROL_TYPE control_type, int control_item_index, int key);
@@ -200,10 +198,6 @@ void (*boost_stop_function)(ENTITY *car);
 void (*boost_use_function)(ENTITY *car);
 CONTROL_BINDING *control_lists[NUM_CONTROL_MAPPINGS];
 INPUT_EVENT_FUNCTION control_action_functions[NUM_CONTROL_ACTIONS][NUM_EVENT_TYPES];
-
-extern void exit_gameloop(EVENT *ev);
-
-extern void add_to_save_list(void *data, char *name, int size, int driver_profile_index);
 
 // FUNCTION: 0x495a30
 void add_user_defined_controls_to_save_list(int driver_profile_index)

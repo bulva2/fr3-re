@@ -6,8 +6,7 @@
 #include <ai_track.h>
 #include <physics.h>
 #include <ent_data.h>
-
-extern float normalise_interpolant(float interpolant);
+#include <spline.h>
 
 // FUNCTION: 0x4d2810
 void update_mobile_interpolant_and_vertex(ENTITY *en)

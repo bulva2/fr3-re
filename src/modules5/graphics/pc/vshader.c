@@ -12,6 +12,8 @@ constants. Names are ours. */
 #include <stddef.h>
 #include <d3dinfo.h>
 #include <d3d9.h>
+#include <dirdraw.h>
+#include <d3dstate.h>
 
 #define NUMBER_OF_VERTEX_SHADER_CONSTANTS 96
 #define MAXIMUM_VERTEX_ELEMENTS 16
@@ -58,8 +60,6 @@ typedef struct
 } VERTEX_DECLARATION;
 
 extern unsigned long d3d_fvf;
-extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 
 MEMORY_POOL vertex_shader_memory_pool = NO_MEMORY_POOL;
 int vertex_shaders_initialised = 0;

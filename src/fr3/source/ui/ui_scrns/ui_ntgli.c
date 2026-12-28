@@ -16,6 +16,8 @@
 #include <ui_inter.h>
 #include <ui_funcs.h>
 #include <line.h>
+#include <netmat.h>
+#include <uigraphc.h>
 
 #define NUM_GAMES 10
 #define NUM_LINES 11
@@ -26,14 +28,11 @@ extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
 extern int get_network_session_number_of_players(NETWORK_SESSION *session);
 extern int get_network_session_maximum_players(NETWORK_SESSION *session);
 extern wchar_t *get_network_session_name(NETWORK_SESSION *session);
-extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *get_network_session_search_next_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
 extern void start_network_race(void);
 extern void set_network_race_session(NETWORK_SESSION *session);
 extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern void join_network_race_session(int a);
 extern void set_next_ui_module(int state);
-extern void *get_enter_graphic(void);
 
 void net_game_list_notify_function(UI_OBJECT *obj, int arg);
 void net_game_list_highlighted_function(UI_OBJECT *obj, int arg);

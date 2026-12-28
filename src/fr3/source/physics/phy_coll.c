@@ -23,6 +23,11 @@
 #include "../database/surface.h"
 #include <replay.h>
 #include <inst3d.h>
+#include <sector.h>
+#include <appnet.h>
+#include <netses.h>
+#include <spark.h>
+#include <physcube.h>
 
 #define LARGEST_FLOAT 3.402823466e+38f
 #define NUMBER_OF_SURFACE_TEXTURES 256
@@ -134,13 +139,8 @@ extern float vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern float vector_xz_dot_product_function(VECTOR *a, VECTOR *b);
 extern float get_object_3d_radius(int scene_id);
 extern void release_obstacle_physics_cube(ENTITY *en, int a, int b);
-extern ENTITY *get_sector_from_interpolant(float interpolant, int offset);
-extern void *get_network_race_session(void);
-extern int get_network_session_criteria(void *session, int index);
 extern void *start_vibration(int controller, int type, unsigned char looping);
 extern void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume);
-extern void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTOR *ground, float unused);
-extern RIGID_BODY *get_physics_cube(RIGID_BODY *current);
 
 /* physics.c */
 

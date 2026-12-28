@@ -12,8 +12,7 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <replay.h>
-
-extern void *get_network_race_session(void);
+#include <appnet.h>
 
 #define NUM_RACE_END_BUTTONS 4
 

@@ -12,16 +12,11 @@
 #include <ui_inter.h>
 #include <network.h>
 #include <ui_funcs.h>
+#include <appnet.h>
+#include <netmat.h>
+#include <netses.h>
+#include <ui_init.h>
 
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void set_network_race_session(NETWORK_SESSION *session);
-extern void join_network_race_session(int a);
-extern void start_network_race(void);
-extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *get_network_session_search_next_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
-extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
-extern wchar_t *get_network_session_name(NETWORK_SESSION *session);
-extern void set_ui_selected_object(UI_OBJECT *obj);
 extern LINKED_LIST *get_track_database(void);
 extern RGB_COLOUR ui_text_colour;
 

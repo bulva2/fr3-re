@@ -23,6 +23,11 @@
 #include <physics.h>
 #include <parteff.h>
 #include <sndbank.h>
+#include <car.h>
+#include <3dconstr.h>
+#include <ghost.h>
+#include <cr_init.h>
+#include <obj505.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -63,22 +68,11 @@ typedef struct
 } CAR_NETWORK_DATA;
 
 extern void create_car_sounds(ENTITY *car_en);
-extern void animate_car_object(ENTITY *car_en, float time);
-extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
 extern void initialise_boost_desire(ENTITY *car_en);
-extern void initialise_car_entity(ENTITY *en);
-extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
-extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 extern object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number id, char *name);
-extern int get_object_3d_locators_in_scene(void *objects, int size, object_3d_id_number scene_id, object_3d_id_number id);
-extern void set_sub_object_visibility(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, int visible);
-extern void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int wheel, OBJECT_3D_INSTANCE *instance, void *data);
-extern void *init_sub_object(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, unsigned char *number, int visible);
-extern struct CAR_LIGHT_STRUCT *init_light_flare_list(OBJECT_3D_INSTANCE *instance, char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
 extern float normalise_interpolant(float interpolant);

@@ -16,11 +16,9 @@
 #include <physics.h>
 #include <netgame.h>
 #include <huditems.h>
-
-extern int get_network_race_clients_received(int *data);
-extern void send_start_network_race_countdown(void);
-extern void error_screen_events(void);
-extern int get_ui_error_screen_drawable(void);
+#include <ui_error.h>
+#include <netmem.h>
+#include <appnet.h>
 
 void update_session_race_timer(ENTITY *session);
 void start_race_from_ui(ENTITY *session);

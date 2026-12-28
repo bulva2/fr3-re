@@ -10,8 +10,7 @@
 #include <gameflow.h>
 #include <director.h>
 #include <replay.h>
-
-extern VECTOR get_director_subject_position(ENTITY *subject);
+#include <dt_sub.h>
 
 static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera);
 static int get_reverse_camera_active(ENTITY *director);

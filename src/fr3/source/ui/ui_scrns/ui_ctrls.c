@@ -19,6 +19,7 @@
 #include <ui_funcs.h>
 #include <gd_funcs.h>
 #include <gf_funcs.h>
+#include <joynames.h>
 
 #define NUM_BUTTONS 5
 #define BUTTON_DEVICE 1
@@ -39,10 +40,6 @@
 #define ARROW_X_OFFSET -0.01094f
 #define ARROW_Y_OFFSET 0.00833f
 
-extern int get_joystick_list_count(void);
-extern GUID *get_joystick_list_guid(int index);
-extern char *get_joystick_list_name(int index);
-extern int find_joystick_in_list(GUID *guid);
 extern int get_device_type(const GUID *guid);
 
 void ctrls_screen_notify_function(UI_OBJECT *obj, int arg);

@@ -26,6 +26,24 @@
 #include <netgame.h>
 #include <physics.h>
 #include <phy_coll.h>
+#include <at49a440.h>
+#include <gameplay.h>
+#include <sndload.h>
+#include <trackld.h>
+#include <ss_init.h>
+#include <ss_dt.h>
+#include <ob_ents.h>
+#include <physcube.h>
+#include <gameloop.h>
+#include <ss_updt.h>
+#include <anysound.h>
+#include <trigs.h>
+#include <hscore.h>
+#include <vibrate.h>
+#include <netmem.h>
+#include <db_body.h>
+#include <appnet.h>
+#include <cr_creat.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 
@@ -36,62 +54,30 @@ extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_number_of_previous_ui_modules(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern void initialise_quick_race(int *p);
-extern void deinitialise_quick_race(int *p);
-extern void advance_quick_race(int *p);
-extern char *get_quick_race_name(int *p);
-extern void set_gameloop_iteration_scale(int x);
 extern void model_events(void);
 extern void deinitialise_time_acceleration_system(void);
 extern ENTITY *create_session_entity(void);
 extern void destroy_session_entity(void);
-extern void initialise_session_data(ENTITY *session_en, int number_of_players, int car_group);
-extern void initialise_director_dependant_session_data(ENTITY *session_en);
-extern void set_session_speed_limit(ENTITY *session, float value);
-extern void create_session_directors(ENTITY *session);
-extern void initialise_session_directors(ENTITY *session);
 extern ENTITY *create_track_entity(void);
 extern void destroy_track_entity(void);
-extern void create_gameplay_entity(void);
-extern void destroy_gameplay_entity(void);
-extern void initialise_gameplay_system(int game_type);
-extern void deinitialise_gameplay_system(void);
-extern void initialise_obstacle_entities(void);
-extern void reset_obstacle_entities(void);
 extern void destroy_director_entities(void);
 extern int report_entities_in_use(void);
 extern void set_initial_time_acceleration(float initial_time_acceleration);
-extern void initialise_physics_cubes(void);
-extern void free_physics_cubes(void);
-extern void load_ingame_sounds(void);
-extern void unload_ingame_sounds(void);
-extern SOUND_BANK *get_misc_sound_bank(void);
-extern void load_any_sound(int type, SOUND_BANK bank, int number_of_sounds);
-extern void attach_first_trigger_to_cars(void);
 extern void build_application_dynamic_object_lists(void);
-extern void clear_highscore_flags(void);
-extern void reset_vibrations(void);
-extern void set_local_network_race_machine_state(int state);
 extern void add_body_model(void *list, char *filename, char *name);
 extern void load_body_models(void *list);
 extern void unload_body_models(void *list);
 extern void initialise_track_surface_database(void);
 extern void deinitialise_track_surface_database(void);
-extern void initialise_body_database_sub_object_ids(int database_id);
 extern void walk_body_database(void);
 extern void initialise_material_database_sub_object_ids(int database_id);
 extern void walk_material_database(void);
 extern int get_track_database_id(void);
-extern void load_track(char *track_name, int single_player);
-extern void initialise_track_sector_textures(void);
-extern void unload_current_track(void);
 extern void preload_track_texture_lists(void);
 extern void validate_3d_ground_elevation_cache_system(void);
 extern void reset_particle_system(void);
 extern void set_particle_density(float value);
-extern void reset_network_race(void);
 extern void set_show_static_wheels_flag(int x);
-extern void calculate_player_cars_average_performance(void);
 extern void deinitialise_application_misc_objects(void);
 extern void initialise_application_tyremarks(void);
 

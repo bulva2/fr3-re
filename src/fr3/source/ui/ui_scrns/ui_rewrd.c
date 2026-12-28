@@ -25,6 +25,7 @@
 #include <3dobjvis.h>
 #include <reward.h>
 #include <gd_funcs.h>
+#include <3dobjid.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -42,8 +43,6 @@ extern int all_asynchronous_file_loading_finished(void);
 extern void update_asynchronous_file_system(int allow_new_file_load);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
-extern void *get_object_3d_shadow_bounds(object_3d_id_number id);
 extern REWARD *get_gameflow_first_reward(void);											/* the first reward won, if any */
 extern REWARD *get_gameflow_second_reward(void);											/* the second */
 extern void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, int unused);

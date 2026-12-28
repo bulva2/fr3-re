@@ -24,6 +24,8 @@
 #include <ai_track.h>
 #include <gd_funcs.h>
 #include <hud.h>
+#include <dr_funcs.h>
+#include <gameplay.h>
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -67,11 +69,9 @@ extern void set_boost_use_function(void (*function)(ENTITY *car));
 extern int get_gameflow_number_of_laps(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
-extern void give_car_to_player(ENTITY *car);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_all_gameplay_function_ptrs_to_null(void);
 
 void raceline_per_frame(void);
 void raceline_per_lap(ENTITY *sender);

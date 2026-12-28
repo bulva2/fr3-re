@@ -9,6 +9,7 @@
 #include <pshader.h>
 #include <d3dinfo.h>
 #include <d3d9.h>
+#include <dirdraw.h>
 
 #define NUMBER_OF_PIXEL_SHADER_CONSTANTS 32
 
@@ -26,8 +27,6 @@ typedef struct
 	int version;
 	void *shader;
 } PIXEL_SHADER;
-
-extern void add_device_functions(void (*lost_function)(void), void (*restore_function)(void));
 
 MEMORY_POOL pixel_shader_memory_pool = NO_MEMORY_POOL;
 PIXEL_SHADER pixel_shaders[] =

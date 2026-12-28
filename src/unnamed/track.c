@@ -3,11 +3,10 @@
 
 #include <stddef.h>
 #include <entity.h>
+#include <sector.h>
 
 ENTITY *track_entity;
 void set_track_entity(ENTITY *en);
-extern void create_sector_entities(void);
-extern void destroy_sector_entities(void);
 
 // FUNCTION: 0x4eef90
 ENTITY *create_track_entity(void)

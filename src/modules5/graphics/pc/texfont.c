@@ -24,6 +24,8 @@
 #include <screen.h>
 #include <ui_sys.h>
 #include <line.h>
+#include <d3dstate.h>
+#include <pixel.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_SRCBLEND 0x13
@@ -84,12 +86,7 @@ extern SCREEN *create_texture_screen(int width, int height, int format_index, in
 extern int lock_screen(SCREEN *screen, int level);
 extern int unlock_screen(SCREEN *screen, int level);
 extern int set_active_screen(SCREEN *screen);
-extern void put_pixel_colour(int x, int y, RGB_COLOUR colour);
 extern SCREEN *textscrn_stub_4244c0(SCREEN *screen);
-extern void set_d3d_gouraud_texture_shading(SCREEN *texture);
-extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
-extern void set_d3d_render_state(int state, unsigned long value);
-extern void set_d3d_sampler_state(int stage, int state, unsigned long value);
 extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 
 void draw_character(VERTEX *quad, float dx, float dy, RGB_COLOUR colour, RGB_COLOUR specular);

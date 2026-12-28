@@ -11,6 +11,9 @@
 #include <line.h>
 #include <texture.h>
 #include <viewport.h>
+#include <d3dstate.h>
+#include <screens.h>
+#include <d3dflush.h>
 
 #define MAXIMUM_LINE_VERTICES 96
 
@@ -39,22 +42,10 @@ extern double depth_add;
 extern double depth_centre;
 extern double depth_maximum;
 
-extern unsigned char *get_screen_data(void *screen);
-extern int get_screen_pitch(void *screen);
-extern int get_screen_bytes_per_pixel(void *screen);
-extern int get_screen_locked(void *screen);
 extern unsigned short get_screen_pixel_from_colour(RGB_COLOUR colour);
 extern D3D_VERTEX *allocate_line_vertices(void);
-extern void add_line_indices(void);
 extern void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 extern void draw_vertex_list(VERTEX *polygon);
-extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
-extern void set_d3d_render_state(int state, unsigned long value);
-extern int set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_texture(int stage, void *texture);
-extern void set_d3d_texture_stage_state(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 
 // FUNCTION: 0x418c50

@@ -13,6 +13,8 @@
 #include <vector.h>
 #include <ai_track.h>
 #include "../../../../../database/db_car.h"
+#include <en_list.h>
+#include <spline.h>
 
 #define NUMBER_OF_GAP_CARS 6
 #define NUMBER_OF_GAPS 14
@@ -48,9 +50,6 @@ typedef struct
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define CAR_DATABASE(en) CAR_DATA(en)->car_data
 
-extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
-extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
 extern float get_steering_lookahead_distance(ENTITY *car_en);
 
 /* How fast a car can go through a bend. */

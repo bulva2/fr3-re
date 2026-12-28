@@ -7,6 +7,8 @@
 #include <3dsubobj.h>
 #include "../fr3/source/database/db_car.h"
 #include <gd_funcs.h>
+#include <3dconstr.h>
+#include <obj505.h>
 
 #define NUMBER_OF_EXHAUSTS 4
 #define NUMBER_OF_WHEELS 4
@@ -16,8 +18,6 @@ extern char *car_wheel_names[];
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
-extern void problem_log_printf(const char *format, ...);
 
 void set_ui_car_sub_object_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible);
 

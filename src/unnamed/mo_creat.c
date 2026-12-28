@@ -6,9 +6,7 @@
 #include <ent_data.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void initialise_mounting_entity(ENTITY *en, int sub_type);
-extern void initialise_mounting_shake(ENTITY *en);
+#include <mo_init.h>
 
 // FUNCTION: 0x4d62c0
 ENTITY *create_mounting_entity(ENTITY *camera, int sub_type)

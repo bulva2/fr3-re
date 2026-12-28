@@ -5,14 +5,13 @@
 #include "database.h"
 #include "car_parts.h"
 #include <model.h>
+#include <obj505.h>
 
 #define SETUP_MEMORY_POOL 18
 #define AEROFOIL_TYPE_FRONT_SPOILER 1
 #define AEROFOIL_TYPE_REAR_SPOILER 8
 #define RAD_TO_DEG 57.29578f
 #define DEG_TO_RAD 0.017453292f
-
-extern void problem_log_printf(const char *format, ...);
 
 void destroy_setup_database_element(void *setup_data_ptr);
 void copy_setup_data(DATABASE_SETUP *current_setup, DATABASE_SETUP *inherit_setup);

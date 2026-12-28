@@ -14,6 +14,7 @@
 #include <soundsys.h>
 #include <tool.h>
 #include <winmain.h>
+#include <dirdraw.h>
 
 #define CBN_SELCHANGE 1
 #define LBN_SELCHANGE 1
@@ -33,8 +34,6 @@ typedef struct
 	TOOL_TAB_CONTROL *controls;
 	int number_of_controls;
 } TOOL_TAB;
-
-extern void set_display_window(HWND window);
 
 char *tool_control_class_names[NUM_TOOL_CONTROLS] =
 {

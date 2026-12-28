@@ -21,6 +21,8 @@
 #include <ui_funcs.h>
 #include <3dobjvis.h>
 #include <unlock.h>
+#include <ui_infst.h>
+#include <3dobjid.h>
 
 #define NUM_SHIELDS 7
 #define NUM_TOKENS 28
@@ -60,10 +62,6 @@ extern int main_screen;
 
 extern LINKED_LIST *get_car_database(void);
 extern int get_current_driver_profile_index(void);
-extern int get_info_strip_shown(void);
-extern void set_info_strip_position(float y);
-extern void show_info_strip(wchar_t *title, wchar_t *message, int reset);
-extern void hide_info_strip(void);
 extern int stricmp(const char *a, const char *b);
 
 UI_OBJECT *trophy_button[NUM_TROPHY_SETS];
@@ -87,7 +85,6 @@ UI_OBJECT *trophy_icon[NUM_TROPHIES];
 int shield_names[NUM_SHIELDS];
 UI_OBJECT *shield_icon[NUM_SHIELDS];
 
-extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern char *get_reward_filename(int reward_type, int index);
 void trophy_notify_function(UI_OBJECT *obj, int arg);
 void trophy_button_highlighted_function(UI_OBJECT *obj, int arg);

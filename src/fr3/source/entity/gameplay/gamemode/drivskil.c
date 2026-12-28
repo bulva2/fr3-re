@@ -21,6 +21,8 @@
 #include <hud.h>
 #include <gd_funcs.h>
 #include <bh_prcv.h>
+#include <db_tun.h>
+#include <gameplay.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -57,7 +59,6 @@ extern void set_gameflow_race_results_number_of_gates_hit(int number_hit);
 extern void set_gameflow_race_results_number_of_gates_missed(int number_missed);
 extern void set_gameflow_race_results_number_of_gates_passed(int number_passed);
 extern void set_gameflow_race_results_number_of_bonuses(int number_of_bonuses);
-extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void hud_draw_position(int text, int position, int count, int a);
 extern void hud_draw_time_remaining(int text, float time, int a);
@@ -68,7 +69,6 @@ extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_drafting_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_all_gameplay_function_ptrs_to_null(void);
 
 void driving_skills_per_frame(void);
 void driving_skills_pass_gate(ENTITY *sender, ENTITY *target);

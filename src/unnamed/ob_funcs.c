@@ -2,8 +2,8 @@
    FR2 names the create/destroy functions plain create_entity_fn/destroy_entity_fn (static); ours carry the type so match.py can tell them apart. */
 
 #include <entity.h>
+#include <ob_creat.h>
 
-extern void overload_obstacle_create_functions(void);
 extern void overload_obstacle_destroy_functions(void);
 extern void overload_obstacle_draw_functions(void);
 extern void overload_obstacle_list_functions(void);

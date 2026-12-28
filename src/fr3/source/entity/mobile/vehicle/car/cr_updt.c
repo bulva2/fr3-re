@@ -20,6 +20,10 @@
 #include <ai_track.h>
 #include <physics.h>
 #include <app3d.h>
+#include <car.h>
+#include <trigs.h>
+#include <appnet.h>
+#include <cr_ai.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -48,21 +52,14 @@ extern int game_seed;						/* the seed of a second random number generator, see 
 
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 extern void convert_quaternion_to_matrix(VIEWPOINT *result, VECTOR *q);
-extern void update_car_boost(ENTITY *car_en);
-extern void update_car_engine_effects(ENTITY *car_en);
-extern void reset_car_effects(ENTITY *car_en);
-extern void compare_and_set_current_ghost_record_with_best_ghost_record(ENTITY *car_en);
 extern void update_mobile_interpolant_and_vertex(ENTITY *en);
-extern void check_next_trigger(ENTITY *car_en, int force);
 extern int get_car_passed_interpolant(ENTITY *en, float interpolant);
-extern float get_network_race_time(void);
 extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
 extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
 extern void particle_emitter_set_velocity(PARTICLE_EMITTER_TYPE *type, VECTOR *velocity);
 extern void particle_emitter_set_size(PARTICLE_EMITTER_TYPE *type, unsigned int slot, float start_size, float end_size);
 extern void particle_emitter_set_colour(PARTICLE_EMITTER_TYPE *type, unsigned int slot, RGB_COLOUR start_colour, RGB_COLOUR end_colour,
 	int set_alpha);
-extern void update_ai_car_model(ENTITY *car_en);		/* cr_ai.c */
 extern void reset_particle_emitter_type(PARTICLE_EMITTER_TYPE *type);
 
 void update_car_offsets(ENTITY *car_en);

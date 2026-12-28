@@ -9,15 +9,13 @@
 #include <gameflow.h>
 #include <gf_extrn.h>
 #include <gf_funcs.h>
+#include <ss_dt.h>
+#include <dirdraw.h>
+#include <event.h>
 
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,
 	int custom_data, int pass_on);
-extern void deactivate_global_input_event(int player_index, EVENT_TYPE event_type);
 extern void set_time_acceleration(float time_accel);
-extern void change_camera_event(EVENT *event);
-extern void change_subject_event(EVENT *event);
-extern void set_device_lost_function(void (*function)(void));
-extern void set_device_restored_function(void (*function)(void));
 
 void exit_attract_mode_event(EVENT *ev);
 void window_focus_lost(void);

@@ -20,15 +20,15 @@
 #include <ui_sys.h>
 #include <ui_inter.h>
 #include <ui_init.h>
+#include <at428ec0.h>
+#include <playmov.h>
+#include <competit.h>
 
 #define TEXT_RIGHT_EDGE 0.892647f
 #define TEXT_TOP 0.754167f
 #define ELEMENT_DATA(element) ((void *)((element) + 1))
 
 extern int all_asynchronous_file_loading_finished(void);
-extern void set_movie_playback_volume(float volume);
-extern int begin_2d_rendering(void);
-extern void end_2d_rendering(void);
 
 void rndin_screen_notify_function(UI_OBJECT *obj, int arg);
 int rndin_draw_texts(void);
@@ -49,7 +49,6 @@ float rndin_track_name_current_x;
 
 /* Below the globals: a declaration more above them moves the buffers to other addresses. */
 extern int get_gameflow_current_competition_id(void);
-extern int get_competition_current_stage(void);
 
 // FUNCTION: 0x4cbe70
 void initialise_ui_rndin_screens(void)

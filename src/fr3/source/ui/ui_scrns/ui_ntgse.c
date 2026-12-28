@@ -13,9 +13,9 @@
 #include <network.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <appnet.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 
