@@ -60,8 +60,8 @@ typedef struct
 	char unknown_9c[8];
 	int main_light_from_angles;
 	char unknown_a8[8];
-	int data_b0;
-	float data_b4;
+	int shadows_enabled;
+	float shadows_strength;
 	char unknown_b8[8];
 	float time_of_day;
 	float delta_time;

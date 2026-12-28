@@ -1195,8 +1195,8 @@ Worked:
   were wrong, one of them stopped at "one slot left" for hours. Check that every slot of ours maps to exactly one of the original's. (3) A search has to find planted targets *with the original's order of weights*; mine found 1 in 10, and 4 in 10 once it was scored
   by that order too. **A random number of its own for each component is a macro's argument** (`VECTOR_SCALE(offset, up_part, RANDOM_FLOAT() * 0.1f)`): then the statements around it are macros as well, so write the whole function that way first.
 
-- **Linked exe, Dec 28 2026:** the linker lays CONST, CONST2, _DATA and _BSS out object by object, so `python tools/datamap.py` brackets every variable of `link/globals.c`
-  between two known objects, and `datamap.py <segment>` shows gaps (tables nothing reads) and overlaps (a wrong owner, struct or `const`) that match.py can't see. A data-only file
+- **Linked exe, Dec 28 2026:** the linker lays CONST, CONST2, _DATA and _BSS out object by object, so `python tools/datamap.py [segment]`
+  shows gaps (variables nothing reads, or of an unknown owner: one of the two neighbours or an object between them) and overlaps (a wrong owner, struct or `const`) that match.py can't see. Run it after moving a variable: a wrong array size shows only there. A data-only file
   gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
 - **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:
   move externs from above the globals to below them until every address fits. A gap of several unused ints is several variables, not an array (8 and 16 bytes are another size class),

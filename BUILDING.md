@@ -30,14 +30,12 @@ and start it as administrator.
 | | |
 | --- | --- |
 | `src/` | The decompiled game. |
-| `link/globals.c` | Variables whose original source file isn't known yet. Each one moves to its file in `src/` once that is found. |
 | `link/directx.c` | Interface ids and input formats that the original took from Microsoft's DirectX libraries. |
 
 `tools/build.py` compiles these with the original flags and links them in the original order.
 
 ## Is it identical to the original?
 
-Not yet. Every function and every file's data match on their own, but the linked exe differs: the variables still in
-`link/globals.c` sit at other addresses, the DirectX tables are in another section, the runtime library's modules and the imports
-are in another order, and the icon is missing. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
+Not yet. Every function and every file's data match on their own, but the linked exe differs: the DirectX tables are in another
+section, the runtime library's modules and the imports are in another order, and the icon is missing. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
 the Python packages `pefile` and `capstone`.

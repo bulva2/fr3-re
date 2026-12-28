@@ -1,37 +1,13 @@
 /* \modules5\3d\3dlight.c: the lights of the 3d scene. Names are FR2's. Original range 0x438310-0x4383e4. */
 
 #include <stddef.h>
-#include <vector.h>
-
-typedef enum
-{
-	LIGHT_3D_TYPE_INVALID,
-	LIGHT_3D_TYPE_DIRECTIONAL,
-	LIGHT_3D_TYPE_POINT
-} LIGHT_3D_TYPE;
-
-typedef struct
-{
-	float r;
-	float g;
-	float b;
-	float a;
-} LIGHT_COLOUR;
-
-typedef struct LIGHT_3D_SOURCE
-{
-	VECTOR direction;
-	VECTOR position;
-	LIGHT_COLOUR colour;
-	float intensity;
-	float radius;
-	LIGHT_3D_TYPE type;
-	struct LIGHT_3D_SOURCE *pred;
-	struct LIGHT_3D_SOURCE *succ;
-} LIGHT_3D_SOURCE;
+#include <3dlight.h>
 
 LIGHT_3D_SOURCE *current_3d_lights = NULL;
 LIGHT_3D_SOURCE ambient_3d_light;
+LIGHT_3D_SOURCE light_3d_array[2];		/* never used */
+int shadows_enabled;
+float shadows_strength;
 
 // FUNCTION: 0x438310
 void initialise_3d_lights(void)

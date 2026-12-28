@@ -12,6 +12,7 @@
 #include <rgb.h>
 #include <undxtc.h>
 #include <d3dinfo.h>
+#include <textuser.h>
 #include <math.h>
 
 typedef int object_3d_id_number;
@@ -150,12 +151,10 @@ typedef struct
 int current_object_3d_envmap_width;
 int current_object_3d_envmap_height;
 
-extern int data_58cfa4;
 extern int d3d_minimum_texture_width;
 extern int d3d_maximum_texture_height;
 extern int d3d_maximum_texture_width;
 extern int d3d_minimum_texture_height;
-extern unsigned char data_63a070[];
 extern OBJECT_3D_DATABASE object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 
 extern void debug_printf(const char *format, ...);
@@ -376,7 +375,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 					break;
 				}
 			}
-			if (data_58cfa4 && flags.reducible && width > d3d_minimum_texture_width && height > d3d_minimum_texture_height)
+			if (halve_reducible_textures && flags.reducible && width > d3d_minimum_texture_width && height > d3d_minimum_texture_height)
 			{
 				data += width * height * bits_per_pixel / 2;
 				width >>= 1;
@@ -444,19 +443,19 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 						case TEXTURE_DATA_24_BIT:
 						{
 							size = width * height * bits_per_pixel / 2;
-							memcpy(data_63a070, data, size);
+							memcpy(texture_buffer, data, size);
 							data += size;
 							switch (format)
 							{
 								case 1:
 								case 5:
-									install_rgb_image(data_63a070, width, height, texture);
+									install_rgb_image(texture_buffer, width, height, texture);
 									break;
 								case 2:
-									install_one_bit_alpha_image(data_63a070, width, height, texture);
+									install_one_bit_alpha_image(texture_buffer, width, height, texture);
 									break;
 								case 3:
-									install_alpha_image(data_63a070, width, height, texture);
+									install_alpha_image(texture_buffer, width, height, texture);
 									break;
 								case 4:
 									break;
@@ -468,19 +467,19 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 							size = width * height * bits_per_pixel / 2;
 							if (flags.alpha)
 							{
-								memcpy(data_63a070, data, size);
+								memcpy(texture_buffer, data, size);
 								data += size;
 								switch (format)
 								{
 									case 1:
 									case 5:
-										install_rgb_image(data_63a070, width, height, texture);
+										install_rgb_image(texture_buffer, width, height, texture);
 										break;
 									case 2:
-										install_one_bit_alpha_image(data_63a070, width, height, texture);
+										install_one_bit_alpha_image(texture_buffer, width, height, texture);
 										break;
 									case 3:
-										install_alpha_image(data_63a070, width, height, texture);
+										install_alpha_image(texture_buffer, width, height, texture);
 										break;
 									case 4:
 										break;
@@ -495,22 +494,22 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 							{
 								void *pixels;
 
-								memcpy(data_63a070, data, size);
+								memcpy(texture_buffer, data, size);
 								data += size;
 								pixels = safe_malloc_aligned_memory(pool, width * height * sizeof(RGB_COLOUR), 0);
 								switch (format)
 								{
 									case 1:
 									case 5:
-										decompress_dxt1_texture(width, height, data_63a070, pixels);
+										decompress_dxt1_texture(width, height, texture_buffer, pixels);
 										install_rgbx_image(pixels, width, height, texture);
 										break;
 									case 2:
-										decompress_dxt1_texture(width, height, data_63a070, pixels);
+										decompress_dxt1_texture(width, height, texture_buffer, pixels);
 										install_one_bit_alpha_image(pixels, width, height, texture);
 										break;
 									case 3:
-										decompress_dxt3_texture(width, height, data_63a070, pixels);
+										decompress_dxt3_texture(width, height, texture_buffer, pixels);
 										install_alpha_image(pixels, width, height, texture);
 										break;
 									case 4:

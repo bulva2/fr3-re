@@ -5,23 +5,22 @@
 #include <debug.h>
 #include <screen.h>
 #include <3dview.h>
+#include <3dlight.h>
 #include <matrix.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * PI / 180.0)
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern float data_7519f8;
-extern int data_751a40;
-
 extern void set_3d_clip_extents(float yonder, float hither, float xmin, float ymin, float xmax, float ymax, float zbuffer_zmin,
 	float zbuffer_zmax);
 extern void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
 extern void get_4d_projection_matrix(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
-extern void set_3d_ambient_light_level(float r, float g, float b, float a);
-extern void reset_light_3d_sources_in_3d_scene(void);
 extern void initialise_3d_visibility_viewcone(void);
 extern void setup_environment_lights_in_scene(ENV_3D *env);
+
+float current_3d_viewangle_distance_conversion_factor;		/* never used; FR2's file has it */
+VIEWPOINT *visual_3d_vp;
 
 // FUNCTION: 0x4357a0
 void set_3d_viewpoint(ENV_3D *env, VIEWPOINT *vp)
@@ -210,10 +209,10 @@ void realise_3d_lightmode(ENV_3D *env)
 	reset_light_3d_sources_in_3d_scene();
 	set_3d_ambient_light_level(env->ambient_light.r, env->ambient_light.g, env->ambient_light.b, env->ambient_light.a);
 	setup_environment_lights_in_scene(env);
-	data_7519f8 = env->data_b4;
-	data_751a40 = env->data_b0;
-	if (data_7519f8 < 0.004f)
-		data_751a40 = 0;
+	shadows_strength = env->shadows_strength;
+	shadows_enabled = env->shadows_enabled;
+	if (shadows_strength < 0.004f)
+		shadows_enabled = 0;
 }
 
 // FUNCTION: 0x435bb0

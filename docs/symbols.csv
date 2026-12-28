@@ -6952,7 +6952,8 @@ address,name,kind,first seen
 0x0058cf98,_texture_graphic_destroyed_function,data,src\modules5\graphics\pc\texgraph.c
 0x0058cf9c,_texture_graphic_time_function,data,src\modules5\graphics\pc\texgraph.c
 0x0058cfa0,_texture_graphic_update_function,data,src\modules5\graphics\pc\texgraph.c
-0x0058cfa4,_data_58cfa4,data,src\modules5\3d\pc\3dobjtex.c
+0x0058cfa4,_halve_reducible_textures,data,src\modules5\3d\pc\3dobjtex.c
+0x0058cfa8,_data_58cfa8,data,src\modules5\graphics\pc\textuser.c
 0x0058cfac,_tga_memory_pool,data,src\unnamed\tga.c
 0x0058cfb4,_left_clip_bit_array,data,src\modules5\graphics\pc\clip.c
 0x0058cfbc,_right_clip_bit_array,data,src\modules5\graphics\pc\clip.c
@@ -8293,7 +8294,7 @@ address,name,kind,first seen
 0x0063a030,_textsys_state_11,data,src\modules5\3d\pc\3dr_ffp1.c
 0x0063a034,_textsys_state_10,data,src\modules5\3d\pc\3dr_vps1.c
 0x0063a038,_texture_formats,data,src\modules5\graphics\pc\dirdraw.c
-0x0063a070,_data_63a070,data,src\modules5\3d\pc\3dobjtex.c
+0x0063a070,_texture_buffer,data,src\modules5\3d\pc\3dobjtex.c
 0x0073a070,_tga_palette,data,src\unnamed\tga.c
 0x0073a470,_ui_viewport,data,src\fr3\source\overlay\hud.c
 0x0073a480,_ui_pixel_viewport,data,src\modules5\graphics\pc\line.c
@@ -8342,13 +8343,15 @@ address,name,kind,first seen
 0x007512f8,_network_mask,data,src\modules5\network\pc\netsys.c
 0x00751300,_data_751300,data,src\modules5\network\pc\netmat.c
 0x00751310,_data_751310,data,src\unnamed\netdata.c
+0x00751880,_current_3d_viewangle_distance_conversion_factor,data,src\modules5\3d\3dview.c
 0x00751884,_visual_3d_vp,data,src\modules5\3d\3dobjvis.c
 0x00751890,_object_3d_sub_instance_construction_ptr,data,src\modules5\3d\3dconstr.c
 0x007518a0,_global_scene_render_list_array,data,src\modules5\3d\3drelist.c
 0x00751968,_current_global_scene_render_list_index,data,src\modules5\3d\3drelist.c
-0x007519f8,_data_7519f8,data,src\modules5\3d\3dview.c
+0x00751970,_light_3d_array,data,src\modules5\3d\3dlight.c
+0x007519f8,_shadows_strength,data,src\modules5\3d\3dlight.c
 0x007519fc,_ambient_3d_light,data,src\modules5\3d\3dlight.c
-0x00751a40,_data_751a40,data,src\modules5\3d\3dview.c
+0x00751a40,_shadows_enabled,data,src\modules5\3d\3dlight.c
 0x00751a50,_object_3d_databases_load_requests_array,data,src\modules5\3d\3dobjdb.c
 0x00751b40,_object_3d_databases_array,data,src\modules5\3d\3dobjdb.c
 0x00752cc0,_scene_locator_array_ptr,data,src\modules5\3d\3dobjdb.c

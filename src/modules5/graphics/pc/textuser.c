@@ -8,6 +8,7 @@
 #include <textpix.h>
 #include <textsys.h>
 #include <d3dinfo.h>
+#include <textuser.h>
 
 #define D3DFMT_A8R8G8B8 0x15
 #define D3DFMT_A1R5G5B5 0x19
@@ -43,6 +44,11 @@ extern TEXTURE *func_4170c0(void);
 extern int func_417fa0(TEXTURE *texture);
 extern char *func_417fb0(TEXTURE *texture);
 extern int func_417fc0(TEXTURE *texture);
+
+/* These three lie between textsys.c's and tga.c's variables; textscrn.c could own them too. The names are ours. */
+int halve_reducible_textures = 0;		/* 3dobjtex.c leaves out the largest level; nothing sets it */
+int data_58cfa8 = 0;		/* never used */
+unsigned char texture_buffer[512 * 512 * 4];
 
 void halve_image_width(unsigned char *image, int width, int height, int bytes_per_pixel);
 void halve_image_height(unsigned char *image, int width, int height, int bytes_per_pixel);

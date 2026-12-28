@@ -1,8 +1,7 @@
 """Where every object's data lies in the original, in link order: the linker places CONST, CONST2, _DATA and _BSS object by object,
-so a variable no file owns belongs to one of the objects between its two neighbours.
-Usage: python tools/datamap.py                    one line per variable of link/globals.c with the objects that can own it
-       python tools/datamap.py <segment>          the whole segment: ranges, gaps and overlaps"""
-import csv, re, sys
+so a gap belongs to one of the objects between its two neighbours, and an overlap is a variable in the wrong file.
+Usage: python tools/datamap.py [segment]          ranges, gaps and overlaps"""
+import csv, sys
 import pefile
 import match
 
@@ -57,41 +56,20 @@ def segment_sizes(obj):
 
 
 def main():
-    files, addr = ranges()
-    if len(sys.argv) > 1:
+    files, _ = ranges()
+    for segment in sys.argv[1:] or SEGMENTS:
+        print(segment)
         end = 0
         for first, src, segs in files:
-            if sys.argv[1] not in segs:
+            if segment not in segs:
                 continue
-            a, n = segs[sys.argv[1]]
+            a, n = segs[segment]
             if a is None:
                 print(f'{"?":>8}          {n:7x}  {src} (not placed)')
                 continue
             note = f'gap {a - end:x}' if a - end > 7 else f'OVERLAP {end - a:x}' if a < end else ''
             print(f'{a:08x}-{a + n:08x} {n:7x}  {src} {note}')
             end = a + n
-        return
-    text = (match.ROOT / 'link' / 'globals.c').read_text()
-    names = re.findall(r'(?m)^(?!extern)(?:[\w ]+[ *]|\} )(\w+)(?:\[\w*\])?(?: =|;)', text)
-    for name in sorted(names, key=lambda n: addr.get('_' + n, 0)):
-        a = addr.get('_' + name)
-        if a is None:
-            print('no address:', name)
-            continue
-        hits = []
-        for seg in ('_DATA', '_BSS'):
-            placed = [(k, s[seg]) for k, (_, _, s) in enumerate(files) if s.get(seg, (None,))[0]]
-            before = [(k, p) for k, p in placed if p[0] <= a]
-            after = [(k, p) for k, p in placed if p[0] > a]
-            if before and after:
-                k, (b, n) = max(before, key=lambda x: x[1][0])
-                j, (c, _) = min(after, key=lambda x: x[1][0])
-                hits.append((seg, k, b + n, j, c))
-        if not hits:
-            print(f"{a:08x} {name:28} before the first or after the last placed object")
-            continue
-        seg, k, b, j, c = hits[0] if a < 0x59b600 or len(hits) == 1 else hits[-1]
-        print(f'{a:08x} {name:28} gap {b:x}-{c:x}  [{k}] {files[k][1]} .. [{j}] {files[j][1]} ({j - k - 1} between)')
 
 
 if __name__ == '__main__':
