@@ -378,6 +378,13 @@ void pre_iterate_physics(void)
 
 #define SET_POINT_POSITION(rb, point, depth, x, y, z) VECTOR_SET((rb)->collision_points[point].position[depth], x, y, z, 0.0f)
 
+/* the same as separate statements */
+#define SET_POINT_MEMBERS(rb, point, depth, x_position, y_position, z_position) \
+	(rb)->collision_points[point].position[depth].x = (x_position); \
+	(rb)->collision_points[point].position[depth].y = (y_position); \
+	(rb)->collision_points[point].position[depth].z = (z_position); \
+	(rb)->collision_points[point].position[depth].w = 0.0f
+
 /* the corners of the body's box */
 #define SET_BOX_POINTS(rb, depth) \
 	SET_POINT_POSITION(rb, 0, depth, (rb)->x_min, (rb)->y_min, (rb)->z_max); \
@@ -794,16 +801,16 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 			}
 			for (depth_loop = 0; depth_loop < NUMBER_OF_DEPTHS; depth_loop++)
 			{
-				SET_POINT_POSITION(rb, 0, depth_loop, 0.0f, rb->y_min, 0.0f);
-				SET_POINT_POSITION(rb, 1, depth_loop, 0.0f, rb->y_min, 0.0f);
-				SET_POINT_POSITION(rb, 2, depth_loop, 0.0f, rb->y_min, 0.0f);
-				/* source uncertain (docs/uncertain-matches.md): the compiler's block has to end after point 4's x */
-				SET_POINT_POSITION(rb, 3, depth_loop, 0.0f, 0.0f, rb->z_min), rb->collision_points[4].position[depth_loop].x = 0.0f;
-				rb->collision_points[4].position[depth_loop].y = 0.0f, rb->collision_points[4].position[depth_loop].z = rb->z_max,
-					rb->collision_points[4].position[depth_loop].w = 0.0f;
-				SET_POINT_POSITION(rb, 5, depth_loop, rb->x_min, 0.0f, 0.0f);
-				SET_POINT_POSITION(rb, 6, depth_loop, rb->x_max, 0.0f, 0.0f);
-				SET_POINT_POSITION(rb, 7, depth_loop, 0.0f, rb->y_max, 0.0f);
+				/* source uncertain (docs/uncertain-matches.md): the commas between the calls. The compiler's block has to end after point 4's x,
+					and with the members as statements, `w = 0.0f, x = ...` is the statement that crosses its limit of 75 instructions */
+				SET_POINT_MEMBERS(rb, 0, depth_loop, 0.0f, rb->y_min, 0.0f),
+				SET_POINT_MEMBERS(rb, 1, depth_loop, 0.0f, rb->y_min, 0.0f),
+				SET_POINT_MEMBERS(rb, 2, depth_loop, 0.0f, rb->y_min, 0.0f),
+				SET_POINT_MEMBERS(rb, 3, depth_loop, 0.0f, 0.0f, rb->z_min),
+				SET_POINT_MEMBERS(rb, 4, depth_loop, 0.0f, 0.0f, rb->z_max),
+				SET_POINT_MEMBERS(rb, 5, depth_loop, rb->x_min, 0.0f, 0.0f),
+				SET_POINT_MEMBERS(rb, 6, depth_loop, rb->x_max, 0.0f, 0.0f),
+				SET_POINT_MEMBERS(rb, 7, depth_loop, 0.0f, rb->y_max, 0.0f);
 			}
 			VECTOR_SET(rb->physics_angular_damping, 0.15f, 0.15f, 0.15f, 0.0f);
 			VECTOR_SET(rb->simple_body_data->torque, 0.0f, 0.0f, 0.0f, 0.0f);

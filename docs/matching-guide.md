@@ -283,7 +283,7 @@ Written in one night by nine agents, each with one object file in a git worktree
 | trackld.c `load_track` (12,573 bytes) | one displaced variable | a climb over scopes, 65 seconds |
 | trackld.c `initialise_track_light_flares` | a register tie, 300,000 variants | the test on the member in front of the pointer |
 | 3dobjdb.c `func_438970` (7,382 bytes) | 43 to 64 | FR2's locals, order and scopes; a local for the number checked in front of each scene |
-| 3deffect.c `insert_hither_specular_vertex` (slots still open) | 162 | a named copy of a global pointer |
+| 3dclip.c `insert_hither_specular_vertex` (slots solved Dec 28 2026) | 162 | a named copy of a global pointer |
 | carsound.c `create_car_sounds` | 100 | `while` with the step at the early exit too |
 | carsound.c `update_car_sounds` | 54 | everything at function scope; `hz_per_rpm` reused (uncertain) |
 | physics.c `calculate_centre_of_mass_and_inertia_tensor` | 2 slots | operand order in three lines *after* the loop |
@@ -301,3 +301,20 @@ Written in one night by nine agents, each with one object file in a git worktree
 - "Right in the batch, thousands of bytes wrong in the file" is the `imul`/shift edge. incsweep.py needs a file without other open functions; otherwise list the wrong functions for each include. Files that carry an include only for this:
   trackld.c (`windows.h`), phy_coll.c (`camera.h`).
 - tools/climb/fit.py can't build slotc.c with clang. This does: `clang -O3 -shared -fdeclspec -o ref/climb/slotc.dll tools/climb/slotc.c`.
+
+## Only stack slots wrong: what worked on the night of Dec 27 2026 (model.c, 3dclip.c, trackele.c, physics.c, snow.c, streak.c, spark.c)
+
+Fifteen functions, most of them given up before after days of declaration orders. In this order:
+
+1. **Write the plain version first.** FR2's locals with one meaning each, `CLAMP`/`MIN`/`MAX` straight on the variable or member, no `result_N` or `limited_N` helpers, a macro for each whole-vector step. Our decompiled helpers were the mistake in four
+   functions of model.c. Don't throw this version out for a few register differences: the declaration order can decide those.
+2. **Compare the numbers of uses, not the slots.** The slots come in descending order of the uses the compiler counts for each variable. List the variables in the order of the original's slots with our counts beside them: the one out of line has a use too
+   many or too few, and that is a statement to look for. A variable shared by two values has one list entry less in the first sorting pass only (`max_speed` and `max_slip` in `model_update_force_feedback`).
+3. **An unused slot in the original is a float (4 bytes) or double (8) that only lives on the FPU:** a named local (`steering_magnitude`, a double).
+4. **A `VECTOR` local whose address is never taken** makes the allocator sort once more and moves the float to int temps: plain floats there (streak.c). Where whole vectors are copied or added, macros with commas (snow.c, spark.c).
+5. **Then solve order and scopes with an offline model**, and check the model first: predict some 24 random layouts and compile them, all must agree. Test the solver on planted targets of the same size, so you know how long it needs.
+   Every local must be movable, also a pointer initialised in its declaration: one fixed `T *p = &x[i];` hid the right form of `add_sparks` (it stopped at 16; movable, 0 in seconds). A score above 0 means wrong shape *or* a missing local.
+6. **Don't score with masked slots only:** such a score accepts two variables exchanged. Every slot of ours must map to exactly one of the original's.
+7. **Slots right, a register wrong:** the reason can be a block end in another part of the function (`initialise_rigid_body`: three instructions in the first loop, the cause in the sphere case of a `switch`). Move one block end through the *whole* function
+   (an empty `if`, or one long comma statement cut at each place) before trying spellings around the wrong instructions.
+8. **A 0 from a batch isn't a match.** About 1.5% of the batch results for `update_snow` were wrong in both directions, and the file name in `#line` changes its code. Compile the whole file, then run match.py.
