@@ -146,6 +146,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | reward.c `restore_completed_goals`, `check_all_goals` (0x499ae0, 0x499c80) | `imul` where the original has shifts, decided by the addresses of the compiler's temps; some 100,000 header sets and spellings | almost only headers and *named call results* move those addresses. Traced each spelling alone with mulwatch.py's breakpoint, then searched whole groups of the effective ones with plausible headers: `int number_of_goals = get_linked_list_number_of_elements(...);` in all three add functions, a local for the element in each `case` of get_reward, and the real members (`car_id`, `track_id`, `challenge_theme_type`) instead of casts. Hundreds of such combinations match, so the exact one is `source uncertain` |
 | model.c `update_super_start` (0x50d160) | 49 instructions, 15 of 26 variables in the wrong slot, the first slot of the frame used by nothing | a pointer to the camera's angle (`float *camera_fov = &CAMERA_FOV(camera);`) and FPU-only locals: `fov = t_value * 30.0f;`, `offset` for the difference of the rpms, `abs_dot`. `start_type` and `index` are locals, `force *= accelerator_position;` its own step. Masked slots had hidden that `dot * SIGN(x)` and `SIGN(x) * dot` differ. In the merged file it first broke 69 functions: extra call-argument locals moved model_suspension_system over the `imul`/shift edge; without them all is right |
 | 3deffect.c `draw_heat_haze` (0x44b1d0) | 189 instructions, eleven variables displaced | `u2 = u1 + column_u;` and `x2 = x1 + column_width;` inside the inner loop, at their first use; `time = time < 1.0f ? time : 1.0f;` on `time` itself, no `fade`; one counter for the first loop and the columns; `offset = -0.5f;` as a local in the polygon; the random number of `next_x` in a local (`source uncertain`: `next_y` has none). The slot model had to create the pieces of split variables in the order of the *declarations* before it found the order; results from before that were wrong |
+| model.c `model_suspension_system` (0x50ebb0) | 128 of 479 instructions, slots only, 63 variables | the compiler's list, not the order: five of the SIGN and CLAMP results are named locals set by `if`/`else` (`side_upper`, `side_lower`, `camber_sign`, `camber_result`, `camber_limited`), `rest_length` is calculated after outer_upper_tie_position is copied, and outer_upper's `y` is moved after outer_lower's copy. An offline model of the sorting passes named each step: five entries at another place, then which `z` and `w` of the two vectors stands where. The form is `source uncertain` |
 
 ## BSS layout model (Watcom C front end)
 
@@ -183,18 +184,11 @@ Ruled out (Dec 2026, all 339 committed files, 19 open functions) as the cause of
 
 `FR3_WCGMEMORY=<KB>` sets the variable for every tool that compiles through match.py (no effect without `-oo`).
 
-## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 81/82 (Dec 28 2026)
+## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): complete, 82/82 (Dec 28 2026)
 
-The open function has every instruction right and only stack slots wrong (the functions behind them all start at the right address):
+All functions match. What follows are notes on the tools and on how single functions were solved.
 
-| Address | Function | Wrong slots |
-| --- | --- | --- |
-| `0x50ebb0` | model_suspension_system | 36 of 63 |
-
-- 50ebb0 is on the `imul`/shift edge: its length, and with it all functions behind it, depends on the locals of the functions in front (update_super_start). Check any solution in the whole, current file.
-- 50ebb0 (suspension), Dec 27 2026: FR2's structure without `result_`/`limited_` locals has every instruction right, and the numbers of uses fit; only the order inside groups of equal ones is wrong. The original never uses slot 0xc8, and 0xc4 is
-  the graph index: so either `-dot` is a named local declared before the index, or the index is a reused variable and there is one more local that only passes through the FPU. The same slots stay wrong in every solution: `wheel_position.z`/`.y`
-  (0x54, 0x58), `inner_upper_tie_position.x` (0x5c) or the outer clamp of `camber_vector.y` (0x6c).
+- 50ebb0 is on the `imul`/shift edge: its length, and with it all functions behind it, depends on the locals of the functions in front (update_super_start). Check any change to them in the whole file.
 - **model.c is edited directly since Dec 26 2026.** ref/model-search/gen.py writes an older version over it.
 - 5104e0 (tyre system, solved Dec 26 2026): see "a variable used again in a later block" in CLAUDE.md for the first half. The rest: FR2's second `circ` inside the `else`, `delta_angle` written inline (its slot is
   shared with two compiler temps, so it has no name), and the limited force in a variable of its own (`drag_force`, then `force`). In the `default:` case `left_wheel` is used twice, for wheel 0 and then for wheel 2. With that shape the slot solver found the order.

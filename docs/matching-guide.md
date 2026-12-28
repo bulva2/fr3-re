@@ -322,3 +322,11 @@ Fifteen functions, most of them given up before after days of declaration orders
    those pairs and the slots together offline. Named variables with equal counts are interchangeable, so search by class and put the names in afterwards.
 10. **`imul` or shifts with everything else right** (reward.c): trace the addresses of the constants' temps for each spelling alone (mulwatch.py). Almost only headers and named call results moved them; other locals, split initialisers and turned-round
     comparisons did nothing. Then search whole groups of the effective spellings: hundreds of matches in minutes, after 90,000 random variants without one.
+11. **A slot model that is right for the present declaration order can be wrong for others** (`draw_heat_haze`): the pieces of a split variable are created in the order of the declarations. With a fixed order 7 to 19 of 65 values were wrong for
+    random orders, and every "no solution" from before had to be thrown away. Check it on random orders first.
+12. **Search the pattern, not the names:** locals with equal use counts in every pass exchange slots when their declarations do. Annealing the pattern of counts and assigning the names afterwards found 7 of 8 planted targets, the search by names 3 of 10.
+13. **`x < 1.0f` on a float in memory can compile to `cmp reg, 0x3f800000`.** Write the plain comparison before an integer cast: the cast put three entries too many into the list.
+14. **Test a solution in the current file, not in the one the search used** (`update_super_start`): it was right in an older model.c and broke 69 functions in the new one, because its extra locals moved another function over the `imul`/shift edge.
+15. **What a score of the slot search means has to be measured** (calculate_friction): solve made-up targets of the same list next to the original's. There 0 to 14 meant "the list fits", 25 to 45 "at least one mistake", and with two mistakes repairing one of
+    them didn't lower the score, while wrong changes did by luck. So don't climb on such scores and don't believe the best of 300 single changes; sample whole combinations and look for a clear hit.
+16. **Members or values with equal counts in every sort are interchangeable:** before looking for a moved entry, try which of them stands in which place (z and w of two vectors in `model_suspension_system`: 7 of 24 ways gave 0).

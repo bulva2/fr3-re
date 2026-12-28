@@ -1902,62 +1902,76 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 // FUNCTION: 0x50ebb0
 void model_suspension_system(CAR_MODEL *car_model, float steering, float *wheel_heading)
 {
-	int wheel_loop;
-	float result_18;
-	float upper_tie_length;
-	float time_scale;
-	float limited_21;
+	float side_lower;
+	VECTOR wheel_position;
 	float rest_length;
-	float result_21;
-	DATABASE_SETUP *car_setup = current_model.setup_data;
-	DATABASE_TYRE *tyre;
-	float result_23;
+	DATABASE_SETUP *car_setup;
+	float dot;
+	float lower_tie_length;
+	float sign;
+	VECTOR camber_vector;
+	float camber_result;
+	float upper_tie_length;
+	VECTOR world_camber_vector;
+	float outer_tie_spacing;
+	VECTOR inner_upper_tie_position;
+	float inner_tie_spacing;
+	float scale;
+	VECTOR outer_lower_tie_position;
+	VECTOR cross;
+	float camber_sign;
+	float time_scale;
+	int wheel_loop;
+	float value;
+	VECTOR lower_tie_vector;
+	VECTOR normal;
+	float *camber_thrust;
+	int axle_type;
+	float y;
 
-	time_scale = get_model_delta_time();
-	time_scale /= rigid_body_delta_time;
+	car_setup = current_model.setup_data;
+	time_scale = get_model_delta_time() / rigid_body_delta_time;
 	for (wheel_loop = 0; wheel_loop <= 3; wheel_loop++)
 	{
-		VECTOR camber_vector;
-		float inner_tie_spacing;
-		VECTOR outer_upper_tie_position;
-		VECTOR inner_upper_tie_position;
-		float lower_tie_length;
-		float index;
-		VECTOR normal;
-		VECTOR outer_lower_tie_position;
-		float dot;
-		float thrust;
-		float camber_angle;
-		float *camber_thrust;
-		VECTOR inner_lower_tie_position;
-		int axle_type = AXLE(wheel_loop);
-		VECTOR wheel_position;
-		VECTOR cross;
-		VECTOR world_camber_vector;
-		float outer_tie_spacing;
-		VECTOR lower_tie_vector;
 		VECTOR upper_tie_vector;
-		float sign;
+		float camber_angle;
+		VECTOR inner_lower_tie_position;
+		float thrust;
+		float side_upper;
+		VECTOR outer_upper_tie_position;
+		float camber_limited;
+		DATABASE_TYRE *tyre;
 
+		axle_type = AXLE(wheel_loop);
 		tyre = current_model.tyre_data[axle_type];
-		wheel_position.y = car_model->physics->wheels[wheel_loop].position[0].y;
-		wheel_position.z = car_model->physics->wheels[wheel_loop].position[0].z;
-		wheel_position.w = car_model->physics->wheels[wheel_loop].position[0].w;
+		VECTOR_COPY(wheel_position, car_model->physics->wheels[wheel_loop].position[0]);
 		wheel_position.x = car_model->physics->wheels[wheel_loop].wheel->position.x;
 		inner_tie_spacing = SETUP(car_setup->suspension_inner_tie_spacing, axle_type);
 		outer_tie_spacing = SETUP(car_setup->suspension_outer_tie_spacing, axle_type);
 		upper_tie_length = SETUP(car_setup->suspension_upper_tie_length, axle_type);
 		lower_tie_length = SETUP(car_setup->suspension_lower_tie_length, axle_type);
-		rest_length = (upper_tie_length + lower_tie_length) * 0.5f;
 		VECTOR_COPY(inner_upper_tie_position, car_model->physics->wheels[wheel_loop].wheel->position);
+		/* source uncertain (docs/uncertain-matches.md): the order of these lines, and the SIGN and CLAMP below written with if and named results */
+		inner_lower_tie_position.x = car_model->physics->wheels[wheel_loop].wheel->position.x;
 		inner_upper_tie_position.y += -0.3f + inner_tie_spacing * 0.5f;
-		VECTOR_COPY(inner_lower_tie_position, car_model->physics->wheels[wheel_loop].wheel->position);
+		inner_lower_tie_position.y = car_model->physics->wheels[wheel_loop].wheel->position.y;
+		inner_lower_tie_position.z = car_model->physics->wheels[wheel_loop].wheel->position.z;
+		inner_lower_tie_position.w = car_model->physics->wheels[wheel_loop].wheel->position.w;
 		inner_lower_tie_position.y += -0.3f - inner_tie_spacing * 0.5f;
 		VECTOR_COPY(outer_upper_tie_position, wheel_position);
-		outer_upper_tie_position.x += SIGN(car_model->physics->wheels[wheel_loop].wheel->position.x) * rest_length;
-		outer_upper_tie_position.y += tyre->radius + outer_tie_spacing * 0.5f;
+		rest_length = (upper_tie_length + lower_tie_length) * 0.5f;
+		if (car_model->physics->wheels[wheel_loop].wheel->position.x >= 0.0f)
+			side_upper = 1.0f;
+		else
+			side_upper = -1.0f;
+		outer_upper_tie_position.x += side_upper * rest_length;
 		VECTOR_COPY(outer_lower_tie_position, wheel_position);
-		outer_lower_tie_position.x += SIGN(car_model->physics->wheels[wheel_loop].wheel->position.x) * rest_length;
+		outer_upper_tie_position.y += tyre->radius + outer_tie_spacing * 0.5f;
+		if (car_model->physics->wheels[wheel_loop].wheel->position.x >= 0.0f)
+			side_lower = 1.0f;
+		else
+			side_lower = -1.0f;
+		outer_lower_tie_position.x += side_lower * rest_length;
 		outer_lower_tie_position.y += tyre->radius - outer_tie_spacing * 0.5f;
 		VECTOR_SUBTRACT(upper_tie_vector, outer_upper_tie_position, inner_upper_tie_position);
 		VECTOR_SUBTRACT(lower_tie_vector, outer_lower_tie_position, inner_lower_tie_position);
@@ -1971,34 +1985,41 @@ void model_suspension_system(CAR_MODEL *car_model, float steering, float *wheel_
 		vector_xyz_safe_normalise_function(&camber_vector, &camber_vector);
 		VECTOR_COPY(normal, car_model->physics->wheels[wheel_loop].previous_normal);
 		dot = vector_xyz_dot_product_function(&normal, &current_model.car_attitude.zv);
-		VECTOR_ADD_SCALED(normal, current_model.car_attitude.zv, -dot);
+		scale = -dot;
+		VECTOR_ADD_SCALED(normal, current_model.car_attitude.zv, scale);
 		vector_xyz_safe_normalise_function(&normal, &normal);
 		multiply_3d_matrix_vector(&world_camber_vector, &current_model.car_attitude, &camber_vector);
-		result_18 = SIGN(vector_xyz_dot_product_function(&world_camber_vector, &current_model.car_attitude.xv));
-		sign = result_18;
-		car_model->physics->wheels[wheel_loop].wheel->camber = (float)acos(CLAMP(camber_vector.y, -1.0f, 1.0f)) * -sign;
-		dot = vector_xyz_dot_product_function(&world_camber_vector, &normal);
-		if (dot < -1.0f)
-			result_21 = -1.0f;
+		if (vector_xyz_dot_product_function(&world_camber_vector, &current_model.car_attitude.xv) >= 0.0f)
+			camber_sign = 1.0f;
+		else
+			camber_sign = -1.0f;
+		sign = camber_sign;
+		if (camber_vector.y < -1.0f)
+			camber_result = -1.0f;
 		else
 		{
-			limited_21 = dot > 1.0f ? 1.0f : dot;
-			result_21 = limited_21;
+			if (camber_vector.y > 1.0f)
+				camber_limited = 1.0f;
+			else
+				camber_limited = camber_vector.y;
+			camber_result = camber_limited;
 		}
-		dot = result_21;
+		y = camber_result;
+		car_model->physics->wheels[wheel_loop].wheel->camber = (float)acos(y) * -sign;
+		dot = vector_xyz_dot_product_function(&world_camber_vector, &normal);
+		dot = CLAMP(dot, -1.0f, 1.0f);
 		camber_angle = (float)acos(dot);
 		vector_xyz_cross_product_function(&cross, &normal, &current_model.car_attitude.zv);
-		result_23 = SIGN(vector_xyz_dot_product_function(&world_camber_vector, &cross));
-		sign = result_23;
+		sign = SIGN(vector_xyz_dot_product_function(&world_camber_vector, &cross));
 		car_model->physics->wheels[wheel_loop].wheel->world_camber_sign = sign * dot;
 		car_model->physics->wheels[wheel_loop].wheel->world_camber = sign * camber_angle;
 		camber_thrust = get_tyre_camber_thrust(tyre);
-		index = (float)fabs(car_model->physics->wheels[wheel_loop].wheel->world_camber * (180.0f / PI)) * 0.1f;
-		thrust = get_interpolated_graph_value(camber_thrust, index, 9) * sign;
+		value = (float)fabs(car_model->physics->wheels[wheel_loop].wheel->world_camber * (180.0f / PI)) * 0.1f;
+		thrust = get_interpolated_graph_value(camber_thrust, value, 9) * sign;
 		thrust *= car_model->physics->wheels[wheel_loop].wheel->load * 0.02f;
 		if (car_model->physics->wheels[wheel_loop].contact)
 		{
-			thrust = thrust * time_scale;
+			thrust *= time_scale;
 			thrust *= get_model_delta_time() / rigid_body_delta_time;
 			add_dynamic_force(&car_model->physics->wheels[wheel_loop].offset, &car_model->physics->wheels[wheel_loop].wheel->axle, thrust, 13, car_model->physics);
 		}
