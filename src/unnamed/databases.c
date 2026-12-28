@@ -6,17 +6,12 @@
 #include <carbase.h>
 #include <db_tun.h>
 #include <db_game.h>
+#include "../fr3/source/database/db_brake.h"
+#include "../fr3/source/database/db_crsnd.h"
+#include "../fr3/source/database/db_ctrl.h"
+#include "../fr3/source/database/db_mat.h"
+#include "../fr3/source/database/db_tyre.h"
 
-extern void initialise_brake_database(void);
-extern void deinitialise_brake_database(void);
-extern void initialise_car_sound_database(void);
-extern void deinitialise_car_sound_database(void);
-extern void initialise_control_database(void);
-extern void deinitialise_control_database(void);
-extern void initialise_material_database(void);
-extern void deinitialise_material_database(void);
-extern void initialise_tyre_database(void);
-extern void deinitialise_tyre_database(void);
 extern void deinitialise_engine_database(void);
 extern void deinitialise_gearbox_database(void);
 extern void deinitialise_setup_database(void);

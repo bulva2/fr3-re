@@ -53,6 +53,7 @@
 #include <app3dsub.h>
 #include <gf_race.h>
 #include <boosthk.h>
+#include "../database/db_mat.h"
 
 #define MAX_PREVIOUS_UI_MODULES 20
 
@@ -63,7 +64,6 @@ extern void add_body_model(void *list, char *filename, char *name);
 extern void load_body_models(void *list);
 extern void unload_body_models(void *list);
 extern void walk_body_database(void);
-extern void initialise_material_database_sub_object_ids(int database_id);
 extern void walk_material_database(void);
 extern int get_track_database_id(void);
 extern void preload_track_texture_lists(void);

@@ -47,6 +47,7 @@
 #include <phy_cons.h>
 #include <ent_init.h>
 #include <3dobjid.h>
+#include "../database/db_mat.h"
 
 #define GAME_POOL_RACE 0x17
 #define GAME_POOL_OBSTACLE_OBJECTS 0x28
@@ -78,7 +79,6 @@ enum
 
 extern struct DATABASE_BODY *get_closest_database_body(OBJECT_3D_BOUNDS *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
-extern struct DATABASE_MATERIAL_STRUCT *get_database_material_data(char *name);
 
 extern char *bonus_type_names[];
 extern char *trigs_type_names[];

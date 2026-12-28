@@ -21,11 +21,11 @@
 #include "../database/db_car.h"
 #include <reward.h>
 #include <control.h>
+#include "../database/database.h"
 
 #define MAX_DRIVER_PROFILES 3
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
-extern DATABASE_CAR *get_database_car_data(char *name);
 extern DATABASE_COMPETITION *get_database_competition_data(char *name);
 extern LINKED_LIST *get_car_database(void);
 extern int get_number_of_items_in_car_database(void);
