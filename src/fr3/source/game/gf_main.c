@@ -42,6 +42,8 @@
 #include <vibrate.h>
 #include <netmem.h>
 #include <db_body.h>
+#include <databass.h>
+#include <bodylist.h>
 #include <appnet.h>
 #include <cr_creat.h>
 #include <timeaccl.h>
@@ -56,16 +58,12 @@
 #include "../database/db_mat.h"
 #include <gf_uimod.h>
 #include <en_parts.h>
+#include "../database/bodybase.h"
 
 #define MAX_PREVIOUS_UI_MODULES 20
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern void add_body_model(void *list, char *filename, char *name);
-extern void load_body_models(void *list);
-extern void unload_body_models(void *list);
-extern void walk_body_database(void);
-extern void walk_material_database(void);
 extern int get_track_database_id(void);
 extern void preload_track_texture_lists(void);
 
@@ -249,7 +247,7 @@ void deinitialise_game_events(void)
 // FUNCTION: 0x49fa40
 void initialise_3d_object_data(RACE_PARTICIPANT *participants)
 {
-	void *body_models = gameflow->body_models;
+	BODY_MODEL_LIST *body_models = (BODY_MODEL_LIST *)gameflow->body_models;
 	RACE_PARTICIPANT *participant = participants;
 	char filename[256];
 
@@ -265,7 +263,7 @@ void initialise_3d_object_data(RACE_PARTICIPANT *participants)
 // FUNCTION: 0x49fac0
 void deinitialise_3d_object_data(void)
 {
-	unload_body_models(gameflow->body_models);
+	unload_body_models((BODY_MODEL_LIST *)gameflow->body_models);
 }
 
 // FUNCTION: 0x49fad0

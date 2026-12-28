@@ -8,10 +8,9 @@
 #include <safestr.h>
 #include <files.h>
 #include <winmain.h>
+#include <usermsg.h>
 
 typedef LRESULT (*MESSAGE_HANDLER)(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
-
-extern int call_in_main_thread(int (*function)(LPARAM arg), LPARAM arg);
 
 int cd_drives_scanned = 0;
 int cd_track = -1;

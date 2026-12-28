@@ -15,6 +15,7 @@
 #include <vecmath.h>
 #include <trackele.h>
 #include <linemath.h>
+#include <trkquad.h>
 
 #define MAXIMUM_CACHE_ID 0x4000
 #define NO_TEXTURE 0xffff
@@ -25,8 +26,6 @@
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern float *current_object_3d_surface_points;
 extern unsigned short *current_object_3d_strip_data;
-
-extern int get_track_sector_quadtree_triangle(TRACK_SECTOR *sector, VECTOR position, int *surface, unsigned short **indices, int *index);
 
 int point_inside_xz_triangle_strip_top(VECTOR position, float *points, int point_size, unsigned short *indices, int index);
 void reset_3d_ground_elevation_cache(GROUND_ELEVATION_CACHE *cache);

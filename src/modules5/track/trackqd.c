@@ -11,6 +11,7 @@
 #include <3dobjdb.h>
 #include <3dobjvis.h>
 #include <trackqd.h>
+#include <trackdb.h>
 
 #define MAXIMUM_QUADTREE_SURFACES 128
 #define MAXIMUM_QUADTREE_NODES 2048
@@ -52,22 +53,6 @@ typedef struct
 	BUILD_TRIANGLE triangles[MAXIMUM_QUADTREE_TRIANGLES];
 } QUADTREE_BUILD_DATA;
 
-typedef struct
-{
-	int data_0;
-	object_3d_id_number object;
-} QUADTREE_OBJECT;
-
-/* trackdb.h's TRACK_SECTOR */
-typedef struct
-{
-	int data_0;
-	QUADTREE_OBJECT *base_object;
-	char data_8[0x28];
-	void *moveable_objects;
-	QUADTREE *quadtree;
-} QUADTREE_SECTOR;
-
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern unsigned short *current_object_3d_faces;
 extern float *current_object_3d_surface_points;
@@ -81,7 +66,7 @@ void get_quadtree_child_bounds(QUADTREE_BOUNDS *result, int child, QUADTREE_BOUN
 BUILD_NODE *create_quadtree_build_node(BUILD_NODE *parent, int depth);
 BUILD_TRIANGLE *create_quadtree_build_triangle(int surface, unsigned short *indices, int index);
 int should_divide_quadtree_node(QUADTREE_BOUNDS *bounds, int surface, unsigned short *indices, int index);
-int is_position_in_quadtree_triangle(QUADTREE_SECTOR *sector, VECTOR position, QUADTREE_SURFACE *surfaces, QUADTREE_TRIANGLE *triangle);
+int is_position_in_quadtree_triangle(TRACK_SECTOR *sector, VECTOR position, QUADTREE_SURFACE *surfaces, QUADTREE_TRIANGLE *triangle);
 int narrow_quadtree_bounds(QUADTREE_BOUNDS *bounds, float x, float z);
 
 QUADTREE_BUILD_DATA *quadtree_build_data = NULL;
@@ -100,7 +85,7 @@ void initialise_track_quadtree_system(void)
 }
 
 // FUNCTION: 0x463340
-void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
+void build_track_sector_quadtree(TRACK_SECTOR *sector)
 {
 	OBJECT_3D *geometry;
 	char *ptr;
@@ -116,7 +101,7 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 	quadtree_build_data->number_of_triangles = 0;
 	if (!sector->base_object)
 		return;
-	geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(sector->base_object->object)->geometry_id);
+	geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(sector->base_object->scene_id)->geometry_id);
 	if (!geometry)
 		return;
 	if (geometry && !geometry->opaque.number_of_surfaces)
@@ -166,7 +151,7 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 		}
 		current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 	}
-	object_bounds = get_object_3d_bounding_box(sector->base_object->object);
+	object_bounds = get_object_3d_bounding_box(sector->base_object->scene_id);
 	quadtree_build_data->root.depth = 0;
 	quadtree_build_data->bounds.xmin = object_bounds->xmin;
 	quadtree_build_data->bounds.xmax = object_bounds->xmax;
@@ -244,7 +229,7 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 }
 
 // FUNCTION: 0x463870
-void destroy_track_sector_quadtree(QUADTREE_SECTOR *sector)
+void destroy_track_sector_quadtree(TRACK_SECTOR *sector)
 {
 	if (!sector->quadtree)
 		return;
@@ -447,7 +432,7 @@ int should_divide_quadtree_node(QUADTREE_BOUNDS *bounds, int surface, unsigned s
 }
 
 // FUNCTION: 0x463d20
-int get_track_sector_quadtree_triangle(QUADTREE_SECTOR *sector, VECTOR position, int *surface, unsigned short **indices, int *index)
+int get_track_sector_quadtree_triangle(TRACK_SECTOR *sector, VECTOR position, int *surface, unsigned short **indices, int *index)
 {
 	if (sector->quadtree)
 	{
@@ -489,7 +474,7 @@ int get_track_sector_quadtree_triangle(QUADTREE_SECTOR *sector, VECTOR position,
 }
 
 // FUNCTION: 0x463e10
-int is_position_in_quadtree_triangle(QUADTREE_SECTOR *sector, VECTOR position, QUADTREE_SURFACE *surfaces, QUADTREE_TRIANGLE *triangle)
+int is_position_in_quadtree_triangle(TRACK_SECTOR *sector, VECTOR position, QUADTREE_SURFACE *surfaces, QUADTREE_TRIANGLE *triangle)
 {
 	int point_size;
 	int odd;

@@ -8,9 +8,9 @@
 #include <wchar.h>
 #include <memalloc.h>
 #include <safemem.h>
+#include <texfont.h>
 #include <debug.h>
-
-typedef wchar_t wchar;
+#include <fontdata.h>
 
 typedef struct
 {
@@ -23,78 +23,31 @@ typedef struct
 extern rgb_colour current_font_colour;
 extern rgb_colour current_font_shadow_colour;
 
-typedef struct
-{
-	wchar first;
-	wchar second;
-	int offset;
-} KERNING_PAIR;
-
-typedef struct FONT_CHARACTER
-{
-	int unicode_value;
-	unsigned char width;
-	unsigned char height;
-	unsigned char screen_index;
-	unsigned char valid;
-	int abcA;
-	int abcB;
-	int abcC;
-	float u1;
-	float v1;
-	float u2;
-	float v2;
-	KERNING_PAIR *kerning_pairs;
-	struct FONT_CHARACTER *succ;
-} font_character;
-
-typedef struct
-{
-	int loaded;
-	int number_of_screens;
-	void *screens;
-	char *typename;
-	int font_style;
-	int font_height;
-	int font_width;
-	int font_baseline;
-	int font_source_height;
-	int font_source_width;
-	int font_italics;
-	float font_source_weight;
-	int number_of_kerning_pairs;
-	font_character *character_hash_table[32];
-	KERNING_PAIR *kerning_pairs;
-} font_type;
-
 extern rgb_colour sys_col_white;
 extern rgb_colour sys_col_black;
-extern void initialise_font_system_platform(void);
 extern float scale_x_to_screen(float x);
 extern float get_font_height(void);
-extern float draw_text_function(wchar *text, float x, float y, int render_mode, int rotate, float rotation_origin_x,
-	float rotation_origin_y, float angle, int scale, float scale_origin_x, float scale_origin_y, float scale_value);
 
 int get_font_system_initialised(void);
 int get_number_of_font_types(void);
 void set_font_type(int font);
 void set_font_colour(rgb_colour colour);
 void set_font_shadow_colour(rgb_colour colour);
-font_type *get_current_font(void);
-font_character *get_font_character(int unicode_value);
-int get_kerning_offset(wchar *ptr);
-int get_text_width_limited_sub_string(wchar *sub_string, wchar *string, float max_width, wchar **next_ptr);
-float get_font_sub_string_from_max_width(wchar *string, float max_width, wchar **next_string, int *valid_count);
-float get_font_string_length(wchar *string);
+FONT_TYPE *get_current_font(void);
+FONT_CHARACTER *get_font_character(int unicode_value);
+int get_kerning_offset(wchar_t *ptr);
+int get_text_width_limited_sub_string(wchar_t *sub_string, wchar_t *string, float max_width, wchar_t **next_ptr);
+float get_font_sub_string_from_max_width(wchar_t *string, float max_width, wchar_t **next_string, int *valid_count);
+float get_font_string_length(wchar_t *string);
 
 static MEMORY_POOL font_memory_pool = NO_MEMORY_POOL;
 static int number_of_font_types = 0;
 static int font_system_initialised = 0;
-static font_type *current_font = 0;
+static FONT_TYPE *current_font = 0;
 static int store_font_type = 0;
 static int current_font_type = 0;
 
-static font_type *fonts;
+static FONT_TYPE *fonts;
 rgb_colour current_font_colour;
 rgb_colour current_font_shadow_colour;
 static rgb_colour store_font_colour;
@@ -105,8 +58,8 @@ void initialise_font_system(int font_count)
 {
 	font_memory_pool = create_memory_pool("Font System");
 	number_of_font_types = font_count;
-	fonts = safe_malloc_aligned_memory(font_memory_pool, number_of_font_types * sizeof(font_type), 0);
-	memset(fonts, 0, number_of_font_types * sizeof(font_type));
+	fonts = safe_malloc_aligned_memory(font_memory_pool, number_of_font_types * sizeof(FONT_TYPE), 0);
+	memset(fonts, 0, number_of_font_types * sizeof(FONT_TYPE));
 	current_font = 0;
 	current_font_type = 0;
 	set_font_colour(sys_col_white);
@@ -171,13 +124,13 @@ int get_font_type(void)
 }
 
 // FUNCTION: 0x40e040
-font_type *get_current_font(void)
+FONT_TYPE *get_current_font(void)
 {
 	return current_font;
 }
 
 // FUNCTION: 0x40e050
-font_type *get_font_header_data(int font)
+FONT_TYPE *get_font_header_data(int font)
 {
 	return &fonts[font];
 }
@@ -207,11 +160,11 @@ void restore_current_font(void)
 }
 
 // FUNCTION: 0x40e0e0
-font_character *get_font_character(int unicode_value)
+FONT_CHARACTER *get_font_character(int unicode_value)
 {
 	int hash_value;
-	font_character *ptr;
-	font_type *current_font = get_current_font();
+	FONT_CHARACTER *ptr;
+	FONT_TYPE *current_font = get_current_font();
 
 	if (unicode_value == '~' || unicode_value == '|')
 		unicode_value = ' ';
@@ -229,9 +182,9 @@ font_character *get_font_character(int unicode_value)
 }
 
 // FUNCTION: 0x40e130
-int get_kerning_offset(wchar *ptr)
+int get_kerning_offset(wchar_t *ptr)
 {
-	font_character *character = get_font_character(ptr[0]);
+	FONT_CHARACTER *character = get_font_character(ptr[0]);
 	int i;
 
 	if (!character || !character->kerning_pairs)
@@ -245,11 +198,11 @@ int get_kerning_offset(wchar *ptr)
 }
 
 // FUNCTION: 0x40e180
-float draw_word_wrapped_text(wchar *string, float x1, float y1, float x2, float y2, int render_mode, int centre)
+float draw_word_wrapped_text(wchar_t *string, float x1, float y1, float x2, float y2, int render_mode, int centre)
 {
-	static wchar sub_string[1024];
+	static wchar_t sub_string[1024];
 	int line_count;
-	wchar *next_string;
+	wchar_t *next_string;
 	float x;
 	float y;
 	float length;
@@ -290,7 +243,7 @@ float draw_word_wrapped_text(wchar *string, float x1, float y1, float x2, float 
 }
 
 // FUNCTION: 0x40e2c0
-int get_text_width_limited_sub_string(wchar *sub_string, wchar *string, float max_width, wchar **next_ptr)
+int get_text_width_limited_sub_string(wchar_t *sub_string, wchar_t *string, float max_width, wchar_t **next_ptr)
 {
 	int valid_count;
 	float width;
@@ -305,10 +258,10 @@ int get_text_width_limited_sub_string(wchar *sub_string, wchar *string, float ma
 }
 
 // FUNCTION: 0x40e320
-int get_text_tab_limited_sub_string(wchar *sub_string, wchar *string, wchar **next_ptr)
+int get_text_tab_limited_sub_string(wchar_t *sub_string, wchar_t *string, wchar_t **next_ptr)
 {
-	wchar *s;
-	wchar *d;
+	wchar_t *s;
+	wchar_t *d;
 
 	if (!string || !*string)
 		return 0;
@@ -331,10 +284,10 @@ int get_text_tab_limited_sub_string(wchar *sub_string, wchar *string, wchar **ne
 }
 
 // FUNCTION: 0x40e380
-float get_font_sub_string_from_max_width(wchar *string, float max_width, wchar **next_string, int *valid_count)
+float get_font_sub_string_from_max_width(wchar_t *string, float max_width, wchar_t **next_string, int *valid_count)
 {
 	float length;
-	wchar *current_char;
+	wchar_t *current_char;
 	int count;
 
 	if (!string)
@@ -346,7 +299,7 @@ float get_font_sub_string_from_max_width(wchar *string, float max_width, wchar *
 	*valid_count = 0;
 	while (*current_char)
 	{
-		font_character *character;
+		FONT_CHARACTER *character;
 
 		if (*current_char == '\t' || *current_char == '\n' || *current_char == '|')
 		{
@@ -382,13 +335,13 @@ float get_font_sub_string_from_max_width(wchar *string, float max_width, wchar *
 	return length;
 }
 // FUNCTION: 0x40e470
-float get_font_string_length(wchar *string)
+float get_font_string_length(wchar_t *string)
 {
 	float length;
-	wchar current_char;
+	wchar_t current_char;
 	int index;
 	int last_valid;
-	font_character *character;
+	FONT_CHARACTER *character;
 
 	if (!string)
 		return 0;
@@ -422,19 +375,19 @@ float get_font_string_length(wchar *string)
 }
 
 // FUNCTION: 0x40e550
-float get_font_string_length_virtual(wchar *string)
+float get_font_string_length_virtual(wchar_t *string)
 {
 	return get_font_string_length(string) / (float)get_screen_width(main_screen);
 }
 
 // FUNCTION: 0x40e580
-float draw_text(wchar *text, float x, float y, int render_mode)
+float draw_text(wchar_t *text, float x, float y, int render_mode)
 {
 	return draw_text_function(text, x, y, render_mode, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 // FUNCTION: 0x40e5b0
-float draw_text_virtual(wchar *text, float x, float y, int render_mode)
+float draw_text_virtual(wchar_t *text, float x, float y, int render_mode)
 {
 	float length;
 
@@ -446,14 +399,14 @@ float draw_text_virtual(wchar *text, float x, float y, int render_mode)
 }
 
 // FUNCTION: 0x40e630
-float draw_rotated_text(wchar *text, float x, float y, int render_mode, float rotation_origin_x,
+float draw_rotated_text(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x,
 	float rotation_origin_y, float angle)
 {
 	return draw_text_function(text, x, y, render_mode, 1, rotation_origin_x, rotation_origin_y, angle, 0, 0, 0, 0);
 }
 
 // FUNCTION: 0x40e660
-float draw_rotated_text_virtual(wchar *text, float x, float y, int render_mode, float rotation_origin_x,
+float draw_rotated_text_virtual(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x,
 	float rotation_origin_y, float angle)
 {
 	float length;
@@ -468,14 +421,14 @@ float draw_rotated_text_virtual(wchar *text, float x, float y, int render_mode, 
 }
 
 // FUNCTION: 0x40e710
-float draw_scaled_text(wchar *text, float x, float y, int render_mode, float scale_origin_x, float scale_origin_y,
+float draw_scaled_text(wchar_t *text, float x, float y, int render_mode, float scale_origin_x, float scale_origin_y,
 	float scale_value)
 {
 	return draw_text_function(text, x, y, render_mode, 0, 0, 0, 0, 1, scale_origin_x, scale_origin_y, scale_value);
 }
 
 // FUNCTION: 0x40e740
-float draw_scaled_text_virtual(wchar *text, float x, float y, int render_mode, float scale_origin_x,
+float draw_scaled_text_virtual(wchar_t *text, float x, float y, int render_mode, float scale_origin_x,
 	float scale_origin_y, float scale_value)
 {
 	float length;
@@ -490,7 +443,7 @@ float draw_scaled_text_virtual(wchar *text, float x, float y, int render_mode, f
 }
 
 // FUNCTION: 0x40e7f0
-float draw_rotated_scaled_text(wchar *text, float x, float y, int render_mode, float rotation_origin_x,
+float draw_rotated_scaled_text(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x,
 	float rotation_origin_y, float angle, float scale_origin_x, float scale_origin_y, float scale_value)
 {
 	return draw_text_function(text, x, y, render_mode, 1, rotation_origin_x, rotation_origin_y, angle, 1,
@@ -498,7 +451,7 @@ float draw_rotated_scaled_text(wchar *text, float x, float y, int render_mode, f
 }
 
 // FUNCTION: 0x40e820
-float draw_rotated_scaled_text_virtual(wchar *text, float x, float y, int render_mode, float rotation_origin_x,
+float draw_rotated_scaled_text_virtual(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x,
 	float rotation_origin_y, float angle, float scale_origin_x, float scale_origin_y, float scale_value)
 {
 	float length;

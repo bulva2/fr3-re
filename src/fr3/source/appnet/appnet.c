@@ -20,6 +20,7 @@
 #include <inst3d.h>
 #include <director.h>
 #include <frametime.h>
+#include <netmsg.h>
 #include <race.h>
 #include <unlock.h>
 #include <ui_inter.h>
@@ -103,15 +104,6 @@ enum
 	RACE_MESSAGE_PARTICIPANT
 };
 
-/* the start of each message in a packet */
-typedef struct
-{
-	float time;
-	unsigned char type;
-	unsigned char machine_id;
-	unsigned short size;
-} NETWORK_MESSAGE;
-
 typedef struct
 {
 	NETWORK_PACKET_HEADER header;
@@ -128,7 +120,6 @@ typedef struct
 extern int game_seed;		/* the seed of a second random number generator, see random.h */
 extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
 extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
-extern void unpack_network_variables(NETWORK_MESSAGE *header, char *buffer);
 
 char *network_connection_type_names[] =
 {

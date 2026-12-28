@@ -49,8 +49,6 @@ extern int application_model_detail;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
-extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
-extern void set_current_3d_flare_list(void *flare_list);
 extern long __stdcall RegFlushKey(void *key);
 
 void *application_name_box_graphic = 0;
@@ -110,6 +108,8 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <en_draw.h>
 #include <gameobj.h>
 #include <rendsys.h>
+#include <instvis.h>
+#include <flarelst.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

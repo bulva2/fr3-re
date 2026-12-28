@@ -7,6 +7,7 @@
 #include <gamepool.h>
 #include "database.h"
 #include "car_parts.h"
+#include <obj3d.h>
 #include <vector.h>
 #include <obj505.h>
 #include <vecmath.h>
@@ -19,7 +20,7 @@
 
 extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern float *get_object_3d_collision_bounds(int object);
-extern float get_object_3d_radius(OBJECT_3D_ID_BITS id);
+extern float get_object_3d_radius(int scene_id);
 
 void destroy_body_database_element(void *body_data_ptr);
 void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body);
@@ -440,7 +441,7 @@ void initialise_body_database_sub_object_ids(int database_id)
 		body_data->sub_object_id = get_object_3d_scene_link_type_id_from_name(database_id, body_data->name);
 		if (body_data->sub_object_id.database_id != 0xff && body_data->sub_object_id.database_index != 0xf
 			&& body_data->sub_object_id.type != 0xf && body_data->sub_object_id.index != 0xffff)
-			unused = get_object_3d_radius(body_data->sub_object_id);
+			unused = get_object_3d_radius(*(object_3d_id_number *)&body_data->sub_object_id);
 	}
 }
 
@@ -455,7 +456,7 @@ void walk_body_database(void) /* empty loop, body compiled out */
 
 // FUNCTION: 0x51eb20
 DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
-	float *average_scale, OBJECT_3D_ID_BITS sub_object_id)
+	float *average_scale, object_3d_id_number sub_object_id)
 {
 	LINKED_LIST_ELEMENT *list_element;
 	DATABASE_BODY *closest_body;
@@ -535,8 +536,7 @@ DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, fl
 	*y_scale = best_y_scale;
 	*z_scale = best_z_scale;
 	*average_scale = (*x_scale + *y_scale + *z_scale) * 0.33333334f;
-	if (sub_object_id.database_id == 0xff || sub_object_id.database_index == 0xf || sub_object_id.type == 0xf
-		|| sub_object_id.index == 0xffff)
+	if (!OBJECT_3D_ID_VALID(sub_object_id))
 		return closest_body;
 	unused = get_object_3d_radius(sub_object_id);
 	return closest_body;

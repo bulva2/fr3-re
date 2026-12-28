@@ -15,6 +15,7 @@
 #include <ent_init.h>
 #include <3dobjid.h>
 #include <gameobj.h>
+#include "../fr3/source/database/bodybase.h"
 
 #define GAME_POOL_BONUS 0x1f
 #define PI 3.14159265358979323846
@@ -25,8 +26,6 @@
 	(result).z = (a).z + (b).z * (scale); \
 	(result).w = (a).w + (b).w * (scale)
 
-extern struct DATABASE_BODY *get_closest_database_body(OBJECT_3D_BOUNDS *bounding_box, float *x_scale, float *y_scale, float *z_scale,
-	float *average_scale, object_3d_id_number sub_object_id);
 
 SCENE_LIGHT red_bonus_light;
 SCENE_LIGHT green_bonus_light;
@@ -56,7 +55,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	VIEWPOINT viewpoint;
 	int index;
 	VECTOR normal;
-	struct DATABASE_BODY *body;
+	DATABASE_BODY *body;
 	VECTOR position;
 	float x_scale;
 	float y_scale;
@@ -110,7 +109,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 	((BONUS_ENTITY *)en->data)->offset = offset;
 	((BONUS_ENTITY *)en->data)->interpolant = interpolant;
 	bounding_box = get_object_3d_collision_bounds(id);
-	body = get_closest_database_body(bounding_box, &x_scale, &y_scale, &z_scale, &average_scale, id);
+	body = get_closest_database_body((float *)bounding_box, &x_scale, &y_scale, &z_scale, &average_scale, id);
 	position = ((BONUS_ENTITY *)en->data)->viewpoint.position;
 	VECTOR_ADD_SCALED(position, position, normal, (bounding_box->ymax - bounding_box->ymin) * 0.5f + 0.25f);
 	((BONUS_ENTITY *)en->data)->viewpoint.position = position;

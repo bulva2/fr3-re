@@ -2,51 +2,14 @@
 
 #include <string.h>
 #include <flag582ab0.h>
-
-typedef struct
-{
-	char pad0[0x28];
-	float field_28;
-} DATA_28;
-
-typedef struct
-{
-	char pad0[0x28];
-	int field_28;
-	char pad28[0x64 - 0x2c];
-	float field_64;
-	char pad1[0x1d8 - 0x68];
-	unsigned char field_1d8;
-	char pad2[0x1f4 - 0x1d9];
-	int field_1f4;
-} ENTITY_DATA;
-
-typedef struct
-{
-	char pad0[0x68];
-	float field_68;
-} DATA_68;
-
-typedef struct ENTITY_514
-{
-	int type;
-	ENTITY_DATA *data;
-} ENTITY_514;
-
-typedef struct
-{
-	char pad0[0x28];
-	int field_28;
-} DATA_514;
+#include <ent_data.h>
+#include <entity.h>
 
 typedef struct
 {
 	char pad0[8];
 	float field_8;
 } ELEM_8;
-
-typedef ENTITY_514 *(*GET_DATA_FN)(ENTITY_514 *en, int list_type);
-extern GET_DATA_FN fn_get_entity_parent[][26];
 
 // FUNCTION: 0x4f9b70
 void bubble_sort(void *data, int count, int size, char (*compare)(void *, void *))
@@ -87,35 +50,35 @@ int compare_int_values(int *a, int *b)
 }
 
 // FUNCTION: 0x4f9c70
-int compare_car_interpolants(ENTITY_514 **a, ENTITY_514 **b)
+int compare_car_interpolants(ENTITY **a, ENTITY **b)
 {
-	ENTITY_514 *ea = *a;
-	ENTITY_514 *eb = *b;
-	DATA_68 *da = (DATA_68 *)ea->data;
-	DATA_68 *db = (DATA_68 *)eb->data;
+	ENTITY *ea = *a;
+	ENTITY *eb = *b;
+	CAR_ENTITY *da = ea->data;
+	CAR_ENTITY *db = eb->data;
 
-	return da->field_68 > db->field_68;
+	return da->interpolant > db->interpolant;
 }
 
 // FUNCTION: 0x4f9c90
-int compare_car_race_positions(ENTITY_514 **a, ENTITY_514 **b)
+int compare_car_race_positions(ENTITY **a, ENTITY **b)
 {
-	ENTITY_514 *eb = *b;
-	ENTITY_514 *ea = *a;
+	ENTITY *eb = *b;
+	ENTITY *ea = *a;
 	unsigned char result;
 
-	if (ea->data->field_1f4 > eb->data->field_1f4)
+	if (((CAR_ENTITY *)ea->data)->finished_flag > ((CAR_ENTITY *)eb->data)->finished_flag)
 		result = 1;
-	else if ((ea->data->field_1f4 == 1 && eb->data->field_1f4 == 1) || (ea->data->field_1f4 == -2 && eb->data->field_1f4 == -2))
+	else if ((((CAR_ENTITY *)ea->data)->finished_flag == 1 && ((CAR_ENTITY *)eb->data)->finished_flag == 1) || (((CAR_ENTITY *)ea->data)->finished_flag == -2 && ((CAR_ENTITY *)eb->data)->finished_flag == -2))
 	{
-		if ((int)ea->data->field_1d8 < (int)eb->data->field_1d8)
+		if ((int)((CAR_ENTITY *)ea->data)->position < (int)((CAR_ENTITY *)eb->data)->position)
 			result = 1;
 		else
 			result = 0;
 	}
-	else if (ea->data->field_1f4 == 0 && eb->data->field_1f4 == 0)
+	else if (((CAR_ENTITY *)ea->data)->finished_flag == 0 && ((CAR_ENTITY *)eb->data)->finished_flag == 0)
 	{
-		if (!(ea->data->field_64 > eb->data->field_64))
+		if (!(((CAR_ENTITY *)ea->data)->total_interpolant > ((CAR_ENTITY *)eb->data)->total_interpolant))
 			result = 0;
 		else
 			result = 1;
@@ -126,19 +89,19 @@ int compare_car_race_positions(ENTITY_514 **a, ENTITY_514 **b)
 }
 
 // FUNCTION: 0x4f9d30
-int compare_competition_stage_cars(ENTITY_514 **a, ENTITY_514 **b)
+int compare_competition_stage_cars(ENTITY **a, ENTITY **b)
 {
-	ENTITY_514 *eb = *b;
-	ENTITY_514 *ea = *a;
+	ENTITY *eb = *b;
+	ENTITY *ea = *a;
 	unsigned char result;
-	ENTITY_514 *xa = fn_get_entity_parent[ea->type][4](ea, 4);
-	ENTITY_514 *xb = fn_get_entity_parent[eb->type][4](eb, 4);
-	int va = xa->data->field_28;
-	int vb = xb->data->field_28;
+	ENTITY *driver_a = fn_get_entity_parent[ea->type][LIST_TYPE_CAR](ea, LIST_TYPE_CAR);
+	ENTITY *driver_b = fn_get_entity_parent[eb->type][LIST_TYPE_CAR](eb, LIST_TYPE_CAR);
+	int va = ((DRIVER_ENTITY *)driver_a->data)->player_index;
+	int vb = ((DRIVER_ENTITY *)driver_b->data)->player_index;
 
 	va = va >= 0 && va < maximum_local_players;
 	vb = vb >= 0 && vb < maximum_local_players;
-	result = va < vb || (va <= vb && (int)ea->data->field_1d8 < (int)eb->data->field_1d8);
+	result = va < vb || (va <= vb && (int)((CAR_ENTITY *)ea->data)->position < (int)((CAR_ENTITY *)eb->data)->position);
 	return result;
 }
 
@@ -149,12 +112,12 @@ int compare_third_members(ELEM_8 **a, ELEM_8 **b)
 }
 
 // FUNCTION: 0x4f9e10
-int compare_trigger_values(ENTITY_514 **a, ENTITY_514 **b)
+int compare_trigger_values(ENTITY **a, ENTITY **b)
 {
-	ENTITY_514 *ea = *a;
-	ENTITY_514 *eb = *b;
-	DATA_28 *da = (DATA_28 *)ea->data;
-	DATA_28 *db = (DATA_28 *)eb->data;
+	ENTITY *ea = *a;
+	ENTITY *eb = *b;
+	TRIGS_ENTITY *da = ea->data;
+	TRIGS_ENTITY *db = eb->data;
 
-	return da->field_28 < db->field_28;
+	return da->interpolant < db->interpolant;
 }

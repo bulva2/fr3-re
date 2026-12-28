@@ -11,11 +11,10 @@
 #include <ghost.h>
 #include <matmath.h>
 #include <vecmath.h>
+#include <quatern.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 
 static void start_ghost_playback_key(ENTITY *en);
 void record_ghost_key(ENTITY *en);

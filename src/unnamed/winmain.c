@@ -12,6 +12,8 @@
 #include <memsys.h>
 #include <initsys.h>
 #include <filesys.h>
+#include <zlibpool.h>
+#include <memcard.h>
 
 #define MAX_HANDLERS 256
 #define NUM_LANGUAGES 5
@@ -42,8 +44,6 @@ int error_message_pending;
 HWND main_window;
 HINSTANCE application_instance;
 
-extern void initialise_zlib_memory_pool(void);
-extern void initialise_memory_card(void);
 extern int system_language;
 
 void install_crash_handler(void);

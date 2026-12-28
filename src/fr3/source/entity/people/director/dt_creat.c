@@ -11,11 +11,9 @@
 #include <3dobjdb.h>
 #include <winsize.h>
 #include <ent_init.h>
+#include <dt_parts.h>
 
 typedef DIRECTOR_VIEWPORT DIRECTOR_VIEWPORT_SET[2][2];
-
-extern ENTITY *create_director_camera_entity(ENTITY *director, struct CAMERA_DATA_STRUCT *camera_data, int sub_type, int data_ac,
-	int data_c0, int data_c4, int data_bc);
 
 // FUNCTION: 0x4e3610
 ENTITY *create_director_entity(int player_index)

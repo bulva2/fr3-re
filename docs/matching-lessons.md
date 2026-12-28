@@ -1114,3 +1114,4 @@ Did not help (for the open cases in docs/nonmatching.md):
   two or more missing headers together often give the right number again. Trying every subset of a file's missing headers replaced 184 externs in 1,473 compiles, where 3,090 single headers at shuffled places had replaced none.
 - **A match doesn't prove that a function is declared**: Watcom accepts calls to undeclared functions. After moving prototypes about, compare what each file declares before and after (about 100 prototypes were lost
   that way in one day, and every byte still matched).
+- **A full run that fails writes the wrong addresses into docs/symbols.csv.** Restore it (`git checkout docs/symbols.csv`) before testing anything else, or every later check of the order of uninitialised globals fails too.

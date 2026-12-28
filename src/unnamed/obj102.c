@@ -61,6 +61,6 @@ void destroy_pc_network_machine(NETWORK_MACHINE *machine)
 }
 
 // FUNCTION: 0x433d50
-void network_stub_433d50(void)
+void network_stub_433d50(NETWORK_MACHINE *machine, int *x)
 {
 }

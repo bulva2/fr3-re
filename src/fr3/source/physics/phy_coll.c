@@ -35,6 +35,8 @@
 #include <trackele.h>
 #include <linemath.h>
 #include <en_parts.h>
+#include "../database/trksurf.h"
+#include <vibstart.h>
 
 #define LARGEST_FLOAT 3.402823466e+38f
 #define NUMBER_OF_SURFACE_TEXTURES 256
@@ -122,20 +124,9 @@ typedef struct
 	float one_over_length;
 } COLLISION_LINE;
 
-/* the instance of a car's model */
-typedef struct
-{
-	int id;
-	int type;
-} TEXTURE_SURFACE;
-
 extern CAR_STATE car_states[];
 extern float rigid_body_delta_time;							/* the physics time step */
 extern float one_over_rigid_body_delta_time;							/* 1 / the time step */
-
-extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
-extern TEXTURE_SURFACE *get_database_track_texture_surface_data(int index);
-extern void *start_vibration(int controller, int type, unsigned char looping);
 
 /* physics.c */
 
@@ -245,7 +236,7 @@ void initialise_ground_surface_types(void)
 
 		for (loop = 0; loop < number_of_surfaces; loop++)
 		{
-			TEXTURE_SURFACE *texture_surface = get_database_track_texture_surface_data(loop);
+			TEXTURE_SURFACE_STRUCT *texture_surface = get_database_track_texture_surface_data(loop);
 
 			texture_surface_types[texture_surface->id] = get_database_track_surface_info_data(texture_surface->type)->type;
 		}

@@ -2,11 +2,11 @@
    Original range 0x401010-0x401177. Function names are ours; the original's are unknown. */
 
 #include <debug.h>
+#include <asyncupd.h>
 
 #define NULL ((void *)0)
 #define MAX_ASYNCHRONOUS_FILE_UPDATES 16
 
-typedef void (*ASYNC_UPDATE_FUNCTION)(void *data);
 
 typedef struct
 {

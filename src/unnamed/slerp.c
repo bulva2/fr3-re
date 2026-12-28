@@ -2,23 +2,12 @@
    functions of object 84 follow it. Names ours. */
 
 #include <math.h>
+#include <vector.h>
 
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-	float w;
-	float ax;
-	float ay;
-	float az;
-	float aw;
-} QUATERNION;
-
-float vector_xyzw_dot_product_function(QUATERNION *v1, QUATERNION *v2);
+float vector_xyzw_dot_product_function(VECTOR *v1, VECTOR *v2);
 
 // FUNCTION: 0x42b3d0
-void slerp_quaternion(QUATERNION *result, QUATERNION *from, QUATERNION *to, float t)
+void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t)
 {
 	float scaled[4];
 	float omega;

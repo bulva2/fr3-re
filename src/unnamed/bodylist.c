@@ -7,10 +7,9 @@
 #include <gamepool.h>
 #include <safestr.h>
 #include <obj3d.h>
+#include <bodylist.h>
+#include "../fr3/source/database/bodybase.h"
 
-#define MAX_BODY_MODELS 20
-#define BODY_MODEL_NAME_LENGTH 32
-#define BODY_MODEL_FILENAME_LENGTH 64
 #define BODY_MODEL_MEMORY_POOL 6
 
 enum
@@ -20,22 +19,7 @@ enum
 	BODY_MODEL_LIST_LOADED
 };
 
-typedef struct
-{
-	char name[BODY_MODEL_NAME_LENGTH];
-	char filename[BODY_MODEL_FILENAME_LENGTH];
-	int object;
-} BODY_MODEL;
 
-typedef struct
-{
-	BODY_MODEL models[MAX_BODY_MODELS];
-	int number_of_models;
-	int state;
-} BODY_MODEL_LIST;
-
-extern char *get_database_body_data_from_database_name(char *name);
-extern void set_body_database_dimensions(char *body, int data);
 
 int get_number_of_body_models(BODY_MODEL_LIST *list);
 void set_number_of_body_models(BODY_MODEL_LIST *list, int number);
@@ -210,9 +194,9 @@ void attach_body_models(BODY_MODEL_LIST *list)
 	for (i = 0; i < number; i++)
 	{
 		char *name = get_body_model_name(list, i);
-		char *body = get_database_body_data_from_database_name(name);
+		DATABASE_BODY *body = get_database_body_data_from_database_name(name);
 
-		*(int *)(body + 0x70) = get_body_model_object(list, i);
-		set_body_database_dimensions(body, get_object_3d_id_from_name(*(int *)(body + 0x70), name));
+		*(int *)&body->database_id = get_body_model_object(list, i);
+		set_body_database_dimensions(body, get_object_3d_id_from_name(*(int *)&body->database_id, name));
 	}
 }

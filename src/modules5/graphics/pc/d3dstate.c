@@ -7,6 +7,7 @@
 #include <d3dvert.h>
 #include <d3dwrap.h>
 #include <pshader.h>
+#include <d3dkey.h>
 #include <d3dinfo.h>
 #include <texture.h>
 #include <d3d9.h>
@@ -143,15 +144,6 @@ typedef struct
 	D3D_BUFFER *buffer;
 	int base_vertex;
 } D3D_INDICES;
-
-typedef struct
-{
-	void *texture;
-	unsigned char mipmap_filter;
-	unsigned char magnification_filter;
-	unsigned char u_address;
-	unsigned char v_address;
-} D3D_TEXTURE_KEY;
 
 int d3d_number_of_triangle_draws = 0;
 int d3d_number_of_point_draws = 0;

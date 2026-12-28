@@ -76,7 +76,6 @@ extern int active_screen_blue_shift;
 extern int active_screen_alpha_shift;
 extern RGB_COLOUR psd_palette[256];
 
-extern int strnicmp(const char *s1, const char *s2, size_t len);
 
 void set_texture_graphic_current_usage(unsigned int usage_flags);
 void load_texture_graphic(TEXTURE_GRAPHIC *graphic);

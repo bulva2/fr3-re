@@ -227,7 +227,7 @@ void flush_all_d3d_buffer_slots(void)
 }
 
 // FUNCTION: 0x415350
-void add_triangle_fan_indices(int number_of_vertices, int unused)			/* the indices of a triangle fan */
+void add_triangle_fan_indices(int number_of_vertices, D3D_VERTEX *vertices)			/* the indices of a triangle fan */
 {
 	unsigned short *index_data = triangle_slot->index_data;
 	int first_vertex;
@@ -248,7 +248,7 @@ void add_triangle_fan_indices(int number_of_vertices, int unused)			/* the indic
 }
 
 // FUNCTION: 0x4153f0
-void add_point_indices(int number_of_vertices, int unused)
+void add_point_indices(int number_of_vertices, D3D_VERTEX *vertices)
 {
 	unsigned short *index_data = point_slot->index_data;
 	int index = point_slot->index_count;

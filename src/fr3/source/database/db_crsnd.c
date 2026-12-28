@@ -6,14 +6,14 @@
 #include <files.h>
 #include "database.h"
 #include "db_crsnd.h"
+#include <math.h>
+#include <math.h>
 
 #define CAR_SOUND_MEMORY_POOL 10
 #define NUMBER_OF_ENGINE_SAMPLE_TYPES 10
 #define FIRST_NON_LOOPED_SAMPLE_TYPE 6
 #define HALF_PI 1.5707964f
 
-extern double sin(double x);
-extern double cos(double x);
 #pragma intrinsic(sin, cos)
 
 extern char *engine_sample_type_names[];

@@ -17,6 +17,7 @@
 #include <obj514.h>
 #include <carbase.h>
 #include <gf_race.h>
+#include <compare.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_COMPETITION_DRIVERS 6
@@ -41,8 +42,6 @@ typedef struct
 	int driver;
 	int points;
 } COMPETITION_TABLE_ENTRY;
-
-extern int compare_competition_stage_cars(ENTITY **a, ENTITY **b);
 
 int get_competition_current_comp_id(void);
 int get_competition_number_of_drivers(void);

@@ -13,6 +13,7 @@
 #include <ai_track.h>
 #include <vecmath.h>
 #include <ent_init.h>
+#include <compare.h>
 
 enum
 {
@@ -23,8 +24,6 @@ enum
 	TRIGS_TYPE_START_FINISH_LINE,
 	TRIGS_TYPE_TARGET_POINT
 };
-
-extern int compare_trigger_values(ENTITY **a, ENTITY **b);
 
 void sort_and_insert_trigger_into_trigger_list(ENTITY *en);
 int check_trigger_reached(ENTITY *car, float interpolant);

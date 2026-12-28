@@ -5,27 +5,20 @@
 #include <d3dvert.h>
 #include <d3dwrap.h>
 #include <d3dflush.h>
-
-/* Whatever is drawn: only the link is known. */
-typedef struct D3D_DRAW_ITEM
-{
-	char pad_0[0x28];
-	struct D3D_DRAW_ITEM *next;
-} D3D_DRAW_ITEM;
-
-extern void get_d3d_texture_key(D3D_SLOT_KEY *key);
+#include <vertex.h>
+#include <d3dkey.h>
 
 void find_triangle_slot(void);
 void find_point_slot(void);
 void find_line_slot(void);
 
 // FUNCTION: 0x416aa0
-D3D_VERTEX *allocate_triangle_vertices(D3D_DRAW_ITEM *list, int *count)
+D3D_VERTEX *allocate_triangle_vertices(VERTEX *list, int *count)
 {
 	int number;
 
 	for (number = 0; list; number++)
-		list = list->next;
+		list = list->next_vertex;
 	*count = number;
 	if (!triangle_slot)
 	{
@@ -42,12 +35,12 @@ D3D_VERTEX *allocate_triangle_vertices(D3D_DRAW_ITEM *list, int *count)
 }
 
 // FUNCTION: 0x416b00
-D3D_VERTEX *allocate_point_vertices(D3D_DRAW_ITEM *list, int *count)
+D3D_VERTEX *allocate_point_vertices(VERTEX *list, int *count)
 {
 	int number;
 
 	for (number = 0; list; number++)
-		list = list->next;
+		list = list->next_vertex;
 	*count = number;
 	if (!point_slot)
 	{

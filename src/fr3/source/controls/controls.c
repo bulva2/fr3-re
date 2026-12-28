@@ -25,6 +25,7 @@
 #include <savelist.h>
 #include <joystick.h>
 #include <gf_funcs.h>
+#include <ctrl_act.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_PLAYERS 2
@@ -91,7 +92,6 @@ typedef struct
 
 extern PHYSICS_DATA car_states[];
 
-extern int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTION function, EVENT_TYPE event_type, int player);
 extern void ui_up(EVENT *ev);
 extern void ui_down(EVENT *ev);
 extern void ui_left(EVENT *ev);

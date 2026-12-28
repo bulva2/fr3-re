@@ -33,6 +33,7 @@
 #include <spline.h>
 #include <vecmath.h>
 #include <matmath.h>
+#include <carsndcr.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -72,7 +73,6 @@ typedef struct
 	unsigned char steering;
 } CAR_NETWORK_DATA;
 
-extern void create_car_sounds(ENTITY *car_en);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);

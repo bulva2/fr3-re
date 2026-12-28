@@ -42,7 +42,7 @@ typedef struct
 	short children[4];
 } QUADTREE_NODE;
 
-typedef struct
+typedef struct QUADTREE
 {
 	int number_of_nodes;
 	int number_of_surfaces;

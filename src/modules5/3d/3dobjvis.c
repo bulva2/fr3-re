@@ -11,14 +11,7 @@
 #include <3dobjvis.h>
 #include <3dobjdb.h>
 #include <clipplan.h>
-
-typedef enum
-{
-	OBJECT_3D_VISIBITY_ILLEGAL,
-	OBJECT_3D_COMPLETELY_VISIBLE,
-	OBJECT_3D_PARTIALLY_VISIBLE,
-	OBJECT_3D_NOT_VISIBLE
-} OBJECT_3D_VISIBILITY;
+#include <instvis.h>
 
 #define NUMBER_OF_CLIP_PLANES 9
 

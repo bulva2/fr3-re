@@ -6,21 +6,18 @@
 #include "database.h"
 #include "surface.h"
 #include <db_track.h>
+#include <string.h>
 #include <trackdb.h>
 #include <3dobjdb.h>
 #include <gameflow.h>
+#include "trksurf.h"
+#include <string.h>
 
 #define TRACK_MEMORY_POOL 20
 #define TEXT_ENUM_NAME_LENGTH 32
 #define NUMBER_OF_TRACK_SURFACE_TYPES 45
 #define TRACK_SURFACE_UNKNOWN 44
 #define NUMBER_OF_SURFACE_MATERIALS 23
-
-typedef struct TEXTURE_SURFACE_STRUCT
-{
-	int id;
-	int type;
-} TEXTURE_SURFACE_STRUCT;
 
 typedef struct TRACK_SURFACE_STRUCT
 {
@@ -29,7 +26,6 @@ typedef struct TRACK_SURFACE_STRUCT
 	TEXTURE_SURFACE_STRUCT *texture_surface;
 } TRACK_SURFACE_STRUCT;
 
-extern int strnicmp(const char *s1, const char *s2, size_t len);
 
 void destroy_track_database_element(void *track_data_ptr);
 int get_track_surface_texture_type(char *texture_name);

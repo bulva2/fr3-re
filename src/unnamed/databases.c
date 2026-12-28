@@ -11,13 +11,7 @@
 #include "../fr3/source/database/db_ctrl.h"
 #include "../fr3/source/database/db_mat.h"
 #include "../fr3/source/database/db_tyre.h"
-
-extern void deinitialise_engine_database(void);
-extern void deinitialise_gearbox_database(void);
-extern void deinitialise_setup_database(void);
-extern void initialise_engine_database(void);
-extern void initialise_gearbox_database(void);
-extern void initialise_setup_database(void);
+#include <databass.h>
 
 // FUNCTION: 0x51de60
 void initialise_application_databases(void)

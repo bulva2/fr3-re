@@ -20,6 +20,8 @@
 #include <3dsubobj.h>
 #include <3djoint.h>
 #include <3dcamera.h>
+#include <dirdraw.h>
+#include <sceneobj.h>
 
 #define MAXIMUM_3D_OBJECT_DATABASES 16
 #define MAXIMUM_DATABASE_ID 255
@@ -107,7 +109,6 @@ typedef union
 
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern int current_object_3d_texture_transform_index;
-extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void add_asynchronous_file_update(void (*fn)(void *data), void *data);
 extern void remove_asynchronous_file_update(void (*fn)(void *data));
 
@@ -158,8 +159,6 @@ int update_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load);
 void update_object_3d_database_loads(void *data);
 void cancel_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load);
 
-extern char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, char *memory_ptr, int *unique_indices_mem, int *total_indices_mem);
-extern void initialise_scene_visible_sub_objects(object_3d_id_number scene_id);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 
 // FUNCTION: 0x438400

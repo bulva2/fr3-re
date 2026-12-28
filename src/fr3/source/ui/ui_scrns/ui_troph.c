@@ -62,7 +62,6 @@ extern int main_screen;
 
 extern LINKED_LIST *get_car_database(void);
 extern int get_current_driver_profile_index(void);
-extern int stricmp(const char *a, const char *b);
 
 UI_OBJECT *trophy_button[NUM_TROPHY_SETS];
 UI_3D_OBJECT *trophy_3d_object;

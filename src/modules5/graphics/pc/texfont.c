@@ -28,6 +28,7 @@
 #include <pixel.h>
 #include <screens.h>
 #include <textpix.h>
+#include <fontdata.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_SRCBLEND 0x13
@@ -77,11 +78,6 @@ extern int d3d_maximum_texture_height;							/* the largest texture */
 extern int d3d_maximum_texture_width;
 extern RGB_COLOUR current_font_colour;
 
-extern int get_font_system_initialised(void);
-extern FONT_TYPE *get_current_font(void);
-extern FONT_TYPE *get_font_header_data(int font);
-extern FONT_CHARACTER *get_font_character(int unicode_value);
-extern int get_kerning_offset(wchar_t *ptr);
 extern SCREEN *textscrn_stub_4244c0(SCREEN *screen);
 
 void draw_character(VERTEX *quad, float dx, float dy, RGB_COLOUR colour, RGB_COLOUR specular);

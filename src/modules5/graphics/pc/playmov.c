@@ -141,7 +141,6 @@ static const GUID movie_subtype_rgb565 = { 0xe436eb7b, 0x524f, 0x11ce, { 0x9f, 0
 extern int texture_formats[];
 extern int sound_volume_table[256];
 extern LONG WINAPI CoInitialize(LPVOID reserved);
-extern char *strlwr(char *string);
 
 MEMORY_POOL movie_memory_pool = NO_MEMORY_POOL;
 int movie_sound_enabled = 0;

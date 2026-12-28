@@ -52,6 +52,8 @@
 #include <en_draw.h>
 #include <renderxt.h>
 #include <rendsys.h>
+#include <flarelst.h>
+#include <trklight.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -64,9 +66,6 @@ extern void *application_name_box_graphic;
 extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
 extern void *main_3d_env;
-
-extern void set_current_3d_flare_list(void *flare_list);
-extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
 
 VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
 int number_of_visible_sectors;

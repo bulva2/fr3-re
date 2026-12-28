@@ -27,6 +27,7 @@
 #include <matmath.h>
 #include <mb_intrp.h>
 #include <en_parts.h>
+#include <quatern.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -52,8 +53,6 @@ enum CAR_CONTROL_TYPES
 extern PHYSICS_DATA car_states[];
 extern float rigid_body_delta_time;					/* the physics time step */
 extern int game_seed;						/* the seed of a second random number generator, see random.h */
-
-extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 
 void update_car_offsets(ENTITY *car_en);
 void update_car_boost_strength(ENTITY *car_en);

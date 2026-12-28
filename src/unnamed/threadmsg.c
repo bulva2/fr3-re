@@ -3,11 +3,10 @@
 
 #include <windows.h>
 #include <winmain.h>
+#include <usermsg.h>
 
-typedef int (*THREAD_FUNCTION)(LPARAM arg);
 
 extern DWORD main_thread_id;
-extern int add_user_message_handler(int id, int (*handler)(LPARAM lparam));
 
 int last_user_message = 0;
 THREAD_FUNCTION thread_function = 0;

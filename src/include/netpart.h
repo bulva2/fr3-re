@@ -5,6 +5,6 @@
 #include <network.h>
 
 extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
-extern void network_stub_433d50(void);
+extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
 
 #endif

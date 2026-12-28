@@ -166,7 +166,7 @@ struct TRACK_SECTOR
 	TRACK_SECTOR_OBJECT *objects;
 	TRACK_SECTOR_OBJECT *shared_objects;
 	TRACK_MOVEABLE_OBJECT *moveable_objects;
-	void *quadtree;
+	struct QUADTREE *quadtree;
 	TRACK_LIGHT_AREA *light_areas;
 	TRACK_LIGHT *lights;
 };

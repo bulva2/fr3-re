@@ -7,17 +7,10 @@
 #include <gamepool.h>
 #include <netgame.h>
 #include <netvar.h>
+#include <netmsg.h>
 #include <appnet.h>
 
 #define NUMBER_OF_NETWORK_VARIABLES 16
-
-/* the start of a message carrying a machine's variables */
-typedef struct
-{
-	float time;
-	char x4;
-	unsigned char machine_id;
-} NETWORK_VARIABLES_HEADER;
 
 int network_variables_initialised = 0;
 NETWORK_VARIABLE *free_network_variables;
@@ -167,9 +160,9 @@ int pack_network_variables(char *buffer, int unused)
 }
 
 // FUNCTION: 0x493ac0
-void unpack_network_variables(NETWORK_VARIABLES_HEADER *header, char *buffer)
+void unpack_network_variables(NETWORK_MESSAGE *message, char *buffer)
 {
-	NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(header->machine_id);
+	NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(message->machine_id);
 	NETWORK_VARIABLE *variable;
 
 	for (variable = machine->variables; variable; variable = variable->next)
@@ -180,7 +173,7 @@ void unpack_network_variables(NETWORK_VARIABLES_HEADER *header, char *buffer)
 		int size = variable->size;
 
 		variable->previous_time = variable->time;
-		variable->time = header->time;
+		variable->time = message->time;
 		memcpy(previous, latest, size);
 		memcpy(latest, buffer, size);
 		buffer += size;
