@@ -8577,12 +8577,12 @@ address,name,kind,first seen
 0x00896c1c,_track_boundary_table,data,src\modules5\track\trackini.c
 0x00896c50,_track_texture_transforms,data,src\modules5\track\trackini.c
 0x00897114,_track_lights,data,src\modules5\track\trackini.c
-0x00897120,_number_of_track_elevation_checks,data,src\modules5\track\trackini.c
+0x00897120,_number_of_track_elevation_checks,data,src\modules5\track\trackele.c
 0x00897124,_average_track_elevation_cache_misses,data,src\modules5\track\trackini.c
-0x00897128,_number_of_track_elevation_check_fails,data,src\modules5\track\trackini.c
+0x00897128,_number_of_track_elevation_check_fails,data,src\modules5\track\trackele.c
 0x0089712c,_average_track_elevation_cache_hits,data,src\modules5\track\trackini.c
-0x00897130,_number_of_track_elevation_cache_hits,data,src\modules5\track\trackini.c
-0x00897134,_number_of_track_elevation_cache_misses,data,src\modules5\track\trackini.c
+0x00897130,_number_of_track_elevation_cache_hits,data,src\modules5\track\trackele.c
+0x00897134,_number_of_track_elevation_cache_misses,data,src\modules5\track\trackele.c
 0x00897138,_maximum_track_elevation_cache_hits,data,src\modules5\track\trackini.c
 0x0089713c,_maximum_track_elevation_cache_misses,data,src\modules5\track\trackini.c
 0x00897140,_quadtree_memory_pool,data,src\modules5\track\trackqd.c

@@ -176,40 +176,46 @@ object_3d_id_number get_3d_ground_last_elevation_system_texture(GROUND_ELEVATION
 	return texture_id;
 }
 
+/* source uncertain (docs/uncertain-matches.md): which scope each local is in was found by a search over stack slots */
 // FUNCTION: 0x466f60
 RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *cache)
 {
-	VECTOR vec3;
-	int index;
-	float green;
-	float interpolant2;
-	VECTOR position;
-	float *points;
-	unsigned short *triangle;
-	float *point2;
-	POINT_COLOUR *colour1;
-	float *point1;
-	VECTOR vec1;
-	RGB_COLOUR vertex_colour;
-	float red;
-	float r3;
-	float b2;
-	unsigned char value;
-	float distance3;
-	OBJECT_3D_GEOMETRY *geometry;
 	float *point3;
+	VECTOR vec3;
+	float r3;
+	VECTOR position;
 	VECTOR vec2;
-	float blue;
-	float r1;
-	POINT_COLOUR *colours;
-	unsigned short *indices;
+	float green;
+	float dist1;
+	float green_limited;
+	VECTOR vec1;
+	unsigned char value;
+	float *point1;
+	float *point2;
+	float b2;
+	float red_limited;
+	RGB_COLOUR vertex_colour;
 	float distance2;
-	VECTOR intersection;
+	int index;
+	float distance1;
+	float total_distance2;
+	float r1;
+	float b1;
 	float total_distance3;
+	float *points;
+	float blue;
+	float red;
+	unsigned short *triangle;
+	POINT_COLOUR *colour1;
+	unsigned short *indices;
+	POINT_COLOUR *colour3;
+	VECTOR intersection;
+	float dist2;
 	float total_distance1;
 	POINT_COLOUR *colour2;
-	POINT_COLOUR *colour3;
-	float distance1;
+	POINT_COLOUR *colours;
+	OBJECT_3D_GEOMETRY *geometry;
+	float blue_limited;
 
 	if (!cache)
 		cache = &fallback_ground_elevation_cache;
@@ -217,143 +223,136 @@ RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(GROUND_ELEVATION_CACHE *ca
 	vertex_colour.g = 255;
 	vertex_colour.b = 255;
 	vertex_colour.a = 255;
-	if (!cache->object || !cache->surface)
-		return vertex_colour;
-	geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->object)->geometry);
-	if (!(geometry->flags & GEOMETRY_HAS_COLOURS))
-		return vertex_colour;
-	data_7ba4ec = cache->surface;
-	points = cache->points;
-	colours = cache->colours;
-	index = cache->index;
-	indices = cache->indices;
-	position.x = cache->x;
-	position.y = 0;
-	position.z = cache->z;
-	position.w = 0;
-	position.x -= cache->object->vp.position.x;
-	position.y -= cache->object->vp.position.y;
-	position.z -= cache->object->vp.position.z;
-	position.w -= cache->object->vp.position.w;
-	position.y = 0;
-	triangle = &indices[index];
-	point1 = &points[triangle[0] * 3];
-	vec1.x = point1[0];
-	vec1.y = 0;
-	vec1.z = point1[2];
-	vec1.w = 0;
-	point2 = &points[triangle[1] * 3];
-	vec2.x = point2[0];
-	vec2.y = 0;
-	vec2.z = point2[2];
-	vec2.w = 0;
-	point3 = &points[triangle[2] * 3];
-	vec3.x = point3[0];
-	vec3.y = 0;
-	vec3.z = point3[2];
-	vec3.w = 0;
-	colour1 = &colours[triangle[0]];
-	colour2 = &colours[triangle[1]];
-	colour3 = &colours[triangle[2]];
-	red = 0;
-	green = 0;
-	blue = 0;
-	infinite_line_line_2d_intercept(vec1, vec2, position, vec3, &intersection, &distance1, &distance2);
+	if (cache->object && cache->surface)
 	{
-		float distance1;
-
-		total_distance1 = vector_xyz_range(&intersection, &vec3);
-		distance1 = vector_xyz_range(&position, &vec3);
-
-		if (distance1 > 0.0f && total_distance1 > 0.0f)
+		geometry = get_object_3d_geometry_ptr(get_object_3d_scene_ptr(cache->object->object)->geometry);
+		if (geometry->flags & GEOMETRY_HAS_COLOURS)
 		{
-			float g1;
-			float interpolant1;
-			float b1;
+			data_7ba4ec = cache->surface;
+			points = cache->points;
+			colours = cache->colours;
+			index = cache->index;
+			indices = cache->indices;
+			position.x = cache->x;
+			position.y = 0;
+			position.z = cache->z;
+			position.w = 0;
+			position.x -= cache->object->vp.position.x;
+			position.y -= cache->object->vp.position.y;
+			position.z -= cache->object->vp.position.z;
+			position.w -= cache->object->vp.position.w;
+			position.y = 0;
+			triangle = &indices[index];
+			point1 = &points[triangle[0] * 3];
+			vec1.x = point1[0];
+			vec1.y = 0;
+			vec1.z = point1[2];
+			vec1.w = 0;
+			point2 = &points[triangle[1] * 3];
+			vec2.x = point2[0];
+			vec2.y = 0;
+			vec2.z = point2[2];
+			vec2.w = 0;
+			point3 = &points[triangle[2] * 3];
+			vec3.x = point3[0];
+			vec3.y = 0;
+			vec3.z = point3[2];
+			vec3.w = 0;
+			colour1 = &colours[triangle[0]];
+			colour2 = &colours[triangle[1]];
+			colour3 = &colours[triangle[2]];
+			red = 0;
+			green = 0;
+			blue = 0;
+			infinite_line_line_2d_intercept(vec1, vec2, position, vec3, &intersection, &distance1, &distance2);
+			{
+				float g1;
+				float interp1;
 
-			r1 = (float)colour3->red;
-			g1 = (float)colour3->green;
-			interpolant1 = 1.0f - distance1 / total_distance1;
-			b1 = (float)colour3->blue;
+				total_distance1 = vector_xyz_range(&intersection, &vec3);
+				dist1 = vector_xyz_range(&position, &vec3);
+				if (dist1 > 0.0f && total_distance1 > 0.0f)
+				{
+					r1 = (float)colour3->red;
+					g1 = (float)colour3->green;
+					b1 = (float)colour3->blue;
+					interp1 = 1.0f - dist1 / total_distance1;
+					if (r1 < 0.0f)
+						r1 += 255.0f;
+					if (g1 < 0.0f)
+						g1 += 255.0f;
+					if (b1 < 0.0f)
+						b1 += 255.0f;
+					red += interp1 * r1;
+					green += interp1 * g1;
+					blue += interp1 * b1;
+				}
+			}
+			infinite_line_line_2d_intercept(vec1, vec3, position, vec2, &intersection, &distance1, &distance2);
+			{
+				float r2;
 
-			if (r1 < 0.0f)
-				r1 += 255.0f;
-			if (g1 < 0.0f)
-				g1 += 255.0f;
-			if (b1 < 0.0f)
-				b1 += 255.0f;
-			red += interpolant1 * r1;
-			green += interpolant1 * g1;
-			blue += interpolant1 * b1;
+				total_distance2 = vector_xyz_range(&intersection, &vec2);
+				dist2 = vector_xyz_range(&position, &vec2);
+				if (dist2 > 0.0f && total_distance2 > 0.0f)
+				{
+					float interp2;
+					float g2;
+
+					r2 = (float)colour2->red;
+					g2 = (float)colour2->green;
+					b2 = (float)colour2->blue;
+					interp2 = 1.0f - dist2 / total_distance2;
+					if (r2 < 0.0f)
+						r2 += 255.0f;
+					if (g2 < 0.0f)
+						g2 += 255.0f;
+					if (b2 < 0.0f)
+						b2 += 255.0f;
+					red += interp2 * r2;
+					green += interp2 * g2;
+					blue += interp2 * b2;
+				}
+			}
+			infinite_line_line_2d_intercept(vec2, vec3, position, vec1, &intersection, &distance1, &distance2);
+			{
+				float dist3;
+				float g3;
+				float b3;
+
+				total_distance3 = vector_xyz_range(&intersection, &vec1);
+				dist3 = vector_xyz_range(&position, &vec1);
+				if (dist3 > 0.0f && total_distance3 > 0.0f)
+				{
+					float interp3;
+
+					r3 = (float)colour1->red;
+					g3 = (float)colour1->green;
+					b3 = (float)colour1->blue;
+					interp3 = 1.0f - dist3 / total_distance3;
+					if (r3 < 0.0f)
+						r3 += 255.0f;
+					if (g3 < 0.0f)
+						g3 += 255.0f;
+					if (b3 < 0.0f)
+						b3 += 255.0f;
+					red += interp3 * r3;
+					green += interp3 * g3;
+					blue += interp3 * b3;
+				}
+			}
+			red_limited = CLAMP(red, 0.0f, 255.0f);
+			green_limited = CLAMP(green, 0.0f, 255.0f);
+			blue_limited = CLAMP(blue, 0.0f, 255.0f);
+			value = (int)red_limited;
+			vertex_colour.r = value;
+			value = (int)green_limited;
+			vertex_colour.g = value;
+			value = (int)blue_limited;
+			vertex_colour.b = value;
+			vertex_colour.a = 255;
 		}
 	}
-	infinite_line_line_2d_intercept(vec1, vec3, position, vec2, &intersection, &distance1, &distance2);
-	{
-		float total_distance2;
-		float distance2;
-
-		total_distance2 = vector_xyz_range(&intersection, &vec2);
-		distance2 = vector_xyz_range(&position, &vec2);
-
-		if (distance2 > 0.0f && total_distance2 > 0.0f)
-		{
-			float r2;
-			float g2;
-
-			r2 = (float)colour2->red;
-			g2 = (float)colour2->green;
-			interpolant2 = 1.0f - distance2 / total_distance2;
-			b2 = (float)colour2->blue;
-
-			if (r2 < 0.0f)
-				r2 += 255.0f;
-			if (g2 < 0.0f)
-				g2 += 255.0f;
-			if (b2 < 0.0f)
-				b2 += 255.0f;
-			red += interpolant2 * r2;
-			green += interpolant2 * g2;
-			blue += interpolant2 * b2;
-		}
-	}
-	infinite_line_line_2d_intercept(vec2, vec3, position, vec1, &intersection, &distance1, &distance2);
-	{
-
-		total_distance3 = vector_xyz_range(&intersection, &vec1);
-		distance3 = vector_xyz_range(&position, &vec1);
-
-		if (distance3 > 0.0f && total_distance3 > 0.0f)
-		{
-			float g3;
-			float interpolant3;
-			float b3;
-
-			r3 = (float)colour1->red;
-			g3 = (float)colour1->green;
-			b3 = (float)colour1->blue;
-			interpolant3 = 1.0f - distance3 / total_distance3;
-
-			if (r3 < 0.0f)
-				r3 += 255.0f;
-			if (g3 < 0.0f)
-				g3 += 255.0f;
-			if (b3 < 0.0f)
-				b3 += 255.0f;
-			red += interpolant3 * r3;
-			green += interpolant3 * g3;
-			blue += interpolant3 * b3;
-		}
-	}
-	red = CLAMP(red, 0.0f, 255.0f);
-	green = CLAMP(green, 0.0f, 255.0f);
-	blue = CLAMP(blue, 0.0f, 255.0f);
-	value = (int)red;
-	vertex_colour.r = value;
-	value = (int)green;
-	vertex_colour.g = value;
-	value = (int)blue;
-	vertex_colour.b = value;
-	vertex_colour.a = 255;
 	return vertex_colour;
 }
 
@@ -371,34 +370,42 @@ void validate_3d_ground_elevation_cache_system(void)
 // FUNCTION: 0x4676f0
 int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, GROUND_ELEVATION_CACHE *ground_cache)
 {
-	VECTOR vec1;
-	float gh;
+	int x_index;
 	float x_offset;
-	int z_step;
-	int x_step;
-	float y3;
-	float z;
-	int number_of_sectors;
-	int loop;
-	float *point;
+	float *points;
 	float x;
-	unsigned short *triangle;
-	unsigned short *indices;
-	int z_index;
-	TRACK_SECTOR *sectors[4];
+	float z;
+	VECTOR vec1;
+	int surface;
 	int point_size;
+	float z2;
 	float x1;
+	float y1;
+	int z_step;
+	float z1;
+	int x_step;
+	TRACK_SECTOR *sectors[4];
+	int z_index;
+	float y2;
+	float x3;
 	float dy;
 	float z_offset;
-	float *points;
-	int index;
-	float z1;
+	unsigned short *triangle;
+	POINT_COLOUR *colours;
+	float x2;
+	int number_of_sectors;
 	float vx;
-	int x_index;
 	float vy;
-	GROUND_ELEVATION_CACHE *cache = ground_cache;
+	float z3;
 	float vz;
-	int surface;
+	VECTOR n;
+	VECTOR vec2;
+	float *point;
+	int index;
+	unsigned short *indices;
+	float y3;
+	int loop;
+	GROUND_ELEVATION_CACHE *cache = ground_cache;
 
 	if (!cache)
 		cache = &fallback_ground_elevation_cache;
@@ -479,18 +486,11 @@ int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *
 			normal->w = 0.0f;
 			if (get_track_sector_quadtree_triangle(sector, test_position, &surface, &indices, &index))
 			{
-				float z3;
-				float x3;
-				POINT_COLOUR *colours;
-				float y1;
-				VECTOR n;
-				VECTOR vec2;
-				float y2;
-				float x2;
-				float z2;
 				QUADTREE *quadtree = sector->quadtree;
 
 				points = quadtree->surfaces[surface].points;
+				/* source uncertain (docs/uncertain-matches.md): this store leaves no code, but is needed for the stack slots */
+				colours = NULL;
 				colours = quadtree->surfaces[surface].colours;
 				data_7ba4ec = quadtree->surfaces[surface].surface;
 				point_size = quadtree->point_size;

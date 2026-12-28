@@ -1604,8 +1604,8 @@ address,size,name,status,score
 0x00449af0,332,ground_clip_3d_polygon,matching,100.00
 0x00449c40,752,insert_hither_vertex,matching,100.00
 0x00449f30,752,insert_yonder_vertex,matching,100.00
-0x0044a220,1259,insert_hither_specular_vertex,nonmatching,75.38
-0x0044a710,1259,insert_yonder_specular_vertex,nonmatching,75.38
+0x0044a220,1259,insert_hither_specular_vertex,matching,100.00
+0x0044a710,1259,insert_yonder_specular_vertex,matching,100.00
 0x0044ac00,336,insert_ground_vertex,matching,100.00
 0x0044ad50,123,initialise_3d_special_effects_system,matching,100.00
 0x0044add0,10,deinitialise_3d_special_effects_system,matching,100.00
@@ -1869,9 +1869,9 @@ address,size,name,status,score
 0x00466ef0,3,report_3d_ground_elevation_cache,matching,100.00
 0x00466f00,11,destroy_3d_ground_elevation_cache,matching,100.00
 0x00466f10,79,get_3d_ground_last_elevation_system_texture,matching,100.00
-0x00466f60,1869,get_3d_ground_last_elevation_vertex_colour,nonmatching,79.44
+0x00466f60,1869,get_3d_ground_last_elevation_vertex_colour,matching,100.00
 0x004676b0,57,validate_3d_ground_elevation_cache_system,matching,100.00
-0x004676f0,1538,get_3d_ground_elevation,nonmatching,87.74
+0x004676f0,1538,get_3d_ground_elevation,matching,100.00
 0x00467d00,57,get_point_colour_size,matching,100.00
 0x00467d40,461,point_inside_xz_triangle_strip_top,matching,100.00
 0x00467f10,38,initialise_track_racing_line_system,matching,100.00
@@ -5952,7 +5952,7 @@ address,size,name,status,score
 0x004fa0d0,77,destroy_all_rigid_bodies,matching,100.00
 0x004fa120,237,pre_iterate_physics,matching,100.00
 0x004fa250,5054,create_rigid_body,matching,100.00
-0x004fb640,5751,initialise_rigid_body,nonmatching,98.13
+0x004fb640,5751,initialise_rigid_body,matching,100.00
 0x004fccc0,310,destroy_rigid_body,matching,100.00
 0x004fce00,1233,verify_rigid_bodies,matching,100.00
 0x004fd2e0,1392,update_physics_pre_stage,matching,100.00

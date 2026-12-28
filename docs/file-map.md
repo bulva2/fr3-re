@@ -146,7 +146,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 125 | `445600-447c5e` | 31 | 31 | ? | modules5/3d/pc/3dflares.c |
 | 126 | `447c60-448c34` | 7 | 7 | ? | modules5/3d/pc/3dshadow.c |
 | 126b | `448c50-4493a9` | 13 | 13 | \modules5\3d\pc\3dgeobuf.c | modules5/3d/pc/3dgeobuf.c |
-| 127 | `4493b0-44d6d6` | 39 | 36 | ? | modules5/3d/pc/3dclip.c, modules5/3d/pc/3deffect.c |
+| 127 | `4493b0-44d6d6` | 39 | 38 | ? | modules5/3d/pc/3dclip.c, modules5/3d/pc/3deffect.c |
 | 128 | `44d6e0-44dde0` | 8 | 8 | ? | unnamed/speedstr.c |
 | 128b | `44dde0-44e0a6` | 6 | 6 | ? | unnamed/lines3d.c |
 | 129 | `44e0b0-44f772` | 11 | 11 | ? | modules5/3d/pc/effwrap.c |
@@ -161,7 +161,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 137 | `464080-464aac` | 6 | 6 | ? | modules5/track/trackupt.c |
 | 138 | `464ab0-465927` | 19 | 19 | \modules5\track\trackutl.c | modules5/track/trackutl.c |
 | 139 | `465930-466e11` | 14 | 14 | ? | modules5/track/trackscn.c |
-| 140 | `466e20-467f0d` | 11 | 9 | ? | modules5/track/trackele.c |
+| 140 | `466e20-467f0d` | 11 | 11 | ? | modules5/track/trackele.c |
 | 141 | `467f10-468f24` | 12 | 12 | ? | modules5/track/tracklin.c |
 | 142 | `468f30-469784` | 12 | 12 | \modules5\track\trackpt.c | modules5/track/trackpt.c |
 | 143 | `469790-4697d9` | 1 | 1 | ? | unnamed/at469790.c |
@@ -573,7 +573,7 @@ Source is our file for the object (found by its `// FUNCTION:` markers); under `
 | 512 | `4f8eb0-4f9656` | 25 | 25 | ? | fr3/source/misc/timeaccl.c |
 | 513 | `4f9660-4f9b66` | 12 | 12 | \fr3\source\misc\translat.c | fr3/source/misc/translat.c |
 | 514 | `4f9b70-4f9e2e` | 7 | 7 | ? | unnamed/obj514.c |
-| 515 | `4f9e30-501a94` | 48 | 46 | ? | fr3/source/physics/physics.c |
+| 515 | `4f9e30-501a94` | 48 | 47 | ? | fr3/source/physics/physics.c |
 | 516 | `501aa0-508671` | 35 | 35 | \fr3\source\physics\phy_coll.c | fr3/source/physics/phy_coll.c |
 | 517 | `508680-508c83` | 10 | 10 | ? | unnamed/phy_cons.c |
 | 518 | `508c90-50b1b5` | 5 | 5 | ? | fr3/source/physics/phy_dbg.c |
