@@ -1,0 +1,135 @@
+/* Starting and stopping everything the game consists of. Original range 0x51c9e0-0x51cc02; file name unknown. Names are FR2's. */
+
+#include <app3d.h>
+#include <file_tag.h>
+#include <pack.h>
+#include <screen.h>
+#include <ui_sys.h>
+#include <misc3d.h>
+#include <snd_init.h>
+#include <ui_scrns.h>
+#include <backrend.h>
+#include <gf_extrn.h>
+#include <parser.h>
+#include <ui_init.h>
+#include <trackdb.h>
+#include <tracklin.h>
+#include <replay.h>
+#include <race.h>
+#include <reward.h>
+#include <ai_track.h>
+#include <physics.h>
+#include <model.h>
+#include <hud.h>
+#include <game.h>
+#include <joynames.h>
+#include <appnet.h>
+#include <vibrate.h>
+#include <ui_load.h>
+#include <obj505.h>
+#include <language.h>
+#include <sndload.h>
+#include <obj044.h>
+#include <dirdraw.h>
+#include <anysound.h>
+#include <save.h>
+#include <controls.h>
+#include <timeaccl.h>
+#include <langbase.h>
+#include <listsys.h>
+#include <gameobj.h>
+#include <unlkinit.h>
+#include <ctrl_db.h>
+#include <texgraph.h>
+#include <initsys.h>
+
+// FUNCTION: 0x51c9e0
+void initialise_game_systems(void)
+{
+	set_texture_graphic_current_usage(1);
+	create_loading_screen_graphics();
+	initialise_problem_log();
+	initialise_linked_list_system();
+	set_event_stack_debug_output(1);
+	initialise_file_tag_system();
+	initialise_application_file_tag_system();
+	allocate_language_database();
+	initialise_language_database(initialise_language());
+	start_loading_screen(0.0f, 1);
+	initialise_time_acceleration_system();
+	initialise_application_effects();
+	initialise_application_3d_system();
+	initialise_network_race_system();
+	initialise_application_sound_system();
+	reset_sound_bank_cache();
+	initialise_application_databases();
+	initialise_vibration_system();
+	initialise_challenge_ptr_array();
+	load_difficulty_multipliers();
+	load_target_lap_times();
+	initialise_pack_system();
+	initialise_save_game();
+	initialise_replay_system();
+	initialise_entity_system(2000);
+	initialise_track_system("3ddata\\tracks", 4000.0f);
+	initialise_track_particle_effects("data\\ascii\\trk_part.tpe");
+	initialise_track_racing_line_system(calc_current_vertex, get_unconstrained_position_with_offset_on_racing_line, find_interpolant_on_track_for_point);
+	initialise_application_track_system();
+	initialise_application_controls();
+	load_controller_database("data\\ascii\\ctrllers\\ctrllers.cdb");
+	initialise_ui_system(1710);
+	ui_set_master_viewport(0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen));
+	initialise_game_render_set(GAME_RENDER_SET_TYPE_EMPTY);
+	initialise_rigid_body_system();
+	initialise_car_model_system();
+	initialise_unlocking_list();
+	initialise_objective_list();
+	load_objectives();
+	initialise_race_system();
+	initialise_game_components();
+	initialise_joystick_list();
+	initialise_hud_system();
+	initialise_attract_mode();
+	initialise_application_ui_system();
+	initialise_ui_objects();
+	initialise_ui_screens();
+	load_frontend_sounds();
+	end_loading_screen_display();
+}
+
+// FUNCTION: 0x51cb60
+void deinitialise_game_systems(void)
+{
+	deinitialise_joystick_list();
+	deinitialise_network_race_system();
+	deinitialise_hud_system();
+	deinitialise_game_components();
+	deinitialise_race_system();
+	deinitialise_unlocking_list();
+	deinitialise_objective_list();
+	deinitialise_car_model_system();
+	deinitialise_rigid_body_system();
+	destroy_render_lists();
+	deinitialise_ui_objects();
+	deinitialise_application_ui_system();
+	deinitialise_ui_system();
+	deinitialise_language_database();
+	free_language_database();
+	deinitialise_application_controls();
+	deinitialise_entity_system();
+	deinitialise_replay_system();
+	deinitialise_save_game();
+	deinitialise_pack_system();
+	deinitialise_application_databases();
+	deinitialise_challenge_ptr_array();
+	deinitialise_vibration_system();
+	deinitialise_application_sound_system();
+	deinitialise_file_tag_system();
+	deinitialise_application_effects();
+	deinitialise_application_3d_system();
+	set_event_stack_debug_output(0);
+	deinitialise_linked_list_system();
+	deinitialise_problem_log();
+	destroy_loading_screen_graphics();
+	deinitialise_game_memory_pools();
+}

@@ -15,7 +15,6 @@
 #include <d3dcaps.h>
 #include <d3dstate.h>
 #include <vshader.h>
-#include <version.h>
 
 #define PI 3.14159265359
 #define NUMBER_OF_RAYS 32
@@ -135,10 +134,9 @@ void initialise_boost_effect(void)
 	}
 
 	unlock_d3d_index_buffer(boost_effect_index_buffer);
-	add_device_functions(VERSION(release_boost_surfaces, release_boost_vertex_buffers), VERSION(restore_boost_surfaces, create_boost_vertex_buffers));
+	add_device_functions(release_boost_surfaces, restore_boost_surfaces);
 }
 
-#ifndef FR3_INT
 // FUNCTION: 0x45cf50
 void release_boost_surfaces(void)
 {
@@ -155,7 +153,6 @@ void restore_boost_surfaces(void)
 	get_fullscreen_effect_surface(boost_effect, EFFECT_SURFACE_1, &boost_effect_target_surface, &boost_effect_screen_texture);
 	boost_effect_active = 0;
 }
-#endif
 
 // FUNCTION: 0x45cfa0
 void deinitialise_boost_effect(void)

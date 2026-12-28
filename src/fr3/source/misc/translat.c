@@ -12,10 +12,9 @@
 #include <ui_sys.h>
 #include <language.h>
 #include <gamefile.h>
-#include <version.h>
 
 #define TRANSLATION_MEMORY_POOL 69
-#define NUMBER_OF_LANGUAGES VERSION(9, 7)
+#define NUMBER_OF_LANGUAGES 9
 #define NUMBER_OF_TEXT_TYPES 1649
 #define LANGUAGE_DATABASE_SIZE 0xc400
 #define MAX_TEXT_LENGTH 0x2000
@@ -40,10 +39,8 @@ static language_filename_info language_filename_table[] =
 	{4, "language\\tlate_it.dat"},
 	{5, "language\\tlate_sp.dat"},
 	{6, "language\\tlate_jp.dat"},
-#ifndef FR3_INT
 	{7, "language\\tlate_cz.dat"},
 	{8, "language\\tlate_ru.dat"},
-#endif
 	{-1, ""},
 };
 static wchar_t *language_database = 0;
@@ -116,7 +113,7 @@ static void initialise_language_file(void)
 				break;
 			if (!(length + used < LANGUAGE_DATABASE_SIZE))
 			{
-#line VERSION(306, 302) "\fr3\source\misc\translat.c"
+#line 306 "\fr3\source\misc\translat.c"
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Language Database Exceeded Size %d", LANGUAGE_DATABASE_SIZE);
 			}
 			safe_wcscpy(database, length, text);
@@ -129,7 +126,7 @@ static void initialise_language_file(void)
 	}
 	else
 	{
-#line VERSION(322, 318) "\fr3\source\misc\translat.c"
+#line 322 "\fr3\source\misc\translat.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Cannot Open Language File %s", filename);
 	}
 	safe_free(get_game_memory_pool(TRANSLATION_MEMORY_POOL), text);
@@ -154,7 +151,7 @@ wchar_t *get_text(int type)
 	if (!text_array[type] && type)
 	{
 		wchar_to_char(text_type_name, text_enum_names[type]);
-#line VERSION(371, 367) "\fr3\source\misc\translat.c"
+#line 371 "\fr3\source\misc\translat.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("No text present for text_type %d:%s", type, text_type_name);
 	}
 	return text_array[type];
@@ -169,7 +166,7 @@ char *get_current_language_filename(int language_index)
 	{
 		if (language_filename_table[i].language == -1)
 		{
-#line VERSION(397, 393) "\fr3\source\misc\translat.c"
+#line 397 "\fr3\source\misc\translat.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find language filename for index %d", language_index);
 		}
 		else

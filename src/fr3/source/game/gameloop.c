@@ -213,16 +213,12 @@ float get_game_loop_time(void)
 // FUNCTION: 0x49a7f0
 int gameloop_get_rigid_body_iterations(void)
 {
-#ifdef FR3_INT
-	return fixed_frame_rates[get_fixed_frame_rate_index()].iterations;
-#else
 	int index = get_fixed_frame_rate_index();
 	int number = get_number_of_fixed_frame_rates();
 
 	if (index >= 0 && index < number)
 		return fixed_frame_rates[index].iterations;
 	return 0;
-#endif
 }
 
 // FUNCTION: 0x49a820

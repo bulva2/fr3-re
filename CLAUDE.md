@@ -32,9 +32,9 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 ## Two versions
 
 - The Czech exe is the default target and must always stay identical. `--int` (`match.py`, `build.py`; or `FR3_VERSION=int`) means the international exe of Oct 6 2004: `ghidra/fr3_int.exe`, tables in `docs/int/`, output in `build/int/`.
-- One source for both where little differs: `VERSION(czech, international)` from `version.h` for a value or a `#line` number, `#ifdef FR3_INT` for one to three small blocks.
-  A file that needs more gets **its own copy in `src/int/`, under the same path** (effwrap.c, controls.c, netrac.c, relay.c, netsys.c): plain code, no version blocks. It takes the
-  place of the normal file for `--int` (`match.sources()`), and the Czech build never sees it. A rename or fix in one of these five must be made in both copies.
+- **A file that differs has its own copy in `src/int/`, under the same path**, as plain code: no version blocks anywhere. It takes the place of the normal file for `--int`
+  (`match.sources()`), and the Czech build never sees it. A rename or fix in a file that has a copy must be made in both. Changed headers are in `src/int/inc` (not `include`:
+  the path must be as long as `src/include`, otherwise reward.c's `imul`s flip).
 - **`// FUNCTION:` markers always hold the Czech address**, in `src/int/` too; the `czech` column of `docs/int/functions.csv` translates it. A function that only the international
   exe has is marked `// FUNCTION_INT: 0x<its address there>` (then run versionmap.py).
 - `tools/versionmap.py` rebuilds `docs/int/` from the two exes (keeps statuses; run it after changing docs/functions.csv's addresses or sizes).

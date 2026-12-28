@@ -46,9 +46,7 @@
 // FUNCTION: 0x51c9e0
 void initialise_game_systems(void)
 {
-#ifndef FR3_INT
 	hide_screen_border();
-#endif
 	set_texture_graphic_current_usage(1);
 	create_loading_screen_graphics();
 	initialise_problem_log();

@@ -12,8 +12,8 @@ where start is the first function's address less any jump table or array content
 The file's initialised data (strings, constants, initialised globals) is compared too, at the addresses its code's
 relocations place it; a difference there is reported per file.
 Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
---int (or FR3_VERSION=int) compares with the international exe of Oct 6 2004 instead: ghidra/fr3_int.exe, the tables in docs/int, and FR3_INT
-defined for the compiler. docs/int/files.csv lists the files that differ (they stay listed once they match). The markers keep the Czech addresses; docs/int/functions.csv (tools/versionmap.py) translates them.
+--int (or FR3_VERSION=int) compares with the international exe of Oct 6 2004 instead: ghidra/fr3_int.exe, the tables in docs/int, and the
+files in src/int in place of the normal ones. docs/int/files.csv lists the files that differ (they stay listed once they match). The markers keep the Czech addresses; docs/int/functions.csv (tools/versionmap.py) translates them.
 Usage: python tools/match.py [src/file.c ...] [-v] [--int]"""
 import collections, contextlib, copy, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +30,6 @@ if VERSION not in ('cz', 'int'):
 INT = VERSION == 'int'
 ORIGINAL = ROOT / 'ghidra' / ('fr3_int.exe' if INT else 'fr3.exe')
 TABLES = ROOT / 'docs' / 'int' if INT else ROOT / 'docs'
-DEFINES = ['-dFR3_INT'] if INT else []
 # Czech address of a function -> its address in the international exe
 ADDRESS = {int(r['czech'], 16): r['address'] for r in csv.DictReader(open(TABLES / 'functions.csv')) if r['czech']} if INT else None
 # macOS can't start wcc386.exe, a 32-bit Windows program: there it runs in a CPU emulator (wccemu.py). FR3_EMULATE=1 does the
@@ -123,6 +122,8 @@ def sources():
     return [files[p] for p in sorted(files)]
 
 
+# The international versions of headers come before the normal ones. src/int/inc is as long as src/include: a longer path flips reward.c's `imul`s.
+OWN_HEADERS = [f'-i={win(ROOT / "src" / "int" / "inc")}'] if INT else []
 FILE_FLAGS = re.compile(r'^//\s*FLAGS:(.*)$', re.M)  # per-file flags, replacing FLAGS[1:-1]
 MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)[^\n]*\n[^(\n]*?(\w+)\s*\(', re.M)
 MARK_INT = re.compile(MARK.pattern.replace('FUNCTION:', 'FUNCTION_INT:'), re.M)  # a function only the international exe has, with its address there
@@ -308,7 +309,11 @@ def compile_c(src, home=None):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = run_compiler([*([f'-i={win(home)}'] if home else []), *flags_for(src), *DEFINES, '-e=1000', f'-fo={win(obj)}', win(src)],
+        homes = [home] if home else []
+        folder, own = pathlib.Path(home or src.parent).resolve(), ROOT / 'src' / 'int'
+        if folder.is_relative_to(own):  # an #include "..." of an international copy: next to the file it replaces
+            homes.append(ROOT / 'src' / folder.relative_to(own))
+        r = run_compiler([*(f'-i={win(h)}' for h in homes), *OWN_HEADERS, *flags_for(src), '-e=1000', f'-fo={win(obj)}', win(src)],
                          src.parent)  # -e: don't stop at 20 errors (compile_variants)
         with contextlib.suppress(OSError):  # another compile of the same file may have it open
             (src.parent / f'{src.stem}.err').unlink()  # the compiler leaves its warnings there; they are in r.stdout too

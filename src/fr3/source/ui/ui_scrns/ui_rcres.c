@@ -22,7 +22,6 @@
 #include <uigraphc.h>
 #include <ui_inter.h>
 #include <ui_scrns.h>
-#include <version.h>
 
 #define RACE_RESULTS_TEXT_LENGTH 32
 #define NUM_NETWORK_POSITIONS 6
@@ -277,15 +276,15 @@ void update_race_results_standings(void)
 // FUNCTION: 0x4be2e0
 void game_mode_race_results(void)
 {
-	int i;
-	int text_enum;
+	wchar_t text[64];
 	int mode = get_gameflow_gameflow_type();
 	int game_type = get_gameflow_gameplay_type();
 	int session_type = get_gameflow_ford_racing_type();
 	RACE_RESULTS *results = get_gameflow_race_results_ptr();
+	int i;
 	float best_lap_time;
-	wchar_t text[VERSION(64, 32)];
 	float position;
+	int text_enum;
 
 	if (mode == 2 && session_type == 2)
 	{
@@ -331,7 +330,7 @@ void game_mode_race_results(void)
 				text_enum = 0x10e;
 				break;
 			default:
-#line VERSION(730, 729) "\fr3\source\ui\ui_scrns\ui_rcres.c"
+#line 730 "\fr3\source\ui\ui_scrns\ui_rcres.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Invalid skill level to get text for %d", difficulty_level);
 		}
@@ -351,7 +350,7 @@ void game_mode_race_results(void)
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%s", get_text(0x2bd));
 			else
 			{
-#line VERSION(764, 763) "\fr3\source\ui\ui_scrns\ui_rcres.c"
+#line 764 "\fr3\source\ui\ui_scrns\ui_rcres.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("unhandled player type to get text enum for %d", i);
 			}
@@ -387,7 +386,7 @@ void game_mode_race_results(void)
 				add_race_results_list_item(text, race_results_list_box_1);
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%d", results->number_of_gates_missed);
 				add_race_results_list_item(text, race_results_list_box_2);
-				safe_swprintf(text, VERSION(64, 32), get_text(0x562));
+				safe_swprintf(text, 64, get_text(0x562));
 				add_race_results_list_item(text, race_results_list_box_1);
 				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%d", results->number_of_bonuses);
 				add_race_results_list_item(text, race_results_list_box_2);
@@ -561,7 +560,7 @@ void game_mode_race_results(void)
 				add_race_results_list_item(text, race_results_list_box_2);
 				break;
 			default:
-#line VERSION(1205, 1199) "\fr3\source\ui\ui_scrns\ui_rcres.c"
+#line 1205 "\fr3\source\ui\ui_scrns\ui_rcres.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Unknown gameplay type");
 		}

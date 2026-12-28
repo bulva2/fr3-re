@@ -451,7 +451,6 @@ void set_gameflow_pop_events_required(int x)
 	gameflow->pop_events_required = x;
 }
 
-#ifndef FR3_INT
 // FUNCTION: 0x49ca80
 int get_gameflow_disconnected_message_required(void)
 {
@@ -463,4 +462,3 @@ void set_gameflow_disconnected_message_required(int x)
 {
 	gameflow->disconnected_message_required = x;
 }
-#endif

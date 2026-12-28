@@ -12,7 +12,6 @@
 #include <ui_funcs.h>
 #include <gf_manag.h>
 #include <gf_funcs.h>
-#include <version.h>
 
 #define NUM_NET_MENU_BUTTONS 4
 
@@ -72,7 +71,7 @@ void initialise_ui_net_menu_screens(void)
 					fn_set_ui_object_text_enum[net_menu_button[i]->type](net_menu_button[i], 0x5af);
 					break;
 				default:
-#line VERSION(132, 131) "\fr3\source\ui\ui_scrns\ui_ntmen.c"
+#line 132 "\fr3\source\ui\ui_scrns\ui_ntmen.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("unhandled case in ui_ntmen");
 					break;
@@ -100,13 +99,11 @@ void net_menu_screen_notify_function(UI_OBJECT *obj, int arg)
 			set_ui_selected_object(net_menu_button[net_menu_current_button]);
 		initialise_screen(obj, 0xc3, 1, 1);
 		set_back_event_function_ptr(net_menu_back_function);
-#ifndef FR3_INT
 		if ((unsigned char)get_gameflow_disconnected_message_required())
 		{
 			activate_a_popup_box(get_text(0x40f), 0, net_menu_message_function, 1);
 			set_gameflow_disconnected_message_required(0);
 		}
-#endif
 	}
 	else
 	{
@@ -157,7 +154,7 @@ void net_menu_button_highlighted_function(UI_OBJECT *obj, int arg)
 			initialise_help_bar_system(net_menu_screen, 0x63e);
 			break;
 		default:
-#line VERSION(265, 263) "\fr3\source\ui\ui_scrns\ui_ntmen.c"
+#line 265 "\fr3\source\ui\ui_scrns\ui_ntmen.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("unhandled case in ui_ntmen");
 			break;
@@ -180,14 +177,12 @@ void net_menu_back_function(void)
 	set_back_event_function_ptr(0);
 }
 
-#ifndef FR3_INT
 // FUNCTION: 0x4bb890
 void net_menu_message_function(UI_OBJECT *obj, int arg)
 {
 	deactivate_a_popup_box();
 	go_to_main_menu();
 }
-#endif
 
 // FUNCTION: 0x4bb8a0
 void reset_net_menu_current_button(void)

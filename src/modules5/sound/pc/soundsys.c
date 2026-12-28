@@ -99,7 +99,6 @@ int sound_bank_time_stamp;
 int sound_bank_max_total_sounds;
 
 #include <appset.h>
-#include <version.h>
 
 // FUNCTION: 0x4726d0
 int initialise_sound_bank_system(int max_total_sounds, int unused1, int unused2, int time_stamp)
@@ -563,9 +562,7 @@ SOUND_SAMPLE *create_sound_instance(MEMORY_POOL pool, SOUND_GROUP *group, SOUND_
 	new_instance->group = group;
 	new_instance->data_size = sample->data_size;
 	new_instance->default_frequency = sample->default_frequency;
-#ifndef FR3_INT
 	new_instance->frequency = sample->default_frequency;
-#endif
 	new_instance->flags = sample->flags;
 	safe_strcpy(new_instance->name, sizeof(new_instance->name), sample->name);
 	return new_instance;
@@ -612,7 +609,7 @@ void pause_sound_instance(SOUND_SAMPLE *instance)
 	result = instance->buffer->lpVtbl->Stop(instance->buffer);
 	if (result < 0)
 	{
-#line VERSION(1585, 1584) "\modules5\sound\pc\soundsys.c"
+#line 1585 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to stop sound buffer (%s)", get_dx_error_name(result));
 	}
@@ -629,13 +626,13 @@ void stop_sound_instance(SOUND_SAMPLE *instance)
 	result = instance->buffer->lpVtbl->Stop(instance->buffer);
 	if (result < 0)
 	{
-#line VERSION(1632, 1631) "\modules5\sound\pc\soundsys.c"
+#line 1632 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to stop sound buffer (%s)", get_dx_error_name(result));
 	}
 	if (instance->buffer->lpVtbl->SetCurrentPosition(instance->buffer, 0) < 0)
 	{
-#line VERSION(1638, 1637) "\modules5\sound\pc\soundsys.c"
+#line 1638 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set current sound position to the start of the buffer");
 	}
@@ -651,7 +648,7 @@ void destroy_sound_instance(MEMORY_POOL pool, SOUND_SAMPLE *instance)
 	{
 		if (!instance->group)
 		{
-#line VERSION(1671, 1670) "\modules5\sound\pc\soundsys.c"
+#line 1671 "\modules5\sound\pc\soundsys.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Instance doesn't have a parent!");
 		}
@@ -744,7 +741,7 @@ void initialise_sound_system_caps(void)
 	caps.dwSize = sizeof(caps);
 	if (direct_sound->lpVtbl->GetCaps(direct_sound, &caps) < 0)
 	{
-#line VERSION(1943, 1942) "\modules5\sound\pc\soundsys.c"
+#line 1943 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to get sound device capabilities");
 	}
@@ -802,7 +799,7 @@ void create_primary_sound_buffer(void)
 	result = direct_sound->lpVtbl->CreateSoundBuffer(direct_sound, &desc, &primary_sound_buffer, 0);
 	if (result < 0)
 	{
-#line VERSION(2105, 2104) "\modules5\sound\pc\soundsys.c"
+#line 2105 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to create primary sound buffer (%s)", get_dx_error_name(result));
 	}
@@ -816,7 +813,7 @@ void create_primary_sound_buffer(void)
 	primary_sound_buffer->lpVtbl->SetFormat(primary_sound_buffer, &format);
 	if (primary_sound_buffer->lpVtbl->Play(primary_sound_buffer, 0, 0, DSBPLAY_LOOPING) < 0)
 	{
-#line VERSION(2133, 2132) "\modules5\sound\pc\soundsys.c"
+#line 2133 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set the primary sound buffer to looping");
 	}
@@ -834,7 +831,7 @@ IDirectSoundBuffer8 *create_sound_buffer(int size, WAVEFORMATEX *format, int is_
 		return 0;
 	if (is_3d && format->nChannels == 2)
 	{
-#line VERSION(2166, 2165) "\modules5\sound\pc\soundsys.c"
+#line 2166 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Cannot set a stereo wave file as a 3d buffer");
 	}
@@ -855,13 +852,13 @@ IDirectSoundBuffer8 *create_sound_buffer(int size, WAVEFORMATEX *format, int is_
 	result = direct_sound->lpVtbl->CreateSoundBuffer(direct_sound, &desc, &buffer, 0);
 	if (result < 0)
 	{
-#line VERSION(2197, 2196) "\modules5\sound\pc\soundsys.c"
+#line 2197 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to create secondary sound buffer (%s)", get_dx_error_name(result));
 	}
 	if (buffer->lpVtbl->QueryInterface(buffer, &IID_IDirectSoundBuffer8, (void **)&buffer8) < 0)
 	{
-#line VERSION(2207, 2206) "\modules5\sound\pc\soundsys.c"
+#line 2207 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to get soundbuffer8 interface");
 	}
@@ -884,7 +881,7 @@ IDirectSound3DBuffer8 *create_3d_sound_buffer(SOUND_GROUP *group, IDirectSoundBu
 	result = buffer->lpVtbl->QueryInterface(buffer, &IID_IDirectSound3DBuffer8, (void **)&buffer_3d);
 	if (result < 0)
 	{
-#line VERSION(2247, 2246) "\modules5\sound\pc\soundsys.c"
+#line 2247 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to get 3d sound buffer interface (%s)", get_dx_error_name(result));
 	}
@@ -909,7 +906,7 @@ IDirectSound3DBuffer8 *create_3d_sound_buffer(SOUND_GROUP *group, IDirectSoundBu
 	parameters.dwMode = DS3DMODE_HEADRELATIVE;
 	if (buffer_3d->lpVtbl->SetAllParameters(buffer_3d, &parameters, DS3D_DEFERRED) < 0)
 	{
-#line VERSION(2281, 2280) "\modules5\sound\pc\soundsys.c"
+#line 2281 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set 3d sound parameters");
 	}
@@ -930,13 +927,13 @@ IDirectSoundBuffer8 *clone_sound_buffer(IDirectSoundBuffer8 *buffer)
 		return 0;
 	if (buffer->lpVtbl->GetFormat(buffer, 0, 0, &size) < 0)
 	{
-#line VERSION(2336, 2335) "\modules5\sound\pc\soundsys.c"
+#line 2336 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to get sound buffer format while cloning");
 	}
 	if (buffer->lpVtbl->GetFormat(buffer, &format, size, 0) < 0)
 	{
-#line VERSION(2342, 2341) "\modules5\sound\pc\soundsys.c"
+#line 2342 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to get sound buffer format while cloning");
 	}
@@ -944,7 +941,7 @@ IDirectSoundBuffer8 *clone_sound_buffer(IDirectSoundBuffer8 *buffer)
 	caps.dwSize = sizeof(caps);
 	if (buffer->lpVtbl->GetCaps(buffer, &caps) < 0)
 	{
-#line VERSION(2351, 2350) "\modules5\sound\pc\soundsys.c"
+#line 2351 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to get sound buffer caps while cloning");
 	}
@@ -970,7 +967,7 @@ void *lock_sound_buffer(IDirectSoundBuffer8 *buffer)
 	result = buffer->lpVtbl->Lock(buffer, 0, 0, &data, &size, 0, 0, DSBLOCK_ENTIREBUFFER);
 	if (result < 0)
 	{
-#line VERSION(2406, 2405) "\modules5\sound\pc\soundsys.c"
+#line 2406 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to lock sound buffer (%s)", get_dx_error_name(result));
 	}
@@ -987,7 +984,7 @@ void unlock_sound_buffer(IDirectSoundBuffer8 *buffer, void *data, int size)
 	result = buffer->lpVtbl->Unlock(buffer, data, size, 0, 0);
 	if (result < 0)
 	{
-#line VERSION(2431, 2430) "\modules5\sound\pc\soundsys.c"
+#line 2431 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to unlock sound buffer (%s)", get_dx_error_name(result));
 	}
@@ -1040,13 +1037,13 @@ void calculate_sound_instance_3d_position(SOUND_SAMPLE *instance)
 	velocity.z = rotated_velocity.z;
 	if (instance->buffer_3d->lpVtbl->SetPosition(instance->buffer_3d, position.x, position.y, position.z, DS3D_DEFERRED) < 0)
 	{
-#line VERSION(2571, 2570) "\modules5\sound\pc\soundsys.c"
+#line 2571 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set 3d sound position");
 	}
 	if (instance->buffer_3d->lpVtbl->SetVelocity(instance->buffer_3d, velocity.x, velocity.y, velocity.z, DS3D_DEFERRED) < 0)
 	{
-#line VERSION(2577, 2576) "\modules5\sound\pc\soundsys.c"
+#line 2577 "\modules5\sound\pc\soundsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set 3d sound velocity");
 	}

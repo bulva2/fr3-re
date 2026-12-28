@@ -16,7 +16,6 @@
 #include <listsys.h>
 #include <ui_man.h>
 #include <app3dsub.h>
-#include <version.h>
 
 char *render_type_names[NUM_RENDER_TYPES] =
 {
@@ -139,7 +138,7 @@ void update_background(RENDER_LIST_TYPES render_list)
 				draw_paused_hud();
 				break;
 			default:
-#line VERSION(306, 304) "\fr3\source\backrend\backrend.c"
+#line 306 "\fr3\source\backrend\backrend.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("BACKREND: Unknown render type %d", element_id);
 				break;
@@ -190,7 +189,7 @@ void initialise_render_list(int how_many, ...)
 				va_end(pargs);
 				return;
 			default:
-#line VERSION(419, 417) "\fr3\source\backrend\backrend.c"
+#line 419 "\fr3\source\backrend\backrend.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("initialise_render_list: Illegal render type %d", render_type);
 				break;
@@ -226,7 +225,7 @@ void initialise_game_render_set(GAME_RENDER_SET_TYPES set_type)
 			initialise_render_list(0, RENDER_TYPE_UI, RENDER_TYPE_END);
 			break;
 		default:
-#line VERSION(485, 483) "\fr3\source\backrend\backrend.c"
+#line 485 "\fr3\source\backrend\backrend.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("initialise_game_render_set - illegal set type %d!", set_type);
 			break;

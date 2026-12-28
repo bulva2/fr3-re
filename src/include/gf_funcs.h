@@ -41,9 +41,7 @@ typedef struct
 	unsigned char save_required : 1;
 	unsigned char auto_save_required : 1;
 	int pop_events_required;
-#ifndef FR3_INT
 	unsigned char disconnected_message_required;
-#endif
 } GAMEFLOW;
 
 extern GAMEFLOW *gameflow;

@@ -41,7 +41,6 @@
 #include <gameobj.h>
 #include "../database/bodybase.h"
 #include "../database/db_tyre.h"
-#include <version.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -509,7 +508,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 					sub_index = get_object_3d_sub_object_id_from_name(new_object_3d_id, car_hub_names[wheel_loop]);
 					if (!validate_object_3d_id_number(sub_index))
 					{
-#line VERSION(1035, 1034) "\fr3\source\physics\physics.c"
+#line 1035 "\fr3\source\physics\physics.c"
 						set_error_location(__FILE__, __LINE__, 0);
 						error_printf("Sub object %s can't be found by the physics system. Trying to build car %s", car_hub_names[wheel_loop], new_rb->name);
 					}

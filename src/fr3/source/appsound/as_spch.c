@@ -13,7 +13,6 @@
 #include <replay.h>
 #include <gd_funcs.h>
 #include <langbase.h>
-#include <version.h>
 
 #define SPEECH_FILENAME_LENGTH 256
 
@@ -77,10 +76,8 @@ SPEECH_LANGUAGE speech_languages[] =
 	{ 4, "english" },
 	{ 5, "english" },
 	{ 6, "english" },
-#ifndef FR3_INT
 	{ 7, "english" },
 	{ 8, "english" },
-#endif
 	{ -1, "" }
 };
 SOUND_BANK application_speech_bank = { SOUND_BANK_TYPE_INVALID };
@@ -128,7 +125,7 @@ char *get_speech_language_name(int language)
 	{
 		if (speech_languages[loop].language == -1)
 		{
-#line VERSION(153, 149) "\fr3\source\appsound\as_spch.c"
+#line 153 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("TRANSLAT: Unable to find speech filename for language index %d", language);
 		}
 		else
@@ -209,7 +206,7 @@ void play_application_speech_car_group(int type)
 			speech = SPEECH_EVENT_TYPE_UI_COLL_VINTAGE;
 			break;
 		default:
-#line VERSION(299, 295) "\fr3\source\appsound\as_spch.c"
+#line 299 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid theme type %d", type);
 			break;
 	}
@@ -240,7 +237,7 @@ void play_application_speech_track_group(int type)
 			speech = SPEECH_EVENT_TYPE_TRACK_CATEGORY_PACIFIC_DRIVE;
 			break;
 		default:
-#line VERSION(356, 352) "\fr3\source\appsound\as_spch.c"
+#line 356 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid theme type %d", type);
 			break;
 	}
@@ -277,7 +274,7 @@ void play_application_speech_theme(int type)
 			speech = SPEECH_EVENT_TYPE_UI_CHALL_TRUCK;
 			break;
 		default:
-#line VERSION(424, 420) "\fr3\source\appsound\as_spch.c"
+#line 424 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid theme type %d", type);
 			break;
 	}
@@ -329,7 +326,7 @@ void play_application_speech_reward(int type)
 			speech = SPEECH_EVENT_TYPE_UNLOCKED_TROPHY;
 			break;
 		default:
-#line VERSION(518, 514) "\fr3\source\appsound\as_spch.c"
+#line 518 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("REWRDS.C : Not a valid reward type");
 			break;
 	}
@@ -365,7 +362,7 @@ void play_application_speech_current_gamemode_intro(void)
 			play_application_direct_speech(SPEECH_EVENT_TYPE_SECONDS_OUT_INTRO);
 			break;
 		default:
-#line VERSION(582, 578) "\fr3\source\appsound\as_spch.c"
+#line 582 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Illegal gameplay type %d", type);
 			break;
 	}
@@ -422,7 +419,7 @@ void play_application_speech_start(int type)
 			speech = SPEECH_EVENT_TYPE_GM_MISC_SUPER_START;
 			break;
 		default:
-#line VERSION(745, 741) "\fr3\source\appsound\as_spch.c"
+#line 745 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid Super Start type %d", type);
 			break;
 	}
@@ -454,7 +451,7 @@ void play_application_speech_driver_rating(void)
 			speech = SPEECH_EVENT_TYPE_UNLOCKED_DR_TO_LEGEND;
 			break;
 		default:
-#line VERSION(807, 803) "\fr3\source\appsound\as_spch.c"
+#line 807 "\fr3\source\appsound\as_spch.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("invalid Driver Rating type %d", type);
 			break;
 	}

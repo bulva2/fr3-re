@@ -15,19 +15,11 @@
 wchar_t *application_font_names[NUMBER_OF_FONTS] =
 {
 	L"Trebuchet MS Bold",
-#ifdef FR3_INT
-	L"Legal IssuesRegular",
-	L"Legal IssuesRegular",
-	L"Legal IssuesRegular",
-	L"Legal IssuesRegular",
-	L"Legal IssuesRegular"
-#else
 	L"MS UI Gothic",
 	L"MS UI Gothic",
 	L"MS UI Gothic",
 	L"MS UI Gothic",
 	L"MS UI Gothic"
-#endif
 };
 
 // FUNCTION: 0x51c6f0
@@ -59,11 +51,7 @@ void initialise_application_fonts(void)
 
 	initialise_font_system(NUMBER_OF_FONTS);
 	set_ui_system_font_names_array(application_font_names, NUMBER_OF_FONTS);
-#ifdef FR3_INT
-	begin_font_loading_system("fonts\\fontbase.dat", "fonts\\fontdata.dat");
-#else
 	begin_font_loading_system("fonts\\czech\\fontbase.dat", "fonts\\czech\\fontdata.dat");
-#endif
 
 	for (loop = 0; loop < NUMBER_OF_FONTS; loop++)
 	{
