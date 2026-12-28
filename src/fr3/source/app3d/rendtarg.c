@@ -2,7 +2,6 @@
    Original range 0x516600-0x5170de. Names are from FR2's app3d.c where it has them. */
 
 #include <stddef.h>
-#include <stddef.h>
 #include <string.h>
 #include <math.h>
 #include <debug.h>
