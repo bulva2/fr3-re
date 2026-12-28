@@ -18,6 +18,7 @@
 #include <ai_track.h>
 #include <model.h>
 #include <inst3d.h>
+#include <3dobjid.h>
 #include <netvar.h>
 #include <netgame.h>
 #include <physics.h>
@@ -40,7 +41,7 @@
 #define NUMBER_OF_EXHAUSTS 4
 #define MAX_EXHAUST_PARTICLES 5
 #define TERRAIN_TYPE_OFFROAD 1
-#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
+#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 1))	/* the element of the track's list, its data follows */
 
 enum CAR_CONTROL_TYPES
 {
@@ -73,10 +74,6 @@ typedef struct
 	unsigned char steering;
 } CAR_NETWORK_DATA;
 
-extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
-extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
-extern object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number id, char *name);
 
 void initialise_car_tyre_grip(ENTITY *car_en);
 void initialise_car_features(ENTITY *car_en, int livery);
@@ -145,7 +142,7 @@ void set_car_livery(ENTITY *car_en, int livery)
 	object_3d_id_number id = get_object_3d_id_from_name(*(int *)&body->database_id, body->object_3d_shape_name);
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(*(int *)&body->database_id, car_livery_type_names[livery]);
 
-	if (get_object_3d_scene_references_livery_id(id, livery_id))
+	if ((unsigned char)get_object_3d_scene_references_livery_id(id, livery_id))
 		set_object_3d_livery_id(((CAR_ENTITY *)car_en->data)->instance, livery_id);
 	else
 		problem_log_printf("No livery %s for %s", car_livery_type_names[livery], ((CAR_ENTITY *)car_en->data)->car_data->name);

@@ -27,7 +27,7 @@ int application_text_translation_array_size = 0;
 void **application_texture_graphic_array = 0;
 wchar_t **application_texture_graphic_filenames_array = 0;
 int application_texture_graphic_array_size = 0;
-char **application_font_names_array = 0;
+wchar_t **application_font_names_array = 0;
 int application_font_names_array_size = 0;
 
 UI_OBJECT *default_ui_text_object;
@@ -571,14 +571,14 @@ void *get_texture_graphic_from_enum(UI_OBJECT *obj)
 }
 
 // FUNCTION: 0x47d790
-void set_ui_system_font_names_array(char **font_name_array, int size)
+void set_ui_system_font_names_array(wchar_t **font_name_array, int size)
 {
 	application_font_names_array = font_name_array;
 	application_font_names_array_size = size;
 }
 
 // FUNCTION: 0x47d7a0
-char **get_ui_system_font_names_array(void)
+wchar_t **get_ui_system_font_names_array(void)
 {
 	return application_font_names_array;
 }

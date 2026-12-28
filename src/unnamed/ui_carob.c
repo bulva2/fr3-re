@@ -6,6 +6,7 @@
 #include <inst3d.h>
 #include <3dsubobj.h>
 #include "../fr3/source/database/db_car.h"
+#include <3dobjid.h>
 #include <gd_funcs.h>
 #include <3dconstr.h>
 #include <obj505.h>
@@ -15,9 +16,6 @@
 
 extern char *car_livery_type_names[];
 extern char *car_wheel_names[];
-extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
-extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
-extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 
 void set_ui_car_sub_object_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible);
 
@@ -30,7 +28,7 @@ void set_ui_car_livery(int livery, DATABASE_CAR *car, OBJECT_3D_INSTANCE *instan
 	object_3d_id_number id = instance->scene_id;
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(id, car_livery_type_names[type]);
 
-	if (get_object_3d_scene_references_livery_id(id, livery_id))
+	if ((unsigned char)get_object_3d_scene_references_livery_id(id, livery_id))
 		set_object_3d_livery_id(instance, livery_id);
 	else
 		problem_log_printf("No livery %s for %s", car_livery_type_names[type], body->name);

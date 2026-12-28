@@ -5,13 +5,14 @@
 #include <playlist.h>
 #include <snd_init.h>
 #include <soundtrk.h>
+#include <stddef.h>
+#include <gd_funcs.h>
 
 #define MUSIC_PLAYLIST_SIZE 16
 #define MUSIC_GROUP_FRONTEND 2
 #define MUSIC_GROUP_INGAME 4
 #define MUSIC_GROUP_ALL -1
 
-extern int get_current_driver_profile_index(void);
 
 void soundtrack_frontend_finished_callback(void);
 void soundtrack_ingame_finished_callback(void);

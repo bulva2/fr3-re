@@ -26,6 +26,6 @@ extern ENTITY *get_default_director_camera(ENTITY *camera_en);
 extern VECTOR get_camera_blend_focus_position(ENTITY *camera_en);
 extern void initialise_camera_blend(ENTITY *camera_en);
 extern float get_camera_subjects_view_angle(ENTITY *camera_en);
-extern int get_camera_covers_sub_objects(ENTITY *camera_en, int *sub_objects, int number_of_sub_objects);
+extern int get_camera_covers_sub_objects(ENTITY *camera_en, struct CAMERA_DATA_STRUCT **cameras, int number_of_cameras);
 
 #endif

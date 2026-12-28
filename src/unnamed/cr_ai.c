@@ -17,7 +17,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define SESSION_DATA(en) ((SESSION_ENTITY *)(en)->data)
-#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
+#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 1))	/* the element of the track's list, its data follows */
 #define MAX_PLAYERS 2
 #define GAMEPLAY_TYPE_6 6
 #define GAMEPLAY_TYPE_7 7

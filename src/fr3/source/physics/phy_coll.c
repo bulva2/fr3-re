@@ -2304,7 +2304,7 @@ void start_car_vibration(RIGID_BODY *rb)
 {
 	if (rb->en->type == ENTITY_TYPE_CAR)
 	{
-		DATABASE_TRACK *track_data = (DATABASE_TRACK *)((LINKED_LIST_ELEMENT *)get_gameflow_current_track_element() + 1);
+		DATABASE_TRACK *track_data = (DATABASE_TRACK *)(get_gameflow_current_track_element() + 1);
 
 		if (track_data->track_group_type == 1 || track_data->track_group_type == 6)
 		{

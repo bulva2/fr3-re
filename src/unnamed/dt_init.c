@@ -17,18 +17,18 @@
 #include <obj3d.h>
 #include <dt_sub.h>
 #include <dt_parts.h>
+#include <3dconstr.h>
 
 #define CAMERA_POSITION_STEP 0.0025f
-#define MAX_POSITION_SUB_OBJECTS 128
+#define MAX_POSITION_CAMERAS 128
 
-extern int get_3d_scene_cameras_covering_point(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
 
 void create_director_sound_listener(ENTITY *director);
 void initialise_director_data(ENTITY *director);
 void create_director_cameras(ENTITY *director, int type);
 void initialise_director_cameras(ENTITY *director);
 void initialise_track_camera_coverage(ENTITY *director);
-void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolant, int *sub_objects, int number_of_sub_objects);
+void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolant, struct CAMERA_DATA_STRUCT **cameras, int number_of_cameras);
 void initialise_director_camera_order(ENTITY *director);
 void create_director_relay_timer(ENTITY *director);
 void create_director_timer(ENTITY *director);
@@ -131,7 +131,7 @@ void initialise_track_camera_coverage(ENTITY *director)
 	int object = get_track_objects_id();
 	float interpolant = 0.0f;
 	VECTOR position;
-	int sub_objects[MAX_POSITION_SUB_OBJECTS];
+	struct CAMERA_DATA_STRUCT *cameras[MAX_POSITION_CAMERAS];
 	float next;
 
 	while (1)
@@ -139,8 +139,8 @@ void initialise_track_camera_coverage(ENTITY *director)
 		int index = calc_current_vertex(interpolant, 0);
 
 		get_position_on_centre_line_from_param(interpolant, index, &position);
-		set_track_camera_coverage_at_interpolant(director, interpolant, sub_objects,
-			get_3d_scene_cameras_covering_point(object, -1, &position, sub_objects, MAX_POSITION_SUB_OBJECTS));
+		set_track_camera_coverage_at_interpolant(director, interpolant, cameras,
+			get_3d_scene_cameras_covering_point(object, -1, &position, cameras, MAX_POSITION_CAMERAS));
 		next = interpolant + CAMERA_POSITION_STEP;
 		if (interpolant == 1.0f)
 			break;
@@ -149,7 +149,7 @@ void initialise_track_camera_coverage(ENTITY *director)
 }
 
 // FUNCTION: 0x4e40e0
-void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolant, int *sub_objects, int number_of_sub_objects)
+void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolant, struct CAMERA_DATA_STRUCT **cameras, int number_of_cameras)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 
@@ -163,7 +163,7 @@ void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolan
 
 			if (sub_object)
 			{
-				if (get_camera_covers_sub_objects(camera, sub_objects, number_of_sub_objects) == 1)
+				if (get_camera_covers_sub_objects(camera, cameras, number_of_cameras) == 1)
 					set_camera_coverage_start(camera, interpolant);
 				else
 					set_camera_coverage_stop(camera, interpolant);

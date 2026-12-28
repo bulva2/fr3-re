@@ -8,7 +8,7 @@ extern int get_gameflow_gameplay_type(void);
 extern int get_gameflow_gameflow_type(void);
 extern int get_gameflow_race_state(void);
 extern void set_gameflow_race_state(int state);
-extern char *get_gameflow_current_track_element(void);
+extern struct LINKED_LIST_ELEMENT_STRUCT *get_gameflow_current_track_element(void);
 extern void end_race_intro(void);
 extern void end_race_outro_and_events(void);
 extern void initialise_game_events(void);

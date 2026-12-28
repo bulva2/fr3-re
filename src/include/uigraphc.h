@@ -13,6 +13,6 @@ extern void *get_car_livery_graphic(int car_id, int livery);
 extern void *get_enter_graphic(void);
 extern void *get_escape_graphic(void);
 extern void *get_key_c_graphic(void);
-extern void get_ribbon_graphic_filename(char *competition, char *filename, RGB_COLOUR *colour);
+extern void get_ribbon_graphic_filename(struct DATABASE_TRACK_STRUCT *track_data, char *filename, RGB_COLOUR *colour);
 
 #endif

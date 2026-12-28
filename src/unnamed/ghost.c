@@ -21,6 +21,7 @@
 #include <obj505.h>
 #include <3dconstr.h>
 #include <gameobj.h>
+#include <3dobjid.h>
 #include <vecmath.h>
 
 #define GAME_POOL_GHOST 0x26
@@ -32,12 +33,8 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
-#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
+#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 1))	/* the element of the track's list, its data follows */
 
-extern int validate_object_3d_id_number(object_3d_id_number id);
-extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
-extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
-extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);
 
 void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_id);
 void animate_ghost_hubs(ENTITY *en, int loop, float wheel_heading);
@@ -60,7 +57,7 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 	{
 		object_3d_id_number id = get_object_3d_id_from_name(*(int *)&body_data->database_id, body_data->object_3d_shape_name);
 
-		if (get_object_3d_scene_references_livery_id(id, livery_id))
+		if ((unsigned char)get_object_3d_scene_references_livery_id(id, livery_id))
 			set_object_3d_livery_id(inst3d_ghost, livery_id);
 		else
 			problem_log_printf("No livery %s while creating ghost", car_livery_type_names[livery]);

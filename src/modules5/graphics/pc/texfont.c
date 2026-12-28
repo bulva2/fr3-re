@@ -22,6 +22,7 @@
 #include <gdi.h>
 #include <texfont.h>
 #include <screen.h>
+#include <textscrn.h>
 #include <ui_sys.h>
 #include <line.h>
 #include <d3dstate.h>
@@ -78,7 +79,6 @@ extern int d3d_maximum_texture_height;							/* the largest texture */
 extern int d3d_maximum_texture_width;
 extern RGB_COLOUR current_font_colour;
 
-extern SCREEN *textscrn_stub_4244c0(SCREEN *screen);
 
 void draw_character(VERTEX *quad, float dx, float dy, RGB_COLOUR colour, RGB_COLOUR specular);
 void filter_image(unsigned char *dst, unsigned char *src, int width, int height, IMAGE_FILTER *filter);

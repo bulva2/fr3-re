@@ -191,6 +191,7 @@ void textscrn_stub_4244b0(void)
 }
 
 // FUNCTION: 0x4244c0
-void textscrn_stub_4244c0(void)
+SCREEN *textscrn_stub_4244c0(SCREEN *screen)
 {
+	return screen;
 }

@@ -5,12 +5,12 @@
 #include <fontsys.h>
 #include <texfont.h>
 #include <wstring.h>
+#include <initsys.h>
 #include <fontdata.h>
 
 #define NUMBER_OF_FONTS 6
 #define FONT_MEMORY_POOL 0x34
 
-extern void set_ui_system_font_names_array(wchar_t **font_name_array, int size);
 
 wchar_t *application_font_names[NUMBER_OF_FONTS] =
 {

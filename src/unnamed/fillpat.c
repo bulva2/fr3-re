@@ -2,9 +2,9 @@
 
 #include <string.h>
 #include <screens.h>
+#include <pixel.h>
 
 extern void *active_screen;
-extern unsigned short get_screen_pixel_from_colour(int colour);
 
 unsigned int fill_pattern[32] = {0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555};
 
@@ -15,7 +15,7 @@ void set_fill_pattern(unsigned int *pattern)
 }
 
 // FUNCTION: 0x40f3d0
-void fill_pattern_rectangle(int x1, int y1, int x2, int y2, int colour)
+void fill_pattern_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour)
 {
 	char *row = get_screen_data(active_screen);
 	int pitch = get_screen_pitch(active_screen);
@@ -39,7 +39,7 @@ void fill_pattern_rectangle(int x1, int y1, int x2, int y2, int colour)
 	}
 	else
 	{
-		int pixel = get_screen_pixel_from_colour(colour);
+		int pixel = (unsigned short)get_screen_pixel_from_colour(colour);
 		int y;
 
 		for (y = y1; y < y2; y++)

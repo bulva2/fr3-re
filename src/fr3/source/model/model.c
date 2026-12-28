@@ -18,6 +18,7 @@
 #include "../database/database.h"
 #include "../database/car_parts.h"
 #include "../database/db_car.h"
+#include <gameflow.h>
 #include "../database/db_brake.h"
 #include "../database/db_ctrl.h"
 #include "../database/surface.h"
@@ -91,7 +92,6 @@ extern int texture_surface_types[];							/* the surface type of each texture */
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
 extern int get_gameflow_gameflow_type(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
 extern float game_delta_time;
 
 /* Tuning. */

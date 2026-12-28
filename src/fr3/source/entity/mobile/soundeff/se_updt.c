@@ -5,6 +5,7 @@
 #include <debug.h>
 #include <soundsys.h>
 #include <soundeff.h>
+#include <trackdb.h>
 
 // FUNCTION: 0x4dbf10
 void update_sound_effect_entity_fn(ENTITY *en)
@@ -111,14 +112,14 @@ void update_animated_sounds(ENTITY *en)
 		{
 			SOUND_EFFECT_SAMPLE *sample = (SOUND_EFFECT_SAMPLE *)(element + 1);
 			int index = sample->animated_sound->object_index;
-			TRACK_OBJECT *object = objects[index].object;
+			OBJECT_3D_INSTANCE *instance = objects[index].instance;
 			VECTOR position;
 			int loop;
 
-			position.x = object->position.x;
-			position.y = object->position.y;
-			position.z = object->position.z;
-			position.w = object->position.w;
+			position.x = instance->vp.position.x;
+			position.y = instance->vp.position.y;
+			position.z = instance->vp.position.z;
+			position.w = instance->vp.position.w;
 			for (loop = 0; loop < MAX_SOUND_EFFECT_LISTENERS; loop++)
 			{
 				if (sample->groups[loop])

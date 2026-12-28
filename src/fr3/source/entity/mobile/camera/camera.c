@@ -689,17 +689,17 @@ void set_camera_render_target_view_angle(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d6250
-int get_camera_covers_sub_objects(ENTITY *camera_en, int *sub_objects, int number_of_sub_objects)
+int get_camera_covers_sub_objects(ENTITY *camera_en, struct CAMERA_DATA_STRUCT **cameras, int number_of_cameras)
 {
 	int loop;
 	int result = 0;
-	int sub_object = (int)((CAMERA_ENTITY *)camera_en->data)->camera_data;
+	struct CAMERA_DATA_STRUCT *camera_data = ((CAMERA_ENTITY *)camera_en->data)->camera_data;
 
-	if (sub_object)
+	if (camera_data)
 	{
-		for (loop = 0; loop < number_of_sub_objects; loop++)
+		for (loop = 0; loop < number_of_cameras; loop++)
 		{
-			if (sub_object == sub_objects[loop])
+			if (camera_data == cameras[loop])
 				result = 1;
 		}
 	}

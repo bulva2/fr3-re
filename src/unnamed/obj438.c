@@ -5,12 +5,12 @@
 #include <ent_data.h>
 #include <linklist.h>
 #include <db_track.h>
+#include <gameflow.h>
 #include <gd_funcs.h>
 #include <replay.h>
 #include "../fr3/source/database/db_car.h"
 #include <hscore.h>
 
-extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
 
 // FUNCTION: 0x4ec8b0
 void insert_session_lap_times_into_highscores(ENTITY *session)

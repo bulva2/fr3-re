@@ -10,6 +10,7 @@
 #include <gf_extrn.h>
 #include <ui_object.h>
 #include <ui_sys.h>
+#include <gd_funcs.h>
 #include <translat.h>
 #include <ui_inter.h>
 #include <ui_scrns.h>
@@ -46,10 +47,6 @@ typedef struct
 	int minimum_opponents;
 } RACE_OPTIONS;
 
-extern int get_current_driver_profile_index(void);
-extern void set_driver_profile_multiplayer_catchup_flag(int profile, int value);
-extern unsigned char get_driver_profile_multiplayer_catchup_flag(int profile);
-extern int get_game_skill_level(void);
 
 void race_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void race_options_update(void);
@@ -134,7 +131,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		int game_type = get_gameflow_gameflow_type();
 
-		race_options.catch_up = get_driver_profile_multiplayer_catchup_flag(get_current_driver_profile_index());
+		race_options.catch_up = (unsigned char)get_driver_profile_multiplayer_catchup_flag(get_current_driver_profile_index());
 		if (game_type == 3)
 		{
 			fn_set_ui_object_drawable[race_option_buttons[RACE_OPTION_CATCH_UP]->type](race_option_buttons[RACE_OPTION_CATCH_UP], 1);

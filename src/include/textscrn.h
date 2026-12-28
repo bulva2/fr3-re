@@ -7,6 +7,6 @@
 extern void restore_texture_screen(SCREEN *screen);
 extern void initialise_texture_screen(SCREEN *screen, int width, int height, int format_index, int levels, int render_target);
 extern void initialise_cube_map_texture_screen(SCREEN *screen, int size, int format_index, int levels, int render_target);
-extern void textscrn_stub_4244c0(void);
+extern SCREEN *textscrn_stub_4244c0(SCREEN *screen);
 
 #endif

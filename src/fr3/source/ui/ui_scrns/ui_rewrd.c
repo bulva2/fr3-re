@@ -19,6 +19,7 @@
 #include <ui_3d.h>
 #include <ui_sys.h>
 #include <ui_inter.h>
+#include <uigraphc.h>
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
@@ -43,7 +44,6 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern int main_screen;
-extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 
 void rewards_notify_function(UI_OBJECT *obj, int arg);
 void rewards_loaded_time_function(UI_OBJECT *obj, int arg);

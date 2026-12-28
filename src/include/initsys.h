@@ -2,13 +2,14 @@
 #ifndef INITSYS_H
 #define INITSYS_H
 
+#include <stddef.h>
 #include <dinput.h>
 #include <texgraph.h>
 #include <windows.h>
 
 extern void initialise_ui_system(int num_ui_objects);
 extern void deinitialise_ui_system(void);
-extern void set_ui_system_font_names_array(char **font_name_array, int size);
+extern void set_ui_system_font_names_array(wchar_t **font_name_array, int size);
 extern void initialise_floating_point(void);
 extern void set_fpu_precision_53(void);
 extern void reset_sound_bank_system(void);

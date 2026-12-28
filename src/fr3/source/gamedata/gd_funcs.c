@@ -22,6 +22,7 @@
 #include <joystick.h>
 #include <netgame.h>
 #include <controls.h>
+#include <gf_funcs.h>
 #include <gameflow.h>
 #include <hscore.h>
 #include <competit.h>
@@ -50,9 +51,6 @@ typedef struct ONLINE_STANDING_STRUCT
 
 extern void add_unlocking_list_to_save_list(void);
 extern int get_number_of_competitions(void);
-extern int get_gameflow_ford_racing_type(void);
-extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
-extern int *get_gameflow_race_results_ptr(void);
 
 int game_data_initialised = 0;
 
@@ -1431,7 +1429,7 @@ int check_result_improved(void)
 
 	if (get_gameflow_ford_racing_type() == 2)
 	{
-		if (*get_gameflow_race_results_ptr())
+		if (get_gameflow_race_results_ptr()->player_won)
 		{
 			int skill_level = get_driver_profile_skill_level();
 

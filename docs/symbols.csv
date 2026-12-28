@@ -8638,8 +8638,8 @@ address,name,kind,first seen
 0x0089c340,_unread_particle_table,data,src\modules5\effects\partemit.c
 0x0089c4c0,_create_particle_count,data,src\modules5\effects\partemit.c
 0x0089c4c4,_particle_anim_functions,data,src\modules5\effects\partemit.c
-0x0089c4f0,_number_of_free_elements,data,src\unnamed\at46ec90.c
-0x0089c4f4,_free_elements,data,src\unnamed\at46ec90.c
+0x0089c4f0,_number_of_free_particles,data,src\unnamed\at46ec90.c
+0x0089c4f4,_free_particles,data,src\unnamed\at46ec90.c
 0x0089c500,_car_light_array,data,src\modules5\effects\flares.c
 0x0089f500,_flare_count,data,src\modules5\effects\flares.c
 0x0089f510,_tyremarks,data,src\unnamed\tyremark.c

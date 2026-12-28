@@ -440,7 +440,7 @@ float get_surface_type_wetness(int index)
 // FUNCTION: 0x523960
 SURFACE_STRUCT *get_current_track_surface_info_data(void)
 {
-	return get_database_track_surface_info_data(*(int *)(get_gameflow_current_track_element() + 0x64));
+	return get_database_track_surface_info_data(((DATABASE_TRACK *)(get_gameflow_current_track_element() + 1))->default_track_surface);
 }
 
 // FUNCTION: 0x523970

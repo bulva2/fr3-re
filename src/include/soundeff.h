@@ -72,20 +72,6 @@ typedef struct
 	SOUND_ID sound;
 } SOUND_EFFECT_SAMPLE;
 
-/* An animating object of the track (0x45e6a0, not decompiled yet). */
-typedef struct
-{
-	char data_0[0x40];
-	VECTOR position;
-} TRACK_OBJECT;
-
-typedef struct
-{
-	int type;
-	TRACK_OBJECT *object;
-	char data_8[0x20];
-} TRACK_ANIMATING_OBJECT;
-
 /* soundeff.c */
 extern void play_sound_effect_samples(ENTITY *en);
 extern void play_sound_effect_sample(SOUND_EFFECT_SAMPLE *sample, int listener, int sub_type);
@@ -140,7 +126,6 @@ extern void update_reverb_ranges(ENTITY *en);
 
 /* not decompiled yet */
 extern int get_track_number_of_animating_objects(void);
-extern TRACK_ANIMATING_OBJECT *get_track_animating_objects(void);
 extern char *get_gameflow_track_name(void);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void director_sound_stub_4e4cd0(ENTITY *director, int active);

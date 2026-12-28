@@ -13,6 +13,7 @@
 #include <gd_funcs.h>
 #include <carbase.h>
 #include <texgraph.h>
+#include <db_track.h>
 
 #define SHARED_GRAPHICS_POOL 0x38
 #define CAR_GRAPHICS_POOL 0x46
@@ -158,9 +159,9 @@ void *get_key_c_graphic(void)
 
 /* The file name of a competition's ribbon, and white to draw it with. */
 // FUNCTION: 0x4a5260
-void get_ribbon_graphic_filename(char *competition, char *filename, RGB_COLOUR *colour)
+void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour)
 {
-	safe_sprintf(filename, 128, "GRAPHICS\\GAME\\RIBBONS\\%s.PSD", competition + 0x15);
+	safe_sprintf(filename, 128, "GRAPHICS\\GAME\\RIBBONS\\%s.PSD", track_data->icon_filename);
 	colour->r = 255;
 	colour->g = 255;
 	colour->b = 255;

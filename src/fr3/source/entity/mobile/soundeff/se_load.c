@@ -9,6 +9,7 @@
 #include <db_track.h>
 #include <soundsys.h>
 #include <soundeff.h>
+#include <trackdb.h>
 
 extern char *track_animating_object_type_names[];
 

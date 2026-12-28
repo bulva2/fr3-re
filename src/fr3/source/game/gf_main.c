@@ -42,6 +42,7 @@
 #include <vibrate.h>
 #include <netmem.h>
 #include <db_body.h>
+#include <trackdb.h>
 #include <databass.h>
 #include <bodylist.h>
 #include <appnet.h>
@@ -64,8 +65,6 @@
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern int get_track_database_id(void);
-extern void preload_track_texture_lists(void);
 
 void create_session_sound_effect_entities(ENTITY *session);
 void initialise_3d_object_data(RACE_PARTICIPANT *participant);
