@@ -142,6 +142,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | trackele.c `get_3d_ground_last_elevation_vertex_colour` (0x466f60) | 139 instructions, slots and some registers | FR2's structure with a single return: `if (cache->object && cache->surface) { ...; if (geometry->flags & GEOMETRY_HAS_COLOURS) { ... } } return vertex_colour;`, which gives `vertex_colour` one use less than the colours. In all three sections the three colours are read before the interpolant, and the clamped values have locals of their own (`red_limited = CLAMP(red, 0.0f, 255.0f);`). The scopes come from a search (`source uncertain`) |
 | 3dclip.c `insert_hither_specular_vertex`, `insert_yonder_specular_vertex` (0x44a220, 0x44a710) | 94 instructions each; two 8-byte slots for the conversion temps in the wrong places | as their plain twins: the start value first in x, y, u, v and `t` assigned in the body. Then `fog_value = fog_delta * t + fog;` without the `(float)` the others have, `product = vertex->y * vertex->q; vertex->j -= product;`, and the additions of the bias spread between the other lines. The last three are `source uncertain`: they decide the order of the temps, and a regular order doesn't match |
 | trackele.c `get_3d_ground_elevation` (0x4676f0) | 29 instructions: slots, and `x_step`/`z_step` in each other's registers | all locals of the triangle part at function scope except `quadtree`, a new declaration order, and one more use of `colours` that leaves no code. Only a dead `colours = NULL;` right before its assignment gives that (`source uncertain`): in the declaration, or at any of 60 other places, it doesn't match |
+| physics.c `initialise_rigid_body` (0x4fb640) | 3 instructions, one register tie in the first loop; some 60,000 variants | the cause is far away, in the `RIGID_BODY_TYPE_SPHERE` case: the compiler's block must end after the 17th of the loop's 32 stores (point 4's `x`), and there alone (all other places tried). Now a comma statement that runs over into the next point (`source uncertain`). Probably the original has plain statements, and the 75-instruction limit falls there because something before it counts differently; one macro or four plain statements per point, in all 256 combinations, don't give it |
 
 ## BSS layout model (Watcom C front end)
 
@@ -262,24 +263,13 @@ The two open functions have every instruction right and only stack slots wrong (
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-## New files of Dec 27 2026: what is still open (3 functions)
+## New files of Dec 27 2026: what is still open (2 functions)
 
 In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
 create_font and 3dobjdb.c's loader came after most of these had been given up.
 
-### physics.c (object 515, 0x4f9e30-0x501a94): 46/48
+### physics.c (object 515, 0x4f9e30-0x501a94): 47/48
 
-- **`initialise_rigid_body`** 0x4fb640 (5,751 bytes): 3. One register tie: `position_cm[depth_loop].z = pos.z` in the first loop is `mov ebx,[eax+2c] ... mov [ecx+ebx+588]` in the original and goes through `lea ebx,[eax+ecx]` in ours
-  (2 bytes longer, inside the padding). In the allocator's fourth pass the sum has to come before the pointer, both with savings 40. A model of all four passes says: one entry fewer among the constants and named locals, or in the point loop's blocks.
-  A later model of the passes (ref/irb/sim.py) says what would fix it: 2 more entries between the copies of `.z` and `.w`, 4 between `.y` and `.z`, or 7 in the `get_3d_ground_elevation` line, so something there leaves no code. Declaration order,
-  scopes and the choice of loop counters (1,800 variants) don't touch this tie.
-  Also without any effect on it (Dec 27 2026, ref/irb/e1.py and e2.py): an empty `if`, a doubled statement, `0` for `0.0f`, vector macros split or joined, and swapped neighbours at every plain statement of the function (896 variants), and
-  5,352 random combinations of 1 to 7 of these (without the swaps). None got below the current 3 instructions.
-  Ruled out: about 13,000 variants (scopes, orders, one local per case, `?:` for the axle, struct locals, dead statements at every place, all groupings of the two switches, spellings of the copy).
-  Evening of Dec 27 2026, about 30,000 more compiles without a match: block cuts at and inside every statement, loop and index forms, counter types, counters shared among the 8 loops (2,520), pointer locals (`COLLISION_POINT`, `WHEEL_DATA`,
-  `VECTOR`) in the last inner loop and the point loop, each vector statement in its own form (1,800), and random combinations of the ten changes that move the ties (5,760).
-  Clue (compiled): with `VECTOR_COPY` as four statements and `VECTOR_SET`/`VECTOR_ADD` as one, leaving out any one of the five zero stores in the last inner loop puts every tie right; only that store is missing then, and the original has all five.
-  Lead (model only): the ties also come right with exactly 5 entries fewer among the last 79 of the allocator's first list, mostly the loops' hoisted constants. So look for loop spellings that hoist five constants fewer.
 - **`calculate_friction`** 0x4ffc40 (4,032 bytes): 360, slots only. The version in src was chosen for its length, which the functions behind it need. The numbers of references agree with the original's order for every variable; what is
   left is the order inside groups of equal ones (20 to 23 displaced of 69). In the original `static_z_fmax` and `force` have the first two slots, and the unused temp of `-side` the one behind.
   A model of the slot sort (ref/climb2, checked against 40 compiles without an error) says: with FR2's scopes the instructions come out right and every variable's number of references fits, but no declaration order does (21 or more
