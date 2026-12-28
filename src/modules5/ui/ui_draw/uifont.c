@@ -102,6 +102,7 @@ int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2)
 		float tab_width = fn_get_ui_object_tab_width[obj->type](obj) * fn_get_ui_object_x_size[obj->type](obj);
 
 		ok = get_text_tab_limited_sub_string(sub_string, text_ptr, &next_string);
+
 		while (ok)
 		{
 			draw_rotated_scaled_text(sub_string, x, y, text_render_mode, x, y, angle, x_origin, y_origin, font_size);
@@ -148,6 +149,7 @@ int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2)
 		}
 
 		ok = get_text_width_limited_sub_string(sub_string, text_ptr, max_width, &next_string);
+
 		while (ok)
 		{
 			get_text_position(obj, &x, 0, x1, y1, x2, y2, sub_string, justify_type, angle, &x_origin, &y_origin, font_size);
@@ -483,5 +485,6 @@ int get_text_line_count(wchar_t *text, float x_size)
 		line_count++;
 		ok = get_text_width_limited_sub_string(sub_string, next_string, x_size, &next_string);
 	}
+
 	return line_count;
 }

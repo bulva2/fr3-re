@@ -238,6 +238,7 @@ void load_track_particle_effects(char *filename)
 #line 395 "\modules5\track\trackpt.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Failed to load track particle effect file \"%s\"", filename);
 	}
+
 	while (sgets(line, MAX_LINE_LENGTH, file))
 	{
 		unsigned int loop;
@@ -248,8 +249,10 @@ void load_track_particle_effects(char *filename)
 		if (text)
 			*text = 0;
 		text = line;
+
 		while (*text == '\t')
 			text++;
+
 		safe_strcpy(buffer, MAX_LINE_LENGTH, text);
 		safe_strcpy(line, MAX_LINE_LENGTH, buffer);
 		text = strstr(line, "//");
@@ -273,6 +276,7 @@ void load_track_particle_effects(char *filename)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("ERROR IN PARTICLE EFFECT SCRIPT (%s:%d) - Unknown command", filename, track_particle_line_number);
 		}
 	}
+
 	safe_memory_file_close(track_particle_memory_pool, file);
 }
 

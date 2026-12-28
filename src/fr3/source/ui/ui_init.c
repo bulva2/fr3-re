@@ -275,6 +275,7 @@ static void select_up_ui_object(EVENT *ev)
 	while (next_obj && next_obj != selected_object
 		&& (!fn_get_ui_object_drawable[next_obj->type](next_obj) || fn_get_ui_object_disabled[next_obj->type](next_obj)))
 		next_obj = fn_get_ui_object_up_connection[next_obj->type](next_obj);
+
 	if (next_obj && next_obj != selected_object)
 	{
 		set_ui_selected_object(next_obj);
@@ -303,6 +304,7 @@ static void select_down_ui_object(EVENT *ev)
 	while (next_obj && next_obj != selected_object
 		&& (!fn_get_ui_object_drawable[next_obj->type](next_obj) || fn_get_ui_object_disabled[next_obj->type](next_obj)))
 		next_obj = fn_get_ui_object_down_connection[next_obj->type](next_obj);
+
 	if (next_obj && next_obj != selected_object)
 	{
 		set_ui_selected_object(next_obj);
@@ -331,6 +333,7 @@ static void select_left_ui_object(EVENT *ev)
 	while (next_obj && next_obj != selected_object
 		&& (!fn_get_ui_object_drawable[next_obj->type](next_obj) || fn_get_ui_object_disabled[next_obj->type](next_obj)))
 		next_obj = fn_get_ui_object_left_connection[next_obj->type](next_obj);
+
 	if (next_obj && next_obj != selected_object)
 	{
 		set_ui_selected_object(next_obj);
@@ -359,6 +362,7 @@ static void select_right_ui_object(EVENT *ev)
 	while (next_obj && next_obj != selected_object
 		&& (!fn_get_ui_object_drawable[next_obj->type](next_obj) || fn_get_ui_object_disabled[next_obj->type](next_obj)))
 		next_obj = fn_get_ui_object_right_connection[next_obj->type](next_obj);
+
 	if (next_obj && next_obj != selected_object)
 	{
 		set_ui_selected_object(next_obj);

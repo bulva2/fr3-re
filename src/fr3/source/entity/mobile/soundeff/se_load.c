@@ -112,6 +112,7 @@ int load_sound_effect_file(ENTITY *en, char *filename)
 				break;
 		}
 	}
+
 	close_tag_memory_file(pool, file_ptr);
 	return errors;
 }

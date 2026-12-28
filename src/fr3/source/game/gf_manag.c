@@ -192,11 +192,13 @@ void gameflow_manager(void)
 				enable_all_physics();
 				exit_race_to_frontend();
 				screen = get_ui_screen_stack_head();
+
 				while (screen)
 				{
 					pop_ui_screen(1);
 					screen = get_ui_screen_stack_head();
 				}
+
 				update_gameflow_current_stage(GAMEFLOW_STAGE_RACE_EXIT, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 			}
 			break;
@@ -1184,6 +1186,7 @@ void get_theme_challenge_results(int theme, int *number_of_challenges, int *numb
 		}
 		element = element->next;
 	}
+
 	*number_of_challenges = number;
 	*number_won = won;
 }

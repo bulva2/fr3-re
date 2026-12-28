@@ -498,6 +498,7 @@ void set_competition_details_rewards(int type, DATABASE_COMPETITION *competition
 		count = 0;
 		reward = get_next_goal_reward(objective, 0, goal, 0);
 		new_line = 0;
+
 		while (reward)
 		{
 			if (new_line)
@@ -559,6 +560,7 @@ void set_competition_details_rewards(int type, DATABASE_COMPETITION *competition
 
 			reward = get_next_goal_reward(objective, reward, goal, 0);
 		}
+
 		if (!count)
 			safe_swprintf(text, 256, L"%s", get_text(0x1d2));
 	}

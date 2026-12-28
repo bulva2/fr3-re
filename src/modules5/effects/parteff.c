@@ -146,14 +146,17 @@ void load_particle_effect_include_file(char *filename)
 #line 218 "\modules5\effects\parteff.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Failed to load particle effect file \"%s\"", filename);
 	}
+
 	while (sgets(line, MAX_LINE_LENGTH, file))
 	{
 		text = strchr(line, '\n');
 		if (text)
 			*text = 0;
 		text = line;
+
 		while (*text == '\t')
 			text++;
+
 		safe_strcpy(buffer, MAX_LINE_LENGTH, text);
 		safe_strcpy(line, MAX_LINE_LENGTH, buffer);
 		text = strstr(line, "//");
@@ -168,6 +171,7 @@ void load_particle_effect_include_file(char *filename)
 			load_particle_effect_file(path);
 		}
 	}
+
 	safe_memory_file_close(particle_mem_pool, file);
 }
 
@@ -192,6 +196,7 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 #line 331 "\modules5\effects\parteff.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Failed to load particle effect file \"%s\"", filename);
 	}
+
 	while (sgets(line, MAX_LINE_LENGTH, file))
 	{
 		int loop;
@@ -201,8 +206,10 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 		if (text)
 			*text = 0;
 		text = line;
+
 		while (*text == '\t')
 			text++;
+
 		safe_strcpy(buffer, MAX_LINE_LENGTH, text);
 		safe_strcpy(line, MAX_LINE_LENGTH, buffer);
 		text = strstr(line, "//");
@@ -226,6 +233,7 @@ PARTICLE_TYPE load_particle_effect_file(char *filename)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("ERROR IN PARTICLE EFFECT SCRIPT (%s:%d) - Unknown command", particle_effect_file_name, particle_effect_line_number);
 		}
 	}
+
 	safe_memory_file_close(particle_mem_pool, file);
 
 	for (property = 0; property < number_of_particle_effect_properties; property++)
@@ -324,6 +332,7 @@ static void start_colour_command(char *text)
 	particle_effects[number_of_particle_effects].start_colour[0].g = green;
 	particle_effects[number_of_particle_effects].start_colour[0].b = blue;
 	particle_effects[number_of_particle_effects].start_colour[0].a = alpha;
+
 	while ((value = strchr(value, ':')) != NULL)
 	{
 		value++;
@@ -334,6 +343,7 @@ static void start_colour_command(char *text)
 		particle_effects[number_of_particle_effects].start_colour[number].a = alpha;
 		number++;
 	}
+
 	if (particle_effects[number_of_particle_effects].number_of_colours && number != particle_effects[number_of_particle_effects].number_of_colours)
 	{
 #line 575 "\modules5\effects\parteff.c"
@@ -358,6 +368,7 @@ static void end_colour_command(char *text)
 	particle_effects[number_of_particle_effects].end_colour[0].g = green;
 	particle_effects[number_of_particle_effects].end_colour[0].b = blue;
 	particle_effects[number_of_particle_effects].end_colour[0].a = alpha;
+
 	while ((value = strchr(value, ':')) != NULL)
 	{
 		value++;
@@ -368,6 +379,7 @@ static void end_colour_command(char *text)
 		particle_effects[number_of_particle_effects].end_colour[number].a = alpha;
 		number++;
 	}
+
 	if (particle_effects[number_of_particle_effects].number_of_colours && number != particle_effects[number_of_particle_effects].number_of_colours)
 	{
 #line 633 "\modules5\effects\parteff.c"
@@ -384,11 +396,13 @@ static void start_size_command(char *text)
 	int number = 1;
 
 	sscanf(text, "(%f)", &particle_effects[number_of_particle_effects].start_size[0]);
+
 	while ((value = strchr(value, ':')) != NULL)
 	{
 		value++;
 		sscanf(value, "(%f)", &particle_effects[number_of_particle_effects].start_size[number++]);
 	}
+
 	if (particle_effects[number_of_particle_effects].number_of_sizes && number != particle_effects[number_of_particle_effects].number_of_sizes)
 	{
 #line 674 "\modules5\effects\parteff.c"
@@ -405,11 +419,13 @@ static void end_size_command(char *text)
 	int number = 1;
 
 	sscanf(text, "(%f)", &particle_effects[number_of_particle_effects].end_size[0]);
+
 	while ((value = strchr(value, ':')) != NULL)
 	{
 		value++;
 		sscanf(value, "(%f)", &particle_effects[number_of_particle_effects].end_size[number++]);
 	}
+
 	if (particle_effects[number_of_particle_effects].number_of_sizes && number != particle_effects[number_of_particle_effects].number_of_sizes)
 	{
 #line 715 "\modules5\effects\parteff.c"
@@ -428,6 +444,7 @@ static void life_command(char *text)
 	sscanf(text, "(%f)", &particle_effects[number_of_particle_effects].life[0]);
 	particle_effects[number_of_particle_effects].inverse_life[0] = 1.0f / particle_effects[number_of_particle_effects].life[0];
 	number = 1;
+
 	while ((value = strchr(value, ':')) != NULL)
 	{
 		value++;
@@ -435,6 +452,7 @@ static void life_command(char *text)
 		particle_effects[number_of_particle_effects].inverse_life[number] = 1.0f / particle_effects[number_of_particle_effects].life[number];
 		number++;
 	}
+
 	particle_effects[number_of_particle_effects].number_of_lives = number;
 	particle_effect_properties.life = 1;
 }

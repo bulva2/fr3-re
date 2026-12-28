@@ -47,6 +47,7 @@ void load_ui_graphics(void)
 		number_of_cars * sizeof(CAR_LIVERY_GRAPHICS), 0);
 	memset(car_livery_graphics, 0, number_of_cars * sizeof(CAR_LIVERY_GRAPHICS));
 	car_matrix_collection = create_texture_graphic_collection(pool, "GRAPHICS\\GAME\\MATRIX\\GRAPHICS", 1, 1);
+
 	while (element)
 	{
 		DATABASE_CAR *car = ELEMENT_DATA(element);
@@ -60,6 +61,7 @@ void load_ui_graphics(void)
 
 		element = element->next;
 	}
+
 	set_texture_graphic_load_enabled(0);
 	read_ui_script_file("ui\\graphics.ui");
 	read_ui_script_file("ui\\netbkg.ui");

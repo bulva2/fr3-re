@@ -52,6 +52,7 @@ int report_entities_in_use(void)
 
 		while (en)
 			en = en->succ;
+
 		return 1;
 	}
 	return 0;

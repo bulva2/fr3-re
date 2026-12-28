@@ -163,6 +163,7 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 		current_parent_index = 0;
 		current_object = 0;
 		eof = 0;
+
 		while (!eof)
 		{
 			tag = get_next_file_tag(&tag_file, 5);
@@ -656,6 +657,7 @@ UI_OBJECT *read_ui_designer_script_file(char *filename, UI_OBJECT *main_parent_o
 				}
 			}
 		}
+
 		safe_memory_file_close(ui_memory_pool, tag_file.file);
 	}
 	else
@@ -697,5 +699,6 @@ int get_file_line_number(TAG_MEMORY_FILE *file)
 			line++;
 		ptr++;
 	}
+
 	return line;
 }

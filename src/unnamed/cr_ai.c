@@ -163,6 +163,7 @@ void calculate_ai_car_catchup_values(void)
 	fade_min = 0.0f;
 	fade_range = 0.0f;
 	car_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);
+
 	while (car_en)
 	{
 		float skill;
@@ -177,10 +178,12 @@ void calculate_ai_car_catchup_values(void)
 		fade_range = fade_range * skill + SESSION_DATA(session_en)->difficulty[1][7];
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
+
 	car_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);
 	get_gameflow_gameplay_type();
 	minimum_interpolant = FLT_MAX;
 	maximum_interpolant = -10000.0f;
+
 	while (car_en)
 	{
 		control_type = CAR_DATA(car_en)->control_type;
@@ -201,6 +204,7 @@ void calculate_ai_car_catchup_values(void)
 		}
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
+
 	if (player_count > 0)
 		average_player_interpolant /= player_count;
 	else
@@ -214,6 +218,7 @@ void calculate_ai_car_catchup_values(void)
 	else
 		target_interpolant = average_ai_interpolant;
 	car_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);
+
 	while (car_en)
 	{
 		float value;

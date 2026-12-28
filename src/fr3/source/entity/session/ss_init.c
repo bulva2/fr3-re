@@ -46,6 +46,7 @@ void initialise_session_data(ENTITY *session_en, int number_of_players, int car_
 	else
 		((SESSION_ENTITY *)session_en->data)->difficulty_level = 2;
 	tag_file_ptr = load_game_tag_memory_file(0x2b, "gamedata", 0, application_file_tags, 0x16b);
+
 	while (1)
 	{
 		int tag = get_next_file_tag(tag_file_ptr, 2);

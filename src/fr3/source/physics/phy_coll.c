@@ -843,6 +843,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 		list_element = test_list->first_element;
 	else
 		list_element = current_element->next;
+
 	while (list_element)
 	{
 		RIGID_BODY *test_rb;
@@ -923,6 +924,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 				}
 				current_loop = 0;
 				current_sphere_data = current_rb_data->collision_sphere_list;
+
 				while (current_sphere_data)
 				{
 					COLLISION_SPHERE *test_sphere_data;
@@ -931,6 +933,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 					current_sphere.radius = current_rb_data->collision_spheres[current_loop].w;
 					test_loop = 0;
 					test_sphere_data = test_rb_data->collision_sphere_list;
+
 					while (test_sphere_data)
 					{
 						COLLISION_SPHERE test_sphere;
@@ -967,6 +970,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 						test_sphere_data = test_sphere_data->next;
 						test_loop++;
 					}
+
 					current_sphere_data = current_sphere_data->next;
 					current_loop++;
 				}
@@ -981,6 +985,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 		}
 		list_element = list_element->next;
 	}
+
 	if (current_rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)current_rb->en->data)->control_type == CONTROL_TYPE_NETWORK)
 	{
 		copy_matrix(current_rb->attitude, &current_attitude);
@@ -1312,6 +1317,7 @@ void collision_check_rigid_body_wall(RIGID_BODY *rb, float delta_time)
 			physics_set_collision_type(rb, rb->position, &collision_point, 0, dot, COLLISION_TYPE_NEAR_WALL);
 			sphere_loop = 0;
 			sphere = rb_data->collision_sphere_list;
+
 			while (sphere)
 			{
 				VECTOR sphere_position;
@@ -1705,6 +1711,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 			en = fn_get_entity_first_child[obstacle_en->type][LIST_TYPE_FRAGMENT](obstacle_en, LIST_TYPE_FRAGMENT);
 			if (!en)
 				en = fn_get_entity_parent[obstacle_en->type][LIST_TYPE_FRAGMENT](obstacle_en, LIST_TYPE_FRAGMENT);
+
 			while (en)
 			{
 				((OBSTACLE_ENTITY *)en->data)->collided = 1;
@@ -1774,6 +1781,7 @@ void check_cars_with_bonuses(void)
 	if (!get_track_entity())
 		return;
 	bonus_en = fn_get_entity_first_child[get_track_entity()->type][LIST_TYPE_BONUS](get_track_entity(), LIST_TYPE_BONUS);
+
 	while (bonus_en)
 	{
 		raw = bonus_en->data;
@@ -1790,6 +1798,7 @@ void check_cars_with_bonuses(void)
 			for (list = 0; list < NUMBER_OF_RIGID_BODY_LISTS; list++)
 			{
 				list_element = get_rigid_body_list(list)->first_element;
+
 				while (list_element)
 				{
 					current_rb = (RIGID_BODY *)(list_element + 1);
@@ -1804,6 +1813,7 @@ void check_cars_with_bonuses(void)
 							if (!current_rb_data->collision_spheres_valid)
 								calculate_collision_spheres(current_rb_data, current_rb->attitude, current_rb->position);
 							bonus_sphere = bonus_body->collision_sphere_list;
+
 							while (bonus_sphere)
 							{
 								scale = &((BONUS_ENTITY *)bonus_en->data)->scale;
@@ -1813,6 +1823,7 @@ void check_cars_with_bonuses(void)
 								test_sphere.radius = bonus_sphere->radius * scale->w;
 								loop = 0;
 								current_rb_sphere = current_rb_data->collision_sphere_list;
+
 								while (current_rb_sphere)
 								{
 									VECTOR_COPY(current_sphere.position, current_rb_data->collision_spheres[loop]);
@@ -1833,6 +1844,7 @@ void check_cars_with_bonuses(void)
 									loop++;
 									current_rb_sphere = current_rb_sphere->next;
 								}
+
 								bonus_sphere = bonus_sphere->next;
 							}
 						}
@@ -2116,6 +2128,7 @@ void calculate_collision_spheres(CAR_STATE *rb_data, VIEWPOINT *attitude, VECTOR
 	int loop = 0;
 
 	rb_data->collision_spheres_valid = 1;
+
 	while (sphere)
 	{
 		VECTOR sphere_position;

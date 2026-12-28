@@ -37,6 +37,7 @@ void display_boot_screen(TEXTURE_GRAPHIC_COLLECTION *directory, char *name)
 	time = 0.0f;
 	initialise_timer();
 	finished = 0;
+
 	do
 	{
 		time += frame_time;
@@ -64,6 +65,7 @@ void display_boot_screen(TEXTURE_GRAPHIC_COLLECTION *directory, char *name)
 		update_frame_time();
 	}
 	while (!finished);
+
 	destroy_texture_graphic(graphic);
 }
 
@@ -75,6 +77,7 @@ void wait_boot_screen(float minimum_time, float maximum_time)
 	boot_screen_skipped = 0;
 	push_events(set_boot_screen_events, "BOOT EVENTS");
 	initialise_timer();
+
 	do
 	{
 		time += frame_time;
@@ -83,6 +86,7 @@ void wait_boot_screen(float minimum_time, float maximum_time)
 		update_frame_time();
 	}
 	while (!(time > maximum_time || (boot_screen_skipped && time > minimum_time)));
+
 	pop_events(set_boot_screen_events);
 }
 

@@ -91,6 +91,7 @@ float ag_horner1(float *P, int deg, float s)
 
 	while (--deg >= 0)
 		h = s * h + P[deg];
+
 	return h;
 }
 
@@ -238,6 +239,7 @@ int poly_zeroes(float *Poly, int deg, float a, int a_closed, float b, int b_clos
 
 	while ((float)fabs(p[deg]) < tol)
 		deg--;
+
 	nr = 0;
 	if (deg == 0)
 		return nr;

@@ -295,10 +295,13 @@ void animate_wheels(ENTITY *en, int loop, float delta_angle, int wheel_moving_st
 
 		wheel->pitch += delta_angle;
 		wheel->roll = 0.0f;
+
 		while (wheel->pitch > (float)PI)
 			wheel->pitch -= 2.0 * PI;
+
 		while (wheel->pitch < -PI)
 			wheel->pitch += 2.0 * PI;
+
 		wheel->position.x = 0.0f;
 		wheel->intensity = brake_temp;
 		moving_wheel = car_raw->wheel_objects[loop].moving_wheels[depth];
@@ -657,6 +660,7 @@ void sort_session_cars(void)
 	int loop;
 
 	car_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);
+
 	while (car_en)
 	{
 		ENTITY *current = car_en;
@@ -668,6 +672,7 @@ void sort_session_cars(void)
 		number_of_cars++;
 		delete_entity_from_parents_child_list(current, LIST_TYPE_SESSION_CAR);
 	}
+
 	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_car_interpolants);
 	pred = NULL;
 
@@ -883,6 +888,7 @@ OBJECT_3D_SUB_INSTANCE **init_sub_object(object_3d_id_number database_id, OBJECT
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			depth++;
@@ -899,6 +905,7 @@ OBJECT_3D_SUB_INSTANCE **init_sub_object(object_3d_id_number database_id, OBJECT
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			sub_inst3d[depth] = search.result_sub_object;
@@ -930,6 +937,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			depth++;
@@ -951,6 +959,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			cached_data->wheels[depth] = search.result_sub_object;
@@ -977,6 +986,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index2;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			depth++;
@@ -993,6 +1003,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index2;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			cached_data->hubs[depth] = search.result_sub_object;
@@ -1009,6 +1020,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index3;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			depth++;
@@ -1025,6 +1037,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index3;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			cached_data->suspensions[depth] = search.result_sub_object;
@@ -1043,6 +1056,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 			search.search_object = inst3d;
 			search.search_depth = depth;
 			search.sub_object_id = sub_index4;
+
 			while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 			{
 				depth++;
@@ -1059,6 +1073,7 @@ void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, O
 			search.search_object = inst3d;
 			search.search_depth = depth;
 			search.sub_object_id = sub_index4;
+
 			while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 			{
 				cached_data->supports[depth] = search.result_sub_object;
@@ -1085,6 +1100,7 @@ CAR_LIGHT *init_light_flare_list(OBJECT_3D_INSTANCE *inst3d, char *light_name)
 
 		depth = 0;
 		light = get_3d_scene_light(inst3d->scene_id, light_id, depth);
+
 		while (light)
 		{
 			CAR_LIGHT *new_car_light = (CAR_LIGHT *)get_car_light_slot();
@@ -1115,6 +1131,7 @@ void set_sub_object_visibility(object_3d_id_number database_id, OBJECT_3D_INSTAN
 		search.search_object = inst3d;
 		search.search_depth = depth;
 		search.sub_object_id = sub_index;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			search.result_sub_object->visible = flag;

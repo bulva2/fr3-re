@@ -15,6 +15,7 @@ void push_ui_screen(UI_OBJECT *this_screen)
 	UI_OBJECT *stack_search = screen_stack_head;
 
 	current_screen = this_screen;
+
 	while (stack_search)
 	{
 		if (stack_search == this_screen)
@@ -23,6 +24,7 @@ void push_ui_screen(UI_OBJECT *this_screen)
 			int first_screen = 1;
 
 			stack_search = screen_stack_head;
+
 			while (stack_search != this_screen)
 			{
 				pop_ui_screen(SCREEN_POP_STACK_MAINTANANCE);
@@ -35,6 +37,7 @@ void push_ui_screen(UI_OBJECT *this_screen)
 				}
 				stack_search = stack_search->stack_next;
 			}
+
 			recursively_autosize_object(this_screen);
 			function = fn_get_ui_object_function[this_screen->type](this_screen);
 			if (function)
@@ -43,6 +46,7 @@ void push_ui_screen(UI_OBJECT *this_screen)
 		}
 		stack_search = stack_search->stack_next;
 	}
+
 	this_screen->stack_next = screen_stack_head;
 	if (!screen_stack_head)
 	{

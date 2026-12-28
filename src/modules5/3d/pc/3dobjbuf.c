@@ -264,6 +264,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 
 	initialise_geometry_buffers();
 	transparent_objects = NULL;
+
 	while (object_order)
 	{
 		succ = object_order->succ;
@@ -312,10 +313,12 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 
 		object_order = succ;
 	}
+
 	draw_geometry_buffers();
 	draw_buffered_shadows();
 	draw_translucent_geometry_buffers();
 	object_order = transparent_objects;
+
 	while (object_order)
 	{
 		initialise_geometry_buffers();
@@ -346,6 +349,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		add_scene_slot_to_free_list(object_order);
 		object_order = succ;
 	}
+
 	if (d3d.mixed_vertex_processing)
 		set_d3d_software_vertex_processing(0);
 }
@@ -389,6 +393,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		add_scene_slot_to_free_list(object_order);
 		object_order = succ;
 	}
+
 	if (d3d.mixed_vertex_processing)
 		set_d3d_software_vertex_processing(0);
 }

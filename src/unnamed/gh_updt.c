@@ -68,6 +68,7 @@ void update_ghost_entity_fn(ENTITY *en)
 					return;
 				}
 			}
+
 			start_ghost_playback_key(en);
 		}
 		update_ghost_playback(en);

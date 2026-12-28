@@ -27,6 +27,7 @@ int get_next_bin_file_tag(TAG_MEMORY_FILE *bin_file_ptr)
 	memset(tag_name_buffer, 0, sizeof(tag_name_buffer));
 	read_tag_enum = 1;
 	tag_name_size = 0;
+
 	while (sgets(&current_char, 2, bin_file_ptr->file))
 	{
 		int check_tag;
@@ -59,6 +60,7 @@ int get_next_bin_file_tag(TAG_MEMORY_FILE *bin_file_ptr)
 			tag_name_buffer[tag_name_size++] = current_char;
 		}
 	}
+
 	return FILE_TAG_END;
 }
 
@@ -69,6 +71,7 @@ int skip_to_next_bin_file_tag(TAG_MEMORY_FILE *bin_file_ptr, int search_tag_enum
 
 	while (current_tag != FILE_TAG_END && current_tag != search_tag_enum)
 		current_tag = get_next_bin_file_tag(bin_file_ptr);
+
 	return current_tag;
 }
 
@@ -200,6 +203,7 @@ int get_bin_file_tag_associated_data(TAG_MEMORY_FILE *bin_file_ptr, char *tag_va
 	memset(tag_val_buffer, 0, 128);
 	tag_val_size = 0;
 	tag_char_count = 0;
+
 	while (sgets(&current_char, 2, bin_file_ptr->file))
 	{
 		int i;
@@ -225,6 +229,7 @@ int get_bin_file_tag_associated_data(TAG_MEMORY_FILE *bin_file_ptr, char *tag_va
 			tag_char_count++;
 		}
 	}
+
 	return 0;
 }
 
@@ -245,6 +250,7 @@ int read_raw_bin_file_tag_value(TAG_MEMORY_FILE *text_file_ptr, char *text)
 	sgets(current_char, 2, text_file_ptr->file);
 	last_c = '\0';
 	in_comment = 0;
+
 	while (!check_end_of_raw_bin_file_tag_value(current_char[0]) || in_string)
 	{
 		end_of_file = 0;
@@ -268,6 +274,7 @@ int read_raw_bin_file_tag_value(TAG_MEMORY_FILE *text_file_ptr, char *text)
 		last_c = current_char[0];
 		sgets(current_char, 2, text_file_ptr->file);
 	}
+
 	if (in_comment == 1)
 		while (current_char[0] != '\n')
 			sgets(current_char, 2, text_file_ptr->file);
@@ -304,6 +311,7 @@ void read_in_white_spaces_between_bin_file_tag_value(TAG_MEMORY_FILE *file_ptr)
 	char current_char[2];
 
 	sgets(current_char, 2, file_ptr->file);
+
 	while (1)
 	{
 		switch (current_char[0])

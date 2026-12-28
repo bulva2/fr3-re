@@ -283,6 +283,7 @@ void draw_track_map_overlay(ENTITY *car_en)
 	if (get_gameflow_number_of_players() != 1)
 		return;
 	start_index = 0;
+
 	while (start_index < track_map_number_of_points - 1)
 	{
 		int number_of_points = track_map_number_of_points - start_index;
@@ -292,10 +293,12 @@ void draw_track_map_overlay(ENTITY *car_en)
 		draw_textured_thick_poly_line(number_of_points, &track_map_point_data[start_index], sys_col_white, track_map_track_texture);
 		start_index += number_of_points - 1;
 	}
+
 	colour = hud_col_white;
 	colour.a = TRACK_MAP_ALPHA;
 	draw_texture_rectangle(track_map_start_x1, track_map_start_y1, track_map_start_x2, track_map_start_y2, colour, track_map_object_texture);
 	en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);
+
 	while (en)
 	{
 		CAR_ENTITY *raw = en->data;
@@ -306,6 +309,7 @@ void draw_track_map_overlay(ENTITY *car_en)
 			draw_track_map_object(en, CAR_SIZE, hud_col_blue);
 		en = fn_get_entity_child_succ[en->type][LIST_TYPE_SESSION_CAR](en, LIST_TYPE_SESSION_CAR);
 	}
+
 	draw_track_map_object(car_en, PLAYER_SIZE, hud_col_red);
 }
 

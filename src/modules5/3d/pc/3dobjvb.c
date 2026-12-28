@@ -309,6 +309,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 
 						stream->key = &keys[key_loop];
 						link = stream->buffers[loop2].head;
+
 						while (link)
 						{
 							OBJECT_3D *geometry = link->geometry;

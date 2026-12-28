@@ -361,11 +361,13 @@ void update_leaf_trail(float delta_time)
 		system->number_of_active_leaves = 0;
 		system->frame_time += delta_time * 15.0f;
 		system->time += delta_time * 1.0f;
+
 		while (system->frame_time > 1.0f)
 		{
 			system->frame_time -= 1.0f;
 			system->first_leaf++;
 		}
+
 		if (system->first_leaf > NUMBER_OF_LEAVES - NUMBER_OF_NEW_LEAVES)
 			system->first_leaf = 0;
 

@@ -295,6 +295,7 @@ void draw_leaf_system(LEAF_SYSTEM *system)
 		draw_d3d_primitives(4, 0, number_of_quads * 2);
 		leaf_buffer_index++;
 	}
+
 	while (leaf_buffer_index >= NUMBER_OF_LEAF_BUFFERS)
 		leaf_buffer_index -= NUMBER_OF_LEAF_BUFFERS;
 }

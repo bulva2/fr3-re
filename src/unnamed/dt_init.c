@@ -113,6 +113,7 @@ void initialise_director_cameras(ENTITY *director)
 	initialise_director_camera_order(director);
 	count = 0;
 	camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
+
 	while (camera)
 	{
 		int group = ((CAMERA_ENTITY *)camera->data)->group;
@@ -121,6 +122,7 @@ void initialise_director_cameras(ENTITY *director)
 			count++;
 		camera = fn_get_entity_child_succ[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
 	}
+
 	((DIRECTOR_ENTITY *)director->data)->number_of_tug_of_war_cameras = count;
 }
 
@@ -242,12 +244,14 @@ void initialise_director_active_camera(ENTITY *director, ENTITY *camera, int dat
 	insert_entity_into_parents_child_list(camera, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE, director, 0);
 	active = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
+
 	while (active)
 	{
 		reinitialise_camera_entity(active, data);
 		active = fn_get_entity_child_succ[active->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](active,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	}
+
 	((DIRECTOR_ENTITY *)director->data)->motion_blur_value = 1.0f;
 	group = ((CAMERA_ENTITY *)camera->data)->group;
 	if (group == 6)

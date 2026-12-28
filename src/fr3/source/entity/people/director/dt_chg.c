@@ -30,6 +30,7 @@ ENTITY *get_next_director_camera_in_groups(ENTITY *director, ENTITY *camera, int
 	}
 	else
 		next = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
+
 	while (next != camera && !found)
 	{
 		int group = ((CAMERA_ENTITY *)next->data)->group;
@@ -46,6 +47,7 @@ ENTITY *get_next_director_camera_in_groups(ENTITY *director, ENTITY *camera, int
 		if (!next && camera)
 			next = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 	}
+
 	return found;
 }
 

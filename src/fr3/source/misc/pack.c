@@ -58,6 +58,7 @@ void pack_signed_data(PACK_DATA *pack_data, int unpacked_data, int number_of_bit
 	if (pack_data->overflow)
 		return;
 	count = number_of_bits_to_pack;
+
 	while (count--)
 	{
 		if (!pack_data->bits_left)
@@ -84,6 +85,7 @@ void pack_unsigned_data(PACK_DATA *pack_data, unsigned int unpacked_data, int nu
 	if (pack_data->overflow)
 		return;
 	count = number_of_bits_to_pack;
+
 	while (count--)
 	{
 		if (!pack_data->bits_left)
@@ -116,6 +118,7 @@ int unpack_signed_data(PACK_DATA *unpack_data, int number_of_bits_to_unpack, int
 		return 0;
 	}
 	count = number_of_bits_to_unpack;
+
 	while (count--)
 	{
 		if (!unpack_data->bits_left)
@@ -131,6 +134,7 @@ int unpack_signed_data(PACK_DATA *unpack_data, int number_of_bits_to_unpack, int
 		unpack_bit((unsigned int *)&unpacked_data, &unpack_data->current_byte);
 		unpack_data->bits_left--;
 	}
+
 	unpacked_data >>= 32 - number_of_bits_to_unpack;
 	return unpacked_data;
 }
@@ -150,6 +154,7 @@ unsigned int unpack_unsigned_data(PACK_DATA *unpack_data, int number_of_bits_to_
 		return 0;
 	}
 	count = number_of_bits_to_unpack;
+
 	while (count--)
 	{
 		if (!unpack_data->bits_left)
@@ -165,6 +170,7 @@ unsigned int unpack_unsigned_data(PACK_DATA *unpack_data, int number_of_bits_to_
 		unpack_bit(&unpacked_data, &unpack_data->current_byte);
 		unpack_data->bits_left--;
 	}
+
 	unpacked_data >>= 32 - number_of_bits_to_unpack;
 	return unpacked_data;
 }

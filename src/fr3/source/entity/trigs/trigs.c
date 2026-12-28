@@ -100,6 +100,7 @@ void destroy_trigger_entities(void)
 	ENTITY *trigger_en;
 
 	trigger_en = fn_get_entity_first_child[track_en->type][LIST_TYPE_TRIGS](track_en, LIST_TYPE_TRIGS);
+
 	while (trigger_en)
 	{
 		ENTITY *destroy_trigger = trigger_en;
@@ -137,6 +138,7 @@ void sort_and_insert_trigger_into_trigger_list(ENTITY *en)
 					break;
 				trigger_head = trigger_next;
 			}
+
 			insert_entity_into_parents_child_list(en, LIST_TYPE_TRIGS, track_en, trigger_head);
 		}
 	}
@@ -254,6 +256,7 @@ void sort_trigger_list(void)
 	track_en = get_track_entity();
 	number = 0;
 	trigger_en = fn_get_entity_first_child[track_en->type][LIST_TYPE_TRIGS](track_en, LIST_TYPE_TRIGS);
+
 	while (trigger_en)
 	{
 		triggers[number++] = trigger_en;
@@ -261,6 +264,7 @@ void sort_trigger_list(void)
 		trigger_en = fn_get_entity_child_succ[trigger_en->type][LIST_TYPE_TRIGS](trigger_en, LIST_TYPE_TRIGS);
 		delete_entity_from_parents_child_list(previous, LIST_TYPE_TRIGS);
 	}
+
 	bubble_sort(triggers, number, sizeof(ENTITY *), compare_trigger_values);
 	previous = NULL;
 

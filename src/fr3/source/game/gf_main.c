@@ -256,6 +256,7 @@ void initialise_3d_object_data(RACE_PARTICIPANT *participants)
 		add_body_model(body_models, filename, participant->car_data->body->object_3d_shape_name);
 		participant = participant->next;
 	}
+
 	load_body_models(body_models);
 }
 

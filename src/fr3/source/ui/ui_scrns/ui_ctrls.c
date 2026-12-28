@@ -340,6 +340,7 @@ void ctrls_screen_update(void)
 					set_font_type(fn_get_ui_object_font_type[ctrls_button_value[button_index]->type](
 						ctrls_button_value[button_index]));
 					i = 0;
+
 					do
 					{
 						i++;
@@ -350,6 +351,7 @@ void ctrls_screen_update(void)
 							break;
 					}
 					while (width < MAX_DEVICE_NAME_WIDTH);
+
 					if (i < length)
 						safe_wcscat(buffer, 64, L"...");
 				}

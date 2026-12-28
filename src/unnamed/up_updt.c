@@ -26,5 +26,6 @@ void update_entities(int list_index)
 		fn_update_entity[en->type](en);
 		en = update_succ;
 	}
+
 	update_succ = NULL;
 }

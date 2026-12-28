@@ -57,6 +57,7 @@ void set_basic_ui_object_parent(UI_OBJECT *obj, UI_OBJECT *parent)
 			{
 				while (fn_get_ui_object_next[prev->type](prev))
 					prev = fn_get_ui_object_next[prev->type](prev);
+
 				fn_set_ui_object_prev[obj->type](obj, prev);
 				fn_set_ui_object_next[prev->type](prev, obj);
 				basic->parent = parent;

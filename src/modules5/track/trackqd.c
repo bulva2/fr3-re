@@ -145,11 +145,13 @@ void build_track_sector_quadtree(TRACK_SECTOR *sector)
 			quadtree_build_data->number_of_surfaces++;
 		}
 		number_of_strips = current_object_3d_surface->number_of_strips;
+
 		while (number_of_strips > 0)
 		{
 			current_object_3d_faces += *current_object_3d_faces + 1;
 			number_of_strips--;
 		}
+
 		current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 	}
 
@@ -257,6 +259,7 @@ void convert_quadtree_node(QUADTREE *quadtree, QUADTREE_NODE *node, BUILD_NODE *
 
 		node->first_triangle = quadtree->number_of_triangles;
 		triangle = build_node->triangles;
+
 		while (triangle)
 		{
 			quadtree->triangles[quadtree->number_of_triangles].surface = triangle->surface;
@@ -455,6 +458,7 @@ int get_track_sector_quadtree_triangle(TRACK_SECTOR *sector, VECTOR position, in
 
 		bounds = sector->quadtree->bounds;
 		node = &sector->quadtree->root;
+
 		while (node)
 		{
 			int child;

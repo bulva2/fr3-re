@@ -368,6 +368,7 @@ int read_file_lightwave_string(char *string, FILE *fp)
 			break;
 		string[length++] = c;
 	}
+
 	string[length++] = c;
 	if (length & 1)
 	{
@@ -391,6 +392,7 @@ int read_memory_lightwave_string(char *string, char **data)
 			break;
 		string[length++] = c;
 	}
+
 	string[length++] = c;
 	if (length & 1)
 	{

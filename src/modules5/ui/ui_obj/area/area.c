@@ -296,6 +296,7 @@ UI_OBJECT *get_nth_child_from_parent(UI_OBJECT *parent, int n)
 		n--;
 		child = fn_get_ui_object_next[child->type](child);
 	}
+
 	return child;
 }
 

@@ -105,6 +105,7 @@ int sgets(char *buf, int size, MEMORY_FILE *file)
 
 	while ((int)p - file->file_start < file->length && i < size - 1 && *p != '\n' && *p != '\r')
 		buf[i++] = *p++;
+
 	if ((int)p - file->file_start < file->length && i < size - 1 && (*p == '\n' || *p == '\r'))
 	{
 		if (p[1] == '\n')

@@ -148,6 +148,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 					}
 					car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 				}
+
 				track_object = (TRACK_MOVEABLE_OBJECT *)((OBSTACLE_ENTITY *)en->data)->track_object;
 				if (valid_to_reset && track_object)
 				{

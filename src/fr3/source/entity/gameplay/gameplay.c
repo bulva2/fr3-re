@@ -197,11 +197,13 @@ void sort_gameplay_message_list(void)
 		int compare_index;
 		memcpy(&message, &messages[source_index], sizeof(GAMEPLAY_MESSAGE));
 		compare_index = source_index;
+
 		while (compare_index > 0 && messages[compare_index - 1].message < message.message)
 		{
 			memcpy(&messages[compare_index], &messages[compare_index - 1], sizeof(GAMEPLAY_MESSAGE));
 			compare_index--;
 		}
+
 		memcpy(&messages[compare_index], &message, sizeof(GAMEPLAY_MESSAGE));
 	}
 }

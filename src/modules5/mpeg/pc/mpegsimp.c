@@ -142,6 +142,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 	}
 	initialise_timer();
 	abort_full_movie = 0;
+
 	while (movie_streaming_in_progress)
 	{
 		update_input_system();
@@ -157,6 +158,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 		flip_screen();
 		Sleep(0);
 	}
+
 	if (abort_full_movie)
 	{
 		float time = 0.0f;
@@ -167,6 +169,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 			time += frame_time;
 			update_frame_time();
 		}
+
 		clear_render_target(sys_col_black);
 		flip_screen();
 	}

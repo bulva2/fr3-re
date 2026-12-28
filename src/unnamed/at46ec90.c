@@ -33,6 +33,7 @@ void initialise_particle_pool(void)
 	do
 		particle = particle->succ;
 	while (particle);
+
 	initialise_particle_emitters();
 }
 

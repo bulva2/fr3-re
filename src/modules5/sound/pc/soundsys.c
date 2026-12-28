@@ -753,6 +753,7 @@ void initialise_sound_system_caps(void)
 		sound_buffer_capabilities.max_frequency = 48000;
 	}
 	sound_buffer_capabilities.hardware_channels = 0;
+
 	do
 	{
 		DSBUFFERDESC desc;
@@ -1123,8 +1124,10 @@ void quicksort_sound_instance_sub_list(SOUND_SAMPLE **list, float *sort_order, i
 	{
 		while (sort_order[i] > x && i < right)
 			i++;
+
 		while (x > sort_order[j] && j > left)
 			j--;
+
 		if (i <= j)
 		{
 			float y = sort_order[i];
@@ -1139,6 +1142,7 @@ void quicksort_sound_instance_sub_list(SOUND_SAMPLE **list, float *sort_order, i
 			j--;
 		}
 	} while (i <= j);
+
 	if (left < j)
 		quicksort_sound_instance_sub_list(list, sort_order, left, j);
 	if (i < right)
@@ -1229,6 +1233,7 @@ void fade_out_music_and_speech(void)
 		update_sound_system();
 		Sleep(5);
 	}
+
 	stop_music_track();
 	asynchronous_file_system_idle();
 	update_sound_system();

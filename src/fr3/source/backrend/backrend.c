@@ -163,6 +163,7 @@ void initialise_render_list(int how_many, ...)
 	destroy_render_lists();
 	create_render_lists();
 	va_start(pargs, how_many);
+
 	while (1)
 	{
 		RENDER_TYPES render_type = va_arg(pargs, RENDER_TYPES);

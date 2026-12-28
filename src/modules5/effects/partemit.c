@@ -351,6 +351,7 @@ void update_particles(PARTICLE_EMITTER *emitter, float time)
 		half_size = particle->size * 0.5f;
 		VECTOR_OFFSET(maximum, half_size);
 		VECTOR_OFFSET(minimum, -half_size);
+
 		while (particle)
 		{
 			float interpolant;

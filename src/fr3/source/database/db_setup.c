@@ -168,12 +168,14 @@ void initialise_setup_database(void)
 					int number_of_gears;
 
 					current_setup->number_of_gears = number_of_gears = get_next_file_int(file_ptr);
+
 					while (number_of_gears)
 					{
 						int gear = get_next_file_int(file_ptr) + 1;
 						current_setup->gearing[gear] = get_next_file_float(file_ptr);
 						number_of_gears--;
 					}
+
 					break;
 				}
 				case FILE_TAG_MASS:

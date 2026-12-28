@@ -17,6 +17,7 @@ void read_in_white_spaces_between_text_file_tag_value(TAG_MEMORY_FILE *file_ptr)
 	char c[4];
 
 	sgets(c, 2, file_ptr->file);
+
 	while (1)
 	{
 		switch (c[0])
@@ -78,6 +79,7 @@ int get_next_text_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database)
 	last_c = 0;
 	return_current_tag = FILE_TAG_END;
 	file_pos = 0;
+
 	while (sgets(c, 2, file_ptr->file))
 	{
 		if (c[0] == '/' && last_c == '/')
@@ -100,11 +102,13 @@ int get_next_text_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database)
 			break;
 		last_c = c[0];
 	}
+
 	line[0] = c[0];
 	if (!check_end_of_raw_text_file_tag_value(c[0]))
 	{
 		c_count = 1;
 		sgets(c, 2, file_ptr->file);
+
 		while (!check_end_of_raw_text_file_tag_value(c[0]))
 		{
 			line[c_count++] = c[0];
@@ -136,7 +140,9 @@ int skip_to_next_text_file_tag(TAG_MEMORY_FILE *file_ptr, int file_tag_database)
 
 	read_in_white_spaces_between_text_file_tag_value(file_ptr);
 	memset(line, 0, sizeof(line));
+
 	while (sgets(c, 2, file_ptr->file) && c[0] != ':');
+
 	safe_memory_file_seek(file_ptr->file, -1, 1);
 	return get_next_text_file_tag(file_ptr, file_tag_database);
 }
@@ -177,6 +183,7 @@ int get_next_text_file_int(TAG_MEMORY_FILE *file_ptr)
 	read_in_white_spaces_between_text_file_tag_value(file_ptr);
 	memset(text, 0, sizeof(text));
 	sgets(c, 2, file_ptr->file);
+
 	while (!check_end_of_raw_text_file_tag_value(c[0]))
 	{
 		text[c_count++] = c[0];
@@ -185,6 +192,7 @@ int get_next_text_file_int(TAG_MEMORY_FILE *file_ptr)
 			ERROR("FILE_ASC: Get Next Int Too Long");
 		sgets(c, 2, file_ptr->file);
 	}
+
 	safe_memory_file_seek(file_ptr->file, -1, 1);
 	return atoi(text);
 }
@@ -198,20 +206,24 @@ float get_next_text_file_float(TAG_MEMORY_FILE *file_ptr)
 
 	read_in_white_spaces_between_text_file_tag_value(file_ptr);
 	sgets(c, 2, file_ptr->file);
+
 	while (!isdigit(c[0]) && c[0] != '-')
 		sgets(c, 2, file_ptr->file);
+
 	if (c[0] == '-')
 	{
 		sign = -1;
 		sgets(c, 2, file_ptr->file);
 	}
 	result = 0;
+
 	while (!check_end_of_raw_text_file_tag_value(c[0]))
 	{
 		result *= 10.0;
 		result += c[0] - '0';
 		sgets(c, 2, file_ptr->file);
 	}
+
 	if (c[0] == '.')
 	{
 		int level = 1;
@@ -219,6 +231,7 @@ float get_next_text_file_float(TAG_MEMORY_FILE *file_ptr)
 		if (!sgets(c, 2, file_ptr->file))
 #line 462 "\modules5\misc\file_asc.c"
 			ERROR("FILE_ASC: Unfinished String, Missing End Quote");
+
 		while (!check_end_of_raw_text_file_tag_value(c[0]))
 		{
 			double digit;
@@ -248,6 +261,7 @@ int get_next_text_file_paragraph(TAG_MEMORY_FILE *file_ptr, char *buffer, int si
 	count = 0;
 	last_c = 0;
 	size--;
+
 	while (sgets(c, 2, file_ptr->file) && count < size)
 	{
 		if (c[0] == ':' && last_c != '\\')
@@ -259,6 +273,7 @@ int get_next_text_file_paragraph(TAG_MEMORY_FILE *file_ptr, char *buffer, int si
 		if (c[0] != '\\')
 			buffer[count++] = c[0];
 	}
+
 	buffer[count] = '\0';
 	return 1;
 }
@@ -278,6 +293,7 @@ int get_next_text_file_string(TAG_MEMORY_FILE *file_ptr, char *buffer, int size)
 		if (!sgets(c, 2, file_ptr->file))
 #line 577 "\modules5\misc\file_asc.c"
 			ERROR("unfinished String, missing end quote");
+
 		while (c[0] != '"')
 		{
 			if (c[0] == '\n' || c[0] == '\0')
@@ -294,6 +310,7 @@ int get_next_text_file_string(TAG_MEMORY_FILE *file_ptr, char *buffer, int size)
 				ERROR1("FILE_ASC: Unfinished String, Missing End Quote After (%s)", buffer);
 			}
 		}
+
 		*ptr = '\0';
 		return 1;
 	}
@@ -386,6 +403,7 @@ int get_next_text_file_enum(TAG_MEMORY_FILE *file_ptr, char **enum_strings, int 
 	read_in_white_spaces_between_text_file_tag_value(file_ptr);
 	memset(buffer, 0, sizeof(buffer));
 	sgets(c, 2, file_ptr->file);
+
 	while (!check_end_of_raw_text_file_tag_value(c[0]))
 	{
 		buffer[c_count++] = c[0];
@@ -394,6 +412,7 @@ int get_next_text_file_enum(TAG_MEMORY_FILE *file_ptr, char **enum_strings, int 
 			ERROR("get next enum too long");
 		sgets(c, 2, file_ptr->file);
 	}
+
 	if ((int)c_count > 0)
 	{
 		while (tag < last_enum && strcmpi(buffer, enum_strings[tag]))

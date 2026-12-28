@@ -138,6 +138,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 		return;
 	}
 	control = keys_control_object[player][key];
+
 	while (control)
 	{
 		int control_modifiers = (control->key_modifiers >> KEY_CODE_BITS) << KEY_CODE_BITS;
@@ -157,6 +158,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 					current_event.control_type = CONTROL_TYPE_KEYBOARD;
 					current_event.control_item_index = 0;
 					control_objects_changed = 0;
+
 					while (events)
 					{
 						if (events->function[EVENT_TYPE_PRESSED])
@@ -168,6 +170,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 						}
 						events = events->prev;
 					}
+
 					break;
 				case EVENT_TYPE_RELEASED:
 					memset(&current_event, 0, sizeof(EVENT));
@@ -178,6 +181,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 					current_event.control_type = CONTROL_TYPE_KEYBOARD;
 					current_event.control_item_index = 0;
 					control_objects_changed = 0;
+
 					while (events)
 					{
 						if (events->function[EVENT_TYPE_RELEASED])
@@ -189,6 +193,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 						}
 						events = events->prev;
 					}
+
 					break;
 				case EVENT_TYPE_DOWN:
 					memset(&current_event, 0, sizeof(EVENT));
@@ -199,6 +204,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 					current_event.control_type = CONTROL_TYPE_KEYBOARD;
 					current_event.control_item_index = 0;
 					control_objects_changed = 0;
+
 					while (events)
 					{
 						if (events->function[EVENT_TYPE_DOWN])
@@ -210,6 +216,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 						}
 						events = events->prev;
 					}
+
 					break;
 				case EVENT_TYPE_UP:
 					memset(&current_event, 0, sizeof(EVENT));
@@ -220,6 +227,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 					current_event.control_type = CONTROL_TYPE_KEYBOARD;
 					current_event.control_item_index = 0;
 					control_objects_changed = 0;
+
 					while (events)
 					{
 						if (events->function[EVENT_TYPE_UP])
@@ -231,6 +239,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 						}
 						events = events->prev;
 					}
+
 					break;
 				case EVENT_TYPE_ALWAYS:
 					memset(&current_event, 0, sizeof(EVENT));
@@ -241,6 +250,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 					current_event.control_type = CONTROL_TYPE_KEYBOARD;
 					current_event.control_item_index = 0;
 					control_objects_changed = 0;
+
 					while (events)
 					{
 						if (events->function[EVENT_TYPE_ALWAYS])
@@ -252,6 +262,7 @@ void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modif
 						}
 						events = events->prev;
 					}
+
 					break;
 			}
 		}
@@ -290,6 +301,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				global_event_data[0][event_type].control_item_index = index;
 				global_event_handler[0][event_type](&global_event_data[0][event_type]);
 			}
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_PRESSED])
@@ -299,6 +311,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				}
 				events = events->prev;
 			}
+
 			break;
 		case EVENT_TYPE_RELEASED:
 			memset(&current_event, 0, sizeof(EVENT));
@@ -317,6 +330,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				global_event_data[0][event_type].control_item_index = index;
 				global_event_handler[0][event_type](&global_event_data[0][event_type]);
 			}
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_RELEASED])
@@ -326,6 +340,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				}
 				events = events->prev;
 			}
+
 			break;
 		case EVENT_TYPE_DOWN:
 			memset(&current_event, 0, sizeof(EVENT));
@@ -344,6 +359,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				global_event_data[0][event_type].control_item_index = index;
 				global_event_handler[0][event_type](&global_event_data[0][event_type]);
 			}
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_DOWN])
@@ -353,6 +369,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				}
 				events = events->prev;
 			}
+
 			break;
 		case EVENT_TYPE_UP:
 			memset(&current_event, 0, sizeof(EVENT));
@@ -371,6 +388,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				global_event_data[0][event_type].control_item_index = index;
 				global_event_handler[0][event_type](&global_event_data[0][event_type]);
 			}
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_UP])
@@ -380,6 +398,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				}
 				events = events->prev;
 			}
+
 			break;
 		case EVENT_TYPE_ALWAYS:
 			memset(&current_event, 0, sizeof(EVENT));
@@ -427,6 +446,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				global_event_data[0][event_type].control_item_index = index;
 				global_event_handler[0][event_type](&global_event_data[0][event_type]);
 			}
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_ALWAYS])
@@ -436,6 +456,7 @@ void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type)
 				}
 				events = events->prev;
 			}
+
 			break;
 	}
 }
@@ -500,6 +521,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 					return;
 			}
 			control_objects_changed = 0;
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_ALWAYS])
@@ -511,6 +533,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 					return;
 				events = events->prev;
 			}
+
 			break;
 		case EVENT_TYPE_PRESSED:
 		{
@@ -541,6 +564,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 					return;
 			}
 			control_objects_changed = 0;
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_PRESSED])
@@ -552,6 +576,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 				}
 				events = events->prev;
 			}
+
 			break;
 		}
 		case EVENT_TYPE_RELEASED:
@@ -576,6 +601,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 					return;
 			}
 			control_objects_changed = 0;
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_RELEASED])
@@ -587,6 +613,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 				}
 				events = events->prev;
 			}
+
 			break;
 		case EVENT_TYPE_DOWN:
 			memset(&current_event, 0, sizeof(EVENT));
@@ -610,6 +637,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 					return;
 			}
 			control_objects_changed = 0;
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_DOWN])
@@ -621,6 +649,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 				}
 				events = events->prev;
 			}
+
 			break;
 		case EVENT_TYPE_UP:
 			memset(&current_event, 0, sizeof(EVENT));
@@ -644,6 +673,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 					return;
 			}
 			control_objects_changed = 0;
+
 			while (events)
 			{
 				if (events->function[EVENT_TYPE_UP])
@@ -655,6 +685,7 @@ void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float v
 				}
 				events = events->prev;
 			}
+
 			break;
 	}
 }

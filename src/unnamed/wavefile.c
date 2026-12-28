@@ -33,6 +33,7 @@ void load_sample_wave(char *wave, int size, SOUND_SAMPLE *sample)
 	wave_sample_buffer_3d = &sample->buffer_3d;
 	wave_format = 0;
 	position = wave + 12;
+
 	while (position - wave < size)
 	{
 		WAVE_CHUNK *chunk = (WAVE_CHUNK *)position;
@@ -52,6 +53,7 @@ void load_sample_wave(char *wave, int size, SOUND_SAMPLE *sample)
 				break;
 		}
 	}
+
 	sample->default_frequency = wave_format->nSamplesPerSec;
 	sample->data_size = wave_data_size;
 }

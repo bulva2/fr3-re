@@ -599,6 +599,7 @@ else
 {
 binding = control_lists[mapping];
 count = 0;
+
 while (binding)
 {
 CONTROL_BINDING *destination = &user_defined_controls_array[driver_profile_index][player][index].bindings[count];

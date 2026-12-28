@@ -173,6 +173,7 @@ void add_goal_rewards(LINKED_LIST_ELEMENT *goal_element, int level, ...)
 
 	va_start(args, level);
 	reward = va_arg(args, LINKED_LIST_ELEMENT *);
+
 	while (reward)
 	{
 		int id = reward->element_id;
@@ -182,6 +183,7 @@ void add_goal_rewards(LINKED_LIST_ELEMENT *goal_element, int level, ...)
 		goal->rewards[word][level] |= 1 << id;
 		reward = va_arg(args, LINKED_LIST_ELEMENT *);
 	}
+
 	va_end(args);
 	goal->number_of_levels = goal->number_of_levels > level + 1 ? goal->number_of_levels : level + 1;
 }
@@ -307,6 +309,7 @@ void load_objectives(void)
 						int value = 0;
 
 						tag = get_next_file_tag(file_ptr, 2);
+
 						while (tag != FILE_TAG_REWARD_END)
 						{
 							LINKED_LIST_ELEMENT *reward;
@@ -377,6 +380,7 @@ void load_objectives(void)
 							add_goal_rewards(goal, level, reward, 0);
 							tag = get_next_file_tag(file_ptr, 2);
 						}
+
 						level++;
 					}
 					break;

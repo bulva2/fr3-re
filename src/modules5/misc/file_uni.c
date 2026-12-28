@@ -23,6 +23,7 @@ int get_next_unicode_file_string(wchar_t *buffer, int buffer_size, TAG_MEMORY_FI
 		ptr++;
 	c = *ptr;
 	count = 0;
+
 	while (1)
 	{
 		if ((int)ptr - fp->file->file_start >= fp->file->length)
@@ -59,6 +60,7 @@ int get_next_unicode_file_string(wchar_t *buffer, int buffer_size, TAG_MEMORY_FI
 #line 103 "\modules5\misc\file_uni.c"
 			ERROR1("text string in language data file is too longer than %d", buffer_size);
 	}
+
 	buffer[count++] = '\0';
 	fp->file->file_current = (int)ptr;
 	if (count == 1)

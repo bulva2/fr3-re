@@ -236,6 +236,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	texture_width = 16;
 	texture_height = 16;
 	finished = 0;
+
 	while (!finished)
 	{
 		if ((texture_width / new_font->font_width) * (texture_height / new_font->font_height) >= number_of_characters)
@@ -245,6 +246,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		else
 			texture_width += texture_width;
 	}
+
 	number_of_screens = 1;
 	if (texture_width > d3d_maximum_texture_width || texture_height > d3d_maximum_texture_height)
 	{
@@ -290,6 +292,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		new_char->kerning_pairs = NULL;
 		kerning_found = 0;
 		kerning_count = 0;
+
 		while (kerning_count < new_font->number_of_kerning_pairs)
 		{
 			if (new_font->kerning_pairs[kerning_count].first == unicode_value)
@@ -300,10 +303,12 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 			}
 			kerning_count++;
 		}
+
 		if (kerning_found)
 		{
 			while (kerning_count < new_font->number_of_kerning_pairs && new_font->kerning_pairs[kerning_count].first == unicode_value)
 				kerning_count++;
+
 			while (kerning_count < new_font->number_of_kerning_pairs)
 				kerning_count++;
 		}
@@ -824,6 +829,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 				y_offset = 0;
 			found = 0;
 			x_offset = 0;
+
 			while (!found)
 			{
 				for (row = 0; row < character_height; row++)
@@ -843,6 +849,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 				else
 					x_offset++;
 			}
+
 			x_offset--;
 			x_offset = -x_offset;
 

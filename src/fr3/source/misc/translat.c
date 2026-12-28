@@ -99,6 +99,7 @@ static void initialise_language_file(void)
 		memset(language_database, 0, LANGUAGE_DATABASE_SIZE * sizeof(wchar_t));
 		used = 0;
 		database = language_database;
+
 		while (1)
 		{
 			int length;
@@ -120,6 +121,7 @@ static void initialise_language_file(void)
 			database += length;
 			used += length;
 		}
+
 		game_memory_file_close(TRANSLATION_MEMORY_POOL, file_ptr.file);
 	}
 	else
@@ -170,6 +172,7 @@ char *get_current_language_filename(int language_index)
 		else
 			i++;
 	}
+
 	return language_filename_table[i].filename;
 }
 
@@ -185,6 +188,7 @@ wchar_t *get_text_with_number(int type, int number)
 	safe_wcscpy(insert_number_string, MAX_TEXT_LENGTH, get_text(type));
 	start = wcsstr(insert_number_string, L"(NUMBER)");
 	number_identifier_length = wcslen(L"(NUMBER)");
+
 	while (start)
 	{
 		int offset = start - insert_number_string;
@@ -196,6 +200,7 @@ wchar_t *get_text_with_number(int type, int number)
 		safe_wcscpy(insert_number_string, MAX_TEXT_LENGTH, line);
 		start = wcsstr(insert_number_string, L"(NUMBER)");
 	}
+
 	return insert_number_string;
 }
 
@@ -209,6 +214,7 @@ wchar_t *get_text_with_name(int type, wchar_t *name)
 	safe_wcscpy(insert_name_string, MAX_TEXT_LENGTH, get_text(type));
 	start = wcsstr(insert_name_string, L"(NAME)");
 	number_identifier_length = wcslen(L"(NAME)");
+
 	while (start)
 	{
 		int offset = start - insert_name_string;
@@ -220,6 +226,7 @@ wchar_t *get_text_with_name(int type, wchar_t *name)
 		safe_wcscpy(insert_name_string, MAX_TEXT_LENGTH, line);
 		start = wcsstr(insert_name_string, L"(NAME)");
 	}
+
 	return insert_name_string;
 }
 

@@ -613,6 +613,7 @@ void draw_hud(void)
 		if (!session_en)
 			return;
 		director_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_DIRECTOR](session_en, LIST_TYPE_DIRECTOR);
+
 		while (director_en)
 		{
 			int player;
@@ -682,6 +683,7 @@ void draw_hud(void)
 			}
 			director_en = fn_get_entity_child_succ[director_en->type][LIST_TYPE_DIRECTOR](director_en, LIST_TYPE_DIRECTOR);
 		}
+
 		hud_draw_items(1);
 	}
 }
@@ -1415,6 +1417,7 @@ void update_hud_items(void)
 			else
 				pred = this_item;
 		}
+
 		if (item == NULL)
 		{
 			if (!pred)
@@ -2165,8 +2168,10 @@ int hud_draw_wrong_way(float x, float y, ENTITY *car_en, HUD_GRAPHIC *graphic)
 		new_interpolant = current_interpolant + prev_interpolant;
 		if ((float)fabs(current_interpolant - prev_interpolant) < 0.1f)
 			new_interpolant *= 0.5f;
+
 		while (new_interpolant > 1.0f)
 			new_interpolant -= 1.0f;
+
 		current_vertex = calc_current_vertex(new_interpolant, current_vertex);
 		get_tangent_on_centre_line_at_param(new_interpolant, current_vertex, &tangent);
 		if (vector_xyz_dot_product_function(&tangent, &((CAR_ENTITY *)car_en->data)->viewpoint.zv) < -0.2)

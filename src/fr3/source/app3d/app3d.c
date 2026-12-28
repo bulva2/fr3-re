@@ -362,6 +362,7 @@ void update_application_dynamic_objects(float delta_time)
 		if (car->inst3d->light)
 			car->inst3d->lit = 1;
 		car->phase -= phase_time;
+
 		while (car->phase < 0.0f)
 			car->phase += 1.0f;
 	}
@@ -626,6 +627,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 								}
 								car = car->next;
 							}
+
 							if (!car->next)
 							{
 								car->next = new_car;
@@ -649,6 +651,7 @@ void scan_application_car_objects_for_view(APPLICATION_RENDER_SETTINGS *render_i
 								}
 								car = car->prev;
 							}
+
 							if (!car->prev)
 							{
 								car->prev = new_car;

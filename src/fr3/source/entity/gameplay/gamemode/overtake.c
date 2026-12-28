@@ -94,6 +94,7 @@ void initialise_overtake_gameplay(void)
 	track_unit = do_not_use_externd_ai_track->one_over_length;
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 	loop = 0;
+
 	while (car)
 	{
 		int control_type = ((CAR_ENTITY *)car->data)->control_type;
@@ -112,6 +113,7 @@ void initialise_overtake_gameplay(void)
 		overtake_data.cars[loop++] = car;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	set_gameplay_per_frame_function_ptr(overtake_per_frame);
 	set_gameplay_per_car_collision_function_ptr(overtake_car_collision);
 	set_gameplay_end_race_function_ptr(overtake_end_race);
@@ -137,11 +139,13 @@ void overtake_per_frame(void)
 		overtake_data.combo_time = CLAMP(overtake_data.combo_time, 0.0f, COMBO_TIME);
 	}
 	car = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR);
+
 	while (car)
 	{
 		overtake_data.cars[((CAR_ENTITY *)car->data)->position - 1] = car;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	if (((CAR_ENTITY *)overtake_data.player_one->data)->position <= overtake_data.number_of_cars - 1 - overtake_data.number_of_cars_fading)
 	{
 		overtake_cars_passed();
@@ -273,6 +277,7 @@ void overtake_cars_passed(void)
 			}
 		}
 	}
+
 	play_application_ingame_2d_sound_effect(11);
 }
 

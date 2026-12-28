@@ -40,6 +40,7 @@ void deinitialise_event_stack(void)
 
 	event_stack_initialised = 0;
 	this_event = event_stack_head;
+
 	while (this_event)
 	{
 		this_event = event_stack_head->next;
@@ -169,6 +170,7 @@ void pop_events(void (*function)(void))
 					error_printf("Trying to 'remove' an Event Overlay but it can't be found. Searched down to the next non-overlay %s.", event->name ? event->name : UNNAMED_EVENT);
 				}
 			}
+
 			if (!event)
 			{
 				set_error_location(__FILE__, __LINE__, 0);
@@ -190,8 +192,10 @@ void pop_events(void (*function)(void))
 	if (event_stack_head)
 	{
 		current = event_stack_head;
+
 		while (current && current->overlay)
 			current = current->prev;
+
 		while (current)
 		{
 			if (current->function)
@@ -215,6 +219,7 @@ void pop_to_stop_events(void)
 	{
 		while (event_stack_head && !event_stack_head->stop)
 			pop_events(event_stack_head->function);
+
 		if (!event_stack_head)
 		{
 #line 532 "\modules5\input\ev_stack.c"
@@ -237,6 +242,7 @@ void move_event_to_head(void (*function)(void))
 	if (event_stack_head && function == event_stack_head->function)
 		return;
 	event = event_stack_head;
+
 	while (function != event->function)
 	{
 		event = event->prev;
@@ -247,6 +253,7 @@ void move_event_to_head(void (*function)(void))
 			error_printf("Trying to 'move' an Event to the Head but it can't be found");
 		}
 	}
+
 	next_event = event->next;
 	prev_event = event->prev;
 	if (next_event)
@@ -283,6 +290,7 @@ void display_event_stack(void)
 	event = event_stack_head;
 	if (!event)
 		return;
+
 	while (event)
 		event = event->prev;
 }

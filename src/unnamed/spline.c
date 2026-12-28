@@ -11,8 +11,10 @@ float normalise_interpolant(float interpolant)
 
 	while (normalised_interpolant >= 1.0f)
 		normalised_interpolant -= 1.0f;
+
 	while (normalised_interpolant < 0.0f)
 		normalised_interpolant += 1.0f;
+
 	return normalised_interpolant;
 }
 

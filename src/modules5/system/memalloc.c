@@ -97,6 +97,7 @@ void add_memory_pool_allocation(MEMORY_POOL handle, int size)
 {
 	memory_pools[handle.index].number_of_allocations++;
 	memory_pools[handle.index].bytes += size;
+
 	while (handle.child)
 	{
 		handle = memory_pools[handle.parent].handle;
@@ -110,6 +111,7 @@ void remove_memory_pool_allocation(MEMORY_POOL handle, int size)
 {
 	memory_pools[handle.index].number_of_allocations--;
 	memory_pools[handle.index].bytes -= size;
+
 	while (handle.child)
 	{
 		handle = memory_pools[handle.parent].handle;

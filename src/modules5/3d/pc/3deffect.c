@@ -1444,6 +1444,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 	set_d3d_render_state_without_flush(D3DRS_ALPHABLENDENABLE, 0);
 	set_d3d_texture(0, NULL);
 	bloom_vertex_buffer_index++;
+
 	while (bloom_vertex_buffer_index >= NUMBER_OF_BLOOM_BUFFERS)
 		bloom_vertex_buffer_index -= NUMBER_OF_BLOOM_BUFFERS;
 }

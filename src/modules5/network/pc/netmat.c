@@ -210,6 +210,7 @@ void update_network_session_searches(float time)
 					NETWORK_ADDRESS address;
 
 					search->time += time;
+
 					while (receive_network_packet_from(search->receive_socket, &packet, &address))
 					{
 						if (packet.header.type == MESSAGE_SEARCH_REPLY)
@@ -236,6 +237,7 @@ void update_network_session_searches(float time)
 							add_network_session_search_session(search, session);
 						}
 					}
+
 					if (search->time > 1.0f)
 					{
 						search->state = 5;

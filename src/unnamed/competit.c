@@ -211,6 +211,7 @@ void update_competition_stage_positions(void)
 	get_competition_number_of_drivers();
 	session = get_session_entity();
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+
 	while (car)
 	{
 		int index;
@@ -222,6 +223,7 @@ void update_competition_stage_positions(void)
 		number_of_cars++;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	if (get_gameflow_race_results_race_completed_flag(0))
 		return;
 	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_competition_stage_cars);

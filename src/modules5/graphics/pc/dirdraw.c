@@ -712,6 +712,7 @@ void wait_for_d3d_device(void)
 			exit_application();
 		Sleep(250);
 	}
+
 	if (result == D3DERR_DEVICENOTRESET)
 	{
 		result = call_in_main_thread(reset_d3d_device, 0);

@@ -200,6 +200,7 @@ void update_wma_system(void)
 	if (!wma_event_pending || !wma_finished_callback_function)
 		return;
 	wma_event_pending = 0;
+
 	while (wma_media_event->lpVtbl->GetEvent(wma_media_event, &code, &param1, &param2, 0) >= 0)
 	{
 		wma_media_event->lpVtbl->FreeEventParams(wma_media_event, code, param1, param2);
@@ -356,6 +357,7 @@ IPin *find_filter_output_pin(IBaseFilter *filter)
 
 	filter->lpVtbl->EnumPins(filter, &pins);
 	pins->lpVtbl->Reset(pins);
+
 	while (pins->lpVtbl->Next(pins, 1, &pin, 0) == S_OK)
 	{
 		pin->lpVtbl->QueryId(pin, &id);
@@ -381,6 +383,7 @@ IPin *find_filter_output_pin(IBaseFilter *filter)
 		info.pFilter->lpVtbl->Release(info.pFilter);
 		pin->lpVtbl->Release(pin);
 	}
+
 	pins->lpVtbl->Release(pins);
 #line 896 "\modules5\sound\pc\wma.c"
 	set_error_location(__FILE__, __LINE__, 0);
@@ -400,6 +403,7 @@ HRESULT find_filter_input_pin(IBaseFilter *filter)
 
 	filter->lpVtbl->EnumPins(filter, &pins);
 	pins->lpVtbl->Reset(pins);
+
 	while (pins->lpVtbl->Next(pins, 1, &pin, 0) == S_OK)
 	{
 		pin->lpVtbl->QueryId(pin, &id);
@@ -419,6 +423,7 @@ HRESULT find_filter_input_pin(IBaseFilter *filter)
 		info.pFilter->lpVtbl->Release(info.pFilter);
 		pin->lpVtbl->Release(pin);
 	}
+
 	pins->lpVtbl->Release(pins);
 	return 1;
 }

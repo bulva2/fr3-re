@@ -50,6 +50,7 @@ int log_base_2(int val)
 
 	while (val >>= 1)
 		result++;
+
 	return result;
 }
 
@@ -67,6 +68,7 @@ int roundup_pow2(int val)
 		val >>= 1;
 		result++;
 	}
+
 	if (bit_count <= 1)
 		result = orig_val;
 	else

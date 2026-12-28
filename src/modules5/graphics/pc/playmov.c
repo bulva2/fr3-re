@@ -662,6 +662,7 @@ int is_video_pin(IPin *pin)
 
 	((IPinVtbl2 *)pin->lpVtbl)->EnumMediaTypes(pin, &types);
 	types->lpVtbl->Reset(types);
+
 	while (types->lpVtbl->Next(types, 1, &type, NULL) == S_OK)
 	{
 		switch (type->majortype.Data1)
@@ -675,6 +676,7 @@ int is_video_pin(IPin *pin)
 				return 0;
 		}
 	}
+
 	types->lpVtbl->Release(types);
 	return 0;
 }
@@ -690,6 +692,7 @@ int find_output_pin(IBaseFilter *filter, int video)
 
 	filter->lpVtbl->EnumPins(filter, &pins);
 	pins->lpVtbl->Reset(pins);
+
 	while (pins->lpVtbl->Next(pins, 1, &pin, NULL) == S_OK)
 	{
 		pin->lpVtbl->QueryId(pin, &id);
@@ -715,6 +718,7 @@ int find_output_pin(IBaseFilter *filter, int video)
 		info.pFilter->lpVtbl->Release(info.pFilter);
 		pin->lpVtbl->Release(pin);
 	}
+
 	pins->lpVtbl->Release(pins);
 	return 1;
 }
@@ -730,6 +734,7 @@ int find_input_pin(IBaseFilter *filter)
 
 	filter->lpVtbl->EnumPins(filter, &pins);
 	pins->lpVtbl->Reset(pins);
+
 	while (pins->lpVtbl->Next(pins, 1, &pin, NULL) == S_OK)
 	{
 		pin->lpVtbl->QueryId(pin, &id);
@@ -750,6 +755,7 @@ int find_input_pin(IBaseFilter *filter)
 		info.pFilter->lpVtbl->Release(info.pFilter);
 		pin->lpVtbl->Release(pin);
 	}
+
 	pins->lpVtbl->Release(pins);
 	return 1;
 }

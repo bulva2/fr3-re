@@ -181,6 +181,7 @@ int get_number_of_active_reverb_ranges(ENTITY *en, ENTITY *director)
 			count++;
 		element = element->next;
 	}
+
 	return count;
 }
 
@@ -211,6 +212,7 @@ ENTITY *get_sound_effect_entity(int sub_type)
 			found = en;
 		en = fn_get_entity_child_succ[en->type][LIST_TYPE_SESSION_SOUND_EFFECT](en, LIST_TYPE_SESSION_SOUND_EFFECT);
 	}
+
 	return found;
 }
 

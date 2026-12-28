@@ -124,6 +124,7 @@ VERTEX *clip_3d_polygon_edge(VERTEX *polygon, INSERT_VERTEX_FUNCTION insert_vert
 		clipped_last_vertex = polygon;
 		polygon->next_vertex = 0;
 	}
+
 	while (clipped_next_vertex)
 	{
 		if (!(clipped_next_vertex->outcode & outcode))
@@ -141,6 +142,7 @@ VERTEX *clip_3d_polygon_edge(VERTEX *polygon, INSERT_VERTEX_FUNCTION insert_vert
 		clipped_current_vertex = clipped_next_vertex;
 		clipped_next_vertex = clipped_next_vertex->next_vertex;
 	}
+
 	if (!clipped_last_vertex)
 		return 0;
 	if ((clipped_current_vertex->outcode & outcode) ^ (polygon->outcode & outcode))

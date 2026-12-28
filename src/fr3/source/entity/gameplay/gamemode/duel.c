@@ -65,6 +65,7 @@ void initialise_duel_gameplay(void)
 	session = get_session_entity();
 	count = 0;
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+
 	while (car)
 	{
 		int control_type = ((CAR_ENTITY *)car->data)->control_type;
@@ -80,6 +81,7 @@ void initialise_duel_gameplay(void)
 		count++;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	distance = do_not_use_externd_ai_track->one_over_length * 20.0f;
 	duel_data.opponents[0] = gameplay_setup_next_car(duel_data.player_one, duel_data.opponent_ids[duel_data.next_opponent], distance, 0);
 	set_gameplay_per_lap_function_ptr(duel_per_lap);

@@ -536,6 +536,7 @@ void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float st
 	}
 
 	i = 0;
+
 	do
 	{
 		VERTEX *polygon;

@@ -159,5 +159,6 @@ int get_number_of_bonus_entities(int bonus_type)
 			count++;
 		en = fn_get_entity_child_succ[en->type][LIST_TYPE_BONUS](en, LIST_TYPE_BONUS);
 	}
+
 	return count;
 }

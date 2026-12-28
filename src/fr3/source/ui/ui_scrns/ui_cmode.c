@@ -67,6 +67,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 	database = get_gameplay_database();
 	highlighted = 0;
 	list_element = database->first_element;
+
 	while (list_element)
 	{
 		DATABASE_GAMEPLAY *data = (DATABASE_GAMEPLAY *)(list_element + 1);
@@ -108,6 +109,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 		}
 		list_element = list_element->next;
 	}
+
 	if (!highlighted)
 		set_ui_selected_object(get_ui_object(cmode_screen, L"BUTTON1"));
 

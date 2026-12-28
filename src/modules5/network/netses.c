@@ -248,6 +248,7 @@ void remove_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *m
 		session->open_slots++;
 		session->used_slots--;
 		remove_list_node(&session->players, &player->session_node);
+
 		while (get_network_session_old_player_count(session) >= 10)
 		{
 			NETWORK_PLAYER *old = get_list_node_data(get_list_last_node(&session->old_players));
@@ -255,6 +256,7 @@ void remove_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *m
 			remove_list_node(&session->old_players, &old->session_node);
 			old->in_use = 0;
 		}
+
 		insert_list_node(&session->old_players, &player->session_node, 0);
 		remove_network_machine_player(player->machine, player);
 	}
@@ -342,12 +344,14 @@ NETWORK_PLAYER *get_network_session_player_from_id(NETWORK_SESSION *session, int
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Bad player list type");
 	}
+
 	while (player)
 	{
 		if (player->id == id)
 			return player;
 		player = get_network_session_next_player(session, player);
 	}
+
 	return 0;
 }
 

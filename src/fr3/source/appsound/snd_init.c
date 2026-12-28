@@ -280,6 +280,7 @@ void initialise_volume_balance_data(void)
 	set_volume_balancing_mode(VOLUME_BALANCE_MODE_TYPE_UI);
 	file_ptr = load_tag_memory_file(get_game_memory_pool(SOUND_MEMORY_POOL), "volumes", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	while (1)
 	{
 		int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);

@@ -144,6 +144,7 @@ void release_cars(ENTITY *session)
 			control->inputs |= INPUT_GEARUP;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	set_gameflow_race_state(3);
 }
 

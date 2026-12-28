@@ -163,6 +163,7 @@ void set_director_subject(ENTITY *director, ENTITY *car)
 			((DIRECTOR_ENTITY *)director->data)->tv_camera_chosen = 0;
 			camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 				LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
+
 			while (camera)
 			{
 				int data_c0 = ((SUBJECT_CAMERA *)camera->data)->data_c0;
@@ -197,6 +198,7 @@ ENTITY *get_director_default_subject(ENTITY *director)
 			result = car;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	return result;
 }
 
@@ -246,6 +248,7 @@ ENTITY *get_director_replay_subject(ENTITY *director)
 		}
 		car = fn_get_entity_child_pred[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	return result;
 }
 

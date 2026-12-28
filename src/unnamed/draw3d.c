@@ -292,6 +292,7 @@ void assign_application_car_shadows(void)
 		{
 			shadow_count = 0;
 			car = render_info->first_car;
+
 			while (car && shadow_count < max_shadows)
 			{
 				if (car->state->shadow_index == -1)
@@ -303,6 +304,7 @@ void assign_application_car_shadows(void)
 					car->state->visible = 1;
 				car = car->next;
 			}
+
 			shadow_index += shadow_count;
 			car = NULL;
 			shadow_count = 0;
@@ -977,8 +979,10 @@ void draw_application_player_names(void)
 								if (render_info->first_car)
 								{
 									car = render_info->first_car;
+
 									while (car->next)
 										car = car->next;
+
 									while (car)
 									{
 										name = get_car_player_name(car->state->en);
@@ -1117,6 +1121,7 @@ void draw_application_car_icons(void)
 							if (render_info->first_car)
 							{
 								car = render_info->first_car;
+
 								while (car->next)
 									car = car->next;
 

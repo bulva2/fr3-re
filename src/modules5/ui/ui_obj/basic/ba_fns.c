@@ -97,6 +97,7 @@ int call_basic_ui_object_function(UI_OBJECT *obj, int arg)
 	if (function)
 	{
 		temp_obj = obj;
+
 		while (temp_obj)
 		{
 			if (fn_get_ui_object_clear[temp_obj->type](temp_obj))
@@ -104,6 +105,7 @@ int call_basic_ui_object_function(UI_OBJECT *obj, int arg)
 			else
 				break;
 		}
+
 		if (arg == 1)
 			fn_set_ui_object_state[obj->type](obj, 1);
 		else

@@ -1428,6 +1428,7 @@ char *get_reward_filename(int reward_type, int index)
 					break;
 				element = element->next;
 			}
+
 			filename = ((DATABASE_CAR *)filename)->token_filename;
 			break;
 		}

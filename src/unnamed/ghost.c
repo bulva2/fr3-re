@@ -186,10 +186,13 @@ void animate_ghost_wheels(ENTITY *en, int wheel_moving_state, int loop, float de
 	{
 		ghost_raw->wheel_objects[loop].wheels[depth]->roll = 0.0f;
 		ghost_raw->wheel_objects[loop].wheels[depth]->pitch += delta_angle;
+
 		while (ghost_raw->wheel_objects[loop].wheels[depth]->pitch > (float)PI)
 			ghost_raw->wheel_objects[loop].wheels[depth]->pitch -= 2.0 * PI;
+
 		while (ghost_raw->wheel_objects[loop].wheels[depth]->pitch < -PI)
 			ghost_raw->wheel_objects[loop].wheels[depth]->pitch += 2.0 * PI;
+
 		if (ghost_raw->wheel_objects[loop].moving_wheels[depth])
 			ghost_raw->wheel_objects[loop].moving_wheels[depth]->visible = wheel_moving_state;
 		if (ghost_raw->wheel_objects[loop].static_wheels[depth])

@@ -458,6 +458,7 @@ int run_length_encode_data(unsigned char *source_data, unsigned char *result, in
 
 			while (run_length < length && run_length < 128 && source_data[run_length] == source_data[0])
 				run_length++;
+
 			*result++ = -(run_length - 1);
 			*result++ = source_data[0];
 			source_data += run_length;
@@ -493,6 +494,7 @@ int run_length_encode_data(unsigned char *source_data, unsigned char *result, in
 					}
 				}
 			}
+
 			*result++ = run_length - 1;
 
 			for (count = 0; count < run_length; count++)
@@ -503,5 +505,6 @@ int run_length_encode_data(unsigned char *source_data, unsigned char *result, in
 			length -= run_length;
 		}
 	}
+
 	return data_written;
 }

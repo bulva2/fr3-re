@@ -308,6 +308,7 @@ LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list)
 		last_element = list_element;
 		list_element = list_element->next;
 	}
+
 	return last_element;
 }
 

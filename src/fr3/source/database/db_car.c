@@ -472,11 +472,13 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	longitudinal_combined_values = (float *)get_tyre_longitudinal_combined_values(tyre_data);
 	slip_index = 1;
 	slip_value = 0.0f;
+
 	while (slip_value < drag)
 	{
 		slip_index++;
 		slip_value = longitudinal_combined_values[slip_index] * fmax;
 	}
+
 	slip_value = drag - fmax * longitudinal_combined_values[slip_index - 1];
 	slip_value /= (fmax * (longitudinal_combined_values[slip_index] - longitudinal_combined_values[slip_index - 1]));
 	slip_value += slip_index - 2;

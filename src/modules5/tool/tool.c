@@ -240,6 +240,7 @@ void run_tool_thread(void)
 	set_sound_system_window(tool_window);
 	if (tool_start_function)
 		tool_start_function();
+
 	while (GetMessageA(&msg, 0, 0, 0))
 	{
 		TranslateMessage(&msg);

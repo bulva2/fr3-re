@@ -67,6 +67,7 @@ void gameloop(void)
 	set_time_acceleration(1.0f);
 	game_loop_time = 0.0f;
 	gameloop_exit_flag = 0;
+
 	while (!gameloop_exit_flag)
 	{
 		begin_gameloop();

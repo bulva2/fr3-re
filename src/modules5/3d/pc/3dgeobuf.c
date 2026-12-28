@@ -103,12 +103,14 @@ TEXTURE_GROUP *get_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP_TABLE *table
 		dark_texture = database->system_textures[current_object_3d_surface_dark_texture.index];
 	hash = get_texture_hash(texture);
 	group = table->groups[hash];
+
 	while (group)
 	{
 		if (texture == group->texture && dark_texture == group->dark_texture && shadow_texture == group->shadow_texture)
 			return group;
 		group = group->succ;
 	}
+
 	group = &pool->groups[pool->number_of_groups];
 	group->head = NULL;
 	group->tail = NULL;
@@ -146,12 +148,14 @@ GEOMETRY_SURFACE *add_surface_to_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROU
 		new_surface->surface = current_object_3d_surface;
 		new_surface->slot = slot;
 		current = group->head;
+
 		while (current)
 		{
 			if (current->surface->first_vertex > current_object_3d_surface->first_vertex)
 				break;
 			current = current->succ;
 		}
+
 		if (current)
 		{
 			new_surface->succ = current;
@@ -324,6 +328,7 @@ void draw_buffered_shadows(void)
 				ffp1_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
+
 			break;
 		default:
 #line 579 "\modules5\3d\pc\3dgeobuf.c"
@@ -336,6 +341,7 @@ void draw_buffered_shadows(void)
 				vps1_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
+
 			break;
 		case 4:
 			while (surface)
@@ -343,6 +349,7 @@ void draw_buffered_shadows(void)
 				vps2_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
+
 			break;
 		case 2:
 			while (surface)
@@ -350,6 +357,7 @@ void draw_buffered_shadows(void)
 				ffp2_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
+
 			break;
 	}
 

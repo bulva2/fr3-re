@@ -335,6 +335,7 @@ void deinitialise_system_ui_objects(void)
 		destroy_ui_object(first_used_ui_object);
 		first_used_ui_object = this_object;
 	}
+
 	safe_free(ui_memory_pool, ui_objects);
 	ui_objects = 0;
 	first_free_ui_object = 0;
@@ -639,6 +640,7 @@ UI_OBJECT *get_screen_ui_object(wchar_t *id)
 		}
 		obj = obj->succ;
 	}
+
 	if (!ret_object)
 	{
 		wchar_to_char(temp, id);
@@ -691,6 +693,7 @@ UI_OBJECT *copy_ui_object(UI_OBJECT *source)
 
 	copy_ui_object_data(obj, source);
 	child = fn_get_ui_object_child[source->type](source);
+
 	while (child)
 	{
 		UI_OBJECT *new_child = copy_ui_object(child);
@@ -698,5 +701,6 @@ UI_OBJECT *copy_ui_object(UI_OBJECT *source)
 		fn_set_ui_object_parent[new_child->type](new_child, obj);
 		child = fn_get_ui_object_next[child->type](child);
 	}
+
 	return obj;
 }

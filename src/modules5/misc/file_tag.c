@@ -202,6 +202,7 @@ int skip_to_next_file_tag(TAG_MEMORY_FILE *file_ptr, int search_tag_enum, int fi
 		case TAG_FILE_SCRIPT:
 			while (tag != search_tag_enum && tag != FILE_TAG_END)
 				tag = skip_to_next_text_file_tag(file_ptr, file_tag_database);
+
 			break;
 		default:
 #line 487 "\modules5\misc\file_tag.c"

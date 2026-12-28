@@ -53,16 +53,19 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
 	texture_height >>= levels;
+
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 3);
 		width >>= 1;
 	}
+
 	while (height != texture_height)
 	{
 		halve_image_height(image, width, height, 3);
 		height >>= 1;
 	}
+
 	if (texture_format_5_bytes_per_pixel <= 2)
 	{
 		char *pixels;
@@ -162,16 +165,19 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
 	texture_height >>= levels;
+
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 4);
 		width >>= 1;
 	}
+
 	while (height != texture_height)
 	{
 		halve_image_height(image, width, height, 4);
 		height >>= 1;
 	}
+
 	if (texture_format_5_bytes_per_pixel <= 2)
 	{
 		char *pixels;
@@ -274,16 +280,19 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
 	texture_height >>= levels;
+
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 4);
 		width >>= 1;
 	}
+
 	while (height != texture_height)
 	{
 		halve_image_height(image, width, height, 4);
 		height >>= 1;
 	}
+
 	if (one_bit_alpha_pixel_bytes <= 2)
 	{
 		char *pixels;
@@ -390,16 +399,19 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
 	texture_height >>= levels;
+
 	while (width != texture_width)
 	{
 		halve_image_width(image, width, height, 4);
 		width >>= 1;
 	}
+
 	while (height != texture_height)
 	{
 		halve_image_height(image, width, height, 4);
 		height >>= 1;
 	}
+
 	if (alpha_bytes <= 2)
 	{
 		char *pixels;

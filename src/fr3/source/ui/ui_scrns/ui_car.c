@@ -466,6 +466,7 @@ void car_group_highlighted_function(UI_OBJECT *obj, int arg)
 	}
 	else
 		fn_set_ui_object_drawable[car_wrong_car->type](car_wrong_car, 0);
+
 	while (row < NUM_CAR_ROWS)
 	{
 		fn_set_ui_object_texture_graphic[car_icon[row][column]->type](car_icon[row][column], 0);
@@ -478,6 +479,7 @@ void car_group_highlighted_function(UI_OBJECT *obj, int arg)
 			row++;
 		}
 	}
+
 	fn_set_ui_object_x_start[group_menu_bar->type](group_menu_bar, fn_get_ui_object_x_end[group_menu_bar->type](group_menu_bar));
 	fn_set_ui_object_y_start[group_menu_bar->type](group_menu_bar, fn_get_ui_object_y_end[group_menu_bar->type](group_menu_bar));
 	fn_set_ui_object_x_end[group_menu_bar->type](group_menu_bar, fn_get_ui_object_x_end[obj->type](obj));
@@ -1189,6 +1191,7 @@ void set_car_model_parts(object_3d_id_number id)
 			wheel_search.search_object = car_model;
 			wheel_search.search_depth = depth;
 			wheel_search.sub_object_id = wheel_id;
+
 			while (find_object_3d_sub_object(&wheel_search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 			{
 				OBJECT_3D_SUB_OBJECT_SEARCH_DATA search;
@@ -1223,6 +1226,7 @@ void set_car_model_part_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_numbe
 		search.search_object = instance;
 		search.search_depth = depth;
 		search.sub_object_id = id;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			search.result_sub_object->visible = visible;

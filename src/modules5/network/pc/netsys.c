@@ -236,6 +236,7 @@ NETWORK_MACHINE *connect_to_network_server(const char *address_name, NETWORK_ADD
 						set.fd_count = 1;
 						timeout.tv_sec = 0;
 						timeout.tv_usec = 0;
+
 						while (!connected)
 						{
 							Sleep(100);

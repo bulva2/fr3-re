@@ -172,6 +172,7 @@ void initialise_body_database(void)
 					{
 						while (last_sphere->next)
 							last_sphere = last_sphere->next;
+
 						last_sphere->next = new_sphere;
 					}
 					else
@@ -420,6 +421,7 @@ PHYSICS_POINT_MASS *get_database_body_point_mass_list(DATABASE_BODY *body_data)
 {
 	while (!body_data->point_mass_list)
 		body_data = body_data->inherit_data;
+
 	return body_data->point_mass_list;
 }
 
@@ -428,6 +430,7 @@ COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body_da
 {
 	while (!body_data->collision_sphere_list)
 		body_data = body_data->inherit_data;
+
 	return body_data->collision_sphere_list;
 }
 

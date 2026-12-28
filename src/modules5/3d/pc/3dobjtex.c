@@ -274,6 +274,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 					width >>= 1;
 					height >>= 1;
 				}
+
 				texture_width = width;
 				texture_height = height;
 			}
@@ -281,6 +282,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 			{
 				texture_width = width;
 				texture_height = height;
+
 				while (texture_width > d3d_maximum_texture_width || texture_height > d3d_maximum_texture_height)
 				{
 					texture_width >>= 1;
@@ -320,6 +322,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *database
 				{
 					while (!lock_screen(texture, level))
 						Sleep(100);
+
 					switch (storage)
 					{
 						int size;
@@ -848,6 +851,7 @@ void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset)
 				int mipmap_width = width;
 
 				mipmaps = 0;
+
 				while (mipmap_width > 8 && mipmaps < 2)
 				{
 					mipmap_height >>= 1;

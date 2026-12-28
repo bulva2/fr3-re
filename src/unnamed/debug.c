@@ -160,6 +160,7 @@ void set_error_location(char *file, int line, int extra)
 
 	while (p > file && *p != '\\')
 		p--;
+
 	if (*p == '\\')
 		p++;
 	strcpy(error_file, p);

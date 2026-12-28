@@ -220,11 +220,13 @@ int PASCAL WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR cmdline, int sh
 	game_command_line = cmdline;
 	game_thread_handle = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)game_thread, NULL, 0, &game_thread_id);
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+
 	while (GetMessageA(&msg, main_window, 0, 0))
 	{
 		TranslateMessage(&msg);
 		DispatchMessageA(&msg);
 	}
+
 	free_directx_libraries();
 	CoUninitialize();
 	return msg.wParam;
@@ -237,8 +239,10 @@ void set_current_directory_to_executable(void)
 
 	GetModuleFileNameA(NULL, module_path, sizeof(module_path));
 	p = module_path + strlen(module_path);
+
 	while (*p != '\\' && p > module_path)
 		p--;
+
 	if (*p == '\\')
 	{
 		*p = '\0';
@@ -329,6 +333,7 @@ void game_thread(void)
 	argc = 1;
 	p = game_command_line;
 	len = 0;
+
 	while (*p)
 	{
 		while (*p != ' ' && *p != '\0')
@@ -337,6 +342,7 @@ void game_thread(void)
 			len++;
 			p++;
 		}
+
 		if (*p == ' ')
 			p++;
 		arguments[argc][len] = '\0';
@@ -344,6 +350,7 @@ void game_thread(void)
 		argc++;
 		len = 0;
 	}
+
 	set_fpu_control_word();
 	initialise_floating_point();
 	game_main(argc, argv);

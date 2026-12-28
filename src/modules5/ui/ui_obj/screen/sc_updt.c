@@ -13,6 +13,7 @@ void update_ui_screen_stack(void)
 	UI_OBJECT *this_screen;
 
 	this_screen = get_ui_screen_stack_tail();
+
 	while (this_screen)
 	{
 		SCREEN_UI_OBJECT *screen = this_screen->data.screen;

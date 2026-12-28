@@ -23,6 +23,7 @@ void create_session_directors(ENTITY *session)
 	int loop = 1;
 
 	create_director_entity(0);
+
 	while (loop < number_of_players)
 		create_director_entity(loop++);
 }
@@ -75,6 +76,7 @@ void initialise_session_directors(ENTITY *session)
 
 	sort_session_cars();
 	director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
+
 	while (director)
 	{
 		initialise_director_subject(director);
@@ -103,6 +105,7 @@ int get_car_is_active_subject(ENTITY *session, ENTITY *subject)
 		}
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	return found;
 }
 
@@ -130,6 +133,7 @@ void start_intro_camera_sequences(ENTITY *session)
 		start_camera_sequence(director, 7, group, subject, 0);
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	if (get_gameflow_gameflow_type() != 6 && push == 1)
 	{
 		push_stop_events();
@@ -191,6 +195,7 @@ int get_camera_sequence_active(ENTITY *session)
 		}
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	return active;
 }
 
@@ -206,6 +211,7 @@ int get_number_of_directors_with_finished_subject(ENTITY *session)
 			count++;
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	return count;
 }
 
@@ -267,6 +273,7 @@ void change_camera_event(EVENT *event)
 
 		director = NULL;
 		other = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
+
 		while (other)
 		{
 			int active = ((DIRECTOR_ENTITY *)other->data)->active;
@@ -304,6 +311,7 @@ void activate_next_session_director(void)
 
 	number = 0;
 	director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
+
 	while (director)
 	{
 		int active_director = ((DIRECTOR_ENTITY *)director->data)->active;
@@ -316,6 +324,7 @@ void activate_next_session_director(void)
 		number++;
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	if (number_active == 1 && number > 1)
 		set_active_director(session, ((DIRECTOR_ENTITY *)get_entity_child_succ_circular(active,
 			LIST_TYPE_DIRECTOR)->data)->player_index, 1);
@@ -332,6 +341,7 @@ ENTITY *get_director_entity(ENTITY *session, int player_index)
 			return director;
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	return director;
 }
 
@@ -378,6 +388,7 @@ int get_number_of_active_directors(ENTITY *session)
 			number++;
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	return number;
 }
 
@@ -430,5 +441,6 @@ int get_session_directors_in_intro(ENTITY *session)
 		number++;
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
+
 	return number_waiting == number;
 }

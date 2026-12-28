@@ -56,6 +56,7 @@ int is_track_ahead_straight(ENTITY *car_en)
 		if (vertex >= number_of_vertices)
 			vertex = 0;
 	}
+
 	return straight;
 }
 

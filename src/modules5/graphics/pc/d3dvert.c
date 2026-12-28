@@ -26,12 +26,14 @@ D3D_VERTEX *allocate_triangle_vertices(VERTEX *list, int *count)
 		flush_current_line_slot();
 		find_triangle_slot();
 	}
+
 	while (triangle_slot->vertex_count + number >= D3D_SLOT_VERTICES)
 	{
 		flush_triangle_slot(triangle_slot);
 		triangle_slot = 0;
 		find_triangle_slot();
 	}
+
 	return &triangle_slot->vertex_data[triangle_slot->vertex_count];
 }
 
@@ -49,12 +51,14 @@ D3D_VERTEX *allocate_point_vertices(VERTEX *list, int *count)
 		flush_current_line_slot();
 		find_point_slot();
 	}
+
 	while (point_slot->vertex_count + number >= D3D_SLOT_VERTICES)
 	{
 		flush_point_slot(point_slot);
 		point_slot = 0;
 		find_point_slot();
 	}
+
 	return &point_slot->vertex_data[point_slot->vertex_count];
 }
 
@@ -66,11 +70,13 @@ D3D_VERTEX *allocate_line_vertices(void)
 		flush_current_triangle_slot();
 		find_line_slot();
 	}
+
 	while (line_slot->vertex_count + 2 >= D3D_SLOT_VERTICES)
 	{
 		flush_current_line_slot();
 		find_line_slot();
 	}
+
 	return &line_slot->vertex_data[line_slot->vertex_count];
 }
 

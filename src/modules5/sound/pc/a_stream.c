@@ -249,6 +249,7 @@ int update_audio_stream(void *void_stream)
 		return 0;
 	stream = void_stream;
 	WaitForSingleObject(stream->event, 0);
+
 	while (stream->performance->lpVtbl->GetNotificationPMsg(stream->performance, &message) == S_OK)
 	{
 		if (memcmp(&message->guidNotificationType, &GUID_NOTIFICATION_SEGMENT, sizeof(GUID)) == 0)
@@ -271,6 +272,7 @@ int update_audio_stream(void *void_stream)
 		}
 		stream->performance->lpVtbl->FreePMsg(stream->performance, message);
 	}
+
 	return 0;
 }
 
@@ -473,6 +475,7 @@ void set_audio_stream_segment_length(char *filename, IDirectMusicSegment8 *segme
 		error_printf("Failed to set the length of %s", filename);
 	}
 	safe_fseek(fp, 12, SEEK_SET);
+
 	while (safe_fread(&chunk, sizeof(chunk), 1, fp) == 1)
 	{
 		void *data;
@@ -496,6 +499,7 @@ void set_audio_stream_segment_length(char *filename, IDirectMusicSegment8 *segme
 		else
 			safe_fseek(fp, chunk.size, SEEK_CUR);
 	}
+
 	if (!format_found)
 	{
 #line 1100 "\modules5\sound\pc\a_stream.c"

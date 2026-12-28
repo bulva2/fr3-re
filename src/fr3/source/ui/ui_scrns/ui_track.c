@@ -227,6 +227,7 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 	}
 	memset(found, 0, sizeof(found));
 	element = get_track_database()->first_element;
+
 	while (element)
 	{
 		DATABASE_TRACK *track = (DATABASE_TRACK *)(element + 1);
@@ -269,6 +270,7 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 		}
 		element = element->next;
 	}
+
 	set_ui_selected_object(track_group_button[selected_track_group]);
 
 	for (row = 0; row < NUM_TRACK_ROWS; row++)
@@ -382,6 +384,7 @@ void track_group_highlighted_function(UI_OBJECT *obj, int arg)
 			column++;
 		}
 	}
+
 	wrong_car = get_ui_object(track_screen, L"WRONGCAR");
 	text = wrong_car;
 	car = (DATABASE_CAR *)(get_gameflow_current_car_element(0) + 1);

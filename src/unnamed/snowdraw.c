@@ -241,6 +241,7 @@ void draw_snow(SNOW_SYSTEM *snow)
 		draw_d3d_primitives(4, 0, number_of_quads * 2);
 	}
 	snow_buffer_index++;
+
 	while (snow_buffer_index >= NUMBER_OF_SNOW_BUFFERS)
 		snow_buffer_index -= NUMBER_OF_SNOW_BUFFERS;
 }

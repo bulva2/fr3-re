@@ -88,6 +88,7 @@ void load_target_lap_times(void)
 	char name[TRACK_NAME_LENGTH];
 
 	tag_file_ptr = load_game_tag_memory_file(GAME_POOL_PARSER, "time\\time", 0, application_file_tags, NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	while (1)
 	{
 		int tag = get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
@@ -167,6 +168,7 @@ float parser_get_time_limit(char *file_name, char *track_name, int difficulty)
 	found = 0;
 	eof = 0;
 	tag_file_ptr = load_game_tag_memory_file(GAME_POOL_PARSER, file_path, 0, application_file_tags, NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	while (!eof)
 	{
 		int tag = get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
@@ -208,6 +210,7 @@ float parser_get_time_limit(char *file_name, char *track_name, int difficulty)
 				break;
 		}
 	}
+
 	close_game_tag_memory_file(GAME_POOL_PARSER, tag_file_ptr);
 	if (!found)
 	{
@@ -228,6 +231,7 @@ void initialise_challenge_ptr_array(void)
 	challenge_info = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_PARSER), size, 0);
 	memset(challenge_info, 0, size);
 	list_element = car_list->first_element;
+
 	while (list_element)
 	{
 		parser_build_challenge_ptrs_from_car_database(list_element);

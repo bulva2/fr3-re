@@ -233,6 +233,7 @@ void calculate_player_cars_average_performance(void)
 		}
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
+
 	if (number_of_players > 0.0f)
 	{
 		performance /= number_of_players;

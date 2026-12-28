@@ -92,6 +92,7 @@ int file_extension_is(char *name, char *extension)
 
 	while (*p && *p != '.')
 		p++;
+
 	if (*p == '.')
 		p++;
 

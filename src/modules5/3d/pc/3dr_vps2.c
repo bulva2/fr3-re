@@ -644,6 +644,7 @@ void vps2_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SUR
 {
 	set_d3d_pipeline_type(2);
 	set_pixel_shader(-1);
+
 	while (surface)
 	{
 		int vertex_size;
@@ -709,6 +710,7 @@ void vps2_render_prelit_specular_buffered_surface_list(GEOMETRY_SURFACE *surface
 
 	set_d3d_pipeline_type(2);
 	set_pixel_shader(-1);
+
 	while (surface)
 	{
 		VIEWPOINT view;

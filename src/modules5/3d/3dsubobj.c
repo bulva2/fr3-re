@@ -550,8 +550,10 @@ SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_
 
 	tmp_object = parent_search->result_sub_object;
 	search_depth = search->search_depth;
+
 	while (tmp_object->parent)
 		tmp_object = tmp_object->parent;
+
 	object = (OBJECT_3D_INSTANCE *)tmp_object;
 	scene = get_object_3d_scene_ptr(object->scene_id);
 	scene_parent = parent_search->object_scene;
@@ -604,6 +606,7 @@ int sub_scene_has_parent_scene(OBJECT_3D_DATABASE_ENTRY *parent, OBJECT_3D_DATAB
 			return 1;
 		scene = scene->parent;
 	}
+
 	return 0;
 }
 
@@ -625,12 +628,14 @@ OBJECT_3D_SUB_INSTANCE *get_sub_object_from_sub_scene(object_3d_id_number scene_
 	scene = get_object_3d_scene_ptr(scene_id);
 	this_scene = sub_scene;
 	number_of_sub_scenes = 0;
+
 	while (this_scene)
 	{
 		sub_scenes[number_of_sub_scenes] = this_scene;
 		this_scene = this_scene->parent;
 		number_of_sub_scenes++;
 	}
+
 	offset = sub_scenes[number_of_sub_scenes - 1] - scene->hierarchy.sub_objects;
 	sub_objects_ptr = object->sub_objects;
 

@@ -449,6 +449,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 			object_3d_fade *= 2.0;
 		}
 	}
+
 	while (object)
 	{
 		VIEWPOINT vp;
@@ -476,6 +477,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		draw_geometry_object(object, &vp, instance);
 		object = object->succ;
 	}
+
 	if (list->light)
 		reset_object_3d_lights();
 }

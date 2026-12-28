@@ -190,6 +190,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 			racing_line_segments[count].number_of_point_pairs = 2;
 		else
 			racing_line_segments[count].number_of_point_pairs = 1;
+
 		do
 		{
 			finished = 1;
@@ -255,6 +256,7 @@ void initialise_track_racing_line(float spline_total_length, int number_of_verti
 					racing_line_segments[count].number_of_point_pairs++;
 			}
 		} while (!finished);
+
 		total_number_of_point_pairs += racing_line_segments[count].number_of_point_pairs;
 	}
 

@@ -52,6 +52,7 @@ void destroy_sound_group(MEMORY_POOL pool, SOUND_GROUP *group)
 	if (item->next)
 		item->next->prev = item->prev;
 	instance = group->samples;
+
 	while (instance)
 	{
 		SOUND_SAMPLE *next = instance->next;
@@ -59,6 +60,7 @@ void destroy_sound_group(MEMORY_POOL pool, SOUND_GROUP *group)
 		destroy_sound_instance(pool, instance);
 		instance = next;
 	}
+
 	safe_free(pool, group);
 	safe_free(pool, item);
 }
@@ -222,6 +224,7 @@ void destroy_all_sound_groups(void)
 		destroy_sound_group(item->group->pool, item->group);
 		item = next;
 	}
+
 	update_sound_system();
 	asynchronous_file_system_idle();
 }

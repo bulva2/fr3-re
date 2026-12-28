@@ -91,6 +91,7 @@ int ai_track_load_header(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 	char buffer[MAX_FILENAME_LENGTH];
 
 	next_tag = check_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
+
 	while (next_tag != FILE_TAG_TRACK_TOOL_DATA)
 	{
 		int tag = get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
@@ -124,6 +125,7 @@ int ai_track_load_header(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 
 		next_tag = check_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
 	}
+
 	return 1;
 }
 
@@ -138,6 +140,7 @@ int ai_track_load_data(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 	normal.y = 1.0f;
 	normal.z = 0.0f;
 	normal.w = 0.0f;
+
 	while (!eof)
 	{
 		int tag = get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
@@ -309,6 +312,7 @@ int ai_track_load_data(TAG_MEMORY_FILE *tag_file_ptr, AI_TRACK *current_track)
 				break;
 		}
 	}
+
 	current_track->vertex_spacing = current_track->length / (float)current_track->num_vecs;
 	current_track->number_of_vertices = (float)current_track->num_vecs;
 
@@ -357,6 +361,7 @@ int calc_current_vertex(float interpolant, int start_vertex)
 
 	if (interpolant >= do_not_use_externd_ai_track->interpolants[last_vertex])
 		return last_vertex;
+
 	while (1)
 	{
 		int current_vertex = (first_vertex + last_vertex) >> 1;
@@ -380,9 +385,12 @@ int calc_current_pit_vertex(float interpolant, int start_vertex)
 
 	while (current_vertex >= do_not_use_externd_ai_track->num_pitlane_vecs)
 		current_vertex -= do_not_use_externd_ai_track->num_pitlane_vecs;
+
 	next_vertex = current_vertex + 1;
+
 	while (next_vertex >= do_not_use_externd_ai_track->num_pitlane_vecs)
 		next_vertex -= do_not_use_externd_ai_track->num_pitlane_vecs;
+
 	while ((interpolant < do_not_use_externd_ai_track->pitlane_interpolants[current_vertex] || interpolant > do_not_use_externd_ai_track->pitlane_interpolants[next_vertex]) && !found)
 	{
 		if (interpolant >= do_not_use_externd_ai_track->pitlane_interpolants[do_not_use_externd_ai_track->num_pitlane_vecs - 1])
@@ -398,6 +406,7 @@ int calc_current_pit_vertex(float interpolant, int start_vertex)
 				next_vertex -= do_not_use_externd_ai_track->num_pitlane_vecs;
 		}
 	}
+
 	return current_vertex;
 }
 
@@ -411,9 +420,12 @@ int calc_current_garage_line_vertex(float interpolant, int start_vertex)
 
 	while (current_vertex >= do_not_use_externd_ai_track->num_garage_line_vecs)
 		current_vertex -= do_not_use_externd_ai_track->num_garage_line_vecs;
+
 	next_vertex = current_vertex + 1;
+
 	while (next_vertex >= do_not_use_externd_ai_track->num_garage_line_vecs)
 		next_vertex -= do_not_use_externd_ai_track->num_garage_line_vecs;
+
 	while ((interpolant < do_not_use_externd_ai_track->garage_line_interpolants[current_vertex] || interpolant > do_not_use_externd_ai_track->garage_line_interpolants[next_vertex]) && !found)
 	{
 		if (interpolant >= do_not_use_externd_ai_track->garage_line_interpolants[do_not_use_externd_ai_track->num_garage_line_vecs - 1])
@@ -429,6 +441,7 @@ int calc_current_garage_line_vertex(float interpolant, int start_vertex)
 				next_vertex -= do_not_use_externd_ai_track->num_vecs;
 		}
 	}
+
 	return current_vertex;
 }
 
@@ -813,6 +826,7 @@ float get_interpolant_from_distance_along_track(float distance, int normalised)
 	{
 		while (distance > do_not_use_externd_ai_track->length)
 			distance -= do_not_use_externd_ai_track->length;
+
 		while (distance < 0.0f)
 			distance += do_not_use_externd_ai_track->length;
 	}
@@ -905,6 +919,7 @@ float find_interpolant_on_track_for_point(VECTOR *point, int start_vertex, int e
 	current_vertex = start_vertex;
 	second_smallest_sqr_range = MAXIMUM_FLOAT;
 	smallest_sqr_range = MAXIMUM_FLOAT;
+
 	while (end_vertex >= 0)
 	{
 		sqr_range = vector_xyz_sqr_range(point, &do_not_use_externd_ai_track->positions[current_vertex]);
@@ -923,6 +938,7 @@ float find_interpolant_on_track_for_point(VECTOR *point, int start_vertex, int e
 		end_vertex--;
 		current_vertex++;
 	}
+
 	if (target_vertex != -1)
 	{
 		VECTOR intercept;
@@ -968,6 +984,7 @@ float get_track_length_from_track_file(char *track_name)
 	tag_file_ptr = load_tag_memory_file(get_game_memory_pool(GAME_POOL_TRACK), filename, TAG_FILE_ASCII, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
 	track_length = -1.0f;
+
 	while (!eof)
 	{
 		int tag = get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
@@ -987,6 +1004,7 @@ float get_track_length_from_track_file(char *track_name)
 				break;
 		}
 	}
+
 	return track_length;
 }
 
@@ -1004,6 +1022,7 @@ int get_track_reverse_flag_from_track_file(char *track_name)
 	tag_file_ptr = load_tag_memory_file(get_game_memory_pool(GAME_POOL_TRACK), filename, TAG_FILE_ASCII, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
 	next_tag = check_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
+
 	while (next_tag != FILE_TAG_TRACK_TOOL_DATA)
 	{
 		int tag = get_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
@@ -1037,6 +1056,7 @@ int get_track_reverse_flag_from_track_file(char *track_name)
 
 		next_tag = check_next_file_tag(tag_file_ptr, FILE_TAG_APPLICATION_DATABASE);
 	}
+
 	close_tag_memory_file(get_game_memory_pool(GAME_POOL_TRACK), tag_file_ptr);
 	return reverse_flag;
 }

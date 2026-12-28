@@ -491,6 +491,7 @@ int receive_network_race_messages(int message_type)
 	int received;
 
 	received = receive_network_data(network_session, &machine, 0, (char *)&network_incoming_buffer, &packet_size);
+
 	while (received != RECEIVED_NOTHING)
 	{
 		NETWORK_BUFFER *packet = &network_incoming_buffer;
@@ -589,6 +590,7 @@ int receive_network_race_messages(int message_type)
 		}
 		received = receive_network_data(network_session, &machine, 0, (char *)&network_incoming_buffer, &packet_size);
 	}
+
 	return 1;
 }
 
@@ -1102,6 +1104,7 @@ void set_network_race_machine_default_car(NETWORK_RACE_MACHINE *machine)
 		}
 		element = element->next;
 	}
+
 	if (!found && car_group == 5)
 	{
 		DATABASE_CAR *car = get_database_car_data("MODEL_T");
@@ -1333,6 +1336,7 @@ void leave_network_race_session(void)
 			remove_network_machine_player(player->machine, player);
 			player = next;
 		}
+
 		destroy_network_machine(network_machine);
 		network_machine = 0;
 	}

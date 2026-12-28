@@ -131,6 +131,7 @@ char *get_speech_language_name(int language)
 		else
 			loop++;
 	}
+
 	return speech_languages[loop].name;
 }
 

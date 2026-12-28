@@ -40,8 +40,10 @@ static GROUND_ELEVATION_CACHE fallback_ground_elevation_cache;
 void reset_3d_ground_elevation_system(void)
 {
 	ground_elevation_cache_id++;
+
 	while (ground_elevation_cache_id > MAXIMUM_CACHE_ID)
 		ground_elevation_cache_id -= MAXIMUM_CACHE_ID;
+
 	reset_3d_ground_elevation_cache(NULL);
 }
 

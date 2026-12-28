@@ -132,8 +132,10 @@ void update_track_animated_textures(float delta_time)
 				transform->transform.zv.z = 0.0f;
 				transform->transform.zv.w = 0.0f;
 				transform->time -= delta_time * 0.325f;
+
 				while (transform->time < -1.0)
 					transform->time += 1.0f;
+
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_WAVES2:
@@ -143,8 +145,10 @@ void update_track_animated_textures(float delta_time)
 				transform->transform.zv.z = 0.0f;
 				transform->transform.zv.w = 0.0f;
 				transform->time -= delta_time * 0.055f;
+
 				while (transform->time < -1.0)
 					transform->time += 1.0f;
+
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_WATER:
@@ -154,8 +158,10 @@ void update_track_animated_textures(float delta_time)
 				transform->transform.zv.z = 0.0f;
 				transform->transform.zv.w = 0.0f;
 				transform->time -= delta_time * 0.3f;
+
 				while (transform->time < -1.0)
 					transform->time += 1.0f;
+
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_CHEVRON_ARROW:
@@ -166,8 +172,10 @@ void update_track_animated_textures(float delta_time)
 				transform->transform.zv.z = 0.0f;
 				transform->transform.zv.w = 0.0f;
 				transform->time += delta_time * 1.0f;
+
 				while (transform->time > 1.0f)
 					transform->time -= 1.0f;
+
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_HELICOPTER_ROTOR:
@@ -208,8 +216,10 @@ void update_track_animated_textures(float delta_time)
 				translate_to_half.position.w = 1.0f;
 				multiply_4d_matrix_matrix(&transform->transform, &combined, &translate_to_half);
 				transform->time += delta_time * 5.0f;
+
 				while (transform->time > 1.0f)
 					transform->time -= 1.0f;
+
 				break;
 			}
 
@@ -220,8 +230,10 @@ void update_track_animated_textures(float delta_time)
 				transform->transform.zv.z = 0.0f;
 				transform->transform.zv.w = 0.0f;
 				transform->time -= delta_time * 0.6f;
+
 				while (transform->time < -1.0)
 					transform->time += 1.0f;
+
 				break;
 
 			case TRACK_TEXTURE_TRANSFORM_SURF:
@@ -235,8 +247,10 @@ void update_track_animated_textures(float delta_time)
 				transform->transform.zv.z = 0.0f;
 				transform->transform.zv.w = 0.0f;
 				transform->time += delta_time / 6.0f;
+
 				while (transform->time < -1.0)
 					transform->time += 1.0f;
+
 				break;
 
 			default:
@@ -279,8 +293,10 @@ void update_track_animated_textures(float delta_time)
 			if (get_object_3d_scene_has_joints(anim->instance->scene_id))
 			{
 				anim->animation_time += delta_time;
+
 				while (anim->animation_time > anim->animation_period)
 					anim->animation_time -= anim->animation_period;
+
 				anim->instance->joints_changed = 1;
 			}
 		}
@@ -299,6 +315,7 @@ void update_track_animated_textures(float delta_time)
 			{
 				while (texture->delta_time_counter >= texture->time_period)
 					texture->delta_time_counter -= texture->time_period;
+
 				texture->current_index++;
 				if (texture->current_index >= texture->number_of_source_textures)
 					texture->current_index = 0;
@@ -332,6 +349,7 @@ void update_track_animated_textures(float delta_time)
 		{
 			object->instance->joints_changed = 1;
 			object->time += delta_time;
+
 			while (object->time >= object->period)
 				object->time -= object->period;
 		}

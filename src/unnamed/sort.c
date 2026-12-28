@@ -39,14 +39,17 @@ static void quicksort_sub_array(void *array, int number_of_elements, int element
 			p = elements + i * element_size;
 			result = compare(x, p);
 		}
+
 		q = elements + j * element_size;
 		result = compare(x, q);
+
 		while (result < 0 && j > left)
 		{
 			j--;
 			q = elements + j * element_size;
 			result = compare(x, q);
 		}
+
 		if (i <= j)
 		{
 			if (x == p)
@@ -69,6 +72,7 @@ static void quicksort_sub_array(void *array, int number_of_elements, int element
 			j--;
 		}
 	} while (i <= j);
+
 	if (left < j)
 		quicksort_sub_array(array, number_of_elements, element_size, compare, left, j);
 	if (i < right)
@@ -85,6 +89,7 @@ int binary_search_array(void *key, void *array, int first, int last, int element
 
 	high = last;
 	elements = array;
+
 	while (low <= high)
 	{
 		int middle = (low + high) / 2;
@@ -97,5 +102,6 @@ int binary_search_array(void *key, void *array, int first, int last, int element
 		else
 			return middle;
 	}
+
 	return -1;
 }

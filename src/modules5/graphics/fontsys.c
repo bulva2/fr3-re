@@ -169,12 +169,14 @@ FONT_CHARACTER *get_font_character(int unicode_value)
 		unicode_value = ' ';
 	hash_value = unicode_value & 31;
 	ptr = current_font->character_hash_table[hash_value];
+
 	while (ptr)
 	{
 		if (ptr->unicode_value == unicode_value)
 			return ptr;
 		ptr = ptr->succ;
 	}
+
 	if (ptr)
 		return ptr;
 	return get_font_character(0x25a1);
@@ -214,16 +216,19 @@ float draw_word_wrapped_text(wchar_t *string, float x1, float y1, float x2, floa
 		int ok = get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string);
 
 		line_count = 0;
+
 		while (ok)
 		{
 			line_count++;
 			ok = get_text_width_limited_sub_string(sub_string, next_string, x2 - x1, &next_string);
 		}
+
 		if (line_count)
 		{
 			height = get_font_height();
 			y = y1;
 			ok = get_text_width_limited_sub_string(sub_string, string, x2 - x1, &next_string);
+
 			while (ok)
 			{
 				float centre_x = x1 + (x2 - x1) * 0.5f;
@@ -237,6 +242,7 @@ float draw_word_wrapped_text(wchar_t *string, float x1, float y1, float x2, floa
 				y += height;
 				ok = get_text_width_limited_sub_string(sub_string, next_string, x2 - x1, &next_string);
 			}
+
 			return y;
 		}
 	}
@@ -269,6 +275,7 @@ int get_text_tab_limited_sub_string(wchar_t *sub_string, wchar_t *string, wchar_
 	s = string;
 	d = sub_string;
 	*next_ptr = 0;
+
 	while (1)
 	{
 		if (*s == '\t')
@@ -281,6 +288,7 @@ int get_text_tab_limited_sub_string(wchar_t *sub_string, wchar_t *string, wchar_
 			break;	/* original bug: the last piece isn't terminated, it keeps the end of a longer earlier one */
 		*d++ = *s++;
 	}
+
 	return 1;
 }
 
@@ -298,6 +306,7 @@ float get_font_sub_string_from_max_width(wchar_t *string, float max_width, wchar
 	count = 0;
 	current_char = string;
 	*valid_count = 0;
+
 	while (*current_char)
 	{
 		FONT_CHARACTER *character;
@@ -331,6 +340,7 @@ float get_font_sub_string_from_max_width(wchar_t *string, float max_width, wchar
 			return length;
 		current_char++;
 	}
+
 	*next_string = 0;
 	*valid_count = count;
 	return length;
@@ -350,6 +360,7 @@ float get_font_string_length(wchar_t *string)
 	last_valid = -1;
 	index = 0;
 	current_char = string[0];
+
 	while (current_char)
 	{
 		if (current_char == '\n' || current_char == '\t')
@@ -366,6 +377,7 @@ float get_font_string_length(wchar_t *string)
 		index++;
 		current_char = string[index];
 	}
+
 	if (last_valid != -1)
 	{
 		current_char = string[last_valid];

@@ -24,6 +24,7 @@ void ui_object_list_item_function(UI_OBJECT *obj, int arg)
 			break;
 		current_list_item = fn_get_ui_object_next[current_list_item->type](current_list_item);
 	}
+
 	pfunction = fn_get_ui_object_function[parent->type](parent);
 	if (pfunction)
 		pfunction(obj, list_position);
@@ -52,6 +53,7 @@ float get_next_list_position(UI_OBJECT *list_object)
 			}
 			current_list_item = fn_get_ui_object_next[current_list_item->type](current_list_item);
 		}
+
 		y = y_max + fn_get_ui_object_y_size[y_max_object->type](y_max_object) + list->y_space;
 		y -= fn_get_ui_object_y[list_object->type](list_object);
 	}
@@ -80,6 +82,7 @@ float get_next_list_virtual_position(UI_OBJECT *list_object)
 			}
 			current_list_item = fn_get_ui_object_next[current_list_item->type](current_list_item);
 		}
+
 		y = fn_get_ui_object_y[y_max_object->type](y_max_object);
 		y += fn_get_ui_object_y_size[y_max_object->type](y_max_object);
 		y -= fn_get_ui_object_y[list_object->type](list_object);
@@ -98,6 +101,7 @@ void ui_object_destroy_list_items(UI_OBJECT *list)
 	if (!list)
 		return;
 	current_list_item = fn_get_ui_object_child[list->type](list);
+
 	while (current_list_item)
 	{
 		UI_OBJECT *destroy_item = current_list_item;
@@ -105,6 +109,7 @@ void ui_object_destroy_list_items(UI_OBJECT *list)
 		current_list_item = fn_get_ui_object_next[current_list_item->type](current_list_item);
 		destroy_ui_object(destroy_item);
 	}
+
 	fn_set_ui_object_child[list->type](list, 0);
 }
 
@@ -197,6 +202,7 @@ int count_number_of_list_items(UI_OBJECT *list)
 		count++;
 		child = fn_get_ui_object_next[child->type](child);
 	}
+
 	return count;
 }
 
@@ -231,6 +237,7 @@ void fit_list_to_items(UI_OBJECT *list)
 	new_y_size = fn_get_ui_object_y_size[list->type](list);
 	new_x_size = fn_get_ui_object_x_size[list->type](list);
 	child = fn_get_ui_object_child[list->type](list);
+
 	while (child)
 	{
 		virtual_y = fn_get_ui_object_virtual_y_end[child->type](child) * y_size / new_y_size;
@@ -259,10 +266,12 @@ UI_OBJECT *get_list_item(UI_OBJECT *list, int item)
 
 	count_number_of_list_items(list);
 	child = fn_get_ui_object_child[list->type](list);
+
 	while (child && count != item)
 	{
 		count++;
 		child = fn_get_ui_object_next[child->type](child);
 	}
+
 	return child;
 }

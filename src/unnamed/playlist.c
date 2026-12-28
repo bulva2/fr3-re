@@ -137,5 +137,6 @@ int play_next_music_playlist_track(int groups)
 			return play_music_track(track);
 		loop++;
 	} while (loop <= count);
+
 	return 0;
 }

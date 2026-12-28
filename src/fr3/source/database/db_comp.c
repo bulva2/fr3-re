@@ -28,6 +28,7 @@ void initialise_competition_database(void)
 	last_element = NULL;
 	file_ptr = load_game_tag_memory_file(COMPETITION_MEMORY_POOL, "comp", 0, application_file_tags,
 		NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	while (1)
 	{
 		int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);

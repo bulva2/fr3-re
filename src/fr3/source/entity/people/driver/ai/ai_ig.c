@@ -111,6 +111,7 @@ void ai_generate_gameplay_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, 
 void ai_generate_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
 	action->intention_stage = AI_INTENTION_STAGE_RACE_MARSHALL;
+
 	do
 	{
 		switch (action->intention_stage)
@@ -132,6 +133,7 @@ void ai_generate_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION
 				break;
 		}
 	} while (action->intention_stage != AI_INTENTION_STAGE_INTENT_DECIDED);
+
 	((CAR_ENTITY *)car_en->data)->behaviour_type = action->behaviour_type;
 }
 

@@ -50,5 +50,6 @@ ENTITY *get_session_static_sound_effect(ENTITY *session)
 			found = en;
 		en = fn_get_entity_child_succ[en->type][LIST_TYPE_SESSION_SOUND_EFFECT](en, LIST_TYPE_SESSION_SOUND_EFFECT);
 	}
+
 	return found;
 }

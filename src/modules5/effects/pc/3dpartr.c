@@ -217,8 +217,10 @@ void sort_render_particles(void)
 			else if (current->z < emitter_position.z)
 			{
 				current = current->succ;
+
 				while (current && current->z < z)
 					current = current->succ;
+
 				if (current == NULL)
 				{
 					new_emitter->succ = NULL;
@@ -245,8 +247,10 @@ void sort_render_particles(void)
 			else
 			{
 				current = current->pred;
+
 				while (current && current->z > z)
 					current = current->pred;
+
 				if (current == NULL)
 				{
 					new_emitter->pred = NULL;
@@ -289,6 +293,7 @@ void sort_render_particles(void)
 		float colour_interpolant;
 
 		particle = entry->particles;
+
 		while (particle)
 		{
 			if (number_of_render_particles < MAXIMUM_RENDER_PARTICLES)
@@ -366,8 +371,10 @@ void sort_render_particles(void)
 					if (z < current->position.z)
 					{
 						current = current->succ;
+
 						while (current && z < current->position.z)
 							current = current->succ;
+
 						if (current)
 							current = current->pred;
 						else
@@ -376,6 +383,7 @@ void sort_render_particles(void)
 					else
 					{
 						current = current->pred;
+
 						while (current && z > current->position.z)
 							current = current->pred;
 					}

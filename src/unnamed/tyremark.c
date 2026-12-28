@@ -251,6 +251,7 @@ void render_tyremarks(void)
 	for (count = 0; count < track_sectors_added; count++)
 	{
 		segment = tyremark_sector_list[count];
+
 		while (segment)
 		{
 			int outcode;
@@ -271,6 +272,7 @@ void render_tyremarks(void)
 	{
 		segment = tyremark_type_list[count];
 		set_skid_system_texture(get_tyremark_texture(count));
+
 		while (segment)
 		{
 			render_skid(segment->first_vertex, segment->number_of_vertices - 2);

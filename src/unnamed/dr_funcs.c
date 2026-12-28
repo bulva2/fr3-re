@@ -30,6 +30,7 @@ void give_cars_to_players(void)
 		give_car_to_player(car);
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	pop_to_stop_events();
 }
 

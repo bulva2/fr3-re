@@ -18,12 +18,14 @@ void perform_word_wrap(wchar_t *text, int font_type, float max_x_size)
 	if (get_font_string_length(text) > max_x_size)
 	{
 		ptr = text;
+
 		while (*ptr)
 		{
 			char_ptr[0] = *ptr;
 			last_space = 0;
 			char_ptr[1] = 0;
 			this_string_length = 0.0f;
+
 			while (this_string_length < max_x_size && *ptr && *ptr != '\n')
 			{
 				if (*ptr == ' ')
@@ -33,6 +35,7 @@ void perform_word_wrap(wchar_t *text, int font_type, float max_x_size)
 				this_string_length += get_font_string_length(char_ptr);
 				ptr++;
 			}
+
 			if (*ptr && last_space)
 			{
 				ptr = last_space + 1;

@@ -78,6 +78,7 @@ int unpack_save_list(PACK_DATA *pack_data)
 		do
 		{
 			wrapped = 0;
+
 			while (pack_data->ptr < pack_data->buffer + pack_data->size)
 			{
 				unpack_data_from_pack_buffer(pack_data, &id, 4);
@@ -98,6 +99,7 @@ int unpack_save_list(PACK_DATA *pack_data)
 					break;
 				pack_data->ptr = size + pack_data->ptr;
 			}
+
 			i++;
 		} while (i < number_of_save_list_entries);
 	}

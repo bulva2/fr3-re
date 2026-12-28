@@ -200,6 +200,7 @@ void *safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 		size = file_size(filename);
 		data = 0;
 		fp = safe_fopen(filename, "rb");
+
 		while (total < size)
 		{
 			length = safe_fread(compressed_data_buffer, 1, COMPRESSED_BUFFER_SIZE, fp);
@@ -221,6 +222,7 @@ void *safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *m
 			}
 			total += length;
 		}
+
 		inflate(&stream, Z_FINISH);
 		inflateEnd(&stream);
 		if (mfp)

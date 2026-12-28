@@ -132,6 +132,7 @@ void render_3d_lines(void)
 	set_d3d_stream(0, line_vertex_buffers[line_buffer_index], 0);
 	d3d.device->lpVtbl->DrawPrimitiveUP(d3d.device, D3DPT_LINELIST, number_of_3d_lines, list_3d_lines, sizeof(LINE_VERTEX));
 	line_buffer_index++;
+
 	while (line_buffer_index >= NUMBER_OF_LINE_BUFFERS)
 		line_buffer_index -= NUMBER_OF_LINE_BUFFERS;
 }

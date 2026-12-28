@@ -61,6 +61,7 @@ void destroy_car_entities(void)
 		succ = fn_get_entity_child_succ[en->type][LIST_TYPE_SESSION_CAR](en, LIST_TYPE_SESSION_CAR);
 		destroy_car(en);
 	}
+
 	reset_car_light_slots();
 }
 

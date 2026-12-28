@@ -177,6 +177,7 @@ void count_network_race_cars(void)
 	if (!session)
 		return;
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
+
 	while (car)
 	{
 		number_of_cars++;
@@ -185,6 +186,7 @@ void count_network_race_cars(void)
 			number_finished++;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	if (number_of_cars > network_race.number_of_machines)
 	{
 		network_race.number_finished = number_finished;

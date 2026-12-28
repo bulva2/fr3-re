@@ -257,6 +257,7 @@ ENTITY *get_entity_child_pred_circular(ENTITY *en, LIST_TYPES type)
 		ENTITY *succ;
 
 		pred = fn_get_entity_first_child[parent->type][type](parent, type);
+
 		while ((succ = fn_get_entity_child_succ[pred->type][type](pred, type)) != 0)
 			pred = succ;
 	}
@@ -274,6 +275,7 @@ int count_entity_list_size(ENTITY *parent, LIST_TYPES type)
 		count++;
 		child = fn_get_entity_child_succ[child->type][type](child, type);
 	}
+
 	return count;
 }
 
@@ -290,6 +292,7 @@ ENTITY *get_entity_last_child(ENTITY *parent, LIST_TYPES type)
 
 	while (child && fn_get_entity_child_succ[child->type][type](child, type))
 		child = fn_get_entity_child_succ[child->type][type](child, type);
+
 	return child;
 }
 

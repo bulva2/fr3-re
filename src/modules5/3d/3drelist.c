@@ -132,6 +132,7 @@ SCENE_SLOT_DRAWING_LIST *insert_zsorted_scene_slot_into_list(SCENE_SLOT_DRAWING_
 	}
 	item = list;
 	last_item = list;
+
 	while (item)
 	{
 		last_item = item;
@@ -152,6 +153,7 @@ SCENE_SLOT_DRAWING_LIST *insert_zsorted_scene_slot_into_list(SCENE_SLOT_DRAWING_
 		}
 		item = item->succ;
 	}
+
 	last_item->succ = object;
 	object->succ = 0;
 	object->pred = last_item;

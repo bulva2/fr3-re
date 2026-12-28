@@ -322,6 +322,7 @@ void wait_for_fixed_frame_rate(int index)
 		Sleep(wait);
 		elapsed = get_time_in_tenths_of_milliseconds() - last_high_precision_system_timer_value;
 	}
+
 	last_high_precision_system_timer_value += ticks;
 }
 

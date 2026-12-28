@@ -146,6 +146,7 @@ void send_network_data(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int s
 	if (!number_of_packets)
 		number_of_packets++;
 	sub_sequence = 0;
+
 	while (size || !sub_sequence)
 	{
 		NETWORK_PACKET *packet = create_network_packet();
@@ -170,9 +171,11 @@ void send_network_data(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int s
 		sub_sequence++;
 		insert_list_node(&machine->unsent_packets, &packet->machine_node, get_list_last_node(&machine->unsent_packets));
 	}
+
 	if (guaranteed)
 	{
 		machine->next_sequence++;
+
 		while (machine->next_sequence >= MAXIMUM_SEQUENCE)
 			machine->next_sequence -= MAXIMUM_SEQUENCE;
 	}
@@ -224,6 +227,7 @@ int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int s
 		machine = get_network_session_first_machine(session);
 	else
 		machine = get_network_session_server(session);
+
 	while (machine)
 	{
 		LIST_NODE *node = get_list_first_node(&machine->ordered_packets);
@@ -240,6 +244,7 @@ int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int s
 			node = get_list_next_node(node);
 			if (node)
 				next_packet = get_list_node_data(node);
+
 			while (node && next_packet->header.sequence == packet->header.sequence &&
 				next_packet->header.sub_sequence < next_packet->header.count)
 			{
@@ -248,6 +253,7 @@ int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int s
 				if (node)
 					next_packet = get_list_node_data(node);
 			}
+
 			if (system_only && !packet->header.system)
 				packet = 0;
 		}
@@ -267,6 +273,7 @@ int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int s
 			remove_list_node(&machine->ordered_packets, first_node);
 			if (!get_network_packet_received(machine, packet))
 				destroy_network_packet(packet);
+
 			while (node)
 			{
 				LIST_NODE *next = get_list_next_node(node);
@@ -284,6 +291,7 @@ int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int s
 				}
 				node = next;
 			}
+
 			*size = total;
 			if (!packet->header.system)
 				return RECEIVED_MESSAGE;
@@ -320,6 +328,7 @@ int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int s
 		else
 			machine = 0;
 	}
+
 	return RECEIVED_NOTHING;
 }
 
@@ -343,6 +352,7 @@ int join_network_session(NETWORK_SESSION *session, int id)
 
 	current_session = session;
 	session->role = NETWORK_ROLE_CLIENT;
+
 	while (!session->server)
 	{
 		if (session->use_address_name)
@@ -350,6 +360,7 @@ int join_network_session(NETWORK_SESSION *session, int id)
 		else
 			session->server = connect_to_network_server(0, &session->address, session->port);
 	}
+
 	session->local_machine->id = id;
 
 	for (player = get_network_machine_first_player(session->local_machine); player; player = get_network_machine_next_player(player))
@@ -711,6 +722,7 @@ void receive_network_client_packets(NETWORK_MACHINE *machine)
 		else
 			machine->received_packets[packet->header.slot] = packet;
 	}
+
 	destroy_network_packet(packet);
 }
 
@@ -734,6 +746,7 @@ void receive_network_server_packets(NETWORK_MACHINE *server)
 		else
 			machine->received_packets[packet->header.slot] = packet;
 	}
+
 	destroy_network_packet(packet);
 }
 
@@ -805,6 +818,7 @@ void order_received_network_packets(NETWORK_MACHINE *machine)
 		{
 			machine->expected_sequence++;
 			machine->expected_sub_sequence = 0;
+
 			while (machine->expected_sequence >= MAXIMUM_SEQUENCE)
 				machine->expected_sequence -= MAXIMUM_SEQUENCE;
 		}

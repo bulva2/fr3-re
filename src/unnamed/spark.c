@@ -122,11 +122,13 @@ void update_sparks(float delta_time)
 	float distance;
 
 	sparks->new_particles += delta_time * 55.0f;
+
 	while (sparks->new_particles > 1.0f)
 	{
 		sparks->new_particles -= 1.0f;
 		sparks->last_new_particle++;
 	}
+
 	if (sparks->last_new_particle > NUMBER_OF_SPARKS)
 	{
 		sparks->first_new_particle = 0;

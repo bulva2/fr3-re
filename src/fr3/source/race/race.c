@@ -191,6 +191,7 @@ void destroy_race_setup_lists(RACE_SETUP *setup)
 
 	remove_all_race_setup_participants(setup);
 	bonus = setup->bonus_list;
+
 	while (bonus)
 	{
 		RACE_BONUS *destroy_bonus = bonus;
@@ -198,7 +199,9 @@ void destroy_race_setup_lists(RACE_SETUP *setup)
 		bonus = bonus->next;
 		safe_free(race_memory_pool, destroy_bonus);
 	}
+
 	obstacle = setup->obstacle_list;
+
 	while (obstacle)
 	{
 		RACE_OBSTACLE *destroy_obstacle = obstacle;
@@ -206,7 +209,9 @@ void destroy_race_setup_lists(RACE_SETUP *setup)
 		obstacle = obstacle->next;
 		safe_free(race_memory_pool, destroy_obstacle);
 	}
+
 	trigger = setup->trigger_list;
+
 	while (trigger)
 	{
 		RACE_TRIGGER *destroy_trigger = trigger;
@@ -228,6 +233,7 @@ void remove_all_race_setup_participants(RACE_SETUP *setup)
 		participant = participant->next;
 		safe_free(race_memory_pool, destroy_participant);
 	}
+
 	setup->participant_list = NULL;
 	setup->number_of_participants = 0;
 	setup->number_of_players = 0;
@@ -464,6 +470,7 @@ void create_race_drivers_and_cars(RACE_PARTICIPANT *participant)
 		}
 		participant = participant->next;
 	}
+
 	initialise_race_super_starts();
 }
 
@@ -677,8 +684,10 @@ void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int op
 							minimum = times_used[loop];
 
 					index = RANDOM_NUMBER() % number_of_cars;
+
 					while (times_used[index] != minimum)
 						index = RANDOM_NUMBER() % number_of_cars;
+
 					participant->car_data = cars[index];
 					safe_strcpy(participant->car_name, PARTICIPANT_NAME_LENGTH, participant->car_data->name);
 					times_used[index]++;
@@ -769,8 +778,10 @@ float get_grid_position_interpolant(int position)
 
 	distance *= -1.0;
 	distance = get_interpolant_from_distance_along_track(distance, 0);
+
 	while (distance > 1.0f)
 		distance -= 1.0f;
+
 	return distance;
 }
 
@@ -800,6 +811,7 @@ void load_race_setup_script(RACE_SETUP *setup, char *script_name, int reset)
 		reset_race_setup(setup);
 	safe_sprintf(filename, 64, "%s", script_name);
 	file_ptr = load_game_tag_memory_file(GAME_POOL_RACE, filename, TAG_FILE_ASCII, application_file_tags, NUMBER_OF_APPLICATION_FILE_TAGS);
+
 	while (!finished)
 	{
 		int tag = get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);

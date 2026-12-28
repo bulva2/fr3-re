@@ -242,13 +242,16 @@ OBJECT_3D_DATABASE_INFO *get_free_object_3d_database(object_3d_id_number *databa
 			return NULL;
 		}
 	}
+
 	object_3d_databases_array[count].in_use = 1;
 	object_3d_databases_array[count].loaded = 0;
 	object_3d_databases_array[count].unload = 0;
 	object_3d_databases_array[count].database_counter = current_object_3d_database_counter;
 	current_object_3d_database_counter++;
+
 	while (current_object_3d_database_counter >= MAXIMUM_DATABASE_ID)
 		current_object_3d_database_counter -= MAXIMUM_DATABASE_ID;
+
 	*database_id = 0;
 	ID_DATABASE_ID(*database_id) = object_3d_databases_array[count].database_counter;
 	ID_DATABASE_INDEX(*database_id) = count;
@@ -291,12 +294,14 @@ object_3d_id_number load_object_3d_database(MEMORY_POOL pool, char *directory)
 	set_error_location(__FILE__, __LINE__, 0);
 	debug_printf("Reading 3d database: %s", directory);
 	database_id = start_object_3d_database_load(pool, directory);
+
 	while (!get_object_3d_database_loaded(database_id))
 	{
 		update_asynchronous_file_system(1);
 		asynchronous_file_system_idle();
 		Sleep(5);
 	}
+
 	return database_id;
 }
 
@@ -1708,6 +1713,7 @@ OBJECT_3D_DATABASE_LOAD *get_free_object_3d_database_load(void)
 		if (count >= MAXIMUM_3D_OBJECT_DATABASE_LOADS)
 			return NULL;
 	}
+
 	return &object_3d_databases_load_requests_array[count];
 }
 

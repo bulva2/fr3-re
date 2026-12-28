@@ -1549,6 +1549,7 @@ void initialise_track_environment_configuration(char *trackname)
 			else if (!strncmp(buffer, "SNOW_DENSITY", strlen("SNOW_DENSITY")))
 				sscanf(buffer, "SNOW_DENSITY: %f", &track_data.snow_density);
 		}
+
 		safe_memory_file_close(track_data.memory_pool, fp);
 	}
 }

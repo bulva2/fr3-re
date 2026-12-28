@@ -421,6 +421,7 @@ void set_texture_graphic_current_usage(unsigned int usage_flags)
 	TEXTURE_GRAPHIC_COLLECTION *collection;
 
 	graphic = texture_graphic_list_head;
+
 	while (graphic)
 	{
 		if (!(graphic->usage_flags & usage_flags))
@@ -439,7 +440,9 @@ void set_texture_graphic_current_usage(unsigned int usage_flags)
 		}
 		graphic = graphic->succ;
 	}
+
 	collection = texture_graphic_collection_list_head;
+
 	while (collection)
 	{
 		if (!(collection->usage_flags & usage_flags))
@@ -459,8 +462,10 @@ void set_texture_graphic_current_usage(unsigned int usage_flags)
 		}
 		collection = collection->succ;
 	}
+
 	cancel_all_texture_graphic_asynchronous_loading();
 	collection = texture_graphic_collection_list_head;
+
 	while (collection)
 	{
 		if (collection->usage_flags & usage_flags)
@@ -480,7 +485,9 @@ void set_texture_graphic_current_usage(unsigned int usage_flags)
 		}
 		collection = collection->succ;
 	}
+
 	graphic = texture_graphic_list_head;
+
 	while (graphic)
 	{
 		if (graphic->usage_flags & usage_flags)
@@ -506,6 +513,7 @@ void set_texture_graphic_current_usage(unsigned int usage_flags)
 		}
 		graphic = graphic->succ;
 	}
+
 	texture_graphic_current_usage_flags = usage_flags;
 }
 
@@ -522,8 +530,10 @@ TEXTURE_GRAPHIC *create_texture_graphic(MEMORY_POOL pool, char *filename, unsign
 	safe_strcpy(pag_filename, sizeof(pag_filename), filename);
 	safe_strcpy(utg_filename, sizeof(utg_filename), filename);
 	ptr = dxg_filename + strlen(dxg_filename);
+
 	while (*ptr != '.' && ptr > dxg_filename)
 		ptr--;
+
 	if (*ptr != '.')
 	{
 #line 712 "\modules5\graphics\pc\texgraph.c"
@@ -534,14 +544,18 @@ TEXTURE_GRAPHIC *create_texture_graphic(MEMORY_POOL pool, char *filename, unsign
 	ptr[2] = 'x';
 	ptr[3] = 'g';
 	ptr = pag_filename + strlen(pag_filename);
+
 	while (*ptr != '.' && ptr > pag_filename)
 		ptr--;
+
 	ptr[1] = 'p';
 	ptr[2] = 'a';
 	ptr[3] = 'g';
 	ptr = utg_filename + strlen(utg_filename);
+
 	while (*ptr != '.' && ptr > utg_filename)
 		ptr--;
+
 	ptr[1] = 'u';
 	ptr[2] = 't';
 	ptr[3] = 'g';
@@ -671,6 +685,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	finished = 0;
 	texture_width = 16;
 	texture_height = 16;
+
 	while (!finished)
 	{
 		if (texture_width >= d3d_maximum_texture_width || texture_height >= d3d_maximum_texture_height)
@@ -695,6 +710,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 		if (texture_height < height)
 			texture_height *= 2;
 	}
+
 	if (!d3d.non_square_textures && texture_width != texture_height)
 	{
 		texture_height = texture_width = texture_width > texture_height ? texture_width : texture_height;
@@ -721,18 +737,22 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	}
 	x_shift = 0;
 	i = graphic->texture_width;
+
 	while (i != 1)
 	{
 		i >>= 1;
 		x_shift++;
 	}
+
 	y_shift = 0;
 	i = graphic->texture_height;
+
 	while (i != 1)
 	{
 		i >>= 1;
 		y_shift++;
 	}
+
 	x_mask = graphic->texture_width - 1;
 	graphic->number_of_textures = graphic->number_of_textures_wide * graphic->number_of_textures_high;
 	graphic->textures = safe_malloc_aligned_memory(graphic->pool, graphic->number_of_textures * sizeof(TEXTURE_GRAPHIC_TEXTURE), 0);
@@ -1426,6 +1446,7 @@ void cancel_all_texture_graphic_asynchronous_loading(void)
 	TEXTURE_GRAPHIC_COLLECTION *collection;
 
 	graphic = texture_graphic_list_head;
+
 	while (graphic)
 	{
 		if (graphic->load_type == TEXTURE_GRAPHIC_LOAD_ASYNCHRONOUS && graphic->usage_flags & texture_graphic_current_usage_flags
@@ -1439,7 +1460,9 @@ void cancel_all_texture_graphic_asynchronous_loading(void)
 		}
 		graphic = graphic->succ;
 	}
+
 	collection = texture_graphic_collection_list_head;
+
 	while (collection)
 	{
 		if (collection->load_type == TEXTURE_GRAPHIC_LOAD_ASYNCHRONOUS && collection->usage_flags & texture_graphic_current_usage_flags
@@ -1462,6 +1485,7 @@ int all_texture_graphic_asynchronous_loading_finished(void)
 	TEXTURE_GRAPHIC_COLLECTION *collection;
 
 	graphic = texture_graphic_list_head;
+
 	while (graphic)
 	{
 		if (graphic->load_type == TEXTURE_GRAPHIC_LOAD_ASYNCHRONOUS && graphic->usage_flags & texture_graphic_current_usage_flags
@@ -1469,7 +1493,9 @@ int all_texture_graphic_asynchronous_loading_finished(void)
 			return 0;
 		graphic = graphic->succ;
 	}
+
 	collection = texture_graphic_collection_list_head;
+
 	while (collection)
 	{
 		if (collection->load_type == TEXTURE_GRAPHIC_LOAD_ASYNCHRONOUS && collection->usage_flags & texture_graphic_current_usage_flags
@@ -1477,6 +1503,7 @@ int all_texture_graphic_asynchronous_loading_finished(void)
 			return 0;
 		collection = collection->succ;
 	}
+
 	return 1;
 }
 
@@ -1488,6 +1515,7 @@ void update_asynchronous_texture_graphic_system(void)
 	void *uncompressed_data;
 
 	graphic = texture_graphic_list_head;
+
 	while (graphic)
 	{
 		switch (graphic->load_type)
@@ -1524,7 +1552,9 @@ void update_asynchronous_texture_graphic_system(void)
 
 		graphic = graphic->succ;
 	}
+
 	collection = texture_graphic_collection_list_head;
+
 	while (collection)
 	{
 		if (collection->load_type == TEXTURE_GRAPHIC_LOAD_ASYNCHRONOUS && collection->usage_flags & texture_graphic_current_usage_flags

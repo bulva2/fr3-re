@@ -377,6 +377,7 @@ CAR_SOUND *create_car_sounds(ENTITY *car_en)
 	}
 
 	sample = car_sound_data->samples;
+
 	while (sample)
 	{
 		int balance_type;

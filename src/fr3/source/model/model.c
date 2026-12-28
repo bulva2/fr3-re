@@ -2450,6 +2450,7 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	en = fn_get_entity_child_pred[car_model->physics->en->type][LIST_TYPE_SESSION_CAR](car_model->physics->en, LIST_TYPE_SESSION_CAR);
 	total_interpolant = CAR_DATA(car_model)->total_interpolant;
 	offset = get_car_offset_from_centre_line(car_model->physics->en);
+
 	while (en)
 	{
 		if (((CAR_ENTITY *)en->data)->total_interpolant > total_interpolant)
@@ -2478,6 +2479,7 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 		}
 		en = fn_get_entity_child_pred[en->type][LIST_TYPE_SESSION_CAR](en, LIST_TYPE_SESSION_CAR);
 	}
+
 	relative_wind_direction.x = car->slip_stream_wind.x - velocity->x;
 	relative_wind_direction.y = car->slip_stream_wind.y - velocity->y;
 	relative_wind_direction.z = car->slip_stream_wind.z - velocity->z;
@@ -3190,6 +3192,7 @@ int get_body_mounting_angle(DATABASE_BODY *body, int type, float *angle)
 		}
 		aerofoil = aerofoil->next;
 	}
+
 	return 0;
 }
 

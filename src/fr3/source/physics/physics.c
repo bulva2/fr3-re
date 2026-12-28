@@ -2311,8 +2311,10 @@ float get_longitudinal_combined_value(float slip_ratio, float slip_angle, DATABA
 	slip_angle_index = 0;
 	values = (float *)get_tyre_longitudinal_combined_values(tyre_data);
 	slip_angle = (float)fabs(slip_angle) * (180.0f / PI);
+
 	while (values[slip_angle_index * 11] < slip_angle)
 		slip_angle_index++;
+
 	slip_angle_index--;
 	slip_angle_index = CLAMP(slip_angle_index, 0, NUMBER_OF_LONGITUDINAL_ROWS - 2);
 	angle_gap = slip_angle - values[slip_angle_index * 11];
@@ -2347,8 +2349,10 @@ float get_lateral_combined_value(float slip_ratio, float slip_angle, DATABASE_TY
 	slip_angle_index = 0;
 	values = (float *)get_tyre_lateral_combined_values(tyre_data);
 	slip_angle = (float)fabs(slip_angle) * (180.0f / PI);
+
 	while (values[slip_angle_index * 21] < slip_angle)
 		slip_angle_index++;
+
 	slip_angle_index--;
 	slip_angle_index = CLAMP(slip_angle_index, 0, NUMBER_OF_LATERAL_ROWS - 2);
 	angle_gap = slip_angle - values[slip_angle_index * 21];

@@ -68,6 +68,7 @@ void load_director_viewports(ENTITY *director, char *filename)
 
 		tag = skip_to_next_file_tag(file_ptr, FILE_TAG_CAMERA_SYSTEM_DIRECTOR_VIEWPORT, 2);
 	}
+
 	close_tag_memory_file(get_game_memory_pool(0x22), file_ptr);
 }
 

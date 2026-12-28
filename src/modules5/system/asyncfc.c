@@ -45,6 +45,7 @@ void add_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn, void *data)
 	}
 
 	i = 0;
+
 	while (asynchronous_file_updates[i].fn != NULL)
 	{
 		i++;
@@ -55,6 +56,7 @@ void add_asynchronous_file_update(ASYNC_UPDATE_FUNCTION fn, void *data)
 			return;
 		}
 	}
+
 	asynchronous_file_updates[i].fn = fn;
 	asynchronous_file_updates[i].data = data;
 }

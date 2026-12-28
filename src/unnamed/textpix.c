@@ -691,6 +691,7 @@ void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long spec
 		destination++;
 		vertex = vertex->next_vertex;
 	}
+
 	add_triangle_fan_indices(number_of_vertices, vertices);
 }
 
@@ -715,6 +716,7 @@ void draw_vertex_list(VERTEX *polygon)
 		destination++;
 		vertex = vertex->next_vertex;
 	}
+
 	add_point_indices(number_of_vertices, vertices);
 }
 
@@ -739,6 +741,7 @@ void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned 
 		destination++;
 		vertex = vertex->next_vertex;
 	}
+
 	add_triangle_fan_indices(number_of_vertices, vertices);
 }
 
@@ -768,5 +771,6 @@ void draw_shaded_textured_polygon(VERTEX *polygon)
 		destination++;
 		vertex = vertex->next_vertex;
 	}
+
 	add_triangle_fan_indices(number_of_vertices, vertices);
 }

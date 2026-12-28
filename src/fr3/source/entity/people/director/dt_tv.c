@@ -84,6 +84,7 @@ ENTITY *find_director_car_camera(ENTITY *director, char *name)
 	{
 		char *car_name = name + 4;
 		ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
+
 		while (camera && !result)
 		{
 			if (compare_camera_entity_name(camera, car_name) == 1)
@@ -180,6 +181,7 @@ int get_director_coverage_cameras(ENTITY *director, float interpolant, ENTITY **
 		}
 		camera = fn_get_entity_child_succ[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
 	}
+
 	return number_of_cameras;
 }
 
@@ -229,5 +231,6 @@ ENTITY *get_most_interesting_car(ENTITY *director)
 		}
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
+
 	return result;
 }

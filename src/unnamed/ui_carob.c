@@ -69,6 +69,7 @@ void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id
 			wheel_search.search_object = instance;
 			wheel_search.search_depth = depth;
 			wheel_search.sub_object_id = wheel_id;
+
 			while (find_object_3d_sub_object(&wheel_search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 			{
 				wheel_search.result_sub_object->intensity = 0.0f;
@@ -101,6 +102,7 @@ void set_ui_car_sub_object_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_nu
 		search.search_object = instance;
 		search.search_depth = depth;
 		search.sub_object_id = id;
+
 		while (find_object_3d_sub_object(&search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 		{
 			search.result_sub_object->visible = visible;

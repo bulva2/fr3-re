@@ -15,6 +15,7 @@ char *get_string_start_position(char *str)
 			return str;
 		str++;
 	}
+
 	return NULL;
 }
 

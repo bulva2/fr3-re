@@ -178,6 +178,7 @@ void net_games_update_list(void)
 	if (!net_games_search)
 		return;
 	session = get_network_session_search_first_session(net_games_search);
+
 	while (count > 0)
 	{
 		session = get_network_session_search_next_session(net_games_search, session);

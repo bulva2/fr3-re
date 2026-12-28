@@ -52,6 +52,7 @@ VERTEX *hither_clip_3d_polygon(VERTEX *polygon, int *outcode)
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
+
 	while (hither_next_vertex)
 	{
 		if (!(hither_next_vertex->outcode & OUTCODE_HITHER))
@@ -79,6 +80,7 @@ VERTEX *hither_clip_3d_polygon(VERTEX *polygon, int *outcode)
 		hither_current_vertex = hither_next_vertex;
 		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
+
 	if ((hither_current_vertex->outcode & OUTCODE_HITHER) ^ (polygon->outcode & OUTCODE_HITHER))
 	{
 		if (hither_current_vertex->outcode & OUTCODE_HITHER)
@@ -121,6 +123,7 @@ VERTEX *yonder_clip_3d_polygon(VERTEX *polygon, int *outcode)
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
+
 	while (hither_next_vertex)
 	{
 		if (!(hither_next_vertex->outcode & OUTCODE_YONDER))
@@ -148,6 +151,7 @@ VERTEX *yonder_clip_3d_polygon(VERTEX *polygon, int *outcode)
 		hither_current_vertex = hither_next_vertex;
 		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
+
 	if ((hither_current_vertex->outcode & OUTCODE_YONDER) ^ (polygon->outcode & OUTCODE_YONDER))
 	{
 		if (hither_current_vertex->outcode & OUTCODE_YONDER)
@@ -190,6 +194,7 @@ VERTEX *hither_clip_3d_specular_polygon(VERTEX *polygon, int *outcode)
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
+
 	while (hither_next_vertex)
 	{
 		if (!(hither_next_vertex->outcode & OUTCODE_HITHER))
@@ -217,6 +222,7 @@ VERTEX *hither_clip_3d_specular_polygon(VERTEX *polygon, int *outcode)
 		hither_current_vertex = hither_next_vertex;
 		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
+
 	if ((hither_current_vertex->outcode & OUTCODE_HITHER) ^ (polygon->outcode & OUTCODE_HITHER))
 	{
 		if (hither_current_vertex->outcode & OUTCODE_HITHER)
@@ -259,6 +265,7 @@ VERTEX *yonder_clip_3d_specular_polygon(VERTEX *polygon, int *outcode)
 		or_outcode |= polygon->outcode;
 		and_outcode &= polygon->outcode;
 	}
+
 	while (hither_next_vertex)
 	{
 		if (!(hither_next_vertex->outcode & OUTCODE_YONDER))
@@ -286,6 +293,7 @@ VERTEX *yonder_clip_3d_specular_polygon(VERTEX *polygon, int *outcode)
 		hither_current_vertex = hither_next_vertex;
 		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
+
 	if ((hither_current_vertex->outcode & OUTCODE_YONDER) ^ (polygon->outcode & OUTCODE_YONDER))
 	{
 		if (hither_current_vertex->outcode & OUTCODE_YONDER)
@@ -320,6 +328,7 @@ VERTEX *ground_clip_3d_polygon(VERTEX *polygon)
 		hither_last_vertex = polygon;
 		polygon->next_vertex = NULL;
 	}
+
 	while (hither_next_vertex)
 	{
 		if (!(hither_next_vertex->y < 0.0f))
@@ -337,6 +346,7 @@ VERTEX *ground_clip_3d_polygon(VERTEX *polygon)
 		hither_current_vertex = hither_next_vertex;
 		hither_next_vertex = hither_next_vertex->next_vertex;
 	}
+
 	if ((hither_current_vertex->y < 0.0f) ^ (polygon->y < 0.0f))
 	{
 		if (hither_current_vertex->y < 0.0f)

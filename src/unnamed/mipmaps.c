@@ -16,11 +16,13 @@ int get_number_of_mipmaps(int type, int width, int height)
 		case 3:
 			size = width < height ? width : height;
 			levels = 0;
+
 			while (size)
 			{
 				size >>= 1;
 				levels++;
 			}
+
 			break;
 	}
 

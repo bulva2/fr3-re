@@ -128,6 +128,7 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 	smallest_radius = FLT_MAX;
 	distance_to_radius = FLT_MAX;
 	*target_distance = FLT_MAX;
+
 	while (distance_checked < distance_to_check)
 	{
 		if (test_vertex >= do_not_use_externd_ai_track->num_vecs)
@@ -157,6 +158,7 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 		distance_checked += do_not_use_externd_ai_track->vertex_spacing;
 		test_vertex++;
 	}
+
 	if (smallest_acc < 0.0f)
 		*target_distance = distance_to_radius;
 	return smallest_acc;
@@ -225,10 +227,13 @@ float get_shortest_track_distance_between_cars(ENTITY *en, ENTITY *en_ahead)
 		ip2 = ip_temp;
 	}
 	z_distance_between = (ip2 - ip1) * track_length;
+
 	while (z_distance_between > track_length)
 		z_distance_between -= track_length;
+
 	while (z_distance_between < 0.0f)
 		z_distance_between += track_length;
+
 	return z_distance_between;
 }
 
@@ -244,10 +249,13 @@ float get_track_distance_between_car_and_car_ahead(ENTITY *en, ENTITY *en_ahead)
 	ip1 = CAR_DATA(en)->total_interpolant;
 	ip2 = CAR_DATA(en_ahead)->total_interpolant;
 	z_distance_between = (ip2 - ip1) * track_length;
+
 	while (z_distance_between > track_length)
 		z_distance_between -= track_length;
+
 	while (z_distance_between < 0.0f)
 		z_distance_between += track_length;
+
 	return z_distance_between;
 }
 

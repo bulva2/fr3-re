@@ -796,6 +796,7 @@ void set_challenge_theme_links(void)
 			if (j == NUM_THEMES + 1)
 				j = 1;
 			link = 0;
+
 			while (obj != challenge_button[j])
 			{
 				if (available[j] == 1)
@@ -807,11 +808,13 @@ void set_challenge_theme_links(void)
 				if (j == NUM_THEMES + 1)
 					j = 1;
 			}
+
 			fn_set_ui_object_down_connection[obj->type](obj, link);
 			j = i - 1;
 			link = 0;
 			if (j == 0)
 				j = NUM_THEMES;
+
 			while (obj != challenge_button[j])
 			{
 				if (available[j] == 1)
@@ -823,6 +826,7 @@ void set_challenge_theme_links(void)
 				if (j == 0)
 					j = NUM_THEMES;
 			}
+
 			fn_set_ui_object_up_connection[obj->type](obj, link);
 		}
 	}

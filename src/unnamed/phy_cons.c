@@ -247,6 +247,7 @@ void create_physics_constraints(void)
 		next = next->next;
 		destroy_linked_list_element(element);
 	}
+
 	element = get_rigid_body_list(0)->first_element;
 	body_a = (PHYSICS_BODY *)(element + 1);
 	body_b = (PHYSICS_BODY *)(element->next + 1);

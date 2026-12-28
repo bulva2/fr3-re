@@ -48,6 +48,7 @@ void load_controller_database(const char *filename)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to open controller database file (%s)", filename);
 	}
+
 	while (safe_fgets(line, LINE_LENGTH, fp))
 	{
 		CONTROLLER_ACTION *action;
@@ -99,6 +100,7 @@ void load_controller_database(const char *filename)
 		action = add_controller_action(controller);
 		sscanf(line, "\t%[^:]:%s", action->name, action->tag);
 	}
+
 	safe_fclose(fp);
 	controller_database_loaded = 1;
 }
@@ -125,6 +127,7 @@ void clear_controller_controls(GUID *guid)
 				action->control = 0;
 				action = action->prev;
 			}
+
 			return;
 		}
 		controller = controller->prev;
@@ -185,10 +188,12 @@ int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTI
 				}
 				action = action->prev;
 			}
+
 			return 2;
 		}
 		controller = controller->prev;
 	}
+
 	return 1;
 }
 
@@ -263,6 +268,7 @@ int get_controller_action(GUID *guid, const char *name, int *index, int *button)
 		}
 		controller = controller->prev;
 	}
+
 	return 1;
 }
 
@@ -277,6 +283,7 @@ int find_controller(GUID *guid)
 			return 0;
 		controller = controller->prev;
 	}
+
 	return 1;
 }
 
@@ -326,6 +333,7 @@ void destroy_all_controllers(void)
 		safe_free(controller_database_pool, controller);
 		controller = prev;
 	}
+
 	controller_database = 0;
 }
 
@@ -373,5 +381,6 @@ void destroy_controller_actions(CONTROLLER *controller)
 		safe_free(controller_database_pool, action);
 		action = prev;
 	}
+
 	controller->actions = 0;
 }

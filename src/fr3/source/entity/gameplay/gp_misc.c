@@ -64,6 +64,7 @@ ENTITY *gameplay_get_player(int player_id)
 		}
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
+
 	return player_en;
 }
 
@@ -462,6 +463,7 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 		}
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
+
 	return opponent;
 }
 

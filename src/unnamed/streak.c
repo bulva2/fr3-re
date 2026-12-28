@@ -255,6 +255,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 		draw_d3d_primitives(4, 0, number_of_quads * 2);
 		streak_buffer_index++;
 	}
+
 	while (streak_buffer_index >= NUMBER_OF_STREAK_BUFFERS)
 		streak_buffer_index -= NUMBER_OF_STREAK_BUFFERS;
 }

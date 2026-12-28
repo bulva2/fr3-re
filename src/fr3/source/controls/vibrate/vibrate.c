@@ -152,6 +152,7 @@ void load_vibration_types(void)
 	float maximum[3];
 
 	memset(maximum, 0, sizeof(maximum));
+
 	while (1)
 	{
 		switch (get_next_file_tag(file_ptr, 2))
@@ -318,6 +319,7 @@ void update_vibrations(void)
 	update_surface_vibrations(number_of_controllers);
 	memset(force, 0, sizeof(force));
 	vibration = playing_vibrations;
+
 	while (vibration)
 	{
 		VIBRATION_TYPE *type = vibration->type;
@@ -350,6 +352,7 @@ void update_vibrations(void)
 		}
 		vibration = vibration->next;
 	}
+
 	if (number_of_controllers > 0)
 		update_controller_force(0);
 	if (number_of_controllers > 1)

@@ -727,6 +727,7 @@ void ffp2_render_prelit_third_texture_buffered_surface_list(GEOMETRY_SURFACE *su
 void ffp2_render_prelit_specular_buffered_surface_list(GEOMETRY_SURFACE *surface)
 {
 	set_geometry_buffers(surface->slot->database, surface->slot->geometry, NULL, NULL);
+
 	do
 	{
 		current_object_3d_surface = surface->surface;
@@ -755,6 +756,7 @@ void ffp2_render_prelit_skinned_buffered_surface_list(GEOMETRY_SURFACE *surface)
 	set_vertex_shader_constants(SHADER_CONSTANTS_CAMERA_FOG, 1);
 	set_d3d_render_state_without_flush(0x23, 0);
 	set_d3d_render_state_without_flush(0x8c, 0);
+
 	while (surface)
 	{
 		VIEWPOINT world;
@@ -922,6 +924,7 @@ void ffp2_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SUR
 	matrix.position.z = 0.0f;
 	matrix.position.w = 1.0f;
 	set_d3d_transform(0x10, &matrix);
+
 	do
 	{
 		current_object_3d_surface = surface->surface;

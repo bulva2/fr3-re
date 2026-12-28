@@ -217,6 +217,7 @@ void elimination_update_race_positions(void)
 	qsort(elimination_data.car_ptr_array, elimination_data.number_of_cars, sizeof(ENTITY *), gameplay_sort_by_position);
 	index = elimination_data.number_of_cars - 1;
 	car_en = elimination_data.car_ptr_array[index];
+
 	while (index >= 0)
 	{
 		int car_control_type = ((CAR_ENTITY *)car_en->data)->control_type;

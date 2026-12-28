@@ -50,6 +50,7 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 			modifiers = (key >> KEY_CODE_BITS) << KEY_CODE_BITS;
 			key ^= modifiers;
 			control = keys_control_object[player][key];
+
 			while (control)
 			{
 				if (control->key_modifiers == modifiers)
@@ -65,6 +66,7 @@ CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE control_
 				}
 				control = control->prev;
 			}
+
 			control = keys_control_object[player][key];
 			if (control)
 			{
@@ -126,12 +128,14 @@ CONTROL_OBJECT *get_control_object(CONTROL_TYPE control_type, int index, int key
 			modifiers = (key >> KEY_CODE_BITS) << KEY_CODE_BITS;
 			key ^= modifiers;
 			control = keys_control_object[player][key];
+
 			while (control)
 			{
 				if (modifiers == control->key_modifiers)
 					break;
 				control = control->prev;
 			}
+
 			return control;
 		case CONTROL_TYPE_MOUSE:
 			return mouse_control_object[index];
@@ -219,6 +223,7 @@ void clear_control_events(CONTROL_OBJECT *control)
 	CONTROL_EVENTS *events = control->events;
 
 	control_objects_changed = 1;
+
 	while (events)
 	{
 		CONTROL_EVENTS *prev = events->prev;
@@ -226,6 +231,7 @@ void clear_control_events(CONTROL_OBJECT *control)
 		safe_free(control_object_pool, events);
 		events = prev;
 	}
+
 	control->events = 0;
 }
 
@@ -311,9 +317,11 @@ void destroy_all_control_objects(void)
 			safe_free(control_object_pool, events);
 			events = prev_events;
 		}
+
 		safe_free(control_object_pool, control);
 		control = prev;
 	}
+
 	last_control_object = 0;
 }
 

@@ -39,6 +39,7 @@ void destroy_driver_entities(void)
 			driver = fn_get_entity_child_succ[driver->type][LIST_TYPE_DRIVER](driver, LIST_TYPE_DRIVER);
 			destroy_entity(destroy_driver);
 		}
+
 		team = fn_get_entity_child_succ[team->type][LIST_TYPE_TEAM](team, LIST_TYPE_TEAM);
 	}
 }

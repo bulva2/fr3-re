@@ -239,6 +239,7 @@ float *get_tyre_vertical_load(DATABASE_TYRE *tyre)
 {
 	if (tyre->vertical_load)
 		return tyre->vertical_load;
+
 	while (1)
 	{
 		if (tyre->vertical_load)
@@ -252,6 +253,7 @@ float *get_tyre_camber_thrust(DATABASE_TYRE *tyre)
 {
 	if (tyre->camber_thrust)
 		return tyre->camber_thrust;
+
 	while (1)
 	{
 		if (tyre->camber_thrust)
@@ -265,6 +267,7 @@ LONGITUDINAL_ROW *get_tyre_longitudinal_combined_values(DATABASE_TYRE *tyre)
 {
 	if (tyre->longitudinal_combined_values)
 		return tyre->longitudinal_combined_values;
+
 	while (1)
 	{
 		if (tyre->longitudinal_combined_values)
@@ -278,6 +281,7 @@ LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre)
 {
 	if (tyre->lateral_combined_values)
 		return tyre->lateral_combined_values;
+
 	while (1)
 	{
 		if (tyre->lateral_combined_values)
@@ -291,8 +295,10 @@ float *get_tyre_sound_curve(DATABASE_TYRE *tyre, int type)
 {
 	if (tyre->sound_info)
 		return tyre->sound_info->curve[type];
+
 	while (!tyre->sound_info)
 		tyre = tyre->parent;
+
 	return get_tyre_sound_curve(tyre, type);
 }
 
@@ -301,8 +307,10 @@ TYRE_SOUND_INFO *get_tyre_sound_info(DATABASE_TYRE *tyre)
 {
 	if (tyre->sound_info)
 		return tyre->sound_info;
+
 	while (!tyre->sound_info)
 		tyre = tyre->parent;
+
 	return get_tyre_sound_info(tyre);
 }
 
