@@ -143,6 +143,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | 3dclip.c `insert_hither_specular_vertex`, `insert_yonder_specular_vertex` (0x44a220, 0x44a710) | 94 instructions each; two 8-byte slots for the conversion temps in the wrong places | as their plain twins: the start value first in x, y, u, v and `t` assigned in the body. Then `fog_value = fog_delta * t + fog;` without the `(float)` the others have, `product = vertex->y * vertex->q; vertex->j -= product;`, and the additions of the bias spread between the other lines. The last three are `source uncertain`: they decide the order of the temps, and a regular order doesn't match |
 | trackele.c `get_3d_ground_elevation` (0x4676f0) | 29 instructions: slots, and `x_step`/`z_step` in each other's registers | all locals of the triangle part at function scope except `quadtree`, a new declaration order, and one more use of `colours` that leaves no code. Only a dead `colours = NULL;` right before its assignment gives that (`source uncertain`): in the declaration, or at any of 60 other places, it doesn't match |
 | physics.c `initialise_rigid_body` (0x4fb640) | 3 instructions, one register tie in the first loop; some 60,000 variants | the cause is far away, in the `RIGID_BODY_TYPE_SPHERE` case: the compiler's block must end after the 17th of the loop's 32 stores (point 4's `x`), and there alone. The members of a point are separate statements and the macro calls end in commas, so `w = 0.0f, x = 0.0f` is one statement and crosses the limit of 75 instructions there (`source uncertain`; a single comma after point 3 among plain statements gives the same). With semicolons the block ends after the 16th store |
+| reward.c `restore_completed_goals`, `check_all_goals` (0x499ae0, 0x499c80) | `imul` where the original has shifts, decided by the addresses of the compiler's temps; some 100,000 header sets and spellings | almost only headers and *named call results* move those addresses. Traced each spelling alone with mulwatch.py's breakpoint, then searched whole groups of the effective ones with plausible headers: `int number_of_goals = get_linked_list_number_of_elements(...);` in all three add functions, a local for the element in each `case` of get_reward, and the real members (`car_id`, `track_id`, `challenge_theme_type`) instead of casts. Hundreds of such combinations match, so the exact one is `source uncertain` |
 
 ## BSS layout model (Watcom C front end)
 
@@ -179,18 +180,6 @@ Ruled out (Dec 2026, all 339 committed files, 19 open functions) as the cause of
   The flips come in runs of four lengths, which looks like allocation rounding (addresses or stale heap contents), not a limit.
 
 `FR3_WCGMEMORY=<KB>` sets the variable for every tool that compiles through match.py (no effect without `-oo`).
-
-## restore_completed_goals (0x499ae0, src/fr3/source/unlock/reward.c): `imul` or shifts, 7 instructions
-
-The source is right: it matches byte for byte whenever the compiler hoists the row size (20) into a temp whose address ends in 00
-(CLAUDE.md, "`imul` or shifts is an accident of heap addresses"; `tools/mulwatch.py`). The original needs `imul` in add_goal_rewards and
-award_goal and shifts in get_next_goal_reward and in this one. `driver.h` and `save.h` give the first three; check_all_goals after it only
-fails because of the length. Ruled out: about 10,000 header sets (all single headers, pairs and up to four of the plausible ones, with and
-without db_comp.h and db_track.h). Many give this function its shifts, but then not get_next_goal_reward. Spellings of
-reset_completed_goals and of this function don't move its address.
-Evening of Dec 27 2026: the source is probably right, only the compiler's memory addresses are off. All 22 functions match with artificial types or with `network.h` included, neither of which the file would have. Headers and unused types move the
-addresses through one sum only, so more header sets don't help (95,000 compiles); named locals for call results in the *earlier* functions move them independently and leave the bytes alone. Compile whole files at the real path: batch scores are
-wrong for this function. The casts are real members (`get_database_car_data(name)->car_id`, `get_database_track_data(name)->track_id`, `[0x17c / 4]` is the car's `challenge_theme_type`), not applied, because `get_next_goal_reward` would be lost.
 
 ## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 80/82 (Dec 27 2026)
 

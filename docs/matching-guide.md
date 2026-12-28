@@ -318,3 +318,7 @@ Fifteen functions, most of them given up before after days of declaration orders
 7. **Slots right, a register wrong:** the reason can be a block end in another part of the function (`initialise_rigid_body`: three instructions in the first loop, the cause in the sphere case of a `switch`). Move one block end through the *whole* function
    (an empty `if`, or one long comma statement cut at each place) before trying spellings around the wrong instructions.
 8. **A 0 from a batch isn't a match.** About 1.5% of the batch results for `update_snow` were wrong in both directions, and the file name in `#line` changes its code. Compile the whole file, then run match.py.
+9. **Slots and a register tie at once** (`get_3d_ground_elevation`): compile random declaration orders and split the differing instructions into parts that change independently. Nearly every part hung on one pair of variables with equal savings; solve
+   those pairs and the slots together offline. Named variables with equal counts are interchangeable, so search by class and put the names in afterwards.
+10. **`imul` or shifts with everything else right** (reward.c): trace the addresses of the constants' temps for each spelling alone (mulwatch.py). Almost only headers and named call results moved them; other locals, split initialisers and turned-round
+    comparisons did nothing. Then search whole groups of the effective spellings: hundreds of matches in minutes, after 90,000 random variants without one.

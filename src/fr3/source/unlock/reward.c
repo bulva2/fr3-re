@@ -1,18 +1,26 @@
 /* \fr3\source\unlock\reward.c: objectives, read from reward\reward. Each objective has goals (finish a challenge in a
    position, win a cup, ...) and rewards; reaching a goal at some level unlocks the rewards marked for that level.
-   Names are ours, the goal and reward type names are the file's. */
+   Names are ours, the goal and reward type names are the file's.
+   Shifts instead of imul in get_next_goal_reward and restore_completed_goals depend on the compiler's memory use (tools/mulwatch.py): the
+   included headers and which call results have a local of their own, here and in the functions before, decide it. */
 
+#include <linklist.h>
+#include <db_comp.h>
 #include <db_game.h>
+#include <db_track.h>
 #include <debug.h>
-#include <driver.h>
 #include <file_tag.h>
 #include <gamepool.h>
 #include <gametype.h>
-#include <linklist.h>
+#include <gd_funcs.h>
+#include <gf_funcs.h>
+#include <safemem.h>
 #include <safestr.h>
 #include <save.h>
 #include <stdarg.h>
 #include <string.h>
+#include <unlock.h>
+#include "../database/db_car.h"
 
 #define MAX_DRIVER_PROFILES 3
 #define MAX_GOAL_LEVELS 5
@@ -76,17 +84,14 @@ typedef struct
 	int value;					/* -1: the current one */
 } REWARD;
 
-extern unsigned char *get_database_car_data(char *name);
-extern unsigned char *get_database_track_data(char *name);
-extern void *get_database_competition_data(char *name);
+extern DATABASE_CAR *get_database_car_data(char *name);
+extern DATABASE_COMPETITION *get_database_competition_data(char *name);
 extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_competition_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern int get_number_of_items_in_car_database(void);
 extern int get_number_of_competitions(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
-extern int get_current_driver_profile_index(void);
 extern void set_reward_unlocked(int type, int driver_profile_index, int index, int unlocked);
 extern int get_profile_reward_unlocked(int type, int driver_profile_index, int index);
 extern LINKED_LIST_ELEMENT *func_49c750(void);
@@ -158,7 +163,8 @@ void check_initialisation_goals(void)
 // FUNCTION: 0x498cc0
 LINKED_LIST_ELEMENT *add_objective(char *name)
 {
-	LINKED_LIST_ELEMENT *element = create_linked_list_element(objective_list, get_linked_list_number_of_elements(objective_list), 0, 0);
+	int number_of_objectives = get_linked_list_number_of_elements(objective_list);
+	LINKED_LIST_ELEMENT *element = create_linked_list_element(objective_list, number_of_objectives, 0, 0);
 	OBJECTIVE *objective;
 	char list_name[32];
 
@@ -185,7 +191,8 @@ void destroy_objective(void *data)
 LINKED_LIST_ELEMENT *add_goal(LINKED_LIST_ELEMENT *objective_element, GOAL_TYPES type, int a, int b, int c)
 {
 	OBJECTIVE *objective = ELEMENT_DATA(objective_element);
-	LINKED_LIST_ELEMENT *element = create_linked_list_element(objective->goals, get_linked_list_number_of_elements(objective->goals), 0, 0);
+	int number_of_goals = get_linked_list_number_of_elements(objective->goals);
+	LINKED_LIST_ELEMENT *element = create_linked_list_element(objective->goals, number_of_goals, 0, 0);
 	GOAL *goal;
 
 	insert_linked_list_element_into_linked_list(element, objective->goals, 0);
@@ -207,7 +214,8 @@ void destroy_goal(void *data)
 LINKED_LIST_ELEMENT *add_reward(LINKED_LIST_ELEMENT *objective_element, REWARD_TYPES type, int value)
 {
 	OBJECTIVE *objective = ELEMENT_DATA(objective_element);
-	LINKED_LIST_ELEMENT *element = create_linked_list_element(objective->rewards, get_linked_list_number_of_elements(objective->rewards), 0, 0);
+	int number_of_rewards = get_linked_list_number_of_elements(objective->rewards);
+	LINKED_LIST_ELEMENT *element = create_linked_list_element(objective->rewards, number_of_rewards, 0, 0);
 	REWARD *reward;
 
 	insert_linked_list_element_into_linked_list(element, objective->rewards, get_linked_list_last_element(objective->rewards));
@@ -380,7 +388,7 @@ void load_objectives(void)
 									if (!stricmp(name, "CURRENT") || !stricmp(name, "INVALID"))
 										value = -1;
 									else
-										value = *get_database_car_data(name);
+										value = get_database_car_data(name)->car_id;
 									break;
 								case REWARD_TYPE_COMPETITION:
 									get_next_file_word(file_ptr, name, sizeof(name));
@@ -418,7 +426,7 @@ void load_objectives(void)
 									if (!stricmp(name, "CURRENT"))
 										value = -1;
 									else
-										value = *get_database_track_data(name);
+										value = get_database_track_data(name)->track_id;
 									break;
 								case REWARD_TYPE_TROPHY:
 									value = get_next_file_enum(file_ptr, trophy_type_names, 5);
@@ -665,21 +673,37 @@ void get_reward(REWARD *reward, int *index, int *type)
 			case REWARD_TYPE_CHALLENGE:
 			case REWARD_TYPE_LIVERY:
 			case REWARD_TYPE_TOKEN:
-				*index = func_49c770(0)->element_id;
+			{
+				LINKED_LIST_ELEMENT *car = func_49c770(0);
+
+				*index = car->element_id;
 				break;
+			}
 			case REWARD_TYPE_COMPETITION:
 			case REWARD_TYPE_CUP:
 				*index = func_49c7b0();
 				break;
 			case REWARD_TYPE_GAME_MODE:
-				*index = func_49c750()->element_id;
+			{
+				LINKED_LIST_ELEMENT *gameplay = func_49c750();
+
+				*index = gameplay->element_id;
 				break;
+			}
 			case REWARD_TYPE_SHIELD:
-				*index = ((int *)func_49c770(0))[0x17c / 4];
+			{
+				DATABASE_CAR *car = (DATABASE_CAR *)(func_49c770(0) + 1);
+
+				*index = car->challenge_theme_type;
 				break;
+			}
 			case REWARD_TYPE_TRACK:
-				*index = func_49c790()->element_id;
+			{
+				LINKED_LIST_ELEMENT *track = func_49c790();
+
+				*index = track->element_id;
 				break;
+			}
 			case REWARD_TYPE_TROPHY:
 				*index = func_49c630();
 				break;
@@ -784,7 +808,7 @@ void check_all_goals(void)
 		check_goals(profile, GOAL_TYPE_INITIALISATION, 0, 0, 0, 0);
 		for (car = 0; car < number_of_cars; car++)
 		{
-			if (((int *)get_linked_list_element_from_id(cars, car))[0x17c / 4])
+			if (((DATABASE_CAR *)(get_linked_list_element_from_id(cars, car) + 1))->challenge_theme_type)
 			{
 				int round;
 
