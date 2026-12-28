@@ -1,8 +1,8 @@
 """Finds includes that turn a multiplication back into shifts, or into `imul` (see docs/matching-lessons.md, "imul or shifts"). It reads the address of the
 hoisted constant's temp for every extra include, 100 in two seconds: an address ending in 00 gives shifts, any other `imul`.
 Usage: python tools/edgescan.py <src/file.c> <text of the source line> [number of includes] [shift|imul|all] [header that must be in ...]
-(an empty text: every line; `all` prints every set)"""
-import itertools, random, re, sys
+(an empty text: every line; `all` prints every set; stops after 45 seconds)"""
+import itertools, random, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -24,8 +24,12 @@ def main():
         sets = random.Random(1).sample(sets, 1500)
     end = [m.end() for m in re.finditer(r'(?m)^#include <[^\n]*\n', text)][-1]
 
+    stop = time.time() + 45
+
     def one(job):
         extra = job
+        if time.time() > stop:  # ends by itself: killing it leaves the scratch folders behind
+            return extra, None
         source = text[:end] + ''.join(f'#include <{h}>\r\n' for h in fixed + extra) + text[end:]
         with match.scratch_copy(src, source.replace('\r\n', '\n')) as copy:
             lines = [n for n, l in enumerate(source.split('\n'), 1) if needle in l]
@@ -33,6 +37,8 @@ def main():
 
     with ThreadPoolExecutor(8) as pool:
         for extra, found in pool.map(one, [()] + sets):
+            if found is None:
+                continue
             if not extra or want == 'all' or found and (found[0][-2:] == '00') == (want == 'shift'):
                 print(' '.join(extra) or 'as it is', found)
 
