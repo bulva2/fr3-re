@@ -158,9 +158,9 @@ extern int d3d_minimum_texture_height;
 extern OBJECT_3D_DATABASE object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 
 extern void debug_printf(const char *format, ...);
-extern int FUN_0040f2f0(int bpp, int width, int height);
+extern int compute_texture_page_size(int bpp, int width, int height);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern unsigned int func_4144f0(void);
+extern unsigned int get_renderer_type(void);
 extern TEXTURE *create_render_target_screen(int width, int height, int format);
 extern void destroy_screen(TEXTURE *texture);
 extern int lock_screen(TEXTURE *texture, int level);
@@ -184,7 +184,7 @@ extern object_3d_id_number get_object_3d_texture_id_from_texture_ptr(TEXTURE *te
 extern void initialise_3d_shadows(void);
 extern void deinitialise_3d_shadows(void);
 
-void func_442fe0(void);
+void clear_3d_shadow_textures(void);
 
 FILE *texture_usage_file = NULL;
 int texture_usage_verbose = 1;
@@ -592,7 +592,7 @@ void unload_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database)
 }
 
 // FUNCTION: 0x442c60
-int func_442c60(object_3d_id_number database_id, TEXTURE *texture)
+int get_object_3d_texture_has_small_palette(object_3d_id_number database_id, TEXTURE *texture)
 {
 	int loop;
 
@@ -617,7 +617,7 @@ int func_442c60(object_3d_id_number database_id, TEXTURE *texture)
 }
 
 // FUNCTION: 0x442ce0
-void func_442ce0(int environment_maps, int shadows)
+void set_rendered_textures_allowed(int environment_maps, int shadows)
 {
 	environment_maps_allowed = environment_maps;
 	shadows_allowed = shadows;
@@ -693,7 +693,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 	{
 		current_object_3d_shadow_width = width;
 		current_object_3d_shadow_height = height;
-		switch (func_4144f0())
+		switch (get_renderer_type())
 		{
 			case 3:
 			case 4:
@@ -716,14 +716,14 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 			shadow_texture[count]->mipmapped = 0;
 			shadow_texture[count]->unknown_a_9 = 0;
 		}
-		func_442fe0();
-		add_device_functions(NULL, func_442fe0);
+		clear_3d_shadow_textures();
+		add_device_functions(NULL, clear_3d_shadow_textures);
 		initialise_3d_shadows();
 	}
 }
 
 // FUNCTION: 0x442f80
-void func_442f80(void)
+void deinitialise_3d_shadow_textures(void)
 {
 	int count;
 
@@ -744,7 +744,7 @@ void func_442f80(void)
 }
 
 // FUNCTION: 0x442fe0
-void func_442fe0(void)
+void clear_3d_shadow_textures(void)
 {
 	RGB_COLOUR colour;
 	TEXTURE *render_target;
@@ -772,12 +772,12 @@ void func_442fe0(void)
 }
 
 // FUNCTION: 0x443050
-void func_443050(void)
+void begin_3d_render_textures_stub(void)
 {
 }
 
 // FUNCTION: 0x443060
-void func_443060(void)
+void end_3d_render_textures_stub(void)
 {
 }
 
@@ -800,13 +800,13 @@ TEXTURE *get_3d_shadow_texture(int shadow_index)
 }
 
 // FUNCTION: 0x4430a0
-TEXTURE *func_4430a0(void)
+TEXTURE *get_3d_shadow_render_texture(void)
 {
 	return shadow_render_texture;
 }
 
 // FUNCTION: 0x4430b0
-void func_4430b0(INSTANCE_3D *instance)
+void preload_instance_3d_textures(INSTANCE_3D *instance)
 {
 	int count;
 
@@ -823,7 +823,7 @@ void func_4430b0(INSTANCE_3D *instance)
 }
 
 // FUNCTION: 0x443120
-void func_443120(void)
+void preload_object_3d_database_buffers(void)
 {
 	int loop;
 
@@ -849,14 +849,14 @@ void func_443120(void)
 }
 
 // FUNCTION: 0x443190
-void func_443190(FILE *file, int verbose)
+void set_texture_usage_file(FILE *file, int verbose)
 {
 	texture_usage_file = file;
 	texture_usage_verbose = verbose;
 }
 
 // FUNCTION: 0x4431c0
-void func_4431c0(TEXTURE_LIST *list, char *name, int offset)
+void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset)
 {
 	int usage = 0x2dc0;
 	char line[2048];
@@ -941,7 +941,7 @@ void func_4431c0(TEXTURE_LIST *list, char *name, int offset)
 			}
 			width = texture->width;
 			height = texture->height;
-			size = FUN_0040f2f0(bits_per_pixel, width, height);
+			size = compute_texture_page_size(bits_per_pixel, width, height);
 			if (texture->mipmapped)
 			{
 				int mipmap_height = height;
@@ -952,7 +952,7 @@ void func_4431c0(TEXTURE_LIST *list, char *name, int offset)
 				{
 					mipmap_height >>= 1;
 					mipmap_width >>= 1;
-					size += FUN_0040f2f0(bits_per_pixel, mipmap_width, mipmap_height);
+					size += compute_texture_page_size(bits_per_pixel, mipmap_width, mipmap_height);
 					mipmaps++;
 				}
 			}

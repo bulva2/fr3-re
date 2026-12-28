@@ -6,14 +6,14 @@
 #include <rgb.h>
 
 extern void initialise_application_drafting_effect(void);
-extern void func_51a6f0(float strength);
+extern void update_drafting_speed_streaks(float strength);
 extern void set_application_drafting_effect_enabled(int player_index, int enabled);
 extern void set_application_drafting_effect_colour(int player_index, RGB_COLOUR col);
 extern void set_application_drafting_effect_strength(int player_index, float strength);
 extern int get_application_drafting_effect_enabled(int player_index);
 extern RGB_COLOUR get_application_drafting_effect_colour(int player_index);
 extern float get_application_drafting_effect_strength(int player_index);
-extern void func_51a7f0(float delta_time);
-extern float func_51a810(void);
+extern void update_boost_effect_time(float delta_time);
+extern float get_boost_effect_time(void);
 
 #endif

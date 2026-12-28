@@ -17,12 +17,12 @@ void load_mounting_offset(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
 void load_mounting_subject_scales(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
 void load_mounting_type_specific(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
 void load_mounting_subject_binding(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
-void func_4d7380(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
-void func_4d73c0(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
-void func_4d73e0(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
-void func_4d7410(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
+void load_mounting_follow_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
+void load_mounting_transition_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
+void load_mounting_track_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
+void load_mounting_swing_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
 void load_mounting_shake(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
-void func_4d7480(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
+void load_mounting_side_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr);
 
 // FUNCTION: 0x4d70f0
 ENTITY *load_mounting(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
@@ -103,19 +103,19 @@ void load_mounting_type_specific(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 			load_mounting_subject_binding(mounting, file_ptr);
 			break;
 		case 5:
-			func_4d7380(mounting, file_ptr);
+			load_mounting_follow_data(mounting, file_ptr);
 			break;
 		case 7:
-			func_4d73c0(mounting, file_ptr);
+			load_mounting_transition_data(mounting, file_ptr);
 			break;
 		case 8:
-			func_4d73e0(mounting, file_ptr);
+			load_mounting_track_data(mounting, file_ptr);
 			break;
 		case 11:
-			func_4d7480(mounting, file_ptr);
+			load_mounting_side_data(mounting, file_ptr);
 			break;
 		case 13:
-			func_4d7410(mounting, file_ptr);
+			load_mounting_swing_data(mounting, file_ptr);
 			break;
 	}
 }
@@ -132,7 +132,7 @@ void load_mounting_subject_binding(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 }
 
 // FUNCTION: 0x4d7380
-void func_4d7380(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
+void load_mounting_follow_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
 	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_ac;
 
@@ -144,7 +144,7 @@ void func_4d7380(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 }
 
 // FUNCTION: 0x4d73c0
-void func_4d73c0(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
+void load_mounting_transition_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
 	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_b0;
 
@@ -152,7 +152,7 @@ void func_4d73c0(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 }
 
 // FUNCTION: 0x4d73e0
-void func_4d73e0(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
+void load_mounting_track_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
 	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_b4;
 
@@ -162,7 +162,7 @@ void func_4d73e0(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 }
 
 // FUNCTION: 0x4d7410
-void func_4d7410(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
+void load_mounting_swing_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
 	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_c4;
 
@@ -183,6 +183,6 @@ void load_mounting_shake(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 }
 
 // FUNCTION: 0x4d7480
-void func_4d7480(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
+void load_mounting_side_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
 }

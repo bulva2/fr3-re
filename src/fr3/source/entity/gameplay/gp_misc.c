@@ -63,7 +63,7 @@ extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void func_4984f0(int player_index, int computer);
+extern void set_controller_vibration(int player_index, int computer);
 extern void set_gameflow_race_results_player_won_flag(int won);
 extern void set_gameflow_race_results_race_completed_flag(int player, int won);
 extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
@@ -71,8 +71,8 @@ extern void set_gameflow_race_results_number_of_players(int number_of_players);
 extern void set_gameflow_race_results_positions(int player, int position);
 extern void set_gameflow_race_results_winner_player_type(int player);
 extern int get_driver_profile_speed_units(void);
-extern float func_4e15a0(ENTITY *car);
-extern float func_4e8700(ENTITY *car, float curvature, int vertex);
+extern float get_ai_car_maximum_acceleration(ENTITY *car);
+extern float get_maximum_corner_speed(ENTITY *car, float curvature, int vertex);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
@@ -238,7 +238,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 			driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 			player_id = ((DRIVER_ENTITY *)driver->data)->player_index;
 			if (player_id >= 0 && player_id < data_582ab0)
-				func_4984f0(player_id, 0);
+				set_controller_vibration(player_id, 0);
 			break;
 		}
 		default:
@@ -282,7 +282,7 @@ void gameplay_park_car(void *ptr)
 			driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 			player_id = ((DRIVER_ENTITY *)driver->data)->player_index;
 			if (player_id >= 0 && player_id < data_582ab0)
-				func_4984f0(player_id, 0);
+				set_controller_vibration(player_id, 0);
 			break;
 		}
 		default:
@@ -538,15 +538,15 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	vertex = calc_current_vertex(next_interpolant, 0);
 	get_tangent_on_centre_line_at_param(next_interpolant, vertex, &tangent);
 	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
-	car_offset = func_4e15a0(target);
+	car_offset = get_ai_car_maximum_acceleration(target);
 	((CAR_ENTITY *)car_en->data)->data_108 = car_offset;
-	next_speed = func_4e8700(car_en, curvature, vertex);
+	next_speed = get_maximum_corner_speed(car_en, curvature, vertex);
 	vertex = calc_current_vertex(interpolant, 0);
 	get_tangent_on_centre_line_at_param(interpolant, vertex, &tangent);
 	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
-	car_offset = func_4e15a0(target);
+	car_offset = get_ai_car_maximum_acceleration(target);
 	((CAR_ENTITY *)car_en->data)->data_108 = car_offset;
-	this_speed = func_4e8700(car_en, curvature, vertex);
+	this_speed = get_maximum_corner_speed(car_en, curvature, vertex);
 	model->data_44 = 0;
 	new_speed = this_speed < next_speed ? this_speed : next_speed;
 	speed = new_speed < speed ? new_speed : speed;

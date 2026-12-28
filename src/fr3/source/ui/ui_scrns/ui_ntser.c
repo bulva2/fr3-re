@@ -16,7 +16,7 @@
 extern int get_gameflow_current_ui_module_type(void);
 extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern void *get_network_race_session(void);
-extern void *func_4f79c0(int pool, void *collection, char *name);
+extern void *create_game_texture_graphic_from_collection(int pool, void *collection, char *name);
 extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void reset_net_menu_current_button(void);
@@ -176,8 +176,8 @@ void net_search_draw_loading_bar(void)
 void net_search_load_graphics(void)
 {
 	net_search_graphics = create_texture_graphic_collection(get_game_memory_pool(0x46), "graphics\\loading\\graphics", -1, 1);
-	net_search_loading_bar = func_4f79c0(0x46, net_search_graphics, "_LOADBAR");
-	net_search_loading_bar2 = func_4f79c0(0x46, net_search_graphics, "_LOADBR2");
+	net_search_loading_bar = create_game_texture_graphic_from_collection(0x46, net_search_graphics, "_LOADBAR");
+	net_search_loading_bar2 = create_game_texture_graphic_from_collection(0x46, net_search_graphics, "_LOADBR2");
 }
 
 // FUNCTION: 0x4cd6d0

@@ -216,8 +216,8 @@ extern ENTITY *get_track_entity(void);
 extern ENTITY *get_world_entity(void);
 extern void overload_mobile_functions(int type);
 extern void set_update_entity(int i, ENTITY *en);
-extern void func_4d2660(int type);
-extern void func_4d2800(int type);
+extern void overload_mobile_entity_list_functions(int type);
+extern void overload_mobile_message_responses(int type);
 
 /* Attributes for create_entity() (en_attrs.c), each with its values; the list ends with END. */
 typedef enum

@@ -57,9 +57,9 @@ extern void set_gameflow_race_results_number_required(int number_of_cars);
 extern void set_gameflow_race_results_number_achieved(int number_of_cars_overtaken);
 extern void set_gameflow_race_results_time_remaining(float time);
 extern int get_game_skill_level(void);
-extern void func_4e0d40(ENTITY *car);
+extern void network_car_fade_in_finished(ENTITY *car);
 extern float get_car_offset_from_centre_line(ENTITY *car);
-extern void func_501920(void *model, int enabled);
+extern void set_rigid_body_unread_flag(void *model, int enabled);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(ENTITY *en), void *user_variable);
@@ -247,7 +247,7 @@ void overtake_cars_passed(void)
 	{
 		ENTITY *car = overtake_data.cars[position];
 
-		func_501920(*(void **)((CAR_ENTITY *)car->data)->data_c0, 0);
+		set_rigid_body_unread_flag(*(void **)((CAR_ENTITY *)car->data)->data_c0, 0);
 		if (overtake_data.number_of_cars_to_overtake - overtake_data.number_of_cars >= overtake_data.number_of_cars_overtaken)
 			assign_object_fader(car, 4, 1.0f, 1.0f, 0.0f, 1.0f, overtake_reposition_car, car);
 		else
@@ -331,9 +331,9 @@ void overtake_reposition_car(ENTITY *car)
 		offset = 0.0f;
 	speed = ((CAR_ENTITY *)leader->data)->speed;
 	gameplay_rolling_reset(leader, car, total_interpolant, interpolant, offset, speed);
-	assign_object_fader(car, 2, 1.0f, 1.0f, 0.0f, 1.0f, func_4e0d40, car);
+	assign_object_fader(car, 2, 1.0f, 1.0f, 0.0f, 1.0f, network_car_fade_in_finished, car);
 	model = *(void **)((CAR_ENTITY *)car->data)->data_c0;
-	func_501920(model, 1);
+	set_rigid_body_unread_flag(model, 1);
 	overtake_data.number_of_cars_fading--;
 }
 

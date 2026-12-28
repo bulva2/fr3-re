@@ -37,7 +37,7 @@ ENTITY *get_session_entity(void)
 
 /* The session's first sound effect that is a static sample. */
 // FUNCTION: 0x4eb3d0
-ENTITY *func_4eb3d0(ENTITY *session)
+ENTITY *get_session_static_sound_effect(ENTITY *session)
 {
 	ENTITY *found = NULL;
 	ENTITY *en = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_SOUND_EFFECT](session, LIST_TYPE_SESSION_SOUND_EFFECT);

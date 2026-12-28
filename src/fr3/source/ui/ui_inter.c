@@ -165,7 +165,7 @@ UI_OBJECT *get_ui_module_object_ptr(int type)
 		case UI_MODULE_END_OF_COMPETITION_SEQUENCE:
 			return get_ui_endc_screen();
 		case UI_MODULE_END_OF_ALL_COMPETITIONS:
-			return func_4cd1b0();
+			return get_ui_endfc_screen();
 		case UI_MODULE_DRIVERP_HIGH_SCORES:
 			return get_ui_driver_highscores_screen();
 		case UI_MODULE_ENTER_GAME_SERVER:

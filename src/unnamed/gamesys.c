@@ -40,7 +40,7 @@ extern void initialise_ui_system(int num_ui_objects);
 extern void load_controller_database(const char *filename);
 extern void load_frontend_sounds(void);
 extern void set_event_stack_debug_output(int active);
-extern int func_40f380(void);
+extern int end_loading_screen_display(void);
 extern void hide_screen_border(void);
 extern void set_texture_graphic_current_usage(int x);
 extern void initialise_network_race_system(void);
@@ -48,8 +48,8 @@ extern void deinitialise_network_race_system(void);
 extern void reset_sound_bank_cache(void);
 extern void initialise_application_controls(void);
 extern void deinitialise_application_controls(void);
-extern void func_497970(void);
-extern void func_4979e0(void);
+extern void initialise_vibration_system(void);
+extern void deinitialise_vibration_system(void);
 extern void initialise_unlocking_list(void);
 extern void deinitialise_unlocking_list(void);
 extern void initialise_objective_list(void);
@@ -59,8 +59,8 @@ extern void initialise_attract_mode(void);
 extern void create_loading_screen_graphics(void);
 extern void destroy_loading_screen_graphics(void);
 extern void start_loading_screen(float a, int b);
-extern void func_4f8000(void);
-extern void func_4f8010(void);
+extern void initialise_problem_log(void);
+extern void deinitialise_problem_log(void);
 extern void initialise_rigid_body_system(void);
 extern void deinitialise_rigid_body_system(void);
 extern void initialise_car_model_system(void);
@@ -81,7 +81,7 @@ void initialise_game_systems(void)
 	hide_screen_border();
 	set_texture_graphic_current_usage(1);
 	create_loading_screen_graphics();
-	func_4f8000();
+	initialise_problem_log();
 	initialise_linked_list_system();
 	set_event_stack_debug_output(1);
 	initialise_file_tag_system();
@@ -90,13 +90,13 @@ void initialise_game_systems(void)
 	initialise_language_database(initialise_language());
 	start_loading_screen(0.0f, 1);
 	initialise_time_acceleration_system();
-	func_5151a0();
+	initialise_application_effects();
 	initialise_application_3d_system();
 	initialise_network_race_system();
 	initialise_application_sound_system();
 	reset_sound_bank_cache();
 	initialise_application_databases();
-	func_497970();
+	initialise_vibration_system();
 	initialise_challenge_ptr_array();
 	load_difficulty_multipliers();
 	load_target_lap_times();
@@ -127,7 +127,7 @@ void initialise_game_systems(void)
 	initialise_ui_objects();
 	initialise_ui_screens();
 	load_frontend_sounds();
-	func_40f380();
+	end_loading_screen_display();
 }
 
 // FUNCTION: 0x51cb60
@@ -155,14 +155,14 @@ void deinitialise_game_systems(void)
 	deinitialise_pack_system();
 	deinitialise_application_databases();
 	deinitialise_challenge_ptr_array();
-	func_4979e0();
+	deinitialise_vibration_system();
 	deinitialise_application_sound_system();
 	deinitialise_file_tag_system();
-	func_5151d0();
+	deinitialise_application_effects();
 	deinitialise_application_3d_system();
 	set_event_stack_debug_output(0);
 	deinitialise_linked_list_system();
-	func_4f8010();
+	deinitialise_problem_log();
 	destroy_loading_screen_graphics();
 	deinitialise_game_memory_pools();
 }

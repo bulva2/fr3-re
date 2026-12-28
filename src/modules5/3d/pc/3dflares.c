@@ -91,7 +91,7 @@ extern int object_3d_track_speculars_enabled;
 
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int shader);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
@@ -656,7 +656,7 @@ void render_3d_light_flares(void)
 	int first_flare = 0;
 
 	total_flare_count = 0;
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(FLARE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -899,7 +899,7 @@ void render_3d_reflected_light_flares(void)
 	int first_flare = 0;
 
 	number_of_reflected_flares = 0;
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(FLARE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -1059,7 +1059,7 @@ void render_3d_track_specular(TEXTURE *texture, VECTOR *light_position, RGB_COLO
 	vertices->v = 1.0f;
 	vertices++;
 	unlock_d3d_vertex_buffer(sprite_vertex_buffer);
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(FLARE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -1201,7 +1201,7 @@ void draw_3d_flare_lens_reflections(void)
 {
 	int loop;
 
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(FLARE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -1452,7 +1452,7 @@ void end_3d_track_lights(void)
 	unlock_d3d_vertex_buffer(flare_vertex_buffer[vertex_buffer_index]);
 	if (!number_of_track_lights)
 		return;
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(FLARE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);

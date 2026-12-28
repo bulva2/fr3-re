@@ -123,7 +123,7 @@ void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source)
 
 /* Moves the textures that are in both `source` and `list` from `source` to `destination`. */
 // FUNCTION: 0x40ef50
-void func_40ef50(TEXTURE_LIST *destination, TEXTURE_LIST *source, TEXTURE_LIST *list)
+void move_shared_textures_to_texture_list(TEXTURE_LIST *destination, TEXTURE_LIST *source, TEXTURE_LIST *list)
 {
 	int list_index;
 	int destination_index;
@@ -173,7 +173,7 @@ void func_40ef50(TEXTURE_LIST *destination, TEXTURE_LIST *source, TEXTURE_LIST *
 
 /* A list over arrays the caller has. */
 // FUNCTION: 0x40f080
-void func_40f080(TEXTURE_LIST *list, TEXTURE **textures, int number_of_textures, void **palettes, int number_of_palettes)
+void initialise_texture_list_from_arrays(TEXTURE_LIST *list, TEXTURE **textures, int number_of_textures, void **palettes, int number_of_palettes)
 {
 	list->unknown_0 = 0;
 	list->textures = textures;

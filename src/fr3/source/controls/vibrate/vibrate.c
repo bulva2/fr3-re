@@ -129,7 +129,7 @@ void update_surface_vibrations(int number_of_controllers);
 void update_controller_force(int controller);
 
 // FUNCTION: 0x497970
-void func_497970(void)
+void initialise_vibration_system(void)
 {
 	int i;
 
@@ -145,7 +145,7 @@ void func_497970(void)
 }
 
 // FUNCTION: 0x4979e0
-void func_4979e0(void)
+void deinitialise_vibration_system(void)
 {
 	if (vibration_pool)
 	{
@@ -537,7 +537,7 @@ void update_controller_force(int controller)
 }
 
 // FUNCTION: 0x4984f0
-void func_4984f0(int controller, int enabled)
+void set_controller_vibration(int controller, int enabled)
 {
 	int force_feedback;
 

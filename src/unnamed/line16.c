@@ -16,7 +16,7 @@ extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
 
 // FUNCTION: 0x41ba00
-void func_41ba00(int x, int y, int colour)
+void put_line_pixel_16_bit(int x, int y, int colour)
 {
 	unsigned short *pixels = (unsigned short *)get_screen_data(data_58cf68);
 	int pitch = get_screen_pitch(data_58cf68);
@@ -26,7 +26,7 @@ void func_41ba00(int x, int y, int colour)
 }
 
 // FUNCTION: 0x41ba30
-void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float unused2, float unused3)
+void draw_line_16_bit(LINE_POINT *point, unsigned short colour, float unused1, float unused2, float unused3)
 {
 	int x1;
 	int y1;
@@ -57,7 +57,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (dx + 1) >> 1;
 				for (; x1 > x2; x1--)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= ndy;
 					if (error < 0)
 					{
@@ -71,7 +71,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (ndy + 1) >> 1;
 				for (; y1 > y2; y1--)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= dx;
 					if (error < 0)
 					{
@@ -88,7 +88,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (dx + 1) >> 1;
 				for (; x1 > x2; x1--)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= ady;
 					if (error < 0)
 					{
@@ -102,7 +102,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (ady + 1) >> 1;
 				for (; y1 < y2; y1++)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= dx;
 					if (error < 0)
 					{
@@ -124,7 +124,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (dx + 1) >> 1;
 				for (; x1 < x2; x1++)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= ndy;
 					if (error < 0)
 					{
@@ -138,7 +138,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (ndy + 1) >> 1;
 				for (; y1 > y2; y1--)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= dx;
 					if (error < 0)
 					{
@@ -155,7 +155,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (dx + 1) >> 1;
 				for (; x1 < x2; x1++)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= ady;
 					if (error < 0)
 					{
@@ -169,7 +169,7 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 				error = (ady + 1) >> 1;
 				for (; y1 < y2; y1++)
 				{
-					func_41ba00(x1, y1, pixel);
+					put_line_pixel_16_bit(x1, y1, pixel);
 					error -= dx;
 					if (error < 0)
 					{
@@ -183,6 +183,6 @@ void func_41ba30(LINE_POINT *point, unsigned short colour, float unused1, float 
 }
 
 // FUNCTION: 0x41bd30
-void func_41bd30(LINE_POINT *point, unsigned short colour, float unused1, float unused2, float unused3)
+void line16_stub_41bd30(LINE_POINT *point, unsigned short colour, float unused1, float unused2, float unused3)
 {
 }

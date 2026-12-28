@@ -8,7 +8,7 @@
 extern void initialise_update_entity(ENTITY *en);
 
 // FUNCTION: 0x4d1d30
-void func_4d1d30(void)
+void create_update_entities(void)
 {
 	int i;
 

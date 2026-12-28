@@ -122,7 +122,7 @@ void give_session_cars_to_computer(ENTITY *session)
 		set_rigid_body_frame_count(0);
 		driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
 		if (((DRIVER_ENTITY *)driver->data)->player_index != -1)
-			func_4984f0(((DRIVER_ENTITY *)driver->data)->player_index, 1);
+			set_controller_vibration(((DRIVER_ENTITY *)driver->data)->player_index, 1);
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
 }
@@ -152,7 +152,7 @@ void release_cars(ENTITY *session)
 }
 
 // FUNCTION: 0x4ecc80
-void func_4ecc80(void)
+void release_session_cars_waiting_to_start(void)
 {
 	ENTITY *session = get_session_entity();
 

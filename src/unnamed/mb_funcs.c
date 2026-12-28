@@ -2,11 +2,11 @@
 
 #include <entity.h>
 
-extern void func_4dc260(int a);
+extern void overload_vehicle_functions(int a);
 
 // FUNCTION: 0x4dc240
 void overload_mobile_functions(int a)
 {
-	func_4d2660(a);
-	func_4dc260(a);
+	overload_mobile_entity_list_functions(a);
+	overload_vehicle_functions(a);
 }

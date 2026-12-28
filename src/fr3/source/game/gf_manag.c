@@ -129,7 +129,7 @@ extern int get_competition_position(int index);
 extern int get_competition_table_position(int driver);
 extern void advance_competition_stage(void);
 extern void update_competition_stage_positions(void);
-extern void func_5278b0(void);
+extern void update_competition_table(void);
 extern void set_up_competition_race(void);
 
 extern void reset_gameloop(void);
@@ -159,7 +159,7 @@ extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern void update_network_race_settings(void);
 extern void join_network_race_session(int a);
 extern void consume_events(void);
-extern void func_4fa0c0(void);
+extern void enable_all_physics(void);
 extern void pre_iterate_physics(void);
 
 int data_59179c = 0;
@@ -265,7 +265,7 @@ void gameflow_manager(void)
 				UI_OBJECT *screen;
 
 				set_gameflow_new_render_set_type(2);
-				func_4fa0c0();
+				enable_all_physics();
 				exit_race_to_frontend();
 				screen = get_ui_screen_stack_head();
 				while (screen)
@@ -378,7 +378,7 @@ void gameflow_manager(void)
 			{
 				check_current_goals(GOAL_TYPE_COMPETITION_ROUND_POSITION, goal_event_id, current_goal_position, 0, goal_selection);
 				advance_competition_stage();
-				func_5278b0();
+				update_competition_table();
 				set_gameflow_new_render_set_type(2);
 				resume_all_sound_groups();
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_COMPETITION_STATUS, MODULE_MOVE_TYPE_FORWARDS);
@@ -390,7 +390,7 @@ void gameflow_manager(void)
 				set_gameflow_first_reward(reward);
 				set_gameflow_second_reward(reward_2);
 				advance_competition_stage();
-				func_5278b0();
+				update_competition_table();
 				set_gameflow_new_render_set_type(2);
 				resume_all_sound_groups();
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_COMPETITION_STATUS, MODULE_MOVE_TYPE_FORWARDS);
@@ -546,7 +546,7 @@ void gameflow_manager(void)
 			race_restart = 1;
 			deinitialise_race_components(race_restart);
 			deinitialise_game_events();
-			func_4fa0c0();
+			enable_all_physics();
 			set_gameflow_new_render_set_type(2);
 			stop_music_track();
 			update_gameflow_current_stage(GAMEFLOW_STAGE_RACE_LOAD, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);

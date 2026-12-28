@@ -69,7 +69,7 @@ extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_without_flush(int stage, void *texture);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 extern void get_sin_cos_pair(float angle, float *sine, float *cosine);
 
@@ -81,14 +81,14 @@ LEAF_VERTEX *leaf_vertex;
 int leaf_buffer_index = 0;
 
 // FUNCTION: 0x470f60
-void func_470f60(void)
+void initialise_leaf_drawing(void)
 {
 	add_device_functions(destroy_leaf_buffers, create_leaf_buffers);
 	create_leaf_buffers();
 }
 
 // FUNCTION: 0x470f80
-void func_470f80(void)
+void deinitialise_leaf_drawing(void)
 {
 	destroy_leaf_buffers();
 }
@@ -118,7 +118,7 @@ void destroy_leaf_buffers(void)
 
 // source uncertain (docs/uncertain-matches.md): the order of the components
 // FUNCTION: 0x471010
-void func_471010(LEAF_SYSTEM *system)
+void draw_leaf_system(LEAF_SYSTEM *system)
 {
 	int number_of_quads;
 	VECTOR position;
@@ -138,7 +138,7 @@ void func_471010(LEAF_SYSTEM *system)
 
 	if (!system->number_of_leaves)
 		return;
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(LEAF_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);

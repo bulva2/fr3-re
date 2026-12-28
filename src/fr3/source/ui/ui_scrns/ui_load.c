@@ -18,14 +18,14 @@
 #define LOADING_BAR_Y 0.212500006f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern int func_40f350(int (*function)(void));
-extern int func_40f380(void);
+extern int begin_loading_screen_display(int (*function)(void));
+extern int end_loading_screen_display(void);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
 extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *width, float *height, int screen_type);
-extern int func_428ec0(void);
-extern void func_428fa0(void);
-extern void *func_4f79c0(int pool, void *collection, char *name);
+extern int begin_2d_rendering(void);
+extern void end_2d_rendering(void);
+extern void *create_game_texture_graphic_from_collection(int pool, void *collection, char *name);
 extern int get_language_database_initialised(void);
 extern void set_transition_value(float value);
 
@@ -56,9 +56,9 @@ UI_OBJECT *get_ui_loading_screen(void)
 void create_loading_screen_graphics(void)
 {
 	loading_screen_graphics = create_texture_graphic_collection(get_game_memory_pool(LOADING_SCREEN_MEMORY_POOL), "graphics\\loading\\graphics", -1, 1);
-	loading_screen_background = func_4f79c0(LOADING_SCREEN_MEMORY_POOL, loading_screen_graphics, "LOAD");
-	loading_screen_bar = func_4f79c0(LOADING_SCREEN_MEMORY_POOL, loading_screen_graphics, "_LOADBAR");
-	loading_screen_lit_bar = func_4f79c0(LOADING_SCREEN_MEMORY_POOL, loading_screen_graphics, "_LOADBR2");
+	loading_screen_background = create_game_texture_graphic_from_collection(LOADING_SCREEN_MEMORY_POOL, loading_screen_graphics, "LOAD");
+	loading_screen_bar = create_game_texture_graphic_from_collection(LOADING_SCREEN_MEMORY_POOL, loading_screen_graphics, "_LOADBAR");
+	loading_screen_lit_bar = create_game_texture_graphic_from_collection(LOADING_SCREEN_MEMORY_POOL, loading_screen_graphics, "_LOADBR2");
 }
 
 // FUNCTION: 0x4b7460
@@ -84,7 +84,7 @@ int draw_loading_screen(void)
 	int threshold = 179;
 	RGB_COLOUR colour;
 
-	if (func_428ec0())
+	if (begin_2d_rendering())
 	{
 		draw_texture_graphic_virtual(0.0f, 0.0f, 1.0f, 1.0f, loading_screen_background, sys_col_white);
 		get_texture_graphic_source_virtual_dimensions(loading_screen_lit_bar, &bar_width, &bar_height, 1);
@@ -137,7 +137,7 @@ int draw_loading_screen(void)
 		loading_screen_bar_value += 0.016666668f;
 		if (loading_screen_bar_value > 1.35)
 			loading_screen_bar_value = -0.05f;
-		func_428fa0();
+		end_2d_rendering();
 	}
 	return 1;
 }
@@ -150,7 +150,7 @@ void start_loading_screen(float minimum_time, int show_text)
 	loading_screen_bar_value = 0.0f;
 	loading_screen_show_text = show_text;
 	set_transition_value(0.0f);
-	func_40f350(draw_loading_screen);
+	begin_loading_screen_display(draw_loading_screen);
 }
 
 // FUNCTION: 0x4b7760
@@ -163,5 +163,5 @@ void stop_loading_screen(void)
 		if (time < loading_screen_minimum_time)
 			Sleep(loading_screen_minimum_time - time);
 	}
-	func_40f380();
+	end_loading_screen_display();
 }

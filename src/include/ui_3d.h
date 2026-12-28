@@ -72,7 +72,7 @@ extern void set_ui_3d_object_path(UI_3D_OBJECT *object, char *path);
 extern void set_ui_3d_object_loaded_function(UI_3D_OBJECT *object, void (*function)(UI_3D_OBJECT *object));
 extern void set_ui_3d_object_draw_function(UI_3D_OBJECT *object, void (*function)(UI_3D_OBJECT *object));
 extern void set_ui_3d_object_car(UI_3D_OBJECT *object, struct DATABASE_CAR_STRUCT *car);
-extern void func_4a6e90(void);
+extern void ui_3d_stub_4a6e90(void);
 extern void set_ui_3d_object_ambient_colour(UI_3D_OBJECT *object, int r, int g, int b, int a);
 extern void set_ui_3d_object_light_colour(UI_3D_OBJECT *object, int r, int g, int b, int a);
 extern void set_ui_3d_object_translucency(UI_3D_OBJECT *object, int translucent, int translucency);

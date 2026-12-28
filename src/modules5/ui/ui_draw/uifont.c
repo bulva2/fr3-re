@@ -1,5 +1,5 @@
 /* Object 243: draws an object's text: font, justification, rotation, tabs and word wrap.
-   \modules5\ui\ui_draw\uifont.c: file name from the binary; names are FR2's, except func_48e7f0 and func_48f710 (ours). */
+   \modules5\ui\ui_draw\uifont.c: file name from the binary; names are FR2's, except get_ui_object_current_font_size and get_text_line_count (ours). */
 
 #include <math.h>
 #include <string.h>
@@ -49,7 +49,7 @@ void ui_set_object_font(UI_OBJECT *obj)
 
 /* The font size for the object's state. */
 // FUNCTION: 0x48e7f0
-float func_48e7f0(UI_OBJECT *obj)
+float get_ui_object_current_font_size(UI_OBJECT *obj)
 {
 	float font_size;
 
@@ -80,7 +80,7 @@ int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2)
 
 	save_current_font();
 	ui_set_object_font(obj);
-	font_size = func_48e7f0(obj);
+	font_size = get_ui_object_current_font_size(obj);
 	y_origin = 0.0f;
 	x_origin = 0.0f;
 	if (fn_get_ui_object_text_enum[obj->type](obj) > 0)
@@ -120,7 +120,7 @@ int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2)
 		int line_count;
 
 		max_width -= fn_get_ui_object_x_justify_offset[obj->type](obj) * max_width * 2.0f;
-		line_count = func_48f710(text_ptr, max_width);
+		line_count = get_text_line_count(text_ptr, max_width);
 		if (!line_count)
 			return 1;
 		dy = get_font_height();
@@ -469,7 +469,7 @@ float calculate_tab_position(float x, float tab_width)
 
 /* The number of lines the text takes when wrapped to x_size. */
 // FUNCTION: 0x48f710
-int func_48f710(wchar_t *text, float x_size)
+int get_text_line_count(wchar_t *text, float x_size)
 {
 	static wchar_t sub_string[1024];
 	wchar_t *next_string;

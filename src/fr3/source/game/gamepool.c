@@ -131,13 +131,13 @@ MEMORY_POOL get_game_memory_pool(int pool)
 }
 
 // FUNCTION: 0x4f79b0
-int func_4f79b0(int pool, void *a, void *b, void *c)
+int create_game_texture_graphic(int pool, void *a, void *b, void *c)
 {
 	return create_texture_graphic(get_game_memory_pool(pool), a, b, c);
 }
 
 // FUNCTION: 0x4f79c0
-int func_4f79c0(int pool, void *a, void *b)
+int create_game_texture_graphic_from_collection(int pool, void *a, void *b)
 {
 	return create_texture_graphic_from_collection(get_game_memory_pool(pool), a, b);
 }
@@ -168,13 +168,13 @@ void game_memory_file_close(int pool, MEMORY_FILE *file)
 }
 
 // FUNCTION: 0x4f7a20
-int func_4f7a20(int pool, void *a)
+int construct_game_3d_object(int pool, void *a)
 {
 	return construct_3d_object(get_game_memory_pool(pool), a);
 }
 
 // FUNCTION: 0x4f7a30
-int func_4f7a30(int pool, void *a, void *b, void *c)
+int destruct_game_3d_object(int pool, void *a, void *b, void *c)
 {
 	return destruct_3d_object(get_game_memory_pool(pool), a, b, c);
 }

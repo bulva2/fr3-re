@@ -35,8 +35,8 @@ extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 extern void set_d3d_texture(int stage, void *texture);
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void func_416a90(int a);
-extern void *func_424030(TEXTURE *texture);
+extern void set_d3d_pipeline_type(int a);
+extern void *get_texture_d3d_texture(TEXTURE *texture);
 extern void set_vertex_shader(int a);
 
 void deinitialise_skid_vertices(void);
@@ -122,7 +122,7 @@ void move_skid_vertices(int first_vertex, VECTOR *left, VECTOR *right)
 // FUNCTION: 0x4452c0
 void skid_system_initialise_pipeline(void)
 {
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(SKID_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -164,7 +164,7 @@ void skid_system_finalise_transfer(void)
 // FUNCTION: 0x4454b0
 void set_skid_system_texture(TEXTURE *texture)
 {
-	set_d3d_texture(0, func_424030(texture));
+	set_d3d_texture(0, get_texture_d3d_texture(texture));
 }
 
 // FUNCTION: 0x4454d0

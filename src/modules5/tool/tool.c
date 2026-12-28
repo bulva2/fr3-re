@@ -429,7 +429,7 @@ TOOL_TAB_CONTROL *get_tool_tab_control(HWND window, int tab)
 }
 
 // FUNCTION: 0x4901c0
-void func_4901c0(void)
+void tool_stub_4901c0(void)
 {
 }
 
@@ -623,7 +623,7 @@ void set_tool_combo_box_selection(HWND window, int selection)
 }
 
 // FUNCTION: 0x490790
-void func_490790(void *x)
+void set_tool_unread_pointer(void *x)
 {
 	data_5909b8 = x;
 }

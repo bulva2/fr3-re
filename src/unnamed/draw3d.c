@@ -42,15 +42,15 @@ extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
 extern void *main_3d_env;
 
-extern unsigned int func_4144f0(void);
+extern unsigned int get_renderer_type(void);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
 extern void clear_render_target(RGB_COLOUR colour);
 extern void clear_render_target_alpha(RGB_COLOUR colour);
 extern void set_render_target(void *target);
 extern void draw_3d_texture_rectangle(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colour, TEXTURE *texture);
 extern void draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void func_4259e0(void);
-extern void func_425a20(float distance);
+extern void clear_depth_buffer(void);
+extern void clear_depth_buffer_to_z(float distance);
 extern void draw_debug_lines(void);
 extern void draw_debug_objects(void);
 extern void set_3d_fogmode(void *lights, int mode);
@@ -58,7 +58,7 @@ extern void set_3d_fog_distances(void *lights, float near_distance, float far_di
 extern int get_2d_screen_coordinates_from_3d_view_position(VECTOR *screen_position, VECTOR view_position);
 extern void set_minimum_scene_approximation_number(int x);
 extern void set_scene_approximation_number_adjustment(int x);
-extern void func_4371a0(object_3d_id_number id);
+extern void draw_3d_horizon_object(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
 extern float get_object_3d_radius(object_3d_id_number id);
@@ -69,10 +69,10 @@ extern void wait_rendering_system(void);
 extern void insert_object_into_3d_scene(void *instance);
 extern void draw_3d_scene(int x);
 extern void draw_3d_translucent_scene(void);
-extern void func_441830(int enabled);
-extern void func_441840(int enabled);
-extern void func_441850(int enabled);
-extern void func_441860(int enabled);
+extern void set_object_3d_unread_flag_a(int enabled);
+extern void set_object_3d_unread_flag_j(int enabled);
+extern void set_object_3d_track_speculars_enabled(int enabled);
+extern void set_object_3d_unread_flag_b(int enabled);
 extern void set_3d_current_specular_texture(void *texture);
 extern void *get_3d_current_specular_texture(void);
 extern void *get_3d_environment_map_texture(int player_index);
@@ -97,20 +97,20 @@ extern void set_track_light_settings(void *lights);
 extern void insert_car_projections_into_track(INSTANCE_3D *inst3d, int shadow_index);
 extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR *scan_origin, VISIBLE_SECTOR *sectors, int max_sectors);
 extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
-extern void func_469790(VISIBLE_SECTOR *sectors, int number_of_sectors);
-extern void func_469860(int flags);
+extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
+extern void draw_particle_system(int flags);
 extern void draw_player_snow(int player_index);
 extern void draw_sparks(void);
-extern void func_46d640(void);
-extern void func_46d6f0(void);
+extern void draw_leaf_areas(void);
+extern void draw_leaf_trail(void);
 extern void render_tyremarks(void);
 extern void clear_sector_tyremarks(void);
-extern int func_4d4d10(ENTITY *en);
-extern int func_4d5000(ENTITY *camera_en, ENTITY *en);
-extern int func_4dd7e0(void);
-extern wchar_t *func_4dd820(ENTITY *en);
-extern int func_4dd840(ENTITY *camera_en, ENTITY *en);
-extern int func_4dd900(ENTITY *camera_en, ENTITY *en);
+extern int get_camera_entity_group(ENTITY *en);
+extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
+extern int get_car_player_names_visible(void);
+extern wchar_t *get_car_player_name(ENTITY *en);
+extern int get_car_needs_target_icon(ENTITY *camera_en, ENTITY *en);
+extern int get_car_needs_player_icon(ENTITY *camera_en, ENTITY *en);
 extern int get_director_camera_depth_of_field(ENTITY *director, float *depth, float *intensity);
 extern int get_director_camera_heat_haze(ENTITY *director, float *intensity);
 extern ENTITY *get_session_entity(void);
@@ -122,7 +122,7 @@ VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
 int number_of_visible_sectors;
 
 void draw_application_horizon_objects(void);
-void func_51adb0(void);
+void assign_application_car_shadows(void);
 void draw_application_track_sectors(void);
 void draw_application_track_objects(void);
 void draw_application_misc_3d_objects(void);
@@ -132,15 +132,15 @@ void draw_application_3d_fog_effect(void);
 void draw_application_light_flare_systems(void);
 void draw_application_3d_special_effect_layers(void);
 void draw_application_3d_drafting_effect(void);
-void func_51b9c0(void);
-void func_51bb30(void);
+void draw_application_boost_effects(void);
+void draw_application_boost_speed_streaks(void);
 void draw_application_particle_systems(void);
-void func_51bda0(void);
-void func_51c250(void);
-void func_51c670(void);
+void draw_application_player_names(void);
+void draw_application_car_icons(void);
+void draw_application_debug_objects(void);
 
 // FUNCTION: 0x51a920
-void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int clear_z_buffer, int x)
+void begin_application_render_target(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int clear_z_buffer, int x)
 {
 	set_render_target(render_info->texture);
 	if (clear_screen)
@@ -152,7 +152,7 @@ void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int
 	}
 	if (clear_z_buffer)
 	{
-		switch (func_4144f0())
+		switch (get_renderer_type())
 		{
 			case 3:
 			case 4:
@@ -166,11 +166,11 @@ void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int
 		}
 	}
 	if (x)
-		func_4259e0();
+		clear_depth_buffer();
 }
 
 // FUNCTION: 0x51a990
-void func_51a990(void)
+void update_application_3d_scene(void)
 {
 	reset_light_flares();
 	number_of_visible_sectors = 0;
@@ -180,7 +180,7 @@ void func_51a990(void)
 }
 
 // FUNCTION: 0x51a9c0
-void func_51a9c0(void)
+void reset_application_render_target(void)
 {
 	set_render_target((void *)main_screen);
 }
@@ -192,32 +192,32 @@ void draw_application_3d_scene(void)
 	update_track_animated_textures(get_time_acceleration_loop_iterations() * game_delta_time);
 	if (application_render_setting_table[0][RENDER_TARGET_MAIN].valid)
 		update_track_animated_objects(1, &application_render_setting_table[0][RENDER_TARGET_MAIN].vp.position);
-	func_51a990();
+	update_application_3d_scene();
 	draw_application_create_car_lists();
 	draw_application_horizon_objects();
-	func_51adb0();
+	assign_application_car_shadows();
 	draw_application_track_sectors();
 	draw_application_track_objects();
 	draw_application_misc_3d_objects();
-	func_51c670();
+	draw_application_debug_objects();
 	draw_application_3d_objects();
 	draw_application_translucent_lists();
 	draw_application_3d_fog_effect();
 	draw_application_light_flare_systems();
 	draw_application_particle_systems();
-	func_51bda0();
-	func_51c250();
+	draw_application_player_names();
+	draw_application_car_icons();
 	draw_application_3d_special_effect_layers();
 	draw_application_3d_drafting_effect();
 	if (d3d.target_texture)
-		func_51b9c0();
+		draw_application_boost_effects();
 	else
-		func_51bb30();
-	func_51a9c0();
+		draw_application_boost_speed_streaks();
+	reset_application_render_target();
 }
 
 // FUNCTION: 0x51aab0
-void func_51aab0(void *instance)
+void draw_application_3d_object_instance(void *instance)
 {
 	APPLICATION_RENDER_SETTINGS *render_info = &application_render_setting_table[0][RENDER_TARGET_MAIN];
 
@@ -228,7 +228,7 @@ void func_51aab0(void *instance)
 		set_3d_current_specular_texture(get_misc_3d_environment_texture());
 		set_current_3d_render_list(render_info->render_list);
 		set_application_3d_environment_settings(render_info, 4);
-		func_51a920(render_info, 0, 0, 1);
+		begin_application_render_target(render_info, 0, 0, 1);
 		if (begin_rendering_system())
 		{
 			insert_object_into_3d_scene(instance);
@@ -271,33 +271,33 @@ void draw_application_horizon_objects(void)
 				if (render_target == RENDER_TARGET_MAIN)
 				{
 					if (player_index == 0)
-						func_51a920(render_info, 1, 1, 1);
+						begin_application_render_target(render_info, 1, 1, 1);
 					else
-						func_51a920(render_info, 0, 0, 1);
+						begin_application_render_target(render_info, 0, 0, 1);
 				}
 				else
-					func_51a920(render_info, 1, 1, 1);
+					begin_application_render_target(render_info, 1, 1, 1);
 				if (begin_rendering_system())
 				{
 					switch (render_target)
 					{
 						case RENDER_TARGET_MIRROR:
-							func_425a20(210.0f);
+							clear_depth_buffer_to_z(210.0f);
 							set_current_3d_flare_list(render_info->flare_list);
 							insert_track_light_flares();
 							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
-								func_4371a0(get_track_horizon_id());
+								draw_3d_horizon_object(get_track_horizon_id());
 							break;
 						case RENDER_TARGET_MAIN:
 						default:
 							set_current_3d_flare_list(render_info->flare_list);
 							insert_track_light_flares();
 							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
-								func_4371a0(get_track_horizon_id());
+								draw_3d_horizon_object(get_track_horizon_id());
 							break;
 						case RENDER_TARGET_ENVMAP:
 							if (OBJECT_3D_ID_VALID(get_track_mini_horizon_id()))
-								func_4371a0(get_track_mini_horizon_id());
+								draw_3d_horizon_object(get_track_mini_horizon_id());
 							break;
 					}
 					end_rendering_system();
@@ -308,7 +308,7 @@ void draw_application_horizon_objects(void)
 }
 
 // FUNCTION: 0x51adb0
-void func_51adb0(void)
+void assign_application_car_shadows(void)
 {
 	int shadow_index;
 	int player_index;
@@ -345,7 +345,7 @@ void func_51adb0(void)
 					car->state->shadow_index = shadow_index + shadow_count;
 					shadow_count++;
 				}
-				if (func_4d5000(render_info->camera_en, car->state->en))
+				if (get_camera_follows_subject(render_info->camera_en, car->state->en))
 					car->state->visible = 1;
 				car = car->next;
 			}
@@ -391,7 +391,7 @@ void draw_application_track_sectors(void)
 					set_application_3d_environment_settings(render_info, 3);
 				else
 					set_application_3d_environment_settings(render_info, 4);
-				func_51a920(render_info, 0, 1, 0);
+				begin_application_render_target(render_info, 0, 1, 0);
 				if (begin_rendering_system())
 				{
 					VECTOR *scan_origin;
@@ -402,20 +402,20 @@ void draw_application_track_sectors(void)
 						VIEW_CAR *car;
 
 						case RENDER_TARGET_MIRROR:
-							func_441860(0);
-							func_441850(1);
-							func_441840(1);
-							func_441830(1);
+							set_object_3d_unread_flag_b(0);
+							set_object_3d_track_speculars_enabled(1);
+							set_object_3d_unread_flag_j(1);
+							set_object_3d_unread_flag_a(1);
 							scan_origin = get_render_target_scan_origin(render_info);
 							number_of_sectors = scan_track_sectors_into_3d_scene(player_index, render_info->sector_scan_radius, scan_origin,
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
 							break;
 						case RENDER_TARGET_MAIN:
 						default:
-							func_441860(1);
-							func_441850(1);
-							func_441840(1);
-							func_441830(1);
+							set_object_3d_unread_flag_b(1);
+							set_object_3d_track_speculars_enabled(1);
+							set_object_3d_unread_flag_j(1);
+							set_object_3d_unread_flag_a(1);
 							scan_origin = get_render_target_scan_origin(render_info);
 							number_of_sectors = scan_track_sectors_into_3d_scene(player_index, render_info->sector_scan_radius, scan_origin,
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
@@ -423,10 +423,10 @@ void draw_application_track_sectors(void)
 								insert_car_projections_into_track(car->inst3d, car->state->shadow_index);
 							break;
 						case RENDER_TARGET_ENVMAP:
-							func_441860(0);
-							func_441850(0);
-							func_441840(0);
-							func_441830(0);
+							set_object_3d_unread_flag_b(0);
+							set_object_3d_track_speculars_enabled(0);
+							set_object_3d_unread_flag_j(0);
+							set_object_3d_unread_flag_a(0);
 							scan_origin = get_render_target_scan_origin(render_info);
 							number_of_sectors = scan_track_sectors_into_3d_scene(player_index, render_info->sector_scan_radius, scan_origin,
 								&visible_sectors[number_of_visible_sectors], MAX_VISIBLE_SECTORS - number_of_visible_sectors);
@@ -477,7 +477,7 @@ void draw_application_track_objects(void)
 					set_application_3d_environment_settings(render_info, 3);
 				else
 					set_application_3d_environment_settings(render_info, 4);
-				func_51a920(render_info, 0, 1, 0);
+				begin_application_render_target(render_info, 0, 1, 0);
 				if (begin_rendering_system())
 				{
 					switch (render_target)
@@ -518,14 +518,14 @@ void draw_application_misc_3d_objects(void)
 				{
 					set_current_3d_render_list(render_info->render_list);
 					set_application_3d_environment_settings(render_info, 4);
-					func_51a920(render_info, 0, 0, 0);
+					begin_application_render_target(render_info, 0, 0, 0);
 					if (begin_rendering_system())
 					{
 						switch (render_target)
 						{
 							case RENDER_TARGET_MAIN:
 							case RENDER_TARGET_MIRROR:
-								func_5163f0(render_info);
+								scan_misc_object_sectors(render_info);
 								break;
 						}
 						draw_3d_scene(0);
@@ -559,10 +559,10 @@ void draw_application_3d_objects(void)
 					case RENDER_TARGET_MIRROR:
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
-						func_51a920(render_info, 0, 0, 0);
+						begin_application_render_target(render_info, 0, 0, 0);
 						if (begin_rendering_system())
 						{
-							func_515610(render_info);
+							assign_car_shadow_textures(render_info);
 							draw_3d_scene(0);
 							end_rendering_system();
 						}
@@ -593,7 +593,7 @@ void draw_application_translucent_lists(void)
 				set_3d_current_specular_texture(get_3d_environment_map_texture(player_index));
 				set_current_3d_render_list(render_info->render_list);
 				set_application_3d_environment_settings(render_info, 4);
-				func_51a920(render_info, 0, 0, 0);
+				begin_application_render_target(render_info, 0, 0, 0);
 				if (begin_rendering_system())
 				{
 					draw_3d_translucent_scene();
@@ -613,7 +613,7 @@ void draw_application_3d_fog_effect(void)
 	if (render_info->valid && render_info->drawable)
 	{
 		set_application_3d_environment_settings(render_info, 4);
-		func_51a920(render_info, 0, 0, 0);
+		begin_application_render_target(render_info, 0, 0, 0);
 		if (begin_rendering_system())
 		{
 			draw_bloom(get_track_light_diffuse_colour());
@@ -641,7 +641,7 @@ void draw_application_light_flare_systems(void)
 					case RENDER_TARGET_MIRROR:
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
-						func_51a920(render_info, 0, 0, 0);
+						begin_application_render_target(render_info, 0, 0, 0);
 						if (begin_rendering_system())
 						{
 							set_current_3d_flare_list(render_info->flare_list);
@@ -650,7 +650,7 @@ void draw_application_light_flare_systems(void)
 							else
 								set_lens_reflections_enabled(0);
 							render_3d_light_flares();
-							func_469790(&visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors);
+							draw_3d_track_light_flares(&visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors);
 							end_rendering_system();
 						}
 						break;
@@ -681,7 +681,7 @@ void draw_application_3d_special_effect_layers(void)
 		if (render_info->valid && render_info->drawable)
 		{
 			set_application_3d_environment_settings(render_info, 4);
-			func_51a920(render_info, 0, 0, 0);
+			begin_application_render_target(render_info, 0, 0, 0);
 			if (director)
 				heat_haze_active = get_director_camera_heat_haze(director, &heat_haze_intensity);
 			if (heat_haze_active == 1)
@@ -718,7 +718,7 @@ void draw_application_3d_special_effect_layers(void)
 		if (render_info->valid && render_info->drawable)
 		{
 			set_application_3d_environment_settings(render_info, 4);
-			func_51a920(render_info, 0, 0, 0);
+			begin_application_render_target(render_info, 0, 0, 0);
 			set_3d_effects_inactive(1);
 			if (director)
 				dof_active = get_director_camera_depth_of_field(director, &dof_intensity, &dof_depth);
@@ -760,7 +760,7 @@ void draw_application_3d_drafting_effect(void)
 		if (get_application_drafting_effect_enabled(player_index) && render_info->valid && render_info->drawable)
 		{
 			set_application_3d_environment_settings(render_info, 4);
-			func_51a920(render_info, 0, 0, 0);
+			begin_application_render_target(render_info, 0, 0, 0);
 			if (begin_rendering_system())
 			{
 				float effect_strength = get_application_drafting_effect_strength(player_index);
@@ -787,7 +787,7 @@ void draw_application_3d_drafting_effect(void)
 }
 
 // FUNCTION: 0x51b9c0
-void func_51b9c0(void)
+void draw_application_boost_effects(void)
 {
 	float strengths[MAX_PLAYERS];
 	ENTITY *session = get_session_entity();
@@ -805,7 +805,7 @@ void func_51b9c0(void)
 			render_info = &application_render_setting_table[player_index][RENDER_TARGET_MAIN];
 			if (render_info->valid && render_info->drawable)
 			{
-				switch (func_4d4d10(render_info->camera_en))
+				switch (get_camera_entity_group(render_info->camera_en))
 				{
 					case 1:
 					case 2:
@@ -841,10 +841,10 @@ void func_51b9c0(void)
 				if (strength > 0.0f)
 				{
 					set_application_3d_environment_settings(render_info, 4);
-					func_51a920(render_info, 0, 0, 0);
+					begin_application_render_target(render_info, 0, 0, 0);
 					if (begin_rendering_system())
 					{
-						boost = func_51a810();
+						boost = get_boost_effect_time();
 						draw_boost_effect(boost, strength);
 						end_rendering_system();
 					}
@@ -860,7 +860,7 @@ void func_51b9c0(void)
 }
 
 // FUNCTION: 0x51bb30
-void func_51bb30(void)
+void draw_application_boost_speed_streaks(void)
 {
 	int player_index;
 	RGB_COLOUR centre_colour;
@@ -897,7 +897,7 @@ void func_51bb30(void)
 						if (strength > 0.0f)
 						{
 							set_application_3d_environment_settings(render_info, 4);
-							func_51a920(render_info, 0, 0, 0);
+							begin_application_render_target(render_info, 0, 0, 0);
 							if (begin_rendering_system())
 							{
 								centre_colour.r = 30;
@@ -945,13 +945,13 @@ void draw_application_particle_systems(void)
 					case RENDER_TARGET_MAIN:
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
-						func_51a920(render_info, 0, 0, 0);
+						begin_application_render_target(render_info, 0, 0, 0);
 						if (begin_rendering_system())
 						{
-							func_469860(7);
+							draw_particle_system(7);
 							draw_player_snow(player_index);
-							func_46d6f0();
-							func_46d640();
+							draw_leaf_trail();
+							draw_leaf_areas();
 							draw_sparks();
 							end_rendering_system();
 						}
@@ -959,10 +959,10 @@ void draw_application_particle_systems(void)
 					case RENDER_TARGET_MIRROR:
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
-						func_51a920(render_info, 0, 0, 0);
+						begin_application_render_target(render_info, 0, 0, 0);
 						if (begin_rendering_system())
 						{
-							func_469860(4);
+							draw_particle_system(4);
 							end_rendering_system();
 						}
 						break;
@@ -972,13 +972,13 @@ void draw_application_particle_systems(void)
 }
 
 // FUNCTION: 0x51bda0
-void func_51bda0(void)
+void draw_application_player_names(void)
 {
 	VECTOR view_position;
 	wchar_t *name;
 	int render_target;
 
-	if (func_4dd7e0())
+	if (get_car_player_names_visible())
 	{
 		int player_index;
 
@@ -996,7 +996,7 @@ void func_51bda0(void)
 						case RENDER_TARGET_MIRROR:
 							set_current_3d_render_list(render_info->render_list);
 							set_application_3d_environment_settings(render_info, 4);
-							func_51a920(render_info, 0, 0, 0);
+							begin_application_render_target(render_info, 0, 0, 0);
 							if (begin_rendering_system())
 							{
 								set_font_type(3);
@@ -1008,7 +1008,7 @@ void func_51bda0(void)
 										car = car->next;
 									while (car)
 									{
-										name = func_4dd820(car->state->en);
+										name = get_car_player_name(car->state->en);
 										if (name)
 										{
 											VECTOR offset;
@@ -1099,7 +1099,7 @@ void func_51bda0(void)
 }
 
 // FUNCTION: 0x51c250
-void func_51c250(void)
+void draw_application_car_icons(void)
 {
 	int player_index;
 	int render_target;
@@ -1133,7 +1133,7 @@ void func_51c250(void)
 					case RENDER_TARGET_MAIN:
 						set_current_3d_render_list(render_info->render_list);
 						set_application_3d_environment_settings(render_info, 4);
-						func_51a920(render_info, 0, 0, 0);
+						begin_application_render_target(render_info, 0, 0, 0);
 						if (begin_rendering_system())
 						{
 							VIEW_CAR *car;
@@ -1167,7 +1167,7 @@ void func_51c250(void)
 
 										distance = (vector_xyz_magnitude(&view_position) - 50.0f) * (1.0f / 150.0f);
 										fade = 1.0f - CLAMP(distance, 0.0f, 1.0f);
-										if (func_4dd840(render_info->camera_en, car->state->en))
+										if (get_car_needs_target_icon(render_info->camera_en, car->state->en))
 										{
 											bob = car->state->phase;
 											bob = (float)sin(bob * (float)PI);
@@ -1190,7 +1190,7 @@ void func_51c250(void)
 											bottom_right.y += height;
 											draw_3d_texture_rectangle(&top_left, &bottom_right, &view_position, colour, draft_texture);
 										}
-										if (func_4dd900(render_info->camera_en, car->state->en))
+										if (get_car_needs_player_icon(render_info->camera_en, car->state->en))
 										{
 											x = view_position.x;
 											x -= 0.5;
@@ -1222,7 +1222,7 @@ void func_51c250(void)
 }
 
 // FUNCTION: 0x51c670
-void func_51c670(void)
+void draw_application_debug_objects(void)
 {
 	int player_index;
 
@@ -1235,7 +1235,7 @@ void func_51c670(void)
 		{
 			set_current_3d_render_list(render_info->render_list);
 			set_application_3d_environment_settings(render_info, 4);
-			func_51a920(render_info, 0, 0, 0);
+			begin_application_render_target(render_info, 0, 0, 0);
 			if (begin_rendering_system())
 			{
 				draw_debug_lines();

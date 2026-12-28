@@ -190,7 +190,7 @@ typedef struct
 	signed char id;								/* 0x00, index into car_states */
 	unsigned char type;							/* 0x01, RIGID_BODY_TYPE */
 	unsigned char active_flag;					/* 0x02 */
-	unsigned char data_3;						/* 0x03, 1 from the start; func_501920 sets it */
+	unsigned char data_3;						/* 0x03, 1 from the start; set_rigid_body_unread_flag sets it */
 	unsigned char inertial_mass_type;			/* 0x04 */
 	unsigned char number_of_collision_points;	/* 0x05 */
 	unsigned char collided_count;				/* 0x06 */
@@ -304,7 +304,7 @@ extern PHYSICS_DATA car_states[MAX_RIGID_BODIES];
 
 extern void initialise_rigid_body_system(void);
 extern void deinitialise_rigid_body_system(void);
-extern void func_4fa0c0(void);
+extern void enable_all_physics(void);
 extern void destroy_all_rigid_bodies(void);
 extern void pre_iterate_physics(void);
 extern RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, object_3d_id_number object_id, int inertial_mass_type,
@@ -323,7 +323,7 @@ extern int get_rigid_body_list_index(RIGID_BODY *rb);
 extern void set_physics_system_state(PHYSICS_SYSTEM_STATE state);
 extern PHYSICS_SYSTEM_STATE get_physics_system_state(void);
 extern void set_rigid_body_active(RIGID_BODY *rb, int flag);
-extern void func_501920(RIGID_BODY *rb, int flag);
+extern void set_rigid_body_unread_flag(RIGID_BODY *rb, int flag);
 extern void set_rigid_body_delta_time(float time);
 extern void set_physics_gravity(float new_gravity);
 extern void set_physics_input_data_flag(int physics_id, int flag);

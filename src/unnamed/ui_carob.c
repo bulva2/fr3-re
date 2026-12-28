@@ -62,13 +62,13 @@ extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_n
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object_from_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *parent_search,
 	OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
-extern void func_4f8020(const char *format, ...);
+extern void problem_log_printf(const char *format, ...);
 
-void func_4a7200(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible);
+void set_ui_car_sub_object_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible);
 
 /* Gives the model the livery chosen for the car. */
 // FUNCTION: 0x4a6f70
-void func_4a6f70(int livery, UI_CAR_DATA *car, OBJECT_3D_INSTANCE *instance)
+void set_ui_car_livery(int livery, UI_CAR_DATA *car, OBJECT_3D_INSTANCE *instance)
 {
 	char *name = car->name;
 	int type = get_driver_profile_selected_car_livery(livery, car->id);
@@ -78,28 +78,28 @@ void func_4a6f70(int livery, UI_CAR_DATA *car, OBJECT_3D_INSTANCE *instance)
 	if (get_object_3d_scene_references_livery_id(id, livery_id))
 		set_object_3d_livery_id(instance, livery_id);
 	else
-		func_4f8020("No livery %s for %s", car_livery_type_names[type], name + 1);
+		problem_log_printf("No livery %s for %s", car_livery_type_names[type], name + 1);
 }
 
 /* Lights off, no exhausts, and the wheels standing still. */
 // FUNCTION: 0x4a6ff0
-void func_4a6ff0(OBJECT_3D_INSTANCE *instance, object_3d_id_number id)
+void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id)
 {
 	char name[32];
 	int i;
 
-	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_ON"), 0);
-	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_OFF"), 1);
-	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_ON"), 0);
-	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_OFF"), 1);
-	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_ON"), 0);
-	func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_OFF"), 1);
+	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_ON"), 0);
+	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "HEADLIGHTS_OFF"), 1);
+	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_ON"), 0);
+	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "BRAKE_LIGHTS_OFF"), 1);
+	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_ON"), 0);
+	set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, "REVERSE_LIGHTS_OFF"), 1);
 	for (i = 0; i < NUMBER_OF_EXHAUSTS; i++)
 	{
 		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", i + 1);
-		func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, name), 0);
+		set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, name), 0);
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", i + 1);
-		func_4a7200(instance, get_object_3d_sub_object_id_from_name(id, name), 0);
+		set_ui_car_sub_object_visible(instance, get_object_3d_sub_object_id_from_name(id, name), 0);
 	}
 	for (i = 0; i < NUMBER_OF_WHEELS; i++)
 	{
@@ -136,7 +136,7 @@ void func_4a6ff0(OBJECT_3D_INSTANCE *instance, object_3d_id_number id)
 
 /* Shows or hides every copy of a part. */
 // FUNCTION: 0x4a7200
-void func_4a7200(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible)
+void set_ui_car_sub_object_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_number id, int visible)
 {
 	if (OBJECT_3D_ID_VALID(id))
 	{

@@ -23,9 +23,9 @@
 #define ELEMENT_DATA(element) ((void *)((element) + 1))
 
 extern int all_asynchronous_file_loading_finished(void);
-extern void func_427630(float volume);
-extern int func_428ec0(void);
-extern void func_428fa0(void);
+extern void set_movie_playback_volume(float volume);
+extern int begin_2d_rendering(void);
+extern void end_2d_rendering(void);
 extern int get_gameflow_current_competition_id(void);
 
 void cmpin_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -68,7 +68,7 @@ void cmpin_screen_notify_function(UI_OBJECT *obj, int arg)
 		cmpin_time = 0.0f;
 		cmpin_first_frame = 1;
 		set_movie_stream_callback(cmpin_draw_texts);
-		func_427630(get_driver_profile_volume(4));
+		set_movie_playback_volume(get_driver_profile_volume(4));
 		play_full_movie_stream("anims\\ui\\comp", 1);
 		set_movie_stream_callback(0);
 		set_game_flow_ui_module_state(2);
@@ -81,7 +81,7 @@ void cmpin_screen_notify_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4cbb80
 int cmpin_draw_texts(void)
 {
-	if (func_428ec0())
+	if (begin_2d_rendering())
 	{
 		float difficulty_text_end_x;
 		float title_text_height;
@@ -142,7 +142,7 @@ int cmpin_draw_texts(void)
 				cmpin_difficulty_x = difficulty_text_end_x;
 		}
 		cmpin_time += time;
-		func_428fa0();
+		end_2d_rendering();
 	}
 	return 0;
 }

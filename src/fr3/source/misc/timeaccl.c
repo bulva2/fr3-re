@@ -379,7 +379,7 @@ void game_delta_time_end_frame(void)
 }
 
 // FUNCTION: 0x4f9580
-void func_4f9580(void)
+void time_acceleration_stub_4f9580(void)
 {
 }
 

@@ -33,17 +33,17 @@ extern ENV_3D *main_3d_env;
 extern SET_UI_OBJECT_FUNCTION_FUNCTION fn_set_ui_object_draw_function[];
 extern SET_UI_OBJECT_INT_FUNCTION fn_set_ui_object_item_number2[];
 extern GET_UI_OBJECT_INT_FUNCTION fn_get_ui_object_item_number2[];
-extern object_3d_id_number func_4387a0(MEMORY_POOL pool, char *filename);	/* start loading a database in the background */
-extern int func_438950(object_3d_id_number id);								/* has it been loaded? */
-extern INSTANCE_3D *func_4f7a20(int pool, object_3d_id_number id);
-extern void func_4f7a30(int pool, INSTANCE_3D *instance);
+extern object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *filename);	/* start loading a database in the background */
+extern int get_object_3d_database_loaded(object_3d_id_number id);								/* has it been loaded? */
+extern INSTANCE_3D *construct_game_3d_object(int pool, object_3d_id_number id);
+extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, INSTANCE_3D *instance);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
-extern void func_4a6f70(int livery, struct DATABASE_CAR_STRUCT *car, INSTANCE_3D *instance);
-extern void func_4a6ff0(INSTANCE_3D *instance, object_3d_id_number id);
-extern void func_428fa0(void);
-extern int func_428ec0(void);
-extern void func_51aab0(INSTANCE_3D *instance);
+extern void set_ui_car_livery(int livery, struct DATABASE_CAR_STRUCT *car, INSTANCE_3D *instance);
+extern void set_ui_car_sub_objects(INSTANCE_3D *instance, object_3d_id_number id);
+extern void end_2d_rendering(void);
+extern int begin_2d_rendering(void);
+extern void draw_application_3d_object_instance(INSTANCE_3D *instance);
 
 void load_ui_3d_object(UI_3D_OBJECT *object);
 void create_ui_3d_object_instances(UI_3D_OBJECT *object);
@@ -114,7 +114,7 @@ void load_ui_3d_object(UI_3D_OBJECT *object)
 
 	unload_ui_3d_object(object);
 	safe_sprintf(filename, sizeof(filename), "%s%s", object->path, object->name);
-	object->database_id.number = func_4387a0(get_game_memory_pool(GAME_POOL_UI_3D_DATABASE), filename);
+	object->database_id.number = start_object_3d_database_load(get_game_memory_pool(GAME_POOL_UI_3D_DATABASE), filename);
 	object->loading = 1;
 	object->loaded = 0;
 }
@@ -127,20 +127,20 @@ void create_ui_3d_object_instances(UI_3D_OBJECT *object)
 		char shadow_name[128];
 		object_3d_id_number shadow_id;
 
-		object->instance = func_4f7a20(GAME_POOL_UI_3D, get_object_3d_id_from_name(object->database_id.number, object->name));
+		object->instance = construct_game_3d_object(GAME_POOL_UI_3D, get_object_3d_id_from_name(object->database_id.number, object->name));
 		safe_sprintf(shadow_name, sizeof(shadow_name), "%s_SHADOW", object->name);
 		shadow_id = get_object_3d_id_from_name(object->database_id.number, shadow_name);
 		if (OBJECT_3D_ID_VALID(shadow_id))
-			object->shadow_instance = func_4f7a20(GAME_POOL_UI_3D, shadow_id);
+			object->shadow_instance = construct_game_3d_object(GAME_POOL_UI_3D, shadow_id);
 	}
 	else
-		object->instance = func_4f7a20(GAME_POOL_UI_3D, get_object_3d_id_from_name(get_misc_3d_database_id(), object->name));
+		object->instance = construct_game_3d_object(GAME_POOL_UI_3D, get_object_3d_id_from_name(get_misc_3d_database_id(), object->name));
 	if (object->is_car)
 	{
 		struct DATABASE_CAR_STRUCT *car = object->car;
 
-		func_4a6f70(object->livery, car, object->instance);
-		func_4a6ff0(object->instance, object->database_id.number);
+		set_ui_car_livery(object->livery, car, object->instance);
+		set_ui_car_sub_objects(object->instance, object->database_id.number);
 	}
 	set_object_3d_texture_cache_information(get_game_memory_pool(GAME_POOL_UI_3D), object->instance);
 	if (object->shadow_instance)
@@ -154,12 +154,12 @@ void unload_ui_3d_object(UI_3D_OBJECT *object)
 {
 	if (object->instance)
 	{
-		func_4f7a30(GAME_POOL_UI_3D, object->instance);
+		destruct_game_3d_object(GAME_POOL_UI_3D, object->instance);
 		object->instance = 0;
 	}
 	if (object->shadow_instance)
 	{
-		func_4f7a30(GAME_POOL_UI_3D, object->shadow_instance);
+		destruct_game_3d_object(GAME_POOL_UI_3D, object->shadow_instance);
 		object->shadow_instance = 0;
 	}
 	if (!object->use_misc_database && object->loading)
@@ -181,7 +181,7 @@ int get_ui_3d_object_loaded(UI_3D_OBJECT *object)
 {
 	if (object->loading == 1 && !object->loaded)
 	{
-		if (func_438950(object->database_id.number) == 1)
+		if (get_object_3d_database_loaded(object->database_id.number) == 1)
 			object->loaded = 1;
 	}
 	return object->loaded;
@@ -200,7 +200,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 	RGB_COLOUR ambient_colour;
 	int valid;
 
-	func_428fa0();
+	end_2d_rendering();
 	light_pitch = -RAD(object->light_pitch);
 	light_heading = -RAD(object->light_heading);
 	ambient_intensity = 0.7f;
@@ -247,7 +247,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 		object->instance->unknown_70_1 = 1;
 		object->instance->translucency = 32;
 		object->instance->translucent = 1;
-		func_51aab0(object->instance);
+		draw_application_3d_object_instance(object->instance);
 		if (object->shadow_instance)
 		{
 			set_3d_ambient_light(main_3d_env, sys_col_black, 0.0f);
@@ -256,7 +256,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 			object->shadow_instance->unknown_70_1 = 0;
 			object->shadow_instance->translucency = 255;
 			object->shadow_instance->translucent = 0;
-			func_51aab0(object->shadow_instance);
+			draw_application_3d_object_instance(object->shadow_instance);
 			set_3d_ambient_light(main_3d_env, ambient_colour, ambient_intensity);
 			set_3d_main_light_with_angles(main_3d_env, light_colour, 1.0f, light_heading, light_pitch);
 		}
@@ -265,12 +265,12 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 	object->instance->unknown_70_1 = 0;
 	object->instance->translucency = object->translucency;
 	object->instance->translucent = object->translucent;
-	func_51aab0(object->instance);
+	draw_application_3d_object_instance(object->instance);
 	if (!valid)
 		destroy_application_render_target(0, RENDER_TARGET_MAIN);
 	reset_draw_area();
 	update_render_target_system();
-	if (!func_428ec0())
+	if (!begin_2d_rendering())
 	{
 #line 551 "\fr3\source\ui\ui_3d.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -390,7 +390,7 @@ void set_ui_3d_object_car(UI_3D_OBJECT *object, struct DATABASE_CAR_STRUCT *car)
 }
 
 // FUNCTION: 0x4a6e90
-void func_4a6e90(void)
+void ui_3d_stub_4a6e90(void)
 {
 }
 

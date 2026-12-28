@@ -32,9 +32,9 @@ extern void ui_analogue_up_down_function(EVENT *ev);
 extern void set_ui_selected_object(UI_OBJECT *obj);
 extern UI_OBJECT *get_ui_selected_object(void);
 extern void set_back_event_function_ptr(void (*function_ptr)());
-extern int func_4a5b80(void);
-extern int func_4a5bb0(void);
-extern int func_4a5bd0(void);
-extern int func_4a5bf0(void);
+extern int get_race_uninitialised_or_ui_stage(void);
+extern int get_race_initialised(void);
+extern int get_two_player_front_end_active(void);
+extern int get_two_player_ui_module_active(void);
 
 #endif

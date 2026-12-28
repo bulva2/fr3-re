@@ -57,9 +57,9 @@ extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern float vector_xz_range(VECTOR *a, VECTOR *b);
 extern float vector_xz_sqr_range(VECTOR *a, VECTOR *b);
-extern void func_470f60(void);
-extern void func_470f80(void);
-extern void func_471010(LEAF_SYSTEM *system);
+extern void initialise_leaf_drawing(void);
+extern void deinitialise_leaf_drawing(void);
+extern void draw_leaf_system(LEAF_SYSTEM *system);
 
 void initialise_leaf_trail(void);
 void deinitialise_leaf_trail(void);
@@ -77,10 +77,10 @@ LEAF_SYSTEM leaf_trail;
 LEAF_SYSTEM leaf_areas[MAX_LEAF_AREAS];
 
 // FUNCTION: 0x46c320
-void func_46c320(void)
+void initialise_leaves(void)
 {
 	leaf_memory_pool = create_memory_pool("leaf effect");
-	func_470f60();
+	initialise_leaf_drawing();
 	initialise_leaf_trail();
 	leaves_initialised = 1;
 }
@@ -88,7 +88,7 @@ void func_46c320(void)
 // FUNCTION: 0x46c350
 void deinitialise_leaves(void)
 {
-	func_470f80();
+	deinitialise_leaf_drawing();
 	deinitialise_leaf_trail();
 	leaves_initialised = 0;
 }
@@ -239,7 +239,7 @@ void reset_leaf_trail(void)
 }
 
 // FUNCTION: 0x46ca40
-void func_46ca40(void *texture)
+void set_leaf_texture(void *texture)
 {
 	leaf_texture = texture;
 	leaf_trail.texture = texture;
@@ -259,7 +259,7 @@ void set_leaf_area_density(float density)
 }
 
 // FUNCTION: 0x46cab0
-void func_46cab0(float density)
+void set_leaf_trail_density(float density)
 {
 	int number = (int)(density * (float)NUMBER_OF_LEAVES);
 
@@ -314,7 +314,7 @@ void set_number_of_leaf_areas(int number)
 }
 
 // FUNCTION: 0x46cc50
-void func_46cc50(VECTOR **positions, int number, float delta_time)
+void update_leaf_areas(VECTOR **positions, int number, float delta_time)
 {
 	int loop;
 	int index;
@@ -382,7 +382,7 @@ void func_46cc50(VECTOR **positions, int number, float delta_time)
 }
 
 // FUNCTION: 0x46d080
-void func_46d080(float delta_time)
+void update_leaf_trail(float delta_time)
 {
 	LEAF_SYSTEM *system = &leaf_trail;
 	int loop;
@@ -436,7 +436,7 @@ void func_46d080(float delta_time)
 }
 
 // FUNCTION: 0x46d240
-void func_46d240(VECTOR *position, VECTOR *velocity)
+void emit_leaf_trail(VECTOR *position, VECTOR *velocity)
 {
 	float speed;
 
@@ -496,7 +496,7 @@ void func_46d240(VECTOR *position, VECTOR *velocity)
 }
 
 // FUNCTION: 0x46d640
-void func_46d640(void)
+void draw_leaf_areas(void)
 {
 	VECTOR position;
 	int loop;
@@ -519,19 +519,19 @@ void func_46d640(void)
 					system->alpha = 1.0f;
 				else
 					system->alpha = (LEAF_AREA_RANGE - range) * (1.0f / 30.0f);
-				func_471010(system);
+				draw_leaf_system(system);
 			}
 		}
 	}
 }
 
 // FUNCTION: 0x46d6f0
-void func_46d6f0(void)
+void draw_leaf_trail(void)
 {
 	if (leaf_trail.number_of_active_leaves > 0)
 	{
 		leaf_trail.alpha = 1.0f;
-		func_471010(&leaf_trail);
+		draw_leaf_system(&leaf_trail);
 	}
 }
 

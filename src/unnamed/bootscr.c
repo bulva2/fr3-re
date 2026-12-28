@@ -14,12 +14,12 @@
 #define BOOT_SCREEN_FADE_TIME 0.25f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern void *func_4f79c0(int pool, char *directory, char *name);
-extern void func_41bd60(void);
-extern void func_41bd70(void);
-extern void func_41bd80(void);
-extern int func_428ec0(void);
-extern void func_428fa0(void);
+extern void *create_game_texture_graphic_from_collection(int pool, char *directory, char *name);
+extern void begin_graphics_frame(void);
+extern void end_graphics_frame(void);
+extern void flip_graphics_frame(void);
+extern int begin_2d_rendering(void);
+extern void end_2d_rendering(void);
 
 int boot_screen_skipped = 0;
 
@@ -36,15 +36,15 @@ void display_boot_screen(char *directory, char *name)
 	colour.r = 255;
 	colour.g = 255;
 	colour.b = 255;
-	graphic = func_4f79c0(BOOT_SCREEN_MEMORY_POOL, directory, name);
+	graphic = create_game_texture_graphic_from_collection(BOOT_SCREEN_MEMORY_POOL, directory, name);
 	time = 0.0f;
 	initialise_timer();
 	finished = 0;
 	do
 	{
 		time += frame_time;
-		func_41bd60();
-		if (func_428ec0())
+		begin_graphics_frame();
+		if (begin_2d_rendering())
 		{
 			fill_rectangle(0, 0, get_screen_width(main_screen), get_screen_height(main_screen), sys_col_black);
 			if (time >= BOOT_SCREEN_FADE_TIME)
@@ -60,10 +60,10 @@ void display_boot_screen(char *directory, char *name)
 				colour.a = (unsigned char)alpha;
 			}
 			draw_texture_graphic(0.0f, 0.0f, (float)get_screen_width(main_screen), (float)get_screen_height(main_screen), graphic, colour);
-			func_428fa0();
+			end_2d_rendering();
 		}
-		func_41bd70();
-		func_41bd80();
+		end_graphics_frame();
+		flip_graphics_frame();
 		update_frame_time();
 	}
 	while (!finished);

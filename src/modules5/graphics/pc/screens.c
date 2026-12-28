@@ -87,12 +87,12 @@ extern int unlock_d3d_cube_texture(void *texture, int face);
 extern int get_display_format(void);
 extern void *create_d3d_surface(int width, int height, int flag);
 extern void free_d3d_surface(void *surface);
-extern int func_414a90(void);
-extern int func_414b10(void);
-extern void func_414f20(void);
-extern void func_424040(SCREEN *screen);
-extern void func_424170(SCREEN *screen, int width, int height, int format_index, int levels, int render_target);
-extern void func_424310(SCREEN *screen, int size, int format_index, int levels, int render_target);
+extern int begin_d3d_scene(void);
+extern int end_d3d_scene(void);
+extern void flush_current_triangle_slot(void);
+extern void restore_texture_screen(SCREEN *screen);
+extern void initialise_texture_screen(SCREEN *screen, int width, int height, int format_index, int levels, int render_target);
+extern void initialise_cube_map_texture_screen(SCREEN *screen, int size, int format_index, int levels, int render_target);
 extern int install_texture(SCREEN *screen, void *image, int image_width, int image_height, int bw);
 extern void get_pixel_format(int format, unsigned int *red_mask, int *red_shift, unsigned int *green_mask, int *green_shift,
 	unsigned int *blue_mask, int *blue_shift, unsigned int *alpha_mask, int *alpha_shift, unsigned int *bytes_per_pixel);
@@ -197,7 +197,7 @@ SCREEN *create_texture_screen(int width, int height, int format_index, int level
 	screen->flag_2 = 0;
 	screen->data = NULL;
 	screen->loaded = 1;
-	func_424170(screen, width, height, format_index, levels, 0);
+	initialise_texture_screen(screen, width, height, format_index, levels, 0);
 	return screen;
 }
 
@@ -223,7 +223,7 @@ SCREEN *create_render_target_screen(int width, int height, int format_index)
 	screen->pitch = 0;
 	screen->loaded = 1;
 	screen->data = NULL;
-	func_424170(screen, width, height, format_index, 1, 1);
+	initialise_texture_screen(screen, width, height, format_index, 1, 1);
 	return screen;
 }
 
@@ -264,7 +264,7 @@ SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 	screen->flag_2 = 0;
 	screen->loaded = 1;
 	screen->height = size;
-	func_424310(screen, size, format_index, 1, 0);
+	initialise_cube_map_texture_screen(screen, size, format_index, 1, 0);
 	one = 1.0f;
 	lock_cube_map_screen(screen, 3, 0);
 	pixels = (RGB_COLOUR *)get_screen_data(screen);
@@ -658,7 +658,7 @@ void clear_render_target_alpha(RGB_COLOUR colour)
 			width = application_video_width;
 			height = application_video_height;
 		}
-		if (func_414a90())
+		if (begin_d3d_scene())
 		{
 			set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
 			set_d3d_gouraud_shading();
@@ -695,9 +695,9 @@ void clear_render_target_alpha(RGB_COLOUR colour)
 			vertices[3].i = -0.5f;
 			vertices[3].j = height - 0.5f;
 			draw_flat_polygon(vertices, *(unsigned long *)&fill, *(unsigned long *)&specular);
-			func_414f20();
+			flush_current_triangle_slot();
 			set_d3d_render_state_without_flush(0xa8, 7);
-			func_414b10();
+			end_d3d_scene();
 		}
 	}
 }
@@ -927,7 +927,7 @@ void draw_3d_texture_rectangle(VECTOR *top_left, VECTOR *bottom_right, VECTOR *d
 	specular.b = 0;
 	specular.a = 0;
 	draw_textured_flat_polygon(vertices, *(unsigned long *)&colour, *(unsigned long *)&specular);
-	func_414f20();
+	flush_current_triangle_slot();
 }
 
 // FUNCTION: 0x4189f0
@@ -971,14 +971,14 @@ void restore_render_target_screens(void)
 	{
 		if (data_5b73f0[i].recreate)
 		{
-			func_424040(&data_5b73f0[i]);
+			restore_texture_screen(&data_5b73f0[i]);
 			data_5b73f0[i].recreate = 0;
 		}
 	}
 }
 
 // FUNCTION: 0x418ac0
-int func_418ac0(void)
+int screens_stub_418ac0(void)
 {
 	return 2;
 }
@@ -1038,12 +1038,12 @@ float scale_y_from_screen(float y)
 }
 
 // FUNCTION: 0x418c30
-int func_418c30(void)
+int get_default_widescreen_mode(void)
 {
 	return 0;
 }
 
 // FUNCTION: 0x418c40
-void func_418c40(void)
+void screens_stub_418c40(void)
 {
 }

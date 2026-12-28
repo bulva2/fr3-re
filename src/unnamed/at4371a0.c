@@ -12,7 +12,7 @@ typedef struct
 	int data_5c;
 } INSTANCE_4371A0;
 
-extern INSTANCE_4371A0 *func_43f430(int object);
+extern INSTANCE_4371A0 *create_temporary_3d_object_instance(int object);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_render_state(int a, int b);
 extern void draw_3d_translucent_scene(void);
@@ -22,9 +22,9 @@ extern void draw_geometry_buffers(void);
 extern void draw_translucent_geometry_buffers(void);
 
 // FUNCTION: 0x4371a0
-void func_4371a0(int object)
+void draw_3d_horizon_object(int object)
 {
-	INSTANCE_4371A0 *instance = func_43f430(object);
+	INSTANCE_4371A0 *instance = create_temporary_3d_object_instance(object);
 
 	instance->data_50 = 0;
 	instance->data_54 = 0;

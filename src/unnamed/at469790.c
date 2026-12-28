@@ -21,7 +21,7 @@ extern void render_3d_track_lights(int a, int b);
 extern void end_3d_track_lights(void);
 
 // FUNCTION: 0x469790
-void func_469790(ENTRY_469790 *entries, int count)
+void draw_3d_track_light_flares(ENTRY_469790 *entries, int count)
 {
 	int i;
 

@@ -5,7 +5,7 @@
 #include <soundgrp.h>
 
 // FUNCTION: 0x4e4c40
-void func_4e4c40(ENTITY *director)
+void update_director_sound_listener(ENTITY *director)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	SOUND_LISTENER *listener = ((DIRECTOR_ENTITY *)director->data)->listener;
@@ -19,6 +19,6 @@ void func_4e4c40(ENTITY *director)
 }
 
 // FUNCTION: 0x4e4cd0
-void func_4e4cd0(void)
+void director_sound_stub_4e4cd0(void)
 {
 }

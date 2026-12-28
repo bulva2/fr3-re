@@ -52,9 +52,9 @@ typedef struct
 } BOOST_VERTEX;
 
 extern int application_video_height;
-extern int func_4144f0(void);
+extern int get_renderer_type(void);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
@@ -109,7 +109,7 @@ void initialise_boost_effect(void)
 	unsigned short *indices;
 	int index;
 
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
 		case 2:
@@ -354,7 +354,7 @@ void initialise_boost_ray(int index, float ray_angle)
 // FUNCTION: 0x45d3d0
 void set_boost_render_states(void)
 {
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);

@@ -5,7 +5,7 @@
 #include <matrix.h>
 
 // FUNCTION: 0x42ac90
-void func_42ac90(VECTOR *v, float angle)
+void rotate_vector_in_xy_plane(VECTOR *v, float angle)
 {
 	float c;
 	float s;
@@ -20,7 +20,7 @@ void func_42ac90(VECTOR *v, float angle)
 }
 
 // FUNCTION: 0x42acf0
-void func_42acf0(VECTOR *v, float angle)
+void rotate_vector_in_xz_plane(VECTOR *v, float angle)
 {
 	float c;
 	float s;
@@ -35,7 +35,7 @@ void func_42acf0(VECTOR *v, float angle)
 }
 
 // FUNCTION: 0x42ad50
-void func_42ad50(VECTOR *v, float *angle1, float *angle2)
+void get_vector_heading_and_pitch(VECTOR *v, float *angle1, float *angle2)
 {
 	float x;
 	float y;
@@ -51,7 +51,7 @@ void func_42ad50(VECTOR *v, float *angle1, float *angle2)
 }
 
 // FUNCTION: 0x42add0
-float func_42add0(VECTOR *v)
+float get_vector_heading(VECTOR *v)
 {
 	float x;
 	float z;
@@ -62,7 +62,7 @@ float func_42add0(VECTOR *v)
 }
 
 // FUNCTION: 0x42ae00
-float func_42ae00(VECTOR *v)
+float get_vector_pitch(VECTOR *v)
 {
 	float y;
 
@@ -72,7 +72,7 @@ float func_42ae00(VECTOR *v)
 }
 
 // FUNCTION: 0x42ae70
-void func_42ae70(VECTOR *out, float angle1, float angle2)
+void get_vector_from_heading_and_pitch(VECTOR *out, float angle1, float angle2)
 {
 	float s1;
 	float c1;
@@ -88,7 +88,7 @@ void func_42ae70(VECTOR *out, float angle1, float angle2)
 }
 
 // FUNCTION: 0x42aec0
-void func_42aec0(VECTOR *out, float angle)
+void get_vector_from_heading(VECTOR *out, float angle)
 {
 	float s;
 	float c;

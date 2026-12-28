@@ -151,8 +151,8 @@ extern int lock_screen(SCREEN *screen, int level);
 extern int unlock_screen(SCREEN *screen, int level);
 extern int get_screen_pitch(SCREEN *screen);
 extern unsigned char *get_screen_data(SCREEN *screen);
-extern int func_428ec0(void);
-extern void func_428fa0(void);
+extern int begin_2d_rendering(void);
+extern void end_2d_rendering(void);
 extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 extern void set_d3d_flat_texture_shading(SCREEN *texture);
 extern void set_d3d_sampler_state(int stage, int state, unsigned long value);
@@ -198,7 +198,7 @@ int movie_avi;
 void release_movie(void);
 void movie_device_restored(void);
 void shutdown_movies(void);
-void func_426570(void);
+void destroy_movie(void);
 void create_wmv_movie_graph(void);
 void create_avi_movie_graph(void);
 void create_movie_screens(void);
@@ -466,7 +466,7 @@ char *get_directshow_error_name(unsigned long code)
 }
 
 // FUNCTION: 0x426210
-void func_426210(void)
+void initialise_movie_system(void)
 {
 	movie_memory_pool = create_memory_pool("Movie System");
 	add_shutdown_function(shutdown_movies);
@@ -479,7 +479,7 @@ void func_426210(void)
 // FUNCTION: 0x426280
 void release_movie(void)
 {
-	func_426570();
+	destroy_movie();
 }
 
 // FUNCTION: 0x426290
@@ -488,7 +488,7 @@ void movie_device_restored(void)
 }
 
 // FUNCTION: 0x4262a0
-int func_4262a0(char *filename, int loop)
+int open_movie(char *filename, int loop)
 {
 	char name[256];
 	FILE *file;
@@ -553,7 +553,7 @@ int func_4262a0(char *filename, int loop)
 }
 
 // FUNCTION: 0x426500
-void func_426500(void)
+void close_movie(void)
 {
 	movie_frame_received = 0;
 }
@@ -571,11 +571,11 @@ void shutdown_movies(void)
 		FreeLibrary(movie_library);
 		movie_library = NULL;
 	}
-	func_426570();
+	destroy_movie();
 }
 
 // FUNCTION: 0x426570
-void func_426570(void)
+void destroy_movie(void)
 {
 	int loop;
 
@@ -614,13 +614,13 @@ void func_426570(void)
 }
 
 // FUNCTION: 0x426750
-void func_426750(void)
+void reopen_movie(void)
 {
 	char filename[256];
 
 	wchar_to_char(filename, movie_filename);
-	func_426500();
-	func_4262a0(filename, movie_file_loop);
+	close_movie();
+	open_movie(filename, movie_file_loop);
 }
 
 // FUNCTION: 0x426790
@@ -770,7 +770,7 @@ int find_input_pin(IBaseFilter *filter)
 }
 
 // FUNCTION: 0x426d10
-int func_426d10(void)
+int update_movie(void)
 {
 	int width[NUMBER_OF_MOVIE_SCREENS];
 	unsigned char *data[NUMBER_OF_MOVIE_SCREENS];
@@ -942,7 +942,7 @@ void create_movie_screens(void)
 }
 
 // FUNCTION: 0x427260
-void func_427260(float x1, float y1, float x2, float y2, RGB_COLOUR colour)
+void draw_movie(float x1, float y1, float x2, float y2, RGB_COLOUR colour)
 {
 	if (movie_screen_split)
 	{
@@ -1018,7 +1018,7 @@ void draw_movie_rectangle(float x1, float y1, float x2, float y2, RGB_COLOUR col
 }
 
 // FUNCTION: 0x427570
-void func_427570(float time, float length)
+void draw_movie_fade_out(float time, float length)
 {
 	RGB_COLOUR colour;
 	float remaining;
@@ -1030,17 +1030,17 @@ void func_427570(float time, float length)
 	scale = 1.0f / length;
 	colour.b = colour.g = colour.r = (unsigned char)(remaining * (scale * 255.0f));
 	colour.a = 0xff;
-	if (func_428ec0())
+	if (begin_2d_rendering())
 	{
 		draw_movie_rectangle(0.0f, 0.0f, (float)application_video_width, (float)application_video_height, colour, movie_screens[0]);
 		set_movie_volume(remaining * scale * movie_volume);
-		func_428fa0();
+		end_2d_rendering();
 	}
 	flip_screen();
 }
 
 // FUNCTION: 0x427630
-void func_427630(float volume)
+void set_movie_playback_volume(float volume)
 {
 	movie_volume = volume;
 	movie_volume_set = volume;

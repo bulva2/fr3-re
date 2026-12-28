@@ -25,8 +25,8 @@ extern ENTITY *create_script_positioned_obstacle(char *name, char *group, float 
 extern int calc_current_vertex(float interpolant, int a);
 extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
-extern void func_4f9b70(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
-extern int func_4f9e10(ENTITY **a, ENTITY **b);
+extern void bubble_sort(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
+extern int compare_trigger_values(ENTITY **a, ENTITY **b);
 extern void insert_trigs_entity_into_update_list(ENTITY *en);
 
 void sort_and_insert_trigger_into_trigger_list(ENTITY *en);
@@ -263,7 +263,7 @@ void sort_trigger_list(void)
 		trigger_en = fn_get_entity_child_succ[trigger_en->type][LIST_TYPE_TRIGS](trigger_en, LIST_TYPE_TRIGS);
 		delete_entity_from_parents_child_list(previous, LIST_TYPE_TRIGS);
 	}
-	func_4f9b70(triggers, number, sizeof(ENTITY *), func_4f9e10);
+	bubble_sort(triggers, number, sizeof(ENTITY *), compare_trigger_values);
 	previous = NULL;
 	for (i = 0; i < number; i++)
 	{

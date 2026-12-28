@@ -177,7 +177,7 @@ extern void wait_for_d3d_device(void);
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void get_vertex_shader_constant(VECTOR *constant, int index);
 extern void set_vertex_shader(int a);
 
@@ -213,7 +213,7 @@ void reset_d3d_counters(void)
 }
 
 // FUNCTION: 0x41d6d0
-void func_41d6d0(void)
+void d3dwrap_stub_41d6d0(void)
 {
 }
 
@@ -307,7 +307,7 @@ void set_d3d_software_vertex_processing(int software)
 		error_printf("Unable to set software vertex processing: %s", get_dx_error_name(result));
 	}
 	set_d3d_indices(NULL, 0);
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(D3DFVF_DEFAULT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -618,7 +618,7 @@ void preload_d3d_index_buffer(D3D_BUFFER *buffer)
 }
 
 // FUNCTION: 0x41e210
-void func_41e210(void)
+void d3dwrap_stub_41e210(void)
 {
 }
 

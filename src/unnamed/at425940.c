@@ -37,7 +37,7 @@ double depth_multiplier;
 double depth_add;
 
 // FUNCTION: 0x425940
-void func_425940(float near_z, float far_z, float minimum, float maximum)
+void set_depth_buffer_range(float near_z, float far_z, float minimum, float maximum)
 {
 	float offset;
 
@@ -51,14 +51,14 @@ void func_425940(float near_z, float far_z, float minimum, float maximum)
 }
 
 // FUNCTION: 0x4259e0
-void func_4259e0(void)
+void clear_depth_buffer(void)
 {
 	if (d3d.device && data_58c850)
 		d3d.device->lpVtbl->Clear(d3d.device, 0, 0, 2, -1, 1.0f, 0);
 }
 
 // FUNCTION: 0x425a20
-void func_425a20(float z)
+void clear_depth_buffer_to_z(float z)
 {
 	d3d.device->lpVtbl->Clear(d3d.device, 0, 0, 2, -1, (float)(depth_multiplier / z + depth_add), 0);
 }

@@ -25,7 +25,7 @@ typedef struct
 } CONTROL_OWNER;
 
 extern void free_car_entity_data(ENTITY *en);
-extern int func_4f7a30(int pool, void *a);
+extern int destruct_game_3d_object(int pool, void *a);
 
 void initialise_car_per_player_fader_values(ENTITY *car_en);
 void initialise_car_catchup_values(ENTITY *car_en);
@@ -61,7 +61,7 @@ void deinitialise_car_entity(ENTITY *en)
 	copy_matrix(&((CAR_ENTITY *)en->data)->viewpoint, &attitude);
 	if (raw->instance)
 	{
-		func_4f7a30(GAME_POOL_CAR, raw->instance);
+		destruct_game_3d_object(GAME_POOL_CAR, raw->instance);
 		raw->instance = NULL;
 	}
 	if (raw->wheel_effects)

@@ -16,7 +16,7 @@ extern DIRECTOR_VIEWPORT (*create_director_viewports(ENTITY *director, int confi
 void load_director_viewport_config(ENTITY *director, TAG_MEMORY_FILE *file_ptr, int config);
 
 // FUNCTION: 0x4e4810
-void func_4e4810(ENTITY *director, char *filename)
+void load_director_cameras(ENTITY *director, char *filename)
 {
 	TAG_MEMORY_FILE *file_ptr = load_tag_memory_file(get_game_memory_pool(0x22), filename, 0, application_file_tags, 0x16b);
 	int tag = get_next_file_tag(file_ptr, 2);
@@ -42,7 +42,7 @@ void func_4e4810(ENTITY *director, char *filename)
 }
 
 // FUNCTION: 0x4e48a0
-void func_4e48a0(ENTITY *director, char *filename)
+void load_director_viewports(ENTITY *director, char *filename)
 {
 	TAG_MEMORY_FILE *file_ptr = load_tag_memory_file(get_game_memory_pool(0x22), filename, 0, application_file_tags, 0x16b);
 	int done = 0;

@@ -18,7 +18,7 @@ extern int get_show_hud_flag(void);
 void end_camera_sequence_event(EVENT *event);
 
 // FUNCTION: 0x4eb5a0
-void func_4eb5a0(ENTITY *session)
+void create_session_directors(ENTITY *session)
 {
 	int number_of_players = ((SESSION_ENTITY *)session->data)->number_of_players;
 	int loop = 1;
@@ -29,7 +29,7 @@ void func_4eb5a0(ENTITY *session)
 }
 
 // FUNCTION: 0x4eb5d0
-int func_4eb5d0(ENTITY *session)
+int get_session_depth_of_field_allowed(ENTITY *session)
 {
 	int result = 1;
 	int data_48 = ((SESSION_ENTITY *)session->data)->data_48;
@@ -40,7 +40,7 @@ int func_4eb5d0(ENTITY *session)
 }
 
 // FUNCTION: 0x4eb5f0
-int func_4eb5f0(ENTITY *session)
+int get_session_heat_haze_allowed(ENTITY *session)
 {
 	int result = 1;
 	int data_48 = ((SESSION_ENTITY *)session->data)->data_48;
@@ -51,7 +51,7 @@ int func_4eb5f0(ENTITY *session)
 }
 
 // FUNCTION: 0x4eb610
-int func_4eb610(ENTITY *session)
+int get_session_motion_blur_allowed(ENTITY *session)
 {
 	int result = 1;
 	int data_48 = ((SESSION_ENTITY *)session->data)->data_48;
@@ -64,13 +64,13 @@ int func_4eb610(ENTITY *session)
 	if (data_58 == 1)
 		result = 0;
 	ready = get_show_hud_flag();
-	if (!(ready == 1 && func_4ebe30(session) == 1) && ready == 1)
+	if (!(ready == 1 && get_session_directors_in_intro(session) == 1) && ready == 1)
 		result = 0;
 	return result;
 }
 
 // FUNCTION: 0x4eb660
-void func_4eb660(ENTITY *session)
+void initialise_session_directors(ENTITY *session)
 {
 	ENTITY *director;
 
@@ -78,14 +78,14 @@ void func_4eb660(ENTITY *session)
 	director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
 	while (director)
 	{
-		func_4e43f0(director);
+		initialise_director_subject(director);
 		update_director(director, 0.0f);
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
 }
 
 // FUNCTION: 0x4eb6c0
-int func_4eb6c0(ENTITY *session, ENTITY *subject)
+int get_car_is_active_subject(ENTITY *session, ENTITY *subject)
 {
 	int found = 0;
 	ENTITY *director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
@@ -108,7 +108,7 @@ int func_4eb6c0(ENTITY *session, ENTITY *subject)
 }
 
 // FUNCTION: 0x4eb740
-void func_4eb740(void)
+void create_end_camera_sequence_events(void)
 {
 	CONTROL_OBJECT *control = create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_RETURN, 0);
 
@@ -126,7 +126,7 @@ void start_intro_camera_sequences(ENTITY *session)
 	while (director)
 	{
 		int group = get_director_default_camera_group(director);
-		ENTITY *subject = func_4e4e30(director);
+		ENTITY *subject = get_director_player_car(director);
 
 		start_camera_sequence(director, 7, group, subject, 0);
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
@@ -134,18 +134,18 @@ void start_intro_camera_sequences(ENTITY *session)
 	if (get_gameflow_gameflow_type() != 6 && push == 1)
 	{
 		push_stop_events();
-		push_events(func_4eb740, "Session Sequence Events");
+		push_events(create_end_camera_sequence_events, "Session Sequence Events");
 	}
 }
 
 // FUNCTION: 0x4eb840
-void func_4eb840(ENTITY *session)
+void start_outro_camera_sequences(ENTITY *session)
 {
 	ENTITY *director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
 
 	while (director)
 	{
-		ENTITY *subject = func_4e4e30(director);
+		ENTITY *subject = get_director_player_car(director);
 
 		start_camera_sequence(director, 10, 15, subject, 0);
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
@@ -196,14 +196,14 @@ int get_camera_sequence_active(ENTITY *session)
 }
 
 // FUNCTION: 0x4eb990
-int func_4eb990(ENTITY *session)
+int get_number_of_directors_with_finished_subject(ENTITY *session)
 {
 	int count = 0;
 	ENTITY *director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
 
 	while (director)
 	{
-		if (func_4e5300(director) == 1)
+		if (get_director_subject_finished(director) == 1)
 			count++;
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
@@ -211,13 +211,13 @@ int func_4eb990(ENTITY *session)
 }
 
 // FUNCTION: 0x4eb9f0
-void func_4eb9f0(EVENT *event)
+void look_ahead_camera_event(EVENT *event)
 {
-	set_director_function(get_director_entity(get_session_entity(), event->player_index), func_4e3060);
+	set_director_function(get_director_entity(get_session_entity(), event->player_index), change_to_look_ahead_camera);
 }
 
 // FUNCTION: 0x4eba10
-void func_4eba10(EVENT *event)
+void reverse_camera_event(EVENT *event)
 {
 	ENTITY *director = get_director_entity(get_session_entity(), event->player_index);
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
@@ -227,17 +227,17 @@ void func_4eba10(EVENT *event)
 	if (event->input_data == 0.0f)
 	{
 		if (type == 12 || type == 11)
-			set_director_function(director, func_4e3120);
+			set_director_function(director, toggle_reverse_camera);
 	}
 	else
 	{
 		if (type != 12 && type != 11)
-			set_director_function(director, func_4e3120);
+			set_director_function(director, toggle_reverse_camera);
 	}
 }
 
 // FUNCTION: 0x4ebaa0
-void func_4ebaa0(EVENT *event)
+void change_camera_event(EVENT *event)
 {
 	ENTITY *session = get_session_entity();
 	ENTITY *director;
@@ -277,25 +277,25 @@ void func_4ebaa0(EVENT *event)
 			other = fn_get_entity_child_succ[other->type][LIST_TYPE_DIRECTOR](other, LIST_TYPE_DIRECTOR);
 		}
 	}
-	set_director_function(director, func_4e31e0);
+	set_director_function(director, change_to_next_player_camera);
 }
 
 // FUNCTION: 0x4ebb60
-void func_4ebb60(EVENT *event)
+void tv_camera_event(EVENT *event)
 {
 	ENTITY *session = get_session_entity();
 
-	set_director_function(get_director_entity(session, event->player_index), func_4e32b0);
+	set_director_function(get_director_entity(session, event->player_index), toggle_tv_camera);
 }
 
 // FUNCTION: 0x4ebb80
-void func_4ebb80(EVENT *event)
+void change_subject_event(EVENT *event)
 {
-	func_4e4ce0(get_director_entity(get_session_entity(), event->player_index));
+	change_director_subject_forwards(get_director_entity(get_session_entity(), event->player_index));
 }
 
 // FUNCTION: 0x4ebba0
-void func_4ebba0(void)
+void activate_next_session_director(void)
 {
 	ENTITY *session = get_session_entity();
 	ENTITY *active = 0;
@@ -337,7 +337,7 @@ ENTITY *get_director_entity(ENTITY *session, int player_index)
 }
 
 // FUNCTION: 0x4ebca0
-void func_4ebca0(ENTITY *session, int a, int b)
+void set_session_directors_tv_mode(ENTITY *session, int a, int b)
 {
 	ENTITY *director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
 
@@ -401,7 +401,7 @@ void get_director_camera_positions(ENTITY *session, VECTOR **positions, int numb
 }
 
 // FUNCTION: 0x4ebe30
-int func_4ebe30(ENTITY *session)
+int get_session_directors_in_intro(ENTITY *session)
 {
 	int number = 0;
 	int number_waiting = 0;

@@ -211,23 +211,23 @@ extern TEXTURE *vb_reflection_texture;
 extern TEXTURE *vb_specular_texture;
 extern RGB_COLOUR sys_col_black;
 
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void set_vertex_shader(int a);
 extern void set_vertex_declaration(int a);
 extern OBJECT_3D_DATABASE *get_object_3d_database(int id);
 extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
 extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
-extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
-extern void func_441870(void);
-extern void func_4418f0(void);
-extern void func_441980(void);
-extern void func_441a80(void);
-extern VIEWPOINT *func_441c40(OBJECT_3D_DATABASE *database, int transform);
-extern void func_441cd0(OBJECT_3D_DATABASE *database, int fixed_function);
-extern void func_441d80(OBJECT_3D_DATABASE *database);
-extern void func_441ea0(int enabled);
-extern void func_445120(int first_vertex, int number_of_vertices, int first_index, int number_of_indices);
+extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
+extern void set_shader_colour_constants(void);
+extern void set_shader_reflection_constants(void);
+extern void set_d3d_reflection_material(void);
+extern void set_shader_specular_constants(void);
+extern VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int transform);
+extern void set_object_3d_texture_transforms(OBJECT_3D_DATABASE *database, int fixed_function);
+extern void set_shader_bone_constants(OBJECT_3D_DATABASE *database);
+extern void set_object_3d_culling_reversed(int enabled);
+extern void draw_object_3d_triangles(int first_vertex, int number_of_vertices, int first_index, int number_of_indices);
 extern int geometry_uses_fixed_pipeline(OBJECT_3D_GEOMETRY *geometry);
 extern TEXTURE_GROUP *get_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROUP_TABLE *table, TEXTURE_GROUP_POOL *pool);
 extern GEOMETRY_SURFACE *get_free_geometry_surface(void);
@@ -243,13 +243,13 @@ extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned l
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 extern void set_d3d_texture(int stage, void *texture);
 
-void func_457b60(GEOMETRY_SURFACE *surface);
-void func_458030(GEOMETRY_SURFACE *surface);
-void func_458200(GEOMETRY_SURFACE *surface);
-void func_458400(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
-void func_4588d0(GEOMETRY_SURFACE *surface);
-void func_4589c0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
-void func_458db0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
+void vps1_render_prelit_buffered_surface_list(GEOMETRY_SURFACE *surface);
+void vps1_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SURFACE *surface);
+void vps1_render_prelit_specular_buffered_surface_list(GEOMETRY_SURFACE *surface);
+void vps1_render_translucent_buffered_group(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
+void vps1_render_depth_only_buffered_surface_list(GEOMETRY_SURFACE *surface);
+void vps1_render_fading_buffered_group(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
+void vps1_render_fading_reflection_buffered_group(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb);
 
 TEXTURE_GROUP_TABLE vps1_reflective_groups;
 GEOMETRY_SLOT *vps1_specular_objects;
@@ -258,7 +258,7 @@ TEXTURE_GROUP_TABLE vps1_fading_textures;
 TEXTURE_GROUP_TABLE vps1_translucent_surfaces;
 
 // FUNCTION: 0x456770
-void func_456770(void)
+void vps1_initialise_buffered_surfaces(void)
 {
 	vps1_specular_objects = NULL;
 	vps1_translucent_surfaces.used = 0;
@@ -272,7 +272,7 @@ void func_456770(void)
 }
 
 // FUNCTION: 0x4567e0
-void func_4567e0(GEOMETRY_SLOT *slot)
+void vps1_add_buffered_surface(GEOMETRY_SLOT *slot)
 {
 	TEXTURE_GROUP_TABLE *table;
 
@@ -301,7 +301,7 @@ void func_4567e0(GEOMETRY_SLOT *slot)
 }
 
 // FUNCTION: 0x456870
-void func_456870(GEOMETRY_SLOT *slot)
+void vps1_add_buffered_translucent_surface(GEOMETRY_SLOT *slot)
 {
 	TEXTURE_GROUP_TABLE *table;
 
@@ -316,7 +316,7 @@ void func_456870(GEOMETRY_SLOT *slot)
 
 /* Draws the opaque surfaces. */
 // FUNCTION: 0x4568b0
-void func_4568b0(void)
+void vps1_render_buffered_surfaces(void)
 {
 	int loop;
 	TEXTURE_GROUP *group;
@@ -368,7 +368,7 @@ void func_4568b0(void)
 		set_d3d_texture_stage_state_without_flush(1, 4, 1);
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps1_reflective_groups.groups[loop]; group; group = group->succ)
-				func_458030(group->head);
+				vps1_render_prelit_reflective_reflection_buffered_surface_list(group->head);
 		set_d3d_render_state_without_flush(0x1b, 1);
 		set_d3d_render_state_without_flush(0x13, 2);
 		set_d3d_render_state_without_flush(0x14, 2);
@@ -376,7 +376,7 @@ void func_4568b0(void)
 		set_d3d_texture_stage_state_without_flush(0, 0xb, 0);
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps1_reflective_groups.groups[loop]; group; group = group->succ)
-				func_457b60(group->head);
+				vps1_render_prelit_buffered_surface_list(group->head);
 	}
 	set_d3d_render_state_without_flush(0xe, 1);
 	set_d3d_render_state_without_flush(0x1b, 0);
@@ -384,7 +384,7 @@ void func_4568b0(void)
 	set_d3d_render_state_without_flush(0x18, 0x7f);
 	for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		for (group = vps1_plain_texture_table.groups[loop]; group; group = group->succ)
-			func_457b60(group->head);
+			vps1_render_prelit_buffered_surface_list(group->head);
 	if (object_3d_track_speculars_enabled && vb_specular_texture && d3d.back_buffer_alpha && vps1_specular_objects)
 	{
 		set_d3d_render_state_without_flush(0xe, 0);
@@ -409,7 +409,7 @@ void func_4568b0(void)
 		vertex_shader_constants[SHADER_CONSTANTS_AMBIENT].w = object_3d_track_specular_colour.a / 255.0f;
 		set_vertex_shader_constants(SHADER_CONSTANTS_AMBIENT, 1);
 		for (slot = vps1_specular_objects; slot; slot = slot->succ)
-			func_458200(slot->surfaces);
+			vps1_render_prelit_specular_buffered_surface_list(slot->surfaces);
 		vps1_specular_objects = NULL;
 	}
 	set_d3d_render_state_without_flush(0xe, 1);
@@ -424,7 +424,7 @@ void func_4568b0(void)
 
 /* Draws the translucent surfaces. */
 // FUNCTION: 0x456e00
-void func_456e00(void)
+void vps1_render_buffered_translucent_surfaces(void)
 {
 	VECTOR ambient;
 	VECTOR diffuse;
@@ -488,7 +488,7 @@ void func_456e00(void)
 		set_d3d_texture_stage_state_without_flush(3, 4, 1);
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps1_translucent_surfaces.groups[loop]; group; group = group->succ)
-				func_458400(group, colour_write_all, colour_write_rgb);
+				vps1_render_translucent_buffered_group(group, colour_write_all, colour_write_rgb);
 	}
 	if (vps1_fading_textures.used)
 	{
@@ -501,13 +501,13 @@ void func_456e00(void)
 		set_d3d_texture_stage_state_without_flush(0, 4, 3);
 		set_d3d_texture_stage_state_without_flush(0, 6, 0);
 		set_d3d_render_state_without_flush(0x94, 0);
-		func_416a90(2);
+		set_d3d_pipeline_type(2);
 		set_pixel_shader(-1);
 		set_vertex_shader(3);
 		set_vertex_declaration(0);
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps1_fading_textures.groups[loop]; group; group = group->succ)
-				func_4588d0(group->head);
+				vps1_render_depth_only_buffered_surface_list(group->head);
 		set_d3d_render_state_without_flush(0x1b, 1);
 		set_d3d_render_state_without_flush(0x13, 5);
 		set_d3d_render_state_without_flush(0x14, 6);
@@ -521,7 +521,7 @@ void func_456e00(void)
 		set_d3d_texture_stage_state_without_flush(1, 4, 1);
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 			for (group = vps1_fading_textures.groups[loop]; group; group = group->succ)
-				func_4589c0(group, colour_write_all, colour_write_rgb);
+				vps1_render_fading_buffered_group(group, colour_write_all, colour_write_rgb);
 		set_d3d_render_state_without_flush(0x1b, 1);
 		set_d3d_render_state_without_flush(0x13, 2);
 		set_d3d_render_state_without_flush(0x14, 2);
@@ -551,7 +551,7 @@ void func_456e00(void)
 		for (loop = 0; loop < NUMBER_OF_TEXTURE_HASHES; loop++)
 		{
 			for (group = vps1_fading_textures.groups[loop]; group; group = group->succ)
-				func_458db0(group, colour_write_all, colour_write_rgb);
+				vps1_render_fading_reflection_buffered_group(group, colour_write_all, colour_write_rgb);
 			vps1_fading_textures.groups[loop] = NULL;
 		}
 		set_d3d_render_state_without_flush(0x1b, 0);
@@ -566,7 +566,7 @@ void func_456e00(void)
 }
 
 // FUNCTION: 0x457550
-void func_457550(TRANSLUCENT_SURFACE *surface)
+void vps1_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface)
 {
 	OBJECT_3D_GEOMETRY *geometry;
 	VIEWPOINT world;
@@ -576,7 +576,7 @@ void func_457550(TRANSLUCENT_SURFACE *surface)
 	VIEWPOINT bias;
 	VIEWPOINT view;
 
-	func_416a90(2);
+	set_d3d_pipeline_type(2);
 	set_pixel_shader(-1);
 	fog.w = fog_colour.a / 255.0f;
 	fog.x = -fog.w / (fog_end - fog_minimum);
@@ -712,7 +712,7 @@ void func_457550(TRANSLUCENT_SURFACE *surface)
 		for (loop = geometry->opaque.number_of_surfaces; loop > 0; loop--)
 		{
 			if (current_object_3d_surface->flags & SURFACE_RECEIVES_PROJECTION)
-				func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+				draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 			current_object_3d_surface = get_object_3d_next_surface(current_object_3d_surface);
 		}
 	}
@@ -720,7 +720,7 @@ void func_457550(TRANSLUCENT_SURFACE *surface)
 }
 
 // FUNCTION: 0x457b60
-void func_457b60(GEOMETRY_SURFACE *surface)
+void vps1_render_prelit_buffered_surface_list(GEOMETRY_SURFACE *surface)
 {
 	VIEWPOINT world;
 
@@ -731,15 +731,15 @@ void func_457b60(GEOMETRY_SURFACE *surface)
 		current_object_3d_intensity = surface->slot->brightness;
 		current_object_3d_surface_translucency = surface->slot->alpha;
 		current_object_3d_surface = surface->surface;
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		object_3d_environment_light.ambient = surface->slot->ambient;
 		object_3d_environment_light.diffuse = surface->slot->diffuse;
 		object_3d_environment_light.direction = surface->slot->light_direction;
-		func_416a90(2);
+		set_d3d_pipeline_type(2);
 		set_pixel_shader(-1);
-		func_441cd0(surface->slot->instance_database, 0);
+		set_object_3d_texture_transforms(surface->slot->instance_database, 0);
 		if (surface->slot->geometry->opaque.has_bones)
-			func_441d80(surface->slot->instance_database);
+			set_shader_bone_constants(surface->slot->instance_database);
 		switch (set_geometry_shader_buffers(surface->slot->geometry))
 		{
 			case VERTEX_SIZE_ONE_TEXTURE:
@@ -833,16 +833,16 @@ void func_457b60(GEOMETRY_SURFACE *surface)
 			set_vertex_shader_constants(SHADER_CONSTANTS_PROJECTION, 4);
 			set_vertex_shader_constants(SHADER_CONSTANTS_WORLD, 4);
 		}
-		func_441ea0(!surface->slot->instance_database->mirrored);
-		func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+		set_object_3d_culling_reversed(!surface->slot->instance_database->mirrored);
+		draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 		surface = surface->succ;
 	}
 }
 
 // FUNCTION: 0x458030
-void func_458030(GEOMETRY_SURFACE *surface)
+void vps1_render_prelit_reflective_reflection_buffered_surface_list(GEOMETRY_SURFACE *surface)
 {
-	func_416a90(2);
+	set_d3d_pipeline_type(2);
 	set_pixel_shader(-1);
 	while (surface)
 	{
@@ -867,7 +867,7 @@ void func_458030(GEOMETRY_SURFACE *surface)
 				error_printf("Unknown vertex size for render_prelit_reflective_reflection_buffered_surface_list");
 		}
 		current_object_3d_surface = surface->surface;
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
 		if (surface->slot->geometry->opaque.has_offset)
 		{
@@ -895,18 +895,18 @@ void func_458030(GEOMETRY_SURFACE *surface)
 			set_vertex_shader_constants(SHADER_CONSTANTS_PROJECTION, 4);
 			set_vertex_shader_constants(SHADER_CONSTANTS_WORLD, 4);
 		}
-		func_441ea0(!surface->slot->instance_database->mirrored);
-		func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+		set_object_3d_culling_reversed(!surface->slot->instance_database->mirrored);
+		draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 		surface = surface->succ;
 	}
 }
 
 // FUNCTION: 0x458200
-void func_458200(GEOMETRY_SURFACE *surface)
+void vps1_render_prelit_specular_buffered_surface_list(GEOMETRY_SURFACE *surface)
 {
 	VIEWPOINT world;
 
-	func_416a90(2);
+	set_d3d_pipeline_type(2);
 	set_pixel_shader(-1);
 	while (surface)
 	{
@@ -915,7 +915,7 @@ void func_458200(GEOMETRY_SURFACE *surface)
 		current_object_3d_intensity = surface->slot->brightness;
 		current_object_3d_surface_translucency = surface->slot->alpha;
 		current_object_3d_surface = surface->surface;
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		object_3d_environment_light.ambient = surface->slot->ambient;
 		object_3d_environment_light.diffuse = surface->slot->diffuse;
 		object_3d_environment_light.direction = surface->slot->light_direction;
@@ -958,14 +958,14 @@ void func_458200(GEOMETRY_SURFACE *surface)
 			set_vertex_shader_constants(SHADER_CONSTANTS_WORLD, 4);
 		}
 		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
-		func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+		draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 		surface = surface->succ;
 	}
 }
 
 /* source uncertain: the local value for a render state */
 // FUNCTION: 0x458400
-void func_458400(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
+void vps1_render_translucent_buffered_group(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
 {
 	GEOMETRY_SURFACE *surface;
 
@@ -978,7 +978,7 @@ void func_458400(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		current_object_3d_surface_translucency = surface->slot->alpha;
 		set_geometry_shader_buffers(surface->slot->geometry);
 		current_object_3d_surface = surface->surface;
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		if (current_object_3d_surface->texture != NO_TEXTURE)
 		{
 			current_object_3d_texture = group->texture;
@@ -1019,12 +1019,12 @@ void func_458400(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		vertex_shader_constants[SHADER_CONSTANTS_LIGHT_DIRECTION].w = 1.0f;
 		multiply_3d_transpose_matrix_vector(&vertex_shader_constants[SHADER_CONSTANTS_EYE_POSITION], &surface->slot->matrix, &surface->slot->matrix.position);
 		vertex_shader_constants[SHADER_CONSTANTS_EYE_POSITION].w = 1.0f;
-		func_441870();
-		func_4418f0();
+		set_shader_colour_constants();
+		set_shader_reflection_constants();
 		if (surface->slot->geometry->opaque.has_bones)
-			func_441d80(surface->slot->instance_database);
+			set_shader_bone_constants(surface->slot->instance_database);
 		if (current_object_3d_surface->flags & SURFACE_SPECULAR)
-			func_441a80();
+			set_shader_specular_constants();
 		else
 		{
 			vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
@@ -1049,7 +1049,7 @@ void func_458400(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 
 			set_d3d_render_state_without_flush(value, surface->slot->object != NULL);
 		}
-		func_416a90(2);
+		set_d3d_pipeline_type(2);
 		set_pixel_shader(-1);
 		if (surface->slot->geometry->opaque.has_bones)
 		{
@@ -1087,13 +1087,13 @@ void func_458400(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 				set_d3d_render_state_without_flush(0xa8, colour_write_rgb);
 			}
 		}
-		func_441ea0(!surface->slot->instance_database->mirrored);
-		func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+		set_object_3d_culling_reversed(!surface->slot->instance_database->mirrored);
+		draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 	}
 }
 
 // FUNCTION: 0x4588d0
-void func_4588d0(GEOMETRY_SURFACE *surface)
+void vps1_render_depth_only_buffered_surface_list(GEOMETRY_SURFACE *surface)
 {
 	while (surface)
 	{
@@ -1107,14 +1107,14 @@ void func_4588d0(GEOMETRY_SURFACE *surface)
 		set_vertex_shader_constants(SHADER_CONSTANTS_PROJECTION, 4);
 		set_vertex_shader_constants(SHADER_CONSTANTS_WORLD, 4);
 		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
-		func_441ea0(!surface->slot->instance_database->mirrored);
-		func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+		set_object_3d_culling_reversed(!surface->slot->instance_database->mirrored);
+		draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 		surface = surface->succ;
 	}
 }
 
 // FUNCTION: 0x4589c0
-void func_4589c0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
+void vps1_render_fading_buffered_group(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
 {
 	GEOMETRY_SURFACE *surface;
 
@@ -1127,7 +1127,7 @@ void func_4589c0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		current_object_3d_surface_translucency = surface->slot->alpha;
 		set_geometry_shader_buffers(surface->slot->geometry);
 		current_object_3d_surface = surface->surface;
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		if (current_object_3d_surface->texture != NO_TEXTURE)
 		{
 			current_object_3d_texture = group->texture;
@@ -1172,12 +1172,12 @@ void func_4589c0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		set_vertex_shader_constants(SHADER_CONSTANTS_AMBIENT, 1);
 		set_vertex_shader_constants(SHADER_CONSTANTS_LIGHT_DIRECTION, 1);
 		set_vertex_shader_constants(SHADER_CONSTANTS_EYE_POSITION, 1);
-		func_441870();
-		func_4418f0();
+		set_shader_colour_constants();
+		set_shader_reflection_constants();
 		if (surface->slot->geometry->opaque.has_bones)
-			func_441d80(surface->slot->instance_database);
+			set_shader_bone_constants(surface->slot->instance_database);
 		if (current_object_3d_surface->flags & SURFACE_SPECULAR)
-			func_441a80();
+			set_shader_specular_constants();
 		else
 		{
 			vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
@@ -1192,7 +1192,7 @@ void func_4589c0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		set_d3d_render_state_without_flush(0x3c, *(unsigned long *)&colour);
 		set_vertex_shader_constants(SHADER_CONSTANTS_COLOUR, 4);
 		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
-		func_416a90(2);
+		set_d3d_pipeline_type(2);
 		set_pixel_shader(-1);
 		if (surface->slot->geometry->opaque.has_bones)
 		{
@@ -1209,13 +1209,13 @@ void func_4589c0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 				set_vertex_shader(0);
 		}
 		set_d3d_render_state_without_flush(0xa8, colour_write_rgb);
-		func_441ea0(!surface->slot->instance_database->mirrored);
-		func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+		set_object_3d_culling_reversed(!surface->slot->instance_database->mirrored);
+		draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 	}
 }
 
 // FUNCTION: 0x458db0
-void func_458db0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
+void vps1_render_fading_reflection_buffered_group(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rgb)
 {
 	GEOMETRY_SURFACE *surface;
 
@@ -1228,7 +1228,7 @@ void func_458db0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		current_object_3d_surface_translucency = surface->slot->alpha;
 		set_geometry_shader_buffers(surface->slot->geometry);
 		current_object_3d_surface = surface->surface;
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		if (surface->slot->geometry->opaque.has_offset)
 		{
 			VIEWPOINT view;
@@ -1267,12 +1267,12 @@ void func_458db0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		set_vertex_shader_constants(SHADER_CONSTANTS_AMBIENT, 1);
 		set_vertex_shader_constants(SHADER_CONSTANTS_LIGHT_DIRECTION, 1);
 		set_vertex_shader_constants(SHADER_CONSTANTS_EYE_POSITION, 1);
-		func_441870();
-		func_4418f0();
+		set_shader_colour_constants();
+		set_shader_reflection_constants();
 		if (surface->slot->geometry->opaque.has_bones)
-			func_441d80(surface->slot->instance_database);
+			set_shader_bone_constants(surface->slot->instance_database);
 		if (current_object_3d_surface->flags & SURFACE_SPECULAR)
-			func_441a80();
+			set_shader_specular_constants();
 		else
 		{
 			vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
@@ -1287,7 +1287,7 @@ void func_458db0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 		set_d3d_render_state_without_flush(0x3c, *(unsigned long *)&colour);
 		set_vertex_shader_constants(SHADER_CONSTANTS_COLOUR, 4);
 		set_d3d_render_state_without_flush(0x88, surface->slot->object != NULL);
-		func_416a90(2);
+		set_d3d_pipeline_type(2);
 		set_pixel_shader(-1);
 		if (surface->slot->geometry->opaque.has_bones)
 			continue;
@@ -1301,14 +1301,14 @@ void func_458db0(TEXTURE_GROUP *group, int colour_write_all, int colour_write_rg
 			set_d3d_render_state_without_flush(0xa8, colour_write_all);
 			set_vertex_shader(1);
 			set_vertex_declaration(0);
-			func_441ea0(!surface->slot->instance_database->mirrored);
-			func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+			set_object_3d_culling_reversed(!surface->slot->instance_database->mirrored);
+			draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 		}
 	}
 }
 
 // FUNCTION: 0x459150
-void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATABASE *instance_database)
+void vps1_draw_object(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATABASE *instance_database)
 {
 	OBJECT_3D_SURFACE *succ;
 	OBJECT_3D_GEOMETRY *geometry;
@@ -1377,10 +1377,10 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 			set_d3d_texture_stage_state_without_flush(1, 4, 1);
 			for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 			{
-				succ = func_440ec0(current_object_3d_surface);
+				succ = read_object_3d_surface_header(current_object_3d_surface);
 				if (geometry->translucent.has_bones)
-					func_441d80(instance_database);
-				func_441cd0(instance_database, 0);
+					set_shader_bone_constants(instance_database);
+				set_object_3d_texture_transforms(instance_database, 0);
 				if (current_object_3d_surface->flags & SURFACE_BLEND)
 				{
 					set_d3d_render_state_without_flush(0x13, 2);
@@ -1400,19 +1400,19 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 				set_d3d_texture_without_flush(0, current_object_3d_texture);
 				vertex_shader_constants[SHADER_CONSTANTS_AMBIENT] = object_3d_environment_light.ambient;
 				vertex_shader_constants[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
-				func_441870();
+				set_shader_colour_constants();
 				if (current_object_3d_surface->flags & SURFACE_REFLECTIVE)
 					reflective = 1;
 				if (current_object_3d_surface->flags & SURFACE_SPECULAR)
 					specular = 1;
 				set_vertex_shader_constants(SHADER_CONSTANTS_COLOUR, 1);
 				set_vertex_shader_constants(SHADER_CONSTANTS_AMBIENT, 1);
-				func_416a90(2);
+				set_d3d_pipeline_type(2);
 				set_pixel_shader(-1);
 				set_vertex_declaration(0);
 				if (current_object_3d_surface->flags & SURFACE_TEXTURE_TRANSFORM)
 				{
-					func_441cd0(instance_database, 0);
+					set_object_3d_texture_transforms(instance_database, 0);
 					if (current_object_3d_surface->flags & SURFACE_LUMINOUS || current_object_3d_surface->flags & SURFACE_BLEND)
 						set_vertex_shader(0x14);
 					else
@@ -1432,7 +1432,7 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 					else
 						set_vertex_shader(0);
 				}
-				func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+				draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 				current_object_3d_surface = succ;
 			}
 			set_d3d_texture_stage_state_without_flush(0, 0x18, 0);
@@ -1441,7 +1441,7 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 				set_d3d_render_state_without_flush(0x13, 2);
 				set_d3d_render_state_without_flush(0x14, 2);
 				set_d3d_render_state_without_flush(0x22, *(unsigned long *)&sys_col_black);
-				func_416a90(2);
+				set_d3d_pipeline_type(2);
 				set_vertex_shader(2);
 				set_vertex_declaration(0);
 				set_pixel_shader(-1);
@@ -1468,17 +1468,17 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 				current_object_3d_surface = surfaces->surfaces;
 				for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 				{
-					succ = func_440ec0(current_object_3d_surface);
+					succ = read_object_3d_surface_header(current_object_3d_surface);
 					if (current_object_3d_surface->flags & SURFACE_SPECULAR || current_object_3d_surface->flags & SURFACE_REFLECTIVE)
 					{
 						RGB_COLOUR colour;
 
 						vertex_shader_constants[SHADER_CONSTANTS_AMBIENT] = object_3d_environment_light.ambient;
 						vertex_shader_constants[SHADER_CONSTANTS_AMBIENT].w = 1.0f;
-						func_441870();
-						func_4418f0();
+						set_shader_colour_constants();
+						set_shader_reflection_constants();
 						if (current_object_3d_surface->flags & SURFACE_SPECULAR)
-							func_441a80();
+							set_shader_specular_constants();
 						else
 						{
 							vertex_shader_constants[SHADER_CONSTANTS_SPECULAR].x = 0.0f;
@@ -1492,7 +1492,7 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 						colour.a = colour.g;
 						set_d3d_render_state_without_flush(0x3c, *(unsigned long *)&colour);
 						set_vertex_shader_constants(SHADER_CONSTANTS_COLOUR, 4);
-						func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+						draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 					}
 					current_object_3d_surface = succ;
 				}
@@ -1530,7 +1530,7 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 			pass = 0;
 		else
 			pass = 1;
-		func_416a90(2);
+		set_d3d_pipeline_type(2);
 		set_pixel_shader(-1);
 		set_d3d_texture_stage_state_without_flush(0, 1, 4);
 		set_d3d_texture_stage_state_without_flush(0, 2, 2);
@@ -1550,9 +1550,9 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 			current_object_3d_surface = surfaces->surfaces;
 			for (loop = surfaces->number_of_surfaces; loop > 0; loop--)
 			{
-				succ = func_440ec0(current_object_3d_surface);
+				succ = read_object_3d_surface_header(current_object_3d_surface);
 				if (surfaces->has_bones)
-					func_441d80(instance_database);
+					set_shader_bone_constants(instance_database);
 				if (current_object_3d_surface->flags & SURFACE_TEXTURE_TRANSFORM)
 				{
 					VIEWPOINT *transform;
@@ -1568,7 +1568,7 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 						set_vertex_declaration(3);
 					}
 					set_d3d_texture_stage_state_without_flush(0, 24, 0);
-					transform = func_441c40(instance_database, current_object_3d_texture_transform_index);
+					transform = get_object_3d_texture_transform(instance_database, current_object_3d_texture_transform_index);
 					if (transform)
 					{
 						get_4d_transpose_matrix((VIEWPOINT *)&vertex_shader_constants[SHADER_CONSTANTS_TEXTURE_MATRIX], transform);
@@ -1608,7 +1608,7 @@ void func_459150(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJECT_3D_DATA
 				else
 					current_object_3d_texture = textsys_state_11;
 				set_d3d_texture_without_flush(0, current_object_3d_texture);
-				func_445120(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
+				draw_object_3d_triangles(current_object_3d_surface->first_vertex, current_object_3d_surface->number_of_vertices, current_object_3d_surface->first_index, current_object_3d_surface->number_of_indices);
 				current_object_3d_surface = succ;
 			}
 		}

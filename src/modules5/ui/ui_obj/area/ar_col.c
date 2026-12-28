@@ -56,7 +56,7 @@ RGB_COLOUR get_area_ui_object_colour(UI_OBJECT *obj)
 	if (area->basic.animating_flag[UI_TIME_COLOUR])
 		t = fn_get_ui_object_colour_t_value[obj->type](obj);
 	else
-		t = func_485b90(obj, UI_TIME_COLOUR);
+		t = get_ui_object_end_t_value(obj, UI_TIME_COLOUR);
 	red = area->colour_end.r - area->colour_start.r;
 	green = area->colour_end.g - area->colour_start.g;
 	blue = area->colour_end.b - area->colour_start.b;
@@ -137,7 +137,7 @@ RGB_COLOUR get_area_ui_object_highlighted_colour(UI_OBJECT *obj)
 	if (area->basic.animating_flag[UI_TIME_COLOUR])
 		t = fn_get_ui_object_colour_t_value[obj->type](obj);
 	else
-		t = func_485b90(obj, UI_TIME_COLOUR);
+		t = get_ui_object_end_t_value(obj, UI_TIME_COLOUR);
 	red = area->highlighted_colour_end.r - area->highlighted_colour_start.r;
 	green = area->highlighted_colour_end.g - area->highlighted_colour_start.g;
 	blue = area->highlighted_colour_end.b - area->highlighted_colour_start.b;
@@ -218,7 +218,7 @@ RGB_COLOUR get_area_ui_object_selected_colour(UI_OBJECT *obj)
 	if (area->basic.animating_flag[UI_TIME_COLOUR])
 		t = fn_get_ui_object_colour_t_value[obj->type](obj);
 	else
-		t = func_485b90(obj, UI_TIME_COLOUR);
+		t = get_ui_object_end_t_value(obj, UI_TIME_COLOUR);
 	red = area->selected_colour_end.r - area->selected_colour_start.r;
 	green = area->selected_colour_end.g - area->selected_colour_start.g;
 	blue = area->selected_colour_end.b - area->selected_colour_start.b;

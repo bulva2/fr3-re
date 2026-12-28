@@ -42,7 +42,7 @@ typedef struct
 extern unsigned short get_texture_format_pixel_size(int format_index);
 
 // FUNCTION: 0x424040
-void func_424040(TEXTURE_SCREEN *screen)
+void restore_texture_screen(TEXTURE_SCREEN *screen)
 {
 	int depth_format;
 	long result;
@@ -81,7 +81,7 @@ void func_424040(TEXTURE_SCREEN *screen)
 }
 
 // FUNCTION: 0x424170
-void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index, int levels, int render_target)
+void initialise_texture_screen(TEXTURE_SCREEN *screen, int width, int height, int format_index, int levels, int render_target)
 {
 	int depth_format;
 	long result;
@@ -146,7 +146,7 @@ void func_424170(TEXTURE_SCREEN *screen, int width, int height, int format_index
 }
 
 // FUNCTION: 0x424310
-void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels, int render_target)
+void initialise_cube_map_texture_screen(TEXTURE_SCREEN *screen, int size, int format_index, int levels, int render_target)
 {
 	int depth_format;
 	long result;
@@ -211,11 +211,11 @@ void func_424310(TEXTURE_SCREEN *screen, int size, int format_index, int levels,
 }
 
 // FUNCTION: 0x4244b0
-void func_4244b0(void)
+void textscrn_stub_4244b0(void)
 {
 }
 
 // FUNCTION: 0x4244c0
-void func_4244c0(void)
+void textscrn_stub_4244c0(void)
 {
 }

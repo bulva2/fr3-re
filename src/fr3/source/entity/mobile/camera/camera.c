@@ -71,7 +71,7 @@ char *camera_level_type_names[] =
 extern float game_delta_time;
 extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern char *get_3d_scene_camera_name(struct CAMERA_DATA_STRUCT *camera_data, object_3d_id_number id);
-extern VECTOR func_4e50e0(ENTITY *subject);
+extern VECTOR get_director_subject_position(ENTITY *subject);
 extern VECTOR get_mounting_offset(ENTITY *mounting_en);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
@@ -80,18 +80,18 @@ extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 
 CAMERA_VIEWPORT get_camera_viewport(ENTITY *camera_en);
-VECTOR func_4d5220(ENTITY *camera_en);
-VECTOR func_4d5320(ENTITY *camera_en);
-ENTITY *func_4d5500(ENTITY *camera_en);
-VECTOR func_4d55a0(ENTITY *camera_en);
-VECTOR func_4d56e0(ENTITY *camera_en);
-VECTOR func_4d5a50(ENTITY *camera_en);
-VECTOR func_4d5b90(ENTITY *camera_en);
-void func_4d5da0(ENTITY *camera_en, VECTOR *left, VECTOR *right);
-void func_4d61c0(ENTITY *camera_en);
+VECTOR get_camera_focus_position(ENTITY *camera_en);
+VECTOR get_camera_subject_offset(ENTITY *camera_en);
+ENTITY *get_default_director_camera(ENTITY *camera_en);
+VECTOR get_camera_interpolant_focus_position(ENTITY *camera_en);
+VECTOR get_camera_blend_focus_position(ENTITY *camera_en);
+VECTOR get_camera_subjects_focus_position(ENTITY *camera_en);
+VECTOR get_camera_look_ahead_offset(ENTITY *camera_en);
+void get_camera_subjects_edges(ENTITY *camera_en, VECTOR *left, VECTOR *right);
+void set_camera_render_target_view_angle(ENTITY *camera_en);
 
 // FUNCTION: 0x4d4d10
-int func_4d4d10(ENTITY *en)
+int get_camera_entity_group(ENTITY *en)
 {
 	CAMERA_ENTITY *raw = en->data;
 	int group = raw->data_ac;
@@ -118,7 +118,7 @@ int func_4d4d10(ENTITY *en)
 }
 
 // FUNCTION: 0x4d4dc0
-int func_4d4dc0(ENTITY *camera_en, char *name)
+int compare_camera_entity_name(ENTITY *camera_en, char *name)
 {
 	CAMERA_ENTITY *raw;
 	int result = 0;
@@ -189,7 +189,7 @@ int get_subject_body_visible_with_camera(ENTITY *camera_en, ENTITY *en)
 
 /* Is this the active camera, following this entity? */
 // FUNCTION: 0x4d5000
-int func_4d5000(ENTITY *camera_en, ENTITY *en)
+int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en)
 {
 	ENTITY *director_en = DIRECTOR(camera_en);
 	int result = 0;
@@ -200,7 +200,7 @@ int func_4d5000(ENTITY *camera_en, ENTITY *en)
 }
 
 // FUNCTION: 0x4d50a0
-void func_4d50a0(ENTITY *camera_en, VECTOR *focus, VIEWPOINT *viewpoint)
+void calculate_camera_attitude(ENTITY *camera_en, VECTOR *focus, VIEWPOINT *viewpoint)
 {
 	VIEWPOINT subject_viewpoint;
 	int sub_type = ((CAMERA_ENTITY *)camera_en->data)->sub_type;
@@ -245,7 +245,7 @@ void func_4d50a0(ENTITY *camera_en, VECTOR *focus, VIEWPOINT *viewpoint)
 
 /* Where a camera looks. */
 // FUNCTION: 0x4d5220
-VECTOR func_4d5220(ENTITY *camera_en)
+VECTOR get_camera_focus_position(ENTITY *camera_en)
 {
 	ENTITY *subject_en;
 	VECTOR offset;
@@ -256,13 +256,13 @@ VECTOR func_4d5220(ENTITY *camera_en)
 		case 2:
 		case 6:
 		case 14:
-			position = func_4d5a50(camera_en);
+			position = get_camera_subjects_focus_position(camera_en);
 			break;
 		case 8:
-			position = func_4d55a0(camera_en);
+			position = get_camera_interpolant_focus_position(camera_en);
 			break;
 		case 11:
-			position = func_4d56e0(camera_en);
+			position = get_camera_blend_focus_position(camera_en);
 			break;
 		default:
 		{
@@ -272,8 +272,8 @@ VECTOR func_4d5220(ENTITY *camera_en)
 			subject_en = SUBJECT(director_en);
 			if (subject_en)
 			{
-				position = func_4e50e0(subject_en);
-				offset = func_4d5320(camera_en);
+				position = get_director_subject_position(subject_en);
+				offset = get_camera_subject_offset(camera_en);
 				VECTOR_ADD(position, offset);
 			}
 			break;
@@ -284,7 +284,7 @@ VECTOR func_4d5220(ENTITY *camera_en)
 
 /* The camera's offset from its subject, turned to the subject's attitude. */
 // FUNCTION: 0x4d5320
-VECTOR func_4d5320(ENTITY *camera_en)
+VECTOR get_camera_subject_offset(ENTITY *camera_en)
 {
 	VIEWPOINT viewpoint;
 	VECTOR offset;
@@ -305,11 +305,11 @@ VECTOR func_4d5320(ENTITY *camera_en)
 
 /* The focus position on its way to the race camera's. */
 // FUNCTION: 0x4d53d0
-VECTOR func_4d53d0(ENTITY *camera_en)
+VECTOR get_camera_position_towards_next_camera(ENTITY *camera_en)
 {
 	float delta_time;
 	float *scale = ((CAMERA_ENTITY *)camera_en->data)->data_e4;
-	ENTITY *next_camera_en = func_4d5500(camera_en);
+	ENTITY *next_camera_en = get_default_director_camera(camera_en);
 	VECTOR position = ((CAMERA_ENTITY *)camera_en->data)->data_114;
 	VECTOR movement;
 	float ratio;
@@ -334,7 +334,7 @@ VECTOR func_4d53d0(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d5500
-ENTITY *func_4d5500(ENTITY *camera_en)
+ENTITY *get_default_director_camera(ENTITY *camera_en)
 {
 	ENTITY *director_en = DIRECTOR(camera_en);
 	int camera_group = get_director_default_camera_group(director_en);
@@ -356,12 +356,12 @@ ENTITY *func_4d5500(ENTITY *camera_en)
 			groups = 2;
 			break;
 	}
-	return func_4e2ed0(director_en, 0, &groups, 1);
+	return get_next_director_camera_in_groups(director_en, 0, &groups, 1);
 }
 
 /* The focus position of a camera beside the track: the offset's z is a distance along it. */
 // FUNCTION: 0x4d55a0
-VECTOR func_4d55a0(ENTITY *camera_en)
+VECTOR get_camera_interpolant_focus_position(ENTITY *camera_en)
 {
 	ENTITY *mounting_en = CHILD(camera_en, LIST_TYPE_CAMERA_MOUNTING);
 	MOUNTING_ENTITY *mounting = mounting_en->data;
@@ -383,7 +383,7 @@ VECTOR func_4d55a0(ENTITY *camera_en)
 	get_position_on_centre_line_from_param(interpolant, vertex, &position);
 	offset.z = 0.0f;
 	((CAMERA_ENTITY *)camera_en->data)->offset = offset;
-	subject_offset = func_4d5320(camera_en);
+	subject_offset = get_camera_subject_offset(camera_en);
 	VECTOR_ADD(position, subject_offset);
 	offset.z = distance;
 	((CAMERA_ENTITY *)camera_en->data)->offset = offset;
@@ -391,7 +391,7 @@ VECTOR func_4d55a0(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d56e0
-VECTOR func_4d56e0(ENTITY *camera_en)
+VECTOR get_camera_blend_focus_position(ENTITY *camera_en)
 {
 	VECTOR offset;
 	VECTOR movement;
@@ -401,8 +401,8 @@ VECTOR func_4d56e0(ENTITY *camera_en)
 	ENTITY *last_camera_en = CHILD(director_en, LIST_TYPE_DIRECTOR_CAMERA_HISTORY);
 	ENTITY *subject_en = SUBJECT(director_en);
 
-	position = func_4e50e0(subject_en);
-	offset = func_4d5320(last_camera_en);
+	position = get_director_subject_position(subject_en);
+	offset = get_camera_subject_offset(last_camera_en);
 	VECTOR_ADD(position, offset);
 	movement.x = blend->offset.x * blend->scale;
 	movement.y = blend->offset.y * blend->scale;
@@ -414,7 +414,7 @@ VECTOR func_4d56e0(ENTITY *camera_en)
 
 /* Starts a camera's move from the last subject to the new one. */
 // FUNCTION: 0x4d5810
-void func_4d5810(ENTITY *camera_en)
+void initialise_camera_blend(ENTITY *camera_en)
 {
 	ENTITY *director_en = DIRECTOR(camera_en);
 	ENTITY *last_camera_en = CHILD(director_en, LIST_TYPE_DIRECTOR_CAMERA_HISTORY);
@@ -431,18 +431,18 @@ void func_4d5810(ENTITY *camera_en)
 	CAMERA_BLEND *camera_blend;
 	CAMERA_BLEND *mounting_blend;
 
-	func_4e4ee0(director_en, last_subject_en);
-	focus = func_4d5220(last_camera_en);
-	position = func_4e50e0(last_subject_en);
+	set_director_subject(director_en, last_subject_en);
+	focus = get_camera_focus_position(last_camera_en);
+	position = get_director_subject_position(last_subject_en);
 	offset = get_mounting_offset(last_mounting_en);
 	VECTOR_ADD(position, offset);
-	func_4e4ee0(director_en, subject_en);
+	set_director_subject(director_en, subject_en);
 	field_of_view = ((CAMERA_ENTITY *)last_camera_en->data)->field_of_view;
 	mounting_en = CHILD(camera_en, LIST_TYPE_CAMERA_MOUNTING);
 	camera_blend = (CAMERA_BLEND *)((CAMERA_ENTITY *)camera_en->data)->data_ec;
 	mounting_blend = (CAMERA_BLEND *)((MOUNTING_ENTITY *)mounting_en->data)->data_c0;
-	new_focus = func_4d5220(last_camera_en);
-	new_position = func_4e50e0(subject_en);
+	new_focus = get_camera_focus_position(last_camera_en);
+	new_position = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(last_mounting_en);
 	VECTOR_ADD(new_position, offset);
 	((CAMERA_ENTITY *)camera_en->data)->viewpoint.position = position;
@@ -455,7 +455,7 @@ void func_4d5810(ENTITY *camera_en)
 
 /* The middle between the director's first and last subject. */
 // FUNCTION: 0x4d5a50
-VECTOR func_4d5a50(ENTITY *camera_en)
+VECTOR get_camera_subjects_focus_position(ENTITY *camera_en)
 {
 	VECTOR first;
 	VECTOR difference;
@@ -471,14 +471,14 @@ VECTOR func_4d5a50(ENTITY *camera_en)
 	{
 		VECTOR offset;
 
-		first = func_4e50e0(subject_en);
-		last = func_4e50e0(get_entity_last_child(director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT));
+		first = get_director_subject_position(subject_en);
+		last = get_director_subject_position(get_entity_last_child(director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT));
 		VECTOR_SUBTRACT(difference, last, first);
 		position.x = first.x + difference.x * 0.5f;
 		position.y = first.y + difference.y * 0.5f;
 		position.z = first.z + difference.z * 0.5f;
 		position.w = first.w + difference.w * 0.5f;
-		offset = func_4d5b90(camera_en);
+		offset = get_camera_look_ahead_offset(camera_en);
 		VECTOR_ADD(position, offset);
 	}
 	position.y += 0.5f;
@@ -487,7 +487,7 @@ VECTOR func_4d5a50(ENTITY *camera_en)
 
 /* How far ahead of its subject a camera looks, by its speed. */
 // FUNCTION: 0x4d5b90
-VECTOR func_4d5b90(ENTITY *camera_en)
+VECTOR get_camera_look_ahead_offset(ENTITY *camera_en)
 {
 	ENTITY *subject_en;
 	ENTITY *director_en;
@@ -524,7 +524,7 @@ VECTOR func_4d5b90(ENTITY *camera_en)
 
 /* The angle that takes in the first and the last subject. */
 // FUNCTION: 0x4d5ca0
-float func_4d5ca0(ENTITY *camera_en)
+float get_camera_subjects_view_angle(ENTITY *camera_en)
 {
 	VECTOR position;
 	VECTOR left_direction;
@@ -533,7 +533,7 @@ float func_4d5ca0(ENTITY *camera_en)
 	VECTOR right_direction;
 	float cosine;
 
-	func_4d5da0(camera_en, &left, &right);
+	get_camera_subjects_edges(camera_en, &left, &right);
 	position = ((CAMERA_ENTITY *)camera_en->data)->viewpoint.position;
 	VECTOR_SUBTRACT(left_direction, position, left);
 	VECTOR_SUBTRACT(right_direction, position, right);
@@ -545,7 +545,7 @@ float func_4d5ca0(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d5da0
-void func_4d5da0(ENTITY *camera_en, VECTOR *left, VECTOR *right)
+void get_camera_subjects_edges(ENTITY *camera_en, VECTOR *left, VECTOR *right)
 {
 	VECTOR last;
 	ENTITY *director_en;
@@ -566,8 +566,8 @@ void func_4d5da0(ENTITY *camera_en, VECTOR *left, VECTOR *right)
 		margin.y = side.y * 2.2f;
 		margin.z = side.z * 2.2f;
 		margin.w = side.w * 2.2f;
-		first = func_4e50e0(subject_en);
-		last = func_4e50e0(last_subject_en);
+		first = get_director_subject_position(subject_en);
+		last = get_director_subject_position(last_subject_en);
 		VECTOR_SUBTRACT(*left, first, margin);
 		right->x = last.x + margin.x;
 		right->y = last.y + margin.y;
@@ -577,7 +577,7 @@ void func_4d5da0(ENTITY *camera_en, VECTOR *left, VECTOR *right)
 }
 
 // FUNCTION: 0x4d5ee0
-void func_4d5ee0(ENTITY *camera_en)
+void set_camera_render_target(ENTITY *camera_en)
 {
 	int active;
 	ENTITY *director_en = DIRECTOR(camera_en);
@@ -587,7 +587,7 @@ void func_4d5ee0(ENTITY *camera_en)
 
 	set_application_render_target_camera_entity(player_index, 0, camera_en);
 	set_application_render_target_viewpoint(player_index, 0, &raw->viewpoint);
-	func_4d61c0(camera_en);
+	set_camera_render_target_view_angle(camera_en);
 	viewport = get_camera_viewport(camera_en);
 	set_application_render_target_draw_area(player_index, 0, viewport.x1, viewport.y1, viewport.x2, viewport.y2);
 	get_director_viewport(director_en);
@@ -598,7 +598,7 @@ void func_4d5ee0(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d5fa0
-void func_4d5fa0(ENTITY *camera_en)
+void hide_secondary_camera(ENTITY *camera_en)
 {
 	ENTITY *director_en = DIRECTOR(camera_en);
 	ENTITY *driver_en = fn_get_entity_parent[director_en->type][LIST_TYPE_DIRECTOR](director_en, LIST_TYPE_DIRECTOR);
@@ -611,7 +611,7 @@ void func_4d5fa0(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d6020
-void func_4d6020(ENTITY *camera_en)
+void set_camera_viewpoint_render_targets(ENTITY *camera_en)
 {
 	ENTITY *director_en = DIRECTOR(camera_en);
 	int player_index = ((DIRECTOR_ENTITY *)director_en->data)->player_index;
@@ -620,7 +620,7 @@ void func_4d6020(ENTITY *camera_en)
 	CAMERA_ENTITY *raw;
 
 	raw = camera_en->data;
-	func_4d5ee0(camera_en);
+	set_camera_render_target(camera_en);
 	set_application_render_target_subject_viewpoint(player_index, 0, &raw->viewpoint);
 	raw = camera_en->data;
 	free_look = raw->data_b4;
@@ -634,7 +634,7 @@ void func_4d6020(ENTITY *camera_en)
 
 		while (child_en)
 		{
-			func_4d5fa0(child_en);
+			hide_secondary_camera(child_en);
 			child_en = fn_get_entity_child_succ[child_en->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](child_en,
 				LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 		}
@@ -642,7 +642,7 @@ void func_4d6020(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d60e0
-void func_4d60e0(ENTITY *camera_en)
+void set_camera_subject_render_targets(ENTITY *camera_en)
 {
 	int group;
 	int player_index;
@@ -650,7 +650,7 @@ void func_4d60e0(ENTITY *camera_en)
 	ENTITY *director_en;
 	ENTITY *subject_en;
 
-	func_4d5ee0(camera_en);
+	set_camera_render_target(camera_en);
 	director_en = DIRECTOR(camera_en);
 	player_index = ((DIRECTOR_ENTITY *)director_en->data)->player_index;
 	subject_en = SUBJECT(director_en);
@@ -667,7 +667,7 @@ void func_4d60e0(ENTITY *camera_en)
 
 		while (child_en)
 		{
-			func_4d5fa0(child_en);
+			hide_secondary_camera(child_en);
 			child_en = fn_get_entity_child_succ[child_en->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](child_en,
 				LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 		}
@@ -675,7 +675,7 @@ void func_4d60e0(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d61c0
-void func_4d61c0(ENTITY *camera_en)
+void set_camera_render_target_view_angle(ENTITY *camera_en)
 {
 	ENTITY *director_en = DIRECTOR(camera_en);
 	int player_index = ((DIRECTOR_ENTITY *)director_en->data)->player_index;
@@ -696,7 +696,7 @@ void func_4d61c0(ENTITY *camera_en)
 }
 
 // FUNCTION: 0x4d6250
-int func_4d6250(ENTITY *camera_en, int *sub_objects, int number_of_sub_objects)
+int get_camera_covers_sub_objects(ENTITY *camera_en, int *sub_objects, int number_of_sub_objects)
 {
 	int loop;
 	int result = 0;
@@ -714,7 +714,7 @@ int func_4d6250(ENTITY *camera_en, int *sub_objects, int number_of_sub_objects)
 }
 
 // FUNCTION: 0x4d6290
-void func_4d6290(ENTITY *camera_en, float time)
+void set_camera_shake_time(ENTITY *camera_en, float time)
 {
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)camera_en->data)->shake;
 

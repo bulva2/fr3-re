@@ -43,14 +43,14 @@ void initialise_input_system(int devices)
 		error_printf("Failed to create DirectInput Object (0x%lx)", result);
 	}
 	input_system_initialised = 1;
-	func_47a970();
-	func_479b50();
+	initialise_event_system();
+	initialise_control_object_system();
 	if (input_devices & INPUT_KEYBOARD)
-		func_478040();
+		initialise_keyboard();
 	if (input_devices & INPUT_MOUSE)
-		func_47a240();
+		initialise_mouse();
 	if (input_devices & INPUT_JOYSTICK)
-		func_4784d0();
+		initialise_joysticks();
 	add_shutdown_function(deinitialise_input_system);
 }
 
@@ -63,13 +63,13 @@ int get_input_system_initialised(void)
 // FUNCTION: 0x477f00
 void update_input_system(void)
 {
-	func_47bc60(1);
+	set_events_enabled(1);
 	if (input_devices & INPUT_KEYBOARD)
-		func_478230();
+		update_keyboard();
 	if (input_devices & INPUT_MOUSE)
-		func_47a4e0();
+		update_mouse();
 	if (input_devices & INPUT_JOYSTICK)
-		func_478840();
+		update_joysticks();
 	input_system_idle_time += frame_time;
 }
 
@@ -77,12 +77,12 @@ void update_input_system(void)
 void deinitialise_input_system(void)
 {
 	if (input_devices & INPUT_KEYBOARD)
-		func_4781e0();
+		deinitialise_keyboard();
 	if (input_devices & INPUT_MOUSE)
-		func_47a750();
+		deinitialise_mouse();
 	if (input_devices & INPUT_JOYSTICK)
-		func_478e30();
-	func_47a230();
+		deinitialise_joysticks();
+	deinitialise_control_object_system();
 	if (direct_input)
 		direct_input->lpVtbl->Release(direct_input);
 }
@@ -104,11 +104,11 @@ void set_input_window(HWND window)
 {
 	input_window = window;
 	if (input_devices & INPUT_KEYBOARD)
-		func_478140();
+		set_keyboard_window();
 	if (input_devices & INPUT_JOYSTICK)
-		func_478780();
+		set_joysticks_window();
 	if (input_devices & INPUT_MOUSE)
-		func_47a440();
+		set_mouse_window();
 }
 
 // FUNCTION: 0x478010
@@ -118,7 +118,7 @@ HWND get_input_window(void)
 }
 
 // FUNCTION: 0x478030
-void func_478030(int x)
+void set_input_unread_value(int x)
 {
 	data_59075c = x;
 }

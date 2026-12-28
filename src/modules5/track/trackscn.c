@@ -72,7 +72,7 @@ typedef struct SCENE_SHADOW
 } SCENE_SHADOW;
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float heading);
-extern void func_434670(TRACK_OBJECT_INSTANCE *instance, float time);
+extern void set_object_3d_instance_joint_information(TRACK_OBJECT_INSTANCE *instance, float time);
 extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(object_3d_id_number id);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
@@ -458,7 +458,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 								{
 									if (this_sector->objects[object_count].instance->data_71_0)
 									{
-										func_434670(this_sector->objects[object_count].instance, this_sector->objects[object_count].time);
+										set_object_3d_instance_joint_information(this_sector->objects[object_count].instance, this_sector->objects[object_count].time);
 										this_sector->objects[object_count].instance->data_71_0 = 0;
 									}
 								}
@@ -506,7 +506,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 					{
 						if (animating_objects[count].instance->data_71_0)
 						{
-							func_434670(animating_objects[count].instance, animating_objects[count].animation_time);
+							set_object_3d_instance_joint_information(animating_objects[count].instance, animating_objects[count].animation_time);
 							animating_objects[count].instance->data_71_0 = 0;
 						}
 					}

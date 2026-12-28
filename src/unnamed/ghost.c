@@ -74,9 +74,9 @@ typedef struct
 	OBJECT_3D_SUB_INSTANCE **supports;
 } CAR_WHEEL_OBJECTS;
 
-extern INSTANCE_3D *func_4f7a20(int pool, object_3d_id_number id);
+extern INSTANCE_3D *construct_game_3d_object(int pool, object_3d_id_number id);
 extern int validate_object_3d_id_number(object_3d_id_number id);
-extern void func_4f8020(const char *format, ...);
+extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
@@ -95,7 +95,7 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 {
 	ENTITY *ghost_en = create_entity(ENTITY_TYPE_GHOST, ENTITY_ATTR_PARENT, LIST_TYPE_GHOST, car_en, ENTITY_ATTR_END);
 	GHOST_ENTITY *ghost_raw = ghost_en->data;
-	INSTANCE_3D *inst3d_ghost = func_4f7a20(GAME_POOL_GHOST, CAR_DATA(car_en)->object_id);
+	INSTANCE_3D *inst3d_ghost = construct_game_3d_object(GAME_POOL_GHOST, CAR_DATA(car_en)->object_id);
 	DATABASE_BODY *body_data = ((DATABASE_CAR *)CAR_DATA(car_en)->data_208)->body;
 	object_3d_id_number livery_id;
 	int livery;
@@ -110,7 +110,7 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 		if (get_object_3d_scene_references_livery_id(id, livery_id))
 			set_object_3d_livery_id(inst3d_ghost, livery_id);
 		else
-			func_4f8020("No livery %s while creating ghost", car_livery_type_names[livery]);
+			problem_log_printf("No livery %s while creating ghost", car_livery_type_names[livery]);
 	}
 	set_object_3d_texture_cache_information(get_game_memory_pool(GAME_POOL_GHOST), inst3d_ghost);
 	inst3d_ghost->data_70_4 = 1;
@@ -245,7 +245,7 @@ void animate_ghost_wheels(ENTITY *en, int wheel_moving_state, int loop, float de
 
 /* FR2's destroy_ghost_entities */
 // FUNCTION: 0x4e2030
-void FUN_004e2030(void)
+void destroy_session_car_ghosts(void)
 {
 	ENTITY *session_en = get_session_entity();
 	ENTITY *car_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);

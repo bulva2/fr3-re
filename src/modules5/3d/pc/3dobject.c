@@ -130,8 +130,8 @@ extern OBJECT_3D_LIGHT *current_3d_lights;
 extern float data_58f68c[256];
 extern float object_3d_fade;
 
-void func_441390(void);
-VIEWPOINT *func_441c40(OBJECT_3D_DATABASE *database, int transform);
+void set_object_3d_scene_lights(void);
+VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int transform);
 
 /* What the renderers (3ddraw.c, 3dr_*.c) share about the object and the surface being drawn. current_object_3d_surface_points and its
    normals, texture, shadow and dark texture lists, relative_position, intensity, texture, surface and the shadow and dark textures are FR2's
@@ -195,8 +195,8 @@ char *current_object_3d_surface_points;
 char *current_object_3d_surface_point_texture_list;
 char *object_3d_surface_point_bone_list;
 
-extern void func_414f20(void);
-extern void func_415180(void);
+extern void flush_current_triangle_slot(void);
+extern void flush_current_line_slot(void);
 extern void set_d3d_material(RGB_COLOUR colour, RGB_COLOUR emissive);
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
@@ -209,7 +209,7 @@ extern char *get_object_3d_name_from_id(OBJECT_3D_ID id);
 extern char *get_object_3d_texture_transform_name_from_id(OBJECT_3D_ID id);
 
 // FUNCTION: 0x440ec0
-OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface)
+OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface)
 {
 	int *data = (int *)(surface + 1);
 
@@ -287,7 +287,7 @@ OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface)
 }
 
 // FUNCTION: 0x441130
-void func_441130(int lit, char **data)
+void set_object_3d_surface_streams(int lit, char **data)
 {
 	int number_of_points = current_object_3d_surface->number_of_points;
 
@@ -343,7 +343,7 @@ void func_441130(int lit, char **data)
 }
 
 // FUNCTION: 0x441290
-void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position)
+void set_3d_world_view_matrix(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position)
 {
 	multiply_3d_matrix_transpose_matrix(&current_3d_world_view_matrix, vp, view);
 	current_3d_world_view_matrix.xv.w = 0.0f;
@@ -368,7 +368,7 @@ void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position
 }
 
 // FUNCTION: 0x441390
-void func_441390(void)
+void set_object_3d_scene_lights(void)
 {
 	object_3d_environment_light.ambient = ambient_3d_light[2];
 	if (current_3d_lights)
@@ -379,7 +379,7 @@ void func_441390(void)
 }
 
 // FUNCTION: 0x4413d0
-void func_4413d0(OBJECT_3D_INSTANCE_LIGHT *light)
+void set_object_3d_instance_lights(OBJECT_3D_INSTANCE_LIGHT *light)
 {
 	object_3d_environment_light.ambient = light->ambient;
 	object_3d_environment_light.direction = light->colour;
@@ -387,13 +387,13 @@ void func_4413d0(OBJECT_3D_INSTANCE_LIGHT *light)
 }
 
 // FUNCTION: 0x441400
-void func_441400(void)
+void reset_object_3d_lights(void)
 {
-	func_441390();
+	set_object_3d_scene_lights();
 }
 
 // FUNCTION: 0x441410
-void func_441410(int perspective)
+void set_object_3d_projection_matrices(int perspective)
 {
 	float yonder;
 	VIEWPOINT world;
@@ -405,8 +405,8 @@ void func_441410(int perspective)
 	float fog_range;
 	int old;
 
-	func_414f20();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_line_slot();
 	if (perspective && visual_3d_vp)
 	{
 		get_4d_transpose_matrix(&view, visual_3d_vp);
@@ -434,7 +434,7 @@ void func_441410(int perspective)
 	current_3d_viewing_matrix = view;
 	set_4d_identity_matrix(&world);
 	set_d3d_world_matrix(&world);
-	func_441390();
+	set_object_3d_scene_lights();
 	hither = 1.0f;
 	yonder = 10000.0f;
 	width_view_angle = (float)RAD(59.99);
@@ -539,31 +539,31 @@ void func_441410(int perspective)
 }
 
 // FUNCTION: 0x441830
-void func_441830(int enabled)
+void set_object_3d_unread_flag_a(int enabled)
 {
 	object_3d_unread_flag_a = enabled;
 }
 
 // FUNCTION: 0x441840
-void func_441840(int enabled)
+void set_object_3d_unread_flag_j(int enabled)
 {
 	unused_object_3d_flag_j = enabled;
 }
 
 // FUNCTION: 0x441850
-void func_441850(int enabled)
+void set_object_3d_track_speculars_enabled(int enabled)
 {
 	object_3d_track_speculars_enabled = enabled;
 }
 
 // FUNCTION: 0x441860
-void func_441860(int enabled)
+void set_object_3d_unread_flag_b(int enabled)
 {
 	object_3d_unread_flag_b = enabled;
 }
 
 // FUNCTION: 0x441870
-void func_441870(void)
+void set_shader_colour_constants(void)
 {
 	vertex_shader_constants[SHADER_CONSTANTS_COLOUR].x = object_3d_surface_rgba.r / 255.0f;
 	vertex_shader_constants[SHADER_CONSTANTS_COLOUR].y = object_3d_surface_rgba.g / 255.0f;
@@ -572,7 +572,7 @@ void func_441870(void)
 }
 
 // FUNCTION: 0x4418f0
-void func_4418f0(void)
+void set_shader_reflection_constants(void)
 {
 	float reflection = current_object_3d_reflection_strength.r / 255.0f * (current_object_3d_surface_translucency * object_3d_fade);
 	float blend = data_58f68c[current_object_3d_reflection_strength.a];
@@ -585,7 +585,7 @@ void func_4418f0(void)
 }
 
 // FUNCTION: 0x441980
-void func_441980(void)
+void set_d3d_reflection_material(void)
 {
 	float reflection = current_object_3d_reflection_strength.r;
 	float blend;
@@ -627,7 +627,7 @@ void func_441980(void)
 }
 
 // FUNCTION: 0x441a80
-void func_441a80(void)
+void set_shader_specular_constants(void)
 {
 	float r = object_3d_environment_light.diffuse.x;
 	float g = object_3d_environment_light.diffuse.y;
@@ -650,7 +650,7 @@ void func_441a80(void)
 }
 
 // FUNCTION: 0x441c40
-VIEWPOINT *func_441c40(OBJECT_3D_DATABASE *database, int transform)
+VIEWPOINT *get_object_3d_texture_transform(OBJECT_3D_DATABASE *database, int transform)
 {
 	int loop;
 	OBJECT_3D_ID id;
@@ -677,7 +677,7 @@ VIEWPOINT *func_441c40(OBJECT_3D_DATABASE *database, int transform)
 }
 
 // FUNCTION: 0x441cd0
-void func_441cd0(OBJECT_3D_DATABASE *database, int fixed_function)
+void set_object_3d_texture_transforms(OBJECT_3D_DATABASE *database, int fixed_function)
 {
 	int coordinates = 0;
 
@@ -686,7 +686,7 @@ void func_441cd0(OBJECT_3D_DATABASE *database, int fixed_function)
 		VIEWPOINT *matrix;
 
 		coordinates = 2;
-		matrix = func_441c40(database, current_object_3d_texture_transform_index);
+		matrix = get_object_3d_texture_transform(database, current_object_3d_texture_transform_index);
 		if (matrix)
 		{
 			if (fixed_function)
@@ -711,7 +711,7 @@ void func_441cd0(OBJECT_3D_DATABASE *database, int fixed_function)
 }
 
 // FUNCTION: 0x441d80
-void func_441d80(OBJECT_3D_DATABASE *database)
+void set_shader_bone_constants(OBJECT_3D_DATABASE *database)
 {
 	if (object_3d_bone_index)
 	{
@@ -744,13 +744,13 @@ void func_441d80(OBJECT_3D_DATABASE *database)
 }
 
 // FUNCTION: 0x441e90
-void func_441e90(int mode)
+void set_object_3d_cull_mode(int mode)
 {
 	data_58fadc = mode;
 }
 
 // FUNCTION: 0x441ea0
-void func_441ea0(int enabled)
+void set_object_3d_culling_reversed(int enabled)
 {
 	if (enabled)
 		set_d3d_render_state_without_flush(22, data_58fadc);
@@ -759,13 +759,13 @@ void func_441ea0(int enabled)
 }
 
 // FUNCTION: 0x441ed0
-void func_441ed0(float size)
+void set_object_3d_unread_half_size(float size)
 {
 	data_58fae0 = size * 0.5f;
 }
 
 // FUNCTION: 0x441ef0
-void func_441ef0(RGB_COLOUR colour)
+void set_object_3d_track_specular_colour(RGB_COLOUR colour)
 {
 	object_3d_track_specular_colour = colour;
 }

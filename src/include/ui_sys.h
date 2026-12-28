@@ -63,7 +63,7 @@ extern void ui_set_master_viewport(float x1, float y1, float x2, float y2);
 extern void ui_get_master_viewport(float *x1, float *y1, float *x2, float *y2);
 extern void ui_set_object_font(UI_OBJECT *obj);
 extern int ui_draw_text(UI_OBJECT *obj, float x1, float y1, float x2, float y2);
-extern int func_48f710(wchar_t *text, float x_size);
+extern int get_text_line_count(wchar_t *text, float x_size);
 extern void ui_draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 
 /* \modules5\graphics: the current viewport and the size of a texture graphic */

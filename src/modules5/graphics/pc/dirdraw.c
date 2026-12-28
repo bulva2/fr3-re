@@ -188,13 +188,13 @@ extern void clear_psd_layers(void);
 extern void read_d3d_capabilities(void);
 extern void check_d3d_formats(void);
 extern int get_d3d_format_number_of_bits(int format);
-extern unsigned int func_4144f0(void);
-extern int func_414a90(void);
-extern void func_414b10(void);
-extern void func_414b60(void);
-extern void func_414f20(void);
-extern void func_415e80(int a);
-extern void func_415eb0(int a);
+extern unsigned int get_renderer_type(void);
+extern int begin_d3d_scene(void);
+extern void end_d3d_scene(void);
+extern void swap_d3d_triangle_slot_priorities(void);
+extern void flush_current_triangle_slot(void);
+extern void begin_d3d_statistics(int a);
+extern void end_d3d_statistics(int a);
 extern void clear_render_target(RGB_COLOUR colour);
 extern void release_render_target_screens(void);
 extern void restore_render_target_screens(void);
@@ -593,7 +593,7 @@ int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 	unsigned long cull_mode;
 	long result;
 
-	if (draw_screen_border && func_414a90())
+	if (draw_screen_border && begin_d3d_scene())
 	{
 		VERTEX polygon[4];
 		RGB_COLOUR border;
@@ -625,13 +625,13 @@ int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 		DRAW_BORDER(0.0f, application_video_height - application_video_height * 0.075f, application_video_width, application_video_height)
 		DRAW_BORDER(0.0f, application_video_height * 0.075f, application_video_width * 0.05f, application_video_height - application_video_height * 0.075f)
 		DRAW_BORDER(application_video_width - application_video_width * 0.05f, application_video_height * 0.075f, application_video_width, application_video_height - application_video_height * 0.075f)
-		func_414b10();
+		end_d3d_scene();
 	}
 	if (!d3d.object)
 		return 0;
-	func_414b60();
-	func_415eb0(2);
-	func_415e80(2);
+	swap_d3d_triangle_slot_priorities();
+	end_d3d_statistics(2);
+	begin_d3d_statistics(2);
 	if (!data_58c850)
 	{
 		wait_for_d3d_device();
@@ -715,7 +715,7 @@ int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 		set_d3d_render_state_without_flush(137, 0);
 		set_d3d_render_state_without_flush(148, 1);
 		draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
-		func_414f20();
+		flush_current_triangle_slot();
 		set_d3d_render_state_without_flush(8, cull_mode);
 		if (d3d.device->lpVtbl->EndScene(d3d.device) < 0)
 			return 0;
@@ -817,7 +817,7 @@ int create_d3d_device(LPARAM arg)
 
 	if (d3d.shaders && d3d.hardware_transform)
 	{
-		switch (func_4144f0())
+		switch (get_renderer_type())
 		{
 			case 1:
 			case 2:
@@ -1081,7 +1081,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 	clear_render_target(sys_col_black);
 	if (d3d.number_of_bits > 16 && d3d.colour_write)
 	{
-		switch (func_4144f0())
+		switch (get_renderer_type())
 		{
 			case 3:
 			case 4:
@@ -1363,7 +1363,7 @@ void synchronise_with_gpu(void)
 	if (!set_d3d_render_target(synchronise_surfaces[index], 0))
 		return;
 	draw_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
-	func_414f20();
+	flush_current_triangle_slot();
 	if (synchronise_surfaces[1 - synchronise_index]->lpVtbl->LockRect(synchronise_surfaces[1 - synchronise_index], &locked, 0, 0) < 0)
 		return;
 	result = synchronise_surfaces[1 - synchronise_index]->lpVtbl->UnlockRect(synchronise_surfaces[1 - synchronise_index]);

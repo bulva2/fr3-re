@@ -181,7 +181,7 @@ struct COLLISION_SPHERE_STRUCT;
 /* phy_coll.c for the other files */
 void initialise_physics_collision_system(void);
 void deinitialise_physics_collision_system(void);
-void func_501ae0(void);
+void initialise_ground_surface_types(void);
 void collision_check_with_ground(RIGID_BODY *rb, float delta_time);
 void pre_check_cube_with_ground(RIGID_BODY *rb, float delta_time);
 void pre_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time);
@@ -189,7 +189,7 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 	float delta_time);
 void collision_check_rigid_body_wall(RIGID_BODY *rb, float delta_time);
 void collision_check_rigid_body_and_obstacle_entities(void);
-void func_506790(void);
+void check_cars_with_bonuses(void);
 int collision_check_sphere_with_rigid_body(struct COLLISION_SPHERE_STRUCT *sphere, RIGID_BODY *rb, VECTOR *new_position);
 void start_car_vibration(RIGID_BODY *rb);
 

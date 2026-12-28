@@ -34,7 +34,7 @@ extern void set_d3d_render_state_without_flush(int state, int fade);
 extern void set_d3d_texture_without_flush(int stage, void *texture);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int fade);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int fade);
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
@@ -96,7 +96,7 @@ void draw_streaks(STREAK_SYSTEM *system)
 	int loop;
 	int number_of_quads;
 
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(STREAK_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);

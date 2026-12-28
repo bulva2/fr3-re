@@ -35,7 +35,7 @@ extern void set_gameflow_race_results_players_best_lap_time(int player, float ti
 extern void set_gameflow_race_results_time_on_the_line(float time);
 extern void set_gameflow_race_results_winning_car_name_text_enum(int car);
 extern int get_game_skill_level(void);
-extern void func_4ec8b0(ENTITY *session);
+extern void insert_session_lap_times_into_highscores(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
 extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
@@ -179,7 +179,7 @@ void timeattack_generate_results(void)
 	set_gameflow_race_results_players_best_lap_time(0, timeattack_data.best_lap_time);
 	set_gameflow_race_results_winning_car_name_text_enum(car_data->data_154);
 	((CAR_ENTITY *)timeattack_data.player_one->data)->best_lap_time = timeattack_data.best_lap_time;
-	func_4ec8b0(get_session_entity());
+	insert_session_lap_times_into_highscores(get_session_entity());
 }
 
 // FUNCTION: 0x4f6960

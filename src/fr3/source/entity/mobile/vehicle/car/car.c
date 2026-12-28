@@ -225,12 +225,12 @@ extern void reset_particle_emitter_type(PARTICLE_EMITTER_TYPE *type);
 extern void reset_car_wheel_effect_data(void *wheel_effect_data);
 extern void record_ghost_key(ENTITY *ghost_en);
 extern ENTITY *get_session_entity(void);
-extern void func_4f9b70(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
-extern int FUN_004f9c70(ENTITY **a, ENTITY **b);
-extern int FUN_004f9c90(ENTITY **a, ENTITY **b);
+extern void bubble_sort(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
+extern int compare_car_interpolants(ENTITY **a, ENTITY **b);
+extern int compare_car_race_positions(ENTITY **a, ENTITY **b);
 extern void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume);
 extern ENTITY *get_drafting_target(void);
-extern ENTITY *func_4f5150(ENTITY *car_en);
+extern ENTITY *relay_get_next_car(ENTITY *car_en);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
 extern void *get_network_race_session(void);
@@ -245,7 +245,7 @@ void animate_exhaust_emitter(ENTITY *car_en);
 void animate_exhaust_flash(ENTITY *car_en);
 void set_best_ghost_record(ENTITY *ghost_en);
 int car_has_exhaust_flash(ENTITY *car_en);
-int func_4dd800(ENTITY *car_en);
+int get_car_is_network_player(ENTITY *car_en);
 void update_car_translucency(ENTITY *car_en);
 
 int show_static_wheels = 0;
@@ -803,14 +803,14 @@ void sort_session_cars(void)
 		number_of_cars++;
 		delete_entity_from_parents_child_list(current, LIST_TYPE_SESSION_CAR);
 	}
-	func_4f9b70(cars, number_of_cars, sizeof(ENTITY *), FUN_004f9c70);
+	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_car_interpolants);
 	pred = NULL;
 	for (loop = 0; loop < number_of_cars; loop++)
 	{
 		insert_entity_into_parents_child_list(cars[loop], LIST_TYPE_SESSION_CAR, session_en, pred);
 		pred = cars[loop];
 	}
-	func_4f9b70(cars, number_of_cars, sizeof(ENTITY *), FUN_004f9c90);
+	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_car_race_positions);
 	for (loop = 0; loop < number_of_cars; loop++)
 	{
 		if (cars[loop])
@@ -922,24 +922,24 @@ void update_car_boost(ENTITY *car_en)
 }
 
 // FUNCTION: 0x4dd7e0
-int func_4dd7e0(void)
+int get_car_player_names_visible(void)
 {
 	return get_gameflow_gameflow_type() == 6;
 }
 
 // FUNCTION: 0x4dd800
-int func_4dd800(ENTITY *car_en)
+int get_car_is_network_player(ENTITY *car_en)
 {
 	return CAR_DATA(car_en)->control_type == CAR_CONTROL_TYPE_3;
 }
 
 /* The name of the player that drives it, in a network race. */
 // FUNCTION: 0x4dd820
-wchar_t *func_4dd820(ENTITY *car_en)
+wchar_t *get_car_player_name(ENTITY *car_en)
 {
 	wchar_t *name;
 
-	if (func_4dd800(car_en))
+	if (get_car_is_network_player(car_en))
 		name = (wchar_t *)CAR_DATA(car_en)->data_1b8;
 	else
 		name = NULL;
@@ -948,7 +948,7 @@ wchar_t *func_4dd820(ENTITY *car_en)
 
 /* Whether this is the car that the player seen by the camera follows. */
 // FUNCTION: 0x4dd840
-int func_4dd840(ENTITY *camera_en, ENTITY *en)
+int get_car_needs_target_icon(ENTITY *camera_en, ENTITY *en)
 {
 	int result = 0;
 
@@ -970,7 +970,7 @@ int func_4dd840(ENTITY *camera_en, ENTITY *en)
 						result = 1;
 					break;
 				case 8:
-					target_en = func_4f5150(car_en);
+					target_en = relay_get_next_car(car_en);
 					if (target_en && en == target_en)
 						result = 1;
 					break;
@@ -981,7 +981,7 @@ int func_4dd840(ENTITY *camera_en, ENTITY *en)
 }
 
 // FUNCTION: 0x4dd900
-int func_4dd900(ENTITY *camera_en, ENTITY *en)
+int get_car_needs_player_icon(ENTITY *camera_en, ENTITY *en)
 {
 	int result = 0;
 

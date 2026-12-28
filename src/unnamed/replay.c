@@ -81,10 +81,10 @@ typedef struct
 
 extern int get_gameflow_number_of_players(void);
 extern int get_driver_profile_controller_type(int index);
-extern void func_5257a0(PACK_DATA *pack);
-extern void func_5257b0(PACK_DATA *pack);
-extern void func_4ebaa0(void);
-extern void func_4ebba0(void);
+extern void replay_recording_started_stub(PACK_DATA *pack);
+extern void replay_playback_started_stub(PACK_DATA *pack);
+extern void change_camera_event(void);
+extern void activate_next_session_director(void);
 extern int calculate_fixed_frame_rate_index(float seconds);
 extern void set_fixed_frame_rate_index(int index);
 extern void set_game_delta_time(float delta_time);
@@ -242,7 +242,7 @@ int start_replay_recording(void)
 	set_replay_state(0);
 	memset(replay->pack.buffer, 0, PACK_BUFFER_SIZE);
 	open_pack_buffer(&replay->pack);
-	func_5257a0(&replay->pack);
+	replay_recording_started_stub(&replay->pack);
 	replay->data_462 = -1;
 	replay->data_46c = 0;
 	replay->data_464 = replay->pack.ptr - replay->pack.buffer;
@@ -297,7 +297,7 @@ int start_replay_playback(void)
 	set_replay_mode(REPLAY_MODE_PLAYING);
 	set_replay_state(1);
 	open_pack_buffer(&replay->pack);
-	func_5257b0(&replay->pack);
+	replay_playback_started_stub(&replay->pack);
 	set_replay_frame_count(replay->data_468);
 	index = get_next_replay_frame_rate_index();
 	set_fixed_frame_rate_index(index);
@@ -593,12 +593,12 @@ int get_next_replay_frame_rate_index(void)
 }
 
 // FUNCTION: 0x5257a0
-void func_5257a0(PACK_DATA *pack)
+void replay_recording_started_stub(PACK_DATA *pack)
 {
 }
 
 // FUNCTION: 0x5257b0
-void func_5257b0(PACK_DATA *pack)
+void replay_playback_started_stub(PACK_DATA *pack)
 {
 }
 
@@ -650,9 +650,9 @@ void replay_events(void)
 	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_ESCAPE, 0), EVENT_TYPE_PRESSED,
 		gameflow_pause_race_with_ev, 0);
 	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_F2, 0), EVENT_TYPE_PRESSED,
-		func_4ebaa0, 0);
+		change_camera_event, 0);
 	set_control_event(create_control_object(-1, CONTROL_TYPE_KEYBOARD, 0, DIK_F1, 0), EVENT_TYPE_PRESSED,
-		func_4ebba0, 0);
+		activate_next_session_director, 0);
 }
 
 // FUNCTION: 0x5258c0

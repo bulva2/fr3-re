@@ -39,7 +39,7 @@ unsigned char *lock_data;
 int lock_pitch;
 
 // FUNCTION: 0x41a850
-void func_41a850(int x, int y, RGB_COLOUR colour)
+void put_pixel_colour(int x, int y, RGB_COLOUR colour)
 {
 	unsigned int red;
 	unsigned int green;
@@ -83,20 +83,20 @@ void func_41a850(int x, int y, RGB_COLOUR colour)
 }
 
 // FUNCTION: 0x41a9b0
-void func_41a9b0(int x, int y, unsigned short pixel)
+void put_pixel_16_bit(int x, int y, unsigned short pixel)
 {
 	((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x] = pixel;
 }
 
 // FUNCTION: 0x41a9e0
-void func_41a9e0(int x, int y, RGB_COLOUR colour)
+void put_clipped_pixel_colour(int x, int y, RGB_COLOUR colour)
 {
 	if (x >= ui_pixel_viewport.x1 && x <= ui_pixel_viewport.x2 && y >= ui_pixel_viewport.y1 && y <= ui_pixel_viewport.y2)
-		func_41a850(x, y, colour);
+		put_pixel_colour(x, y, colour);
 }
 
 // FUNCTION: 0x41aa10
-void func_41aa10(int x, int y, RGB_COLOUR *colour)
+void get_pixel_colour(int x, int y, RGB_COLOUR *colour)
 {
 	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x];
 	unsigned int red = pixel << active_screen_red_shift;
@@ -115,7 +115,7 @@ void func_41aa10(int x, int y, RGB_COLOUR *colour)
 }
 
 // FUNCTION: 0x41aac0
-int func_41aac0(int x, int y)
+int get_pixel_16_bit(int x, int y)
 {
 	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x];
 
@@ -123,7 +123,7 @@ int func_41aac0(int x, int y)
 }
 
 // FUNCTION: 0x41aaf0
-int func_41aaf0(RGB_COLOUR colour)
+int get_screen_pixel_from_colour(RGB_COLOUR colour)
 {
 	unsigned int red = colour.r << 24;
 	unsigned int green = colour.g << 24;
@@ -142,7 +142,7 @@ int func_41aaf0(RGB_COLOUR colour)
 }
 
 // FUNCTION: 0x41ab80
-RGB_COLOUR func_41ab80(unsigned short pixel)
+RGB_COLOUR get_colour_from_screen_pixel(unsigned short pixel)
 {
 	RGB_COLOUR colour;
 	unsigned int red = pixel << active_screen_red_shift;
@@ -162,7 +162,7 @@ RGB_COLOUR func_41ab80(unsigned short pixel)
 }
 
 // FUNCTION: 0x41ac00
-int func_41ac00(RGB_COLOUR colour)
+int get_texture_pixel_from_colour(RGB_COLOUR colour)
 {
 	unsigned int red = colour.r << 24;
 	unsigned int green = colour.g << 24;
@@ -181,7 +181,7 @@ int func_41ac00(RGB_COLOUR colour)
 }
 
 // FUNCTION: 0x41ac90
-RGB_COLOUR func_41ac90(unsigned short pixel)
+RGB_COLOUR get_colour_from_texture_pixel(unsigned short pixel)
 {
 	RGB_COLOUR colour;
 	unsigned int red = pixel << second_format_red_shift;

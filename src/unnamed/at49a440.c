@@ -13,54 +13,54 @@ char *data_591764[] =
 	"QRACE_5",
 	"QRACE_6"
 };
-void func_49a4a0(int *p);
-void func_49a4d0(int *p, int v);
-int func_49a4e0(int *p);
+void set_next_quick_race(int *p);
+void set_quick_race_index(int *p, int v);
+int get_quick_race_index(int *p);
 
 // FUNCTION: 0x49a440
-void func_49a440(int *p)
+void initialise_quick_race(int *p)
 {
 	memset(p, 0, 4);
 	set_gameflow_selected_player_livery(0, 10);
-	func_49a4d0(p, 1);
+	set_quick_race_index(p, 1);
 }
 
 // FUNCTION: 0x49a470
-void func_49a470(int *p)
+void deinitialise_quick_race(int *p)
 {
 	memset(p, 0, 4);
 }
 
 // FUNCTION: 0x49a490
-void func_49a490(int *p)
+void advance_quick_race(int *p)
 {
-	func_49a4a0(p);
+	set_next_quick_race(p);
 }
 
 // FUNCTION: 0x49a4a0
-void func_49a4a0(int *p)
+void set_next_quick_race(int *p)
 {
-	int v = (func_49a4e0(p) + 1) % 7;
+	int v = (get_quick_race_index(p) + 1) % 7;
 
 	if (v == 0)
 		v = 1;
-	func_49a4d0(p, v);
+	set_quick_race_index(p, v);
 }
 
 // FUNCTION: 0x49a4d0
-void func_49a4d0(int *p, int v)
+void set_quick_race_index(int *p, int v)
 {
 	*p = v;
 }
 
 // FUNCTION: 0x49a4e0
-int func_49a4e0(int *p)
+int get_quick_race_index(int *p)
 {
 	return *p;
 }
 
 // FUNCTION: 0x49a4f0
-char *func_49a4f0(int *p)
+char *get_quick_race_name(int *p)
 {
-	return data_591764[func_49a4e0(p)];
+	return data_591764[get_quick_race_index(p)];
 }

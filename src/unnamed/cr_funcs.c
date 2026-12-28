@@ -20,7 +20,7 @@ extern void overload_car_create_functions(void);
 extern void overload_car_destroy_functions(void);
 extern void overload_car_draw_functions(void);
 extern void overload_car_list_functions(void);
-extern void func_4e03e0(void);
+extern void overload_car_update_functions(void);
 
 // FUNCTION: 0x4df600
 void overload_car_functions(void)
@@ -30,7 +30,7 @@ void overload_car_functions(void)
 	overload_car_destroy_functions();
 	overload_car_draw_functions();
 	overload_car_list_functions();
-	func_4e03e0();
+	overload_car_update_functions();
 }
 
 /* Whether the car has passed a point of the track since the last frame, in either direction. */

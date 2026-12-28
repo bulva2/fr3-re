@@ -15,9 +15,9 @@ typedef struct
 } PARTICLE_TEXTURE_SLOT;
 
 extern char *safe_strcpy(char *dst, int size, const char *src);
-extern void func_46ec90(void);
+extern void initialise_particle_pool(void);
 extern void initialise_particle_renderer(void);
-extern void func_46db30(void);
+extern void deinitialise_particle_emitters(void);
 extern void deinitialise_particle_renderer(void);
 extern void update_all_particle_emitters(float delta_time, VECTOR *a, VECTOR *b);
 extern void draw_particles(int flags);
@@ -32,68 +32,68 @@ int data_58fec0 = 1;
 float data_58fec4 = 1.0f;
 
 // FUNCTION: 0x4697e0
-void func_4697e0(void)
+void initialise_particle_system(void)
 {
 	particle_mem_pool = create_memory_pool("Particle System");
-	func_46ec90();
+	initialise_particle_pool();
 	initialise_particle_renderer();
 	data_58febc = 1;
 }
 
 // FUNCTION: 0x469810
-void func_469810(void)
+void deinitialise_particle_system(void)
 {
-	func_46db30();
+	deinitialise_particle_emitters();
 	deinitialise_particle_renderer();
 	data_58febc = 0;
 }
 
 // FUNCTION: 0x469830
-void func_469830(float delta_time, VECTOR *a, VECTOR *b)
+void update_particle_system(float delta_time, VECTOR *a, VECTOR *b)
 {
 	if (data_58fec0)
 		update_all_particle_emitters(delta_time, a, b);
 }
 
 // FUNCTION: 0x469860
-void func_469860(int flags)
+void draw_particle_system(int flags)
 {
 	if (data_58fec0)
 		draw_particles(flags);
 }
 
 // FUNCTION: 0x469870
-void func_469870(void)
+void disable_particle_system(void)
 {
 	data_58fec0 = 0;
 }
 
 // FUNCTION: 0x469880
-void func_469880(void)
+void reset_particle_system(void)
 {
 	remove_all_particles();
 }
 
 // FUNCTION: 0x469890
-int func_469890(void)
+int get_particle_system_initialised(void)
 {
 	return data_58febc;
 }
 
 // FUNCTION: 0x4698a0
-void func_4698a0(float value)
+void set_particle_density(float value)
 {
 	data_58fec4 = value;
 }
 
 // FUNCTION: 0x4698b0
-float func_4698b0(void)
+float get_particle_density(void)
 {
 	return data_58fec4;
 }
 
 // FUNCTION: 0x4698c0
-int func_4698c0(char *name)
+int add_particle_texture_slot(char *name)
 {
 	int i;
 
@@ -113,7 +113,7 @@ int func_4698c0(char *name)
 }
 
 // FUNCTION: 0x469960
-int func_469960(char *name)
+int get_particle_texture_slot_index(char *name)
 {
 	int i;
 
@@ -126,25 +126,25 @@ int func_469960(char *name)
 }
 
 // FUNCTION: 0x4699b0
-PARTICLE_TEXTURE_SLOT *func_4699b0(int slot)
+PARTICLE_TEXTURE_SLOT *get_particle_texture_slot(int slot)
 {
 	return &data_8989f0[slot];
 }
 
 // FUNCTION: 0x4699d0
-void func_4699d0(int slot, TEXTURE *texture)
+void set_particle_texture_slot_texture(int slot, TEXTURE *texture)
 {
 	data_8989f0[slot].texture = texture;
 }
 
 // FUNCTION: 0x4699f0
-TEXTURE *func_4699f0(int slot)
+TEXTURE *get_particle_texture_slot_texture(int slot)
 {
 	return data_8989f0[slot].texture;
 }
 
 // FUNCTION: 0x469a10
-int func_469a10(void)
+int get_number_of_particle_texture_slots(void)
 {
 	return data_58feb8;
 }

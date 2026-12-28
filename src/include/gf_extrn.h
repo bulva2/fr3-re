@@ -22,7 +22,7 @@ extern int get_max_ai_drivers_for_race(void);
 extern void get_min_max_ai_drivers_for_race(int *minimum, int *maximum);
 extern void clamp_race_options(int *ai_drivers, int *laps, int game_type);
 extern void start_quick_race(char *track_name, char *car_name, int game_type);
-extern void func_49f580(void);
-extern void func_49f5a0(void);
+extern void gameflow_start_network_race(void);
+extern void gameflow_abort_network_race(void);
 
 #endif

@@ -5,5 +5,5 @@
 // FUNCTION: 0x4dfec0
 void overload_car_message_responses(void)
 {
-	func_4d2800(ENTITY_TYPE_CAR);
+	overload_mobile_message_responses(ENTITY_TYPE_CAR);
 }

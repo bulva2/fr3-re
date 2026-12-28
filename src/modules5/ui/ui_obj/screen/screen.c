@@ -1,5 +1,5 @@
 /* Object 216: the stack of open screens.
-   \modules5\ui\ui_obj\screen\screen.c: file name from Total Immersion Racing; names are FR2's, except func_48b610 and
+   \modules5\ui\ui_obj\screen\screen.c: file name from Total Immersion Racing; names are FR2's, except move_screen_to_stack_head and
    copy_screen_ui_object (FR3 only, ours). */
 
 #include <ui_object.h>
@@ -118,7 +118,7 @@ void pop_ui_screen(int type)
 
 /* Moves a screen to the head of the stack. */
 // FUNCTION: 0x48b610
-void func_48b610(UI_OBJECT *screen)
+void move_screen_to_stack_head(UI_OBJECT *screen)
 {
 	if (screen != screen_stack_head)
 	{

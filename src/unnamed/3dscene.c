@@ -26,20 +26,20 @@ extern int current_number_of_objects_drawn;
 
 extern void reset_sub_object_search_statistics(void);
 extern void report_sub_object_search_statistics(void);
-extern int func_414a90(void);
-extern void func_414b10(void);
-extern void func_414cf0(void);
-extern void func_415e80(int flag);
-extern void func_415eb0(int flag);
+extern int begin_d3d_scene(void);
+extern void end_d3d_scene(void);
+extern void set_fog_render_states(void);
+extern void begin_d3d_statistics(int flag);
+extern void end_d3d_statistics(int flag);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void reset_clip_statistics(void);
 extern void report_clip_statistics(void);
 extern void reset_light_3d_sources_in_3d_scene(void);
 extern void insert_main_3d_light_into_3d_scene(VECTOR4 *direction);
 extern void initialise_3d_visibility_viewcone(void);
-extern void func_43f420(void);
-extern void func_441410(int system);
-extern void func_441e90(int mode);
+extern void reset_3d_object_instance_pool(void);
+extern void set_object_3d_projection_matrices(int system);
+extern void set_object_3d_cull_mode(int mode);
 extern void set_billboard_viewpoint(void);
 extern void clear_3d_scene_zbuffered_objects(void);
 
@@ -54,7 +54,7 @@ int begin_rendering_system(void)
 
 	reset_sub_object_search_statistics();
 	reset_3d_lines();
-	result = func_414a90();
+	result = begin_d3d_scene();
 	if (result)
 	{
 		VIEWPOINT view;
@@ -65,7 +65,7 @@ int begin_rendering_system(void)
 		view.position.z = -visual_3d_vp->position.z;
 		view.position.w = 1.0f;
 		set_d3d_world_matrix(&view);
-		func_415e80(1);
+		begin_d3d_statistics(1);
 		reset_clip_statistics();
 		reset_light_3d_sources_in_3d_scene();
 		reset_scene_shadows();
@@ -75,14 +75,14 @@ int begin_rendering_system(void)
 			initialise_3d_visibility_viewcone();
 		}
 		clear_3d_scene_zbuffered_objects();
-		func_43f420();
-		func_414cf0();
+		reset_3d_object_instance_pool();
+		set_fog_render_states();
 		current_number_of_objects_drawn = 0;
 		if (active_3d_environment)
 			set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		else
 			set_d3d_alpha_fog_zbuffer(0, 0, 1, 1);
-		func_441410(data_58fac4);
+		set_object_3d_projection_matrices(data_58fac4);
 		if (visual_3d_vp)
 				start_3d_vp = *visual_3d_vp;
 		if (visual_3d_vp)
@@ -97,12 +97,12 @@ int begin_rendering_system(void)
 				if (dot < -0.5)
 				{
 					data_58fac0 = 0;
-					func_441e90(3);
+					set_object_3d_cull_mode(3);
 				}
 				else if (dot > 0.5f)
 				{
 					data_58fac0 = 1;
-					func_441e90(2);
+					set_object_3d_cull_mode(2);
 				}
 				else
 				{
@@ -114,12 +114,12 @@ int begin_rendering_system(void)
 		else if (dot < -0.0f)
 			{
 				data_58fac0 = 0;
-				func_441e90(3);
+				set_object_3d_cull_mode(3);
 			}
 			else
 			{
 				data_58fac0 = 1;
-				func_441e90(2);
+				set_object_3d_cull_mode(2);
 			}
 			set_billboard_viewpoint();
 		}
@@ -131,8 +131,8 @@ int begin_rendering_system(void)
 // FUNCTION: 0x43f6d0
 void end_rendering_system(void)
 {
-	func_414b10();
-	func_415eb0(1);
+	end_d3d_scene();
+	end_d3d_statistics(1);
 	report_clip_statistics();
 	if (visual_3d_vp)
 	{
@@ -142,7 +142,7 @@ void end_rendering_system(void)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Viewpoint changed from beginning of 3d scene to end");
 		}
 	}
-	func_43f420();
+	reset_3d_object_instance_pool();
 	last_number_of_objects_drawn = current_number_of_objects_drawn;
 	report_sub_object_search_statistics();
 	data_58f394 = 0;

@@ -2534,11 +2534,11 @@ void hud_draw_car_tricks(CAR_MODEL *car_model, float drift_x, float drift_y, flo
 }
 
 // FUNCTION: 0x52f590
-void func_52f590(void)
+void hud_stub_52f590(void)
 {
 }
 
 // FUNCTION: 0x52f5a0
-void func_52f5a0(void)
+void hud_stub_52f5a0(void)
 {
 }

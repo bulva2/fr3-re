@@ -34,7 +34,7 @@ void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_
 void deactivate_global_input_event(int player_index, EVENT_TYPE event_type);
 
 // FUNCTION: 0x47a970
-void func_47a970(void)
+void initialise_event_system(void)
 {
 	int player;
 
@@ -663,7 +663,7 @@ void disable_events(void)
 }
 
 // FUNCTION: 0x47bc60
-void func_47bc60(int enabled)
+void set_events_enabled(int enabled)
 {
 	events_enabled = enabled;
 }

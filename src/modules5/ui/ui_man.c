@@ -6,9 +6,9 @@
 #include <ui_sys.h>
 #include <3denvset.h>
 
-extern int func_428ec0(void);
-extern void func_428fa0(void);
-extern void func_4259e0(void);
+extern int begin_2d_rendering(void);
+extern void end_2d_rendering(void);
+extern void clear_depth_buffer(void);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 
 void (*ui_user_function)(void) = 0;
@@ -25,28 +25,28 @@ void ui_repaint(void)
 	float old_viewport_y2;
 
 	set_3d_active_environment(0);
-	if (func_428ec0())
+	if (begin_2d_rendering())
 	{
 		float a;
 		float c;
 		float b;
 		float d;
 
-		func_4259e0();
+		clear_depth_buffer();
 		ui_get_master_viewport(&a, &b, &c, &d);
 		set_ui_viewport(a, b, c, d);
-		func_428fa0();
+		end_2d_rendering();
 	}
 	old_viewport_x1 = ui_viewport.x1;
 	old_viewport_y1 = ui_viewport.y1;
 	old_viewport_x2 = ui_viewport.x2;
 	old_viewport_y2 = ui_viewport.y2;
 	set_3d_active_environment(0);
-	if (func_428ec0())
+	if (begin_2d_rendering())
 	{
 		set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
 		update_ui_screen_stack();
-		func_428fa0();
+		end_2d_rendering();
 	}
 	ui_set_viewport(old_viewport_x1, old_viewport_y1, old_viewport_x2, old_viewport_y2);
 	set_3d_active_environment(0);
@@ -122,13 +122,13 @@ void insert_ui_object_into_parents_list(UI_OBJECT *obj, UI_OBJECT *parent, UI_OB
 }
 
 // FUNCTION: 0x47c840
-void func_47c840(int x)
+void set_ui_draw_functions_disabled(int x)
 {
 	data_5907fc = x;
 }
 
 // FUNCTION: 0x47c850
-int func_47c850(void)
+int get_ui_draw_functions_disabled(void)
 {
 	return data_5907fc;
 }

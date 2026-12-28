@@ -1,5 +1,5 @@
 /* Entity system, ob_updt.c (our name, after FR2's file layout): moving an obstacle with its physics cube and putting it
-   back once no car is near. FR2's update_entity_fn and overload_obstacle_update_functions; func_4da3d0 is FR3's.
+   back once no car is near. FR2's update_entity_fn and overload_obstacle_update_functions; release_obstacle_physics_cube is FR3's.
    Original range 0x4d9e80-0x4da43b. */
 
 #include <math.h>
@@ -71,7 +71,7 @@ extern void release_physics_cube(PHYSICS_CUBE *cube);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
 extern ENTITY *get_session_entity(void);
 
-void func_4da3d0(ENTITY *en, int a, int b);
+void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 
 // FUNCTION: 0x4d9e80
 static void update_obstacle_entity_fn(ENTITY *en)
@@ -220,7 +220,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 							hide = 1;
 						else
 							hide = 0;
-						func_4da3d0(en, 1, hide);
+						release_obstacle_physics_cube(en, 1, hide);
 						released = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->data_78;
 						if (released)
 						{
@@ -236,7 +236,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 }
 
 // FUNCTION: 0x4da3d0
-void func_4da3d0(ENTITY *en, int a, int b)
+void release_obstacle_physics_cube(ENTITY *en, int a, int b)
 {
 	OBSTACLE_OBJECT *object;
 	PHYSICS_CUBE *cube;

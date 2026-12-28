@@ -71,7 +71,7 @@ extern void set_car_model_performance_tuning_value(CAR_MODEL_CONTROL *car_model,
 extern float get_surface_type_wetness(int index);
 extern int get_game_skill_level(void);
 
-float func_4e15a0(ENTITY *car_en);
+float get_ai_car_maximum_acceleration(ENTITY *car_en);
 float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count);
 float get_car_max_longitudinal_acceleration(ENTITY *car_en);
 
@@ -140,7 +140,7 @@ void update_ai_car_model(ENTITY *car_en)
 	set_car_model_performance_tuning_value(car_model, 2, performance_value);
 	if (skill >= 0.9f && CAR_DATA(car_en)->data_208->data_154 != 3)
 		set_car_model_performance_tuning_value(car_model, 1, 1.2f);
-	max_tyre_lateral_acc = func_4e15a0(car_en);
+	max_tyre_lateral_acc = get_ai_car_maximum_acceleration(car_en);
 	CAR_DATA(car_en)->data_108 = max_tyre_lateral_acc;
 	performance_value = get_car_max_longitudinal_acceleration(car_en);
 	CAR_DATA(car_en)->maximum_deceleration = performance_value;
@@ -302,7 +302,7 @@ void calculate_ai_car_catchup_values(void)
 /* the sideways acceleration a car's tyres can hold; the target of the two gameplay modes' cars too */
 /* source uncertain: acceleration also holds the front force minimum and rear_weight the front brake grip, only for the stack slots */
 // FUNCTION: 0x4e15a0
-float func_4e15a0(ENTITY *car_en)
+float get_ai_car_maximum_acceleration(ENTITY *car_en)
 {
 	float rear_accelerator_grip;
 	float force_range;

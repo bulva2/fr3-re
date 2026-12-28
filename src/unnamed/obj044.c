@@ -4,7 +4,7 @@ int data_58c7bc = 0;
 extern void flip_screen(void);
 
 // FUNCTION: 0x40f350
-int func_40f350(int (*fn)(void))
+int begin_loading_screen_display(int (*fn)(void))
 {
 	data_58c7bc = 1;
 	fn();
@@ -15,14 +15,14 @@ int func_40f350(int (*fn)(void))
 }
 
 // FUNCTION: 0x40f380
-int func_40f380(void)
+int end_loading_screen_display(void)
 {
 	data_58c7bc = 0;
 	return 1;
 }
 
 // FUNCTION: 0x40f390
-int func_40f390(void)
+int get_loading_screen_displayed(void)
 {
 	return data_58c7bc;
 }

@@ -28,7 +28,7 @@ typedef struct
 extern TRACK_WIDTH_DATA *do_not_use_externd_ai_track;
 
 extern ENTITY *get_session_entity(void);
-extern int func_4ebef0(ENTITY *session);
+extern int get_session_race_marshall_allowed(ENTITY *session);
 extern int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void behave_return_to_racing_line(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern int behave_maintain_offset(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
@@ -41,7 +41,7 @@ extern float get_car_offset_from_centre_line(ENTITY *car_en);
 extern void get_car_dimensions_on_track(ENTITY *car_en, float *width, int a);
 extern void calculate_normal_acceleration_data(ENTITY *car_en, AI_PERCEPTION *perceptions);
 extern void get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions);
-extern void func_4ea540(ENTITY *car_en, AI_PERCEPTION *perceptions);
+extern void update_ai_boost_use(ENTITY *car_en, AI_PERCEPTION *perceptions);
 
 // FUNCTION: 0x4e6820
 void ai_generate_race_marshall_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
@@ -49,7 +49,7 @@ void ai_generate_race_marshall_intention(ENTITY *car_en, AI_PERCEPTION *percepti
 	ENTITY *session = get_session_entity();
 
 	action->intention_stage = AI_INTENTION_STAGE_RACE_SAFETY;
-	if (!func_4ebef0(session))
+	if (!get_session_race_marshall_allowed(session))
 		behave_static_race_start(car_en, perceptions, action);
 }
 
@@ -168,7 +168,7 @@ void ai_generate_racing_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI
 
 	fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	if (get_gameflow_gameplay_type() == 2)
-		func_4ea540(car_en, perceptions);
+		update_ai_boost_use(car_en, perceptions);
 	calculate_normal_acceleration_data(car_en, perceptions);
 	get_obstacle_and_best_gap_ahead(car_en, perceptions);
 	if (perceptions->obstacle_alongside)

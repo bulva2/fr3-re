@@ -26,7 +26,7 @@ ELEMENT_46EC90 *free_elements;
 #include <partsys.h>
 
 // FUNCTION: 0x46ec90
-void func_46ec90(void)
+void initialise_particle_pool(void)
 {
 	ELEMENT_46EC90 *element;
 	int i;
@@ -49,7 +49,7 @@ void func_46ec90(void)
 }
 
 // FUNCTION: 0x46ed10
-ELEMENT_46EC90 *func_46ed10(OWNER_46EC90 *owner, int unused)
+ELEMENT_46EC90 *allocate_particle(OWNER_46EC90 *owner, int unused)
 {
 	ELEMENT_46EC90 *element;
 
@@ -65,7 +65,7 @@ ELEMENT_46EC90 *func_46ed10(OWNER_46EC90 *owner, int unused)
 }
 
 // FUNCTION: 0x46ed50
-void func_46ed50(ELEMENT_46EC90 *element)
+void free_particle(ELEMENT_46EC90 *element)
 {
 	element->next = free_elements;
 	free_elements = element;
@@ -73,13 +73,13 @@ void func_46ed50(ELEMENT_46EC90 *element)
 }
 
 // FUNCTION: 0x46ed70
-int func_46ed70(void)
+int get_number_of_free_particles(void)
 {
 	return number_of_free_elements;
 }
 
 // FUNCTION: 0x46ed80
-int func_46ed80(void)
+int get_number_of_used_particles(void)
 {
 	return NUMBER_OF_ELEMENTS - number_of_free_elements;
 }

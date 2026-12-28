@@ -13,8 +13,8 @@ extern void activate_global_input_event(int player_index, EVENT_TYPE event_type,
 	int custom_data, int pass_on);
 extern void deactivate_global_input_event(int player_index, EVENT_TYPE event_type);
 extern void set_time_acceleration(float time_accel);
-extern void func_4ebaa0(EVENT *event);
-extern void func_4ebb80(EVENT *event);
+extern void change_camera_event(EVENT *event);
+extern void change_subject_event(EVENT *event);
 extern void set_device_lost_function(void (*function)(void));
 extern void set_device_restored_function(void (*function)(void));
 extern int get_player_race_running(void);
@@ -45,12 +45,12 @@ void exit_attract_mode_event(EVENT *ev)
 // FUNCTION: 0x499db0
 void initialise_session_events(void)
 {
-	set_control_event(create_control_object(-1, 0, 0, 0x3b, 0), 1, func_4ebaa0, 0);
-	set_control_event(create_control_object(-1, 0, 0, 0x3f, 0), 1, func_4ebb80, 0);
+	set_control_event(create_control_object(-1, 0, 0, 0x3b, 0), 1, change_camera_event, 0);
+	set_control_event(create_control_object(-1, 0, 0, 0x3f, 0), 1, change_subject_event, 0);
 }
 
 // FUNCTION: 0x499e10
-void func_499e10(void)
+void gameevnt_stub_499e10(void)
 {
 }
 
@@ -61,7 +61,7 @@ void initialise_attract_mode_events(void)
 }
 
 // FUNCTION: 0x499e50
-void func_499e50(void)
+void set_exit_race_outro_event(void)
 {
 	set_control_event(create_control_object(-1, 0, 0, 1, 0), 1, exit_race_outro_callback, 0);
 }

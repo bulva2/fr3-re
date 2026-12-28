@@ -84,8 +84,8 @@ extern int unlock_screen(SCREEN *screen, int level);
 extern int set_active_screen(SCREEN *screen);
 extern SCREEN *get_active_screen(void);
 extern void fill_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
-extern void func_41a850(int x, int y, RGB_COLOUR colour);
-extern SCREEN *func_4244c0(SCREEN *screen);
+extern void put_pixel_colour(int x, int y, RGB_COLOUR colour);
+extern SCREEN *textscrn_stub_4244c0(SCREEN *screen);
 extern int generate_2d_outcode(float i, float j);
 extern void set_d3d_gouraud_texture_shading(SCREEN *texture);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
@@ -349,7 +349,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 						colour.b = 0xff;
 						safe_fread(&colour.a, 1, 1, data_file);
 					}
-					func_41a850(x + character_x, y + character_y, colour);
+					put_pixel_colour(x + character_x, y + character_y, colour);
 				}
 			}
 			unlock_screen(data_58cf68, 0);
@@ -525,7 +525,7 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 			multiply_4d_matrix_matrix(&transform, &transform, &scale_matrix);
 			multiply_4d_matrix_matrix(&transform, &transform, &translation2);
 		}
-		set_d3d_gouraud_texture_shading(func_4244c0(current_font->screens[0]));
+		set_d3d_gouraud_texture_shading(textscrn_stub_4244c0(current_font->screens[0]));
 		set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
 		set_d3d_render_state(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		set_d3d_render_state(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
@@ -602,7 +602,7 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 			multiply_4d_matrix_vector(&position, &transform, &position);
 			quad[3].i = position.x;
 			quad[3].j = position.y;
-			set_d3d_gouraud_texture_shading(func_4244c0(current_font->screens[character->screen_index]));
+			set_d3d_gouraud_texture_shading(textscrn_stub_4244c0(current_font->screens[character->screen_index]));
 			if (render_mode == TEXT_RENDER_DROP_SHADOW)
 				draw_character(quad, font_height * 0.06f, font_height * 0.06f, shadow_colour, specular);
 			if (render_mode == TEXT_RENDER_BEVEL)

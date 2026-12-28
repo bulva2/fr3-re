@@ -12,7 +12,7 @@
 
 #define DEGREES_PER_RADIAN 57.29578f
 
-extern int func_4d4d10(ENTITY *en);
+extern int get_camera_entity_group(ENTITY *en);
 
 void enable_camera_shake(ENTITY *en);
 CAMERA_SHAKE *create_camera_shake(ENTITY *en);
@@ -38,7 +38,7 @@ ENTITY *create_director_camera_entity(ENTITY *director, struct CAMERA_DATA_STRUC
 	((CAMERA_ENTITY *)en->data)->sub_type = sub_type;
 	create_mounting_entity(en, sub_type);
 	((CAMERA_ENTITY *)en->data)->data_ac = data_ac;
-	((CAMERA_ENTITY *)en->data)->data_ac = func_4d4d10(en);
+	((CAMERA_ENTITY *)en->data)->data_ac = get_camera_entity_group(en);
 	((CAMERA_ENTITY *)en->data)->data_a8 = 1;
 	((CAMERA_ENTITY *)en->data)->data_c0 = data_c0;
 	((CAMERA_ENTITY *)en->data)->data_c4 = data_c4;

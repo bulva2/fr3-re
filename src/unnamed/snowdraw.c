@@ -60,7 +60,7 @@ extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_without_flush(int stage, void *texture);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 
@@ -117,7 +117,7 @@ void draw_snow(SNOW_SYSTEM *snow)
 
 	if (!snow->texture)
 		return;
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(SNOW_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);

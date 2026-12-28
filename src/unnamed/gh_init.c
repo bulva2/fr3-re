@@ -7,7 +7,7 @@
 #include <matrix.h>
 
 extern void destroy_ghost_records(ENTITY *en);
-extern void func_4f7a30(int pool, char *object);
+extern void destruct_game_3d_object(int pool, char *object);
 
 // FUNCTION: 0x4e2430
 void initialise_ghost_entity(ENTITY *en)
@@ -32,7 +32,7 @@ void deinitialise_ghost_entity(ENTITY *en)
 
 	if (raw->object)
 	{
-		func_4f7a30(0x26, raw->object);
+		destruct_game_3d_object(0x26, raw->object);
 		raw->object = NULL;
 	}
 	destroy_ghost_records(en);

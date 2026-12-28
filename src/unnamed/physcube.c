@@ -19,7 +19,7 @@ typedef struct
 extern PHYSICS_CUBE *create_rigid_body(char *name, int a, int b, int index, int c, int d, int e);
 extern void set_rigid_body_active(PHYSICS_CUBE *cube, int a);
 extern float get_game_loop_time(void);
-extern ENTITY *func_4eaeb0(float interpolant, int a);
+extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 
 void release_physics_cube(PHYSICS_CUBE *cube);
 
@@ -116,7 +116,7 @@ void release_physics_cube(PHYSICS_CUBE *cube)
 	set_rigid_body_active(cube, 0);
 	released_physics_cube = cube;
 	interpolant = ((OBSTACLE_ENTITY *)en->data)->interpolant;
-	parent = func_4eaeb0(interpolant, 0);
+	parent = get_sector_from_interpolant(interpolant, 0);
 	if (parent != fn_get_entity_parent[en->type][LIST_TYPE_OBSTACLE](en, LIST_TYPE_OBSTACLE))
 	{
 		delete_entity_from_parents_child_list(en, LIST_TYPE_OBSTACLE);

@@ -5,7 +5,7 @@
 #include <ent_data.h>
 #include <director.h>
 
-extern ENTITY *func_4d5500(ENTITY *camera);
+extern ENTITY *get_default_director_camera(ENTITY *camera);
 
 // FUNCTION: 0x4e4a50
 void start_camera_sequence(ENTITY *director, int sequence_id, int return_camera_group_id, ENTITY *return_camera_id, int loop)
@@ -14,14 +14,14 @@ void start_camera_sequence(ENTITY *director, int sequence_id, int return_camera_
 
 	if (active == 1)
 	{
-		ENTITY *camera_en = func_4e2ed0(director, 0, &sequence_id, 1);
+		ENTITY *camera_en = get_next_director_camera_in_groups(director, 0, &sequence_id, 1);
 
 		if (!camera_en)
 		{
-			camera_en = func_4e2ed0(director, camera_en, &return_camera_group_id, 1);
+			camera_en = get_next_director_camera_in_groups(director, camera_en, &return_camera_group_id, 1);
 			if (camera_en)
 				set_active_camera_for_director(director, camera_en, 0, 0);
-			func_4e4ee0(director, return_camera_id);
+			set_director_subject(director, return_camera_id);
 		}
 		else
 		{
@@ -43,10 +43,10 @@ void end_camera_sequence(ENTITY *director)
 
 	((DIRECTOR_ENTITY *)director->data)->camera_sequence_active = 0;
 	id = ((DIRECTOR_ENTITY *)director->data)->data_5c;
-	return_camera_en = func_4e2ed0(director, 0, &id, 1);
+	return_camera_en = get_next_director_camera_in_groups(director, 0, &id, 1);
 	if (((DIRECTOR_ENTITY *)director->data)->data_60)
-		func_4e4ee0(director, (ENTITY *)((DIRECTOR_ENTITY *)director->data)->data_60);
-	if (return_camera_en == func_4d5500(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
+		set_director_subject(director, (ENTITY *)((DIRECTOR_ENTITY *)director->data)->data_60);
+	if (return_camera_en == get_default_director_camera(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE)))
 		set_active_camera_for_director(director, return_camera_en, 0, 0);
 	else
@@ -74,7 +74,7 @@ void update_camera_sequence(ENTITY *director)
 
 		if (index < count || loop == 1)
 		{
-			set_active_camera_for_director(director, func_4e2ed0(director, camera_en, &sequence_id, 1), 0, 0);
+			set_active_camera_for_director(director, get_next_director_camera_in_groups(director, camera_en, &sequence_id, 1), 0, 0);
 			((DIRECTOR_ENTITY *)director->data)->data_64 = index;
 		}
 		else

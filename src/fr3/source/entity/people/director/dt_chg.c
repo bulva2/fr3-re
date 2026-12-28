@@ -10,15 +10,15 @@
 #include <gameflow.h>
 #include <director.h>
 
-extern VECTOR func_4e50e0(ENTITY *subject);
+extern VECTOR get_director_subject_position(ENTITY *subject);
 extern int get_replay_mode(void);
 
 static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera);
-static int func_4e35c0(ENTITY *director);
+static int get_reverse_camera_active(ENTITY *director);
 
 /* the next camera after this one (the first if there's none) that is in one of the groups */
 // FUNCTION: 0x4e2ed0
-ENTITY *func_4e2ed0(ENTITY *director, ENTITY *camera, int *groups, int number_of_groups)
+ENTITY *get_next_director_camera_in_groups(ENTITY *director, ENTITY *camera, int *groups, int number_of_groups)
 {
 	ENTITY *found = NULL;
 	ENTITY *next;
@@ -61,7 +61,7 @@ ENTITY *get_next_player_camera(ENTITY *director, ENTITY *camera)
 
 		groups[0] = 1;
 		groups[1] = 3;
-		return func_4e2ed0(director, camera, groups, 2);
+		return get_next_director_camera_in_groups(director, camera, groups, 2);
 	}
 	else
 	{
@@ -70,12 +70,12 @@ ENTITY *get_next_player_camera(ENTITY *director, ENTITY *camera)
 		groups[0] = 1;
 		groups[1] = 3;
 		groups[2] = 2;
-		return func_4e2ed0(director, camera, groups, 3);
+		return get_next_director_camera_in_groups(director, camera, groups, 3);
 	}
 }
 
 // FUNCTION: 0x4e3060
-ENTITY *func_4e3060(ENTITY *director)
+ENTITY *change_to_look_ahead_camera(ENTITY *director)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
@@ -88,7 +88,7 @@ ENTITY *func_4e3060(ENTITY *director)
 	{
 		int group = 8;
 
-		camera = func_4e2ed0(director, NULL, &group, 1);
+		camera = get_next_director_camera_in_groups(director, NULL, &group, 1);
 		set_active_camera_for_director(director, camera, 0, 0);
 		zero_time_acceleration(0);
 	}
@@ -96,7 +96,7 @@ ENTITY *func_4e3060(ENTITY *director)
 }
 
 // FUNCTION: 0x4e3120
-ENTITY *func_4e3120(ENTITY *director)
+ENTITY *toggle_reverse_camera(ENTITY *director)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
@@ -108,12 +108,12 @@ ENTITY *func_4e3120(ENTITY *director)
 
 		case 1:
 			group = 11;
-			next = func_4e2ed0(director, camera, &group, 1);
+			next = get_next_director_camera_in_groups(director, camera, &group, 1);
 			break;
 		case 2:
 		case 3:
 			group = 12;
-			next = func_4e2ed0(director, camera, &group, 1);
+			next = get_next_director_camera_in_groups(director, camera, &group, 1);
 			break;
 		case 11:
 		case 12:
@@ -128,7 +128,7 @@ ENTITY *func_4e3120(ENTITY *director)
 }
 
 // FUNCTION: 0x4e31e0
-ENTITY *func_4e31e0(ENTITY *director)
+ENTITY *change_to_next_player_camera(ENTITY *director)
 {
 	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
@@ -151,7 +151,7 @@ ENTITY *func_4e31e0(ENTITY *director)
 }
 
 // FUNCTION: 0x4e32b0
-ENTITY *func_4e32b0(ENTITY *director)
+ENTITY *toggle_tv_camera(ENTITY *director)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
@@ -159,7 +159,7 @@ ENTITY *func_4e32b0(ENTITY *director)
 
 	if (type == 15 || type == 14)
 	{
-		camera = func_4e31e0(director);
+		camera = change_to_next_player_camera(director);
 		set_director_tv_mode(director, 0, 0);
 	}
 	else
@@ -167,7 +167,7 @@ ENTITY *func_4e32b0(ENTITY *director)
 		int group = 15;
 
 		set_director_tv_mode(director, 1, 0);
-		camera = func_4e2ed0(director, NULL, &group, 1);
+		camera = get_next_director_camera_in_groups(director, NULL, &group, 1);
 	}
 	set_active_camera_for_director(director, camera, 0, 0);
 	return camera;
@@ -189,7 +189,7 @@ static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera)
 			next = get_next_player_camera(director, camera);
 			group = ((CAMERA_ENTITY *)next->data)->data_ac;
 			if (group == 1)
-				func_4e32b0(director);
+				toggle_tv_camera(director);
 			else
 			{
 				set_active_camera_for_director(director, next, 0, 0);
@@ -199,7 +199,7 @@ static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera)
 		case 14:
 		case 15:
 			group = 1;
-			next = func_4e2ed0(director, camera, &group, 1);
+			next = get_next_director_camera_in_groups(director, camera, &group, 1);
 			set_active_camera_for_director(director, next, 0, 0);
 			set_director_tv_mode(director, 0, 0);
 			break;
@@ -213,7 +213,7 @@ static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera)
 }
 
 // FUNCTION: 0x4e3430
-ENTITY *func_4e3430(ENTITY *director)
+ENTITY *change_to_subject_transition_camera(ENTITY *director)
 {
 	ENTITY *camera;
 	VECTOR position;
@@ -229,22 +229,22 @@ ENTITY *func_4e3430(ENTITY *director)
 		ENTITY *subject;
 		int group;
 
-		if (func_4e35c0(director) == 1)
-			func_4e3120(director);
+		if (get_reverse_camera_active(director) == 1)
+			toggle_reverse_camera(director);
 		group = 13;
 		subject = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 			LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 		previous_subject = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_SUBJECT_HISTORY](director,
 			LIST_TYPE_DIRECTOR_SUBJECT_HISTORY);
-		position = func_4e50e0(subject);
-		previous_position = func_4e50e0(previous_subject);
+		position = get_director_subject_position(subject);
+		previous_position = get_director_subject_position(previous_subject);
 		difference.x = position.x - previous_position.x;
 		difference.y = position.y - previous_position.y;
 		difference.z = position.z - previous_position.z;
 		difference.w = position.w - previous_position.w;
 		if (vector_xyz_magnitude(&difference) <= 1000.0f)
 		{
-			camera = func_4e2ed0(director, NULL, &group, 1);
+			camera = get_next_director_camera_in_groups(director, NULL, &group, 1);
 			set_active_camera_for_director(director, camera, 0, 0);
 		}
 		else
@@ -255,17 +255,17 @@ ENTITY *func_4e3430(ENTITY *director)
 }
 
 // FUNCTION: 0x4e3580
-ENTITY *func_4e3580(ENTITY *director)
+ENTITY *change_to_finish_line_camera(ENTITY *director)
 {
 	int group = 5;
-	ENTITY *camera = func_4e2ed0(director, NULL, &group, 1);
+	ENTITY *camera = get_next_director_camera_in_groups(director, NULL, &group, 1);
 
 	set_active_camera_for_director(director, camera, 0, 0);
 	return camera;
 }
 
 // FUNCTION: 0x4e35c0
-static int func_4e35c0(ENTITY *director)
+static int get_reverse_camera_active(ENTITY *director)
 {
 	int result = 0;
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,

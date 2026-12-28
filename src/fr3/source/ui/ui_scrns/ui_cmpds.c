@@ -72,9 +72,9 @@ extern int get_competition_current_stage(void);
 extern int get_competition_stage_position(int index, int stage);
 extern int get_competition_points_for_position(int position);
 extern int get_competition_table_position(int car);
-extern void func_5278b0(void);
-extern void func_527930(int *car, int *points, int position);
-extern int func_527bf0(int car);
+extern void update_competition_table(void);
+extern void get_competition_table_entry(int *car, int *points, int position);
+extern int get_competition_driver_car_text_enum(int car);
 
 void initialise_competition_details_accept(void);
 void hide_competition_details_table(void);
@@ -387,7 +387,7 @@ void fill_competition_details_leader_board(DATABASE_CAR *player_car, DATABASE_CO
 	{
 		points = 0;
 		car = 0;
-		func_527930(&car, &points, i);
+		get_competition_table_entry(&car, &points, i);
 		if (car == 0)
 		{
 			player_colour.r = 0xff;
@@ -400,7 +400,7 @@ void fill_competition_details_leader_board(DATABASE_CAR *player_car, DATABASE_CO
 			colour = comp_details_text_colour;
 		safe_swprintf(text, 64, L"%d:", i);
 		add_to_pop_up_list(text, competition_table_column[COMPETITION_TABLE_COLUMN_TYPE_ROUND_NUMBER], 0, 0, 2, colour);
-		name = get_text(func_527bf0(car));
+		name = get_text(get_competition_driver_car_text_enum(car));
 		add_to_pop_up_list(name, competition_table_column[COMPETITION_TABLE_COLUMN_TYPE_ROUND_NAME], 0, 0, 2, colour);
 		safe_swprintf(text, 64, L"%d", points);
 		add_to_pop_up_list(text, competition_table_column[COMPETITION_TABLE_COLUMN_TYPE_POINTS], 0, 0, 2, colour);
@@ -435,7 +435,7 @@ void set_competition_details_total(DATABASE_COMPETITION *competition)
 	wchar_t place[32];
 	wchar_t text[64];
 
-	func_5278b0();
+	update_competition_table();
 	stage = get_competition_current_stage();
 	position = 0;
 	if (stage > 0)
@@ -444,7 +444,7 @@ void set_competition_details_total(DATABASE_COMPETITION *competition)
 	safe_swprintf(text, 64, L"%s %d %s: %s", get_text(0x2e1), stage, get_text(0x2e2), place);
 	points = 0;
 	if (stage > 0)
-		func_527930(&car, &points, position);
+		get_competition_table_entry(&car, &points, position);
 	total = get_ui_object(comp_details_screen_ptr, L"TABLE_FOOTER_TOTAL_POINTS_TEXT");
 	fn_set_ui_object_drawable[total->type](total, 1);
 	safe_swprintf(text, 64, L"%s: %d", get_text(0x2e3), points);

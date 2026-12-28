@@ -358,10 +358,10 @@ RGB_COLOUR specular_colour;
 int d3d_flushes;
 int d3d_fvf;
 
-extern void func_414f20(void);
-extern void func_415050(void);
-extern void func_415180(void);
-extern void *func_424030(TEXTURE *texture);
+extern void flush_current_triangle_slot(void);
+extern void flush_current_point_slot(void);
+extern void flush_current_line_slot(void);
+extern void *get_texture_d3d_texture(TEXTURE *texture);
 extern void set_vertex_shader(int a);
 
 void force_d3d_indices(D3D_BUFFER *indices, int base_vertex);
@@ -379,7 +379,7 @@ void set_d3d_texture(int stage, void *texture);
 void set_d3d_sampler_state(int stage, int state, unsigned long value);
 void set_d3d_texture_stage_state(int stage, int state, unsigned long value);
 void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-void func_416a90(int a);
+void set_d3d_pipeline_type(int a);
 
 // FUNCTION: 0x4154b0
 void initialise_d3d_state(void)
@@ -488,7 +488,7 @@ void initialise_d3d_state(void)
 		force_d3d_render_state(D3DRS_COLORWRITEENABLE, 0xf);
 
 	force_d3d_indices(NULL, 0);
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	force_d3d_vertex_format(D3D_VERTEX_FORMAT);
 
 	for (count = 0; count < MAXIMUM_STREAMS; count++)
@@ -578,7 +578,7 @@ void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_writ
 }
 
 // FUNCTION: 0x415cc0
-void func_415cc0(int a)
+void set_d3d_lines_drawn_last(int a)
 {
 	data_58c994 = a;
 }
@@ -661,7 +661,7 @@ void set_d3d_texture_mipmap_filter(int on)
 }
 
 // FUNCTION: 0x415e80
-void func_415e80(int flag)
+void begin_d3d_statistics(int flag)
 {
 	if (flag == data_58c988)
 	{
@@ -674,7 +674,7 @@ void func_415e80(int flag)
 }
 
 // FUNCTION: 0x415eb0
-void func_415eb0(int flag)
+void end_d3d_statistics(int flag)
 {
 	if (flag == data_58c988)
 	{
@@ -799,7 +799,7 @@ void set_d3d_gouraud_shading(void)
 // FUNCTION: 0x4161d0
 void set_d3d_flat_texture_shading(TEXTURE *texture)
 {
-	set_d3d_texture(0, func_424030(texture));
+	set_d3d_texture(0, get_texture_d3d_texture(texture));
 	set_d3d_texture_stage_state(0, D3DTSS_COLOROP, 4);
 	set_d3d_texture_stage_state(0, D3DTSS_COLORARG1, 2);
 	set_d3d_texture_stage_state(0, D3DTSS_COLORARG2, 0);
@@ -808,7 +808,7 @@ void set_d3d_flat_texture_shading(TEXTURE *texture)
 	set_d3d_texture_stage_state(0, D3DTSS_ALPHAARG2, 0);
 	set_d3d_texture_stage_state(1, D3DTSS_COLOROP, 1);
 	set_d3d_texture_stage_state(1, D3DTSS_ALPHAOP, 1);
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(D3D_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -818,7 +818,7 @@ void set_d3d_flat_texture_shading(TEXTURE *texture)
 // FUNCTION: 0x4162a0
 void set_d3d_gouraud_texture_shading(TEXTURE *texture)
 {
-	set_d3d_texture(0, func_424030(texture));
+	set_d3d_texture(0, get_texture_d3d_texture(texture));
 	set_d3d_texture_stage_state(0, D3DTSS_COLOROP, 4);
 	set_d3d_render_state(D3DRS_SHADEMODE, 2);
 }
@@ -851,9 +851,9 @@ void force_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size)
 void force_d3d_render_state(int state, unsigned long value)
 {
 	d3d_render_states[state] = value;
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetRenderState(d3d.device, state, value);
 }
 
@@ -861,9 +861,9 @@ void force_d3d_render_state(int state, unsigned long value)
 void force_d3d_float_render_state(int state, float value)
 {
 	d3d_render_states[state] = *(unsigned long *)&value;
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetRenderState(d3d.device, state, *(unsigned long *)&value);
 }
 
@@ -871,18 +871,18 @@ void force_d3d_float_render_state(int state, float value)
 void force_d3d_texture(int stage, void *texture)
 {
 	textures[stage] = texture;
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetTexture(d3d.device, stage, texture);
 }
 
 // FUNCTION: 0x416400
 void force_d3d_sampler_state(int stage, int state, unsigned long value)
 {
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetSamplerState(d3d.device, stage, state, value);
 	current_sampler_states[stage][state] = value;
 }
@@ -890,9 +890,9 @@ void force_d3d_sampler_state(int stage, int state, unsigned long value)
 // FUNCTION: 0x416440
 void force_d3d_texture_stage_state(int stage, int state, unsigned long value)
 {
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetTextureStageState(d3d.device, stage, state, value);
 	d3d_stage_states[stage][state] = value;
 }
@@ -936,9 +936,9 @@ void set_d3d_render_state(int state, unsigned long value)
 	if (value == d3d_render_states[state])
 		return;
 
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetRenderState(d3d.device, state, value);
 	d3d_render_states[state] = value;
 }
@@ -949,9 +949,9 @@ void set_d3d_float_render_state(int state, float value)
 	if (d3d_render_states[state] == *(unsigned long *)&value)
 		return;
 
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetRenderState(d3d.device, state, *(unsigned long *)&value);
 	d3d_render_states[state] = *(unsigned long *)&value;
 }
@@ -962,9 +962,9 @@ void set_d3d_texture(int stage, void *texture)
 	if (texture == textures[stage])
 		return;
 
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetTexture(d3d.device, stage, texture);
 	textures[stage] = texture;
 }
@@ -975,9 +975,9 @@ void set_d3d_sampler_state(int stage, int state, unsigned long value)
 	if (value == current_sampler_states[stage][state])
 		return;
 
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetSamplerState(d3d.device, stage, state, value);
 	current_sampler_states[stage][state] = value;
 }
@@ -988,9 +988,9 @@ void set_d3d_texture_stage_state(int stage, int state, unsigned long value)
 	if (value == d3d_stage_states[stage][state])
 		return;
 
-	func_414f20();
-	func_415050();
-	func_415180();
+	flush_current_triangle_slot();
+	flush_current_point_slot();
+	flush_current_line_slot();
 	d3d.device->lpVtbl->SetTextureStageState(d3d.device, stage, state, value);
 	d3d_stage_states[stage][state] = value;
 }
@@ -1095,17 +1095,17 @@ void get_d3d_texture_key(D3D_TEXTURE_KEY *key)
 }
 
 // FUNCTION: 0x416960
-void func_416960(void)
+void triangle_indices_added_stub(void)
 {
 }
 
 // FUNCTION: 0x416970
-void func_416970(void)
+void point_indices_added_stub(void)
 {
 }
 
 // FUNCTION: 0x416980
-void func_416980(void)
+void line_indices_added_stub(void)
 {
 }
 
@@ -1179,7 +1179,7 @@ void read_d3d_states(void)
 }
 
 // FUNCTION: 0x416a90
-void func_416a90(int a)
+void set_d3d_pipeline_type(int a)
 {
 	data_58c98c = a;
 }

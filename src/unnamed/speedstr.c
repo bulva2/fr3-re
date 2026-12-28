@@ -56,7 +56,7 @@ void set_speed_streak_texture(TEXTURE *texture)
 }
 
 // FUNCTION: 0x44d7e0
-void func_44d7e0(void)
+void speed_streaks_stub_44d7e0(void)
 {
 }
 

@@ -48,7 +48,7 @@ void update_director(ENTITY *director, float time)
 			update_director_camera_effects(director);
 		}
 		update_director_active_cameras(director, time);
-		func_4e4c40(director);
+		update_director_sound_listener(director);
 		update_director_camera_shake(director);
 		break;
 	}
@@ -116,18 +116,18 @@ void update_director_camera_change(ENTITY *director, float time)
 void update_director_replay_camera(ENTITY *director, float time)
 {
 	DIRECTOR_TIMER *timer = ((DIRECTOR_ENTITY *)director->data)->data_54;
-	ENTITY *car = func_4e4e30(director);
+	ENTITY *car = get_director_player_car(director);
 
 	switch (((CAR_ENTITY *)car->data)->data_1f4)
 	{
 		case -2:
 			if (timer->time > timer->time_length)
 			{
-				ENTITY *subject = func_4e51a0(director);
+				ENTITY *subject = get_director_replay_subject(director);
 
 				if (subject)
 				{
-					func_4e4ee0(director, subject);
+					set_director_subject(director, subject);
 					set_director_tv_mode(director, 1, 1);
 				}
 			}
@@ -214,9 +214,9 @@ void update_director_camera_shake(ENTITY *director)
 	int data_b4 = ((CAMERA_ENTITY *)camera->data)->data_b4;
 
 	if (data_b4)
-		func_4d6020(camera);
+		set_camera_viewpoint_render_targets(camera);
 	else
-		func_4d60e0(camera);
+		set_camera_subject_render_targets(camera);
 }
 
 // FUNCTION: 0x4e5c80

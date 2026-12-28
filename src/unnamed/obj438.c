@@ -9,7 +9,7 @@ extern int get_replay_state(void);
 extern void insert_highscore_into_highscore_table(int a, int b, int c, int d, int e);
 
 // FUNCTION: 0x4ec8b0
-void func_4ec8b0(ENTITY *session)
+void insert_session_lap_times_into_highscores(ENTITY *session)
 {
 	char *data;
 	int loop;

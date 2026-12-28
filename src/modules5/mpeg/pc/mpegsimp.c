@@ -33,15 +33,15 @@ extern RGB_COLOUR sys_col_black;
 
 extern int flip_screen(void);
 extern void clear_render_target(RGB_COLOUR colour);
-extern int func_4262a0(char *filename, int loop);
-extern void func_426500(void);
-extern void func_426570(void);
-extern void func_426750(void);
-extern int func_426d10(void);
-extern int func_427260(float x1, float y1, float x2, float y2, RGB_COLOUR colour);
-extern void func_427570(float time, float length);
-extern int func_428ec0(void);
-extern void func_428fa0(void);
+extern int open_movie(char *filename, int loop);
+extern void close_movie(void);
+extern void destroy_movie(void);
+extern void reopen_movie(void);
+extern int update_movie(void);
+extern int draw_movie(float x1, float y1, float x2, float y2, RGB_COLOUR colour);
+extern void draw_movie_fade_out(float time, float length);
+extern int begin_2d_rendering(void);
+extern void end_2d_rendering(void);
 
 void full_movie_events(void);
 
@@ -64,7 +64,7 @@ void start_movie_stream(char *filename)
 		ERROR("Unable to start a movie stream when there are asynchronous files still loading");
 	safe_strcpy(movie_filename, sizeof(movie_filename), filename);
 	safe_strcpy(&movie_filename[strlen(movie_filename) - 3], 4, "wmv");
-	if (func_4262a0(movie_filename, 1))
+	if (open_movie(movie_filename, 1))
 	{
 		movie_streaming_in_progress = 1;
 		movie_stream_paused = 0;
@@ -77,7 +77,7 @@ void stop_movie_stream(void)
 	if (!movie_streaming_in_progress)
 		return;
 	movie_streaming_in_progress = 0;
-	func_426500();
+	close_movie();
 }
 
 // FUNCTION: 0x42fcf0
@@ -88,7 +88,7 @@ int update_movie_stream(void)
 		if (queued_files_activity)
 #line 140 "\modules5\mpeg\pc\mpegsimp.c"
 			ERROR("Unable to update a movie stream when there are asynchronous files still loading");
-		if (!func_426d10())
+		if (!update_movie())
 			stop_movie_stream();
 	}
 	return 0;
@@ -107,7 +107,7 @@ void restart_movie_stream(void)
 #line 174 "\modules5\mpeg\pc\mpegsimp.c"
 		ERROR("Unable to restart a movie stream when there are asynchronous files still loading");
 	movie_stream_paused = 0;
-	func_426750();
+	reopen_movie();
 }
 
 // FUNCTION: 0x42fdb0
@@ -137,7 +137,7 @@ int get_movie_streaming_in_progress(void)
 // FUNCTION: 0x42fe20
 void abort_full_movie_playback(EVENT *ev)
 {
-	func_426500();
+	close_movie();
 	movie_streaming_in_progress = 0;
 	abort_full_movie = 1;
 }
@@ -150,7 +150,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 	safe_sprintf(filename, sizeof(filename), "%s.wmv", name);
 	if (allow_abort)
 		push_events(full_movie_events, "INTRO EVENTS");
-	if (func_4262a0(filename, 0))
+	if (open_movie(filename, 0))
 	{
 		movie_streaming_in_progress = 1;
 		movie_stream_paused = 0;
@@ -162,10 +162,10 @@ void play_full_movie_stream(char *name, int allow_abort)
 		update_input_system();
 		update_frame_time();
 		update_movie_stream();
-		if (func_428ec0())
+		if (begin_2d_rendering())
 		{
-			func_427260(0.0f, 0.0f, application_video_width, application_video_height, sys_col_white);
-			func_428fa0();
+			draw_movie(0.0f, 0.0f, application_video_width, application_video_height, sys_col_white);
+			end_2d_rendering();
 		}
 		if (movie_stream_callback)
 			movie_stream_callback();
@@ -178,14 +178,14 @@ void play_full_movie_stream(char *name, int allow_abort)
 
 		while (time <= FADE_TIME)
 		{
-			func_427570(time, FADE_TIME);
+			draw_movie_fade_out(time, FADE_TIME);
 			time += frame_time;
 			update_frame_time();
 		}
 		clear_render_target(sys_col_black);
 		flip_screen();
 	}
-	func_426570();
+	destroy_movie();
 	input_system_idle_time = 0.0f;
 	if (allow_abort)
 		pop_events(full_movie_events);

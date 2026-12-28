@@ -78,10 +78,10 @@ int unused_d3d_39;
 
 extern int data_58c850;
 
-extern void func_414eb0(void);
-extern void func_414f20(void);
-extern void func_415180(void);
-extern void func_4152f0(void);
+extern void reset_d3d_buffer_slots(void);
+extern void flush_current_triangle_slot(void);
+extern void flush_current_line_slot(void);
+extern void flush_all_d3d_buffer_slots(void);
 extern void initialise_d3d_state(void);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 
@@ -93,35 +93,35 @@ int data_58c96c = 0;
 int data_58c970 = 1;
 int data_58c974 = 0;
 
-int func_4145c0(void);
-void func_4146a0(void);
-void func_414840(void);
-void func_4149d0(D3DCAPS9 *caps);
-void func_414a60(void);
+int initialise_d3d_viewport_and_caps(void);
+void destroy_d3d_buffer_slots(void);
+void create_d3d_buffer_slots(void);
+void read_d3d_texture_caps(D3DCAPS9 *caps);
+void deinitialise_d3d(void);
 
 // FUNCTION: 0x414580
-int func_414580(void)
+int initialise_d3d(void)
 {
-	add_shutdown_function(func_414a60);
-	func_4145c0();
-	func_414840();
+	add_shutdown_function(deinitialise_d3d);
+	initialise_d3d_viewport_and_caps();
+	create_d3d_buffer_slots();
 	return 1;
 }
 
 // FUNCTION: 0x4145a0
-void func_4145a0(int value)
+void set_d3d_unread_value(int value)
 {
 	data_58c96c = value;
 }
 
 // FUNCTION: 0x4145b0
-int func_4145b0(void)
+int d3d_stub_4145b0(void)
 {
 	return 0;
 }
 
 // FUNCTION: 0x4145c0
-int func_4145c0(void)
+int initialise_d3d_viewport_and_caps(void)
 {
 	D3DVIEWPORT9 viewport;
 	D3DCAPS9 caps;
@@ -135,7 +135,7 @@ int func_4145c0(void)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Error getting d3d device capabilities: %s", get_dx_error_name(result));
 	}
-	func_4149d0(&caps);
+	read_d3d_texture_caps(&caps);
 	viewport.X = 0;
 	viewport.Y = 0;
 	viewport.Width = application_video_width;
@@ -152,7 +152,7 @@ int func_4145c0(void)
 }
 
 // FUNCTION: 0x4146a0
-void func_4146a0(void)
+void destroy_d3d_buffer_slots(void)
 {
 	int i;
 
@@ -217,7 +217,7 @@ void func_4146a0(void)
 }
 
 // FUNCTION: 0x414840
-void func_414840(void)
+void create_d3d_buffer_slots(void)
 {
 	int i;
 	int index_length = 0x1000;
@@ -259,7 +259,7 @@ void func_414840(void)
 }
 
 // FUNCTION: 0x4149d0
-void func_4149d0(D3DCAPS9 *caps)
+void read_d3d_texture_caps(D3DCAPS9 *caps)
 {
 	d3d_texture_video_memory = (caps->DevCaps & 0x200) != 0;
 	data_58c970 = (caps->DevCaps & 0x4000) == 0;
@@ -273,19 +273,19 @@ void func_4149d0(D3DCAPS9 *caps)
 }
 
 // FUNCTION: 0x414a40
-void func_414a40(void)
+void d3d_stub_414a40(void)
 {
 }
 
 // FUNCTION: 0x414a50
-void func_414a50(void)
+void d3d_stub_414a50(void)
 {
 }
 
 // FUNCTION: 0x414a60
-void func_414a60(void)
+void deinitialise_d3d(void)
 {
-	func_4146a0();
+	destroy_d3d_buffer_slots();
 	if (d3d.device)
 	{
 		d3d.device->lpVtbl->Release(d3d.device);
@@ -294,13 +294,13 @@ void func_414a60(void)
 }
 
 // FUNCTION: 0x414a90
-int func_414a90(void)
+int begin_d3d_scene(void)
 {
 	points_drawn = 0;
 	triangles_drawn = 0;
 	if (!d3d.device || !data_58c850)
 		return 0;
-	func_414eb0();
+	reset_d3d_buffer_slots();
 	if (d3d.device->lpVtbl->BeginScene(d3d.device) < 0)
 	{
 		d3d.device->lpVtbl->EndScene(d3d.device);
@@ -312,13 +312,13 @@ int func_414a90(void)
 }
 
 // FUNCTION: 0x414b10
-int func_414b10(void)
+int end_d3d_scene(void)
 {
 	if (!d3d.device)
 		return 0;
-	func_414f20();
-	func_415180();
-	func_4152f0();
+	flush_current_triangle_slot();
+	flush_current_line_slot();
+	flush_all_d3d_buffer_slots();
 	if (d3d.device->lpVtbl->EndScene(d3d.device) < 0)
 		return 0;
 	data_58c968 = 0;
@@ -326,7 +326,7 @@ int func_414b10(void)
 }
 
 // FUNCTION: 0x414b60
-void func_414b60(void)
+void swap_d3d_triangle_slot_priorities(void)
 {
 	int i;
 	int first;

@@ -61,7 +61,7 @@ void initialise_ui_net_game_list_screens(void);
 void initialise_ui_cmpr_screens(void);
 void initialise_ui_ernd_screens(void);
 void initialise_ui_endc_screens(void);
-void func_4cd160(void);
+void initialise_ui_endfc_screens(void);
 void initialise_ui_driver_highscores_screens(void);
 void initialise_ui_info_strip_screens(void);
 void initialise_ui_servr_screens(void);
@@ -122,7 +122,7 @@ UI_OBJECT *get_ui_ernd_screen(void);
 UI_OBJECT *get_ui_endc_screen(void);
 UI_OBJECT *get_ui_driver_highscores_screen(void);
 UI_OBJECT *get_ui_servr_screen(void);
-UI_OBJECT *func_4cd1b0(void);
+UI_OBJECT *get_ui_endfc_screen(void);
 
 void initialise_ui_screens(void);
 int check_all_enums_exist_in_array(int first_enum, int enum_count, int *array, int array_size);

@@ -163,15 +163,15 @@ int bloom_height = 0;
 
 extern VECTOR pixel_shader_constants[];
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern int func_4144f0(void);
+extern int get_renderer_type(void);
 extern void create_screen_target(void);
 extern void release_screen_target(void);
 extern void draw_frame_buffer_animation(void);
 extern TEXTURE *get_render_target(void);
 extern int set_render_target(TEXTURE *screen);
 extern void clear_render_target(RGB_COLOUR colour);
-extern void func_414f20(void);
-extern void func_416a90(int a);
+extern void flush_current_triangle_slot(void);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int shader);
 extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
 extern void set_d3d_vertex_format(int vertex_format);
@@ -591,12 +591,12 @@ void draw_heat_haze(void)
 	}
 	unlock_d3d_vertex_buffer(heat_haze_vertices);
 	force_d3d_stream(0, heat_haze_vertices, sizeof(HAZE_VERTEX));
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(HAZE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
 	draw_d3d_primitives(D3DPT_TRIANGLESTRIP, 0, columns * (HAZE_ROWS + 1) * 2 - 2);
-	func_414f20();
+	flush_current_triangle_slot();
 	if (screen)
 		set_render_target(screen);
 	else if (d3d.target)
@@ -670,7 +670,7 @@ void draw_heat_haze(void)
 	colour.a = heat_haze_alpha;
 	set_d3d_texture(0, haze_render_target_texture);
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
-	func_414f20();
+	flush_current_triangle_slot();
 }
 
 /* The strength of the heat haze. */
@@ -859,7 +859,7 @@ void draw_depth_of_field(float depth)
 	set_d3d_render_state_without_flush(D3DRS_ALPHATESTENABLE, 0);
 	set_d3d_render_state_without_flush(D3DRS_SPECULARENABLE, 0);
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
-	func_414f20();
+	flush_current_triangle_slot();
 	if (screen)
 		set_render_target(screen);
 	else if (d3d.target)
@@ -902,7 +902,7 @@ void draw_depth_of_field(float depth)
 	else
 		colour.a = 0x96;
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
-	func_414f20();
+	flush_current_triangle_slot();
 	polygon[0].x += 0.2f;
 	polygon[1].x += 0.2f;
 	polygon[2].x += 0.2f;
@@ -912,7 +912,7 @@ void draw_depth_of_field(float depth)
 	polygon[2].y += 0.2f;
 	polygon[3].y += 0.2f;
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
-	func_414f20();
+	flush_current_triangle_slot();
 	set_d3d_render_state_without_flush(D3DRS_ALPHATESTENABLE, 1);
 }
 
@@ -1085,7 +1085,7 @@ void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN
 	set_d3d_render_state_without_flush(D3DRS_ALPHATESTENABLE, 0);
 	set_d3d_render_state_without_flush(D3DRS_SPECULARENABLE, 0);
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
-	func_414f20();
+	flush_current_triangle_slot();
 	draw_fullscreen_effect(screen_effect, 0, 1, 1, 0, EFFECT_SURFACE_1, EFFECT_SURFACE_SCREEN, 0);
 }
 
@@ -1140,7 +1140,7 @@ void create_bloom_textures(void)
 {
 	if (!bloom_enabled || !d3d.back_buffer_alpha || !d3d.colour_write)
 		return;
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		int level;
 
@@ -1314,7 +1314,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 	set_d3d_render_state_without_flush(D3DRS_ALPHATESTENABLE, 0);
 	set_d3d_stream(0, bloom_vertices[bloom_vertex_buffer_index], sizeof(BLOOM_VERTEX));
 	set_d3d_indices(NULL, 0);
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(BLOOM_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);

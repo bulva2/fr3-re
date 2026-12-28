@@ -148,7 +148,7 @@ void set_select_bar_2_position(UI_OBJECT *item, int position, int unused)
 	float pulse_x_size;
 
 	fn_set_ui_object_parent[select_bar_2->type](select_bar_2, parent);
-	func_485ca0(select_bar_2, item);
+	move_ui_object_in_parents_list(select_bar_2, item);
 	x = fn_get_ui_object_virtual_x[item->type](item);
 	y = fn_get_ui_object_virtual_y[item->type](item);
 	x_size = fn_get_ui_object_virtual_x_size[item->type](item);

@@ -127,7 +127,7 @@ int call_basic_ui_object_draw_function(UI_OBJECT *obj, int arg)
 {
 	UI_OBJECT_NOTIFY_FUNCTION function;
 
-	if (!func_47c850())
+	if (!get_ui_draw_functions_disabled())
 	{
 		function = obj->data.basic->draw_function;
 		if (function)

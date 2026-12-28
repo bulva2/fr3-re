@@ -52,14 +52,14 @@ extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, floa
 extern float get_car_offset_from_centre_line(ENTITY *car_en);			/* get_car_offset_from_centre_line */
 extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en);	/* get_track_distance_between_car_and_car_ahead */
 extern ENTITY *get_nearest_car_to_car(ENTITY *car_en, int direction);
-extern ENTITY *func_4f5150(ENTITY *car_en);
-extern ENTITY *func_4f5180(ENTITY *car_en);
-extern float func_4f51a0(ENTITY *car_en);
+extern ENTITY *relay_get_next_car(ENTITY *car_en);
+extern ENTITY *relay_get_current_car(ENTITY *car_en);
+extern float relay_get_handover_offset(ENTITY *car_en);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 
 // FUNCTION: 0x4ea120
-void func_4ea120(ENTITY *car_en)
+void initialise_boost_desire(ENTITY *car_en)
 {
 	BOOST_DESIRE(car_en) = -5.0f;
 }
@@ -233,7 +233,7 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 }
 
 // FUNCTION: 0x4ea540
-void func_4ea540(ENTITY *car_en, AI_PERCEPTION *perceptions)
+void update_ai_boost_use(ENTITY *car_en, AI_PERCEPTION *perceptions)
 {
 	if (update_boost_desire(car_en, perceptions))
 		use_car_boost(car_en);
@@ -345,9 +345,9 @@ int follow_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en, AI_PERCEPTION *percep
 }
 
 // FUNCTION: 0x4ea920
-void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
+void update_relay_car_behaviour(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
-	ENTITY *leader = func_4f5150(car_en);
+	ENTITY *leader = relay_get_next_car(car_en);
 	float braking_time;
 	float distance;
 	ENTITY *follower;
@@ -355,7 +355,7 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 
 	if (!leader)
 	{
-		follower = func_4f5180(car_en);
+		follower = relay_get_current_car(car_en);
 		if (follower != 0)
 			leader = car_en;
 	}
@@ -399,7 +399,7 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 				vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
 				vertex = calc_current_vertex(interpolant, vertex);
 				line_offset = do_not_use_externd_ai_track->racing_line_offset[vertex];
-				action->desired_offset = func_4f51a0(car_en) - line_offset;
+				action->desired_offset = relay_get_handover_offset(car_en) - line_offset;
 				if (((CAR_ENTITY *)leader->data)->total_interpolant - ((CAR_ENTITY *)follower->data)->total_interpolant
 					> do_not_use_externd_ai_track->one_over_length * 30.0f)
 				{
@@ -414,7 +414,7 @@ void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 }
 
 // FUNCTION: 0x4eab80
-void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
+void block_overtaking_car(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
 	float max_offset;
 	ENTITY *car_behind;
@@ -475,7 +475,7 @@ void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 }
 
 // FUNCTION: 0x4eada0
-int func_4eada0(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
+int behave_stop_wrapper(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
 	return behave_stop(car_en, perceptions, action);
 }

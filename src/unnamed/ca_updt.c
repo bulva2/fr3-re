@@ -38,11 +38,11 @@ typedef struct
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern void orthonormalize_3d_matrix(VIEWPOINT *attitude);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void func_4d50a0(ENTITY *camera_en, VECTOR *focus, VIEWPOINT *viewpoint);
-extern VECTOR func_4d5220(ENTITY *camera_en);
-extern VECTOR func_4d53d0(ENTITY *camera_en);
-extern VECTOR func_4d56e0(ENTITY *camera_en);
-extern float func_4d5ca0(ENTITY *camera_en);
+extern void calculate_camera_attitude(ENTITY *camera_en, VECTOR *focus, VIEWPOINT *viewpoint);
+extern VECTOR get_camera_focus_position(ENTITY *camera_en);
+extern VECTOR get_camera_position_towards_next_camera(ENTITY *camera_en);
+extern VECTOR get_camera_blend_focus_position(ENTITY *camera_en);
+extern float get_camera_subjects_view_angle(ENTITY *camera_en);
 
 void update_camera(ENTITY *camera_en, float time);
 void update_camera_control(ENTITY *camera_en);
@@ -54,9 +54,9 @@ void update_animated_camera_fov_angle(ENTITY *camera_en);
 void update_free_look_camera(ENTITY *camera_en);
 void update_camera_position_from_mounting(ENTITY *camera_en);
 VECTOR get_updated_camera_focus_position(ENTITY *camera_en, VECTOR position);
-VECTOR func_4d4830(ENTITY *camera_en);
-VECTOR func_4d4860(ENTITY *camera_en);
-VECTOR func_4d48c0(ENTITY *camera_en);
+VECTOR get_updated_camera_transition_focus_position(ENTITY *camera_en);
+VECTOR get_updated_camera_timed_focus_position(ENTITY *camera_en);
+VECTOR get_updated_camera_blend_focus_position(ENTITY *camera_en);
 VECTOR get_updated_camera_xyz_controlled_focus_position(ENTITY *camera_en, VECTOR desired_position);
 void update_camera_shake(ENTITY *camera_en);
 void set_camera_shake_target(ENTITY *camera_en);
@@ -104,7 +104,7 @@ void update_camera_attitude(ENTITY *camera_en)
 	VIEWPOINT viewpoint;
 	VECTOR position;
 	VECTOR focus;
-	VECTOR desired_position = func_4d5220(camera_en);
+	VECTOR desired_position = get_camera_focus_position(camera_en);
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)camera_en->data)->shake;
 
 	if (shake && shake->enabled == 1)
@@ -116,7 +116,7 @@ void update_camera_attitude(ENTITY *camera_en)
 		desired_position.w += shake->offset.w;
 	}
 	focus = get_updated_camera_focus_position(camera_en, desired_position);
-	func_4d50a0(camera_en, &focus, &viewpoint);
+	calculate_camera_attitude(camera_en, &focus, &viewpoint);
 	position = ((CAMERA_ENTITY *)camera_en->data)->viewpoint.position;
 	viewpoint.position.x = position.x;
 	viewpoint.position.y = position.y;
@@ -137,7 +137,7 @@ void update_camera_fov_angle(ENTITY *camera_en)
 	{
 		case 2:
 		case 14:
-			field_of_view = func_4d5ca0(camera_en);
+			field_of_view = get_camera_subjects_view_angle(camera_en);
 			break;
 		default:
 			field_of_view = ((CAMERA_ENTITY *)camera_en->data)->field_of_view;
@@ -308,13 +308,13 @@ VECTOR get_updated_camera_focus_position(ENTITY *camera_en, VECTOR position)
 			focus = get_updated_camera_xyz_controlled_focus_position(camera_en, position);
 			break;
 		case 7:
-			focus = func_4d4830(camera_en);
+			focus = get_updated_camera_transition_focus_position(camera_en);
 			break;
 		case 8:
-			focus = func_4d4860(camera_en);
+			focus = get_updated_camera_timed_focus_position(camera_en);
 			break;
 		case 11:
-			focus = func_4d48c0(camera_en);
+			focus = get_updated_camera_blend_focus_position(camera_en);
 			break;
 		default:
 			focus.x = position.x;
@@ -328,15 +328,15 @@ VECTOR get_updated_camera_focus_position(ENTITY *camera_en, VECTOR position)
 }
 
 // FUNCTION: 0x4d4830
-VECTOR func_4d4830(ENTITY *camera_en)
+VECTOR get_updated_camera_transition_focus_position(ENTITY *camera_en)
 {
-	VECTOR focus = func_4d53d0(camera_en);
+	VECTOR focus = get_camera_position_towards_next_camera(camera_en);
 
 	return focus;
 }
 
 // FUNCTION: 0x4d4860
-VECTOR func_4d4860(ENTITY *camera_en)
+VECTOR get_updated_camera_timed_focus_position(ENTITY *camera_en)
 {
 	VECTOR focus;
 	CAMERA_FOCUS_TIMER *timer = (CAMERA_FOCUS_TIMER *)((CAMERA_ENTITY *)camera_en->data)->data_e8;
@@ -347,15 +347,15 @@ VECTOR func_4d4860(ENTITY *camera_en)
 		if (timer->time > timer->time_limit)
 			timer->state = 1;
 	}
-	focus = func_4d5220(camera_en);
+	focus = get_camera_focus_position(camera_en);
 	return focus;
 }
 
 // FUNCTION: 0x4d48c0
-VECTOR func_4d48c0(ENTITY *camera_en)
+VECTOR get_updated_camera_blend_focus_position(ENTITY *camera_en)
 {
 	float *time = ((CAMERA_ENTITY *)camera_en->data)->data_ec;
-	VECTOR focus = func_4d56e0(camera_en);
+	VECTOR focus = get_camera_blend_focus_position(camera_en);
 
 	if (*time > 0.0f)
 	{

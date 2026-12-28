@@ -64,7 +64,7 @@ typedef struct
 
 extern object_3d_id_number get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern SCENE *get_object_3d_scene_ptr(int id);
-extern int func_469890(void);
+extern int get_particle_system_initialised(void);
 extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
@@ -174,7 +174,7 @@ void create_track_particle_emitters(void)
 	int count;
 	int index;
 
-	if (func_469890() && track_particles->scene)
+	if (get_particle_system_initialised() && track_particles->scene)
 	{
 		track_particles->number_of_emitters = 0;
 		for (loop = 0; loop < track_particles->scene->number_of_objects; loop++)

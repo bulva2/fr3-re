@@ -57,9 +57,9 @@ extern unsigned char *get_screen_data(void *screen);
 extern int get_screen_pitch(void *screen);
 extern int get_screen_bytes_per_pixel(void *screen);
 extern int get_screen_locked(void *screen);
-extern unsigned short func_41aaf0(RGB_COLOUR colour);
-extern D3D_VERTEX *func_416b60(void);
-extern void func_415450(void);
+extern unsigned short get_screen_pixel_from_colour(RGB_COLOUR colour);
+extern D3D_VERTEX *allocate_line_vertices(void);
+extern void add_line_indices(void);
 extern void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 extern void draw_vertex_list(VERTEX *polygon);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
@@ -88,7 +88,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 
 		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 		{
-			unsigned short pixel = func_41aaf0(col);
+			unsigned short pixel = get_screen_pixel_from_colour(col);
 			int dy;
 
 			bits = get_screen_data(data_58cf68);
@@ -237,7 +237,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 		}
 		else
 		{
-			unsigned int pixel = func_41aaf0(col);
+			unsigned int pixel = get_screen_pixel_from_colour(col);
 			int dy;
 
 			bits = get_screen_data(data_58cf68);
@@ -445,7 +445,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 					set_d3d_alpha_fog_zbuffer(1, 0, 0, 0);
 				set_d3d_render_state(D3DRS_SPECULARENABLE, 0);
 				set_d3d_texture_stage_state(0, 1, 1);
-				line = func_416b60();
+				line = allocate_line_vertices();
 				next = polygon->next_vertex;
 				line[0].x = polygon->i;
 				line[0].y = polygon->j;
@@ -459,7 +459,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 				line[1].z = 0.1f;
 				line[1].diffuse = *(unsigned long *)&colour;
 				line[1].specular = *(unsigned long *)&specular;
-				func_415450();
+				add_line_indices();
 			}
 		}
 	}
@@ -575,7 +575,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 	{
 		int dy;
-		unsigned short pixel = func_41aaf0(col);
+		unsigned short pixel = get_screen_pixel_from_colour(col);
 
 		bits = get_screen_data(data_58cf68);
 		pitch = get_screen_pitch(data_58cf68);
@@ -748,7 +748,7 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	else
 	{
 		int dy;
-		unsigned int pixel = func_41aaf0(col);
+		unsigned int pixel = get_screen_pixel_from_colour(col);
 
 		bits = get_screen_data(data_58cf68);
 		pitch = get_screen_pitch(data_58cf68);

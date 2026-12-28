@@ -129,15 +129,15 @@ extern void set_game_flow_ui_module_state(int state);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
 extern wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string);
-extern char *func_414550(void);
+extern char *get_network_player_name_setting(void);
 extern void start_race_from_ui(ENTITY *session);
 extern int get_camera_sequence_active(ENTITY *session);
 extern ENTITY *get_session_entity(void);
 extern void initialise_standings(void);
 extern RACE_SETUP *get_gameflow_next_race_setup(void);
 extern void set_gameflow_disconnected_message_required(int x);
-extern void func_4e0ca0(ENTITY *car);
-extern void func_4e0cf0(ENTITY *car);
+extern void disable_network_car(ENTITY *car);
+extern void enable_network_car(ENTITY *car);
 extern void set_rigid_body_active(PHYSICS_CUBE *cube, int a);
 extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
 extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int gameplay_type);
@@ -399,7 +399,7 @@ void update_network_server_state(void)
 					send_network_race_start_positions();
 					send_load_network_race();
 					add_network_race_participants();
-					func_49f580();
+					gameflow_start_network_race();
 					initialise_standings();
 					set_network_server_state(SERVER_STATE_DISABLE_ALL_NETWORK_CARS);
 				}
@@ -468,7 +468,7 @@ void update_network_client_state(void)
 			if (receive_network_race_messages(0))
 			{
 				add_network_race_participants();
-				func_49f580();
+				gameflow_start_network_race();
 				set_network_client_state(CLIENT_STATE_WAIT_FOR_INGAME);
 			}
 			break;
@@ -540,7 +540,7 @@ void check_network_race_connection(void)
 				NETWORK_RACE_MACHINE *machine = get_local_network_race_machine();
 
 				if (machine && machine->state == RACE_MACHINE_STATE_INGAME)
-					func_49f5a0();
+					gameflow_abort_network_race();
 				remove_all_network_race_machines();
 				leave_network_race_session();
 			}
@@ -639,7 +639,7 @@ int receive_network_race_messages(int message_type)
 						if (local_machine)
 						{
 							if (local_machine->state == RACE_MACHINE_STATE_INGAME)
-								func_49f5a0();
+								gameflow_abort_network_race();
 							set_gameflow_disconnected_message_required(1);
 						}
 						remove_all_network_race_machines();
@@ -701,11 +701,11 @@ void process_network_race_server_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 
 					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0)->active)
 					{
-						func_4e0ca0(car);
+						disable_network_car(car);
 						*(float *)&((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->data_128 = 2.0f;
 					}
 					else
-						func_4e0cf0(car);
+						enable_network_car(car);
 				}
 			}
 			break;
@@ -788,11 +788,11 @@ void process_network_race_client_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 
 					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0)->active)
 					{
-						func_4e0ca0(car);
+						disable_network_car(car);
 						*(float *)&((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->data_128 = 2.0f;
 					}
 					else
-						func_4e0cf0(car);
+						enable_network_car(car);
 				}
 			}
 			break;
@@ -1337,7 +1337,7 @@ void create_local_network_machine(void)
 	network_machine = network_session->server;
 	if (!network_machine)
 		network_machine = create_network_machine();
-	char_to_wchar(name, func_414550());
+	char_to_wchar(name, get_network_player_name_setting());
 	set_network_player_name(player, name);
 	add_network_machine_player(network_machine, player);
 	network_stub_433d50(network_machine, get_network_data_7512f4());

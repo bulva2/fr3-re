@@ -227,7 +227,7 @@ extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_BOUNDS *get_object_3d_bounding_box(object_3d_id_number id);
-extern void func_440ec0(OBJECT_3D_SURFACE *surface);
+extern void read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number scene_id);
 
 void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object);
@@ -1472,7 +1472,7 @@ void add_object_3d_opaque_geometry_to_texture_list(object_3d_id_number geometry_
 
 		while (surfaces_left > 0)
 		{
-			func_440ec0(current_object_3d_surface);
+			read_object_3d_surface_header(current_object_3d_surface);
 
 			if (current_object_3d_surface->texture != 0xffff)
 			{
@@ -1512,7 +1512,7 @@ void add_object_3d_translucent_geometry_to_texture_list(object_3d_id_number geom
 
 		while (surfaces_left > 0)
 		{
-			func_440ec0(current_object_3d_surface);
+			read_object_3d_surface_header(current_object_3d_surface);
 
 			if (current_object_3d_surface->texture != 0xffff)
 			{

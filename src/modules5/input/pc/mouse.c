@@ -16,7 +16,7 @@ extern int data_59075c;
 extern const char GUID_SysMouse[];
 extern const char c_dfDIMouse[];
 
-extern void func_428fe0(float x, float y);
+extern void draw_mouse_pointer_graphic(float x, float y);
 
 void mouse_activate_callback(int active);
 void update_mouse_pointer(void);
@@ -30,7 +30,7 @@ float mouse_y = 0.0f;
 float mouse_wheel = 0.0f;
 
 // FUNCTION: 0x47a240
-void func_47a240(void)
+void initialise_mouse(void)
 {
 	HWND window = get_input_window();
 	HRESULT result = direct_input->lpVtbl->CreateDevice(direct_input, GUID_SysMouse, &mouse_device, 0);
@@ -101,7 +101,7 @@ void func_47a240(void)
 }
 
 // FUNCTION: 0x47a440
-void func_47a440(void)
+void set_mouse_window(void)
 {
 	HWND window = get_input_window();
 	HRESULT result = mouse_device->lpVtbl->Unacquire(mouse_device);
@@ -124,7 +124,7 @@ void func_47a440(void)
 }
 
 // FUNCTION: 0x47a4e0
-void func_47a4e0(void)
+void update_mouse(void)
 {
 	DIDEVICEOBJECTDATA data[MOUSE_BUFFER_SIZE];
 	DWORD count = MOUSE_BUFFER_SIZE;
@@ -209,7 +209,7 @@ void mouse_activate_callback(int active)
 }
 
 // FUNCTION: 0x47a750
-void func_47a750(void)
+void deinitialise_mouse(void)
 {
 	if (mouse_event)
 		CloseHandle(mouse_event);
@@ -250,7 +250,7 @@ void update_mouse_pointer(void)
 	float y;
 
 	get_mouse_position(&x, &y);
-	func_428fe0(x, y);
+	draw_mouse_pointer_graphic(x, y);
 }
 
 // FUNCTION: 0x47a840

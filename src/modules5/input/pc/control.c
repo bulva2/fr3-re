@@ -17,7 +17,7 @@ CONTROL_EVENTS *add_control_events(CONTROL_OBJECT *control);
 void destroy_all_control_objects(void);
 
 // FUNCTION: 0x479b50
-void func_479b50(void)
+void initialise_control_object_system(void)
 {
 	if (control_objects_initialised)
 	{
@@ -314,7 +314,7 @@ void destroy_all_control_objects(void)
 }
 
 // FUNCTION: 0x47a230
-void func_47a230(void)
+void deinitialise_control_object_system(void)
 {
 	destroy_all_control_objects();
 }

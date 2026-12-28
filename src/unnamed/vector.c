@@ -265,7 +265,7 @@ float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2)
 
 /* A direction in 32 bits: 11 for x, 10 for y and 11 for z, each from -1 to 1. */
 // FUNCTION: 0x42b980
-unsigned int func_42b980(VECTOR vector)
+unsigned int pack_vector_direction(VECTOR vector)
 {
 	float x;
 	float y;
@@ -304,7 +304,7 @@ unsigned int func_42b980(VECTOR vector)
 
 /* The length of a vector in 16 bits, from minimum to maximum. */
 // FUNCTION: 0x42bb20
-unsigned short func_42bb20(VECTOR vector, float minimum, float maximum)
+unsigned short pack_vector_magnitude(VECTOR vector, float minimum, float maximum)
 {
 	int result;
 	float magnitude;
@@ -322,7 +322,7 @@ unsigned short func_42bb20(VECTOR vector, float minimum, float maximum)
 
 /* The vector packed by the two functions above. */
 // FUNCTION: 0x42bb90
-VECTOR func_42bb90(unsigned int packed_direction, unsigned short packed_magnitude, float minimum, float maximum)
+VECTOR unpack_vector(unsigned int packed_direction, unsigned short packed_magnitude, float minimum, float maximum)
 {
 	VECTOR vector;
 	float x;

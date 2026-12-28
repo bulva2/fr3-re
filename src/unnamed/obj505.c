@@ -7,18 +7,18 @@
 char problem_log_buffer[1024];
 
 // FUNCTION: 0x4f8000
-void func_4f8000(void)
+void initialise_problem_log(void)
 {
 	reset_log_file("logfile\\problem.log");
 }
 
 // FUNCTION: 0x4f8010
-void func_4f8010(void)
+void deinitialise_problem_log(void)
 {
 }
 
 // FUNCTION: 0x4f8020
-void func_4f8020(const char *format, ...)
+void problem_log_printf(const char *format, ...)
 {
 	va_list args;
 

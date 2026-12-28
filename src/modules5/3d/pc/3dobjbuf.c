@@ -53,7 +53,7 @@ typedef struct
 extern int data_58fac0;
 
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void func_415cc0(int a);
+extern void set_d3d_lines_drawn_last(int a);
 extern void set_d3d_render_state(int a, int b);
 extern OBJECT_3D_ENTRY *get_object_3d_scene_ptr(int id);
 extern void set_object_3d_texture_livery(OBJECT_3D_INSTANCE *object);
@@ -61,11 +61,11 @@ extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *obj);
 extern int get_3d_visibility_sphere(VECTOR *position, float radius);
 extern void draw_3d_object(OBJECT_3D_INSTANCE *object, float distance);
 extern void draw_translucent_objects(void *data, OBJECT_3D_INSTANCE *object, float distance);
-extern void func_4413d0(int a);
-extern void func_441400(void);
-extern void func_441410(int system);
-extern void func_441e90(int mode);
-extern void func_441ea0(int a);
+extern void set_object_3d_instance_lights(int a);
+extern void reset_object_3d_lights(void);
+extern void set_object_3d_projection_matrices(int system);
+extern void set_object_3d_cull_mode(int mode);
+extern void set_object_3d_culling_reversed(int a);
 extern void initialise_geometry_buffers(void);
 extern void draw_geometry_buffers(void);
 extern void draw_translucent_geometry_buffers(void);
@@ -228,7 +228,7 @@ void insert_nonzbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *objec
 void draw_3d_scene(int draw_translucencies)
 {
 	orthographic_scene = 0;
-	func_415cc0(0);
+	set_d3d_lines_drawn_last(0);
 	if (draw_translucencies && current_3d_render_list->nonzbuffered_sorted_list)
 	{
 #line 324 "\modules5\3d\pc\3dobjbuf.c"
@@ -261,8 +261,8 @@ void draw_3d_translucent_scene(void)
 void draw_orthographic_3d_scene(int draw_translucencies)
 {
 	orthographic_scene = 1;
-	func_415cc0(0);
-	func_441410(0);
+	set_d3d_lines_drawn_last(0);
+	set_object_3d_projection_matrices(0);
 	if (draw_translucencies && current_3d_render_list->nonzbuffered_sorted_list)
 	{
 #line 387 "\modules5\3d\pc\3dobjbuf.c"
@@ -283,8 +283,8 @@ void draw_orthographic_3d_scene(int draw_translucencies)
 void draw_orthographic_3d_translucent_scene(void)
 {
 	orthographic_scene = 1;
-	func_415cc0(0);
-	func_441410(0);
+	set_d3d_lines_drawn_last(0);
+	set_object_3d_projection_matrices(0);
 	if (current_3d_render_list->nonzbuffered_sorted_list)
 	{
 		set_d3d_alpha_fog_zbuffer(1, active_3d_environment->fogmode != 2, 1, 0);
@@ -316,14 +316,14 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 					set_object_3d_texture_livery(object_order->object);
 					set_d3d_render_state(0x88, 1);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
-						func_4413d0(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
+						set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 					{
 						if (data_58fac0)
-							func_441e90(3);
+							set_object_3d_cull_mode(3);
 						else
-							func_441e90(2);
-						func_441ea0(1);
+							set_object_3d_cull_mode(2);
+						set_object_3d_culling_reversed(1);
 					}
 					draw_3d_object(object_order->object, object_order->z);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
@@ -333,12 +333,12 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 						draw_translucent_geometry_buffers();
 					}
 					if (data_58fac0)
-						func_441e90(2);
+						set_object_3d_cull_mode(2);
 					else
-						func_441e90(3);
-					func_441ea0(1);
+						set_object_3d_cull_mode(3);
+					set_object_3d_culling_reversed(1);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
-						func_441400();
+						reset_object_3d_lights();
 					add_scene_slot_to_free_list(object_order);
 				}
 				break;
@@ -360,26 +360,26 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		set_object_3d_texture_livery(object_order->object);
 		set_d3d_render_state(0x88, 1);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
-			func_4413d0(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
+			set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 		{
 			if (data_58fac0)
-				func_441e90(3);
+				set_object_3d_cull_mode(3);
 			else
-				func_441e90(2);
+				set_object_3d_cull_mode(2);
 		}
-		func_441ea0(1);
+		set_object_3d_culling_reversed(1);
 		draw_3d_object(object_order->object, object_order->z);
 		draw_geometry_buffers();
 		draw_translucent_surfaces();
 		draw_translucent_geometry_buffers();
 		if (data_58fac0)
-			func_441e90(2);
+			set_object_3d_cull_mode(2);
 		else
-			func_441e90(3);
-		func_441ea0(1);
+			set_object_3d_cull_mode(3);
+		set_object_3d_culling_reversed(1);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
-			func_441400();
+			reset_object_3d_lights();
 		succ = object_order->succ;
 		add_scene_slot_to_free_list(object_order);
 		object_order = succ;
@@ -402,19 +402,19 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 				if (object_order->inside_out)
 				{
 					if (data_58fac0)
-						func_441e90(3);
+						set_object_3d_cull_mode(3);
 					else
-						func_441e90(2);
+						set_object_3d_cull_mode(2);
 				}
-				func_441ea0(1);
+				set_object_3d_culling_reversed(1);
 				set_d3d_render_state(0x88, 1);
 				set_d3d_render_state(0x89, 1);
 				draw_translucent_objects(object_order->object, object_order->instance, object_order->z);
 				if (data_58fac0)
-					func_441e90(2);
+					set_object_3d_cull_mode(2);
 				else
-					func_441e90(3);
-				func_441ea0(1);
+					set_object_3d_cull_mode(3);
+				set_object_3d_culling_reversed(1);
 				break;
 
 			default:

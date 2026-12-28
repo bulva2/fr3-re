@@ -49,7 +49,7 @@ typedef ENTITY_514 *(*GET_DATA_FN)(ENTITY_514 *en, int list_type);
 extern GET_DATA_FN fn_get_entity_parent[][26];
 
 // FUNCTION: 0x4f9b70
-void func_4f9b70(void *data, int count, int size, char (*compare)(void *, void *))
+void bubble_sort(void *data, int count, int size, char (*compare)(void *, void *))
 {
 	char temp[0x80];
 	int max_offset;
@@ -81,13 +81,13 @@ void func_4f9b70(void *data, int count, int size, char (*compare)(void *, void *
 }
 
 // FUNCTION: 0x4f9c50
-int FUN_004f9c50(int *a, int *b)
+int compare_int_values(int *a, int *b)
 {
 	return *a > *b;
 }
 
 // FUNCTION: 0x4f9c70
-int FUN_004f9c70(ENTITY_514 **a, ENTITY_514 **b)
+int compare_car_interpolants(ENTITY_514 **a, ENTITY_514 **b)
 {
 	ENTITY_514 *ea = *a;
 	ENTITY_514 *eb = *b;
@@ -98,7 +98,7 @@ int FUN_004f9c70(ENTITY_514 **a, ENTITY_514 **b)
 }
 
 // FUNCTION: 0x4f9c90
-int FUN_004f9c90(ENTITY_514 **a, ENTITY_514 **b)
+int compare_car_race_positions(ENTITY_514 **a, ENTITY_514 **b)
 {
 	ENTITY_514 *eb = *b;
 	ENTITY_514 *ea = *a;
@@ -126,7 +126,7 @@ int FUN_004f9c90(ENTITY_514 **a, ENTITY_514 **b)
 }
 
 // FUNCTION: 0x4f9d30
-int FUN_004f9d30(ENTITY_514 **a, ENTITY_514 **b)
+int compare_competition_stage_cars(ENTITY_514 **a, ENTITY_514 **b)
 {
 	ENTITY_514 *eb = *b;
 	ENTITY_514 *ea = *a;
@@ -143,13 +143,13 @@ int FUN_004f9d30(ENTITY_514 **a, ENTITY_514 **b)
 }
 
 // FUNCTION: 0x4f9df0
-int FUN_004f9df0(ELEM_8 **a, ELEM_8 **b)
+int compare_third_members(ELEM_8 **a, ELEM_8 **b)
 {
 	return (*a)->field_8 > (*b)->field_8;
 }
 
 // FUNCTION: 0x4f9e10
-int func_4f9e10(ENTITY_514 **a, ENTITY_514 **b)
+int compare_trigger_values(ENTITY_514 **a, ENTITY_514 **b)
 {
 	ENTITY_514 *ea = *a;
 	ENTITY_514 *eb = *b;

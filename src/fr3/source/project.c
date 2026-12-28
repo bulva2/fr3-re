@@ -50,28 +50,28 @@ extern void set_debug_overlay_mode(int mode);
 extern void initialise_debug_system(int log_enabled);
 extern void suppress_debug_log_timing_info(int flag);
 extern void deinitialise_timer(void);
-extern void func_4298d0(void);
-extern void func_4f7a40(void);
-extern void func_4f7a70(void);
+extern void seed_random_number_generator(void);
+extern void initialise_game_seed(void);
+extern void initialise_unread_game_seed_value(void);
 extern void initialise_safe_memory_system(void);
 extern void reset_file_system_cd_status(void);
 extern void set_582ab0(int value);
 extern void initialise_input_system(int devices);
 extern void set_fpu_precision_53(void);
 extern void initialise_floating_point(void);
-extern void func_414560(void);
-extern void func_414570(void);
+extern void get_network_port_setting(void);
+extern void get_network_interface_setting(void);
 extern void set_network_default_port(void);
 extern void set_network_interface_address(void);
 extern int initialise_network_system(int unused, float unused_time);
 extern void initialise_dirdraw(int a);
 extern void set_display_resolution(int width, int height, int colour_depth, int mode);
-extern void func_426210(void);
+extern void initialise_movie_system(void);
 extern void set_depth_of_field_depth(float x);
-extern int func_41bd40(void);
+extern int initialise_graphics_system(void);
 extern void initialise_3d_object_system(void);
 extern void deinitialise_3d_object_system(void);
-extern void func_442ce0(int environment_maps, int shadows);
+extern void set_rendered_textures_allowed(int environment_maps, int shadows);
 extern void enable_bloom(void);
 extern void disable_bloom(void);
 extern void disable_3d_effects(int flags);
@@ -86,7 +86,7 @@ extern void initialise_game_systems(void);
 extern void deinitialise_game_systems(void);
 extern void start_gameloop(void);
 extern void deinitialise_network_system(void);
-extern void func_469870(void);
+extern void disable_particle_system(void);
 
 int use_xbox_cars = 0;
 int use_xbox_tracks = 0;
@@ -360,7 +360,7 @@ void game_main(int argc, char **argv)
 			else if (!strnicmp("no_gpu_sync", argv[count], strlen("no_gpu_sync")))
 				no_gpu_sync = 1;
 			else if (!strnicmp("no_particles", argv[count], strlen("no_particles")))
-				func_469870();
+				disable_particle_system();
 			else if (!strnicmp("ff_scale", argv[count], strlen("ff_scale")))
 				count++;
 		}
@@ -384,9 +384,9 @@ void game_main(int argc, char **argv)
 	}
 
 	deinitialise_timer();
-	func_4298d0();
-	func_4f7a40();
-	func_4f7a70();
+	seed_random_number_generator();
+	initialise_game_seed();
+	initialise_unread_game_seed_value();
 	initialise_safe_memory_system();
 	reset_file_system_cd_status();
 	set_582ab0(2);
@@ -394,9 +394,9 @@ void game_main(int argc, char **argv)
 	set_fpu_precision_53();
 	set_fpu_control_word();
 	initialise_floating_point();
-	func_414560();
+	get_network_port_setting();
 	set_network_default_port();
-	func_414570();
+	get_network_interface_setting();
 	set_network_interface_address();
 	initialise_network_system(0, 0.12f);
 	initialise_dirdraw(0);
@@ -406,9 +406,9 @@ void game_main(int argc, char **argv)
 	else
 		set_display_resolution(application_settings.width, application_settings.height, application_colour_depth, 1);
 
-	func_426210();
+	initialise_movie_system();
 	set_depth_of_field_depth(50.0f);
-	func_41bd40();
+	initialise_graphics_system();
 	initialise_3d_object_system();
 
 	if (sound_enabled)
@@ -431,7 +431,7 @@ void game_main(int argc, char **argv)
 		int shadows = graphics_options & GRAPHICS_OPTION_DYNAMIC_SHADOWS;
 		int environment_maps = graphics_options & GRAPHICS_OPTION_ENVIRONMENT_MAPPING;
 
-		func_442ce0(environment_maps, shadows);
+		set_rendered_textures_allowed(environment_maps, shadows);
 	}
 
 	if (graphics_options & GRAPHICS_OPTION_SPECULAR_BLOOM)

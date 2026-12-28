@@ -46,7 +46,7 @@ extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
 extern int get_gameflow_number_of_players(void);
 extern void set_gameflow_race_results_number_of_gates_passed(int number_of_cars_beaten);
-extern void func_4ec8b0(ENTITY *session);
+extern void insert_session_lap_times_into_highscores(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void hud_draw_position(int text, int position, int count, int a);
 extern void hud_draw_lap(int text, int lap, int number_of_laps);
@@ -192,7 +192,7 @@ void duel_generate_results(void)
 	number_of_cars_beaten += duel_data.number_of_cars_beaten;
 	set_gameflow_race_results_number_of_gates_passed(number_of_cars_beaten);
 	gameplay_set_player_results(0, duel_data.won, position, best_lap_time);
-	func_4ec8b0(get_session_entity());
+	insert_session_lap_times_into_highscores(get_session_entity());
 }
 
 // FUNCTION: 0x4f26c0

@@ -29,6 +29,6 @@ extern object_3d_id_number get_object_3d_id_from_name(object_3d_id_number id, ch
 extern object_3d_id_number get_object_3d_texture_id_from_name(object_3d_id_number id, char *name);			/* a texture's id from its name */
 extern TEXTURE *get_object_3d_texture_ptr_from_id(object_3d_id_number id);								/* a texture from its id */
 extern TEXTURE *get_object_3d_texture_from_name(object_3d_id_number id, char *name);					/* a texture from its name */
-extern void func_443550(int x);
+extern void set_vb_unread_value(int x);
 
 #endif

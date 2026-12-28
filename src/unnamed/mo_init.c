@@ -18,7 +18,7 @@ typedef struct
 	VECTOR position;
 } MOUNTING_DATA_C4;
 
-extern VECTOR func_4e50e0(ENTITY *subject);
+extern VECTOR get_director_subject_position(ENTITY *subject);
 
 void create_mounting_data(ENTITY *en, int sub_type);
 void free_mounting_data(ENTITY *en);
@@ -286,7 +286,7 @@ void reinitialise_mounting_entity(ENTITY *en)
 
 		scale = get_mounting_subject_scale(en, subject);
 		offset = get_mounting_offset(en);
-		position = func_4e50e0(subject);
+		position = get_director_subject_position(subject);
 		position.x += offset.x;
 		position.y += offset.y;
 		position.z += offset.z;
@@ -334,7 +334,7 @@ void initialise_mounting_data_ac(ENTITY *en)
 	VECTOR target;
 	float *data;
 
-	position = func_4e50e0(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
+	position = get_director_subject_position(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT));
 	position.x += offset.x;
 	position.y += offset.y;
@@ -375,7 +375,7 @@ void initialise_mounting_data_c4(ENTITY *en)
 	MOUNTING_DATA_C4 *data = (MOUNTING_DATA_C4 *)((MOUNTING_ENTITY *)en->data)->data_c4;
 	VECTOR offset;
 
-	data->position = func_4e50e0(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
+	data->position = get_director_subject_position(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT));
 	offset = get_mounting_offset(en);
 	data->position.x += offset.x;

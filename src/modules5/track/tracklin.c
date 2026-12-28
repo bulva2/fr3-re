@@ -59,7 +59,7 @@ extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, void *terrain_cache);
@@ -516,7 +516,7 @@ void draw_track_racing_line(VECTOR *position)
 	unlock_d3d_vertex_buffer(racing_line_vertex_buffer);
 	set_d3d_indices(racing_line_index_buffer, 0);
 	set_d3d_stream(0, racing_line_vertex_buffer, sizeof(RACING_LINE_VERTEX));
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(RACING_LINE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_d3d_world_matrix(&world_vp);

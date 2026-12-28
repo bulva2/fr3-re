@@ -19,7 +19,7 @@ void overload_session_functions(void)
 }
 
 // FUNCTION: 0x4ebef0
-int func_4ebef0(ENTITY *session)
+int get_session_race_marshall_allowed(ENTITY *session)
 {
 	int gameplay_type = get_gameflow_race_state();
 

@@ -5,5 +5,5 @@
 // FUNCTION: 0x4d7490
 void overload_mounting_message_responses(void)
 {
-	func_4d2800(ENTITY_TYPE_MOUNTING);
+	overload_mobile_message_responses(ENTITY_TYPE_MOUNTING);
 }

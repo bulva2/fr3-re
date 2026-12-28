@@ -5,5 +5,5 @@
 // FUNCTION: 0x4dbef0
 void overload_sound_effect_message_responses(void)
 {
-	func_4d2800(ENTITY_TYPE_SOUND_EFFECT);
+	overload_mobile_message_responses(ENTITY_TYPE_SOUND_EFFECT);
 }

@@ -12,7 +12,7 @@ extern void overload_obstacle_update_functions(void);
 // FUNCTION: 0x4d9a40
 void overload_obstacle_functions(void)
 {
-	func_4d2660(ENTITY_TYPE_OBSTACLE);
+	overload_mobile_entity_list_functions(ENTITY_TYPE_OBSTACLE);
 	overload_obstacle_create_functions();
 	overload_obstacle_destroy_functions();
 	overload_obstacle_draw_functions();

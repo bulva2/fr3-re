@@ -14,7 +14,7 @@
 #define MAX_DATABASE_POINT_MASSES 1650
 #define MAX_DATABASE_SPHERES 660
 
-extern void func_4f8020(const char *format, ...);
+extern void problem_log_printf(const char *format, ...);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern float vector_xyz_magnitude(VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
@@ -337,11 +337,11 @@ void copy_body_data(DATABASE_BODY *current_body, DATABASE_BODY *inherit_body)
 	current_body->open_top = inherit_body->open_top;
 	memcpy(current_body->bumper_height, inherit_body->bumper_height, sizeof(current_body->bumper_height));
 	if (current_body->model_cd_factor > 0.0f)
-		func_4f8020("Possibly overwriting %s Cd factor when inheriting. Current value %f, new %f", current_body->name,
+		problem_log_printf("Possibly overwriting %s Cd factor when inheriting. Current value %f, new %f", current_body->name,
 			current_body->model_cd_factor, inherit_body->model_cd_factor);
 	current_body->model_cd_factor = inherit_body->model_cd_factor;
 	if (current_body->model_downforce_factor > 0.0f)
-		func_4f8020("Possibly overwriting %s Df factor when inheriting. Current value %f, new %f", current_body->name,
+		problem_log_printf("Possibly overwriting %s Df factor when inheriting. Current value %f, new %f", current_body->name,
 			current_body->model_downforce_factor, inherit_body->model_downforce_factor);
 	current_body->model_downforce_factor = inherit_body->model_downforce_factor;
 	current_body->database_id = inherit_body->database_id;

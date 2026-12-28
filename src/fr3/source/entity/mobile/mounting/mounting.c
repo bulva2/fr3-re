@@ -44,7 +44,7 @@ typedef struct
 
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
-extern VECTOR func_4e50e0(ENTITY *subject);
+extern VECTOR get_director_subject_position(ENTITY *subject);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
@@ -102,7 +102,7 @@ VECTOR get_mounting_locked_position(ENTITY *mounting_en)
 	subject_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 	if (subject_en)
 	{
-		VECTOR centre = func_4e50e0(subject_en);
+		VECTOR centre = get_director_subject_position(subject_en);
 
 		offset = ((MOUNTING_ENTITY *)mounting_en->data)->offset;
 		offset = scale_artist_car_centric_mounting_animation(mounting_en, subject_en, offset);
@@ -188,7 +188,7 @@ VECTOR get_mounting_bound_position(ENTITY *mounting_en)
 	MOUNTING_SUBJECT_BINDING *binding = ((MOUNTING_ENTITY *)mounting_en->data)->subject_binding;
 	ENTITY *subject_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 
-	position = func_4e50e0(subject_en);
+	position = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(mounting_en);
 	position.x += offset.x;
 	position.y += offset.y;
@@ -299,7 +299,7 @@ VECTOR get_mounting_follow_position(ENTITY *mounting_en)
 
 	follow = (MOUNTING_FOLLOW *)((MOUNTING_ENTITY *)mounting_en->data)->data_ac;
 	position = ((MOUNTING_ENTITY *)mounting_en->data)->viewpoint.position;
-	target = func_4e50e0(subject_en);
+	target = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(mounting_en);
 	target.x += offset.x;
 	target.y += offset.y;
@@ -320,7 +320,7 @@ VECTOR get_mounting_follow_position(ENTITY *mounting_en)
 	position.y += movement.y;
 	position.z += movement.z;
 	position.w += movement.w;
-	centre = func_4e50e0(subject_en);
+	centre = get_director_subject_position(subject_en);
 	delta.x = position.x - centre.x;
 	delta.y = position.y - centre.y;
 	delta.z = position.z - centre.z;
@@ -383,10 +383,10 @@ VECTOR get_mounting_swing_position(ENTITY *mounting_en)
 	ENTITY *director_en = fn_get_entity_parent[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](camera_en, LIST_TYPE_DIRECTOR_CAMERA);
 	ENTITY *subject_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 
-	centre = func_4e50e0(subject_en);
+	centre = get_director_subject_position(subject_en);
 	side = ((CAR_ENTITY *)subject_en->data)->viewpoint.xv;
 	swing = (MOUNTING_SWING *)((MOUNTING_ENTITY *)mounting_en->data)->data_c4;
-	position = func_4e50e0(subject_en);
+	position = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(mounting_en);
 	position.x += offset.x;
 	position.y += offset.y;
@@ -495,7 +495,7 @@ ENTITY *get_mounting_default_camera(ENTITY *mounting_en)
 			error_printf("MOUNTING: Invalid GAMEDATA_DEFAULT_CAMERA_TYPE %d", group);
 			break;
 	}
-	return func_4e2ed0(director_en, NULL, &camera_type, 1);
+	return get_next_director_camera_in_groups(director_en, NULL, &camera_type, 1);
 }
 
 // FUNCTION: 0x4d9240
@@ -542,7 +542,7 @@ VECTOR get_mounting_previous_camera_position(ENTITY *mounting_en)
 	ENTITY *previous_mounting_en = fn_get_entity_first_child[previous_camera_en->type][LIST_TYPE_CAMERA_MOUNTING](previous_camera_en, LIST_TYPE_CAMERA_MOUNTING);
 
 	data = (MOUNTING_OFFSET *)((MOUNTING_ENTITY *)mounting_en->data)->data_c0;
-	position = func_4e50e0(subject_en);
+	position = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(previous_mounting_en);
 	position.x += offset.x;
 	position.y += offset.y;
@@ -571,7 +571,7 @@ VECTOR get_mounting_side_position(ENTITY *mounting_en)
 	ENTITY *director_en = fn_get_entity_parent[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](camera_en, LIST_TYPE_DIRECTOR_CAMERA);
 	ENTITY *subject_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 
-	centre = func_4e50e0(subject_en);
+	centre = get_director_subject_position(subject_en);
 	side = ((CAR_ENTITY *)subject_en->data)->viewpoint.xv;
 	forward = ((CAR_ENTITY *)subject_en->data)->viewpoint.zv;
 	offset = ((MOUNTING_ENTITY *)mounting_en->data)->offset;

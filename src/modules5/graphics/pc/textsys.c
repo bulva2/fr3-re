@@ -34,7 +34,7 @@ int textsys_state_10;
 int texture_formats[11];
 
 // FUNCTION: 0x423d60
-int FUN_00423d60(void)
+int find_texture_formats(void)
 {
 	void *context;
 	int stride;
@@ -117,11 +117,11 @@ int FUN_00423d60(void)
 }
 
 // FUNCTION: 0x423fe0
-int func_423fe0(void)
+int initialise_texture_system(void)
 {
 	int i;
 
-	if (FUN_00423d60())
+	if (find_texture_formats())
 	{
 		for (i = 1; i < 11; i++)
 			;
@@ -134,7 +134,7 @@ int func_423fe0(void)
 }
 
 // FUNCTION: 0x424030
-int func_424030(int *p)
+int get_texture_d3d_texture(int *p)
 {
 	if (p)
 		return p[7];

@@ -113,9 +113,9 @@ extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
 extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
 extern float get_object_3d_maximum_lod_distance(object_3d_id_number id);
 extern TRACK_OBJECT_INSTANCE *construct_3d_object_using_memory(object_3d_id_number id, char *memory, int *memory_size_used);
-extern int func_434510(object_3d_id_number object);
-extern float func_434530(object_3d_id_number object);
-extern void func_434670(TRACK_OBJECT_INSTANCE *instance, float time);
+extern int get_object_3d_scene_has_joints(object_3d_id_number object);
+extern float get_object_3d_scene_joint_animation_length(object_3d_id_number object);
+extern void set_object_3d_instance_joint_information(TRACK_OBJECT_INSTANCE *instance, float time);
 extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number database_id, char *name);
 extern SCENE_LIGHT *get_3d_scene_light(object_3d_id_number scene_id, unsigned int light_id, int light_depth);
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1,
@@ -137,10 +137,10 @@ extern void reset_leaf_area(int area);
 extern void set_leaf_area(int area, VECTOR *position, VECTOR *width, VECTOR *height, VECTOR *length);
 extern void set_number_of_leaf_areas(int number);
 extern void set_snow_density(float density);
-extern unsigned int func_4144f0(void);
+extern unsigned int get_renderer_type(void);
 
 void unload_current_track(void);
-void func_461960(void);
+void initialise_track_sector_textures(void);
 void initialise_track_light_areas(void);
 int is_light_triangle_in_sector(int outcode, float *x, float *z, float xmin, float zmin, float xmax, float zmax);
 void initialise_track_lighting_conditions(void);
@@ -752,11 +752,11 @@ void load_track(char *trackname, int single_player)
 				track_data.animating_objects[track_data.number_of_animating_objects].animation_time = 0.0f;
 				track_data.animating_objects[track_data.number_of_animating_objects].animation_period = 0.0f;
 				track_data.animating_objects[track_data.number_of_animating_objects].camera = (TRACK_ANIMATION *)camera;
-				if (func_434510(scene_id))
+				if (get_object_3d_scene_has_joints(scene_id))
 				{
-					func_434670(instance, 0.0f);
+					set_object_3d_instance_joint_information(instance, 0.0f);
 					instance->data_71_0 = 0;
-					track_data.animating_objects[track_data.number_of_animating_objects].animation_period = func_434530(scene_id);
+					track_data.animating_objects[track_data.number_of_animating_objects].animation_period = get_object_3d_scene_joint_animation_length(scene_id);
 				}
 				if (OBJECT_3D_ID_VALID(((TRACK_ANIMATION *)camera)->id))
 				{
@@ -804,10 +804,10 @@ void load_track(char *trackname, int single_player)
 						this_sector->objects[count].instance->data_70_5 = 1;
 					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_5)
 						this_sector->objects[count].instance->data_70_7 = 1;
-					if (func_434510(this_sector->objects[count].instance->object))
+					if (get_object_3d_scene_has_joints(this_sector->objects[count].instance->object))
 					{
 						this_sector->objects[count].time = 0.0f;
-						this_sector->objects[count].period = func_434530(this_sector->objects[count].instance->object);
+						this_sector->objects[count].period = get_object_3d_scene_joint_animation_length(this_sector->objects[count].instance->object);
 						this_sector->objects[count].next_animated_object = track_data.animated_objects;
 						track_data.animated_objects = &this_sector->objects[count];
 					}
@@ -1067,7 +1067,7 @@ void load_track(char *trackname, int single_player)
 		initialise_track_light_areas();
 	reset_track_moveable_objects();
 	initialise_track_camera_flashes(track_data.base_scene);
-	func_461960();
+	initialise_track_sector_textures();
 	initialise_track_objects_texture_transforms();
 	if (track_particle_effects_enabled)
 		find_track_particle_effects();
@@ -1081,7 +1081,7 @@ void load_track(char *trackname, int single_player)
 }
 
 // FUNCTION: 0x461960
-void func_461960(void)
+void initialise_track_sector_textures(void)
 {
 	int x;
 	int z;
@@ -1508,7 +1508,7 @@ void initialise_track_environment_configuration(char *trackname)
 	track_data.car_headlight_strength = 1.0f;
 	track_data.wetness = 0.0f;
 	track_data.heathaze_strength = 0.0f;
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
 		case 2:

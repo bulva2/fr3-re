@@ -300,7 +300,7 @@ static void texture_slot_command(char *text)
 	int slot;
 
 	sscanf(text, "\"%[^\"]\"", name);
-	slot = func_469960(name);
+	slot = get_particle_texture_slot_index(name);
 	if (slot < 0)
 	{
 #line 518 "\modules5\effects\parteff.c"

@@ -11,10 +11,10 @@
 #define MAX_FIELD_OF_VIEW 45.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern int func_4eb5d0(ENTITY *session);
-extern int func_4eb5f0(ENTITY *session);
-extern int func_4eb610(ENTITY *session);
-extern VECTOR func_4e50e0(ENTITY *subject);
+extern int get_session_depth_of_field_allowed(ENTITY *session);
+extern int get_session_heat_haze_allowed(ENTITY *session);
+extern int get_session_motion_blur_allowed(ENTITY *session);
+extern VECTOR get_director_subject_position(ENTITY *subject);
 extern void set_transition_state(int state);
 
 void update_director_camera_motion_blur(ENTITY *director);
@@ -51,7 +51,7 @@ float get_director_camera_subject_distance(ENTITY *director)
 	VECTOR difference;
 
 	position = ((CAMERA_ENTITY *)camera->data)->viewpoint.position;
-	subject_position = func_4e50e0(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
+	subject_position = get_director_subject_position(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT));
 	difference.x = subject_position.x - position.x;
 	difference.y = subject_position.y - position.y;
@@ -65,7 +65,7 @@ int get_director_camera_depth_of_field(ENTITY *director, float *intensity, float
 {
 	int active = 0;
 
-	if (func_4eb5d0(get_session_entity()) == 1)
+	if (get_session_depth_of_field_allowed(get_session_entity()) == 1)
 	{
 		int depth_of_field = ((DIRECTOR_ENTITY *)director->data)->data_44;
 
@@ -94,7 +94,7 @@ int get_director_camera_heat_haze(ENTITY *director, float *intensity)
 {
 	int active = 0;
 
-	if (func_4eb5f0(fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR)) == 1)
+	if (get_session_heat_haze_allowed(fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR)) == 1)
 	{
 		int heat_haze = ((DIRECTOR_ENTITY *)director->data)->data_48;
 
@@ -122,7 +122,7 @@ int get_director_camera_motion_blur(ENTITY *director, float *motion_blur)
 	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	int active = 0;
 
-	if (func_4eb610(session) == 1)
+	if (get_session_motion_blur_allowed(session) == 1)
 	{
 		int blur = ((DIRECTOR_ENTITY *)director->data)->data_4c;
 

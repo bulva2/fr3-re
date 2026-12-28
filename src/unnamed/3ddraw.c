@@ -180,11 +180,11 @@ extern OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(object_3d_id_number id);
 extern int get_object_3d_outcode(OBJECT_3D_GEOMETRY *geometry, VIEWPOINT *vp, VECTOR *position, int *outcode);
 extern void insert_nonzbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
-extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
-extern void func_441290(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position);
-extern void func_4413d0(void *light);
-extern void func_441400(void);
-extern void func_441ea0(int flag);
+extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
+extern void set_3d_world_view_matrix(VIEWPOINT *vp, VIEWPOINT *view, VECTOR *scale, VECTOR *position);
+extern void set_object_3d_instance_lights(void *light);
+extern void reset_object_3d_lights(void);
+extern void set_object_3d_culling_reversed(int flag);
 extern SOLID_OBJECT *add_geometry_slot(void *db, OBJECT_3D_GEOMETRY *geometry, int outcode);
 extern void add_geometry_slot_surfaces(SOLID_OBJECT *solid_object);
 extern void add_geometry_slot_translucent_surfaces(SOLID_OBJECT *solid_object);
@@ -230,7 +230,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 	current_object_3d_scale_vector.z = obj->scale.z;
 	current_object_3d_scale_vector.w = obj->scale.w;
 	current_object_3d_billboard = obj->billboard;
-	func_441290(&obj->vp, visual_3d_vp, &current_object_3d_scale_vector, current_object_3d_relative_position);
+	set_3d_world_view_matrix(&obj->vp, visual_3d_vp, &current_object_3d_scale_vector, current_object_3d_relative_position);
 	object_3d_fading = 0;
 	object_3d_fade = 1.0f;
 	if (obj->fades)
@@ -450,7 +450,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 		vp.zv.w = billboard_viewpoint.zv.w;
 	}
 	copy_matrix(&rotation, &current_3d_world_view_matrix);
-	func_441290(&vp, visual_3d_vp, &current_object_3d_scale_vector, current_object_3d_relative_position);
+	set_3d_world_view_matrix(&vp, visual_3d_vp, &current_object_3d_scale_vector, current_object_3d_relative_position);
 	if (geometry)
 	{
 		int outcode;
@@ -556,7 +556,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 	{
 		for (count = geometry->number_of_surfaces; count > 0; count--)
 		{
-			OBJECT_3D_SURFACE *next_surface = func_440ec0(current_object_3d_surface);
+			OBJECT_3D_SURFACE *next_surface = read_object_3d_surface_header(current_object_3d_surface);
 
 			add_geometry_slot_surfaces(solid_object);
 			current_object_3d_surface = next_surface;
@@ -569,7 +569,7 @@ void add_solid_object_surfaces(OBJECT_3D_GEOMETRY *geometry, SOLID_OBJECT *solid
 		solid_object->light_direction = object_3d_environment_light.direction;
 		for (count = geometry->number_of_surfaces; count > 0; count--)
 		{
-			OBJECT_3D_SURFACE *next_surface = func_440ec0(current_object_3d_surface);
+			OBJECT_3D_SURFACE *next_surface = read_object_3d_surface_header(current_object_3d_surface);
 
 			add_geometry_slot_translucent_surfaces(solid_object);
 			current_object_3d_surface = next_surface;
@@ -586,9 +586,9 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 	set_d3d_render_state_without_flush(0xf, 0);
 	set_d3d_render_state_without_flush(0x1b, 1);
 	set_d3d_render_state_without_flush(0x88, list->clipped != 0);
-	func_441ea0(!instance->unknown_70_7);
+	set_object_3d_culling_reversed(!instance->unknown_70_7);
 	if (list->light)
-		func_4413d0(list->light);
+		set_object_3d_instance_lights(list->light);
 	current_object_3d_surface_translucency = 1.0f;
 	if (instance->translucent)
 		current_object_3d_surface_translucency = instance->translucency / 255.0f;
@@ -617,7 +617,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		current_object_3d_relative_position = &object->position;
 		current_object_3d_intensity = object->unknown_68;
 		current_object_3d_scale_vector = object->scale;
-		func_441290(&object->vp, visual_3d_vp, &object->scale, current_object_3d_relative_position);
+		set_3d_world_view_matrix(&object->vp, visual_3d_vp, &object->scale, current_object_3d_relative_position);
 		object_3d_geometry_id = object->geometry_id;
 		current_object_3d_vp_ptr = &object->vp;
 		vp.xv.x = object->vp.xv.x * current_object_3d_scale_vector.x;
@@ -638,5 +638,5 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		object = object->succ;
 	}
 	if (list->light)
-		func_441400();
+		reset_object_3d_lights();
 }

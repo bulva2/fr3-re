@@ -156,14 +156,14 @@ extern int get_network_connection_type(void);
 extern void create_car_sounds(ENTITY *car_en);
 extern void animate_car_object(ENTITY *car_en, float time);
 extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
-extern void func_4ea120(ENTITY *car_en);
+extern void initialise_boost_desire(ENTITY *car_en);
 extern void set_physics_input_data(ENTITY *car_en, int position);
 extern struct CAR_CONTROL_STRUCT *create_car_model(ENTITY *car_en, void *physics_object);
 extern void *create_rigid_body(char *name, ENTITY *en, int type, int index, object_3d_id_number id, int a, object_3d_id_number database_id);
 extern void integrate_car_model(void *control, VECTOR *position, VECTOR *velocity, VECTOR *momentum, VECTOR *angular_momentum,
 	VIEWPOINT *rotation, float time);
 extern void initialise_car_entity(ENTITY *en);
-extern void func_4f8020(const char *format, ...);
+extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);
 extern void set_object_3d_livery_id(INSTANCE_3D *instance, object_3d_id_number livery_id);
@@ -183,9 +183,9 @@ extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_on_racing_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
-extern unsigned int func_42b980(VECTOR vector);
-extern unsigned short func_42bb20(VECTOR vector, float minimum, float maximum);
-extern VECTOR func_42bb90(unsigned int direction, unsigned short magnitude, float minimum, float maximum);
+extern unsigned int pack_vector_direction(VECTOR vector);
+extern unsigned short pack_vector_magnitude(VECTOR vector, float minimum, float maximum);
+extern VECTOR unpack_vector(unsigned int direction, unsigned short magnitude, float minimum, float maximum);
 extern void convert_matrix_to_quaternion(VECTOR *rotation, VIEWPOINT *viewpoint);
 
 void initialise_car_tyre_grip(ENTITY *car_en);
@@ -258,7 +258,7 @@ void set_car_livery(ENTITY *car_en, int livery)
 	if (get_object_3d_scene_references_livery_id(id, livery_id))
 		set_object_3d_livery_id(((CAR_ENTITY *)car_en->data)->instance, livery_id);
 	else
-		func_4f8020("No livery %s for %s", car_livery_type_names[livery], ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->name);
+		problem_log_printf("No livery %s for %s", car_livery_type_names[livery], ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->name);
 }
 
 /* The parts of the model that are shown and hidden, the lights and the particles of the exhausts. */
@@ -324,7 +324,7 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 
 /* How far the performance of the other cars is from the average of the players'. */
 // FUNCTION: 0x4de830
-void func_4de830(void)
+void calculate_player_cars_average_performance(void)
 {
 	float number_of_players = 0.0f;
 	float performance = 0.0f;
@@ -485,7 +485,7 @@ void initialise_car_control(ENTITY *car_en, int player_index, int control_type)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Unknown CAR_CONTROL_TYPE");
 			break;
 	}
-	func_4ea120(car_en);
+	initialise_boost_desire(car_en);
 	((CAR_ENTITY *)car_en->data)->control_type = control_type;
 	((CAR_ENTITY *)car_en->data)->data_fc = 0;
 	((CAR_ENTITY *)car_en->data)->number_of_laps = 1;
@@ -531,14 +531,14 @@ void pack_car_network_data(NETWORK_VARIABLE *variable)
 	data->y = position.y;
 	data->z = position.z;
 	vector = &((CAR_ENTITY *)car_en->data)->velocity;
-	data->velocity = func_42b980(*vector);
-	data->velocity_magnitude = func_42bb20(*vector, 0.0f, 112.0f);
+	data->velocity = pack_vector_direction(*vector);
+	data->velocity_magnitude = pack_vector_magnitude(*vector, 0.0f, 112.0f);
 	momentum = &control->model->body->momentum;
-	data->momentum = func_42b980(*momentum);
-	data->momentum_magnitude = func_42bb20(*momentum, 0.0f, 80.0f);
+	data->momentum = pack_vector_direction(*momentum);
+	data->momentum_magnitude = pack_vector_magnitude(*momentum, 0.0f, 80.0f);
 	angular_momentum = &control->model->body->angular_momentum;
-	data->angular_momentum = func_42b980(*angular_momentum);
-	data->angular_momentum_magnitude = func_42bb20(*angular_momentum, 0.0f, 20000.0f);
+	data->angular_momentum = pack_vector_direction(*angular_momentum);
+	data->angular_momentum_magnitude = pack_vector_magnitude(*angular_momentum, 0.0f, 20000.0f);
 	data->total_interpolant = total_interpolant;
 	data->rpm = (int)control->rpm;
 	data->throttle = control->throttle;
@@ -581,9 +581,9 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	position.x = latest->x;
 	position.y = latest->y;
 	position.z = latest->z;
-	velocity = func_42bb90(latest->velocity, latest->velocity_magnitude, 0.0f, 112.0f);
-	momentum = func_42bb90(latest->momentum, latest->momentum_magnitude, 0.0f, 80.0f);
-	angular_momentum = func_42bb90(latest->angular_momentum, latest->angular_momentum_magnitude, 0.0f, 20000.0f);
+	velocity = unpack_vector(latest->velocity, latest->velocity_magnitude, 0.0f, 112.0f);
+	momentum = unpack_vector(latest->momentum, latest->momentum_magnitude, 0.0f, 80.0f);
+	angular_momentum = unpack_vector(latest->angular_momentum, latest->angular_momentum_magnitude, 0.0f, 20000.0f);
 	network_control->latest[0] = latest->throttle / 255.0f;
 	network_control->latest[1] = latest->steering / 127.0f;
 	network_control->latest[2] = latest->brake / 255.0f;

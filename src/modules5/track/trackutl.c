@@ -43,11 +43,11 @@ extern int get_object_3d_number_of_texture_transformations(object_3d_id_number i
 extern object_3d_id_number *get_object_3d_texture_transformation_ids(object_3d_id_number id);
 extern TEXTURE **get_object_3d_opaque_texture_list(TRACK_OBJECT_INSTANCE *instance, object_3d_id_number id, int *count);
 extern TEXTURE **get_object_3d_translucent_texture_list(TRACK_OBJECT_INSTANCE *instance, object_3d_id_number id, int *count);
-extern void func_441ef0(RGB_COLOUR colour);
-extern void func_442c60(object_3d_id_number database_id, TEXTURE *texture);
-extern void func_4431c0(TEXTURE_LIST *list, char *name, int offset);
-extern void func_4450f0(TEXTURE *texture);
-extern void func_445110(TEXTURE *texture);
+extern void set_object_3d_track_specular_colour(RGB_COLOUR colour);
+extern void get_object_3d_texture_has_small_palette(object_3d_id_number database_id, TEXTURE *texture);
+extern void report_texture_list_usage(TEXTURE_LIST *list, char *name, int offset);
+extern void set_vb_reflection_texture(TEXTURE *texture);
+extern void set_vb_specular_texture(TEXTURE *texture);
 
 void preload_texture_list(TEXTURE_LIST *list, char *name);
 void preload_track_textures(void);
@@ -83,15 +83,15 @@ TEXTURE *get_track_3d_texture_from_name(char *texture_name)
 // FUNCTION: 0x464b40
 void name_track_texture_lists(void)
 {
-	func_4431c0(track_data.horizon_textures, "HORIZON", 0);
-	func_4431c0(track_data.track_textures, "TRACK BASE", 0x400);
-	func_4431c0(track_data.track_objects_textures, "TRACK OBJECTS", 0x100);
-	func_4431c0(track_data.track_reflection_textures, "REFLECTION", 0);
-	func_4431c0(track_data.track_translucent_textures, "TRACK TRANSLUCENCIES", 0x8a0);
+	report_texture_list_usage(track_data.horizon_textures, "HORIZON", 0);
+	report_texture_list_usage(track_data.track_textures, "TRACK BASE", 0x400);
+	report_texture_list_usage(track_data.track_objects_textures, "TRACK OBJECTS", 0x100);
+	report_texture_list_usage(track_data.track_reflection_textures, "REFLECTION", 0);
+	report_texture_list_usage(track_data.track_translucent_textures, "TRACK TRANSLUCENCIES", 0x8a0);
 }
 
 // FUNCTION: 0x464bb0
-void func_464bb0(void *list)
+void track_texture_list_stub_464bb0(void *list)
 {
 }
 
@@ -214,13 +214,13 @@ void initialise_track_texture_lists(void)
 	{
 		TEXTURE *texture = get_object_3d_texture_ptr_from_id(specular_id);
 
-		func_445110(texture);
+		set_vb_specular_texture(texture);
 		add_texture_to_texture_list(track_data.track_textures, texture);
 	}
 	track_data.reflection_texture = get_track_3d_texture_from_name("TRACK_REFLECTION");
 	track_data.sun_reflection_flare_texture = get_track_3d_texture_from_name("SPECULAR_SPRITE");
 	if (track_data.reflection_texture)
-		func_4450f0(track_data.reflection_texture);
+		set_vb_reflection_texture(track_data.reflection_texture);
 	if (track_data.sun_reflection_flare_texture)
 		add_texture_to_texture_list(track_data.horizon_textures, track_data.sun_reflection_flare_texture);
 	if (track_data.reflection_texture)
@@ -351,7 +351,7 @@ void preload_texture_list(TEXTURE_LIST *list, char *name)
 		TEXTURE *texture = list->textures[count];
 		TEXTURE **address = &texture;		/* not used, but the original's registers need it */
 
-		func_442c60(track_data.database_id, texture);
+		get_object_3d_texture_has_small_palette(track_data.database_id, texture);
 	}
 }
 
@@ -381,7 +381,7 @@ void set_track_light_settings(ENV_3D *env)
 {
 	set_3d_ambient_light(env, track_data.light_ambient_colour, 1.0f);
 	set_3d_main_light_with_vector(env, track_data.light_diffuse_colour, 1.0f, (VECTOR4 *)&track_data.light_direction);
-	func_441ef0(track_data.light_specular_colour);
+	set_object_3d_track_specular_colour(track_data.light_specular_colour);
 	set_3d_active_environment(env);
 }
 

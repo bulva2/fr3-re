@@ -1,6 +1,6 @@
 /* Object 233: lists: where the next item goes, adding and removing items, fitting the list to its items.
-   \modules5\ui\ui_obj\list\list.c: file name from Total Immersion Racing; names are FR2's, except func_48d5b0,
-   copy_list_ui_object and func_48d710 (FR3 only, ours). */
+   \modules5\ui\ui_obj\list\list.c: file name from Total Immersion Racing; names are FR2's, except fit_list_to_items,
+   copy_list_ui_object and get_list_item (FR3 only, ours). */
 
 #include <float.h>
 #include <fontsys.h>
@@ -177,7 +177,7 @@ UI_OBJECT *add_to_pop_up_list(wchar_t *text, UI_OBJECT *obj, UI_OBJECT *next_ite
 		int lines;
 
 		x_size -= fn_get_ui_object_x_justify_offset[obj->type](obj) * x_size * 2.0f;
-		lines = func_48f710(text, x_size);
+		lines = get_text_line_count(text, x_size);
 		lines = lines > 1 ? lines : 1;
 		object_y_size = fn_get_ui_object_y_size[obj->type](obj);
 		y_size = get_font_height() * lines / object_y_size;
@@ -202,7 +202,7 @@ int count_number_of_list_items(UI_OBJECT *list)
 
 /* Makes the list as high as its items and keeps the items' sizes. */
 // FUNCTION: 0x48d5b0
-void func_48d5b0(UI_OBJECT *list)
+void fit_list_to_items(UI_OBJECT *list)
 {
 	UI_OBJECT *child;
 	float x_size;
@@ -252,7 +252,7 @@ void copy_list_ui_object(UI_OBJECT *obj, LIST_UI_OBJECT *new_list, UI_OBJECT *so
 
 /* The item with the given number, from 0. */
 // FUNCTION: 0x48d710
-UI_OBJECT *func_48d710(UI_OBJECT *list, int item)
+UI_OBJECT *get_list_item(UI_OBJECT *list, int item)
 {
 	int count = 0;
 	UI_OBJECT *child;

@@ -442,7 +442,7 @@ int calculate_save_game_memory_card_blocks_required(int save_type)
 }
 
 // FUNCTION: 0x4f8b10
-int func_4f8b10(void)
+int save_stub_4f8b10(void)
 {
 	return 1;
 }

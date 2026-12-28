@@ -99,7 +99,7 @@ extern PARTICLE_EMITTER *get_first_particle_emitter(void);
 extern VECTOR get_position_3d_view_position(VECTOR position);
 extern int is_3d_sphere_visible(VECTOR position, float radius);
 extern void vector_xyzw_interpolate_function(VECTOR *result, VECTOR *a, VECTOR *b, float interpolant);
-extern void *func_4699f0(int texture_slot);
+extern void *get_particle_texture_slot_texture(int texture_slot);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_vertex_format(int vertex_format);
@@ -108,7 +108,7 @@ extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_without_flush(int stage, void *texture);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void func_416a90(int a);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 
 void create_particle_buffers(void);
@@ -439,7 +439,7 @@ void draw_render_particles(void)
 	int drawn = 0;
 	float centre_x;
 
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(PARTICLE_VERTEX_FORMAT);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -615,7 +615,7 @@ void draw_render_particles(void)
 						draw_d3d_primitives(4, first * 6, (count - first) * 2);
 						first = count;
 					}
-					set_d3d_texture_without_flush(0, func_4699f0(particle->texture_slot));
+					set_d3d_texture_without_flush(0, get_particle_texture_slot_texture(particle->texture_slot));
 				}
 				count++;
 			}

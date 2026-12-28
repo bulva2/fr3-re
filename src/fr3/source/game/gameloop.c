@@ -33,7 +33,7 @@ extern int get_number_of_fixed_frame_rates(void);
 extern void set_game_delta_time(float delta_time);
 extern void game_delta_time_begin_frame(void);
 extern void game_delta_time_end_frame(void);
-extern void func_4f9580(void);
+extern void time_acceleration_stub_4f9580(void);
 extern unsigned long get_time_in_tenths_of_milliseconds(void);
 extern void update_asynchronous_file_system(int allow_new_file_load);
 extern void memory_card_begin_batch_processing();
@@ -43,10 +43,10 @@ extern void update_entities(int list_index);
 extern void update_object_fader_list(void);
 extern void update_car_model(int iteration);
 extern void update_multiplayer_catchup(void);
-extern int func_40f390(void);
-extern void func_41bd60(void);
-extern void func_41bd70(void);
-extern void func_41bd80(void);
+extern int get_loading_screen_displayed(void);
+extern void begin_graphics_frame(void);
+extern void end_graphics_frame(void);
+extern void flip_graphics_frame(void);
 extern void update_asynchronous_texture_graphic_system(void);
 extern void update_network_system(float time);
 extern void update_network_race_system(void);
@@ -60,8 +60,8 @@ extern void update_physics_pre_stage(int iteration);
 extern void update_rigid_bodies(int iteration, int number_of_iterations);
 extern int get_disable_all_physics_flag(void);
 extern void collision_check_rigid_body_and_obstacle_entities(void);
-extern void func_506790(void);
-extern void func_5151e0(float delta_time);
+extern void check_cars_with_bonuses(void);
+extern void update_application_effects(float delta_time);
 extern void update_hud(void);
 extern void gameflow_manager(void);
 
@@ -79,7 +79,7 @@ void end_gameloop(void);
 void game_inner_loop(int update_visual, int update_entity);
 int gameloop_get_rigid_body_iterations(void);
 void update_ingame_once_per_frame(void);
-void func_49a850(void);
+void gameloop_stub_49a850(void);
 
 // FUNCTION: 0x49a500
 void start_gameloop(void)
@@ -118,13 +118,13 @@ void gameloop(void)
 		{
 			int iterations;
 
-			if (func_40f390())
+			if (get_loading_screen_displayed())
 			{
 #line 234 "\fr3\source\game\gameloop.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Automatic screen update function prohibited at this point");
 			}
-			func_41bd60();
+			begin_graphics_frame();
 			update_network_race_system();
 			reset_fixed_frame_rate_index();
 			iterations = data_59178c * get_time_acceleration_loop_iterations();
@@ -141,7 +141,7 @@ void gameloop(void)
 			}
 			update_entities(ENTITY_SUB_TYPE_UPDATE_SOUND_EFFECT);
 			update_car_sounds();
-			func_41bd70();
+			end_graphics_frame();
 			end_gameloop();
 		}
 	}
@@ -150,7 +150,7 @@ void gameloop(void)
 // FUNCTION: 0x49a650
 void begin_gameloop(void)
 {
-	func_49a850();
+	gameloop_stub_49a850();
 	update_network_system(frame_time);
 	gameloop_reset_flag = 0;
 }
@@ -158,7 +158,7 @@ void begin_gameloop(void)
 // FUNCTION: 0x49a670
 void end_gameloop(void)
 {
-	func_41bd80();
+	flip_graphics_frame();
 	game_delta_time_begin_frame();
 }
 
@@ -194,11 +194,11 @@ void game_inner_loop(int update_visual, int update_entity)
 			update_entities(ENTITY_SUB_TYPE_UPDATE_OBSTACLE);
 			collision_check_rigid_body_and_obstacle_entities();
 			update_entities(ENTITY_SUB_TYPE_UPDATE_BONUS);
-			func_506790();
+			check_cars_with_bonuses();
 		}
 		update_object_fader_list();
 		update_hud();
-		func_5151e0(game_delta_time);
+		update_application_effects(game_delta_time);
 		if (get_gameflow_race_state() != RACE_STATE_TYPE_PAUSED)
 			update_ingame_once_per_frame();
 	}
@@ -213,7 +213,7 @@ void game_inner_loop(int update_visual, int update_entity)
 	if (update_entity == 1)
 		update_entities(ENTITY_SUB_TYPE_UPDATE_SOUND_EFFECT);
 	if (update_entity)
-		func_4f9580();
+		time_acceleration_stub_4f9580();
 }
 
 // FUNCTION: 0x49a7b0
@@ -256,12 +256,12 @@ void update_ingame_once_per_frame(void)
 }
 
 // FUNCTION: 0x49a840
-void func_49a840(int x)
+void set_gameloop_iteration_scale(int x)
 {
 	data_59178c = x;
 }
 
 // FUNCTION: 0x49a850
-void func_49a850(void)
+void gameloop_stub_49a850(void)
 {
 }

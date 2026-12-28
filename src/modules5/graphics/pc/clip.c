@@ -20,7 +20,7 @@ extern UI_VIEWPORT ui_viewport;
 
 extern void set_ui_viewport_with_offset(float x1, float y1, float x2, float y2, float x_offset, float y_offset);
 extern int get_ui_viewport_outcode(float x, float y);
-extern void func_425940(float hither, float yonder, float zbuffer_zmin, float zbuffer_zmax);
+extern void set_depth_buffer_range(float hither, float yonder, float zbuffer_zmin, float zbuffer_zmax);
 
 /* Indexed by the sign of a distance to the edge: -1 is outside. */
 extern int left_clip_bit_array[2];
@@ -79,7 +79,7 @@ void set_3d_clip_extents(float yonder, float hither, float xmin, float ymin, flo
 	clip_yonder_reciprocal = 1.0f / yonder;
 	clip_hither_reciprocal = 1.0f / hither;
 	set_ui_viewport_with_offset(xmin, ymin, xmax, ymax, zbuffer_zmin, zbuffer_zmax);
-	func_425940(hither, yonder, zbuffer_zmin, zbuffer_zmax);
+	set_depth_buffer_range(hither, yonder, zbuffer_zmin, zbuffer_zmax);
 }
 
 // FUNCTION: 0x40f5c0

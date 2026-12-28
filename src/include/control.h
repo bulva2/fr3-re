@@ -101,11 +101,11 @@ extern CONTROL_OBJECT *mouse_control_object[NUM_MOUSE_SLOTS];
 extern CONTROL_OBJECT *keys_control_object[MAX_INPUT_PLAYERS][NUM_KEY_SLOTS];
 extern CONTROL_OBJECT *joystick_control_object[MAX_INPUT_PLAYERS][NUM_JOYSTICK_SLOTS];
 
-extern void func_47a970(void);
+extern void initialise_event_system(void);
 extern void notify_keyboard_event(int player, EVENT_TYPE event_type, int key, int modifiers, int down);
 extern void notify_mouse_event(MOUSE_CONTROL index, EVENT_TYPE event_type);
 extern void notify_joystick_event(int player, int index, EVENT_TYPE event_type, float value);
-extern void func_47bc60(int enabled);
+extern void set_events_enabled(int enabled);
 
 /* control.c */
 extern int control_objects_changed;
@@ -114,7 +114,7 @@ extern CONTROL_OBJECT *create_control_object(int action_name_tag, CONTROL_TYPE c
 	int player);
 extern void set_control_event(CONTROL_OBJECT *control, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function, int custom_data);
 extern void clear_input_events(void);
-extern void func_479b50(void);
-extern void func_47a230(void);
+extern void initialise_control_object_system(void);
+extern void deinitialise_control_object_system(void);
 
 #endif

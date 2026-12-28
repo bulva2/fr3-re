@@ -16,27 +16,27 @@
 #define CAMERA_POSITION_STEP 0.0025f
 #define MAX_POSITION_SUB_OBJECTS 128
 
-extern void func_4e48a0(ENTITY *director, char *filename);
-extern void func_4e4810(ENTITY *director, char *filename);
+extern void load_director_viewports(ENTITY *director, char *filename);
+extern void load_director_cameras(ENTITY *director, char *filename);
 extern void create_director_object_cameras(ENTITY *director, int object, int a, int b);
-extern ENTITY *func_4e5040(ENTITY *director);
+extern ENTITY *get_director_default_subject(ENTITY *director);
 extern int get_misc_3d_database_id(void);
 extern int get_object_3d_id_from_name(int object, char *name);
 extern int get_3d_scene_cameras_covering_point(int object, int a, VECTOR *position, int *sub_objects, int max_sub_objects);
 extern int calc_current_vertex(float interpolant, int a);
 extern void get_position_on_centre_line_from_param(float interpolant, int index, VECTOR *position);
-extern int func_4d6250(ENTITY *camera, int *sub_objects, int number_of_sub_objects);
+extern int get_camera_covers_sub_objects(ENTITY *camera, int *sub_objects, int number_of_sub_objects);
 
 void create_director_sound_listener(ENTITY *director);
-void func_4e3ed0(ENTITY *director);
+void initialise_director_data(ENTITY *director);
 void create_director_cameras(ENTITY *director, int type);
 void initialise_director_cameras(ENTITY *director);
-void func_4e4040(ENTITY *director);
-void func_4e40e0(ENTITY *director, float interpolant, int *sub_objects, int number_of_sub_objects);
-void func_4e4180(ENTITY *director);
-void func_4e4250(ENTITY *director);
+void initialise_track_camera_coverage(ENTITY *director);
+void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolant, int *sub_objects, int number_of_sub_objects);
+void initialise_director_camera_order(ENTITY *director);
+void create_director_relay_timer(ENTITY *director);
 void create_director_timer(ENTITY *director);
-void func_4e42c0(ENTITY *director);
+void destroy_director_relay_timer(ENTITY *director);
 void destroy_director_timer(ENTITY *director);
 
 // FUNCTION: 0x4e3d50
@@ -61,13 +61,13 @@ void initialise_director_entity(ENTITY *director, int player_index, int type)
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_time = 0.0f;
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_time_length = 0.0f;
 	if (type == 1)
-		func_4e48a0(director, "cameras\\ca_vport");
+		load_director_viewports(director, "cameras\\ca_vport");
 	activate_director(director);
 	create_director_sound_listener(director);
-	func_4e3ed0(director);
+	initialise_director_data(director);
 	create_director_cameras(director, type);
 	initialise_director_cameras(director);
-	func_4e4250(director);
+	create_director_relay_timer(director);
 	update_director_shake(director, 1.0f);
 }
 
@@ -79,7 +79,7 @@ void create_director_sound_listener(ENTITY *director)
 }
 
 // FUNCTION: 0x4e3ed0
-void func_4e3ed0(ENTITY *director)
+void initialise_director_data(ENTITY *director)
 {
 	((DIRECTOR_ENTITY *)director->data)->data_10c = 0;
 	((DIRECTOR_ENTITY *)director->data)->data_68 = 1;
@@ -94,7 +94,7 @@ void create_director_cameras(ENTITY *director, int type)
 
 	if (type == 1)
 	{
-		func_4e4810(director, "cameras\\cameras");
+		load_director_cameras(director, "cameras\\cameras");
 		create_director_object_cameras(director, get_track_objects_id(), 2, 15);
 		create_director_object_cameras(director, get_object_3d_id_from_name(get_misc_3d_database_id(), "GENERIC_CAR"), 1, 14);
 	}
@@ -113,8 +113,8 @@ void initialise_director_cameras(ENTITY *director)
 	((DIRECTOR_ENTITY *)director->data)->data_94 = 5.0f;
 	((DIRECTOR_ENTITY *)director->data)->data_a4 = 100.0f;
 	((DIRECTOR_ENTITY *)director->data)->data_a8 = 3.6f;
-	func_4e4040(director);
-	func_4e4180(director);
+	initialise_track_camera_coverage(director);
+	initialise_director_camera_order(director);
 	count = 0;
 	camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 	while (camera)
@@ -130,7 +130,7 @@ void initialise_director_cameras(ENTITY *director)
 
 /* Walks the track and gives every track camera the stretch where its sub-object is close. */
 // FUNCTION: 0x4e4040
-void func_4e4040(ENTITY *director)
+void initialise_track_camera_coverage(ENTITY *director)
 {
 	int object = get_track_objects_id();
 	float interpolant = 0.0f;
@@ -143,7 +143,7 @@ void func_4e4040(ENTITY *director)
 		int index = calc_current_vertex(interpolant, 0);
 
 		get_position_on_centre_line_from_param(interpolant, index, &position);
-		func_4e40e0(director, interpolant, sub_objects,
+		set_track_camera_coverage_at_interpolant(director, interpolant, sub_objects,
 			get_3d_scene_cameras_covering_point(object, -1, &position, sub_objects, MAX_POSITION_SUB_OBJECTS));
 		next = interpolant + CAMERA_POSITION_STEP;
 		if (interpolant == 1.0f)
@@ -153,7 +153,7 @@ void func_4e4040(ENTITY *director)
 }
 
 // FUNCTION: 0x4e40e0
-void func_4e40e0(ENTITY *director, float interpolant, int *sub_objects, int number_of_sub_objects)
+void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolant, int *sub_objects, int number_of_sub_objects)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 
@@ -167,7 +167,7 @@ void func_4e40e0(ENTITY *director, float interpolant, int *sub_objects, int numb
 
 			if (sub_object)
 			{
-				if (func_4d6250(camera, sub_objects, number_of_sub_objects) == 1)
+				if (get_camera_covers_sub_objects(camera, sub_objects, number_of_sub_objects) == 1)
 					set_camera_coverage_start(camera, interpolant);
 				else
 					set_camera_coverage_stop(camera, interpolant);
@@ -178,7 +178,7 @@ void func_4e40e0(ENTITY *director, float interpolant, int *sub_objects, int numb
 }
 
 // FUNCTION: 0x4e4180
-void func_4e4180(ENTITY *director)
+void initialise_director_camera_order(ENTITY *director)
 {
 	((DIRECTOR_ENTITY *)director->data)->data_ac[0] = 0;
 	((DIRECTOR_ENTITY *)director->data)->data_ac[6] = 1;
@@ -198,7 +198,7 @@ void func_4e4180(ENTITY *director)
 }
 
 // FUNCTION: 0x4e4250
-void func_4e4250(ENTITY *director)
+void create_director_relay_timer(ENTITY *director)
 {
 	if (get_gameflow_gameplay_type() == 3)
 		create_director_timer(director);
@@ -218,11 +218,11 @@ void create_director_timer(ENTITY *director)
 // FUNCTION: 0x4e42b0
 void deinitialise_director_entity(ENTITY *director)
 {
-	func_4e42c0(director);
+	destroy_director_relay_timer(director);
 }
 
 // FUNCTION: 0x4e42c0
-void func_4e42c0(ENTITY *director)
+void destroy_director_relay_timer(ENTITY *director)
 {
 	if (get_gameflow_gameplay_type() == 3)
 		destroy_director_timer(director);
@@ -236,13 +236,13 @@ void destroy_director_timer(ENTITY *director)
 }
 
 // FUNCTION: 0x4e4310
-void func_4e4310(ENTITY *director, ENTITY *camera, int data)
+void initialise_director_active_camera(ENTITY *director, ENTITY *camera, int data)
 {
 	ENTITY *active;
 	int group;
 
 	unlink_entity_children(director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-	func_4e5ff0(director, camera);
+	activate_director_secondary_camera(director, camera);
 	insert_entity_into_parents_child_list(camera, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE, director, 0);
 	active = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
@@ -263,18 +263,18 @@ void func_4e4310(ENTITY *director, ENTITY *camera, int data)
 }
 
 // FUNCTION: 0x4e43f0
-void func_4e43f0(ENTITY *director)
+void initialise_director_subject(ENTITY *director)
 {
 	int active = ((DIRECTOR_ENTITY *)director->data)->active;
 
 	if (active == 1)
 	{
-		ENTITY *subject = func_4e4e30(director);
+		ENTITY *subject = get_director_player_car(director);
 
 		if (!subject)
-			subject = func_4e5040(director);
+			subject = get_director_default_subject(director);
 		if (subject)
-			func_4e4ee0(director, subject);
+			set_director_subject(director, subject);
 	}
 	else
 		unlink_entity_children(director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);

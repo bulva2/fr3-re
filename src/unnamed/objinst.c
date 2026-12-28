@@ -32,19 +32,19 @@ OBJECT_INSTANCE object_instances[MAX_OBJECT_INSTANCES];
 int number_of_object_instances;
 
 // FUNCTION: 0x43f410
-void func_43f410(void)
+void initialise_3d_object_instance_pool(void)
 {
 	number_of_object_instances = 0;
 }
 
 // FUNCTION: 0x43f420
-void func_43f420(void)
+void reset_3d_object_instance_pool(void)
 {
 	number_of_object_instances = 0;
 }
 
 // FUNCTION: 0x43f430
-OBJECT_INSTANCE *func_43f430(int object)
+OBJECT_INSTANCE *create_temporary_3d_object_instance(int object)
 {
 	OBJECT_INSTANCE *instance = 0;
 

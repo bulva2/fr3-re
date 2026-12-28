@@ -174,7 +174,7 @@ int quadtree_total_nodes = 0;
 MEMORY_POOL quadtree_memory_pool;
 
 // FUNCTION: 0x463300
-void func_463300(void)
+void initialise_track_quadtree_system(void)
 {
 	quadtree_memory_pool = create_memory_pool("Track Quadtree Memory");
 	quadtree_total_memory = 0;

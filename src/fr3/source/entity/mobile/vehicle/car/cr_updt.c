@@ -144,9 +144,9 @@ void update_car_boost_flames(ENTITY *car_en);
 void update_network_car_steering(ENTITY *car_en);
 void update_network_car_brake(ENTITY *car_en);
 void update_network_car_accelerator(ENTITY *car_en);
-void func_4e0ca0(ENTITY *car_en);
-void func_4e0cf0(ENTITY *car_en);
-void func_4e0d40(ENTITY *car_en);
+void disable_network_car(ENTITY *car_en);
+void enable_network_car(ENTITY *car_en);
+void network_car_fade_in_finished(ENTITY *car_en);
 
 // FUNCTION: 0x4dfef0
 void update_car_entity_fn(ENTITY *en)
@@ -216,12 +216,12 @@ void update_car_entity_fn(ENTITY *en)
 			if (*(float *)&raw->data_128 >= 2.0f)
 			{
 				if (control->model->engine_running)
-					func_4e0ca0(en);
+					disable_network_car(en);
 			}
 			else
 			{
 				if (!control->model->engine_running && get_gameflow_race_state() == 3)
-					func_4e0cf0(en);
+					enable_network_car(en);
 				correction = &raw->network_position_correction;
 				if (vector_xyz_sqr_magnitude(correction) < 0.01f)
 				{
@@ -290,7 +290,7 @@ void update_car_entity_fn(ENTITY *en)
 }
 
 // FUNCTION: 0x4e03e0
-void func_4e03e0(void)
+void overload_car_update_functions(void)
 {
 	fn_update_entity[ENTITY_TYPE_CAR] = update_car_entity_fn;
 }
@@ -539,7 +539,7 @@ void update_network_car_accelerator(ENTITY *car_en)
 
 /* stops a car whose machine is silent, and fades it out */
 // FUNCTION: 0x4e0ca0
-void func_4e0ca0(ENTITY *car_en)
+void disable_network_car(ENTITY *car_en)
 {
 	CAR_MODEL_CONTROL *control = CAR_CONTROL_DATA(car_en);
 
@@ -549,14 +549,14 @@ void func_4e0ca0(ENTITY *car_en)
 }
 
 // FUNCTION: 0x4e0cf0
-void func_4e0cf0(ENTITY *car_en)
+void enable_network_car(ENTITY *car_en)
 {
 	set_rigid_body_active(CAR_CONTROL_DATA(car_en)->model, 1);
-	assign_object_fader(car_en, 2, 1.0f, 1.0f, 0.5f, 1.0f, func_4e0d40, car_en);
+	assign_object_fader(car_en, 2, 1.0f, 1.0f, 0.5f, 1.0f, network_car_fade_in_finished, car_en);
 }
 
 // FUNCTION: 0x4e0d40
-void func_4e0d40(ENTITY *car_en)
+void network_car_fade_in_finished(ENTITY *car_en)
 {
 	CAR_DATA(car_en)->translucency = 1.0f;
 	set_application_car_object_translucency_value(car_en, 0, 1.0f);

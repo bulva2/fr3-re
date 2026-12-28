@@ -45,7 +45,7 @@ extern void set_current_driver_profile_index(int index);
 extern void unload_frontend_sounds(void);
 extern void load_frontend_sounds(void);
 extern void notify_gameplay_entity_to_end_race(void);
-extern void func_4ebca0(ENTITY *session, int a, int b);
+extern void set_session_directors_tv_mode(ENTITY *session, int a, int b);
 extern int get_ui_error_screen_drawable(void);
 extern void hide_ui_error_screen(void);
 extern void set_texture_graphic_current_usage(int x);
@@ -197,7 +197,7 @@ void start_attract_mode(int race_state)
 	initialise_next_race_setup();
 	initialise_race_components(0);
 	session = get_session_entity();
-	func_4ebca0(session, 1, 0);
+	set_session_directors_tv_mode(session, 1, 0);
 	director = fn_get_entity_first_child[session->type][LIST_TYPE_DIRECTOR](session, LIST_TYPE_DIRECTOR);
 	unlink_entity_children(director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 	insert_entity_into_parents_child_list(fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR),

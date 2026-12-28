@@ -3,7 +3,7 @@
 extern void overload_mobile_list_functions(int a);
 
 // FUNCTION: 0x4d2660
-void func_4d2660(int a)
+void overload_mobile_entity_list_functions(int a)
 {
 	overload_mobile_list_functions(a);
 }

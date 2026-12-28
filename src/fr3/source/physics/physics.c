@@ -127,8 +127,8 @@ extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern int validate_object_3d_id_number(object_3d_id_number id);
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);
-extern INSTANCE_3D *func_4f7a20(int pool, object_3d_id_number id);	/* get an instance of an object ... */
-extern void func_4f7a30(int pool, INSTANCE_3D *instance);	/* and give it back */
+extern INSTANCE_3D *construct_game_3d_object(int pool, object_3d_id_number id);	/* get an instance of an object ... */
+extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);	/* and give it back */
 extern void *create_3d_ground_elevation_cache(MEMORY_POOL pool);
 extern void destroy_3d_ground_elevation_cache(MEMORY_POOL pool, void *terrain_cache);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
@@ -316,7 +316,7 @@ void deinitialise_rigid_body_system(void)
 }
 
 // FUNCTION: 0x4fa0c0
-void func_4fa0c0(void)
+void enable_all_physics(void)
 {
 	set_disable_all_physics_flag(0);
 }
@@ -571,7 +571,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 						set_error_location(__FILE__, __LINE__, 0);
 						error_printf("Sub object %s can't be found by the physics system. Trying to build car %s", car_hub_names[wheel_loop], new_rb->name);
 					}
-					inst3d = func_4f7a20(PHYSICS_POOL, physics_data->object_id);
+					inst3d = construct_game_3d_object(PHYSICS_POOL, physics_data->object_id);
 					search.search_object = inst3d;
 					search.sub_object_id = sub_index;
 					search.search_depth = 0;
@@ -602,7 +602,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 							new_rb->collision_points[wheel_loop].position[depth_loop]);
 						new_rb->collision_points[wheel_loop].wheel_data->original_position.w = 0.0f;
 					}
-					func_4f7a30(PHYSICS_POOL, inst3d);
+					destruct_game_3d_object(PHYSICS_POOL, inst3d);
 				}
 			}
 			/* the right wheels mirror the left ones */
@@ -2489,7 +2489,7 @@ void set_rigid_body_active(RIGID_BODY *rb, int flag)
 }
 
 // FUNCTION: 0x501920
-void func_501920(RIGID_BODY *rb, int flag)
+void set_rigid_body_unread_flag(RIGID_BODY *rb, int flag)
 {
 	rb->data_3 = flag;
 }

@@ -18,7 +18,7 @@ extern object_3d_id_number get_object_3d_texture_transform_id_from_name(object_3
 extern object_3d_id_number get_object_3d_boundary_type_id_from_name(object_3d_id_number id, char *name);
 extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);
 extern TRACK_BOUNDARY_LINE *get_object_3d_boundary_lines(object_3d_id_number id);
-extern void func_463300(void);
+extern void initialise_track_quadtree_system(void);
 
 void add_track_boundary_type(TRACK_BOUNDARY_TYPES type, char *name);
 void add_track_texture_transform(TRACK_TEXTURE_TRANSFORM_TYPES type, char *name);
@@ -124,7 +124,7 @@ void initialise_track_system(char *base_directory, float far_distance)
 	track_data.shadow_texture_id = INVALID_OBJECT_3D_ID;
 	track_data.headlight_texture_id = INVALID_OBJECT_3D_ID;
 	track_data.sun_flare_type = -1;
-	func_463300();
+	initialise_track_quadtree_system();
 	track_system_initialised = 1;
 }
 

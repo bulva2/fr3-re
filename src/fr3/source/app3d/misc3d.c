@@ -26,7 +26,7 @@ extern void set_track_insert_tyremark_function(void (*function)(void *object));
 extern void set_track_camera_light_flare_type(int x);
 extern void set_snow_texture(TEXTURE *texture);
 extern void set_spark_texture(TEXTURE *texture);
-extern void func_46ca40(TEXTURE *texture);
+extern void set_leaf_texture(TEXTURE *texture);
 extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
 extern void insert_sector_tyremarks(void *object);
 extern void set_track_map_track_texture(TEXTURE *texture);
@@ -67,15 +67,15 @@ void load_misc_3d_database(void)
 #line 78 "\fr3\source\app3d\misc3d.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to load a 3d misc database, there is already one loaded");
 	}
-	func_443550(1);
+	set_vb_unread_value(1);
 	misc_3d_database_id = load_object_3d_database(get_game_memory_pool(MISC_3D_MEMORY_POOL), "3ddata\\misc");
-	func_443550(0);
+	set_vb_unread_value(0);
 	misc_generic_car_id = get_object_3d_id_from_name(misc_3d_database_id, "GENERIC_CAR");
 	blur_texture = 0;
 	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "BLURMASK");
 	if (OBJECT_3D_ID_VALID(id))
 		blur_texture = get_object_3d_texture_ptr_from_id(id);
-	func_515d60(blur_texture);
+	set_application_unread_texture(blur_texture);
 	misc_shadow_texture_id = get_object_3d_texture_id_from_name(misc_3d_database_id, "SHADOW");
 	misc_environment_texture_id = get_object_3d_texture_id_from_name(misc_3d_database_id, "ENVIRO_3");
 	misc_headlight_texture_id = get_object_3d_texture_id_from_name(misc_3d_database_id, "HEADS_ON_GROUND");
@@ -136,7 +136,7 @@ void load_misc_3d_database(void)
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find leaf texture in the misc 3d export");
 	}
 	else
-		func_46ca40(texture);
+		set_leaf_texture(texture);
 	initialise_misc_3d_icons();
 }
 

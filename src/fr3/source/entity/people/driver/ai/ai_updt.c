@@ -11,8 +11,8 @@
 extern void update_driver_inputs_to_car(ENTITY *car_en, AI_ACTION *action);
 extern void limit_acceleration_of_slipping_wheels(ENTITY *car_en, AI_ACTION *action);
 extern void steer_against_slide(ENTITY *car_en, AI_ACTION *action);
-extern void func_4ea920(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void func_4eab80(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern void update_relay_car_behaviour(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
+extern void block_overtaking_car(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 
 void combine_and_finalise_ai_input(ENTITY *car_en, AI_ACTION *actions);
@@ -28,9 +28,9 @@ void race_ai_car(ENTITY *driver_en)
 	initialise_ai_action(&action);
 	ai_generate_intention(car_en, &perceptions, &action);
 	if (get_gameflow_gameplay_type() == GAME_TYPE_OVERTAKE)
-		func_4eab80(car_en, &perceptions, &action);
+		block_overtaking_car(car_en, &perceptions, &action);
 	else if (get_gameflow_gameplay_type() == GAME_TYPE_RELAY)
-		func_4ea920(car_en, &perceptions, &action);
+		update_relay_car_behaviour(car_en, &perceptions, &action);
 	combine_and_finalise_ai_input(car_en, &action);
 	update_driver_inputs_to_car(car_en, &action);
 }

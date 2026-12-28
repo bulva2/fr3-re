@@ -174,17 +174,17 @@ extern APPLICATION_RENDER_SETTINGS application_render_setting_table[MAX_PLAYERS]
 extern void initialise_application_3d_system(void);
 extern void deinitialise_application_3d_system(void);
 extern void update_application_dynamic_objects(float delta_time);
-extern void func_5151a0(void);
-extern void func_5151d0(void);
+extern void initialise_application_effects(void);
+extern void deinitialise_application_effects(void);
 extern void insert_car_object_into_application(struct ENTITY *en, INSTANCE_3D *instance, int cockpit_instance);
 extern void insert_misc_object_into_application(INSTANCE_3D *instance);
 extern void set_application_car_objects_translucency(int player_index);
-extern void func_515610(APPLICATION_RENDER_SETTINGS *render_info);
+extern void assign_car_shadow_textures(APPLICATION_RENDER_SETTINGS *render_info);
 extern void update_render_target_system(void);
 extern void draw_application_create_car_lists(void);
 extern void process_shadows(void);
 extern void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render_info, int viewcone_approx);
-extern void func_5163f0(APPLICATION_RENDER_SETTINGS *render_info);
+extern void scan_misc_object_sectors(APPLICATION_RENDER_SETTINGS *render_info);
 extern void set_application_car_object_translucency_value(struct ENTITY *en, int player_index, float translucency);
 
 #endif

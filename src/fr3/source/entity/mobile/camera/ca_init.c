@@ -13,8 +13,8 @@
 
 extern void set_driver_profile_default_camera(int player_index, int camera_group);
 extern void set_camera_viewport(ENTITY *camera, CAMERA_VIEWPORT *viewport);
-extern VECTOR func_4d5220(ENTITY *camera);
-extern void func_4d5810(ENTITY *camera);
+extern VECTOR get_camera_focus_position(ENTITY *camera);
+extern void initialise_camera_blend(ENTITY *camera);
 extern void reinitialise_mounting_entity(ENTITY *en);
 
 void initialise_camera_times(ENTITY *en);
@@ -335,7 +335,7 @@ void initialise_camera_position(ENTITY *en)
 
 		((CAMERA_ENTITY *)en->data)->viewpoint.position = position;
 	}
-	((CAMERA_ENTITY *)en->data)->data_114 = func_4d5220(en);
+	((CAMERA_ENTITY *)en->data)->data_114 = get_camera_focus_position(en);
 	shake = ((CAMERA_ENTITY *)en->data)->shake;
 	if (shake)
 		initialise_camera_shake(en);
@@ -395,7 +395,7 @@ void initialise_camera_data_ec(ENTITY *en)
 	data[3] = 0.0f;
 	data[4] = 0.0f;
 	data[0] = 1.0f;
-	func_4d5810(en);
+	initialise_camera_blend(en);
 }
 
 // FUNCTION: 0x4d35d0
@@ -414,7 +414,7 @@ void initialise_camera_data_f0(ENTITY *en)
 			VECTOR velocity = ((CAR_ENTITY *)subject->data)->velocity;
 
 			((CAMERA_ENTITY *)en->data)->velocity = velocity;
-			((CAMERA_ENTITY *)en->data)->data_114 = func_4d5220(en);
+			((CAMERA_ENTITY *)en->data)->data_114 = get_camera_focus_position(en);
 		}
 	}
 }

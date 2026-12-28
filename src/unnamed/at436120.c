@@ -9,32 +9,32 @@
 
 int data_58f688 = 0;
 extern void initialise_3d_clip_system(void);
-extern void func_43f410(void);
+extern void initialise_3d_object_instance_pool(void);
 extern void initialise_3d_lights(void);
 extern void initialise_3d_special_effects_system(void);
 extern void initialise_boost_effect(void);
 extern void release_vertex_shaders(void);
 extern void deinitialise_3d_special_effects_system(void);
-void func_436170(void);
+void deinitialise_3d_system(void);
 
 // FUNCTION: 0x436120
-void func_436120(void)
+void initialise_3d_system(void)
 {
 	initialise_3d_clip_system();
 	initialise_3d_lines();
 	initialise_3d_render_list_system();
-	func_43f410();
+	initialise_3d_object_instance_pool();
 	initialise_3d_lights();
 	initialise_fullscreen_effects();
 	initialise_3d_special_effects_system();
 	initialise_speed_streaks();
 	initialise_boost_effect();
 	data_58f688 = 1;
-	add_shutdown_function(func_436170);
+	add_shutdown_function(deinitialise_3d_system);
 }
 
 // FUNCTION: 0x436170
-void func_436170(void)
+void deinitialise_3d_system(void)
 {
 	deinitialise_3d_lines();
 	release_vertex_shaders();
@@ -43,7 +43,7 @@ void func_436170(void)
 }
 
 // FUNCTION: 0x436190
-int func_436190(void)
+int get_3d_system_initialised(void)
 {
 	return data_58f688;
 }

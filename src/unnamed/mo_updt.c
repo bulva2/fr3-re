@@ -74,7 +74,7 @@ extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern VECTOR func_4e50e0(ENTITY *subject);
+extern VECTOR get_director_subject_position(ENTITY *subject);
 extern LINKED_LIST *get_rigid_body_list(int list);
 extern int collision_check_sphere_with_rigid_body(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *position);
 
@@ -85,13 +85,13 @@ void update_mounting_artist_position(ENTITY *mounting_en);
 void update_mounting_programmed_position(ENTITY *mounting_en);
 void update_mounting_shake(ENTITY *mounting_en);
 void set_mounting_shake_target(ENTITY *mounting_en);
-VECTOR func_4d7c60(ENTITY *mounting_en);
-VECTOR func_4d7c90(ENTITY *mounting_en);
-VECTOR func_4d7cc0(ENTITY *mounting_en);
-VECTOR func_4d7cf0(ENTITY *mounting_en);
-VECTOR func_4d7e10(ENTITY *mounting_en);
-VECTOR func_4d7e40(ENTITY *mounting_en);
-VECTOR func_4d7eb0(ENTITY *mounting_en);
+VECTOR get_updated_mounting_bound_position(ENTITY *mounting_en);
+VECTOR get_updated_mounting_follow_position(ENTITY *mounting_en);
+VECTOR get_updated_mounting_transition_position(ENTITY *mounting_en);
+VECTOR get_updated_mounting_track_position(ENTITY *mounting_en);
+VECTOR get_updated_mounting_side_position(ENTITY *mounting_en);
+VECTOR get_updated_mounting_previous_camera_position(ENTITY *mounting_en);
+VECTOR get_updated_mounting_swing_position(ENTITY *mounting_en);
 int update_mounting_collision_with_barriers(ENTITY *mounting_en, VECTOR *desired_mounting_position);
 void update_mounting_collision_with_cars(ENTITY *mounting_en, VECTOR *desired_mounting_position);
 void update_mounting_collision_with_car(int player_index, RIGID_BODY *rb, VECTOR *position);
@@ -233,31 +233,31 @@ void update_mounting_programmed_position(ENTITY *mounting_en)
 		case 3:
 		case 4:
 		case 12:
-			position = func_4d7c60(mounting_en);
+			position = get_updated_mounting_bound_position(mounting_en);
 			break;
 		case 5:
-			position = func_4d7c90(mounting_en);
+			position = get_updated_mounting_follow_position(mounting_en);
 			break;
 		case 7:
-			position = func_4d7cc0(mounting_en);
+			position = get_updated_mounting_transition_position(mounting_en);
 			break;
 		case 8:
-			position = func_4d7cf0(mounting_en);
+			position = get_updated_mounting_track_position(mounting_en);
 			break;
 		case 10:
-			position = func_4d7e10(mounting_en);
+			position = get_updated_mounting_side_position(mounting_en);
 			break;
 		case 11:
-			position = func_4d7e40(mounting_en);
+			position = get_updated_mounting_previous_camera_position(mounting_en);
 			break;
 		case 13:
-			position = func_4d7eb0(mounting_en);
+			position = get_updated_mounting_swing_position(mounting_en);
 			break;
 		default:
 		{
 			VECTOR offset;
 
-			position = func_4e50e0(target_en);
+			position = get_director_subject_position(target_en);
 			offset = get_mounting_offset(mounting_en);
 			position.x = position.x + offset.x;
 			position.y = position.y + offset.y;
@@ -342,7 +342,7 @@ void set_mounting_shake_target(ENTITY *mounting_en)
 }
 
 // FUNCTION: 0x4d7c60
-VECTOR func_4d7c60(ENTITY *mounting_en)
+VECTOR get_updated_mounting_bound_position(ENTITY *mounting_en)
 {
 	VECTOR position = get_mounting_bound_position(mounting_en);
 
@@ -350,7 +350,7 @@ VECTOR func_4d7c60(ENTITY *mounting_en)
 }
 
 // FUNCTION: 0x4d7c90
-VECTOR func_4d7c90(ENTITY *mounting_en)
+VECTOR get_updated_mounting_follow_position(ENTITY *mounting_en)
 {
 	VECTOR position = get_mounting_follow_position(mounting_en);
 
@@ -358,7 +358,7 @@ VECTOR func_4d7c90(ENTITY *mounting_en)
 }
 
 // FUNCTION: 0x4d7cc0
-VECTOR func_4d7cc0(ENTITY *mounting_en)
+VECTOR get_updated_mounting_transition_position(ENTITY *mounting_en)
 {
 	VECTOR position = get_mounting_transition_position(mounting_en);
 
@@ -366,7 +366,7 @@ VECTOR func_4d7cc0(ENTITY *mounting_en)
 }
 
 // FUNCTION: 0x4d7cf0
-VECTOR func_4d7cf0(ENTITY *mounting_en)
+VECTOR get_updated_mounting_track_position(ENTITY *mounting_en)
 {
 	VECTOR position;
 	ENTITY *camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
@@ -404,7 +404,7 @@ VECTOR func_4d7cf0(ENTITY *mounting_en)
 }
 
 // FUNCTION: 0x4d7e10
-VECTOR func_4d7e10(ENTITY *mounting_en)
+VECTOR get_updated_mounting_side_position(ENTITY *mounting_en)
 {
 	VECTOR position = get_mounting_side_position(mounting_en);
 
@@ -412,7 +412,7 @@ VECTOR func_4d7e10(ENTITY *mounting_en)
 }
 
 // FUNCTION: 0x4d7e40
-VECTOR func_4d7e40(ENTITY *mounting_en)
+VECTOR get_updated_mounting_previous_camera_position(ENTITY *mounting_en)
 {
 	float *time = ((MOUNTING_ENTITY *)mounting_en->data)->data_c0;
 	VECTOR position = get_mounting_previous_camera_position(mounting_en);
@@ -426,7 +426,7 @@ VECTOR func_4d7e40(ENTITY *mounting_en)
 }
 
 // FUNCTION: 0x4d7eb0
-VECTOR func_4d7eb0(ENTITY *mounting_en)
+VECTOR get_updated_mounting_swing_position(ENTITY *mounting_en)
 {
 	VECTOR position = get_mounting_swing_position(mounting_en);
 

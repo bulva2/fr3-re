@@ -22,9 +22,9 @@ extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_current_stage(void);
 extern int get_competition_position(int car);
 extern int get_competition_points_for_position(int position);
-extern void func_5278b0(void);
-extern void func_527930(int *car, int *points, int position);
-extern int func_527bf0(int car);
+extern void update_competition_table(void);
+extern void get_competition_table_entry(int *car, int *points, int position);
+extern int get_competition_driver_car_text_enum(int car);
 
 #define NUM_CMPR_POSITIONS 6
 
@@ -169,7 +169,7 @@ void cmpr_fill_race_results(void)
 		{
 			int position = get_competition_position(i);
 
-			names[position - 1] = get_text(func_527bf0(i));
+			names[position - 1] = get_text(get_competition_driver_car_text_enum(i));
 			i++;
 		} while (i < count + 1);
 	}
@@ -217,7 +217,7 @@ void cmpr_fill_standings(void)
 	wchar_t text[32];
 	wchar_t name[128];
 
-	func_5278b0();
+	update_competition_table();
 	count = get_current_competition()->last_car;
 	position_list = get_ui_object(cmpr_screen, L"POSITION_LIST");
 	name_list = get_ui_object(cmpr_screen, L"CAR_NAME_LIST");
@@ -225,7 +225,7 @@ void cmpr_fill_standings(void)
 	cmpr_clear_lists();
 	for (i = 1; i <= count + 1; i++)
 	{
-		func_527930(&car, &points, i);
+		get_competition_table_entry(&car, &points, i);
 		if (car == 0)
 		{
 			colour.r = 0xff;
@@ -240,7 +240,7 @@ void cmpr_fill_standings(void)
 			colour.b = 0xcc;
 			colour.a = 0xff;
 		}
-		safe_swprintf(name, 128, L"%s", get_text(func_527bf0(car)));
+		safe_swprintf(name, 128, L"%s", get_text(get_competition_driver_car_text_enum(car)));
 		safe_swprintf(text, 32, L"%d", i);
 		add_to_pop_up_list(text, position_list, 0, 0, 2, colour);
 		add_to_pop_up_list(name, name_list, 0, 0, 2, colour);

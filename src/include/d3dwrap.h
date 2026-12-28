@@ -9,7 +9,7 @@ struct D3D_TEXTURE;
 struct D3D_QUERY;
 
 extern void reset_d3d_counters(void);
-extern void func_41d6d0(void);
+extern void d3dwrap_stub_41d6d0(void);
 extern void reset_d3d_light(void);
 extern void check_vertex_shader_constants(void);
 extern void get_d3d_transform(int state, VIEWPOINT *matrix);
@@ -37,7 +37,7 @@ extern void unlock_d3d_index_buffer(struct D3D_BUFFER *buffer);
 extern void unlock_d3d_vertex_buffer(struct D3D_BUFFER *buffer);
 extern void preload_d3d_vertex_buffer(struct D3D_BUFFER *buffer);
 extern void preload_d3d_index_buffer(struct D3D_BUFFER *buffer);
-extern void func_41e210(void);
+extern void d3dwrap_stub_41e210(void);
 extern long validate_d3d_device(void);
 extern int get_d3d_format_number_of_bits(int format);
 extern int set_d3d_render_target(void *surface, void *zbuffer);

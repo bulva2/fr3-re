@@ -48,21 +48,21 @@ typedef struct
 } SUBJECT_CAMERA;
 
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
-extern int func_4eb6c0(ENTITY *session, ENTITY *car);
-extern int func_4eb990(ENTITY *session);
+extern int get_car_is_active_subject(ENTITY *session, ENTITY *car);
+extern int get_number_of_directors_with_finished_subject(ENTITY *session);
 extern void initialise_camera_data(ENTITY *camera);
 extern float *get_object_3d_collision_bounds(int id);
 extern void multiply_3d_matrix_vector(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 
-int func_4e4d80(ENTITY *director, ENTITY *car);
-int func_4e4df0(ENTITY *director);
-void func_4e4ee0(ENTITY *director, ENTITY *car);
-int func_4e5270(ENTITY *director, ENTITY *car);
+int get_car_allowed_as_director_subject(ENTITY *director, ENTITY *car);
+int get_director_subject_change_allowed(ENTITY *director);
+void set_director_subject(ENTITY *director, ENTITY *car);
+int get_car_allowed_as_replay_subject(ENTITY *director, ENTITY *car);
 
 // FUNCTION: 0x4e4ce0
-void func_4e4ce0(ENTITY *director)
+void change_director_subject_forwards(ENTITY *director)
 {
-	if (func_4e4df0(director) == 1)
+	if (get_director_subject_change_allowed(director) == 1)
 	{
 		ENTITY *first = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 			LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
@@ -70,9 +70,9 @@ void func_4e4ce0(ENTITY *director)
 
 		while (first != car)
 		{
-			if (func_4e4d80(director, car) == 1)
+			if (get_car_allowed_as_director_subject(director, car) == 1)
 			{
-				func_4e4ee0(director, car);
+				set_director_subject(director, car);
 				return;
 			}
 			car = get_entity_child_succ_circular(car, LIST_TYPE_SESSION_CAR);
@@ -81,10 +81,10 @@ void func_4e4ce0(ENTITY *director)
 }
 
 // FUNCTION: 0x4e4d80
-int func_4e4d80(ENTITY *director, ENTITY *car)
+int get_car_allowed_as_director_subject(ENTITY *director, ENTITY *car)
 {
 	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
-	int busy = func_4eb6c0(session, car);
+	int busy = get_car_is_active_subject(session, car);
 	int result = 0;
 
 	if (!busy)
@@ -105,7 +105,7 @@ int func_4e4d80(ENTITY *director, ENTITY *car)
 }
 
 // FUNCTION: 0x4e4df0
-int func_4e4df0(ENTITY *director)
+int get_director_subject_change_allowed(ENTITY *director)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
@@ -116,7 +116,7 @@ int func_4e4df0(ENTITY *director)
 }
 
 // FUNCTION: 0x4e4e30
-ENTITY *func_4e4e30(ENTITY *director)
+ENTITY *get_director_player_car(ENTITY *director)
 {
 	ENTITY *result = NULL;
 	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
@@ -143,7 +143,7 @@ ENTITY *func_4e4e30(ENTITY *director)
 }
 
 // FUNCTION: 0x4e4ee0
-void func_4e4ee0(ENTITY *director, ENTITY *car)
+void set_director_subject(ENTITY *director, ENTITY *car)
 {
 	int active = ((DIRECTOR_ENTITY *)director->data)->active;
 
@@ -188,7 +188,7 @@ void func_4e4ee0(ENTITY *director, ENTITY *car)
 }
 
 // FUNCTION: 0x4e5040
-ENTITY *func_4e5040(ENTITY *director)
+ENTITY *get_director_default_subject(ENTITY *director)
 {
 	ENTITY *result = NULL;
 	int index = ((DIRECTOR_ENTITY *)director->data)->player_index + 1;
@@ -207,7 +207,7 @@ ENTITY *func_4e5040(ENTITY *director)
 }
 
 // FUNCTION: 0x4e50e0
-VECTOR func_4e50e0(ENTITY *car)
+VECTOR get_director_subject_position(ENTITY *car)
 {
 	VIEWPOINT viewpoint;
 	VECTOR offset;
@@ -232,19 +232,19 @@ VECTOR func_4e50e0(ENTITY *car)
 }
 
 // FUNCTION: 0x4e51a0
-ENTITY *func_4e51a0(ENTITY *director)
+ENTITY *get_director_replay_subject(ENTITY *director)
 {
 	ENTITY *result = NULL;
 	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	ENTITY *car = get_entity_last_child(session, LIST_TYPE_SESSION_CAR);
-	int count = func_4eb990(session);
+	int count = get_number_of_directors_with_finished_subject(session);
 
 	while (car && !result)
 	{
-		if (func_4e5270(director, car) == 1)
+		if (get_car_allowed_as_replay_subject(director, car) == 1)
 		{
 			result = fn_get_entity_child_pred[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
-			if (result && (!func_4e5270(director, result) || count > 1))
+			if (result && (!get_car_allowed_as_replay_subject(director, result) || count > 1))
 			{
 				result = car;
 				break;
@@ -256,7 +256,7 @@ ENTITY *func_4e51a0(ENTITY *director)
 }
 
 // FUNCTION: 0x4e5270
-int func_4e5270(ENTITY *director, ENTITY *car)
+int get_car_allowed_as_replay_subject(ENTITY *director, ENTITY *car)
 {
 	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	int result = 0;
@@ -267,7 +267,7 @@ int func_4e5270(ENTITY *director, ENTITY *car)
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT) == car)
 		busy = 0;
 	else
-		busy = func_4eb6c0(session, car);
+		busy = get_car_is_active_subject(session, car);
 	data_1f4 = ((SUBJECT_CAR *)car->data)->data_1f4;
 	if (!busy && data_1f4 != -2)
 		result = 1;
@@ -275,9 +275,9 @@ int func_4e5270(ENTITY *director, ENTITY *car)
 }
 
 // FUNCTION: 0x4e5300
-int func_4e5300(ENTITY *director)
+int get_director_subject_finished(ENTITY *director)
 {
-	int data_1f4 = ((SUBJECT_CAR *)func_4e4e30(director)->data)->data_1f4;
+	int data_1f4 = ((SUBJECT_CAR *)get_director_player_car(director)->data)->data_1f4;
 	int result = 0;
 
 	if (data_1f4 == -2)

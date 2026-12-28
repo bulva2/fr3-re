@@ -2,31 +2,31 @@
 
 #include <fpu.h>
 
-extern void func_414580(void);
-extern void func_423fe0(void);
+extern void initialise_d3d(void);
+extern void initialise_texture_system(void);
 extern void flip_screen(void);
 
 // FUNCTION: 0x41bd40
-int func_41bd40(void)
+int initialise_graphics_system(void)
 {
-	func_414580();
-	func_423fe0();
+	initialise_d3d();
+	initialise_texture_system();
 	set_fpu_control_word();
 	return 1;
 }
 
 // FUNCTION: 0x41bd60
-void func_41bd60(void)
+void begin_graphics_frame(void)
 {
 }
 
 // FUNCTION: 0x41bd70
-void func_41bd70(void)
+void end_graphics_frame(void)
 {
 }
 
 // FUNCTION: 0x41bd80
-void func_41bd80(void)
+void flip_graphics_frame(void)
 {
 	flip_screen();
 }

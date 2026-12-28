@@ -68,7 +68,7 @@ extern void replay_model_user_inputs(CAR_MODEL_INPUT *car_model);
 void set_model_user_unquantized_inputs(CAR_MODEL_INPUT *car_model, int set_separates);
 
 // FUNCTION: 0x5144e0
-void func_5144e0(CAR_MODEL_INPUT *car_model)
+void record_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 {
 	int physics_id = car_model->physics_data->physics_id;
 
@@ -102,7 +102,7 @@ void func_5144e0(CAR_MODEL_INPUT *car_model)
 }
 
 // FUNCTION: 0x514630
-void func_514630(CAR_MODEL_INPUT *car_model)
+void playback_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 {
 	int physics_id = car_model->physics_data->physics_id;
 

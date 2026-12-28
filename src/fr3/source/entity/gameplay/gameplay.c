@@ -48,7 +48,7 @@ extern int get_gameflow_race_state(void);
 extern void reset_gameflow_race_results(void);
 extern void initialise_ai_gameplay_ptr(int game_type);
 extern void set_hud_gameplay_function_ptr(void *function);
-extern void func_4f3e90(int a);
+extern void initialise_racing(int a);
 extern int get_network_connection_type(void);
 extern void initialise_network_race(void);
 extern void initialise_drafting_gameplay(void);
@@ -57,7 +57,7 @@ extern void initialise_duel_gameplay(void);
 extern void initialise_elimination_gameplay(void);
 extern void initialise_overtake_gameplay(void);
 extern void initialise_raceline_gameplay(void);
-extern void func_4f44d0(void);
+extern void initialise_relay(void);
 extern void initialise_seconds_out_gameplay(void);
 extern void initialise_timeattack_gameplay(void);
 
@@ -112,7 +112,7 @@ void initialise_gameplay_system(int game_type)
 	switch (game_type)
 	{
 		case GAME_TYPE_RACING:
-			func_4f3e90(0);
+			initialise_racing(0);
 			if (get_network_connection_type())
 				goto online; /* the block sits after case 7 in the original */
 			break;
@@ -138,10 +138,10 @@ void initialise_gameplay_system(int game_type)
 			initialise_network_race();
 			break;
 		case GAME_TYPE_RACING_BOOST:
-			func_4f3e90(1);
+			initialise_racing(1);
 			break;
 		case GAME_TYPE_RELAY:
-			func_4f44d0();
+			initialise_relay();
 			break;
 		case GAME_TYPE_SECONDS_OUT:
 			initialise_seconds_out_gameplay();

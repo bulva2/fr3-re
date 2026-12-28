@@ -19,7 +19,7 @@ typedef struct
 } AG_POLYNOMIAL;
 
 extern void get_3d_transformation_heading_matrix(VIEWPOINT *m, float angle);
-extern void FUN_00434f60(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
+extern void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
 
 /* keeps the two inner points of a curve inside the ellipse where time can't run backwards */
 // FUNCTION: 0x437260
@@ -543,7 +543,7 @@ float get_object_3d_camera_viewpoint(OBJECT_3D_CAMERA *camera, float time, VIEWP
 		}
 	}
 	get_3d_transformation_heading_matrix(&rotation, PI);
-	FUN_00434f60(&relative_mat, 0, heading, pitch, roll, x, y, z);
+	get_4d_matrix_from_rotation_order(&relative_mat, 0, heading, pitch, roll, x, y, z);
 	multiply_4d_matrix_matrix(vp, &rotation, &relative_mat);
 	if (focal_length != 0.0f)
 	{
@@ -556,7 +556,7 @@ float get_object_3d_camera_viewpoint(OBJECT_3D_CAMERA *camera, float time, VIEWP
 
 /* the same for an object that an animation moves */
 // FUNCTION: 0x438120
-void func_438120(OBJECT_3D_CAMERA *camera, float time, VIEWPOINT *vp)
+void get_object_3d_camera_animated_viewpoint(OBJECT_3D_CAMERA *camera, float time, VIEWPOINT *vp)
 {
 	float x = camera->x;
 	float y = camera->y;
@@ -623,7 +623,7 @@ void func_438120(OBJECT_3D_CAMERA *camera, float time, VIEWPOINT *vp)
 	rotation.position.y = 0.0f;
 	rotation.position.z = 0.0f;
 	rotation.position.w = 1.0f;
-	FUN_00434f60(&relative_mat, 0, heading, pitch, roll, x, y, z);
+	get_4d_matrix_from_rotation_order(&relative_mat, 0, heading, pitch, roll, x, y, z);
 	multiply_4d_matrix_matrix(vp, &rotation, &relative_mat);
 }
 

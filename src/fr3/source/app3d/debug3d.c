@@ -22,9 +22,9 @@ void load_debug_3d_database(void)
 #line 31 "\fr3\source\app3d\debug3d.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to load a debug 3d database, there is already one loaded");
 	}
-	func_443550(1);
+	set_vb_unread_value(1);
 	debug_3d_database_id = load_object_3d_database(get_game_memory_pool(DEBUG_3D_MEMORY_POOL), "3ddata\\debug");
-	func_443550(0);
+	set_vb_unread_value(0);
 }
 
 // FUNCTION: 0x517a60

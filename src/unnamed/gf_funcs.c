@@ -42,7 +42,7 @@ void reset_gameflow_race_setups(void)
 }
 
 // FUNCTION: 0x49c570
-float func_49c570(void)
+float get_gameflow_race_setup_unknown_2c(void)
 {
 	return gameflow->race_setup.data_2c;
 }

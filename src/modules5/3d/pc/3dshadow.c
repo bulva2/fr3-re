@@ -116,10 +116,10 @@ extern VIEWPOINT object_3d_projection_matrix;
 extern TEXTURE *current_object_3d_texture;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
-extern int func_4144f0(void);
+extern int get_renderer_type(void);
 extern TEXTURE *get_3d_shadow_texture(int shadow_index);
-extern TEXTURE *func_4430a0(void);
-extern void func_416a90(int a);
+extern TEXTURE *get_3d_shadow_render_texture(void);
+extern void set_d3d_pipeline_type(int a);
 extern void clear_render_target(RGB_COLOUR colour);
 extern void set_render_target(TEXTURE *texture);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
@@ -128,7 +128,7 @@ extern void set_vertex_declaration(int a);
 extern OBJECT_3D_DATABASE *get_object_3d_database(int id);
 extern OBJECT_3D_GEOMETRY *get_object_3d_geometry_ptr(int id);
 extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
-extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 extern int get_object_3d_shadow_geometry_id_from_scene_id(int id);
 extern char *get_object_3d_name_from_id(int id);
 extern char *get_object_3d_texture_name_from_texture_ptr(TEXTURE *texture);
@@ -159,14 +159,14 @@ void initialise_3d_shadows(void)
 
 	shadow_vertex_buffer = NULL;
 	shadow_texture = get_3d_shadow_texture(0);
-	render_texture = func_4430a0();
+	render_texture = get_3d_shadow_render_texture();
 	if (!shadow_texture || !render_texture)
 		return;
 	colour.r = 0;
 	colour.g = 0;
 	colour.b = 0;
 	colour.a = 0x40;
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 3:
 		case 4:
@@ -205,7 +205,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 
 	shadow_instance = instance;
 	shadow_texture = get_3d_shadow_texture(shadow_index);
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		D3DVIEWPORT9 viewport;
 		int geometry_id;
@@ -214,7 +214,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 
 		case 3:
 		case 4:
-			set_render_target(render_texture = func_4430a0());
+			set_render_target(render_texture = get_3d_shadow_render_texture());
 			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->id);
 			viewport.x = 0;
 			viewport.y = 0;
@@ -238,7 +238,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 			set_render_target(shadow_texture);
 			set_d3d_stream(0, shadow_vertex_buffer, sizeof(SHADOW_VERTEX));
 			set_d3d_indices(NULL, 0);
-			func_416a90(1);
+			set_d3d_pipeline_type(1);
 			set_d3d_vertex_format(SHADOW_VERTEX_FORMAT);
 			set_vertex_shader(-1);
 			set_pixel_shader(-1);
@@ -480,7 +480,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 				first_index = current_object_3d_surface->first_index;
 				number_of_indices = current_object_3d_surface->number_of_indices;
 
-				func_440ec0(current_object_3d_surface);
+				read_object_3d_surface_header(current_object_3d_surface);
 				if (current_object_3d_surface->texture != NO_TEXTURE)
 				{
 					current_object_3d_texture = db->textures[current_object_3d_surface->texture];
@@ -510,7 +510,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 
 		set_d3d_indices(geometry->indices, 0);
 		set_d3d_stream(0, geometry->vertices, 0x20);
-		func_416a90(2);
+		set_d3d_pipeline_type(2);
 		set_vertex_shader(4);
 		set_vertex_declaration(0);
 		set_pixel_shader(-1);
@@ -568,7 +568,7 @@ void draw_shadow_geometry(INSTANCE_3D *instance, int geometry_id, VECTOR *light_
 				first_index = current_object_3d_surface->first_index;
 				number_of_indices = current_object_3d_surface->number_of_indices;
 
-				func_440ec0(current_object_3d_surface);
+				read_object_3d_surface_header(current_object_3d_surface);
 				if (current_object_3d_surface->texture != NO_TEXTURE)
 				{
 					current_object_3d_texture = db->textures[current_object_3d_surface->texture];

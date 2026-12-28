@@ -103,7 +103,7 @@ char *car_position_type_names[] =
 };
 
 // FUNCTION: 0x4e8700
-float func_4e8700(ENTITY *car_en, float radius, int vertex)
+float get_maximum_corner_speed(ENTITY *car_en, float radius, int vertex)
 {
 	float downforce;
 	float maximum;
@@ -180,7 +180,7 @@ float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, fl
 		if (radius < smallest_radius)
 		{
 			smallest_radius = radius;
-			target_speed = func_4e8700(car_en, radius, test_vertex);
+			target_speed = get_maximum_corner_speed(car_en, radius, test_vertex);
 			desired_acc = target_speed - current_speed;
 			if (test_ipos > car_interpolant || test_vertex == current_vertex)
 				distance_to_radius = (test_ipos - car_interpolant) * do_not_use_externd_ai_track->length;
@@ -352,7 +352,7 @@ ENTITY *get_nearest_car_to_car(ENTITY *car_en, NEAREST_CAR_SEARCH_TYPES search_t
 
 /* How much faster along the track a car goes than another. */
 // FUNCTION: 0x4e8db0
-float func_4e8db0(ENTITY *car_en, ENTITY *obstacle)
+float get_obstacle_approach_speed(ENTITY *car_en, ENTITY *obstacle)
 {
 	float obstacle_speed;
 	VECTOR *car_zv;
@@ -404,7 +404,7 @@ int find_nearest_approach(ENTITY *car_en, ENTITY *obstacle, AI_PERCEPTION *car_p
 	ip_diff -= ip1;
 	combined_half_length = (CAR_MODEL_DATA(car_en)->body->length + CAR_MODEL_DATA(obstacle)->body->length) * 0.5f;
 	distance_between = ip_diff * do_not_use_externd_ai_track->length - combined_half_length;
-	*relative_speed = func_4e8db0(car_en, obstacle);
+	*relative_speed = get_obstacle_approach_speed(car_en, obstacle);
 	if (*relative_speed > 0.0f)
 	{
 		*time_until_nearest_approach = distance_between / *relative_speed;
@@ -758,7 +758,7 @@ int compare_x_min_value_for_qsort(const void *e1, const void *e2)
 }
 
 // FUNCTION: 0x4e97d0
-void func_4e97d0(GAP_DATA *gap_data)
+void sort_gap_cars_by_x_min(GAP_DATA *gap_data)
 {
 	qsort(gap_data->sorted_cars, NUMBER_OF_GAP_CARS, sizeof(CAR_GAP_DATA *), compare_x_min_value_for_qsort);
 }
@@ -862,7 +862,7 @@ void calculate_gap_values(GAP_DATA *gap_data, float *gaps, int *num_gap_vertices
 }
 
 // FUNCTION: 0x4e9a00
-void func_4e9a00(ENTITY *car_en, AI_PERCEPTION *perceptions, float *gaps, int unused, int *num_gaps, int *num_gap_vertices)
+void calculate_gaps_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions, float *gaps, int unused, int *num_gaps, int *num_gap_vertices)
 {
 	GAP_DATA gap_data;
 
@@ -870,7 +870,7 @@ void func_4e9a00(ENTITY *car_en, AI_PERCEPTION *perceptions, float *gaps, int un
 	calculate_preliminary_obstacles(&gap_data, car_en);
 	calculate_approach_times_and_nearest_obstacle(&gap_data, car_en, perceptions);
 	get_car_predictive_offsets(&gap_data, car_en, perceptions);
-	func_4e97d0(&gap_data);
+	sort_gap_cars_by_x_min(&gap_data);
 	calculate_gap_values(&gap_data, gaps, num_gap_vertices, num_gaps);
 }
 
@@ -914,7 +914,7 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	car_current_gap = ((DRIVER_ENTITY *)driver_en->data)->data_38;
 	gap_index = 0;
 	gap_available = 0;
-	func_4e9a00(car_en, perceptions, gaps, 0, &num_gaps, &num_gap_vertices);
+	calculate_gaps_ahead(car_en, perceptions, gaps, 0, &num_gaps, &num_gap_vertices);
 	car_offset = get_car_offset_from_centre_line(car_en);
 	shortest_distance = FLT_MAX;
 	target_gap_index = -1;

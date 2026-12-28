@@ -25,7 +25,7 @@ float fog_minimum;
 float fog_intercept;
 
 // FUNCTION: 0x414bc0
-float func_414bc0(float z)
+float calculate_fog_constants(float z)
 {
 	float fog = fog_intercept - z;
 
@@ -38,7 +38,7 @@ float func_414bc0(float z)
 }
 
 // FUNCTION: 0x414c30
-void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2)
+void set_fog_values(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2)
 {
 	float range;
 
@@ -62,7 +62,7 @@ void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float u
 }
 
 // FUNCTION: 0x414cf0
-void func_414cf0(void)
+void set_fog_render_states(void)
 {
 	if (fog_enable)
 	{
@@ -78,7 +78,7 @@ void func_414cf0(void)
 }
 
 // FUNCTION: 0x414da0
-void func_414da0(unsigned char alpha)
+void set_fog_specular_alpha(unsigned char alpha)
 {
 	fog_specular_colour.r = 0;
 	fog_specular_colour.g = 0;
@@ -87,13 +87,13 @@ void func_414da0(unsigned char alpha)
 }
 
 // FUNCTION: 0x414dc0
-void func_414dc0(void)
+void disable_fog(void)
 {
 	set_d3d_render_state(0x1c, 0);
 }
 
 // FUNCTION: 0x414dd0
-void func_414dd0(void)
+void restore_fog_render_states(void)
 {
 	if (fog_enable)
 	{
@@ -109,7 +109,7 @@ void func_414dd0(void)
 }
 
 // FUNCTION: 0x414e80
-void func_414e80(float value)
+void set_fog_start_value(float value)
 {
 	fog_value = value;
 }

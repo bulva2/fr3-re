@@ -78,10 +78,10 @@ extern float get_object_3d_animation_channel_value(OBJECT_3D_ANIMATION_CHANNEL *
 
 void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint,
 	SCENE_3D_JOINT *scene_joint_parent, float t);
-void func_434bb0(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint, SCENE_3D_JOINT *scene_joint_parent, float t,
+void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint, SCENE_3D_JOINT *scene_joint_parent, float t,
 	SCENE_3D_JOINT *relative_joint, SCENE_3D_JOINT *relative_joint_parent, float relative_t);
 void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, SCENE_3D_JOINT *joint, float t);
-void FUN_00434f60(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
+void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
 void get_4d_inverse_matrix(VIEWPOINT *out, VIEWPOINT *in);
 void adjoint_4d_matrix(VIEWPOINT *out, VIEWPOINT *in);
 float determinant_4d_matrix(VIEWPOINT *m);
@@ -90,14 +90,14 @@ float determinant_2x2(float a, float b, float c, float d);
 
 /* whether a scene has joints */
 // FUNCTION: 0x434510
-int func_434510(object_3d_id_number scene_id)
+int get_object_3d_scene_has_joints(object_3d_id_number scene_id)
 {
 	return get_object_3d_scene_ptr(scene_id)->number_of_joints != 0;
 }
 
 /* the length of a scene's joint animation: the time of the last keyframe */
 // FUNCTION: 0x434530
-float func_434530(object_3d_id_number scene_id)
+float get_object_3d_scene_joint_animation_length(object_3d_id_number scene_id)
 {
 	float timelength = 0.0f;
 	int count;
@@ -149,7 +149,7 @@ void set_scene_3d_joint_bind_pose(SCENE_3D_JOINT *joint)
 }
 
 // FUNCTION: 0x434670
-void func_434670(OBJECT_3D_INSTANCE *instance, float t)
+void set_object_3d_instance_joint_information(OBJECT_3D_INSTANCE *instance, float t)
 {
 	int root_joint_index;
 	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(instance->scene_id);
@@ -175,7 +175,7 @@ void func_434670(OBJECT_3D_INSTANCE *instance, float t)
 
 /* the same with the joints of another scene */
 // FUNCTION: 0x4347b0
-void func_4347b0(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, float t)
+void set_object_3d_instance_joint_information_from_scene(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, float t)
 {
 	int root_joint_index;
 	OBJECT_3D_SCENE *scene = get_object_3d_scene_ptr(scene_id);
@@ -200,7 +200,7 @@ void func_4347b0(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, flo
 
 /* one scene's animation with the movement of a second one (relative to its start) on top */
 // FUNCTION: 0x4348f0
-void func_4348f0(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, float t, object_3d_id_number relative_scene_id,
+void set_object_3d_instance_relative_joint_information(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, float t, object_3d_id_number relative_scene_id,
 	float relative_t)
 {
 	int root_joint_index;
@@ -230,7 +230,7 @@ void func_4348f0(OBJECT_3D_INSTANCE *instance, object_3d_id_number scene_id, flo
 		multiply_4d_matrix_matrix(&difference_mat, &inverse_mat, &relative_mat);
 		multiply_4d_matrix_matrix(joint_instance, &joint_mat, &difference_mat);
 		for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
-			func_434bb0(instance->joint_matrices, &scene_joint->children[child_index], scene_joint, t,
+			recurse_set_object_3d_instance_relative_joint_information(instance->joint_matrices, &scene_joint->children[child_index], scene_joint, t,
 				&relative_joint->children[child_index], relative_joint, relative_t);
 		multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 		COPY_MATRIX(*joint_instance, mat)
@@ -255,7 +255,7 @@ void recurse_set_object_3d_instance_joint_information(VIEWPOINT *joint_instance_
 }
 
 // FUNCTION: 0x434bb0
-void func_434bb0(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint, SCENE_3D_JOINT *scene_joint_parent, float t,
+void recurse_set_object_3d_instance_relative_joint_information(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint, SCENE_3D_JOINT *scene_joint_parent, float t,
 	SCENE_3D_JOINT *relative_joint, SCENE_3D_JOINT *relative_joint_parent, float relative_t)
 {
 	VIEWPOINT mat;
@@ -276,7 +276,7 @@ void func_434bb0(VIEWPOINT *joint_instance_array, SCENE_3D_JOINT *scene_joint, S
 	multiply_4d_matrix_matrix(&mat, &joint_mat, &difference_mat);
 	multiply_4d_matrix_matrix(joint_instance, &mat, parent_joint_instance);
 	for (child_index = 0; child_index < scene_joint->number_of_children; child_index++)
-		func_434bb0(joint_instance_array, &scene_joint->children[child_index], scene_joint, t,
+		recurse_set_object_3d_instance_relative_joint_information(joint_instance_array, &scene_joint->children[child_index], scene_joint, t,
 			&relative_joint->children[child_index], relative_joint, relative_t);
 	multiply_4d_matrix_matrix(&mat, &scene_joint->bind_pose, joint_instance);
 	COPY_MATRIX(*joint_instance, mat)
@@ -347,13 +347,13 @@ void get_object_3d_scene_joint_attitude(VIEWPOINT *mat, SCENE_3D_JOINT *joint, f
 	joint_orientation_mat.position.y = y;
 	joint_orientation_mat.position.z = z;
 	joint_orientation_mat.position.w = 1.0f;
-	FUN_00434f60(&joint_mat, joint->rotation_order, heading, pitch, roll, 0.0f, 0.0f, 0.0f);
+	get_4d_matrix_from_rotation_order(&joint_mat, joint->rotation_order, heading, pitch, roll, 0.0f, 0.0f, 0.0f);
 	multiply_4d_matrix_matrix(mat, &joint_mat, &joint_orientation_mat);
 }
 
 /* a matrix from Maya's rotations (in degrees) and position */
 // FUNCTION: 0x434f60
-void FUN_00434f60(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z)
+void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z)
 {
 	float sinx, cosx;
 	float siny, cosy;

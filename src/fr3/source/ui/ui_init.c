@@ -516,7 +516,7 @@ int ui_update_repeat3_timer(EVENT *ev)
 }
 
 // FUNCTION: 0x4a5b80
-int func_4a5b80(void)
+int get_race_uninitialised_or_ui_stage(void)
 {
 	int state = get_gameflow_race_state();
 	int mode = get_gameflow_current_stage();
@@ -527,21 +527,21 @@ int func_4a5b80(void)
 }
 
 // FUNCTION: 0x4a5bb0
-int func_4a5bb0(void)
+int get_race_initialised(void)
 {
 	return get_gameflow_race_state() != 4;
 }
 
 // FUNCTION: 0x4a5bd0
-int func_4a5bd0(void)
+int get_two_player_front_end_active(void)
 {
-	if (func_4a5b80() && func_4a5bf0())
+	if (get_race_uninitialised_or_ui_stage() && get_two_player_ui_module_active())
 		return 1;
 	return 0;
 }
 
 // FUNCTION: 0x4a5bf0
-int func_4a5bf0(void)
+int get_two_player_ui_module_active(void)
 {
 	int state;
 	int type;

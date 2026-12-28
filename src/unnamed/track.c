@@ -6,8 +6,8 @@
 
 ENTITY *track_entity;
 void set_track_entity(ENTITY *en);
-extern void func_4eadb0(void);
-extern void func_4eae80(void);
+extern void create_sector_entities(void);
+extern void destroy_sector_entities(void);
 
 // FUNCTION: 0x4eef90
 ENTITY *create_track_entity(void)
@@ -15,7 +15,7 @@ ENTITY *create_track_entity(void)
 	ENTITY *en = create_entity(ENTITY_TYPE_TRACK, 2);
 
 	set_track_entity(en);
-	func_4eadb0();
+	create_sector_entities();
 	return en;
 }
 
@@ -23,7 +23,7 @@ ENTITY *create_track_entity(void)
 void destroy_track_entity(void)
 {
 	fn_destroy_entity_family[track_entity->type](track_entity);
-	func_4eae80();
+	destroy_sector_entities();
 	set_track_entity(NULL);
 }
 

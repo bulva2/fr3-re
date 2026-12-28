@@ -706,7 +706,7 @@ void *get_sound_instance_user_data(SOUND_SAMPLE *instance)
 }
 
 // FUNCTION: 0x473640
-int func_473640(SOUND_SAMPLE *instance)
+int get_sound_sample_field_48(SOUND_SAMPLE *instance)
 {
 	return instance->field_48;
 }

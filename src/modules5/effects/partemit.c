@@ -44,7 +44,7 @@ typedef struct
 } NEW_PARTICLE;
 
 extern float data_58fec4;
-extern void func_42ae70(VECTOR *v, float a, float b);
+extern void get_vector_from_heading_and_pitch(VECTOR *v, float a, float b);
 
 PARTICLE_EMITTER *first_particle_emitter = NULL;
 
@@ -136,7 +136,7 @@ PARTICLE_EMITTER_TYPE *add_particle_emitter_type(PARTICLE_EMITTER *emitter, PART
 }
 
 // FUNCTION: 0x46db30
-void func_46db30(void)
+void deinitialise_particle_emitters(void)
 {
 }
 
@@ -192,7 +192,7 @@ void remove_particle_emitter_particles(PARTICLE_EMITTER *emitter)
 
 		emitter->particles = particle->succ;
 		particle->succ = NULL;
-		func_46ed50(particle);
+		free_particle(particle);
 	}
 }
 
@@ -357,7 +357,7 @@ void update_particles(PARTICLE_EMITTER *emitter, float time)
 				else
 					emitter->particles = succ;
 				particle->succ = NULL;
-				func_46ed50(particle);
+				free_particle(particle);
 			}
 			else
 			{
@@ -479,7 +479,7 @@ void create_particle(PARTICLE_EMITTER_TYPE *type, NEW_PARTICLE *new_particle, fl
 	if (create_particle_count < 1.0f / data_58fec4)
 		return;
 	create_particle_count = 0.0f;
-	particle = func_46ed10(type->emitter, new_particle->type);
+	particle = allocate_particle(type->emitter, new_particle->type);
 	if (!particle)
 		return;
 	particle->time = new_particle->life - time;
@@ -521,7 +521,7 @@ void create_particle(PARTICLE_EMITTER_TYPE *type, NEW_PARTICLE *new_particle, fl
 		attitude.position.y = 0.0f;
 		attitude.position.z = 0.0f;
 		attitude.position.w = 1.0f;
-		func_42ae70(&velocity, heading, pitch);
+		get_vector_from_heading_and_pitch(&velocity, heading, pitch);
 		VECTOR_SCALE(velocity, new_particle->speed);
 		multiply_4d_matrix_vector(&particle->velocity, &attitude, &velocity);
 	}

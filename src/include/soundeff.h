@@ -143,7 +143,7 @@ extern int get_track_number_of_animating_objects(void);
 extern TRACK_ANIMATING_OBJECT *get_track_animating_objects(void);
 extern char *get_gameflow_track_name(void);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
-extern void func_4e4cd0(ENTITY *director, int active);
+extern void director_sound_stub_4e4cd0(ENTITY *director, int active);
 extern void set_sound_group_balanced_volumes_from_desired_volume(SOUND_GROUP *group, float volume);
 
 #endif

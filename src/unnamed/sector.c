@@ -26,7 +26,7 @@ ENTITY *sector_entities[NUMBER_OF_SECTORS];
 int compare_obstacle_interpolants(const void *a, const void *b);
 
 // FUNCTION: 0x4eadb0
-void func_4eadb0(void)
+void create_sector_entities(void)
 {
 	float start = 0.0f;
 	int loop;
@@ -48,7 +48,7 @@ void func_4eadb0(void)
 }
 
 // FUNCTION: 0x4eae80
-void func_4eae80(void)
+void destroy_sector_entities(void)
 {
 	int loop;
 
@@ -61,7 +61,7 @@ void func_4eae80(void)
 }
 
 // FUNCTION: 0x4eaeb0
-ENTITY *func_4eaeb0(float interpolant, int offset)
+ENTITY *get_sector_from_interpolant(float interpolant, int offset)
 {
 	int loop;
 
@@ -84,13 +84,13 @@ ENTITY *func_4eaeb0(float interpolant, int offset)
 }
 
 // FUNCTION: 0x4eaf30
-ENTITY *func_4eaf30(void)
+ENTITY *get_first_sector(void)
 {
 	return sector_entities[0];
 }
 
 // FUNCTION: 0x4eaf40
-ENTITY *func_4eaf40(ENTITY *sector)
+ENTITY *get_next_sector(ENTITY *sector)
 {
 	int index = ((SECTOR_DATA *)sector->data)->index + 1;
 
@@ -101,7 +101,7 @@ ENTITY *func_4eaf40(ENTITY *sector)
 
 /* Moves the sectors' edges so that each has as many obstacles. All of them are in the first one when this is called. */
 // FUNCTION: 0x4eaf60
-void func_4eaf60(void)
+void balance_obstacles_between_sectors(void)
 {
 	int number_of_obstacles = ((SECTOR_DATA *)sector_entities[0]->data)->obstacle_root.list_size;
 
@@ -155,7 +155,7 @@ void func_4eaf60(void)
 		{
 			ENTITY *succ = fn_get_entity_child_succ[en->type][LIST_TYPE_OBSTACLE](en, LIST_TYPE_OBSTACLE);
 			float interpolant = ((OBSTACLE_ENTITY *)en->data)->interpolant;
-			ENTITY *sector = func_4eaeb0(interpolant, 0);
+			ENTITY *sector = get_sector_from_interpolant(interpolant, 0);
 
 			delete_entity_from_parents_child_list(en, LIST_TYPE_OBSTACLE);
 			insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, sector, 0);

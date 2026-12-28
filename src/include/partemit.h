@@ -79,7 +79,7 @@ typedef struct PARTICLE_EMITTER_STRUCT
 	struct PARTICLE_EMITTER_STRUCT *succ;
 } PARTICLE_EMITTER;
 
-extern PARTICLE *func_46ed10(PARTICLE_EMITTER *emitter, PARTICLE_TYPE type);
-extern void func_46ed50(PARTICLE *particle);
+extern PARTICLE *allocate_particle(PARTICLE_EMITTER *emitter, PARTICLE_TYPE type);
+extern void free_particle(PARTICLE *particle);
 
 #endif

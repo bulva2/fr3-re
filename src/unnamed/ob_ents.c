@@ -61,12 +61,12 @@ extern TRACK_OBJECT *get_track_moveable_objects(void);
 extern void reset_track_moveable_objects(void);
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
-extern void func_4f7a30(int pool, INSTANCE_3D *instance);
+extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);
 extern void set_4d_identity_matrix(VIEWPOINT *viewpoint);
-extern ENTITY *func_4eaeb0(float interpolant, int a);
-extern ENTITY *func_4eaf30(void);
-extern ENTITY *func_4eaf40(ENTITY *track);
-extern void func_4eaf60(void);
+extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
+extern ENTITY *get_first_sector(void);
+extern ENTITY *get_next_sector(ENTITY *track);
+extern void balance_obstacles_between_sectors(void);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
 extern float find_interpolant_on_track_for_point(VECTOR *position, int first, int last);
@@ -127,7 +127,7 @@ void initialise_obstacle_entities(void)
 					insert_entity_into_parents_child_list(en, LIST_TYPE_FRAGMENT, last_en, 0);
 			}
 			interpolant = find_interpolant_on_track_for_point(&position, 0, do_not_use_externd_ai_track->number_of_vertices - 1);
-			parent = func_4eaeb0(0.0f, 0);
+			parent = get_sector_from_interpolant(0.0f, 0);
 			insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, parent, 0);
 			bounding_box = get_object_3d_collision_bounds(object_list[loop].instance->id);
 			body = get_closest_database_body(bounding_box, &x_scale, &y_scale, &z_scale, &average_scale,
@@ -150,7 +150,7 @@ void initialise_obstacle_entities(void)
 			((OBSTACLE_ENTITY *)en->data)->start_position = object_list[loop].instance->vp.position;
 		}
 	}
-	func_4eaf60();
+	balance_obstacles_between_sectors();
 }
 
 // FUNCTION: 0x4da710
@@ -159,7 +159,7 @@ void reset_obstacle_entities(void)
 	ENTITY *track;
 
 	reset_track_moveable_objects();
-	for (track = func_4eaf30(); track; track = func_4eaf40(track))
+	for (track = get_first_sector(); track; track = get_next_sector(track))
 	{
 		ENTITY *en;
 
@@ -194,7 +194,7 @@ void destroy_obstacle_entities(void)
 {
 	ENTITY *track;
 
-	for (track = func_4eaf30(); track; track = func_4eaf40(track))
+	for (track = get_first_sector(); track; track = get_next_sector(track))
 	{
 		ENTITY *en = fn_get_entity_first_child[track->type][LIST_TYPE_OBSTACLE](track, LIST_TYPE_OBSTACLE);
 
@@ -242,7 +242,7 @@ ENTITY *create_script_positioned_obstacle(char *object_name, char *unused, float
 	((OBSTACLE_ENTITY *)en->data)->material = get_database_material_data("RUBBER");
 	((OBSTACLE_ENTITY *)en->data)->resettable = 1;
 	insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE_GAMEPLAY, track, 0);
-	insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, func_4eaeb0(0.0f, 0), 0);
+	insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, get_sector_from_interpolant(0.0f, 0), 0);
 	return en;
 }
 
@@ -254,7 +254,7 @@ void destroy_script_positioned_obstacle_entities(void)
 
 	while (en)
 	{
-		func_4f7a30(GAME_POOL_OBSTACLE_OBJECTS, (INSTANCE_3D *)((OBSTACLE_ENTITY *)en->data)->object);
+		destruct_game_3d_object(GAME_POOL_OBSTACLE_OBJECTS, (INSTANCE_3D *)((OBSTACLE_ENTITY *)en->data)->object);
 		destroy_entity(en);
 		en = fn_get_entity_first_child[track->type][LIST_TYPE_OBSTACLE_GAMEPLAY](track, LIST_TYPE_OBSTACLE_GAMEPLAY);
 	}

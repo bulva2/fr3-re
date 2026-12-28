@@ -22,7 +22,7 @@
 extern INSTANCE_3D *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
-extern void func_4f7a30(int pool, INSTANCE_3D *instance);
+extern void destruct_game_3d_object(int pool, INSTANCE_3D *instance);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
 extern int calc_current_vertex(float interpolant, int vertex);
@@ -129,7 +129,7 @@ ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, floa
 // FUNCTION: 0x4ed070
 void destroy_bonus(ENTITY *en)
 {
-	func_4f7a30(GAME_POOL_BONUS, ((BONUS_ENTITY *)en->data)->object);
+	destruct_game_3d_object(GAME_POOL_BONUS, ((BONUS_ENTITY *)en->data)->object);
 	destroy_entity(en);
 }
 

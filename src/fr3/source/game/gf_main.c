@@ -106,11 +106,11 @@ extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_number_of_previous_ui_modules(void);
 extern void *get_gameflow_race_results_ptr(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern void func_49a440(int *p);
-extern void func_49a470(int *p);
-extern void func_49a490(int *p);
-extern char *func_49a4f0(int *p);
-extern void func_49a840(int x);
+extern void initialise_quick_race(int *p);
+extern void deinitialise_quick_race(int *p);
+extern void advance_quick_race(int *p);
+extern char *get_quick_race_name(int *p);
+extern void set_gameloop_iteration_scale(int x);
 extern void model_events(void);
 extern void deinitialise_time_acceleration_system(void);
 extern void add_race_setup_trigger(RACE_SETUP *setup, int x, float y, int z, int w);
@@ -126,8 +126,8 @@ extern void destroy_session_entity(void);
 extern void initialise_session_data(ENTITY *session_en, int number_of_players, int car_group);
 extern void initialise_director_dependant_session_data(ENTITY *session_en);
 extern void set_session_data_64(ENTITY *session, float value);
-extern void func_4eb5a0(ENTITY *session);
-extern void func_4eb660(ENTITY *session);
+extern void create_session_directors(ENTITY *session);
+extern void initialise_session_directors(ENTITY *session);
 extern ENTITY *create_track_entity(void);
 extern void destroy_track_entity(void);
 extern void create_gameplay_entity(void);
@@ -163,20 +163,20 @@ extern void initialise_material_database_sub_object_ids(int database_id);
 extern void walk_material_database(void);
 extern int get_track_database_id(void);
 extern void load_track(char *track_name, int single_player);
-extern void func_461960(void);
+extern void initialise_track_sector_textures(void);
 extern void unload_current_track(void);
 extern void preload_track_texture_lists(void);
 extern void validate_3d_ground_elevation_cache_system(void);
-extern void func_469880(void);
-extern void func_4698a0(float value);
+extern void reset_particle_system(void);
+extern void set_particle_density(float value);
 extern void reset_network_race(void);
 extern int get_network_connection_type(void);
 extern void set_show_static_wheels_flag(int x);
-extern void func_4de830(void);
+extern void calculate_player_cars_average_performance(void);
 extern void set_disable_all_physics_flag(int x);
-extern void func_501ae0(void);
-extern void func_514d30(void);
-extern void func_516170(void);
+extern void initialise_ground_surface_types(void);
+extern void deinitialise_application_misc_objects(void);
+extern void initialise_application_tyremarks(void);
 extern void load_ai_track(char *track_name);
 extern void unload_ai_track(void);
 extern void initialise_hud(void);
@@ -237,15 +237,15 @@ void initialise_race_components(int restart)
 	if (!restart)
 	{
 		application_load_track();
-		func_501ae0();
+		initialise_ground_surface_types();
 	}
 	else
-		func_461960();
-	func_516170();
+		initialise_track_sector_textures();
+	initialise_application_tyremarks();
 	register_particle_flare_and_skid_textures();
 	if (!restart)
 		position_race_setup_participants(setup);
-	func_4eb5a0(session);
+	create_session_directors(session);
 	initialise_director_dependant_session_data(session);
 	if (!restart)
 		initialise_3d_object_data(setup->participants);
@@ -253,7 +253,7 @@ void initialise_race_components(int restart)
 	create_race_entities(setup);
 	create_session_sound_effect_entities(session);
 	set_initial_time_acceleration(1.0f);
-	func_4eb660(session);
+	initialise_session_directors(session);
 	initialise_physics_cubes();
 	initialise_obstacle_entities();
 	if (restart)
@@ -262,7 +262,7 @@ void initialise_race_components(int restart)
 		initialise_hud();
 	create_gameplay_entity();
 	initialise_gameplay_system(gameplay_type);
-	func_4de830();
+	calculate_player_cars_average_performance();
 	initialise_object_fader_system();
 	bank = get_misc_sound_bank();
 	number_of_sounds = CLAMP(number_of_cars, 1, 3);
@@ -285,11 +285,11 @@ void initialise_race_components(int restart)
 	load_any_sound(16, *bank, number_of_sounds);
 	load_any_sound(17, *bank, number_of_sounds);
 	attach_first_trigger_to_cars();
-	func_469880();
+	reset_particle_system();
 	if (number_of_players == 2)
-		func_4698a0(0.5f);
+		set_particle_density(0.5f);
 	else
-		func_4698a0(1.0f);
+		set_particle_density(1.0f);
 	build_application_dynamic_object_lists();
 	set_show_static_wheels_flag(0);
 	set_session_data_64(session, 200.0f);
@@ -300,18 +300,18 @@ void initialise_race_components(int restart)
 }
 
 // FUNCTION: 0x49f910
-void func_49f910(void)
+void gf_main_stub_49f910(void)
 {
 }
 
 // FUNCTION: 0x49f920
 void deinitialise_race_components(int restart)
 {
-	func_49a840(1);
+	set_gameloop_iteration_scale(1);
 	if (get_network_connection_type())
 		set_local_network_race_machine_state(5);
 	reset_network_race();
-	func_514d30();
+	deinitialise_application_misc_objects();
 	if (restart)
 		reset_obstacle_entities();
 	deinitialise_object_fader_system();
@@ -387,7 +387,7 @@ void initialise_gameflow(void)
 	gameflow = safe_malloc_aligned_memory(get_game_memory_pool(0x35), sizeof(GAMEFLOW), 0);
 	memset(gameflow, 0, sizeof(GAMEFLOW));
 	gameflow->data_b9c = -1;
-	func_49a440(&gameflow->events);
+	initialise_quick_race(&gameflow->events);
 	set_game_focus_lost_function();
 	set_gameflow_race_state(4);
 	set_gameflow_current_stage(1);
@@ -396,7 +396,7 @@ void initialise_gameflow(void)
 // FUNCTION: 0x49fb30
 void deinitialise_gameflow(void)
 {
-	func_49a470(&gameflow->events);
+	deinitialise_quick_race(&gameflow->events);
 	reset_gameflow_race_setups();
 	safe_free(get_game_memory_pool(0x35), gameflow);
 	gameflow = NULL;
@@ -439,12 +439,12 @@ void prepare_race_setup_for_next_race(void)
 	char name[32];
 	char filename[32];
 
-	safe_sprintf(name, sizeof(name), func_49a4f0(events));
+	safe_sprintf(name, sizeof(name), get_quick_race_name(events));
 	reset_gameflow_race_setups();
 	setup = get_gameflow_next_race_setup();
 	safe_sprintf(filename, sizeof(filename), "gameplay\\%s", name);
 	load_race_setup_script(setup, filename, 0);
-	func_49a490(events);
+	advance_quick_race(events);
 }
 
 // FUNCTION: 0x49fc80

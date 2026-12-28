@@ -209,15 +209,15 @@ extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_dark_texture;
 extern OBJECT_3D_TEXTURE_ID current_object_3d_surface_shadow_texture;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
-extern int func_4144f0(void);
-extern void func_416a90(int a);
+extern int get_renderer_type(void);
+extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_indices(struct D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_size);
 extern OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
-extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
-extern void func_441130(int has_colours, char **points);
+extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
+extern void set_object_3d_surface_streams(int has_colours, char **points);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 
 void add_geometry_to_stream(VERTEX_STREAM *stream, GEOMETRY_LINK *link);
@@ -251,7 +251,7 @@ TEXTURE *vb_specular_texture;
 TEXTURE *vb_reflection_texture;
 
 // FUNCTION: 0x443550
-void func_443550(int x)
+void set_vb_unread_value(int x)
 {
 	data_58faf0 = x;
 }
@@ -298,7 +298,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 		streams[loop].index_ptr = NULL;
 		streams[loop].vertex_ptr = NULL;
 	}
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
 		case 2:
@@ -448,7 +448,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *dat
 	if (links)
 		safe_free(pool, links);
 	set_d3d_indices(NULL, 0);
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(VERTEX_FORMAT_COLOUR);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -528,7 +528,7 @@ void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE *da
 	int number_of_index_buffers;
 
 	set_d3d_indices(NULL, 0);
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(VERTEX_FORMAT_COLOUR);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -615,7 +615,7 @@ int add_geometry_surface_keys(OBJECT_3D_GEOMETRY *geometry, SURFACE_KEY *keys, i
 		current_object_3d_surface = surfaces->surfaces;
 		for (surface_loop = 0; surface_loop < surfaces->number_of_surfaces; surface_loop++)
 		{
-			func_440ec0(current_object_3d_surface);
+			read_object_3d_surface_header(current_object_3d_surface);
 			found = 0;
 			get_surface_key(&key, current_object_3d_surface);
 			for (key_loop = 0; key_loop < number_of_keys; key_loop++)
@@ -665,7 +665,7 @@ void get_geometry_size(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry, int 
 			use_surface = 1;
 			if (stream->key)
 			{
-				func_440ec0(current_object_3d_surface);
+				read_object_3d_surface_header(current_object_3d_surface);
 				get_surface_key(&key, current_object_3d_surface);
 				if (!surface_keys_equal(stream->key, &key))
 					use_surface = 0;
@@ -1018,12 +1018,12 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 			{
 				SURFACE_KEY key;
 
-				func_440ec0(current_object_3d_surface);
+				read_object_3d_surface_header(current_object_3d_surface);
 				get_surface_key(&key, current_object_3d_surface);
 				if (!surface_keys_equal(stream->key, &key))
 					use_surface = 0;
 			}
-			func_441130(surfaces->has_colours, &points);
+			set_object_3d_surface_streams(surfaces->has_colours, &points);
 			if (use_surface)
 			{
 				surface_vertices = current_object_3d_surface->number_of_points;
@@ -1113,12 +1113,12 @@ void add_geometry_to_buffers(VERTEX_STREAM *stream, OBJECT_3D_GEOMETRY *geometry
 }
 
 // FUNCTION: 0x444d80
-void func_444d80(void)
+void vb_stub_444d80(void)
 {
 }
 
 // FUNCTION: 0x444d90
-void func_444d90(void)
+void vb_stub_444d90(void)
 {
 }
 
@@ -1211,7 +1211,7 @@ int geometry_uses_fixed_pipeline(OBJECT_3D_GEOMETRY *geometry)
 {
 	if (geometry->opaque.has_bones)
 		return 0;
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
 		case 2:
@@ -1272,7 +1272,7 @@ void set_geometry_buffers(int unused, OBJECT_3D_GEOMETRY *geometry, int *second_
 		vertex_size = 0x20;
 		vertex_format = VERTEX_FORMAT_NORMAL;
 	}
-	func_416a90(1);
+	set_d3d_pipeline_type(1);
 	set_d3d_vertex_format(vertex_format);
 	set_vertex_shader(-1);
 	set_pixel_shader(-1);
@@ -1309,7 +1309,7 @@ int set_geometry_shader_buffers(OBJECT_3D_GEOMETRY *geometry)
 }
 
 // FUNCTION: 0x4450f0
-void func_4450f0(TEXTURE *texture)
+void set_vb_reflection_texture(TEXTURE *texture)
 {
 	vb_reflection_texture = texture;
 	texture->field_b_1 = 0;
@@ -1318,13 +1318,13 @@ void func_4450f0(TEXTURE *texture)
 }
 
 // FUNCTION: 0x445110
-void func_445110(TEXTURE *texture)
+void set_vb_specular_texture(TEXTURE *texture)
 {
 	vb_specular_texture = texture;
 }
 
 // FUNCTION: 0x445120
-void func_445120(int first_vertex, int number_of_vertices, int first_index, int number_of_indices)
+void draw_object_3d_triangles(int first_vertex, int number_of_vertices, int first_index, int number_of_indices)
 {
 	draw_d3d_triangle_list(first_vertex, number_of_vertices, first_index, number_of_indices);
 }

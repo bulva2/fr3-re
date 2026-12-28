@@ -142,7 +142,7 @@ extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, floa
 	float *average_scale, object_3d_id_number sub_object_id);
 extern struct DATABASE_MATERIAL_STRUCT *get_database_material_data(char *name);
 extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, INSTANCE_3D *object, int update, int on_ground);
-extern ENTITY *func_4eaeb0(float interpolant, int a);
+extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 extern ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, float interpolant, float offset, int update);
 extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
 extern ENTITY *create_driver_entity(ENTITY *team, int player_index, RACE_PARTICIPANT *participant);
@@ -160,7 +160,7 @@ extern void destroy_team_entities(void);
 extern void destroy_script_positioned_obstacle_entities(void);
 extern void destroy_obstacle_entities(void);
 extern void clear_network_race_machine_cars(void);
-extern void FUN_004e2030(void);
+extern void destroy_session_car_ghosts(void);
 extern void destroy_all_rigid_bodies(void);
 
 extern char *bonus_type_names[];
@@ -500,7 +500,7 @@ void create_race_obstacles(RACE_OBSTACLE *obstacle)
 		((OBSTACLE_ENTITY *)en->data)->object_shape = id;
 		((OBSTACLE_ENTITY *)en->data)->material = get_database_material_data("RUBBER");
 		((OBSTACLE_ENTITY *)en->data)->resettable = 1;
-		insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, func_4eaeb0(0.0f, 0), 0);
+		insert_entity_into_parents_child_list(en, LIST_TYPE_OBSTACLE, get_sector_from_interpolant(0.0f, 0), 0);
 		obstacle = obstacle->next;
 	}
 }
@@ -551,7 +551,7 @@ void create_race_drivers_and_cars(RACE_PARTICIPANT *participant)
 // FUNCTION: 0x5263e0
 void destroy_race_entities(void)
 {
-	FUN_004e2030();
+	destroy_session_car_ghosts();
 	destroy_car_entities();
 	destroy_all_car_models();
 	destroy_all_rigid_bodies();

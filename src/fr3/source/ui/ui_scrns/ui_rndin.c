@@ -26,9 +26,9 @@
 #define ELEMENT_DATA(element) ((void *)((element) + 1))
 
 extern int all_asynchronous_file_loading_finished(void);
-extern void func_427630(float volume);
-extern int func_428ec0(void);
-extern void func_428fa0(void);
+extern void set_movie_playback_volume(float volume);
+extern int begin_2d_rendering(void);
+extern void end_2d_rendering(void);
 
 void rndin_screen_notify_function(UI_OBJECT *obj, int arg);
 int rndin_draw_texts(void);
@@ -80,7 +80,7 @@ void rndin_screen_notify_function(UI_OBJECT *obj, int arg)
 		rndin_first_frame = 1;
 		rndin_timer = 0.0f;
 		set_movie_stream_callback(rndin_draw_texts);
-		func_427630(get_driver_profile_volume(4));
+		set_movie_playback_volume(get_driver_profile_volume(4));
 		play_full_movie_stream("anims\\ui\\round", 1);
 		set_game_flow_ui_module_state(2);
 	}
@@ -99,7 +99,7 @@ int rndin_draw_texts(void)
 	float time;
 	float track_text_y;
 
-	if (func_428ec0())
+	if (begin_2d_rendering())
 	{
 		float height;
 		RGB_COLOUR bar_colour;
@@ -178,7 +178,7 @@ int rndin_draw_texts(void)
 				rndin_game_type_current_x = game_type_text_end_x;
 		}
 		rndin_timer += time;
-		func_428fa0();
+		end_2d_rendering();
 	}
 	return 0;
 }

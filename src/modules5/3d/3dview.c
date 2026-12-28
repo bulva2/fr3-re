@@ -14,7 +14,7 @@
 
 extern void set_3d_clip_extents(float yonder, float hither, float xmin, float ymin, float xmax, float ymax, float zbuffer_zmin,
 	float zbuffer_zmax);
-extern void func_414c30(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
+extern void set_fog_values(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
 extern void get_4d_projection_matrix(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
 extern void initialise_3d_visibility_viewcone(void);
 extern void setup_environment_lights_in_scene(ENV_3D *env);
@@ -227,9 +227,9 @@ void realise_3d_viewpoint(ENV_3D *env)
 void realise_3d_fogmode(ENV_3D *env)
 {
 	if (env->fogmode == FOGMODE_3D_1)
-		func_414c30(1, env->fog_colour, env->fog_start, env->fog_end, 0.0f, 255.0f);
+		set_fog_values(1, env->fog_colour, env->fog_start, env->fog_end, 0.0f, 255.0f);
 	else
-		func_414c30(0, env->fog_colour, env->fog_start, env->fog_end, 0.0f, 255.0f);
+		set_fog_values(0, env->fog_colour, env->fog_start, env->fog_end, 0.0f, 255.0f);
 }
 
 // FUNCTION: 0x435c10

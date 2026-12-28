@@ -22,7 +22,7 @@ unsigned char previous_keyboard_state[NUM_KEYS];
 IDirectInputDevice8 *keyboard_device;
 
 // FUNCTION: 0x478040
-void func_478040(void)
+void initialise_keyboard(void)
 {
 	HWND window = get_input_window();
 	HRESULT result;
@@ -55,7 +55,7 @@ void func_478040(void)
 }
 
 // FUNCTION: 0x478140
-void func_478140(void)
+void set_keyboard_window(void)
 {
 	HWND window = get_input_window();
 	HRESULT result;
@@ -78,7 +78,7 @@ void func_478140(void)
 }
 
 // FUNCTION: 0x4781e0
-void func_4781e0(void)
+void deinitialise_keyboard(void)
 {
 	if (keyboard_device)
 	{
@@ -95,7 +95,7 @@ void keyboard_activate_callback(int active)
 }
 
 // FUNCTION: 0x478230
-void func_478230(void)
+void update_keyboard(void)
 {
 	HRESULT result;
 	int modifiers;

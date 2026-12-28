@@ -12,18 +12,18 @@ typedef struct D3D_DRAW_ITEM
 	struct D3D_DRAW_ITEM *next;
 } D3D_DRAW_ITEM;
 
-extern void func_414f20(void);
-extern void func_414f60(D3D_BUFFER_SLOT *slot);
-extern void func_415090(D3D_BUFFER_SLOT *slot);
-extern void func_415180(void);
+extern void flush_current_triangle_slot(void);
+extern void flush_triangle_slot(D3D_BUFFER_SLOT *slot);
+extern void flush_point_slot(D3D_BUFFER_SLOT *slot);
+extern void flush_current_line_slot(void);
 extern void get_d3d_texture_key(D3D_SLOT_KEY *key);
 
-void func_416bb0(void);
-void func_416d60(void);
-void func_416f10(void);
+void find_triangle_slot(void);
+void find_point_slot(void);
+void find_line_slot(void);
 
 // FUNCTION: 0x416aa0
-D3D_VERTEX *func_416aa0(D3D_DRAW_ITEM *list, int *count)
+D3D_VERTEX *allocate_triangle_vertices(D3D_DRAW_ITEM *list, int *count)
 {
 	int number;
 
@@ -32,20 +32,20 @@ D3D_VERTEX *func_416aa0(D3D_DRAW_ITEM *list, int *count)
 	*count = number;
 	if (!triangle_slot)
 	{
-		func_415180();
-		func_416bb0();
+		flush_current_line_slot();
+		find_triangle_slot();
 	}
 	while (triangle_slot->vertex_count + number >= D3D_SLOT_VERTICES)
 	{
-		func_414f60(triangle_slot);
+		flush_triangle_slot(triangle_slot);
 		triangle_slot = 0;
-		func_416bb0();
+		find_triangle_slot();
 	}
 	return &triangle_slot->vertex_data[triangle_slot->vertex_count];
 }
 
 // FUNCTION: 0x416b00
-D3D_VERTEX *func_416b00(D3D_DRAW_ITEM *list, int *count)
+D3D_VERTEX *allocate_point_vertices(D3D_DRAW_ITEM *list, int *count)
 {
 	int number;
 
@@ -54,37 +54,37 @@ D3D_VERTEX *func_416b00(D3D_DRAW_ITEM *list, int *count)
 	*count = number;
 	if (!point_slot)
 	{
-		func_415180();
-		func_416d60();
+		flush_current_line_slot();
+		find_point_slot();
 	}
 	while (point_slot->vertex_count + number >= D3D_SLOT_VERTICES)
 	{
-		func_415090(point_slot);
+		flush_point_slot(point_slot);
 		point_slot = 0;
-		func_416d60();
+		find_point_slot();
 	}
 	return &point_slot->vertex_data[point_slot->vertex_count];
 }
 
 // FUNCTION: 0x416b60
-D3D_VERTEX *func_416b60(void)
+D3D_VERTEX *allocate_line_vertices(void)
 {
 	if (!line_slot)
 	{
-		func_414f20();
-		func_416f10();
+		flush_current_triangle_slot();
+		find_line_slot();
 	}
 	while (line_slot->vertex_count + 2 >= D3D_SLOT_VERTICES)
 	{
-		func_415180();
-		func_416f10();
+		flush_current_line_slot();
+		find_line_slot();
 	}
 	return &line_slot->vertex_data[line_slot->vertex_count];
 }
 
 /* source uncertain (docs/uncertain-matches.md): the null tests of the slot after it is found. */
 // FUNCTION: 0x416bb0
-void func_416bb0(void)
+void find_triangle_slot(void)
 {
 	D3D_SLOT_KEY key;
 	int index = -1;
@@ -122,7 +122,7 @@ void func_416bb0(void)
 			index = candidate;
 		else
 		{
-			func_414f60(&triangle_slots[largest_index]);
+			flush_triangle_slot(&triangle_slots[largest_index]);
 			index = largest_index;
 		}
 	}
@@ -159,7 +159,7 @@ void func_416bb0(void)
 
 /* source uncertain (docs/uncertain-matches.md): the null tests of the slot after it is found. */
 // FUNCTION: 0x416d60
-void func_416d60(void)
+void find_point_slot(void)
 {
 	D3D_SLOT_KEY key;
 	int index = -1;
@@ -197,7 +197,7 @@ void func_416d60(void)
 			index = candidate;
 		else
 		{
-			func_415090(&point_slots[largest_index]);
+			flush_point_slot(&point_slots[largest_index]);
 			index = largest_index;
 		}
 	}
@@ -233,7 +233,7 @@ void func_416d60(void)
 }
 
 // FUNCTION: 0x416f10
-void func_416f10(void)
+void find_line_slot(void)
 {
 	int i;
 	int index;
@@ -259,7 +259,7 @@ void func_416f10(void)
 	{
 		line_slot = &line_slots[largest_index];
 		index = largest_index;
-		func_415180();
+		flush_current_line_slot();
 	}
 	line_slot = &line_slots[index];
 	if (!line_slot->vertex_data)

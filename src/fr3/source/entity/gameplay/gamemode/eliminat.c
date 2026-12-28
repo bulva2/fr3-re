@@ -40,7 +40,7 @@ extern int data_582ab0;
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
 extern int get_driver_profile_screen_mode(void);
-extern void func_4ec8b0(ENTITY *session);
+extern void insert_session_lap_times_into_highscores(ENTITY *session);
 extern void set_current_hud_layout(int player);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
 extern void hud_draw_position(int text, int position, int count, int a);
@@ -203,7 +203,7 @@ void elimination_generate_results(void)
 
 		gameplay_set_player_results(loop, elimination_data.player_finished[loop], position, best_lap_time);
 	}
-	func_4ec8b0(get_session_entity());
+	insert_session_lap_times_into_highscores(get_session_entity());
 }
 
 // FUNCTION: 0x4f2ba0

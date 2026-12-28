@@ -65,7 +65,7 @@ extern int get_current_language(void);
 extern void initialise_application_sound_effect_volume(void);
 extern void initialise_application_menu_music_volume(void);
 extern int assign_joystick(int i, const GUID *guid);
-extern int func_418c30(void);
+extern int get_default_widescreen_mode(void);
 extern int get_local_network_race_machine_id(void);
 extern void add_user_defined_controls_to_save_list(int profile_index);
 extern void reset_user_defined_controls(int profile_index);
@@ -74,8 +74,8 @@ extern int get_gameflow_gameflow_type(void);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
 extern int *get_gameflow_race_results_ptr(void);
-extern int func_527890(void);
-extern void func_527b00(int driver_profile_index, int slot);
+extern int get_competition_difficulty_level(void);
+extern void add_competition_to_save_list(int driver_profile_index, int slot);
 
 int game_data_initialised = 0;
 
@@ -95,7 +95,7 @@ DRIVER_PROFILE driver_profiles[NUM_DRIVER_PROFILES];
 void initialise_game_data(void)
 {
 	game_settings.current_driver_profile = -1;
-	game_settings.screen_mode_type = func_418c30() ? 2 : 1;
+	game_settings.screen_mode_type = get_default_widescreen_mode() ? 2 : 1;
 	game_settings.screen_position_offset_x = 0;
 	game_settings.screen_position_offset_y = 0;
 	memset(driver_profiles, 0, sizeof(driver_profiles));
@@ -200,7 +200,7 @@ void add_game_data_to_save_list(void)
 			ADD_TO_SAVE_LIST(&driver_profiles [profile_index].volumes [volume_type_index],
 				sizeof(float), SAVE_SLOT(profile_index, NUM_PROFILE_VOLUMES, volume_type_index));
 		add_user_defined_controls_to_save_list(profile_index);
-		func_527b00(profile_index, profile_index);
+		add_competition_to_save_list(profile_index, profile_index);
 	}
 	add_unlocking_list_to_save_list();
 }
@@ -635,7 +635,7 @@ int get_game_skill_level(void)
 	control_type = get_gameflow_gameflow_type();
 	game_mode = get_gameflow_ford_racing_type();
 	if (control_type == 2 && game_mode == 1)
-		return func_527890();
+		return get_competition_difficulty_level();
 	return get_driver_profile_skill_level();
 }
 

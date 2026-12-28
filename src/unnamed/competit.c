@@ -41,8 +41,8 @@ typedef struct RACE_SETUP_CAR_STRUCT RACE_SETUP_CAR;
 
 extern LINKED_LIST *get_car_database(void);
 extern void add_to_save_list(void *data, const char *name, int size, int slot);
-extern void func_4f9b70(void *data, int count, int size, int (*compare)());
-extern int FUN_004f9d30(ENTITY **a, ENTITY **b);
+extern void bubble_sort(void *data, int count, int size, int (*compare)());
+extern int compare_competition_stage_cars(ENTITY **a, ENTITY **b);
 extern RACE_SETUP *get_gameflow_next_race_setup(void);
 extern void reset_gameflow_race_setups(void);
 extern void set_gameflow_current_car_element(LINKED_LIST_ELEMENT *car, int player);
@@ -236,7 +236,7 @@ void update_competition_stage_positions(void)
 	}
 	if (get_gameflow_race_results_race_completed_flag(0))
 		return;
-	func_4f9b70(cars, number_of_cars, sizeof(ENTITY *), FUN_004f9d30);
+	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_competition_stage_cars);
 	for (i = 0; i < number_of_cars; i++)
 	{
 		int index = ((DRIVER_ENTITY *)fn_get_entity_parent[cars[i]->type][LIST_TYPE_CAR](cars[i], LIST_TYPE_CAR)->data)->data_30;
@@ -260,13 +260,13 @@ int get_competition_current_comp_id(void)
 }
 
 // FUNCTION: 0x527890
-int func_527890(void)
+int get_competition_difficulty_level(void)
 {
 	return competition[get_current_driver_profile_index()].competition->difficulty_level;
 }
 
 // FUNCTION: 0x5278b0
-void func_5278b0(void)
+void update_competition_table(void)
 {
 	int number_of_drivers;
 	int i;
@@ -278,7 +278,7 @@ void func_5278b0(void)
 		competition_table[i].driver = i;
 		competition_table[i].points = get_competition_total_points(i);
 	}
-	func_4f9b70(competition_table, number_of_drivers, sizeof(COMPETITION_TABLE_ENTRY), compare_competition_points);
+	bubble_sort(competition_table, number_of_drivers, sizeof(COMPETITION_TABLE_ENTRY), compare_competition_points);
 	competition_table_sorted = 1;
 }
 
@@ -289,7 +289,7 @@ int compare_competition_points(COMPETITION_TABLE_ENTRY *a, COMPETITION_TABLE_ENT
 }
 
 // FUNCTION: 0x527930
-void func_527930(int *driver, int *points, int position)
+void get_competition_table_entry(int *driver, int *points, int position)
 {
 	*driver = competition_table[position - 1].driver;
 	*points = competition_table[position - 1].points;
@@ -355,7 +355,7 @@ void set_up_competition_race(void)
 }
 
 // FUNCTION: 0x527b00
-void func_527b00(int driver_profile_index, int slot)
+void add_competition_to_save_list(int driver_profile_index, int slot)
 {
 	ADD_TO_SAVE_LIST(&competition [driver_profile_index].setup_valid, sizeof(int), slot);
 	ADD_TO_SAVE_LIST(&competition [driver_profile_index].current_stage, sizeof(int), slot);
@@ -367,7 +367,7 @@ void func_527b00(int driver_profile_index, int slot)
 }
 
 // FUNCTION: 0x527b90
-void func_527b90(void)
+void restore_competition_database_pointers(void)
 {
 	int i;
 
@@ -382,7 +382,7 @@ void func_527b90(void)
 }
 
 // FUNCTION: 0x527bf0
-int func_527bf0(int driver)
+int get_competition_driver_car_text_enum(int driver)
 {
 	if (driver == 0)
 		return get_competition_player_car()->short_text_enum;

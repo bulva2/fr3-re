@@ -410,7 +410,7 @@ void get_ui_object_position_and_size(UI_OBJECT *obj, float *x, float *y, float *
 }
 
 // FUNCTION: 0x485b10
-float func_485b10(UI_OBJECT *obj, int time_type)
+float get_ui_object_start_t_value(UI_OBJECT *obj, int time_type)
 {
 	float t = 0.0f;
 	int type = get_ui_object_t_value_increment_type(obj, time_type);
@@ -436,7 +436,7 @@ float func_485b10(UI_OBJECT *obj, int time_type)
 }
 
 // FUNCTION: 0x485b90
-float func_485b90(UI_OBJECT *obj, int time_type)
+float get_ui_object_end_t_value(UI_OBJECT *obj, int time_type)
 {
 	float t = 0.0f;
 	int type = get_ui_object_t_value_increment_type(obj, time_type);
@@ -478,7 +478,7 @@ void copy_basic_ui_object(UI_OBJECT *obj, BASIC_UI_OBJECT *new_basic, UI_OBJECT 
 }
 
 // FUNCTION: 0x485ca0
-void func_485ca0(UI_OBJECT *obj, UI_OBJECT *next)
+void move_ui_object_in_parents_list(UI_OBJECT *obj, UI_OBJECT *next)
 {
 	UI_OBJECT *parent = fn_get_ui_object_parent[obj->type](obj);
 	UI_OBJECT *prev;

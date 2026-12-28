@@ -28,13 +28,13 @@ extern unsigned int fill_pattern[32];
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
 extern int get_screen_bytes_per_pixel(void *surface);
-extern unsigned short func_41aaf0(RGB_COLOUR colour);
+extern unsigned short get_screen_pixel_from_colour(RGB_COLOUR colour);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
 extern void set_d3d_flat_shading(void);
 extern void set_d3d_zbuffer_test(int function);
 extern void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
-extern D3D_VERTEX *func_416b60(void);
-extern void func_415450(void);
+extern D3D_VERTEX *allocate_line_vertices(void);
+extern void add_line_indices(void);
 
 /* One pixel of the locked surface. */
 #define PLOT(type, i, j) (((type *)((j) * pitch + bits))[i] = pixel)
@@ -138,7 +138,7 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		ymax = centre_y + radius;
 		if (ymax < ui_pixel_viewport.y1)
 			return;
-		pixel = func_41aaf0(colour);
+		pixel = get_screen_pixel_from_colour(colour);
 		bits = get_screen_data(data_58cf68);
 		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
@@ -180,7 +180,7 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		ymax = centre_y + radius;
 		if (ymax < ui_pixel_viewport.y1)
 			return;
-		pixel = func_41aaf0(colour);
+		pixel = get_screen_pixel_from_colour(colour);
 		bits = get_screen_data(data_58cf68);
 		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
@@ -240,7 +240,7 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		ymax = centre_y + radius;
 		if (ymax < ui_pixel_viewport.y1)
 			return;
-		pixel = func_41aaf0(colour);
+		pixel = get_screen_pixel_from_colour(colour);
 		bits = get_screen_data(data_58cf68);
 		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
@@ -296,7 +296,7 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		ymax = centre_y + radius;
 		if (ymax < ui_pixel_viewport.y1)
 			return;
-		pixel = func_41aaf0(colour);
+		pixel = get_screen_pixel_from_colour(colour);
 		bits = get_screen_data(data_58cf68);
 		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
@@ -471,7 +471,7 @@ void draw_circle(float x, float y, float radius, int number_of_segments, RGB_COL
 			}
 			if (polygon)
 			{
-				D3D_VERTEX *line = func_416b60();
+				D3D_VERTEX *line = allocate_line_vertices();
 				VERTEX *next = polygon->next_vertex;
 
 				line[0].x = next->i;
@@ -486,7 +486,7 @@ void draw_circle(float x, float y, float radius, int number_of_segments, RGB_COL
 				line[1].z = 0.1f;
 				line[1].diffuse = *(unsigned long *)&colour;
 				line[1].specular = *(unsigned long *)&specular;
-				func_415450();
+				add_line_indices();
 			}
 		}
 	}
@@ -583,7 +583,7 @@ void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float st
 			}
 			if (polygon)
 			{
-				D3D_VERTEX *line = func_416b60();
+				D3D_VERTEX *line = allocate_line_vertices();
 				VERTEX *next = polygon->next_vertex;
 
 				line[0].x = next->i;
@@ -598,7 +598,7 @@ void draw_parallelogram_arc(VECTOR *start, VECTOR *end, VECTOR *corner, float st
 				line[1].z = 0.1f;
 				line[1].diffuse = *(unsigned long *)&colour;
 				line[1].specular = *(unsigned long *)&specular;
-				func_415450();
+				add_line_indices();
 			}
 		}
 		i++;

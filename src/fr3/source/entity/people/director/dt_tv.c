@@ -14,7 +14,7 @@
 #define RANDOM_NUMBER() (data_5925ec = data_5925ec * 1103515245 + 12345, (data_5925ec >> 16) & 0x7fff)
 
 extern char *get_3d_scene_camera_name(struct CAMERA_DATA_STRUCT *camera_data, object_3d_id_number id);
-extern int func_4d4dc0(ENTITY *camera, char *name);
+extern int compare_camera_entity_name(ENTITY *camera, char *name);
 extern int check_interpolant_between_interpolant_pair(ENTITY *camera, float interpolant, float *distance);
 
 ENTITY *get_director_car_camera(ENTITY *director, ENTITY *camera);
@@ -37,7 +37,7 @@ void set_director_tv_mode(ENTITY *director, int choose_camera, int choose_subjec
 		get_session_entity();
 		subject_chosen = ((DIRECTOR_ENTITY *)director->data)->data_f4;
 		if (subject_chosen == 1 && !choose_subject)
-			func_4e43f0(director);
+			initialise_director_subject(director);
 		((DIRECTOR_ENTITY *)director->data)->data_f0 = choose_camera;
 		((DIRECTOR_ENTITY *)director->data)->data_f4 = choose_subject;
 		((DIRECTOR_ENTITY *)director->data)->data_ec = 0;
@@ -87,7 +87,7 @@ ENTITY *find_director_car_camera(ENTITY *director, char *name)
 		ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 		while (camera && !result)
 		{
-			if (func_4d4dc0(camera, car_name) == 1)
+			if (compare_camera_entity_name(camera, car_name) == 1)
 				result = camera;
 			camera = fn_get_entity_child_succ[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
 		}
@@ -200,10 +200,10 @@ void set_director_tv_camera_subject(ENTITY *director)
 				ENTITY *active_camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 
 				if (choose_director_coverage_camera(director, car) != active_camera)
-					func_4e4ee0(director, car);
+					set_director_subject(director, car);
 			}
 			else
-				func_4e4ee0(director, car);
+				set_director_subject(director, car);
 		}
 	}
 }

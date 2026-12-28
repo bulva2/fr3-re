@@ -149,10 +149,10 @@ void update_reverb_ranges(ENTITY *en)
 		if (count > 0)
 		{
 			if (!active)
-				func_4e4cd0(director, 1);
+				director_sound_stub_4e4cd0(director, 1);
 		}
 		else if (active == 1)
-			func_4e4cd0(director, 0);
+			director_sound_stub_4e4cd0(director, 0);
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
 }

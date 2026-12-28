@@ -141,8 +141,8 @@ extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern float vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern float vector_xz_dot_product_function(VECTOR *a, VECTOR *b);
 extern float get_object_3d_radius(int scene_id);
-extern void func_4da3d0(ENTITY *en, int a, int b);
-extern ENTITY *func_4eaeb0(float interpolant, int offset);
+extern void release_obstacle_physics_cube(ENTITY *en, int a, int b);
+extern ENTITY *get_sector_from_interpolant(float interpolant, int offset);
 extern void *get_network_race_session(void);
 extern int get_network_session_criteria(void *session, int index);
 extern int get_replay_mode(void);
@@ -252,7 +252,7 @@ void deinitialise_physics_collision_system(void)
 
 /* Every texture gets the track's own surface type, then those with one of their own. */
 // FUNCTION: 0x501ae0
-void func_501ae0(void)
+void initialise_ground_surface_types(void)
 {
 	SURFACE_STRUCT *surface = get_current_track_surface_info_data();
 	int loop;
@@ -474,7 +474,7 @@ void pre_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 				VECTOR_SET(rb->collision_points[loop].terrain_look_ahead_normal, 0.0f, 1.0f, 0.0f, 0.0f);
 				VECTOR_SET(rb->collision_points[loop].terrain_look_behind_normal, 0.0f, 1.0f, 0.0f, 0.0f);
 				if (rb->en->type == ENTITY_TYPE_OBSTACLE)
-					func_4da3d0(rb->en, 0, 1);
+					release_obstacle_physics_cube(rb->en, 0, 1);
 				rb->collision_points[loop].do_terrain_check = 0;
 			}
 		}
@@ -1528,7 +1528,7 @@ void collision_check_rigid_body_and_obstacle_entities(void)
 				current_rb_radius = get_object_3d_radius(current_rb_data->object_id);
 				interpolant = current_rb_data->interpolant;
 				sector = -1;
-				sector_en = func_4eaeb0(interpolant, sector);
+				sector_en = get_sector_from_interpolant(interpolant, sector);
 				if (sector_en)
 					do
 					{
@@ -1649,7 +1649,7 @@ void collision_check_rigid_body_and_obstacle_entities(void)
 								}
 								while (obstacle_en);
 							sector++;
-							sector_en = func_4eaeb0(interpolant, sector);
+							sector_en = get_sector_from_interpolant(interpolant, sector);
 						}
 						else
 							break;
@@ -1748,7 +1748,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 
 /* Tells the game when a player's car drives through a bonus. */
 // FUNCTION: 0x506790
-void func_506790(void)
+void check_cars_with_bonuses(void)
 {
 	ENTITY *bonus_en;
 	BONUS_ENTITY *raw;
@@ -2021,7 +2021,7 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 		{
 			look_behind_point->y = world_point->y;
 			if (rb->en->type == ENTITY_TYPE_OBSTACLE)
-				func_4da3d0(rb->en, 0, 1);
+				release_obstacle_physics_cube(rb->en, 0, 1);
 		}
 		lines = get_track_boundary_lines(look_ahead_point->x, look_ahead_point->z, &number_of_lines);
 		VECTOR_COPY(start, *look_ahead_point);
@@ -2058,7 +2058,7 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 		if (get_3d_ground_elevation(*look_behind_point, &top, &height, look_behind_normal, collision_point->terrain_cache))
 			look_behind_point->y = height;
 		else if (rb->en->type == ENTITY_TYPE_OBSTACLE)
-			func_4da3d0(rb->en, 0, 1);
+			release_obstacle_physics_cube(rb->en, 0, 1);
 	}
 	top = look_ahead_point->y + 1.0f;
 	top += 10.0f;
@@ -2069,7 +2069,7 @@ void calculate_terrain_look_ahead(RIGID_BODY *rb, COLLISION_POINT *collision_poi
 	{
 		look_ahead_point->y = world_point->y;
 		if (rb->en->type == ENTITY_TYPE_OBSTACLE)
-			func_4da3d0(rb->en, 0, 1);
+			release_obstacle_physics_cube(rb->en, 0, 1);
 	}
 	collision_point->terrain_gap = vector_xyz_range(look_behind_point, look_ahead_point);
 	if (collision_point->terrain_gap <= 0)

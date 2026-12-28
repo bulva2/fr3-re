@@ -45,7 +45,7 @@ extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern float vector_xz_range(VECTOR *a, VECTOR *b);
 extern float vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern int get_2d_distance_and_intercept_of_point_and_line(VECTOR *a, VECTOR *b, VECTOR *point, VECTOR *intercept, float *distance);
-extern void func_42acf0(VECTOR *vector, float angle);
+extern void rotate_vector_in_xz_plane(VECTOR *vector, float angle);
 extern int get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *ground_cache);
 
 void calculate_attitude_corrected_widths_and_camber(void);
@@ -718,7 +718,7 @@ void get_tangent_on_pitlane_at_param(float param, VECTOR *tangent)
 void get_normal_on_pitlane_at_param(float param, VECTOR *normal)
 {
 	get_tangent_on_pitlane_at_param(param, normal);
-	func_42acf0(normal, PI * 0.5);
+	rotate_vector_in_xz_plane(normal, PI * 0.5);
 }
 
 // FUNCTION: 0x529c80

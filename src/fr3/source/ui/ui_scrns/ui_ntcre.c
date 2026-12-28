@@ -45,7 +45,7 @@ enum NET_CREATE_STATES
 	NET_CREATE_STATE_SEARCHED
 };
 
-extern char *func_414550(void);										/* the computer's name */
+extern char *get_network_player_name_setting(void);										/* the computer's name */
 extern int host_network_session(NETWORK_SESSION *session);
 extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
 extern void set_network_session_criteria(NETWORK_SESSION *session, int index, int value);
@@ -530,7 +530,7 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 					set_network_session_criteria(net_create_session, 8, 0);
 					set_network_session_criteria(net_create_session, 9, 0);
 					set_network_session_name(net_create_session, L"FR3 Session");
-					char_to_wchar(name, func_414550());
+					char_to_wchar(name, get_network_player_name_setting());
 					set_network_session_name(net_create_session, name);
 					set_network_race_session(net_create_session);
 					host_network_race_session();

@@ -119,25 +119,25 @@ extern char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_
 extern void initialise_scene_visible_sub_objects(object_3d_id_number scene_id);
 extern void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id);
 extern void set_scene_3d_joint_bind_pose(OBJECT_3D_SCENE_JOINT *joint);
-extern void FUN_00434f60(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
+extern void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
 extern void engine_bezier_create(ANIMATION_CURVE *curve, float *x, float *y);
 extern void engine_hermite_create(ANIMATION_CURVE *curve, float *x, float *y);
-extern OBJECT_3D_SURFACE *func_440ec0(OBJECT_3D_SURFACE *surface);
+extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 
-void func_4384e0(void);
-void func_438520(void);
+void destroy_all_object_3d_database_buffers(void);
+void create_all_object_3d_database_buffers(void);
 OBJECT_3D_DATABASE_INFO *get_free_object_3d_database(object_3d_id_number *database_id);
 void release_object_3d_database(OBJECT_3D_DATABASE_INFO *db);
 OBJECT_3D_DATABASE_INFO *get_object_3d_database(object_3d_id_number database_id);
 OBJECT_3D *get_object_3d_geometry_ptr(object_3d_id_number geometry_id);
-object_3d_id_number func_4387a0(MEMORY_POOL pool, char *directory);
-int func_438950(object_3d_id_number database_id);
-object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load);
+object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *directory);
+int get_object_3d_database_loaded(object_3d_id_number database_id);
+object_3d_id_number create_object_3d_database_from_load(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load);
 char *recursive_read_scene_joints(OBJECT_3D_SCENE_JOINT *joint, char *fp_mem_ptr);
 OBJECT_3D_SURFACE *get_object_3d_next_surface(OBJECT_3D_SURFACE *surface);
 char *initialise_3d_sub_object(char *fp_mem_ptr, OBJECT_3D_DATABASE_ENTRY *parent, OBJECT_3D_DATABASE_ENTRY *sub_object);
 void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id, int unload_when_loaded);
-void func_43ab60(MEMORY_POOL pool, object_3d_id_number database_id);
+void destroy_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id);
 
 int object_3d_system_initialised = 0;
 int number_of_3d_scene_joints = 0;
@@ -169,11 +169,11 @@ void initialise_object_3d_database_scene_texture_animations(MEMORY_POOL pool, OB
 void recurse_get_object_3d_texture_transformation_list(OBJECT_3D_DATABASE_ENTRY *scene, object_3d_id_number *list, int *number_of_entries);
 void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number geometry_id, object_3d_id_number *list, int *number_of_entries);
 void add_object_3d_texture_transformation_to_list(object_3d_id_number *list, int *number_of_entries, object_3d_id_number transformation_id);
-OBJECT_3D_DATABASE_LOAD *func_43b2b0(void);
-OBJECT_3D_DATABASE_LOAD *func_43b2e0(object_3d_id_number database_id);
-int func_43b370(OBJECT_3D_DATABASE_LOAD *load);
-void func_43b540(void *data);
-void func_43b640(OBJECT_3D_DATABASE_LOAD *load);
+OBJECT_3D_DATABASE_LOAD *get_free_object_3d_database_load(void);
+OBJECT_3D_DATABASE_LOAD *get_object_3d_database_load(object_3d_id_number database_id);
+int update_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load);
+void update_object_3d_database_loads(void *data);
+void cancel_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load);
 
 // FUNCTION: 0x438400
 void initialise_3d_object_system(void)
@@ -185,8 +185,8 @@ void initialise_3d_object_system(void)
 		memset(&object_3d_databases_array[count], 0, sizeof(OBJECT_3D_DATABASE_INFO));
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASE_LOADS; count++)
 		memset(&object_3d_databases_load_requests_array[count], 0, sizeof(OBJECT_3D_DATABASE_LOAD));
-	add_asynchronous_file_update(func_43b540, NULL);
-	add_device_functions(func_4384e0, func_438520);
+	add_asynchronous_file_update(update_object_3d_database_loads, NULL);
+	add_device_functions(destroy_all_object_3d_database_buffers, create_all_object_3d_database_buffers);
 	object_3d_system_initialised = 1;
 }
 
@@ -195,7 +195,7 @@ void deinitialise_3d_object_system(void)
 {
 	int count;
 
-	remove_asynchronous_file_update(func_43b540);
+	remove_asynchronous_file_update(update_object_3d_database_loads);
 	for (count = 0; count < MAXIMUM_3D_OBJECT_DATABASES; count++)
 	{
 		if (object_3d_databases_array[count].in_use)
@@ -213,7 +213,7 @@ void deinitialise_3d_object_system(void)
 
 /* the Direct3D device is lost: no pool is needed to free its buffers */
 // FUNCTION: 0x4384e0
-void func_4384e0(void)
+void destroy_all_object_3d_database_buffers(void)
 {
 	MEMORY_POOL pool = NO_MEMORY_POOL;
 	int count;
@@ -227,7 +227,7 @@ void func_4384e0(void)
 
 /* and it's back */
 // FUNCTION: 0x438520
-void func_438520(void)
+void create_all_object_3d_database_buffers(void)
 {
 	int count;
 
@@ -302,8 +302,8 @@ object_3d_id_number load_object_3d_database(MEMORY_POOL pool, char *directory)
 #line 525
 	set_error_location(__FILE__, __LINE__, 0);
 	debug_printf("Reading 3d database: %s", directory);
-	database_id = func_4387a0(pool, directory);
-	while (!func_438950(database_id))
+	database_id = start_object_3d_database_load(pool, directory);
+	while (!get_object_3d_database_loaded(database_id))
 	{
 		update_asynchronous_file_system(1);
 		asynchronous_file_system_idle();
@@ -312,14 +312,14 @@ object_3d_id_number load_object_3d_database(MEMORY_POOL pool, char *directory)
 	return database_id;
 }
 
-/* starts loading a database; func_438950 says when it's there */
+/* starts loading a database; get_object_3d_database_loaded says when it's there */
 // FUNCTION: 0x4387a0
-object_3d_id_number func_4387a0(MEMORY_POOL pool, char *directory)
+object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *directory)
 {
 	OBJECT_3D_DATABASE_LOAD *load;
 	char filename[512];
 
-	load = func_43b2b0();
+	load = get_free_object_3d_database_load();
 	load->in_use = 1;
 	load->status = OBJECT_3D_DATABASE_LOAD_LOADING;
 	load->information_file = NULL;
@@ -349,14 +349,14 @@ object_3d_id_number func_4387a0(MEMORY_POOL pool, char *directory)
 }
 
 // FUNCTION: 0x438950
-int func_438950(object_3d_id_number database_id)
+int get_object_3d_database_loaded(object_3d_id_number database_id)
 {
 	return get_object_3d_database(database_id)->loaded != 0;
 }
 
 /* makes a database of the files that have been loaded */
 // FUNCTION: 0x438970
-object_3d_id_number func_438970(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
+object_3d_id_number create_object_3d_database_from_load(MEMORY_POOL pool, OBJECT_3D_DATABASE_LOAD *load)
 {
 	int total_number_of_objects;
 	int total_number_of_scenes;
@@ -1220,7 +1220,7 @@ char *recursive_read_scene_joints(OBJECT_3D_SCENE_JOINT *joint, char *fp_mem_ptr
 	joint->heading = READ_FLOAT(fp_mem_ptr);
 	joint->pitch = READ_FLOAT(fp_mem_ptr);
 	joint->roll = READ_FLOAT(fp_mem_ptr);
-	FUN_00434f60(&rotation, joint->flags.flags.rotation_order, joint->heading, joint->pitch, joint->roll, 0.0f, 0.0f, 0.0f);
+	get_4d_matrix_from_rotation_order(&rotation, joint->flags.flags.rotation_order, joint->heading, joint->pitch, joint->roll, 0.0f, 0.0f, 0.0f);
 	joint->orientation[0].x = rotation.xv.x;
 	joint->orientation[0].y = rotation.xv.y;
 	joint->orientation[0].z = rotation.xv.z;
@@ -1352,16 +1352,16 @@ void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id
 		if (unload_later)
 			current_object_3d_database->unload = 1;
 		else
-			func_43ab60(pool, database_id);
+			destroy_object_3d_database(pool, database_id);
 	}
 	else
 	{
-		OBJECT_3D_DATABASE_LOAD *load = func_43b2e0(database_id);
+		OBJECT_3D_DATABASE_LOAD *load = get_object_3d_database_load(database_id);
 
 		switch (load->status)
 		{
 			case OBJECT_3D_DATABASE_LOAD_LOADING:
-				func_43b640(load);
+				cancel_object_3d_database_load(load);
 				break;
 
 			case OBJECT_3D_DATABASE_LOAD_ILLEGAL:
@@ -1387,7 +1387,7 @@ void unload_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id
 
 /* frees a database */
 // FUNCTION: 0x43ab60
-void func_43ab60(MEMORY_POOL pool, object_3d_id_number database_id)
+void destroy_object_3d_database(MEMORY_POOL pool, object_3d_id_number database_id)
 {
 	current_object_3d_database = get_object_3d_database(database_id);
 	abort_rendering_system();
@@ -1618,7 +1618,7 @@ void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number g
 	current_object_3d_surface = geometry->opaque.surfaces;
 	for (surfaces_left = geometry->opaque.number_of_surfaces; surfaces_left > 0; surfaces_left--)
 	{
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		if (current_object_3d_surface->flags.texture_transform)
 		{
 			transformation_id = geometry_id;
@@ -1631,7 +1631,7 @@ void add_object_3d_geometry_to_texture_transformation_list(object_3d_id_number g
 	current_object_3d_surface = geometry->translucent.surfaces;
 	for (surfaces_left = geometry->translucent.number_of_surfaces; surfaces_left > 0; surfaces_left--)
 	{
-		func_440ec0(current_object_3d_surface);
+		read_object_3d_surface_header(current_object_3d_surface);
 		if (current_object_3d_surface->flags.texture_transform)
 		{
 			transformation_id = geometry_id;
@@ -1658,7 +1658,7 @@ void add_object_3d_texture_transformation_to_list(object_3d_id_number *list, int
 }
 
 // FUNCTION: 0x43b2b0
-OBJECT_3D_DATABASE_LOAD *func_43b2b0(void)
+OBJECT_3D_DATABASE_LOAD *get_free_object_3d_database_load(void)
 {
 	int count = 0;
 
@@ -1672,7 +1672,7 @@ OBJECT_3D_DATABASE_LOAD *func_43b2b0(void)
 }
 
 // FUNCTION: 0x43b2e0
-OBJECT_3D_DATABASE_LOAD *func_43b2e0(object_3d_id_number database_id)
+OBJECT_3D_DATABASE_LOAD *get_object_3d_database_load(object_3d_id_number database_id)
 {
 	int count;
 
@@ -1690,7 +1690,7 @@ OBJECT_3D_DATABASE_LOAD *func_43b2e0(object_3d_id_number database_id)
 
 /* takes the files that have been loaded; returns whether all are there */
 // FUNCTION: 0x43b370
-int func_43b370(OBJECT_3D_DATABASE_LOAD *load)
+int update_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load)
 {
 	int result;
 
@@ -1777,7 +1777,7 @@ int func_43b370(OBJECT_3D_DATABASE_LOAD *load)
 
 /* finishes the databases whose files have all been loaded, and unloads the ones that aren't wanted any more */
 // FUNCTION: 0x43b540
-void func_43b540(void *data)
+void update_object_3d_database_loads(void *data)
 {
 	int count;
 
@@ -1787,9 +1787,9 @@ void func_43b540(void *data)
 
 		if (load->in_use)
 		{
-			if (func_43b370(load))
+			if (update_object_3d_database_load(load))
 			{
-				func_438970(load->pool, load);
+				create_object_3d_database_from_load(load->pool, load);
 				load->information_data = NULL;
 				safe_free(load->pool, load->texture_data);
 				load->texture_data = NULL;
@@ -1827,7 +1827,7 @@ void func_43b540(void *data)
 
 /* stops loading a database */
 // FUNCTION: 0x43b640
-void func_43b640(OBJECT_3D_DATABASE_LOAD *load)
+void cancel_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load)
 {
 	if (load->information_file)
 	{

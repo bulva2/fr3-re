@@ -14,7 +14,7 @@
 #define PI 3.14159265f
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 
-extern int func_434510(object_3d_id_number object);
+extern int get_object_3d_scene_has_joints(object_3d_id_number object);
 extern int point_is_in_coverage_mesh(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
 extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 
@@ -273,8 +273,8 @@ void update_track_animated_textures(float delta_time)
 					anim->instance->visible = 0;
 				}
 			}
-			func_438120((OBJECT_3D_CAMERA *)anim->camera, anim->t, &anim->instance->vp);
-			if (func_434510(anim->instance->object))
+			get_object_3d_camera_animated_viewpoint((OBJECT_3D_CAMERA *)anim->camera, anim->t, &anim->instance->vp);
+			if (get_object_3d_scene_has_joints(anim->instance->object))
 			{
 				anim->animation_time += delta_time;
 				while (anim->animation_time > anim->animation_period)

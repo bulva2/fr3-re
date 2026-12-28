@@ -4,41 +4,41 @@
 
 int data_5925e8 = 1;
 int data_5925ec = 1;
-void func_4f7a50(int v);
-void func_4f7a80(int v);
+void set_game_seed(int v);
+void set_unread_game_seed_value(int v);
 
 // FUNCTION: 0x4f7a40
-void func_4f7a40(void)
+void initialise_game_seed(void)
 {
-	func_4f7a50(get_random_number_seed());
+	set_game_seed(get_random_number_seed());
 }
 
 // FUNCTION: 0x4f7a50
-void func_4f7a50(int v)
+void set_game_seed(int v)
 {
 	data_5925e8 = v;
 }
 
 // FUNCTION: 0x4f7a60
-int func_4f7a60(void)
+int get_game_seed(void)
 {
 	return data_5925e8;
 }
 
 // FUNCTION: 0x4f7a70
-void func_4f7a70(void)
+void initialise_unread_game_seed_value(void)
 {
-	func_4f7a80(1);
+	set_unread_game_seed_value(1);
 }
 
 // FUNCTION: 0x4f7a80
-void func_4f7a80(int v)
+void set_unread_game_seed_value(int v)
 {
 	data_5925ec = v;
 }
 
 // FUNCTION: 0x4f7a90
-int func_4f7a90(void)
+int get_game_seed_copy(void)
 {
 	return data_5925e8;
 }

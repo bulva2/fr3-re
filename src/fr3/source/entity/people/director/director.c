@@ -46,7 +46,7 @@ char *director_viewport_config_type_names[] =
 void activate_director(ENTITY *director)
 {
 	((DIRECTOR_ENTITY *)director->data)->active = 1;
-	func_4e43f0(director);
+	initialise_director_subject(director);
 }
 
 // FUNCTION: 0x4e5cb0
@@ -190,7 +190,7 @@ void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int instan
 				unlink_entity_children(director, LIST_TYPE_DIRECTOR_CAMERA_HISTORY);
 				insert_entity_into_parents_child_list(active, LIST_TYPE_DIRECTOR_CAMERA_HISTORY, director, 0);
 			}
-			func_4e4310(director, camera, data);
+			initialise_director_active_camera(director, camera, data);
 			if (instant == 1)
 			{
 				((DIRECTOR_ENTITY *)director->data)->data_50 = 1.0f;
@@ -206,10 +206,10 @@ void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int instan
 }
 
 // FUNCTION: 0x4e5ff0
-void func_4e5ff0(ENTITY *director, ENTITY *camera)
+void activate_director_secondary_camera(ENTITY *director, ENTITY *camera)
 {
 	int id = ((CAMERA_ENTITY *)camera->data)->data_b0;
-	ENTITY *new_camera = func_4e2ed0(director, 0, &id, 1);
+	ENTITY *new_camera = get_next_director_camera_in_groups(director, 0, &id, 1);
 
 	if (new_camera)
 	{
@@ -227,7 +227,7 @@ void update_director_shake(ENTITY *director, float time)
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)camera->data)->shake;
 
 	if (shake)
-		func_4d6290(camera, time);
+		set_camera_shake_time(camera, time);
 	mounting = fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
 	shake = ((MOUNTING_ENTITY *)mounting->data)->shake;
 	if (shake)

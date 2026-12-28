@@ -54,10 +54,10 @@ extern int texture_formats[11];
 extern RGB_COLOUR fog_specular_colour;
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
-extern D3D_VERTEX *func_416aa0(VERTEX *list, int *count);
-extern D3D_VERTEX *func_416b00(VERTEX *list, int *count);
-extern void func_415350(int number_of_vertices, D3D_VERTEX *vertices);
-extern void func_4153f0(int number_of_vertices, D3D_VERTEX *vertices);
+extern D3D_VERTEX *allocate_triangle_vertices(VERTEX *list, int *count);
+extern D3D_VERTEX *allocate_point_vertices(VERTEX *list, int *count);
+extern void add_triangle_fan_indices(int number_of_vertices, D3D_VERTEX *vertices);
+extern void add_point_indices(int number_of_vertices, D3D_VERTEX *vertices);
 
 void set_palette_texture(PIXEL_TEXTURE *texture);
 int get_opaque_pixel_16(RGB_COLOUR colour);
@@ -676,7 +676,7 @@ void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long spec
 {
 	VERTEX *vertex = polygon;
 	int number_of_vertices;
-	D3D_VERTEX *vertices = func_416aa0(polygon, &number_of_vertices);
+	D3D_VERTEX *vertices = allocate_triangle_vertices(polygon, &number_of_vertices);
 	D3D_VERTEX *destination = vertices;
 
 	while (vertex)
@@ -690,7 +690,7 @@ void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long spec
 		destination++;
 		vertex = vertex->next_vertex;
 	}
-	func_415350(number_of_vertices, vertices);
+	add_triangle_fan_indices(number_of_vertices, vertices);
 }
 
 // FUNCTION: 0x41b860
@@ -698,7 +698,7 @@ void draw_vertex_list(VERTEX *polygon)
 {
 	VERTEX *vertex = polygon;
 	int number_of_vertices;
-	D3D_VERTEX *vertices = func_416b00(polygon, &number_of_vertices);
+	D3D_VERTEX *vertices = allocate_point_vertices(polygon, &number_of_vertices);
 	D3D_VERTEX *destination = vertices;
 
 	while (vertex)
@@ -714,7 +714,7 @@ void draw_vertex_list(VERTEX *polygon)
 		destination++;
 		vertex = vertex->next_vertex;
 	}
-	func_4153f0(number_of_vertices, vertices);
+	add_point_indices(number_of_vertices, vertices);
 }
 
 // FUNCTION: 0x41b8e0
@@ -722,7 +722,7 @@ void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned 
 {
 	VERTEX *vertex = polygon;
 	int number_of_vertices;
-	D3D_VERTEX *vertices = func_416aa0(polygon, &number_of_vertices);
+	D3D_VERTEX *vertices = allocate_triangle_vertices(polygon, &number_of_vertices);
 	D3D_VERTEX *destination = vertices;
 
 	while (vertex)
@@ -738,7 +738,7 @@ void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned 
 		destination++;
 		vertex = vertex->next_vertex;
 	}
-	func_415350(number_of_vertices, vertices);
+	add_triangle_fan_indices(number_of_vertices, vertices);
 }
 
 // FUNCTION: 0x41b960
@@ -746,7 +746,7 @@ void draw_shaded_textured_polygon(VERTEX *polygon)
 {
 	VERTEX *vertex = polygon;
 	int number_of_vertices;
-	D3D_VERTEX *vertices = func_416aa0(polygon, &number_of_vertices);
+	D3D_VERTEX *vertices = allocate_triangle_vertices(polygon, &number_of_vertices);
 	D3D_VERTEX *destination = vertices;
 
 	while (vertex)
@@ -767,5 +767,5 @@ void draw_shaded_textured_polygon(VERTEX *polygon)
 		destination++;
 		vertex = vertex->next_vertex;
 	}
-	func_415350(number_of_vertices, vertices);
+	add_triangle_fan_indices(number_of_vertices, vertices);
 }

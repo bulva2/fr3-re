@@ -12,23 +12,23 @@ extern HWND get_input_window(void);
 extern void reset_input_system_idle_time(void);
 
 /* keyboard.c */
-extern void func_478040(void);
-extern void func_478140(void);
-extern void func_4781e0(void);
-extern void func_478230(void);
+extern void initialise_keyboard(void);
+extern void set_keyboard_window(void);
+extern void deinitialise_keyboard(void);
+extern void update_keyboard(void);
 extern void add_character_handler(LRESULT (*handler)(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam));
 extern void remove_character_handler(void);
 
 /* mouse.c */
-extern void func_47a240(void);
-extern void func_47a440(void);
-extern void func_47a4e0(void);
-extern void func_47a750(void);
+extern void initialise_mouse(void);
+extern void set_mouse_window(void);
+extern void update_mouse(void);
+extern void deinitialise_mouse(void);
 
 /* joystick.c */
-extern void func_4784d0(void);
-extern void func_478780(void);
-extern void func_478840(void);
-extern void func_478e30(void);
+extern void initialise_joysticks(void);
+extern void set_joysticks_window(void);
+extern void update_joysticks(void);
+extern void deinitialise_joysticks(void);
 
 #endif

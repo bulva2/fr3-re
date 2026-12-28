@@ -54,7 +54,7 @@ typedef struct
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void get_4d_matrix_from_unit_vector_and_roll(float orientation[3][4], VECTOR *direction, float roll);
 extern int get_object_3d_id_from_name(int object, char *name);
-extern OBJECT_3D_INSTANCE *func_43f430(int object);
+extern OBJECT_3D_INSTANCE *create_temporary_3d_object_instance(int object);
 extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
 extern int add_3d_line(RGB_COLOUR colour, VECTOR *start, VECTOR *end);
 
@@ -196,7 +196,7 @@ void remove_expired_debug_objects(void)
 // FUNCTION: 0x42fb60
 void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha)
 {
-	OBJECT_3D_INSTANCE *instance = func_43f430(object);
+	OBJECT_3D_INSTANCE *instance = create_temporary_3d_object_instance(object);
 
 	if (instance)
 	{

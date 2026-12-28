@@ -94,37 +94,37 @@ extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern OBJECT_3D_SURFACE current_object_3d_surface_dark_texture;
 extern OBJECT_3D_SURFACE current_object_3d_surface_shadow_texture;
 
-extern int func_4144f0(void);
+extern int get_renderer_type(void);
 extern void set_d3d_render_state_without_flush(int state, int value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void func_44f780(void);
-extern void func_452fa0(void);
-extern void func_456770(void);
-extern void func_459d10(void);
-extern void func_44f850(GEOMETRY_SLOT *slot);
-extern void func_453090(GEOMETRY_SLOT *slot);
-extern void func_4567e0(GEOMETRY_SLOT *slot);
-extern void func_459d80(GEOMETRY_SLOT *slot);
-extern void func_44f8f0(GEOMETRY_SLOT *slot);
-extern void func_453150(GEOMETRY_SLOT *slot);
-extern void func_456870(GEOMETRY_SLOT *slot);
-extern void func_459e10(GEOMETRY_SLOT *slot);
-extern void func_44fa10(void);
-extern void func_453270(void);
-extern void func_4568b0(void);
-extern void func_459e50(void);
-extern void func_44fe90(void);
-extern void func_4536b0(void);
-extern void func_456e00(void);
-extern void func_45a3a0(void);
-extern void func_4505c0(TRANSLUCENT_SURFACE *surface);
-extern void func_453de0(TRANSLUCENT_SURFACE *surface);
-extern void func_457550(TRANSLUCENT_SURFACE *surface);
-extern void func_45a8d0(TRANSLUCENT_SURFACE *surface);
-extern void func_451ab0(void *data, void *geometry, int type);
-extern void func_455290(void *data, void *geometry, int type);
-extern void func_459150(void *data, void *geometry, int type);
-extern void func_45c3d0(void *data, void *geometry, int type);
+extern void ffp1_initialise_buffered_surfaces(void);
+extern void ffp2_initialise_buffered_surfaces(void);
+extern void vps1_initialise_buffered_surfaces(void);
+extern void vps2_initialise_buffered_surfaces(void);
+extern void ffp1_add_buffered_surface(GEOMETRY_SLOT *slot);
+extern void ffp2_add_buffered_surface(GEOMETRY_SLOT *slot);
+extern void vps1_add_buffered_surface(GEOMETRY_SLOT *slot);
+extern void vps2_add_buffered_surface(GEOMETRY_SLOT *slot);
+extern void ffp1_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
+extern void ffp2_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
+extern void vps1_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
+extern void vps2_add_buffered_translucent_surface(GEOMETRY_SLOT *slot);
+extern void ffp1_render_buffered_surfaces(void);
+extern void ffp2_render_buffered_surfaces(void);
+extern void vps1_render_buffered_surfaces(void);
+extern void vps2_render_buffered_surfaces(void);
+extern void ffp1_render_buffered_translucent_surfaces(void);
+extern void ffp2_render_buffered_translucent_surfaces(void);
+extern void vps1_render_buffered_translucent_surfaces(void);
+extern void vps2_render_buffered_translucent_surfaces(void);
+extern void ffp1_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
+extern void ffp2_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
+extern void vps1_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
+extern void vps2_render_object_3d_buffered_shadows(TRANSLUCENT_SURFACE *surface);
+extern void ffp1_draw_object(void *data, void *geometry, int type);
+extern void ffp2_draw_object(void *data, void *geometry, int type);
+extern void vps1_draw_object(void *data, void *geometry, int type);
+extern void vps2_draw_object(void *data, void *geometry, int type);
 
 GEOMETRY_SURFACE geometry_surfaces[MAXIMUM_GEOMETRY_SURFACES];
 TRANSLUCENT_SURFACE translucent_surface_buffer[MAXIMUM_TRANSLUCENT_SURFACES];
@@ -145,10 +145,10 @@ void initialise_geometry_buffers(void)
 	number_of_geometry_slots = 0;
 	number_of_translucent_surfaces = 0;
 	translucent_list_head = NULL;
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
-			func_44f780();
+			ffp1_initialise_buffered_surfaces();
 			break;
 		default:
 #line 65 "\modules5\3d\pc\3dgeobuf.c"
@@ -156,13 +156,13 @@ void initialise_geometry_buffers(void)
 			error_printf("Invalid pipeline");
 			break;
 		case 3:
-			func_456770();
+			vps1_initialise_buffered_surfaces();
 			break;
 		case 4:
-			func_459d10();
+			vps2_initialise_buffered_surfaces();
 			break;
 		case 2:
-			func_452fa0();
+			ffp2_initialise_buffered_surfaces();
 			break;
 	}
 }
@@ -292,10 +292,10 @@ GEOMETRY_SURFACE *add_surface_to_texture_group(GEOMETRY_SLOT *slot, TEXTURE_GROU
 // FUNCTION: 0x448f50
 void add_geometry_slot_surfaces(GEOMETRY_SLOT *slot)
 {
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
-			func_44f850(slot);
+			ffp1_add_buffered_surface(slot);
 			break;
 		default:
 #line 332 "\modules5\3d\pc\3dgeobuf.c"
@@ -303,13 +303,13 @@ void add_geometry_slot_surfaces(GEOMETRY_SLOT *slot)
 			error_printf("Invalid pipeline");
 			break;
 		case 3:
-			func_4567e0(slot);
+			vps1_add_buffered_surface(slot);
 			break;
 		case 4:
-			func_459d80(slot);
+			vps2_add_buffered_surface(slot);
 			break;
 		case 2:
-			func_453090(slot);
+			ffp2_add_buffered_surface(slot);
 			break;
 	}
 }
@@ -317,10 +317,10 @@ void add_geometry_slot_surfaces(GEOMETRY_SLOT *slot)
 // FUNCTION: 0x448fc0
 void add_geometry_slot_translucent_surfaces(GEOMETRY_SLOT *slot)
 {
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
-			func_44f8f0(slot);
+			ffp1_add_buffered_translucent_surface(slot);
 			break;
 		default:
 #line 377 "\modules5\3d\pc\3dgeobuf.c"
@@ -328,13 +328,13 @@ void add_geometry_slot_translucent_surfaces(GEOMETRY_SLOT *slot)
 			error_printf("Invalid pipeline");
 			break;
 		case 3:
-			func_456870(slot);
+			vps1_add_buffered_translucent_surface(slot);
 			break;
 		case 4:
-			func_459e10(slot);
+			vps2_add_buffered_translucent_surface(slot);
 			break;
 		case 2:
-			func_453150(slot);
+			ffp2_add_buffered_translucent_surface(slot);
 			break;
 	}
 }
@@ -357,10 +357,10 @@ void add_translucent_surface(void *data_4, void *data_0, void *data_8, int data_
 // FUNCTION: 0x449080
 void draw_geometry_buffers(void)
 {
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
-			func_44fa10();
+			ffp1_render_buffered_surfaces();
 			break;
 		default:
 #line 446 "\modules5\3d\pc\3dgeobuf.c"
@@ -368,13 +368,13 @@ void draw_geometry_buffers(void)
 			error_printf("Invalid pipeline");
 			break;
 		case 3:
-			func_4568b0();
+			vps1_render_buffered_surfaces();
 			break;
 		case 4:
-			func_459e50();
+			vps2_render_buffered_surfaces();
 			break;
 		case 2:
-			func_453270();
+			ffp2_render_buffered_surfaces();
 			break;
 	}
 }
@@ -382,10 +382,10 @@ void draw_geometry_buffers(void)
 // FUNCTION: 0x4490f0
 void draw_translucent_geometry_buffers(void)
 {
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
-			func_44fe90();
+			ffp1_render_buffered_translucent_surfaces();
 			break;
 		default:
 #line 491 "\modules5\3d\pc\3dgeobuf.c"
@@ -393,13 +393,13 @@ void draw_translucent_geometry_buffers(void)
 			error_printf("Invalid pipeline");
 			break;
 		case 3:
-			func_456e00();
+			vps1_render_buffered_translucent_surfaces();
 			break;
 		case 4:
-			func_45a3a0();
+			vps2_render_buffered_translucent_surfaces();
 			break;
 		case 2:
-			func_4536b0();
+			ffp2_render_buffered_translucent_surfaces();
 			break;
 	}
 }
@@ -429,12 +429,12 @@ void draw_translucent_surfaces(void)
 	set_d3d_texture_stage_state_without_flush(1, 1, 1);
 	set_d3d_texture_stage_state_without_flush(1, 4, 1);
 	surface = translucent_list_head;
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
 			while (surface)
 			{
-				func_4505c0(surface);
+				ffp1_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
 			break;
@@ -446,21 +446,21 @@ void draw_translucent_surfaces(void)
 		case 3:
 			while (surface)
 			{
-				func_457550(surface);
+				vps1_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
 			break;
 		case 4:
 			while (surface)
 			{
-				func_45a8d0(surface);
+				vps2_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
 			break;
 		case 2:
 			while (surface)
 			{
-				func_453de0(surface);
+				ffp2_render_object_3d_buffered_shadows(surface);
 				surface = surface->succ;
 			}
 			break;
@@ -475,10 +475,10 @@ void draw_translucent_surfaces(void)
 // FUNCTION: 0x449350
 void draw_geometry_object(void *data, void *geometry, int type)
 {
-	switch (func_4144f0())
+	switch (get_renderer_type())
 	{
 		case 1:
-			func_451ab0(data, geometry, type);
+			ffp1_draw_object(data, geometry, type);
 			break;
 		default:
 #line 655 "\modules5\3d\pc\3dgeobuf.c"
@@ -486,13 +486,13 @@ void draw_geometry_object(void *data, void *geometry, int type)
 			error_printf("Invalid pipeline");
 			break;
 		case 3:
-			func_459150(data, geometry, type);
+			vps1_draw_object(data, geometry, type);
 			break;
 		case 4:
-			func_45c3d0(data, geometry, type);
+			vps2_draw_object(data, geometry, type);
 			break;
 		case 2:
-			func_455290(data, geometry, type);
+			ffp2_draw_object(data, geometry, type);
 			break;
 	}
 }

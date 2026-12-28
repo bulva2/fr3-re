@@ -72,7 +72,7 @@ typedef struct CAMERA_DATA_STRUCT
 
 extern float get_object_3d_camera_animation_timelength(OBJECT_3D_CAMERA *camera);
 extern float get_object_3d_camera_viewpoint(OBJECT_3D_CAMERA *camera, float time, VIEWPOINT *vp);
-extern void func_438120(OBJECT_3D_CAMERA *camera, float time, VIEWPOINT *vp);
+extern void get_object_3d_camera_animated_viewpoint(OBJECT_3D_CAMERA *camera, float time, VIEWPOINT *vp);
 extern int get_object_3d_camera_zoom_control(OBJECT_3D_CAMERA *camera);
 extern int get_object_3d_camera_position_control(OBJECT_3D_CAMERA *camera);
 extern int get_object_3d_camera_orientation_control(OBJECT_3D_CAMERA *camera);

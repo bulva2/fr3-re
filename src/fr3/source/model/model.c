@@ -362,8 +362,8 @@ extern void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int unused);
 extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern GAMEPLAY_FUNCTION get_gameplay_per_checkpoint_function_ptr(void);
 extern void update_car_vibrations(CAR_MODEL *car_model);
-extern void func_514630(CAR_MODEL *car_model);
-extern void func_5144e0(CAR_MODEL *car_model);
+extern void playback_quantized_model_user_inputs(CAR_MODEL *car_model);
+extern void record_quantized_model_user_inputs(CAR_MODEL *car_model);
 extern void calculate_centre_of_mass_and_inertia_tensor(CAR_PHYSICS *physics, int value, ENTITY *en);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
 extern float get_car_offset_from_centre_line(ENTITY *car_en);
@@ -374,19 +374,19 @@ extern float one_over_rigid_body_delta_time;
 extern int get_gameflow_gameflow_type(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
-extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
+extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
-extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
+extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern int get_gameflow_race_state(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
-extern void func_42aec0(VECTOR *out, float angle);
+extern void get_vector_from_heading(VECTOR *out, float angle);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
-extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
+extern void get_vector_heading_and_pitch(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern int get_object_fader_active(void *fader);
 extern void set_object_fader_active(void *fader, int active);
@@ -408,8 +408,8 @@ extern float *get_database_control_steering_angle_array(DATABASE_CONTROL *contro
 extern float *get_database_control_steering_speed_array(DATABASE_CONTROL *control, float *speed);
 extern float *get_database_control_dpad_input_array(DATABASE_CONTROL *control);
 extern float *get_database_control_joypad_input_array(DATABASE_CONTROL *control);
-extern float func_42ae00(VECTOR *v);
-extern void func_42ae70(VECTOR *out, float angle1, float angle2);
+extern float get_vector_pitch(VECTOR *v);
+extern void get_vector_from_heading_and_pitch(VECTOR *out, float angle1, float angle2);
 extern float normalise_interpolant(float interpolant);
 extern int calc_current_vertex(float interpolant, int vertex);
 extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
@@ -1136,10 +1136,10 @@ void update_car_model(int iteration)
 			if (!iteration)
 			{
 				model_update_safety_checks(car_model);
-				func_514630(car_model);
+				playback_quantized_model_user_inputs(car_model);
 				model_input_system(car_model, (REPLAY_PLAYER *)(current_model.car_player_index * sizeof(REPLAY_PLAYER) + (char *)replay->players), &car_model->accelerator_position, &car_model->clutch_position,
 					&car_model->gear, &car_model->brake_position, &car_model->hand_brake_position, &car_model->steering_position);
-				func_5144e0(car_model);
+				record_quantized_model_user_inputs(car_model);
 				update_super_start(car_model);
 			}
 			if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
@@ -2122,7 +2122,7 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 
 				multiply_3d_transpose_matrix_vector(&motion_vector, &current_model.car_attitude, &current_model.car_velocity);
 				vector_xyz_safe_normalise_function(&motion_vector, &motion_vector);
-				func_42ad50(&motion_vector, &slide_heading, &pitch);
+				get_vector_heading_and_pitch(&motion_vector, &slide_heading, &pitch);
 				t_value = (float)fabs(car_model->physics->state->angular_velocity[0].y) / data_594a54;
 				heading = (float)fabs(slide_heading) / data_594a50;
 				heading *= heading;
@@ -2229,12 +2229,12 @@ void model_steering_system(CAR_MODEL *car_model, float steering, float *wheel_he
 		}
 		car_model->physics->wheels[0].wheel->heading = car_wheel_heading[0];
 		car_model->physics->wheels[1].wheel->heading = car_wheel_heading[1];
-		func_42aec0(&friction_vector, car_wheel_heading[0]);
+		get_vector_from_heading(&friction_vector, car_wheel_heading[0]);
 		car_model->physics->wheels[0].wheel->rolling_direction.x = friction_vector.x;
 		car_model->physics->wheels[0].wheel->rolling_direction.y = friction_vector.y;
 		car_model->physics->wheels[0].wheel->rolling_direction.z = friction_vector.z;
 		car_model->physics->wheels[0].wheel->rolling_direction.w = friction_vector.w;
-		func_42aec0(&friction_vector, car_wheel_heading[1]);
+		get_vector_from_heading(&friction_vector, car_wheel_heading[1]);
 		car_model->physics->wheels[1].wheel->rolling_direction.x = friction_vector.x;
 		car_model->physics->wheels[1].wheel->rolling_direction.y = friction_vector.y;
 		car_model->physics->wheels[1].wheel->rolling_direction.z = friction_vector.z;
@@ -3529,8 +3529,8 @@ int set_body_mounting_angle(DATABASE_BODY *body, int type, float angle)
 			vector_xyzw_interpolate_function(&bottom_centre, &aerofoil->bl_position, &aerofoil->br_position, 0.5f);
 			width = vector_xyz_range(&aerofoil->original_tl_position, &aerofoil->original_tr_position);
 			length = vector_xyz_range(&top_centre, &bottom_centre);
-			func_42ae70(&aerofoil->normal, 0.0f, angle + PI * 0.5f);
-			func_42ae70(&normal, 0.0f, angle);
+			get_vector_from_heading_and_pitch(&aerofoil->normal, 0.0f, angle + PI * 0.5f);
+			get_vector_from_heading_and_pitch(&normal, 0.0f, angle);
 			VECTOR_SCALE_ADD(new_top_centre, normal, length, bottom_centre);
 			VECTOR_SUBTRACT(normal, aerofoil->original_tl_position, aerofoil->original_tr_position);
 			vector_xyz_safe_normalise_function(&normal, &normal);
@@ -3551,7 +3551,7 @@ int get_body_mounting_angle(DATABASE_BODY *body, int type, float *angle)
 	{
 		if (aerofoil->type == type)
 		{
-			*angle = func_42ae00(&aerofoil->normal);
+			*angle = get_vector_pitch(&aerofoil->normal);
 			*angle = -(1.5707964f - *angle);
 			return 1;
 		}

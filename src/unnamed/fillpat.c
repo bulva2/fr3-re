@@ -6,7 +6,7 @@ extern void *data_58cf68;
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
 extern int get_screen_bytes_per_pixel(void *surface);
-extern unsigned short func_41aaf0(int colour);
+extern unsigned short get_screen_pixel_from_colour(int colour);
 
 unsigned int fill_pattern[32] = {0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555, 0xaaaaaaaa, 0x55555555};
 
@@ -25,7 +25,7 @@ void fill_pattern_rectangle(int x1, int y1, int x2, int y2, int colour)
 	row += pitch * y1;
 	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 	{
-		unsigned short pixel = func_41aaf0(colour);
+		unsigned short pixel = get_screen_pixel_from_colour(colour);
 		int y;
 
 		for (y = y1; y < y2; y++)
@@ -41,7 +41,7 @@ void fill_pattern_rectangle(int x1, int y1, int x2, int y2, int colour)
 	}
 	else
 	{
-		int pixel = func_41aaf0(colour);
+		int pixel = get_screen_pixel_from_colour(colour);
 		int y;
 
 		for (y = y1; y < y2; y++)

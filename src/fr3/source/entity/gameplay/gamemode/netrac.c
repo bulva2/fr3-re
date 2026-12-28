@@ -43,9 +43,9 @@ extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void set_gameflow_race_results_player_won_flag(int won);
 extern void update_race_results_standings(void);
-extern void func_4ec8b0(ENTITY *session);
+extern void insert_session_lap_times_into_highscores(ENTITY *session);
 extern void give_car_to_player(ENTITY *car);
-extern void func_4f9b70(void *data, int count, int size, int (*compare)(STANDING *a, STANDING *b));
+extern void bubble_sort(void *data, int count, int size, int (*compare)(STANDING *a, STANDING *b));
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void hud_draw_position(int text, int position, int count, int a);
 extern void hud_draw_lap(int text, int lap, int number_of_laps);
@@ -286,7 +286,7 @@ void network_race_lap(ENTITY *car)
 // FUNCTION: 0x4f6e20
 void finish_network_race(void)
 {
-	func_4ec8b0(get_session_entity());
+	insert_session_lap_times_into_highscores(get_session_entity());
 	set_network_race_winner();
 }
 
@@ -503,7 +503,7 @@ void sort_standings(void)
 {
 	int i;
 
-	func_4f9b70(standings, number_of_standings, sizeof(STANDING), compare_standings);
+	bubble_sort(standings, number_of_standings, sizeof(STANDING), compare_standings);
 	for (i = 0; i < number_of_standings; i++)
 	{
 		if (i == 0)

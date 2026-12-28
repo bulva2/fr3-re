@@ -80,7 +80,7 @@ MEMORY_POOL joystick_pool;
 int number_of_joysticks;
 
 // FUNCTION: 0x4784d0
-void func_4784d0(void)
+void initialise_joysticks(void)
 {
 	HWND window;
 	HRESULT result;
@@ -157,7 +157,7 @@ void func_4784d0(void)
 }
 
 // FUNCTION: 0x478780
-void func_478780(void)
+void set_joysticks_window(void)
 {
 	HWND window = get_input_window();
 	int i;
@@ -188,7 +188,7 @@ void func_478780(void)
 }
 
 // FUNCTION: 0x478840
-void func_478840(void)
+void update_joysticks(void)
 {
 	int i;
 
@@ -367,7 +367,7 @@ void func_478840(void)
 }
 
 // FUNCTION: 0x478e30
-void func_478e30(void)
+void deinitialise_joysticks(void)
 {
 	int i;
 

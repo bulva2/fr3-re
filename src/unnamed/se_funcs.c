@@ -10,7 +10,7 @@ extern void overload_sound_effect_update_functions(void);
 // FUNCTION: 0x4db550
 void overload_sound_effect_functions(void)
 {
-	func_4d2660(ENTITY_TYPE_SOUND_EFFECT);
+	overload_mobile_entity_list_functions(ENTITY_TYPE_SOUND_EFFECT);
 	overload_sound_effect_create_functions();
 	overload_sound_effect_destroy_functions();
 	overload_sound_effect_list_functions();

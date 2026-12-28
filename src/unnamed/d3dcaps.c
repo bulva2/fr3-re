@@ -343,19 +343,19 @@ void select_renderer(void)
 }
 
 // FUNCTION: 0x4144f0
-int func_4144f0(void)
+int get_renderer_type(void)
 {
 	return data_58c870;
 }
 
 // FUNCTION: 0x414500
-void func_414500(int value)
+void set_rendered_textures_supported(int value)
 {
 	d3d.rendered_textures = value;
 }
 
 // FUNCTION: 0x414510
-void func_414510(int value)
+void set_d3d_unknown_28(int value)
 {
 	d3d.x_28 = value;
 }
@@ -372,19 +372,19 @@ char *get_d3d_format_name(int format)
 }
 
 // FUNCTION: 0x414550
-char *func_414550(void)
+char *get_network_player_name_setting(void)
 {
 	return application_settings.network_player_name;
 }
 
 // FUNCTION: 0x414560
-int func_414560(void)
+int get_network_port_setting(void)
 {
 	return application_settings.network_port;
 }
 
 // FUNCTION: 0x414570
-char *func_414570(void)
+char *get_network_interface_setting(void)
 {
 	return application_settings.network_interface;
 }

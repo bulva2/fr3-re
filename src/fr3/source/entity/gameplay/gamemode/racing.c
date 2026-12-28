@@ -49,7 +49,7 @@ extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
-extern void func_4ec8b0(ENTITY *session);
+extern void insert_session_lap_times_into_highscores(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
 extern void hud_draw_position(int text, int position, int count, int a);
 extern void hud_draw_lap(int text, int lap, int number_of_laps);
@@ -72,7 +72,7 @@ RACING_DATA racing_data;
 
 /* initialise_racing_gameplay */
 // FUNCTION: 0x4f3e90
-void func_4f3e90(int boost)
+void initialise_racing(int boost)
 {
 	int loop;
 
@@ -239,7 +239,7 @@ void racing_generate_results(void)
 		gameplay_set_player_results(loop, racing_data.player_finished[loop], position, best_lap_time);
 	}
 	if (!racing_data.boost)
-		func_4ec8b0(get_session_entity());
+		insert_session_lap_times_into_highscores(get_session_entity());
 }
 
 // FUNCTION: 0x4f4300

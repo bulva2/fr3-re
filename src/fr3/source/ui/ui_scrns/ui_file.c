@@ -24,7 +24,7 @@ extern void ui_repaint(void);
 extern void flip_screen(void);
 extern void set_gameflow_auto_save_required(int x);
 extern void set_gameflow_save_required(int x);
-extern void func_527b90(void);
+extern void restore_competition_database_pointers(void);
 
 void file_screen_notify_function(UI_OBJECT *obj, int arg);
 void file_set_texts_for_module(int unused);
@@ -186,7 +186,7 @@ void file_do_operation(void)
 		case UI_MODULE_FILE_LOAD:
 		case UI_MODULE_FILE_LOAD_AT_BOOTUP:
 			file_load(type, port, 1, 0);
-			func_527b90();
+			restore_competition_database_pointers();
 			break;
 		default:
 #line 558 "\fr3\source\ui\ui_scrns\ui_file.c"

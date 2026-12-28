@@ -32,7 +32,7 @@ void initialise_application_drafting_effect(void)
 }
 
 // FUNCTION: 0x51a6f0
-void func_51a6f0(float strength)
+void update_drafting_speed_streaks(float strength)
 {
 	update_speed_streaks(strength, 1.0f);
 }
@@ -77,13 +77,13 @@ float get_application_drafting_effect_strength(int player_index)
 }
 
 // FUNCTION: 0x51a7f0
-void func_51a7f0(float delta_time)
+void update_boost_effect_time(float delta_time)
 {
 	data_594b4c += delta_time;
 }
 
 // FUNCTION: 0x51a810
-float func_51a810(void)
+float get_boost_effect_time(void)
 {
 	return data_594b4c;
 }
