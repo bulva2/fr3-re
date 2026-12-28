@@ -35,7 +35,7 @@ Evidence that this is the exact compiler:
 Not yet pinned: `-5r` vs `-6r`, `-fp5` vs `-fp6`, `-zp` (structure packing).
 
 Compiler version: Open Watcom 1.1-1.3 ruled out by `tools/compilers.py` (asyncfc.c changes by 39-88 bytes per
-function); Open Watcom 1.0 generates identical code to 11.0c for everything tested, and the linked runtime is 11.0c's. They need a float- and
+function); Open Watcom 1.0 generates identical code to 11.0c for everything tested, but the linked runtime is the 11.0c beta's. They need a float- and
 struct-heavy function. `python tools/flagsearch.py <file.c> ghidra/fr3.exe <address> ["extra flags" ...]` compiles a
 one-function file with many flag sets and ranks them against the original.
 

@@ -12,9 +12,12 @@ because it's the game's artwork and not in the repository.
   sh tools/get_watcom.sh
   ```
 
-  It also fetches the runtime library of the 11.0c beta (2001), which the original was linked with.
+  It downloads the compiler from openwatcom.org and, from a public Yandex folder, the 11.0c beta of 2001 (48 MB): the original was
+  linked with the beta's runtime library. The beta's installer is only unpacked, never run, and the library's checksum is verified.
+  **If you ran the script before December 28, 2026, run it again**, or the exe gets the wrong runtime library.
 
-- For the icon: your own copy of the game's `fr3.exe` (Czech retail version, md5 `71bfa8232193fa00e275925f6c32566d`) as `ghidra/fr3.exe`.
+- For the icon: your own copy of the game's `fr3.exe` (Czech retail version, md5 `71bfa8232193fa00e275925f6c32566d`) as `ghidra/fr3.exe`
+  (create the folder).
   Without it the build works too, but the exe has no icon.
 
 ## Build

@@ -61,8 +61,8 @@ Not committed: the compiler (`3rdparty/`), Ghidra and its project (`tools/ghidra
 
 ## Setup
 
-1. **Compiler:** `sh tools/get_watcom.sh` fetches Watcom C/C++ 11.0c into `3rdparty/watcom11c`.
-2. **Game exe:** copy your `fr3.exe` (MD5 above) to `ghidra/fr3.exe`.
+1. **Compiler:** `sh tools/get_watcom.sh` fetches Watcom C/C++ 11.0c into `3rdparty/watcom11c`, with the runtime library of its 2001 beta.
+2. **Game exe:** copy your `fr3.exe` (MD5 above) to `ghidra/fr3.exe`: `match.py` compares with it, and the build takes the icon from it.
 3. **Ghidra (optional, for analysis):** Ghidra 12.2 into `tools/ghidra_12.2_PUBLIC` (JDK 25+) with the GhidraMCP 2.0
    extension, a venv at `tools/.venv-mcp` with GhidraMCP and PyGhidra, then run `tools/ghidra_watcom.py`,
    `tools/ghidra_baseline.py` and `tools/ghidra_fixup.py`.
