@@ -91,7 +91,6 @@ typedef struct
 
 extern PHYSICS_DATA car_states[];
 
-extern void clear_controller_controls(GUID *guid);
 extern int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTION function, EVENT_TYPE event_type, int player);
 extern void ui_up(EVENT *ev);
 extern void ui_down(EVENT *ev);

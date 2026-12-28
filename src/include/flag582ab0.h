@@ -4,4 +4,6 @@
 
 extern int maximum_local_players;
 
+extern void set_maximum_local_players(int value);
+
 #endif

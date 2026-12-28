@@ -50,7 +50,6 @@ typedef struct ONLINE_STANDING_STRUCT
 
 extern void add_unlocking_list_to_save_list(void);
 extern int get_number_of_competitions(void);
-extern void reset_user_defined_controls(int profile_index);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
 extern int *get_gameflow_race_results_ptr(void);

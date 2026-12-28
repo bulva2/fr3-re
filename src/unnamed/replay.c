@@ -23,11 +23,10 @@
 #include <physics.h>
 #include <ss_dt.h>
 #include <gf_funcs.h>
+#include <replayin.h>
 
 #define REPLAY_POOL 0x3f
 #define REPLAY_PLAYERS 2	/* the session's player cars */
-extern void replay_recording_started_stub(PACK_DATA *pack);
-extern void replay_playback_started_stub(PACK_DATA *pack);
 extern float game_delta_time;
 
 REPLAY *replay = 0;

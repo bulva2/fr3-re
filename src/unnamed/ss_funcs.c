@@ -5,8 +5,7 @@
 #include <gameflow.h>
 #include <ss_updt.h>
 #include <overload.h>
-
-extern void overload_session_list_functions(void);
+#include <overlist.h>
 
 // FUNCTION: 0x4ebed0
 void overload_session_functions(void)

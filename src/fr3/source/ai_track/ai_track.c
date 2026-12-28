@@ -16,6 +16,7 @@
 #include <obj081.h>
 #include <vecmath.h>
 #include <trackele.h>
+#include <linemath.h>
 
 #define GAME_POOL_TRACK 2
 #define MAX_FILENAME_LENGTH 256
@@ -39,8 +40,6 @@
 #define OFFSET_POSITION(p, index, offset) \
 	VECTOR_SCALE(p, do_not_use_externd_ai_track->normals[index], offset); \
 	VECTOR_ADD(p, do_not_use_externd_ai_track->positions[index])
-
-extern int get_2d_distance_and_intercept_of_point_and_line(VECTOR *a, VECTOR *b, VECTOR *point, VECTOR *intercept, float *distance);
 
 void calculate_attitude_corrected_widths_and_camber(void);
 

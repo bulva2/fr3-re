@@ -2,6 +2,8 @@
 
 int loading_screen_displayed = 0;
 
+#include <dirdraw.h>
+
 // FUNCTION: 0x40f350
 int begin_loading_screen_display(int (*fn)(void))
 {

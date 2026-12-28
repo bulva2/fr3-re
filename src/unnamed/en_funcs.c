@@ -1,5 +1,9 @@
 /* entity function tables (FR2 en_funcs.c names); one overload_X_functions per type, in type order. */
 
+#include <overload.h>
+#include <entity.h>
+#include <dr_funcs.h>
+
 // FUNCTION: 0x4eda70
 void initialise_entity_functions(void)
 {

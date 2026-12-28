@@ -31,5 +31,7 @@ extern void initialise_snow(int number);
 extern void deinitialise_snow(void);
 extern void update_snow(int number_of_players, VECTOR **positions, float delta_time);
 extern void draw_player_snow(int player);
+extern void set_snow_texture(void *texture);
+extern void set_snow_density(float density);
 
 #endif

@@ -20,6 +20,7 @@
 #include <obj438.h>
 #include <gameplay.h>
 #include <gf_funcs.h>
+#include <gf_race.h>
 
 typedef struct
 {
@@ -33,8 +34,6 @@ typedef struct
 	ENTITY *winner;
 	ENTITY *player_one;
 } TIMEATTACK_DATA;
-
-extern void set_gameflow_race_results_winning_car_name_text_enum(int car);
 
 void timeattack_per_lap(ENTITY *sender);
 void timeattack_end_race(void);

@@ -34,5 +34,7 @@ extern float calculate_crossfade_volume(float x, float *points, int squared);
 
 extern void initialise_car_sound_database(void);
 extern void deinitialise_car_sound_database(void);
+extern void initialise_car_sound_database(void);
+extern void deinitialise_car_sound_database(void);
 
 #endif

@@ -2,8 +2,7 @@
 
 #include <entity.h>
 #include <overload.h>
-
-extern void overload_sound_effect_list_functions(void);
+#include <overlist.h>
 
 // FUNCTION: 0x4db550
 void overload_sound_effect_functions(void)

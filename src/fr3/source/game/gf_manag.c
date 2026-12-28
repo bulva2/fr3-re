@@ -7,8 +7,10 @@
 #include <debug.h>
 #include <ev_push.h>
 #include <game.h>
+#include <gd_funcs.h>
 #include <gf_extrn.h>
 #include <gf_funcs.h>
+#include <linklist.h>
 #include <mus.h>
 #include <netgame.h>
 #include <network.h>
@@ -16,23 +18,16 @@
 #include <soundgrp.h>
 #include <soundtrk.h>
 #include <ui_inter.h>
+
+#include "../database/db_car.h"
 #include <replay.h>
 #include <reward.h>
-#include <physics.h>
-#include <ui_funcs.h>
 #include <gf_main.h>
+#include <competit.h>
 #include <appnet.h>
-#include <linklist.h>
 #include <gameflow.h>
 #include <netmem.h>
 #include <net.h>
-#include <sndload.h>
-#include <gameloop.h>
-#include "../database/db_car.h"
-#include <listsys.h>
-#include <competit.h>
-#include <carbase.h>
-#include <ui_error.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -88,7 +83,13 @@ extern int get_gameflow_pop_events_required(void);
 
 /* competit.c */
 
+extern void reset_gameloop(void);
+extern LINKED_LIST *get_car_database(void);
+extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 extern void set_asynchronous_file_mode(void (*function)(float time));
+extern void load_frontend_sounds(void);
+extern void unload_frontend_sounds(void);
+extern int get_ui_error_screen_drawable(void);
 extern void set_texture_graphic_time_function(void (*function)(float time));
 extern void set_texture_graphic_update_function(void (*function)(void));
 extern void set_texture_graphic_current_usage(int x);
@@ -112,6 +113,9 @@ void *reward_2;
 int goal_selection;
 int goal_event_id;
 
+extern void consume_events(void);
+extern void enable_all_physics(void);
+extern void pre_iterate_physics(void);
 void gameflow_stage_ui(int ui_module_type);
 void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 void start_challenge_goals(void);

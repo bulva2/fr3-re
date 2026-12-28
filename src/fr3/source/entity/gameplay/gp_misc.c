@@ -33,15 +33,12 @@
 #include <en_list.h>
 #include <gf_funcs.h>
 #include <vecmath.h>
+#include <gf_race.h>
 
 #define FEET_PER_METRE 3.28084f
 
 #define CAR_PLAYER_ID(car_en) \
 	(((DRIVER_ENTITY *)fn_get_entity_parent[(car_en)->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR)->data)->player_index)
-
-extern void set_gameflow_race_results_number_of_players(int number_of_players);
-extern void set_gameflow_race_results_positions(int player, int position);
-extern void set_gameflow_race_results_winner_player_type(int player);
 
 // FUNCTION: 0x4f0980
 int gameplay_count_cars(void)

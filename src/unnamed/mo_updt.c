@@ -18,6 +18,7 @@
 #include <phy_coll.h>
 #include <dt_sub.h>
 #include <vecmath.h>
+#include <linemath.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -52,8 +53,6 @@ struct TRACK_BOUNDARY_LINE
 	float length;
 	float unread_18;
 };
-
-extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 
 void update_mounting(ENTITY *mounting_en, int force);
 void update_mounting_control(ENTITY *mounting_en);

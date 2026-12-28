@@ -3,8 +3,7 @@
 
 #include <entity.h>
 #include <overload.h>
-
-extern void overload_ghost_list_functions(void);
+#include <overlist.h>
 
 // FUNCTION: 0x4e2400
 void overload_ghost_functions(void)

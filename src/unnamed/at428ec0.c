@@ -2,6 +2,11 @@
 
 int rendering_mode = 0;
 
+#include <d3dstate.h>
+#include <clip.h>
+#include <d3d.h>
+#include <fog.h>
+
 // FUNCTION: 0x428ec0
 int begin_2d_rendering(void)
 {

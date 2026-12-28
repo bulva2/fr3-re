@@ -28,6 +28,7 @@
 #include <gameplay.h>
 #include <controls.h>
 #include <gf_funcs.h>
+#include <anysound.h>
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -61,10 +62,6 @@ typedef struct
 
 extern RGB_COLOUR hud_col_red;
 extern RGB_COLOUR hud_col_green;
-
-extern void *start_any_sound(int type);
-extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
-extern void *stop_any_sound(void *sound);
 
 void raceline_per_frame(void);
 void raceline_per_lap(ENTITY *sender);

@@ -1,9 +1,14 @@
 /* Loading and freeing all the databases (db_*.c). Function names are ours. */
 
+#include <compbase.h>
+#include <trkbase.h>
+#include <db_body.h>
+#include <carbase.h>
+#include <db_tun.h>
+#include <db_game.h>
+
 extern void initialise_brake_database(void);
 extern void deinitialise_brake_database(void);
-extern void initialise_competition_database(void);
-extern void deinitialise_competition_database(void);
 extern void initialise_car_sound_database(void);
 extern void deinitialise_car_sound_database(void);
 extern void initialise_control_database(void);
@@ -12,6 +17,12 @@ extern void initialise_material_database(void);
 extern void deinitialise_material_database(void);
 extern void initialise_tyre_database(void);
 extern void deinitialise_tyre_database(void);
+extern void deinitialise_engine_database(void);
+extern void deinitialise_gearbox_database(void);
+extern void deinitialise_setup_database(void);
+extern void initialise_engine_database(void);
+extern void initialise_gearbox_database(void);
+extern void initialise_setup_database(void);
 
 // FUNCTION: 0x51de60
 void initialise_application_databases(void)

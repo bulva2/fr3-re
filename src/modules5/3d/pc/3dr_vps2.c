@@ -17,6 +17,7 @@
 #include <3dobjvb.h>
 #include <3dobjdrw.h>
 #include <vshader.h>
+#include <d3dlight.h>
 
 #define NO_TEXTURE 0xffff
 #define SOLID_ALPHA 0.99f
@@ -72,7 +73,6 @@ extern TEXTURE *vb_reflection_texture;
 extern TEXTURE *vb_specular_texture;
 extern RGB_COLOUR sys_col_black;
 
-extern void set_d3d_light(VECTOR *ambient, VECTOR *diffuse, VECTOR *direction);
 extern VECTOR pixel_shader_constants[];
 extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
 

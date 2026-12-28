@@ -55,4 +55,6 @@ typedef struct
 	QUADTREE_NODE root;
 } QUADTREE;
 
+extern void initialise_track_quadtree_system(void);
+
 #endif

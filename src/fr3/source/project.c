@@ -32,6 +32,10 @@
 #include <debugsys.h>
 #include <d3dcaps.h>
 #include <gameobj.h>
+#include <filesys.h>
+#include <flag582ab0.h>
+#include <inputsys.h>
+#include <texgraph.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -64,14 +68,10 @@ extern void seed_random_number_generator(void);
 extern void initialise_game_seed(void);
 extern void initialise_unread_game_seed_value(void);
 extern void initialise_safe_memory_system(void);
-extern void reset_file_system_cd_status(void);
-extern void set_maximum_local_players(int value);
-extern void initialise_input_system(int devices);
 extern void set_fpu_precision_53(void);
 extern void initialise_floating_point(void);
 extern void set_network_default_port(void);
 extern void set_network_interface_address(void);
-extern void set_texture_graphic_current_usage(int x);
 extern void display_boot_screen(void *directory, char *name);
 extern void wait_boot_screen(float minimum_time, float maximum_time);
 extern void initialise_application_fonts(void);

@@ -24,8 +24,6 @@
 #define LOADING_BAR_Y 0.212500006f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *width, float *height, int screen_type);
-
 UI_OBJECT *loading_screen = 0;
 void *loading_screen_graphics = 0;
 void *loading_screen_bar = 0;

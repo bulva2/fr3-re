@@ -38,6 +38,9 @@
 #include <langbase.h>
 #include <listsys.h>
 #include <gameobj.h>
+#include <unlkinit.h>
+#include <ctrl_db.h>
+#include <texgraph.h>
 
 extern void deinitialise_application_databases(void);
 extern void deinitialise_entity_system(void);
@@ -48,11 +51,7 @@ extern void initialise_application_file_tag_system(void);
 extern void initialise_entity_system(int number_of_entities);
 extern void initialise_ui_objects(void);
 extern void initialise_ui_system(int num_ui_objects);
-extern void load_controller_database(const char *filename);
 extern void set_event_stack_debug_output(int active);
-extern void set_texture_graphic_current_usage(int x);
-extern void initialise_unlocking_list(void);
-extern void deinitialise_unlocking_list(void);
 extern void start_loading_screen(float a, int b);
 
 // FUNCTION: 0x51c9e0

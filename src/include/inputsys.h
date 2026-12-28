@@ -30,5 +30,7 @@ extern void initialise_joysticks(void);
 extern void set_joysticks_window(void);
 extern void update_joysticks(void);
 extern void deinitialise_joysticks(void);
+extern void initialise_input_system(int devices);
+extern float get_input_system_idle_time(void);
 
 #endif

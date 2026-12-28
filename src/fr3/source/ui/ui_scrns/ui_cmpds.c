@@ -7,7 +7,6 @@
 #include <rgb.h>
 #include <control.h>
 #include <dinput.h>
-#include <ev_push.h>
 #include <linklist.h>
 #include <gametype.h>
 #include <db_comp.h>
@@ -22,6 +21,7 @@
 #include <competit.h>
 #include <uigraphc.h>
 #include <gf_funcs.h>
+#include <carbase.h>
 
 #define TABLE_ROUNDS 1
 #define TABLE_LEADER_BOARD 2
@@ -43,8 +43,6 @@ enum
 	COMPETITION_DETAIL_TYPE_VEHICLE,
 	NUM_COMPETITION_DETAIL_TYPES
 };
-
-extern LINKED_LIST *get_car_database(void);
 
 void initialise_competition_details_accept(void);
 void hide_competition_details_table(void);

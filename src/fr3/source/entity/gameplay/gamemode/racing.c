@@ -19,6 +19,7 @@
 #include <gameplay.h>
 #include <gf_funcs.h>
 #include <controls.h>
+#include <anysound.h>
 
 #define MAXIMUM_PLAYERS 2
 #define NUMBER_OF_BOOSTS 2
@@ -42,10 +43,6 @@ typedef struct
 } RACING_DATA;
 
 extern float rigid_body_delta_time;							/* the physics time step */
-
-extern void *start_any_sound(int type);
-extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
-extern void *stop_any_sound(void *sound);
 
 void racing_per_lap(ENTITY *sender);
 void racing_end_race(void);

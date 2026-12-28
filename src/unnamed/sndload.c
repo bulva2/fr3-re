@@ -9,9 +9,8 @@
 #include <anysound.h>
 #include <carsound.h>
 #include <gf_funcs.h>
+#include <initsys.h>
 
-extern void reset_sound_bank_system(void);
-extern void fade_out_music_and_speech(void);
 extern void load_sound_effect_banks(void);
 
 int application_sounds_loaded = 0;

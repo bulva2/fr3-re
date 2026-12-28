@@ -2,8 +2,7 @@
 
 #include <entity.h>
 #include <overload.h>
-
-extern void overload_mounting_list_functions(void);
+#include <overlist.h>
 
 // FUNCTION: 0x4d6430
 void overload_mounting_functions(void)

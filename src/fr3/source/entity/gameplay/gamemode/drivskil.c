@@ -26,6 +26,7 @@
 #include <gf_funcs.h>
 #include <huditems.h>
 #include <texgraph.h>
+#include <gf_race.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -53,10 +54,6 @@ typedef struct
 } DRIVING_SKILLS_DATA;
 
 extern RGB_COLOUR hud_col_green;
-
-extern int get_gameflow_number_of_gates(void);
-extern void set_gameflow_race_results_number_of_gates_hit(int number_hit);
-extern void set_gameflow_race_results_number_of_bonuses(int number_of_bonuses);
 
 void driving_skills_per_frame(void);
 void driving_skills_pass_gate(ENTITY *sender, ENTITY *target);

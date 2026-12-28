@@ -3,8 +3,7 @@
 #include <entity.h>
 #include <ca_creat.h>
 #include <overload.h>
-
-extern void overload_camera_list_functions(void);
+#include <overlist.h>
 
 // FUNCTION: 0x4d2cc0
 void overload_camera_functions(void)

@@ -22,10 +22,9 @@
 #include <ui_funcs.h>
 #include <gf_funcs.h>
 #include <gd_funcs.h>
+#include <ui_sub.h>
 
 #define NUM_DIFFICULTY_LEVELS 4 /* 1 to 3 are used */
-
-extern DATABASE_CAR *get_selected_challenge_car(void);								/* car of the selected challenge */
 
 void instructions_screen_notify_function(UI_OBJECT *obj, int arg);
 void instructions_button_highlighted_function(UI_OBJECT *obj, int arg);

@@ -15,11 +15,10 @@
 #include <trackmap.h>
 #include <trackscn.h>
 #include <spark.h>
+#include <snow.h>
+#include <leaves.h>
 
 #define MISC_3D_MEMORY_POOL 3
-
-extern void set_snow_texture(TEXTURE *texture);
-extern void set_leaf_texture(TEXTURE *texture);
 
 void *misc_icon_textures = 0;
 object_3d_id_number misc_3d_database_id = INVALID_OBJECT_3D_ID;

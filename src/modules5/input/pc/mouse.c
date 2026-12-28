@@ -9,14 +9,13 @@
 #include <control.h>
 #include <inputsys.h>
 #include <dxerror.h>
+#include <renderxt.h>
 
 #define MOUSE_BUFFER_SIZE 16
 
 extern int mouse_cooperative_mode;
 extern const char GUID_SysMouse[];
 extern const char c_dfDIMouse[];
-
-extern void draw_mouse_pointer_graphic(float x, float y);
 
 void mouse_activate_callback(int active);
 void update_mouse_pointer(void);

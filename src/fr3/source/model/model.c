@@ -38,6 +38,8 @@
 #include <stubs40c8f0.h>
 #include <gameplay.h>
 #include <trackele.h>
+#include <controls.h>
+#include <boosthk.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -87,20 +89,11 @@ typedef struct AEROFOIL_STRUCT
 extern PHYSICS_DATA car_states[];
 extern int texture_surface_types[];							/* the surface type of each texture */
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
-extern void call_boost_start_function(ENTITY *en);
-extern void call_boost_stop_function(ENTITY *en);
-extern void call_boost_use_function(ENTITY *en);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
 extern int get_gameflow_gameflow_type(void);
-extern void model_clutch_on(CAR_MODEL *car_model, int unused);
-extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
-extern void model_clutch_on(CAR_MODEL *car_model, int unused);
-extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
-extern void model_clutch_on(CAR_MODEL *car_model, int unused);
-extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
 extern float game_delta_time;
 extern float *get_database_control_wheel_angle_array(DATABASE_CONTROL *control, float *speed);

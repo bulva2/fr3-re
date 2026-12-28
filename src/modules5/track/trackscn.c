@@ -23,6 +23,7 @@
 #include <vecmath.h>
 #include <3dvisib.h>
 #include <matmath.h>
+#include <rendsys.h>
 
 #define PI 3.14159265f
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -41,8 +42,6 @@
 
 #define CAMERA_FLASH_TIME 0.1f
 #define SHADOW_HEIGHT 1000.0f
-
-extern SCENE_SHADOW *get_object_3d_shadow(void);
 
 void construct_track_sector_shadows(OBJECT_3D_INSTANCE *sector_object, OBJECT_3D_INSTANCE *shadow_caster, float heading, int count);
 void initialise_track_sector_occlusion(int player_index);

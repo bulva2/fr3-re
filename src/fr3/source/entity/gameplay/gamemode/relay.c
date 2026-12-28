@@ -32,6 +32,7 @@
 #include <gameplay.h>
 #include <gf_funcs.h>
 #include <vecmath.h>
+#include <dt_parts.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -71,8 +72,6 @@ typedef struct
 	ENTITY *current_car[NUMBER_OF_TEAMS];
 	ENTITY *next_car[NUMBER_OF_TEAMS];
 } RELAY_DATA;
-
-extern ENTITY *change_to_subject_transition_camera(ENTITY *director);
 
 void relay_per_frame(void);
 void relay_partner_start(ENTITY *sender, ENTITY *target);

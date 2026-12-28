@@ -50,6 +50,7 @@
 #include <dt_effct.h>
 #include <trackutl.h>
 #include <en_draw.h>
+#include <renderxt.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -63,7 +64,6 @@ extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
 extern void *main_3d_env;
 
-extern void draw_3d_horizon_object(object_3d_id_number id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void flush_rendering_system(void);

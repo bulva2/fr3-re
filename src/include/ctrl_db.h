@@ -25,5 +25,7 @@ typedef struct CONTROLLER_STRUCT
 
 extern int get_controller_action(GUID *guid, const char *name, int *index, int *button);
 extern int find_controller(GUID *guid);
+extern void load_controller_database(const char *filename);
+extern void clear_controller_controls(GUID *guid);
 
 #endif

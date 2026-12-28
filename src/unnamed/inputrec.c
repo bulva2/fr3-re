@@ -6,13 +6,12 @@
 #include <replay.h>
 #include <model.h>
 #include <ent_data.h>
+#include <replayin.h>
 
 #define REPLAY_SAMPLE_TIME (1.0f / 9999.0f)
 
 extern float rigid_body_delta_time;
 extern float time_acceleration;
-extern void record_model_user_inputs(CAR_MODEL *car_model);
-extern void replay_model_user_inputs(CAR_MODEL *car_model);
 
 void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int set_separates);
 

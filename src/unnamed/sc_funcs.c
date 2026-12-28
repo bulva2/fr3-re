@@ -1,6 +1,7 @@
 /* Object 425: small function(s) at 0x4eb280; original names and file unknown (names are addresses). */
 
-extern void overload_sector_list_functions(void);
+#include <overlist.h>
+#include <overload.h>
 
 // FUNCTION: 0x4eb280
 void overload_sector_functions(void)

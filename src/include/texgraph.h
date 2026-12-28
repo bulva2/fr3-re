@@ -103,5 +103,9 @@ extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2
 	TEXTURE_GRAPHIC *graphic, RGB_COLOUR colour);
 extern void draw_texture_graphic_rotated(float x1, float y1, float x2, float y2, float rot_pos_x, float rot_pos_y, float angle,
 	float aspect_ratio, TEXTURE_GRAPHIC *graphic, RGB_COLOUR colour);
+extern void set_texture_graphic_load_enabled(int load_enabled);
+extern void set_texture_graphic_current_usage(unsigned int usage_flags);
+extern void get_texture_graphic_source_virtual_dimensions(TEXTURE_GRAPHIC *graphic, float *width, float *height, int source_resolution);
+extern void update_asynchronous_texture_graphic_system(void);
 
 #endif

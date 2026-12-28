@@ -1,6 +1,7 @@
 /* Object 442: small function(s) at 0x4ed270; original names and file unknown (names are addresses). */
 
-extern void overload_bonus_list_functions(void);
+#include <overlist.h>
+#include <overload.h>
 
 // FUNCTION: 0x4ed270
 void overload_bonus_functions(void)

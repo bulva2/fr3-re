@@ -16,6 +16,7 @@
 #include <drafting.h>
 #include <gameplay.h>
 #include <gp_modes.h>
+#include <gf_race.h>
 
 #define MAX_GAMEPLAY_MESSAGES 50
 #define GAMEFLOW_STATE_6 6
@@ -47,8 +48,6 @@ typedef struct GAMEPLAY
 } GAMEPLAY;
 
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
-
-extern void reset_gameflow_race_results(void);
 
 void set_gameplay_entity(ENTITY *en);
 ENTITY *get_gameplay_entity(void);

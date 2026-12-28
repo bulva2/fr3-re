@@ -24,6 +24,8 @@
 #include <texgraph.h>
 #include <gf_funcs.h>
 #include "../../database/db_car.h"
+#include <carbase.h>
+#include <ui_msgbx.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -78,7 +80,6 @@ typedef struct
 	float offset_time;
 } CHALLENGE_ICON_POSITION;
 
-extern LINKED_LIST *get_car_database(void);
 extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 

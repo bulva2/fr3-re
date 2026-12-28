@@ -7,10 +7,10 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <director.h>
+#include <dt_parts.h>
 
 extern char *director_viewport_config_type_names[];
 extern char *director_viewport_aspect_ratio_type_names[];
-extern ENTITY *load_camera(TAG_MEMORY_FILE *file_ptr, ENTITY *director);
 extern DIRECTOR_VIEWPORT (*create_director_viewports(ENTITY *director, int config))[2][2];
 
 void load_director_viewport_config(ENTITY *director, TAG_MEMORY_FILE *file_ptr, int config);

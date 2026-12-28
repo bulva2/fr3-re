@@ -12,6 +12,7 @@
 #include "../fr3/source/database/db_car.h"
 #include <gd_funcs.h>
 #include <carbase.h>
+#include <texgraph.h>
 
 #define SHARED_GRAPHICS_POOL 0x38
 #define CAR_GRAPHICS_POOL 0x46
@@ -25,8 +26,6 @@ void *enter_graphic;
 void *escape_graphic;
 void *car_matrix_collection;
 void *pc_graphics;
-
-extern void set_texture_graphic_load_enabled(int flag);
 
 // FUNCTION: 0x4a4ed0
 void load_ui_graphics(void)

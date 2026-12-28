@@ -97,6 +97,8 @@ extern int __stdcall AdjustWindowRectEx(RECT *rect, unsigned long style, int men
 extern int __stdcall SystemParametersInfoA(unsigned int action, unsigned int param, void *data, unsigned int flags);
 extern void __stdcall Sleep(unsigned long time);
 extern void *__stdcall SetCursor(void *cursor);
+extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
+extern void initialise_pixel_shaders(void);
 
 int initialise_direct3d(int unused);
 void shutdown_dirdraw(void);

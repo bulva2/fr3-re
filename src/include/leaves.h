@@ -51,5 +51,7 @@ extern void update_leaf_trail(float delta_time);
 extern void emit_leaf_trail(VECTOR *position, VECTOR *velocity);
 extern void draw_leaf_areas(void);
 extern void draw_leaf_trail(void);
+extern void initialise_leaves(void);
+extern void set_leaf_texture(void *texture);
 
 #endif

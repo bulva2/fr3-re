@@ -15,5 +15,6 @@ typedef struct
 extern void initialise_track_particles(TRACK_PARTICLES *particles, char *filename);
 
 extern void find_track_particle_effects(void);
+extern void destroy_track_particle_emitters(void);
 
 #endif

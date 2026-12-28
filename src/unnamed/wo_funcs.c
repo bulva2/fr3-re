@@ -1,6 +1,7 @@
 /* Object 336: small function(s) at 0x4d2360; original names and file unknown (names are addresses). */
 
-extern void overload_world_list_functions(void);
+#include <overlist.h>
+#include <overload.h>
 
 // FUNCTION: 0x4d2360
 void overload_world_functions(void)

@@ -15,8 +15,7 @@
 #include <draw3d.h>
 #include <listsys.h>
 #include <ui_man.h>
-
-extern void draw_application_2d_scene(void);
+#include <app3dsub.h>
 
 char *render_type_names[NUM_RENDER_TYPES] =
 {

@@ -1,6 +1,7 @@
 /* Object 484: small function(s) at 0x4f06e0; original names and file unknown (names are addresses). */
 
-extern void overload_gameplay_list_functions(void);
+#include <overlist.h>
+#include <overload.h>
 
 // FUNCTION: 0x4f06e0
 void overload_gameplay_functions(void)

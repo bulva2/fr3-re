@@ -33,6 +33,8 @@
 #include <vecmath.h>
 #include <d3dcaps.h>
 #include <trackele.h>
+#include <linemath.h>
+#include <snow.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -86,13 +88,9 @@ struct TRACK_BOUNDARY_LINE
 	float reciprocal_length;
 };
 
-extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1,
-	float *distance2);
 extern void build_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void destroy_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void create_track_particle_emitters(void);
-extern void destroy_track_particle_emitters(void);
-extern void set_snow_density(float density);
 
 void unload_current_track(void);
 void initialise_track_sector_textures(void);

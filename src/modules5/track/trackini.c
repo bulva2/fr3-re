@@ -9,6 +9,7 @@
 #include <matrix.h>
 #include <trackdb.h>
 #include <3dobjid.h>
+#include <trackqd.h>
 
 #define DIK_SPACE 0x39
 
@@ -60,8 +61,6 @@ char track_base_directory[256];
 int number_of_track_elevation_frames;
 int previous_number_of_track_elevation_cache_hits;
 int previous_number_of_track_elevation_cache_misses;
-
-extern void initialise_track_quadtree_system(void);
 
 // FUNCTION: 0x45dac0
 void initialise_track_system(char *base_directory, float far_distance)

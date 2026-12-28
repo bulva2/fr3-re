@@ -17,6 +17,7 @@
 #include <gameflow.h>
 #include <appnet.h>
 #include <gf_funcs.h>
+#include <ui_keys.h>
 
 #define NUM_PAUSE_BUTTONS 7
 #define PAUSE_BUTTON_RESUME 1
@@ -42,7 +43,6 @@ typedef struct
 } PAUSE_BUTTON_POSITION;
 
 extern int get_gameflow_current_ui_module_type(void);
-extern void ui_player_two_events(void);
 
 void pause_screen_notify_function(UI_OBJECT *obj, int arg);
 void pause_button_highlighted_function(UI_OBJECT *obj, int arg);

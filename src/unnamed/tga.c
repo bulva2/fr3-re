@@ -5,6 +5,7 @@
 #include <memalloc.h>
 #include <safemem.h>
 #include <files.h>
+#include <memsys.h>
 
 typedef struct
 {
@@ -21,8 +22,6 @@ typedef struct
 	unsigned short width;
 	unsigned short height;
 } TGA_HEADER;
-
-extern int is_valid_memory_pool(MEMORY_POOL handle);
 
 MEMORY_POOL tga_memory_pool = NO_MEMORY_POOL;
 int tga_unread_value = 0; /* nothing reads it; the file is a guess */

@@ -2,8 +2,7 @@
 
 #include <entity.h>
 #include <overload.h>
-
-extern void overload_director_list_functions(void);
+#include <overlist.h>
 
 // FUNCTION: 0x4e3d30
 void overload_director_functions(void)

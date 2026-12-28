@@ -4,8 +4,7 @@
 #include <entity.h>
 #include <ob_creat.h>
 #include <overload.h>
-
-extern void overload_obstacle_list_functions(void);
+#include <overlist.h>
 
 // FUNCTION: 0x4d9a40
 void overload_obstacle_functions(void)

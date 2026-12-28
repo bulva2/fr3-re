@@ -3,7 +3,6 @@
 
 #include <safestr.h>
 #include <rgb.h>
-#include <colour.h>
 #include <screen.h>
 #include <gamepool.h>
 #include <linklist.h>
@@ -19,17 +18,13 @@
 #include <netmat.h>
 #include <uigraphc.h>
 #include <netses.h>
+#include <appnet.h>
+#include <trkbase.h>
+#include <gf_manag.h>
 
 #define NUM_GAMES 10
 #define NUM_LINES 11
 #define LINE_THICKNESS 0.001041f
-
-extern LINKED_LIST *get_track_database(void);
-extern void start_network_race(void);
-extern void set_network_race_session(NETWORK_SESSION *session);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void join_network_race_session(int a);
-extern void set_next_ui_module(int state);
 
 void net_game_list_notify_function(UI_OBJECT *obj, int arg);
 void net_game_list_highlighted_function(UI_OBJECT *obj, int arg);

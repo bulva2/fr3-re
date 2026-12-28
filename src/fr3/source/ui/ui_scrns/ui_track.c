@@ -39,7 +39,6 @@
 #define UI_DATA_TRACK 0x44
 
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
-extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *x_size, float *y_size, int virtual_size);
 
 void track_notify_function(UI_OBJECT *obj, int arg);
 void show_track_groups(void);

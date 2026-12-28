@@ -5,6 +5,8 @@
 #include <guid.h>
 #include <control.h>
 #include <entity.h>
+#include <ent_data.h>
+#include <ent_data.h>
 
 /* A key, button or axis set for an action. */
 typedef struct CONTROL_BINDING_STRUCT
@@ -30,5 +32,8 @@ extern void create_application_control_objects(int player, int mapping);
 extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void set_boost_stop_function(void (*function)(ENTITY *car));
 extern void set_boost_use_function(void (*function)(ENTITY *car));
+extern void reset_user_defined_controls(int driver_profile_index);
+extern void model_clutch_on(CAR_MODEL *car_model, EVENT *ev);
+extern void model_clutch_off(CAR_MODEL *car_model, EVENT *ev);
 
 #endif

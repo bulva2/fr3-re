@@ -11,12 +11,11 @@
 #include <fog.h>
 #include <matmath.h>
 #include <3dvisib.h>
+#include <rendsys.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * PI / 180.0)
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-extern void setup_environment_lights_in_scene(ENV_3D *env);
 
 float current_3d_viewangle_distance_conversion_factor;		/* never used; FR2's file has it */
 VIEWPOINT *visual_3d_vp;

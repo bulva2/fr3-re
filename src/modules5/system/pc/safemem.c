@@ -9,9 +9,7 @@
 #include <debug.h>
 #include <winbase.h>
 #include <pcstubs.h>
-
-extern void add_memory_pool_allocation(MEMORY_POOL handle, int size);
-extern void remove_memory_pool_allocation(MEMORY_POOL handle, int size);
+#include <memsys.h>
 
 int total_memory_count = 0;
 int memory_track_active = 1;

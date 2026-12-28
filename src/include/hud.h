@@ -244,5 +244,6 @@ extern void hud_draw_formatted_texture_graphic(float x, float y, float angle, in
 extern void hud_draw_power_bar(float x, float y, float power, int justification, RGB_COLOUR colour, HUD_GRAPHIC *graphics, int index);
 extern void hud_draw_filled_graphic(float x, float y, float value, HUD_GRAPHIC *empty_graphic, HUD_GRAPHIC *full_graphic);
 extern void hud_draw_box(float x, float y, float height, float width, int justification);
+extern void set_hud_item_graphic(HUD_ITEM *item, HUD_GRAPHIC *graphic);
 
 #endif

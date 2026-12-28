@@ -11,6 +11,7 @@
 #include <ent_data.h>
 #include <entity.h>
 #include <fontsys.h>
+#include <renderxt.h>
 #include <3dconstr.h>
 #include <3dobjid.h>
 #include <3dobjtex.h>
@@ -48,14 +49,8 @@ extern int application_model_detail;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
-extern void initialise_3d_system(void);
 extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
-extern int begin_rendering_system(void);
-extern void end_rendering_system(void);
 extern void set_current_3d_flare_list(void *flare_list);
-extern void initialise_leaves(void);
-extern void initialise_debug_3d_database_system(void);
-extern void reset_unused_draw_settings(void);
 extern long __stdcall RegFlushKey(void *key);
 
 void *application_name_box_graphic = 0;
@@ -114,6 +109,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <trackutl.h>
 #include <en_draw.h>
 #include <gameobj.h>
+#include <rendsys.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)
