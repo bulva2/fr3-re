@@ -12,6 +12,7 @@
 #include <director.h>
 #include <ui_init.h>
 #include <replay.h>
+#include <model.h>
 
 extern int get_network_connection_type(void);
 extern int get_network_race_clients_received(int *data);
@@ -111,7 +112,7 @@ void give_session_cars_to_computer(ENTITY *session)
 
 	while (car)
 	{
-		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->car_model;
+		CAR_MODEL *control = ((CAR_ENTITY *)car->data)->car_model;
 		ENTITY *driver;
 
 		control->clutch_disabled = 1;
@@ -138,12 +139,12 @@ void release_cars(ENTITY *session)
 
 	while (car)
 	{
-		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->car_model;
+		CAR_MODEL *control = ((CAR_ENTITY *)car->data)->car_model;
 
 		control->clutch_disabled = 0;
 		model_hand_brake_off(control, 0);
 		if (get_car_model_automatic_gearbox_enabled(control) && !control->gear)
-			control->gear_up = 1;
+			control->inputs |= INPUT_GEARUP;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
 	set_gameflow_race_state(3);

@@ -142,12 +142,36 @@ def score(path):
             match.compile_c(path.resolve())
         except SystemExit as e:
             r = str(e)
-    return (int(m[1]), -int(m[3])) if m else (-1, 0), r
+    return ((int(m[1]), -int(m[3])) if m else (-1, 0)), r
 
 
 def errors(path, text):
     ob = match.compile_text(path, re.sub(r'(?m)^#line.*$', '', text))
     return [] if ob is not None else re.findall(r'\((\d+)\): Error! (E\d+): ([^\r\n]*)', match.compile_text.error)
+
+
+def badness(es):  # a wrong choice shows as "Name 'zz..' not found"; a right one can uncover the next error of a chain
+    return sum("Name 'zz" in m for _, _, m in es), len(es)
+
+
+def move_externs(path, want):
+    """More declarations in the headers move the edges of the _BSS blocks: move the last externs below the globals until it fits."""
+    original = path.read_bytes()
+    t = original.decode('latin-1').replace('\r\n', '\n')
+    f = t.index('// FUNCTION:')
+    head = t[:f]
+    ex = list(re.finditer(r'(?m)^extern [^;]*;[^\n]*\n', head))
+    step = max(1, len(ex) // 14)
+    for k in range(step, len(ex) + 1, step):
+        h, moved = head, ''
+        for m in reversed(ex[-k:]):
+            h, moved = h[:m.start()] + h[m.end():], m[0] + moved
+        path.write_bytes((h.rstrip() + '\n\n' + moved + '\n' + t[f:]).replace('\n', '\r\n').encode('latin-1'))
+        s = score(path)
+        if s[0] >= want:
+            return s, k
+    path.write_bytes(original)
+    return None, 0
 
 
 def main():
@@ -194,7 +218,15 @@ def main():
             m = re.match(r"Name '(\w+)' not found", msg)
             if m and m[1] in rename:
                 todo.add((int(ln) - 1, m[1]))
-        if not todo:
+        if not todo:  # a pointer that has the shared type already: the final name at once
+            for ln, code, msg in es:
+                m = re.match(r"Name '(zz\d+)' not found", msg)
+                if m and final[m[1]][0]:
+                    lines[int(ln) - 1] = re.sub(r'\b%s\b' % m[1], final[m[1]][0], lines[int(ln) - 1])
+                    todo.add(None)
+            if todo:  # (its struct is only known once the header is in)
+                text = '\n'.join(lines)
+                break
             sys.exit('stuck: ' + str(es[:5]))
         for ln, n in todo:
             zs = rename[n]
@@ -211,7 +243,7 @@ def main():
                 for _ in range(count):  # which of the uses, and which struct's member: the one that leaves the fewest errors
                     tries = [lines[j][:m.start()] + m[1] + z + lines[j][m.end():] for m in pat.finditer(lines[j]) for z in zs]
                     if tries:
-                        lines[j] = min(tries, key=lambda x: len(errors(path, '\n'.join(lines[:j] + [x] + lines[j + 1:]))))
+                        lines[j] = min(tries, key=lambda x: badness(errors(path, '\n'.join(lines[:j] + [x] + lines[j + 1:]))))
         text = '\n'.join(lines)
     else:
         sys.exit(f'{path}: still failing: ' + str(errors(path, text)[:5]))
@@ -243,6 +275,11 @@ def main():
     before = score(path)
     path.write_bytes(text.replace('\n', '\r\n').encode('latin-1'))
     after = score(path)
+    if after[0] < before[0] and not problems and '_BSS of this file' in after[1]:
+        fixed, k = move_externs(path, before[0])
+        if fixed:
+            after = fixed
+            print(f'{k} externs moved below the globals')
     if after[0] < before[0] or problems:
         keep = match.ROOT / 'scratch' / 'share' / path.name
         keep.parent.mkdir(parents=True, exist_ok=True)

@@ -18,8 +18,11 @@
 #include "../database/database.h"
 #include "../database/car_parts.h"
 #include "../database/db_car.h"
+#include "../database/db_brake.h"
+#include "../database/db_ctrl.h"
 #include "../database/surface.h"
 #include <ai_track.h>
+#include <model.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -38,7 +41,6 @@
 #define SIGN(x) ((x) >= 0 ? 1.0f : -1.0f)
 #define AXLE(loop) ((loop) < 2 ? 1 : 2)			/* index into the setup's and the tyre pairs: 1 front, 2 rear */
 #define SETUP(pair, axle) (((float *)&(pair))[axle])
-#define DATABASE_TYRES(car) ((DATABASE_TYRE **)&(car)->unknown)
 #define CAR_TYPE_AI 3
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -49,91 +51,6 @@
 #define LOG_FILE "logfile\\model.log"
 #define CONTROL_TYPE_PLAYER 5
 #define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
-
-typedef struct
-{
-	VECTOR axle;
-	VECTOR unknown_10;
-	VECTOR forward;
-	VECTOR unknown_30;
-	VECTOR position;							/* of the wheel's centre */
-	VECTOR contact_position;
-	VECTOR rolling_direction;
-	char unknown_70[0x28];
-	float ground_force;
-	char unknown_9c[0xc];
-	float load;
-	char unknown_ac[0x4];
-	float grip;
-	float nitro_grip;
-	float camber;
-	float world_camber;
-	float world_camber_sign;
-	float rpm;
-	float delta_angle;
-	float angle;
-	float heading;
-	float lateral_slip;
-	float longitudinal_slip;
-	float lateral_velocity;
-	float unknown_e0;
-	float lateral_force;
-	float unknown_e8;
-	float extension;
-	float compression[NUM_DEPTHS];
-	char unknown_104[0x3c];
-	float compression_length[NUM_DEPTHS];
-	unsigned char powered;
-} CAR_WHEEL;
-
-typedef struct
-{
-	VECTOR position[NUM_DEPTHS];
-	VECTOR offset;
-	int unknown_60;
-	int texture_index;
-	unsigned int texture_id;
-	char unknown_6c[0x8];
-	VECTOR previous_normal;
-	VECTOR previous_up;
-	VECTOR previous_world_position;
-	VECTOR world_position;
-	VECTOR normal;
-	VECTOR up_position;
-	VECTOR last_normal;
-	float height;
-	float previous_height;
-	float penetration;
-	float unknown_f0;
-	float unknown_f4;
-	void *terrain_cache;
-	unsigned char contact;
-	CAR_WHEEL *wheel;
-	char unknown_104;
-	unsigned char active;
-	unsigned char surface_type;
-	char unknown_107;
-	unsigned char traction_type;
-	char unknown_109[0x3];
-} CAR_WHEEL_POINT;
-
-typedef struct
-{
-	VIEWPOINT attitude[NUM_DEPTHS];
-	VIEWPOINT delta_attitude[NUM_DEPTHS];
-	VIEWPOINT unknown_280;
-	VIEWPOINT body_inertia_tensor;
-	VIEWPOINT inverse_world_inertia_tensor[NUM_DEPTHS];
-	VECTOR unknown_440;
-	char unknown_450[0x40];
-	VECTOR unknown_490;
-	char unknown_4a0[0x40];
-	VECTOR angular_momentum[NUM_DEPTHS];
-	VECTOR angular_velocity[NUM_DEPTHS];
-	VECTOR position[NUM_DEPTHS];
-	VECTOR velocity[NUM_DEPTHS];
-	VECTOR acceleration[NUM_DEPTHS];
-} PHYSICS_STATE;
 
 /* a wing; its corners follow from the hinge and the angle */
 typedef struct AEROFOIL_STRUCT
@@ -150,153 +67,6 @@ typedef struct AEROFOIL_STRUCT
 	struct AEROFOIL_STRUCT *next;
 } AEROFOIL;
 
-typedef struct CAR_PHYSICS_STRUCT
-{
-	signed char index;
-	char unknown_1;
-	unsigned char active_flag;
-	char unknown_3[0x2];
-	unsigned char number_of_wheels;
-	char unknown_6[0x6];
-	ENTITY *en;
-	float mass;
-	char unknown_14[0x10];
-	AEROFOIL *aerofoils;
-	char unknown_28[0x4];
-	PHYSICS_STATE *state;
-	char unknown_30[0x4];
-	VECTOR *position;
-	VIEWPOINT *attitude;
-	char unknown_3c[0x30];
-	VECTOR centre_of_gravity;
-	char unknown_7c[0x20];
-	CAR_WHEEL_POINT *wheels;
-} CAR_PHYSICS;
-
-typedef struct
-{
-	CAR_PHYSICS *physics;
-	int inputs;
-	int simulation_mode;
-	unsigned char accelerator_and_brake_reversed;
-	unsigned char quantized_accelerator_position;
-	unsigned char quantized_brake_position;
-	unsigned char quantized_hand_brake_position;
-	unsigned char quantized_clutch_position;
-	signed char gear;
-	signed char clutch_disabled;
-	signed char quantized_steering_position;
-	float digital_accelerator_max;
-	float digital_brake_max;
-	float combined_accelerator_brake_position;
-	float digital_accelerator_position;
-	float digital_brake_position;
-	float seperate_accelerator_position;
-	float seperate_brake_position;
-	float accelerator_position;
-	float brake_position;
-	float hand_brake_position;
-	float clutch_position;
-	float raw_steering_position;
-	float steering_position;
-	float steering_return;
-	float steering_max;
-	int super_start_type;
-	float reset_timer;
-	float turbo_rpm;
-	float delta_turbo_pressure;
-	float turbo_pressure;
-	float fuel_pipe;
-	float fuel_flow;
-	float air_flow;
-	float mixture;
-	float nitro;
-	float multiplayer_catchup;
-	float super_start_strength;
-	float super_start_timer;
-	float last_flywheel_rpm;
-	float flywheel_power;
-	float flywheel_rpm;
-	float flywheel_angle;
-	float engine_load;
-	float clutch_resistance;
-	float clutch_power;
-	float clutch_rpm;
-	float gearbox_resistance;
-	float gearbox_power;
-	float gearbox_rpm;
-	float gearbox_current_gearing;
-	float gear_change_timer;
-	float brake_resistance;
-	float braking_force[NUM_WHEELS];
-	float wheel_heading;
-	float wheel_resistance;
-	float wheel_torque[NUM_WHEELS];
-	float speed;
-	float slip_streaming_effect;
-	VECTOR drag_vector;
-	unsigned char ignition;
-	unsigned char slide : 1;
-	unsigned char slide_fast : 1;
-	unsigned char anti_wheelspin : 1;
-	unsigned char anti_wheelskid : 1;
-	float feedback_force;
-	void *object_fader;
-	struct
-	{
-		unsigned char flags : 4;
-	} unknown_108;
-	VECTOR unknown_10c[4];
-	float performance_tuning_values[3];
-	float average_speed;
-	int average_speed_count;
-} CAR_MODEL;
-
-/* the state of every car's drivetrain, also kept for the drawing code; known members only */
-typedef struct
-{
-	VECTOR slip_stream_wind;
-	char unknown_10[0x1e0];
-	signed char *player_index;
-	char unknown_1f4[0xc];
-	int controller;
-	char unknown_204[0x4];
-	int current_vertex;
-	int gear;
-	int skid_status[NUM_WHEELS];
-	char unknown_220[0x4];
-	float total_interpolant;
-	float offset;
-	float flywheel_rpm;
-	char unknown_230[0x4];
-	float speed;
-	char unknown_238[0x4];
-	float average_speed;
-	float wheel_height[NUM_WHEELS];
-	float wheel_heading[NUM_WHEELS];
-	float wheel_camber[NUM_WHEELS];
-	float wheel_rpm[NUM_WHEELS];
-	char unknown_280[0x10];
-	struct DATABASE_CAR_STRUCT *car_data;
-	DATABASE_SETUP *setup;
-	struct DATABASE_CONTROL_STRUCT *control;
-	struct DATABASE_BRAKE_STRUCT *brake;
-	DATABASE_BODY *body;
-	DATABASE_ENGINE *engine;
-	DATABASE_GEARBOX *gearbox;
-	int unknown_2ac;
-	DATABASE_TYRE *tyres[3];
-	char unknown_2bc[0x4];
-	int unknown_2c0;
-	char unknown_2c4[0x1c];
-	int backfire;
-	int gear_changed;
-	char unknown_2e8[0x24];
-	unsigned char gameplay_modification_flags[7];
-	unsigned char gameplay_modification_overrides[7];
-	char unknown_31a[0x2];
-} CAR_STATE;
-
 /* the session's cars, one per player */
 typedef struct
 {
@@ -304,29 +74,10 @@ typedef struct
 	ENTITY *cars[2];
 } SESSION_CARS;
 
-typedef struct
-{
-	char name[DATABASE_NAME_LENGTH];
-	struct DATABASE_CONTROL_STRUCT *inherit_data;
-	float steering_angle_scale;
-	float steering_speed_scale;
-	char unknown_20[0xf8];
-	float steering_return_speed;
-} DATABASE_CONTROL;
-
-typedef struct
-{
-	char name[DATABASE_NAME_LENGTH];
-	float brake_speed;
-	float brake_radius[3];
-	float brake_max_force[3];
-	float additional_braking;
-} DATABASE_BRAKE;
-
 /* the track's length and its width at every vertex */
 typedef void (*GAMEPLAY_FUNCTION)(ENTITY *car_en);
 
-extern CAR_STATE car_states[];
+extern PHYSICS_DATA car_states[];
 extern int texture_surface_types[];							/* the surface type of each texture */
 extern int get_current_track_surface_type(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
@@ -341,13 +92,9 @@ extern GAMEPLAY_FUNCTION get_gameplay_per_checkpoint_function_ptr(void);
 extern void update_car_vibrations(CAR_MODEL *car_model);
 extern void playback_quantized_model_user_inputs(CAR_MODEL *car_model);
 extern void record_quantized_model_user_inputs(CAR_MODEL *car_model);
-extern void calculate_centre_of_mass_and_inertia_tensor(CAR_PHYSICS *physics, int value, ENTITY *en);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
 extern float get_car_offset_from_centre_line(ENTITY *car_en);
 extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en);
-extern void add_dynamic_force(VECTOR *point, VECTOR *direction, float force, int flags, CAR_PHYSICS *physics);
-extern float physics_air_density;
-extern float one_over_rigid_body_delta_time;
 extern int get_gameflow_gameflow_type(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
@@ -376,9 +123,6 @@ extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern void multiply_3d_matrix_transpose_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 extern float game_delta_time;
-extern float rigid_body_delta_time;							/* the physics time step */
-extern float get_interpolated_graph_value(float *array, float index, int last);	/* interpolates between two entries */
-extern int get_physics_system_state(void);
 extern float *get_database_control_wheel_angle_array(DATABASE_CONTROL *control, float *speed);
 extern float *get_database_control_steering_angle_array(DATABASE_CONTROL *control, float *speed);
 extern float *get_database_control_steering_speed_array(DATABASE_CONTROL *control, float *speed);
@@ -478,88 +222,6 @@ struct
 } current_model;
 float super_start_camera_time[2];
 int super_start_camera_flag[2];
-void initialise_car_model_system(void);
-void deinitialise_car_model_system(void);
-void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float offset, VECTOR *direction, VECTOR *motion_vector);
-void integrate_car_model(CAR_MODEL *car_model, VECTOR *position, VECTOR *velocity, VECTOR *acceleration, VECTOR *angular_momentum, VIEWPOINT *attitude, float time);
-void reset_car_model_values(CAR_MODEL *car_model);
-void set_car_model_position(CAR_MODEL *car_model, VECTOR *position, int above_ground, float height);
-void set_car_model_attitude(CAR_MODEL *car_model, VIEWPOINT *attitude, VECTOR *angular_momentum, int on_ground);
-void set_car_model_velocity(CAR_MODEL *car_model, VECTOR *motion_vector);
-void model_initialise_car_from_database(CAR_MODEL *car_model);
-void model_initialise_suspension_from_database(CAR_MODEL *car_model);
-void clear_car_model_inputs(CAR_MODEL *car_model);
-CAR_MODEL *create_car_model(ENTITY *en, CAR_PHYSICS *physics);
-void destroy_car_model(void *data);
-void destroy_all_car_models(void);
-void update_car_model(int iteration);
-void model_update_safety_checks(CAR_MODEL *car_model);
-void update_super_start(CAR_MODEL *car_model);
-void model_input_system(CAR_MODEL *car_model, REPLAY_CAR_DATA *inputs, float *accelerator, float *clutch, signed char *gear, float *brake, float *hand_brake, float *steering);
-void model_ignition_system(float fuel_mass, float *flywheel_rpm, float *accelerator, unsigned char *ignition);
-void model_aspiration_system(CAR_MODEL *car_model, float flywheel_rpm, float *air_flow, float *turbo_rpm, float *turbo_pressure, float engine_load);
-void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywheel_rpm, float air_flow, int current_gear, float clutch_position, float *fuel_mass, float *fuel_flow, float *fuel_pipe, float *mixture, VECTOR *position, VECTOR *velocity);
-void model_engine_system(CAR_MODEL *car_model, DATABASE_ENGINE *engine, float mixture, float clutch_resistance, float *flywheel_power, float *flywheel_rpm);
-void model_clutch_system(CAR_MODEL *car_model, float clutch, float *flywheel_power, float *flywheel_rpm, float gearbox_resistance, float *clutch_power, float *clutch_rpm, float *clutch_resistance);
-void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clutch_rpm, int gear, float brake_resistance, float wheel_resistance, float *gearbox_power, float *gearbox_rpm, float *gearbox_resistance);
-void model_suspension_system(CAR_MODEL *car_model, float steering, float *wheel_heading);
-void model_anti_roll_and_dive_system(CAR_MODEL *car_model);
-void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wheel_heading);
-void model_steering_system(CAR_MODEL *car_model, float steering, float *wheel_heading);
-void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power, float *wheel_torque);
-void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, float *braking_force, float *brake_resistance);
-void model_tyre_contact_patch(CAR_MODEL *car_model);
-void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox_rpm, float *braking_force, float *wheel_resistance);
-void model_wheel_skid_status(CAR_MODEL *car_model);
-void model_traction_system(CAR_MODEL *car_model);
-float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *velocity, int apply_forces_flag);
-int car_model_automatic_gearbox(CAR_MODEL *car_model, int model_inputs, float this_rpm, int current_gear);
-void move_steering_towards(CAR_MODEL *car_model, float target, float *heading, float *delta, float speed, float car_speed, float time);
-float get_model_engine_power(DATABASE_ENGINE *engine, float rpm);
-int get_car_controller_type(ENTITY *en);
-float get_car_model_throttle_position_for_given_acceleration(CAR_MODEL *car_model, float acceleration);
-float get_car_model_camera_shake_additional_height(CAR_MODEL *car_model);
-void model_calculate_wheel_spacing(CAR_MODEL *car_model);
-float model_calculate_steady_state_load(CAR_MODEL *car_model);
-float model_calculate_slope_load(CAR_MODEL *car_model);
-float model_calculate_delta_rpm_load(CAR_MODEL *car_model);
-void update_car_model_grip(CAR_MODEL *car_model);
-void update_multiplayer_catchup(void);
-float get_model_delta_time(void);
-void set_model_delta_time(float time);
-LINKED_LIST *get_car_model_list(void);
-int get_car_model_drive_type(CAR_MODEL *car_model);
-int check_powered_wheels_have_traction(CAR_MODEL *car_model);
-void set_car_model_performance_tuning_value(CAR_MODEL *car_model, int type, float value);
-float get_car_model_performance_tuning_value(CAR_MODEL *car_model, int type);
-void set_car_model_gameplay_modification_flag(CAR_MODEL *car_model, int type, int flag);
-int get_car_model_gameplay_modification_flag(CAR_MODEL *car_model, int type);
-void set_car_model_gameplay_modification_override(CAR_MODEL *car_model, int type, int flag);
-int get_car_model_gameplay_modification_override(CAR_MODEL *car_model, int type);
-float get_car_wheel_longitudinal_slip_value(CAR_MODEL *car_model, int wheel);
-float get_car_wheel_lateral_slip_value(CAR_MODEL *car_model, int wheel);
-float get_model_max_wheel_angle(DATABASE_CONTROL *control, float speed);
-float get_model_max_steering_angle(DATABASE_CONTROL *control, float speed);
-float get_model_max_steering_speed(DATABASE_CONTROL *control, float speed);
-float get_model_dpad_steering_input(DATABASE_CONTROL *control, float input);
-float get_model_joypad_steering_input(DATABASE_CONTROL *control, float input);
-void set_car_model_simulation_mode(CAR_MODEL *car_model, int mode);
-int get_car_model_simulation_mode(CAR_MODEL *car_model);
-int get_car_model_automatic_gearbox_enabled(CAR_MODEL *car_model);
-int get_car_model_traction_control_enabled(CAR_MODEL *car_model);
-int get_car_model_anti_lock_brakes_enabled(CAR_MODEL *car_model);
-void fade_out_car_model(int *index);
-void reset_car_model_event(void *data);
-void reset_car_model(CAR_MODEL *car_model, float total_interpolant, float offset);
-void stop_car_model(CAR_MODEL *car_model);
-int set_body_mounting_angle(DATABASE_BODY *body, int type, float angle);
-int get_body_mounting_angle(DATABASE_BODY *body, int type, float *angle);
-void output_model_values_to_entity(CAR_MODEL *car_model);
-void start_car_model_super_start(CAR_MODEL *car_model, int type);
-void model_update_force_feedback(CAR_MODEL *car_model);
-void add_force_feedback_force(CAR_MODEL *car_model, float left, float right, int type);
-void update_force_feedback_force(CAR_MODEL *car_model);
-int get_car_model_moving(CAR_MODEL *car_model);
 
 extern void set_joystick_force(int controller, float force);
 extern void add_joystick_force(int controller, float force);
@@ -589,7 +251,7 @@ void deinitialise_car_model_system(void)
 // FUNCTION: 0x50b460
 void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float offset, VECTOR *direction, VECTOR *motion_vector)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 	int wheel_loop;
 	int depth_loop;
 	int current_vertex;
@@ -606,7 +268,7 @@ void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float o
 	CAR_DATA(car_model)->previous_total_interpolant = total_interpolant;
 	CAR_DATA(car_model)->previous_interpolant = normalised_interpolant;
 	CAR_DATA(car_model)->current_vertex = current_vertex;
-	car->offset = normalised_interpolant;
+	car->interpolant = normalised_interpolant;
 	car->current_vertex = current_vertex;
 	car->total_interpolant = total_interpolant;
 	get_position_with_offset_on_centre_line(normalised_interpolant, current_vertex, offset, &new_position);
@@ -623,26 +285,26 @@ void initialise_car_model(CAR_MODEL *car_model, float total_interpolant, float o
 		set_car_model_velocity(car_model, motion_vector);
 	for (wheel_loop = 0; wheel_loop < 14; wheel_loop++)
 	{
-		if (car_model->physics->wheels[wheel_loop].wheel)
+		if (car_model->physics->collision_points[wheel_loop].wheel_data)
 			for (depth_loop = 0; depth_loop < NUM_DEPTHS; depth_loop++)
-				car_model->physics->wheels[wheel_loop].position[depth_loop].y = 0.0f;
-		car_model->physics->wheels[wheel_loop].active = 1;
-		car_model->physics->wheels[wheel_loop].previous_height = car_model->physics->wheels[wheel_loop].height;
-		car_model->physics->wheels[wheel_loop].penetration = 0.0f;
-		car_model->physics->wheels[wheel_loop].world_position.x = car_model->physics->wheels[wheel_loop].offset.x + car_model->physics->position->x;
-		car_model->physics->wheels[wheel_loop].world_position.y = car_model->physics->wheels[wheel_loop].offset.y + car_model->physics->position->y;
-		car_model->physics->wheels[wheel_loop].world_position.z = car_model->physics->wheels[wheel_loop].offset.z + car_model->physics->position->z;
-		car_model->physics->wheels[wheel_loop].world_position.w = car_model->physics->wheels[wheel_loop].offset.w + car_model->physics->position->w;
-		get_3d_ground_elevation(car_model->physics->wheels[wheel_loop].world_position, 0, &y_terrain_elevation, &car_model->physics->wheels->normal, car_model->physics->wheels->terrain_cache);
-		car_model->physics->wheels[wheel_loop].world_position.y = y_terrain_elevation;
-		car_model->physics->wheels[wheel_loop].up_position.x = car_model->physics->wheels[wheel_loop].world_position.x + car_model->physics->attitude->zv.x;
-		car_model->physics->wheels[wheel_loop].up_position.y = car_model->physics->wheels[wheel_loop].world_position.y + car_model->physics->attitude->zv.y;
-		car_model->physics->wheels[wheel_loop].up_position.z = car_model->physics->wheels[wheel_loop].world_position.z + car_model->physics->attitude->zv.z;
-		car_model->physics->wheels[wheel_loop].up_position.w = car_model->physics->wheels[wheel_loop].world_position.w + car_model->physics->attitude->zv.w;
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].last_normal, car_model->physics->wheels[wheel_loop].normal);
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_world_position, car_model->physics->wheels[wheel_loop].world_position);
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_normal, car_model->physics->wheels[wheel_loop].normal);
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_up, car_model->physics->attitude->zv);
+				car_model->physics->collision_points[wheel_loop].position[depth_loop].y = 0.0f;
+		car_model->physics->collision_points[wheel_loop].do_terrain_check = 1;
+		car_model->physics->collision_points[wheel_loop].terrain_t_value = car_model->physics->collision_points[wheel_loop].terrain_gap;
+		car_model->physics->collision_points[wheel_loop].on_surface_timer = 0.0f;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.x = car_model->physics->collision_points[wheel_loop].world_position.x + car_model->physics->position->x;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.y = car_model->physics->collision_points[wheel_loop].world_position.y + car_model->physics->position->y;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.z = car_model->physics->collision_points[wheel_loop].world_position.z + car_model->physics->position->z;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.w = car_model->physics->collision_points[wheel_loop].world_position.w + car_model->physics->position->w;
+		get_3d_ground_elevation(car_model->physics->collision_points[wheel_loop].terrain_look_behind_point, 0, &y_terrain_elevation, &car_model->physics->collision_points->terrain_look_behind_normal, car_model->physics->collision_points->terrain_cache);
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.y = y_terrain_elevation;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.x = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.x + car_model->physics->attitude->zv.x;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.y = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.y + car_model->physics->attitude->zv.y;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.z = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.z + car_model->physics->attitude->zv.z;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.w = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.w + car_model->physics->attitude->zv.w;
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_look_ahead_normal, car_model->physics->collision_points[wheel_loop].terrain_look_behind_normal);
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_elevation_point, car_model->physics->collision_points[wheel_loop].terrain_look_behind_point);
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_normal, car_model->physics->collision_points[wheel_loop].terrain_look_behind_normal);
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_direction, car_model->physics->attitude->zv);
 	}
 	output_model_values_to_entity(car_model);
 	{
@@ -664,20 +326,20 @@ void integrate_car_model(CAR_MODEL *car_model, VECTOR *position, VECTOR *velocit
 
 	VECTOR_ADD_SCALED(*velocity, *acceleration, time);
 	VECTOR_ADD_SCALED(*position, *velocity, time);
-	multiply_3d_matrix_matrix(&world_inertia_tensor, &car_model->physics->state->body_inertia_tensor, attitude);
-	multiply_3d_matrix_transpose_matrix(&car_model->physics->state->inverse_world_inertia_tensor[0], attitude, &world_inertia_tensor);
-	multiply_3d_matrix_vector(&angular_velocity, &car_model->physics->state->inverse_world_inertia_tensor[0], angular_momentum);
+	multiply_3d_matrix_matrix(&world_inertia_tensor, &car_model->physics->body_data->inverse_body_inertia_tensor, attitude);
+	multiply_3d_matrix_transpose_matrix(&car_model->physics->body_data->inverse_world_inertia_tensor[0], attitude, &world_inertia_tensor);
+	multiply_3d_matrix_vector(&angular_velocity, &car_model->physics->body_data->inverse_world_inertia_tensor[0], angular_momentum);
 	get_3d_skew_matrix(&skew_matrix, &angular_velocity);
 	multiply_3d_matrix_matrix(&delta_attitude, &skew_matrix, attitude);
 	if (car_model) { }
 	VECTOR_ADD_SCALED(attitude->xv, delta_attitude.xv, time);
 	VECTOR_ADD_SCALED(attitude->yv, delta_attitude.yv, time);
 	VECTOR_ADD_SCALED(attitude->zv, delta_attitude.zv, time);
-	VECTOR_COPY(car_model->physics->state->position[0], *position);
+	VECTOR_COPY(car_model->physics->body_data->position_cm[0], *position);
 	set_car_model_attitude(car_model, attitude, angular_momentum, 0);
 	for (loop = 0; loop < NUM_DEPTHS; loop++)
 	{
-		VECTOR_COPY(car_model->physics->state->velocity[loop], *velocity);
+		VECTOR_COPY(car_model->physics->body_data->velocity_cm[loop], *velocity);
 	}
 	output_model_values_to_entity(car_model);
 }
@@ -738,7 +400,7 @@ void reset_car_model_values(CAR_MODEL *car_model)
 	car_model->gearbox_current_gearing = 0.0f;
 	car_model->gear_change_timer = gearbox->clutch_speed;
 	car_model->brake_resistance = 0.0f;
-	memset(car_model->braking_force, 0, sizeof(car_model->braking_force));
+	memset(car_model->brake_force, 0, sizeof(car_model->brake_force));
 	car_model->wheel_heading = 0.0f;
 	car_model->wheel_resistance = 0.0f;
 	memset(car_model->wheel_torque, 0, sizeof(car_model->wheel_torque));
@@ -753,12 +415,15 @@ void reset_car_model_values(CAR_MODEL *car_model)
 	car_model->feedback_force = 0.0f;
 	car_model->performance_tuning_values[2] = 1.0f;
 	car_model->performance_tuning_values[1] = 1.0f;
-	car_model->unknown_108.flags = 0;
-	VECTOR_SET(car_model->physics->state->acceleration[0], 0.0f);
-	VECTOR_SET(car_model->physics->state->unknown_490, 0.0f);
-	VECTOR_SET(car_model->physics->state->angular_velocity[0], 0.0f);
-	VECTOR_SET(car_model->physics->state->angular_momentum[0], 0.0f);
-	VECTOR_SET(car_model->physics->state->unknown_440, 0.0f);
+	car_model->show_air = 0;
+	car_model->show_drift = 0;
+	car_model->show_unused_trick = 0;
+	car_model->show_wheel_spin = 0;
+	VECTOR_SET(car_model->physics->body_data->acceleration_cm[0], 0.0f);
+	VECTOR_SET(car_model->physics->body_data->linear_force[0], 0.0f);
+	VECTOR_SET(car_model->physics->body_data->angular_velocity[0], 0.0f);
+	VECTOR_SET(car_model->physics->body_data->angular_momentum[0], 0.0f);
+	VECTOR_SET(car_model->physics->body_data->torque[0], 0.0f);
 }
 
 // FUNCTION: 0x50beb0
@@ -772,46 +437,46 @@ void set_car_model_position(CAR_MODEL *car_model, VECTOR *position, int above_gr
 	float y_terrain_elevation;
 	int depth_loop;
 
-	for (wheel_loop = 0; wheel_loop < car_model->physics->number_of_wheels; wheel_loop++)
+	for (wheel_loop = 0; wheel_loop < car_model->physics->number_of_collision_points; wheel_loop++)
 	{
-		car_model->physics->wheels[wheel_loop].active = 1;
-		car_model->physics->wheels[wheel_loop].previous_height = car_model->physics->wheels[wheel_loop].height;
-		car_model->physics->wheels[wheel_loop].penetration = 0.0f;
-		car_model->physics->wheels[wheel_loop].world_position.x = car_model->physics->wheels[wheel_loop].offset.x + position->x;
-		car_model->physics->wheels[wheel_loop].world_position.y = car_model->physics->wheels[wheel_loop].offset.y + position->y;
-		car_model->physics->wheels[wheel_loop].world_position.z = car_model->physics->wheels[wheel_loop].offset.z + position->z;
-		car_model->physics->wheels[wheel_loop].world_position.w = car_model->physics->wheels[wheel_loop].offset.w + position->w;
-		get_3d_ground_elevation(car_model->physics->wheels[wheel_loop].world_position, 0, &y_terrain_elevation, &car_model->physics->wheels->normal, car_model->physics->wheels->terrain_cache);
-		car_model->physics->wheels[wheel_loop].world_position.y = y_terrain_elevation;
-		car_model->physics->wheels[wheel_loop].up_position.x = car_model->physics->wheels[wheel_loop].world_position.x + car_model->physics->attitude->zv.x;
-		car_model->physics->wheels[wheel_loop].up_position.y = car_model->physics->wheels[wheel_loop].world_position.y + car_model->physics->attitude->zv.y;
-		car_model->physics->wheels[wheel_loop].up_position.z = car_model->physics->wheels[wheel_loop].world_position.z + car_model->physics->attitude->zv.z;
-		car_model->physics->wheels[wheel_loop].up_position.w = car_model->physics->wheels[wheel_loop].world_position.w + car_model->physics->attitude->zv.w;
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].last_normal, car_model->physics->wheels[wheel_loop].normal);
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_world_position, car_model->physics->wheels[wheel_loop].world_position);
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_normal, car_model->physics->wheels[wheel_loop].normal);
-		VECTOR_COPY(car_model->physics->wheels[wheel_loop].previous_up, car_model->physics->attitude->zv);
-		texture_id = get_3d_ground_last_elevation_system_texture(car_model->physics->wheels[wheel_loop].terrain_cache);
-		car_model->physics->wheels[wheel_loop].texture_id = texture_id;
-		if (OBJECT_3D_ID_VALID(car_model->physics->wheels[wheel_loop].texture_id))
+		car_model->physics->collision_points[wheel_loop].do_terrain_check = 1;
+		car_model->physics->collision_points[wheel_loop].terrain_t_value = car_model->physics->collision_points[wheel_loop].terrain_gap;
+		car_model->physics->collision_points[wheel_loop].on_surface_timer = 0.0f;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.x = car_model->physics->collision_points[wheel_loop].world_position.x + position->x;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.y = car_model->physics->collision_points[wheel_loop].world_position.y + position->y;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.z = car_model->physics->collision_points[wheel_loop].world_position.z + position->z;
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.w = car_model->physics->collision_points[wheel_loop].world_position.w + position->w;
+		get_3d_ground_elevation(car_model->physics->collision_points[wheel_loop].terrain_look_behind_point, 0, &y_terrain_elevation, &car_model->physics->collision_points->terrain_look_behind_normal, car_model->physics->collision_points->terrain_cache);
+		car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.y = y_terrain_elevation;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.x = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.x + car_model->physics->attitude->zv.x;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.y = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.y + car_model->physics->attitude->zv.y;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.z = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.z + car_model->physics->attitude->zv.z;
+		car_model->physics->collision_points[wheel_loop].terrain_look_ahead_point.w = car_model->physics->collision_points[wheel_loop].terrain_look_behind_point.w + car_model->physics->attitude->zv.w;
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_look_ahead_normal, car_model->physics->collision_points[wheel_loop].terrain_look_behind_normal);
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_elevation_point, car_model->physics->collision_points[wheel_loop].terrain_look_behind_point);
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_normal, car_model->physics->collision_points[wheel_loop].terrain_look_behind_normal);
+		VECTOR_COPY(car_model->physics->collision_points[wheel_loop].terrain_direction, car_model->physics->attitude->zv);
+		texture_id = get_3d_ground_last_elevation_system_texture(car_model->physics->collision_points[wheel_loop].terrain_cache);
+		car_model->physics->collision_points[wheel_loop].texture_id = texture_id;
+		if (OBJECT_3D_ID_VALID(car_model->physics->collision_points[wheel_loop].texture_id))
 		{
-			car_model->physics->wheels[wheel_loop].texture_index = car_model->physics->wheels[wheel_loop].texture_id >> 16;
-			index = car_model->physics->wheels[wheel_loop].texture_index;
-			car_model->physics->wheels[wheel_loop].surface_type = texture_surface_types[index];
+			car_model->physics->collision_points[wheel_loop].texture_index = (unsigned int)car_model->physics->collision_points[wheel_loop].texture_id >> 16;
+			index = car_model->physics->collision_points[wheel_loop].texture_index;
+			car_model->physics->collision_points[wheel_loop].surface_type = texture_surface_types[index];
 		}
 		else
 		{
-			car_model->physics->wheels[wheel_loop].surface_type = get_current_track_surface_type();
+			car_model->physics->collision_points[wheel_loop].surface_type = get_current_track_surface_type();
 		}
 	}
-	get_3d_ground_elevation(*position, 0, &y_terrain_elevation, &normal, car_model->physics->wheels[4].terrain_cache);
+	get_3d_ground_elevation(*position, 0, &y_terrain_elevation, &normal, car_model->physics->collision_points[4].terrain_cache);
 	position->y = y_terrain_elevation;
 	if (above_ground)
 		position->y += 0.5f;
 	position->y += height;
 	for (depth_loop = 0; depth_loop < NUM_DEPTHS; depth_loop++)
 	{
-		VECTOR_COPY(car_model->physics->state->position[depth_loop], *position);
+		VECTOR_COPY(car_model->physics->body_data->position_cm[depth_loop], *position);
 	}
 }
 
@@ -822,39 +487,39 @@ void set_car_model_attitude(CAR_MODEL *car_model, VIEWPOINT *attitude, VECTOR *a
 
 	if (on_ground)
 	{
-		attitude->yv.x = car_model->physics->wheels[0].last_normal.x;
-		attitude->yv.y = car_model->physics->wheels[0].last_normal.y;
-		attitude->yv.z = car_model->physics->wheels[0].last_normal.z;
-		attitude->yv.w = car_model->physics->wheels[0].last_normal.w;
+		attitude->yv.x = car_model->physics->collision_points[0].terrain_look_ahead_normal.x;
+		attitude->yv.y = car_model->physics->collision_points[0].terrain_look_ahead_normal.y;
+		attitude->yv.z = car_model->physics->collision_points[0].terrain_look_ahead_normal.z;
+		attitude->yv.w = car_model->physics->collision_points[0].terrain_look_ahead_normal.w;
 		vector_xyz_cross_product_function(&attitude->xv, &attitude->yv, &attitude->zv);
 		vector_xyz_cross_product_function(&attitude->zv, &attitude->xv, &attitude->yv);
 	}
 	for (loop = 0; loop < NUM_DEPTHS; loop++)
 	{
-		car_model->physics->state->attitude[loop].xv.x = attitude->xv.x;
-		car_model->physics->state->attitude[loop].xv.y = attitude->xv.y;
-		car_model->physics->state->attitude[loop].xv.z = attitude->xv.z;
-		car_model->physics->state->attitude[loop].xv.w = attitude->xv.w;
-		car_model->physics->state->attitude[loop].yv.x = attitude->yv.x;
-		car_model->physics->state->attitude[loop].yv.y = attitude->yv.y;
-		car_model->physics->state->attitude[loop].yv.z = attitude->yv.z;
-		car_model->physics->state->attitude[loop].yv.w = attitude->yv.w;
-		car_model->physics->state->attitude[loop].zv.x = attitude->zv.x;
-		car_model->physics->state->attitude[loop].zv.y = attitude->zv.y;
-		car_model->physics->state->attitude[loop].zv.z = attitude->zv.z;
-		car_model->physics->state->attitude[loop].zv.w = attitude->zv.w;
-		car_model->physics->state->attitude[loop].xv.w = 0.0f;
-		car_model->physics->state->attitude[loop].yv.w = 0.0f;
-		car_model->physics->state->attitude[loop].zv.w = 0.0f;
-		set_zero_matrix(&car_model->physics->state->delta_attitude[loop]);
+		car_model->physics->body_data->attitude[loop].xv.x = attitude->xv.x;
+		car_model->physics->body_data->attitude[loop].xv.y = attitude->xv.y;
+		car_model->physics->body_data->attitude[loop].xv.z = attitude->xv.z;
+		car_model->physics->body_data->attitude[loop].xv.w = attitude->xv.w;
+		car_model->physics->body_data->attitude[loop].yv.x = attitude->yv.x;
+		car_model->physics->body_data->attitude[loop].yv.y = attitude->yv.y;
+		car_model->physics->body_data->attitude[loop].yv.z = attitude->yv.z;
+		car_model->physics->body_data->attitude[loop].yv.w = attitude->yv.w;
+		car_model->physics->body_data->attitude[loop].zv.x = attitude->zv.x;
+		car_model->physics->body_data->attitude[loop].zv.y = attitude->zv.y;
+		car_model->physics->body_data->attitude[loop].zv.z = attitude->zv.z;
+		car_model->physics->body_data->attitude[loop].zv.w = attitude->zv.w;
+		car_model->physics->body_data->attitude[loop].xv.w = 0.0f;
+		car_model->physics->body_data->attitude[loop].yv.w = 0.0f;
+		car_model->physics->body_data->attitude[loop].zv.w = 0.0f;
+		set_zero_matrix(&car_model->physics->body_data->delta_attitude[loop]);
 		if (angular_momentum)
 		{
-			car_model->physics->state->angular_momentum[loop].x = angular_momentum->x;
-			car_model->physics->state->angular_momentum[loop].y = angular_momentum->y;
-			car_model->physics->state->angular_momentum[loop].z = angular_momentum->z;
-			car_model->physics->state->angular_momentum[loop].w = angular_momentum->w;
-			multiply_3d_matrix_vector(&car_model->physics->state->angular_velocity[loop],
-				&car_model->physics->state->inverse_world_inertia_tensor[loop], angular_momentum);
+			car_model->physics->body_data->angular_momentum[loop].x = angular_momentum->x;
+			car_model->physics->body_data->angular_momentum[loop].y = angular_momentum->y;
+			car_model->physics->body_data->angular_momentum[loop].z = angular_momentum->z;
+			car_model->physics->body_data->angular_momentum[loop].w = angular_momentum->w;
+			multiply_3d_matrix_vector(&car_model->physics->body_data->angular_velocity[loop],
+				&car_model->physics->body_data->inverse_world_inertia_tensor[loop], angular_momentum);
 		}
 	}
 }
@@ -870,24 +535,24 @@ void set_car_model_velocity(CAR_MODEL *car_model, VECTOR *motion_vector)
 	float speed;
 	DATABASE_ENGINE *engine = CAR_DATABASE(car_model)->engine;
 	float rpm;
-	PHYSICS_STATE *state;
+	BODY_DATA *state;
 
-	state = car_model->physics->state;
+	state = car_model->physics->body_data;
 	speed = vector_xyz_dot_product_function(motion_vector, &state->attitude[0].zv);
 	for (loop = 0; loop < NUM_DEPTHS; loop++)
 	{
-		car_model->physics->state->velocity[loop].x = motion_vector->x;
-		car_model->physics->state->velocity[loop].y = motion_vector->y;
-		car_model->physics->state->velocity[loop].z = motion_vector->z;
-		car_model->physics->state->velocity[loop].w = motion_vector->w;
+		car_model->physics->body_data->velocity_cm[loop].x = motion_vector->x;
+		car_model->physics->body_data->velocity_cm[loop].y = motion_vector->y;
+		car_model->physics->body_data->velocity_cm[loop].z = motion_vector->z;
+		car_model->physics->body_data->velocity_cm[loop].w = motion_vector->w;
 	}
 	for (loop = 0; loop < NUM_WHEELS; loop++)
 	{
 		int axle;
 
 		axle = AXLE(loop);
-		wheel_rpm = DATABASE_TYRES(CAR_DATABASE(car_model))[axle]->one_over_radius / TWO_PI * speed * 60.0f;
-		car_model->physics->wheels[loop].wheel->rpm = wheel_rpm;
+		wheel_rpm = CAR_DATABASE(car_model)->tyre[axle]->one_over_radius / TWO_PI * speed * 60.0f;
+		car_model->physics->collision_points[loop].wheel_data->rpm = wheel_rpm;
 	}
 	flywheel_rpm = 0.0f;
 	wheel_rpm = get_car_entity_powered_tyre_data(car_model->physics->en)->one_over_radius / TWO_PI * speed;
@@ -919,8 +584,8 @@ void set_car_model_velocity(CAR_MODEL *car_model, VECTOR *motion_vector)
 // FUNCTION: 0x50c690
 void model_initialise_car_from_database(CAR_MODEL *car_model)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
-	DATABASE_GEARBOX *gearbox = car->gearbox;
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
+	DATABASE_GEARBOX *gearbox = car->gearbox_data;
 
 	car_model->gear = 0;
 	car_model->clutch_resistance = 0.0f;
@@ -930,22 +595,22 @@ void model_initialise_car_from_database(CAR_MODEL *car_model)
 	switch (gearbox->drive_type)
 	{
 		case 1:
-			car_model->physics->wheels[0].wheel->powered = 1;
-			car_model->physics->wheels[1].wheel->powered = 1;
-			car_model->physics->wheels[2].wheel->powered = 0;
-			car_model->physics->wheels[3].wheel->powered = 0;
+			car_model->physics->collision_points[0].wheel_data->powered = 1;
+			car_model->physics->collision_points[1].wheel_data->powered = 1;
+			car_model->physics->collision_points[2].wheel_data->powered = 0;
+			car_model->physics->collision_points[3].wheel_data->powered = 0;
 			break;
 		case 3:
-			car_model->physics->wheels[0].wheel->powered = 1;
-			car_model->physics->wheels[1].wheel->powered = 1;
-			car_model->physics->wheels[2].wheel->powered = 1;
-			car_model->physics->wheels[3].wheel->powered = 1;
+			car_model->physics->collision_points[0].wheel_data->powered = 1;
+			car_model->physics->collision_points[1].wheel_data->powered = 1;
+			car_model->physics->collision_points[2].wheel_data->powered = 1;
+			car_model->physics->collision_points[3].wheel_data->powered = 1;
 			break;
 		case 2:
-			car_model->physics->wheels[0].wheel->powered = 0;
-			car_model->physics->wheels[1].wheel->powered = 0;
-			car_model->physics->wheels[2].wheel->powered = 1;
-			car_model->physics->wheels[3].wheel->powered = 1;
+			car_model->physics->collision_points[0].wheel_data->powered = 0;
+			car_model->physics->collision_points[1].wheel_data->powered = 0;
+			car_model->physics->collision_points[2].wheel_data->powered = 1;
+			car_model->physics->collision_points[3].wheel_data->powered = 1;
 			break;
 		default:
 #line 1272 "\fr3\source\model\model.c"
@@ -953,14 +618,14 @@ void model_initialise_car_from_database(CAR_MODEL *car_model)
 			error_printf("MODEL: invalid drive type");
 			break;
 	}
-	calculate_centre_of_mass_and_inertia_tensor(car_model->physics, car->unknown_2c0, car_model->physics->en);
+	calculate_centre_of_mass_and_inertia_tensor(car_model->physics, car->point_mass_list, car_model->physics->en);
 }
 
 // FUNCTION: 0x50c850
 void model_initialise_suspension_from_database(CAR_MODEL *car_model)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
-	DATABASE_SETUP *car_setup = car->setup;
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
+	DATABASE_SETUP *car_setup = car->car_setup_data;
 	int loop;
 	int index;
 
@@ -969,12 +634,12 @@ void model_initialise_suspension_from_database(CAR_MODEL *car_model)
 	{
 		int axle = AXLE(loop);
 
-		car_model->physics->wheels[loop].wheel->position.y += 0.3f;
+		car_model->physics->collision_points[loop].wheel_data->original_position.y += 0.3f;
 		for (index = 0; index < NUM_DEPTHS; index++)
 		{
-			car_model->physics->wheels[loop].wheel->compression_length[index] = car_model->physics->wheels[loop].wheel->position.y - SETUP(car_setup->suspension_natural_length, axle);
-			car_model->physics->wheels[loop].wheel->compression[index] = 0.0f;
-			car_model->physics->wheels[loop].position[index].y = 0.0f;
+			car_model->physics->collision_points[loop].wheel_data->spring_extension[index] = car_model->physics->collision_points[loop].wheel_data->original_position.y - SETUP(car_setup->suspension_natural_length, axle);
+			car_model->physics->collision_points[loop].wheel_data->spring_tension[index] = 0.0f;
+			car_model->physics->collision_points[loop].position[index].y = 0.0f;
 		}
 	}
 	for (loop = NUM_WHEELS; loop < NUM_WHEELS + 6; loop++)
@@ -983,7 +648,7 @@ void model_initialise_suspension_from_database(CAR_MODEL *car_model)
 		{
 			int axle = AXLE(loop - NUM_WHEELS);
 
-			car_model->physics->wheels[loop].position[index].y += SETUP(car_setup->car_ground_clearance, axle);
+			car_model->physics->collision_points[loop].position[index].y += SETUP(car_setup->car_ground_clearance, axle);
 		}
 	}
 }
@@ -991,7 +656,7 @@ void model_initialise_suspension_from_database(CAR_MODEL *car_model)
 // FUNCTION: 0x50c9d0
 void clear_car_model_inputs(CAR_MODEL *car_model)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
 	car_model->inputs = INPUT_NONE;
 	car_model->steering_position = 0.0f;
@@ -1007,11 +672,11 @@ void clear_car_model_inputs(CAR_MODEL *car_model)
 	car_model->accelerator_and_brake_reversed = 0;
 	memory_stub_2(car->controller);
 	set_joystick_force(car->controller, 0.0f);
-	reset_replay_player(car_model->physics->index);
+	reset_replay_player(car_model->physics->id);
 }
 
 // FUNCTION: 0x50ca70
-CAR_MODEL *create_car_model(ENTITY *en, CAR_PHYSICS *physics)
+CAR_MODEL *create_car_model(ENTITY *en, RIGID_BODY *physics)
 {
 	LINKED_LIST_ELEMENT *list_element;
 	CAR_MODEL *car_model;
@@ -1019,7 +684,7 @@ CAR_MODEL *create_car_model(ENTITY *en, CAR_PHYSICS *physics)
 	float total_interpolant;
 
 	log_printf(LOG_FILE, "Creating car");
-	list_element = create_linked_list_element(car_model_list, physics->index, 0, 0);
+	list_element = create_linked_list_element(car_model_list, physics->id, 0, 0);
 	insert_linked_list_element_into_linked_list(list_element, car_model_list, NULL);
 	car_model = (CAR_MODEL *)(list_element + 1);
 	memset(car_model, 0, sizeof(CAR_MODEL));
@@ -1076,32 +741,32 @@ void update_car_model(int iteration)
 		{
 			float fuel_mass = 100.0f;
 			ENTITY *driver = fn_get_entity_parent[en->type][LIST_TYPE_CAR](en, LIST_TYPE_CAR);
-			CAR_STATE *car;
+			PHYSICS_DATA *car;
 			int player_index;
 
-			car = CAR_STATE_PTR(car_model->physics->index);
+			car = CAR_STATE_PTR(car_model->physics->id);
 			current_model.car_en = car_model->physics->en;
 			current_model.driver_player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
-			player_index = *car->player_index;
+			player_index = car->rb->id;
 			current_model.car_player_index = player_index;
-			current_model.car_position.x = car_model->physics->state->position[0].x;
-			current_model.car_position.y = car_model->physics->state->position[0].y;
-			current_model.car_position.z = car_model->physics->state->position[0].z;
-			current_model.car_position.w = car_model->physics->state->position[0].w;
-			current_model.car_velocity.x = car_model->physics->state->velocity[0].x;
-			current_model.car_velocity.y = car_model->physics->state->velocity[0].y;
-			current_model.car_velocity.z = car_model->physics->state->velocity[0].z;
-			current_model.car_velocity.w = car_model->physics->state->velocity[0].w;
-			copy_matrix(&current_model.car_attitude, &car_model->physics->state->attitude[0]);
+			current_model.car_position.x = car_model->physics->body_data->position_cm[0].x;
+			current_model.car_position.y = car_model->physics->body_data->position_cm[0].y;
+			current_model.car_position.z = car_model->physics->body_data->position_cm[0].z;
+			current_model.car_position.w = car_model->physics->body_data->position_cm[0].w;
+			current_model.car_velocity.x = car_model->physics->body_data->velocity_cm[0].x;
+			current_model.car_velocity.y = car_model->physics->body_data->velocity_cm[0].y;
+			current_model.car_velocity.z = car_model->physics->body_data->velocity_cm[0].z;
+			current_model.car_velocity.w = car_model->physics->body_data->velocity_cm[0].w;
+			copy_matrix(&current_model.car_attitude, &car_model->physics->body_data->attitude[0]);
 			current_model.car_data = car->car_data;
-			current_model.engine_data = car->engine;
-			current_model.gearbox_data = car->gearbox;
-			current_model.setup_data = car->setup;
-			current_model.body_data = car->body;
-			current_model.brake_data = (DATABASE_BRAKE *)car->brake;
-			current_model.control_data = (DATABASE_CONTROL *)car->control;
-			current_model.tyre_data[1] = car->tyres[1];
-			current_model.tyre_data[2] = car->tyres[2];
+			current_model.engine_data = car->engine_data;
+			current_model.gearbox_data = car->gearbox_data;
+			current_model.setup_data = car->car_setup_data;
+			current_model.body_data = car->body_data;
+			current_model.brake_data = (DATABASE_BRAKE *)car->brake_data;
+			current_model.control_data = (DATABASE_CONTROL *)car->control_data;
+			current_model.tyre_data[1] = car->tyre_data[1];
+			current_model.tyre_data[2] = car->tyre_data[2];
 			current_model.car_speed = car->speed;
 			if (!iteration)
 			{
@@ -1138,12 +803,12 @@ void update_car_model(int iteration)
 				model_limited_slip_differential(car_model, &car_model->gearbox_power, car_model->wheel_torque);
 			}
 			set_model_delta_time(rigid_body_delta_time);
-			model_brake_system(car_model, car_model->brake_position, car_model->hand_brake_position, car_model->braking_force, &car_model->brake_resistance);
+			model_brake_system(car_model, car_model->brake_position, car_model->hand_brake_position, car_model->brake_force, &car_model->brake_resistance);
 			set_model_delta_time(game_delta_time);
 			if (!iteration)
 				model_tyre_contact_patch(car_model);
 			set_model_delta_time(rigid_body_delta_time);
-			model_tyre_system(car_model, car_model->wheel_torque, &car_model->gearbox_rpm, car_model->braking_force, &car_model->wheel_resistance);
+			model_tyre_system(car_model, car_model->wheel_torque, &car_model->gearbox_rpm, car_model->brake_force, &car_model->wheel_resistance);
 			set_model_delta_time(game_delta_time);
 			if (!iteration)
 			{
@@ -1165,15 +830,15 @@ void update_car_model(int iteration)
 // FUNCTION: 0x50d000
 void model_update_safety_checks(CAR_MODEL *car_model)
 {
-	CAR_STATE *car = CAR_STATE_PTR(current_model.car_player_index);
-	CAR_WHEEL_POINT *wheels = car_model->physics->wheels;
+	PHYSICS_DATA *car = CAR_STATE_PTR(current_model.car_player_index);
+	COLLISION_POINT *wheels = car_model->physics->collision_points;
 	int wheel_collided_count = 0;
 	int wheel_loop;
 	int upside_down;
 
 	for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
 	{
-		if (wheels[wheel_loop].contact)
+		if (wheels[wheel_loop].terrain_collision)
 			wheel_collided_count++;
 	}
 	upside_down = 0;
@@ -1247,11 +912,11 @@ void update_super_start(CAR_MODEL *car_model)
 		{
 			float rpm;
 			DATABASE_ENGINE *engine = current_model.engine_data;
-			CAR_STATE *car;
+			PHYSICS_DATA *car;
 
 			offset = car_model->flywheel_rpm - engine->peak_power_rpm;
 			rpm = offset / engine->peak_power_rpm;
-			index = car_model->physics->index;
+			index = car_model->physics->id;
 			car = CAR_STATE_PTR(index);
 			difference = (float)fabs(rpm);
 			if (difference <= super_start_perfect_range)
@@ -1287,14 +952,14 @@ void update_super_start(CAR_MODEL *car_model)
 				car_model->super_start_type = 0;
 				car_model->super_start_strength = 0.0f;
 				for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
-					car_model->physics->wheels[wheel_loop].wheel->nitro_grip = 0.0f;
+					car_model->physics->collision_points[wheel_loop].wheel_data->gameplay_friction_value_addition = 0.0f;
 			}
 			else
 			{
 				CAR_DATA(car_model)->super_start_strength = car_model->super_start_timer / super_start_perfect_time;
 				force = car_model->super_start_strength * car_model->physics->mass;
 				force *= car_model->accelerator_position;
-				add_dynamic_force(&car_model->physics->centre_of_gravity, &car_model->physics->attitude->zv, force, 7, car_model->physics);
+				add_dynamic_force(&car_model->physics->world_centre_of_gravity, &car_model->physics->attitude->zv, force, 7, car_model->physics);
 			}
 		}
 	}
@@ -1359,7 +1024,7 @@ void update_super_start(CAR_MODEL *car_model)
 	if (car_model->nitro != 0.0f)
 	{
 		force = super_start_force_scale * car_model->nitro * car_model->physics->mass * car_model->accelerator_position;
-		add_dynamic_force(&car_model->physics->centre_of_gravity, &car_model->physics->attitude->zv, force, 7, car_model->physics);
+		add_dynamic_force(&car_model->physics->world_centre_of_gravity, &car_model->physics->attitude->zv, force, 7, car_model->physics);
 	}
 }
 
@@ -1446,7 +1111,7 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_CAR_DATA *inputs, float *ac
 	}
 	car_model->accelerator_and_brake_reversed = 0;
 	if (get_car_model_automatic_gearbox_enabled(car_model) && (car_model->gear == -1
-		|| vector_xyz_dot_product_function(&car_model->physics->state->attitude[0].zv, &car_model->physics->state->velocity[0]) < -2.0))
+		|| vector_xyz_dot_product_function(&car_model->physics->body_data->attitude[0].zv, &car_model->physics->body_data->velocity_cm[0]) < -2.0))
 	{
 		float temp = *accelerator;
 
@@ -1541,7 +1206,7 @@ void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywhee
 	float delta_mixture;
 	float delta_fuel_flow;
 	float desired_fuel_flow;
-	CAR_STATE *car;
+	PHYSICS_DATA *car;
 	float result_6;
 
 	engine = current_model.engine_data;
@@ -1592,9 +1257,9 @@ void model_fueling_system(CAR_MODEL *car_model, float accelerator, float flywhee
 	}
 	car = CAR_STATE_PTR(current_model.car_player_index);
 	if (flywheel_rpm > engine->max_rpm * 0.75f && car_model->engine_load < 0.25f)
-		car->backfire = 1;
+		car->events[5] = 1;
 	else
-		car->backfire = 0;
+		car->events[5] = 0;
 	if (*mixture < 0.0f)
 		result_30 = 0.0f;
 	else
@@ -1765,7 +1430,7 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 	float delay_timer;
 	float engaged_gearbox_resistance;
 	float resistance;
-	CAR_STATE *car = CAR_STATE_PTR(current_model.car_player_index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(current_model.car_player_index);
 	float engaged_gearbox_power;
 	float engaged_clutch_rpm;
 	DATABASE_SETUP *car_setup;
@@ -1862,7 +1527,7 @@ void model_gearbox_system(CAR_MODEL *car_model, float *clutch_power, float *clut
 		car_model->inputs |= input;
 		if (input != INPUT_NONE)
 		{
-			car->gear_changed = 1;
+			car->events[6] = 1;
 			model_clutch_on(car_model, 0);
 			car_model->gear_change_timer = 0.0f;
 		}
@@ -1914,30 +1579,30 @@ void model_suspension_system(CAR_MODEL *car_model, float steering, float *wheel_
 
 		axle_type = AXLE(wheel_loop);
 		tyre = current_model.tyre_data[axle_type];
-		VECTOR_COPY(wheel_position, car_model->physics->wheels[wheel_loop].position[0]);
-		wheel_position.x = car_model->physics->wheels[wheel_loop].wheel->position.x;
+		VECTOR_COPY(wheel_position, car_model->physics->collision_points[wheel_loop].position[0]);
+		wheel_position.x = car_model->physics->collision_points[wheel_loop].wheel_data->original_position.x;
 		inner_tie_spacing = SETUP(car_setup->suspension_inner_tie_spacing, axle_type);
 		outer_tie_spacing = SETUP(car_setup->suspension_outer_tie_spacing, axle_type);
 		upper_tie_length = SETUP(car_setup->suspension_upper_tie_length, axle_type);
 		lower_tie_length = SETUP(car_setup->suspension_lower_tie_length, axle_type);
-		VECTOR_COPY(inner_upper_tie_position, car_model->physics->wheels[wheel_loop].wheel->position);
+		VECTOR_COPY(inner_upper_tie_position, car_model->physics->collision_points[wheel_loop].wheel_data->original_position);
 		/* source uncertain (docs/uncertain-matches.md): the order of these lines, and the SIGN and CLAMP below written with if and named results */
-		inner_lower_tie_position.x = car_model->physics->wheels[wheel_loop].wheel->position.x;
+		inner_lower_tie_position.x = car_model->physics->collision_points[wheel_loop].wheel_data->original_position.x;
 		inner_upper_tie_position.y += -0.3f + inner_tie_spacing * 0.5f;
-		inner_lower_tie_position.y = car_model->physics->wheels[wheel_loop].wheel->position.y;
-		inner_lower_tie_position.z = car_model->physics->wheels[wheel_loop].wheel->position.z;
-		inner_lower_tie_position.w = car_model->physics->wheels[wheel_loop].wheel->position.w;
+		inner_lower_tie_position.y = car_model->physics->collision_points[wheel_loop].wheel_data->original_position.y;
+		inner_lower_tie_position.z = car_model->physics->collision_points[wheel_loop].wheel_data->original_position.z;
+		inner_lower_tie_position.w = car_model->physics->collision_points[wheel_loop].wheel_data->original_position.w;
 		inner_lower_tie_position.y += -0.3f - inner_tie_spacing * 0.5f;
 		VECTOR_COPY(outer_upper_tie_position, wheel_position);
 		rest_length = (upper_tie_length + lower_tie_length) * 0.5f;
-		if (car_model->physics->wheels[wheel_loop].wheel->position.x >= 0.0f)
+		if (car_model->physics->collision_points[wheel_loop].wheel_data->original_position.x >= 0.0f)
 			side_upper = 1.0f;
 		else
 			side_upper = -1.0f;
 		outer_upper_tie_position.x += side_upper * rest_length;
 		VECTOR_COPY(outer_lower_tie_position, wheel_position);
 		outer_upper_tie_position.y += tyre->radius + outer_tie_spacing * 0.5f;
-		if (car_model->physics->wheels[wheel_loop].wheel->position.x >= 0.0f)
+		if (car_model->physics->collision_points[wheel_loop].wheel_data->original_position.x >= 0.0f)
 			side_lower = 1.0f;
 		else
 			side_lower = -1.0f;
@@ -1953,7 +1618,7 @@ void model_suspension_system(CAR_MODEL *car_model, float steering, float *wheel_
 		VECTOR_SUBTRACT(camber_vector, camber_vector, inner_lower_tie_position);
 		VECTOR_SUBTRACT(camber_vector, camber_vector, lower_tie_vector);
 		vector_xyz_safe_normalise_function(&camber_vector, &camber_vector);
-		VECTOR_COPY(normal, car_model->physics->wheels[wheel_loop].previous_normal);
+		VECTOR_COPY(normal, car_model->physics->collision_points[wheel_loop].terrain_normal);
 		dot = vector_xyz_dot_product_function(&normal, &current_model.car_attitude.zv);
 		scale = -dot;
 		VECTOR_ADD_SCALED(normal, current_model.car_attitude.zv, scale);
@@ -1975,23 +1640,23 @@ void model_suspension_system(CAR_MODEL *car_model, float steering, float *wheel_
 			camber_result = camber_limited;
 		}
 		y = camber_result;
-		car_model->physics->wheels[wheel_loop].wheel->camber = (float)acos(y) * -sign;
+		car_model->physics->collision_points[wheel_loop].wheel_data->model_camber_angle = (float)acos(y) * -sign;
 		dot = vector_xyz_dot_product_function(&world_camber_vector, &normal);
 		dot = CLAMP(dot, -1.0f, 1.0f);
 		camber_angle = (float)acos(dot);
 		vector_xyz_cross_product_function(&cross, &normal, &current_model.car_attitude.zv);
 		sign = SIGN(vector_xyz_dot_product_function(&world_camber_vector, &cross));
-		car_model->physics->wheels[wheel_loop].wheel->world_camber_sign = sign * dot;
-		car_model->physics->wheels[wheel_loop].wheel->world_camber = sign * camber_angle;
+		car_model->physics->collision_points[wheel_loop].wheel_data->world_camber_angle_cosine = sign * dot;
+		car_model->physics->collision_points[wheel_loop].wheel_data->world_camber_angle = sign * camber_angle;
 		camber_thrust = get_tyre_camber_thrust(tyre);
-		value = (float)fabs(car_model->physics->wheels[wheel_loop].wheel->world_camber * (180.0f / PI)) * 0.1f;
+		value = (float)fabs(car_model->physics->collision_points[wheel_loop].wheel_data->world_camber_angle * (180.0f / PI)) * 0.1f;
 		thrust = get_interpolated_graph_value(camber_thrust, value, 9) * sign;
-		thrust *= car_model->physics->wheels[wheel_loop].wheel->load * 0.02f;
-		if (car_model->physics->wheels[wheel_loop].contact)
+		thrust *= car_model->physics->collision_points[wheel_loop].wheel_data->friction_max * 0.02f;
+		if (car_model->physics->collision_points[wheel_loop].terrain_collision)
 		{
 			thrust *= time_scale;
 			thrust *= get_model_delta_time() / rigid_body_delta_time;
-			add_dynamic_force(&car_model->physics->wheels[wheel_loop].offset, &car_model->physics->wheels[wheel_loop].wheel->axle, thrust, 13, car_model->physics);
+			add_dynamic_force(&car_model->physics->collision_points[wheel_loop].world_position, &car_model->physics->collision_points[wheel_loop].wheel_data->world_friction_attitude.xv, thrust, 13, car_model->physics);
 		}
 	}
 	*wheel_heading = steering;
@@ -2016,14 +1681,14 @@ void model_anti_roll_and_dive_system(CAR_MODEL *car_model)
 
 		axle = AXLE(wheel_loop);
 		other_wheel = wheel_loop + 1;
-		difference = car_model->physics->wheels[wheel_loop].wheel->compression[0] - car_model->physics->wheels[other_wheel].wheel->compression[0];
+		difference = car_model->physics->collision_points[wheel_loop].wheel_data->spring_tension[0] - car_model->physics->collision_points[other_wheel].wheel_data->spring_tension[0];
 		difference *= 0.5f;
 		difference *= SETUP(car_setup->anti_rollbar_stiffness, axle) * 0.001f;
 		other_force = -difference;
 		force = difference * scale;
-		add_dynamic_force(&car_model->physics->wheels[wheel_loop].wheel->contact_position, &car_model->physics->attitude->yv, force, 16, car_model->physics);
+		add_dynamic_force(&car_model->physics->collision_points[wheel_loop].wheel_data->world_original_position, &car_model->physics->attitude->yv, force, 16, car_model->physics);
 		other_force *= scale;
-		add_dynamic_force(&car_model->physics->wheels[other_wheel].wheel->contact_position, &car_model->physics->attitude->yv, other_force, 16, car_model->physics);
+		add_dynamic_force(&car_model->physics->collision_points[other_wheel].wheel_data->world_original_position, &car_model->physics->attitude->yv, other_force, 16, car_model->physics);
 	}
 	for (wheel_loop = 0; wheel_loop <= 1; wheel_loop++)
 	{
@@ -2035,14 +1700,14 @@ void model_anti_roll_and_dive_system(CAR_MODEL *car_model)
 
 		axle = AXLE(wheel_loop);
 		other_wheel = wheel_loop + 2;
-		difference = car_model->physics->wheels[wheel_loop].wheel->compression[0] - car_model->physics->wheels[other_wheel].wheel->compression[0];
+		difference = car_model->physics->collision_points[wheel_loop].wheel_data->spring_tension[0] - car_model->physics->collision_points[other_wheel].wheel_data->spring_tension[0];
 		difference *= 0.5f;
 		difference *= SETUP(car_setup->anti_dive_stiffness, axle) * 0.001f;
 		other_force = -difference;
 		force = difference * scale;
-		add_dynamic_force(&car_model->physics->wheels[wheel_loop].wheel->contact_position, &car_model->physics->attitude->yv, force, 15, car_model->physics);
+		add_dynamic_force(&car_model->physics->collision_points[wheel_loop].wheel_data->world_original_position, &car_model->physics->attitude->yv, force, 15, car_model->physics);
 		other_force *= scale;
-		add_dynamic_force(&car_model->physics->wheels[other_wheel].wheel->contact_position, &car_model->physics->attitude->yv, other_force, 15, car_model->physics);
+		add_dynamic_force(&car_model->physics->collision_points[other_wheel].wheel_data->world_original_position, &car_model->physics->attitude->yv, other_force, 15, car_model->physics);
 	}
 }
 
@@ -2093,13 +1758,13 @@ void model_steering_input_system(CAR_MODEL *car_model, float steering, float *wh
 				multiply_3d_transpose_matrix_vector(&motion_vector, &current_model.car_attitude, &current_model.car_velocity);
 				vector_xyz_safe_normalise_function(&motion_vector, &motion_vector);
 				get_vector_heading_and_pitch(&motion_vector, &slide_heading, &pitch);
-				t_value = (float)fabs(car_model->physics->state->angular_velocity[0].y) / model_slide_velocity_range;
+				t_value = (float)fabs(car_model->physics->body_data->angular_velocity[0].y) / model_slide_velocity_range;
 				heading = (float)fabs(slide_heading) / model_slide_heading_range;
 				heading *= heading;
 				temp_steering = t_value + heading;
 				steering_magnitude = fabs(steering);
 				new_steering_max = (float)(((model_slide_steering_maximum - model_slide_steering_minimum) * (temp_steering * 0.5f) + model_slide_steering_minimum) * steering_magnitude) * slide_heading;
-				t_value = (float)fabs(car_model->physics->state->angular_velocity[0].y) / model_slide_steering_fade_velocity;
+				t_value = (float)fabs(car_model->physics->body_data->angular_velocity[0].y) / model_slide_steering_fade_velocity;
 				t_value = CLAMP(t_value, 0.0f, 1.0f);
 				temp_steering = (1.0f - t_value) * model_slide_steering_input_scale * steering_input;
 				if (steering > 0.0f)
@@ -2179,14 +1844,14 @@ void model_steering_system(CAR_MODEL *car_model, float steering, float *wheel_he
 		axle_type = AXLE(loop);
 		wheel_sign = SIGN((float)(loop % 2 - 1));
 		car_wheel_heading[loop] = RAD(SETUP(car_setup->wheel_toe_in, axle_type)) * wheel_sign;
-		car_model->physics->wheels[loop].wheel->heading = 0.0f;
+		car_model->physics->collision_points[loop].wheel_data->wheel_heading = 0.0f;
 	}
 	if (*wheel_heading != 0.0f)
 	{
 		float half_wheel_base;
 
-		half_wheel_base = (car_model->physics->wheels[0].position[0].z - car_model->physics->wheels[2].position[0].z) * 0.5f;
-		half_track_width = (car_model->physics->wheels[1].position[0].x - car_model->physics->wheels[0].position[0].x) * 0.5f;
+		half_wheel_base = (car_model->physics->collision_points[0].position[0].z - car_model->physics->collision_points[2].position[0].z) * 0.5f;
+		half_track_width = (car_model->physics->collision_points[1].position[0].x - car_model->physics->collision_points[0].position[0].x) * 0.5f;
 		result_8 = CLAMP(*wheel_heading, -PI / 2.0f, PI / 2.0f);
 		*wheel_heading = result_8;
 		turn_radius = half_wheel_base * 2.0f / (float)tan(*wheel_heading);
@@ -2197,18 +1862,18 @@ void model_steering_system(CAR_MODEL *car_model, float steering, float *wheel_he
 			car_wheel_heading[0] -= PI;
 			car_wheel_heading[1] -= PI;
 		}
-		car_model->physics->wheels[0].wheel->heading = car_wheel_heading[0];
-		car_model->physics->wheels[1].wheel->heading = car_wheel_heading[1];
+		car_model->physics->collision_points[0].wheel_data->wheel_heading = car_wheel_heading[0];
+		car_model->physics->collision_points[1].wheel_data->wheel_heading = car_wheel_heading[1];
 		get_vector_from_heading(&friction_vector, car_wheel_heading[0]);
-		car_model->physics->wheels[0].wheel->rolling_direction.x = friction_vector.x;
-		car_model->physics->wheels[0].wheel->rolling_direction.y = friction_vector.y;
-		car_model->physics->wheels[0].wheel->rolling_direction.z = friction_vector.z;
-		car_model->physics->wheels[0].wheel->rolling_direction.w = friction_vector.w;
+		car_model->physics->collision_points[0].wheel_data->friction_vector.x = friction_vector.x;
+		car_model->physics->collision_points[0].wheel_data->friction_vector.y = friction_vector.y;
+		car_model->physics->collision_points[0].wheel_data->friction_vector.z = friction_vector.z;
+		car_model->physics->collision_points[0].wheel_data->friction_vector.w = friction_vector.w;
 		get_vector_from_heading(&friction_vector, car_wheel_heading[1]);
-		car_model->physics->wheels[1].wheel->rolling_direction.x = friction_vector.x;
-		car_model->physics->wheels[1].wheel->rolling_direction.y = friction_vector.y;
-		car_model->physics->wheels[1].wheel->rolling_direction.z = friction_vector.z;
-		car_model->physics->wheels[1].wheel->rolling_direction.w = friction_vector.w;
+		car_model->physics->collision_points[1].wheel_data->friction_vector.x = friction_vector.x;
+		car_model->physics->collision_points[1].wheel_data->friction_vector.y = friction_vector.y;
+		car_model->physics->collision_points[1].wheel_data->friction_vector.z = friction_vector.z;
+		car_model->physics->collision_points[1].wheel_data->friction_vector.w = friction_vector.w;
 	}
 }
 
@@ -2242,7 +1907,7 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 				wheel_power_percentage[1] = wheel_power_percentage[0] = 1.0f;
 				break;
 			case 2:
-				diff = car_model->physics->wheels[0].wheel->rpm - car_model->physics->wheels[1].wheel->rpm;
+				diff = car_model->physics->collision_points[0].wheel_data->rpm - car_model->physics->collision_points[1].wheel_data->rpm;
 				diff *= 0.005f;
 				shift = CLAMP(diff, -1.0f, 1.0f);
 				diff = shift;
@@ -2267,7 +1932,7 @@ void model_limited_slip_differential(CAR_MODEL *car_model, float *gearbox_power,
 		float sign;
 
 		sign = SIGN(*gearbox_power);
-		diff = car_model->physics->wheels[2].wheel->rpm - car_model->physics->wheels[3].wheel->rpm;
+		diff = car_model->physics->collision_points[2].wheel_data->rpm - car_model->physics->collision_points[3].wheel_data->rpm;
 		diff *= 0.005;
 		if (car_model->nitro > 0.0f)
 			diff = CLAMP(diff, -0.1f, 0.1f);
@@ -2355,8 +2020,8 @@ void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, flo
 		else
 			distribution = car_setup->brake_distribution;
 		tyre = current_model.tyre_data[axle_index];
-		disc_velocity = car_model->physics->wheels[loop].wheel->rpm / 60.0f * (brakes->brake_radius[axle_index] * TWO_PI);
-		impulse = car_model->wheel_torque[loop] * tyre->one_over_radius + car_model->physics->wheels[loop].wheel->ground_force;
+		disc_velocity = car_model->physics->collision_points[loop].wheel_data->rpm / 60.0f * (brakes->brake_radius[axle_index] * TWO_PI);
+		impulse = car_model->wheel_torque[loop] * tyre->one_over_radius + car_model->physics->collision_points[loop].wheel_data->actual_applied_force.z;
 		if (!tyre)
 			sign = 0.0f;
 		impulse = disc_velocity * tyre->mass * one_over_rigid_body_delta_time + impulse;
@@ -2396,16 +2061,16 @@ void model_brake_system(CAR_MODEL *car_model, float brake, float hand_brake, flo
 				braking_force[loop] *= 1.0f + percentage_shift;
 			}
 		}
-		if (car_model->physics->wheels[loop].contact)
+		if (car_model->physics->collision_points[loop].terrain_collision)
 		{
 			VECTOR motion_vector;
 
-			motion_vector.x = car_model->physics->state->velocity[0].x;
-			motion_vector.y = car_model->physics->state->velocity[0].y;
-			motion_vector.z = car_model->physics->state->velocity[0].z;
-			motion_vector.w = car_model->physics->state->velocity[0].w;
+			motion_vector.x = car_model->physics->body_data->velocity_cm[0].x;
+			motion_vector.y = car_model->physics->body_data->velocity_cm[0].y;
+			motion_vector.z = car_model->physics->body_data->velocity_cm[0].z;
+			motion_vector.w = car_model->physics->body_data->velocity_cm[0].w;
 			vector_xyz_safe_normalise_function(&motion_vector, &motion_vector);
-			add_dynamic_force(&car_model->physics->centre_of_gravity, &motion_vector, -brakes->additional_braking * brake, 11, car_model->physics);
+			add_dynamic_force(&car_model->physics->world_centre_of_gravity, &motion_vector, -brakes->additional_braking * brake, 11, car_model->physics);
 		}
 	}
 }
@@ -2418,11 +2083,11 @@ void model_tyre_contact_patch(CAR_MODEL *car_model)
 	for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
 	{
 		DATABASE_TYRE *tyre_data = current_model.tyre_data[AXLE(wheel_loop)];
-		float sign_x_positional_movement = SIGN(car_model->physics->wheels[wheel_loop].wheel->position.x);
+		float sign_x_positional_movement = SIGN(car_model->physics->collision_points[wheel_loop].wheel_data->original_position.x);
 		float x_positional_movement = sign_x_positional_movement * 0.5f * tyre_data->width * 0.8f;
-		float x = car_model->physics->wheels[wheel_loop].wheel->position.x;
+		float x = car_model->physics->collision_points[wheel_loop].wheel_data->original_position.x;
 
-		car_model->physics->wheels[wheel_loop].position[0].x = x + x_positional_movement;
+		car_model->physics->collision_points[wheel_loop].position[0].x = x + x_positional_movement;
 	}
 }
 
@@ -2442,7 +2107,7 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 	float rpm_sign;
 	float rear_rpm;
 	float surface_drag_value[NUM_WHEELS];
-	CAR_WHEEL *right_wheel;
+	WHEEL_DATA *right_wheel;
 	float resistance;
 	float torque;
 	float direction;
@@ -2458,15 +2123,15 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 	gearbox = current_model.gearbox_data;
 	engine = current_model.engine_data;
 	this_wheel_resistance = 0.0f;
-	left_surface_info = get_database_track_surface_info_data(car_model->physics->wheels[0].surface_type);
-	right_surface_info = get_database_track_surface_info_data(car_model->physics->wheels[1].surface_type);
+	left_surface_info = get_database_track_surface_info_data(car_model->physics->collision_points[0].surface_type);
+	right_surface_info = get_database_track_surface_info_data(car_model->physics->collision_points[1].surface_type);
 	average_drag = (left_surface_info->friction + right_surface_info->friction) * 0.5f;
 	surface_drag_value[0] = (average_drag - left_surface_info->friction) * model_surface_drag_distribution + left_surface_info->friction;
 	surface_drag_value[1] = (average_drag - right_surface_info->friction) * model_surface_drag_distribution + right_surface_info->friction;
 	surface_amplitude_value[0] = left_surface_info->bump_amplitude;
 	surface_amplitude_value[1] = right_surface_info->bump_amplitude;
-	left_surface_info = get_database_track_surface_info_data(car_model->physics->wheels[2].surface_type);
-	right_surface_info = get_database_track_surface_info_data(car_model->physics->wheels[3].surface_type);
+	left_surface_info = get_database_track_surface_info_data(car_model->physics->collision_points[2].surface_type);
+	right_surface_info = get_database_track_surface_info_data(car_model->physics->collision_points[3].surface_type);
 	average_drag = (left_surface_info->friction + right_surface_info->friction) * 0.5f;
 	surface_drag_value[2] = (average_drag - left_surface_info->friction) * model_surface_drag_distribution + left_surface_info->friction;
 	surface_drag_value[3] = (average_drag - right_surface_info->friction) * model_surface_drag_distribution + right_surface_info->friction;
@@ -2494,7 +2159,7 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 		surface_amplitude_drag.y *= current_model.car_velocity.y;
 		surface_amplitude_drag.z *= current_model.car_velocity.z;
 		surface_amplitude_drag.w *= current_model.car_velocity.w;
-		add_dynamic_force(&car_model->physics->centre_of_gravity, &surface_amplitude_drag, 1.0f, 11, car_model->physics);
+		add_dynamic_force(&car_model->physics->world_centre_of_gravity, &surface_amplitude_drag, 1.0f, 11, car_model->physics);
 	}
 	for (loop = 0; loop <= 3; loop++)
 	{
@@ -2507,12 +2172,12 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 
 		tyre = current_model.tyre_data[AXLE(loop)];
 		torque = wheel_torque[loop] * tyre->one_over_radius;
-		if (!car_model->physics->wheels[loop].contact)
+		if (!car_model->physics->collision_points[loop].terrain_collision)
 		{
-			if (car_model->physics->wheels[loop].wheel->powered)
-				car_model->physics->wheels[loop].wheel->rpm = *gearbox_rpm;
+			if (car_model->physics->collision_points[loop].wheel_data->powered)
+				car_model->physics->collision_points[loop].wheel_data->rpm = *gearbox_rpm;
 			else
-				car_model->physics->wheels[loop].wheel->rpm -= get_model_delta_time() * car_model->physics->wheels[loop].wheel->rpm;
+				car_model->physics->collision_points[loop].wheel_data->rpm -= get_model_delta_time() * car_model->physics->collision_points[loop].wheel_data->rpm;
 		}
 		else
 		{
@@ -2527,13 +2192,13 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 			delta_rpm_load = model_calculate_delta_rpm_load(car_model);
 			car_model->engine_load += (steady_load + slope_load + delta_rpm_load - car_model->engine_load) * model_engine_load_rate;
 			car_model->engine_load = CLAMP(car_model->engine_load, -1.0f, 1.0f);
-			torque += car_model->physics->wheels[loop].wheel->ground_force;
-			if (car_model->physics->wheels[loop].wheel->rpm >= 0.0f)
+			torque += car_model->physics->collision_points[loop].wheel_data->actual_applied_force.z;
+			if (car_model->physics->collision_points[loop].wheel_data->rpm >= 0.0f)
 				direction = 1.0f;
 			else
 				direction = -1.0f;
 			rpm_sign = direction;
-			wheel_velocity = (float)fabs(car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * (car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f)) * (car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f)));
+			wheel_velocity = (float)fabs(car_model->physics->collision_points[loop].wheel_data->rpm * (1.0f / 60.0f) * (car_model->physics->collision_points[loop].wheel_data->rpm * (1.0f / 60.0f)) * (car_model->physics->collision_points[loop].wheel_data->rpm * (1.0f / 60.0f)));
 			drag_force = tyre->rolling_resistance * wheel_velocity;
 			drag_force += surface_drag_value[loop] * 0.1f * wheel_velocity;
 			drag_force = MAX(car_model_static_wheel_resistance, drag_force);
@@ -2544,7 +2209,7 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 				force_limit = drag_force > car_model_max_wheel_resistance ? car_model_max_wheel_resistance : drag_force;
 			force = force_limit;
 			circ = tyre->radius * TWO_PI;
-			max_resistance_force = (float)fabs(-(car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * circ) * one_over_rigid_body_delta_time * tyre->mass - torque);
+			max_resistance_force = (float)fabs(-(car_model->physics->collision_points[loop].wheel_data->rpm * (1.0f / 60.0f) * circ) * one_over_rigid_body_delta_time * tyre->mass - torque);
 			if (force < -max_resistance_force)
 				resistance = -max_resistance_force;
 			else
@@ -2555,22 +2220,22 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 		accel = torque / ((float)fabs(car_model->gearbox_current_gearing * engine->flywheel_mass * engine->flywheel_radius) + tyre->mass);
 		circ = tyre->radius * TWO_PI;
 		delta_time = get_model_delta_time();
-		car_model->physics->wheels[loop].wheel->delta_angle = get_model_delta_time() * (car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f) * TWO_PI);
-		car_model->physics->wheels[loop].wheel->angle += car_model->physics->wheels[loop].wheel->delta_angle;
+		car_model->physics->collision_points[loop].wheel_data->delta_wheel_angle = get_model_delta_time() * (car_model->physics->collision_points[loop].wheel_data->rpm * (1.0f / 60.0f) * TWO_PI);
+		car_model->physics->collision_points[loop].wheel_data->wheel_angle += car_model->physics->collision_points[loop].wheel_data->delta_wheel_angle;
 		delta_rpm = get_model_delta_time() * accel * 60.0f / circ;
-		car_model->physics->wheels[loop].wheel->rpm += delta_rpm;
-		if (car_model->physics->wheels[loop].wheel->powered)
+		car_model->physics->collision_points[loop].wheel_data->rpm += delta_rpm;
+		if (car_model->physics->collision_points[loop].wheel_data->powered)
 		{
 			float max_rpm = (float)fabs(engine->max_rpm / car_model->gearbox_current_gearing);
 			*wheel_resistance += this_wheel_resistance;
-			if (car_model->physics->wheels[loop].wheel->rpm < -max_rpm)
+			if (car_model->physics->collision_points[loop].wheel_data->rpm < -max_rpm)
 				new_rpm = -max_rpm;
 			else
-				new_rpm = car_model->physics->wheels[loop].wheel->rpm > max_rpm ? max_rpm : car_model->physics->wheels[loop].wheel->rpm;
-			car_model->physics->wheels[loop].wheel->rpm = new_rpm;
+				new_rpm = car_model->physics->collision_points[loop].wheel_data->rpm > max_rpm ? max_rpm : car_model->physics->collision_points[loop].wheel_data->rpm;
+			car_model->physics->collision_points[loop].wheel_data->rpm = new_rpm;
 		}
 		else
-			car_model->physics->wheels[loop].wheel->rpm = CLAMP(car_model->physics->wheels[loop].wheel->rpm, -5000.0f, 5000.0f);
+			car_model->physics->collision_points[loop].wheel_data->rpm = CLAMP(car_model->physics->collision_points[loop].wheel_data->rpm, -5000.0f, 5000.0f);
 	}
 	if (car_model->gear)
 	{
@@ -2582,23 +2247,23 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 				switch (gearbox->drive_type)
 				{
 					case 1:
-						highest_rpm = car_model->physics->wheels[0].wheel->rpm + car_model->physics->wheels[1].wheel->rpm;
+						highest_rpm = car_model->physics->collision_points[0].wheel_data->rpm + car_model->physics->collision_points[1].wheel_data->rpm;
 						highest_rpm *= 0.5f;
 						break;
 					case 2:
-						highest_rpm = car_model->physics->wheels[2].wheel->rpm + car_model->physics->wheels[3].wheel->rpm;
+						highest_rpm = car_model->physics->collision_points[2].wheel_data->rpm + car_model->physics->collision_points[3].wheel_data->rpm;
 						highest_rpm *= 0.5f;
 						break;
 					case 3:
 					default:
 					{
-						CAR_WHEEL *left_wheel;
+						WHEEL_DATA *left_wheel;
 
-						left_wheel = car_model->physics->wheels[0].wheel;
-						right_wheel = car_model->physics->wheels[1].wheel;
+						left_wheel = car_model->physics->collision_points[0].wheel_data;
+						right_wheel = car_model->physics->collision_points[1].wheel_data;
 						circ = (left_wheel->rpm + right_wheel->rpm) * 0.5f;
-						left_wheel = car_model->physics->wheels[2].wheel;
-						rear_rpm = (left_wheel->rpm + car_model->physics->wheels[3].wheel->rpm) * 0.5f;
+						left_wheel = car_model->physics->collision_points[2].wheel_data;
+						rear_rpm = (left_wheel->rpm + car_model->physics->collision_points[3].wheel_data->rpm) * 0.5f;
 						highest_rpm = MAX(circ, rear_rpm);
 						break;
 					}
@@ -2622,13 +2287,13 @@ void model_tyre_system(CAR_MODEL *car_model, float *wheel_torque, float *gearbox
 // FUNCTION: 0x510dc0
 void model_wheel_skid_status(CAR_MODEL *car_model)
 {
-	CAR_STATE *car = CAR_STATE_PTR(current_model.car_player_index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(current_model.car_player_index);
 	int wheel_loop;
 
 	for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
 	{
 		car->skid_status[wheel_loop] = 0;
-		if ((float)fabs(car_model->physics->wheels[wheel_loop].wheel->rpm) > 300.0 || (float)fabs(car->speed) > 5.0f)
+		if ((float)fabs(car_model->physics->collision_points[wheel_loop].wheel_data->rpm) > 300.0 || (float)fabs(car->speed) > 5.0f)
 		{
 			float skid_value;
 
@@ -2676,24 +2341,24 @@ void model_traction_system(CAR_MODEL *car_model)
 		VECTOR velocity;
 
 		tyre = current_model.tyre_data[AXLE(loop)];
-		vector_xyz_cross_product_function(&angular, &car_model->physics->wheels[loop].offset, &car_model->physics->state->angular_velocity[0]);
-		VECTOR_ADD(velocity, car_model->physics->state->velocity[0], angular);
-		ground_speed = vector_xyz_dot_product_function(&velocity, &car_model->physics->wheels[loop].wheel->forward);
-		wheel_speed = tyre->radius * TWO_PI * (car_model->physics->wheels[loop].wheel->rpm * (1.0f / 60.0f));
-		car_model->physics->wheels[loop].traction_type = 0;
+		vector_xyz_cross_product_function(&angular, &car_model->physics->collision_points[loop].world_position, &car_model->physics->body_data->angular_velocity[0]);
+		VECTOR_ADD(velocity, car_model->physics->body_data->velocity_cm[0], angular);
+		ground_speed = vector_xyz_dot_product_function(&velocity, &car_model->physics->collision_points[loop].wheel_data->world_friction_attitude.zv);
+		wheel_speed = tyre->radius * TWO_PI * (car_model->physics->collision_points[loop].wheel_data->rpm * (1.0f / 60.0f));
+		car_model->physics->collision_points[loop].sliding = 0;
 		if (wheel_speed > 0.0f && ground_speed > 0.0f && wheel_speed > ground_speed)
 		{
-			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > traction_control_cut_in)
+			if (car_model->physics->collision_points[loop].wheel_data->slip_ratio > traction_control_cut_in)
 			{
-				if (car_model->physics->wheels[loop].wheel->powered)
+				if (car_model->physics->collision_points[loop].wheel_data->powered)
 				{
-					car_model->physics->wheels[loop].traction_type = 2;
+					car_model->physics->collision_points[loop].sliding = 2;
 					if (traction_control_flag)
 					{
 						wheel_speed = (1.0f + traction_control_cut_in * 0.01f) * ground_speed;
 						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
-						delta_rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						delta_rpm = MIN(car_model->physics->collision_points[loop].wheel_data->rpm, delta_rpm);
+						car_model->physics->collision_points[loop].wheel_data->rpm = delta_rpm;
 						car_model->anti_wheelspin = 1;
 					}
 				}
@@ -2701,17 +2366,17 @@ void model_traction_system(CAR_MODEL *car_model)
 		}
 		else if (wheel_speed > 0.0f && ground_speed > 1.0f && wheel_speed < ground_speed)
 		{
-			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > abs_cut_in)
+			if (car_model->physics->collision_points[loop].wheel_data->slip_ratio > abs_cut_in)
 			{
-				car_model->physics->wheels[loop].traction_type = 3;
+				car_model->physics->collision_points[loop].sliding = 3;
 				if (anti_lock_brakes_flag)
 				{
 					if (!(loop > 1 && 0.0f < car_model->hand_brake_position))
 					{
 						wheel_speed = (1.0f - abs_cut_in * 0.01f) * ground_speed;
 						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
-						delta_rpm = MAX(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						delta_rpm = MAX(car_model->physics->collision_points[loop].wheel_data->rpm, delta_rpm);
+						car_model->physics->collision_points[loop].wheel_data->rpm = delta_rpm;
 						car_model->anti_wheelskid = 1;
 					}
 				}
@@ -2719,17 +2384,17 @@ void model_traction_system(CAR_MODEL *car_model)
 		}
 		else if (wheel_speed > 0.0f && ground_speed < 0.0f)
 		{
-			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > traction_control_cut_in)
+			if (car_model->physics->collision_points[loop].wheel_data->slip_ratio > traction_control_cut_in)
 			{
-				car_model->physics->wheels[loop].traction_type = 2;
-				if (car_model->physics->wheels[loop].wheel->powered)
+				car_model->physics->collision_points[loop].sliding = 2;
+				if (car_model->physics->collision_points[loop].wheel_data->powered)
 				{
 					if (traction_control_flag)
 					{
 						wheel_speed = ground_speed - traction_control_cut_in * 0.01f * ground_speed;
 						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
-						delta_rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						delta_rpm = MIN(car_model->physics->collision_points[loop].wheel_data->rpm, delta_rpm);
+						car_model->physics->collision_points[loop].wheel_data->rpm = delta_rpm;
 						car_model->anti_wheelspin = 1;
 					}
 				}
@@ -2737,17 +2402,17 @@ void model_traction_system(CAR_MODEL *car_model)
 		}
 		else if (wheel_speed < 0.0f && ground_speed < -5.0f && wheel_speed > ground_speed)
 		{
-			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > abs_cut_in)
+			if (car_model->physics->collision_points[loop].wheel_data->slip_ratio > abs_cut_in)
 			{
-				car_model->physics->wheels[loop].traction_type = 3;
+				car_model->physics->collision_points[loop].sliding = 3;
 				if (anti_lock_brakes_flag)
 				{
 					if (!(loop > 1 && 0.0f < car_model->hand_brake_position))
 					{
 						wheel_speed = ground_speed - abs_cut_in * 0.01f * ground_speed;
 						delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
-						delta_rpm = MIN(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-						car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+						delta_rpm = MIN(car_model->physics->collision_points[loop].wheel_data->rpm, delta_rpm);
+						car_model->physics->collision_points[loop].wheel_data->rpm = delta_rpm;
 						car_model->anti_wheelskid = 1;
 					}
 				}
@@ -2755,15 +2420,15 @@ void model_traction_system(CAR_MODEL *car_model)
 		}
 		else if (wheel_speed < 0.0f && ground_speed < 0.0f && wheel_speed < ground_speed)
 		{
-			if (car_model->physics->wheels[loop].wheel->longitudinal_slip > traction_control_cut_in)
+			if (car_model->physics->collision_points[loop].wheel_data->slip_ratio > traction_control_cut_in)
 			{
-				car_model->physics->wheels[loop].traction_type = 3;
+				car_model->physics->collision_points[loop].sliding = 3;
 				if (traction_control_flag)
 				{
 					wheel_speed = ground_speed + traction_control_cut_in * 0.01f * ground_speed;
 					delta_rpm = wheel_speed * 60.0f * (1.0f / TWO_PI) * tyre->one_over_radius;
-					delta_rpm = MAX(car_model->physics->wheels[loop].wheel->rpm, delta_rpm);
-					car_model->physics->wheels[loop].wheel->rpm = delta_rpm;
+					delta_rpm = MAX(car_model->physics->collision_points[loop].wheel_data->rpm, delta_rpm);
+					car_model->physics->collision_points[loop].wheel_data->rpm = delta_rpm;
 					car_model->anti_wheelspin = 1;
 				}
 			}
@@ -2781,7 +2446,7 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	float air_speed;
 	VECTOR relative_wind_direction;
 	ENTITY *en;
-	CAR_STATE *car;
+	PHYSICS_DATA *car;
 	DATABASE_BODY *body;
 	VECTOR actual_force;
 	float offset_difference;
@@ -2791,8 +2456,8 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	float scale;
 	float offset;
 
-	car = CAR_STATE_PTR(car_model->physics->index);
-	body = car->body;
+	car = CAR_STATE_PTR(car_model->physics->id);
+	body = car->body_data;
 	car_model->slip_streaming_effect = 0.0f;
 	en = fn_get_entity_child_pred[car_model->physics->en->type][LIST_TYPE_SESSION_CAR](car_model->physics->en, LIST_TYPE_SESSION_CAR);
 	total_interpolant = CAR_DATA(car_model)->total_interpolant;
@@ -2833,7 +2498,7 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 	if (air_speed > 0.0f)
 		vector_xyz_normalise_given_magnitude_function(&relative_wind_direction, &relative_wind_direction, air_speed);
 	wind_force = air_speed * air_speed * (physics_air_density * 0.5f);
-	multiply_3d_transpose_matrix_vector(&model_relative_wind_direction, &car_model->physics->state->attitude[0], &relative_wind_direction);
+	multiply_3d_transpose_matrix_vector(&model_relative_wind_direction, &car_model->physics->body_data->attitude[0], &relative_wind_direction);
 	downforce_component = 0.0f;
 	for (aerofoil = body->aerofoil_list; aerofoil; aerofoil = aerofoil->next)
 	{
@@ -2849,9 +2514,9 @@ float model_aerodynamics_system(int iteration, CAR_MODEL *car_model, VECTOR *vel
 			downforce_component += actual_force.y;
 			if (apply_forces_flag)
 			{
-				multiply_3d_matrix_vector(&actual_force, &car_model->physics->state->attitude[0], &actual_force);
+				multiply_3d_matrix_vector(&actual_force, &car_model->physics->body_data->attitude[0], &actual_force);
 				vector_xyzw_interpolate_function(&position, &aerofoil->tl_position, &aerofoil->br_position, 0.5f);
-				multiply_3d_matrix_vector(&position, &car_model->physics->state->attitude[0], &position);
+				multiply_3d_matrix_vector(&position, &car_model->physics->body_data->attitude[0], &position);
 				scale = get_model_delta_time() / rigid_body_delta_time;
 				add_dynamic_force(&position, &actual_force, scale, 14, car_model->physics);
 			}
@@ -2954,7 +2619,7 @@ int get_car_controller_type(ENTITY *en)
 	if (((CAR_ENTITY *)en->data)->control_type != CONTROL_TYPE_PLAYER)
 		return 2;
 	if (get_replay_mode() == REPLAY_REPLAYING || get_replay_state() == 1)
-		return get_replay_player_controller_type(((CAR_MODEL *)((CAR_ENTITY *)en->data)->car_model)->physics->index);
+		return get_replay_player_controller_type(((CAR_ENTITY *)en->data)->car_model->physics->id);
 	return get_driver_profile_controller_type(player_index);
 }
 
@@ -2998,10 +2663,10 @@ float get_car_model_camera_shake_additional_height(CAR_MODEL *car_model)
 	float scale;
 
 	height2 = 0.0f;
-	if (car_model->physics->wheels[2].contact)
-		height1 = car_model->physics->wheels[2].unknown_f0;
-	if (car_model->physics->wheels[3].contact)
-		height2 = car_model->physics->wheels[3].unknown_f0;
+	if (car_model->physics->collision_points[2].terrain_collision)
+		height1 = car_model->physics->collision_points[2].terrain_amplitude;
+	if (car_model->physics->collision_points[3].terrain_collision)
+		height2 = car_model->physics->collision_points[3].terrain_amplitude;
 	height = height1;
 	if (height == 0.0f)
 		height = height2;
@@ -3027,8 +2692,8 @@ void model_calculate_wheel_spacing(CAR_MODEL *car_model)
 		wheel_spacing = 0.0f;
 		for (index = 0; index < NUM_DEPTHS; index++)
 		{
-			car_model->physics->wheels[loop].position[index].x = car_model->physics->wheels[loop].wheel->position.x;
-			car_model->physics->wheels[loop].position[index].x += wheel_spacing;
+			car_model->physics->collision_points[loop].position[index].x = car_model->physics->collision_points[loop].wheel_data->original_position.x;
+			car_model->physics->collision_points[loop].position[index].x += wheel_spacing;
 		}
 	}
 }
@@ -3052,7 +2717,7 @@ float model_calculate_slope_load(CAR_MODEL *car_model)
 
 	if (car_model->gear)
 	{
-		load = car_model->physics->state->attitude[0].zv.y;
+		load = car_model->physics->body_data->attitude[0].zv.y;
 		load = car_model->clutch_position * car_model->clutch_position * car_model->clutch_position * load * model_engine_load_slope_effect;
 	}
 	return load;
@@ -3103,16 +2768,16 @@ void update_car_model_grip(CAR_MODEL *car_model)
 	{
 		case 1:
 			grip = tyre->offroad_magic_grip_number;
-			grip *= (1.0f + car_model->physics->wheels[2].wheel->nitro_grip);
+			grip *= (1.0f + car_model->physics->collision_points[2].wheel_data->gameplay_friction_value_addition);
 			break;
 		case 2:
 		case 3:
 		default:
 			grip = tyre->road_magic_grip_number;
-			grip *= (1.0f + car_model->physics->wheels[wheel_loop].wheel->nitro_grip);
+			grip *= (1.0f + car_model->physics->collision_points[wheel_loop].wheel_data->gameplay_friction_value_addition);
 			break;
 	}
-	current_grip = car_model->physics->wheels[wheel_loop].wheel->grip;
+	current_grip = car_model->physics->collision_points[wheel_loop].wheel_data->magic_grip_number;
 	minimum_grip = model_minimum_grip_ratio * grip;
 	steering = (float)fabs(car_model->steering_position);
 	steering *= 1.0f - model_accelerator_grip_effect + model_accelerator_grip_effect * car_model->accelerator_position;
@@ -3139,13 +2804,13 @@ void update_car_model_grip(CAR_MODEL *car_model)
 	}
 	delta = (desired_grip - current_grip) * speed;
 	current_grip += delta * get_model_delta_time();
-	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
+	car_model->physics->collision_points[wheel_loop].wheel_data->magic_grip_number = current_grip;
 	wheel_loop += 1;
-	car_model->physics->wheels[wheel_loop].wheel->grip = current_grip;
+	car_model->physics->collision_points[wheel_loop].wheel_data->magic_grip_number = current_grip;
 	tyre = current_model.tyre_data[1];
 	wheel_loop = 0;
-	car_model->physics->wheels[wheel_loop].wheel->grip = ((1.0f - car_model->accelerator_position) * model_lift_off_grip_effect + 1.0f) * tyre->road_magic_grip_number;
-	car_model->physics->wheels[wheel_loop + 1].wheel->grip = car_model->physics->wheels[wheel_loop].wheel->grip;
+	car_model->physics->collision_points[wheel_loop].wheel_data->magic_grip_number = ((1.0f - car_model->accelerator_position) * model_lift_off_grip_effect + 1.0f) * tyre->road_magic_grip_number;
+	car_model->physics->collision_points[wheel_loop + 1].wheel_data->magic_grip_number = car_model->physics->collision_points[wheel_loop].wheel_data->magic_grip_number;
 }
 
 // FUNCTION: 0x512240
@@ -3240,17 +2905,17 @@ int check_powered_wheels_have_traction(CAR_MODEL *car_model)
 	switch (drive_type)
 	{
 		case 1:
-			if (car_model->physics->wheels[0].traction_type == 2 || car_model->physics->wheels[1].traction_type == 2)
+			if (car_model->physics->collision_points[0].sliding == 2 || car_model->physics->collision_points[1].sliding == 2)
 				spinning = 1;
-			contact = car_model->physics->wheels[0].contact || car_model->physics->wheels[1].contact ? 1 : 0;
+			contact = car_model->physics->collision_points[0].terrain_collision || car_model->physics->collision_points[1].terrain_collision ? 1 : 0;
 			break;
 		case 2:
 		case 3:
-			if (car_model->physics->wheels[2].traction_type == 2 || car_model->physics->wheels[3].traction_type == 2)
+			if (car_model->physics->collision_points[2].sliding == 2 || car_model->physics->collision_points[3].sliding == 2)
 				spinning = 1;
 			else
 				spinning = 0;
-			contact = car_model->physics->wheels[2].contact || car_model->physics->wheels[3].contact;
+			contact = car_model->physics->collision_points[2].terrain_collision || car_model->physics->collision_points[3].terrain_collision;
 			break;
 		default:
 #line 6728 "\fr3\source\model\model.c"
@@ -3283,39 +2948,39 @@ float get_car_model_performance_tuning_value(CAR_MODEL *car_model, int type)
 // FUNCTION: 0x512570
 void set_car_model_gameplay_modification_flag(CAR_MODEL *car_model, int type, int flag)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
-	car->gameplay_modification_flags[type] = flag;
+	car->use_gameplay_modification[type] = flag;
 }
 
 // FUNCTION: 0x5125a0
 int get_car_model_gameplay_modification_flag(CAR_MODEL *car_model, int type)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
-	return car->gameplay_modification_flags[type];
+	return car->use_gameplay_modification[type];
 }
 
 // FUNCTION: 0x5125e0
 void set_car_model_gameplay_modification_override(CAR_MODEL *car_model, int type, int flag)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
-	car->gameplay_modification_overrides[type] = flag;
+	car->use_gameplay_modification_override[type] = flag;
 }
 
 // FUNCTION: 0x512610
 int get_car_model_gameplay_modification_override(CAR_MODEL *car_model, int type)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
-	return car->gameplay_modification_overrides[type];
+	return car->use_gameplay_modification_override[type];
 }
 
 // FUNCTION: 0x512650
 float get_car_wheel_longitudinal_slip_value(CAR_MODEL *car_model, int wheel)
 {
-	float slip = car_model->physics->wheels[wheel].wheel->longitudinal_slip * 0.01f;
+	float slip = car_model->physics->collision_points[wheel].wheel_data->slip_ratio * 0.01f;
 
 	return CLAMP(slip, 0.0f, 1.0f);
 }
@@ -3323,7 +2988,7 @@ float get_car_wheel_longitudinal_slip_value(CAR_MODEL *car_model, int wheel)
 // FUNCTION: 0x5126e0
 float get_car_wheel_lateral_slip_value(CAR_MODEL *car_model, int wheel)
 {
-	float slip = DEG(car_model->physics->wheels[wheel].wheel->lateral_slip) / 90.0f;
+	float slip = DEG(car_model->physics->collision_points[wheel].wheel_data->slip_angle) / 90.0f;
 
 	return CLAMP(slip, 0.0f, 1.0f);
 }
@@ -3431,7 +3096,7 @@ int get_car_model_anti_lock_brakes_enabled(CAR_MODEL *car_model)
 void fade_out_car_model(int *index)
 {
 	ENTITY *en = ((SESSION_CARS *)get_session_entity()->data)->cars[*index];
-	CAR_MODEL *car_model = (CAR_MODEL *)((CAR_ENTITY *)en->data)->car_model;
+	CAR_MODEL *car_model = ((CAR_ENTITY *)en->data)->car_model;
 
 	if (car_model)
 		assign_object_fader(en, 4, 0.75f, 1.0f, 0.0f, 1.0f, reset_car_model_event, car_model);
@@ -3441,7 +3106,7 @@ void fade_out_car_model(int *index)
 void reset_car_model_event(void *data)
 {
 	CAR_MODEL *car_model = data;
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
 	reset_car_model(car_model, car->total_interpolant, 0.0f);
 	assign_object_fader(car_model->physics->en, 2, 0.75f, 1.0f, 0.0f, 1.0f, NULL, NULL);
@@ -3466,15 +3131,15 @@ void stop_car_model(CAR_MODEL *car_model)
 	car_model->speed = 0.0f;
 	for (loop = 0; loop < NUM_DEPTHS; loop++)
 	{
-		car_model->physics->state->velocity[loop].x = 0.0f;
-		car_model->physics->state->velocity[loop].y = 0.0f;
-		car_model->physics->state->velocity[loop].z = 0.0f;
-		car_model->physics->state->velocity[loop].w = 0.0f;
+		car_model->physics->body_data->velocity_cm[loop].x = 0.0f;
+		car_model->physics->body_data->velocity_cm[loop].y = 0.0f;
+		car_model->physics->body_data->velocity_cm[loop].z = 0.0f;
+		car_model->physics->body_data->velocity_cm[loop].w = 0.0f;
 	}
 	for (loop = 0; loop < NUM_WHEELS; loop++)
 	{
-		car_model->physics->wheels[loop].wheel->rpm = 0.0f;
-		car_model->physics->wheels[loop].contact = 1;
+		car_model->physics->collision_points[loop].wheel_data->rpm = 0.0f;
+		car_model->physics->collision_points[loop].terrain_collision = 1;
 	}
 	clear_car_model_inputs(car_model);
 }
@@ -3533,31 +3198,31 @@ int get_body_mounting_angle(DATABASE_BODY *body, int type, float *angle)
 // FUNCTION: 0x512d50
 void output_model_values_to_entity(CAR_MODEL *car_model)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 	float speed;
 	VECTOR motion_vector;
 	int loop;
 	float time;
 
-	copy_matrix(&CAR_DATA(car_model)->viewpoint, &car_model->physics->state->attitude[0]);
-	CAR_DATA(car_model)->viewpoint.position = car_model->physics->state->position[0];
-	CAR_DATA(car_model)->velocity = car_model->physics->state->velocity[0];
+	copy_matrix(&CAR_DATA(car_model)->viewpoint, &car_model->physics->body_data->attitude[0]);
+	CAR_DATA(car_model)->viewpoint.position = car_model->physics->body_data->position_cm[0];
+	CAR_DATA(car_model)->velocity = car_model->physics->body_data->velocity_cm[0];
 	CAR_DATA(car_model)->engine_rpm = car_model->flywheel_rpm;
 	CAR_DATA(car_model)->wheel_heading = car_model->wheel_heading;
-	speed = vector_xyz_dot_product_function(&car_model->physics->state->velocity[0], &car_model->physics->state->attitude[0].yv);
-	motion_vector.x = car_model->physics->state->attitude[0].yv.x * -speed + car_model->physics->state->velocity[0].x;
-	motion_vector.y = car_model->physics->state->attitude[0].yv.y * -speed + car_model->physics->state->velocity[0].y;
-	motion_vector.z = car_model->physics->state->attitude[0].yv.z * -speed + car_model->physics->state->velocity[0].z;
-	motion_vector.w = car_model->physics->state->attitude[0].yv.w * -speed + car_model->physics->state->velocity[0].w;
+	speed = vector_xyz_dot_product_function(&car_model->physics->body_data->velocity_cm[0], &car_model->physics->body_data->attitude[0].yv);
+	motion_vector.x = car_model->physics->body_data->attitude[0].yv.x * -speed + car_model->physics->body_data->velocity_cm[0].x;
+	motion_vector.y = car_model->physics->body_data->attitude[0].yv.y * -speed + car_model->physics->body_data->velocity_cm[0].y;
+	motion_vector.z = car_model->physics->body_data->attitude[0].yv.z * -speed + car_model->physics->body_data->velocity_cm[0].z;
+	motion_vector.w = car_model->physics->body_data->attitude[0].yv.w * -speed + car_model->physics->body_data->velocity_cm[0].w;
 	speed = vector_xyz_magnitude(&motion_vector) / model_speed_scale;
 	CAR_DATA(car_model)->speed = speed;
 	car->average_speed = 100.0f;
 	for (loop = 0; loop < NUM_WHEELS; loop++)
 	{
-		car->wheel_camber[loop] = car_model->physics->wheels[loop].wheel->camber;
-		car->wheel_heading[loop] = car_model->physics->wheels[loop].wheel->heading;
-		car->wheel_height[loop] = car_model->physics->wheels[loop].position[0].y;
-		car->wheel_rpm[loop] = car_model->physics->wheels[loop].wheel->rpm;
+		car->wheel_camber[loop] = car_model->physics->collision_points[loop].wheel_data->model_camber_angle;
+		car->wheel_heading[loop] = car_model->physics->collision_points[loop].wheel_data->wheel_heading;
+		car->wheel_height[loop] = car_model->physics->collision_points[loop].position[0].y;
+		car->wheel_rpm[loop] = car_model->physics->collision_points[loop].wheel_data->rpm;
 	}
 	car->speed = speed;
 	car->flywheel_rpm = car_model->flywheel_rpm;
@@ -3608,7 +3273,7 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 	float feedback_force;
 	int surface_scale_bumps;
 	float max_slip;
-	CAR_STATE *car;
+	PHYSICS_DATA *car;
 	DATABASE_ENGINE *engine;
 	float left_feedback_force;
 	float speed_value;
@@ -3618,43 +3283,43 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 	SURFACE_STRUCT *right_surface;
 	float value;
 
-	car = CAR_STATE_PTR(car_model->physics->index);
-	engine = car->engine;
+	car = CAR_STATE_PTR(car_model->physics->id);
+	engine = car->engine_data;
 	max_speed = 100.0f;
 	speed_value = (float)fabs(car_model->speed) / max_speed;
-	if ((car_model->physics->wheels[0].contact || car_model->physics->wheels[1].contact) && (float)fabs(car_model->speed) > 1.0f)
+	if ((car_model->physics->collision_points[0].terrain_collision || car_model->physics->collision_points[1].terrain_collision) && (float)fabs(car_model->speed) > 1.0f)
 	{
 		feedback_force = 0.0f;
-		if (car_model->physics->wheels[0].contact)
-			feedback_force += car_model->physics->wheels[0].wheel->lateral_force * SIGN(car_model->physics->wheels[0].wheel->lateral_velocity);
-		if (car_model->physics->wheels[1].contact)
-			feedback_force += car_model->physics->wheels[1].wheel->lateral_force * SIGN(car_model->physics->wheels[1].wheel->lateral_velocity);
+		if (car_model->physics->collision_points[0].terrain_collision)
+			feedback_force += car_model->physics->collision_points[0].wheel_data->lateral_wheel_slip_angle * SIGN(car_model->physics->collision_points[0].wheel_data->raw_slip_angle);
+		if (car_model->physics->collision_points[1].terrain_collision)
+			feedback_force += car_model->physics->collision_points[1].wheel_data->lateral_wheel_slip_angle * SIGN(car_model->physics->collision_points[1].wheel_data->raw_slip_angle);
 		feedback_force *= 0.5f;
 		add_force_feedback_force(car_model, feedback_force, feedback_force, 4);
 	}
 	max_slip = 0.0f;
 	if ((float)fabs(car_model->speed) > 2.0f)
 		for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
-			if (car_model->physics->wheels[wheel_loop].contact)
-				max_slip = MAX(max_slip, car_model->physics->wheels[wheel_loop].wheel->longitudinal_slip);
+			if (car_model->physics->collision_points[wheel_loop].terrain_collision)
+				max_slip = MAX(max_slip, car_model->physics->collision_points[wheel_loop].wheel_data->slip_ratio);
 	if (max_slip > 50.0f)
 	{
 		left_feedback_force = 0.0f;
 		right_feedback_force = 0.0f;
-		if (car_model->physics->wheels[0].contact)
-			left_feedback_force = car_model->physics->wheels[0].wheel->delta_angle;
-		if (car_model->physics->wheels[1].contact)
-			right_feedback_force = -car_model->physics->wheels[1].wheel->delta_angle;
-		left_feedback_force *= MAX(car_model->physics->wheels[0].wheel->longitudinal_slip, car_model->physics->wheels[2].wheel->longitudinal_slip) * 2.0f;
-		right_feedback_force *= MAX(car_model->physics->wheels[1].wheel->longitudinal_slip, car_model->physics->wheels[3].wheel->longitudinal_slip) * 2.0f;
+		if (car_model->physics->collision_points[0].terrain_collision)
+			left_feedback_force = car_model->physics->collision_points[0].wheel_data->delta_wheel_angle;
+		if (car_model->physics->collision_points[1].terrain_collision)
+			right_feedback_force = -car_model->physics->collision_points[1].wheel_data->delta_wheel_angle;
+		left_feedback_force *= MAX(car_model->physics->collision_points[0].wheel_data->slip_ratio, car_model->physics->collision_points[2].wheel_data->slip_ratio) * 2.0f;
+		right_feedback_force *= MAX(car_model->physics->collision_points[1].wheel_data->slip_ratio, car_model->physics->collision_points[3].wheel_data->slip_ratio) * 2.0f;
 		if ((float)fabs(car->speed) > 1.0f)
 			add_force_feedback_force(car_model, left_feedback_force, right_feedback_force, 5);
 	}
 	surface_drag = 0.0f;
-	if (car_model->physics->wheels[0].contact)
-		surface_drag = get_database_track_surface_info_data(car_model->physics->wheels[0].surface_type)->friction;
-	if (car_model->physics->wheels[1].contact)
-		surface_drag -= get_database_track_surface_info_data(car_model->physics->wheels[1].surface_type)->friction;
+	if (car_model->physics->collision_points[0].terrain_collision)
+		surface_drag = get_database_track_surface_info_data(car_model->physics->collision_points[0].surface_type)->friction;
+	if (car_model->physics->collision_points[1].terrain_collision)
+		surface_drag -= get_database_track_surface_info_data(car_model->physics->collision_points[1].surface_type)->friction;
 	surface_drag = 1.0f * speed_value * surface_drag;
 	feedback_force = -surface_drag;
 	if ((float)fabs(feedback_force) > 0.01f)
@@ -3668,10 +3333,10 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 	}
 	left_feedback_force = 0.0f;
 	right_feedback_force = 0.0f;
-	if (car_model->physics->wheels[0].contact)
+	if (car_model->physics->collision_points[0].terrain_collision)
 	{
-		left_feedback_force = (float)fabs(car_model->physics->wheels[0].wheel->extension);
-		if ((float)fabs(car_model->physics->wheels[0].unknown_f0) < 0.0001f)
+		left_feedback_force = (float)fabs(car_model->physics->collision_points[0].wheel_data->delta_extension);
+		if ((float)fabs(car_model->physics->collision_points[0].terrain_amplitude) < 0.0001f)
 		{
 			if (left_feedback_force < rigid_body_delta_time * 0.5f)
 				left_feedback_force = 0.0f;
@@ -3680,10 +3345,10 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 		else
 			left_feedback_force *= -15.0f;
 	}
-	if (car_model->physics->wheels[1].contact)
+	if (car_model->physics->collision_points[1].terrain_collision)
 	{
-		right_feedback_force = (float)fabs(car_model->physics->wheels[1].wheel->extension);
-		if ((float)fabs(car_model->physics->wheels[1].unknown_f0) < 0.0001f)
+		right_feedback_force = (float)fabs(car_model->physics->collision_points[1].wheel_data->delta_extension);
+		if ((float)fabs(car_model->physics->collision_points[1].terrain_amplitude) < 0.0001f)
 		{
 			if (right_feedback_force < rigid_body_delta_time * 0.5f)
 				right_feedback_force = 0.0f;
@@ -3693,11 +3358,11 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 			right_feedback_force *= 15.0f;
 	}
 	rumble = 0;
-	left_surface = get_database_track_surface_info_data(car_model->physics->wheels[0].surface_type);
+	left_surface = get_database_track_surface_info_data(car_model->physics->collision_points[0].surface_type);
 	surface_scale_bumps = left_surface->surface_scale_bumps;
 	if (left_surface->type == TRACK_SURFACE_TYPE_KERB_OVAL)
 		rumble = 1;
-	right_surface = get_database_track_surface_info_data(car_model->physics->wheels[1].surface_type);
+	right_surface = get_database_track_surface_info_data(car_model->physics->collision_points[1].surface_type);
 	surface_scale_bumps = MIN(right_surface->surface_scale_bumps, surface_scale_bumps);
 	if (right_surface->type == TRACK_SURFACE_TYPE_KERB_OVAL)
 		rumble = 1;
@@ -3725,12 +3390,12 @@ void model_update_force_feedback(CAR_MODEL *car_model)
 void add_force_feedback_force(CAR_MODEL *car_model, float left, float right, int type)
 {
 	float force;
-	CAR_STATE *car;
+	PHYSICS_DATA *car;
 	int controller;
 
 	if (replay->replay_mode == REPLAY_REPLAYING)
 		return;
-	car = CAR_STATE_PTR(car_model->physics->index);
+	car = CAR_STATE_PTR(car_model->physics->id);
 	controller = car->controller;
 	force = (float)fabs(left) > (float)fabs(right) ? left : right;
 	get_driver_profile_controller_type(controller);
@@ -3741,7 +3406,7 @@ void add_force_feedback_force(CAR_MODEL *car_model, float left, float right, int
 // FUNCTION: 0x513660
 void update_force_feedback_force(CAR_MODEL *car_model)
 {
-	CAR_STATE *car = CAR_STATE_PTR(car_model->physics->index);
+	PHYSICS_DATA *car = CAR_STATE_PTR(car_model->physics->id);
 
 	if (car)
 	{

@@ -137,7 +137,7 @@ typedef struct
 	VECTOR acceleration_cm;
 } BODY_DATA;
 
-typedef struct
+typedef struct RIGID_BODY_STRUCT
 {
 	signed char id;
 	unsigned char type;

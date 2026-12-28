@@ -3,19 +3,9 @@
    from element 1 on (element 0 unused, likely an INVALID entry of a three-value enum). */
 
 #include "database.h"
+#include "db_brake.h"
 
 #define BRAKE_MEMORY_POOL 7
-
-typedef struct DATABASE_BRAKE_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	float brake_speed;
-	float brake_radius[3];
-	float brake_max_force[3];
-	float additional_braking;
-} DATABASE_BRAKE_STRUCT;
-
-typedef DATABASE_BRAKE_STRUCT DATABASE_BRAKE;
 
 void destroy_brake_database_element(void *brake_data_ptr);
 DATABASE_BRAKE *get_database_brake_data(char *name);

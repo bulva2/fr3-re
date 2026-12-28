@@ -8,97 +8,8 @@
 #include <ent_data.h>
 #include <files.h>
 #include <safestr.h>
+#include <model.h>
 
-typedef struct
-{
-	signed char index;
-	char unknown_1[7];
-	char *name;
-	ENTITY *entity;
-} MODEL_PHYSICS;
-
-typedef struct
-{
-	int unknown_0;
-	int unknown_4;
-	int unknown_8;
-	int unknown_c;
-} MODEL_UNKNOWN;
-
-typedef struct
-{
-	MODEL_PHYSICS *physics;
-	int inputs;
-	int simulation_mode;
-	unsigned char accelerator_and_brake_reversed;
-	unsigned char quantized_accelerator_position;
-	unsigned char quantized_brake_position;
-	unsigned char quantized_hand_brake_position;
-	unsigned char quantized_clutch_position;
-	signed char gear;
-	signed char clutch_disabled;
-	signed char quantized_steering_position;
-	int digital_accelerator_max;
-	int digital_brake_max;
-	int combined_accelerator_brake_position;
-	int digital_accelerator_position;
-	int digital_brake_position;
-	float seperate_accelerator_position;
-	float seperate_brake_position;
-	float accelerator_position;
-	float brake_position;
-	float hand_brake_position;
-	float clutch_position;
-	float raw_steering_position;
-	float steering_position;
-	float steering_return;
-	float steering_max;
-	int unknown_50;
-	float reset_timer;
-	float turbo_rpm;
-	float delta_turbo_pressure;
-	float turbo_pressure;
-	float fuel_pipe;
-	float fuel_flow;
-	float air_flow;
-	float mixture;
-	float nitro;
-	float multiplayer_catchup;
-	int unknown_7c[2];
-	float last_flywheel_rpm;
-	float flywheel_power;
-	float flywheel_rpm;
-	float flywheel_angle;
-	float engine_load;
-	float clutch_resistance;
-	float clutch_power;
-	float clutch_rpm;
-	float gearbox_resistance;
-	float gearbox_power;
-	float gearbox_rpm;
-	float gearbox_current_gearing;
-	float gear_change_timer;
-	float brake_resistance;
-	float brake_force[4];
-	float wheel_heading;
-	float wheel_resistance;
-	float wheel_torque[4];
-	float speed;
-	float slip_streaming_effect;
-	float drag_vector[4];
-	unsigned char ignition;
-	float feedback_force;
-	void *object_fader;
-	struct
-	{
-		unsigned char flags : 4;
-	} unknown_108;
-	MODEL_UNKNOWN unknown_10c[4];
-	float performance_tuning_values[3];
-	int unknown_158[2];
-} CAR_MODEL;
-
-extern float rigid_body_delta_time;
 extern float get_game_loop_time(void);
 extern char *get_gameflow_track_name(void);
 extern int get_rigid_body_frame_count(void);
@@ -118,11 +29,11 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	log_printf(filename, "Dumping Model %d, game_time %f, rb_delta_time %f", car_model, get_game_loop_time(), rigid_body_delta_time);
 	log_printf(filename, "Frame %d : Dumping MODEL %d [%s : car %s], game_time %.20f, rb_delta_time %.20f", get_rigid_body_frame_count(), car_model,
 		car_model->physics ? car_model->physics->name : "No Physics",
-		car_model->physics && car_model->physics->entity ? entity_type_database[car_model->physics->entity->type].name : "NONE", get_game_loop_time(),
+		car_model->physics && car_model->physics->en ? entity_type_database[car_model->physics->en->type].name : "NONE", get_game_loop_time(),
 		rigid_body_delta_time);
 	log_printf(filename, "Track %s, No_of_cars %d, No_of_players %d, position %d", get_gameflow_track_name(), get_entity_list_size(get_session_entity(), LIST_TYPE_SESSION_CAR),
 		((SESSION_ENTITY *)get_session_entity()->data)->number_of_players,
-		car_model->physics && car_model->physics->entity ? ((CAR_ENTITY *)car_model->physics->entity->data)->position : 0);
+		car_model->physics && car_model->physics->en ? ((CAR_ENTITY *)car_model->physics->en->data)->position : 0);
 	model_buffer_index = 0;
 	set_model_buffer_offset(car_model, &car_model->physics);
 	log_printf(filename, "%s\tphysics : %08x - IGNORED", model_buffer_offset, car_model->physics);
@@ -147,15 +58,15 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	set_model_buffer_offset(car_model, &car_model->quantized_steering_position);
 	log_printf(filename, "%s\tquantized_steering_position : %#08x", model_buffer_offset, *(int *)&car_model->quantized_steering_position);
 	set_model_buffer_offset(car_model, &car_model->digital_accelerator_max);
-	log_printf(filename, "%s\tdigital_accelerator_max : %#08x - IGNORED", model_buffer_offset, car_model->digital_accelerator_max);
+	log_printf(filename, "%s\tdigital_accelerator_max : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->digital_accelerator_max);
 	set_model_buffer_offset(car_model, &car_model->digital_brake_max);
-	log_printf(filename, "%s\tdigital_brake_max : %#08x - IGNORED", model_buffer_offset, car_model->digital_brake_max);
+	log_printf(filename, "%s\tdigital_brake_max : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->digital_brake_max);
 	set_model_buffer_offset(car_model, &car_model->combined_accelerator_brake_position);
-	log_printf(filename, "%s\tcombined_accelerator_brake_position : %#08x - IGNORED", model_buffer_offset, car_model->combined_accelerator_brake_position);
+	log_printf(filename, "%s\tcombined_accelerator_brake_position : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->combined_accelerator_brake_position);
 	set_model_buffer_offset(car_model, &car_model->digital_accelerator_position);
-	log_printf(filename, "%s\tdigital_accelerator_position : %#08x - IGNORED", model_buffer_offset, car_model->digital_accelerator_position);
+	log_printf(filename, "%s\tdigital_accelerator_position : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->digital_accelerator_position);
 	set_model_buffer_offset(car_model, &car_model->digital_brake_position);
-	log_printf(filename, "%s\tdigital_brake_position : %#08x - IGNORED", model_buffer_offset, car_model->digital_brake_position);
+	log_printf(filename, "%s\tdigital_brake_position : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->digital_brake_position);
 	set_model_buffer_offset(car_model, &car_model->seperate_accelerator_position);
 	log_printf(filename, "%s\tseperate_accelerator_position : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->seperate_accelerator_position);
 	set_model_buffer_offset(car_model, &car_model->seperate_brake_position);
@@ -224,7 +135,7 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	log_printf(filename, "%s\tgear_change_timer : %#08x - IGNORED", model_buffer_offset, *(int *)&car_model->gear_change_timer);
 	set_model_buffer_offset(car_model, &car_model->brake_resistance);
 	log_printf(filename, "%s\tbrake_resistance : %#08x", model_buffer_offset, *(int *)&car_model->brake_resistance);
-	for (wheel_loop = 0; wheel_loop < 4; wheel_loop++)
+	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		set_model_buffer_offset(car_model, &car_model->brake_force[wheel_loop]);
 		log_printf(filename, "%s\tbrake_force [%d] : %#08x", model_buffer_offset, wheel_loop, *(int *)&car_model->brake_force[wheel_loop]);
@@ -233,7 +144,7 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	log_printf(filename, "%s\twheel_heading : %#08x", model_buffer_offset, *(int *)&car_model->wheel_heading);
 	set_model_buffer_offset(car_model, &car_model->wheel_resistance);
 	log_printf(filename, "%s\twheel_resistance : %#08x", model_buffer_offset, *(int *)&car_model->wheel_resistance);
-	for (wheel_loop = 0; wheel_loop < 4; wheel_loop++)
+	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		set_model_buffer_offset(car_model, &car_model->wheel_torque[wheel_loop]);
 		log_printf(filename, "%s\twheel_torque [%d] : %#08x", model_buffer_offset, wheel_loop, *(int *)&car_model->wheel_torque[wheel_loop]);
@@ -243,7 +154,7 @@ void model_debug_dump_data(CAR_MODEL *car_model, char *filename)
 	set_model_buffer_offset(car_model, &car_model->slip_streaming_effect);
 	log_printf(filename, "%s\tslip_streaming_effect : %#08x", model_buffer_offset, *(int *)&car_model->slip_streaming_effect);
 	set_model_buffer_offset(car_model, &car_model->drag_vector);
-	log_printf(filename, "%s\tdrag_vector : [%#08x, %#08x, %#08x, %#08x]", model_buffer_offset, *(int *)&car_model->drag_vector[0], *(int *)&car_model->drag_vector[1], *(int *)&car_model->drag_vector[2], *(int *)&car_model->drag_vector[3]);
+	log_printf(filename, "%s\tdrag_vector : [%#08x, %#08x, %#08x, %#08x]", model_buffer_offset, *(int *)&car_model->drag_vector.x, *(int *)&car_model->drag_vector.y, *(int *)&car_model->drag_vector.z, *(int *)&car_model->drag_vector.w);
 	set_model_buffer_offset(car_model, &car_model->ignition);
 	log_printf(filename, "%s\tignition : %d", model_buffer_offset, car_model->ignition);
 	set_model_buffer_offset(car_model, &car_model->feedback_force);
@@ -270,7 +181,7 @@ int model_debug_dump_structure(CAR_MODEL *car_model, int count)
 	char filename[64];
 	FILE *file_ptr;
 
-	safe_sprintf(filename, sizeof(filename), "physics\\cm%d%d.dmp", car_model->physics->index, count);
+	safe_sprintf(filename, sizeof(filename), "physics\\cm%d%d.dmp", car_model->physics->id, count);
 	file_ptr = safe_fopen(filename, "wb");
 	memcpy(&temp_car_model, car_model, sizeof(CAR_MODEL));
 	set_ignore_model_variables(&temp_car_model);
@@ -339,21 +250,24 @@ void set_ignore_model_variables(CAR_MODEL *car_model)
 	car_model->gear_change_timer = 0;
 	car_model->feedback_force = 0;
 	car_model->accelerator_and_brake_reversed = 0;
-	car_model->unknown_10c[0].unknown_0 = 0;
-	car_model->unknown_10c[0].unknown_8 = 0;
-	car_model->unknown_10c[0].unknown_4 = 0;
-	car_model->unknown_10c[0].unknown_c = 0;
-	car_model->unknown_10c[1].unknown_0 = 0;
-	car_model->unknown_10c[1].unknown_8 = 0;
-	car_model->unknown_10c[1].unknown_4 = 0;
-	car_model->unknown_10c[1].unknown_c = 0;
-	car_model->unknown_10c[2].unknown_0 = 0;
-	car_model->unknown_10c[2].unknown_8 = 0;
-	car_model->unknown_10c[2].unknown_4 = 0;
-	car_model->unknown_10c[2].unknown_c = 0;
-	car_model->unknown_10c[3].unknown_0 = 0;
-	car_model->unknown_10c[3].unknown_8 = 0;
-	car_model->unknown_10c[3].unknown_4 = 0;
-	car_model->unknown_10c[3].unknown_c = 0;
-	car_model->unknown_108.flags = 0;
+	car_model->drift.current = 0;
+	car_model->drift.last = 0;
+	car_model->drift.best = 0;
+	car_model->drift.timer = 0;
+	car_model->wheel_spin.current = 0;
+	car_model->wheel_spin.last = 0;
+	car_model->wheel_spin.best = 0;
+	car_model->wheel_spin.timer = 0;
+	car_model->air.current = 0;
+	car_model->air.last = 0;
+	car_model->air.best = 0;
+	car_model->air.timer = 0;
+	car_model->unused_trick.current = 0;
+	car_model->unused_trick.last = 0;
+	car_model->unused_trick.best = 0;
+	car_model->unused_trick.timer = 0;
+	car_model->show_air = 0;
+	car_model->show_drift = 0;
+	car_model->show_unused_trick = 0;
+	car_model->show_wheel_spin = 0;
 }

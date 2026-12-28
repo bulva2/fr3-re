@@ -1220,6 +1220,9 @@ Worked:
   searched declaration orders; with the struct, textuser.c's four image functions, textscrn.c and `func_4145c0` match as plain code, locals in logical order. **A dead store or a random-looking
   declaration order in a finished function can mean a wrong `extern`**: correct the globals first, then try the plainest source again. A scratch test that compares code must mask relocated bytes, the
   addend of a struct member is in them. The size class shows a struct's real size: `application_settings` (0x234) is alone in d3dcaps.c, a file boundary follows it, not three unknown members.
+- **Shared structs, Dec 28 2026:** `python tools/sharestruct.py <file> LOCAL=SHARED@header.h ...` replaces a file's partial copy of a struct by the shared one (members mapped by offset). `CAR_ENTITY.car_model` is a
+  `CAR_MODEL` (model.h), `physics` a `RIGID_BODY` (physics.h). Watcom accepts the same typedef twice, so a header can declare `typedef struct X_STRUCT X;` in advance: it also keeps the number of declarations, and with it every
+  file's `_BSS`. Before searching a function that only "breaks" after a header change, look for `imul` against `shl` in its last differences: one of them moves all the stack slots, and only includes fix it, not declaration orders (hud.c).
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

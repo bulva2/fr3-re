@@ -3,28 +3,9 @@
    (names ours) and drops the console joypad arrays, which it reads and discards. */
 
 #include "database.h"
+#include "db_ctrl.h"
 
 #define CONTROL_MEMORY_POOL 12
-#define CONTROL_ARRAY_SIZE 10
-
-typedef struct DATABASE_CONTROL_STRUCT
-{
-	char name[DATABASE_NAME_LENGTH];
-	struct DATABASE_CONTROL_STRUCT *inherit_data;
-	float scale_a;
-	float scale_b;
-	float dpad_input_array[CONTROL_ARRAY_SIZE];
-	float joypad_input_array[CONTROL_ARRAY_SIZE];
-	float wheel_input_array[CONTROL_ARRAY_SIZE];
-	float wheel_angle_array[CONTROL_ARRAY_SIZE];
-	float steering_angle_array[CONTROL_ARRAY_SIZE];
-	float steering_angle_max_speed;
-	float steering_speed_array[CONTROL_ARRAY_SIZE];
-	float steering_speed_max_speed;
-	float steering_return_speed;
-} DATABASE_CONTROL_STRUCT;
-
-typedef DATABASE_CONTROL_STRUCT DATABASE_CONTROL;
 
 void destroy_control_database_element(void *control_data_ptr);
 DATABASE_CONTROL *get_database_control_data(char *name);
@@ -128,8 +109,8 @@ void initialise_control_database(void)
 					insert_linked_list_element_into_linked_list(new_element, new_control_database, NULL);
 					current_control = (DATABASE_CONTROL *)(new_element + 1);
 					get_next_file_word(file_ptr, current_control->name, DATABASE_NAME_LENGTH);
-					current_control->scale_a = 1.0f;
-					current_control->scale_b = 1.0f;
+					current_control->steering_angle_scale = 1.0f;
+					current_control->steering_speed_scale = 1.0f;
 					index++;
 					break;
 				}

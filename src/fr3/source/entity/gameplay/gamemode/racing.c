@@ -190,7 +190,7 @@ void racing_update_boost(ENTITY *car_en)
 	raw = car_en->data;
 	car = raw;
 	boost_time = raw->boost_time;
-	model = (CAR_MODEL *)raw->car_model;
+	model = raw->car_model;
 	if (boost_time != 0.0f)
 	{
 		position = &raw->viewpoint.position;

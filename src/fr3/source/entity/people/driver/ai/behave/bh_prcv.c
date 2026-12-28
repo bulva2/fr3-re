@@ -12,6 +12,7 @@
 #include <ent_data.h>
 #include <vector.h>
 #include <ai_track.h>
+#include "../../../../../database/db_car.h"
 
 #define NUMBER_OF_GAP_CARS 6
 #define NUMBER_OF_GAPS 14
@@ -44,25 +45,8 @@ typedef struct
 	int number_of_cars;
 } GAP_DATA;
 
-/* A car's model and its body; known members only. */
-typedef struct
-{
-	char unknown_0[0x4c];
-	float width;
-	char unknown_50[0x4];
-	float length;
-} CAR_BODY;
-
-typedef struct
-{
-	char unknown_0[0x168];
-	float downforce;
-	char unknown_16c[0x28];
-	CAR_BODY *body;
-} CAR_MODEL;
-
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
-#define CAR_MODEL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->car_data)
+#define CAR_DATABASE(en) ((DATABASE_CAR *)CAR_DATA(en)->car_data)
 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern ENTITY *get_session_entity(void);
@@ -82,9 +66,9 @@ char *car_position_type_names[] =
 // FUNCTION: 0x4e8700
 float get_maximum_corner_speed(ENTITY *car_en, float radius, int vertex)
 {
-	float downforce;
+	float lateral_grip;
 	float maximum;
-	CAR_MODEL *car_model;
+	DATABASE_CAR *car_data;
 	float speed;
 	float grip;
 	float second_speed;
@@ -96,16 +80,16 @@ float get_maximum_corner_speed(ENTITY *car_en, float radius, int vertex)
 	else
 		maximum = 1.0f;
 	speed = (float)sqrt(maximum * radius);
-	car_model = CAR_MODEL_DATA(car_en);
+	car_data = CAR_DATABASE(car_en);
 	if (speed < 40.0f)
 	{
 		float factor = CLAMP((speed - 20.0f) / 20.0f, 0.0f, 1.0f);
 
-		downforce = (car_model->downforce - 1.0f) * factor + 1.0f;
+		lateral_grip = (car_data->ai_lateral_grip_modifier - 1.0f) * factor + 1.0f;
 	}
 	else
-		downforce = car_model->downforce;
-	grip *= downforce;
+		lateral_grip = car_data->ai_lateral_grip_modifier;
+	grip *= lateral_grip;
 	grip += (float)sin(do_not_use_externd_ai_track->cambers[vertex]) * grip;
 	second_speed = (float)sqrt(MAX(grip, 1.0f) * radius);
 	return second_speed;
@@ -273,7 +257,7 @@ float get_track_distance_between_car_and_car_ahead(ENTITY *en, ENTITY *en_ahead)
 // FUNCTION: 0x4e8c20
 void get_car_dimensions_on_track(ENTITY *car_en, float *width, float *length)
 {
-	CAR_BODY *body_data;
+	DATABASE_BODY *body_data;
 	VECTOR normal;
 	float xv_dp;
 	VECTOR *car_xv;
@@ -284,9 +268,9 @@ void get_car_dimensions_on_track(ENTITY *car_en, float *width, float *length)
 	float interpolant;
 	int current_vertex;
 
-	body_data = CAR_MODEL_DATA(car_en)->body;
-	car_width = body_data->width;
-	car_length = body_data->length;
+	body_data = CAR_DATABASE(car_en)->body;
+	car_width = body_data->dimensions.x;
+	car_length = body_data->dimensions.z;
 	current_vertex = CAR_DATA(car_en)->current_vertex;
 	interpolant = CAR_DATA(car_en)->interpolant;
 	car_xv = &CAR_DATA(car_en)->viewpoint.xv;
@@ -371,15 +355,15 @@ int find_nearest_approach(ENTITY *car_en, ENTITY *obstacle, AI_PERCEPTION *car_p
 	float ip1 = CAR_DATA(car_en)->interpolant;
 	int return_value = 0;
 	float distance_between;
-	CAR_BODY *obstacle_body_data;
+	DATABASE_BODY *obstacle_body_data;
 	float ip_diff;
-	CAR_BODY *car_body_data;
+	DATABASE_BODY *car_body_data;
 
-	car_body_data = CAR_MODEL_DATA(car_en)->body;
-	obstacle_body_data = CAR_MODEL_DATA(obstacle)->body;
+	car_body_data = CAR_DATABASE(car_en)->body;
+	obstacle_body_data = CAR_DATABASE(obstacle)->body;
 	ip_diff = ip1 > ip2 ? ip2 + 1.0f : ip2;
 	ip_diff -= ip1;
-	combined_half_length = (CAR_MODEL_DATA(car_en)->body->length + CAR_MODEL_DATA(obstacle)->body->length) * 0.5f;
+	combined_half_length = (CAR_DATABASE(car_en)->body->dimensions.z + CAR_DATABASE(obstacle)->body->dimensions.z) * 0.5f;
 	distance_between = ip_diff * do_not_use_externd_ai_track->length - combined_half_length;
 	*relative_speed = get_obstacle_approach_speed(car_en, obstacle);
 	if (*relative_speed > 0.0f)
@@ -479,14 +463,14 @@ void calculate_preliminary_obstacles(GAP_DATA *gap_data, ENTITY *car_en)
 	float target_car_offset;
 	float car_offset;
 	float half_track_width;
-	CAR_BODY *car_body_data;
+	DATABASE_BODY *car_body_data;
 	ENTITY *target_car;
 	float distance_to_offset;
 	float width;
 	float *settings;
 
 	session_en = get_session_entity();
-	car_body_data = CAR_MODEL_DATA(car_en)->body;
+	car_body_data = CAR_DATABASE(car_en)->body;
 	session = session_en->data;
 	settings = session->difficulty[session->difficulty_level];
 	clearance = settings[12];
@@ -501,13 +485,13 @@ void calculate_preliminary_obstacles(GAP_DATA *gap_data, ENTITY *car_en)
 		{
 			float distance_between_cars;
 			int target_car_current_vertex;
-			CAR_BODY *target_car_body_data;
+			DATABASE_BODY *target_car_body_data;
 			float combined_half_length;
 
 			target_car = car_gap_data->car;
 			target_car_current_vertex = CAR_DATA(target_car)->current_vertex;
-			target_car_body_data = CAR_MODEL_DATA(target_car)->body;
-			combined_half_length = (car_body_data->length + target_car_body_data->length) * 0.5f;
+			target_car_body_data = CAR_DATABASE(target_car)->body;
+			combined_half_length = (car_body_data->dimensions.z + target_car_body_data->dimensions.z) * 0.5f;
 			distance_between_cars = get_track_distance_between_car_and_car_ahead(car_en, target_car);
 			distance_behind = do_not_use_externd_ai_track->length - distance_between_cars;
 			if (distance_behind <= combined_half_length)
@@ -994,7 +978,7 @@ int get_car_inside_chosen_gap(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	if (perceptions->obstacle)
 		lateral_speed = vector_xyz_dot_product_function(&CAR_DATA(perceptions->obstacle)->velocity, &normal);
 	car_offset = get_car_offset_from_centre_line(car_en);
-	half_car_width = CAR_MODEL_DATA(car_en)->body->width * 0.5f;
+	half_car_width = CAR_DATABASE(car_en)->body->dimensions.x * 0.5f;
 	car_min = car_offset - half_car_width;
 	car_max = car_offset + half_car_width;
 	if (car_min >= perceptions->chosen_gap[0] && car_max <= perceptions->chosen_gap[1])

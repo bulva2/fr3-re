@@ -20,6 +20,7 @@
 #include <gp_misc.h>
 #include <replay.h>
 #include <ai_track.h>
+#include <model.h>
 
 #define DRAFTING_TIME 4.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -255,7 +256,7 @@ void drafting_car_drafted(void)
 // FUNCTION: 0x4f20a0
 void update_player_drafting_effect(ENTITY *car)
 {
-	CAR_CONTROL *control;
+	CAR_MODEL *control;
 	ENTITY *driver;
 	int player;
 	int active;

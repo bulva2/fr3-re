@@ -302,7 +302,7 @@ void initialise_car_tyre_grip(ENTITY *car_en)
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
 		int axle = loop < 2 ? 1 : 2;
-		DATABASE_TYRE *tyre = (&((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->front_tyre)[axle - 1];
+		DATABASE_TYRE *tyre = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->tyre[axle];
 
 		if (terrain_type < 2 && terrain_type == TERRAIN_TYPE_OFFROAD)
 			physics->collision_points[loop].wheel_data->magic_grip_number = tyre->offroad_magic_grip_number;
@@ -461,7 +461,7 @@ void pack_car_network_data(NETWORK_VARIABLE *variable)
 	VECTOR position;
 	VECTOR *angular_momentum;
 	ENTITY *car_en = variable->id;
-	CAR_MODEL *control = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
+	CAR_MODEL *control = ((CAR_ENTITY *)car_en->data)->car_model;
 	float total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
 	CAR_NETWORK_DATA *data = variable->data;
 
@@ -530,7 +530,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	network_control->previous[0] = previous->throttle / 255.0f;
 	network_control->previous[1] = previous->steering / 255.0f;
 	network_control->previous[2] = previous->brake / 255.0f;
-	control = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
+	control = ((CAR_ENTITY *)car_en->data)->car_model;
 	instance = ((CAR_ENTITY *)car_en->data)->instance;
 	convert_matrix_to_quaternion(&raw->network_start_rotation, &instance->vp);
 	convert_matrix_to_quaternion(&raw->network_rotation, &rotation);

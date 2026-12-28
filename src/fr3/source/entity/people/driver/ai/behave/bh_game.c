@@ -9,6 +9,7 @@
 #include <gameflow.h>
 #include <ai.h>
 #include <ai_track.h>
+#include <model.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
@@ -116,12 +117,12 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	ENTITY *player_car;
 	float total_interpolant;
 	float increase;
-	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->car_model;
+	CAR_MODEL *control = ((CAR_ENTITY *)car_en->data)->car_model;
 	int result = 0;
 	float distance;
 
 	total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
-	if (control->boost == 0.0f && total_interpolant > 0.0f)
+	if (control->nitro == 0.0f && total_interpolant > 0.0f)
 	{
 		int number_of_boosts = ((CAR_ENTITY *)car_en->data)->number_of_boosts;
 		int near_player;
@@ -149,7 +150,7 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 		player_car = get_nearest_player_car(car_en);
 		if (player_car)
 		{
-			CAR_CONTROL *player_control = ((CAR_ENTITY *)player_car->data)->car_model;
+			CAR_MODEL *player_control = ((CAR_ENTITY *)player_car->data)->car_model;
 			float closeness;
 			float strength;
 
@@ -163,7 +164,7 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 			limit = get_gameflow_number_of_laps() - start;
 			if (((CAR_ENTITY *)car_en->data)->total_interpolant > limit)
 				increase += 1.0f * game_delta_time * strength;
-			if (player_control->boost > 0.0f)
+			if (player_control->nitro > 0.0f)
 				increase += game_delta_time * 0.5f * strength;
 			if (distance > 0.0f && distance < 50.0f)
 			{

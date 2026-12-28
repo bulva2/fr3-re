@@ -2,6 +2,7 @@
    partner sets off when the car has crossed the line. Names are ours, after FR2's other game modes. Original range
    0x4f44d0-0x4f53ed. */
 
+#include <math.h>
 #include <string.h>
 #include <debug.h>
 #include <entity.h>
@@ -219,7 +220,7 @@ void relay_partner_start(ENTITY *sender, ENTITY *target)
 	if (relay_data.next_car[team])
 	{
 		next_car = relay_data.next_car[team];
-		model = (CAR_MODEL *)((CAR_ENTITY *)next_car->data)->car_model;
+		model = ((CAR_ENTITY *)next_car->data)->car_model;
 		model->nitro = -0.5f;
 		relay_data.next_car_on_track[team] = 1;
 		relay_data.time_remaining[team] = relay_data.handover_time_limit;
@@ -393,7 +394,7 @@ void relay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpolant
 	float this_speed;
 	float curvature;
 
-	model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
+	model = ((CAR_ENTITY *)car_en->data)->car_model;
 	distance = speed * 1.5f;
 	next_interpolant = distance / do_not_use_externd_ai_track->length;
 	next_interpolant += interpolant;

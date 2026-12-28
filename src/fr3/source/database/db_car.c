@@ -79,7 +79,7 @@ void initialise_car_database(void)
 					float final_drive_ratio;
 
 					current_car->approximate_top_speed = get_next_file_float(file_ptr);
-					if (!current_car->back_tyre || !current_car->engine || !current_car->setup || !current_car->gearbox)
+					if (!current_car->tyre[2] || !current_car->engine || !current_car->setup || !current_car->gearbox)
 					{
 #line 157 "\fr3\source\database\db_car.c"
 						set_error_location(__FILE__, __LINE__, 0); error_printf("Please put FILE_TAG_CAR_APPROXIMATE_TOP_SPEED after component types (Gearbox, engine, tyre, setup)");
@@ -201,8 +201,8 @@ void initialise_car_database(void)
 					break;
 				case FILE_TAG_CAR_BACK_TYRE_TYPE:
 					get_next_file_word(file_ptr, name, TEXT_ENUM_NAME_LENGTH);
-					current_car->back_tyre = get_database_tyre_data(name);
-					if (!current_car->back_tyre)
+					current_car->tyre[2] = get_database_tyre_data(name);
+					if (!current_car->tyre[2])
 					{
 #line 370 "\fr3\source\database\db_car.c"
 						set_error_location(__FILE__, __LINE__, 0); error_printf("Can't find %s back tyre data", name);
@@ -210,8 +210,8 @@ void initialise_car_database(void)
 					break;
 				case FILE_TAG_CAR_FRONT_TYRE_TYPE:
 					get_next_file_word(file_ptr, name, TEXT_ENUM_NAME_LENGTH);
-					current_car->front_tyre = get_database_tyre_data(name);
-					if (!current_car->front_tyre)
+					current_car->tyre[1] = get_database_tyre_data(name);
+					if (!current_car->tyre[1])
 					{
 #line 385 "\fr3\source\database\db_car.c"
 						set_error_location(__FILE__, __LINE__, 0); error_printf("Can't find %s front tyre data", name);
@@ -282,8 +282,8 @@ void destroy_car_database_element(void *car_data_ptr)
 	car_data->brake = NULL;
 	car_data->engine = NULL;
 	car_data->gearbox = NULL;
-	car_data->front_tyre = NULL;
-	car_data->back_tyre = NULL;
+	car_data->tyre[1] = NULL;
+	car_data->tyre[2] = NULL;
 }
 
 // FUNCTION: 0x51f8a0
@@ -358,7 +358,7 @@ float get_car_database_car_performance(DATABASE_CAR *car_data, int type)
 // FUNCTION: 0x51f990
 float get_car_data_final_drive_ratio_for_given_top_speed(DATABASE_CAR *car_data, float top_speed)
 {
-	DATABASE_TYRE *tyre_data = car_data->back_tyre;
+	DATABASE_TYRE *tyre_data = car_data->tyre[2];
 	DATABASE_ENGINE *engine_data = car_data->engine;
 	DATABASE_SETUP *car_setup_data = car_data->setup;
 	float wheel_circ;
@@ -406,9 +406,9 @@ float calculate_power_for_given_top_speed(DATABASE_CAR *car_data, float top_spee
 	float max_area;
 
 	if (drive_type == DRIVE_TYPE_FRONT_WHEELS)
-		tyre_data = car_data->front_tyre;
+		tyre_data = car_data->tyre[1];
 	else
-		tyre_data = car_data->back_tyre;
+		tyre_data = car_data->tyre[2];
 	wind_force = 0.5f * physics_air_density * (top_speed * top_speed);
 	car_mass = car_data->body->overall_mass;
 	car_mass += car_data->setup->mass.mass;

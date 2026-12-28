@@ -2,19 +2,7 @@
 
 #include <entity.h>
 #include <ent_data.h>
-
-/* As far as it is known. */
-typedef struct
-{
-	char data_0[0x620];
-	VECTOR velocity;
-} CAR_PHYSICS_BODY;
-
-typedef struct CAR_PHYSICS_STRUCT
-{
-	char data_0[0x2c];
-	CAR_PHYSICS_BODY *body;
-} CAR_PHYSICS;
+#include <physics.h>
 
 extern void overload_car_create_functions(void);
 extern void overload_car_destroy_functions(void);
@@ -69,7 +57,7 @@ float get_car_forward_speed(ENTITY *en)
 {
 	CAR_ENTITY *raw = en->data;
 
-	return vector_xyz_dot_product_function(&raw->viewpoint.zv, &raw->physics->body->velocity);
+	return vector_xyz_dot_product_function(&raw->viewpoint.zv, &raw->physics->body_data->acceleration_cm[0]);
 }
 
 // FUNCTION: 0x4df720

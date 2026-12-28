@@ -15,6 +15,7 @@
 #include <translat.h>
 #include <gp_misc.h>
 #include <ai_track.h>
+#include <model.h>
 
 #define MAXIMUM_CARS 10
 #define MAXIMUM_TIME 180.0f
@@ -51,7 +52,6 @@ extern void set_gameflow_race_results_time_remaining(float time);
 extern int get_game_skill_level(void);
 extern void network_car_fade_in_finished(ENTITY *car);
 extern float get_car_offset_from_centre_line(ENTITY *car);
-extern void set_rigid_body_collision_flag(void *model, int enabled);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(ENTITY *en), void *user_variable);
@@ -120,7 +120,7 @@ void initialise_overtake_gameplay(void)
 			ENTITY *driver;
 			int id;
 
-			((CAR_ENTITY *)car->data)->car_model->boost = -0.5f;
+			((CAR_ENTITY *)car->data)->car_model->nitro = -0.5f;
 			driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
 			id = ((DRIVER_ENTITY *)driver->data)->participant_index;
 			distance += overtake_data.start_spacing * track_unit * (loop + 1);
@@ -239,7 +239,7 @@ void overtake_cars_passed(void)
 	{
 		ENTITY *car = overtake_data.cars[position];
 
-		set_rigid_body_collision_flag(*(void **)((CAR_ENTITY *)car->data)->car_model, 0);
+		set_rigid_body_collision_flag(((CAR_ENTITY *)car->data)->car_model->physics, 0);
 		if (overtake_data.number_of_cars_to_overtake - overtake_data.number_of_cars >= overtake_data.number_of_cars_overtaken)
 			assign_object_fader(car, 4, 1.0f, 1.0f, 0.0f, 1.0f, overtake_reposition_car, car);
 		else
@@ -324,7 +324,7 @@ void overtake_reposition_car(ENTITY *car)
 	speed = ((CAR_ENTITY *)leader->data)->speed;
 	gameplay_rolling_reset(leader, car, total_interpolant, interpolant, offset, speed);
 	assign_object_fader(car, 2, 1.0f, 1.0f, 0.0f, 1.0f, network_car_fade_in_finished, car);
-	model = *(void **)((CAR_ENTITY *)car->data)->car_model;
+	model = ((CAR_ENTITY *)car->data)->car_model->physics;
 	set_rigid_body_collision_flag(model, 1);
 	overtake_data.number_of_cars_fading--;
 }

@@ -17,6 +17,7 @@
 #include <gf_extrn.h>
 #include <matrix.h>
 #include <replay.h>
+#include <model.h>
 
 #define REPLAY_POOL 0x3f
 #define REPLAY_PLAYERS 2	/* the session's player cars */
@@ -174,7 +175,7 @@ int start_replay_recording(void)
 	replay->valid_replay = 0;
 	replay->start_of_input_data = replay->pack_data.ptr - replay->pack_data.buffer;
 	for (i = 0; i < get_gameflow_number_of_players(); i++)
-		set_replay_player_controller_type(*((CAR_ENTITY *)((SESSION_ENTITY *)get_session_entity()->data)->player_cars[i]->data)->car_model->physics,
+		set_replay_player_controller_type(((CAR_ENTITY *)((SESSION_ENTITY *)get_session_entity()->data)->player_cars[i]->data)->car_model->physics->id,
 			get_driver_profile_controller_type(i));
 	index = calculate_fixed_frame_rate_index(game_delta_time);
 	add_replay_frame_rate_index(index);
@@ -272,7 +273,7 @@ int get_replay_state(void)
 }
 
 // FUNCTION: 0x524930
-void record_model_user_inputs(CAR_CONTROL *car_model)
+void record_model_user_inputs(CAR_MODEL *car_model)
 {
 	int boost_use;
 
@@ -284,7 +285,7 @@ void record_model_user_inputs(CAR_CONTROL *car_model)
 		int boost_start;
 		int geardown;
 		int hand_brake;
-		int physics_id = *car_model->physics;
+		int physics_id = car_model->physics->id;
 		int clutch;
 		int steer_left;
 		int reverse;
@@ -397,7 +398,7 @@ void add_replay_frame_rate_index(int index)
 }
 
 // FUNCTION: 0x525210
-int replay_model_user_inputs(CAR_CONTROL *car_model)
+int replay_model_user_inputs(CAR_MODEL *car_model)
 {
 	int physics_id;
 	int id;
@@ -417,7 +418,7 @@ int replay_model_user_inputs(CAR_CONTROL *car_model)
 		return 0;
 	if (get_replay_frame_count() <= 0)
 		return 0;
-	physics_id = *car_model->physics;
+	physics_id = car_model->physics->id;
 	id = physics_id;
 	if (unpack_unsigned_data(&replay->pack_data, 1, &overflow))
 	{

@@ -18,6 +18,7 @@
 #include <vector.h>
 #include <gp_misc.h>
 #include <tracklin.h>
+#include <model.h>
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -293,7 +294,7 @@ void raceline_update_boost(ENTITY *car)
 	CAR_ENTITY *raw = car->data;
 	CAR_ENTITY *car_data = car->data;
 	float boost_time = car_data->boost_time;
-	CAR_CONTROL *control = car_data->car_model;
+	CAR_MODEL *control = car_data->car_model;
 
 	if (boost_time != 0.0f)
 	{
@@ -304,13 +305,13 @@ void raceline_update_boost(ENTITY *car)
 		}
 		else
 			raw->boost_sound = update_any_sound(raw->boost_sound, &raw->viewpoint.position, &raw->velocity, 1.0f);
-		control->boost = 2.0f;
+		control->nitro = 2.0f;
 	}
 	else
 	{
 		if (raw->boost_sound)
 			raw->boost_sound = stop_any_sound(raw->boost_sound);
-		control->boost = 0.0f;
+		control->nitro = 0.0f;
 		car_data->update_function = NULL;
 	}
 }

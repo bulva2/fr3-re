@@ -16,6 +16,7 @@
 #include "../../database/surface.h"
 #include <replay.h>
 #include <ai_track.h>
+#include <model.h>
 
 #define NUMBER_OF_CONTROLLERS 2
 #define NUMBER_OF_VIBRATIONS 10
@@ -53,35 +54,6 @@ typedef struct VIBRATION_STRUCT
 
 typedef struct
 {
-	char data_0[0xf8];
-	void *terrain_cache;
-	unsigned char collision;
-	char data_fd[0xb];
-	unsigned char surface;
-	char data_109[3];
-} VIBRATION_WHEEL;
-
-typedef struct
-{
-	char data_0[0xc];
-	ENTITY *en;
-	char data_10[0x8c];
-	VIBRATION_WHEEL *wheels;
-} VIBRATION_CAR_MODEL;
-
-typedef struct
-{
-	VIBRATION_CAR_MODEL *model;
-	char data_4[0xd];
-	signed char gear;
-	char data_12[0x7a];
-	float rpm;
-	char data_90[0x54];
-	float speed;
-} VIBRATION_CAR;
-
-typedef struct
-{
 	char data_0[0x30];
 	float maximum_rpm;
 } VIBRATION_ENGINE;
@@ -98,7 +70,6 @@ extern int get_driver_profile_controller_type(int controller);
 extern int get_gameflow_number_of_players(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern float get_car_offset_from_centre_line(ENTITY *car);
-extern int get_car_model_moving(VIBRATION_CAR *car);
 extern int texture_surface_types[];
 extern ENTITY *get_session_entity(void);
 extern void set_joystick_force(int i, float force);
@@ -410,15 +381,15 @@ void update_surface_vibrations(int number_of_controllers)
 			if (((CAR_ENTITY *)car->data)->control_type == 5)
 			{
 				SURFACE_STRUCT *surface;
-				VIBRATION_CAR *state = (VIBRATION_CAR *)((CAR_ENTITY *)car->data)->car_model;
+				CAR_MODEL *state = (CAR_MODEL *)((CAR_ENTITY *)car->data)->car_model;
 				int wheel;
 
 				for (wheel = 0; wheel < 2; wheel++)
 				{
-					unsigned int texture = get_3d_ground_last_elevation_system_texture(state->model->wheels[wheel].terrain_cache);
+					unsigned int texture = get_3d_ground_last_elevation_system_texture(state->physics->collision_points[wheel].terrain_cache);
 
 					if (!((texture & 0xff) != 0xff && (texture & 0xf00) != 0xf00 && (texture & 0xf000) != 0xf000
-						&& (texture & 0xffff0000) != 0xffff0000) || !state->model->wheels[wheel].collision)
+						&& (texture & 0xffff0000) != 0xffff0000) || !state->physics->collision_points[wheel].terrain_collision)
 						surface_vibrations[i][wheel] = remove_looping_vibration_from_vibration_list(surface_vibrations[i][wheel]);
 					else
 					{
@@ -462,9 +433,9 @@ void update_surface_vibrations(int number_of_controllers)
 }
 
 // FUNCTION: 0x498260
-void update_car_vibrations(VIBRATION_CAR *state)
+void update_car_vibrations(CAR_MODEL *state)
 {
-	int controller = ((DRIVER_ENTITY *)fn_get_entity_parent[state->model->en->type][LIST_TYPE_CAR](state->model->en, LIST_TYPE_CAR)->data)->player_index;
+	int controller = ((DRIVER_ENTITY *)fn_get_entity_parent[state->physics->en->type][LIST_TYPE_CAR](state->physics->en, LIST_TYPE_CAR)->data)->player_index;
 	ENTITY *director;
 	CAR_ENTITY *raw;
 	float rpm;
@@ -473,16 +444,16 @@ void update_car_vibrations(VIBRATION_CAR *state)
 
 	if (controller < 0 || controller >= maximum_local_players)
 		return;
-	director = fn_get_entity_parent[state->model->en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](state->model->en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
+	director = fn_get_entity_parent[state->physics->en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](state->physics->en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 	if (director)
 	{
 		ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 
 		fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
 	}
-	raw = state->model->en->data;
+	raw = state->physics->en->data;
 	rpm = ((VIBRATION_CAR_DATA_208 *)raw->car_data)->engine->maximum_rpm;
-	strength = (state->rpm - rpm * 0.99f) / (rpm * 0.01f);
+	strength = (state->flywheel_rpm - rpm * 0.99f) / (rpm * 0.01f);
 	strength = strength < 0 ? 0 : strength > 1.0f ? 1.0f : strength;
 	if (strength > 0)
 	{
@@ -497,7 +468,7 @@ void update_car_vibrations(VIBRATION_CAR *state)
 	{
 		if (state->gear <= 2)
 		{
-			switch (state->model->wheels[wheel].surface)
+			switch (state->physics->collision_points[wheel].sliding)
 			{
 				case 1:
 				case 2:

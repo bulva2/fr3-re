@@ -12,6 +12,8 @@
 #include <ctrl_db.h>
 #include <entity.h>
 #include <ent_data.h>
+#include <replay.h>
+#include <model.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_PLAYERS 2
@@ -87,52 +89,7 @@ typedef struct
 	CONTROL_BINDING bindings[NUM_USER_DEFINED_BINDINGS];
 } USER_DEFINED_CONTROLS;
 
-/* known members only */
-typedef struct
-{
-	signed char index;
-} CAR_PHYSICS;
-
-typedef struct
-{
-	CAR_PHYSICS *physics;
-	unsigned char unknown_4_0 : 1;
-	unsigned char steer_left : 1;
-	unsigned char steer_right : 1;
-	unsigned char accelerate : 1;
-	unsigned char brake : 1;
-	unsigned char hand_brake : 1;
-	unsigned char clutch : 1;
-	unsigned char gear_up : 1;
-	unsigned char gear_down : 1;
-	unsigned char unknown_5_1 : 1;
-	unsigned char boost_start : 1;
-	unsigned char boost : 1;
-	char unknown_6[0xc];
-	signed char clutch_disabled;
-	char unknown_13;
-	float digital_accelerator_max;
-	float digital_brake_max;
-	float combined_accelerator_brake_position;
-	float digital_accelerator_position;
-	float digital_brake_position;
-	char unknown_28[0x18];
-	float raw_steering_position;
-	float steering_position;
-	char unknown_48[0x6c];
-	float gear_change_timer;
-} CAR_MODEL;
-
-typedef struct
-{
-	char unknown_0[0x200];
-	int controller;
-	char unknown_204[0x94];
-	struct DATABASE_CONTROL_STRUCT *control;
-	char unknown_29c[0x80];
-} CAR_STATE;
-
-extern CAR_STATE car_states[];
+extern PHYSICS_DATA car_states[];
 
 extern void add_to_save_list(void *data, char *name, int size, int driver_profile_index);
 extern int get_current_driver_profile_index(void);
@@ -147,10 +104,6 @@ extern int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT
 extern int get_controller_action(GUID *guid, const char *name, int *index, int *button);
 extern int get_gameflow_number_of_players(void);
 extern void play_application_2d_sound_effect(int sound);
-extern int get_car_model_automatic_gearbox_enabled(CAR_MODEL *car_model);
-extern int get_car_controller_type(ENTITY *en);
-extern float get_model_dpad_steering_input(struct DATABASE_CONTROL_STRUCT *control, float input);
-extern float get_model_joypad_steering_input(struct DATABASE_CONTROL_STRUCT *control, float input);
 extern void reverse_camera_event(EVENT *ev);
 extern void change_camera_event(EVENT *ev);
 extern void ui_back(EVENT *ev);
@@ -161,10 +114,6 @@ extern void ui_left(EVENT *ev);
 extern void ui_right(EVENT *ev);
 extern void ui_analogue_up_down_function(EVENT *ev);
 extern void ui_analogue_left_right_function(EVENT *ev);
-extern void initialise_cheat_system(EVENT *ev);
-extern void deinitialise_cheat_system(EVENT *ev);
-extern void exit_gameloop(EVENT *ev);
-extern void gameflow_pause_race_with_ev(EVENT *ev);
 
 void initialise_application_control_mappings(void);
 void add_control_binding(int mapping, int action, CONTROL_TYPE control_type, int control_item_index, int key);
@@ -264,6 +213,11 @@ void (*boost_stop_function)(ENTITY *car);
 void (*boost_use_function)(ENTITY *car);
 CONTROL_BINDING *control_lists[NUM_CONTROL_MAPPINGS];
 INPUT_EVENT_FUNCTION control_action_functions[NUM_CONTROL_ACTIONS][NUM_EVENT_TYPES];
+
+extern void initialise_cheat_system(EVENT *ev);
+extern void deinitialise_cheat_system(EVENT *ev);
+extern void exit_gameloop(EVENT *ev);
+extern void gameflow_pause_race_with_ev(EVENT *ev);
 
 // FUNCTION: 0x495a30
 void add_user_defined_controls_to_save_list(int driver_profile_index)
@@ -832,7 +786,7 @@ void model_geardown_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_geardown_on(car_model, ev);
@@ -852,7 +806,7 @@ void model_geardown_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_geardown_off(car_model, ev);
@@ -872,7 +826,7 @@ void model_gearup_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_gearup_on(car_model, ev);
@@ -892,7 +846,7 @@ void model_gearup_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_gearup_off(car_model, ev);
@@ -905,7 +859,7 @@ void model_gearup_on(CAR_MODEL *car_model, EVENT *ev)
 {
 	if (car_model && !get_car_model_automatic_gearbox_enabled(car_model))
 	{
-		car_model->gear_up = 1;
+		car_model->inputs |= INPUT_GEARUP;
 		model_clutch_on(car_model, NULL);
 		car_model->gear_change_timer = 0.0f;
 	}
@@ -916,9 +870,9 @@ void model_gearup_off(CAR_MODEL *car_model, EVENT *ev)
 {
 	if (car_model && !get_car_model_automatic_gearbox_enabled(car_model))
 	{
-		if (car_model->gear_up && !car_model->clutch_disabled)
+		if (car_model->inputs & INPUT_GEARUP && !car_model->clutch_disabled)
 		{
-			car_model->gear_up = 0;
+			car_model->inputs &= ~INPUT_GEARUP;
 			model_clutch_off(car_model, NULL);
 		}
 	}
@@ -929,7 +883,7 @@ void model_geardown_on(CAR_MODEL *car_model, EVENT *ev)
 {
 	if (!get_car_model_automatic_gearbox_enabled(car_model))
 	{
-		car_model->gear_down = 1;
+		car_model->inputs |= INPUT_GEARDOWN;
 		model_clutch_on(car_model, NULL);
 		car_model->gear_change_timer = 0.0f;
 	}
@@ -940,9 +894,9 @@ void model_geardown_off(CAR_MODEL *car_model, EVENT *ev)
 {
 	if (!get_car_model_automatic_gearbox_enabled(car_model))
 	{
-		if (car_model->gear_down && !car_model->clutch_disabled)
+		if (car_model->inputs & INPUT_GEARDOWN && !car_model->clutch_disabled)
 		{
-			car_model->gear_down = 0;
+			car_model->inputs &= ~INPUT_GEARDOWN;
 			model_clutch_off(car_model, NULL);
 		}
 	}
@@ -952,14 +906,14 @@ void model_geardown_off(CAR_MODEL *car_model, EVENT *ev)
 void model_clutch_on(CAR_MODEL *car_model, EVENT *ev)
 {
 	if (car_model && !car_model->clutch_disabled)
-		car_model->clutch = 1;
+		car_model->inputs |= INPUT_CLUTCH;
 }
 
 // FUNCTION: 0x496c80
 void model_clutch_off(CAR_MODEL *car_model, EVENT *ev)
 {
 	if (car_model && !car_model->clutch_disabled)
-		car_model->clutch = 0;
+		car_model->inputs &= ~INPUT_CLUTCH;
 }
 
 // FUNCTION: 0x496c90
@@ -974,7 +928,7 @@ void model_joystick_accelerator_brake_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 float value = ev->input_data;
 value *= 2.0f;
 value -= 1.0f;
@@ -1003,7 +957,7 @@ void model_accelerate_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (!get_driver_profile_pressure_sensitive_button_enabled(ev->player_index))
 				ev->input_data = 1.0f;
@@ -1026,7 +980,7 @@ void model_accelerate_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_accelerate_off(car_model, ev);
@@ -1046,7 +1000,7 @@ void model_brake_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (!get_driver_profile_pressure_sensitive_button_enabled(ev->player_index))
 				ev->input_data = 1.0f;
@@ -1069,7 +1023,7 @@ void model_brake_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_brake_off(car_model, ev);
@@ -1089,7 +1043,7 @@ void model_hand_brake_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_hand_brake_on(car_model, ev);
@@ -1109,7 +1063,7 @@ void model_hand_brake_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 				model_hand_brake_off(car_model, ev);
@@ -1134,7 +1088,7 @@ void apply_brake_limits(CAR_MODEL *car_model, float value, float *position)
 // FUNCTION: 0x496fd0
 void model_accelerate_on(CAR_MODEL *car_model, EVENT *ev)
 {
-	car_model->accelerate = 1;
+	car_model->inputs |= INPUT_ACCELERATE;
 	car_model->digital_accelerator_max = (ev->input_data - accelerator_nullzone) / (1.0f - accelerator_deadzone - accelerator_nullzone);
 	car_model->digital_accelerator_max = CLAMP(car_model->digital_accelerator_max, 0.0f, 1.0f);
 }
@@ -1142,9 +1096,9 @@ void model_accelerate_on(CAR_MODEL *car_model, EVENT *ev)
 // FUNCTION: 0x497050
 void model_accelerate_off(CAR_MODEL *car_model, EVENT *ev)
 {
-	if (car_model->accelerate)
+	if (car_model->inputs & INPUT_ACCELERATE)
 	{
-		car_model->accelerate = 0;
+		car_model->inputs &= ~INPUT_ACCELERATE;
 		car_model->digital_accelerator_position = 0.0f;
 	}
 }
@@ -1152,7 +1106,7 @@ void model_accelerate_off(CAR_MODEL *car_model, EVENT *ev)
 // FUNCTION: 0x497070
 void model_brake_on(CAR_MODEL *car_model, EVENT *ev)
 {
-	car_model->brake = 1;
+	car_model->inputs |= INPUT_BRAKE;
 	car_model->digital_brake_max = (ev->input_data - brake_nullzone) / (1.0f - brake_deadzone - brake_nullzone);
 	car_model->digital_brake_max = CLAMP(car_model->digital_brake_max, 0.0f, 1.0f);
 }
@@ -1160,9 +1114,9 @@ void model_brake_on(CAR_MODEL *car_model, EVENT *ev)
 // FUNCTION: 0x4970f0
 void model_brake_off(CAR_MODEL *car_model, EVENT *ev)
 {
-	if (car_model->brake)
+	if (car_model->inputs & INPUT_BRAKE)
 	{
-		car_model->brake = 0;
+		car_model->inputs &= ~INPUT_BRAKE;
 		car_model->digital_brake_position = 0.0f;
 	}
 }
@@ -1172,7 +1126,7 @@ void model_hand_brake_on(CAR_MODEL *car_model, EVENT *ev)
 {
 	if (car_model)
 	{
-		car_model->hand_brake = 1;
+		car_model->inputs |= INPUT_HAND_BRAKE;
 		model_clutch_on(car_model, NULL);
 	}
 }
@@ -1180,9 +1134,9 @@ void model_hand_brake_on(CAR_MODEL *car_model, EVENT *ev)
 // FUNCTION: 0x497120
 void model_hand_brake_off(CAR_MODEL *car_model, EVENT *ev)
 {
-	if (car_model->hand_brake && !car_model->clutch_disabled)
+	if (car_model->inputs & INPUT_HAND_BRAKE && !car_model->clutch_disabled)
 	{
-		car_model->hand_brake = 0;
+		car_model->inputs &= ~INPUT_HAND_BRAKE;
 		model_clutch_off(car_model, NULL);
 	}
 }
@@ -1199,9 +1153,9 @@ void model_boost_start_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
-			car_model->boost_start = 1;
+			car_model->inputs |= INPUT_BOOST_START;
 		}
 	}
 }
@@ -1218,10 +1172,10 @@ void model_boost_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
-			car_model->boost_start = 0;
-			car_model->boost = 0;
+			car_model->inputs &= ~INPUT_BOOST_START;
+			car_model->inputs &= ~INPUT_BOOST_USE;
 		}
 	}
 }
@@ -1238,10 +1192,10 @@ void model_boost_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
-			car_model->boost_start = 0;
-			car_model->boost = 1;
+			car_model->inputs &= ~INPUT_BOOST_START;
+			car_model->inputs |= INPUT_BOOST_USE;
 		}
 	}
 }
@@ -1279,7 +1233,7 @@ void model_joystick_steering_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 			{
@@ -1318,7 +1272,7 @@ void model_steer_left_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 			{
@@ -1344,7 +1298,7 @@ void model_steer_left_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 			{
@@ -1367,7 +1321,7 @@ void model_steer_right_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 			{
@@ -1393,7 +1347,7 @@ void model_steer_right_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *car_model = raw->car_model;
 
 			if (car_model)
 			{
@@ -1411,11 +1365,11 @@ int controller_type;
 float desired_steering;
 float deadzone;
 float steering_position;
-CAR_STATE *physics_data;
+PHYSICS_DATA *physics_data;
 float steering;
 float maximum;
 
-physics_data = CAR_STATE_PTR(car_model->physics->index);
+physics_data = CAR_STATE_PTR(car_model->physics->id);
 controller_type = get_driver_profile_controller_type(physics_data->controller);
 deadzone = joypad_steering_deadzone;
 steering_position = ev->input_data;
@@ -1429,7 +1383,7 @@ desired_steering = (steering_position + deadzone) / (maximum - deadzone);
 else
 desired_steering = 0.0f;
 desired_steering = CLAMP(desired_steering, -1.0f, 1.0f);
-steering = get_model_joypad_steering_input(physics_data->control, desired_steering);
+steering = get_model_joypad_steering_input(physics_data->control_data, desired_steering);
 steering_position = CLAMP(steering, -1.0f, 1.0f);
 car_model->steering_position = steering_position;
 }
@@ -1444,9 +1398,9 @@ float upper1;
 float steering;
 float deadzone;
 float desired_steering;
-CAR_STATE *physics_data;
+PHYSICS_DATA *physics_data;
 
-physics_data = CAR_STATE_PTR(car_model->physics->index);
+physics_data = CAR_STATE_PTR(car_model->physics->id);
 controller_type = get_driver_profile_controller_type(physics_data->controller);
 deadzone = wheel_steering_deadzone;
 steering_position = ev->input_data;
@@ -1476,22 +1430,22 @@ car_model->steering_position = steering;
 // FUNCTION: 0x4976d0
 void model_steer_left_on(CAR_MODEL *car_model, EVENT *ev)
 {
-	CAR_STATE *physics_data;
+	PHYSICS_DATA *physics_data;
 
-	car_model->steer_left = 1;
+	car_model->inputs |= INPUT_LEFT;
 	car_model->steering_position = -((ev->input_data - dpad_steering_deadzone) / (dpad_steering_maximum - dpad_steering_deadzone));
 	car_model->steering_position = CLAMP(car_model->steering_position, -1.0f, 0.0f);
-	physics_data = CAR_STATE_PTR(car_model->physics->index);
-	car_model->steering_position = get_model_dpad_steering_input(physics_data->control, car_model->steering_position);
+	physics_data = CAR_STATE_PTR(car_model->physics->id);
+	car_model->steering_position = get_model_dpad_steering_input(physics_data->control_data, car_model->steering_position);
 	car_model->steering_position = CLAMP(car_model->steering_position, -1.0f, 0.0f);
 }
 
 // FUNCTION: 0x4977b0
 void model_steer_left_off(CAR_MODEL *car_model, EVENT *ev)
 {
-	if (car_model->steer_left)
+	if (car_model->inputs & INPUT_LEFT)
 	{
-		car_model->steer_left = 0;
+		car_model->inputs &= ~INPUT_LEFT;
 		car_model->steering_position = 0.0f;
 	}
 }
@@ -1499,22 +1453,22 @@ void model_steer_left_off(CAR_MODEL *car_model, EVENT *ev)
 // FUNCTION: 0x4977d0
 void model_steer_right_on(CAR_MODEL *car_model, EVENT *ev)
 {
-	CAR_STATE *physics_data;
+	PHYSICS_DATA *physics_data;
 
-	car_model->steer_right = 1;
+	car_model->inputs |= INPUT_RIGHT;
 	car_model->steering_position = (ev->input_data - dpad_steering_deadzone) / (dpad_steering_maximum - dpad_steering_deadzone);
 	car_model->steering_position = CLAMP(car_model->steering_position, 0.0f, 1.0f);
-	physics_data = CAR_STATE_PTR(car_model->physics->index);
-	car_model->steering_position = get_model_dpad_steering_input(physics_data->control, car_model->steering_position);
+	physics_data = CAR_STATE_PTR(car_model->physics->id);
+	car_model->steering_position = get_model_dpad_steering_input(physics_data->control_data, car_model->steering_position);
 	car_model->steering_position = CLAMP(car_model->steering_position, 0.0f, 1.0f);
 }
 
 // FUNCTION: 0x4978b0
 void model_steer_right_off(CAR_MODEL *car_model, EVENT *ev)
 {
-	if (car_model->steer_right)
+	if (car_model->inputs & INPUT_RIGHT)
 	{
-		car_model->steer_right = 0;
+		car_model->inputs &= ~INPUT_RIGHT;
 		car_model->steering_position = 0.0f;
 	}
 }

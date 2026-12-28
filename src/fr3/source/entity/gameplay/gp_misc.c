@@ -174,7 +174,7 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 
 	instance->visible = 1;
 	((CAR_ENTITY *)car_en->data)->control_type = 1;
-	set_rigid_body_active(((CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model)->physics, 1);
+	set_rigid_body_active((((CAR_ENTITY *)car_en->data)->car_model)->physics, 1);
 	((CAR_ENTITY *)car_en->data)->finished_flag = 0;
 	if (fade)
 		assign_object_fader(car_en, 2, 2.0f, 1.0f, 0.0f, translucency, NULL, NULL);
@@ -190,7 +190,7 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 // FUNCTION: 0x4f0ca0
 void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 {
-	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
+	CAR_MODEL *model = ((CAR_ENTITY *)car_en->data)->car_model;
 	OBJECT_3D_INSTANCE *instance;
 	int control_type;
 
@@ -235,7 +235,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 void gameplay_park_car(void *ptr)
 {
 	ENTITY *car_en = ptr;
-	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
+	CAR_MODEL *model = ((CAR_ENTITY *)car_en->data)->car_model;
 	int control_type;
 
 	set_rigid_body_active(model->physics, 0);
@@ -440,7 +440,7 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 
 	while (car_en)
 	{
-		CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
+		CAR_MODEL *model = ((CAR_ENTITY *)car_en->data)->car_model;
 		ENTITY *driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 
 		if (((DRIVER_ENTITY *)driver->data)->participant_index == participant_id)
@@ -505,7 +505,7 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	float curvature;
 	VECTOR tangent;
 
-	model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
+	model = ((CAR_ENTITY *)car_en->data)->car_model;
 	distance = speed * 1.5f;
 	next_interpolant = distance / do_not_use_externd_ai_track->length;
 	next_interpolant += interpolant;

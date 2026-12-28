@@ -22,6 +22,7 @@
 #include "../database/car_parts.h"
 #include "../database/db_car.h"
 #include "../database/surface.h"
+#include <model.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -46,7 +47,6 @@
 /* index into the setup's and the tyre pairs: 1 front, 2 rear */
 #define AXEL_TYPE(wheel) ((wheel) < 2 ? 1 : 2)
 #define SETUP(pair, axel) (((float *)&(pair))[axel])
-#define CAR_TYRES(car) ((DATABASE_TYRE **)&(car)->unknown)
 
 #define VECTOR_SET(v, a, b, c, d) ((v).x = (a), (v).y = (b), (v).z = (c), (v).w = (d))
 #define VECTOR_COPY(v, a) ((v).x = (a).x, (v).y = (a).y, (v).z = (a).z, (v).w = (a).w)
@@ -108,15 +108,6 @@ typedef struct DATABASE_MATERIAL_STRUCT
 	float mass_scaling_factor;
 } DATABASE_MATERIAL;
 
-/* what CAR_ENTITY.data_c0 points to, see model.c; known members only */
-typedef struct
-{
-	char data_0[0x74];
-	float nitro;
-	char data_78[0x85];
-	unsigned char slide : 1;
-} CAR_MODEL;
-
 extern char *car_hub_names[];
 extern float track_wetness_scale;
 extern float number_of_terrain_checks;						/* phy_coll.c: the time its last step took, ... */
@@ -150,7 +141,6 @@ extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
 extern void set_game_delta_time(float time);
 extern int get_gameflow_race_state(void);					/* the race's state */
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);	/* the race's track */
-extern void update_car_model(int iteration);
 extern void add_joystick_force(int controller, float force);
 extern void memory_stub_2(int controller);
 extern void initialise_physics_constraints(void);
@@ -657,7 +647,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 	{
 		VIEWPOINT *viewpoint;
 
-		((CAR_ENTITY *)en->data)->physics = (struct CAR_PHYSICS_STRUCT *)rb;
+		((CAR_ENTITY *)en->data)->physics = rb;
 		viewpoint = &((CAR_ENTITY *)en->data)->viewpoint;
 		pos = viewpoint->position;
 		copy_matrix(&attitude, viewpoint);
@@ -1255,7 +1245,7 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		axel_type = AXEL_TYPE(wheel_loop);
-		car_states[physics_id].tyre_data[wheel_loop] = CAR_TYRES((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)[axel_type];
+		car_states[physics_id].tyre_data[wheel_loop] = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->tyre[axel_type];
 	}
 	car_states[physics_id].point_mass_list = get_database_body_point_mass_list(body_data);
 	car_states[physics_id].collision_sphere_list = get_database_body_collision_sphere_list(body_data);
@@ -1337,7 +1327,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 		CAR_ENTITY *raw;
 
 		raw = rb->en->data;
-		car_model = (CAR_MODEL *)raw->car_model;
+		car_model = raw->car_model;
 		speed = raw->speed;
 		normalised_speed = speed / physics_max_damping_speed;
 		speed_factor = CLAMP(normalised_speed, 0.0f, 1.0f);
@@ -1948,7 +1938,7 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		{
 			CAR_ENTITY *raw = rb->en->data;
 
-			if (((CAR_MODEL *)raw->car_model)->nitro > 0.0f)
+			if (raw->car_model->nitro > 0.0f)
 			{
 				z_fmax *= 2.0f;
 				x_fmax *= 1.25f;

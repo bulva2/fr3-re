@@ -2268,7 +2268,7 @@ void play_wall_collision_effects(RIGID_BODY *rb, VECTOR collision_point, VECTOR 
 	float force;
 	float speed;
 	CAR_STATE *rb_data;
-	struct CAR_CONTROL_STRUCT *car_model;
+	struct CAR_MODEL_STRUCT *car_model;
 	float volume;
 
 	if (rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)rb->en->data)->control_type == CONTROL_TYPE_PLAYER)

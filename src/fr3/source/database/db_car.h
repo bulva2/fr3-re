@@ -44,9 +44,7 @@ typedef struct DATABASE_CAR_STRUCT
 	struct DATABASE_CONTROL_STRUCT *control;
 	DATABASE_ENGINE *engine;
 	DATABASE_GEARBOX *gearbox;
-	int unknown;
-	DATABASE_TYRE *front_tyre;
-	DATABASE_TYRE *back_tyre;
+	DATABASE_TYRE *tyre[3];			/* 1 front, 2 back */
 } DATABASE_CAR_STRUCT;
 
 typedef DATABASE_CAR_STRUCT DATABASE_CAR;

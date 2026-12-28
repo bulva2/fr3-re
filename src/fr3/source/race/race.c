@@ -1129,7 +1129,7 @@ void initialise_race_super_starts(void)
 
 		if (control_type != CAR_CONTROL_TYPE_PLAYER_ACTIVE && control_type != CAR_CONTROL_TYPE_PLAYER_INACTIVE)
 		{
-			CAR_MODEL *model = (CAR_MODEL *)raw->car_model;
+			CAR_MODEL *model = raw->car_model;
 
 			if (number_of_slow_starts > 0)
 			{

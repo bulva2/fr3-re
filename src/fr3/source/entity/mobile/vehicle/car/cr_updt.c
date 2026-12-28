@@ -349,7 +349,7 @@ void update_car_boost_strength(ENTITY *car_en)
 void update_car_boost_flames(ENTITY *car_en)
 {
 	CAR_ENTITY *raw = car_en->data;
-	CAR_MODEL *control = (CAR_MODEL *)raw->car_model;
+	CAR_MODEL *control = raw->car_model;
 	VECTOR position;
 	RGB_COLOUR start_colour;
 	VECTOR velocity;
@@ -440,7 +440,7 @@ void update_network_car_steering(ENTITY *car_en)
 			result = value > 1.0f ? 1.0f : value;
 		steering = result;
 	}
-	((CAR_MODEL *)raw->car_model)->steering_position = steering;
+	(raw->car_model)->steering_position = steering;
 }
 
 // FUNCTION: 0x4e0b40
@@ -461,7 +461,7 @@ void update_network_car_brake(ENTITY *car_en)
 	else
 		interpolant = (get_network_race_time() - latest) / time_length;
 	value = latest + (latest - previous) * interpolant;
-	((CAR_MODEL *)raw->car_model)->accelerator_position = CLAMP(value, 0.0f, 1.0f);
+	(raw->car_model)->accelerator_position = CLAMP(value, 0.0f, 1.0f);
 }
 
 // FUNCTION: 0x4e0bf0
@@ -482,7 +482,7 @@ void update_network_car_accelerator(ENTITY *car_en)
 	else
 		interpolant = (get_network_race_time() - latest) / time_length;
 	value = latest + (latest - previous) * interpolant;
-	((CAR_MODEL *)raw->car_model)->brake_position = CLAMP(value, 0.0f, 1.0f);
+	(raw->car_model)->brake_position = CLAMP(value, 0.0f, 1.0f);
 }
 
 /* stops a car whose machine is silent, and fades it out */

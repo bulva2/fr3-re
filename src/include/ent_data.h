@@ -106,26 +106,8 @@ typedef struct
 	unsigned char data_170 : 1;
 } CAMERA_ENTITY;
 
-typedef struct CAR_CONTROL_STRUCT
-{
-	signed char *physics;					/* a RIGID_BODY, which starts with its number */
-	unsigned char data_4_0 : 7;
-	unsigned char gear_up : 1;
-	char data_5[0x8];
-	unsigned char quantized_accelerator_position;
-	unsigned char quantized_brake_position;
-	char data_f[0x2];
-	unsigned char gear;
-	unsigned char clutch_disabled;
-	signed char quantized_steering_position;
-	char data_14[0x24];
-	float hand_brake_position;
-	char data_3c[0x38];
-	float boost;
-	char data_78[0x6c];
-	float speed;
-	float slip_streaming_effect;
-} CAR_CONTROL;
+typedef struct CAR_MODEL_STRUCT CAR_MODEL;		/* model.h */
+struct RIGID_BODY_STRUCT;						/* physics.h */
 
 /* The parts of one wheel in a car's 3D object: lists of its sub objects. */
 typedef struct
@@ -168,7 +150,7 @@ typedef struct
 	float previous_total_interpolant;
 	float previous_interpolant;
 	float translucency;
-	struct CAR_PHYSICS_STRUCT *physics;
+	struct RIGID_BODY_STRUCT *physics;
 	int data_7c;
 	unsigned int visibility_flags;
 	int data_84;
@@ -177,7 +159,7 @@ typedef struct
 	LIST_LINK director_subject_history_link;
 	LIST_LINK session_car_link;
 	LIST_LINK car_link;
-	struct CAR_CONTROL_STRUCT *car_model;
+	CAR_MODEL *car_model;
 	void *instance;
 	int object_id;
 	void (*update_function)(ENTITY *car);

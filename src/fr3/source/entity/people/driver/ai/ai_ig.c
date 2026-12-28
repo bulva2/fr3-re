@@ -10,14 +10,7 @@
 #include <gameflow.h>
 #include <ai.h>
 #include <ai_track.h>
-
-/* Known members only. */
-typedef struct CAR_PHYSICS_STRUCT
-{
-	char data_0[0x20];
-	int contacts;							/* bit 1, and bits 2 and 6 (0x44): what they stand for isn't known */
-	float data_24;
-} CAR_PHYSICS;
+#include <model.h>
 
 extern ENTITY *get_session_entity(void);
 extern int get_session_race_marshall_allowed(ENTITY *session);
@@ -49,17 +42,17 @@ void ai_generate_race_marshall_intention(ENTITY *car_en, AI_PERCEPTION *percepti
 void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
 	ENTITY *driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
-	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->car_model;
+	CAR_MODEL *control = ((CAR_ENTITY *)car_en->data)->car_model;
 	int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
 	int contacts;
-	CAR_PHYSICS *physics;
+	RIGID_BODY *physics;
 
 	perceptions->direction_dp = bh_calc_direction_dp(car_en);
 	perceptions->offset_from_centre_line = get_car_offset_from_centre_line(car_en);
 	perceptions->half_track_width = do_not_use_externd_ai_track->widths[vertex] * 0.5f;
 	action->intention_stage = AI_INTENTION_STAGE_RACING;
 	physics = ((CAR_ENTITY *)car_en->data)->physics;
-	contacts = physics->contacts;
+	contacts = physics->collision_type;
 	if ((contacts & 2) && (contacts & 0x44))
 		;
 	else
@@ -67,7 +60,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 		if (((CAR_ENTITY *)car_en->data)->behaviour_type != AI_BEHAVIOUR_TYPE_REVERSE)
 		{
 			if (((CAR_ENTITY *)car_en->data)->speed < 20.0f && (contacts & 2) && (perceptions->direction_dp <= 0.0f
-				|| (perceptions->direction_dp > 0.0f && (float)fabs(physics->data_24) > 0.707f)))
+				|| (perceptions->direction_dp > 0.0f && (float)fabs(physics->collision_dot_product) > 0.707f)))
 			{
 				((DRIVER_ENTITY *)driver->data)->reverse_time = 10.0f;
 				behave_reverse(car_en, perceptions, action);

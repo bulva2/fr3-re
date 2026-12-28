@@ -4,58 +4,22 @@
 
 #include <debug.h>
 #include <replay.h>
+#include <model.h>
+#include <ent_data.h>
 
 #define REPLAY_SAMPLE_TIME (1.0f / 9999.0f)
 
-/* the car model's control part: the same object as replay.c's CAR_CONTROL */
-typedef struct
-{
-	int unknown_0[0x47];
-	int state;
-} INPUT_DRIVER_DATA;
-
-typedef struct
-{
-	int type;
-	INPUT_DRIVER_DATA *data;
-} INPUT_ENTITY;
-
-typedef struct
-{
-	signed char physics_id;
-	char unknown_1[0xb];
-	INPUT_ENTITY *entity;
-} INPUT_PHYSICS_DATA;
-
-typedef struct
-{
-	INPUT_PHYSICS_DATA *physics_data;
-	int inputs;
-	char unknown_8[5];
-	unsigned char accelerator;
-	unsigned char brake;
-	char unknown_f[4];
-	signed char steering;
-	char unknown_14[0x14];
-	float separate_accelerator_position;
-	float separate_brake_position;
-	float accelerator_position;
-	float brake_position;
-	char unknown_38[0xc];
-	float steering_position;
-} CAR_MODEL_INPUT;
-
 extern float rigid_body_delta_time;
 extern float time_acceleration;
-extern void record_model_user_inputs(CAR_MODEL_INPUT *car_model);
-extern void replay_model_user_inputs(CAR_MODEL_INPUT *car_model);
+extern void record_model_user_inputs(CAR_MODEL *car_model);
+extern void replay_model_user_inputs(CAR_MODEL *car_model);
 
-void set_model_user_unquantized_inputs(CAR_MODEL_INPUT *car_model, int set_separates);
+void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int set_separates);
 
 // FUNCTION: 0x5144e0
-void record_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
+void record_quantized_model_user_inputs(CAR_MODEL *car_model)
 {
-	int physics_id = car_model->physics_data->physics_id;
+	int physics_id = car_model->physics->id;
 
 	suppress_debug_log_timing_info(1);
 	if (replay->car_data[physics_id].timer <= 0.0f)
@@ -63,20 +27,20 @@ void record_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 		replay->car_data[physics_id].timer = REPLAY_SAMPLE_TIME;
 		if (replay->replay_mode != REPLAY_REPLAYING)
 		{
-			if (car_model->physics_data->entity->data->state != 1 && car_model->physics_data->entity->data->state != 2)
+			if (((CAR_ENTITY *)car_model->physics->en->data)->control_type != 1 && ((CAR_ENTITY *)car_model->physics->en->data)->control_type != 2)
 			{
 				float accelerator_position = car_model->accelerator_position;
 				float brake_position;
 				float steering_position;
 
 				accelerator_position *= 255.0f;
-				car_model->accelerator = (int)(accelerator_position + 0.5f);
+				car_model->quantized_accelerator_position = (int)(accelerator_position + 0.5f);
 				brake_position = car_model->brake_position;
 				brake_position *= 255.0f;
-				car_model->brake = (int)(brake_position + 0.5f);
+				car_model->quantized_brake_position = (int)(brake_position + 0.5f);
 				steering_position = car_model->steering_position;
 				steering_position *= 127.0f;
-				car_model->steering = (int)(steering_position + (car_model->steering_position >= 0.0f ? 1.0f : -1.0f) * 0.5f);
+				car_model->quantized_steering_position = (int)(steering_position + (car_model->steering_position >= 0.0f ? 1.0f : -1.0f) * 0.5f);
 				record_model_user_inputs(car_model);
 				set_model_user_unquantized_inputs(car_model, 0);
 			}
@@ -87,16 +51,16 @@ void record_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 }
 
 // FUNCTION: 0x514630
-void playback_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
+void playback_quantized_model_user_inputs(CAR_MODEL *car_model)
 {
-	int physics_id = car_model->physics_data->physics_id;
+	int physics_id = car_model->physics->id;
 
 	suppress_debug_log_timing_info(1);
 	if (replay->car_data[physics_id].timer <= 0.0f)
 	{
 		replay->car_data[physics_id].timer = REPLAY_SAMPLE_TIME;
-		if (replay->replay_mode == REPLAY_REPLAYING && car_model->physics_data->entity->data->state != 1
-			&& car_model->physics_data->entity->data->state != 2)
+		if (replay->replay_mode == REPLAY_REPLAYING && ((CAR_ENTITY *)car_model->physics->en->data)->control_type != 1
+			&& ((CAR_ENTITY *)car_model->physics->en->data)->control_type != 2)
 		{
 			replay_model_user_inputs(car_model);
 			set_model_user_unquantized_inputs(car_model, 1);
@@ -109,21 +73,21 @@ void playback_quantized_model_user_inputs(CAR_MODEL_INPUT *car_model)
 }
 
 // FUNCTION: 0x514700
-void set_model_user_unquantized_inputs(CAR_MODEL_INPUT *car_model, int set_separates)
+void set_model_user_unquantized_inputs(CAR_MODEL *car_model, int set_separates)
 {
 	float signed_resolution = 127.0f;
 	float unsigned_resolution = 1.0f / 255.0f;
-	short accelerator = car_model->accelerator;
-	short brake = car_model->brake;
-	short steering = car_model->steering;
+	short accelerator = car_model->quantized_accelerator_position;
+	short brake = car_model->quantized_brake_position;
+	short steering = car_model->quantized_steering_position;
 	float accelerator_position = accelerator * unsigned_resolution;
 	float brake_position = brake * unsigned_resolution;
 
 	car_model->steering_position = steering / signed_resolution;
 	if (set_separates)
 	{
-		car_model->separate_accelerator_position = accelerator_position;
-		car_model->separate_brake_position = brake_position;
+		car_model->seperate_accelerator_position = accelerator_position;
+		car_model->seperate_brake_position = brake_position;
 	}
 	else
 	{

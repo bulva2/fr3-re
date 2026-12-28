@@ -74,7 +74,7 @@ typedef struct CAR_MODEL_STRUCT
 	float gearbox_current_gearing;
 	float gear_change_timer;
 	float brake_resistance;
-	float braking_force[NUMBER_OF_WHEELS];
+	float brake_force[NUMBER_OF_WHEELS];
 	float wheel_heading;
 	float wheel_resistance;
 	float wheel_torque[NUMBER_OF_WHEELS];

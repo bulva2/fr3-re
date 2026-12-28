@@ -187,7 +187,7 @@ typedef struct
 	VECTOR acceleration_cm;						/* 0x1a0 */
 } SIMPLE_BODY_DATA;								/* 0x1b0 */
 
-typedef struct
+typedef struct RIGID_BODY_STRUCT
 {
 	signed char id;								/* 0x00, index into car_states */
 	unsigned char type;							/* 0x01, RIGID_BODY_TYPE */

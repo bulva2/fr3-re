@@ -22,6 +22,7 @@
 #include "../fr3/source/database/db_crsnd.h"
 #include "../fr3/source/database/db_tyre.h"
 #include "../fr3/source/database/surface.h"
+#include <model.h>
 
 #define GAME_POOL_SOUND 0x43
 #define MAXIMUM_SOUND_PLAYERS 2
@@ -124,54 +125,7 @@ typedef struct
 	char data_8[0x14];
 } CAR_WHEEL_OBJECTS;
 
-/* the car model of model.c; known members only */
-typedef struct
-{
-	char data_0[0xd4];
-	float lateral_slip;
-	float longitudinal_slip;
-} CAR_WHEEL;
-
-typedef struct
-{
-	char data_0[0xfc];
-	unsigned char contact;
-	CAR_WHEEL *wheel;
-	char data_104[2];
-	unsigned char surface_type;
-	char data_107[5];
-} CAR_WHEEL_POINT;
-
-typedef struct
-{
-	char data_0[0x9c];
-	CAR_WHEEL_POINT *wheels;
-} CAR_PHYSICS;
-
-typedef struct
-{
-	CAR_PHYSICS *physics;
-	char data_4[0xd];
-	signed char gear;
-	char data_12[0x1e];
-	float accelerator_position;
-	float brake_position;
-	float hand_brake_position;
-	char data_3c[0x1c];
-	float turbo_rpm;
-	char data_5c[4];
-	float turbo_pressure;
-	char data_64[0x30];
-	float engine_load;
-	char data_98[0x14];
-	float gearbox_rpm;
-	char data_b0[0x34];
-	float speed;
-	float slip_streaming_effect;
-} CAR_MODEL;
-
 extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
-extern int get_car_model_moving(CAR_MODEL *car_model);
 
 SURFACE_SOUND *get_surface_sound(int surface_type);
 void update_car_tyre_sounds(CAR_SOUND *sound);
@@ -532,7 +486,7 @@ void update_car_sounds(void)
 		position = &raw->viewpoint.position;
 		velocity = &raw->velocity;
 		instance = raw->instance;
-		car_model = (CAR_MODEL *)raw->car_model;
+		car_model = raw->car_model;
 		engine_data = ((DATABASE_CAR *)raw->car_data)->engine;
 		car_setup_data = ((DATABASE_CAR *)raw->car_data)->setup;
 		set_linked_list_system_allowed_to_traverse_flag(1);
@@ -724,8 +678,8 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 
 	car_en = sound->car_en;
 	raw = car_en->data;
-	car_model = (CAR_MODEL *)raw->car_model;
-	tyre_data = ((DATABASE_CAR *)raw->car_data)->front_tyre;
+	car_model = raw->car_model;
+	tyre_data = ((DATABASE_CAR *)raw->car_data)->tyre[1];
 	instance = raw->instance;
 	position = &raw->viewpoint.position;
 	viewpoint = &raw->viewpoint;
@@ -779,18 +733,18 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 			wheel_positions[wheel_loop].w = WHEEL_HUB(raw, wheel_loop)->position.w;
 			multiply_3d_matrix_vector(&wheel_positions[wheel_loop], viewpoint, &wheel_positions[wheel_loop]);
 			slip = 0.0f;
-			if (car_model->physics->wheels[wheel_loop].contact)
+			if (car_model->physics->collision_points[wheel_loop].terrain_collision)
 			{
 				float longitudinal_slip;
 
 				if (car_model->accelerator_position > 0.0f || car_model->brake_position > 0.0f || car_model->hand_brake_position > 0.0f)
-					longitudinal_slip = car_model->physics->wheels[wheel_loop].wheel->longitudinal_slip / 100.0f;
+					longitudinal_slip = car_model->physics->collision_points[wheel_loop].wheel_data->slip_ratio / 100.0f;
 				else
 					longitudinal_slip = 0.0f;
-				slip = MAX(slip, car_model->physics->wheels[wheel_loop].wheel->lateral_slip);
+				slip = MAX(slip, car_model->physics->collision_points[wheel_loop].wheel_data->slip_angle);
 				slip = MAX(slip, longitudinal_slip);
 				slip = CLAMP(slip, 0.0f, 1.0f);
-				surface_type = car_model->physics->wheels[wheel_loop].surface_type;
+				surface_type = car_model->physics->collision_points[wheel_loop].surface_type;
 			}
 			slip_rate = slip * 6000.0f;
 			for (type = TYRE_SAMPLE_TYPE_INVALID + 1; type < NUM_TYRE_SAMPLE_TYPES; type++)

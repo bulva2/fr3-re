@@ -223,7 +223,7 @@ void animate_car_object(ENTITY *car_en, float time)
 	{
 		axel_loop = wheel_loop < 2 ? 1 : 2;
 		car_data = CAR_DATABASE_DATA(car_en);
-		tyre_data = ((DATABASE_TYRE **)&car_data->unknown)[axel_loop];
+		tyre_data = car_data->tyre[axel_loop];
 		delta_angle[wheel_loop] = physics_data->wheel_rpm[wheel_loop];
 		delta_angle[wheel_loop] *= factor;
 		wheel_heading[wheel_loop] = physics_data->wheel_heading[wheel_loop];
@@ -239,7 +239,7 @@ void animate_car_object(ENTITY *car_en, float time)
 	{
 		animate_hubs(car_en, wheel_loop, wheel_heading[wheel_loop], wheel_spacing[wheel_loop], wheel_camber[wheel_loop],
 			position[wheel_loop]);
-		*(int *)&wheel_rpm = *(int *)&((CAR_MODEL *)raw->car_model)->physics->collision_points[wheel_loop].wheel_data->rpm;
+		*(int *)&wheel_rpm = *(int *)&(raw->car_model)->physics->collision_points[wheel_loop].wheel_data->rpm;
 		wheel_moving_state = (float)fabs(wheel_rpm) <= 200.0f;
 		brake_temp[wheel_loop] = CLAMP(brake_temp[wheel_loop], 0.0f, 1.0f);
 		animate_wheels(car_en, wheel_loop, delta_angle[wheel_loop], wheel_moving_state, wheel_heading[wheel_loop], brake_temp[wheel_loop]);
@@ -250,7 +250,7 @@ void animate_car_object(ENTITY *car_en, float time)
 			if (axel_loop)
 			{
 				car_data = CAR_DATABASE_DATA(car_en);
-				tyre_data = ((DATABASE_TYRE **)&car_data->unknown)[axel_loop];
+				tyre_data = car_data->tyre[axel_loop];
 			}
 			animate_suspension(car_en, wheel_loop, wheel_heading[wheel_loop], wheel_camber[wheel_loop], position[wheel_loop],
 				tyre_data);
@@ -278,7 +278,7 @@ void animate_spoiler(ENTITY *car_en, float time)
 	float pitch;
 
 	raw = car_en->data;
-	control = (CAR_MODEL *)raw->car_model;
+	control = raw->car_model;
 	speed = raw->speed;
 	if (speed > 25.0f && control->gear > 0)
 		target_pitch = 0.5f;
@@ -426,7 +426,7 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 	reverse_lights_flag = 0;
 	car_raw = en->data;
 	brake_flag = car_raw->brake_lights_on;
-	car_model = (CAR_MODEL *)car_raw->car_model;
+	car_model = car_raw->car_model;
 	if (car_model->gear == -1 || (car_model->hand_brake_position > 0.0f && car_model->brake_position == 0.0f))
 		brake_flag = 0;
 	if (brake_flag)
@@ -436,7 +436,7 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 		car_raw->brake_light_strength -= time * 6.5f;
 		car_raw->brake_light_strength = CLAMP(car_raw->brake_light_strength, 0.0f, 1.0f);
 	}
-	if (((CAR_MODEL *)car_raw->car_model)->gear == -1)
+	if ((car_raw->car_model)->gear == -1)
 		reverse_lights_flag = 1;
 	for (depth = 0; depth < car_raw->brake_lights_on_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->brake_lights_on_list)[depth]->visible = brake_flag;
@@ -467,7 +467,7 @@ void animate_exhaust_emitter(ENTITY *car_en)
 	VIEWPOINT model_exhaust_matrix;
 
 	car_raw = car_en->data;
-	car_model = (CAR_MODEL *)car_raw->car_model;
+	car_model = car_raw->car_model;
 	if (car_model->physics->active_flag && (float)fabs(car_raw->speed) < 10.0f && ((INSTANCE_3D *)car_raw->instance)->visible &&
 		((INSTANCE_3D *)car_raw->instance)->alpha > 128.0f && car_raw->visibility_flags)
 	{
@@ -834,7 +834,7 @@ void use_car_boost(ENTITY *car_en)
 			raw->boost_time = 7.0f;
 			number_of_boosts--;
 			CAR_DATA(car_en)->number_of_boosts = number_of_boosts;
-			CAR_DATA(car_en)->car_model->boost = 2.0f;
+			CAR_DATA(car_en)->car_model->nitro = 2.0f;
 		}
 	}
 }
@@ -842,12 +842,12 @@ void use_car_boost(ENTITY *car_en)
 // FUNCTION: 0x4dd750
 void update_car_boost(ENTITY *car_en)
 {
-	CAR_CONTROL *control = CAR_DATA(car_en)->car_model;
+	CAR_MODEL *control = CAR_DATA(car_en)->car_model;
 
 	if (get_gameflow_race_state() != 3)
 	{
 		CAR_DATA(car_en)->boost_time = 0.0f;
-		control->boost = 0.0f;
+		control->nitro = 0.0f;
 	}
 	else
 	{
@@ -859,7 +859,7 @@ void update_car_boost(ENTITY *car_en)
 			boost_time = boost_time < 0.0f ? 0.0f : boost_time;
 			CAR_DATA(car_en)->boost_time = boost_time;
 			if (boost_time == 0.0f)
-				control->boost = 0.0f;
+				control->nitro = 0.0f;
 		}
 	}
 }
@@ -1215,11 +1215,11 @@ DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *car_en)
 	switch (CAR_DATABASE_DATA(car_en)->gearbox->drive_type)
 	{
 		case 1:
-			return CAR_DATABASE_DATA(car_en)->front_tyre;
+			return CAR_DATABASE_DATA(car_en)->tyre[1];
 		case 2:
 		case 3:
 		default:
-			return CAR_DATABASE_DATA(car_en)->back_tyre;
+			return CAR_DATABASE_DATA(car_en)->tyre[2];
 	}
 }
 

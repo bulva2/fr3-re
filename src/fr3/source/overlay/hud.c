@@ -26,6 +26,12 @@
 #include <vector.h>
 #include <frametime.h>
 #include <hud.h>
+#include <model.h>
+#include <trackmap.h>
+#include <ui_3d.h>
+
+extern float game_delta_time;
+extern int get_gameflow_number_of_players(void);
 
 #define NUMBER_OF_HUD_ITEMS 80
 #define NUMBER_OF_HUD_TEXT_ITEMS 32
@@ -84,51 +90,7 @@ typedef struct
 } HUD_SPEEDO;
 
 /* the parts of a car's data that are used here (model.c) */
-typedef struct
-{
-	char unknown_0[0xc];
-	ENTITY *en;
-	char unknown_10[0x10];
-	int on_ground;
-	char unknown_24[0xc];
-	VECTOR *velocity;
-	char unknown_34[0x4];
-	VIEWPOINT *attitude;
-} CAR_PHYSICS;
-
 /* a trick: how far or how long it went on, the player's best, the last one and the time it's still shown */
-typedef struct
-{
-	float current;
-	float best;
-	float last;
-	float timer;
-} CAR_TRICK;
-
-typedef struct
-{
-	CAR_PHYSICS *physics;
-	char unknown_4[0xd];
-	signed char gear;
-	char unknown_12[0x1e];
-	float accelerator_position;
-	char unknown_34[0x58];
-	float flywheel_rpm;
-	char unknown_90[0x54];
-	float speed;
-	char unknown_e8[0x15];
-	unsigned char slide : 1;
-	unsigned char slide_fast : 1;
-	char unknown_fe[0xa];
-	unsigned char show_air : 1;
-	unsigned char show_drift : 1;
-	unsigned char unknown_108_2 : 1;
-	unsigned char show_wheel_spin : 1;
-	CAR_TRICK drift;
-	CAR_TRICK wheel_spin;
-	CAR_TRICK air;
-} CAR_MODEL;
-
 typedef struct
 {
 	char unknown_0[0x30];
@@ -143,24 +105,7 @@ typedef struct
 	DATABASE_ENGINE *engine;
 } CAR_DATABASE;
 
-extern float game_delta_time;
 
-extern int get_gameflow_number_of_players(void);
-extern int get_gameflow_gameflow_type(void);
-extern int get_gameflow_race_state(void);
-extern int get_replay_mode(void);
-extern float get_car_offset_from_centre_line(ENTITY *car);
-extern int check_powered_wheels_have_traction(CAR_MODEL *car_model);
-extern int get_car_model_traction_control_enabled(CAR_MODEL *car_model);
-extern float draw_rotated_text(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x, float rotation_origin_y, float angle);
-extern void draw_texture_graphic_rotated(float x1, float y1, float x2, float y2, float centre_x, float centre_y, float angle, float aspect_ratio, void *graphic,
-	RGB_COLOUR colour);
-extern void initialise_track_map(float x, float y);
-extern void set_track_map_position(float x, float y);
-extern void deinitialise_track_map(void);
-extern void draw_track_map_overlay(ENTITY *car);
-extern void set_hud_items_layout(HUD_LAYOUT *layout);
-extern void hud_show_message(wchar_t *text);
 
 void create_hud_graphic(HUD_GRAPHIC *graphic, char *filename, void *collection);
 void hud_draw_dials_out_car(ENTITY *car_en, CAR_MODEL *car_model, DATABASE_ENGINE *engine);
@@ -305,6 +250,16 @@ void hud_draw_car_tricks(CAR_MODEL *car_model, float drift_x, float drift_y, flo
 	(colour).b = (blue); \
 	(colour).a = (alpha); \
 }
+
+extern int get_gameflow_gameflow_type(void);
+extern int get_gameflow_race_state(void);
+extern int get_replay_mode(void);
+extern float get_car_offset_from_centre_line(ENTITY *car);
+extern float draw_rotated_text(wchar_t *text, float x, float y, int render_mode, float rotation_origin_x, float rotation_origin_y, float angle);
+extern void draw_texture_graphic_rotated(float x1, float y1, float x2, float y2, float centre_x, float centre_y, float angle, float aspect_ratio, void *graphic,
+	RGB_COLOUR colour);
+extern void set_hud_items_layout(HUD_LAYOUT *layout);
+extern void hud_show_message(wchar_t *text);
 
 // FUNCTION: 0x52ae90
 void initialise_hud_system(void)
@@ -664,7 +619,7 @@ void draw_hud(void)
 				CAR_ENTITY *raw = car_en->data;
 				CAR_DATABASE *car = (CAR_DATABASE *)raw->car_data;
 				DATABASE_ENGINE *engine = car->engine;
-				CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
+				CAR_MODEL *car_model = raw->car_model;
 				ENTITY *camera_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director_en,
 					LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 				int camera_type = ((CAMERA_ENTITY *)camera_en->data)->group;
@@ -2361,7 +2316,7 @@ void hud_draw_car_tricks(CAR_MODEL *car_model, float drift_x, float drift_y, flo
 	if (((CAR_ENTITY *)car_model->physics->en->data)->control_type == 5)
 	{
 		colour = &overlay_colour_gold;
-		if (car_model->slide_fast && car_model->physics->on_ground == 1)
+		if (car_model->slide_fast && car_model->physics->collision_type == 1)
 		{
 			if (car_model->drift.current >= 50.0f)
 			{
@@ -2477,7 +2432,7 @@ void hud_draw_car_tricks(CAR_MODEL *car_model, float drift_x, float drift_y, flo
 		if (!get_car_model_traction_control_enabled(car_model))
 		{
 			if (!car_model->slide_fast && car_model->accelerator_position > 0.25f && check_powered_wheels_have_traction(car_model) == 1
-				&& car_model->gear <= 2 && car_model->physics->on_ground == 1)
+				&& car_model->gear <= 2 && car_model->physics->collision_type == 1)
 			{
 				if (car_model->wheel_spin.current >= 1.0f)
 				{
