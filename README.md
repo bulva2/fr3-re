@@ -100,7 +100,11 @@ python tools/objdis.py src/unnamed/frametime.c 0x40b1b0    # side-by-side diff o
 python tools/trysrc.py <file> <addr> "<old>" "<new>"       # score source variants quickly
 python tools/searchsrc.py <file> <addr> <toggles.py>       # search random combinations of variants
 python tools/match.py                                      # check everything, update docs/functions.csv
+python tools/match.py --int                                # the same for the international version (docs/int)
 ```
+
+`--int` checks the source against the international `fr3.exe` of Oct 6 2004 (md5 `bc31685b0aced81dc68c23de45036ba6`, copied to
+`ghidra/fr3_int.exe`), which isn't finished: most functions match, but its own changes aren't in the source yet.
 
 Sources must use CRLF line endings: Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked
 into the code. The matching lessons collected so far are in [`docs/matching-lessons.md`](docs/matching-lessons.md).

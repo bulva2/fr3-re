@@ -12,13 +12,27 @@ where start is the first function's address less any jump table or array content
 The file's initialised data (strings, constants, initialised globals) is compared too, at the addresses its code's
 relocations place it; a difference there is reported per file.
 Writes statuses into docs/functions.csv and every symbol learned into docs/symbols.csv.
-Usage: python tools/match.py [src/file.c ...] [-v]"""
+--int (or FR3_VERSION=int) compares with the international exe of Oct 6 2004 instead: ghidra/fr3_int.exe, the tables in docs/int, and FR3_INT
+defined for the compiler. The markers keep the Czech addresses; docs/int/functions.csv (tools/versionmap.py) translates them.
+Usage: python tools/match.py [src/file.c ...] [-v] [--int]"""
 import collections, contextlib, concurrent.futures, csv, itertools, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jobs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W = ROOT / '3rdparty' / 'watcom11c'
+if '--int' in sys.argv:
+    sys.argv.remove('--int')
+    os.environ['FR3_VERSION'] = 'int'  # for the processes we start, too
+VERSION = os.environ.get('FR3_VERSION') or 'cz'
+if VERSION not in ('cz', 'int'):
+    sys.exit(f'FR3_VERSION={VERSION}: the versions are cz and int')
+INT = VERSION == 'int'
+ORIGINAL = ROOT / 'ghidra' / ('fr3_int.exe' if INT else 'fr3.exe')
+TABLES = ROOT / 'docs' / 'int' if INT else ROOT / 'docs'
+DEFINES = ['-dFR3_INT'] if INT else []
+# Czech address of a function -> its address in the international exe
+ADDRESS = {int(r['czech'], 16): r['address'] for r in csv.DictReader(open(TABLES / 'functions.csv'))} if INT else None
 # macOS can't start wcc386.exe, a 32-bit Windows program: there it runs in a CPU emulator (wccemu.py). FR3_EMULATE=1 does the
 # same on Linux, without Wine.
 EMULATE = sys.platform == 'darwin' or os.name != 'nt' and bool(os.environ.get('FR3_EMULATE'))
@@ -214,10 +228,16 @@ def parse_obj(obj):
     return bytes(code), relocs, publics
 
 
+def markers(text):
+    """[(address in the target exe, name)] of the marked functions, without those the target doesn't have."""
+    marks = MARK.findall(text)
+    return [(ADDRESS[int(a, 16)], n) for a, n in marks if int(a, 16) in ADDRESS] if INT else marks
+
+
 def text_start(text, publics):
     """Original address of our _TEXT: the first marked function's, less what precedes it in the segment (a switch's
     jump table or an initialised local array's contents)."""
-    a, name = MARK.search(text).groups()
+    a, name = markers(text)[0]
     return int(a, 16) - publics.get(name + '_', ('_TEXT', 0))[1]
 
 
@@ -261,7 +281,7 @@ def compile_c(src, home=None):
         sys.exit(f'{src}: needs CRLF line endings (Watcom 11.0c miscounts #line on LF files); see .gitattributes')
     with tempfile.TemporaryDirectory() as d:
         obj = pathlib.Path(d) / 'o.obj'
-        r = run_compiler([*([f'-i={win(home)}'] if home else []), *flags_for(src), '-e=1000', f'-fo={win(obj)}', win(src)],
+        r = run_compiler([*([f'-i={win(home)}'] if home else []), *flags_for(src), *DEFINES, '-e=1000', f'-fo={win(obj)}', win(src)],
                          src.parent)  # -e: don't stop at 20 errors (compile_variants)
         with contextlib.suppress(OSError):  # another compile of the same file may have it open
             (src.parent / f'{src.stem}.err').unlink()  # the compiler leaves its warnings there; they are in r.stdout too
@@ -427,7 +447,7 @@ class Symbols:
 
 
 STDCALL = re.compile(r'_(\w+)@\d+')
-IMPORTS = {int(r['address'], 16): r['name'] for r in csv.DictReader(open(ROOT / 'docs' / 'imports.csv'))}
+IMPORTS = {int(r['address'], 16): r['name'] for r in csv.DictReader(open(TABLES / 'imports.csv'))}
 
 
 def check_relocs(src, code, relocs, publics, first, img, base, syms, trusted=lambda off: True):
@@ -540,11 +560,11 @@ def similarity(orig, mine, addr):
 
 def main():
     import pefile
-    pe = pefile.PE(str(ROOT / 'ghidra' / 'fr3.exe'))
+    pe = pefile.PE(str(ORIGINAL))
     img, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
     dgroup = next(x for x in pe.sections if x.Name.rstrip(b'\0') == b'DGROUP')
     init_end = base + dgroup.VirtualAddress + dgroup.SizeOfRawData  # initialised data ends here; .bss follows
-    csv_path = ROOT / 'docs' / 'functions.csv'
+    csv_path = TABLES / 'functions.csv'
     rows = list(csv.DictReader(open(csv_path)))
     by_addr = {int(r['address'], 16): r for r in rows}
     verbose = '-v' in sys.argv
@@ -555,11 +575,11 @@ def main():
 
     syms = Symbols()
     for lib in ('library.csv', 'library_extra.csv'):  # extra: hand-found runtime symbols libsyms.py misses
-        for r in csv.DictReader(open(ROOT / 'docs' / lib)):
+        for r in csv.DictReader(open(TABLES / lib)):
             syms.known(r['name'], int(r['address'], 16), lib, alias_ok=True)
     marks_by_file = {}
     for src in all_files:  # every marker everywhere, so a call into another file is checked against its marker
-        marks = MARK.findall(src.read_text(errors='replace'))
+        marks = markers(src.read_text(errors='replace'))
         marks_by_file[src] = marks
         for a, n in marks:
             e = syms.claim(n + '_', int(a, 16), str(src.relative_to(ROOT)).replace('/', '\\'), 'code')
@@ -569,7 +589,7 @@ def main():
     total = good = data_bad = 0
     work, again = list(zip(files, parallel(compile_c, files))), set()
     for src, obj in work:
-        marks = marks_by_file.get(src) or MARK.findall(src.read_text(errors='replace'))
+        marks = marks_by_file.get(src) or markers(src.read_text(errors='replace'))
         addrs = [int(a, 16) for a, _ in marks]
         fname = {int(a, 16): n for a, n in marks}
         if not addrs:
@@ -598,7 +618,7 @@ def main():
         for a in addrs:
             row = by_addr.get(a)
             if not row:
-                print(f'  {src.name}: 0x{a:x} is not a function start in docs/functions.csv')
+                print(f'  {src.name}: 0x{a:x} is not a function start in {csv_path.relative_to(ROOT).as_posix()}')
                 continue
             size, off = int(row['size']), a - start
             orig = img[a - base:a - base + size]
@@ -641,10 +661,10 @@ def main():
     if os.environ.get('NO_CSV'):  # several of us run at once (useheader.py): their writes would cut the lists short
         return
     with open(csv_path, 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=['address', 'size', 'name', 'status', 'score'], restval='')
+        w = csv.DictWriter(f, fieldnames=['address', 'size', 'name', 'status', 'score', *(['czech'] if INT else [])], restval='')
         w.writeheader()
         w.writerows(rows)
-    with open(ROOT / 'docs' / 'symbols.csv', 'w', newline='') as f:
+    with open(TABLES / 'symbols.csv', 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['address', 'name', 'kind', 'first seen'])
         for name in sorted(syms.addr, key=lambda n: syms.addr[n]):

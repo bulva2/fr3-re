@@ -29,6 +29,9 @@ build.bat
 It always builds everything from scratch, which takes a few seconds. The result is `build\fr3.exe`; `build\fr3.map` lists the
 address of every function and variable.
 
+`python tools/build.py --int` builds the international version of Oct 6 2004 into `build\int\fr3.exe`, with its icon if that game's exe is
+in `ghidra/` as `fr3_int.exe`. It isn't identical yet: so far it is mostly the Czech version's code.
+
 ## Run
 
 The exe needs the files of an installed copy of the game. Back up the game's own `fr3.exe`, copy `build\fr3.exe` in its place

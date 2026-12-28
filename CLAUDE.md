@@ -29,6 +29,15 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 - `pythonw tools/monitor.py` is a window with a progress bar for every running tool (they report through `tools/jobs.py`).
 - Commit with the attribution line from the session instructions. The pre-commit hook redraws the progress card.
 
+## Two versions
+
+- The Czech exe is the default target and must always stay identical. `--int` (`match.py`, `build.py`; or `FR3_VERSION=int`) means the international exe of Oct 6 2004: `ghidra/fr3_int.exe`, tables in `docs/int/`, output in `build/int/`.
+- One source for both: code that differs goes into `#ifdef FR3_INT` blocks. **Markers always hold the Czech address**; the `czech` column of
+  `docs/int/functions.csv` translates it. Functions that only the international exe has can't be marked yet.
+- `tools/versionmap.py` rebuilds `docs/int/` from the two exes (keeps statuses; run it after changing docs/functions.csv's addresses or sizes).
+- objdis.py, trysrc.py, searchsrc.py and disasm.py only know the Czech exe so far.
+- match.py lays a file out from its first function, so one function of another length makes all later ones in the file fail too.
+
 ## macOS
 
 This section and its tools (`wccemu.py`, `wcchost.c`, `binja_*.py`, `requirements.txt`) are only needed on macOS.

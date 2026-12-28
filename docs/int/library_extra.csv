@@ -1,0 +1,6 @@
+address,name,module
+0x00532f70,sprintf_,clib3r.lib:sprintf
+0x005879a4,__8087cw,game data read by clib3r.lib:chk8087
+0x005344a0,strcmpi_,clib3r.lib:strcmpi
+0x0059227c,_entity_attribute_database,game data nothing references (en_attrs.c)
+0x00592240,_car_position_type_names,read by no code: src bh_prcv.c

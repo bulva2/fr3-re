@@ -1,23 +1,28 @@
 """Build build/fr3.exe from source: compile src/**/*.c and link/*.c (as libraries), link with Watcom's wlink. Only the icon comes from the
 original exe, if there is one in ghidra/.
-Usage: python tools/build.py"""
+--int builds build/int/fr3.exe, the international version (see match.py).
+Usage: python tools/build.py [--int]"""
 import csv, hashlib, os, re, shutil, struct, subprocess, sys, time
 import match
 
-ROOT, W, OUT = match.ROOT, match.W, match.ROOT / 'build'
+ROOT, W, OUT = match.ROOT, match.W, match.ROOT / 'build' / ('int' if match.INT else '')
 # Libraries, as in the original: an object file would put its data in front of the C library's
 DIRECTX = ['dxguid', 'strmiids', 'dinput8']
-ORIGINAL = ROOT / 'ghidra' / 'fr3.exe'
-ORIGINAL_MD5 = '71bfa8232193fa00e275925f6c32566d'
-LINK_TIME = 0x41c6f555  # Dec 20 2004, 15:52:53
+ORIGINAL = match.ORIGINAL
+if match.INT:
+    ORIGINAL_MD5 = 'bc31685b0aced81dc68c23de45036ba6'
+    LINK_TIME = 0x41641f72  # Oct 6 2004
+else:
+    ORIGINAL_MD5 = '71bfa8232193fa00e275925f6c32566d'
+    LINK_TIME = 0x41c6f555  # Dec 20 2004, 15:52:53
 
 
 def imports(objects):
-    """wlink's import lines for the Windows functions the objects call, from docs/imports.csv. The linker writes the jump
+    """wlink's import lines for the Windows functions the objects call, from imports.csv. The linker writes the jump
     stubs in reverse, and the order of the DLLs follows from that."""
     sizes = {m[1].decode(): m[2].decode() for o in objects for m in re.finditer(rb'_(?:_imp__)?(\w+?)@(\d+)', o)}
     return [f"import '_{r['name']}@{sizes[r['name']]}' '{r['dll']}'.{r['ordinal'] or repr(r['name'])}"
-            for r in reversed(list(csv.DictReader(open(ROOT / 'docs' / 'imports.csv')))) if r['name'] in sizes]
+            for r in reversed(list(csv.DictReader(open(match.TABLES / 'imports.csv')))) if r['name'] in sizes]
 
 
 def link_order(src):
@@ -81,13 +86,13 @@ def main():
         sys.exit('Link failed.')
     original = ORIGINAL.read_bytes() if ORIGINAL.exists() else b''
     if hashlib.md5(original).hexdigest() != ORIGINAL_MD5:
-        print('No icon: ghidra\\fr3.exe is ' + ('another version.' if original else 'missing.'))
+        print(f'No icon: ghidra\\{ORIGINAL.name} is ' + ('another version.' if original else 'missing.'))
         original = b''
     exe = finish((OUT / 'fr3.exe').read_bytes(), original)
     (OUT / 'fr3.exe').write_bytes(exe)
     if exe == original:
         print('Identical to the original, md5 ' + ORIGINAL_MD5)
-    print(f"build\\fr3.exe, {(OUT / 'fr3.exe').stat().st_size:,} bytes, {time.time() - start:.0f} s")
+    print(f"{(OUT / 'fr3.exe').relative_to(ROOT)}, {(OUT / 'fr3.exe').stat().st_size:,} bytes, {time.time() - start:.0f} s")
 
 
 if __name__ == '__main__':
