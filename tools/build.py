@@ -1,11 +1,15 @@
-"""Build build/fr3.exe from source: compile src/**/*.c and link/*.c (as libraries), link with Watcom's wlink. The original exe isn't used.
+"""Build build/fr3.exe from source: compile src/**/*.c and link/*.c (as libraries), link with Watcom's wlink. Only the icon comes from the
+original exe, if there is one in ghidra/.
 Usage: python tools/build.py"""
-import csv, os, re, shutil, subprocess, sys, time
+import csv, hashlib, os, re, shutil, struct, subprocess, sys, time
 import match
 
 ROOT, W, OUT = match.ROOT, match.W, match.ROOT / 'build'
 # Libraries, as in the original: an object file would put its data in front of the C library's
 DIRECTX = ['dxguid', 'strmiids', 'dinput8']
+ORIGINAL = ROOT / 'ghidra' / 'fr3.exe'
+ORIGINAL_MD5 = '71bfa8232193fa00e275925f6c32566d'
+LINK_TIME = 0x41c6f555  # Dec 20 2004, 15:52:53
 
 
 def imports(objects):
@@ -20,6 +24,25 @@ def link_order(src):
     """The original's: by the address of a file's first function, or a data-only file's `// LINK:` address."""
     m = re.search(r'// (?:FUNCTION|LINK): 0x([0-9a-fA-F]+)', src.read_text('latin1'))
     return int(m[1], 16) if m else 1 << 32
+
+
+def finish(exe, original):
+    """Set the original's link time and, with the original exe at hand, append its icon (the .rsrc section, always last)."""
+    exe = bytearray(exe)
+    pe = struct.unpack_from('<I', exe, 0x3c)[0]
+    struct.pack_into('<I', exe, pe + 8, LINK_TIME)
+    if original:
+        count, = struct.unpack_from('<H', exe, pe + 6)
+        header = pe + 24 + struct.unpack_from('<H', exe, pe + 20)[0] + 40 * count
+        section = original[header:header + 40]
+        name, _, address, size, offset = struct.unpack_from('<8s4I', section)
+        assert name == b'.rsrc\0\0\0' and offset == len(exe), 'the icon does not fit: another section has changed'
+        exe[header:header + 40] = section
+        struct.pack_into('<H', exe, pe + 6, count + 1)
+        struct.pack_into('<I', exe, pe + 80, address + size)  # SizeOfImage
+        struct.pack_into('<2I', exe, pe + 136, address, size)  # the resource directory
+        exe += original[offset:offset + size]
+    return bytes(exe)
 
 
 def main():
@@ -56,6 +79,14 @@ def main():
     print((r.stdout + r.stderr).strip(), end='\n' if (r.stdout + r.stderr).strip() else '')
     if r.returncode or not (OUT / 'fr3.exe').exists():
         sys.exit('Link failed.')
+    original = ORIGINAL.read_bytes() if ORIGINAL.exists() else b''
+    if hashlib.md5(original).hexdigest() != ORIGINAL_MD5:
+        print('No icon: ghidra\\fr3.exe is ' + ('another version.' if original else 'missing.'))
+        original = b''
+    exe = finish((OUT / 'fr3.exe').read_bytes(), original)
+    (OUT / 'fr3.exe').write_bytes(exe)
+    if exe == original:
+        print('Identical to the original, md5 ' + ORIGINAL_MD5)
     print(f"build\\fr3.exe, {(OUT / 'fr3.exe').stat().st_size:,} bytes, {time.time() - start:.0f} s")
 
 

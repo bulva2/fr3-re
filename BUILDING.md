@@ -1,6 +1,7 @@
 # Building fr3.exe
 
-Windows only. The build uses only the source in this repository and the original compiler, nothing from the original `fr3.exe`.
+Windows only. The build uses the source in this repository and the original compiler. Only the icon comes from the original `fr3.exe`,
+because it's the game's artwork and not in the repository.
 
 ## You need
 
@@ -12,6 +13,9 @@ Windows only. The build uses only the source in this repository and the original
   ```
 
   It also fetches the runtime library of the 11.0c beta (2001), which the original was linked with.
+
+- For the icon: your own copy of the game's `fr3.exe` (Czech retail version, md5 `71bfa8232193fa00e275925f6c32566d`) as `ghidra/fr3.exe`.
+  Without it the build works too, but the exe has no icon.
 
 ## Build
 
@@ -38,6 +42,8 @@ and start it as administrator.
 
 ## Is it identical to the original?
 
-Not yet. Every function and every file's data match, and the code, the imports, the data and
-the relocations of the linked exe are identical to the original's, byte for byte. Only the resources (the icon) are missing, and the file header has another link time. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
+Yes: with your own `fr3.exe` in `ghidra/`, `build\fr3.exe` is the original byte for byte (md5 `71bfa8232193fa00e275925f6c32566d`), and
+the build says so. Without it, everything but the icon is the same.
+
+`python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
 the Python packages `pefile` and `capstone`.
