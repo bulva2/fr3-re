@@ -18,6 +18,8 @@
 #include <appset.h>
 #include <d3dinfo.h>
 #include <3deffect.h>
+#include <winbase.h>
+#include <winreg.h>
 #include <3dobjdb.h>
 #include <ui_sys.h>
 #include <net.h>
@@ -40,16 +42,9 @@
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
-#define HKEY_LOCAL_MACHINE ((HKEY)0x80000002)
 #define KEY_ALL_ACCESS 0xf003f
 #define FORMAT_MESSAGE_FROM_SYSTEM 0x1000
 
-typedef void *HKEY;
-
-extern long WINAPI RegOpenKeyExA(HKEY key, const char *sub_key, DWORD options, DWORD access, HKEY *result);
-extern long WINAPI RegCloseKey(HKEY key);
-extern long WINAPI RegEnumValueA(HKEY key, DWORD index, char *name, DWORD *name_size, DWORD *reserved, DWORD *type, BYTE *data, DWORD *data_size);
-extern DWORD WINAPI FormatMessageA(DWORD flags, const void *source, DWORD message, DWORD language, char *buffer, DWORD size, void *arguments);
 
 #define GRAPHICS_OPTION_DYNAMIC_SHADOWS 0x01
 #define GRAPHICS_OPTION_ENVIRONMENT_MAPPING 0x02

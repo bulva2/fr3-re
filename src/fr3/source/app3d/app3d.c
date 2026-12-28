@@ -49,7 +49,6 @@ extern int application_model_detail;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
-extern long __stdcall RegFlushKey(void *key);
 
 void *application_name_box_graphic = 0;
 TEXTURE *application_unread_texture = 0;
@@ -96,6 +95,7 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <3dshadow.h>
 #include <trackscn.h>
 #include <at428ec0.h>
+#include <winreg.h>
 #include <3dobjbuf.h>
 #include <3dobjdb.h>
 #include <3dflares.h>
@@ -261,8 +261,8 @@ void build_application_dynamic_object_lists(void)
 	safe_free(get_game_memory_pool(GAME_POOL_3D), instances);
 	clear_render_target(sys_col_black);
 	set_minimum_scene_approximation_number(0);
-	RegFlushKey((void *)0x80000000);
-	RegFlushKey((void *)0x80000001);
+	RegFlushKey(HKEY_CLASSES_ROOT);
+	RegFlushKey(HKEY_CURRENT_USER);
 }
 
 // FUNCTION: 0x514d30

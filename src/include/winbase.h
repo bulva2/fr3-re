@@ -18,4 +18,6 @@ typedef struct
 
 void WINAPI GlobalMemoryStatus(MEMORYSTATUS *lpBuffer);
 
+extern DWORD WINAPI FormatMessageA(DWORD flags, const void *source, DWORD message, DWORD language, char *buffer, DWORD size, void *arguments);
+
 #endif
