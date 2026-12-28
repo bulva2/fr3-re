@@ -236,7 +236,7 @@ typedef struct
 /* a skeletal animation of a scene, and the scene that has it */
 typedef struct
 {
-	object_3d_id_number animation_id;
+	OBJECT_3D_ID animation_id;
 	object_3d_id_number scene_id;
 } OBJECT_3D_SCENE_SKELETAL_ANIMATION;
 
@@ -400,14 +400,14 @@ typedef struct
 	int number_of_coverage_meshes;
 	int number_of_system_texture_palettes;
 	int number_of_system_textures;
-	int unknown_f4;
-	void **system_textures;
+	int application_textures;				/* they belong to the game, not to the database */
+	struct TEXTURE_STRUCT **system_textures;
 	int unknown_fc;
-	void *system_texture_info;
-	void **system_texture_palettes;
+	struct TEXTURE_INFORMATION *system_texture_info;	/* 3dobjtex.h */
+	struct RGB_COLOUR_STRUCT **system_texture_palettes;
 	char **system_texture_names;
-	void *system_texture_name_hashes;
-	void **system_texture_name_hash_table;
+	struct TEXTURE_NAME_HASH *system_texture_name_hashes;
+	struct TEXTURE_NAME_HASH **system_texture_name_hash_table;
 	object_3d_id_number *texture_transformation_id_array;
 } OBJECT_3D_DATABASE_INFO;
 

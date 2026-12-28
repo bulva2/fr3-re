@@ -648,8 +648,8 @@ address,name,kind,first seen
 0x0041e160,unlock_d3d_index_buffer_,code,src\modules5\graphics\pc\d3dwrap.c
 0x0041e1a0,unlock_d3d_vertex_buffer_,code,src\modules5\graphics\pc\d3dwrap.c
 0x0041e1e0,preload_d3d_texture_,code,src\modules5\graphics\pc\d3dwrap.c
-0x0041e1f0,preload_d3d_vertex_buffer_,code,src\modules5\graphics\pc\d3dwrap.c
-0x0041e200,preload_d3d_index_buffer_,code,src\modules5\graphics\pc\d3dwrap.c
+0x0041e1f0,preload_d3d_index_buffer_,code,src\modules5\graphics\pc\d3dwrap.c
+0x0041e200,preload_d3d_vertex_buffer_,code,src\modules5\graphics\pc\d3dwrap.c
 0x0041e210,d3dwrap_stub_41e210_,code,src\modules5\graphics\pc\d3dwrap.c
 0x0041e220,validate_d3d_device_,code,src\modules5\graphics\pc\d3dwrap.c
 0x0041e270,get_d3d_format_number_of_bits_,code,src\modules5\graphics\pc\d3dwrap.c
@@ -1393,8 +1393,8 @@ address,name,kind,first seen
 0x0043dcf0,get_object_3d_joint_id_from_name_,code,src\modules5\3d\3dobjid.c
 0x0043dd80,get_object_3d_locator_id_from_name_,code,src\modules5\3d\3dobjid.c
 0x0043de10,get_object_3d_skeletal_animation_id_from_name_,code,src\modules5\3d\3dobjid.c
-0x0043dea0,get_object_3d_number_of_locators_,code,src\modules5\3d\3dobjid.c
-0x0043df40,get_object_3d_locator_,code,src\modules5\3d\3dobjid.c
+0x0043dea0,get_object_3d_number_of_skeletal_animations_,code,src\modules5\3d\3dobjid.c
+0x0043df40,get_object_3d_skeletal_animation_scene_id_,code,src\modules5\3d\3dobjid.c
 0x0043dff0,get_object_3d_shadow_geometry_id_from_scene_id_,code,src\modules5\3d\3dobjid.c
 0x0043e020,get_object_3d_boundary_type_id_from_name_,code,src\modules5\3d\3dobjid.c
 0x0043e0a0,get_object_3d_boundary_type_name_from_id_,code,src\modules5\3d\3dobjid.c

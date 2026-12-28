@@ -8,35 +8,15 @@
 #include <ent_data.h>
 #include <app3d.h>
 #include <director.h>
+#include <3dobjdb.h>
+#include <winsize.h>
 
 typedef DIRECTOR_VIEWPORT DIRECTOR_VIEWPORT_SET[2][2];
 
-/* a 3D object's cameras, and its database entry */
-typedef struct
-{
-	int unknown;
-	int index;
-} OBJECT_CAMERA;
-
-typedef struct
-{
-	char unknown[0x10];
-	unsigned char number_of_cameras;
-	char unknown_11[0x1b];
-	OBJECT_CAMERA *cameras;
-} OBJECT_CAMERAS;
-
-typedef struct
-{
-	char unknown[0x24];
-	char *camera_data;
-} OBJECT_CAMERA_DATABASE;
-
-extern OBJECT_CAMERAS *get_object_3d_scene_ptr(int object);
-extern OBJECT_CAMERA_DATABASE *get_object_3d_database(int object);
 extern void initialise_director_entity(ENTITY *director, int player_index, int type);
 extern ENTITY *create_director_camera_entity(ENTITY *director, struct CAMERA_DATA_STRUCT *camera_data, int sub_type, int data_ac,
 	int data_c0, int data_c4, int data_bc);
+
 
 // FUNCTION: 0x4e3610
 ENTITY *create_director_entity(int player_index)
@@ -84,16 +64,16 @@ DIRECTOR_VIEWPORT_SET *create_director_viewports(ENTITY *director, int config)
 void create_director_object_cameras(ENTITY *director, int object, int sub_type, int data_ac)
 {
 	int i;
-	OBJECT_CAMERA_DATABASE *db;
-	OBJECT_CAMERAS *cameras;
+	OBJECT_3D_DATABASE_INFO *db;
+	OBJECT_3D_SCENE_DATABASE_ENTRY *scene;
 
-	cameras = get_object_3d_scene_ptr(object);
+	scene = get_object_3d_scene_ptr(object);
 	db = get_object_3d_database(object);
-	for (i = 0; i < cameras->number_of_cameras; i++)
+	for (i = 0; i < scene->number_of_cameras; i++)
 	{
-		int index = cameras->cameras[i].index;
+		int index = scene->cameras[i].camera_index;
 
-		create_director_camera_entity(director, (struct CAMERA_DATA_STRUCT *)(db->camera_data + index * 0x68), sub_type, data_ac, 0, 1, 2);
+		create_director_camera_entity(director, (struct CAMERA_DATA_STRUCT *)&db->cameras_array[index], sub_type, data_ac, 0, 1, 2);
 	}
 }
 

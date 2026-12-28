@@ -606,13 +606,13 @@ void preload_d3d_texture(TEXTURE *texture)
 }
 
 // FUNCTION: 0x41e1f0
-void preload_d3d_vertex_buffer(D3D_BUFFER *buffer)
+void preload_d3d_index_buffer(D3D_BUFFER *buffer)
 {
 	buffer->lpVtbl->PreLoad(buffer);
 }
 
 // FUNCTION: 0x41e200
-void preload_d3d_index_buffer(D3D_BUFFER *buffer)
+void preload_d3d_vertex_buffer(D3D_BUFFER *buffer)
 {
 	buffer->lpVtbl->PreLoad(buffer);
 }

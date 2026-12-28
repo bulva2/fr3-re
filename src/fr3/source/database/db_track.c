@@ -7,6 +7,7 @@
 #include "surface.h"
 #include <db_track.h>
 #include <trackdb.h>
+#include <3dobjdb.h>
 
 #define TRACK_MEMORY_POOL 20
 #define TEXT_ENUM_NAME_LENGTH 32
@@ -27,16 +28,6 @@ typedef struct TRACK_SURFACE_STRUCT
 	TEXTURE_SURFACE_STRUCT *texture_surface;
 } TRACK_SURFACE_STRUCT;
 
-/* the object database of the loaded track (3d engine); only what is used here */
-typedef struct
-{
-	char unknown[0xf0];
-	int number_of_textures;
-	char unknown_f4[0x14];
-	char **texture_names;
-} TRACK_OBJECT_DATABASE;
-
-extern TRACK_OBJECT_DATABASE *get_object_3d_database(int id);
 extern char *get_gameflow_current_track_element(void);
 extern int strnicmp(const char *s1, const char *s2, size_t len);
 
@@ -284,7 +275,7 @@ void initialise_track_surface_database(void)
 {
 	int count;
 	int total;
-	TRACK_OBJECT_DATABASE *db = get_object_3d_database(get_track_database_id());
+	OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(get_track_database_id());
 
 	if (!db)
 	{
@@ -297,9 +288,9 @@ void initialise_track_surface_database(void)
 		return;
 	}
 	total = 0;
-	for (count = 0; count < db->number_of_textures; count++)
+	for (count = 0; count < db->number_of_system_textures; count++)
 	{
-		if (get_track_surface_texture_type(db->texture_names[count]) != TRACK_SURFACE_UNKNOWN)
+		if (get_track_surface_texture_type(db->system_texture_names[count]) != TRACK_SURFACE_UNKNOWN)
 			total++;
 	}
 	track_surface_database.number_of_entries = total;
@@ -307,9 +298,9 @@ void initialise_track_surface_database(void)
 		track_surface_database.number_of_entries * sizeof(TEXTURE_SURFACE_STRUCT), 0);
 	memset(track_surface_database.texture_surface, 0, track_surface_database.number_of_entries * sizeof(TEXTURE_SURFACE_STRUCT));
 	total = 0;
-	for (count = 0; count < db->number_of_textures; count++)
+	for (count = 0; count < db->number_of_system_textures; count++)
 	{
-		int type = get_track_surface_texture_type(db->texture_names[count]);
+		int type = get_track_surface_texture_type(db->system_texture_names[count]);
 
 		if (type != TRACK_SURFACE_UNKNOWN)
 		{

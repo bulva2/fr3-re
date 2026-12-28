@@ -35,8 +35,8 @@ extern void *lock_d3d_index_buffer(struct D3D_BUFFER *buffer, int offset, int si
 extern void *lock_d3d_vertex_buffer(struct D3D_BUFFER *buffer, int offset, int size, int discard);
 extern void unlock_d3d_index_buffer(struct D3D_BUFFER *buffer);
 extern void unlock_d3d_vertex_buffer(struct D3D_BUFFER *buffer);
-extern void preload_d3d_vertex_buffer(struct D3D_BUFFER *buffer);
 extern void preload_d3d_index_buffer(struct D3D_BUFFER *buffer);
+extern void preload_d3d_vertex_buffer(struct D3D_BUFFER *buffer);
 extern void d3dwrap_stub_41e210(void);
 extern long validate_d3d_device(void);
 extern int get_d3d_format_number_of_bits(int format);

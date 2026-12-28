@@ -2,7 +2,7 @@
 #ifndef RGB_H
 #define RGB_H
 
-typedef struct
+typedef struct RGB_COLOUR_STRUCT
 {
 	unsigned char b;
 	unsigned char g;

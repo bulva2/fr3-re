@@ -648,8 +648,8 @@ address,size,name,status,score
 0x0041e160,61,unlock_d3d_index_buffer,matching,100.00
 0x0041e1a0,61,unlock_d3d_vertex_buffer,matching,100.00
 0x0041e1e0,14,preload_d3d_texture,matching,100.00
-0x0041e1f0,11,preload_d3d_vertex_buffer,matching,100.00
-0x0041e200,11,preload_d3d_index_buffer,matching,100.00
+0x0041e1f0,11,preload_d3d_index_buffer,matching,100.00
+0x0041e200,11,preload_d3d_vertex_buffer,matching,100.00
 0x0041e210,1,d3dwrap_stub_41e210,matching,100.00
 0x0041e220,33,validate_d3d_device,matching,100.00
 0x0041e270,30,get_d3d_format_number_of_bits,matching,100.00
@@ -1393,8 +1393,8 @@ address,size,name,status,score
 0x0043dcf0,130,get_object_3d_joint_id_from_name,matching,100.00
 0x0043dd80,130,get_object_3d_locator_id_from_name,matching,100.00
 0x0043de10,133,get_object_3d_skeletal_animation_id_from_name,matching,100.00
-0x0043dea0,149,get_object_3d_number_of_locators,matching,100.00
-0x0043df40,174,get_object_3d_locator,matching,100.00
+0x0043dea0,149,get_object_3d_number_of_skeletal_animations,matching,100.00
+0x0043df40,174,get_object_3d_skeletal_animation_scene_id,matching,100.00
 0x0043dff0,41,get_object_3d_shadow_geometry_id_from_scene_id,matching,100.00
 0x0043e020,117,get_object_3d_boundary_type_id_from_name,matching,100.00
 0x0043e0a0,22,get_object_3d_boundary_type_name_from_id,matching,100.00
