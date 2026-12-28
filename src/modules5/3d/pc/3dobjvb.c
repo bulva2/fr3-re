@@ -8,7 +8,6 @@
 #include <debug.h>
 #include <memalloc.h>
 #include <safemem.h>
-#include <matrix.h>
 #include <rgb.h>
 #include <d3dwrap.h>
 #include <pshader.h>

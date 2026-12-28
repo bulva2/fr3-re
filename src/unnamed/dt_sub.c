@@ -8,6 +8,7 @@
 #include <director.h>
 #include <vector.h>
 #include <game.h>
+#include <string.h>
 
 typedef struct
 {

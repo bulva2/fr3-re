@@ -10,6 +10,7 @@
 #include <flag582ab0.h>
 #include <gameflow.h>
 #include <director.h>
+#include <string.h>
 
 extern void sort_session_cars(void);
 extern int get_show_hud_flag(void);

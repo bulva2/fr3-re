@@ -4,6 +4,7 @@
 #include <string.h>
 #include <network.h>
 #include <safestr.h>
+#include <math.h>
 
 NETWORK_PLAYER data_750010[16];
 

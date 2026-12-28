@@ -9,7 +9,6 @@
 #include <wchar.h>
 #include <ai_track.h>
 #include <as_spch.h>
-#include <colour.h>
 #include <debug.h>
 #include <entity.h>
 #include <ent_data.h>
@@ -25,7 +24,7 @@
 #include <translat.h>
 #include <ui_sys.h>
 #include <vector.h>
-#include <frametime.h>			/* any header more: see hud_draw_numeral_text_item */
+#include <frametime.h>
 #include <hud.h>
 
 #define NUMBER_OF_HUD_ITEMS 80
@@ -190,6 +189,9 @@ const HUD_SPEEDO hud_speedos[NUMBER_OF_HUD_SPEEDOS] =
 	{ 5, 240, "spdn240m", 400, "spdn400k" }
 };
 
+void hud_draw_items(int draw_all);
+void hud_draw_item(HUD_ITEM *item);
+void set_hud_viewport(float x1, float y1, float x2, float y2);
 void *hud_mph_collection = NULL;
 void *hud_kph_collection = NULL;
 void *hud_rev_collection = NULL;
@@ -281,11 +283,8 @@ HUD_GRAPHIC hud_bonus_background_graphic;
 HUD_GRAPHIC hud_slide_icon_texture;
 HUD_DATA hud;
 
-void hud_draw_items(int draw_all);
-void hud_draw_item(HUD_ITEM *item);
 void hud_draw_formatted_text(float x, float y, wchar_t *text, int font, int render_mode, int justification, RGB_COLOUR colour, unsigned char scaling,
 	float scale, unsigned char rotating, float angle);
-void set_hud_viewport(float x1, float y1, float x2, float y2);
 void update_hud_super_start_text(int player);
 void get_hud_rev_counter_graphic_out_car(HUD_GRAPHIC **graphic, float *maximum_rpm, float rpm);
 void get_hud_rev_counter_graphic_in_car(HUD_GRAPHIC **graphic, float *maximum_rpm, float rpm);

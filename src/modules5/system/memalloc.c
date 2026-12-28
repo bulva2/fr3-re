@@ -9,6 +9,7 @@
 #include <memalloc.h>
 #include <safestr.h>
 #include <debug.h>
+#include <string.h>
 
 typedef struct
 {

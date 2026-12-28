@@ -1201,6 +1201,10 @@ Worked:
 - **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:
   move externs from above the globals to below them until every address fits. A gap of several unused ints is several variables, not an array (8 and 16 bytes are another size class),
   and an `extern` in a header gives a variable its symbol number there, so it leaves its block.
+- **Every file's `_BSS` starts on 16 bytes in the original** (Dec 28 2026). The compiler does that only for a file that has seen a typedef with a `double` or an `__int64` (a struct tag or a
+  prototype isn't enough), so `src/include/common.h` is forced into every file (`-fi` in match.py). It has exactly 25 declarations, one symbol block, so no file's order moves. This took the
+  linked `_BSS` from 178 places out of step to 20. Nine files changed their includes for it (the imul/shift edge); after changing common.h run the full match.py several times. A shape that
+  fixes one file breaks others.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

@@ -14,7 +14,6 @@
 #include <gametype.h>
 #include <gd_funcs.h>
 #include <gf_funcs.h>
-#include <safemem.h>
 #include <safestr.h>
 #include <save.h>
 #include <stdarg.h>

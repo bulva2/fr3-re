@@ -9,6 +9,7 @@ constants. Names are ours. */
 #include <safemem.h>
 #include <vector.h>
 #include <d3dwrap.h>
+#include <stddef.h>
 
 #define NUMBER_OF_VERTEX_SHADER_CONSTANTS 96
 #define MAXIMUM_VERTEX_ELEMENTS 16
