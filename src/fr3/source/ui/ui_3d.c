@@ -244,7 +244,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 		object->instance->vp.yv.y = -object->instance->vp.yv.y;
 		object->instance->vp.yv.z = -object->instance->vp.yv.z;
 		object->instance->vp.yv.w = -object->instance->vp.yv.w;
-		object->instance->unknown_70_1 = 1;
+		object->instance->inside_out = 1;
 		object->instance->translucency = 32;
 		object->instance->translucent = 1;
 		draw_application_3d_object_instance(object->instance);
@@ -253,7 +253,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 			set_3d_ambient_light(main_3d_env, sys_col_black, 0.0f);
 			set_3d_main_light_with_angles(main_3d_env, sys_col_black, 1.0f, light_heading, light_pitch);
 			multiply_4d_matrix_matrix(&object->shadow_instance->vp, &centre, &object_viewpoint);
-			object->shadow_instance->unknown_70_1 = 0;
+			object->shadow_instance->inside_out = 0;
 			object->shadow_instance->translucency = 255;
 			object->shadow_instance->translucent = 0;
 			draw_application_3d_object_instance(object->shadow_instance);
@@ -262,7 +262,7 @@ void draw_ui_3d_object(UI_3D_OBJECT *object)
 		}
 	}
 	multiply_4d_matrix_matrix(&object->instance->vp, &centre, &object_viewpoint);
-	object->instance->unknown_70_1 = 0;
+	object->instance->inside_out = 0;
 	object->instance->translucency = object->translucency;
 	object->instance->translucent = object->translucent;
 	draw_application_3d_object_instance(object->instance);

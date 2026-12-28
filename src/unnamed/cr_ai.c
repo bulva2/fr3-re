@@ -92,7 +92,7 @@ void update_ai_car_model(ENTITY *car_en)
 	float modifier;
 	CAR_MODEL_CONTROL *car_model;
 
-	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->data_c0;
+	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->car_model;
 	session_en = get_session_entity();
 	difficulty_level = SESSION_DATA(session_en)->difficulty_level;
 	base_value = 0.0f;
@@ -138,10 +138,10 @@ void update_ai_car_model(ENTITY *car_en)
 	else
 		performance_value = CLAMP(performance_value, 0.0f, 10.0f);
 	set_car_model_performance_tuning_value(car_model, 2, performance_value);
-	if (skill >= 0.9f && CAR_DATA(car_en)->data_208->car_group_type != 3)
+	if (skill >= 0.9f && CAR_DATA(car_en)->car_data->car_group_type != 3)
 		set_car_model_performance_tuning_value(car_model, 1, 1.2f);
 	max_tyre_lateral_acc = get_ai_car_maximum_acceleration(car_en);
-	CAR_DATA(car_en)->data_108 = max_tyre_lateral_acc;
+	CAR_DATA(car_en)->max_tyre_lateral_acc = max_tyre_lateral_acc;
 	performance_value = get_car_max_longitudinal_acceleration(car_en);
 	CAR_DATA(car_en)->maximum_deceleration = performance_value;
 }
@@ -323,7 +323,7 @@ float get_ai_car_maximum_acceleration(ENTITY *car_en)
 	float front_accelerator_grip;
 	ENTITY *session_en;
 
-	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->data_c0;
+	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->car_model;
 	get_car_model_drive_type(car_model);
 	track_data = TRACK_DATA();
 	surface = car_model->model->wheels[0].surface;
@@ -375,7 +375,7 @@ float get_car_max_longitudinal_acceleration(ENTITY *car_en)
 	float force;
 	float rear_longitudinal_force;
 
-	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->data_c0;
+	car_model = (CAR_MODEL_CONTROL *)CAR_DATA(car_en)->car_model;
 	get_car_model_drive_type(car_model);
 	surface = car_model->model->wheels[0].surface;
 	wetness = get_surface_type_wetness(surface);

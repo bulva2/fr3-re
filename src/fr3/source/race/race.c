@@ -537,7 +537,7 @@ void create_race_drivers_and_cars(RACE_PARTICIPANT *participant)
 			{
 				NETWORK_PLAYER *player;
 
-				machine->x4c = car_en;
+				machine->car = car_en;
 				player = get_network_machine_first_player(machine->machine);
 				if (player)
 					safe_wcscpy(((CAR_ENTITY *)car_en->data)->player_name, 16, player->name);
@@ -631,8 +631,8 @@ void position_race_setup_participants(RACE_SETUP *setup)
 
 			if (machine)
 			{
-				participant->interpolant = get_grid_position_interpolant(setup->number_of_participants - (machine->x14 + 1));
-				participant->offset = get_grid_position_offset(machine->x14);
+				participant->interpolant = get_grid_position_interpolant(setup->number_of_participants - (machine->start_position + 1));
+				participant->offset = get_grid_position_offset(machine->start_position);
 			}
 		}
 		else
@@ -1137,7 +1137,7 @@ void initialise_race_super_starts(void)
 
 		if (control_type != CAR_CONTROL_TYPE_PLAYER_ACTIVE && control_type != CAR_CONTROL_TYPE_PLAYER_INACTIVE)
 		{
-			CAR_MODEL *model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *model = (CAR_MODEL *)raw->car_model;
 
 			if (number_of_slow_starts > 0)
 			{

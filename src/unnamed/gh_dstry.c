@@ -22,66 +22,66 @@ void destroy_ghost_entity_fn(ENTITY *en)
 }
 
 // FUNCTION: 0x4e21d0
-void destroy_ghost_records(ENTITY *en)
+void destroy_ghost_parts(ENTITY *en)
 {
 	GHOST_ENTITY *raw = en->data;
 	int loop;
 
-	for (loop = 0; loop < NUMBER_OF_GHOST_RECORDS; loop++)
+	for (loop = 0; loop < NUMBER_OF_GHOST_WHEELS; loop++)
 	{
-		safe_free(get_game_memory_pool(0x26), raw->records[loop].data_4);
-		raw->records[loop].data_4 = NULL;
-		safe_free(get_game_memory_pool(0x26), raw->records[loop].data_c);
-		raw->records[loop].data_c = NULL;
-		safe_free(get_game_memory_pool(0x26), raw->records[loop].data_10);
-		raw->records[loop].data_10 = NULL;
-		safe_free(get_game_memory_pool(0x26), raw->records[loop].data_0);
-		raw->records[loop].data_0 = NULL;
-		if (raw->records[loop].data_8)
+		safe_free(get_game_memory_pool(0x26), raw->wheel_objects[loop].wheels);
+		raw->wheel_objects[loop].wheels = NULL;
+		safe_free(get_game_memory_pool(0x26), raw->wheel_objects[loop].moving_wheels);
+		raw->wheel_objects[loop].moving_wheels = NULL;
+		safe_free(get_game_memory_pool(0x26), raw->wheel_objects[loop].static_wheels);
+		raw->wheel_objects[loop].static_wheels = NULL;
+		safe_free(get_game_memory_pool(0x26), raw->wheel_objects[loop].hubs);
+		raw->wheel_objects[loop].hubs = NULL;
+		if (raw->wheel_objects[loop].suspensions)
 		{
-			safe_free(get_game_memory_pool(0x26), raw->records[loop].data_8);
-			raw->records[loop].data_8 = NULL;
+			safe_free(get_game_memory_pool(0x26), raw->wheel_objects[loop].suspensions);
+			raw->wheel_objects[loop].suspensions = NULL;
 		}
-		if (raw->records[loop].data_14)
+		if (raw->wheel_objects[loop].supports)
 		{
-			safe_free(get_game_memory_pool(0x26), raw->records[loop].data_14);
-			raw->records[loop].data_14 = NULL;
+			safe_free(get_game_memory_pool(0x26), raw->wheel_objects[loop].supports);
+			raw->wheel_objects[loop].supports = NULL;
 		}
 	}
-	if (raw->data_8eb8)
+	if (raw->brake_lights_on_list)
 	{
-		safe_free(get_game_memory_pool(0x26), raw->data_8eb8);
-		raw->data_8eb8 = NULL;
+		safe_free(get_game_memory_pool(0x26), raw->brake_lights_on_list);
+		raw->brake_lights_on_list = NULL;
 	}
-	if (raw->data_8ebc)
+	if (raw->brake_lights_off_list)
 	{
-		safe_free(get_game_memory_pool(0x26), raw->data_8ebc);
-		raw->data_8ebc = NULL;
+		safe_free(get_game_memory_pool(0x26), raw->brake_lights_off_list);
+		raw->brake_lights_off_list = NULL;
 	}
-	if (raw->data_8ec0)
+	if (raw->reverse_lights_on_list)
 	{
-		safe_free(get_game_memory_pool(0x26), raw->data_8ec0);
-		raw->data_8ec0 = NULL;
+		safe_free(get_game_memory_pool(0x26), raw->reverse_lights_on_list);
+		raw->reverse_lights_on_list = NULL;
 	}
-	if (raw->data_8ec4)
+	if (raw->reverse_lights_off_list)
 	{
-		safe_free(get_game_memory_pool(0x26), raw->data_8ec4);
-		raw->data_8ec4 = NULL;
+		safe_free(get_game_memory_pool(0x26), raw->reverse_lights_off_list);
+		raw->reverse_lights_off_list = NULL;
 	}
-	if (raw->data_8eb0[0] > 0)
+	if (raw->left_exhaust_flash_depth[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{
-			safe_free(get_game_memory_pool(0x26), raw->data_8ec8[loop]);
-			raw->data_8ec8[loop] = NULL;
+			safe_free(get_game_memory_pool(0x26), raw->left_exhaust_flash[loop]);
+			raw->left_exhaust_flash[loop] = NULL;
 		}
 	}
-	if (raw->data_8eb4[0] > 0)
+	if (raw->right_exhaust_flash_depth[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{
-			safe_free(get_game_memory_pool(0x26), raw->data_8ed8[loop]);
-			raw->data_8ed8[loop] = NULL;
+			safe_free(get_game_memory_pool(0x26), raw->right_exhaust_flash[loop]);
+			raw->right_exhaust_flash[loop] = NULL;
 		}
 	}
 }

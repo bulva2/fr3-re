@@ -17,7 +17,7 @@ void pack_network_machine(NETWORK_MACHINE *machine, MACHINE_DATA *data)
 	for (player = get_network_machine_first_player(machine); player; player = get_network_machine_next_player(player))
 	{
 		data->players[i].id = player->id;
-		data->players[i].x34 = player->x34;
+		data->players[i].user_value = player->user_value;
 		safe_wcscpy(data->players[i].name, 16, player->name);
 		i++;
 	}
@@ -34,7 +34,7 @@ MACHINE_DATA *pack_local_network_machine(NETWORK_MACHINE *machine)
 	for (player = get_network_machine_first_player(machine); player; player = get_network_machine_next_player(player))
 	{
 		network_session_data.machines[0].players[i].id = player->id;
-		network_session_data.machines[0].players[i].x34 = player->x34;
+		network_session_data.machines[0].players[i].user_value = player->user_value;
 		safe_wcscpy(network_session_data.machines[0].players[i].name, 16, player->name);
 		i++;
 	}
@@ -75,7 +75,7 @@ void unpack_network_machine(NETWORK_MACHINE *machine, void *void_data)
 		NETWORK_PLAYER *player = create_network_player(network_memory_pool);
 
 		player->id = data->players[i].id;
-		player->x34 = data->players[i].x34;
+		player->user_value = data->players[i].user_value;
 		safe_wcscpy(player->name, 16, data->players[i].name);
 		add_network_machine_player(machine, player);
 	}

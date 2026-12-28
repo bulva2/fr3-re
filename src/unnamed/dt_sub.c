@@ -151,7 +151,7 @@ void set_director_subject(ENTITY *director, ENTITY *car)
 	{
 		ENTITY *subject = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
 			LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
-		int data_110 = ((DIRECTOR_ENTITY *)director->data)->data_110;
+		int data_110 = ((DIRECTOR_ENTITY *)director->data)->locked;
 
 		if (!data_110 && car != subject)
 		{

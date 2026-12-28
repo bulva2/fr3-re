@@ -662,9 +662,9 @@ void draw_hud(void)
 			if (car_en && car_en->type == ENTITY_TYPE_CAR)
 			{
 				CAR_ENTITY *raw = car_en->data;
-				CAR_DATABASE *car = (CAR_DATABASE *)raw->data_208;
+				CAR_DATABASE *car = (CAR_DATABASE *)raw->car_data;
 				DATABASE_ENGINE *engine = car->engine;
-				CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+				CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 				ENTITY *camera_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director_en,
 					LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 				int camera_type = ((CAMERA_ENTITY *)camera_en->data)->group;
@@ -693,10 +693,10 @@ void draw_hud(void)
 					hud_draw_dials_split_screen(car_en, car_model, engine, layout);
 				if (camera_type == 1 || camera_type == 2 || camera_type == 3)
 				{
-					hud_draw_wrong_way(layout->x_e8, layout->y_ec, car_en, &hud_turnaround_graphic);
+					hud_draw_wrong_way(layout->wrong_way_x, layout->wrong_way_y, car_en, &hud_turnaround_graphic);
 					hud_draw_track_map(car_en);
 					if (!hud.split_screen)
-						hud_draw_car_tricks(car_model, layout->x_10c, layout->y_110, layout->x_114, layout->y_118, layout->x_11c, layout->y_120);
+						hud_draw_car_tricks(car_model, layout->drift_x, layout->drift_y, layout->air_x, layout->air_y, layout->wheel_spin_x, layout->wheel_spin_y);
 					if (hud.gameplay_function)
 						hud.gameplay_function(car_en, player);
 					hud_draw_text_items(hud.text_items, hud.number_of_text_items);
@@ -775,16 +775,16 @@ void hud_draw_dials_split_screen(ENTITY *car_en, CAR_MODEL *car_model, DATABASE_
 	float maximum_rpm;
 	wchar_t buffer[32];
 
-	hud_draw_formatted_texture_graphic(layout->x_c0, layout->y_c4, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_BOTTOM_RIGHT, &hud_rev_dial_out_car_texture_graphic, &hud_col_white, 1);
+	hud_draw_formatted_texture_graphic(layout->dial_x, layout->dial_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_BOTTOM_RIGHT, &hud_rev_dial_out_car_texture_graphic, &hud_col_white, 1);
 	get_hud_rev_counter_graphic_out_car(&graphic, &maximum_rpm, engine->maximum_rpm);
-	hud_draw_formatted_texture_graphic(layout->x_c0, layout->y_c4, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_BOTTOM_RIGHT, graphic, &hud_col_white, 1);
-	hud_draw_needle(layout->x_c8, layout->y_cc, car_model->flywheel_rpm, engine->maximum_rpm, 0.715f, 0.281f, &hud_needles_texture_graphic);
-	hud_draw_gear(layout->x_b0, layout->y_b4, car_model->gear);
+	hud_draw_formatted_texture_graphic(layout->dial_x, layout->dial_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_BOTTOM_RIGHT, graphic, &hud_col_white, 1);
+	hud_draw_needle(layout->needle_x, layout->needle_y, car_model->flywheel_rpm, engine->maximum_rpm, 0.715f, 0.281f, &hud_needles_texture_graphic);
+	hud_draw_gear(layout->gear_x, layout->gear_y, car_model->gear);
 	speed = ((CAR_ENTITY *)car_en->data)->speed;
 	speed = hud.speed_function(speed);
 	float_to_int(speed, &speed_value);
 	safe_swprintf(buffer, 32, L"D%3d", speed_value);
-	add_hud_text_item(layout->x_b8, layout->y_bc, buffer, &hud_col_light_blue, 1, 0, HUD_JUSTIFICATION_CENTRE, 1);
+	add_hud_text_item(layout->speed_x, layout->speed_y, buffer, &hud_col_light_blue, 1, 0, HUD_JUSTIFICATION_CENTRE, 1);
 }
 
 // FUNCTION: 0x52c600

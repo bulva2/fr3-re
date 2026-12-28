@@ -10,12 +10,12 @@
 /* A part of an object; known members only. */
 typedef struct
 {
-	int unknown_0;
-	int unknown_4;
+	int parent;
+	int sub_objects;
 	unsigned int visible : 1;
 	unsigned int unknown_8_1 : 31;
 	int unknown_c[8];
-	float unknown_2c;
+	float intensity;
 } OBJECT_3D_SUB_INSTANCE;
 
 typedef struct
@@ -116,7 +116,7 @@ void set_ui_car_sub_objects(OBJECT_3D_INSTANCE *instance, object_3d_id_number id
 			wheel_search.sub_object_id = wheel_id;
 			while (find_object_3d_sub_object(&wheel_search) == SUB_OBJECT_SEARCH_RESULT_OBJECT_FOUND)
 			{
-				wheel_search.result_sub_object->unknown_2c = 0.0f;
+				wheel_search.result_sub_object->intensity = 0.0f;
 				depth++;
 				wheel_search.search_object = instance;
 				wheel_search.search_depth = depth;

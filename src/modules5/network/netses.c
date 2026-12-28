@@ -75,15 +75,15 @@ NETWORK_SESSION *create_network_session(void)
 }
 
 // FUNCTION: 0x431cf0
-int get_network_session_criteria_9(NETWORK_SESSION *session)
+int get_network_session_in_progress(NETWORK_SESSION *session)
 {
-	return session->x50;
+	return session->in_progress;
 }
 
 // FUNCTION: 0x431d00
-void set_network_session_criteria_9(NETWORK_SESSION *session, int value)
+void set_network_session_in_progress(NETWORK_SESSION *session, int value)
 {
-	session->criteria[9] = session->x50 = value;
+	session->criteria[9] = session->in_progress = value;
 }
 
 // FUNCTION: 0x431d10

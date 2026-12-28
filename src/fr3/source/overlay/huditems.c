@@ -28,8 +28,8 @@
 #define COUNTDOWN_Y 260.0f
 
 /* the three rows of times. Source uncertain: written like the first one, the second changes registers */
-#define LAP_TIME_PANEL_Y(row) ((&hud_items_layout->y_4c)[row])
-#define LAP_TIME_TEXT_Y(row) (*(float *)((unsigned int)hud_items_layout + (row) * sizeof(float) + offsetof(HUD_LAYOUT, y_5c)))
+#define LAP_TIME_PANEL_Y(row) (hud_items_layout->lap_time_panel_y[row])
+#define LAP_TIME_TEXT_Y(row) (*(float *)((unsigned int)hud_items_layout + (row) * sizeof(float) + offsetof(HUD_LAYOUT, lap_time_y)))
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -66,15 +66,15 @@ void hud_draw_position(int text, int position, int number_of_cars, int highlight
 	HUD_GRAPHIC *graphic = get_hud_position_panel_graphic();
 	wchar_t buffer[TEXT_LENGTH];
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_0, hud_items_layout->y_4, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->position_panel_x, hud_items_layout->position_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
 		graphic, &hud_col_black_semi_transparent, 1);
-	add_hud_text_item(hud_items_layout->x_8, hud_items_layout->y_c, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
+	add_hud_text_item(hud_items_layout->position_label_x, hud_items_layout->position_label_y, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
 	position = CLAMP(position, 0, number_of_cars);
 	if (highlight)
 		safe_swprintf(buffer, TEXT_LENGTH, L"X>%d<D/%d", position, number_of_cars);
 	else
 		safe_swprintf(buffer, TEXT_LENGTH, L">%d<D/%d", position, number_of_cars);
-	add_hud_text_item(hud_items_layout->x_10, hud_items_layout->y_14, buffer, &hud_col_white, 3, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
+	add_hud_text_item(hud_items_layout->position_x, hud_items_layout->position_y, buffer, &hud_col_white, 3, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
 }
 
 // FUNCTION: 0x52fe30
@@ -83,15 +83,15 @@ void hud_draw_cars_left(int text, int number_of_cars)
 	HUD_GRAPHIC *graphic = get_hud_position_panel_graphic();
 	wchar_t buffer[TEXT_LENGTH];
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_0, hud_items_layout->y_4, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->position_panel_x, hud_items_layout->position_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
 		graphic, &hud_col_black_semi_transparent, 1);
-	add_hud_text_item(hud_items_layout->x_8, hud_items_layout->y_c, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
+	add_hud_text_item(hud_items_layout->position_label_x, hud_items_layout->position_label_y, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
 	number_of_cars = number_of_cars < 0 ? 0 : number_of_cars;
 	if (!number_of_cars)
 		safe_swprintf(buffer, TEXT_LENGTH, L"G<%d", number_of_cars);
 	else
 		safe_swprintf(buffer, TEXT_LENGTH, L"<%d", number_of_cars);
-	add_hud_text_item(hud_items_layout->x_10, hud_items_layout->y_14, buffer, &hud_col_white, 3, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
+	add_hud_text_item(hud_items_layout->position_x, hud_items_layout->position_y, buffer, &hud_col_white, 3, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
 }
 
 // FUNCTION: 0x52fee0
@@ -100,12 +100,12 @@ void hud_draw_lap(int text, int lap, int number_of_laps)
 	HUD_GRAPHIC *graphic = get_hud_lap_panel_graphic();
 	wchar_t buffer[TEXT_LENGTH];
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_18, hud_items_layout->y_1c, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->lap_panel_x, hud_items_layout->lap_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
 		graphic, &hud_col_black_semi_transparent, 1);
-	add_hud_text_item(hud_items_layout->x_20, hud_items_layout->y_24, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->lap_label_x, hud_items_layout->lap_label_y, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 	lap = CLAMP(lap, 0, number_of_laps);
 	safe_swprintf(buffer, TEXT_LENGTH, L">%d<D/%d", lap, number_of_laps);
-	add_hud_text_item(hud_items_layout->x_28, hud_items_layout->y_2c, buffer, &hud_col_white, 3, 0, HUD_JUSTIFICATION_TOP_LEFT, 1);
+	add_hud_text_item(hud_items_layout->lap_x, hud_items_layout->lap_y, buffer, &hud_col_white, 3, 0, HUD_JUSTIFICATION_TOP_LEFT, 1);
 }
 
 // FUNCTION: 0x52ff80
@@ -114,19 +114,19 @@ void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time
 	wchar_t time_buffer[TEXT_LENGTH];
 	wchar_t buffer[TEXT_LENGTH];
 	HUD_GRAPHIC *graphic = get_hud_timer_panel_graphic();
-	float x = hud_items_layout->x_48;
-	float text_x = hud_items_layout->x_58;
+	float x = hud_items_layout->lap_time_panel_x;
+	float text_x = hud_items_layout->lap_time_x;
 	int row = 0;
 
 	if (lap_time >= 0.0f)
 	{
-		hud_draw_formatted_texture_graphic(x, hud_items_layout->y_4c, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
+		hud_draw_formatted_texture_graphic(x, hud_items_layout->lap_time_panel_y[0], 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
 			graphic, &hud_col_black_semi_transparent, 0);
 		get_formatted_time_from_float_seconds(lap_time, time_buffer);
 		safe_wcscpy(buffer, TEXT_LENGTH, get_text(0x300));
 		safe_wcscat(buffer, TEXT_LENGTH, L" ");
 		safe_wcscat(buffer, TEXT_LENGTH, time_buffer);
-		add_hud_text_item(text_x, hud_items_layout->y_5c, buffer, &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
+		add_hud_text_item(text_x, hud_items_layout->lap_time_y[0], buffer, &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
 		row++;
 	}
 	if (get_gameflow_gameflow_type() != 3)
@@ -144,7 +144,7 @@ void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time
 		}
 		if (best_lap_time > 0.0f)
 		{
-			hud_draw_formatted_texture_graphic(hud_items_layout->x_48, LAP_TIME_PANEL_Y(row), 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
+			hud_draw_formatted_texture_graphic(hud_items_layout->lap_time_panel_x, LAP_TIME_PANEL_Y(row), 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
 				graphic, &hud_col_black_semi_transparent, 0);
 			get_formatted_time_from_float_seconds(best_lap_time, time_buffer);
 			safe_wcscpy(buffer, TEXT_LENGTH, get_text(0x2fd));
@@ -178,7 +178,7 @@ void hud_draw_boosts(float time, float maximum_time, int number_of_boosts, int n
 	top = 0;
 	bottom = 0;
 	graphic = get_hud_boost_panel_graphic();
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_68, hud_items_layout->y_6c, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->boosts_panel_x, hud_items_layout->boosts_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
 		graphic, &hud_col_black_semi_transparent, 0);
 	graphic = get_hud_boost_bit_graphic();
 	if (new_boosts)
@@ -227,7 +227,7 @@ void hud_draw_boosts(float time, float maximum_time, int number_of_boosts, int n
 		offset = 0.0f;
 		if (loop > 0)
 			offset = (graphic->width + 1.0f) * loop;
-		x1 = hud_items_layout->x_70 * get_hud_x_scale() + offset;
+		x1 = hud_items_layout->boost_bar_x * get_hud_x_scale() + offset;
 		x2 = x1 + graphic->width;
 		if (number_of_boosts == 1 || new_boosts)
 		{
@@ -251,7 +251,7 @@ void hud_draw_boosts(float time, float maximum_time, int number_of_boosts, int n
 			else
 				top_colour = hud_col_dark_gray;
 		}
-		y1 = hud_items_layout->y_74 * get_hud_y_scale();
+		y1 = hud_items_layout->boost_bar_y * get_hud_y_scale();
 		y2 = y1 + graphic->height;
 		draw_texture_graphic(x1, y1, x2, y2, graphic->graphic, top_colour);
 		if (number_of_boosts == 0 || new_boosts)
@@ -276,11 +276,11 @@ void hud_draw_boosts(float time, float maximum_time, int number_of_boosts, int n
 			else
 				bottom_colour = hud_col_dark_gray;
 		}
-		y1 = hud_items_layout->y_78 * get_hud_y_scale();
+		y1 = hud_items_layout->boosts_y * get_hud_y_scale();
 		y2 = y1 + graphic->height;
 		draw_texture_graphic(x1, y1, x2, y2, graphic->graphic, bottom_colour);
 	}
-	add_hud_text_item(hud_items_layout->x_7c, hud_items_layout->y_80, get_text(0x32c), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->boosts_label_x, hud_items_layout->boosts_label_y, get_text(0x32c), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 }
 
 // FUNCTION: 0x530500
@@ -298,7 +298,7 @@ void hud_draw_boosting(float time, float maximum_time, float flash, int boosting
 	HUD_GRAPHIC *graphic = get_hud_boost_panel2_graphic();
 	float bits;
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_68, hud_items_layout->y_6c, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->boosts_panel_x, hud_items_layout->boosts_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
 		graphic, &hud_col_black_semi_transparent, 0);
 	graphic = get_hud_boost_bit_graphic();
 	switch (boosting_type)
@@ -327,7 +327,7 @@ void hud_draw_boosting(float time, float maximum_time, float flash, int boosting
 
 		if (loop > 0)
 			offset = (graphic->width + 1.0f) * loop;
-		x1 = hud_items_layout->x_70 * get_hud_x_scale() + offset;
+		x1 = hud_items_layout->boost_bar_x * get_hud_x_scale() + offset;
 		x2 = x1 + graphic->width;
 		if (boosting_type != 3)
 		{
@@ -376,11 +376,11 @@ void hud_draw_boosting(float time, float maximum_time, float flash, int boosting
 			else
 				colour = hud_col_dark_gray;
 		}
-		y1 = hud_items_layout->y_74 * get_hud_y_scale();
+		y1 = hud_items_layout->boost_bar_y * get_hud_y_scale();
 		y2 = y1 + graphic->height;
 		draw_texture_graphic(x1, y1, x2, y2, graphic->graphic, colour);
 	}
-	add_hud_text_item(hud_items_layout->x_7c, hud_items_layout->y_78, get_text(0x1f3), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->boosts_label_x, hud_items_layout->boosts_y, get_text(0x1f3), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 }
 
 // FUNCTION: 0x5307f0
@@ -388,9 +388,9 @@ void hud_draw_position_text(wchar_t *text)
 {
 	HUD_GRAPHIC *graphic = get_hud_clip_panel_graphic();
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_100, hud_items_layout->y_104, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED,
+	hud_draw_formatted_texture_graphic(hud_items_layout->small_position_panel_x, hud_items_layout->small_position_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED,
 		graphic, &hud_col_black_semi_transparent, 0);
-	add_hud_text_item(hud_items_layout->x_108, hud_items_layout->y_104, text, &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->small_position_x, hud_items_layout->small_position_y, text, &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 }
 
 // FUNCTION: 0x530850
@@ -399,14 +399,14 @@ void hud_draw_drafting_power(float value, float maximum_value)
 	HUD_GRAPHIC *graphic = get_hud_clip_panel_graphic();
 	float power;
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_84, hud_items_layout->y_88, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED,
+	hud_draw_formatted_texture_graphic(hud_items_layout->drafting_panel_x, hud_items_layout->drafting_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED,
 		graphic, &hud_col_black_semi_transparent, 0);
 	power = value / maximum_value;
 	power = CLAMP(power, 0.0f, 1.0f);
 	if (power > 0.0f)
 		power = CLAMP(power, 0.02f, 1.0f);
 	graphic = get_hud_power_over_graphic();
-	hud_draw_power_bar(hud_items_layout->x_8c, hud_items_layout->y_90, power, HUD_JUSTIFICATION_TOP_LEFT, hud_col_red,
+	hud_draw_power_bar(hud_items_layout->drafting_bar_x, hud_items_layout->drafting_bar_y, power, HUD_JUSTIFICATION_TOP_LEFT, hud_col_red,
 		graphic, 0);
 }
 
@@ -419,15 +419,15 @@ void hud_draw_time_remaining(int text, float time, int highlight)
 	int seconds;
 	int milliseconds;
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_30, hud_items_layout->y_34, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->time_remaining_panel_x, hud_items_layout->time_remaining_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
 		graphic, &hud_col_black_semi_transparent, 1);
-	add_hud_text_item(hud_items_layout->x_38, hud_items_layout->y_3c, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->time_remaining_label_x, hud_items_layout->time_remaining_label_y, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 	get_time_components_from_float_seconds(time, &minutes, &seconds, &milliseconds);
 	if (time < 10.0f && highlight)
 		safe_swprintf(buffer, TEXT_LENGTH, L"X>%02d:%02d<.%02d", minutes, seconds, milliseconds);
 	else
 		safe_swprintf(buffer, TEXT_LENGTH, L"D>%02d:%02d<.%02d", minutes, seconds, milliseconds);
-	add_hud_text_item(hud_items_layout->x_40, hud_items_layout->y_44, buffer, &hud_col_white, 1, 0, HUD_JUSTIFICATION_TOP_LEFT, 1);
+	add_hud_text_item(hud_items_layout->time_remaining_x, hud_items_layout->time_remaining_y, buffer, &hud_col_white, 1, 0, HUD_JUSTIFICATION_TOP_LEFT, 1);
 }
 
 // FUNCTION: 0x530a30
@@ -439,12 +439,12 @@ void hud_draw_bonus_time(float time)
 	int seconds;
 	int minutes;
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_18, hud_items_layout->y_1c, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->lap_panel_x, hud_items_layout->lap_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_RIGHT,
 		graphic, &hud_col_black_semi_transparent, 0);
-	add_hud_text_item(hud_items_layout->x_20, hud_items_layout->y_24, get_text(0x32d), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->lap_label_x, hud_items_layout->lap_label_y, get_text(0x32d), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 	get_time_components_from_float_seconds(time, &minutes, &seconds, &milliseconds);
 	safe_swprintf(buffer, TEXT_LENGTH, L"D>%02d:%02d<.%02d", minutes, seconds, milliseconds);
-	add_hud_text_item(hud_items_layout->x_28, hud_items_layout->y_2c, buffer, &hud_col_white, 1, 0, HUD_JUSTIFICATION_TOP_LEFT, 1);
+	add_hud_text_item(hud_items_layout->lap_x, hud_items_layout->lap_y, buffer, &hud_col_white, 1, 0, HUD_JUSTIFICATION_TOP_LEFT, 1);
 }
 
 // FUNCTION: 0x530af0
@@ -464,9 +464,9 @@ void hud_draw_target_car(int text)
 {
 	HUD_GRAPHIC *graphic = get_hud_clip_panel_graphic();
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_f0, hud_items_layout->y_f4, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED,
+	hud_draw_formatted_texture_graphic(hud_items_layout->target_car_panel_x, hud_items_layout->target_car_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED,
 		graphic, &hud_col_black_semi_transparent, 0);
-	add_hud_text_item(hud_items_layout->x_f8, hud_items_layout->y_fc, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->target_car_x, hud_items_layout->target_car_y, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 }
 
 // FUNCTION: 0x530bd0
@@ -478,12 +478,12 @@ void hud_draw_target_time(float time)
 	int seconds;
 	int minutes;
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_d0, hud_items_layout->y_d4, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->target_time_panel_x, hud_items_layout->target_time_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
 		graphic, &hud_col_black_semi_transparent, 1);
-	add_hud_text_item(hud_items_layout->x_d8, hud_items_layout->y_dc, get_text(0x310), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
+	add_hud_text_item(hud_items_layout->target_time_label_x, hud_items_layout->target_time_label_y, get_text(0x310), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
 	get_time_components_from_float_seconds(time, &minutes, &seconds, &milliseconds);
 	safe_swprintf(buffer, TEXT_LENGTH, L"D>%02d:%02d<.%02d", minutes, seconds, milliseconds);
-	add_hud_text_item(hud_items_layout->x_e0, hud_items_layout->y_e4, buffer, &hud_col_white, 1, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
+	add_hud_text_item(hud_items_layout->target_time_x, hud_items_layout->target_time_y, buffer, &hud_col_white, 1, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
 }
 
 // FUNCTION: 0x530ca0
@@ -492,12 +492,12 @@ void hud_draw_combo(int number_of_cars)
 	HUD_GRAPHIC *graphic = get_hud_boost_panel_graphic();
 	wchar_t buffer[TEXT_LENGTH];
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_68, hud_items_layout->y_6c, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
+	hud_draw_formatted_texture_graphic(hud_items_layout->boosts_panel_x, hud_items_layout->boosts_panel_y, 0.0f, 0, 0.0f, 0.0f, HUD_JUSTIFICATION_TOP_LEFT,
 		graphic, &hud_col_black_semi_transparent, 0);
-	add_hud_text_item(115.0f, hud_items_layout->y_6c + 3.0f, get_text(0x323), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
-	add_hud_text_item(115.0f, hud_items_layout->y_6c + 18.0f, get_text(0x324), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
+	add_hud_text_item(115.0f, hud_items_layout->boosts_panel_y + 3.0f, get_text(0x323), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
+	add_hud_text_item(115.0f, hud_items_layout->boosts_panel_y + 18.0f, get_text(0x324), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
 	safe_swprintf(buffer, TEXT_LENGTH, L"D>%d", number_of_cars);
-	add_hud_text_item(115.0f, hud_items_layout->y_6c + 37.0f, buffer, &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
+	add_hud_text_item(115.0f, hud_items_layout->boosts_panel_y + 37.0f, buffer, &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 1);
 }
 
 // FUNCTION: 0x530d90
@@ -505,10 +505,10 @@ void hud_draw_clip_text(int text)
 {
 	HUD_GRAPHIC *graphic = get_hud_clip_panel_graphic();
 
-	hud_draw_formatted_texture_graphic(hud_items_layout->x_100, hud_items_layout->y_104 + 34.0f, 0.0f, 0, 0.0f, 0.0f,
+	hud_draw_formatted_texture_graphic(hud_items_layout->small_position_panel_x, hud_items_layout->small_position_y + 34.0f, 0.0f, 0, 0.0f, 0.0f,
 		HUD_JUSTIFICATION_TOP_LEFT_MIRRORED,
 		graphic, &hud_col_black_semi_transparent, 0);
-	add_hud_text_item(hud_items_layout->x_108, hud_items_layout->y_104 + 34.0f, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
+	add_hud_text_item(hud_items_layout->small_position_x, hud_items_layout->small_position_y + 34.0f, get_text(text), &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_LEFT, 0);
 }
 
 // FUNCTION: 0x530e10
@@ -587,8 +587,8 @@ void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars)
 	int number_left = number_of_cars > 2 ? number_of_cars - 2 : number_of_cars - 1;
 	float x;
 
-	text_x = hud_items_layout->x_9c;
-	x = hud_items_layout->x_94;
+	text_x = hud_items_layout->cars_left_x;
+	x = hud_items_layout->cars_left_panel_x;
 	for (loop = 0; loop < number_of_cars; loop++)
 	{
 		float offset;
@@ -598,11 +598,11 @@ void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars)
 		CAR_DATA_208 *car;
 		HUD_ITEM *next_text;
 		HUD_ITEM *text_item;
-		float text_y = hud_items_layout->y_a0 + height;
+		float text_y = hud_items_layout->cars_left_y + height;
 		HUD_ITEM *item;
 
-		y = hud_items_layout->y_98 + height;
-		car = ((CAR_ENTITY *)cars[loop]->data)->data_208;
+		y = hud_items_layout->cars_left_panel_y + height;
+		car = ((CAR_ENTITY *)cars[loop]->data)->car_data;
 		offset = -graphic->virtual_width - graphic->virtual_width * ROW_OFFSET * loop;
 		item = add_hud_graphic(x, y, graphic, hud_col_black_semi_transparent, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED, ITEM_TIME);
 		set_hud_item_start_offset(item, offset, 0.0f);
@@ -610,7 +610,7 @@ void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars)
 		set_hud_item_widescreen(item, 0);
 		if (loop == 0)
 			set_hud_item_sound_effect(item, 0xe);
-		offset += hud_items_layout->x_9c;
+		offset += hud_items_layout->cars_left_x;
 		text_item = add_hud_text(text_x, text_y, get_text(car->token_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
 		set_hud_item_start_offset(text_item, offset, 0.0f);
 		set_hud_item_fade(text_item, 0, 0);
@@ -667,9 +667,9 @@ void hud_show_elimination_cars_right(ENTITY **cars, int number_of_cars)
 		HUD_ITEM *text_item;
 
 		offset = graphic->virtual_width + graphic->virtual_width * ROW_OFFSET * loop;
-		text_y = hud_items_layout->y_a0 + height;
-		y = hud_items_layout->y_98 + height;
-		car = ((CAR_ENTITY *)cars[loop]->data)->data_208;
+		text_y = hud_items_layout->cars_left_y + height;
+		y = hud_items_layout->cars_left_panel_y + height;
+		car = ((CAR_ENTITY *)cars[loop]->data)->car_data;
 		item = add_hud_graphic(640.0f, y, graphic, hud_col_black_semi_transparent, HUD_JUSTIFICATION_TOP_RIGHT, ITEM_TIME);
 		set_hud_item_start_offset(item, offset, 0.0f);
 		set_hud_item_fade(item, 0, 0);
@@ -731,9 +731,9 @@ void hud_show_duel_cars(ENTITY **cars, int number_of_cars)
 		float y;
 
 		row = (float)loop;
-		text_y = hud_items_layout->y_a0 + row * ROW_HEIGHT;
-		y = hud_items_layout->y_98 + row * ROW_HEIGHT;
-		car = ((CAR_ENTITY *)cars[loop]->data)->data_208;
+		text_y = hud_items_layout->cars_left_y + row * ROW_HEIGHT;
+		y = hud_items_layout->cars_left_panel_y + row * ROW_HEIGHT;
+		car = ((CAR_ENTITY *)cars[loop]->data)->car_data;
 		spacing = graphic->virtual_width * ROW_OFFSET * row;
 		x = -graphic->virtual_width - spacing;
 		item = add_hud_graphic(x, y, graphic, hud_col_black_semi_transparent, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED, ITEM_TIME);
@@ -748,7 +748,7 @@ void hud_show_duel_cars(ENTITY **cars, int number_of_cars)
 			else
 				set_hud_item_speech(item, 0x4e, 0);
 		}
-		text_x = x + hud_items_layout->x_9c;
+		text_x = x + hud_items_layout->cars_left_x;
 		text_item = add_hud_text(text_x, text_y, get_text(car->token_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
 		set_hud_item_movement(text_item, -x, 0.0f);
 		set_hud_item_fade(text_item, 0, 0);
@@ -816,9 +816,9 @@ void hud_show_duel_opponents(ENTITY **cars, int number_of_cars)
 		float text_y;
 
 		height = loop * ROW_HEIGHT;
-		text_y = hud_items_layout->y_a0 + height;
-		y = hud_items_layout->y_98 + height;
-		car = ((CAR_ENTITY *)cars[loop]->data)->data_208;
+		text_y = hud_items_layout->cars_left_y + height;
+		y = hud_items_layout->cars_left_panel_y + height;
+		car = ((CAR_ENTITY *)cars[loop]->data)->car_data;
 		spacing = graphic->virtual_width * ROW_OFFSET * loop;
 		x = -graphic->virtual_width - spacing;
 		item = add_hud_graphic(x, y, graphic, hud_col_black_semi_transparent, HUD_JUSTIFICATION_TOP_LEFT_MIRRORED, ITEM_TIME);
@@ -830,7 +830,7 @@ void hud_show_duel_opponents(ENTITY **cars, int number_of_cars)
 			set_hud_item_sound_effect(item, 0xe);
 			set_hud_item_speech(item, 0x4d, 0);
 		}
-		text_x = x + hud_items_layout->x_9c;
+		text_x = x + hud_items_layout->cars_left_x;
 		text_item = add_hud_text(text_x, text_y, get_text(car->token_text_enum), 2, hud_col_white, HUD_JUSTIFICATION_TOP_LEFT, ITEM_TIME);
 		set_hud_item_movement(text_item, -x, 0.0f);
 		set_hud_item_fade(text_item, 0, 0);
@@ -1012,9 +1012,9 @@ void hud_show_message(wchar_t *text)
 	length = get_font_string_length(text);
 	if (graphic->width > 0.0f)
 		scale = length / (graphic->width * 0.78f) + 0.05f;
-	x = hud_items_layout->x_a4;
-	y = hud_items_layout->y_a8;
-	text_y = hud_items_layout->y_ac;
+	x = hud_items_layout->message_x;
+	y = hud_items_layout->message_panel_y;
+	text_y = hud_items_layout->message_y;
 	if (get_gameflow_gameplay_type() == 6 || get_gameflow_gameplay_type() == 8)
 	{
 		y += 50.0f;
@@ -1062,9 +1062,9 @@ void hud_show_two_messages(wchar_t *text1, wchar_t *text2)
 	if (graphic->width > 0.0f)
 		scale = length / (graphic->width * 0.78f) + 0.05f;
 	height = 1.5f;
-	x = hud_items_layout->x_a4;
-	y = hud_items_layout->y_a8;
-	text_y = hud_items_layout->y_ac;
+	x = hud_items_layout->message_x;
+	y = hud_items_layout->message_panel_y;
+	text_y = hud_items_layout->message_y;
 	if (get_gameflow_gameplay_type() == 6)
 	{
 		y += 60.0f;

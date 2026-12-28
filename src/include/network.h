@@ -121,9 +121,9 @@ typedef struct
 	wchar_t name[16];
 	NETWORK_MACHINE *machine;
 	__int64 id;
-	int x30;
-	int x34;
-	int x38;
+	int unread_value;
+	int user_value;
+	int machine_id;
 	LIST_NODE session_node;
 	int x4c[4];
 	LIST_NODE machine_node;
@@ -137,7 +137,7 @@ typedef struct
 	wchar_t name[16];
 	int criteria[10];
 	int criteria_changed;
-	int x50;
+	int in_progress;
 	int open_slots;
 	int used_slots;
 	int open_private_slots;
@@ -145,7 +145,7 @@ typedef struct
 	int role;
 	NETWORK_MACHINE *server;
 	NETWORK_MACHINE *local_machine;
-	int x70;
+	int unread_flag;
 	int use_address_name;
 	int port;
 	char address_name[0x100];
@@ -160,14 +160,14 @@ typedef struct
 /* netmac.c */
 typedef struct
 {
-	int x00[10];
+	int counters[10];
 } NETWORK_STATISTICS;
 
 struct NETWORK_MACHINE_STRUCT
 {
 	int in_use;
 	int state;
-	int x08;
+	int unread_value;
 	float time_since_sent;
 	float time_since_received;
 	NETWORK_STATISTICS statistics;
@@ -223,7 +223,7 @@ typedef struct
 typedef struct
 {
 	int id;
-	int x34;
+	int user_value;
 	wchar_t name[16];
 } PLAYER_DATA;
 

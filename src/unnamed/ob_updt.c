@@ -15,7 +15,7 @@ typedef struct
 {
 	signed char index;
 	char data_1[0x17];
-	float data_18;
+	float energy;
 	char data_1c[0x14];
 	VECTOR *velocity;
 	VECTOR *position;
@@ -25,7 +25,7 @@ typedef struct
 typedef struct
 {
 	char data_0[0x70];
-	unsigned char data_70_0 : 1;
+	unsigned char visible : 1;
 } OBSTACLE_OBJECT;
 
 typedef struct
@@ -141,7 +141,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 
 			update_timer = 5.0f;
 			cube = (PHYSICS_CUBE *)raw->physics_object;
-			if (cube && cube->data_18 * 10.0f / raw->nearest_sqr_range < 2.75f)
+			if (cube && cube->energy * 10.0f / raw->nearest_sqr_range < 2.75f)
 				release_physics_cube(cube);
 			flag = ((OBSTACLE_ENTITY *)en->data)->collided;
 			if (flag || raw->physics_object)
@@ -211,7 +211,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 						multiply_3d_matrix_vector(&a, &vp, &a);
 						multiply_3d_matrix_vector(&b, &vp, &b);
 						multiply_3d_matrix_vector(&c, &vp, &c);
-						((OBSTACLE_OBJECT *)raw->object)->data_70_0 = 1;
+						((OBSTACLE_OBJECT *)raw->object)->visible = 1;
 						if ((float)fabs(a.y) > 0.3f)
 							hide = 1;
 						else if ((float)fabs(b.y) > 0.3f)
@@ -245,7 +245,7 @@ void release_obstacle_physics_cube(ENTITY *en, int a, int b)
 		((OBSTACLE_ENTITY *)en->data)->active = 0;
 	object = (OBSTACLE_OBJECT *)((OBSTACLE_ENTITY *)en->data)->object;
 	if (b)
-		object->data_70_0 = 0;
+		object->visible = 0;
 	cube = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->physics_object;
 	((OBSTACLE_ENTITY *)en->data)->update_timer = 0;
 	if (cube)

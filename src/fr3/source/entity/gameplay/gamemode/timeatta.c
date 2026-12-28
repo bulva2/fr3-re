@@ -65,7 +65,7 @@ void initialise_timeattack_gameplay(void)
 	timeattack_data.number_of_laps = get_gameflow_number_of_laps();
 	timeattack_data.number_of_players = get_gameflow_number_of_players();
 	timeattack_data.player_one = gameplay_get_player(0);
-	car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->data_208;
+	car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->car_data;
 	track_name = get_gameflow_track_name();
 	timeattack_data.required_time = get_timeattack_required_time(car_data->time_car_group_type, track_name, get_game_skill_level());
 	timeattack_data.lap_time_to_beat = timeattack_data.required_time;
@@ -89,7 +89,7 @@ void timeattack_per_lap(ENTITY *sender)
 	float previous_lap_time;
 	int new_record;
 
-	((CAR_ENTITY *)sender->data)->data_1f4 = car_finished;
+	((CAR_ENTITY *)sender->data)->finished_flag = car_finished;
 	previous_lap_time = ((CAR_ENTITY *)sender->data)->last_lap_time;
 	gameplay_set_best_lap(&previous_lap_time, &timeattack_data.best_lap_time);
 	new_record = 0;
@@ -171,7 +171,7 @@ float get_timeattack_required_time(int car_group, char *track_name, int difficul
 // FUNCTION: 0x4f68e0
 void timeattack_generate_results(void)
 {
-	CAR_DATA_208 *car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->data_208;
+	CAR_DATA_208 *car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->car_data;
 
 	gameplay_set_results(timeattack_data.winner, timeattack_data.number_of_players);
 	set_gameflow_race_results_race_completed_flag(0, timeattack_data.won);

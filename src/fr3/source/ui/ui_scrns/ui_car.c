@@ -53,12 +53,12 @@
 /* A part of an object; known members only. */
 typedef struct
 {
-	int unknown_0;
-	int unknown_4;
+	int parent;
+	int sub_objects;
 	unsigned int visible : 1;
 	unsigned int unknown_8_1 : 31;
 	int unknown_c[8];
-	float unknown_2c;
+	float intensity;
 } OBJECT_3D_SUB_INSTANCE;
 
 typedef struct
@@ -1122,7 +1122,7 @@ void car_model_draw_function(UI_OBJECT *obj, int arg)
 			car_model->vp.yv.y = -car_model->vp.yv.y;
 			car_model->vp.yv.z = -car_model->vp.yv.z;
 			car_model->vp.yv.w = -car_model->vp.yv.w;
-			car_model->unknown_70_1 = 1;
+			car_model->inside_out = 1;
 			car_model->translucency = 32;
 			car_model->translucent = 1;
 			draw_application_3d_object_instance(car_model);
@@ -1131,7 +1131,7 @@ void car_model_draw_function(UI_OBJECT *obj, int arg)
 				set_3d_ambient_light(main_3d_env, sys_col_black, 0.0f);
 				set_3d_main_light_with_angles(main_3d_env, sys_col_black, 1.0f, light_heading, light_pitch);
 				multiply_4d_matrix_matrix(&car_shadow_model->vp, &centre, &object_viewpoint);
-				car_shadow_model->unknown_70_1 = 0;
+				car_shadow_model->inside_out = 0;
 				car_shadow_model->translucency = 255;
 				car_shadow_model->translucent = 0;
 				draw_application_3d_object_instance(car_shadow_model);
@@ -1139,7 +1139,7 @@ void car_model_draw_function(UI_OBJECT *obj, int arg)
 				set_3d_main_light_with_angles(main_3d_env, light_colour, 1.0f, light_heading, light_pitch);
 			}
 			multiply_4d_matrix_matrix(&car_model->vp, &centre, &object_viewpoint);
-			car_model->unknown_70_1 = 0;
+			car_model->inside_out = 0;
 			car_model->translucency = 255;
 			car_model->translucent = 0;
 			draw_application_3d_object_instance(car_model);
@@ -1245,7 +1245,7 @@ void set_car_model_parts(object_3d_id_number id)
 			{
 				OBJECT_3D_SUB_OBJECT_SEARCH_DATA search;
 
-				wheel_search.result_sub_object->unknown_2c = 0.0f;
+				wheel_search.result_sub_object->intensity = 0.0f;
 				depth++;
 				wheel_search.search_object = car_model;
 				wheel_search.search_depth = depth;

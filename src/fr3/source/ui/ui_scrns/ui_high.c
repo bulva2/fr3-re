@@ -330,7 +330,7 @@ void fill_high_score_table(void)
 		wchar_t text[TABLE_TEXT_LENGTH];
 
 		score = track_data->highscores[car_group].items[i];
-		if (score.data_2 == 1)
+		if (score.player_flag == 1)
 			colour = new_score_colour;
 		else
 			colour = table_text_colour;
@@ -502,7 +502,7 @@ int get_high_score_car_group(void)
 		SESSION_ENTITY *session = get_session_entity()->data;
 		CAR_ENTITY *car = session->player_cars[0]->data;
 
-		return ((DATABASE_CAR *)car->data_208)->car_group_type;
+		return ((DATABASE_CAR *)car->car_data)->car_group_type;
 	}
 	return car_group_type;
 }

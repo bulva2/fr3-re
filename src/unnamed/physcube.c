@@ -10,7 +10,7 @@ typedef struct
 	char data_1[0xb];
 	ENTITY *obstacle;
 	char data_10[0x8];
-	float data_18;
+	float energy;
 } PHYSICS_CUBE;
 
 #define NUMBER_OF_PHYSICS_CUBES 20
@@ -77,7 +77,7 @@ PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
 			float age2;
 			float age = get_game_loop_time() - physics_cube_times[i];
 
-			if (cube->data_18 < 2.0f && age > 0.0f)
+			if (cube->energy < 2.0f && age > 0.0f)
 			{
 				best = i;
 				break;
@@ -85,9 +85,9 @@ PHYSICS_CUBE *get_physics_cube(PHYSICS_CUBE *current)
 			age2 = age * age;
 			value = 3.402823466e+38f;
 			if (age > 0.0f)
-				value = cube->data_18 / age2;
+				value = cube->energy / age2;
 			else if (age > 0.0f)	/* never true; the original has this dead branch */
-				value = cube->data_18 / (age2 * age * age);
+				value = cube->energy / (age2 * age * age);
 			if (!(value > best_value))
 			{
 				best = i;

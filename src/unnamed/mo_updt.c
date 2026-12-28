@@ -576,7 +576,7 @@ void set_mounting_car_translucency(int player_index, RIGID_BODY *rb, VECTOR *pos
 	{
 		int index = player_index;
 
-		((CAR_ENTITY *)rb->en->data)->data_23c[index] = MIN(translucency, ((CAR_ENTITY *)rb->en->data)->translucency);
+		((CAR_ENTITY *)rb->en->data)->mounting_translucency[index] = MIN(translucency, ((CAR_ENTITY *)rb->en->data)->translucency);
 	}
 }
 

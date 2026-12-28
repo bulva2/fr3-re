@@ -43,7 +43,7 @@ void overload_session_update_functions(void)
 }
 
 // FUNCTION: 0x4ec970
-void set_session_data_64(ENTITY *session, float value)
+void set_session_speed_limit(ENTITY *session, float value)
 {
 	((SESSION_ENTITY *)session->data)->speed_limit = value;
 }
@@ -113,7 +113,7 @@ void give_session_cars_to_computer(ENTITY *session)
 
 	while (car)
 	{
-		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->data_c0;
+		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->car_model;
 		ENTITY *driver;
 
 		control->clutch_disabled = 1;
@@ -140,7 +140,7 @@ void release_cars(ENTITY *session)
 
 	while (car)
 	{
-		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->data_c0;
+		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->car_model;
 
 		control->clutch_disabled = 0;
 		model_hand_brake_off(control, 0);

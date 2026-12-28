@@ -122,7 +122,7 @@ typedef struct
 	float total_interpolant;
 	unsigned char throttle;
 	unsigned char brake;
-	unsigned char data_2a;
+	unsigned char gear;
 	unsigned char steering;
 } CAR_NETWORK_DATA;
 
@@ -205,7 +205,7 @@ ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery,
 	ENTITY *car_en = create_entity(ENTITY_TYPE_CAR, ENTITY_ATTR_PARENT, LIST_TYPE_CAR, driver_en, ENTITY_ATTR_END);
 
 	((CAR_ENTITY *)car_en->data)->machine_id = machine_id;
-	((CAR_ENTITY *)car_en->data)->data_208 = (CAR_DATA_208 *)car_data;
+	((CAR_ENTITY *)car_en->data)->car_data = (CAR_DATA_208 *)car_data;
 	initialise_car_features(car_en, livery);
 	initialise_car_position(car_en, total_interpolant, offset);
 	initialise_car_control(car_en, ((DRIVER_ENTITY *)driver_en->data)->player_index, control_type);
@@ -219,10 +219,10 @@ ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery,
 	initialise_car_network_variable(car_en, control_type);
 	((CAR_ENTITY *)car_en->data)->player_translucency[0] = 1.0f;
 	((CAR_ENTITY *)car_en->data)->player_translucency[1] = 1.0f;
-	((CAR_ENTITY *)car_en->data)->data_23c[0] = 1.0f;
-	((CAR_ENTITY *)car_en->data)->data_23c[1] = 1.0f;
-	((CAR_ENTITY *)car_en->data)->data_24c[0] = 1.0f;
-	((CAR_ENTITY *)car_en->data)->data_24c[1] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->mounting_translucency[0] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->mounting_translucency[1] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->network_translucency[0] = 1.0f;
+	((CAR_ENTITY *)car_en->data)->network_translucency[1] = 1.0f;
 	return car_en;
 }
 
@@ -251,14 +251,14 @@ void overload_car_create_functions(void)
 // FUNCTION: 0x4de430
 void set_car_livery(ENTITY *car_en, int livery)
 {
-	DATABASE_BODY *body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->body;
+	DATABASE_BODY *body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->body;
 	object_3d_id_number id = get_object_3d_id_from_name(*(int *)&body->database_id, body->object_3d_shape_name);
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(*(int *)&body->database_id, car_livery_type_names[livery]);
 
 	if (get_object_3d_scene_references_livery_id(id, livery_id))
 		set_object_3d_livery_id(((CAR_ENTITY *)car_en->data)->instance, livery_id);
 	else
-		problem_log_printf("No livery %s for %s", car_livery_type_names[livery], ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->name);
+		problem_log_printf("No livery %s for %s", car_livery_type_names[livery], ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->name);
 }
 
 /* The parts of the model that are shown and hidden, the lights and the particles of the exhausts. */
@@ -277,27 +277,27 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 	set_sub_object_visibility(database_id, instance, "HEADLIGHTS_ON", track_data->car_headlights_required);
 	set_sub_object_visibility(database_id, instance, "HEADLIGHTS_OFF", !track_data->car_headlights_required);
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
-		init_wheel_and_hub_sub_objects(database_id, loop, instance, &raw->data_284[loop]);
-	raw->data_318 = init_sub_object(database_id, instance, "SPOILER", &raw->spoiler_depth, 1);
-	raw->data_31c = init_sub_object(database_id, instance, "BRAKE_LIGHTS_ON", &raw->brake_lights_on_depth, 0);
-	raw->data_320 = init_sub_object(database_id, instance, "BRAKE_LIGHTS_OFF", &raw->brake_lights_off_depth, 1);
-	raw->data_324 = init_sub_object(database_id, instance, "REVERSE_LIGHTS_ON", &raw->reverse_lights_on_depth, 0);
-	raw->data_328 = init_sub_object(database_id, instance, "REVERSE_LIGHTS_OFF", &raw->reverse_lights_off_depth, 1);
+		init_wheel_and_hub_sub_objects(database_id, loop, instance, &raw->wheel_objects[loop]);
+	raw->spoilers = init_sub_object(database_id, instance, "SPOILER", &raw->spoiler_depth, 1);
+	raw->brake_lights_on_list = init_sub_object(database_id, instance, "BRAKE_LIGHTS_ON", &raw->brake_lights_on_depth, 0);
+	raw->brake_lights_off_list = init_sub_object(database_id, instance, "BRAKE_LIGHTS_OFF", &raw->brake_lights_off_depth, 1);
+	raw->reverse_lights_on_list = init_sub_object(database_id, instance, "REVERSE_LIGHTS_ON", &raw->reverse_lights_on_depth, 0);
+	raw->reverse_lights_off_list = init_sub_object(database_id, instance, "REVERSE_LIGHTS_OFF", &raw->reverse_lights_off_depth, 1);
 	for (loop = 0; loop < NUMBER_OF_EXHAUSTS; loop++)
 	{
 		char name[32];
 
 		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", loop + 1);
-		raw->data_32c[loop] = init_sub_object(database_id, instance, name, &raw->left_exhaust_flash_depth[loop], 0);
+		raw->left_exhaust_flash[loop] = init_sub_object(database_id, instance, name, &raw->left_exhaust_flash_depth[loop], 0);
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", loop + 1);
-		raw->data_33c[loop] = init_sub_object(database_id, instance, name, &raw->right_exhaust_flash_depth[loop], 0);
+		raw->right_exhaust_flash[loop] = init_sub_object(database_id, instance, name, &raw->right_exhaust_flash_depth[loop], 0);
 	}
-	raw->data_310 = create_particle_emitter("Boost Emitter", 2);
+	raw->boost_particle_emitter = create_particle_emitter("Boost Emitter", 2);
 	id = get_object_3d_locator_id_from_name(instance->scene_id, "EXHAUST");
 	if (OBJECT_3D_ID_VALID(id))
 	{
 		raw->number_of_flares = get_object_3d_locators_in_scene(raw->exhausts, MAX_EXHAUST_PARTICLES, instance->scene_id, id);
-		raw->data_314 = create_particle_emitter("Exhaust Emitter", raw->number_of_flares);
+		raw->exhaust_particle_emitter = create_particle_emitter("Exhaust Emitter", raw->number_of_flares);
 		for (flare = 0; flare < raw->number_of_flares; flare++)
 		{
 			type = get_particle_effect_type("EXHAUST");
@@ -306,7 +306,7 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 #line 465 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
 				set_error_location(__FILE__, __LINE__, 0); error_printf("Couldn't find particle effect");
 			}
-			raw->flares[flare] = add_particle_emitter_type(raw->data_314, type);
+			raw->flares[flare] = add_particle_emitter_type(raw->exhaust_particle_emitter, type);
 		}
 	}
 	type = get_particle_effect_type("BOOST");
@@ -315,8 +315,8 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 #line 480 "\fr3\source\entity\mobile\vehicle\car\cr_creat.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Couldn't find particle effect");
 	}
-	raw->data_308 = add_particle_emitter_type(raw->data_310, type);
-	raw->data_30c = add_particle_emitter_type(raw->data_310, type);
+	raw->left_boost_emitter = add_particle_emitter_type(raw->boost_particle_emitter, type);
+	raw->right_boost_emitter = add_particle_emitter_type(raw->boost_particle_emitter, type);
 	raw->headlights = init_light_flare_list(instance, "HEADLIGHTS");
 	raw->rear_lights = init_light_flare_list(instance, "REARLIGHTS");
 	raw->brake_lights = init_light_flare_list(instance, "BRAKELIGHTS");
@@ -334,7 +334,7 @@ void calculate_player_cars_average_performance(void)
 	{
 		if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_PLAYER || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_6)
 		{
-			DATABASE_CAR *car_data = (DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208;
+			DATABASE_CAR *car_data = (DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data;
 
 			number_of_players += 1.0f;
 			performance += car_data->performance[4];
@@ -347,7 +347,7 @@ void calculate_player_cars_average_performance(void)
 		for (car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR); car_en; car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
 		{
 			if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_1 || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_2)
-				((CAR_ENTITY *)car_en->data)->catchup_biasing = (performance - ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->performance[4]) * 100.0f;
+				((CAR_ENTITY *)car_en->data)->catchup_biasing = (performance - ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->performance[4]) * 100.0f;
 		}
 	}
 }
@@ -362,7 +362,7 @@ void initialise_car_tyre_grip(ENTITY *car_en)
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
 		int axle = loop < 2 ? 1 : 2;
-		DATABASE_TYRE *tyre = (&((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->front_tyre)[axle - 1];
+		DATABASE_TYRE *tyre = (&((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->front_tyre)[axle - 1];
 
 		if (terrain_type < 2 && terrain_type == TERRAIN_TYPE_OFFROAD)
 			physics->wheels[loop].tyre->magic_grip_number = tyre->offroad_magic_grip_number;
@@ -379,7 +379,7 @@ void initialise_car_features(ENTITY *car_en, int livery)
 	CAR_ENTITY *raw = car_en->data;
 
 	set_4d_identity_matrix(&raw->viewpoint);
-	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->body;
+	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->body;
 	id = get_object_3d_id_from_name(*(int *)&body->database_id, body->object_3d_shape_name);
 	if (OBJECT_3D_ID_VALID(id))
 	{
@@ -448,8 +448,8 @@ void initialise_car_physics(ENTITY *car_en, int position)
 	DATABASE_BODY *body;
 	char name[32];
 
-	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->body;
-	((CAR_ENTITY *)car_en->data)->data_10 = position;
+	body = ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)->body;
+	((CAR_ENTITY *)car_en->data)->physics_id = position;
 	set_physics_input_data(car_en, position);
 	id = ((CAR_ENTITY *)car_en->data)->object_id;
 	switch (((CAR_ENTITY *)car_en->data)->control_type)
@@ -461,7 +461,7 @@ void initialise_car_physics(ENTITY *car_en, int position)
 			safe_sprintf(name, sizeof(name), "AI Controlled Car");
 			break;
 	}
-	((CAR_ENTITY *)car_en->data)->data_c0 = create_car_model(car_en, create_rigid_body(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
+	((CAR_ENTITY *)car_en->data)->car_model = create_car_model(car_en, create_rigid_body(name, car_en, 5, position, id, 4, *(int *)&body->database_id));
 }
 
 // FUNCTION: 0x4decc0
@@ -521,7 +521,7 @@ void pack_car_network_data(NETWORK_VARIABLE *variable)
 	VECTOR position;
 	VECTOR *angular_momentum;
 	ENTITY *car_en = variable->id;
-	CAR_NETWORK_CONTROL *control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->data_c0;
+	CAR_NETWORK_CONTROL *control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->car_model;
 	float total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
 	CAR_NETWORK_DATA *data = variable->data;
 
@@ -544,7 +544,7 @@ void pack_car_network_data(NETWORK_VARIABLE *variable)
 	data->throttle = control->throttle;
 	data->steering = control->steering;
 	data->brake = control->brake;
-	data->data_2a = control->data_11;
+	data->gear = control->data_11;
 }
 
 // FUNCTION: 0x4def20
@@ -557,7 +557,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	float time = variable->time;
 	float previous_time = variable->previous_time;
 	NETWORK_CONTROL *network_control = (NETWORK_CONTROL *)raw->network_control;
-	unsigned char data_2a = latest->data_2a;
+	unsigned char data_2a = latest->gear;
 	float time_length;
 	float rpm = (float)(int)latest->rpm;
 	float interpolant;
@@ -590,7 +590,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	network_control->previous[0] = previous->throttle / 255.0f;
 	network_control->previous[1] = previous->steering / 255.0f;
 	network_control->previous[2] = previous->brake / 255.0f;
-	control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->data_c0;
+	control = (CAR_NETWORK_CONTROL *)((CAR_ENTITY *)car_en->data)->car_model;
 	instance = ((CAR_ENTITY *)car_en->data)->instance;
 	convert_matrix_to_quaternion(&raw->network_start_rotation, &instance->vp);
 	convert_matrix_to_quaternion(&raw->network_rotation, &rotation);

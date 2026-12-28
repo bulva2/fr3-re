@@ -81,17 +81,17 @@ void destroy_car(ENTITY *en)
 			((SESSION_ENTITY *)get_session_entity()->data)->player_cars[player] = NULL;
 	}
 	destroy_entity_children(en, LIST_TYPE_GHOST);
-	if (raw->data_314)
+	if (raw->exhaust_particle_emitter)
 	{
 		for (loop = 0; loop < raw->number_of_flares; loop++)
 			particle_emitter_disable(raw->flares[loop]);
-		destroy_particle_emitter(raw->data_314);
+		destroy_particle_emitter(raw->exhaust_particle_emitter);
 	}
-	if (raw->data_310)
+	if (raw->boost_particle_emitter)
 	{
-		particle_emitter_disable(raw->data_308);
-		particle_emitter_disable(raw->data_30c);
-		destroy_particle_emitter(raw->data_310);
+		particle_emitter_disable(raw->left_boost_emitter);
+		particle_emitter_disable(raw->right_boost_emitter);
+		destroy_particle_emitter(raw->boost_particle_emitter);
 	}
 	destroy_entity(en);
 }
@@ -104,64 +104,64 @@ void free_car_entity_data(ENTITY *en)
 
 	for (loop = 0; loop < 4; loop++)
 	{
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_284[loop].data_8);
-		raw->data_284[loop].data_8 = NULL;
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_284[loop].data_10);
-		raw->data_284[loop].data_10 = NULL;
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_284[loop].data_14);
-		raw->data_284[loop].data_14 = NULL;
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_284[loop].data_4);
-		raw->data_284[loop].data_4 = NULL;
-		if (raw->data_284[loop].data_c)
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->wheel_objects[loop].wheels);
+		raw->wheel_objects[loop].wheels = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->wheel_objects[loop].moving_wheels);
+		raw->wheel_objects[loop].moving_wheels = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->wheel_objects[loop].static_wheels);
+		raw->wheel_objects[loop].static_wheels = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->wheel_objects[loop].hubs);
+		raw->wheel_objects[loop].hubs = NULL;
+		if (raw->wheel_objects[loop].suspensions)
 		{
-			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_284[loop].data_c);
-			raw->data_284[loop].data_c = NULL;
+			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->wheel_objects[loop].suspensions);
+			raw->wheel_objects[loop].suspensions = NULL;
 		}
-		if (raw->data_284[loop].data_18)
+		if (raw->wheel_objects[loop].supports)
 		{
-			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_284[loop].data_18);
-			raw->data_284[loop].data_18 = NULL;
+			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->wheel_objects[loop].supports);
+			raw->wheel_objects[loop].supports = NULL;
 		}
 	}
-	if (raw->data_318)
+	if (raw->spoilers)
 	{
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_318);
-		raw->data_318 = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->spoilers);
+		raw->spoilers = NULL;
 	}
-	if (raw->data_31c)
+	if (raw->brake_lights_on_list)
 	{
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_31c);
-		raw->data_31c = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->brake_lights_on_list);
+		raw->brake_lights_on_list = NULL;
 	}
-	if (raw->data_320)
+	if (raw->brake_lights_off_list)
 	{
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_320);
-		raw->data_320 = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->brake_lights_off_list);
+		raw->brake_lights_off_list = NULL;
 	}
 	if (raw->left_exhaust_flash_depth[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{
-			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_32c[loop]);
-			raw->data_32c[loop] = NULL;
+			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->left_exhaust_flash[loop]);
+			raw->left_exhaust_flash[loop] = NULL;
 		}
 	}
 	if (raw->right_exhaust_flash_depth[0] > 0)
 	{
 		for (loop = 0; loop < 4; loop++)
 		{
-			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_33c[loop]);
-			raw->data_33c[loop] = NULL;
+			safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->right_exhaust_flash[loop]);
+			raw->right_exhaust_flash[loop] = NULL;
 		}
 	}
-	if (raw->data_324)
+	if (raw->reverse_lights_on_list)
 	{
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_324);
-		raw->data_324 = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->reverse_lights_on_list);
+		raw->reverse_lights_on_list = NULL;
 	}
-	if (raw->data_328)
+	if (raw->reverse_lights_off_list)
 	{
-		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->data_328);
-		raw->data_328 = NULL;
+		safe_free(get_game_memory_pool(GAME_POOL_CAR), raw->reverse_lights_off_list);
+		raw->reverse_lights_off_list = NULL;
 	}
 }

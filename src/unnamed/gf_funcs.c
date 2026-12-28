@@ -68,7 +68,7 @@ int get_gameflow_gameplay_type(void)
 // FUNCTION: 0x49c5b0
 int get_gameflow_number_of_laps(void)
 {
-	return gameflow->race_setup.laps;
+	return gameflow->race_setup.number_of_laps;
 }
 
 // FUNCTION: 0x49c5c0
@@ -80,25 +80,25 @@ int get_gameflow_number_of_players(void)
 // FUNCTION: 0x49c5d0
 int get_gameflow_number_of_triggers(void)
 {
-	return gameflow->race_setup.data_24;
+	return gameflow->race_setup.number_of_triggers;
 }
 
 // FUNCTION: 0x49c5e0
 int get_gameflow_number_of_cars(void)
 {
-	return gameflow->race_setup.number_of_cars;
+	return gameflow->race_setup.number_of_participants;
 }
 
 // FUNCTION: 0x49c5f0
 int get_gameflow_number_of_bonuses(void)
 {
-	return gameflow->race_setup.data_1c;
+	return gameflow->race_setup.number_of_bonuses;
 }
 
 // FUNCTION: 0x49c600
 int get_gameflow_number_of_gates(void)
 {
-	return gameflow->race_setup.data_18;
+	return gameflow->race_setup.number_of_gates;
 }
 
 // FUNCTION: 0x49c610
@@ -317,7 +317,7 @@ void set_gameflow_race_results_time_remaining(float time_remaining)
 // FUNCTION: 0x49c880
 void set_gameflow_race_results_lap_time_to_beat(float time)
 {
-	gameflow->race_results.data_38 = time;
+	gameflow->race_results.lap_time_to_beat = time;
 }
 
 // FUNCTION: 0x49c8a0
@@ -353,7 +353,7 @@ void set_gameflow_race_results_number_of_gates_passed(int number_of_gates_passed
 // FUNCTION: 0x49c910
 void set_gameflow_race_results_number_of_bonuses(int number)
 {
-	gameflow->race_results.data_24 = number;
+	gameflow->race_results.number_of_bonuses = number;
 }
 
 // FUNCTION: 0x49c920
@@ -371,7 +371,7 @@ void set_gameflow_race_results_positions(int player_id, int position)
 // FUNCTION: 0x49c940
 void set_gameflow_race_results_winning_car_name_text_enum(int car)
 {
-	gameflow->race_results.data_44 = car;
+	gameflow->race_results.winning_car_name_text_enum = car;
 }
 
 // FUNCTION: 0x49c950
@@ -420,47 +420,47 @@ void set_gameflow_controller_options_player_index(int player_index)
 // FUNCTION: 0x49c9c0
 int get_gameflow_save_required(void)
 {
-	return gameflow->data_c98_0;
+	return gameflow->save_required;
 }
 
 // FUNCTION: 0x49c9e0
 void set_gameflow_save_required(unsigned char x)
 {
-	gameflow->data_c98_0 = x;
+	gameflow->save_required = x;
 }
 
 // FUNCTION: 0x49ca10
 int get_gameflow_auto_save_required(void)
 {
-	return gameflow->data_c98_1;
+	return gameflow->auto_save_required;
 }
 
 // FUNCTION: 0x49ca30
 void set_gameflow_auto_save_required(unsigned char x)
 {
-	gameflow->data_c98_1 = x;
+	gameflow->auto_save_required = x;
 }
 
 // FUNCTION: 0x49ca60
 int get_gameflow_pop_events_required(void)
 {
-	return gameflow->data_c9c;
+	return gameflow->pop_events_required;
 }
 
 // FUNCTION: 0x49ca70
 void set_gameflow_pop_events_required(int x)
 {
-	gameflow->data_c9c = x;
+	gameflow->pop_events_required = x;
 }
 
 // FUNCTION: 0x49ca80
 int get_gameflow_disconnected_message_required(void)
 {
-	return gameflow->data_ca0;
+	return gameflow->disconnected_message_required;
 }
 
 // FUNCTION: 0x49caa0
 void set_gameflow_disconnected_message_required(int x)
 {
-	gameflow->data_ca0 = x;
+	gameflow->disconnected_message_required = x;
 }

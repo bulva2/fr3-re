@@ -496,7 +496,7 @@ void insert_car_object_into_application(ENTITY *en, INSTANCE_3D *instance, int c
 
 	application_car_objects[number_of_application_car_objects].en = en;
 	application_car_objects[number_of_application_car_objects].inst3d = instance;
-	application_car_objects[number_of_application_car_objects].unknown_4 = get_object_3d_shadow_bounding_box(instance->id);
+	application_car_objects[number_of_application_car_objects].shadow_bounding_box = get_object_3d_shadow_bounding_box(instance->id);
 	application_car_objects[number_of_application_car_objects].light_blend = 0.0f;
 	application_car_objects[number_of_application_car_objects].track_light = 0;
 	application_car_objects[number_of_application_car_objects].phase = 0.0f;
@@ -588,7 +588,7 @@ void assign_car_shadow_textures(APPLICATION_RENDER_SETTINGS *render_info)
 			insert_object_into_3d_scene(car->inst3d);
 			car->inst3d->shadowed = 0;
 			object = get_object_3d_scene_ptr(car->inst3d->id);
-			size = get_scene_approximation_number(object, car->inst3d->unknown_c);
+			size = get_scene_approximation_number(object, car->inst3d->approximation_distance);
 			if (size < NUM_SHADOW_TEXTURES)
 			{
 				if (available[size] > 0)

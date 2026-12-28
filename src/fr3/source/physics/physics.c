@@ -1211,7 +1211,7 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	memset(&car_states[physics_id], 0, sizeof(PHYSICS_DATA));
 	driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	player_id = ((DRIVER_ENTITY *)driver_en->data)->player_index;
-	car_data = (DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208;
+	car_data = (DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data;
 	car_setup_data = car_data->setup;
 	control_data = car_data->control;
 	brake_data = car_data->brake;
@@ -1255,7 +1255,7 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		axel_type = AXEL_TYPE(wheel_loop);
-		car_states[physics_id].tyre_data[wheel_loop] = CAR_TYRES((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)[axel_type];
+		car_states[physics_id].tyre_data[wheel_loop] = CAR_TYRES((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->car_data)[axel_type];
 	}
 	car_states[physics_id].point_mass_list = get_database_body_point_mass_list(body_data);
 	car_states[physics_id].collision_sphere_list = get_database_body_collision_sphere_list(body_data);
@@ -1337,7 +1337,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 		CAR_ENTITY *raw;
 
 		raw = rb->en->data;
-		car_model = (CAR_MODEL *)raw->data_c0;
+		car_model = (CAR_MODEL *)raw->car_model;
 		speed = raw->speed;
 		normalised_speed = speed / physics_max_damping_speed;
 		speed_factor = CLAMP(normalised_speed, 0.0f, 1.0f);
@@ -1948,7 +1948,7 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		{
 			CAR_ENTITY *raw = rb->en->data;
 
-			if (((CAR_MODEL *)raw->data_c0)->nitro > 0.0f)
+			if (((CAR_MODEL *)raw->car_model)->nitro > 0.0f)
 			{
 				z_fmax *= 2.0f;
 				x_fmax *= 1.25f;

@@ -25,7 +25,7 @@
 
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define DRIVER_DATA(en) ((DRIVER_ENTITY *)(en)->data)
-#define CAR_DATABASE_DATA(en) ((DATABASE_CAR *)CAR_DATA(en)->data_208)
+#define CAR_DATABASE_DATA(en) ((DATABASE_CAR *)CAR_DATA(en)->car_data)
 #define SESSION_DATA(en) ((SESSION_ENTITY *)(en)->data)
 
 typedef enum
@@ -171,7 +171,7 @@ int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *acti
 			float radius;
 			float tightest_radius_of_travel;
 			float evasion_cornering_limit;
-			CAR_BODY *car_body_data = CAR_DATA(car_en)->data_208->body;
+			CAR_BODY *car_body_data = CAR_DATA(car_en)->car_data->body;
 			float half_car_width;
 			float time_required_to_obtain_offset;
 			float target_offset;
@@ -501,7 +501,7 @@ int behave_180_donut_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	float car_speed;
 	int handbrake_latch;
 
-	car_model = (CAR_MODEL *)CAR_DATA(car_en)->data_c0;
+	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	handbrake_latch = DRIVER_DATA(driver_en)->handbrake_latch;
 	car_speed = CAR_DATA(car_en)->speed;
 	multiply_3d_transpose_matrix_vector(&angular_velocity, &car_model->physics->state->attitude, &car_model->physics->state->angular_velocity);
@@ -587,7 +587,7 @@ int behave_handbrake_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	int return_value = 0;
 
 	driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
-	car_model = (CAR_MODEL *)CAR_DATA(car_en)->data_c0;
+	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	handbrake_latch = DRIVER_DATA(driver_en)->handbrake_latch;
 	car_speed = CAR_DATA(car_en)->speed;
 	multiply_3d_transpose_matrix_vector(&local_angular_velocity, &car_model->physics->state->attitude, &car_model->physics->state->angular_velocity);
@@ -834,7 +834,7 @@ int behave_static_race_start(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTI
 	ENTITY *session_en = get_session_entity();
 	ENTITY *driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	CAR_ENTITY *car = car_en->data;
-	CAR_MODEL *car_model = (CAR_MODEL *)car->data_c0;
+	CAR_MODEL *car_model = (CAR_MODEL *)car->car_model;
 	float race_start_time;
 
 	action->steering.x = car->viewpoint.zv.x;
@@ -860,7 +860,7 @@ int stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action,
 
 	if (vector_xyz_dot_product_function(car_zv, &CAR_DATA(car_en)->velocity) * direction <= 1.0f)
 		return 0;
-	car_model = (CAR_MODEL *)CAR_DATA(car_en)->data_c0;
+	car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	action->steering.x = car_model->physics->wheels[0].wheel->forward.x + car_model->physics->wheels[1].wheel->forward.x;
 	action->steering.y = car_model->physics->wheels[0].wheel->forward.y + car_model->physics->wheels[1].wheel->forward.y;
 	action->steering.z = car_model->physics->wheels[0].wheel->forward.z + car_model->physics->wheels[1].wheel->forward.z;
@@ -873,7 +873,7 @@ int stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action,
 // FUNCTION: 0x4e8590
 void limit_acceleration_of_slipping_wheels(ENTITY *car_en, AI_ACTION *action)
 {
-	CAR_MODEL *car_model = (CAR_MODEL *)CAR_DATA(car_en)->data_c0;
+	CAR_MODEL *car_model = (CAR_MODEL *)CAR_DATA(car_en)->car_model;
 	float maximum_longitudinal_slip = 0.0f;
 	float maximum_lateral_slip = 0.0f;
 	int loop;

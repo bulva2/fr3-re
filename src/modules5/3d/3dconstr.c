@@ -154,7 +154,7 @@ typedef struct
 	void *sub_objects;
 	unsigned int visible : 1;
 	unsigned int unknown_8_1 : 3;
-	unsigned int unknown_8_4 : 1;
+	unsigned int billboard : 1;
 	unsigned int unknown_8_5 : 27;
 	int unknown_c;
 } OBJECT_3D_UNNAMED_SUB_INSTANCE;
@@ -165,7 +165,7 @@ typedef struct
 	void *sub_objects;
 	unsigned int visible : 1;
 	unsigned int unknown_8_1 : 3;
-	unsigned int unknown_8_4 : 1;
+	unsigned int billboard : 1;
 	unsigned int unknown_8_5 : 27;
 	int unknown_c;
 	VECTOR position;
@@ -187,11 +187,11 @@ typedef struct
 	int unknown_50[4];
 	VECTOR scale;
 	unsigned int visible : 1;
-	unsigned int unknown_70_1 : 1;
+	unsigned int inside_out : 1;
 	unsigned int lit : 1;
-	unsigned int unknown_70_3 : 1;
+	unsigned int has_shadow : 1;
 	unsigned int translucent : 1;
-	unsigned int unknown_70_5 : 4;
+	unsigned int billboard_flags : 4;
 	unsigned int shadowed : 1;
 	unsigned int shadow_texture : 6;
 	unsigned int translucency : 8;
@@ -373,11 +373,11 @@ OBJECT_3D_INSTANCE *construct_3d_object_using_memory(object_3d_id_number scene_i
 	object->translucency = 255;
 	object->unknown_7c = 0;
 	object->unknown_80 = 0;
-	object->unknown_70_1 = 0;
+	object->inside_out = 0;
 	object->lit = 0;
-	object->unknown_70_3 = 0;
+	object->has_shadow = 0;
 	object->translucent = 0;
-	object->unknown_70_5 = 0;
+	object->billboard_flags = 0;
 	object->shadowed = 0;
 	object->unknown_8c = 0;
 	livery_id = scene_id & 0xffff;
@@ -406,7 +406,7 @@ void construct_3d_sub_objects(void *parent, char *sub_objects_ptr, SUB_OBJECT_DA
 			sub_object->position.w = 1.0f;
 			sub_object->scale.w = 1.0f;
 			sub_object->visible = source_objects[temp].visible;
-			sub_object->unknown_8_4 = 0;
+			sub_object->billboard = 0;
 			sub_objects_ptr += sizeof(OBJECT_3D_SUB_INSTANCE);
 		}
 		else

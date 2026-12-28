@@ -48,7 +48,7 @@ void initialise_director_entity(ENTITY *director, int player_index, int type)
 	insert_entity_into_parents_child_list(director, LIST_TYPE_UPDATE, update_entity[ENTITY_SUB_TYPE_UPDATE_DIRECTOR], 0);
 	set_entity_list_no_parent_on_insert_flag(1);
 	((DIRECTOR_ENTITY *)director->data)->player_index = player_index;
-	((DIRECTOR_ENTITY *)director->data)->data_110 = 0;
+	((DIRECTOR_ENTITY *)director->data)->locked = 0;
 	((DIRECTOR_ENTITY *)director->data)->depth_of_field = 0;
 	((DIRECTOR_ENTITY *)director->data)->heat_haze = 0;
 	((DIRECTOR_ENTITY *)director->data)->motion_blur = 1;

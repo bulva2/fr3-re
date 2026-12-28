@@ -57,7 +57,7 @@ void ai_generate_race_marshall_intention(ENTITY *car_en, AI_PERCEPTION *percepti
 void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action)
 {
 	ENTITY *driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
-	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->data_c0;
+	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->car_model;
 	int vertex = ((CAR_ENTITY *)car_en->data)->current_vertex;
 	int contacts;
 	CAR_PHYSICS *physics;
@@ -72,7 +72,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 		;
 	else
 	{
-		if (((CAR_ENTITY *)car_en->data)->data_1f8 != AI_BEHAVIOUR_TYPE_REVERSE)
+		if (((CAR_ENTITY *)car_en->data)->behaviour_type != AI_BEHAVIOUR_TYPE_REVERSE)
 		{
 			if (((CAR_ENTITY *)car_en->data)->speed < 20.0f && (contacts & 2) && (perceptions->direction_dp <= 0.0f
 				|| (perceptions->direction_dp > 0.0f && (float)fabs(physics->data_24) > 0.707f)))
@@ -86,7 +86,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 			float reverse_time = ((DRIVER_ENTITY *)driver->data)->reverse_time;
 
 			if ((contacts & 0x44) || reverse_time <= 0.0f)
-				((CAR_ENTITY *)car_en->data)->data_1f8 = AI_BEHAVIOUR_TYPE_INVALID;
+				((CAR_ENTITY *)car_en->data)->behaviour_type = AI_BEHAVIOUR_TYPE_INVALID;
 			else
 				behave_reverse(car_en, perceptions, action);
 		}
@@ -104,7 +104,7 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 	}
 	if (action->intention_stage != AI_INTENTION_STAGE_INTENT_DECIDED)
 	{
-		if (((CAR_ENTITY *)car_en->data)->data_1f8 == AI_BEHAVIOUR_TYPE_TURN_AROUND || perceptions->direction_dp < -0.1)
+		if (((CAR_ENTITY *)car_en->data)->behaviour_type == AI_BEHAVIOUR_TYPE_TURN_AROUND || perceptions->direction_dp < -0.1)
 		{
 			if (behave_turn_around(car_en, perceptions, action))
 				action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
@@ -158,7 +158,7 @@ void ai_generate_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION
 				break;
 		}
 	} while (action->intention_stage != AI_INTENTION_STAGE_INTENT_DECIDED);
-	((CAR_ENTITY *)car_en->data)->data_1f8 = action->behaviour_type;
+	((CAR_ENTITY *)car_en->data)->behaviour_type = action->behaviour_type;
 }
 
 // FUNCTION: 0x4e6b30

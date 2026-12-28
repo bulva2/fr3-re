@@ -32,7 +32,7 @@ typedef struct
 	int winner;
 	int number_of_machines;
 	int number_retired;
-	int x18;
+	int number_finished;
 	float time_left;
 	int x20[6];
 	int connection_type;
@@ -176,7 +176,7 @@ void count_network_race_cars(void)
 	int number_finished;
 
 	network_race.number_retired = 0;
-	network_race.x18 = 0;
+	network_race.number_finished = 0;
 	number_of_cars = 0;
 	number_finished = 0;
 	session = get_session_entity();
@@ -193,7 +193,7 @@ void count_network_race_cars(void)
 	}
 	if (number_of_cars > network_race.number_of_machines)
 	{
-		network_race.x18 = number_finished;
+		network_race.number_finished = number_finished;
 		network_race.number_retired = number_of_cars - network_race.number_of_machines;
 	}
 }
@@ -233,7 +233,7 @@ void end_network_race_client(void)
 void network_race_lap(ENTITY *car)
 {
 	int control_type = ((CAR_ENTITY *)car->data)->control_type;
-	int finished = ((CAR_ENTITY *)car->data)->data_1f4;
+	int finished = ((CAR_ENTITY *)car->data)->finished_flag;
 
 	if ((control_type == 5 || control_type == 1) && !finished)
 	{
@@ -250,7 +250,7 @@ void network_race_lap(ENTITY *car)
 		if (lap > network_race.number_of_laps)
 		{
 			network_race.finished = 1;
-			((CAR_ENTITY *)car->data)->data_1f4 = 1;
+			((CAR_ENTITY *)car->data)->finished_flag = 1;
 			give_car_to_player(car);
 			finished = 1;
 			if (network_race.connection_type == NETWORK_CONNECTION_SERVER)
@@ -565,7 +565,7 @@ void send_network_race_latencies(void)
 // FUNCTION: 0x4f7400
 void draw_network_race(ENTITY *car, int unused)
 {
-	int finished = ((CAR_ENTITY *)car->data)->data_1f4;
+	int finished = ((CAR_ENTITY *)car->data)->finished_flag;
 	int lap;
 	int position;
 	float lap_time;
@@ -575,7 +575,7 @@ void draw_network_race(ENTITY *car, int unused)
 	if (finished == 1)
 		return;
 	position = ((CAR_ENTITY *)car->data)->position;
-	hud_draw_position(0x30a, network_race.x18 + position, network_race.number_of_machines + network_race.number_retired, 0);
+	hud_draw_position(0x30a, network_race.number_finished + position, network_race.number_of_machines + network_race.number_retired, 0);
 	lap = ((CAR_ENTITY *)car->data)->number_of_laps;
 	lap = lap < 1 ? 1 : lap > network_race.number_of_laps ? network_race.number_of_laps : lap;
 	hud_draw_lap(0x306, lap, network_race.number_of_laps);

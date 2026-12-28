@@ -8,7 +8,7 @@
 #include <safemem.h>
 
 LIST *get_network_session_machines(NETWORK_SESSION *session);
-void set_network_machine_unknown_08(NETWORK_MACHINE *machine, int value);
+void set_network_machine_unread_value(NETWORK_MACHINE *machine, int value);
 void free_network_machine_packets(NETWORK_MACHINE *machine);
 
 NETWORK_MACHINE network_machines[10];
@@ -65,7 +65,7 @@ NETWORK_MACHINE *create_network_machine(void)
 	memset(machine->received_packets, 0, sizeof(machine->received_packets));
 	initialise_list_node(&machine->node, machine);
 	set_network_machine_state(machine, MACHINE_STATE_NEW);
-	set_network_machine_unknown_08(machine, 0);
+	set_network_machine_unread_value(machine, 0);
 	return machine;
 }
 
@@ -307,26 +307,26 @@ void set_network_machine_state(NETWORK_MACHINE *machine, int state)
 }
 
 // FUNCTION: 0x432860
-int get_network_machine_unknown_08(NETWORK_MACHINE *machine)
+int get_network_machine_unread_value(NETWORK_MACHINE *machine)
 {
-	return machine->x08;
+	return machine->unread_value;
 }
 
 // FUNCTION: 0x432870
-void set_network_machine_unknown_08(NETWORK_MACHINE *machine, int value)
+void set_network_machine_unread_value(NETWORK_MACHINE *machine, int value)
 {
-	machine->x08 = value;
+	machine->unread_value = value;
 }
 
 // FUNCTION: 0x432880
-int get_network_machine_has_flagged_player(NETWORK_MACHINE *machine)
+int get_network_machine_has_joined_player(NETWORK_MACHINE *machine)
 {
 	NETWORK_PLAYER *player;
 
 	if (!machine->id)
 		return 1;
 	for (player = get_network_machine_first_player(machine); player; player = get_network_machine_next_player(player))
-		if (player->x38)
+		if (player->machine_id)
 			return 1;
 	return 0;
 }
@@ -448,7 +448,7 @@ int get_network_machine_average_statistic_3(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[3];
+		total += machine->statistics_history[i].counters[3];
 	return total / 5;
 }
 
@@ -459,7 +459,7 @@ int get_network_machine_average_statistic_2(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[2];
+		total += machine->statistics_history[i].counters[2];
 	return total / 5;
 }
 
@@ -470,7 +470,7 @@ int get_network_machine_average_statistic_7(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[7];
+		total += machine->statistics_history[i].counters[7];
 	return total / 5;
 }
 
@@ -481,7 +481,7 @@ int get_network_machine_average_statistic_6(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[6];
+		total += machine->statistics_history[i].counters[6];
 	return total / 5;
 }
 
@@ -492,7 +492,7 @@ int get_network_machine_average_keep_alives_received(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[9];
+		total += machine->statistics_history[i].counters[9];
 	return total / 5;
 }
 
@@ -503,7 +503,7 @@ int get_network_machine_average_statistic_1(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[1];
+		total += machine->statistics_history[i].counters[1];
 	return total / 5;
 }
 
@@ -514,7 +514,7 @@ int get_network_machine_average_statistic_0(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[0];
+		total += machine->statistics_history[i].counters[0];
 	return total / 5;
 }
 
@@ -525,7 +525,7 @@ int get_network_machine_average_statistic_5(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[5];
+		total += machine->statistics_history[i].counters[5];
 	return total / 5;
 }
 
@@ -536,7 +536,7 @@ int get_network_machine_average_statistic_4(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[4];
+		total += machine->statistics_history[i].counters[4];
 	return total / 5;
 }
 
@@ -547,6 +547,6 @@ int get_network_machine_average_keep_alives_sent(NETWORK_MACHINE *machine)
 	int total = 0;
 
 	for (i = 0; i < 5; i++)
-		total += machine->statistics_history[i].x00[8];
+		total += machine->statistics_history[i].counters[8];
 	return total / 5;
 }

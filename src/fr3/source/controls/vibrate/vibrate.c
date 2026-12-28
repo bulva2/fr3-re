@@ -416,7 +416,7 @@ void update_surface_vibrations(int number_of_controllers)
 			if (((CAR_ENTITY *)car->data)->control_type == 5)
 			{
 				SURFACE_STRUCT *surface;
-				VIBRATION_CAR *state = (VIBRATION_CAR *)((CAR_ENTITY *)car->data)->data_c0;
+				VIBRATION_CAR *state = (VIBRATION_CAR *)((CAR_ENTITY *)car->data)->car_model;
 				int wheel;
 
 				for (wheel = 0; wheel < 2; wheel++)
@@ -487,7 +487,7 @@ void update_car_vibrations(VIBRATION_CAR *state)
 		fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
 	}
 	raw = state->model->en->data;
-	rpm = ((VIBRATION_CAR_DATA_208 *)raw->data_208)->engine->maximum_rpm;
+	rpm = ((VIBRATION_CAR_DATA_208 *)raw->car_data)->engine->maximum_rpm;
 	strength = (state->rpm - rpm * 0.99f) / (rpm * 0.01f);
 	strength = strength < 0 ? 0 : strength > 1.0f ? 1.0f : strength;
 	if (strength > 0)

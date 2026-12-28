@@ -23,7 +23,7 @@ void insert_session_lap_times_into_highscores(ENTITY *session)
 
 		if (car)
 		{
-			CAR_DATA_208 *data_208 = ((CAR_ENTITY *)car->data)->data_208;
+			CAR_DATA_208 *data_208 = ((CAR_ENTITY *)car->data)->car_data;
 			int value = (int)(((CAR_ENTITY *)car->data)->best_lap_time * 1000.0f);
 			int b = get_driver_profile_high_score_name();
 			int a = *(int *)(data + 0x50);

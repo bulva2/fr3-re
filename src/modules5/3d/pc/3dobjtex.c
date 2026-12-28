@@ -41,15 +41,15 @@ typedef struct
 	short unknown_8;
 	unsigned short locked : 1;
 	unsigned short unknown_a_1 : 8;
-	unsigned short unknown_a_9 : 1;
+	unsigned short unread_flag : 1;
 	unsigned short unknown_a_10 : 1;
-	unsigned short unknown_a_11 : 1;
-	unsigned short unknown_a_12 : 1;
-	unsigned short unknown_a_13 : 1;
+	unsigned short u_clamped : 1;
+	unsigned short v_clamped : 1;
+	unsigned short bilinear : 1;
 	unsigned short mipmapped : 1;
-	unsigned short unknown_a_15 : 1;
+	unsigned short cube_map : 1;
 	char unknown_c[0x28];
-	int unknown_34;
+	int index;
 	int pitch;
 	unsigned char *pixels;
 
@@ -60,12 +60,12 @@ typedef struct
 	unsigned short missing : 1;
 	unsigned short unknown_0_1 : 3;
 	unsigned short alpha : 1;
-	unsigned short unknown_0_5 : 1;
-	unsigned short unknown_0_6 : 1;
-	unsigned short unknown_0_7 : 1;
+	unsigned short u_clamped : 1;
+	unsigned short v_clamped : 1;
+	unsigned short bilinear : 1;
 	unsigned short reducible : 1;
 	unsigned short unknown_0_9 : 1;
-	unsigned short unknown_0_10 : 1;
+	unsigned short unread_flag : 1;
 	unsigned short bits_per_pixel_8 : 1;
 	unsigned short unknown_0_12 : 2;
 	unsigned short bits_per_pixel_4 : 1;
@@ -110,7 +110,7 @@ typedef struct
 	char unknown_7c[0x70];
 	int number_of_palettes;
 	int number_of_textures;
-	int unknown_f4;
+	int application_textures;
 	TEXTURE **textures;
 	int unknown_fc;
 	TEXTURE_INFORMATION *texture_information;
@@ -216,7 +216,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 	int index;
 	int loop;
 
-	database->unknown_f4 = 0;
+	database->application_textures = 0;
 	number_of_large_palettes = READ_INT(data);
 	number_of_small_palettes = READ_INT(data);
 	number_of_other_palettes = READ_INT(data);
@@ -424,12 +424,12 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 			}
 			database->textures[current_texture] = texture;
 			database->texture_information[current_texture].texture = texture;
-			texture->unknown_a_9 = flags.unknown_0_10;
-			texture->unknown_a_11 = flags.unknown_0_5;
-			texture->unknown_a_12 = flags.unknown_0_6;
-			texture->unknown_a_13 = flags.unknown_0_7;
+			texture->unread_flag = flags.unread_flag;
+			texture->u_clamped = flags.u_clamped;
+			texture->v_clamped = flags.v_clamped;
+			texture->bilinear = flags.bilinear;
 			texture->mipmapped = flags.reducible;
-			texture->unknown_34 = count;
+			texture->index = count;
 			for (level = 0; level <= levels; level++)
 			{
 				if (level == 0 || d3d.mip_filter)
@@ -655,11 +655,11 @@ void initialise_3d_environment_map_textures(int number_of_textures, int width, i
 		for (count = 0; count < number_of_textures; count++)
 		{
 			envmap_texture[count] = create_render_target_screen(width, height, 7);
-			envmap_texture[count]->unknown_a_11 = 1;
-			envmap_texture[count]->unknown_a_12 = 1;
-			envmap_texture[count]->unknown_a_13 = 1;
+			envmap_texture[count]->u_clamped = 1;
+			envmap_texture[count]->v_clamped = 1;
+			envmap_texture[count]->bilinear = 1;
 			envmap_texture[count]->mipmapped = 0;
-			envmap_texture[count]->unknown_a_9 = 1;
+			envmap_texture[count]->unread_flag = 1;
 		}
 	}
 	current_object_3d_envmap_width = width;
@@ -699,22 +699,22 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 			case 4:
 			{
 				shadow_render_texture = create_render_target_screen(width * 2, height * 2, 9);
-				shadow_render_texture->unknown_a_11 = 1;
-				shadow_render_texture->unknown_a_12 = 1;
-				shadow_render_texture->unknown_a_13 = 1;
+				shadow_render_texture->u_clamped = 1;
+				shadow_render_texture->v_clamped = 1;
+				shadow_render_texture->bilinear = 1;
 				shadow_render_texture->mipmapped = 0;
-				shadow_render_texture->unknown_a_9 = 0;
+				shadow_render_texture->unread_flag = 0;
 				break;
 			}
 		}
 		for (count = 0; count < number_of_textures; count++)
 		{
 			shadow_texture[count] = create_render_target_screen(width, height, 9);
-			shadow_texture[count]->unknown_a_11 = 1;
-			shadow_texture[count]->unknown_a_12 = 1;
-			shadow_texture[count]->unknown_a_13 = 1;
+			shadow_texture[count]->u_clamped = 1;
+			shadow_texture[count]->v_clamped = 1;
+			shadow_texture[count]->bilinear = 1;
 			shadow_texture[count]->mipmapped = 0;
-			shadow_texture[count]->unknown_a_9 = 0;
+			shadow_texture[count]->unread_flag = 0;
 		}
 		clear_3d_shadow_textures();
 		add_device_functions(NULL, clear_3d_shadow_textures);

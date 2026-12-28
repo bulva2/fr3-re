@@ -24,22 +24,22 @@ void create_mounting_data(ENTITY *en, int sub_type);
 void free_mounting_data(ENTITY *en);
 void initialise_mounting_position(ENTITY *en);
 void create_mounting_subject_binding(ENTITY *en);
-void create_mounting_data_ac(ENTITY *en);
-void create_mounting_data_b0(ENTITY *en);
-void create_mounting_data_b4(ENTITY *en);
-void create_mounting_data_c4(ENTITY *en);
-void create_mounting_data_c0(ENTITY *en);
+void create_mounting_follow(ENTITY *en);
+void create_mounting_transition(ENTITY *en);
+void create_mounting_track_move(ENTITY *en);
+void create_mounting_swing(ENTITY *en);
+void create_mounting_blend(ENTITY *en);
 void free_mounting_subject_binding(ENTITY *en);
-void free_mounting_data_ac(ENTITY *en);
-void free_mounting_data_b0(ENTITY *en);
-void free_mounting_data_b4(ENTITY *en);
-void free_mounting_data_c0(ENTITY *en);
-void free_mounting_data_c4(ENTITY *en);
-void initialise_mounting_data_ac(ENTITY *en);
-void initialise_mounting_data_b0(ENTITY *en);
-void initialise_mounting_data_b4(ENTITY *en);
-void initialise_mounting_data_c0(ENTITY *en);
-void initialise_mounting_data_c4(ENTITY *en);
+void free_mounting_follow(ENTITY *en);
+void free_mounting_transition(ENTITY *en);
+void free_mounting_track_move(ENTITY *en);
+void free_mounting_blend(ENTITY *en);
+void free_mounting_swing(ENTITY *en);
+void initialise_mounting_follow(ENTITY *en);
+void initialise_mounting_transition(ENTITY *en);
+void initialise_mounting_track_move(ENTITY *en);
+void initialise_mounting_blend(ENTITY *en);
+void initialise_mounting_swing(ENTITY *en);
 
 // FUNCTION: 0x4d6450
 void initialise_mounting_entity(ENTITY *en, int sub_type)
@@ -100,19 +100,19 @@ void create_mounting_data(ENTITY *en, int sub_type)
 			create_mounting_subject_binding(en);
 			break;
 		case 5:
-			create_mounting_data_ac(en);
+			create_mounting_follow(en);
 			break;
 		case 7:
-			create_mounting_data_b0(en);
+			create_mounting_transition(en);
 			break;
 		case 8:
-			create_mounting_data_b4(en);
+			create_mounting_track_move(en);
 			break;
 		case 11:
-			create_mounting_data_c0(en);
+			create_mounting_blend(en);
 			break;
 		case 13:
-			create_mounting_data_c4(en);
+			create_mounting_swing(en);
 			break;
 	}
 }
@@ -130,7 +130,7 @@ void create_mounting_subject_binding(ENTITY *en)
 }
 
 // FUNCTION: 0x4d66d0
-void create_mounting_data_ac(ENTITY *en)
+void create_mounting_follow(ENTITY *en)
 {
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(MOUNTING_MEMORY_POOL), 7 * sizeof(float), 0);
 
@@ -143,7 +143,7 @@ void create_mounting_data_ac(ENTITY *en)
 }
 
 // FUNCTION: 0x4d6720
-void create_mounting_data_b0(ENTITY *en)
+void create_mounting_transition(ENTITY *en)
 {
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(MOUNTING_MEMORY_POOL), 1 * sizeof(float), 0);
 
@@ -152,7 +152,7 @@ void create_mounting_data_b0(ENTITY *en)
 }
 
 // FUNCTION: 0x4d6750
-void create_mounting_data_b4(ENTITY *en)
+void create_mounting_track_move(ENTITY *en)
 {
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(MOUNTING_MEMORY_POOL), 5 * sizeof(float), 0);
 
@@ -165,7 +165,7 @@ void create_mounting_data_b4(ENTITY *en)
 }
 
 // FUNCTION: 0x4d67a0
-void create_mounting_data_c4(ENTITY *en)
+void create_mounting_swing(ENTITY *en)
 {
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(MOUNTING_MEMORY_POOL), 6 * sizeof(float), 0);
 
@@ -179,7 +179,7 @@ void create_mounting_data_c4(ENTITY *en)
 }
 
 // FUNCTION: 0x4d6800
-void create_mounting_data_c0(ENTITY *en)
+void create_mounting_blend(ENTITY *en)
 {
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(MOUNTING_MEMORY_POOL), 5 * sizeof(float), 0);
 
@@ -221,11 +221,11 @@ void deinitialise_mounting_entity(ENTITY *en)
 void free_mounting_data(ENTITY *en)
 {
 	free_mounting_subject_binding(en);
-	free_mounting_data_ac(en);
-	free_mounting_data_b0(en);
-	free_mounting_data_b4(en);
-	free_mounting_data_c0(en);
-	free_mounting_data_c4(en);
+	free_mounting_follow(en);
+	free_mounting_transition(en);
+	free_mounting_track_move(en);
+	free_mounting_blend(en);
+	free_mounting_swing(en);
 }
 
 // FUNCTION: 0x4d6910
@@ -236,35 +236,35 @@ void free_mounting_subject_binding(ENTITY *en)
 }
 
 // FUNCTION: 0x4d6940
-void free_mounting_data_ac(ENTITY *en)
+void free_mounting_follow(ENTITY *en)
 {
 	if (((MOUNTING_ENTITY *)en->data)->follow)
 		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->follow);
 }
 
 // FUNCTION: 0x4d6970
-void free_mounting_data_b0(ENTITY *en)
+void free_mounting_transition(ENTITY *en)
 {
 	if (((MOUNTING_ENTITY *)en->data)->transition)
 		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->transition);
 }
 
 // FUNCTION: 0x4d69a0
-void free_mounting_data_b4(ENTITY *en)
+void free_mounting_track_move(ENTITY *en)
 {
 	if (((MOUNTING_ENTITY *)en->data)->track_move)
 		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->track_move);
 }
 
 // FUNCTION: 0x4d69d0
-void free_mounting_data_c0(ENTITY *en)
+void free_mounting_blend(ENTITY *en)
 {
 	if (((MOUNTING_ENTITY *)en->data)->blend)
 		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->blend);
 }
 
 // FUNCTION: 0x4d6a00
-void free_mounting_data_c4(ENTITY *en)
+void free_mounting_swing(ENTITY *en)
 {
 	if (((MOUNTING_ENTITY *)en->data)->swing)
 		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->swing);
@@ -307,25 +307,25 @@ void initialise_mounting_position(ENTITY *en)
 	switch (((CAMERA_ENTITY *)camera->data)->sub_type)
 	{
 		case 5:
-			initialise_mounting_data_ac(en);
+			initialise_mounting_follow(en);
 			break;
 		case 7:
-			initialise_mounting_data_b0(en);
+			initialise_mounting_transition(en);
 			break;
 		case 8:
-			initialise_mounting_data_b4(en);
+			initialise_mounting_track_move(en);
 			break;
 		case 11:
-			initialise_mounting_data_c0(en);
+			initialise_mounting_blend(en);
 			break;
 		case 13:
-			initialise_mounting_data_c4(en);
+			initialise_mounting_swing(en);
 			break;
 	}
 }
 
 // FUNCTION: 0x4d6bc0
-void initialise_mounting_data_ac(ENTITY *en)
+void initialise_mounting_follow(ENTITY *en)
 {
 	ENTITY *camera = fn_get_entity_parent[en->type][LIST_TYPE_CAMERA_MOUNTING](en, LIST_TYPE_CAMERA_MOUNTING);
 	ENTITY *director = fn_get_entity_parent[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
@@ -348,12 +348,12 @@ void initialise_mounting_data_ac(ENTITY *en)
 }
 
 // FUNCTION: 0x4d6cb0
-void initialise_mounting_data_b0(ENTITY *en)
+void initialise_mounting_transition(ENTITY *en)
 {
 }
 
 // FUNCTION: 0x4d6cc0
-void initialise_mounting_data_b4(ENTITY *en)
+void initialise_mounting_track_move(ENTITY *en)
 {
 	float *data = ((MOUNTING_ENTITY *)en->data)->track_move;
 	ENTITY *camera = fn_get_entity_parent[en->type][LIST_TYPE_CAMERA_MOUNTING](en, LIST_TYPE_CAMERA_MOUNTING);
@@ -368,7 +368,7 @@ void initialise_mounting_data_b4(ENTITY *en)
 }
 
 // FUNCTION: 0x4d6d60
-void initialise_mounting_data_c4(ENTITY *en)
+void initialise_mounting_swing(ENTITY *en)
 {
 	ENTITY *camera = fn_get_entity_parent[en->type][LIST_TYPE_CAMERA_MOUNTING](en, LIST_TYPE_CAMERA_MOUNTING);
 	ENTITY *director = fn_get_entity_parent[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
@@ -385,7 +385,7 @@ void initialise_mounting_data_c4(ENTITY *en)
 }
 
 // FUNCTION: 0x4d6e30
-void initialise_mounting_data_c0(ENTITY *en)
+void initialise_mounting_blend(ENTITY *en)
 {
 	float *data = ((MOUNTING_ENTITY *)en->data)->blend;
 

@@ -25,7 +25,7 @@ typedef struct LIGHT_FLARE
 	VECTOR facing_vector;
 	float size;
 	float height;
-	float unknown_38;
+	float intensity;
 	int type;
 	int sample_radius;
 	int occlusion_slot;

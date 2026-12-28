@@ -121,7 +121,7 @@ void clear_highscore_flags(void)
 			int car_group;
 
 			for (car_group = 0; car_group < NUMBER_OF_CAR_GROUPS; car_group++)
-				tracks[loop].table[car_group].items[index].data_2 = 0;
+				tracks[loop].table[car_group].items[index].player_flag = 0;
 		}
 	}
 }
@@ -167,7 +167,7 @@ void set_default_highscore(TRACK_HIGHSCORES *highscores, int car_group, int inde
 	step = (int)(score * 0.01f);
 	item->valid = 1;
 	item->latest = 0;
-	item->data_2 = 0;
+	item->player_flag = 0;
 	item->score = score + step * 2 * index;
 }
 
@@ -242,7 +242,7 @@ void create_highscore_table(HIGHSCORE_TRACK *track)
 
 			item->valid = 0;
 			item->latest = 0;
-			item->data_2 = 0;
+			item->player_flag = 0;
 			item->score = 0;
 			item->car_name_enum = 0;
 			memset(item->name, 0, sizeof(item->name));
@@ -263,7 +263,7 @@ int insert_highscore_into_highscore_table(TRACK_HIGHSCORES *highscores, wchar_t 
 
 		item->valid = 1;
 		item->latest = 1;
-		item->data_2 = 1;
+		item->player_flag = 1;
 		item->score = score;
 		item->car_name_enum = car_name_enum;
 		safe_swprintf(item->name, 4, name);

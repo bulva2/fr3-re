@@ -456,10 +456,10 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 							{
 								if (insert_object_into_3d_scene(this_sector->objects[object_count].instance))
 								{
-									if (this_sector->objects[object_count].instance->data_71_0)
+									if (this_sector->objects[object_count].instance->joints_changed)
 									{
 										set_object_3d_instance_joint_information(this_sector->objects[object_count].instance, this_sector->objects[object_count].time);
-										this_sector->objects[object_count].instance->data_71_0 = 0;
+										this_sector->objects[object_count].instance->joints_changed = 0;
 									}
 								}
 							}
@@ -504,10 +504,10 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 				{
 					if (insert_object_into_3d_scene(animating_objects[count].instance))
 					{
-						if (animating_objects[count].instance->data_71_0)
+						if (animating_objects[count].instance->joints_changed)
 						{
 							set_object_3d_instance_joint_information(animating_objects[count].instance, animating_objects[count].animation_time);
-							animating_objects[count].instance->data_71_0 = 0;
+							animating_objects[count].instance->joints_changed = 0;
 						}
 					}
 				}

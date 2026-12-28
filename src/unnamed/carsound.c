@@ -34,10 +34,10 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
-#define CAR_DATABASE_DATA(en) ((DATABASE_CAR *)CAR_DATA(en)->data_208)
+#define CAR_DATABASE_DATA(en) ((DATABASE_CAR *)CAR_DATA(en)->car_data)
 /* the gear whose speed the gearbox whine follows; one below the last (db_car.c takes number_of_gears - 1 for the top speed) */
 #define WHINE_GEARING(setup) ((setup)->gearing[(setup)->number_of_gears - 2])
-#define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->data_284[loop])
+#define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
 #define WHEEL_HUB(raw, loop) (WHEEL_OBJECTS(raw, loop)->hubs[WHEEL_OBJECTS(raw, loop)->number_of_hubs - 1])
 #define DIRECTOR_DATA(en) ((DIRECTOR_ENTITY *)(en)->data)
 
@@ -113,7 +113,7 @@ typedef struct
 	VECTOR position;
 } OBJECT_3D_SUB_INSTANCE;
 
-/* the parts of one corner of the car (CAR_ENTITY.data_284); known members only */
+/* the parts of one corner of the car (CAR_ENTITY.wheel_objects); known members only */
 typedef struct
 {
 	unsigned char number_of_hubs;
@@ -532,11 +532,11 @@ void update_car_sounds(void)
 		position = &raw->viewpoint.position;
 		velocity = &raw->velocity;
 		instance = raw->instance;
-		car_model = (CAR_MODEL *)raw->data_c0;
-		engine_data = ((DATABASE_CAR *)raw->data_208)->engine;
-		car_setup_data = ((DATABASE_CAR *)raw->data_208)->setup;
+		car_model = (CAR_MODEL *)raw->car_model;
+		engine_data = ((DATABASE_CAR *)raw->car_data)->engine;
+		car_setup_data = ((DATABASE_CAR *)raw->car_data)->setup;
 		set_linked_list_system_allowed_to_traverse_flag(1);
-		car_sound_data = ((DATABASE_CAR *)raw->data_208)->sound;
+		car_sound_data = ((DATABASE_CAR *)raw->car_data)->sound;
 		one_over_max_rpm = 1.0f / engine_data->max_rpm;
 		engine_rpm = CAR_DATA(car_en)->engine_rpm;
 		normalised_engine_rpm = CLAMP(engine_rpm * one_over_max_rpm, 0.0f, 1.0f);
@@ -724,8 +724,8 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 
 	car_en = sound->car_en;
 	raw = car_en->data;
-	car_model = (CAR_MODEL *)raw->data_c0;
-	tyre_data = ((DATABASE_CAR *)raw->data_208)->front_tyre;
+	car_model = (CAR_MODEL *)raw->car_model;
+	tyre_data = ((DATABASE_CAR *)raw->car_data)->front_tyre;
 	instance = raw->instance;
 	position = &raw->viewpoint.position;
 	viewpoint = &raw->viewpoint;

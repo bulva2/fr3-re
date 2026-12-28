@@ -81,7 +81,7 @@ typedef struct
 } CAR_MODEL;
 
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
-#define CAR_MODEL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->data_208)
+#define CAR_MODEL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->car_data)
 
 extern TRACK_DATA *do_not_use_externd_ai_track;
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
@@ -113,7 +113,7 @@ float get_maximum_corner_speed(ENTITY *car_en, float radius, int vertex)
 	float second_speed;
 
 	radius = (float)fabs(radius);
-	grip = CAR_DATA(car_en)->data_108;
+	grip = CAR_DATA(car_en)->max_tyre_lateral_acc;
 	if (grip > 1.0f)
 		maximum = grip;
 	else
@@ -720,7 +720,7 @@ void get_car_predictive_offsets(GAP_DATA *gap_data, ENTITY *car_en, AI_PERCEPTIO
 				}
 				rl_offset_at_lookahead = get_racing_line_offset_from_interpolant(lookahead_interpolant, calc_current_vertex(lookahead_interpolant,
 					CAR_DATA(car_gap_data->car)->current_vertex));
-				if (CAR_DATA(car_gap_data->car)->data_1f8 != 8)
+				if (CAR_DATA(car_gap_data->car)->behaviour_type != 8)
 					add_offset_at_lookahead = CAR_DATA(car_gap_data->car)->offset;
 				else
 					add_offset_at_lookahead = 0.0f;

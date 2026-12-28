@@ -832,7 +832,7 @@ void model_geardown_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_geardown_on(car_model, ev);
@@ -852,7 +852,7 @@ void model_geardown_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_geardown_off(car_model, ev);
@@ -872,7 +872,7 @@ void model_gearup_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_gearup_on(car_model, ev);
@@ -892,7 +892,7 @@ void model_gearup_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_gearup_off(car_model, ev);
@@ -974,7 +974,7 @@ void model_joystick_accelerator_brake_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 float value = ev->input_data;
 value *= 2.0f;
 value -= 1.0f;
@@ -1003,7 +1003,7 @@ void model_accelerate_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (!get_driver_profile_pressure_sensitive_button_enabled(ev->player_index))
 				ev->input_data = 1.0f;
@@ -1026,7 +1026,7 @@ void model_accelerate_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_accelerate_off(car_model, ev);
@@ -1046,7 +1046,7 @@ void model_brake_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (!get_driver_profile_pressure_sensitive_button_enabled(ev->player_index))
 				ev->input_data = 1.0f;
@@ -1069,7 +1069,7 @@ void model_brake_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_brake_off(car_model, ev);
@@ -1089,7 +1089,7 @@ void model_hand_brake_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_hand_brake_on(car_model, ev);
@@ -1109,7 +1109,7 @@ void model_hand_brake_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 				model_hand_brake_off(car_model, ev);
@@ -1199,7 +1199,7 @@ void model_boost_start_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			car_model->boost_start = 1;
 		}
@@ -1218,7 +1218,7 @@ void model_boost_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			car_model->boost_start = 0;
 			car_model->boost = 0;
@@ -1238,7 +1238,7 @@ void model_boost_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			car_model->boost_start = 0;
 			car_model->boost = 1;
@@ -1279,7 +1279,7 @@ void model_joystick_steering_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 			{
@@ -1318,7 +1318,7 @@ void model_steer_left_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 			{
@@ -1344,7 +1344,7 @@ void model_steer_left_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 			{
@@ -1367,7 +1367,7 @@ void model_steer_right_on_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 			{
@@ -1393,7 +1393,7 @@ void model_steer_right_off_event(EVENT *ev)
 
 		if (raw->control_type == CAR_CONTROL_TYPE_PLAYER)
 		{
-			CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
+			CAR_MODEL *car_model = (CAR_MODEL *)raw->car_model;
 
 			if (car_model)
 			{

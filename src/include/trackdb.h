@@ -90,21 +90,21 @@ typedef struct
 	VIEWPOINT vp;
 	char data_50[0x20];
 	unsigned int visible : 1;
-	unsigned int data_70_1 : 1;
+	unsigned int inside_out : 1;
 	unsigned int lit : 1;
 	unsigned int has_shadow : 1;
 	unsigned int translucent : 1;
-	unsigned int data_70_5 : 1;					/* TRACK_OBJECT_TYPE_4 and the shared objects */
+	unsigned int billboard : 1;					/* TRACK_OBJECT_TYPE_4 and the shared objects */
 	unsigned int is_shared : 1;
-	unsigned int data_70_7 : 1;					/* TRACK_OBJECT_TYPE_5 */
-	unsigned int data_71_0 : 1;
+	unsigned int double_sided : 1;					/* TRACK_OBJECT_TYPE_5 */
+	unsigned int joints_changed : 1;
 	unsigned int data_71_1 : 7;
 	unsigned int translucency : 8;
 	unsigned int data_73 : 8;
 	struct SCENE_LIGHT *light;
 	int data_78[3];
 	object_3d_id_number **texture_transforms;		/* each at the id and the matrix of a TRACK_TEXTURE_TRANSFORM */
-	int data_88;
+	int joint_instances;
 	float height_above_ground;
 } TRACK_OBJECT_INSTANCE;
 
@@ -173,7 +173,7 @@ typedef struct
 	float x;
 	float y;
 	float z;
-	float data_c;
+	float heading;
 } TRACK_LIGHT;
 
 struct TRACK_SECTOR

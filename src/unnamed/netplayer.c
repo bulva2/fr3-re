@@ -54,9 +54,9 @@ void set_network_player_id(NETWORK_PLAYER *player, __int64 id)
 }
 
 // FUNCTION: 0x432dc0
-void set_network_player_unknown_30(NETWORK_PLAYER *player, int x30)
+void set_network_player_unread_value(NETWORK_PLAYER *player, int x30)
 {
-	player->x30 = x30;
+	player->unread_value = x30;
 }
 
 // FUNCTION: 0x432dd0

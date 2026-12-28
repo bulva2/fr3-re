@@ -8,7 +8,7 @@
 extern int gameplay_count_cars(void);
 extern ENTITY *gameplay_get_player(int player_id);
 extern int gameplay_get_car_player_id(ENTITY *car_en);
-extern void gameplay_set_cars_data_1d9(int value);
+extern void gameplay_set_cars_number_of_boosts(int value);
 extern int gameplay_sort_by_position(const void *e1, const void *e2);
 extern float gameplay_get_difference_in_normalised_interpolant(float interpolant_one, float interpolant_two);
 extern void gameplay_set_best_lap(float *last_lap, float *best_lap);

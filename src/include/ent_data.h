@@ -123,6 +123,21 @@ typedef struct CAR_CONTROL_STRUCT
 	float slip_streaming_effect;
 } CAR_CONTROL;
 
+/* The parts of one wheel in a car's 3D object: lists of its sub objects. */
+typedef struct
+{
+	unsigned char number_of_hubs;
+	unsigned char number_of_wheels;
+	unsigned char number_of_suspensions;
+	unsigned char number_of_supports;
+	void *hubs;
+	void *wheels;
+	void *suspensions;
+	void *moving_wheels;
+	void *static_wheels;
+	void *supports;
+} WHEEL_OBJECT_LISTS;
+
 typedef struct CAR_DATA_208_STRUCT
 {
 	char data_0[0x44];
@@ -140,7 +155,7 @@ typedef struct
 {
 	LIST_LINK update_link;
 	int sub_type;
-	short data_10;
+	short physics_id;
 	short current_vertex;
 	VIEWPOINT viewpoint;
 	VECTOR velocity;
@@ -158,7 +173,7 @@ typedef struct
 	LIST_LINK director_subject_history_link;
 	LIST_LINK session_car_link;
 	LIST_LINK car_link;
-	struct CAR_CONTROL_STRUCT *data_c0;
+	struct CAR_CONTROL_STRUCT *car_model;
 	void *instance;
 	int object_id;
 	void (*update_function)(ENTITY *car);
@@ -176,7 +191,7 @@ typedef struct
 	float accelerator_input;
 	float offset;							/* across the track */
 	float racing_line_offset;
-	float data_108;
+	float max_tyre_lateral_acc;
 	float previous_offset;
 	float last_trigger_interpolant;
 	char data_114[0x8];
@@ -192,7 +207,7 @@ typedef struct
 	VECTOR network_position_correction;
 	unsigned short player_name[16];			/* wchar_t */
 	unsigned char position;
-	unsigned char data_1d9;
+	unsigned char number_of_boosts;
 	unsigned char number_of_laps;
 	int team_index;
 	float race_time;
@@ -200,12 +215,12 @@ typedef struct
 	float best_lap_time;
 	float lap_time;
 	float last_lap_time;
-	int data_1f4;
-	int data_1f8;
+	int finished_flag;
+	int behaviour_type;
 	ENTITY *next_trigger;
 	float boost_desire;
 	float catchup_value;
-	struct CAR_DATA_208_STRUCT *data_208;
+	struct CAR_DATA_208_STRUCT *car_data;
 	unsigned char spoiler_depth;			/* the numbers of sub objects in the lists at the end */
 	unsigned char data_20d;
 	unsigned char brake_lights_on_depth;
@@ -216,14 +231,14 @@ typedef struct
 	unsigned char left_exhaust_flash_depth[4];
 	unsigned char right_exhaust_flash_depth[4];
 	int number_of_flares;
-	float data_220;
+	float super_start_strength;
 	float brake_light_strength;
 	char data_228[0x4];
 	float player_translucency[2];
 	char data_234[0x8];
-	float data_23c[2];						/* a translucency for each player too */
+	float mounting_translucency[2];						/* a translucency for each player too */
 	char data_244[0x8];
-	float data_24c[2];
+	float network_translucency[2];
 	char data_254[0x8];
 	void *exhausts[5];
 	struct CAR_LIGHT_STRUCT *headlights;
@@ -231,28 +246,19 @@ typedef struct
 	struct CAR_LIGHT_STRUCT *brake_lights;
 	void *boost_sound;
 	void *wheel_effects;
-	struct
-	{
-		int data_0;
-		void *data_4;
-		void *data_8;
-		void *data_c;
-		void *data_10;
-		void *data_14;
-		void *data_18;
-	} data_284[4];
+	WHEEL_OBJECT_LISTS wheel_objects[4];
 	void *flares[5];
-	void *data_308;
-	void *data_30c;
-	void *data_310;
-	void *data_314;
-	void *data_318;
-	void *data_31c;
-	void *data_320;
-	void *data_324;
-	void *data_328;
-	void *data_32c[4];
-	void *data_33c[4];
+	void *left_boost_emitter;
+	void *right_boost_emitter;
+	void *boost_particle_emitter;
+	void *exhaust_particle_emitter;
+	void *spoilers;
+	void *brake_lights_on_list;
+	void *brake_lights_off_list;
+	void *reverse_lights_on_list;
+	void *reverse_lights_off_list;
+	void *left_exhaust_flash[4];
+	void *right_exhaust_flash[4];
 } CAR_ENTITY;
 
 /* A director's part of the screen: the size, as a share of the area given by the two corners. */
@@ -319,7 +325,7 @@ typedef struct
 	int player_index;
 	int active;
 	int data_10c;
-	int data_110;
+	int locked;
 	DIRECTOR_FUNCTION function;
 } DIRECTOR_ENTITY;
 
@@ -347,19 +353,7 @@ typedef struct
 	char data_364[0x4];
 } GAMEPLAY_ENTITY;
 
-/* The recording of one ghost car: allocated arrays, contents unknown yet. */
-typedef struct
-{
-	int unknown;
-	void *data_0;
-	void *data_4;
-	void *data_8;
-	void *data_c;
-	void *data_10;
-	void *data_14;
-} GHOST_RECORD;
-
-#define NUMBER_OF_GHOST_RECORDS 4
+#define NUMBER_OF_GHOST_WHEELS 4
 #define NUMBER_OF_GHOST_KEYS 500
 
 typedef struct
@@ -373,7 +367,7 @@ typedef struct
 	char data_94[0xc];
 	LIST_LINK ghost_link;
 	char *object;
-	GHOST_RECORD records[NUMBER_OF_GHOST_RECORDS];
+	WHEEL_OBJECT_LISTS wheel_objects[NUMBER_OF_GHOST_WHEELS];
 	int playback_active;
 	int playback_valid;
 	int record_index;
@@ -394,15 +388,18 @@ typedef struct
 	VECTOR playback_position[NUMBER_OF_GHOST_KEYS];
 	VECTOR playback_rotation[NUMBER_OF_GHOST_KEYS];
 	float playback_time[NUMBER_OF_GHOST_KEYS];
-	char data_8eac[0x4];
-	unsigned char data_8eb0[4];					/* one per exhaust, left */
-	unsigned char data_8eb4[4];					/* right */
-	void *data_8eb8;
-	void *data_8ebc;
-	void *data_8ec0;
-	void *data_8ec4;
-	void *data_8ec8[4];
-	void *data_8ed8[4];
+	unsigned char brake_lights_on_depth;		/* the numbers of sub objects in the lists below */
+	unsigned char brake_lights_off_depth;
+	unsigned char reverse_lights_on_depth;
+	unsigned char reverse_lights_off_depth;
+	unsigned char left_exhaust_flash_depth[4];
+	unsigned char right_exhaust_flash_depth[4];
+	void *brake_lights_on_list;
+	void *brake_lights_off_list;
+	void *reverse_lights_on_list;
+	void *reverse_lights_off_list;
+	void *left_exhaust_flash[4];
+	void *right_exhaust_flash[4];
 } GHOST_ENTITY;
 
 typedef struct
@@ -450,7 +447,7 @@ typedef struct
 {
 	LIST_LINK update_link;
 	int sub_type;
-	short data_10;
+	short physics_id;
 	short current_vertex;
 	VIEWPOINT viewpoint;
 	VECTOR velocity;

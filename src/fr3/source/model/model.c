@@ -41,7 +41,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CAR_DATA(m) ((CAR_ENTITY *)(m)->physics->en->data)
-#define CAR_DATABASE(m) ((DATABASE_CAR *)CAR_DATA(m)->data_208)
+#define CAR_DATABASE(m) ((DATABASE_CAR *)CAR_DATA(m)->car_data)
 #define NUM_WHEELS 4
 #define NUM_DEPTHS 5
 #define LOG_FILE "logfile\\model.log"
@@ -1075,7 +1075,7 @@ void destroy_car_model(void *data)
 	log_printf(LOG_FILE, "Destroying car");
 	en = car_model->physics->en;
 	if (en)
-		((CAR_ENTITY *)en->data)->data_c0 = NULL;
+		((CAR_ENTITY *)en->data)->car_model = NULL;
 }
 
 // FUNCTION: 0x50cb60
@@ -1321,7 +1321,7 @@ void update_super_start(CAR_MODEL *car_model)
 			}
 			else
 			{
-				CAR_DATA(car_model)->data_220 = car_model->super_start_timer / super_start_perfect_time;
+				CAR_DATA(car_model)->super_start_strength = car_model->super_start_timer / super_start_perfect_time;
 				force = car_model->super_start_strength * car_model->physics->mass;
 				force *= car_model->accelerator_position;
 				add_dynamic_force(&car_model->physics->centre_of_gravity, &car_model->physics->attitude->zv, force, 7, car_model->physics);
@@ -2984,7 +2984,7 @@ int get_car_controller_type(ENTITY *en)
 	if (((CAR_ENTITY *)en->data)->control_type != CONTROL_TYPE_PLAYER)
 		return 2;
 	if (get_replay_mode() == REPLAY_MODE_PLAYING || get_replay_state() == 1)
-		return get_replay_player_data_b4(((CAR_MODEL *)((CAR_ENTITY *)en->data)->data_c0)->physics->index);
+		return get_replay_player_data_b4(((CAR_MODEL *)((CAR_ENTITY *)en->data)->car_model)->physics->index);
 	return get_driver_profile_controller_type(player_index);
 }
 
@@ -3211,8 +3211,8 @@ void update_multiplayer_catchup(void)
 	en2 = ((SESSION_ENTITY *)get_session_entity()->data)->player_cars[1];
 	car1 = en1->data;
 	car2 = en2->data;
-	model2 = (CAR_MODEL *)car2->data_c0;
-	model1 = (CAR_MODEL *)car1->data_c0;
+	model2 = (CAR_MODEL *)car2->car_model;
+	model1 = (CAR_MODEL *)car1->car_model;
 	interpolant1 = car1->total_interpolant;
 	interpolant2 = car2->total_interpolant;
 	distance = (float)fabs(interpolant1 - interpolant2);
@@ -3461,7 +3461,7 @@ int get_car_model_anti_lock_brakes_enabled(CAR_MODEL *car_model)
 void fade_out_car_model(int *index)
 {
 	ENTITY *en = ((SESSION_CARS *)get_session_entity()->data)->cars[*index];
-	CAR_MODEL *car_model = (CAR_MODEL *)((CAR_ENTITY *)en->data)->data_c0;
+	CAR_MODEL *car_model = (CAR_MODEL *)((CAR_ENTITY *)en->data)->car_model;
 
 	if (car_model)
 		assign_object_fader(en, 4, 0.75f, 1.0f, 0.0f, 1.0f, reset_car_model_event, car_model);

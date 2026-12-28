@@ -37,7 +37,7 @@ void initialise_car_entity(ENTITY *en)
 
 	set_entity_list_no_parent_on_insert_flag(0);
 	raw = en->data;
-	memset(&raw->data_c0, 0, sizeof(CAR_ENTITY) - offsetof(CAR_ENTITY, data_c0));
+	memset(&raw->car_model, 0, sizeof(CAR_ENTITY) - offsetof(CAR_ENTITY, car_model));
 	memset(&raw->visibility_flags, 0, 0x8);
 	memset(&raw->sub_type, 0, 0x70);
 	raw->wheel_effects = create_car_wheel_effect_data();
@@ -45,7 +45,7 @@ void initialise_car_entity(ENTITY *en)
 	insert_entity_into_parents_child_list(en, LIST_TYPE_SESSION_CAR, get_session_entity(), NULL);
 	get_session_entity();
 	insert_entity_into_parents_child_list(en, LIST_TYPE_UPDATE, update_entity[ENTITY_SUB_TYPE_UPDATE_CAR], NULL);
-	((CAR_ENTITY *)en->data)->data_1f4 = -1;
+	((CAR_ENTITY *)en->data)->finished_flag = -1;
 	initialise_car_per_player_fader_values(en);
 	initialise_car_catchup_values(en);
 	set_entity_list_no_parent_on_insert_flag(1);
@@ -70,8 +70,8 @@ void deinitialise_car_entity(ENTITY *en)
 		raw->wheel_effects = NULL;
 	}
 	free_car_entity_data(en);
-	(*(CONTROL_OWNER **)((CAR_ENTITY *)en->data)->data_c0)->car_en = NULL;
-	((CAR_ENTITY *)en->data)->data_208 = NULL;
+	(*(CONTROL_OWNER **)((CAR_ENTITY *)en->data)->car_model)->car_en = NULL;
+	((CAR_ENTITY *)en->data)->car_data = NULL;
 }
 
 // FUNCTION: 0x4df8c0

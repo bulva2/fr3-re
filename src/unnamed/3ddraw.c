@@ -99,7 +99,7 @@ typedef struct
 	float heading;
 	float pitch;
 	float roll;
-	float unknown_2c;
+	float intensity;
 } OBJECT_3D_SUB_INSTANCE;
 
 typedef struct
@@ -118,7 +118,7 @@ typedef struct
 	unsigned int translucent : 1;
 	unsigned int billboard : 1;
 	unsigned int fades : 1;
-	unsigned int unknown_70_7 : 1;
+	unsigned int double_sided : 1;
 	unsigned int unknown_70_8 : 1;
 	unsigned int fixed_approximation : 1;
 	unsigned int approximation : 6;
@@ -137,7 +137,7 @@ typedef struct TRANSLUCENT_OBJECT
 	VECTOR scale;
 	unsigned int clipped : 1;
 	unsigned int unknown_64_1 : 31;
-	float unknown_68;
+	float intensity;
 	void *light;
 	struct TRANSLUCENT_OBJECT *succ;
 } TRANSLUCENT_OBJECT;
@@ -150,7 +150,7 @@ typedef struct
 	VECTOR diffuse;
 	VECTOR light_direction;
 	char unknown_70[0x14];
-	float unknown_84;
+	float intensity;
 	float translucency;
 	int unknown_8c;
 	OBJECT_3D_INSTANCE *object;
@@ -299,7 +299,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 					solid_object->world.position.y = obj->vp.position.y - visual_3d_vp->position.y;
 					solid_object->world.position.z = obj->vp.position.z - visual_3d_vp->position.z;
 					solid_object->world.position.w = 1.0f;
-					solid_object->unknown_84 = current_object_3d_intensity;
+					solid_object->intensity = current_object_3d_intensity;
 					solid_object->translucency = current_object_3d_surface_translucency;
 					solid_object->object = object_3d_slot;
 					add_solid_object_surfaces(geometry, solid_object);
@@ -425,7 +425,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 		heading = obj->heading;
 		pitch = obj->pitch;
 		roll = obj->roll;
-		current_object_3d_intensity = obj->unknown_2c;
+		current_object_3d_intensity = obj->intensity;
 	}
 	geometry_id = scene->geometry_id;
 	geometry = get_object_3d_geometry_ptr(geometry_id);
@@ -480,7 +480,7 @@ void draw_sub_object(OBJECT_3D_SUB_INSTANCE *obj, SUB_OBJECT_DATA *scene, VIEWPO
 					solid_object->world.zv.w = 0.0f;
 					multiply_4d_matrix_vector(&solid_object->world.position, visual_3d_vp, current_object_3d_relative_position);
 					solid_object->world.position.w = 1.0f;
-					solid_object->unknown_84 = current_object_3d_intensity;
+					solid_object->intensity = current_object_3d_intensity;
 					solid_object->translucency = current_object_3d_surface_translucency;
 					solid_object->object = object_3d_slot;
 					add_solid_object_surfaces(geometry, solid_object);
@@ -539,7 +539,7 @@ void add_translucent_object(int outcode)
 	object_3d_translucent_surfaces[object_3d_transparent_surface_index].position = *current_object_3d_relative_position;
 	object_3d_translucent_surfaces[object_3d_transparent_surface_index].scale = current_object_3d_scale_vector;
 	object_3d_translucent_surfaces[object_3d_transparent_surface_index].geometry_id = object_3d_geometry_id;
-	object_3d_translucent_surfaces[object_3d_transparent_surface_index].unknown_68 = current_object_3d_intensity;
+	object_3d_translucent_surfaces[object_3d_transparent_surface_index].intensity = current_object_3d_intensity;
 	object_3d_translucent_surfaces[object_3d_transparent_surface_index].clipped = outcode != 0;
 	object_3d_translucent_surfaces[object_3d_transparent_surface_index].succ = current_object_3d_translucent_surfaces;
 	current_object_3d_translucent_surfaces = &object_3d_translucent_surfaces[object_3d_transparent_surface_index];
@@ -586,7 +586,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 	set_d3d_render_state_without_flush(0xf, 0);
 	set_d3d_render_state_without_flush(0x1b, 1);
 	set_d3d_render_state_without_flush(0x88, list->clipped != 0);
-	set_object_3d_culling_reversed(!instance->unknown_70_7);
+	set_object_3d_culling_reversed(!instance->double_sided);
 	if (list->light)
 		set_object_3d_instance_lights(list->light);
 	current_object_3d_surface_translucency = 1.0f;
@@ -615,7 +615,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		VIEWPOINT vp;
 
 		current_object_3d_relative_position = &object->position;
-		current_object_3d_intensity = object->unknown_68;
+		current_object_3d_intensity = object->intensity;
 		current_object_3d_scale_vector = object->scale;
 		set_3d_world_view_matrix(&object->vp, visual_3d_vp, &object->scale, current_object_3d_relative_position);
 		object_3d_geometry_id = object->geometry_id;

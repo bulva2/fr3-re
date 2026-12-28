@@ -379,7 +379,7 @@ void render_3d_flare(LIGHT_FLARE *flare, VECTOR *position, int *count)
 	rhw = position->w;
 	colour = flare->col;
 	if (d3d.occlusion_query)
-		colour.a = colour.a * flare->unknown_38;
+		colour.a = colour.a * flare->intensity;
 	size = flare->size;
 	view_direction = &visual_3d_vp->zv;
 	y_offset = size * active_3d_environment->height_factor * rhw;
@@ -409,7 +409,7 @@ void render_3d_flare(LIGHT_FLARE *flare, VECTOR *position, int *count)
 		t = cos_theta * size;
 		y_offset = t + sin_theta * size;
 		x_offset = t - sin_theta * size;
-		colour.a = colour.a * dp3 * flare->unknown_38;
+		colour.a = colour.a * dp3 * flare->intensity;
 		alpha = colour.a * (1.0f / 255.0f);
 		colour.r = colour.r * alpha;
 		colour.g = colour.g * alpha;
@@ -670,10 +670,10 @@ void render_3d_light_flares(void)
 		{
 			if (get_3d_flare_screen_position(flare, &flare->world_position, &position, 1.5f, 1))
 			{
-				flare->unknown_38 = 1.0f;
+				flare->intensity = 1.0f;
 				if (d3d.occlusion_query && flare->occlude)
-					flare->unknown_38 = get_flare_occlusion(flare, &position, flare->occlusion_slot);
-				if (flare->unknown_38 > 0.0f)
+					flare->intensity = get_flare_occlusion(flare, &position, flare->occlusion_slot);
+				if (flare->intensity > 0.0f)
 					render_3d_flare(flare, &position, &counts[type]);
 			}
 		}
@@ -738,13 +738,13 @@ void render_3d_light_flares(void)
 			counts[type] = 0;
 			for (; flare; flare = flare->next)
 			{
-				if (get_3d_flare_screen_position(flare, &flare->world_position, &position, 1.5f, 1) && flare->unknown_38 > 0.0f && flare->bit5)
+				if (get_3d_flare_screen_position(flare, &flare->world_position, &position, 1.5f, 1) && flare->intensity > 0.0f && flare->bit5)
 				{
 					float size;
 
 					if (flare->fixed_size)
 						size = application_video_width * flare->size;
-					render_3d_flare_lens_reflections(&position, size, flare->unknown_38);
+					render_3d_flare_lens_reflections(&position, size, flare->intensity);
 				}
 			}
 		}

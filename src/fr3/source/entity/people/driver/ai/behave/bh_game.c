@@ -16,7 +16,7 @@
 /* How much a computer driver wants to use a boost: it does at 1. */
 #define BOOST_DESIRE(car_en) (((CAR_ENTITY *)(car_en)->data)->boost_desire)
 
-#define CAR_WIDTH(car_en) (((CAR_BODY_DATA *)((CAR_ENTITY *)(car_en)->data)->data_208->body)->width)
+#define CAR_WIDTH(car_en) (((CAR_BODY_DATA *)((CAR_ENTITY *)(car_en)->data)->car_data->body)->width)
 
 /* The track being raced on; known members only. */
 typedef struct
@@ -135,14 +135,14 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	ENTITY *player_car;
 	float total_interpolant;
 	float increase;
-	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->data_c0;
+	CAR_CONTROL *control = ((CAR_ENTITY *)car_en->data)->car_model;
 	int result = 0;
 	float distance;
 
 	total_interpolant = ((CAR_ENTITY *)car_en->data)->total_interpolant;
 	if (control->boost == 0.0f && total_interpolant > 0.0f)
 	{
-		int number_of_boosts = ((CAR_ENTITY *)car_en->data)->data_1d9;
+		int number_of_boosts = ((CAR_ENTITY *)car_en->data)->number_of_boosts;
 		int near_player;
 		float factor;
 		int straight;
@@ -168,7 +168,7 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 		player_car = get_nearest_player_car(car_en);
 		if (player_car)
 		{
-			CAR_CONTROL *player_control = ((CAR_ENTITY *)player_car->data)->data_c0;
+			CAR_CONTROL *player_control = ((CAR_ENTITY *)player_car->data)->car_model;
 			float closeness;
 			float strength;
 

@@ -622,7 +622,7 @@ float get_mounting_subject_scale(ENTITY *mounting_en, ENTITY *subject_en)
 
 	if (subject_scale)
 	{
-		char *car = (char *)((CAR_ENTITY *)subject_en->data)->data_208;
+		char *car = (char *)((CAR_ENTITY *)subject_en->data)->car_data;
 		int number_of_subject_scales = raw->number_of_subject_scales;
 		int loop;
 

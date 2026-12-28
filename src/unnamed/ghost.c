@@ -25,7 +25,7 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
-#define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->records[loop])
+#define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
 #define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
 
 /* a part of a model; known members only */
@@ -96,7 +96,7 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 	ENTITY *ghost_en = create_entity(ENTITY_TYPE_GHOST, ENTITY_ATTR_PARENT, LIST_TYPE_GHOST, car_en, ENTITY_ATTR_END);
 	GHOST_ENTITY *ghost_raw = ghost_en->data;
 	INSTANCE_3D *inst3d_ghost = construct_game_3d_object(GAME_POOL_GHOST, CAR_DATA(car_en)->object_id);
-	DATABASE_BODY *body_data = ((DATABASE_CAR *)CAR_DATA(car_en)->data_208)->body;
+	DATABASE_BODY *body_data = ((DATABASE_CAR *)CAR_DATA(car_en)->car_data)->body;
 	object_3d_id_number livery_id;
 	int livery;
 
@@ -133,19 +133,19 @@ void create_ghost_parts_external(ENTITY *ghost_en, object_3d_id_number database_
 	set_sub_object_visibility(database_id, inst3d_ghost, "HEADLIGHTS_ON", track_data->car_headlights_required);
 	set_sub_object_visibility(database_id, inst3d_ghost, "HEADLIGHTS_OFF", !track_data->car_headlights_required);
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
-		init_wheel_and_hub_sub_objects(database_id, loop, inst3d_ghost, &ghost_raw->records[loop]);
-	ghost_raw->data_8eb8 = init_sub_object(database_id, inst3d_ghost, "BRAKE_LIGHTS_ON", &ghost_raw->data_8eac[0], 0);
-	ghost_raw->data_8ebc = init_sub_object(database_id, inst3d_ghost, "BRAKE_LIGHTS_OFF", &ghost_raw->data_8eac[1], 1);
-	ghost_raw->data_8ec0 = init_sub_object(database_id, inst3d_ghost, "REVERSE_LIGHTS_ON", &ghost_raw->data_8eac[2], 0);
-	ghost_raw->data_8ec4 = init_sub_object(database_id, inst3d_ghost, "REVERSE_LIGHTS_OFF", &ghost_raw->data_8eac[3], 1);
+		init_wheel_and_hub_sub_objects(database_id, loop, inst3d_ghost, &ghost_raw->wheel_objects[loop]);
+	ghost_raw->brake_lights_on_list = init_sub_object(database_id, inst3d_ghost, "BRAKE_LIGHTS_ON", &ghost_raw->brake_lights_on_depth, 0);
+	ghost_raw->brake_lights_off_list = init_sub_object(database_id, inst3d_ghost, "BRAKE_LIGHTS_OFF", &ghost_raw->brake_lights_off_depth, 1);
+	ghost_raw->reverse_lights_on_list = init_sub_object(database_id, inst3d_ghost, "REVERSE_LIGHTS_ON", &ghost_raw->reverse_lights_on_depth, 0);
+	ghost_raw->reverse_lights_off_list = init_sub_object(database_id, inst3d_ghost, "REVERSE_LIGHTS_OFF", &ghost_raw->reverse_lights_off_depth, 1);
 	for (i = 0; i < NUMBER_OF_EXHAUSTS; i++)
 	{
 		char buffer[32];
 
 		safe_sprintf(buffer, sizeof(buffer), "LEFT_EXHAUST_%d", i + 1);
-		ghost_raw->data_8ec8[i] = init_sub_object(database_id, inst3d_ghost, buffer, &ghost_raw->data_8eb0[i], 0);
+		ghost_raw->left_exhaust_flash[i] = init_sub_object(database_id, inst3d_ghost, buffer, &ghost_raw->left_exhaust_flash_depth[i], 0);
 		safe_sprintf(buffer, sizeof(buffer), "RIGHT_EXHAUST_%d", i + 1);
-		ghost_raw->data_8ed8[i] = init_sub_object(database_id, inst3d_ghost, buffer, &ghost_raw->data_8eb4[i], 0);
+		ghost_raw->right_exhaust_flash[i] = init_sub_object(database_id, inst3d_ghost, buffer, &ghost_raw->right_exhaust_flash_depth[i], 0);
 	}
 }
 

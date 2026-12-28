@@ -86,7 +86,7 @@ void initialise_racing(int boost)
 	if (boost)
 	{
 		set_boost_start_function(racing_start_boost);
-		gameplay_set_cars_data_1d9(NUMBER_OF_BOOSTS);
+		gameplay_set_cars_number_of_boosts(NUMBER_OF_BOOSTS);
 	}
 	set_gameplay_per_lap_function_ptr(racing_per_lap);
 	set_gameplay_end_race_function_ptr(racing_end_race);
@@ -116,14 +116,14 @@ void racing_per_lap(ENTITY *sender)
 			racing_data.new_boosts_time[player_index] = 0.0f;
 			play_application_ingame_2d_sound_effect(13);
 		}
-		((CAR_ENTITY *)sender->data)->data_1d9 = NUMBER_OF_BOOSTS;
+		((CAR_ENTITY *)sender->data)->number_of_boosts = NUMBER_OF_BOOSTS;
 	}
 	gameplay_update_best_lap(sender);
-	car_finished = ((CAR_ENTITY *)sender->data)->data_1f4;
+	car_finished = ((CAR_ENTITY *)sender->data)->finished_flag;
 	if (!car_finished)
 	{
 		car_finished = gameplay_lap(sender, racing_data.number_of_laps);
-		((CAR_ENTITY *)sender->data)->data_1f4 = car_finished;
+		((CAR_ENTITY *)sender->data)->finished_flag = car_finished;
 		if (car_finished == 1)
 		{
 			if (player_index >= 0 && player_index < maximum_local_players)
@@ -133,7 +133,7 @@ void racing_per_lap(ENTITY *sender)
 			give_car_to_player(sender);
 			for (loop = 0; loop < racing_data.number_of_players; loop++)
 			{
-				car_finished = ((CAR_ENTITY *)racing_data.player_entity[loop]->data)->data_1f4;
+				car_finished = ((CAR_ENTITY *)racing_data.player_entity[loop]->data)->finished_flag;
 				if (car_finished == -1 || car_finished == 0)
 					return;
 			}
@@ -165,12 +165,12 @@ void racing_end_race(void)
 // FUNCTION: 0x4f40f0
 void racing_start_boost(ENTITY *car_en)
 {
-	int number_of_boosts = ((CAR_ENTITY *)car_en->data)->data_1d9;
+	int number_of_boosts = ((CAR_ENTITY *)car_en->data)->number_of_boosts;
 	float boost_time = ((CAR_ENTITY *)car_en->data)->boost_time;
 
 	if (number_of_boosts && boost_time == 0.0f && get_gameflow_race_state() == 3)
 	{
-		((CAR_ENTITY *)car_en->data)->data_1d9 = --number_of_boosts;
+		((CAR_ENTITY *)car_en->data)->number_of_boosts = --number_of_boosts;
 		((CAR_ENTITY *)car_en->data)->boost_time = BOOST_TIME;
 		((CAR_ENTITY *)car_en->data)->update_function = racing_update_boost;
 		play_application_ingame_2d_sound_effect(4);
@@ -196,7 +196,7 @@ void racing_update_boost(ENTITY *car_en)
 	raw = car_en->data;
 	car = raw;
 	boost_time = raw->boost_time;
-	model = (CAR_MODEL *)raw->data_c0;
+	model = (CAR_MODEL *)raw->car_model;
 	if (boost_time != 0.0f)
 	{
 		position = &raw->viewpoint.position;
@@ -285,7 +285,7 @@ void racing_overlay(ENTITY *car_en, int player)
 			else
 			{
 				boost_time = ((CAR_ENTITY *)car_en->data)->boost_time;
-				number_of_boosts = ((CAR_ENTITY *)car_en->data)->data_1d9;
+				number_of_boosts = ((CAR_ENTITY *)car_en->data)->number_of_boosts;
 				hud_draw_boosts(boost_time, BOOST_TIME, number_of_boosts, 0);
 			}
 		}

@@ -206,7 +206,7 @@ void unpack_network_variables(NETWORK_VARIABLES_HEADER *header, char *buffer)
 		{
 			memcpy(previous, latest, size);
 			machine->variables_received = 1;
-			set_network_car_active(machine->x4c, 1);
+			set_network_car_active(machine->car, 1);
 		}
 		if (variable->copy_received)
 			memcpy(data, latest, size);

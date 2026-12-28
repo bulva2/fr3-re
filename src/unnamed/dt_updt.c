@@ -32,7 +32,7 @@ void update_director(ENTITY *director, float time)
 	{
 		case 1:
 		update_director_time(director, time);
-		if (!((DIRECTOR_ENTITY *)director->data)->data_110)
+		if (!((DIRECTOR_ENTITY *)director->data)->locked)
 		{
 			switch (((DIRECTOR_ENTITY *)director->data)->camera_sequence_active)
 			{
@@ -118,7 +118,7 @@ void update_director_replay_camera(ENTITY *director, float time)
 	DIRECTOR_TIMER *timer = ((DIRECTOR_ENTITY *)director->data)->player_out_timer;
 	ENTITY *car = get_director_player_car(director);
 
-	switch (((CAR_ENTITY *)car->data)->data_1f4)
+	switch (((CAR_ENTITY *)car->data)->finished_flag)
 	{
 		case -2:
 			if (timer->time > timer->time_length)

@@ -125,7 +125,7 @@ extern ENTITY *create_session_entity(void);
 extern void destroy_session_entity(void);
 extern void initialise_session_data(ENTITY *session_en, int number_of_players, int car_group);
 extern void initialise_director_dependant_session_data(ENTITY *session_en);
-extern void set_session_data_64(ENTITY *session, float value);
+extern void set_session_speed_limit(ENTITY *session, float value);
 extern void create_session_directors(ENTITY *session);
 extern void initialise_session_directors(ENTITY *session);
 extern ENTITY *create_track_entity(void);
@@ -292,7 +292,7 @@ void initialise_race_components(int restart)
 		set_particle_density(1.0f);
 	build_application_dynamic_object_lists();
 	set_show_static_wheels_flag(0);
-	set_session_data_64(session, 200.0f);
+	set_session_speed_limit(session, 200.0f);
 	set_disable_all_physics_flag(0);
 	memset(get_gameflow_race_results_ptr(), 0, SESSION_CLEAR_SIZE);
 	preload_track_texture_lists();

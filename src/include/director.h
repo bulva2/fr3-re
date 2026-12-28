@@ -65,7 +65,7 @@ extern void initialise_camera_position(ENTITY *camera);
 extern void update_camera(ENTITY *camera, float time);
 extern void set_camera_viewpoint_render_targets(ENTITY *camera);
 extern void set_camera_subject_render_targets(ENTITY *camera);
-extern void set_camera_shake_time(ENTITY *camera, float time);
+extern void set_camera_shake_speed(ENTITY *camera, float time);
 extern void set_mounting_shake_speed(ENTITY *mounting, float time);
 
 extern void set_controller_vibration(int player_index, int computer);

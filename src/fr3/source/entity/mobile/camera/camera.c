@@ -714,7 +714,7 @@ int get_camera_covers_sub_objects(ENTITY *camera_en, int *sub_objects, int numbe
 }
 
 // FUNCTION: 0x4d6290
-void set_camera_shake_time(ENTITY *camera_en, float time)
+void set_camera_shake_speed(ENTITY *camera_en, float time)
 {
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)camera_en->data)->shake;
 

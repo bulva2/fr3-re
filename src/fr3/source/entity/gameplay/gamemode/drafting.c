@@ -103,7 +103,7 @@ void initialise_drafting_gameplay(void)
 	difficulty = get_game_skill_level();
 	track_name = get_gameflow_track_name();
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
-	drafting_data.time_remaining = get_drafting_time_limits_tuning_value(track_name, ((CAR_ENTITY *)car->data)->data_208->car_group_type, difficulty);
+	drafting_data.time_remaining = get_drafting_time_limits_tuning_value(track_name, ((CAR_ENTITY *)car->data)->car_data->car_group_type, difficulty);
 	if (drafting_data.time_remaining <= 0.0f)
 		drafting_data.time_remaining = 90.0f;
 	drafting_data.track_length = do_not_use_externd_ai_track->length;
@@ -273,7 +273,7 @@ void update_player_drafting_effect(ENTITY *car)
 
 	if (get_replay_mode() == 3 || ((CAR_ENTITY *)car->data)->control_type != 5)
 		return;
-	control = ((CAR_ENTITY *)car->data)->data_c0;
+	control = ((CAR_ENTITY *)car->data)->car_model;
 	driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
 	player = ((DRIVER_ENTITY *)driver->data)->player_index;
 	active = 0;
@@ -313,7 +313,7 @@ ENTITY *get_drafting_target(void)
 void drafting_overlay(ENTITY *car_en, int unused)
 {
 	hud_draw_cars_left(0x2fe, drafting_data.number_of_ai_cars - drafting_data.number_of_cars_drafted);
-	hud_draw_target_car(((CAR_ENTITY *)drafting_data.target->data)->data_208->token_text_enum);
+	hud_draw_target_car(((CAR_ENTITY *)drafting_data.target->data)->car_data->token_text_enum);
 	if (drafting_data.player_one && drafting_data.target && drafting_data.position_time <= 0.0f)
 	{
 		gameplay_display_range(drafting_data.position_text, 32, drafting_data.player_one, drafting_data.target, drafting_data.track_length);

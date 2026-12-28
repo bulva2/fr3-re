@@ -114,7 +114,7 @@ typedef struct
 typedef struct
 {
 	char unknown_0[0x70];
-	unsigned int data_70_0 : 1;
+	unsigned int visible : 1;
 } CAR_INSTANCE;
 
 typedef struct RACE_SETUP_STRUCT RACE_SETUP;
@@ -688,21 +688,21 @@ void process_network_race_server_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
 				PARTICIPANT_MESSAGE *participant = data;
 
-				race_machine->x18 = participant->car_id;
-				race_machine->x1c = participant->livery;
+				race_machine->car_id = participant->car_id;
+				race_machine->livery = participant->livery;
 			}
 			break;
 		case RACE_MESSAGE_PAUSE_RACE:
 			{
 				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
-				if (race_machine->x4c)
+				if (race_machine->car)
 				{
-					ENTITY *car = race_machine->x4c;
+					ENTITY *car = race_machine->car;
 
-					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0)->active)
+					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->car_model)->active)
 					{
 						disable_network_car(car);
-						((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->network_silence_time = 2.0f;
+						((CAR_ENTITY *)((ENTITY *)race_machine->car)->data)->network_silence_time = 2.0f;
 					}
 					else
 						enable_network_car(car);
@@ -749,12 +749,12 @@ void process_network_race_client_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
 				PARTICIPANT_MESSAGE *participant = data;
 
-				race_machine->x18 = participant->car_id;
-				race_machine->x1c = participant->livery;
+				race_machine->car_id = participant->car_id;
+				race_machine->livery = participant->livery;
 			}
 			break;
 		case RACE_MESSAGE_START_POSITION:
-			get_network_race_machine_from_id(id)->x14 = *(int *)data;
+			get_network_race_machine_from_id(id)->start_position = *(int *)data;
 			break;
 		case RACE_MESSAGE_LOAD_RACE:
 			if (get_ui_error_screen_drawable())
@@ -782,14 +782,14 @@ void process_network_race_client_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 			{
 				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
 
-				if (race_machine->x4c)
+				if (race_machine->car)
 				{
-					ENTITY *car = race_machine->x4c;
+					ENTITY *car = race_machine->car;
 
-					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0)->active)
+					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->car_model)->active)
 					{
 						disable_network_car(car);
-						((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->network_silence_time = 2.0f;
+						((CAR_ENTITY *)((ENTITY *)race_machine->car)->data)->network_silence_time = 2.0f;
 					}
 					else
 						enable_network_car(car);
@@ -969,16 +969,16 @@ void flush_network_machine_messages(NETWORK_MACHINE *machine)
 // FUNCTION: 0x492900
 void set_network_car_active(ENTITY *car, int x)
 {
-	set_rigid_body_active(*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0, x);
-	((CAR_INSTANCE *)((CAR_ENTITY *)car->data)->instance)->data_70_0 = x;
+	set_rigid_body_active(*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->car_model, x);
+	((CAR_INSTANCE *)((CAR_ENTITY *)car->data)->instance)->visible = x;
 	if (x)
 	{
 		((CAR_ENTITY *)car->data)->control_type = 3;
 		{
-			int x1f4 = ((CAR_ENTITY *)car->data)->data_1f4;
+			int x1f4 = ((CAR_ENTITY *)car->data)->finished_flag;
 
 			if (x1f4 != -1)
-				((CAR_ENTITY *)car->data)->data_1f4 = -1;
+				((CAR_ENTITY *)car->data)->finished_flag = -1;
 		}
 	}
 	else
@@ -1116,7 +1116,7 @@ void update_network_race_settings(void)
 	set_race_setup_gameplay_type(setup, GAME_TYPE_RACING);
 	machine = get_local_network_race_machine();
 	if (machine)
-		set_network_race_machine_car(machine->x18, machine->x1c, machine);
+		set_network_race_machine_car(machine->car_id, machine->livery, machine);
 	if (local_network_race_machine_in_state(RACE_MACHINE_STATE_READY))
 		set_local_network_race_machine_state(RACE_MACHINE_STATE_UI);
 }
@@ -1131,14 +1131,14 @@ void add_network_race_participants(void)
 
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
-		DATABASE_CAR *car = (DATABASE_CAR *)(get_linked_list_element_from_id(cars, machine->x18) + 1);
+		DATABASE_CAR *car = (DATABASE_CAR *)(get_linked_list_element_from_id(cars, machine->car_id) + 1);
 		RACE_PARTICIPANT *participant;
 
 		if (machine == local_machine)
 			participant = add_race_setup_participant(setup, car->name, 5, 0, 0);
 		else
 			participant = add_race_setup_participant(setup, car->name, 3, -1, 0);
-		set_race_participant_car_livery_type(participant, machine->x1c);
+		set_race_participant_car_livery_type(participant, machine->livery);
 		set_race_participant_machine_id(participant, machine->machine->id);
 	}
 }
@@ -1158,8 +1158,8 @@ void set_network_race_machine_default_car(NETWORK_RACE_MACHINE *machine)
 
 		if (car_group == car->car_group_type && unlocked)
 		{
-			machine->x18 = car->car_id;
-			machine->x1c = car->liveries[0].type;
+			machine->car_id = car->car_id;
+			machine->livery = car->liveries[0].type;
 			found = 1;
 			break;
 		}
@@ -1169,8 +1169,8 @@ void set_network_race_machine_default_car(NETWORK_RACE_MACHINE *machine)
 	{
 		DATABASE_CAR *car = get_database_car_data("MODEL_T");
 
-		machine->x18 = car->car_id;
-		machine->x1c = car->liveries[0].type;
+		machine->car_id = car->car_id;
+		machine->livery = car->liveries[0].type;
 	}
 	send_local_network_race_participant(0);
 }
@@ -1184,8 +1184,8 @@ void set_network_race_machine_car(int car_id, int livery, NETWORK_RACE_MACHINE *
 
 	if (!network_session || !machine)
 		return;
-	machine->x18 = car_id;
-	machine->x1c = livery;
+	machine->car_id = car_id;
+	machine->livery = livery;
 	track_id = get_network_session_criteria(network_session, CRITERIA_TRACK);
 	car_group = get_network_session_criteria(network_session, CRITERIA_CAR_GROUP);
 	element = get_linked_list_element_from_id(get_car_database(), car_id);
@@ -1213,8 +1213,8 @@ void send_local_network_race_participant(NETWORK_MACHINE *machine)
 	NETWORK_RACE_MACHINE *local_machine = get_local_network_race_machine();
 	PARTICIPANT_MESSAGE participant;
 
-	participant.car_id = local_machine->x18;
-	participant.livery = local_machine->x1c;
+	participant.car_id = local_machine->car_id;
+	participant.livery = local_machine->livery;
 	send_network_race_message(machine, RACE_MESSAGE_PARTICIPANT, local_machine->machine->id, &participant, sizeof(participant));
 }
 
@@ -1229,8 +1229,8 @@ void send_network_race_participants(NETWORK_MACHINE *new_machine)
 		{
 			PARTICIPANT_MESSAGE participant;
 
-			participant.car_id = machine->x18;
-			participant.livery = machine->x1c;
+			participant.car_id = machine->car_id;
+			participant.livery = machine->livery;
 			send_network_race_message(new_machine, RACE_MESSAGE_PARTICIPANT, machine->machine->id, &participant, sizeof(participant));
 			send_network_race_message(new_machine, RACE_MESSAGE_STATE, machine->machine->id, &machine->state, sizeof(machine->state));
 		}
@@ -1272,8 +1272,8 @@ void send_network_race_start_positions(void)
 	i = 0;
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
-		machine->x14 = positions[i];
-		send_network_race_message(0, RACE_MESSAGE_START_POSITION, machine->machine->id, &machine->x14, sizeof(machine->x14));
+		machine->start_position = positions[i];
+		send_network_race_message(0, RACE_MESSAGE_START_POSITION, machine->machine->id, &machine->start_position, sizeof(machine->start_position));
 		i++;
 	}
 }
@@ -1288,7 +1288,7 @@ void send_load_network_race(void)
 	get_gameflow_next_race_setup();
 	local_machine = get_local_network_race_machine();
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
-		if (machine->state == RACE_MACHINE_STATE_READY && !machine->x00)
+		if (machine->state == RACE_MACHINE_STATE_READY && !machine->is_server)
 		{
 			send_network_race_message(machine->machine, RACE_MESSAGE_LOAD_RACE, local_machine->machine->id, 0, 0);
 			set_network_race_machine_received(machine, 1);
@@ -1304,7 +1304,7 @@ void send_start_network_race_countdown(void)
 	get_gameflow_next_race_setup();
 	local_machine = get_local_network_race_machine();
 	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
-		if (machine->state == RACE_MACHINE_STATE_INGAME && !machine->x00)
+		if (machine->state == RACE_MACHINE_STATE_INGAME && !machine->is_server)
 			send_network_race_message(machine->machine, RACE_MESSAGE_START_COUNTDOWN, local_machine->machine->id, 0, 0);
 }
 

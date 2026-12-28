@@ -17,13 +17,13 @@ typedef struct RACE_PARTICIPANT_STRUCT RACE_PARTICIPANT;
 typedef struct
 {
 	char track_name[TRACK_NAME_LENGTH];
-	int laps;
-	int data_14;
-	int data_18;
-	int data_1c;
+	int number_of_laps;
+	int number_of_obstacles;
+	int number_of_gates;
+	int number_of_bonuses;
 	int number_of_players;
-	int data_24;
-	int number_of_cars;
+	int number_of_triggers;
+	int number_of_participants;
 	float data_2c;
 	int gameplay_type;
 	int data_34[4];
@@ -41,13 +41,13 @@ typedef struct
 	int number_of_gates_hit;
 	int number_of_gates_missed;
 	int number_of_gates_passed;
-	int data_24;
+	int number_of_bonuses;
 	int positions[NUM_GAMEFLOW_PLAYERS];
 	float time_remaining;
 	float time_on_the_line;
-	float data_38;
+	float lap_time_to_beat;
 	float players_best_lap_time[NUM_GAMEFLOW_PLAYERS];
-	int data_44;
+	int winning_car_name_text_enum;
 	int winner_player_type;
 } RACE_RESULTS;
 
@@ -79,10 +79,10 @@ typedef struct
 	int events[3];
 	RACE_RESULTS race_results;
 	void *rewards[2];
-	unsigned char data_c98_0 : 1;
-	unsigned char data_c98_1 : 1;
-	int data_c9c;
-	unsigned char data_ca0;
+	unsigned char save_required : 1;
+	unsigned char auto_save_required : 1;
+	int pop_events_required;
+	unsigned char disconnected_message_required;
 } GAMEFLOW;
 
 extern GAMEFLOW *gameflow;

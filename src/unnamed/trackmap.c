@@ -295,7 +295,7 @@ void draw_track_map_overlay(ENTITY *car_en)
 	{
 		CAR_ENTITY *raw = en->data;
 		INSTANCE_3D *instance = raw->instance;
-		int data_1f4 = raw->data_1f4;
+		int data_1f4 = raw->finished_flag;
 
 		if (en != car_en && data_1f4 != -2 && instance->visible)
 			draw_track_map_object(en, CAR_SIZE, hud_col_blue);

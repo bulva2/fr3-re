@@ -648,8 +648,8 @@ void load_track(char *trackname, int single_player)
 						huge_objects_ptr += size;
 						huge_objects_ptr = (char *)ALIGN_16((unsigned int)huge_objects_ptr);
 						get_4d_transformation_matrix(&instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
-						instance->data_70_5 = type_4;
-						instance->data_70_7 = type_5;
+						instance->billboard = type_4;
+						instance->double_sided = type_5;
 						track_data.number_of_huge_objects++;
 					}
 					else if (lod_max_distance != 0.0f && lod_max_distance <= HUGE_OBJECT_DISTANCE)
@@ -755,7 +755,7 @@ void load_track(char *trackname, int single_player)
 				if (get_object_3d_scene_has_joints(scene_id))
 				{
 					set_object_3d_instance_joint_information(instance, 0.0f);
-					instance->data_71_0 = 0;
+					instance->joints_changed = 0;
 					track_data.animating_objects[track_data.number_of_animating_objects].animation_period = get_object_3d_scene_joint_animation_length(scene_id);
 				}
 				if (OBJECT_3D_ID_VALID(((TRACK_ANIMATION *)camera)->id))
@@ -801,9 +801,9 @@ void load_track(char *trackname, int single_player)
 					track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
 					get_4d_transformation_matrix(&this_sector->objects[count].instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
 					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_4)
-						this_sector->objects[count].instance->data_70_5 = 1;
+						this_sector->objects[count].instance->billboard = 1;
 					if (get_track_object_type(link->sub_object.number) == TRACK_OBJECT_TYPE_5)
-						this_sector->objects[count].instance->data_70_7 = 1;
+						this_sector->objects[count].instance->double_sided = 1;
 					if (get_object_3d_scene_has_joints(this_sector->objects[count].instance->object))
 					{
 						this_sector->objects[count].time = 0.0f;
@@ -832,7 +832,7 @@ void load_track(char *trackname, int single_player)
 					this_sector->shared_objects[count].instance = instance;
 					track_memory_ptr += size;
 					track_memory_ptr = (char *)ALIGN_16((unsigned int)track_memory_ptr);
-					this_sector->shared_objects[count].instance->data_70_5 = 1;
+					this_sector->shared_objects[count].instance->billboard = 1;
 					this_sector->shared_objects[count].instance->is_shared = 1;
 					get_4d_transformation_matrix(&this_sector->shared_objects[count].instance->vp, -link->heading, -link->pitch, link->roll, link->x, link->y, link->z);
 					lod_distance = get_object_3d_maximum_lod_distance(link->object);
@@ -1811,7 +1811,7 @@ void initialise_track_light_flares(void)
 			this_sector->lights[this_sector->number_of_lights].x = placement->x;
 			this_sector->lights[this_sector->number_of_lights].y = placement->y;
 			this_sector->lights[this_sector->number_of_lights].z = placement->z;
-			this_sector->lights[this_sector->number_of_lights].data_c = placement->heading;
+			this_sector->lights[this_sector->number_of_lights].heading = placement->heading;
 			this_sector->number_of_lights++;
 		}
 	}

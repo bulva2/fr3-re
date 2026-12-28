@@ -100,7 +100,7 @@ void initialise_seconds_out_gameplay(void)
 	memset(&seconds_out_data, 0, sizeof(seconds_out_data));
 	seconds_out_data.number_of_players = get_gameflow_number_of_players();
 	seconds_out_data.player_one = gameplay_get_player(0);
-	car_group = ((CAR_ENTITY *)seconds_out_data.player_one->data)->data_208->time_car_group_type;
+	car_group = ((CAR_ENTITY *)seconds_out_data.player_one->data)->car_data->time_car_group_type;
 	track_name = get_gameflow_track_name();
 	difficulty = get_game_skill_level();
 	number_1 = get_number_of_bonus_entities(1);
@@ -152,7 +152,7 @@ void deinitialise_seconds_out_gameplay(void)
 void seconds_out_per_frame(void)
 {
 	update_seconds_out_icons(game_delta_time);
-	if (!((CAR_ENTITY *)seconds_out_data.player_one->data)->data_1f4)
+	if (!((CAR_ENTITY *)seconds_out_data.player_one->data)->finished_flag)
 	{
 		seconds_out_data.time_remaining -= game_delta_time;
 		seconds_out_data.time_remaining = MAX(0.0f, seconds_out_data.time_remaining);
@@ -168,7 +168,7 @@ void seconds_out_per_frame(void)
 // FUNCTION: 0x4f5690
 void seconds_out_hit_bonus(ENTITY *sender, ENTITY *target)
 {
-	if (!((CAR_ENTITY *)seconds_out_data.player_one->data)->data_1f4)
+	if (!((CAR_ENTITY *)seconds_out_data.player_one->data)->finished_flag)
 	{
 		int active = ((BONUS_ENTITY *)target->data)->active;
 		int hit = ((BONUS_ENTITY *)target->data)->collected;

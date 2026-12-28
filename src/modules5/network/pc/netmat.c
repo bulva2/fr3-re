@@ -193,7 +193,7 @@ void update_network_session_searches(float time)
 					session->role = NETWORK_ROLE_CLIENT;
 					session->local_machine = 0;
 					session->server = 0;
-					session->x70 = 0;
+					session->unread_flag = 0;
 					session->use_address_name = 1;
 					safe_strcpy(session->address_name, sizeof(session->address_name), search->address_name);
 					add_network_session_search_session(search, session);
@@ -216,7 +216,7 @@ void update_network_session_searches(float time)
 							session->role = NETWORK_ROLE_CLIENT;
 							session->local_machine = 0;
 							session->server = 0;
-							session->x70 = 0;
+							session->unread_flag = 0;
 							session->use_address_name = 0;
 							session->address = address;
 							session->port = READ_INT(data);

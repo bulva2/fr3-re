@@ -177,7 +177,7 @@ void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int instan
 	int data_110;
 
 	get_session_entity();
-	data_110 = ((DIRECTOR_ENTITY *)director->data)->data_110;
+	data_110 = ((DIRECTOR_ENTITY *)director->data)->locked;
 	if (!data_110)
 	{
 		ENTITY *active = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
@@ -227,7 +227,7 @@ void update_director_shake(ENTITY *director, float time)
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)camera->data)->shake;
 
 	if (shake)
-		set_camera_shake_time(camera, time);
+		set_camera_shake_speed(camera, time);
 	mounting = fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera, LIST_TYPE_CAMERA_MOUNTING);
 	shake = ((MOUNTING_ENTITY *)mounting->data)->shake;
 	if (shake)

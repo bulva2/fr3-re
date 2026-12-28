@@ -1312,9 +1312,9 @@ int set_geometry_shader_buffers(OBJECT_3D_GEOMETRY *geometry)
 void set_vb_reflection_texture(TEXTURE *texture)
 {
 	vb_reflection_texture = texture;
-	texture->field_b_1 = 0;
-	texture->field_b_3 = 0;
-	texture->field_b_5 = 3;
+	texture->unread_flag = 0;
+	texture->clamped = 0;
+	texture->filtered = 3;
 }
 
 // FUNCTION: 0x445110

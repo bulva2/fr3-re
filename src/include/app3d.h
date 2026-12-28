@@ -52,15 +52,15 @@ typedef struct
 	int unknown_0;
 	int id;
 	int unknown_8;
-	float unknown_c;
+	float approximation_distance;
 	VIEWPOINT vp;
 	int unknown_50[2];
 	float distance;
 	int unknown_5c[5];
 	unsigned int visible : 1;
-	unsigned int unknown_70_1 : 1;
+	unsigned int inside_out : 1;
 	unsigned int lit : 1;
-	unsigned int unknown_70_3 : 1;
+	unsigned int has_shadow : 1;
 	unsigned int translucent : 1;
 	unsigned int unknown_70_5 : 4;
 	unsigned int shadowed : 1;
@@ -74,7 +74,7 @@ typedef struct
 typedef struct
 {
 	INSTANCE_3D *inst3d;
-	int unknown_4;
+	int shadow_bounding_box;
 	struct ENTITY *en;
 	SCENE_LIGHT previous_light;
 	SCENE_LIGHT next_light;

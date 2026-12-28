@@ -350,7 +350,7 @@ int join_network_session(NETWORK_SESSION *session, int id)
 	}
 	session->local_machine->id = id;
 	for (player = get_network_machine_first_player(session->local_machine); player; player = get_network_machine_next_player(player))
-		player->x38 = id;
+		player->machine_id = id;
 	data = pack_local_network_machine(session->local_machine);
 	send_network_data(current_session, session->server, 1, MESSAGE_JOIN_REQUEST, data, sizeof(MACHINE_DATA), 1);
 	return 1;
@@ -472,7 +472,7 @@ void update_network_session(float time)
 				if (machine->time_since_sent > 0.2f)
 				{
 					send_unreliable_network_packet(machine, 1, MESSAGE_KEEP_ALIVE, 0, 0);
-					machine->statistics.x00[8]++;
+					machine->statistics.counters[8]++;
 				}
 				machine->time_since_sent += time;
 				machine->time_since_received += time;
@@ -524,7 +524,7 @@ void update_network_session(float time)
 			if (current_session->server->time_since_sent > 0.2f)
 			{
 				send_unreliable_network_packet(current_session->server, 1, MESSAGE_KEEP_ALIVE, 0, 0);
-				current_session->server->statistics.x00[8]++;
+				current_session->server->statistics.counters[8]++;
 			}
 			current_session->server->time_since_sent += time;
 			if (get_network_state() == NETWORK_STATE_LEAVING)
@@ -858,7 +858,7 @@ void process_network_system_message(NETWORK_MACHINE *machine, void *message, int
 			add_local_network_message(current_session, current_session->local_machine, LOCAL_MESSAGE_SLOTS_CHANGED, 0, 0);
 			break;
 		case MESSAGE_KEEP_ALIVE:
-			machine->statistics.x00[9]++;
+			machine->statistics.counters[9]++;
 			break;
 		default:
 #line 2726 "\modules5\network\net.c"

@@ -12,7 +12,7 @@ typedef struct
 {
 	char valid;
 	char latest;								/* made in the last race */
-	char data_2;
+	char player_flag;
 	int score;									/* lap time in ms */
 	int car_name_enum;
 	unsigned short name[4];

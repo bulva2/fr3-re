@@ -157,7 +157,7 @@ void elimination_per_lap(ENTITY *sender)
 	}
 	gameplay_update_best_lap(sender);
 	car_finished = gameplay_lap(sender, elimination_data.number_of_laps);
-	((CAR_ENTITY *)sender->data)->data_1f4 = car_finished;
+	((CAR_ENTITY *)sender->data)->finished_flag = car_finished;
 	if (car_finished == 1)
 	{
 		if (player_index >= 0 && player_index < maximum_local_players)
@@ -169,7 +169,7 @@ void elimination_per_lap(ENTITY *sender)
 		give_car_to_player(sender);
 		for (loop = 0; loop < elimination_data.number_of_players; loop++)
 		{
-			car_finished = ((CAR_ENTITY *)elimination_data.player_entity[loop]->data)->data_1f4;
+			car_finished = ((CAR_ENTITY *)elimination_data.player_entity[loop]->data)->finished_flag;
 			if (car_finished == -1 || car_finished == 0)
 				return;
 		}

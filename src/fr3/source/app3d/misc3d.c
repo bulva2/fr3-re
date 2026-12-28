@@ -89,10 +89,10 @@ void load_misc_3d_database(void)
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to find racing line texture in misc export");
 	}
 	texture = get_object_3d_texture_ptr_from_id(misc_racing_line_texture_id);
-	texture->field_b_1 = 0;
-	texture->field_b_3 = 0;
-	texture->field_b_5 = 1;
-	texture->field_b_1 = 1;
+	texture->unread_flag = 0;
+	texture->clamped = 0;
+	texture->filtered = 1;
+	texture->unread_flag = 1;
 	set_track_racing_line_texture(texture);
 	id = get_object_3d_texture_id_from_name(misc_3d_database_id, "MAP_TRACK");
 	if (OBJECT_3D_ID_VALID(id))

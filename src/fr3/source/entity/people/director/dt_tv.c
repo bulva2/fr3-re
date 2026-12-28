@@ -218,7 +218,7 @@ ENTITY *get_most_interesting_car(ENTITY *director)
 
 	while (car)
 	{
-		int interest = ((DIRECTOR_ENTITY *)director->data)->behaviour_interest[((CAR_ENTITY *)car->data)->data_1f8];
+		int interest = ((DIRECTOR_ENTITY *)director->data)->behaviour_interest[((CAR_ENTITY *)car->data)->behaviour_type];
 
 		if (interest > highest_interest)
 		{

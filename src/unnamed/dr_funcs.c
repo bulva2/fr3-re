@@ -52,7 +52,7 @@ void give_car_to_player(ENTITY *car)
 			int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
 
 			((CAR_ENTITY *)car->data)->control_type = 1;
-			clear_car_model_inputs(((CAR_ENTITY *)car->data)->data_c0);
+			clear_car_model_inputs(((CAR_ENTITY *)car->data)->car_model);
 			set_controller_vibration(player_index, 0);
 		}
 	}
@@ -74,7 +74,7 @@ void give_car_to_computer(ENTITY *car)
 			int player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
 
 			((CAR_ENTITY *)car->data)->control_type = 5;
-			clear_car_model_inputs(((CAR_ENTITY *)car->data)->data_c0);
+			clear_car_model_inputs(((CAR_ENTITY *)car->data)->car_model);
 			set_controller_vibration(player_index, 1);
 		}
 	}

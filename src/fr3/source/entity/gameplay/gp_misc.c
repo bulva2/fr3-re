@@ -1,5 +1,5 @@
 /* \fr3\source\entity\gameplay\gp_misc.c: what the game types share: finding the players' cars, counting laps, moving cars in and
-   out of the race, and results. Names are FR2's; where it has none (gameplay_set_cars_data_1d9, gameplay_sort_by_position,
+   out of the race, and results. Names are FR2's; where it has none (gameplay_set_cars_number_of_boosts, gameplay_sort_by_position,
    gameplay_display_time_difference, gameplay_park_car, gameplay_reset_bonuses, gameplay_set_results, gameplay_set_player_results,
    gameplay_update_best_lap) they are ours. Original range 0x4f0980-0x4f17bf. */
 
@@ -37,7 +37,7 @@ typedef struct
 {
 	void *cube;
 	char unknown_4[0x40];
-	int data_44;
+	int steering_position;
 	char unknown_48[8];
 	int gear;
 } CAR_MODEL;
@@ -124,14 +124,14 @@ int gameplay_get_car_player_id(ENTITY *car_en)
 }
 
 // FUNCTION: 0x4f0a50
-void gameplay_set_cars_data_1d9(int value)
+void gameplay_set_cars_number_of_boosts(int value)
 {
 	ENTITY *session = get_session_entity();
 	ENTITY *car_en = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 
 	while (car_en)
 	{
-		((CAR_ENTITY *)car_en->data)->data_1d9 = value;
+		((CAR_ENTITY *)car_en->data)->number_of_boosts = value;
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
 }
@@ -199,8 +199,8 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 
 	instance->visible = 1;
 	((CAR_ENTITY *)car_en->data)->control_type = 1;
-	set_rigid_body_active(((CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0)->cube, 1);
-	((CAR_ENTITY *)car_en->data)->data_1f4 = 0;
+	set_rigid_body_active(((CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model)->cube, 1);
+	((CAR_ENTITY *)car_en->data)->finished_flag = 0;
 	if (fade)
 		assign_object_fader(car_en, 2, 2.0f, 1.0f, 0.0f, translucency, NULL, NULL);
 	else
@@ -215,7 +215,7 @@ void gameplay_activate_car(ENTITY *car_en, int fade, float translucency)
 // FUNCTION: 0x4f0ca0
 void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 {
-	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0;
+	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	OBJECT_3D_INSTANCE *instance;
 	int control_type;
 
@@ -248,7 +248,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 			break;
 	}
 	((CAR_ENTITY *)car_en->data)->control_type = control_type;
-	((CAR_ENTITY *)car_en->data)->data_1f4 = -2;
+	((CAR_ENTITY *)car_en->data)->finished_flag = -2;
 	instance = ((CAR_ENTITY *)car_en->data)->instance;
 	if (fade_duration > 0.1f)
 		assign_object_fader(car_en, 4, fade_duration, 1.0f, 0.0f, 1.0f, gameplay_make_car_invisible, instance);
@@ -260,7 +260,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 void gameplay_park_car(void *ptr)
 {
 	ENTITY *car_en = ptr;
-	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0;
+	CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	int control_type;
 
 	set_rigid_body_active(model->cube, 0);
@@ -339,8 +339,8 @@ void gameplay_display_range(wchar_t *text, int size, ENTITY *player, ENTITY *opp
 	}
 	else
 		range_negative_flag = 0;
-	player_body_data = ((CAR_ENTITY *)player->data)->data_208->body;
-	opponent_body_data = ((CAR_ENTITY *)opponent->data)->data_208->body;
+	player_body_data = ((CAR_ENTITY *)player->data)->car_data->body;
+	opponent_body_data = ((CAR_ENTITY *)opponent->data)->car_data->body;
 	player_length = player_body_data->length;
 	interpolant_range *= track_length;
 	interpolant_range -= (opponent_body_data->length + player_length) * 0.5f;
@@ -386,7 +386,7 @@ int gameplay_lap(ENTITY *car_en, int number_of_laps)
 	((CAR_ENTITY *)car_en->data)->number_of_laps = laps;
 	((CAR_ENTITY *)car_en->data)->last_lap_time = ((CAR_ENTITY *)car_en->data)->lap_time;
 	((CAR_ENTITY *)car_en->data)->lap_time = 0.0f;
-	result = ((CAR_ENTITY *)car_en->data)->data_1f4;
+	result = ((CAR_ENTITY *)car_en->data)->finished_flag;
 	if (laps > number_of_laps)
 		result = 1;
 	return result;
@@ -465,7 +465,7 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 
 	while (car_en)
 	{
-		CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0;
+		CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 		ENTITY *driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 
 		if (((DRIVER_ENTITY *)driver->data)->participant_index == participant_id)
@@ -530,7 +530,7 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	float curvature;
 	VECTOR tangent;
 
-	model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0;
+	model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->car_model;
 	distance = speed * 1.5f;
 	next_interpolant = distance / do_not_use_externd_ai_track->vertex_spacing;
 	next_interpolant += interpolant;
@@ -539,15 +539,15 @@ void gameplay_rolling_reset(ENTITY *target, ENTITY *car_en, float total_interpol
 	get_tangent_on_centre_line_at_param(next_interpolant, vertex, &tangent);
 	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
 	car_offset = get_ai_car_maximum_acceleration(target);
-	((CAR_ENTITY *)car_en->data)->data_108 = car_offset;
+	((CAR_ENTITY *)car_en->data)->max_tyre_lateral_acc = car_offset;
 	next_speed = get_maximum_corner_speed(car_en, curvature, vertex);
 	vertex = calc_current_vertex(interpolant, 0);
 	get_tangent_on_centre_line_at_param(interpolant, vertex, &tangent);
 	curvature = do_not_use_externd_ai_track->vertex_curvature[vertex];
 	car_offset = get_ai_car_maximum_acceleration(target);
-	((CAR_ENTITY *)car_en->data)->data_108 = car_offset;
+	((CAR_ENTITY *)car_en->data)->max_tyre_lateral_acc = car_offset;
 	this_speed = get_maximum_corner_speed(car_en, curvature, vertex);
-	model->data_44 = 0;
+	model->steering_position = 0;
 	new_speed = this_speed < next_speed ? this_speed : next_speed;
 	speed = new_speed < speed ? new_speed : speed;
 	vertex = calc_current_vertex(interpolant, 0);

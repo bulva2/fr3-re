@@ -671,7 +671,7 @@ void collision_check_vehicle_with_ground(RIGID_BODY *rb, float delta_time)
 			if (penetration_dot > 0)
 			{
 				axle_index = loop < 2 ? 1 : 2;
-				car_setup_data = ((DATABASE_CAR *)((CAR_ENTITY *)rb->en->data)->data_208)->setup;
+				car_setup_data = ((DATABASE_CAR *)((CAR_ENTITY *)rb->en->data)->car_data)->setup;
 				VECTOR_SUBTRACT(relative_point, rb->collision_points[loop].world_position, rb->world_centre_of_gravity);
 				vector_xyz_cross_product_function(&cross_result, &relative_point, &rb->world_angular_velocity_zero_depth);
 				VECTOR_ADD(point_velocity, VEHICLE_DATA(rb)->velocity_cm[0], cross_result);
@@ -1704,7 +1704,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 			obstacle_rb_data->interpolant = ((OBSTACLE_ENTITY *)obstacle_en->data)->interpolant;
 			set_rigid_body_active(*obstacle_rb, 1);
 			rb_id = (*obstacle_rb)->id;
-			((OBSTACLE_ENTITY *)obstacle_en->data)->data_10 = rb_id;
+			((OBSTACLE_ENTITY *)obstacle_en->data)->physics_id = rb_id;
 			(*obstacle_rb)->type = RIGID_BODY_TYPE_CUBE;
 			initialise_rigid_body(*obstacle_rb, obstacle_en, object_id, 2, material);
 			*cube_created = 1;
@@ -1726,7 +1726,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 					fragment_rb_data->collision_sphere_list = fragment_rb_data->body->collision_sphere_list;
 					fragment_rb_data->interpolant = ((OBSTACLE_ENTITY *)en->data)->interpolant;
 					set_rigid_body_active(fragment_rb, 1);
-					((OBSTACLE_ENTITY *)en->data)->data_10 = fragment_rb->id;
+					((OBSTACLE_ENTITY *)en->data)->physics_id = fragment_rb->id;
 					fragment_rb->type = RIGID_BODY_TYPE_CUBE;
 					initialise_rigid_body(fragment_rb, en, fragment_rb_data->object_id, 2, material);
 					fragment_rb_data->collision_spheres_valid = 0;
@@ -2274,7 +2274,7 @@ void play_wall_collision_effects(RIGID_BODY *rb, VECTOR collision_point, VECTOR 
 
 	if (rb->en->type == ENTITY_TYPE_CAR && ((CAR_ENTITY *)rb->en->data)->control_type == CONTROL_TYPE_PLAYER)
 	{
-		car_model = ((CAR_ENTITY *)rb->en->data)->data_c0;
+		car_model = ((CAR_ENTITY *)rb->en->data)->car_model;
 		rb_data = RB_DATA_PTR(rb->id);
 		if (car_model)
 		{

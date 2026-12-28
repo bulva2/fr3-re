@@ -101,7 +101,7 @@ void initialise_driving_skills_gameplay(float unused1, float unused2)
 	driving_skills_data.number_of_gates = get_gameflow_number_of_gates();
 	driving_skills_data.player_one = gameplay_get_player(0);
 	track_name = get_gameflow_track_name();
-	car_group = ((CAR_ENTITY *)driving_skills_data.player_one->data)->data_208->time_car_group_type;
+	car_group = ((CAR_ENTITY *)driving_skills_data.player_one->data)->car_data->time_car_group_type;
 	difficulty = get_game_skill_level();
 	driving_skills_data.time_multiplier = get_difficulty_multiplier(GAME_TYPE_DRIVING_SKILLS, difficulty, 1);
 	driving_skills_data.gate_multiplier = get_difficulty_multiplier(GAME_TYPE_DRIVING_SKILLS, difficulty, 2);
@@ -139,7 +139,7 @@ void deinitialise_driving_skills_gameplay(void)
 void driving_skills_per_frame(void)
 {
 	update_driving_skills_icons(game_delta_time);
-	if (!((CAR_ENTITY *)driving_skills_data.player_one->data)->data_1f4)
+	if (!((CAR_ENTITY *)driving_skills_data.player_one->data)->finished_flag)
 	{
 		driving_skills_data.time_remaining -= game_delta_time;
 		driving_skills_data.time_remaining = MAX(0.0f, driving_skills_data.time_remaining);
@@ -163,7 +163,7 @@ void driving_skills_pass_gate(ENTITY *sender, ENTITY *target)
 	float offset;
 	float gate_offset;
 
-	if (((CAR_ENTITY *)driving_skills_data.player_one->data)->data_1f4)
+	if (((CAR_ENTITY *)driving_skills_data.player_one->data)->finished_flag)
 		return;
 	left_cone = ((TRIGS_ENTITY *)target->data)->left_cone;
 	right_cone = ((TRIGS_ENTITY *)target->data)->right_cone;

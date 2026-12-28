@@ -816,7 +816,7 @@ void draw_application_boost_effects(void)
 							ENTITY *car = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](
 								director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 
-							strength = ((CAR_ENTITY *)car->data)->data_220;
+							strength = ((CAR_ENTITY *)car->data)->super_start_strength;
 							if (strength > 0.0f)
 							{
 								active = 1;
@@ -893,7 +893,7 @@ void draw_application_boost_speed_streaks(void)
 						ENTITY *car = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](
 							director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 
-						strength = ((CAR_ENTITY *)car->data)->data_220;
+						strength = ((CAR_ENTITY *)car->data)->super_start_strength;
 						if (strength > 0.0f)
 						{
 							set_application_3d_environment_settings(render_info, 4);

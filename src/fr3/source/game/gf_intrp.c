@@ -1915,7 +1915,7 @@ static void interpret_ui_net_settings_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 						send_invalidate_network_race_participants();
 						machine = get_local_network_race_machine();
 						if (machine)
-							set_network_race_machine_car(machine->x18, machine->x1c, machine);
+							set_network_race_machine_car(machine->car_id, machine->livery, machine);
 					}
 				}
 				break;
@@ -1952,7 +1952,7 @@ static void interpret_ui_net_lobby_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_pt
 				break;
 
 			case UI_OPTION_NET_LOBBY_READY:
-				if (get_local_network_race_machine()->x18 != -1)
+				if (get_local_network_race_machine()->car_id != -1)
 				{
 					role = get_network_connection_type();
 					if (role == NETWORK_ROLE_SERVER)

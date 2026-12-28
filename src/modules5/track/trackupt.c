@@ -279,7 +279,7 @@ void update_track_animated_textures(float delta_time)
 				anim->animation_time += delta_time;
 				while (anim->animation_time > anim->animation_period)
 					anim->animation_time -= anim->animation_period;
-				anim->instance->data_71_0 = 1;
+				anim->instance->joints_changed = 1;
 			}
 		}
 	}
@@ -325,7 +325,7 @@ void update_track_animated_textures(float delta_time)
 
 		for (object = track_data.animated_objects; object; object = object->next_animated_object)
 		{
-			object->instance->data_71_0 = 1;
+			object->instance->joints_changed = 1;
 			object->time += delta_time;
 			while (object->time >= object->period)
 				object->time -= object->period;

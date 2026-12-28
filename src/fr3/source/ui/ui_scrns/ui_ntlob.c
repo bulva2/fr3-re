@@ -465,15 +465,15 @@ void *ui_net_lobby_get_car_graphic(NETWORK_RACE_MACHINE *machine)
 {
 	void *graphic = 0;
 
-	if (machine->x18 != -1)
+	if (machine->car_id != -1)
 	{
-		DATABASE_CAR *car = (DATABASE_CAR *)(get_linked_list_element_from_id(get_car_database(), machine->x18) + 1);
+		DATABASE_CAR *car = (DATABASE_CAR *)(get_linked_list_element_from_id(get_car_database(), machine->car_id) + 1);
 		int i;
 
 		for (i = 0; i < car->number_of_liveries; i++)
 		{
-			if (car->liveries[i].type == machine->x1c)
-				graphic = get_car_livery_graphic(machine->x18, i);
+			if (car->liveries[i].type == machine->livery)
+				graphic = get_car_livery_graphic(machine->car_id, i);
 		}
 	}
 	return graphic;

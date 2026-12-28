@@ -41,10 +41,10 @@ typedef struct
 	VECTOR *position;
 	VIEWPOINT *attitude;
 	char data_3c[0x68];
-	float data_a4;
-	float data_a8;
+	float y_min;
+	float z_min;
 	char data_ac[0x4];
-	float data_b0;
+	float y_max;
 } PHYSICS_BODY;
 
 typedef struct
@@ -254,13 +254,13 @@ void create_physics_constraints(void)
 	body_b = (PHYSICS_BODY *)(element->next + 1);
 	constraint = create_physics_constraint(1, body_a, body_b);
 	offset_a.x = 0;
-	offset_a.z = body_a->data_a8;
+	offset_a.z = body_a->z_min;
 	offset_a.w = 0;
-	offset_a.y = (body_a->data_b0 - body_a->data_a4) * 0.5f + body_a->data_a4;
+	offset_a.y = (body_a->y_max - body_a->y_min) * 0.5f + body_a->y_min;
 	offset_b.x = 0;
-	offset_b.z = body_b->data_a8;
+	offset_b.z = body_b->z_min;
 	offset_b.w = 0;
-	offset_b.y = (body_b->data_b0 - body_b->data_a4) * 0.5f + body_b->data_a4;
+	offset_b.y = (body_b->y_max - body_b->y_min) * 0.5f + body_b->y_min;
 	{
 		PHYSICS_BODY_SHAPE *shape = body_a->link->owner->data->shape;
 

@@ -16,10 +16,10 @@ typedef struct
 {
 	char unknown_0[11];
 	unsigned char field_b_0 : 1;
-	unsigned char field_b_1 : 1;
+	unsigned char unread_flag : 1;
 	unsigned char field_b_2 : 1;
-	unsigned char field_b_3 : 2;
-	unsigned char field_b_5 : 2;
+	unsigned char clamped : 2;
+	unsigned char filtered : 2;
 	unsigned char field_b_7 : 1;
 } TEXTURE;
 

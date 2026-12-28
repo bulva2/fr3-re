@@ -39,7 +39,7 @@ typedef struct
 	unsigned int unknown_70_6 : 10;
 	unsigned int transparency : 8;
 	unsigned int unknown_70_24 : 8;
-	int data_74;
+	int light;
 } OBJECT_3D_INSTANCE;
 
 /* known members only */
@@ -316,7 +316,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 					set_object_3d_texture_livery(object_order->object);
 					set_d3d_render_state(0x88, 1);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
-						set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
+						set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->light);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 					{
 						if (scene_mirrored)
@@ -360,7 +360,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		set_object_3d_texture_livery(object_order->object);
 		set_d3d_render_state(0x88, 1);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->data_74_valid)
-			set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
+			set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->light);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 		{
 			if (scene_mirrored)

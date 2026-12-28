@@ -31,7 +31,7 @@ ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position
 
 	((OBSTACLE_ENTITY *)en->data)->active = 1;
 	((OBSTACLE_ENTITY *)en->data)->sub_type = sub_type;
-	((OBSTACLE_ENTITY *)en->data)->data_10 = -1;
+	((OBSTACLE_ENTITY *)en->data)->physics_id = -1;
 	((OBSTACLE_ENTITY *)en->data)->object_shape = *(int *)(object + 4);
 	((OBSTACLE_ENTITY *)en->data)->object = object;
 	copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, (VIEWPOINT *)(object + 0x10));

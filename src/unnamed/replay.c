@@ -247,7 +247,7 @@ int start_replay_recording(void)
 	replay->data_46c = 0;
 	replay->data_464 = replay->pack.ptr - replay->pack.buffer;
 	for (i = 0; i < get_gameflow_number_of_players(); i++)
-		set_replay_player_data_b4(**(signed char **)((CAR_ENTITY *)((SESSION_ENTITY *)get_session_entity()->data)->player_cars[i]->data)->data_c0->data_0,
+		set_replay_player_data_b4(**(signed char **)((CAR_ENTITY *)((SESSION_ENTITY *)get_session_entity()->data)->player_cars[i]->data)->car_model->data_0,
 			get_driver_profile_controller_type(i));
 	index = calculate_fixed_frame_rate_index(game_delta_time);
 	add_replay_frame_rate_index(index);

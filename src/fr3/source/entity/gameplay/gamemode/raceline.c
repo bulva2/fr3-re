@@ -110,7 +110,7 @@ void initialise_raceline_gameplay(void)
 	set_track_racing_line_colour(hud_col_red);
 	((SESSION_ENTITY *)get_session_entity()->data)->racing_line_visible_flag = 1;
 	raceline_data.player_one = gameplay_get_player(0);
-	car_data = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208;
+	car_data = ((CAR_ENTITY *)raceline_data.player_one->data)->car_data;
 	track = get_database_track_data(get_gameflow_track_name());
 	raceline_data.target_time = get_target_lap_time(track, car_data->time_car_group_type, 3);
 	switch (get_game_skill_level())
@@ -130,7 +130,7 @@ void initialise_raceline_gameplay(void)
 			error_printf("Difficulty level not valid");
 			break;
 	}
-	size = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208->body;
+	size = ((CAR_ENTITY *)raceline_data.player_one->data)->car_data->body;
 	raceline_data.car_width = size->width;
 	raceline_data.car_length = size->length;
 	set_gameplay_per_frame_function_ptr(raceline_per_frame);
@@ -224,11 +224,11 @@ void raceline_per_lap(ENTITY *sender)
 		if (best_lap_time == 0.0f || lap_time < best_lap_time)
 			((CAR_ENTITY *)sender->data)->best_lap_time = lap_time;
 	}
-	finished = ((CAR_ENTITY *)sender->data)->data_1f4;
+	finished = ((CAR_ENTITY *)sender->data)->finished_flag;
 	if (!finished)
 	{
 		finished = gameplay_lap(sender, raceline_data.number_of_laps);
-		((CAR_ENTITY *)sender->data)->data_1f4 = finished;
+		((CAR_ENTITY *)sender->data)->finished_flag = finished;
 		if (finished == 1)
 		{
 			int position = ((CAR_ENTITY *)sender->data)->position;
@@ -293,7 +293,7 @@ void raceline_update_boost(ENTITY *car)
 	CAR_ENTITY *raw = car->data;
 	CAR_ENTITY *car_data = car->data;
 	float boost_time = car_data->boost_time;
-	CAR_CONTROL *control = car_data->data_c0;
+	CAR_CONTROL *control = car_data->car_model;
 
 	if (boost_time != 0.0f)
 	{
