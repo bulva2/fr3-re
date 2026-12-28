@@ -103,6 +103,7 @@ int alpha_shift_alpha;
 unsigned int alpha_bytes;
 unsigned short palette_pixels_16[256];
 unsigned int palette_pixels_32[256];
+int unused_palette_pixels[4]; /* nothing reads it */
 PIXEL_TEXTURE *palette_texture = NULL;
 
 extern double depth_multiplier;

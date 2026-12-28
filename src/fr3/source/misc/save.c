@@ -54,6 +54,7 @@ static const SAVE_TYPE_INFO save_type_info[NUMBER_OF_SAVE_TYPES] =
 int memory_card_system_names[10] = {0};
 int save_game_result = 1;
 int save_game_error = 0;
+int unused_save_data[4]; /* nothing reads it */
 int save_icon_file_sizes[NUMBER_OF_SAVE_TYPES];
 int save_version_number;
 

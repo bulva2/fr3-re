@@ -8083,7 +8083,7 @@ address,name,kind,first seen
 0x005ac550,_error_line,data,src\unnamed\debug.c
 0x005ac554,_error_extra,data,src\unnamed\debug.c
 0x005ac558,_debug_overlay_mode,data,src\unnamed\debug.c
-0x005ad15c,_cd_drive_letters,data,src\unnamed\cdaudio.c
+0x005ad160,_cd_drive_letters,data,src\unnamed\cdaudio.c
 0x005ad1e0,_num_cd_drives,data,src\unnamed\cdaudio.c
 0x005ad1f0,_counter_tick_period,data,src\unnamed\frametime.c
 0x005ad1f8,_previous_frame_count,data,src\unnamed\frametime.c
@@ -8219,6 +8219,7 @@ address,name,kind,first seen
 0x005b7398,_specular_colour,data,src\modules5\graphics\pc\d3dstate.c
 0x005b739c,_d3d_flushes,data,src\modules5\graphics\pc\d3dstate.c
 0x005b73a0,_d3d_fvf,data,src\modules5\graphics\pc\d3dstate.c
+0x005b73b0,_data_5b73b0,data,src\modules5\graphics\pc\screens.c
 0x005b73f0,_data_5b73f0,data,src\modules5\graphics\pc\screens.c
 0x00637430,_lock_data,data,src\modules5\graphics\pc\screens.c
 0x00637434,_lock_pitch,data,src\modules5\graphics\pc\screens.c
@@ -8238,6 +8239,7 @@ address,name,kind,first seen
 0x0063746c,_texture_format_alpha_mask,data,src\unnamed\pixel.c
 0x00637470,_second_green_mask,data,src\unnamed\pixel.c
 0x00637474,_second_blue_shift,data,src\unnamed\pixel.c
+0x00637480,_unused_palette_pixels,data,src\unnamed\textpix.c
 0x00637490,_palette_pixels_16,data,src\unnamed\textpix.c
 0x00637690,_palette_pixels_32,data,src\unnamed\textpix.c
 0x00637a90,_alpha_bytes,data,src\modules5\graphics\pc\textuser.c
@@ -8299,6 +8301,7 @@ address,name,kind,first seen
 0x00639c10,_font_character_set,data,src\modules5\graphics\pc\texfont.c
 0x00639c14,_font_character_set_size,data,src\modules5\graphics\pc\texfont.c
 0x00639c20,_texture_graphic_current_usage_flags,data,src\modules5\graphics\pc\texgraph.c
+0x00639c30,_data_639c30,data,src\modules5\graphics\pc\textsys.c
 0x0063a030,_textsys_state_11,data,src\modules5\3d\pc\3dr_ffp1.c
 0x0063a034,_textsys_state_10,data,src\modules5\3d\pc\3dr_vps1.c
 0x0063a038,_texture_formats,data,src\modules5\graphics\pc\dirdraw.c
@@ -8306,7 +8309,8 @@ address,name,kind,first seen
 0x0073a070,_tga_palette,data,src\unnamed\tga.c
 0x0073a470,_ui_viewport,data,src\fr3\source\overlay\hud.c
 0x0073a480,_ui_pixel_viewport,data,src\modules5\graphics\pc\line.c
-0x0073a498,_depth_far_bias,data,src\unnamed\at425940.c
+0x0073a490,_depth_near_bias,data,src\unnamed\at425940.c
+0x0073a498,_depth_z_bias,data,src\unnamed\at425940.c
 0x0073a4a0,_depth_centre,data,src\modules5\graphics\pc\line.c
 0x0073a4a8,_depth_lower,data,src\unnamed\at425940.c
 0x0073a4b0,_depth_maximum,data,src\modules5\graphics\pc\line.c
@@ -8631,6 +8635,7 @@ address,name,kind,first seen
 0x0089b2a0,_spark_system,data,src\unnamed\spark.c
 0x0089b2c0,_leaf_trail,data,src\unnamed\leaves.c
 0x0089b340,_leaf_areas,data,src\unnamed\leaves.c
+0x0089c340,_data_89c340,data,src\modules5\effects\partemit.c
 0x0089c4c0,_create_particle_count,data,src\modules5\effects\partemit.c
 0x0089c4c4,_particle_anim_functions,data,src\modules5\effects\partemit.c
 0x0089c4f0,_number_of_free_elements,data,src\unnamed\at46ec90.c
@@ -9260,7 +9265,7 @@ address,name,kind,first seen
 0x008d9f4c,_escape_graphic,data,src\unnamed\uigraphc.c
 0x008d9f50,_car_matrix_collection,data,src\unnamed\uigraphc.c
 0x008d9f54,_pc_graphics,data,src\unnamed\uigraphc.c
-0x008d9f64,_ui_difficulty_level_colour,data,src\fr3\source\ui\ui_init.c
+0x008d9f60,_ui_difficulty_level_colour,data,src\fr3\source\ui\ui_init.c
 0x008d9f70,_back_event_function_ptr,data,src\fr3\source\ui\ui_init.c
 0x008d9f74,_ui_dark_grey_colour,data,src\fr3\source\ui\ui_init.c
 0x008d9f78,_ui_black_colour,data,src\fr3\source\ui\ui_funcs.c
@@ -9486,6 +9491,7 @@ address,name,kind,first seen
 0x008db560,_data_8db560,data,src\unnamed\sc_endfc.c
 0x008db570,_net_search,data,src\fr3\source\ui\ui_scrns\ui_ntser.c
 0x008db580,_quick_match_line_y,data,src\fr3\source\ui\ui_scrns\ui_ntqm.c
+0x008db590,_data_8db590,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x008db5a0,_net_game_settings_buttons,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x008db5bc,_net_game_settings_values,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
 0x008db5d8,_net_game_start_button,data,src\fr3\source\ui\ui_scrns\ui_ntgse.c
@@ -9580,6 +9586,7 @@ address,name,kind,first seen
 0x008e1950,_debug_unpacked_bit_counter,data,src\fr3\source\misc\pack.c
 0x008e1954,_debug_packed_bit_counter,data,src\fr3\source\misc\pack.c
 0x008e1960,_problem_log_buffer,data,src\unnamed\obj505.c
+0x008e1d60,_unused_save_data,data,src\fr3\source\misc\save.c
 0x008e1d70,_save_icon_file_sizes,data,src\fr3\source\misc\save.c
 0x008e1d78,_save_version_number,data,src\fr3\source\misc\save.c
 0x008e1d80,_save_list,data,src\fr3\source\misc\savelist.c

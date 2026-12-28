@@ -21,7 +21,7 @@ int cd_drive_index = -1;
 int cd_open = 0;
 MCIDEVICEID cd_device = 0;
 
-int cd_drive_letters[33];
+int cd_drive_letters[32];
 int num_cd_drives;
 
 LRESULT cd_notify_handler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
@@ -44,11 +44,11 @@ int find_cd_drive(char *filename)
 		scan_cd_drives();
 	for (i = 0; i < num_cd_drives; i++)
 	{
-		safe_sprintf(path, sizeof(path), "%c:\\%s", cd_drive_letters[i + 1], filename);
+		safe_sprintf(path, sizeof(path), "%c:\\%s", cd_drive_letters[i], filename);
 		if (file_exists(path))
 		{
 			cd_drive_index = i;
-			return cd_drive_letters[i + 1];
+			return cd_drive_letters[i];
 		}
 	}
 	return 0;
@@ -65,7 +65,10 @@ void scan_cd_drives(void)
 	{
 		safe_sprintf(root, sizeof(root), "%c:\\", letter);
 		if (GetDriveTypeA(root) == DRIVE_CDROM)
-			cd_drive_letters[++num_cd_drives] = letter;
+		{
+			num_cd_drives++;
+			cd_drive_letters[num_cd_drives - 1] = letter;
+		}
 	}
 	cd_drives_scanned = 1;
 }
@@ -84,7 +87,7 @@ int open_cd_audio(void)
 		flags = MCI_OPEN_TYPE | MCI_OPEN_TYPE_ID | MCI_OPEN_SHAREABLE;
 	else
 	{
-		safe_sprintf(element, sizeof(element), "%c:", cd_drive_letters[cd_drive_index + 1]);
+		safe_sprintf(element, sizeof(element), "%c:", cd_drive_letters[cd_drive_index]);
 		open.lpstrElementName = element;
 		open.lpstrAlias = "CD Apache Havoc";
 		flags = MCI_OPEN_TYPE | MCI_OPEN_TYPE_ID | MCI_OPEN_ALIAS | MCI_OPEN_ELEMENT | MCI_OPEN_SHAREABLE | MCI_WAIT;

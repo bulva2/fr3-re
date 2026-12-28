@@ -28,6 +28,7 @@ extern char *func_417fb0(void *p);
 extern int func_417d80(void *p);
 extern void func_417f10(void *p, int flag);
 
+unsigned int data_639c30[256]; /* nothing reads it */
 int textsys_state_11;
 int textsys_state_10;
 int texture_formats[11];

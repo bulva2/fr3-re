@@ -133,7 +133,7 @@ RGB_COLOUR ui_disabled_colour;
 RGB_COLOUR ui_black_colour;
 RGB_COLOUR ui_red_text_colour;
 RGB_COLOUR ui_grey_button_text_colour;
-RGB_COLOUR ui_difficulty_level_colour[3];
+RGB_COLOUR ui_difficulty_level_colour[4];
 static void (*back_event_function_ptr)();
 
 void ui_player_two_events(void);
@@ -175,18 +175,18 @@ void initialise_application_ui_system(void)
 	ui_red_text_colour.g = 0x30;
 	ui_red_text_colour.b = 0x0;
 	ui_red_text_colour.a = 0xff;
-	ui_difficulty_level_colour[0].r = 0x7b;
-	ui_difficulty_level_colour[0].g = 0xd4;
-	ui_difficulty_level_colour[0].b = 0x0;
-	ui_difficulty_level_colour[0].a = 0xff;
-	ui_difficulty_level_colour[1].r = 0xc8;
-	ui_difficulty_level_colour[1].g = 0xaf;
+	ui_difficulty_level_colour[1].r = 0x7b;
+	ui_difficulty_level_colour[1].g = 0xd4;
 	ui_difficulty_level_colour[1].b = 0x0;
 	ui_difficulty_level_colour[1].a = 0xff;
 	ui_difficulty_level_colour[2].r = 0xc8;
-	ui_difficulty_level_colour[2].g = 0x53;
-	ui_difficulty_level_colour[2].b = 0x1e;
+	ui_difficulty_level_colour[2].g = 0xaf;
+	ui_difficulty_level_colour[2].b = 0x0;
 	ui_difficulty_level_colour[2].a = 0xff;
+	ui_difficulty_level_colour[3].r = 0xc8;
+	ui_difficulty_level_colour[3].g = 0x53;
+	ui_difficulty_level_colour[3].b = 0x1e;
+	ui_difficulty_level_colour[3].a = 0xff;
 	back_event_function_ptr = 0;
 }
 

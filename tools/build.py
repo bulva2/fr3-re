@@ -49,7 +49,7 @@ def main():
     libs = [W / 'lib386' / 'nt' / 'clib3r.lib', W / 'lib386' / 'math387r.lib']
     (OUT / 'fr3.lnk').write_text('\n'.join([
         'format windows nt', 'runtime windows=4.0', 'name fr3.exe',
-        'option quiet, caseexact, nodefaultlibs, stack=128000, map=fr3.map',
+        'option quiet, caseexact, nodefaultlibs, stack=128000, map=fr3.map', "option osname='Windows 95'",
         *(f"file 'obj\\{i:03}_{src.stem}.obj'" for i, src in enumerate(sources)),
         *(f"library '{lib}'" for lib in libs), *(f"library 'obj\\{name}.lib'" for name in DIRECTX), *imports([*objects, *(lib.read_bytes() for lib in libs)]), '']))
     r = subprocess.run([str(wlink), '@fr3.lnk'], cwd=OUT, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors='replace')

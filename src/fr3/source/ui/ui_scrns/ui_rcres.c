@@ -331,7 +331,7 @@ void game_mode_race_results(void)
 	if (mode != 3 && mode != 6)
 	{
 		int difficulty_level = get_game_skill_level();
-		RGB_COLOUR colour = ui_difficulty_level_colour[difficulty_level - 1];
+		RGB_COLOUR colour = ui_difficulty_level_colour[difficulty_level];
 		UI_OBJECT *item;
 
 		if (mode == 2 && session_type == 2)

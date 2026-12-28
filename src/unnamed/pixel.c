@@ -3,6 +3,7 @@
    differ just to give that order. */
 
 #include <rgb.h>
+#include <safemem.h>
 
 typedef struct
 {
@@ -34,6 +35,8 @@ unsigned int active_screen_alpha_mask;
 unsigned int texture_format_alpha_mask;
 unsigned int second_green_mask;
 int second_blue_shift;
+unsigned char *lock_data;
+int lock_pitch;
 
 // FUNCTION: 0x41a850
 void func_41a850(int x, int y, RGB_COLOUR colour)

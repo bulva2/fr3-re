@@ -28,7 +28,8 @@ extern int data_58c850;
 
 int data_58cfd4 = 4;
 int data_58cfd8 = 2;
-double depth_far_bias;
+double depth_z_bias;
+double depth_near_bias; /* nothing reads it */
 double depth_centre;
 double depth_lower;
 double depth_maximum;
@@ -46,7 +47,7 @@ void func_425940(float near_z, float far_z, float minimum, float maximum)
 	depth_maximum = offset + (maximum - minimum) * 4.0f / 65535.0;
 	depth_centre = depth_add;
 	depth_lower = depth_add - (maximum - minimum) * 4.0f / 65535.0;
-	depth_far_bias = depth_add + (maximum - minimum) * 6.0f / 65535.0;
+	depth_z_bias = depth_add + (maximum - minimum) * 6.0f / 65535.0;
 }
 
 // FUNCTION: 0x4259e0

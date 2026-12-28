@@ -122,9 +122,10 @@ SCREEN *data_58cf68 = NULL;
 SCREEN *data_58cf6c = NULL;
 int data_58cf70 = 2;
 
+SCREEN data_5b73b0; /* nothing reads it */
 SCREEN data_5b73f0[MAX_SCREENS + 1];
-unsigned char *lock_data;
-int lock_pitch;
+extern unsigned char *lock_data;
+extern int lock_pitch;
 extern int active_screen_red_shift;
 extern int active_screen_green_shift;
 extern int active_screen_blue_shift;

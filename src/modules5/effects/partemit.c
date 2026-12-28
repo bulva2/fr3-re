@@ -48,6 +48,7 @@ extern void func_42ae70(VECTOR *v, float a, float b);
 
 PARTICLE_EMITTER *first_particle_emitter = NULL;
 
+char data_89c340[0x180]; /* nothing reads it */
 float create_particle_count;
 PARTICLE_ANIM_FUNCTION particle_anim_functions[NUM_PARTICLE_ANIM_TYPES];
 

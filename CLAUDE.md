@@ -1203,6 +1203,9 @@ Worked:
   A data-only file gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
 - **Initialised data, Dec 28 2026: byte for byte the original's in the linked exe.** The gaps were variables nothing reads: Watcom keeps unused `const` and `static const` variables, so the source has to have them.
   `float_value_zero/one/255` (what fog.c compares with) are maths/constant.c, a data-only file FR2 and TIR have too. An added variable that moves a file's _BSS belongs to a neighbour: try each file of the gap.
+- **Uninitialised data, Dec 28 2026: all sections of build/fr3.exe (`AUTO`, `.idata`, `DGROUP`, `.reloc`) are identical to the original's**, only `.rsrc` and the link time are missing. The last ten gaps: a 1-based array was a 0-based one
+  (`n++; a[n - 1] = x;`), a colour table indexed by a level that starts at 1, variables in the neighbour's file (a file's `_BSS` starts on 16 bytes: `lock_data` belonged to pixel.c), and variables nothing reads (named by us,
+  sizes from the gap). To place one, count with dummy `extern`s how many declarations the block edge needs, then find a real header with that number.
 - **Imports, Dec 28 2026:** `.idata` is byte for byte the original's. wlink writes the jump stubs in the reverse order of the `import` lines, and the DLLs follow from that; `WS2_32`, `OLEAUT32` and `DSOUND` are
   imported by ordinal (docs/imports.csv; pefile shows names for the first two, check `import_by_ordinal`). The beta's own linker writes the same exe as the final 11.0c's, apart from the link time.
 - **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:
