@@ -3,7 +3,16 @@
 #include <string.h>
 
 extern void func_49c720(int a, int b);
-extern int data_591764[];
+char *data_591764[] =
+{
+	"INVALID",
+	"QRACE_1",
+	"QRACE_2",
+	"QRACE_3",
+	"QRACE_4",
+	"QRACE_5",
+	"QRACE_6"
+};
 void func_49a4a0(int *p);
 void func_49a4d0(int *p, int v);
 int func_49a4e0(int *p);
@@ -51,7 +60,7 @@ int func_49a4e0(int *p)
 }
 
 // FUNCTION: 0x49a4f0
-int func_49a4f0(int *p)
+char *func_49a4f0(int *p)
 {
 	return data_591764[func_49a4e0(p)];
 }

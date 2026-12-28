@@ -142,7 +142,7 @@ typedef struct
 	int max_count;
 } RENDER_TARGET_DATABASE_TYPE;
 
-extern RENDER_TARGET_DATABASE_TYPE render_target_database[NUM_APPLICATION_RENDER_TARGETS];
+extern const RENDER_TARGET_DATABASE_TYPE render_target_database[NUM_APPLICATION_RENDER_TARGETS];
 extern float draw_distance;
 extern int application_visual_range;
 

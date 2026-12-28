@@ -38,8 +38,8 @@ static unsigned int sample_bank_stamp = 0;
 static unsigned int speech_bank_stamp = 0;
 static unsigned int music_bank_stamp = 0;
 
-const SOUND_BANK invalid_sound_bank = { SOUND_BANK_TYPE_INVALID };
-const SOUND_ID invalid_sound_id = { SOUND_BANK_TYPE_INVALID };
+SOUND_BANK invalid_sound_bank = { SOUND_BANK_TYPE_INVALID };
+SOUND_ID invalid_sound_id = { SOUND_BANK_TYPE_INVALID };
 
 static SAMPLE_BANK sound_system_sample_banks[MAX_SOUND_BANKS];
 static SPEECH_BANK sound_system_speech_banks[MAX_SOUND_BANKS];

@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <entity.h>
 
-extern ENTITY *track_entity;
+ENTITY *track_entity;
 void set_track_entity(ENTITY *en);
 extern void func_4eadb0(void);
 extern void func_4eae80(void);

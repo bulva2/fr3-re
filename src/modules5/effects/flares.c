@@ -5,7 +5,14 @@
 
 extern LIGHT_FLARE data_80a5c8[MAXIMUM_LIGHT_FLARES];
 extern LIGHT_FLARE **current_3d_flare_list;
-extern FLARE_DATA flare_database[];
+const FLARE_DATA flare_database[] =
+{
+	{ 8, 0, 0, 1, 1, 0, 1, 0.0f, 0.0f },
+	{ 4, 0, 0, 0, 1, 0, 0, 0.0f, 0.0f },
+	{ 4, 1, 1, 0, 1, 0, 0, 180.0f, 250.0f },
+	{ 4, 1, 1, 0, 1, 0, 0, 100.0f, 120.0f },
+	{ 0, 0, 1, 0, 0, 1, 0, 40.0f, 200.0f }
+};
 extern void initialise_3d_flare_system(int number);
 extern void deinitialise_3d_flare_system(void);
 

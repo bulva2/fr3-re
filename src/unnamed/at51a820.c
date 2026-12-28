@@ -1,9 +1,9 @@
 /* Original names and file unknown (names are addresses). */
 
 typedef struct { unsigned char b, g, r, a; } COLOUR;
-extern float data_594b50;
-extern int data_594b54, data_594b58, data_594b5c, data_594b60;
-extern COLOUR data_8f70d0;
+float data_594b50 = 0.0f;
+int data_594b54 = 0, data_594b58 = 0, data_594b5c = 0, data_594b60 = 0;
+COLOUR data_8f70d0;
 
 // FUNCTION: 0x51a820
 void func_51a820(void)

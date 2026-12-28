@@ -32,6 +32,16 @@ extern void insert_trigs_entity_into_update_list(ENTITY *en);
 void sort_and_insert_trigger_into_trigger_list(ENTITY *en);
 int check_trigger_reached(ENTITY *car, float interpolant);
 
+char *trigs_type_names[] =
+{
+	"TRIGS_TYPE_INVALID",
+	"GATE_LEAD",
+	"GATE_MAIN",
+	"RELAY_PARTNER_START",
+	"START_FINISH_LINE",
+	"TARGET_POINT"
+};
+
 // FUNCTION: 0x4ef530
 ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update)
 {

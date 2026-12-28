@@ -23,10 +23,10 @@ extern int get_ui_viewport_outcode(float x, float y);
 extern void func_425940(float hither, float yonder, float zbuffer_zmin, float zbuffer_zmax);
 
 /* Indexed by the sign of a distance to the edge: -1 is outside. */
-int left_clip_bit_array[2] = {OUTCODE_XMIN, 0};
-int right_clip_bit_array[2] = {OUTCODE_XMAX, 0};
-int top_clip_bit_array[2] = {OUTCODE_YMIN, 0};
-int bottom_clip_bit_array[2] = {OUTCODE_YMAX, 0};
+extern int left_clip_bit_array[2];
+extern int right_clip_bit_array[2];
+extern int top_clip_bit_array[2];
+extern int bottom_clip_bit_array[2];
 
 VERTEX clip_vertices[NUM_CLIP_VERTICES];
 int clip_3d_coord;

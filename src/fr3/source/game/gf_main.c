@@ -93,7 +93,7 @@ typedef struct
 	int data_94;
 } TRACK_DATA;
 
-GAMEFLOW *gameflow = NULL;
+extern GAMEFLOW *gameflow;
 
 extern TRACK_DATA *do_not_use_externd_ai_track;
 

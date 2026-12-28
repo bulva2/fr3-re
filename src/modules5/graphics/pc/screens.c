@@ -128,6 +128,7 @@ int func_417eb0(SCREEN *screen, int face, int level);
 unsigned char *func_417fb0(SCREEN *screen);
 void func_4189f0(void);
 
+int main_screen = 0;
 SCREEN *data_58cf68 = NULL;
 SCREEN *data_58cf6c = NULL;
 int data_58cf70 = 2;

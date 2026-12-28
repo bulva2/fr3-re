@@ -7,7 +7,7 @@
 #include <gamepool.h>
 
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
-extern char (*data_8e10a0)[64];
+char (*data_8e10a0)[64];
 
 // FUNCTION: 0x4eeb20
 void func_4eeb20(void)

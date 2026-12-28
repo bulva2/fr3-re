@@ -94,6 +94,14 @@ extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
 extern float get_steering_lookahead_distance(ENTITY *car_en);
 
 /* How fast a car can go through a bend. */
+
+char *car_position_type_names[] =
+{
+	"INVALID",
+	"AHEAD",
+	"BEHIND"
+};
+
 // FUNCTION: 0x4e8700
 float func_4e8700(ENTITY *car_en, float radius, int vertex)
 {

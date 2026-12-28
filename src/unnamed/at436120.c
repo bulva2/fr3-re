@@ -7,7 +7,7 @@
 #include <pshader.h>
 #include <effwrap.h>
 
-extern int data_58f688;
+int data_58f688 = 0;
 extern void initialise_3d_clip_system(void);
 extern void func_43f410(void);
 extern void initialise_3d_lights(void);

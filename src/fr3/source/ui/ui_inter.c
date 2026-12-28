@@ -11,7 +11,16 @@
 extern void start_loading_screen(float a, int b);
 extern void stop_loading_screen(void);
 
-int game_flow_ui_module_state = UI_MODULE_STATE_STOPPED;
+char *ui_module_state_names[] =
+{
+	"UI_MODULE_STATE_INVALID",
+	"UI_MODULE_STATE_BACK",
+	"UI_MODULE_STATE_DONE",
+	"UI_MODULE_STATE_READY",
+	"UI_MODULE_STATE_RUNNING"
+};
+
+int game_flow_ui_module_state = UI_MODULE_STATE_READY;
 int ui_module_running = 0;
 UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr;
 
@@ -193,7 +202,7 @@ void stop_ui_module(int type)
 {
 	UI_OBJECT *head = get_ui_screen_stack_head();
 
-	set_game_flow_ui_module_state(UI_MODULE_STATE_STOPPED);
+	set_game_flow_ui_module_state(UI_MODULE_STATE_READY);
 	set_back_event_function_ptr(0);
 	if (type != UI_MODULE_LOADING_RACE && type != UI_MODULE_LOADING_ATTRACT_MODE)
 		pop_to_stop_events();

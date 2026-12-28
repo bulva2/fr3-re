@@ -24,6 +24,8 @@ struct D3D_DEVICE
 extern D3D_DEVICE *data_5b36f4;
 extern int data_58c850;
 
+int data_58cfd4 = 4;
+int data_58cfd8 = 2;
 double depth_far_bias;
 double depth_centre;
 double depth_lower;

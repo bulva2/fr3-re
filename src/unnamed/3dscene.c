@@ -17,9 +17,10 @@ typedef struct
 
 extern VIEWPOINT *visual_3d_vp;
 extern int data_58f394;
-extern int data_58fabc;
-extern int data_58fac0;
-extern int data_58fac4;
+int data_58fabc = 0;
+int data_58fac0 = 0;
+int data_58fac4 = 1;
+int data_58fac8 = 0;
 extern VIEWPOINT data_79d190;
 extern int data_79d1d0;
 extern int data_79d220;

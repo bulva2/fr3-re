@@ -2,7 +2,8 @@
 
 #include <random.h>
 
-extern int data_5925e8;
+int data_5925e8 = 1;
+int data_5925ec = 1;
 void func_4f7a50(int v);
 void func_4f7a80(int v);
 

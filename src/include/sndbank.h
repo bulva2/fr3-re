@@ -85,8 +85,8 @@ typedef struct
 	char filename[SOUND_FILENAME_LENGTH];
 } SOUND_MUSIC;
 
-extern const SOUND_BANK invalid_sound_bank;
-extern const SOUND_ID invalid_sound_id;
+extern SOUND_BANK invalid_sound_bank;
+extern SOUND_ID invalid_sound_id;
 
 extern SOUND_BANK create_sample_bank(int number_of_samples);
 extern SOUND_BANK create_speech_bank(int number_of_speeches);

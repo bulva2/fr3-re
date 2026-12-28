@@ -57,6 +57,14 @@ float get_mounting_follow_distance(ENTITY *mounting_en, ENTITY *subject_en);
 ENTITY *get_mounting_default_camera(ENTITY *mounting_en);
 
 /* The mounting's offset from its subject, turned to the subject's attitude. */
+
+char *mounting_subject_binding_type_names[] =
+{
+	"MOUNTING_SUBJECT_BINDING_TYPE_INVALID",
+	"MOUNTING_SUBJECT_BINDING_TYPE_MAX",
+	"MOUNTING_SUBJECT_BINDING_TYPE_MIN"
+};
+
 // FUNCTION: 0x4d8300
 VECTOR get_mounting_offset(ENTITY *mounting_en)
 {

@@ -65,6 +65,7 @@ extern void func_5151e0(float delta_time);
 extern void update_hud(void);
 extern void gameflow_manager(void);
 
+struct GAMEFLOW *gameflow = 0;
 int gameloop_exit_flag = 0;
 int gameloop_reset_flag = 0;
 int data_59178c = 1;

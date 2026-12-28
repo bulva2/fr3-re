@@ -4,6 +4,7 @@
 #include <rgb.h>
 #include <fpu.h>
 #include <ui_sys.h>
+#include <vertex.h>
 
 typedef struct
 {
@@ -12,6 +13,12 @@ typedef struct
 	int x2;
 	int y2;
 } UI_PIXEL_VIEWPORT;
+
+/* Indexed by the sign of a distance to the edge: -1 is outside. */
+int left_clip_bit_array[2] = {OUTCODE_XMIN, 0};
+int right_clip_bit_array[2] = {OUTCODE_XMAX, 0};
+int top_clip_bit_array[2] = {OUTCODE_YMIN, 0};
+int bottom_clip_bit_array[2] = {OUTCODE_YMAX, 0};
 
 UI_VIEWPORT ui_viewport;
 UI_PIXEL_VIEWPORT ui_pixel_viewport;

@@ -6,7 +6,7 @@
 #include <ui_object.h>
 #include <ui_outpt.h>
 
-#define UI_MODULE_STATE_STOPPED 3
+#define UI_MODULE_STATE_READY 3
 #define UI_MODULE_STATE_RUNNING 4
 
 /* UI module types. Names from the exe's own name table (0x5918f8, INVALID first); FR2 has the same alphabetical enum

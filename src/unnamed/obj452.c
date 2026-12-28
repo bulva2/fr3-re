@@ -2,6 +2,8 @@
 
 #include <entity.h>
 
+UPDATE_ENTITY_FUNCTION fn_update_entity[NUM_ENTITY_TYPES];
+
 // FUNCTION: 0x4ee3e0
 void default_update_entity(void)
 {

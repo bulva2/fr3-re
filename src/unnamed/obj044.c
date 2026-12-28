@@ -1,6 +1,6 @@
 /* Object 44: original names and file unknown (names are addresses). */
 
-extern int data_58c7bc;
+int data_58c7bc = 0;
 extern void flip_screen(void);
 
 // FUNCTION: 0x40f350

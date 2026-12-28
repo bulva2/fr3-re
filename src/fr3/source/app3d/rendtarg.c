@@ -1,6 +1,8 @@
 /* \fr3\source\app3d\rendtarg.c: what each player's 3D views (the main one, the mirror and the environment map) show and where.
    Original range 0x516600-0x5170de. Names are from FR2's app3d.c where it has them. */
 
+#include <stddef.h>
+#include <stddef.h>
 #include <string.h>
 #include <math.h>
 #include <debug.h>
@@ -21,6 +23,13 @@ extern void set_4d_identity_matrix(VIEWPOINT *vp);
 extern void *get_3d_flare_list(void);
 extern void *get_3d_environment_map_texture(int player_index);
 extern void *get_3d_mirror_texture(int player_index);
+
+const RENDER_TARGET_DATABASE_TYPE render_target_database[NUM_APPLICATION_RENDER_TARGETS] =
+{
+	{ 0, 1, 0, 2 },
+	{ 1, 1, 0, 2 },
+	{ 2, 0, 1, 2 }
+};
 
 float draw_distance = 800.0f;
 int application_visual_range = 2;

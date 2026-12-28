@@ -19,7 +19,7 @@ typedef struct
 
 extern void initialise_particle_emitters(void);
 
-extern ELEMENT_46EC90 *data_59065c;
+ELEMENT_46EC90 *data_59065c = NULL;
 int number_of_free_elements;
 ELEMENT_46EC90 *free_elements;
 

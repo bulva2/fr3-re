@@ -226,7 +226,8 @@ typedef struct
 } ENVIRONMENT_3D;
 
 extern ENVIRONMENT_3D *active_3d_environment;
-extern MEMORY_POOL data_58fa8c;
+float data_58f68c[256] = { 0.042580001056194305f, 1.0f };
+MEMORY_POOL data_58fa8c = NO_MEMORY_POOL;
 extern OBJECT_3D_SURFACE *data_7ba4ec;
 
 extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);

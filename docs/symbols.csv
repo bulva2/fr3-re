@@ -6818,7 +6818,7 @@ address,name,kind,first seen
 0x005828dc,_data_5828dc,data,src\unnamed\fog.c
 0x005828e0,_lens_reflections,data,src\modules5\3d\pc\3dflares.c
 0x00582970,_flare_database,data,src\modules5\effects\flares.c
-0x005829c4,_save_type_info,data,src\fr3\source\misc\save.c
+0x005829c0,_save_type_info,data,src\fr3\source\misc\save.c
 0x00582a00,_render_target_database,data,src\fr3\source\app3d\rendtarg.c
 0x00582a30,_hud_speedos,data,src\fr3\source\overlay\hud.c
 0x00582ab0,_data_582ab0,data,src\fr3\source\controls\vibrate\vibrate.c
@@ -6960,6 +6960,7 @@ address,name,kind,first seen
 0x0058cfc4,_top_clip_bit_array,data,src\modules5\graphics\pc\clip.c
 0x0058cfcc,_bottom_clip_bit_array,data,src\modules5\graphics\pc\clip.c
 0x0058cfd4,_data_58cfd4,data,src\modules5\3d\pc\3dskid.c
+0x0058cfd8,_data_58cfd8,data,src\unnamed\at425940.c
 0x0058cfdc,_g_wszWMDuration,data,src\modules5\graphics\pc\playmov.c
 0x0058cfe0,_g_wszWMBitrate,data,src\modules5\graphics\pc\playmov.c
 0x0058cfe4,_g_wszWMSeekable,data,src\modules5\graphics\pc\playmov.c
@@ -7079,7 +7080,7 @@ address,name,kind,first seen
 0x0058f680,_data_58f680,data,src\modules5\network\pc\netsys.c
 0x0058f684,_active_3d_environment,data,src\modules5\3d\3dconstr.c
 0x0058f688,_data_58f688,data,src\unnamed\at436120.c
-0x0058f68c,_data_58f68c,data,src\modules5\3d\pc\3dobject.c
+0x0058f68c,_data_58f68c,data,src\modules5\3d\3dconstr.c
 0x0058fa8c,_data_58fa8c,data,src\modules5\3d\3dconstr.c
 0x0058fa90,_object_3d_scene_minimum_approximation_number,data,src\modules5\3d\3dconstr.c
 0x0058fa94,_object_3d_scene_approximation_number_adjustment,data,src\modules5\3d\3dconstr.c
@@ -7095,6 +7096,7 @@ address,name,kind,first seen
 0x0058fabc,_data_58fabc,data,src\unnamed\3dscene.c
 0x0058fac0,_data_58fac0,data,src\modules5\3d\pc\3dobjbuf.c
 0x0058fac4,_data_58fac4,data,src\unnamed\3dscene.c
+0x0058fac8,_data_58fac8,data,src\unnamed\3dscene.c
 0x0058facc,_orthographic_scene,data,src\modules5\3d\pc\3dobjbuf.c
 0x0058fad4,_data_58fad4,data,src\modules5\3d\pc\3dr_ffp1.c
 0x0058fadc,_data_58fadc,data,src\modules5\3d\pc\3dobject.c
@@ -7397,7 +7399,7 @@ address,name,kind,first seen
 0x00591740,_attract_mode_script_names,data,src\fr3\source\game\gf_atr.c
 0x00591760,_data_591760,data,src\fr3\source\game\gf_atr.c
 0x00591764,_data_591764,data,src\unnamed\at49a440.c
-0x00591780,_gameflow,data,src\fr3\source\game\gf_extrn.c
+0x00591780,_gameflow,data,src\fr3\source\game\gameloop.c
 0x00591784,_gameloop_exit_flag,data,src\fr3\source\game\gameloop.c
 0x00591788,_gameloop_reset_flag,data,src\fr3\source\game\gameloop.c
 0x0059178c,_data_59178c,data,src\fr3\source\game\gameloop.c
@@ -7430,6 +7432,7 @@ address,name,kind,first seen
 0x005918d8,_repeat2_timer,data,src\fr3\source\ui\ui_init.c
 0x005918e8,_repeat3_timer,data,src\fr3\source\ui\ui_init.c
 0x005918f8,_ui_module_type_names,data,src\fr3\source\ui\ui_init.c
+0x00591a38,_ui_module_state_names,data,src\fr3\source\ui\ui_inter.c
 0x00591a4c,_game_flow_ui_module_state,data,src\fr3\source\ui\ui_inter.c
 0x00591a50,_ui_module_running,data,src\fr3\source\ui\ui_inter.c
 0x00591a54,_text_box_cursor_time,data,src\unnamed\textbox.c
@@ -7740,10 +7743,11 @@ address,name,kind,first seen
 0x00592198,_mounting_subject_binding_type_names,data,src\fr3\source\entity\mobile\mounting\mo_load.c
 0x005921a4,_show_static_wheels,data,src\fr3\source\entity\mobile\vehicle\car\car.c
 0x005921a8,_director_camera_group_type_names,data,src\fr3\source\entity\mobile\camera\ca_load.c
-0x005921ec,_director_viewport_aspect_ratio_type_names,data,src\fr3\source\entity\people\director\dt_load.c
-0x005921f8,_director_viewport_config_type_names,data,src\fr3\source\entity\people\director\dt_load.c
+0x005921ec,_director_viewport_aspect_ratio_type_names,data,src\fr3\source\entity\people\director\director.c
+0x005921f8,_director_viewport_config_type_names,data,src\fr3\source\entity\people\director\director.c
 0x00592204,_race_start_frequency,data,src\fr3\source\entity\people\driver\ai\behave\bh_highl.c
 0x00592208,_maximum_steering_dp,data,src\fr3\source\entity\people\driver\ai\behave\bh_highl.c
+0x0059220c,_car_position_type_names,code,library_extra.csv
 0x00592218,_sectors_initialised,data,src\unnamed\sector.c
 0x0059221c,_sector_stop_interpolants,data,src\unnamed\sector.c
 0x00592244,_session_entity,data,src\unnamed\session.c
@@ -7756,6 +7760,7 @@ address,name,kind,first seen
 0x005922d4,_entities,data,src\fr3\source\entity\system\en_funcs\en_dstry.c
 0x005922d8,_first_free_entity,data,src\fr3\source\entity\system\en_main\en_heap.c
 0x005922dc,_first_used_entity,data,src\fr3\source\entity\system\en_funcs\en_dstry.c
+0x005922e0,_entity_sub_type_ai_player_names,data,src\unnamed\en_type.c
 0x005922e8,_bonus_type_names,data,src\fr3\source\race\race.c
 0x00592300,_entity_sub_type_camera_names,data,src\fr3\source\entity\mobile\camera\ca_load.c
 0x005923f4,_null_entity_pointer_message,data,src\unnamed\en_type.c
@@ -7942,6 +7947,7 @@ address,name,kind,first seen
 0x00594d34,_tyre_database_constant,data,src\fr3\source\database\db_tyre.c
 0x00594d38,_magic_grip_scale,data,src\fr3\source\database\db_tyre.c
 0x00594d3c,_longitudinal_value,data,src\fr3\source\database\db_tyre.c
+0x00594d40,_setup_adjustments,data,src\fr3\source\database\db_setup.c
 0x00595100,_new_setup_database,data,src\fr3\source\database\db_setup.c
 0x00595104,_track_surface_texture_prefixes,data,src\fr3\source\database\db_track.c
 0x005951bc,_surface_material_names,data,src\fr3\source\database\db_track.c

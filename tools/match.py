@@ -544,7 +544,8 @@ def main():
                 print(f'  marker conflict: {e}')
 
     total = good = data_bad = 0
-    for src, obj in zip(files, parallel(compile_c, files)):
+    work, again = list(zip(files, parallel(compile_c, files))), set()
+    for src, obj in work:
         marks = marks_by_file.get(src) or MARK.findall(src.read_text(errors='replace'))
         addrs = [int(a, 16) for a, _ in marks]
         fname = {int(a, 16): n for a, n in marks}
@@ -564,6 +565,10 @@ def main():
         reloc_errors = check_relocs(src, code, relocs, publics, start, img, base, syms,
                                     lambda o: any(s <= o < e for s, e in spans))
         data_errors = check_data(segments, check_relocs.seg_base, img, base, len(img), publics, init_end)
+        if src not in again and any('no code reference places it' in m for m in data_errors):
+            again.add(src)  # a table only other files read: they may come later and place it
+            work.append((src, obj))
+            continue
         bad = [k for k in range(addrs[0] - start) if k not in fix and code[k] != img[start - base + k]]
         if bad:
             data_errors.append(f'_TEXT before the first function: {len(bad)}/{addrs[0] - start} bytes differ')

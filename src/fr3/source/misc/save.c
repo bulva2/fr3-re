@@ -18,6 +18,7 @@
 
 typedef struct SAVE_TYPE_INFO
 {
+	int type;
 	int numbered;
 	int has_header;
 	int has_icon;
@@ -25,7 +26,6 @@ typedef struct SAVE_TYPE_INFO
 	wchar_t *subtitle;
 	char *name;
 	char *icon_file;
-	int unknown_1c;
 } SAVE_TYPE_INFO;
 
 typedef struct SAVE_STRUCT
@@ -47,8 +47,8 @@ void set_save_game_error(int error);
 
 static const SAVE_TYPE_INFO save_type_info[NUMBER_OF_SAVE_TYPES] =
 {
-	{0, 0, 0, L"", L"", "", "", 1},
-	{0, 0, 1, L"Ford Racing 3", L"Game Data", "autosave", "PSICON.ICO", 0},
+	{0, 0, 0, 0, L"", L"", "", ""},
+	{SAVE_TYPE_GAME, 0, 0, 1, L"Ford Racing 3", L"Game Data", "autosave", "PSICON.ICO"},
 };
 
 int memory_card_system_names[10] = {0};

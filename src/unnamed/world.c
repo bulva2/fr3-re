@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <entity.h>
 
-extern ENTITY *world_entity;
+ENTITY *world_entity = NULL;
 void set_world_entity(ENTITY *en);
 
 // FUNCTION: 0x4d2600
