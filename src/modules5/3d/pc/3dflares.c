@@ -21,6 +21,8 @@
 #include <vshader.h>
 #include <dirdraw.h>
 #include <3dvisib.h>
+#include <d3dstate.h>
+#include <vecmath.h>
 
 #define FLARE_VERTEX_FORMAT 0x144			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
 #define NUMBER_OF_FLARE_TYPES 5
@@ -83,17 +85,6 @@ typedef struct
 } OCCLUSION_SLOT;
 
 extern int object_3d_track_speculars_enabled;
-
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_pipeline_type(int a);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_stream(int stream, D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
-extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
-extern int set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
-extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 
 void create_3d_flare_buffers(void);
 void destroy_3d_flare_buffers(void);

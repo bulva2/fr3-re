@@ -47,6 +47,12 @@
 #include <uigraphc.h>
 #include <ui_keys.h>
 #include <gameobj.h>
+#include <gameflow.h>
+#include <3dconstr.h>
+#include <competit.h>
+#include <appnet.h>
+#include <netses.h>
+#include <ev_push.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -63,8 +69,6 @@
 #define UI_DATA_PLAYER_TWO_CAR 3
 #define CAR_ZOOM_SPEED 55.500023f
 
-extern int get_gameflow_gameflow_type(void);
-extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
 extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
 
 extern UI_OBJECT *car_weight_bar;
@@ -159,14 +163,7 @@ UI_OBJECT *carname_object;
 
 extern ENV_3D *main_3d_env;
 
-extern DATABASE_CAR *get_competition_player_car(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern NETWORK_SESSION *get_network_race_session(void);
-
-extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
-extern void pop_events(void (*function)(void));
-extern void push_events(void (*function)(void), char *name);
-extern void push_overlay_events(void (*function)(void), char *name);
 
 // FUNCTION: 0x4a9690
 void initialise_ui_car_screens(void)

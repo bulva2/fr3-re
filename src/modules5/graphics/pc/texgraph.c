@@ -25,6 +25,13 @@
 #include <texgraph.h>
 #include <screen.h>
 #include <textpix.h>
+#include <debugsys.h>
+#include <filesys.h>
+#include <asyncsys.h>
+#include <psdread.h>
+#include <screens.h>
+#include <textuser.h>
+#include <d3dstate.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_CULLMODE 0x16
@@ -70,40 +77,7 @@ extern int active_screen_alpha_shift;
 extern RGB_COLOUR psd_palette[256];
 
 extern int strnicmp(const char *s1, const char *s2, size_t len);
-extern void debug_printf(const char *format, ...);
 extern void *safe_mopen_function(MEMORY_POOL pool, const char *filename, MEMORY_FILE *mfp, int alignment, int use_static);
-extern void *safe_readonly_mopen(const char *filename);
-extern int safe_readonly_mclose(void *data);
-extern void *uncompress_preloaded_filedata(MEMORY_POOL pool, int *src, int src_size, int align, int unused);
-extern void *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, int memory_file, void *location);
-extern int is_asynchronous_file_load_finished(void *void_file);
-extern void cancel_asynchronous_file_load(void *void_file);
-extern unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *psd_file, const char *filename, int *width_return,
-	int *height_return, int *number_of_channels_return);
-extern int get_screen_scaled(void);
-extern float scale_x_to_screen(float x);
-extern float scale_y_to_screen(float y);
-extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
-extern int destroy_screen(SCREEN *screen);
-extern int get_screen_bytes_per_pixel(SCREEN *screen);
-extern int lock_screen(SCREEN *screen, int level);
-extern int unlock_screen(SCREEN *screen, int level);
-extern int set_active_screen(SCREEN *screen);
-extern int get_screen_pitch(SCREEN *screen);
-extern unsigned char *get_screen_data(SCREEN *screen);
-extern SCREEN *create_texture_map(int width, int height, int type, int levels, int allocate_image, RGB_COLOUR *palette);
-extern SCREEN *create_dxt3_texture_map(int width, int height, int type, int levels);
-extern SCREEN *create_paletted_texture_map(int width, int height, int type, int levels);
-extern void install_rgbx_image(unsigned char *image, int width, int height, SCREEN *texture);
-extern void install_alpha_image(unsigned char *image, int width, int height, SCREEN *texture);
-extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
-extern void set_d3d_flat_texture_shading(SCREEN *texture);
-extern void set_d3d_render_state(int state, unsigned long value);
-extern void set_d3d_texture_stage_state(int stage, int state, unsigned long value);
-extern void set_texture_clamp_mode(int stage, int wrap);
-extern void set_d3d_texture_mipmap_filter(int on);
-extern void set_d3d_texture_magnification_filter(int bilinear);
-extern void set_d3d_texture_minification_filter(int bilinear);
 
 void set_texture_graphic_current_usage(unsigned int usage_flags);
 void load_texture_graphic(TEXTURE_GRAPHIC *graphic);

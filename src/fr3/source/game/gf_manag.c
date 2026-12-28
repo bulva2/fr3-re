@@ -32,6 +32,11 @@
 #include <sndload.h>
 #include <gameloop.h>
 #include <ui_error.h>
+#include <carbase.h>
+#include <asyncsys.h>
+#include <netmat.h>
+#include <ui_funcs.h>
+#include <physics.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -87,10 +92,7 @@ extern int get_gameflow_pop_events_required(void);
 
 /* competit.c */
 
-extern LINKED_LIST *get_car_database(void);
 extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
-extern void set_asynchronous_file_mode(void (*function)(float time));
-extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
 
 int freq_test_finished = 0;
 int race_restart = 0;
@@ -110,9 +112,6 @@ void *reward_2;
 int goal_selection;
 int goal_event_id;
 
-extern void consume_events(void);
-extern void enable_all_physics(void);
-extern void pre_iterate_physics(void);
 void gameflow_stage_ui(int ui_module_type);
 void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 void start_challenge_goals(void);

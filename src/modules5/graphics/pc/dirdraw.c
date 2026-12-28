@@ -24,6 +24,10 @@ when the device is lost. Names are ours. */
 #include <vshader.h>
 #include <ui_sys.h>
 #include <psdread.h>
+#include <screens.h>
+#include <d3dstate.h>
+#include <textpix.h>
+#include <safemem.h>
 
 #define MAXIMUM_DEVICE_FUNCTIONS 32
 #define MAXIMUM_DISPLAY_FORMATS 256
@@ -49,21 +53,6 @@ extern int close_requested;
 extern D3D_OBJECT *(__stdcall *Direct3DCreate9_function)(int version);
 
 extern int call_in_main_thread(int (*function)(LPARAM arg), LPARAM arg);
-extern void initialise_screens(void);
-extern void begin_d3d_statistics(int a);
-extern void end_d3d_statistics(int a);
-extern void clear_render_target(RGB_COLOUR colour);
-extern void release_render_target_screens(void);
-extern void restore_render_target_screens(void);
-extern void initialise_d3d_state(void);
-extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
-extern void set_d3d_flat_shading(void);
-extern void set_d3d_texture(int stage, void *texture);
-extern unsigned long get_d3d_render_state(int state);
-extern void set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-extern void draw_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 
 MEMORY_POOL dirdraw_memory_pool = NO_MEMORY_POOL;
 int number_of_device_functions = 0;
@@ -89,7 +78,6 @@ int display_colour_depth;
 int application_video_width;
 int application_video_height;
 
-extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
 extern long __stdcall GetWindowLongA(HWND window, int index);
 extern long __stdcall SetWindowLongA(HWND window, int index, long value);
 extern HMENU __stdcall GetMenu(HWND window);
@@ -97,7 +85,6 @@ extern int __stdcall AdjustWindowRectEx(RECT *rect, unsigned long style, int men
 extern int __stdcall SystemParametersInfoA(unsigned int action, unsigned int param, void *data, unsigned int flags);
 extern void __stdcall Sleep(unsigned long time);
 extern void *__stdcall SetCursor(void *cursor);
-extern void *safe_malloc_aligned_memory(MEMORY_POOL pool, int size, int align);
 extern void initialise_pixel_shaders(void);
 
 int initialise_direct3d(int unused);

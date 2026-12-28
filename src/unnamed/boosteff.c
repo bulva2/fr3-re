@@ -12,6 +12,9 @@
 #include <winsize.h>
 #include <d3dinfo.h>
 #include <dirdraw.h>
+#include <d3dcaps.h>
+#include <d3dstate.h>
+#include <vshader.h>
 
 #define PI 3.14159265359
 #define NUMBER_OF_RAYS 32
@@ -53,17 +56,6 @@ typedef struct
 } BOOST_VERTEX;
 
 extern int application_video_height;
-extern int get_renderer_type(void);
-extern void set_d3d_pipeline_type(int a);
-extern void set_vertex_shader(int a);
-extern void set_d3d_vertex_format(int vertex_format);
-extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void set_d3d_stream(int stream, struct D3D_BUFFER *vertices, int vertex_size);
-extern void set_d3d_indices(struct D3D_BUFFER *indices, int base_vertex);
-extern void set_d3d_texture(int stage, void *texture);
-extern void set_d3d_render_state_without_flush(int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
 
 int boost_effect_created = 0;
 int boost_effect_active = 0;

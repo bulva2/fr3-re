@@ -20,31 +20,21 @@
 #include <network.h>
 #include <netgame.h>
 #include <appnet.h>
+#include <line.h>
+#include <net.h>
+#include <netses.h>
+#include <netmem.h>
+#include <gf_manag.h>
+#include <ui_funcs.h>
+#include <uigraphc.h>
+#include <ui_msgbx.h>
+#include <carbase.h>
+#include <trkbase.h>
 
 #define NUMBER_OF_LOBBY_PLAYERS 6
 
-extern void draw_thick_line(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
-extern void leave_network_session(int tell_others);
-extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
-extern int get_network_session_maximum_players(NETWORK_SESSION *session);
-extern int get_network_session_player_count(NETWORK_SESSION *session);
-extern NETWORK_PLAYER *get_network_session_first_player(NETWORK_SESSION *session);
-extern NETWORK_PLAYER *get_network_session_next_player(NETWORK_SESSION *session, NETWORK_PLAYER *player);
-extern NETWORK_RACE_MACHINE *find_network_race_machine(NETWORK_MACHINE *network_machine);
-extern void set_next_ui_module(int module);
 extern int get_gameflow_current_ui_module_type(void);
-extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
-extern void move_menubar(UI_OBJECT *screen, UI_OBJECT *obj, int a, int b, int c);
-extern void go_to_main_menu(void);
-extern void *get_car_livery_graphic(int car_id, int livery);
 extern int get_ui_error_screen_drawable(void);
-extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void deactivate_a_popup_box(void);
-extern int is_a_popup_active(void);
-extern void activate_a_loading_box(wchar_t *text);
-extern void deactivate_a_loading_box(void);
-extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_track_database(void);
 
 void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg);
 void ui_net_lobby_screen_draw_function(UI_OBJECT *obj, int arg);

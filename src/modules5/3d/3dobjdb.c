@@ -11,6 +11,15 @@
 #include <asyncf.h>
 #include <3dobjdb.h>
 #include <filemem.h>
+#include <debugsys.h>
+#include <asyncsys.h>
+#include <rendsys.h>
+#include <3dobjid.h>
+#include <3dobjtex.h>
+#include <3dobjvb.h>
+#include <3dsubobj.h>
+#include <3djoint.h>
+#include <3dcamera.h>
 
 #define MAXIMUM_3D_OBJECT_DATABASES 16
 #define MAXIMUM_DATABASE_ID 255
@@ -98,23 +107,9 @@ typedef union
 
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern int current_object_3d_texture_transform_index;
-extern void debug_printf(const char *format, ...);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void add_asynchronous_file_update(void (*fn)(void *data), void *data);
 extern void remove_asynchronous_file_update(void (*fn)(void *data));
-extern void update_asynchronous_file_system(int allow_new_file_load);
-extern void *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, int memory_file, void *location);
-extern int is_asynchronous_file_load_finished(void *file);
-extern void *get_asynchronous_file_data(void *file);
-extern void cancel_asynchronous_file_load(void *file);
-extern void abort_rendering_system(void);
-extern char *initialise_3d_objects_info(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db, char *file_mem);
-extern void deinitialise_3d_objects_info(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
-extern void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db, void *data, unsigned int storage);
-extern void unload_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
-extern void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
-extern void destroy_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO *db);
-
 
 void destroy_all_object_3d_database_buffers(void);
 void create_all_object_3d_database_buffers(void);
@@ -165,11 +160,6 @@ void cancel_object_3d_database_load(OBJECT_3D_DATABASE_LOAD *load);
 
 extern char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, char *memory_ptr, int *unique_indices_mem, int *total_indices_mem);
 extern void initialise_scene_visible_sub_objects(object_3d_id_number scene_id);
-extern void initialise_scene_bounding_sub_objects(object_3d_id_number scene_id);
-extern void set_scene_3d_joint_bind_pose(OBJECT_3D_SCENE_JOINT *joint);
-extern void get_4d_matrix_from_rotation_order(VIEWPOINT *m, int rotation_order, float heading, float pitch, float roll, float x, float y, float z);
-extern void engine_bezier_create(ANIMATION_CURVE *curve, float *x, float *y);
-extern void engine_hermite_create(ANIMATION_CURVE *curve, float *x, float *y);
 extern OBJECT_3D_SURFACE *read_object_3d_surface_header(OBJECT_3D_SURFACE *surface);
 
 // FUNCTION: 0x438400

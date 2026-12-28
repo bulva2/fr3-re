@@ -18,6 +18,14 @@
 #include <ui_init.h>
 #include <netgame.h>
 #include <network.h>
+#include <net.h>
+#include <netses.h>
+#include <netmat.h>
+#include <appnet.h>
+#include <ui_error.h>
+#include <ui_funcs.h>
+#include <ui_msgbx.h>
+#include <listsys.h>
 
 #define MAXIMUM_NET_SLOTS 6
 #define MAXIMUM_NET_LAPS 9
@@ -46,33 +54,7 @@ enum NET_CREATE_STATES
 };
 
 extern char *get_network_player_name_setting(void);										/* the computer's name */
-extern int host_network_session(NETWORK_SESSION *session);
-extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
-extern void set_network_session_criteria(NETWORK_SESSION *session, int index, int value);
-extern void set_network_session_open_slots(NETWORK_SESSION *session, int value);
-extern void set_network_session_open_private_slots(NETWORK_SESSION *session, int value);
-extern void set_network_session_name(NETWORK_SESSION *session, const wchar_t *name);
-extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
-extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
-extern void start_network_race(void);
-extern void set_network_race_session(NETWORK_SESSION *session);
-extern NETWORK_SESSION *get_network_race_session(void);
-extern void set_network_race_search(NETWORK_SESSION_SEARCH *search);
-extern void destroy_network_race_search(void);
-extern void join_network_race_session(int a);
-extern void host_network_race_session(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern int get_ui_error_screen_drawable(void);
-extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
-extern void set_ui_object_in_sync_with_button(UI_OBJECT *value, UI_OBJECT *button);
-extern void reposition_arrows_around_text(UI_OBJECT *value, UI_OBJECT *left, UI_OBJECT *right);
-extern void activate_a_popup_box(wchar_t *text, int a, UI_OBJECT_NOTIFY_FUNCTION function, int b);
-extern void deactivate_a_popup_box(void);
-extern void a_message_box_without_ok_button(wchar_t *text);
-extern int is_a_popup_active(void);
-extern void activate_a_loading_box(wchar_t *text);
-extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern LINKED_LIST *get_car_database(void);
 
 void net_create_screen_notify_function(UI_OBJECT *obj, int arg);

@@ -1110,3 +1110,7 @@ Did not help (for the open cases in docs/nonmatching.md):
   memory. 2,000 include sets for the two files found nothing useful; putting the old header back, one at a time, named the culprit in seconds. Do that first (`git show HEAD:src/include/x.h`), and only then search.
 - **Two calls where the second "takes nothing" are one nested call** (Dec 28 2026): `get_driver_rating_points(6); set_driver_profile_driver_rating_points();` only matched because the value stays in eax, and it bent the
   code around it: with `set_...(get_...(6))`, unlock.c's `if`/`do` became a plain `for` and a dead `= 0` went away. An `extern` whose parameter count differs from the definition is the sign (project.c still has one).
+- **Replacing `extern` lines by headers: several at once, not one by one** (Dec 28 2026). One header more moves the uninitialised globals because it changes the number of declarations in front of them;
+  two or more missing headers together often give the right number again. Trying every subset of a file's missing headers replaced 184 externs in 1,473 compiles, where 3,090 single headers at shuffled places had replaced none.
+- **A match doesn't prove that a function is declared**: Watcom accepts calls to undeclared functions. After moving prototypes about, compare what each file declares before and after (about 100 prototypes were lost
+  that way in one day, and every byte still matched).

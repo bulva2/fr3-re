@@ -9,6 +9,9 @@
 #include <files.h>
 #include <fpu.h>
 #include <language.h>
+#include <memsys.h>
+#include <initsys.h>
+#include <filesys.h>
 
 #define MAX_HANDLERS 256
 #define NUM_LANGUAGES 5
@@ -39,16 +42,7 @@ int error_message_pending;
 HWND main_window;
 HINSTANCE application_instance;
 
-extern void initialise_memory_pools(void);
 extern void initialise_zlib_memory_pool(void);
-extern void initialise_memory_status(void);
-extern int GetDXVersion(DWORD *version, char *version_string, int size);
-extern void initialise_cd_audio(void);
-extern void initialise_thread_messages(void);
-extern int allocate_user_message(void);
-extern void initialise_floating_point(void);
-extern int initialise_system_ticks(void);
-extern int initialise_file_system(void);
 extern void initialise_memory_card(void);
 extern void game_main(int argc, char **argv);
 extern int system_language;

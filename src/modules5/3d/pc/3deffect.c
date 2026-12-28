@@ -26,6 +26,8 @@
 #include <dirdraw.h>
 #include <d3dflush.h>
 #include <textpix.h>
+#include <d3dcaps.h>
+#include <renderxt.h>
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -147,8 +149,6 @@ int bloom_width = 0;
 int bloom_height = 0;
 
 extern VECTOR pixel_shader_constants[];
-extern int get_renderer_type(void);
-extern void draw_frame_buffer_animation(void);
 extern void set_pixel_shader_constants(int first_constant, int number_of_constants);
 
 D3D_TEXTURE *bloom_textures[NUMBER_OF_BLOOM_LEVELS];
