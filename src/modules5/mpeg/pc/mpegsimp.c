@@ -13,18 +13,11 @@
 #include <mpegsimp.h>
 #include <safestr.h>
 #include <winsize.h>
+#include <rgb.h>
 
 #define ERROR(msg) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg); }
 
 #define FADE_TIME 0.25f
-
-typedef struct
-{
-	unsigned char b;
-	unsigned char g;
-	unsigned char r;
-	unsigned char a;
-} RGB_COLOUR;
 
 extern int queued_files_activity;
 extern float input_system_idle_time;

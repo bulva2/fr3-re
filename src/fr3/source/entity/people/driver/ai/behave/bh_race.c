@@ -7,41 +7,11 @@
 #include <ent_data.h>
 #include <vector.h>
 #include <ai_track.h>
+#include <ai.h>
 
 #define TIME_TO_MAX_BRAKING 0.01f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
-
-typedef enum
-{
-	AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_INVALID,
-	AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_DONE,
-	AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_OFFSET,
-	AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_OFFSET_AND_LOOKAHEAD,
-	AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_VECTOR,
-	NUM_AI_BEHAVIOUR_OUTPUT_STEERING_TYPES
-} AI_BEHAVIOUR_OUTPUT_STEERING_TYPES;
-
-typedef enum
-{
-	AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_INVALID,
-	AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_DONE
-} AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPES;
-
-typedef struct
-{
-	VECTOR steering;
-	float braking;
-	float speed_limit;
-	float acceleration;
-	float desired_offset;
-	float radius_modifier;
-	float steering_lookahead_distance;
-	int intention_stage;
-	int behaviour_type;
-	AI_BEHAVIOUR_OUTPUT_STEERING_TYPES behaviour_output_steering_type;
-	AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPES behaviour_output_acceleration_type;
-} AI_ACTION;
 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);

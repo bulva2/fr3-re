@@ -5,14 +5,7 @@
 #include <frametime.h>
 #include <vector.h>
 #include <inst3d.h>
-
-typedef struct
-{
-	unsigned char b;
-	unsigned char g;
-	unsigned char r;
-	unsigned char a;
-} RGB_COLOUR;
+#include <rgb.h>
 
 typedef struct DEBUG_LINE
 {

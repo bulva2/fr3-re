@@ -16,6 +16,7 @@
 #include "../database/surface.h"
 #include <matrix.h>
 #include <model.h>
+#include <leaves.h>
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
 #define CLAMP(x, min, max) ((min) > (x) ? (min) : (x) > (max) ? (max) : (x))
@@ -186,7 +187,6 @@ extern object_3d_id_number get_3d_ground_last_elevation_system_texture(TERRAIN_C
 extern RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(TERRAIN_CACHE *terrain_cache);
 extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, TERRAIN_CACHE *terrain_cache);
 extern void *get_particle_effect_type(char *name);
-extern void emit_leaf_trail(VECTOR *position, VECTOR *velocity);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, void *type);
 extern void destroy_particle_emitter(void *emitter);

@@ -10,6 +10,7 @@
 #include <clip.h>
 #include <ui_sys.h>
 #include <d3d9.h>
+#include <snow.h>
 
 #define NUMBER_OF_SNOW_BUFFERS 8
 #define MAXIMUM_SNOW_VERTICES 3600
@@ -27,26 +28,6 @@ typedef struct
 	float u;
 	float v;
 } SNOW_VERTEX;
-
-typedef struct
-{
-	VECTOR position;
-	VECTOR velocity;
-	float ground_height;
-	float age;
-	float size;
-} SNOW_PARTICLE;
-
-/* The snow around one player. */
-typedef struct
-{
-	SNOW_PARTICLE *particles;
-	VECTOR velocity;
-	int data_14;
-	int number_of_particles;
-	VECTOR position;
-	void *texture;
-} SNOW_SYSTEM;
 
 extern double depth_multiplier;
 extern double depth_add;

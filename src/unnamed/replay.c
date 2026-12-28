@@ -18,6 +18,7 @@
 #include <matrix.h>
 #include <replay.h>
 #include <model.h>
+#include <timeaccl.h>
 
 #define REPLAY_POOL 0x3f
 #define REPLAY_PLAYERS 2	/* the session's player cars */
@@ -27,21 +28,9 @@ extern void replay_recording_started_stub(PACK_DATA *pack);
 extern void replay_playback_started_stub(PACK_DATA *pack);
 extern void change_camera_event(void);
 extern void activate_next_session_director(void);
-extern int calculate_fixed_frame_rate_index(float seconds);
-extern void set_fixed_frame_rate_index(int index);
 extern void set_game_delta_time(float delta_time);
 extern void set_rigid_body_delta_time(float delta_time);
 extern float game_delta_time;
-
-typedef struct FIXED_FRAME_RATE	/* as in timeaccl.c */
-{
-	int iterations;
-	float frame_rate;
-	float delta_time;
-	float iteration_delta_time;
-} FIXED_FRAME_RATE;
-
-extern FIXED_FRAME_RATE fixed_frame_rates[];
 
 REPLAY *replay = 0;
 int replay_frame_index = 0;

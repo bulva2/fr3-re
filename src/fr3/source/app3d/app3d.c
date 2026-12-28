@@ -134,15 +134,9 @@ extern int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *instance, float *
 extern void initialise_particle_system(void);
 extern void deinitialise_particle_system(void);
 extern void update_particle_system(float delta_time, VECTOR *a, VECTOR *b);
-extern void initialise_snow(int number);
-extern void deinitialise_snow(void);
-extern void update_snow(int number, VECTOR **positions, float delta_time);
 extern void initialise_sparks(void);
 extern void update_sparks(float delta_time);
 extern void initialise_leaves(void);
-extern void set_leaf_trail_density(float x);
-extern void update_leaf_areas(VECTOR **positions, int number, float delta_time);
-extern void update_leaf_trail(float delta_time);
 extern void initialise_tyremark_system(int x);
 extern void reset_tyremark_system(int x);
 extern int get_subject_body_visible_with_camera(ENTITY *camera_en, ENTITY *en);
@@ -190,6 +184,8 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <matrix.h>
 #include <d3dwrap.h>
 #include <parteff.h>
+#include <snow.h>
+#include <leaves.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

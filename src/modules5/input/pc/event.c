@@ -11,8 +11,6 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern float mouse_x;
-extern float mouse_y;
-extern float mouse_wheel;
 
 int input_capture_mode = 0;
 int event_system_initialised = 0;
@@ -29,6 +27,8 @@ EVENT capture_event;
 INPUT_EVENT_FUNCTION capture_function;
 EVENT current_event;
 
+extern float mouse_y;
+extern float mouse_wheel;
 void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,
 	int custom_data, int pass_on);
 void deactivate_global_input_event(int player_index, EVENT_TYPE event_type);

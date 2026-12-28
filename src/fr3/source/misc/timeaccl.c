@@ -7,20 +7,13 @@
 #include <frametime.h>
 #include <entity.h>
 #include <replay.h>
+#include <timeaccl.h>
 
 /* Declared before the rest, as in a header: this puts them in an earlier symbol block (BSS order). */
 extern float one_over_game_delta_time;
 extern float game_delta_time;
 
 #define NUMBER_OF_FIXED_FRAME_RATES 35
-
-typedef struct FIXED_FRAME_RATE
-{
-	int iterations;	// physics steps per frame: rigid_body_simulation_frequency (50) / frame_rate, rounded up
-	float frame_rate;	// frames per second; recalculated from delta_time at start-up
-	float delta_time;	// game time per frame in seconds, cut to whole 0.1 ms
-	float iteration_delta_time;	// game time per physics step: delta_time / iterations
-} FIXED_FRAME_RATE;
 
 extern int rigid_body_simulation_frequency;
 extern float frame_time;

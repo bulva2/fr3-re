@@ -6,25 +6,9 @@
 #include <safemem.h>
 #include <gamepool.h>
 #include <netgame.h>
+#include <netvar.h>
 
 #define NUMBER_OF_NETWORK_VARIABLES 16
-
-typedef struct NETWORK_VARIABLE_STRUCT
-{
-	void *data;
-	void (*pack)(struct NETWORK_VARIABLE_STRUCT *variable);
-	void (*update)(struct NETWORK_VARIABLE_STRUCT *variable);
-	int copy_received;
-	void *previous;
-	void *latest;
-	int size;
-	float previous_time;
-	float time;
-	int update_type;
-	int id;
-	struct NETWORK_VARIABLE_STRUCT *next;
-	struct NETWORK_VARIABLE_STRUCT *prev;
-} NETWORK_VARIABLE;
 
 /* the start of a message carrying a machine's variables */
 typedef struct
@@ -123,14 +107,13 @@ void add_network_variable_to_list(NETWORK_VARIABLE **list, NETWORK_VARIABLE *var
 }
 
 // FUNCTION: 0x493980
-NETWORK_VARIABLE *add_network_variable(int machine_id, int id, void *data, int size, int copy_received)
+NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *data, int size, int copy_received)
 {
 	NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(machine_id);
 
 	if (machine)
 	{
 		NETWORK_VARIABLE *variable = get_free_network_variable();
-
 
 		variable->id = id;
 		variable->size = size;

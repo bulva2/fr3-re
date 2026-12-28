@@ -10,16 +10,9 @@
 #include <d3dvert.h>
 #include <line.h>
 #include <texture.h>
+#include <viewport.h>
 
 #define MAXIMUM_LINE_VERTICES 96
-
-typedef struct
-{
-	int x1;
-	int y1;
-	int x2;
-	int y2;
-} UI_PIXEL_VIEWPORT;
 
 #define D3DRS_ZWRITEENABLE 0xe
 #define D3DRS_SRCBLEND 0x13
@@ -45,7 +38,6 @@ extern void *active_screen;
 extern double depth_add;
 extern double depth_centre;
 extern double depth_maximum;
-extern UI_PIXEL_VIEWPORT ui_pixel_viewport;
 
 extern unsigned char *get_screen_data(void *screen);
 extern int get_screen_pitch(void *screen);

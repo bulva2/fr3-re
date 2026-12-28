@@ -5,19 +5,9 @@
 #include <safestr.h>
 #include <debug.h>
 #include <control.h>
+#include <ev_stack.h>
 
 #define UNNAMED_EVENT "Unnamed"
-
-typedef struct EVENT_STACK_STRUCT
-{
-	void (*function)(void);
-	char *name;
-	unsigned int event_id : 10;
-	unsigned int overlay : 1;
-	unsigned int stop : 1;
-	struct EVENT_STACK_STRUCT *prev;
-	struct EVENT_STACK_STRUCT *next;
-} EVENT_STACK;
 
 void push_event_lowlevel(void (*function)(void), char *name, int overlay);
 void display_event_stack(void);

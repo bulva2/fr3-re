@@ -35,6 +35,7 @@
 #include <inst3d.h>
 #include <3dobjvis.h>
 #include <3dsubobj.h>
+#include <ev_stack.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -53,14 +54,6 @@
 #define UI_DATA_PLAYER_TWO_CAR 3
 #define CAR_ZOOM_SPEED 55.500023f
 
-typedef struct EVENT_STACK_STRUCT
-{
-	void (*function)(void);
-	char *name;
-} EVENT_STACK;
-
-extern EVENT_STACK *get_event_stack_head(void);
-extern LINKED_LIST *get_car_database(void);
 extern float get_car_database_car_performance(DATABASE_CAR *car_data, int type);
 extern DATABASE_CAR *get_competition_player_car(void);
 extern int get_reward_unlocked(int type, int index);
@@ -192,6 +185,8 @@ UI_OBJECT *group_window;
 UI_OBJECT *carname_object;
 
 extern ENV_3D *main_3d_env;
+
+extern LINKED_LIST *get_car_database(void);
 
 // FUNCTION: 0x4a9690
 void initialise_ui_car_screens(void)

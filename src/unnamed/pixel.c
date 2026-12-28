@@ -4,21 +4,13 @@
 
 #include <rgb.h>
 #include <safemem.h>
-
-typedef struct
-{
-	int x1;
-	int y1;
-	int x2;
-	int y2;
-} UI_PIXEL_VIEWPORT;
+#include <viewport.h>
 
 extern void *active_screen;
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
 extern int get_screen_bytes_per_pixel(void *surface);
 extern int get_screen_locked(void *surface);
-extern UI_PIXEL_VIEWPORT ui_pixel_viewport;
 int second_format_alpha_shift;
 int active_screen_red_shift;
 int active_screen_green_shift;

@@ -10,26 +10,15 @@
 #include <game.h>
 #include <inputsys.h>
 #include <soundsys.h>
+#include <timeaccl.h>
 
 #define RACE_STATE_TYPE_PAUSED 4
 
-typedef struct FIXED_FRAME_RATE
-{
-	int iterations;
-	float frame_rate;
-	float delta_time;
-	float iteration_delta_time;
-} FIXED_FRAME_RATE;
-
 extern unsigned long last_high_precision_system_timer_value;
 extern float game_delta_time;
-extern FIXED_FRAME_RATE fixed_frame_rates[];
 
 extern void set_time_acceleration(float time_accel);
 extern int get_time_acceleration_loop_iterations(void);
-extern void reset_fixed_frame_rate_index(void);
-extern int get_fixed_frame_rate_index(void);
-extern int get_number_of_fixed_frame_rates(void);
 extern void set_game_delta_time(float delta_time);
 extern void game_delta_time_begin_frame(void);
 extern void game_delta_time_end_frame(void);

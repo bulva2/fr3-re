@@ -22,6 +22,8 @@
 #include <d3dinfo.h>
 #include <replay.h>
 #include <3dobjvis.h>
+#include <snow.h>
+#include <leaves.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -91,10 +93,7 @@ extern int scan_track_sectors_into_3d_scene(int player_index, int radius, VECTOR
 extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *sectors, int number_of_sectors, int x);
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
 extern void draw_particle_system(int flags);
-extern void draw_player_snow(int player_index);
 extern void draw_sparks(void);
-extern void draw_leaf_areas(void);
-extern void draw_leaf_trail(void);
 extern void render_tyremarks(void);
 extern void clear_sector_tyremarks(void);
 extern int get_camera_entity_group(ENTITY *en);

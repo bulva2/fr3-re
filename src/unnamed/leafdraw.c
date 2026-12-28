@@ -8,6 +8,7 @@
 #include <pshader.h>
 #include <d3dwrap.h>
 #include <d3d9.h>
+#include <leaves.h>
 
 #define PI 3.14159265358979323846
 #define NUMBER_OF_LEAF_BUFFERS 8
@@ -26,39 +27,6 @@ typedef struct
 	float u;
 	float v;
 } LEAF_VERTEX;
-
-typedef struct
-{
-	VECTOR position;
-	VECTOR velocity;
-	VECTOR movement;
-	int active;
-	float data_34;
-	float age;
-	float size;
-} LEAF;
-
-/* The leaves of one area, or those behind the cars. */
-typedef struct
-{
-	VECTOR data_0;
-	VECTOR position;
-	VECTOR width;
-	VECTOR height;
-	VECTOR length;
-	LEAF *leaves;
-	float time;
-	float frame_time;
-	float radius;
-	float alpha;
-	int visible;
-	int number_of_leaves;
-	int max_leaves;
-	int number_of_active_leaves;
-	int data_74;
-	int first_leaf;
-	void *texture;
-} LEAF_SYSTEM;
 
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);

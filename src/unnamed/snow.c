@@ -8,6 +8,7 @@
 #include <random.h>
 #include <vector.h>
 #include <matrix.h>
+#include <snow.h>
 
 #define MAX_SNOW_SYSTEMS 4
 #define NUMBER_OF_SNOWFLAKES 600
@@ -20,30 +21,6 @@
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 #define RANDOM_FLOAT() (RANDOM_NUMBER() * (1.0f / 32767.0f))
 #define RANDOM_SIGNED_FLOAT() ((RANDOM_NUMBER() - 0x4000) * (1.0f / 16384.0f))
-
-typedef struct
-{
-	VECTOR position;
-	VECTOR velocity;
-	float ground_height;
-	float age;
-	float size;
-} SNOW_PARTICLE;
-
-/* The snow around one player. */
-typedef struct
-{
-	SNOW_PARTICLE *particles;
-	VECTOR velocity;
-	int data_14;
-	int number_of_particles;
-	VECTOR position;
-	void *texture;
-} SNOW_SYSTEM;
-
-extern void initialise_snow_renderer(void);
-extern void deinitialise_snow_renderer(void);
-extern void draw_snow(SNOW_SYSTEM *snow);
 
 void initialise_snow_particles(void);
 

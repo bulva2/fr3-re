@@ -22,6 +22,7 @@
 #include <3dcamera.h>
 #include <3dobjvis.h>
 #include <gametype.h>
+#include <leaves.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -122,11 +123,6 @@ extern void destroy_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void find_track_particle_effects(void);
 extern void create_track_particle_emitters(void);
 extern void destroy_track_particle_emitters(void);
-extern void initialise_leaf_areas(int number);
-extern void deinitialise_leaf_areas(void);
-extern void reset_leaf_area(int area);
-extern void set_leaf_area(int area, VECTOR *position, VECTOR *width, VECTOR *height, VECTOR *length);
-extern void set_number_of_leaf_areas(int number);
 extern void set_snow_density(float density);
 
 void unload_current_track(void);

@@ -7,6 +7,7 @@
 #include <random.h>
 #include <vector.h>
 #include <3dview.h>
+#include <leaves.h>
 
 #define MAX_LEAF_AREAS 32
 #define NUMBER_OF_LEAVES 128
@@ -20,46 +21,10 @@
 #define ADD_COMPONENTS(v, x_, y_, z_, w_) ((v).x += (x_), (v).y += (y_), (v).z += (z_), (v).w += (w_))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-typedef struct
-{
-	VECTOR position;
-	VECTOR velocity;
-	VECTOR movement;	/* the velocity of a whirled up leaf, where a falling one started */
-	int active;
-	float data_34;
-	float age;
-	float size;
-} LEAF;
-
-/* The leaves of one area, or those behind the cars. */
-typedef struct
-{
-	VECTOR data_0;
-	VECTOR position;
-	VECTOR width;	/* the three sides of the area */
-	VECTOR height;
-	VECTOR length;
-	LEAF *leaves;
-	float time;
-	float frame_time;
-	float radius;
-	float alpha;
-	int visible;
-	int number_of_leaves;
-	int max_leaves;
-	int number_of_active_leaves;
-	int data_74;
-	int first_leaf;
-	void *texture;
-} LEAF_SYSTEM;
-
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern float vector_xz_range(VECTOR *a, VECTOR *b);
 extern float vector_xz_sqr_range(VECTOR *a, VECTOR *b);
-extern void initialise_leaf_drawing(void);
-extern void deinitialise_leaf_drawing(void);
-extern void draw_leaf_system(LEAF_SYSTEM *system);
 
 void initialise_leaf_trail(void);
 void deinitialise_leaf_trail(void);

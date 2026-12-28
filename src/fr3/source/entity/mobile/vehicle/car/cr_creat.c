@@ -18,6 +18,9 @@
 #include <ai_track.h>
 #include <model.h>
 #include <inst3d.h>
+#include <netvar.h>
+#include <netgame.h>
+#include <physics.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -72,31 +75,10 @@ typedef struct
 	unsigned char steering;
 } CAR_NETWORK_DATA;
 
-typedef struct NETWORK_VARIABLE_STRUCT
-{
-	CAR_NETWORK_DATA *data;
-	void (*pack)(struct NETWORK_VARIABLE_STRUCT *variable);
-	void (*update)(struct NETWORK_VARIABLE_STRUCT *variable);
-	int copy_received;
-	CAR_NETWORK_DATA *previous;
-	CAR_NETWORK_DATA *latest;
-	int size;
-	float previous_time;
-	float time;
-	int update_type;
-	ENTITY *id;
-} NETWORK_VARIABLE;
-
-extern NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *data, int size, int copy_received);
-extern void set_network_variable_pack_function(NETWORK_VARIABLE *variable, void (*pack)(NETWORK_VARIABLE *variable));
-extern void set_network_variable_update_function(NETWORK_VARIABLE *variable, void (*update)(NETWORK_VARIABLE *variable), int type);
-extern int get_network_connection_type(void);
 extern void create_car_sounds(ENTITY *car_en);
 extern void animate_car_object(ENTITY *car_en, float time);
 extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
 extern void initialise_boost_desire(ENTITY *car_en);
-extern void set_physics_input_data(ENTITY *car_en, int position);
-extern void *create_rigid_body(char *name, ENTITY *en, int type, int index, object_3d_id_number id, int a, object_3d_id_number database_id);
 extern void initialise_car_entity(ENTITY *en);
 extern void problem_log_printf(const char *format, ...);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);

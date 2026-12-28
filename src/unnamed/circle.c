@@ -10,19 +10,11 @@
 #include <clip.h>
 #include <d3dvert.h>
 #include <line.h>
+#include <viewport.h>
 
 #define PI 3.14159265359f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-typedef struct
-{
-	int x1;
-	int y1;
-	int x2;
-	int y2;
-} UI_PIXEL_VIEWPORT;
-
-extern UI_PIXEL_VIEWPORT ui_pixel_viewport;
 extern void *active_screen;
 extern unsigned int fill_pattern[32];
 extern char *get_screen_data(void *surface);

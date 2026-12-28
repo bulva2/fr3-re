@@ -8,14 +8,7 @@
 #include <frametime.h>
 #include <winsize.h>
 #include <d3dinfo.h>
-
-typedef struct
-{
-	int x1;
-	int y1;
-	int x2;
-	int y2;
-} SCREEN_RECTANGLE;
+#include <3deffect.h>
 
 extern int get_transition_state(void);
 extern float get_transition_progress(void);
@@ -27,8 +20,6 @@ extern void set_transition_speed(float speed);
 extern void set_transition_value(float value);
 extern int update_transition(int next_state);
 extern void set_d3d_texture_stage_state(int a, int b, int c);
-extern void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN_RECTANGLE *destination, RGB_COLOUR colour);
-extern void clear_screen_copy(RGB_COLOUR colour);
 
 void draw_transition_value_fade(void);
 void draw_transition_pulse(void);
