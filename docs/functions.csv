@@ -1954,7 +1954,7 @@ address,size,name,status,score
 0x0046b940,561,reset_sparks,matching,100.00
 0x0046bb80,43,set_spark_density,matching,100.00
 0x0046bbb0,480,update_sparks,matching,100.00
-0x0046bd90,1378,add_sparks,nonmatching,82.42
+0x0046bd90,1378,add_sparks,matching,100.00
 0x0046c300,10,draw_sparks,matching,100.00
 0x0046c310,6,get_spark_texture,matching,100.00
 0x0046c320,39,func_46c320,matching,100.00

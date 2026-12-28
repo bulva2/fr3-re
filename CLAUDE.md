@@ -10,6 +10,8 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 
 - **Natural code first.** Look for code a programmer would plausibly have written. If the bytes only match with a dead statement, stand-in test or cast that just moves registers or slots,
   the function counts as matching, but mark it `source uncertain` in a comment and list it in docs/uncertain-matches.md. Those are verified when everything else is done.
+- **Logic before searches.** Before a big search, and whenever one stalls: ask what a programmer would have written and what each oddity in the original says about it, write that whole version first, and look at
+  solved files in the same style. When every variant stops at the same score, doubt the search's filters, not the spelling. (spark.c: hours of searching, then solved by asking why every component has its own random number.)
 - Never commit game files (`Versions/`, `ghidra/`, `3rdparty/`) or run StarForce-protected exes (RU `FR3.EXE`).
 - Sources in `src/` must have **CRLF** line endings (`.gitattributes` enforces it; `match.py` refuses LF).
   Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked into the code.
@@ -1187,6 +1189,11 @@ Worked:
   The rest was a slot model with simulated annealing over the declarations. What made it work: (1) **plant a target**: lay the locals out at random, take that as the wanted order and see if the search finds it. When it does in seconds,
   a real shape that stays at 1 is wrong, not unlucky; (2) model **every scope** (function, loop body, `if` block, nested block: each has its own place in the list, between the temps made before and after it);
   (3) the list's length is a cheap filter: one entry more or less was 3 to 6 slots worse; (4) compare a simulated list with the real one field by field before believing it.
+- **spark.c `add_sparks`, Dec 28 2026** (12 wrong slots to 0, with plain macro code): the source was the obvious one, `VECTOR_SCALE` three times and once for the offset, two `VECTOR_ADD`s, a scale and `VECTOR_ADD(spark_position, origin, offset);`.
+  It stayed hidden behind three mistakes in my own search. (1) **A filter that wants 0 differences in the present declaration order throws the right form away**: position = origin + offset in *one* statement changed the registers of
+  `first` and `last` (5 instructions), a tie that the declarations decide. Let ties and shared conversion slots pass, and judge after the declaration search. (2) **Comparing with the slots masked accepts forms that swap two variables**: 601 of 881 "equal" forms
+  were wrong, one of them stopped at "one slot left" for hours. Check that every slot of ours maps to exactly one of the original's. (3) A search has to find planted targets *with the original's order of weights*; mine found 1 in 10, and 4 in 10 once it was scored
+  by that order too. **A random number of its own for each component is a macro's argument** (`VECTOR_SCALE(offset, up_part, RANDOM_FLOAT() * 0.1f)`): then the statements around it are macros as well, so write the whole function that way first.
 
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.

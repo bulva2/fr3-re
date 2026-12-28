@@ -15,6 +15,11 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+/* RANDOM_FLOAT() as a scale gives every component its own random number */
+#define VECTOR_COPY(a, b) ((a).x = (b).x, (a).y = (b).y, (a).z = (b).z, (a).w = (b).w)
+#define VECTOR_NEGATE(a, b) ((a).x = -(b).x, (a).y = -(b).y, (a).z = -(b).z, (a).w = -(b).w)
+#define VECTOR_ADD(a, b, c) ((a).x = (b).x + (c).x, (a).y = (b).y + (c).y, (a).z = (b).z + (c).z, (a).w = (b).w + (c).w)
+#define VECTOR_SCALE(a, b, s) ((a).x = (b).x * (s), (a).y = (b).y * (s), (a).z = (b).z * (s), (a).w = (b).w * (s))
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 #define RANDOM_FLOAT() (RANDOM_NUMBER() * (1.0f / 32767.0f))
 #define RANDOM_SIGNED_FLOAT() ((RANDOM_NUMBER() - 0x4000) * (1.0f / 16384.0f))
@@ -173,38 +178,31 @@ void update_sparks(float delta_time)
 // FUNCTION: 0x46bd90
 void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTOR *ground, float unused)
 {
-	VECTOR spark_position;
-	VECTOR side_part;
-	VECTOR spark_velocity;
-	VECTOR forward;
-	int loop;
-	VECTOR forward_part;
-	float side_scale;
 	VECTOR origin;
-	VECTOR side;
+	float side_scale;
+	int loop;
 	int first;
+	VECTOR spark_velocity;
 	float strength;
-	int last;
+	VECTOR spark_position;
+	VECTOR forward;
+	float up_scale;
+	VECTOR side;
+	STREAK_PARTICLE *spark;
 	VECTOR up;
+	VECTOR forward_part;
+	int last;
+	VECTOR side_part;
+	float forward_scale;
+	VECTOR up_part;
+	VECTOR offset;
 
-	origin.x = position->x;
-	origin.y = position->y;
-	origin.z = position->z;
-	origin.w = position->w;
-	forward.x = velocity->x;
-	forward.y = velocity->y;
-	forward.z = velocity->z;
-	forward.w = velocity->w;
+	VECTOR_COPY(origin, *position);
+	VECTOR_COPY(forward, *velocity);
 	strength = vector_xyz_magnitude(&forward);
-	forward.x = -forward.x;
-	forward.y = -forward.y;
-	forward.z = -forward.z;
-	forward.w = -forward.w;
+	VECTOR_NEGATE(forward, forward);
 	vector_xyz_safe_normalise_function(&forward, &forward);
-	up.x = normal->x;
-	up.y = normal->y;
-	up.z = normal->z;
-	up.w = normal->w;
+	VECTOR_COPY(up, *normal);
 	vector_xyz_cross_product_function(&side, &forward, &up);
 	vector_xyz_cross_product_function(&up, &forward, &side);
 	strength = MAX(0.0f, strength - 15.0f);
@@ -213,54 +211,20 @@ void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTOR *grou
 	first = sparks->first_new_particle;
 	for (loop = first; loop < last; loop++)
 	{
-		float up_scale;
-		STREAK_PARTICLE *spark = &sparks->particles[loop];
-		VECTOR offset;
-		int active;
-		VECTOR up_part;
-		float forward_scale;
-
+		spark = &sparks->particles[loop];
 		forward_scale = RANDOM_RANGE(1.2f, 2.2f);
 		side_scale = RANDOM_FLOAT() * 0.4f - 0.2f;
 		up_scale = 0.2f - RANDOM_FLOAT() * 0.8f;
 		if (RANDOM_FLOAT() < 0.09f)
 			up_scale = -1.0f - RANDOM_FLOAT() * 0.4f;
-		forward_part.x = forward.x * forward_scale;
-		forward_part.y = forward.y * forward_scale;
-		forward_part.z = forward.z * forward_scale;
-		forward_part.w = forward.w * forward_scale;
-		up_part.x = up.x * up_scale;
-		up_part.y = up.y * up_scale;
-		up_part.z = up.z * up_scale;
-		up_part.w = up.w * up_scale;
-		spark_velocity.x = forward_part.x + up_part.x;
-		spark_velocity.y = forward_part.y + up_part.y;
-		spark_velocity.z = forward_part.z + up_part.z;
-		spark_velocity.w = forward_part.w + up_part.w;
-		side_part.x = side.x * side_scale;
-		side_part.y = side.y * side_scale;
-		side_part.z = side.z * side_scale;
-		side_part.w = side.w * side_scale;
-		offset.x = RANDOM_FLOAT() * 0.1f * up_part.x;
-		offset.y = RANDOM_FLOAT() * 0.1f * up_part.y;
-		offset.z = RANDOM_FLOAT() * 0.1f * up_part.z;
-		offset.w = RANDOM_FLOAT() * 0.1f * up_part.w;
-		spark_velocity.x += side_part.x;
-		spark_velocity.y += side_part.y;
-		spark_velocity.z += side_part.z;
-		spark_velocity.w += side_part.w;
-		spark_velocity.x *= strength * 0.03f;
-		spark_velocity.y *= strength * 0.03f;
-		spark_velocity.z *= strength * 0.03f;
-		spark_velocity.w *= strength * 0.03f;
-		spark_position.x = origin.x;
-		spark_position.y = origin.y;
-		spark_position.z = origin.z;
-		spark_position.w = origin.w;
-		spark_position.x += offset.x;
-		spark_position.y += offset.y;
-		spark_position.z += offset.z;
-		spark_position.w += offset.w;
+		VECTOR_SCALE(forward_part, forward, forward_scale);
+		VECTOR_SCALE(up_part, up, up_scale);
+		VECTOR_SCALE(side_part, side, side_scale);
+		VECTOR_SCALE(offset, up_part, RANDOM_FLOAT() * 0.1f);
+		VECTOR_ADD(spark_velocity, forward_part, up_part);
+		VECTOR_ADD(spark_velocity, spark_velocity, side_part);
+		VECTOR_SCALE(spark_velocity, spark_velocity, strength * 0.03f);
+		VECTOR_ADD(spark_position, origin, offset);
 		spark->ground_y = ground->y;
 		spark->position = spark_position;
 		spark->stretch = spark_velocity;
@@ -270,7 +234,6 @@ void add_sparks(VECTOR *position, VECTOR *normal, VECTOR *velocity, VECTOR *grou
 	}
 	sparks->first_new_particle = sparks->last_new_particle;
 }
-
 // FUNCTION: 0x46c300
 void draw_sparks(void)
 {

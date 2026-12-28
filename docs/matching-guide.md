@@ -149,7 +149,7 @@ Scores: 200 per differing instruction, below that only slots. 9999 means it didn
 - **ui_car.c `set_car_model_livery`**: 40,000 variants of the function, while the mistake was the return type in our extern of a callee. Compare the externs with the
   definitions first.
 - **ob_updt.c `update_obstacle_entity_fn`** (6): 2 with a dead test on `track_object->instance`. Reading `raw->track_object` again puts it in EBX but adds a load.
-- **streak.c `draw_streaks`** (one slot): 300 spellings of the two conversions, no effect as long as three vectors were `VECTOR`s (solved Dec 27 2026, see CLAUDE.md). **spark.c**: only autotool.py.
+- **streak.c `draw_streaks`** (one slot): 300 spellings of the two conversions, no effect as long as three vectors were `VECTOR`s (solved Dec 27 2026, see CLAUDE.md). **spark.c**: only autotool.py (solved Dec 28 2026, see CLAUDE.md).
 - **ui_track.c `show_tracks`**: 23,000 random shapes failed. It was solved by asking why the original has no register for `track`: it is set before the first calls, so it lives across them.
 - **mb_intrp.c cost the most time.** Three climbs stopped at the same five wrong slots while I only added spellings. Reusing a variable got past it.
 - Counting statements to move the 75-instruction edge with dead assignments (ui_gmopt.c, 630 variants): they are removed too early to count.

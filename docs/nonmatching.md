@@ -188,29 +188,6 @@ Evening of Dec 27 2026: the source is probably right, only the compiler's memory
 addresses through one sum only, so more header sets don't help (95,000 compiles); named locals for call results in the *earlier* functions move them independently and leave the bytes alone. Compile whole files at the real path: batch scores are
 wrong for this function. The casts are real members (`get_database_car_data(name)->car_id`, `get_database_track_data(name)->track_id`, `[0x17c / 4]` is the car's `challenge_theme_type`), not applied, because `get_next_goal_reward` would be lost.
 
-## `add_sparks` (0x46bd90, src/unnamed/spark.c, object 147): 12 stack slots
-
-8 of the file's 9 functions match. Here every instruction is right; 12 slots are permuted, all members of four vectors (ours -> original, `[ebp-x]`):
-forward_part x 2c -> 24, y 3c -> 44, w 28 -> 40; side_part x 54 -> 3c, y 4c -> 48, w 44 -> 2c; offset x 48 -> 38, y 24 -> 28, z 40 -> 54,
-w 38 -> 4c; origin y 5c -> 60, z 60 -> 5c.
-
-- `particles[loop]` flips between `imul` and shifts with the compiler's heap addresses (see CLAUDE.md, `MulToShiftAdd`): a compile that is
-  suddenly 50 to 300 instructions off is that, not the variant. Compile it again before judging it.
-- The slots follow exactly from the temp list before the sort (187 entries here): shell sort by size, and between two entries of the same
-  struct id the higher offset first. This model reproduced the compiler's order entry for entry. Read ids and offsets (+0x10) with one compile
-  at a time: parallel compiles have the same heap addresses. The tail of the list is the named locals in reverse declaration order, the
-  loop's block first, each vector as one clump (its member entries and its 16-byte entry).
-- **Ruled out by enumeration** (all 10! orders of the vectors, with each possible split between function and loop scope, in the model): no
-  declaration order of the vectors gives the original for the present statements, nor with 1 or 2 entries fewer or 1 to 3 more at the start,
-  in the middle, between the two scopes (more only) or at the end. The entries between the vectors were kept as they are.
-  So a statement must be written differently (another set of temps), not another order of declarations.
-- Tried by climbing over spellings: both products as `*=` or in one expression, `spark_position = origin; spark_position += offset`,
-  RANDOM_RANGE against `RANDOM_FLOAT() * 0.4f - 0.2f`, statement orders of the loop. Lead: enumerate the orders for each spelling in the
-  model (7 seconds each in C) instead of compiling random orders.
-
-- Evening of Dec 27 2026: 5 displaced variables at best (8 in src/), over about 180 forms with the right code. By the slot model no single temp more or fewer, no other weight of one value and no move of one vector's components
-  gives 0, so at least two things are off. `origin` as four floats keeps the code (as in streak.c, see CLAUDE.md: `VECTOR`s whose address isn't taken); the other vectors as floats change it with the present declaration order.
-
 ## trackele.c (object 140, src/modules5/track/trackele.c): 9/11
 
 - `get_3d_ground_elevation` (0x4676f0): 29 of 473 instructions, slots and two registers (`x_step`, `z_step` swapped). `cgtrace.py --solve` gives 0 with another order of the
