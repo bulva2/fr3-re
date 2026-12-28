@@ -54,10 +54,6 @@ typedef struct
 	ENTITY *cars[MAXIMUM_CARS];		/* by race position */
 } OVERTAKE_DATA;
 
-extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
-extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-
 void overtake_per_frame(void);
 void overtake_car_collision(ENTITY *sender, ENTITY *target);
 void overtake_end_race(void);

@@ -3,11 +3,9 @@
 
 #include <entity.h>
 #include <ob_creat.h>
+#include <overload.h>
 
-extern void overload_obstacle_destroy_functions(void);
-extern void overload_obstacle_draw_functions(void);
 extern void overload_obstacle_list_functions(void);
-extern void overload_obstacle_update_functions(void);
 
 // FUNCTION: 0x4d9a40
 void overload_obstacle_functions(void)

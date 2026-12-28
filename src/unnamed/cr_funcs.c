@@ -6,8 +6,8 @@
 #include <cr_creat.h>
 #include <cr_dstry.h>
 #include <cr_updt.h>
+#include <overload.h>
 
-extern void overload_car_draw_functions(void);
 extern void overload_car_list_functions(void);
 
 // FUNCTION: 0x4df600

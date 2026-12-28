@@ -55,11 +55,6 @@ typedef struct
 extern RGB_COLOUR hud_col_red;
 extern RGB_COLOUR hud_col_green;
 
-extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_gameplay_ai_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
-
 void seconds_out_per_frame(void);
 void seconds_out_hit_bonus(ENTITY *sender, ENTITY *target);
 void seconds_out_per_lap(ENTITY *sender);

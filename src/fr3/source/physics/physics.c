@@ -36,6 +36,8 @@
 #include <matmath.h>
 #include <vecmath.h>
 #include <listsys.h>
+#include <trackele.h>
+#include <phy_cons.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -78,15 +80,10 @@ extern float average_number_of_terrain_checks;						/* the average */
 extern float number_of_terrain_check_frames;						/* and the number of steps */
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);	/* get an instance of an object ... */
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);	/* and give it back */
-extern void *create_3d_ground_elevation_cache(MEMORY_POOL pool);
-extern void destroy_3d_ground_elevation_cache(MEMORY_POOL pool, void *terrain_cache);
-extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
-extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *terrain_cache);
 extern PHYSICS_POINT_MASS *get_database_body_point_mass_list(DATABASE_BODY *body);
 extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *body);
 extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
-extern void initialise_physics_constraints(void);
 /* phy_coll.c */
 
 void clear_physics_input_data(int physics_id, int full_clear);

@@ -35,8 +35,6 @@ typedef struct
 } TIMEATTACK_DATA;
 
 extern void set_gameflow_race_results_winning_car_name_text_enum(int car);
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 
 void timeattack_per_lap(ENTITY *sender);
 void timeattack_end_race(void);

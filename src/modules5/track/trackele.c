@@ -13,27 +13,13 @@
 #include <trackdb.h>
 #include <trackqd.h>
 #include <vecmath.h>
+#include <trackele.h>
 
 #define MAXIMUM_CACHE_ID 0x4000
 #define NO_TEXTURE 0xffff
 #define TEXTURE_3D_ID_TYPE 0x4000
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-typedef struct
-{
-	int id;
-	OBJECT_3D_INSTANCE *object;
-	OBJECT_3D_SURFACE *surface;
-	POINT_COLOUR *colours;
-	unsigned short *indices;
-	float *points;
-	int index;
-	float x;
-	float z;
-	float height;
-	VECTOR normal;
-} GROUND_ELEVATION_CACHE;
 
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 extern float *current_object_3d_surface_points;

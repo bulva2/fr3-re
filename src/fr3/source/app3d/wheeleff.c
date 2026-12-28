@@ -21,6 +21,7 @@
 #include <screens.h>
 #include <3dskid.h>
 #include <vecmath.h>
+#include <trackele.h>
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
 #define CLAMP(x, min, max) ((min) > (x) ? (min) : (x) > (max) ? (max) : (x))
@@ -64,13 +65,6 @@ enum SURFACE_MATERIALS
 	SURFACE_MATERIAL_WATERFALL,
 	SURFACE_MATERIAL_WOOD
 };
-
-typedef struct TERRAIN_CACHE_STRUCT
-{
-	char data_0[0x24];
-	float height;
-	VECTOR normal;
-} TERRAIN_CACHE;
 
 typedef struct
 {
@@ -167,11 +161,6 @@ extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
 extern VECTOR get_track_light_direction(void);
 extern RGB_COLOUR get_track_light_ambient_colour(void);
 extern RGB_COLOUR get_track_light_diffuse_colour(void);
-extern TERRAIN_CACHE *create_3d_ground_elevation_cache(MEMORY_POOL pool);
-extern void destroy_3d_ground_elevation_cache(MEMORY_POOL pool, TERRAIN_CACHE *terrain_cache);
-extern object_3d_id_number get_3d_ground_last_elevation_system_texture(TERRAIN_CACHE *terrain_cache);
-extern RGB_COLOUR get_3d_ground_last_elevation_vertex_colour(TERRAIN_CACHE *terrain_cache);
-extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, TERRAIN_CACHE *terrain_cache);
 extern void *get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, void *type);
@@ -198,7 +187,7 @@ void emit_wheel_mud(WHEEL_EFFECT_WORK *wheel, int main_wheel);
 void emit_wheel_sand(WHEEL_EFFECT_WORK *wheel, int main_wheel);
 void emit_wheel_stream(WHEEL_EFFECT_WORK *wheel);
 void emit_wheel_leaves(WHEEL_EFFECT_WORK *wheel);
-int get_wheel_surface_type_colour(TERRAIN_CACHE *terrain_cache, RGB_COLOUR *texture_col, RGB_COLOUR *vertex_col);
+int get_wheel_surface_type_colour(GROUND_ELEVATION_CACHE *terrain_cache, RGB_COLOUR *texture_col, RGB_COLOUR *vertex_col);
 void set_tyremark_light(VECTOR *direction);
 void start_new_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left, VECTOR right, int effect_id, RGB_COLOUR colour);
 void stop_current_wheel_effect(WHEEL_EFFECT_DATA *wheel_effect_info, VECTOR left, VECTOR right);
@@ -244,7 +233,7 @@ void update_car_wheel_effects(ENTITY *car_en)
 	{
 		RGB_COLOUR texture_colour;
 		RGB_COLOUR vertex_colour;
-		TERRAIN_CACHE *terrain_cache;
+		GROUND_ELEVATION_CACHE *terrain_cache;
 		float height;
 		VECTOR normal;
 		WHEEL_EFFECT_WORK *current_wheel = &wheels[count];
@@ -1029,7 +1018,7 @@ void emit_wheel_leaves(WHEEL_EFFECT_WORK *wheel)
 }
 
 // FUNCTION: 0x519cb0
-int get_wheel_surface_type_colour(TERRAIN_CACHE *terrain_cache, RGB_COLOUR *texture_col, RGB_COLOUR *vertex_col)
+int get_wheel_surface_type_colour(GROUND_ELEVATION_CACHE *terrain_cache, RGB_COLOUR *texture_col, RGB_COLOUR *vertex_col)
 {
 	object_3d_id_number texture_id = get_3d_ground_last_elevation_system_texture(terrain_cache);
 	TEXTURE *texture;

@@ -5,8 +5,7 @@
 #include <ent_data.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void deinitialise_ghost_entity(ENTITY *en);
+#include <ent_init.h>
 
 // FUNCTION: 0x4e2180
 void destroy_ghost_entity_fn(ENTITY *en)

@@ -73,11 +73,6 @@ typedef struct
 } RELAY_DATA;
 
 extern ENTITY *change_to_subject_transition_camera(ENTITY *director);
-extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_per_obstacle_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target, float force));
-extern void set_gameplay_drafting_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 
 void relay_per_frame(void);
 void relay_partner_start(ENTITY *sender, ENTITY *target);

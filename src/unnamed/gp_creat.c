@@ -5,8 +5,7 @@
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void initialise_gameplay_entity(ENTITY *en);
+#include <ent_init.h>
 
 // FUNCTION: 0x4f05f0
 ENTITY *create_gameplay_entity_fn(int type, void *data)

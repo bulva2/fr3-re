@@ -45,10 +45,6 @@ typedef struct
 
 extern int maximum_local_players;
 
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-extern void set_gameplay_end_of_messages_function_ptr(void (*function)(void));
-
 void elimination_per_lap(ENTITY *sender);
 void elimination_end_of_messages(void);
 void elimination_end_race(void);

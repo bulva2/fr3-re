@@ -1,8 +1,7 @@
 /* \modules5\graphics\textpage.c: texture page size calculations. Names are ours where unknown. */
 
 #include <debug.h>
-
-extern int compute_texture_blocks(int a, int b, int c);
+#include <textpage.h>
 
 // FUNCTION: 0x40f0b0
 int compute_texture_blocks(int a, int b, int c)

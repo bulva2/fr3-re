@@ -3,6 +3,7 @@
 #define ASYNCSYS_H
 
 #include <memalloc.h>
+#include <asyncf.h>
 
 extern void set_asynchronous_file_mode(int mode);
 extern async_file *add_asynchronous_file_load(MEMORY_POOL pool, const char *filename, int memory_file, void *location);

@@ -12,6 +12,7 @@
 #include <obj514.h>
 #include <ai_track.h>
 #include <vecmath.h>
+#include <ent_init.h>
 
 enum
 {
@@ -24,7 +25,6 @@ enum
 };
 
 extern int compare_trigger_values(ENTITY **a, ENTITY **b);
-extern void insert_trigs_entity_into_update_list(ENTITY *en);
 
 void sort_and_insert_trigger_into_trigger_list(ENTITY *en);
 int check_trigger_reached(ENTITY *car, float interpolant);

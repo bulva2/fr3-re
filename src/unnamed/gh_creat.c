@@ -5,8 +5,7 @@
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void initialise_ghost_entity(ENTITY *en);
+#include <ent_init.h>
 
 // FUNCTION: 0x4e20a0
 ENTITY *create_ghost_entity_fn(int type, void *data)

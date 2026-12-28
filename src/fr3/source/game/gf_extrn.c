@@ -35,6 +35,7 @@
 #include <timeaccl.h>
 #include <mus.h>
 #include <listsys.h>
+#include <ent_init.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
@@ -42,10 +43,7 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-extern void create_world_entity(void);
-extern void destroy_world_entity(void);
 extern void check_no_entities_in_use(void);
-extern void create_update_entities(void);
 extern void set_exit_race_outro_event(void);
 extern void set_show_static_wheels_flag(int a);
 extern int resume_music_track(void);

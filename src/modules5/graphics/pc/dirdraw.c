@@ -23,6 +23,7 @@ when the device is lost. Names are ours. */
 #include <d3d.h>
 #include <vshader.h>
 #include <ui_sys.h>
+#include <psdread.h>
 
 #define MAXIMUM_DEVICE_FUNCTIONS 32
 #define MAXIMUM_DISPLAY_FORMATS 256
@@ -49,7 +50,6 @@ extern D3D_OBJECT *(__stdcall *Direct3DCreate9_function)(int version);
 
 extern int call_in_main_thread(int (*function)(LPARAM arg), LPARAM arg);
 extern void initialise_screens(void);
-extern void clear_psd_layers(void);
 extern void begin_d3d_statistics(int a);
 extern void end_d3d_statistics(int a);
 extern void clear_render_target(RGB_COLOUR colour);

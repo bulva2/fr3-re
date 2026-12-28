@@ -55,11 +55,6 @@ typedef struct
 	ENTITY *player_one;
 } DRAFTING_DATA;
 
-extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
-extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
-extern void set_gameplay_per_obstacle_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target, float force));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-
 void drafting_per_frame(void);
 void drafting_car_collision(ENTITY *sender, ENTITY *target);
 void drafting_draft_car(ENTITY *sender, ENTITY *target, float strength);

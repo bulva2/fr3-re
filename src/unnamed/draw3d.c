@@ -47,6 +47,9 @@
 #include <3dobjdrw.h>
 #include <3dvisib.h>
 #include <d3dcaps.h>
+#include <dt_effct.h>
+#include <trackutl.h>
+#include <en_draw.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -66,11 +69,7 @@ extern void end_rendering_system(void);
 extern void flush_rendering_system(void);
 extern void wait_rendering_system(void);
 extern void set_current_3d_flare_list(void *flare_list);
-extern void set_track_light_settings(void *lights);
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
-extern int get_director_camera_depth_of_field(ENTITY *director, float *depth, float *intensity);
-extern int get_director_camera_heat_haze(ENTITY *director, float *intensity);
-extern void visual_update_entity_3d_objects(void);
 
 VISIBLE_SECTOR visible_sectors[MAX_VISIBLE_SECTORS];
 int number_of_visible_sectors;

@@ -14,14 +14,11 @@
 #include <netrac.h>
 #include <relay.h>
 #include <drafting.h>
+#include <gameplay.h>
+#include <gp_modes.h>
 
 #define MAX_GAMEPLAY_MESSAGES 50
 #define GAMEFLOW_STATE_6 6
-
-typedef void (*GAMEPLAY_FUNCTION)(void);
-typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER)(ENTITY *sender);
-typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET)(ENTITY *sender, ENTITY *target);
-typedef void (*GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET_AND_FORCE)(ENTITY *sender, ENTITY *target, float force);
 
 typedef struct GAMEPLAY_MESSAGE
 {
@@ -40,7 +37,7 @@ typedef struct GAMEPLAY
 	GAMEPLAY_FUNCTION gameplay_per_frame_function_ptr;
 	GAMEPLAY_FUNCTION gameplay_end_of_messages_function_ptr;
 	GAMEPLAY_FUNCTION_WITH_SENDER gameplay_per_lap_function_ptr;
-	GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET gameplay_per_checkpoint_function_ptr;
+	GAMEPLAY_FUNCTION_WITH_SENDER gameplay_per_checkpoint_function_ptr;
 	GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET gameplay_drafting_function_ptr;
 	GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET gameplay_per_car_collision_function_ptr;
 	GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET gameplay_ai_function_ptr;
@@ -52,14 +49,6 @@ typedef struct GAMEPLAY
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
 extern void reset_gameflow_race_results(void);
-extern void initialise_racing(int a);
-extern void initialise_driving_skills_gameplay(float a, float b);
-extern void initialise_duel_gameplay(void);
-extern void initialise_elimination_gameplay(void);
-extern void initialise_overtake_gameplay(void);
-extern void initialise_raceline_gameplay(void);
-extern void initialise_seconds_out_gameplay(void);
-extern void initialise_timeattack_gameplay(void);
 
 void set_gameplay_entity(ENTITY *en);
 ENTITY *get_gameplay_entity(void);
@@ -73,7 +62,7 @@ void set_gameplay_ai_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET funct
 void set_gameplay_function_ptr_364(GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET_AND_FORCE function);
 void set_gameplay_drafting_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET function);
 void set_gameplay_per_lap_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER function);
-void set_gameplay_per_checkpoint_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET function);
+void set_gameplay_per_checkpoint_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER function);
 void set_gameplay_end_race_function_ptr(GAMEPLAY_FUNCTION function);
 void set_gameplay_function_ptr_360(void *function);
 void set_gameplay_end_of_messages_function_ptr(GAMEPLAY_FUNCTION function);
@@ -366,13 +355,13 @@ void set_gameplay_per_lap_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER function)
 }
 
 // FUNCTION: 0x4f04f0
-void set_gameplay_per_checkpoint_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET function)
+void set_gameplay_per_checkpoint_function_ptr(GAMEPLAY_FUNCTION_WITH_SENDER function)
 {
 	((GAMEPLAY *)get_gameplay_entity()->data)->gameplay_per_checkpoint_function_ptr = function;
 }
 
 // FUNCTION: 0x4f0510
-GAMEPLAY_FUNCTION_WITH_SENDER_AND_TARGET get_gameplay_per_checkpoint_function_ptr(void)
+GAMEPLAY_FUNCTION_WITH_SENDER get_gameplay_per_checkpoint_function_ptr(void)
 {
 	return ((GAMEPLAY *)get_gameplay_entity()->data)->gameplay_per_checkpoint_function_ptr;
 }

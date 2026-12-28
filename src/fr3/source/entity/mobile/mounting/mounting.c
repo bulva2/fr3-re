@@ -15,6 +15,7 @@
 #include <dt_sub.h>
 #include <mo_init.h>
 #include <vecmath.h>
+#include <trackele.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -47,7 +48,6 @@ typedef struct
 } MOUNTING_SWING;
 
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
-extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern void update_mounting(ENTITY *mounting_en, int force);
 
 VECTOR scale_artist_car_centric_mounting_animation(ENTITY *mounting_en, ENTITY *car_en, VECTOR position);

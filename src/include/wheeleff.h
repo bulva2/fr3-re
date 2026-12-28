@@ -14,7 +14,7 @@ typedef struct
 	float skid_delay;
 	float smoke_strength;
 	struct TYREMARK_STRUCT *skid;
-	struct TERRAIN_CACHE_STRUCT *terrain_cache;
+	struct GROUND_ELEVATION_CACHE_STRUCT *terrain_cache;
 	void *emitter;
 	void *grass_emitter;
 	void *sand_emitter;

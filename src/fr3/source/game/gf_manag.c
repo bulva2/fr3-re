@@ -30,6 +30,9 @@
 #include <gameloop.h>
 #include "../database/db_car.h"
 #include <listsys.h>
+#include <competit.h>
+#include <carbase.h>
+#include <ui_error.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -84,20 +87,8 @@ extern unsigned char get_gameflow_auto_save_required(void);
 extern int get_gameflow_pop_events_required(void);
 
 /* competit.c */
-extern int get_competition_current_stage(void);
-extern int competition_has_more_stages(void);
-extern void update_competition_results(void);
-extern int get_competition_number_of_cars(void);
-extern int get_competition_position(int index);
-extern int get_competition_table_position(int driver);
-extern void advance_competition_stage(void);
-extern void update_competition_stage_positions(void);
-extern void update_competition_table(void);
-extern void set_up_competition_race(void);
 
-extern LINKED_LIST *get_car_database(void);
 extern void set_asynchronous_file_mode(void (*function)(float time));
-extern int get_ui_error_screen_drawable(void);
 extern void set_texture_graphic_time_function(void (*function)(float time));
 extern void set_texture_graphic_update_function(void (*function)(void));
 extern void set_texture_graphic_current_usage(int x);

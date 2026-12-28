@@ -12,6 +12,7 @@
 #include <d3dstate.h>
 #include <vshader.h>
 #include <vecmath.h>
+#include <trackele.h>
 
 #define NUMBER_OF_MICRO_DIVISIONS 20
 #define MAXIMUM_NUMBER_OF_POINT_PAIRS 10
@@ -55,8 +56,6 @@ typedef struct TEXTURE_STRUCT TEXTURE;
 
 extern VIEWPOINT *visual_3d_vp;
 extern int depth_compare_function;
-
-extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, void *terrain_cache);
 
 void get_racing_line_track_position(float interpolant, float offset, VECTOR *position);
 RGB_COLOUR get_racing_line_colour(RACING_LINE_POINT_PAIR *point_pair, float interpolant);

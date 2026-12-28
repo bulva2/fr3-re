@@ -1,11 +1,9 @@
 /* Object 358: small function(s) at 0x4d6430; original names and file unknown (names are addresses). */
 
 #include <entity.h>
+#include <overload.h>
 
-extern void overload_mounting_create_functions(void);
-extern void overload_mounting_destroy_functions(void);
 extern void overload_mounting_list_functions(void);
-extern void overload_mounting_update_functions(void);
 
 // FUNCTION: 0x4d6430
 void overload_mounting_functions(void)

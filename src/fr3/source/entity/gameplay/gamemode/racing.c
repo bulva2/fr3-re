@@ -46,8 +46,6 @@ extern float rigid_body_delta_time;							/* the physics time step */
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 
 void racing_per_lap(ENTITY *sender);
 void racing_end_race(void);

@@ -47,9 +47,6 @@ typedef struct
 
 extern int get_gameflow_current_ui_module_type(void);
 extern void update_race_results_standings(void);
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 
 void deinitialise_network_race(void);
 void update_network_race_server(void);

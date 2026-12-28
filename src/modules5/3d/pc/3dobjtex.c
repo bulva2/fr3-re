@@ -25,6 +25,7 @@
 #include <d3dwrap.h>
 #include <3dobjid.h>
 #include <debugsys.h>
+#include <textpage.h>
 
 #define OBJECT_3D_ID_VALID(id) (((id) & 0xff) != 0xff && ((id) & 0xf00) != 0xf00 && ((id) & 0xf000) != 0xf000 && \
 	((id) & 0xffff0000) != 0xffff0000)
@@ -50,7 +51,6 @@ extern int d3d_maximum_texture_width;
 extern int d3d_minimum_texture_height;
 extern OBJECT_3D_DATABASE_INFO object_3d_databases_array[MAXIMUM_3D_OBJECT_DATABASES];
 
-extern int compute_texture_page_size(int bpp, int width, int height);
 extern unsigned int get_renderer_type(void);
 extern void preload_d3d_texture(TEXTURE *texture);
 

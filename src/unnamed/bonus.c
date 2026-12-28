@@ -11,6 +11,8 @@
 #include <matrix.h>
 #include <ai_track.h>
 #include <3dconstr.h>
+#include <trackele.h>
+#include <ent_init.h>
 
 #define GAME_POOL_BONUS 0x1f
 #define PI 3.14159265358979323846
@@ -22,11 +24,9 @@
 	(result).w = (a).w + (b).w * (scale)
 
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
-extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
-extern void insert_bonus_entity_into_update_list(ENTITY *en);
 
 SCENE_LIGHT red_bonus_light;
 SCENE_LIGHT green_bonus_light;

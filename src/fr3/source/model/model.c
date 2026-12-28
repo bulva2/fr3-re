@@ -36,6 +36,8 @@
 #include <matmath.h>
 #include <trkbase.h>
 #include <stubs40c8f0.h>
+#include <gameplay.h>
+#include <trackele.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -88,17 +90,13 @@ typedef struct
 } SESSION_CARS;
 
 /* the track's length and its width at every vertex */
-typedef void (*GAMEPLAY_FUNCTION)(ENTITY *car_en);
 
 extern PHYSICS_DATA car_states[];
 extern int texture_surface_types[];							/* the surface type of each texture */
-extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
-extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *terrain_cache);
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern void call_boost_start_function(ENTITY *en);
 extern void call_boost_stop_function(ENTITY *en);
 extern void call_boost_use_function(ENTITY *en);
-extern GAMEPLAY_FUNCTION get_gameplay_per_checkpoint_function_ptr(void);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
 extern int get_gameflow_gameflow_type(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);

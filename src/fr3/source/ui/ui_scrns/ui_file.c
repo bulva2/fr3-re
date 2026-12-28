@@ -21,9 +21,9 @@
 #include <competit.h>
 #include <debugsys.h>
 #include <langbase.h>
+#include <ui_man.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern void ui_repaint(void);
 
 void file_screen_notify_function(UI_OBJECT *obj, int arg);
 void file_set_texts_for_module(int unused);

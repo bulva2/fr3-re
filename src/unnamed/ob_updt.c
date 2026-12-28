@@ -11,6 +11,7 @@
 #include <inst3d.h>
 #include <physcube.h>
 #include <vecmath.h>
+#include <mb_intrp.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -57,7 +58,6 @@ extern PHYSICS_OBJECT car_states[];
 extern void update_track_moveable_object_sector(OBSTACLE_TRACK_OBJECT *track_object);
 extern void reset_track_moveable_object(OBSTACLE_TRACK_OBJECT *track_object);
 extern void set_track_object_light(char *object);
-extern void update_mobile_interpolant_and_vertex(ENTITY *en);
 
 void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 

@@ -4,8 +4,8 @@
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
+#include <ent_init.h>
 #define FIELD(p, off, T) (*(T *)((char *)(p) + (off)))
-extern void initialise_update_entity(ENTITY *en);
 
 // FUNCTION: 0x4d1d30
 void create_update_entities(void)

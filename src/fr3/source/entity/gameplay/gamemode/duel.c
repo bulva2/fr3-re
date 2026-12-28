@@ -40,9 +40,6 @@ typedef struct
 	ENTITY *cars[MAXIMUM_DUEL_CARS];
 } DUEL_DATA;
 
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
-
 void duel_per_lap(ENTITY *sender);
 void duel_end_race(void);
 void duel_generate_results(void);

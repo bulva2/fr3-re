@@ -5,8 +5,7 @@
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void initialise_sector_entity(ENTITY *en);
+#include <ent_init.h>
 
 // FUNCTION: 0x4eb1c0
 ENTITY *create_sector_entity_fn(int type, void *data)

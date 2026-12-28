@@ -9,6 +9,8 @@
 #include <3dobjid.h>
 #include <spline.h>
 #include <matmath.h>
+#include <ent_init.h>
+#include <trackele.h>
 
 /* The size of an object, as far as it is known. */
 typedef struct
@@ -18,9 +20,6 @@ typedef struct
 } OBJECT_BOUNDS;
 
 extern void set_track_object_light(char *object);
-extern void get_3d_ground_elevation(VECTOR position, int unused1, float *height, VECTOR *normal, int unused2);
-extern void initialise_obstacle_entity(ENTITY *en);
-extern void insert_obstacle_entity_into_update_list(ENTITY *en);
 
 void place_obstacle_entity_on_ground(ENTITY *en);
 

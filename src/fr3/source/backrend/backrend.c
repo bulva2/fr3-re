@@ -14,9 +14,9 @@
 #include <debugdrw.h>
 #include <draw3d.h>
 #include <listsys.h>
+#include <ui_man.h>
 
 extern void draw_application_2d_scene(void);
-extern void ui_repaint(void);
 
 char *render_type_names[NUM_RENDER_TYPES] =
 {

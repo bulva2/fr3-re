@@ -5,8 +5,7 @@
 #include <entity.h>
 #include <safemem.h>
 #include <gamepool.h>
-
-extern void initialise_track_entity(ENTITY *en);
+#include <ent_init.h>
 
 // FUNCTION: 0x4eeff0
 ENTITY *create_track_entity_fn(int type, void *data)

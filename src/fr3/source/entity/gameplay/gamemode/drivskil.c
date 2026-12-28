@@ -57,10 +57,6 @@ extern RGB_COLOUR hud_col_green;
 extern int get_gameflow_number_of_gates(void);
 extern void set_gameflow_race_results_number_of_gates_hit(int number_hit);
 extern void set_gameflow_race_results_number_of_bonuses(int number_of_bonuses);
-extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
-extern void set_gameplay_drafting_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 
 void driving_skills_per_frame(void);
 void driving_skills_pass_gate(ENTITY *sender, ENTITY *target);

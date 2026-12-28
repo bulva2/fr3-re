@@ -53,13 +53,11 @@ extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void set_current_3d_flare_list(void *flare_list);
-extern void track_texture_list_stub_464bb0(void *list);
 extern void initialise_leaves(void);
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, int id);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void initialise_debug_3d_database_system(void);
 extern void reset_unused_draw_settings(void);
-extern void scan_entity_3d_objects(void);
 extern long __stdcall RegFlushKey(void *key);
 
 void *application_name_box_graphic = 0;
@@ -115,6 +113,8 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <camera.h>
 #include <vecmath.h>
 #include <3dvisib.h>
+#include <trackutl.h>
+#include <en_draw.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

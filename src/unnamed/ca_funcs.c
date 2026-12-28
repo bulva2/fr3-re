@@ -2,10 +2,9 @@
 
 #include <entity.h>
 #include <ca_creat.h>
+#include <overload.h>
 
-extern void overload_camera_destroy_functions(void);
 extern void overload_camera_list_functions(void);
-extern void overload_camera_update_functions(void);
 
 // FUNCTION: 0x4d2cc0
 void overload_camera_functions(void)

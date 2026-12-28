@@ -5,11 +5,9 @@
 #include <ent_data.h>
 #include <ev_push.h>
 #include <director.h>
+#include <overload.h>
 
-extern void overload_driver_create_functions(void);
-extern void overload_driver_destroy_functions(void);
 extern void overload_driver_list_functions(void);
-extern void overload_driver_update_functions(void);
 
 void give_car_to_player(ENTITY *car);
 

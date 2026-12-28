@@ -65,9 +65,6 @@ extern RGB_COLOUR hud_col_green;
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
-extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
-extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
-extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 
 void raceline_per_frame(void);
 void raceline_per_lap(ENTITY *sender);

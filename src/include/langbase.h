@@ -2,6 +2,8 @@
 #ifndef LANGBASE_H
 #define LANGBASE_H
 
+#include <stddef.h>
+
 extern void allocate_language_database(void);
 extern void free_language_database(void);
 extern void initialise_language_database(int language);

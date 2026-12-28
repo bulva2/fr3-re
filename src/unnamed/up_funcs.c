@@ -1,9 +1,8 @@
 /* Object 328: small function(s) at 0x4d1e80; original names and file unknown (names are addresses). */
 
 #include <entity.h>
+#include <overload.h>
 
-extern void overload_update_create_functions(void);
-extern void overload_update_destroy_functions(void);
 extern void overload_update_list_functions(void);
 
 // FUNCTION: 0x4d1e80

@@ -9,8 +9,7 @@
 #include <app3d.h>
 #include <soundgrp.h>
 #include <director.h>
-
-extern void deinitialise_director_entity(ENTITY *director);
+#include <ent_init.h>
 
 typedef DIRECTOR_VIEWPORT DIRECTOR_VIEWPORT_SET[2][2];
 
