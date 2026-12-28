@@ -16,6 +16,7 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <controls.h>
 
 #define NUM_PCCON_BUTTONS 11
 #define BUTTON_BRAKE 3
@@ -25,28 +26,12 @@
 #define CONTROLLER_MAPPING_CUSTOM 6
 #define AXIS_THRESHOLD 0.1f
 
-/* A key, button or axis set for an action. */
-typedef struct CONTROL_BINDING_STRUCT
-{
-	CONTROL_TYPE control_type;
-	int control_item_index;
-	int key;
-	float input_data;
-	int action;
-	struct CONTROL_BINDING_STRUCT *next;
-} CONTROL_BINDING;
-
 extern char *controller_action_names[];
 
 extern int get_gameflow_controller_options_player_index(void);
 extern void set_gameflow_auto_save_required(int x);
 extern void set_driver_profile_controller_mapping_type(int player, int mapping);
 extern int get_driver_profile_controller_mapping_type(int player);
-extern CONTROL_BINDING *find_control_binding(int player, int set, int mapping, int action);
-extern void set_user_defined_control(int player, int action, EVENT *event);
-extern void get_controller_action_binding(int *index, int *button, GUID *guid, char *name);
-extern int get_user_defined_mapping_count(int player);
-extern int get_user_defined_mapping_index(int player);
 extern void get_joystick_product(int i, GUID *guid);
 extern int find_controller(GUID *guid);
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,

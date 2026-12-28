@@ -14,6 +14,7 @@
 #include <ent_data.h>
 #include <replay.h>
 #include <model.h>
+#include <controls.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_PLAYERS 2
@@ -70,17 +71,6 @@ typedef enum
 	NUM_CONTROL_ACTIONS
 } CONTROL_ACTION;
 
-/* A key, button or axis set for an action. */
-typedef struct CONTROL_BINDING_STRUCT
-{
-	CONTROL_TYPE control_type;
-	int control_item_index;
-	int key;
-	float input_data;
-	int action;
-	struct CONTROL_BINDING_STRUCT *next;
-} CONTROL_BINDING;
-
 /* A player's own mapping for one controller. */
 typedef struct
 {
@@ -91,9 +81,6 @@ typedef struct
 
 extern PHYSICS_DATA car_states[];
 
-extern void add_to_save_list(void *data, char *name, int size, int driver_profile_index);
-extern int get_current_driver_profile_index(void);
-extern int get_driver_profile_controller_mapping_type(int player);
 extern int get_driver_profile_controller_type(int player);
 extern GUID *get_driver_profile_device_guid(int player);
 extern int get_driver_profile_pressure_sensitive_button_enabled(int player);
@@ -218,6 +205,10 @@ extern void initialise_cheat_system(EVENT *ev);
 extern void deinitialise_cheat_system(EVENT *ev);
 extern void exit_gameloop(EVENT *ev);
 extern void gameflow_pause_race_with_ev(EVENT *ev);
+
+extern void add_to_save_list(void *data, char *name, int size, int driver_profile_index);
+extern int get_current_driver_profile_index(void);
+extern int get_driver_profile_controller_mapping_type(int player);
 
 // FUNCTION: 0x495a30
 void add_user_defined_controls_to_save_list(int driver_profile_index)

@@ -17,6 +17,7 @@
 #include <matrix.h>
 #include <model.h>
 #include <leaves.h>
+#include <tyremark.h>
 
 #define WHEEL_EFFECT_MEMORY_POOL 3
 #define CLAMP(x, min, max) ((min) > (x) ? (min) : (x) > (max) ? (max) : (x))
@@ -34,13 +35,6 @@
 
 /* a random number from 0 to 1 */
 #define PARTICLE_RANDOM (random_number = (random_number * 0x196611 + 0x3c6ef35f) & 0xffff, (float)random_number * (1.0f / 65536.0f))
-
-enum TYREMARK_TYPES
-{
-	TYREMARK_TYPE_NONE,
-	TYREMARK_TYPE_SKID,
-	TYREMARK_TYPE_DENT
-};
 
 enum SURFACE_MATERIALS
 {
@@ -67,12 +61,6 @@ enum SURFACE_MATERIALS
 	SURFACE_MATERIAL_WATERFALL,
 	SURFACE_MATERIAL_WOOD
 };
-
-typedef struct TYREMARK_STRUCT
-{
-	char data_0[0x54];
-	RGB_COLOUR colour;
-} TYREMARK;
 
 typedef struct TERRAIN_CACHE_STRUCT
 {
@@ -198,10 +186,6 @@ extern void particle_emitter_set_life(void *emitter, int index, float size);
 extern void particle_emitter_set_position(void *emitter, VECTOR *position);
 extern void particle_emitter_set_colour(void *emitter, int index, RGB_COLOUR start_colour, RGB_COLOUR end_colour, int x);
 extern void particle_emitter_set_growth(void *emitter, int height);
-extern int get_tyremark_surface_wheel_effect(int surface_type, int skidding);
-extern TYREMARK *add_to_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right, RGB_COLOUR colour);
-extern void move_tyremark(TYREMARK *skid, VECTOR *left, VECTOR *right);
-extern TYREMARK *start_tyremark(int type, VECTOR *position, RGB_COLOUR colour, void *list);
 
 VIEWPOINT *car_attitude;
 WHEEL_EFFECT_WORK wheels[NUMBER_OF_WHEELS];

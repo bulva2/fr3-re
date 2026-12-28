@@ -4,6 +4,19 @@
 
 #include <inst3d.h>
 
+/* A part of an instance without a name: the start of an OBJECT_3D_SUB_INSTANCE (inst3d.h). */
+typedef struct
+{
+	void *parent;
+	char *sub_objects;
+	unsigned int visible : 1;
+	unsigned int requires_immediate_render : 1;
+	unsigned int has_shadow : 1;
+	unsigned int internal_lighting : 1;
+	unsigned int billboard : 1;
+	int unread_c;
+} OBJECT_3D_UNNAMED_SUB_INSTANCE;
+
 typedef struct
 {
 	OBJECT_3D_INSTANCE *search_object;

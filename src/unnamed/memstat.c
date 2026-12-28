@@ -5,20 +5,7 @@
 #include <stdio.h>
 #include <malloc.h>
 #include <windows.h>
-
-typedef struct
-{
-	DWORD dwLength;
-	DWORD dwMemoryLoad;
-	DWORD dwTotalPhys;
-	DWORD dwAvailPhys;
-	DWORD dwTotalPageFile;
-	DWORD dwAvailPageFile;
-	DWORD dwTotalVirtual;
-	DWORD dwAvailVirtual;
-} MEMORYSTATUS;
-
-void WINAPI GlobalMemoryStatus(MEMORYSTATUS *lpBuffer);
+#include <winbase.h>
 
 int startup_memory_in_use;
 

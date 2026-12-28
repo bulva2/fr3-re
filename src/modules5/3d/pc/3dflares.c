@@ -16,6 +16,7 @@
 #include <3dview.h>
 #include <d3dinfo.h>
 #include <d3d9.h>
+#include <ui_sys.h>
 
 #define FLARE_VERTEX_FORMAT 0x144			/* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
 #define NUMBER_OF_FLARE_TYPES 5
@@ -77,15 +78,6 @@ typedef struct
 	int number_of_pixels;
 } OCCLUSION_SLOT;
 
-typedef struct
-{
-	float x1;
-	float y1;
-	float x2;
-	float y2;
-} UI_VIEWPORT;
-
-extern UI_VIEWPORT ui_viewport;
 extern int object_3d_track_speculars_enabled;
 
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
@@ -109,9 +101,6 @@ void create_flare_occlusion_slots(void);
 void destroy_flare_occlusion_slots(void);
 float get_flare_occlusion(LIGHT_FLARE *flare, VECTOR *position, int slot);
 int draw_flare_occlusion_quads(LIGHT_FLARE *flare, VECTOR *position);
-void render_3d_flare_lens_reflections(VECTOR *position, float size, float strength);
-void render_3d_flare_lens_reflection(int index, VECTOR *position, float size, float strength);
-void draw_3d_flare_lens_reflections(void);
 
 const LENS_REFLECTION lens_reflections[NUMBER_OF_LENS_REFLECTIONS] =
 {
@@ -153,6 +142,10 @@ int number_of_track_lights;
 int vertex_buffer_index;
 int used_flare_list_count;
 FLARE_LIST *current_3d_flare_list;
+
+void render_3d_flare_lens_reflections(VECTOR *position, float size, float strength);
+void render_3d_flare_lens_reflection(int index, VECTOR *position, float size, float strength);
+void draw_3d_flare_lens_reflections(void);
 
 // FUNCTION: 0x445600
 void initialise_3d_flare_system(int count)

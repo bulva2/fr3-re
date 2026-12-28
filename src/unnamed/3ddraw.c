@@ -12,20 +12,9 @@
 #include <3dobject.h>
 #include <inst3d.h>
 #include <3dgeobuf.h>
+#include <3dsubobj.h>
 
 #define MAXIMUM_TRANSLUCENT_OBJECTS 1024
-
-/* a part of an instance; one without a name ends after the flags */
-typedef struct
-{
-	void *parent;
-	char *sub_objects;
-	unsigned int visible : 1;
-	unsigned int unknown_8_1 : 3;
-	unsigned int billboard : 1;
-	unsigned int unknown_8_5 : 27;
-	int unknown_c;
-} OBJECT_3D_UNNAMED_SUB_INSTANCE;
 
 extern int orthographic_scene;
 extern OBJECT_3D_ENVIRONMENT_LIGHT object_3d_environment_light;

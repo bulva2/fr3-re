@@ -11,38 +11,13 @@
 #include <obj3d.h>
 #include <3dobjdb.h>
 #include <trackdb.h>
+#include <trackqd.h>
 
 #define MAXIMUM_CACHE_ID 0x4000
 #define NO_TEXTURE 0xffff
 #define TEXTURE_3D_ID_TYPE 0x4000
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-
-typedef struct
-{
-	signed char red;
-	signed char green;
-	signed char blue;
-	signed char alpha;
-} POINT_COLOUR;
-
-/* trackqd.c's */
-typedef struct
-{
-	OBJECT_3D_SURFACE *surface;
-	float *points;
-	POINT_COLOUR *colours;
-	unsigned short *indices;
-} QUADTREE_SURFACE;
-
-typedef struct
-{
-	int number_of_nodes;
-	int number_of_surfaces;
-	int number_of_triangles;
-	int point_size;
-	QUADTREE_SURFACE *surfaces;
-} QUADTREE;
 
 typedef struct
 {

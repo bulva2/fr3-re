@@ -6,8 +6,8 @@
 #include <memalloc.h>
 #include <safestr.h>
 #include <obj3d.h>
-#include <trackdb.h>
 #include <matrix.h>
+#include <trackdb.h>
 
 #define DIK_SPACE 0x39
 

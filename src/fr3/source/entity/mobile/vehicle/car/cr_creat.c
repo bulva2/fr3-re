@@ -41,15 +41,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_6
 };
 
-/* The controls of a car driven on another machine. */
-typedef struct
-{
-	int data_0;
-	int data_4;
-	float latest[3];						/* throttle, steering, brake */
-	float previous[3];
-} NETWORK_CONTROL;
-
 /* What a car's machine sends to the others. */
 typedef struct
 {

@@ -10,26 +10,17 @@
 #include <trackdb.h>
 #include <tracklin.h>
 #include <texture.h>
+#include <tyremark.h>
+#include <textlist.h>
 
 #define MISC_3D_MEMORY_POOL 3
 
-enum TYREMARK_TYPES
-{
-	TYREMARK_TYPE_NONE,
-	TYREMARK_TYPE_SKID,
-	TYREMARK_TYPE_DENT
-};
-
-extern void add_texture_to_texture_list(void *list, TEXTURE *texture);
-extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
 extern void set_track_number_of_shadow_textures(int x);
 extern void set_track_insert_tyremark_function(void (*function)(void *object));
 extern void set_track_camera_light_flare_type(int x);
 extern void set_snow_texture(TEXTURE *texture);
 extern void set_spark_texture(TEXTURE *texture);
 extern void set_leaf_texture(TEXTURE *texture);
-extern void set_tyremark_surface_wheel_effect(int surface_type, int noskid_effect, int skid_effect);
-extern void insert_sector_tyremarks(void *object);
 extern void set_track_map_track_texture(TEXTURE *texture);
 extern void set_track_map_object_texture(TEXTURE *texture);
 

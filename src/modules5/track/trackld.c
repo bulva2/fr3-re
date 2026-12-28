@@ -23,6 +23,7 @@
 #include <3dobjvis.h>
 #include <gametype.h>
 #include <leaves.h>
+#include <textlist.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -114,9 +115,6 @@ extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR st
 	float *distance2);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern void reset_texture_list(TEXTURE_LIST *list);
-extern int get_texture_in_texture_list(TEXTURE_LIST *list, TEXTURE *texture);
-extern void add_texture_to_texture_list(TEXTURE_LIST *list, TEXTURE *texture);
 extern void reset_3d_ground_elevation_system(void);
 extern void build_track_sector_quadtree(TRACK_SECTOR *sector);
 extern void destroy_track_sector_quadtree(TRACK_SECTOR *sector);

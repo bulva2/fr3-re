@@ -7,20 +7,7 @@
 #include <windows.h>
 #include <memalloc.h>
 #include <debug.h>
-
-typedef struct
-{
-	DWORD dwLength;
-	DWORD dwMemoryLoad;
-	DWORD dwTotalPhys;
-	DWORD dwAvailPhys;
-	DWORD dwTotalPageFile;
-	DWORD dwAvailPageFile;
-	DWORD dwTotalVirtual;
-	DWORD dwAvailVirtual;
-} MEMORYSTATUS;
-
-void WINAPI GlobalMemoryStatus(MEMORYSTATUS *lpBuffer);
+#include <winbase.h>
 
 extern void add_memory_pool_allocation(MEMORY_POOL handle, int size);
 extern void remove_memory_pool_allocation(MEMORY_POOL handle, int size);

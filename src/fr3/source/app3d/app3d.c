@@ -19,22 +19,13 @@
 #include <screen.h>
 #include <ui_sys.h>
 #include <3drelist.h>
+#include <textlist.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * PI / 180.0)
 #define GAME_POOL_3D 3
 #define MAX_APPLICATION_MISC_OBJECTS 1024
 #define NUM_SHADOW_TEXTURES 4
-
-/* How much room one kind of list needs. */
-typedef struct
-{
-	int unknown_0;
-	int count;
-	int unknown_8[3];
-	int size;
-	int unknown_18;
-} LIST_REQUEST;
 
 /* A light of a car, relative to the car. */
 typedef struct
@@ -68,9 +59,6 @@ extern int application_model_detail;
 extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
-extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
-extern void reset_texture_list(void *list);
-extern void merge_texture_lists(void *list, LIST_REQUEST *request);
 extern void set_active_screen(int screen);
 extern void clear_render_target(RGB_COLOUR colour);
 extern void draw_texture_rectangle(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
@@ -91,9 +79,9 @@ extern void initialise_3d_system(void);
 extern void set_minimum_scene_approximation_number(int x);
 extern int get_scene_approximation_number(int object, float distance);
 extern int get_object_3d_scene_ptr(int id);
-extern int get_object_3d_opaque_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
-extern int get_object_3d_translucent_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
-extern int get_object_3d_shadow_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
+extern struct TEXTURE_STRUCT **get_object_3d_opaque_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
+extern struct TEXTURE_STRUCT **get_object_3d_translucent_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
+extern struct TEXTURE_STRUCT **get_object_3d_shadow_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *instance);
 extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
 extern int get_object_3d_shadow_bounding_box(int id);
@@ -115,7 +103,7 @@ extern void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTO
 extern void begin_3d_shadows(VIEWPOINT *vp);
 extern void end_3d_shadows(void);
 extern int get_track_system_track_loaded(void);
-extern LIST_REQUEST *get_track_translucent_texture_list(void);
+extern TEXTURE_LIST *get_track_translucent_texture_list(void);
 extern int get_track_sector_grid_width(void);
 extern int get_track_sector_grid_height(void);
 extern int get_track_sector_indices_from_position(float x, float z, int *column, int *row);
@@ -253,13 +241,13 @@ void deinitialise_application_3d_system(void)
 void build_application_dynamic_object_lists(void)
 {
 	int car;
-	LIST_REQUEST shadow_request;
+	TEXTURE_LIST shadow_textures;
 	int loop;
 	int count;
 	float height_viewangle;
 	float width_viewangle;
-	LIST_REQUEST misc_request;
-	LIST_REQUEST car_request;
+	TEXTURE_LIST misc_textures;
+	TEXTURE_LIST car_textures;
 	int misc;
 	OBJECT_3D_INSTANCE **instances;
 
@@ -273,27 +261,27 @@ void build_application_dynamic_object_lists(void)
 	reset_texture_list(application_car_shadows);
 	for (count = 0; count < number_of_application_car_objects; count++)
 	{
-		car_request.size = get_object_3d_translucent_texture_list(application_car_objects[count].inst3d, application_car_objects[count].inst3d->scene_id,
-			&car_request.count);
-		merge_texture_lists(application_translucent_textures, &car_request);
+		car_textures.textures = get_object_3d_translucent_texture_list(application_car_objects[count].inst3d, application_car_objects[count].inst3d->scene_id,
+			&car_textures.number_of_textures);
+		merge_texture_lists(application_translucent_textures, &car_textures);
 	}
 	for (misc = 0; misc < number_of_application_misc_objects; misc++)
 	{
-		misc_request.size = get_object_3d_opaque_texture_list(application_misc_objects[misc], application_misc_objects[misc]->scene_id,
-			&misc_request.count);
-		merge_texture_lists(application_misc_object_textures, &misc_request);
-		misc_request.size = get_object_3d_translucent_texture_list(application_misc_objects[misc], application_misc_objects[misc]->scene_id,
-			&misc_request.count);
-		merge_texture_lists(application_translucent_textures, &misc_request);
+		misc_textures.textures = get_object_3d_opaque_texture_list(application_misc_objects[misc], application_misc_objects[misc]->scene_id,
+			&misc_textures.number_of_textures);
+		merge_texture_lists(application_misc_object_textures, &misc_textures);
+		misc_textures.textures = get_object_3d_translucent_texture_list(application_misc_objects[misc], application_misc_objects[misc]->scene_id,
+			&misc_textures.number_of_textures);
+		merge_texture_lists(application_translucent_textures, &misc_textures);
 	}
 	track_texture_list_stub_464bb0(application_misc_object_textures);
 	merge_texture_lists(application_translucent_textures, get_track_translucent_texture_list());
 	for (car = 0; car < number_of_application_car_objects; car++)
 	{
-		shadow_request.size = get_object_3d_shadow_texture_list(application_car_objects[car].inst3d, application_car_objects[car].inst3d->scene_id,
-			&shadow_request.count);
-		for (loop = 0; loop < shadow_request.count; loop++)
-			merge_texture_lists(application_car_shadows, &shadow_request);
+		shadow_textures.textures = get_object_3d_shadow_texture_list(application_car_objects[car].inst3d, application_car_objects[car].inst3d->scene_id,
+			&shadow_textures.number_of_textures);
+		for (loop = 0; loop < shadow_textures.number_of_textures; loop++)
+			merge_texture_lists(application_car_shadows, &shadow_textures);
 	}
 	d3dwrap_stub_41e210();
 	width_viewangle = 70.0f;

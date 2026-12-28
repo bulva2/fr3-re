@@ -3,19 +3,7 @@
 
 #include <safemem.h>
 #include <texture.h>
-
-typedef struct
-{
-	int unknown_0;
-	int number_of_textures;
-	int number_of_palettes;
-	int maximum_number_of_textures;
-	int maximum_number_of_palettes;
-	TEXTURE **textures;
-	void **palettes;
-} TEXTURE_LIST;
-
-void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source);
+#include <textlist.h>
 
 // FUNCTION: 0x40ed20
 TEXTURE_LIST *create_texture_list(MEMORY_POOL pool, int maximum_number_of_textures, int maximum_number_of_palettes, int unused)

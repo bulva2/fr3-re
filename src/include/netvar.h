@@ -4,6 +4,15 @@
 
 #include <entity.h>
 
+/* The controls of a car driven on another machine: the last two received, and when. */
+typedef struct
+{
+	float time;
+	float previous_time;
+	float latest[3];						/* throttle, steering, brake */
+	float previous[3];
+} NETWORK_CONTROL;
+
 typedef struct NETWORK_VARIABLE_STRUCT
 {
 	void *data;

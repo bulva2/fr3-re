@@ -7,6 +7,7 @@
 #include <string.h>
 #include <windows.h>
 #include <safestr.h>
+#include <guid.h>
 
 typedef long HRESULT;
 typedef unsigned long ULONG;
@@ -30,14 +31,6 @@ typedef struct
 	DWORD LowPart;
 	DWORD HighPart;
 } ULARGE_INTEGER;
-
-typedef struct
-{
-	DWORD Data1;
-	WORD Data2;
-	WORD Data3;
-	BYTE Data4[8];
-} GUID;
 
 typedef struct
 {

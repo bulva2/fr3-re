@@ -15,24 +15,16 @@
 #include <d3dinfo.h>
 #include <texture.h>
 #include <d3d9.h>
+#include <ui_sys.h>
 
 #define MAX_SCREENS 8192
 #define CUBE_FACES 6
-
-typedef struct
-{
-	float x1;
-	float y1;
-	float x2;
-	float y2;
-} UI_VIEWPORT;
 
 #define D3DCOLOR_ARGB(a, r, g, b) ((unsigned long)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
 
 extern int d3d_device_ready;
 extern int d3d_scene_begun;
 extern int depth_compare_function;
-extern UI_VIEWPORT ui_viewport;
 
 extern int lock_d3d_texture(void *texture, int level, unsigned char **data, int *pitch);
 extern int unlock_d3d_texture(void *texture, int level);

@@ -18,20 +18,6 @@
 #define NUMBER_OF_TRACK_TEXTURE_COUNTERS 8
 #define OBJECT_3D_ID_NUMBER(id) ((unsigned int)(id) >> 16)
 
-struct TEXTURE_LIST
-{
-	int unknown_0;
-	int number_of_textures;
-	int number_of_palettes;
-	int maximum_number_of_textures;
-	int maximum_number_of_palettes;
-	TEXTURE **textures;
-	void **palettes;
-};
-
-extern void reset_texture_list(TEXTURE_LIST *list);
-extern void add_texture_to_texture_list(TEXTURE_LIST *list, TEXTURE *texture);
-extern void merge_texture_lists(TEXTURE_LIST *destination, TEXTURE_LIST *source);
 extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 extern int get_object_3d_number_of_scene_links(object_3d_id_number id);
 extern TRACK_OBJECT_PLACEMENT *get_object_3d_scene_links(object_3d_id_number id);

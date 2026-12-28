@@ -53,7 +53,6 @@
 #define UI_DATA_PLAYER_TWO_CAR 3
 #define CAR_ZOOM_SPEED 55.500023f
 
-extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
 extern void get_gameflow_next_race_setup(void);
 extern int get_gameflow_gameflow_type(void);
 extern int get_last_ui_module_move_type(void);
@@ -186,6 +185,8 @@ extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
 extern void *get_key_c_graphic(void);
 extern void ui_player_two_events(void);
 extern NETWORK_SESSION *get_network_race_session(void);
+
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
 
 // FUNCTION: 0x4a9690
 void initialise_ui_car_screens(void)

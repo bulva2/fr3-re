@@ -18,6 +18,7 @@
 #include <inst3d.h>
 #include <3dobjdb.h>
 #include <3dobjtex.h>
+#include <textlist.h>
 
 #define OBJECT_3D_ID_VALID(id) (((id) & 0xff) != 0xff && ((id) & 0xf00) != 0xf00 && ((id) & 0xf000) != 0xf000 && \
 	((id) & 0xffff0000) != 0xffff0000)
@@ -33,16 +34,6 @@
 #define TEXTURE_DATA_COMPRESSED 2
 
 #define READ_INT(p) ((p) += 4, *(int *)((p) - 4))
-
-/* known members only */
-typedef struct
-{
-	int unknown_0;
-	int number_of_textures;
-	char unknown_8[0xc];
-	TEXTURE **textures;
-
-} TEXTURE_LIST;
 
 int current_object_3d_envmap_width;
 int current_object_3d_envmap_height;

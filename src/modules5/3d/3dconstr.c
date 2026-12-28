@@ -10,6 +10,7 @@
 #include <inst3d.h>
 #include <objectid.h>
 #include <3dobjdb.h>
+#include <3dsubobj.h>
 
 typedef struct
 {
@@ -20,17 +21,6 @@ typedef struct
 
 /* a part of a scene, as loaded */
 /* a part of an instance; one without a name ends after the flags */
-typedef struct
-{
-	void *parent;
-	void *sub_objects;
-	unsigned int visible : 1;
-	unsigned int unknown_8_1 : 3;
-	unsigned int billboard : 1;
-	unsigned int unknown_8_5 : 27;
-	int unknown_c;
-} OBJECT_3D_UNNAMED_SUB_INSTANCE;
-
 typedef struct
 {
 	char unknown_0[0x40];

@@ -29,14 +29,6 @@ typedef struct
 	OBJECT_3D_DATABASE_ENTRY **sub_objects;
 } SUB_OBJECT_TABLE_ENTRY;
 
-/* a part of an instance; one without a name ends after the flags */
-typedef struct
-{
-	void *parent;
-	char *sub_objects;
-	int unknown_8[2];
-} OBJECT_3D_UNNAMED_SUB_INSTANCE;
-
 extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 
 char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, char *memory_ptr, int *unique_indices_mem,

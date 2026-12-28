@@ -10,6 +10,7 @@
 #include <obj3d.h>
 #include <3dobjdb.h>
 #include <3dobjvis.h>
+#include <trackqd.h>
 
 #define MAXIMUM_QUADTREE_SURFACES 128
 #define MAXIMUM_QUADTREE_NODES 2048
@@ -19,22 +20,6 @@
 #define QUADTREE_NO_NODE -1
 
 #define ALIGN_4(p) ((float *)(((unsigned int)(p) + 3) & ~3))
-
-typedef struct
-{
-	OBJECT_3D_SURFACE *surface;
-	float *points;
-	float *normals;
-	unsigned short *indices;
-} QUADTREE_SURFACE;
-
-typedef struct
-{
-	float xmin;
-	float xmax;
-	float zmin;
-	float zmax;
-} QUADTREE_BOUNDS;
 
 /* the tree while it's being built */
 typedef struct BUILD_TRIANGLE
@@ -66,34 +51,6 @@ typedef struct
 	BUILD_NODE nodes[MAXIMUM_QUADTREE_NODES];
 	BUILD_TRIANGLE triangles[MAXIMUM_QUADTREE_TRIANGLES];
 } QUADTREE_BUILD_DATA;
-
-/* the finished tree, one block of memory */
-typedef struct
-{
-	unsigned char surface;
-	unsigned char index;
-	unsigned short *indices;
-} QUADTREE_TRIANGLE;
-
-typedef struct
-{
-	unsigned short number_of_triangles;
-	unsigned short first_triangle;
-	short children[4];
-} QUADTREE_NODE;
-
-typedef struct
-{
-	int number_of_nodes;
-	int number_of_surfaces;
-	int number_of_triangles;
-	int point_size;
-	QUADTREE_SURFACE *surfaces;
-	QUADTREE_TRIANGLE *triangles;
-	QUADTREE_NODE *nodes;
-	QUADTREE_BOUNDS bounds;
-	QUADTREE_NODE root;
-} QUADTREE;
 
 typedef struct
 {
@@ -196,7 +153,7 @@ void build_track_sector_quadtree(QUADTREE_SECTOR *sector)
 		if (current_object_3d_surface->flags.receives_projected_shadows)
 		{
 			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].surface = current_object_3d_surface;
-			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].normals = object_3d_surface_point_diffuse;
+			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].colours = (POINT_COLOUR *)object_3d_surface_point_diffuse;
 			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].points = current_object_3d_surface_points;
 			quadtree_build_data->surfaces[quadtree_build_data->number_of_surfaces].indices = current_object_3d_faces;
 			quadtree_build_data->number_of_surfaces++;

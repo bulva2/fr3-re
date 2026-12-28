@@ -15,6 +15,7 @@
 #include "../../../../database/db_car.h"
 #include <model.h>
 #include <inst3d.h>
+#include <netvar.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -36,15 +37,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_PLAYER,
 	CAR_CONTROL_TYPE_6
 };
-
-/* The controls of a car driven on another machine: the last two received, and when. */
-typedef struct
-{
-	float time;
-	float previous_time;
-	float latest[3];						/* throttle, steering, brake */
-	float previous[3];
-} NETWORK_CONTROL;
 
 extern PHYSICS_DATA car_states[];
 extern float rigid_body_delta_time;					/* the physics time step */
