@@ -8,11 +8,12 @@
 #include <matrix.h>
 #include <inst3d.h>
 #include <3dobjdb.h>
-#include <safemem.h>
 #include <3denvset.h>
 static int sub_object_search_minimum_depth;
 #include <3deffect.h>
 #include <3dsubobj.h>
+#include <matmath.h>
+#include <3dobjdrw.h>
 
 #define MAXIMUM_SUB_OBJECT_INDICES 256
 #define MAXIMUM_SUB_SCENE_DEPTH 32
@@ -28,8 +29,6 @@ typedef struct
 	int number_of_sub_objects;
 	OBJECT_3D_DATABASE_ENTRY **sub_objects;
 } SUB_OBJECT_TABLE_ENTRY;
-
-extern void multiply_3d_matrix_matrix(VIEWPOINT *result, VIEWPOINT *a, VIEWPOINT *b);
 
 char *initialise_scene_quick_sub_object_search(object_3d_id_number scene_id, char *memory_ptr, int *unique_indices_mem,
 	int *total_indices_mem);

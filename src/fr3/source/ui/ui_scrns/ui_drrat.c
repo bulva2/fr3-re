@@ -17,13 +17,13 @@
 #include <db_comp.h>
 #include <gf_funcs.h>
 #include <gd_funcs.h>
+#include <ui_funcs.h>
+#include <competit.h>
+#include <hud.h>
 
 #define MAX_DRIVER_RATING 5
 #define DRRAT_EPSILON 0.0001f
 #define DRRAT_SOUND_EFFECT 0xf
-
-extern void initialise_race_screen(UI_OBJECT *obj, int a, int b);
-extern void start_screen_back_animation(UI_OBJECT *obj, int a);
 
 void initialise_ui_drrat_screens(void);
 UI_OBJECT *get_ui_drrat_screen(void);
@@ -79,7 +79,6 @@ UI_OBJECT *ui_drrat_mid_bar;
 float drrat_get_rating_bar_percentage(void);
 void drrat_back_function(void);
 void drrat_set_ranking_text(void);
-extern void update_competition_results(void);
 
 // FUNCTION: 0x4d0120
 void initialise_ui_drrat_screens(void)

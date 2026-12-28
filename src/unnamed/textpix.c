@@ -7,6 +7,10 @@
 #include <d3dvert.h>
 #include <screens.h>
 #include <dynvert.h>
+#include <d3dflush.h>
+#include <textsys.h>
+#include <fog.h>
+#include <obj3d.h>
 
 typedef struct
 {
@@ -51,10 +55,6 @@ enum
 	D3DFMT_DXT4 = 0x34545844,
 	D3DFMT_DXT5 = 0x35545844
 };
-
-extern int texture_formats[11];
-extern RGB_COLOUR fog_specular_colour;
-extern void add_point_indices(int number_of_vertices, D3D_VERTEX *vertices);
 
 void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigned int alpha);
 void set_palette_texture(PIXEL_TEXTURE *texture);

@@ -19,6 +19,10 @@
 #include <appnet.h>
 #include <ui_funcs.h>
 #include <ui_msgbx.h>
+#include <netmat.h>
+#include <carbase.h>
+#include <trkbase.h>
+#include <screen.h>
 
 #define NUM_SEARCH_OPTIONS 6
 #define SEARCH_OPTION_TRACK_TYPE 1
@@ -28,11 +32,6 @@
 #define SEARCH_OPTION_START 5
 
 #define NUM_SEARCH_CAR_TYPES 6
-
-extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
-extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern LINKED_LIST *get_car_database(void);
-extern LINKED_LIST *get_track_database(void);
 
 void initialise_ui_net_search_options_screens(void);
 void net_search_options_screen_notify_function(UI_OBJECT *obj, int arg);

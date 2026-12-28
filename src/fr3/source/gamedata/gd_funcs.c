@@ -31,6 +31,9 @@
 #include <netrac.h>
 #include <carbase.h>
 #include <langbase.h>
+#include <unlkinit.h>
+#include <compbase.h>
+#include <appnet.h>
 
 #define GAME_POOL_GAME_DATA 0x35
 #define NUM_ONLINE_RANKING_LEVELS 8
@@ -48,9 +51,6 @@ typedef struct ONLINE_STANDING_STRUCT
 	int position;
 	int pad;
 } ONLINE_STANDING;
-
-extern void add_unlocking_list_to_save_list(void);
-extern int get_number_of_competitions(void);
 
 int game_data_initialised = 0;
 

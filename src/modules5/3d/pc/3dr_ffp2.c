@@ -16,6 +16,10 @@
 #include <vshader.h>
 #include <3dobjdrw.h>
 #include <3dobjvb.h>
+#include <d3dstate.h>
+#include <d3dlight.h>
+#include <fog.h>
+#include <colour.h>
 
 #define NO_TEXTURE 0xffff
 #define SOLID_ALPHA 0.99f
@@ -32,9 +36,6 @@
 #define SHADER_CONSTANTS_TEXTURE_MATRIX 24
 
 extern int object_3d_specular_enabled;
-extern float fog_end;
-extern RGB_COLOUR fog_colour;
-extern float fog_minimum;
 extern VECTOR vertex_shader_constants[];
 extern OBJECT_3D_ENVIRONMENT_LIGHT object_3d_environment_light;
 extern VIEWPOINT projector_projection_matrix;
@@ -61,13 +62,6 @@ extern TEXTURE *textsys_state_11;
 extern int environment_maps_allowed;
 extern TEXTURE *current_object_3d_specular_texture;
 extern TEXTURE *vb_specular_texture;
-extern RGB_COLOUR sys_col_black;
-
-extern void set_d3d_pipeline_type(int a);
-extern void set_d3d_emissive_material(RGB_COLOUR emissive);
-extern void set_d3d_material(RGB_COLOUR diffuse, RGB_COLOUR specular);
-extern void set_d3d_light(VECTOR *ambient, VECTOR *diffuse, VECTOR *direction);
-extern void set_d3d_render_state_without_flush(int state, unsigned long value);
 
 GEOMETRY_SLOT *fading_slots;
 GEOMETRY_SLOT *translucent_objects;
@@ -82,9 +76,6 @@ TEXTURE_GROUP_TABLE translucent_table;
 TEXTURE_GROUP_TABLE skinned_translucent_table;
 TEXTURE_GROUP_TABLE translucent_reflection_table;
 
-extern void set_d3d_texture_without_flush(int stage, TEXTURE *texture);
-extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned long value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 void ffp2_render_prelit_buffered_surface_list(GEOMETRY_SURFACE *surface);
 void ffp2_render_prelit_third_texture_buffered_surface_list(GEOMETRY_SURFACE *surface);
 void ffp2_render_prelit_specular_buffered_surface_list(GEOMETRY_SURFACE *surface);

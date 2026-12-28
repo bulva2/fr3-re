@@ -20,6 +20,10 @@
 #include <3dobjid.h>
 #include <d3dflush.h>
 #include <screens.h>
+#include <d3dstate.h>
+#include <d3dlight.h>
+#include <fog.h>
+#include <vecmath.h>
 
 #define PI 3.14159265358979323846
 #define RAD(angle) ((angle) * PI / 180.0)
@@ -60,17 +64,11 @@ typedef struct
 
 } OBJECT_3D_INSTANCE_LIGHT;
 
-extern float fog_end;
-extern float fog_minimum;
 extern VECTOR vertex_shader_constants[];
 extern VECTOR ambient_3d_light[];				/* a LIGHT_3D_SOURCE (3dlight.c): direction, position, colour */
 extern OBJECT_3D_LIGHT *current_3d_lights;
 extern float reflection_blend_table[256];
 extern float object_3d_fade;
-extern void set_d3d_material(RGB_COLOUR colour, RGB_COLOUR emissive);
-extern void set_d3d_render_state_without_flush(int state, int value);
-extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
-extern void set_d3d_light(VECTOR *colour, VECTOR *offset, VECTOR *direction);
 
 /* What the renderers (3ddraw.c, 3dr_*.c) share about the object and the surface being drawn. current_object_3d_surface_points and its
    normals, texture, shadow and dark texture lists, relative_position, intensity, texture, surface and the shadow and dark textures are FR2's
