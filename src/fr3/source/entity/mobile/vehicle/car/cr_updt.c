@@ -34,7 +34,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define RANDOM_NUMBER() (game_seed = game_seed * 1103515245 + 12345, (game_seed >> 16) & 0x7fff)
 #define RANDOM_FLOAT() ((float)RANDOM_NUMBER() / 32767.0f)
-#define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
+#define CAR_STATE_PTR(id) ((id) > -1 ? &physics_input_data[id] : NULL)
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define CAR_CONTROL_DATA(en) ((CAR_MODEL *)CAR_DATA(en)->car_model)
 
@@ -50,7 +50,7 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_6
 };
 
-extern PHYSICS_DATA car_states[];
+extern PHYSICS_DATA physics_input_data[];
 extern float rigid_body_delta_time;					/* the physics time step */
 extern int game_seed;						/* the seed of a second random number generator, see random.h */
 

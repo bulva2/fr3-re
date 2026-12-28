@@ -46,7 +46,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define RANDOM_NUMBER() (game_random_number_seed = game_random_number_seed * 1103515245 + 12345, (game_random_number_seed >> 16) & 0x7fff)
-#define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
+#define CAR_STATE_PTR(id) ((id) > -1 ? &physics_input_data[id] : NULL)
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
 #define CAR_DATABASE_DATA(en) CAR_DATA(en)->car_data
@@ -70,7 +70,7 @@ typedef struct
 	float roll;
 } OBJECT_3D_LOCATOR;
 
-extern PHYSICS_DATA car_states[];
+extern PHYSICS_DATA physics_input_data[];
 extern char *car_wheel_names[];
 extern char *car_hub_names[];
 extern char *car_suspension_names[];

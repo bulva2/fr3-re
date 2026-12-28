@@ -36,7 +36,7 @@
 #define CONTROLS_POOL 0x17
 #define CAR_CONTROL_TYPE_PLAYER 5
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-#define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
+#define CAR_STATE_PTR(id) ((id) > -1 ? &physics_input_data[id] : NULL)
 
 typedef enum
 {
@@ -93,7 +93,7 @@ typedef struct
 	CONTROL_BINDING bindings[NUM_USER_DEFINED_BINDINGS];
 } USER_DEFINED_CONTROLS;
 
-extern PHYSICS_DATA car_states[];
+extern PHYSICS_DATA physics_input_data[];
 
 void initialise_application_control_mappings(void);
 void add_control_binding(int mapping, int action, CONTROL_TYPE control_type, int control_item_index, int key);

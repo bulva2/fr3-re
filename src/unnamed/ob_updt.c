@@ -45,7 +45,7 @@ typedef struct
 } PHYSICS_OBJECT;
 
 extern float game_delta_time;
-extern PHYSICS_OBJECT car_states[];
+extern PHYSICS_OBJECT physics_input_data[];
 
 void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 
@@ -82,7 +82,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 			if (!(((PHYSICS_CUBE *)raw->physics_object)->index > -1))
 				object = 0;
 			else
-				object = &car_states[((PHYSICS_CUBE *)raw->physics_object)->index];
+				object = &physics_input_data[((PHYSICS_CUBE *)raw->physics_object)->index];
 			cube = (PHYSICS_CUBE *)raw->physics_object;
 			pos.x = cube->position->x;
 			pos.y = cube->position->y;

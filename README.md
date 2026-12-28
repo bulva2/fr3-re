@@ -4,8 +4,7 @@
 
 **A byte-exact decompilation of *Ford Racing 3* (Razorworks / Empire Interactive, 2004) for Windows.**
 
-C source that, built with the original Watcom C/C++ 11.0c compiler, produces a `fr3.exe` identical to the Czech retail game, byte for byte.
-The international version is in progress.
+C source that, built with the original Watcom C/C++ 11.0c compiler, produces a `fr3.exe` identical to the retail game, byte for byte: the Czech version or the international one.
 
 </div>
 
@@ -16,7 +15,7 @@ The international version is in progress.
 | Version | State |
 | --- | --- |
 | **Czech**, Dec 20 2004 | Done: all 6,792 game functions match, and the linked exe is identical. |
-| **International**, Oct 6 2004 (also on Steam) | Started: it is built from the same source, and most functions already match. What differs between the two isn't in the source yet. |
+| **International**, Oct 6 2004 (also on Steam) | Done: all 6,783 game functions match, and the linked exe is identical. The files that differ have a copy of their own in `src/int/`. |
 
 The chart shows the Czech version. Each square is one object file of the original link, in link order; `tools/progress.py` redraws it
 on every commit. A few functions match, but how their source was really written is a guess: [docs/uncertain-matches.md](docs/uncertain-matches.md).
@@ -25,9 +24,7 @@ on every commit. A few functions match, but how their source was really written 
 
 <img src="docs/progress/int.svg" width="100%" alt="Progress of the files that differ in the international version">
 
-Only the files that differ from the Czech version are listed; all others are right as they are. "To fix" counts the functions whose own code
-differs or that the international version doesn't have. The other functions that don't match yet were only moved by one of those, or use a variable or string that sits elsewhere.
-A finished file stays in the list. The data is in [`docs/int/files.csv`](docs/int/files.csv), written by `python tools/match.py --int`.
+Only the files that differ from the Czech version are listed; all others are the same in both. The data is in [`docs/int/files.csv`](docs/int/files.csv), written by `python tools/match.py --int`.
 
 ## Motivation 💗
 Ford Racing 3 was the first PC game that I have ever played. I loved it very much and spent more time on it than I should have during my childhood.
@@ -117,7 +114,7 @@ types, prototypes and names of our sources, then run `tools/binja_import.py` ins
 ## Building the game
 
 On Windows, `build.bat` compiles and links everything into `build\fr3.exe`: see [BUILDING.md](BUILDING.md).
-`python tools/build.py --int` builds the international version into `build\int\fr3.exe`; it links, but isn't identical yet.
+`python tools/build.py --int` builds the international version into `build\int\fr3.exe`; it is identical to the original too.
 
 ## Workflow
 

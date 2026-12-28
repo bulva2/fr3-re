@@ -9601,9 +9601,9 @@ address,name,kind,first seen
 0x008ecf64,_current_language,data,src\fr3\source\misc\translat.c
 0x008ecf70,_physics_vehicle_base_damping,data,src\fr3\source\physics\physics.c
 0x008ecf80,_rigid_body_list,data,src\fr3\source\physics\physics.c
-0x008ecfa8,_car_states,data,src\fr3\source\controls\controls.c
-0x008f2080,_physics_vehicle_max_damping,data,src\fr3\source\physics\physics.c
-0x008f2090,_physics_vehicle_min_damping,data,src\fr3\source\physics\physics.c
+0x008ecfa8,_physics_input_data,data,src\fr3\source\controls\controls.c
+0x008f2080,_physics_max_damping,data,src\fr3\source\physics\physics.c
+0x008f2090,_physics_min_damping,data,src\fr3\source\physics\physics.c
 0x008f20a0,_physics_system_state,data,src\fr3\source\physics\physics.c
 0x008f20b0,_texture_surface_types,data,src\fr3\source\app3d\wheeleff.c
 0x008f24b0,_data_location,data,src\fr3\source\physics\phy_dbg.c

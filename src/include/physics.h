@@ -189,7 +189,7 @@ typedef struct
 
 typedef struct RIGID_BODY_STRUCT
 {
-	signed char id;								/* 0x00, index into car_states */
+	signed char id;								/* 0x00, index into physics_input_data */
 	unsigned char type;							/* 0x01, RIGID_BODY_TYPE */
 	unsigned char active_flag;					/* 0x02 */
 	unsigned char collision_flag;						/* 0x03, 0: other bodies go through it */
@@ -242,11 +242,7 @@ struct DATABASE_TYRE_STRUCT;
 struct PHYSICS_POINT_MASS_STRUCT;
 struct COLLISION_SPHERE_STRUCT;
 
-/* how much a car's rotation is damped, at rest and at physics_max_damping_speed; declared up here for the order of physics.c's globals */
-extern VECTOR physics_vehicle_max_damping;
-extern VECTOR physics_vehicle_min_damping;
-
-/* What the physics needs to know about a body and the game reads back, one for every id (FR2's physics_input_data). */
+/* What the physics needs to know about a body and the game reads back, one for every id. */
 typedef struct
 {
 	VECTOR slip_stream_wind;					/* 0x000 */
@@ -297,15 +293,17 @@ typedef struct
 	unsigned char valid_data_flag;							/* 0x31a */
 } PHYSICS_DATA;									/* 0x31c */
 
-#define PHYSICS_DATA_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
+#define PHYSICS_DATA_PTR(id) ((id) > -1 ? &physics_input_data[id] : NULL)
 
+extern VECTOR physics_max_damping;					/* how much a car's rotation is damped at physics_max_damping_speed */
+extern VECTOR physics_min_damping;					/* and at rest */
 extern char *gameplay_modification_type_names[];
 extern char *physics_system_state_names[];
 extern int rigid_body_simulation_frequency;							/* steps a second */
 extern float rigid_body_delta_time;						/* the length of a step */
 extern float one_over_rigid_body_delta_time;						/* and its reciprocal */
 extern float physics_air_density;						/* air density */
-extern PHYSICS_DATA car_states[MAX_RIGID_BODIES];
+extern PHYSICS_DATA physics_input_data[MAX_RIGID_BODIES];
 
 extern void initialise_rigid_body_system(void);
 extern void deinitialise_rigid_body_system(void);

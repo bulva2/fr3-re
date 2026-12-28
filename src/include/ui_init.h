@@ -11,10 +11,10 @@ extern int ui_back_sound_effect;
 extern int ui_select_sound_effect; /* 9 for the next selection to sound like an error */
 extern char *ui_module_type_names[];
 
+extern RGB_COLOUR ui_black_colour;
 extern RGB_COLOUR ui_text_colour;
 extern RGB_COLOUR ui_highlighted_text_colour_cycle_to;
 extern RGB_COLOUR ui_disabled_colour;
-extern RGB_COLOUR ui_black_colour;
 extern RGB_COLOUR ui_red_text_colour;
 extern RGB_COLOUR ui_grey_button_text_colour;
 extern RGB_COLOUR ui_highlighted_text_colour;

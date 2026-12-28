@@ -167,6 +167,7 @@ extern DESTROY_ENTITY_FUNCTION fn_destroy_entity[NUM_ENTITY_TYPES];
 extern DESTROY_ENTITY_FUNCTION fn_destroy_entity_family[NUM_ENTITY_TYPES];
 extern DESTROY_ENTITY_FUNCTION fn_kill_entity[NUM_ENTITY_TYPES];
 extern UPDATE_ENTITY_FUNCTION fn_update_entity[NUM_ENTITY_TYPES];
+extern SET_LIST_ENTITY_FUNCTION fn_set_entity_first_child[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
 extern GET_LIST_ROOT_FUNCTION fn_get_entity_root_data[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
 extern SET_LIST_ENTITY_FUNCTION fn_set_entity_child_succ[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
 extern GET_LIST_ENTITY_FUNCTION fn_get_entity_first_child[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
@@ -175,7 +176,6 @@ extern GET_LIST_ENTITY_FUNCTION fn_get_entity_child_succ[NUM_ENTITY_TYPES][NUM_L
 extern GET_LIST_ENTITY_FUNCTION fn_get_entity_child_pred[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
 extern GET_LIST_ENTITY_FUNCTION fn_get_entity_parent[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
 extern GET_LIST_LINK_FUNCTION fn_get_entity_link_data[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
-extern SET_LIST_ENTITY_FUNCTION fn_set_entity_first_child[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
 extern SET_LIST_ENTITY_FUNCTION fn_set_entity_parent[NUM_ENTITY_TYPES][NUM_LIST_TYPES];
 
 /* the entity system (0x4ed5d0-0x4ee8c0), FR2 names */

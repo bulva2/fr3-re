@@ -231,7 +231,8 @@ All 6,792 functions match. What is left is to verify the forms listed in docs/un
 
 Found while writing these files, not applied yet:
 
-- `car_states` is FR2's `physics_input_data`; with that name the globals of physics.c should fall into order without the two early externs in physics.h. model.c's `CAR_STATE` is the same struct as physics.h's `PHYSICS_DATA` (+0x228 is the interpolant).
+- hud.c: six of its globals have other names in `src/int/`, so at least those (and probably some neighbours) aren't the original's. See "The international exe tests our names" in docs/matching-lessons.md.
+- model.c's `CAR_STATE` is the same struct as physics.h's `PHYSICS_DATA` (+0x228 is the interpolant).
 - phy_coll.h and physics.h each have their own version of the rigid body structs, with the same offsets. They belong into one header.
 - `SURFACE_STRUCT.drag` (+0x10) is used as the surface's friction, `surface_ai_grip_modifier` (+0x20) as TIR's `surface_sink_factor`.
 - `TYRE_SOUND_INFO.volume` (car_parts.h) is a frequency. `CAR_ENTITY.data_dc` is the flywheel's rpm, `data_d8` the car's maximum speed.

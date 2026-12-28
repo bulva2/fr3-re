@@ -57,7 +57,8 @@ FR2 is closer to FR3, so its names and types come first. TIR adds two things: re
 The Dec 20 2004 build: the newest code and no DRM. It ships every language, selected at runtime. The Oct 6 2004 build
 (international, md5 `bc31685b0aced81dc68c23de45036ba6`, the same file on Steam) is the secondary target: `match.py --int` and `build.py --int`
 compare with `ghidra/fr3_int.exe` and use the files in `src/int/` in place of the ones with the same path in `src/`. `python tools/versionmap.py` finds the Czech functions
-in it and writes the tables in `docs/int/`. `docs/int/files.csv` lists the files that differ and which are still open.
+in it and writes the tables in `docs/int/`. `docs/int/files.csv` lists the files that differ.
+Both linked exes are identical to their originals (the international one since Dec 28 2026).
 
 ## Running the target (Windows 11)
 

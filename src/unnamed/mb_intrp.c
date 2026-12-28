@@ -81,7 +81,7 @@ void update_mobile_interpolant_and_vertex(ENTITY *en)
 	((MOBILE_ENTITY *)en->data)->current_vertex = next_vertex;
 	if (((MOBILE_ENTITY *)en->data)->physics_id > -1)
 	{
-		object = &car_states[((MOBILE_ENTITY *)en->data)->physics_id];
+		object = &physics_input_data[((MOBILE_ENTITY *)en->data)->physics_id];
 		if (object)
 		{
 			object->interpolant = interpolant;

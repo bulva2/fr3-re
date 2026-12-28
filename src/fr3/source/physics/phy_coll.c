@@ -62,7 +62,7 @@
 #define VECTOR_SCALE_ADD(r, a, s, b) (r).x = (a).x * (s) + (b).x, (r).y = (a).y * (s) + (b).y, (r).z = (a).z * (s) + (b).z, (r).w = (a).w * (s) + (b).w
 #define OBJECT_3D_ID_NUMBERS_EQUAL(a, b) OBJECT_3D_IDS_EQUAL(*(OBJECT_3D_ID_BITS *)&(a), *(OBJECT_3D_ID_BITS *)&(b))
 #define SETUP(pair, axle) (((float *)&(pair))[axle])		/* 1: the front axle, 2: the rear one */
-#define RB_DATA_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
+#define RB_DATA_PTR(id) ((id) > -1 ? &physics_input_data[id] : NULL)
 
 /* What the bodies need to know besides their physics, one for every body; known members only. */
 typedef struct
@@ -124,7 +124,7 @@ typedef struct
 	float one_over_length;
 } COLLISION_LINE;
 
-extern CAR_STATE car_states[];
+extern CAR_STATE physics_input_data[];
 extern float rigid_body_delta_time;							/* the physics time step */
 extern float one_over_rigid_body_delta_time;							/* 1 / the time step */
 

@@ -153,9 +153,9 @@ float physics_spring_stop_tolerance = 0.035f;
 
 VECTOR physics_vehicle_base_damping;
 LINKED_LIST *rigid_body_list[NUMBER_OF_RIGID_BODY_LISTS];
-PHYSICS_DATA car_states[MAX_RIGID_BODIES];		/* physics_input_data */
-VECTOR physics_vehicle_max_damping;
-VECTOR physics_vehicle_min_damping;
+PHYSICS_DATA physics_input_data[MAX_RIGID_BODIES];
+VECTOR physics_max_damping;
+VECTOR physics_min_damping;
 PHYSICS_SYSTEM_STATE physics_system_state;
 
 /* The last step of the Runge-Kutta integration: the weighted average of the four slopes. */
@@ -208,14 +208,14 @@ void initialise_rigid_body_system(void)
 	set_rigid_body_delta_time(1.0f / rigid_body_simulation_frequency);
 	initialise_physics_collision_system();
 	initialise_physics_constraints();
-	physics_vehicle_min_damping.x = 0.85f;
-	physics_vehicle_min_damping.y = 1.5f;
-	physics_vehicle_min_damping.z = 1.25f;
-	physics_vehicle_min_damping.w = 0.0f;
-	physics_vehicle_max_damping.x = 1.75f;
-	physics_vehicle_max_damping.y = 3.1f;
-	physics_vehicle_max_damping.z = 2.75f;
-	physics_vehicle_max_damping.w = 0.0f;
+	physics_min_damping.x = 0.85f;
+	physics_min_damping.y = 1.5f;
+	physics_min_damping.z = 1.25f;
+	physics_min_damping.w = 0.0f;
+	physics_max_damping.x = 1.75f;
+	physics_max_damping.y = 3.1f;
+	physics_max_damping.z = 2.75f;
+	physics_max_damping.w = 0.0f;
 	physics_vehicle_base_damping.x = 1.0f;
 	physics_vehicle_base_damping.y = 1.0f;
 	physics_vehicle_base_damping.z = 1.0f;
@@ -294,12 +294,12 @@ void pre_iterate_physics(void)
 	for (physics_loop = 0; physics_loop < NUMBER_OF_CAR_BODIES; physics_loop++)
 	{
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
-			wheel_position[wheel_loop] = car_states[physics_loop].wheel_height[wheel_loop];
+			wheel_position[wheel_loop] = physics_input_data[physics_loop].wheel_height[wheel_loop];
 
 		clear_physics_input_data(physics_loop, 0);
 
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
-			car_states[physics_loop].wheel_height[wheel_loop] = wheel_position[wheel_loop];
+			physics_input_data[physics_loop].wheel_height[wheel_loop] = wheel_position[wheel_loop];
 	}
 
 	set_physics_system_state(PHYSICS_SYSTEM_STATE_RUNNING);
@@ -421,7 +421,7 @@ RIGID_BODY *create_rigid_body(char *name, ENTITY *en, int type, int index, objec
 			int depth_loop;
 
 			material_data = get_database_material_data("METAL");
-			VECTOR_COPY(new_rb->physics_angular_damping, physics_vehicle_min_damping);
+			VECTOR_COPY(new_rb->physics_angular_damping, physics_min_damping);
 			new_rb->physics_linear_damping = 0.02f;
 			new_rb->body_data = safe_malloc_aligned_memory(get_game_memory_pool(PHYSICS_POOL), sizeof(BODY_DATA), 0);
 			memset(new_rb->body_data, 0, sizeof(BODY_DATA));
@@ -675,46 +675,46 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
 			else
 				body = get_database_body_data("CONE");
-			if (!car_states[rb->id].point_mass_list)
-				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
-			if (!car_states[rb->id].collision_sphere_list)
-				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
+			if (!physics_input_data[rb->id].point_mass_list)
+				physics_input_data[rb->id].point_mass_list = get_database_body_point_mass_list(body);
+			if (!physics_input_data[rb->id].collision_sphere_list)
+				physics_input_data[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_CUBE:
 			if (en)
 				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
 			else
 				body = get_database_body_data("CUBE");
-			if (!car_states[rb->id].point_mass_list)
-				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
-			if (!car_states[rb->id].collision_sphere_list)
-				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
+			if (!physics_input_data[rb->id].point_mass_list)
+				physics_input_data[rb->id].point_mass_list = get_database_body_point_mass_list(body);
+			if (!physics_input_data[rb->id].collision_sphere_list)
+				physics_input_data[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_CYLINDER:
 			if (en)
 				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
 			else
 				body = get_database_body_data("CYLINDER");
-			if (!car_states[rb->id].point_mass_list)
-				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
-			if (!car_states[rb->id].collision_sphere_list)
-				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
+			if (!physics_input_data[rb->id].point_mass_list)
+				physics_input_data[rb->id].point_mass_list = get_database_body_point_mass_list(body);
+			if (!physics_input_data[rb->id].collision_sphere_list)
+				physics_input_data[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_SPHERE:
 			if (en)
 				body = (DATABASE_BODY *)((OBSTACLE_ENTITY *)en->data)->body;
 			else
 				body = get_database_body_data("SPHERE");
-			if (!car_states[rb->id].point_mass_list)
-				car_states[rb->id].point_mass_list = get_database_body_point_mass_list(body);
-			if (!car_states[rb->id].collision_sphere_list)
-				car_states[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
+			if (!physics_input_data[rb->id].point_mass_list)
+				physics_input_data[rb->id].point_mass_list = get_database_body_point_mass_list(body);
+			if (!physics_input_data[rb->id].collision_sphere_list)
+				physics_input_data[rb->id].collision_sphere_list = get_database_body_collision_sphere_list(body);
 			break;
 		case RIGID_BODY_TYPE_CAR:
 			break;
 	}
 
-	calculate_centre_of_mass_and_inertia_tensor(rb, car_states[rb->id].point_mass_list, en);
+	calculate_centre_of_mass_and_inertia_tensor(rb, physics_input_data[rb->id].point_mass_list, en);
 	switch (rb->type)
 	{
 		case RIGID_BODY_TYPE_CONE:
@@ -772,7 +772,7 @@ void initialise_rigid_body(RIGID_BODY *rb, ENTITY *en, object_3d_id_number objec
 			break;
 		case RIGID_BODY_TYPE_CAR:
 		default:
-			VECTOR_COPY(rb->physics_angular_damping, physics_vehicle_min_damping);
+			VECTOR_COPY(rb->physics_angular_damping, physics_min_damping);
 			memset(rb->body_data->torque, 0, sizeof(rb->body_data->torque));
 			memset(rb->body_data->linear_force, 0, sizeof(rb->body_data->linear_force));
 			memset(rb->body_data->velocity_cm, 0, sizeof(rb->body_data->velocity_cm));
@@ -1176,7 +1176,7 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	int axel_type;
 	DATABASE_SETUP *car_setup_data;
 
-	memset(&car_states[physics_id], 0, sizeof(PHYSICS_DATA));
+	memset(&physics_input_data[physics_id], 0, sizeof(PHYSICS_DATA));
 	driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	player_id = ((DRIVER_ENTITY *)driver_en->data)->player_index;
 	car_data = ((CAR_ENTITY *)car_en->data)->car_data;
@@ -1187,50 +1187,50 @@ void set_physics_input_data(ENTITY *car_en, int physics_id)
 	engine_data = car_data->engine;
 	gearbox_data = car_data->gearbox;
 	material_data = get_database_material_data("METAL");
-	car_states[physics_id].race_state = 1;
-	car_states[physics_id].valid_data_flag = 1;
-	car_states[physics_id].control_type = ((CAR_ENTITY *)car_en->data)->control_type;
-	if (car_states[physics_id].control_type == CONTROL_TYPE_PLAYER)
-		car_states[physics_id].controller = player_id;
+	physics_input_data[physics_id].race_state = 1;
+	physics_input_data[physics_id].valid_data_flag = 1;
+	physics_input_data[physics_id].control_type = ((CAR_ENTITY *)car_en->data)->control_type;
+	if (physics_input_data[physics_id].control_type == CONTROL_TYPE_PLAYER)
+		physics_input_data[physics_id].controller = player_id;
 	else
-		car_states[physics_id].controller = 0;
-	car_states[physics_id].object_id = ((CAR_ENTITY *)car_en->data)->object_id;
-	car_states[physics_id].events[PHYSICS_EVENT_BACKFIRE] = 0;
-	car_states[physics_id].team_index = 0;
-	car_states[physics_id].current_vertex = 0;
-	car_states[physics_id].gear = 2;
+		physics_input_data[physics_id].controller = 0;
+	physics_input_data[physics_id].object_id = ((CAR_ENTITY *)car_en->data)->object_id;
+	physics_input_data[physics_id].events[PHYSICS_EVENT_BACKFIRE] = 0;
+	physics_input_data[physics_id].team_index = 0;
+	physics_input_data[physics_id].current_vertex = 0;
+	physics_input_data[physics_id].gear = 2;
 
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
-		car_states[physics_id].skid_status[wheel_loop] = 0;
+		physics_input_data[physics_id].skid_status[wheel_loop] = 0;
 
-	car_states[physics_id].interpolant = 0.0f;
-	car_states[physics_id].total_interpolant = 0.0f;
-	car_states[physics_id].flywheel_rpm = 1500.0f;
-	car_states[physics_id].track_length = 1000.0f;
-	car_states[physics_id].speed = 0.0f;
-	car_states[physics_id].max_speed = 100.0f;
-	car_states[physics_id].average_speed = 100.0f;
-	car_states[physics_id].slip_stream_wind.x = 0.0f;
-	car_states[physics_id].slip_stream_wind.y = 0.0f;
-	car_states[physics_id].slip_stream_wind.z = 0.0f;
-	car_states[physics_id].slip_stream_wind.w = 0.0f;
-	car_states[physics_id].car_data = car_data;
-	car_states[physics_id].car_setup_data = car_setup_data;
-	car_states[physics_id].control_data = control_data;
-	car_states[physics_id].body_data = body_data;
-	car_states[physics_id].gearbox_data = gearbox_data;
-	car_states[physics_id].engine_data = engine_data;
-	car_states[physics_id].brake_data = brake_data;
-	car_states[physics_id].material_data = material_data;
+	physics_input_data[physics_id].interpolant = 0.0f;
+	physics_input_data[physics_id].total_interpolant = 0.0f;
+	physics_input_data[physics_id].flywheel_rpm = 1500.0f;
+	physics_input_data[physics_id].track_length = 1000.0f;
+	physics_input_data[physics_id].speed = 0.0f;
+	physics_input_data[physics_id].max_speed = 100.0f;
+	physics_input_data[physics_id].average_speed = 100.0f;
+	physics_input_data[physics_id].slip_stream_wind.x = 0.0f;
+	physics_input_data[physics_id].slip_stream_wind.y = 0.0f;
+	physics_input_data[physics_id].slip_stream_wind.z = 0.0f;
+	physics_input_data[physics_id].slip_stream_wind.w = 0.0f;
+	physics_input_data[physics_id].car_data = car_data;
+	physics_input_data[physics_id].car_setup_data = car_setup_data;
+	physics_input_data[physics_id].control_data = control_data;
+	physics_input_data[physics_id].body_data = body_data;
+	physics_input_data[physics_id].gearbox_data = gearbox_data;
+	physics_input_data[physics_id].engine_data = engine_data;
+	physics_input_data[physics_id].brake_data = brake_data;
+	physics_input_data[physics_id].material_data = material_data;
 
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
 		axel_type = AXEL_TYPE(wheel_loop);
-		car_states[physics_id].tyre_data[wheel_loop] = ((CAR_ENTITY *)car_en->data)->car_data->tyre[axel_type];
+		physics_input_data[physics_id].tyre_data[wheel_loop] = ((CAR_ENTITY *)car_en->data)->car_data->tyre[axel_type];
 	}
 
-	car_states[physics_id].point_mass_list = get_database_body_point_mass_list(body_data);
-	car_states[physics_id].collision_sphere_list = get_database_body_collision_sphere_list(body_data);
+	physics_input_data[physics_id].point_mass_list = get_database_body_point_mass_list(body_data);
+	physics_input_data[physics_id].collision_sphere_list = get_database_body_collision_sphere_list(body_data);
 }
 
 // FUNCTION: 0x4fdcf0
@@ -1240,52 +1240,52 @@ void clear_physics_input_data(int physics_id, int full_clear)
 
 	if (full_clear)
 	{
-		car_states[physics_id].controller = 0;
-		car_states[physics_id].object_id = 0;
-		car_states[physics_id].rb = NULL;
-		car_states[physics_id].car_setup_data = NULL;
-		car_states[physics_id].car_data = NULL;
-		car_states[physics_id].control_data = NULL;
-		car_states[physics_id].gearbox_data = NULL;
-		car_states[physics_id].engine_data = NULL;
-		car_states[physics_id].brake_data = NULL;
-		car_states[physics_id].valid_data_flag = 0;
-		car_states[physics_id].body_data = NULL;
-		car_states[physics_id].object_id = INVALID_OBJECT_3D_ID;
-		car_states[physics_id].control_type = 1;
-		car_states[physics_id].point_mass_list = NULL;
-		car_states[physics_id].collision_sphere_list = NULL;
+		physics_input_data[physics_id].controller = 0;
+		physics_input_data[physics_id].object_id = 0;
+		physics_input_data[physics_id].rb = NULL;
+		physics_input_data[physics_id].car_setup_data = NULL;
+		physics_input_data[physics_id].car_data = NULL;
+		physics_input_data[physics_id].control_data = NULL;
+		physics_input_data[physics_id].gearbox_data = NULL;
+		physics_input_data[physics_id].engine_data = NULL;
+		physics_input_data[physics_id].brake_data = NULL;
+		physics_input_data[physics_id].valid_data_flag = 0;
+		physics_input_data[physics_id].body_data = NULL;
+		physics_input_data[physics_id].object_id = INVALID_OBJECT_3D_ID;
+		physics_input_data[physics_id].control_type = 1;
+		physics_input_data[physics_id].point_mass_list = NULL;
+		physics_input_data[physics_id].collision_sphere_list = NULL;
 
 		for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
-			car_states[physics_id].tyre_data[wheel_loop] = NULL;
+			physics_input_data[physics_id].tyre_data[wheel_loop] = NULL;
 	}
-	car_states[physics_id].race_state = 1;
-	car_states[physics_id].events[PHYSICS_EVENT_BACKFIRE] = 0;
-	car_states[physics_id].team_index = 0;
-	car_states[physics_id].current_vertex = 0;
-	car_states[physics_id].gear = 2;
+	physics_input_data[physics_id].race_state = 1;
+	physics_input_data[physics_id].events[PHYSICS_EVENT_BACKFIRE] = 0;
+	physics_input_data[physics_id].team_index = 0;
+	physics_input_data[physics_id].current_vertex = 0;
+	physics_input_data[physics_id].gear = 2;
 
 	for (wheel_loop = 0; wheel_loop < NUMBER_OF_WHEELS; wheel_loop++)
 	{
-		car_states[physics_id].skid_status[wheel_loop] = 0;
-		car_states[physics_id].wheel_height[wheel_loop] = 0.0f;
-		car_states[physics_id].wheel_heading[wheel_loop] = 0.0f;
-		car_states[physics_id].wheel_camber[wheel_loop] = 0.0f;
-		car_states[physics_id].wheel_rpm[wheel_loop] = 0.0f;
-		car_states[physics_id].brake_temperature[wheel_loop] = 0.0f;
+		physics_input_data[physics_id].skid_status[wheel_loop] = 0;
+		physics_input_data[physics_id].wheel_height[wheel_loop] = 0.0f;
+		physics_input_data[physics_id].wheel_heading[wheel_loop] = 0.0f;
+		physics_input_data[physics_id].wheel_camber[wheel_loop] = 0.0f;
+		physics_input_data[physics_id].wheel_rpm[wheel_loop] = 0.0f;
+		physics_input_data[physics_id].brake_temperature[wheel_loop] = 0.0f;
 	}
 
-	car_states[physics_id].total_interpolant = 0.0f;
-	car_states[physics_id].interpolant = 0.0f;
-	car_states[physics_id].flywheel_rpm = 1500.0f;
-	car_states[physics_id].track_length = 1000.0f;
-	car_states[physics_id].speed = 0.0f;
-	car_states[physics_id].max_speed = 100.0f;
-	car_states[physics_id].average_speed = 100.0f;
-	car_states[physics_id].slip_stream_wind.x = 0.0f;
-	car_states[physics_id].slip_stream_wind.y = 0.0f;
-	car_states[physics_id].slip_stream_wind.z = 0.0f;
-	car_states[physics_id].slip_stream_wind.w = 0.0f;
+	physics_input_data[physics_id].total_interpolant = 0.0f;
+	physics_input_data[physics_id].interpolant = 0.0f;
+	physics_input_data[physics_id].flywheel_rpm = 1500.0f;
+	physics_input_data[physics_id].track_length = 1000.0f;
+	physics_input_data[physics_id].speed = 0.0f;
+	physics_input_data[physics_id].max_speed = 100.0f;
+	physics_input_data[physics_id].average_speed = 100.0f;
+	physics_input_data[physics_id].slip_stream_wind.x = 0.0f;
+	physics_input_data[physics_id].slip_stream_wind.y = 0.0f;
+	physics_input_data[physics_id].slip_stream_wind.z = 0.0f;
+	physics_input_data[physics_id].slip_stream_wind.w = 0.0f;
 }
 
 /* Damps the rotation of a car the more the faster it goes. The sea and the streams push the player's car down their slope until it moves as
@@ -1321,7 +1321,7 @@ void update_gameplay_physics_modifications(RIGID_BODY *rb)
 		damping.z = (float)fabs(rb->body_data->angular_velocity[0].z);
 		damping.w = (float)fabs(rb->body_data->angular_velocity[0].w);
 		VECTOR_SCALE(damping, damping, speed_factor);
-		vector_xyzw_interpolate_function(&rb->physics_angular_damping, &physics_vehicle_min_damping, &physics_vehicle_max_damping, speed_factor);
+		vector_xyzw_interpolate_function(&rb->physics_angular_damping, &physics_min_damping, &physics_max_damping, speed_factor);
 		VECTOR_ADD(rb->physics_angular_damping, rb->physics_angular_damping, damping);
 		if (car_model->slide && rb->world_angular_velocity_zero_depth.y != 0.0f)
 			rb->physics_angular_damping.y = rb->physics_angular_damping.y +
@@ -1724,8 +1724,8 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 			integrate_value(&rb->collision_points[loop].wheel_data->spring_velocity[0], rb->collision_points[loop].wheel_data->spring_acceleration[0],
 				rb->collision_points[loop].wheel_data->spring_acceleration[1], rb->collision_points[loop].wheel_data->spring_acceleration[2],
 				rb->collision_points[loop].wheel_data->spring_acceleration[3], sixth_delta_time);
-			car_setup_data = car_states[rb->id].car_setup_data;
-			tyre_data = car_states[rb->id].tyre_data[loop];
+			car_setup_data = physics_input_data[rb->id].car_setup_data;
+			tyre_data = physics_input_data[rb->id].tyre_data[loop];
 			axel_type = AXEL_TYPE(loop);
 			max_position = SETUP(car_setup_data->suspension_min_extension, axel_type) + tyre_data->radius * 2.0f;
 			min_position = SETUP(car_setup_data->suspension_max_extension, axel_type) + tyre_data->radius * 2.0f;
@@ -2130,11 +2130,11 @@ void calculate_spring_forces(RIGID_BODY *rb, int initial_index, int source_index
 {
 	int loop;
 	float one_over_delta_time = 1.0f / delta_time;
-	DATABASE_SETUP *car_setup_data = car_states[rb->id].car_setup_data;
+	DATABASE_SETUP *car_setup_data = physics_input_data[rb->id].car_setup_data;
 
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 	{
-		DATABASE_TYRE *tyre_data = car_states[rb->id].tyre_data[loop];
+		DATABASE_TYRE *tyre_data = physics_input_data[rb->id].tyre_data[loop];
 		float extension;
 		int axel_index;
 		VECTOR direction;
@@ -2253,7 +2253,7 @@ void calculate_centre_of_mass_and_inertia_tensor(RIGID_BODY *rb, PHYSICS_POINT_M
 // FUNCTION: 0x501140
 float calculate_tyre_friction_max(RIGID_BODY *rb, COLLISION_POINT *collision_point, float mass)
 {
-	DATABASE_TYRE *tyre_data = car_states[rb->id].tyre_data[collision_point->id];
+	DATABASE_TYRE *tyre_data = physics_input_data[rb->id].tyre_data[collision_point->id];
 	float vertical_load;
 	float overall_area_effect;
 	float area;
@@ -2503,13 +2503,13 @@ void set_physics_gravity(float new_gravity)
 // FUNCTION: 0x501990
 void set_physics_input_data_flag(int physics_id, int flag)
 {
-	car_states[physics_id].valid_data_flag = flag;
+	physics_input_data[physics_id].valid_data_flag = flag;
 }
 
 // FUNCTION: 0x5019a0
 int get_physics_input_data_flag(int physics_id)
 {
-	return car_states[physics_id].valid_data_flag;
+	return physics_input_data[physics_id].valid_data_flag;
 }
 
 // FUNCTION: 0x5019c0

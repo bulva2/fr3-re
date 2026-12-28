@@ -69,7 +69,7 @@
 #define NUM_DEPTHS 5
 #define LOG_FILE "logfile\\model.log"
 #define CONTROL_TYPE_PLAYER 5
-#define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
+#define CAR_STATE_PTR(id) ((id) > -1 ? &physics_input_data[id] : NULL)
 
 /* a wing; its corners follow from the hinge and the angle */
 typedef struct AEROFOIL_STRUCT
