@@ -50,7 +50,7 @@ FR2 is closer to FR3, so its names and types come first. TIR adds two things: re
   new code. Compared with the target's install it has an `intro_pc.wmv` intro, one `FONTS/` set (no CZECH/RUSSIA
   folders) and different `LANGUAGE/TLATE_*.DAT` and `CONFIG/str_*.dll` files (not compared with the ISO's data).
 - **Target vs multi-language ISO**: a newer build (2.5 months later), same file size, entry point moved
-  (0x132ea2 -> 0x133122), real code changes, plus updated fonts, videos and language files.
+  (0x132ea2 -> 0x133122), real code changes, plus updated fonts, videos and language files. The full list: [version-differences.md](version-differences.md).
 
 ## Target
 

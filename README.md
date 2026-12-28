@@ -61,7 +61,7 @@ Both come from the same compiler and engine:
 | **Compiler** | Watcom C/C++ 11.0c, plain C, `-5r -s -otexanhl+ -of -fp5 -zw -ei` |
 | **Engine** | Razorworks *modules5* (*Ford Racing 2* and *Total Immersion Racing* use older versions of it), zlib 1.1.3 |
 
-Other known builds and how they differ: [docs/versions.md](docs/versions.md).
+What differs between the two: [docs/version-differences.md](docs/version-differences.md). Other known builds: [docs/versions.md](docs/versions.md).
 How the compiler and each flag were identified: [docs/toolchain.md](docs/toolchain.md).
 
 ## Repository layout
@@ -113,8 +113,8 @@ types, prototypes and names of our sources, then run `tools/binja_import.py` ins
 
 ## Building the game
 
-On Windows, `build.bat` compiles and links everything into `build\fr3.exe`: see [BUILDING.md](BUILDING.md).
-`python tools/build.py --int` builds the international version into `build\int\fr3.exe`; it is identical to the original too.
+**[BUILDING.md](BUILDING.md) explains it step by step.** In short, on Windows: `.\build.bat` builds the Czech version into `build\fr3.exe`, and
+`.\build.bat --int` the international one into `build\int\fr3.exe`.
 
 ## Workflow
 
