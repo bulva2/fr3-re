@@ -2,10 +2,9 @@
    Original range 0x521b20-0x521e46. Not in FR2: names ours, in the style of db_gearb.c. */
 
 #include "db_mat.h"
+#include <3dobjid.h>
 
 #define MATERIAL_MEMORY_POOL 16
-
-extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 
 void destroy_material_database_element(void *material_data_ptr);
 

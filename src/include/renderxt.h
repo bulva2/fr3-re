@@ -4,7 +4,7 @@
 
 extern void initialise_particle_renderer(void);
 extern void deinitialise_particle_renderer(void);
-extern void draw_particles(void);
+extern void draw_particles(int flags);
 extern void initialise_debug_3d_database_system(void);
 extern void draw_frame_buffer_animation(void);
 extern void draw_mouse_pointer_graphic(float screen_x, float screen_y);

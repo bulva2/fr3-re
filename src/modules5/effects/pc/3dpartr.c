@@ -415,7 +415,7 @@ void sort_render_particles(void)
 }
 
 // FUNCTION: 0x4701a0
-void draw_particles(void)
+void draw_particles(int flags)
 {
 	sort_render_particles();
 	draw_render_particles();

@@ -36,6 +36,7 @@
 #include <flag582ab0.h>
 #include <inputsys.h>
 #include <texgraph.h>
+#include <initsys.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -61,22 +62,8 @@ extern int movie_streaming_disabled;
 extern int movie_sound_enabled;
 extern int music_system_active;
 
-extern void set_speech_system_active(int active);
-extern void initialise_speech_system(void);
-extern void deinitialise_timer(void);
-extern void seed_random_number_generator(void);
-extern void initialise_game_seed(void);
-extern void initialise_unread_game_seed_value(void);
-extern void initialise_safe_memory_system(void);
-extern void set_fpu_precision_53(void);
-extern void initialise_floating_point(void);
 extern void set_network_default_port(void);
 extern void set_network_interface_address(void);
-extern void display_boot_screen(void *directory, char *name);
-extern void wait_boot_screen(float minimum_time, float maximum_time);
-extern void initialise_application_fonts(void);
-extern void initialise_game_systems(void);
-extern void deinitialise_game_systems(void);
 
 int use_xbox_cars = 0;
 int use_xbox_tracks = 0;

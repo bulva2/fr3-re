@@ -3,7 +3,7 @@
 #include <random.h>
 
 // FUNCTION: 0x4298d0
-void seed_random_number_generator(int a)
+void seed_random_number_generator(void)
 {
 	initialise_random_number_generator();
 }

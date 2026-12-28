@@ -5,9 +5,9 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <matrix.h>
+#include <gameobj.h>
 
 extern void destroy_ghost_parts(ENTITY *en);
-extern void destruct_game_3d_object(int pool, char *object);
 
 // FUNCTION: 0x4e2430
 void initialise_ghost_entity(ENTITY *en)
@@ -32,7 +32,7 @@ void deinitialise_ghost_entity(ENTITY *en)
 
 	if (raw->object)
 	{
-		destruct_game_3d_object(0x26, raw->object);
+		destruct_game_3d_object(0x26, (OBJECT_3D_INSTANCE *)raw->object);
 		raw->object = NULL;
 	}
 	destroy_ghost_parts(en);

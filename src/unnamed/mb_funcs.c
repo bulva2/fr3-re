@@ -1,8 +1,7 @@
 /* Object 379: small function(s) at 0x4dc240; original names and file unknown (names are addresses). */
 
 #include <entity.h>
-
-extern void overload_vehicle_functions(int a);
+#include <overload.h>
 
 // FUNCTION: 0x4dc240
 void overload_mobile_functions(int a)

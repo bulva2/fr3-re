@@ -39,7 +39,7 @@ extern void overload_gameplay_update_functions(void);
 extern void overload_mounting_create_functions(void);
 extern void overload_mounting_destroy_functions(void);
 extern void overload_mounting_functions(void);
-extern void overload_vehicle_functions(void);
+extern void overload_vehicle_functions(int a);
 extern void overload_obstacle_draw_functions(void);
 extern void overload_obstacle_destroy_functions(void);
 extern void overload_obstacle_functions(void);

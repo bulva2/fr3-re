@@ -46,6 +46,7 @@
 #include <carbase.h>
 #include <uigraphc.h>
 #include <ui_keys.h>
+#include <gameobj.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -64,8 +65,6 @@
 
 extern int get_gameflow_gameflow_type(void);
 extern void set_object_3d_livery_id(OBJECT_3D_INSTANCE *instance, object_3d_id_number livery_id);
-extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
-extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void draw_application_3d_object_instance(OBJECT_3D_INSTANCE *instance);
 
 extern UI_OBJECT *car_weight_bar;

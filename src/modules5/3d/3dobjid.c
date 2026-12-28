@@ -655,7 +655,7 @@ char *get_object_3d_texture_transform_name_from_id(object_3d_id_number id)
 }
 
 // FUNCTION: 0x43db10
-object_3d_id_number get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name)
+OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name)
 {
 	OBJECT_3D_DATABASE_INFO *db = get_object_3d_database(database_id);
 	OBJECT_3D_ID scene_link_type_id;
@@ -669,11 +669,12 @@ object_3d_id_number get_object_3d_scene_link_type_id_from_name(object_3d_id_numb
 		{
 			scene_link_type_id.bits.type = OBJECT_3D_ID_TYPE_SCENE_LINK_TYPE;
 			scene_link_type_id.bits.index = count;
-			return scene_link_type_id.number;
+			return scene_link_type_id.bits;
 		}
 	}
 
-	return INVALID_OBJECT_3D_ID;
+	scene_link_type_id.number = INVALID_OBJECT_3D_ID;
+	return scene_link_type_id.bits;
 }
 
 // FUNCTION: 0x43dba0

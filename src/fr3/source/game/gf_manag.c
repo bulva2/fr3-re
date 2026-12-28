@@ -28,6 +28,10 @@
 #include <gameflow.h>
 #include <netmem.h>
 #include <net.h>
+#include <texgraph.h>
+#include <sndload.h>
+#include <gameloop.h>
+#include <ui_error.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -83,16 +87,9 @@ extern int get_gameflow_pop_events_required(void);
 
 /* competit.c */
 
-extern void reset_gameloop(void);
 extern LINKED_LIST *get_car_database(void);
 extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 extern void set_asynchronous_file_mode(void (*function)(float time));
-extern void load_frontend_sounds(void);
-extern void unload_frontend_sounds(void);
-extern int get_ui_error_screen_drawable(void);
-extern void set_texture_graphic_time_function(void (*function)(float time));
-extern void set_texture_graphic_update_function(void (*function)(void));
-extern void set_texture_graphic_current_usage(int x);
 extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
 
 int freq_test_finished = 0;

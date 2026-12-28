@@ -27,7 +27,7 @@ typedef struct
 	PARTICLE_TYPE type;
 	char name[0x40];
 	char object_name[0x40];
-	object_3d_id_number object_id;
+	OBJECT_3D_ID object_id;
 	char unread_88[0x24];
 	float velocity;
 	char unread_b0[0x10];
@@ -118,8 +118,8 @@ void find_track_particle_effects(void)
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Couldn't find track particle effect: %s", track_particle_effects[loop].name);
 		}
 		track_particle_effects[loop].type = type;
-		track_particle_effects[loop].object_id = get_object_3d_scene_link_type_id_from_name(get_track_database_id(), track_particle_effects[loop].object_name);
-		if (!OBJECT_3D_ID_VALID(track_particle_effects[number_of_track_particle_effects].object_id))
+		track_particle_effects[loop].object_id.bits = get_object_3d_scene_link_type_id_from_name(get_track_database_id(), track_particle_effects[loop].object_name);
+		if (!OBJECT_3D_ID_VALID(track_particle_effects[number_of_track_particle_effects].object_id.number))
 		{
 #line 178 "\modules5\track\trackpt.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Maya name in track particle effect file doesn't exist: %s", track_particle_effects[loop].object_name);
@@ -211,7 +211,7 @@ TRACK_PARTICLE_EFFECT *get_track_particle_effect(unsigned int object_number)
 
 	for (loop = 0; loop < number_of_track_particle_effects; loop++)
 	{
-		if (object_number == (unsigned int)track_particle_effects[loop].object_id >> 16)
+		if (object_number == (unsigned int)track_particle_effects[loop].object_id.number >> 16)
 			return &track_particle_effects[loop];
 	}
 	return 0;

@@ -22,7 +22,7 @@ extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number
 extern int get_object_3d_scene_references_livery_id(object_3d_id_number scene_id, object_3d_id_number livery_id);
 extern object_3d_id_number get_object_3d_texture_transform_id_from_name(object_3d_id_number database_id, char *name);
 extern char *get_object_3d_texture_transform_name_from_id(object_3d_id_number id);
-extern object_3d_id_number get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name);
+extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(object_3d_id_number database_id, char *name);
 extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
 extern object_3d_id_number get_object_3d_light_id_from_name(object_3d_id_number database_id, char *name);
 extern object_3d_id_number get_object_3d_locator_id_from_name(object_3d_id_number database_id, char *name);

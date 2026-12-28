@@ -12,6 +12,7 @@
 #include <ui_scrns.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <gd_funcs.h>
 
 #define NUM_GAME_OPTIONS 3
 #define GAME_OPTION_SAVE 1
@@ -28,9 +29,6 @@ typedef struct
 } GAME_OPTIONS;
 
 extern int get_gameflow_current_ui_module_type(void);
-extern int get_autosave_enabled(void);
-extern int get_driver_profile_automatic_gearbox_enabled(void);
-extern int get_driver_profile_skill_level(UI_OBJECT *window);
 
 void game_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void game_options_update(void);
@@ -87,7 +85,7 @@ void game_options_screen_notify_function(UI_OBJECT *obj, int arg)
 
 		initialise_menubar_icon(game_options_bottom_bar);
 		window = get_ui_object(game_options_screen, L"MOVINGWINDOW");
-		game_options.window = get_driver_profile_skill_level(window);
+		game_options.window = get_driver_profile_skill_level();
 		game_options.save = get_autosave_enabled();
 		game_options.gears = get_driver_profile_automatic_gearbox_enabled();
 		fn_set_ui_object_virtual_y[window->type](window, -0.2f);

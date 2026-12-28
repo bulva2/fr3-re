@@ -15,6 +15,7 @@
 #include <ui_funcs.h>
 #include <ui_error.h>
 #include <uigraphc.h>
+#include <ui_sub.h>
 
 #define BOX_TIME 0.166667
 #define LOADING_ICON_TIME 0.166667f
@@ -36,10 +37,6 @@ enum POPUP_ICON_POSITIONS
 	POPUP_ICON_POSITION_LEFT,
 	POPUP_ICON_POSITION_RIGHT
 };
-
-extern void net_search_load_graphics(void);
-extern void net_search_free_graphics(void);
-extern void net_search_draw_loading_bar(UI_OBJECT *obj, int arg);
 
 void create_popup_button(UI_OBJECT *parent, int index, int item_number, float y, wchar_t *text, int icon_position, float width);
 void activate_a_popup_box_for_player(int player, wchar_t *text, int is_query_box, UI_OBJECT_NOTIFY_FUNCTION function, int is_modal,
@@ -576,7 +573,7 @@ void deactivate_a_popup_box_without_ok_button(void)
 // FUNCTION: 0x4b8a60
 void loading_icon_draw_function(UI_OBJECT *obj, int arg)
 {
-	net_search_draw_loading_bar(obj, arg);
+	net_search_draw_loading_bar();
 }
 
 // FUNCTION: 0x4b8a70

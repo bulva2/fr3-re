@@ -17,8 +17,7 @@
 #include <gameflow.h>
 #include <gd_funcs.h>
 #include <gf_funcs.h>
-
-extern void a_message_box_with_function(wchar_t *text, void (*function)(void));
+#include <ui_msgbx.h>
 
 #define NUM_CMODE_BUTTONS 12
 
@@ -126,13 +125,13 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 	{
 		if (!get_driver_profile_item_used_before(4))
 		{
-			a_message_box_with_function(get_text(0x1c4), stop_application_speech);
+			a_message_box_with_function(get_text(0x1c4), (UI_OBJECT_NOTIFY_FUNCTION)stop_application_speech);
 			play_application_direct_speech(0xbb);
 		}
 	}
 	else if (!get_driver_profile_item_used_before(2))
 	{
-		a_message_box_with_function(get_text(0x1c3), stop_application_speech);
+		a_message_box_with_function(get_text(0x1c3), (UI_OBJECT_NOTIFY_FUNCTION)stop_application_speech);
 		play_application_direct_speech(0xb0);
 	}
 }

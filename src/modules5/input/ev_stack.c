@@ -55,7 +55,7 @@ EVENT_STACK *get_event_stack_head(void)
 }
 
 // FUNCTION: 0x477980
-void set_event_stack_debug_output(void)
+void set_event_stack_debug_output(int active)
 {
 	event_stack_debug_output = 0;
 }

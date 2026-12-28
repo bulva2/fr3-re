@@ -7,6 +7,7 @@
 #include <vector.h>
 #include <safestr.h>
 #include <partemit.h>
+#include <renderxt.h>
 
 typedef struct TEXTURE_STRUCT TEXTURE;
 
@@ -15,11 +16,6 @@ typedef struct
 	char name[0x40];
 	TEXTURE *texture;
 } PARTICLE_TEXTURE_SLOT;
-
-extern void initialise_particle_pool(void);
-extern void initialise_particle_renderer(void);
-extern void deinitialise_particle_renderer(void);
-extern void draw_particles(int flags);
 
 MEMORY_POOL particle_mem_pool;
 int random_number;

@@ -23,8 +23,8 @@ extern void display_boot_screen(TEXTURE_GRAPHIC_COLLECTION *directory, char *nam
 extern void wait_boot_screen(float minimum_time, float maximum_time);
 extern void initialise_application_databases(void);
 extern void deinitialise_application_databases(void);
-extern void initialise_entity_system(void);
-extern void deinitialise_entity_system(void);
+extern void initialise_entity_system(int num_entities);
+extern void deinitialise_entity_system(int num_entities);
 extern DWORD get_time_in_tenths_of_milliseconds(void);
 extern void deinitialise_timer(void);
 extern void initialise_game_systems(void);
@@ -32,13 +32,13 @@ extern void deinitialise_game_systems(void);
 extern int allocate_user_message(void);
 extern void initialise_thread_messages(void);
 extern void initialise_application_file_tag_system(void);
-extern void set_event_stack_debug_output(void);
+extern void set_event_stack_debug_output(int active);
 extern void initialise_safe_memory_system(void);
 extern void initialise_application_fonts(void);
 extern void initialise_cd_audio(void);
 extern HRESULT GetDXVersion(DWORD *pdwDirectXVersion, char *strDirectXVersion, int cchDirectXVersion);
 extern void initialise_memory_status(void);
-extern void seed_random_number_generator(int a);
+extern void seed_random_number_generator(void);
 extern int initialise_system_ticks(void);
 
 #endif

@@ -12,6 +12,7 @@
 #include <physcube.h>
 #include <vecmath.h>
 #include <mb_intrp.h>
+#include <trackdb.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -26,15 +27,6 @@ typedef struct
 	VECTOR *position;
 	float *attitude;						/* 3x4 */
 } PHYSICS_CUBE;
-
-typedef struct
-{
-	struct
-	{
-		char data_0[0x10];
-		VIEWPOINT vp;
-	} *instance;
-} OBSTACLE_TRACK_OBJECT;
 
 struct DATABASE_BODY
 {
@@ -55,10 +47,6 @@ typedef struct
 extern float game_delta_time;
 extern PHYSICS_OBJECT car_states[];
 
-extern void update_track_moveable_object_sector(OBSTACLE_TRACK_OBJECT *track_object);
-extern void reset_track_moveable_object(OBSTACLE_TRACK_OBJECT *track_object);
-extern void set_track_object_light(char *object);
-
 void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 
 // FUNCTION: 0x4d9e80
@@ -69,7 +57,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 	float update_timer;
 	float sqr_interpolant;
 	VIEWPOINT vp;
-	OBSTACLE_TRACK_OBJECT *track_object;
+	TRACK_MOVEABLE_OBJECT *track_object;
 	PHYSICS_CUBE *released;
 	VIEWPOINT attitude;
 
@@ -82,14 +70,14 @@ static void update_obstacle_entity_fn(ENTITY *en)
 		{
 			PHYSICS_OBJECT *object;
 			PHYSICS_CUBE *cube;
-			OBSTACLE_TRACK_OBJECT *track;
+			TRACK_MOVEABLE_OBJECT *track;
 			VECTOR pos;
 
-			track = (OBSTACLE_TRACK_OBJECT *)((OBSTACLE_ENTITY *)en->data)->track_object;
+			track = (TRACK_MOVEABLE_OBJECT *)((OBSTACLE_ENTITY *)en->data)->track_object;
 			if (track)
 				update_track_moveable_object_sector(track);
 			else
-				set_track_object_light(((OBSTACLE_ENTITY *)en->data)->object);
+				set_track_object_light((OBJECT_3D_INSTANCE *)((OBSTACLE_ENTITY *)en->data)->object);
 			update_mobile_interpolant_and_vertex(en);
 			if (!(((PHYSICS_CUBE *)raw->physics_object)->index > -1))
 				object = 0;
@@ -160,7 +148,7 @@ static void update_obstacle_entity_fn(ENTITY *en)
 					}
 					car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 				}
-				track_object = (OBSTACLE_TRACK_OBJECT *)((OBSTACLE_ENTITY *)en->data)->track_object;
+				track_object = (TRACK_MOVEABLE_OBJECT *)((OBSTACLE_ENTITY *)en->data)->track_object;
 				if (valid_to_reset && track_object)
 				{
 					if (raw->resettable)

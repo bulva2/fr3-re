@@ -51,6 +51,7 @@
 #include <trackutl.h>
 #include <en_draw.h>
 #include <renderxt.h>
+#include <rendsys.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -64,10 +65,6 @@ extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
 extern void *main_3d_env;
 
-extern int begin_rendering_system(void);
-extern void end_rendering_system(void);
-extern void flush_rendering_system(void);
-extern void wait_rendering_system(void);
 extern void set_current_3d_flare_list(void *flare_list);
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
 
