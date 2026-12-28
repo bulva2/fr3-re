@@ -6062,7 +6062,7 @@ address,size,name,status,score
 0x0050cb60,30,destroy_all_car_models,matching,100.00
 0x0050cb80,1145,update_car_model,matching,100.00
 0x0050d000,341,model_update_safety_checks,matching,100.00
-0x0050d160,1595,update_super_start,nonmatching,77.27
+0x0050d160,1595,update_super_start,matching,100.00
 0x0050d7a0,1571,model_input_system,matching,100.00
 0x0050ddd0,70,model_ignition_system,matching,100.00
 0x0050de20,426,model_aspiration_system,matching,100.00

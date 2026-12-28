@@ -1237,24 +1237,25 @@ void model_update_safety_checks(CAR_MODEL *car_model)
 // FUNCTION: 0x50d160
 void update_super_start(CAR_MODEL *car_model)
 {
+	VECTOR motion_vector;
+	float force;
+	float abs_dot;
+	int index;
 	float t_value;
 	float difference;
+	float dot;
+	ENTITY *en;
 	int state;
-	int player_index;
-	float force;
-	CAR_STATE *car;
 	int wheel_loop;
 
 	car_model->slide = 0;
 	car_model->slide_fast = 0;
 	if (current_model.car_speed > 20.0f * 1609.0f / 3600.0f)
 	{
-		float dot;
-		VECTOR motion_vector;
-
 		vector_xyz_safe_normalise_function(&motion_vector, &current_model.car_velocity);
 		dot = vector_xyz_dot_product_function(&motion_vector, &current_model.car_attitude.xv);
-		if ((float)fabs(dot) > RAD(10.0f))
+		abs_dot = (float)fabs(dot);
+		if (abs_dot > RAD(10.0f))
 		{
 			if (dot * SIGN(car_model->steering_position) > RAD(10.0f) && car_model->steering_position * dot > 0.0f)
 				car_model->slide = 1;
@@ -1265,72 +1266,82 @@ void update_super_start(CAR_MODEL *car_model)
 	if (state == 6)
 	{
 		if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER || CAR_DATA(car_model)->control_type == 3)
-				car_model->super_start_type = 5;
+			car_model->super_start_type = 5;
 	}
 	else if (state == 3)
 	{
 		float force;
+		float offset;
 
 		if (car_model->super_start_type == 5 && car_model->gear > 0)
-			{
-				float rpm = (car_model->flywheel_rpm - current_model.engine_data->peak_power_rpm) / current_model.engine_data->peak_power_rpm;
+		{
+			float rpm;
+			DATABASE_ENGINE *engine = current_model.engine_data;
+			CAR_STATE *car;
 
-				car = CAR_STATE_PTR(car_model->physics->index);
-				difference = (float)fabs(rpm);
-				if (difference <= data_594aa0)
-				{
-					start_car_model_super_start(car_model, 4);
-					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-						set_hud_super_start_text(car->controller, 0x32f);
-				}
-				else if (difference <= data_594aa4)
-				{
-					start_car_model_super_start(car_model, 1);
-					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-							set_hud_super_start_text(car->controller, 0x330);
-				}
-				else if (rpm < -data_594aa4)
-				{
-					start_car_model_super_start(car_model, 3);
-					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-							set_hud_super_start_text(car->controller, 0x332);
-				}
-				else
-				{
-					start_car_model_super_start(car_model, 2);
-					if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
-							set_hud_super_start_text(car->controller, 0x331);
-				}
-			}
-			if (car_model->super_start_type > 0 && car_model->super_start_type < 5)
+			offset = car_model->flywheel_rpm - engine->peak_power_rpm;
+			rpm = offset / engine->peak_power_rpm;
+			index = car_model->physics->index;
+			car = CAR_STATE_PTR(index);
+			difference = (float)fabs(rpm);
+			if (difference <= data_594aa0)
 			{
-				car_model->super_start_timer -= game_delta_time;
-				if (car_model->super_start_timer < 0.0f)
-				{
-					car_model->super_start_type = 0;
-					car_model->super_start_strength = 0.0f;
-					for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
-						car_model->physics->wheels[wheel_loop].wheel->nitro_grip = 0.0f;
-				}
-				else
-				{
-					CAR_DATA(car_model)->data_220 = car_model->super_start_timer / data_594aac;
-					force = car_model->super_start_strength * car_model->physics->mass * car_model->accelerator_position;
-					add_dynamic_force(&car_model->physics->centre_of_gravity, &car_model->physics->attitude->zv, force, 7, car_model->physics);
-				}
+				start_car_model_super_start(car_model, 4);
+				if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
+					set_hud_super_start_text(car->controller, 0x32f);
 			}
+			else if (difference <= data_594aa4)
+			{
+				start_car_model_super_start(car_model, 1);
+				if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
+					set_hud_super_start_text(car->controller, 0x330);
+			}
+			else if (rpm < -data_594aa4)
+			{
+				start_car_model_super_start(car_model, 3);
+				if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
+					set_hud_super_start_text(car->controller, 0x332);
+			}
+			else
+			{
+				start_car_model_super_start(car_model, 2);
+				if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
+					set_hud_super_start_text(car->controller, 0x331);
+			}
+		}
+		if (car_model->super_start_type > 0 && car_model->super_start_type < 5)
+		{
+			car_model->super_start_timer -= game_delta_time;
+			if (car_model->super_start_timer < 0.0f)
+			{
+				car_model->super_start_type = 0;
+				car_model->super_start_strength = 0.0f;
+				for (wheel_loop = 0; wheel_loop < NUM_WHEELS; wheel_loop++)
+					car_model->physics->wheels[wheel_loop].wheel->nitro_grip = 0.0f;
+			}
+			else
+			{
+				CAR_DATA(car_model)->data_220 = car_model->super_start_timer / data_594aac;
+				force = car_model->super_start_strength * car_model->physics->mass;
+				force *= car_model->accelerator_position;
+				add_dynamic_force(&car_model->physics->centre_of_gravity, &car_model->physics->attitude->zv, force, 7, car_model->physics);
+			}
+		}
 	}
 	if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
 	{
-		ENTITY *director;
+		float fov;
 		ENTITY *camera;
-		ENTITY *en;
+		int player_index;
+		int start_type;
+		ENTITY *director;
 
 		en = car_model->physics->en;
 		player_index = ((DRIVER_ENTITY *)fn_get_entity_parent[en->type][LIST_TYPE_CAR](en, LIST_TYPE_CAR)->data)->player_index;
 		director = get_director_entity(get_session_entity(), player_index);
 		camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-		if (car_model->super_start_type == 1)
+		start_type = car_model->super_start_type;
+		if (start_type == 1)
 		{
 			if (!super_start_camera_flag[player_index])
 			{
@@ -1342,9 +1353,15 @@ void update_super_start(CAR_MODEL *car_model)
 				t_value = MAX(0.0f, MIN(1.0f, super_start_camera_time[player_index] * 4.0f));
 			else
 				t_value = 1.0f - MAX(0.0f, MIN(1.0f, (super_start_camera_time[player_index] - 0.25f) / 3.75f));
-			CAMERA_FOV(camera) = t_value * 30.0f + 70.0f;
+			/* source uncertain (docs/uncertain-matches.md): the pointer in a block of its own, here and in the next branch */
+			{
+				float *camera_fov = &CAMERA_FOV(camera);
+
+				fov = t_value * 30.0f;
+				*camera_fov = fov + 70.0f;
+			}
 		}
-		else if (car_model->super_start_type == 4)
+		else if (start_type == 4)
 		{
 			if (!super_start_camera_flag[player_index])
 			{
@@ -1356,7 +1373,12 @@ void update_super_start(CAR_MODEL *car_model)
 				t_value = MAX(0.0f, MIN(1.0f, super_start_camera_time[player_index] * 4.0f));
 			else
 				t_value = 1.0f - MAX(0.0f, MIN(1.0f, (super_start_camera_time[player_index] - 0.25f) / 4.75f));
-			CAMERA_FOV(camera) = t_value * 50.0f + 70.0f;
+			{
+				float *camera_fov = &CAMERA_FOV(camera);
+
+				fov = t_value * 50.0f;
+				*camera_fov = fov + 70.0f;
+			}
 		}
 		else
 		{

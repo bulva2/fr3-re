@@ -144,6 +144,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | trackele.c `get_3d_ground_elevation` (0x4676f0) | 29 instructions: slots, and `x_step`/`z_step` in each other's registers | all locals of the triangle part at function scope except `quadtree`, a new declaration order, and one more use of `colours` that leaves no code. Only a dead `colours = NULL;` right before its assignment gives that (`source uncertain`): in the declaration, or at any of 60 other places, it doesn't match |
 | physics.c `initialise_rigid_body` (0x4fb640) | 3 instructions, one register tie in the first loop; some 60,000 variants | the cause is far away, in the `RIGID_BODY_TYPE_SPHERE` case: the compiler's block must end after the 17th of the loop's 32 stores (point 4's `x`), and there alone. The members of a point are separate statements and the macro calls end in commas, so `w = 0.0f, x = 0.0f` is one statement and crosses the limit of 75 instructions there (`source uncertain`; a single comma after point 3 among plain statements gives the same). With semicolons the block ends after the 16th store |
 | reward.c `restore_completed_goals`, `check_all_goals` (0x499ae0, 0x499c80) | `imul` where the original has shifts, decided by the addresses of the compiler's temps; some 100,000 header sets and spellings | almost only headers and *named call results* move those addresses. Traced each spelling alone with mulwatch.py's breakpoint, then searched whole groups of the effective ones with plausible headers: `int number_of_goals = get_linked_list_number_of_elements(...);` in all three add functions, a local for the element in each `case` of get_reward, and the real members (`car_id`, `track_id`, `challenge_theme_type`) instead of casts. Hundreds of such combinations match, so the exact one is `source uncertain` |
+| model.c `update_super_start` (0x50d160) | 49 instructions, 15 of 26 variables in the wrong slot, the first slot of the frame used by nothing | a pointer to the camera's angle (`float *camera_fov = &CAMERA_FOV(camera);`) and FPU-only locals: `fov = t_value * 30.0f;`, `offset` for the difference of the rpms, `abs_dot`. `start_type` and `index` are locals, `force *= accelerator_position;` its own step. Masked slots had hidden that `dot * SIGN(x)` and `SIGN(x) * dot` differ. In the merged file it first broke 69 functions: extra call-argument locals moved model_suspension_system over the `imul`/shift edge; without them all is right |
 
 ## BSS layout model (Watcom C front end)
 
@@ -181,18 +182,15 @@ Ruled out (Dec 2026, all 339 committed files, 19 open functions) as the cause of
 
 `FR3_WCGMEMORY=<KB>` sets the variable for every tool that compiles through match.py (no effect without `-oo`).
 
-## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 80/82 (Dec 27 2026)
+## model.c (object 520, \fr3\source\model\model.c, 0x50b3f0-0x51378d): 81/82 (Dec 28 2026)
 
-The two open functions have every instruction right and only stack slots wrong (the functions behind them all start at the right address):
+The open function has every instruction right and only stack slots wrong (the functions behind them all start at the right address):
 
 | Address | Function | Wrong slots |
 | --- | --- | --- |
-| `0x50d160` | update_super_start | 15 of 26 |
 | `0x50ebb0` | model_suspension_system | 36 of 63 |
 
-- 50d160 (super start), Dec 27 2026: read the camera data through a pointer local in both branches (`raw = camera->data;`, then the angle stored through `raw`). That removes two unnamed temps at 0x70 that the original doesn't have; then only
-  slots differ and the frame is 4 bytes short (0x70, original 0x74). The missing local is the original's first slot (0x18), which no instruction uses: a float with 4 or more references, used in several blocks. Ruled out as its source: 286 forms of the
-  first `if`, 72 of the two forces, about 230 of the camera angle.
+- 50ebb0 is on the `imul`/shift edge: its length, and with it all functions behind it, depends on the locals of the functions in front (update_super_start). Check any solution in the whole, current file.
 - 50ebb0 (suspension), Dec 27 2026: FR2's structure without `result_`/`limited_` locals has every instruction right, and the numbers of uses fit; only the order inside groups of equal ones is wrong. The original never uses slot 0xc8, and 0xc4 is
   the graph index: so either `-dot` is a named local declared before the index, or the index is a reused variable and there is one more local that only passes through the FPU. The same slots stay wrong in every solution: `wheel_position.z`/`.y`
   (0x54, 0x58), `inner_upper_tie_position.x` (0x5c) or the outer clamp of `camber_vector.y` (0x6c).
