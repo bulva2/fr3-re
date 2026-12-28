@@ -77,7 +77,7 @@ typedef struct
 typedef struct GEOMETRY_LINK
 {
 	OBJECT_3D *geometry;
-	int unknown_4;
+	int unread_4;
 	struct GEOMETRY_LINK *next;
 	struct GEOMETRY_LINK *previous;
 
@@ -264,7 +264,7 @@ void create_object_3d_database_buffers(MEMORY_POOL pool, OBJECT_3D_DATABASE_INFO
 		links[loop].geometry = &database->geometry[loop];
 		links[loop].next = NULL;
 		links[loop].previous = NULL;
-		links[loop].unknown_4 = 0;
+		links[loop].unread_4 = 0;
 		stream = &streams[0] + get_geometry_stream_type(&database->geometry[loop]);
 		if (stream->sort_surfaces)
 			number_of_keys = add_geometry_surface_keys(&database->geometry[loop], keys, number_of_keys, MAX_SURFACE_KEYS);

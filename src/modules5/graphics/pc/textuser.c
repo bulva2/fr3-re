@@ -585,15 +585,15 @@ TEXTURE *create_dxt_texture_map(int width, int height, int type, int levels)
 	texture->is_surface = 0;
 	switch (type)
 	{
+		case 3:
+			format = D3DFMT_DXT3;
+			break;
 		case 1:
 		case 2:
 		case 4:
 		case 5:
 		default:
 			format = D3DFMT_DXT1;
-			break;
-		case 3:
-			format = D3DFMT_DXT3;
 			break;
 	}
 	create_d3d_texture(width, height, levels, 0, format, 1, &texture->texture);

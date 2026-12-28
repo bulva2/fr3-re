@@ -1642,11 +1642,6 @@ void initialise_track_animated_textures(void)
 		track_data.animated_textures[count].delta_time_counter = 0.0f;
 		switch (count)
 		{
-			case 0:
-			default:
-				track_data.animated_textures[count].time_period = 0.25f;
-				break;
-
 			case 1:
 				track_data.animated_textures[count].time_period = 0.125f;
 				break;
@@ -1678,6 +1673,11 @@ void initialise_track_animated_textures(void)
 			case 8:
 				track_data.animated_textures[count].time_period = 0.1875f;
 				break;
+			case 0:
+			default:
+				track_data.animated_textures[count].time_period = 0.25f;
+				break;
+
 		}
 		for (texture_count = 0; texture_count < TRACK_ANIMATED_TEXTURE_SOURCES; texture_count++)
 			track_data.animated_textures[count].source_texture_indices[texture_count] = -1;

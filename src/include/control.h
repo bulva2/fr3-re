@@ -85,8 +85,8 @@ typedef struct CONTROL_OBJECT_STRUCT
 	int action_name_tag;
 	CONTROL_TYPE control_type;
 	int key;
-	int unknown_0c;
-	int unknown_10;
+	int unread_c;
+	int unread_10;
 	float minimum;
 	float maximum;
 	int flags;

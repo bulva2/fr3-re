@@ -82,13 +82,6 @@ typedef struct AEROFOIL_STRUCT
 	struct AEROFOIL_STRUCT *next;
 } AEROFOIL;
 
-/* the session's cars, one per player */
-typedef struct
-{
-	char unknown_0[0x1b4];
-	ENTITY *cars[2];
-} SESSION_CARS;
-
 /* the track's length and its width at every vertex */
 
 extern PHYSICS_DATA car_states[];
@@ -193,9 +186,9 @@ struct
 	DATABASE_BODY *body_data;
 	DATABASE_ENGINE *engine_data;
 	DATABASE_GEARBOX *gearbox_data;
-	int unknown_28;
+	int unread_28;
 	DATABASE_TYRE *tyre_data[3];
-	int unknown_38;
+	int unread_38;
 	float car_speed;
 	VECTOR car_position;
 	VECTOR car_velocity;
@@ -3072,7 +3065,7 @@ int get_car_model_anti_lock_brakes_enabled(CAR_MODEL *car_model)
 // FUNCTION: 0x5129e0
 void fade_out_car_model(int *index)
 {
-	ENTITY *en = ((SESSION_CARS *)get_session_entity()->data)->cars[*index];
+	ENTITY *en = ((SESSION_ENTITY *)get_session_entity()->data)->player_cars[*index];
 	CAR_MODEL *car_model = ((CAR_ENTITY *)en->data)->car_model;
 
 	if (car_model)

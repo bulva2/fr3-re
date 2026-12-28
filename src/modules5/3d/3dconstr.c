@@ -12,12 +12,13 @@
 #include <3dobjdb.h>
 #include <3dsubobj.h>
 #include <3dobjid.h>
+#include <3denvset.h>
 
 /* a part of a scene, as loaded */
 /* a part of an instance; one without a name ends after the flags */
 typedef struct
 {
-	char unknown_0[0x40];
+	char unread_0[0x40];
 } TEXTURE_TRANSFORM;
 
 typedef struct
@@ -33,14 +34,6 @@ typedef struct
 	int number_of_translucent_environment_triangles;
 } OBJECT_3D_STATISTICS;
 
-/* known members only */
-typedef struct
-{
-	char unknown_0[0x20];
-	float lod_scale;
-} ENVIRONMENT_3D;
-
-extern ENVIRONMENT_3D *active_3d_environment;
 float reflection_blend_table[256] = { 0.042580001056194305f, 1.0f };
 MEMORY_POOL lod_distances_memory_pool = NO_MEMORY_POOL;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
@@ -72,7 +65,7 @@ int get_scene_approximation_number(OBJECT_3D_SCENE_DATABASE_ENTRY *scene, float 
 	int count;
 
 	if (active_3d_environment)
-		distance *= active_3d_environment->lod_scale;
+		distance *= active_3d_environment->lod_distance_factor;
 	for (count = 1; count < scene->number_of_lod_thresholds; count++)
 	{
 		if (distance <= scene->lod_thresholds[count])

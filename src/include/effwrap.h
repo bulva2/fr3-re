@@ -18,7 +18,7 @@ typedef enum
 
 extern void initialise_fullscreen_effects(void);
 extern void deinitialise_fullscreen_effects(void);
-extern FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unknown_18, int blur_size, unsigned char alpha, int type);
+extern FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unread_18, int blur_size, unsigned char alpha, int type);
 extern void release_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle);
 extern void set_fullscreen_effect_vertex_shader(FULLSCREEN_EFFECT_HANDLE handle, int vertex_shader, int vertex_shader_data);
 extern void set_fullscreen_effect_pixel_shader(FULLSCREEN_EFFECT_HANDLE handle, int pixel_shader);

@@ -31,7 +31,7 @@ typedef struct
 {
 	char unknown[0x40];
 	int type;
-	char unknown_44[0xc];
+	char unread_44[0xc];
 	int maximum_laps;
 } RACE_MODE;
 

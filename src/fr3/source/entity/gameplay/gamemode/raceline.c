@@ -53,7 +53,7 @@ typedef struct
 	float boost_time;
 	float target_time;
 	float line_colour_time;
-	int unknown_2c;
+	int unread_2c;
 	int boost_state;
 	ENTITY *winner;
 	ENTITY *player_one;

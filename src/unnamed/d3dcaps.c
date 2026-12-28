@@ -86,7 +86,7 @@ void read_d3d_capabilities(void)
 
 	d3d.windowed = 0;
 	d3d.rendered_textures = 0;
-	d3d.x_28 = 0;
+	d3d.unread_28 = 0;
 	d3d.mixed_vertex_processing = 0;
 	d3d.back_buffer_alpha = 0;
 	d3d.software_vertex_processing = 0;
@@ -242,9 +242,9 @@ void set_rendered_textures_supported(int value)
 }
 
 // FUNCTION: 0x414510
-void set_d3d_unknown_28(int value)
+void set_d3d_unread_28(int value)
 {
-	d3d.x_28 = value;
+	d3d.unread_28 = value;
 }
 
 // FUNCTION: 0x414520

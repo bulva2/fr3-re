@@ -72,7 +72,7 @@ int insert_object_into_3d_scene(OBJECT_3D_INSTANCE *object)
 	set_object_3d_instance_relative_position(object);
 	entry = get_object_3d_scene_ptr(object->scene_id);
 	if (active_3d_environment)
-		factor = active_3d_environment->approximation_factor;
+		factor = active_3d_environment->lod_distance_factor;
 	else
 		factor = 1.0f;
 	distance = vector_xyz_magnitude(&object->view_position);

@@ -83,7 +83,7 @@ void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)
 	object_3d_fade = 1.0f;
 	if (obj->fades)
 	{
-		float factor = active_3d_environment ? (float)fabs(active_3d_environment->approximation_factor) : 1.0f;
+		float factor = active_3d_environment ? (float)fabs(active_3d_environment->lod_distance_factor) : 1.0f;
 
 		factor *= eye_distance;
 		factor /= scene->last_approximation_distance;
@@ -448,7 +448,7 @@ void draw_translucent_objects(TRANSLUCENT_OBJECT *list, OBJECT_3D_INSTANCE *inst
 		float level;
 
 		scene = get_object_3d_scene_ptr(instance->scene_id);
-		factor = active_3d_environment ? (float)fabs(active_3d_environment->approximation_factor) : 1.0f;
+		factor = active_3d_environment ? (float)fabs(active_3d_environment->lod_distance_factor) : 1.0f;
 		level = factor * eye_distance;
 		level /= scene->last_approximation_distance;
 		if (level >= 0.5f)

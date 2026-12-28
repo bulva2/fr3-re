@@ -60,7 +60,7 @@ typedef struct
 	int number_of_laps;
 	int number_of_players;
 	int number_of_cars;
-	int unknown_24[2];
+	int unread_24[2];
 	float track_length;
 	float handover_time_limit;
 	float trigger_interpolant;

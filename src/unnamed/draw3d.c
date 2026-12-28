@@ -241,16 +241,16 @@ void draw_application_horizon_objects(void)
 							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
 								draw_3d_horizon_object(get_track_horizon_id());
 							break;
+						case RENDER_TARGET_ENVMAP:
+							if (OBJECT_3D_ID_VALID(get_track_mini_horizon_id()))
+								draw_3d_horizon_object(get_track_mini_horizon_id());
+							break;
 						case RENDER_TARGET_MAIN:
 						default:
 							set_current_3d_flare_list(render_info->flare_list);
 							insert_track_light_flares();
 							if (OBJECT_3D_ID_VALID(get_track_horizon_id()))
 								draw_3d_horizon_object(get_track_horizon_id());
-							break;
-						case RENDER_TARGET_ENVMAP:
-							if (OBJECT_3D_ID_VALID(get_track_mini_horizon_id()))
-								draw_3d_horizon_object(get_track_mini_horizon_id());
 							break;
 					}
 					end_rendering_system();
@@ -438,12 +438,12 @@ void draw_application_track_objects(void)
 						case RENDER_TARGET_MIRROR:
 							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
 							break;
+						case RENDER_TARGET_ENVMAP:
+							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
+							break;
 						case RENDER_TARGET_MAIN:
 						default:
 							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 0);
-							break;
-						case RENDER_TARGET_ENVMAP:
-							scan_track_objects_into_3d_scene(player_index, &visible_sectors[render_info->visible_sector_offset], render_info->number_of_visible_sectors, 1);
 							break;
 					}
 					draw_3d_scene(0);

@@ -70,23 +70,23 @@ void set_3d_viewcone(ENV_3D *env, float width, float height, float width_view_an
 	switch (approximation)
 	{
 		case 1:
-			env->approximation_factor = -1.0f;
+			env->lod_distance_factor = -1.0f;
 			break;
 		case 2:
 		case 3:
 			if (approximation == 3 && width_view_angle > RAD(70.0))
-				env->approximation_factor = 1.0f;
+				env->lod_distance_factor = 1.0f;
 			else
-				env->approximation_factor = tan_width_angle / (float)tan(RAD(35.0));
+				env->lod_distance_factor = tan_width_angle / (float)tan(RAD(35.0));
 			break;
 		case 4:
 		case 5:
 			screensize_factor = (get_screen_width(main_screen) / width + get_screen_height(main_screen) / height) * 0.5f;
 			screensize_factor = CLAMP(screensize_factor, 0.1f, 2.0f);
 			if (approximation == 5 && width_view_angle > RAD(70.0))
-				env->approximation_factor = screensize_factor;
+				env->lod_distance_factor = screensize_factor;
 			else
-				env->approximation_factor = tan_width_angle / (float)tan(RAD(35.0)) * screensize_factor;
+				env->lod_distance_factor = tan_width_angle / (float)tan(RAD(35.0)) * screensize_factor;
 			break;
 		default:
 #line 201 "\modules5\3d\3dview.c"

@@ -43,11 +43,11 @@ typedef struct
 	int number_of_bonuses;
 	float time_remaining;
 	float target_time;
-	int unknown_2c;
+	int unread_2c;
 	float time_multiplier;
 	float gate_multiplier;
 	float fifth_gate_multiplier;
-	int unknown_3c[16];
+	int unread_3c[16];
 	ENTITY *winner;
 	ENTITY *player_one;
 } DRIVING_SKILLS_DATA;

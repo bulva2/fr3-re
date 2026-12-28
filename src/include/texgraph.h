@@ -39,7 +39,7 @@ typedef struct
 	unsigned char day;
 	unsigned char hour;
 	unsigned char minute;
-	int unknown_c;
+	int unread_c;
 } TEXTURE_GRAPHIC_COLLECTION_HEADER;
 
 typedef struct TEXTURE_GRAPHIC_COLLECTION

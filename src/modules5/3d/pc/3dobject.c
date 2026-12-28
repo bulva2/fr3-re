@@ -37,22 +37,21 @@ typedef struct
 
 } OBJECT_3D_TEXTURE_TRANSFORM;
 
-/* a light as the renderer wants it */
+/* the start of 3dlight.h's LIGHT_3D_SOURCE, with the colour as a vector */
 typedef struct
 {
-	VECTOR colour;
-	VECTOR unknown_10;
 	VECTOR direction;
-
+	VECTOR position;
+	VECTOR colour;
 } OBJECT_3D_LIGHT;
 
-/* the lights of one object */
+/* the start of app3d.h's SCENE_LIGHT, with the colours as vectors */
 typedef struct
 {
-	VECTOR unknown_0;
-	VECTOR colour;
-	VECTOR unknown_20;
+	VECTOR position;
 	VECTOR direction;
+	VECTOR centre;
+	VECTOR diffuse;
 	VECTOR ambient;
 
 } OBJECT_3D_INSTANCE_LIGHT;
@@ -308,8 +307,8 @@ void set_object_3d_scene_lights(void)
 	object_3d_environment_light.ambient = ambient_3d_light[2];
 	if (current_3d_lights)
 	{
-		object_3d_environment_light.direction = current_3d_lights->colour;
-		object_3d_environment_light.diffuse = current_3d_lights->direction;
+		object_3d_environment_light.direction = current_3d_lights->direction;
+		object_3d_environment_light.diffuse = current_3d_lights->colour;
 	}
 }
 
@@ -317,8 +316,8 @@ void set_object_3d_scene_lights(void)
 void set_object_3d_instance_lights(OBJECT_3D_INSTANCE_LIGHT *light)
 {
 	object_3d_environment_light.ambient = light->ambient;
-	object_3d_environment_light.direction = light->colour;
-	object_3d_environment_light.diffuse = light->direction;
+	object_3d_environment_light.direction = light->direction;
+	object_3d_environment_light.diffuse = light->diffuse;
 }
 
 // FUNCTION: 0x441400

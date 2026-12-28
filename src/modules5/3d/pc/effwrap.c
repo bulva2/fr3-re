@@ -45,7 +45,7 @@ typedef struct
 	int texture_width;
 	int texture_height;
 	int blur_size;
-	int unknown_18;
+	int unread_18;
 	unsigned char alpha;
 	float u_scale;
 	float v_scale;
@@ -206,7 +206,7 @@ void deinitialise_fullscreen_effects(void)
 }
 
 // FUNCTION: 0x44e3f0
-FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unknown_18, int blur_size, unsigned char alpha, int type)
+FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unread_18, int blur_size, unsigned char alpha, int type)
 {
 	int i;
 	FULLSCREEN_EFFECT_HANDLE handle;
@@ -249,7 +249,7 @@ FULLSCREEN_EFFECT_HANDLE create_fullscreen_effect(int width, int height, int unk
 	fullscreen_effects[handle.index].height = height;
 	fullscreen_effects[handle.index].texture_width = texture_width;
 	fullscreen_effects[handle.index].texture_height = texture_height;
-	fullscreen_effects[handle.index].unknown_18 = unknown_18;
+	fullscreen_effects[handle.index].unread_18 = unread_18;
 	fullscreen_effects[handle.index].type = type;
 	fullscreen_effects[handle.index].vertex_shader = -1;
 	fullscreen_effects[handle.index].pixel_shader = -1;

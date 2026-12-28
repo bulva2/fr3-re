@@ -11,17 +11,17 @@
 typedef struct
 {
 	unsigned short missing : 1;
-	unsigned short unknown_0_1 : 3;
+	unsigned short unread_0_1 : 3;
 	unsigned short alpha : 1;
 	unsigned short u_clamped : 1;
 	unsigned short v_clamped : 1;
 	unsigned short bilinear : 1;
 	unsigned short reducible : 1;
-	unsigned short unknown_0_9 : 1;
+	unsigned short unread_0_9 : 1;
 	unsigned short unread_flag : 1;
 	unsigned short bits_per_pixel_8 : 1;
 	unsigned short has_liveries : 1;
-	unsigned short unknown_0_13 : 1;
+	unsigned short unread_0_13 : 1;
 	unsigned short bits_per_pixel_4 : 1;
 	unsigned short bits_per_pixel_16 : 1;
 	unsigned char number_of_liveries;

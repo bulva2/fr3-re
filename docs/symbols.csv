@@ -430,7 +430,7 @@ address,name,kind,first seen
 0x00414450,select_renderer_,code,src\unnamed\d3dcaps.c
 0x004144f0,get_renderer_type_,code,src\unnamed\d3dcaps.c
 0x00414500,set_rendered_textures_supported_,code,src\unnamed\d3dcaps.c
-0x00414510,set_d3d_unknown_28_,code,src\unnamed\d3dcaps.c
+0x00414510,set_d3d_unread_28_,code,src\unnamed\d3dcaps.c
 0x00414520,get_d3d_format_name_,code,src\unnamed\d3dcaps.c
 0x00414550,get_network_player_name_setting_,code,src\unnamed\d3dcaps.c
 0x00414560,get_network_port_setting_,code,src\unnamed\d3dcaps.c
@@ -1260,9 +1260,9 @@ address,name,kind,first seen
 0x00435f90,set_3d_main_light_with_vector_,code,src\modules5\3d\3denvset.c
 0x00436020,set_3d_main_light_with_angles_,code,src\modules5\3d\3denvset.c
 0x004360e0,get_3d_active_environment_,code,src\unnamed\at4360e0.c
-0x004360f0,get_unknown_float_c0_,code,src\unnamed\at4360e0.c
-0x00436100,get_unknown_float_c4_,code,src\unnamed\at4360e0.c
-0x00436110,get_unknown_int_54_,code,src\unnamed\at4360e0.c
+0x004360f0,get_3d_time_of_day_,code,src\unnamed\at4360e0.c
+0x00436100,get_3d_delta_time_,code,src\unnamed\at4360e0.c
+0x00436110,get_3d_fog_colour_,code,src\unnamed\at4360e0.c
 0x00436120,initialise_3d_system_,code,src\unnamed\at436120.c
 0x00436170,deinitialise_3d_system_,code,src\unnamed\at436120.c
 0x00436190,get_3d_system_initialised_,code,src\unnamed\at436120.c

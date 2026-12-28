@@ -7,12 +7,13 @@
 /* known members only */
 typedef struct
 {
-	VECTOR unknown_0[2];
+	VECTOR position;
+	VECTOR unread_10;
 	VECTOR direction;
-	VECTOR unknown_30;
+	VECTOR centre;
 	VECTOR diffuse;
 	VECTOR ambient;
-	int unknown_60[3];
+	int unread_60[3];
 
 } OBJECT_3D_ENVIRONMENT_LIGHT;
 

@@ -71,7 +71,7 @@ typedef struct
 	int show_player[2];
 	int number_of_players;
 	int number_of_text_items;
-	int unknown_28;
+	int unread_28;
 	float (*speed_function)(float mps);
 	int speed_units;
 	int speed_units_text;
@@ -99,15 +99,15 @@ typedef struct
 /* a trick: how far or how long it went on, the player's best, the last one and the time it's still shown */
 typedef struct
 {
-	char unknown_0[0x30];
+	char other_members_0[0x30];
 	float maximum_rpm;
 } DATABASE_ENGINE;
 
 typedef struct
 {
-	char unknown_0[0x164];
+	char other_members_0[0x164];
 	float top_speed;
-	char unknown_168[0x40];
+	char other_members_168[0x40];
 	DATABASE_ENGINE *engine;
 } CAR_DATABASE;
 

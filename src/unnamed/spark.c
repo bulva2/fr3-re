@@ -70,7 +70,7 @@ void reset_sparks(void)
 
 	sparks->number_of_particles = NUMBER_OF_SPARKS;
 	sparks->texture = NULL;
-	sparks->unknown_4 = 0;
+	sparks->unread_4 = 0;
 	sparks->new_particles = 0.0f;
 	sparks->first_new_particle = 0;
 	sparks->last_new_particle = 0;

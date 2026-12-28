@@ -12,7 +12,7 @@ typedef struct SCENE_SLOT_DRAWING_LIST
 	int inside_out;
 	void *object;
 	void *instance;
-	char unknown_24[0x20];
+	char unread_24[0x20];
 } SCENE_SLOT_DRAWING_LIST;
 
 typedef struct

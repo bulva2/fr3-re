@@ -10,7 +10,7 @@ typedef struct SCENE_SHADOW_STRUCT
 {
 	VIEWPOINT vp;
 	VIEWPOINT projection;
-	char unknown_80[0x40];
+	char unread_80[0x40];
 	int texture_id;
 	struct TEXTURE_STRUCT *texture;
 	int additive;

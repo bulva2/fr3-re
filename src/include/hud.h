@@ -52,8 +52,8 @@ typedef struct
 {
 	int font;
 	int render_mode;
-	int unknown_8;
-	int unknown_c;
+	int unread_8;
+	int unread_c;
 	wchar_t text[64];
 } HUD_TEXT;
 

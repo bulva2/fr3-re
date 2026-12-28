@@ -350,13 +350,13 @@ LRESULT CALLBACK tool_tab_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, L
 						TOOL_MESSAGE message;
 
 						memset(&message, 0, sizeof(message));
-						message.unknown_00 = 0;
+						message.unread_0 = 0;
 						message.type = TOOL_MESSAGE_CHANGED;
-						message.unknown_08 = 0;
-						message.unknown_0c = 0;
-						message.unknown_10 = 0;
+						message.unread_8 = 0;
+						message.unread_c = 0;
+						message.unread_10 = 0;
 						message.scroll_position = (float)(scroll_info.nPos - scroll_info.nMin) / (float)(scroll_info.nMax - scroll_info.nMin);
-						message.unknown_18 = 0;
+						message.unread_18 = 0;
 						control->function(&message);
 					}
 				}
@@ -387,13 +387,13 @@ LRESULT CALLBACK tool_tab_window_procedure(HWND hwnd, UINT msg, WPARAM wparam, L
 							TOOL_MESSAGE message;
 
 							memset(&message, 0, sizeof(message));
-							message.unknown_00 = 0;
+							message.unread_0 = 0;
 							message.type = TOOL_MESSAGE_CHANGED;
-							message.unknown_08 = 0;
-							message.unknown_0c = 0;
-							message.unknown_10 = 0;
+							message.unread_8 = 0;
+							message.unread_c = 0;
+							message.unread_10 = 0;
 							message.scroll_position = 0;
-							message.unknown_18 = 0;
+							message.unread_18 = 0;
 							tool_tabs[current_tool_tab].controls[id].function(&message);
 						}
 					}
@@ -727,13 +727,13 @@ void select_tool_tab(int tab)
 	TOOL_MESSAGE message;
 
 	memset(&message, 0, sizeof(message));
-	message.unknown_00 = 0;
+	message.unread_0 = 0;
 	message.type = TOOL_MESSAGE_CHANGED;
-	message.unknown_08 = 0;
-	message.unknown_0c = 0;
-	message.unknown_10 = 0;
+	message.unread_8 = 0;
+	message.unread_c = 0;
+	message.unread_10 = 0;
 	message.scroll_position = 0;
-	message.unknown_18 = 0;
+	message.unread_18 = 0;
 	if (tool_tabs[current_tool_tab].function)
 	{
 		message.type = TOOL_MESSAGE_CHANGED;

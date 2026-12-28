@@ -29,7 +29,7 @@ typedef struct
 typedef struct
 {
 	void *graphic;
-	char unknown_4[0x18];
+	char unread_4[0x18];
 } OVERLAY_GRAPHIC;
 
 #endif

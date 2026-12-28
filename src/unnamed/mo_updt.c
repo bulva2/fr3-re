@@ -37,20 +37,20 @@ typedef struct
 /* MOUNTING_ENTITY's data_b8; known members only */
 typedef struct
 {
-	char unknown_0[0x10];
+	char unread_0[0x10];
 	VECTOR velocity;
 } MOUNTING_FREE_MOVE;
 
 /* one of get_track_boundary_lines()'s */
 struct TRACK_BOUNDARY_LINE
 {
-	int unknown_0;
+	int unread_0;
 	float x;
 	float z;
 	float direction_x;
 	float direction_z;
 	float length;
-	float unknown_18;
+	float unread_18;
 };
 
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);

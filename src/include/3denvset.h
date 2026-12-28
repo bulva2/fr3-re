@@ -39,10 +39,11 @@ typedef struct
 	float yorigin;
 	float yonder;
 	float hither;
-	float approximation_factor;
+	float lod_distance_factor;
 	float zbuffer_zmin;
 	float zbuffer_zmax;
-	char unknown_2c[8];
+	float zbuffer_scaled_z_minimum_value;
+	float zbuffer_scaled_z_maximum_value;
 	float xmin;
 	float ymin;
 	float xmax;
@@ -55,14 +56,17 @@ typedef struct
 	int lightmode;
 	FLOAT_COLOUR ambient_light;
 	VECTOR4 main_light_direction;
-	char unknown_7c[0x10];
+	VECTOR4 main_light_position;
 	FLOAT_COLOUR main_light_colour;
-	char unknown_9c[8];
-	int main_light_from_angles;
-	char unknown_a8[8];
+	float main_light_intensity;
+	float main_light_radius;
+	int main_light_type;							/* 1: directional */
+	void *main_light_pred;
+	void *main_light_succ;
 	int shadows_enabled;
 	float shadows_strength;
-	char unknown_b8[8];
+	RGB_COLOUR horizon_fog_colour;
+	int horizon_scene_id;
 	float time_of_day;
 	float delta_time;
 } ENV_3D;

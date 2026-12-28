@@ -414,11 +414,6 @@ void copy_ui_defaults(int type, UI_OBJECT *obj)
 
 	switch (type)
 	{
-		case UI_TYPE_AREA:
-		case UI_TYPE_BASIC:
-		default:
-			default_ui_object = default_ui_area_object;
-			break;
 		case UI_TYPE_BUTTON:
 			default_ui_object = default_ui_button_object;
 			break;
@@ -433,6 +428,11 @@ void copy_ui_defaults(int type, UI_OBJECT *obj)
 			break;
 		case UI_TYPE_GRAPHIC:
 			default_ui_object = default_ui_graphic_object;
+			break;
+		case UI_TYPE_AREA:
+		case UI_TYPE_BASIC:
+		default:
+			default_ui_object = default_ui_area_object;
 			break;
 	}
 	if (default_ui_object)

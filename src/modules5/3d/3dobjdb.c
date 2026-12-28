@@ -1121,7 +1121,7 @@ object_3d_id_number create_object_3d_database_from_load(MEMORY_POOL pool, OBJECT
 
 			current_object_3d_database->cameras_array[count].coverage_mesh_id = current_object_3d_database_id;
 			ID_INDEX(current_object_3d_database->cameras_array[count].coverage_mesh_id) = coverage_mesh_index;
-			current_object_3d_database->cameras_array[count].unknown_58 = READ_INT(fp_mem_ptr);
+			current_object_3d_database->cameras_array[count].number_of_keyframes = READ_INT(fp_mem_ptr);
 			camera_text_length = READ_INT(fp_mem_ptr);
 			current_object_3d_database->cameras_array[count].camera_text = NULL;
 			if (camera_text_length)

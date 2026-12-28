@@ -48,7 +48,7 @@ typedef struct
 typedef struct
 {
 	int flags;
-	int unknown_04;
+	int unread_4;
 	int state_offset;
 } JOYSTICK_AXIS;
 

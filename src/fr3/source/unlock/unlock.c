@@ -163,6 +163,12 @@ int get_number_of_unlocked_rewards(int type)
 
 	switch (type)
 	{
+		case REWARD_TYPE_COMPETITION:
+		case REWARD_TYPE_CUP:
+		case REWARD_TYPE_GAME_MODE:
+		case REWARD_TYPE_TROPHY:
+			first = 1;
+			break;
 		case REWARD_TYPE_CAR:
 		case REWARD_TYPE_CHALLENGE:
 		case REWARD_TYPE_LIVERY:
@@ -173,12 +179,6 @@ int get_number_of_unlocked_rewards(int type)
 		case REWARD_TYPE_TRACK:
 		default:
 			first = 0;
-			break;
-		case REWARD_TYPE_COMPETITION:
-		case REWARD_TYPE_CUP:
-		case REWARD_TYPE_GAME_MODE:
-		case REWARD_TYPE_TROPHY:
-			first = 1;
 			break;
 	}
 	number = get_number_of_rewards(type);
@@ -268,6 +268,12 @@ void unlock_all_rewards(int type, int driver_profile_index)
 
 	switch (type)
 	{
+		case REWARD_TYPE_COMPETITION:
+		case REWARD_TYPE_CUP:
+		case REWARD_TYPE_GAME_MODE:
+		case REWARD_TYPE_TROPHY:
+			first = 1;
+			break;
 		case REWARD_TYPE_CAR:
 		case REWARD_TYPE_CHALLENGE:
 		case REWARD_TYPE_LIVERY:
@@ -278,12 +284,6 @@ void unlock_all_rewards(int type, int driver_profile_index)
 		case REWARD_TYPE_TRACK:
 		default:
 			first = 0;
-			break;
-		case REWARD_TYPE_COMPETITION:
-		case REWARD_TYPE_CUP:
-		case REWARD_TYPE_GAME_MODE:
-		case REWARD_TYPE_TROPHY:
-			first = 1;
 			break;
 	}
 	item = (UNLOCKING_ITEM *)(element + 1);

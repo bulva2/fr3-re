@@ -235,13 +235,13 @@ void race_exit_confirmation(UI_OBJECT *obj, int arg)
 	deactivate_a_popup_box();
 	switch (item_number)
 	{
+		case 0x65:
+			break;
 		case 0x64:
 		default:
 			type = fn_get_ui_object_item_number[pause_button[PAUSE_BUTTON_RETIRE]->type](pause_button[PAUSE_BUTTON_RETIRE]);
 			add_ui_data_item_int(get_ui_data_output_ptr(), 0x31, type);
 			set_game_flow_ui_module_state(2);
-			break;
-		case 0x65:
 			break;
 	}
 }
@@ -255,13 +255,13 @@ void race_restart_confirmation(UI_OBJECT *obj, int arg)
 	deactivate_a_popup_box();
 	switch (item_number)
 	{
+		case 0x65:
+			break;
 		case 0x64:
 		default:
 			type = fn_get_ui_object_item_number[pause_button[PAUSE_BUTTON_RESTART]->type](pause_button[PAUSE_BUTTON_RESTART]);
 			add_ui_data_item_int(get_ui_data_output_ptr(), 0x31, type);
 			set_game_flow_ui_module_state(2);
-			break;
-		case 0x65:
 			break;
 	}
 }

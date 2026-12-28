@@ -11,19 +11,19 @@ ENV_3D *get_3d_active_environment(void)
 }
 
 // FUNCTION: 0x4360f0
-float get_unknown_float_c0(void *p)
+float get_3d_time_of_day(ENV_3D *env)
 {
-	return *(float *)((char *)p + 0xc0);
+	return env->time_of_day;
 }
 
 // FUNCTION: 0x436100
-float get_unknown_float_c4(void *p)
+float get_3d_delta_time(ENV_3D *env)
 {
-	return *(float *)((char *)p + 0xc4);
+	return env->delta_time;
 }
 
 // FUNCTION: 0x436110
-int get_unknown_int_54(void *p)
+RGB_COLOUR get_3d_fog_colour(ENV_3D *env)
 {
-	return *(int *)((char *)p + 0x54);
+	return env->fog_colour;
 }

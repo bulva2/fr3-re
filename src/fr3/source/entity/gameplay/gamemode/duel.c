@@ -33,7 +33,7 @@ typedef struct
 	int number_of_cars;
 	int opponent_ids[7];
 	float track_length;
-	int unknown_40[16];
+	int unread_40[16];
 	ENTITY *winner;
 	ENTITY *player_one;
 	ENTITY *opponents[MAXIMUM_DUEL_CARS - 1];

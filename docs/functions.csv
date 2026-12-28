@@ -430,7 +430,7 @@ address,size,name,status,score
 0x00414450,159,select_renderer,matching,100.00
 0x004144f0,6,get_renderer_type,matching,100.00
 0x00414500,6,set_rendered_textures_supported,matching,100.00
-0x00414510,6,set_d3d_unknown_28,matching,100.00
+0x00414510,6,set_d3d_unread_28,matching,100.00
 0x00414520,48,get_d3d_format_name,matching,100.00
 0x00414550,6,get_network_player_name_setting,matching,100.00
 0x00414560,6,get_network_port_setting,matching,100.00
@@ -1260,9 +1260,9 @@ address,size,name,status,score
 0x00435f90,135,set_3d_main_light_with_vector,matching,100.00
 0x00436020,182,set_3d_main_light_with_angles,matching,100.00
 0x004360e0,6,get_3d_active_environment,matching,100.00
-0x004360f0,7,get_unknown_float_c0,matching,100.00
-0x00436100,7,get_unknown_float_c4,matching,100.00
-0x00436110,4,get_unknown_int_54,matching,100.00
+0x004360f0,7,get_3d_time_of_day,matching,100.00
+0x00436100,7,get_3d_delta_time,matching,100.00
+0x00436110,4,get_3d_fog_colour,matching,100.00
 0x00436120,69,initialise_3d_system,matching,100.00
 0x00436170,20,deinitialise_3d_system,matching,100.00
 0x00436190,6,get_3d_system_initialised,matching,100.00

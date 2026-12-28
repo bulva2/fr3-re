@@ -47,7 +47,7 @@ typedef struct
 	float target_time;
 	float time_multiplier;
 	float number_multiplier;
-	int unknown_30[16];
+	int unread_30[16];
 	ENTITY *winner;
 	ENTITY *player_one;
 } SECONDS_OUT_DATA;

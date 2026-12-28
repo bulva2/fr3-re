@@ -145,7 +145,7 @@ typedef struct
 	int camera_shake;
 	int camera_wobble;
 	object_3d_id_number coverage_mesh_id;
-	int unknown_58;
+	int number_of_keyframes;
 	float animation_timelength;
 	OBJECT_3D_ANIMATION *animation;
 	char *camera_text;
@@ -279,7 +279,7 @@ typedef struct OBJECT_3D_DATABASE_ENTRY
 	unsigned char default_visibility : 1;
 	unsigned char collision_contribution : 1;
 	unsigned char is_static_sub_object : 1;
-	unsigned char unknown_6_1 : 7;
+	unsigned char unread_6_1 : 7;
 	unsigned char is_sprite : 1;
 	unsigned char padding : 7;
 	OBJECT_3D_SUB_OBJECT_INDEX *sub_object_indices;
@@ -344,7 +344,7 @@ typedef struct
 	int loaded;
 	int unload;								/* once loaded; its owner didn't want to wait */
 	MEMORY_POOL pool;
-	int unknown_14;
+	int unread_14;
 	char *geometry_raw_data;
 	OBJECT_3D_SCENE_DATABASE_ENTRY *scenes;
 	OBJECT_3D *geometry;
@@ -402,7 +402,7 @@ typedef struct
 	int number_of_system_textures;
 	int application_textures;				/* they belong to the game, not to the database */
 	struct TEXTURE_STRUCT **system_textures;
-	int unknown_fc;
+	int unread_fc;
 	struct TEXTURE_INFORMATION *system_texture_info;	/* 3dobjtex.h */
 	struct RGB_COLOUR_STRUCT **system_texture_palettes;
 	char **system_texture_names;

@@ -381,7 +381,7 @@ void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *visible_
 	int number_of_shared_objects;
 	track_detail_sqr_maximum_view_distance = get_track_detail_objects_maximum_view_distance() + track_data.sector_size;
 	if (active_3d_environment)
-		track_detail_sqr_maximum_view_distance /= (float)fabs(active_3d_environment->approximation_factor);
+		track_detail_sqr_maximum_view_distance /= (float)fabs(active_3d_environment->lod_distance_factor);
 	track_detail_sqr_maximum_view_distance *= track_detail_sqr_maximum_view_distance;
 	if (number_of_visible_sectors)
 	{

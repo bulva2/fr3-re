@@ -34,13 +34,13 @@ typedef enum
 /* What a tab's or a control's function is told. */
 typedef struct
 {
-	int unknown_00;
+	int unread_0;
 	TOOL_MESSAGE_TYPE type;
-	int unknown_08;
-	int unknown_0c;
-	int unknown_10;
+	int unread_8;
+	int unread_c;
+	int unread_10;
 	float scroll_position;
-	int unknown_18;
+	int unread_18;
 } TOOL_MESSAGE;
 
 typedef void (*TOOL_MESSAGE_FUNCTION)(TOOL_MESSAGE *message);

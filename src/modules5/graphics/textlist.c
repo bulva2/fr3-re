@@ -10,7 +10,7 @@ TEXTURE_LIST *create_texture_list(MEMORY_POOL pool, int maximum_number_of_textur
 {
 	TEXTURE_LIST *list = safe_malloc_aligned_memory(pool, sizeof(TEXTURE_LIST), 0);
 
-	list->unknown_0 = 0;
+	list->unread_0 = 0;
 	list->number_of_textures = 0;
 	list->number_of_palettes = 0;
 	list->maximum_number_of_textures = maximum_number_of_textures;
@@ -29,7 +29,7 @@ TEXTURE_LIST *create_texture_list(MEMORY_POOL pool, int maximum_number_of_textur
 // FUNCTION: 0x40edc0
 void reset_texture_list(TEXTURE_LIST *list)
 {
-	list->unknown_0 = 0;
+	list->unread_0 = 0;
 	list->number_of_textures = 0;
 	list->number_of_palettes = 0;
 }
@@ -157,7 +157,7 @@ void move_shared_textures_to_texture_list(TEXTURE_LIST *destination, TEXTURE_LIS
 // FUNCTION: 0x40f080
 void initialise_texture_list_from_arrays(TEXTURE_LIST *list, TEXTURE **textures, int number_of_textures, void **palettes, int number_of_palettes)
 {
-	list->unknown_0 = 0;
+	list->unread_0 = 0;
 	list->textures = textures;
 	list->palettes = palettes;
 	list->number_of_textures = number_of_textures;

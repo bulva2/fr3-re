@@ -15,7 +15,7 @@ typedef struct
 	struct D3D_TEXTURE *target_texture;
 	int windowed;
 	int rendered_textures;		/* environment maps or shadows are drawn into textures */
-	int x_28;
+	int unread_28;
 	int mixed_vertex_processing;
 	int back_buffer_alpha;
 	int number_of_bits;

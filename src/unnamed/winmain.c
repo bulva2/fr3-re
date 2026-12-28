@@ -715,9 +715,6 @@ int display_message(char *text, char *extra, UINT type, int separate)
 		case 1:
 			offset = 0;
 			break;
-		default:
-			offset = 0;
-			break;
 		case 3:
 			offset = 0x600;
 			break;
@@ -729,6 +726,9 @@ int display_message(char *text, char *extra, UINT type, int separate)
 			break;
 		case 5:
 			offset = 0x800;
+			break;
+		default:
+			offset = 0;
 			break;
 	}
 	for (i = 0; i < sizeof(startup_messages) / sizeof(startup_messages[0]); i++)

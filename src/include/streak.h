@@ -16,7 +16,7 @@ typedef struct
 typedef struct
 {
 	STREAK_PARTICLE *particles;
-	int unknown_4;
+	int unread_4;
 	float new_particles;							/* fraction of the next particle */
 	int number_of_particles;						/* drawn */
 	int first_new_particle;

@@ -6,7 +6,7 @@
 
 typedef struct TEXTURE_LIST
 {
-	int unknown_0;
+	int unread_0;
 	int number_of_textures;
 	int number_of_palettes;
 	int maximum_number_of_textures;

@@ -28,9 +28,9 @@ typedef struct
 	char name[0x40];
 	char object_name[0x40];
 	object_3d_id_number object_id;
-	char unknown_88[0x24];
+	char unread_88[0x24];
 	float velocity;
-	char unknown_b0[0x10];
+	char unread_b0[0x10];
 } TRACK_PARTICLE_EFFECT;
 
 /* known members only */
@@ -38,7 +38,7 @@ typedef struct
 {
 	object_3d_id_number id;
 	unsigned int sub_object_id;
-	int unknown_8;
+	int unread_8;
 	float x;
 	float y;
 	float z;
@@ -49,9 +49,9 @@ typedef struct
 
 typedef struct SCENE
 {
-	char unknown_0[8];
+	char unread_0[8];
 	short number_of_objects;
-	char unknown_a[0x26];
+	char unread_a[0x26];
 	SCENE_OBJECT *objects;
 } SCENE;
 
