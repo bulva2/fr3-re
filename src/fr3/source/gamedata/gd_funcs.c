@@ -34,6 +34,7 @@
 #include <unlkinit.h>
 #include <compbase.h>
 #include <appnet.h>
+#include <version.h>
 
 #define GAME_POOL_GAME_DATA 0x35
 #define NUM_ONLINE_RANKING_LEVELS 8
@@ -1201,7 +1202,11 @@ void calculate_online_result(void)
 		online_results.race_points = 1;
 
 		for (i = 0; i < number_of_online_standings; i++)
+#ifdef FR3_INT
+			if (i != local_index)
+#else
 			if (i != local_index && online_standings[i].ranking_points >= 0)
+#endif
 				if (online_results.position < online_standings[i].position || online_standings[i].position == -1)
 				{
 					int opponent = online_results.number_of_opponents;
@@ -1436,7 +1441,7 @@ char *get_reward_filename(int reward_type, int index)
 			filename = challenge_trophy_type_names[index];
 			break;
 		default:
-#line 3982 "\fr3\source\gamedata\gd_funcs.c"
+#line VERSION(3982, 3979) "\fr3\source\gamedata\gd_funcs.c"
 			set_error_location(__FILE__, __LINE__, 0); error_printf("Item type %d is not supported", reward_type);
 			break;
 	}

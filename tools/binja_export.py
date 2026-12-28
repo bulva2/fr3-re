@@ -375,7 +375,7 @@ def rows(name):
 
 
 def main():
-    files = sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp'))
+    files = match.sources()
     with concurrent.futures.ProcessPoolExecutor() as pool:
         units = list(pool.map(read, files, chunksize=4))
     if '--check' in sys.argv:

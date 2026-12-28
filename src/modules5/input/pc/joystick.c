@@ -11,6 +11,7 @@
 #include <dxerror.h>
 #include <frametime.h>
 #include <flag582ab0.h>
+#include <version.h>
 
 #define MAX_JOYSTICKS 16
 #define NUM_JOYSTICK_AXES 8
@@ -93,7 +94,7 @@ void initialise_joysticks(void)
 	result = direct_input->lpVtbl->EnumDevices(direct_input, DI8DEVCLASS_GAMECTRL, add_joystick, 0, DIEDFL_ATTACHEDONLY);
 	if (result < 0)
 	{
-#line 202 "\modules5\input\pc\joystick.c"
+#line VERSION(202, 200) "\modules5\input\pc\joystick.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to enumerate joystick devices (0x%lx)", result);
 	}
@@ -108,7 +109,7 @@ void initialise_joysticks(void)
 			result = joysticks[i].device->lpVtbl->SetDataFormat(joysticks[i].device, c_dfDIJoystick2);
 			if (result < 0)
 			{
-#line 220 "\modules5\input\pc\joystick.c"
+#line VERSION(220, 218) "\modules5\input\pc\joystick.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to set data format for joystick device index %d (0x%lx)", i, result);
 			}
@@ -116,7 +117,7 @@ void initialise_joysticks(void)
 				DISCL_EXCLUSIVE | DISCL_FOREGROUND);
 			if (result < 0)
 			{
-#line 230 "\modules5\input\pc\joystick.c"
+#line VERSION(230, 228) "\modules5\input\pc\joystick.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to set cooperative level for joystick device index %d (0x%lx)", i, result);
 			}
@@ -126,7 +127,7 @@ void initialise_joysticks(void)
 			result = joysticks[i].device->lpVtbl->GetCapabilities(joysticks[i].device, &caps);
 			if (result < 0)
 			{
-#line 245 "\modules5\input\pc\joystick.c"
+#line VERSION(245, 243) "\modules5\input\pc\joystick.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to get device capabilities for joystick device index %d (0x%lx)", i, result);
 			}
@@ -148,7 +149,7 @@ void initialise_joysticks(void)
 
 			if (joysticks[i].device->lpVtbl->EnumObjects(joysticks[i].device, get_axis_range, &i, DIDFT_AXIS) < 0)
 			{
-#line 273 "\modules5\input\pc\joystick.c"
+#line VERSION(273, 271) "\modules5\input\pc\joystick.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to enumerate device objects");
 			}
@@ -175,7 +176,7 @@ void set_joysticks_window(void)
 
 			if (result < 0)
 			{
-#line 321 "\modules5\input\pc\joystick.c"
+#line VERSION(321, 319) "\modules5\input\pc\joystick.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to unacquire joystick device (%s)", get_dx_error_name(result));
 			}
@@ -183,7 +184,7 @@ void set_joysticks_window(void)
 				DISCL_EXCLUSIVE | DISCL_FOREGROUND);
 			if (result < 0)
 			{
-#line 331 "\modules5\input\pc\joystick.c"
+#line VERSION(331, 329) "\modules5\input\pc\joystick.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to set cooperative level for joystick device index %d (0x%lx)", i, result);
 			}
@@ -406,7 +407,7 @@ BOOL __stdcall add_joystick(const DIDEVICEINSTANCE *instance, void *ref)
 		&joysticks[number_of_joysticks].device, 0);
 	if (result < 0)
 	{
-#line 768 "\modules5\input\pc\joystick.c"
+#line VERSION(768, 766) "\modules5\input\pc\joystick.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to create device (0x%lx)", result);
 	}
@@ -510,7 +511,7 @@ int get_force_feedback_by_guid(const GUID *guid)
 			return joysticks[i].force_feedback;
 	}
 
-#line 976 "\modules5\input\pc\joystick.c"
+#line VERSION(976, 974) "\modules5\input\pc\joystick.c"
 	set_error_location(__FILE__, __LINE__, 0);
 	error_printf("Input device not found with that GUID");
 	return 0;
@@ -590,7 +591,7 @@ void set_joystick_force(int i, float force)
 			case DIERR_NOTDOWNLOADED:
 				if (joysticks[i].effect->lpVtbl->Download(joysticks[i].effect) < 0)
 				{
-#line 1137 "\modules5\input\pc\joystick.c"
+#line VERSION(1137, 1135) "\modules5\input\pc\joystick.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("Failed to download effect");
 				}
@@ -600,7 +601,7 @@ void set_joystick_force(int i, float force)
 					DISCL_EXCLUSIVE | DISCL_FOREGROUND);
 				if (result < 0)
 				{
-#line 1151 "\modules5\input\pc\joystick.c"
+#line VERSION(1151, 1149) "\modules5\input\pc\joystick.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("Failed to set cooperative level for joystick device index %d (0x%lx)", i, result);
 				}
@@ -615,7 +616,7 @@ void set_joystick_force(int i, float force)
 	}
 	if (joysticks[i].effect->lpVtbl->SetParameters(joysticks[i].effect, &effect, DIEP_TYPESPECIFICPARAMS) < 0)
 	{
-#line 1203 "\modules5\input\pc\joystick.c"
+#line VERSION(1203, 1201) "\modules5\input\pc\joystick.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set force feedback parameters");
 	}
@@ -675,7 +676,7 @@ int get_device_type(const GUID *guid)
 			result = joysticks[i].device->lpVtbl->GetDeviceInfo(joysticks[i].device, &instance);
 			if (result < 0)
 			{
-#line 1316 "\modules5\input\pc\joystick.c"
+#line VERSION(1316, 1314) "\modules5\input\pc\joystick.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("Failed to get device info (0x%lx)", result);
 			}
@@ -743,7 +744,7 @@ void start_joystick_calibration(int i)
 	result = joysticks[i].device->lpVtbl->SetProperty(joysticks[i].device, DIPROP_CALIBRATIONMODE, &property.diph);
 	if (result < 0)
 	{
-#line 1436 "\modules5\input\pc\joystick.c"
+#line VERSION(1436, 1434) "\modules5\input\pc\joystick.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set input mode to use raw data (0x%lx)", result);
 	}
@@ -765,7 +766,7 @@ void stop_joystick_calibration(int i)
 	result = joysticks[i].device->lpVtbl->SetProperty(joysticks[i].device, DIPROP_CALIBRATIONMODE, &property.diph);
 	if (result < 0)
 	{
-#line 1468 "\modules5\input\pc\joystick.c"
+#line VERSION(1468, 1466) "\modules5\input\pc\joystick.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set input mode to use raw data (0x%lx)", result);
 	}
@@ -812,7 +813,7 @@ void set_joystick_calibration(int i, int axis, int minimum, int maximum, int cen
 	result = joysticks[i].device->lpVtbl->SetProperty(joysticks[i].device, DIPROP_CALIBRATION, &property.diph);
 	if (result < 0 && result != DIERR_OBJECTNOTFOUND)
 	{
-#line 1576 "\modules5\input\pc\joystick.c"
+#line VERSION(1576, 1574) "\modules5\input\pc\joystick.c"
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Failed to set device properties (0x%lx)", result);
 	}

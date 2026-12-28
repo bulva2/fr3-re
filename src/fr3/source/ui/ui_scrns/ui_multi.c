@@ -12,6 +12,7 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <gd_funcs.h>
+#include <version.h>
 
 void multi_screen_notify_function(UI_OBJECT *obj, int arg);
 void multi_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -44,11 +45,13 @@ void initialise_ui_multi_screens(void)
 	fn_set_ui_object_function[multi_network_button->type](multi_network_button, multi_select_function);
 	fn_set_ui_object_highlighted_function[multi_network_button->type](multi_network_button, multi_button_highlighted_function);
 	fn_set_ui_object_text_enum[multi_network_button->type](multi_network_button, 0xc3);
+#ifndef FR3_INT
 	if (!get_network_system_initialised())
 	{
 		fn_set_ui_object_drawable[multi_network_button->type](multi_network_button, 0);
 		fn_set_ui_object_disabled[multi_network_button->type](multi_network_button, 1);
 	}
+#endif
 }
 
 // FUNCTION: 0x4b8c50
@@ -103,7 +106,7 @@ void multi_select_function(UI_OBJECT *obj, int arg)
 				play_application_direct_speech(0xc5);
 			break;
 		default:
-#line 199 "\fr3\source\ui\ui_scrns\ui_multi.c"
+#line VERSION(199, 191) "\fr3\source\ui\ui_scrns\ui_multi.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Illegal gameflow type %d!", type);
 			break;

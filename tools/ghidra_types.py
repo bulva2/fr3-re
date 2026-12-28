@@ -75,7 +75,7 @@ KEYWORDS = [(r'\b(__watcall|__near|__far|__pascal|__fortran|__syscall|__export|_
 
 
 def build_header():
-    files = sorted((ROOT / 'src').rglob('*.c'))
+    files = match.sources()
     with ThreadPoolExecutor(os.cpu_count()) as ex:
         texts = list(ex.map(preprocess, files))
     seen, out = set(), []

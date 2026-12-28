@@ -61,8 +61,7 @@ def main():
     (OUT / 'obj').mkdir(parents=True)
     (OUT / 'fr3.exe').unlink(missing_ok=True)
 
-    sources = [p for p in (ROOT / 'src').rglob('*.c') if not any(x.startswith('_tmp') for x in p.parts)]
-    sources = sorted(sources, key=link_order)
+    sources = sorted(match.sources(), key=link_order)
     directx = [ROOT / 'link' / f'{name}.c' for name in DIRECTX]
     print(f'Compiling {len(sources) + len(directx)} files...')
     objects = match.parallel(match.compile_c, sources + directx)

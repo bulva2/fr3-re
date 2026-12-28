@@ -37,7 +37,7 @@ fmap = ROOT / 'docs' / 'file-map.md'
 fm = fmap.read_bytes().decode()
 by_addr = sorted((int(r['address'], 16), r['status'], int(r['size'])) for r in allrows)
 source = {}
-for p in sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp')):
+for p in sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp') and 'int' not in f.relative_to(ROOT / 'src').parts[:1]):
     for a in re.findall(r'// FUNCTION: 0x([0-9a-fA-F]+)', p.read_text(errors='replace')):
         source[int(a, 16)] = p.relative_to(ROOT / 'src').as_posix()
 # (number, functions, matching, library, source, nonmatching, bytes, matching bytes, nonmatching bytes);

@@ -1,11 +1,11 @@
 """Find every function of the Czech exe in the international one (ghidra/fr3_int.exe, Oct 6 2004) and write docs/int/: functions.csv (with the
 Czech address of each function, which is what the markers in src/ say), library.csv, library_extra.csv and imports.csv.
-A function is found by its code with the relocated bytes left out, then by what calls or points to it, then by its neighbours. Statuses and scores
+A function is found by its code with the relocated bytes left out, then by what calls or points to it, then by its neighbours. Functions only the international exe has come from the `// FUNCTION_INT:` markers in src/. Statuses and scores
 already in docs/int/functions.csv are kept.
 Usage: python tools/versionmap.py"""
 import bisect, collections, concurrent.futures, csv, difflib, itertools, os, pathlib, re, struct
 import capstone, pefile
-import imports
+import imports, match
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'docs' / 'int'
@@ -180,14 +180,20 @@ def main():
     limit = lambda b: starts[bisect.bisect(starts, b)]
     old = {r['czech']: r for r in rows(OUT / 'functions.csv')}
     OUT.mkdir(exist_ok=True)
+    own = [(int(a, 16), name) for p in sorted((ROOT / 'src').rglob('*.c')) if not p.parent.name.startswith('_tmp')
+           for a, name in match.MARK_INT.findall(p.read_text(errors='replace'))]
+    before = {r['address']: r for r in rows(OUT / 'functions.csv')}
     with open(OUT / 'functions.csv', 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['address', 'size', 'name', 'status', 'score', 'czech'])
-        for a, n, name, status in sorted((f for f in functions if f[0] in where), key=lambda f: where[f[0]]):
-            b = where[a]
-            before = old.get(f'0x{a:08x}', {})
-            w.writerow([f'0x{b:08x}', n if a in same else INT.size(b, limit(b)), name, 'library' if status == 'library' else before.get('status', 'todo'),
-                        before.get('score', ''), f'0x{a:08x}'])
+        for b, a, n, name, status in sorted([(where[f[0]], *f) for f in functions if f[0] in where] + [(b, 0, 0, name, '') for b, name in own]):
+            if not a:  # only the international exe has it
+                r = before.get(f'0x{b:08x}', {})
+                w.writerow([f'0x{b:08x}', INT.size(b, limit(b)), name, r.get('status', 'todo'), r.get('score', ''), ''])
+                continue
+            r = old.get(f'0x{a:08x}', {})
+            w.writerow([f'0x{b:08x}', n if a in same else INT.size(b, limit(b)), name, 'library' if status == 'library' else r.get('status', 'todo'),
+                        r.get('score', ''), f'0x{a:08x}'])
 
     place = lambda a: where.get(a) or (votes[a].most_common(1)[0][0] if votes[a] else nearest(a))
     for name in ('library.csv', 'library_extra.csv'):

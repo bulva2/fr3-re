@@ -93,6 +93,16 @@ void destroy_ui_graphics(void)
 		car_livery_graphics = 0;
 	}
 	destroy_texture_graphic_collection(car_matrix_collection);
+#ifdef FR3_INT
+	destroy_texture_graphic(enter_graphic);
+	enter_graphic = 0;
+	destroy_texture_graphic(escape_graphic);
+	escape_graphic = 0;
+	destroy_texture_graphic(pc_key_c_graphic);
+	pc_key_c_graphic = 0;
+	destroy_texture_graphic_collection(pc_graphics);
+	pc_graphics = 0;
+#else
 	if (enter_graphic)
 	{
 		destroy_texture_graphic(enter_graphic);
@@ -113,6 +123,7 @@ void destroy_ui_graphics(void)
 		destroy_texture_graphic_collection(pc_graphics);
 		pc_graphics = 0;
 	}
+#endif
 }
 
 // FUNCTION: 0x4a5170

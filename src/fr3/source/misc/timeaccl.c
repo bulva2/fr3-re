@@ -14,6 +14,7 @@
 #include <gf_funcs.h>
 #include <gf_extrn.h>
 #include <joystick.h>
+#include <version.h>
 
 /* Declared before the rest, as in a header: this puts them in an earlier symbol block (BSS order). */
 extern float one_over_game_delta_time;
@@ -87,15 +88,20 @@ float game_delta_time;
 void initialise_time_acceleration_system(void)
 {
 	int loop;
-	int count = get_number_of_fixed_frame_rates();
+	int count = VERSION(get_number_of_fixed_frame_rates(), NUMBER_OF_FIXED_FRAME_RATES);
 
 	for (loop = 0; loop < count; loop++)
 	{
 		if (fixed_frame_rates[loop].frame_rate != 0.0f)
 		{
+#ifdef FR3_INT
+			int ticks;
+#endif
 			int iterations = ceil(rigid_body_simulation_frequency / fixed_frame_rates[loop].frame_rate);
 			float delta_time;
+#ifndef FR3_INT
 			int ticks;
+#endif
 
 			fixed_frame_rates[loop].iterations = iterations;
 			ticks = 1.0f / fixed_frame_rates[loop].frame_rate * 10000.0f;
@@ -402,8 +408,10 @@ void update_replay_delta_time(void)
 	}
 }
 
+#ifndef FR3_INT
 // FUNCTION: 0x4f9650
 int get_number_of_fixed_frame_rates(void)
 {
 	return NUMBER_OF_FIXED_FRAME_RATES;
 }
+#endif

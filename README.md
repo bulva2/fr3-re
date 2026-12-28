@@ -132,7 +132,7 @@ python tools/match.py                                      # check everything, u
 
 With `--int` at the end, each of these works on the international version instead. Addresses are then the international exe's, as
 `match.py --int` prints them. The `// FUNCTION:` markers in `src/` always hold the Czech ones; `disasm.py --int` prints both. Code
-that differs between the versions goes into `#ifdef FR3_INT` blocks.
+that differs between the versions goes into `#ifdef FR3_INT` blocks, or, where a file differs a lot, into its own copy in `src/int/`.
 
 Sources must use CRLF line endings: Watcom 11.0c miscounts `#line` on LF files, which changes `__LINE__` values baked
 into the code. The matching lessons collected so far are in [`docs/matching-lessons.md`](docs/matching-lessons.md).

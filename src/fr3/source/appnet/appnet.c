@@ -576,7 +576,9 @@ int receive_network_race_messages(int message_type)
 						{
 							if (local_machine->state == RACE_MACHINE_STATE_INGAME)
 								gameflow_abort_network_race();
+#ifndef FR3_INT
 							set_gameflow_disconnected_message_required(1);
+#endif
 						}
 						remove_all_network_race_machines();
 						leave_network_session(0);

@@ -15,7 +15,7 @@ def ranges():
     syms = match.Symbols()
     for r in csv.DictReader(open(match.ROOT / 'docs' / 'symbols.csv')):
         syms.known(r['name'], int(r['address'], 16), r['first seen'], r['kind'], True)
-    files = [f for f in (match.ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp')]
+    files = match.sources()
     out = []
     for src, obj in zip(files, match.parallel(match.compile_c, files)):
         text = src.read_text(errors='replace')

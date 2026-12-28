@@ -16,6 +16,7 @@
 #include <gameflow.h>
 #include <gd_funcs.h>
 #include <gameloop.h>
+#include <version.h>
 
 
 #define NUM_GAMEF_BUTTONS 8
@@ -85,11 +86,13 @@ void gamef_screen_notify_function(UI_OBJECT *obj, int arg)
 	initialise_screen(obj, 0x1aa, 1, 1);
 	if (!assign_driver_profile_joysticks())
 		a_message_box(get_text(0x46d));
+#ifndef FR3_INT
 	if ((unsigned char)get_gameflow_disconnected_message_required())
 	{
 		activate_a_popup_box(get_text(0x40f), 0, gamef_message_function, 1);
 		set_gameflow_disconnected_message_required(0);
 	}
+#endif
 }
 
 // FUNCTION: 0x4b4530
@@ -150,7 +153,7 @@ void gamef_select_function(UI_OBJECT *obj, int arg)
 			play_application_direct_speech(0xb6);
 			break;
 		default:
-#line 387 "\fr3\source\ui\ui_scrns\ui_gamef.c"
+#line VERSION(387, 380) "\fr3\source\ui\ui_scrns\ui_gamef.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unhandled gameflow type for speech %d", type);
 			break;
@@ -181,8 +184,10 @@ void gamef_screen_draw_function(UI_OBJECT *obj, int arg)
 {
 }
 
+#ifndef FR3_INT
 // FUNCTION: 0x4b4770
 void gamef_message_function(UI_OBJECT *obj, int arg)
 {
 	deactivate_a_popup_box();
 }
+#endif

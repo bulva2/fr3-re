@@ -32,7 +32,7 @@ ORIGINAL = ROOT / 'ghidra' / ('fr3_int.exe' if INT else 'fr3.exe')
 TABLES = ROOT / 'docs' / 'int' if INT else ROOT / 'docs'
 DEFINES = ['-dFR3_INT'] if INT else []
 # Czech address of a function -> its address in the international exe
-ADDRESS = {int(r['czech'], 16): r['address'] for r in csv.DictReader(open(TABLES / 'functions.csv'))} if INT else None
+ADDRESS = {int(r['czech'], 16): r['address'] for r in csv.DictReader(open(TABLES / 'functions.csv')) if r['czech']} if INT else None
 # macOS can't start wcc386.exe, a 32-bit Windows program: there it runs in a CPU emulator (wccemu.py). FR3_EMULATE=1 does the
 # same on Linux, without Wine.
 EMULATE = sys.platform == 'darwin' or os.name != 'nt' and bool(os.environ.get('FR3_EMULATE'))
@@ -110,8 +110,22 @@ FLAGS = ['-zq', '-5r', '-s', '-otexanhl+', '-of', '-fp5', '-zw', '-ei', f'-fi={w
 ENV = watcom_env(W)
 if os.environ.get('FR3_WCGMEMORY'):  # opt-in: the code generator's memory limit in KB
     ENV['WCGMEMORY'] = os.environ['FR3_WCGMEMORY']
+
+
+def sources():
+    """Every source file of the target. A file in src/int/ is the international version of the one with the same path in src/, and takes its
+    place there; the Czech build doesn't see it. `_tmp*`: scratch folders of a search that is running."""
+    top = ROOT / 'src'
+    files = {p.relative_to(top): p for p in top.rglob('*.c') if not any(x.startswith('_tmp') for x in p.parts)}
+    own = {p.relative_to('int'): files.pop(p) for p in list(files) if p.parts[0] == 'int'}
+    if INT:
+        files.update(own)
+    return [files[p] for p in sorted(files)]
+
+
 FILE_FLAGS = re.compile(r'^//\s*FLAGS:(.*)$', re.M)  # per-file flags, replacing FLAGS[1:-1]
 MARK = re.compile(r'^//\s*FUNCTION:\s*0x([0-9a-fA-F]+)[^\n]*\n[^(\n]*?(\w+)\s*\(', re.M)
+MARK_INT = re.compile(MARK.pattern.replace('FUNCTION:', 'FUNCTION_INT:'), re.M)  # a function only the international exe has, with its address there
 LOC_SIZE = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2, 9: 4, 11: 6, 13: 4}
 
 
@@ -230,8 +244,10 @@ def parse_obj(obj):
 
 def markers(text):
     """[(address in the target exe, name)] of the marked functions, without those the target doesn't have."""
-    marks = MARK.findall(text)
-    return [(ADDRESS[int(a, 16)], n) for a, n in marks if int(a, 16) in ADDRESS] if INT else marks
+    if not INT:
+        return MARK.findall(text)
+    marks = [(m.start(), ADDRESS[int(m[1], 16)], m[2]) for m in MARK.finditer(text) if int(m[1], 16) in ADDRESS]
+    return [(a, n) for _, a, n in sorted(marks + [(m.start(), '0x' + m[1], m[2]) for m in MARK_INT.finditer(text)])]
 
 
 def find_function(text, addr):
@@ -404,7 +420,7 @@ def compile_variants(src, text, addr, functions, compiler=None):
         if function.count('{') != function.count('}'):
             continue  # would take the next ones with it
         # Errors name the variant: its number is the file name in every #line. __FILE__ is relocated, so that's harmless.
-        function = re.sub(r'(?m)^(#line \d+) ".*"', rf'\1 "v{n}"', re.sub(rf'\b{name}\b', f'{name}_{n}', function))
+        function = re.sub(r'(?m)^(#line (?:\d+|VERSION\(\d+, \d+\))) ".*"', rf'\1 "v{n}"', re.sub(rf'\b{name}\b', f'{name}_{n}', function))
         numbered[n] = f'#line 1 "v{n}"\n{function}\n'
     out = [None] * len(functions)
     while numbered:
@@ -576,7 +592,7 @@ def write_files(states):
     for r in states:
         if r['alone'] and r['blamed'] and r['blamed'] <= wrong:
             r['state'] = 'done'
-    path = TABLES / 'files.csv'
+    path, current = TABLES / 'files.csv', set(sources())
     listed = {r['file']: r for r in csv.DictReader(open(path))} if path.exists() else {}
     for r in states:
         if r['state'] != 'done' or r['file'] in listed:
@@ -584,7 +600,7 @@ def write_files(states):
     with open(path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['file', 'functions', 'matching', 'changed', 'state'], extrasaction='ignore')
         w.writeheader()
-        w.writerows(listed[name] for name in sorted(listed) if (ROOT / 'src' / name).exists())
+        w.writerows(listed[name] for name in sorted(listed) if ROOT / 'src' / name in current)
 
 
 def main():
@@ -598,8 +614,7 @@ def main():
     by_addr = {int(r['address'], 16): r for r in rows}
     verbose = '-v' in sys.argv
     args = [a for a in sys.argv[1:] if a != '-v']
-    # `_tmp*`: scratch folders of a search that is running
-    all_files = sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp'))
+    all_files = sources()
     files = [pathlib.Path(a).resolve() for a in args] or all_files
 
     syms = Symbols()

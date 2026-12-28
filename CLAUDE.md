@@ -32,8 +32,11 @@ globals, strings; checked through `docs/symbols.csv` and `docs/library.csv`), an
 ## Two versions
 
 - The Czech exe is the default target and must always stay identical. `--int` (`match.py`, `build.py`; or `FR3_VERSION=int`) means the international exe of Oct 6 2004: `ghidra/fr3_int.exe`, tables in `docs/int/`, output in `build/int/`.
-- One source for both: code that differs goes into `#ifdef FR3_INT` blocks. **Markers always hold the Czech address**; the `czech` column of
-  `docs/int/functions.csv` translates it. Functions that only the international exe has can't be marked yet.
+- One source for both where little differs: `VERSION(czech, international)` from `version.h` for a value or a `#line` number, `#ifdef FR3_INT` for one to three small blocks.
+  A file that needs more gets **its own copy in `src/int/`, under the same path** (effwrap.c, controls.c, netrac.c, relay.c, netsys.c): plain code, no version blocks. It takes the
+  place of the normal file for `--int` (`match.sources()`), and the Czech build never sees it. A rename or fix in one of these five must be made in both copies.
+- **`// FUNCTION:` markers always hold the Czech address**, in `src/int/` too; the `czech` column of `docs/int/functions.csv` translates it. A function that only the international
+  exe has is marked `// FUNCTION_INT: 0x<its address there>` (then run versionmap.py).
 - `tools/versionmap.py` rebuilds `docs/int/` from the two exes (keeps statuses; run it after changing docs/functions.csv's addresses or sizes).
 - `disasm.py`, `objdis.py`, `trysrc.py` and `searchsrc.py` take `--int` too. Addresses given to them and printed by them (RANGE too) are then the
   international exe's, as `match.py --int` prints them; `disasm.py --int` shows the Czech one next to it. The other tools only know the Czech exe.

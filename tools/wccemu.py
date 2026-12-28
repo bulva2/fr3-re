@@ -677,7 +677,7 @@ if __name__ == '__main__':
     import match
     if sys.argv[1:2] == ['--check']:
         sources = [pathlib.Path(f).resolve() for f in sys.argv[2:]] or \
-            sorted(f for f in (ROOT / 'src').rglob('*.c') if not f.parent.name.startswith('_tmp'))
+            match.sources()
         sys.exit(not check(sources))
     result = run([to_windows(match.W / 'binnt' / 'wcc386.exe'), *sys.argv[1:]], to_windows(os.getcwd()), match.ENV)
     print(result.stdout, end='')

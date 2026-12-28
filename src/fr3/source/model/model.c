@@ -42,6 +42,7 @@
 #include <controls.h>
 #include <boosthk.h>
 #include <physics.h>
+#include <version.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -2611,7 +2612,7 @@ int get_car_controller_type(ENTITY *en)
 	if (((CAR_ENTITY *)en->data)->control_type != CONTROL_TYPE_PLAYER)
 		return 2;
 	if (get_replay_mode() == REPLAY_REPLAYING || get_replay_state() == 1)
-		return get_replay_player_controller_type(((CAR_ENTITY *)en->data)->car_model->physics->id);
+		return get_replay_player_controller_type(VERSION(((CAR_ENTITY *)en->data)->car_model->physics->id, player_index));
 	return get_driver_profile_controller_type(player_index);
 }
 
@@ -2913,7 +2914,7 @@ int check_powered_wheels_have_traction(CAR_MODEL *car_model)
 			contact = car_model->physics->collision_points[2].terrain_collision || car_model->physics->collision_points[3].terrain_collision;
 			break;
 		default:
-#line 6728 "\fr3\source\model\model.c"
+#line VERSION(6728, 6715) "\fr3\source\model\model.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unknown gearbox drive type %d", drive_type);
 			break;
@@ -3260,7 +3261,7 @@ void start_car_model_super_start(CAR_MODEL *car_model, int type)
 			car_model->super_start_timer = super_start_low_rpm_time;
 			return;
 		default:
-#line 7665 "\fr3\source\model\model.c"
+#line VERSION(7665, 7652) "\fr3\source\model\model.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unknown super start type %d", type);
 			break;

@@ -30,6 +30,7 @@
 #include <d3dcaps.h>
 #include <carbase.h>
 #include <trkbase.h>
+#include <version.h>
 
 #define MAXIMUM_NET_SLOTS 6
 #define MAXIMUM_NET_LAPS 9
@@ -101,6 +102,12 @@ void initialise_ui_net_create_screens(void)
 {
 	wchar_t text[32];
 	int i;
+#ifdef FR3_INT
+	wchar_t number_name[64];
+	UI_OBJECT *number;
+	float y;
+	float next_y;
+#endif
 
 	net_create_public_slots = MAXIMUM_NET_SLOTS;
 	net_create_private_slots = 0;
@@ -129,9 +136,26 @@ void initialise_ui_net_create_screens(void)
 	net_create_track_database = get_track_database();
 	net_create_track = net_create_track_database->first_element;
 	net_create_car_database = get_car_database();
+#ifdef FR3_INT
+	fn_set_ui_object_drawable[net_create_button[NET_CREATE_COLLISION]->type](net_create_button[NET_CREATE_COLLISION], 0);
+	fn_set_ui_object_drawable[net_create_value[NET_CREATE_COLLISION]->type](net_create_value[NET_CREATE_COLLISION], 0);
+	y = fn_get_ui_object_virtual_y[net_create_button[NET_CREATE_COLLISION]->type](net_create_button[NET_CREATE_COLLISION]);
+
+	for (i = NET_CREATE_COLLISION + 1; i < NET_CREATE_START; i++)
+	{
+		next_y = fn_get_ui_object_virtual_y[net_create_button[i]->type](net_create_button[i]);
+		fn_set_ui_object_virtual_y[net_create_button[i]->type](net_create_button[i], y);
+		safe_swprintf(number_name, 64, L"%sNUMBER", fn_get_ui_object_id[net_create_button[i]->type](net_create_button[i]));
+		number = get_ui_object(net_create_screen, number_name);
+		fn_set_ui_object_virtual_y[number->type](number, y);
+		y = next_y;
+	}
+}
+#else
 	fn_set_ui_object_drawable[net_create_button[NET_CREATE_COLLISION]->type](net_create_button[NET_CREATE_COLLISION], 1);
 	fn_set_ui_object_drawable[net_create_value[NET_CREATE_COLLISION]->type](net_create_value[NET_CREATE_COLLISION], 1);
 }
+#endif
 
 // FUNCTION: 0x4b8fd0
 void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
@@ -203,8 +227,10 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 			case UI_MODULE_NET_CREATE:
 				fn_set_ui_object_drawable[net_create_button[NET_CREATE_LAPS]->type](net_create_button[NET_CREATE_LAPS], 1);
 				fn_set_ui_object_drawable[net_create_value[NET_CREATE_LAPS]->type](net_create_value[NET_CREATE_LAPS], 1);
+#ifndef FR3_INT
 				fn_set_ui_object_drawable[net_create_button[NET_CREATE_COLLISION]->type](net_create_button[NET_CREATE_COLLISION], 1);
 				fn_set_ui_object_drawable[net_create_value[NET_CREATE_COLLISION]->type](net_create_value[NET_CREATE_COLLISION], 1);
+#endif
 				fn_set_ui_object_virtual_y_start[net_create_button[NET_CREATE_START]->type](net_create_button[NET_CREATE_START], 0.683757f);
 				fn_set_ui_object_virtual_y_end[net_create_button[NET_CREATE_START]->type](net_create_button[NET_CREATE_START], 0.683757f);
 				graphic = get_texture_graphic_enum_from_filename("GRAPHICS\\GAME\\BKGNDS\\NET\\NTCRE.PSD");
@@ -221,7 +247,7 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 				}
 				break;
 			default:
-#line 498 "\fr3\source\ui\ui_scrns\ui_ntcre.c"
+#line VERSION(498, 496) "\fr3\source\ui\ui_scrns\ui_ntcre.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("UI module is not in a valid state for entering this screen %d (%s)", net_create_module,
 					ui_module_type_names[net_create_module]);
@@ -372,7 +398,7 @@ void net_create_button_highlighted_function(UI_OBJECT *obj, int arg)
 					break;
 				case NET_CREATE_INVALID:
 				default:
-#line 757 "\fr3\source\ui\ui_scrns\ui_ntcre.c"
+#line VERSION(757, 755) "\fr3\source\ui\ui_scrns\ui_ntcre.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("unhandled button id %d", button_id);
 					break;
@@ -522,7 +548,7 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 					host_network_race_session();
 					if (!host_network_session(net_create_session))
 					{
-#line 1107 "\fr3\source\ui\ui_scrns\ui_ntcre.c"
+#line VERSION(1107, 1105) "\fr3\source\ui\ui_scrns\ui_ntcre.c"
 						set_error_location(__FILE__, __LINE__, 0);
 						error_printf("Unable to start network server session");
 					}
@@ -568,7 +594,7 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 					ui_select_sound_effect = 1;
 					break;
 				default:
-#line 1205 "\fr3\source\ui\ui_scrns\ui_ntcre.c"
+#line VERSION(1205, 1203) "\fr3\source\ui\ui_scrns\ui_ntcre.c"
 					set_error_location(__FILE__, __LINE__, 0);
 					error_printf("Unhandled ui module type %d (%s)", net_create_module, ui_module_type_names[net_create_module]);
 					break;
@@ -684,7 +710,7 @@ void net_create_update_values(void)
 				break;
 			case NET_CREATE_INVALID:
 			default:
-#line 1487 "\fr3\source\ui\ui_scrns\ui_ntcre.c"
+#line VERSION(1487, 1485) "\fr3\source\ui\ui_scrns\ui_ntcre.c"
 				set_error_location(__FILE__, __LINE__, 0);
 				error_printf("unhandled button id %d", i);
 				break;

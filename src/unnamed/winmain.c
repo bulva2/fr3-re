@@ -14,6 +14,7 @@
 #include <filesys.h>
 #include <zlibpool.h>
 #include <memcard.h>
+#include <version.h>
 
 #define MAX_HANDLERS 256
 #define NUM_LANGUAGES 5
@@ -598,8 +599,8 @@ LONG WINAPI crash_handler(EXCEPTION_POINTERS *info)
 		EXCEPTION_RECORD *record;
 
 		/* __DATE__ and __TIME__ of the original build */
-		fprintf(fp, "Executable build date: %s\n", "Dec 20 2004");
-		fprintf(fp, "Executable build time: %s\n\n", "15:50:31");
+		fprintf(fp, "Executable build date: %s\n", VERSION("Dec 20 2004", "Oct 06 2004"));
+		fprintf(fp, "Executable build time: %s\n\n", VERSION("15:50:31", "17:35:42"));
 		fprintf(fp, "Crash details:\n\n");
 		record = info->ExceptionRecord;
 		context = info->ContextRecord;
