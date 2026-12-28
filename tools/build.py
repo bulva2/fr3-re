@@ -9,10 +9,11 @@ DIRECTX = ['dxguid', 'strmiids', 'dinput8']
 
 
 def imports(objects):
-    """wlink's import lines for the Windows functions the objects call; docs/imports.csv has the DLL of each."""
-    dlls = {r['name']: r['dll'] for r in csv.DictReader(open(ROOT / 'docs' / 'imports.csv'))}
-    calls = {(m[1].decode(), m[2].decode()) for o in objects for m in re.finditer(rb'_(?:_imp__)?(\w+?)@(\d+)', o)}
-    return [f"import '_{name}@{size}' '{dlls[name]}'.'{name}'" for name, size in sorted(calls) if name in dlls]
+    """wlink's import lines for the Windows functions the objects call, from docs/imports.csv. The linker writes the jump
+    stubs in reverse, and the order of the DLLs follows from that."""
+    sizes = {m[1].decode(): m[2].decode() for o in objects for m in re.finditer(rb'_(?:_imp__)?(\w+?)@(\d+)', o)}
+    return [f"import '_{r['name']}@{sizes[r['name']]}' '{r['dll']}'.{r['ordinal'] or repr(r['name'])}"
+            for r in reversed(list(csv.DictReader(open(ROOT / 'docs' / 'imports.csv')))) if r['name'] in sizes]
 
 
 def link_order(src):

@@ -114,7 +114,7 @@ has our names.
 - Compiler version: `python tools/compilers.py 3rdparty/watcom11c 3rdparty/ow10 ...` compiles everything with several
   builds. Open Watcom 1.1/1.2/1.3 change asyncfc.c by 39-88 bytes per function (ruled out); OW 1.0 matches one
   function fewer than 11.0c (zlib). The runtime library is the 11.0c beta's byte for byte (Dec 28 2026: the final 11.0c has other `mainwnt`, `excptwnt`,
-  `mthread`, `trdlist`, `thredwnt`, `thrdxwnt`), so the game was probably built with the beta. Its compiler differs from the final one in one function of the code generator, its linker in more; neither has been tried. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
+  `mthread`, `trdlist`, `thredwnt`, `thrdxwnt`), so the game was probably built with the beta. Its compiler differs from the final one in one function of the code generator and hasn't been tried; its linker gives the same exe. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
 - Runtime library: `clib3r.lib` of the **11.0c beta** (Sep 27 2001) + `math387r.lib` (the same in both), linked as one block at `0x532c00`-`0x53f7f0`
   (`docs/library.csv`, status `library`, not counted in progress).
 - `__FILE__` strings are `\modules5\...` / `\fr3\source\...`. Use `#line N "\modules5\x\y.c"` before an error
@@ -1201,6 +1201,8 @@ Worked:
 - **DirectX data, Dec 28 2026** (`link/dxguid.c`, `strmiids.c`, `dinput8.c`): Microsoft's static libraries, every id in the original's order, byte for byte equal. They must be linked as *libraries* (build.py makes them with
   wlib): as object files their segment comes before the C library's. `#pragma data_seg("X", "DATA")` gives a segment and class of its own; `-zc -nt=X` puts constant tables in a code segment behind `_TEXT`.
   A data-only file gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
+- **Imports, Dec 28 2026:** `.idata` is byte for byte the original's. wlink writes the jump stubs in the reverse order of the `import` lines, and the DLLs follow from that; `WS2_32`, `OLEAUT32` and `DSOUND` are
+  imported by ordinal (docs/imports.csv; pefile shows names for the first two, check `import_by_ordinal`). The beta's own linker writes the same exe as the final 11.0c's, apart from the link time.
 - **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:
   move externs from above the globals to below them until every address fits. A gap of several unused ints is several variables, not an array (8 and 16 bytes are another size class),
   and an `extern` in a header gives a variable its symbol number there, so it leaves its block.
