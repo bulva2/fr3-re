@@ -14,6 +14,7 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <texgraph.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -39,14 +40,6 @@ typedef struct
 	UI_OBJECT *level_background;
 	UI_OBJECT *marker;
 } WHEEL_SLIDER;
-
-/* Known members only. */
-typedef struct
-{
-	char data_0[0x18];
-	int width;
-	int height;
-} TEXTURE_GRAPHIC;
 
 extern void debug_printf(const char *format, ...);
 extern int get_gameflow_controller_options_player_index(void);
@@ -666,9 +659,9 @@ void draw_wheel_slider_background(UI_OBJECT *obj, int arg)
 	float x = fn_get_ui_object_x[obj->type](obj);
 	float y = fn_get_ui_object_y[obj->type](obj);
 	float height;
-	float width = get_screen_width(main_screen) * (1.0f / 640.0f) * graphic->width;
+	float width = get_screen_width(main_screen) * (1.0f / 640.0f) * graphic->graphic_width;
 
-	height = get_screen_height(main_screen) * (1.0f / 480.0f) * graphic->height;
+	height = get_screen_height(main_screen) * (1.0f / 480.0f) * graphic->graphic_height;
 	draw_texture_graphic(x, y, x + width, y + height, graphic, fn_get_ui_object_colour[obj->type](obj));
 }
 
@@ -700,7 +693,7 @@ float get_wheel_slider_bar_width(WHEEL_SLIDER *slider)
 	float screen_width = get_screen_width(main_screen);
 	TEXTURE_GRAPHIC *graphic = get_texture_graphic_from_filename("GRAPHICS\\GAME\\OPTIONS\\VOLBAR.PSD");
 
-	width = graphic->width;
+	width = graphic->graphic_width;
 	width /= screen_width;
 	return width * (screen_width / 640.0f);
 }
@@ -712,7 +705,7 @@ float get_wheel_slider_marker_width(WHEEL_SLIDER *slider)
 	float screen_width = get_screen_width(main_screen);
 	TEXTURE_GRAPHIC *graphic = get_texture_graphic_from_filename("GRAPHICS\\GAME\\OPTIONS\\VOLSLIDE.PSD");
 
-	width = graphic->width;
+	width = graphic->graphic_width;
 	width /= screen_width;
 	return width * (screen_width / 640.0f);
 }

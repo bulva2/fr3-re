@@ -33,7 +33,6 @@ extern int get_last_ui_module_move_type(void);
 extern int get_gameflow_current_competition_id(void);
 extern int get_driver_profile_item_used_before(int type);
 extern int get_competition_result(int id);
-extern DATABASE_COMPETITION *get_current_competition(void);
 extern int get_competition_setup_valid(void);
 extern int get_competition_current_stage(void);
 extern int get_competition_current_comp_id(void);

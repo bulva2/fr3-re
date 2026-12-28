@@ -4,14 +4,7 @@
    Original range 0x40dc60-0x40de85. */
 
 #include <screen.h>
-
-typedef struct
-{
-	unsigned int b : 8;
-	unsigned int g : 8;
-	unsigned int r : 8;
-	unsigned int a : 8;
-} RGB_COLOUR;
+#include <rgb.h>
 
 float transition_value = 0.0f;
 float transition_rate = 1.0f;

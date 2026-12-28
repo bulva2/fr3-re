@@ -7,6 +7,7 @@
 #include <3dview.h>
 #include <safemem.h>
 #include <tyremark.h>
+#include <clipplan.h>
 
 #define MAXIMUM_TYREMARKS 800
 #define MAXIMUM_TYREMARK_SECTORS 100
@@ -25,14 +26,6 @@
 
 typedef struct
 {
-	float x;
-	float y;
-	float z;
-	float d;
-} CLIP_PLANE;
-
-typedef struct
-{
 	int skid_effect;
 	int noskid_effect;
 } TYREMARK_WHEEL_EFFECT;
@@ -40,7 +33,6 @@ typedef struct
 MATRIX4 outcode_vp;
 TYREMARK *tyremark_sector_list[MAXIMUM_TYREMARK_SECTORS];
 
-extern CLIP_PLANE visibility_clip_planes[];
 extern MATRIX4 visibility_view_vp;
 
 extern void get_position_3d_relative_position(VECTOR *position, VECTOR *r);

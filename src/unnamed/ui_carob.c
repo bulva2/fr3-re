@@ -5,17 +5,10 @@
 #include <obj3d.h>
 #include <inst3d.h>
 #include <3dsubobj.h>
+#include "../fr3/source/database/db_car.h"
 
 #define NUMBER_OF_EXHAUSTS 4
 #define NUMBER_OF_WHEELS 4
-
-/* known members only */
-typedef struct
-{
-	unsigned char id;
-	char unknown_1[0x193];
-	char *name;
-} UI_CAR_DATA;
 
 extern char *car_livery_type_names[];
 extern char *car_wheel_names[];
@@ -30,17 +23,17 @@ void set_ui_car_sub_object_visible(OBJECT_3D_INSTANCE *instance, object_3d_id_nu
 
 /* Gives the model the livery chosen for the car. */
 // FUNCTION: 0x4a6f70
-void set_ui_car_livery(int livery, UI_CAR_DATA *car, OBJECT_3D_INSTANCE *instance)
+void set_ui_car_livery(int livery, DATABASE_CAR *car, OBJECT_3D_INSTANCE *instance)
 {
-	char *name = car->name;
-	int type = get_driver_profile_selected_car_livery(livery, car->id);
+	DATABASE_BODY *body = car->body;
+	int type = get_driver_profile_selected_car_livery(livery, car->car_id);
 	object_3d_id_number id = instance->scene_id;
 	object_3d_id_number livery_id = get_object_3d_livery_id_from_name(id, car_livery_type_names[type]);
 
 	if (get_object_3d_scene_references_livery_id(id, livery_id))
 		set_object_3d_livery_id(instance, livery_id);
 	else
-		problem_log_printf("No livery %s for %s", car_livery_type_names[type], name + 1);
+		problem_log_printf("No livery %s for %s", car_livery_type_names[type], body->name);
 }
 
 /* Lights off, no exhausts, and the wheels standing still. */

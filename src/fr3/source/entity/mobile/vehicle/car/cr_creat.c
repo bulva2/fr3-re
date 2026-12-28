@@ -21,6 +21,8 @@
 #include <netvar.h>
 #include <netgame.h>
 #include <physics.h>
+#include <parteff.h>
+#include <sndbank.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUMBER_OF_WHEELS 4
@@ -38,12 +40,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_PLAYER,
 	CAR_CONTROL_TYPE_6
 };
-
-typedef struct
-{
-	unsigned int valid : 1;
-	unsigned int index : 31;
-} PARTICLE_TYPE;
 
 /* The controls of a car driven on another machine. */
 typedef struct
@@ -92,7 +88,6 @@ extern void set_sub_object_visibility(object_3d_id_number database_id, OBJECT_3D
 extern void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int wheel, OBJECT_3D_INSTANCE *instance, void *data);
 extern void *init_sub_object(object_3d_id_number database_id, OBJECT_3D_INSTANCE *instance, char *name, unsigned char *number, int visible);
 extern struct CAR_LIGHT_STRUCT *init_light_flare_list(OBJECT_3D_INSTANCE *instance, char *name);
-extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
 extern float normalise_interpolant(float interpolant);

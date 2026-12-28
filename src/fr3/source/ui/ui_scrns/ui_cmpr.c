@@ -10,15 +10,9 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
-
-typedef struct
-{
-	char unknown[0x78];
-	int last_car;
-} SERIES_DATA;
+#include <db_comp.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_current_stage(void);
 extern int get_competition_position(int car);
 extern int get_competition_points_for_position(int position);
@@ -159,7 +153,7 @@ void cmpr_fill_race_results(void)
 	int j;
 	int count;
 
-	count = get_current_competition()->last_car;
+	count = get_current_competition()->number_of_cars;
 	for (i = 0; i < NUM_CMPR_POSITIONS; i++)
 		names[i] = 0;
 	i = 0;
@@ -218,7 +212,7 @@ void cmpr_fill_standings(void)
 	wchar_t name[128];
 
 	update_competition_table();
-	count = get_current_competition()->last_car;
+	count = get_current_competition()->number_of_cars;
 	position_list = get_ui_object(cmpr_screen, L"POSITION_LIST");
 	name_list = get_ui_object(cmpr_screen, L"CAR_NAME_LIST");
 	points_list = get_ui_object(cmpr_screen, L"POINTS_LIST");

@@ -10,6 +10,7 @@
 #include <objectid.h>
 #include <3dobjvis.h>
 #include <3dobjdb.h>
+#include <clipplan.h>
 
 typedef enum
 {
@@ -28,14 +29,6 @@ typedef enum
 #define CLIP_TOP 0x8
 #define CLIP_HITHER 0x20
 #define CLIP_ALL 0x3f
-
-typedef struct
-{
-	float x;
-	float y;
-	float z;
-	float d;
-} CLIP_PLANE;
 
 extern float clip_hither;
 

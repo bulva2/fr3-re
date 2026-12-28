@@ -12,6 +12,7 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <texgraph.h>
 
 #define NUMBER_OF_AXES 6
 
@@ -25,14 +26,6 @@ typedef struct
 	UI_OBJECT *highlight;
 	UI_OBJECT *marker;
 } CALIBRATION_SLIDER;
-
-/* Known members only. */
-typedef struct
-{
-	char data_0[0x18];
-	int width;
-	int height;
-} TEXTURE_GRAPHIC;
 
 extern void start_joystick_calibration(int i);
 extern void stop_joystick_calibration(int i);
@@ -304,9 +297,9 @@ void draw_calibration_slider_background(UI_OBJECT *obj, int arg)
 	float x = fn_get_ui_object_x[obj->type](obj);
 	float y = fn_get_ui_object_y[obj->type](obj);
 	float height;
-	float width = get_screen_width(main_screen) * (1.0f / 640.0f) * graphic->width;
+	float width = get_screen_width(main_screen) * (1.0f / 640.0f) * graphic->graphic_width;
 
-	height = get_screen_height(main_screen) * (1.0f / 480.0f) * graphic->height;
+	height = get_screen_height(main_screen) * (1.0f / 480.0f) * graphic->graphic_height;
 	draw_texture_graphic(x, y, x + width, y + height, graphic, fn_get_ui_object_colour[obj->type](obj));
 }
 
@@ -317,7 +310,7 @@ float get_calibration_slider_bar_width(CALIBRATION_SLIDER *slider)
 	float screen_width = get_screen_width(main_screen);
 	TEXTURE_GRAPHIC *graphic = get_texture_graphic_from_filename("GRAPHICS\\GAME\\OPTIONS\\VOLBAR.PSD");
 
-	width = graphic->width;
+	width = graphic->graphic_width;
 	width /= screen_width;
 	return width * (screen_width / 640.0f);
 }
@@ -329,7 +322,7 @@ float get_calibration_slider_marker_width(CALIBRATION_SLIDER *slider)
 	float screen_width = get_screen_width(main_screen);
 	TEXTURE_GRAPHIC *graphic = get_texture_graphic_from_filename("GRAPHICS\\GAME\\OPTIONS\\VOLSLIDE.PSD");
 
-	width = graphic->width;
+	width = graphic->graphic_width;
 	width /= screen_width;
 	return width * (screen_width / 640.0f);
 }

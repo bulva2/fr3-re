@@ -2,6 +2,8 @@
 #ifndef DB_COMP_H
 #define DB_COMP_H
 
+#include <linklist.h>
+
 #define COMPETITION_NAME_LENGTH 32
 #define COMPETITION_FILENAME_LENGTH 16
 #define MAX_COMPETITION_CARS 5
@@ -28,5 +30,6 @@ typedef struct DATABASE_COMPETITION_STRUCT
 typedef DATABASE_COMPETITION_STRUCT DATABASE_COMPETITION;
 
 extern LINKED_LIST *get_competition_database(void);
+extern DATABASE_COMPETITION *get_current_competition(void);		/* competit.c */
 
 #endif

@@ -13,15 +13,10 @@
 #include <vector.h>
 #include <trackdb.h>
 #include <matrix.h>
+#include <parteff.h>
 
 #define MAX_TRACK_PARTICLE_EFFECTS 32
 #define MAX_LINE_LENGTH 256
-
-typedef struct
-{
-	unsigned int valid : 1;
-	unsigned int unknown : 31;
-} PARTICLE_TYPE;
 
 typedef struct
 {
@@ -65,7 +60,6 @@ typedef struct
 extern object_3d_id_number get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern SCENE *get_object_3d_scene_ptr(int id);
 extern int get_particle_system_initialised(void);
-extern PARTICLE_TYPE get_particle_effect_type(char *name);
 extern void *create_particle_emitter(char *name, int number_of_types);
 extern void *add_particle_emitter_type(void *emitter, PARTICLE_TYPE type);
 extern void destroy_particle_emitter(void *emitter);
@@ -79,7 +73,6 @@ static void effect_name_command(char *text);
 static void maya_name_command(char *text);
 static void velocity_magnitude_command(char *text);
 void load_track_particle_effects(char *filename);
-TRACK_PARTICLE_EFFECT *get_track_particle_effect(unsigned int object_number);
 
 SCRIPT_COMMAND track_particle_commands[] =
 {
@@ -99,6 +92,8 @@ int track_particles_enabled = 1;
 TRACK_PARTICLE_EFFECT track_particle_effects[MAX_TRACK_PARTICLE_EFFECTS];
 MEMORY_POOL track_particle_memory_pool;
 TRACK_PARTICLES *track_particles;
+
+TRACK_PARTICLE_EFFECT *get_track_particle_effect(unsigned int object_number);
 
 // FUNCTION: 0x468f30
 void initialise_track_particles(TRACK_PARTICLES *particles, char *filename)

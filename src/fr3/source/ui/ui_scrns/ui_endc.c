@@ -17,14 +17,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 
-typedef struct
-{
-	char unknown[0x78];
-	int last_car;
-} SERIES_DATA;
-
 extern int get_gameflow_current_competition_id(void);
-extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_table_position(int car);
 
 void endc_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -88,7 +81,7 @@ void endc_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_function[bar->type](bar, endc_bar_select_function);
 		set_ui_selected_object(bar);
 		set_back_event_function_ptr(endc_update);
-		count = get_current_competition()->last_car + 1;
+		count = get_current_competition()->number_of_cars + 1;
 		car = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(),
 			LIST_TYPE_SESSION_CAR);
 		for (i = 0; i < count; i++)

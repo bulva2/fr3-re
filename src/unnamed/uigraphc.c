@@ -9,30 +9,15 @@
 #include <safestr.h>
 #include <ui_object.h>
 #include <ui_sys.h>
+#include "../fr3/source/database/db_car.h"
 
 #define SHARED_GRAPHICS_POOL 0x38
 #define CAR_GRAPHICS_POOL 0x46
-#define NUMBER_OF_CAR_LIVERIES 13
 #define ELEMENT_DATA(element) ((void *)((element) + 1))
 
-/* known members only */
-typedef struct
-{
-	unsigned char id;
-	unsigned char unknown_1;
-	unsigned char number_of_liveries;
-	char unknown_3[0x4d];
-	char livery_names[NUMBER_OF_CAR_LIVERIES][0x14];
-} UI_CAR_DATA;
-
-typedef void *CAR_LIVERY_GRAPHICS[NUMBER_OF_CAR_LIVERIES];
+typedef void *CAR_LIVERY_GRAPHICS[MAX_CAR_LIVERIES];
 
 extern LINKED_LIST *get_car_database(void);
-extern int get_number_of_items_in_car_database(void);
-extern void set_texture_graphic_load_enabled(int flag);
-extern void *create_texture_graphic_from_collection(MEMORY_POOL pool, void *collection, char *name);
-extern int get_driver_profile_selected_car_livery(int livery, int car_id);
-extern int get_valid_car_livery_index_from_car_livery_type(UI_CAR_DATA *car, int livery_type);
 
 CAR_LIVERY_GRAPHICS *car_livery_graphics;
 void *pc_key_c_graphic;
@@ -40,6 +25,12 @@ void *enter_graphic;
 void *escape_graphic;
 void *car_matrix_collection;
 void *pc_graphics;
+
+extern int get_number_of_items_in_car_database(void);
+extern void set_texture_graphic_load_enabled(int flag);
+extern void *create_texture_graphic_from_collection(MEMORY_POOL pool, void *collection, char *name);
+extern int get_driver_profile_selected_car_livery(int livery, int car_id);
+extern int get_valid_car_livery_index_from_car_livery_type(DATABASE_CAR *car, int livery_type);
 
 // FUNCTION: 0x4a4ed0
 void load_ui_graphics(void)
@@ -62,13 +53,13 @@ void load_ui_graphics(void)
 	car_matrix_collection = create_texture_graphic_collection(pool, "GRAPHICS\\GAME\\MATRIX\\GRAPHICS", 1, 1);
 	while (element)
 	{
-		UI_CAR_DATA *car = ELEMENT_DATA(element);
+		DATABASE_CAR *car = ELEMENT_DATA(element);
 		int livery;
 
 		for (livery = 0; livery < car->number_of_liveries; livery++)
 		{
-			safe_sprintf(name, sizeof(name), "%s", car->livery_names[livery]);
-			car_livery_graphics[car->id][livery] = create_texture_graphic_from_collection(pool, car_matrix_collection, name);
+			safe_sprintf(name, sizeof(name), "%s", car->liveries[livery].name);
+			car_livery_graphics[car->car_id][livery] = create_texture_graphic_from_collection(pool, car_matrix_collection, name);
 		}
 		element = element->next;
 	}
@@ -89,7 +80,7 @@ void destroy_ui_graphics(void)
 
 		for (car = 0; car < number_of_cars; car++)
 		{
-			for (livery = 0; livery < NUMBER_OF_CAR_LIVERIES; livery++)
+			for (livery = 0; livery < MAX_CAR_LIVERIES; livery++)
 			{
 				if (car_livery_graphics[car][livery])
 				{
@@ -133,12 +124,12 @@ void *get_car_graphic(int car_id)
 }
 
 // FUNCTION: 0x4a51a0
-void *get_car_selected_livery_graphic(UI_CAR_DATA *car, int livery)
+void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery)
 {
-	int index = get_valid_car_livery_index_from_car_livery_type(car, get_driver_profile_selected_car_livery(livery, car->id));
+	int index = get_valid_car_livery_index_from_car_livery_type(car, get_driver_profile_selected_car_livery(livery, car->car_id));
 
-	if (car_livery_graphics[car->id][index])
-		return car_livery_graphics[car->id][index];
+	if (car_livery_graphics[car->car_id][index])
+		return car_livery_graphics[car->car_id][index];
 	return 0;
 }
 

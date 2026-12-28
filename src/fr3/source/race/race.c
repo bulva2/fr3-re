@@ -57,7 +57,6 @@ extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linke
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern LINKED_LIST *get_track_database(void);
-extern DATABASE_COMPETITION *get_current_competition(void);
 extern RACE_SETUP *get_gameflow_race_setup(void);
 extern int get_gameflow_gameplay_type(void);
 extern int get_gameflow_gameflow_type(void);

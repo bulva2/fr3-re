@@ -27,11 +27,6 @@
 /* the place of a player's or a volume's value among a profile's others */
 #define SAVE_SLOT(profile, number, index) (((profile) + 1) * (number) + ((index) + 1))
 
-typedef struct COMPETITION_DATA_STRUCT
-{
-	int id;
-} COMPETITION_DATA;
-
 typedef struct ONLINE_STANDING_STRUCT
 {
 	int state;
@@ -49,7 +44,6 @@ extern void set_default_highscores(void);
 extern void set_track_database_highscores(int profile_index);
 extern int get_number_of_highscore_tracks(void);
 extern void initialise_competition(int driver_profile_index);
-extern COMPETITION_DATA *get_current_competition(void);
 extern int get_competition_table_position(int driver);
 extern LINKED_LIST *get_car_database(void);
 extern int get_number_of_items_in_car_database(void);

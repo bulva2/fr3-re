@@ -14,15 +14,11 @@
 #include <translat.h>
 #include <ui_init.h>
 #include <race.h>
+#include <db_comp.h>
 
 #define MAX_DRIVER_RATING 5
 #define DRRAT_EPSILON 0.0001f
 #define DRRAT_SOUND_EFFECT 0xf
-
-typedef struct
-{
-	int id;
-} SERIES_DATA;
 
 extern int get_gameflow_ford_racing_type(void);										/* type of the Ford challenge */
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
@@ -53,9 +49,6 @@ void drrat_ranking_text_time_function(UI_OBJECT *obj, int arg);
 void drrat_enable_points_bar(UI_OBJECT *obj, int enabled);
 void drrat_calculate_points(void);
 void drrat_convert_remaining_percentage(int from_rating, int to_rating);
-float drrat_get_rating_bar_percentage(void);
-void drrat_back_function(void);
-void drrat_set_ranking_text(void);
 
 UI_OBJECT *drrat_screen = 0;
 int drrat_carry_over = 0;
@@ -88,7 +81,9 @@ int ui_drrat_num_state;
 UI_OBJECT *ui_drrat_rank_string;
 UI_OBJECT *ui_drrat_mid_bar;
 
-extern SERIES_DATA *get_current_competition(void);
+float drrat_get_rating_bar_percentage(void);
+void drrat_back_function(void);
+void drrat_set_ranking_text(void);
 extern void update_competition_results(void);
 
 // FUNCTION: 0x4d0120
@@ -286,7 +281,7 @@ void drrat_setup_screen(void)
 	}
 	else if (race_type == 2 && ford_type == 1)
 	{
-		SERIES_DATA *competition;
+		DATABASE_COMPETITION *competition;
 		int rating;
 
 		fn_set_ui_object_text[ui_drrat_text_max->type](ui_drrat_text_max, get_text(0x48f));
