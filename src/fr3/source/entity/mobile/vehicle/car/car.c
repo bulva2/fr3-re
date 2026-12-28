@@ -35,7 +35,6 @@
 #define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
-#define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
 #define CAR_DATABASE_DATA(en) CAR_DATA(en)->car_data
 
 enum CAR_CONTROL_TYPES
@@ -44,21 +43,6 @@ enum CAR_CONTROL_TYPES
 	CAR_CONTROL_TYPE_PLAYER = 5,
 	CAR_CONTROL_TYPE_6
 };
-
-/* the parts of one corner of the car: CAR_ENTITY.data_284 */
-typedef struct
-{
-	unsigned char number_of_hubs;
-	unsigned char number_of_wheels;
-	unsigned char number_of_suspensions;
-	unsigned char number_of_supports;
-	OBJECT_3D_SUB_INSTANCE **hubs;
-	OBJECT_3D_SUB_INSTANCE **wheels;
-	OBJECT_3D_SUB_INSTANCE **suspensions;
-	OBJECT_3D_SUB_INSTANCE **moving_wheels;
-	OBJECT_3D_SUB_INSTANCE **static_wheels;
-	OBJECT_3D_SUB_INSTANCE **supports;
-} CAR_WHEEL_OBJECTS;
 
 /* where an exhaust is on the model */
 typedef struct
@@ -175,7 +159,7 @@ void animate_car_object(ENTITY *car_en, float time)
 		wheel_moving_state = (float)fabs(wheel_rpm) <= 200.0f;
 		brake_temp[wheel_loop] = CLAMP(brake_temp[wheel_loop], 0.0f, 1.0f);
 		animate_wheels(car_en, wheel_loop, delta_angle[wheel_loop], wheel_moving_state, wheel_heading[wheel_loop], brake_temp[wheel_loop]);
-		if (WHEEL_OBJECTS(raw, wheel_loop)->number_of_suspensions > 0)
+		if (raw->wheel_objects[wheel_loop].number_of_suspensions > 0)
 		{
 			axel_loop = wheel_loop < 2 ? 1 : 2;
 			/* source uncertain: the test is always true and leaves no code, but the stack slots need it */
@@ -256,15 +240,15 @@ void animate_suspension(ENTITY *en, int loop, float wheel_heading, float wheel_c
 	}
 	position -= tyre_data->radius;
 	roll = (float)atan(position / distance_from_car);
-	number_of_objects = WHEEL_OBJECTS(car_raw, loop)->number_of_suspensions;
+	number_of_objects = car_raw->wheel_objects[loop].number_of_suspensions;
 	for (depth = 0; depth < number_of_objects; depth++)
 	{
-		OBJECT_3D_SUB_INSTANCE *suspension = WHEEL_OBJECTS(car_raw, loop)->suspensions[depth];
+		OBJECT_3D_SUB_INSTANCE *suspension = car_raw->wheel_objects[loop].suspensions[depth];
 
 		if (loop < 2)
 		{
-			OBJECT_3D_SUB_INSTANCE *hub = WHEEL_OBJECTS(car_raw, loop)->hubs[depth];
-			OBJECT_3D_SUB_INSTANCE *support = WHEEL_OBJECTS(car_raw, loop)->supports[depth];
+			OBJECT_3D_SUB_INSTANCE *hub = car_raw->wheel_objects[loop].hubs[depth];
+			OBJECT_3D_SUB_INSTANCE *support = car_raw->wheel_objects[loop].supports[depth];
 			VIEWPOINT trans_mat;
 			VIEWPOINT mat;
 
@@ -288,10 +272,10 @@ void animate_hubs(ENTITY *en, int loop, float wheel_heading, float wheel_spacing
 	float distance_from_car = wheel_spacing;
 
 	car_raw = en->data;
-	number_of_objects = WHEEL_OBJECTS(car_raw, loop)->number_of_hubs;
+	number_of_objects = car_raw->wheel_objects[loop].number_of_hubs;
 	for (depth = 0; depth < number_of_objects; depth++)
 	{
-		OBJECT_3D_SUB_INSTANCE *hub = WHEEL_OBJECTS(car_raw, loop)->hubs[depth];
+		OBJECT_3D_SUB_INSTANCE *hub = car_raw->wheel_objects[loop].hubs[depth];
 
 		hub->roll = wheel_camber;
 		hub->position.y = position;
@@ -309,10 +293,10 @@ void animate_wheels(ENTITY *en, int loop, float delta_angle, int wheel_moving_st
 	int number_of_objects;
 	CAR_ENTITY *car_raw = en->data;
 
-	number_of_objects = WHEEL_OBJECTS(car_raw, loop)->number_of_wheels;
+	number_of_objects = car_raw->wheel_objects[loop].number_of_wheels;
 	for (depth = 0; depth < number_of_objects; depth++)
 	{
-		OBJECT_3D_SUB_INSTANCE *wheel = WHEEL_OBJECTS(car_raw, loop)->wheels[depth];
+		OBJECT_3D_SUB_INSTANCE *wheel = car_raw->wheel_objects[loop].wheels[depth];
 		OBJECT_3D_SUB_INSTANCE *moving_wheel;
 		OBJECT_3D_SUB_INSTANCE *static_wheel;
 
@@ -324,8 +308,8 @@ void animate_wheels(ENTITY *en, int loop, float delta_angle, int wheel_moving_st
 			wheel->pitch += 2.0 * PI;
 		wheel->position.x = 0.0f;
 		wheel->intensity = brake_temp;
-		moving_wheel = WHEEL_OBJECTS(car_raw, loop)->moving_wheels[depth];
-		static_wheel = WHEEL_OBJECTS(car_raw, loop)->static_wheels[depth];
+		moving_wheel = car_raw->wheel_objects[loop].moving_wheels[depth];
+		static_wheel = car_raw->wheel_objects[loop].static_wheels[depth];
 		if (moving_wheel)
 			moving_wheel->visible = ~wheel_moving_state;
 		if (static_wheel)
@@ -920,7 +904,7 @@ OBJECT_3D_SUB_INSTANCE **init_sub_object(object_3d_id_number database_id, OBJECT
 }
 
 // FUNCTION: 0x4dda90
-void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, OBJECT_3D_INSTANCE *inst3d, CAR_WHEEL_OBJECTS *cached_data)
+void init_wheel_and_hub_sub_objects(object_3d_id_number database_id, int loop, OBJECT_3D_INSTANCE *inst3d, WHEEL_OBJECT_LISTS *cached_data)
 {
 	object_3d_id_number sub_index;
 	object_3d_id_number sub_index2;

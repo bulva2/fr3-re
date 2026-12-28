@@ -108,6 +108,7 @@ typedef struct
 
 typedef struct CAR_MODEL_STRUCT CAR_MODEL;		/* model.h */
 struct RIGID_BODY_STRUCT;						/* physics.h */
+struct OBJECT_3D_SUB_INSTANCE_STRUCT;			/* inst3d.h */
 
 /* The parts of one wheel in a car's 3D object: lists of its sub objects. */
 typedef struct
@@ -116,12 +117,12 @@ typedef struct
 	unsigned char number_of_wheels;
 	unsigned char number_of_suspensions;
 	unsigned char number_of_supports;
-	void *hubs;
-	void *wheels;
-	void *suspensions;
-	void *moving_wheels;
-	void *static_wheels;
-	void *supports;
+	struct OBJECT_3D_SUB_INSTANCE_STRUCT **hubs;
+	struct OBJECT_3D_SUB_INSTANCE_STRUCT **wheels;
+	struct OBJECT_3D_SUB_INSTANCE_STRUCT **suspensions;
+	struct OBJECT_3D_SUB_INSTANCE_STRUCT **moving_wheels;
+	struct OBJECT_3D_SUB_INSTANCE_STRUCT **static_wheels;
+	struct OBJECT_3D_SUB_INSTANCE_STRUCT **supports;
 } WHEEL_OBJECT_LISTS;
 
 typedef struct DATABASE_CAR_STRUCT DATABASE_CAR;		/* db_car.h */

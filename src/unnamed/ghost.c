@@ -27,23 +27,7 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
-#define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
 #define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
-
-/* the parts of one corner of the car */
-typedef struct
-{
-	unsigned char number_of_hubs;
-	unsigned char number_of_wheels;
-	unsigned char number_of_suspensions;
-	unsigned char number_of_supports;
-	OBJECT_3D_SUB_INSTANCE **hubs;
-	OBJECT_3D_SUB_INSTANCE **wheels;
-	OBJECT_3D_SUB_INSTANCE **suspensions;
-	OBJECT_3D_SUB_INSTANCE **moving_wheels;
-	OBJECT_3D_SUB_INSTANCE **static_wheels;
-	OBJECT_3D_SUB_INSTANCE **supports;
-} CAR_WHEEL_OBJECTS;
 
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern int validate_object_3d_id_number(object_3d_id_number id);
@@ -188,8 +172,8 @@ void animate_ghost_hubs(ENTITY *en, int loop, float wheel_heading)
 	int depth;
 	GHOST_ENTITY *ghost_raw = en->data;
 
-	for (depth = 0; depth < WHEEL_OBJECTS(ghost_raw, loop)->number_of_hubs; depth++)
-		WHEEL_OBJECTS(ghost_raw, loop)->hubs[depth]->heading = wheel_heading;
+	for (depth = 0; depth < ghost_raw->wheel_objects[loop].number_of_hubs; depth++)
+		ghost_raw->wheel_objects[loop].hubs[depth]->heading = wheel_heading;
 }
 
 /* FR2's animate_wheels */
@@ -199,18 +183,18 @@ void animate_ghost_wheels(ENTITY *en, int wheel_moving_state, int loop, float de
 	GHOST_ENTITY *ghost_raw = en->data;
 	int depth;
 
-	for (depth = 0; depth < WHEEL_OBJECTS(ghost_raw, loop)->number_of_wheels; depth++)
+	for (depth = 0; depth < ghost_raw->wheel_objects[loop].number_of_wheels; depth++)
 	{
-		WHEEL_OBJECTS(ghost_raw, loop)->wheels[depth]->roll = 0.0f;
-		WHEEL_OBJECTS(ghost_raw, loop)->wheels[depth]->pitch += delta_angle;
-		while (WHEEL_OBJECTS(ghost_raw, loop)->wheels[depth]->pitch > (float)PI)
-			WHEEL_OBJECTS(ghost_raw, loop)->wheels[depth]->pitch -= 2.0 * PI;
-		while (WHEEL_OBJECTS(ghost_raw, loop)->wheels[depth]->pitch < -PI)
-			WHEEL_OBJECTS(ghost_raw, loop)->wheels[depth]->pitch += 2.0 * PI;
-		if (WHEEL_OBJECTS(ghost_raw, loop)->moving_wheels[depth])
-			WHEEL_OBJECTS(ghost_raw, loop)->moving_wheels[depth]->visible = wheel_moving_state;
-		if (WHEEL_OBJECTS(ghost_raw, loop)->static_wheels[depth])
-			WHEEL_OBJECTS(ghost_raw, loop)->static_wheels[depth]->visible = ~wheel_moving_state;
+		ghost_raw->wheel_objects[loop].wheels[depth]->roll = 0.0f;
+		ghost_raw->wheel_objects[loop].wheels[depth]->pitch += delta_angle;
+		while (ghost_raw->wheel_objects[loop].wheels[depth]->pitch > (float)PI)
+			ghost_raw->wheel_objects[loop].wheels[depth]->pitch -= 2.0 * PI;
+		while (ghost_raw->wheel_objects[loop].wheels[depth]->pitch < -PI)
+			ghost_raw->wheel_objects[loop].wheels[depth]->pitch += 2.0 * PI;
+		if (ghost_raw->wheel_objects[loop].moving_wheels[depth])
+			ghost_raw->wheel_objects[loop].moving_wheels[depth]->visible = wheel_moving_state;
+		if (ghost_raw->wheel_objects[loop].static_wheels[depth])
+			ghost_raw->wheel_objects[loop].static_wheels[depth]->visible = ~wheel_moving_state;
 	}
 }
 

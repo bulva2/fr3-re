@@ -28,6 +28,7 @@
 #include <inst3d.h>
 #include <3dobjvis.h>
 #include <3dsubobj.h>
+#include <phy_coll.h>
 
 #define PHYSICS_POOL 0x3e
 #define LOG_FILENAME "logfile\\physics.log"
@@ -94,10 +95,6 @@ extern void set_game_delta_time(float time);
 extern void add_joystick_force(int controller, float force);
 extern void memory_stub_2(int controller);
 extern void initialise_physics_constraints(void);
-extern void initialise_physics_collision_system(void);
-extern void collision_check_with_ground(RIGID_BODY *rb, float time);
-extern void pre_check_cube_with_ground(RIGID_BODY *rb, float time);
-extern void pre_check_vehicle_with_ground(RIGID_BODY *rb, float time);
 /* phy_coll.c */
 
 void clear_physics_input_data(int physics_id, int full_clear);
@@ -176,9 +173,6 @@ PHYSICS_SYSTEM_STATE physics_system_state;
 
 /* The last step of the Runge-Kutta integration: the weighted average of the four slopes. */
 
-extern void collision_check_rigid_body_rigid_body(RIGID_BODY *rb, LINKED_LIST *rigid_body_list, LINKED_LIST_ELEMENT *list_element, float time);
-extern void collision_check_rigid_body_wall(RIGID_BODY *rb, float time);
-extern void start_car_vibration(RIGID_BODY *rb);
 
 // FUNCTION: 0x4f9e30
 void integrate_value(float *result, float source1, float source2, float source3, float source4, float time)

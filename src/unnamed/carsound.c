@@ -39,8 +39,7 @@
 #define CAR_DATABASE_DATA(en) CAR_DATA(en)->car_data
 /* the gear whose speed the gearbox whine follows; one below the last (db_car.c takes number_of_gears - 1 for the top speed) */
 #define WHINE_GEARING(setup) ((setup)->gearing[(setup)->number_of_gears - 2])
-#define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->wheel_objects[loop])
-#define WHEEL_HUB(raw, loop) (WHEEL_OBJECTS(raw, loop)->hubs[WHEEL_OBJECTS(raw, loop)->number_of_hubs - 1])
+#define WHEEL_HUB(raw, loop) ((raw)->wheel_objects[loop].hubs[(raw)->wheel_objects[loop].number_of_hubs - 1])
 #define DIRECTOR_DATA(en) ((DIRECTOR_ENTITY *)(en)->data)
 
 enum CAR_CONTROL_TYPES
@@ -99,17 +98,6 @@ typedef struct
 	SOUND_BANK generic_engine_bank;
 	CAR_SOUND *cars[MAXIMUM_SOUND_CARS];
 } CAR_SOUNDS;
-
-/* the parts of one corner of the car (CAR_ENTITY.wheel_objects); known members only */
-typedef struct
-{
-	unsigned char number_of_hubs;
-	unsigned char number_of_wheels;
-	unsigned char number_of_suspensions;
-	unsigned char number_of_supports;
-	OBJECT_3D_SUB_INSTANCE **hubs;
-	char data_8[0x14];
-} CAR_WHEEL_OBJECTS;
 
 extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 

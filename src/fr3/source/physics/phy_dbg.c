@@ -9,149 +9,15 @@
 #include <entity.h>
 #include <ent_data.h>
 #include <vector.h>
+#include <physics.h>
 
-#define NUMBER_OF_DEPTHS 5
-#define NUMBER_OF_COLLISION_POINTS 14
 #define NUMBER_OF_WHEELS 4
-#define RIGID_BODY_TYPE_CAR 5
 #define MAX_FILENAME_LENGTH 64
 #define MAX_LOCATION_LENGTH 32
 
-typedef struct
-{
-	VECTOR x;
-	VECTOR y;
-	VECTOR z;
-	VECTOR w;
-} MATRIX_4X4;
-
-typedef struct
-{
-	MATRIX_4X4 world_friction_attitude;
-	VECTOR original_position;
-	VECTOR world_original_position;
-	VECTOR friction_vector;
-	VECTOR raw_applied_force;
-	VECTOR dynamic_actual_applied_force;
-	VECTOR actual_applied_force;
-	float x_fmax;
-	float z_fmax;
-	float friction_max;
-	float friction_value;
-	float magic_grip_number;
-	float gameplay_friction_value_addition;
-	float model_camber_angle;
-	float world_camber_angle;
-	float world_camber_angle_cosine;
-	float rpm;
-	float delta_wheel_angle;
-	float wheel_angle;
-	float wheel_heading;
-	float slip_angle;
-	float slip_ratio;
-	float raw_slip_angle;
-	float raw_slip_ratio;
-	float lateral_wheel_slip_angle;
-	float longitudinal_wheel_slip_ratio;
-	float delta_extension;
-	float spring_tension[NUMBER_OF_DEPTHS];
-	float spring_acceleration[NUMBER_OF_DEPTHS];
-	float spring_damping[NUMBER_OF_DEPTHS];
-	float spring_velocity[NUMBER_OF_DEPTHS];
-	float spring_extension[NUMBER_OF_DEPTHS];
-	unsigned char powered;
-} WHEEL_DATA;
-
-typedef struct
-{
-	VECTOR position[NUMBER_OF_DEPTHS];
-	VECTOR world_position;
-	int collision_type;
-	int texture_index;
-	int texture_id;
-	float friction_coe;
-	float coefficient_of_restitution;
-	VECTOR terrain_normal;
-	VECTOR terrain_direction;
-	VECTOR terrain_elevation_point;
-	VECTOR terrain_look_behind_point;
-	VECTOR terrain_look_behind_normal;
-	VECTOR terrain_look_ahead_point;
-	VECTOR terrain_look_ahead_normal;
-	float terrain_gap;
-	float terrain_t_value;
-	float on_surface_timer;
-	float terrain_amplitude;
-	float one_over_terrain_gap;
-	int terrain_cache;
-	unsigned char terrain_collision;
-	WHEEL_DATA *wheel_data;
-	unsigned char id;
-	unsigned char do_terrain_check;
-	unsigned char surface_type;
-	unsigned char force_type;
-	unsigned char sliding;
-} COLLISION_POINT;
-
-/* What changes while the physics steps run, for every depth of the integration. */
-typedef struct
-{
-	MATRIX_4X4 attitude[NUMBER_OF_DEPTHS];
-	MATRIX_4X4 delta_attitude[NUMBER_OF_DEPTHS];
-	MATRIX_4X4 body_inertia_tensor;
-	MATRIX_4X4 inverse_body_inertia_tensor;
-	MATRIX_4X4 inverse_world_inertia_tensor[NUMBER_OF_DEPTHS];
-	VECTOR torque[NUMBER_OF_DEPTHS];
-	VECTOR linear_force[NUMBER_OF_DEPTHS];
-	VECTOR angular_momentum[NUMBER_OF_DEPTHS];
-	VECTOR angular_velocity[NUMBER_OF_DEPTHS];
-	VECTOR position_cm[NUMBER_OF_DEPTHS];
-	VECTOR velocity_cm[NUMBER_OF_DEPTHS];
-	VECTOR acceleration_cm[NUMBER_OF_DEPTHS];
-} BODY_DATA;
-
-typedef struct
-{
-	signed char id;
-	unsigned char type;
-	unsigned char active_flag;
-	char data_3;
-	unsigned char inertial_mass_type;
-	unsigned char number_of_collision_points;
-	unsigned char collided_count;
-	unsigned char next_free_force;
-	char *name;
-	ENTITY *en;
-	float mass;
-	float inverse_mass;
-	float energy;
-	float heading;
-	int collision_type;
-	float collision_dot_product;
-	float collision_type_range;
-	BODY_DATA *body_data;
-	VECTOR *velocity;						/* these three point into body_data */
-	VECTOR *position;
-	MATRIX_4X4 *attitude;
-	VECTOR centre_of_gravity;
-	VECTOR delta_velocity_cm;
-	VECTOR physics_angular_damping;
-	VECTOR world_centre_of_gravity;
-	VECTOR body_data_scaling_vector;
-	VECTOR world_angular_velocity_zero_depth;
-	COLLISION_POINT *collision_points;
-	float x_min;
-	float y_min;
-	float z_min;
-	float x_max;
-	float y_max;
-	float z_max;
-	float physics_linear_damping;
-} RIGID_BODY;
-
 #define FLOAT_BITS(x) (*(int *)&(x))
 #define VECTOR_BITS(v) FLOAT_BITS((v).x), FLOAT_BITS((v).y), FLOAT_BITS((v).z), FLOAT_BITS((v).w)
-#define MATRIX_BITS(m) VECTOR_BITS((m).x), VECTOR_BITS((m).y), VECTOR_BITS((m).z), VECTOR_BITS((m).w)
+#define MATRIX_BITS(m) VECTOR_BITS((m).xv), VECTOR_BITS((m).yv), VECTOR_BITS((m).zv), VECTOR_BITS((m).position)
 
 #define VECTOR_FORMAT "[%#08x, %#08x, %#08x, %#08x]"
 #define MATRIX_FORMAT "x-" VECTOR_FORMAT " y-" VECTOR_FORMAT " z-" VECTOR_FORMAT " w-" VECTOR_FORMAT
@@ -189,7 +55,6 @@ typedef struct
 extern char *car_wheel_names[];
 extern char *car_body_position_names[];
 extern float rigid_body_delta_time;							/* the physics time step */
-extern int get_rigid_body_frame_count(void);						/* frame number */
 extern char *get_gameflow_track_name(void);						/* the race's track name */
 extern float get_game_loop_time(void);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
@@ -230,7 +95,7 @@ int write_rigid_body(RIGID_BODY *body, char *name, int number)
 	{
 		memcpy(&point, &body->collision_points[loop], sizeof(COLLISION_POINT));
 		point.wheel_data = (WHEEL_DATA *)(body->collision_points[loop].wheel_data != NULL);
-		point.terrain_cache = 0;
+		point.terrain_cache = NULL;
 		safe_fwrite(&point, sizeof(COLLISION_POINT), 1, fp);
 		if (body->collision_points[loop].wheel_data)
 			safe_fwrite(body->collision_points[loop].wheel_data, sizeof(WHEEL_DATA), 1, fp);
@@ -246,14 +111,14 @@ int compare_rigid_body_files(int id, int number1, int number2)
 	RIGID_BODY body2;
 	FILE *fp2;
 	FILE *fp1;
-	COLLISION_POINT points2[NUMBER_OF_COLLISION_POINTS];
+	COLLISION_POINT points2[NUMBER_OF_CAR_POINTS];
 	int loop2;
 	int byte;
 	unsigned char *data1;
 	char filename2[MAX_FILENAME_LENGTH];
 	int loop;
 	unsigned char *data2;
-	COLLISION_POINT points1[NUMBER_OF_COLLISION_POINTS];
+	COLLISION_POINT points1[NUMBER_OF_CAR_POINTS];
 	WHEEL_DATA wheels1[NUMBER_OF_WHEELS];
 	char filename1[MAX_FILENAME_LENGTH];
 	WHEEL_DATA wheels2[NUMBER_OF_WHEELS];
@@ -304,7 +169,7 @@ int compare_rigid_body_files(int id, int number1, int number2)
 	}
 	data1 = (unsigned char *)points1;
 	data2 = (unsigned char *)points2;
-	for (loop = 0; loop < NUMBER_OF_COLLISION_POINTS; data1++, data2++, loop++)
+	for (loop = 0; loop < NUMBER_OF_CAR_POINTS; data1++, data2++, loop++)
 	{
 		for (byte = 0; byte < sizeof(COLLISION_POINT); byte++)
 		{
@@ -507,7 +372,7 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 	RIGID_BODY body1;
 	char filename[MAX_FILENAME_LENGTH];
 	BODY_DATA data2;
-	COLLISION_POINT points2[NUMBER_OF_COLLISION_POINTS];
+	COLLISION_POINT points2[NUMBER_OF_CAR_POINTS];
 	unsigned char *points1_ptr;
 	int loop3;
 	WHEEL_DATA wheels1[NUMBER_OF_WHEELS];
@@ -524,7 +389,7 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 	int loop;
 	unsigned char *body2_ptr;
 	WHEEL_DATA wheels2[NUMBER_OF_WHEELS];
-	COLLISION_POINT points1[NUMBER_OF_COLLISION_POINTS];
+	COLLISION_POINT points1[NUMBER_OF_CAR_POINTS];
 	int equal = 1;
 
 	memset(&body1, 0, sizeof(body1));
@@ -558,7 +423,7 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 	for (loop2 = 0; loop2 < body2.number_of_collision_points; loop2++)
 	{
 		memcpy(&points2[loop2], &body->collision_points[loop2], sizeof(COLLISION_POINT));
-		points2[loop2].terrain_cache = 0;
+		points2[loop2].terrain_cache = NULL;
 		points2[loop2].wheel_data = NULL;
 		if (body->collision_points[loop2].wheel_data)
 		{
@@ -582,7 +447,7 @@ int compare_rigid_body_with_file(char *name, int id, int number, RIGID_BODY *bod
 	}
 	points1_ptr = (unsigned char *)points1;
 	points2_ptr = (unsigned char *)points2;
-	for (loop = 0; loop < NUMBER_OF_COLLISION_POINTS; loop++)
+	for (loop = 0; loop < NUMBER_OF_CAR_POINTS; loop++)
 	{
 		for (loop2 = 0; loop2 < sizeof(COLLISION_POINT); loop2++, points2_ptr++, points1_ptr++)
 		{
