@@ -77,13 +77,13 @@ extern FONT_CHARACTER *get_font_character(int unicode_value);
 extern int get_kerning_offset(wchar_t *ptr);
 extern int get_screen_height(int screen);
 extern float scale_x_to_screen(float x);
-extern float func_418b40(float y);
-extern SCREEN *func_417110(int width, int height, int format_index, int levels);
-extern int func_417dc0(SCREEN *screen, int level);
-extern int func_417f10(SCREEN *screen, int level);
-extern int func_417f70(SCREEN *screen);
-extern SCREEN *func_417f90(void);
-extern void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
+extern float scale_y_to_screen(float y);
+extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
+extern int lock_screen(SCREEN *screen, int level);
+extern int unlock_screen(SCREEN *screen, int level);
+extern int set_active_screen(SCREEN *screen);
+extern SCREEN *get_active_screen(void);
+extern void fill_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
 extern void func_41a850(int x, int y, RGB_COLOUR colour);
 extern SCREEN *func_4244c0(SCREEN *screen);
 extern int generate_2d_outcode(float i, float j);
@@ -229,7 +229,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 
 	headers = load_file_to_memory(font_system_memory_pool, font_header_filename, NULL, 0, 0);
 	data_file = safe_fopen(font_data_filename, "rb");
-	previous_screen = func_417f90();
+	previous_screen = get_active_screen();
 	header = &headers[font_offset];
 	new_font->font_width = header->font_character_maximum_width;
 	new_font->font_height = header->font_character_maximum_height;
@@ -270,9 +270,9 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 	colour.a = 0;
 	for (count = 0; count < number_of_screens; count++)
 	{
-		new_font->screens[count] = func_417110(texture_width, texture_height, TEXTURE_FORMAT_RGBA, 0);
-		func_417f70(new_font->screens[count]);
-		func_418300(0, 0, texture_width - 1, texture_height - 1, colour);
+		new_font->screens[count] = create_texture_screen(texture_width, texture_height, TEXTURE_FORMAT_RGBA, 0);
+		set_active_screen(new_font->screens[count]);
+		fill_rectangle(0, 0, texture_width - 1, texture_height - 1, colour);
 	}
 
 	x = 0;
@@ -318,8 +318,8 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		if (unicode_value != ' ')
 		{
 			screen = new_font->screens[screen_index];
-			func_417f70(screen);
-			func_417dc0(data_58cf68, 0);
+			set_active_screen(screen);
+			lock_screen(data_58cf68, 0);
 			for (character_y = 0; character_y < character_height; character_y++)
 			{
 				for (character_x = 0; character_x < character_width; character_x++)
@@ -352,7 +352,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 					func_41a850(x + character_x, y + character_y, colour);
 				}
 			}
-			func_417f10(data_58cf68, 0);
+			unlock_screen(data_58cf68, 0);
 		}
 		u = (float)x / (float)texture_width;
 		v = (float)y / (float)texture_height;
@@ -386,7 +386,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 			}
 		}
 	}
-	func_417f70(previous_screen);
+	set_active_screen(previous_screen);
 	free_file_memory(font_system_memory_pool, headers);
 	safe_fclose(data_file);
 }
@@ -566,8 +566,8 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 			char_x = char_start_x + text_xaxis_x * x_offset;
 			char_y = char_start_y + text_xaxis_y * x_offset;
 			x_offset = scale_x_to_screen(character->width + 1.0f);
-			y_offset = func_418b40(character->height);
-			font_height = func_418b40(current_font->font_source_height);
+			y_offset = scale_y_to_screen(character->height);
+			font_height = scale_y_to_screen(current_font->font_source_height);
 			quad[0].u = character->u1;
 			quad[0].v = character->v1;
 			quad[0].q = 0.1f;
@@ -751,7 +751,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 	image = safe_malloc_aligned_memory(font_system_memory_pool, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE, 0);
 	temporary_image = safe_malloc_aligned_memory(font_system_memory_pool, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE, 0);
 	outline_image = safe_malloc_aligned_memory(font_system_memory_pool, FONT_IMAGE_SIZE * FONT_IMAGE_SIZE, 0);
-	previous_screen = func_417f90();
+	previous_screen = get_active_screen();
 	font = CreateFontW(height, width, 0, 0, font_weight, italics, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
 		DEFAULT_QUALITY, VARIABLE_PITCH | FF_SCRIPT, wide_typename);
 	if (!font)
@@ -987,7 +987,7 @@ void create_font(char *typename, int font_style, int width, int height, float we
 	safe_free(font_system_memory_pool, image);
 	safe_free(font_system_memory_pool, temporary_image);
 	safe_free(font_system_memory_pool, outline_image);
-	func_417f70(previous_screen);
+	set_active_screen(previous_screen);
 	dc = GetDC(main_window);
 	SelectObject(dc, GetStockObject(DEFAULT_GUI_FONT));
 	ReleaseDC(main_window, dc);

@@ -46,7 +46,7 @@ void display_boot_screen(char *directory, char *name)
 		func_41bd60();
 		if (func_428ec0())
 		{
-			func_418300(0, 0, get_screen_width(main_screen), get_screen_height(main_screen), sys_col_black);
+			fill_rectangle(0, 0, get_screen_width(main_screen), get_screen_height(main_screen), sys_col_black);
 			if (time >= BOOT_SCREEN_FADE_TIME)
 			{
 				finished = 1;

@@ -124,14 +124,14 @@ extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern LINKED_LIST *get_track_database(void);
 extern DATABASE_COMPETITION *get_current_competition(void);
-extern RACE_SETUP *func_49c4f0(void);
-extern int func_49c5a0(void);
-extern int func_49c610(void);
-extern int func_49c630(void);
-extern void FUN_0049c760(LINKED_LIST_ELEMENT *gameplay);
-extern LINKED_LIST_ELEMENT *func_49c770(int player);
-extern void FUN_0049c7a0(LINKED_LIST_ELEMENT *track);
-extern int *func_49c7d0(void);
+extern RACE_SETUP *get_gameflow_race_setup(void);
+extern int get_gameflow_gameplay_type(void);
+extern int get_gameflow_gameflow_type(void);
+extern int get_gameflow_ford_racing_type(void);
+extern void set_gameflow_current_mode_element(LINKED_LIST_ELEMENT *gameplay);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
+extern void set_gameflow_current_track_element(LINKED_LIST_ELEMENT *track);
+extern int *get_gameflow_race_results_ptr(void);
 extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
 extern float get_interpolant_from_distance_along_track(float distance, int wrap);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
@@ -177,7 +177,7 @@ MEMORY_POOL race_memory_pool;
 
 void destroy_race_setup_lists(RACE_SETUP *setup);
 void remove_all_race_setup_participants(RACE_SETUP *setup);
-void func_526000(RACE_PARTICIPANT *participant, int car_livery_type);
+void set_race_participant_car_livery_type(RACE_PARTICIPANT *participant, int car_livery_type);
 void create_race_bonuses(RACE_BONUS *bonus);
 void create_race_obstacles(RACE_OBSTACLE *obstacle);
 void create_race_triggers(RACE_TRIGGER *trigger);
@@ -189,14 +189,14 @@ float get_grid_position_offset(int position);
 void initialise_race_super_starts(void);
 
 // FUNCTION: 0x525cb0
-void func_525cb0(void)
+void initialise_race_system(void)
 {
 	race_memory_pool = get_game_memory_pool(GAME_POOL_RACE);
 	number_of_races_created = 0;
 }
 
 // FUNCTION: 0x525cd0
-void func_525cd0(void)
+void deinitialise_race_system(void)
 {
 	if (number_of_races_created > 0)
 	{
@@ -227,31 +227,31 @@ RACE_SETUP *create_race_setup(void)
 }
 
 // FUNCTION: 0x525d60
-void func_525d60(RACE_SETUP *setup, char *track_name)
+void set_race_setup_track_name(RACE_SETUP *setup, char *track_name)
 {
 	safe_sprintf(setup->track_name, TRACK_NAME_LENGTH, track_name);
 }
 
 // FUNCTION: 0x525d70
-void func_525d70(RACE_SETUP *setup, int gameplay_type)
+void set_race_setup_gameplay_type(RACE_SETUP *setup, int gameplay_type)
 {
 	setup->gameplay_type = gameplay_type;
 }
 
 // FUNCTION: 0x525d80
-void FUN_00525d80(RACE_SETUP *setup, int difficulty_level)
+void set_race_setup_difficulty_level(RACE_SETUP *setup, int difficulty_level)
 {
 	setup->difficulty_level = difficulty_level;
 }
 
 // FUNCTION: 0x525d90
-void func_525d90(RACE_SETUP *setup, int number_of_laps)
+void set_race_setup_number_of_laps(RACE_SETUP *setup, int number_of_laps)
 {
 	setup->number_of_laps = number_of_laps;
 }
 
 // FUNCTION: 0x525da0
-void func_525da0(RACE_SETUP *setup)
+void reset_race_setup(RACE_SETUP *setup)
 {
 	destroy_race_setup_lists(setup);
 	memset(setup, 0, sizeof(RACE_SETUP));
@@ -357,7 +357,7 @@ void remove_race_setup_participant(RACE_SETUP *setup, RACE_PARTICIPANT *remove)
 }
 
 // FUNCTION: 0x525f20
-RACE_PARTICIPANT *func_525f20(RACE_SETUP *setup, char *car_name, int car_control_type, int player_index, int team_index)
+RACE_PARTICIPANT *add_race_setup_participant(RACE_SETUP *setup, char *car_name, int car_control_type, int player_index, int team_index)
 {
 	RACE_PARTICIPANT *participant;
 
@@ -386,7 +386,7 @@ RACE_PARTICIPANT *func_525f20(RACE_SETUP *setup, char *car_name, int car_control
 }
 
 // FUNCTION: 0x526000
-void func_526000(RACE_PARTICIPANT *participant, int car_livery_type)
+void set_race_participant_car_livery_type(RACE_PARTICIPANT *participant, int car_livery_type)
 {
 	participant->car_livery_type = car_livery_type;
 }
@@ -428,7 +428,7 @@ void add_race_setup_obstacle(RACE_SETUP *setup, VECTOR *position, float interpol
 }
 
 // FUNCTION: 0x5260d0
-void func_5260d0(RACE_SETUP *setup, int type, float interpolant, float offset, float radius)
+void add_race_setup_trigger(RACE_SETUP *setup, int type, float interpolant, float offset, float radius)
 {
 	RACE_TRIGGER *trigger = safe_malloc_aligned_memory(race_memory_pool, sizeof(RACE_TRIGGER), 0);
 
@@ -445,7 +445,7 @@ void func_5260d0(RACE_SETUP *setup, int type, float interpolant, float offset, f
 }
 
 // FUNCTION: 0x526130
-void func_526130(RACE_SETUP *setup)
+void create_race_entities(RACE_SETUP *setup)
 {
 	create_race_obstacles(setup->obstacle_list);
 	create_race_triggers(setup->trigger_list);
@@ -529,16 +529,16 @@ void create_race_drivers_and_cars(RACE_PARTICIPANT *participant)
 			participant->machine_id);
 
 		*(int *)&((CAR_ENTITY *)car_en->data)->data_1db[1] = participant->team_index;
-		if (func_49c610() == 6)
+		if (get_gameflow_gameflow_type() == 6)
 		{
-			NETWORK_RACE_MACHINE *machine = func_493400(participant->machine_id);
+			NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(participant->machine_id);
 
 			if (machine)
 			{
 				NETWORK_PLAYER *player;
 
 				machine->x4c = car_en;
-				player = func_432610(machine->machine);
+				player = get_network_machine_first_player(machine->machine);
 				if (player)
 					safe_wcscpy((wchar_t *)((CAR_ENTITY *)car_en->data)->data_1b8, 16, player->name);
 			}
@@ -549,14 +549,14 @@ void create_race_drivers_and_cars(RACE_PARTICIPANT *participant)
 }
 
 // FUNCTION: 0x5263e0
-void func_5263e0(void)
+void destroy_race_entities(void)
 {
 	FUN_004e2030();
 	destroy_car_entities();
 	destroy_all_car_models();
 	destroy_all_rigid_bodies();
 	destroy_physics_constraints();
-	if (func_49c610() == 6)
+	if (get_gameflow_gameflow_type() == 6)
 		clear_network_race_machine_cars();
 	destroy_driver_entities();
 	destroy_trigger_entities();
@@ -575,13 +575,13 @@ void sort_race_setup_participants(RACE_SETUP *setup)
 	int count;
 	int loop;
 
-	if (func_49c630() == 1)
+	if (get_gameflow_ford_racing_type() == 1)
 		competition = get_current_competition();
 	count = 0;
 	for (participant = setup->participant_list; participant; participant = participant->next)
 	{
 		participants[count] = participant;
-		if (func_49c630() == 1 && competition)
+		if (get_gameflow_ford_racing_type() == 1 && competition)
 			participants[count]->competition_points = competition->number_of_cars - count;
 		count++;
 	}
@@ -613,7 +613,7 @@ int compare_race_participants(const void *a, const void *b)
 }
 
 // FUNCTION: 0x526540
-void func_526540(RACE_SETUP *setup)
+void position_race_setup_participants(RACE_SETUP *setup)
 {
 	int connection;
 	int gameflow_type;
@@ -621,13 +621,13 @@ void func_526540(RACE_SETUP *setup)
 
 	if (setup->gameplay_type != GAME_TYPE_RELAY)
 		sort_race_setup_participants(setup);
-	connection = func_492a30();
-	gameflow_type = func_49c610();
+	connection = get_network_connection_type();
+	gameflow_type = get_gameflow_gameflow_type();
 	for (participant = setup->participant_list; participant; participant = participant->next)
 	{
 		if (connection && gameflow_type == 6)
 		{
-			NETWORK_RACE_MACHINE *machine = func_493400(participant->machine_id);
+			NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(participant->machine_id);
 
 			if (machine)
 			{
@@ -642,7 +642,7 @@ void func_526540(RACE_SETUP *setup)
 }
 
 // FUNCTION: 0x5265d0
-void func_5265d0(RACE_SETUP *setup, int number_of_opponents, int opponent_car_type)
+void add_race_setup_opponents(RACE_SETUP *setup, int number_of_opponents, int opponent_car_type)
 {
 	int livery_mode;
 	int gameplay_type;
@@ -666,18 +666,18 @@ void func_5265d0(RACE_SETUP *setup, int number_of_opponents, int opponent_car_ty
 	{
 		if (setup->number_of_players == 1)
 		{
-			func_525f20(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
-			func_525f20(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
-			func_525f20(setup, player_cars[0]->name, CAR_CONTROL_TYPE_AI_ACTIVE, -1, 1);
-			func_525f20(setup, player_cars[0]->name, CAR_CONTROL_TYPE_AI_INACTIVE, -1, 1);
-			func_525f20(setup, player_cars[0]->name, CAR_CONTROL_TYPE_AI_INACTIVE, -1, 1);
+			add_race_setup_participant(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
+			add_race_setup_participant(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
+			add_race_setup_participant(setup, player_cars[0]->name, CAR_CONTROL_TYPE_AI_ACTIVE, -1, 1);
+			add_race_setup_participant(setup, player_cars[0]->name, CAR_CONTROL_TYPE_AI_INACTIVE, -1, 1);
+			add_race_setup_participant(setup, player_cars[0]->name, CAR_CONTROL_TYPE_AI_INACTIVE, -1, 1);
 		}
 		else if (setup->number_of_players == 2)
 		{
-			func_525f20(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
-			func_525f20(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
-			func_525f20(setup, player_cars[1]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 1);
-			func_525f20(setup, player_cars[1]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 1);
+			add_race_setup_participant(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
+			add_race_setup_participant(setup, player_cars[0]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 0);
+			add_race_setup_participant(setup, player_cars[1]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 1);
+			add_race_setup_participant(setup, player_cars[1]->name, CAR_CONTROL_TYPE_PLAYER_INACTIVE, -1, 1);
 		}
 		else
 		{
@@ -692,7 +692,7 @@ void func_5265d0(RACE_SETUP *setup, int number_of_opponents, int opponent_car_ty
 
 		for (loop = 0; loop < number_of_opponents; loop++)
 		{
-			func_525f20(setup, player_cars[player_index]->name, CAR_CONTROL_TYPE_AI_ACTIVE, -1, 0);
+			add_race_setup_participant(setup, player_cars[player_index]->name, CAR_CONTROL_TYPE_AI_ACTIVE, -1, 0);
 			if (setup->number_of_players > 1)
 			{
 				if (player_index == 0)
@@ -749,7 +749,7 @@ void func_5265d0(RACE_SETUP *setup, int number_of_opponents, int opponent_car_ty
 					participant->car_data = cars[index];
 					safe_strcpy(participant->car_name, PARTICIPANT_NAME_LENGTH, participant->car_data->name);
 					times_used[index]++;
-					func_526000(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players,
+					set_race_participant_car_livery_type(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players,
 						participant->car_data, car_livery_mode));
 					if (car_livery_mode == 3)
 						car_livery_mode = 1;
@@ -762,7 +762,7 @@ void func_5265d0(RACE_SETUP *setup, int number_of_opponents, int opponent_car_ty
 			for (participant = setup->participant_list; participant; participant = participant->next)
 				if (participant->car_control_type == CAR_CONTROL_TYPE_AI_ACTIVE)
 				{
-					func_526000(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players,
+					set_race_participant_car_livery_type(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players,
 						participant->car_data, livery_mode));
 					if (livery_mode == 3)
 						livery_mode = 1;
@@ -802,7 +802,7 @@ void initialise_race_participant_position(int gameplay_type, RACE_PARTICIPANT *p
 			break;
 		case GAME_TYPE_TIMEATTACK:
 		{
-			RACE_SETUP *setup = func_49c4f0();
+			RACE_SETUP *setup = get_gameflow_race_setup();
 			float interpolant;
 
 			if (setup && setup->track_name && !stricmp(setup->track_name, "JAPCF"))
@@ -851,7 +851,7 @@ float get_grid_position_offset(int position)
 }
 
 // FUNCTION: 0x526c10
-void func_526c10(RACE_SETUP *setup, char *script_name, int reset)
+void load_race_setup_script(RACE_SETUP *setup, char *script_name, int reset)
 {
 	TAG_MEMORY_FILE *previous_file_ptr;
 	int finished;
@@ -861,7 +861,7 @@ void func_526c10(RACE_SETUP *setup, char *script_name, int reset)
 	finished = 0;
 	previous_file_ptr = NULL;
 	if (reset)
-		func_525da0(setup);
+		reset_race_setup(setup);
 	safe_sprintf(filename, 64, "%s", script_name);
 	file_ptr = load_game_tag_memory_file(GAME_POOL_RACE, filename, TAG_FILE_ASCII, application_file_tags, NUMBER_OF_APPLICATION_FILE_TAGS);
 	while (!finished)
@@ -894,14 +894,14 @@ void func_526c10(RACE_SETUP *setup, char *script_name, int reset)
 				char track_name[TRACK_NAME_LENGTH];
 
 				get_next_file_word(file_ptr, track_name, 64);
-				func_525d60(setup, track_name);
+				set_race_setup_track_name(setup, track_name);
 				break;
 			}
 			case FILE_TAG_GAMEPLAY:
-				func_525d70(setup, get_next_file_enum(file_ptr, game_type_names, NUM_GAME_TYPES));
+				set_race_setup_gameplay_type(setup, get_next_file_enum(file_ptr, game_type_names, NUM_GAME_TYPES));
 				break;
 			case FILE_TAG_NUMBER_OF_LAPS:
-				func_525d90(setup, get_next_file_int(file_ptr));
+				set_race_setup_number_of_laps(setup, get_next_file_int(file_ptr));
 				break;
 			case FILE_TAG_PARTICIPANT:
 			{
@@ -940,7 +940,7 @@ void func_526c10(RACE_SETUP *setup, char *script_name, int reset)
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					car_livery_type = get_next_file_enum(file_ptr, car_livery_type_names, NUM_CAR_LIVERY_TYPES);
 				}
-				func_525f20(setup, car_name, car_control_type, player_index, team_index)->car_livery_type = car_livery_type;
+				add_race_setup_participant(setup, car_name, car_control_type, player_index, team_index)->car_livery_type = car_livery_type;
 				break;
 			}
 			case FILE_TAG_BONUS_SCRIPT:
@@ -993,7 +993,7 @@ void func_526c10(RACE_SETUP *setup, char *script_name, int reset)
 					get_next_file_tag(file_ptr, FILE_TAG_APPLICATION_DATABASE);
 					radius = get_next_file_float(file_ptr);
 				}
-				func_5260d0(setup, type, interpolant, offset, radius);
+				add_race_setup_trigger(setup, type, interpolant, offset, radius);
 				break;
 			}
 			case FILE_TAG_BONUS:
@@ -1012,7 +1012,7 @@ void func_526c10(RACE_SETUP *setup, char *script_name, int reset)
 				break;
 			}
 			case FILE_TAG_DIFFICULTY_LEVEL:
-				FUN_00525d80(setup, get_next_file_enum(file_ptr, difficulty_level_type_names, NUM_DIFFICULTY_LEVEL_TYPES));
+				set_race_setup_difficulty_level(setup, get_next_file_enum(file_ptr, difficulty_level_type_names, NUM_DIFFICULTY_LEVEL_TYPES));
 				break;
 			case FILE_TAG_END:
 				if (previous_file_ptr)
@@ -1049,21 +1049,21 @@ void func_526c10(RACE_SETUP *setup, char *script_name, int reset)
 }
 
 // FUNCTION: 0x5271d0
-void func_5271d0(RACE_SETUP *setup)
+void set_gameflow_elements_from_race_setup(RACE_SETUP *setup)
 {
 	DATABASE_GAMEPLAY *gameplay_data;
 	struct DATABASE_TRACK_STRUCT *track_data;
 
 	gameplay_data = get_database_gameplay_data(game_type_names[setup->gameplay_type]);
 	if (gameplay_data)
-		FUN_0049c760(get_linked_list_element_from_data(get_gameplay_database(), gameplay_data));
+		set_gameflow_current_mode_element(get_linked_list_element_from_data(get_gameplay_database(), gameplay_data));
 	track_data = get_database_track_data(setup->track_name);
 	if (track_data)
-		FUN_0049c7a0(get_linked_list_element_from_data(get_track_database(), track_data));
+		set_gameflow_current_track_element(get_linked_list_element_from_data(get_track_database(), track_data));
 }
 
 // FUNCTION: 0x527220
-void func_527220(RACE_SETUP *setup)
+void set_race_setup_participant_liveries(RACE_SETUP *setup)
 {
 	int livery_mode = 3;
 	RACE_PARTICIPANT *participant;
@@ -1071,7 +1071,7 @@ void func_527220(RACE_SETUP *setup)
 	for (participant = setup->participant_list; participant; participant = participant->next)
 		if (participant->car_livery_type == 0)
 		{
-			func_526000(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players, participant->car_data,
+			set_race_participant_car_livery_type(participant, get_valid_car_livery_type_for_car(setup->participant_list, setup->number_of_players, participant->car_data,
 				livery_mode));
 			if (livery_mode == 3)
 				livery_mode = 1;
@@ -1084,7 +1084,7 @@ void func_527220(RACE_SETUP *setup)
 void initialise_race_super_starts(void)
 {
 	int number_of_slow_starts = 0;
-	int gameplay_type = func_49c5a0();
+	int gameplay_type = get_gameflow_gameplay_type();
 	int number_of_normal_starts = 0;
 	ENTITY *car_en;
 	int difficulty_level = ((SESSION_ENTITY *)get_session_entity()->data)->difficulty_level;
@@ -1156,13 +1156,13 @@ void initialise_race_super_starts(void)
 }
 
 // FUNCTION: 0x527400
-void func_527400(void)
+void store_challenge_result(void)
 {
-	int *results = func_49c7d0();
+	int *results = get_gameflow_race_results_ptr();
 
 	if (*results)
 	{
-		int car_id = func_49c770(0)->element_id;
+		int car_id = get_gameflow_current_car_element(0)->element_id;
 
 		set_challenge_result(car_id, get_game_skill_level());
 		update_driver_rating();

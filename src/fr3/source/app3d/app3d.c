@@ -71,9 +71,9 @@ extern RGB_COLOUR sys_col_black;
 extern void *create_texture_list(MEMORY_POOL pool, int a, int b, int c);
 extern void reset_texture_list(void *list);
 extern void merge_texture_lists(void *list, LIST_REQUEST *request);
-extern void func_417f70(int screen);
-extern void func_418050(RGB_COLOUR colour);
-extern void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
+extern void set_active_screen(int screen);
+extern void clear_render_target(RGB_COLOUR colour);
+extern void draw_texture_rectangle(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, float t);
@@ -201,7 +201,7 @@ void initialise_application_3d_system(void)
 	application_translucent_textures = create_texture_list(get_game_memory_pool(GAME_POOL_3D), 64, 64, 0);
 	application_misc_object_textures = create_texture_list(get_game_memory_pool(GAME_POOL_3D), 128, 128, 0);
 	application_car_shadows = create_texture_list(get_game_memory_pool(GAME_POOL_3D), 6, 6, 0);
-	func_417f70(main_screen);
+	set_active_screen(main_screen);
 	render_screen_width = get_screen_width(main_screen);
 	render_screen_height = get_screen_height(main_screen);
 	func_436120();
@@ -214,7 +214,7 @@ void initialise_application_3d_system(void)
 	func_516120();
 	initialise_timer();
 	update_frame_time();
-	func_417f70(main_screen);
+	set_active_screen(main_screen);
 	get_4d_transformation_matrix(&vis_vp, 0.0f, 0.0f, 0.0f, 1024.0f, 8.4f, 1024.0f);
 	main_3d_env = create_3d_environment(get_game_memory_pool(GAME_POOL_3D));
 	initialise_tyremark_system(45);
@@ -242,7 +242,7 @@ void initialise_application_3d_system(void)
 	light_colour.a = 255;
 	set_3d_fog_colour(main_3d_env, light_colour);
 	set_3d_active_environment(main_3d_env);
-	func_417f70(main_screen);
+	set_active_screen(main_screen);
 	load_particle_effect_include_file("effects\\include.inc");
 }
 
@@ -339,7 +339,7 @@ void build_application_dynamic_object_lists(void)
 		instances[loop] = 0;
 	}
 	safe_free(get_game_memory_pool(GAME_POOL_3D), instances);
-	func_418050(sys_col_black);
+	clear_render_target(sys_col_black);
 	set_minimum_scene_approximation_number(0);
 	RegFlushKey((void *)0x80000000);
 	RegFlushKey((void *)0x80000001);
@@ -869,7 +869,7 @@ void draw_application_mirror_textures(void)
 			void *texture = get_3d_mirror_texture(player_index);
 
 			if (texture)
-				func_418460(render_info->x1, render_info->y1, render_info->x2, render_info->y2, sys_col_white, texture);
+				draw_texture_rectangle(render_info->x1, render_info->y1, render_info->x2, render_info->y2, sys_col_white, texture);
 		}
 	}
 }

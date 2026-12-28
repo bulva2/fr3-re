@@ -23,7 +23,7 @@
 #define NETWORK_UPDATE_TIME 0.125f
 #define REWARD_TYPE_CAR 1
 
-/* the session's criteria (func_431d10) */
+/* the session's criteria (get_network_session_criteria) */
 #define CRITERIA_TRACK 0
 #define CRITERIA_CAR_GROUP 1
 #define CRITERIA_LAPS 4
@@ -134,35 +134,35 @@ extern void start_race_from_ui(ENTITY *session);
 extern int get_camera_sequence_active(ENTITY *session);
 extern ENTITY *get_session_entity(void);
 extern void initialise_standings(void);
-extern RACE_SETUP *func_49c500(void);
-extern void func_49caa0(int x);
+extern RACE_SETUP *get_gameflow_next_race_setup(void);
+extern void set_gameflow_disconnected_message_required(int x);
 extern void func_4e0ca0(ENTITY *car);
 extern void func_4e0cf0(ENTITY *car);
 extern void set_rigid_body_active(PHYSICS_CUBE *cube, int a);
-extern void func_525d60(RACE_SETUP *setup, char *track_name);
-extern void func_525d70(RACE_SETUP *setup, int gameplay_type);
-extern void func_525d90(RACE_SETUP *setup, int number_of_laps);
-extern RACE_PARTICIPANT *func_525f20(RACE_SETUP *setup, char *car_name, int car_control_type, int player_index, int team_index);
-extern void func_526000(RACE_PARTICIPANT *participant, int livery);
+extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
+extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int gameplay_type);
+extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int number_of_laps);
+extern RACE_PARTICIPANT *add_race_setup_participant(RACE_SETUP *setup, char *car_name, int car_control_type, int player_index, int team_index);
+extern void set_race_participant_car_livery_type(RACE_PARTICIPANT *participant, int livery);
 extern void set_race_participant_machine_id(RACE_PARTICIPANT *participant, int machine_id);
 
 /* net.c, netses.c, netplayer.c and pc\netmat.c */
-extern void func_4300e0(void);
-extern int func_430150(void);
-extern void func_430220(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system, int type, const char *data, int size,
+extern void close_network_session(void);
+extern int get_network_role(void);
+extern void send_network_data(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system, int type, const char *data, int size,
 	int guaranteed);
-extern int func_430440(NETWORK_SESSION *session, NETWORK_MACHINE **from, int system_only, char *buffer, int *size);
-extern int func_430800(NETWORK_SESSION *session, int id);
-extern void func_4308b0(int tell_others);
-extern int func_431d10(NETWORK_SESSION *session, int index);
-extern NETWORK_MACHINE *func_431dd0(NETWORK_SESSION *session);
-extern void func_431de0(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_431e20(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_432d90(NETWORK_PLAYER *player, const wchar_t *name);
-extern int *func_433970(void);
-extern void func_433d50(NETWORK_MACHINE *machine, int *x);
-extern void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void func_433e20(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
+extern int receive_network_data(NETWORK_SESSION *session, NETWORK_MACHINE **from, int system_only, char *buffer, int *size);
+extern int join_network_session(NETWORK_SESSION *session, int id);
+extern void leave_network_session(int tell_others);
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
+extern NETWORK_MACHINE *get_network_session_local_machine(NETWORK_SESSION *session);
+extern void set_network_session_local_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
+extern void set_network_session_server(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
+extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
+extern int *get_network_data_7512f4(void);
+extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
+extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
+extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
 
 /* netvar.c */
 extern void initialise_network_variables(void);
@@ -179,13 +179,13 @@ extern NETWORK_RACE_MACHINE *add_network_race_machine(NETWORK_MACHINE *network_m
 extern void remove_network_race_machine(NETWORK_RACE_MACHINE *machine);
 extern void remove_all_network_race_machines(void);
 extern int get_number_of_network_race_machines(void);
-extern void func_493490(NETWORK_RACE_MACHINE *machine);
+extern void set_local_network_race_machine(NETWORK_RACE_MACHINE *machine);
 extern NETWORK_RACE_MACHINE *get_server_network_race_machine(void);
 extern void set_local_network_race_machine_state(int state);
-extern void func_4935c0(int id, int state);
+extern void set_network_race_machine_state(int id, int state);
 extern int all_network_race_clients_in_state(int state);
-extern void set_network_race_machine_x04(NETWORK_RACE_MACHINE *machine, int x);
-extern int func_493660(int *received);
+extern void set_network_race_machine_received(NETWORK_RACE_MACHINE *machine, int x);
+extern int get_network_race_clients_received(int *received);
 extern int local_network_race_machine_in_state(int state);
 extern int server_network_race_machine_in_state(int state);
 
@@ -263,51 +263,51 @@ void (*network_race_end_race_callback)(void);
 void (*network_race_player_rankings_callback)(LATENCIES_MESSAGE *latencies);
 void (*network_race_lap_function_ptr)(int id, int laps_completed, float lap_time, float race_time, int finished);
 
-void func_491ad0(void);
-void func_491c00(void);
-void func_491e20(void);
-void func_491fd0(void);
-int func_492020(int message);
-void func_492290(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data);
-void func_492390(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data);
-void func_492560(void);
-void func_4925f0(int type, int id, int size, char *buffer);
-void func_492640(int state, char *message, int size);
-void func_4926c0(int state, NETWORK_MACHINE *from, char *message, int size);
-void func_492720(char *message, int size);
-void func_492790(NETWORK_MACHINE *from, char *message, int size);
-void func_4927f0(NETWORK_MACHINE *machine, char *message, int size);
-void func_492850(void);
-void func_4928b0(NETWORK_MACHINE *machine);
-void func_492900(ENTITY *car, int x);
-void func_492970(int x);
-NETWORK_SESSION *func_4929f0(void);
-void func_492a20(int connection_type);
-NETWORK_MACHINE *func_492a40(int id);
-void func_492a80(int state);
-void func_492a90(int state);
-void func_492b50(void);
-void func_492be0(void);
-void func_492c70(NETWORK_RACE_MACHINE *machine);
-void func_492d20(int car_id, int livery, NETWORK_RACE_MACHINE *machine);
-void func_492db0(NETWORK_MACHINE *machine);
-void func_492e00(NETWORK_MACHINE *machine);
-void func_492ec0(void);
-void func_492f70(void);
-void func_4930a0(void);
-void func_493120(void);
-void func_4931c0(void);
+void reset_network_race(void);
+void update_network_server_state(void);
+void update_network_client_state(void);
+void check_network_race_connection(void);
+int receive_network_race_messages(int message);
+void process_network_race_server_message(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data);
+void process_network_race_client_message(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data);
+void send_network_variables(void);
+void write_network_message_header(int type, int id, int size, char *buffer);
+void send_network_message_to_state(int state, char *message, int size);
+void pass_on_network_message_to_state(int state, NETWORK_MACHINE *from, char *message, int size);
+void send_network_message_to_all(char *message, int size);
+void pass_on_network_message(NETWORK_MACHINE *from, char *message, int size);
+void add_network_machine_message(NETWORK_MACHINE *machine, char *message, int size);
+void flush_network_messages(void);
+void flush_network_machine_messages(NETWORK_MACHINE *machine);
+void set_network_car_active(ENTITY *car, int x);
+void set_remote_network_cars_active(int x);
+NETWORK_SESSION *get_network_race_session(void);
+void set_network_connection_type(int connection_type);
+NETWORK_MACHINE *get_network_race_session_machine(int id);
+void set_network_client_state(int state);
+void set_network_server_state(int state);
+void update_network_race_settings(void);
+void add_network_race_participants(void);
+void set_network_race_machine_default_car(NETWORK_RACE_MACHINE *machine);
+void set_network_race_machine_car(int car_id, int livery, NETWORK_RACE_MACHINE *machine);
+void send_local_network_race_participant(NETWORK_MACHINE *machine);
+void send_network_race_participants(NETWORK_MACHINE *machine);
+void send_network_race_start_positions(void);
+void send_load_network_race(void);
+void create_local_network_machine(void);
+void destroy_network_race_search(void);
+void leave_network_race_session(void);
 
 // FUNCTION: 0x491ab0
-void func_491ab0(void)
+void initialise_network_race_system(void)
 {
 	initialise_network_variables();
-	func_491ad0();
+	reset_network_race();
 	network_race_initialised = 1;
 }
 
 // FUNCTION: 0x491ad0
-void func_491ad0(void)
+void reset_network_race(void)
 {
 	network_race_paused = 0;
 	network_race_time = 0.0f;
@@ -317,7 +317,7 @@ void func_491ad0(void)
 }
 
 // FUNCTION: 0x491b00
-void func_491b00(void)
+void deinitialise_network_race_system(void)
 {
 	remove_all_network_race_machines();
 	deinitialise_network_variables();
@@ -328,26 +328,26 @@ void func_491b00(void)
 }
 
 // FUNCTION: 0x491b30
-void func_491b30(void)
+void start_network_race(void)
 {
-	int connection_type = func_430150();
+	int connection_type = get_network_role();
 
-	func_492a20(connection_type);
+	set_network_connection_type(connection_type);
 	switch (connection_type)
 	{
 		case NETWORK_CONNECTION_SERVER:
-			func_493490(add_network_race_machine(func_431e10(network_session), 1));
-			func_492a90(SERVER_STATE_WAITING_FOR_CONNECTION_ID);
+			set_local_network_race_machine(add_network_race_machine(get_network_session_server(network_session), 1));
+			set_network_server_state(SERVER_STATE_WAITING_FOR_CONNECTION_ID);
 			break;
 		case NETWORK_CONNECTION_CLIENT:
-			func_492a80(CLIENT_STATE_WAITING_FOR_CONNECTION_ID);
+			set_network_client_state(CLIENT_STATE_WAITING_FOR_CONNECTION_ID);
 			break;
 	}
 }
 
 /* Runs once a frame. */
 // FUNCTION: 0x491b80
-void func_491b80(void)
+void update_network_race_system(void)
 {
 	if (network_race_initialised && network_session)
 	{
@@ -356,24 +356,24 @@ void func_491b80(void)
 		switch (network_connection_type)
 		{
 			case NETWORK_CONNECTION_SERVER:
-				func_491c00();
+				update_network_server_state();
 				break;
 			case NETWORK_CONNECTION_CLIENT:
-				func_491e20();
+				update_network_client_state();
 				break;
 		}
-		func_491fd0();
-		func_492850();
+		check_network_race_connection();
+		flush_network_messages();
 	}
 }
 
 // FUNCTION: 0x491c00
-void func_491c00(void)
+void update_network_server_state(void)
 {
 	switch (network_server_state)
 	{
 		case SERVER_STATE_WAITING_FOR_CONNECTION_ID:
-			if (func_492020(0))
+			if (receive_network_race_messages(0))
 			{
 				int server_ready = local_network_race_machine_in_state(RACE_MACHINE_STATE_READY);
 				int clients_ready = all_network_race_clients_in_state(RACE_MACHINE_STATE_READY);
@@ -382,62 +382,62 @@ void func_491c00(void)
 				if (server_ready && clients_ready && number > 1)
 				{
 					set_game_flow_ui_module_state(2);
-					func_492a90(SERVER_STATE_WAITING_FOR_CLIENTS);
+					set_network_server_state(SERVER_STATE_WAITING_FOR_CLIENTS);
 				}
 			}
 			break;
 		case SERVER_STATE_WAITING_FOR_CLIENTS:
-			if (func_492020(RACE_MESSAGE_STATE))
+			if (receive_network_race_messages(RACE_MESSAGE_STATE))
 			{
 				if (get_ui_error_screen_drawable())
 				{
 					set_local_network_race_machine_state(RACE_MACHINE_STATE_UI);
-					func_492a90(SERVER_STATE_WAITING_FOR_CONNECTION_ID);
+					set_network_server_state(SERVER_STATE_WAITING_FOR_CONNECTION_ID);
 				}
 				else
 				{
-					func_492ec0();
-					func_492f70();
-					func_492be0();
+					send_network_race_start_positions();
+					send_load_network_race();
+					add_network_race_participants();
 					func_49f580();
 					initialise_standings();
-					func_492a90(SERVER_STATE_DISABLE_ALL_NETWORK_CARS);
+					set_network_server_state(SERVER_STATE_DISABLE_ALL_NETWORK_CARS);
 				}
 			}
 			break;
 		case SERVER_STATE_DISABLE_ALL_NETWORK_CARS:
-			if (func_492020(0))
+			if (receive_network_race_messages(0))
 			{
 				if (local_network_race_machine_in_state(RACE_MACHINE_STATE_INGAME))
 				{
-					func_492970(0);
-					func_492a90(SERVER_STATE_WAIT_FOR_CLIENT_INITIAL_DATA);
+					set_remote_network_cars_active(0);
+					set_network_server_state(SERVER_STATE_WAIT_FOR_CLIENT_INITIAL_DATA);
 				}
 			}
 			break;
 		case SERVER_STATE_WAIT_FOR_CLIENT_INITIAL_DATA:
-			if (func_492020(RACE_MESSAGE_NETWORK_VARIABLES))
+			if (receive_network_race_messages(RACE_MESSAGE_NETWORK_VARIABLES))
 			{
 				int received = 0;
 
-				if (func_493660(&received))
-					func_492a90(SERVER_STATE_TRANSMIT_INITIAL_DATA);
+				if (get_network_race_clients_received(&received))
+					set_network_server_state(SERVER_STATE_TRANSMIT_INITIAL_DATA);
 			}
 			break;
 		case SERVER_STATE_TRANSMIT_INITIAL_DATA:
-			if (func_492020(0))
+			if (receive_network_race_messages(0))
 			{
-				func_492560();
-				func_492a90(SERVER_STATE_TRANSMIT_VARIABLES);
+				send_network_variables();
+				set_network_server_state(SERVER_STATE_TRANSMIT_VARIABLES);
 			}
 			break;
 		case SERVER_STATE_TRANSMIT_VARIABLES:
 			if (local_network_race_machine_in_state(RACE_MACHINE_STATE_UI))
-				func_492a90(SERVER_STATE_WAITING_FOR_CONNECTION_ID);
-			else if (func_492020(RACE_MESSAGE_NETWORK_VARIABLES))
+				set_network_server_state(SERVER_STATE_WAITING_FOR_CONNECTION_ID);
+			else if (receive_network_race_messages(RACE_MESSAGE_NETWORK_VARIABLES))
 			{
 				if (time_since_last_send > NETWORK_UPDATE_TIME && !network_race_paused)
-					func_492560();
+					send_network_variables();
 				update_remote_network_variables();
 			}
 			break;
@@ -450,67 +450,67 @@ void func_491c00(void)
 }
 
 // FUNCTION: 0x491e20
-void func_491e20(void)
+void update_network_client_state(void)
 {
 	switch (network_client_state)
 	{
 		case CLIENT_STATE_WAITING_FOR_CONNECTION_ID:
-			func_492020(0);
+			receive_network_race_messages(0);
 			break;
 		case CLIENT_STATE_WAIT_FOR_RETURN_TO_UI:
 			if (local_network_race_machine_in_state(RACE_MACHINE_STATE_UI))
-				func_492a80(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
+				set_network_client_state(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
 			break;
 		case CLIENT_STATE_WAIT_FOR_LOAD_RACE:
-			func_492020(RACE_MESSAGE_LOAD_RACE);
+			receive_network_race_messages(RACE_MESSAGE_LOAD_RACE);
 			break;
 		case CLIENT_STATE_LOAD_RACE:
-			if (func_492020(0))
+			if (receive_network_race_messages(0))
 			{
-				func_492be0();
+				add_network_race_participants();
 				func_49f580();
-				func_492a80(CLIENT_STATE_WAIT_FOR_INGAME);
+				set_network_client_state(CLIENT_STATE_WAIT_FOR_INGAME);
 			}
 			break;
 		case CLIENT_STATE_WAIT_FOR_INGAME:
-			if (func_492020(0))
+			if (receive_network_race_messages(0))
 			{
 				if (local_network_race_machine_in_state(RACE_MACHINE_STATE_INGAME))
 				{
-					func_492970(0);
-					func_492a80(CLIENT_STATE_TRANSMIT_INITIAL_DATA);
+					set_remote_network_cars_active(0);
+					set_network_client_state(CLIENT_STATE_TRANSMIT_INITIAL_DATA);
 				}
 			}
 			break;
 		case CLIENT_STATE_TRANSMIT_INITIAL_DATA:
-			if (func_492020(0))
+			if (receive_network_race_messages(0))
 			{
 				if (get_server_network_race_machine() && server_network_race_machine_in_state(RACE_MACHINE_STATE_INGAME))
 				{
-					func_492560();
-					func_492a80(CLIENT_STATE_WAIT_FOR_SERVER_INITIAL_DATA);
+					send_network_variables();
+					set_network_client_state(CLIENT_STATE_WAIT_FOR_SERVER_INITIAL_DATA);
 				}
 			}
 			break;
 		case CLIENT_STATE_WAIT_FOR_SERVER_INITIAL_DATA:
-			if (func_492020(RACE_MESSAGE_NETWORK_VARIABLES))
+			if (receive_network_race_messages(RACE_MESSAGE_NETWORK_VARIABLES))
 			{
 				NETWORK_RACE_MACHINE *server = get_server_network_race_machine();
 
 				if (server && server->variables_received)
 				{
-					func_492970(1);
-					func_492a80(CLIENT_STATE_TRANSMIT_VARIABLES);
+					set_remote_network_cars_active(1);
+					set_network_client_state(CLIENT_STATE_TRANSMIT_VARIABLES);
 				}
 			}
 			break;
 		case CLIENT_STATE_TRANSMIT_VARIABLES:
 			if (local_network_race_machine_in_state(RACE_MACHINE_STATE_UI))
-				func_492a80(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
-			else if (func_492020(RACE_MESSAGE_NETWORK_VARIABLES))
+				set_network_client_state(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
+			else if (receive_network_race_messages(RACE_MESSAGE_NETWORK_VARIABLES))
 			{
 				if (time_since_last_send > NETWORK_UPDATE_TIME && !network_race_paused)
-					func_492560();
+					send_network_variables();
 				update_remote_network_variables();
 			}
 			break;
@@ -524,9 +524,9 @@ void func_491e20(void)
 
 /* The session is over when the network system has left it. */
 // FUNCTION: 0x491fd0
-void func_491fd0(void)
+void check_network_race_connection(void)
 {
-	switch (func_430980())
+	switch (get_network_state())
 	{
 		case 2:
 		case 3:
@@ -537,12 +537,12 @@ void func_491fd0(void)
 			break;
 		case NETWORK_STATE_LEFT:
 			{
-				NETWORK_RACE_MACHINE *machine = func_4934a0();
+				NETWORK_RACE_MACHINE *machine = get_local_network_race_machine();
 
 				if (machine && machine->state == RACE_MACHINE_STATE_INGAME)
 					func_49f5a0();
 				remove_all_network_race_machines();
-				func_4931c0();
+				leave_network_race_session();
 			}
 			break;
 	}
@@ -551,13 +551,13 @@ void func_491fd0(void)
 /* Handles everything that has arrived; the message the caller waits for isn't used.
    Source uncertain (docs/uncertain-matches.md): "message_data = 0;" has no effect, but without it three values change their places on the stack. */
 // FUNCTION: 0x492020
-int func_492020(int message_type)
+int receive_network_race_messages(int message_type)
 {
 	int packet_size = 0;
 	NETWORK_MACHINE *machine = 0;
 	int received;
 
-	received = func_430440(network_session, &machine, 0, (char *)&network_incoming_buffer, &packet_size);
+	received = receive_network_data(network_session, &machine, 0, (char *)&network_incoming_buffer, &packet_size);
 	while (received != RECEIVED_NOTHING)
 	{
 		NETWORK_BUFFER *packet = &network_incoming_buffer;
@@ -584,14 +584,14 @@ int func_492020(int message_type)
 				if (network_connection_type == NETWORK_CONNECTION_SERVER)
 				{
 					if (type == RACE_MESSAGE_NETWORK_VARIABLES || type == RACE_MESSAGE_PAUSE_RACE)
-						func_4926c0(RACE_MACHINE_STATE_INGAME, machine, (char *)message, total);
+						pass_on_network_message_to_state(RACE_MACHINE_STATE_INGAME, machine, (char *)message, total);
 					else if (type == RACE_MESSAGE_PARTICIPANT || type == RACE_MESSAGE_STATE)
-						func_492790(machine, (char *)message, total);
+						pass_on_network_message(machine, (char *)message, total);
 				}
 				if (network_connection_type == NETWORK_CONNECTION_SERVER)
-					func_492290(machine, &network_incoming_buffer, message, message_data);
+					process_network_race_server_message(machine, &network_incoming_buffer, message, message_data);
 				else if (network_connection_type == NETWORK_CONNECTION_CLIENT)
-					func_492390(machine, &network_incoming_buffer, message, message_data);
+					process_network_race_client_message(machine, &network_incoming_buffer, message, message_data);
 				offset += total;
 				message_data = 0;
 			}
@@ -601,32 +601,32 @@ int func_492020(int message_type)
 			switch (network_incoming_buffer.header.type)
 			{
 				case LOCAL_MESSAGE_CRITERIA_CHANGED:
-					func_492b50();
+					update_network_race_settings();
 					break;
 				case LOCAL_MESSAGE_JOINED:
 					{
 						NETWORK_MACHINE *other;
 
-						add_network_race_machine(func_431e10(network_session), 1);
-						func_430150();
-						func_493490(add_network_race_machine(func_431dd0(network_session), 0));
-						for (other = func_431ff0(network_session); other; other = func_432010(network_session, other))
+						add_network_race_machine(get_network_session_server(network_session), 1);
+						get_network_role();
+						set_local_network_race_machine(add_network_race_machine(get_network_session_local_machine(network_session), 0));
+						for (other = get_network_session_first_machine(network_session); other; other = get_network_session_next_machine(network_session, other))
 							add_network_race_machine(other, 0);
-						func_492b50();
-						func_492a80(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
+						update_network_race_settings();
+						set_network_client_state(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
 					}
 					break;
 				case LOCAL_MESSAGE_MACHINE_JOINED:
 					{
-						NETWORK_MACHINE *new_machine = func_492a40(*(int *)data);
+						NETWORK_MACHINE *new_machine = get_network_race_session_machine(*(int *)data);
 
 						add_network_race_machine(new_machine, 0);
-						func_492e00(new_machine);
+						send_network_race_participants(new_machine);
 					}
 					break;
 				case LOCAL_MESSAGE_MACHINE_LEFT:
 					{
-						NETWORK_RACE_MACHINE *old_machine = func_493400(*(int *)data);
+						NETWORK_RACE_MACHINE *old_machine = get_network_race_machine_from_id(*(int *)data);
 
 						if (old_machine)
 							remove_network_race_machine(old_machine);
@@ -634,17 +634,17 @@ int func_492020(int message_type)
 					break;
 				case LOCAL_MESSAGE_SESSION_LOST:
 					{
-						NETWORK_RACE_MACHINE *local_machine = func_4934a0();
+						NETWORK_RACE_MACHINE *local_machine = get_local_network_race_machine();
 
 						if (local_machine)
 						{
 							if (local_machine->state == RACE_MACHINE_STATE_INGAME)
 								func_49f5a0();
-							func_49caa0(1);
+							set_gameflow_disconnected_message_required(1);
 						}
 						remove_all_network_race_machines();
-						func_4308b0(0);
-						func_4931c0();
+						leave_network_session(0);
+						leave_network_race_session();
 						return 0;
 					}
 				case 19:
@@ -652,14 +652,14 @@ int func_492020(int message_type)
 					break;
 			}
 		}
-		received = func_430440(network_session, &machine, 0, (char *)&network_incoming_buffer, &packet_size);
+		received = receive_network_data(network_session, &machine, 0, (char *)&network_incoming_buffer, &packet_size);
 	}
 	return 1;
 }
 
 /* A message to the server. */
 // FUNCTION: 0x492290
-void func_492290(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data)
+void process_network_race_server_message(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data)
 {
 	int id = message->machine_id;
 	int type = message->type;
@@ -681,11 +681,11 @@ void func_492290(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSA
 			}
 			break;
 		case RACE_MESSAGE_STATE:
-			func_4935c0(id, *(int *)data);
+			set_network_race_machine_state(id, *(int *)data);
 			break;
 		case RACE_MESSAGE_PARTICIPANT:
 			{
-				NETWORK_RACE_MACHINE *race_machine = func_493400(id);
+				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
 				PARTICIPANT_MESSAGE *participant = data;
 
 				race_machine->x18 = participant->car_id;
@@ -694,7 +694,7 @@ void func_492290(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSA
 			break;
 		case RACE_MESSAGE_PAUSE_RACE:
 			{
-				NETWORK_RACE_MACHINE *race_machine = func_493400(id);
+				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
 				if (race_machine->x4c)
 				{
 					ENTITY *car = race_machine->x4c;
@@ -722,7 +722,7 @@ void func_492290(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSA
 
 /* A message to a client. */
 // FUNCTION: 0x492390
-void func_492390(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data)
+void process_network_race_client_message(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSAGE *message, void *data)
 {
 	int id = message->machine_id;
 	int type = message->type;
@@ -742,11 +742,11 @@ void func_492390(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSA
 			}
 			break;
 		case RACE_MESSAGE_STATE:
-			func_4935c0(id, *(int *)data);
+			set_network_race_machine_state(id, *(int *)data);
 			break;
 		case RACE_MESSAGE_PARTICIPANT:
 			{
-				NETWORK_RACE_MACHINE *race_machine = func_493400(id);
+				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
 				PARTICIPANT_MESSAGE *participant = data;
 
 				race_machine->x18 = participant->car_id;
@@ -754,19 +754,19 @@ void func_492390(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSA
 			}
 			break;
 		case RACE_MESSAGE_START_POSITION:
-			func_493400(id)->x14 = *(int *)data;
+			get_network_race_machine_from_id(id)->x14 = *(int *)data;
 			break;
 		case RACE_MESSAGE_LOAD_RACE:
 			if (get_ui_error_screen_drawable())
 			{
 				set_local_network_race_machine_state(RACE_MACHINE_STATE_UI);
-				func_492a80(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
+				set_network_client_state(CLIENT_STATE_WAIT_FOR_LOAD_RACE);
 			}
 			else
 			{
 				set_game_flow_ui_module_state(2);
 				initialise_standings();
-				func_492a80(CLIENT_STATE_LOAD_RACE);
+				set_network_client_state(CLIENT_STATE_LOAD_RACE);
 			}
 			break;
 		case RACE_MESSAGE_START_COUNTDOWN:
@@ -780,7 +780,7 @@ void func_492390(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSA
 			break;
 		case RACE_MESSAGE_PAUSE_RACE:
 			{
-				NETWORK_RACE_MACHINE *race_machine = func_493400(id);
+				NETWORK_RACE_MACHINE *race_machine = get_network_race_machine_from_id(id);
 
 				if (race_machine->x4c)
 				{
@@ -813,48 +813,48 @@ void func_492390(NETWORK_MACHINE *machine, NETWORK_BUFFER *packet, NETWORK_MESSA
 
 /* Sends a message to one machine, or to all of them. */
 // FUNCTION: 0x4924e0
-void func_4924e0(NETWORK_MACHINE *machine, int type, int id, void *data, int size)
+void send_network_race_message(NETWORK_MACHINE *machine, int type, int id, void *data, int size)
 {
 	char *buffer = network_outgoing_message;
 	int total_size;
 
-	func_4925f0(type, id, size, network_outgoing_message);
+	write_network_message_header(type, id, size, network_outgoing_message);
 	buffer += sizeof(NETWORK_MESSAGE);
 	memcpy(buffer, data, size);
 	total_size = size + sizeof(NETWORK_MESSAGE);
 	if (machine)
-		func_4927f0(machine, network_outgoing_message, total_size);
+		add_network_machine_message(machine, network_outgoing_message, total_size);
 	else
-		func_492720(network_outgoing_message, total_size);
+		send_network_message_to_all(network_outgoing_message, total_size);
 }
 
 /* Sends the local machine's variables. */
 // FUNCTION: 0x492560
-void func_492560(void)
+void send_network_variables(void)
 {
 	NETWORK_MESSAGE *message = (NETWORK_MESSAGE *)network_outgoing_message;
 	char *buffer = network_outgoing_message;
 	int size;
 	int total_size;
 
-	func_4925f0(RACE_MESSAGE_NETWORK_VARIABLES, func_4934a0()->machine->id, 0, network_outgoing_message);
+	write_network_message_header(RACE_MESSAGE_NETWORK_VARIABLES, get_local_network_race_machine()->machine->id, 0, network_outgoing_message);
 	buffer += sizeof(NETWORK_MESSAGE);
 	size = pack_network_variables(buffer, NETWORK_BUFFER_SIZE - sizeof(NETWORK_MESSAGE));
 	message->size = (unsigned char)size;
 	total_size = size + sizeof(NETWORK_MESSAGE);
 	if (network_connection_type == NETWORK_CONNECTION_SERVER)
-		func_492640(RACE_MACHINE_STATE_INGAME, network_outgoing_message, total_size);
+		send_network_message_to_state(RACE_MACHINE_STATE_INGAME, network_outgoing_message, total_size);
 	else if (network_connection_type == NETWORK_CONNECTION_CLIENT)
-		func_492720(network_outgoing_message, total_size);
+		send_network_message_to_all(network_outgoing_message, total_size);
 	time_since_last_send = 0.0f;
 }
 
 // FUNCTION: 0x4925f0
-void func_4925f0(int type, int id, int size, char *buffer)
+void write_network_message_header(int type, int id, int size, char *buffer)
 {
 	NETWORK_MESSAGE message;
 
-	func_4934a0();
+	get_local_network_race_machine();
 	message.type = type;
 	message.machine_id = id;
 	message.time = network_race_time;
@@ -864,70 +864,70 @@ void func_4925f0(int type, int id, int size, char *buffer)
 
 /* The server sends to every other machine in a state, a client only to the server. */
 // FUNCTION: 0x492640
-void func_492640(int state, char *message, int size)
+void send_network_message_to_state(int state, char *message, int size)
 {
 	NETWORK_RACE_MACHINE *machine;
-	NETWORK_RACE_MACHINE *local_machine = func_4934a0();
+	NETWORK_RACE_MACHINE *local_machine = get_local_network_race_machine();
 	NETWORK_RACE_MACHINE *server = get_server_network_race_machine();
 
 	if (network_connection_type == NETWORK_CONNECTION_SERVER)
 	{
-		for (machine = func_493450(); machine; machine = machine->next)
+		for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 			if (machine->state == state && machine != local_machine)
-				func_4927f0(machine->machine, message, size);
+				add_network_machine_message(machine->machine, message, size);
 	}
 	else if (network_connection_type == NETWORK_CONNECTION_CLIENT)
 	{
 		if (server->state == state)
-			func_4927f0(server->machine, message, size);
+			add_network_machine_message(server->machine, message, size);
 	}
 }
 
 /* The server passes a client's message on to the others in a state. */
 // FUNCTION: 0x4926c0
-void func_4926c0(int state, NETWORK_MACHINE *from, char *message, int size)
+void pass_on_network_message_to_state(int state, NETWORK_MACHINE *from, char *message, int size)
 {
 	NETWORK_RACE_MACHINE *machine;
 	NETWORK_RACE_MACHINE *server = get_server_network_race_machine();
 
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		if (machine->state == state && machine != server && machine->machine != from)
-			func_4927f0(machine->machine, message, size);
+			add_network_machine_message(machine->machine, message, size);
 }
 
 // FUNCTION: 0x492720
-void func_492720(char *message, int size)
+void send_network_message_to_all(char *message, int size)
 {
 	NETWORK_MACHINE *machine;
 
 	if (network_connection_type == NETWORK_CONNECTION_SERVER)
 	{
-		for (machine = func_431ff0(network_session); machine; machine = func_432010(network_session, machine))
-			func_4927f0(machine, message, size);
+		for (machine = get_network_session_first_machine(network_session); machine; machine = get_network_session_next_machine(network_session, machine))
+			add_network_machine_message(machine, message, size);
 	}
 	else if (network_connection_type == NETWORK_CONNECTION_CLIENT)
 	{
-		machine = func_431e10(network_session);
+		machine = get_network_session_server(network_session);
 		if (machine)
-			func_4927f0(machine, message, size);
+			add_network_machine_message(machine, message, size);
 	}
 }
 
 /* The server passes a client's message on to all the others. */
 // FUNCTION: 0x492790
-void func_492790(NETWORK_MACHINE *from, char *message, int size)
+void pass_on_network_message(NETWORK_MACHINE *from, char *message, int size)
 {
-	NETWORK_MACHINE *server = func_431e10(network_session);
+	NETWORK_MACHINE *server = get_network_session_server(network_session);
 	NETWORK_MACHINE *machine;
 
-	for (machine = func_431ff0(network_session); machine; machine = func_432010(network_session, machine))
+	for (machine = get_network_session_first_machine(network_session); machine; machine = get_network_session_next_machine(network_session, machine))
 		if (machine != from && machine != server)
-			func_4927f0(machine, message, size);
+			add_network_machine_message(machine, message, size);
 }
 
 /* Adds a message to what goes to a machine at the end of the frame. */
 // FUNCTION: 0x4927f0
-void func_4927f0(NETWORK_MACHINE *machine, char *message, int size)
+void add_network_machine_message(NETWORK_MACHINE *machine, char *message, int size)
 {
 	if (machine->buffer_used + size > machine->buffer_size)
 		return;
@@ -936,38 +936,38 @@ void func_4927f0(NETWORK_MACHINE *machine, char *message, int size)
 }
 
 // FUNCTION: 0x492850
-void func_492850(void)
+void flush_network_messages(void)
 {
 	NETWORK_MACHINE *machine;
 
 	if (network_connection_type == NETWORK_CONNECTION_SERVER)
 	{
-		for (machine = func_431ff0(network_session); machine; machine = func_432010(network_session, machine))
+		for (machine = get_network_session_first_machine(network_session); machine; machine = get_network_session_next_machine(network_session, machine))
 			if (machine->buffer_used > 0)
-				func_4928b0(machine);
+				flush_network_machine_messages(machine);
 	}
 	else if (network_connection_type == NETWORK_CONNECTION_CLIENT)
 	{
-		machine = func_431e10(network_session);
+		machine = get_network_session_server(network_session);
 		if (machine->buffer_used > 0)
-			func_4928b0(machine);
+			flush_network_machine_messages(machine);
 	}
 }
 
 // FUNCTION: 0x4928b0
-void func_4928b0(NETWORK_MACHINE *machine)
+void flush_network_machine_messages(NETWORK_MACHINE *machine)
 {
-	if (func_432840(machine) == MACHINE_STATE_LEFT)
+	if (get_network_machine_state(machine) == MACHINE_STATE_LEFT)
 	{
 		machine->buffer_used = 0;
 		return;
 	}
-	func_430220(network_session, machine, 0, 0, machine->buffer, machine->buffer_used, 1);
+	send_network_data(network_session, machine, 0, 0, machine->buffer, machine->buffer_used, 1);
 	machine->buffer_used = 0;
 }
 
 // FUNCTION: 0x492900
-void func_492900(ENTITY *car, int x)
+void set_network_car_active(ENTITY *car, int x)
 {
 	set_rigid_body_active(*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0, x);
 	((CAR_INSTANCE *)((CAR_ENTITY *)car->data)->instance)->data_70_0 = x;
@@ -986,7 +986,7 @@ void func_492900(ENTITY *car, int x)
 }
 
 // FUNCTION: 0x492970
-void func_492970(int x)
+void set_remote_network_cars_active(int x)
 {
 	ENTITY *session = get_session_entity();
 	ENTITY *car;
@@ -996,102 +996,102 @@ void func_492970(int x)
 	{
 		int id = ((CAR_ENTITY *)car->data)->machine_id;
 
-		if (id != func_4934a0()->machine->id)
-			func_492900(car, x);
+		if (id != get_local_network_race_machine()->machine->id)
+			set_network_car_active(car, x);
 	}
 }
 
 // FUNCTION: 0x4929e0
-void func_4929e0(NETWORK_SESSION *session)
+void set_network_race_session(NETWORK_SESSION *session)
 {
 	network_session = session;
 }
 
 // FUNCTION: 0x4929f0
-NETWORK_SESSION *func_4929f0(void)
+NETWORK_SESSION *get_network_race_session(void)
 {
 	return network_session;
 }
 
 // FUNCTION: 0x492a00
-void func_492a00(NETWORK_SESSION_SEARCH *search)
+void set_network_race_search(NETWORK_SESSION_SEARCH *search)
 {
 	network_search = search;
 }
 
 // FUNCTION: 0x492a10
-NETWORK_SESSION_SEARCH *func_492a10(void)
+NETWORK_SESSION_SEARCH *get_network_race_search(void)
 {
 	return network_search;
 }
 
 // FUNCTION: 0x492a20
-void func_492a20(int connection_type)
+void set_network_connection_type(int connection_type)
 {
 	network_connection_type = connection_type;
 }
 
 // FUNCTION: 0x492a30
-int func_492a30(void)
+int get_network_connection_type(void)
 {
 	return network_connection_type;
 }
 
 // FUNCTION: 0x492a40
-NETWORK_MACHINE *func_492a40(int id)
+NETWORK_MACHINE *get_network_race_session_machine(int id)
 {
 	NETWORK_MACHINE *machine;
 
-	for (machine = func_431ff0(network_session); machine; machine = func_432010(network_session, machine))
+	for (machine = get_network_session_first_machine(network_session); machine; machine = get_network_session_next_machine(network_session, machine))
 		if (id == machine->id)
 			return machine;
 	return 0;
 }
 
 // FUNCTION: 0x492a80
-void func_492a80(int state)
+void set_network_client_state(int state)
 {
 	network_client_state = state;
 }
 
 // FUNCTION: 0x492a90
-void func_492a90(int state)
+void set_network_server_state(int state)
 {
 	network_server_state = state;
 }
 
 // FUNCTION: 0x492aa0
-void func_492aa0(void (*function)(int id, int laps_completed, float lap_time, float race_time, int finished))
+void set_network_race_lap_function(void (*function)(int id, int laps_completed, float lap_time, float race_time, int finished))
 {
 	network_race_lap_function_ptr = function;
 }
 
 // FUNCTION: 0x492ab0
-void func_492ab0(void (*function)(RESULTS_MESSAGE *results))
+void set_network_race_finishing_positions_function(void (*function)(RESULTS_MESSAGE *results))
 {
 	network_race_finishing_positions_function = function;
 }
 
 // FUNCTION: 0x492ac0
-void func_492ac0(void (*function)(LATENCIES_MESSAGE *latencies))
+void set_network_race_player_rankings_function(void (*function)(LATENCIES_MESSAGE *latencies))
 {
 	network_race_player_rankings_callback = function;
 }
 
 // FUNCTION: 0x492ad0
-void func_492ad0(void (*function)(void))
+void set_network_race_end_race_function(void (*function)(void))
 {
 	network_race_end_race_callback = function;
 }
 
 // FUNCTION: 0x492ae0
-float func_492ae0(void)
+float get_network_race_time(void)
 {
 	return network_race_time;
 }
 
 // FUNCTION: 0x492af0
-ENTITY *func_492af0(int machine_id)
+ENTITY *get_network_race_car(int machine_id)
 {
 	ENTITY *session = get_session_entity();
 	ENTITY *car;
@@ -1105,49 +1105,49 @@ ENTITY *func_492af0(int machine_id)
 
 /* The host changed the settings. */
 // FUNCTION: 0x492b50
-void func_492b50(void)
+void update_network_race_settings(void)
 {
-	RACE_SETUP *setup = func_49c500();
-	DATABASE_TRACK *track = (DATABASE_TRACK *)(get_linked_list_element_from_id(get_track_database(), func_431d10(network_session, CRITERIA_TRACK)) + 1);
+	RACE_SETUP *setup = get_gameflow_next_race_setup();
+	DATABASE_TRACK *track = (DATABASE_TRACK *)(get_linked_list_element_from_id(get_track_database(), get_network_session_criteria(network_session, CRITERIA_TRACK)) + 1);
 	NETWORK_RACE_MACHINE *machine;
 
-	func_525d60(setup, track->name);
-	func_525d90(setup, func_431d10(network_session, CRITERIA_LAPS));
-	func_525d70(setup, GAME_TYPE_RACING);
-	machine = func_4934a0();
+	set_race_setup_track_name(setup, track->name);
+	set_race_setup_number_of_laps(setup, get_network_session_criteria(network_session, CRITERIA_LAPS));
+	set_race_setup_gameplay_type(setup, GAME_TYPE_RACING);
+	machine = get_local_network_race_machine();
 	if (machine)
-		func_492d20(machine->x18, machine->x1c, machine);
+		set_network_race_machine_car(machine->x18, machine->x1c, machine);
 	if (local_network_race_machine_in_state(RACE_MACHINE_STATE_READY))
 		set_local_network_race_machine_state(RACE_MACHINE_STATE_UI);
 }
 
 // FUNCTION: 0x492be0
-void func_492be0(void)
+void add_network_race_participants(void)
 {
-	RACE_SETUP *setup = func_49c500();
+	RACE_SETUP *setup = get_gameflow_next_race_setup();
 	NETWORK_RACE_MACHINE *machine;
 	LINKED_LIST *cars = get_car_database();
-	NETWORK_RACE_MACHINE *local_machine = func_4934a0();
+	NETWORK_RACE_MACHINE *local_machine = get_local_network_race_machine();
 
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		DATABASE_CAR *car = (DATABASE_CAR *)(get_linked_list_element_from_id(cars, machine->x18) + 1);
 		RACE_PARTICIPANT *participant;
 
 		if (machine == local_machine)
-			participant = func_525f20(setup, car->name, 5, 0, 0);
+			participant = add_race_setup_participant(setup, car->name, 5, 0, 0);
 		else
-			participant = func_525f20(setup, car->name, 3, -1, 0);
-		func_526000(participant, machine->x1c);
+			participant = add_race_setup_participant(setup, car->name, 3, -1, 0);
+		set_race_participant_car_livery_type(participant, machine->x1c);
 		set_race_participant_machine_id(participant, machine->machine->id);
 	}
 }
 
 /* Gives a machine the first unlocked car of the session's group. */
 // FUNCTION: 0x492c70
-void func_492c70(NETWORK_RACE_MACHINE *machine)
+void set_network_race_machine_default_car(NETWORK_RACE_MACHINE *machine)
 {
-	int car_group = func_431d10(func_4929f0(), CRITERIA_CAR_GROUP);
+	int car_group = get_network_session_criteria(get_network_race_session(), CRITERIA_CAR_GROUP);
 	LINKED_LIST_ELEMENT *element = get_car_database()->first_element;
 	int found = 0;
 
@@ -1172,11 +1172,11 @@ void func_492c70(NETWORK_RACE_MACHINE *machine)
 		machine->x18 = car->car_id;
 		machine->x1c = car->liveries[0].type;
 	}
-	func_492db0(0);
+	send_local_network_race_participant(0);
 }
 
 // FUNCTION: 0x492d20
-void func_492d20(int car_id, int livery, NETWORK_RACE_MACHINE *machine)
+void set_network_race_machine_car(int car_id, int livery, NETWORK_RACE_MACHINE *machine)
 {
 	int track_id;
 	int car_group;
@@ -1186,8 +1186,8 @@ void func_492d20(int car_id, int livery, NETWORK_RACE_MACHINE *machine)
 		return;
 	machine->x18 = car_id;
 	machine->x1c = livery;
-	track_id = func_431d10(network_session, CRITERIA_TRACK);
-	car_group = func_431d10(network_session, CRITERIA_CAR_GROUP);
+	track_id = get_network_session_criteria(network_session, CRITERIA_TRACK);
+	car_group = get_network_session_criteria(network_session, CRITERIA_CAR_GROUP);
 	element = get_linked_list_element_from_id(get_car_database(), car_id);
 	if (element)
 	{
@@ -1203,55 +1203,55 @@ void func_492d20(int car_id, int livery, NETWORK_RACE_MACHINE *machine)
 				return;
 		}
 	}
-	func_492c70(machine);
+	set_network_race_machine_default_car(machine);
 }
 
 /* Tells a machine, or all of them, which car the local machine has. */
 // FUNCTION: 0x492db0
-void func_492db0(NETWORK_MACHINE *machine)
+void send_local_network_race_participant(NETWORK_MACHINE *machine)
 {
-	NETWORK_RACE_MACHINE *local_machine = func_4934a0();
+	NETWORK_RACE_MACHINE *local_machine = get_local_network_race_machine();
 	PARTICIPANT_MESSAGE participant;
 
 	participant.car_id = local_machine->x18;
 	participant.livery = local_machine->x1c;
-	func_4924e0(machine, RACE_MESSAGE_PARTICIPANT, local_machine->machine->id, &participant, sizeof(participant));
+	send_network_race_message(machine, RACE_MESSAGE_PARTICIPANT, local_machine->machine->id, &participant, sizeof(participant));
 }
 
 /* Tells a new machine about the others. */
 // FUNCTION: 0x492e00
-void func_492e00(NETWORK_MACHINE *new_machine)
+void send_network_race_participants(NETWORK_MACHINE *new_machine)
 {
 	NETWORK_RACE_MACHINE *machine;
 
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		if (new_machine != machine->machine)
 		{
 			PARTICIPANT_MESSAGE participant;
 
 			participant.car_id = machine->x18;
 			participant.livery = machine->x1c;
-			func_4924e0(new_machine, RACE_MESSAGE_PARTICIPANT, machine->machine->id, &participant, sizeof(participant));
-			func_4924e0(new_machine, RACE_MESSAGE_STATE, machine->machine->id, &machine->state, sizeof(machine->state));
+			send_network_race_message(new_machine, RACE_MESSAGE_PARTICIPANT, machine->machine->id, &participant, sizeof(participant));
+			send_network_race_message(new_machine, RACE_MESSAGE_STATE, machine->machine->id, &machine->state, sizeof(machine->state));
 		}
 }
 
 // FUNCTION: 0x492e70
-void func_492e70(void)
+void send_invalidate_network_race_participants(void)
 {
 	NETWORK_MACHINE *machine;
 
-	for (machine = func_431ff0(network_session); machine; machine = func_432010(network_session, machine))
+	for (machine = get_network_session_first_machine(network_session); machine; machine = get_network_session_next_machine(network_session, machine))
 	{
-		int id = func_4934b0();
+		int id = get_local_network_race_machine_id();
 
-		func_4924e0(machine, RACE_MESSAGE_INVALIDATE_PARTICIPANTS, id, 0, 0);
+		send_network_race_message(machine, RACE_MESSAGE_INVALIDATE_PARTICIPANTS, id, 0, 0);
 	}
 }
 
 /* Draws the starting positions. */
 // FUNCTION: 0x492ec0
-void func_492ec0(void)
+void send_network_race_start_positions(void)
 {
 	int positions[MAXIMUM_RACE_MACHINES] = {0, 1, 2, 3, 4, 5};
 	int number = get_number_of_network_race_machines();
@@ -1270,112 +1270,112 @@ void func_492ec0(void)
 		positions[other] = position;
 	}
 	i = 0;
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		machine->x14 = positions[i];
-		func_4924e0(0, RACE_MESSAGE_START_POSITION, machine->machine->id, &machine->x14, sizeof(machine->x14));
+		send_network_race_message(0, RACE_MESSAGE_START_POSITION, machine->machine->id, &machine->x14, sizeof(machine->x14));
 		i++;
 	}
 }
 
 /* Tells the clients that are ready to load the race. */
 // FUNCTION: 0x492f70
-void func_492f70(void)
+void send_load_network_race(void)
 {
 	NETWORK_RACE_MACHINE *local_machine;
 	NETWORK_RACE_MACHINE *machine;
 
-	func_49c500();
-	local_machine = func_4934a0();
-	for (machine = func_493450(); machine; machine = machine->next)
+	get_gameflow_next_race_setup();
+	local_machine = get_local_network_race_machine();
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		if (machine->state == RACE_MACHINE_STATE_READY && !machine->x00)
 		{
-			func_4924e0(machine->machine, RACE_MESSAGE_LOAD_RACE, local_machine->machine->id, 0, 0);
-			set_network_race_machine_x04(machine, 1);
+			send_network_race_message(machine->machine, RACE_MESSAGE_LOAD_RACE, local_machine->machine->id, 0, 0);
+			set_network_race_machine_received(machine, 1);
 		}
 }
 
 // FUNCTION: 0x492fd0
-void func_492fd0(void)
+void send_start_network_race_countdown(void)
 {
 	NETWORK_RACE_MACHINE *local_machine;
 	NETWORK_RACE_MACHINE *machine;
 
-	func_49c500();
-	local_machine = func_4934a0();
-	for (machine = func_493450(); machine; machine = machine->next)
+	get_gameflow_next_race_setup();
+	local_machine = get_local_network_race_machine();
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		if (machine->state == RACE_MACHINE_STATE_INGAME && !machine->x00)
-			func_4924e0(machine->machine, RACE_MESSAGE_START_COUNTDOWN, local_machine->machine->id, 0, 0);
+			send_network_race_message(machine->machine, RACE_MESSAGE_START_COUNTDOWN, local_machine->machine->id, 0, 0);
 }
 
 // FUNCTION: 0x493020
-void func_493020(void)
+void toggle_network_race_paused(void)
 {
-	NETWORK_RACE_MACHINE *machine = func_4934a0();
+	NETWORK_RACE_MACHINE *machine = get_local_network_race_machine();
 
 	if (!machine)
 		return;
 	network_race_paused = !network_race_paused;
-	func_4924e0(0, RACE_MESSAGE_PAUSE_RACE, machine->machine->id, 0, 0);
+	send_network_race_message(0, RACE_MESSAGE_PAUSE_RACE, machine->machine->id, 0, 0);
 }
 
 // FUNCTION: 0x493070
-void func_493070(NETWORK_MACHINE *machine)
+void send_network_race_finished(NETWORK_MACHINE *machine)
 {
-	int id = func_4934b0();
+	int id = get_local_network_race_machine_id();
 
-	func_4924e0(machine, NETWORK_RACE_MESSAGE_FINISHED, id, 0, 0);
+	send_network_race_message(machine, NETWORK_RACE_MESSAGE_FINISHED, id, 0, 0);
 }
 
 /* Makes the local machine and its player, who has the computer's name. */
 // FUNCTION: 0x4930a0
-void func_4930a0(void)
+void create_local_network_machine(void)
 {
-	NETWORK_PLAYER *player = func_432d80(get_game_memory_pool(0x17));
+	NETWORK_PLAYER *player = create_network_player(get_game_memory_pool(0x17));
 	wchar_t name[32];
 
 	network_machine = network_session->server;
 	if (!network_machine)
-		network_machine = func_432330();
+		network_machine = create_network_machine();
 	char_to_wchar(name, func_414550());
-	func_432d90(player, name);
-	func_432650(network_machine, player);
-	func_433d50(network_machine, func_433970());
+	set_network_player_name(player, name);
+	add_network_machine_player(network_machine, player);
+	network_stub_433d50(network_machine, get_network_data_7512f4());
 }
 
 // FUNCTION: 0x493120
-void func_493120(void)
+void destroy_network_race_search(void)
 {
 	if (!network_search)
 		return;
-	func_433e20(get_game_memory_pool(0x17), network_search);
-	func_433e10(get_game_memory_pool(0x17), network_search);
+	reset_network_session_search(get_game_memory_pool(0x17), network_search);
+	destroy_network_session_search(get_game_memory_pool(0x17), network_search);
 	network_search = 0;
 }
 
 // FUNCTION: 0x493160
-void func_493160(int id)
+void join_network_race_session(int id)
 {
-	func_4930a0();
-	func_431de0(network_session, network_machine);
-	func_493120();
-	func_430800(network_session, id);
+	create_local_network_machine();
+	set_network_session_local_machine(network_session, network_machine);
+	destroy_network_race_search();
+	join_network_session(network_session, id);
 }
 
 // FUNCTION: 0x493190
-void func_493190(void)
+void host_network_race_session(void)
 {
-	func_4930a0();
-	func_431de0(network_session, network_machine);
-	func_431e20(network_session, network_machine);
+	create_local_network_machine();
+	set_network_session_local_machine(network_session, network_machine);
+	set_network_session_server(network_session, network_machine);
 }
 
 // FUNCTION: 0x4931c0
-void func_4931c0(void)
+void leave_network_race_session(void)
 {
 	if (network_session)
 	{
-		func_4300e0();
+		close_network_session();
 		network_session = 0;
 		network_client_state = CLIENT_STATE_INVALID;
 		network_server_state = SERVER_STATE_INVALID;
@@ -1383,16 +1383,16 @@ void func_4931c0(void)
 	}
 	if (network_machine)
 	{
-		NETWORK_PLAYER *player = func_432610(network_machine);
+		NETWORK_PLAYER *player = get_network_machine_first_player(network_machine);
 
 		while (player)
 		{
-			NETWORK_PLAYER *next = func_432630(player);
+			NETWORK_PLAYER *next = get_network_machine_next_player(player);
 
-			func_432680(player->machine, player);
+			remove_network_machine_player(player->machine, player);
 			player = next;
 		}
-		func_432460(network_machine);
+		destroy_network_machine(network_machine);
 		network_machine = 0;
 	}
 }

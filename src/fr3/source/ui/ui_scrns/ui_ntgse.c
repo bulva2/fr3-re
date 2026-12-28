@@ -15,7 +15,7 @@
 #include <ui_funcs.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 
@@ -107,19 +107,19 @@ void net_game_settings_select_function(UI_OBJECT *obj, int arg)
 	else if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_OPTI_SEARCH_SETTINGS)
 	{
 		int value;
-		NETWORK_SESSION_SEARCH *search = func_492a10();
+		NETWORK_SESSION_SEARCH *search = get_network_race_search();
 
-		func_433e60(search, 1, get_net_game_setting_value(1));
+		set_network_session_search_criteria(search, 1, get_net_game_setting_value(1));
 		value = get_net_game_setting_value(2);
 		if (value != -1)
 		{
 			get_number_of_items_in_track_database();
-			func_433e60(search, 0, ((DATABASE_TRACK *)(get_linked_list_element(get_track_database(), value) + 1))->track_id);
+			set_network_session_search_criteria(search, 0, ((DATABASE_TRACK *)(get_linked_list_element(get_track_database(), value) + 1))->track_id);
 		}
 		else
-			func_433e60(search, 0, -1);
-		func_433e60(search, 2, -1);
-		func_433e60(search, 3, get_net_game_setting_value(3));
+			set_network_session_search_criteria(search, 0, -1);
+		set_network_session_search_criteria(search, 2, -1);
+		set_network_session_search_criteria(search, 3, get_net_game_setting_value(3));
 		set_game_flow_ui_module_state(2);
 	}
 	else

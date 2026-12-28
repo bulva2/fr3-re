@@ -3,9 +3,9 @@
 #include <network.h>
 
 // FUNCTION: 0x433be0
-int func_433be0(NETWORK_SESSION *session)
+int initialise_pc_network_session(NETWORK_SESSION *session)
 {
 	session->criteria_changed = 0;
-	session->port = func_432fa0(session);
+	session->port = get_network_port(session);
 	return 1;
 }

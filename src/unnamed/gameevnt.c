@@ -17,7 +17,7 @@ extern void func_4ebaa0(EVENT *event);
 extern void func_4ebb80(EVENT *event);
 extern void set_device_lost_function(void (*function)(void));
 extern void set_device_restored_function(void (*function)(void));
-extern int func_49c960(void);
+extern int get_player_race_running(void);
 
 void exit_attract_mode_event(EVENT *ev);
 void window_focus_lost(void);
@@ -82,7 +82,7 @@ void window_focus_lost(void)
 	session = get_session_entity();
 	if (!session || ((SESSION_ENTITY *)session->data)->data_50)
 		return;
-	if (func_49c960() && func_49c660() != 6)
+	if (get_player_race_running() && get_gameflow_race_state() != 6)
 	{
 		gameflow_pause_race(0);
 		set_device_restored_function(0);

@@ -20,16 +20,16 @@ struct LIST_STRUCT
 	LIST_NODE *last;
 };
 
-extern void func_42f020(LIST *list);
-extern void func_42f040(LIST_NODE *node, void *data);
-extern void *func_42f060(LIST_NODE *node);
-extern int func_42f070(LIST *list);
-extern LIST *func_42f080(LIST_NODE *node);
-extern void func_42f090(LIST *list, LIST_NODE *node, LIST_NODE *after);
-extern void func_42f0d0(LIST *list, LIST_NODE *node);
-extern LIST_NODE *func_42f120(LIST *list);
-extern LIST_NODE *func_42f130(LIST_NODE *node);
-extern LIST_NODE *func_42f140(LIST_NODE *node);
-extern LIST_NODE *func_42f150(LIST *list);
+extern void initialise_list(LIST *list);
+extern void initialise_list_node(LIST_NODE *node, void *data);
+extern void *get_list_node_data(LIST_NODE *node);
+extern int get_list_count(LIST *list);
+extern LIST *get_list_node_list(LIST_NODE *node);
+extern void insert_list_node(LIST *list, LIST_NODE *node, LIST_NODE *after);
+extern void remove_list_node(LIST *list, LIST_NODE *node);
+extern LIST_NODE *get_list_first_node(LIST *list);
+extern LIST_NODE *get_list_next_node(LIST_NODE *node);
+extern LIST_NODE *get_list_previous_node(LIST_NODE *node);
+extern LIST_NODE *get_list_last_node(LIST *list);
 
 #endif

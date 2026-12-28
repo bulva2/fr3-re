@@ -44,12 +44,12 @@ typedef struct GAMEPLAY
 
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
-extern int func_49c660(void);
-extern void func_49c7e0(void);
+extern int get_gameflow_race_state(void);
+extern void reset_gameflow_race_results(void);
 extern void initialise_ai_gameplay_ptr(int game_type);
 extern void set_hud_gameplay_function_ptr(void *function);
 extern void func_4f3e90(int a);
-extern int func_492a30(void);
+extern int get_network_connection_type(void);
 extern void initialise_network_race(void);
 extern void initialise_drafting_gameplay(void);
 extern void initialise_driving_skills_gameplay(float a, float b);
@@ -113,7 +113,7 @@ void initialise_gameplay_system(int game_type)
 	{
 		case GAME_TYPE_RACING:
 			func_4f3e90(0);
-			if (func_492a30())
+			if (get_network_connection_type())
 				goto online; /* the block sits after case 7 in the original */
 			break;
 		case GAME_TYPE_DRAFTING:
@@ -233,7 +233,7 @@ void process_gameplay_message_list(void)
 	GAMEPLAY *raw = get_gameplay_entity()->data;
 	GAMEPLAY_FUNCTION function;
 
-	if (func_49c660() == GAMEFLOW_STATE_6)
+	if (get_gameflow_race_state() == GAMEFLOW_STATE_6)
 	{
 		for (process_loop = 0; process_loop < MAX_GAMEPLAY_MESSAGES; process_loop++)
 		{
@@ -300,7 +300,7 @@ void process_gameplay_message_list(void)
 				get_session_entity();
 				if (function)
 				{
-					func_49c7e0();
+					reset_gameflow_race_results();
 					function();
 					gameflow_end_race();
 				}

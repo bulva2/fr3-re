@@ -21,7 +21,7 @@
 #define NUMBER_OF_EXHAUSTS 4
 #define MAX_EXHAUST_PARTICLES 5
 #define TERRAIN_TYPE_OFFROAD 1
-#define TRACK_DATA() ((DATABASE_TRACK *)(func_49c790() + 0x20))	/* the element of the track's list, its data follows */
+#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
 
 enum CAR_CONTROL_TYPES
 {
@@ -152,7 +152,7 @@ extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 extern NETWORK_VARIABLE *add_network_variable(int machine_id, ENTITY *id, void *data, int size, int copy_received);
 extern void set_network_variable_pack_function(NETWORK_VARIABLE *variable, void (*pack)(NETWORK_VARIABLE *variable));
 extern void set_network_variable_update_function(NETWORK_VARIABLE *variable, void (*update)(NETWORK_VARIABLE *variable), int type);
-extern int func_492a30(void);
+extern int get_network_connection_type(void);
 extern void create_car_sounds(ENTITY *car_en);
 extern void animate_car_object(ENTITY *car_en, float time);
 extern void create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id);
@@ -212,7 +212,7 @@ ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery,
 	initialise_car_physics(car_en, position);
 	initialise_car_tyre_grip(car_en);
 	raw = car_en->data;
-	if (raw->control_type == CAR_CONTROL_TYPE_PLAYER && func_49c5a0() == 11)
+	if (raw->control_type == CAR_CONTROL_TYPE_PLAYER && get_gameflow_gameplay_type() == 11)
 		create_ghost_entity(car_en, *(int *)&car_data->body->database_id);
 	create_car_sounds(car_en);
 	animate_car_object(car_en, 0.0f);
@@ -500,7 +500,7 @@ void initialise_car_network_variable(ENTITY *car_en, int control_type)
 {
 	CAR_ENTITY *raw = car_en->data;
 
-	if (func_492a30())
+	if (get_network_connection_type())
 	{
 		NETWORK_VARIABLE *variable = add_network_variable(((CAR_ENTITY *)car_en->data)->machine_id, car_en, raw->network_data,
 			sizeof(CAR_NETWORK_DATA), 0);

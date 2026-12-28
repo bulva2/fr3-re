@@ -93,11 +93,11 @@ extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linke
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern void set_reward_unlocked(int type, int driver_profile_index, int index, int unlocked);
 extern int get_profile_reward_unlocked(int type, int driver_profile_index, int index);
-extern LINKED_LIST_ELEMENT *func_49c750(void);
-extern LINKED_LIST_ELEMENT *func_49c770(int x);
-extern LINKED_LIST_ELEMENT *func_49c790(void);
-extern int func_49c7b0(void);
-extern int func_49c630(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int x);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
+extern int get_gameflow_current_competition_id(void);
+extern int get_gameflow_ford_racing_type(void);
 
 char *goal_type_names[NUM_GOAL_TYPES] =
 {
@@ -673,38 +673,38 @@ void get_reward(REWARD *reward, int *index, int *type)
 			case REWARD_TYPE_LIVERY:
 			case REWARD_TYPE_TOKEN:
 			{
-				LINKED_LIST_ELEMENT *car = func_49c770(0);
+				LINKED_LIST_ELEMENT *car = get_gameflow_current_car_element(0);
 
 				*index = car->element_id;
 				break;
 			}
 			case REWARD_TYPE_COMPETITION:
 			case REWARD_TYPE_CUP:
-				*index = func_49c7b0();
+				*index = get_gameflow_current_competition_id();
 				break;
 			case REWARD_TYPE_GAME_MODE:
 			{
-				LINKED_LIST_ELEMENT *gameplay = func_49c750();
+				LINKED_LIST_ELEMENT *gameplay = get_gameflow_current_mode_element();
 
 				*index = gameplay->element_id;
 				break;
 			}
 			case REWARD_TYPE_SHIELD:
 			{
-				DATABASE_CAR *car = (DATABASE_CAR *)(func_49c770(0) + 1);
+				DATABASE_CAR *car = (DATABASE_CAR *)(get_gameflow_current_car_element(0) + 1);
 
 				*index = car->challenge_theme_type;
 				break;
 			}
 			case REWARD_TYPE_TRACK:
 			{
-				LINKED_LIST_ELEMENT *track = func_49c790();
+				LINKED_LIST_ELEMENT *track = get_gameflow_current_track_element();
 
 				*index = track->element_id;
 				break;
 			}
 			case REWARD_TYPE_TROPHY:
-				*index = func_49c630();
+				*index = get_gameflow_ford_racing_type();
 				break;
 			default:
 #line 1477 "\fr3\source\unlock\reward.c"

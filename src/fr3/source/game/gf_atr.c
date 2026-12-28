@@ -50,14 +50,14 @@ extern int get_ui_error_screen_drawable(void);
 extern void hide_ui_error_screen(void);
 extern void set_texture_graphic_current_usage(int x);
 extern void pre_iterate_physics(void);
-extern void func_525da0(void);
-extern void func_526c10(GAME_SETUP *setup, char *script, int x);
-extern void func_5271d0(GAME_SETUP *setup);
+extern void reset_race_setup(void);
+extern void load_race_setup_script(GAME_SETUP *setup, char *script, int x);
+extern void set_gameflow_elements_from_race_setup(GAME_SETUP *setup);
 extern void reset_gameloop(void);
 extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
-extern int func_49c4f0(void);
-extern GAME_SETUP *func_49c500(void);
-extern void func_49c550(void);
+extern int get_gameflow_race_setup(void);
+extern GAME_SETUP *get_gameflow_next_race_setup(void);
+extern void reset_gameflow_race_setups(void);
 extern void initialise_next_race_setup(void);
 extern void initialise_race_components(int x);
 extern void deinitialise_race_components(int x);
@@ -110,7 +110,7 @@ void update_attract_mode(int stage)
 		reset_input_system_idle_time();
 	else
 	{
-		int state = func_49c660();
+		int state = get_gameflow_race_state();
 
 		if (!attract_mode_race_running && state == 4)
 		{
@@ -124,8 +124,8 @@ void update_attract_mode(int stage)
 						abort_attract_mode();
 						return;
 					case 4:
-						func_49c4f0();
-						func_525da0();
+						get_gameflow_race_setup();
+						reset_race_setup();
 						attract_mode_return_state = stage;
 						break;
 					case 1:
@@ -176,9 +176,9 @@ void start_attract_mode(int race_state)
 	start_ui_module(UI_MODULE_LOADING_ATTRACT_MODE, 0);
 	if (is_a_popup_active())
 		deactivate_a_popup_box();
-	setup = func_49c500();
+	setup = get_gameflow_next_race_setup();
 	memcpy(&attract_saved_setup, setup, sizeof(GAME_SETUP));
-	data_591760 = func_49c610();
+	data_591760 = get_gameflow_gameflow_type();
 	set_gameflow_gameflow_type(1);
 	setup->data_14 = 0;
 	setup->data_18 = 0;
@@ -189,9 +189,9 @@ void start_attract_mode(int race_state)
 	setup->data_38 = 0;
 	setup->data_40 = 0;
 	setup->data_44 = 0;
-	func_49c550();
+	reset_gameflow_race_setups();
 	safe_sprintf(script, sizeof(script), "gameplay\\%s", get_next_attract_mode_script());
-	func_526c10(setup, script, 0);
+	load_race_setup_script(setup, script, 0);
 	set_texture_graphic_current_usage(0x20);
 	set_volume_balancing_mode(1);
 	initialise_next_race_setup();
@@ -216,18 +216,18 @@ void exit_attract_mode(EVENT *ev)
 
 	start_ui_module(UI_MODULE_LOADING_RACE, 0);
 	notify_gameplay_entity_to_end_race();
-	func_49c550();
+	reset_gameflow_race_setups();
 	deinitialise_race_components(0);
 	set_texture_graphic_current_usage(1);
 	set_gameflow_new_render_set_type(8);
 	set_current_driver_profile_index(attract_mode_driver_profile_index);
 	stop_music_track();
 	reset_input_system_idle_time();
-	setup = func_49c500();
+	setup = get_gameflow_next_race_setup();
 	memcpy(setup, &attract_saved_setup, sizeof(GAME_SETUP));
 	memset(&attract_saved_setup, 0, sizeof(GAME_SETUP));
 	set_gameflow_gameflow_type(data_591760);
-	func_5271d0(setup);
+	set_gameflow_elements_from_race_setup(setup);
 	if (!attract_mode_return_state)
 	{
 		set_gameflow_current_ui_module(0x3e);
@@ -235,7 +235,7 @@ void exit_attract_mode(EVENT *ev)
 	}
 	if (get_ui_error_screen_drawable())
 	{
-		func_49c550();
+		reset_gameflow_race_setups();
 		set_gameflow_current_ui_module(0x3e);
 		attract_mode_return_state = 0x3e;
 		hide_ui_error_screen();
@@ -264,7 +264,7 @@ char *get_next_attract_mode_script(void)
 void abort_attract_mode(void)
 {
 	start_ui_module(UI_MODULE_LOADING_RACE, 0);
-	func_49c550();
+	reset_gameflow_race_setups();
 	deinitialise_race_components(0);
 	deinitialise_game_events();
 	set_texture_graphic_current_usage(1);

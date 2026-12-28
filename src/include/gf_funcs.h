@@ -87,20 +87,20 @@ typedef struct
 
 extern GAMEFLOW *gameflow;
 
-extern RACE_SETUP *func_49c500(void);
-extern void func_49c550(void);
-extern int func_49c660(void);
-extern int FUN_0049c710(int player_id);
-extern void FUN_0049c740(int index);
-extern void FUN_0049c760(LINKED_LIST_ELEMENT *list_element);
-extern void FUN_0049c780(LINKED_LIST_ELEMENT *list_element, int player_index);
-extern void FUN_0049c7a0(LINKED_LIST_ELEMENT *list_element);
-extern void FUN_0049c7c0(int competition_id);
-extern int func_49c960(void);
-extern int func_49c9a0(void);
-extern void FUN_0049c9b0(int player_index);
-extern void func_49c9e0(unsigned char x);
-extern void func_49ca30(unsigned char x);
+extern RACE_SETUP *get_gameflow_next_race_setup(void);
+extern void reset_gameflow_race_setups(void);
+extern int get_gameflow_race_state(void);
+extern int get_gameflow_selected_player_livery(int player_id);
+extern void set_gameflow_current_theme_index(int index);
+extern void set_gameflow_current_mode_element(LINKED_LIST_ELEMENT *list_element);
+extern void set_gameflow_current_car_element(LINKED_LIST_ELEMENT *list_element, int player_index);
+extern void set_gameflow_current_track_element(LINKED_LIST_ELEMENT *list_element);
+extern void set_gameflow_current_competition_id(int competition_id);
+extern int get_player_race_running(void);
+extern int get_gameflow_controller_options_player_index(void);
+extern void set_gameflow_controller_options_player_index(int player_index);
+extern void set_gameflow_save_required(unsigned char x);
+extern void set_gameflow_auto_save_required(unsigned char x);
 
 extern void interpret_ui_output(int ui_module_id);
 

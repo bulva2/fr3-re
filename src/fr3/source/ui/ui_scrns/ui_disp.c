@@ -20,7 +20,7 @@
 #define DISPLAY_OPTION_SCREEN 3
 #define DISPLAY_OPTION_POSITION_SCREEN 4
 
-extern int func_49c960(void);										/* is a race running? */
+extern int get_player_race_running(void);										/* is a race running? */
 extern int get_driver_profile_screen_mode(void);
 extern int get_driver_profile_speed_units(void);
 extern int get_driver_profile_track_map_enabled(void);
@@ -95,7 +95,7 @@ void display_options_screen_notify_function(UI_OBJECT *obj, int arg)
 		display_options_data_value[DISPLAY_OPTION_SPEEDO] = get_driver_profile_speed_units();
 		display_options_data_value[DISPLAY_OPTION_TRACK_MAP] = get_driver_profile_track_map_enabled();
 		display_options_data_value[DISPLAY_OPTION_SCREEN] = get_driver_profile_screen_mode();
-		if (func_49c960())
+		if (get_player_race_running())
 		{
 			fn_set_ui_object_font_colour[display_options_button[DISPLAY_OPTION_SPEEDO]->type](
 				display_options_button[DISPLAY_OPTION_SPEEDO], ui_disabled_colour.r, ui_disabled_colour.g,
@@ -351,7 +351,7 @@ void display_options_set_background(void)
 	UI_OBJECT *back_icon = get_ui_object(display_options_screen, L"BACK_ICON");
 	UI_OBJECT *back_text = get_ui_object(display_options_screen, L"BACK_TEXT");
 
-	if (func_49c960())
+	if (get_player_race_running())
 	{
 		int i;
 

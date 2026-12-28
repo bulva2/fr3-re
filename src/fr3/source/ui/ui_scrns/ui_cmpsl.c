@@ -30,8 +30,8 @@
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern int get_reward_unlocked(int type, int index);
-extern int func_49c6a0(void);
-extern int func_49c7b0(void);
+extern int get_last_ui_module_move_type(void);
+extern int get_gameflow_current_competition_id(void);
 extern int get_driver_profile_item_used_before(int type);
 extern int get_competition_result(int id);
 extern DATABASE_COMPETITION *get_current_competition(void);
@@ -113,7 +113,7 @@ void competition_select_notify_function(UI_OBJECT *obj, int arg)
 	current_competition = last_competition;
 	set_competition_select_halo();
 	set_competition_select_text();
-	if (func_49c6a0() == 1)
+	if (get_last_ui_module_move_type() == 1)
 		return;
 	if (get_driver_profile_item_used_before(3))
 		return;
@@ -347,7 +347,7 @@ void set_competition_select_icons(void)
 {
 	wchar_t name[32];
 	LINKED_LIST_ELEMENT *element;
-	int current = func_49c7b0();
+	int current = get_gameflow_current_competition_id();
 
 	current_competition = !current ? 0 : current - 1;
 	for (element = get_competition_database()->first_element; element; element = element->next)

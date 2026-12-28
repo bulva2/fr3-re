@@ -143,8 +143,8 @@ extern float vector_xz_dot_product_function(VECTOR *a, VECTOR *b);
 extern float get_object_3d_radius(int scene_id);
 extern void func_4da3d0(ENTITY *en, int a, int b);
 extern ENTITY *func_4eaeb0(float interpolant, int offset);
-extern void *func_4929f0(void);
-extern int func_431d10(void *session, int index);
+extern void *get_network_race_session(void);
+extern int get_network_session_criteria(void *session, int index);
 extern int get_replay_mode(void);
 extern void *start_vibration(int controller, int type, unsigned char looping);
 extern void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume);
@@ -1012,9 +1012,9 @@ void collide_rigid_bodies(RIGID_BODY *rb1, RIGID_BODY *rb2, VECTOR *entry_point,
 	VECTOR relative_point;
 	float dot;
 
-	session = func_4929f0();
+	session = get_network_race_session();
 	/* the players of a network game can switch off the collisions between cars */
-	if (session && !func_431d10(session, 3) && rb1->type == RIGID_BODY_TYPE_VEHICLE && rb2->type == RIGID_BODY_TYPE_VEHICLE)
+	if (session && !get_network_session_criteria(session, 3) && rb1->type == RIGID_BODY_TYPE_VEHICLE && rb2->type == RIGID_BODY_TYPE_VEHICLE)
 		return;
 	rb_data1 = RB_DATA_PTR(rb1->id);
 	rb_data2 = RB_DATA_PTR(rb2->id);
@@ -2333,7 +2333,7 @@ void start_car_vibration(RIGID_BODY *rb)
 {
 	if (rb->en->type == ENTITY_TYPE_CAR)
 	{
-		DATABASE_TRACK *track_data = (DATABASE_TRACK *)((LINKED_LIST_ELEMENT *)func_49c790() + 1);
+		DATABASE_TRACK *track_data = (DATABASE_TRACK *)((LINKED_LIST_ELEMENT *)get_gameflow_current_track_element() + 1);
 
 		if (track_data->track_group_type == 1 || track_data->track_group_type == 6)
 		{

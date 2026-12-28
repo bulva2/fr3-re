@@ -12,9 +12,9 @@
 #include <director.h>
 #include <ui_init.h>
 
-extern int func_492a30(void);
-extern int func_493660(int *data);
-extern void func_492fd0(void);
+extern int get_network_connection_type(void);
+extern int get_network_race_clients_received(int *data);
+extern void send_start_network_race_countdown(void);
 extern void error_screen_events(void);
 extern int get_ui_error_screen_drawable(void);
 extern void set_disable_all_physics_flag(int a);
@@ -52,7 +52,7 @@ void set_session_data_64(ENTITY *session, float value)
 void update_session_race_timer(ENTITY *session)
 {
 	float timer = ((SESSION_ENTITY *)session->data)->race_timer;
-	int state = func_49c660();
+	int state = get_gameflow_race_state();
 
 	switch (state)
 	{
@@ -66,13 +66,13 @@ void update_session_race_timer(ENTITY *session)
 			{
 				if (!(int)((SESSION_ENTITY *)session->data)->race_started)
 				{
-					if (func_49c610() == 6)
+					if (get_gameflow_gameflow_type() == 6)
 					{
 						int data;
 
-						if (func_492a30() == 1 && func_493660(&data))
+						if (get_network_connection_type() == 1 && get_network_race_clients_received(&data))
 						{
-							func_492fd0();
+							send_start_network_race_countdown();
 							start_race_from_ui(session);
 						}
 					}
@@ -148,7 +148,7 @@ void release_cars(ENTITY *session)
 			control->data_4_7 = 1;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
-	func_49c670(3);
+	set_gameflow_race_state(3);
 }
 
 // FUNCTION: 0x4ecc80
@@ -156,7 +156,7 @@ void func_4ecc80(void)
 {
 	ENTITY *session = get_session_entity();
 
-	if (func_49c660() == 6)
+	if (get_gameflow_race_state() == 6)
 	{
 		release_cars(session);
 		((SESSION_ENTITY *)session->data)->race_timer = 0.0f;

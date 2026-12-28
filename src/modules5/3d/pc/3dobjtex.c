@@ -161,14 +161,14 @@ extern void debug_printf(const char *format, ...);
 extern int FUN_0040f2f0(int bpp, int width, int height);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
 extern unsigned int func_4144f0(void);
-extern TEXTURE *func_417180(int width, int height, int format);
-extern void func_417c90(TEXTURE *texture);
-extern int func_417dc0(TEXTURE *texture, int level);
-extern void func_417f10(TEXTURE *texture, int level);
-extern unsigned char *func_417fb0(TEXTURE *texture);
-extern void func_418050(RGB_COLOUR colour);
-extern void func_418280(TEXTURE *texture);
-extern TEXTURE *func_4182f0(void);
+extern TEXTURE *create_render_target_screen(int width, int height, int format);
+extern void destroy_screen(TEXTURE *texture);
+extern int lock_screen(TEXTURE *texture, int level);
+extern void unlock_screen(TEXTURE *texture, int level);
+extern unsigned char *get_screen_data(TEXTURE *texture);
+extern void clear_render_target(RGB_COLOUR colour);
+extern void set_render_target(TEXTURE *texture);
+extern TEXTURE *get_render_target(void);
 extern void preload_d3d_texture(TEXTURE *texture);
 extern void preload_d3d_vertex_buffer(void *vertices);
 extern void preload_d3d_index_buffer(void *indices);
@@ -434,7 +434,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 			{
 				if (level == 0 || d3d.mip_filter)
 				{
-					while (!func_417dc0(texture, level))
+					while (!lock_screen(texture, level))
 						Sleep(100);
 					switch (storage)
 					{
@@ -487,7 +487,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 							}
 							else if (d3d.compressed_textures)
 							{
-								memcpy(func_417fb0(texture), data, size);
+								memcpy(get_screen_data(texture), data, size);
 								data += size;
 							}
 							else
@@ -520,7 +520,7 @@ void load_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database, voi
 							break;
 						}
 					}
-					func_417f10(texture, level);
+					unlock_screen(texture, level);
 				}
 				else
 					data += width * height * bits_per_pixel / 2;
@@ -542,7 +542,7 @@ void unload_object_3d_textures(MEMORY_POOL pool, OBJECT_3D_DATABASE *database)
 	{
 		if (database->texture_information[count].texture)
 		{
-			func_417c90(database->texture_information[count].texture);
+			destroy_screen(database->texture_information[count].texture);
 			database->texture_information[count].texture = NULL;
 		}
 		database->textures[count] = NULL;
@@ -654,7 +654,7 @@ void initialise_3d_environment_map_textures(int number_of_textures, int width, i
 	{
 		for (count = 0; count < number_of_textures; count++)
 		{
-			envmap_texture[count] = func_417180(width, height, 7);
+			envmap_texture[count] = create_render_target_screen(width, height, 7);
 			envmap_texture[count]->unknown_a_11 = 1;
 			envmap_texture[count]->unknown_a_12 = 1;
 			envmap_texture[count]->unknown_a_13 = 1;
@@ -676,7 +676,7 @@ void initialise_3d_mirror_textures(int number_of_textures, int width, int height
 	if (d3d.large_textures)
 	{
 		for (count = 0; count < NUMBER_OF_MIRROR_TEXTURES; count++)
-			mirror_texture[count] = func_417180(width, height, 4);
+			mirror_texture[count] = create_render_target_screen(width, height, 4);
 	}
 	current_object_3d_mirror_width = width;
 	current_object_3d_mirror_height = height;
@@ -698,7 +698,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 			case 3:
 			case 4:
 			{
-				shadow_render_texture = func_417180(width * 2, height * 2, 9);
+				shadow_render_texture = create_render_target_screen(width * 2, height * 2, 9);
 				shadow_render_texture->unknown_a_11 = 1;
 				shadow_render_texture->unknown_a_12 = 1;
 				shadow_render_texture->unknown_a_13 = 1;
@@ -709,7 +709,7 @@ void initialise_3d_shadow_textures(int number_of_textures, int width, int height
 		}
 		for (count = 0; count < number_of_textures; count++)
 		{
-			shadow_texture[count] = func_417180(width, height, 9);
+			shadow_texture[count] = create_render_target_screen(width, height, 9);
 			shadow_texture[count]->unknown_a_11 = 1;
 			shadow_texture[count]->unknown_a_12 = 1;
 			shadow_texture[count]->unknown_a_13 = 1;
@@ -731,13 +731,13 @@ void func_442f80(void)
 	{
 		if (shadow_texture[count])
 		{
-			func_417c90(shadow_texture[count]);
+			destroy_screen(shadow_texture[count]);
 			shadow_texture[count] = NULL;
 		}
 	}
 	if (shadow_render_texture)
 	{
-		func_417c90(shadow_render_texture);
+		destroy_screen(shadow_render_texture);
 		shadow_render_texture = NULL;
 	}
 	deinitialise_3d_shadows();
@@ -754,21 +754,21 @@ void func_442fe0(void)
 	colour.g = 0;
 	colour.b = 0;
 	colour.a = 0;
-	render_target = func_4182f0();
+	render_target = get_render_target();
 	if (shadow_render_texture)
 	{
-		func_418280(shadow_render_texture);
-		func_418050(colour);
+		set_render_target(shadow_render_texture);
+		clear_render_target(colour);
 	}
 	for (count = 0; count < NUMBER_OF_SHADOW_TEXTURES; count++)
 	{
 		if (shadow_texture[count])
 		{
-			func_418280(shadow_texture[count]);
-			func_418050(colour);
+			set_render_target(shadow_texture[count]);
+			clear_render_target(colour);
 		}
 	}
-	func_418280(render_target);
+	set_render_target(render_target);
 }
 
 // FUNCTION: 0x443050

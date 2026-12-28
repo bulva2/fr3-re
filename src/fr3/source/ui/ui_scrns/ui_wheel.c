@@ -49,7 +49,7 @@ typedef struct
 } TEXTURE_GRAPHIC;
 
 extern void debug_printf(const char *format, ...);
-extern int func_49c9a0(void);
+extern int get_gameflow_controller_options_player_index(void);
 extern int get_driver_profile_pressure_sensitive_button_enabled(int player);							/* the driver profile's settings */
 extern int get_driver_profile_controller_type(int player);
 extern GUID *get_driver_profile_device_guid(int player);
@@ -128,7 +128,7 @@ void wheel_screen_notify_function(UI_OBJECT *obj, int arg)
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
 		current_wheel_slider = 0;
-		wheel_player = func_49c9a0();
+		wheel_player = get_gameflow_controller_options_player_index();
 		wheel_controller_type = get_driver_profile_controller_type(wheel_player);
 		for (i = 1; i < NUM_WHEEL_BUTTONS; i++)
 		{

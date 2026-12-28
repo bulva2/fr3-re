@@ -40,7 +40,7 @@ enum
 	NETWORK_ROLE_CLIENT
 };
 
-/* the network system's state (net.c func_430980) */
+/* the network system's state (net.c get_network_state) */
 enum
 {
 	NETWORK_STATE_IDLE = 1,
@@ -80,7 +80,7 @@ enum
 	LOCAL_MESSAGE_SLOTS_CHANGED
 };
 
-/* what net.c func_430440 received */
+/* what net.c receive_network_data received */
 enum
 {
 	RECEIVED_SYSTEM_MESSAGE = 1,
@@ -246,88 +246,88 @@ typedef struct
 
 /* net.c */
 extern MEMORY_POOL network_memory_pool;
-extern int func_430200(void);
-extern NETWORK_SESSION *func_430210(void);
+extern int get_network_system_initialised(void);
+extern NETWORK_SESSION *get_current_network_session(void);
 
 /* netses.c */
-extern void func_431b90(void);
-extern void func_431bf0(NETWORK_SESSION *session);
-extern NETWORK_SESSION *func_431c70(void);
-extern int func_431d30(NETWORK_SESSION *session);
-extern NETWORK_MACHINE *func_431e10(NETWORK_SESSION *session);
-extern NETWORK_MACHINE *func_431e30(NETWORK_SESSION *session, int id);
-extern void func_431e60(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_431e90(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_431eb0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int private_slot);
-extern void func_431f40(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern NETWORK_MACHINE *func_431ff0(NETWORK_SESSION *session);
-extern NETWORK_MACHINE *func_432010(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
-extern void func_432130(NETWORK_SESSION *session);
-extern void func_4321b0(NETWORK_SESSION *session);
-extern int func_432250(NETWORK_SESSION *session, void *data);
-extern int func_432280(NETWORK_SESSION *session, const void *data);
+extern void initialise_network_sessions(void);
+extern void free_network_session(NETWORK_SESSION *session);
+extern NETWORK_SESSION *create_network_session(void);
+extern int get_network_session_open_slots(NETWORK_SESSION *session);
+extern NETWORK_MACHINE *get_network_session_server(NETWORK_SESSION *session);
+extern NETWORK_MACHINE *get_network_session_machine(NETWORK_SESSION *session, int id);
+extern void add_network_session_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
+extern void remove_network_session_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
+extern void add_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int private_slot);
+extern void remove_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
+extern NETWORK_MACHINE *get_network_session_first_machine(NETWORK_SESSION *session);
+extern NETWORK_MACHINE *get_network_session_next_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
+extern void remove_all_network_session_players(NETWORK_SESSION *session);
+extern void destroy_network_session_machines(NETWORK_SESSION *session);
+extern int pack_network_session_criteria(NETWORK_SESSION *session, void *data);
+extern int unpack_network_session_criteria(NETWORK_SESSION *session, const void *data);
 
 /* netmac.c */
-extern NETWORK_MACHINE *func_432330(void);
-extern void func_432460(NETWORK_MACHINE *machine);
-extern void func_4324a0(NETWORK_MACHINE *machine, float time);
-extern NETWORK_PLAYER *func_432610(NETWORK_MACHINE *machine);
-extern NETWORK_PLAYER *func_432630(NETWORK_PLAYER *player);
-extern void func_432650(NETWORK_MACHINE *machine, NETWORK_PLAYER *player);
-extern void func_432680(NETWORK_MACHINE *machine, NETWORK_PLAYER *player);
-extern int func_4326a0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
-extern NETWORK_PACKET *func_4326e0(NETWORK_MACHINE *machine, int sequence, int sub_sequence);
-extern void func_432720(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
-extern void func_4327b0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
-extern int func_432840(NETWORK_MACHINE *machine);
-extern void func_432850(NETWORK_MACHINE *machine, int state);
-extern void func_432a20(NETWORK_MACHINE *machine, int sequence, int sub_sequence);
+extern NETWORK_MACHINE *create_network_machine(void);
+extern void destroy_network_machine(NETWORK_MACHINE *machine);
+extern void resend_network_machine_packets(NETWORK_MACHINE *machine, float time);
+extern NETWORK_PLAYER *get_network_machine_first_player(NETWORK_MACHINE *machine);
+extern NETWORK_PLAYER *get_network_machine_next_player(NETWORK_PLAYER *player);
+extern void add_network_machine_player(NETWORK_MACHINE *machine, NETWORK_PLAYER *player);
+extern void remove_network_machine_player(NETWORK_MACHINE *machine, NETWORK_PLAYER *player);
+extern int get_network_packet_received(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
+extern NETWORK_PACKET *get_received_network_packet(NETWORK_MACHINE *machine, int sequence, int sub_sequence);
+extern void remove_sent_network_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
+extern void remove_received_network_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
+extern int get_network_machine_state(NETWORK_MACHINE *machine);
+extern void set_network_machine_state(NETWORK_MACHINE *machine, int state);
+extern void acknowledge_network_packets(NETWORK_MACHINE *machine, int sequence, int sub_sequence);
 
 /* netplayer.c */
-extern void func_432cf0(void);
-extern NETWORK_PLAYER *func_432d80(MEMORY_POOL pool);
+extern void initialise_network_players(void);
+extern NETWORK_PLAYER *create_network_player(MEMORY_POOL pool);
 
 /* netpac.c */
-extern void func_432e00(void);
-extern void func_432e90(void);
-extern NETWORK_PACKET *func_432ec0(void);
-extern void func_432f20(NETWORK_PACKET *packet);
+extern void initialise_network_packets(void);
+extern void deinitialise_network_packets(void);
+extern NETWORK_PACKET *create_network_packet(void);
+extern void destroy_network_packet(NETWORK_PACKET *packet);
 
 /* pc\netsys.c */
-extern int func_432fa0(NETWORK_SESSION *session);
-extern int func_432fb0(void);
-extern void func_433180(void);
-extern void func_433190(NETWORK_MACHINE *machine);
-extern NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused);
-extern NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_address, int port);
-extern int func_433550(NETWORK_SESSION_SEARCH *search);
-extern void func_4336c0(NETWORK_SESSION_SEARCH *search);
-extern int func_430980(void);
-extern void func_433e60(NETWORK_SESSION_SEARCH *search, int index, int value);
-extern void func_433e80(NETWORK_SESSION_SEARCH *search);
-extern int func_433f30(NETWORK_SESSION_SEARCH *search);
-extern int func_433f40(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_MACHINE *func_433720(NETWORK_MACHINE *server, NETWORK_PACKET *packet);
-extern int func_433820(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
-extern int func_433860(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address);
-extern void func_4338c0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
-extern void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
+extern int get_network_port(NETWORK_SESSION *session);
+extern int initialise_winsock(void);
+extern void deinitialise_winsock(void);
+extern void close_network_machine_sockets(NETWORK_MACHINE *machine);
+extern NETWORK_MACHINE *create_network_server(NETWORK_MACHINE *machine, int port, int unused);
+extern NETWORK_MACHINE *connect_to_network_server(const char *address_name, NETWORK_ADDRESS *server_address, int port);
+extern int open_network_search_sockets(NETWORK_SESSION_SEARCH *search);
+extern void close_network_search_sockets(NETWORK_SESSION_SEARCH *search);
+extern int get_network_state(void);
+extern void set_network_session_search_criteria(NETWORK_SESSION_SEARCH *search, int index, int value);
+extern void start_network_session_search(NETWORK_SESSION_SEARCH *search);
+extern int get_network_session_search_state(NETWORK_SESSION_SEARCH *search);
+extern int get_network_session_search_number_of_sessions(NETWORK_SESSION_SEARCH *search);
+extern NETWORK_MACHINE *receive_network_server_packet(NETWORK_MACHINE *server, NETWORK_PACKET *packet);
+extern int receive_network_client_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
+extern int receive_network_packet_from(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address);
+extern void transmit_network_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *packet);
+extern void reply_to_network_searches(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
 
 /* objects 101 and 102 */
-extern int func_433be0(NETWORK_SESSION *session);
-extern int func_433c00(NETWORK_MACHINE *machine);
+extern int initialise_pc_network_session(NETWORK_SESSION *session);
+extern int initialise_pc_network_machine(NETWORK_MACHINE *machine);
 
 /* pc\netmat.c */
-extern void func_433fe0(NETWORK_SESSION_SEARCH *search);
-extern void func_434000(NETWORK_SESSION_SEARCH *search);
-extern void func_434020(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
-extern void func_434050(float time);
+extern void add_active_network_session_search(NETWORK_SESSION_SEARCH *search);
+extern void remove_active_network_session_search(NETWORK_SESSION_SEARCH *search);
+extern void add_network_session_search_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
+extern void update_network_session_searches(float time);
 
 /* netdata.c */
-extern MACHINE_DATA *func_4342b0(NETWORK_MACHINE *machine);
-extern SESSION_DATA *func_434330(NETWORK_SESSION *session, int id);
-extern void func_4343c0(NETWORK_MACHINE *machine, void *void_data);
-extern void func_434450(NETWORK_SESSION *session, void *void_data);
-extern void func_434500(NETWORK_MACHINE *machine, MACHINE_DATA *data);
+extern MACHINE_DATA *pack_local_network_machine(NETWORK_MACHINE *machine);
+extern SESSION_DATA *pack_network_session(NETWORK_SESSION *session, int id);
+extern void unpack_network_machine(NETWORK_MACHINE *machine, void *void_data);
+extern void unpack_network_session(NETWORK_SESSION *session, void *void_data);
+extern void pack_network_machine_id(NETWORK_MACHINE *machine, MACHINE_DATA *data);
 
 #endif

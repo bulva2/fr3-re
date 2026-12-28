@@ -39,7 +39,7 @@ void initialise_session_data(ENTITY *session_en, int number_of_players, int car_
 	float value = 0.0f;
 
 	((SESSION_ENTITY *)session_en->data)->data_44 = 1;
-	if (func_49c5a0() == 7)
+	if (get_gameflow_gameplay_type() == 7)
 		((SESSION_ENTITY *)session_en->data)->data_54 = 1;
 	else
 		((SESSION_ENTITY *)session_en->data)->data_54 = 0;
@@ -62,8 +62,8 @@ void initialise_session_data(ENTITY *session_en, int number_of_players, int car_
 
 			case FILE_TAG_END:
 				close_game_tag_memory_file(0x2b, tag_file_ptr);
-				game_type = func_49c5a0();
-				track_name = func_49c580();
+				game_type = get_gameflow_gameplay_type();
+				track_name = get_gameflow_track_name();
 				if (game_type == 1 || game_type == 8 || game_type == 3 || game_type == 2 || game_type == 5)
 					value = get_standard_ai_mod_tuning_value(track_name, car_group, ((SESSION_ENTITY *)session_en->data)->difficulty_level);
 				else if (game_type == 7)

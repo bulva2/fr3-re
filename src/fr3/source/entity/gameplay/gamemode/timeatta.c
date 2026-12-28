@@ -27,13 +27,13 @@ typedef struct
 	ENTITY *player_one;
 } TIMEATTACK_DATA;
 
-extern int func_49c5b0(void);
-extern int func_49c5c0(void);
-extern int func_49c630(void);
-extern void func_49c820(int player, int won);
-extern void func_49c8a0(int player, float time);
-extern void func_49c8c0(float time);
-extern void func_49c940(int car);
+extern int get_gameflow_number_of_laps(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_ford_racing_type(void);
+extern void set_gameflow_race_results_race_completed_flag(int player, int won);
+extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
+extern void set_gameflow_race_results_time_on_the_line(float time);
+extern void set_gameflow_race_results_winning_car_name_text_enum(int car);
 extern int get_game_skill_level(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
@@ -62,14 +62,14 @@ void initialise_timeattack_gameplay(void)
 	char *track_name;
 
 	memset(&timeattack_data, 0, sizeof(timeattack_data));
-	timeattack_data.number_of_laps = func_49c5b0();
-	timeattack_data.number_of_players = func_49c5c0();
+	timeattack_data.number_of_laps = get_gameflow_number_of_laps();
+	timeattack_data.number_of_players = get_gameflow_number_of_players();
 	timeattack_data.player_one = gameplay_get_player(0);
 	car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->data_208;
-	track_name = func_49c580();
+	track_name = get_gameflow_track_name();
 	timeattack_data.required_time = get_timeattack_required_time(car_data->data_158, track_name, get_game_skill_level());
 	timeattack_data.lap_time_to_beat = timeattack_data.required_time;
-	if (func_49c610() == 2 && func_49c630() == 3)
+	if (get_gameflow_gameflow_type() == 2 && get_gameflow_ford_racing_type() == 3)
 		timeattack_data.continue_until_end_flag = 1;
 	set_gameplay_per_lap_function_ptr(timeattack_per_lap);
 	set_gameplay_end_race_function_ptr(timeattack_end_race);
@@ -162,7 +162,7 @@ float get_timeattack_required_time(int car_group, char *track_name, int difficul
 	float best_lap_time = track_data->highscores[car_group].items[0].score * 0.001f;
 	float required_time = get_target_lap_time(track_data, car_group, difficulty);
 
-	if (func_49c610() == 2 && func_49c630() == 3 && track_data->highscores[car_group].items[0].latest && best_lap_time > 0.0f
+	if (get_gameflow_gameflow_type() == 2 && get_gameflow_ford_racing_type() == 3 && track_data->highscores[car_group].items[0].latest && best_lap_time > 0.0f
 		&& best_lap_time < required_time)
 		required_time = best_lap_time;
 	return required_time;
@@ -174,10 +174,10 @@ void timeattack_generate_results(void)
 	CAR_DATA_208 *car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->data_208;
 
 	gameplay_set_results(timeattack_data.winner, timeattack_data.number_of_players);
-	func_49c820(0, timeattack_data.won);
-	func_49c8c0(timeattack_data.lap_time_to_beat);
-	func_49c8a0(0, timeattack_data.best_lap_time);
-	func_49c940(car_data->data_154);
+	set_gameflow_race_results_race_completed_flag(0, timeattack_data.won);
+	set_gameflow_race_results_time_on_the_line(timeattack_data.lap_time_to_beat);
+	set_gameflow_race_results_players_best_lap_time(0, timeattack_data.best_lap_time);
+	set_gameflow_race_results_winning_car_name_text_enum(car_data->data_154);
 	((CAR_ENTITY *)timeattack_data.player_one->data)->best_lap_time = timeattack_data.best_lap_time;
 	func_4ec8b0(get_session_entity());
 }

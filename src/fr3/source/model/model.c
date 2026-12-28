@@ -371,7 +371,7 @@ extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY
 extern void add_dynamic_force(VECTOR *point, VECTOR *direction, float force, int flags, CAR_PHYSICS *physics);
 extern float physics_air_density;
 extern float one_over_rigid_body_delta_time;
-extern int func_49c610(void);
+extern int get_gameflow_gameflow_type(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
@@ -380,8 +380,8 @@ extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);
 extern void func_42ad50(VECTOR *direction, float *heading, float *pitch);
 extern float *get_database_control_wheel_input_array(DATABASE_CONTROL *control);
-extern int func_49c660(void);
-extern LINKED_LIST_ELEMENT *func_49c790(void);
+extern int get_gameflow_race_state(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);
 extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void func_42aec0(VECTOR *out, float angle);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
@@ -1262,7 +1262,7 @@ void update_super_start(CAR_MODEL *car_model)
 			car_model->slide_fast = 1;
 		}
 	}
-	state = func_49c660();
+	state = get_gameflow_race_state();
 	if (state == 6)
 	{
 		if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER || CAR_DATA(car_model)->control_type == 3)
@@ -3128,7 +3128,7 @@ void update_car_model_grip(CAR_MODEL *car_model)
 	get_car_model_drive_type(car_model);
 	wheel_loop = 2;
 	tyre = current_model.tyre_data[2];
-	surface = *(int *)((char *)(func_49c790() + 1) + 0x54);
+	surface = *(int *)((char *)(get_gameflow_current_track_element() + 1) + 0x54);
 	switch (surface)
 	{
 		case 1:
@@ -3199,7 +3199,7 @@ void update_multiplayer_catchup(void)
 	CAR_MODEL *model2;
 	CAR_ENTITY *car2;
 
-	if (func_49c610() != 3)
+	if (get_gameflow_gameflow_type() != 3)
 		return;
 	en = get_session_entity();
 	session = en->data;

@@ -17,12 +17,12 @@
 #include <ui_funcs.h>
 #include <line.h>
 
-extern int func_431d10(NETWORK_SESSION *session, int index);
-extern int func_431d70(NETWORK_SESSION *session);
-extern int func_431d80(NETWORK_SESSION *session);
-extern wchar_t *func_431da0(NETWORK_SESSION *session);
-extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
+extern int get_network_session_number_of_players(NETWORK_SESSION *session);
+extern int get_network_session_maximum_players(NETWORK_SESSION *session);
+extern wchar_t *get_network_session_name(NETWORK_SESSION *session);
+extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern void set_next_ui_module(int module);
 extern LINKED_LIST *get_track_database(void);
 
@@ -112,10 +112,10 @@ void quick_match_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	initialise_screen(quick_match_screen, 0x3ee, 1, 1);
 	quick_match_session = 0;
-	search = func_492a10();
+	search = get_network_race_search();
 	if (!search)
 		return;
-	quick_match_session = func_433f90(search);
+	quick_match_session = get_network_session_search_first_session(search);
 	quick_match_update_info();
 	set_ui_selected_object(get_ui_object(quick_match_screen, L"ACCEPT_GAME"));
 	set_back_event_function_ptr(quick_match_back_function);
@@ -171,33 +171,33 @@ void quick_match_update_info(void)
 	int max_players;
 	wchar_t *setting;
 
-	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %s", get_text(0x386), func_431da0(quick_match_session));
+	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %s", get_text(0x386), get_network_session_name(quick_match_session));
 	fn_set_ui_object_text[bar->type](bar, text);
 	bar = get_ui_object(quick_match_screen, L"TRACK_INFO_BAR");
-	track_data = (DATABASE_TRACK *)(get_linked_list_element_from_id(get_track_database(), func_431d10(quick_match_session, 0)) + 1);
+	track_data = (DATABASE_TRACK *)(get_linked_list_element_from_id(get_track_database(), get_network_session_criteria(quick_match_session, 0)) + 1);
 	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %s", get_text(0x1d5), get_text(track_data->text_enum));
 	fn_set_ui_object_text[bar->type](bar, text);
 	bar = get_ui_object(quick_match_screen, L"VEHICLE_CLASS_INFO_BAR");
-	car_group = func_431d10(quick_match_session, 1);
+	car_group = get_network_session_criteria(quick_match_session, 1);
 	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %s", get_text(0x1d1), get_text(car_group_info[car_group].car_group_enum));
 	fn_set_ui_object_text[bar->type](bar, text);
 	bar = get_ui_object(quick_match_screen, L"PLAYERS_INFO_BAR");
-	max_players = func_431d80(quick_match_session);
-	players = func_431d70(quick_match_session);
+	max_players = get_network_session_maximum_players(quick_match_session);
+	players = get_network_session_number_of_players(quick_match_session);
 	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %d/%d", get_text(0x3ea), players, max_players);
 	fn_set_ui_object_text[bar->type](bar, text);
 	bar = get_ui_object(quick_match_screen, L"LAPS_INFO_BAR");
-	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %d", get_text(0x195), func_431d10(quick_match_session, 4));
+	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %d", get_text(0x195), get_network_session_criteria(quick_match_session, 4));
 	fn_set_ui_object_text[bar->type](bar, text);
 	bar = get_ui_object(quick_match_screen, L"COLLISION_INFO_BAR");
-	if (func_431d10(quick_match_session, 3))
+	if (get_network_session_criteria(quick_match_session, 3))
 		setting = get_text(0x2ba);
 	else
 		setting = get_text(0x2b8);
 	safe_swprintf(text, QUICK_MATCH_TEXT_LENGTH, L"%s: %s", get_text(0x379), setting);
 	fn_set_ui_object_text[bar->type](bar, text);
 	bar = get_ui_object(quick_match_screen, L"GAME_STATUS_INFO_BAR");
-	if (func_431d10(quick_match_session, 9))
+	if (get_network_session_criteria(quick_match_session, 9))
 		setting = get_text(0x3f2);
 	else
 		setting = get_text(0x3f1);

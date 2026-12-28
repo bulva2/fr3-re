@@ -21,8 +21,8 @@ int ui_clip_area(float *x_min, float *y_min, float *x_max, float *y_max)
 	int clipped_flag = 0;
 	float screen_min_x = 0.0f;
 	float screen_min_y = 0.0f;
-	float screen_max_x = get_screen_width(func_417f90());
-	float screen_max_y = get_screen_height(func_417f90());
+	float screen_max_x = get_screen_width(get_active_screen());
+	float screen_max_y = get_screen_height(get_active_screen());
 
 	if (*x_min < ui_viewport_x1)
 	{

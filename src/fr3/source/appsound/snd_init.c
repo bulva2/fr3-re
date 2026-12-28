@@ -43,7 +43,7 @@ enum VOLUME_BALANCE_TYPES
 };
 
 extern int get_current_driver_profile_index(void);
-extern int func_49c960(void);
+extern int get_player_race_running(void);
 extern int get_replay_mode(void);
 
 char *sound_effect_2d_names[NUM_SOUND_EFFECT_2D_TYPES] =
@@ -223,7 +223,7 @@ void set_application_sound_effects_volume(float volume)
 // FUNCTION: 0x51d1d0
 void set_application_ingame_music_volume(float volume)
 {
-	func_49c660();
+	get_gameflow_race_state();
 	volume *= global_balance_max_volumes[VOLUME_BALANCE_MODE_TYPE_INGAME][VOLUME_BALANCE_TYPE_MUSIC_INGAME];
 	set_sound_system_music_master_volume(volume);
 }
@@ -254,7 +254,7 @@ void set_application_volumes(void)
 {
 	float volume;
 
-	if (func_49c960())
+	if (get_player_race_running())
 	{
 		volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME);
 		set_application_ingame_music_volume(volume);
@@ -357,7 +357,7 @@ void set_application_music_volume_for_speech(int speech_started)
 		float maximum;
 
 		current_sound_effects_volume = get_driver_profile_volume(VOLUME_OPTION_SOUND_EFFECTS);
-		if (func_49c960() || func_49c660() == 5)
+		if (get_player_race_running() || get_gameflow_race_state() == 5)
 			current_music_volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME);
 		else
 			current_music_volume = get_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND);
@@ -371,7 +371,7 @@ void set_application_music_volume_for_speech(int speech_started)
 	}
 	else
 		volume = current_music_volume;
-	if (func_49c960() || func_49c660() == 5)
+	if (get_player_race_running() || get_gameflow_race_state() == 5)
 		set_application_ingame_music_volume(volume);
 	else
 		set_application_menu_music_volume(volume);

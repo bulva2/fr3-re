@@ -46,12 +46,12 @@ typedef struct
 extern RGB_COLOUR hud_col_red;
 extern RGB_COLOUR hud_col_green;
 
-extern int func_49c5c0(void);
-extern void func_49c820(int player, int won);
-extern void func_49c860(float time);
-extern void func_49c8c0(float time);
-extern void func_49c8f0(int number_to_hit);
-extern void func_49c900(int number_hit);
+extern int get_gameflow_number_of_players(void);
+extern void set_gameflow_race_results_race_completed_flag(int player, int won);
+extern void set_gameflow_race_results_time_remaining(float time);
+extern void set_gameflow_race_results_time_on_the_line(float time);
+extern void set_gameflow_race_results_number_of_gates_missed(int number_to_hit);
+extern void set_gameflow_race_results_number_of_gates_passed(int number_hit);
 extern int get_game_skill_level(void);
 extern int get_number_of_bonus_entities(int bonus_type);
 extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
@@ -98,10 +98,10 @@ void initialise_seconds_out_gameplay(void)
 	int type;
 
 	memset(&seconds_out_data, 0, sizeof(seconds_out_data));
-	seconds_out_data.number_of_players = func_49c5c0();
+	seconds_out_data.number_of_players = get_gameflow_number_of_players();
 	seconds_out_data.player_one = gameplay_get_player(0);
 	car_group = ((CAR_ENTITY *)seconds_out_data.player_one->data)->data_208->data_158;
-	track_name = func_49c580();
+	track_name = get_gameflow_track_name();
 	difficulty = get_game_skill_level();
 	number_1 = get_number_of_bonus_entities(1);
 	number_2 = get_number_of_bonus_entities(2);
@@ -237,12 +237,12 @@ void seconds_out_generate_results(void)
 	int number_hit;
 
 	gameplay_set_results(seconds_out_data.winner, seconds_out_data.number_of_players);
-	func_49c8c0(seconds_out_data.target_time);
-	func_49c820(0, seconds_out_data.won);
-	func_49c860(seconds_out_data.time_remaining);
+	set_gameflow_race_results_time_on_the_line(seconds_out_data.target_time);
+	set_gameflow_race_results_race_completed_flag(0, seconds_out_data.won);
+	set_gameflow_race_results_time_remaining(seconds_out_data.time_remaining);
 	number_hit = seconds_out_data.number_to_hit - seconds_out_data.number_left;
-	func_49c900(MAX(0, number_hit));
-	func_49c8f0(seconds_out_data.number_to_hit);
+	set_gameflow_race_results_number_of_gates_passed(MAX(0, number_hit));
+	set_gameflow_race_results_number_of_gates_missed(seconds_out_data.number_to_hit);
 }
 
 // FUNCTION: 0x4f58a0

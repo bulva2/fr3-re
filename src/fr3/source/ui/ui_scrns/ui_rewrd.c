@@ -54,8 +54,8 @@ extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filena
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void *get_object_3d_shadow_bounds(object_3d_id_number id);
-extern REWARD *func_49c6e0(void);											/* the first reward won, if any */
-extern REWARD *func_49c700(void);											/* the second */
+extern REWARD *get_gameflow_first_reward(void);											/* the first reward won, if any */
+extern REWARD *get_gameflow_second_reward(void);											/* the second */
 extern int get_number_of_challenges_won(int a);
 extern char *get_reward_filename(int reward_type, int index);
 extern void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, int unused);
@@ -344,8 +344,8 @@ void show_rewards(void)
 	int index;
 	volatile int type;
 
-	rewards[0] = func_49c6e0();
-	rewards[1] = func_49c700();
+	rewards[0] = get_gameflow_first_reward();
+	rewards[1] = get_gameflow_second_reward();
 	current_reward = 0;
 	if (rewards[0] && rewards[1])
 	{

@@ -145,12 +145,12 @@ extern LONG WINAPI CoInitialize(LPVOID reserved);
 extern char *strlwr(char *string);
 extern void flip_screen(void);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern SCREEN *func_417110(int width, int height, int format_index, int levels);
-extern int func_417c90(SCREEN *screen);
-extern int func_417dc0(SCREEN *screen, int level);
-extern int func_417f10(SCREEN *screen, int level);
-extern int func_417fa0(SCREEN *screen);
-extern unsigned char *func_417fb0(SCREEN *screen);
+extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
+extern int destroy_screen(SCREEN *screen);
+extern int lock_screen(SCREEN *screen, int level);
+extern int unlock_screen(SCREEN *screen, int level);
+extern int get_screen_pitch(SCREEN *screen);
+extern unsigned char *get_screen_data(SCREEN *screen);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
 extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
@@ -583,7 +583,7 @@ void func_426570(void)
 	{
 		if (movie_screens[loop])
 		{
-			func_417c90(movie_screens[loop]);
+			destroy_screen(movie_screens[loop]);
 			movie_screens[loop] = NULL;
 		}
 	}
@@ -799,18 +799,18 @@ int func_426d10(void)
 	{
 		for (loop = 0; loop < NUMBER_OF_MOVIE_SCREENS; loop++)
 		{
-			func_417dc0(movie_screens[loop], 0);
-			pitch[loop] = func_417fa0(movie_screens[loop]);
-			data[loop] = func_417fb0(movie_screens[loop]);
+			lock_screen(movie_screens[loop], 0);
+			pitch[loop] = get_screen_pitch(movie_screens[loop]);
+			data[loop] = get_screen_data(movie_screens[loop]);
 			width[loop] = get_screen_width(movie_screens[loop]);
 			height[loop] = get_screen_height(movie_screens[loop]);
 		}
 	}
 	else
 	{
-		func_417dc0(movie_screens[0], 0);
-		pitch[0] = func_417fa0(movie_screens[0]);
-		data[0] = func_417fb0(movie_screens[0]);
+		lock_screen(movie_screens[0], 0);
+		pitch[0] = get_screen_pitch(movie_screens[0]);
+		data[0] = get_screen_data(movie_screens[0]);
 		width[0] = get_screen_width(movie_screens[0]);
 		height[0] = get_screen_height(movie_screens[0]);
 	}
@@ -873,13 +873,13 @@ int func_426d10(void)
 	}
 	if (movie_screen_split)
 	{
-		func_417f10(movie_screens[0], 0);
-		func_417f10(movie_screens[1], 0);
-		func_417f10(movie_screens[2], 0);
-		func_417f10(movie_screens[3], 0);
+		unlock_screen(movie_screens[0], 0);
+		unlock_screen(movie_screens[1], 0);
+		unlock_screen(movie_screens[2], 0);
+		unlock_screen(movie_screens[3], 0);
 	}
 	else
-		func_417f10(movie_screens[0], 0);
+		unlock_screen(movie_screens[0], 0);
 	if (result == VFW_E_WRONG_STATE && movie_frame_received)
 		return 0;
 	return 1;
@@ -932,13 +932,13 @@ void create_movie_screens(void)
 	{
 		width /= 2;
 		height /= 2;
-		movie_screens[0] = func_417110(width, height, 10, 0);
-		movie_screens[1] = func_417110(width, height, 10, 0);
-		movie_screens[2] = func_417110(width, height, 10, 0);
-		movie_screens[3] = func_417110(width, height, 10, 0);
+		movie_screens[0] = create_texture_screen(width, height, 10, 0);
+		movie_screens[1] = create_texture_screen(width, height, 10, 0);
+		movie_screens[2] = create_texture_screen(width, height, 10, 0);
+		movie_screens[3] = create_texture_screen(width, height, 10, 0);
 	}
 	else
-		movie_screens[0] = func_417110(width, height, 10, 0);
+		movie_screens[0] = create_texture_screen(width, height, 10, 0);
 }
 
 // FUNCTION: 0x427260

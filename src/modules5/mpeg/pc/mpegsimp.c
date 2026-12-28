@@ -32,7 +32,7 @@ extern RGB_COLOUR sys_col_white;
 extern RGB_COLOUR sys_col_black;
 
 extern int flip_screen(void);
-extern void func_418050(RGB_COLOUR colour);
+extern void clear_render_target(RGB_COLOUR colour);
 extern int func_4262a0(char *filename, int loop);
 extern void func_426500(void);
 extern void func_426570(void);
@@ -182,7 +182,7 @@ void play_full_movie_stream(char *name, int allow_abort)
 			time += frame_time;
 			update_frame_time();
 		}
-		func_418050(sys_col_black);
+		clear_render_target(sys_col_black);
 		flip_screen();
 	}
 	func_426570();

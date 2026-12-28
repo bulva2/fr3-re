@@ -23,10 +23,10 @@
 
 #define NUM_DIFFICULTY_LEVELS 4 /* 1 to 3 are used */
 
-extern int func_49c630(void);										/* type of the Ford challenge */
-extern LINKED_LIST_ELEMENT *func_49c750(void);						/* selected game type */
-extern LINKED_LIST_ELEMENT *func_49c770(int player);				/* selected car */
-extern int func_49c960(void);										/* is a race running? */
+extern int get_gameflow_ford_racing_type(void);										/* type of the Ford challenge */
+extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);						/* selected game type */
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);				/* selected car */
+extern int get_player_race_running(void);										/* is a race running? */
 extern int get_game_skill_level(void);										/* difficulty level */
 extern DATABASE_CAR *get_selected_challenge_car(void);								/* car of the selected challenge */
 
@@ -93,24 +93,24 @@ void instructions_screen_notify_function(UI_OBJECT *obj, int arg)
 		UI_OBJECT *back_icon;
 		UI_OBJECT *mode_title;
 
-		gameflow_type = func_49c610();
-		ford_racing_type = func_49c630();
+		gameflow_type = get_gameflow_gameflow_type();
+		ford_racing_type = get_gameflow_ford_racing_type();
 		icon = get_ui_object(ui_instructions_screen, L"MODEICON");
 		title = get_ui_object(ui_instructions_screen, L"MODETITLE");
 		instructions = get_ui_object(ui_instructions_screen, L"INSTRUCTIONS");
 		if (gameflow_type == 1)
-			gameplay_data = get_database_gameplay_data(game_type_names[func_49c5a0()]);
+			gameplay_data = get_database_gameplay_data(game_type_names[get_gameflow_gameplay_type()]);
 		else if (gameflow_type == 2 && ford_racing_type == 2)
-			gameplay_data = get_challenge_info_array_ptr(func_49c770(0)->element_id)->gameplay_data;
+			gameplay_data = get_challenge_info_array_ptr(get_gameflow_current_car_element(0)->element_id)->gameplay_data;
 		else
-			gameplay_data = (DATABASE_GAMEPLAY *)(func_49c750() + 1);
+			gameplay_data = (DATABASE_GAMEPLAY *)(get_gameflow_current_mode_element() + 1);
 		difficulty_level = get_game_skill_level();
 		safe_sprintf(filename, sizeof(filename), "GRAPHICS\\GAME\\COMMON\\MODEICON\\%s.PSD", gameplay_data->icon_filename);
 		graphic = get_texture_graphic_enum_from_filename(filename);
 		fn_set_ui_object_texture_graphic_enum[icon->type](icon, graphic);
 		fn_set_ui_object_text_enum[title->type](title, gameplay_data->ingame_text);
 		fn_set_ui_object_text_enum[instructions->type](instructions, gameplay_data->description_text);
-		player_race_running_flag = func_49c960();
+		player_race_running_flag = get_player_race_running();
 		mode_title = get_ui_object(ui_instructions_screen, L"MODETITLE");
 		strip = get_ui_object(ui_instructions_screen, L"IN_GAME_DARK_STRIP");
 		left_arrow = get_ui_object(ui_instructions_screen, L"LEFTARROW");
@@ -178,7 +178,7 @@ UI_OBJECT *get_ui_instructions_screen(void)
 // FUNCTION: 0x4b6250
 void instructions_select_function(UI_OBJECT *obj, int arg)
 {
-	if (func_49c960())
+	if (get_player_race_running())
 	{
 		ui_select_sound_effect = 9;
 	}
@@ -274,7 +274,7 @@ void initialise_instructions_models(void)
 // FUNCTION: 0x4b6570
 void update_instructions_models(void)
 {
-	if (func_49c610() == 2 && !func_49c960())
+	if (get_gameflow_gameflow_type() == 2 && !get_player_race_running())
 	{
 		if (get_selected_challenge_car()->number_of_liveries <= 1)
 			setup_instructions_models(0);

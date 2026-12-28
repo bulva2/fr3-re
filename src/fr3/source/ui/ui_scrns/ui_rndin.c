@@ -48,7 +48,7 @@ float rndin_laps_current_x;
 float rndin_track_name_current_x;
 
 /* Below the globals: a declaration more above them moves the buffers to other addresses. */
-extern int func_49c7b0(void);
+extern int get_gameflow_current_competition_id(void);
 extern int get_competition_current_stage(void);
 
 // FUNCTION: 0x4cbe70
@@ -119,7 +119,7 @@ int rndin_draw_texts(void)
 		bar_colour.g = 0;
 		bar_colour.b = 0;
 		bar_colour.a = 175;
-		func_418300(0, top, width, top + height, bar_colour);
+		fill_rectangle(0, top, width, top + height, bar_colour);
 		text_colour.r = 206;
 		text_colour.g = 206;
 		text_colour.b = 206;
@@ -186,7 +186,7 @@ int rndin_draw_texts(void)
 // FUNCTION: 0x4cc360
 void rndin_set_texts(void)
 {
-	DATABASE_COMPETITION *competition = ELEMENT_DATA(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()));
+	DATABASE_COMPETITION *competition = ELEMENT_DATA(get_linked_list_element_from_id(get_competition_database(), get_gameflow_current_competition_id()));
 	int stage = get_competition_current_stage();
 
 	safe_swprintf(rndin_round_buffer, 32, L"%s: %d", get_text(0x51a), stage + 1);

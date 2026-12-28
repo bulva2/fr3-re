@@ -107,14 +107,14 @@ extern int get_gameflow_current_ui_module_type(void);
 extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
 extern void *get_key_c_graphic(void);
 extern void ui_player_two_events(void);
-extern NETWORK_SESSION *func_4929f0(void);
-extern int func_431d10(NETWORK_SESSION *session, int index);
-extern void func_49c500(void);
-extern int func_49c610(void);
-extern int func_49c6a0(void);
-extern void func_49c720(int player, int livery);
-extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
-extern LINKED_LIST_ELEMENT *func_49c770(int player);						/* selected car */
+extern NETWORK_SESSION *get_network_race_session(void);
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
+extern void get_gameflow_next_race_setup(void);
+extern int get_gameflow_gameflow_type(void);
+extern int get_last_ui_module_move_type(void);
+extern void set_gameflow_selected_player_livery(int player, int livery);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);						/* selected car */
 extern void set_driver_profile_selected_car_livery(int player, int car_id, int livery);
 extern int get_driver_profile_selected_car_livery(int player, int car_id);
 extern int get_valid_car_livery_index_from_car_livery_type(DATABASE_CAR *car, int livery_type);
@@ -350,14 +350,14 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 		int car_group;
 		int row;
 
-		func_49c500();
+		get_gameflow_next_race_setup();
 		car_player_index = 0;
 		car_group = 0;
 		number = 1;
 		car_ui_module_type = get_gameflow_current_ui_module_type();
 		car_flag_591ab2 = 0;
 		selected_car_group = 1;
-		element = func_49c770(0);
+		element = get_gameflow_current_car_element(0);
 		if (element)
 			selected_car_group = ((DATABASE_CAR *)(element + 1))->car_group_type;
 		else
@@ -385,7 +385,7 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 					fn_set_ui_object_highlighted_function[button->type](button, car_group_highlighted_function);
 					fn_set_ui_object_text_enum[button->type](button, car_group_info[car_group].car_group_enum);
 					fn_set_ui_object_disabled[button->type](button, 0);
-					game = func_49c750();
+					game = get_gameflow_current_mode_element();
 					if (game)
 						car_groups_unlocked[car_group] = get_car_group_available(car_group, ((DATABASE_GAMEPLAY *)(game + 1))->game_type);
 					else
@@ -406,7 +406,7 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 			for (column = 0; column < NUM_CAR_COLUMNS; column++)
 				fn_set_ui_object_position_t_value_increment_type[car_icon[row][column]->type](car_icon[row][column], 0);
 		}
-		if (func_49c6a0() == 1)
+		if (get_last_ui_module_move_type() == 1)
 			start_car_selection();
 		else if (car_ui_module_type == UI_MODULE_COMPETITION_CAR_SELECT)
 		{
@@ -416,11 +416,11 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 		}
 		else if (car_ui_module_type == 0x1d)
 		{
-			NETWORK_SESSION *session = func_4929f0();
+			NETWORK_SESSION *session = get_network_race_session();
 
 			if (session)
 			{
-				selected_car_group = func_431d10(session, 1);
+				selected_car_group = get_network_session_criteria(session, 1);
 				car_group_highlighted_function(car_group_button[selected_car_group], 0);
 				start_car_selection();
 			}
@@ -620,8 +620,8 @@ void show_cars(void)
 	car_model_heading = 8.8f;
 	text = 0x199;
 	selected = 0;
-	selected_car = func_49c770(car_player_index);
-	if (func_49c610() == 3)
+	selected_car = get_gameflow_current_car_element(car_player_index);
+	if (get_gameflow_gameflow_type() == 3)
 	{
 		if (car_player_index == 0)
 			text = 0x19a;
@@ -779,7 +779,7 @@ void car_highlighted_function(UI_OBJECT *obj, int arg)
 		int livery = get_driver_profile_selected_car_livery(car_player_index, car->car_id);
 
 		selected_car_livery = get_valid_car_livery_index_from_car_livery_type(car, livery);
-		func_49c720(car_player_index, livery);
+		set_gameflow_selected_player_livery(car_player_index, livery);
 		update_car_icon_graphics();
 	}
 	if (car_database_loading)
@@ -932,7 +932,7 @@ void car_select_function(UI_OBJECT *obj, int arg)
 			destroy_ui_car_model();
 		car_player_index = 1 + car_player_index;
 		number_of_players = 1;
-		if (func_49c610() == 3)
+		if (get_gameflow_gameflow_type() == 3)
 			number_of_players = 2;
 		if (number_of_players <= car_player_index)
 			finish_car_selection();
@@ -987,7 +987,7 @@ void car_livery_event(EVENT *event)
 		if (selected_car_livery >= car->number_of_liveries)
 			selected_car_livery = 0;
 		livery = car->liveries[selected_car_livery].type;
-		func_49c720(car_player_index, livery);
+		set_gameflow_selected_player_livery(car_player_index, livery);
 		set_driver_profile_selected_car_livery(car_player_index, car->car_id, livery);
 		graphic = get_car_selected_livery_graphic(car, car_player_index);
 		fn_set_ui_object_texture_graphic[obj->type](obj, graphic);

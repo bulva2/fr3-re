@@ -78,7 +78,7 @@ typedef struct
 extern UI_VIEWPORT ui_viewport;
 extern void get_ui_viewport(UI_VIEWPORT *viewport);
 extern void set_ui_viewport(float x1, float y1, float x2, float y2);
-extern void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
+extern void fill_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
 extern void draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void set_texture_graphic_destroyed_function(void (*callback)(void *texture_graphic));
 extern void destroy_texture_graphic(void *graphic);

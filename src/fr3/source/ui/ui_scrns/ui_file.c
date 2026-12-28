@@ -22,8 +22,8 @@ extern int get_gameflow_current_ui_module_type(void);
 extern wchar_t *get_text_with_number(int type, int number);
 extern void ui_repaint(void);
 extern void flip_screen(void);
-extern void func_49ca30(int x);
-extern void func_49c9e0(int x);
+extern void set_gameflow_auto_save_required(int x);
+extern void set_gameflow_save_required(int x);
 extern void func_527b90(void);
 
 void file_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -286,8 +286,8 @@ void file_save(int type, int port, int save_type, int save_index)
 			set_save_game_error(1);
 			break;
 		case 1:
-			func_49ca30(0);
-			func_49c9e0(0);
+			set_gameflow_auto_save_required(0);
+			set_gameflow_save_required(0);
 			set_save_game_result_ok();
 			set_game_flow_ui_module_state(2);
 			break;

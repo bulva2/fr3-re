@@ -233,8 +233,8 @@ extern ENTITY *get_drafting_target(void);
 extern ENTITY *func_4f5150(ENTITY *car_en);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
-extern void *func_4929f0(void);
-extern int func_431d10(void *session, int index);
+extern void *get_network_race_session(void);
+extern int get_network_session_criteria(void *session, int index);
 
 void animate_spoiler(ENTITY *car_en, float time);
 void animate_suspension(ENTITY *en, int loop, float wheel_heading, float wheel_camber, float position, DATABASE_TYRE *tyre_data);
@@ -880,7 +880,7 @@ void update_car_engine_effects(ENTITY *car_en)
 // FUNCTION: 0x4dd6f0
 void use_car_boost(ENTITY *car_en)
 {
-	if (func_49c660() == 3)
+	if (get_gameflow_race_state() == 3)
 	{
 		CAR_ENTITY *raw = car_en->data;
 		float boost_time = raw->boost_time;
@@ -901,7 +901,7 @@ void update_car_boost(ENTITY *car_en)
 {
 	CAR_CONTROL *control = CAR_DATA(car_en)->data_c0;
 
-	if (func_49c660() != 3)
+	if (get_gameflow_race_state() != 3)
 	{
 		CAR_DATA(car_en)->boost_time = 0.0f;
 		control->boost = 0.0f;
@@ -924,7 +924,7 @@ void update_car_boost(ENTITY *car_en)
 // FUNCTION: 0x4dd7e0
 int func_4dd7e0(void)
 {
-	return func_49c610() == 6;
+	return get_gameflow_gameflow_type() == 6;
 }
 
 // FUNCTION: 0x4dd800
@@ -962,7 +962,7 @@ int func_4dd840(ENTITY *camera_en, ENTITY *en)
 		{
 			ENTITY *target_en;
 
-			switch (func_49c5a0())
+			switch (get_gameflow_gameplay_type())
 			{
 				case 6:
 					target_en = get_drafting_target();
@@ -985,7 +985,7 @@ int func_4dd900(ENTITY *camera_en, ENTITY *en)
 {
 	int result = 0;
 
-	if (en->type == ENTITY_TYPE_CAR && func_49c610() == 3)
+	if (en->type == ENTITY_TYPE_CAR && get_gameflow_gameflow_type() == 3)
 	{
 		ENTITY *director_en = fn_get_entity_parent[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](camera_en, LIST_TYPE_DIRECTOR_CAMERA);
 		ENTITY *car_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en,
@@ -1316,9 +1316,9 @@ void update_car_translucency(ENTITY *car_en)
 // FUNCTION: 0x4de1b0
 void fade_network_cars(void)
 {
-	void *session = func_4929f0();
+	void *session = get_network_race_session();
 
-	if (session && !func_431d10(session, 3))
+	if (session && !get_network_session_criteria(session, 3))
 	{
 		VECTOR *position = &CAR_DATA(((SESSION_ENTITY *)get_session_entity()->data)->player_cars[0])->viewpoint.position;
 		ENTITY *car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(),

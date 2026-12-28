@@ -14,8 +14,8 @@
 #define IMAGE_MODE_RGB 3
 
 extern RGB_COLOUR psd_palette[256];
-extern unsigned char *func_417fb0(int screen);
-extern int func_417fa0(int screen);
+extern unsigned char *get_screen_data(int screen);
+extern int get_screen_pitch(int screen);
 extern void write_big_endian_int(int value, FILE *fp);
 extern void write_big_endian_word(unsigned short value, FILE *fp);
 
@@ -39,8 +39,8 @@ void initialise_psd_writer(void)
 // FUNCTION: 0x41c600
 void write_screen_to_psd_file(const char *filename)
 {
-	write_32_bit_psd_file(filename, get_screen_width(main_screen), get_screen_height(main_screen), func_417fa0(main_screen),
-		func_417fb0(main_screen));
+	write_32_bit_psd_file(filename, get_screen_width(main_screen), get_screen_height(main_screen), get_screen_pitch(main_screen),
+		get_screen_data(main_screen));
 }
 
 // FUNCTION: 0x41c650

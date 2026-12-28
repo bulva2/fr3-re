@@ -31,7 +31,7 @@ int load_reverb_range(ENTITY *en, TAG_MEMORY_FILE *file_ptr);
 // FUNCTION: 0x4db850
 void load_sound_effect_banks(void)
 {
-	char *track_name = func_49c580();
+	char *track_name = get_gameflow_track_name();
 
 	if (get_track_has_sound_effects(track_name) == 1)
 	{
@@ -56,7 +56,7 @@ void load_sound_effect_banks(void)
 // FUNCTION: 0x4db8e0
 int load_sound_effect_entity(ENTITY *en)
 {
-	char *track_name = func_49c580();
+	char *track_name = get_gameflow_track_name();
 	int loaded = 1;
 	int errors = 0;
 

@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-extern void func_49c720(int a, int b);
+extern void set_gameflow_selected_player_livery(int a, int b);
 char *data_591764[] =
 {
 	"INVALID",
@@ -21,7 +21,7 @@ int func_49a4e0(int *p);
 void func_49a440(int *p)
 {
 	memset(p, 0, 4);
-	func_49c720(0, 10);
+	set_gameflow_selected_player_livery(0, 10);
 	func_49a4d0(p, 1);
 }
 

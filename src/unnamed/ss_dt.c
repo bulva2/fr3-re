@@ -131,7 +131,7 @@ void start_intro_camera_sequences(ENTITY *session)
 		start_camera_sequence(director, 7, group, subject, 0);
 		director = fn_get_entity_child_succ[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
 	}
-	if (func_49c610() != 6 && push == 1)
+	if (get_gameflow_gameflow_type() != 6 && push == 1)
 	{
 		push_stop_events();
 		push_events(func_4eb740, "Session Sequence Events");

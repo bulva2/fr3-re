@@ -26,7 +26,7 @@ extern int all_asynchronous_file_loading_finished(void);
 extern void func_427630(float volume);
 extern int func_428ec0(void);
 extern void func_428fa0(void);
-extern int func_49c7b0(void);
+extern int get_gameflow_current_competition_id(void);
 
 void cmpin_screen_notify_function(UI_OBJECT *obj, int arg);
 int cmpin_draw_texts(void);
@@ -103,7 +103,7 @@ int cmpin_draw_texts(void)
 		bar_colour.g = 0;
 		bar_colour.b = 0;
 		bar_colour.a = 175;
-		func_418300(0, top, width, top + height, bar_colour);
+		fill_rectangle(0, top, width, top + height, bar_colour);
 		text_colour.r = 206;
 		text_colour.g = 206;
 		text_colour.b = 206;
@@ -150,7 +150,7 @@ int cmpin_draw_texts(void)
 // FUNCTION: 0x4cbe00
 void cmpin_set_texts(void)
 {
-	DATABASE_COMPETITION *competition = ELEMENT_DATA(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()));
+	DATABASE_COMPETITION *competition = ELEMENT_DATA(get_linked_list_element_from_id(get_competition_database(), get_gameflow_current_competition_id()));
 
 	cmpin_title = get_text(competition->text);
 	safe_swprintf(cmpin_difficulty_text, 64, L"%s: %s", get_text(0x1d9), get_text(get_difficulty_level_text(competition->difficulty_level)));

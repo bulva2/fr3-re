@@ -13,10 +13,10 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 
-extern int func_49c610(void);
+extern int get_gameflow_gameflow_type(void);
 extern void exit_gameloop(int value);
-extern char func_49ca80(void);
-extern void func_49caa0(int value);
+extern char get_gameflow_disconnected_message_required(void);
+extern void set_gameflow_disconnected_message_required(int value);
 extern int assign_driver_profile_joysticks(void);
 
 #define NUM_GAMEF_BUTTONS 8
@@ -79,16 +79,16 @@ void gamef_screen_notify_function(UI_OBJECT *obj, int arg)
 {
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	func_49c610();
+	get_gameflow_gameflow_type();
 	gamef_selected_option = -1;
 	set_ui_selected_object(gamef_buttons[gamef_current_button]);
 	initialise_screen(obj, 0x1aa, 1, 1);
 	if (!assign_driver_profile_joysticks())
 		a_message_box(get_text(0x46d));
-	if (func_49ca80())
+	if (get_gameflow_disconnected_message_required())
 	{
 		activate_a_popup_box(get_text(0x40f), 0, gamef_message_function, 1);
-		func_49caa0(0);
+		set_gameflow_disconnected_message_required(0);
 	}
 }
 

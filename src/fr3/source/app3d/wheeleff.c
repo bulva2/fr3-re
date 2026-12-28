@@ -228,7 +228,7 @@ extern int data_8f20b0[];		/* the surface type of each texture */
 extern VECTOR *vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
-extern RGB_COLOUR func_418040(TEXTURE *texture);
+extern RGB_COLOUR get_screen_colour(TEXTURE *texture);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void set_skid_texture_v(float alpha);
 extern TRACK_SECTOR *get_track_sector_from_position(float x, float z);
@@ -1116,7 +1116,7 @@ int get_wheel_surface_type_colour(TERRAIN_CACHE *terrain_cache, RGB_COLOUR *text
 	texture = get_object_3d_texture_ptr_from_id(texture_id);
 	surface_type = data_8f20b0[(unsigned int)texture_id >> 16];
 	if (texture)
-		*texture_col = func_418040(texture);
+		*texture_col = get_screen_colour(texture);
 	else
 		*texture_col = sys_col_white;
 	return surface_type;

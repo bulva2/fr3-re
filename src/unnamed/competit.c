@@ -43,17 +43,17 @@ extern LINKED_LIST *get_car_database(void);
 extern void add_to_save_list(void *data, const char *name, int size, int slot);
 extern void func_4f9b70(void *data, int count, int size, int (*compare)());
 extern int FUN_004f9d30(ENTITY **a, ENTITY **b);
-extern RACE_SETUP *func_49c500(void);
-extern void func_49c550(void);
-extern void FUN_0049c780(LINKED_LIST_ELEMENT *car, int player);
-extern int func_49c7b0(void);
-extern int FUN_0049c830(int player);
-extern void func_525d60(RACE_SETUP *setup, char *track_name);
-extern void func_525d70(RACE_SETUP *setup, int game_type);
-extern void FUN_00525d80(RACE_SETUP *setup, int difficulty_level);
-extern void func_525d90(RACE_SETUP *setup, int laps);
-extern RACE_SETUP_CAR *func_525f20(RACE_SETUP *setup, char *car_name, int a, int b, int c);
-extern void func_526000(RACE_SETUP_CAR *car, int livery);
+extern RACE_SETUP *get_gameflow_next_race_setup(void);
+extern void reset_gameflow_race_setups(void);
+extern void set_gameflow_current_car_element(LINKED_LIST_ELEMENT *car, int player);
+extern int get_gameflow_current_competition_id(void);
+extern int get_gameflow_race_results_race_completed_flag(int player);
+extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
+extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int game_type);
+extern void set_race_setup_difficulty_level(RACE_SETUP *setup, int difficulty_level);
+extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int laps);
+extern RACE_SETUP_CAR *add_race_setup_participant(RACE_SETUP *setup, char *car_name, int a, int b, int c);
+extern void set_race_participant_car_livery_type(RACE_SETUP_CAR *car, int livery);
 
 int get_competition_current_comp_id(void);
 int get_competition_number_of_drivers(void);
@@ -234,7 +234,7 @@ void update_competition_stage_positions(void)
 		number_of_cars++;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
-	if (FUN_0049c830(0))
+	if (get_gameflow_race_results_race_completed_flag(0))
 		return;
 	func_4f9b70(cars, number_of_cars, sizeof(ENTITY *), FUN_004f9d30);
 	for (i = 0; i < number_of_cars; i++)
@@ -313,7 +313,7 @@ void set_up_competition(void)
 	DATABASE_COMPETITION *data;
 
 	clear_competition(index);
-	data = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()) + 1);
+	data = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), get_gameflow_current_competition_id()) + 1);
 	competition[index].player_car = data->car_type;
 	competition[index].player_car_id = data->car_type->car_id;
 	competition[index].player_car_livery = data->car_type->liveries[0].type;
@@ -335,22 +335,22 @@ void set_up_competition_race(void)
 	int stage;
 	int i;
 
-	func_49c550();
-	setup = func_49c500();
+	reset_gameflow_race_setups();
+	setup = get_gameflow_next_race_setup();
 	data = competition[index].competition;
 	stage = competition[index].current_stage;
 	track = (DATABASE_TRACK *)data->tracks[stage];
-	func_525d60(setup, track->name);
-	func_525d70(setup, data->track_game_types[stage]);
-	FUN_00525d80(setup, data->difficulty_level);
-	func_525d90(setup, data->track_laps[stage]);
+	set_race_setup_track_name(setup, track->name);
+	set_race_setup_gameplay_type(setup, data->track_game_types[stage]);
+	set_race_setup_difficulty_level(setup, data->difficulty_level);
+	set_race_setup_number_of_laps(setup, data->track_laps[stage]);
 	car = get_competition_player_car();
-	setup_car = func_525f20(setup, car->name, 5, 0, 0);
-	func_526000(setup_car, competition[index].player_car_livery);
+	setup_car = add_race_setup_participant(setup, car->name, 5, 0, 0);
+	set_race_participant_car_livery_type(setup_car, competition[index].player_car_livery);
 	car_database = get_car_database();
-	FUN_0049c780(get_linked_list_element_from_id(car_database, car->car_id), 0);
+	set_gameflow_current_car_element(get_linked_list_element_from_id(car_database, car->car_id), 0);
 	for (i = 0; i < data->number_of_cars; i++)
-		func_525f20(setup, data->cars[i]->name, 1, -1, 0);
+		add_race_setup_participant(setup, data->cars[i]->name, 1, -1, 0);
 	set_driver_profile_skill_level(data->difficulty_level);
 }
 

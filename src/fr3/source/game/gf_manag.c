@@ -103,22 +103,22 @@ extern void set_gameflow_current_ui_module_to_previous_instance(int ui_module);
 extern void add_gameflow_previous_ui_module(int module_type);
 
 /* gf_funcs.c */
-extern int func_49c5a0(void);
-extern int func_49c5c0(void);
-extern int func_49c610(void);
+extern int get_gameflow_gameplay_type(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_gameflow_type(void);
 extern int get_gameflow_previous_gameflow_type(void);
-extern int func_49c630(void);
-extern int func_49c650(void);
+extern int get_gameflow_ford_racing_type(void);
+extern int get_gameflow_current_stage(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern void func_49c6d0(void *reward);
-extern void func_49c6f0(void *reward);
-extern LINKED_LIST_ELEMENT *func_49c770(int player_index);
-extern int func_49c7b0(void);
-extern RACE_RESULTS *func_49c7d0(void);
-extern unsigned char func_49c9c0(void);
-extern unsigned char func_49ca10(void);
-extern int func_49ca60(void);
-extern void func_49ca70(int x);
+extern void set_gameflow_first_reward(void *reward);
+extern void set_gameflow_second_reward(void *reward);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player_index);
+extern int get_gameflow_current_competition_id(void);
+extern RACE_RESULTS *get_gameflow_race_results_ptr(void);
+extern unsigned char get_gameflow_save_required(void);
+extern unsigned char get_gameflow_auto_save_required(void);
+extern int get_gameflow_pop_events_required(void);
+extern void set_gameflow_pop_events_required(int x);
 
 /* competit.c */
 extern int get_competition_current_stage(void);
@@ -145,19 +145,19 @@ extern void set_replay_state(int state);
 extern void stop_replay_recording(void);
 extern int stop_replay_playback(void);
 extern void set_local_network_race_machine_state(int state);
-extern void func_527400(void);
+extern void store_challenge_result(void);
 extern void set_texture_graphic_time_function(void (*function)(float time));
 extern void set_texture_graphic_update_function(void (*function)(void));
 extern void set_texture_graphic_current_usage(int x);
-extern void func_430130(float time);
-extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
-extern void func_491b30(void);
-extern void func_491b80(void);
-extern void func_4929e0(NETWORK_SESSION *session);
-extern NETWORK_SESSION *func_4929f0(void);
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void func_492b50(void);
-extern void func_493160(int a);
+extern void update_network_system(float time);
+extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
+extern void start_network_race(void);
+extern void update_network_race_system(void);
+extern void set_network_race_session(NETWORK_SESSION *session);
+extern NETWORK_SESSION *get_network_race_session(void);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
+extern void update_network_race_settings(void);
+extern void join_network_race_session(int a);
 extern void consume_events(void);
 extern void func_4fa0c0(void);
 extern void pre_iterate_physics(void);
@@ -199,10 +199,10 @@ void gameflow_manager(void)
 	int current_stage;
 	int second_unlocked;
 
-	if (func_49ca60())
+	if (get_gameflow_pop_events_required())
 	{
 		pop_events(consume_events);
-		func_49ca70(0);
+		set_gameflow_pop_events_required(0);
 	}
 	update_attract_mode(get_gameflow_current_ui_module_type());
 	current_module_type = get_gameflow_current_ui_module_type();
@@ -222,7 +222,7 @@ void gameflow_manager(void)
 			set_gameflow_previous_gameflow_type(1);
 			break;
 		case GAMEFLOW_STAGE_NET_LOBBY:
-			if (func_4934a0())
+			if (get_local_network_race_machine())
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_LOBBY, MODULE_MOVE_TYPE_FORWARDS);
 			break;
 		case GAMEFLOW_STAGE_QUICKRACE:
@@ -239,12 +239,12 @@ void gameflow_manager(void)
 			break;
 		case GAMEFLOW_STAGE_RACE_LOAD:
 			start_ui_module(UI_MODULE_LOADING_RACE, 0);
-			if (func_4929f0())
-				set_texture_graphic_time_function(func_430130);
+			if (get_network_race_session())
+				set_texture_graphic_time_function(update_network_system);
 			set_texture_graphic_current_usage(8);
 			set_texture_graphic_time_function(0);
-			if (func_4929f0())
-				set_asynchronous_file_mode(func_430130);
+			if (get_network_race_session())
+				set_asynchronous_file_mode(update_network_system);
 			initialise_race_components(race_restart);
 			set_asynchronous_file_mode(0);
 			set_linked_list_system_allowed_to_traverse_flag(0);
@@ -253,7 +253,7 @@ void gameflow_manager(void)
 			set_volume_balancing_mode(2);
 			start_ingame_music();
 			start_race_intro();
-			if (func_49c5c0() > 0 && func_492a30())
+			if (get_gameflow_number_of_players() > 0 && get_network_connection_type())
 				set_local_network_race_machine_state(2);
 			set_gameflow_new_render_set_type(6);
 			reset_gameloop();
@@ -281,8 +281,8 @@ void gameflow_manager(void)
 			set_linked_list_system_allowed_to_traverse_flag(1);
 			if (get_replay_mode() == 3 || get_replay_state() == 2)
 			{
-				int gameflow_type = func_49c610();
-				int ford_racing_type = func_49c630();
+				int gameflow_type = get_gameflow_gameflow_type();
+				int ford_racing_type = get_gameflow_ford_racing_type();
 
 				if (gameflow_type == GAMEFLOW_TYPE_FORD_RACING && ford_racing_type == FORD_RACING_TYPE_COMPETITION)
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_END_OF_ROUND, MODULE_MOVE_TYPE_FORWARDS);
@@ -301,7 +301,7 @@ void gameflow_manager(void)
 			{
 				int number_won;
 				int number_of_challenges;
-				int theme = ((DATABASE_CAR *)(func_49c770(0) + 1))->challenge_theme_type;
+				int theme = ((DATABASE_CAR *)(get_gameflow_current_car_element(0) + 1))->challenge_theme_type;
 				int total_won = get_number_of_challenges_won(1);
 
 				get_theme_challenge_results(theme, &number_of_challenges, &number_won);
@@ -354,8 +354,8 @@ void gameflow_manager(void)
 						update_gameflow_current_stage(GAMEFLOW_STAGE_REWARD, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 					else
 					{
-						func_49c6d0(reward);
-						func_49c6f0(reward_2);
+						set_gameflow_first_reward(reward);
+						set_gameflow_second_reward(reward_2);
 						update_gameflow_current_stage(GAMEFLOW_STAGE_COLLECTION_GOALS, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 					}
 				}
@@ -387,8 +387,8 @@ void gameflow_manager(void)
 				update_gameflow_current_stage(GAMEFLOW_STAGE_REWARD, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 			else
 			{
-				func_49c6d0(reward);
-				func_49c6f0(reward_2);
+				set_gameflow_first_reward(reward);
+				set_gameflow_second_reward(reward_2);
 				advance_competition_stage();
 				func_5278b0();
 				set_gameflow_new_render_set_type(2);
@@ -418,8 +418,8 @@ void gameflow_manager(void)
 				update_gameflow_current_stage(GAMEFLOW_STAGE_REWARD, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 			else
 			{
-				func_49c6d0(reward);
-				func_49c6f0(reward_2);
+				set_gameflow_first_reward(reward);
+				set_gameflow_second_reward(reward_2);
 				update_gameflow_current_stage(GAMEFLOW_STAGE_COLLECTION_GOALS, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 			}
 			break;
@@ -482,8 +482,8 @@ void gameflow_manager(void)
 						update_gameflow_current_stage(GAMEFLOW_STAGE_REWARD, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 					else
 					{
-						func_49c6d0(reward);
-						func_49c6f0(reward_2);
+						set_gameflow_first_reward(reward);
+						set_gameflow_second_reward(reward_2);
 						update_gameflow_current_stage(GAMEFLOW_STAGE_GOALS_END, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 					}
 				}
@@ -514,12 +514,12 @@ void gameflow_manager(void)
 				}
 				if (!unlocked || !second_unlocked)
 				{
-					func_49c6d0(0);
-					func_49c6f0(0);
+					set_gameflow_first_reward(0);
+					set_gameflow_second_reward(0);
 					if (!unlocked)
-						func_49c6d0(reward);
+						set_gameflow_first_reward(reward);
 					if (!second_unlocked)
-						func_49c6f0(reward_2);
+						set_gameflow_second_reward(reward_2);
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_REWARDS, MODULE_MOVE_TYPE_FORWARDS);
 				}
 				else
@@ -527,7 +527,7 @@ void gameflow_manager(void)
 			}
 			break;
 		case GAMEFLOW_STAGE_GOALS_END:
-			if (func_49c630() == FORD_RACING_TYPE_CHALLENGE)
+			if (get_gameflow_ford_racing_type() == FORD_RACING_TYPE_CHALLENGE)
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_RACE_END, MODULE_MOVE_TYPE_FORWARDS);
 			else
 			{
@@ -568,14 +568,14 @@ void gameflow_manager(void)
 			}
 			break;
 		case GAMEFLOW_STAGE_RACE_EXIT:
-			switch (func_49c610())
+			switch (get_gameflow_gameflow_type())
 			{
 				case 1:
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_GAME_FLOW, MODULE_MOVE_TYPE_FORWARDS);
 					break;
 				case GAMEFLOW_TYPE_FORD_RACING:
 					{
-						int ford_racing_type = func_49c630();
+						int ford_racing_type = get_gameflow_ford_racing_type();
 
 						switch (ford_racing_type)
 						{
@@ -600,9 +600,9 @@ void gameflow_manager(void)
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_MULTIPLAYER_MODE, MODULE_MOVE_TYPE_FORWARDS);
 					break;
 				case GAMEFLOW_TYPE_NETWORK:
-					if (func_4929f0())
+					if (get_network_race_session())
 					{
-						func_492b50();
+						update_network_race_settings();
 						update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_LOBBY, MODULE_MOVE_TYPE_FORWARDS);
 					}
 					else
@@ -611,7 +611,7 @@ void gameflow_manager(void)
 				default:
 #line 1230 "\fr3\source\game\gf_manag.c"
 					set_error_location(__FILE__, __LINE__, 0);
-					error_printf("Illegal gameflow_type at race end: %d", func_49c610());
+					error_printf("Illegal gameflow_type at race end: %d", get_gameflow_gameflow_type());
 					break;
 			}
 			break;
@@ -624,7 +624,7 @@ void gameflow_manager(void)
 		default:
 #line 1260 "\fr3\source\game\gf_manag.c"
 			set_error_location(__FILE__, __LINE__, 0);
-			error_printf("GF_MANAGER: Unknown stage type %d", func_49c650());
+			error_printf("GF_MANAGER: Unknown stage type %d", get_gameflow_current_stage());
 			break;
 	}
 	update_gameflow_render_set_type();
@@ -636,7 +636,7 @@ void gameflow_manager(void)
 void gameflow_stage_ui(int ui_module_type)
 {
 	int game_flow_ui_state = get_game_flow_ui_module_state();
-	int current_stage = func_49c650();
+	int current_stage = get_gameflow_current_stage();
 
 	if (game_flow_ui_state == 3)
 	{
@@ -703,7 +703,7 @@ void gameflow_stage_ui(int ui_module_type)
 					break;
 				case UI_MODULE_DRIVER_RATING:
 					resume_all_sound_groups();
-					switch (func_49c630())
+					switch (get_gameflow_ford_racing_type())
 					{
 						case FORD_RACING_TYPE_CHALLENGE:
 							start_challenge_goals();
@@ -729,7 +729,7 @@ void gameflow_stage_ui(int ui_module_type)
 						restore_completed_goals(get_current_driver_profile_index());
 					break;
 				case UI_MODULE_GAME_FLOW:
-					if (func_49ca10())
+					if (get_gameflow_auto_save_required())
 						start_autosave();
 					break;
 				case UI_MODULE_OPTIONS_AUDIO:
@@ -803,8 +803,8 @@ void gameflow_stage_ui(int ui_module_type)
 					break;
 				case UI_MODULE_RACE_RESULTS:
 					{
-						int gameflow_type = func_49c610();
-						int ford_racing_type = func_49c630();
+						int gameflow_type = get_gameflow_gameflow_type();
+						int ford_racing_type = get_gameflow_ford_racing_type();
 
 						switch (gameflow_type)
 						{
@@ -847,7 +847,7 @@ void gameflow_stage_ui(int ui_module_type)
 										}
 										else
 										{
-											func_527400();
+											store_challenge_result();
 											start_challenge_goals();
 											update_gameflow_current_stage(GAMEFLOW_STAGE_CHALLENGE_GOALS, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 										}
@@ -865,7 +865,7 @@ void gameflow_stage_ui(int ui_module_type)
 					break;
 				case UI_MODULE_HIGH_SCORE_TABLE:
 					{
-						int ford_racing_type = func_49c630();
+						int ford_racing_type = get_gameflow_ford_racing_type();
 
 						switch (ford_racing_type)
 						{
@@ -885,7 +885,7 @@ void gameflow_stage_ui(int ui_module_type)
 								}
 								else
 								{
-									func_527400();
+									store_challenge_result();
 									start_challenge_goals();
 									update_gameflow_current_stage(GAMEFLOW_STAGE_CHALLENGE_GOALS, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_FORWARDS);
 								}
@@ -925,15 +925,15 @@ void gameflow_stage_ui(int ui_module_type)
 				case UI_MODULE_NET_QUICK_SEARCH:
 					{
 						int failed = 0;
-						NETWORK_SESSION_SEARCH *search = func_492a10();
+						NETWORK_SESSION_SEARCH *search = get_network_race_search();
 
 						if (search)
 						{
-							if (func_433f40(search))
+							if (get_network_session_search_number_of_sessions(search))
 							{
-								func_4929e0(func_433f90(search));
-								func_493160(0);
-								func_491b30();
+								set_network_race_session(get_network_session_search_first_session(search));
+								join_network_race_session(0);
+								start_network_race();
 								update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_CONNECTING_TO_SERVER, MODULE_MOVE_TYPE_FORWARDS);
 							}
 							else
@@ -951,11 +951,11 @@ void gameflow_stage_ui(int ui_module_type)
 				case UI_MODULE_NET_OPTI_SEARCH:
 					{
 						int failed = 0;
-						NETWORK_SESSION_SEARCH *search = func_492a10();
+						NETWORK_SESSION_SEARCH *search = get_network_race_search();
 
 						if (search)
 						{
-							if (func_433f40(search))
+							if (get_network_session_search_number_of_sessions(search))
 							{
 								update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_OPTI_MATCH_LIST, MODULE_MOVE_TYPE_FORWARDS);
 							}
@@ -972,7 +972,7 @@ void gameflow_stage_ui(int ui_module_type)
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_CONNECTING_TO_SERVER, MODULE_MOVE_TYPE_FORWARDS);
 					break;
 				case UI_MODULE_NET_CONNECTING_TO_SERVER:
-					switch (func_430980())
+					switch (get_network_state())
 					{
 						case 1:
 						case 8:
@@ -1007,9 +1007,9 @@ void gameflow_stage_ui(int ui_module_type)
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_END_OF_COMPETITION_SEQUENCE, MODULE_MOVE_TYPE_FORWARDS);
 					break;
 				case UI_MODULE_END_OF_ROUND:
-					if (func_49ca10())
+					if (get_gameflow_auto_save_required())
 						start_autosave();
-					if (func_49c9c0())
+					if (get_gameflow_save_required())
 						start_save();
 					break;
 				case UI_MODULE_END_OF_COMPETITION_SEQUENCE:
@@ -1062,7 +1062,7 @@ void gameflow_stage_ui(int ui_module_type)
 				default:
 #line 2692 "\fr3\source\game\gf_manag.c"
 					set_error_location(__FILE__, __LINE__, 0);
-					error_printf("GF_MANAGER: Unknown stage type %d", func_49c650());
+					error_printf("GF_MANAGER: Unknown stage type %d", get_gameflow_current_stage());
 					break;
 			}
 		}
@@ -1079,7 +1079,7 @@ void gameflow_stage_ui(int ui_module_type)
 				break;
 			case UI_MODULE_OPTIONS:
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, eUI_MODULE_INVALID, MODULE_MOVE_TYPE_BACKWARDS);
-				if (func_49ca10())
+				if (get_gameflow_auto_save_required())
 					start_autosave();
 				set_gameflow_gameflow_type(get_gameflow_previous_gameflow_type());
 				break;
@@ -1145,7 +1145,7 @@ void start_challenge_goals(void)
 	RACE_RESULTS *results;
 
 	goal_event_id = -1;
-	results = func_49c7d0();
+	results = get_gameflow_race_results_ptr();
 	current_goal_position = 6;
 	if (results->player_won)
 		current_goal_position = 1;
@@ -1165,7 +1165,7 @@ void set_goal_selection(int level)
 // FUNCTION: 0x49c2b0
 void start_competition_goals(void)
 {
-	goal_event_id = func_49c7b0();
+	goal_event_id = get_gameflow_current_competition_id();
 	current_goal_position = get_competition_table_position(get_competition_number_of_cars());
 	goal_next_stage = GAMEFLOW_STAGE_COMPETITION_GOALS;
 	reset_goals();
@@ -1176,7 +1176,7 @@ void start_competition_goals(void)
 // FUNCTION: 0x49c2f0
 void start_round_goals(void)
 {
-	goal_event_id = func_49c7b0();
+	goal_event_id = get_gameflow_current_competition_id();
 	current_goal_position = get_competition_position(get_competition_number_of_cars());
 	goal_next_stage = GAMEFLOW_STAGE_ROUND_GOALS;
 	reset_goals();
@@ -1204,17 +1204,17 @@ void exit_race_to_frontend(void)
 	start_ui_module(UI_MODULE_LOADING_RACE, 0);
 	deinitialise_race_components(race_restart);
 	deinitialise_game_events();
-	if (func_4929f0())
+	if (get_network_race_session())
 	{
-		set_texture_graphic_time_function(func_430130);
-		if (func_492a30() == 1)
-			set_texture_graphic_update_function(func_491b80);
+		set_texture_graphic_time_function(update_network_system);
+		if (get_network_connection_type() == 1)
+			set_texture_graphic_update_function(update_network_race_system);
 	}
 	set_texture_graphic_current_usage(1);
 	set_texture_graphic_time_function(0);
 	set_texture_graphic_update_function(0);
 	stop_ui_module(UI_MODULE_LOADING_RACE);
-	func_49c550();
+	reset_gameflow_race_setups();
 	load_frontend_sounds();
 	start_frontend_music();
 }
@@ -1222,7 +1222,7 @@ void exit_race_to_frontend(void)
 // FUNCTION: 0x49c3f0
 void start_autosave(void)
 {
-	file_stage = func_49c650();
+	file_stage = get_gameflow_current_stage();
 	autosave_return_ui_module = get_gameflow_current_ui_module_type();
 	if (get_autosave_enabled())
 		update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_FILE_AUTOSAVE, MODULE_MOVE_TYPE_FORWARDS);
@@ -1231,7 +1231,7 @@ void start_autosave(void)
 // FUNCTION: 0x49c430
 void start_save(void)
 {
-	file_stage = func_49c650();
+	file_stage = get_gameflow_current_stage();
 	autosave_return_ui_module = get_gameflow_current_ui_module_type();
 	update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_FILE_SAVE, MODULE_MOVE_TYPE_FORWARDS);
 }
@@ -1262,7 +1262,7 @@ void get_theme_challenge_results(int theme, int *number_of_challenges, int *numb
 // FUNCTION: 0x49c4c0
 int game_type_has_high_scores(void)
 {
-	int game_type = func_49c5a0();
+	int game_type = get_gameflow_gameplay_type();
 
 	if (game_type == GAME_TYPE_RACING || game_type == GAME_TYPE_ELIMINATION || game_type == GAME_TYPE_TIMEATTACK || game_type == GAME_TYPE_DUEL)
 		return 1;

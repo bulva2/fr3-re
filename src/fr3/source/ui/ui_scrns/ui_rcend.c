@@ -14,7 +14,7 @@
 
 extern int get_replay_finished(void);
 extern int get_replay_frame_index(void);
-extern void *func_4929f0(void);
+extern void *get_network_race_session(void);
 
 #define NUM_RACE_END_BUTTONS 4
 
@@ -102,7 +102,7 @@ void race_end_screen_notify_function(UI_OBJECT *obj, int arg)
 				ui_highlighted_text_colour.g, ui_highlighted_text_colour.b, ui_highlighted_text_colour.a);
 			fn_set_ui_object_disabled[race_end_buttons[i]->type](race_end_buttons[i], 0);
 		}
-		if (func_4929f0())
+		if (get_network_race_session())
 		{
 			if (i == 1)
 				fn_set_ui_object_drawable[race_end_buttons[i]->type](race_end_buttons[i], 0);

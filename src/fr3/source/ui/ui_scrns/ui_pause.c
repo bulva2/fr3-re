@@ -39,11 +39,11 @@ typedef struct
 
 extern int get_replay_mode(void);
 extern int get_replay_state(void);
-extern void *func_4929f0(void);
-extern int func_49c610(void);
-extern int func_49c630(void);
+extern void *get_network_race_session(void);
+extern int get_gameflow_gameflow_type(void);
+extern int get_gameflow_ford_racing_type(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern int func_49c6a0(void);
+extern int get_last_ui_module_move_type(void);
 extern void ui_player_two_events(void);
 
 void pause_screen_notify_function(UI_OBJECT *obj, int arg);
@@ -134,10 +134,10 @@ void pause_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_pause_button_positions();
 		module = get_gameflow_current_ui_module_type();
 		pause_player_two_events = module != 0x35;
-		if (func_49c610() == 6)
+		if (get_gameflow_gameflow_type() == 6)
 			pause_current_button = PAUSE_BUTTON_RESUME;
 		set_pause_buttons_drawable();
-		if (func_49c6a0() == 1)
+		if (get_last_ui_module_move_type() == 1)
 			set_ui_selected_object(pause_button[pause_current_button]);
 		else
 			set_ui_selected_object(pause_button[PAUSE_BUTTON_RESUME]);
@@ -308,7 +308,7 @@ void set_pause_buttons_drawable(void)
 	{
 		fn_set_ui_object_drawable[pause_button[PAUSE_BUTTON_EXIT_REPLAY]->type](pause_button[PAUSE_BUTTON_EXIT_REPLAY], 0);
 		fn_set_ui_object_drawable[pause_button[PAUSE_BUTTON_OPTIONS]->type](pause_button[PAUSE_BUTTON_OPTIONS], 1);
-		if (func_49c610() == 6)
+		if (get_gameflow_gameflow_type() == 6)
 			fn_set_ui_object_drawable[pause_button[PAUSE_BUTTON_RULES]->type](pause_button[PAUSE_BUTTON_RULES], 0);
 		else
 			fn_set_ui_object_drawable[pause_button[PAUSE_BUTTON_RULES]->type](pause_button[PAUSE_BUTTON_RULES], 1);
@@ -355,7 +355,7 @@ void set_pause_button_positions(void)
 			y = next_y;
 		}
 	}
-	if (func_49c610() == 6)
+	if (get_gameflow_gameflow_type() == 6)
 	{
 		float y = fn_get_ui_object_virtual_y[pause_button[PAUSE_BUTTON_RULES]->type](pause_button[PAUSE_BUTTON_RULES]);
 
@@ -372,13 +372,13 @@ void set_pause_button_positions(void)
 // FUNCTION: 0x4bd330
 int pause_restart_disabled(void)
 {
-	int race_type = func_49c610();
-	int ford_type = func_49c630();
+	int race_type = get_gameflow_gameflow_type();
+	int ford_type = get_gameflow_ford_racing_type();
 	int disabled = 0;
 
 	if (race_type == 2 && ford_type == 1)
 		disabled = 1;
-	if (func_4929f0())
+	if (get_network_race_session())
 		disabled = 1;
 	return disabled;
 }

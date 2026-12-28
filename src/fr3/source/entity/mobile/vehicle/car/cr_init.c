@@ -102,7 +102,7 @@ void initialise_car_catchup_values(ENTITY *car_en)
 
 	level = ((SESSION_ENTITY *)session->data)->difficulty_level;
 	catchup = ((SESSION_ENTITY *)session->data)->difficulty[level][DIFFICULTY_CATCHUP];
-	mode = func_49c5a0();
+	mode = get_gameflow_gameplay_type();
 	if (mode == 1 || mode == 8 || mode == 3 || mode == 2 || mode == 5)
 	{
 		float tuning = ((SESSION_ENTITY *)session->data)->ai_tuning_value;

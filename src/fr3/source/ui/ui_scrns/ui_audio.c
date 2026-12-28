@@ -32,8 +32,8 @@
 #define VOLUME_OPTION_SOUND_EFFECTS 4
 #define VOLUME_OPTION_SPEECH 5
 
-extern int func_49c960(void);
-extern void func_49ca30(int x);
+extern int get_player_race_running(void);
+extern void set_gameflow_auto_save_required(int x);
 extern void set_driver_profile_volume(int option, float volume);
 extern float get_driver_profile_volume(int option);
 extern int get_driver_profile_sound_output_type(void);
@@ -317,7 +317,7 @@ void increase_audio_button_value(int button_id)
 			}
 			audio_button_values[button_id] = (int)new_music_volume;
 			volume = audio_button_values[button_id] * 0.1f;
-			func_49ca30(1);
+			set_gameflow_auto_save_required(1);
 			set_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND, volume);
 			break;
 		case AUDIO_BUTTON_AUDIO_OUTPUT:
@@ -367,7 +367,7 @@ void decrease_audio_button_value(int button_id)
 			audio_button_values[button_id] = (int)new_music_volume;
 			volume = audio_button_values[button_id];
 			volume = volume / MAX_VOLUME;
-			func_49ca30(1);
+			set_gameflow_auto_save_required(1);
 			set_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND, volume);
 			break;
 		case AUDIO_BUTTON_AUDIO_OUTPUT:
@@ -495,7 +495,7 @@ void set_audio_screen_layout(void)
 	wchar_t name[128];
 	int i;
 
-	if (func_49c960())
+	if (get_player_race_running())
 	{
 		fn_set_ui_object_clear[ui_audio_options_screen->type](ui_audio_options_screen, 1);
 		fn_set_ui_object_texture_graphic_enum[ui_audio_options_screen->type](ui_audio_options_screen, 0);

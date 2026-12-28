@@ -5,7 +5,7 @@
 
 #include <network.h>
 
-/* func_492a30: how this race is connected */
+/* get_network_connection_type: how this race is connected */
 enum
 {
 	NETWORK_CONNECTION_NONE,
@@ -13,7 +13,7 @@ enum
 	NETWORK_CONNECTION_CLIENT
 };
 
-/* messages of a race, see func_4924e0 */
+/* messages of a race, see send_network_race_message */
 enum
 {
 	NETWORK_RACE_MESSAGE_LATENCIES = 12,
@@ -65,16 +65,16 @@ typedef struct
 	float times[MAXIMUM_RACE_MACHINES];
 } RESULTS_MESSAGE;
 
-extern void func_4924e0(NETWORK_MACHINE *machine, int type, int id, void *data, int size);
-extern int func_492a30(void);
-extern void func_492aa0(void (*function)(int id, int laps_completed, float lap_time, float race_time, int finished));
-extern void func_492ab0(void (*function)(RESULTS_MESSAGE *results));
-extern void func_492ac0(void (*function)(LATENCIES_MESSAGE *latencies));
-extern void func_492ad0(void (*function)(void));
-extern void func_493070(NETWORK_MACHINE *machine);
-extern NETWORK_RACE_MACHINE *func_493400(int id);
-extern NETWORK_RACE_MACHINE *func_493450(void);
-extern NETWORK_RACE_MACHINE *func_4934a0(void);
-extern int func_4934b0(void);
+extern void send_network_race_message(NETWORK_MACHINE *machine, int type, int id, void *data, int size);
+extern int get_network_connection_type(void);
+extern void set_network_race_lap_function(void (*function)(int id, int laps_completed, float lap_time, float race_time, int finished));
+extern void set_network_race_finishing_positions_function(void (*function)(RESULTS_MESSAGE *results));
+extern void set_network_race_player_rankings_function(void (*function)(LATENCIES_MESSAGE *latencies));
+extern void set_network_race_end_race_function(void (*function)(void));
+extern void send_network_race_finished(NETWORK_MACHINE *machine);
+extern NETWORK_RACE_MACHINE *get_network_race_machine_from_id(int id);
+extern NETWORK_RACE_MACHINE *get_first_network_race_machine(void);
+extern NETWORK_RACE_MACHINE *get_local_network_race_machine(void);
+extern int get_local_network_race_machine_id(void);
 
 #endif

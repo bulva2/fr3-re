@@ -52,8 +52,8 @@ enum
 
 extern int texture_formats[11];
 extern RGB_COLOUR fog_specular_colour;
-extern char *func_417fb0(void *surface);
-extern int func_417fa0(void *surface);
+extern char *get_screen_data(void *surface);
+extern int get_screen_pitch(void *surface);
 extern D3D_VERTEX *func_416aa0(VERTEX *list, int *count);
 extern D3D_VERTEX *func_416b00(VERTEX *list, int *count);
 extern void func_415350(int number_of_vertices, D3D_VERTEX *vertices);
@@ -114,8 +114,8 @@ void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigne
 {
 	if (texture->paletted)
 	{
-		char *pixels = func_417fb0(texture);
-		int pitch = func_417fa0(texture);
+		char *pixels = get_screen_data(texture);
+		int pitch = get_screen_pitch(texture);
 
 		((unsigned char *)(pixels + pitch * y))[x] = index;
 	}
@@ -131,8 +131,8 @@ void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigne
 					unsigned short *p;
 
 					set_palette_texture(texture);
-					pixels = func_417fb0(texture);
-					pitch = func_417fa0(texture);
+					pixels = get_screen_data(texture);
+					pitch = get_screen_pitch(texture);
 					p = (unsigned short *)(pixels + pitch * y) + x;
 					*p = palette_pixels_16[index];
 				}
@@ -143,8 +143,8 @@ void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigne
 					unsigned int *p;
 
 					set_palette_texture(texture);
-					pixels = func_417fb0(texture);
-					pitch = func_417fa0(texture);
+					pixels = get_screen_data(texture);
+					pitch = get_screen_pitch(texture);
 					p = (unsigned int *)(pixels + pitch * y) + x;
 					*p = palette_pixels_32[index];
 				}
@@ -159,8 +159,8 @@ void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigne
 
 					alpha <<= 24;
 					set_palette_texture(texture);
-					pixels = func_417fb0(texture);
-					offset = y * func_417fa0(texture);
+					pixels = get_screen_data(texture);
+					offset = y * get_screen_pitch(texture);
 					pixel = palette_pixels_16[index];
 					pixels += offset;
 					p = (unsigned short *)pixels + x;
@@ -177,8 +177,8 @@ void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigne
 
 					alpha <<= 24;
 					set_palette_texture(texture);
-					pixels = func_417fb0(texture);
-					pitch = func_417fa0(texture);
+					pixels = get_screen_data(texture);
+					pitch = get_screen_pitch(texture);
 					p = (unsigned int *)(pixels + pitch * y) + x;
 					pixel = palette_pixels_32[index];
 					alpha = (alpha & one_bit_alpha_alpha_mask) >> one_bit_alpha_alpha_shift;
@@ -192,8 +192,8 @@ void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigne
 
 					alpha <<= 24;
 					set_palette_texture(texture);
-					p = func_417fb0(texture);
-					p += func_417fa0(texture) * y;
+					p = get_screen_data(texture);
+					p += get_screen_pitch(texture) * y;
 					p += x * sizeof(unsigned short);
 					alpha = (alpha & alpha_alpha_mask) >> alpha_shift_alpha;
 					*(unsigned short *)p = palette_pixels_16[index] | alpha;
@@ -207,8 +207,8 @@ void plot_texture_pixel(PIXEL_TEXTURE *texture, int x, int y, int index, unsigne
 
 					alpha <<= 24;
 					set_palette_texture(texture);
-					pixels = func_417fb0(texture);
-					pitch = func_417fa0(texture);
+					pixels = get_screen_data(texture);
+					pitch = get_screen_pitch(texture);
 					p = (unsigned int *)(pixels + pitch * y) + x;
 					pixel = palette_pixels_16[index];
 					alpha = (alpha & alpha_alpha_mask) >> alpha_shift_alpha;

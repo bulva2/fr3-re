@@ -47,7 +47,7 @@ typedef struct
 	UI_OBJECT *right_arrow;
 } FACTOR_BUTTON;
 
-extern char *func_49c580(void);									/* the race's track name */
+extern char *get_gameflow_track_name(void);									/* the race's track name */
 extern ENTITY *get_session_entity(void);
 extern LINKED_LIST *get_track_database(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
@@ -511,7 +511,7 @@ int get_high_score_car_group(void)
 DATABASE_TRACK *get_high_score_track(void)
 {
 	if (get_gameflow_current_ui_module_type() == UI_MODULE_HIGH_SCORE_TABLE)
-		return get_database_track_data(func_49c580());
+		return get_database_track_data(get_gameflow_track_name());
 	return (DATABASE_TRACK *)(track_list_element + 1);
 }
 

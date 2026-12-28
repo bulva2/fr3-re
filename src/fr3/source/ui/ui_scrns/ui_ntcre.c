@@ -46,22 +46,22 @@ enum NET_CREATE_STATES
 };
 
 extern char *func_414550(void);										/* the computer's name */
-extern int func_4307c0(NETWORK_SESSION *session);
-extern int func_431d10(NETWORK_SESSION *session, int index);
-extern void func_431d20(NETWORK_SESSION *session, int index, int value);
-extern void func_431d40(NETWORK_SESSION *session, int value);
-extern void func_431d60(NETWORK_SESSION *session, int value);
-extern void func_431db0(NETWORK_SESSION *session, const wchar_t *name);
-extern NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool);
-extern void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
-extern void func_491b30(void);
-extern void func_4929e0(NETWORK_SESSION *session);
-extern NETWORK_SESSION *func_4929f0(void);
-extern void func_492a00(NETWORK_SESSION_SEARCH *search);
-extern void func_493120(void);
-extern void func_493160(int a);
-extern void func_493190(void);
+extern int host_network_session(NETWORK_SESSION *session);
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
+extern void set_network_session_criteria(NETWORK_SESSION *session, int index, int value);
+extern void set_network_session_open_slots(NETWORK_SESSION *session, int value);
+extern void set_network_session_open_private_slots(NETWORK_SESSION *session, int value);
+extern void set_network_session_name(NETWORK_SESSION *session, const wchar_t *name);
+extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
+extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
+extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
+extern void start_network_race(void);
+extern void set_network_race_session(NETWORK_SESSION *session);
+extern NETWORK_SESSION *get_network_race_session(void);
+extern void set_network_race_search(NETWORK_SESSION_SEARCH *search);
+extern void destroy_network_race_search(void);
+extern void join_network_race_session(int a);
+extern void host_network_race_session(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern int get_ui_error_screen_drawable(void);
 extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
@@ -187,18 +187,18 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 					net_create_laps = 3;
 				break;
 			case UI_MODULE_NET_ALTER_SETTINGS:
-				net_create_session = func_4929f0();
+				net_create_session = get_network_race_session();
 				if (net_create_session)
 				{
-					net_create_track = get_linked_list_element_from_id(get_track_database(), func_431d10(net_create_session, 0));
-					net_create_car_group = func_431d10(net_create_session, 1);
-					net_create_game_type = func_431d10(net_create_session, 2);
-					net_create_collision = func_431d10(net_create_session, 3);
-					net_create_laps = func_431d10(net_create_session, 4);
+					net_create_track = get_linked_list_element_from_id(get_track_database(), get_network_session_criteria(net_create_session, 0));
+					net_create_car_group = get_network_session_criteria(net_create_session, 1);
+					net_create_game_type = get_network_session_criteria(net_create_session, 2);
+					net_create_collision = get_network_session_criteria(net_create_session, 3);
+					net_create_laps = get_network_session_criteria(net_create_session, 4);
 				}
 				break;
 		}
-		func_493120();
+		destroy_network_race_search();
 		switch (net_create_module)
 		{
 			case UI_MODULE_NET_QUICK_MATCH:
@@ -245,7 +245,7 @@ void net_create_screen_notify_function(UI_OBJECT *obj, int arg)
 					ui_module_type_names[net_create_module]);
 				break;
 		}
-		net_create_role = func_492a30();
+		net_create_role = get_network_connection_type();
 		for (i = 1; i < NUM_NET_CREATE_BUTTONS; i++)
 		{
 			if (net_create_role == 2)
@@ -516,31 +516,31 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 			switch (net_create_module)
 			{
 				case UI_MODULE_NET_CREATE:
-					net_create_session = func_431c70();
-					func_431d40(net_create_session, net_create_public_slots);
-					func_431d60(net_create_session, net_create_private_slots);
-					func_431d20(net_create_session, 0, track_id);
-					func_431d20(net_create_session, 1, car_group);
-					func_431d20(net_create_session, 2, -1);
-					func_431d20(net_create_session, 3, net_create_collision);
-					func_431d20(net_create_session, 4, net_create_laps);
-					func_431d20(net_create_session, 5, 0);
-					func_431d20(net_create_session, 6, 0);
-					func_431d20(net_create_session, 7, 0);
-					func_431d20(net_create_session, 8, 0);
-					func_431d20(net_create_session, 9, 0);
-					func_431db0(net_create_session, L"FR3 Session");
+					net_create_session = create_network_session();
+					set_network_session_open_slots(net_create_session, net_create_public_slots);
+					set_network_session_open_private_slots(net_create_session, net_create_private_slots);
+					set_network_session_criteria(net_create_session, 0, track_id);
+					set_network_session_criteria(net_create_session, 1, car_group);
+					set_network_session_criteria(net_create_session, 2, -1);
+					set_network_session_criteria(net_create_session, 3, net_create_collision);
+					set_network_session_criteria(net_create_session, 4, net_create_laps);
+					set_network_session_criteria(net_create_session, 5, 0);
+					set_network_session_criteria(net_create_session, 6, 0);
+					set_network_session_criteria(net_create_session, 7, 0);
+					set_network_session_criteria(net_create_session, 8, 0);
+					set_network_session_criteria(net_create_session, 9, 0);
+					set_network_session_name(net_create_session, L"FR3 Session");
 					char_to_wchar(name, func_414550());
-					func_431db0(net_create_session, name);
-					func_4929e0(net_create_session);
-					func_493190();
-					if (!func_4307c0(net_create_session))
+					set_network_session_name(net_create_session, name);
+					set_network_race_session(net_create_session);
+					host_network_race_session();
+					if (!host_network_session(net_create_session))
 					{
 #line 1107 "\fr3\source\ui\ui_scrns\ui_ntcre.c"
 						set_error_location(__FILE__, __LINE__, 0);
 						error_printf("Unable to start network server session");
 					}
-					func_491b30();
+					start_network_race();
 					add_ui_data_item_int(get_ui_data_output_ptr(), 0x2b, 0);
 					net_create_state = NET_CREATE_STATE_STARTING;
 					net_create_finished = 0;
@@ -551,9 +551,9 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 					break;
 				case UI_MODULE_NET_QUICK_MATCH:
 				case UI_MODULE_NET_SEARCH:
-					net_create_search = func_433d60(get_game_memory_pool(0x17));
+					net_create_search = create_network_session_search(get_game_memory_pool(0x17));
 					net_create_count = 0;
-					func_433e80(net_create_search);
+					start_network_session_search(net_create_search);
 					net_create_state = NET_CREATE_STATE_SEARCHING;
 					net_create_finished = 0;
 					net_create_no_games = 0;
@@ -562,20 +562,20 @@ void net_create_select_function(UI_OBJECT *obj, int arg)
 					ui_select_sound_effect = 0;
 					break;
 				case UI_MODULE_NET_ALTER_SETTINGS:
-					net_create_role = func_492a30();
+					net_create_role = get_network_connection_type();
 					if (net_create_role == 1)
 					{
 						int changed;
 
-						net_create_session = func_4929f0();
+						net_create_session = get_network_race_session();
 						changed = 0;
-						if (func_431d10(net_create_session, 0) != track_id || func_431d10(net_create_session, 1) != car_group)
+						if (get_network_session_criteria(net_create_session, 0) != track_id || get_network_session_criteria(net_create_session, 1) != car_group)
 							changed = 1;
-						func_431d20(net_create_session, 0, track_id);
-						func_431d20(net_create_session, 1, car_group);
-						func_431d20(net_create_session, 2, net_create_game_type);
-						func_431d20(net_create_session, 3, net_create_collision);
-						func_431d20(net_create_session, 4, net_create_laps);
+						set_network_session_criteria(net_create_session, 0, track_id);
+						set_network_session_criteria(net_create_session, 1, car_group);
+						set_network_session_criteria(net_create_session, 2, net_create_game_type);
+						set_network_session_criteria(net_create_session, 3, net_create_collision);
+						set_network_session_criteria(net_create_session, 4, net_create_laps);
 						add_ui_data_item_int(get_ui_data_output_ptr(), 0x2b, changed);
 					}
 					set_game_flow_ui_module_state(2);
@@ -597,26 +597,26 @@ void net_create_screen_draw_function(UI_OBJECT *obj, int arg)
 	switch (net_create_state)
 	{
 		case NET_CREATE_STATE_STARTING:
-			if (func_430980() == 5)
+			if (get_network_state() == 5)
 			{
 				net_create_finished = 1;
 				net_create_state = NET_CREATE_STATE_IDLE;
 			}
 			break;
 		case NET_CREATE_STATE_SEARCHING:
-			if (func_433f30(net_create_search) == 5)
+			if (get_network_session_search_state(net_create_search) == 5)
 			{
-				net_create_count = func_433f40(net_create_search);
+				net_create_count = get_network_session_search_number_of_sessions(net_create_search);
 				net_create_state = NET_CREATE_STATE_SEARCHED;
 				if (net_create_count)
 				{
 					net_create_finished = 1;
-					func_492a00(net_create_search);
+					set_network_race_search(net_create_search);
 					if (net_create_module == UI_MODULE_NET_QUICK_MATCH)
 					{
-						func_4929e0(func_433f90(net_create_search));
-						func_493160(0);
-						func_491b30();
+						set_network_race_session(get_network_session_search_first_session(net_create_search));
+						join_network_race_session(0);
+						start_network_race();
 					}
 				}
 				else
@@ -644,7 +644,7 @@ void net_create_no_games_function(UI_OBJECT *obj, int arg)
 {
 	fn_get_ui_object_item_number[obj->type](obj);
 	deactivate_a_popup_box();
-	func_433e10(get_game_memory_pool(0x17), net_create_search);
+	destroy_network_session_search(get_game_memory_pool(0x17), net_create_search);
 	set_game_flow_ui_module_state(1);
 }
 

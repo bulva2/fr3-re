@@ -46,9 +46,9 @@ extern int get_number_of_standings(void);
 extern int get_standing_position(int index);
 extern float get_standing_time(int index);
 extern wchar_t *get_standing_name(int index);
-extern int func_49c630(void);
-extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
-extern RACE_RESULTS *func_49c7d0(void);
+extern int get_gameflow_ford_racing_type(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
+extern RACE_RESULTS *get_gameflow_race_results_ptr(void);
 extern RGB_COLOUR ui_difficulty_level_colour[];
 extern int get_game_skill_level(void);												/* difficulty level */
 extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
@@ -119,8 +119,8 @@ void race_results_notify_function(UI_OBJECT *obj, int arg)
 		RACE_RESULTS *results;
 
 		race_results_stage = 0;
-		results = func_49c7d0();
-		mode = func_49c610();
+		results = get_gameflow_race_results_ptr();
+		mode = get_gameflow_gameflow_type();
 		icon = get_ui_object(race_results_screen, L"MENUBAR_ICON");
 		fn_set_ui_object_texture_graphic[icon->type](icon, get_enter_graphic());
 		set_ui_selected_object(race_results_button1);
@@ -131,13 +131,13 @@ void race_results_notify_function(UI_OBJECT *obj, int arg)
 			show_race_results_list();
 		ui_object_destroy_list_items(race_results_list_box_1);
 		ui_object_destroy_list_items(race_results_list_box_2);
-		game_type = func_49c5a0();
+		game_type = get_gameflow_gameplay_type();
 		if (mode == 1)
 			gameplay_data = get_database_gameplay_data(game_type_names[game_type]);
-		else if (mode == 2 && func_49c630() == 2)
+		else if (mode == 2 && get_gameflow_ford_racing_type() == 2)
 			gameplay_data = get_database_gameplay_data(game_type_names[game_type]);
 		else
-			gameplay_data = (DATABASE_GAMEPLAY *)(func_49c750() + 1);
+			gameplay_data = (DATABASE_GAMEPLAY *)(get_gameflow_current_mode_element() + 1);
 		safe_sprintf(filename, sizeof(filename), "GRAPHICS\\GAME\\COMMON\\MODEICON\\%s.PSD", gameplay_data->icon_filename);
 		{
 			int graphic_enum = get_texture_graphic_enum_from_filename(filename);
@@ -151,7 +151,7 @@ void race_results_notify_function(UI_OBJECT *obj, int arg)
 			case 2:
 				if (results->race_completed[0])
 				{
-					if (func_49c630() == 1)
+					if (get_gameflow_ford_racing_type() == 1)
 					{
 						safe_wcscpy(text, RACE_RESULTS_TEXT_LENGTH, L"");
 						add_position_string(text, results->positions[0]);
@@ -235,11 +235,11 @@ void race_results_select_function(UI_OBJECT *obj, int arg)
 
 		case 0:
 			show_race_results_list();
-			mode = func_49c610();
-			session_type = func_49c630();
+			mode = get_gameflow_gameflow_type();
+			session_type = get_gameflow_ford_racing_type();
 			if (mode == 6 || mode == 1 || mode == 2)
 			{
-				if (func_49c7d0()->player_won)
+				if (get_gameflow_race_results_ptr()->player_won)
 					play_application_direct_speech(SPEECH_EVENT_TYPE_END_OF_RACE_YOU_WIN);
 				else if (session_type != 1)
 					play_application_direct_speech(SPEECH_EVENT_TYPE_END_OF_RACE_YOU_LOSE);
@@ -264,7 +264,7 @@ void update_race_results_standings(void)
 		return;
 	ui_object_destroy_list_items(race_results_list_box_1);
 	ui_object_destroy_list_items(race_results_list_box_2);
-	results = func_49c7d0();
+	results = get_gameflow_race_results_ptr();
 	if (results->player_won)
 		fn_set_ui_object_text[race_results_button1->type](race_results_button1, get_text(0x216));
 	else
@@ -299,10 +299,10 @@ void update_race_results_standings(void)
 void game_mode_race_results(void)
 {
 	wchar_t text[64];
-	int mode = func_49c610();
-	int game_type = func_49c5a0();
-	int session_type = func_49c630();
-	RACE_RESULTS *results = func_49c7d0();
+	int mode = get_gameflow_gameflow_type();
+	int game_type = get_gameflow_gameplay_type();
+	int session_type = get_gameflow_ford_racing_type();
+	RACE_RESULTS *results = get_gameflow_race_results_ptr();
 	int i;
 	float best_lap_time;
 	float position;

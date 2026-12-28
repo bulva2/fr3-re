@@ -183,7 +183,7 @@ extern int close_requested;
 extern D3D_OBJECT *(__stdcall *Direct3DCreate9_function)(int version);
 
 extern int call_in_main_thread(int (*function)(LPARAM arg), LPARAM arg);
-extern void func_417000(void);
+extern void initialise_screens(void);
 extern void clear_psd_layers(void);
 extern void read_d3d_capabilities(void);
 extern void check_d3d_formats(void);
@@ -195,9 +195,9 @@ extern void func_414b60(void);
 extern void func_414f20(void);
 extern void func_415e80(int a);
 extern void func_415eb0(int a);
-extern void func_418050(RGB_COLOUR colour);
-extern void func_418a30(void);
-extern void func_418a80(void);
+extern void clear_render_target(RGB_COLOUR colour);
+extern void release_render_target_screens(void);
+extern void restore_render_target_screens(void);
 extern void initialise_d3d_state(void);
 extern void initialise_vertex_shaders(void);
 extern void set_ui_viewport(float x1, float y1, float x2, float y2);
@@ -271,7 +271,7 @@ int initialise_dirdraw(int a)
 	memset(&d3d, 0, sizeof(d3d));
 	initialise_graphics_colours();
 	add_shutdown_function(shutdown_dirdraw);
-	func_417000();
+	initialise_screens();
 	clear_psd_layers();
 	if (!initialise_direct3d(a))
 		return 0;
@@ -784,14 +784,14 @@ void release_screen_surfaces(void)
 		release_d3d_surface((struct D3D_TEXTURE *)d3d.front_buffer);
 		d3d.front_buffer = 0;
 	}
-	func_418a30();
+	release_render_target_screens();
 	call_device_functions(1);
 }
 
 // FUNCTION: 0x412fe0
 void restore_screen_surfaces(void)
 {
-	func_418a80();
+	restore_render_target_screens();
 	get_screen_surfaces();
 	call_device_functions(0);
 	if (recreate_render_target)
@@ -1078,7 +1078,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 	check_d3d_formats();
 	set_gamma_ramp();
 	get_screen_surfaces();
-	func_418050(sys_col_black);
+	clear_render_target(sys_col_black);
 	if (d3d.number_of_bits > 16 && d3d.colour_write)
 	{
 		switch (func_4144f0())

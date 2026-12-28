@@ -3,7 +3,7 @@
 #include <list.h>
 
 // FUNCTION: 0x42f020
-void func_42f020(LIST *list)
+void initialise_list(LIST *list)
 {
 	list->count = 0;
 	list->first = 0;
@@ -11,7 +11,7 @@ void func_42f020(LIST *list)
 }
 
 // FUNCTION: 0x42f040
-void func_42f040(LIST_NODE *node, void *data)
+void initialise_list_node(LIST_NODE *node, void *data)
 {
 	node->data = data;
 	node->next = 0;
@@ -20,25 +20,25 @@ void func_42f040(LIST_NODE *node, void *data)
 }
 
 // FUNCTION: 0x42f060
-void *func_42f060(LIST_NODE *node)
+void *get_list_node_data(LIST_NODE *node)
 {
 	return node->data;
 }
 
 // FUNCTION: 0x42f070
-int func_42f070(LIST *list)
+int get_list_count(LIST *list)
 {
 	return list->count;
 }
 
 // FUNCTION: 0x42f080
-LIST *func_42f080(LIST_NODE *node)
+LIST *get_list_node_list(LIST_NODE *node)
 {
 	return node->list;
 }
 
 // FUNCTION: 0x42f090
-void func_42f090(LIST *list, LIST_NODE *node, LIST_NODE *after)
+void insert_list_node(LIST *list, LIST_NODE *node, LIST_NODE *after)
 {
 	list->count++;
 	node->list = list;
@@ -65,7 +65,7 @@ void func_42f090(LIST *list, LIST_NODE *node, LIST_NODE *after)
 }
 
 // FUNCTION: 0x42f0d0
-void func_42f0d0(LIST *list, LIST_NODE *node)
+void remove_list_node(LIST *list, LIST_NODE *node)
 {
 	list->count--;
 	if (node->prev)
@@ -82,25 +82,25 @@ void func_42f0d0(LIST *list, LIST_NODE *node)
 }
 
 // FUNCTION: 0x42f120
-LIST_NODE *func_42f120(LIST *list)
+LIST_NODE *get_list_first_node(LIST *list)
 {
 	return list->first;
 }
 
 // FUNCTION: 0x42f130
-LIST_NODE *func_42f130(LIST_NODE *node)
+LIST_NODE *get_list_next_node(LIST_NODE *node)
 {
 	return node->next;
 }
 
 // FUNCTION: 0x42f140
-LIST_NODE *func_42f140(LIST_NODE *node)
+LIST_NODE *get_list_previous_node(LIST_NODE *node)
 {
 	return node->prev;
 }
 
 // FUNCTION: 0x42f150
-LIST_NODE *func_42f150(LIST *list)
+LIST_NODE *get_list_last_node(LIST *list)
 {
 	return list->last;
 }

@@ -58,10 +58,10 @@ extern void set_gameflow_new_render_set_type(int x);
 extern void set_gameflow_gameflow_type(int x);
 extern void reset_gameloop(void);
 extern void func_499e50(void);
-extern int func_49c5c0(void);
-extern int func_49c630(void);
-extern RACE_SETUP *func_49c500(void);
-extern LINKED_LIST_ELEMENT *func_49c750(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_ford_racing_type(void);
+extern RACE_SETUP *get_gameflow_next_race_setup(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
 extern void set_disable_all_physics_flag(int a);
 extern void func_4ebca0(ENTITY *session, int a, int b);
 extern void func_4eb840(ENTITY *session);
@@ -69,12 +69,12 @@ extern void func_4ecc80(void);
 extern void set_show_static_wheels_flag(int a);
 extern void func_4e0ca0(ENTITY *car);
 extern void func_4e0cf0(ENTITY *car);
-extern void func_493020(void);
-extern void func_525d60(RACE_SETUP *setup, char *track_name);
-extern void func_525d70(RACE_SETUP *setup, int game_type);
-extern void func_525d90(RACE_SETUP *setup, int laps);
-extern void func_525f20(RACE_SETUP *setup, char *car_name, int a, int b, int c);
-extern void func_5265d0(RACE_SETUP *setup, int ai_drivers, int a);
+extern void toggle_network_race_paused(void);
+extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
+extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int game_type);
+extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int laps);
+extern void add_race_setup_participant(RACE_SETUP *setup, char *car_name, int a, int b, int c);
+extern void add_race_setup_opponents(RACE_SETUP *setup, int ai_drivers, int a);
 extern void give_cars_to_players(void);
 extern int get_replay_state(void);
 extern void set_time_acceleration(float time_accel);
@@ -112,11 +112,11 @@ void start_race_intro(void)
 {
 	ENTITY *session = get_session_entity();
 
-	if (func_49c5c0() > 0)
+	if (get_gameflow_number_of_players() > 0)
 	{
 		if (get_replay_state() == 1)
 		{
-			func_49c670(6);
+			set_gameflow_race_state(6);
 			((SESSION_ENTITY *)session->data)->race_started = 0;
 			func_4ebca0(session, 1, 0);
 			set_active_director(session, 0, 0);
@@ -124,7 +124,7 @@ void start_race_intro(void)
 		else
 		{
 			start_intro_camera_sequences(session);
-			func_49c670(6);
+			set_gameflow_race_state(6);
 			((SESSION_ENTITY *)session->data)->race_started = 0;
 			play_application_speech_current_gamemode_intro();
 		}
@@ -132,7 +132,7 @@ void start_race_intro(void)
 	}
 	else
 	{
-		func_49c670(3);
+		set_gameflow_race_state(3);
 		set_disable_all_physics_flag(1);
 	}
 }
@@ -154,7 +154,7 @@ void end_race_intro(void)
 void start_race_outro(void)
 {
 	update_gameflow_current_stage(0x10, eUI_MODULE_INVALID, 2);
-	func_49c670(1);
+	set_gameflow_race_state(1);
 	set_volume_balancing_mode(3);
 	start_frontend_music();
 }
@@ -176,7 +176,7 @@ void gameflow_pause_race_with_ev(EVENT *ev)
 {
 	int player_index = ev->player_index;
 
-	if (func_49c610() == 6)
+	if (get_gameflow_gameflow_type() == 6)
 		gameflow_pause_network_race(1);
 	else
 		gameflow_pause_race(player_index);
@@ -209,7 +209,7 @@ void gameflow_pause_race(int player_index)
 	pause_all_sound_groups();
 	update_sound_system();
 	set_linked_list_system_allowed_to_traverse_flag(1);
-	number_of_players = func_49c5c0();
+	number_of_players = get_gameflow_number_of_players();
 	for (loop = 0; loop < number_of_players; loop++)
 		func_4984f0(loop, 0);
 	((SESSION_ENTITY *)session->data)->data_50 = 1;
@@ -225,11 +225,11 @@ void gameflow_unpause_race_for_exit(void)
 
 	if (!paused)
 		return;
-	if (func_49c610() == 6)
+	if (get_gameflow_gameflow_type() == 6)
 		gameflow_unpause_network_race();
 	else
 		gameflow_unpause_local_race();
-	number_of_players = func_49c5c0();
+	number_of_players = get_gameflow_number_of_players();
 	for (loop = 0; loop < number_of_players; loop++)
 		func_4984f0(loop, 1);
 }
@@ -242,7 +242,7 @@ void gameflow_unpause_race(void)
 
 	if (!paused)
 		return;
-	if (func_49c610() == 6)
+	if (get_gameflow_gameflow_type() == 6)
 		gameflow_unpause_network_race();
 	else
 		gameflow_unpause_local_race();
@@ -266,8 +266,8 @@ void gameflow_unpause_local_race(void)
 // FUNCTION: 0x49f110
 void gameflow_restart_race(void)
 {
-	if (func_49c610() == 2 && func_49c630() == 3)
-		func_49c5a0();
+	if (get_gameflow_gameflow_type() == 2 && get_gameflow_ford_racing_type() == 3)
+		get_gameflow_gameplay_type();
 	pop_to_stop_events();
 	update_gameflow_current_stage(0x14, eUI_MODULE_INVALID, 2);
 }
@@ -279,7 +279,7 @@ void gameflow_end_race(void)
 	ENTITY *director;
 	int player_index;
 
-	if (func_49c660() == 6)
+	if (get_gameflow_race_state() == 6)
 	{
 		if (((SESSION_ENTITY *)session->data)->race_timer >= END_OF_INTRO_TIME)
 			end_race_intro();
@@ -321,7 +321,7 @@ void gameflow_pause_network_race(int local)
 		if (!paused)
 		{
 			func_4e0ca0(car);
-			func_493020();
+			toggle_network_race_paused();
 			update_gameflow_current_stage(0x18, UI_MODULE_PAUSE_OPTIONS_PLAYER_1, 2);
 			if (local)
 				set_gameflow_new_render_set_type(3);
@@ -362,13 +362,13 @@ void gameflow_unpause_network_race(void)
 	set_gameflow_new_render_set_type(6);
 	update_gameflow_current_stage(0xf, eUI_MODULE_INVALID, 2);
 	func_4e0cf0(car);
-	func_493020();
+	toggle_network_race_paused();
 }
 
 // FUNCTION: 0x49f3b0
 int get_max_ai_drivers_for_race(void)
 {
-	return MAX_DRIVERS_IN_RACE - func_49c500()->number_of_players;
+	return MAX_DRIVERS_IN_RACE - get_gameflow_next_race_setup()->number_of_players;
 }
 
 // FUNCTION: 0x49f3d0
@@ -377,12 +377,12 @@ void get_min_max_ai_drivers_for_race(int *minimum, int *maximum)
 	int max_ai_drivers = get_max_ai_drivers_for_race();
 	int max_cars;
 	int min_cars;
-	DATABASE_GAMEPLAY *gameplay = (DATABASE_GAMEPLAY *)(func_49c750() + 1);
+	DATABASE_GAMEPLAY *gameplay = (DATABASE_GAMEPLAY *)(get_gameflow_current_mode_element() + 1);
 	int number_of_players;
 
 	min_cars = gameplay->min_cars;
 	max_cars = gameplay->max_cars;
-	number_of_players = func_49c610() == 3 ? 2 : 1;
+	number_of_players = get_gameflow_gameflow_type() == 3 ? 2 : 1;
 	*minimum = min_cars - number_of_players;
 	*maximum = MIN(max_ai_drivers, max_cars - number_of_players);
 }
@@ -401,7 +401,7 @@ void clamp_race_options(int *ai_drivers, int *laps, int game_type)
 	max_ai_drivers = get_max_ai_drivers_for_race();
 	min_cars = gameplay->min_cars;
 	max_cars = gameplay->max_cars;
-	number_of_players = func_49c610() == 3 ? 2 : 1;
+	number_of_players = get_gameflow_gameflow_type() == 3 ? 2 : 1;
 	minimum = min_cars - number_of_players;
 	maximum = max_cars - number_of_players;
 	maximum = MIN(max_ai_drivers, maximum);
@@ -412,16 +412,16 @@ void clamp_race_options(int *ai_drivers, int *laps, int game_type)
 // FUNCTION: 0x49f4c0
 void start_quick_race(char *track_name, char *car_name, int game_type)
 {
-	RACE_SETUP *setup = func_49c500();
+	RACE_SETUP *setup = get_gameflow_next_race_setup();
 	int laps = 3;
 	int ai_drivers = 5;
 
 	clamp_race_options(&ai_drivers, &laps, game_type);
-	func_525d60(setup, track_name);
-	func_525d70(setup, game_type);
-	func_525d90(setup, laps);
-	func_525f20(setup, car_name, 5, 0, 0);
-	func_5265d0(setup, ai_drivers, 1);
+	set_race_setup_track_name(setup, track_name);
+	set_race_setup_gameplay_type(setup, game_type);
+	set_race_setup_number_of_laps(setup, laps);
+	add_race_setup_participant(setup, car_name, 5, 0, 0);
+	add_race_setup_opponents(setup, ai_drivers, 1);
 	if (get_current_driver_profile_index() == -1)
 		set_current_driver_profile_index(0);
 	update_gameflow_current_stage(0xd, eUI_MODULE_INVALID, 2);

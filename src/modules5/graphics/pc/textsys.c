@@ -19,14 +19,14 @@ struct D3D_OBJECT
 };
 
 extern void initialise_pixel_formats(void);
-extern void *func_417f90(void);
+extern void *get_active_screen(void);
 extern void *create_texture_map(int a, int b, int c, int d, int e, int f);
-extern void func_417f70(void *p);
-extern int func_417dc0(void *p, int flag);
-extern int func_417fa0(void *p);
-extern char *func_417fb0(void *p);
-extern int func_417d80(void *p);
-extern void func_417f10(void *p, int flag);
+extern void set_active_screen(void *p);
+extern int lock_screen(void *p, int flag);
+extern int get_screen_pitch(void *p);
+extern char *get_screen_data(void *p);
+extern int get_screen_bytes_per_pixel(void *p);
+extern void unlock_screen(void *p, int flag);
 
 unsigned int data_639c30[256]; /* nothing reads it */
 int textsys_state_11;
@@ -75,44 +75,44 @@ int FUN_00423d60(void)
 			break;
 	}
 	initialise_pixel_formats();
-	context = func_417f90();
+	context = get_active_screen();
 	textsys_state_11 = (int)create_texture_map(8, 8, 1, 1, 0, 0);
 	*(unsigned char *)(textsys_state_11 + 0xb) &= 0x87;
-	func_417f70((void *)textsys_state_11);
-	if (func_417dc0((void *)textsys_state_11, 0))
+	set_active_screen((void *)textsys_state_11);
+	if (lock_screen((void *)textsys_state_11, 0))
 	{
-		char *pixels = func_417fb0((void *)textsys_state_11);
+		char *pixels = get_screen_data((void *)textsys_state_11);
 		int height;
 
-		stride = func_417fa0((void *)textsys_state_11);
-		height = func_417d80((void *)textsys_state_11) * 8;
+		stride = get_screen_pitch((void *)textsys_state_11);
+		height = get_screen_bytes_per_pixel((void *)textsys_state_11) * 8;
 
 		for (i = 0; i < 8; i++)
 		{
 			memset(pixels, 0xff, height);
 			pixels += stride;
 		}
-		func_417f10((void *)textsys_state_11, 0);
+		unlock_screen((void *)textsys_state_11, 0);
 	}
 	textsys_state_10 = (int)create_texture_map(8, 8, 1, 1, 0, 0);
 	*(unsigned char *)(textsys_state_10 + 0xb) &= 0x87;
-	func_417f70((void *)textsys_state_10);
-	if (func_417dc0((void *)textsys_state_10, 0))
+	set_active_screen((void *)textsys_state_10);
+	if (lock_screen((void *)textsys_state_10, 0))
 	{
-		char *pixels2 = func_417fb0((void *)textsys_state_10);
+		char *pixels2 = get_screen_data((void *)textsys_state_10);
 		int height2;
 
-		stride2 = func_417fa0((void *)textsys_state_10);
-		height2 = func_417d80((void *)textsys_state_10) * 8;
+		stride2 = get_screen_pitch((void *)textsys_state_10);
+		height2 = get_screen_bytes_per_pixel((void *)textsys_state_10) * 8;
 
 		for (i = 0; i < 8; i++)
 		{
 			memset(pixels2, 0, height2);
 			pixels2 += stride2;
 		}
-		func_417f10((void *)textsys_state_10, 0);
+		unlock_screen((void *)textsys_state_10, 0);
 	}
-	func_417f70(context);
+	set_active_screen(context);
 	return 1;
 }
 

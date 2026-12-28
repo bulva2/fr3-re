@@ -26,7 +26,7 @@
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
 #define WHEEL_OBJECTS(raw, loop) ((CAR_WHEEL_OBJECTS *)&(raw)->records[loop])
-#define TRACK_DATA() ((DATABASE_TRACK *)(func_49c790() + 0x20))	/* the element of the track's list, its data follows */
+#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
 
 /* a part of a model; known members only */
 typedef struct
@@ -101,7 +101,7 @@ ENTITY *create_ghost_entity(ENTITY *car_en, object_3d_id_number database_id)
 	int livery;
 
 	ghost_raw->lap_interpolant = -1.0f;
-	livery = FUN_0049c710(gameplay_get_car_player_id(car_en));
+	livery = get_gameflow_selected_player_livery(gameplay_get_car_player_id(car_en));
 	livery_id = get_object_3d_livery_id_from_name(*(int *)&body_data->database_id, car_livery_type_names[livery]);
 	if (validate_object_3d_id_number(livery_id))
 	{

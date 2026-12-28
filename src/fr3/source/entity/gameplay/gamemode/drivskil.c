@@ -45,14 +45,14 @@ typedef struct
 
 extern RGB_COLOUR hud_col_green;
 
-extern int func_49c5c0(void);
-extern int func_49c600(void);
-extern void func_49c820(int player, int won);
-extern void func_49c860(float time);
-extern void func_49c8e0(int number_hit);
-extern void func_49c8f0(int number_missed);
-extern void func_49c900(int number_passed);
-extern void func_49c910(int number_of_bonuses);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_number_of_gates(void);
+extern void set_gameflow_race_results_race_completed_flag(int player, int won);
+extern void set_gameflow_race_results_time_remaining(float time);
+extern void set_gameflow_race_results_number_of_gates_hit(int number_hit);
+extern void set_gameflow_race_results_number_of_gates_missed(int number_missed);
+extern void set_gameflow_race_results_number_of_gates_passed(int number_passed);
+extern void set_gameflow_race_results_number_of_bonuses(int number_of_bonuses);
 extern int get_game_skill_level(void);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
@@ -97,10 +97,10 @@ void initialise_driving_skills_gameplay(float unused1, float unused2)
 	int loop;
 
 	memset(&driving_skills_data, 0, sizeof(driving_skills_data));
-	driving_skills_data.number_of_players = func_49c5c0();
-	driving_skills_data.number_of_gates = func_49c600();
+	driving_skills_data.number_of_players = get_gameflow_number_of_players();
+	driving_skills_data.number_of_gates = get_gameflow_number_of_gates();
 	driving_skills_data.player_one = gameplay_get_player(0);
-	track_name = func_49c580();
+	track_name = get_gameflow_track_name();
 	car_group = ((CAR_ENTITY *)driving_skills_data.player_one->data)->data_208->data_158;
 	difficulty = get_game_skill_level();
 	driving_skills_data.time_multiplier = get_difficulty_multiplier(GAME_TYPE_DRIVING_SKILLS, difficulty, 1);
@@ -309,12 +309,12 @@ void add_driving_skills_bonus(void)
 void driving_skills_generate_results(void)
 {
 	gameplay_set_results(driving_skills_data.winner, driving_skills_data.number_of_players);
-	func_49c820(0, driving_skills_data.won);
-	func_49c860(driving_skills_data.time_remaining);
-	func_49c8e0(driving_skills_data.number_hit);
-	func_49c8f0(driving_skills_data.number_missed);
-	func_49c900(driving_skills_data.number_passed);
-	func_49c910(driving_skills_data.number_of_bonuses);
+	set_gameflow_race_results_race_completed_flag(0, driving_skills_data.won);
+	set_gameflow_race_results_time_remaining(driving_skills_data.time_remaining);
+	set_gameflow_race_results_number_of_gates_hit(driving_skills_data.number_hit);
+	set_gameflow_race_results_number_of_gates_missed(driving_skills_data.number_missed);
+	set_gameflow_race_results_number_of_gates_passed(driving_skills_data.number_passed);
+	set_gameflow_race_results_number_of_bonuses(driving_skills_data.number_of_bonuses);
 }
 
 // FUNCTION: 0x4f62b0

@@ -50,12 +50,12 @@ typedef struct
 
 extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
-extern int func_49c5c0(void);
-extern int func_49c5e0(void);
-extern void func_49c820(int player, int won);
-extern void func_49c840(int number_of_cars);
-extern void func_49c850(int number_of_cars_overtaken);
-extern void func_49c860(float time);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_number_of_cars(void);
+extern void set_gameflow_race_results_race_completed_flag(int player, int won);
+extern void set_gameflow_race_results_number_required(int number_of_cars);
+extern void set_gameflow_race_results_number_achieved(int number_of_cars_overtaken);
+extern void set_gameflow_race_results_time_remaining(float time);
 extern int get_game_skill_level(void);
 extern void func_4e0d40(ENTITY *car);
 extern float get_car_offset_from_centre_line(ENTITY *car);
@@ -103,7 +103,7 @@ void initialise_overtake_gameplay(void)
 
 	memset(&overtake_data, 0, sizeof(overtake_data));
 	session = get_session_entity();
-	track_name = func_49c580();
+	track_name = get_gameflow_track_name();
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 	car_group = ((CAR_ENTITY *)car->data)->data_208->data_154;
 	difficulty = ((SESSION_ENTITY *)session->data)->difficulty_level;
@@ -111,8 +111,8 @@ void initialise_overtake_gameplay(void)
 	overtake_data.start_spacing = get_overtake_start_spacing_tuning_value(track_name, car_group, difficulty);
 	overtake_data.inrace_spacing = get_overtake_inrace_spacing_tuning_value(track_name, car_group, difficulty);
 	overtake_data.number_of_cars_to_overtake = get_overtake_opponents_limits_tuning_value(track_name, car_group, difficulty);
-	overtake_data.number_of_players = func_49c5c0();
-	overtake_data.number_of_cars = func_49c5e0();
+	overtake_data.number_of_players = get_gameflow_number_of_players();
+	overtake_data.number_of_cars = get_gameflow_number_of_cars();
 	distance = 0.0f;
 	overtake_data.player_one = gameplay_get_player(0);
 	gameplay_park_all_ai_cars();
@@ -341,10 +341,10 @@ void overtake_reposition_car(ENTITY *car)
 void overtake_generate_results(void)
 {
 	gameplay_set_results(overtake_data.winner, overtake_data.number_of_players);
-	func_49c820(0, overtake_data.won);
-	func_49c840(overtake_data.number_of_cars_to_overtake);
-	func_49c850(overtake_data.number_of_cars_overtaken);
-	func_49c860(overtake_data.time_remaining);
+	set_gameflow_race_results_race_completed_flag(0, overtake_data.won);
+	set_gameflow_race_results_number_required(overtake_data.number_of_cars_to_overtake);
+	set_gameflow_race_results_number_achieved(overtake_data.number_of_cars_overtaken);
+	set_gameflow_race_results_time_remaining(overtake_data.time_remaining);
 }
 
 // FUNCTION: 0x4f3690

@@ -13,14 +13,14 @@
 #include <network.h>
 #include <ui_funcs.h>
 
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void func_4929e0(NETWORK_SESSION *session);
-extern void func_493160(int a);
-extern void func_491b30(void);
-extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *func_433fa0(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
-extern int func_431d10(NETWORK_SESSION *session, int index);
-extern wchar_t *func_431da0(NETWORK_SESSION *session);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
+extern void set_network_race_session(NETWORK_SESSION *session);
+extern void join_network_race_session(int a);
+extern void start_network_race(void);
+extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
+extern NETWORK_SESSION *get_network_session_search_next_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
+extern wchar_t *get_network_session_name(NETWORK_SESSION *session);
 extern void set_ui_selected_object(UI_OBJECT *obj);
 extern LINKED_LIST *get_track_database(void);
 extern RGB_COLOUR ui_text_colour;
@@ -94,13 +94,13 @@ void net_games_screen_notify_function(UI_OBJECT *obj, int arg)
 {
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	net_games_search = func_492a10();
+	net_games_search = get_network_race_search();
 	if (!net_games_search)
 	{
 		set_game_flow_ui_module_state(1);
 		return;
 	}
-	net_games_count = func_433f40(net_games_search);
+	net_games_count = get_network_session_search_number_of_sessions(net_games_search);
 	net_games_first_session = 0;
 	net_games_update_list();
 	fn_set_ui_object_drawable[net_games_up_arrow->type](net_games_up_arrow, 0);
@@ -161,9 +161,9 @@ void net_games_button_highlighted_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4ba500
 void net_games_select_function(UI_OBJECT *obj, int arg)
 {
-	func_4929e0(net_games_session);
-	func_493160(0);
-	func_491b30();
+	set_network_race_session(net_games_session);
+	join_network_race_session(0);
+	start_network_race();
 	set_game_flow_ui_module_state(2);
 }
 
@@ -175,13 +175,13 @@ void net_games_update_list(void)
 	int loop;
 	int count = net_games_first_session;
 
-	net_games_search = func_492a10();
+	net_games_search = get_network_race_search();
 	if (!net_games_search)
 		return;
-	session = func_433f90(net_games_search);
+	session = get_network_session_search_first_session(net_games_search);
 	while (count > 0)
 	{
-		session = func_433fa0(net_games_search, session);
+		session = get_network_session_search_next_session(net_games_search, session);
 		count--;
 	}
 	for (loop = 0; loop < NUM_NET_GAMES_BUTTONS; loop++)
@@ -190,7 +190,7 @@ void net_games_update_list(void)
 		{
 			fn_set_ui_object_font_type[net_games_button[loop]->type](net_games_button[loop], 2);
 			fn_set_ui_object_highlighted_font_type[net_games_button[loop]->type](net_games_button[loop], 2);
-			safe_swprintf(text, NET_GAMES_TEXT_LENGTH, L"%d: %s", loop + net_games_first_session + 1, func_431da0(session));
+			safe_swprintf(text, NET_GAMES_TEXT_LENGTH, L"%d: %s", loop + net_games_first_session + 1, get_network_session_name(session));
 			fn_set_ui_object_text[net_games_button[loop]->type](net_games_button[loop], text);
 			fn_set_ui_object_drawable[net_games_button[loop]->type](net_games_button[loop], 1);
 			if (loop == net_games_selected_button)
@@ -202,18 +202,18 @@ void net_games_update_list(void)
 				ui_object_destroy_list_items(net_games_info);
 				ui_object_destroy_list_items(net_games_info);
 				tracks = get_track_database();
-				track = (DATABASE_TRACK *)(get_linked_list_element_from_id(tracks, func_431d10(session, 0)) + 1);
-				car_group = func_431d10(session, 1);
+				track = (DATABASE_TRACK *)(get_linked_list_element_from_id(tracks, get_network_session_criteria(session, 0)) + 1);
+				car_group = get_network_session_criteria(session, 1);
 				safe_swprintf(text, NET_GAMES_TEXT_LENGTH, L"%s: %s", get_text(0x1d5), get_text(track->text_enum));
 				add_to_pop_up_list(text, net_games_info, 0, 0, 2, ui_text_colour);
 				safe_swprintf(text, NET_GAMES_TEXT_LENGTH, L"%s: %s", get_text(0x1d1), get_text(car_group_info[car_group].car_group_enum));
 				add_to_pop_up_list(text, net_games_info, 0, 0, 2, ui_text_colour);
-				safe_swprintf(text, NET_GAMES_TEXT_LENGTH, L"%s: %d    %s %d", get_text(0x157), func_431d10(session, 2),
-					get_text(0x379), func_431d10(session, 3));
+				safe_swprintf(text, NET_GAMES_TEXT_LENGTH, L"%s: %d    %s %d", get_text(0x157), get_network_session_criteria(session, 2),
+					get_text(0x379), get_network_session_criteria(session, 3));
 				add_to_pop_up_list(text, net_games_info, 0, 0, 2, ui_text_colour);
 				net_games_session = session;
 			}
-			session = func_433fa0(net_games_search, session);
+			session = get_network_session_search_next_session(net_games_search, session);
 		}
 		else
 			fn_set_ui_object_drawable[net_games_button[loop]->type](net_games_button[loop], 0);

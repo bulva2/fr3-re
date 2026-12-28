@@ -67,9 +67,9 @@ extern void *stop_any_sound(void *sound);
 extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void set_boost_stop_function(void (*function)(ENTITY *car));
 extern void set_boost_use_function(void (*function)(ENTITY *car));
-extern int func_49c5b0(void);
-extern int func_49c5c0(void);
-extern int func_49c5e0(void);
+extern int get_gameflow_number_of_laps(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_number_of_cars(void);
 extern int get_game_skill_level(void);
 extern void give_car_to_player(ENTITY *car);
 extern int calc_current_vertex(float interpolant, int vertex);
@@ -104,14 +104,14 @@ void initialise_raceline_gameplay(void)
 	CAR_SIZE *size;
 
 	memset(&raceline_data, 0, sizeof(raceline_data));
-	raceline_data.number_of_laps = func_49c5b0();
-	raceline_data.number_of_players = func_49c5c0();
-	raceline_data.number_of_cars = func_49c5e0();
+	raceline_data.number_of_laps = get_gameflow_number_of_laps();
+	raceline_data.number_of_players = get_gameflow_number_of_players();
+	raceline_data.number_of_cars = get_gameflow_number_of_cars();
 	set_track_racing_line_colour(hud_col_red);
 	((SESSION_ENTITY *)get_session_entity()->data)->data_54 = 1;
 	raceline_data.player_one = gameplay_get_player(0);
 	car_data = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208;
-	track = get_database_track_data(func_49c580());
+	track = get_database_track_data(get_gameflow_track_name());
 	raceline_data.target_time = get_target_lap_time(track, car_data->data_158, 3);
 	switch (get_game_skill_level())
 	{

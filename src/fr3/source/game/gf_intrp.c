@@ -155,14 +155,14 @@ extern void start_save(void);
 extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 extern void set_gameflow_gameflow_type(int gameflow_type);
 extern void set_gameflow_ford_racing_type(int ford_racing_type);
-extern void func_525d60(RACE_SETUP *setup, char *track_name);
-extern void func_525d70(RACE_SETUP *setup, int game_type);
-extern void func_525d90(RACE_SETUP *setup, int laps);
-extern void func_525da0(RACE_SETUP *setup);
-extern RACE_PARTICIPANT *func_525f20(RACE_SETUP *setup, char *car_name, int a, int b, int c);
-extern void func_526000(RACE_PARTICIPANT *participant, int car_livery_type);
-extern void func_5265d0(RACE_SETUP *setup, int ai_drivers, int opponent_car_type);
-extern void func_526c10(RACE_SETUP *setup, char *filename, int x);
+extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
+extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int game_type);
+extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int laps);
+extern void reset_race_setup(RACE_SETUP *setup);
+extern RACE_PARTICIPANT *add_race_setup_participant(RACE_SETUP *setup, char *car_name, int a, int b, int c);
+extern void set_race_participant_car_livery_type(RACE_PARTICIPANT *participant, int car_livery_type);
+extern void add_race_setup_opponents(RACE_SETUP *setup, int ai_drivers, int opponent_car_type);
+extern void load_race_setup_script(RACE_SETUP *setup, char *filename, int x);
 extern void set_competition_player_car(DATABASE_CAR *car);
 extern void set_competition_player_car_livery(int livery);
 extern int get_competition_setup_valid(void);
@@ -184,18 +184,18 @@ extern void set_hud_rear_view_mirror_state(int mirror_enabled);
 extern void set_hud_speed_units(int speed_units);
 extern void set_local_network_race_machine_car(int a, int b);
 extern void set_local_network_race_machine_state(int state);
-extern NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool);
-extern void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void func_433e20(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
-extern void func_491b30(void);
-extern void func_4929e0(NETWORK_SESSION *session);
-extern void func_492a00(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void func_492b50(void);
-extern void func_492d20(int a, int b, NETWORK_RACE_MACHINE *machine);
-extern void func_492e70(void);
-extern void func_493160(int a);
+extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
+extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
+extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
+extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
+extern void start_network_race(void);
+extern void set_network_race_session(NETWORK_SESSION *session);
+extern void set_network_race_search(NETWORK_SESSION_SEARCH *search);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
+extern void update_network_race_settings(void);
+extern void set_network_race_machine_car(int a, int b, NETWORK_RACE_MACHINE *machine);
+extern void send_invalidate_network_race_participants(void);
+extern void join_network_race_session(int a);
 
 static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr);
 static void interpret_ui_track_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr);
@@ -432,7 +432,7 @@ static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_p
 	int car_livery_type;
 	int data_item_index;
 
-	race_setup_ptr = func_49c500();
+	race_setup_ptr = get_gameflow_next_race_setup();
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -441,15 +441,15 @@ static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_p
 		{
 			case UI_OPTION_CAR_SELECT_PLAYER_1:
 				list_element = (LINKED_LIST_ELEMENT *)get_ui_data_item_int(ui_data_item);
-				FUN_0049c780(list_element, 0);
+				set_gameflow_current_car_element(list_element, 0);
 				car_data = (DATABASE_CAR *)(list_element + 1);
-				car_livery_type = FUN_0049c710(0);
+				car_livery_type = get_gameflow_selected_player_livery(0);
 				if (ui_data_output_ptr->ui_module_id == UI_MODULE_NET_CAR_SELECT)
 					set_local_network_race_machine_car(car_data->car_id, car_livery_type);
 				else
 				{
-					participant = func_525f20(race_setup_ptr, car_data->name, 5, 0, 0);
-					func_526000(participant, car_livery_type);
+					participant = add_race_setup_participant(race_setup_ptr, car_data->name, 5, 0, 0);
+					set_race_participant_car_livery_type(participant, car_livery_type);
 					if (ui_data_output_ptr->ui_module_id == UI_MODULE_COMPETITION_CAR_SELECT)
 					{
 						set_competition_player_car(car_data);
@@ -460,10 +460,10 @@ static void interpret_ui_car_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_p
 
 			case UI_OPTION_CAR_SELECT_PLAYER_2:
 				list_element = (LINKED_LIST_ELEMENT *)get_ui_data_item_int(ui_data_item);
-				FUN_0049c780(list_element, 1);
+				set_gameflow_current_car_element(list_element, 1);
 				car_data = (DATABASE_CAR *)(list_element + 1);
-				participant = func_525f20(race_setup_ptr, car_data->name, 5, 1, 1);
-				func_526000(participant, FUN_0049c710(1));
+				participant = add_race_setup_participant(race_setup_ptr, car_data->name, 5, 1, 1);
+				set_race_participant_car_livery_type(participant, get_gameflow_selected_player_livery(1));
 				break;
 
 			default:
@@ -483,7 +483,7 @@ static void interpret_ui_track_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 	DATABASE_TRACK *track_data;
 	int data_item_index;
 
-	race_setup_ptr = func_49c500();
+	race_setup_ptr = get_gameflow_next_race_setup();
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -492,9 +492,9 @@ static void interpret_ui_track_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 		{
 			case UI_OPTION_TRACK_SELECT:
 				list_element = (LINKED_LIST_ELEMENT *)get_ui_data_item_int(ui_data_item);
-				FUN_0049c7a0(list_element);
+				set_gameflow_current_track_element(list_element);
 				track_data = (DATABASE_TRACK *)(list_element + 1);
-				func_525d60(race_setup_ptr, track_data->name);
+				set_race_setup_track_name(race_setup_ptr, track_data->name);
 				break;
 
 			default:
@@ -524,16 +524,16 @@ static void interpret_ui_collection_mode_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 			case UI_OPTION_COLLECTION_MODE:
 			case UI_OPTION_MULTIPLAYER_MODE:
 				list_element = (LINKED_LIST_ELEMENT *)get_ui_data_item_int(ui_data_item);
-				FUN_0049c760(list_element);
+				set_gameflow_current_mode_element(list_element);
 				gameplay_data = (DATABASE_GAMEPLAY *)(list_element + 1);
 				for (game_type = 0; game_type < NUM_GAME_TYPES; game_type++)
 				{
 					if (!strcmp(game_type_names[game_type], gameplay_data->name))
 						break;
 				}
-				race_setup_ptr = func_49c500();
-				func_525da0(race_setup_ptr);
-				func_525d70(race_setup_ptr, game_type);
+				race_setup_ptr = get_gameflow_next_race_setup();
+				reset_race_setup(race_setup_ptr);
+				set_race_setup_gameplay_type(race_setup_ptr, game_type);
 				break;
 
 			default:
@@ -561,17 +561,17 @@ static void interpret_ui_challenge_series_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 		switch (ui_data_item->option_enum)
 		{
 			case UI_OPTION_CHALLENGE_THEME:
-				FUN_0049c740(get_ui_data_item_int(ui_data_item));
+				set_gameflow_current_theme_index(get_ui_data_item_int(ui_data_item));
 				break;
 
 			case UI_OPTION_CHALLENGE_SERIES:
 				list_element = (LINKED_LIST_ELEMENT *)get_ui_data_item_int(ui_data_item);
 				car_data = (DATABASE_CAR *)(list_element + 1);
-				FUN_0049c780(list_element, 0);
-				func_49c550();
-				race_setup_ptr = func_49c500();
+				set_gameflow_current_car_element(list_element, 0);
+				reset_gameflow_race_setups();
+				race_setup_ptr = get_gameflow_next_race_setup();
 				safe_sprintf(script_filename, sizeof(script_filename), "gameplay\\%s", car_data->challenge_filename);
-				func_526c10(race_setup_ptr, script_filename, 0);
+				load_race_setup_script(race_setup_ptr, script_filename, 0);
 				break;
 
 			default:
@@ -603,7 +603,7 @@ static void interpret_ui_competition_select_data(UI_DATA_OUTPUT_STRUCT *ui_data_
 				setup_valid = get_competition_setup_valid();
 				current_comp_id = -1;
 				more_stages = 0;
-				FUN_0049c7c0(data_value);
+				set_gameflow_current_competition_id(data_value);
 				if (setup_valid)
 				{
 					more_stages = competition_has_more_stages();
@@ -654,11 +654,11 @@ static void interpret_ui_end_of_round_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				break;
 
 			case UI_OPTION_ROUND_END_SAVE:
-				func_49c9e0(1);
+				set_gameflow_save_required(1);
 				break;
 
 			case UI_OPTION_ROUND_END_RESTART_COMPETITION:
-				func_49ca30(1);
+				set_gameflow_auto_save_required(1);
 				exit_race_to_frontend();
 				set_up_competition();
 				set_up_competition_race();
@@ -885,7 +885,7 @@ static void interpret_ui_instructions_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_skill_level())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_skill_level(data_value);
 				}
 				break;
@@ -909,7 +909,7 @@ static void interpret_ui_race_options_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 
 	number_of_opponents = 0;
 	opponent_car_type = 1;
-	race_setup_ptr = func_49c500();
+	race_setup_ptr = get_gameflow_next_race_setup();
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -921,7 +921,7 @@ static void interpret_ui_race_options_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				break;
 
 			case UI_OPTION_RACE_OPTION_NUMBER_OF_LAPS:
-				func_525d90(race_setup_ptr, get_ui_data_item_int(ui_data_item));
+				set_race_setup_number_of_laps(race_setup_ptr, get_ui_data_item_int(ui_data_item));
 				break;
 
 			case UI_OPTION_RACE_OPTION_NUMBER_OF_OPPONENTS:
@@ -940,7 +940,7 @@ static void interpret_ui_race_options_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				break;
 		}
 	}
-	func_5265d0(race_setup_ptr, number_of_opponents, opponent_car_type);
+	add_race_setup_opponents(race_setup_ptr, number_of_opponents, opponent_car_type);
 }
 
 // FUNCTION: 0x49d7d0
@@ -1291,7 +1291,7 @@ static void interpret_ui_options_audio_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 				volume = get_ui_data_item_float(ui_data_item);
 				if ((float)fabs(volume - get_driver_profile_volume(1)) > 0.001f)
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_volume(1, volume);
 				}
 				break;
@@ -1300,7 +1300,7 @@ static void interpret_ui_options_audio_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 				volume = get_ui_data_item_float(ui_data_item);
 				if ((float)fabs(volume - get_driver_profile_volume(VOLUME_OPTION_SPEECH)) > 0.001f)
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_volume(VOLUME_OPTION_SPEECH, volume);
 				}
 				break;
@@ -1309,7 +1309,7 @@ static void interpret_ui_options_audio_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 				volume = get_ui_data_item_float(ui_data_item);
 				if ((float)fabs(volume - get_driver_profile_volume(VOLUME_OPTION_SOUND_EFFECTS)) > 0.001f)
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_volume(VOLUME_OPTION_SOUND_EFFECTS, volume);
 				}
 				break;
@@ -1318,7 +1318,7 @@ static void interpret_ui_options_audio_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 				volume = get_ui_data_item_float(ui_data_item);
 				if ((float)fabs(volume - get_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND)) > 0.001f)
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_volume(VOLUME_OPTION_MUSIC_FRONTEND, volume);
 				}
 				break;
@@ -1327,23 +1327,23 @@ static void interpret_ui_options_audio_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_sound_output_type())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_sound_output_type(data_value);
 				}
 				break;
 
 			case UI_OPTION_SOUND_SOUNDTRACK:
 				if (get_ui_data_item_int(ui_data_item))
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 				break;
 
 			case UI_OPTION_SOUND_MUSIC_GROUP:
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_music_group_type())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_music_group_type(data_value);
-					if (func_49c960())
+					if (get_player_race_running())
 					{
 						start_ingame_music();
 						pause_music_track();
@@ -1355,7 +1355,7 @@ static void interpret_ui_options_audio_data(UI_DATA_OUTPUT_STRUCT *ui_data_outpu
 				volume = get_ui_data_item_float(ui_data_item);
 				if ((float)fabs(volume - get_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME)) > 0.001f)
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_volume(VOLUME_OPTION_MUSIC_INGAME, volume);
 				}
 				break;
@@ -1392,7 +1392,7 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_screen_mode())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_screen_mode(data_value);
 				}
 				break;
@@ -1401,10 +1401,10 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_speed_units())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_speed_units(data_value);
 				}
-				race_state = func_49c660();
+				race_state = get_gameflow_race_state();
 				if (race_state == RACE_STATE_TYPE_RUNNING || race_state == RACE_STATE_TYPE_WAITING_TO_START)
 					set_hud_speed_units(data_value);
 				break;
@@ -1413,7 +1413,7 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_track_map_enabled())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_track_map_enabled(data_value);
 				}
 				break;
@@ -1422,10 +1422,10 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_mirror_enabled())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_mirror_enabled(data_value);
 				}
-				race_state = func_49c660();
+				race_state = get_gameflow_race_state();
 				if (race_state == RACE_STATE_TYPE_RUNNING || race_state == RACE_STATE_TYPE_WAITING_TO_START)
 					set_hud_rear_view_mirror_state(data_value);
 				break;
@@ -1434,7 +1434,7 @@ static void interpret_ui_options_display_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_default_camera(0))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_default_camera(0, data_value);
 				}
 				break;
@@ -1465,7 +1465,7 @@ static void interpret_ui_options_game_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_skill_level())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_skill_level(data_value);
 				}
 				break;
@@ -1474,7 +1474,7 @@ static void interpret_ui_options_game_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_autosave_enabled())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_autosave_enabled(data_value);
 				}
 				break;
@@ -1483,7 +1483,7 @@ static void interpret_ui_options_game_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_driving_model())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_driving_model(data_value);
 				}
 				break;
@@ -1492,7 +1492,7 @@ static void interpret_ui_options_game_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_automatic_gearbox_enabled())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_automatic_gearbox_enabled(data_value);
 				}
 				break;
@@ -1501,7 +1501,7 @@ static void interpret_ui_options_game_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_traction_control_enabled())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_traction_control_enabled(data_value);
 				}
 				break;
@@ -1510,7 +1510,7 @@ static void interpret_ui_options_game_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_anti_lock_brakes_enabled())
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_anti_lock_brakes_enabled(data_value);
 				}
 				break;
@@ -1538,7 +1538,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 	int data_item_index;
 	GUID no_joystick;
 
-	player_index = func_49c9a0();
+	player_index = get_gameflow_controller_options_player_index();
 	show_settings = 0;
 	show_calibration = 0;
 	show_button_config = 0;
@@ -1557,7 +1557,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 					if (memcmp(joystick_guid, guid, sizeof(GUID)))
 					{
 						set_driver_profile_device_guid(player_index, joystick_guid);
-						func_49ca30(1);
+						set_gameflow_auto_save_required(1);
 					}
 					assign_joystick(player_index, joystick_guid);
 					set_driver_profile_controller_type(player_index, CONTROLLER_TYPE_JOYSTICK);
@@ -1568,7 +1568,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 					if (memcmp(&no_joystick, guid, sizeof(GUID)))
 					{
 						set_driver_profile_device_guid(player_index, &no_joystick);
-						func_49ca30(1);
+						set_gameflow_auto_save_required(1);
 					}
 					assign_joystick(player_index, 0);
 					set_driver_profile_controller_type(player_index, CONTROLLER_TYPE_KEYBOARD);
@@ -1594,7 +1594,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_controller_type(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_controller_type(player_index, data_value);
 					if (get_user_defined_mapping_index(player_index) == -1)
 					{
@@ -1629,7 +1629,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_controller_vibration(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_controller_vibration(player_index, data_value);
 				}
 				break;
@@ -1638,7 +1638,7 @@ static void interpret_ui_options_controls_data(UI_DATA_OUTPUT_STRUCT *ui_data_ou
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_pressure_sensitive_button_enabled(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_pressure_sensitive_button_enabled(player_index, data_value);
 				}
 				break;
@@ -1675,7 +1675,7 @@ static void interpret_ui_options_controls_player_data(UI_DATA_OUTPUT_STRUCT *ui_
 		switch (ui_data_item->option_enum)
 		{
 			case UI_OPTION_CONTROLLER_OPTIONS_PLAYER_INDEX:
-				FUN_0049c9b0(get_ui_data_item_int(ui_data_item));
+				set_gameflow_controller_options_player_index(get_ui_data_item_int(ui_data_item));
 				break;
 
 			default:
@@ -1697,7 +1697,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 	int data_item_index;
 
 	show_calibration_screen = 0;
-	player_index = func_49c9a0();
+	player_index = get_gameflow_controller_options_player_index();
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -1712,7 +1712,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_controller_vibration(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_controller_vibration(player_index, data_value);
 				}
 				break;
@@ -1721,7 +1721,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_pressure_sensitive_button_enabled(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_pressure_sensitive_button_enabled(player_index, data_value);
 				}
 				break;
@@ -1730,7 +1730,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_combine_pedal_axis(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_combine_pedal_axis(player_index, data_value);
 				}
 				break;
@@ -1742,7 +1742,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 					case CONTROLLER_TYPE_STEERING_WHEEL:
 						if (float_value != get_driver_profile_steering_wheel_deadzone(player_index))
 						{
-							func_49ca30(1);
+							set_gameflow_auto_save_required(1);
 							set_driver_profile_steering_wheel_deadzone(player_index, float_value);
 						}
 						break;
@@ -1751,7 +1751,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 					default:
 						if (float_value != get_driver_profile_joystick_deadzone(player_index))
 						{
-							func_49ca30(1);
+							set_gameflow_auto_save_required(1);
 							set_driver_profile_joystick_deadzone(player_index, float_value);
 						}
 						break;
@@ -1762,7 +1762,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 				data_value = get_ui_data_item_int(ui_data_item);
 				if (data_value != get_driver_profile_force_feedback_enabled(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_force_feedback_enabled(player_index, data_value);
 				}
 				break;
@@ -1771,7 +1771,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 				float_value = get_ui_data_item_float(ui_data_item);
 				if (float_value != get_driver_profile_force_feedback_strength(player_index))
 				{
-					func_49ca30(1);
+					set_gameflow_auto_save_required(1);
 					set_driver_profile_force_feedback_strength(player_index, float_value);
 				}
 				break;
@@ -1783,7 +1783,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 					case CONTROLLER_TYPE_STEERING_WHEEL:
 						if (float_value != get_driver_profile_steering_wheel_linearity(player_index))
 						{
-							func_49ca30(1);
+							set_gameflow_auto_save_required(1);
 							set_driver_profile_steering_wheel_linearity(player_index, float_value);
 						}
 						break;
@@ -1792,7 +1792,7 @@ static void interpret_ui_options_steering_wheel_data(UI_DATA_OUTPUT_STRUCT *ui_d
 					default:
 						if (float_value != get_driver_profile_joystick_linearity(player_index))
 						{
-							func_49ca30(1);
+							set_gameflow_auto_save_required(1);
 							set_driver_profile_joystick_linearity(player_index, float_value);
 						}
 						break;
@@ -1818,7 +1818,7 @@ static void interpret_ui_net_menu_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr
 	NETWORK_SESSION_SEARCH *search;
 	int data_item_index;
 
-	func_525da0(func_49c500());
+	reset_race_setup(get_gameflow_next_race_setup());
 	for (data_item_index = 0; data_item_index < ui_data_output_ptr->num_data_items; data_item_index++)
 	{
 		UI_DATA_STRUCT *ui_data_item = &ui_data_output_ptr->ui_data_array[data_item_index];
@@ -1838,13 +1838,13 @@ static void interpret_ui_net_menu_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_ptr
 			case UI_OPTION_NET_MENU_SEARCH:
 				if (get_ui_data_item_int(ui_data_item))
 				{
-					search = func_492a10();
+					search = get_network_race_search();
 					if (search)
 					{
-						func_433e20(get_game_memory_pool(MEMORY_POOL_GAME), search);
-						func_433e10(get_game_memory_pool(MEMORY_POOL_GAME), search);
+						reset_network_session_search(get_game_memory_pool(MEMORY_POOL_GAME), search);
+						destroy_network_session_search(get_game_memory_pool(MEMORY_POOL_GAME), search);
 					}
-					func_492a00(func_433d60(get_game_memory_pool(MEMORY_POOL_GAME)));
+					set_network_race_search(create_network_session_search(get_game_memory_pool(MEMORY_POOL_GAME)));
 					update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_OPTI_SEARCH_SETTINGS, MODULE_MOVE_TYPE_FORWARDS);
 				}
 				break;
@@ -1872,20 +1872,20 @@ static void interpret_ui_net_quick_match_data(UI_DATA_OUTPUT_STRUCT *ui_data_out
 		{
 			if (!get_ui_data_item_int(ui_data_item))
 			{
-				search = func_492a10();
+				search = get_network_race_search();
 				if (search)
 				{
-					func_433e20(get_game_memory_pool(MEMORY_POOL_GAME), search);
-					func_433e10(get_game_memory_pool(MEMORY_POOL_GAME), search);
+					reset_network_session_search(get_game_memory_pool(MEMORY_POOL_GAME), search);
+					destroy_network_session_search(get_game_memory_pool(MEMORY_POOL_GAME), search);
 				}
-				func_492a00(func_433d60(get_game_memory_pool(MEMORY_POOL_GAME)));
+				set_network_race_search(create_network_session_search(get_game_memory_pool(MEMORY_POOL_GAME)));
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_QUICK_SEARCH, MODULE_MOVE_TYPE_FORWARDS);
 			}
 			else
 			{
-				func_4929e0(func_433f90(func_492a10()));
-				func_493160(0);
-				func_491b30();
+				set_network_race_session(get_network_session_search_first_session(get_network_race_search()));
+				join_network_race_session(0);
+				start_network_race();
 				update_gameflow_current_stage(GAMEFLOW_STAGE_UI, UI_MODULE_NET_CONNECTING_TO_SERVER, MODULE_MOVE_TYPE_FORWARDS);
 			}
 		}
@@ -1906,16 +1906,16 @@ static void interpret_ui_net_settings_data(UI_DATA_OUTPUT_STRUCT *ui_data_output
 		switch (ui_data_item->option_enum)
 		{
 			case UI_OPTION_NET_SETTINGS_CHANGED:
-				if (func_492a30() == NETWORK_ROLE_SERVER)
+				if (get_network_connection_type() == NETWORK_ROLE_SERVER)
 				{
-					func_492b50();
+					update_network_race_settings();
 					data_value = get_ui_data_item_int(ui_data_item);
 					if (ui_data_output_ptr->ui_module_id == UI_MODULE_NET_ALTER_SETTINGS && data_value)
 					{
-						func_492e70();
-						machine = func_4934a0();
+						send_invalidate_network_race_participants();
+						machine = get_local_network_race_machine();
 						if (machine)
-							func_492d20(machine->x18, machine->x1c, machine);
+							set_network_race_machine_car(machine->x18, machine->x1c, machine);
 					}
 				}
 				break;
@@ -1952,12 +1952,12 @@ static void interpret_ui_net_lobby_data(UI_DATA_OUTPUT_STRUCT *ui_data_output_pt
 				break;
 
 			case UI_OPTION_NET_LOBBY_READY:
-				if (func_4934a0()->x18 != -1)
+				if (get_local_network_race_machine()->x18 != -1)
 				{
-					role = func_492a30();
+					role = get_network_connection_type();
 					if (role == NETWORK_ROLE_SERVER)
 					{
-						func_525d70(func_49c500(), 1);
+						set_race_setup_gameplay_type(get_gameflow_next_race_setup(), 1);
 						set_local_network_race_machine_state(3);
 					}
 					else if (role == NETWORK_ROLE_CLIENT)

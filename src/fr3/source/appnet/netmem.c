@@ -8,24 +8,24 @@
 #include <ent_data.h>
 #include <netgame.h>
 
-extern void func_492900(ENTITY *car, int x);
-extern void func_492c70(NETWORK_RACE_MACHINE *machine);
-extern void func_492d20(int a, int b, NETWORK_RACE_MACHINE *machine);
-extern void func_492db0(int x);
-extern NETWORK_SESSION *func_4929f0(void);
-extern void func_49c500(void);
+extern void set_network_car_active(ENTITY *car, int x);
+extern void set_network_race_machine_default_car(NETWORK_RACE_MACHINE *machine);
+extern void set_network_race_machine_car(int a, int b, NETWORK_RACE_MACHINE *machine);
+extern void send_local_network_race_participant(int x);
+extern NETWORK_SESSION *get_network_race_session(void);
+extern void get_gameflow_next_race_setup(void);
 
 int number_of_network_race_machines = 0;
 NETWORK_RACE_MACHINE *server_network_race_machine = 0;
 NETWORK_RACE_MACHINE *local_network_race_machine = 0;
 NETWORK_RACE_MACHINE *network_race_machines = 0;
 
-void func_493490(NETWORK_RACE_MACHINE *machine);
-void func_4934c0(NETWORK_RACE_MACHINE *machine);
-void func_4935c0(int id, int state);
+void set_local_network_race_machine(NETWORK_RACE_MACHINE *machine);
+void set_server_network_race_machine(NETWORK_RACE_MACHINE *machine);
+void set_network_race_machine_state(int id, int state);
 
 // FUNCTION: 0x493240
-void func_493240(void)
+void network_race_machines_stub_493240(void)
 {
 }
 
@@ -43,7 +43,7 @@ void clear_network_race_machine_flags(void)
 }
 
 // FUNCTION: 0x493270
-void func_493270(void)
+void network_race_machines_stub_493270(void)
 {
 }
 
@@ -63,7 +63,7 @@ NETWORK_RACE_MACHINE *add_network_race_machine(NETWORK_MACHINE *network_machine,
 	machine->machine = network_machine;
 	machine->x00 = server;
 	if (server)
-		func_4934c0(machine);
+		set_server_network_race_machine(machine);
 	machine->prev = 0;
 	machine->next = network_race_machines;
 	if (network_race_machines)
@@ -83,19 +83,19 @@ void remove_network_race_machine(NETWORK_RACE_MACHINE *machine)
 	if (machine == network_race_machines)
 		network_race_machines = machine->next;
 	if (machine == local_network_race_machine)
-		func_493490(0);
+		set_local_network_race_machine(0);
 	else if (local_network_race_machine && local_network_race_machine->state == 2)
 	{
 		ENTITY *car = machine->x4c;
 
 		if (car)
 		{
-			func_492900(car, 0);
+			set_network_car_active(car, 0);
 			((CAR_ENTITY *)car->data)->data_1f4 = -2;
 		}
 	}
 	if (machine == server_network_race_machine)
-		func_4934c0(0);
+		set_server_network_race_machine(0);
 	safe_free(get_game_memory_pool(0x17), machine);
 	number_of_network_race_machines--;
 }
@@ -108,7 +108,7 @@ void remove_all_network_race_machines(void)
 }
 
 // FUNCTION: 0x493400
-NETWORK_RACE_MACHINE *func_493400(int id)
+NETWORK_RACE_MACHINE *get_network_race_machine_from_id(int id)
 {
 	NETWORK_RACE_MACHINE *machine;
 
@@ -130,7 +130,7 @@ NETWORK_RACE_MACHINE *find_network_race_machine(NETWORK_MACHINE *network_machine
 }
 
 // FUNCTION: 0x493450
-NETWORK_RACE_MACHINE *func_493450(void)
+NETWORK_RACE_MACHINE *get_first_network_race_machine(void)
 {
 	return network_race_machines;
 }
@@ -151,27 +151,27 @@ int get_number_of_network_race_machines(void)
 }
 
 // FUNCTION: 0x493490
-void func_493490(NETWORK_RACE_MACHINE *machine)
+void set_local_network_race_machine(NETWORK_RACE_MACHINE *machine)
 {
 	local_network_race_machine = machine;
 	if (machine)
-		func_492c70(machine);
+		set_network_race_machine_default_car(machine);
 }
 
 // FUNCTION: 0x4934a0
-NETWORK_RACE_MACHINE *func_4934a0(void)
+NETWORK_RACE_MACHINE *get_local_network_race_machine(void)
 {
 	return local_network_race_machine;
 }
 
 // FUNCTION: 0x4934b0
-int func_4934b0(void)
+int get_local_network_race_machine_id(void)
 {
 	return local_network_race_machine->machine->id;
 }
 
 // FUNCTION: 0x4934c0
-void func_4934c0(NETWORK_RACE_MACHINE *machine)
+void set_server_network_race_machine(NETWORK_RACE_MACHINE *machine)
 {
 	server_network_race_machine = machine;
 }
@@ -189,18 +189,18 @@ void set_local_network_race_machine_state(int state)
 	{
 		int connection;
 
-		func_4935c0(local_network_race_machine->machine->id, state);
-		connection = func_492a30();
+		set_network_race_machine_state(local_network_race_machine->machine->id, state);
+		connection = get_network_connection_type();
 		switch (connection)
 		{
 			case NETWORK_CONNECTION_SERVER:
-				func_4924e0(0, 9, local_network_race_machine->machine->id, &state, sizeof(state));
+				send_network_race_message(0, 9, local_network_race_machine->machine->id, &state, sizeof(state));
 				break;
 			case NETWORK_CONNECTION_CLIENT:
 				{
-					NETWORK_MACHINE *server = func_431e10(func_4929f0());
+					NETWORK_MACHINE *server = get_network_session_server(get_network_race_session());
 
-					func_4924e0(server, 9, local_network_race_machine->machine->id, &state, sizeof(state));
+					send_network_race_message(server, 9, local_network_race_machine->machine->id, &state, sizeof(state));
 				}
 				break;
 			default:
@@ -215,7 +215,7 @@ void set_local_network_race_machine_state(int state)
 // FUNCTION: 0x4935b0
 int get_local_network_race_machine_state(void)
 {
-	NETWORK_RACE_MACHINE *machine = func_4934a0();
+	NETWORK_RACE_MACHINE *machine = get_local_network_race_machine();
 
 	if (machine)
 		return machine->state;
@@ -223,9 +223,9 @@ int get_local_network_race_machine_state(void)
 }
 
 // FUNCTION: 0x4935c0
-void func_4935c0(int id, int state)
+void set_network_race_machine_state(int id, int state)
 {
-	NETWORK_RACE_MACHINE *machine = func_493400(id);
+	NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(id);
 
 	machine->state = state;
 	if (state != 2)
@@ -234,7 +234,7 @@ void func_4935c0(int id, int state)
 
 		if (car)
 		{
-			func_492900(car, 0);
+			set_network_car_active(car, 0);
 			((CAR_ENTITY *)car->data)->data_1f4 = -2;
 		}
 	}
@@ -243,7 +243,7 @@ void func_4935c0(int id, int state)
 // FUNCTION: 0x4935f0
 int get_network_race_machine_state(int id)
 {
-	return func_493400(id)->state;
+	return get_network_race_machine_from_id(id)->state;
 }
 
 // FUNCTION: 0x493600
@@ -261,14 +261,14 @@ int all_network_race_clients_in_state(int state)
 }
 
 // FUNCTION: 0x493640
-void set_network_race_machine_x04(NETWORK_RACE_MACHINE *machine, int x)
+void set_network_race_machine_received(NETWORK_RACE_MACHINE *machine, int x)
 {
 	if (machine)
 		machine->x04 = x;
 }
 
 // FUNCTION: 0x493650
-int get_network_race_machine_x04(NETWORK_RACE_MACHINE *machine)
+int get_network_race_machine_received(NETWORK_RACE_MACHINE *machine)
 {
 	if (machine)
 		return machine->x04;
@@ -276,7 +276,7 @@ int get_network_race_machine_x04(NETWORK_RACE_MACHINE *machine)
 }
 
 // FUNCTION: 0x493660
-int func_493660(int *received)
+int get_network_race_clients_received(int *received)
 {
 	NETWORK_RACE_MACHINE *machine;
 	int ready = 0;
@@ -285,7 +285,7 @@ int func_493660(int *received)
 	for (machine = network_race_machines; machine; machine = machine->next)
 		if (!machine->x00)
 		{
-			if (get_network_race_machine_x04(machine))
+			if (get_network_race_machine_received(machine))
 				ready++;
 			if (machine->variables_received)
 				count++;
@@ -297,7 +297,7 @@ int func_493660(int *received)
 // FUNCTION: 0x4936b0
 int local_network_race_machine_in_state(int state)
 {
-	NETWORK_RACE_MACHINE *machine = func_4934a0();
+	NETWORK_RACE_MACHINE *machine = get_local_network_race_machine();
 
 	if (machine && state == machine->state)
 		return 1;
@@ -313,12 +313,12 @@ int server_network_race_machine_in_state(int state)
 // FUNCTION: 0x4936f0
 void set_local_network_race_machine_car(int a, int b)
 {
-	NETWORK_RACE_MACHINE *machine = func_4934a0();
+	NETWORK_RACE_MACHINE *machine = get_local_network_race_machine();
 
 	if (machine)
 	{
-		func_492d20(a, b, machine);
-		func_492db0(0);
+		set_network_race_machine_car(a, b, machine);
+		send_local_network_race_participant(0);
 	}
 }
 
@@ -327,7 +327,7 @@ void reset_network_race_machine_states(void)
 {
 	NETWORK_RACE_MACHINE *machine;
 
-	func_49c500();
+	get_gameflow_next_race_setup();
 	for (machine = network_race_machines; machine; machine = machine->next)
 	{
 		machine->x18 = -1;

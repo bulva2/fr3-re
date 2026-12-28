@@ -78,9 +78,9 @@ extern TRACK_DATA *do_not_use_externd_ai_track;
 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern char *func_49c580(void);						/* the race's track name */
-extern int func_49c5c0(void);
-extern int func_49c5e0(void);
+extern char *get_gameflow_track_name(void);						/* the race's track name */
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_number_of_cars(void);
 extern int get_replay_player_data_b4(int player);
 extern void set_replay_player_data_b4(int player, int value);
 extern float func_4e15a0(ENTITY *car);
@@ -145,12 +145,12 @@ void func_4f44d0(void)
 
 	memset(&relay_data, 0, sizeof(relay_data));
 	relay_data.track_length = do_not_use_externd_ai_track->vertex_spacing;
-	relay_data.number_of_players = func_49c5c0();
-	relay_data.number_of_cars = func_49c5e0();
+	relay_data.number_of_players = get_gameflow_number_of_players();
+	relay_data.number_of_cars = get_gameflow_number_of_cars();
 	relay_data.number_of_laps = relay_data.number_of_cars / 2;
 	relay_data.handover_time[0] = HANDOVER_TIME;
 	relay_data.handover_time[1] = HANDOVER_TIME;
-	if (!strcmp(func_49c580(), "OVAL1F"))
+	if (!strcmp(get_gameflow_track_name(), "OVAL1F"))
 		relay_data.handover_time_limit = 10.0f;
 	else
 		relay_data.handover_time_limit = 30.0f;

@@ -145,9 +145,9 @@ typedef struct
 
 extern float game_delta_time;
 
-extern int func_49c5c0(void);
-extern int func_49c610(void);
-extern int func_49c660(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_gameflow_type(void);
+extern int get_gameflow_race_state(void);
 extern int get_replay_mode(void);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int check_powered_wheels_have_traction(CAR_MODEL *car_model);
@@ -369,7 +369,7 @@ void initialise_hud(void)
 	set_show_hud_player_flag(0, 1);
 	set_show_hud_player_flag(1, 1);
 	hud.attract_mode = get_attract_mode_running();
-	game_type = func_49c610();
+	game_type = get_gameflow_gameflow_type();
 	hud.split_screen = 0;
 	if (game_type == 3)
 		hud.split_screen = 1;
@@ -400,7 +400,7 @@ void initialise_hud(void)
 		hud_aspect = 1.33333f;
 	}
 	initialise_track_map(0.0f, 0.0f);
-	hud.number_of_players = func_49c5c0();
+	hud.number_of_players = get_gameflow_number_of_players();
 	speed_units = get_driver_profile_speed_units();
 	set_hud_speed_units(speed_units);
 	hud.items = safe_malloc_aligned_memory(hud_system_pool, NUMBER_OF_HUD_ITEMS * sizeof(HUD_ITEM), 0);
@@ -2333,7 +2333,7 @@ void hud_draw_filled_box(float x1, float y1, float x2, float y2, RGB_COLOUR colo
 	float_to_int(y1 * hud_y_scaling + 0.5f, &top);
 	float_to_int(x2 * hud_x_scale + 0.5f, &right);
 	float_to_int(y2 * hud_y_scaling + 0.5f, &bottom);
-	func_418300(left, top, right, bottom, colour);
+	fill_rectangle(left, top, right, bottom, colour);
 }
 
 /* source uncertain: the clamps written out with a local each, and the order of the locals, were searched */
@@ -2352,7 +2352,7 @@ void hud_draw_car_tricks(CAR_MODEL *car_model, float drift_x, float drift_y, flo
 	float wheel_spin_value;
 
 	icon_size = 32.0f;
-	race_state = func_49c660();
+	race_state = get_gameflow_race_state();
 	panel_graphic = get_hud_timer_panel_graphic();
 	if (race_state != 3)
 		return;

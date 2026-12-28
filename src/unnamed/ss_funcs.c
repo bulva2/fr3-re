@@ -21,7 +21,7 @@ void overload_session_functions(void)
 // FUNCTION: 0x4ebef0
 int func_4ebef0(ENTITY *session)
 {
-	int gameplay_type = func_49c660();
+	int gameplay_type = get_gameflow_race_state();
 
 	if (((SESSION_ENTITY *)session->data)->number_of_players > 0)
 	{

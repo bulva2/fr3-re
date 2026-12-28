@@ -125,7 +125,7 @@ extern float get_offset_from_racing_line(float interpolant, int vertex, VECTOR *
 extern float get_model_max_steering_angle(struct DATABASE_CONTROL_STRUCT *control, float speed);
 extern void stop_car_model(CAR_MODEL_CONTROL *model);
 extern void set_rigid_body_active(void *cube, int a);
-extern float func_492ae0(void);
+extern float get_network_race_time(void);
 extern void *assign_object_fader(ENTITY *en, int type, float fader_duration, float fader_cycles, float fader_min, float fader_max,
 	void (*function)(ENTITY *en), void *user_variable);
 extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
@@ -174,7 +174,7 @@ void update_car_entity_fn(ENTITY *en)
 		reset_car_effects(en);
 		return;
 	}
-	if (CAR_DATA(en)->data_1f4 != 1 && func_49c660() == 3)
+	if (CAR_DATA(en)->data_1f4 != 1 && get_gameflow_race_state() == 3)
 		raw->race_time += rigid_body_delta_time;
 	if (raw->update_function)
 		raw->update_function(en);
@@ -220,7 +220,7 @@ void update_car_entity_fn(ENTITY *en)
 			}
 			else
 			{
-				if (!control->model->engine_running && func_49c660() == 3)
+				if (!control->model->engine_running && get_gameflow_race_state() == 3)
 					func_4e0cf0(en);
 				correction = &raw->network_position_correction;
 				if (vector_xyz_sqr_magnitude(correction) < 0.01f)
@@ -278,7 +278,7 @@ void update_car_entity_fn(ENTITY *en)
 	if (CAR_DATA(en)->data_1f4 == -1 && CAR_DATA(en)->total_interpolant > 0.0f)
 		CAR_DATA(en)->data_1f4 = 0;
 	update_car_offsets(en);
-	if (CAR_DATA(en)->data_1f4 == 0 && func_49c660() == 3)
+	if (CAR_DATA(en)->data_1f4 == 0 && get_gameflow_race_state() == 3)
 	{
 		raw->lap_time += rigid_body_delta_time;
 		check_next_trigger(en, 0);
@@ -477,7 +477,7 @@ void update_network_car_steering(ENTITY *car_en)
 	if (time_length <= 0.0f)
 		interpolant = 0.0f;
 	else
-		interpolant = (func_492ae0() - latest) / time_length;
+		interpolant = (get_network_race_time() - latest) / time_length;
 	difference = latest - previous;
 	value = latest + difference * interpolant;
 	if (previous > 0.0f)
@@ -511,7 +511,7 @@ void update_network_car_brake(ENTITY *car_en)
 	if (time_length <= 0.0f)
 		interpolant = 0.0f;
 	else
-		interpolant = (func_492ae0() - latest) / time_length;
+		interpolant = (get_network_race_time() - latest) / time_length;
 	value = latest + (latest - previous) * interpolant;
 	((CAR_MODEL_CONTROL *)raw->data_c0)->brake = CLAMP(value, 0.0f, 1.0f);
 }
@@ -532,7 +532,7 @@ void update_network_car_accelerator(ENTITY *car_en)
 	if (time_length <= 0.0f)
 		interpolant = 0.0f;
 	else
-		interpolant = (func_492ae0() - latest) / time_length;
+		interpolant = (get_network_race_time() - latest) / time_length;
 	value = latest + (latest - previous) * interpolant;
 	((CAR_MODEL_CONTROL *)raw->data_c0)->accelerator = CLAMP(value, 0.0f, 1.0f);
 }

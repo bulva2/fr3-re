@@ -81,7 +81,7 @@ extern int get_reward_unlocked(int type, int index);
 extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern int func_49c6a0(void);
+extern int get_last_ui_module_move_type(void);
 extern int get_driver_profile_item_used_before(int type);
 extern int get_challenge_result(int id);
 
@@ -169,7 +169,7 @@ void challenge_notify_function(UI_OBJECT *obj, int arg)
 {
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	if (challenge_screen_state == CHALLENGE_SCREEN_STATE_CAR_SELECTED && func_49c6a0() == 1)
+	if (challenge_screen_state == CHALLENGE_SCREEN_STATE_CAR_SELECTED && get_last_ui_module_move_type() == 1)
 		challenge_screen_state = CHALLENGE_SCREEN_STATE_CAR;
 	else
 	{
@@ -178,7 +178,7 @@ void challenge_notify_function(UI_OBJECT *obj, int arg)
 	}
 	initialise_screen(obj, 0x1aa, 1, 1);
 	update_challenge_screen();
-	if (func_49c6a0() == 1)
+	if (get_last_ui_module_move_type() == 1)
 		return;
 	if (get_driver_profile_item_used_before(1))
 		return;

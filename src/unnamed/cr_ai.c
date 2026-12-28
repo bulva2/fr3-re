@@ -13,7 +13,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define SESSION_DATA(en) ((SESSION_ENTITY *)(en)->data)
-#define TRACK_DATA() ((DATABASE_TRACK *)(func_49c790() + 0x20))	/* the element of the track's list, its data follows */
+#define TRACK_DATA() ((DATABASE_TRACK *)(get_gameflow_current_track_element() + 0x20))	/* the element of the track's list, its data follows */
 #define MAX_PLAYERS 2
 #define GAMEPLAY_TYPE_6 6
 #define GAMEPLAY_TYPE_7 7
@@ -97,8 +97,8 @@ void update_ai_car_model(ENTITY *car_en)
 	difficulty_level = SESSION_DATA(session_en)->difficulty_level;
 	base_value = 0.0f;
 	skill = CAR_DATA(car_en)->catchup_value;
-	func_49c790();
-	gameplay_type = func_49c5a0();
+	get_gameflow_current_track_element();
+	gameplay_type = get_gameflow_gameplay_type();
 	if (gameplay_type == GAMEPLAY_TYPE_6)
 		base_value = SESSION_DATA(session_en)->difficulty[difficulty_level][16];
 	else if (gameplay_type == GAMEPLAY_TYPE_7)
@@ -158,7 +158,7 @@ float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count)
 	session_en = get_session_entity();
 	fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	difficulty_level = get_game_skill_level();
-	if (func_49c5a0() == GAMEPLAY_TYPE_6)
+	if (get_gameflow_gameplay_type() == GAMEPLAY_TYPE_6)
 		difficulty_level = 1;
 	pack_rate_of_change_per_lap = SESSION_DATA(session_en)->difficulty[difficulty_level][10];
 	index = CAR_DATA(car_en)->position;
@@ -221,7 +221,7 @@ void calculate_ai_car_catchup_values(void)
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
 	car_en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);
-	func_49c5a0();
+	get_gameflow_gameplay_type();
 	minimum_interpolant = FLT_MAX;
 	maximum_interpolant = -10000.0f;
 	while (car_en)

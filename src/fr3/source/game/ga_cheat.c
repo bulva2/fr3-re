@@ -30,7 +30,7 @@ typedef struct CHEAT_DATA_STRUCT
 } cheat_data_struct;
 
 extern int get_gameflow_current_ui_module_type(void);
-extern void func_49ca30(int x);
+extern void set_gameflow_auto_save_required(int x);
 extern int get_current_driver_profile_index(void);
 extern void debug_printf(const char *format, ...);
 
@@ -185,7 +185,7 @@ void cheat_unlock_everything(void)
 	unlock_all_rewards(12, index);
 	play_application_2d_sound_effect(SOUND_EFFECT_2D_TYPE_UI_POSITIVE);
 	play_application_direct_speech(SPEECH_EVENT_TYPE_UI_MAIN_CHEAT_ACTIVATED);
-	func_49ca30(1);
+	set_gameflow_auto_save_required(1);
 }
 
 // FUNCTION: 0x4a0350

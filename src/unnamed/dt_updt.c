@@ -93,7 +93,7 @@ void update_director_camera_change(ENTITY *director, float time)
 {
 	ENTITY *camera;
 
-	switch (func_49c5a0())
+	switch (get_gameflow_gameplay_type())
 	{
 		case 3:
 			update_director_replay_camera(director, time);

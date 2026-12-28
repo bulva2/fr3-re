@@ -36,8 +36,8 @@ extern RGB_COLOUR hud_col_white;
 extern RGB_COLOUR hud_col_blue;
 
 extern float vector_xz_range(VECTOR *a, VECTOR *b);
-extern int func_49c5c0(void);
-extern void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
+extern int get_gameflow_number_of_players(void);
+extern void draw_texture_rectangle(float x1, float y1, float x2, float y2, RGB_COLOUR colour, void *texture);
 
 void get_track_map_extents(float *min_x, float *min_y, float *max_x, float *max_y, float scale, int num_vecs, int step);
 void draw_track_map_object(ENTITY *en, float size, RGB_COLOUR colour);
@@ -275,7 +275,7 @@ void draw_track_map_overlay(ENTITY *car_en)
 	session_en = get_session_entity();
 	if (!session_en)
 		return;
-	if (func_49c5c0() != 1)
+	if (get_gameflow_number_of_players() != 1)
 		return;
 	start_index = 0;
 	while (start_index < track_map_number_of_points - 1)
@@ -289,7 +289,7 @@ void draw_track_map_overlay(ENTITY *car_en)
 	}
 	colour = hud_col_white;
 	colour.a = TRACK_MAP_ALPHA;
-	func_418460(track_map_start_x1, track_map_start_y1, track_map_start_x2, track_map_start_y2, colour, track_map_object_texture);
+	draw_texture_rectangle(track_map_start_x1, track_map_start_y1, track_map_start_x2, track_map_start_y2, colour, track_map_object_texture);
 	en = fn_get_entity_first_child[session_en->type][LIST_TYPE_SESSION_CAR](session_en, LIST_TYPE_SESSION_CAR);
 	while (en)
 	{
@@ -331,5 +331,5 @@ void draw_track_map_object(ENTITY *en, float size, RGB_COLOUR colour)
 	y2 = SCREEN_Y(y + size);
 	object_colour = colour;
 	object_colour.a = TRACK_MAP_ALPHA;
-	func_418460(x1, y1, x2, y2, object_colour, track_map_object_texture);
+	draw_texture_rectangle(x1, y1, x2, y2, object_colour, track_map_object_texture);
 }

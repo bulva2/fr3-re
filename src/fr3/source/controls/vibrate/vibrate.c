@@ -99,7 +99,7 @@ typedef struct
 extern int get_driver_profile_controller_vibration(int controller);
 extern int get_driver_profile_force_feedback_enabled(int controller);
 extern int get_driver_profile_controller_type(int controller);
-extern int func_49c5c0(void);
+extern int get_gameflow_number_of_players(void);
 extern int get_replay_mode(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern float get_car_offset_from_centre_line(ENTITY *car);
@@ -350,7 +350,7 @@ void update_vibrations(void)
 	int number_of_controllers;
 	VIBRATION *vibration;
 
-	if (func_49c660() != 3)
+	if (get_gameflow_race_state() != 3)
 		return;
 	session = get_session_entity();
 	if (!session)
@@ -361,7 +361,7 @@ void update_vibrations(void)
 		if (paused)
 			return;
 	}
-	number_of_controllers = func_49c5c0();
+	number_of_controllers = get_gameflow_number_of_players();
 	update_surface_vibrations(number_of_controllers);
 	memset(force, 0, sizeof(force));
 	vibration = playing_vibrations;

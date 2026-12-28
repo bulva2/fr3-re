@@ -41,9 +41,9 @@ typedef struct
 
 extern float rigid_body_delta_time;							/* the physics time step */
 
-extern int func_49c5b0(void);
-extern int func_49c5c0(void);
-extern int func_49c5e0(void);
+extern int get_gameflow_number_of_laps(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_number_of_cars(void);
 extern int get_attract_mode_running(void);
 extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void *start_any_sound(int type);
@@ -78,9 +78,9 @@ void func_4f3e90(int boost)
 
 	memset(&racing_data, 0, sizeof(racing_data));
 	racing_data.boost = boost;
-	racing_data.number_of_laps = func_49c5b0();
-	racing_data.number_of_players = func_49c5c0();
-	racing_data.number_of_cars = func_49c5e0();
+	racing_data.number_of_laps = get_gameflow_number_of_laps();
+	racing_data.number_of_players = get_gameflow_number_of_players();
+	racing_data.number_of_cars = get_gameflow_number_of_cars();
 	for (loop = 0; loop < racing_data.number_of_players; loop++)
 		racing_data.player_entity[loop] = gameplay_get_player(loop);
 	if (boost)
@@ -141,7 +141,7 @@ void racing_per_lap(ENTITY *sender)
 		}
 		else if (player_index == 0)
 		{
-			int game_type = func_49c5a0();
+			int game_type = get_gameflow_gameplay_type();
 
 			if (game_type == GAME_TYPE_RACING || game_type == GAME_TYPE_RACELINE)
 			{
@@ -168,7 +168,7 @@ void racing_start_boost(ENTITY *car_en)
 	int number_of_boosts = ((CAR_ENTITY *)car_en->data)->data_1d9;
 	float boost_time = ((CAR_ENTITY *)car_en->data)->boost_time;
 
-	if (number_of_boosts && boost_time == 0.0f && func_49c660() == 3)
+	if (number_of_boosts && boost_time == 0.0f && get_gameflow_race_state() == 3)
 	{
 		((CAR_ENTITY *)car_en->data)->data_1d9 = --number_of_boosts;
 		((CAR_ENTITY *)car_en->data)->boost_time = BOOST_TIME;

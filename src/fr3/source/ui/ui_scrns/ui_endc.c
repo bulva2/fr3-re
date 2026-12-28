@@ -23,7 +23,7 @@ typedef struct
 	int last_car;
 } SERIES_DATA;
 
-extern int func_49c7b0(void);
+extern int get_gameflow_current_competition_id(void);
 extern SERIES_DATA *get_current_competition(void);
 extern int get_competition_table_position(int car);
 
@@ -248,7 +248,7 @@ void endc_set_up_graphics(UI_OBJECT *obj)
 	int i;
 	wchar_t name[32];
 
-	competition = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()) + 1);
+	competition = (DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), get_gameflow_current_competition_id()) + 1);
 	endc_graphics = create_texture_graphic_collection(get_game_memory_pool(0x46), "GRAPHICS\\GAME\\CMPICON\\GRAPHICS", -1, 2);
 	graphic = get_ui_object(obj, L"COMPETITION_CENTRE_GRAPHIC_1");
 	fn_set_ui_object_draw_function[graphic->type](graphic, endc_graphic_draw_function);
@@ -296,7 +296,7 @@ void endc_set_title(UI_OBJECT *obj)
 {
 	UI_OBJECT *title = get_ui_object(obj, L"COMPETITION_TITLE_TEXT_AREA");
 	DATABASE_COMPETITION *competition =
-		(DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), func_49c7b0()) + 1);
+		(DATABASE_COMPETITION *)(get_linked_list_element_from_id(get_competition_database(), get_gameflow_current_competition_id()) + 1);
 
 	fn_set_ui_object_text[title->type](title, get_text(competition->text));
 }

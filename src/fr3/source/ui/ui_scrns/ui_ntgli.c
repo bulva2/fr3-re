@@ -22,16 +22,16 @@
 #define LINE_THICKNESS 0.001041f
 
 extern LINKED_LIST *get_track_database(void);
-extern int func_431d10(NETWORK_SESSION *session, int index);
-extern int func_431d70(NETWORK_SESSION *session);
-extern int func_431d80(NETWORK_SESSION *session);
-extern wchar_t *func_431da0(NETWORK_SESSION *session);
-extern NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION *func_433fa0(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
-extern void func_491b30(void);
-extern void func_4929e0(NETWORK_SESSION *session);
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void func_493160(int a);
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
+extern int get_network_session_number_of_players(NETWORK_SESSION *session);
+extern int get_network_session_maximum_players(NETWORK_SESSION *session);
+extern wchar_t *get_network_session_name(NETWORK_SESSION *session);
+extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
+extern NETWORK_SESSION *get_network_session_search_next_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session);
+extern void start_network_race(void);
+extern void set_network_race_session(NETWORK_SESSION *session);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
+extern void join_network_race_session(int a);
 extern void set_next_ui_module(int state);
 extern void *get_enter_graphic(void);
 
@@ -138,10 +138,10 @@ void net_game_list_highlighted_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4ce7d0
 void net_game_list_select_function(UI_OBJECT *obj, int arg)
 {
-	func_4929e0((NETWORK_SESSION *)fn_get_ui_object_item_number[game_list_info[game_list_selection]->type](
+	set_network_race_session((NETWORK_SESSION *)fn_get_ui_object_item_number[game_list_info[game_list_selection]->type](
 		game_list_info[game_list_selection]));
-	func_493160(0);
-	func_491b30();
+	join_network_race_session(0);
+	start_network_race();
 	set_game_flow_ui_module_state(2);
 }
 
@@ -276,23 +276,23 @@ void reset_net_game_list_bar(void)
 // FUNCTION: 0x4cecb0
 void update_net_game_list(void)
 {
-	NETWORK_SESSION_SEARCH *search = func_492a10();
+	NETWORK_SESSION_SEARCH *search = get_network_race_search();
 	NETWORK_SESSION *session;
 	int i;
 	int number;
 
 	if (search)
 	{
-		number = func_433f40(search);
+		number = get_network_session_search_number_of_sessions(search);
 		if (number > NUM_GAMES)
 			number = NUM_GAMES;
 		for (i = 0; i < NUM_GAMES; i++)
 			clear_net_game_list_game(game_list_info[i]);
-		session = func_433f90(search);
+		session = get_network_session_search_first_session(search);
 		for (i = 0; i < number; i++)
 		{
 			set_net_game_list_game(i, session);
-			session = func_433fa0(search, session);
+			session = get_network_session_search_next_session(search, session);
 		}
 	}
 	else
@@ -310,10 +310,10 @@ void set_net_game_list_game(int i, NETWORK_SESSION *session)
 	int number;
 
 	obj = get_ui_object(info, L"HOST_NAME");
-	fn_set_ui_object_text[obj->type](obj, func_431da0(session));
+	fn_set_ui_object_text[obj->type](obj, get_network_session_name(session));
 	obj = get_ui_object(info, L"PLAYER_NUMBERS");
-	maximum = func_431d80(session);
-	number = func_431d70(session);
+	maximum = get_network_session_maximum_players(session);
+	number = get_network_session_number_of_players(session);
 	safe_swprintf(text, 64, L"%d / %d", number, maximum);
 	fn_set_ui_object_text[obj->type](obj, text);
 	fn_set_ui_object_item_number[info->type](info, (int)session);
@@ -386,24 +386,24 @@ void update_net_game_list_info(UI_OBJECT *obj)
 	if (!session)
 		return;
 	info = get_ui_object(net_game_list_screen, L"STATUS_INFO");
-	if (func_431d10(session, 9))
+	if (get_network_session_criteria(session, 9))
 		status = (int)get_text(0x3f2);
 	else
 		status = (int)get_text(0x3f1);
 	safe_swprintf(text, 256, L"%s: %s", get_text(0x3eb), status);
 	fn_set_ui_object_text[info->type](info, text);
 	info = get_ui_object(net_game_list_screen, L"TRACK_INFO");
-	track = get_linked_list_element_from_id(get_track_database(), func_431d10(session, 0));
+	track = get_linked_list_element_from_id(get_track_database(), get_network_session_criteria(session, 0));
 	safe_swprintf(text, 256, L"%s: %s", get_text(0x1d5), get_text(((DATABASE_TRACK *)(track + 1))->text_enum));
 	fn_set_ui_object_text[info->type](info, text);
 	info = get_ui_object(net_game_list_screen, L"LAPS_INFO");
-	safe_swprintf(text, 256, L"%s: %d", get_text(0x195), func_431d10(session, 4));
+	safe_swprintf(text, 256, L"%s: %d", get_text(0x195), get_network_session_criteria(session, 4));
 	fn_set_ui_object_text[info->type](info, text);
 	info = get_ui_object(net_game_list_screen, L"VEHICLE_CLASS_INFO");
-	safe_swprintf(text, 256, L"%s: %s", get_text(0x1d1), get_text(car_group_info[func_431d10(session, 1)].car_group_enum));
+	safe_swprintf(text, 256, L"%s: %s", get_text(0x1d1), get_text(car_group_info[get_network_session_criteria(session, 1)].car_group_enum));
 	fn_set_ui_object_text[info->type](info, text);
 	info = get_ui_object(net_game_list_screen, L"COLLISIONS_INFO");
-	safe_swprintf(collisions, 32, L"%s", get_text(func_431d10(session, 3) ? 0x2ba : 0x2b8));
+	safe_swprintf(collisions, 32, L"%s", get_text(get_network_session_criteria(session, 3) ? 0x2ba : 0x2b8));
 	safe_swprintf(text, 256, L"%s: %s", get_text(0x379), collisions);
 	fn_set_ui_object_text[info->type](info, text);
 }

@@ -25,9 +25,9 @@ typedef struct
 extern UI_PIXEL_VIEWPORT ui_pixel_viewport;
 extern void *data_58cf68;
 extern unsigned int fill_pattern[32];
-extern char *func_417fb0(void *surface);
-extern int func_417fa0(void *surface);
-extern int func_417d80(void *surface);
+extern char *get_screen_data(void *surface);
+extern int get_screen_pitch(void *surface);
+extern int get_screen_bytes_per_pixel(void *surface);
 extern unsigned short func_41aaf0(RGB_COLOUR colour);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
 extern void set_d3d_flat_shading(void);
@@ -119,7 +119,7 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 	int error;
 	char *bits;
 
-	if (func_417d80(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 	{
 		unsigned short pixel;
 
@@ -139,8 +139,8 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
-		bits = func_417fb0(data_58cf68);
-		pitch = func_417fa0(data_58cf68);
+		bits = get_screen_data(data_58cf68);
+		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
@@ -181,8 +181,8 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
-		bits = func_417fb0(data_58cf68);
-		pitch = func_417fa0(data_58cf68);
+		bits = get_screen_data(data_58cf68);
+		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
@@ -221,7 +221,7 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 	int error;
 	char *bits;
 
-	if (func_417d80(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 	{
 		unsigned short pixel;
 
@@ -241,8 +241,8 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
-		bits = func_417fb0(data_58cf68);
-		pitch = func_417fa0(data_58cf68);
+		bits = get_screen_data(data_58cf68);
+		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
@@ -297,8 +297,8 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = func_41aaf0(colour);
-		bits = func_417fb0(data_58cf68);
-		pitch = func_417fa0(data_58cf68);
+		bits = get_screen_data(data_58cf68);
+		pitch = get_screen_pitch(data_58cf68);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;

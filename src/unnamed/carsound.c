@@ -520,8 +520,8 @@ void update_car_sounds(void)
 	float normalised_tickover_rpm;
 	int i;
 
-	if (func_49c660() != 4)
-		game_type = func_49c5a0();
+	if (get_gameflow_race_state() != 4)
+		game_type = get_gameflow_gameplay_type();
 	else
 		game_type = 0;
 	for (loop = 0; loop < car_sounds.number_of_cars; loop++)

@@ -108,8 +108,8 @@ typedef struct
 
 extern void create_screen_target(void);
 extern void add_device_functions(void (*release)(void), void (*restore)(void));
-extern TEXTURE *func_4182f0(void);
-extern void func_418280(TEXTURE *texture);
+extern TEXTURE *get_render_target(void);
+extern void set_render_target(TEXTURE *texture);
 extern void set_vertex_declaration(int a);
 extern void set_vertex_shader(int a);
 extern void func_416a90(int a);
@@ -640,9 +640,9 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		case EFFECT_SURFACE_NONE:
 			break;
 		case EFFECT_SURFACE_SCREEN:
-			render_target = func_4182f0();
+			render_target = get_render_target();
 			if (render_target)
-				func_418280(render_target);
+				set_render_target(render_target);
 			else if (d3d.target)
 			{
 				if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
@@ -670,7 +670,7 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 		case EFFECT_SURFACE_NONE:
 			break;
 		case EFFECT_SURFACE_SCREEN:
-			render_target = func_4182f0();
+			render_target = get_render_target();
 			if (render_target)
 			{
 				set_d3d_texture(0, render_target->texture);
@@ -812,9 +812,9 @@ int draw_fullscreen_effect(FULLSCREEN_EFFECT_HANDLE handle, int alpha_blend, int
 	set_d3d_texture(3, NULL);
 	if (restore_target)
 	{
-		render_target = func_4182f0();
+		render_target = get_render_target();
 		if (render_target)
-			func_418280(render_target);
+			set_render_target(render_target);
 		else if (d3d.target)
 		{
 			if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))

@@ -41,9 +41,9 @@ extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filena
 extern void get_time_wstring(float time, wchar_t *string);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void get_texture_graphic_source_virtual_dimensions(void *graphic, float *x_size, float *y_size, int virtual_size);
-extern int func_49c6a0(void);
-extern LINKED_LIST_ELEMENT *func_49c750(void);								/* selected game type */
-extern LINKED_LIST_ELEMENT *func_49c770(int player);						/* selected car */
+extern int get_last_ui_module_move_type(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);						/* selected car */
 
 void track_notify_function(UI_OBJECT *obj, int arg);
 void show_track_groups(void);
@@ -205,8 +205,8 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	func_49c500();
-	car_group = ((DATABASE_CAR *)(func_49c770(0) + 1))->car_group_type;
+	get_gameflow_next_race_setup();
+	car_group = ((DATABASE_CAR *)(get_gameflow_current_car_element(0) + 1))->car_group_type;
 	number = 1;
 	if (selected_track)
 	{
@@ -240,8 +240,8 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 			continue;
 		}
 		track_group = track->track_group_type;
-		car = (DATABASE_CAR *)(func_49c770(0) + 1);
-		game = (DATABASE_GAMEPLAY *)(func_49c750() + 1);
+		car = (DATABASE_CAR *)(get_gameflow_current_car_element(0) + 1);
+		game = (DATABASE_GAMEPLAY *)(get_gameflow_current_mode_element() + 1);
 		game_valid = 1;
 		car_valid = check_car_group_valid_track(car->car_group_type, track_group);
 		if ((game->game_type == GAME_TYPE_SECONDS_OUT || game->game_type == GAME_TYPE_DRIVING_SKILLS)
@@ -273,7 +273,7 @@ void track_notify_function(UI_OBJECT *obj, int arg)
 		for (column = 0; column < NUM_TRACK_COLUMNS; column++)
 			fn_set_ui_object_position_t_value_increment_type[track_icon[row][column]->type](track_icon[row][column], 0);
 	}
-	if (func_49c6a0() == 1)
+	if (get_last_ui_module_move_type() == 1)
 		start_track_selection();
 	else
 		show_track_groups();
@@ -378,8 +378,8 @@ void track_group_highlighted_function(UI_OBJECT *obj, int arg)
 	}
 	wrong_car = get_ui_object(track_screen, L"WRONGCAR");
 	text = wrong_car;
-	car = (DATABASE_CAR *)(func_49c770(0) + 1);
-	game = (DATABASE_GAMEPLAY *)(func_49c750() + 1);
+	car = (DATABASE_CAR *)(get_gameflow_current_car_element(0) + 1);
+	game = (DATABASE_GAMEPLAY *)(get_gameflow_current_mode_element() + 1);
 	if (check_car_group_valid_track(car->car_group_type, track_group))
 		fn_set_ui_object_drawable[wrong_car->type](wrong_car, 0);
 	else

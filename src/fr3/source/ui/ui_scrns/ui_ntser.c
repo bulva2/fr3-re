@@ -14,8 +14,8 @@
 #include <ui_msgbx.h>
 
 extern int get_gameflow_current_ui_module_type(void);
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
-extern void *func_4929f0(void);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
+extern void *get_network_race_session(void);
 extern void *func_4f79c0(int pool, void *collection, char *name);
 extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int a, int alpha, void *graphic, RGB_COLOUR colour);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
@@ -97,9 +97,9 @@ void net_search_set_up_screen(void)
 	{
 		case 0x25:
 		case 0x27:
-			net_search = func_492a10();
+			net_search = get_network_race_search();
 			if (net_search)
-				func_433e80(net_search);
+				start_network_session_search(net_search);
 			obj = get_ui_object(net_search_screen, L"SEARCHING_TXT");
 			fn_set_ui_object_text[obj->type](obj, get_text(0x3dd));
 			if (type == 0x25)
@@ -203,10 +203,10 @@ void net_search_free_graphics(void)
 // FUNCTION: 0x4cd730
 void net_search_draw_function(UI_OBJECT *obj, int arg)
 {
-	net_search = func_492a10();
+	net_search = get_network_race_search();
 	if (net_search)
 	{
-		if (func_433f30(net_search) == 5)
+		if (get_network_session_search_state(net_search) == 5)
 		{
 			fn_set_ui_object_draw_function[obj->type](obj, 0);
 			if (net_search_check_session())
@@ -228,7 +228,7 @@ void net_search_draw_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4cd7a0
 int net_search_check_session(void)
 {
-	if (func_433f40(net_search))
+	if (get_network_session_search_number_of_sessions(net_search))
 		return 1;
 	activate_a_popup_box(get_text(0x3df), 0, net_search_error_function, 1);
 	return 0;
@@ -246,13 +246,13 @@ void net_search_error_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4cd800
 void net_search_host_draw_function(UI_OBJECT *obj, int arg)
 {
-	if (func_430980() == 5)
+	if (get_network_state() == 5)
 	{
 		fn_set_ui_object_draw_function[obj->type](obj, 0);
 		set_back_event_function_ptr(0);
 		set_game_flow_ui_module_state(2);
 	}
-	if (func_4929f0())
+	if (get_network_race_session())
 		net_search_draw_loading_bar();
 	else
 	{

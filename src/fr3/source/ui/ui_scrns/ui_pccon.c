@@ -38,8 +38,8 @@ typedef struct CONTROL_BINDING_STRUCT
 
 extern char *controller_action_names[];
 
-extern int func_49c9a0(void);
-extern void func_49ca30(int x);
+extern int get_gameflow_controller_options_player_index(void);
+extern void set_gameflow_auto_save_required(int x);
 extern void set_driver_profile_controller_mapping_type(int player, int mapping);
 extern int get_driver_profile_controller_mapping_type(int player);
 extern CONTROL_BINDING *find_control_binding(int player, int set, int mapping, int action);
@@ -109,7 +109,7 @@ void pccon_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	player = func_49c9a0();
+	player = get_gameflow_controller_options_player_index();
 	pccon_control_set = 0;
 	pccon_mapping = get_driver_profile_controller_mapping_type(player);
 	set_menubar_icons_drawable(pccon_screen, 1, 1);
@@ -150,7 +150,7 @@ void pccon_select_function(UI_OBJECT *obj, int arg)
 	int i;
 
 	reset_ui_object(obj);
-	player = func_49c9a0();
+	player = get_gameflow_controller_options_player_index();
 	pccon_selected_button_index = fn_get_ui_object_item_number[obj->type](obj);
 	a_message_box_without_ok_button(get_text(0x413));
 	for (i = 0; i < 150; i++)
@@ -163,7 +163,7 @@ void pccon_select_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4c9e40
 void pccon_input_event(EVENT *event)
 {
-	int player = func_49c9a0();
+	int player = get_gameflow_controller_options_player_index();
 
 	if (event->control_type == CONTROL_TYPE_JOYSTICK)
 	{
@@ -215,7 +215,7 @@ void pccon_input_event(EVENT *event)
 		set_driver_profile_controller_mapping_type(player, CONTROLLER_MAPPING_CUSTOM);
 		update_pccon_screen();
 	}
-	func_49ca30(1);
+	set_gameflow_auto_save_required(1);
 }
 
 // FUNCTION: 0x4c9ff0
@@ -223,7 +223,7 @@ void update_pccon_screen(void)
 {
 	wchar_t text[MAX_TEXT_LENGTH];
 	GUID guid;
-	int player = func_49c9a0();
+	int player = get_gameflow_controller_options_player_index();
 	int controller;
 	int set;
 	int i;

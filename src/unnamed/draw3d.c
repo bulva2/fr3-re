@@ -44,10 +44,10 @@ extern void *main_3d_env;
 
 extern unsigned int func_4144f0(void);
 extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned int value);
-extern void func_418050(RGB_COLOUR colour);
-extern void func_4180d0(RGB_COLOUR colour);
-extern void func_418280(void *target);
-extern void func_418660(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colour, TEXTURE *texture);
+extern void clear_render_target(RGB_COLOUR colour);
+extern void clear_render_target_alpha(RGB_COLOUR colour);
+extern void set_render_target(void *target);
+extern void draw_3d_texture_rectangle(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colour, TEXTURE *texture);
 extern void draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void func_4259e0(void);
 extern void func_425a20(float distance);
@@ -142,13 +142,13 @@ void func_51c670(void);
 // FUNCTION: 0x51a920
 void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int clear_z_buffer, int x)
 {
-	func_418280(render_info->texture);
+	set_render_target(render_info->texture);
 	if (clear_screen)
 	{
 		RGB_COLOUR colour = sys_col_black;
 
 		colour.a = 0;
-		func_418050(colour);
+		clear_render_target(colour);
 	}
 	if (clear_z_buffer)
 	{
@@ -160,7 +160,7 @@ void func_51a920(APPLICATION_RENDER_SETTINGS *render_info, int clear_screen, int
 					RGB_COLOUR colour = sys_col_black;
 
 					colour.a = 0;
-					func_4180d0(colour);
+					clear_render_target_alpha(colour);
 					break;
 				}
 		}
@@ -182,7 +182,7 @@ void func_51a990(void)
 // FUNCTION: 0x51a9c0
 void func_51a9c0(void)
 {
-	func_418280((void *)main_screen);
+	set_render_target((void *)main_screen);
 }
 
 // FUNCTION: 0x51a9d0
@@ -1188,7 +1188,7 @@ void func_51c250(void)
 											colour.b = 255;
 											colour.a = (int)(fade * 255.0f);
 											bottom_right.y += height;
-											func_418660(&top_left, &bottom_right, &view_position, colour, draft_texture);
+											draw_3d_texture_rectangle(&top_left, &bottom_right, &view_position, colour, draft_texture);
 										}
 										if (func_4dd900(render_info->camera_en, car->state->en))
 										{
@@ -1206,7 +1206,7 @@ void func_51c250(void)
 											colour.g = 255;
 											colour.b = 255;
 											colour.a = (int)(fade * 255.0f);
-											func_418660(&top_left, &bottom_right, &view_position, colour, player_texture);
+											draw_3d_texture_rectangle(&top_left, &bottom_right, &view_position, colour, player_texture);
 										}
 									}
 								}

@@ -45,7 +45,7 @@ void initialise_ui_multi_screens(void)
 	fn_set_ui_object_function[multi_network_button->type](multi_network_button, multi_select_function);
 	fn_set_ui_object_highlighted_function[multi_network_button->type](multi_network_button, multi_button_highlighted_function);
 	fn_set_ui_object_text_enum[multi_network_button->type](multi_network_button, 0xc3);
-	if (!func_430200())
+	if (!get_network_system_initialised())
 	{
 		fn_set_ui_object_drawable[multi_network_button->type](multi_network_button, 0);
 		fn_set_ui_object_disabled[multi_network_button->type](multi_network_button, 1);

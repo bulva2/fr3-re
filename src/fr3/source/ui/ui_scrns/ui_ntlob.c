@@ -23,13 +23,13 @@
 #define NUMBER_OF_LOBBY_PLAYERS 6
 
 extern void draw_thick_line(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
-extern void func_4308b0(int tell_others);
-extern int func_431d10(NETWORK_SESSION *session, int index);
-extern int func_431d80(NETWORK_SESSION *session);
-extern int func_432030(NETWORK_SESSION *session);
-extern NETWORK_PLAYER *func_432050(NETWORK_SESSION *session);
-extern NETWORK_PLAYER *func_432090(NETWORK_SESSION *session, NETWORK_PLAYER *player);
-extern NETWORK_SESSION *func_4929f0(void);
+extern void leave_network_session(int tell_others);
+extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
+extern int get_network_session_maximum_players(NETWORK_SESSION *session);
+extern int get_network_session_player_count(NETWORK_SESSION *session);
+extern NETWORK_PLAYER *get_network_session_first_player(NETWORK_SESSION *session);
+extern NETWORK_PLAYER *get_network_session_next_player(NETWORK_SESSION *session, NETWORK_PLAYER *player);
+extern NETWORK_SESSION *get_network_race_session(void);
 extern NETWORK_RACE_MACHINE *find_network_race_machine(NETWORK_MACHINE *network_machine);
 extern void set_next_ui_module(int module);
 extern int get_gameflow_current_ui_module_type(void);
@@ -118,7 +118,7 @@ void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg)
 {
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
-		ui_net_lobby_session = func_4929f0();
+		ui_net_lobby_session = get_network_race_session();
 		if (!ui_net_lobby_session)
 		{
 			set_next_ui_module(UI_MODULE_NET_MENU);
@@ -127,7 +127,7 @@ void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg)
 		}
 		else
 		{
-			switch (func_492a30())
+			switch (get_network_connection_type())
 			{
 				case NETWORK_CONNECTION_SERVER:
 					fn_set_ui_object_drawable[ui_net_lobby_settings_button->type](ui_net_lobby_settings_button, 1);
@@ -192,7 +192,7 @@ void ui_net_lobby_button_highlighted_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4baad0
 void ui_net_lobby_back_function(UI_OBJECT *obj, int arg)
 {
-	if (func_492a30() == NETWORK_CONNECTION_SERVER)
+	if (get_network_connection_type() == NETWORK_CONNECTION_SERVER)
 		activate_a_popup_box(get_text(0x40a), 1, ui_net_lobby_leave_function, 1);
 	else
 		activate_a_popup_box(get_text(0x56c), 1, ui_net_lobby_leave_function, 1);
@@ -204,7 +204,7 @@ void ui_net_lobby_back_function(UI_OBJECT *obj, int arg)
 void ui_net_lobby_leave_function(UI_OBJECT *obj, int arg)
 {
 	int button = fn_get_ui_object_item_number[obj->type](obj);
-	int connection = func_492a30();
+	int connection = get_network_connection_type();
 
 	deactivate_a_popup_box();
 	switch (button)
@@ -215,7 +215,7 @@ void ui_net_lobby_leave_function(UI_OBJECT *obj, int arg)
 			break;
 		case 0x64:
 		default:
-			func_4308b0(1);
+			leave_network_session(1);
 			set_back_event_function_ptr(0);
 			ui_net_lobby_active = 0;
 			fn_set_ui_object_draw_function[ui_net_lobby_destroy_session_helper->type](ui_net_lobby_destroy_session_helper,
@@ -231,7 +231,7 @@ void ui_net_lobby_leave_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4babb0
 void ui_net_lobby_wait_for_session_end(UI_OBJECT *obj, int arg)
 {
-	if (!func_430210())
+	if (!get_current_network_session())
 		ui_net_lobby_session_ended = 1;
 	if (!get_ui_error_screen_drawable() && ui_net_lobby_session_ended)
 	{
@@ -326,15 +326,15 @@ void ui_net_lobby_update(void)
 	ui_net_lobby_update_info();
 	for (i = 0; i < NUMBER_OF_LOBBY_PLAYERS; i++)
 		ui_net_lobby_clear_player_bar(i);
-	count = func_431d80(ui_net_lobby_session);
+	count = get_network_session_maximum_players(ui_net_lobby_session);
 	for (i = 0; i < count; i++)
 		ui_net_lobby_set_player_number_drawable(i, 1);
-	number = func_432030(ui_net_lobby_session);
-	player = func_432050(ui_net_lobby_session);
+	number = get_network_session_player_count(ui_net_lobby_session);
+	player = get_network_session_first_player(ui_net_lobby_session);
 	for (i = 0; i < number; i++)
 	{
 		ui_net_lobby_update_player_bar(i, player);
-		player = func_432090(ui_net_lobby_session, player);
+		player = get_network_session_next_player(ui_net_lobby_session, player);
 	}
 }
 
@@ -353,11 +353,11 @@ void ui_net_lobby_clear_info(void)
 void ui_net_lobby_update_info(void)
 {
 	wchar_t text[256];
-	NETWORK_SESSION *session = func_4929f0();
+	NETWORK_SESSION *session = get_network_race_session();
 	UI_OBJECT *obj;
 	int collision;
 
-	func_492a30();
+	get_network_connection_type();
 	if (!session)
 	{
 		if (get_gameflow_current_ui_module_type() == UI_MODULE_NET_LOBBY)
@@ -366,16 +366,16 @@ void ui_net_lobby_update_info(void)
 		set_back_event_function_ptr(0);
 		return;
 	}
-	collision = func_431d10(session, 3);
+	collision = get_network_session_criteria(session, 3);
 	obj = get_ui_object(ui_net_lobby_screen, L"INFO_BAR");
 	safe_swprintf(text, 256, L"%s : %s", get_text(0x1d5),
-		get_text(((DATABASE_TRACK *)(get_linked_list_element_from_id(get_track_database(), func_431d10(session, 0)) + 1))->text_enum));
+		get_text(((DATABASE_TRACK *)(get_linked_list_element_from_id(get_track_database(), get_network_session_criteria(session, 0)) + 1))->text_enum));
 	fn_set_ui_object_text[obj->type](obj, text);
 	obj = get_ui_object(ui_net_lobby_screen, L"INFO_BAR2");
-	safe_swprintf(text, 256, L"%s : %d", get_text(0x195), func_431d10(session, 4));
+	safe_swprintf(text, 256, L"%s : %d", get_text(0x195), get_network_session_criteria(session, 4));
 	fn_set_ui_object_text[obj->type](obj, text);
 	obj = get_ui_object(ui_net_lobby_screen, L"HOST_COMBO_INFO");
-	safe_swprintf(text, 256, L"%s : %s", get_text(0x1d1), get_text(car_group_info[func_431d10(session, 1)].car_group_enum));
+	safe_swprintf(text, 256, L"%s : %s", get_text(0x1d1), get_text(car_group_info[get_network_session_criteria(session, 1)].car_group_enum));
 	fn_set_ui_object_text[obj->type](obj, text);
 	obj = get_ui_object(ui_net_lobby_screen, L"HOST_COMBO_INFO2");
 	if (collision)

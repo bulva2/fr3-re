@@ -61,9 +61,9 @@ extern void set_fpu_precision_53(void);
 extern void initialise_floating_point(void);
 extern void func_414560(void);
 extern void func_414570(void);
-extern void func_432f90(void);
-extern void func_432f50(void);
-extern int func_430050(int unused, float unused_time);
+extern void set_network_default_port(void);
+extern void set_network_interface_address(void);
+extern int initialise_network_system(int unused, float unused_time);
 extern void initialise_dirdraw(int a);
 extern void set_display_resolution(int width, int height, int colour_depth, int mode);
 extern void func_426210(void);
@@ -81,11 +81,11 @@ extern void set_texture_graphic_current_usage(int x);
 extern void display_boot_screen(void *directory, char *name);
 extern void wait_boot_screen(float minimum_time, float maximum_time);
 extern void initialise_application_fonts(void);
-extern void func_417f70(int screen);
+extern void set_active_screen(int screen);
 extern void initialise_game_systems(void);
 extern void deinitialise_game_systems(void);
 extern void start_gameloop(void);
-extern void func_4300c0(void);
+extern void deinitialise_network_system(void);
 extern void func_469870(void);
 
 int use_xbox_cars = 0;
@@ -395,10 +395,10 @@ void game_main(int argc, char **argv)
 	set_fpu_control_word();
 	initialise_floating_point();
 	func_414560();
-	func_432f90();
+	set_network_default_port();
 	func_414570();
-	func_432f50();
-	func_430050(0, 0.12f);
+	set_network_interface_address();
+	initialise_network_system(0, 0.12f);
 	initialise_dirdraw(0);
 
 	if (application_settings.fullscreen)
@@ -459,14 +459,14 @@ void game_main(int argc, char **argv)
 	play_full_movie_stream("anims\\european\\razor25", 1);
 	play_full_movie_stream("anims\\european\\intro25", 1);
 	initialise_application_fonts();
-	func_417f70(main_screen);
+	set_active_screen(main_screen);
 	initialise_commandline_parameters();
 	parse_application_commandline(argc, argv);
 	initialise_game_systems();
 	start_gameloop();
 	game_finished = 1;
 	deinitialise_game_systems();
-	func_4300c0();
+	deinitialise_network_system();
 	deinitialise_3d_object_system();
 	exit_application();
 }

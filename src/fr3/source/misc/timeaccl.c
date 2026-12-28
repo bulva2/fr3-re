@@ -33,7 +33,7 @@ extern int rigid_body_simulation_frequency;
 extern float frame_time;
 extern REPLAY_STATE *replay;
 extern int get_display_refresh_rate(void);
-extern int func_49c5c0(void);
+extern int get_gameflow_number_of_players(void);
 extern void gameflow_unpause_race(void);
 extern void set_rigid_body_delta_time(float delta_time);
 extern int get_replay_mode(void);
@@ -145,7 +145,7 @@ void set_initial_time_acceleration(float initial_time_acceleration)
 void stop_time_acceleration_forces(void)
 {
 	int i;
-	int count = func_49c5c0();
+	int count = get_gameflow_number_of_players();
 
 	for (i = 0; i < count; i++)
 	{

@@ -43,7 +43,7 @@ typedef struct
 
 extern TRACK_DATA *do_not_use_externd_ai_track;
 
-extern int func_49c5b0(void);						/* the race's number of laps */
+extern int get_gameflow_number_of_laps(void);						/* the race's number of laps */
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void use_car_boost(ENTITY *car_en);			/* use_car_boost */
 extern int behave_stop(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
@@ -179,7 +179,7 @@ int update_boost_desire(ENTITY *car_en, AI_PERCEPTION *perceptions)
 			if (strength > 0.0f)
 				increase += game_delta_time * 0.125f;
 			start = do_not_use_externd_ai_track->one_over_length * 250.0f;
-			limit = func_49c5b0() - start;
+			limit = get_gameflow_number_of_laps() - start;
 			if (((CAR_ENTITY *)car_en->data)->total_interpolant > limit)
 				increase += 1.0f * game_delta_time * strength;
 			if (player_control->boost > 0.0f)

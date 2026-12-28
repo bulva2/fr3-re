@@ -34,7 +34,7 @@ typedef struct
 	unsigned char machine_id;
 } NETWORK_VARIABLES_HEADER;
 
-extern void func_492900(void *x, int y);
+extern void set_network_car_active(void *x, int y);
 
 int network_variables_initialised = 0;
 NETWORK_VARIABLE *free_network_variables;
@@ -125,7 +125,7 @@ void add_network_variable_to_list(NETWORK_VARIABLE **list, NETWORK_VARIABLE *var
 // FUNCTION: 0x493980
 NETWORK_VARIABLE *add_network_variable(int machine_id, int id, void *data, int size, int copy_received)
 {
-	NETWORK_RACE_MACHINE *machine = func_493400(machine_id);
+	NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(machine_id);
 
 	if (machine)
 	{
@@ -168,7 +168,7 @@ int pack_network_variables(char *buffer, int unused)
 	int size = 0;
 	NETWORK_VARIABLE *variable;
 
-	for (variable = func_4934a0()->variables; variable; variable = variable->next)
+	for (variable = get_local_network_race_machine()->variables; variable; variable = variable->next)
 	{
 		void *data;
 		void *previous;
@@ -187,7 +187,7 @@ int pack_network_variables(char *buffer, int unused)
 // FUNCTION: 0x493ac0
 void unpack_network_variables(NETWORK_VARIABLES_HEADER *header, char *buffer)
 {
-	NETWORK_RACE_MACHINE *machine = func_493400(header->machine_id);
+	NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(header->machine_id);
 	NETWORK_VARIABLE *variable;
 
 	for (variable = machine->variables; variable; variable = variable->next)
@@ -206,7 +206,7 @@ void unpack_network_variables(NETWORK_VARIABLES_HEADER *header, char *buffer)
 		{
 			memcpy(previous, latest, size);
 			machine->variables_received = 1;
-			func_492900(machine->x4c, 1);
+			set_network_car_active(machine->x4c, 1);
 		}
 		if (variable->copy_received)
 			memcpy(data, latest, size);
@@ -218,7 +218,7 @@ void update_received_network_variables(int machine_id)
 {
 	NETWORK_VARIABLE *variable;
 
-	for (variable = func_493400(machine_id)->variables; variable; variable = variable->next)
+	for (variable = get_network_race_machine_from_id(machine_id)->variables; variable; variable = variable->next)
 		if (variable->update && variable->update_type == 3)
 			variable->update(variable);
 }
@@ -226,10 +226,10 @@ void update_received_network_variables(int machine_id)
 // FUNCTION: 0x493bf0
 void update_remote_network_variables(void)
 {
-	NETWORK_RACE_MACHINE *local = func_4934a0();
+	NETWORK_RACE_MACHINE *local = get_local_network_race_machine();
 	NETWORK_RACE_MACHINE *machine;
 
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		if (machine != local)
 		{
 			NETWORK_VARIABLE *variable;

@@ -42,7 +42,7 @@ extern GUID *get_joystick_list_guid(int index);
 extern char *get_joystick_list_name(int index);
 extern int find_joystick_in_list(GUID *guid);
 extern int get_device_type(const GUID *guid);
-extern int func_49c9a0(void);								/* the player whose options these are */
+extern int get_gameflow_controller_options_player_index(void);								/* the player whose options these are */
 extern int get_driver_profile_pressure_sensitive_button_enabled(int player);							/* the driver profile's settings */
 extern int get_driver_profile_controller_type(int player);
 extern GUID *get_driver_profile_device_guid(int player);
@@ -123,7 +123,7 @@ void ctrls_screen_notify_function(UI_OBJECT *obj, int arg)
 		set_back_event_function_ptr(0);
 	else
 	{
-		int player = func_49c9a0();
+		int player = get_gameflow_controller_options_player_index();
 		UI_OBJECT *moving_window = get_ui_object(obj, L"MOVINGWINDOW");
 		UI_OBJECT *control_window;
 
@@ -187,7 +187,7 @@ void ctrls_button_highlighted_function(UI_OBJECT *obj, int arg)
 	int button_id = fn_get_ui_object_item_number[obj->type](obj);
 
 	ctrls_current_button = button_id;
-	func_49c9a0();
+	get_gameflow_controller_options_player_index();
 	if (button_id == BUTTON_CONTROLLER_SETTINGS || button_id == BUTTON_MAPPING)
 		set_menubar_icons_drawable_2(ctrls_screen, 1, 1);
 	else
@@ -569,7 +569,7 @@ int ctrls_check_joystick_in_use(void)
 {
 	if (ctrls_joystick >= 0 && get_joystick_list_count() > ctrls_joystick)
 	{
-		int player = func_49c9a0();
+		int player = get_gameflow_controller_options_player_index();
 		int other_player = 0;
 
 		if (player == 0)

@@ -129,7 +129,7 @@ void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time
 		add_hud_text_item(text_x, hud_items_layout->y_5c, buffer, &hud_col_white, 2, 0, HUD_JUSTIFICATION_TOP_RIGHT, 0);
 		row++;
 	}
-	if (func_49c610() != 3)
+	if (get_gameflow_gameflow_type() != 3)
 	{
 		if (last_lap_time > 0.0f)
 		{
@@ -1015,7 +1015,7 @@ void hud_show_message(wchar_t *text)
 	x = hud_items_layout->x_a4;
 	y = hud_items_layout->y_a8;
 	text_y = hud_items_layout->y_ac;
-	if (func_49c5a0() == 6 || func_49c5a0() == 8)
+	if (get_gameflow_gameplay_type() == 6 || get_gameflow_gameplay_type() == 8)
 	{
 		y += 50.0f;
 		text_y += 50.0f;
@@ -1065,7 +1065,7 @@ void hud_show_two_messages(wchar_t *text1, wchar_t *text2)
 	x = hud_items_layout->x_a4;
 	y = hud_items_layout->y_a8;
 	text_y = hud_items_layout->y_ac;
-	if (func_49c5a0() == 6)
+	if (get_gameflow_gameplay_type() == 6)
 	{
 		y += 60.0f;
 		text_y += 60.0f;

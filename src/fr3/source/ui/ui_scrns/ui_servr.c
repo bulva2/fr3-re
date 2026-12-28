@@ -15,11 +15,11 @@
 #include <ui_funcs.h>
 
 extern void disable_events(void);
-extern NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool);
-extern void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void func_433e20(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
-extern void func_492a00(NETWORK_SESSION_SEARCH *search);
-extern NETWORK_SESSION_SEARCH *func_492a10(void);
+extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);
+extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
+extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
+extern void set_network_race_search(NETWORK_SESSION_SEARCH *search);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern void set_next_ui_module(int module);
 extern void initialise_text_box(UI_OBJECT *obj);
 extern void delete_text_box_character(UI_OBJECT *obj);
@@ -109,16 +109,16 @@ void servr_select_function(UI_OBJECT *obj, int arg)
 			reset_ui_object(obj);
 			return;
 		}
-		search = func_492a10();
+		search = get_network_race_search();
 		if (search)
 		{
-			func_433e20(get_game_memory_pool(0x46), search);
-			func_433e10(get_game_memory_pool(0x46), search);
+			reset_network_session_search(get_game_memory_pool(0x46), search);
+			destroy_network_session_search(get_game_memory_pool(0x46), search);
 		}
-		search = func_433d60(get_game_memory_pool(0x46));
+		search = create_network_session_search(get_game_memory_pool(0x46));
 		search->use_address_name = 1;
 		safe_strcpy(search->address_name, 0x100, address);
-		func_492a00(search);
+		set_network_race_search(search);
 		set_next_ui_module(0x25);
 		set_game_flow_ui_module_state(2);
 	}

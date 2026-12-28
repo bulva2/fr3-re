@@ -150,7 +150,7 @@ void play_application_ingame_speech(int speech, int always)
 		return;
 	if (get_replay_mode() == 3)
 		return;
-	if (always || func_49c610() != 3)
+	if (always || get_gameflow_gameflow_type() != 3)
 	{
 		if (get_speech_playing())
 			stop_speech();
@@ -331,7 +331,7 @@ void play_application_speech_reward(int type)
 // FUNCTION: 0x51dc40
 void play_application_speech_current_gamemode_intro(void)
 {
-	int type = func_49c5a0();
+	int type = get_gameflow_gameplay_type();
 
 	switch (type)
 	{

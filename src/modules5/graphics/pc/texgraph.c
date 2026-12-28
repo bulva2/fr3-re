@@ -199,18 +199,18 @@ extern unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char 
 	int *height_return, int *number_of_channels_return);
 extern int get_screen_width(int screen);
 extern int get_screen_height(int screen);
-extern int func_418ad0(void);
+extern int get_screen_scaled(void);
 extern float scale_x_to_screen(float x);
-extern float func_418b40(float y);
-extern SCREEN *func_417110(int width, int height, int format_index, int levels);
-extern int func_417c90(SCREEN *screen);
-extern int func_417d80(SCREEN *screen);
-extern int func_417dc0(SCREEN *screen, int level);
-extern int func_417f10(SCREEN *screen, int level);
-extern int func_417f70(SCREEN *screen);
-extern SCREEN *func_417f90(void);
-extern int func_417fa0(SCREEN *screen);
-extern unsigned char *func_417fb0(SCREEN *screen);
+extern float scale_y_to_screen(float y);
+extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
+extern int destroy_screen(SCREEN *screen);
+extern int get_screen_bytes_per_pixel(SCREEN *screen);
+extern int lock_screen(SCREEN *screen, int level);
+extern int unlock_screen(SCREEN *screen, int level);
+extern int set_active_screen(SCREEN *screen);
+extern SCREEN *get_active_screen(void);
+extern int get_screen_pitch(SCREEN *screen);
+extern unsigned char *get_screen_data(SCREEN *screen);
 extern SCREEN *create_texture_map(int width, int height, int type, int levels, int allocate_image, RGB_COLOUR *palette);
 extern SCREEN *create_dxt3_texture_map(int width, int height, int type, int levels);
 extern SCREEN *create_paletted_texture_map(int width, int height, int type, int levels);
@@ -379,7 +379,7 @@ void draw_texture_graphic_function(float x1, float y1, float x2, float y2, int r
 		set_d3d_render_state(D3DRS_ALPHATESTENABLE, 0);
 	set_texture_clamp_mode(0, 0);
 	set_d3d_texture_mipmap_filter(0);
-	if (func_418ad0())
+	if (get_screen_scaled())
 	{
 		set_d3d_texture_magnification_filter(1);
 		set_d3d_texture_minification_filter(1);
@@ -811,7 +811,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	unsigned char **lines;
 	int format;
 
-	old_screen = func_417f90();
+	old_screen = get_active_screen();
 	data = load_psd_file_from_memory(graphic->pool, psd_file, graphic->filename, &width, &height, &number_of_channels);
 	finished = 0;
 	texture_width = 16;
@@ -907,29 +907,29 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 			}
 			graphic->textures[texture_index].umax = umax;
 			graphic->textures[texture_index].vmax = vmax;
-			graphic->textures[texture_index].texture = func_417110(graphic->texture_width, graphic->texture_height, format, 0);
+			graphic->textures[texture_index].texture = create_texture_screen(graphic->texture_width, graphic->texture_height, format, 0);
 			graphic->textures[texture_index].texture->has_alpha = graphic->transparent;
 			texture_index++;
 		}
 	}
-	func_417f70(graphic->textures[0].texture);
+	set_active_screen(graphic->textures[0].texture);
 	lines = safe_malloc_aligned_memory(graphic->pool, graphic->number_of_textures * sizeof(unsigned char *), 0);
 	pitches = safe_malloc_aligned_memory(graphic->pool, graphic->number_of_textures * sizeof(int), 0);
 	for (i = 0; i < graphic->number_of_textures; i++)
 	{
-		if (!func_417dc0(graphic->textures[i].texture, 0))
+		if (!lock_screen(graphic->textures[i].texture, 0))
 		{
 #line 1134 "\modules5\graphics\pc\texgraph.c"
 			set_error_location(__FILE__, __LINE__, 0);
 			error_printf("Unable to lock screen during load_texture_graphic");
 		}
-		lines[i] = func_417fb0(graphic->textures[i].texture);
-		pitches[i] = func_417fa0(graphic->textures[i].texture);
+		lines[i] = get_screen_data(graphic->textures[i].texture);
+		pitches[i] = get_screen_pitch(graphic->textures[i].texture);
 	}
 	if (number_of_channels == 1)
 	{
 		ptr = data;
-		if (func_417d80(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{
@@ -999,7 +999,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	else if (number_of_channels == 2)
 	{
 		ptr = data;
-		if (func_417d80(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{
@@ -1077,7 +1077,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	else if (number_of_channels == 3)
 	{
 		ptr = data;
-		if (func_417d80(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{
@@ -1147,7 +1147,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	else if (number_of_channels == 4)
 	{
 		ptr = data;
-		if (func_417d80(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{
@@ -1229,10 +1229,10 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 		error_printf("Unable to load a texture graphic: %s with %d channels", graphic->filename, number_of_channels);
 	}
 	for (i = 0; i < graphic->number_of_textures; i++)
-		func_417f10(graphic->textures[i].texture, 0);
+		unlock_screen(graphic->textures[i].texture, 0);
 	safe_free(graphic->pool, lines);
 	safe_free(graphic->pool, pitches);
-	func_417f70(old_screen);
+	set_active_screen(old_screen);
 	safe_free(graphic->pool, data);
 }
 
@@ -1311,19 +1311,19 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 				graphic->textures[texture_index].texture = create_paletted_texture_map(graphic->texture_width, graphic->texture_height, TEXTURE_FORMAT_RGB, 1);
 				graphic->textures[texture_index].texture->has_alpha = graphic->transparent;
 				data = ALIGN_POINTER(data);
-				if (func_417dc0(graphic->textures[texture_index].texture, 0))
+				if (lock_screen(graphic->textures[texture_index].texture, 0))
 				{
 					int pitch;
 
-					destination = func_417fb0(graphic->textures[texture_index].texture);
-					pitch = func_417fa0(graphic->textures[texture_index].texture);
+					destination = get_screen_data(graphic->textures[texture_index].texture);
+					pitch = get_screen_pitch(graphic->textures[texture_index].texture);
 					for (row = 0; row < graphic->texture_height; row++)
 					{
 						memcpy(destination, data, graphic->texture_width);
 						destination += pitch;
 						data += graphic->texture_width;
 					}
-					func_417f10(graphic->textures[texture_index].texture, 0);
+					unlock_screen(graphic->textures[texture_index].texture, 0);
 				}
 				else
 					data += graphic->texture_width * graphic->texture_height;
@@ -1353,16 +1353,16 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 					if (d3d.compressed_textures)
 					{
 						graphic->textures[texture_index].texture = create_dxt3_texture_map(graphic->texture_width, graphic->texture_height, format, 1);
-						if (func_417dc0(graphic->textures[texture_index].texture, 0))
+						if (lock_screen(graphic->textures[texture_index].texture, 0))
 						{
-							memcpy(func_417fb0(graphic->textures[texture_index].texture), data, size);
-							func_417f10(graphic->textures[texture_index].texture, 0);
+							memcpy(get_screen_data(graphic->textures[texture_index].texture), data, size);
+							unlock_screen(graphic->textures[texture_index].texture, 0);
 						}
 					}
 					else
 					{
 						graphic->textures[texture_index].texture = create_texture_map(graphic->texture_width, graphic->texture_height, format, 1, 0, NULL);
-						if (func_417dc0(graphic->textures[texture_index].texture, 0))
+						if (lock_screen(graphic->textures[texture_index].texture, 0))
 						{
 							if (graphic->transparent)
 							{
@@ -1374,7 +1374,7 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 								decompress_dxt3_texture(graphic->texture_width, graphic->texture_height, data, pixels);
 								install_rgbx_image(pixels, graphic->texture_width, graphic->texture_height, graphic->textures[texture_index].texture);
 							}
-							func_417f10(graphic->textures[texture_index].texture, 0);
+							unlock_screen(graphic->textures[texture_index].texture, 0);
 						}
 					}
 					graphic->textures[texture_index].texture->has_alpha = graphic->transparent;
@@ -1395,13 +1395,13 @@ void build_preconstructed_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsig
 				{
 					graphic->textures[texture_index].texture = create_texture_map(graphic->texture_width, graphic->texture_height, format, 1, 0, NULL);
 					data = ALIGN_POINTER(data);
-					if (func_417dc0(graphic->textures[texture_index].texture, 0))
+					if (lock_screen(graphic->textures[texture_index].texture, 0))
 					{
 						if (graphic->transparent)
 							install_alpha_image(data, graphic->texture_width, graphic->texture_height, graphic->textures[texture_index].texture);
 						else
 							install_rgbx_image(data, graphic->texture_width, graphic->texture_height, graphic->textures[texture_index].texture);
-						func_417f10(graphic->textures[texture_index].texture, 0);
+						unlock_screen(graphic->textures[texture_index].texture, 0);
 					}
 					graphic->textures[texture_index].texture->has_alpha = graphic->transparent;
 					data += size;
@@ -1422,7 +1422,7 @@ void unload_texture_graphic(TEXTURE_GRAPHIC *graphic)
 		for (count = 0; count < graphic->number_of_textures; count++)
 		{
 			if (graphic->textures[count].texture)
-				func_417c90(graphic->textures[count].texture);
+				destroy_screen(graphic->textures[count].texture);
 		}
 		safe_free(graphic->pool, graphic->textures);
 		graphic->textures = NULL;
@@ -1463,10 +1463,10 @@ void destroy_texture_graphic(TEXTURE_GRAPHIC *graphic)
 // FUNCTION: 0x423470
 void get_texture_graphic_source_dimensions(TEXTURE_GRAPHIC *graphic, int *width, int *height)
 {
-	if (func_418ad0())
+	if (get_screen_scaled())
 	{
 		*width = scale_x_to_screen(graphic->graphic_width);
-		*height = func_418b40(graphic->graphic_height);
+		*height = scale_y_to_screen(graphic->graphic_height);
 	}
 	else
 	{
@@ -1478,10 +1478,10 @@ void get_texture_graphic_source_dimensions(TEXTURE_GRAPHIC *graphic, int *width,
 // FUNCTION: 0x4234c0
 void get_texture_graphic_source_float_dimensions(TEXTURE_GRAPHIC *graphic, float *width, float *height)
 {
-	if (func_418ad0())
+	if (get_screen_scaled())
 	{
 		*width = scale_x_to_screen(graphic->graphic_width);
-		*height = func_418b40(graphic->graphic_height);
+		*height = scale_y_to_screen(graphic->graphic_height);
 	}
 	else
 	{

@@ -148,8 +148,8 @@ extern COLLISION_SPHERE *get_database_body_collision_sphere_list(DATABASE_BODY *
 extern LATERAL_ROW *get_tyre_lateral_combined_values(DATABASE_TYRE *tyre);
 extern SURFACE_STRUCT *get_current_track_surface_info_data(void);
 extern void set_game_delta_time(float time);
-extern int func_49c660(void);					/* the race's state */
-extern LINKED_LIST_ELEMENT *func_49c790(void);	/* the race's track */
+extern int get_gameflow_race_state(void);					/* the race's state */
+extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);	/* the race's track */
 extern void update_car_model(int iteration);
 extern void add_joystick_force(int controller, float force);
 extern void memory_stub_2(int controller);
@@ -1125,7 +1125,7 @@ void update_rigid_bodies(int iteration, int number_of_iterations)
 	float delta_time;
 	int loop;
 
-	func_49c790();
+	get_gameflow_current_track_element();
 	delta_time = rigid_body_delta_time;
 	rigid_body_frame_count++;
 	for (loop = 0; loop < NUMBER_OF_RIGID_BODY_LISTS; loop++)
@@ -1688,12 +1688,12 @@ void integrate_quantities(RIGID_BODY *rb, float delta_time)
 	VECTOR_SET(rb->delta_velocity_cm, 0.0f, 0.0f, 0.0f, 0.0f);
 	integrate_vector(&rb->delta_velocity_cm, &body_data->velocity_cm[0], &body_data->velocity_cm[1], &body_data->velocity_cm[2], &body_data->velocity_cm[3],
 		sixth_delta_time);
-	if (func_49c660() == RACE_STATE_TYPE_READY && !get_attract_mode_running())
+	if (get_gameflow_race_state() == RACE_STATE_TYPE_READY && !get_attract_mode_running())
 	{
 		rb->delta_velocity_cm.x = 0.0f;
 		rb->delta_velocity_cm.z = 0.0f;
 	}
-	if (func_49c660() != RACE_STATE_TYPE_WAITING_TO_START)
+	if (get_gameflow_race_state() != RACE_STATE_TYPE_WAITING_TO_START)
 		VECTOR_ADD(body_data->position_cm[0], body_data->position_cm[0], rb->delta_velocity_cm);
 	else
 	{

@@ -9,20 +9,20 @@
 NETWORK_PLAYER data_750010[16];
 
 // FUNCTION: 0x432cf0
-void func_432cf0(void)
+void initialise_network_players(void)
 {
 	int i;
 
 	memset(data_750010, 0, sizeof(data_750010));
 	for (i = 0; i < 16; i++)
 	{
-		func_42f040(&data_750010[i].session_node, &data_750010[i]);
-		func_42f040(&data_750010[i].machine_node, &data_750010[i]);
+		initialise_list_node(&data_750010[i].session_node, &data_750010[i]);
+		initialise_list_node(&data_750010[i].machine_node, &data_750010[i]);
 	}
 }
 
 // FUNCTION: 0x432d50
-NETWORK_PLAYER *func_432d50(void)
+NETWORK_PLAYER *get_unused_network_player(void)
 {
 	int i;
 
@@ -33,40 +33,40 @@ NETWORK_PLAYER *func_432d50(void)
 }
 
 // FUNCTION: 0x432d80
-NETWORK_PLAYER *func_432d80(MEMORY_POOL pool)
+NETWORK_PLAYER *create_network_player(MEMORY_POOL pool)
 {
-	NETWORK_PLAYER *player = func_432d50();
+	NETWORK_PLAYER *player = get_unused_network_player();
 
 	player->in_use = 1;
 	return player;
 }
 
 // FUNCTION: 0x432d90
-void func_432d90(NETWORK_PLAYER *player, const wchar_t *name)
+void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name)
 {
 	safe_wcscpy(player->name, 16, name);
 }
 
 // FUNCTION: 0x432db0
-void func_432db0(NETWORK_PLAYER *player, __int64 id)
+void set_network_player_id(NETWORK_PLAYER *player, __int64 id)
 {
 	player->id = id;
 }
 
 // FUNCTION: 0x432dc0
-void func_432dc0(NETWORK_PLAYER *player, int x30)
+void set_network_player_unknown_30(NETWORK_PLAYER *player, int x30)
 {
 	player->x30 = x30;
 }
 
 // FUNCTION: 0x432dd0
-NETWORK_MACHINE *func_432dd0(NETWORK_PLAYER *player)
+NETWORK_MACHINE *get_network_player_machine(NETWORK_PLAYER *player)
 {
 	return player->machine;
 }
 
 // FUNCTION: 0x432de0
-int func_432de0(void)
+int get_number_of_unused_network_players(void)
 {
 	int i;
 	int count = 0;

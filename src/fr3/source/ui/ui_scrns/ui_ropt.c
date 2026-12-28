@@ -50,9 +50,9 @@ typedef struct
 } RACE_OPTIONS;
 
 extern int get_current_driver_profile_index(void);
-extern RACE_SETUP *func_49c500(void);
-extern int func_49c610(void);
-extern LINKED_LIST_ELEMENT *func_49c750(void);
+extern RACE_SETUP *get_gameflow_next_race_setup(void);
+extern int get_gameflow_gameflow_type(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
 extern void set_driver_profile_multiplayer_catchup_flag(int profile, int value);
 extern unsigned char get_driver_profile_multiplayer_catchup_flag(int profile);
 extern int get_game_skill_level(void);
@@ -115,7 +115,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	mode = (RACE_MODE *)(func_49c750() + 1);
+	mode = (RACE_MODE *)(get_gameflow_current_mode_element() + 1);
 	if (mode != race_options_mode)
 	{
 		race_options_mode = mode;
@@ -128,7 +128,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 		race_options.opponents > race_options.maximum_opponents ? race_options.maximum_opponents : race_options.opponents;
 	if (race_options_mode->type == 8)
 	{
-		if (func_49c610() == 3)
+		if (get_gameflow_gameflow_type() == 3)
 			race_options.opponents = 0;
 		else
 			race_options.opponents = 3;
@@ -138,7 +138,7 @@ void race_options_screen_notify_function(UI_OBJECT *obj, int arg)
 	set_ui_selected_object(race_options_race_button);
 	initialise_screen(obj, 0x1ba, 1, 1);
 	{
-		int game_type = func_49c610();
+		int game_type = get_gameflow_gameflow_type();
 
 		race_options.catch_up = get_driver_profile_multiplayer_catchup_flag(get_current_driver_profile_index());
 		if (game_type == 3)
@@ -169,8 +169,8 @@ void race_options_update(void)
 	int mode;
 	wchar_t text[32];
 
-	game_type = func_49c500()->game_type;
-	mode = func_49c610();
+	game_type = get_gameflow_next_race_setup()->game_type;
+	mode = get_gameflow_gameflow_type();
 	for (i = 1; i < NUM_RACE_OPTIONS; i++)
 	{
 		int disabled = 1;
@@ -396,7 +396,7 @@ void race_options_select_function(UI_OBJECT *obj, int arg)
 {
 	if (obj == race_options_race_button)
 	{
-		if (func_49c610() == 3)
+		if (get_gameflow_gameflow_type() == 3)
 			set_driver_profile_multiplayer_catchup_flag(get_current_driver_profile_index(), (unsigned char)race_options.catch_up);
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x34, race_options.laps);
 		add_ui_data_item_int(get_ui_data_output_ptr(), 0x35, race_options.opponents);

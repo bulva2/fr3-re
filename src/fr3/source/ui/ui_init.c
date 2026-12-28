@@ -25,12 +25,12 @@ extern void destroy_ui_graphics(void);
 extern void create_application_control_objects(int player_enum, int event_set);
 extern void disable_events(void);
 extern int get_ui_error_screen_drawable(void);
-extern int func_49c500(void);
-extern int func_49c5c0(void);
-extern int func_49c650(void);
+extern int get_gameflow_next_race_setup(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_current_stage(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern int func_49c960(void);
-extern int func_49c9a0(void);
+extern int get_player_race_running(void);
+extern int get_gameflow_controller_options_player_index(void);
 
 int ui_allow_back_event_flag = 1;
 int ui_back_sound_effect = 2;
@@ -518,8 +518,8 @@ int ui_update_repeat3_timer(EVENT *ev)
 // FUNCTION: 0x4a5b80
 int func_4a5b80(void)
 {
-	int state = func_49c660();
-	int mode = func_49c650();
+	int state = get_gameflow_race_state();
+	int mode = get_gameflow_current_stage();
 
 	if (state == 4 || (state != 4 && mode == 0x18))
 		return 1;
@@ -529,7 +529,7 @@ int func_4a5b80(void)
 // FUNCTION: 0x4a5bb0
 int func_4a5bb0(void)
 {
-	return func_49c660() != 4;
+	return get_gameflow_race_state() != 4;
 }
 
 // FUNCTION: 0x4a5bd0
@@ -547,10 +547,10 @@ int func_4a5bf0(void)
 	int type;
 	int result = 0;
 
-	func_49c960();
-	func_49c500();
-	func_49c5c0();
-	state = func_49c610();
+	get_player_race_running();
+	get_gameflow_next_race_setup();
+	get_gameflow_number_of_players();
+	state = get_gameflow_gameflow_type();
 	type = get_gameflow_current_ui_module_type();
 	if (state == 3 && (type == UI_MODULE_MULTIPLAYER_MODE || type == UI_MODULE_CAR_SELECT || type == UI_MODULE_TRACK_SELECT
 		|| type == UI_MODULE_RACE_OPTIONS || type == UI_MODULE_RACE_RESULTS || type == UI_MODULE_RACE_END))
@@ -558,7 +558,7 @@ int func_4a5bf0(void)
 	if (type == UI_MODULE_OPTIONS_CONTROLS_BUTTON_CONFIG || type == UI_MODULE_OPTIONS_CONTROLS_TYPE
 		|| type == UI_MODULE_OPTIONS_CONTROLS_STEERING_WHEEL)
 	{
-		if (func_49c9a0() == 1)
+		if (get_gameflow_controller_options_player_index() == 1)
 			result = 1;
 	}
 	return result;

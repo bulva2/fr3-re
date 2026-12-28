@@ -16,8 +16,8 @@
 
 extern LINKED_LIST *get_gameplay_database(void);
 extern int get_reward_unlocked(int type, int index);
-extern int func_49c610(void);
-extern int func_49c6a0(void);
+extern int get_gameflow_gameflow_type(void);
+extern int get_last_ui_module_move_type(void);
 extern int get_driver_profile_item_used_before(int type);
 extern void a_message_box_with_function(wchar_t *text, void (*function)(void));
 
@@ -64,7 +64,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	mode = func_49c610();
+	mode = get_gameflow_gameflow_type();
 	cmode_set_button_positions();
 	i = 0;
 	database = get_gameplay_database();
@@ -122,7 +122,7 @@ void cmode_screen_notify_function(UI_OBJECT *obj, int arg)
 		fn_set_ui_object_drawable[button->type](button, 0);
 	}
 	initialise_screen(obj, 0x1b9, 1, 1);
-	if (func_49c6a0() == 1)
+	if (get_last_ui_module_move_type() == 1)
 		return;
 	if (mode == 3)
 	{
@@ -204,7 +204,7 @@ void cmode_set_button_positions(void)
 	fn_set_ui_object_virtual_x[button->type](button, 0.15166f);
 	fn_set_ui_object_virtual_x[button->type](button, 0.152083f);
 	x = 0.15166f;
-	if (func_49c610() == 3)
+	if (get_gameflow_gameflow_type() == 3)
 	{
 		for (i = 2; i < NUM_CMODE_BUTTONS; i++)
 		{

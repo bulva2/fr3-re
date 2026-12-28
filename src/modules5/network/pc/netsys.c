@@ -10,14 +10,14 @@
 
 #define SEARCH_PORT 0x1001
 
-unsigned short func_433940(int value);
-SOCKET func_433b50(void);
+unsigned short swap_network_short(int value);
+SOCKET create_network_socket(void);
 
-int data_58f670 = 2;
-int data_58f674 = 0;
+int winsock_major_version = 2;
+int winsock_minor_version = 0;
 unsigned long local_address = INADDR_NONE;
 unsigned long preferred_address = INADDR_NONE;
-int data_58f680 = 2300;
+int network_default_port = 2300;
 char local_address_name[0x400];
 char network_mask_name[0x400];
 char computer_name[0x400];
@@ -26,7 +26,7 @@ int data_7512f4;
 unsigned long network_mask;
 
 // FUNCTION: 0x432f50
-void func_432f50(const char *address)
+void set_network_interface_address(const char *address)
 {
 	preferred_address = INADDR_NONE;
 	preferred_address = inet_addr(address);
@@ -40,19 +40,19 @@ void func_432f50(const char *address)
 }
 
 // FUNCTION: 0x432f90
-void func_432f90(void)
+void set_network_default_port(void)
 {
-	data_58f680 = 2300;
+	network_default_port = 2300;
 }
 
 // FUNCTION: 0x432fa0
-int func_432fa0(NETWORK_SESSION *session)
+int get_network_port(NETWORK_SESSION *session)
 {
-	return data_58f680;
+	return network_default_port;
 }
 
 // FUNCTION: 0x432fb0
-int func_432fb0(void)
+int initialise_winsock(void)
 {
 	WSADATA data;
 	SOCKET s;
@@ -62,9 +62,9 @@ int func_432fb0(void)
 	int found;
 	int i;
 
-	if (WSAStartup(MAKEWORD(data_58f670, data_58f674), &data))
+	if (WSAStartup(MAKEWORD(winsock_major_version, winsock_minor_version), &data))
 		return 0;
-	if (LOBYTE(data.wVersion) != data_58f670 || HIBYTE(data.wVersion) != data_58f674)
+	if (LOBYTE(data.wVersion) != winsock_major_version || HIBYTE(data.wVersion) != winsock_minor_version)
 		return 0;
 	s = WSASocketA(AF_INET, SOCK_DGRAM, 0, 0, 0, 0);
 	if (s == SOCKET_ERROR)
@@ -100,13 +100,13 @@ int func_432fb0(void)
 }
 
 // FUNCTION: 0x433180
-void func_433180(void)
+void deinitialise_winsock(void)
 {
 	WSACleanup();
 }
 
 // FUNCTION: 0x433190
-void func_433190(NETWORK_MACHINE *machine)
+void close_network_machine_sockets(NETWORK_MACHINE *machine)
 {
 	shutdown(machine->socket, SD_BOTH);
 	closesocket(machine->socket);
@@ -118,14 +118,14 @@ void func_433190(NETWORK_MACHINE *machine)
 }
 
 // FUNCTION: 0x4331e0
-NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused)
+NETWORK_MACHINE *create_network_server(NETWORK_MACHINE *machine, int port, int unused)
 {
 	NETWORK_MACHINE *server;
 	SOCKET s;
 	SOCKET search_socket;
 	NETWORK_ADDRESS address;
 
-	if (!func_430200())
+	if (!get_network_system_initialised())
 	{
 #line 332 "\modules5\network\pc\netsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -134,11 +134,11 @@ NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused)
 	}
 	if (port < 0x400 || port > 0xffff)
 		return 0;
-	s = func_433b50();
+	s = create_network_socket();
 	memset(&address, 0, sizeof(address));
 	address.address = local_address;
 	address.family = AF_INET;
-	address.port = func_433940(port);
+	address.port = swap_network_short(port);
 	if (bind(s, &address, sizeof(address)) == SOCKET_ERROR)
 	{
 		WSAGetLastError();
@@ -146,15 +146,15 @@ NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused)
 	}
 	server = machine;
 	if (!server)
-		server = func_432330();
+		server = create_network_machine();
 	server->socket = s;
 	server->address = address;
 	server->is_server = 1;
-	search_socket = func_433b50();
+	search_socket = create_network_socket();
 	memset(&address, 0, sizeof(address));
 	address.address = local_address;
 	address.family = AF_INET;
-	address.port = func_433940(SEARCH_PORT);
+	address.port = swap_network_short(SEARCH_PORT);
 	if (bind(search_socket, &address, sizeof(address)) == SOCKET_ERROR)
 	{
 		WSAGetLastError();
@@ -162,12 +162,12 @@ NETWORK_MACHINE *func_4331e0(NETWORK_MACHINE *machine, int port, int unused)
 	}
 	server->search_socket = search_socket;
 	server->search_address = address;
-	server->reply_socket = func_433b50();
+	server->reply_socket = create_network_socket();
 	return server;
 }
 
 // FUNCTION: 0x433340
-NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_address, int port)
+NETWORK_MACHINE *connect_to_network_server(const char *address_name, NETWORK_ADDRESS *server_address, int port)
 {
 	NETWORK_MACHINE *machine;
 	SOCKET s;
@@ -175,7 +175,7 @@ NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_a
 	int connected;
 	int ok = 1;
 
-	if (!func_430200())
+	if (!get_network_system_initialised())
 	{
 #line 447 "\modules5\network\pc\netsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -210,7 +210,7 @@ NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_a
 		error_printf("Server and remote server have both not been specified");
 	}
 	address.family = AF_INET;
-	address.port = func_433940(port);
+	address.port = swap_network_short(port);
 	if (ok)
 	{
 		s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -245,7 +245,7 @@ NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_a
 			}
 		}
 	}
-	machine = func_432330();
+	machine = create_network_machine();
 	machine->is_server = 0;
 	if (ok)
 	{
@@ -258,13 +258,13 @@ NETWORK_MACHINE *func_433340(const char *address_name, NETWORK_ADDRESS *server_a
 }
 
 // FUNCTION: 0x433550
-int func_433550(NETWORK_SESSION_SEARCH *search)
+int open_network_search_sockets(NETWORK_SESSION_SEARCH *search)
 {
 	SOCKET s;
 	unsigned long nonblocking;
 	NETWORK_ADDRESS address;
 
-	if (!func_430200())
+	if (!get_network_system_initialised())
 	{
 #line 614 "\modules5\network\pc\netsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -283,7 +283,7 @@ int func_433550(NETWORK_SESSION_SEARCH *search)
 	memset(&address, 0, sizeof(address));
 	address.family = AF_INET;
 	address.address = local_address;
-	address.port = func_433940(SEARCH_PORT);
+	address.port = swap_network_short(SEARCH_PORT);
 	if (bind(s, &address, sizeof(address)) == SOCKET_ERROR)
 	{
 		nonblocking = WSAGetLastError();
@@ -300,16 +300,16 @@ int func_433550(NETWORK_SESSION_SEARCH *search)
 	memset(&address, 0, sizeof(address));
 	address.family = AF_INET;
 	address.address = broadcast_address;
-	address.port = func_433940(SEARCH_PORT);
+	address.port = swap_network_short(SEARCH_PORT);
 	search->send_socket = s;
 	search->broadcast_address = address;
 	return 1;
 }
 
 // FUNCTION: 0x4336c0
-void func_4336c0(NETWORK_SESSION_SEARCH *search)
+void close_network_search_sockets(NETWORK_SESSION_SEARCH *search)
 {
-	if (!func_430200())
+	if (!get_network_system_initialised())
 	{
 #line 739 "\modules5\network\pc\netsys.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -325,7 +325,7 @@ void func_4336c0(NETWORK_SESSION_SEARCH *search)
 }
 
 // FUNCTION: 0x433720
-NETWORK_MACHINE *func_433720(NETWORK_MACHINE *server, NETWORK_PACKET *packet)
+NETWORK_MACHINE *receive_network_server_packet(NETWORK_MACHINE *server, NETWORK_PACKET *packet)
 {
 	NETWORK_ADDRESS address;
 	int address_size = sizeof(address);
@@ -336,26 +336,26 @@ NETWORK_MACHINE *func_433720(NETWORK_MACHINE *server, NETWORK_PACKET *packet)
 
 	if (size == SOCKET_ERROR || size == 0)
 		return 0;
-	session = func_430210();
-	for (machine = func_431ff0(session); machine; machine = func_432010(session, machine))
+	session = get_current_network_session();
+	for (machine = get_network_session_first_machine(session); machine; machine = get_network_session_next_machine(session, machine))
 		if (!memcmp(&machine->address, &address, sizeof(address)))
 		{
 			machine->time_since_received = 0.0f;
 			return machine;
 		}
-	machine = func_432330();
+	machine = create_network_machine();
 	machine->state = MACHINE_STATE_NEW;
 	machine->is_server = 0;
 	machine->socket = INVALID_SOCKET;
 	machine->address = address;
 	machine->server = server;
-	func_42f090(&session->machines, &machine->node, 0);
-	func_42f020(&machine->unsent_packets);
+	insert_list_node(&session->machines, &machine->node, 0);
+	initialise_list(&machine->unsent_packets);
 	return machine;
 }
 
 // FUNCTION: 0x433820
-int func_433820(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
+int receive_network_client_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 {
 	int size;
 
@@ -372,7 +372,7 @@ int func_433820(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 }
 
 // FUNCTION: 0x433860
-int func_433860(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address)
+int receive_network_packet_from(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address)
 {
 	NETWORK_ADDRESS from;
 	int from_size = sizeof(from);
@@ -386,7 +386,7 @@ int func_433860(int socket, NETWORK_PACKET *packet, NETWORK_ADDRESS *address)
 }
 
 // FUNCTION: 0x4338c0
-void func_4338c0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
+void transmit_network_packet(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 {
 	int length = packet->header.length + sizeof(NETWORK_PACKET_HEADER);
 	char *data = (char *)&packet->header;
@@ -408,7 +408,7 @@ void func_4338c0(NETWORK_MACHINE *machine, NETWORK_PACKET *packet)
 }
 
 // FUNCTION: 0x433940
-unsigned short func_433940(int value)
+unsigned short swap_network_short(int value)
 {
 	unsigned short v = value;
 	int result = (unsigned short)(((v & 0xff) << 8) | ((v & 0xff00) >> 8));
@@ -417,7 +417,7 @@ unsigned short func_433940(int value)
 }
 
 // FUNCTION: 0x433970
-int *func_433970(void)
+int *get_network_data_7512f4(void)
 {
 	return &data_7512f4;
 }
@@ -425,13 +425,13 @@ int *func_433970(void)
 #define ADD_TO_LENGTH(header, n) { int new_length = (header).length + (n); (header).length = new_length; }
 
 // FUNCTION: 0x433980
-void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+void reply_to_network_searches(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
 	NETWORK_ADDRESS address;
 	char *data;
 	NETWORK_PACKET packet;
 
-	while (func_433860(machine->search_socket, &packet, &address))
+	while (receive_network_packet_from(machine->search_socket, &packet, &address))
 		if (packet.header.type == MESSAGE_SEARCH_REQUEST)
 		{
 			data = packet.data;
@@ -460,14 +460,14 @@ void func_433980(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 			ADD_TO_LENGTH(packet.header, 4);
 			WRITE_INT(data, session->used_private_slots);
 			ADD_TO_LENGTH(packet.header, 4);
-			address.port = func_433940(SEARCH_PORT);
+			address.port = swap_network_short(SEARCH_PORT);
 			sendto(machine->reply_socket, (char *)&packet.header, packet.header.length + sizeof(NETWORK_PACKET_HEADER), 0,
 				&address, sizeof(address));
 		}
 }
 
 // FUNCTION: 0x433b50
-SOCKET func_433b50(void)
+SOCKET create_network_socket(void)
 {
 	SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 	unsigned long nonblocking;

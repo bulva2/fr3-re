@@ -6,60 +6,60 @@
 #include <network.h>
 #include <safestr.h>
 
-int func_432040(NETWORK_SESSION *session);
-NETWORK_PLAYER *func_432050(NETWORK_SESSION *session);
-NETWORK_PLAYER *func_432070(NETWORK_SESSION *session);
-NETWORK_PLAYER *func_432090(NETWORK_SESSION *session, NETWORK_PLAYER *player);
+int get_network_session_old_player_count(NETWORK_SESSION *session);
+NETWORK_PLAYER *get_network_session_first_player(NETWORK_SESSION *session);
+NETWORK_PLAYER *get_network_session_first_old_player(NETWORK_SESSION *session);
+NETWORK_PLAYER *get_network_session_next_player(NETWORK_SESSION *session, NETWORK_PLAYER *player);
 
 NETWORK_SESSION network_sessions[16];
 LIST unused_network_sessions;
 
 // FUNCTION: 0x431b90
-void func_431b90(void)
+void initialise_network_sessions(void)
 {
 	int i;
 
 	memset(network_sessions, 0, sizeof(network_sessions));
-	func_42f020(&unused_network_sessions);
+	initialise_list(&unused_network_sessions);
 	for (i = 0; i < 16; i++)
 	{
-		func_42f040(&network_sessions[i].node, &network_sessions[i]);
-		func_42f090(&unused_network_sessions, &network_sessions[i].node, 0);
+		initialise_list_node(&network_sessions[i].node, &network_sessions[i]);
+		insert_list_node(&unused_network_sessions, &network_sessions[i].node, 0);
 	}
 }
 
 // FUNCTION: 0x431bf0
-void func_431bf0(NETWORK_SESSION *session)
+void free_network_session(NETWORK_SESSION *session)
 {
 	if (session->node.list)
-		func_42f0d0(session->node.list, &session->node);
-	func_42f090(&unused_network_sessions, &session->node, 0);
+		remove_list_node(session->node.list, &session->node);
+	insert_list_node(&unused_network_sessions, &session->node, 0);
 }
 
 // FUNCTION: 0x431c30
-NETWORK_SESSION *func_431c30(void)
+NETWORK_SESSION *get_unused_network_session(void)
 {
 	NETWORK_SESSION *session = 0;
-	LIST_NODE *node = func_42f120(&unused_network_sessions);
+	LIST_NODE *node = get_list_first_node(&unused_network_sessions);
 
 	if (node)
 	{
-		func_42f0d0(&unused_network_sessions, node);
-		session = func_42f060(node);
+		remove_list_node(&unused_network_sessions, node);
+		session = get_list_node_data(node);
 	}
 	return session;
 }
 
 // FUNCTION: 0x431c70
-NETWORK_SESSION *func_431c70(void)
+NETWORK_SESSION *create_network_session(void)
 {
-	NETWORK_SESSION *session = func_431c30();
+	NETWORK_SESSION *session = get_unused_network_session();
 
 	if (session)
 	{
 		int i;
 
-		func_433be0(session);
+		initialise_pc_network_session(session);
 		session->in_use = 1;
 		for (i = 0; i < 10; i++)
 			session->criteria[i] = 0;
@@ -67,70 +67,70 @@ NETWORK_SESSION *func_431c70(void)
 		session->used_slots = 0;
 		session->open_private_slots = 0;
 		session->used_private_slots = 0;
-		func_42f020(&session->players);
-		func_42f020(&session->old_players);
-		func_42f020(&session->machines);
+		initialise_list(&session->players);
+		initialise_list(&session->old_players);
+		initialise_list(&session->machines);
 	}
 	return session;
 }
 
 // FUNCTION: 0x431cf0
-int func_431cf0(NETWORK_SESSION *session)
+int get_network_session_criteria_9(NETWORK_SESSION *session)
 {
 	return session->x50;
 }
 
 // FUNCTION: 0x431d00
-void func_431d00(NETWORK_SESSION *session, int value)
+void set_network_session_criteria_9(NETWORK_SESSION *session, int value)
 {
 	session->criteria[9] = session->x50 = value;
 }
 
 // FUNCTION: 0x431d10
-int func_431d10(NETWORK_SESSION *session, int index)
+int get_network_session_criteria(NETWORK_SESSION *session, int index)
 {
 	return session->criteria[index];
 }
 
 // FUNCTION: 0x431d20
-void func_431d20(NETWORK_SESSION *session, int index, int value)
+void set_network_session_criteria(NETWORK_SESSION *session, int index, int value)
 {
 	session->criteria[index] = value;
 	session->criteria_changed = 1;
 }
 
 // FUNCTION: 0x431d30
-int func_431d30(NETWORK_SESSION *session)
+int get_network_session_open_slots(NETWORK_SESSION *session)
 {
 	return session->open_slots;
 }
 
 // FUNCTION: 0x431d40
-void func_431d40(NETWORK_SESSION *session, int value)
+void set_network_session_open_slots(NETWORK_SESSION *session, int value)
 {
 	session->open_slots = value;
 }
 
 // FUNCTION: 0x431d50
-int func_431d50(NETWORK_SESSION *session)
+int get_network_session_open_private_slots(NETWORK_SESSION *session)
 {
 	return session->open_private_slots;
 }
 
 // FUNCTION: 0x431d60
-void func_431d60(NETWORK_SESSION *session, int value)
+void set_network_session_open_private_slots(NETWORK_SESSION *session, int value)
 {
 	session->open_private_slots = value;
 }
 
 // FUNCTION: 0x431d70
-int func_431d70(NETWORK_SESSION *session)
+int get_network_session_number_of_players(NETWORK_SESSION *session)
 {
 	return session->used_private_slots + session->used_slots;
 }
 
 // FUNCTION: 0x431d80
-int func_431d80(NETWORK_SESSION *session)
+int get_network_session_maximum_players(NETWORK_SESSION *session)
 {
 	int total = session->open_private_slots + session->used_private_slots;
 
@@ -140,79 +140,79 @@ int func_431d80(NETWORK_SESSION *session)
 }
 
 // FUNCTION: 0x431da0
-wchar_t *func_431da0(NETWORK_SESSION *session)
+wchar_t *get_network_session_name(NETWORK_SESSION *session)
 {
 	return session->name;
 }
 
 // FUNCTION: 0x431db0
-void func_431db0(NETWORK_SESSION *session, const wchar_t *name)
+void set_network_session_name(NETWORK_SESSION *session, const wchar_t *name)
 {
 	safe_wcscpy(session->name, 16, name);
 }
 
 // FUNCTION: 0x431dd0
-NETWORK_MACHINE *func_431dd0(NETWORK_SESSION *session)
+NETWORK_MACHINE *get_network_session_local_machine(NETWORK_SESSION *session)
 {
 	return session->local_machine;
 }
 
 // FUNCTION: 0x431de0
-void func_431de0(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+void set_network_session_local_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
 	session->local_machine = machine;
-	func_42f090(&session->players, &func_432610(machine)->session_node, 0);
+	insert_list_node(&session->players, &get_network_machine_first_player(machine)->session_node, 0);
 	session->open_slots--;
 	session->used_slots++;
 }
 
 // FUNCTION: 0x431e10
-NETWORK_MACHINE *func_431e10(NETWORK_SESSION *session)
+NETWORK_MACHINE *get_network_session_server(NETWORK_SESSION *session)
 {
 	return session->server;
 }
 
 // FUNCTION: 0x431e20
-void func_431e20(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+void set_network_session_server(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
 	session->server = machine;
 }
 
 // FUNCTION: 0x431e30
-NETWORK_MACHINE *func_431e30(NETWORK_SESSION *session, int id)
+NETWORK_MACHINE *get_network_session_machine(NETWORK_SESSION *session, int id)
 {
 	NETWORK_MACHINE *machine;
 
-	for (machine = func_431ff0(session); machine; machine = func_432010(session, machine))
+	for (machine = get_network_session_first_machine(session); machine; machine = get_network_session_next_machine(session, machine))
 		if (id == machine->id)
 			return machine;
 	return 0;
 }
 
 // FUNCTION: 0x431e60
-void func_431e60(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+void add_network_session_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
-	func_42f090(&session->machines, &machine->node, func_42f150(&session->machines));
+	insert_list_node(&session->machines, &machine->node, get_list_last_node(&session->machines));
 }
 
 // FUNCTION: 0x431e90
-void func_431e90(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+void remove_network_session_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
-	func_42f150(&session->machines);
-	func_42f0d0(&session->machines, &machine->node);
+	get_list_last_node(&session->machines);
+	remove_list_node(&session->machines, &machine->node);
 }
 
 // FUNCTION: 0x431eb0
-void func_431eb0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int private_slot)
+void add_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int private_slot)
 {
 	LIST_NODE *last;
 	NETWORK_PLAYER *player;
 	NETWORK_PLAYER *next;
 
 	machine->time_since_received = 0.0f;
-	func_432850(machine, MACHINE_STATE_CONNECTED);
-	last = func_42f150(&session->players);
-	for (player = func_432610(machine); player; player = next)
+	set_network_machine_state(machine, MACHINE_STATE_CONNECTED);
+	last = get_list_last_node(&session->players);
+	for (player = get_network_machine_first_player(machine); player; player = next)
 	{
 		if (private_slot)
 		{
@@ -224,112 +224,112 @@ void func_431eb0(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int private
 			session->open_slots--;
 			session->used_slots++;
 		}
-		next = func_432630(player);
-		func_42f090(&session->players, &player->session_node, last);
+		next = get_network_machine_next_player(player);
+		insert_list_node(&session->players, &player->session_node, last);
 	}
 }
 
 // FUNCTION: 0x431f40
-void func_431f40(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+void remove_network_session_players(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
 	NETWORK_PLAYER *player;
 	NETWORK_PLAYER *next;
 
-	func_432850(machine, MACHINE_STATE_LEAVING);
-	for (player = func_432610(machine); player; player = next)
+	set_network_machine_state(machine, MACHINE_STATE_LEAVING);
+	for (player = get_network_machine_first_player(machine); player; player = next)
 	{
-		next = func_432630(player);
+		next = get_network_machine_next_player(player);
 		session->open_slots++;
 		session->used_slots--;
-		func_42f0d0(&session->players, &player->session_node);
-		while (func_432040(session) >= 10)
+		remove_list_node(&session->players, &player->session_node);
+		while (get_network_session_old_player_count(session) >= 10)
 		{
-			NETWORK_PLAYER *old = func_42f060(func_42f150(&session->old_players));
+			NETWORK_PLAYER *old = get_list_node_data(get_list_last_node(&session->old_players));
 
-			func_42f0d0(&session->old_players, &old->session_node);
+			remove_list_node(&session->old_players, &old->session_node);
 			old->in_use = 0;
 		}
-		func_42f090(&session->old_players, &player->session_node, 0);
-		func_432680(player->machine, player);
+		insert_list_node(&session->old_players, &player->session_node, 0);
+		remove_network_machine_player(player->machine, player);
 	}
 }
 
 // FUNCTION: 0x431ff0
-NETWORK_MACHINE *func_431ff0(NETWORK_SESSION *session)
+NETWORK_MACHINE *get_network_session_first_machine(NETWORK_SESSION *session)
 {
-	LIST_NODE *node = func_42f120(&session->machines);
+	LIST_NODE *node = get_list_first_node(&session->machines);
 	NETWORK_MACHINE *machine = 0;
 
 	if (node)
-		machine = func_42f060(node);
+		machine = get_list_node_data(node);
 	return machine;
 }
 
 // FUNCTION: 0x432010
-NETWORK_MACHINE *func_432010(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
+NETWORK_MACHINE *get_network_session_next_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine)
 {
 	NETWORK_MACHINE *next = 0;
-	LIST_NODE *node = func_42f130(&machine->node);
+	LIST_NODE *node = get_list_next_node(&machine->node);
 
 	if (node)
-		next = func_42f060(node);
+		next = get_list_node_data(node);
 	return next;
 }
 
 // FUNCTION: 0x432030
-int func_432030(NETWORK_SESSION *session)
+int get_network_session_player_count(NETWORK_SESSION *session)
 {
-	return func_42f070(&session->players);
+	return get_list_count(&session->players);
 }
 
 // FUNCTION: 0x432040
-int func_432040(NETWORK_SESSION *session)
+int get_network_session_old_player_count(NETWORK_SESSION *session)
 {
-	return func_42f070(&session->old_players);
+	return get_list_count(&session->old_players);
 }
 
 // FUNCTION: 0x432050
-NETWORK_PLAYER *func_432050(NETWORK_SESSION *session)
+NETWORK_PLAYER *get_network_session_first_player(NETWORK_SESSION *session)
 {
-	LIST_NODE *node = func_42f120(&session->players);
+	LIST_NODE *node = get_list_first_node(&session->players);
 	NETWORK_PLAYER *player = 0;
 
 	if (node)
-		player = func_42f060(node);
+		player = get_list_node_data(node);
 	return player;
 }
 
 // FUNCTION: 0x432070
-NETWORK_PLAYER *func_432070(NETWORK_SESSION *session)
+NETWORK_PLAYER *get_network_session_first_old_player(NETWORK_SESSION *session)
 {
-	LIST_NODE *node = func_42f120(&session->old_players);
+	LIST_NODE *node = get_list_first_node(&session->old_players);
 	NETWORK_PLAYER *player = 0;
 
 	if (node)
-		player = func_42f060(node);
+		player = get_list_node_data(node);
 	return player;
 }
 
 // FUNCTION: 0x432090
-NETWORK_PLAYER *func_432090(NETWORK_SESSION *session, NETWORK_PLAYER *player)
+NETWORK_PLAYER *get_network_session_next_player(NETWORK_SESSION *session, NETWORK_PLAYER *player)
 {
 	NETWORK_PLAYER *next = 0;
-	LIST_NODE *node = func_42f130(&player->session_node);
+	LIST_NODE *node = get_list_next_node(&player->session_node);
 
 	if (node)
-		next = func_42f060(node);
+		next = get_list_node_data(node);
 	return next;
 }
 
 // FUNCTION: 0x4320b0
-NETWORK_PLAYER *func_4320b0(NETWORK_SESSION *session, int list_type, __int64 id)
+NETWORK_PLAYER *get_network_session_player_from_id(NETWORK_SESSION *session, int list_type, __int64 id)
 {
 	NETWORK_PLAYER *player;
 
 	if (list_type == 1)
-		player = func_432050(session);
+		player = get_network_session_first_player(session);
 	else if (list_type == 2)
-		player = func_432070(session);
+		player = get_network_session_first_old_player(session);
 	else
 	{
 #line 826 "\modules5\network\netses.c"
@@ -340,68 +340,68 @@ NETWORK_PLAYER *func_4320b0(NETWORK_SESSION *session, int list_type, __int64 id)
 	{
 		if (player->id == id)
 			return player;
-		player = func_432090(session, player);
+		player = get_network_session_next_player(session, player);
 	}
 	return 0;
 }
 
 // FUNCTION: 0x432130
-void func_432130(NETWORK_SESSION *session)
+void remove_all_network_session_players(NETWORK_SESSION *session)
 {
 	NETWORK_PLAYER *player;
 	NETWORK_PLAYER *next;
 
-	for (player = func_432070(session); player; player = next)
+	for (player = get_network_session_first_old_player(session); player; player = next)
 	{
-		next = func_432090(session, player);
-		func_42f0d0(&session->old_players, &player->session_node);
+		next = get_network_session_next_player(session, player);
+		remove_list_node(&session->old_players, &player->session_node);
 		player->in_use = 0;
 	}
-	for (player = func_432050(session); player; player = next)
+	for (player = get_network_session_first_player(session); player; player = next)
 	{
-		next = func_432090(session, player);
-		func_42f0d0(&session->players, &player->session_node);
+		next = get_network_session_next_player(session, player);
+		remove_list_node(&session->players, &player->session_node);
 		player->in_use = 0;
 	}
 }
 
 // FUNCTION: 0x4321b0
-void func_4321b0(NETWORK_SESSION *session)
+void destroy_network_session_machines(NETWORK_SESSION *session)
 {
 	NETWORK_MACHINE *machine;
 	NETWORK_MACHINE *next_machine;
 
-	for (machine = func_431ff0(session); machine; machine = next_machine)
+	for (machine = get_network_session_first_machine(session); machine; machine = next_machine)
 	{
 		NETWORK_PLAYER *player;
 		NETWORK_PLAYER *next;
 
-		next_machine = func_432010(session, machine);
-		for (player = func_432610(machine); player; player = next)
+		next_machine = get_network_session_next_machine(session, machine);
+		for (player = get_network_machine_first_player(machine); player; player = next)
 		{
-			next = func_432630(player);
-			func_42f0d0(&machine->players, &player->machine_node);
+			next = get_network_machine_next_player(player);
+			remove_list_node(&machine->players, &player->machine_node);
 			player->in_use = 0;
 		}
-		func_42f0d0(&session->machines, &machine->node);
-		func_432460(machine);
+		remove_list_node(&session->machines, &machine->node);
+		destroy_network_machine(machine);
 	}
 }
 
 // FUNCTION: 0x432240
-void func_432240(void)
+void network_stub_432240(void)
 {
 }
 
 // FUNCTION: 0x432250
-int func_432250(NETWORK_SESSION *session, void *data)
+int pack_network_session_criteria(NETWORK_SESSION *session, void *data)
 {
 	memcpy(data, session->criteria, sizeof(session->criteria));
 	return sizeof(session->criteria);
 }
 
 // FUNCTION: 0x432280
-int func_432280(NETWORK_SESSION *session, const void *data)
+int unpack_network_session_criteria(NETWORK_SESSION *session, const void *data)
 {
 	memcpy(session->criteria, data, sizeof(session->criteria));
 	return sizeof(session->criteria);

@@ -37,7 +37,7 @@ typedef struct
 } TRACK_OBJECT_DATABASE;
 
 extern TRACK_OBJECT_DATABASE *get_object_3d_database(int id);
-extern char *func_49c790(void);
+extern char *get_gameflow_current_track_element(void);
 extern int strnicmp(const char *s1, const char *s2, size_t len);
 
 void destroy_track_database_element(void *track_data_ptr);
@@ -453,7 +453,7 @@ float get_surface_type_wetness(int index)
 // FUNCTION: 0x523960
 SURFACE_STRUCT *get_current_track_surface_info_data(void)
 {
-	return get_database_track_surface_info_data(*(int *)(func_49c790() + 0x64));
+	return get_database_track_surface_info_data(*(int *)(get_gameflow_current_track_element() + 0x64));
 }
 
 // FUNCTION: 0x523970

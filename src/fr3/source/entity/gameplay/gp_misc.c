@@ -64,12 +64,12 @@ extern TRACK_DATA *do_not_use_externd_ai_track;
 extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
 extern void func_4984f0(int player_index, int computer);
-extern void func_49c810(int won);
-extern void func_49c820(int player, int won);
-extern void func_49c8a0(int player, float time);
-extern void func_49c920(int number_of_players);
-extern void func_49c930(int player, int position);
-extern void func_49c950(int player);
+extern void set_gameflow_race_results_player_won_flag(int won);
+extern void set_gameflow_race_results_race_completed_flag(int player, int won);
+extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
+extern void set_gameflow_race_results_number_of_players(int number_of_players);
+extern void set_gameflow_race_results_positions(int player, int position);
+extern void set_gameflow_race_results_winner_player_type(int player);
 extern int get_driver_profile_speed_units(void);
 extern float func_4e15a0(ENTITY *car);
 extern float func_4e8700(ENTITY *car, float curvature, int vertex);
@@ -183,7 +183,7 @@ void gameplay_set_winner(ENTITY *winner)
 		return;
 	player_id = CAR_PLAYER_ID(winner);
 	if (player_id >= 0 && player_id < data_582ab0)
-		func_49c950(player_id);
+		set_gameflow_race_results_winner_player_type(player_id);
 }
 
 // FUNCTION: 0x4f0bd0
@@ -581,22 +581,22 @@ void gameplay_set_results(ENTITY *winner, int number_of_players)
 	{
 		int player_id;
 
-		func_49c5a0();
+		get_gameflow_gameplay_type();
 		player_id = CAR_PLAYER_ID(winner);
 		if (player_id >= 0 && player_id < data_582ab0)
 			player_won = 1;
 	}
-	func_49c920(number_of_players);
+	set_gameflow_race_results_number_of_players(number_of_players);
 	gameplay_set_winner(winner);
-	func_49c810(player_won);
+	set_gameflow_race_results_player_won_flag(player_won);
 }
 
 // FUNCTION: 0x4f1710
 void gameplay_set_player_results(int player, int won, int position, float best_lap_time)
 {
-	func_49c820(player, won);
-	func_49c930(player, position);
-	func_49c8a0(player, best_lap_time);
+	set_gameflow_race_results_race_completed_flag(player, won);
+	set_gameflow_race_results_positions(player, position);
+	set_gameflow_race_results_players_best_lap_time(player, best_lap_time);
 }
 
 // FUNCTION: 0x4f1740

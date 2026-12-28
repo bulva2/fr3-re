@@ -54,12 +54,12 @@ typedef struct
 
 extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
-extern int func_49c5c0(void);
-extern int func_49c5e0(void);
-extern void func_49c820(int player, int won);
-extern void func_49c840(int number_of_cars);
-extern void func_49c850(int number_of_cars_drafted);
-extern void func_49c860(float time);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_number_of_cars(void);
+extern void set_gameflow_race_results_race_completed_flag(int player, int won);
+extern void set_gameflow_race_results_number_required(int number_of_cars);
+extern void set_gameflow_race_results_number_achieved(int number_of_cars_drafted);
+extern void set_gameflow_race_results_time_remaining(float time);
 extern int get_game_skill_level(void);
 extern int get_replay_mode(void);
 extern float get_drafting_time_limits_tuning_value(char *name, int car_group, int index);
@@ -101,14 +101,14 @@ void initialise_drafting_gameplay(void)
 	memset(&drafting_data, 0, sizeof(drafting_data));
 	session = get_session_entity();
 	difficulty = get_game_skill_level();
-	track_name = func_49c580();
+	track_name = get_gameflow_track_name();
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 	drafting_data.time_remaining = get_drafting_time_limits_tuning_value(track_name, ((CAR_ENTITY *)car->data)->data_208->data_154, difficulty);
 	if (drafting_data.time_remaining <= 0.0f)
 		drafting_data.time_remaining = 90.0f;
 	drafting_data.track_length = do_not_use_externd_ai_track->length;
-	drafting_data.number_of_players = func_49c5c0();
-	drafting_data.number_of_cars = func_49c5e0();
+	drafting_data.number_of_players = get_gameflow_number_of_players();
+	drafting_data.number_of_cars = get_gameflow_number_of_cars();
 	drafting_data.number_of_ai_cars = drafting_data.number_of_cars - drafting_data.number_of_players;
 	drafting_data.player_one = gameplay_get_player(0);
 	track_length = do_not_use_externd_ai_track->length;
@@ -297,10 +297,10 @@ void update_player_drafting_effect(ENTITY *car)
 void drafting_generate_results(void)
 {
 	gameplay_set_results(drafting_data.winner, drafting_data.number_of_players);
-	func_49c820(0, drafting_data.won);
-	func_49c860(drafting_data.time_remaining);
-	func_49c850(drafting_data.number_of_cars_drafted);
-	func_49c840(drafting_data.number_of_cars - 1);
+	set_gameflow_race_results_race_completed_flag(0, drafting_data.won);
+	set_gameflow_race_results_time_remaining(drafting_data.time_remaining);
+	set_gameflow_race_results_number_achieved(drafting_data.number_of_cars_drafted);
+	set_gameflow_race_results_number_required(drafting_data.number_of_cars - 1);
 }
 
 // FUNCTION: 0x4f2240

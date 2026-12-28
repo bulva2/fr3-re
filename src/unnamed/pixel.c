@@ -14,10 +14,10 @@ typedef struct
 } UI_PIXEL_VIEWPORT;
 
 extern void *data_58cf68;
-extern char *func_417fb0(void *surface);
-extern int func_417fa0(void *surface);
-extern int func_417d80(void *surface);
-extern int func_418020(void *surface);
+extern char *get_screen_data(void *surface);
+extern int get_screen_pitch(void *surface);
+extern int get_screen_bytes_per_pixel(void *surface);
+extern int get_screen_locked(void *surface);
 extern UI_PIXEL_VIEWPORT ui_pixel_viewport;
 int second_format_alpha_shift;
 int active_screen_red_shift;
@@ -46,9 +46,9 @@ void func_41a850(int x, int y, RGB_COLOUR colour)
 	unsigned int blue;
 	unsigned int alpha;
 
-	if (!func_418020(data_58cf68))
+	if (!get_screen_locked(data_58cf68))
 		return;
-	if (func_417d80(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
 	{
 		red = colour.r << 24;
 		green = colour.g << 24;
@@ -62,7 +62,7 @@ void func_41a850(int x, int y, RGB_COLOUR colour)
 		green >>= active_screen_green_shift;
 		blue >>= active_screen_blue_shift;
 		alpha >>= active_screen_alpha_shift;
-		((unsigned short *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x] = red | green | blue | alpha;
+		((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x] = red | green | blue | alpha;
 	}
 	else
 	{
@@ -78,14 +78,14 @@ void func_41a850(int x, int y, RGB_COLOUR colour)
 		green >>= active_screen_green_shift;
 		blue >>= active_screen_blue_shift;
 		alpha >>= active_screen_alpha_shift;
-		((unsigned int *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x] = red | green | blue | alpha;
+		((unsigned int *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x] = red | green | blue | alpha;
 	}
 }
 
 // FUNCTION: 0x41a9b0
 void func_41a9b0(int x, int y, unsigned short pixel)
 {
-	((unsigned short *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x] = pixel;
+	((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x] = pixel;
 }
 
 // FUNCTION: 0x41a9e0
@@ -98,7 +98,7 @@ void func_41a9e0(int x, int y, RGB_COLOUR colour)
 // FUNCTION: 0x41aa10
 void func_41aa10(int x, int y, RGB_COLOUR *colour)
 {
-	unsigned short pixel = ((unsigned short *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x];
+	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x];
 	unsigned int red = pixel << active_screen_red_shift;
 	unsigned int green = pixel << active_screen_green_shift;
 	unsigned int blue = pixel << active_screen_blue_shift;
@@ -117,7 +117,7 @@ void func_41aa10(int x, int y, RGB_COLOUR *colour)
 // FUNCTION: 0x41aac0
 int func_41aac0(int x, int y)
 {
-	unsigned short pixel = ((unsigned short *)(y * func_417fa0(data_58cf68) + func_417fb0(data_58cf68)))[x];
+	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x];
 
 	return pixel;
 }

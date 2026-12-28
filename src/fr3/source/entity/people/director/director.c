@@ -95,7 +95,7 @@ int get_director_default_camera_group(ENTITY *director)
 			group = 1;
 			break;
 		case 2:
-			if (func_49c610() == 3)
+			if (get_gameflow_gameflow_type() == 3)
 				group = 3;
 			else
 				group = 2;

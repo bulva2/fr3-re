@@ -43,8 +43,8 @@ extern void set_event_stack_debug_output(int active);
 extern int func_40f380(void);
 extern void hide_screen_border(void);
 extern void set_texture_graphic_current_usage(int x);
-extern void func_491ab0(void);
-extern void func_491b00(void);
+extern void initialise_network_race_system(void);
+extern void deinitialise_network_race_system(void);
 extern void reset_sound_bank_cache(void);
 extern void initialise_application_controls(void);
 extern void deinitialise_application_controls(void);
@@ -67,8 +67,8 @@ extern void initialise_car_model_system(void);
 extern void deinitialise_car_model_system(void);
 extern void initialise_replay_system(void);
 extern void deinitialise_replay_system(void);
-extern void func_525cb0(void);
-extern void func_525cd0(void);
+extern void initialise_race_system(void);
+extern void deinitialise_race_system(void);
 extern void initialise_hud_system(void);
 extern void deinitialise_hud_system(void);
 extern int calc_current_vertex(float interpolant, int vertex);
@@ -92,7 +92,7 @@ void initialise_game_systems(void)
 	initialise_time_acceleration_system();
 	func_5151a0();
 	initialise_application_3d_system();
-	func_491ab0();
+	initialise_network_race_system();
 	initialise_application_sound_system();
 	reset_sound_bank_cache();
 	initialise_application_databases();
@@ -118,7 +118,7 @@ void initialise_game_systems(void)
 	initialise_unlocking_list();
 	initialise_objective_list();
 	load_objectives();
-	func_525cb0();
+	initialise_race_system();
 	initialise_game_components();
 	initialise_joystick_list();
 	initialise_hud_system();
@@ -134,10 +134,10 @@ void initialise_game_systems(void)
 void deinitialise_game_systems(void)
 {
 	deinitialise_joystick_list();
-	func_491b00();
+	deinitialise_network_race_system();
 	deinitialise_hud_system();
 	deinitialise_game_components();
-	func_525cd0();
+	deinitialise_race_system();
 	deinitialise_unlocking_list();
 	deinitialise_objective_list();
 	deinitialise_car_model_system();

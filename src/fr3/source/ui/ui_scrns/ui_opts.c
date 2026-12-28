@@ -25,8 +25,8 @@ typedef struct
 	float y;
 } OPTIONS_BUTTON_POSITION;
 
-extern int func_49c5c0(void);
-extern int func_49c960(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_player_race_running(void);
 
 void options_screen_notify_function(UI_OBJECT *obj, int arg);
 void options_button_highlighted_function(UI_OBJECT *obj, int arg);
@@ -100,7 +100,7 @@ void options_screen_notify_function(UI_OBJECT *obj, int arg)
 		return;
 	set_options_screen_layout();
 	set_ui_selected_object(options_button[options_current_button]);
-	if (!func_49c960())
+	if (!get_player_race_running())
 		initialise_screen(obj, 0x1ae, 1, 1);
 	set_ui_selected_object(options_button[options_current_button]);
 }
@@ -142,7 +142,7 @@ void options_select_function(UI_OBJECT *obj, int arg)
 	int type = fn_get_ui_object_item_number[obj->type](obj);
 
 	add_ui_data_item_int(get_ui_data_output_ptr(), 0x30, type);
-	if (!func_49c960())
+	if (!get_player_race_running())
 		start_screen_select_animation(ui_options_screen);
 	else
 		set_game_flow_ui_module_state(2);
@@ -186,7 +186,7 @@ void set_options_screen_layout(void)
 	strip = get_ui_object(ui_options_screen, L"IN_GAME_DARK_STRIP");
 	back_icon = get_ui_object(ui_options_screen, L"BACK_ICON");
 	back_text = get_ui_object(ui_options_screen, L"BACK_TEXT");
-	if (func_49c960())
+	if (get_player_race_running())
 	{
 		fn_set_ui_object_clear[ui_options_screen->type](ui_options_screen, 1);
 		fn_set_ui_object_texture_graphic_enum[ui_options_screen->type](ui_options_screen, 0);
@@ -212,7 +212,7 @@ void set_options_screen_layout(void)
 		fn_set_ui_object_virtual_y[options_button[3]->type](options_button[3], options_in_game_position[1].y);
 		if (options_current_button == 1 || options_current_button == 4 || options_current_button == 5)
 			options_current_button = 2;
-		if (func_49c5c0() > 1)
+		if (get_gameflow_number_of_players() > 1)
 		{
 			fn_set_ui_object_font_colour[options_button[3]->type](options_button[3], ui_disabled_colour.r, ui_disabled_colour.g,
 				ui_disabled_colour.b, ui_disabled_colour.a);

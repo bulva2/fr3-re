@@ -44,8 +44,8 @@ typedef struct
 
 extern TRACK_LENGTH_DATA *do_not_use_externd_ai_track;
 
-extern int func_49c5c0(void);
-extern void func_49c900(int number_of_cars_beaten);
+extern int get_gameflow_number_of_players(void);
+extern void set_gameflow_race_results_number_of_gates_passed(int number_of_cars_beaten);
 extern void func_4ec8b0(ENTITY *session);
 extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
 extern void hud_draw_position(int text, int position, int count, int a);
@@ -77,7 +77,7 @@ void initialise_duel_gameplay(void)
 	duel_data.number_of_opponents = 1;
 	duel_data.number_of_cars = gameplay_count_cars();
 	duel_data.track_length = do_not_use_externd_ai_track->length;
-	duel_data.number_of_players = func_49c5c0();
+	duel_data.number_of_players = get_gameflow_number_of_players();
 	duel_data.player_one = gameplay_get_player(0);
 	gameplay_park_all_ai_cars();
 	session = get_session_entity();
@@ -190,7 +190,7 @@ void duel_generate_results(void)
 	if (position > 1)
 		number_of_cars_beaten = duel_data.number_of_opponents + 1 - position;
 	number_of_cars_beaten += duel_data.number_of_cars_beaten;
-	func_49c900(number_of_cars_beaten);
+	set_gameflow_race_results_number_of_gates_passed(number_of_cars_beaten);
 	gameplay_set_player_results(0, duel_data.won, position, best_lap_time);
 	func_4ec8b0(get_session_entity());
 }

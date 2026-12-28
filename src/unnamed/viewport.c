@@ -74,7 +74,7 @@ void set_ui_viewport_with_offset(float x1, float y1, float x2, float y2, float x
 // FUNCTION: 0x425890
 void fill_ui_viewport(RGB_COLOUR colour)
 {
-	func_418300(ui_pixel_viewport.x1, ui_pixel_viewport.y1, ui_pixel_viewport.x2, ui_pixel_viewport.y2, colour);
+	fill_rectangle(ui_pixel_viewport.x1, ui_pixel_viewport.y1, ui_pixel_viewport.x2, ui_pixel_viewport.y2, colour);
 }
 
 // FUNCTION: 0x4258c0

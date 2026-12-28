@@ -38,10 +38,10 @@ typedef struct
 	int connection_type;
 } NETWORK_RACE;
 
-extern int func_49c5b0(void);
-extern int func_49c5e0(void);
+extern int get_gameflow_number_of_laps(void);
+extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern void func_49c810(int won);
+extern void set_gameflow_race_results_player_won_flag(int won);
 extern void update_race_results_standings(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void give_car_to_player(ENTITY *car);
@@ -89,22 +89,22 @@ void initialise_network_race(void)
 {
 	memset(&network_race, 0, sizeof(network_race));
 	network_race.winner = -1;
-	network_race.number_of_laps = func_49c5b0();
-	network_race.connection_type = func_492a30();
-	network_race.number_of_machines = func_49c5e0();
+	network_race.number_of_laps = get_gameflow_number_of_laps();
+	network_race.connection_type = get_network_connection_type();
+	network_race.number_of_machines = get_gameflow_number_of_cars();
 	reset_network_race_machines();
 	set_gameplay_per_lap_function_ptr(network_race_lap);
 	switch (network_race.connection_type)
 	{
 		case NETWORK_CONNECTION_CLIENT:
-			func_492ab0(receive_network_race_results);
-			func_492ac0(receive_network_race_latencies);
-			func_492ad0(receive_network_race_end);
+			set_network_race_finishing_positions_function(receive_network_race_results);
+			set_network_race_player_rankings_function(receive_network_race_latencies);
+			set_network_race_end_race_function(receive_network_race_end);
 			set_gameplay_per_frame_function_ptr(update_network_race_client);
 			set_gameplay_end_race_function_ptr(end_network_race_client);
 			break;
 		case NETWORK_CONNECTION_SERVER:
-			func_492aa0(receive_network_race_lap);
+			set_network_race_lap_function(receive_network_race_lap);
 			set_gameplay_per_frame_function_ptr(update_network_race_server);
 			set_gameplay_end_race_function_ptr(end_network_race_server);
 			break;
@@ -135,7 +135,7 @@ void update_network_race_server(void)
 			ENTITY *session = get_session_entity();
 			int data_50 = ((SESSION_ENTITY *)session->data)->data_50;
 
-			if (data_50 && func_49c610() == 6)
+			if (data_50 && get_gameflow_gameflow_type() == 6)
 			{
 				if (get_gameflow_current_ui_module_type() == UI_MODULE_PAUSE_OPTIONS_PLAYER_1)
 				{
@@ -159,7 +159,7 @@ void update_network_race_client(void)
 	NETWORK_RACE_MACHINE *machine;
 
 	network_race.number_of_machines = 0;
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		if (machine->state == 2)
 			network_race.number_of_machines++;
@@ -266,13 +266,13 @@ void network_race_lap(ENTITY *car)
 			case NETWORK_CONNECTION_CLIENT:
 			{
 				LAP_MESSAGE message;
-				int id = func_4934a0()->machine->id;
+				int id = get_local_network_race_machine()->machine->id;
 
 				message.laps_completed = lap - 2;
 				message.lap_time = lap_time;
 				message.race_time = race_time;
 				message.finished = finished;
-				func_4924e0(NULL, NETWORK_RACE_MESSAGE_LAP, id, &message, sizeof(message));
+				send_network_race_message(NULL, NETWORK_RACE_MESSAGE_LAP, id, &message, sizeof(message));
 				break;
 			}
 			case NETWORK_CONNECTION_SERVER:
@@ -295,10 +295,10 @@ void set_network_race_winner(void)
 {
 	if (network_race.winner != -1)
 	{
-		if (network_race.winner == func_4934a0()->machine->id)
-			func_49c810(1);
+		if (network_race.winner == get_local_network_race_machine()->machine->id)
+			set_gameflow_race_results_player_won_flag(1);
 		else
-			func_49c810(0);
+			set_gameflow_race_results_player_won_flag(0);
 	}
 }
 
@@ -307,7 +307,7 @@ void reset_network_race_machines(void)
 {
 	NETWORK_RACE_MACHINE *machine;
 
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 		memset(machine->race_data, 0, sizeof(machine->race_data));
 }
 
@@ -427,7 +427,7 @@ void receive_network_race_end(void)
 // FUNCTION: 0x4f70b0
 void receive_network_race_lap(int id, int laps_completed, float lap_time, float race_time, int finished)
 {
-	NETWORK_RACE_MACHINE *machine = func_493400(id);
+	NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(id);
 
 	if (finished == 1)
 	{
@@ -437,7 +437,7 @@ void receive_network_race_lap(int id, int laps_completed, float lap_time, float 
 		sort_standings();
 		send_network_race_results();
 		if (machine)
-			func_493070(machine->machine);
+			send_network_race_finished(machine->machine);
 		check_network_race_finished();
 	}
 }
@@ -449,7 +449,7 @@ void check_network_race_finished(void)
 
 	network_race.everyone_finished = 1;
 	network_race.number_of_machines = 0;
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		if (machine->state == 2)
 		{
@@ -469,11 +469,11 @@ void initialise_standings(void)
 
 	memset(standings, 0, sizeof(STANDING));
 	i = 0;
-	for (machine = func_493450(); machine; machine = machine->next)
+	for (machine = get_first_network_race_machine(); machine; machine = machine->next)
 	{
 		int id = machine->machine->id;
 
-		safe_wcscpy(standings[i].name, 16, func_432610(machine->machine)->name);
+		safe_wcscpy(standings[i].name, 16, get_network_machine_first_player(machine->machine)->name);
 		standings[i].id = id;
 		standings[i].position = -1;
 		standings[i].latency = -1;
@@ -540,8 +540,8 @@ void send_network_race_results(void)
 		if (message.times[i] == 0.0f)
 			message.times[i] = -message.positions[i];
 	}
-	id = func_4934b0();
-	func_4924e0(NULL, NETWORK_RACE_MESSAGE_RESULTS, id, &message, sizeof(message));
+	id = get_local_network_race_machine_id();
+	send_network_race_message(NULL, NETWORK_RACE_MESSAGE_RESULTS, id, &message, sizeof(message));
 }
 
 // FUNCTION: 0x4f7380
@@ -558,8 +558,8 @@ void send_network_race_latencies(void)
 		message.ids[i] = standings[i].id;
 		message.latencies[i] = standings[i].latency > 0 ? standings[i].latency : 0;
 	}
-	id = func_4934b0();
-	func_4924e0(NULL, NETWORK_RACE_MESSAGE_LATENCIES, id, &message, sizeof(message));
+	id = get_local_network_race_machine_id();
+	send_network_race_message(NULL, NETWORK_RACE_MESSAGE_LATENCIES, id, &message, sizeof(message));
 }
 
 // FUNCTION: 0x4f7400

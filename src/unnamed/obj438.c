@@ -16,7 +16,7 @@ void func_4ec8b0(ENTITY *session)
 
 	if (get_replay_state() == 1 || get_replay_mode() == 3)
 		return;
-	data = func_49c790() + 0x20;
+	data = get_gameflow_current_track_element() + 0x20;
 	for (loop = 0; loop < NUMBER_OF_SESSION_PLAYER_CARS; loop++)
 	{
 		ENTITY *car = ((SESSION_ENTITY *)session->data)->player_cars[loop];

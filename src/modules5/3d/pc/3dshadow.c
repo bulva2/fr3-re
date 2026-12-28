@@ -120,8 +120,8 @@ extern int func_4144f0(void);
 extern TEXTURE *get_3d_shadow_texture(int shadow_index);
 extern TEXTURE *func_4430a0(void);
 extern void func_416a90(int a);
-extern void func_418050(RGB_COLOUR colour);
-extern void func_418280(TEXTURE *texture);
+extern void clear_render_target(RGB_COLOUR colour);
+extern void set_render_target(TEXTURE *texture);
 extern void set_vertex_shader_constants(int first_constant, int number_of_constants);
 extern void set_vertex_shader(int a);
 extern void set_vertex_declaration(int a);
@@ -214,7 +214,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 
 		case 3:
 		case 4:
-			func_418280(render_texture = func_4430a0());
+			set_render_target(render_texture = func_4430a0());
 			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->id);
 			viewport.x = 0;
 			viewport.y = 0;
@@ -233,9 +233,9 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 			colour.g = 0;
 			colour.b = 0;
 			colour.a = 0xff;
-			func_418050(colour);
+			clear_render_target(colour);
 			draw_shadow_geometry(instance, geometry_id, light_direction, strength, fade);
-			func_418280(shadow_texture);
+			set_render_target(shadow_texture);
 			set_d3d_stream(0, shadow_vertex_buffer, sizeof(SHADOW_VERTEX));
 			set_d3d_indices(NULL, 0);
 			func_416a90(1);
@@ -272,7 +272,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 			draw_d3d_primitives(5, 0, 2);
 			break;
 		default:
-			func_418280(shadow_texture);
+			set_render_target(shadow_texture);
 			geometry_id = get_object_3d_shadow_geometry_id_from_scene_id(instance->id);
 			viewport.x = 1;
 			viewport.y = 1;
@@ -291,7 +291,7 @@ void draw_3d_shadow(INSTANCE_3D *instance, int shadow_index, VECTOR *light_direc
 			colour.g = 0;
 			colour.b = 0;
 			colour.a = 0xff;
-			func_418050(colour);
+			clear_render_target(colour);
 			draw_shadow_geometry(instance, geometry_id, light_direction, strength, fade);
 			break;
 	}

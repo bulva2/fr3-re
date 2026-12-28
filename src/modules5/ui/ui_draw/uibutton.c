@@ -44,12 +44,12 @@ void ui_draw_button(float x1, float y1, float x2, float y2, int state, UI_OBJECT
 	if (x1 != new_x1)
 	{
 		if (y1 != new_y1)
-			func_418300(int_x1, int_y1, int_x2, int_y2, background_colour);
+			fill_rectangle(int_x1, int_y1, int_x2, int_y2, background_colour);
 		else
-			func_418300(int_x1, int_y1 + 1, int_x2, int_y2, background_colour);
+			fill_rectangle(int_x1, int_y1 + 1, int_x2, int_y2, background_colour);
 	}
 	else if (y1 != new_y1)
-		func_418300(int_x1 + 1, int_y1, int_x2, int_y2, background_colour);
+		fill_rectangle(int_x1 + 1, int_y1, int_x2, int_y2, background_colour);
 	else
-		func_418300(int_x1 + 1, int_y1 + 1, int_x2 - 1, int_y2 - 1, background_colour);
+		fill_rectangle(int_x1 + 1, int_y1 + 1, int_x2 - 1, int_y2 - 1, background_colour);
 }

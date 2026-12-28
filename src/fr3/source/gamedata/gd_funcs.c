@@ -66,14 +66,14 @@ extern void initialise_application_sound_effect_volume(void);
 extern void initialise_application_menu_music_volume(void);
 extern int assign_joystick(int i, const GUID *guid);
 extern int func_418c30(void);
-extern int func_4934b0(void);
+extern int get_local_network_race_machine_id(void);
 extern void add_user_defined_controls_to_save_list(int profile_index);
 extern void reset_user_defined_controls(int profile_index);
 extern int get_user_defined_mapping_index(int player);
-extern int func_49c610(void);
-extern int func_49c630(void);
-extern LINKED_LIST_ELEMENT *func_49c770(int player);
-extern int *func_49c7d0(void);
+extern int get_gameflow_gameflow_type(void);
+extern int get_gameflow_ford_racing_type(void);
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
+extern int *get_gameflow_race_results_ptr(void);
 extern int func_527890(void);
 extern void func_527b00(int driver_profile_index, int slot);
 
@@ -632,8 +632,8 @@ int get_game_skill_level(void)
 
 	if (get_attract_mode_running())
 		return 2;
-	control_type = func_49c610();
-	game_mode = func_49c630();
+	control_type = get_gameflow_gameflow_type();
+	game_mode = get_gameflow_ford_racing_type();
 	if (control_type == 2 && game_mode == 1)
 		return func_527890();
 	return get_driver_profile_skill_level();
@@ -1190,7 +1190,7 @@ void calculate_online_result(void)
 	int i;
 
 	reset_online_result();
-	local_id = func_4934b0();
+	local_id = get_local_network_race_machine_id();
 	number_of_online_standings = get_number_of_standings();
 	online_results.number_of_opponents = 0;
 	for (i = 0; i < number_of_online_standings; i++)
@@ -1451,13 +1451,13 @@ int check_result_improved(void)
 {
 	int improved = 0;
 
-	if (func_49c630() == 2)
+	if (get_gameflow_ford_racing_type() == 2)
 	{
-		if (*func_49c7d0())
+		if (*get_gameflow_race_results_ptr())
 		{
 			int skill_level = get_driver_profile_skill_level();
 
-			if (skill_level > get_challenge_result(func_49c770(0)->element_id))
+			if (skill_level > get_challenge_result(get_gameflow_current_car_element(0)->element_id))
 				improved = 1;
 		}
 	}

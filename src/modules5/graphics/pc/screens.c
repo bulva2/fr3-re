@@ -109,13 +109,13 @@ extern void set_d3d_texture_stage_state(int stage, int state, unsigned long valu
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 extern void set_d3d_sampler_state(int stage, int state, unsigned long value);
 
-SCREEN *func_4170c0(void);
-int func_417c90(SCREEN *screen);
-void func_417d00(void);
-int func_417e50(SCREEN *screen, int face, int level);
-int func_417eb0(SCREEN *screen, int face, int level);
-unsigned char *func_417fb0(SCREEN *screen);
-void func_4189f0(void);
+SCREEN *get_free_screen(void);
+int destroy_screen(SCREEN *screen);
+void set_active_screen_pixel_format(void);
+int lock_cube_map_screen(SCREEN *screen, int face, int level);
+int unlock_cube_map_screen(SCREEN *screen, int face, int level);
+unsigned char *get_screen_data(SCREEN *screen);
+void deinitialise_screens(void);
 
 int main_screen = 0;
 SCREEN *data_58cf68 = NULL;
@@ -136,19 +136,19 @@ extern unsigned int active_screen_blue_mask;
 extern unsigned int active_screen_alpha_mask;
 
 // FUNCTION: 0x417000
-void func_417000(void)
+void initialise_screens(void)
 {
 	int i;
 
 	for (i = 0; i < MAX_SCREENS; i++)
 		data_5b73f0[i].loaded = 0;
-	add_shutdown_function(func_4189f0);
+	add_shutdown_function(deinitialise_screens);
 }
 
 // FUNCTION: 0x417030
-SCREEN *func_417030(int width, int height, int flag)
+SCREEN *create_surface_screen(int width, int height, int flag)
 {
-	SCREEN *screen = func_4170c0();
+	SCREEN *screen = get_free_screen();
 
 	screen->width = width;
 	screen->height = height;
@@ -170,7 +170,7 @@ SCREEN *func_417030(int width, int height, int flag)
 }
 
 // FUNCTION: 0x4170c0
-SCREEN *func_4170c0(void)
+SCREEN *get_free_screen(void)
 {
 	int i;
 
@@ -186,9 +186,9 @@ SCREEN *func_4170c0(void)
 }
 
 // FUNCTION: 0x417110
-SCREEN *func_417110(int width, int height, int format_index, int levels)
+SCREEN *create_texture_screen(int width, int height, int format_index, int levels)
 {
-	SCREEN *screen = func_4170c0();
+	SCREEN *screen = get_free_screen();
 
 	screen->width = width;
 	screen->height = height;
@@ -202,9 +202,9 @@ SCREEN *func_417110(int width, int height, int format_index, int levels)
 }
 
 // FUNCTION: 0x417160
-SCREEN *func_417160(void *image, int width, int height, int bw)
+SCREEN *create_image_texture_screen(void *image, int width, int height, int bw)
 {
-	SCREEN *screen = func_4170c0();
+	SCREEN *screen = get_free_screen();
 
 	if (install_texture(screen, image, width, height, bw))
 		return screen;
@@ -212,9 +212,9 @@ SCREEN *func_417160(void *image, int width, int height, int bw)
 }
 
 // FUNCTION: 0x417180
-SCREEN *func_417180(int width, int height, int format_index)
+SCREEN *create_render_target_screen(int width, int height, int format_index)
 {
-	SCREEN *screen = func_4170c0();
+	SCREEN *screen = get_free_screen();
 
 	screen->width = width;
 	screen->height = height;
@@ -244,9 +244,9 @@ SCREEN *func_417180(int width, int height, int format_index)
 
 /* A cube map that holds the direction of each of its pixels as a colour. */
 // FUNCTION: 0x4171d0
-SCREEN *func_4171d0(int size, int format_index)
+SCREEN *create_normalisation_cube_map_screen(int size, int format_index)
 {
-	SCREEN *screen = func_4170c0();
+	SCREEN *screen = get_free_screen();
 	float one;
 	RGB_COLOUR *pixels;
 	int row;
@@ -266,8 +266,8 @@ SCREEN *func_4171d0(int size, int format_index)
 	screen->height = size;
 	func_424310(screen, size, format_index, 1, 0);
 	one = 1.0f;
-	func_417e50(screen, 3, 0);
-	pixels = (RGB_COLOUR *)func_417fb0(screen);
+	lock_cube_map_screen(screen, 3, 0);
+	pixels = (RGB_COLOUR *)get_screen_data(screen);
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -289,9 +289,9 @@ SCREEN *func_4171d0(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
-	func_417eb0(screen, 3, 0);
-	func_417e50(screen, 2, 0);
-	pixels = (RGB_COLOUR *)func_417fb0(screen);
+	unlock_cube_map_screen(screen, 3, 0);
+	lock_cube_map_screen(screen, 2, 0);
+	pixels = (RGB_COLOUR *)get_screen_data(screen);
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -313,9 +313,9 @@ SCREEN *func_4171d0(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
-	func_417eb0(screen, 2, 0);
-	func_417e50(screen, 0, 0);
-	pixels = (RGB_COLOUR *)func_417fb0(screen);
+	unlock_cube_map_screen(screen, 2, 0);
+	lock_cube_map_screen(screen, 0, 0);
+	pixels = (RGB_COLOUR *)get_screen_data(screen);
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -337,9 +337,9 @@ SCREEN *func_4171d0(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
-	func_417eb0(screen, 0, 0);
-	func_417e50(screen, 1, 0);
-	pixels = (RGB_COLOUR *)func_417fb0(screen);
+	unlock_cube_map_screen(screen, 0, 0);
+	lock_cube_map_screen(screen, 1, 0);
+	pixels = (RGB_COLOUR *)get_screen_data(screen);
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -361,9 +361,9 @@ SCREEN *func_4171d0(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
-	func_417eb0(screen, 1, 0);
-	func_417e50(screen, 4, 0);
-	pixels = (RGB_COLOUR *)func_417fb0(screen);
+	unlock_cube_map_screen(screen, 1, 0);
+	lock_cube_map_screen(screen, 4, 0);
+	pixels = (RGB_COLOUR *)get_screen_data(screen);
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -385,9 +385,9 @@ SCREEN *func_4171d0(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
-	func_417eb0(screen, 4, 0);
-	func_417e50(screen, 5, 0);
-	pixels = (RGB_COLOUR *)func_417fb0(screen);
+	unlock_cube_map_screen(screen, 4, 0);
+	lock_cube_map_screen(screen, 5, 0);
+	pixels = (RGB_COLOUR *)get_screen_data(screen);
 	for (row = 0; row < size; row++)
 	{
 		for (column = 0; column < size; column++)
@@ -409,12 +409,12 @@ SCREEN *func_4171d0(int size, int format_index)
 			pixels[row * size + column].a = 0;
 		}
 	}
-	func_417eb0(screen, 5, 0);
+	unlock_cube_map_screen(screen, 5, 0);
 	return screen;
 }
 
 // FUNCTION: 0x417c90
-int func_417c90(SCREEN *screen)
+int destroy_screen(SCREEN *screen)
 {
 	if (!screen->flag_6)
 	{
@@ -442,7 +442,7 @@ int func_417c90(SCREEN *screen)
 }
 
 // FUNCTION: 0x417d00
-void func_417d00(void)
+void set_active_screen_pixel_format(void)
 {
 	if (data_58cf68)
 		get_pixel_format(texture_formats[data_58cf68->format_index], &active_screen_red_mask, &active_screen_red_shift, &active_screen_green_mask, &active_screen_green_shift, &active_screen_blue_mask,
@@ -453,7 +453,7 @@ void func_417d00(void)
 }
 
 // FUNCTION: 0x417d80
-int func_417d80(SCREEN *screen)
+int get_screen_bytes_per_pixel(SCREEN *screen)
 {
 	unsigned int bytes_per_pixel;
 
@@ -462,7 +462,7 @@ int func_417d80(SCREEN *screen)
 }
 
 // FUNCTION: 0x417dc0
-int func_417dc0(SCREEN *screen, int level)
+int lock_screen(SCREEN *screen, int level)
 {
 	if (screen)
 	{
@@ -488,7 +488,7 @@ int func_417dc0(SCREEN *screen, int level)
 }
 
 // FUNCTION: 0x417e50
-int func_417e50(SCREEN *screen, int face, int level)
+int lock_cube_map_screen(SCREEN *screen, int face, int level)
 {
 	if (screen)
 	{
@@ -506,7 +506,7 @@ int func_417e50(SCREEN *screen, int face, int level)
 }
 
 // FUNCTION: 0x417eb0
-int func_417eb0(SCREEN *screen, int face, int level)
+int unlock_cube_map_screen(SCREEN *screen, int face, int level)
 {
 	if (screen)
 	{
@@ -529,7 +529,7 @@ int func_417eb0(SCREEN *screen, int face, int level)
 }
 
 // FUNCTION: 0x417f10
-int func_417f10(SCREEN *screen, int level)
+int unlock_screen(SCREEN *screen, int level)
 {
 	if (screen)
 	{
@@ -555,23 +555,23 @@ int func_417f10(SCREEN *screen, int level)
 }
 
 // FUNCTION: 0x417f70
-int func_417f70(SCREEN *screen)
+int set_active_screen(SCREEN *screen)
 {
 	data_58cf68 = screen;
 	if (!screen)
 		return 1;
-	func_417d00();
+	set_active_screen_pixel_format();
 	return 1;
 }
 
 // FUNCTION: 0x417f90
-SCREEN *func_417f90(void)
+SCREEN *get_active_screen(void)
 {
 	return data_58cf68;
 }
 
 // FUNCTION: 0x417fa0
-int func_417fa0(SCREEN *screen)
+int get_screen_pitch(SCREEN *screen)
 {
 	if (screen)
 		return screen->pitch;
@@ -579,7 +579,7 @@ int func_417fa0(SCREEN *screen)
 }
 
 // FUNCTION: 0x417fb0
-unsigned char *func_417fb0(SCREEN *screen)
+unsigned char *get_screen_data(SCREEN *screen)
 {
 	if (screen)
 		return screen->data;
@@ -587,13 +587,13 @@ unsigned char *func_417fb0(SCREEN *screen)
 }
 
 // FUNCTION: 0x417fc0
-int func_417fc0(SCREEN *screen)
+int get_screen_lock_level(SCREEN *screen)
 {
 	return screen->lock_level;
 }
 
 // FUNCTION: 0x417fd0
-int func_417fd0(SCREEN *screen)
+int get_screen_bits_per_pixel(SCREEN *screen)
 {
 	return screen->bits_per_pixel;
 }
@@ -615,7 +615,7 @@ int get_screen_height(SCREEN *screen)
 }
 
 // FUNCTION: 0x418020
-int func_418020(SCREEN *screen)
+int get_screen_locked(SCREEN *screen)
 {
 	if (screen)
 		return screen->locked;
@@ -623,13 +623,13 @@ int func_418020(SCREEN *screen)
 }
 
 // FUNCTION: 0x418040
-RGB_COLOUR func_418040(SCREEN *screen)
+RGB_COLOUR get_screen_colour(SCREEN *screen)
 {
 	return screen->colour;
 }
 
 // FUNCTION: 0x418050
-void func_418050(RGB_COLOUR colour)
+void clear_render_target(RGB_COLOUR colour)
 {
 	if (!data_58c850 || (!data_58cf6c && data_58cf68))
 		return;
@@ -637,7 +637,7 @@ void func_418050(RGB_COLOUR colour)
 }
 
 // FUNCTION: 0x4180d0
-void func_4180d0(RGB_COLOUR colour)
+void clear_render_target_alpha(RGB_COLOUR colour)
 {
 	VERTEX vertices[4];
 	RGB_COLOUR fill;
@@ -703,7 +703,7 @@ void func_4180d0(RGB_COLOUR colour)
 }
 
 // FUNCTION: 0x418280
-int func_418280(SCREEN *screen)
+int set_render_target(SCREEN *screen)
 {
 	int result;
 
@@ -726,13 +726,13 @@ int func_418280(SCREEN *screen)
 }
 
 // FUNCTION: 0x4182f0
-SCREEN *func_4182f0(void)
+SCREEN *get_render_target(void)
 {
 	return data_58cf6c;
 }
 
 // FUNCTION: 0x418300
-void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour)
+void fill_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour)
 {
 	if (data_58cf68 && data_58cf68->locked)
 		return;
@@ -775,7 +775,7 @@ void func_418300(int x1, int y1, int x2, int y2, RGB_COLOUR colour)
 }
 
 // FUNCTION: 0x418460
-void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colour, SCREEN *texture)
+void draw_texture_rectangle(float x1, float y1, float x2, float y2, RGB_COLOUR colour, SCREEN *texture)
 {
 	VERTEX vertices[4];
 	RGB_COLOUR specular;
@@ -833,7 +833,7 @@ void func_418460(float x1, float y1, float x2, float y2, RGB_COLOUR colour, SCRE
 }
 
 // FUNCTION: 0x418660
-void func_418660(VECTOR *top_left, VECTOR *bottom_right, VECTOR *depth, RGB_COLOUR colour, SCREEN *texture)
+void draw_3d_texture_rectangle(VECTOR *top_left, VECTOR *bottom_right, VECTOR *depth, RGB_COLOUR colour, SCREEN *texture)
 {
 	VIEWPOINT projection;
 	VECTOR position[3];
@@ -931,7 +931,7 @@ void func_418660(VECTOR *top_left, VECTOR *bottom_right, VECTOR *depth, RGB_COLO
 }
 
 // FUNCTION: 0x4189f0
-void func_4189f0(void)
+void deinitialise_screens(void)
 {
 	int i;
 
@@ -940,13 +940,13 @@ void func_4189f0(void)
 		if (data_5b73f0[i].loaded)
 		{
 			data_5b73f0[i].flag_6 = 0;
-			func_417c90(&data_5b73f0[i]);
+			destroy_screen(&data_5b73f0[i]);
 		}
 	}
 }
 
 // FUNCTION: 0x418a30
-void func_418a30(void)
+void release_render_target_screens(void)
 {
 	int i;
 
@@ -963,7 +963,7 @@ void func_418a30(void)
 }
 
 // FUNCTION: 0x418a80
-void func_418a80(void)
+void restore_render_target_screens(void)
 {
 	int i;
 
@@ -984,7 +984,7 @@ int func_418ac0(void)
 }
 
 // FUNCTION: 0x418ad0
-int func_418ad0(void)
+int get_screen_scaled(void)
 {
 	return application_video_width != 640;
 }
@@ -1002,7 +1002,7 @@ float scale_x_to_screen(float x)
 }
 
 // FUNCTION: 0x418b40
-float func_418b40(float y)
+float scale_y_to_screen(float y)
 {
 	float result;
 
@@ -1014,7 +1014,7 @@ float func_418b40(float y)
 }
 
 // FUNCTION: 0x418b90
-float func_418b90(float x)
+float scale_x_from_screen(float x)
 {
 	float result;
 
@@ -1026,7 +1026,7 @@ float func_418b90(float x)
 }
 
 // FUNCTION: 0x418be0
-float func_418be0(float y)
+float scale_y_from_screen(float y)
 {
 	float result;
 

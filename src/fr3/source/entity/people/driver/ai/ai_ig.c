@@ -167,7 +167,7 @@ void ai_generate_racing_intention(ENTITY *car_en, AI_PERCEPTION *perceptions, AI
 	int decided = 0;
 
 	fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
-	if (func_49c5a0() == 2)
+	if (get_gameflow_gameplay_type() == 2)
 		func_4ea540(car_en, perceptions);
 	calculate_normal_acceleration_data(car_en, perceptions);
 	get_obstacle_and_best_gap_ahead(car_en, perceptions);

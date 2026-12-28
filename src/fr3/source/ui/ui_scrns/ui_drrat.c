@@ -23,8 +23,8 @@ typedef struct
 	int id;
 } SERIES_DATA;
 
-extern int func_49c630(void);										/* type of the Ford challenge */
-extern LINKED_LIST_ELEMENT *func_49c770(int player);
+extern int get_gameflow_ford_racing_type(void);										/* type of the Ford challenge */
+extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
 extern int get_driver_profile_driver_rating(void);
 extern int get_driver_rating_level_percentage(void);
 extern int get_competition_position_points(int position);
@@ -87,7 +87,7 @@ int ui_drrat_num_state;
 UI_OBJECT *ui_drrat_rank_string;
 UI_OBJECT *ui_drrat_mid_bar;
 
-extern void func_527400(void);
+extern void store_challenge_result(void);
 extern SERIES_DATA *get_current_competition(void);
 extern void update_competition_results(void);
 
@@ -265,8 +265,8 @@ void drrat_setup_screen(void)
 	ui_drrat_text_max = get_ui_object(drrat_screen, L"MAX_TEXT");
 	ui_drrat_text_mid = get_ui_object(drrat_screen, L"MED_TEXT");
 	ui_drrat_text_min = get_ui_object(drrat_screen, L"MIN_TEXT");
-	race_type = func_49c610();
-	ford_type = func_49c630();
+	race_type = get_gameflow_gameflow_type();
+	ford_type = get_gameflow_ford_racing_type();
 	if (race_type == 2 && ford_type == 2)
 	{
 		int rating;
@@ -274,14 +274,14 @@ void drrat_setup_screen(void)
 		fn_set_ui_object_text[ui_drrat_text_max->type](ui_drrat_text_max, get_text(0x10e));
 		fn_set_ui_object_text[ui_drrat_text_mid->type](ui_drrat_text_mid, get_text(0x10f));
 		fn_set_ui_object_text[ui_drrat_text_min->type](ui_drrat_text_min, get_text(0x10d));
-		ui_drrat_previous_trophy = get_challenge_result(func_49c770(0)->element_id);
+		ui_drrat_previous_trophy = get_challenge_result(get_gameflow_current_car_element(0)->element_id);
 		ui_drrat_best_previous_pos = -1;
 		rating = get_driver_profile_driver_rating();
 		if (!rating)
 			rating = 1;
 		ui_drrat_rank_type = rating - 1;
 		ui_drrat_level_progress = get_driver_rating_level_percentage();
-		func_527400();
+		store_challenge_result();
 		drrat_setup_difficulty_stages();
 	}
 	else if (race_type == 2 && ford_type == 1)
@@ -322,7 +322,7 @@ void drrat_empty_function2(void)
 // FUNCTION: 0x4d08c0
 void drrat_setup_difficulty_stages(void)
 {
-	int difficulty = get_challenge_result(func_49c770(0)->element_id);
+	int difficulty = get_challenge_result(get_gameflow_current_car_element(0)->element_id);
 
 	drrat_enable_points_bar(ui_drrat_max_bar, 0);
 	drrat_enable_points_bar(ui_drrat_mid_bar, 0);
@@ -617,8 +617,8 @@ void drrat_calculate_points(void)
 
 	if (ui_drrat_rank_type == MAX_DRIVER_RATING)
 		return;
-	race_type = func_49c610();
-	ford_type = func_49c630();
+	race_type = get_gameflow_gameflow_type();
+	ford_type = get_gameflow_ford_racing_type();
 	if (race_type == 2 && ford_type == 2)
 	{
 		ui_drrat_min_points = (float)get_challenge_trophy_points(1);

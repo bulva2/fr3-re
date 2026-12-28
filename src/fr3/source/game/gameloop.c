@@ -48,10 +48,10 @@ extern void func_41bd60(void);
 extern void func_41bd70(void);
 extern void func_41bd80(void);
 extern void update_asynchronous_texture_graphic_system(void);
-extern void func_430130(float time);
-extern void func_491b80(void);
+extern void update_network_system(float time);
+extern void update_network_race_system(void);
 extern void update_car_sounds(void);
-extern int func_49c660(void);
+extern int get_gameflow_race_state(void);
 extern void sort_session_cars(void);
 extern void update_session_car_translucencies(void);
 extern void fade_network_cars(void);
@@ -125,7 +125,7 @@ void gameloop(void)
 				error_printf("Automatic screen update function prohibited at this point");
 			}
 			func_41bd60();
-			func_491b80();
+			update_network_race_system();
 			reset_fixed_frame_rate_index();
 			iterations = data_59178c * get_time_acceleration_loop_iterations();
 			if (iterations == 0)
@@ -151,7 +151,7 @@ void gameloop(void)
 void begin_gameloop(void)
 {
 	func_49a850();
-	func_430130(frame_time);
+	update_network_system(frame_time);
 	gameloop_reset_flag = 0;
 }
 
@@ -199,7 +199,7 @@ void game_inner_loop(int update_visual, int update_entity)
 		update_object_fader_list();
 		update_hud();
 		func_5151e0(game_delta_time);
-		if (func_49c660() != RACE_STATE_TYPE_PAUSED)
+		if (get_gameflow_race_state() != RACE_STATE_TYPE_PAUSED)
 			update_ingame_once_per_frame();
 	}
 	if (update_visual)

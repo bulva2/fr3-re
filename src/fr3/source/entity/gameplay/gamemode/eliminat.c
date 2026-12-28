@@ -37,8 +37,8 @@ typedef struct
 
 extern int data_582ab0;
 
-extern int func_49c5c0(void);
-extern int func_49c5e0(void);
+extern int get_gameflow_number_of_players(void);
+extern int get_gameflow_number_of_cars(void);
 extern int get_driver_profile_screen_mode(void);
 extern void func_4ec8b0(ENTITY *session);
 extern void set_current_hud_layout(int player);
@@ -75,8 +75,8 @@ void initialise_elimination_gameplay(void)
 
 	memset(&elimination_data, 0, sizeof(elimination_data));
 	elimination_data.number_of_laps = ELIMINATION_LAPS;
-	elimination_data.number_of_players = func_49c5c0();
-	elimination_data.number_of_cars = func_49c5e0();
+	elimination_data.number_of_players = get_gameflow_number_of_players();
+	elimination_data.number_of_cars = get_gameflow_number_of_cars();
 	elimination_data.car_ptr_array = safe_malloc_aligned_memory(get_game_memory_pool(GAME_POOL_ELIMINATION),
 		elimination_data.number_of_cars * sizeof(ENTITY *), 0);
 	car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR);

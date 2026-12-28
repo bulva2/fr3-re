@@ -66,7 +66,7 @@ extern LINKED_LIST *get_gameplay_database(void);
 extern int get_reward_unlocked(int type, int index);
 extern void *find_next_goal(LINKED_LIST_ELEMENT **objective_out, void *after, int type, int a, int b, int c);
 extern REWARD *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, REWARD *after, void *goal, int level);
-extern int func_49c7b0(void);
+extern int get_gameflow_current_competition_id(void);
 extern DATABASE_CAR *get_competition_player_car(void);
 extern int get_competition_current_stage(void);
 extern int get_competition_stage_position(int index, int stage);
@@ -288,7 +288,7 @@ void update_competition_details(void)
 
 	difficulty = get_ui_object(comp_details_screen_ptr, L"TABLE_DIFFICULTY");
 	clear_competition_details_table();
-	element = get_linked_list_element_from_id(get_competition_database(), func_49c7b0());
+	element = get_linked_list_element_from_id(get_competition_database(), get_gameflow_current_competition_id());
 	car = get_competition_player_car();
 	set_competition_details_name(((DATABASE_COMPETITION *)(element + 1))->text);
 	gameplay_database = get_gameplay_database();
@@ -508,7 +508,7 @@ void set_competition_details_vehicle(int type, DATABASE_COMPETITION *competition
 void set_competition_details_rewards(int type, DATABASE_COMPETITION *competition)
 {
 	UI_OBJECT *obj = competition_detail[type];
-	int id = func_49c7b0();
+	int id = get_gameflow_current_competition_id();
 	int new_line;
 	int count;
 	void *goal;

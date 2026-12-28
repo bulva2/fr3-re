@@ -200,7 +200,7 @@ void func_4e4180(ENTITY *director)
 // FUNCTION: 0x4e4250
 void func_4e4250(ENTITY *director)
 {
-	if (func_49c5a0() == 3)
+	if (get_gameflow_gameplay_type() == 3)
 		create_director_timer(director);
 }
 
@@ -224,7 +224,7 @@ void deinitialise_director_entity(ENTITY *director)
 // FUNCTION: 0x4e42c0
 void func_4e42c0(ENTITY *director)
 {
-	if (func_49c5a0() == 3)
+	if (get_gameflow_gameplay_type() == 3)
 		destroy_director_timer(director);
 }
 

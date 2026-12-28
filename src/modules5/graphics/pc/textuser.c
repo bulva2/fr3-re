@@ -40,10 +40,10 @@ typedef struct
 
 extern volatile int data_58c850;
 extern void wait_for_d3d_device(void);
-extern TEXTURE *func_4170c0(void);
-extern int func_417fa0(TEXTURE *texture);
-extern char *func_417fb0(TEXTURE *texture);
-extern int func_417fc0(TEXTURE *texture);
+extern TEXTURE *get_free_screen(void);
+extern int get_screen_pitch(TEXTURE *texture);
+extern char *get_screen_data(TEXTURE *texture);
+extern int get_screen_lock_level(TEXTURE *texture);
 
 /* These three lie between textsys.c's and tga.c's variables; textscrn.c could own them too. The names are ours. */
 int halve_reducible_textures = 0;		/* 3dobjtex.c leaves out the largest level; nothing sets it */
@@ -71,7 +71,7 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 		repeat = width / height;
 	else
 		repeat = 1;
-	levels = func_417fc0(texture);
+	levels = get_screen_lock_level(texture);
 	texture_width = get_screen_width(texture);
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
@@ -92,8 +92,8 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 		int pitch;
 		unsigned short pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			unsigned short *p = (unsigned short *)pixels;
@@ -127,8 +127,8 @@ void install_rgb_image(unsigned char *image, int width, int height, TEXTURE *tex
 		int pitch;
 		unsigned int pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -173,7 +173,7 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 		repeat = width / height;
 	else
 		repeat = 1;
-	levels = func_417fc0(texture);
+	levels = get_screen_lock_level(texture);
 	texture_width = get_screen_width(texture);
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
@@ -194,8 +194,8 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 		int pitch;
 		unsigned short pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			unsigned short *p = (unsigned short *)pixels;
@@ -230,8 +230,8 @@ void install_rgbx_image(unsigned char *image, int width, int height, TEXTURE *te
 		int pitch;
 		unsigned int pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -278,7 +278,7 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 		repeat = width / height;
 	else
 		repeat = 1;
-	levels = func_417fc0(texture);
+	levels = get_screen_lock_level(texture);
 	texture_width = get_screen_width(texture);
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
@@ -299,8 +299,8 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 		int pitch;
 		unsigned short pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -336,8 +336,8 @@ void install_one_bit_alpha_image(unsigned char *image, int width, int height, TE
 		int pitch;
 		unsigned int pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -388,7 +388,7 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 		repeat = width / height;
 	else
 		repeat = 1;
-	levels = func_417fc0(texture);
+	levels = get_screen_lock_level(texture);
 	texture_width = get_screen_width(texture);
 	texture_height = get_screen_height(texture);
 	texture_width >>= levels;
@@ -409,8 +409,8 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 		int pitch;
 		unsigned short pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -446,8 +446,8 @@ void install_alpha_image(unsigned char *image, int width, int height, TEXTURE *t
 		int pitch;
 		unsigned int pixel;
 
-		pixels = func_417fb0(texture);
-		pitch = func_417fa0(texture);
+		pixels = get_screen_data(texture);
+		pitch = get_screen_pitch(texture);
 		for (y = 0; y < height; y++)
 		{
 			for (x = 0; x < width; x++)
@@ -542,7 +542,7 @@ void halve_image_height(unsigned char *image, int width, int height, int bytes_p
 // FUNCTION: 0x425160
 TEXTURE *create_texture_map(int width, int height, int type, int levels, int allocate_image, RGB_COLOUR *palette)
 {
-	TEXTURE *texture = func_4170c0();
+	TEXTURE *texture = get_free_screen();
 
 	texture->type = type;
 	texture->width = width;
@@ -572,7 +572,7 @@ TEXTURE *create_texture_map(int width, int height, int type, int levels, int all
 // FUNCTION: 0x425210
 TEXTURE *create_dxt3_texture_map(int width, int height, int type, int levels)
 {
-	TEXTURE *texture = func_4170c0();
+	TEXTURE *texture = get_free_screen();
 
 	texture->type = type;
 	texture->width = width;
@@ -599,7 +599,7 @@ TEXTURE *create_dxt3_texture_map(int width, int height, int type, int levels)
 // FUNCTION: 0x4252c0
 TEXTURE *create_dxt_texture_map(int width, int height, int type, int levels)
 {
-	TEXTURE *texture = func_4170c0();
+	TEXTURE *texture = get_free_screen();
 	int format;
 
 	texture->type = type;
@@ -640,7 +640,7 @@ TEXTURE *create_dxt_texture_map(int width, int height, int type, int levels)
 // FUNCTION: 0x425360
 TEXTURE *create_paletted_texture_map(int width, int height, int type, int levels)
 {
-	TEXTURE *texture = func_4170c0();
+	TEXTURE *texture = get_free_screen();
 
 	texture->type = type;
 	texture->width = width;

@@ -24,7 +24,7 @@
 extern void *get_enter_graphic(void);
 extern void *get_escape_graphic(void);
 extern void draw_texture_graphic_alpha_test_virtual(float x1, float y1, float x2, float y2, int draw_type, int alpha, void *graphic, RGB_COLOUR colour);
-extern void func_49ca70(int x);
+extern void set_gameflow_pop_events_required(int x);
 extern void reset_gameflow_previous_ui_modules(void);
 extern void set_next_ui_module(int state);
 
@@ -494,7 +494,7 @@ void cancel_screen_animation(void)
 		set_ui_object_time_function(obj, NULL);
 		fn_set_ui_object_time_colour_function[obj->type](obj, NULL);
 		set_screen_animation(0, NULL);
-		func_49ca70(0);
+		set_gameflow_pop_events_required(0);
 	}
 }
 
@@ -614,7 +614,7 @@ void screen_animation_finished_function(UI_OBJECT *obj, int arg)
 		set_game_flow_ui_module_state(2);
 	}
 
-	func_49ca70(1);
+	set_gameflow_pop_events_required(1);
 }
 
 // FUNCTION: 0x4a3d80

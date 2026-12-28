@@ -17,7 +17,7 @@ extern void reset_sound_bank_cache(void);
 extern void initialise_car_sounds(int players);
 extern void deinitialise_car_sounds(void);
 extern void destroy_car_sounds(void);
-extern int func_49c5c0(void);
+extern int get_gameflow_number_of_players(void);
 
 int application_sounds_loaded = 0;
 int misc_sound_bank = 0;
@@ -49,7 +49,7 @@ void unload_frontend_sounds(void)
 // FUNCTION: 0x51ce80
 void load_ingame_sounds(void)
 {
-	int players = func_49c5c0();
+	int players = get_gameflow_number_of_players();
 
 	reset_sound_bank_system();
 	initialise_any_sounds(players);

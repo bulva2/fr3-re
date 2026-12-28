@@ -167,9 +167,9 @@ extern int func_4144f0(void);
 extern void create_screen_target(void);
 extern void release_screen_target(void);
 extern void draw_frame_buffer_animation(void);
-extern TEXTURE *func_4182f0(void);
-extern int func_418280(TEXTURE *screen);
-extern void func_418050(RGB_COLOUR colour);
+extern TEXTURE *get_render_target(void);
+extern int set_render_target(TEXTURE *screen);
+extern void clear_render_target(RGB_COLOUR colour);
 extern void func_414f20(void);
 extern void func_416a90(int a);
 extern void set_vertex_shader(int shader);
@@ -459,7 +459,7 @@ void draw_heat_haze(void)
 	get_d3d_projection_matrix(&projection);
 	multiply_4d_matrix_vector(&screen_position, &projection, &position);
 	rhw = 1.0f / screen_position.w;
-	screen = func_4182f0();
+	screen = get_render_target();
 	set_d3d_render_state_without_flush(D3DRS_LIGHTING, 0);
 	set_d3d_render_state_without_flush(D3DRS_EMISSIVEMATERIALSOURCE, 1);
 	set_d3d_sampler_state_without_flush(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
@@ -598,7 +598,7 @@ void draw_heat_haze(void)
 	draw_d3d_primitives(D3DPT_TRIANGLESTRIP, 0, columns * (HAZE_ROWS + 1) * 2 - 2);
 	func_414f20();
 	if (screen)
-		func_418280(screen);
+		set_render_target(screen);
 	else if (d3d.target)
 	{
 		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
@@ -767,7 +767,7 @@ void draw_depth_of_field(float depth)
 
 	if (!depth_of_field_surface)
 		return;
-	screen = func_4182f0();
+	screen = get_render_target();
 	position.x = 0.0f;
 	position.y = 0.0f;
 	position.z = depth;
@@ -861,7 +861,7 @@ void draw_depth_of_field(float depth)
 	draw_textured_flat_polygon(polygon, *(unsigned long *)&colour, *(unsigned long *)&specular);
 	func_414f20();
 	if (screen)
-		func_418280(screen);
+		set_render_target(screen);
 	else if (d3d.target)
 	{
 		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
@@ -967,7 +967,7 @@ void draw_screen_copy(SCREEN_RECTANGLE *source, SCREEN_RECTANGLE *offset, SCREEN
 	VERTEX polygon[4];
 
 	get_fullscreen_effect_surface(screen_effect, EFFECT_SURFACE_1, &surface, &texture);
-	screen = func_4182f0();
+	screen = get_render_target();
 	if (screen)
 	{
 		width = screen->width;
@@ -1104,10 +1104,10 @@ void clear_screen_copy(RGB_COLOUR colour)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("Unable to set render target");
 	}
-	func_418050(colour);
-	screen = func_4182f0();
+	clear_render_target(colour);
+	screen = get_render_target();
 	if (screen)
-		func_418280(screen);
+		set_render_target(screen);
 	else if (d3d.target)
 	{
 		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
@@ -1225,7 +1225,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 	float source_width;
 	int stage;
 
-	screen = func_4182f0();
+	screen = get_render_target();
 	if (!bloom_enabled || !bloom_surfaces[0] || (!screen && !d3d.target_texture))
 		return;
 	if (screen)
@@ -1420,7 +1420,7 @@ void draw_bloom(RGB_COLOUR bloom_colour)
 		draw_d3d_primitives(D3DPT_TRIANGLESTRIP, up_quads[level], 2);
 	}
 	if (screen)
-		func_418280(screen);
+		set_render_target(screen);
 	else if (d3d.target)
 	{
 		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))

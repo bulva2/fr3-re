@@ -10,12 +10,12 @@
 LIST data_751300;
 
 // FUNCTION: 0x433d60
-NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool)
+NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool)
 {
 	NETWORK_SESSION_SEARCH *search;
 	int i;
 
-	if (!func_430200())
+	if (!get_network_system_initialised())
 	{
 #line 36 "\modules5\network\pc\netmat.c"
 		set_error_location(__FILE__, __LINE__, 0);
@@ -28,50 +28,50 @@ NETWORK_SESSION_SEARCH *func_433d60(MEMORY_POOL pool)
 		search->criteria[i] = -1;
 	search->use_address_name = 0;
 	safe_sprintf(search->address_name, sizeof(search->address_name), "");
-	func_42f020(&search->sessions);
-	func_42f040(&search->node, search);
+	initialise_list(&search->sessions);
+	initialise_list_node(&search->node, search);
 	search->state = 1;
 	return search;
 }
 
 // FUNCTION: 0x433e10
-void func_433e10(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search)
+void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search)
 {
 	safe_free(pool, search);
 }
 
 // FUNCTION: 0x433e20
-void func_433e20(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search)
+void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search)
 {
 	LIST *sessions = &search->sessions;
 	LIST_NODE *node;
 
 	search->state = 1;
-	for (node = func_42f120(sessions); node; node = func_42f120(sessions))
+	for (node = get_list_first_node(sessions); node; node = get_list_first_node(sessions))
 	{
-		func_42f0d0(sessions, node);
-		func_431bf0(func_42f060(node));
+		remove_list_node(sessions, node);
+		free_network_session(get_list_node_data(node));
 	}
 }
 
 // FUNCTION: 0x433e60
-void func_433e60(NETWORK_SESSION_SEARCH *search, int index, int value)
+void set_network_session_search_criteria(NETWORK_SESSION_SEARCH *search, int index, int value)
 {
 	search->criteria[index] = value;
 }
 
 // FUNCTION: 0x433e70
-int func_433e70(NETWORK_SESSION_SEARCH *search, int index)
+int get_network_session_search_criteria(NETWORK_SESSION_SEARCH *search, int index)
 {
 	return search->criteria[index];
 }
 
 // FUNCTION: 0x433e80
-void func_433e80(NETWORK_SESSION_SEARCH *search)
+void start_network_session_search(NETWORK_SESSION_SEARCH *search)
 {
 	if (!search->use_address_name)
 	{
-		if (!func_433550(search))
+		if (!open_network_search_sockets(search))
 		{
 #line 139 "\modules5\network\pc\netmat.c"
 			set_error_location(__FILE__, __LINE__, 0);
@@ -94,17 +94,17 @@ void func_433e80(NETWORK_SESSION_SEARCH *search)
 	}
 	search->time = 0.0f;
 	search->state = 2;
-	func_433fe0(search);
+	add_active_network_session_search(search);
 }
 
 // FUNCTION: 0x433f30
-int func_433f30(NETWORK_SESSION_SEARCH *search)
+int get_network_session_search_state(NETWORK_SESSION_SEARCH *search)
 {
 	return search->state;
 }
 
 // FUNCTION: 0x433f40
-int func_433f40(NETWORK_SESSION_SEARCH *search)
+int get_network_session_search_number_of_sessions(NETWORK_SESSION_SEARCH *search)
 {
 	LIST_NODE *node;
 	int count;
@@ -116,71 +116,71 @@ int func_433f40(NETWORK_SESSION_SEARCH *search)
 		error_printf("Trying to get number of sessions from a network session search, but the search has not got the resuls ready yet");
 	}
 	count = 0;
-	for (node = func_42f120(&search->sessions); node; node = func_42f130(node))
+	for (node = get_list_first_node(&search->sessions); node; node = get_list_next_node(node))
 		count++;
 	return count;
 }
 
 // FUNCTION: 0x433f90
-NETWORK_SESSION *func_433f90(NETWORK_SESSION_SEARCH *search)
+NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search)
 {
-	return func_42f060(func_42f120(&search->sessions));
+	return get_list_node_data(get_list_first_node(&search->sessions));
 }
 
 // FUNCTION: 0x433fa0
-NETWORK_SESSION *func_433fa0(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session)
+NETWORK_SESSION *get_network_session_search_next_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session)
 {
 	NETWORK_SESSION *next = 0;
-	LIST_NODE *node = func_42f130(&session->node);
+	LIST_NODE *node = get_list_next_node(&session->node);
 
 	if (node)
-		next = func_42f060(node);
+		next = get_list_node_data(node);
 	return next;
 }
 
 // FUNCTION: 0x433fc0
-void func_433fc0(NETWORK_SESSION_SEARCH *search, const char *address_name)
+void set_network_session_search_address_name(NETWORK_SESSION_SEARCH *search, const char *address_name)
 {
 	safe_strcpy(search->address_name, sizeof(search->address_name), address_name);
 	search->use_address_name = 1;
 }
 
 // FUNCTION: 0x433fe0
-void func_433fe0(NETWORK_SESSION_SEARCH *search)
+void add_active_network_session_search(NETWORK_SESSION_SEARCH *search)
 {
-	func_42f090(&data_751300, &search->node, 0);
+	insert_list_node(&data_751300, &search->node, 0);
 }
 
 // FUNCTION: 0x434000
-void func_434000(NETWORK_SESSION_SEARCH *search)
+void remove_active_network_session_search(NETWORK_SESSION_SEARCH *search)
 {
-	func_42f0d0(&data_751300, &search->node);
+	remove_list_node(&data_751300, &search->node);
 }
 
 // FUNCTION: 0x434020
-void func_434020(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session)
+void add_network_session_search_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session)
 {
-	func_42f090(&search->sessions, &session->node, 0);
+	insert_list_node(&search->sessions, &session->node, 0);
 }
 
 // FUNCTION: 0x434040
-void func_434040(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session)
+void remove_network_session_search_session(NETWORK_SESSION_SEARCH *search, NETWORK_SESSION *session)
 {
-	func_42f0d0(&search->sessions, &session->node);
+	remove_list_node(&search->sessions, &session->node);
 }
 
 // FUNCTION: 0x434050
-void func_434050(float time)
+void update_network_session_searches(float time)
 {
 	LIST_NODE *node;
 	LIST_NODE *next;
 
-	for (node = func_42f120(&data_751300); node; node = next)
+	for (node = get_list_first_node(&data_751300); node; node = next)
 	{
 		NETWORK_SESSION_SEARCH *search;
 
-		next = func_42f130(node);
-		search = func_42f060(node);
+		next = get_list_next_node(node);
+		search = get_list_node_data(node);
 		switch (search->state)
 		{
 			NETWORK_SESSION *session;
@@ -189,15 +189,15 @@ void func_434050(float time)
 				if (search->use_address_name)
 				{
 					search->state = 5;
-					session = func_431c70();
+					session = create_network_session();
 					session->role = NETWORK_ROLE_CLIENT;
 					session->local_machine = 0;
 					session->server = 0;
 					session->x70 = 0;
 					session->use_address_name = 1;
 					safe_strcpy(session->address_name, sizeof(session->address_name), search->address_name);
-					func_434020(search, session);
-					func_434000(search);
+					add_network_session_search_session(search, session);
+					remove_active_network_session_search(search);
 				}
 				else
 				{
@@ -205,13 +205,13 @@ void func_434050(float time)
 					NETWORK_ADDRESS address;
 
 					search->time += time;
-					while (func_433860(search->receive_socket, &packet, &address))
+					while (receive_network_packet_from(search->receive_socket, &packet, &address))
 					{
 						if (packet.header.type == MESSAGE_SEARCH_REPLY)
 						{
 							char *data = packet.data;
 
-							session = func_431c70();
+							session = create_network_session();
 							session->in_use = 2;
 							session->role = NETWORK_ROLE_CLIENT;
 							session->local_machine = 0;
@@ -228,14 +228,14 @@ void func_434050(float time)
 							session->used_slots = READ_INT(data);
 							session->open_private_slots = READ_INT(data);
 							session->used_private_slots = READ_INT(data);
-							func_434020(search, session);
+							add_network_session_search_session(search, session);
 						}
 					}
 					if (search->time > 1.0f)
 					{
 						search->state = 5;
-						func_434000(search);
-						func_4336c0(search);
+						remove_active_network_session_search(search);
+						close_network_search_sockets(search);
 					}
 				}
 				break;

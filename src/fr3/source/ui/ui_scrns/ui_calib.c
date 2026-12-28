@@ -38,7 +38,7 @@ extern void start_joystick_calibration(int i);
 extern void stop_joystick_calibration(int i);
 extern float calibrate_joystick_axis(int i, int axis, int *minimum, int *maximum, int *position);
 extern void set_joystick_calibration(int i, int axis, int minimum, int maximum, int centre);
-extern int func_49c9a0(void);
+extern int get_gameflow_controller_options_player_index(void);
 
 void calibration_screen_notify_function(UI_OBJECT *obj, int arg);
 void calibration_select_function(UI_OBJECT *obj, int arg);
@@ -112,7 +112,7 @@ void calibration_screen_notify_function(UI_OBJECT *obj, int arg)
 	calibrating_joystick = 1;
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
-		int joystick = func_49c9a0();
+		int joystick = get_gameflow_controller_options_player_index();
 		int i;
 
 		for (i = 1; i < NUMBER_OF_AXES + 1; i++)
@@ -129,7 +129,7 @@ void calibration_screen_notify_function(UI_OBJECT *obj, int arg)
 	else
 	{
 		set_back_event_function_ptr(0);
-		stop_joystick_calibration(func_49c9a0());
+		stop_joystick_calibration(get_gameflow_controller_options_player_index());
 	}
 }
 
@@ -164,7 +164,7 @@ void calibration_select_function(UI_OBJECT *obj, int arg)
 void calibration_draw_function(UI_OBJECT *obj, int arg)
 {
 	int i;
-	int joystick = func_49c9a0();
+	int joystick = get_gameflow_controller_options_player_index();
 
 	axis_values[1] = calibrate_joystick_axis(joystick, 0, &axis_values_min[1], &axis_values_max[1], &axis_values_centre[1]);
 	axis_values[2] = calibrate_joystick_axis(joystick, 1, &axis_values_min[2], &axis_values_max[2], &axis_values_centre[2]);
@@ -206,7 +206,7 @@ void calibration_back_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4a90a0
 void calibration_accept_function(UI_OBJECT *obj, int arg)
 {
-	int joystick = func_49c9a0();
+	int joystick = get_gameflow_controller_options_player_index();
 	unsigned int item = fn_get_ui_object_item_number[obj->type](obj);
 
 	deactivate_a_popup_box();

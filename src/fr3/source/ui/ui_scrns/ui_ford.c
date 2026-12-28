@@ -11,7 +11,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 
-extern int func_49c630(void);
+extern int get_gameflow_ford_racing_type(void);
 extern int get_driver_profile_item_used_before(int type);
 
 #define NUM_FORD_BUTTONS 6
@@ -56,7 +56,7 @@ void ford_screen_notify_function(UI_OBJECT *obj, int arg)
 
 	if (!fn_get_ui_object_drawable[obj->type](obj))
 		return;
-	selected = func_49c630();
+	selected = get_gameflow_ford_racing_type();
 	if (selected > 0 && selected < NUM_FORD_BUTTONS)
 		set_ui_selected_object(ford_buttons[selected]);
 	else
