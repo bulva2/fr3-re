@@ -9,10 +9,9 @@
 #include <gameflow.h>
 #include <gametype.h>
 #include <soundeff.h>
+#include <gd_funcs.h>
 
-extern int get_game_skill_level(void);
 extern void initialise_car_catchup_values(ENTITY *car);
-extern ENTITY *get_session_entity(void);
 extern float get_standard_ai_mod_tuning_value(char *name, int car_group, int index);
 extern float get_racing_line_ai_mod_tuning_value(char *name, int car_group, int index);
 extern float get_drafting_ai_mod_tuning_value(char *name, int car_group, int index);

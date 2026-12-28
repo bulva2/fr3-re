@@ -12,6 +12,11 @@
 #include <soundsys.h>
 #include <timeaccl.h>
 #include <fader.h>
+#include <physics.h>
+#include <model.h>
+#include <phy_coll.h>
+#include <gameflow.h>
+#include <hud.h>
 
 #define RACE_STATE_TYPE_PAUSED 4
 
@@ -30,8 +35,6 @@ extern void memory_card_begin_batch_processing();
 extern void memory_card_end_batch_processing();
 extern void update_vibrations(void);
 extern void update_entities(int list_index);
-extern void update_car_model(int iteration);
-extern void update_multiplayer_catchup(void);
 extern int get_loading_screen_displayed(void);
 extern void begin_graphics_frame(void);
 extern void end_graphics_frame(void);
@@ -40,18 +43,11 @@ extern void update_asynchronous_texture_graphic_system(void);
 extern void update_network_system(float time);
 extern void update_network_race_system(void);
 extern void update_car_sounds(void);
-extern int get_gameflow_race_state(void);
 extern void sort_session_cars(void);
 extern void update_session_car_translucencies(void);
 extern void fade_network_cars(void);
 extern void calculate_ai_car_catchup_values(void);
-extern void update_physics_pre_stage(int iteration);
-extern void update_rigid_bodies(int iteration, int number_of_iterations);
-extern int get_disable_all_physics_flag(void);
-extern void collision_check_rigid_body_and_obstacle_entities(void);
-extern void check_cars_with_bonuses(void);
 extern void update_application_effects(float delta_time);
-extern void update_hud(void);
 extern void gameflow_manager(void);
 
 struct GAMEFLOW *gameflow = 0;

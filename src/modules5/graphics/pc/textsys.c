@@ -5,9 +5,9 @@
 #include <appset.h>
 #include <d3dinfo.h>
 #include <d3d9.h>
+#include <screen.h>
 
 extern void initialise_pixel_formats(void);
-extern void *get_active_screen(void);
 extern void *create_texture_map(int a, int b, int c, int d, int e, int f);
 extern void set_active_screen(void *p);
 extern int lock_screen(void *p, int flag);

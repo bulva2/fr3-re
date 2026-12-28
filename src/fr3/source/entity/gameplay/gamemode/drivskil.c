@@ -18,6 +18,9 @@
 #include <translat.h>
 #include <gp_misc.h>
 #include "../../../database/db_car.h"
+#include <hud.h>
+#include <gd_funcs.h>
+#include <bh_prcv.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -54,12 +57,8 @@ extern void set_gameflow_race_results_number_of_gates_hit(int number_hit);
 extern void set_gameflow_race_results_number_of_gates_missed(int number_missed);
 extern void set_gameflow_race_results_number_of_gates_passed(int number_passed);
 extern void set_gameflow_race_results_number_of_bonuses(int number_of_bonuses);
-extern int get_game_skill_level(void);
-extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float get_driving_skills_tuning_value(char *name, int car_group, int index);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern OVERLAY_GRAPHIC *get_hud_bonus_graphic(int type);
 extern void hud_draw_position(int text, int position, int count, int a);
 extern void hud_draw_time_remaining(int text, float time, int a);
 extern void hud_show_bonus(wchar_t *text, void (*function)(void));

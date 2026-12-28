@@ -6,6 +6,7 @@
 #include <linklist.h>
 #include <vector.h>
 #include <matrix.h>
+#include <physics.h>
 
 typedef struct
 {
@@ -72,8 +73,6 @@ typedef struct
 } PHYSICS_CONSTRAINT;
 
 extern void vector_xyz_normalise_given_magnitude_function(VECTOR *result, VECTOR *vector, float magnitude);
-extern LINKED_LIST *get_rigid_body_list(int a);
-extern void add_dynamic_force(VECTOR *point, VECTOR *direction, float force, int flags, PHYSICS_BODY *body);
 
 int physics_constraints_active = 0;
 LINKED_LIST *physics_constraints = 0;

@@ -17,6 +17,11 @@
 #include <replay.h>
 #include <race.h>
 #include <reward.h>
+#include <ai_track.h>
+#include <physics.h>
+#include <model.h>
+#include <hud.h>
+#include <game.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -55,21 +60,11 @@ extern void initialise_vibration_system(void);
 extern void deinitialise_vibration_system(void);
 extern void initialise_unlocking_list(void);
 extern void deinitialise_unlocking_list(void);
-extern void initialise_attract_mode(void);
 extern void create_loading_screen_graphics(void);
 extern void destroy_loading_screen_graphics(void);
 extern void start_loading_screen(float a, int b);
 extern void initialise_problem_log(void);
 extern void deinitialise_problem_log(void);
-extern void initialise_rigid_body_system(void);
-extern void deinitialise_rigid_body_system(void);
-extern void initialise_car_model_system(void);
-extern void deinitialise_car_model_system(void);
-extern void initialise_hud_system(void);
-extern void deinitialise_hud_system(void);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_unconstrained_position_with_offset_on_racing_line(float interpolant, int vertex, float offset, VECTOR *position);
-extern float find_interpolant_on_track_for_point(VECTOR *position, int first_vertex, int last_vertex);
 
 // FUNCTION: 0x51c9e0
 void initialise_game_systems(void)

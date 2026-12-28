@@ -10,6 +10,7 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include "../fr3/source/database/db_car.h"
+#include <gd_funcs.h>
 
 #define SHARED_GRAPHICS_POOL 0x38
 #define CAR_GRAPHICS_POOL 0x46
@@ -28,9 +29,6 @@ void *pc_graphics;
 
 extern int get_number_of_items_in_car_database(void);
 extern void set_texture_graphic_load_enabled(int flag);
-extern void *create_texture_graphic_from_collection(MEMORY_POOL pool, void *collection, char *name);
-extern int get_driver_profile_selected_car_livery(int livery, int car_id);
-extern int get_valid_car_livery_index_from_car_livery_type(DATABASE_CAR *car, int livery_type);
 
 // FUNCTION: 0x4a4ed0
 void load_ui_graphics(void)

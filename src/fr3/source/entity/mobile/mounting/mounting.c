@@ -11,6 +11,7 @@
 #include <misc3d.h>
 #include <obj3d.h>
 #include <vector.h>
+#include <ai_track.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -45,8 +46,6 @@ typedef struct
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VECTOR *normal, void *terrain_cache);
 extern VECTOR get_director_subject_position(ENTITY *subject);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_on_centre_line_from_param(float interpolant, int vertex, VECTOR *position);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern void reinitialise_mounting_entity(ENTITY *mounting_en);
 extern void update_mounting(ENTITY *mounting_en, int force);

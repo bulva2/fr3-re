@@ -6,6 +6,9 @@
 #include <vector.h>
 #include <inst3d.h>
 #include <rgb.h>
+#include <matrix.h>
+#include <obj3d.h>
+#include <lines3d.h>
 
 typedef struct DEBUG_LINE
 {
@@ -28,11 +31,8 @@ typedef struct DEBUG_OBJECT
 } DEBUG_OBJECT;
 
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
-extern void get_4d_matrix_from_unit_vector_and_roll(VIEWPOINT *result, VECTOR *v, float roll);
-extern int get_object_3d_id_from_name(int object, char *name);
 extern OBJECT_3D_INSTANCE *create_temporary_3d_object_instance(int object);
 extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
-extern int add_3d_line(RGB_COLOUR colour, VECTOR *start, VECTOR *end);
 
 void draw_debug_object(VECTOR *position, VECTOR *direction, int object, float scale, float alpha);
 

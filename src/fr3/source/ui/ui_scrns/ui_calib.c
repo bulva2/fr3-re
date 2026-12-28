@@ -13,6 +13,7 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <texgraph.h>
+#include <gf_funcs.h>
 
 #define NUMBER_OF_AXES 6
 
@@ -31,7 +32,6 @@ extern void start_joystick_calibration(int i);
 extern void stop_joystick_calibration(int i);
 extern float calibrate_joystick_axis(int i, int axis, int *minimum, int *maximum, int *position);
 extern void set_joystick_calibration(int i, int axis, int minimum, int maximum, int centre);
-extern int get_gameflow_controller_options_player_index(void);
 
 void calibration_screen_notify_function(UI_OBJECT *obj, int arg);
 void calibration_select_function(UI_OBJECT *obj, int arg);

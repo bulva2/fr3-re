@@ -54,7 +54,6 @@ int object_3d_fading;
 float object_3d_fade;
 
 void add_solid_object_surfaces(OBJECT_3D *geometry, GEOMETRY_SLOT *solid_object);
-extern void add_buffered_shadows(VIEWPOINT *vp, object_3d_id_number geometry_id, void *light, GEOMETRY_SLOT *solid_object);
 
 // FUNCTION: 0x4400c0
 void draw_3d_object(OBJECT_3D_INSTANCE *obj, float eye_distance)

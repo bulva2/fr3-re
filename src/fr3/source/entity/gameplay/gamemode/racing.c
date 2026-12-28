@@ -11,6 +11,9 @@
 #include <snd_init.h>
 #include <gp_misc.h>
 #include <model.h>
+#include <huditems.h>
+#include <game.h>
+#include <hud.h>
 
 #define MAXIMUM_PLAYERS 2
 #define NUMBER_OF_BOOSTS 2
@@ -38,18 +41,11 @@ extern float rigid_body_delta_time;							/* the physics time step */
 extern int get_gameflow_number_of_laps(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
-extern int get_attract_mode_running(void);
 extern void set_boost_start_function(void (*function)(ENTITY *car));
 extern void *start_any_sound(int type);
 extern void *update_any_sound(void *sound, VECTOR *position, VECTOR *velocity, float volume);
 extern void *stop_any_sound(void *sound);
 extern void insert_session_lap_times_into_highscores(ENTITY *session);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
-extern void hud_draw_position(int text, int position, int count, int a);
-extern void hud_draw_lap(int text, int lap, int number_of_laps);
-extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
-extern void hud_draw_boosts(float time, float maximum, int number_of_boosts, int new_boosts);
-extern void hud_draw_player_finished(int player, int position);
 extern void give_car_to_player(ENTITY *car);
 extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));

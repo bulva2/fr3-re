@@ -3,10 +3,9 @@
 #include <vector.h>
 #include <matrix.h>
 #include <inst3d.h>
+#include <3dobjdb.h>
 
 #define MAX_OBJECT_INSTANCES 2000
-
-extern int get_object_3d_scene_ptr(int object);
 
 OBJECT_3D_INSTANCE object_instances[MAX_OBJECT_INSTANCES];
 int number_of_object_instances;

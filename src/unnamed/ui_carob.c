@@ -6,13 +6,13 @@
 #include <inst3d.h>
 #include <3dsubobj.h>
 #include "../fr3/source/database/db_car.h"
+#include <gd_funcs.h>
 
 #define NUMBER_OF_EXHAUSTS 4
 #define NUMBER_OF_WHEELS 4
 
 extern char *car_livery_type_names[];
 extern char *car_wheel_names[];
-extern int get_driver_profile_selected_car_livery(int livery, int car_id);
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern object_3d_id_number get_object_3d_livery_id_from_name(object_3d_id_number id, char *name);
 extern unsigned char get_object_3d_scene_references_livery_id(object_3d_id_number id, object_3d_id_number livery_id);

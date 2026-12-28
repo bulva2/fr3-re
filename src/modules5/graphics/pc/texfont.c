@@ -21,6 +21,9 @@
 #include <winmain.h>
 #include <gdi.h>
 #include <texfont.h>
+#include <screen.h>
+#include <ui_sys.h>
+#include <line.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_SRCBLEND 0x13
@@ -75,18 +78,14 @@ extern FONT_TYPE *get_current_font(void);
 extern FONT_TYPE *get_font_header_data(int font);
 extern FONT_CHARACTER *get_font_character(int unicode_value);
 extern int get_kerning_offset(wchar_t *ptr);
-extern int get_screen_height(int screen);
 extern float scale_x_to_screen(float x);
 extern float scale_y_to_screen(float y);
 extern SCREEN *create_texture_screen(int width, int height, int format_index, int levels);
 extern int lock_screen(SCREEN *screen, int level);
 extern int unlock_screen(SCREEN *screen, int level);
 extern int set_active_screen(SCREEN *screen);
-extern SCREEN *get_active_screen(void);
-extern void fill_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour);
 extern void put_pixel_colour(int x, int y, RGB_COLOUR colour);
 extern SCREEN *textscrn_stub_4244c0(SCREEN *screen);
-extern int generate_2d_outcode(float i, float j);
 extern void set_d3d_gouraud_texture_shading(SCREEN *texture);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
 extern void set_d3d_render_state(int state, unsigned long value);

@@ -7,13 +7,12 @@
 #include <3dview.h>
 #include <3dlight.h>
 #include <matrix.h>
+#include <clip.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * PI / 180.0)
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-extern void set_3d_clip_extents(float yonder, float hither, float xmin, float ymin, float xmax, float ymax, float zbuffer_zmin,
-	float zbuffer_zmax);
 extern void set_fog_values(int enabled, RGB_COLOUR colour, float start, float end, float unused1, float unused2);
 extern void get_4d_projection_matrix(MATRIX4 *matrix, float hither, float yonder, float width_view_angle, float height_view_angle);
 extern void initialise_3d_visibility_viewcone(void);

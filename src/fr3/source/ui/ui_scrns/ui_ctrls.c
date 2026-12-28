@@ -17,6 +17,8 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
+#include <gd_funcs.h>
+#include <gf_funcs.h>
 
 #define NUM_BUTTONS 5
 #define BUTTON_DEVICE 1
@@ -42,11 +44,6 @@ extern GUID *get_joystick_list_guid(int index);
 extern char *get_joystick_list_name(int index);
 extern int find_joystick_in_list(GUID *guid);
 extern int get_device_type(const GUID *guid);
-extern int get_gameflow_controller_options_player_index(void);								/* the player whose options these are */
-extern int get_driver_profile_pressure_sensitive_button_enabled(int player);							/* the driver profile's settings */
-extern int get_driver_profile_controller_type(int player);
-extern GUID *get_driver_profile_device_guid(int player);
-extern int get_driver_profile_controller_vibration(int player);
 
 void ctrls_screen_notify_function(UI_OBJECT *obj, int arg);
 void ctrls_button_highlighted_function(UI_OBJECT *obj, int arg);

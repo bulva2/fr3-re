@@ -22,6 +22,9 @@
 #include <frametime.h>
 #include <race.h>
 #include <unlock.h>
+#include <ui_inter.h>
+#include <wstring.h>
+#include <gf_funcs.h>
 
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
@@ -111,15 +114,11 @@ typedef struct
 
 extern int game_seed;		/* the seed of a second random number generator, see random.h */
 extern int get_ui_error_screen_drawable(void);
-extern void set_game_flow_ui_module_state(int state);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
-extern wchar_t *char_to_wchar(wchar_t *wstring, unsigned char *string);
 extern char *get_network_player_name_setting(void);
 extern void start_race_from_ui(ENTITY *session);
-extern ENTITY *get_session_entity(void);
 extern void initialise_standings(void);
-extern RACE_SETUP *get_gameflow_next_race_setup(void);
 extern void set_gameflow_disconnected_message_required(int x);
 extern void disable_network_car(ENTITY *car);
 extern void enable_network_car(ENTITY *car);

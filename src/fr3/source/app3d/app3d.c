@@ -51,14 +51,6 @@ extern void end_2d_rendering(void);
 extern void vector_xyzw_interpolate_function(void *result, void *a, void *b, float t);
 extern double vector_xyz_sqr_range(VECTOR *a, VECTOR *b);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void set_3d_viewpoint(void *env, VIEWPOINT *vp);
-extern void set_3d_viewport(void *env, float x1, float y1, float x2, float y2);
-extern void set_3d_view_distances(void *env, float a, float b, float c, float d);
-extern void set_3d_origin(void *env, float x, float y);
-extern void set_3d_viewcone(void *env, float width, float height, float width_view_angle, float height_view_angle, int flags);
-extern void set_3d_lightmode(void *env, int x);
-extern void set_3d_fogmode(void *env, int mode);
-extern void set_3d_fog_distances(void *env, float near_distance, float far_distance);
 extern void initialise_3d_system(void);
 extern void set_minimum_scene_approximation_number(int x);
 extern int get_scene_approximation_number(int object, float distance);
@@ -68,7 +60,6 @@ extern struct TEXTURE_STRUCT **get_object_3d_translucent_texture_list(OBJECT_3D_
 extern struct TEXTURE_STRUCT **get_object_3d_shadow_texture_list(OBJECT_3D_INSTANCE *instance, int id, int *count);
 extern void set_object_3d_instance_relative_position(OBJECT_3D_INSTANCE *instance);
 extern int get_object_3d_instance_visibility(OBJECT_3D_INSTANCE *instance);
-extern int get_object_3d_shadow_bounding_box(int id);
 extern int begin_rendering_system(void);
 extern void end_rendering_system(void);
 extern void insert_object_into_3d_scene(OBJECT_3D_INSTANCE *instance);
@@ -86,20 +77,7 @@ extern void set_current_3d_flare_list(void *flare_list);
 extern void draw_3d_shadow(OBJECT_3D_INSTANCE *instance, int shadow_index, VECTOR *light_direction, float a, float b, int visible);
 extern void begin_3d_shadows(VIEWPOINT *vp);
 extern void end_3d_shadows(void);
-extern int get_track_system_track_loaded(void);
-extern TEXTURE_LIST *get_track_translucent_texture_list(void);
-extern int get_track_sector_grid_width(void);
-extern int get_track_sector_grid_height(void);
-extern int get_track_sector_indices_from_position(float x, float z, int *column, int *row);
-extern object_3d_id_number get_track_objects_id(void);
-extern float get_track_sector_size(void);
-extern RGB_COLOUR get_track_fog_colour(void);
-extern VECTOR get_track_light_direction(void);
-extern RGB_COLOUR get_track_light_ambient_colour(void);
-extern RGB_COLOUR get_track_light_diffuse_colour(void);
-extern float get_track_car_headlight_strength(void);
 extern void track_texture_list_stub_464bb0(void *list);
-extern SCENE_LIGHT *get_track_light_from_position(VECTOR *position);
 extern float get_car_track_shadow_strength(OBJECT_3D_INSTANCE *instance);
 extern float get_car_track_shadow_height_strength_factor(OBJECT_3D_INSTANCE *instance);
 extern int get_car_track_shadow_dimensions(OBJECT_3D_INSTANCE *instance, float *radius, float *height, float *x, float *y);
@@ -109,8 +87,6 @@ extern void update_particle_system(float delta_time, VECTOR *a, VECTOR *b);
 extern void initialise_sparks(void);
 extern void update_sparks(float delta_time);
 extern void initialise_leaves(void);
-extern void initialise_tyremark_system(int x);
-extern void reset_tyremark_system(int x);
 extern int get_subject_body_visible_with_camera(ENTITY *camera_en, ENTITY *en);
 extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, int id);
@@ -119,7 +95,6 @@ extern void initialise_debug_3d_database_system(void);
 extern void reset_unused_draw_settings(void);
 extern void get_director_camera_positions(ENTITY *session, VECTOR **positions, int number);
 extern void scan_entity_3d_objects(void);
-extern void draw_hud(void);
 extern long __stdcall RegFlushKey(void *key);
 
 void *application_name_box_graphic = 0;
@@ -159,6 +134,11 @@ void set_application_3d_environment_settings(APPLICATION_RENDER_SETTINGS *render
 #include <snow.h>
 #include <leaves.h>
 #include <carlight.h>
+#include <trackdb.h>
+#include <3dview.h>
+#include <tyremark.h>
+#include <3dobjvis.h>
+#include <hud.h>
 
 // FUNCTION: 0x514770
 void initialise_application_3d_system(void)

@@ -20,6 +20,10 @@
 #include <tracklin.h>
 #include <model.h>
 #include "../../../database/db_car.h"
+#include <huditems.h>
+#include <ai_track.h>
+#include <gd_funcs.h>
+#include <hud.h>
 
 #define MAXIMUM_BOOST_TIME 5.0f
 #define LINE_COLOUR_TIME 0.25f
@@ -63,15 +67,7 @@ extern void set_boost_use_function(void (*function)(ENTITY *car));
 extern int get_gameflow_number_of_laps(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
-extern int get_game_skill_level(void);
 extern void give_car_to_player(ENTITY *car);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_tangent_on_centre_line_at_param(float interpolant, int vertex, VECTOR *tangent);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void hud_draw_position(int text, int position, int count, int a);
-extern void hud_draw_lap(int text, int lap, int number_of_laps);
-extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
-extern void hud_draw_boosting(float boost_time, float maximum_boost_time, float flash, int boost_state);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));

@@ -12,6 +12,7 @@
 #include <gp_misc.h>
 #include "../fr3/source/database/db_car.h"
 #include <race.h>
+#include <gf_funcs.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_COMPETITION_DRIVERS 6
@@ -41,9 +42,6 @@ extern LINKED_LIST *get_car_database(void);
 extern void add_to_save_list(void *data, const char *name, int size, int slot);
 extern void bubble_sort(void *data, int count, int size, int (*compare)());
 extern int compare_competition_stage_cars(ENTITY **a, ENTITY **b);
-extern RACE_SETUP *get_gameflow_next_race_setup(void);
-extern void reset_gameflow_race_setups(void);
-extern void set_gameflow_current_car_element(LINKED_LIST_ELEMENT *car, int player);
 extern int get_gameflow_current_competition_id(void);
 extern int get_gameflow_race_results_race_completed_flag(int player);
 

@@ -15,6 +15,10 @@
 #include <replay.h>
 #include <model.h>
 #include <controls.h>
+#include <gd_funcs.h>
+#include <ga_cheat.h>
+#include <snd_init.h>
+#include <gf_extrn.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_PLAYERS 2
@@ -81,16 +85,12 @@ typedef struct
 
 extern PHYSICS_DATA car_states[];
 
-extern int get_driver_profile_controller_type(int player);
-extern GUID *get_driver_profile_device_guid(int player);
-extern int get_driver_profile_pressure_sensitive_button_enabled(int player);
 extern void get_joystick_product(int player, GUID *guid);
 extern int find_controller(GUID *guid);
 extern void clear_controller_controls(GUID *guid);
 extern int set_controller_action_event(GUID *guid, const char *name, INPUT_EVENT_FUNCTION function, EVENT_TYPE event_type, int player);
 extern int get_controller_action(GUID *guid, const char *name, int *index, int *button);
 extern int get_gameflow_number_of_players(void);
-extern void play_application_2d_sound_effect(int sound);
 extern void reverse_camera_event(EVENT *ev);
 extern void change_camera_event(EVENT *ev);
 extern void ui_back(EVENT *ev);
@@ -201,14 +201,9 @@ void (*boost_use_function)(ENTITY *car);
 CONTROL_BINDING *control_lists[NUM_CONTROL_MAPPINGS];
 INPUT_EVENT_FUNCTION control_action_functions[NUM_CONTROL_ACTIONS][NUM_EVENT_TYPES];
 
-extern void initialise_cheat_system(EVENT *ev);
-extern void deinitialise_cheat_system(EVENT *ev);
 extern void exit_gameloop(EVENT *ev);
-extern void gameflow_pause_race_with_ev(EVENT *ev);
 
 extern void add_to_save_list(void *data, char *name, int size, int driver_profile_index);
-extern int get_current_driver_profile_index(void);
-extern int get_driver_profile_controller_mapping_type(int player);
 
 // FUNCTION: 0x495a30
 void add_user_defined_controls_to_save_list(int driver_profile_index)

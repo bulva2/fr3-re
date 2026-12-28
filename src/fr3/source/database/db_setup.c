@@ -4,6 +4,7 @@
 #include <math.h>
 #include "database.h"
 #include "car_parts.h"
+#include <model.h>
 
 #define SETUP_MEMORY_POOL 18
 #define AEROFOIL_TYPE_FRONT_SPOILER 1
@@ -11,8 +12,6 @@
 #define RAD_TO_DEG 57.29578f
 #define DEG_TO_RAD 0.017453292f
 
-extern int get_body_mounting_angle(DATABASE_BODY *body, int type, float *angle);
-extern int set_body_mounting_angle(DATABASE_BODY *body, int type, float angle);
 extern void problem_log_printf(const char *format, ...);
 
 void destroy_setup_database_element(void *setup_data_ptr);

@@ -23,6 +23,7 @@
 #include <texture.h>
 #include <d3d9.h>
 #include <texgraph.h>
+#include <screen.h>
 
 #define D3DRS_ALPHATESTENABLE 0xf
 #define D3DRS_CULLMODE 0x16
@@ -78,8 +79,6 @@ extern int is_asynchronous_file_load_finished(void *void_file);
 extern void cancel_asynchronous_file_load(void *void_file);
 extern unsigned char *load_psd_file_from_memory(MEMORY_POOL pool, unsigned char *psd_file, const char *filename, int *width_return,
 	int *height_return, int *number_of_channels_return);
-extern int get_screen_width(int screen);
-extern int get_screen_height(int screen);
 extern int get_screen_scaled(void);
 extern float scale_x_to_screen(float x);
 extern float scale_y_to_screen(float y);
@@ -89,7 +88,6 @@ extern int get_screen_bytes_per_pixel(SCREEN *screen);
 extern int lock_screen(SCREEN *screen, int level);
 extern int unlock_screen(SCREEN *screen, int level);
 extern int set_active_screen(SCREEN *screen);
-extern SCREEN *get_active_screen(void);
 extern int get_screen_pitch(SCREEN *screen);
 extern unsigned char *get_screen_data(SCREEN *screen);
 extern SCREEN *create_texture_map(int width, int height, int type, int levels, int allocate_image, RGB_COLOUR *palette);

@@ -22,6 +22,12 @@
 #include "../../database/db_car.h"
 #include <inst3d.h>
 #include <fader.h>
+#include <bh_prcv.h>
+#include <director.h>
+#include <gd_funcs.h>
+#include <app3d.h>
+#include <hud.h>
+#include <huditems.h>
 
 #define FEET_PER_METRE 3.28084f
 
@@ -30,21 +36,14 @@
 
 extern float normalise_interpolant(float interpolant);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern void set_controller_vibration(int player_index, int computer);
 extern void set_gameflow_race_results_player_won_flag(int won);
 extern void set_gameflow_race_results_race_completed_flag(int player, int won);
 extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
 extern void set_gameflow_race_results_number_of_players(int number_of_players);
 extern void set_gameflow_race_results_positions(int player, int position);
 extern void set_gameflow_race_results_winner_player_type(int player);
-extern int get_driver_profile_speed_units(void);
 extern float get_ai_car_maximum_acceleration(ENTITY *car);
-extern float get_maximum_corner_speed(ENTITY *car, float curvature, int vertex);
-extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
-extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
-extern void get_time_components_from_float_seconds(float time, int *minutes, int *seconds, int *hundredths);
-extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
 
 // FUNCTION: 0x4f0980
 int gameplay_count_cars(void)

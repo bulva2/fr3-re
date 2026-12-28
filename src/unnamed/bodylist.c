@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <gamepool.h>
 #include <safestr.h>
+#include <obj3d.h>
 
 #define MAX_BODY_MODELS 20
 #define BODY_MODEL_NAME_LENGTH 32
@@ -33,9 +34,6 @@ typedef struct
 	int state;
 } BODY_MODEL_LIST;
 
-extern int load_object_3d_database(MEMORY_POOL pool, char *filename);
-extern void unload_object_3d_database(MEMORY_POOL pool, int object, int flags);
-extern int get_object_3d_id_from_name(int object, char *name);
 extern char *get_database_body_data_from_database_name(char *name);
 extern void set_body_database_dimensions(char *body, int data);
 

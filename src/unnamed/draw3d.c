@@ -24,6 +24,11 @@
 #include <3dobjvis.h>
 #include <snow.h>
 #include <leaves.h>
+#include <3deffect.h>
+#include <3dview.h>
+#include <tyremark.h>
+#include <ui_sys.h>
+#include <speedstr.h>
 
 #define PI 3.14159265359
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -43,14 +48,10 @@ extern void clear_render_target(RGB_COLOUR colour);
 extern void clear_render_target_alpha(RGB_COLOUR colour);
 extern void set_render_target(void *target);
 extern void draw_3d_texture_rectangle(VECTOR *a, VECTOR *b, VECTOR *position, RGB_COLOUR colour, TEXTURE *texture);
-extern void draw_texture_graphic(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern void clear_depth_buffer(void);
 extern void clear_depth_buffer_to_z(float distance);
 extern void draw_debug_lines(void);
 extern void draw_debug_objects(void);
-extern void set_3d_fogmode(void *lights, int mode);
-extern void set_3d_fog_distances(void *lights, float near_distance, float far_distance);
-extern int get_2d_screen_coordinates_from_3d_view_position(VECTOR *screen_position, VECTOR view_position);
 extern void set_minimum_scene_approximation_number(int x);
 extern void set_scene_approximation_number_adjustment(int x);
 extern void draw_3d_horizon_object(object_3d_id_number id);
@@ -74,16 +75,6 @@ extern void set_current_3d_flare_list(void *flare_list);
 extern void render_3d_light_flares(void);
 extern void render_3d_track_specular(void *x, VECTOR *position, RGB_COLOUR *colour, float strength);
 extern void set_lens_reflections_enabled(int x);
-extern void draw_3d_special_effects(float delta_time);
-extern void set_3d_effects_active(int effect);
-extern void set_3d_effects_inactive(int effect);
-extern void set_heat_haze_strength(float x);
-extern void set_heat_haze_depth(float x);
-extern void set_depth_of_field_strength(float x);
-extern void set_depth_of_field_depth(float x);
-extern void draw_bloom(RGB_COLOUR colour);
-extern void draw_speed_streaks(float x1, float y1, float x2, float y2, float centre_x, float centre_y, RGB_COLOUR centre_colour,
-	RGB_COLOUR colour, float strength);
 extern void draw_boost_effect(float x, float strength);
 extern void update_boost_effect_screen(void);
 extern void stop_boost_effect(void);
@@ -94,8 +85,6 @@ extern void scan_track_objects_into_3d_scene(int player_index, VISIBLE_SECTOR *s
 extern void draw_3d_track_light_flares(VISIBLE_SECTOR *sectors, int number_of_sectors);
 extern void draw_particle_system(int flags);
 extern void draw_sparks(void);
-extern void render_tyremarks(void);
-extern void clear_sector_tyremarks(void);
 extern int get_camera_entity_group(ENTITY *en);
 extern int get_camera_follows_subject(ENTITY *camera_en, ENTITY *en);
 extern int get_car_player_names_visible(void);
@@ -104,7 +93,6 @@ extern int get_car_needs_target_icon(ENTITY *camera_en, ENTITY *en);
 extern int get_car_needs_player_icon(ENTITY *camera_en, ENTITY *en);
 extern int get_director_camera_depth_of_field(ENTITY *director, float *depth, float *intensity);
 extern int get_director_camera_heat_haze(ENTITY *director, float *intensity);
-extern ENTITY *get_session_entity(void);
 extern void visual_update_entity_3d_objects(void);
 extern int get_time_acceleration_loop_iterations(void);
 

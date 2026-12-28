@@ -14,6 +14,9 @@
 #include <parser.h>
 #include <gp_misc.h>
 #include "../../../database/db_car.h"
+#include <huditems.h>
+#include <hud.h>
+#include <gd_funcs.h>
 
 typedef struct
 {
@@ -35,15 +38,7 @@ extern void set_gameflow_race_results_race_completed_flag(int player, int won);
 extern void set_gameflow_race_results_players_best_lap_time(int player, float time);
 extern void set_gameflow_race_results_time_on_the_line(float time);
 extern void set_gameflow_race_results_winning_car_name_text_enum(int car);
-extern int get_game_skill_level(void);
 extern void insert_session_lap_times_into_highscores(ENTITY *session);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
-extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
-extern void hud_draw_time_remaining(int text, float time, int a);
-extern void hud_draw_laps_left(int lap, int number_of_laps);
-extern void hud_draw_target_time(float time);
-extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));
 extern void set_all_gameplay_function_ptrs_to_null(void);

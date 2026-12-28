@@ -16,6 +16,8 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <race.h>
+#include <gf_funcs.h>
+#include <gameflow.h>
 
 #define NUM_RACE_OPTIONS 6
 #define RACE_OPTION_LAPS 1
@@ -45,8 +47,6 @@ typedef struct
 } RACE_OPTIONS;
 
 extern int get_current_driver_profile_index(void);
-extern RACE_SETUP *get_gameflow_next_race_setup(void);
-extern int get_gameflow_gameflow_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
 extern void set_driver_profile_multiplayer_catchup_flag(int profile, int value);
 extern unsigned char get_driver_profile_multiplayer_catchup_flag(int profile);

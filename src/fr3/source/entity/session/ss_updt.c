@@ -13,15 +13,14 @@
 #include <ui_init.h>
 #include <replay.h>
 #include <model.h>
+#include <physics.h>
+#include <netgame.h>
+#include <huditems.h>
 
-extern int get_network_connection_type(void);
 extern int get_network_race_clients_received(int *data);
 extern void send_start_network_race_countdown(void);
 extern void error_screen_events(void);
 extern int get_ui_error_screen_drawable(void);
-extern void set_disable_all_physics_flag(int a);
-extern void set_rigid_body_frame_count(int a);
-extern void hud_show_countdown(void);
 
 void update_session_race_timer(ENTITY *session);
 void start_race_from_ui(ENTITY *session);

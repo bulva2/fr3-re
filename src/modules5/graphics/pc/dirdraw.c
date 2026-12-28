@@ -20,6 +20,7 @@ when the device is lost. Names are ours. */
 #include <d3dinfo.h>
 #include <d3d9.h>
 #include <d3dcaps.h>
+#include <dialog.h>
 
 #define MAXIMUM_DEVICE_FUNCTIONS 32
 #define MAXIMUM_DISPLAY_FORMATS 256
@@ -49,7 +50,6 @@ extern void initialise_screens(void);
 extern void clear_psd_layers(void);
 extern void read_d3d_capabilities(void);
 extern void check_d3d_formats(void);
-extern int get_d3d_format_number_of_bits(int format);
 extern unsigned int get_renderer_type(void);
 extern int begin_d3d_scene(void);
 extern void end_d3d_scene(void);
@@ -101,9 +101,7 @@ extern long __stdcall GetWindowLongA(HWND window, int index);
 extern long __stdcall SetWindowLongA(HWND window, int index, long value);
 extern HMENU __stdcall GetMenu(HWND window);
 extern int __stdcall AdjustWindowRectEx(RECT *rect, unsigned long style, int menu, unsigned long ex_style);
-extern int __stdcall SetWindowPos(HWND window, HWND after, int x, int y, int width, int height, unsigned int flags);
 extern int __stdcall SystemParametersInfoA(unsigned int action, unsigned int param, void *data, unsigned int flags);
-extern int __stdcall GetWindowRect(HWND window, RECT *rect);
 extern void __stdcall Sleep(unsigned long time);
 extern void *__stdcall SetCursor(void *cursor);
 

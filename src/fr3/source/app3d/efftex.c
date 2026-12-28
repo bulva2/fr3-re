@@ -2,6 +2,7 @@
    Names are from FR2 where it has them. */
 
 #include <debug.h>
+#include <tyremark.h>
 #include <obj3d.h>
 #include <misc3d.h>
 #include <efftex.h>
@@ -14,7 +15,6 @@ extern void set_3d_flare_lens_texture(int reflection, TEXTURE *texture);
 extern void add_texture_to_track_textures(TEXTURE *texture);
 extern int add_particle_texture_slot(char *name);
 extern void set_particle_texture_slot_texture(int slot, TEXTURE *texture);
-extern void set_tyremark_texture(TEXTURE *texture, int tyremark_type);
 
 int tyre_smoke_texture_slot;
 int dust_texture_slot;

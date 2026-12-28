@@ -10,6 +10,8 @@
 #include <game.h>
 #include <string.h>
 #include <inst3d.h>
+#include <camera.h>
+#include <matrix.h>
 
 /* A car as a director subject; known members only. */
 typedef struct
@@ -45,9 +47,7 @@ typedef struct
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
 extern int get_car_is_active_subject(ENTITY *session, ENTITY *car);
 extern int get_number_of_directors_with_finished_subject(ENTITY *session);
-extern void initialise_camera_data(ENTITY *camera);
 extern float *get_object_3d_collision_bounds(int id);
-extern void multiply_3d_matrix_vector(VECTOR *result, VIEWPOINT *viewpoint, VECTOR *vector);
 
 int get_car_allowed_as_director_subject(ENTITY *director, ENTITY *car);
 int get_director_subject_change_allowed(ENTITY *director);

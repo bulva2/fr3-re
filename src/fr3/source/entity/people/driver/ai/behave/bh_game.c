@@ -11,6 +11,7 @@
 #include <ai_track.h>
 #include <model.h>
 #include "../../../../../database/db_car.h"
+#include <bh_prcv.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
@@ -25,11 +26,6 @@ extern int get_gameflow_number_of_laps(void);						/* the race's number of laps 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void use_car_boost(ENTITY *car_en);			/* use_car_boost */
 extern int behave_stop(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *action);
-extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
-	float time_to_max_braking, float *lookahead_time, float *lookahead_distance);
-extern float get_car_offset_from_centre_line(ENTITY *car_en);			/* get_car_offset_from_centre_line */
-extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en);	/* get_track_distance_between_car_and_car_ahead */
-extern ENTITY *get_nearest_car_to_car(ENTITY *car_en, int direction);
 extern ENTITY *relay_get_next_car(ENTITY *car_en);
 extern ENTITY *relay_get_current_car(ENTITY *car_en);
 extern float relay_get_handover_offset(ENTITY *car_en);

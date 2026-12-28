@@ -3,9 +3,9 @@
 #include <debug.h>
 #include <entity.h>
 #include <ent_data.h>
+#include <ai.h>
 
 extern float time_acceleration;
-extern void race_ai_car(ENTITY *en);
 
 // FUNCTION: 0x4e6790
 void update_driver_entity_fn(ENTITY *en)

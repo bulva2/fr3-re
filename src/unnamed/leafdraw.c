@@ -9,6 +9,7 @@
 #include <d3dwrap.h>
 #include <d3d9.h>
 #include <leaves.h>
+#include <matrix.h>
 
 #define PI 3.14159265358979323846
 #define NUMBER_OF_LEAF_BUFFERS 8
@@ -38,7 +39,6 @@ extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned i
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, int value);
 extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
-extern void get_sin_cos_pair(float angle, float *sine, float *cosine);
 
 void create_leaf_buffers(void);
 void destroy_leaf_buffers(void);

@@ -17,6 +17,8 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <gf_funcs.h>
+#include <gd_funcs.h>
+#include <hud.h>
 
 #define RACE_RESULTS_TEXT_LENGTH 32
 #define NUM_NETWORK_POSITIONS 6
@@ -29,8 +31,6 @@ extern wchar_t *get_standing_name(int index);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
 extern RGB_COLOUR ui_difficulty_level_colour[];
-extern int get_game_skill_level(void);												/* difficulty level */
-extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
 
 void race_results_notify_function(UI_OBJECT *obj, int arg);
 void race_results_highlighted_function(UI_OBJECT *obj, int arg);

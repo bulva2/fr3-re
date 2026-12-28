@@ -25,7 +25,6 @@ extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 extern ENTITY *get_first_sector(void);
 extern ENTITY *get_next_sector(ENTITY *track);
 extern void balance_obstacles_between_sectors(void);
-extern ENTITY *get_track_entity(void);
 extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position, OBJECT_3D_INSTANCE *object, int update, int on_ground);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);

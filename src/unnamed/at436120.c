@@ -6,15 +6,14 @@
 #include <lines3d.h>
 #include <pshader.h>
 #include <effwrap.h>
+#include <3deffect.h>
+#include <clip.h>
+#include <3dlight.h>
 
 int initialised_3d_system = 0;
-extern void initialise_3d_clip_system(void);
 extern void initialise_3d_object_instance_pool(void);
-extern void initialise_3d_lights(void);
-extern void initialise_3d_special_effects_system(void);
 extern void initialise_boost_effect(void);
 extern void release_vertex_shaders(void);
-extern void deinitialise_3d_special_effects_system(void);
 void deinitialise_3d_system(void);
 
 // FUNCTION: 0x436120

@@ -19,8 +19,6 @@ enum
 	TRIGS_TYPE_TARGET_POINT
 };
 
-extern ENTITY *get_track_entity(void);
-extern ENTITY *get_session_entity(void);
 extern ENTITY *create_script_positioned_obstacle(char *name, char *group, float interpolant, float offset, int x);
 extern int calc_current_vertex(float interpolant, int a);
 extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
@@ -101,7 +99,6 @@ void destroy_trigger_entities(void)
 {
 	ENTITY *track_en = get_track_entity();
 	ENTITY *trigger_en;
-
 
 	trigger_en = fn_get_entity_first_child[track_en->type][LIST_TYPE_TRIGS](track_en, LIST_TYPE_TRIGS);
 	while (trigger_en)

@@ -11,6 +11,7 @@
 #include <db_track.h>
 #include <parser.h>
 #include "../database/db_car.h"
+#include <gd_funcs.h>
 
 #define GAME_POOL_HIGHSCORE 0x39
 #define NUMBER_OF_PROFILES 3
@@ -30,9 +31,6 @@ extern int game_random_number_seed;
 
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
-extern int get_current_driver_profile_index(void);
-extern HIGHSCORE_TRACK *get_driver_profile_high_score_database(int profile_index);
-extern void set_driver_profile_high_score_database(int profile_index, HIGHSCORE_TRACK *highscores);
 
 void set_default_highscore(TRACK_HIGHSCORES *highscores, int car_group, int index, LINKED_LIST *cars, float time);
 void set_random_highscore_car(HIGHSCORE_ITEM *item, LINKED_LIST *cars);

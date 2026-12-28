@@ -58,7 +58,6 @@ extern void set_track_object_light(char *object);
 extern void update_mobile_interpolant_and_vertex(ENTITY *en);
 extern void release_physics_cube(PHYSICS_CUBE *cube);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
-extern ENTITY *get_session_entity(void);
 
 void release_obstacle_physics_cube(ENTITY *en, int a, int b);
 

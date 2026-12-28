@@ -10,6 +10,9 @@
 #include <matrix.h>
 #include <d3dwrap.h>
 #include <3dscene.h>
+#include <clip.h>
+#include <3dlight.h>
+#include <3drelist.h>
 
 extern VIEWPOINT *visual_3d_vp;
 extern int rendering_mode;
@@ -28,16 +31,11 @@ extern void set_fog_render_states(void);
 extern void begin_d3d_statistics(int flag);
 extern void end_d3d_statistics(int flag);
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
-extern void reset_clip_statistics(void);
-extern void report_clip_statistics(void);
-extern void reset_light_3d_sources_in_3d_scene(void);
-extern void insert_main_3d_light_into_3d_scene(VECTOR4 *direction);
 extern void initialise_3d_visibility_viewcone(void);
 extern void reset_3d_object_instance_pool(void);
 extern void set_object_3d_projection_matrices(int system);
 extern void set_object_3d_cull_mode(int mode);
 extern void set_billboard_viewpoint(void);
-extern void clear_3d_scene_zbuffered_objects(void);
 
 SCENE_SHADOW scene_shadows[64];
 VIEWPOINT start_3d_vp;

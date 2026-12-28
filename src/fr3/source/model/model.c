@@ -26,6 +26,7 @@
 #include <fader.h>
 #include <director.h>
 #include <gf_funcs.h>
+#include <bh_prcv.h>
 
 #define PI 3.14159265359f
 #define PI_DOUBLE 3.14159265358979
@@ -85,7 +86,6 @@ extern int texture_surface_types[];							/* the surface type of each texture */
 extern int get_current_track_surface_type(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern void get_3d_ground_elevation(VECTOR position, int unused, float *height, VECTOR *normal, void *terrain_cache);
-extern void get_3d_skew_matrix(VIEWPOINT *result, VECTOR *v);
 extern float *get_tyre_camber_thrust(DATABASE_TYRE *tyre);
 extern void call_boost_start_function(ENTITY *en);
 extern void call_boost_stop_function(ENTITY *en);
@@ -96,8 +96,6 @@ extern void update_car_vibrations(CAR_MODEL *car_model);
 extern void playback_quantized_model_user_inputs(CAR_MODEL *car_model);
 extern void record_quantized_model_user_inputs(CAR_MODEL *car_model);
 extern DATABASE_TYRE *get_car_entity_powered_tyre_data(ENTITY *en);
-extern float get_car_offset_from_centre_line(ENTITY *car_en);
-extern float get_track_distance_between_car_and_car_ahead(ENTITY *car_en, ENTITY *car_ahead_en);
 extern int get_gameflow_gameflow_type(void);
 extern void model_clutch_on(CAR_MODEL *car_model, int unused);
 extern void model_clutch_off(CAR_MODEL *car_model, int unused);

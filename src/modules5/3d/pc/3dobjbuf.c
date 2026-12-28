@@ -14,6 +14,7 @@
 #include <d3dinfo.h>
 #include <inst3d.h>
 #include <3dobjdb.h>
+#include <3dgeobuf.h>
 
 /* the types of the scene slots */
 #define SCENE_SLOT_OBJECT 1
@@ -37,10 +38,6 @@ extern void reset_object_3d_lights(void);
 extern void set_object_3d_projection_matrices(int system);
 extern void set_object_3d_cull_mode(int mode);
 extern void set_object_3d_culling_reversed(int a);
-extern void initialise_geometry_buffers(void);
-extern void draw_geometry_buffers(void);
-extern void draw_translucent_geometry_buffers(void);
-extern void draw_buffered_shadows(void);
 
 void insert_zbuffered_scene_slot_into_3d_scene(SCENE_SLOT_DRAWING_LIST *object);
 void draw_3d_translucent_scene(void);

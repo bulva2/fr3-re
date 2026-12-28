@@ -8,6 +8,7 @@
 #include <safemem.h>
 #include <tyremark.h>
 #include <clipplan.h>
+#include <d3dwrap.h>
 
 #define MAXIMUM_TYREMARKS 800
 #define MAXIMUM_TYREMARK_SECTORS 100
@@ -36,7 +37,6 @@ TYREMARK *tyremark_sector_list[MAXIMUM_TYREMARK_SECTORS];
 extern MATRIX4 visibility_view_vp;
 
 extern void get_position_3d_relative_position(VECTOR *position, VECTOR *r);
-extern void set_d3d_world_matrix(VIEWPOINT *view);
 extern void set_4d_identity_matrix(VIEWPOINT *view);
 extern void multiply_4d_matrix_vector(VECTOR *result, MATRIX4 *matrix, VECTOR *vector);
 extern void initialise_skid_vertices(void);

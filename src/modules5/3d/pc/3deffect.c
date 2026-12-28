@@ -19,6 +19,7 @@
 #include <texture.h>
 #include <3dobjdb.h>
 #include <d3d9.h>
+#include <matrix.h>
 
 #define PI 3.14159265358979323846
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -175,7 +176,6 @@ extern void set_d3d_sampler_state_without_flush(int stage, int state, unsigned l
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 extern void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_write);
 extern void draw_textured_flat_polygon(VERTEX *polygon, unsigned long colour, unsigned long specular);
-extern void multiply_4d_matrix_vector(VECTOR *result, VIEWPOINT *m, VECTOR *v);
 void release_3d_effect_textures(void);
 void restore_3d_effect_textures(void);
 void create_heat_haze_textures(void);

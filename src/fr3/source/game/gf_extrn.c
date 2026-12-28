@@ -22,6 +22,8 @@
 #include <ui_init.h>
 #include <replay.h>
 #include <gf_funcs.h>
+#include <gd_funcs.h>
+#include <physics.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
@@ -35,8 +37,6 @@ extern void check_no_entities_in_use(void);
 extern void create_update_entities(void);
 extern void initialise_gameflow(void);
 extern void deinitialise_gameflow(void);
-extern void initialise_game_data(void);
-extern void deinitialise_game_data(void);
 extern void deinitialise_race_components(int x);
 extern void set_gameflow_new_render_set_type(int x);
 extern void set_gameflow_gameflow_type(int x);
@@ -45,7 +45,6 @@ extern void set_exit_race_outro_event(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
-extern void set_disable_all_physics_flag(int a);
 extern void set_session_directors_tv_mode(ENTITY *session, int a, int b);
 extern void start_outro_camera_sequences(ENTITY *session);
 extern void release_session_cars_waiting_to_start(void);
@@ -59,8 +58,6 @@ extern int pause_music_track(void);
 extern int resume_music_track(void);
 extern void set_linked_list_system_allowed_to_traverse_flag(int flag);
 extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
-extern int get_current_driver_profile_index(void);
-extern void set_current_driver_profile_index(int index);
 
 void start_race_outro(void);
 

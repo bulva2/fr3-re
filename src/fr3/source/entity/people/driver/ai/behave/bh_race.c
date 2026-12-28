@@ -8,6 +8,7 @@
 #include <vector.h>
 #include <ai_track.h>
 #include <ai.h>
+#include <bh_prcv.h>
 
 #define TIME_TO_MAX_BRAKING 0.01f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -16,10 +17,6 @@
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void stop_steering_if_car_rolling_in_direction(ENTITY *car_en, AI_ACTION *action, float speed);
-extern void calc_braking_time_and_distance(ENTITY *en, float current_speed, float target_speed, float max_dcc, float dcc_avail,
-	float time_to_max_braking, float *lookahead_time, float *lookahead_distance);
-extern float get_smallest_lookahead_acceleration(ENTITY *car_en, int *target_vertex, float *target_distance, float lookahead_distance,
-	float max_dcc, float time_to_max_braking, float radius_modifier);
 
 // FUNCTION: 0x4e9e90
 float get_steering_lookahead_distance(ENTITY *car_en)

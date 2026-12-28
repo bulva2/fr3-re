@@ -2,6 +2,7 @@
 
 #include <3drelist.h>
 #include <3denvset.h>
+#include <3dgeobuf.h>
 
 typedef struct
 {
@@ -17,9 +18,6 @@ extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_render_state(int a, int b);
 extern void draw_3d_translucent_scene(void);
 extern void draw_3d_object(INSTANCE_4371A0 *instance, float time);
-extern void initialise_geometry_buffers(void);
-extern void draw_geometry_buffers(void);
-extern void draw_translucent_geometry_buffers(void);
 
 // FUNCTION: 0x4371a0
 void draw_3d_horizon_object(int object)

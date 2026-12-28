@@ -12,6 +12,8 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <gf_funcs.h>
+#include <gd_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -31,15 +33,6 @@
 #define VOLUME_OPTION_MUSIC_FRONTEND 3
 #define VOLUME_OPTION_SOUND_EFFECTS 4
 #define VOLUME_OPTION_SPEECH 5
-
-extern int get_player_race_running(void);
-extern void set_gameflow_auto_save_required(int x);
-extern void set_driver_profile_volume(int option, float volume);
-extern float get_driver_profile_volume(int option);
-extern int get_driver_profile_sound_output_type(void);
-extern void set_application_sound_effects_volume(float volume);
-extern void set_application_menu_music_volume(float volume);
-extern void set_application_volumes(void);
 
 void audio_screen_notify_function(UI_OBJECT *obj, int arg);
 void audio_button_highlighted_function(UI_OBJECT *obj, int arg);

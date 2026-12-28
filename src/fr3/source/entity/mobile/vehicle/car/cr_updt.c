@@ -17,6 +17,9 @@
 #include <inst3d.h>
 #include <netvar.h>
 #include <fader.h>
+#include <ai_track.h>
+#include <physics.h>
+#include <app3d.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -52,11 +55,7 @@ extern void compare_and_set_current_ghost_record_with_best_ghost_record(ENTITY *
 extern void update_mobile_interpolant_and_vertex(ENTITY *en);
 extern void check_next_trigger(ENTITY *car_en, int force);
 extern int get_car_passed_interpolant(ENTITY *en, float interpolant);
-extern float get_racing_line_offset_from_interpolant(float interpolant, int vertex);
-extern float get_offset_from_racing_line(float interpolant, int vertex, VECTOR *position);
-extern void set_rigid_body_active(void *cube, int a);
 extern float get_network_race_time(void);
-extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern void particle_emitter_enable(PARTICLE_EMITTER_TYPE *type);
 extern void particle_emitter_set_position(PARTICLE_EMITTER_TYPE *type, VECTOR *position);
 extern void particle_emitter_set_velocity(PARTICLE_EMITTER_TYPE *type, VECTOR *velocity);

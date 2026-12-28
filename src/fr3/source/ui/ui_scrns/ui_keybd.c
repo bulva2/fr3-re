@@ -12,12 +12,11 @@
 #include <ui_outpt.h>
 #include <wstring.h>
 #include <ui_init.h>
+#include <gd_funcs.h>
 
 #define NUMBER_OF_LETTERS 3
 
 extern void *get_enter_graphic(void);
-extern int get_current_driver_profile_index(void);
-extern void set_driver_profile_to_default_values(int index);
 extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
 extern void set_ui_object_in_sync_with_button(UI_OBJECT *obj, UI_OBJECT *parent);
 extern void position_ui_object_centred_on_another_ui_object(UI_OBJECT *obj, UI_OBJECT *parent);

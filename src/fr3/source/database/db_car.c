@@ -7,6 +7,7 @@
 #include "car_parts.h"
 #include "db_car.h"
 #include "surface.h"
+#include <vector.h>
 
 #define CAR_MEMORY_POOL 9
 #define TEXT_ENUM_NAME_LENGTH 64
@@ -26,7 +27,6 @@ extern float physics_air_density;
 extern struct DATABASE_BRAKE_STRUCT *get_database_brake_data(char *name);
 extern struct DATABASE_CAR_SOUND_STRUCT *get_database_car_sound_data(char *name);
 extern struct DATABASE_CONTROL_STRUCT *get_database_control_data(char *name);
-extern float vector_xyz_dot_product_function(VECTOR *a, VECTOR *b);
 
 void destroy_car_database_element(void *car_data_ptr);
 float get_car_data_final_drive_ratio_for_given_top_speed(DATABASE_CAR *car_data, float top_speed);

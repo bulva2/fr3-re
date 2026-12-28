@@ -25,6 +25,7 @@
 #include <leaves.h>
 #include <textlist.h>
 #include <app3d.h>
+#include <3dobjdb.h>
 
 #define MAXIMUM_LINE_LENGTH 256
 #define NUMBER_OF_LIGHT_AREA_PASSES 2
@@ -78,8 +79,6 @@ struct TRACK_BOUNDARY_LINE
 	float reciprocal_length;
 };
 
-extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
-extern TRACK_OBJECT_3D_SCENE *get_object_3d_scene_ptr(object_3d_id_number id);
 extern char *get_object_3d_name_from_id(object_3d_id_number id);
 extern char *get_object_3d_camera_name_from_id(object_3d_id_number camera_id);
 extern int get_object_3d_number_of_boundary_lines(object_3d_id_number id);

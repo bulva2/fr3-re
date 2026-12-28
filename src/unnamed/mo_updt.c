@@ -15,6 +15,7 @@
 #include <ai_track.h>
 #include <physics.h>
 #include "../fr3/source/database/db_car.h"
+#include <phy_coll.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -53,7 +54,6 @@ struct TRACK_BOUNDARY_LINE
 extern int infinite_line_line_2d_intercept(VECTOR start1, VECTOR end1, VECTOR start2, VECTOR end2, VECTOR *intersection, float *distance1, float *distance2);
 extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *v);
 extern VECTOR get_director_subject_position(ENTITY *subject);
-extern int collision_check_sphere_with_rigid_body(COLLISION_SPHERE *sphere, RIGID_BODY *rb, VECTOR *position);
 
 void update_mounting(ENTITY *mounting_en, int force);
 void update_mounting_control(ENTITY *mounting_en);

@@ -17,6 +17,12 @@
 #include <gd_funcs.h>
 #include "../database/db_car.h"
 #include <reward.h>
+#include <snd_init.h>
+#include <game.h>
+#include <joystick.h>
+#include <netgame.h>
+#include <controls.h>
+#include <gameflow.h>
 
 #define GAME_POOL_GAME_DATA 0x35
 #define NUM_ONLINE_RANKING_LEVELS 8
@@ -53,17 +59,10 @@ extern int get_standing_id(int index);
 extern int get_standing_latency(int index);
 extern int get_standing_position(int index);
 extern wchar_t *get_standing_name(int index);
-extern int get_attract_mode_running(void);
 extern int get_current_language(void);
-extern void initialise_application_sound_effect_volume(void);
-extern void initialise_application_menu_music_volume(void);
-extern int assign_joystick(int i, const GUID *guid);
 extern int get_default_widescreen_mode(void);
-extern int get_local_network_race_machine_id(void);
 extern void add_user_defined_controls_to_save_list(int profile_index);
 extern void reset_user_defined_controls(int profile_index);
-extern int get_user_defined_mapping_index(int player);
-extern int get_gameflow_gameflow_type(void);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
 extern int *get_gameflow_race_results_ptr(void);

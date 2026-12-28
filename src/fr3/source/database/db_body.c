@@ -7,6 +7,7 @@
 #include <gamepool.h>
 #include "database.h"
 #include "car_parts.h"
+#include <vector.h>
 
 #pragma intrinsic(sqrt, fabs)
 
@@ -16,7 +17,6 @@
 
 extern void problem_log_printf(const char *format, ...);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern float vector_xyz_magnitude(VECTOR *vector);
 extern void vector_xyz_cross_product_function(VECTOR *result, VECTOR *a, VECTOR *b);
 extern OBJECT_3D_ID_BITS get_object_3d_scene_link_type_id_from_name(int database_id, char *name);
 extern float *get_object_3d_collision_bounds(int object);

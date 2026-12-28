@@ -11,9 +11,9 @@
 #include <gameflow.h>
 #include <director.h>
 #include <string.h>
+#include <hud.h>
 
 extern void sort_session_cars(void);
-extern int get_show_hud_flag(void);
 
 void end_camera_sequence_event(EVENT *event);
 

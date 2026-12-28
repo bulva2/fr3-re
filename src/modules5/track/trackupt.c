@@ -10,13 +10,13 @@
 #include <trackdb.h>
 #include <matrix.h>
 #include <3dcamera.h>
+#include <3dobjdb.h>
 
 #define PI 3.14159265f
 #define RANDOM_NUMBER() (random_number_seed = random_number_seed * 1103515245 + 12345, (random_number_seed >> 16) & 0x7fff)
 
 extern int get_object_3d_scene_has_joints(object_3d_id_number object);
 extern int point_is_in_coverage_mesh(VECTOR *position, TRACK_COVERAGE_MESH *mesh);
-extern TRACK_OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
 
 // FUNCTION: 0x464080
 void reset_track_moveable_objects(void)

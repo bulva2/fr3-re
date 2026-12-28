@@ -9,6 +9,7 @@
 #include "../fr3/source/database/db_car.h"
 #include <ai_track.h>
 #include <model.h>
+#include <gd_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -28,7 +29,6 @@ enum CAR_CONTROL_TYPES
 };
 
 extern float get_surface_type_wetness(int index);
-extern int get_game_skill_level(void);
 
 float get_ai_car_maximum_acceleration(ENTITY *car_en);
 float get_car_pack_index(ENTITY *car_en, int ai_count, int player_count);

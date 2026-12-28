@@ -22,6 +22,8 @@
 #include "../database/db_car.h"
 #include <replay.h>
 #include <reward.h>
+#include <physics.h>
+#include <ui_funcs.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -151,9 +153,6 @@ extern NETWORK_SESSION *get_network_race_session(void);
 extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
 extern void update_network_race_settings(void);
 extern void join_network_race_session(int a);
-extern void consume_events(void);
-extern void enable_all_physics(void);
-extern void pre_iterate_physics(void);
 void gameflow_stage_ui(int ui_module_type);
 void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 void start_challenge_goals(void);

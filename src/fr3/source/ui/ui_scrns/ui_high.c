@@ -18,6 +18,8 @@
 #include <ui_init.h>
 #include "../../database/db_car.h"
 #include <ui_funcs.h>
+#include <soundeff.h>
+#include <line.h>
 
 #define TABLE_TEXT_LENGTH 64
 
@@ -47,12 +49,9 @@ typedef struct
 	UI_OBJECT *right_arrow;
 } FACTOR_BUTTON;
 
-extern char *get_gameflow_track_name(void);									/* the race's track name */
-extern ENTITY *get_session_entity(void);
 extern LINKED_LIST *get_track_database(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
-extern void draw_thick_line(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
 
 void setup_high_score_list_boxes(void);
 void setup_high_score_buttons(void);

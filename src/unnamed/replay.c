@@ -19,17 +19,17 @@
 #include <replay.h>
 #include <model.h>
 #include <timeaccl.h>
+#include <gd_funcs.h>
+#include <physics.h>
 
 #define REPLAY_POOL 0x3f
 #define REPLAY_PLAYERS 2	/* the session's player cars */
 extern int get_gameflow_number_of_players(void);
-extern int get_driver_profile_controller_type(int index);
 extern void replay_recording_started_stub(PACK_DATA *pack);
 extern void replay_playback_started_stub(PACK_DATA *pack);
 extern void change_camera_event(void);
 extern void activate_next_session_director(void);
 extern void set_game_delta_time(float delta_time);
-extern void set_rigid_body_delta_time(float delta_time);
 extern float game_delta_time;
 
 REPLAY *replay = 0;

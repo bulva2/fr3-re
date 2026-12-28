@@ -17,6 +17,8 @@
 #include <ui_inter.h>
 #include <ui_msgbx.h>
 #include <gf_funcs.h>
+#include <gd_funcs.h>
+#include <physics.h>
 
 #define ATTRACT_MODE_TIME 120.0f
 #define ATTRACT_MODE_IDLE_TIME 60.0f
@@ -24,8 +26,6 @@
 
 extern float get_input_system_idle_time(void);
 extern void deactivate_global_input_event(int player_index, int event_type);
-extern int get_current_driver_profile_index(void);
-extern void set_current_driver_profile_index(int index);
 extern void unload_frontend_sounds(void);
 extern void load_frontend_sounds(void);
 extern void notify_gameplay_entity_to_end_race(void);
@@ -33,7 +33,6 @@ extern void set_session_directors_tv_mode(ENTITY *session, int a, int b);
 extern int get_ui_error_screen_drawable(void);
 extern void hide_ui_error_screen(void);
 extern void set_texture_graphic_current_usage(int x);
-extern void pre_iterate_physics(void);
 extern void reset_gameloop(void);
 extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 extern void initialise_next_race_setup(void);

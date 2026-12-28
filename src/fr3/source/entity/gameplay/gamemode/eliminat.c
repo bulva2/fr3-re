@@ -10,6 +10,9 @@
 #include <gameflow.h>
 #include <translat.h>
 #include <gp_misc.h>
+#include <huditems.h>
+#include <hud.h>
+#include <as_spch.h>
 
 #define GAME_POOL_ELIMINATION 0x36
 #define MAXIMUM_PLAYERS 2
@@ -39,18 +42,8 @@ extern int maximum_local_players;
 
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
-extern int get_driver_profile_screen_mode(void);
 extern void insert_session_lap_times_into_highscores(ENTITY *session);
-extern void set_current_hud_layout(int player);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
-extern void hud_draw_position(int text, int position, int count, int a);
-extern void hud_draw_lap(int text, int lap, int number_of_laps);
-extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
-extern void hud_show_elimination_cars_left(ENTITY **cars, int number_of_cars);
-extern void hud_show_elimination_cars_right(ENTITY **cars, int number_of_cars);
-extern void hud_show_message(wchar_t *text);
 extern void give_car_to_player(ENTITY *car);
-extern void play_application_ingame_speech(int speech, int always);
 extern void set_joystick_force(int i, float force);
 extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_lap_function_ptr(void (*function)(ENTITY *car));

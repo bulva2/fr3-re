@@ -12,6 +12,7 @@
 #include <texture.h>
 #include <tyremark.h>
 #include <textlist.h>
+#include <trackmap.h>
 
 #define MISC_3D_MEMORY_POOL 3
 
@@ -21,8 +22,6 @@ extern void set_track_camera_light_flare_type(int x);
 extern void set_snow_texture(TEXTURE *texture);
 extern void set_spark_texture(TEXTURE *texture);
 extern void set_leaf_texture(TEXTURE *texture);
-extern void set_track_map_track_texture(TEXTURE *texture);
-extern void set_track_map_object_texture(TEXTURE *texture);
 
 void *misc_icon_textures = 0;
 object_3d_id_number misc_3d_database_id = INVALID_OBJECT_3D_ID;

@@ -22,6 +22,10 @@
 #include <gf_funcs.h>
 #include "../database/db_car.h"
 #include <fader.h>
+#include <hud.h>
+#include <netgame.h>
+#include <physics.h>
+#include <phy_coll.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
 
@@ -86,16 +90,10 @@ extern void validate_3d_ground_elevation_cache_system(void);
 extern void reset_particle_system(void);
 extern void set_particle_density(float value);
 extern void reset_network_race(void);
-extern int get_network_connection_type(void);
 extern void set_show_static_wheels_flag(int x);
 extern void calculate_player_cars_average_performance(void);
-extern void set_disable_all_physics_flag(int x);
-extern void initialise_ground_surface_types(void);
 extern void deinitialise_application_misc_objects(void);
 extern void initialise_application_tyremarks(void);
-extern void initialise_hud(void);
-extern void reset_hud(void);
-extern void deinitialise_hud(void);
 
 void create_session_sound_effect_entities(ENTITY *session);
 void initialise_3d_object_data(RACE_PARTICIPANT *participant);

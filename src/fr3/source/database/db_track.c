@@ -8,6 +8,7 @@
 #include <db_track.h>
 #include <trackdb.h>
 #include <3dobjdb.h>
+#include <gameflow.h>
 
 #define TRACK_MEMORY_POOL 20
 #define TEXT_ENUM_NAME_LENGTH 32
@@ -28,7 +29,6 @@ typedef struct TRACK_SURFACE_STRUCT
 	TEXTURE_SURFACE_STRUCT *texture_surface;
 } TRACK_SURFACE_STRUCT;
 
-extern char *get_gameflow_current_track_element(void);
 extern int strnicmp(const char *s1, const char *s2, size_t len);
 
 void destroy_track_database_element(void *track_data_ptr);

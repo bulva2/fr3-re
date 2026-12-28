@@ -13,6 +13,7 @@
 #include <matrix.h>
 #include <ui_funcs.h>
 #include <3dobjvis.h>
+#include <3dobjdb.h>
 
 #define GAME_POOL_UI_3D_DATABASE 6
 #define GAME_POOL_UI_3D 0x46
@@ -24,8 +25,6 @@ extern ENV_3D *main_3d_env;
 extern SET_UI_OBJECT_FUNCTION_FUNCTION fn_set_ui_object_draw_function[];
 extern SET_UI_OBJECT_INT_FUNCTION fn_set_ui_object_item_number2[];
 extern GET_UI_OBJECT_INT_FUNCTION fn_get_ui_object_item_number2[];
-extern object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *filename);	/* start loading a database in the background */
-extern int get_object_3d_database_loaded(object_3d_id_number id);								/* has it been loaded? */
 extern OBJECT_3D_INSTANCE *construct_game_3d_object(int pool, object_3d_id_number id);
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern void set_object_3d_texture_cache_information(MEMORY_POOL pool, OBJECT_3D_INSTANCE *instance);

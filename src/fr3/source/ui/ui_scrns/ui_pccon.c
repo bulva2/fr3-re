@@ -17,6 +17,8 @@
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
 #include <controls.h>
+#include <gf_funcs.h>
+#include <gd_funcs.h>
 
 #define NUM_PCCON_BUTTONS 11
 #define BUTTON_BRAKE 3
@@ -28,10 +30,6 @@
 
 extern char *controller_action_names[];
 
-extern int get_gameflow_controller_options_player_index(void);
-extern void set_gameflow_auto_save_required(int x);
-extern void set_driver_profile_controller_mapping_type(int player, int mapping);
-extern int get_driver_profile_controller_mapping_type(int player);
 extern void get_joystick_product(int i, GUID *guid);
 extern int find_controller(GUID *guid);
 extern void activate_global_input_event(int player_index, EVENT_TYPE event_type, INPUT_EVENT_FUNCTION function,

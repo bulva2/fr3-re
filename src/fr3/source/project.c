@@ -17,6 +17,9 @@
 #include <winmain.h>
 #include <appset.h>
 #include <d3dinfo.h>
+#include <3deffect.h>
+#include <3dobjdb.h>
+#include <ui_sys.h>
 
 #define ERROR_SUCCESS 0
 #define ERROR_NO_MORE_ITEMS 259
@@ -67,16 +70,9 @@ extern int initialise_network_system(int unused, float unused_time);
 extern void initialise_dirdraw(int a);
 extern void set_display_resolution(int width, int height, int colour_depth, int mode);
 extern void initialise_movie_system(void);
-extern void set_depth_of_field_depth(float x);
 extern int initialise_graphics_system(void);
-extern void initialise_3d_object_system(void);
-extern void deinitialise_3d_object_system(void);
 extern void set_rendered_textures_allowed(int environment_maps, int shadows);
-extern void enable_bloom(void);
-extern void disable_bloom(void);
-extern void disable_3d_effects(int flags);
 extern void initialise_game_memory_pools(void);
-extern void *create_texture_graphic_collection(MEMORY_POOL pool, char *filename, int load_type, int usage_flags);
 extern void set_texture_graphic_current_usage(int x);
 extern void display_boot_screen(void *directory, char *name);
 extern void wait_boot_screen(float minimum_time, float maximum_time);

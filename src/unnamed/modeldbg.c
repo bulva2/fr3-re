@@ -9,10 +9,10 @@
 #include <files.h>
 #include <safestr.h>
 #include <model.h>
+#include <soundeff.h>
+#include <physics.h>
 
 extern float get_game_loop_time(void);
-extern char *get_gameflow_track_name(void);
-extern int get_rigid_body_frame_count(void);
 
 static char model_buffer_offset[32];
 int model_buffer_index = 0;

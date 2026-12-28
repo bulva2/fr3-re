@@ -7,6 +7,10 @@
 #include <entity.h>
 #include <gametype.h>
 #include <gf_extrn.h>
+#include <gameflow.h>
+#include <ai.h>
+#include <hud.h>
+#include <netgame.h>
 
 #define MAX_GAMEPLAY_MESSAGES 50
 #define GAMEFLOW_STATE_6 6
@@ -44,12 +48,8 @@ typedef struct GAMEPLAY
 
 #define ERROR1(fmt, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(fmt, a); }
 
-extern int get_gameflow_race_state(void);
 extern void reset_gameflow_race_results(void);
-extern void initialise_ai_gameplay_ptr(int game_type);
-extern void set_hud_gameplay_function_ptr(void *function);
 extern void initialise_racing(int a);
-extern int get_network_connection_type(void);
 extern void initialise_network_race(void);
 extern void initialise_drafting_gameplay(void);
 extern void initialise_driving_skills_gameplay(float a, float b);

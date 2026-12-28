@@ -20,14 +20,14 @@
 #include <ui_3d.h>
 #include "../../database/db_car.h"
 #include <ui_funcs.h>
+#include <gf_funcs.h>
+#include <gd_funcs.h>
 
 #define NUM_DIFFICULTY_LEVELS 4 /* 1 to 3 are used */
 
 extern int get_gameflow_ford_racing_type(void);										/* type of the Ford challenge */
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);						/* selected game type */
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);				/* selected car */
-extern int get_player_race_running(void);										/* is a race running? */
-extern int get_game_skill_level(void);										/* difficulty level */
 extern DATABASE_CAR *get_selected_challenge_car(void);								/* car of the selected challenge */
 
 void instructions_screen_notify_function(UI_OBJECT *obj, int arg);

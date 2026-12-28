@@ -37,6 +37,8 @@
 #include <3dsubobj.h>
 #include <ev_stack.h>
 #include <unlock.h>
+#include <ui_funcs.h>
+#include <gd_funcs.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -59,16 +61,6 @@ extern int get_last_ui_module_move_type(void);
 extern void set_gameflow_selected_player_livery(int player, int livery);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);						/* selected car */
-extern void set_driver_profile_selected_car_livery(int player, int car_id, int livery);
-extern int get_driver_profile_selected_car_livery(int player, int car_id);
-extern int get_valid_car_livery_index_from_car_livery_type(DATABASE_CAR *car, int livery_type);
-extern void initialise_screen(UI_OBJECT *obj, int text, int a, int b);
-extern void initialise_menubar(UI_OBJECT *obj);
-extern void change_draw_order_to_draw_last(UI_OBJECT *obj);
-extern void initialise_help_bar_system(UI_OBJECT *obj, int text);
-extern void start_screen_select_animation(UI_OBJECT *screen);
-extern void consume_events(void);
-extern void set_screen_animation_callback(void (*function)(void));
 extern object_3d_id_number start_object_3d_database_load(MEMORY_POOL pool, char *filename);	/* start loading a database in the background */
 extern int get_object_3d_database_loaded(object_3d_id_number id);								/* has it been loaded? */
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);

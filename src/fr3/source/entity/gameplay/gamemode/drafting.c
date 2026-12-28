@@ -22,6 +22,9 @@
 #include <ai_track.h>
 #include <model.h>
 #include "../../../database/db_car.h"
+#include <huditems.h>
+#include <gd_funcs.h>
+#include <hud.h>
 
 #define DRAFTING_TIME 4.0f
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
@@ -55,16 +58,7 @@ extern void set_gameflow_race_results_race_completed_flag(int player, int won);
 extern void set_gameflow_race_results_number_required(int number_of_cars);
 extern void set_gameflow_race_results_number_achieved(int number_of_cars_drafted);
 extern void set_gameflow_race_results_time_remaining(float time);
-extern int get_game_skill_level(void);
 extern float get_drafting_time_limits_tuning_value(char *name, int car_group, int index);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void hud_draw_cars_left(int text, int number);
-extern void hud_draw_position_text(wchar_t *text);
-extern void hud_draw_drafting_power(float value, float maximum);
-extern void hud_draw_time_remaining(int text, float time, int a);
-extern void hud_draw_target_car(int a);
-extern void hud_show_message(wchar_t *text);
-extern void hud_show_two_messages(wchar_t *text, wchar_t *buffer);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_per_obstacle_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target, float force));

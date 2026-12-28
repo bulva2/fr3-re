@@ -14,11 +14,11 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <unlock.h>
+#include <gameflow.h>
+#include <gd_funcs.h>
 
 extern LINKED_LIST *get_gameplay_database(void);
-extern int get_gameflow_gameflow_type(void);
 extern int get_last_ui_module_move_type(void);
-extern int get_driver_profile_item_used_before(int type);
 extern void a_message_box_with_function(wchar_t *text, void (*function)(void));
 
 #define NUM_CMODE_BUTTONS 12

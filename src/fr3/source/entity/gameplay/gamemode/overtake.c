@@ -18,6 +18,10 @@
 #include <model.h>
 #include "../../../database/db_car.h"
 #include <fader.h>
+#include <huditems.h>
+#include <gd_funcs.h>
+#include <bh_prcv.h>
+#include <hud.h>
 
 #define MAXIMUM_CARS 10
 #define MAXIMUM_TIME 180.0f
@@ -51,21 +55,12 @@ extern void set_gameflow_race_results_race_completed_flag(int player, int won);
 extern void set_gameflow_race_results_number_required(int number_of_cars);
 extern void set_gameflow_race_results_number_achieved(int number_of_cars_overtaken);
 extern void set_gameflow_race_results_time_remaining(float time);
-extern int get_game_skill_level(void);
 extern void network_car_fade_in_finished(ENTITY *car);
-extern float get_car_offset_from_centre_line(ENTITY *car);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern float get_overtake_time_limits_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_start_spacing_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_inrace_spacing_tuning_value(char *name, int car_group, int index);
 extern float get_overtake_opponents_limits_tuning_value(char *name, int car_group, int index);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern void hud_draw_position(int text, int position, int count, int a);
-extern void hud_draw_time_remaining(int text, float time, int a);
-extern void hud_draw_combo(int number_of_cars);
-extern void hud_show_bonus(wchar_t *text, void (*function)(void));
-extern void hud_show_overtake_bonus_time(void);
-extern void hud_show_message(wchar_t *text);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));
 extern void set_gameplay_per_car_collision_function_ptr(void (*function)(ENTITY *sender, ENTITY *target));
 extern void set_gameplay_end_race_function_ptr(void (*function)(void));

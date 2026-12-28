@@ -7,11 +7,9 @@
 #include <mfile.h>
 #include <debug.h>
 #include <files.h>
+#include <filemem.h>
 
 #define ERROR1(msg, a) { set_error_location(__FILE__, __LINE__, 0); error_printf(msg, a); }
-
-extern int load_file_to_memory(MEMORY_POOL pool, const char *name, MEMORY_FILE *file, int align, int flags);
-extern int free_file_memory(MEMORY_POOL pool, void *data);
 
 // FUNCTION: 0x401810
 MEMORY_FILE *safe_memory_file_open_aligned(MEMORY_POOL pool, const char *name, int align)

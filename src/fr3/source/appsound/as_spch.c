@@ -11,6 +11,7 @@
 #include <as_spch.h>
 #include <ui_msgbx.h>
 #include <replay.h>
+#include <gd_funcs.h>
 
 #define SPEECH_FILENAME_LENGTH 256
 
@@ -66,7 +67,6 @@ typedef struct
 } SPEECH_LANGUAGE;
 
 extern int get_current_language(void);
-extern int get_driver_profile_driver_rating(void);
 
 SPEECH_LANGUAGE speech_languages[] =
 {

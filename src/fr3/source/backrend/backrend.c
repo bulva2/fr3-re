@@ -10,6 +10,7 @@
 #include <ent_data.h>
 #include <linklist.h>
 #include <backrend.h>
+#include <hud.h>
 
 extern void set_linked_list_allowed_to_traverse_flag(LINKED_LIST *linked_list, int flag);
 extern void draw_application_2d_scene(void);
@@ -17,7 +18,6 @@ extern void draw_application_3d_scene(void);
 extern void remove_expired_debug_lines(void);
 extern void remove_expired_debug_objects(void);
 extern void ui_repaint(void);
-extern void draw_paused_hud(void);
 
 char *render_type_names[NUM_RENDER_TYPES] =
 {

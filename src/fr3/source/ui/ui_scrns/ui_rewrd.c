@@ -24,6 +24,7 @@
 #include <ui_funcs.h>
 #include <3dobjvis.h>
 #include <reward.h>
+#include <gd_funcs.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -45,8 +46,6 @@ extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern void *get_object_3d_shadow_bounds(object_3d_id_number id);
 extern REWARD *get_gameflow_first_reward(void);											/* the first reward won, if any */
 extern REWARD *get_gameflow_second_reward(void);											/* the second */
-extern int get_number_of_challenges_won(int a);
-extern char *get_reward_filename(int reward_type, int index);
 extern void set_select_bar_position(UI_OBJECT *screen, UI_OBJECT *item, int position, int unused);
 
 void rewards_notify_function(UI_OBJECT *obj, int arg);

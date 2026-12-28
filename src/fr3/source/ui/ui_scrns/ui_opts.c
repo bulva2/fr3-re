@@ -9,6 +9,7 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <gf_funcs.h>
 
 #define NUM_OPTIONS_BUTTONS 6
 
@@ -26,7 +27,6 @@ typedef struct
 } OPTIONS_BUTTON_POSITION;
 
 extern int get_gameflow_number_of_players(void);
-extern int get_player_race_running(void);
 
 void options_screen_notify_function(UI_OBJECT *obj, int arg);
 void options_button_highlighted_function(UI_OBJECT *obj, int arg);

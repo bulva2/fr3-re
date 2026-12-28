@@ -19,6 +19,8 @@
 #include <translat.h>
 #include <gp_misc.h>
 #include "../../../database/db_car.h"
+#include <hud.h>
+#include <gd_funcs.h>
 
 #define NUMBER_OF_BONUS_ICON_TYPES 2
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -53,12 +55,9 @@ extern void set_gameflow_race_results_time_remaining(float time);
 extern void set_gameflow_race_results_time_on_the_line(float time);
 extern void set_gameflow_race_results_number_of_gates_missed(int number_to_hit);
 extern void set_gameflow_race_results_number_of_gates_passed(int number_hit);
-extern int get_game_skill_level(void);
 extern int get_number_of_bonus_entities(int bonus_type);
 extern float get_seconds_out_tuning_value(char *name, int car_group, int index);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int unused));
-extern OVERLAY_GRAPHIC *get_hud_bonus_graphic(int type);
 extern void hud_draw_cars_left(int text, int number);
 extern void hud_draw_time_remaining(int text, float time, int a);
 extern void hud_show_message(wchar_t *text);

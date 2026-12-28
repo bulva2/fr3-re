@@ -24,6 +24,11 @@
 #include "../database/db_car.h"
 #include <model.h>
 #include <race.h>
+#include <gf_funcs.h>
+#include <gameflow.h>
+#include <ai_track.h>
+#include <driver.h>
+#include <physics.h>
 
 #define GAME_POOL_RACE 0x17
 #define GAME_POOL_OBSTACLE_OBJECTS 0x28
@@ -57,18 +62,10 @@ extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linke
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern LINKED_LIST *get_track_database(void);
-extern RACE_SETUP *get_gameflow_race_setup(void);
-extern int get_gameflow_gameplay_type(void);
-extern int get_gameflow_gameflow_type(void);
 extern int get_gameflow_ford_racing_type(void);
-extern void set_gameflow_current_mode_element(LINKED_LIST_ELEMENT *gameplay);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
-extern void set_gameflow_current_track_element(LINKED_LIST_ELEMENT *track);
-extern RACE_RESULTS *get_gameflow_race_results_ptr(void);
 extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
-extern float get_interpolant_from_distance_along_track(float distance, int wrap);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern int calc_current_vertex(float interpolant, int vertex);
 extern OBJECT_3D_INSTANCE *construct_3d_object(MEMORY_POOL pool, object_3d_id_number id);
 extern float *get_object_3d_collision_bounds(object_3d_id_number id);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
@@ -78,13 +75,11 @@ extern ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *p
 extern ENTITY *get_sector_from_interpolant(float interpolant, int a);
 extern ENTITY *place_bonus_entity(int bonus_type, char *object_name, char *unused, float interpolant, float offset, int update);
 extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
-extern ENTITY *create_driver_entity(ENTITY *team, int player_index, RACE_PARTICIPANT *participant);
 extern ENTITY *create_car_entity(ENTITY *driver_en, DATABASE_CAR *car_data, int livery, int control_type, float total_interpolant,
 	float offset, int position, int machine_id);
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
 extern void destroy_car_entities(void);
 extern void destroy_physics_constraints(void);
-extern void destroy_driver_entities(void);
 extern void destroy_trigger_entities(void);
 extern void destroy_bonus_entities(void);
 extern void destroy_team_entities(void);
@@ -92,7 +87,6 @@ extern void destroy_script_positioned_obstacle_entities(void);
 extern void destroy_obstacle_entities(void);
 extern void clear_network_race_machine_cars(void);
 extern void destroy_session_car_ghosts(void);
-extern void destroy_all_rigid_bodies(void);
 
 extern char *bonus_type_names[];
 extern char *trigs_type_names[];

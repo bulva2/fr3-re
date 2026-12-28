@@ -49,7 +49,6 @@ typedef struct
 #define CAR_DATABASE(en) CAR_DATA(en)->car_data
 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
-extern ENTITY *get_session_entity(void);
 extern int get_entity_list_size(ENTITY *en, LIST_TYPES type);
 extern ENTITY *get_entity_last_child(ENTITY *en, LIST_TYPES type);
 extern float get_steering_lookahead_distance(ENTITY *car_en);

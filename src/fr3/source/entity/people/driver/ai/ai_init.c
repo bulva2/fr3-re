@@ -8,8 +8,6 @@
 #include <ent_data.h>
 #include <ai.h>
 
-extern ENTITY *get_session_entity(void);
-
 // FUNCTION: 0x4e6c20
 void initialise_ai_gameplay_ptr(int game_type)
 {

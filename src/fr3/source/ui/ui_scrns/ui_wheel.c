@@ -15,6 +15,8 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <texgraph.h>
+#include <gd_funcs.h>
+#include <gf_funcs.h>
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
@@ -42,17 +44,6 @@ typedef struct
 } WHEEL_SLIDER;
 
 extern void debug_printf(const char *format, ...);
-extern int get_gameflow_controller_options_player_index(void);
-extern int get_driver_profile_pressure_sensitive_button_enabled(int player);							/* the driver profile's settings */
-extern int get_driver_profile_controller_type(int player);
-extern GUID *get_driver_profile_device_guid(int player);
-extern int get_driver_profile_controller_vibration(int player);
-extern int get_driver_profile_force_feedback_enabled(int player);
-extern float get_driver_profile_force_feedback_strength(int player);
-extern float get_driver_profile_joystick_deadzone(int player);
-extern float get_driver_profile_joystick_linearity(int player);
-extern float get_driver_profile_steering_wheel_deadzone(int player);
-extern float get_driver_profile_steering_wheel_linearity(int player);
 extern void *get_force_feedback_by_guid(GUID *guid);
 
 void wheel_screen_notify_function(UI_OBJECT *obj, int arg);

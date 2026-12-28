@@ -7,13 +7,13 @@
 #include <gamepool.h>
 #include <ent_data.h>
 #include <netgame.h>
+#include <gf_funcs.h>
 
 extern void set_network_car_active(ENTITY *car, int x);
 extern void set_network_race_machine_default_car(NETWORK_RACE_MACHINE *machine);
 extern void set_network_race_machine_car(int a, int b, NETWORK_RACE_MACHINE *machine);
 extern void send_local_network_race_participant(int x);
 extern NETWORK_SESSION *get_network_race_session(void);
-extern void get_gameflow_next_race_setup(void);
 
 int number_of_network_race_machines = 0;
 NETWORK_RACE_MACHINE *server_network_race_machine = 0;

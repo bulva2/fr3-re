@@ -8,6 +8,7 @@
 #include <screen.h>
 #include <app3d.h>
 #include <3drelist.h>
+#include <matrix.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (PI / 180.0))
@@ -18,7 +19,6 @@ extern int current_object_3d_mirror_width[2];
 extern int current_object_3d_mirror_height[2];
 extern int current_object_3d_envmap_width;
 extern int current_object_3d_envmap_height;
-extern void set_4d_identity_matrix(VIEWPOINT *vp);
 extern void *get_3d_flare_list(void);
 extern void *get_3d_environment_map_texture(int player_index);
 extern void *get_3d_mirror_texture(int player_index);

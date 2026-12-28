@@ -10,9 +10,9 @@
 #include <ui_outpt.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <gd_funcs.h>
 
 extern int get_gameflow_ford_racing_type(void);
-extern int get_driver_profile_item_used_before(int type);
 
 #define NUM_FORD_BUTTONS 6
 

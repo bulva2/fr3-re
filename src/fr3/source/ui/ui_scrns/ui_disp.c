@@ -13,17 +13,15 @@
 #include <ui_scrns.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <gd_funcs.h>
+#include <gf_funcs.h>
+#include <gameflow.h>
 
 #define NUM_DISPLAY_OPTIONS 5
 #define DISPLAY_OPTION_SPEEDO 1
 #define DISPLAY_OPTION_TRACK_MAP 2
 #define DISPLAY_OPTION_SCREEN 3
 #define DISPLAY_OPTION_POSITION_SCREEN 4
-
-extern int get_player_race_running(void);										/* is a race running? */
-extern int get_driver_profile_screen_mode(void);
-extern int get_driver_profile_speed_units(void);
-extern int get_driver_profile_track_map_enabled(void);
 
 void display_options_screen_notify_function(UI_OBJECT *obj, int arg);
 void display_options_button_highlighted_function(UI_OBJECT *obj, int arg);

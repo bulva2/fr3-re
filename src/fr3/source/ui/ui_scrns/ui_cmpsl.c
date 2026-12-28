@@ -19,6 +19,7 @@
 #include <ui_funcs.h>
 #include <line.h>
 #include <unlock.h>
+#include <gd_funcs.h>
 
 #define NUM_COMPETITIONS 14
 #define UI_DATA_COMPETITION 7
@@ -31,8 +32,6 @@ extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linke
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
 extern int get_last_ui_module_move_type(void);
 extern int get_gameflow_current_competition_id(void);
-extern int get_driver_profile_item_used_before(int type);
-extern int get_competition_result(int id);
 extern int get_competition_setup_valid(void);
 extern int get_competition_current_stage(void);
 extern int get_competition_current_comp_id(void);

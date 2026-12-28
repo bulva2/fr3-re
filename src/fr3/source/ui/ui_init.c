@@ -12,6 +12,7 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_msgbx.h>
+#include <gf_funcs.h>
 
 #define MAX_REPEAT_DELAY 0.4f
 #define MIN_REPEAT_DELAY 0.166666f
@@ -25,12 +26,9 @@ extern void destroy_ui_graphics(void);
 extern void create_application_control_objects(int player_enum, int event_set);
 extern void disable_events(void);
 extern int get_ui_error_screen_drawable(void);
-extern int get_gameflow_next_race_setup(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_current_stage(void);
 extern int get_gameflow_current_ui_module_type(void);
-extern int get_player_race_running(void);
-extern int get_gameflow_controller_options_player_index(void);
 
 int ui_allow_back_event_flag = 1;
 int ui_back_sound_effect = 2;

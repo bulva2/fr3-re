@@ -8,10 +8,10 @@
 #include <entity.h>
 #include <gamepool.h>
 #include <safemem.h>
+#include <gd_funcs.h>
 
 #define CAMERA_MEMORY_POOL 0x20
 
-extern void set_driver_profile_default_camera(int player_index, int camera_group);
 extern void set_camera_viewport(ENTITY *camera, CAMERA_VIEWPORT *viewport);
 extern VECTOR get_camera_focus_position(ENTITY *camera);
 extern void initialise_camera_blend(ENTITY *camera);

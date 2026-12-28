@@ -5,6 +5,7 @@
 #include <debug.h>
 #include <memalloc.h>
 #include <vector.h>
+#include <safestr.h>
 
 typedef struct TEXTURE_STRUCT TEXTURE;
 
@@ -14,7 +15,6 @@ typedef struct
 	TEXTURE *texture;
 } PARTICLE_TEXTURE_SLOT;
 
-extern char *safe_strcpy(char *dst, int size, const char *src);
 extern void initialise_particle_pool(void);
 extern void initialise_particle_renderer(void);
 extern void deinitialise_particle_emitters(void);

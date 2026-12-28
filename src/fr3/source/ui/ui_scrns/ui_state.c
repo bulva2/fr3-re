@@ -11,9 +11,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <gametype.h>
-
-extern int get_current_driver_profile_index(void);
-extern wchar_t *get_driver_profile_name(int profile);
+#include <gd_funcs.h>
 
 void state_screen_notify_function(UI_OBJECT *obj, int arg);
 void state_button_select_function(UI_OBJECT *obj, int arg);

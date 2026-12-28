@@ -1,11 +1,5 @@
 /* entity function tables (FR2 en_funcs.c names); one overload_X_functions per type, in type order. */
 
-extern void initialise_entity_create_default_functions(void);
-extern void initialise_entity_destroy_default_functions(void);
-extern void initialise_entity_scan_default_functions(void);
-extern void initialise_entity_visual_update_default_functions(void);
-extern void initialise_entity_list_default_functions(void);
-extern void initialise_entity_update_default_functions(void);
 extern void overload_bonus_functions(void);
 extern void overload_camera_functions(void);
 extern void overload_car_functions(void);

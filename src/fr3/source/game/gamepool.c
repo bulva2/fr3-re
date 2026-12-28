@@ -5,11 +5,11 @@
 #include <gamepool.h>
 #include <mfile.h>
 #include <file_tag.h>
+#include <ui_sys.h>
 
 #define NUMBER_OF_GAME_MEMORY_POOLS 75
 
 extern int create_texture_graphic(MEMORY_POOL pool, void *a, void *b, void *c);
-extern int create_texture_graphic_from_collection(MEMORY_POOL pool, void *a, void *b);
 extern int construct_3d_object(MEMORY_POOL pool, void *a);
 extern int destruct_3d_object(MEMORY_POOL pool, void *a, void *b, void *c);
 

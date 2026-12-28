@@ -9,6 +9,7 @@
 #include <misc3d.h>
 #include <obj3d.h>
 #include <matrix.h>
+#include <ai_track.h>
 
 #define GAME_POOL_BONUS 0x1f
 #define PI 3.14159265358979323846
@@ -25,8 +26,6 @@ extern void get_3d_ground_elevation(VECTOR position, float *a, float *height, VE
 extern void destruct_game_3d_object(int pool, OBJECT_3D_INSTANCE *instance);
 extern struct DATABASE_BODY *get_closest_database_body(float *bounding_box, float *x_scale, float *y_scale, float *z_scale,
 	float *average_scale, object_3d_id_number sub_object_id);
-extern int calc_current_vertex(float interpolant, int vertex);
-extern void get_position_with_offset_on_centre_line(float interpolant, int index, float offset, VECTOR *position);
 extern void insert_bonus_entity_into_update_list(ENTITY *en);
 
 SCENE_LIGHT red_bonus_light;

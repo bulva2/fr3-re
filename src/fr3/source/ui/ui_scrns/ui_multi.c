@@ -11,8 +11,7 @@
 #include <ui_init.h>
 #include <ui_msgbx.h>
 #include <ui_funcs.h>
-
-extern int get_driver_profile_item_used_before(int type);
+#include <gd_funcs.h>
 
 void multi_screen_notify_function(UI_OBJECT *obj, int arg);
 void multi_button_highlighted_function(UI_OBJECT *obj, int arg);

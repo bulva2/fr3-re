@@ -14,6 +14,8 @@
 #include <ui_object.h>
 #include <ui_sys.h>
 #include <ui_funcs.h>
+#include <gd_funcs.h>
+#include <line.h>
 
 #define NUM_SKILLS 4
 #define NUM_POSITIONS 5
@@ -27,11 +29,6 @@
 extern LINKED_LIST *get_track_database(void);
 extern int get_number_of_items_in_track_database(void);
 extern wchar_t *get_time_wstring(float source_time, wchar_t *buffer);
-extern void draw_thick_line(float x1, float y1, float x2, float y2, RGB_COLOUR colour, float thickness);
-extern float get_driver_profile_best_drifting_distance(void);
-extern float get_driver_profile_best_wheel_spin_time(void);
-extern float get_driver_profile_best_air_distance(void);
-extern int get_driver_profile_speed_units(void);
 
 void driver_highscores_notify_function(UI_OBJECT *obj, int arg);
 void driver_highscores_highlighted_function(UI_OBJECT *obj, int arg);

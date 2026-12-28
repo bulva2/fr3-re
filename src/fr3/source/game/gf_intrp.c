@@ -26,6 +26,9 @@
 #include <wstring.h>
 
 #include "../database/db_car.h"
+#include <hud.h>
+#include <snd_init.h>
+#include <controls.h>
 
 #define NAME_LENGTH 32
 
@@ -166,14 +169,10 @@ extern void initialise_language_database(int language);
 extern void deinitialise_language_database(void);
 extern void call_gameplay_end_race_function(void);
 extern void set_track_database_highscores(int profile_index);
-extern void set_application_volumes(void);
 extern int pause_music_track(void);
-extern int get_user_defined_mapping_index(int player);
 extern int get_joystick_list_count(void);
 extern GUID *get_joystick_list_guid(int index);
 extern void debug_printf(const char *format, ...);
-extern void set_hud_rear_view_mirror_state(int mirror_enabled);
-extern void set_hud_speed_units(int speed_units);
 extern void set_local_network_race_machine_car(int a, int b);
 extern void set_local_network_race_machine_state(int state);
 extern NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool);

@@ -19,6 +19,12 @@
 #include <ai_track.h>
 #include <model.h>
 #include <fader.h>
+#include <huditems.h>
+#include <hud.h>
+#include <director.h>
+#include <soundeff.h>
+#include <bh_prcv.h>
+#include <physics.h>
 
 #define NUMBER_OF_TEAMS 2
 #define HANDOVER_TIME 4.0f
@@ -61,27 +67,12 @@ typedef struct
 
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
-extern char *get_gameflow_track_name(void);						/* the race's track name */
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
 extern float get_ai_car_maximum_acceleration(ENTITY *car);
-extern float get_maximum_corner_speed(ENTITY *car, float curvature, int vertex);
 extern ENTITY *change_to_subject_transition_camera(ENTITY *director);
-extern void set_director_subject(ENTITY *director, ENTITY *car);
-extern ENTITY *get_director_entity(ENTITY *session, int player_index);
 extern void give_car_to_player(ENTITY *car);
 extern ENTITY *create_trigs_entity(int type, float interpolant, float offset, float radius, int update);
-extern void set_rigid_body_collision_flag(void *cube, int enabled);
-extern void set_current_hud_layout(int player);
-extern void set_hud_gameplay_function_ptr(void (*function)(ENTITY *car, int player));
-extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
-extern void hud_draw_position(int text, int position, int count, int a);
-extern void hud_draw_lap(int text, int lap, int number_of_laps);
-extern void hud_draw_lap_times(float lap_time, float last_lap_time, float best_lap_time);
-extern void hud_draw_position_text(wchar_t *text);
-extern void hud_draw_drafting_power(float value, float maximum);
-extern void hud_draw_player_finished(int player, int position);
-extern void hud_show_message(wchar_t *text);
 extern void update_player_drafting_effect(ENTITY *car);
 extern void set_all_gameplay_function_ptrs_to_null(void);
 extern void set_gameplay_per_frame_function_ptr(void (*function)(void));

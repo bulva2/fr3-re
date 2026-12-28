@@ -22,6 +22,8 @@
 #include <3dsubobj.h>
 #include <race.h>
 #include <carlight.h>
+#include <wheeleff.h>
+#include <app3d.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -74,16 +76,13 @@ extern void particle_emitter_set_spread(PARTICLE_EMITTER_TYPE *type, float sprea
 extern void particle_emitter_set_rate(PARTICLE_EMITTER_TYPE *type, float rate);
 extern void particle_emitter_set_velocity(PARTICLE_EMITTER_TYPE *type, VECTOR *velocity);
 extern void reset_particle_emitter_type(PARTICLE_EMITTER_TYPE *type);
-extern void reset_car_wheel_effect_data(void *wheel_effect_data);
 extern void record_ghost_key(ENTITY *ghost_en);
-extern ENTITY *get_session_entity(void);
 extern void bubble_sort(void *data, int count, int size, int (*compare)(ENTITY **a, ENTITY **b));
 extern int compare_car_interpolants(ENTITY **a, ENTITY **b);
 extern int compare_car_race_positions(ENTITY **a, ENTITY **b);
 extern void play_any_sound(int type, VECTOR *position, VECTOR *velocity, float volume);
 extern ENTITY *get_drafting_target(void);
 extern ENTITY *relay_get_next_car(ENTITY *car_en);
-extern void set_application_car_object_translucency_value(ENTITY *en, int player_index, float translucency);
 extern float vector_xyz_sqr_range(VECTOR *v1, VECTOR *v2);
 extern void *get_network_race_session(void);
 extern int get_network_session_criteria(void *session, int index);
