@@ -11,6 +11,8 @@ Windows only. The build uses only the source in this repository and the original
   sh tools/get_watcom.sh
   ```
 
+  It also fetches the runtime library of the 11.0c beta (2001), which the original was linked with.
+
 ## Build
 
 ```bat
@@ -36,7 +38,6 @@ and start it as administrator.
 
 ## Is it identical to the original?
 
-Not yet. Every function and every file's data match on their own, but the linked exe differs: one module of the
-runtime library (`excptwnt`, the exception handler) is another version and 0x280 bytes longer, some variables of finished files are a few bytes
-off, the imports are in another order, and the icon is missing. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
+Not yet. Every function and every file's data match on their own, but the linked exe differs: all code is where
+the original has it, but some variables of finished files are a few bytes off (and with them the addresses in the code), the imports are in another order, and the icon is missing. `python tools/match.py` checks the source against the original function by function; it needs your own `fr3.exe` in `ghidra/` and
 the Python packages `pefile` and `capstone`.

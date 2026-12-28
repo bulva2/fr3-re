@@ -11,8 +11,10 @@ Evidence that this is the exact compiler:
   11.0c's `clib3r.lib`. Open Watcom 1.x says "Open Watcom ... 1988-2002".
 - `python tools/omfmatch.py ghidra/fr3.exe 3rdparty/watcom11c/lib386/nt/clib3r.lib`: **123 runtime modules** appear
   byte-for-byte in the exe (relocations as wildcards), plus 10 of `math387r.lib`. The stack-convention `clib3s.lib`
-  matches only 17 (the hand-written assembly both share). 17 small modules match partially (threading, exceptions,
-  `scnf`, `strtol`); still to explain.
+  matches only 17 (the hand-written assembly both share).
+- **The runtime is the 11.0c beta's** (`watcom-c-11.0c-b1.exe`, 2001-09-27; Dec 28 2026). The final `clib3r.lib` has six other modules (`mainwnt`,
+  `excptwnt`, `mthread`, `trdlist`, `thredwnt`, `thrdxwnt`); with the beta's, all runtime code links to the original's addresses. Open Watcom 1.0-1.3 share
+  25 to 37 of the 172 modules checked. `tools/get_watcom.sh` takes the library from the beta's installer. The beta's `math387r.lib` has the same code as the final one.
 - The first game function, `AsyncAddUpdate` (`0x401030`, `\modules5\system\asyncfc.c`), rebuilt in
   [src/modules5/system/asyncfc.c](../src/modules5/system/asyncfc.c) compiles to the original's exact 144 bytes; the only 3 differing bytes are relocation addends.
 

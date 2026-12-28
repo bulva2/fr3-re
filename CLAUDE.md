@@ -113,8 +113,9 @@ has our names.
   - `-5r` vs `-6r` identical so far; `-4r` breaks things.
 - Compiler version: `python tools/compilers.py 3rdparty/watcom11c 3rdparty/ow10 ...` compiles everything with several
   builds. Open Watcom 1.1/1.2/1.3 change asyncfc.c by 39-88 bytes per function (ruled out); OW 1.0 matches one
-  function fewer than 11.0c (zlib). The runtime library is 11.0c's byte for byte, so 11.0c it is. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
-- Runtime library: 11.0c `clib3r.lib` + `math387r.lib`, linked as one block at `0x532c00`-`0x53f7f0`
+  function fewer than 11.0c (zlib). The runtime library is the 11.0c beta's byte for byte (Dec 28 2026: the final 11.0c has other `mainwnt`, `excptwnt`,
+  `mthread`, `trdlist`, `thredwnt`, `thrdxwnt`), so the game was probably built with the beta. Its compiler differs from the final one in one function of the code generator, its linker in more; neither has been tried. Open Watcom 1.0 gives the same code as 11.0c for everything tested.
+- Runtime library: `clib3r.lib` of the **11.0c beta** (Sep 27 2001) + `math387r.lib` (the same in both), linked as one block at `0x532c00`-`0x53f7f0`
   (`docs/library.csv`, status `library`, not counted in progress).
 - `__FILE__` strings are `\modules5\...` / `\fr3\source\...`. Use `#line N "\modules5\x\y.c"` before an error
   macro when the file's real line layout isn't reconstructed yet.
@@ -1199,9 +1200,7 @@ Worked:
   shows gaps (variables nothing reads, or of an unknown owner: one of the two neighbours or an object between them) and overlaps (a wrong owner, struct or `const`) that match.py can't see. Run it after moving a variable: a wrong array size shows only there.
 - **DirectX data, Dec 28 2026** (`link/dxguid.c`, `strmiids.c`, `dinput8.c`): Microsoft's static libraries, every id in the original's order, byte for byte equal. They must be linked as *libraries* (build.py makes them with
   wlib): as object files their segment comes before the C library's. `#pragma data_seg("X", "DATA")` gives a segment and class of its own; `-zc -nt=X` puts constant tables in a code segment behind `_TEXT`.
-  The runtime library links in the original's module order up to 0x53b370, then `excptwnt` differs: the original's is 0x540 bytes and loads `GetActiveWindow` from USER32.DLL by name, 11.0c's `clib3r.lib` has
-  a longer one. So the original's `clib3r.lib` isn't exactly ours; it shifts the code behind it by 0x280 and DGROUP's end by 0x114. A data-only file
-  gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
+  A data-only file gets its link position from a `// LINK: 0x...` line. `incsweep.py` leaves the include that worked in the file: don't add it again.
 - **Placing a big group of globals, Dec 28 2026** (3dobject.c, 48 variables): FR2's names give the hash order, and unread FR2 names fill the gaps. Each block of 25 must lie whole inside a run of declarations:
   move externs from above the globals to below them until every address fits. A gap of several unused ints is several variables, not an array (8 and 16 bytes are another size class),
   and an `extern` in a header gives a variable its symbol number there, so it leaves its block.
