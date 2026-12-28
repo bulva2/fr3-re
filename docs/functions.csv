@@ -5969,7 +5969,7 @@ address,size,name,status,score
 0x004ff300,1842,integrate_quantities,matching,100.00
 0x004ffa40,311,integrate_quantities_simple,matching,100.00
 0x004ffb80,185,calculate_inverse_world_inertia_tensor,matching,100.00
-0x004ffc40,4032,calculate_friction,nonmatching,61.93
+0x004ffc40,4032,calculate_friction,matching,100.00
 0x00500c00,449,calculate_spring_forces,matching,100.00
 0x00500dd0,880,calculate_centre_of_mass_and_inertia_tensor,matching,100.00
 0x00501140,484,calculate_tyre_friction_max,matching,100.00

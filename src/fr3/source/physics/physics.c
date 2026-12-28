@@ -1821,33 +1821,56 @@ void calculate_inverse_world_inertia_tensor(RIGID_BODY *rb, int target_index, in
 }
 
 /* The grip of a tyre: what it can hold (from its load, its surface and the car's speed) against what it takes to follow the wheel. */
+/* source uncertain (docs/uncertain-matches.md): every limit and sign down to min_long_force is written with if and a named result */
 // FUNCTION: 0x4ffc40
 void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 {
-	PHYSICS_DATA *physics_data;
-	VECTOR world_force;
-	float mass;
-	DATABASE_TYRE *tyre_data;
-	float z_fmax;
-	VECTOR model_total_force;
-	float force;
-	VECTOR normalised_velocity;
-	float static_slip_ratio;
-	float applied_value;
-	float dynamic_raw_slip_ratio;
-	float static_raw_slip_angle;
-	float static_combined_slip_angle;
-	DATABASE_SETUP *car_setup_data;
+	float l4_limited;
 	float dynamic_combined_slip_angle;
-	float static_slip_angle;
-	VECTOR static_model_total_force;
+	float l2_limited;
+	float l5_result;
 	float z_sign;
-	float forward_velocity;
-	float dynamic_slip_angle;
-	float x_fmax;
+	float static_combined_slip_angle;
+	float dynamic_raw_slip_angle;
+	VECTOR dynamic_model_total_force;
+	float dynamic_raw_slip_ratio;
+	VECTOR body_velocity;
+	PHYSICS_DATA *physics_data;
+	float delay_result;
 	float static_combined_slip_ratio;
+	float dynamic_slip_angle;
+	float forward_velocity;
+	float static_raw_slip_angle;
+	float fade_value;
+	float z_fmax;
 	float static_raw_slip_ratio;
-	float model_z;
+	float angular_velocity;
+	VECTOR static_model_total_force;
+	float mass;
+	float l7_result;
+	float dynamic_slip_ratio;
+	float l8_result;
+	DATABASE_SETUP *car_setup_data;
+	float l1_limited;
+	float slip_cosine;
+	float l2_result;
+	float l3_result;
+	float normalised_velocity_magnitude;
+	float dynamic_combined_slip_ratio;
+	DATABASE_TYRE *tyre_data;
+	float x_sign;
+	VECTOR model_total_force;
+	float l1_result;
+	VECTOR static_actual_applied_force;
+	float static_slip_ratio;
+	float l4_result;
+	float static_slip_angle;
+	VECTOR cross_result;
+	VECTOR world_force;
+	VECTOR normalised_velocity;
+	float l6_result;
+	float l5_limited;
+	float x_fmax;
 
 	static_slip_angle = 0.0f;
 	static_slip_ratio = 0.0f;
@@ -1888,30 +1911,6 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 	}
 	else
 	{
-		float dynamic_raw_slip_angle;
-		float dynamic_slip_ratio;
-		float side;
-		float dynamic_combined_slip_ratio;
-		float height;
-		float x_sign;
-		float fade_value;
-		float static_z_fmax;
-		VECTOR application_point;
-		float slip_cosine;
-		float max_long_force;
-		VECTOR dynamic_model_total_force;
-		VECTOR body_velocity;
-		float normalised_velocity_magnitude;
-		VECTOR static_actual_applied_force;
-		float slow_applied_value;
-		float min_long_force;
-		float speed_factor;
-		float angular_velocity;
-		float rpm_factor;
-		VECTOR cross_result;
-		float max_lat_force;
-		float model_x;
-
 		vector_xyz_cross_product_function(&cross_result, &collision_point->world_position, &rb->world_angular_velocity_zero_depth);
 		VECTOR_ADD(body_velocity, rb->body_data->velocity_cm[0], cross_result);
 		VECTOR_COPY(normalised_velocity, body_velocity);
@@ -1928,7 +1927,17 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		if (angular_velocity > forward_velocity)
 			z_sign = -1.0f;
 		collision_point->wheel_data->slip_ratio = (float)fabs(collision_point->wheel_data->slip_ratio);
-		collision_point->wheel_data->slip_ratio = CLAMP(collision_point->wheel_data->slip_ratio, 0.0f, 100.0f);
+		if (collision_point->wheel_data->slip_ratio < 0.0f)
+			l1_result = 0.0f;
+		else
+		{
+			if (collision_point->wheel_data->slip_ratio > 100.0f)
+				l1_limited = 100.0f;
+			else
+				l1_limited = collision_point->wheel_data->slip_ratio;
+			l1_result = l1_limited;
+		}
+		collision_point->wheel_data->slip_ratio = l1_result;
 		collision_point->wheel_data->friction_max = calculate_tyre_friction_max(rb, collision_point, mass);
 		x_fmax = collision_point->wheel_data->friction_max;
 		if (collision_point->wheel_data->magic_grip_number > 0.0f)
@@ -1937,7 +1946,9 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 			z_fmax = x_fmax;
 		if (rb->en->type == ENTITY_TYPE_CAR)
 		{
-			CAR_ENTITY *raw = rb->en->data;
+			CAR_ENTITY *raw;
+
+			raw = rb->en->data;
 
 			if (((CAR_MODEL *)raw->data_c0)->nitro > 0.0f)
 			{
@@ -1954,13 +1965,37 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		fade_value *= fade_value;
 		fade_value *= fade_value;
 		VECTOR_SET(static_actual_applied_force, 0.0f, 0.0f, 0.0f, 0.0f);
-		fade_value = CLAMP(fade_value, 0.0f, 1.0f);
+		if (fade_value < 0.0f)
+			l2_result = 0.0f;
+		else
+		{
+			if (fade_value > 1.0f)
+				l2_limited = 1.0f;
+			else
+				l2_limited = fade_value;
+			l2_result = l2_limited;
+		}
+		fade_value = l2_result;
 		slip_cosine = vector_xyz_dot_product_function(&collision_point->wheel_data->world_friction_attitude.zv, &normalised_velocity);
-		x_sign = vector_xyz_dot_product_function(&collision_point->wheel_data->world_friction_attitude.xv, &normalised_velocity) >= 0.0f ? 1.0f : -1.0f;
+		if (vector_xyz_dot_product_function(&collision_point->wheel_data->world_friction_attitude.xv, &normalised_velocity) >= 0.0f)
+			l3_result = 1.0f;
+		else
+			l3_result = -1.0f;
+		x_sign = l3_result;
 		slip_cosine = (float)fabs(slip_cosine);
-		slip_cosine = CLAMP(slip_cosine, 0.0f, 1.0f);
-		dynamic_slip_angle = (float)acos(slip_cosine);
-		dynamic_raw_slip_angle = slip_cosine * x_sign;
+		if (slip_cosine < 0.0f)
+			l4_result = 0.0f;
+		else
+		{
+			if (slip_cosine > 1.0f)
+				l4_limited = 1.0f;
+			else
+				l4_limited = slip_cosine;
+			l4_result = l4_limited;
+		}
+		dynamic_raw_slip_angle = l4_result;
+		dynamic_slip_angle = (float)acos(dynamic_raw_slip_angle);
+		dynamic_raw_slip_angle = dynamic_raw_slip_angle * x_sign;
 		dynamic_slip_ratio = collision_point->wheel_data->slip_ratio;
 		dynamic_raw_slip_ratio = z_sign * dynamic_slip_ratio;
 		dynamic_combined_slip_ratio = get_longitudinal_combined_value(dynamic_slip_ratio, dynamic_slip_angle, physics_data->tyre_data[collision_point->id]);
@@ -1969,17 +2004,24 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 		dynamic_model_total_force.y = 0.0f;
 		dynamic_model_total_force.z = dynamic_combined_slip_ratio * z_sign * z_fmax;
 		dynamic_model_total_force.w = 0.0f;
-		if ((float)fabs(collision_point->wheel_data->rpm) > 60.0 && car_setup_data->relaxation_length != 0.0f)
+		if (fabs(collision_point->wheel_data->rpm) > 60.0 && car_setup_data->relaxation_length != 0.0f)
 		{
-			/* the side force follows the wheel only after it has rolled some way */
-			float model_total_force_x = dynamic_model_total_force.x;
-			float actual_applied_force_x = collision_point->wheel_data->dynamic_actual_applied_force.x;
-			float delay = (float)fabs(collision_point->wheel_data->delta_wheel_angle * (1.0f / TWO_PI) * car_setup_data->relaxation_length);
+			float delay;
+			float actual_applied_force_x;
+			float model_total_force_x;
 
-			if ((float)fabs(model_total_force_x) < (float)fabs(actual_applied_force_x))
+			/* the side force follows the wheel only after it has rolled some way */
+			model_total_force_x = dynamic_model_total_force.x;
+			actual_applied_force_x = collision_point->wheel_data->dynamic_actual_applied_force.x;
+			delay = (float)fabs(collision_point->wheel_data->delta_wheel_angle * (1.0f / TWO_PI) * car_setup_data->relaxation_length);
+
+			if (fabs(model_total_force_x) < fabs(actual_applied_force_x))
 				delay *= 5.0f;
-			delay = MIN(delay, 1.0f);
-			actual_applied_force_x += (model_total_force_x - actual_applied_force_x) * delay;
+			if (delay < 1.0f)
+				delay_result = delay;
+			else
+				delay_result = 1.0f;
+			actual_applied_force_x += (model_total_force_x - actual_applied_force_x) * delay_result;
 			collision_point->wheel_data->dynamic_actual_applied_force.x = actual_applied_force_x;
 			dynamic_model_total_force.x = actual_applied_force_x;
 		}
@@ -1987,6 +2029,9 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 			collision_point->wheel_data->dynamic_actual_applied_force.x = model_total_force.x;
 		if (fade_value < 1.0f)
 		{
+			float static_z_fmax;
+			float force;
+
 			static_z_fmax = angular_velocity - forward_velocity;
 			static_z_fmax = (float)fabs(static_z_fmax);
 			static_z_fmax *= one_over_rigid_body_delta_time;
@@ -2034,39 +2079,75 @@ void calculate_friction(RIGID_BODY *rb, COLLISION_POINT *collision_point)
 			collision_point->wheel_data->raw_slip_ratio = (dynamic_raw_slip_ratio - static_raw_slip_ratio) * fade_value + static_raw_slip_ratio;
 		}
 		multiply_3d_matrix_vector(&collision_point->wheel_data->raw_applied_force, &collision_point->wheel_data->world_friction_attitude, &model_total_force);
-		/* no more than what stops the movement within this step */
-		rpm_factor = (float)fabs(collision_point->wheel_data->rpm) * (1.0f / 300.0f);
-		rpm_factor = CLAMP(rpm_factor, 0.0f, 1.0f);
-		max_lat_force = (float)fabs(vector_xyz_dot_product_function(&collision_point->wheel_data->world_friction_attitude.xv, &body_velocity) * mass *
-			one_over_rigid_body_delta_time);
-		max_lat_force = MIN(x_fmax, max_lat_force);
-		max_long_force = (float)fabs((angular_velocity - forward_velocity) * mass * one_over_rigid_body_delta_time);
-		max_long_force = MIN(z_fmax, max_long_force);
-		min_long_force = (float)fabs((angular_velocity - forward_velocity) * tyre_data->mass * one_over_rigid_body_delta_time);
-		min_long_force = (rpm_factor * 2.0f + 1.0f) * min_long_force;
-		min_long_force *= tyre_data->radius;
-		min_long_force = MIN(max_long_force, min_long_force);
-		model_x = CLAMP(model_total_force.x, -max_lat_force, max_lat_force);
-		model_z = CLAMP(model_total_force.z, -max_long_force, max_long_force);
-		VECTOR_SET(model_total_force, model_x, 0.0f, model_z, 0.0f);
-		slow_applied_value = CLAMP(model_z, -min_long_force, min_long_force);
-		applied_value = slow_applied_value + (model_total_force.z - slow_applied_value) * rpm_factor;
-		collision_point->wheel_data->actual_applied_force.z = applied_value;
-		multiply_3d_matrix_vector(&world_force, &collision_point->wheel_data->world_friction_attitude, &model_total_force);
-		/* the faster the car, the further from the ground the force acts: it leans less */
-		height = physics_friction_height * rb->centre_of_gravity.y;
-		side = tyre_data->radius * 0.5f * (collision_point->position[0].x >= 0.0f ? 1.0f : -1.0f);
-		speed_factor = (float)fabs(physics_data->speed) / physics_friction_height_speed;
-		speed_factor = CLAMP(speed_factor, 0.0f, 1.0f);
-		height *= speed_factor;
-		VECTOR_SCALE_ADD(application_point, rb->attitude->yv, height, collision_point->world_position);
-		side *= speed_factor;
-		VECTOR_ADD_SCALED(application_point, rb->attitude->xv, -side);
-		add_dynamic_force(&application_point, &world_force, -1.0f, collision_point->force_type, rb);
+		{
+			float side;
+			float lateral_force;
+			float applied_value;
+			float min_long_force;
+			float model_x;
+			float tyre_long_force;
+			VECTOR application_point;
+			float max_long_force;
+			float speed_factor;
+			float rpm_ratio;
+			float height;
+			float model_z;
+			float slow_applied_value;
+
+			/* no more than what stops the movement within this step */
+			rpm_ratio = (float)fabs(collision_point->wheel_data->rpm) * (1.0f / 300.0f);
+			if (rpm_ratio < 0.0f)
+				l5_result = 0.0f;
+			else
+			{
+				if (rpm_ratio > 1.0f)
+					l5_limited = 1.0f;
+				else
+					l5_limited = rpm_ratio;
+				l5_result = l5_limited;
+			}
+			fade_value = l5_result;
+			lateral_force = (float)fabs(vector_xyz_dot_product_function(&collision_point->wheel_data->world_friction_attitude.xv, &body_velocity) * mass *
+				one_over_rigid_body_delta_time);
+			if (x_fmax < lateral_force)
+				l6_result = x_fmax;
+			else
+				l6_result = lateral_force;
+			x_fmax = l6_result;
+			max_long_force = (float)fabs((angular_velocity - forward_velocity) * mass * one_over_rigid_body_delta_time);
+			if (z_fmax < max_long_force)
+				l7_result = z_fmax;
+			else
+				l7_result = max_long_force;
+			max_long_force = l7_result;
+			tyre_long_force = (float)fabs((angular_velocity - forward_velocity) * tyre_data->mass * one_over_rigid_body_delta_time);
+			tyre_long_force = (fade_value * 2.0f + 1.0f) * tyre_long_force;
+			tyre_long_force *= tyre_data->radius;
+			if (max_long_force < tyre_long_force)
+				l8_result = max_long_force;
+			else
+				l8_result = tyre_long_force;
+			min_long_force = l8_result;
+			model_x = CLAMP(model_total_force.x, -x_fmax, x_fmax);
+			model_z = CLAMP(model_total_force.z, -max_long_force, max_long_force);
+			VECTOR_SET(model_total_force, model_x, 0.0f, model_z, 0.0f);
+			slow_applied_value = CLAMP(model_z, -min_long_force, min_long_force);
+			applied_value = slow_applied_value + (model_total_force.z - slow_applied_value) * fade_value;
+			collision_point->wheel_data->actual_applied_force.z = applied_value;
+			multiply_3d_matrix_vector(&world_force, &collision_point->wheel_data->world_friction_attitude, &model_total_force);
+			/* the faster the car, the further from the ground the force acts: it leans less */
+			height = physics_friction_height * rb->centre_of_gravity.y;
+			side = tyre_data->radius * 0.5f * (collision_point->position[0].x >= 0.0f ? 1.0f : -1.0f);
+			speed_factor = (float)fabs(physics_data->speed) / physics_friction_height_speed;
+			speed_factor = CLAMP(speed_factor, 0.0f, 1.0f);
+			height *= speed_factor;
+			VECTOR_SCALE_ADD(application_point, rb->attitude->yv, height, collision_point->world_position);
+			side *= speed_factor;
+			VECTOR_ADD_SCALED(application_point, rb->attitude->xv, -side);
+			add_dynamic_force(&application_point, &world_force, -1.0f, collision_point->force_type, rb);
+		}
 	}
 }
-
-/* How far each spring is stretched and the forces that follow; a wheel in the air also hangs on it. */
 // FUNCTION: 0x500c00
 void calculate_spring_forces(RIGID_BODY *rb, int initial_index, int source_index, int target_index, float delta_time)
 {

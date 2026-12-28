@@ -147,6 +147,7 @@ list, compiler temps included, which we can't see; empirically, statements that 
 | model.c `update_super_start` (0x50d160) | 49 instructions, 15 of 26 variables in the wrong slot, the first slot of the frame used by nothing | a pointer to the camera's angle (`float *camera_fov = &CAMERA_FOV(camera);`) and FPU-only locals: `fov = t_value * 30.0f;`, `offset` for the difference of the rpms, `abs_dot`. `start_type` and `index` are locals, `force *= accelerator_position;` its own step. Masked slots had hidden that `dot * SIGN(x)` and `SIGN(x) * dot` differ. In the merged file it first broke 69 functions: extra call-argument locals moved model_suspension_system over the `imul`/shift edge; without them all is right |
 | 3deffect.c `draw_heat_haze` (0x44b1d0) | 189 instructions, eleven variables displaced | `u2 = u1 + column_u;` and `x2 = x1 + column_width;` inside the inner loop, at their first use; `time = time < 1.0f ? time : 1.0f;` on `time` itself, no `fade`; one counter for the first loop and the columns; `offset = -0.5f;` as a local in the polygon; the random number of `next_x` in a local (`source uncertain`: `next_y` has none). The slot model had to create the pieces of split variables in the order of the *declarations* before it found the order; results from before that were wrong |
 | model.c `model_suspension_system` (0x50ebb0) | 128 of 479 instructions, slots only, 63 variables | the compiler's list, not the order: five of the SIGN and CLAMP results are named locals set by `if`/`else` (`side_upper`, `side_lower`, `camber_sign`, `camber_result`, `camber_limited`), `rest_length` is calculated after outer_upper_tie_position is copied, and outer_upper's `y` is moved after outer_lower's copy. An offline model of the sorting passes named each step: five entries at another place, then which `z` and `w` of the two vectors stands where. The form is `source uncertain` |
+| physics.c `calculate_friction` (0x4ffc40) | the last open function: 360 of 922 instructions, slots only, 77 variables | the results of *all* limits and signs from the top of the function down to `min_long_force` are named locals set by `if`/`else` (both limits of each CLAMP, `x_sign`, the MINs), those after it plain macros; naming them one after the other from the top improved the list step by step, picking single ones had shown nothing. `x_fmax` limited in place, the rpm factor kept in `fade_value`, the last block's locals in a block of their own, `fabs()` without the cast in two comparisons. Then slots and three register ties together, offline. A filter that judged a form by 10 declaration orders had thrown right ones away; 288 orders were needed. `source uncertain` |
 
 ## BSS layout model (Watcom C front end)
 
@@ -222,23 +223,9 @@ All functions match. What follows are notes on the tools and on how single funct
   does that (Dec 24 2026). `loop.py <minutes> <workers> <address>...` runs all of it unattended and keeps the best version of each function in `top_<address>.c`; those have helper locals called `part_N` and aren't merged until they reach 0.
 - 511500: `offset_difference` and `value` together have one reference too many (`cat.py`: 13 -> 7 without it); some 1,000 forms of those lines don't give it. 50e450 is solved, its source uncertain (docs/uncertain-matches.md).
 - 50e450, how it was solved, Dec 24 2026: `limits.py` writes each `MIN`/`MAX`/`CLAMP` through a named local in several ways (compiler temps can't be ordered, named locals can). `chain.py` runs `limits.py` (NAMES=1: any intermediate value), `dropif.py` (tests whose body is dropped) and `autotool.py` in turn on all open functions.
-## New files of Dec 27 2026: what is still open (1 function)
+## No open functions (Dec 28 2026)
 
-In all of them the code is known; what differs are stack slots, or one register tie. Numbers are differing instructions by objdis.py. Before another search read "Ten new files" in docs/matching-guide.md: the scope searches that solved load_track,
-create_font and 3dobjdb.c's loader came after most of these had been given up.
-
-### physics.c (object 515, 0x4f9e30-0x501a94): 47/48
-
-- **`calculate_friction`** 0x4ffc40 (4,032 bytes): 360, slots only. The version in src was chosen for its length, which the functions behind it need. The numbers of references agree with the original's order for every variable; what is
-  left is the order inside groups of equal ones (20 to 23 displaced of 69). In the original `static_z_fmax` and `force` have the first two slots, and the unused temp of `-side` the one behind.
-  A model of the slot sort (ref/climb2, checked against 40 compiles without an error) says: with FR2's scopes the instructions come out right and every variable's number of references fits, but no declaration order does (21 or more
-  displaced variables). Two separate things are wrong. (1) `force` and `static_z_fmax` get the first two slots only if they are created 10 to 30 temps earlier; a block opened before the relaxation length's `if` does it, but FR2 has
-  three sibling blocks there and no such one. (2) With all named locals free, 6 to 12 of the 31 unnamed temps still stay out of place, with or without that block. Slot sharing doesn't explain either: these locals have no block recorded, so
-  they always get a slot of their own (OW `temps.c`, `AllocNewLocal`). The slot at -0x120 is used by no instruction and must belong to a dropped temp.
-  Ruled out: `x_fmax = MIN(x_fmax, max_lat_force)` and `z_fmax = MIN(z_fmax, max_long_force)` with the limits taken from them (FR2's registers say so, and the instructions stay right; 24 combinations), zeroes for the `dynamic_` values at the
-  top (FR2's line numbers have gaps there), one temp more or less anywhere (with and without savings), locals moved between function and `else` scope, macro forms and casts, and the splits of the forces, limits and products into several statements.
-  Evening of Dec 27 2026: 19 displaced variables at best (offline), with FR2's scopes. 900 single changes to the allocator's list, 2,699 single source changes (each judged by 250 natural declaration orders) and some 350 natural shapes gave no signal.
-  Probable order of the declarations: FR2's, with the `static_` locals in the order of the `dynamic_` ones (slip_angle, slip_ratio, raw_slip_ratio, raw_slip_angle, combined_slip_ratio, combined_slip_angle), as in the zero initialisations.
+All 6,792 functions match. What is left is to verify the forms listed in docs/uncertain-matches.md, and the names and types below.
 
 ### Names and types still to settle
 
