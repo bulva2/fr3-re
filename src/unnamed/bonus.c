@@ -39,9 +39,9 @@ ENTITY *create_bonus_entity(int bonus_type, VECTOR *position, INSTANCE_3D *objec
 	VIEWPOINT viewpoint;
 
 	set_4d_identity_matrix(&viewpoint);
-	((BONUS_ENTITY *)en->data)->data_1c_0 = 1;
+	((BONUS_ENTITY *)en->data)->active = 1;
 	((BONUS_ENTITY *)en->data)->bonus_type = bonus_type;
-	((BONUS_ENTITY *)en->data)->data_1c_1 = 0;
+	((BONUS_ENTITY *)en->data)->collected = 0;
 	((BONUS_ENTITY *)en->data)->object = object;
 	copy_matrix(&((BONUS_ENTITY *)en->data)->viewpoint, &viewpoint);
 	((BONUS_ENTITY *)en->data)->viewpoint.position = *position;

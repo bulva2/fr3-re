@@ -82,10 +82,10 @@ void update_director_slow_motion(ENTITY *director, float time)
 void update_director_time(ENTITY *director, float time)
 {
 	DIRECTOR_ENTITY *data = director->data;
-	float data_88 = data->data_88;
+	float data_88 = data->subject_time;
 
 	data_88 += time;
-	data->data_88 = data_88;
+	data->subject_time = data_88;
 }
 
 // FUNCTION: 0x4e5970
@@ -104,7 +104,7 @@ void update_director_camera_change(ENTITY *director, float time)
 	}
 	camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-	switch (((CAMERA_ENTITY *)camera->data)->data_ac)
+	switch (((CAMERA_ENTITY *)camera->data)->group)
 	{
 		case 8:
 			update_director_camera_event(director);
@@ -115,7 +115,7 @@ void update_director_camera_change(ENTITY *director, float time)
 // FUNCTION: 0x4e59e0
 void update_director_replay_camera(ENTITY *director, float time)
 {
-	DIRECTOR_TIMER *timer = ((DIRECTOR_ENTITY *)director->data)->data_54;
+	DIRECTOR_TIMER *timer = ((DIRECTOR_ENTITY *)director->data)->player_out_timer;
 	ENTITY *car = get_director_player_car(director);
 
 	switch (((CAR_ENTITY *)car->data)->data_1f4)
@@ -153,8 +153,8 @@ void update_director_end_camera(ENTITY *director)
 		{
 			ENTITY *mounting = fn_get_entity_first_child[camera->type][LIST_TYPE_CAMERA_MOUNTING](camera,
 				LIST_TYPE_CAMERA_MOUNTING);
-			float *camera_value = ((CAMERA_ENTITY *)camera->data)->data_ec;
-			float *mounting_value = ((MOUNTING_ENTITY *)mounting->data)->data_c0;
+			float *camera_value = ((CAMERA_ENTITY *)camera->data)->blend;
+			float *mounting_value = ((MOUNTING_ENTITY *)mounting->data)->blend;
 
 			if (*camera_value <= 0.0f && *mounting_value <= 0.0f)
 				set_active_camera_for_director(director, fn_get_entity_first_child[director->type]
@@ -169,7 +169,7 @@ void update_director_camera_event(ENTITY *director)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-	int *event = ((CAMERA_ENTITY *)camera->data)->data_e8;
+	int *event = ((CAMERA_ENTITY *)camera->data)->focus_timer;
 
 	if (*event == 1)
 	{
@@ -211,7 +211,7 @@ void update_director_camera_shake(ENTITY *director)
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 
-	int data_b4 = ((CAMERA_ENTITY *)camera->data)->data_b4;
+	int data_b4 = ((CAMERA_ENTITY *)camera->data)->free_look;
 
 	if (data_b4)
 		set_camera_viewpoint_render_targets(camera);

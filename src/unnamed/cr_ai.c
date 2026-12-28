@@ -111,7 +111,7 @@ void update_ai_car_model(ENTITY *car_en)
 			base_value = tuning_value;
 	}
 	car_speed = CAR_DATA(car_en)->speed;
-	catchup_factor = *(float *)&CAR_DATA(car_en)->data_e8[4];
+	catchup_factor = CAR_DATA(car_en)->catchup_factor;
 	if (catchup_factor > 0.0f)
 	{
 		force_min = SESSION_DATA(session_en)->difficulty[3][0] - SESSION_DATA(session_en)->difficulty[1][0];
@@ -138,7 +138,7 @@ void update_ai_car_model(ENTITY *car_en)
 	else
 		performance_value = CLAMP(performance_value, 0.0f, 10.0f);
 	set_car_model_performance_tuning_value(car_model, 2, performance_value);
-	if (skill >= 0.9f && CAR_DATA(car_en)->data_208->data_154 != 3)
+	if (skill >= 0.9f && CAR_DATA(car_en)->data_208->car_group_type != 3)
 		set_car_model_performance_tuning_value(car_model, 1, 1.2f);
 	max_tyre_lateral_acc = get_ai_car_maximum_acceleration(car_en);
 	CAR_DATA(car_en)->data_108 = max_tyre_lateral_acc;
@@ -294,7 +294,7 @@ void calculate_ai_car_catchup_values(void)
 			else
 				catchup_factor = 0.0f;
 		}
-		*(float *)&CAR_DATA(car_en)->data_e8[4] = CLAMP(catchup_factor, -1.0f, 1.0f);
+		CAR_DATA(car_en)->catchup_factor = CLAMP(catchup_factor, -1.0f, 1.0f);
 		car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR);
 	}
 }

@@ -26,11 +26,11 @@ void start_camera_sequence(ENTITY *director, int sequence_id, int return_camera_
 		else
 		{
 			((DIRECTOR_ENTITY *)director->data)->camera_sequence_active = 1;
-			((DIRECTOR_ENTITY *)director->data)->data_58 = sequence_id;
+			((DIRECTOR_ENTITY *)director->data)->camera_sequence_id = sequence_id;
 			set_active_camera_for_director(director, camera_en, 1, 0);
 			((DIRECTOR_ENTITY *)director->data)->camera_sequence_loop = loop;
-			((DIRECTOR_ENTITY *)director->data)->data_60 = (int)return_camera_id;
-			((DIRECTOR_ENTITY *)director->data)->data_5c = return_camera_group_id;
+			((DIRECTOR_ENTITY *)director->data)->return_subject = (int)return_camera_id;
+			((DIRECTOR_ENTITY *)director->data)->return_camera_group_id = return_camera_group_id;
 		}
 	}
 }
@@ -42,10 +42,10 @@ void end_camera_sequence(ENTITY *director)
 	int id;
 
 	((DIRECTOR_ENTITY *)director->data)->camera_sequence_active = 0;
-	id = ((DIRECTOR_ENTITY *)director->data)->data_5c;
+	id = ((DIRECTOR_ENTITY *)director->data)->return_camera_group_id;
 	return_camera_en = get_next_director_camera_in_groups(director, 0, &id, 1);
-	if (((DIRECTOR_ENTITY *)director->data)->data_60)
-		set_director_subject(director, (ENTITY *)((DIRECTOR_ENTITY *)director->data)->data_60);
+	if (((DIRECTOR_ENTITY *)director->data)->return_subject)
+		set_director_subject(director, (ENTITY *)((DIRECTOR_ENTITY *)director->data)->return_subject);
 	if (return_camera_en == get_default_director_camera(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE)))
 		set_active_camera_for_director(director, return_camera_en, 0, 0);
@@ -58,8 +58,8 @@ void update_camera_sequence(ENTITY *director)
 {
 	int sequence_id;
 	ENTITY *camera_en = get_entity_last_child(director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-	float time_length = ((CAMERA_ENTITY *)camera_en->data)->data_d4;
-	float current_time = ((CAMERA_ENTITY *)camera_en->data)->data_d0;
+	float time_length = ((CAMERA_ENTITY *)camera_en->data)->current_time;
+	float current_time = ((CAMERA_ENTITY *)camera_en->data)->time_length;
 
 	if (current_time < time_length)
 	{
@@ -67,15 +67,15 @@ void update_camera_sequence(ENTITY *director)
 		int count;
 		int loop;
 
-		sequence_id = ((DIRECTOR_ENTITY *)director->data)->data_58;
-		index = ((DIRECTOR_ENTITY *)director->data)->data_64 + 1;
-		count = ((DIRECTOR_ENTITY *)director->data)->data_68;
+		sequence_id = ((DIRECTOR_ENTITY *)director->data)->camera_sequence_id;
+		index = ((DIRECTOR_ENTITY *)director->data)->camera_sequence_index + 1;
+		count = ((DIRECTOR_ENTITY *)director->data)->camera_sequence_length;
 		loop = ((DIRECTOR_ENTITY *)director->data)->camera_sequence_loop;
 
 		if (index < count || loop == 1)
 		{
 			set_active_camera_for_director(director, get_next_director_camera_in_groups(director, camera_en, &sequence_id, 1), 0, 0);
-			((DIRECTOR_ENTITY *)director->data)->data_64 = index;
+			((DIRECTOR_ENTITY *)director->data)->camera_sequence_index = index;
 		}
 		else
 			end_camera_sequence(director);

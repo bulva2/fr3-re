@@ -29,7 +29,7 @@ ENTITY *create_obstacle_entity(int sub_type, float interpolant, VECTOR *position
 {
 	ENTITY *en = create_entity(ENTITY_TYPE_OBSTACLE, ENTITY_ATTR_END);
 
-	((OBSTACLE_ENTITY *)en->data)->data_a8_0 = 1;
+	((OBSTACLE_ENTITY *)en->data)->active = 1;
 	((OBSTACLE_ENTITY *)en->data)->sub_type = sub_type;
 	((OBSTACLE_ENTITY *)en->data)->data_10 = -1;
 	((OBSTACLE_ENTITY *)en->data)->object_shape = *(int *)(object + 4);

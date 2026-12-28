@@ -114,7 +114,7 @@ void initialise_car_catchup_values(ENTITY *car_en)
 		}
 	}
 	range = ((SESSION_ENTITY *)session->data)->difficulty[level][DIFFICULTY_CATCHUP_RANGE];
-	player_count = ((DRIVER_ENTITY *)driver->data)->data_2c;
+	player_count = ((DRIVER_ENTITY *)driver->data)->participant_index;
 	offset = player_count * 0.2f * range - range * 0.5f;
 	offset = catchup + offset;
 	((CAR_ENTITY *)car_en->data)->catchup_value = CLAMP(offset, 0.0f, 1.0f);

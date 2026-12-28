@@ -202,7 +202,7 @@ void start_attract_mode(int race_state)
 	unlink_entity_children(director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 	insert_entity_into_parents_child_list(fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR),
 		LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT, director, 0);
-	((DIRECTOR_ENTITY *)director->data)->data_f4 = 1;
+	((DIRECTOR_ENTITY *)director->data)->tv_choose_subject = 1;
 	pre_iterate_physics();
 	set_gameflow_new_render_set_type(4);
 	stop_ui_module(UI_MODULE_LOADING_ATTRACT_MODE);

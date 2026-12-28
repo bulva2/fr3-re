@@ -157,7 +157,7 @@ void set_director_subject(ENTITY *director, ENTITY *car)
 		{
 			ENTITY *camera;
 
-			((DIRECTOR_ENTITY *)director->data)->data_88 = 0;
+			((DIRECTOR_ENTITY *)director->data)->subject_time = 0;
 			if (!fn_get_entity_parent[car->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](car, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT)
 				&& subject)
 			{
@@ -166,7 +166,7 @@ void set_director_subject(ENTITY *director, ENTITY *car)
 				insert_entity_into_parents_child_list(subject, LIST_TYPE_DIRECTOR_SUBJECT_HISTORY, director, 0);
 			}
 			insert_entity_into_parents_child_list(car, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT, director, 0);
-			((DIRECTOR_ENTITY *)director->data)->data_ec = 0;
+			((DIRECTOR_ENTITY *)director->data)->tv_camera_chosen = 0;
 			camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 				LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 			while (camera)

@@ -528,7 +528,7 @@ void create_race_drivers_and_cars(RACE_PARTICIPANT *participant)
 			participant->car_control_type, participant->interpolant, participant->offset, participant->participant_index,
 			participant->machine_id);
 
-		*(int *)&((CAR_ENTITY *)car_en->data)->data_1db[1] = participant->team_index;
+		((CAR_ENTITY *)car_en->data)->team_index = participant->team_index;
 		if (get_gameflow_gameflow_type() == 6)
 		{
 			NETWORK_RACE_MACHINE *machine = get_network_race_machine_from_id(participant->machine_id);
@@ -540,7 +540,7 @@ void create_race_drivers_and_cars(RACE_PARTICIPANT *participant)
 				machine->x4c = car_en;
 				player = get_network_machine_first_player(machine->machine);
 				if (player)
-					safe_wcscpy((wchar_t *)((CAR_ENTITY *)car_en->data)->data_1b8, 16, player->name);
+					safe_wcscpy(((CAR_ENTITY *)car_en->data)->player_name, 16, player->name);
 			}
 		}
 		participant = participant->next;

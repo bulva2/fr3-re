@@ -33,7 +33,7 @@ ENTITY *get_next_director_camera_in_groups(ENTITY *director, ENTITY *camera, int
 		next = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 	while (next != camera && !found)
 	{
-		int group = ((CAMERA_ENTITY *)next->data)->data_ac;
+		int group = ((CAMERA_ENTITY *)next->data)->group;
 		int i;
 
 		for (i = 0; i < number_of_groups; i++)
@@ -53,7 +53,7 @@ ENTITY *get_next_director_camera_in_groups(ENTITY *director, ENTITY *camera, int
 ENTITY *get_next_player_camera(ENTITY *director, ENTITY *camera)
 {
 	ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);
-	int number_of_players = ((SESSION_ENTITY *)session->data)->data_48;
+	int number_of_players = ((SESSION_ENTITY *)session->data)->number_of_directors;
 
 	if (number_of_players > 1)
 	{
@@ -80,10 +80,10 @@ ENTITY *change_to_look_ahead_camera(ENTITY *director)
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	CAMERA_ENTITY *data = camera->data;
-	int type = data->data_ac;
+	int type = data->group;
 
 	if (type == 8)
-		*data->data_e8 = 1;
+		*data->focus_timer = 1;
 	else
 	{
 		int group = 8;
@@ -102,7 +102,7 @@ ENTITY *toggle_reverse_camera(ENTITY *director)
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	ENTITY *next;
 
-	switch (((CAMERA_ENTITY *)camera->data)->data_ac)
+	switch (((CAMERA_ENTITY *)camera->data)->group)
 	{
 		int group;
 
@@ -134,7 +134,7 @@ ENTITY *change_to_next_player_camera(ENTITY *director)
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	ENTITY *next = camera;
-	int type = ((CAMERA_ENTITY *)camera->data)->data_ac;
+	int type = ((CAMERA_ENTITY *)camera->data)->group;
 
 	if (type != 12 && type != 11)
 	{
@@ -155,7 +155,7 @@ ENTITY *toggle_tv_camera(ENTITY *director)
 {
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-	int type = ((CAMERA_ENTITY *)camera->data)->data_ac;
+	int type = ((CAMERA_ENTITY *)camera->data)->group;
 
 	if (type == 15 || type == 14)
 	{
@@ -176,7 +176,7 @@ ENTITY *toggle_tv_camera(ENTITY *director)
 // FUNCTION: 0x4e3350
 static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera)
 {
-	int type = ((CAMERA_ENTITY *)camera->data)->data_ac;
+	int type = ((CAMERA_ENTITY *)camera->data)->group;
 	ENTITY *next = NULL;
 
 	switch (type)
@@ -187,7 +187,7 @@ static ENTITY *change_replay_camera(ENTITY *director, ENTITY *camera)
 		case 2:
 		case 3:
 			next = get_next_player_camera(director, camera);
-			group = ((CAMERA_ENTITY *)next->data)->data_ac;
+			group = ((CAMERA_ENTITY *)next->data)->group;
 			if (group == 1)
 				toggle_tv_camera(director);
 			else

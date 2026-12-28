@@ -356,7 +356,7 @@ void update_vibrations(void)
 	if (!session)
 		return;
 	{
-		int paused = ((SESSION_ENTITY *)session->data)->data_50;
+		int paused = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
 
 		if (paused)
 			return;

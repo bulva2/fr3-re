@@ -109,16 +109,16 @@ void ai_generate_race_safety_intention(ENTITY *car_en, AI_PERCEPTION *perception
 			if (behave_turn_around(car_en, perceptions, action))
 				action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
 		}
-		else if (control->data_38 > 0.0f)
+		else if (control->hand_brake_position > 0.0f)
 		{
 			model_hand_brake_off(control, 0);
-			((DRIVER_ENTITY *)driver->data)->data_34 = 2;
+			((DRIVER_ENTITY *)driver->data)->handbrake_latch = 2;
 		}
 	}
-	else if (control->data_38 > 0.0f)
+	else if (control->hand_brake_position > 0.0f)
 	{
 		model_hand_brake_off(control, 0);
-		((DRIVER_ENTITY *)driver->data)->data_34 = 2;
+		((DRIVER_ENTITY *)driver->data)->handbrake_latch = 2;
 	}
 }
 

@@ -53,7 +53,7 @@ void initialise_mounting_entity(ENTITY *en, int sub_type)
 	insert_entity_into_parents_child_list(en, LIST_TYPE_MOUNTING, get_track_entity(), NULL);
 	insert_entity_into_parents_child_list(en, LIST_TYPE_CAMERA_MOUNTING, raw->camera_mounting_link.parent, NULL);
 	insert_entity_into_parents_child_list(en, LIST_TYPE_UPDATE, update_entity[ENTITY_SUB_TYPE_UPDATE_MOUNTING], NULL);
-	((MOUNTING_ENTITY *)en->data)->data_b8 = NULL;
+	((MOUNTING_ENTITY *)en->data)->free_move = NULL;
 	((MOUNTING_ENTITY *)en->data)->scale = 1.0f;
 	((MOUNTING_ENTITY *)en->data)->subject_scales = NULL;
 	create_mounting_data(en, sub_type);
@@ -65,9 +65,9 @@ void initialise_mounting_shake(ENTITY *en)
 {
 	CAMERA_SHAKE *shake = ((MOUNTING_ENTITY *)en->data)->shake;
 
-	shake->data_c = 0.0f;
+	shake->speed = 0.0f;
 	shake->amplitude = 0.0f;
-	shake->data_10 = 0.0f;
+	shake->speed_scale = 0.0f;
 	shake->time = 0.0f;
 	shake->period = 0.0f;
 	shake->target.x = 0.0f;
@@ -88,9 +88,9 @@ void create_mounting_data(ENTITY *en, int sub_type)
 	int camera_type = ((CAMERA_ENTITY *)camera->data)->sub_type;
 
 	((MOUNTING_ENTITY *)en->data)->subject_binding = NULL;
-	((MOUNTING_ENTITY *)en->data)->data_ac = NULL;
-	((MOUNTING_ENTITY *)en->data)->data_b4 = NULL;
-	((MOUNTING_ENTITY *)en->data)->data_c4 = NULL;
+	((MOUNTING_ENTITY *)en->data)->follow = NULL;
+	((MOUNTING_ENTITY *)en->data)->track_move = NULL;
+	((MOUNTING_ENTITY *)en->data)->swing = NULL;
 	switch (camera_type)
 	{
 		case 1:
@@ -124,9 +124,9 @@ void create_mounting_subject_binding(ENTITY *en)
 
 	((MOUNTING_ENTITY *)en->data)->subject_binding = data;
 	data->type = 0;
-	data->data_4 = 0;
-	data->data_8 = 0;
-	data->data_c = 0;
+	data->bind_x = 0;
+	data->bind_y = 0;
+	data->bind_z = 0;
 }
 
 // FUNCTION: 0x4d66d0
@@ -134,7 +134,7 @@ void create_mounting_data_ac(ENTITY *en)
 {
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(MOUNTING_MEMORY_POOL), 7 * sizeof(float), 0);
 
-	((MOUNTING_ENTITY *)en->data)->data_ac = data;
+	((MOUNTING_ENTITY *)en->data)->follow = data;
 	data[3] = 0.0f;
 	data[0] = 0.0f;
 	data[1] = 0.0f;
@@ -148,7 +148,7 @@ void create_mounting_data_b0(ENTITY *en)
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(MOUNTING_MEMORY_POOL), 1 * sizeof(float), 0);
 
 	data[0] = 0.0f;
-	((MOUNTING_ENTITY *)en->data)->data_b0 = data;
+	((MOUNTING_ENTITY *)en->data)->transition = data;
 }
 
 // FUNCTION: 0x4d6750
@@ -161,7 +161,7 @@ void create_mounting_data_b4(ENTITY *en)
 	data[3] = 0.0f;
 	data[0] = 0.0f;
 	data[1] = 0.0f;
-	((MOUNTING_ENTITY *)en->data)->data_b4 = data;
+	((MOUNTING_ENTITY *)en->data)->track_move = data;
 }
 
 // FUNCTION: 0x4d67a0
@@ -175,7 +175,7 @@ void create_mounting_data_c4(ENTITY *en)
 	data[5] = 0.0f;
 	data[1] = 0.0f;
 	data[0] = 0.0f;
-	((MOUNTING_ENTITY *)en->data)->data_c4 = data;
+	((MOUNTING_ENTITY *)en->data)->swing = data;
 }
 
 // FUNCTION: 0x4d6800
@@ -188,7 +188,7 @@ void create_mounting_data_c0(ENTITY *en)
 	data[3] = 0.0f;
 	data[4] = 0.0f;
 	data[0] = 1.0f;
-	((MOUNTING_ENTITY *)en->data)->data_c0 = data;
+	((MOUNTING_ENTITY *)en->data)->blend = data;
 }
 
 // FUNCTION: 0x4d6850
@@ -197,11 +197,11 @@ void deinitialise_mounting_entity(ENTITY *en)
 	void *memory;
 
 	free_mounting_data(en);
-	memory = ((MOUNTING_ENTITY *)en->data)->data_b8;
+	memory = ((MOUNTING_ENTITY *)en->data)->free_move;
 	if (memory)
 	{
 		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), memory);
-		((MOUNTING_ENTITY *)en->data)->data_b8 = NULL;
+		((MOUNTING_ENTITY *)en->data)->free_move = NULL;
 	}
 	memory = ((MOUNTING_ENTITY *)en->data)->shake;
 	if (memory)
@@ -238,36 +238,36 @@ void free_mounting_subject_binding(ENTITY *en)
 // FUNCTION: 0x4d6940
 void free_mounting_data_ac(ENTITY *en)
 {
-	if (((MOUNTING_ENTITY *)en->data)->data_ac)
-		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->data_ac);
+	if (((MOUNTING_ENTITY *)en->data)->follow)
+		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->follow);
 }
 
 // FUNCTION: 0x4d6970
 void free_mounting_data_b0(ENTITY *en)
 {
-	if (((MOUNTING_ENTITY *)en->data)->data_b0)
-		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->data_b0);
+	if (((MOUNTING_ENTITY *)en->data)->transition)
+		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->transition);
 }
 
 // FUNCTION: 0x4d69a0
 void free_mounting_data_b4(ENTITY *en)
 {
-	if (((MOUNTING_ENTITY *)en->data)->data_b4)
-		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->data_b4);
+	if (((MOUNTING_ENTITY *)en->data)->track_move)
+		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->track_move);
 }
 
 // FUNCTION: 0x4d69d0
 void free_mounting_data_c0(ENTITY *en)
 {
-	if (((MOUNTING_ENTITY *)en->data)->data_c0)
-		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->data_c0);
+	if (((MOUNTING_ENTITY *)en->data)->blend)
+		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->blend);
 }
 
 // FUNCTION: 0x4d6a00
 void free_mounting_data_c4(ENTITY *en)
 {
-	if (((MOUNTING_ENTITY *)en->data)->data_c4)
-		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->data_c4);
+	if (((MOUNTING_ENTITY *)en->data)->swing)
+		safe_free(get_game_memory_pool(MOUNTING_MEMORY_POOL), ((MOUNTING_ENTITY *)en->data)->swing);
 }
 
 // FUNCTION: 0x4d6a30
@@ -342,7 +342,7 @@ void initialise_mounting_data_ac(ENTITY *en)
 	position.w += offset.w;
 	target = get_mounting_locked_position(en);
 	((MOUNTING_ENTITY *)en->data)->viewpoint.position = position;
-	data = ((MOUNTING_ENTITY *)en->data)->data_ac;
+	data = ((MOUNTING_ENTITY *)en->data)->follow;
 	data[3] = position.y - target.y;
 	data[0] = 0.0f;
 }
@@ -355,7 +355,7 @@ void initialise_mounting_data_b0(ENTITY *en)
 // FUNCTION: 0x4d6cc0
 void initialise_mounting_data_b4(ENTITY *en)
 {
-	float *data = ((MOUNTING_ENTITY *)en->data)->data_b4;
+	float *data = ((MOUNTING_ENTITY *)en->data)->track_move;
 	ENTITY *camera = fn_get_entity_parent[en->type][LIST_TYPE_CAMERA_MOUNTING](en, LIST_TYPE_CAMERA_MOUNTING);
 	ENTITY *director = fn_get_entity_parent[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
 	ENTITY *subject = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
@@ -372,7 +372,7 @@ void initialise_mounting_data_c4(ENTITY *en)
 {
 	ENTITY *camera = fn_get_entity_parent[en->type][LIST_TYPE_CAMERA_MOUNTING](en, LIST_TYPE_CAMERA_MOUNTING);
 	ENTITY *director = fn_get_entity_parent[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
-	MOUNTING_DATA_C4 *data = (MOUNTING_DATA_C4 *)((MOUNTING_ENTITY *)en->data)->data_c4;
+	MOUNTING_DATA_C4 *data = (MOUNTING_DATA_C4 *)((MOUNTING_ENTITY *)en->data)->swing;
 	VECTOR offset;
 
 	data->position = get_director_subject_position(fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director,
@@ -387,7 +387,7 @@ void initialise_mounting_data_c4(ENTITY *en)
 // FUNCTION: 0x4d6e30
 void initialise_mounting_data_c0(ENTITY *en)
 {
-	float *data = ((MOUNTING_ENTITY *)en->data)->data_c0;
+	float *data = ((MOUNTING_ENTITY *)en->data)->blend;
 
 	data[1] = 0.0f;
 	data[2] = 0.0f;

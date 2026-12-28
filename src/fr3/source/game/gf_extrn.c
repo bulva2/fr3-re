@@ -186,7 +186,7 @@ void gameflow_pause_race_with_ev(EVENT *ev)
 void gameflow_pause_race(int player_index)
 {
 	ENTITY *session = get_session_entity();
-	int paused = ((SESSION_ENTITY *)session->data)->data_50;
+	int paused = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
 	int loop;
 	int number_of_players;
 
@@ -212,14 +212,14 @@ void gameflow_pause_race(int player_index)
 	number_of_players = get_gameflow_number_of_players();
 	for (loop = 0; loop < number_of_players; loop++)
 		set_controller_vibration(loop, 0);
-	((SESSION_ENTITY *)session->data)->data_50 = 1;
+	((SESSION_ENTITY *)session->data)->ingame_paused_flag = 1;
 }
 
 // FUNCTION: 0x49f030
 void gameflow_unpause_race_for_exit(void)
 {
 	ENTITY *session = get_session_entity();
-	int paused = ((SESSION_ENTITY *)session->data)->data_50;
+	int paused = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
 	int loop;
 	int number_of_players;
 
@@ -238,7 +238,7 @@ void gameflow_unpause_race_for_exit(void)
 void gameflow_unpause_race(void)
 {
 	ENTITY *session = get_session_entity();
-	int paused = ((SESSION_ENTITY *)session->data)->data_50;
+	int paused = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
 
 	if (!paused)
 		return;
@@ -253,7 +253,7 @@ void gameflow_unpause_local_race(void)
 {
 	ENTITY *session = get_session_entity();
 
-	((SESSION_ENTITY *)session->data)->data_50 = 0;
+	((SESSION_ENTITY *)session->data)->ingame_paused_flag = 0;
 	set_gameflow_new_render_set_type(6);
 	set_time_acceleration(1.0f);
 	update_gameflow_current_stage(0xf, eUI_MODULE_INVALID, 2);
@@ -316,7 +316,7 @@ void gameflow_pause_network_race(int local)
 	}
 	if (car)
 	{
-		int paused = ((SESSION_ENTITY *)session->data)->data_50;
+		int paused = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
 
 		if (!paused)
 		{
@@ -332,7 +332,7 @@ void gameflow_pause_network_race(int local)
 			update_sound_system();
 			set_linked_list_system_allowed_to_traverse_flag(1);
 			set_controller_vibration(0, 0);
-			((SESSION_ENTITY *)session->data)->data_50 = 1;
+			((SESSION_ENTITY *)session->data)->ingame_paused_flag = 1;
 		}
 	}
 }
@@ -354,7 +354,7 @@ void gameflow_unpause_network_race(void)
 	}
 	if (!car)
 		return;
-	((SESSION_ENTITY *)session->data)->data_50 = 0;
+	((SESSION_ENTITY *)session->data)->ingame_paused_flag = 0;
 	set_controller_vibration(0, 1);
 	set_linked_list_system_allowed_to_traverse_flag(0);
 	resume_music_track();

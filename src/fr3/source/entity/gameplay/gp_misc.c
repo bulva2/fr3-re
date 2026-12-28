@@ -339,8 +339,8 @@ void gameplay_display_range(wchar_t *text, int size, ENTITY *player, ENTITY *opp
 	}
 	else
 		range_negative_flag = 0;
-	player_body_data = ((CAR_ENTITY *)player->data)->data_208->data_194;
-	opponent_body_data = ((CAR_ENTITY *)opponent->data)->data_208->data_194;
+	player_body_data = ((CAR_ENTITY *)player->data)->data_208->body;
+	opponent_body_data = ((CAR_ENTITY *)opponent->data)->data_208->body;
 	player_length = player_body_data->length;
 	interpolant_range *= track_length;
 	interpolant_range -= (opponent_body_data->length + player_length) * 0.5f;
@@ -416,7 +416,7 @@ void gameplay_reset_smashable_obstacles(void)
 		VIEWPOINT *matrix;
 		OBJECT_3D_INSTANCE *inst3d_ptr;
 
-		((OBSTACLE_ENTITY *)obstacle_en->data)->data_a8_2 = 0;
+		((OBSTACLE_ENTITY *)obstacle_en->data)->collided = 0;
 		matrix = &((OBSTACLE_ENTITY *)obstacle_en->data)->start_viewpoint;
 		start = &((OBSTACLE_ENTITY *)obstacle_en->data)->start_position;
 		copy_matrix(&((OBSTACLE_ENTITY *)obstacle_en->data)->viewpoint, matrix);
@@ -435,8 +435,8 @@ void gameplay_reset_bonuses(void)
 
 	while (bonus_en)
 	{
-		((BONUS_ENTITY *)bonus_en->data)->data_1c_0 = 1;
-		((BONUS_ENTITY *)bonus_en->data)->data_1c_1 = 0;
+		((BONUS_ENTITY *)bonus_en->data)->active = 1;
+		((BONUS_ENTITY *)bonus_en->data)->collected = 0;
 		((OBJECT_3D_INSTANCE *)((BONUS_ENTITY *)bonus_en->data)->object)->visible = 1;
 		bonus_en = fn_get_entity_child_succ[bonus_en->type][LIST_TYPE_BONUS](bonus_en, LIST_TYPE_BONUS);
 	}
@@ -468,7 +468,7 @@ ENTITY *gameplay_setup_next_car(ENTITY *player, int participant_id, float target
 		CAR_MODEL *model = (CAR_MODEL *)((CAR_ENTITY *)car_en->data)->data_c0;
 		ENTITY *driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 
-		if (((DRIVER_ENTITY *)driver->data)->data_2c == participant_id)
+		if (((DRIVER_ENTITY *)driver->data)->participant_index == participant_id)
 		{
 			float speed;
 			float reset_interpolant;

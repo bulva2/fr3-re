@@ -194,11 +194,11 @@ VECTOR get_mounting_bound_position(ENTITY *mounting_en)
 	position.y += offset.y;
 	position.z += offset.z;
 	position.w += offset.w;
-	if (binding->data_4 == 1)
+	if (binding->bind_x == 1)
 		add_mounting_subject_bound(mounting_en, subject_en, &position, 0, binding->type);
-	if (binding->data_8 == 1)
+	if (binding->bind_y == 1)
 		add_mounting_subject_bound(mounting_en, subject_en, &position, 1, binding->type);
-	if (binding->data_c == 1)
+	if (binding->bind_z == 1)
 		add_mounting_subject_bound(mounting_en, subject_en, &position, 2, binding->type);
 	return position;
 }
@@ -297,7 +297,7 @@ VECTOR get_mounting_follow_position(ENTITY *mounting_en)
 	ENTITY *director_en = fn_get_entity_parent[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](camera_en, LIST_TYPE_DIRECTOR_CAMERA);
 	ENTITY *subject_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director_en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 
-	follow = (MOUNTING_FOLLOW *)((MOUNTING_ENTITY *)mounting_en->data)->data_ac;
+	follow = (MOUNTING_FOLLOW *)((MOUNTING_ENTITY *)mounting_en->data)->follow;
 	position = ((MOUNTING_ENTITY *)mounting_en->data)->viewpoint.position;
 	target = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(mounting_en);
@@ -356,8 +356,8 @@ float get_mounting_follow_distance(ENTITY *mounting_en, ENTITY *subject_en)
 	float rate;
 	CAR_ENTITY *car_raw = subject_en->data;
 	float speed = car_raw->speed;
-	MOUNTING_FOLLOW *follow = (MOUNTING_FOLLOW *)((MOUNTING_ENTITY *)mounting_en->data)->data_ac;
-	float maximum_speed = car_raw->data_d8;
+	MOUNTING_FOLLOW *follow = (MOUNTING_FOLLOW *)((MOUNTING_ENTITY *)mounting_en->data)->follow;
+	float maximum_speed = car_raw->max_speed;
 	float ratio = speed / maximum_speed;
 
 	step = follow->maximum_distance * ratio - follow->distance;
@@ -385,7 +385,7 @@ VECTOR get_mounting_swing_position(ENTITY *mounting_en)
 
 	centre = get_director_subject_position(subject_en);
 	side = ((CAR_ENTITY *)subject_en->data)->viewpoint.xv;
-	swing = (MOUNTING_SWING *)((MOUNTING_ENTITY *)mounting_en->data)->data_c4;
+	swing = (MOUNTING_SWING *)((MOUNTING_ENTITY *)mounting_en->data)->swing;
 	position = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(mounting_en);
 	position.x += offset.x;
@@ -441,7 +441,7 @@ VECTOR get_mounting_transition_position(ENTITY *mounting_en)
 	VECTOR delta;
 	VECTOR target;
 	float step;
-	float *rate = ((MOUNTING_ENTITY *)mounting_en->data)->data_b0;
+	float *rate = ((MOUNTING_ENTITY *)mounting_en->data)->transition;
 	ENTITY *camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
 	ENTITY *default_camera_en = get_mounting_default_camera(mounting_en);
 	ENTITY *default_mounting_en = fn_get_entity_first_child[default_camera_en->type][LIST_TYPE_CAMERA_MOUNTING](default_camera_en, LIST_TYPE_CAMERA_MOUNTING);
@@ -450,8 +450,8 @@ VECTOR get_mounting_transition_position(ENTITY *mounting_en)
 	reinitialise_mounting_entity(default_mounting_en);
 	update_mounting(default_mounting_en, 1);
 	target = ((MOUNTING_ENTITY *)default_mounting_en->data)->viewpoint.position;
-	time = ((CAMERA_ENTITY *)camera_en->data)->data_d4;
-	time_length = ((CAMERA_ENTITY *)camera_en->data)->data_d0;
+	time = ((CAMERA_ENTITY *)camera_en->data)->current_time;
+	time_length = ((CAMERA_ENTITY *)camera_en->data)->time_length;
 	step = time / time_length * *rate;
 	delta.x = target.x - position.x;
 	delta.y = target.y - position.y;
@@ -511,7 +511,7 @@ VECTOR get_mounting_track_position(ENTITY *mounting_en)
 	position.y = 0.0f;
 	position.z = 0.0f;
 	position.w = 0.0f;
-	move = ((MOUNTING_ENTITY *)mounting_en->data)->data_b4;
+	move = ((MOUNTING_ENTITY *)mounting_en->data)->track_move;
 	interpolant = move[0] + move[1];		/* the start and the way since then */
 	if (interpolant > 1.0f)
 		interpolant = interpolant + -1.0f;
@@ -541,7 +541,7 @@ VECTOR get_mounting_previous_camera_position(ENTITY *mounting_en)
 	ENTITY *previous_camera_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_CAMERA_HISTORY](director_en, LIST_TYPE_DIRECTOR_CAMERA_HISTORY);
 	ENTITY *previous_mounting_en = fn_get_entity_first_child[previous_camera_en->type][LIST_TYPE_CAMERA_MOUNTING](previous_camera_en, LIST_TYPE_CAMERA_MOUNTING);
 
-	data = (MOUNTING_OFFSET *)((MOUNTING_ENTITY *)mounting_en->data)->data_c0;
+	data = (MOUNTING_OFFSET *)((MOUNTING_ENTITY *)mounting_en->data)->blend;
 	position = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(previous_mounting_en);
 	position.x += offset.x;
@@ -644,5 +644,5 @@ void set_mounting_shake_speed(ENTITY *mounting_en, float time)
 	CAMERA_SHAKE *shake = ((MOUNTING_ENTITY *)mounting_en->data)->shake;
 
 	if (shake)
-		shake->data_c = time;
+		shake->speed = time;
 }

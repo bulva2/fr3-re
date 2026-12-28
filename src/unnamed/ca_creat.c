@@ -37,14 +37,14 @@ ENTITY *create_director_camera_entity(ENTITY *director, struct CAMERA_DATA_STRUC
 	((CAMERA_ENTITY *)en->data)->camera_data = camera_data;
 	((CAMERA_ENTITY *)en->data)->sub_type = sub_type;
 	create_mounting_entity(en, sub_type);
-	((CAMERA_ENTITY *)en->data)->data_ac = data_ac;
-	((CAMERA_ENTITY *)en->data)->data_ac = get_camera_entity_group(en);
-	((CAMERA_ENTITY *)en->data)->data_a8 = 1;
-	((CAMERA_ENTITY *)en->data)->data_c0 = data_c0;
-	((CAMERA_ENTITY *)en->data)->data_c4 = data_c4;
+	((CAMERA_ENTITY *)en->data)->group = data_ac;
+	((CAMERA_ENTITY *)en->data)->group = get_camera_entity_group(en);
+	((CAMERA_ENTITY *)en->data)->level = 1;
+	((CAMERA_ENTITY *)en->data)->initialise_base_attributes = data_c0;
+	((CAMERA_ENTITY *)en->data)->initialise_specific_attributes = data_c4;
 	((CAMERA_ENTITY *)en->data)->data_bc = data_bc;
 	data_d0 = get_object_3d_camera_animation_timelength(camera_data);
-	((CAMERA_ENTITY *)en->data)->data_d0 = data_d0;
+	((CAMERA_ENTITY *)en->data)->time_length = data_d0;
 	field_of_view = get_object_3d_camera_max_field_of_view_in_radians(camera_data) * DEGREES_PER_RADIAN;
 	((CAMERA_ENTITY *)en->data)->field_of_view = field_of_view;
 	enable_camera_shake(en);
@@ -62,10 +62,10 @@ void enable_camera_shake(ENTITY *en)
 {
 	CAMERA_SHAKE *shake = create_camera_shake(en);
 
-	shake->data_c = 1.0f;
+	shake->speed = 1.0f;
 	shake->period = 0.1f;
 	shake->amplitude = 0.8f;
-	shake->data_10 = 1.0f;
+	shake->speed_scale = 1.0f;
 	shake->enabled = 1;
 }
 

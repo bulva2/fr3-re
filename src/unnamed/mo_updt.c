@@ -112,7 +112,7 @@ void update_mounting(ENTITY *mounting_en, int force)
 
 	if (active_camera_en == camera_en || force == 1)
 	{
-		if (((MOUNTING_ENTITY *)mounting_en->data)->data_b8)
+		if (((MOUNTING_ENTITY *)mounting_en->data)->free_move)
 			update_free_mounting(mounting_en);
 		else
 			update_mounting_control(mounting_en);
@@ -148,7 +148,7 @@ void update_free_mounting(ENTITY *mounting_en)
 	VECTOR position;
 	ENTITY *camera_en;
 	VECTOR new_position;
-	MOUNTING_FREE_MOVE *move = ((MOUNTING_ENTITY *)mounting_en->data)->data_b8;
+	MOUNTING_FREE_MOVE *move = ((MOUNTING_ENTITY *)mounting_en->data)->free_move;
 
 	position = ((MOUNTING_ENTITY *)mounting_en->data)->viewpoint.position;
 	camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
@@ -176,7 +176,7 @@ void update_mounting_artist_position(ENTITY *mounting_en)
 
 	camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
 	camera_data = ((CAMERA_ENTITY *)camera_en->data)->camera_data;
-	current_time = ((CAMERA_ENTITY *)camera_en->data)->data_d4;
+	current_time = ((CAMERA_ENTITY *)camera_en->data)->current_time;
 	get_object_3d_camera_viewpoint(camera_data, current_time, &artist_vp);
 	sub_type = ((CAMERA_ENTITY *)camera_en->data)->sub_type;
 	if (sub_type == 1)
@@ -288,7 +288,7 @@ void update_mounting_shake(ENTITY *mounting_en)
 		if (shake->time > shake->period)
 			set_mounting_shake_target(mounting_en);
 		shake->time += game_delta_time;
-		step = game_delta_time * shake->data_10 * shake->data_c;
+		step = game_delta_time * shake->speed_scale * shake->speed;
 		delta.x = shake->target.x - shake->offset.x;
 		delta.y = shake->target.y - shake->offset.y;
 		delta.z = shake->target.z - shake->offset.z;
@@ -370,12 +370,12 @@ VECTOR get_updated_mounting_track_position(ENTITY *mounting_en)
 {
 	VECTOR position;
 	ENTITY *camera_en = fn_get_entity_parent[mounting_en->type][LIST_TYPE_CAMERA_MOUNTING](mounting_en, LIST_TYPE_CAMERA_MOUNTING);
-	int *state = ((CAMERA_ENTITY *)camera_en->data)->data_e8;
+	int *state = ((CAMERA_ENTITY *)camera_en->data)->focus_timer;
 	int current_state = *state;
 
 	if (current_state == 3)
 	{
-		MOUNTING_MOVE *move = (MOUNTING_MOVE *)((MOUNTING_ENTITY *)mounting_en->data)->data_b4;
+		MOUNTING_MOVE *move = (MOUNTING_MOVE *)((MOUNTING_ENTITY *)mounting_en->data)->track_move;
 		float vertex_spacing = do_not_use_externd_ai_track->vertex_spacing;
 		float distance_left = move->distance - move->interpolant * vertex_spacing;
 		float step = move->speed * frame_time;
@@ -414,7 +414,7 @@ VECTOR get_updated_mounting_side_position(ENTITY *mounting_en)
 // FUNCTION: 0x4d7e40
 VECTOR get_updated_mounting_previous_camera_position(ENTITY *mounting_en)
 {
-	float *time = ((MOUNTING_ENTITY *)mounting_en->data)->data_c0;
+	float *time = ((MOUNTING_ENTITY *)mounting_en->data)->blend;
 	VECTOR position = get_mounting_previous_camera_position(mounting_en);
 
 	if (*time > 0.0f)

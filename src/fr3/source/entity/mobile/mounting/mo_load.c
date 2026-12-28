@@ -126,15 +126,15 @@ void load_mounting_subject_binding(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 	MOUNTING_SUBJECT_BINDING *binding = ((MOUNTING_ENTITY *)mounting->data)->subject_binding;
 
 	binding->type = get_next_file_enum(file_ptr, mounting_subject_binding_type_names, NUMBER_OF_MOUNTING_SUBJECT_BINDING_TYPES);
-	binding->data_4 = get_next_file_int(file_ptr);
-	binding->data_8 = get_next_file_int(file_ptr);
-	binding->data_c = get_next_file_int(file_ptr);
+	binding->bind_x = get_next_file_int(file_ptr);
+	binding->bind_y = get_next_file_int(file_ptr);
+	binding->bind_z = get_next_file_int(file_ptr);
 }
 
 // FUNCTION: 0x4d7380
 void load_mounting_follow_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
-	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_ac;
+	float *data = ((MOUNTING_ENTITY *)mounting->data)->follow;
 
 	data[6] = get_next_file_float(file_ptr);
 	data[4] = get_next_file_float(file_ptr);
@@ -146,7 +146,7 @@ void load_mounting_follow_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 // FUNCTION: 0x4d73c0
 void load_mounting_transition_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
-	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_b0;
+	float *data = ((MOUNTING_ENTITY *)mounting->data)->transition;
 
 	*data = get_next_file_float(file_ptr);
 }
@@ -154,7 +154,7 @@ void load_mounting_transition_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 // FUNCTION: 0x4d73e0
 void load_mounting_track_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
-	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_b4;
+	float *data = ((MOUNTING_ENTITY *)mounting->data)->track_move;
 
 	data[2] = get_next_file_float(file_ptr);
 	data[4] = get_next_file_float(file_ptr);
@@ -164,7 +164,7 @@ void load_mounting_track_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 // FUNCTION: 0x4d7410
 void load_mounting_swing_data(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 {
-	float *data = ((MOUNTING_ENTITY *)mounting->data)->data_c4;
+	float *data = ((MOUNTING_ENTITY *)mounting->data)->swing;
 
 	data[1] = get_next_file_float(file_ptr);
 	data[0] = get_next_file_float(file_ptr);
@@ -176,10 +176,10 @@ void load_mounting_shake(ENTITY *mounting, TAG_MEMORY_FILE *file_ptr)
 	CAMERA_SHAKE *shake = create_mounting_shake(mounting);
 
 	shake->enabled = get_next_file_int(file_ptr);
-	shake->data_c = get_next_file_float(file_ptr);
+	shake->speed = get_next_file_float(file_ptr);
 	shake->period = get_next_file_float(file_ptr);
 	shake->amplitude = get_next_file_float(file_ptr);
-	shake->data_10 = get_next_file_float(file_ptr);
+	shake->speed_scale = get_next_file_float(file_ptr);
 }
 
 // FUNCTION: 0x4d7480

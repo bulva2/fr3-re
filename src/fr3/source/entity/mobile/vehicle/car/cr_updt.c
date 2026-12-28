@@ -212,8 +212,8 @@ void update_car_entity_fn(ENTITY *en)
 			slerp_quaternion(&rotation, &raw->network_start_rotation, &raw->network_rotation, raw->network_time);
 			convert_quaternion_to_matrix(&viewpoint, &rotation);
 			copy_matrix(&instance->vp, &viewpoint);
-			*(float *)&raw->data_128 += rigid_body_delta_time;
-			if (*(float *)&raw->data_128 >= 2.0f)
+			raw->network_silence_time += rigid_body_delta_time;
+			if (raw->network_silence_time >= 2.0f)
 			{
 				if (control->model->engine_running)
 					disable_network_car(en);
@@ -353,9 +353,9 @@ void update_driver_inputs_to_car(ENTITY *car_en, AI_ACTION *action)
 #line 620 "\fr3\source\entity\mobile\vehicle\car\cr_updt.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("No AI Steering!");
 	}
-	*(float *)&CAR_DATA(car_en)->data_fc = accelerator_value;
-	CAR_DATA(car_en)->data_e0 = brake_value;
-	*(float *)&CAR_DATA(car_en)->data_f8 = steering;
+	CAR_DATA(car_en)->accelerator_input = accelerator_value;
+	CAR_DATA(car_en)->brake_input = brake_value;
+	CAR_DATA(car_en)->steering_input = steering;
 	if (accelerator_value > 0.0f)
 	{
 		control->desired_accelerator = accelerator_value;

@@ -667,7 +667,7 @@ void draw_hud(void)
 				CAR_MODEL *car_model = (CAR_MODEL *)raw->data_c0;
 				ENTITY *camera_en = fn_get_entity_first_child[director_en->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director_en,
 					LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-				int camera_type = ((CAMERA_ENTITY *)camera_en->data)->data_ac;
+				int camera_type = ((CAMERA_ENTITY *)camera_en->data)->group;
 
 				if (camera_type == 7)
 				{
@@ -678,7 +678,7 @@ void draw_hud(void)
 				{
 					camera_en = fn_get_entity_child_succ[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](camera_en,
 						LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-					camera_type = ((CAMERA_ENTITY *)camera_en->data)->data_ac;
+					camera_type = ((CAMERA_ENTITY *)camera_en->data)->group;
 				}
 				set_hud_track_map_position(player, camera_type);
 				update_hud_super_start_text(player);

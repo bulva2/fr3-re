@@ -67,7 +67,7 @@ void initialise_timeattack_gameplay(void)
 	timeattack_data.player_one = gameplay_get_player(0);
 	car_data = ((CAR_ENTITY *)timeattack_data.player_one->data)->data_208;
 	track_name = get_gameflow_track_name();
-	timeattack_data.required_time = get_timeattack_required_time(car_data->data_158, track_name, get_game_skill_level());
+	timeattack_data.required_time = get_timeattack_required_time(car_data->time_car_group_type, track_name, get_game_skill_level());
 	timeattack_data.lap_time_to_beat = timeattack_data.required_time;
 	if (get_gameflow_gameflow_type() == 2 && get_gameflow_ford_racing_type() == 3)
 		timeattack_data.continue_until_end_flag = 1;
@@ -177,7 +177,7 @@ void timeattack_generate_results(void)
 	set_gameflow_race_results_race_completed_flag(0, timeattack_data.won);
 	set_gameflow_race_results_time_on_the_line(timeattack_data.lap_time_to_beat);
 	set_gameflow_race_results_players_best_lap_time(0, timeattack_data.best_lap_time);
-	set_gameflow_race_results_winning_car_name_text_enum(car_data->data_154);
+	set_gameflow_race_results_winning_car_name_text_enum(car_data->car_group_type);
 	((CAR_ENTITY *)timeattack_data.player_one->data)->best_lap_time = timeattack_data.best_lap_time;
 	insert_session_lap_times_into_highscores(get_session_entity());
 }

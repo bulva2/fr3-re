@@ -49,12 +49,12 @@ void load_camera_group(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 	char name[32];
 	char *camera_name;
 
-	((CAMERA_ENTITY *)camera->data)->data_ac = get_next_file_enum(file_ptr, director_camera_group_type_names,
+	((CAMERA_ENTITY *)camera->data)->group = get_next_file_enum(file_ptr, director_camera_group_type_names,
 		NUM_DIRECTOR_CAMERA_GROUP_TYPES);
 	get_next_file_string(file_ptr, name, sizeof(name));
 	camera_name = ((CAMERA_ENTITY *)camera->data)->name;
 	safe_sprintf(camera_name, 32, "%s", name);
-	((CAMERA_ENTITY *)camera->data)->data_a8 = get_next_file_enum(file_ptr, camera_level_type_names, NUM_CAMERA_LEVEL_TYPES);
+	((CAMERA_ENTITY *)camera->data)->level = get_next_file_enum(file_ptr, camera_level_type_names, NUM_CAMERA_LEVEL_TYPES);
 }
 
 // FUNCTION: 0x4d3870
@@ -93,7 +93,7 @@ void load_camera_attributes(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 			{
 				float time = get_next_file_float(file_ptr);
 
-				((CAMERA_ENTITY *)camera->data)->data_d0 = time;
+				((CAMERA_ENTITY *)camera->data)->time_length = time;
 				break;
 			}
 			case FILE_TAG_CAMERA_SYSTEM_CAMERA_TYPE_SPECIFIC:
@@ -114,13 +114,13 @@ void load_camera_attributes(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 // FUNCTION: 0x4d3950
 void load_camera_initialise_base_attributes(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 {
-	((CAMERA_ENTITY *)camera->data)->data_c0 = get_next_file_int(file_ptr);
+	((CAMERA_ENTITY *)camera->data)->initialise_base_attributes = get_next_file_int(file_ptr);
 }
 
 // FUNCTION: 0x4d3970
 void load_camera_initialise_specific_attributes(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 {
-	((CAMERA_ENTITY *)camera->data)->data_c4 = get_next_file_int(file_ptr);
+	((CAMERA_ENTITY *)camera->data)->initialise_specific_attributes = get_next_file_int(file_ptr);
 }
 
 // FUNCTION: 0x4d3990
@@ -132,7 +132,7 @@ void load_camera_subject_visible(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 // FUNCTION: 0x4d39b0
 void load_camera_secondary(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 {
-	((CAMERA_ENTITY *)camera->data)->data_b0 = get_next_file_enum(file_ptr, director_camera_group_type_names,
+	((CAMERA_ENTITY *)camera->data)->secondary_group = get_next_file_enum(file_ptr, director_camera_group_type_names,
 		NUM_DIRECTOR_CAMERA_GROUP_TYPES);
 }
 
@@ -142,10 +142,10 @@ void load_camera_shake(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 	CAMERA_SHAKE *shake = create_camera_shake(camera);
 
 	shake->enabled = get_next_file_int(file_ptr);
-	shake->data_c = get_next_file_float(file_ptr);
+	shake->speed = get_next_file_float(file_ptr);
 	shake->period = get_next_file_float(file_ptr);
 	shake->amplitude = get_next_file_float(file_ptr);
-	shake->data_10 = get_next_file_float(file_ptr);
+	shake->speed_scale = get_next_file_float(file_ptr);
 }
 
 // FUNCTION: 0x4d3a30
@@ -192,14 +192,14 @@ void load_camera_type_specific(ENTITY *camera, TAG_MEMORY_FILE *file_ptr)
 	{
 		case 7:
 		{
-			float *data = ((CAMERA_ENTITY *)camera->data)->data_e4;
+			float *data = ((CAMERA_ENTITY *)camera->data)->transition;
 
 			data[0] = get_next_file_float(file_ptr);
 			break;
 		}
 		case 8:
 		{
-			float *data = (float *)((CAMERA_ENTITY *)camera->data)->data_e8;
+			float *data = (float *)((CAMERA_ENTITY *)camera->data)->focus_timer;
 
 			data[1] = get_next_file_float(file_ptr);
 			data[3] = get_next_file_float(file_ptr);

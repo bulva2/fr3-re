@@ -29,16 +29,16 @@ void update_director_camera_effects(ENTITY *director)
 void update_director_camera_motion_blur(ENTITY *director)
 {
 	DIRECTOR_ENTITY *data = director->data;
-	float motion_blur = data->data_50;
+	float motion_blur = data->motion_blur_value;
 
 	if (motion_blur > 0.0f)
 	{
 		motion_blur -= game_delta_time * 0.3f;
 		motion_blur = CLAMP(motion_blur, 0.0f, 1.0f);
-		((DIRECTOR_ENTITY *)director->data)->data_50 = motion_blur;
+		((DIRECTOR_ENTITY *)director->data)->motion_blur_value = motion_blur;
 	}
 	else
-		data->data_4c = 0;
+		data->motion_blur = 0;
 }
 
 // FUNCTION: 0x4e3a00
@@ -67,7 +67,7 @@ int get_director_camera_depth_of_field(ENTITY *director, float *intensity, float
 
 	if (get_session_depth_of_field_allowed(get_session_entity()) == 1)
 	{
-		int depth_of_field = ((DIRECTOR_ENTITY *)director->data)->data_44;
+		int depth_of_field = ((DIRECTOR_ENTITY *)director->data)->depth_of_field;
 
 		if (depth_of_field == 1)
 		{
@@ -96,7 +96,7 @@ int get_director_camera_heat_haze(ENTITY *director, float *intensity)
 
 	if (get_session_heat_haze_allowed(fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR)) == 1)
 	{
-		int heat_haze = ((DIRECTOR_ENTITY *)director->data)->data_48;
+		int heat_haze = ((DIRECTOR_ENTITY *)director->data)->heat_haze;
 
 		if (heat_haze == 1)
 		{
@@ -124,12 +124,12 @@ int get_director_camera_motion_blur(ENTITY *director, float *motion_blur)
 
 	if (get_session_motion_blur_allowed(session) == 1)
 	{
-		int blur = ((DIRECTOR_ENTITY *)director->data)->data_4c;
+		int blur = ((DIRECTOR_ENTITY *)director->data)->motion_blur;
 
 		if (blur == 1)
 		{
 			active = 1;
-			*motion_blur = ((DIRECTOR_ENTITY *)director->data)->data_50;
+			*motion_blur = ((DIRECTOR_ENTITY *)director->data)->motion_blur_value;
 		}
 	}
 	return active;
@@ -141,7 +141,7 @@ void start_director_camera_transition(ENTITY *director)
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 
-	switch (((CAMERA_ENTITY *)camera->data)->data_ac)
+	switch (((CAMERA_ENTITY *)camera->data)->group)
 	{
 		case 1:
 		case 2:

@@ -445,7 +445,7 @@ void draw_application_track_sectors(void)
 					draw_3d_scene(0);
 					render_tyremarks();
 					clear_sector_tyremarks();
-					if (render_target == RENDER_TARGET_MAIN && ((SESSION_ENTITY *)get_session_entity()->data)->data_54)
+					if (render_target == RENDER_TARGET_MAIN && ((SESSION_ENTITY *)get_session_entity()->data)->racing_line_visible_flag)
 						draw_track_racing_line(scan_origin);
 					end_rendering_system();
 				}
@@ -794,7 +794,7 @@ void draw_application_boost_effects(void)
 	float boost;
 	int active = 0;
 
-	if (session && !((SESSION_ENTITY *)session->data)->data_50)
+	if (session && !((SESSION_ENTITY *)session->data)->ingame_paused_flag)
 	{
 		int player_index;
 		APPLICATION_RENDER_SETTINGS *render_info;
@@ -882,7 +882,7 @@ void draw_application_boost_speed_streaks(void)
 			CAMERA_ENTITY *camera = (CAMERA_ENTITY *)render_info->camera_en->data;
 			float strength;
 
-			switch (camera->data_ac)
+			switch (camera->group)
 			{
 				case 1:
 				case 2:

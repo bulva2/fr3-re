@@ -17,8 +17,8 @@ ENTITY *create_driver_entity(ENTITY *team, int player_index, PARTICIPANT *partic
 	ENTITY *driver = create_entity(ENTITY_TYPE_DRIVER, ENTITY_ATTR_PARENT, LIST_TYPE_DRIVER, team, ENTITY_ATTR_END);
 
 	((DRIVER_ENTITY *)driver->data)->player_index = player_index;
-	((DRIVER_ENTITY *)driver->data)->data_2c = participant->data_58;
-	((DRIVER_ENTITY *)driver->data)->data_30 = participant->data_54;
+	((DRIVER_ENTITY *)driver->data)->participant_index = participant->data_58;
+	((DRIVER_ENTITY *)driver->data)->competition_points = participant->data_54;
 	return driver;
 }
 

@@ -49,14 +49,14 @@ void initialise_director_entity(ENTITY *director, int player_index, int type)
 	set_entity_list_no_parent_on_insert_flag(1);
 	((DIRECTOR_ENTITY *)director->data)->player_index = player_index;
 	((DIRECTOR_ENTITY *)director->data)->data_110 = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_44 = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_48 = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_4c = 1;
+	((DIRECTOR_ENTITY *)director->data)->depth_of_field = 0;
+	((DIRECTOR_ENTITY *)director->data)->heat_haze = 0;
+	((DIRECTOR_ENTITY *)director->data)->motion_blur = 1;
 	set_director_function(director, NULL);
-	((DIRECTOR_ENTITY *)director->data)->data_f0 = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_f4 = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_88 = 1.0f;
-	((DIRECTOR_ENTITY *)director->data)->data_88 = 0.0f;
+	((DIRECTOR_ENTITY *)director->data)->tv_choose_camera = 0;
+	((DIRECTOR_ENTITY *)director->data)->tv_choose_subject = 0;
+	((DIRECTOR_ENTITY *)director->data)->subject_time = 1.0f;
+	((DIRECTOR_ENTITY *)director->data)->subject_time = 0.0f;
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_active = 0;
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_time = 0.0f;
 	((DIRECTOR_ENTITY *)director->data)->slow_motion_time_length = 0.0f;
@@ -82,9 +82,9 @@ void create_director_sound_listener(ENTITY *director)
 void initialise_director_data(ENTITY *director)
 {
 	((DIRECTOR_ENTITY *)director->data)->data_10c = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_68 = 1;
-	((DIRECTOR_ENTITY *)director->data)->data_58 = 7;
-	((DIRECTOR_ENTITY *)director->data)->data_64 = 0;
+	((DIRECTOR_ENTITY *)director->data)->camera_sequence_length = 1;
+	((DIRECTOR_ENTITY *)director->data)->camera_sequence_id = 7;
+	((DIRECTOR_ENTITY *)director->data)->camera_sequence_index = 0;
 }
 
 // FUNCTION: 0x4e3f00
@@ -108,24 +108,24 @@ void initialise_director_cameras(ENTITY *director)
 	ENTITY *camera;
 	int count;
 
-	((DIRECTOR_ENTITY *)director->data)->data_ec = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_50 = 0.0f;
-	((DIRECTOR_ENTITY *)director->data)->data_94 = 5.0f;
-	((DIRECTOR_ENTITY *)director->data)->data_a4 = 100.0f;
-	((DIRECTOR_ENTITY *)director->data)->data_a8 = 3.6f;
+	((DIRECTOR_ENTITY *)director->data)->tv_camera_chosen = 0;
+	((DIRECTOR_ENTITY *)director->data)->motion_blur_value = 0.0f;
+	((DIRECTOR_ENTITY *)director->data)->look_ahead_distance = 5.0f;
+	((DIRECTOR_ENTITY *)director->data)->camera_stiffness = 100.0f;
+	((DIRECTOR_ENTITY *)director->data)->camera_damping = 3.6f;
 	initialise_track_camera_coverage(director);
 	initialise_director_camera_order(director);
 	count = 0;
 	camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA](director, LIST_TYPE_DIRECTOR_CAMERA);
 	while (camera)
 	{
-		int group = ((CAMERA_ENTITY *)camera->data)->data_ac;
+		int group = ((CAMERA_ENTITY *)camera->data)->group;
 
 		if (group == 14)
 			count++;
 		camera = fn_get_entity_child_succ[camera->type][LIST_TYPE_DIRECTOR_CAMERA](camera, LIST_TYPE_DIRECTOR_CAMERA);
 	}
-	((DIRECTOR_ENTITY *)director->data)->data_e8 = count;
+	((DIRECTOR_ENTITY *)director->data)->number_of_tug_of_war_cameras = count;
 }
 
 /* Walks the track and gives every track camera the stretch where its sub-object is close. */
@@ -159,7 +159,7 @@ void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolan
 
 	while (camera)
 	{
-		int group = ((CAMERA_ENTITY *)camera->data)->data_ac;
+		int group = ((CAMERA_ENTITY *)camera->data)->group;
 
 		if (group == 15)
 		{
@@ -180,21 +180,21 @@ void set_track_camera_coverage_at_interpolant(ENTITY *director, float interpolan
 // FUNCTION: 0x4e4180
 void initialise_director_camera_order(ENTITY *director)
 {
-	((DIRECTOR_ENTITY *)director->data)->data_ac[0] = 0;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[6] = 1;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[9] = 2;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[13] = 3;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[11] = 4;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[3] = 5;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[10] = 6;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[7] = 7;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[14] = 8;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[8] = 9;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[12] = 10;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[4] = 11;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[2] = 12;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[1] = 13;
-	((DIRECTOR_ENTITY *)director->data)->data_ac[5] = 14;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[0] = 0;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[6] = 1;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[9] = 2;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[13] = 3;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[11] = 4;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[3] = 5;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[10] = 6;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[7] = 7;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[14] = 8;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[8] = 9;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[12] = 10;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[4] = 11;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[2] = 12;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[1] = 13;
+	((DIRECTOR_ENTITY *)director->data)->behaviour_interest[5] = 14;
 }
 
 // FUNCTION: 0x4e4250
@@ -212,7 +212,7 @@ void create_director_timer(ENTITY *director)
 	timer->active = 1;
 	timer->time_length = 3.0f;
 	timer->time = 0.0f;
-	((DIRECTOR_ENTITY *)director->data)->data_54 = timer;
+	((DIRECTOR_ENTITY *)director->data)->player_out_timer = timer;
 }
 
 // FUNCTION: 0x4e42b0
@@ -231,8 +231,8 @@ void destroy_director_relay_timer(ENTITY *director)
 // FUNCTION: 0x4e42e0
 void destroy_director_timer(ENTITY *director)
 {
-	safe_free(get_game_memory_pool(0x22), ((DIRECTOR_ENTITY *)director->data)->data_54);
-	((DIRECTOR_ENTITY *)director->data)->data_54 = NULL;
+	safe_free(get_game_memory_pool(0x22), ((DIRECTOR_ENTITY *)director->data)->player_out_timer);
+	((DIRECTOR_ENTITY *)director->data)->player_out_timer = NULL;
 }
 
 // FUNCTION: 0x4e4310
@@ -252,8 +252,8 @@ void initialise_director_active_camera(ENTITY *director, ENTITY *camera, int dat
 		active = fn_get_entity_child_succ[active->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](active,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 	}
-	((DIRECTOR_ENTITY *)director->data)->data_50 = 1.0f;
-	group = ((CAMERA_ENTITY *)camera->data)->data_ac;
+	((DIRECTOR_ENTITY *)director->data)->motion_blur_value = 1.0f;
+	group = ((CAMERA_ENTITY *)camera->data)->group;
 	if (group == 6)
 	{
 		ENTITY *session = fn_get_entity_parent[director->type][LIST_TYPE_DIRECTOR](director, LIST_TYPE_DIRECTOR);

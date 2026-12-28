@@ -80,7 +80,7 @@ void window_focus_lost(void)
 	if (get_attract_mode_running())
 		exit_attract_mode(0);
 	session = get_session_entity();
-	if (!session || ((SESSION_ENTITY *)session->data)->data_50)
+	if (!session || ((SESSION_ENTITY *)session->data)->ingame_paused_flag)
 		return;
 	if (get_player_race_running() && get_gameflow_race_state() != 6)
 	{

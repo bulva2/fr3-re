@@ -538,10 +538,10 @@ void update_car_sounds(void)
 		set_linked_list_system_allowed_to_traverse_flag(1);
 		car_sound_data = ((DATABASE_CAR *)raw->data_208)->sound;
 		one_over_max_rpm = 1.0f / engine_data->max_rpm;
-		engine_rpm = *(float *)CAR_DATA(car_en)->data_dc;
+		engine_rpm = CAR_DATA(car_en)->engine_rpm;
 		normalised_engine_rpm = CLAMP(engine_rpm * one_over_max_rpm, 0.0f, 1.0f);
 		speed = (float)fabs(CAR_DATA(car_en)->speed);
-		max_speed = CAR_DATA(car_en)->data_d8;
+		max_speed = CAR_DATA(car_en)->max_speed;
 		normalised_speed = speed / max_speed;
 		normalised_speed = CLAMP(normalised_speed, 0.0f, 1.0f);
 		normalised_gearbox_rpm = CLAMP(WHINE_GEARING(car_setup_data) * car_setup_data->gearing[1] * car_model->gearbox_rpm * one_over_max_rpm,
@@ -731,7 +731,7 @@ void update_car_tyre_sounds(CAR_SOUND *sound)
 	viewpoint = &raw->viewpoint;
 	velocity = &raw->velocity;
 	speed = (float)fabs(raw->speed);
-	max_speed = raw->data_d8;
+	max_speed = raw->max_speed;
 	normalised_speed = speed / max_speed;
 	normalised_speed = CLAMP(normalised_speed, 0.0f, 1.0f);
 	surface_type = 0;

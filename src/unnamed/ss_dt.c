@@ -32,7 +32,7 @@ void create_session_directors(ENTITY *session)
 int get_session_depth_of_field_allowed(ENTITY *session)
 {
 	int result = 1;
-	int data_48 = ((SESSION_ENTITY *)session->data)->data_48;
+	int data_48 = ((SESSION_ENTITY *)session->data)->number_of_directors;
 
 	if (data_48 != 1)
 		result = 0;
@@ -43,7 +43,7 @@ int get_session_depth_of_field_allowed(ENTITY *session)
 int get_session_heat_haze_allowed(ENTITY *session)
 {
 	int result = 1;
-	int data_48 = ((SESSION_ENTITY *)session->data)->data_48;
+	int data_48 = ((SESSION_ENTITY *)session->data)->number_of_directors;
 
 	if (data_48 != 1)
 		result = 0;
@@ -54,7 +54,7 @@ int get_session_heat_haze_allowed(ENTITY *session)
 int get_session_motion_blur_allowed(ENTITY *session)
 {
 	int result = 1;
-	int data_48 = ((SESSION_ENTITY *)session->data)->data_48;
+	int data_48 = ((SESSION_ENTITY *)session->data)->number_of_directors;
 	int data_58;
 	int ready;
 
@@ -222,7 +222,7 @@ void reverse_camera_event(EVENT *event)
 	ENTITY *director = get_director_entity(get_session_entity(), event->player_index);
 	ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 		LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-	int type = ((CAMERA_ENTITY *)camera->data)->data_ac;
+	int type = ((CAMERA_ENTITY *)camera->data)->group;
 
 	if (event->input_data == 0.0f)
 	{
@@ -261,7 +261,7 @@ void change_camera_event(EVENT *event)
 	session = get_session_entity();
 	director = get_director_entity(session, event->player_index);
 	number_active = get_number_of_active_directors(session);
-	data_48 = ((SESSION_ENTITY *)session->data)->data_48;
+	data_48 = ((SESSION_ENTITY *)session->data)->number_of_directors;
 	if (number_active == 1 && data_48 > 1)
 	{
 		ENTITY *other;
@@ -412,7 +412,7 @@ int get_session_directors_in_intro(ENTITY *session)
 		ENTITY *camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director,
 			LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
 
-		int type = ((CAMERA_ENTITY *)camera->data)->data_ac;
+		int type = ((CAMERA_ENTITY *)camera->data)->group;
 
 		if (type == 7)
 			number_waiting++;
@@ -422,7 +422,7 @@ int get_session_directors_in_intro(ENTITY *session)
 				LIST_TYPE_DIRECTOR_CAMERA_HISTORY);
 			if (camera)
 			{
-				type = ((CAMERA_ENTITY *)camera->data)->data_ac;
+				type = ((CAMERA_ENTITY *)camera->data)->group;
 				if (type == 7)
 					number_waiting++;
 			}

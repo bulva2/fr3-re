@@ -108,11 +108,11 @@ void initialise_raceline_gameplay(void)
 	raceline_data.number_of_players = get_gameflow_number_of_players();
 	raceline_data.number_of_cars = get_gameflow_number_of_cars();
 	set_track_racing_line_colour(hud_col_red);
-	((SESSION_ENTITY *)get_session_entity()->data)->data_54 = 1;
+	((SESSION_ENTITY *)get_session_entity()->data)->racing_line_visible_flag = 1;
 	raceline_data.player_one = gameplay_get_player(0);
 	car_data = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208;
 	track = get_database_track_data(get_gameflow_track_name());
-	raceline_data.target_time = get_target_lap_time(track, car_data->data_158, 3);
+	raceline_data.target_time = get_target_lap_time(track, car_data->time_car_group_type, 3);
 	switch (get_game_skill_level())
 	{
 		case 1:
@@ -130,7 +130,7 @@ void initialise_raceline_gameplay(void)
 			error_printf("Difficulty level not valid");
 			break;
 	}
-	size = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208->data_194;
+	size = ((CAR_ENTITY *)raceline_data.player_one->data)->data_208->body;
 	raceline_data.car_width = size->width;
 	raceline_data.car_length = size->length;
 	set_gameplay_per_frame_function_ptr(raceline_per_frame);
@@ -145,7 +145,7 @@ void initialise_raceline_gameplay(void)
 // FUNCTION: 0x4f3840
 void deinitialise_raceline_gameplay(void)
 {
-	((SESSION_ENTITY *)get_session_entity()->data)->data_54 = 0;
+	((SESSION_ENTITY *)get_session_entity()->data)->racing_line_visible_flag = 0;
 	set_all_gameplay_function_ptrs_to_null();
 	set_boost_start_function(NULL);
 	set_boost_stop_function(NULL);

@@ -158,7 +158,7 @@ int get_competition_number_of_cars(void)
 {
 	ENTITY *en = gameplay_get_player(0);
 
-	return ((DRIVER_ENTITY *)fn_get_entity_parent[en->type][LIST_TYPE_CAR](en, LIST_TYPE_CAR)->data)->data_2c;
+	return ((DRIVER_ENTITY *)fn_get_entity_parent[en->type][LIST_TYPE_CAR](en, LIST_TYPE_CAR)->data)->participant_index;
 }
 
 // FUNCTION: 0x527620
@@ -228,7 +228,7 @@ void update_competition_stage_positions(void)
 		int index;
 
 		cars[number_of_cars] = car;
-		index = ((DRIVER_ENTITY *)fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR)->data)->data_30;
+		index = ((DRIVER_ENTITY *)fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR)->data)->competition_points;
 		position = ((CAR_ENTITY *)car->data)->position;
 		set_competition_position(index, position);
 		number_of_cars++;
@@ -239,7 +239,7 @@ void update_competition_stage_positions(void)
 	bubble_sort(cars, number_of_cars, sizeof(ENTITY *), compare_competition_stage_cars);
 	for (i = 0; i < number_of_cars; i++)
 	{
-		int index = ((DRIVER_ENTITY *)fn_get_entity_parent[cars[i]->type][LIST_TYPE_CAR](cars[i], LIST_TYPE_CAR)->data)->data_30;
+		int index = ((DRIVER_ENTITY *)fn_get_entity_parent[cars[i]->type][LIST_TYPE_CAR](cars[i], LIST_TYPE_CAR)->data)->competition_points;
 
 		position = i + 1;
 		((CAR_ENTITY *)cars[i]->data)->position = position;

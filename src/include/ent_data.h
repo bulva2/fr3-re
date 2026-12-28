@@ -17,8 +17,8 @@ typedef struct
 	LIST_LINK bonus_link;
 	LIST_LINK update_link;
 	int bonus_type;
-	unsigned char data_1c_0 : 1;
-	unsigned char data_1c_1 : 1;
+	unsigned char active : 1;
+	unsigned char collected : 1;
 	float offset;							/* across the track */
 	float interpolant;
 	char data_28[0x4];
@@ -35,8 +35,8 @@ typedef struct
 	float period;
 	float time;
 	float amplitude;
-	float data_c;
-	float data_10;
+	float speed;
+	float speed_scale;
 	unsigned int enabled : 1;
 	VECTOR target;
 	VECTOR offset;
@@ -65,31 +65,31 @@ typedef struct
 	LIST_LINK director_camera_active_link;
 	LIST_LINK director_camera_history_link;
 	LIST_LINK director_camera_link;
-	int data_a8;
-	int data_ac;
-	int data_b0;
-	void *data_b4;
+	int level;
+	int group;
+	int secondary_group;
+	void *free_look;
 	CAMERA_SHAKE *shake;
 	int data_bc;
-	int data_c0;
-	int data_c4;
+	int initialise_base_attributes;
+	int initialise_specific_attributes;
 	int data_c8;
 	int subject_visible;
-	float data_d0;
-	float data_d4;
+	float time_length;
+	float current_time;
 	float coverage_start;
 	float coverage_stop;
 	unsigned char coverage_start_moved : 1;
 	unsigned char coverage_start_set : 1;
 	unsigned char coverage_stop_set : 1;
-	float *data_e4;
-	int *data_e8;
-	float *data_ec;
-	float *data_f0;
+	float *transition;
+	int *focus_timer;
+	float *blend;
+	float *xyz_control;
 	CAMERA_VIEWPORT viewport;
 	float field_of_view;
 	struct CAMERA_DATA_STRUCT *camera_data;
-	VECTOR data_114;
+	VECTOR focus;
 	VECTOR offset;
 	char name[0x20];
 	float data_154;
@@ -110,30 +110,30 @@ typedef struct CAR_CONTROL_STRUCT
 {
 	char data_0[0x4];
 	unsigned char data_4_0 : 7;
-	unsigned char data_4_7 : 1;
+	unsigned char gear_up : 1;
 	char data_5[0xc];
-	unsigned char data_11;
-	unsigned char data_12;
+	unsigned char gear;
+	unsigned char clutch_disabled;
 	char data_13[0x25];
-	float data_38;
+	float hand_brake_position;
 	char data_3c[0x38];
 	float boost;
 	char data_78[0x6c];
-	float data_e4;
-	float data_e8;
+	float speed;
+	float slip_streaming_effect;
 } CAR_CONTROL;
 
 typedef struct CAR_DATA_208_STRUCT
 {
 	char data_0[0x44];
-	int data_44;
+	int text_enum;
 	char data_48[0x4];
-	int data_4c;
+	int token_text_enum;
 	char data_50[0x104];
-	int data_154;
-	int data_158;
+	int car_group_type;
+	int time_car_group_type;
 	char data_15c[0x38];
-	void *data_194;
+	void *body;
 } CAR_DATA_208;
 
 typedef struct
@@ -164,14 +164,16 @@ typedef struct
 	void (*update_function)(ENTITY *car);
 	int machine_id;
 	float speed;
-	float data_d8;
-	char data_dc[0x4];
-	float data_e0;
+	float max_speed;
+	float engine_rpm;
+	float brake_input;
 	float maximum_deceleration;
-	char data_e8[0xc];
-	float data_f4;
-	char data_f8[0x4];
-	int data_fc;
+	float wheel_heading;
+	float catchup_factor;
+	float data_f0;
+	float catchup_biasing;
+	float steering_input;
+	float accelerator_input;
 	float offset;							/* across the track */
 	float racing_line_offset;
 	float data_108;
@@ -181,18 +183,18 @@ typedef struct
 	int control_type;
 	float network_time;						/* since the last update from the car's own machine */
 	float network_time_length;				/* between the last two */
-	int data_128;
+	float network_silence_time;				/* the car is taken out after two seconds */
 	char network_data[0x2c];				/* what the car's machine sends, CAR_NETWORK_DATA in cr_creat.c */
 	char network_control[0x20];				/* NETWORK_CONTROL in cr_creat.c */
 	VECTOR network_rotation;				/* quaternions: the target and where the car was */
 	VECTOR network_start_rotation;
 	VECTOR network_position_error;
 	VECTOR network_position_correction;
-	char data_1b8[0x20];
+	unsigned short player_name[16];			/* wchar_t */
 	unsigned char position;
 	unsigned char data_1d9;
 	unsigned char number_of_laps;
-	char data_1db[0x5];
+	int team_index;
 	float race_time;
 	float boost_time;
 	float best_lap_time;
@@ -201,13 +203,18 @@ typedef struct
 	int data_1f4;
 	int data_1f8;
 	ENTITY *next_trigger;
-	char data_200[0x4];
+	float boost_desire;
 	float catchup_value;
 	struct CAR_DATA_208_STRUCT *data_208;
-	unsigned char data_20c[7];
-	unsigned char data_213[4];
-	unsigned char data_217[4];
-	char data_21b;
+	unsigned char spoiler_depth;			/* the numbers of sub objects in the lists at the end */
+	unsigned char data_20d;
+	unsigned char brake_lights_on_depth;
+	unsigned char brake_lights_off_depth;
+	unsigned char brake_lights_on;
+	unsigned char reverse_lights_on_depth;
+	unsigned char reverse_lights_off_depth;
+	unsigned char left_exhaust_flash_depth[4];
+	unsigned char right_exhaust_flash_depth[4];
 	int number_of_flares;
 	float data_220;
 	float brake_light_strength;
@@ -279,16 +286,16 @@ typedef struct
 	LIST_LINK director_link;
 	LIST_LINK update_link;
 	char data_40[0x4];
-	int data_44;
-	int data_48;
-	int data_4c;
-	float data_50;
-	DIRECTOR_TIMER *data_54;
-	int data_58;
-	int data_5c;
-	int data_60;
-	int data_64;
-	int data_68;
+	int depth_of_field;
+	int heat_haze;
+	int motion_blur;
+	float motion_blur_value;
+	DIRECTOR_TIMER *player_out_timer;
+	int camera_sequence_id;
+	int return_camera_group_id;
+	int return_subject;
+	int camera_sequence_index;
+	int camera_sequence_length;
 	int camera_sequence_active;
 	int camera_sequence_loop;
 	struct SOUND_LISTENER_STRUCT *listener;
@@ -297,17 +304,17 @@ typedef struct
 	float slow_motion_time;
 	float slow_motion_time_length;
 	int slow_motion_active;
-	float data_88;
+	float subject_time;
 	char data_8c[0x8];
-	float data_94;
+	float look_ahead_distance;
 	char data_98[0xc];
-	float data_a4;
-	float data_a8;
-	int data_ac[15];
-	int data_e8;
-	int data_ec;
-	int data_f0;
-	int data_f4;
+	float camera_stiffness;
+	float camera_damping;
+	int behaviour_interest[15];
+	int number_of_tug_of_war_cameras;
+	int tv_camera_chosen;
+	int tv_choose_camera;
+	int tv_choose_subject;
 	DIRECTOR_VIEWPORT (*viewports[3])[2][2];
 	int player_index;
 	int active;
@@ -324,11 +331,11 @@ typedef struct
 	float reverse_time;
 	char data_24[0x4];
 	int player_index;
-	int data_2c;
-	int data_30;
-	int data_34;
-	int data_38;
-	int data_3c;
+	int participant_index;
+	int competition_points;
+	int handbrake_latch;
+	int chosen_gap;
+	int previous_chosen_gap;
 } DRIVER_ENTITY;
 
 typedef struct
@@ -401,9 +408,9 @@ typedef struct
 typedef struct
 {
 	int type;
-	int data_4;
-	int data_8;
-	int data_c;
+	int bind_x;
+	int bind_y;
+	int bind_z;
 } MOUNTING_SUBJECT_BINDING;
 
 /* How much a mounting's offset is scaled for one subject (a car, by its name). */
@@ -428,13 +435,13 @@ typedef struct
 	float scale;
 	int number_of_subject_scales;
 	MOUNTING_SUBJECT_BINDING *subject_binding;
-	float *data_ac;
-	float *data_b0;
-	float *data_b4;
-	void *data_b8;
+	float *follow;
+	float *transition;
+	float *track_move;
+	void *free_move;
 	CAMERA_SHAKE *shake;
-	float *data_c0;
-	float *data_c4;
+	float *blend;
+	float *swing;
 	MOUNTING_SUBJECT_SCALE *subject_scales;
 	VECTOR offset;
 } MOUNTING_ENTITY;
@@ -444,25 +451,25 @@ typedef struct
 	LIST_LINK update_link;
 	int sub_type;
 	short data_10;
-	short data_12;
+	short current_vertex;
 	VIEWPOINT viewpoint;
 	VECTOR velocity;
 	float total_interpolant;
 	float interpolant;
 	char data_6c[0xc];
-	int data_78;
+	int physics_object;
 	LIST_ROOT fragment_root;
 	LIST_LINK fragment_link;
 	LIST_LINK obstacle_link;
 	LIST_LINK obstacle_gameplay_link;
-	unsigned char data_a8_0 : 1;
+	unsigned char active : 1;
 	unsigned char resettable : 1;
-	unsigned char data_a8_2 : 1;
+	unsigned char collided : 1;
 	unsigned char visible : 1;
 	char data_a9[0x3];
 	float update_timer;
 	float offset;
-	float data_b4;
+	float nearest_sqr_range;
 	float start_interpolant;
 	VECTOR scale;							/* of its body: x, y, z and average */
 	VECTOR start_position;
@@ -494,17 +501,17 @@ typedef struct
 	LIST_LINK session_link;
 	LIST_LINK update_link;
 	char data_40[0x4];
-	int data_44;
-	int data_48;
+	int data_valid_flag;
+	int number_of_directors;
 	int number_of_players;
-	int data_50;
-	int data_54;
+	int ingame_paused_flag;
+	int racing_line_visible_flag;
 	int data_58;
 	int data_5c;
 	unsigned char race_started : 1;
 	unsigned char data_60_1 : 1;
 	char data_61[0x3];
-	float data_64;
+	float speed_limit;
 	int data_68;
 	float ai_tuning_value;
 	int data_70;

@@ -94,7 +94,7 @@ void set_camera_render_target_view_angle(ENTITY *camera_en);
 int get_camera_entity_group(ENTITY *en)
 {
 	CAMERA_ENTITY *raw = en->data;
-	int group = raw->data_ac;
+	int group = raw->group;
 	struct CAMERA_DATA_STRUCT *camera_data = raw->camera_data;
 
 	if (camera_data)
@@ -124,7 +124,7 @@ int compare_camera_entity_name(ENTITY *camera_en, char *name)
 	int result = 0;
 
 	raw = camera_en->data;
-	switch (raw->data_ac)
+	switch (raw->group)
 	{
 		case 1:
 		case 2:
@@ -308,9 +308,9 @@ VECTOR get_camera_subject_offset(ENTITY *camera_en)
 VECTOR get_camera_position_towards_next_camera(ENTITY *camera_en)
 {
 	float delta_time;
-	float *scale = ((CAMERA_ENTITY *)camera_en->data)->data_e4;
+	float *scale = ((CAMERA_ENTITY *)camera_en->data)->transition;
 	ENTITY *next_camera_en = get_default_director_camera(camera_en);
-	VECTOR position = ((CAMERA_ENTITY *)camera_en->data)->data_114;
+	VECTOR position = ((CAMERA_ENTITY *)camera_en->data)->focus;
 	VECTOR movement;
 	float ratio;
 	float time_length;
@@ -319,9 +319,9 @@ VECTOR get_camera_position_towards_next_camera(ENTITY *camera_en)
 
 	delta_time = game_delta_time;
 	update_camera(next_camera_en, delta_time);
-	target = ((CAMERA_ENTITY *)next_camera_en->data)->data_114;
-	time = ((CAMERA_ENTITY *)camera_en->data)->data_d4;
-	time_length = ((CAMERA_ENTITY *)camera_en->data)->data_d0;
+	target = ((CAMERA_ENTITY *)next_camera_en->data)->focus;
+	time = ((CAMERA_ENTITY *)camera_en->data)->current_time;
+	time_length = ((CAMERA_ENTITY *)camera_en->data)->time_length;
 	ratio = time / time_length;
 	ratio *= *scale;
 	VECTOR_SUBTRACT(movement, target, position);
@@ -396,7 +396,7 @@ VECTOR get_camera_blend_focus_position(ENTITY *camera_en)
 	VECTOR offset;
 	VECTOR movement;
 	VECTOR position;
-	CAMERA_BLEND *blend = (CAMERA_BLEND *)((CAMERA_ENTITY *)camera_en->data)->data_ec;
+	CAMERA_BLEND *blend = (CAMERA_BLEND *)((CAMERA_ENTITY *)camera_en->data)->blend;
 	ENTITY *director_en = DIRECTOR(camera_en);
 	ENTITY *last_camera_en = CHILD(director_en, LIST_TYPE_DIRECTOR_CAMERA_HISTORY);
 	ENTITY *subject_en = SUBJECT(director_en);
@@ -439,14 +439,14 @@ void initialise_camera_blend(ENTITY *camera_en)
 	set_director_subject(director_en, subject_en);
 	field_of_view = ((CAMERA_ENTITY *)last_camera_en->data)->field_of_view;
 	mounting_en = CHILD(camera_en, LIST_TYPE_CAMERA_MOUNTING);
-	camera_blend = (CAMERA_BLEND *)((CAMERA_ENTITY *)camera_en->data)->data_ec;
-	mounting_blend = (CAMERA_BLEND *)((MOUNTING_ENTITY *)mounting_en->data)->data_c0;
+	camera_blend = (CAMERA_BLEND *)((CAMERA_ENTITY *)camera_en->data)->blend;
+	mounting_blend = (CAMERA_BLEND *)((MOUNTING_ENTITY *)mounting_en->data)->blend;
 	new_focus = get_camera_focus_position(last_camera_en);
 	new_position = get_director_subject_position(subject_en);
 	offset = get_mounting_offset(last_mounting_en);
 	VECTOR_ADD(new_position, offset);
 	((CAMERA_ENTITY *)camera_en->data)->viewpoint.position = position;
-	((CAMERA_ENTITY *)camera_en->data)->data_114 = focus;
+	((CAMERA_ENTITY *)camera_en->data)->focus = focus;
 	((CAMERA_ENTITY *)camera_en->data)->field_of_view = field_of_view;
 	((MOUNTING_ENTITY *)mounting_en->data)->viewpoint.position = position;
 	VECTOR_SUBTRACT(mounting_blend->offset, position, new_position);
@@ -511,10 +511,10 @@ VECTOR get_camera_look_ahead_offset(ENTITY *camera_en)
 		offset.z = viewpoint.zv.z;
 		offset.w = viewpoint.zv.w;
 		vector_xyz_safe_normalise_function(&offset, &offset);
-		distance = ((DIRECTOR_ENTITY *)director_en->data)->data_94;
+		distance = ((DIRECTOR_ENTITY *)director_en->data)->look_ahead_distance;
 		car = subject_en->data;
 		speed = car->speed;
-		maximum = car->data_d8;
+		maximum = car->max_speed;
 		ratio = speed / maximum;
 		distance *= ratio;
 		VECTOR_SCALE(offset, distance);
@@ -623,7 +623,7 @@ void set_camera_viewpoint_render_targets(ENTITY *camera_en)
 	set_camera_render_target(camera_en);
 	set_application_render_target_subject_viewpoint(player_index, 0, &raw->viewpoint);
 	raw = camera_en->data;
-	free_look = raw->data_b4;
+	free_look = raw->free_look;
 	locked = 0;
 	if (free_look)
 		locked = !free_look->turned;
@@ -656,7 +656,7 @@ void set_camera_subject_render_targets(ENTITY *camera_en)
 	subject_en = SUBJECT(director_en);
 	if (subject_en)
 		set_application_render_target_subject_viewpoint(player_index, 0, &((CAR_ENTITY *)subject_en->data)->viewpoint);
-	group = ((CAMERA_ENTITY *)camera_en->data)->data_ac;
+	group = ((CAMERA_ENTITY *)camera_en->data)->group;
 	if (group == 15 || group == 14)
 
 		set_application_render_target_drawable(player_index, 1, 0);
@@ -682,7 +682,7 @@ void set_camera_render_target_view_angle(ENTITY *camera_en)
 	CAMERA_ENTITY *raw = camera_en->data;
 	float field_of_view = raw->field_of_view;
 
-	switch (raw->data_a8)
+	switch (raw->level)
 	{
 		case 1:
 			field_of_view = RAD(field_of_view);
@@ -719,5 +719,5 @@ void set_camera_shake_time(ENTITY *camera_en, float time)
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)camera_en->data)->shake;
 
 	if (shake)
-		shake->data_c = time;
+		shake->speed = time;
 }

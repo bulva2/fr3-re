@@ -105,7 +105,7 @@ void initialise_overtake_gameplay(void)
 	session = get_session_entity();
 	track_name = get_gameflow_track_name();
 	car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
-	car_group = ((CAR_ENTITY *)car->data)->data_208->data_154;
+	car_group = ((CAR_ENTITY *)car->data)->data_208->car_group_type;
 	difficulty = ((SESSION_ENTITY *)session->data)->difficulty_level;
 	overtake_data.time_remaining = get_overtake_time_limits_tuning_value(track_name, car_group, difficulty);
 	overtake_data.start_spacing = get_overtake_start_spacing_tuning_value(track_name, car_group, difficulty);
@@ -130,7 +130,7 @@ void initialise_overtake_gameplay(void)
 
 			((CAR_ENTITY *)car->data)->data_c0->boost = -0.5f;
 			driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
-			id = ((DRIVER_ENTITY *)driver->data)->data_2c;
+			id = ((DRIVER_ENTITY *)driver->data)->participant_index;
 			distance += overtake_data.start_spacing * track_unit * (loop + 1);
 			gameplay_setup_next_car(overtake_data.player_one, id, distance, 0);
 		}

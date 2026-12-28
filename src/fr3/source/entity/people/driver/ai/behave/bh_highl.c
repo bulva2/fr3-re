@@ -123,8 +123,8 @@ float maximum_steering_dp = 0.97f;
 void update_chosen_gap(ENTITY *car_en, AI_PERCEPTION *perceptions)
 {
 	ENTITY *driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
-	int current_gap_index = DRIVER_DATA(driver_en)->data_38;
-	int prev_gap_index = DRIVER_DATA(driver_en)->data_3c;
+	int current_gap_index = DRIVER_DATA(driver_en)->chosen_gap;
+	int prev_gap_index = DRIVER_DATA(driver_en)->previous_chosen_gap;
 	int gap_available = perceptions->gap_available;
 
 	if (!perceptions->inside_gap)
@@ -150,7 +150,7 @@ void update_chosen_gap(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	}
 	else
 		perceptions->gap_available = 1;
-	DRIVER_DATA(driver_en)->data_3c = prev_gap_index;
+	DRIVER_DATA(driver_en)->previous_chosen_gap = prev_gap_index;
 }
 
 // FUNCTION: 0x4e6ee0
@@ -171,7 +171,7 @@ int behave_avoidance(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *acti
 			float radius;
 			float tightest_radius_of_travel;
 			float evasion_cornering_limit;
-			CAR_BODY *car_body_data = CAR_DATA(car_en)->data_208->data_194;
+			CAR_BODY *car_body_data = CAR_DATA(car_en)->data_208->body;
 			float half_car_width;
 			float time_required_to_obtain_offset;
 			float target_offset;
@@ -348,7 +348,7 @@ int behave_return_to_racing_line(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 		factor = speed_factor > 1.0f ? 1.0f : speed_factor;
 	return_to_line_factor = factor;
 	variation_magnitude = SESSION_DATA(session_en)->difficulty[difficulty_level][11];
-	index = DRIVER_DATA(driver_en)->data_2c * 0.16f * 14.0f;
+	index = DRIVER_DATA(driver_en)->participant_index * 0.16f * 14.0f;
 	index += car_interpolant;
 	index = normalise_interpolant(index);
 	if (index > 0.5f)
@@ -385,7 +385,7 @@ int behave_return_to_racing_line(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	desired_offset = CLAMP(target_offset, min_offset_2, max_offset_2);
 	action->behaviour_output_steering_type = AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_OFFSET;
 	action->desired_offset = desired_offset;
-	action->speed_limit = SESSION_DATA(get_session_entity())->data_64;
+	action->speed_limit = SESSION_DATA(get_session_entity())->speed_limit;
 	action->behaviour_output_acceleration_type = AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_3;
 	action->behaviour_type = AI_BEHAVIOUR_TYPE_RACE;
 	action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
@@ -414,7 +414,7 @@ int behave_maintain_offset(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION
 		perceptions->chosen_gap[1]);
 	action->desired_offset = target_offset;
 	action->behaviour_output_steering_type = AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_OFFSET;
-	action->speed_limit = SESSION_DATA(get_session_entity())->data_64;
+	action->speed_limit = SESSION_DATA(get_session_entity())->speed_limit;
 	action->behaviour_output_acceleration_type = AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_3;
 	action->behaviour_type = AI_BEHAVIOUR_TYPE_MAINTAIN_OFFSET;
 	action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
@@ -462,7 +462,7 @@ int behave_overtake(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION *actio
 		}
 		action->desired_offset = target_offset;
 		action->behaviour_output_steering_type = AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_OFFSET;
-		action->speed_limit = SESSION_DATA(get_session_entity())->data_64;
+		action->speed_limit = SESSION_DATA(get_session_entity())->speed_limit;
 		action->behaviour_output_acceleration_type = AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_3;
 		action->behaviour_type = AI_BEHAVIOUR_TYPE_AVOID;
 		action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;
@@ -502,7 +502,7 @@ int behave_180_donut_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 	int handbrake_latch;
 
 	car_model = (CAR_MODEL *)CAR_DATA(car_en)->data_c0;
-	handbrake_latch = DRIVER_DATA(driver_en)->data_34;
+	handbrake_latch = DRIVER_DATA(driver_en)->handbrake_latch;
 	car_speed = CAR_DATA(car_en)->speed;
 	multiply_3d_transpose_matrix_vector(&angular_velocity, &car_model->physics->state->attitude, &car_model->physics->state->angular_velocity);
 	current_vertex = CAR_DATA(car_en)->current_vertex;
@@ -567,7 +567,7 @@ int behave_180_donut_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 		handbrake_latch = HANDBRAKE_TURN_OFF;
 		action->intention_stage = AI_INTENTION_STAGE_RACING;
 	}
-	DRIVER_DATA(driver_en)->data_34 = handbrake_latch;
+	DRIVER_DATA(driver_en)->handbrake_latch = handbrake_latch;
 	return return_value;
 }
 
@@ -588,7 +588,7 @@ int behave_handbrake_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 
 	driver_en = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	car_model = (CAR_MODEL *)CAR_DATA(car_en)->data_c0;
-	handbrake_latch = DRIVER_DATA(driver_en)->data_34;
+	handbrake_latch = DRIVER_DATA(driver_en)->handbrake_latch;
 	car_speed = CAR_DATA(car_en)->speed;
 	multiply_3d_transpose_matrix_vector(&local_angular_velocity, &car_model->physics->state->attitude, &car_model->physics->state->angular_velocity);
 	angular_velocity = (float)fabs(local_angular_velocity.y);
@@ -664,7 +664,7 @@ int behave_handbrake_turn_around(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_
 		model_hand_brake_off(car_model, NULL);
 	else
 		model_hand_brake_on(car_model, NULL);
-	DRIVER_DATA(driver_en)->data_34 = handbrake_latch;
+	DRIVER_DATA(driver_en)->handbrake_latch = handbrake_latch;
 	return return_value;
 }
 
@@ -766,7 +766,7 @@ int behave_return_to_track(ENTITY *car_en, AI_PERCEPTION *perceptions, AI_ACTION
 	{
 		action->behaviour_output_steering_type = AI_BEHAVIOUR_OUTPUT_STEERING_TYPE_OFFSET;
 		action->desired_offset = required_offset;
-		action->speed_limit = SESSION_DATA(get_session_entity())->data_64;
+		action->speed_limit = SESSION_DATA(get_session_entity())->speed_limit;
 		action->behaviour_output_acceleration_type = AI_BEHAVIOUR_OUTPUT_ACCELERATION_TYPE_3;
 		action->behaviour_type = AI_BEHAVIOUR_TYPE_RETURN_TO_TRACK;
 		action->intention_stage = AI_INTENTION_STAGE_INTENT_DECIDED;

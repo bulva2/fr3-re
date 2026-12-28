@@ -111,7 +111,7 @@ void release_physics_cube(PHYSICS_CUBE *cube)
 	ENTITY *parent;
 	float interpolant;
 
-	((OBSTACLE_ENTITY *)en->data)->data_78 = 0;
+	((OBSTACLE_ENTITY *)en->data)->physics_object = 0;
 	cube->obstacle = 0;
 	set_rigid_body_active(cube, 0);
 	released_physics_cube = cube;

@@ -391,7 +391,7 @@ int get_player_race_running(void)
 	if (session)
 	{
 		raw = session->data;
-		if (raw->data_44)
+		if (raw->data_valid_flag)
 		{
 			car = raw->player_cars[0];
 			if (car)

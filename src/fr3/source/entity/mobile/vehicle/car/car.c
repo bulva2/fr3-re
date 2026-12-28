@@ -317,7 +317,7 @@ void animate_car_object(ENTITY *car_en, float time)
 	animate_exhaust_emitter(car_en);
 	if (car_has_exhaust_flash(car_en))
 		animate_exhaust_flash(car_en);
-	if (raw->data_20c[0] > 0)
+	if (raw->spoiler_depth > 0)
 		animate_spoiler(car_en, time);
 }
 
@@ -345,7 +345,7 @@ void animate_spoiler(ENTITY *car_en, float time)
 	difference = target_pitch - pitch;
 	delta = MIN(time, (float)fabs(difference));
 	delta = delta * (difference >= 0.0f ? 1.0f : -1.0f);
-	for (depth = 0; depth < raw->data_20c[0]; depth++)
+	for (depth = 0; depth < raw->spoiler_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)raw->data_318)[depth]->pitch += delta;
 }
 
@@ -482,7 +482,7 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 
 	reverse_lights_flag = 0;
 	car_raw = en->data;
-	brake_flag = car_raw->data_20c[4];
+	brake_flag = car_raw->brake_lights_on;
 	car_model = (CAR_MODEL_CONTROL *)car_raw->data_c0;
 	if (car_model->gear == -1 || (car_model->data_38 > 0.0f && car_model->data_34 == 0.0f))
 		brake_flag = 0;
@@ -495,13 +495,13 @@ void animate_brake_and_reverse_lights(ENTITY *en, float time)
 	}
 	if (((CAR_MODEL_CONTROL *)car_raw->data_c0)->gear == -1)
 		reverse_lights_flag = 1;
-	for (depth = 0; depth < car_raw->data_20c[2]; depth++)
+	for (depth = 0; depth < car_raw->brake_lights_on_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->data_31c)[depth]->visible = brake_flag;
-	for (depth = 0; depth < car_raw->data_20c[3]; depth++)
+	for (depth = 0; depth < car_raw->brake_lights_off_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->data_320)[depth]->visible = ~brake_flag;
-	for (depth = 0; depth < car_raw->data_20c[5]; depth++)
+	for (depth = 0; depth < car_raw->reverse_lights_on_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->data_324)[depth]->visible = reverse_lights_flag;
-	for (depth = 0; depth < car_raw->data_20c[6]; depth++)
+	for (depth = 0; depth < car_raw->reverse_lights_off_depth; depth++)
 		((OBJECT_3D_SUB_INSTANCE **)car_raw->data_328)[depth]->visible = ~reverse_lights_flag;
 }
 
@@ -538,7 +538,7 @@ void animate_exhaust_emitter(ENTITY *car_en)
 			multiply_4d_matrix_matrix(&world_exhaust_matrix, &model_exhaust_matrix, &attitude);
 			particle_emitter_set_position(car_raw->flares[index], &world_exhaust_matrix.position);
 			engine_data = CAR_DATABASE_DATA(car_en)->engine;
-			emitter_speed = *(float *)CAR_DATA(car_en)->data_dc;
+			emitter_speed = CAR_DATA(car_en)->engine_rpm;
 			emitter_speed /= engine_data->max_rpm;
 			velocity.x = 0.0f;
 			velocity.y = 0.0f;
@@ -622,12 +622,12 @@ void animate_exhaust_flash(ENTITY *car_en)
 		exhaust_flag = 0;
 		if (frame == frame_loop)
 			exhaust_flag = 1;
-		for (depth = 0; depth < car_raw->data_213[frame_loop]; depth++)
+		for (depth = 0; depth < car_raw->left_exhaust_flash_depth[frame_loop]; depth++)
 		{
 			((OBJECT_3D_SUB_INSTANCE **)car_raw->data_32c[frame_loop])[depth]->visible = exhaust_flag;
 			((OBJECT_3D_SUB_INSTANCE **)car_raw->data_32c[frame_loop])[depth]->data_8_4 = 1;
 		}
-		for (depth2 = 0; depth2 < car_raw->data_217[frame_loop]; depth2++)
+		for (depth2 = 0; depth2 < car_raw->right_exhaust_flash_depth[frame_loop]; depth2++)
 		{
 			((OBJECT_3D_SUB_INSTANCE **)car_raw->data_33c[frame_loop])[depth2]->visible = exhaust_flag;
 			((OBJECT_3D_SUB_INSTANCE **)car_raw->data_33c[frame_loop])[depth2]->data_8_4 = 1;
@@ -940,7 +940,7 @@ wchar_t *get_car_player_name(ENTITY *car_en)
 	wchar_t *name;
 
 	if (get_car_is_network_player(car_en))
-		name = (wchar_t *)CAR_DATA(car_en)->data_1b8;
+		name = CAR_DATA(car_en)->player_name;
 	else
 		name = NULL;
 	return name;
@@ -1261,7 +1261,7 @@ int car_has_exhaust_flash(ENTITY *car_en)
 {
 	CAR_ENTITY *raw = car_en->data;
 
-	if (raw->data_213[0] || raw->data_217[0])
+	if (raw->left_exhaust_flash_depth[0] || raw->right_exhaust_flash_depth[0])
 		return 1;
 	return 0;
 }

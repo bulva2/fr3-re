@@ -377,13 +377,13 @@ ENTITY *relay_setup_next_car(ENTITY *car_en)
 		set_error_location(__FILE__, __LINE__, 0);
 		error_printf("car control type is not correct");
 	}
-	team_index = *(int *)&((CAR_ENTITY *)car_en->data)->data_1db[1];
+	team_index = ((CAR_ENTITY *)car_en->data)->team_index;
 	session = get_session_entity();
 	for (next_car = fn_get_entity_first_child[session->type][LIST_TYPE_SESSION_CAR](session, LIST_TYPE_SESSION_CAR);
 		next_car; next_car = fn_get_entity_child_succ[next_car->type][LIST_TYPE_SESSION_CAR](next_car, LIST_TYPE_SESSION_CAR))
 	{
 		car_control_type = ((CAR_ENTITY *)next_car->data)->control_type;
-		car_team_index = *(int *)&((CAR_ENTITY *)next_car->data)->data_1db[1];
+		car_team_index = ((CAR_ENTITY *)next_car->data)->team_index;
 		if (control_type == car_control_type && team_index == car_team_index)
 		{
 			lap = ((CAR_ENTITY *)car_en->data)->number_of_laps;
@@ -583,7 +583,7 @@ float relay_get_handover_offset(ENTITY *car_en)
 	int index;
 	int team_index;
 
-	team_index = *(int *)&((CAR_ENTITY *)car_en->data)->data_1db[1];
+	team_index = ((CAR_ENTITY *)car_en->data)->team_index;
 	offset = 0.0f;
 	index = team_index % 2;
 	if (index == 0)

@@ -45,7 +45,7 @@ void overload_session_update_functions(void)
 // FUNCTION: 0x4ec970
 void set_session_data_64(ENTITY *session, float value)
 {
-	((SESSION_ENTITY *)session->data)->data_64 = value;
+	((SESSION_ENTITY *)session->data)->speed_limit = value;
 }
 
 // FUNCTION: 0x4ec9a0
@@ -116,9 +116,9 @@ void give_session_cars_to_computer(ENTITY *session)
 		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->data_c0;
 		ENTITY *driver;
 
-		control->data_12 = 1;
+		control->clutch_disabled = 1;
 		model_hand_brake_on(control, 0);
-		control->data_38 = 1.0f;
+		control->hand_brake_position = 1.0f;
 		set_rigid_body_frame_count(0);
 		driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
 		if (((DRIVER_ENTITY *)driver->data)->player_index != -1)
@@ -142,10 +142,10 @@ void release_cars(ENTITY *session)
 	{
 		CAR_CONTROL *control = ((CAR_ENTITY *)car->data)->data_c0;
 
-		control->data_12 = 0;
+		control->clutch_disabled = 0;
 		model_hand_brake_off(control, 0);
-		if (get_car_model_automatic_gearbox_enabled(control) && !control->data_11)
-			control->data_4_7 = 1;
+		if (get_car_model_automatic_gearbox_enabled(control) && !control->gear)
+			control->gear_up = 1;
 		car = fn_get_entity_child_succ[car->type][LIST_TYPE_SESSION_CAR](car, LIST_TYPE_SESSION_CAR);
 	}
 	set_gameflow_race_state(3);

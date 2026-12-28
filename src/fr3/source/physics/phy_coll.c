@@ -886,8 +886,8 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 				if (obstacle_en->type == ENTITY_TYPE_OBSTACLE)
 				{
 					obstacle = obstacle_en->data;
-					if (sqr_range < obstacle->data_b4)
-						obstacle->data_b4 = sqr_range;
+					if (sqr_range < obstacle->nearest_sqr_range)
+						obstacle->nearest_sqr_range = sqr_range;
 				}
 			}
 			else if (current_rb->type == RIGID_BODY_TYPE_VEHICLE)
@@ -898,8 +898,8 @@ void collision_check_rigid_body_rigid_body(RIGID_BODY *current_rb, LINKED_LIST_E
 				if (obstacle_en->type == ENTITY_TYPE_OBSTACLE)
 				{
 					obstacle = obstacle_en->data;
-					if (sqr_range < obstacle->data_b4)
-						obstacle->data_b4 = sqr_range;
+					if (sqr_range < obstacle->nearest_sqr_range)
+						obstacle->nearest_sqr_range = sqr_range;
 				}
 			}
 			if (sqr_range < min_sqr_range)
@@ -1541,10 +1541,10 @@ void collision_check_rigid_body_and_obstacle_entities(void)
 								{
 									if (current_rb->en != obstacle_en)
 									{
-										active = ((OBSTACLE_ENTITY *)obstacle_en->data)->data_a8_0;
+										active = ((OBSTACLE_ENTITY *)obstacle_en->data)->active;
 										if (active)
 										{
-											obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->data_78;
+											obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->physics_object;
 											if (!obstacle_rb)
 											{
 												cube_created = 0;
@@ -1686,7 +1686,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 	VECTOR_ADD(point_velocity, *rb->velocity, cross_result);
 	speed = (float)fabs(vector_xyz_dot_product_function(normal, &point_velocity));
 	material = ((OBSTACLE_ENTITY *)obstacle_en->data)->material;
-	((OBSTACLE_ENTITY *)obstacle_en->data)->data_a8_2 = 1;
+	((OBSTACLE_ENTITY *)obstacle_en->data)->collided = 1;
 	if ((speed > 0.25f || penetration_depth > 0.03f) && material->moveable)
 	{
 		if (!*cube_created)
@@ -1714,8 +1714,8 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 				en = fn_get_entity_parent[obstacle_en->type][LIST_TYPE_FRAGMENT](obstacle_en, LIST_TYPE_FRAGMENT);
 			while (en)
 			{
-				((OBSTACLE_ENTITY *)en->data)->data_a8_2 = 1;
-				if (!((OBSTACLE_ENTITY *)en->data)->data_78 && en != obstacle_en)
+				((OBSTACLE_ENTITY *)en->data)->collided = 1;
+				if (!((OBSTACLE_ENTITY *)en->data)->physics_object && en != obstacle_en)
 				{
 					fragment_rb = get_physics_cube(rb);
 					fragment_rb_data = RB_DATA_PTR(fragment_rb->id);
@@ -1741,7 +1741,7 @@ void collide_rigid_body_with_obstacle(RIGID_BODY *rb, RIGID_BODY **obstacle_rb, 
 		}
 	}
 	else
-		*obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->data_78;
+		*obstacle_rb = (RIGID_BODY *)((OBSTACLE_ENTITY *)obstacle_en->data)->physics_object;
 	VECTOR_SUBTRACT(obstacle_point, *entry_point, *obstacle_position);
 	rewind_rigid_body_rigid_body_collision(*obstacle_rb, rb, obstacle_position, penetration_depth, &obstacle_point, normal);
 	resolve_rigid_body_rigid_body_collision(*obstacle_rb, rb, obstacle_position, &obstacle_point, normal, delta_time);
@@ -1784,8 +1784,8 @@ void check_cars_with_bonuses(void)
 	while (bonus_en)
 	{
 		raw = bonus_en->data;
-		active = raw->data_1c_0;
-		collected = raw->data_1c_1;
+		active = raw->active;
+		collected = raw->collected;
 		if (active && !collected)
 		{
 			object_id = ((BONUS_ENTITY *)bonus_en->data)->object_id;
@@ -2258,7 +2258,7 @@ void play_rigid_body_collision_effects(RIGID_BODY *rb1, RIGID_BODY *rb2, VECTOR 
 			start_car_collision_vibration(rb1, rb2, force);
 			rb_data->collision_timer = 0.2f;
 		}
-		((OBSTACLE_ENTITY *)rb1->en->data)->data_a8_2 = 1;
+		((OBSTACLE_ENTITY *)rb1->en->data)->collided = 1;
 		notify_entity(MESSAGE_TYPE_GAMEPLAY_364, get_gameplay_entity(), rb2->en, rb1->en, force);
 	}
 }

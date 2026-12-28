@@ -78,12 +78,12 @@ void update_camera(ENTITY *camera_en, float time)
 
 	fn_update_entity[mounting_en->type](mounting_en);
 	raw = camera_en->data;
-	current_time = raw->data_d4;
+	current_time = raw->current_time;
 	current_time += time;
-	raw->data_d4 = current_time;
+	raw->current_time = current_time;
 	update_camera_position_from_mounting(camera_en);
 	raw = camera_en->data;
-	if (raw->data_b4)
+	if (raw->free_look)
 		update_free_look_camera(camera_en);
 	else if (raw->camera_data)
 		update_animated_camera(camera_en);
@@ -164,8 +164,8 @@ void update_animated_camera(ENTITY *camera_en)
 {
 	CAMERA_ENTITY *raw = camera_en->data;
 	struct CAMERA_DATA_STRUCT *camera_data = raw->camera_data;
-	float time_length = raw->data_d0;
-	float current_time = raw->data_d4;
+	float time_length = raw->time_length;
+	float current_time = raw->current_time;
 
 	current_time = CLAMP(current_time, 0.0f, time_length);
 	if (!get_object_3d_camera_zoom_control(camera_data))
@@ -189,7 +189,7 @@ void update_animated_camera_attitude(ENTITY *camera_en)
 	CAMERA_ENTITY *raw = camera_en->data;
 	int sub_type = raw->sub_type;
 	struct CAMERA_DATA_STRUCT *camera_data = raw->camera_data;
-	float current_time = raw->data_d4;
+	float current_time = raw->current_time;
 
 	get_object_3d_camera_viewpoint(camera_data, current_time, &viewpoint);
 	director_en = fn_get_entity_parent[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](camera_en, LIST_TYPE_DIRECTOR_CAMERA);
@@ -228,7 +228,7 @@ void update_animated_camera_fov_angle(ENTITY *camera_en)
 	VIEWPOINT viewpoint;
 	CAMERA_ENTITY *raw = camera_en->data;
 	struct CAMERA_DATA_STRUCT *camera_data = raw->camera_data;
-	float current_time = raw->data_d4;
+	float current_time = raw->current_time;
 	float field_of_view = DEG(get_object_3d_camera_viewpoint(camera_data, current_time, &viewpoint));
 
 	((CAMERA_ENTITY *)camera_en->data)->field_of_view = field_of_view;
@@ -245,7 +245,7 @@ void update_free_look_camera(ENTITY *camera_en)
 	float pitch;
 	float roll;
 	CAMERA_ENTITY *raw = camera_en->data;
-	CAMERA_FREE_LOOK *free_look = raw->data_b4;
+	CAMERA_FREE_LOOK *free_look = raw->free_look;
 
 	heading = free_look->heading;
 	pitch = free_look->pitch;
@@ -323,7 +323,7 @@ VECTOR get_updated_camera_focus_position(ENTITY *camera_en, VECTOR position)
 			focus.w = position.w;
 			break;
 	}
-	((CAMERA_ENTITY *)camera_en->data)->data_114 = focus;
+	((CAMERA_ENTITY *)camera_en->data)->focus = focus;
 	return focus;
 }
 
@@ -339,7 +339,7 @@ VECTOR get_updated_camera_transition_focus_position(ENTITY *camera_en)
 VECTOR get_updated_camera_timed_focus_position(ENTITY *camera_en)
 {
 	VECTOR focus;
-	CAMERA_FOCUS_TIMER *timer = (CAMERA_FOCUS_TIMER *)((CAMERA_ENTITY *)camera_en->data)->data_e8;
+	CAMERA_FOCUS_TIMER *timer = (CAMERA_FOCUS_TIMER *)((CAMERA_ENTITY *)camera_en->data)->focus_timer;
 
 	if (timer->state == 2)
 	{
@@ -354,7 +354,7 @@ VECTOR get_updated_camera_timed_focus_position(ENTITY *camera_en)
 // FUNCTION: 0x4d48c0
 VECTOR get_updated_camera_blend_focus_position(ENTITY *camera_en)
 {
-	float *time = ((CAMERA_ENTITY *)camera_en->data)->data_ec;
+	float *time = ((CAMERA_ENTITY *)camera_en->data)->blend;
 	VECTOR focus = get_camera_blend_focus_position(camera_en);
 
 	if (*time > 0.0f)
@@ -378,10 +378,10 @@ VECTOR get_updated_camera_xyz_controlled_focus_position(ENTITY *camera_en, VECTO
 	ENTITY *director_en = fn_get_entity_parent[camera_en->type][LIST_TYPE_DIRECTOR_CAMERA](camera_en, LIST_TYPE_DIRECTOR_CAMERA);
 	VECTOR *velocity;
 
-	focus = ((CAMERA_ENTITY *)camera_en->data)->data_114;
+	focus = ((CAMERA_ENTITY *)camera_en->data)->focus;
 	velocity = &((CAMERA_ENTITY *)camera_en->data)->velocity;
-	stiffness = ((DIRECTOR_ENTITY *)director_en->data)->data_a4;
-	damp = ((DIRECTOR_ENTITY *)director_en->data)->data_a8;
+	stiffness = ((DIRECTOR_ENTITY *)director_en->data)->camera_stiffness;
+	damp = ((DIRECTOR_ENTITY *)director_en->data)->camera_damping;
 	time = game_delta_time;
 	delta.x = desired_position.x - focus.x;
 	delta.y = desired_position.y - focus.y;
@@ -430,7 +430,7 @@ void update_camera_shake(ENTITY *camera_en)
 	if (shake->time > shake->period)
 		set_camera_shake_target(camera_en);
 	shake->time += game_delta_time;
-	step = game_delta_time * shake->data_10 * shake->data_c;
+	step = game_delta_time * shake->speed_scale * shake->speed;
 	delta.x = shake->target.x - shake->offset.x;
 	delta.y = shake->target.y - shake->offset.y;
 	delta.z = shake->target.z - shake->offset.z;

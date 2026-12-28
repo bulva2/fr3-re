@@ -27,7 +27,7 @@ void initialise_session_entity(ENTITY *en)
 	memset(((SESSION_ENTITY *)en->data)->data_40, 0, sizeof(SESSION_ENTITY) - 0x40);
 	insert_entity_into_parents_child_list(en, LIST_TYPE_SESSION, get_world_entity(), NULL);
 	insert_entity_into_parents_child_list(en, LIST_TYPE_UPDATE, update_entity[ENTITY_SUB_TYPE_UPDATE_MISC], NULL);
-	((SESSION_ENTITY *)en->data)->data_44 = 0;
+	((SESSION_ENTITY *)en->data)->data_valid_flag = 0;
 	((SESSION_ENTITY *)en->data)->data_58 = 0;
 	set_entity_list_no_parent_on_insert_flag(1);
 }
@@ -38,13 +38,13 @@ void initialise_session_data(ENTITY *session_en, int number_of_players, int car_
 	TAG_MEMORY_FILE *tag_file_ptr;
 	float value = 0.0f;
 
-	((SESSION_ENTITY *)session_en->data)->data_44 = 1;
+	((SESSION_ENTITY *)session_en->data)->data_valid_flag = 1;
 	if (get_gameflow_gameplay_type() == 7)
-		((SESSION_ENTITY *)session_en->data)->data_54 = 1;
+		((SESSION_ENTITY *)session_en->data)->racing_line_visible_flag = 1;
 	else
-		((SESSION_ENTITY *)session_en->data)->data_54 = 0;
+		((SESSION_ENTITY *)session_en->data)->racing_line_visible_flag = 0;
 	((SESSION_ENTITY *)session_en->data)->number_of_players = number_of_players;
-	((SESSION_ENTITY *)session_en->data)->data_64 = 200.0f;
+	((SESSION_ENTITY *)session_en->data)->speed_limit = 200.0f;
 	((SESSION_ENTITY *)session_en->data)->race_timer = 2.25f;
 	if (number_of_players > 0)
 		((SESSION_ENTITY *)session_en->data)->difficulty_level = get_game_skill_level();

@@ -85,12 +85,12 @@ static void update_obstacle_entity_fn(ENTITY *en)
 	PHYSICS_CUBE *released;
 	VIEWPOINT attitude;
 
-	if (raw->data_a8_0)
+	if (raw->active)
 	{
 		timer = raw->update_timer;
 		timer -= game_delta_time;
 		update_timer = CLAMP(timer, 0, 10000.0f);
-		if (raw->data_78)
+		if (raw->physics_object)
 		{
 			PHYSICS_OBJECT *object;
 			PHYSICS_CUBE *cube;
@@ -103,36 +103,36 @@ static void update_obstacle_entity_fn(ENTITY *en)
 			else
 				set_track_object_light(((OBSTACLE_ENTITY *)en->data)->object);
 			update_mobile_interpolant_and_vertex(en);
-			if (!(((PHYSICS_CUBE *)raw->data_78)->index > -1))
+			if (!(((PHYSICS_CUBE *)raw->physics_object)->index > -1))
 				object = 0;
 			else
-				object = &car_states[((PHYSICS_CUBE *)raw->data_78)->index];
-			cube = (PHYSICS_CUBE *)raw->data_78;
+				object = &car_states[((PHYSICS_CUBE *)raw->physics_object)->index];
+			cube = (PHYSICS_CUBE *)raw->physics_object;
 			pos.x = cube->position->x;
 			pos.y = cube->position->y;
 			pos.z = cube->position->z;
 			vp.xv.x = cube->attitude[0];
-			vp.xv.y = ((PHYSICS_CUBE *)raw->data_78)->attitude[1];
-			vp.xv.z = ((PHYSICS_CUBE *)raw->data_78)->attitude[2];
-			vp.xv.w = ((PHYSICS_CUBE *)raw->data_78)->attitude[3];
-			vp.yv.x = ((PHYSICS_CUBE *)raw->data_78)->attitude[4];
-			vp.yv.y = ((PHYSICS_CUBE *)raw->data_78)->attitude[5];
-			vp.yv.z = ((PHYSICS_CUBE *)raw->data_78)->attitude[6];
-			vp.yv.w = ((PHYSICS_CUBE *)raw->data_78)->attitude[7];
-			vp.zv.x = ((PHYSICS_CUBE *)raw->data_78)->attitude[8];
-			vp.zv.y = ((PHYSICS_CUBE *)raw->data_78)->attitude[9];
-			vp.zv.z = ((PHYSICS_CUBE *)raw->data_78)->attitude[10];
-			vp.zv.w = ((PHYSICS_CUBE *)raw->data_78)->attitude[11];
+			vp.xv.y = ((PHYSICS_CUBE *)raw->physics_object)->attitude[1];
+			vp.xv.z = ((PHYSICS_CUBE *)raw->physics_object)->attitude[2];
+			vp.xv.w = ((PHYSICS_CUBE *)raw->physics_object)->attitude[3];
+			vp.yv.x = ((PHYSICS_CUBE *)raw->physics_object)->attitude[4];
+			vp.yv.y = ((PHYSICS_CUBE *)raw->physics_object)->attitude[5];
+			vp.yv.z = ((PHYSICS_CUBE *)raw->physics_object)->attitude[6];
+			vp.yv.w = ((PHYSICS_CUBE *)raw->physics_object)->attitude[7];
+			vp.zv.x = ((PHYSICS_CUBE *)raw->physics_object)->attitude[8];
+			vp.zv.y = ((PHYSICS_CUBE *)raw->physics_object)->attitude[9];
+			vp.zv.z = ((PHYSICS_CUBE *)raw->physics_object)->attitude[10];
+			vp.zv.w = ((PHYSICS_CUBE *)raw->physics_object)->attitude[11];
 			vp.position.x = pos.x;
 			vp.position.y = pos.y;
 			vp.position.z = pos.z;
 			vp.position.w = 1.0f;
 			copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &vp);
-			((OBSTACLE_ENTITY *)en->data)->viewpoint.position = *((PHYSICS_CUBE *)raw->data_78)->position;
-			((OBSTACLE_ENTITY *)en->data)->velocity = *((PHYSICS_CUBE *)raw->data_78)->velocity;
+			((OBSTACLE_ENTITY *)en->data)->viewpoint.position = *((PHYSICS_CUBE *)raw->physics_object)->position;
+			((OBSTACLE_ENTITY *)en->data)->velocity = *((PHYSICS_CUBE *)raw->physics_object)->velocity;
 			object->total_interpolant = ((OBSTACLE_ENTITY *)en->data)->total_interpolant;
 			object->interpolant = ((OBSTACLE_ENTITY *)en->data)->interpolant;
-			object->vertex = ((OBSTACLE_ENTITY *)en->data)->data_12;
+			object->vertex = ((OBSTACLE_ENTITY *)en->data)->current_vertex;
 		}
 		if (update_timer <= 0)
 		{
@@ -140,11 +140,11 @@ static void update_obstacle_entity_fn(ENTITY *en)
 			unsigned char flag;
 
 			update_timer = 5.0f;
-			cube = (PHYSICS_CUBE *)raw->data_78;
-			if (cube && cube->data_18 * 10.0f / raw->data_b4 < 2.75f)
+			cube = (PHYSICS_CUBE *)raw->physics_object;
+			if (cube && cube->data_18 * 10.0f / raw->nearest_sqr_range < 2.75f)
 				release_physics_cube(cube);
-			flag = ((OBSTACLE_ENTITY *)en->data)->data_a8_2;
-			if (flag || raw->data_78)
+			flag = ((OBSTACLE_ENTITY *)en->data)->collided;
+			if (flag || raw->physics_object)
 			{
 				int valid_to_reset = 1;
 				ENTITY *session = get_session_entity();
@@ -177,13 +177,13 @@ static void update_obstacle_entity_fn(ENTITY *en)
 				{
 					if (raw->resettable)
 					{
-						((OBSTACLE_ENTITY *)en->data)->data_a8_2 = 0;
+						((OBSTACLE_ENTITY *)en->data)->collided = 0;
 						reset_track_moveable_object(track_object);
 						copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &track_object->instance->vp);
 						copy_matrix(&attitude, &((OBSTACLE_ENTITY *)en->data)->start_viewpoint);
 						copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &attitude);
-						if (((OBSTACLE_ENTITY *)en->data)->data_78)
-							release_physics_cube((PHYSICS_CUBE *)raw->data_78);
+						if (((OBSTACLE_ENTITY *)en->data)->physics_object)
+							release_physics_cube((PHYSICS_CUBE *)raw->physics_object);
 					}
 					else
 					{
@@ -221,11 +221,11 @@ static void update_obstacle_entity_fn(ENTITY *en)
 						else
 							hide = 0;
 						release_obstacle_physics_cube(en, 1, hide);
-						released = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->data_78;
+						released = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->physics_object;
 						if (released)
 						{
 							release_physics_cube(released);
-							((OBSTACLE_ENTITY *)en->data)->data_78 = 0;
+							((OBSTACLE_ENTITY *)en->data)->physics_object = 0;
 						}
 					}
 				}
@@ -242,11 +242,11 @@ void release_obstacle_physics_cube(ENTITY *en, int a, int b)
 	PHYSICS_CUBE *cube;
 
 	if (a)
-		((OBSTACLE_ENTITY *)en->data)->data_a8_0 = 0;
+		((OBSTACLE_ENTITY *)en->data)->active = 0;
 	object = (OBSTACLE_OBJECT *)((OBSTACLE_ENTITY *)en->data)->object;
 	if (b)
 		object->data_70_0 = 0;
-	cube = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->data_78;
+	cube = (PHYSICS_CUBE *)((OBSTACLE_ENTITY *)en->data)->physics_object;
 	((OBSTACLE_ENTITY *)en->data)->update_timer = 0;
 	if (cube)
 	{

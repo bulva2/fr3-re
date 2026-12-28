@@ -193,13 +193,13 @@ void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int instan
 			initialise_director_active_camera(director, camera, data);
 			if (instant == 1)
 			{
-				((DIRECTOR_ENTITY *)director->data)->data_50 = 1.0f;
-				((DIRECTOR_ENTITY *)director->data)->data_4c = 1;
+				((DIRECTOR_ENTITY *)director->data)->motion_blur_value = 1.0f;
+				((DIRECTOR_ENTITY *)director->data)->motion_blur = 1;
 			}
 			else
 			{
 				start_director_camera_transition(director);
-				((DIRECTOR_ENTITY *)director->data)->data_4c = 0;
+				((DIRECTOR_ENTITY *)director->data)->motion_blur = 0;
 			}
 		}
 	}
@@ -208,7 +208,7 @@ void set_active_camera_for_director(ENTITY *director, ENTITY *camera, int instan
 // FUNCTION: 0x4e5ff0
 void activate_director_secondary_camera(ENTITY *director, ENTITY *camera)
 {
-	int id = ((CAMERA_ENTITY *)camera->data)->data_b0;
+	int id = ((CAMERA_ENTITY *)camera->data)->secondary_group;
 	ENTITY *new_camera = get_next_director_camera_in_groups(director, 0, &id, 1);
 
 	if (new_camera)

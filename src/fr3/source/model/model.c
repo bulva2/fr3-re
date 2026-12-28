@@ -1462,9 +1462,9 @@ void model_input_system(CAR_MODEL *car_model, REPLAY_PLAYER *inputs, float *acce
 		*hand_brake = 0.0f;
 	*hand_brake = CLAMP(*hand_brake, 0.0f, 1.0f);
 	if (*brake > 0.0f || *hand_brake > 0.0f)
-		CAR_DATA(car_model)->data_20c[4] = 1;
+		CAR_DATA(car_model)->brake_lights_on = 1;
 	else
-		CAR_DATA(car_model)->data_20c[4] = 0;
+		CAR_DATA(car_model)->brake_lights_on = 0;
 	if (CAR_DATA(car_model)->control_type == CONTROL_TYPE_PLAYER)
 	{
 		if (inputs->flags & 0x400)
@@ -3572,8 +3572,8 @@ void output_model_values_to_entity(CAR_MODEL *car_model)
 	copy_matrix(&CAR_DATA(car_model)->viewpoint, &car_model->physics->state->attitude[0]);
 	CAR_DATA(car_model)->viewpoint.position = car_model->physics->state->position[0];
 	CAR_DATA(car_model)->velocity = car_model->physics->state->velocity[0];
-	*(float *)CAR_DATA(car_model)->data_dc = car_model->flywheel_rpm;
-	*(float *)CAR_DATA(car_model)->data_e8 = car_model->wheel_heading;
+	CAR_DATA(car_model)->engine_rpm = car_model->flywheel_rpm;
+	CAR_DATA(car_model)->wheel_heading = car_model->wheel_heading;
 	speed = vector_xyz_dot_product_function(&car_model->physics->state->velocity[0], &car_model->physics->state->attitude[0].yv);
 	motion_vector.x = car_model->physics->state->attitude[0].yv.x * -speed + car_model->physics->state->velocity[0].x;
 	motion_vector.y = car_model->physics->state->attitude[0].yv.y * -speed + car_model->physics->state->velocity[0].y;

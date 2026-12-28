@@ -91,7 +91,7 @@ void initialise_duel_gameplay(void)
 		{
 			ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
 
-			duel_data.opponent_ids[duel_data.number_of_ai_cars] = ((DRIVER_ENTITY *)driver->data)->data_2c;
+			duel_data.opponent_ids[duel_data.number_of_ai_cars] = ((DRIVER_ENTITY *)driver->data)->participant_index;
 			duel_data.number_of_ai_cars++;
 		}
 		duel_data.cars[count] = car;

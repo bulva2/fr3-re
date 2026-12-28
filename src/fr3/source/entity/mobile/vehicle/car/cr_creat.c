@@ -278,19 +278,19 @@ void initialise_car_model_parts(ENTITY *car_en, object_3d_id_number database_id)
 	set_sub_object_visibility(database_id, instance, "HEADLIGHTS_OFF", !track_data->car_headlights_required);
 	for (loop = 0; loop < NUMBER_OF_WHEELS; loop++)
 		init_wheel_and_hub_sub_objects(database_id, loop, instance, &raw->data_284[loop]);
-	raw->data_318 = init_sub_object(database_id, instance, "SPOILER", &raw->data_20c[0], 1);
-	raw->data_31c = init_sub_object(database_id, instance, "BRAKE_LIGHTS_ON", &raw->data_20c[2], 0);
-	raw->data_320 = init_sub_object(database_id, instance, "BRAKE_LIGHTS_OFF", &raw->data_20c[3], 1);
-	raw->data_324 = init_sub_object(database_id, instance, "REVERSE_LIGHTS_ON", &raw->data_20c[5], 0);
-	raw->data_328 = init_sub_object(database_id, instance, "REVERSE_LIGHTS_OFF", &raw->data_20c[6], 1);
+	raw->data_318 = init_sub_object(database_id, instance, "SPOILER", &raw->spoiler_depth, 1);
+	raw->data_31c = init_sub_object(database_id, instance, "BRAKE_LIGHTS_ON", &raw->brake_lights_on_depth, 0);
+	raw->data_320 = init_sub_object(database_id, instance, "BRAKE_LIGHTS_OFF", &raw->brake_lights_off_depth, 1);
+	raw->data_324 = init_sub_object(database_id, instance, "REVERSE_LIGHTS_ON", &raw->reverse_lights_on_depth, 0);
+	raw->data_328 = init_sub_object(database_id, instance, "REVERSE_LIGHTS_OFF", &raw->reverse_lights_off_depth, 1);
 	for (loop = 0; loop < NUMBER_OF_EXHAUSTS; loop++)
 	{
 		char name[32];
 
 		safe_sprintf(name, sizeof(name), "LEFT_EXHAUST_%d", loop + 1);
-		raw->data_32c[loop] = init_sub_object(database_id, instance, name, &raw->data_213[loop], 0);
+		raw->data_32c[loop] = init_sub_object(database_id, instance, name, &raw->left_exhaust_flash_depth[loop], 0);
 		safe_sprintf(name, sizeof(name), "RIGHT_EXHAUST_%d", loop + 1);
-		raw->data_33c[loop] = init_sub_object(database_id, instance, name, &raw->data_217[loop], 0);
+		raw->data_33c[loop] = init_sub_object(database_id, instance, name, &raw->right_exhaust_flash_depth[loop], 0);
 	}
 	raw->data_310 = create_particle_emitter("Boost Emitter", 2);
 	id = get_object_3d_locator_id_from_name(instance->scene_id, "EXHAUST");
@@ -347,7 +347,7 @@ void calculate_player_cars_average_performance(void)
 		for (car_en = fn_get_entity_first_child[get_session_entity()->type][LIST_TYPE_SESSION_CAR](get_session_entity(), LIST_TYPE_SESSION_CAR); car_en; car_en = fn_get_entity_child_succ[car_en->type][LIST_TYPE_SESSION_CAR](car_en, LIST_TYPE_SESSION_CAR))
 		{
 			if (((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_1 || ((CAR_ENTITY *)car_en->data)->control_type == CAR_CONTROL_TYPE_2)
-				((CAR_ENTITY *)car_en->data)->data_f4 = (performance - ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->performance[4]) * 100.0f;
+				((CAR_ENTITY *)car_en->data)->catchup_biasing = (performance - ((DATABASE_CAR *)((CAR_ENTITY *)car_en->data)->data_208)->performance[4]) * 100.0f;
 		}
 	}
 }
@@ -487,11 +487,11 @@ void initialise_car_control(ENTITY *car_en, int player_index, int control_type)
 	}
 	initialise_boost_desire(car_en);
 	((CAR_ENTITY *)car_en->data)->control_type = control_type;
-	((CAR_ENTITY *)car_en->data)->data_fc = 0;
+	((CAR_ENTITY *)car_en->data)->accelerator_input = 0;
 	((CAR_ENTITY *)car_en->data)->number_of_laps = 1;
 	((CAR_ENTITY *)car_en->data)->maximum_deceleration = 5.0f;
-	((CAR_ENTITY *)car_en->data)->data_e0 = 0.0f;
-	((CAR_ENTITY *)car_en->data)->data_d8 = 100.0f;
+	((CAR_ENTITY *)car_en->data)->brake_input = 0.0f;
+	((CAR_ENTITY *)car_en->data)->max_speed = 100.0f;
 	((CAR_ENTITY *)car_en->data)->speed = 0.0f;
 }
 
@@ -605,7 +605,7 @@ void update_car_network_data(NETWORK_VARIABLE *variable)
 	raw->network_position_correction.w = raw->network_position_error.w;
 	time_length = time - previous_time;
 	raw->network_time_length = time_length;
-	raw->data_128 = 0;
+	raw->network_silence_time = 0;
 	integrate_car_model(control, &position, &velocity, &momentum, &angular_momentum, &rotation, 0.0f);
 	control->data_11 = data_2a;
 	control->rpm = rpm;

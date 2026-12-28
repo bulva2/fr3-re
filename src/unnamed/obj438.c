@@ -28,7 +28,7 @@ void insert_session_lap_times_into_highscores(ENTITY *session)
 			int b = get_driver_profile_high_score_name();
 			int a = *(int *)(data + 0x50);
 
-			insert_highscore_into_highscore_table(a, b, data_208->data_44, data_208->data_154, value);
+			insert_highscore_into_highscore_table(a, b, data_208->text_enum, data_208->car_group_type, value);
 		}
 	}
 }

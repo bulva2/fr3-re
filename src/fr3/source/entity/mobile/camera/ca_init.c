@@ -46,20 +46,20 @@ void initialise_camera_entity(ENTITY *en, int sub_type)
 
 	set_entity_list_no_parent_on_insert_flag(0);
 	raw = en->data;
-	memset(&raw->data_a8, 0, 0xcc);
+	memset(&raw->level, 0, 0xcc);
 	memset(&raw->sub_type, 0, 0x70);
 	insert_entity_into_parents_child_list(en, LIST_TYPE_DIRECTOR_CAMERA, raw->director_camera_link.parent, NULL);
 	insert_entity_into_parents_child_list(en, LIST_TYPE_UPDATE, update_entity[ENTITY_SUB_TYPE_UPDATE_CAMERA], NULL);
 	set_entity_list_no_parent_on_insert_flag(1);
 	((CAMERA_ENTITY *)en->data)->sub_type = sub_type;
-	((CAMERA_ENTITY *)en->data)->data_ac = 0;
-	((CAMERA_ENTITY *)en->data)->data_b0 = 0;
-	((CAMERA_ENTITY *)en->data)->data_b4 = NULL;
+	((CAMERA_ENTITY *)en->data)->group = 0;
+	((CAMERA_ENTITY *)en->data)->secondary_group = 0;
+	((CAMERA_ENTITY *)en->data)->free_look = NULL;
 	((CAMERA_ENTITY *)en->data)->camera_data = NULL;
 	((CAMERA_ENTITY *)en->data)->field_of_view = 0.0f;
 	((CAMERA_ENTITY *)en->data)->subject_visible = 1;
-	((CAMERA_ENTITY *)en->data)->data_c0 = 1;
-	((CAMERA_ENTITY *)en->data)->data_c4 = 1;
+	((CAMERA_ENTITY *)en->data)->initialise_base_attributes = 1;
+	((CAMERA_ENTITY *)en->data)->initialise_specific_attributes = 1;
 	((CAMERA_ENTITY *)en->data)->data_c8 = 0;
 	((CAMERA_ENTITY *)en->data)->data_bc = 2;
 	initialise_camera_times(en);
@@ -72,8 +72,8 @@ void initialise_camera_entity(ENTITY *en, int sub_type)
 // FUNCTION: 0x4d2e10
 void initialise_camera_times(ENTITY *en)
 {
-	((CAMERA_ENTITY *)en->data)->data_d4 = 0.0f;
-	((CAMERA_ENTITY *)en->data)->data_d0 = 0.0f;
+	((CAMERA_ENTITY *)en->data)->current_time = 0.0f;
+	((CAMERA_ENTITY *)en->data)->time_length = 0.0f;
 }
 
 // FUNCTION: 0x4d2e30
@@ -106,7 +106,7 @@ void initialise_camera_shake(ENTITY *en)
 	CAMERA_SHAKE *shake = ((CAMERA_ENTITY *)en->data)->shake;
 
 	shake->time = 0.0f;
-	shake->data_c = 1.0f;
+	shake->speed = 1.0f;
 	shake->target.x = 0.0f;
 	shake->target.y = 0.0f;
 	shake->target.z = 0.0f;
@@ -181,11 +181,11 @@ void deinitialise_camera_entity(ENTITY *en)
 	void *memory;
 
 	free_camera_data(en);
-	memory = ((CAMERA_ENTITY *)en->data)->data_b4;
+	memory = ((CAMERA_ENTITY *)en->data)->free_look;
 	if (memory)
 	{
 		safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), memory);
-		((CAMERA_ENTITY *)en->data)->data_b4 = NULL;
+		((CAMERA_ENTITY *)en->data)->free_look = NULL;
 	}
 	memory = ((CAMERA_ENTITY *)en->data)->shake;
 	if (memory)
@@ -198,7 +198,7 @@ void deinitialise_camera_entity(ENTITY *en)
 // FUNCTION: 0x4d3110
 void create_camera_data(ENTITY *en)
 {
-	((CAMERA_ENTITY *)en->data)->data_e8 = NULL;
+	((CAMERA_ENTITY *)en->data)->focus_timer = NULL;
 	switch (((CAMERA_ENTITY *)en->data)->sub_type)
 	{
 		case 2:
@@ -223,7 +223,7 @@ void create_camera_data_e4(ENTITY *en)
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(CAMERA_MEMORY_POOL), 1 * sizeof(float), 0);
 
 	data[0] = 0.0f;
-	((CAMERA_ENTITY *)en->data)->data_e4 = data;
+	((CAMERA_ENTITY *)en->data)->transition = data;
 }
 
 // FUNCTION: 0x4d3180
@@ -235,7 +235,7 @@ void create_camera_data_e8(ENTITY *en)
 	data[1] = 0.0f;
 	data[2] = 0.0f;
 	data[3] = 0.0f;
-	((CAMERA_ENTITY *)en->data)->data_e8 = (void *)data;
+	((CAMERA_ENTITY *)en->data)->focus_timer = (void *)data;
 }
 
 // FUNCTION: 0x4d31d0
@@ -248,7 +248,7 @@ void create_camera_data_ec(ENTITY *en)
 	data[3] = 0.0f;
 	data[4] = 0.0f;
 	data[0] = 1.0f;
-	((CAMERA_ENTITY *)en->data)->data_ec = data;
+	((CAMERA_ENTITY *)en->data)->blend = data;
 }
 
 // FUNCTION: 0x4d3220
@@ -256,7 +256,7 @@ void create_camera_data_f0(ENTITY *en)
 {
 	float *data = safe_malloc_aligned_memory(get_game_memory_pool(CAMERA_MEMORY_POOL), 1 * sizeof(float), 0);
 
-	((CAMERA_ENTITY *)en->data)->data_f0 = data;
+	((CAMERA_ENTITY *)en->data)->xyz_control = data;
 	data[0] = 0.0f;
 }
 
@@ -284,35 +284,35 @@ void free_camera_data(ENTITY *en)
 // FUNCTION: 0x4d32d0
 void free_camera_data_e4(ENTITY *en)
 {
-	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->data_e4);
-	((CAMERA_ENTITY *)en->data)->data_e4 = NULL;
+	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->transition);
+	((CAMERA_ENTITY *)en->data)->transition = NULL;
 }
 
 // FUNCTION: 0x4d3300
 void free_camera_data_e8(ENTITY *en)
 {
-	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->data_e8);
-	((CAMERA_ENTITY *)en->data)->data_e8 = NULL;
+	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->focus_timer);
+	((CAMERA_ENTITY *)en->data)->focus_timer = NULL;
 }
 
 // FUNCTION: 0x4d3330
 void free_camera_data_ec(ENTITY *en)
 {
-	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->data_ec);
-	((CAMERA_ENTITY *)en->data)->data_ec = NULL;
+	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->blend);
+	((CAMERA_ENTITY *)en->data)->blend = NULL;
 }
 
 // FUNCTION: 0x4d3360
 void free_camera_data_f0(ENTITY *en)
 {
-	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->data_f0);
-	((CAMERA_ENTITY *)en->data)->data_f0 = NULL;
+	safe_free(get_game_memory_pool(CAMERA_MEMORY_POOL), ((CAMERA_ENTITY *)en->data)->xyz_control);
+	((CAMERA_ENTITY *)en->data)->xyz_control = NULL;
 }
 
 // FUNCTION: 0x4d3390
 void reinitialise_camera_entity(ENTITY *en, int store_group)
 {
-	((CAMERA_ENTITY *)en->data)->data_d4 = 0.0f;
+	((CAMERA_ENTITY *)en->data)->current_time = 0.0f;
 	reinitialise_mounting_entity(fn_get_entity_first_child[en->type][LIST_TYPE_CAMERA_MOUNTING](en, LIST_TYPE_CAMERA_MOUNTING));
 	initialise_camera_position(en);
 	if (store_group == 1)
@@ -335,7 +335,7 @@ void initialise_camera_position(ENTITY *en)
 
 		((CAMERA_ENTITY *)en->data)->viewpoint.position = position;
 	}
-	((CAMERA_ENTITY *)en->data)->data_114 = get_camera_focus_position(en);
+	((CAMERA_ENTITY *)en->data)->focus = get_camera_focus_position(en);
 	shake = ((CAMERA_ENTITY *)en->data)->shake;
 	if (shake)
 		initialise_camera_shake(en);
@@ -388,7 +388,7 @@ void initialise_camera_data(ENTITY *en)
 // FUNCTION: 0x4d3590
 void initialise_camera_data_ec(ENTITY *en)
 {
-	float *data = ((CAMERA_ENTITY *)en->data)->data_ec;
+	float *data = ((CAMERA_ENTITY *)en->data)->blend;
 
 	data[1] = 0.0f;
 	data[2] = 0.0f;
@@ -401,7 +401,7 @@ void initialise_camera_data_ec(ENTITY *en)
 // FUNCTION: 0x4d35d0
 void initialise_camera_data_f0(ENTITY *en)
 {
-	int camera_group = ((CAMERA_ENTITY *)en->data)->data_ac;
+	int camera_group = ((CAMERA_ENTITY *)en->data)->group;
 
 	if (camera_group == 15)
 	{
@@ -414,7 +414,7 @@ void initialise_camera_data_f0(ENTITY *en)
 			VECTOR velocity = ((CAR_ENTITY *)subject->data)->velocity;
 
 			((CAMERA_ENTITY *)en->data)->velocity = velocity;
-			((CAMERA_ENTITY *)en->data)->data_114 = get_camera_focus_position(en);
+			((CAMERA_ENTITY *)en->data)->focus = get_camera_focus_position(en);
 		}
 	}
 }
@@ -427,7 +427,7 @@ void initialise_camera_data_e4(ENTITY *en)
 // FUNCTION: 0x4d3690
 void initialise_camera_data_e8(ENTITY *en)
 {
-	int *data = ((CAMERA_ENTITY *)en->data)->data_e8;
+	int *data = ((CAMERA_ENTITY *)en->data)->focus_timer;
 
 	data[2] = 0;
 	data[0] = 3;
@@ -437,7 +437,7 @@ void initialise_camera_data_e8(ENTITY *en)
 void store_camera_group(ENTITY *en)
 {
 	ENTITY *director = fn_get_entity_parent[en->type][LIST_TYPE_DIRECTOR_CAMERA](en, LIST_TYPE_DIRECTOR_CAMERA);
-	int camera_group = ((CAMERA_ENTITY *)en->data)->data_ac;
+	int camera_group = ((CAMERA_ENTITY *)en->data)->group;
 	int player_index = ((DIRECTOR_ENTITY *)director->data)->player_index;
 
 	if (camera_group == 2)

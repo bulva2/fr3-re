@@ -14,9 +14,9 @@
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 
 /* How much a computer driver wants to use a boost: it does at 1. */
-#define BOOST_DESIRE(car_en) (*(float *)((CAR_ENTITY *)(car_en)->data)->data_200)
+#define BOOST_DESIRE(car_en) (((CAR_ENTITY *)(car_en)->data)->boost_desire)
 
-#define CAR_WIDTH(car_en) (((CAR_BODY_DATA *)((CAR_ENTITY *)(car_en)->data)->data_208->data_194)->width)
+#define CAR_WIDTH(car_en) (((CAR_BODY_DATA *)((CAR_ENTITY *)(car_en)->data)->data_208->body)->width)
 
 /* The track being raced on; known members only. */
 typedef struct

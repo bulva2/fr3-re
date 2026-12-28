@@ -49,6 +49,6 @@ void initialise_ai_action(AI_ACTION *action)
 	ENTITY *session = get_session_entity();
 
 	memset(action, 0, sizeof(AI_ACTION));
-	action->speed_limit = ((SESSION_ENTITY *)session->data)->data_64;
+	action->speed_limit = ((SESSION_ENTITY *)session->data)->speed_limit;
 	action->radius_modifier = 1.0f;
 }

@@ -94,7 +94,7 @@ void endc_screen_notify_function(UI_OBJECT *obj, int arg)
 		for (i = 0; i < count; i++)
 		{
 			ENTITY *driver = fn_get_entity_parent[car->type][LIST_TYPE_CAR](car, LIST_TYPE_CAR);
-			int position = get_competition_table_position(((DRIVER_ENTITY *)driver->data)->data_2c);
+			int position = get_competition_table_position(((DRIVER_ENTITY *)driver->data)->participant_index);
 
 			if (!((DRIVER_ENTITY *)driver->data)->player_index)
 			{

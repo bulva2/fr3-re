@@ -702,7 +702,7 @@ void process_network_race_server_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0)->active)
 					{
 						disable_network_car(car);
-						*(float *)&((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->data_128 = 2.0f;
+						((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->network_silence_time = 2.0f;
 					}
 					else
 						enable_network_car(car);
@@ -789,7 +789,7 @@ void process_network_race_client_message(NETWORK_MACHINE *machine, NETWORK_BUFFE
 					if ((*(PHYSICS_CUBE **)((CAR_ENTITY *)car->data)->data_c0)->active)
 					{
 						disable_network_car(car);
-						*(float *)&((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->data_128 = 2.0f;
+						((CAR_ENTITY *)((ENTITY *)race_machine->x4c)->data)->network_silence_time = 2.0f;
 					}
 					else
 						enable_network_car(car);

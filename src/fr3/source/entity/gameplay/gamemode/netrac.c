@@ -133,7 +133,7 @@ void update_network_race_server(void)
 		if (network_race.time_left == 0.0f)
 		{
 			ENTITY *session = get_session_entity();
-			int data_50 = ((SESSION_ENTITY *)session->data)->data_50;
+			int data_50 = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
 
 			if (data_50 && get_gameflow_gameflow_type() == 6)
 			{

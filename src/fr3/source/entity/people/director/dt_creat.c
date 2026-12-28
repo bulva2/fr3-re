@@ -49,10 +49,10 @@ ENTITY *create_director_entity(int player_index)
 	create_application_render_target(0, 1);
 	{
 		SESSION_ENTITY *data = session->data;
-		int count = data->data_48;
+		int count = data->number_of_directors;
 
 		count++;
-		data->data_48 = count;
+		data->number_of_directors = count;
 	}
 	return en;
 }

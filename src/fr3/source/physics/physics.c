@@ -1066,7 +1066,7 @@ void update_physics_pre_stage(int iteration)
 				copy_matrix(&attitude, &rb->simple_body_data->attitude);
 				VECTOR_COPY(velocity, rb->simple_body_data->velocity_cm);
 				VECTOR_COPY(angular_velocity, rb->simple_body_data->angular_velocity);
-				((OBSTACLE_ENTITY *)rb->en->data)->data_b4 = MAX_FLOAT;
+				((OBSTACLE_ENTITY *)rb->en->data)->nearest_sqr_range = MAX_FLOAT;
 			}
 			physics_data = PHYSICS_DATA_PTR(rb->id);
 			physics_data->data_2c8 = 0;

@@ -39,10 +39,10 @@ void destroy_director_entity_fn(ENTITY *en)
 
 	{
 		SESSION_ENTITY *session = get_session_entity()->data;
-		int count = session->data_48;
+		int count = session->number_of_directors;
 
 		count--;
-		session->data_48 = count;
+		session->number_of_directors = count;
 	}
 	destroy_sound_listener(get_game_memory_pool(0x22), data->listener);
 	for (loop = 0; loop < 2; loop++)

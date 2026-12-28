@@ -66,7 +66,7 @@ void file_screen_notify_function(UI_OBJECT *obj, int arg)
 	int paused = 0;
 
 	if (session)
-		paused = ((SESSION_ENTITY *)session->data)->data_50;
+		paused = ((SESSION_ENTITY *)session->data)->ingame_paused_flag;
 	if (fn_get_ui_object_drawable[obj->type](obj))
 	{
 		int start = 1;

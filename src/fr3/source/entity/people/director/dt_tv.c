@@ -35,14 +35,14 @@ void set_director_tv_mode(ENTITY *director, int choose_camera, int choose_subjec
 		int subject_chosen;
 
 		get_session_entity();
-		subject_chosen = ((DIRECTOR_ENTITY *)director->data)->data_f4;
+		subject_chosen = ((DIRECTOR_ENTITY *)director->data)->tv_choose_subject;
 		if (subject_chosen == 1 && !choose_subject)
 			initialise_director_subject(director);
-		((DIRECTOR_ENTITY *)director->data)->data_f0 = choose_camera;
-		((DIRECTOR_ENTITY *)director->data)->data_f4 = choose_subject;
-		((DIRECTOR_ENTITY *)director->data)->data_ec = 0;
-		((DIRECTOR_ENTITY *)director->data)->data_44 = choose_camera;
-		((DIRECTOR_ENTITY *)director->data)->data_48 = choose_camera;
+		((DIRECTOR_ENTITY *)director->data)->tv_choose_camera = choose_camera;
+		((DIRECTOR_ENTITY *)director->data)->tv_choose_subject = choose_subject;
+		((DIRECTOR_ENTITY *)director->data)->tv_camera_chosen = 0;
+		((DIRECTOR_ENTITY *)director->data)->depth_of_field = choose_camera;
+		((DIRECTOR_ENTITY *)director->data)->heat_haze = choose_camera;
 	}
 }
 
@@ -50,8 +50,8 @@ void set_director_tv_mode(ENTITY *director, int choose_camera, int choose_subjec
 void update_director_tv_mode(ENTITY *director)
 {
 	DIRECTOR_ENTITY *raw = director->data;
-	int choose_subject = raw->data_f4;
-	int choose_camera = raw->data_f0;
+	int choose_subject = raw->tv_choose_subject;
+	int choose_camera = raw->tv_choose_camera;
 
 	if (choose_camera == 1)
 		set_director_tv_camera_from_coverage_zone(director);
@@ -98,10 +98,10 @@ ENTITY *find_director_car_camera(ENTITY *director, char *name)
 // FUNCTION: 0x4e54b0
 void set_director_tv_camera_from_coverage_zone(ENTITY *director)
 {
-	int choose_subject = ((DIRECTOR_ENTITY *)director->data)->data_f4;
+	int choose_subject = ((DIRECTOR_ENTITY *)director->data)->tv_choose_subject;
 	ENTITY *active_camera = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_CAMERA_ACTIVE](director, LIST_TYPE_DIRECTOR_CAMERA_ACTIVE);
-	float active_time = ((CAMERA_ENTITY *)active_camera->data)->data_d4;
-	int camera_chosen = ((DIRECTOR_ENTITY *)director->data)->data_ec;
+	float active_time = ((CAMERA_ENTITY *)active_camera->data)->current_time;
+	int camera_chosen = ((DIRECTOR_ENTITY *)director->data)->tv_camera_chosen;
 
 	if (active_time > 2.0f || !camera_chosen)
 	{
@@ -114,7 +114,7 @@ void set_director_tv_camera_from_coverage_zone(ENTITY *director)
 		camera = choose_director_coverage_camera(director, subject);
 		if (camera)
 		{
-			((DIRECTOR_ENTITY *)director->data)->data_ec = 1;
+			((DIRECTOR_ENTITY *)director->data)->tv_camera_chosen = 1;
 			set_active_camera_for_director(director, camera, 0, 0);
 		}
 	}
@@ -160,7 +160,7 @@ int get_director_coverage_cameras(ENTITY *director, float interpolant, ENTITY **
 
 	while (camera)
 	{
-		int type = ((CAMERA_ENTITY *)camera->data)->data_ac;
+		int type = ((CAMERA_ENTITY *)camera->data)->group;
 
 		if (type == 14 || type == 15)
 		{
@@ -185,7 +185,7 @@ int get_director_coverage_cameras(ENTITY *director, float interpolant, ENTITY **
 void set_director_tv_camera_subject(ENTITY *director)
 {
 	ENTITY *subject = fn_get_entity_first_child[director->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](director, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
-	float time = ((DIRECTOR_ENTITY *)director->data)->data_88;
+	float time = ((DIRECTOR_ENTITY *)director->data)->subject_time;
 
 	if (time > 7.0f)
 	{
@@ -193,7 +193,7 @@ void set_director_tv_camera_subject(ENTITY *director)
 
 		if (car != subject)
 		{
-			int choose_camera = ((DIRECTOR_ENTITY *)director->data)->data_f0;
+			int choose_camera = ((DIRECTOR_ENTITY *)director->data)->tv_choose_camera;
 
 			if (choose_camera == 1)
 			{
@@ -218,7 +218,7 @@ ENTITY *get_most_interesting_car(ENTITY *director)
 
 	while (car)
 	{
-		int interest = ((DIRECTOR_ENTITY *)director->data)->data_ac[((CAR_ENTITY *)car->data)->data_1f8];
+		int interest = ((DIRECTOR_ENTITY *)director->data)->behaviour_interest[((CAR_ENTITY *)car->data)->data_1f8];
 
 		if (interest > highest_interest)
 		{

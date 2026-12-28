@@ -911,7 +911,7 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 	perceptions->obstacle = NULL;
 	car_interpolant = CAR_DATA(car_en)->interpolant;
 	current_vertex = CAR_DATA(car_en)->current_vertex;
-	car_current_gap = ((DRIVER_ENTITY *)driver_en->data)->data_38;
+	car_current_gap = ((DRIVER_ENTITY *)driver_en->data)->chosen_gap;
 	gap_index = 0;
 	gap_available = 0;
 	calculate_gaps_ahead(car_en, perceptions, gaps, 0, &num_gaps, &num_gap_vertices);
@@ -971,7 +971,7 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 					gap1 = gaps[target_gap_index];
 					gap2 = gaps[target_gap_index + 1];
 				}
-				((DRIVER_ENTITY *)driver_en->data)->data_38 = target_gap_index;
+				((DRIVER_ENTITY *)driver_en->data)->chosen_gap = target_gap_index;
 				perceptions->gap_target_offset_from_centre_line = gap_centre;
 				if (gap_width > width)
 					perceptions->gap_target_offset_from_centre_line = SIGN(gap2 - gap1) * car_width * 0.5f + gap1;
@@ -993,7 +993,7 @@ int get_obstacle_and_best_gap_ahead(ENTITY *car_en, AI_PERCEPTION *perceptions)
 		perceptions->chosen_gap[0] = gaps[0];
 		perceptions->chosen_gap[1] = gaps[1];
 		perceptions->distance_to_travel_laterally = 0.0f;
-		((DRIVER_ENTITY *)driver_en->data)->data_38 = -1;
+		((DRIVER_ENTITY *)driver_en->data)->chosen_gap = -1;
 	}
 	perceptions->gap_available = gap_available;
 	return return_value;

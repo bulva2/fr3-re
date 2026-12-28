@@ -141,7 +141,7 @@ void initialise_obstacle_entities(void)
 			((OBSTACLE_ENTITY *)en->data)->track_object = &object_list[loop];
 			vertex = calc_current_vertex(interpolant, 0);
 			((OBSTACLE_ENTITY *)en->data)->interpolant = interpolant;
-			((OBSTACLE_ENTITY *)en->data)->data_12 = vertex;
+			((OBSTACLE_ENTITY *)en->data)->current_vertex = vertex;
 			((OBSTACLE_ENTITY *)en->data)->start_interpolant = interpolant;
 			((OBSTACLE_ENTITY *)en->data)->offset = 0.0f;
 			copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &object_list[loop].instance->vp);
@@ -184,7 +184,7 @@ void reset_obstacle_entities(void)
 				copy_matrix(&((OBSTACLE_ENTITY *)en->data)->viewpoint, &viewpoint);
 			}
 			((INSTANCE_3D *)((OBSTACLE_ENTITY *)en->data)->object)->visible = 1;
-			((OBSTACLE_ENTITY *)en->data)->data_a8_2 = 0;
+			((OBSTACLE_ENTITY *)en->data)->collided = 0;
 		}
 	}
 }
