@@ -45,7 +45,7 @@ extern void end_2d_rendering(void);
 
 void full_movie_events(void);
 
-int data_58f644 = 0;
+int movie_streaming_disabled = 0;
 int movie_streaming_in_progress = 0;
 int movie_stream_paused = 0;
 int (*movie_stream_callback)(void) = 0;
@@ -57,7 +57,7 @@ void start_movie_stream(char *filename)
 {
 	char movie_filename[128];
 
-	if (data_58f644)
+	if (movie_streaming_disabled)
 		return;
 	if (queued_files_activity)
 #line 75 "\modules5\mpeg\pc\mpegsimp.c"

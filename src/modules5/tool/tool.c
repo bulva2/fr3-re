@@ -82,7 +82,7 @@ void (*tool_mouse_move_function)(int x, int y, int keys) = 0;
 void (*tool_mouse_button_function)(int x, int y, int left_down, int right_down, int left_up, int right_up, int control,
 	int shift) = 0;
 void (*tool_mouse_wheel_function)(int keys) = 0;
-void *data_5909b8 = 0;
+void *tool_unread_pointer = 0;
 
 TOOL_TAB tool_tabs[MAX_TOOL_TABS];
 MEMORY_POOL tool_memory_pool;
@@ -625,7 +625,7 @@ void set_tool_combo_box_selection(HWND window, int selection)
 // FUNCTION: 0x490790
 void set_tool_unread_pointer(void *x)
 {
-	data_5909b8 = x;
+	tool_unread_pointer = x;
 }
 
 // FUNCTION: 0x4907a0

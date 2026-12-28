@@ -13,6 +13,7 @@
 #include <gp_misc.h>
 #include <linklist.h>
 #include <matrix.h>
+#include <netgame.h>
 #include <random.h>
 #include <trackdb.h>
 #include <vector.h>
@@ -35,7 +36,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define SIGN(x) ((x) >= 0 ? 1.0f : -1.0f)
-#define RANDOM_NUMBER() (((data_5925ec = data_5925ec * 1103515245 + 12345) >> 16) & 0x7fff)
+#define RANDOM_NUMBER() (((game_random_number_seed = game_random_number_seed * 1103515245 + 12345) >> 16) & 0x7fff)
 #define VECTOR_COPY(a, b) (a).x = (b).x, (a).y = (b).y, (a).z = (b).z, (a).w = (b).w
 #define VECTOR_SET(v, x_value, y_value, z_value, w_value) (v).x = (x_value), (v).y = (y_value), (v).z = (z_value), (v).w = (w_value)
 #define VECTOR_NEGATE(v) (v).x = -(v).x, (v).y = -(v).y, (v).z = -(v).z, (v).w = -(v).w
@@ -195,9 +196,9 @@ void start_car_collision_vibration(RIGID_BODY *other_rb, RIGID_BODY *rb, float f
 
 float physics_look_ahead_time = 0.125f;
 float number_of_terrain_checks = 0;
-float data_5948e4 = 0;
-float data_5948e8 = 0;
-float data_5948ec = 0;
+float maximum_number_of_terrain_checks = 0;
+float average_number_of_terrain_checks = 0;
+float number_of_terrain_check_frames = 0;
 int do_terrain_smoothing = 1;
 int do_surface_types = 1;
 /* how much of a collision's force and of its distance from the centre reaches a vehicle: x, y, z */
@@ -233,16 +234,16 @@ int cube_point_faces[NUMBER_OF_CUBE_POINTS][3] =
 float physics_coefficient_of_restitution1 = 0.05f;
 float physics_coefficient_of_restitution2 = 0.05f;
 
-int data_8f20b0[NUMBER_OF_SURFACE_TEXTURES];		/* the surface type of each texture */
+int texture_surface_types[NUMBER_OF_SURFACE_TEXTURES];		/* the surface type of each texture */
 
 // FUNCTION: 0x501aa0
 void initialise_physics_collision_system(void)
 {
 	reset_log_file("logfile\\friction.log");
 	number_of_terrain_checks = 0;
-	data_5948e4 = 0;
-	data_5948e8 = 0;
-	data_5948ec = 0;
+	maximum_number_of_terrain_checks = 0;
+	average_number_of_terrain_checks = 0;
+	number_of_terrain_check_frames = 0;
 }
 
 // FUNCTION: 0x501ad0
@@ -258,7 +259,7 @@ void initialise_ground_surface_types(void)
 	int loop;
 
 	for (loop = 0; loop < NUMBER_OF_SURFACE_TEXTURES; loop++)
-		data_8f20b0[loop] = surface->type;
+		texture_surface_types[loop] = surface->type;
 	if (do_surface_types)
 	{
 		int number_of_surfaces = get_number_of_track_surfaces();
@@ -267,7 +268,7 @@ void initialise_ground_surface_types(void)
 		{
 			TEXTURE_SURFACE *texture_surface = get_database_track_texture_surface_data(loop);
 
-			data_8f20b0[texture_surface->id] = get_database_track_surface_info_data(texture_surface->type)->type;
+			texture_surface_types[texture_surface->id] = get_database_track_surface_info_data(texture_surface->type)->type;
 		}
 	}
 }
@@ -1914,7 +1915,7 @@ void calculate_terrain_elevation(RIGID_BODY *rb, COLLISION_POINT *collision_poin
 			int new_surface_type;
 
 			texture_index = ((OBJECT_3D_ID *)&texture_id)->number;
-			new_surface_type = data_8f20b0[texture_index];
+			new_surface_type = texture_surface_types[texture_index];
 			if (collision_point->surface_type != new_surface_type)
 			{
 				collision_point->on_surface_timer = 0;
@@ -2340,7 +2341,7 @@ void start_car_vibration(RIGID_BODY *rb)
 			CAR_STATE *rb_data = RB_DATA_PTR(rb->id);
 			int player_id = gameplay_get_car_player_id(rb->en);
 
-			if (!rb_data->collision_timer && player_id >= 0 && player_id < data_582ab0)
+			if (!rb_data->collision_timer && player_id >= 0 && player_id < maximum_local_players)
 			{
 				start_vibration(player_id, 10, 0);
 				rb_data->collision_timer = 0.5f;

@@ -127,7 +127,7 @@ extern float fog_minimum;
 extern VECTOR vertex_shader_constants[];
 extern VECTOR ambient_3d_light[];				/* a LIGHT_3D_SOURCE (3dlight.c): direction, position, colour */
 extern OBJECT_3D_LIGHT *current_3d_lights;
-extern float data_58f68c[256];
+extern float reflection_blend_table[256];
 extern float object_3d_fade;
 
 void set_object_3d_scene_lights(void);
@@ -166,10 +166,10 @@ void *current_object_3d_translucent_surfaces;
 TEXTURE *current_object_3d_reflection_texture;
 OBJECT_3D_SURFACE *current_object_3d_surface;
 
-int data_58fad4 = 1;
-int data_58fad8 = 0;
-int data_58fadc = 2;
-float data_58fae0 = 1.0f;
+int object_3d_specular_enabled = 1;
+int object_3d_unread_flag_d = 0;
+int object_3d_cull_mode = 2;
+float object_3d_unread_half_size = 1.0f;
 
 OBJECT_3D_ID object_3d_geometry_id;
 VIEWPOINT *current_object_3d_vp_ptr;
@@ -451,7 +451,7 @@ void set_object_3d_projection_matrices(int perspective)
 	else
 	{
 		float depth = 10.0f / (yonder - hither);
-		float scale = 1.0f / data_58fae0;
+		float scale = 1.0f / object_3d_unread_half_size;
 
 		projection.xv.x = scale;
 		projection.xv.y = 0.0f;
@@ -575,7 +575,7 @@ void set_shader_colour_constants(void)
 void set_shader_reflection_constants(void)
 {
 	float reflection = current_object_3d_reflection_strength.r / 255.0f * (current_object_3d_surface_translucency * object_3d_fade);
-	float blend = data_58f68c[current_object_3d_reflection_strength.a];
+	float blend = reflection_blend_table[current_object_3d_reflection_strength.a];
 
 	reflection *= object_3d_environment_light.ambient.w;
 	vertex_shader_constants[SHADER_CONSTANTS_REFLECTION].x = current_object_3d_surface_specular_colour.a * 1.5f;
@@ -606,7 +606,7 @@ void set_d3d_reflection_material(void)
 	emissive.b = 0;
 	emissive.a = 255;
 	set_d3d_material(colour, emissive);
-	blend = data_58f68c[current_object_3d_reflection_strength.a];
+	blend = reflection_blend_table[current_object_3d_reflection_strength.a];
 	if (blend > 0.25f)
 	{
 		object_3d_environment_light.ambient.x = 1.0f;
@@ -746,14 +746,14 @@ void set_shader_bone_constants(OBJECT_3D_DATABASE *database)
 // FUNCTION: 0x441e90
 void set_object_3d_cull_mode(int mode)
 {
-	data_58fadc = mode;
+	object_3d_cull_mode = mode;
 }
 
 // FUNCTION: 0x441ea0
 void set_object_3d_culling_reversed(int enabled)
 {
 	if (enabled)
-		set_d3d_render_state_without_flush(22, data_58fadc);
+		set_d3d_render_state_without_flush(22, object_3d_cull_mode);
 	else
 		set_d3d_render_state_without_flush(22, 1);
 }
@@ -761,7 +761,7 @@ void set_object_3d_culling_reversed(int enabled)
 // FUNCTION: 0x441ed0
 void set_object_3d_unread_half_size(float size)
 {
-	data_58fae0 = size * 0.5f;
+	object_3d_unread_half_size = size * 0.5f;
 }
 
 // FUNCTION: 0x441ef0

@@ -7,7 +7,7 @@
 #include <pshader.h>
 #include <effwrap.h>
 
-int data_58f688 = 0;
+int initialised_3d_system = 0;
 extern void initialise_3d_clip_system(void);
 extern void initialise_3d_object_instance_pool(void);
 extern void initialise_3d_lights(void);
@@ -29,7 +29,7 @@ void initialise_3d_system(void)
 	initialise_3d_special_effects_system();
 	initialise_speed_streaks();
 	initialise_boost_effect();
-	data_58f688 = 1;
+	initialised_3d_system = 1;
 	add_shutdown_function(deinitialise_3d_system);
 }
 
@@ -45,5 +45,5 @@ void deinitialise_3d_system(void)
 // FUNCTION: 0x436190
 int get_3d_system_initialised(void)
 {
-	return data_58f688;
+	return initialised_3d_system;
 }

@@ -226,8 +226,8 @@ typedef struct
 } ENVIRONMENT_3D;
 
 extern ENVIRONMENT_3D *active_3d_environment;
-float data_58f68c[256] = { 0.042580001056194305f, 1.0f };
-MEMORY_POOL data_58fa8c = NO_MEMORY_POOL;
+float reflection_blend_table[256] = { 0.042580001056194305f, 1.0f };
+MEMORY_POOL lod_distances_memory_pool = NO_MEMORY_POOL;
 extern OBJECT_3D_SURFACE *current_object_3d_surface;
 
 extern OBJECT_3D_DATABASE *get_object_3d_database(object_3d_id_number id);
@@ -662,7 +662,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 	}
 	if (number_of_lod_distances && array)
 	{
-		sorted_distances = safe_malloc_aligned_memory(data_58fa8c, number_of_lod_distances * sizeof(float), 0);
+		sorted_distances = safe_malloc_aligned_memory(lod_distances_memory_pool, number_of_lod_distances * sizeof(float), 0);
 		for (count = 0; count < number_of_lod_distances; count++)
 		{
 			float minimum = 3.402823466e+38f;
@@ -681,7 +681,7 @@ int get_object_3d_number_of_lod_distances(object_3d_id_number scene_id, float *a
 			sorted_distances[count] = minimum;
 		}
 		memcpy(array, sorted_distances, number_of_lod_distances * sizeof(float));
-		safe_free(data_58fa8c, sorted_distances);
+		safe_free(lod_distances_memory_pool, sorted_distances);
 	}
 	return number_of_lod_distances;
 }

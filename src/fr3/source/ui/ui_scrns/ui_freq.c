@@ -10,7 +10,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 
-extern int data_59179c;
+extern int freq_test_finished;
 
 #define NUM_FREQ_BUTTONS 5
 
@@ -135,7 +135,7 @@ void freq_select_function(UI_OBJECT *obj, int arg)
 void freq_test_screen_time_function(UI_OBJECT *obj, int arg)
 {
 	set_ui_object_time_function(obj, 0);
-	data_59179c = 1;
+	freq_test_finished = 1;
 	fn_set_ui_object_drawable[freq_test_screen->type](freq_test_screen, 0);
 	set_ui_selected_object(freq_buttons[1]);
 }

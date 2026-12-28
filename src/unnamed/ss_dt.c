@@ -244,7 +244,7 @@ void change_camera_event(EVENT *event)
 	int number_active;
 	int data_48;
 
-	if (session && event->player_index >= 0 && event->player_index < data_582ab0)
+	if (session && event->player_index >= 0 && event->player_index < maximum_local_players)
 	{
 		int player_index = event->player_index;
 		ENTITY **cars = ((SESSION_ENTITY *)session->data)->player_cars;

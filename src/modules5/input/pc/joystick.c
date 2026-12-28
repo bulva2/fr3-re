@@ -162,7 +162,7 @@ void set_joysticks_window(void)
 	HWND window = get_input_window();
 	int i;
 
-	for (i = 0; i < data_582ab0; i++)
+	for (i = 0; i < maximum_local_players; i++)
 	{
 		if (joysticks[i].device)
 		{
@@ -194,7 +194,7 @@ void update_joysticks(void)
 
 	if (calibrating)
 		return;
-	for (i = 0; i < data_582ab0; i++)
+	for (i = 0; i < maximum_local_players; i++)
 	{
 		int button;
 		float maximum;
@@ -527,7 +527,7 @@ int add_joystick_force(int i, float force)
 {
 	DWORD time;
 
-	if (i < 0 || i >= data_582ab0 || !joysticks[i].force_feedback_enabled)
+	if (i < 0 || i >= maximum_local_players || !joysticks[i].force_feedback_enabled)
 		return 0;
 	number_of_forces++;
 	time = get_time_in_milliseconds();
@@ -694,7 +694,7 @@ int assign_joystick(int i, const GUID *guid)
 		joysticks[i].enabled = 0;
 		return 1;
 	}
-	for (j = 0; j < number_of_joysticks || j < data_582ab0; j++)
+	for (j = 0; j < number_of_joysticks || j < maximum_local_players; j++)
 	{
 		if (memcmp(guid, &joysticks[j].instance, sizeof(GUID)) == 0)
 		{

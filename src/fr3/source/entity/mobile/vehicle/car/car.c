@@ -27,7 +27,7 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define RANDOM_NUMBER() (data_5925ec = data_5925ec * 1103515245 + 12345, (data_5925ec >> 16) & 0x7fff)
+#define RANDOM_NUMBER() (game_random_number_seed = game_random_number_seed * 1103515245 + 12345, (game_random_number_seed >> 16) & 0x7fff)
 #define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
 #define GHOST_DATA(en) ((GHOST_ENTITY *)(en)->data)
@@ -207,7 +207,7 @@ extern char *car_wheel_names[];
 extern char *car_hub_names[];
 extern char *car_suspension_names[];
 extern char *car_suspension_support_names[];
-extern int data_5925ec;
+extern int game_random_number_seed;
 extern float game_delta_time;
 extern float rigid_body_delta_time;
 extern SUB_OBJECT_SEARCH_RESULT_TYPES find_object_3d_sub_object(OBJECT_3D_SUB_OBJECT_SEARCH_DATA *search);

@@ -120,9 +120,9 @@ typedef struct
 extern char *car_hub_names[];
 extern float track_wetness_scale;
 extern float number_of_terrain_checks;						/* phy_coll.c: the time its last step took, ... */
-extern float data_5948e4;						/* the longest so far, */
-extern float data_5948e8;						/* the average */
-extern float data_5948ec;						/* and the number of steps */
+extern float maximum_number_of_terrain_checks;						/* the longest so far, */
+extern float average_number_of_terrain_checks;						/* the average */
+extern float number_of_terrain_check_frames;						/* and the number of steps */
 extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
 extern object_3d_id_number get_object_3d_sub_object_id_from_name(object_3d_id_number id, char *name);
 extern int validate_object_3d_id_number(object_3d_id_number id);
@@ -224,7 +224,7 @@ float physics_friction_height_speed = 70.0f;	/* and the speed at which it is rea
 float physics_gravity = 0.0f;
 float physics_air_density = 1.0f;
 float physics_max_damping_speed = 60.0f;
-float data_5948c8 = 0.65f;						/* never used */
+float physics_unused_friction = 0.65f;						/* never used */
 float physics_max_slide_damping = 100.0f;
 float physics_linear_damping = 1.0f;
 float physics_friction_degrade_value = 0.0f;
@@ -1036,12 +1036,12 @@ void update_physics_pre_stage(int iteration)
 	int list_loop;
 	LINKED_LIST_ELEMENT *list_element;
 
-	data_5948e8 *= data_5948ec;
-	data_5948ec += 1.0f;
-	data_5948e8 += number_of_terrain_checks;
-	data_5948e8 /= data_5948ec;
-	if (number_of_terrain_checks > data_5948e4)
-		data_5948e4 = number_of_terrain_checks;
+	average_number_of_terrain_checks *= number_of_terrain_check_frames;
+	number_of_terrain_check_frames += 1.0f;
+	average_number_of_terrain_checks += number_of_terrain_checks;
+	average_number_of_terrain_checks /= number_of_terrain_check_frames;
+	if (number_of_terrain_checks > maximum_number_of_terrain_checks)
+		maximum_number_of_terrain_checks = number_of_terrain_checks;
 	number_of_terrain_checks = 0.0f;
 	for (list_loop = 0; list_loop < NUMBER_OF_RIGID_BODY_LISTS; list_loop++)
 	{

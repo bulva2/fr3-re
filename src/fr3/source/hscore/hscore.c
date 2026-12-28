@@ -15,7 +15,7 @@
 #define NUMBER_OF_PROFILES 3
 #define NUMBER_OF_CAR_GROUPS 6
 #define NO_HIGHSCORE -1
-#define RANDOM_NUMBER() (data_5925ec = data_5925ec * 1103515245 + 12345, (data_5925ec >> 16) & 0x7fff)
+#define RANDOM_NUMBER() (game_random_number_seed = game_random_number_seed * 1103515245 + 12345, (game_random_number_seed >> 16) & 0x7fff)
 /* tracks of these types are only raced with cars of group 3 */
 #define ONE_CAR_GROUP_TRACK(track_group_type) ((track_group_type) == 6 || (track_group_type) == 1)
 
@@ -34,7 +34,7 @@ typedef struct
 	int car_group_type;
 } DATABASE_CAR;
 
-extern int data_5925ec;
+extern int game_random_number_seed;
 
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_track_database(void);
@@ -182,8 +182,8 @@ void set_random_highscore_car(HIGHSCORE_ITEM *item, LINKED_LIST *cars)
 	{
 		int random;
 
-		data_5925ec = data_5925ec * 1103515245 + 12345;
-		random = (data_5925ec >> 16) & 0x7fff;
+		game_random_number_seed = game_random_number_seed * 1103515245 + 12345;
+		random = (game_random_number_seed >> 16) & 0x7fff;
 		random %= number_of_cars;
 		item->car_name_enum = *(int *)(get_linked_list_element_from_id(cars, random) + 1);
 	}

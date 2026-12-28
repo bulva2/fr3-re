@@ -187,7 +187,7 @@ int get_car_group_available(int car_group, int game_type);
 UI_OBJECT *car_screen = 0;
 unsigned char car_outro_finished_flag = 0;
 unsigned char car_icon_outro_finished_flag = 0;
-unsigned char car_flag_591ab2 = 0;
+unsigned char car_screen_busy = 0;
 int selected_car_livery = 0;
 int car_player_index = -1;
 int selected_car_group = 0;
@@ -355,7 +355,7 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 		car_group = 0;
 		number = 1;
 		car_ui_module_type = get_gameflow_current_ui_module_type();
-		car_flag_591ab2 = 0;
+		car_screen_busy = 0;
 		selected_car_group = 1;
 		element = get_gameflow_current_car_element(0);
 		if (element)
@@ -440,7 +440,7 @@ void car_notify_function(UI_OBJECT *obj, int arg)
 			if (event && event->function == ui_player_two_events)
 				pop_events(event->function);
 		}
-		car_flag_591ab2 = 0;
+		car_screen_busy = 0;
 		destroy_ui_car_model();
 	}
 }
@@ -466,7 +466,7 @@ void show_car_groups(void)
 	set_ui_selected_object(car_group_button[selected_car_group]);
 	initialise_screen(group_window, 0x19c, 1, 1);
 	initialise_help_bar_system(car_screen, 0x60d);
-	car_flag_591ab2 = 0;
+	car_screen_busy = 0;
 }
 
 // FUNCTION: 0x4a9fb0
@@ -961,7 +961,7 @@ void car_back_event(EVENT *event)
 {
 	pop_events(car_select_events);
 	car_player_index = 0;
-	car_flag_591ab2 = 0;
+	car_screen_busy = 0;
 	show_car_groups();
 	play_application_2d_sound_effect(2);
 }
@@ -1037,7 +1037,7 @@ void car_glow_notify_function(UI_OBJECT *obj, int arg)
 // FUNCTION: 0x4ab4d0
 int get_ui_car_flag(void)
 {
-	return car_flag_591ab2;
+	return car_screen_busy;
 }
 
 // FUNCTION: 0x4ab4e0

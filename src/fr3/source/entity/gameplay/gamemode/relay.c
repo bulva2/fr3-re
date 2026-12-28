@@ -222,7 +222,7 @@ void relay_per_frame(void)
 		{
 			int player_index = CAR_PLAYER_ID(relay_data.current_car[team]);
 
-			if (player_index >= 0 && player_index < data_582ab0)
+			if (player_index >= 0 && player_index < maximum_local_players)
 				set_application_drafting_effect_enabled(player_index, 0);
 		}
 		relay_data.cars_touching[team] = 0;
@@ -297,7 +297,7 @@ void relay_per_lap(ENTITY *sender)
 		give_car_to_player(sender);
 		relay_get_current_car_team(sender);
 		player_index = CAR_PLAYER_ID(sender);
-		if (player_index >= 0 && player_index < data_582ab0)
+		if (player_index >= 0 && player_index < maximum_local_players)
 			relay_data.player_finished[player_index] = 1;
 		if (!relay_data.winner)
 			relay_data.winner = sender;
@@ -610,7 +610,7 @@ void relay_generate_results(void)
 		ENTITY *car_en = relay_data.current_car[team];
 		int player_index = gameplay_get_car_player_id(car_en);
 
-		if (player_index >= 0 && player_index < data_582ab0)
+		if (player_index >= 0 && player_index < maximum_local_players)
 		{
 			float best_lap_time = ((CAR_ENTITY *)car_en->data)->best_lap_time;
 			int position = ((CAR_ENTITY *)car_en->data)->position;

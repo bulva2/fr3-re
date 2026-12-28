@@ -24,10 +24,10 @@ struct D3D_DEVICE
 	D3D_DEVICE_VTBL *lpVtbl;
 };
 
-extern int data_58c850;
+extern int d3d_device_ready;
 
-int data_58cfd4 = 4;
-int data_58cfd8 = 2;
+int depth_compare_function = 4;
+int depth_unread_compare_function = 2;
 double depth_z_bias;
 double depth_near_bias; /* nothing reads it */
 double depth_centre;
@@ -53,7 +53,7 @@ void set_depth_buffer_range(float near_z, float far_z, float minimum, float maxi
 // FUNCTION: 0x4259e0
 void clear_depth_buffer(void)
 {
-	if (d3d.device && data_58c850)
+	if (d3d.device && d3d_device_ready)
 		d3d.device->lpVtbl->Clear(d3d.device, 0, 0, 2, -1, 1.0f, 0);
 }
 

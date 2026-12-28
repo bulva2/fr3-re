@@ -177,7 +177,7 @@ typedef struct
 	int id;
 } OBJECT_3D_INSTANCE;
 
-extern int data_58fad4;
+extern int object_3d_specular_enabled;
 extern float fog_end;
 extern RGB_COLOUR fog_colour;
 extern float fog_minimum;

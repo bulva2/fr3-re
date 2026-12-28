@@ -16,22 +16,22 @@ void endfc_title_function(UI_OBJECT *obj, int state);
 int draw_endfc_screen(void);
 void endfc_back_function(void);
 
-UI_OBJECT *data_5920c4 = 0;
-UI_OBJECT *data_8db560;
+UI_OBJECT *endfc_screen = 0;
+UI_OBJECT *endfc_title;
 
 // FUNCTION: 0x4cd160
 void initialise_ui_endfc_screens(void)
 {
-	data_5920c4 = get_screen_ui_object(L"UI\\ENDFC.UI");
-	fn_set_ui_object_function[data_5920c4->type](data_5920c4, endfc_screen_notify_function);
-	data_8db560 = get_ui_object(data_5920c4, L"TITLE");
-	fn_set_ui_object_function[data_8db560->type](data_8db560, endfc_title_function);
+	endfc_screen = get_screen_ui_object(L"UI\\ENDFC.UI");
+	fn_set_ui_object_function[endfc_screen->type](endfc_screen, endfc_screen_notify_function);
+	endfc_title = get_ui_object(endfc_screen, L"TITLE");
+	fn_set_ui_object_function[endfc_title->type](endfc_title, endfc_title_function);
 }
 
 // FUNCTION: 0x4cd1b0
 UI_OBJECT *get_ui_endfc_screen(void)
 {
-	return data_5920c4;
+	return endfc_screen;
 }
 
 // FUNCTION: 0x4cd1c0
@@ -44,7 +44,7 @@ void endfc_screen_notify_function(UI_OBJECT *obj, int state)
 	}
 	all_asynchronous_file_loading_finished();
 	set_back_event_function_ptr(endfc_back_function);
-	set_ui_selected_object(data_8db560);
+	set_ui_selected_object(endfc_title);
 	draw_endfc_screen();
 }
 

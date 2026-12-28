@@ -121,7 +121,7 @@ typedef struct RACE_SETUP_STRUCT RACE_SETUP;
 typedef struct RACE_PARTICIPANT_STRUCT RACE_PARTICIPANT;
 
 extern float frame_time;
-extern int data_5925e8;		/* the seed of a second random number generator, see random.h */
+extern int game_seed;		/* the seed of a second random number generator, see random.h */
 
 extern int get_reward_unlocked(int type, int index);
 extern int get_ui_error_screen_drawable(void);
@@ -159,7 +159,7 @@ extern NETWORK_MACHINE *get_network_session_local_machine(NETWORK_SESSION *sessi
 extern void set_network_session_local_machine(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
 extern void set_network_session_server(NETWORK_SESSION *session, NETWORK_MACHINE *machine);
 extern void set_network_player_name(NETWORK_PLAYER *player, const wchar_t *name);
-extern int *get_network_data_7512f4(void);
+extern int *get_unread_network_system_value(void);
 extern void network_stub_433d50(NETWORK_MACHINE *machine, int *x);
 extern void destroy_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
 extern void reset_network_session_search(MEMORY_POOL pool, NETWORK_SESSION_SEARCH *search);
@@ -1263,8 +1263,8 @@ void send_network_race_start_positions(void)
 		int other;
 		int position;
 
-		data_5925e8 = data_5925e8 * 1103515245 + 12345;
-		other = ((data_5925e8 >> 16) & 0x7fff) % number;
+		game_seed = game_seed * 1103515245 + 12345;
+		other = ((game_seed >> 16) & 0x7fff) % number;
 		position = positions[i];
 		positions[i] = positions[other];
 		positions[other] = position;
@@ -1340,7 +1340,7 @@ void create_local_network_machine(void)
 	char_to_wchar(name, get_network_player_name_setting());
 	set_network_player_name(player, name);
 	add_network_machine_player(network_machine, player);
-	network_stub_433d50(network_machine, get_network_data_7512f4());
+	network_stub_433d50(network_machine, get_unread_network_system_value());
 }
 
 // FUNCTION: 0x493120

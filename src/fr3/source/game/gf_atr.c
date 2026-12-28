@@ -66,7 +66,7 @@ extern void set_gameflow_new_render_set_type(int x);
 extern void set_gameflow_gameflow_type(int x);
 extern void set_gameflow_current_ui_module(int x);
 
-int data_59173c = 0;
+int attract_mode_runs = 0;
 char *attract_mode_script_names[NUMBER_OF_ATTRACT_MODE_SCRIPTS + 1] =
 {
 	"INVALID",
@@ -78,7 +78,7 @@ char *attract_mode_script_names[NUMBER_OF_ATTRACT_MODE_SCRIPTS + 1] =
 	"AM_6",
 	"AM_7"
 };
-int data_591760 = 0;
+int attract_saved_gameflow_type = 0;
 
 int attract_mode_return_state;
 float attract_mode_time_remaining;
@@ -170,7 +170,7 @@ void start_attract_mode(int race_state)
 	ENTITY *session;
 	ENTITY *director;
 
-	data_59173c++;
+	attract_mode_runs++;
 	stop_ui_module(race_state);
 	unload_frontend_sounds();
 	start_ui_module(UI_MODULE_LOADING_ATTRACT_MODE, 0);
@@ -178,7 +178,7 @@ void start_attract_mode(int race_state)
 		deactivate_a_popup_box();
 	setup = get_gameflow_next_race_setup();
 	memcpy(&attract_saved_setup, setup, sizeof(GAME_SETUP));
-	data_591760 = get_gameflow_gameflow_type();
+	attract_saved_gameflow_type = get_gameflow_gameflow_type();
 	set_gameflow_gameflow_type(1);
 	setup->data_14 = 0;
 	setup->data_18 = 0;
@@ -226,7 +226,7 @@ void exit_attract_mode(EVENT *ev)
 	setup = get_gameflow_next_race_setup();
 	memcpy(setup, &attract_saved_setup, sizeof(GAME_SETUP));
 	memset(&attract_saved_setup, 0, sizeof(GAME_SETUP));
-	set_gameflow_gameflow_type(data_591760);
+	set_gameflow_gameflow_type(attract_saved_gameflow_type);
 	set_gameflow_elements_from_race_setup(setup);
 	if (!attract_mode_return_state)
 	{

@@ -151,13 +151,13 @@ enum
 
 extern D3D_PRESENT_PARAMETERS present_parameters;
 extern int selected_display_mode;
-extern DISPLAY_MODE *data_58c858;
+extern DISPLAY_MODE *display_modes;
 
 void select_renderer(void);
 
 APPLICATION_SETTINGS application_settings;
-int data_58c870 = 0;						/* the renderer */
-FORMAT_NAME data_58c874[] =
+int renderer_type = 0;						/* the renderer */
+FORMAT_NAME display_format_names[] =
 {
 	{20, "D3DFMT_R8G8B8"},
 	{21, "D3DFMT_A8R8G8B8"},
@@ -286,17 +286,17 @@ void check_d3d_formats(void)
 	if (d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, d3d.adapter_format, 0, D3DRTYPE_TEXTURE,
 		D3DFMT_DXT3) < 0)
 		d3d.compressed_textures = 0;
-	for (i = 0; data_58c874[i].format; i++)
-		d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, data_58c858[selected_display_mode].format, 0,
-			D3DRTYPE_TEXTURE, data_58c874[i].format);
+	for (i = 0; display_format_names[i].format; i++)
+		d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].format, 0,
+			D3DRTYPE_TEXTURE, display_format_names[i].format);
 	d3d.render_to_argb = d3d.object->lpVtbl->CheckDeviceFormat(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8,
 		D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8) >= 0;
 	d3d.depth_16 = 0;
 	d3d.depth_24_stencil_8 = 0;
-	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, data_58c858[selected_display_mode].format, present_parameters.BackBufferFormat,
+	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].format, present_parameters.BackBufferFormat,
 		D3DFMT_D16) >= 0)
 		d3d.depth_16 = 1;
-	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, data_58c858[selected_display_mode].format, present_parameters.BackBufferFormat,
+	if (d3d.object->lpVtbl->CheckDepthStencilMatch(d3d.object, application_settings.display_adapter, D3DDEVTYPE_HAL, display_modes[selected_display_mode].format, present_parameters.BackBufferFormat,
 		D3DFMT_D24S8) >= 0)
 		d3d.depth_24_stencil_8 = 1;
 	result = d3d.device->lpVtbl->CreateQuery(d3d.device, D3DQUERYTYPE_OCCLUSION, &query);
@@ -331,21 +331,21 @@ void check_d3d_formats(void)
 // FUNCTION: 0x414450
 void select_renderer(void)
 {
-	data_58c870 = RENDERER_FIXED_FUNCTION_1;
+	renderer_type = RENDERER_FIXED_FUNCTION_1;
 	if (d3d.simultaneous_textures >= 2)
-		data_58c870 = RENDERER_FIXED_FUNCTION_2;
+		renderer_type = RENDERER_FIXED_FUNCTION_2;
 	if (d3d.simultaneous_textures >= 3 && d3d.pixel_shaders && d3d.shaders && d3d.multiply_add &&
 		d3d.three_textures && d3d.colour_write)
-		data_58c870 = RENDERER_SHADERS_1;
+		renderer_type = RENDERER_SHADERS_1;
 	if (d3d.simultaneous_textures >= 3 && d3d.pixel_shaders && d3d.pixel_shaders_2 && d3d.shaders &&
 		d3d.multiply_add && d3d.three_textures && d3d.colour_write)
-		data_58c870 = RENDERER_SHADERS_2;
+		renderer_type = RENDERER_SHADERS_2;
 }
 
 // FUNCTION: 0x4144f0
 int get_renderer_type(void)
 {
-	return data_58c870;
+	return renderer_type;
 }
 
 // FUNCTION: 0x414500
@@ -365,10 +365,10 @@ char *get_d3d_format_name(int format)
 {
 	int i;
 
-	for (i = 0; data_58c874[i].format; i++)
-		if (format == data_58c874[i].format)
-			return data_58c874[i].name;
-	return data_58c874[i].name;
+	for (i = 0; display_format_names[i].format; i++)
+		if (format == display_format_names[i].format)
+			return display_format_names[i].name;
+	return display_format_names[i].name;
 }
 
 // FUNCTION: 0x414550

@@ -68,10 +68,10 @@ extern void gameflow_manager(void);
 struct GAMEFLOW *gameflow = 0;
 int gameloop_exit_flag = 0;
 int gameloop_reset_flag = 0;
-int data_59178c = 1;
+int gameloop_iteration_scale = 1;
 float game_loop_time = 0.0f;
 int exit_gameloop_in_progress = 0;
-int data_591798 = 0;
+int gameloop_draw_flag = 0;
 
 void gameloop(void);
 void begin_gameloop(void);
@@ -127,17 +127,17 @@ void gameloop(void)
 			begin_graphics_frame();
 			update_network_race_system();
 			reset_fixed_frame_rate_index();
-			iterations = data_59178c * get_time_acceleration_loop_iterations();
+			iterations = gameloop_iteration_scale * get_time_acceleration_loop_iterations();
 			if (iterations == 0)
 				game_inner_loop(1, 0);
 			else
 			{
 				int loop;
 
-				data_591798 = 1;
+				gameloop_draw_flag = 1;
 				game_inner_loop(1, 1);
 				for (loop = 1; loop < iterations; loop++)
-					game_inner_loop(0, data_591798);
+					game_inner_loop(0, gameloop_draw_flag);
 			}
 			update_entities(ENTITY_SUB_TYPE_UPDATE_SOUND_EFFECT);
 			update_car_sounds();
@@ -258,7 +258,7 @@ void update_ingame_once_per_frame(void)
 // FUNCTION: 0x49a840
 void set_gameloop_iteration_scale(int x)
 {
-	data_59178c = x;
+	gameloop_iteration_scale = x;
 }
 
 // FUNCTION: 0x49a850

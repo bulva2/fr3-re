@@ -139,7 +139,7 @@ OCCLUSION_SLOT occlusion_query_slots[NUMBER_OF_OCCLUSION_SLOTS];
 TEXTURE *lens_textures[NUMBER_OF_LENS_TEXTURES];
 LENS_BUFFER lens_buffer[NUMBER_OF_LENS_TEXTURES];
 D3D_BUFFER *flare_vertex_buffer[NUMBER_OF_FLARE_BUFFERS];
-LIGHT_FLARE data_80a5c8[MAXIMUM_LIGHT_FLARES];
+LIGHT_FLARE active_light_flare_buffer[MAXIMUM_LIGHT_FLARES];
 FLARE_LIST *flare_lists;
 TEXTURE *reflected_flare_textures[NUMBER_OF_FLARE_TYPES];
 TEXTURE *track_light_tex;

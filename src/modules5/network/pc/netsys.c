@@ -22,7 +22,7 @@ char local_address_name[0x400];
 char network_mask_name[0x400];
 char computer_name[0x400];
 unsigned long broadcast_address;
-int data_7512f4;
+int unread_network_system_value;
 unsigned long network_mask;
 
 // FUNCTION: 0x432f50
@@ -417,9 +417,9 @@ unsigned short swap_network_short(int value)
 }
 
 // FUNCTION: 0x433970
-int *get_network_data_7512f4(void)
+int *get_unread_network_system_value(void)
 {
-	return &data_7512f4;
+	return &unread_network_system_value;
 }
 
 #define ADD_TO_LENGTH(header, n) { int new_length = (header).length + (n); (header).length = new_length; }

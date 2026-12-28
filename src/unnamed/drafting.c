@@ -14,7 +14,7 @@ typedef struct
 	float strength;
 } DRAFTING_EFFECT_TYPE;
 
-float data_594b4c = 0.0f;
+float boost_effect_time = 0.0f;
 
 DRAFTING_EFFECT_TYPE application_drafting_effect[MAX_PLAYERS];
 
@@ -79,11 +79,11 @@ float get_application_drafting_effect_strength(int player_index)
 // FUNCTION: 0x51a7f0
 void update_boost_effect_time(float delta_time)
 {
-	data_594b4c += delta_time;
+	boost_effect_time += delta_time;
 }
 
 // FUNCTION: 0x51a810
 float get_boost_effect_time(void)
 {
-	return data_594b4c;
+	return boost_effect_time;
 }

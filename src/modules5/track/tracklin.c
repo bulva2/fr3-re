@@ -51,7 +51,7 @@ typedef struct D3D_BUFFER D3D_BUFFER;
 typedef struct TEXTURE TEXTURE;
 
 extern VIEWPOINT *visual_3d_vp;
-extern int data_58cfd4;
+extern int depth_compare_function;
 
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
 extern void set_d3d_vertex_format(int vertex_format);
@@ -536,7 +536,7 @@ void draw_track_racing_line(VECTOR *position)
 	set_d3d_render_state_without_flush(0x13, 2);
 	set_d3d_render_state_without_flush(0x14, 2);
 	set_d3d_render_state_without_flush(7, 1);
-	set_d3d_render_state_without_flush(0x17, data_58cfd4);
+	set_d3d_render_state_without_flush(0x17, depth_compare_function);
 	set_d3d_render_state_without_flush(0xe, 0);
 	draw_d3d_triangle_list(0, number_of_vertices, 0, (number_of_vertices - 2) * 3);
 	set_d3d_render_state_without_flush(0x1b, 0);

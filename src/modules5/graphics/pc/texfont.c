@@ -63,8 +63,8 @@ typedef struct
 } IMAGE_FILTER;
 
 extern int main_screen;
-extern SCREEN *data_58cf68;						/* the current screen */
-extern int data_58c968;							/* text is drawn at all (FR2: global_draw_text_flag) */
+extern SCREEN *active_screen;						/* the current screen */
+extern int d3d_scene_begun;							/* text is drawn at all (FR2: global_draw_text_flag) */
 extern int d3d_texture_coordinates_exact;							/* set: a character's u2 has no extra pixel (d3d.c) */
 extern int d3d_maximum_texture_height;							/* the largest texture */
 extern int d3d_maximum_texture_width;
@@ -319,7 +319,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 		{
 			screen = new_font->screens[screen_index];
 			set_active_screen(screen);
-			lock_screen(data_58cf68, 0);
+			lock_screen(active_screen, 0);
 			for (character_y = 0; character_y < character_height; character_y++)
 			{
 				for (character_x = 0; character_x < character_width; character_x++)
@@ -352,7 +352,7 @@ void load_font(MEMORY_POOL pool, int font, char *typename, int font_style, int w
 					put_pixel_colour(x + character_x, y + character_y, colour);
 				}
 			}
-			unlock_screen(data_58cf68, 0);
+			unlock_screen(active_screen, 0);
 		}
 		u = (float)x / (float)texture_width;
 		v = (float)y / (float)texture_height;
@@ -418,7 +418,7 @@ float draw_text_function(wchar_t *text, float x, float y, int render_mode, int r
 	RGB_COLOUR colour;
 	RGB_COLOUR specular;
 
-	if (data_58c968)
+	if (d3d_scene_begun)
 	{
 		if (!text)
 			return 0;

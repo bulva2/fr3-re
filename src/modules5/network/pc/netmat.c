@@ -7,7 +7,7 @@
 #include <safemem.h>
 #include <safestr.h>
 
-LIST data_751300;
+LIST network_session_searches;
 
 // FUNCTION: 0x433d60
 NETWORK_SESSION_SEARCH *create_network_session_search(MEMORY_POOL pool)
@@ -148,13 +148,13 @@ void set_network_session_search_address_name(NETWORK_SESSION_SEARCH *search, con
 // FUNCTION: 0x433fe0
 void add_active_network_session_search(NETWORK_SESSION_SEARCH *search)
 {
-	insert_list_node(&data_751300, &search->node, 0);
+	insert_list_node(&network_session_searches, &search->node, 0);
 }
 
 // FUNCTION: 0x434000
 void remove_active_network_session_search(NETWORK_SESSION_SEARCH *search)
 {
-	remove_list_node(&data_751300, &search->node);
+	remove_list_node(&network_session_searches, &search->node);
 }
 
 // FUNCTION: 0x434020
@@ -175,7 +175,7 @@ void update_network_session_searches(float time)
 	LIST_NODE *node;
 	LIST_NODE *next;
 
-	for (node = get_list_first_node(&data_751300); node; node = next)
+	for (node = get_list_first_node(&network_session_searches); node; node = next)
 	{
 		NETWORK_SESSION_SEARCH *search;
 

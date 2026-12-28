@@ -19,7 +19,7 @@ typedef struct
 
 extern void initialise_particle_emitters(void);
 
-ELEMENT_46EC90 *data_59065c = NULL;
+ELEMENT_46EC90 *particle_pool = NULL;
 int number_of_free_elements;
 ELEMENT_46EC90 *free_elements;
 
@@ -33,11 +33,11 @@ void initialise_particle_pool(void)
 
 	free_elements = 0;
 	number_of_free_elements = 0;
-	data_59065c = safe_malloc_aligned_memory(particle_mem_pool, NUMBER_OF_ELEMENTS * sizeof(ELEMENT_46EC90), 0);
+	particle_pool = safe_malloc_aligned_memory(particle_mem_pool, NUMBER_OF_ELEMENTS * sizeof(ELEMENT_46EC90), 0);
 	for (i = 0; i < NUMBER_OF_ELEMENTS; i++)
 	{
-		memset(&data_59065c[i], 0, sizeof(ELEMENT_46EC90));
-		element = &data_59065c[i];
+		memset(&particle_pool[i], 0, sizeof(ELEMENT_46EC90));
+		element = &particle_pool[i];
 		element->next = free_elements;
 		free_elements = element;
 		number_of_free_elements++;

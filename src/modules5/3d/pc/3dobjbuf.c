@@ -50,7 +50,7 @@ typedef struct
 	float maximum_distance;
 } OBJECT_3D_ENTRY;
 
-extern int data_58fac0;
+extern int scene_mirrored;
 
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_lines_drawn_last(int a);
@@ -78,7 +78,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order);
 void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order);
 
 int orthographic_scene = 0;
-int data_58fad0 = 1; /* nothing reads it; in 3ddraw.c or 3dobject.c it would move their _BSS */
+int object_3d_unread_flag_c = 1; /* nothing reads it; in 3ddraw.c or 3dobject.c it would move their _BSS */
 VIEWPOINT billboard_viewpoint;
 int last_number_of_objects_drawn;
 int current_number_of_objects_drawn;
@@ -319,7 +319,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 						set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
 					if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 					{
-						if (data_58fac0)
+						if (scene_mirrored)
 							set_object_3d_cull_mode(3);
 						else
 							set_object_3d_cull_mode(2);
@@ -332,7 +332,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 						draw_translucent_surfaces();
 						draw_translucent_geometry_buffers();
 					}
-					if (data_58fac0)
+					if (scene_mirrored)
 						set_object_3d_cull_mode(2);
 					else
 						set_object_3d_cull_mode(3);
@@ -363,7 +363,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 			set_object_3d_instance_lights(((OBJECT_3D_INSTANCE *)object_order->object)->data_74);
 		if (((OBJECT_3D_INSTANCE *)object_order->object)->inside_out)
 		{
-			if (data_58fac0)
+			if (scene_mirrored)
 				set_object_3d_cull_mode(3);
 			else
 				set_object_3d_cull_mode(2);
@@ -373,7 +373,7 @@ void draw_normal_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 		draw_geometry_buffers();
 		draw_translucent_surfaces();
 		draw_translucent_geometry_buffers();
-		if (data_58fac0)
+		if (scene_mirrored)
 			set_object_3d_cull_mode(2);
 		else
 			set_object_3d_cull_mode(3);
@@ -401,7 +401,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 				set_object_3d_texture_livery(object_order->instance);
 				if (object_order->inside_out)
 				{
-					if (data_58fac0)
+					if (scene_mirrored)
 						set_object_3d_cull_mode(3);
 					else
 						set_object_3d_cull_mode(2);
@@ -410,7 +410,7 @@ void draw_transparent_scene_objects(SCENE_SLOT_DRAWING_LIST *object_order)
 				set_d3d_render_state(0x88, 1);
 				set_d3d_render_state(0x89, 1);
 				draw_translucent_objects(object_order->object, object_order->instance, object_order->z);
-				if (data_58fac0)
+				if (scene_mirrored)
 					set_object_3d_cull_mode(2);
 				else
 					set_object_3d_cull_mode(3);

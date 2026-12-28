@@ -162,7 +162,7 @@ extern void consume_events(void);
 extern void enable_all_physics(void);
 extern void pre_iterate_physics(void);
 
-int data_59179c = 0;
+int freq_test_finished = 0;
 int race_restart = 0;
 int next_ui_module = 0;
 
@@ -628,8 +628,8 @@ void gameflow_manager(void)
 			break;
 	}
 	update_gameflow_render_set_type();
-	if (data_59179c)
-		data_59179c = 0;
+	if (freq_test_finished)
+		freq_test_finished = 0;
 }
 
 // FUNCTION: 0x49b790

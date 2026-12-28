@@ -217,14 +217,14 @@ typedef struct
 	unsigned char v_address;
 } D3D_TEXTURE_KEY;
 
-int data_58c978 = 0;
-int data_58c97c = 0;
-int data_58c980 = 0;
-int data_58c984 = 0;
-int data_58c988 = 2;
-int data_58c98c = 0;
-int data_58c990 = 0;
-int data_58c994 = 0;
+int d3d_number_of_triangle_draws = 0;
+int d3d_number_of_point_draws = 0;
+int d3d_number_of_line_draws = 0;
+int d3d_unread_statistic = 0;
+int d3d_statistics_scene = 2;
+int d3d_pipeline_type = 0;
+int d3d_unread_alpha_flag = 0;
+int d3d_lines_drawn_last = 0;
 
 D3D_STATE_NAME d3d_render_state_names[] =
 {
@@ -337,7 +337,7 @@ extern float fog_end;
 extern RGB_COLOUR fog_colour;
 extern float fog_minimum;
 extern float fog_value;
-extern int data_58cfd4;
+extern int depth_compare_function;
 extern int current_vertex_declaration;
 
 void *textures[MAXIMUM_TEXTURE_STAGES];
@@ -423,7 +423,7 @@ void initialise_d3d_state(void)
 	force_d3d_float_render_state(D3DRS_FOGEND, 0.0f);
 	force_d3d_render_state(D3DRS_ZENABLE, 1);
 	force_d3d_render_state(D3DRS_ZWRITEENABLE, 1);
-	force_d3d_render_state(D3DRS_ZFUNC, data_58cfd4);
+	force_d3d_render_state(D3DRS_ZFUNC, depth_compare_function);
 	force_d3d_render_state(D3DRS_TEXTUREFACTOR, 0);
 	force_d3d_render_state(D3DRS_STENCILFAIL, 1);
 	force_d3d_render_state(D3DRS_STENCILFAIL, 1);
@@ -567,27 +567,27 @@ void set_d3d_alpha_fog_zbuffer(int alpha, int fog, int zbuffer, int zbuffer_writ
 	else
 		set_d3d_render_state(D3DRS_ZENABLE, 0);
 
-	set_d3d_render_state(D3DRS_ZFUNC, data_58cfd4);
+	set_d3d_render_state(D3DRS_ZFUNC, depth_compare_function);
 
 	if (zbuffer_write)
 		set_d3d_render_state(D3DRS_ZWRITEENABLE, 1);
 	else
 		set_d3d_render_state(D3DRS_ZWRITEENABLE, 0);
 
-	data_58c990 = alpha;
+	d3d_unread_alpha_flag = alpha;
 }
 
 // FUNCTION: 0x415cc0
 void set_d3d_lines_drawn_last(int a)
 {
-	data_58c994 = a;
+	d3d_lines_drawn_last = a;
 }
 
 // FUNCTION: 0x415cd0
 void set_d3d_zbuffer_test(int on)
 {
 	if (on)
-		set_d3d_render_state(D3DRS_ZFUNC, data_58cfd4);
+		set_d3d_render_state(D3DRS_ZFUNC, depth_compare_function);
 	else
 		set_d3d_render_state(D3DRS_ZFUNC, 8);
 }
@@ -663,7 +663,7 @@ void set_d3d_texture_mipmap_filter(int on)
 // FUNCTION: 0x415e80
 void begin_d3d_statistics(int flag)
 {
-	if (flag == data_58c988)
+	if (flag == d3d_statistics_scene)
 	{
 		d3d_flushes = 0;
 		d3d_counter_1 = 0;
@@ -676,11 +676,11 @@ void begin_d3d_statistics(int flag)
 // FUNCTION: 0x415eb0
 void end_d3d_statistics(int flag)
 {
-	if (flag == data_58c988)
+	if (flag == d3d_statistics_scene)
 	{
-		data_58c978 = 0;
-		data_58c97c = 0;
-		data_58c980 = 0;
+		d3d_number_of_triangle_draws = 0;
+		d3d_number_of_point_draws = 0;
+		d3d_number_of_line_draws = 0;
 	}
 }
 
@@ -1181,5 +1181,5 @@ void read_d3d_states(void)
 // FUNCTION: 0x416a90
 void set_d3d_pipeline_type(int a)
 {
-	data_58c98c = a;
+	d3d_pipeline_type = a;
 }

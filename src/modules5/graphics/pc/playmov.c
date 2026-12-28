@@ -133,9 +133,9 @@ extern const GUID IID_ISampleGrabber;
 extern const GUID MEDIATYPE_Video;
 
 /* only movie_subtype_rgb32 is read; names ours */
-static const int data_5828a8 = 14;
-static const int data_5828ac = 5;
-static const int data_5828b0 = 5;
+static const int movie_unread_constant_1 = 14;
+static const int movie_unread_constant_2 = 5;
+static const int movie_unread_constant_3 = 5;
 static const GUID movie_subtype_rgb32 = { 0xe436eb7e, 0x524f, 0x11ce, { 0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
 static const GUID movie_subtype_rgb565 = { 0xe436eb7b, 0x524f, 0x11ce, { 0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
 
@@ -159,7 +159,7 @@ extern void set_d3d_sampler_state(int stage, int state, unsigned long value);
 extern void set_d3d_texture_stage_state_without_flush(int stage, int state, unsigned long value);
 
 MEMORY_POOL movie_memory_pool = NO_MEMORY_POOL;
-int data_58d098 = 0;
+int movie_sound_enabled = 0;
 IGraphBuilder *movie_graph = NULL;
 IMediaControl *movie_media_control = NULL;
 IMediaEventEx *movie_media_event = NULL;
@@ -170,12 +170,12 @@ SCREEN *movie_screens[NUMBER_OF_MOVIE_SCREENS] = { NULL, NULL, NULL, NULL };
 IBaseFilter *movie_source_filter = NULL;
 IBaseFilter *movie_splitter_filter = NULL;
 IBaseFilter *movie_grabber_filter = NULL;
-IBaseFilter *data_58d0d0 = NULL;
+IBaseFilter *movie_unused_filter_1 = NULL;
 IBaseFilter *movie_colour_filter = NULL;
-IBaseFilter *data_58d0d8 = NULL;
-IBaseFilter *data_58d0dc = NULL;
+IBaseFilter *movie_unused_filter_2 = NULL;
+IBaseFilter *movie_unused_filter_3 = NULL;
 IBaseFilter *movie_renderer_filter = NULL;
-int data_58d0e4 = 0;
+int movie_unread_value = 0;
 int movie_frame_received = 0;
 HMODULE movie_library = NULL;
 unsigned char *movie_buffer = NULL;
@@ -595,10 +595,10 @@ void destroy_movie(void)
 	RELEASE(movie_source_filter)
 	RELEASE(movie_splitter_filter)
 	RELEASE(movie_grabber_filter)
-	RELEASE(data_58d0d0)
+	RELEASE(movie_unused_filter_1)
 	RELEASE(movie_colour_filter)
-	RELEASE(data_58d0d8)
-	RELEASE(data_58d0dc)
+	RELEASE(movie_unused_filter_2)
+	RELEASE(movie_unused_filter_3)
 	RELEASE(movie_renderer_filter)
 	RELEASE(movie_media_control)
 	RELEASE(movie_media_event)
@@ -626,7 +626,7 @@ void reopen_movie(void)
 // FUNCTION: 0x426790
 void create_wmv_movie_graph(void)
 {
-	movie_sample_grabber = movie_create_wmv_graph(movie_graph, movie_filename, data_58d098,
+	movie_sample_grabber = movie_create_wmv_graph(movie_graph, movie_filename, movie_sound_enabled,
 		texture_formats[10] == D3DFMT_X8R8G8B8 ? CREATE_WMV_32_BIT : CREATE_WMV_16_BIT);
 	if (!movie_sample_grabber)
 		exit_application();

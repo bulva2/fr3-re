@@ -21,7 +21,7 @@ int input_system_initialised = 0;
 int input_devices = 0;
 IDirectInput8 *direct_input = 0;
 float input_system_idle_time = 0.0f;
-int data_59075c = 1;
+int mouse_cooperative_mode = 1;
 
 // FUNCTION: 0x477e10
 void initialise_input_system(int devices)
@@ -120,5 +120,5 @@ HWND get_input_window(void)
 // FUNCTION: 0x478030
 void set_input_unread_value(int x)
 {
-	data_59075c = x;
+	mouse_cooperative_mode = x;
 }

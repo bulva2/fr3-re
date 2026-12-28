@@ -4,7 +4,7 @@
 #include <network.h>
 #include <safestr.h>
 
-SESSION_DATA data_751310;
+SESSION_DATA network_session_data;
 
 // FUNCTION: 0x434250
 void pack_network_machine(NETWORK_MACHINE *machine, MACHINE_DATA *data)
@@ -29,38 +29,38 @@ MACHINE_DATA *pack_local_network_machine(NETWORK_MACHINE *machine)
 	NETWORK_PLAYER *player;
 	int i = 0;
 
-	data_751310.machines[0].id = machine->id;
-	data_751310.machines[0].number_of_players = machine->number_of_players;
+	network_session_data.machines[0].id = machine->id;
+	network_session_data.machines[0].number_of_players = machine->number_of_players;
 	for (player = get_network_machine_first_player(machine); player; player = get_network_machine_next_player(player))
 	{
-		data_751310.machines[0].players[i].id = player->id;
-		data_751310.machines[0].players[i].x34 = player->x34;
-		safe_wcscpy(data_751310.machines[0].players[i].name, 16, player->name);
+		network_session_data.machines[0].players[i].id = player->id;
+		network_session_data.machines[0].players[i].x34 = player->x34;
+		safe_wcscpy(network_session_data.machines[0].players[i].name, 16, player->name);
 		i++;
 	}
-	return &data_751310.machines[0];
+	return &network_session_data.machines[0];
 }
 
 // FUNCTION: 0x434330
 SESSION_DATA *pack_network_session(NETWORK_SESSION *session, int id)
 {
 	NETWORK_MACHINE *machine;
-	MACHINE_DATA *data = data_751310.machines;
+	MACHINE_DATA *data = network_session_data.machines;
 
-	data_751310.number_of_machines = 0;
-	data_751310.id = id;
+	network_session_data.number_of_machines = 0;
+	network_session_data.id = id;
 	pack_network_machine(get_network_session_server(session), data);
 	machine = get_network_session_first_machine(session);
 	data++;
-	data_751310.number_of_machines++;
+	network_session_data.number_of_machines++;
 	for (; machine; machine = get_network_session_next_machine(session, machine))
 		if (machine->state == MACHINE_STATE_CONNECTED)
 		{
 			pack_network_machine(machine, data);
 			data++;
-			data_751310.number_of_machines++;
+			network_session_data.number_of_machines++;
 		}
-	return &data_751310;
+	return &network_session_data;
 }
 
 // FUNCTION: 0x4343c0

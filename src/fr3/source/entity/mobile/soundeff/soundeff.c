@@ -143,8 +143,8 @@ int get_static_sound_lap_play_random(void)
 {
 	int play = 0;
 
-	data_5925ec = data_5925ec * 1103515245 + 12345;
-	if (((data_5925ec >> 16) & 0x7fff) % 3 == 0)
+	game_random_number_seed = game_random_number_seed * 1103515245 + 12345;
+	if (((game_random_number_seed >> 16) & 0x7fff) % 3 == 0)
 		play = 1;
 	return play;
 }

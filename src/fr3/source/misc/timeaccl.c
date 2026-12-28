@@ -51,9 +51,9 @@ void set_fixed_frame_rate_index(int index);
 void update_replay_delta_time(void);
 int get_number_of_fixed_frame_rates(void);
 
-int data_592bd8 = 0;
+int time_acceleration_unread_value = 0;
 static int fixed_frame_rate_index = 6;
-int data_592be0 = 0;
+int replay_fixed_frame_rate_index = 0;
 
 /* The frame rates the game can step at. Only frame_rate is written here, initialise_time_acceleration_system fills in the
    zeros. Each comment gives the entry's index and the values it ends up with: game time per frame, the time
@@ -135,10 +135,10 @@ void deinitialise_time_acceleration_system(void)
 // FUNCTION: 0x4f8f80
 void set_initial_time_acceleration(float initial_time_acceleration)
 {
-	data_592be0 = 0;
+	replay_fixed_frame_rate_index = 0;
 	fixed_frame_rate_index = 6;
 	time_acceleration = initial_time_acceleration;
-	data_592bd8 = 0;
+	time_acceleration_unread_value = 0;
 }
 
 // FUNCTION: 0x4f8fb0
@@ -347,7 +347,7 @@ void wait_for_fixed_frame_rate(int index)
 void reset_fixed_frame_rate_index(void)
 {
 	fixed_frame_rate_index = calculate_fixed_frame_rate_index(frame_time);
-	data_592be0 = 0;
+	replay_fixed_frame_rate_index = 0;
 }
 
 // FUNCTION: 0x4f9490
@@ -357,7 +357,7 @@ void game_delta_time_begin_frame(void)
 	int index = calculate_fixed_frame_rate_index(elapsed * 0.0001f);
 
 	if (get_replay_mode() == 3)
-		index = index > data_592be0 ? index : data_592be0;
+		index = index > replay_fixed_frame_rate_index ? index : replay_fixed_frame_rate_index;
 	wait_for_fixed_frame_rate(index);
 	update_frame_time();
 }
@@ -408,7 +408,7 @@ void update_replay_delta_time(void)
 				else
 				{
 					set_fixed_frame_rate_index(index);
-					data_592be0 = index;
+					replay_fixed_frame_rate_index = index;
 				}
 			}
 			break;

@@ -23,7 +23,7 @@ typedef struct
 } UI_PIXEL_VIEWPORT;
 
 extern UI_PIXEL_VIEWPORT ui_pixel_viewport;
-extern void *data_58cf68;
+extern void *active_screen;
 extern unsigned int fill_pattern[32];
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
@@ -119,7 +119,7 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 	int error;
 	char *bits;
 
-	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(active_screen) == 2)
 	{
 		unsigned short pixel;
 
@@ -139,8 +139,8 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = get_screen_pixel_from_colour(colour);
-		bits = get_screen_data(data_58cf68);
-		pitch = get_screen_pitch(data_58cf68);
+		bits = get_screen_data(active_screen);
+		pitch = get_screen_pitch(active_screen);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
@@ -181,8 +181,8 @@ void draw_pixel_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = get_screen_pixel_from_colour(colour);
-		bits = get_screen_data(data_58cf68);
-		pitch = get_screen_pitch(data_58cf68);
+		bits = get_screen_data(active_screen);
+		pitch = get_screen_pitch(active_screen);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
@@ -221,7 +221,7 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 	int error;
 	char *bits;
 
-	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(active_screen) == 2)
 	{
 		unsigned short pixel;
 
@@ -241,8 +241,8 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = get_screen_pixel_from_colour(colour);
-		bits = get_screen_data(data_58cf68);
-		pitch = get_screen_pitch(data_58cf68);
+		bits = get_screen_data(active_screen);
+		pitch = get_screen_pitch(active_screen);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;
@@ -297,8 +297,8 @@ void fill_pattern_circle(float fx, float fy, float fradius, RGB_COLOUR colour)
 		if (ymax < ui_pixel_viewport.y1)
 			return;
 		pixel = get_screen_pixel_from_colour(colour);
-		bits = get_screen_data(data_58cf68);
-		pitch = get_screen_pitch(data_58cf68);
+		bits = get_screen_data(active_screen);
+		pitch = get_screen_pitch(active_screen);
 		x = 0;
 		y = radius;
 		error = 3 - 2 * radius;

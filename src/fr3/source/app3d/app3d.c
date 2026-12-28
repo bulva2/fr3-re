@@ -156,8 +156,8 @@ extern void scan_entity_3d_objects(void);
 extern void draw_hud(void);
 extern long __stdcall RegFlushKey(void *key);
 
-void *data_594b0c = 0;
-TEXTURE *data_594b10 = 0;
+void *application_name_box_graphic = 0;
+TEXTURE *application_unread_texture = 0;
 
 INSTANCE_3D *application_misc_objects[MAX_APPLICATION_MISC_OBJECTS];
 CAR_3D_STATE application_car_objects[MAX_APPLICATION_CAR_OBJECTS];
@@ -267,7 +267,7 @@ void build_application_dynamic_object_lists(void)
 	int misc;
 	INSTANCE_3D **instances;
 
-	data_594b0c = get_texture_graphic_from_filename("GRAPHICS\\GAME\\COMMON\\BUTTON.PSD");
+	application_name_box_graphic = get_texture_graphic_from_filename("GRAPHICS\\GAME\\COMMON\\BUTTON.PSD");
 	number_of_application_car_objects = 0;
 	number_of_application_misc_objects = 0;
 	scan_entity_3d_objects();
@@ -833,13 +833,13 @@ int app3d_stub_515d50(void)
 // FUNCTION: 0x515d60
 void set_application_unread_texture(TEXTURE *texture)
 {
-	data_594b10 = texture;
+	application_unread_texture = texture;
 }
 
 // FUNCTION: 0x515d70
 TEXTURE *get_application_unread_texture(void)
 {
-	return data_594b10;
+	return application_unread_texture;
 }
 
 // FUNCTION: 0x515d80

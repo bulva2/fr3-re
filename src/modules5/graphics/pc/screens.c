@@ -73,9 +73,9 @@ typedef struct
 
 #define D3DCOLOR_ARGB(a, r, g, b) ((unsigned long)((((a) & 0xff) << 24) | (((r) & 0xff) << 16) | (((g) & 0xff) << 8) | ((b) & 0xff)))
 
-extern int data_58c850;
-extern int data_58c968;
-extern int data_58cfd4;
+extern int d3d_device_ready;
+extern int d3d_scene_begun;
+extern int depth_compare_function;
 extern UI_VIEWPORT ui_viewport;
 
 extern int lock_d3d_texture(void *texture, int level, unsigned char **data, int *pitch);
@@ -118,12 +118,12 @@ unsigned char *get_screen_data(SCREEN *screen);
 void deinitialise_screens(void);
 
 int main_screen = 0;
-SCREEN *data_58cf68 = NULL;
-SCREEN *data_58cf6c = NULL;
-int data_58cf70 = 2;
+SCREEN *active_screen = NULL;
+SCREEN *active_render_target = NULL;
+int surface_bits_per_pixel = 2;
 
-SCREEN data_5b73b0; /* nothing reads it */
-SCREEN data_5b73f0[MAX_SCREENS + 1];
+SCREEN unread_screen; /* nothing reads it */
+SCREEN screens_array[MAX_SCREENS + 1];
 extern unsigned char *lock_data;
 extern int lock_pitch;
 extern int active_screen_red_shift;
@@ -141,7 +141,7 @@ void initialise_screens(void)
 	int i;
 
 	for (i = 0; i < MAX_SCREENS; i++)
-		data_5b73f0[i].loaded = 0;
+		screens_array[i].loaded = 0;
 	add_shutdown_function(deinitialise_screens);
 }
 
@@ -163,7 +163,7 @@ SCREEN *create_surface_screen(int width, int height, int flag)
 	screen->flag_6 = 0;
 	screen->loaded = 1;
 	screen->is_surface = 1;
-	screen->bits_per_pixel = data_58cf70;
+	screen->bits_per_pixel = surface_bits_per_pixel;
 	screen->surface = create_d3d_surface(width, height, flag);
 	screen->zbuffer = NULL;
 	return screen;
@@ -176,8 +176,8 @@ SCREEN *get_free_screen(void)
 
 	for (i = 0; i < MAX_SCREENS; i++)
 	{
-		if (!data_5b73f0[i].loaded)
-			return &data_5b73f0[i];
+		if (!screens_array[i].loaded)
+			return &screens_array[i];
 	}
 #line 146 "\modules5\graphics\pc\screens.c"
 	set_error_location(__FILE__, __LINE__, 0);
@@ -444,8 +444,8 @@ int destroy_screen(SCREEN *screen)
 // FUNCTION: 0x417d00
 void set_active_screen_pixel_format(void)
 {
-	if (data_58cf68)
-		get_pixel_format(texture_formats[data_58cf68->format_index], &active_screen_red_mask, &active_screen_red_shift, &active_screen_green_mask, &active_screen_green_shift, &active_screen_blue_mask,
+	if (active_screen)
+		get_pixel_format(texture_formats[active_screen->format_index], &active_screen_red_mask, &active_screen_red_shift, &active_screen_green_mask, &active_screen_green_shift, &active_screen_blue_mask,
 			&active_screen_blue_shift, &active_screen_alpha_mask, &active_screen_alpha_shift, NULL);
 	else
 		get_pixel_format(get_display_format(), &active_screen_red_mask, &active_screen_red_shift, &active_screen_green_mask, &active_screen_green_shift, &active_screen_blue_mask, &active_screen_blue_shift, &active_screen_alpha_mask,
@@ -457,7 +457,7 @@ int get_screen_bytes_per_pixel(SCREEN *screen)
 {
 	unsigned int bytes_per_pixel;
 
-	get_pixel_format(texture_formats[data_58cf68->format_index], NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &bytes_per_pixel);
+	get_pixel_format(texture_formats[active_screen->format_index], NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &bytes_per_pixel);
 	return bytes_per_pixel;
 }
 
@@ -557,7 +557,7 @@ int unlock_screen(SCREEN *screen, int level)
 // FUNCTION: 0x417f70
 int set_active_screen(SCREEN *screen)
 {
-	data_58cf68 = screen;
+	active_screen = screen;
 	if (!screen)
 		return 1;
 	set_active_screen_pixel_format();
@@ -567,7 +567,7 @@ int set_active_screen(SCREEN *screen)
 // FUNCTION: 0x417f90
 SCREEN *get_active_screen(void)
 {
-	return data_58cf68;
+	return active_screen;
 }
 
 // FUNCTION: 0x417fa0
@@ -631,7 +631,7 @@ RGB_COLOUR get_screen_colour(SCREEN *screen)
 // FUNCTION: 0x418050
 void clear_render_target(RGB_COLOUR colour)
 {
-	if (!data_58c850 || (!data_58cf6c && data_58cf68))
+	if (!d3d_device_ready || (!active_render_target && active_screen))
 		return;
 	d3d.device->lpVtbl->Clear(d3d.device, 0, NULL, 1, D3DCOLOR_ARGB(0, colour.r, colour.g, colour.b), 1.0f, 0);
 }
@@ -643,15 +643,15 @@ void clear_render_target_alpha(RGB_COLOUR colour)
 	RGB_COLOUR fill;
 	RGB_COLOUR specular;
 
-	if (data_58c850 && (data_58cf6c || !data_58cf68))
+	if (d3d_device_ready && (active_render_target || !active_screen))
 	{
 		int height;
 		int width;
 
-		if (data_58cf6c)
+		if (active_render_target)
 		{
-			width = data_58cf6c->width;
-			height = data_58cf6c->height;
+			width = active_render_target->width;
+			height = active_render_target->height;
 		}
 		else
 		{
@@ -707,9 +707,9 @@ int set_render_target(SCREEN *screen)
 {
 	int result;
 
-	if (!data_58c850)
+	if (!d3d_device_ready)
 		return 0;
-	data_58cf6c = screen;
+	active_render_target = screen;
 	if (screen)
 		result = set_d3d_render_target(screen->surface, screen->zbuffer);
 	else if (d3d.target)
@@ -728,15 +728,15 @@ int set_render_target(SCREEN *screen)
 // FUNCTION: 0x4182f0
 SCREEN *get_render_target(void)
 {
-	return data_58cf6c;
+	return active_render_target;
 }
 
 // FUNCTION: 0x418300
 void fill_rectangle(int x1, int y1, int x2, int y2, RGB_COLOUR colour)
 {
-	if (data_58cf68 && data_58cf68->locked)
+	if (active_screen && active_screen->locked)
 		return;
-	if (data_58c968)
+	if (d3d_scene_begun)
 	{
 		VERTEX vertices[4];
 		RGB_COLOUR specular;
@@ -853,7 +853,7 @@ void draw_3d_texture_rectangle(VECTOR *top_left, VECTOR *bottom_right, VECTOR *d
 	set_d3d_render_state_without_flush(0x1c, 0);
 	set_d3d_render_state_without_flush(0x1d, 0);
 	set_d3d_render_state_without_flush(7, 1);
-	set_d3d_render_state_without_flush(0x17, data_58cfd4);
+	set_d3d_render_state_without_flush(0x17, depth_compare_function);
 	set_d3d_render_state_without_flush(0xe, 0);
 	set_d3d_render_state_without_flush(0x16, 1);
 	set_d3d_texture_without_flush(0, texture);
@@ -937,10 +937,10 @@ void deinitialise_screens(void)
 
 	for (i = MAX_SCREENS - 1; i >= 0; i--)
 	{
-		if (data_5b73f0[i].loaded)
+		if (screens_array[i].loaded)
 		{
-			data_5b73f0[i].flag_6 = 0;
-			destroy_screen(&data_5b73f0[i]);
+			screens_array[i].flag_6 = 0;
+			destroy_screen(&screens_array[i]);
 		}
 	}
 }
@@ -952,12 +952,12 @@ void release_render_target_screens(void)
 
 	for (i = 0; i < MAX_SCREENS; i++)
 	{
-		if (data_5b73f0[i].loaded && data_5b73f0[i].render_target)
+		if (screens_array[i].loaded && screens_array[i].render_target)
 		{
-			release_d3d_texture(data_5b73f0[i].texture);
-			release_d3d_surface(data_5b73f0[i].surface);
-			release_d3d_surface(data_5b73f0[i].zbuffer);
-			data_5b73f0[i].recreate = 1;
+			release_d3d_texture(screens_array[i].texture);
+			release_d3d_surface(screens_array[i].surface);
+			release_d3d_surface(screens_array[i].zbuffer);
+			screens_array[i].recreate = 1;
 		}
 	}
 }
@@ -969,10 +969,10 @@ void restore_render_target_screens(void)
 
 	for (i = 0; i < MAX_SCREENS; i++)
 	{
-		if (data_5b73f0[i].recreate)
+		if (screens_array[i].recreate)
 		{
-			restore_texture_screen(&data_5b73f0[i]);
-			data_5b73f0[i].recreate = 0;
+			restore_texture_screen(&screens_array[i]);
+			screens_array[i].recreate = 0;
 		}
 	}
 }

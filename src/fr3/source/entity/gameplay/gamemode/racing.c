@@ -110,7 +110,7 @@ void racing_per_lap(ENTITY *sender)
 
 	if (racing_data.boost && ((CAR_ENTITY *)sender->data)->number_of_laps < racing_data.number_of_laps)
 	{
-		if (player_index >= 0 && player_index < data_582ab0)
+		if (player_index >= 0 && player_index < maximum_local_players)
 		{
 			racing_data.new_boosts[player_index] = 1;
 			racing_data.new_boosts_time[player_index] = 0.0f;
@@ -126,7 +126,7 @@ void racing_per_lap(ENTITY *sender)
 		((CAR_ENTITY *)sender->data)->data_1f4 = car_finished;
 		if (car_finished == 1)
 		{
-			if (player_index >= 0 && player_index < data_582ab0)
+			if (player_index >= 0 && player_index < maximum_local_players)
 				racing_data.player_finished[player_index] = 1;
 			if (!racing_data.winner)
 				racing_data.winner = sender;
@@ -268,7 +268,7 @@ void racing_overlay(ENTITY *car_en, int player)
 	{
 		driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 		player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
-		if (player >= 0 && player < data_582ab0)
+		if (player >= 0 && player < maximum_local_players)
 		{
 			if (racing_data.new_boosts[player])
 			{

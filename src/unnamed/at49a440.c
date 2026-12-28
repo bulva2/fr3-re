@@ -3,7 +3,7 @@
 #include <string.h>
 
 extern void set_gameflow_selected_player_livery(int a, int b);
-char *data_591764[] =
+char *quick_race_names[] =
 {
 	"INVALID",
 	"QRACE_1",
@@ -62,5 +62,5 @@ int get_quick_race_index(int *p)
 // FUNCTION: 0x49a4f0
 char *get_quick_race_name(int *p)
 {
-	return data_591764[get_quick_race_index(p)];
+	return quick_race_names[get_quick_race_index(p)];
 }

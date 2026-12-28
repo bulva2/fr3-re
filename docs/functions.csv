@@ -3,7 +3,7 @@ address,size,name,status,score
 0x00401030,144,add_asynchronous_file_update,matching,100.00
 0x004010c0,127,remove_asynchronous_file_update,matching,100.00
 0x00401140,55,call_asynchronous_file_updates,matching,100.00
-0x00401180,6,set_582ab0,matching,100.00
+0x00401180,6,set_maximum_local_players,matching,100.00
 0x00401190,95,aligned_malloc,matching,100.00
 0x004011f0,13,aligned_free,matching,100.00
 0x00401200,8,aligned_size,matching,100.00
@@ -1186,7 +1186,7 @@ address,size,name,status,score
 0x00433860,83,receive_network_packet_from,matching,100.00
 0x004338c0,118,transmit_network_packet,matching,100.00
 0x00433940,33,swap_network_short,matching,100.00
-0x00433970,6,get_network_data_7512f4,matching,100.00
+0x00433970,6,get_unread_network_system_value,matching,100.00
 0x00433980,463,reply_to_network_searches,matching,100.00
 0x00433b50,138,create_network_socket,matching,100.00
 0x00433be0,25,initialise_pc_network_session,matching,100.00

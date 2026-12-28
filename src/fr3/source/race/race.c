@@ -35,7 +35,7 @@
 #define NUM_BONUS_TYPES 5
 #define NUM_TRIGGER_TYPES 6
 
-#define RANDOM_NUMBER() (((data_5925ec = data_5925ec * 1103515245 + 12345) >> 16) & 0x7fff)
+#define RANDOM_NUMBER() (((game_random_number_seed = game_random_number_seed * 1103515245 + 12345) >> 16) & 0x7fff)
 
 enum
 {
@@ -347,7 +347,7 @@ void remove_race_setup_participant(RACE_SETUP *setup, RACE_PARTICIPANT *remove)
 				setup->participant_list = setup->participant_list->next;
 			safe_free(race_memory_pool, participant);
 			setup->number_of_participants--;
-			if (participant->player_index >= 0 && participant->player_index < data_582ab0)
+			if (participant->player_index >= 0 && participant->player_index < maximum_local_players)
 				setup->number_of_players--;
 			return;
 		}
@@ -361,7 +361,7 @@ RACE_PARTICIPANT *add_race_setup_participant(RACE_SETUP *setup, char *car_name, 
 {
 	RACE_PARTICIPANT *participant;
 
-	if (player_index >= 0 && player_index < data_582ab0)
+	if (player_index >= 0 && player_index < maximum_local_players)
 		for (participant = setup->participant_list; participant; participant = participant->next)
 			if (participant->player_index == player_index)
 			{
@@ -377,7 +377,7 @@ RACE_PARTICIPANT *add_race_setup_participant(RACE_SETUP *setup, char *car_name, 
 	participant->car_data = get_database_car_data(car_name);
 	participant->player_index = player_index;
 	participant->car_control_type = car_control_type;
-	if (player_index >= 0 && player_index < data_582ab0)
+	if (player_index >= 0 && player_index < maximum_local_players)
 		setup->number_of_players++;
 	participant->team_index = team_index;
 	participant->next = setup->participant_list;

@@ -27,7 +27,7 @@ typedef struct D3D_BUFFER D3D_BUFFER;
 typedef struct TEXTURE TEXTURE;
 
 extern VIEWPOINT *visual_3d_vp;
-extern int data_58cfd4;
+extern int depth_compare_function;
 
 extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 extern void set_d3d_vertex_format(int vertex_format);
@@ -133,7 +133,7 @@ void skid_system_initialise_pipeline(void)
 	set_d3d_render_state_without_flush(0x14, 6);
 	set_d3d_render_state_without_flush(0x1c, 0);
 	set_d3d_render_state_without_flush(0x7, 1);
-	set_d3d_render_state_without_flush(0x17, data_58cfd4);
+	set_d3d_render_state_without_flush(0x17, depth_compare_function);
 	set_d3d_render_state_without_flush(0xe, 0);
 	set_d3d_render_state_without_flush(0xf, 1);
 	set_d3d_render_state_without_flush(0x18, 1);

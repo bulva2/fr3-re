@@ -15,7 +15,7 @@
 #define DEG(angle) ((angle) * 57.29578f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
-#define RANDOM_NUMBER() (((data_5925ec = data_5925ec * 1103515245 + 12345) >> 16) & 0x7fff)
+#define RANDOM_NUMBER() (((game_random_number_seed = game_random_number_seed * 1103515245 + 12345) >> 16) & 0x7fff)
 
 /* CAMERA_ENTITY's data_b4: a camera turned by hand */
 typedef struct

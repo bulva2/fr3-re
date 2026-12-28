@@ -2,6 +2,6 @@
 #ifndef FLAG582AB0_H
 #define FLAG582AB0_H
 
-extern int data_582ab0;
+extern int maximum_local_players;
 
 #endif

@@ -43,12 +43,12 @@ typedef struct
 	PARTICLE_ANIMATION animation;
 } NEW_PARTICLE;
 
-extern float data_58fec4;
+extern float particle_density;
 extern void get_vector_from_heading_and_pitch(VECTOR *v, float a, float b);
 
 PARTICLE_EMITTER *first_particle_emitter = NULL;
 
-char data_89c340[0x180]; /* nothing reads it */
+char unread_particle_table[0x180]; /* nothing reads it */
 float create_particle_count;
 PARTICLE_ANIM_FUNCTION particle_anim_functions[NUM_PARTICLE_ANIM_TYPES];
 
@@ -476,7 +476,7 @@ void create_particle(PARTICLE_EMITTER_TYPE *type, NEW_PARTICLE *new_particle, fl
 	PARTICLE *particle;
 
 	create_particle_count += 1.0f;
-	if (create_particle_count < 1.0f / data_58fec4)
+	if (create_particle_count < 1.0f / particle_density)
 		return;
 	create_particle_count = 0.0f;
 	particle = allocate_particle(type->emitter, new_particle->type);

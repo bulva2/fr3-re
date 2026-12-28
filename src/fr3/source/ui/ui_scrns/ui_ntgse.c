@@ -41,7 +41,7 @@ LINKED_LIST_ELEMENT *get_linked_list_element(LINKED_LIST *list, int index);
 UI_OBJECT *net_game_settings_screen = 0;
 wchar_t *net_game_setting_names[NUM_NET_GAME_SETTINGS] = {L"INVALID", L"CARTYPE", L"TRACKTYPE", L"COLLISION", L"LAPS", L"PUBLICSLOTS",
 	L"PRIVATESLOTS"};
-float data_8db590[4]; /* nothing reads it */
+float net_game_unread_values[4]; /* nothing reads it */
 UI_OBJECT *net_game_settings_buttons[NUM_NET_GAME_SETTINGS];
 UI_OBJECT *net_game_settings_values[NUM_NET_GAME_SETTINGS];
 UI_OBJECT *net_game_start_button;

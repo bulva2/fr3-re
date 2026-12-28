@@ -223,7 +223,7 @@ typedef struct
 	int active;
 } WHEEL_EFFECT_WORK;
 
-extern int data_8f20b0[];		/* the surface type of each texture */
+extern int texture_surface_types[];		/* the surface type of each texture */
 
 extern VECTOR *vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 extern void vector_xyz_normalise_function(VECTOR *result, VECTOR *vector);
@@ -1114,7 +1114,7 @@ int get_wheel_surface_type_colour(TERRAIN_CACHE *terrain_cache, RGB_COLOUR *text
 		return 0;
 	*vertex_col = get_3d_ground_last_elevation_vertex_colour(terrain_cache);
 	texture = get_object_3d_texture_ptr_from_id(texture_id);
-	surface_type = data_8f20b0[(unsigned int)texture_id >> 16];
+	surface_type = texture_surface_types[(unsigned int)texture_id >> 16];
 	if (texture)
 		*texture_col = get_screen_colour(texture);
 	else

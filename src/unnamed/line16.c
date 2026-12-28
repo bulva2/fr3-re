@@ -11,15 +11,15 @@ typedef struct LINE_POINT
 	struct LINE_POINT *next;
 } LINE_POINT;
 
-extern void *data_58cf68;
+extern void *active_screen;
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
 
 // FUNCTION: 0x41ba00
 void put_line_pixel_16_bit(int x, int y, int colour)
 {
-	unsigned short *pixels = (unsigned short *)get_screen_data(data_58cf68);
-	int pitch = get_screen_pitch(data_58cf68);
+	unsigned short *pixels = (unsigned short *)get_screen_data(active_screen);
+	int pitch = get_screen_pitch(active_screen);
 
 	pixels = (unsigned short *)((char *)pixels + pitch * y);
 	pixels[x] = colour;

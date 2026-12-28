@@ -12,7 +12,7 @@
 
 #define MOUSE_BUFFER_SIZE 16
 
-extern int data_59075c;
+extern int mouse_cooperative_mode;
 extern const char GUID_SysMouse[];
 extern const char c_dfDIMouse[];
 
@@ -48,7 +48,7 @@ void initialise_mouse(void)
 		mouse_device = 0;
 		return;
 	}
-	switch (data_59075c)
+	switch (mouse_cooperative_mode)
 	{
 		case 0:
 			result = mouse_device->lpVtbl->SetCooperativeLevel(mouse_device, window,

@@ -35,7 +35,7 @@ typedef struct
 	ENTITY *player_entity[MAXIMUM_PLAYERS];
 } ELIMINATION_DATA;
 
-extern int data_582ab0;
+extern int maximum_local_players;
 
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
@@ -160,7 +160,7 @@ void elimination_per_lap(ENTITY *sender)
 	((CAR_ENTITY *)sender->data)->data_1f4 = car_finished;
 	if (car_finished == 1)
 	{
-		if (player_index >= 0 && player_index < data_582ab0)
+		if (player_index >= 0 && player_index < maximum_local_players)
 			elimination_data.player_finished[player_index] = 1;
 		if (!elimination_data.winner)
 			elimination_data.winner = sender;
@@ -248,7 +248,7 @@ void elimination_eliminate_car(ENTITY *car_en)
 	driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 	player_index = ((DRIVER_ENTITY *)driver->data)->player_index;
 	gameplay_deactivate_car(car_en, 3.0f);
-	if (player_index >= 0 && player_index < data_582ab0)
+	if (player_index >= 0 && player_index < maximum_local_players)
 	{
 		elimination_data.player_finished[player_index] = 1;
 		elimination_data.player_eliminated[player_index] = 1;

@@ -38,8 +38,8 @@ extern DWORD WINAPI FormatMessageA(DWORD flags, const void *source, DWORD messag
 #define GRAPHICS_OPTION_SPECULAR_BLOOM 0x10
 
 extern int application_visual_range;
-extern int data_58f644;
-extern int data_58d098;
+extern int movie_streaming_disabled;
+extern int movie_sound_enabled;
 extern int music_system_active;
 
 extern void set_speech_system_active(int active);
@@ -55,7 +55,7 @@ extern void initialise_game_seed(void);
 extern void initialise_unread_game_seed_value(void);
 extern void initialise_safe_memory_system(void);
 extern void reset_file_system_cd_status(void);
-extern void set_582ab0(int value);
+extern void set_maximum_local_players(int value);
 extern void initialise_input_system(int devices);
 extern void set_fpu_precision_53(void);
 extern void initialise_floating_point(void);
@@ -277,7 +277,7 @@ void game_main(int argc, char **argv)
 	application_settings.height = 480;
 	sound_enabled = 1;
 	read_registry_settings();
-	data_58f644 = 0;
+	movie_streaming_disabled = 0;
 	music_system_active = 1;
 	no_gpu_sync = 0;
 	set_speech_system_active(1);
@@ -349,7 +349,7 @@ void game_main(int argc, char **argv)
 			else if (!strnicmp("nomusic", argv[count], strlen("nomusic")))
 				music_system_active = 0;
 			else if (!strnicmp("nostream", argv[count], strlen("nostream")))
-				data_58f644 = 1;
+				movie_streaming_disabled = 1;
 			else if (!strnicmp("nospeech", argv[count], strlen("nospeech")))
 				set_speech_system_active(0);
 			else if (!strnicmp("nosound", argv[count], strlen("nosound")))
@@ -389,7 +389,7 @@ void game_main(int argc, char **argv)
 	initialise_unread_game_seed_value();
 	initialise_safe_memory_system();
 	reset_file_system_cd_status();
-	set_582ab0(2);
+	set_maximum_local_players(2);
 	initialise_input_system(7);
 	set_fpu_precision_53();
 	set_fpu_control_word();
@@ -415,13 +415,13 @@ void game_main(int argc, char **argv)
 	{
 		set_sound_system_active();
 		set_speech_system_active(1);
-		data_58d098 = 1;
+		movie_sound_enabled = 1;
 	}
 	else
 	{
 		set_sound_system_inactive();
 		set_speech_system_active(0);
-		data_58d098 = 0;
+		movie_sound_enabled = 0;
 	}
 
 	initialise_sound_system();

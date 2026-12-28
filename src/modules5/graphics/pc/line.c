@@ -46,8 +46,8 @@ typedef struct
 /* uses the caller's bits, pitch and pixel */
 #define PUT_PIXEL(type, x, y) (((type *)((y) * pitch + bits))[x] = pixel)
 
-extern int data_58c968;
-extern void *data_58cf68;
+extern int d3d_scene_begun;
+extern void *active_screen;
 extern double depth_add;
 extern double depth_centre;
 extern double depth_maximum;
@@ -74,7 +74,7 @@ extern void vector_xyz_safe_normalise_function(VECTOR *result, VECTOR *vector);
 // FUNCTION: 0x418c50
 void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 {
-	if (get_screen_locked(data_58cf68))
+	if (get_screen_locked(active_screen))
 	{
 		int ix1;
 		int ady;
@@ -86,13 +86,13 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 		int iy2;
 		int dx;
 
-		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(active_screen) == 2)
 		{
 			unsigned short pixel = get_screen_pixel_from_colour(col);
 			int dy;
 
-			bits = get_screen_data(data_58cf68);
-			pitch = get_screen_pitch(data_58cf68);
+			bits = get_screen_data(active_screen);
+			pitch = get_screen_pitch(active_screen);
 			float_to_int(x1, &ix1);
 			float_to_int(y1, &iy1);
 			float_to_int(x2, &ix2);
@@ -240,8 +240,8 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 			unsigned int pixel = get_screen_pixel_from_colour(col);
 			int dy;
 
-			bits = get_screen_data(data_58cf68);
-			pitch = get_screen_pitch(data_58cf68);
+			bits = get_screen_data(active_screen);
+			pitch = get_screen_pitch(active_screen);
 			float_to_int(x1, &ix1);
 			float_to_int(y1, &iy1);
 			float_to_int(x2, &ix2);
@@ -385,7 +385,7 @@ void draw_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 			}
 		}
 	}
-	else if (data_58c968)
+	else if (d3d_scene_begun)
 	{
 		int ix1;
 		int iy1;
@@ -489,7 +489,7 @@ void draw_thick_line(float fx1, float fy1, float fx2, float fy2, RGB_COLOUR col,
 	unsigned char or_code;
 	unsigned char and_code;
 
-	if (!data_58c968)
+	if (!d3d_scene_begun)
 		return;
 	specular.r = 0;
 	specular.g = 0;
@@ -572,13 +572,13 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 	int pitch;
 	unsigned char *bits;
 
-	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(active_screen) == 2)
 	{
 		int dy;
 		unsigned short pixel = get_screen_pixel_from_colour(col);
 
-		bits = get_screen_data(data_58cf68);
-		pitch = get_screen_pitch(data_58cf68);
+		bits = get_screen_data(active_screen);
+		pitch = get_screen_pitch(active_screen);
 		float_to_int(x1, &ix1);
 		float_to_int(y1, &iy1);
 		float_to_int(x2, &ix2);
@@ -750,8 +750,8 @@ void draw_double_line(float x1, float y1, float x2, float y2, RGB_COLOUR col)
 		int dy;
 		unsigned int pixel = get_screen_pixel_from_colour(col);
 
-		bits = get_screen_data(data_58cf68);
-		pitch = get_screen_pitch(data_58cf68);
+		bits = get_screen_data(active_screen);
+		pitch = get_screen_pitch(active_screen);
 		float_to_int(x1, &ix1);
 		float_to_int(y1, &iy1);
 		float_to_int(x2, &ix2);
@@ -938,7 +938,7 @@ void draw_textured_thick_poly_line(int number_of_points, VECTOR *point_data, RGB
 	float radius;
 	float alpha;
 
-	if (!data_58c968)
+	if (!d3d_scene_begun)
 		return;
 	set_d3d_render_state_without_flush(D3DRS_ALPHABLENDENABLE, 1);
 	set_d3d_render_state_without_flush(D3DRS_ZWRITEENABLE, 0);

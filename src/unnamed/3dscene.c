@@ -16,11 +16,11 @@ typedef struct
 } SCENE_SHADOW;
 
 extern VIEWPOINT *visual_3d_vp;
-extern int data_58f394;
-int data_58fabc = 0;
-int data_58fac0 = 0;
-int data_58fac4 = 1;
-int data_58fac8 = 0;
+extern int rendering_mode;
+int render_system_object_interrupt_mode = 0;
+int scene_mirrored = 0;
+int perspective_projection = 1;
+int scene_unread_value = 0;
 extern int last_number_of_objects_drawn;
 extern int current_number_of_objects_drawn;
 
@@ -82,7 +82,7 @@ int begin_rendering_system(void)
 			set_d3d_alpha_fog_zbuffer(0, active_3d_environment->fogmode != 2, 1, 1);
 		else
 			set_d3d_alpha_fog_zbuffer(0, 0, 1, 1);
-		set_object_3d_projection_matrices(data_58fac4);
+		set_object_3d_projection_matrices(perspective_projection);
 		if (visual_3d_vp)
 				start_3d_vp = *visual_3d_vp;
 		if (visual_3d_vp)
@@ -92,16 +92,16 @@ int begin_rendering_system(void)
 
 			vector_xyz_cross_product_function(&normal, &visual_3d_vp->xv, &visual_3d_vp->zv);
 			dot = vector_xyz_dot_product_function(&normal, &visual_3d_vp->yv);
-			if (data_58fac4)
+			if (perspective_projection)
 			{
 				if (dot < -0.5)
 				{
-					data_58fac0 = 0;
+					scene_mirrored = 0;
 					set_object_3d_cull_mode(3);
 				}
 				else if (dot > 0.5f)
 				{
-					data_58fac0 = 1;
+					scene_mirrored = 1;
 					set_object_3d_cull_mode(2);
 				}
 				else
@@ -113,17 +113,17 @@ int begin_rendering_system(void)
 			/* -0.0f, not 0.0f: the original loads dot before the zero (fld; fldz; fcompp). */
 		else if (dot < -0.0f)
 			{
-				data_58fac0 = 0;
+				scene_mirrored = 0;
 				set_object_3d_cull_mode(3);
 			}
 			else
 			{
-				data_58fac0 = 1;
+				scene_mirrored = 1;
 				set_object_3d_cull_mode(2);
 			}
 			set_billboard_viewpoint();
 		}
-		data_58f394 = 2;
+		rendering_mode = 2;
 	}
 	return result;
 }
@@ -145,13 +145,13 @@ void end_rendering_system(void)
 	reset_3d_object_instance_pool();
 	last_number_of_objects_drawn = current_number_of_objects_drawn;
 	report_sub_object_search_statistics();
-	data_58f394 = 0;
+	rendering_mode = 0;
 }
 
 // FUNCTION: 0x43f750
 void abort_rendering_system(void)
 {
-	if (data_58f394 != 0)
+	if (rendering_mode != 0)
 	{
 #line 275 "\modules5\3d\pc\3dscene.c"
 		set_error_location(__FILE__, __LINE__, 0); error_printf("Unable to abort rendering during begin-end scene");
@@ -171,7 +171,7 @@ void wait_rendering_system(void)
 // FUNCTION: 0x43f7a0
 void set_render_system_object_interrupt_mode(int flag)
 {
-	data_58fabc = flag;
+	render_system_object_interrupt_mode = flag;
 }
 
 // FUNCTION: 0x43f7b0
@@ -201,11 +201,11 @@ SCENE_SHADOW *get_object_3d_shadow(void)
 // FUNCTION: 0x43f810
 void set_current_render_primitive_system(int system)
 {
-	data_58fac4 = system;
+	perspective_projection = system;
 }
 
 // FUNCTION: 0x43f820
 int get_current_render_primitive_system(void)
 {
-	return data_58fac4;
+	return perspective_projection;
 }

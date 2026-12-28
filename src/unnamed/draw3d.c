@@ -37,7 +37,7 @@ typedef struct
 	float height;
 } OBJECT_3D_BOUNDS;
 
-extern void *data_594b0c;
+extern void *application_name_box_graphic;
 extern int number_of_application_car_objects;
 extern int number_of_application_misc_objects;
 extern void *main_3d_env;
@@ -1079,7 +1079,7 @@ void draw_application_player_names(void)
 														box_y1 = y + scale * 2.5f - 1.0f;
 														box_x2 = 1.0f + (length * scale + (x + scale * 3.0f));
 														shadow_colour.a = (unsigned char)(alpha * 192.0f);
-														draw_texture_graphic(box_x1, box_y1, box_x2, box_y2, data_594b0c, shadow_colour);
+														draw_texture_graphic(box_x1, box_y1, box_x2, box_y2, application_name_box_graphic, shadow_colour);
 														draw_scaled_text(name, x, y, 1, x, y, scale);
 													}
 												}

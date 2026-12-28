@@ -171,7 +171,7 @@ typedef struct
 	int id;
 } OBJECT_3D_INSTANCE;
 
-extern int data_58fad4;
+extern int object_3d_specular_enabled;
 extern float fog_end;
 extern RGB_COLOUR fog_colour;
 extern float fog_minimum;
@@ -1446,7 +1446,7 @@ void ffp2_draw_lit_object(OBJECT_3D_INSTANCE *instance, VIEWPOINT *matrix, OBJEC
 			succ = read_object_3d_surface_header(current_object_3d_surface);
 			set_object_3d_texture_transforms(instance_database, 1);
 			if (current_object_3d_surface->flags & SURFACE_SPECULAR)
-				object_3d_specular_active = data_58fad4;
+				object_3d_specular_active = object_3d_specular_enabled;
 			else
 				object_3d_specular_active = 0;
 			set_d3d_render_state_without_flush(0x1d, object_3d_specular_active);

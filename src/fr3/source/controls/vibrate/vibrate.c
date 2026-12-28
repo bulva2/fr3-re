@@ -104,7 +104,7 @@ extern int get_replay_mode(void);
 extern unsigned int get_3d_ground_last_elevation_system_texture(void *terrain_cache);
 extern float get_car_offset_from_centre_line(ENTITY *car);
 extern int get_car_model_moving(VIBRATION_CAR *car);
-extern int data_8f20b0[];
+extern int texture_surface_types[];
 extern VIBRATION_GEAR_TABLE *do_not_use_externd_ai_track;
 extern ENTITY *get_session_entity(void);
 extern void set_joystick_force(int i, float force);
@@ -428,7 +428,7 @@ void update_surface_vibrations(int number_of_controllers)
 						surface_vibrations[i][wheel] = remove_looping_vibration_from_vibration_list(surface_vibrations[i][wheel]);
 					else
 					{
-						surface = get_database_track_surface_info_data(data_8f20b0[texture >> 16]);
+						surface = get_database_track_surface_info_data(texture_surface_types[texture >> 16]);
 						if (surface)
 						{
 							if (surface->rumble_type > 0)
@@ -477,7 +477,7 @@ void update_car_vibrations(VIBRATION_CAR *state)
 	float strength;
 	int wheel;
 
-	if (controller < 0 || controller >= data_582ab0)
+	if (controller < 0 || controller >= maximum_local_players)
 		return;
 	director = fn_get_entity_parent[state->model->en->type][LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT](state->model->en, LIST_TYPE_DIRECTOR_ACTIVE_SUBJECT);
 	if (director)

@@ -177,8 +177,8 @@ typedef struct
 	char *name;
 } FORMAT_NAME;
 
-extern FORMAT_NAME data_58c874[];
-extern int data_58c968;
+extern FORMAT_NAME display_format_names[];
+extern int d3d_scene_begun;
 extern int close_requested;
 extern D3D_OBJECT *(__stdcall *Direct3DCreate9_function)(int version);
 
@@ -214,9 +214,9 @@ MEMORY_POOL dirdraw_memory_pool = NO_MEMORY_POOL;
 int number_of_device_functions = 0;
 void (*device_lost_function)(void) = 0;
 void (*device_restored_function)(void) = 0;
-volatile int data_58c850 = 1;				/* the device is ready */
+volatile int d3d_device_ready = 1;				/* the device is ready */
 D3D_ADAPTER *display_adapters = 0;
-DISPLAY_MODE *data_58c858 = 0;				/* the display modes */
+DISPLAY_MODE *display_modes = 0;				/* the display modes */
 D3D_SURFACE *synchronise_surfaces[2] = {0, 0};
 int synchronise_index = 0;
 int draw_screen_border = 0;
@@ -357,7 +357,7 @@ int initialise_direct3d(int unused)
 	number_of_modes = 0;
 	for (loop = 0; loop < number_of_formats; loop++)
 		number_of_modes += d3d.object->lpVtbl->GetAdapterModeCount(d3d.object, application_settings.display_adapter, formats[loop]);
-	data_58c858 = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_modes * sizeof(DISPLAY_MODE), 0);
+	display_modes = safe_malloc_aligned_memory(dirdraw_memory_pool, number_of_modes * sizeof(DISPLAY_MODE), 0);
 	count = 0;
 	for (loop = 0; loop < number_of_formats; loop++)
 	{
@@ -365,7 +365,7 @@ int initialise_direct3d(int unused)
 
 		for (mode = 0; mode < adapter_modes; mode++)
 		{
-			if (d3d.object->lpVtbl->EnumAdapterModes(d3d.object, application_settings.display_adapter, formats[loop], mode, &data_58c858[count]) < 0)
+			if (d3d.object->lpVtbl->EnumAdapterModes(d3d.object, application_settings.display_adapter, formats[loop], mode, &display_modes[count]) < 0)
 			{
 #line 390 "\modules5\graphics\pc\dirdraw.c"
 				set_error_location(__FILE__, __LINE__, 0);
@@ -632,7 +632,7 @@ int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 	swap_d3d_triangle_slot_priorities();
 	end_d3d_statistics(2);
 	begin_d3d_statistics(2);
-	if (!data_58c850)
+	if (!d3d_device_ready)
 	{
 		wait_for_d3d_device();
 		return 0;
@@ -665,7 +665,7 @@ int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 			d3d.device->lpVtbl->EndScene(d3d.device);
 			return 0;
 		}
-		data_58c968 = 1;
+		d3d_scene_begun = 1;
 		set_d3d_alpha_fog_zbuffer(0, 0, 0, 0);
 		specular.r = 0;
 		specular.g = 0;
@@ -719,16 +719,16 @@ int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 		set_d3d_render_state_without_flush(8, cull_mode);
 		if (d3d.device->lpVtbl->EndScene(d3d.device) < 0)
 			return 0;
-		data_58c968 = 0;
+		d3d_scene_begun = 0;
 		if (!set_d3d_render_target(d3d.target, d3d.target_zbuffer))
 			return 0;
 	}
 	if (d3d.device->lpVtbl->BeginScene(d3d.device) >= 0)
 	{
-		data_58c968 = 1;
+		d3d_scene_begun = 1;
 		synchronise_with_gpu();
 		d3d.device->lpVtbl->EndScene(d3d.device);
-		data_58c968 = 0;
+		d3d_scene_begun = 0;
 	}
 	Sleep(0);
 	result = d3d.device->lpVtbl->Present(d3d.device, 0, 0, d3d_window, 0);
@@ -736,7 +736,7 @@ int flip_screen_colour(int a, int b, int c, RGB_COLOUR colour)
 	{
 		if (result == D3DERR_DEVICELOST)
 		{
-			data_58c850 = 0;
+			d3d_device_ready = 0;
 			recreate_render_target = 0;
 			SetCursor(0);
 			initialise_d3d_state();
@@ -806,7 +806,7 @@ int get_display_format(void)
 {
 	int mode = selected_display_mode;
 
-	return data_58c858[mode].format;
+	return display_modes[mode].format;
 }
 
 // FUNCTION: 0x413030
@@ -876,7 +876,7 @@ void wait_for_d3d_device(void)
 		}
 		else
 		{
-			data_58c850 = 1;
+			d3d_device_ready = 1;
 			initialise_d3d_state();
 			restore_screen_surfaces();
 			if (device_restored_function)
@@ -981,7 +981,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 		found = 0;
 		for (loop = 0; loop < number_of_modes; loop++)
 		{
-			if (data_58c858[loop].format == mode.format)
+			if (display_modes[loop].format == mode.format)
 			{
 				found = 1;
 				selected_display_mode = loop;
@@ -1001,15 +1001,15 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 		found = 0;
 		for (loop = 0; loop < number_of_modes; loop++)
 		{
-			if (data_58c858[loop].width == width && data_58c858[loop].height == height
-				&& get_d3d_format_number_of_bits(data_58c858[loop].format) == number_of_bits)
+			if (display_modes[loop].width == width && display_modes[loop].height == height
+				&& get_d3d_format_number_of_bits(display_modes[loop].format) == number_of_bits)
 			{
 				selected_display_mode = loop;
 				found = 1;
-				if (lowest == -1 || (lowest != -1 && lowest > data_58c858[loop].refresh_rate))
-					lowest = data_58c858[loop].refresh_rate;
-				if (highest == -1 || (highest != -1 && highest < data_58c858[loop].refresh_rate))
-					highest = data_58c858[loop].refresh_rate;
+				if (lowest == -1 || (lowest != -1 && lowest > display_modes[loop].refresh_rate))
+					lowest = display_modes[loop].refresh_rate;
+				if (highest == -1 || (highest != -1 && highest < display_modes[loop].refresh_rate))
+					highest = display_modes[loop].refresh_rate;
 			}
 		}
 	}
@@ -1020,7 +1020,7 @@ int set_display_resolution(int width, int height, int number_of_bits, unsigned i
 		error_printf("Unable to set display mode");
 		return 0;
 	}
-	current = &data_58c858[selected_display_mode];
+	current = &display_modes[selected_display_mode];
 	d3d.back_buffer = 0;
 	d3d.zbuffer = 0;
 	d3d.front_buffer = 0;
@@ -1289,10 +1289,10 @@ char *get_d3d_format_type_name(int format)
 {
 	int i;
 
-	for (i = 0; data_58c874[i].format; i++)
-		if (format == data_58c874[i].format)
-			return data_58c874[i].name;
-	return data_58c874[i].name;
+	for (i = 0; display_format_names[i].format; i++)
+		if (format == display_format_names[i].format)
+			return display_format_names[i].name;
+	return display_format_names[i].name;
 }
 
 // FUNCTION: 0x413c40

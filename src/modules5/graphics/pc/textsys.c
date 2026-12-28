@@ -28,7 +28,7 @@ extern char *get_screen_data(void *p);
 extern int get_screen_bytes_per_pixel(void *p);
 extern void unlock_screen(void *p, int flag);
 
-unsigned int data_639c30[256]; /* nothing reads it */
+unsigned int unused_palette[256]; /* nothing reads it */
 int textsys_state_11;
 int textsys_state_10;
 int texture_formats[11];

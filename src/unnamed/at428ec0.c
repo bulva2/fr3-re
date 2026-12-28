@@ -11,7 +11,7 @@ extern void end_d3d_scene(void);
 extern void end_d3d_statistics(int a);
 extern void report_clip_statistics(void);
 
-int data_58f394 = 0;
+int rendering_mode = 0;
 
 // FUNCTION: 0x428ec0
 int begin_2d_rendering(void)
@@ -34,7 +34,7 @@ int begin_2d_rendering(void)
 	set_d3d_texture_stage_state(1, 4, 1);
 	set_d3d_render_state_without_flush(0x18, 0);
 	set_d3d_render_state_without_flush(0x16, 3);
-	data_58f394 = 1;
+	rendering_mode = 1;
 	return result;
 }
 
@@ -44,5 +44,5 @@ void end_2d_rendering(void)
 	end_d3d_scene();
 	end_d3d_statistics(1);
 	report_clip_statistics();
-	data_58f394 = 0;
+	rendering_mode = 0;
 }

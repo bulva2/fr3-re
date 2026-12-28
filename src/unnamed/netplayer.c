@@ -6,18 +6,18 @@
 #include <safestr.h>
 #include <math.h>
 
-NETWORK_PLAYER data_750010[16];
+NETWORK_PLAYER network_players[16];
 
 // FUNCTION: 0x432cf0
 void initialise_network_players(void)
 {
 	int i;
 
-	memset(data_750010, 0, sizeof(data_750010));
+	memset(network_players, 0, sizeof(network_players));
 	for (i = 0; i < 16; i++)
 	{
-		initialise_list_node(&data_750010[i].session_node, &data_750010[i]);
-		initialise_list_node(&data_750010[i].machine_node, &data_750010[i]);
+		initialise_list_node(&network_players[i].session_node, &network_players[i]);
+		initialise_list_node(&network_players[i].machine_node, &network_players[i]);
 	}
 }
 
@@ -27,8 +27,8 @@ NETWORK_PLAYER *get_unused_network_player(void)
 	int i;
 
 	for (i = 0; i < 16; i++)
-		if (!data_750010[i].in_use)
-			return &data_750010[i];
+		if (!network_players[i].in_use)
+			return &network_players[i];
 	return 0;
 }
 
@@ -72,7 +72,7 @@ int get_number_of_unused_network_players(void)
 	int count = 0;
 
 	for (i = 0; i < 16; i++)
-		if (!data_750010[i].in_use)
+		if (!network_players[i].in_use)
 			count++;
 	return count;
 }

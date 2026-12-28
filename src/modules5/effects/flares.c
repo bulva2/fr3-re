@@ -3,7 +3,7 @@
 #define MAXIMUM_LIGHT_FLARES 1024
 #define MAXIMUM_CAR_LIGHT_SLOTS 1024
 
-extern LIGHT_FLARE data_80a5c8[MAXIMUM_LIGHT_FLARES];
+extern LIGHT_FLARE active_light_flare_buffer[MAXIMUM_LIGHT_FLARES];
 extern LIGHT_FLARE **current_3d_flare_list;
 const FLARE_DATA flare_database[] =
 {
@@ -67,7 +67,7 @@ void add_light_flare(int type, VECTOR *position, VECTOR *facing, RGB_COLOUR col,
 
 	if (flare_count == MAXIMUM_LIGHT_FLARES)
 		return;
-	new_flare = &data_80a5c8[flare_count];
+	new_flare = &active_light_flare_buffer[flare_count];
 	new_flare->world_position = *position;
 	new_flare->col = col;
 	new_flare->type = type;

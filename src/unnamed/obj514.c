@@ -136,8 +136,8 @@ int compare_competition_stage_cars(ENTITY_514 **a, ENTITY_514 **b)
 	int va = xa->data->field_28;
 	int vb = xb->data->field_28;
 
-	va = va >= 0 && va < data_582ab0;
-	vb = vb >= 0 && vb < data_582ab0;
+	va = va >= 0 && va < maximum_local_players;
+	vb = vb >= 0 && vb < maximum_local_players;
 	result = va < vb || (va <= vb && (int)ea->data->field_1d8 < (int)eb->data->field_1d8);
 	return result;
 }

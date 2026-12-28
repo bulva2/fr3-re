@@ -167,10 +167,10 @@ typedef struct
 	D3D_TEXTURE *texture;
 } TEXTURE;
 
-extern volatile int data_58c850;		/* the device is ready; the main thread sets it (0x413110) */
-extern int data_58c978;
-extern int data_58c97c;
-extern int data_58c980;
+extern volatile int d3d_device_ready;		/* the device is ready; the main thread sets it (0x413110) */
+extern int d3d_number_of_triangle_draws;
+extern int d3d_number_of_point_draws;
+extern int d3d_number_of_line_draws;
 extern VECTOR vertex_shader_constants[NUMBER_OF_VERTEX_SHADER_CONSTANTS];
 extern VIEWPOINT *visual_3d_vp;
 extern void wait_for_d3d_device(void);
@@ -440,7 +440,7 @@ void draw_d3d_triangle_list(int first_vertex, int number_of_vertices, int first_
 	number_of_draw_calls_sent++;
 	number_of_vertices_sent += number_of_vertices;
 	number_of_primitives_sent += number_of_indices / 3;
-	data_58c978++;
+	d3d_number_of_triangle_draws++;
 }
 
 // FUNCTION: 0x41dde0
@@ -451,7 +451,7 @@ void draw_d3d_triangle_strip(int first_vertex, int number_of_vertices, int first
 	number_of_draw_calls_sent++;
 	number_of_vertices_sent += number_of_vertices;
 	number_of_primitives_sent += number_of_indices - 2;
-	data_58c97c++;
+	d3d_number_of_point_draws++;
 }
 
 /* Razorworks: the count is one of primitives, but it is added up as vertices. */
@@ -462,7 +462,7 @@ void draw_d3d_primitives(int type, int first_vertex, int number_of_primitives)
 	number_of_draw_calls_sent++;
 	number_of_vertices_sent += number_of_primitives;
 	number_of_primitives_sent += number_of_primitives / 3;
-	data_58c978++;
+	d3d_number_of_triangle_draws++;
 }
 
 // FUNCTION: 0x41deb0
@@ -470,7 +470,7 @@ void draw_d3d_line_list(int first_vertex, int number_of_vertices, int first_inde
 {
 	d3d.device->lpVtbl->DrawIndexedPrimitive(d3d.device, D3DPT_LINELIST, 0, first_vertex, number_of_vertices, first_index,
 		number_of_indices / 2);
-	data_58c980++;
+	d3d_number_of_line_draws++;
 }
 
 // FUNCTION: 0x41df00
@@ -479,7 +479,7 @@ D3D_BUFFER *create_d3d_index_buffer(int length, int usage, int format, int pool)
 	D3D_BUFFER *buffer = NULL;
 	long result;
 
-	if (!data_58c850)
+	if (!d3d_device_ready)
 		wait_for_d3d_device();
 	result = d3d.device->lpVtbl->CreateIndexBuffer(d3d.device, length, usage, format, pool, &buffer, NULL);
 	if (result < 0)
@@ -497,7 +497,7 @@ D3D_BUFFER *create_d3d_vertex_buffer(int length, int usage, int fvf, int pool)
 	D3D_BUFFER *buffer = NULL;
 	long result;
 
-	if (!data_58c850)
+	if (!d3d_device_ready)
 		wait_for_d3d_device();
 	result = d3d.device->lpVtbl->CreateVertexBuffer(d3d.device, length, usage, fvf, pool, &buffer, NULL);
 	if (result < 0)

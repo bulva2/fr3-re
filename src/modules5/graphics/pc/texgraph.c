@@ -173,7 +173,7 @@ struct D3D_DEVICE
 };
 
 extern int main_screen;
-extern SCREEN *data_58cf68;						/* the current screen */
+extern SCREEN *active_screen;						/* the current screen */
 extern int d3d_maximum_texture_height;							/* the largest texture */
 extern int d3d_maximum_texture_width;
 extern unsigned int active_screen_red_mask;				/* the pixel format of the current screen */
@@ -929,7 +929,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	if (number_of_channels == 1)
 	{
 		ptr = data;
-		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(active_screen) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{
@@ -999,7 +999,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	else if (number_of_channels == 2)
 	{
 		ptr = data;
-		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(active_screen) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{
@@ -1077,7 +1077,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	else if (number_of_channels == 3)
 	{
 		ptr = data;
-		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(active_screen) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{
@@ -1147,7 +1147,7 @@ void build_loaded_texture_graphic(TEXTURE_GRAPHIC *graphic, unsigned char *psd_f
 	else if (number_of_channels == 4)
 	{
 		ptr = data;
-		if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+		if (get_screen_bytes_per_pixel(active_screen) == 2)
 		{
 			for (y = 0; y < height; y++)
 			{

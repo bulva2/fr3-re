@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-extern void *data_58cf68;
+extern void *active_screen;
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
 extern int get_screen_bytes_per_pixel(void *surface);
@@ -19,11 +19,11 @@ void set_fill_pattern(unsigned int *pattern)
 // FUNCTION: 0x40f3d0
 void fill_pattern_rectangle(int x1, int y1, int x2, int y2, int colour)
 {
-	char *row = get_screen_data(data_58cf68);
-	int pitch = get_screen_pitch(data_58cf68);
+	char *row = get_screen_data(active_screen);
+	int pitch = get_screen_pitch(active_screen);
 
 	row += pitch * y1;
-	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(active_screen) == 2)
 	{
 		unsigned short pixel = get_screen_pixel_from_colour(colour);
 		int y;

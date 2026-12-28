@@ -11,7 +11,7 @@
 #include <trackdb.h>
 
 #define MAXIMUM_COVERAGE_CAMERAS 10
-#define RANDOM_NUMBER() (data_5925ec = data_5925ec * 1103515245 + 12345, (data_5925ec >> 16) & 0x7fff)
+#define RANDOM_NUMBER() (game_random_number_seed = game_random_number_seed * 1103515245 + 12345, (game_random_number_seed >> 16) & 0x7fff)
 
 extern char *get_3d_scene_camera_name(struct CAMERA_DATA_STRUCT *camera_data, object_3d_id_number id);
 extern int compare_camera_entity_name(ENTITY *camera, char *name);

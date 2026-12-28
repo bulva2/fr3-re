@@ -1,5 +1,5 @@
 /* Object 56 (file name unknown): converting colours to and from the pixel formats of the 2D surface, and single pixels.
-   Names are ours. The active_screen_ ones fit the BSS order as a set; the second format is only used here and its prefixes
+   Names are ours. The screen format's ones fit the BSS order as a set; the second format is only used here and its prefixes
    differ just to give that order. */
 
 #include <rgb.h>
@@ -13,7 +13,7 @@ typedef struct
 	int y2;
 } UI_PIXEL_VIEWPORT;
 
-extern void *data_58cf68;
+extern void *active_screen;
 extern char *get_screen_data(void *surface);
 extern int get_screen_pitch(void *surface);
 extern int get_screen_bytes_per_pixel(void *surface);
@@ -46,9 +46,9 @@ void put_pixel_colour(int x, int y, RGB_COLOUR colour)
 	unsigned int blue;
 	unsigned int alpha;
 
-	if (!get_screen_locked(data_58cf68))
+	if (!get_screen_locked(active_screen))
 		return;
-	if (get_screen_bytes_per_pixel(data_58cf68) == 2)
+	if (get_screen_bytes_per_pixel(active_screen) == 2)
 	{
 		red = colour.r << 24;
 		green = colour.g << 24;
@@ -62,7 +62,7 @@ void put_pixel_colour(int x, int y, RGB_COLOUR colour)
 		green >>= active_screen_green_shift;
 		blue >>= active_screen_blue_shift;
 		alpha >>= active_screen_alpha_shift;
-		((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x] = red | green | blue | alpha;
+		((unsigned short *)(y * get_screen_pitch(active_screen) + get_screen_data(active_screen)))[x] = red | green | blue | alpha;
 	}
 	else
 	{
@@ -78,14 +78,14 @@ void put_pixel_colour(int x, int y, RGB_COLOUR colour)
 		green >>= active_screen_green_shift;
 		blue >>= active_screen_blue_shift;
 		alpha >>= active_screen_alpha_shift;
-		((unsigned int *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x] = red | green | blue | alpha;
+		((unsigned int *)(y * get_screen_pitch(active_screen) + get_screen_data(active_screen)))[x] = red | green | blue | alpha;
 	}
 }
 
 // FUNCTION: 0x41a9b0
 void put_pixel_16_bit(int x, int y, unsigned short pixel)
 {
-	((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x] = pixel;
+	((unsigned short *)(y * get_screen_pitch(active_screen) + get_screen_data(active_screen)))[x] = pixel;
 }
 
 // FUNCTION: 0x41a9e0
@@ -98,7 +98,7 @@ void put_clipped_pixel_colour(int x, int y, RGB_COLOUR colour)
 // FUNCTION: 0x41aa10
 void get_pixel_colour(int x, int y, RGB_COLOUR *colour)
 {
-	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x];
+	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(active_screen) + get_screen_data(active_screen)))[x];
 	unsigned int red = pixel << active_screen_red_shift;
 	unsigned int green = pixel << active_screen_green_shift;
 	unsigned int blue = pixel << active_screen_blue_shift;
@@ -117,7 +117,7 @@ void get_pixel_colour(int x, int y, RGB_COLOUR *colour)
 // FUNCTION: 0x41aac0
 int get_pixel_16_bit(int x, int y)
 {
-	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(data_58cf68) + get_screen_data(data_58cf68)))[x];
+	unsigned short pixel = ((unsigned short *)(y * get_screen_pitch(active_screen) + get_screen_data(active_screen)))[x];
 
 	return pixel;
 }

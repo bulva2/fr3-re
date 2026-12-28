@@ -68,7 +68,7 @@ void *ui_net_lobby_get_car_graphic(NETWORK_RACE_MACHINE *machine);
 void ui_net_lobby_get_player_status_string(NETWORK_RACE_MACHINE *machine, int size, wchar_t *text);
 
 int ui_net_lobby_session_ended = 0;
-int data_591dbc = 0;
+int ntlob_unread_value = 0;
 int ui_net_lobby_active = 1;
 UI_OBJECT *ui_net_lobby_destroy_session_helper;
 UI_OBJECT *ui_net_lobby_select_car_button;
@@ -150,7 +150,7 @@ void ui_net_lobby_screen_notify_function(UI_OBJECT *obj, int arg)
 			set_back_event_function_ptr(ui_net_lobby_back_function);
 			ui_net_lobby_active = 1;
 			ui_net_lobby_session_ended = 0;
-			data_591dbc = 0;
+			ntlob_unread_value = 0;
 		}
 	}
 	else if (is_a_popup_active())

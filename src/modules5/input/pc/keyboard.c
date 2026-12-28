@@ -128,18 +128,18 @@ void update_keyboard(void)
 			reset_input_system_idle_time();
 			if (keyboard_state[key])
 			{
-				for (player = 0; player < data_582ab0; player++)
+				for (player = 0; player < maximum_local_players; player++)
 					notify_keyboard_event(player, EVENT_TYPE_PRESSED, key, modifiers, 1);
 			}
 			else
 			{
-				for (player = 0; player < data_582ab0; player++)
+				for (player = 0; player < maximum_local_players; player++)
 					notify_keyboard_event(player, EVENT_TYPE_RELEASED, key, modifiers, 0);
 			}
 		}
 		else
 		{
-			for (player = 0; player < data_582ab0; player++)
+			for (player = 0; player < maximum_local_players; player++)
 			{
 				if (keyboard_state[key] && previous_keyboard_state[key])
 					notify_keyboard_event(player, EVENT_TYPE_DOWN, key, modifiers, 1);
@@ -147,7 +147,7 @@ void update_keyboard(void)
 					notify_keyboard_event(player, EVENT_TYPE_UP, key, modifiers, 0);
 			}
 		}
-		for (player = 0; player < data_582ab0; player++)
+		for (player = 0; player < maximum_local_players; player++)
 			notify_keyboard_event(player, EVENT_TYPE_ALWAYS, key, modifiers, keyboard_state[key] != 0);
 	}
 	memcpy(previous_keyboard_state, keyboard_state, sizeof(previous_keyboard_state));

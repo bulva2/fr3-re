@@ -38,7 +38,7 @@ typedef struct
 	void *texture;
 } TEXTURE;
 
-extern volatile int data_58c850;
+extern volatile int d3d_device_ready;
 extern void wait_for_d3d_device(void);
 extern TEXTURE *get_free_screen(void);
 extern int get_screen_pitch(TEXTURE *texture);
@@ -47,7 +47,7 @@ extern int get_screen_lock_level(TEXTURE *texture);
 
 /* These three lie between textsys.c's and tga.c's variables; textscrn.c could own them too. The names are ours. */
 int halve_reducible_textures = 0;		/* 3dobjtex.c leaves out the largest level; nothing sets it */
-int data_58cfa8 = 0;		/* never used */
+int textuser_unused_value = 0;		/* never used */
 unsigned char texture_buffer[512 * 512 * 4];
 
 void halve_image_width(unsigned char *image, int width, int height, int bytes_per_pixel);
@@ -548,7 +548,7 @@ TEXTURE *create_texture_map(int width, int height, int type, int levels, int all
 	texture->width = width;
 	texture->height = height;
 	texture->flag_8 = 0;
-	if (!data_58c850)
+	if (!d3d_device_ready)
 		wait_for_d3d_device();
 	if (!d3d.mip_filter)
 		levels = 1;

@@ -18,7 +18,7 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 #define NUM_UI_PLAYERS 2
-#define UI_PLAYER_VALID(x) ((x) >= 0 && (x) < data_582ab0)
+#define UI_PLAYER_VALID(x) ((x) >= 0 && (x) < maximum_local_players)
 
 extern void load_ui_graphics(void);
 extern void destroy_ui_graphics(void);

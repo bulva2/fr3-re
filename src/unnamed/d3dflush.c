@@ -10,10 +10,10 @@
 #define D3DRS_CLIPPING 0x88
 #define D3DRS_LIGHTING 0x89
 
-extern int data_58c978;
-extern int data_58c97c;
-extern int data_58c980;
-extern int data_58c994;
+extern int d3d_number_of_triangle_draws;
+extern int d3d_number_of_point_draws;
+extern int d3d_number_of_line_draws;
+extern int d3d_lines_drawn_last;
 
 extern void set_d3d_vertex_format(int vertex_format);
 extern void set_d3d_indices(D3D_BUFFER *indices, int base_vertex);
@@ -24,7 +24,7 @@ extern void point_indices_added_stub(void);
 extern void set_d3d_pipeline_type(int a);
 extern void set_vertex_shader(int a);
 
-int data_5b6700;
+int d3d_buffer_slots_held;
 
 void flush_current_triangle_slot(void);
 void flush_triangle_slot(D3D_BUFFER_SLOT *slot);
@@ -40,11 +40,11 @@ void d3dflush_stub_4154a0(void);
 void set_d3d_buffer_slots_held(int a)
 {
 	if (a)
-		data_5b6700 = 346;
+		d3d_buffer_slots_held = 346;
 	else
 	{
 		flush_all_d3d_buffer_slots();
-		data_5b6700 = 0;
+		d3d_buffer_slots_held = 0;
 	}
 }
 
@@ -105,7 +105,7 @@ void flush_triangle_slot(D3D_BUFFER_SLOT *slot)
 		set_pixel_shader(-1);
 		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_triangle_list(0, slot->vertex_count, 0, slot->index_count);
-		data_58c978++;
+		d3d_number_of_triangle_draws++;
 		age_d3d_buffer_slots();
 	}
 	slot->vertex_data = 0;
@@ -148,7 +148,7 @@ void flush_point_slot(D3D_BUFFER_SLOT *slot)
 		set_pixel_shader(-1);
 		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_triangle_strip(0, slot->vertex_count, 0, slot->index_count);
-		data_58c97c++;
+		d3d_number_of_point_draws++;
 		age_d3d_buffer_slots();
 	}
 	slot->vertex_data = 0;
@@ -165,7 +165,7 @@ void flush_current_line_slot(void)
 {
 	if (line_slot && line_slot->vertex_count)
 	{
-		if (data_58c994)
+		if (d3d_lines_drawn_last)
 		{
 			flush_current_triangle_slot();
 			flush_current_point_slot();
@@ -193,7 +193,7 @@ void flush_line_slot(D3D_BUFFER_SLOT *slot)
 		set_pixel_shader(-1);
 		set_d3d_stream(0, slot->vertices, sizeof(D3D_VERTEX));
 		draw_d3d_line_list(0, slot->vertex_count, 0, slot->index_count);
-		data_58c980++;
+		d3d_number_of_line_draws++;
 		age_d3d_buffer_slots();
 	}
 	slot->vertex_data = 0;

@@ -243,7 +243,7 @@ int get_geometry_stream_type(OBJECT_3D_GEOMETRY *geometry);
 int geometry_uses_fixed_pipeline(OBJECT_3D_GEOMETRY *geometry);
 int geometry_has_bones(OBJECT_3D_GEOMETRY *geometry);
 
-int data_58faf0 = 0;
+int vb_unread_value = 0;
 
 int number_of_vb_triangles;
 int vb_degenerate_triangles;
@@ -253,7 +253,7 @@ TEXTURE *vb_reflection_texture;
 // FUNCTION: 0x443550
 void set_vb_unread_value(int x)
 {
-	data_58faf0 = x;
+	vb_unread_value = x;
 }
 
 /* Puts the geometry of a database into vertex and index buffers. */

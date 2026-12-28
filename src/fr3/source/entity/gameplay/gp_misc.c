@@ -182,7 +182,7 @@ void gameplay_set_winner(ENTITY *winner)
 	if (!winner)
 		return;
 	player_id = CAR_PLAYER_ID(winner);
-	if (player_id >= 0 && player_id < data_582ab0)
+	if (player_id >= 0 && player_id < maximum_local_players)
 		set_gameflow_race_results_winner_player_type(player_id);
 }
 
@@ -237,7 +237,7 @@ void gameplay_deactivate_car(ENTITY *car_en, float fade_duration)
 			control_type = 6;
 			driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 			player_id = ((DRIVER_ENTITY *)driver->data)->player_index;
-			if (player_id >= 0 && player_id < data_582ab0)
+			if (player_id >= 0 && player_id < maximum_local_players)
 				set_controller_vibration(player_id, 0);
 			break;
 		}
@@ -281,7 +281,7 @@ void gameplay_park_car(void *ptr)
 			control_type = 6;
 			driver = fn_get_entity_parent[car_en->type][LIST_TYPE_CAR](car_en, LIST_TYPE_CAR);
 			player_id = ((DRIVER_ENTITY *)driver->data)->player_index;
-			if (player_id >= 0 && player_id < data_582ab0)
+			if (player_id >= 0 && player_id < maximum_local_players)
 				set_controller_vibration(player_id, 0);
 			break;
 		}
@@ -583,7 +583,7 @@ void gameplay_set_results(ENTITY *winner, int number_of_players)
 
 		get_gameflow_gameplay_type();
 		player_id = CAR_PLAYER_ID(winner);
-		if (player_id >= 0 && player_id < data_582ab0)
+		if (player_id >= 0 && player_id < maximum_local_players)
 			player_won = 1;
 	}
 	set_gameflow_race_results_number_of_players(number_of_players);
@@ -604,7 +604,7 @@ void gameplay_update_best_lap(ENTITY *car_en)
 {
 	int player_id = CAR_PLAYER_ID(car_en);
 
-	if (player_id >= 0 && player_id < data_582ab0)
+	if (player_id >= 0 && player_id < maximum_local_players)
 	{
 		float lap_time;
 		float best_lap_time;

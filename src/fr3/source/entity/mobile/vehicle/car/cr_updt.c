@@ -17,7 +17,7 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define RANDOM_NUMBER() (data_5925e8 = data_5925e8 * 1103515245 + 12345, (data_5925e8 >> 16) & 0x7fff)
+#define RANDOM_NUMBER() (game_seed = game_seed * 1103515245 + 12345, (game_seed >> 16) & 0x7fff)
 #define RANDOM_FLOAT() ((float)RANDOM_NUMBER() / 32767.0f)
 #define CAR_STATE_PTR(id) ((id) > -1 ? &car_states[id] : NULL)
 #define CAR_DATA(en) ((CAR_ENTITY *)(en)->data)
@@ -109,7 +109,7 @@ typedef struct
 
 extern CAR_STATE car_states[];
 extern float rigid_body_delta_time;					/* the physics time step */
-extern int data_5925e8;						/* the seed of a second random number generator, see random.h */
+extern int game_seed;						/* the seed of a second random number generator, see random.h */
 
 extern void slerp_quaternion(VECTOR *result, VECTOR *from, VECTOR *to, float t);
 extern void convert_quaternion_to_matrix(VIEWPOINT *result, VECTOR *q);

@@ -13,7 +13,7 @@ extern void set_d3d_alpha_fog_zbuffer(int a, int b, int c, int d);
 
 void (*ui_user_function)(void) = 0;
 int exit_ui = 0;
-int data_5907fc = 0;
+int ui_draw_functions_disabled = 0;
 UI_OBJECT *root_object = 0;
 
 // FUNCTION: 0x47c600
@@ -124,11 +124,11 @@ void insert_ui_object_into_parents_list(UI_OBJECT *obj, UI_OBJECT *parent, UI_OB
 // FUNCTION: 0x47c840
 void set_ui_draw_functions_disabled(int x)
 {
-	data_5907fc = x;
+	ui_draw_functions_disabled = x;
 }
 
 // FUNCTION: 0x47c850
 int get_ui_draw_functions_disabled(void)
 {
-	return data_5907fc;
+	return ui_draw_functions_disabled;
 }
