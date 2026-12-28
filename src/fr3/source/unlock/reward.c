@@ -15,75 +15,15 @@
 #include <gd_funcs.h>
 #include <gf_funcs.h>
 #include <safestr.h>
-#include <save.h>
 #include <stdarg.h>
 #include <string.h>
 #include <unlock.h>
 #include "../database/db_car.h"
-#include <driver.h>
-#include <trackmap.h>
+#include <reward.h>
+#include <control.h>
 
 #define MAX_DRIVER_PROFILES 3
-#define MAX_GOAL_LEVELS 5
-#define MAX_REWARDS (6 * 32)
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
-
-typedef enum GOAL_TYPES
-{
-	GOAL_TYPE_INVALID,
-	GOAL_TYPE_CHALLENGE_COUNT,
-	GOAL_TYPE_CHALLENGE_POSITION,
-	GOAL_TYPE_CHALLENGE_THEME,
-	GOAL_TYPE_COMPETITION_POSITION,
-	GOAL_TYPE_COMPETITION_ROUND_POSITION,
-	GOAL_TYPE_CUP_AND_TOKEN_COUNT,
-	GOAL_TYPE_INITIALISATION,
-	GOAL_TYPE_SHIELD_COUNT,
-	GOAL_TYPE_TOKEN_COUNT,
-	NUM_GOAL_TYPES
-} GOAL_TYPES;
-
-typedef enum REWARD_TYPES
-{
-	REWARD_TYPE_INVALID,
-	REWARD_TYPE_CAR,
-	REWARD_TYPE_CHALLENGE,
-	REWARD_TYPE_COMPETITION,
-	REWARD_TYPE_CUP,
-	REWARD_TYPE_GAME_MODE,
-	REWARD_TYPE_LIVERY,
-	REWARD_TYPE_MOVIE,
-	REWARD_TYPE_PICTURE_PACK,
-	REWARD_TYPE_SHIELD,
-	REWARD_TYPE_TOKEN,
-	REWARD_TYPE_TRACK,
-	REWARD_TYPE_TROPHY,
-	NUM_REWARD_TYPES
-} REWARD_TYPES;
-
-typedef struct
-{
-	char name[0x20];
-	LINKED_LIST *goals;
-	LINKED_LIST *rewards;
-} OBJECTIVE;
-
-typedef struct
-{
-	GOAL_TYPES type;
-	unsigned int rewards[MAX_REWARDS / 32][MAX_GOAL_LEVELS];	/* for each level, a bit for each reward's id */
-	unsigned char completed;									/* a bit for each driver profile */
-	unsigned char number_of_levels;
-	int a;
-	int b;
-	int c;
-} GOAL;
-
-typedef struct
-{
-	REWARD_TYPES type;
-	int value;					/* -1: the current one */
-} REWARD;
 
 extern DATABASE_CAR *get_database_car_data(char *name);
 extern DATABASE_COMPETITION *get_database_competition_data(char *name);
@@ -93,8 +33,6 @@ extern int get_number_of_items_in_car_database(void);
 extern int get_number_of_competitions(void);
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern LINKED_LIST_ELEMENT *get_linked_list_last_element(LINKED_LIST *linked_list);
-extern void set_reward_unlocked(int type, int driver_profile_index, int index, int unlocked);
-extern int get_profile_reward_unlocked(int type, int driver_profile_index, int index);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int x);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_track_element(void);

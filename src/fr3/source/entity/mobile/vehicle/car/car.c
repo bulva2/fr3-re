@@ -20,6 +20,7 @@
 #include <model.h>
 #include <inst3d.h>
 #include <3dsubobj.h>
+#include <race.h>
 
 #define GAME_POOL_CAR 0x21
 #define NUM_WHEELS 4
@@ -78,23 +79,6 @@ typedef struct CAR_LIGHT_STRUCT
 	int slot;
 	struct CAR_LIGHT_STRUCT *next;
 } CAR_LIGHT;
-
-/* a car in a race that is being set up, see race.c */
-typedef struct PARTICIPANT_STRUCT
-{
-	char car_name[64];
-	int machine_id;
-	int player_index;
-	int car_control_type;
-	int car_livery_type;
-	int team_index;
-	int competition_points;
-	int participant_index;
-	float interpolant;
-	float offset;
-	DATABASE_CAR *car_data;
-	struct PARTICIPANT_STRUCT *next;
-} RACE_PARTICIPANT;
 
 extern PHYSICS_DATA car_states[];
 extern char *car_wheel_names[];

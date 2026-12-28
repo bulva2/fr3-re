@@ -16,30 +16,10 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <gf_funcs.h>
 
 #define RACE_RESULTS_TEXT_LENGTH 32
 #define NUM_NETWORK_POSITIONS 6
-
-/* The results of the last race; FR2's names where the use agrees. */
-typedef struct
-{
-	int player_won;
-	int race_completed[2];
-	int number_required;
-	int number_achieved;
-	int number_of_players;
-	int number_of_gates_hit;
-	int number_of_gates_missed;
-	int number_of_gates_passed;
-	int data_24;
-	int positions[2];
-	float time_remaining;
-	float time_on_the_line;
-	int data_38;
-	float players_best_lap_time[2];
-	int data_44;
-	unsigned int winner_player_type;
-} RACE_RESULTS;
 
 extern void *get_enter_graphic(void);
 extern int get_number_of_standings(void);
@@ -48,7 +28,6 @@ extern float get_standing_time(int index);
 extern wchar_t *get_standing_name(int index);
 extern int get_gameflow_ford_racing_type(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);								/* selected game type */
-extern RACE_RESULTS *get_gameflow_race_results_ptr(void);
 extern RGB_COLOUR ui_difficulty_level_colour[];
 extern int get_game_skill_level(void);												/* difficulty level */
 extern void get_formatted_time_from_float_seconds(float time, wchar_t *buffer);
@@ -408,7 +387,7 @@ void game_mode_race_results(void)
 				add_race_results_list_item(text, race_results_list_box_2);
 				safe_swprintf(text, 64, get_text(0x562));
 				add_race_results_list_item(text, race_results_list_box_1);
-				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%d", results->data_24);
+				safe_swprintf(text, RACE_RESULTS_TEXT_LENGTH, L"%d", results->number_of_bonuses);
 				add_race_results_list_item(text, race_results_list_box_2);
 				break;
 			case GAME_TYPE_DUEL:

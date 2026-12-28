@@ -15,6 +15,8 @@
 #include <trackdb.h>
 #include <tracklin.h>
 #include <replay.h>
+#include <race.h>
+#include <reward.h>
 
 extern void allocate_language_database(void);
 extern void deinitialise_application_databases(void);
@@ -53,9 +55,6 @@ extern void initialise_vibration_system(void);
 extern void deinitialise_vibration_system(void);
 extern void initialise_unlocking_list(void);
 extern void deinitialise_unlocking_list(void);
-extern void initialise_objective_list(void);
-extern void deinitialise_objective_list(void);
-extern void load_objectives(void);
 extern void initialise_attract_mode(void);
 extern void create_loading_screen_graphics(void);
 extern void destroy_loading_screen_graphics(void);
@@ -66,8 +65,6 @@ extern void initialise_rigid_body_system(void);
 extern void deinitialise_rigid_body_system(void);
 extern void initialise_car_model_system(void);
 extern void deinitialise_car_model_system(void);
-extern void initialise_race_system(void);
-extern void deinitialise_race_system(void);
 extern void initialise_hud_system(void);
 extern void deinitialise_hud_system(void);
 extern int calc_current_vertex(float interpolant, int vertex);

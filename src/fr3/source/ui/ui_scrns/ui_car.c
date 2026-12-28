@@ -36,6 +36,7 @@
 #include <3dobjvis.h>
 #include <3dsubobj.h>
 #include <ev_stack.h>
+#include <unlock.h>
 
 #define PI 3.14159265359
 #define RAD(angle) ((angle) * (float)(PI / 180.0))
@@ -48,20 +49,10 @@
 #define NUM_EXHAUSTS 4
 #define GAME_POOL_UI_3D_DATABASE 6
 #define GAME_POOL_UI_3D 0x46
-#define REWARD_TYPE_CAR 1
-#define REWARD_TYPE_CAR_LIVERY 6
 #define UI_DATA_PLAYER_ONE_CAR 2
 #define UI_DATA_PLAYER_TWO_CAR 3
 #define CAR_ZOOM_SPEED 55.500023f
 
-extern float get_car_database_car_performance(DATABASE_CAR *car_data, int type);
-extern DATABASE_CAR *get_competition_player_car(void);
-extern int get_reward_unlocked(int type, int index);
-extern int get_gameflow_current_ui_module_type(void);
-extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
-extern void *get_key_c_graphic(void);
-extern void ui_player_two_events(void);
-extern NETWORK_SESSION *get_network_race_session(void);
 extern int get_network_session_criteria(NETWORK_SESSION *session, int index);
 extern void get_gameflow_next_race_setup(void);
 extern int get_gameflow_gameflow_type(void);
@@ -187,6 +178,14 @@ UI_OBJECT *carname_object;
 extern ENV_3D *main_3d_env;
 
 extern LINKED_LIST *get_car_database(void);
+
+extern float get_car_database_car_performance(DATABASE_CAR *car_data, int type);
+extern DATABASE_CAR *get_competition_player_car(void);
+extern int get_gameflow_current_ui_module_type(void);
+extern void *get_car_selected_livery_graphic(DATABASE_CAR *car, int livery);
+extern void *get_key_c_graphic(void);
+extern void ui_player_two_events(void);
+extern NETWORK_SESSION *get_network_race_session(void);
 
 // FUNCTION: 0x4a9690
 void initialise_ui_car_screens(void)
@@ -775,7 +774,7 @@ void car_highlighted_function(UI_OBJECT *obj, int arg)
 	}
 	fn_set_ui_object_text_enum[carname_object->type](carname_object, car->text_enum);
 	reset_time_values(carname_object);
-	if (get_reward_unlocked(REWARD_TYPE_CAR_LIVERY, car->car_id) && car->number_of_liveries > 1 && car_unlocked)
+	if (get_reward_unlocked(REWARD_TYPE_LIVERY, car->car_id) && car->number_of_liveries > 1 && car_unlocked)
 	{
 		fn_set_ui_object_drawable[livery_text->type](livery_text, 1);
 		fn_set_ui_object_drawable[car_colour_icon->type](car_colour_icon, 1);
@@ -932,7 +931,7 @@ void car_livery_event(EVENT *event)
 	element = (LINKED_LIST_ELEMENT *)fn_get_ui_object_item_number[obj->type](obj);
 	car = (DATABASE_CAR *)(element + 1);
 	car_unlocked = get_reward_unlocked(REWARD_TYPE_CAR, car->car_id);
-	if (get_reward_unlocked(REWARD_TYPE_CAR_LIVERY, car->car_id) && car->number_of_liveries > 1 && car_model && car_unlocked)
+	if (get_reward_unlocked(REWARD_TYPE_LIVERY, car->car_id) && car->number_of_liveries > 1 && car_model && car_unlocked)
 	{
 		int livery;
 		void *graphic;

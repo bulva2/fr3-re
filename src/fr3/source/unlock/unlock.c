@@ -8,29 +8,12 @@
 #include <safestr.h>
 #include <string.h>
 #include <unlock.h>
+#include <reward.h>
 
 #define NUMBER_OF_SHIELDS 8
 #define NUMBER_OF_TROPHIES 5
 #define NUMBER_OF_MOVIES 12
 #define NUMBER_OF_PICTURE_PACKS 11
-
-typedef enum REWARD_TYPES
-{
-	REWARD_TYPE_INVALID,
-	REWARD_TYPE_CAR,
-	REWARD_TYPE_CHALLENGE,
-	REWARD_TYPE_COMPETITION,
-	REWARD_TYPE_CUP,
-	REWARD_TYPE_GAME_MODE,
-	REWARD_TYPE_LIVERY,
-	REWARD_TYPE_MOVIE,
-	REWARD_TYPE_PICTURE_PACK,
-	REWARD_TYPE_SHIELD,
-	REWARD_TYPE_TOKEN,
-	REWARD_TYPE_TRACK,
-	REWARD_TYPE_TROPHY,
-	NUM_REWARD_TYPES
-} REWARD_TYPES;
 
 typedef struct
 {
@@ -51,7 +34,6 @@ extern void set_driver_profile_driver_rating(int x);
 extern void get_driver_rating_points(int x);
 extern void set_competition_result(int index, int state);
 extern void set_challenge_result(int index, int state);
-extern void reset_completed_goals(int driver_profile_index);
 
 LINKED_LIST *unlocking_list = 0;
 

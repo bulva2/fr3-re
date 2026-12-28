@@ -3431,7 +3431,7 @@ address,name,kind,first seen
 0x0049c500,get_gameflow_next_race_setup_,code,src\unnamed\gf_funcs.c
 0x0049c510,copy_gameflow_next_race_setup_,code,src\unnamed\gf_funcs.c
 0x0049c550,reset_gameflow_race_setups_,code,src\unnamed\gf_funcs.c
-0x0049c570,get_gameflow_race_setup_unknown_2c_,code,src\unnamed\gf_funcs.c
+0x0049c570,get_gameflow_race_setup_time_to_beat_,code,src\unnamed\gf_funcs.c
 0x0049c580,get_gameflow_track_name_,code,src\unnamed\gf_funcs.c
 0x0049c590,get_gameflow_track_filename_,code,src\unnamed\gf_funcs.c
 0x0049c5a0,get_gameflow_gameplay_type_,code,src\unnamed\gf_funcs.c

@@ -18,20 +18,7 @@
 #include <ui_sys.h>
 #include "../../database/db_car.h"
 #include <ui_funcs.h>
-
-#define GOAL_TYPE_COMPETITION_POSITION 4
-#define REWARD_TYPE_CAR 1
-#define REWARD_TYPE_CHALLENGE 2
-#define REWARD_TYPE_COMPETITION 3
-#define REWARD_TYPE_CUP 4
-#define REWARD_TYPE_GAME_MODE 5
-#define REWARD_TYPE_LIVERY 6
-#define REWARD_TYPE_MOVIE 7
-#define REWARD_TYPE_PICTURE_PACK 8
-#define REWARD_TYPE_SHIELD 9
-#define REWARD_TYPE_TOKEN 10
-#define REWARD_TYPE_TRACK 11
-#define REWARD_TYPE_TROPHY 12
+#include <reward.h>
 
 #define TABLE_ROUNDS 1
 #define TABLE_LEADER_BOARD 2
@@ -54,18 +41,9 @@ enum
 	NUM_COMPETITION_DETAIL_TYPES
 };
 
-typedef struct
-{
-	int type;
-	int value;
-} REWARD;
-
 extern void *get_key_c_graphic(void);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
-extern int get_reward_unlocked(int type, int index);
-extern void *find_next_goal(LINKED_LIST_ELEMENT **objective_out, void *after, int type, int a, int b, int c);
-extern REWARD *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, REWARD *after, void *goal, int level);
 extern int get_gameflow_current_competition_id(void);
 extern DATABASE_CAR *get_competition_player_car(void);
 extern int get_competition_current_stage(void);

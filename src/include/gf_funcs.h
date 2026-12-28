@@ -5,51 +5,10 @@
 #define GF_FUNCS_H
 
 #include <linklist.h>
+#include <race.h>
 #include <ui_outpt.h>
 
 #define MAX_PREVIOUS_UI_MODULES 20
-#define NUM_GAMEFLOW_PLAYERS 2
-#define TRACK_NAME_LENGTH 16
-
-typedef struct RACE_PARTICIPANT_STRUCT RACE_PARTICIPANT;
-
-/* a race being set up */
-typedef struct
-{
-	char track_name[TRACK_NAME_LENGTH];
-	int number_of_laps;
-	int number_of_obstacles;
-	int number_of_gates;
-	int number_of_bonuses;
-	int number_of_players;
-	int number_of_triggers;
-	int number_of_participants;
-	float data_2c;
-	int gameplay_type;
-	int data_34[4];
-	RACE_PARTICIPANT *participants;
-} RACE_SETUP;
-
-/* the results of the last race */
-typedef struct
-{
-	int player_won;
-	int race_completed[NUM_GAMEFLOW_PLAYERS];
-	int number_required;
-	int number_achieved;
-	int number_of_players;
-	int number_of_gates_hit;
-	int number_of_gates_missed;
-	int number_of_gates_passed;
-	int number_of_bonuses;
-	int positions[NUM_GAMEFLOW_PLAYERS];
-	float time_remaining;
-	float time_on_the_line;
-	float lap_time_to_beat;
-	float players_best_lap_time[NUM_GAMEFLOW_PLAYERS];
-	int winning_car_name_text_enum;
-	int winner_player_type;
-} RACE_RESULTS;
 
 typedef struct
 {
@@ -87,7 +46,9 @@ typedef struct
 
 extern GAMEFLOW *gameflow;
 
+extern RACE_SETUP *get_gameflow_race_setup(void);
 extern RACE_SETUP *get_gameflow_next_race_setup(void);
+extern RACE_RESULTS *get_gameflow_race_results_ptr(void);
 extern void reset_gameflow_race_setups(void);
 extern int get_gameflow_race_state(void);
 extern int get_gameflow_selected_player_livery(int player_id);

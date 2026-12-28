@@ -3,11 +3,6 @@
    destroy_script_positioned_obstacle_entities are FR2's names. Original range 0x4da440-0x4da9f6. */
 
 #include <string.h>
-#include <rgb.h>
-#include <camera.h>
-#include <gameflow.h>
-#include <debug.h>
-#include <safestr.h>
 #include <gamepool.h>
 #include <entity.h>
 #include <ent_data.h>
@@ -15,11 +10,11 @@
 #include <misc3d.h>
 #include <obj3d.h>
 #include <matrix.h>
-#include <gf_funcs.h>
 #include <gp_misc.h>
 #include <ai_track.h>
 #include <trackdb.h>
 #include "../fr3/source/database/db_mat.h"
+#include <parser.h>
 
 #define GAME_POOL_OBSTACLE_OBJECTS 0x1f
 

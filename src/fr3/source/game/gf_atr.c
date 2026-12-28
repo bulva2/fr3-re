@@ -16,27 +16,11 @@
 #include <string.h>
 #include <ui_inter.h>
 #include <ui_msgbx.h>
+#include <gf_funcs.h>
 
 #define ATTRACT_MODE_TIME 120.0f
 #define ATTRACT_MODE_IDLE_TIME 60.0f
 #define NUMBER_OF_ATTRACT_MODE_SCRIPTS 7
-
-/* the part of the game's state that the attract race replaces, 0x48 bytes */
-typedef struct
-{
-	int data_00[5];
-	int data_14;
-	int data_18;
-	int data_1c;
-	int data_20;
-	int data_24;
-	int data_28;
-	int data_2c[3];
-	int data_38;
-	int data_3c;
-	int data_40;
-	int data_44;
-} GAME_SETUP;
 
 extern float get_input_system_idle_time(void);
 extern void deactivate_global_input_event(int player_index, int event_type);
@@ -50,14 +34,8 @@ extern int get_ui_error_screen_drawable(void);
 extern void hide_ui_error_screen(void);
 extern void set_texture_graphic_current_usage(int x);
 extern void pre_iterate_physics(void);
-extern void reset_race_setup(void);
-extern void load_race_setup_script(GAME_SETUP *setup, char *script, int x);
-extern void set_gameflow_elements_from_race_setup(GAME_SETUP *setup);
 extern void reset_gameloop(void);
 extern void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
-extern int get_gameflow_race_setup(void);
-extern GAME_SETUP *get_gameflow_next_race_setup(void);
-extern void reset_gameflow_race_setups(void);
 extern void initialise_next_race_setup(void);
 extern void initialise_race_components(int x);
 extern void deinitialise_race_components(int x);
@@ -85,7 +63,7 @@ float attract_mode_time_remaining;
 int attract_mode_race_running;
 int attract_mode_driver_profile_index;
 int attract_mode_script_index;
-GAME_SETUP attract_saved_setup;
+RACE_SETUP attract_saved_setup;
 
 void start_attract_mode(int race_state);
 char *get_next_attract_mode_script(void);
@@ -124,8 +102,7 @@ void update_attract_mode(int stage)
 						abort_attract_mode();
 						return;
 					case 4:
-						get_gameflow_race_setup();
-						reset_race_setup();
+						reset_race_setup(get_gameflow_race_setup());
 						attract_mode_return_state = stage;
 						break;
 					case 1:
@@ -165,7 +142,7 @@ void update_attract_mode(int stage)
 // FUNCTION: 0x49a0f0
 void start_attract_mode(int race_state)
 {
-	GAME_SETUP *setup;
+	RACE_SETUP *setup;
 	char script[64];
 	ENTITY *session;
 	ENTITY *director;
@@ -177,18 +154,18 @@ void start_attract_mode(int race_state)
 	if (is_a_popup_active())
 		deactivate_a_popup_box();
 	setup = get_gameflow_next_race_setup();
-	memcpy(&attract_saved_setup, setup, sizeof(GAME_SETUP));
+	memcpy(&attract_saved_setup, setup, sizeof(RACE_SETUP));
 	attract_saved_gameflow_type = get_gameflow_gameflow_type();
 	set_gameflow_gameflow_type(1);
-	setup->data_14 = 0;
-	setup->data_18 = 0;
-	setup->data_1c = 0;
-	setup->data_24 = 0;
-	setup->data_28 = 0;
-	setup->data_3c = 0;
-	setup->data_38 = 0;
-	setup->data_40 = 0;
-	setup->data_44 = 0;
+	setup->number_of_obstacles = 0;
+	setup->number_of_gates = 0;
+	setup->number_of_bonuses = 0;
+	setup->number_of_triggers = 0;
+	setup->number_of_participants = 0;
+	setup->obstacle_list = 0;
+	setup->bonus_list = 0;
+	setup->trigger_list = 0;
+	setup->participant_list = 0;
 	reset_gameflow_race_setups();
 	safe_sprintf(script, sizeof(script), "gameplay\\%s", get_next_attract_mode_script());
 	load_race_setup_script(setup, script, 0);
@@ -212,7 +189,7 @@ void start_attract_mode(int race_state)
 // FUNCTION: 0x49a2a0
 void exit_attract_mode(EVENT *ev)
 {
-	GAME_SETUP *setup;
+	RACE_SETUP *setup;
 
 	start_ui_module(UI_MODULE_LOADING_RACE, 0);
 	notify_gameplay_entity_to_end_race();
@@ -224,8 +201,8 @@ void exit_attract_mode(EVENT *ev)
 	stop_music_track();
 	reset_input_system_idle_time();
 	setup = get_gameflow_next_race_setup();
-	memcpy(setup, &attract_saved_setup, sizeof(GAME_SETUP));
-	memset(&attract_saved_setup, 0, sizeof(GAME_SETUP));
+	memcpy(setup, &attract_saved_setup, sizeof(RACE_SETUP));
+	memset(&attract_saved_setup, 0, sizeof(RACE_SETUP));
 	set_gameflow_gameflow_type(attract_saved_gameflow_type);
 	set_gameflow_elements_from_race_setup(setup);
 	if (!attract_mode_return_state)

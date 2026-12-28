@@ -20,12 +20,13 @@
 #include <inst3d.h>
 #include <director.h>
 #include <frametime.h>
+#include <race.h>
+#include <unlock.h>
 
 #define ELEMENT_DATA(element) ((void *)((unsigned int)(element) + sizeof(LINKED_LIST_ELEMENT)))
 
 #define NETWORK_BUFFER_SIZE 0x2000
 #define NETWORK_UPDATE_TIME 0.125f
-#define REWARD_TYPE_CAR 1
 
 /* the session's criteria (get_network_session_criteria) */
 #define CRITERIA_TRACK 0
@@ -108,11 +109,7 @@ typedef struct
 	int livery;
 } PARTICIPANT_MESSAGE;
 
-typedef struct RACE_SETUP_STRUCT RACE_SETUP;
-typedef struct RACE_PARTICIPANT_STRUCT RACE_PARTICIPANT;
-
 extern int game_seed;		/* the seed of a second random number generator, see random.h */
-extern int get_reward_unlocked(int type, int index);
 extern int get_ui_error_screen_drawable(void);
 extern void set_game_flow_ui_module_state(int state);
 extern LINKED_LIST *get_car_database(void);
@@ -126,12 +123,6 @@ extern RACE_SETUP *get_gameflow_next_race_setup(void);
 extern void set_gameflow_disconnected_message_required(int x);
 extern void disable_network_car(ENTITY *car);
 extern void enable_network_car(ENTITY *car);
-extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
-extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int gameplay_type);
-extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int number_of_laps);
-extern RACE_PARTICIPANT *add_race_setup_participant(RACE_SETUP *setup, char *car_name, int car_control_type, int player_index, int team_index);
-extern void set_race_participant_car_livery_type(RACE_PARTICIPANT *participant, int livery);
-extern void set_race_participant_machine_id(RACE_PARTICIPANT *participant, int machine_id);
 extern void close_network_session(void);
 extern int get_network_role(void);
 extern void send_network_data(NETWORK_SESSION *session, NETWORK_MACHINE *machine, int system, int type, const char *data, int size,
@@ -166,8 +157,6 @@ extern void set_local_network_race_machine_state(int state);
 extern void set_network_race_machine_state(int id, int state);
 extern int all_network_race_clients_in_state(int state);
 extern void set_network_race_machine_received(NETWORK_RACE_MACHINE *machine, int x);
-extern int get_network_race_clients_received(int *received);
-
 
 char *network_connection_type_names[] =
 {
@@ -237,12 +226,13 @@ int network_connection_type = NETWORK_CONNECTION_NONE;
 char network_outgoing_message[NETWORK_BUFFER_SIZE];
 NETWORK_BUFFER network_incoming_buffer;
 float time_since_last_send;
-void (*network_race_finishing_positions_function)(RESULTS_MESSAGE *results);
 float network_race_time;
+
+extern int get_network_race_clients_received(int *received);
+void (*network_race_finishing_positions_function)(RESULTS_MESSAGE *results);
 void (*network_race_end_race_callback)(void);
 void (*network_race_player_rankings_callback)(LATENCIES_MESSAGE *latencies);
 void (*network_race_lap_function_ptr)(int id, int laps_completed, float lap_time, float race_time, int finished);
-
 void reset_network_race(void);
 void update_network_server_state(void);
 void update_network_client_state(void);
@@ -277,7 +267,6 @@ void send_load_network_race(void);
 void create_local_network_machine(void);
 void destroy_network_race_search(void);
 void leave_network_race_session(void);
-
 extern int local_network_race_machine_in_state(int state);
 extern int server_network_race_machine_in_state(int state);
 

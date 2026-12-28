@@ -6,7 +6,6 @@
 #include <string.h>
 #include <math.h>
 #include <debug.h>
-#include <files.h>
 #include <safestr.h>
 #include <safemem.h>
 #include <gamepool.h>

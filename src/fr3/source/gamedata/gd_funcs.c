@@ -16,6 +16,7 @@
 #include <db_comp.h>
 #include <gd_funcs.h>
 #include "../database/db_car.h"
+#include <reward.h>
 
 #define GAME_POOL_GAME_DATA 0x35
 #define NUM_ONLINE_RANKING_LEVELS 8
@@ -47,8 +48,6 @@ extern void reset_highscore_tables(int profile_index);
 extern void set_default_highscores(void);
 extern void set_track_database_highscores(int profile_index);
 extern int get_number_of_highscore_tracks(void);
-extern void check_goals(int driver_profile_index, int type, int a, int b, int c, int level);
-extern void lock_all_rewards(int driver_profile_index);
 extern void initialise_competition(int driver_profile_index);
 extern COMPETITION_DATA *get_current_competition(void);
 extern int get_competition_table_position(int driver);

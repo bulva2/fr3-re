@@ -19,84 +19,17 @@
 #include <tracklin.h>
 #include <replay.h>
 #include <ai_track.h>
+#include <gf_funcs.h>
+#include "../database/db_car.h"
 
 #define MAX_PREVIOUS_UI_MODULES 20
-#define SESSION_CLEAR_SIZE 0x4c
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
-/* what a participant drives; the known members */
-typedef struct
-{
-	char unknown_0[0x5c];
-	char name[0x20];
-} CAR_BODY;
-
-typedef struct
-{
-	char unknown_0[0x154];
-	int car_group;
-	char unknown_158[0x3c];
-	CAR_BODY *body;
-} PARTICIPANT_CAR;
-
-typedef struct RACE_PARTICIPANT_STRUCT
-{
-	char unknown_0[0x64];
-	PARTICIPANT_CAR *car;
-	struct RACE_PARTICIPANT_STRUCT *next;
-} RACE_PARTICIPANT;
-
-/* the race being set up */
-typedef struct
-{
-	char track_name[0x10];
-	int laps;
-	char unknown_14[0xc];
-	int number_of_players;
-	char unknown_24[4];
-	int number_of_cars;
-	char unknown_2c[4];
-	int gameplay_type;
-	char unknown_34[0x10];
-	RACE_PARTICIPANT *participants;
-} RACE_SETUP;
-
-/* the game flow's state, 0xca4 bytes */
-typedef struct
-{
-	RACE_SETUP race_setup;
-	RACE_SETUP next_race_setup;
-	char unknown_90[0x328];
-	char body_models[0x7d8];
-	int gameflow_type;
-	int previous_gameflow_type;
-	int ford_racing_type;
-	int data_b9c;
-	int current_stage;
-	char unknown_ba4[4];
-	int current_ui_module;
-	int previous_ui_modules[MAX_PREVIOUS_UI_MODULES];
-	int number_of_previous_ui_modules;
-	int new_render_set_type;
-	int render_set_type;
-	char unknown_c08[8];
-	int race_state;
-	char unknown_c14[0x24];
-	int events;
-	char unknown_c3c[0x68];
-} GAMEFLOW;
-
-extern GAMEFLOW *gameflow;
-
-extern RACE_SETUP *get_gameflow_race_setup(void);
-extern RACE_SETUP *get_gameflow_next_race_setup(void);
 extern void copy_gameflow_next_race_setup(void);
-extern void reset_gameflow_race_setups(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_number_of_cars(void);
 extern int get_gameflow_number_of_previous_ui_modules(void);
-extern void *get_gameflow_race_results_ptr(void);
 extern int get_gameflow_current_ui_module_type(void);
 extern void initialise_quick_race(int *p);
 extern void deinitialise_quick_race(int *p);
@@ -105,13 +38,6 @@ extern char *get_quick_race_name(int *p);
 extern void set_gameloop_iteration_scale(int x);
 extern void model_events(void);
 extern void deinitialise_time_acceleration_system(void);
-extern void add_race_setup_trigger(RACE_SETUP *setup, int x, float y, int z, int w);
-extern void create_race_entities(RACE_SETUP *setup);
-extern void position_race_setup_participants(RACE_SETUP *setup);
-extern void load_race_setup_script(RACE_SETUP *setup, char *filename, int x);
-extern void set_gameflow_elements_from_race_setup(RACE_SETUP *setup);
-extern void set_race_setup_participant_liveries(RACE_SETUP *setup);
-extern void destroy_race_entities(void);
 extern ENTITY *create_session_entity(void);
 extern void destroy_session_entity(void);
 extern void initialise_session_data(ENTITY *session_en, int number_of_players, int car_group);
@@ -221,7 +147,7 @@ void initialise_race_components(int restart)
 	gameplay_type = get_gameflow_gameplay_type();
 	reset_replay();
 	session = create_session_entity();
-	initialise_session_data(session, number_of_players, setup->participants->car->car_group);
+	initialise_session_data(session, number_of_players, setup->participant_list->car_data->car_group_type);
 	create_track_entity();
 	if (!restart)
 	{
@@ -237,7 +163,7 @@ void initialise_race_components(int restart)
 	create_session_directors(session);
 	initialise_director_dependant_session_data(session);
 	if (!restart)
-		initialise_3d_object_data(setup->participants);
+		initialise_3d_object_data(setup->participant_list);
 	load_ingame_sounds();
 	create_race_entities(setup);
 	create_session_sound_effect_entities(session);
@@ -283,7 +209,7 @@ void initialise_race_components(int restart)
 	set_show_static_wheels_flag(0);
 	set_session_speed_limit(session, 200.0f);
 	set_disable_all_physics_flag(0);
-	memset(get_gameflow_race_results_ptr(), 0, SESSION_CLEAR_SIZE);
+	memset(get_gameflow_race_results_ptr(), 0, sizeof(RACE_RESULTS));
 	preload_track_texture_lists();
 	clear_highscore_flags();
 }
@@ -357,8 +283,8 @@ void initialise_3d_object_data(RACE_PARTICIPANT *participants)
 
 	while (participant)
 	{
-		safe_sprintf(filename, sizeof(filename), "3ddata\\cars\\%s", participant->car->body->name);
-		add_body_model(body_models, filename, participant->car->body->name);
+		safe_sprintf(filename, sizeof(filename), "3ddata\\cars\\%s", participant->car_data->body->object_3d_shape_name);
+		add_body_model(body_models, filename, participant->car_data->body->object_3d_shape_name);
 		participant = participant->next;
 	}
 	load_body_models(body_models);
@@ -375,8 +301,8 @@ void initialise_gameflow(void)
 {
 	gameflow = safe_malloc_aligned_memory(get_game_memory_pool(0x35), sizeof(GAMEFLOW), 0);
 	memset(gameflow, 0, sizeof(GAMEFLOW));
-	gameflow->data_b9c = -1;
-	initialise_quick_race(&gameflow->events);
+	gameflow->controller_options_player_index = -1;
+	initialise_quick_race(gameflow->events);
 	set_game_focus_lost_function();
 	set_gameflow_race_state(4);
 	set_gameflow_current_stage(1);
@@ -385,7 +311,7 @@ void initialise_gameflow(void)
 // FUNCTION: 0x49fb30
 void deinitialise_gameflow(void)
 {
-	deinitialise_quick_race(&gameflow->events);
+	deinitialise_quick_race(gameflow->events);
 	reset_gameflow_race_setups();
 	safe_free(get_game_memory_pool(0x35), gameflow);
 	gameflow = NULL;
@@ -423,7 +349,7 @@ void application_unload_track(void)
 // FUNCTION: 0x49fc10
 void prepare_race_setup_for_next_race(void)
 {
-	int *events = &gameflow->events;
+	int *events = gameflow->events;
 	RACE_SETUP *setup;
 	char name[32];
 	char filename[32];
@@ -439,13 +365,13 @@ void prepare_race_setup_for_next_race(void)
 // FUNCTION: 0x49fc80
 void set_gameflow_render_set_type(int type)
 {
-	gameflow->render_set_type = type;
+	gameflow->stored_render_set_type = type;
 }
 
 // FUNCTION: 0x49fc90
 void set_gameflow_render_set_type_invalid(void)
 {
-	gameflow->render_set_type = GAME_RENDER_SET_TYPE_INVALID;
+	gameflow->stored_render_set_type = GAME_RENDER_SET_TYPE_INVALID;
 }
 
 // FUNCTION: 0x49fca0
@@ -457,17 +383,17 @@ void set_gameflow_new_render_set_type(int type)
 // FUNCTION: 0x49fcb0
 void update_gameflow_render_set_type(void)
 {
-	if (gameflow->render_set_type != gameflow->new_render_set_type)
+	if (gameflow->stored_render_set_type != gameflow->new_render_set_type)
 	{
 		set_gameflow_render_set_type(gameflow->new_render_set_type);
-		initialise_game_render_set(gameflow->render_set_type);
+		initialise_game_render_set(gameflow->stored_render_set_type);
 	}
 }
 
 // FUNCTION: 0x49fcf0
 void set_render_set_type_from_gameflow_stored_render_set(void)
 {
-	set_gameflow_new_render_set_type(gameflow->render_set_type);
+	set_gameflow_new_render_set_type(gameflow->stored_render_set_type);
 }
 
 // FUNCTION: 0x49fd00

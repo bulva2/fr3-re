@@ -21,30 +21,13 @@
 #include <ui_inter.h>
 #include <ui_init.h>
 #include <replay.h>
+#include <gf_funcs.h>
 
 #define MAX_DRIVERS_IN_RACE 6
 #define END_OF_INTRO_TIME 2.25
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-/* the game flow's state, 0xca4 bytes (object 264, not decompiled yet) */
-typedef struct
-{
-	char unknown[0xc10];
-	int race_state;
-} GAMEFLOW;
-
-/* the race being set up */
-typedef struct
-{
-	char track_name[0x10];
-	int laps;
-	char unknown_14[0xc];
-	int number_of_players;
-} RACE_SETUP;
-
-extern GAMEFLOW *gameflow;
 
 extern void create_world_entity(void);
 extern void destroy_world_entity(void);
@@ -61,7 +44,6 @@ extern void reset_gameloop(void);
 extern void set_exit_race_outro_event(void);
 extern int get_gameflow_number_of_players(void);
 extern int get_gameflow_ford_racing_type(void);
-extern RACE_SETUP *get_gameflow_next_race_setup(void);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_mode_element(void);
 extern void set_disable_all_physics_flag(int a);
 extern void set_session_directors_tv_mode(ENTITY *session, int a, int b);
@@ -71,11 +53,6 @@ extern void set_show_static_wheels_flag(int a);
 extern void disable_network_car(ENTITY *car);
 extern void enable_network_car(ENTITY *car);
 extern void toggle_network_race_paused(void);
-extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
-extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int game_type);
-extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int laps);
-extern void add_race_setup_participant(RACE_SETUP *setup, char *car_name, int a, int b, int c);
-extern void add_race_setup_opponents(RACE_SETUP *setup, int ai_drivers, int a);
 extern void give_cars_to_players(void);
 extern void set_time_acceleration(float time_accel);
 extern int pause_music_track(void);

@@ -12,6 +12,7 @@
 #include <translat.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <unlock.h>
 
 enum DRIVER_STAT_TYPES
 {
@@ -30,8 +31,6 @@ extern int get_current_driver_profile_index(void);
 extern wchar_t *get_driver_profile_name(int profile);
 extern int get_driver_profile_driver_rating(void);
 extern int get_driver_rating_percentage(void);
-extern int get_number_of_rewards(int type);
-extern int get_number_of_unlocked_rewards(int type);
 
 void initialise_stats_objects(void);
 void stats_screen_notify_function(UI_OBJECT *obj, int arg);

@@ -15,6 +15,7 @@
 #include <ui_scrns.h>
 #include <ui_init.h>
 #include <ui_funcs.h>
+#include <race.h>
 
 #define NUM_RACE_OPTIONS 6
 #define RACE_OPTION_LAPS 1
@@ -31,12 +32,6 @@ typedef struct
 	char unknown_44[0xc];
 	int maximum_laps;
 } RACE_MODE;
-
-typedef struct
-{
-	char unknown[0x30];
-	int game_type;
-} RACE_SETUP;
 
 typedef struct
 {
@@ -169,7 +164,7 @@ void race_options_update(void)
 	int mode;
 	wchar_t text[32];
 
-	game_type = get_gameflow_next_race_setup()->game_type;
+	game_type = get_gameflow_next_race_setup()->gameplay_type;
 	mode = get_gameflow_gameflow_type();
 	for (i = 1; i < NUM_RACE_OPTIONS; i++)
 	{

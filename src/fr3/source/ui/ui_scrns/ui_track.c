@@ -28,15 +28,14 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <gf_funcs.h>
+#include <unlock.h>
 
 #define NUM_TRACK_ROWS 1
 #define NUM_TRACK_COLUMNS 6
-#define REWARD_TYPE_TRACK 11
 #define UI_DATA_TRACK 0x44
 
 extern LINKED_LIST *get_track_database(void);
 extern int get_car_short_text_enum(int car_name_enum);
-extern int get_reward_unlocked(int type, int index);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void get_time_wstring(float time, wchar_t *string);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);

@@ -21,6 +21,7 @@
 
 #include "../database/db_car.h"
 #include <replay.h>
+#include <reward.h>
 
 #define GAMEFLOW_STAGE_START 1
 #define GAMEFLOW_STAGE_CHALLENGE_GOALS 2
@@ -56,33 +57,12 @@
 #define FORD_RACING_TYPE_COLLECTION 3
 
 /* see goal_type_names and reward_type_names in reward.c */
-#define GOAL_TYPE_CHALLENGE_COUNT 1
-#define GOAL_TYPE_CHALLENGE_POSITION 2
-#define GOAL_TYPE_CHALLENGE_THEME 3
-#define GOAL_TYPE_COMPETITION_POSITION 4
-#define GOAL_TYPE_COMPETITION_ROUND_POSITION 5
-#define GOAL_TYPE_CUP_AND_TOKEN_COUNT 6
-#define GOAL_TYPE_SHIELD_COUNT 8
-#define GOAL_TYPE_TOKEN_COUNT 9
-#define REWARD_TYPE_CUP 4
-#define REWARD_TYPE_LIVERY 6
-#define REWARD_TYPE_SHIELD 9
-#define REWARD_TYPE_TOKEN 10
 
 extern int ui_allow_back_event_flag;
 
 /* reward.c */
-extern void check_current_goals(int type, int a, int b, int c, int level);
-extern void *find_next_goal(LINKED_LIST_ELEMENT **objective_out, void *after, int type, int a, int b, int c);
-extern int get_goal_number_of_levels(void *goal);
-extern void *get_next_goal_reward(LINKED_LIST_ELEMENT *objective_element, void *after, void *goal, int level);
-extern void get_reward(void *reward, int *index, int *type);
-extern void restore_completed_goals(int driver_profile_index);
 
 /* unlock.c */
-extern int get_reward_unlocked(int type, int index);
-extern int get_number_of_unlocked_rewards(int type);
-extern int get_number_of_rewards(int type);
 
 /* gf_main.c */
 extern void initialise_next_race_setup(void);
@@ -115,7 +95,6 @@ extern void set_gameflow_first_reward(void *reward);
 extern void set_gameflow_second_reward(void *reward);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player_index);
 extern int get_gameflow_current_competition_id(void);
-extern RACE_RESULTS *get_gameflow_race_results_ptr(void);
 extern unsigned char get_gameflow_save_required(void);
 extern unsigned char get_gameflow_auto_save_required(void);
 extern int get_gameflow_pop_events_required(void);
@@ -141,22 +120,11 @@ extern void load_frontend_sounds(void);
 extern void unload_frontend_sounds(void);
 extern int get_ui_error_screen_drawable(void);
 extern void set_local_network_race_machine_state(int state);
-extern void store_challenge_result(void);
 extern void set_texture_graphic_time_function(void (*function)(float time));
 extern void set_texture_graphic_update_function(void (*function)(void));
 extern void set_texture_graphic_current_usage(int x);
 extern void update_network_system(float time);
 extern NETWORK_SESSION *get_network_session_search_first_session(NETWORK_SESSION_SEARCH *search);
-extern void start_network_race(void);
-extern void update_network_race_system(void);
-extern void set_network_race_session(NETWORK_SESSION *session);
-extern NETWORK_SESSION *get_network_race_session(void);
-extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
-extern void update_network_race_settings(void);
-extern void join_network_race_session(int a);
-extern void consume_events(void);
-extern void enable_all_physics(void);
-extern void pre_iterate_physics(void);
 
 int freq_test_finished = 0;
 int race_restart = 0;
@@ -176,6 +144,16 @@ void *reward_2;
 int goal_selection;
 int goal_event_id;
 
+extern void start_network_race(void);
+extern void update_network_race_system(void);
+extern void set_network_race_session(NETWORK_SESSION *session);
+extern NETWORK_SESSION *get_network_race_session(void);
+extern NETWORK_SESSION_SEARCH *get_network_race_search(void);
+extern void update_network_race_settings(void);
+extern void join_network_race_session(int a);
+extern void consume_events(void);
+extern void enable_all_physics(void);
+extern void pre_iterate_physics(void);
 void gameflow_stage_ui(int ui_module_type);
 void update_gameflow_current_stage(int stage, int ui_module, int ui_module_move_type);
 void start_challenge_goals(void);

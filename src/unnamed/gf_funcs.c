@@ -13,8 +13,6 @@
 #define RACE_STATE_TYPE_RUNNING 3
 #define RACE_STATE_TYPE_WAITING_TO_START 6
 
-extern void reset_race_setup(RACE_SETUP *setup);
-
 // FUNCTION: 0x49c4f0
 RACE_SETUP *get_gameflow_race_setup(void)
 {
@@ -42,9 +40,9 @@ void reset_gameflow_race_setups(void)
 }
 
 // FUNCTION: 0x49c570
-float get_gameflow_race_setup_unknown_2c(void)
+float get_gameflow_race_setup_time_to_beat(void)
 {
-	return gameflow->race_setup.data_2c;
+	return gameflow->race_setup.time_to_beat;
 }
 
 // FUNCTION: 0x49c580

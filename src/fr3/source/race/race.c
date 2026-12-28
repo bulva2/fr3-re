@@ -23,12 +23,11 @@
 #include <db_game.h>
 #include "../database/db_car.h"
 #include <model.h>
+#include <race.h>
 
 #define GAME_POOL_RACE 0x17
 #define GAME_POOL_OBSTACLE_OBJECTS 0x28
 
-#define TRACK_NAME_LENGTH 16
-#define PARTICIPANT_NAME_LENGTH 64
 #define SCRIPT_NAME_LENGTH 256
 #define MAX_PARTICIPANTS 6
 #define MAX_PLAYERS 2
@@ -54,65 +53,6 @@ enum
 	TRIGS_TYPE_GATE_MAIN
 };
 
-typedef struct RACE_BONUS_STRUCT
-{
-	int type;
-	float offset;
-	float interpolant;
-	struct RACE_BONUS_STRUCT *next;
-} RACE_BONUS;
-
-typedef struct RACE_OBSTACLE_STRUCT
-{
-	float interpolant;
-	VECTOR position;
-	struct RACE_OBSTACLE_STRUCT *next;
-} RACE_OBSTACLE;
-
-typedef struct RACE_TRIGGER_STRUCT
-{
-	int type;
-	float offset;
-	float radius;
-	float interpolant;
-	struct RACE_TRIGGER_STRUCT *next;
-} RACE_TRIGGER;
-
-typedef struct PARTICIPANT_STRUCT
-{
-	char car_name[PARTICIPANT_NAME_LENGTH];
-	int machine_id;
-	int player_index;
-	int car_control_type;
-	int car_livery_type;
-	int team_index;
-	int competition_points;
-	int participant_index;
-	float interpolant;
-	float offset;
-	DATABASE_CAR *car_data;
-	struct PARTICIPANT_STRUCT *next;
-} RACE_PARTICIPANT;
-
-typedef struct RACE_SETUP_STRUCT
-{
-	char track_name[TRACK_NAME_LENGTH];
-	int number_of_laps;
-	int number_of_obstacles;
-	int number_of_gates;
-	int number_of_bonuses;
-	int number_of_players;
-	int number_of_triggers;
-	int number_of_participants;
-	int data_2c;
-	int gameplay_type;
-	int difficulty_level;
-	RACE_BONUS *bonus_list;
-	RACE_OBSTACLE *obstacle_list;
-	RACE_TRIGGER *trigger_list;
-	RACE_PARTICIPANT *participant_list;
-} RACE_SETUP;
-
 extern LINKED_LIST_ELEMENT *get_linked_list_element_from_data(LINKED_LIST *linked_list, void *data_ptr);
 extern LINKED_LIST *get_car_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
@@ -125,7 +65,7 @@ extern int get_gameflow_ford_racing_type(void);
 extern void set_gameflow_current_mode_element(LINKED_LIST_ELEMENT *gameplay);
 extern LINKED_LIST_ELEMENT *get_gameflow_current_car_element(int player);
 extern void set_gameflow_current_track_element(LINKED_LIST_ELEMENT *track);
-extern int *get_gameflow_race_results_ptr(void);
+extern RACE_RESULTS *get_gameflow_race_results_ptr(void);
 extern int get_valid_car_livery_type_for_car(RACE_PARTICIPANT *participant_list, int number_of_players, DATABASE_CAR *car_data, int mode);
 extern float get_interpolant_from_distance_along_track(float distance, int wrap);
 extern float normalise_interpolant(float interpolant);		/* normalise_interpolant */
@@ -1150,9 +1090,9 @@ void initialise_race_super_starts(void)
 // FUNCTION: 0x527400
 void store_challenge_result(void)
 {
-	int *results = get_gameflow_race_results_ptr();
+	RACE_RESULTS *results = get_gameflow_race_results_ptr();
 
-	if (*results)
+	if (results->player_won)
 	{
 		int car_id = get_gameflow_current_car_element(0)->element_id;
 

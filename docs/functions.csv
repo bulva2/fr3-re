@@ -3431,7 +3431,7 @@ address,size,name,status,score
 0x0049c500,9,get_gameflow_next_race_setup,matching,100.00
 0x0049c510,61,copy_gameflow_next_race_setup,matching,100.00
 0x0049c550,23,reset_gameflow_race_setups,matching,100.00
-0x0049c570,11,get_gameflow_race_setup_unknown_2c,matching,100.00
+0x0049c570,11,get_gameflow_race_setup_time_to_beat,matching,100.00
 0x0049c580,6,get_gameflow_track_name,matching,100.00
 0x0049c590,6,get_gameflow_track_filename,matching,100.00
 0x0049c5a0,9,get_gameflow_gameplay_type,matching,100.00

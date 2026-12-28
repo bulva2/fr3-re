@@ -11,6 +11,7 @@
 #include <gd_funcs.h>
 #include <gp_misc.h>
 #include "../fr3/source/database/db_car.h"
+#include <race.h>
 
 #define NUM_DRIVER_PROFILES 3
 #define NUM_COMPETITION_DRIVERS 6
@@ -36,9 +37,6 @@ typedef struct
 	int points;
 } COMPETITION_TABLE_ENTRY;
 
-typedef struct RACE_SETUP_STRUCT RACE_SETUP;
-typedef struct RACE_SETUP_CAR_STRUCT RACE_SETUP_CAR;
-
 extern LINKED_LIST *get_car_database(void);
 extern void add_to_save_list(void *data, const char *name, int size, int slot);
 extern void bubble_sort(void *data, int count, int size, int (*compare)());
@@ -48,12 +46,6 @@ extern void reset_gameflow_race_setups(void);
 extern void set_gameflow_current_car_element(LINKED_LIST_ELEMENT *car, int player);
 extern int get_gameflow_current_competition_id(void);
 extern int get_gameflow_race_results_race_completed_flag(int player);
-extern void set_race_setup_track_name(RACE_SETUP *setup, char *track_name);
-extern void set_race_setup_gameplay_type(RACE_SETUP *setup, int game_type);
-extern void set_race_setup_difficulty_level(RACE_SETUP *setup, int difficulty_level);
-extern void set_race_setup_number_of_laps(RACE_SETUP *setup, int laps);
-extern RACE_SETUP_CAR *add_race_setup_participant(RACE_SETUP *setup, char *car_name, int a, int b, int c);
-extern void set_race_participant_car_livery_type(RACE_SETUP_CAR *car, int livery);
 
 int get_competition_current_comp_id(void);
 int get_competition_number_of_drivers(void);
@@ -329,7 +321,7 @@ void set_up_competition_race(void)
 	RACE_SETUP *setup;
 	DATABASE_COMPETITION *data;
 	DATABASE_CAR *car;
-	RACE_SETUP_CAR *setup_car;
+	RACE_PARTICIPANT *setup_car;
 	DATABASE_TRACK *track;
 	LINKED_LIST *car_database;
 	int stage;

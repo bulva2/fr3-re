@@ -13,6 +13,7 @@
 #include <ui_sys.h>
 #include <translat.h>
 #include <ui_init.h>
+#include <race.h>
 
 #define MAX_DRIVER_RATING 5
 #define DRRAT_EPSILON 0.0001f
@@ -87,7 +88,6 @@ int ui_drrat_num_state;
 UI_OBJECT *ui_drrat_rank_string;
 UI_OBJECT *ui_drrat_mid_bar;
 
-extern void store_challenge_result(void);
 extern SERIES_DATA *get_current_competition(void);
 extern void update_competition_results(void);
 

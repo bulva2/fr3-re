@@ -23,6 +23,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <3dobjvis.h>
+#include <reward.h>
 
 #define MAX_RIBBON_TIME 0.5f
 #define REWARD_GRAPHICS_MEMORY_POOL 0x46
@@ -31,8 +32,6 @@
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-typedef struct REWARD_STRUCT REWARD;
-
 extern int main_screen;
 extern float frame_time;
 extern LINKED_LIST *get_car_database(void);
@@ -40,7 +39,6 @@ extern LINKED_LIST *get_track_database(void);
 extern LINKED_LIST *get_gameplay_database(void);
 extern int all_asynchronous_file_loading_finished(void);
 extern void update_asynchronous_file_system(int allow_new_file_load);
-extern void get_reward(REWARD *reward, int *index, int *type);
 extern void get_ribbon_graphic_filename(DATABASE_TRACK *track_data, char *filename, RGB_COLOUR *colour);
 extern void draw_texture_graphic_virtual(float x1, float y1, float x2, float y2, void *graphic, RGB_COLOUR colour);
 extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);

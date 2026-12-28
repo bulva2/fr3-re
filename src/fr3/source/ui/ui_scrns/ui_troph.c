@@ -20,6 +20,7 @@
 #include <ui_init.h>
 #include <ui_funcs.h>
 #include <3dobjvis.h>
+#include <unlock.h>
 
 #define NUM_SHIELDS 7
 #define NUM_TOKENS 28
@@ -27,11 +28,6 @@
 #define NUM_TROPHIES 3
 #define NUM_TOKENS_PER_THEME 4
 #define MAX_ICONS 30
-
-#define REWARD_TYPE_CUP 4
-#define REWARD_TYPE_SHIELD 9
-#define REWARD_TYPE_TOKEN 10
-#define REWARD_TYPE_TROPHY 12
 
 #define RAD(degrees) ((degrees) * 0.017453292f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -64,18 +60,35 @@ extern int main_screen;
 
 extern LINKED_LIST *get_car_database(void);
 extern int get_current_driver_profile_index(void);
-extern int get_profile_reward_unlocked(int type, int profile, int index);
 extern int get_info_strip_shown(void);
 extern void set_info_strip_position(float y);
 extern void show_info_strip(wchar_t *title, wchar_t *message, int reset);
 extern void hide_info_strip(void);
 extern int stricmp(const char *a, const char *b);
 extern OBJECT_3D_BOUNDS *get_object_3d_collision_bounds(object_3d_id_number id);
-extern char *get_reward_filename(int reward_type, int index);
 
 UI_OBJECT *trophy_button[NUM_TROPHY_SETS];
 UI_3D_OBJECT *trophy_3d_object;
 
+UI_OBJECT *trophy_highlighted_icon = 0;
+UI_OBJECT *trophy_screen = 0;
+int trophy_set = TROPHY_SET_INVALID;
+int trophy_set_is_tokens = 0;
+int trophy_names[NUM_TROPHIES] = { 0x4fe, 0x4ff, 0x500 };
+int trophy_screen_state = TROPHY_SCREEN_STATE_MENU;
+UI_OBJECT *trophy_selected_button = 0;
+UI_OBJECT *trophy_saved_object = 0;
+int trophy_saved_state = TROPHY_SCREEN_STATE_MENU;
+
+int cup_names[NUM_CUPS];
+TROPHY_TOKEN tokens[NUM_TOKENS];
+UI_OBJECT *token_icon[NUM_TOKENS];
+UI_OBJECT *cup_icon[NUM_CUPS];
+UI_OBJECT *trophy_icon[NUM_TROPHIES];
+int shield_names[NUM_SHIELDS];
+UI_OBJECT *shield_icon[NUM_SHIELDS];
+
+extern char *get_reward_filename(int reward_type, int index);
 void trophy_notify_function(UI_OBJECT *obj, int arg);
 void trophy_button_highlighted_function(UI_OBJECT *obj, int arg);
 void trophy_button_select_function(UI_OBJECT *obj, int arg);
@@ -110,24 +123,6 @@ void initialise_trophy_tokens(void);
 void find_trophy_icons(void);
 int get_trophy_icon_index(UI_OBJECT *obj);
 int get_trophy_icon_text(UI_OBJECT *obj);
-
-UI_OBJECT *trophy_highlighted_icon = 0;
-UI_OBJECT *trophy_screen = 0;
-int trophy_set = TROPHY_SET_INVALID;
-int trophy_set_is_tokens = 0;
-int trophy_names[NUM_TROPHIES] = { 0x4fe, 0x4ff, 0x500 };
-int trophy_screen_state = TROPHY_SCREEN_STATE_MENU;
-UI_OBJECT *trophy_selected_button = 0;
-UI_OBJECT *trophy_saved_object = 0;
-int trophy_saved_state = TROPHY_SCREEN_STATE_MENU;
-
-int cup_names[NUM_CUPS];
-TROPHY_TOKEN tokens[NUM_TOKENS];
-UI_OBJECT *token_icon[NUM_TOKENS];
-UI_OBJECT *cup_icon[NUM_CUPS];
-UI_OBJECT *trophy_icon[NUM_TROPHIES];
-int shield_names[NUM_SHIELDS];
-UI_OBJECT *shield_icon[NUM_SHIELDS];
 
 // FUNCTION: 0x4c5c20
 void initialise_ui_trophy_collection_screens(void)

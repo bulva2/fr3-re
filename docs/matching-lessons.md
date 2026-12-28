@@ -1101,3 +1101,8 @@ Worked:
 Did not help (for the open cases in docs/nonmatching.md):
 - `-ok`, `-oe=N`, `-zm`, `-zc`, `-zp*`, `-ei`, `-ri`, calling-convention and model flags: no effect, or worse.
 - **A lone static above the others can need its own distance to them** (3dsubobj.c after its types moved into headers): dummy `extern`s have to be counted in two places, in front of the first static and in front of the rest. If only pairs with a minimum in the second place work, the static has to come before some of the includes (there: before `3deffect.h` and the file's own `3dsubobj.h`).
+- **Flipped `imul`/shifts: drop unused includes first** (Dec 28 2026): `python tools/mulwatch.py <file>` numbers the constants, `tools/objdis.py` shows which one has to be shifts (check which of two it is), and
+  `python tools/edgedrop.py <file> <index>` tries leaving out includes the file doesn't use, plus one other. ob_ents.c and reward.c came out with fewer unrelated headers than before, after `headerfix.py` found nothing.
+- **Globals in the wrong order after a header change can be the order of the includes**: d3d.c needed the same headers in another order (d3d9.h early), no extra one.
+- **A full match, but the build isn't always identical** (Dec 28 2026): Windows gives the compiler another heap layout in about 3% of the runs, so a file can match in one layout and flip `imul`/shifts in the
+  other (physics.c: one object in 30). `python tools/stability.py` compiles the 115 files with such constants again and again; run it after changing headers. Fix: leave out an unused include.
